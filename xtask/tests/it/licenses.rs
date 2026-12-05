@@ -53,7 +53,7 @@ fn inputs(packages: Vec<Package>) -> Inputs {
     let build = Build {
         triple: "x86_64-unknown-linux-gnu".to_owned(),
         label: "Linux".to_owned(),
-        programs: vec![("diacraft".to_owned(), all.clone()), ("diacraft-cli".to_owned(), all.clone())],
+        programs: vec![("rdrawcraft".to_owned(), all.clone()), ("rdrawcraft-cli".to_owned(), all.clone())],
         together: all,
     };
     Inputs { packages, builds: vec![build], allowed: allowed() }
@@ -523,11 +523,11 @@ fn an_mpl_crate_says_where_its_source_is() {
 #[test]
 fn a_crate_of_the_workspace_has_no_entry_and_one_that_cargo_tree_lists_and_metadata_lacks_is_a_problem() {
     let (_dir, mut inputs) =
-        registry("asm-own", &[("diacraft-engine", Some("MIT OR Apache-2.0"), &[]), ("dep", Some("MIT"), &[("LICENSE", mit_text("2020 Alice"))])]);
+        registry("asm-own", &[("rdrawcraft-engine", Some("MIT OR Apache-2.0"), &[]), ("dep", Some("MIT"), &[("LICENSE", mit_text("2020 Alice"))])]);
     inputs.packages[0].own = true;
     inputs.builds[0].together.insert(("ghost".to_owned(), "9.9.9".to_owned()));
     let a = assemble(&inputs);
-    assert_eq!(a.own, ["diacraft-engine"]);
+    assert_eq!(a.own, ["rdrawcraft-engine"]);
     assert_eq!(a.entries.iter().map(|e| e.name.as_str()).collect::<Vec<_>>(), ["dep"]);
     assert_eq!(a.problems, ["ghost 9.9.9: `cargo tree` lists it and `cargo metadata` does not"]);
 }
@@ -577,21 +577,21 @@ fn two_platform_inputs() -> (TempDir, Inputs) {
             triple: "x86_64-unknown-linux-gnu".into(),
             label: "Linux".into(),
             programs: vec![
-                ("diacraft".into(), set(&["everywhere", "linux-only", "cli-free"])),
-                ("diacraft-cli".into(), set(&["everywhere", "linux-only"])),
+                ("rdrawcraft".into(), set(&["everywhere", "linux-only", "cli-free"])),
+                ("rdrawcraft-cli".into(), set(&["everywhere", "linux-only"])),
             ],
             together: set(&["everywhere", "linux-only", "cli-free"]),
         },
         Build {
             triple: "aarch64-apple-darwin".into(),
             label: "macOS (Apple silicon)".into(),
-            programs: vec![("diacraft".into(), set(&["everywhere", "cli-free"])), ("diacraft-cli".into(), set(&["everywhere"]))],
+            programs: vec![("rdrawcraft".into(), set(&["everywhere", "cli-free"])), ("rdrawcraft-cli".into(), set(&["everywhere"]))],
             together: set(&["everywhere", "cli-free"]),
         },
         Build {
             triple: "x86_64-apple-darwin".into(),
             label: "macOS (Intel)".into(),
-            programs: vec![("diacraft".into(), set(&["everywhere", "cli-free"])), ("diacraft-cli".into(), set(&["everywhere"]))],
+            programs: vec![("rdrawcraft".into(), set(&["everywhere", "cli-free"])), ("rdrawcraft-cli".into(), set(&["everywhere"]))],
             together: set(&["everywhere", "cli-free"]),
         },
     ];
@@ -605,8 +605,8 @@ fn the_counts_say_how_many_crates_each_program_is_built_from_on_each_platform() 
     assert!(a.problems.is_empty(), "{}", problems(&a));
     let c = counts(&a, &inputs.builds);
     assert_eq!(c.len(), 3);
-    assert_eq!((c[0].together, c[0].programs.clone()), (3, vec![("diacraft".to_owned(), 3), ("diacraft-cli".to_owned(), 2)]));
-    assert_eq!((c[1].together, c[1].programs.clone()), (2, vec![("diacraft".to_owned(), 2), ("diacraft-cli".to_owned(), 1)]));
+    assert_eq!((c[0].together, c[0].programs.clone()), (3, vec![("rdrawcraft".to_owned(), 3), ("rdrawcraft-cli".to_owned(), 2)]));
+    assert_eq!((c[1].together, c[1].programs.clone()), (2, vec![("rdrawcraft".to_owned(), 2), ("rdrawcraft-cli".to_owned(), 1)]));
     assert_eq!((c[0].licences, c[0].texts), (2, 3), "MIT and Apache-2.0; three texts");
     assert_eq!((c[1].licences, c[1].texts), (2, 2));
 }
@@ -617,10 +617,10 @@ fn the_file_lists_each_crate_with_where_it_is_built_in_and_the_two_macs_are_one_
     let a = assemble(&inputs);
     let text = render(&a, &inputs.builds);
     assert!(text.contains("everywhere 1.0.0\n    licence MIT; text "), "{text}");
-    assert!(text.contains("built into diacraft and diacraft-cli: Linux, macOS\n"), "{text}");
-    assert!(text.contains("linux-only 1.0.0") && text.contains("built into diacraft and diacraft-cli: Linux\n"), "{text}");
-    assert!(text.contains("built into diacraft: Linux, macOS\n"), "a crate only the app has: {text}");
-    assert!(text.contains(&format!("{:<22} 3 crates (diacraft 3, diacraft-cli 2)", "Linux")), "{text}");
+    assert!(text.contains("built into rdrawcraft and rdrawcraft-cli: Linux, macOS\n"), "{text}");
+    assert!(text.contains("linux-only 1.0.0") && text.contains("built into rdrawcraft and rdrawcraft-cli: Linux\n"), "{text}");
+    assert!(text.contains("built into rdrawcraft: Linux, macOS\n"), "a crate only the app has: {text}");
+    assert!(text.contains(&format!("{:<22} 3 crates (rdrawcraft 3, rdrawcraft-cli 2)", "Linux")), "{text}");
     assert!(text.contains("The Rust standard library") && text.contains("Copyright (c) The Rust Project Contributors"), "{text}");
     assert!(text.ends_with("End of the third-party licences.\n"), "{text}");
     assert_eq!(render(&a, &inputs.builds), text, "the same input gives the same file");
@@ -634,20 +634,20 @@ fn a_crate_built_into_a_different_set_of_platforms_in_each_program_says_so_for_e
     inputs.builds[0].programs[0].1.remove(&("cli-free".to_owned(), "1.0.0".to_owned()));
     let a = assemble(&inputs);
     let text = render(&a, &inputs.builds);
-    assert!(text.contains("built into diacraft: macOS; diacraft-cli: Linux\n"), "{text}");
+    assert!(text.contains("built into rdrawcraft: macOS; rdrawcraft-cli: Linux\n"), "{text}");
 }
 
 // ----------------------------------------------------------------------------------------------------------------------------------- gather
 
 #[test]
 fn the_crates_of_cargo_tree_are_read_from_its_lines_with_their_marks() {
-    let text = "diacraft v0.1.0 (/home/me/diacraft/apps/diacraft)\nserde v1.0.228\nserde_core v1.0.228 (*)\n\
+    let text = "rdrawcraft v0.1.0 (/home/me/rdrawcraft/apps/rdrawcraft)\nserde v1.0.228\nserde_core v1.0.228 (*)\n\
                 egui v0.37.0 (https://github.com/storytold/egui.git?rev=310f43c5#310f43c5)\n\nnot a crate line\nx\nv1.0.0 y\n";
     let got: Vec<(String, String)> = parse_tree(text).into_iter().collect();
     assert_eq!(
         got,
         [
-            ("diacraft".to_owned(), "0.1.0".to_owned()),
+            ("rdrawcraft".to_owned(), "0.1.0".to_owned()),
             ("egui".to_owned(), "0.37.0".to_owned()),
             ("serde".to_owned(), "1.0.228".to_owned()),
             ("serde_core".to_owned(), "1.0.228".to_owned())
@@ -657,11 +657,11 @@ fn the_crates_of_cargo_tree_are_read_from_its_lines_with_their_marks() {
 
 #[test]
 fn the_packages_of_cargo_metadata_are_read_with_their_licences_and_a_build_dependency_on_cc_marks_native_code() {
-    let root = Path::new("/work/diacraft");
+    let root = Path::new("/work/rdrawcraft");
     let json = serde_json::json!({
         "packages": [
-            {"id": "own 0.1.0 (path+file:///work/diacraft/crates/own)", "name": "own", "version": "0.1.0", "license": "MIT OR Apache-2.0", "authors": [],
-             "repository": null, "source": null, "manifest_path": "/work/diacraft/crates/own/Cargo.toml"},
+            {"id": "own 0.1.0 (path+file:///work/rdrawcraft/crates/own)", "name": "own", "version": "0.1.0", "license": "MIT OR Apache-2.0", "authors": [],
+             "repository": null, "source": null, "manifest_path": "/work/rdrawcraft/crates/own/Cargo.toml"},
             {"id": "alloc-sys 0.1.0 (registry)", "name": "alloc-sys", "version": "0.1.0", "license": "MIT", "authors": ["A <a@x.org>", "B"],
              "repository": "https://example.org/alloc", "source": "registry+https://github.com/rust-lang/crates.io-index",
              "manifest_path": "/home/me/.cargo/registry/src/index/alloc-sys-0.1.0/Cargo.toml"},
@@ -672,7 +672,7 @@ fn the_packages_of_cargo_metadata_are_read_with_their_licences_and_a_build_depen
         ],
         "resolve": {"nodes": [
             {"id": "alloc-sys 0.1.0 (registry)", "deps": [{"pkg": "cc 1.0.0 (registry)", "dep_kinds": [{"kind": "build", "target": null}]}]},
-            {"id": "own 0.1.0 (path+file:///work/diacraft/crates/own)", "deps": [{"pkg": "cc 1.0.0 (registry)", "dep_kinds": [{"kind": "dev", "target": null}]}]}
+            {"id": "own 0.1.0 (path+file:///work/rdrawcraft/crates/own)", "deps": [{"pkg": "cc 1.0.0 (registry)", "dep_kinds": [{"kind": "dev", "target": null}]}]}
         ]}
     });
     let packages = packages_from(json.to_string().as_bytes(), root).unwrap();
@@ -682,7 +682,7 @@ fn the_packages_of_cargo_metadata_are_read_with_their_licences_and_a_build_depen
     assert_eq!(get("alloc-sys").authors, ["A <a@x.org>", "B"]);
     assert_eq!(get("alloc-sys").repository.as_deref(), Some("https://example.org/alloc"));
     assert_eq!(get("alloc-sys").dir, Path::new("/home/me/.cargo/registry/src/index/alloc-sys-0.1.0"));
-    assert!(!get("outside").own, "a crate on a path outside the workspace is not DiaCraft's");
+    assert!(!get("outside").own, "a crate on a path outside the workspace is not RDrawCraft's");
     assert_eq!(get("outside").license, None);
     assert!(packages_from(b"{}", root).is_err() && packages_from(b"not json", root).is_err());
 }
@@ -728,8 +728,8 @@ fn committed() -> String {
 #[test]
 fn the_committed_notices_name_the_programs_the_platforms_and_the_c_library() {
     let text = committed();
-    assert!(text.starts_with("DiaCraft: third-party licences\n"), "{}", &text[..80]);
-    for word in ["diacraft-cli", "Linux", "Windows", "macOS (Apple silicon)", "macOS (Intel)", "libmimalloc-sys", "The Rust standard library"] {
+    assert!(text.starts_with("RDrawCraft: third-party licences\n"), "{}", &text[..80]);
+    for word in ["rdrawcraft-cli", "Linux", "Windows", "macOS (Apple silicon)", "macOS (Intel)", "libmimalloc-sys", "The Rust standard library"] {
         assert!(text.contains(word), "the notices do not say `{word}`");
     }
     // The mimalloc C library's own licence, and the licences of the two fonts the window carries.
@@ -746,7 +746,7 @@ fn the_committed_notices_hold_no_crate_the_programs_are_not_built_from() {
     // Crates of the workspace-wide resolution that the two programs do not compile: the OpenGL backend and the PDF reader.
     // `arboard` is not here: the desktop app builds eframe with its `clipboard` feature and compiles it.
     for name in ["glutin 0.32", "egui_glow", "hayro-interpret"] {
-        assert!(!text.contains(&format!("\n{name}")), "`{name}` is listed, and `cargo build -p diacraft -p diacraft-cli` does not compile it");
+        assert!(!text.contains(&format!("\n{name}")), "`{name}` is listed, and `cargo build -p rdrawcraft -p rdrawcraft-cli` does not compile it");
     }
     // The TLS stack and its C libraries are a build dependency of the Windows print library's build script, and in no program.
     for name in ["ring ", "aws-lc-sys ", "aws-lc-rs ", "rustls "] {
@@ -791,13 +791,13 @@ fn desktop_and_web_inputs() -> (TempDir, Inputs) {
         Build {
             triple: "x86_64-unknown-linux-gnu".into(),
             label: "Linux".into(),
-            programs: vec![("diacraft".into(), set(&["shared", "wayland-ish"])), ("diacraft-cli".into(), set(&["shared"]))],
+            programs: vec![("rdrawcraft".into(), set(&["shared", "wayland-ish"])), ("rdrawcraft-cli".into(), set(&["shared"]))],
             together: set(&["shared", "wayland-ish"]),
         },
         Build {
             triple: "wasm32-unknown-unknown".into(),
             label: "Web".into(),
-            programs: vec![("diacraft-web".into(), set(&["shared", "wasm-glue"]))],
+            programs: vec![("rdrawcraft-web".into(), set(&["shared", "wasm-glue"]))],
             together: set(&["shared", "wasm-glue"]),
         },
     ];
@@ -805,7 +805,7 @@ fn desktop_and_web_inputs() -> (TempDir, Inputs) {
 }
 
 /// The policy names two files, the second for the web build alone, and every platform it lists is in one file: the downloads' platforms in the first and the
-/// web in the second, with `diacraft-web` as the web target's only program.
+/// web in the second, with `rdrawcraft-web` as the web target's only program.
 #[test]
 fn the_policy_has_one_file_for_the_downloads_and_one_for_the_web_build() {
     use xtask::licenses::policy::{OUTPUTS, TARGETS};
@@ -819,7 +819,7 @@ fn the_policy_has_one_file_for_the_downloads_and_one_for_the_web_build() {
         assert!(!programs.is_empty(), "{label} builds a program");
     }
     let web = TARGETS.iter().find(|(triple, _, _)| *triple == "wasm32-unknown-unknown").unwrap();
-    assert_eq!((web.1, web.2), ("Web", &["diacraft-web"][..]));
+    assert_eq!((web.1, web.2), ("Web", &["rdrawcraft-web"][..]));
     for output in OUTPUTS {
         for triple in output.triples {
             assert!(TARGETS.iter().any(|(t, _, _)| t == triple), "{triple} is a target");
@@ -844,18 +844,18 @@ fn the_web_file_lists_the_web_crates_only_and_says_it_is_the_web_builds() {
     let (text, assembly) = xtask::licenses::notices_for(&inputs, &xtask::licenses::policy::OUTPUTS[1]).unwrap();
     let names: Vec<&str> = assembly.entries.iter().map(|e| e.name.as_str()).collect();
     assert_eq!(names, ["shared", "wasm-glue"], "no crate of the desktop build alone");
-    assert!(text.starts_with("DiaCraft: third-party licences (the web build)\n"), "{text}");
-    assert!(text.contains("Its web build, `diacraft-web`"), "{text}");
-    assert!(text.contains("built into diacraft-web: Web\n"), "{text}");
-    assert!(text.contains(&format!("{:<22} 2 crates (diacraft-web 2)", "Web")), "{text}");
-    assert!(!text.contains("wayland-ish") && !text.contains("diacraft-cli") && !text.contains("libmimalloc"), "{text}");
+    assert!(text.starts_with("RDrawCraft: third-party licences (the web build)\n"), "{text}");
+    assert!(text.contains("Its web build, `rdrawcraft-web`"), "{text}");
+    assert!(text.contains("built into rdrawcraft-web: Web\n"), "{text}");
+    assert!(text.contains(&format!("{:<22} 2 crates (rdrawcraft-web 2)", "Web")), "{text}");
+    assert!(!text.contains("wayland-ish") && !text.contains("rdrawcraft-cli") && !text.contains("libmimalloc"), "{text}");
     assert!(text.ends_with("End of the third-party licences.\n"));
     // The downloads' file is the other way round, and its first line is the one it always had.
     let (desktop, assembly) = xtask::licenses::notices_for(&inputs, &xtask::licenses::policy::OUTPUTS[0]).unwrap();
     let names: Vec<&str> = assembly.entries.iter().map(|e| e.name.as_str()).collect();
     assert_eq!(names, ["shared", "wayland-ish"]);
-    assert!(desktop.starts_with("DiaCraft: third-party licences\n"), "{desktop}");
-    assert!(desktop.contains("Its programs, `diacraft` and `diacraft-cli`"), "{desktop}");
+    assert!(desktop.starts_with("RDrawCraft: third-party licences\n"), "{desktop}");
+    assert!(desktop.contains("Its programs, `rdrawcraft` and `rdrawcraft-cli`"), "{desktop}");
     assert!(!desktop.contains("wasm-glue") && !desktop.contains("the web build"), "{desktop}");
 }
 
@@ -896,12 +896,12 @@ fn committed_web() -> String {
 #[test]
 fn the_committed_web_notices_name_the_web_program_and_hold_no_desktop_only_crate() {
     let text = committed_web();
-    assert!(text.starts_with("DiaCraft: third-party licences (the web build)\n"), "{}", &text[..80]);
-    for word in ["diacraft-web", "Web ", "wasm-bindgen", "web-sys", "js-sys", "wgpu", "The Rust standard library", "Hack-Regular.txt", "UFL.txt"] {
+    assert!(text.starts_with("RDrawCraft: third-party licences (the web build)\n"), "{}", &text[..80]);
+    for word in ["rdrawcraft-web", "Web ", "wasm-bindgen", "web-sys", "js-sys", "wgpu", "The Rust standard library", "Hack-Regular.txt", "UFL.txt"] {
         assert!(text.contains(word), "the web notices do not say `{word}`");
     }
     // The desktop programs' crates: the C allocator, the window systems and the command line, none of which the browser build is built from.
-    for word in ["diacraft-cli", "\nlibmimalloc-sys", "\nwayland-backend", "\nx11rb"] {
+    for word in ["rdrawcraft-cli", "\nlibmimalloc-sys", "\nwayland-backend", "\nx11rb"] {
         assert!(!text.contains(word), "the web notices hold `{word}`, which is not in the web build");
     }
     assert!(text.len() > 50_000 && text.len() < 2 * 1024 * 1024, "{} bytes", text.len());

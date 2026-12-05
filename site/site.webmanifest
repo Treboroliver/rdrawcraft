@@ -1,6 +1,6 @@
 {
-  "name": "DiaCraft",
-  "short_name": "DiaCraft",
+  "name": "RDrawCraft",
+  "short_name": "RDrawCraft",
   "description": "Open-source desktop diagramming",
   "start_url": "/",
   "display": "browser",

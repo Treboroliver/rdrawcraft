@@ -1,25 +1,25 @@
 //! The window in a page of a browser: a window of its own, the keys the browser keeps, and full screen.
 //!
-//! A browser keeps some keys for itself and never passes them to the page: Ctrl+N, Ctrl+T, Ctrl+W (with Shift too) and Ctrl+Tab open, close and switch its tabs and windows. **In a tab, DiaCraft cannot
+//! A browser keeps some keys for itself and never passes them to the page: Ctrl+N, Ctrl+T, Ctrl+W (with Shift too) and Ctrl+Tab open, close and switch its tabs and windows. **In a tab, RDrawCraft cannot
 //! have them**: a press of Ctrl+N opens another browser window and the page is not told. There are two ways to get the keys, and the web build offers both:
 //!
 //! * **A window of its own.** A page that is installed as a web app (or opened with `--app`) is in a window with no tabs, and there the browser passes every key to the page first (Chromium's
-//!   `IsReservedCommandOrKey` is `false` in "Apps mode"). The page takes the keys it uses by calling `preventDefault()` on them (`apps/diacraft-web/src/keys.rs`), and the window runs their commands.
+//!   `IsReservedCommandOrKey` is `false` in "Apps mode"). The page takes the keys it uses by calling `preventDefault()` on them (`apps/rdrawcraft-web/src/keys.rs`), and the window runs their commands.
 //!   The File view's Home page offers it: a button where the browser gives an install prompt (Chrome, Edge), and the steps in words where it does not (Safari, Firefox).
 //! * **Full screen with the keyboard locked.** In full screen a browser passes the keys it keeps as well, and the Keyboard Lock API asks for the rest. The View tab's Full Screen command enters it
 //!   (it needs a click, which the command's press is) and says how to leave: hold Esc.
 //!
 //! * **Asking before the page is left**. A tab that is closed or reloaded loses a drawing that has unsaved changes with no word, unless the page asks the browser to ask: while the drawing has changes,
 //!   the window tells the host ([`PageHost::guard_leaving`]), and the browser shows its own box, "Leave site?", when the person closes the tab, reloads the page or goes elsewhere. A saved drawing, a new one and an
-//!   idle page ask nothing. The window's own Close (Ctrl+W) asks DiaCraft's question first and clears the guard before it closes the window, so the person answers once.
+//!   idle page ask nothing. The window's own Close (Ctrl+W) asks RDrawCraft's question first and clears the guard before it closes the window, so the person answers once.
 //!
-//! The window sees all this as a [`PageHost`] (`DiacraftApp::with_page_host`), the page's side of it. **The rest of the window is the same code**: a command asks the host, and the host answers from
+//! The window sees all this as a [`PageHost`] (`RdrawcraftApp::with_page_host`), the page's side of it. **The rest of the window is the same code**: a command asks the host, and the host answers from
 //! the browser. A window with no host (the desktop) has none of these commands (they say why they cannot run) and its keys are as they were. The window knows nothing of the browser: the host is a
 //! trait, and the tests of this flow run on the desktop with a host of their own.
 
 use std::sync::Arc;
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 
 /// The browser a page is in, as far as what it can do for the window differs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -123,13 +123,13 @@ impl Page {
 }
 
 /// What a browser's install steps say, where it gives no prompt.
-pub const SAFARI_STEPS: &str = "In Safari, choose File, then Add to Dock. DiaCraft then opens in a window of its own from the Dock.";
+pub const SAFARI_STEPS: &str = "In Safari, choose File, then Add to Dock. RDrawCraft then opens in a window of its own from the Dock.";
 /// Firefox has none on Linux or macOS.
 pub const FIREFOX_STEPS: &str = "Firefox has no windows of their own for web apps on Linux or macOS. Chrome and Edge do: open this page in one of them and use Open in its own window.";
 /// A Chromium browser that gave no prompt: the install is where the browser keeps it.
-pub const CHROMIUM_STEPS: &str = "Use the install button at the end of the address bar, or the browser's menu, to open DiaCraft in a window of its own. If it is installed already, open it from there.";
+pub const CHROMIUM_STEPS: &str = "Use the install button at the end of the address bar, or the browser's menu, to open RDrawCraft in a window of its own. If it is installed already, open it from there.";
 /// Any other browser.
-pub const OTHER_STEPS: &str = "This browser may not open web apps in windows of their own. In Chrome or Edge, DiaCraft can open in one.";
+pub const OTHER_STEPS: &str = "This browser may not open web apps in windows of their own. In Chrome or Edge, RDrawCraft can open in one.";
 
 /// What the window offers in `browser`, given whether the page is in a window of its own and whether the browser gave an install prompt.
 pub fn offer_for(browser: Browser, own_window: bool, can_prompt: bool) -> Offer {
@@ -152,10 +152,10 @@ pub const LEAVE_WORDS: &str = "Full screen. Hold Esc to leave it.";
 /// Said when the browser let the page into full screen and gave it no keyboard lock.
 pub const UNLOCKED_WORDS: &str = "Full screen, but this browser kept its keys (Ctrl+N, Ctrl+W and the like). Hold Esc to leave it.";
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Gives the window the page's side of its place in the browser ([`PageHost`]). With one, the window runs the commands that open it in a window of its own, put it in full screen and close it, and
     /// takes Ctrl+W (Cmd+W on a Mac) to close it as the browser would; without one (the desktop) these say why they cannot run.
-    pub fn with_page_host(mut self, host: Arc<dyn PageHost>) -> DiacraftApp {
+    pub fn with_page_host(mut self, host: Arc<dyn PageHost>) -> RdrawcraftApp {
         self.page.host = Some(host);
         self
     }
@@ -194,7 +194,7 @@ impl DiacraftApp {
         }
         match self.own_window_offer() {
             Offer::Prompt => Ok(()),
-            Offer::None => Err("DiaCraft is in a window of its own already".to_owned()),
+            Offer::None => Err("RDrawCraft is in a window of its own already".to_owned()),
             Offer::Steps(steps) => Err(steps.to_owned()),
         }
     }
@@ -299,7 +299,7 @@ impl DiacraftApp {
         if !crate::shortcuts::kept_by_browser(ctx.os(), &shortcut) || self.browser_keys_reach_window() {
             return format!("{base} ({key})");
         }
-        format!("{base} ({key} belongs to the browser in a tab; open DiaCraft in its own window, or in full screen, to use it)")
+        format!("{base} ({key} belongs to the browser in a tab; open RDrawCraft in its own window, or in full screen, to use it)")
     }
 
     /// The question about unsaved changes before the window closes, then the close. Asked by `app.closeWindow`, on the frame after it ran.

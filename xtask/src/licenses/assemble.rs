@@ -25,7 +25,7 @@ pub struct Package {
     pub source: Option<String>,
     /// The folder of its manifest.
     pub dir: PathBuf,
-    /// Part of this workspace: DiaCraft's own, under its own licence.
+    /// Part of this workspace: RDrawCraft's own, under its own licence.
     pub own: bool,
     /// It has a build dependency on `cc` or `cmake`: it compiles C or C++.
     pub native: bool,
@@ -82,7 +82,7 @@ pub struct Entry {
     pub name: String,
     pub version: String,
     pub expression: String,
-    /// The licences DiaCraft uses it under.
+    /// The licences RDrawCraft uses it under.
     pub chosen: Vec<String>,
     pub link: String,
     pub notes: Vec<String>,
@@ -108,7 +108,7 @@ pub struct Text {
 pub struct Assembly {
     pub entries: Vec<Entry>,
     pub texts: Vec<Text>,
-    /// DiaCraft's own crates in the build, which have no entry (their licence is DiaCraft's).
+    /// RDrawCraft's own crates in the build, which have no entry (their licence is RDrawCraft's).
     pub own: Vec<String>,
     /// What the check fails on.
     pub problems: Vec<String>,
@@ -288,7 +288,7 @@ impl Builder<'_> {
             } else if cs.iter().any(|c| chosen_classes.contains(c)) {
                 kept.push(Kept { classes: cs, found });
             } else if cs.iter().all(|c| offered.contains(c)) {
-                // A licence the crate offers and DiaCraft does not use (the other half of `MIT OR GPL-2.0`).
+                // A licence the crate offers and RDrawCraft does not use (the other half of `MIT OR GPL-2.0`).
             } else if cs.iter().any(|c| self.inputs.allowed.permits(&pkg.name, c)) {
                 kept.push(Kept { classes: cs, found });
             } else if REVIEWED_FILES.iter().any(|(krate, rel, _)| *krate == pkg.name && *rel == found.rel) {

@@ -15,9 +15,9 @@
 
 use std::time::Duration;
 
-use diacraft_engine::shown;
+use rdrawcraft_engine::shown;
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 
 /// How long a notice stays once the window has shown it: eight seconds, time to read a sentence of the status bar's width.
 pub const LIFETIME: Duration = Duration::from_secs(8);
@@ -49,7 +49,7 @@ enum Kind {
 /// window command. A query (an engine command that is not journaled, such as `document.inspect`) is not: a program that polls must not take away what a
 /// person was told.
 pub(crate) fn ends_a_notice(id: &str) -> bool {
-    match diacraft_engine::find_command(id) {
+    match rdrawcraft_engine::find_command(id) {
         Some(spec) => spec.journal,
         None => crate::commands::find_ui_command(id).is_some(),
     }
@@ -60,7 +60,7 @@ pub(crate) fn ends_at(shown_at: Duration) -> Duration {
     shown_at.saturating_add(LIFETIME)
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The notice in the status bar, already escaped.
     pub fn notice(&self) -> Option<&str> {
         self.notice.as_ref().map(|n| n.text.as_str())

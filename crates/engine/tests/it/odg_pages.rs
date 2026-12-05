@@ -1,7 +1,7 @@
 //! The pages of a drawing opened from an `.odg`, added, renamed, taken away and moved through the commands, and saved: the writer matches the model's pages with the
 //! file's by `ID` and writes each change into the file, and the engine's flattening of the new shapes finds each page's entry of the index by the page's `ID`, not by its place.
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 use serde_json::json;
 
 use crate::odg_build::{Dir, Drawing, content_of, names_of, open_drawing, read_back, rect};
@@ -68,7 +68,7 @@ fn a_page_taken_away_and_a_page_moved_are_saved_and_the_next_edit_of_the_pages_t
     // by its place would read the entry of the page that stands there in the file (whose shapes have the `ID` the new shape has) and leave the new shape as it is.
     let moved = s.document().unwrap().pages.get(0).unwrap().id;
     let dropped = run(&mut s, "shape.drop", json!({ "master": "ellipse", "page": moved, "x": 6.0, "y": 2.0 }));
-    // With a thing the save has no attribute for, which the flattening of a new shape carries in DiaCraft's own data (it does it of a shape it takes for the file's no more): the
+    // With a thing the save has no attribute for, which the flattening of a new shape carries in RDrawCraft's own data (it does it of a shape it takes for the file's no more): the
     // file read again holds the rounding only if the new shape was flattened as a new shape is.
     run(&mut s, "shape.format", json!({ "ids": [dropped["id"].clone()], "page": moved, "rounding": 0.3 }));
     let saved = save(&mut s);
@@ -133,7 +133,7 @@ fn the_last_page_cannot_be_taken_away_and_a_name_two_pages_would_share_is_refuse
     // one name, in words that say what to do.
     assert!(s.execute("page.add", &json!({ "name": "page1" })).is_err(), "the command refuses the name");
     s.edit("a name another program gave", |d| {
-        d.add_page(Some("page1")).map(|_| ()).map_err(|e| diacraft_engine::EngineError::Internal { cmd: "test".into(), msg: e.to_string() })
+        d.add_page(Some("page1")).map(|_| ()).map_err(|e| rdrawcraft_engine::EngineError::Internal { cmd: "test".into(), msg: e.to_string() })
     })
     .unwrap();
     let words = refused(&mut s);
@@ -179,7 +179,7 @@ fn a_page_added_without_a_name_is_called_page_n_for_the_first_n_no_page_has_and_
         assert_eq!(page_names(&back).last().map(String::as_str), Some(wanted), "{names:?}");
         assert_saves_again_as_no_edit(&dir, &mut s, "a.odg");
     }
-    let mut s = diacraft_engine::Session::new();
+    let mut s = rdrawcraft_engine::Session::new();
     run(&mut s, "file.new", json!({}));
     let first = s.document().unwrap().pages.get(0).unwrap().name.to_string();
     let added = run(&mut s, "page.add", json!({}));

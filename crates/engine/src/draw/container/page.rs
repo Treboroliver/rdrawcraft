@@ -13,7 +13,7 @@ use std::cell::{Cell as Counter, RefCell};
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
-use diacraft_doc::{CellAddr, Document, FormulaSlot, MAX_SHAPES_PER_PAGE, Owner, RowKey, ShapeRef, ShapeType, SheetRef};
+use rdrawcraft_doc::{CellAddr, Document, FormulaSlot, MAX_SHAPES_PER_PAGE, Owner, RowKey, ShapeRef, ShapeType, SheetRef};
 
 use super::settings::Settings;
 use crate::draw::layers::{Layer, Locks};
@@ -362,7 +362,7 @@ impl<'a> Page<'a> {
                 "the `Relationships` cell of shape {id} is not a list of ties (a SUM of DEPENDSON calls), and a container command does not rewrite a formula it does not understand"
             )),
             Odd::TooMany => Problem::failed(format!(
-                "the `Relationships` cell of shape {id} names more than {MAX_TIE_MARKS} shapes, which is more than DiaCraft reads or rewrites: take some away first"
+                "the `Relationships` cell of shape {id} names more than {MAX_TIE_MARKS} shapes, which is more than RDrawCraft reads or rewrites: take some away first"
             )),
         })
     }
@@ -517,8 +517,8 @@ mod tests {
 
     use std::sync::Arc;
 
-    use diacraft_doc::{Cell, CellName, Shape, Sheet, Value};
-    use diacraft_testkit::fixtures::blank_document;
+    use rdrawcraft_doc::{Cell, CellName, Shape, Sheet, Value};
+    use rdrawcraft_testkit::fixtures::blank_document;
 
     use super::*;
 

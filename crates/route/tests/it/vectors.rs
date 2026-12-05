@@ -1,6 +1,6 @@
 //! The composed vectors: each is a small scene whose answer is worked out by hand from the design (§1.2 to §2.7), and each names the wrong result it catches.
 
-use diacraft_route::{
+use rdrawcraft_route::{
     Clearance, Dir, MAX_COORD, MAX_QUERY_VISITS, Obstacle, Obstacles, Outcome, Overlap, Point, Rect, Settings, Wire, Wires, Work, enters_any, route,
 };
 
@@ -199,7 +199,7 @@ fn wire(id: u32, legs: &[Leg], glued: Option<u32>) -> Wire {
     Wire { id, legs: legs.iter().map(|(a, b)| (p(a.0, a.1), p(b.0, b.1))).collect(), glued: [glued, None] }
 }
 
-fn go_wired(wires: Vec<Wire>, req: &diacraft_route::Request, settings: &Settings) -> Outcome {
+fn go_wired(wires: Vec<Wire>, req: &rdrawcraft_route::Request, settings: &Settings) -> Outcome {
     route(&Obstacles::new(Vec::new()), &Wires::new(wires), req, settings, &mut Work::new(10_000_000))
 }
 

@@ -6,14 +6,14 @@
 //!
 //! * [`an_element_of_many_attributes_each_of_one_attribute_is_charged_and_carried_once`]: 20,000 attributes of `text:enable-numbering` under 20,000 prefixes of the text namespace, on the
 //!   paragraph properties of a style nothing names. The save writes one carrier, counts the rest, and charges the steps of the walk by the attributes (a count, in the units the loop walks).
-//! * [`an_element_of_many_carriers_is_restored_by_maps_and_counted`]: the file written, with 20,000 carriers under 20,000 prefixes of DiaCraft's namespace and 20,000 weights each carried: the read
+//! * [`an_element_of_many_carriers_is_restored_by_maps_and_counted`]: the file written, with 20,000 carriers under 20,000 prefixes of RDrawCraft's namespace and 20,000 weights each carried: the read
 //!   restores one attribute and charges each attribute it looks at once.
 //! * [`the_chains_of_a_style_with_many_weights_cost_what_they_hold`]: a common style whose text properties carry many weights under many prefixes.
 //! * [`the_time_of_the_walks_is_of_the_order_of_the_yardstick`] (`#[ignore]`): the same inputs timed against the yardstick.
 
 use std::time::{Duration, Instant};
 
-use diacraft_odg::{Limits, WriteOptions, WriteWork, read, write_counted};
+use rdrawcraft_odg::{Limits, WriteOptions, WriteWork, read, write_counted};
 
 use crate::drawing::Drawing;
 use crate::gate_valid::old;
@@ -21,7 +21,7 @@ use crate::visit_styles::{GR1, part, rect, through_codec};
 
 const TEXT: &str = "urn:oasis:names:tc:opendocument:xmlns:text:1.0";
 const FO: &str = "urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0";
-const DIA: &str = "urn:app.diacraft:extension";
+const DIA: &str = "urn:app.rdrawcraft:extension";
 
 /// How many attributes the hostile elements hold: far past what an honest file holds, inside what the reader takes.
 const N: usize = 20_000;
@@ -39,7 +39,7 @@ fn unedited() -> WriteOptions {
 }
 
 /// The model writer's save of the file `bytes`, from the model alone, with what it charged.
-fn saved(bytes: &[u8]) -> (diacraft_odg::Written, WriteWork) {
+fn saved(bytes: &[u8]) -> (rdrawcraft_odg::Written, WriteWork) {
     let (doc, _) = read(bytes, &Limits::default()).unwrap_or_else(|e| panic!("not read: {e}"));
     let mut work = WriteWork::default();
     let written = write_counted(&through_codec(&doc), None, &unedited(), &mut work).unwrap_or_else(|e| panic!("not written: {e}"));
@@ -59,7 +59,7 @@ fn an_element_of_many_attributes_each_of_one_attribute_is_charged_and_carried_on
         !content.contains("enable-numbering=\"false\"\n") && !content.contains(":enable-numbering="),
         "none of the attributes is written as it stands"
     );
-    let counted = written.notes.iter().any(|n| matches!(n, diacraft_odg::SaveNote::DocumentDataUnwritten { styles, .. } if *styles >= N - 1));
+    let counted = written.notes.iter().any(|n| matches!(n, rdrawcraft_odg::SaveNote::DocumentDataUnwritten { styles, .. } if *styles >= N - 1));
     assert!(counted, "the attributes that could not be carried are counted: {:?}", written.notes);
     // The walks the writer makes are one step for each attribute of the properties element: both inputs hold N, so the two are the same to within the constant of the rest of the save.
     let (more, less) = (work.steps_used().max(yardstick.steps_used()), work.steps_used().min(yardstick.steps_used()));
@@ -73,7 +73,7 @@ fn an_element_of_many_attributes_each_of_one_attribute_is_charged_and_carried_on
 }
 
 /// **An element of 20,000 carriers.** The file written, hostile: the paragraph properties of a style nothing names hold a carrier of `text:enable-numbering` under each of 20,000 prefixes of
-/// DiaCraft's namespace. The read restores the attribute once, in the place the first carrier stood, takes the other carriers out, and sees each attribute once (a count, against the yardstick of 20,000
+/// RDrawCraft's namespace. The read restores the attribute once, in the place the first carrier stood, takes the other carriers out, and sees each attribute once (a count, against the yardstick of 20,000
 /// attributes of `fo` that carry nothing).
 #[test]
 fn an_element_of_many_carriers_is_restored_by_maps_and_counted() {
@@ -88,7 +88,7 @@ fn an_element_of_many_carriers_is_restored_by_maps_and_counted() {
         .element
         .children
         .iter()
-        .find_map(|c| if let diacraft_doc::RawNode::Element(e) = c { Some(e.clone()) } else { None })
+        .find_map(|c| if let rdrawcraft_doc::RawNode::Element(e) = c { Some(e.clone()) } else { None })
         .expect("the properties");
     let restored: Vec<(&str, &str)> = props.attrs.iter().filter(|(k, _)| k.ends_with(":enable-numbering")).collect();
     assert_eq!(restored, [("text:enable-numbering", "false")], "one attribute, where the first carrier stood: {:?}", props.attrs.len());

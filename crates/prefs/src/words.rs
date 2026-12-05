@@ -7,7 +7,7 @@
 //! **Words are matched by their lower-case form.** craft-proof matches by lower case and composed (NFC) form; this crate has no table of compositions, so two spellings of one
 //! accented word differ here and both are kept, which the checker then treats as one.
 //!
-//! The checker's own reading of the file (`diacraft-proof`'s dictionary list) takes the same format.
+//! The checker's own reading of the file (`rdrawcraft-proof`'s dictionary list) takes the same format.
 
 use std::collections::HashSet;
 

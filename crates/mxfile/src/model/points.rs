@@ -15,7 +15,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_doc::{MAX_ROWS_PER_SECTION, Row, Section};
+use rdrawcraft_doc::{MAX_ROWS_PER_SECTION, Row, Section};
 
 use super::kit::{Forms, length, plain, row, value};
 use super::perimeter::Xf;
@@ -210,7 +210,7 @@ pub(super) fn added_row(forms: &mut Forms<'_>, ix: u32, a: &Added, w: f64, h: f6
 }
 
 /// The cell `of * share` (a share of `Width` or `Height`, which is `size` inches) plus `offset` inches: the constant for a share of 0, `of` bare for 1, and a sum when there is an offset.
-fn shifted(forms: &mut Forms<'_>, of: &str, share: f64, size: f64, offset: f64) -> Result<diacraft_doc::Cell, DrawioError> {
+fn shifted(forms: &mut Forms<'_>, of: &str, share: f64, size: f64, offset: f64) -> Result<rdrawcraft_doc::Cell, DrawioError> {
     let share = if share.is_finite() { share } else { 0.0 };
     let base = if share == 0.0 {
         None
@@ -395,7 +395,7 @@ mod tests {
         let px = base.local(0, 11.0, 11.0).unwrap();
         let cap = crate::limits::MAX_COORD_PX;
         assert!((px.x - cap).abs() < 1.0e-6 && (px.y + cap).abs() < 1.0e-6);
-        let mut b = super::super::Builder::new(&mut diacraft_doc::Document::empty(), &crate::Limits::default());
+        let mut b = super::super::Builder::new(&mut rdrawcraft_doc::Document::empty(), &crate::Limits::default());
         let rows = base_rows(&mut b.forms(), &base, 0.11, 0.11).unwrap();
         let cached = |axis: &str| rows[0].cells.get(axis).unwrap().value.as_ref().unwrap().number().unwrap() * 100.0;
         assert!((cached("X") - px.x).abs() < 1.0e-6 && (11.0 - cached("Y") - px.y).abs() < 1.0e-6);
@@ -405,7 +405,7 @@ mod tests {
     fn declared_and_added_rows_share_the_same_admitted_large_fraction() {
         let base = Base::List(vec![Cp { x: 1001.0, y: 1.0, dx: 0.0, dy: 0.0 }]);
         let added = [Added { at: pt(1001.0, 1.0) }];
-        let mut b = super::super::Builder::new(&mut diacraft_doc::Document::empty(), &crate::Limits::default());
+        let mut b = super::super::Builder::new(&mut rdrawcraft_doc::Document::empty(), &crate::Limits::default());
         let rows = section(&mut b.forms(), &base, &added, 0.01, 0.01).unwrap().unwrap();
         assert_eq!(rows.rows.len(), 2);
         for row in &rows.rows {
@@ -415,13 +415,13 @@ mod tests {
         }
         let cost = b.tally.bytes();
         let limits = crate::Limits { max_model_bytes: cost, ..crate::Limits::default() };
-        let mut exact = super::super::Builder::new(&mut diacraft_doc::Document::empty(), &limits);
+        let mut exact = super::super::Builder::new(&mut rdrawcraft_doc::Document::empty(), &limits);
         assert!(section(&mut exact.forms(), &base, &added, 0.01, 0.01).unwrap().is_some());
         assert_eq!(exact.parsed.len(), 1);
 
         let short = crate::Limits { max_model_bytes: cost - 1, ..limits };
         for (base, added) in [(&base, &[][..]), (&Base::None, &added[..])] {
-            let mut b = super::super::Builder::new(&mut diacraft_doc::Document::empty(), &short);
+            let mut b = super::super::Builder::new(&mut rdrawcraft_doc::Document::empty(), &short);
             assert_eq!(section(&mut b.forms(), base, added, 0.01, 0.01).unwrap_err().class, "out_of_memory");
             assert!(b.parsed.is_empty());
             assert_eq!(b.tally.bytes(), 0);
@@ -430,7 +430,7 @@ mod tests {
 
     #[test]
     fn rows_are_formulas_of_the_box_and_offsets_are_added_in_the_models_direction() {
-        let mut b = super::super::Builder::new(&mut diacraft_doc::Document::empty(), &crate::Limits::default());
+        let mut b = super::super::Builder::new(&mut rdrawcraft_doc::Document::empty(), &crate::Limits::default());
         let rows = base_rows(&mut b.forms(), &Base::List(vec![Cp { x: 1.0, y: 0.5, dx: 10.0, dy: -5.0 }]), 1.0, 0.5).unwrap();
         let x = rows[0].cells.get("X").unwrap();
         let y = rows[0].cells.get("Y").unwrap();

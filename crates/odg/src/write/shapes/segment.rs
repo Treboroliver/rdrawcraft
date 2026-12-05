@@ -3,7 +3,7 @@
 //!
 //! The element is a `draw:polyline` of `draw:points` (a `draw:path` of `svg:d` when a row is a curve) in a view box of the box of its outline, with the style of the segment as a `draw:line`
 //! has it (its stroke, its dash, its line ends: [`super::Editor::line_text`] writes the same style), its layer, its name, its text and its alt text. **What the element cannot say is tier 2**:
-//! the reader gives it back as a 2-D shape of its box, and DiaCraft's data carries the segment's frame (its ends, the pose they work out) and its geometry over that shape
+//! the reader gives it back as a 2-D shape of its box, and RDrawCraft's data carries the segment's frame (its ends, the pose they work out) and its geometry over that shape
 //! ([`native::Frame::Segment`]), with the fingerprint of the outline written, so that a polyline another program edits is told and the markup then stands (`ext::tier3`).
 
 use super::{Editor, Element, NewShape, NewWrote, TierCtx, WriteError, native, refuse, standard_connection};
@@ -71,7 +71,7 @@ impl Editor<'_, '_> {
             text_native,
             format: self.format_written(diff, n, &plain, text_native),
             picture_bytes: None,
-            expected: diacraft_doc::ShapeType::Shape,
+            expected: rdrawcraft_doc::ShapeType::Shape,
             name: n.shape.name_u.as_deref(),
             layer: layer_row,
             outline: Some(outline_fp(&outline)),

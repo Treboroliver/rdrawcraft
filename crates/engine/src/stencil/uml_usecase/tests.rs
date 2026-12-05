@@ -2,7 +2,7 @@
 //! section 6.1, the search words, the Quick Shapes and the template.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use diacraft_doc::Owner;
+use rdrawcraft_doc::Owner;
 use serde_json::json;
 
 use super::super::flowchart_tests::{blank, render, run};
@@ -30,13 +30,13 @@ fn drop_at(s: &mut Session, master: &str, x: f64, y: f64) -> u32 {
 }
 
 /// Whether the pixel at a place of the page (inches from its left and bottom edges) is clearly ink.
-fn dark(r: &diacraft_render::Rendered, x: f64, y: f64) -> bool {
+fn dark(r: &rdrawcraft_render::Rendered, x: f64, y: f64) -> bool {
     let p = super::super::flowchart_tests::px(r, x, y);
     p[3] > 128 && u32::from(p[0]) + u32::from(p[1]) + u32::from(p[2]) < 600
 }
 
 /// How many dark pixels a rectangle of the page holds: (left, bottom) to (right, top), in inches.
-fn ink(r: &diacraft_render::Rendered, (left, bottom, right, top): (f64, f64, f64, f64)) -> usize {
+fn ink(r: &rdrawcraft_render::Rendered, (left, bottom, right, top): (f64, f64, f64, f64)) -> usize {
     let step = 1.0 / 200.0;
     let (mut n, mut y) = (0, bottom);
     while y < top {

@@ -1,6 +1,6 @@
 //! What an edit says of the `SETF` calls it dropped (the effects past the cap "are dropped with a note").
 //!
-//! `calc` makes the writes a `SETF` asks for within a loop budget (`diacraft_calc::rules::MAX_SETF_WRITES` writes, `MAX_SETF_ROUNDS` rounds, `MAX_SETF_QUEUED` calls to a
+//! `calc` makes the writes a `SETF` asks for within a loop budget (`rdrawcraft_calc::rules::MAX_SETF_WRITES` writes, `MAX_SETF_ROUNDS` rounds, `MAX_SETF_QUEUED` calls to a
 //! working-out) and **counts** the calls past it in the report of each commit (`CommitReport::setf_dropped`). The commits of an edit are made deep inside its command, where the
 //! command's answer is not in reach, so the count is kept for the edit as the connectors an edit left are (`draw::EditRoutes`): [`EditSetf`] is held by `Session::edit_if` for
 //! as long as the edit runs, every commit the commands make through `calc_index::commit_changed` adds its report's count ([`note`]), and the session takes the total when the edit
@@ -8,8 +8,8 @@
 
 use std::cell::Cell;
 
-use diacraft_calc::CommitReport;
-use diacraft_calc::rules::{MAX_SETF_ROUNDS, MAX_SETF_WRITES};
+use rdrawcraft_calc::CommitReport;
+use rdrawcraft_calc::rules::{MAX_SETF_ROUNDS, MAX_SETF_WRITES};
 
 thread_local! {
     /// The calls the commits of the edit that is running on this thread have dropped, while an edit is running.

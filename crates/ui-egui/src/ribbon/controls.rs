@@ -11,7 +11,7 @@ use serde_json::{Value, json};
 use super::fit::{Level, Widths};
 use super::spec::{Body, Ctl, Group, Kind, Press, Sample, Slot};
 use super::{design, pickers};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::format::Pressed;
 use crate::icons;
 use crate::theme::{self, Tokens, size};
@@ -68,8 +68,8 @@ fn group_font() -> FontId {
 
 /// The icon a button shows: its own, except that the Drawing Tools button shows the tool used last, as the reference's does ("the button face
 /// shows the last tool used").
-fn face(app: &DiacraftApp, ctl: &Ctl) -> icons::Icon {
-    use diacraft_engine::draw::pen::Tool;
+fn face(app: &RdrawcraftApp, ctl: &Ctl) -> icons::Icon {
+    use rdrawcraft_engine::draw::pen::Tool;
     if !matches!(ctl.id, "DrawingToolsMenu" | "DeveloperDrawingTools") {
         return ctl.icon;
     }
@@ -84,7 +84,7 @@ fn face(app: &DiacraftApp, ctl: &Ctl) -> icons::Icon {
 }
 
 /// Whether a control can be used now.
-pub fn ctl_enabled(app: &DiacraftApp, ctl: &Ctl) -> bool {
+pub fn ctl_enabled(app: &RdrawcraftApp, ctl: &Ctl) -> bool {
     // Show ShapeSheet's items share one command and differ by what they ask for: Shape needs a shape selected (`sheet/mod.rs`).
     if ctl.command == Some("window.shapesheet") {
         return app.sheet_open_verdict(ctl.args).is_ok();
@@ -105,7 +105,7 @@ pub fn ctl_enabled(app: &DiacraftApp, ctl: &Ctl) -> bool {
 }
 
 /// Why a command a control holds cannot run now, if one of them can say.
-fn reason_of(app: &DiacraftApp, ctl: &Ctl) -> Option<String> {
+fn reason_of(app: &RdrawcraftApp, ctl: &Ctl) -> Option<String> {
     if ctl.command == Some("window.shapesheet") {
         return app.sheet_open_verdict(ctl.args).err();
     }
@@ -126,7 +126,7 @@ fn reason_of(app: &DiacraftApp, ctl: &Ctl) -> Option<String> {
 
 /// The tooltip of a control: its caption, and for one that cannot be used the reason when its command gives one ("nothing is selected") and
 /// "not available yet" when it has no command.
-fn ctl_tip(app: &DiacraftApp, ctx: &egui::Context, ctl: &Ctl, enabled: bool) -> String {
+fn ctl_tip(app: &RdrawcraftApp, ctx: &egui::Context, ctl: &Ctl, enabled: bool) -> String {
     // A command whose key is shown (`shortcuts::KEY_SHOWN`) says it in its caption: `Reverse Ends (Ctrl+Alt+R)`.
     let caption = captioned(ctx, ctl);
     if enabled {
@@ -153,7 +153,7 @@ fn captioned(ctx: &egui::Context, ctl: &Ctl) -> String {
 /// The tooltip of a row of a menu that cannot be used now: the reason its command gives ("nothing is selected", the engine's words for a
 /// shape operation), and for a row with no command to give one, the ribbon's one wording for a control that is not built yet, `widgets::tip`: "Join (not
 /// available yet)", as a button of the ribbon says it. A row that works has none.
-pub(crate) fn menu_row_tip(app: &DiacraftApp, ctx: &egui::Context, item: &Ctl) -> String {
+pub(crate) fn menu_row_tip(app: &RdrawcraftApp, ctx: &egui::Context, item: &Ctl) -> String {
     let caption = captioned(ctx, item);
     match reason_of(app, item) {
         // The reason says what to do; the key is after it, so that a row that cannot be used yet still tells how it is pressed.
@@ -288,7 +288,7 @@ pub struct Cx {
 }
 
 /// Draws `group` at `level` with its top left at `origin`: the controls, the label under them and the group's divider.
-pub fn draw_group(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, group: &Group, level: Level, origin: Pos2) -> f32 {
+pub fn draw_group(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx, group: &Group, level: Level, origin: Pos2) -> f32 {
     let lay = layout(ui, group, level);
     let area = Rect::from_min_size(origin, vec2(lay.width, BODY_H));
     app.note(format!("ribbon.{}.group.{}", cx.tab, group.label), area, true);
@@ -306,7 +306,7 @@ pub fn draw_group(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, group: &Group, lev
     lay.width + 1.0
 }
 
-fn draw_label_row(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, group: &Group, area: Rect) {
+fn draw_label_row(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx, group: &Group, area: Rect) {
     let right_pad = if group.launcher.is_some() { LABEL_LAUNCHER_SPACE } else { LABEL_PAD };
     let label_x = (area.left() + LABEL_PAD + area.right() - right_pad) * 0.5;
     let label_pos = pos2(label_x, area.bottom() - LABEL_ROW / 2.0 - 1.0);
@@ -330,7 +330,7 @@ fn draw_label_row(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, group: &Group, are
     }
 }
 
-fn draw_col(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, group: &Group, col: &Col, rect: Rect) {
+fn draw_col(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx, group: &Group, col: &Col, rect: Rect) {
     match col {
         Col::Big(c) => draw_big(app, ui, cx, c, rect),
         Col::Stack(cs, labels) => {
@@ -362,7 +362,7 @@ fn draw_col(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, group: &Group, col: &Col
 
 /// Opens the menu of `ctl` under `resp` and draws its items; a click on an enabled item runs its command. A colour control's menu opens with
 /// its palette (`pickers`).
-fn menu_popup(app: &mut DiacraftApp, ui: &Ui, cx: Cx, resp: &egui::Response, ctl: &Ctl) {
+fn menu_popup(app: &mut RdrawcraftApp, ui: &Ui, cx: Cx, resp: &egui::Response, ctl: &Ctl) {
     if ctl.items.is_empty() && ctl.palette.is_none() && ctl.body == Body::None {
         return;
     }
@@ -391,7 +391,7 @@ fn menu_popup(app: &mut DiacraftApp, ui: &Ui, cx: Cx, resp: &egui::Response, ctl
 }
 
 /// What a control's menu holds, top to bottom: the palette of a colour menu, the gallery its body names, and its items.
-fn menu_body(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, control: &Ctl) {
+fn menu_body(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx, control: &Ctl) {
     if let Some(palette) = control.palette {
         super::palette::colour_menu(app, ui, cx, control, palette);
         if !control.items.is_empty() {
@@ -533,7 +533,7 @@ fn elided(ui: &Ui, label: &str, font: &FontId, room: f32) -> String {
     "\u{2026}".to_owned()
 }
 
-pub(crate) fn menu_row(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, item: &Ctl) {
+pub(crate) fn menu_row(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx, item: &Ctl) {
     let enabled = ctl_enabled(app, item);
     let checked = item.kind == Kind::Check && app.check_state(item);
     let current = pickers::is_current(app, item);
@@ -636,7 +636,7 @@ pub(crate) fn menu_row(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, item: &Ctl) {
 /// Runs what a press on `ctl` does: its command, if it has one. A command run from the card of a folded group closes the card, as a row chosen in
 /// a menu does: a button, a tool picked, a toggle such as Bold, the launcher and the split button's icon all agree with its menu, and a tool does not leave the
 /// card over the drawing. **A check box does not**: the card stays so that a person can tick several in a row (Ruler, then Grid).
-fn press(app: &mut DiacraftApp, ui: &Ui, ctl: &Ctl) {
+fn press(app: &mut RdrawcraftApp, ui: &Ui, ctl: &Ctl) {
     app.run_ribbon_command(ui.ctx(), ctl);
     if ctl.kind != Kind::Check {
         close_fold_card(app, ui.ctx());
@@ -645,7 +645,7 @@ fn press(app: &mut DiacraftApp, ui: &Ui, ctl: &Ctl) {
 
 /// A large split button (Paste): the icon runs the control's command, and the label with its arrow under the icon opens the menu. Each part is
 /// quiet by itself: with an empty clipboard Paste does nothing and the menu can still hold what applies (Paste Duplicate).
-fn draw_big_split(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl, rect: Rect) {
+fn draw_big_split(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl, rect: Rect) {
     let main_on = ctl.command.is_some_and(|c| app.command_enabled(c).is_ok());
     let menu_on = ctl.items.iter().any(|item| ctl_enabled(app, item));
     let split_y = rect.top() + 4.0 + BIG_ICON + 3.0;
@@ -682,7 +682,7 @@ fn draw_big_split(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl, rect: R
     menu_popup(app, ui, cx, &menu_resp, ctl);
 }
 
-fn draw_big(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl, rect: Rect) {
+fn draw_big(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl, rect: Rect) {
     if ctl.kind == Kind::Split && ctl.command.is_some() {
         return draw_big_split(app, ui, cx, ctl, rect);
     }
@@ -724,7 +724,7 @@ fn draw_big(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl, rect: Rect) {
 /// How wide the strip at the right of a small split button is: the arrow that opens its menu.
 const SPLIT_STRIP: f32 = 11.0;
 
-fn draw_small(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl, rect: Rect, labels: bool) {
+fn draw_small(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl, rect: Rect, labels: bool) {
     // A small split button (Bullets): its icon runs the command, a narrow strip at its right opens the menu, and each is quiet by itself.
     let split = ctl.kind == Kind::Split && ctl.command.is_some();
     let main_on = ctl.command.is_some_and(|c| app.command_enabled(c).is_ok());
@@ -806,7 +806,7 @@ fn draw_small(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl, rect: Rect,
     }
 }
 
-fn draw_row_item(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl, rect: Rect) {
+fn draw_row_item(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl, rect: Rect) {
     if ctl.kind != Kind::Combo {
         return draw_small(app, ui, cx, ctl, rect, false);
     }
@@ -843,7 +843,7 @@ fn draw_row_item(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl, rect: Re
     resp.on_hover_text(ctl_tip(app, ui.ctx(), ctl, enabled));
 }
 
-fn draw_gallery(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl, rect: Rect, compact: bool) {
+fn draw_gallery(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl, rect: Rect, compact: bool) {
     let enabled = ctl_enabled(app, ctl);
     let resp = ui.interact(rect, ui.scope_id().with(("gallery", cx.tab, ctl.id)), if enabled { Sense::click() } else { Sense::hover() });
     widgets::name_button(&resp, enabled, ctl.label);
@@ -877,7 +877,7 @@ fn draw_gallery(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl, rect: Rec
 }
 
 /// The button a folded group is: its icon over its label and an arrow, opening the whole group under it.
-fn draw_fold(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, group: &Group, rect: Rect) {
+fn draw_fold(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx, group: &Group, rect: Rect) {
     let resp = ui.interact(rect, ui.scope_id().with(("fold", cx.tab, group.id)), Sense::click());
     widgets::name_button(&resp, true, group.label);
     paint_button_bg(ui, rect, &resp, true, false, &cx.t, 4);
@@ -929,9 +929,9 @@ fn clicked_outside_popups(ctx: &egui::Context) -> bool {
 ///   ticked in a row;
 /// * **Escape** closes the menu over the card first and the card only when no menu is open (egui's popup closes on any Escape, so the card is kept
 ///   when a menu was open as the key came); and every key of the drawing (Escape, the arrows, F2, typing) stands aside while a card or a menu is open
-///   (`DiacraftApp::menu_open`, in `edit/keys.rs`);
+///   (`RdrawcraftApp::menu_open`, in `edit/keys.rs`);
 /// * a dialog that opens closes the card, and so does a pass that does not draw the card's button (another tab, a window with room for the group).
-fn fold_card(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, group: &Group, button: &egui::Response) {
+fn fold_card(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx, group: &Group, button: &egui::Response) {
     let ctx = ui.ctx().clone();
     let card = egui::Popup::default_response_id(button);
     let mut open = app.open_fold_card(&ctx) == Some(card);
@@ -968,18 +968,18 @@ fn fold_card(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, group: &Group, button: 
 }
 
 /// A row of a menu was chosen and its command ran: the menu closes, and so does the card of a folded group the menu was opened from.
-pub(crate) fn chosen(app: &mut DiacraftApp, ui: &Ui) {
+pub(crate) fn chosen(app: &mut RdrawcraftApp, ui: &Ui) {
     ui.close();
     close_fold_card(app, ui.ctx());
 }
 
 /// Closes the card of a folded group, if one is open (the next frame does not draw it); nothing to do for a group as designed.
-fn close_fold_card(app: &mut DiacraftApp, ctx: &egui::Context) {
+fn close_fold_card(app: &mut RdrawcraftApp, ctx: &egui::Context) {
     app.ui.fold_card = None;
     ctx.request_repaint();
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The card of the folded group that is open, if one is: it counts as open only while the last pass or this one drew it, so a card whose button is not
     /// drawn any more (another tab, a window with room for the group, the File view) is closed (`UiState::fold_card`).
     pub(crate) fn open_fold_card(&self, ctx: &egui::Context) -> Option<egui::Id> {

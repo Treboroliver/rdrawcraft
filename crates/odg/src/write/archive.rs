@@ -8,7 +8,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use diacraft_container::zip::{ArchiveWriter, Method};
+use rdrawcraft_container::zip::{ArchiveWriter, Method};
 
 use super::media::Retype;
 use super::{WriteError, WriteWork};
@@ -32,7 +32,7 @@ pub(crate) struct Changes {
     pub retype: Option<Retype>,
 }
 
-fn package_error(e: diacraft_container::ContainerError) -> WriteError {
+fn package_error(e: rdrawcraft_container::ContainerError) -> WriteError {
     WriteError::Package(e)
 }
 

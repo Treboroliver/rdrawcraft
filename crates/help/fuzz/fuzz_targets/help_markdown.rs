@@ -8,9 +8,9 @@
 //! The recipe of a run by hand is in `docs/development.md` ("How a target is run by hand"); no corpus is committed.
 #![no_main]
 
-use diacraft_help::catalog::{Catalog, segments, translate};
-use diacraft_help::md::parse_inlines;
-use diacraft_help::{Block, MAX_BLOCKS, MAX_PROBLEMS, MAX_SPANS, MAX_TABLE_COLUMNS, MAX_TABLE_ROWS, Span, parse};
+use rdrawcraft_help::catalog::{Catalog, segments, translate};
+use rdrawcraft_help::md::parse_inlines;
+use rdrawcraft_help::{Block, MAX_BLOCKS, MAX_PROBLEMS, MAX_SPANS, MAX_TABLE_COLUMNS, MAX_TABLE_ROWS, Span, parse};
 use libfuzzer_sys::fuzz_target;
 
 fn count(spans: &[Span]) -> usize {
@@ -24,7 +24,7 @@ fn count(spans: &[Span]) -> usize {
         .sum()
 }
 
-fn depth(list: &diacraft_help::List) -> usize {
+fn depth(list: &rdrawcraft_help::List) -> usize {
     1 + list.items.iter().filter_map(|i| i.sub.as_ref()).map(depth).max().unwrap_or(0)
 }
 

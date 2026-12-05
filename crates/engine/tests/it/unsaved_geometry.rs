@@ -5,9 +5,9 @@
 //! Each test builds the drawing in code: a page of boxes whose `PinX`, `Width` or `Angle` is a formula with `V` left out, as a file may leave it (`Cell::with_formula(.., None)`),
 //! and the control, the same box with the answer written as a value.
 
-use diacraft_doc::{Cell, CellAddr, Document, RowKey};
-use diacraft_engine::Session;
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Cell, CellAddr, Document, RowKey};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 use serde_json::{Value, json};
 
 use crate::{blank_session, run};
@@ -119,7 +119,7 @@ fn a_move_of_a_group_member_that_is_a_formula_and_no_saved_value_goes_from_where
     let mut s = session_with(page_of(vec![group]));
     run(&mut s, "shape.move", json!({"ids": [2], "dx": 0.25, "dy": 0.0, "page": 1}));
     let doc = s.document().unwrap();
-    let at = doc.find_shape(diacraft_doc::Owner::Page(1), 2).unwrap();
+    let at = doc.find_shape(rdrawcraft_doc::Owner::Page(1), 2).unwrap();
     let pin = doc.shape(&at).unwrap().sheet.cell("PinX").and_then(|c| c.value.as_ref()).and_then(|v| v.number());
     assert_eq!(pin, Some(2.25), "the member was at 2 in its group's frame");
 }
@@ -249,7 +249,7 @@ fn outlined(id: u32, as_formulas: bool) -> ShapeBuilder {
             shape = if as_formulas {
                 shape.set(addr, Cell::with_formula(formula, None))
             } else {
-                shape.set(addr, Cell::constant(diacraft_doc::Value::from_text(&eval(formula))))
+                shape.set(addr, Cell::constant(rdrawcraft_doc::Value::from_text(&eval(formula))))
             };
         }
     }

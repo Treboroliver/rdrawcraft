@@ -3,13 +3,13 @@
 //! the glue of a halving and the keepers of the marker are in `conn_points_glue`, the costs and the hostile inputs in `conn_points_costs`.
 //!
 //! Shapes the tests make by hand sit at the page's origin with their local pin at (0, 0), so a place in the shape's frame is the same place on the page; the Rectangle is
-//! DiaCraft's master resized to its size at the origin of the page.
+//! RDrawCraft's master resized to its size at the origin of the page.
 
-use diacraft_calc::row_refs::RowName;
-use diacraft_doc::{Cell, CellAddr, CellEdit, Owner, Resolver, RowKey, SectionKey, ShapeRef, SheetRef, Value as CellValue, WriteOrigin};
-use diacraft_engine::Session;
-use diacraft_engine::draw::conn_marker;
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_calc::row_refs::RowName;
+use rdrawcraft_doc::{Cell, CellAddr, CellEdit, Owner, Resolver, RowKey, SectionKey, ShapeRef, SheetRef, Value as CellValue, WriteOrigin};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::conn_marker;
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
 use serde_json::{Value, json};
 
 use crate::conn_points_edges::{at, base, edge_with_points, page_of, point, polygon, rectangle, row, session_with};
@@ -337,7 +337,7 @@ pub(crate) fn shape_has_user_row(s: &Session, id: u32) -> bool {
         .sheet
         .sections
         .iter()
-        .any(|sec| sec.name.as_str() == "User" && sec.rows.iter().any(|r| r.name.as_deref() == Some("DiaCraftAddedPoints")))
+        .any(|sec| sec.name.as_str() == "User" && sec.rows.iter().any(|r| r.name.as_deref() == Some("RDrawCraftAddedPoints")))
 }
 
 #[test]
@@ -376,7 +376,7 @@ fn an_empty_closed_curve_gets_two_points_then_four_then_eight_and_halves_back_to
 }
 
 #[test]
-fn diacrafts_ellipse_goes_from_four_points_to_eight_at_the_eighths_and_back() {
+fn rdrawcrafts_ellipse_goes_from_four_points_to_eight_at_the_eighths_and_back() {
     // Its four points at a quarter, a half, three quarters and the start; rows 4 to 7 at the eighths. The ellipse is resized to a circle of radius 1.
     let mut s = blank_session();
     let id = drop_shape(&mut s, "ellipse", 1.0, 1.0);
@@ -639,7 +639,7 @@ fn the_marker_is_a_user_row_whose_formula_names_each_added_point_and_whose_value
         .unwrap()
         .rows
         .iter()
-        .find(|r| r.name.as_deref() == Some("DiaCraftAddedPoints"))
+        .find(|r| r.name.as_deref() == Some("RDrawCraftAddedPoints"))
         .unwrap();
     assert_eq!(marker_row.cells.keys().map(|k| k.as_str().to_owned()).collect::<Vec<_>>(), ["Value"], "the row holds no other cell");
     let value = marker_row.cells.values().next().unwrap().value.as_ref().unwrap();
@@ -1013,9 +1013,9 @@ fn the_rounded_corners_do_not_change_where_a_straight_edges_points_stand() {
 /// What calc itself says a formula of shape `id` comes to.
 pub(crate) fn calc_says(s: &Session, id: u32, text: &str) -> f64 {
     let sheet = SheetRef::Shape(shape_at(s, id));
-    let evaluated = diacraft_calc::evaluate_text(doc(s), &sheet, None, text, &diacraft_calc::Budget::with_steps(10_000_000));
+    let evaluated = rdrawcraft_calc::evaluate_text(doc(s), &sheet, None, text, &rdrawcraft_calc::Budget::with_steps(10_000_000));
     match evaluated.result {
-        diacraft_calc::EvalResult::Value(diacraft_calc::Value::Number(q)) => q.stored,
+        rdrawcraft_calc::EvalResult::Value(rdrawcraft_calc::Value::Number(q)) => q.stored,
         other => panic!("{text}: {other:?}"),
     }
 }
@@ -1178,7 +1178,7 @@ fn an_instance_that_deleted_the_masters_whole_section_does_not_get_its_rows_back
 fn halving_an_instance_that_inherits_a_doubled_master_writes_deleted_rows_and_leaves_the_master_alone() {
     // A master whose own top was doubled (rows 0 to 5, its marker naming 4 and 5), and an instance inheriting all of it.
     let mut s = instance_page(6, |m| {
-        m.set(user_cell("DiaCraftAddedPoints"), Cell::with_formula("0*(1*Connections.X5+1*Connections.X6)", Some(CellValue::from_text("0"))))
+        m.set(user_cell("RDrawCraftAddedPoints"), Cell::with_formula("0*(1*Connections.X5+1*Connections.X6)", Some(CellValue::from_text("0"))))
     });
     assert_eq!(marker(&s, 5), [(4, 1), (5, 1)], "the instance reads the master's marker");
     let master_before = doc(&s).master(1).cloned();

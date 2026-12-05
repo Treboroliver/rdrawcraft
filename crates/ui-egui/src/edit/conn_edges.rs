@@ -1,4 +1,4 @@
-//! Doubling and halving connection points in the window (a DiaCraft extra beyond the reference app: owner, 2026-11-26): **Ctrl+Alt+K doubles** the connection points of the edge under the
+//! Doubling and halving connection points in the window (a RDrawCraft extra beyond the reference app: owner, 2026-11-26): **Ctrl+Alt+K doubles** the connection points of the edge under the
 //! pointer, or of every edge of the shapes selected when the pointer is on none, and **Ctrl+Alt+Shift+K halves** them (Command+Option+K and Shift+Command+Option+K on a Mac). The Connection Points
 //! submenu of a shape's right-click menu acts on the edge at the click, the menu of Home, Tools, Connection Point on every edge, and each row is greyed when it would do nothing
 //! (design §10).
@@ -19,22 +19,22 @@
 //! `Ctrl+Shift+K`), and a press that typed a character (AltGr+K is ł on a Czech, Hungarian or Slovak layout) is taken out of the frame before any shortcut runs, and is the text's (`shortcuts::let_typed_text_win`).
 //!
 //! **The minimum distance** is one of the person's settings, in paper inches (`window.connectionMinGap`, File, Options, Advanced; `InterfacePrefs::connection_min_gap`), behind
-//! [`DiacraftApp::connection_min_gap`] and `set_connection_min_gap`, the two places that read and write it: it is saved and read by the next window, and a window with no settings holds it until it closes.
+//! [`RdrawcraftApp::connection_min_gap`] and `set_connection_min_gap`, the two places that read and write it: it is saved and read by the next window, and a window with no settings holds it until it closes.
 
 use std::cell::RefCell;
 use std::sync::Arc;
 
-use diacraft_engine::doc::Document;
-use diacraft_engine::draw::conn_points::{
+use rdrawcraft_engine::doc::Document;
+use rdrawcraft_engine::draw::conn_points::{
     EdgeInfo, EdgeKind, MAX_MIN_GAP, MAX_POINTS_PER_SHAPE, MAX_SHAPES_PER_CALL, MIN_MIN_GAP, ShapeEdges, fits, query_edges,
 };
-use diacraft_engine::{EngineError, Result, shown};
-use diacraft_units::Unit;
+use rdrawcraft_engine::{EngineError, Result, shown};
+use rdrawcraft_units::Unit;
 use serde_json::{Map, Value, json};
 
 use super::HIT_REACH;
 use super::geom::{P, distance_to_segment};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::format::SELECTION_ELSEWHERE;
 use crate::measure::length_text;
 
@@ -341,7 +341,7 @@ fn request_of(p: &Map<String, Value>) -> Result<(Act, Aim)> {
     Ok((act, aim))
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The least distance between the points a doubling makes, in paper inches (the setting of File, Options, Advanced). **The one place the window reads it**: the person's setting
     /// ([`InterfacePrefs::connection_min_gap`](crate::prefs_host::InterfacePrefs)), and in a window with no settings the one the window holds.
     pub(crate) fn connection_min_gap(&self) -> f64 {
@@ -541,7 +541,7 @@ fn notice_of(act: Act, answer: &Value) -> String {
 
 #[cfg(test)]
 mod tests {
-    use diacraft_engine::draw::conn_points::DEFAULT_MIN_GAP;
+    use rdrawcraft_engine::draw::conn_points::DEFAULT_MIN_GAP;
 
     use super::*;
 

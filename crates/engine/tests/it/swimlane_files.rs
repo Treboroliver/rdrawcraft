@@ -1,9 +1,9 @@
-//! A cross-functional flowchart **saved and opened again in the three formats** (`.diacraft`, VSDX and `.odg`): from a new drawing (the model writers) and from a drawing read from a file and
-//! saved in its own format (the splice). A lane and a list are cells: `User.msvStructureType` and the `DiaCraftSwimlane` and `DiaCraftListDirection` rows, the `Relationships` cell on both sides of
-//! each tie (the order of a list's members is the formula's), and each shape's own geometry; a file holds them in the format's own way (VSDX: the User and Shape Layout sections; `.diacraft`: the
-//! model; `.odg`: DiaCraft's markup beside the shapes, with the ties as cross-shape formulas).
+//! A cross-functional flowchart **saved and opened again in the three formats** (`.rdrawcraft`, VSDX and `.odg`): from a new drawing (the model writers) and from a drawing read from a file and
+//! saved in its own format (the splice). A lane and a list are cells: `User.msvStructureType` and the `RDrawCraftSwimlane` and `RDrawCraftListDirection` rows, the `Relationships` cell on both sides of
+//! each tie (the order of a list's members is the formula's), and each shape's own geometry; a file holds them in the format's own way (VSDX: the User and Shape Layout sections; `.rdrawcraft`: the
+//! model; `.odg`: RDrawCraft's markup beside the shapes, with the ties as cross-shape formulas).
 
-use diacraft_engine::Session;
+use rdrawcraft_engine::Session;
 use serde_json::{Value as Json, json};
 
 use crate::container::{boxed, members, ties};
@@ -66,7 +66,7 @@ fn reopened(path: &str) -> Session {
 
 #[test]
 fn a_structure_comes_back_from_a_new_drawing_saved_in_each_format() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let mut s = made();
         let want = state(&mut s);
         let dir = Dir::new();
@@ -83,7 +83,7 @@ fn a_structure_comes_back_from_a_new_drawing_saved_in_each_format() {
 
 #[test]
 fn a_structure_read_from_a_file_is_laid_out_again_and_saved_in_its_own_format() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let mut first = made();
         let dir = Dir::new();
         let path = dir.path(&format!("source.{ext}"));
@@ -118,7 +118,7 @@ fn a_structure_read_from_a_file_is_laid_out_again_and_saved_in_its_own_format() 
 
 #[test]
 fn a_lane_added_to_a_structure_read_from_a_file_is_saved_in_place_where_the_format_can_and_refused_in_words_where_it_cannot() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let mut first = made();
         let dir = Dir::new();
         let path = dir.path(&format!("add.{ext}"));
@@ -131,10 +131,10 @@ fn a_lane_added_to_a_structure_read_from_a_file_is_saved_in_place_where_the_form
             // An `.odg` keeps no number for a shape of the file, so a new lane's formula cannot name the list: the save says so, and Save As keeps everything.
             let e = s.execute("file.save", &json!({})).unwrap_err();
             assert!(e.to_string().contains("a formula of a new shape that names a shape of the file"), "{e} (lane {new})");
-            let other = dir.path("add-as.diacraft");
+            let other = dir.path("add-as.rdrawcraft");
             run(&mut s, "file.save_as", json!({ "path": other }));
             let mut back = reopened(&other);
-            assert_eq!(state(&mut back), want, "odg: saved as a .diacraft drawing");
+            assert_eq!(state(&mut back), want, "odg: saved as a .rdrawcraft drawing");
             // And undo makes the drawing saveable again.
             run(&mut s, "edit.undo", json!({}));
             run(&mut s, "file.save", json!({}));
@@ -148,7 +148,7 @@ fn a_lane_added_to_a_structure_read_from_a_file_is_saved_in_place_where_the_form
 
 #[test]
 fn an_odg_save_of_a_drawing_with_lanes_says_what_a_libreoffice_save_would_drop() {
-    // OpenDocument has no list: the ties are cross-shape formulas and the settings are data DiaCraft keeps beside the shapes, and the save says so.
+    // OpenDocument has no list: the ties are cross-shape formulas and the settings are data RDrawCraft keeps beside the shapes, and the save says so.
     let mut s = made();
     let dir = Dir::new();
     let path = dir.path("note.odg");
@@ -162,7 +162,7 @@ fn an_odg_save_of_a_drawing_with_lanes_says_what_a_libreoffice_save_would_drop()
 
 #[test]
 fn a_template_drawing_saved_and_opened_again_in_each_format_keeps_its_lanes() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let mut s = Session::new();
         run(&mut s, "file.new", json!({ "template": "cross_functional_flowchart" }));
         let want = state(&mut s);

@@ -1,16 +1,16 @@
 //! `THEMEVAL` under an explicit theme, `THEMECBV`, `THEMEPROP` and the Quick Style cells they read (with
 //!): the vectors, and the cells a real file holds them in.
 //!
-//! The theme part is the composed one of `diacraft_testkit::theme`: schemes all 40, `dk1` `#111111`, `lt1` `#fefefe`, `accent1` `#204060`,
+//! The theme part is the composed one of `rdrawcraft_testkit::theme`: schemes all 40, `dk1` `#111111`, `lt1` `#fefefe`, `accent1` `#204060`,
 //! `accent3` `#214365`, background `#ffffff`, and a value at each list position that no neighbour holds.
 
 use std::sync::Arc;
 
-use diacraft_calc::CellError::{Na, Value as BadValue};
-use diacraft_calc::{Budget, CellAddress, EvalCtx, EvalOptions, Evaluator};
-use diacraft_doc::{CellAddr, Document, Owner, RowKey, ShapeRef, SheetRef, Theme};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
-use diacraft_testkit::theme::{ThemeXml, colour_variant, font_props, gradient, ln, scheme_clr, solid, srgb_clr};
+use rdrawcraft_calc::CellError::{Na, Value as BadValue};
+use rdrawcraft_calc::{Budget, CellAddress, EvalCtx, EvalOptions, Evaluator};
+use rdrawcraft_doc::{CellAddr, Document, Owner, RowKey, ShapeRef, SheetRef, Theme};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_testkit::theme::{ThemeXml, colour_variant, font_props, gradient, ln, scheme_clr, solid, srgb_clr};
 
 use crate::{E, mismatch, probe, probe_addr};
 
@@ -24,19 +24,19 @@ fn on_theme(mut sb: ShapeBuilder) -> ShapeBuilder {
     sb
 }
 
-fn eval_doc(doc: &Document, at: &CellAddress) -> diacraft_calc::Value {
+fn eval_doc(doc: &Document, at: &CellAddress) -> rdrawcraft_calc::Value {
     let mut ctx = EvalCtx::new(EvalOptions::default(), Budget::default());
     Evaluator::new(doc, &mut ctx).evaluate(at)
 }
 
 /// The probe formula worked out on the shape `setup` makes, in a document that holds `x` as its one theme part.
-fn eval_in(x: &ThemeXml, setup: impl FnOnce(ShapeBuilder) -> ShapeBuilder, formula: &str) -> diacraft_calc::Value {
+fn eval_in(x: &ThemeXml, setup: impl FnOnce(ShapeBuilder) -> ShapeBuilder, formula: &str) -> rdrawcraft_calc::Value {
     let (mut doc, at) = probe(setup, formula);
     doc.themes.push(x.part());
     eval_doc(&doc, &at)
 }
 
-fn expect(id: &str, got: diacraft_calc::Value, want: E) {
+fn expect(id: &str, got: rdrawcraft_calc::Value, want: E) {
     if let Some(why) = mismatch(&got, &want) {
         panic!("{id}: {why}");
     }
@@ -48,7 +48,7 @@ fn col(hex: &str) -> E {
 }
 
 /// The cell `name` of the one shape of page 1, as `setup` makes it, worked out.
-fn eval_cell(x: &ThemeXml, setup: impl FnOnce(ShapeBuilder) -> ShapeBuilder, name: &str) -> diacraft_calc::Value {
+fn eval_cell(x: &ThemeXml, setup: impl FnOnce(ShapeBuilder) -> ShapeBuilder, name: &str) -> rdrawcraft_calc::Value {
     let doc = DocBuilder::new().page(1, PageBuilder::new().shape(setup(ShapeBuilder::new(1)))).build();
     let mut doc = doc;
     doc.themes.push(x.part());
@@ -417,7 +417,7 @@ fn a_one_dimensional_shape_reads_the_connector_scheme_unless_the_type_says_other
     // The connector lists hold three entries, and entry 4 is past them: no entry, so the root style's cell, not entry 3's.
     let past = |s: ShapeBuilder| on_theme(s).cell("BeginX", "0").cell("QuickStyleLineMatrix", "4").formula("LineWeight", "THEMEVAL()", "Themed");
     let v = eval_cell(&x, past, "LineWeight");
-    assert!(!matches!(v, diacraft_calc::Value::Number(q) if (q.stored - 31750.0 / 914_400.0).abs() < 1e-9), "{v:?}");
+    assert!(!matches!(v, rdrawcraft_calc::Value::Number(q) if (q.stored - 31750.0 / 914_400.0).abs() < 1e-9), "{v:?}");
 }
 
 #[test]
@@ -429,7 +429,7 @@ fn the_stops_of_a_themed_gradient_by_row_and_a_row_past_the_list_has_no_answer()
         (0..3).fold(s, |s, ix| {
             ["GradientStopColor", "GradientStopColorTrans", "GradientStopPosition"]
                 .iter()
-                .fold(s, |s, n| s.set(row(ix, n), diacraft_doc::Cell::with_formula("THEMEVAL()", Some(diacraft_doc::Value::from_text("Themed")))))
+                .fold(s, |s, n| s.set(row(ix, n), rdrawcraft_doc::Cell::with_formula("THEMEVAL()", Some(rdrawcraft_doc::Value::from_text("Themed")))))
         })
     };
     let at = |ix: u32, name: &str| {
@@ -483,7 +483,7 @@ fn a_theme_call_is_charged_by_the_work_it_does_and_a_spent_budget_ends_it() {
     doc.themes.push(x.part());
     let mut ctx = EvalCtx::new(EvalOptions::default(), Budget::with_steps(3));
     let v = Evaluator::new(&doc, &mut ctx).evaluate(&at);
-    assert!(matches!(v, diacraft_calc::Value::Error(_)) && ctx.stats.budget_exhausted, "{v:?}");
+    assert!(matches!(v, rdrawcraft_calc::Value::Error(_)) && ctx.stats.budget_exhausted, "{v:?}");
 }
 
 #[test]
@@ -525,7 +525,7 @@ fn a_hostile_part_and_the_most_parts_a_file_may_hold_answer_within_the_budget_an
         ..ThemeXml::default()
     };
     let hostile = many.part();
-    assert_eq!(hostile.entries.colour_variants.len(), diacraft_doc::MAX_THEME_ENTRIES);
+    assert_eq!(hostile.entries.colour_variants.len(), rdrawcraft_doc::MAX_THEME_ENTRIES);
     let (mut doc, at) = probe(|s| on_theme(s).cell("VariationColorIndex", "255"), "THEMEVAL(101)");
     for _ in 0..255 {
         doc.themes.push(Arc::new(Theme {

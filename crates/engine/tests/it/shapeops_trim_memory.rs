@@ -16,7 +16,7 @@ use crate::shapeops_join_trim_hostile::comb;
 /// The address space the child may take, in KiB: the engine's own tests of memory take 3,000,000.
 const LIMIT_KIB: u64 = 3_000_000;
 
-const SCENARIO: &str = "DIACRAFT_SHAPEOPS_SCENARIO";
+const SCENARIO: &str = "RDRAWCRAFT_SHAPEOPS_SCENARIO";
 
 /// The peak of the address space of this process, in KiB.
 fn vm_peak_kib() -> u64 {

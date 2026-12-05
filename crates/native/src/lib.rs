@@ -1,6 +1,6 @@
-//! DiaCraft's own file format, `.diacraft`: the package of the model (the public specification `docs/diacraft-format.md`, which is the authority for every name, default and vector here).
+//! RDrawCraft's own file format, `.rdrawcraft`: the package of the model (the public specification `docs/rdrawcraft-format.md`, which is the authority for every name, default and vector here).
 //!
-//! A `.diacraft` file is a ZIP package that holds the whole model: the document part, one part for each page and each master (the XML of `diacraft_sheetxml::model`), the
+//! A `.rdrawcraft` file is a ZIP package that holds the whole model: the document part, one part for each page and each master (the XML of `rdrawcraft_sheetxml::model`), the
 //! blobs (pictures, themes, held package parts) **stored once**, and `state.xml` with the identifier ledger and the content stamp. It never holds the file it came from.
 //!
 //! # What is here
@@ -26,7 +26,7 @@
 //! the size its record states, and is never parsed, opened as a package or run. What does not fit is refused in words that name what is large, and memory that runs out is
 //! an error and not an abort.
 //!
-//! The format is DiaCraft's own and is written from its public specification.
+//! The format is RDrawCraft's own and is written from its public specification.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![forbid(unsafe_code)]
 

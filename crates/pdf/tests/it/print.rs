@@ -3,11 +3,11 @@
 //! Paper inch `(x, y)` of a page (y up) is at the sheet's inch `(x + 0.25, 10.75 - ...)` on a Letter sheet with the root's quarter-inch margins,
 //! which is point `72 *` that, y down from the sheet's top left corner. Every assertion is a value in points.
 
-use diacraft_doc::Document;
-use diacraft_pdf::{PrintOptions, export_page, export_sheets};
-use diacraft_render::print::{JobPlan, PrintColor, plan_job};
-use diacraft_render::{Renderer, SkipKind};
-use diacraft_testkit::build::PageBuilder;
+use rdrawcraft_doc::Document;
+use rdrawcraft_pdf::{PrintOptions, export_page, export_sheets};
+use rdrawcraft_render::print::{JobPlan, PrintColor, plan_job};
+use rdrawcraft_render::{Renderer, SkipKind};
+use rdrawcraft_testkit::build::PageBuilder;
 
 use crate::readback::{Seen, read_page};
 use crate::support::*;
@@ -16,19 +16,19 @@ fn plain_print() -> PrintOptions {
     PrintOptions { compress: false, ..PrintOptions::default() }
 }
 
-fn all_sheets(plan: &JobPlan) -> Vec<diacraft_render::print::Sheet> {
+fn all_sheets(plan: &JobPlan) -> Vec<rdrawcraft_render::print::Sheet> {
     plan.sheets().map(|(_, s)| s.clone()).collect()
 }
 
 /// Prints `pages` of `doc` and reads every page of the file back.
-fn print(doc: &Document, pages: &[u32]) -> (diacraft_pdf::Printed, Vec<Seen>) {
+fn print(doc: &Document, pages: &[u32]) -> (rdrawcraft_pdf::Printed, Vec<Seen>) {
     let plan = plan_job(doc, pages).expect("plans");
     let printed = export_sheets(&mut Renderer::new(), doc, &all_sheets(&plan), &plain_print()).expect("prints");
     let seen = (0..printed.sheets).map(|n| read_page(&printed.bytes, n)).collect();
     (printed, seen)
 }
 
-fn red(id: u32, x: f64, y: f64, w: f64, h: f64) -> diacraft_testkit::build::ShapeBuilder {
+fn red(id: u32, x: f64, y: f64, w: f64, h: f64) -> rdrawcraft_testkit::build::ShapeBuilder {
     rect(id, x, y, w, h).cell("FillForegnd", "#FF0000").cell("LinePattern", "0")
 }
 
@@ -185,7 +185,7 @@ fn another_reader_counts_the_sheets_and_names_the_paper() {
         .build();
     let plan = plan_job(&doc, &[1, 2]).unwrap();
     let printed = export_sheets(&mut Renderer::new(), &doc, &all_sheets(&plan), &PrintOptions::default()).unwrap();
-    let dir = std::env::temp_dir().join(format!("diacraft-print-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("rdrawcraft-print-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("print.pdf");
     std::fs::write(&file, &printed.bytes).unwrap();
@@ -252,7 +252,7 @@ fn what_a_sheet_writes_is_counted_and_a_print_past_its_budget_stops_before_the_s
     let options = PrintOptions { max_bytes: 1_000_000, ..plain_print() };
     let error = export_sheets(&mut Renderer::new(), &doc, &all_sheets(&plan), &options).unwrap_err();
     let words = error.to_string();
-    assert!(matches!(error, diacraft_pdf::ExportError::TooLarge(_)), "{error:?}");
+    assert!(matches!(error, rdrawcraft_pdf::ExportError::TooLarge(_)), "{error:?}");
     assert!(words.contains("of 56") && words.contains("1 megabytes"), "{words}");
     let n = stopped_at(&words);
     assert!(
@@ -285,7 +285,7 @@ fn a_shape_that_misses_a_sheets_printable_part_is_not_written_on_it() {
 
 /// A sheet of colours: a red box with a blue line, a green ellipse-sized box with an orange line, and yellow words.
 fn colours() -> Document {
-    use diacraft_doc::RowKey;
+    use rdrawcraft_doc::RowKey;
     let words = rect(4, 0.5, 0.5, 3.0, 0.8)
         .cell("FillForegnd", "#2060F0")
         .cell("LinePattern", "0")

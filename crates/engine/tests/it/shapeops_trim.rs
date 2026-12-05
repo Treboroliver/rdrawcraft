@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Row, Value};
+use rdrawcraft_doc::{Cell, CellName, Document, Row, Value};
 use kurbo::Shape as _;
 use serde_json::json;
 
@@ -100,7 +100,7 @@ fn v18_a_line_across_a_rectangle_gives_five_open_pieces_with_the_rectangles_line
     assert_near("Width of the middle piece", num(d, made[3], "Width"), 0.0);
     assert_near("Height of the middle piece", num(d, made[3], "Height"), 2.0);
     let shape = d.shape(&at(d, made[3])).unwrap();
-    let section = shape.sheet.section(&diacraft_doc::SectionKey::new("Geometry", Some(0))).unwrap();
+    let section = shape.sheet.section(&rdrawcraft_doc::SectionKey::new("Geometry", Some(0))).unwrap();
     for row in section.rows.iter() {
         let x = row.cells.get("X").unwrap();
         assert!(x.formula.text().is_none() && x.value.as_ref().map(|v| v.text()) == Some("0"), "x is the constant 0: {x:?}");
@@ -118,7 +118,7 @@ fn the_pieces_are_two_dimensional_shapes_each_with_the_frame_of_its_own_box() {
     {
         assert_near(cell, num(d, made[0], cell), want);
     }
-    assert!(made.iter().all(|id| d.shape(&at(d, *id)).unwrap().kind == diacraft_doc::ShapeType::Shape));
+    assert!(made.iter().all(|id| d.shape(&at(d, *id)).unwrap().kind == rdrawcraft_doc::ShapeType::Shape));
 }
 
 // ---- V19: Learn's example -------------------------------------------------------------------------------------------------------
@@ -413,7 +413,7 @@ fn the_pieces_save_to_vsdx_and_reopen_with_the_cells_equal() {
     let dir = Dir::new();
     let path = dir.path("out.vsdx");
     run(&mut s, "file.save_as", json!({"path": path}));
-    let mut reopened = diacraft_engine::Session::new();
+    let mut reopened = rdrawcraft_engine::Session::new();
     run(&mut reopened, "file.open", json!({"path": path}));
     for id in made {
         assert_eq!(cells_of(doc(&s), id), cells_of(doc(&reopened), id), "shape {id}");

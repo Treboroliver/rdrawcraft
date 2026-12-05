@@ -2,7 +2,7 @@
 //! Separator dropped from the stencil is **inserted** in the lanes and the phases. Rows: (Cross-Functional Flowchart template, Insert a swimlane, Phase
 //! separators), C2.
 
-use diacraft_engine::Session;
+use rdrawcraft_engine::Session;
 use serde_json::{Value as Json, json};
 
 use crate::container::{assert_box, boxed, members};

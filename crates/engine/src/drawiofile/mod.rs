@@ -1,10 +1,10 @@
-//! Opening draw.io files (the design of the draw.io import, section 5): `file.open` reads a file by its bytes, after the `.diacraft` and
-//! `.odg` readers have declined it and before the VSDX reader (`cmd/file.rs`), with the reader of the `diacraft-mxfile` crate, finishes the drawing it made ([`finish`]) and makes it the
+//! Opening draw.io files (the design of the draw.io import, section 5): `file.open` reads a file by its bytes, after the `.rdrawcraft` and
+//! `.odg` readers have declined it and before the VSDX reader (`cmd/file.rs`), with the reader of the `rdrawcraft-mxfile` crate, finishes the drawing it made ([`finish`]) and makes it the
 //! session's.
 //!
 //! **An import is a new drawing** (the design's 1.9), as a template is: the session keeps no file and no bytes (NP10), the drawing opens clean with nothing to undo, it is named after the
 //! file's stem (`flow.drawio` is "flow": `.drawio.png`, `.drawio.svg`, `.drawio`, `.dio` and `.xml` are taken off), `file.save` is refused as it is for any drawing that has no file, and
-//! `file.save_as` writes a `.diacraft` file, a VSDX type or an `.odg` from the model. The draw.io file is never written.
+//! `file.save_as` writes a `.rdrawcraft` file, a VSDX type or an `.odg` from the model. The draw.io file is never written.
 //!
 //! **The file's own bytes decide**, whatever it is called (a draw.io file called `a.xml`, `a.dio` or nothing opens): a file the reader says is not a drawing of its kind (`NotMine`: another
 //! root, an image that holds no drawing) goes on to the VSDX reader, whose refusal then says what it is not; any other refusal ends the open in words, with the class word, and the drawing
@@ -22,8 +22,8 @@ pub mod words;
 use std::path::Path;
 use std::sync::Arc;
 
-use diacraft_mxfile::error::class;
-use diacraft_mxfile::{DrawioError, ErrorKind, Limits, Read};
+use rdrawcraft_mxfile::error::class;
+use rdrawcraft_mxfile::{DrawioError, ErrorKind, Limits, Read};
 
 use crate::error::{OpenProblem, Result, cannot_open};
 use crate::memory::Reservation;
@@ -63,7 +63,7 @@ pub(crate) struct Done {
 pub(crate) fn open(s: &mut Session, cmd: &str, path: &str, bytes: Vec<u8>, reservation: &Reservation) -> Result<Outcome> {
     let size = bytes.len();
     let held = crate::nativefile::open::held_by(s, reservation);
-    let read = match diacraft_mxfile::read(&bytes, &limits_of(reservation, size)) {
+    let read = match rdrawcraft_mxfile::read(&bytes, &limits_of(reservation, size)) {
         Ok(read) => read,
         Err(e) if e.kind == ErrorKind::NotMine => return Ok(Outcome::NotMine(bytes)),
         Err(e) => return Err(cannot_open(cmd, problem(&e, &held), refused(&e, &held, reservation.beside_reads()))),
@@ -90,7 +90,7 @@ pub(crate) fn open(s: &mut Session, cmd: &str, path: &str, bytes: Vec<u8>, reser
 ///
 /// # Errors
 /// The words of the refusal, for a file that is a draw.io file the reader will not open.
-pub fn read_unattended(bytes: &[u8], name: &str) -> std::result::Result<Option<(diacraft_doc::Document, Imported)>, String> {
+pub fn read_unattended(bytes: &[u8], name: &str) -> std::result::Result<Option<(rdrawcraft_doc::Document, Imported)>, String> {
     let reservation = crate::memory::reserve_read();
     let live_room = reservation.bytes().saturating_sub(u64::try_from(bytes.len()).unwrap_or(u64::MAX));
     read_unattended_with(bytes, name, &limits_of(&reservation, bytes.len()), live_room)
@@ -102,12 +102,12 @@ fn read_unattended_with(
     name: &str,
     limits: &Limits,
     live_room: u64,
-) -> std::result::Result<Option<(diacraft_doc::Document, Imported)>, DrawioError> {
+) -> std::result::Result<Option<(rdrawcraft_doc::Document, Imported)>, DrawioError> {
     // As in file.open, only a file this reader claims is subject to its size limit.
-    if diacraft_mxfile::sniff(bytes).is_none() {
+    if rdrawcraft_mxfile::sniff(bytes).is_none() {
         return Ok(None);
     }
-    match diacraft_mxfile::read(bytes, limits) {
+    match rdrawcraft_mxfile::read(bytes, limits) {
         Ok(Read { mut doc, report }) => {
             let finished = finish_reserved(&mut doc, &report, live_room)?;
             let imported = Imported::from_report(name, &report, &finished);
@@ -120,7 +120,7 @@ fn read_unattended_with(
 
 /// The reader's own model cap applies during decoding. During the finish, the session's measure of the live model and the simultaneous
 /// evaluator charges share the reservation that remains. The caller retains the old session until the finished drawing is admitted.
-fn finish_reserved(doc: &mut diacraft_doc::Document, report: &diacraft_mxfile::Report, live_room: u64) -> std::result::Result<Finished, DrawioError> {
+fn finish_reserved(doc: &mut rdrawcraft_doc::Document, report: &rdrawcraft_mxfile::Report, live_room: u64) -> std::result::Result<Finished, DrawioError> {
     let short = || DrawioError {
         kind: ErrorKind::TooBig,
         class: class::OUT_OF_MEMORY,
@@ -193,10 +193,10 @@ mod tests {
 
     #[test]
     fn the_import_finish_must_fit_beside_the_live_model_before_replacing_the_drawing() {
-        use diacraft_testkit::mxfile::{mxfile, plain_page};
+        use rdrawcraft_testkit::mxfile::{mxfile, plain_page};
         use serde_json::json;
 
-        const CHILD: &str = "DIACRAFT_TEST_IMPORT_FINISH_ROOM";
+        const CHILD: &str = "RDRAWCRAFT_TEST_IMPORT_FINISH_ROOM";
         if std::env::var_os(CHILD).is_none() {
             let run = std::process::Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "drawiofile::tests::the_import_finish_must_fit_beside_the_live_model_before_replacing_the_drawing", "--nocapture"])
@@ -213,12 +213,12 @@ mod tests {
             r#"<mxCell id="e" edge="1" parent="1" source="a" target="b" style="edgeStyle=orthogonalEdgeStyle;exitX=0;exitY=0.5;entryX=0;entryY=0.5;"><mxGeometry relative="1" as="geometry"/></mxCell>"#,
         );
         let bytes = mxfile(&[plain_page("p", cells)]).into_bytes();
-        let mut read = diacraft_mxfile::read(&bytes, &Limits::default()).unwrap();
+        let mut read = rdrawcraft_mxfile::read(&bytes, &Limits::default()).unwrap();
         let room = read.report.model_bytes + bytes.len() as u64;
-        let raw = diacraft_sheetxml::model::held_bytes_of([&read.doc], u64::MAX);
+        let raw = rdrawcraft_sheetxml::model::held_bytes_of([&read.doc], u64::MAX);
         let mut page = read.doc.clone();
         let id = page.first_foreground_page().unwrap().id;
-        let top = diacraft_calc::commit_in(&mut page, &Default::default(), crate::measure::eval_options(), diacraft_calc::Scope::Page(id));
+        let top = rdrawcraft_calc::commit_in(&mut page, &Default::default(), crate::measure::eval_options(), rdrawcraft_calc::Scope::Page(id));
         let (finished, peaks) = room::Room::measure(&mut read.doc, &read.report);
         assert_eq!(finished.routed, 1);
         let finish_peak = peaks.values.max(peaks.routing);
@@ -231,7 +231,7 @@ mod tests {
         for (limit, fits) in [(peaks.routing - 1, false), (peaks.routing, true)] {
             let mut routed = page.clone();
             let meter = room::Room::new(&routed, limit).unwrap();
-            let mut steps = diacraft_calc::Budget::DEFAULT_STEPS - top.stats.steps;
+            let mut steps = rdrawcraft_calc::Budget::DEFAULT_STEPS - top.stats.steps;
             let count = meter.enter(|| finish::route(&mut routed, &read.report, &[id], &mut steps));
             assert_eq!(meter.accepted(&routed), fits, "route allowance {limit}");
             if fits {
@@ -257,7 +257,7 @@ mod tests {
         let old = s.document().unwrap().clone();
         let revision = s.revision();
         let old_undo = s.history().unwrap().undo_len();
-        let path = std::env::temp_dir().join(format!("diacraft-finish-{}.drawio", std::process::id()));
+        let path = std::env::temp_dir().join(format!("rdrawcraft-finish-{}.drawio", std::process::id()));
         std::fs::write(&path, &bytes).unwrap();
         let free = crate::memory::read_limits().max_memory;
         let old_held = crate::memory::held();
@@ -295,12 +295,12 @@ mod tests {
 
     #[test]
     fn the_finish_reuses_its_model_count_across_pages_and_preserves_partial_step_results() {
-        use diacraft_sheetxml::model::whole_walks;
-        use diacraft_testkit::mxfile::{mxfile, plain_page};
+        use rdrawcraft_sheetxml::model::whole_walks;
+        use rdrawcraft_testkit::mxfile::{mxfile, plain_page};
 
         let cell = r#"<mxCell id="a" vertex="1" parent="1"><mxGeometry x="2" y="3" width="20" height="10" as="geometry"/></mxCell>"#;
         let pages: Vec<_> = (0..6).map(|i| plain_page(&format!("p{i}"), cell)).collect();
-        let read = diacraft_mxfile::read(mxfile(&pages).as_bytes(), &Limits::default()).unwrap();
+        let read = rdrawcraft_mxfile::read(mxfile(&pages).as_bytes(), &Limits::default()).unwrap();
         let mut doc = read.doc.clone();
         let walks = whole_walks();
         let normal = finish_reserved(&mut doc, &read.report, u64::MAX).unwrap();
@@ -318,7 +318,7 @@ mod tests {
 
     #[test]
     fn the_drawio_file_cap_only_refuses_a_file_claimed_by_its_bytes() {
-        use diacraft_testkit::package::{PageSpec, VsdxBuilder};
+        use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder};
 
         let drawing = b"<mxfile/>";
         let limits = Limits { max_file_bytes: drawing.len() as u64, ..Limits::default() };
@@ -336,7 +336,7 @@ mod tests {
     #[test]
     fn unattended_read_counts_the_input_beside_the_model() {
         // Run with a ledger of our own, including when libtest runs other tests in parallel.
-        const CHILD: &str = "DIACRAFT_TEST_UNATTENDED_READ_ROOM";
+        const CHILD: &str = "RDRAWCRAFT_TEST_UNATTENDED_READ_ROOM";
         if std::env::var_os(CHILD).is_none() {
             let run = std::process::Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "drawiofile::tests::unattended_read_counts_the_input_beside_the_model", "--nocapture"])
@@ -347,18 +347,18 @@ mod tests {
             return;
         }
         // Each page needs scratch for only one box. Enough pages make the reader's model charge the binding phase for this control.
-        use diacraft_testkit::mxfile::{mxfile, plain_page};
+        use rdrawcraft_testkit::mxfile::{mxfile, plain_page};
         let cell = r#"<mxCell id="a" vertex="1" parent="1"><mxGeometry x="2" y="3" width="20" height="10" as="geometry"/></mxCell>"#;
         let pages: Vec<_> = (0..8).map(|i| plain_page(&format!("p{i}"), cell)).collect();
         let source = mxfile(&pages);
         let input = source.as_bytes();
-        let mut read = diacraft_mxfile::read(input, &Limits::default()).unwrap();
+        let mut read = rdrawcraft_mxfile::read(input, &Limits::default()).unwrap();
         let model = read.report.model_bytes;
         let (_, peak) = room::Room::measure(&mut read.doc, &read.report);
         assert!(model >= peak.values.max(peak.routing), "reader {model}, finish {peak:?}");
         drop(read);
         let room = model + input.len() as u64;
-        let held = crate::memory::Hold::new(diacraft_vsdx::MAX_MEMORY - room);
+        let held = crate::memory::Hold::new(rdrawcraft_vsdx::MAX_MEMORY - room);
         assert!(read_unattended(input, "private.drawio").unwrap().is_some());
         held.set(held.bytes() + 1);
         let refusal = read_unattended(input, "private.drawio").expect_err("one byte too little for the file and model together");

@@ -1,10 +1,10 @@
 [package]
-name = "diacraft-color"
+name = "rdrawcraft-color"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "DiaCraft colour: RGBA, theme colour slots and DrawingML-style colour transforms"
+description = "RDrawCraft colour: RGBA, theme colour slots and DrawingML-style colour transforms"
 publish = false
 
 [lints]

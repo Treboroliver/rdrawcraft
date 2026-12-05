@@ -17,15 +17,15 @@
 #[cfg(target_os = "linux")]
 use std::process::Command;
 
-use diacraft_testkit::package::{CT_MASTER, CT_MASTERS, MasterSpec, NS_2012, NS_R, OD, PageSpec, Pkg, VIS, VsdxBuilder, cell, shape, shape_with};
-use diacraft_vsdx::{Limits, read_partial};
+use rdrawcraft_testkit::package::{CT_MASTER, CT_MASTERS, MasterSpec, NS_2012, NS_R, OD, PageSpec, Pkg, VIS, VsdxBuilder, cell, shape, shape_with};
+use rdrawcraft_vsdx::{Limits, read_partial};
 use stats_alloc::Region;
 
 /// The kind and the count a child reads, as `kind:n`.
-const KIND: &str = "DIACRAFT_VSDX_COUNTED_KIND";
+const KIND: &str = "RDRAWCRAFT_VSDX_COUNTED_KIND";
 
 /// The most the system's allocator (glibc's) adds to an allocation, in bytes: a request of `n` bytes is a chunk of `n` and 8, rounded up to 16 and never under 32
-/// (`diacraft_sheetxml::model::cost::chunk`), so at most 24 bytes more for a request of 8 bytes or more (the figure). A large allocation is mapped on
+/// (`rdrawcraft_sheetxml::model::cost::chunk`), so at most 24 bytes more for a request of 8 bytes or more (the figure). A large allocation is mapped on
 /// its own and rounded up to a page, at most 4 KiB once, which the charges of the thousands of units it holds cover.
 #[cfg(target_os = "linux")]
 pub(crate) const BLOCK_BYTES: u64 = 24;
@@ -351,13 +351,13 @@ fn counted_child() {
     }
 }
 
-/// Writes the files of the kinds named in `DIACRAFT_VSDX_COUNTED_SAVE` (`kind:n,...`) to the folder `DIACRAFT_VSDX_COUNTED_DIR`, each as `<kind>-0.vsdx` and
+/// Writes the files of the kinds named in `RDRAWCRAFT_VSDX_COUNTED_SAVE` (`kind:n,...`) to the folder `RDRAWCRAFT_VSDX_COUNTED_DIR`, each as `<kind>-0.vsdx` and
 /// `<kind>-<n>.vsdx`, so that a read of them can be counted by hand under another allocator (the report of counts them under mimalloc, the allocator
 /// of the app and the command line).
 #[test]
 #[ignore = "a probe, run by hand"]
 fn save_counted_inputs() {
-    let (Ok(specs), Ok(dir)) = (std::env::var("DIACRAFT_VSDX_COUNTED_SAVE"), std::env::var("DIACRAFT_VSDX_COUNTED_DIR")) else { return };
+    let (Ok(specs), Ok(dir)) = (std::env::var("RDRAWCRAFT_VSDX_COUNTED_SAVE"), std::env::var("RDRAWCRAFT_VSDX_COUNTED_DIR")) else { return };
     for spec in specs.split(',') {
         let (kind, n) = spec.split_once(':').expect("a kind and a count");
         let n: usize = n.parse().expect("a count");

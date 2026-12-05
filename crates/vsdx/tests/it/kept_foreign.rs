@@ -9,11 +9,11 @@
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Page, RawNode, Shape, ShapeList};
-use diacraft_opc::TargetMode;
-use diacraft_opc::name::{fold, is_rels_part, rels_source};
-use diacraft_testkit::package::{OD, PageSpec, Pkg, VsdxBuilder, cell, shape};
-use diacraft_vsdx::{Limits, OriginalBytes, WriteOptions, Written, compare_content, write_with};
+use rdrawcraft_doc::{Document, Page, RawNode, Shape, ShapeList};
+use rdrawcraft_opc::TargetMode;
+use rdrawcraft_opc::name::{fold, is_rels_part, rels_source};
+use rdrawcraft_testkit::package::{OD, PageSpec, Pkg, VsdxBuilder, cell, shape};
+use rdrawcraft_vsdx::{Limits, OriginalBytes, WriteOptions, Written, compare_content, write_with};
 
 use crate::model_writer::{NOW, package, page_cell};
 use crate::read_ok;
@@ -251,12 +251,12 @@ fn an_id_of_kept_markup_taken_in_the_new_part_by_another_row_is_written_with_one
             let at = (0..page.shapes.len()).find(|&i| page.shapes.get(i).is_some_and(|s| s.id == 8)).unwrap();
             let moved = page.shapes.remove(at).unwrap();
             let mut moved = Shape::clone(&moved);
-            let mut foreign = diacraft_doc::ForeignData::clone(moved.foreign.as_ref().unwrap());
-            let mut media = diacraft_doc::Media::clone(foreign.picture.as_ref().unwrap());
+            let mut foreign = rdrawcraft_doc::ForeignData::clone(moved.foreign.as_ref().unwrap());
+            let mut media = rdrawcraft_doc::Media::clone(foreign.picture.as_ref().unwrap());
             media.bytes = Arc::from(&PNG_B[..]);
             media.part = Arc::from(IMAGE2);
             foreign.picture = Some(Arc::new(media));
-            foreign.attrs = diacraft_doc::RawAttrs::from_pairs([("ForeignType", "Bitmap"), ("CompressionType", "PNG"), ("Marked", "1")]);
+            foreign.attrs = rdrawcraft_doc::RawAttrs::from_pairs([("ForeignType", "Bitmap"), ("CompressionType", "PNG"), ("Marked", "1")]);
             moved.foreign = Some(Arc::new(foreign));
             page.shapes.insert(0, Arc::new(moved)).unwrap();
         }
@@ -337,9 +337,9 @@ fn crafted_source(attrs: &str, inner: &str) -> Vec<u8> {
 fn kept_work(bytes: &[u8], path: Path) -> (u64, u64, Written) {
     let (mut doc, _) = read_ok(bytes);
     duplicate(&mut doc, 1);
-    let (steps, copied) = (diacraft_vsdx::work::kept_steps(), diacraft_vsdx::work::kept_entries_copied());
+    let (steps, copied) = (rdrawcraft_vsdx::work::kept_steps(), rdrawcraft_vsdx::work::kept_entries_copied());
     let written = save(&doc, bytes, None, path);
-    (diacraft_vsdx::work::kept_steps() - steps, diacraft_vsdx::work::kept_entries_copied() - copied, written)
+    (rdrawcraft_vsdx::work::kept_steps() - steps, rdrawcraft_vsdx::work::kept_entries_copied() - copied, written)
 }
 
 #[test]
@@ -373,7 +373,7 @@ fn kept_markup_that_names_many_ids_or_declares_deep_and_wide_costs_a_walk_of_its
     }
 }
 
-const SCENARIO: &str = "DIACRAFT_KEPT_SCENARIO";
+const SCENARIO: &str = "RDRAWCRAFT_KEPT_SCENARIO";
 
 #[test]
 #[ignore = "run by the test below under `ulimit -v`; alone it needs a scenario in the environment"]

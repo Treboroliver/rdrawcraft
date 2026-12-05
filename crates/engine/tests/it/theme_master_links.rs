@@ -1,12 +1,12 @@
 //! A theme reaches an instance through its master (the owner's ruling of 2026-11-27, "Link masters to the theme").
 //!
-//! The VSDX application's check of DiaCraft's files: after `theme.apply`, every instance of the connector masters of the built-in stencils read `BeginArrow` 0, `EndArrow` 0, `LinePattern` 1
-//! and `FillPattern` 1 from `THEMEVAL()` there, a solid line with no ends, whatever its master held. DiaCraft linked each shape the theme reached to the `Theme` style for its three families,
+//! The VSDX application's check of RDrawCraft's files: after `theme.apply`, every instance of the connector masters of the built-in stencils read `BeginArrow` 0, `EndArrow` 0, `LinePattern` 1
+//! and `FillPattern` 1 from `THEMEVAL()` there, a solid line with no ends, whatever its master held. RDrawCraft linked each shape the theme reached to the `Theme` style for its three families,
 //! and the application reads an instance's own link before its master's cells of that family. The files it writes link their masters' shapes to the `Theme` style and leave the instances with
 //! none. So a theme now links the master shapes that the page's instances stand for, and an instance keeps no link of its own; a shape with no master keeps
 //! its own link, as before.
 //!
-//! **DiaCraft draws what it drew.** With no link of its own an instance follows its master shape's (R32 step 3); the `Theme` style's formulas are worked out on the instance, with its own
+//! **RDrawCraft draws what it drew.** With no link of its own an instance follows its master shape's (R32 step 3); the `Theme` style's formulas are worked out on the instance, with its own
 //! page's theme (65534 reads the page), so one master serves pages of different themes, and on a page that selects none a cell that follows the
 //! style reads the root style's. The pictures here are compared, pixel for pixel, with the drawing as the earlier rule left it: each instance linked to the
 //! `Theme` style itself, and its master shape on the root.
@@ -14,11 +14,11 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Links, Owner, Shape, ShapeList, ShapeRef, ShapeType};
-use diacraft_engine::Session;
-use diacraft_engine::theme::theme_style_id;
-use diacraft_opc::{Limits, Package};
-use diacraft_render::{Renderer, View};
+use rdrawcraft_doc::{Document, Links, Owner, Shape, ShapeList, ShapeRef, ShapeType};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::theme::theme_style_id;
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_render::{Renderer, View};
 use serde_json::{Value as Json, json};
 
 use crate::edit::{doc, id_of};
@@ -78,7 +78,7 @@ fn master_shape_of(d: &Document, master: u32, id: Option<u32>) -> Option<(Vec<us
 pub(crate) fn follows(d: &Document, page: u32, id: u32) -> (Option<u32>, Option<u32>, Option<u32>) {
     let at = d.find_shape(Owner::Page(page), id).expect("the shape");
     let own = d.shape(&at).expect("the shape").sheet.links;
-    let theirs = diacraft_doc::Resolver::new(d)
+    let theirs = rdrawcraft_doc::Resolver::new(d)
         .master_step(&at)
         .ok()
         .flatten()
@@ -214,7 +214,7 @@ fn assert_same_picture(d: &Document, old: &Document, page: u32, what: &str) {
 fn drop_every(s: &mut Session, page: u32) -> Vec<(String, u32)> {
     let mut out = Vec::new();
     let mut k = 0usize;
-    for stencil in diacraft_engine::stencil::stencils() {
+    for stencil in rdrawcraft_engine::stencil::stencils() {
         for master in stencil.masters() {
             let (x, y) = (0.8 + (k % 10) as f64 * 1.05, 0.6 + ((k / 10) % 8) as f64 * 1.0);
             k += 1;
@@ -262,19 +262,19 @@ fn only_a_drop_of_a_master_the_theme_does_not_reach_yet_looks_at_the_drawing_for
     let mut s = blank_session();
     run(&mut s, "theme.apply", json!({ "theme": "tidepool" }));
     let walks = |s: &mut Session, master: &str| {
-        diacraft_engine::theme::reset_follow_work();
+        rdrawcraft_engine::theme::reset_follow_work();
         run(s, "shape.drop", json!({ "master": master, "page": 1, "x": 4.0, "y": 4.0 }));
-        diacraft_engine::theme::follow_work().master_walks
+        rdrawcraft_engine::theme::follow_work().master_walks
     };
     assert_eq!(walks(&mut s, "process"), 1, "a master new to the drawing: one walk, to find what else stands for it");
     for _ in 0..3 {
         assert_eq!(walks(&mut s, "process"), 0, "the master follows the style already: no walk");
     }
     // A theme applied again finds nothing to link: no walk, no change.
-    diacraft_engine::theme::reset_follow_work();
+    rdrawcraft_engine::theme::reset_follow_work();
     let r = run(&mut s, "theme.apply", json!({ "theme": "tidepool" }));
     assert_eq!((r["shapes_linked"].clone(), r["changed_pages"].clone()), (json!(0), json!([])), "{r}");
-    assert_eq!(diacraft_engine::theme::follow_work().master_walks, 0);
+    assert_eq!(rdrawcraft_engine::theme::follow_work().master_walks, 0);
 }
 
 #[test]
@@ -444,10 +444,10 @@ fn every_connector_master_dropped_on_a_themed_page_of_an_opened_file_takes_the_t
 }
 
 #[test]
-fn every_connector_master_on_a_themed_page_saved_from_a_diacraft_drawing_takes_the_theme_through_its_master() {
+fn every_connector_master_on_a_themed_page_saved_from_a_rdrawcraft_drawing_takes_the_theme_through_its_master() {
     let (mut s, instances) = themed_connectors(true);
     let dir = Dir::new();
-    let native = dir.path("drawing.diacraft");
+    let native = dir.path("drawing.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": native }));
     let mut t = Session::new();
     run(&mut t, "file.open", json!({ "path": native }));
@@ -491,7 +491,7 @@ fn the_theme_line_colour_reaches_each_connector_instance_through_its_master() {
     assert!(reached >= 20, "{reached} of {} instances", instances.len());
 }
 
-// ---- what DiaCraft draws ---------------------------------------------------------------------------------------------------------------------------------------------------
+// ---- what RDrawCraft draws ---------------------------------------------------------------------------------------------------------------------------------------------------
 
 #[test]
 fn every_master_of_the_catalogue_draws_on_a_themed_page_as_it_did_when_each_instance_was_linked_itself() {
@@ -716,7 +716,7 @@ fn an_unedited_save_of_a_themed_file_is_the_same_bytes_and_an_earlier_files_inst
     }
     run(&mut t, "file.save", json!({}));
     assert!(std::fs::read(&old).unwrap() == bytes, "and an unedited save is the same bytes");
-    // A theme applied in DiaCraft moves the links to the masters.
+    // A theme applied in RDrawCraft moves the links to the masters.
     run(&mut t, "theme.apply", json!({ "theme": "fernwood" }));
     assert_through_masters(doc(&t), 1);
     let instances: Vec<(&'static str, u32, u32)> = standing(doc(&t), 1).iter().map(|x| ("an instance", x.id, x.master)).collect();

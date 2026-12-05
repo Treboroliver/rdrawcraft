@@ -1,11 +1,11 @@
-//! The comments of a document in the `.diacraft` codec: the `comment-list` element, its round trip, what a newer build wrote on a comment, and the refusals.
+//! The comments of a document in the `.rdrawcraft` codec: the `comment-list` element, its round trip, what a newer build wrote on a comment, and the refusals.
 
 use std::sync::Arc;
 
-use diacraft_container::Limits;
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{Comment, CommentAuthor, Comments, Document, MAX_COMMENTS, RawAttrs};
-use diacraft_sheetxml::model::{Budget, MemBlobs, decode, encode};
+use rdrawcraft_container::Limits;
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{Comment, CommentAuthor, Comments, Document, MAX_COMMENTS, RawAttrs};
+use rdrawcraft_sheetxml::model::{Budget, MemBlobs, decode, encode};
 
 use super::model_util::{pack, round_trip};
 
@@ -64,7 +64,7 @@ fn the_text_of_a_comment_with_a_character_xml_forbids_is_kept() {
     assert!(round_trip(&d) == d);
 }
 
-fn decode_text(document: &El) -> Result<Document, diacraft_sheetxml::model::CodecError> {
+fn decode_text(document: &El) -> Result<Document, rdrawcraft_sheetxml::model::CodecError> {
     decode(document, &[], &[], &MemBlobs::new(), &mut Budget::for_open(&Limits::default()), &mut Vec::new())
 }
 

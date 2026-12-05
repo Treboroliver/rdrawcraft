@@ -4,7 +4,7 @@
 //! (`crates/render/src/read.rs`). The readers of the editing commands, of the pointer (`ui-egui`'s `Scene`), of the snap and of the group's text target read a cell's saved value,
 //! which such a cell has none of: a shape pinned at `=1+1` was drawn at 2 inches and picked, moved, snapped and shown as if it sat at the origin. A [`Worked`] is what they read it
 //! with: [`Worked::number_of`] gives the saved number of a cell that has one, and the answer of the formula for a cell that holds a formula and no value saved anywhere on the way
-//! to it ([`diacraft_doc::Resolved::holds_unsaved_formula`]). Nothing is written to the document: the answer is read and not stored in a cell, so a save still writes no value for a
+//! to it ([`rdrawcraft_doc::Resolved::holds_unsaved_formula`]). Nothing is written to the document: the answer is read and not stored in a cell, so a save still writes no value for a
 //! cell the file had none for.
 //!
 //! **A reader holds one, and it costs nothing until a cell needs it.** The evaluator that works the formulas out is made on the first cell that holds a formula and no value, and
@@ -22,7 +22,7 @@
 //!
 //! **One rule for a formula that cannot be worked out**. A formula that gives no value (an error, a function the evaluator lacks, steps that ran out, a formula that
 //! needed more than a part of them) is no [`Answer`], and every reader reads such a cell by [`Worked::unanswered`]: as a cell that holds no value anywhere on the way, which is the root
-//! style's value for a shape's cell that the root style holds ([`diacraft_doc::Resolver::root_standin`], the function the renderer's reading and the formatting controls call as well),
+//! style's value for a shape's cell that the root style holds ([`rdrawcraft_doc::Resolver::root_standin`], the function the renderer's reading and the formatting controls call as well),
 //! and the reader's own default for any other. The renderer read such a cell that way and these readers as saved (0), so a cell could be drawn one way and picked, moved or reported
 //! another; a test holds the two to each other. A colour, a text and `#N/A` are answers ([`Answer::Colour`], [`Answer::Text`], [`Answer::Empty`]) and no failure: a reader that wants a number
 //! finds none in them, and nothing stands in.
@@ -39,11 +39,11 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use diacraft_calc::{Budget, CellAddress, CellError, EvalCtx, EvalOptions, Evaluator, OperandMode, Value as Calc};
-use diacraft_color::Rgba;
-use diacraft_doc::{CellAddr, CellName, Document, EffectiveRow, Resolved, Resolver, RowKey, SectionKey, SheetRef, Value};
-use diacraft_geom::GeomRow;
-use diacraft_render::CellValue;
+use rdrawcraft_calc::{Budget, CellAddress, CellError, EvalCtx, EvalOptions, Evaluator, OperandMode, Value as Calc};
+use rdrawcraft_color::Rgba;
+use rdrawcraft_doc::{CellAddr, CellName, Document, EffectiveRow, Resolved, Resolver, RowKey, SectionKey, SheetRef, Value};
+use rdrawcraft_geom::GeomRow;
+use rdrawcraft_render::CellValue;
 
 /// The steps that all the readers of one operation (a command, the building of a scene) may spend in all on cells that hold a formula and no saved value. **Measured**
 /// (`timed_what_a_cell_costs_in_time_and_in_steps`): `=1+1` is 8 steps and 5 microseconds, so a step is some 0.6 microseconds, and `THEMEVAL()` is 25 steps. A page of 30,000 shapes whose
@@ -321,9 +321,9 @@ impl<'a> Worked<'a> {
 
     /// The rows of the section `key` of `sheet` as `geom` rows, as the renderer reads them: a number is saved, or for a cell that holds a formula and no saved value what the formula
     /// works out to (`X` of `Width` and no value is the width, and not 0). `rows` are the section's effective rows; the second number is how many were left out, as for
-    /// [`diacraft_render::geom_rows`].
+    /// [`rdrawcraft_render::geom_rows`].
     pub fn geom_rows(&self, sheet: &SheetRef, key: &SectionKey, rows: &[EffectiveRow<'_>]) -> (Vec<GeomRow>, usize) {
-        diacraft_render::geom_rows_worked(rows, |row, name, found| {
+        rdrawcraft_render::geom_rows_worked(rows, |row, name, found| {
             if !found.holds_unsaved_formula() {
                 return None;
             }
@@ -489,9 +489,9 @@ impl<'r, 'a> RowView<'r, 'a> {
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-    use diacraft_doc::{Cell as DocCell, Owner, RowKey, ShapeRef};
-    use diacraft_geom::GeomRow;
-    use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+    use rdrawcraft_doc::{Cell as DocCell, Owner, RowKey, ShapeRef};
+    use rdrawcraft_geom::GeomRow;
+    use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
     use super::*;
 
@@ -538,7 +538,7 @@ mod tests {
                 PageBuilder::new().shape(
                     ShapeBuilder::new(1)
                         .cell("PinX", "4")
-                        .set(CellAddr::direct("PinY"), DocCell::with_formula("1+1", Some(diacraft_doc::Value::from_text("9")))),
+                        .set(CellAddr::direct("PinY"), DocCell::with_formula("1+1", Some(rdrawcraft_doc::Value::from_text("9")))),
                 ),
             )
             .build();
@@ -752,11 +752,11 @@ mod tests {
         let at = |ix: u32, name: &str| CellAddr::in_row("Geometry", Some(0), RowKey::Ix(ix), name);
         let shape = ShapeBuilder::new(1)
             .row_type("Geometry", Some(0), RowKey::Ix(1), "MoveTo")
-            .set(at(1, "X"), DocCell::constant(diacraft_doc::Value::from_text("0")))
-            .set(at(1, "Y"), DocCell::constant(diacraft_doc::Value::from_text("0")))
+            .set(at(1, "X"), DocCell::constant(rdrawcraft_doc::Value::from_text("0")))
+            .set(at(1, "Y"), DocCell::constant(rdrawcraft_doc::Value::from_text("0")))
             .row_type("Geometry", Some(0), RowKey::Ix(2), "PolylineTo")
             .set(at(2, "X"), DocCell::with_formula("1+1", None))
-            .set(at(2, "Y"), DocCell::constant(diacraft_doc::Value::from_text("1")))
+            .set(at(2, "Y"), DocCell::constant(rdrawcraft_doc::Value::from_text("1")))
             .set(at(2, "A"), a);
         DocBuilder::new().page(1, PageBuilder::new().shape(shape)).build()
     }
@@ -771,7 +771,7 @@ mod tests {
     #[test]
     fn a_constructor_that_is_a_formula_and_no_saved_value_is_the_polyline_the_formula_gives() {
         let text = "POLYLINE(0,0,0.5,0.5)";
-        let saved = geom_of(&polyline_doc(DocCell::constant(diacraft_doc::Value::from_text(text))));
+        let saved = geom_of(&polyline_doc(DocCell::constant(rdrawcraft_doc::Value::from_text(text))));
         let formula = geom_of(&polyline_doc(DocCell::with_formula(&format!("\"{text}\""), None)));
         assert!(matches!(saved.last(), Some(GeomRow::PolylineTo { polyline: Some(_), .. })), "the control reads a polyline: {saved:?}");
         assert_eq!(formula, saved, "a formula that gives the text is the text, and the `X` that is a formula is worked out too");

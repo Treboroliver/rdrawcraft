@@ -22,11 +22,11 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::Duration;
 
-use diacraft_engine::doc::Document;
-use diacraft_engine::guard;
-use diacraft_engine::measure::SharedFonts;
-use diacraft_fonts::FontDb;
-use diacraft_render::{Cancel, Limits, Parallel, Rendered, Renderer, View, WorkedCache, default_threads};
+use rdrawcraft_engine::doc::Document;
+use rdrawcraft_engine::guard;
+use rdrawcraft_engine::measure::SharedFonts;
+use rdrawcraft_fonts::FontDb;
+use rdrawcraft_render::{Cancel, Limits, Parallel, Rendered, Renderer, View, WorkedCache, default_threads};
 use egui::ColorImage;
 use web_time::Instant;
 
@@ -45,7 +45,7 @@ pub struct Job {
     pub cancel: Option<Cancel>,
     /// A sheet of a print to draw, the pixels to a paper inch to draw it at and its colours (black and white draws it in greys), in place of the
     /// page through `view`: the Print view's preview (`print_preview.rs`). `view` then only says how large the picture is.
-    pub sheet: Option<Box<(diacraft_render::print::Sheet, f64, diacraft_render::print::PrintColor)>>,
+    pub sheet: Option<Box<(rdrawcraft_render::print::Sheet, f64, rdrawcraft_render::print::PrintColor)>>,
 }
 
 /// The answer to a [`Job`].
@@ -89,7 +89,7 @@ struct RendererDrawer {
 }
 
 impl RendererDrawer {
-    /// A drawer over `renderer`, which draws a frame on the machine's cores less one (`DIACRAFT_THREADS` says otherwise: `diacraft_render::default_threads`).
+    /// A drawer over `renderer`, which draws a frame on the machine's cores less one (`RDRAWCRAFT_THREADS` says otherwise: `rdrawcraft_render::default_threads`).
     /// The frame is the same bytes at any count, and a page of a few shapes is drawn on one thread whatever the count (`Parallel::with_threads`).
     fn new(mut renderer: Renderer) -> RendererDrawer {
         renderer.set_parallel(Parallel::with_threads(default_threads()));
@@ -135,7 +135,7 @@ impl Drawer for RendererDrawer {
 /// Builds a drawer; it runs on the worker thread, where scanning the machine's fonts costs the window nothing.
 pub type MakeDrawer = Box<dyn FnOnce() -> Box<dyn Drawer> + Send>;
 
-/// A drawer over the faces the application found once and shares with everything else that sets text (`DiacraftApp::with_fonts`): the renderer
+/// A drawer over the faces the application found once and shares with everything else that sets text (`RdrawcraftApp::with_fonts`): the renderer
 /// of the page, the one of the Print view's sheets, a print, and the commits that measure text for the blocks the renderer draws (the engine's
 /// `measure` module). Nothing is read from the machine here. The faces may still be being read when the window opens: the drawer is made on the
 /// worker's thread, which waits for them there, so the window never does.
@@ -144,7 +144,7 @@ pub fn shared_drawer(fonts: SharedFonts) -> MakeDrawer {
 }
 
 /// A drawer over the machine's fonts and the bundled ones, read by the worker's thread for this drawer alone. For a window that was given no
-/// shared database (`DiacraftApp::with_fonts`): it shares nothing with the engine's commits, which a drawer of its own must not set (two
+/// shared database (`RdrawcraftApp::with_fonts`): it shares nothing with the engine's commits, which a drawer of its own must not set (two
 /// drawers would each set theirs, and the last would win).
 pub fn system_drawer() -> MakeDrawer {
     Box::new(|| Box::new(RendererDrawer::new(Renderer::with_fonts(FontDb::system_and_bundled()))))
@@ -187,7 +187,7 @@ impl RenderWorker {
         let (jobs, job_rx) = channel::<Msg>();
         let (done_tx, done) = channel::<Done>();
         std::thread::Builder::new()
-            .name("diacraft-render".into())
+            .name("rdrawcraft-render".into())
             .spawn(move || {
                 let mut drawer = match guard::catch_panic(make) {
                     Ok(drawer) => drawer,
@@ -312,7 +312,7 @@ mod tests {
     use std::sync::Mutex;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    use diacraft_testkit::build::{DocBuilder, PageBuilder};
+    use rdrawcraft_testkit::build::{DocBuilder, PageBuilder};
     use kurbo::Affine;
 
     use super::*;
@@ -360,7 +360,7 @@ mod tests {
     #[test]
     fn a_shared_drawer_draws_in_the_database_it_was_given() {
         let db = Arc::new(FontDb::bundled());
-        let fonts = diacraft_engine::measure::SharedFonts::ready(Arc::clone(&db));
+        let fonts = rdrawcraft_engine::measure::SharedFonts::ready(Arc::clone(&db));
         let before = Arc::strong_count(&db);
         let make = shared_drawer(fonts.clone());
         assert_eq!(fonts.holders(), 2, "the drawer waits with the faces");
@@ -378,7 +378,7 @@ mod tests {
         use std::time::Duration;
 
         let (release, gate) = channel::<()>();
-        let fonts = diacraft_engine::measure::scan_fonts_with(move || {
+        let fonts = rdrawcraft_engine::measure::scan_fonts_with(move || {
             let _ = gate.recv();
             FontDb::bundled()
         });
@@ -395,16 +395,16 @@ mod tests {
         release.send(()).unwrap();
         let _drawer = worker.join().unwrap();
         assert!(fonts.is_ready());
-        diacraft_engine::measure::set_measure_fonts(None);
+        rdrawcraft_engine::measure::set_measure_fonts(None);
     }
 
     /// A drawer of the window's own sets nothing for the engine: with a worker for the page and one for the Print view each setting its own
     /// database, the last to start would have decided what the commits measure in. Only the application's start sets it.
     #[test]
     fn a_window_without_shared_fonts_leaves_the_commits_fonts_alone() {
-        diacraft_engine::measure::set_measure_fonts(None);
+        rdrawcraft_engine::measure::set_measure_fonts(None);
         let _drawer = system_drawer()();
-        assert!(diacraft_engine::measure::measure_fonts().is_none(), "reading the machine's faces for a drawer sets nothing");
+        assert!(rdrawcraft_engine::measure::measure_fonts().is_none(), "reading the machine's faces for a drawer sets nothing");
     }
 
     fn waiting_for(worker: &mut RenderWorker, n: usize) -> Vec<Done> {
@@ -536,7 +536,7 @@ mod tests {
                 }
             }
             let skipped = if cancel.is_stale() {
-                vec![diacraft_render::Skipped { kind: diacraft_render::SkipKind::Cancelled, count: 1, first: "stopped".to_owned() }]
+                vec![rdrawcraft_render::Skipped { kind: rdrawcraft_render::SkipKind::Cancelled, count: 1, first: "stopped".to_owned() }]
             } else {
                 Vec::new()
             };
@@ -566,11 +566,11 @@ mod tests {
         // which twenty seconds tells from a stop on a machine at load 50.
         assert!(asked.elapsed() < Duration::from_secs(20), "the first job did not run its thirty seconds out: {:?}", asked.elapsed());
         assert_eq!(done[0].serial, 1);
-        assert_eq!(done[0].result.as_ref().unwrap().count(diacraft_render::SkipKind::Cancelled), 1, "it was stopped, and says so");
+        assert_eq!(done[0].result.as_ref().unwrap().count(rdrawcraft_render::SkipKind::Cancelled), 1, "it was stopped, and says so");
         assert!(done[0].image.is_none() && done[0].lit == 0, "a stopped frame has no picture");
         // The newer job was drawn whole: nothing stops the newest.
         assert_eq!(done[1].serial, 2);
-        assert_eq!(done[1].result.as_ref().unwrap().count(diacraft_render::SkipKind::Cancelled), 0);
+        assert_eq!(done[1].result.as_ref().unwrap().count(rdrawcraft_render::SkipKind::Cancelled), 0);
     }
 
     /// Two openings in a row must not leave the next picture stopped before it starts.
@@ -583,7 +583,7 @@ mod tests {
         worker.submit(job(6));
         let done = worker.poll();
         assert_eq!(done.len(), 2);
-        assert_eq!(done[1].result.as_ref().unwrap().count(diacraft_render::SkipKind::Cancelled), 0, "job 6 is the newest");
+        assert_eq!(done[1].result.as_ref().unwrap().count(rdrawcraft_render::SkipKind::Cancelled), 0, "job 6 is the newest");
     }
 
     /// The worker makes the egui image and counts the lit pixels, and the frame it hands over has given its pixels up.
@@ -660,7 +660,7 @@ mod tests {
     }
 
     /// What the review's item 9 counted: making the egui image of a picture of 24 million pixels (4,899 by 4,899) and counting its lit pixels,
-    /// which now happens on the worker's thread and no longer on the window's. `cargo test -p diacraft-ui-egui --lib -- --ignored --nocapture`.
+    /// which now happens on the worker's thread and no longer on the window's. `cargo test -p rdrawcraft-ui-egui --lib -- --ignored --nocapture`.
     #[test]
     #[ignore = "prints a time"]
     fn what_a_picture_of_24_million_pixels_costs_to_turn_into_an_image() {

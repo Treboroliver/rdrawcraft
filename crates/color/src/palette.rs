@@ -3,7 +3,7 @@
 //! A colour given as an integer
 //! from 0 to 23 is a fixed colour; an integer above 23 looks up the document's colour table, which only the document
 //! holds; and an invalid index is colour 0, which is the caller's rule (this module answers `None` and the caller decides).
-//! Written for DiaCraft from the spec's list: nothing here is from the sibling crate.
+//! Written for RDrawCraft from the spec's list: nothing here is from the sibling crate.
 
 use crate::Rgba;
 

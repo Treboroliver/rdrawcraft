@@ -38,7 +38,7 @@
 //! afterwards, in text order when nothing a master or a style holds could be mistaken for it. A row that stays where it is, is not in the range
 //! and is local already is left as it is; a row in the range that stays is changed in place; every other row (new, moved, or one a style supplies)
 //! is written whole, as a copy of the cells its run's row resolves to with the change. **A row so written past the first holds every cell of
-//! ** (`diacraft_doc::root_text::row_cells`): a cell the copy lacks is given the value the renderer assumes, since a reader of
+//! ** (`rdrawcraft_doc::root_text::row_cells`): a cell the copy lacks is given the value the renderer assumes, since a reader of
 //! the file takes nothing for a row of `IX` 1 or more from the styles.
 //!
 //! Our rule: a face is looked up in the font table by its name, exactly and then in any case, and the table's spelling is what `Font`
@@ -54,7 +54,7 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellAddr, CellName, Document, EffectiveRow, FaceName, FormulaSlot, Reading, Resolver, RowKey, SectionKey, ShapeRef, SheetRef, Text,
     TextPart, Value,
 };
@@ -156,7 +156,7 @@ impl TextFormat {
     fn face(&self) -> Result<Option<String>, Problem> {
         let Some(name) = self.font.as_deref() else { return Ok(None) };
         let name = name.trim();
-        diacraft_doc::check_text(name).map_err(|problem| Problem::bad(format!("`font` {problem}")))?;
+        rdrawcraft_doc::check_text(name).map_err(|problem| Problem::bad(format!("`font` {problem}")))?;
         if name.chars().any(|c| matches!(c, '\u{fffe}' | '\u{ffff}')) {
             return Err(Problem::bad("`font` must not contain U+FFFE or U+FFFF"));
         }
@@ -479,7 +479,7 @@ impl Work<'_, '_, '_> {
             // A row past the first is whole: what the copy does not hold (a root that states nothing, a row an `.odg` gave) is the value the renderer assumes, and a reader of
             // the file takes nothing for such a row from the styles, nor from a master's row of another run's `IX`. Row 0 leans on the styles.
             if new >= 1 {
-                diacraft_doc::root_text::complete_row_cells(section, &mut cells);
+                rdrawcraft_doc::root_text::complete_row_cells(section, &mut cells);
             }
             mine.set_row(sheet, section, new, cells);
         }

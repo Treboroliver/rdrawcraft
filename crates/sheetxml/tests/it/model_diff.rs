@@ -3,7 +3,7 @@
 use std::fmt::Debug;
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, Cells, Document, Master, Page, Row, Section, Shape, ShapeList, SharedVec, Sheet, Style};
+use rdrawcraft_doc::{Cell, Cells, Document, Master, Page, Row, Section, Shape, ShapeList, SharedVec, Sheet, Style};
 
 fn cut(x: &impl Debug) -> String {
     let s = format!("{x:?}");
@@ -189,7 +189,7 @@ pub fn first_difference(a: &Document, b: &Document) -> Option<String> {
         .or_else(|| leaf("fonts", &a.fonts, &b.fonts))
         .or_else(|| sheet("sheet", &a.sheet, &b.sheet))
         .or_else(|| leaf("passthrough", &a.passthrough, &b.passthrough))
-        .or_else(|| leaf("diacraft", &a.diacraft, &b.diacraft))
+        .or_else(|| leaf("rdrawcraft", &a.rdrawcraft, &b.rdrawcraft))
         .or_else(|| leaf("ext", &a.ext, &b.ext))
         .or_else(|| leaf("parts", &a.parts, &b.parts))
         .or_else(|| leaf("vsdx", &a.vsdx, &b.vsdx))

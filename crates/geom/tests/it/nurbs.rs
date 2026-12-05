@@ -1,8 +1,8 @@
 //! `NURBSTo` and the `NURBS` constructor (E-R2).
 #![allow(clippy::approx_constant, reason = "Gives the middle weight as about 0.7071068, and the test uses it as written")]
 
-use diacraft_geom::kurbo::{BezPath, ParamCurve, ParamCurveNearest, PathSeg, Point};
-use diacraft_geom::{CurveProblem, GeomError, GeomRow, Nurbs, NurbsCurve, WarningKind};
+use rdrawcraft_geom::kurbo::{BezPath, ParamCurve, ParamCurveNearest, PathSeg, Point};
+use rdrawcraft_geom::{CurveProblem, GeomError, GeomRow, Nurbs, NurbsCurve, WarningKind};
 
 use crate::{CURVE_EPS, EPS, assert_near, assert_pt, build, build_plain, extents, ln, mv, p, segments, size, vertices};
 

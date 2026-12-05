@@ -9,13 +9,13 @@
 //! and the same minute, so that the load of the machine is in both. A quadratic blow-up is a hundred times, and a million keys would be ten
 //! thousand, not five.
 //!
-//! Run with `cargo test -p diacraft-container --test it canon_scale -- --ignored --test-threads=1`, one at a time: the largest holds about
+//! Run with `cargo test -p rdrawcraft-container --test it canon_scale -- --ignored --test-threads=1`, one at a time: the largest holds about
 //! 1.5 GB (the peaks are printed).
 
 use std::time::{Duration, Instant};
 
-use diacraft_container::canon::{ContentDiff, Entry, KeyFold, Keyed, Name, Rules, compare_entries};
-use diacraft_container::{Work, XmlLimits};
+use rdrawcraft_container::canon::{ContentDiff, Entry, KeyFold, Keyed, Name, Rules, compare_entries};
+use rdrawcraft_container::{Work, XmlLimits};
 
 const KEY: &[Name] = &[Name { ns: "", local: "n" }];
 const RULES: Rules = Rules {
@@ -235,10 +235,10 @@ fn text_parts_at_the_byte_budget() {
     // tree holds each text, the paragraph builds each, and the parts are held by the caller.
     let words = "a ".repeat(95 << 20);
     let doc = |last: &str| {
-        format!("<o:t xmlns:o=\"urn:o\" xmlns:text=\"{}\"><text:p>{words}{last}</text:p></o:t>", diacraft_container::canon::ODF_TEXT_NAMESPACE)
+        format!("<o:t xmlns:o=\"urn:o\" xmlns:text=\"{}\"><text:p>{words}{last}</text:p></o:t>", rdrawcraft_container::canon::ODF_TEXT_NAMESPACE)
     };
     let (a, b) = (doc("x"), doc("y"));
-    let rules = Rules { paragraphs: &[Name { ns: diacraft_container::canon::ODF_TEXT_NAMESPACE, local: "p" }], ..Rules::NONE };
+    let rules = Rules { paragraphs: &[Name { ns: rdrawcraft_container::canon::ODF_TEXT_NAMESPACE, local: "p" }], ..Rules::NONE };
     let before = peak_rss();
     let start = Instant::now();
     let d = compare_entries(
@@ -373,7 +373,7 @@ fn a_hundred_thousand_siblings_in_the_reverse_order_are_one_order() {
 #[ignore = "seconds of CPU; run with --ignored, one at a time"]
 fn a_list_past_the_cap_is_set_side_by_side_by_place_in_the_time_of_the_old_reading() {
     // Past `MAX_ALIGNED` the list is set by place, as every list was: counted, and no slower than the plain content of as many nodes.
-    let n = diacraft_container::canon::MAX_ALIGNED + 50_000;
+    let n = rdrawcraft_container::canon::MAX_ALIGNED + 50_000;
     let (time, d, work) = timed_with(&IDENTIFIED, &pages(n, false, false), &pages(n, true, true), &deep_limits());
     assert!(d.count >= n as u64);
     assert!(work.canon_by_place >= 2 * n as u64, "{}", work.canon_by_place);

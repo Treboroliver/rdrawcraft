@@ -1,12 +1,12 @@
-//! The shadows, hatches and gradients DiaCraft makes are written natively in an `.odg`, by the model writer and by the splice, and
-//! read back as the same cells. What ODF has no attribute for rides in DiaCraft's data, and a program that draws the markup (LibreOffice, measured by hand: `lo_fx.rs`) draws them.
+//! The shadows, hatches and gradients RDrawCraft makes are written natively in an `.odg`, by the model writer and by the splice, and
+//! read back as the same cells. What ODF has no attribute for rides in RDrawCraft's data, and a program that draws the markup (LibreOffice, measured by hand: `lo_fx.rs`) draws them.
 //!
 //! Every read-back goes through the real reader. Every input is built in code.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Row, Section, Shape, Value};
-use diacraft_odg::{Limits, WriteOptions, read, write_with};
+use rdrawcraft_doc::{Cell, CellName, Document, Row, Section, Shape, Value};
+use rdrawcraft_odg::{Limits, WriteOptions, read, write_with};
 
 use crate::drawing::Drawing;
 use crate::model_safe::rect;
@@ -99,7 +99,7 @@ fn graphic_props(bytes: &[u8]) -> String {
     let mut rest = content.as_str();
     while let Some(at) = rest.find("<style:graphic-properties") {
         let tail = &rest[at..];
-        // The tag ends at the first `/>` that follows a closing quote: an attribute's value may hold a `>` (DiaCraft's data is markup), and never a quote.
+        // The tag ends at the first `/>` that follows a closing quote: an attribute's value may hold a `>` (RDrawCraft's data is markup), and never a quote.
         let end = tail.find("\"/>").map_or_else(|| tail.find("/>").unwrap_or(tail.len()), |e| e + 1);
         out.push_str(&tail[..end]);
         out.push('\n');
@@ -114,7 +114,7 @@ fn valid(bytes: &[u8], what: &str) {
     }
 }
 
-/// A shadow DiaCraft made: the cells the engine's `shape.shadow` writes.
+/// A shadow RDrawCraft made: the cells the engine's `shape.shadow` writes.
 fn with_shadow(doc: &mut Document, id: u32, (x, y): (f64, f64), blur: f64, trans: f64, hex: &str) {
     let s = shape_mut(doc, 0, id);
     number(s, "ShdwPattern", 1.0);
@@ -154,7 +154,7 @@ fn the_blur_of_a_shadow_is_four_thirds_in_the_attribute_libreoffice_reads_and_th
     with_shadow(&mut doc, 1, (0.0625, -0.0625), 0.06, 0.45, "#202020");
     let (bytes, back) = through_the_model_writer(&doc);
     let props = graphic_props(&bytes);
-    // 0.06 in over 1.5 is the deviation DiaCraft draws; LibreOffice's blur is about twice its deviation, so the file says 0.08 in (the page's unit is the inch here).
+    // 0.06 in over 1.5 is the deviation RDrawCraft draws; LibreOffice's blur is about twice its deviation, so the file says 0.08 in (the page's unit is the inch here).
     let at = props.find("loext:shadow-blur=\"").unwrap_or_else(|| panic!("no blur attribute: {props}"));
     let said: String = props[at + "loext:shadow-blur=\"".len()..].chars().take_while(|c| *c != '"').collect();
     assert_eq!(said, "0.08in", "{props}");
@@ -289,7 +289,7 @@ fn stop_section(stops: &[(&str, f64, f64)]) -> Section {
     section
 }
 
-/// A gradient DiaCraft made: the cells `shape.gradient` writes, with the angle in radians.
+/// A gradient RDrawCraft made: the cells `shape.gradient` writes, with the angle in radians.
 fn with_gradient(doc: &mut Document, id: u32, dir: f64, degrees: f64, stops: &[(&str, f64, f64)]) {
     let s = shape_mut(doc, 0, id);
     number(s, "FillPattern", 1.0);
@@ -347,7 +347,7 @@ fn a_linear_gradient_is_written_as_a_gradient_of_its_own_and_reads_back_as_the_s
     let props = graphic_props(&bytes);
     assert!(
         props.contains("draw:fill=\"gradient\"")
-            && props.contains("draw:fill-gradient-name=\"DiaCraft_20_gradient_20_0_20_0_20_ff0000p0_20_0000ffp1000\""),
+            && props.contains("draw:fill-gradient-name=\"RDrawCraft_20_gradient_20_0_20_0_20_ff0000p0_20_0000ffp1000\""),
         "{props}"
     );
     let defs = gradient_defs(&bytes);
@@ -411,7 +411,7 @@ fn every_layout_of_a_gradient_comes_back_as_the_same_cells_and_the_path_one_is_w
 
 // ------------------------------------------------------------------------------------------------------------------ hatches
 
-/// A pattern DiaCraft made: the cells `shape.format fill_pattern` writes (marks, ground and the pattern).
+/// A pattern RDrawCraft made: the cells `shape.format fill_pattern` writes (marks, ground and the pattern).
 fn with_pattern(doc: &mut Document, id: u32, pattern: u8, marks: &str, ground: &str) {
     let s = shape_mut(doc, 0, id);
     number(s, "FillPattern", f64::from(pattern));
@@ -448,7 +448,7 @@ fn a_pattern_of_lines_is_a_hatch_over_its_ground_and_every_pattern_comes_back_as
                     && props.contains("draw:fill-color=\"#fff0c0\""),
                 "pattern {pattern}: {props}"
             );
-            assert!(props.contains(&format!("draw:fill-hatch-name=\"DiaCraft_20_hatch_20_{pattern}_20_a02010\"")), "pattern {pattern}: {props}");
+            assert!(props.contains(&format!("draw:fill-hatch-name=\"RDrawCraft_20_hatch_20_{pattern}_20_a02010\"")), "pattern {pattern}: {props}");
             assert!(hatches[0].contains("draw:color=\"#a02010\""), "{}", hatches[0]);
         } else if pattern == 1 {
             assert!(hatches.is_empty() && props.contains("draw:fill-color=\"#a02010\""), "pattern 1 is the solid fill: {props}");
@@ -521,7 +521,7 @@ fn a_gradient_set_on_a_shape_of_a_file_is_written_into_its_style_and_changed_lat
     let props = graphic_props(&first_save.bytes);
     assert!(
         props.contains("draw:fill=\"gradient\"")
-            && props.contains("draw:fill-gradient-name=\"DiaCraft_20_gradient_20_0_20_600_20_ff0000p0_20_0000ffp1000\""),
+            && props.contains("draw:fill-gradient-name=\"RDrawCraft_20_gradient_20_0_20_600_20_ff0000p0_20_0000ffp1000\""),
         "{props}"
     );
     assert_eq!(gradient_defs(&first_save.bytes).len(), 1);
@@ -537,7 +537,7 @@ fn a_gradient_set_on_a_shape_of_a_file_is_written_into_its_style_and_changed_lat
     let defs = gradient_defs(&second.bytes);
     assert_eq!(defs.len(), 1, "one definition: {defs:?}");
     assert!(
-        defs[0].contains("DiaCraft_20_gradient_20_3_20_0_20_00ff00p0_20_ffff00p500_20_0000ffp1000") && defs[0].contains("draw:style=\"radial\""),
+        defs[0].contains("RDrawCraft_20_gradient_20_3_20_0_20_00ff00p0_20_ffff00p500_20_0000ffp1000") && defs[0].contains("draw:style=\"radial\""),
         "{}",
         defs[0]
     );
@@ -568,10 +568,10 @@ fn the_gradients_and_hatches_of_other_programs_stay_as_they_are_through_a_save_o
     let written = crate::model_safe::visit(&source);
     let styles = part(&written.bytes, "styles.xml").unwrap();
     assert!(styles.contains("draw:name=\"Gradient_20_1\"") && styles.contains("draw:name=\"Hatch_20_1\""), "{styles}");
-    assert!(!styles.contains("DiaCraft_20_gradient") && !styles.contains("DiaCraft_20_hatch"), "{styles}");
+    assert!(!styles.contains("RDrawCraft_20_gradient") && !styles.contains("RDrawCraft_20_hatch"), "{styles}");
     let props = graphic_props(&written.bytes);
     assert!(props.contains("draw:fill-gradient-name=\"Gradient_20_1\"") && props.contains("draw:fill-hatch-name=\"Hatch_20_1\""), "{props}");
-    let diff = diacraft_odg::compare_content(&source, &written.bytes, &Limits::default()).unwrap();
+    let diff = rdrawcraft_odg::compare_content(&source, &written.bytes, &Limits::default()).unwrap();
     let drawing: Vec<_> =
         diff.shown.iter().filter(|d| d.part == "content.xml" || d.part == "styles.xml").map(|d| format!("{} {}", d.part, d.path)).collect();
     assert!(drawing.is_empty(), "{drawing:?}");
@@ -583,7 +583,7 @@ fn the_gradients_and_hatches_of_other_programs_stay_as_they_are_through_a_save_o
     let saved = real(&o.doc, &o.bytes, &o.index).unwrap_or_else(|e| panic!("the save was refused: {e}"));
     let styles = part(&saved.bytes, "styles.xml").unwrap();
     assert!(
-        styles.contains("draw:name=\"Gradient_20_1\"") && styles.contains("draw:name=\"Hatch_20_1\"") && !styles.contains("DiaCraft_20_"),
+        styles.contains("draw:name=\"Gradient_20_1\"") && styles.contains("draw:name=\"Hatch_20_1\"") && !styles.contains("RDrawCraft_20_"),
         "{styles}"
     );
     let props = graphic_props(&saved.bytes);
@@ -639,7 +639,7 @@ fn any_colour(rng: &mut Rng) -> Cell {
         3 => {
             // A colour with a formula of its own and the value it was worked out to, as `shape.gradient` writes one.
             let mut cell = Cell::constant(Value::from_text(&format!("#{r:02x}{g:02x}{b:02x}")));
-            cell.formula = diacraft_doc::FormulaSlot::Local(Arc::new(diacraft_formula::parse(&format!("RGB({r},{g},{b})"))));
+            cell.formula = rdrawcraft_doc::FormulaSlot::Local(Arc::new(rdrawcraft_formula::parse(&format!("RGB({r},{g},{b})"))));
             cell
         }
         _ => Cell::constant(Value::from_text(&format!("#{r:02x}{g:02x}{b:02x}"))),
@@ -773,7 +773,7 @@ fn any_look_a_drawing_holds_is_written_and_read_back_as_the_same_cells_or_refuse
                 refused += 1;
                 let words = e.to_string();
                 assert!(
-                    !words.is_empty() && !matches!(e, diacraft_odg::WriteError::SelfCheck(_) | diacraft_odg::WriteError::Mismatch(_)),
+                    !words.is_empty() && !matches!(e, rdrawcraft_odg::WriteError::SelfCheck(_) | rdrawcraft_odg::WriteError::Mismatch(_)),
                     "round {round}: {e}"
                 );
             }
@@ -798,7 +798,7 @@ fn any_look_a_drawing_holds_is_written_and_read_back_as_the_same_cells_or_refuse
                 assert_eq!(after, want, "round {round}: the splice");
             }
             Err(e) => assert!(
-                !matches!(e, diacraft_odg::WriteError::SelfCheck(_) | diacraft_odg::WriteError::Mismatch(_)),
+                !matches!(e, rdrawcraft_odg::WriteError::SelfCheck(_) | rdrawcraft_odg::WriteError::Mismatch(_)),
                 "round {round}: the splice: {e}"
             ),
         }
@@ -852,7 +852,7 @@ fn any_look_set_on_the_shapes_of_a_file_twice_is_written_and_read_back_as_the_sa
                 Err(e) => {
                     refused += 1;
                     assert!(
-                        !matches!(e, diacraft_odg::WriteError::SelfCheck(_) | diacraft_odg::WriteError::Mismatch(_)),
+                        !matches!(e, rdrawcraft_odg::WriteError::SelfCheck(_) | rdrawcraft_odg::WriteError::Mismatch(_)),
                         "round {round} save {save}: {e}"
                     );
                     break;
@@ -884,7 +884,7 @@ fn a_new_shape_with_a_gradient_a_hatch_and_a_shadow_is_written_into_a_flat_drawi
     assert_eq!(styles.matches("<draw:gradient ").count(), 1, "{styles}");
     assert_eq!(styles.matches("<draw:hatch ").count(), 1, "{styles}");
     assert!(
-        text.contains("draw:fill-gradient-name=\"DiaCraft_20_gradient_20_1_20_0_20_ff0000p0_20_0000ffp1000\"")
+        text.contains("draw:fill-gradient-name=\"RDrawCraft_20_gradient_20_1_20_0_20_ff0000p0_20_0000ffp1000\"")
             && text.contains("draw:shadow=\"visible\""),
         "{text}"
     );
@@ -899,7 +899,7 @@ fn a_new_shape_with_a_gradient_a_hatch_and_a_shadow_is_written_into_a_flat_drawi
 // ------------------------------------------------------------------------------------------------------------------ cost
 
 /// A drawing of `n` shapes, each with a gradient of its own (three stops, a colour from its number), a hatch of its own and a shadow, written by the model writer: the work counted.
-fn counted(n: u32) -> (diacraft_odg::WriteWork, usize, usize) {
+fn counted(n: u32) -> (rdrawcraft_odg::WriteWork, usize, usize) {
     let mut doc = blank(0);
     for k in 0..n {
         let id = k + 1;
@@ -923,8 +923,8 @@ fn counted(n: u32) -> (diacraft_odg::WriteWork, usize, usize) {
         length(&mut shape, "ShapeShdwBlur", 0.05);
         crate::write_new::push_shape(&mut doc, shape);
     }
-    let mut work = diacraft_odg::WriteWork::default();
-    let written = diacraft_odg::write_counted(&doc, None, &WriteOptions::default(), &mut work)
+    let mut work = rdrawcraft_odg::WriteWork::default();
+    let written = rdrawcraft_odg::write_counted(&doc, None, &WriteOptions::default(), &mut work)
         .unwrap_or_else(|e| panic!("the save of {n} shapes was refused: {e}"));
     (work, gradient_defs(&written.bytes).len(), hatch_defs(&written.bytes).len())
 }
@@ -961,7 +961,7 @@ fn hatch_kinds(n: u32) -> usize {
 
 /// A package of `bytes` with `change` made to its `content.xml` and `styles.xml`: what a program that saves it again may do to the parts.
 fn with_parts_changed(bytes: &[u8], change: impl Fn(&str, String) -> String) -> Vec<u8> {
-    let pkg = diacraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
+    let pkg = rdrawcraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
     let entries: Vec<(String, Vec<u8>)> = pkg
         .parts()
         .filter(|name| *name != "mimetype")

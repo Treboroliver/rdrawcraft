@@ -1,6 +1,6 @@
 //! The rows of a connector's route: a path of segments, in the connector's own frame, as `Geometry` rows.
 //!
-//! Every route DiaCraft writes goes through [`rows`]: the plain polyline (`MoveTo`, then `LineTo`), the curve of a curved connector (`MoveTo`, then one
+//! Every route RDrawCraft writes goes through [`rows`]: the plain polyline (`MoveTo`, then `LineTo`), the curve of a curved connector (`MoveTo`, then one
 //! `NURBSTo`), and the rows of a line jump (`ArcTo`, a `MoveTo` for a gap, `PolylineTo`). The cells are constants, as the files hold them
 //! (no formula on `X`, `Y` or `A` of a jump's `ArcTo`, `U` `DL` on `A`; `E` is the
 //! constructor with plain numbers, `U` `NURBS`), except the last row's `X` of a route that was edited by hand, which follows `Width` as the last row of
@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Row, Value};
+use rdrawcraft_doc::{Cell, CellName, Row, Value};
 
 use super::route::P;
 use crate::stencil::number_text;
@@ -134,7 +134,7 @@ pub(crate) fn curve(points: &[P]) -> Vec<Seg> {
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-    use diacraft_geom::Nurbs;
+    use rdrawcraft_geom::Nurbs;
 
     use super::*;
 
@@ -179,7 +179,7 @@ mod tests {
         assert_eq!(text_of(&rows[1], "A"), "POLYLINE(1,1,2.5,0.03)");
         let cell = rows[1].cells.iter().find(|(n, _)| n.as_str() == "A").map(|(_, c)| c).unwrap();
         assert_eq!(cell.unit.as_deref(), Some("POLYLINE"));
-        let parsed = diacraft_geom::Polyline::from_text("POLYLINE(1,1,2.5,0.03)").unwrap();
+        let parsed = rdrawcraft_geom::Polyline::from_text("POLYLINE(1,1,2.5,0.03)").unwrap();
         assert_eq!((parsed.x_is_share, parsed.y_is_share, parsed.points.len()), (false, false, 1));
     }
 

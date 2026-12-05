@@ -7,10 +7,10 @@
 use std::mem::size_of;
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Text, TextPart, Value};
+use rdrawcraft_doc::{Cell, CellName, Text, TextPart, Value};
 #[cfg(target_os = "linux")]
-use diacraft_engine::History;
-use diacraft_engine::Session;
+use rdrawcraft_engine::History;
+use rdrawcraft_engine::Session;
 use serde_json::json;
 
 use crate::odg_build::{Dir, open_drawing};

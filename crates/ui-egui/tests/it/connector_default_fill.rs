@@ -1,4 +1,4 @@
-//! The owner's ruling of 2026-11-26: a connector DiaCraft makes has No Fill, so a hollow end stays see-through on a coloured box until a person picks a fill colour, and
+//! The owner's ruling of 2026-11-26: a connector RDrawCraft makes has No Fill, so a hollow end stays see-through on a coloured box until a person picks a fill colour, and
 //! Home > Fill then colours its inside. Each way a person makes a connector in the window is driven by the pointer as a person would: the Connector tool, a drag that starts at a shape's
 //! connection point, AutoConnect's arrow clicked and dragged. What is checked is the document the commands made and the picture the renderer makes of it.
 
@@ -19,7 +19,7 @@ fn near(a: [u8; 3], b: [u8; 3]) -> bool {
 /// The point 0.08 inch past the end of connector `id` along its last leg: inside the square of a hollow end and inside the shape the connector ends on.
 fn into_the_shape(w: &Window, id: u32) -> (f64, f64) {
     let doc = w.state().session().document().unwrap();
-    let points = diacraft_engine::draw::connector_path(doc, page_id(w), id).unwrap().points;
+    let points = rdrawcraft_engine::draw::connector_path(doc, page_id(w), id).unwrap().points;
     let (last, before) = (points[points.len() - 1], points[points.len() - 2]);
     let length = (last.0 - before.0).hypot(last.1 - before.1).max(1.0e-9);
     (last.0 + 0.08 * (last.0 - before.0) / length, last.1 + 0.08 * (last.1 - before.1) / length)

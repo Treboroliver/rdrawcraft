@@ -2,10 +2,10 @@
 
 use std::time::{Duration, Instant};
 
-use diacraft_help::catalog::{Catalog, translate};
-use diacraft_help::fold::Casing;
-use diacraft_help::index::{IndexTopic, TopicIndex};
-use diacraft_help::{
+use rdrawcraft_help::catalog::{Catalog, translate};
+use rdrawcraft_help::fold::Casing;
+use rdrawcraft_help::index::{IndexTopic, TopicIndex};
+use rdrawcraft_help::{
     Block, Code, MAX_BLOCKS, MAX_BUNDLE_BYTES, MAX_LINE_BYTES, MAX_SPANS, MAX_TOPIC_BYTES, MAX_TOPICS, Parts, Span, Text, from_parts, parse,
 };
 
@@ -154,9 +154,9 @@ fn a_bundle_translates_a_topic_from_its_catalog_and_falls_back_to_english() {
 fn a_paragraph_of_a_hundred_thousand_faulty_lines_places_its_faults_on_their_lines() {
     let body = "]\n".repeat(100_000);
     let parsed = read(&body);
-    assert_eq!(parsed.problems.len(), diacraft_help::MAX_PROBLEMS);
+    assert_eq!(parsed.problems.len(), rdrawcraft_help::MAX_PROBLEMS);
     let lines: Vec<usize> = parsed.problems.iter().map(|p| p.line).collect();
-    let expected: Vec<usize> = (0..diacraft_help::MAX_PROBLEMS).map(|n| HEAD_LINES + 1 + n).collect();
+    let expected: Vec<usize> = (0..rdrawcraft_help::MAX_PROBLEMS).map(|n| HEAD_LINES + 1 + n).collect();
     assert_eq!(lines, expected);
     assert!(parsed.problems.iter().all(|p| p.code == Code::UnmatchedBracket));
 }
@@ -164,7 +164,7 @@ fn a_paragraph_of_a_hundred_thousand_faulty_lines_places_its_faults_on_their_lin
 /// The numbers of the design's table, pinned: a later task changes one only with a counted test that shows why.
 #[test]
 fn the_numbers_of_the_table_are_the_designs() {
-    use diacraft_help as h;
+    use rdrawcraft_help as h;
     assert_eq!((h::MAX_TOPIC_BYTES, h::MAX_TOPICS, h::MAX_BUNDLE_BYTES), (256 * 1024, 1_000, 4 * 1024 * 1024));
     assert_eq!((h::MAX_LINE_BYTES, h::MAX_HEADER_BYTES), (16 * 1024, 8 * 1024));
     assert_eq!((h::MAX_BLOCKS, h::MAX_SPANS), (4_000, 512));
@@ -255,10 +255,10 @@ fn timed_a_huge_link_target_and_a_catalog_row_of_many_links() {
 fn timed_a_million_words_for_the_index_and_a_pasted_query() {
     let words = "w1 ".repeat(1_000_000);
     let text = Text { spans: vec![Span::Text(words)], ..Text::default() };
-    let topic = diacraft_help::Topic {
-        header: diacraft_help::Header { id: "big".to_owned(), title: "Big".to_owned(), ..Default::default() },
+    let topic = rdrawcraft_help::Topic {
+        header: rdrawcraft_help::Header { id: "big".to_owned(), title: "Big".to_owned(), ..Default::default() },
         body: String::new(),
-        doc: diacraft_help::Doc { blocks: vec![Block::Para(text)], cut_short: false },
+        doc: rdrawcraft_help::Doc { blocks: vec![Block::Para(text)], cut_short: false },
     };
     within(Duration::from_secs(3), "indexing a million words", || {
         let index = TopicIndex::build(&[IndexTopic { topic: &topic, english: None, order: 0 }], Casing::Standard);

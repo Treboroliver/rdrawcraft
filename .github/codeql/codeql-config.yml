@@ -6,7 +6,7 @@
 # used. xtask/tests/it/codeql.rs holds them: every test and fuzz source is skipped, no other file is, each filter names a file, and each in-source test module skipped by its name
 # is declared under `#[cfg(test)]`. A test module of another name, and a `#[cfg(test)] mod tests { }` block inside a shipped file, are scanned: a path cannot skip them.
 
-name: "DiaCraft CodeQL configuration"
+name: "RDrawCraft CodeQL configuration"
 
 paths-ignore:
   # The integration tests of each crate and app, and of xtask: the general filter, and the places they are in, listed too so that no reading of `**` can leave one out.
@@ -14,7 +14,7 @@ paths-ignore:
   - "xtask/tests/**"
   - "apps/*/tests/**"
   - "crates/*/tests/**"
-  # The test modules inside `src` that are folders (`apps/diacraft-cli/src/oracle/tests`, `crates/engine/src/stencil/bring/tests`).
+  # The test modules inside `src` that are folders (`apps/rdrawcraft-cli/src/oracle/tests`, `crates/engine/src/stencil/bring/tests`).
   - "apps/*/src/**/tests/**"
   - "crates/*/src/**/tests/**"
   # The test modules inside `src` that are files, by the names the project gives them (`tests.rs`, `batch_tests.rs`); each is declared under `#[cfg(test)]`.

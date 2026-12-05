@@ -3,14 +3,14 @@
 //! The specifications give the feature in sentences, not in cells, so every rule here is **ours**
 //! unless it names a source, and `docs/editing-commands.md` ("The Organization Chart") lists them.
 //!
-//! * A *position* is a shape at the top of a page that holds the user cell `User.DiaCraftOrgPosition` (the kind of position), of its own or through its master:
+//! * A *position* is a shape at the top of a page that holds the user cell `User.RDrawCraftOrgPosition` (the kind of position), of its own or through its master:
 //!   every shape dropped from the Organization Chart Shapes stencil does (`stencil/orgchart.rs`). Only a shape at the top of the page is one: a position inside a group is the group's
 //!   business.
 //! * The hierarchy **is the glue**: a connector whose begin is glued to one position and whose end is glued to another makes the first the *manager* of the second ("dropping a
 //!   subordinate shape onto a superior connects the two in the hierarchy, with no connector to draw"). A position has at most one manager through [`link`]
-//!   (linking it again moves it to the new manager: the old connector goes); a drawing from a file may hold more, and the layout reads the first that reaches it (`diacraft-layout`'s forest).
+//!   (linking it again moves it to the new manager: the old connector goes); a drawing from a file may hold more, and the layout reads the first that reaches it (`rdrawcraft-layout`'s forest).
 //!   [`link`] refuses, in words, to make a manager of a position that reports to the shape, directly or through others: a reporting loop.
-//! * The whole chart is laid out by `diacraft_layout::org_chart` as a tree: a flow (down, up, right or left) and, for each manager, how its reports sit: side by side under it
+//! * The whole chart is laid out by `rdrawcraft_layout::org_chart` as a tree: a flow (down, up, right or left) and, for each manager, how its reports sit: side by side under it
 //!   (**across**) or in a column to one side (**hanging**). The page's `PlaceStyle` holds the chart's own choice, a hierarchy (16 to 27, across) or a compact tree (7 to 14, hanging), the
 //!   six choices of the Layout gallery ([`ChartLayout`]); a manager's own choice is its `ShapePlaceStyle` (0 or 15, the page's; a hierarchy or any of 1 to 6, across; a compact tree, hanging on
 //!   the side the compact tree's levels go), which is how **Arrange Subordinates** is kept and how **Re-Layout** keeps "layout options already applied, such as a vertical layout"
@@ -22,8 +22,8 @@
 
 use std::collections::{HashMap, HashSet};
 
-use diacraft_doc::{CellAddr, CellEdit, Document, Lookup, Owner, RowKey, ShapeRef, ShapeType, SheetRef, Value as CellValue};
-use diacraft_layout::{Align, Direction, OrgSettings, Side, Spread, Style, Work, org_chart_with};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, Lookup, Owner, RowKey, ShapeRef, ShapeType, SheetRef, Value as CellValue};
+use rdrawcraft_layout::{Align, Direction, OrgSettings, Side, Spread, Style, Work, org_chart_with};
 
 use super::super::route::Dir;
 use super::scope::{self, MAX_GLUE_ROWS, MAX_NODES, MAX_PAGE_SHAPES, Scope};
@@ -50,7 +50,7 @@ fn marker() -> CellAddr {
 }
 
 /// The marker a shape holds of its own, as the kind it names.
-fn own_kind(shape: &diacraft_doc::Shape) -> Option<String> {
+fn own_kind(shape: &rdrawcraft_doc::Shape) -> Option<String> {
     match shape.sheet.lookup(&marker()) {
         Lookup::Found(cell) => {
             let text = cell.value.as_ref()?.text().trim();
@@ -422,12 +422,12 @@ pub(super) fn sides(plan: &Plan, manager: usize) -> (Dir, Dir) {
 }
 
 /// The places of the shapes of a scope laid out as an org chart by `plan`.
-pub(super) fn places(graph: &diacraft_layout::Graph, plan: &Plan, req: &Request, work: &mut Work) -> Result<Vec<(f64, f64)>, Problem> {
+pub(super) fn places(graph: &rdrawcraft_layout::Graph, plan: &Plan, req: &Request, work: &mut Work) -> Result<Vec<(f64, f64)>, Problem> {
     // The page's spaces are along x and along y, whichever way the flow runs: the layout turns them.
     let settings = OrgSettings { direction: plan.flow, spreads: &plan.spreads, gap_x: req.avenue.0, gap_y: req.avenue.1 };
     org_chart_with(graph, &settings, work).map_err(|e| match e {
-        diacraft_layout::Error::Invalid(words) => Problem::bad(words),
-        diacraft_layout::Error::TooLarge(words) => Problem::failed(words),
+        rdrawcraft_layout::Error::Invalid(words) => Problem::bad(words),
+        rdrawcraft_layout::Error::TooLarge(words) => Problem::failed(words),
     })
 }
 

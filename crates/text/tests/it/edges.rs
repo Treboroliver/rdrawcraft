@@ -1,9 +1,9 @@
 //! More edges, aimed at what an operator-swap pass over the layout code left standing: exact positions for lines through text, the
 //! origin tabs are measured from, the width a block takes when it has none, and the cap on lines across paragraphs.
 
-use diacraft_fonts::FontDb;
-use diacraft_fonts::synth::SynthFont;
-use diacraft_text::{BlockFormat, CharFormat, DecorationKind, Laid, Note, ParaFormat, TabStop, style};
+use rdrawcraft_fonts::FontDb;
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_text::{BlockFormat, CharFormat, DecorationKind, Laid, Note, ParaFormat, TabStop, style};
 
 use crate::{cf, close, db, em_db, glyph_count, lay_text, left, pt};
 
@@ -190,7 +190,7 @@ fn an_indent_past_the_right_limit_leaves_no_room_and_not_less_than_none() {
 #[test]
 fn a_centred_line_wider_than_its_room_with_a_bullet_has_a_background_from_its_own_left_edge() {
     // Text 2.0 wide in a room of 0.75 after a bullet, centred: the line starts left of the bullet's start, and the rectangle with it.
-    let b = BlockFormat { background: Some((diacraft_text::Rgba::BLACK, 0.0)), ..top_block() };
+    let b = BlockFormat { background: Some((rdrawcraft_text::Rgba::BLACK, 0.0)), ..top_block() };
     let p = ParaFormat { bullet: 1, bullet_size: -0.1, halign: 1, ..ParaFormat::default() };
     let c = CharFormat { size: 2.0, ..cf("Em", 0.0) };
     let laid = lay_text(&marks_db(), "a", &c, &p, &b, Some(1.0));

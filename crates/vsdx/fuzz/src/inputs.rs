@@ -55,17 +55,17 @@ pub const SNIPPETS: [&str; 50] = [
     "Inh",
     "No Formula",
     "N=\"\"",
-    "urn:app.diacraft:extension",
+    "urn:app.rdrawcraft:extension",
     "dc:item",
     " kind=\"document\"",
     " blob=\"1\"",
     " role=\"macro-project\"",
-    " Target=\"../../diacraft/blob1.bin\"",
-    " Type=\"urn:app.diacraft:extension:blob\"",
+    " Target=\"../../rdrawcraft/blob1.bin\"",
+    " Type=\"urn:app.rdrawcraft:extension:blob\"",
     " name=\"Basic/x\"",
     " TargetMode=\"External\"",
     " fp=\"0000000000000000\"",
-    // The namespace that builds made before the id moved to `diacraft.app` wrote, and the type of the relationship it made (APPID): read as DiaCraft's own.
+    // The namespace that builds made before the id moved to `diacraft.app` wrote, and the type of the relationship it made (APPID): read as RDrawCraft's own.
     "urn:io.github.one_bit.diacraft:extension",
     " Type=\"urn:io.github.one_bit.diacraft:extension:blob\"",
 ];

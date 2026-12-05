@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use diacraft_units::{Quantity, Unit};
+use rdrawcraft_units::{Quantity, Unit};
 
 /// A parsed formula expression.
 #[derive(Clone, Debug, PartialEq)]

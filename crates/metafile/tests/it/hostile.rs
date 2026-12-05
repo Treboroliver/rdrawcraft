@@ -1,6 +1,6 @@
 //! Hostile inputs: files crafted so that each cap in is within reach of a small
 //! input. Each test builds one such file in code, reads it, and asserts that the work stayed inside the caps: the report (`cap-reached`),
-//! the shape of what came out, and, where a cost leaves no other trace, a count of the work (`diacraft_metafile::work`). A count does not
+//! the shape of what came out, and, where a cost leaves no other trace, a count of the work (`rdrawcraft_metafile::work`). A count does not
 //! move with the load on the machine, as a time does; the only bound on time is the hang guard of `timed`.
 //!
 //! Several of these were found by a review of the crate: a clip that grows by a part for each record and is copied whole each time, a path
@@ -9,8 +9,8 @@
 
 use std::time::{Duration, Instant};
 
-use diacraft_metafile::limits::{MAX_CLIP_PARTS, MAX_CLIP_POINTS, MAX_POINTS, MAX_WORK};
-use diacraft_metafile::{Detail, Paint, Picture, parse};
+use rdrawcraft_metafile::limits::{MAX_CLIP_PARTS, MAX_CLIP_POINTS, MAX_POINTS, MAX_WORK};
+use rdrawcraft_metafile::{Detail, Paint, Picture, parse};
 
 use crate::build::*;
 
@@ -62,7 +62,7 @@ fn plus_fill_all() -> Vec<u8> {
 /// the one the combination adds) for each. A clip that grew by a part each time would copy half the square of the count.
 #[track_caller]
 fn assert_clip_copies_are_small(combinations: u64) {
-    let copied = diacraft_metafile::work::clip_parts_copied();
+    let copied = rdrawcraft_metafile::work::clip_parts_copied();
     assert!(copied <= combinations * (MAX_CLIP_PARTS as u64 + 1), "{copied} parts copied by {combinations} combinations of clips");
 }
 
@@ -83,7 +83,7 @@ fn a_path_clip_after_a_path_clip_does_not_grow_a_clip_by_a_part_each_time() {
         recs.extend([r(59, &[]), triangle_polygon(), r(60, &[]), r(67, &u32s(&[1]))]);
     }
     recs.push(r(43, &i32s(&[0, 0, 80, 40])));
-    diacraft_metafile::work::reset();
+    rdrawcraft_metafile::work::reset();
     let (pic, _) = timed(&emf(&recs));
     assert_clips_are_small(&pic);
     assert_clip_copies_are_small(20_000);
@@ -95,7 +95,7 @@ fn a_path_clip_after_a_path_clip_does_not_grow_a_clip_by_a_part_each_time() {
 fn an_emf_plus_path_clip_after_a_path_clip_does_not_grow_a_clip_by_a_part_each_time() {
     let mut recs = vec![triangle_path_object(1)];
     recs.extend((0..20_000).map(|_| p(0x4033, 0x0101, &[])));
-    diacraft_metafile::work::reset();
+    rdrawcraft_metafile::work::reset();
     let (pic, _) = timed(&emf(&[hp(), c(&recs), plus_fill_all(), c(&[p(0x4002, 0, &[])])]));
     assert_clips_are_small(&pic);
     assert_clip_copies_are_small(20_000);
@@ -107,12 +107,12 @@ fn a_path_clip_is_charged_for_the_points_it_transforms() {
     // One path of 10,000 points set as the clip 30,000 times: 300 million points transformed if nothing is charged.
     let mut recs = vec![zigzag_path_object(1, 10_000)];
     recs.extend((0..30_000).map(|_| p(0x4033, 0x0001, &[])));
-    diacraft_metafile::work::reset();
+    rdrawcraft_metafile::work::reset();
     let (pic, _) = timed(&emf(&[hp(), c(&recs), plus_fill_all(), c(&[p(0x4002, 0, &[])])]));
     assert!(pic.report.count(Detail::CapReached) > 0, "the work is capped and reported: {:?}", pic.report);
     // Counted, not timed: the points moved into the frame to be a clip are charged as work, so they are at most the units of work a picture
     // has (the 300 million of 30,000 sets of 10,000 points are not moved).
-    let moved = diacraft_metafile::work::clip_points_transformed();
+    let moved = rdrawcraft_metafile::work::clip_points_transformed();
     assert!((1..=MAX_WORK).contains(&moved), "{moved} points of a path clip moved, of 300 million asked for");
 }
 
@@ -157,11 +157,11 @@ fn a_wmf_object_table_is_not_scanned_from_its_start_for_each_new_object() {
         recs.push(wmf_delete(n - 1));
         recs.push(wmf_pen());
     }
-    diacraft_metafile::work::reset();
+    rdrawcraft_metafile::work::reset();
     let _ = timed(&wmf(&recs));
     // Counted, not timed: a new object takes the slot the table remembers as the first free, and passes no occupied slot to find it (a search
     // from the start of the table would pass 30,000 of them for each of the 180,000 objects).
-    let passed = diacraft_metafile::work::slots_passed();
+    let passed = rdrawcraft_metafile::work::slots_passed();
     assert!(passed <= 180_000, "{passed} occupied slots passed by 180,000 new objects");
 }
 
@@ -214,7 +214,7 @@ fn the_stops_of_a_gradient_are_shared_by_the_items_that_use_it() {
         .items
         .iter()
         .filter_map(|i| match &i.drawn {
-            diacraft_metafile::Drawn::Path(p) => match p.fill.as_ref().map(|f| &f.paint) {
+            rdrawcraft_metafile::Drawn::Path(p) => match p.fill.as_ref().map(|f| &f.paint) {
                 Some(Paint::Linear(l)) => Some(std::sync::Arc::clone(&l.stops)),
                 _ => None,
             },
@@ -232,11 +232,11 @@ fn a_polygon_of_more_points_than_are_left_to_keep_is_not_built() {
     let mut f = i32s(&[0, 0, 80, 40]);
     f.extend(u32s(&[n as u32]));
     f.extend(vec![0u8; n * 4]);
-    diacraft_metafile::work::reset();
+    rdrawcraft_metafile::work::reset();
     let (pic, _) = timed(&emf(&[r(86, &f), r(43, &i32s(&[0, 0, 80, 40]))]));
     assert!(pic.report.count(Detail::CapReached) > 0, "{:?}", pic.report);
     // Counted, not timed: "not even gathered" is none of the 10 million points made into a vector.
-    assert_eq!(diacraft_metafile::work::points_gathered(), 0, "the points of a record the budget cannot keep were gathered");
+    assert_eq!(rdrawcraft_metafile::work::points_gathered(), 0, "the points of a record the budget cannot keep were gathered");
 }
 
 #[test]
@@ -249,11 +249,11 @@ fn a_region_of_more_rectangles_than_a_clip_may_hold_is_refused_before_it_is_buil
         data.extend(i32s(&[(i % 80) as i32, 0, (i % 80) as i32 + 1, 40]));
     }
     let rec = r(75, &[u32s(&[data.len() as u32, 5]), data].concat());
-    diacraft_metafile::work::reset();
+    rdrawcraft_metafile::work::reset();
     let (pic, _) = timed(&emf(&[rec, r(43, &i32s(&[0, 0, 80, 40]))]));
     assert_clips_are_small(&pic);
     // Counted, not timed: refused "before it is built" is none of the 100,000 rectangles gathered.
-    assert_eq!(diacraft_metafile::work::region_rects_gathered(), 0, "the rectangles of a region too big for a clip were gathered");
+    assert_eq!(rdrawcraft_metafile::work::region_rects_gathered(), 0, "the rectangles of a region too big for a clip were gathered");
     assert!(pic.report.count(Detail::CapReached) > 0, "{:?}", pic.report);
 }
 
@@ -317,11 +317,11 @@ fn a_path_bracket_built_from_many_records_and_never_painted_is_charged_for_its_p
     let mut recs = vec![r(59, &[])];
     recs.extend((0..24).map(|_| poly.clone()));
     recs.push(r(60, &[]));
-    diacraft_metafile::work::reset();
+    rdrawcraft_metafile::work::reset();
     let (pic, _) = timed(&emf(&recs));
     assert!(pic.report.count(Detail::CapReached) > 0, "the bracket is capped and reported: {:?}", pic.report);
     // Counted, not timed: the bracket never held more points than a picture keeps (24 million, at 24 bytes each, are not held).
-    let held = diacraft_metafile::work::peak_bracket_points();
+    let held = rdrawcraft_metafile::work::peak_bracket_points();
     assert!((1..=MAX_POINTS).contains(&held), "the bracket held {held} points");
 }
 
@@ -329,11 +329,11 @@ fn a_path_bracket_built_from_many_records_and_never_painted_is_charged_for_its_p
 fn path_objects_redefined_again_and_again_are_charged_for_the_points_they_hold() {
     // 64 path objects of 150,000 points each: 9.6 million points, more than a picture keeps.
     let recs: Vec<Vec<u8>> = (0..64u16).map(|id| zigzag_path_object(id, 150_000)).collect();
-    diacraft_metafile::work::reset();
+    rdrawcraft_metafile::work::reset();
     let (pic, _) = timed(&emf(&[hp(), c(&recs), plus_fill_all(), c(&[p(0x4002, 0, &[])])]));
     assert!(pic.report.count(Detail::CapReached) > 0, "{:?}", pic.report);
     // Counted, not timed: the path objects that were kept hold no more points than a picture keeps.
-    let made = diacraft_metafile::work::object_points_made();
+    let made = rdrawcraft_metafile::work::object_points_made();
     assert!((150_000..=MAX_POINTS).contains(&made), "{made} points kept in path objects, of 9.6 million asked for");
 }
 

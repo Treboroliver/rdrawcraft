@@ -4,7 +4,7 @@
 //! `meta:creation-date` added and `meta:print-date` removed are real differences, and so is everything that is not named. Every package is written here by hand from the ODF standard
 //! (`build.rs`, `drawing.rs`), and none is a file anyone made with another program.
 
-use diacraft_container::canon::Found;
+use rdrawcraft_container::canon::Found;
 
 use crate::build::{DRAWING, manifest, write};
 use crate::canon::{at, diff, differs, graphic, only, paragraph, same, shape_with};
@@ -139,7 +139,7 @@ fn the_rows_that_say_more_than_the_files_do_are_still_counted() {
 fn a_row_for_an_entry_the_writer_wrote_is_the_entrys_one_difference_and_not_a_second() {
     let d = with_picture();
     let rows = rows_of(&d);
-    // An entry the writer adds that is no carrier of DiaCraft's: a thumbnail. The entry is the difference, and its row says what it says. (DiaCraft's own entries are no difference
+    // An entry the writer adds that is no carrier of RDrawCraft's: a thumbnail. The entry is the difference, and its row says what it says. (RDrawCraft's own entries are no difference
     // at all: `canon_extra_carrier.rs`.)
     let mut thumbnail = d.clone();
     thumbnail.files.push(("Thumbnails/thumbnail.png".to_owned(), PNG.to_vec()));
@@ -218,11 +218,11 @@ fn a_field_added_or_taken_out_or_changed_is_one_difference() {
 fn the_generator_counts_as_nothing() {
     let generator = |g: &str| format!("<meta:generator>{g}</meta:generator>");
     // Another generator, none, and one among the other fields, wherever it stands.
-    same(&with_meta(&format!("{}{TITLE}", generator("LibreOffice/7.3"))), &with_meta(&format!("{TITLE}{}", generator("DiaCraft/0.2"))));
+    same(&with_meta(&format!("{}{TITLE}", generator("LibreOffice/7.3"))), &with_meta(&format!("{TITLE}{}", generator("RDrawCraft/0.2"))));
     same(&with_meta(&format!("{}{TITLE}", generator("LibreOffice/7.3"))), &with_meta(TITLE));
     same(&with_meta(&format!("{TITLE}{}{INITIAL}", generator("x"))), &with_meta(&format!("{INITIAL}{TITLE}")));
     // A `meta.xml` that holds only a generator holds nothing: the same as no `meta.xml` (the empty part, with the generator counting as nothing).
-    same(&with_meta(&generator("DiaCraft/0.2")), &without_meta());
+    same(&with_meta(&generator("RDrawCraft/0.2")), &without_meta());
     same(&without_meta(), &with_meta(&generator("LibreOffice/7.3")));
     // The control: a title beside the generator is content, and so is any other field.
     for field in [TITLE, INITIAL, USER, KEYWORDS, CREATED] {
@@ -240,7 +240,7 @@ fn the_generator_and_the_order_hold_in_a_flat_file_too() {
     let mut d = plain.clone();
     d.meta = Some(meta_of(&format!("<meta:generator>LibreOffice/7.3</meta:generator>{TITLE}{INITIAL}")));
     let mut e = plain.clone();
-    e.meta = Some(meta_of(&format!("{INITIAL}{TITLE}<meta:generator>DiaCraft/0.2</meta:generator>")));
+    e.meta = Some(meta_of(&format!("{INITIAL}{TITLE}<meta:generator>RDrawCraft/0.2</meta:generator>")));
     same(&Flat::of(&d).bytes(), &e.bytes());
     same(&Flat::of(&d).bytes(), &Flat::of(&e).bytes());
     // A generator and nothing else is no `office:meta`, in a flat file as in a package.
@@ -464,7 +464,7 @@ fn written(colour: &str) -> Vec<u8> {
         .auto(&format!("{}{}", paragraph("P3", "1cm"), graphic("gr9", colour)))
         .page(&shape_with("s", &format!("draw:style-name=\"gr9\" {}", at("1cm")), "x").replace("<text:p>", "<text:p text:style-name=\"P3\">"));
     d.version = "1.4".to_owned();
-    d.meta = Some(meta_of(&format!("{CREATED}{INITIAL}{TITLE}<meta:generator>DiaCraft/0.2</meta:generator>")));
+    d.meta = Some(meta_of(&format!("{CREATED}{INITIAL}{TITLE}<meta:generator>RDrawCraft/0.2</meta:generator>")));
     d.settings = Some(format!(
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<office:document-settings {NS} office:version=\"1.4\"><office:settings/></office:document-settings>"
     ));

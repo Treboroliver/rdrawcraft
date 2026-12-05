@@ -1,8 +1,8 @@
 //! The filled diamond and what a connector that uses it does (DD18).
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use diacraft_doc::{CellAddr, Document, FormulaSlot, Master, Owner, Resolver, SheetRef};
-use diacraft_render::{Renderer, View};
+use rdrawcraft_doc::{CellAddr, Document, FormulaSlot, Master, Owner, Resolver, SheetRef};
+use rdrawcraft_render::{Renderer, View};
 
 use super::super::*;
 use crate::Session;
@@ -64,13 +64,13 @@ fn the_filled_diamond_is_a_line_end_pattern_pointing_right_with_its_pin_on_its_t
     let geometry: Vec<_> = shape.sheet.sections.iter().filter(|s| s.name.as_str() == "Geometry").collect();
     assert_eq!(geometry.len(), 1, "one section");
     let section = geometry[0];
-    let flag = |name: &str| section.cells.get(&diacraft_doc::CellName::new(name)).and_then(|c| c.value.as_ref()).and_then(|v| v.number());
+    let flag = |name: &str| section.cells.get(&rdrawcraft_doc::CellName::new(name)).and_then(|c| c.value.as_ref()).and_then(|v| v.number());
     assert_eq!((flag("NoFill"), flag("NoLine"), flag("NoShow")), (Some(0.0), Some(1.0), Some(0.0)), "filled, and no outline");
     let rows: Vec<(String, f64, f64)> = section
         .rows
         .iter()
         .map(|r| {
-            let at = |c: &str| r.cells.get(&diacraft_doc::CellName::new(c)).and_then(|c| c.value.as_ref()).and_then(|v| v.number()).unwrap();
+            let at = |c: &str| r.cells.get(&rdrawcraft_doc::CellName::new(c)).and_then(|c| c.value.as_ref()).and_then(|v| v.number()).unwrap();
             (r.row_type.as_deref().unwrap().to_owned(), at("X"), at("Y"))
         })
         .collect();
@@ -95,7 +95,7 @@ fn the_filled_diamond_is_a_line_end_pattern_pointing_right_with_its_pin_on_its_t
     assert!(((tip_x - back) / (up - down) - 2.0).abs() < 1e-9, "20 h long and 10 h across");
     // The vertices are formulas of the box, so that the figure follows any size the master is given.
     let formula = |row: usize, name: &str| {
-        let cell = section.rows[row].cells.get(&diacraft_doc::CellName::new(name)).unwrap();
+        let cell = section.rows[row].cells.get(&rdrawcraft_doc::CellName::new(name)).unwrap();
         match &cell.formula {
             FormulaSlot::Local(f) => Some(f.source.to_string()),
             _ => None,
@@ -149,8 +149,8 @@ fn a_connector_whose_begin_names_the_filled_diamond_brings_the_master_into_the_d
     assert_eq!(ensure_master(&mut doc, &COMPOSITION).unwrap(), id, "found again, and the diamond is not brought twice");
     assert_eq!(doc.masters.len(), 2);
     // Saved as a drawing file, the diamond's master row says it is a line end (`PatternFlags` 2) and is hidden, and a file read again holds the same.
-    let bytes = diacraft_vsdx::write(&doc, None).unwrap();
-    let (back, _) = diacraft_vsdx::read(&bytes, &diacraft_vsdx::Limits::default()).unwrap();
+    let bytes = rdrawcraft_vsdx::write(&doc, None).unwrap();
+    let (back, _) = rdrawcraft_vsdx::read(&bytes, &rdrawcraft_vsdx::Limits::default()).unwrap();
     let find = |name: &str| back.masters.iter().find(|m| m.name.as_deref() == Some(name)).unwrap_or_else(|| panic!("the file holds {name}"));
     assert_eq!(find("Filled Diamond").pattern_flags, Some(2), "a line end pattern");
     assert_eq!(find("Filled Diamond").raw.get("Hidden"), Some("1"));
@@ -178,7 +178,7 @@ fn a_dropped_connector_draws_the_filled_diamond_at_its_begin_pointing_out_of_the
     let (ppi, height) = (200.0, doc.page(page).unwrap().sheet.cell("PageHeight").and_then(|c| c.value.as_ref()).and_then(|v| v.number()).unwrap());
     let view = View::fit_page(&doc, page, ppi).unwrap();
     let mut renderer = Renderer::new();
-    renderer.set_paper(Some(diacraft_color::Rgba::WHITE));
+    renderer.set_paper(Some(rdrawcraft_color::Rgba::WHITE));
     let frame = renderer.render(&doc, page, &view);
     assert!(frame.skipped.is_empty(), "{:?}", frame.skipped);
     let dark = |x: f64, y: f64| {
@@ -214,10 +214,10 @@ fn a_dropped_connector_with_the_filled_diamond_is_saved_as_an_odg_with_the_diamo
     let path = dir.path("composition.odg");
     run(&mut session, "file.save_as", serde_json::json!({ "path": path }));
     let bytes = std::fs::read(&path).unwrap();
-    let package = diacraft_odg::package::Package::read(&bytes, &diacraft_odg::Limits::default()).unwrap();
+    let package = rdrawcraft_odg::package::Package::read(&bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     let part = |name: &str| String::from_utf8(package.part(name).unwrap_or_else(|| panic!("no part {name}")).to_vec()).unwrap();
     let (content, styles) = (part("content.xml"), part("styles.xml"));
-    assert!(content.contains("draw:marker-start=\"DiaCraft_20_end_20_254\""), "the begin names the diamond's marker: {content}");
+    assert!(content.contains("draw:marker-start=\"RDrawCraft_20_end_20_254\""), "the begin names the diamond's marker: {content}");
     assert!(!content.contains("draw:marker-end="), "and the end has none: {content}");
     assert!(styles.contains("svg:d=\"M 500 0 L 1000 1000 L 500 2000 L 0 1000 Z\""), "the diamond is in office:styles: {styles}");
     let mut again = Session::new();
@@ -238,10 +238,10 @@ fn a_dropped_connector_with_the_filled_diamond_is_saved_as_an_odg_with_the_diamo
         "the master is in the file as a line end"
     );
     let after = render_session(&again);
-    assert!(after.skipped.iter().all(|s| s.kind != diacraft_render::SkipKind::CustomLineEnd), "drawn from its master: {:?}", after.skipped);
+    assert!(after.skipped.iter().all(|s| s.kind != rdrawcraft_render::SkipKind::CustomLineEnd), "drawn from its master: {:?}", after.skipped);
 }
 
-/// `DIACRAFT_CUSTOM_ENDS_ODG=/absolute/path.odg cargo nextest run ... the_odg_of_a_dropped_composition` writes the `.odg` of a connector with the diamond at its begin, 3 points heavy, to look at in
+/// `RDRAWCRAFT_CUSTOM_ENDS_ODG=/absolute/path.odg cargo nextest run ... the_odg_of_a_dropped_composition` writes the `.odg` of a connector with the diamond at its begin, 3 points heavy, to look at in
 /// another program (what the marker draws there is the thing to see).
 #[test]
 fn the_odg_of_a_dropped_composition_can_be_written_to_look_at() {
@@ -256,7 +256,7 @@ fn the_odg_of_a_dropped_composition_can_be_written_to_look_at() {
     let path = dir.path("composition.odg");
     run(&mut session, "file.save_as", serde_json::json!({ "path": path }));
     assert!(std::fs::metadata(&path).unwrap().len() > 0);
-    if let Ok(out) = std::env::var("DIACRAFT_CUSTOM_ENDS_ODG") {
+    if let Ok(out) = std::env::var("RDRAWCRAFT_CUSTOM_ENDS_ODG") {
         std::fs::copy(&path, out).unwrap();
     }
 }

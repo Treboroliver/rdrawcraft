@@ -1,7 +1,7 @@
 //! Filling, stroking and closing.
 
-use diacraft_geom::kurbo::{BezPath, ParamCurve, Shape};
-use diacraft_geom::{GeomRow, RunJoin, SectionFlags, build_paths, build_paths_with, combined_fill, even_odd_contains, is_closed, rules};
+use rdrawcraft_geom::kurbo::{BezPath, ParamCurve, Shape};
+use rdrawcraft_geom::{GeomRow, RunJoin, SectionFlags, build_paths, build_paths_with, combined_fill, even_odd_contains, is_closed, rules};
 
 use crate::{build_plain, ends_with_close, ln, mv, p, segments, size};
 
@@ -62,7 +62,7 @@ fn fill_one_section_of_two_squares_joined_by_a_move() {
     assert!(even_odd_contains(&built.fill, p(2.5, 2.5)), "the rest of the second");
     assert_ne!(built.fill.winding(p(1.5, 1.5)), 0, "naive: nonzero winding fills the overlap");
     // Both squares are closed runs of one section: two closes in the stroke, one ring in the fill.
-    let closes = built.stroke.elements().iter().filter(|e| matches!(e, diacraft_geom::kurbo::PathEl::ClosePath)).count();
+    let closes = built.stroke.elements().iter().filter(|e| matches!(e, rdrawcraft_geom::kurbo::PathEl::ClosePath)).count();
     assert_eq!(closes, 2);
 }
 
@@ -93,7 +93,7 @@ fn closing_each_run_is_the_other_reading_and_it_is_one_switch() {
     assert!(even_odd_contains(&page.fill, p(1.0, 1.0)), "the square");
     assert!(!even_odd_contains(&each.fill, p(1.0, 1.0)), "two lines and no fill");
     assert_eq!(
-        each.fill.elements().iter().filter(|e| matches!(e, diacraft_geom::kurbo::PathEl::ClosePath)).count(),
+        each.fill.elements().iter().filter(|e| matches!(e, rdrawcraft_geom::kurbo::PathEl::ClosePath)).count(),
         2,
         "two rings, each closed on its own"
     );
@@ -280,7 +280,7 @@ fn an_infinite_line_leaves_no_pen() {
     assert_eq!(built.infinite_lines.len(), 1);
     assert_eq!(built.warnings.len(), 1);
     assert_eq!(built.warnings[0].row, 3);
-    assert_eq!(built.warnings[0].kind, diacraft_geom::WarningKind::NoPen);
+    assert_eq!(built.warnings[0].kind, rdrawcraft_geom::WarningKind::NoPen);
     assert_eq!(segments(&built.stroke).len(), 1, "only the line before it");
 }
 
@@ -293,6 +293,6 @@ fn a_row_that_cannot_be_drawn_is_a_straight_edge_in_the_fill() {
     assert_eq!(built.warnings.len(), 1);
     assert!(even_odd_contains(&built.fill, p(1.0, 1.0)), "one ring, the square (0, 0), (2, 0), (2, 2), (0, 2)");
     assert!(!even_odd_contains(&built.fill, p(3.0, 1.0)));
-    assert_eq!(built.fill.elements().iter().filter(|e| matches!(e, diacraft_geom::kurbo::PathEl::MoveTo(_))).count(), 1, "the ring is one subpath");
+    assert_eq!(built.fill.elements().iter().filter(|e| matches!(e, rdrawcraft_geom::kurbo::PathEl::MoveTo(_))).count(), 1, "the ring is one subpath");
     assert_eq!(segments(&built.stroke).len(), 2, "the stroke has a gap where the pen jumped");
 }

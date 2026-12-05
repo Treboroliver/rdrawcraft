@@ -6,9 +6,9 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, CellEdit, Document, Owner, Row, SheetRef, Value, WriteOrigin};
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape};
-use diacraft_vsdx::{OriginalBytes, WriteOptions, Written, write_with};
+use rdrawcraft_doc::{Cell, CellAddr, CellEdit, Document, Owner, Row, SheetRef, Value, WriteOrigin};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape};
+use rdrawcraft_vsdx::{OriginalBytes, WriteOptions, Written, write_with};
 
 use crate::read_ok;
 
@@ -21,7 +21,7 @@ fn options() -> WriteOptions {
 
 /// The text of a part of a package.
 fn text_of(bytes: &[u8], name: &str) -> String {
-    let package = diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).unwrap();
+    let package = rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     String::from_utf8(package.part(name).unwrap_or_else(|| panic!("no part {name}")).to_vec()).unwrap()
 }
 
@@ -31,7 +31,7 @@ fn save_into(edited: &Document, original: &[u8], baseline: &Document) -> Result<
     write_with(edited, Some(&original), &options()).map_err(|e| e.to_string())
 }
 
-fn shape_sheet_mut(doc: &mut Document, id: u32) -> &mut diacraft_doc::Sheet {
+fn shape_sheet_mut(doc: &mut Document, id: u32) -> &mut rdrawcraft_doc::Sheet {
     let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
     let found = page.shapes.iter().position(|s| s.id == id).unwrap_or_else(|| panic!("no shape {id}"));
     let shape = Arc::make_mut(page.shapes.get_mut(found).unwrap());
@@ -116,7 +116,7 @@ fn a_second_save_after_an_insert_before_an_unknown_node_is_no_refusal_and_keeps_
     // First edit: a section and a row (typed children before the unknown element of the shape, and before the comment of the User section).
     let mut first = base.clone();
     let sheet = shape_sheet_mut(&mut first, 7);
-    sheet.sections.push(Arc::new(diacraft_doc::Section::new("Hyperlink", None)));
+    sheet.sections.push(Arc::new(rdrawcraft_doc::Section::new("Hyperlink", None)));
     let user = sheet.sections.iter_mut().find(|s| s.name.as_str() == "User").map(Arc::make_mut).unwrap();
     user.rows.insert(0, Arc::new(row_with(None, Some("first"), "Value", "0")));
     let one = save_into(&first, &original, &base).unwrap_or_else(|e| panic!("{e}"));

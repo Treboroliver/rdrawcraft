@@ -1,7 +1,7 @@
 //! `*` and `/` rank alike and run left to right, so a number with a unit that follows a division binds to
 //! the division and the product takes the quotient: `Width/1 in*12` with a Width of 4 inches is `(4 in/1 in)*12`, 48.
 
-use diacraft_units::Unit::{Centimetre, Foot, Inch};
+use rdrawcraft_units::Unit::{Centimetre, Foot, Inch};
 
 use crate::{E, check_table_on};
 
@@ -29,7 +29,7 @@ fn a_cell_the_catalogue_lists_is_named_in_any_letter_case() {
 }
 
 /// A shape 4 inches wide.
-fn four_inches(s: diacraft_testkit::build::ShapeBuilder) -> diacraft_testkit::build::ShapeBuilder {
+fn four_inches(s: rdrawcraft_testkit::build::ShapeBuilder) -> rdrawcraft_testkit::build::ShapeBuilder {
     s.cell_u("Width", "4", "IN")
 }
 

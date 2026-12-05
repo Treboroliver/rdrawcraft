@@ -1,14 +1,14 @@
 //! Stencil files in the window: More Shapes, Open Stencil with a stand-in for the native dialog, the stencil's row with its close control, the
 //! tiles of its masters drawn from their icons or their own outlines (hidden ones left out), a tile dragged onto the page, a master the engine refuses
-//! told in the status bar, and the stencils kept when a drawing is read from a file. Every stencil is built in code (`diacraft_testkit::package`): no
+//! told in the status bar, and the stencils kept when a drawing is read from a file. Every stencil is built in code (`rdrawcraft_testkit::package`): no
 //! stencil from another application is used.
 
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use diacraft_engine::Session;
-use diacraft_testkit::package::{MasterSpec, VsdxBuilder, shape};
-use diacraft_ui_egui::FilePicker;
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::{MasterSpec, VsdxBuilder, shape};
+use rdrawcraft_ui_egui::FilePicker;
 use egui::Key;
 use serde_json::json;
 
@@ -480,7 +480,7 @@ fn the_stencils_are_kept_when_a_drawing_is_read_from_a_file() {
     std::fs::remove_file(&other).unwrap();
     key(&mut w, Key::O, crate::saving::ctrl());
     w.rest();
-    assert_eq!(w.state().window_title(), "plan.vsdx - DiaCraft", "the drawing was read");
+    assert_eq!(w.state().window_title(), "plan.vsdx - RDrawCraft", "the drawing was read");
     assert_eq!(opened_ids(&w), ["file-1"], "the stencil whose file is still there was opened again");
     // A stencil that does not open again is said, in words and by name, and not left out without a word (one near the budget dropped out unseen).
     let notice = w.state().notice().unwrap_or("no notice").to_owned();
@@ -531,7 +531,7 @@ fn a_stencil_opened_through_a_link_to_its_folder_is_kept_when_a_drawing_is_read(
     for read in 1..=2 {
         key(&mut w, Key::O, crate::saving::ctrl());
         w.rest();
-        assert_eq!(w.state().window_title(), "plan.vsdx - DiaCraft", "read {read}: the drawing was read");
+        assert_eq!(w.state().window_title(), "plan.vsdx - RDrawCraft", "read {read}: the drawing was read");
         assert_eq!(opened_ids(&w), ["file-1"], "read {read}: the stencil was opened again");
         assert_eq!(w.state().window_state()["stencil"], "file-1", "read {read}: and is the one shown");
         assert_eq!(w.state().tile_art(Some("file-1"), "2"), Some("outline"), "read {read}: its tiles are drawn from the master");
@@ -539,8 +539,8 @@ fn a_stencil_opened_through_a_link_to_its_folder_is_kept_when_a_drawing_is_read(
     assert_eq!(w.state().ui_panics(), 0);
 }
 
-const SCRATCH_CHILD: &str = "DIACRAFT_UI_SCRATCH_CHILD";
-const SCRATCH_MODE: &str = "DIACRAFT_UI_SCRATCH_MODE";
+const SCRATCH_CHILD: &str = "RDRAWCRAFT_UI_SCRATCH_CHILD";
+const SCRATCH_MODE: &str = "RDRAWCRAFT_UI_SCRATCH_MODE";
 
 /// The child of the tests below: a stencil is open and no tile has been drawn, and the frames that draw the tiles meet what `SCRATCH_MODE` says. `read`: a file is being read (a
 /// reservation of the budget is held, as the open thread's read holds it). `crowded`: and the room a stencil may read beside it is taken too. `gone`: no read, and the file of the
@@ -552,8 +552,8 @@ fn a_stencil_asked_for_while_a_file_is_read_child() {
     let mut w = window(PathBuf::from(&path));
     w.state_mut().execute("shapes.openStencil", &json!({"path": path})).unwrap();
     let (reading, beside) = match mode.as_str() {
-        "read" | "past" => (Some(diacraft_engine::memory::reserve_read()), None),
-        "crowded" => (Some(diacraft_engine::memory::reserve_read()), Some(diacraft_engine::memory::reserve_read_brief())),
+        "read" | "past" => (Some(rdrawcraft_engine::memory::reserve_read()), None),
+        "crowded" => (Some(rdrawcraft_engine::memory::reserve_read()), Some(rdrawcraft_engine::memory::reserve_read_brief())),
         _ => (None, None),
     };
     if mode == "gone" {
@@ -578,7 +578,7 @@ fn a_stencil_asked_for_while_a_file_is_read_child() {
 fn many_masters(n: u32) -> Vec<u8> {
     let mut builder = VsdxBuilder::new().document_type(CT_STENCIL);
     for k in 1..=n {
-        builder = builder.master(MasterSpec::new(k, &format!("M{k}")).shapes(&diacraft_testkit::package::typical_shape(k)));
+        builder = builder.master(MasterSpec::new(k, &format!("M{k}")).shapes(&rdrawcraft_testkit::package::typical_shape(k)));
     }
     builder.build()
 }
@@ -727,7 +727,7 @@ fn a_stencil_of_hundreds_of_masters_reads_only_the_tiles_in_view() {
 fn the_window_commands_are_known_and_refuse_what_they_do_not_take() {
     let mut w = edit_window_with(WIDE, |app| app);
     for id in ["shapes.openStencil", "shapes.closeStencil"] {
-        assert!(diacraft_ui_egui::commands::known(id), "{id}");
+        assert!(rdrawcraft_ui_egui::commands::known(id), "{id}");
     }
     let refused = w.state_mut().execute("shapes.openStencil", &json!({"file": "x"})).unwrap_err().to_string();
     assert!(refused.contains("unknown parameter") && refused.contains("path"), "{refused}");
@@ -769,11 +769,11 @@ fn demo_icon(r: u8, g: u8, b: u8) -> Vec<u8> {
     out
 }
 
-/// Writes a stencil where the run of the real window can open it: `DIACRAFT_DEMO_DIR` names the folder. Not a test unless asked for.
+/// Writes a stencil where the run of the real window can open it: `RDRAWCRAFT_DEMO_DIR` names the folder. Not a test unless asked for.
 #[test]
-#[ignore = "writes the demonstration stencil to the folder in DIACRAFT_DEMO_DIR, for opening it in the running window"]
+#[ignore = "writes the demonstration stencil to the folder in RDRAWCRAFT_DEMO_DIR, for opening it in the running window"]
 fn write_the_demo_stencil() {
-    let dir = PathBuf::from(std::env::var("DIACRAFT_DEMO_DIR").expect("DIACRAFT_DEMO_DIR names the folder to write to"));
+    let dir = PathBuf::from(std::env::var("RDRAWCRAFT_DEMO_DIR").expect("RDRAWCRAFT_DEMO_DIR names the folder to write to"));
     std::fs::create_dir_all(&dir).unwrap();
     let mut builder = VsdxBuilder::new().document_type(CT_STENCIL);
     for (n, (name, icon)) in
@@ -797,7 +797,7 @@ fn write_the_demo_stencil() {
 /// Semantic 1D metadata does not manufacture a right-arrow preview for imported artwork.
 #[test]
 fn imported_plain_left_arrow_and_vertical_lines_keep_their_own_outline() {
-    use diacraft_ui_egui::stencils::{Scratch, parse};
+    use rdrawcraft_ui_egui::stencils::{Scratch, parse};
     let dir = TempDir::new("imported-line-preview");
     for (name, angle, ex, ey, begin_arrow) in
         [("Plain", 0.0, 1.5, 0.0, 0), ("Left", 0.0, 1.5, 0.0, 4), ("Vertical", std::f64::consts::FRAC_PI_2, 0.0, 1.5, 0)]
@@ -822,7 +822,7 @@ fn imported_plain_left_arrow_and_vertical_lines_keep_their_own_outline() {
         let master = &list.iter().find(|stencil| !stencil.builtin).unwrap().masters[0];
         assert!(master.one_d);
         assert!(!master.directed_preview());
-        let figure = Scratch::open(&path, &diacraft_engine::file_access::ScopeHandle::capture()).unwrap().figure(master).unwrap();
+        let figure = Scratch::open(&path, &rdrawcraft_engine::file_access::ScopeHandle::capture()).unwrap().figure(master).unwrap();
         assert!(figure.areas.is_empty());
         assert_eq!(figure.lines.len(), 1, "{name}: no right-arrow head was added");
         assert_eq!(figure.lines[0].len(), 2);

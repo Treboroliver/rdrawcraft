@@ -17,11 +17,11 @@
 //!
 //! A save that passes is a package an open of the same limits reads. What a caller adds to the package (its content types, relationships and manifest) is the
 //! caller's own few bytes.
-use diacraft_container::Limits;
-use diacraft_container::limits::XML_DEPTH_CEILING;
-use diacraft_container::par::Lane;
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::Document;
+use rdrawcraft_container::Limits;
+use rdrawcraft_container::limits::XML_DEPTH_CEILING;
+use rdrawcraft_container::par::Lane;
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::Document;
 
 use super::decode::{Check, check_decodes, part_lists};
 use super::encode::{Caps, Encoder, NoSink, encode_capped, held_at_once};
@@ -53,7 +53,7 @@ fn text_len(text: &str) -> u64 {
         .sum()
 }
 
-/// How many bytes `root` is as a part: what [`diacraft_container::xml::to_bytes`] makes of it with its declaration, counted and not made, exactly. A tree the
+/// How many bytes `root` is as a part: what [`rdrawcraft_container::xml::to_bytes`] makes of it with its declaration, counted and not made, exactly. A tree the
 /// writer would refuse (a name that is no XML name, a character XML forbids) is counted as it would have been written, and is the writer's to refuse. Saturating.
 pub fn written_len(root: &El) -> u64 {
     let mut total = DECLARATION.len() as u64;
@@ -297,7 +297,7 @@ pub struct SavedPart<'a> {
 
 /// The parts of `doc`, **one at a time**, and only if an open at `limits` would take them: each part is made, checked as an open reads it, given to `emit`, and let
 /// go, so that the save holds the document, the blobs and one part's tree (the module documentation). The document part comes first, then every page, then every
-/// master, the order an open reads them in; `emit` writes the tree (the container's [`to_bytes`](diacraft_container::xml::to_bytes)) wherever the package goes.
+/// master, the order an open reads them in; `emit` writes the tree (the container's [`to_bytes`](rdrawcraft_container::xml::to_bytes)) wherever the package goes.
 ///
 /// A drawing past a cap of a part or of the package (its bytes as written, its items, its levels, the parts and the blobs it would be) is refused **before the first
 /// part is handed over**. One that the budget of an open refuses is refused at the part that takes the budget past its pools, after the parts before it were handed
@@ -548,7 +548,7 @@ pub fn save_parts_owned<B: BlobSink + BlobSource>(
                 usize::try_from(expected_bytes(shapes)).unwrap_or(usize::MAX)
             };
             let speculative = |at: usize| expected(at) <= window;
-            diacraft_container::par::lane(par.threads, |lane: &Lane<'_, '_, Made>| -> Result<(), CodecError> {
+            rdrawcraft_container::par::lane(par.threads, |lane: &Lane<'_, '_, Made>| -> Result<(), CodecError> {
                 // The part `next` is the next one to take into the totals: its result from the lane if it was given to a thread, and made here otherwise.
                 let mut next = 0usize;
                 let mut commit = |lane: &Lane<'_, '_, Made>, at: usize| -> Result<(), CodecError> {
@@ -594,7 +594,7 @@ pub fn save_parts_owned<B: BlobSink + BlobSource>(
     let blobs: &B = blobs;
     let mut check = Check::begin(&document, blobs, &mut budget, &mut notes)?;
     let (pages, masters) = (check.lists().pages.clone(), check.lists().masters.clone());
-    let document_bytes = diacraft_container::xml::to_bytes(&document, &[], &[], true)?;
+    let document_bytes = rdrawcraft_container::xml::to_bytes(&document, &[], &[], true)?;
     drop(document);
     emit(SavedOwned { role: PartRole::Document, name: "", bytes: document_bytes, lists: Some(check.lists()) })?;
     let mut sink = NoSink;
@@ -667,7 +667,7 @@ mod tests {
 
     #[test]
     fn the_check_of_what_a_save_holds_gives_what_is_held_and_refuses_what_is_past_what_a_save_holds_to() {
-        use diacraft_doc::{Page, Shape, ShapeList};
+        use rdrawcraft_doc::{Page, Shape, ShapeList};
         let mut doc = Document::empty();
         let mut page = Page::new(1, "P");
         page.shapes = ShapeList::from_vec((0..5).map(|i| std::sync::Arc::new(Shape::new(i))).collect());

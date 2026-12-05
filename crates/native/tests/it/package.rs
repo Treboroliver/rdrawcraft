@@ -1,16 +1,16 @@
 //! The package: the entries, their order and names, what is listed, and what a save copies as it is (the public spec's section 2, the plan's NP4 and Review Focus 1).
 use std::sync::Arc;
 
-use diacraft_container::xml::{Node, parse};
-use diacraft_doc::{Document, Page, Shape, ShapeList};
-use diacraft_native::{FORMAT, Kind, Previous, State, WriteOptions, read, write};
-use diacraft_testkit::model::{ModelSize, any_document, fixture_documents, without_derived_theme_data};
+use rdrawcraft_container::xml::{Node, parse};
+use rdrawcraft_doc::{Document, Page, Shape, ShapeList};
+use rdrawcraft_native::{FORMAT, Kind, Previous, State, WriteOptions, read, write};
+use rdrawcraft_testkit::model::{ModelSize, any_document, fixture_documents, without_derived_theme_data};
 use proptest::prelude::*;
 
 use crate::util::*;
 use crate::zipbuild::Item;
 
-fn with_previous(doc: &Document, state: &State, bytes: &[u8], decoded: &diacraft_native::Decoded) -> diacraft_native::Written {
+fn with_previous(doc: &Document, state: &State, bytes: &[u8], decoded: &rdrawcraft_native::Decoded) -> rdrawcraft_native::Written {
     write(doc, state, Some(&Previous { bytes, decoded }), &WriteOptions::default()).unwrap()
 }
 
@@ -49,9 +49,9 @@ fn entries_are_in_the_fixed_order_and_listed_once() {
     // NP4: `mimetype`, `manifest.xml`, `document.xml`, the pages in page order, the masters in master order, the blobs by number, `state.xml`, `preview.png`.
     let (p, q) = (png(1, 40), png(2, 40));
     let mut doc = drawing_of(vec![page_showing(7, &[&p]), page_showing(3, &[&q, &p])]);
-    doc.masters = diacraft_doc::SharedVec::from_vec(vec![Arc::new(master(5, "M")), Arc::new(master(2, "N"))]);
+    doc.masters = rdrawcraft_doc::SharedVec::from_vec(vec![Arc::new(master(5, "M")), Arc::new(master(2, "N"))]);
     let preview: Vec<u8> = [&[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A][..], b"preview"].concat();
-    let options = WriteOptions { preview: Some(preview.clone()), written_by: "DiaCraft test".to_owned(), ..WriteOptions::default() };
+    let options = WriteOptions { preview: Some(preview.clone()), written_by: "RDrawCraft test".to_owned(), ..WriteOptions::default() };
     let written = write(&doc, &State::default(), None, &options).unwrap();
     let names = names(&written.bytes);
     assert_eq!(
@@ -87,7 +87,7 @@ fn entries_are_in_the_fixed_order_and_listed_once() {
     assert_eq!(listed[0].3, None);
     let root = parse(&entry(&written.bytes, "manifest.xml")).unwrap();
     assert_eq!(root.attr("kind"), Some("drawing"));
-    assert_eq!(root.attr("written-by"), Some("DiaCraft test"));
+    assert_eq!(root.attr("written-by"), Some("RDrawCraft test"));
     assert_eq!(root.attr("format"), Some(format!("{}.{}", FORMAT.0, FORMAT.1).as_str()));
     // The pages come back in page order under the names the document part lists.
     let (back, opened) = open_ok(&written.bytes);
@@ -99,7 +99,7 @@ fn entries_are_in_the_fixed_order_and_listed_once() {
     assert_eq!(entry(&written.bytes, "preview.png"), preview);
     // Deleting a page renames no other page's part: parts are named by model ID.
     let mut fewer = doc.clone();
-    fewer.pages = diacraft_doc::SharedVec::from_vec(fewer.pages.iter().skip(1).cloned().collect());
+    fewer.pages = rdrawcraft_doc::SharedVec::from_vec(fewer.pages.iter().skip(1).cloned().collect());
     assert!(self::names(&write_doc(&fewer)).contains(&"pages/page3.xml".to_owned()));
 }
 
@@ -118,11 +118,11 @@ fn the_mimetype_entry_is_first_stored_with_no_extra_field() {
     for (name, method) in methods(&bytes) {
         assert_eq!(
             method,
-            Some(if name == "mimetype" { diacraft_container::zip::Method::Stored } else { diacraft_container::zip::Method::Deflated }),
+            Some(if name == "mimetype" { rdrawcraft_container::zip::Method::Stored } else { rdrawcraft_container::zip::Method::Deflated }),
             "{name}"
         );
     }
-    let archive = diacraft_container::zip::Archive::read(&bytes, &diacraft_container::Limits::default()).unwrap();
+    let archive = rdrawcraft_container::zip::Archive::read(&bytes, &rdrawcraft_container::Limits::default()).unwrap();
     for e in archive.entries() {
         assert_eq!((e.date, e.time), (0x0021, 0), "{}", e.name);
         assert_eq!(e.flags & 0x0008, 0, "no data descriptor: {}", e.name);
@@ -264,7 +264,7 @@ fn a_reader_matches_the_namespace_and_never_the_prefix() {
 fn an_unedited_save_raw_copies_every_part() {
     let (p, q) = (png(1, 40), png(2, 80));
     let mut doc = drawing_of(vec![page_showing(1, &[&p]), page_showing(2, &[&q]), page_showing(3, &[&p, &q])]);
-    doc.masters = diacraft_doc::SharedVec::from_vec(vec![Arc::new(master(1, "M"))]);
+    doc.masters = rdrawcraft_doc::SharedVec::from_vec(vec![Arc::new(master(1, "M"))]);
     let first = write(&doc, &State::default(), None, &WriteOptions::default()).unwrap();
     assert_eq!(first.copied, 0, "nothing to copy from");
     let (back, opened) = open_ok(&first.bytes);
@@ -378,7 +378,7 @@ fn a_second_save_is_no_edit() {
     let (p, q) = (png(1, 40), png(2, 80));
     let docs = vec![Document::new_blank(), drawing_of(vec![page_showing(1, &[&p]), page_showing(2, &[&q, &p])]), {
         let mut d = drawing_of(vec![page_showing(4, &[&q])]);
-        d.masters = diacraft_doc::SharedVec::from_vec(vec![Arc::new(master(1, "M"))]);
+        d.masters = rdrawcraft_doc::SharedVec::from_vec(vec![Arc::new(master(1, "M"))]);
         d
     }];
     for doc in docs {
@@ -413,7 +413,7 @@ proptest! {
     fn a_generated_model_comes_back_from_its_package(doc in any_document(ModelSize::Small)) {
         // A part of an unknown role is written at a path of its own, which the generator's names (`/p0.bin`, for the VSDX writer) are not: those documents are the
         // tests of `versions.rs`.
-        prop_assume!(doc.parts.iter().all(|p| p.format != diacraft_doc::Format::Native));
+        prop_assume!(doc.parts.iter().all(|p| p.format != rdrawcraft_doc::Format::Native));
         let first = write(&doc, &State::default(), None, &WriteOptions::default());
         let first = match first {
             Ok(w) => w,

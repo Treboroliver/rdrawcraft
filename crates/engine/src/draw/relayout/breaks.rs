@@ -1,7 +1,7 @@
 //! Page breaks: where the drawing passes the printer paper (View, Show, Page Breaks; Home, Arrange, Position, Move off Page Breaks).
 //!
 //! The "a dashed line marks the border between tiles, each of which is the part of the drawing that prints on one sheet". The
-//! breaks are the borders between the sheets a print of the page takes: the tiles `diacraft_render::print::plan_page` works out from the page's `Print Properties` cells (the
+//! breaks are the borders between the sheets a print of the page takes: the tiles `rdrawcraft_render::print::plan_page` works out from the page's `Print Properties` cells (the
 //! paper, the way it is held, the margins, the print scale, the centring), the same tiles Print Preview and Print use, so what the window marks is what the printer is given. A
 //! page that is one sheet has none. [`page_breaks`] gives the places along x and along y of the lines, **in drawing units** (the places of the page's cells).
 //!
@@ -9,7 +9,7 @@
 //! of the scope that a break runs across to the side of the break it is nearer, along that axis only, until the break is [`BREAK_MARGIN_INCHES`] away from it, so a shape
 //! stays on one sheet. A shape too large for one sheet cannot be moved off and is counted in [`MovedOff::too_large`] and left. Shapes on a locked layer are left, and listed.
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 
 use super::scope::{self, Piece};
 use super::{Problem, carry_out};
@@ -36,7 +36,7 @@ pub struct Breaks {
 /// Where the breaks of page `page` fall. `Err` in words for a page that cannot be printed as it is (it has no size, its margins leave no printable area, or it needs more
 /// sheets than a print takes): a window draws no break for it.
 pub fn page_breaks(doc: &Document, page: u32) -> Result<Breaks, Problem> {
-    let plan = diacraft_render::print::plan_page(doc, page).map_err(|e| Problem::failed(e.to_string()))?;
+    let plan = rdrawcraft_render::print::plan_page(doc, page).map_err(|e| Problem::failed(e.to_string()))?;
     let k = crate::draw::units_per_inch(doc, page);
     let mut breaks = Breaks { x_span: (f64::INFINITY, f64::NEG_INFINITY), y_span: (f64::INFINITY, f64::NEG_INFINITY), ..Breaks::default() };
     for sheet in &plan.sheets {
@@ -96,7 +96,7 @@ pub fn move_off_breaks(doc: &mut Document, page: u32, ids: Option<&[u32]>) -> Re
     let breaks = page_breaks(doc, page)?;
     let margin = BREAK_MARGIN_INCHES * crate::draw::units_per_inch(doc, page);
     let mut out = MovedOff { shapes: scope.nodes.len(), locked: scope.locked.clone(), inside_groups: scope.inside_groups, ..MovedOff::default() };
-    let mut paths: Vec<(u32, diacraft_doc::ShapeRef, P)> = Vec::new();
+    let mut paths: Vec<(u32, rdrawcraft_doc::ShapeRef, P)> = Vec::new();
     for node in &scope.nodes {
         match delta_off(node, &breaks, margin) {
             Some(d) if d != (0.0, 0.0) => paths.push((node.id, node.at.clone(), d)),

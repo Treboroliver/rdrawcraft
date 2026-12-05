@@ -1,9 +1,9 @@
 //! Character settings: vectors for `Size`, `Pos`, `Scale`, `Spacing`, `Style`, `Transparency`,
 //! `ComplexScriptSize` and the lines through and under text.
 
-use diacraft_fonts::FontDb;
-use diacraft_fonts::synth::{ScriptFields, SynthFont};
-use diacraft_text::{BlockFormat, CharFormat, DecorationKind, Laid, Rgba, lay_out, style};
+use rdrawcraft_fonts::FontDb;
+use rdrawcraft_fonts::synth::{ScriptFields, SynthFont};
+use rdrawcraft_text::{BlockFormat, CharFormat, DecorationKind, Laid, Rgba, lay_out, style};
 
 use crate::{cf, close, db, glyph_count, lay_text, left, pt, run};
 
@@ -83,7 +83,7 @@ fn spacing_two_gaps_across_a_three_letter_run_and_the_next_row_adds_none() {
     spaced.letterspace = pt(1.0);
     let plain = cf("Fam", 20.0);
     let laid = lay_out(&[run("abc", &spaced, &left()), run("d", &plain, &left())], &block(), None, &db);
-    let glyphs: Vec<&diacraft_text::PlacedGlyph> = laid.lines[0].runs.iter().flat_map(|r| r.glyphs.iter()).collect();
+    let glyphs: Vec<&rdrawcraft_text::PlacedGlyph> = laid.lines[0].runs.iter().flat_map(|r| r.glyphs.iter()).collect();
     close(glyphs[2].x - glyphs[0].x, 2.0 * pt(11.0));
     // The third letter's own added point is part of the run (assumed), so `d` starts after it; and `d` has none after it.
     close(glyphs[3].x - glyphs[2].x, pt(11.0));

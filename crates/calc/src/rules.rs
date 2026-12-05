@@ -51,7 +51,7 @@ pub const MAX_NESTED_EVALUATIONS: usize = 64;
 pub const MAX_STRING_FORMULA_DEPTH: usize = 8;
 
 /// The most native frames the evaluator stacks while it works down one formula, across the cells it reads on the way. The parser
-/// already limits one formula to a nesting of `diacraft_formula::MAX_NESTING` and a left-leaning chain is walked in a loop, so this
+/// already limits one formula to a nesting of `rdrawcraft_formula::MAX_NESTING` and a left-leaning chain is walked in a loop, so this
 /// is what a chain of cells read one inside another (a sheet-returning call, `EVALCELL`, a string read as a formula) can add. At the
 /// size of a frame this is far below 1 MiB, the stack a browser gives the web build. A project rule.
 pub const MAX_NATIVE_DEPTH: usize = 160;

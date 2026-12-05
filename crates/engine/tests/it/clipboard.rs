@@ -4,10 +4,10 @@
 //! A paste makes shapes with new `ID`s that are the shapes copied moved together: the corners of each are the original's plus the offset, a
 //! connector copied with the shapes it joins is glued to the copies, and the originals are not touched.
 
-use diacraft_doc::{CellAddr, Document, Lookup, Owner, Shape, ShapeRef};
-use diacraft_engine::draw::shape_corners;
-use diacraft_engine::{EngineError, Session};
-use diacraft_render::{Rendered, Renderer, View};
+use rdrawcraft_doc::{CellAddr, Document, Lookup, Owner, Shape, ShapeRef};
+use rdrawcraft_engine::draw::shape_corners;
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_render::{Rendered, Renderer, View};
 use serde_json::{Value as Json, json};
 
 use crate::edit::{doc, drop_shape, id_of, num};
@@ -360,7 +360,7 @@ fn text_fields_and_formatting_copy_with_the_shape() {
     let a = drop_shape(&mut s, "rectangle", 3.0, 3.0);
     run(&mut s, "shape.set_text", json!({"id": a, "text": "Hello, world"}));
     run(&mut s, "shape.set_text", json!({"id": a, "text": "big ", "start": 7, "end": 7}));
-    let (text, cells): (Option<std::sync::Arc<diacraft_doc::Text>>, Vec<_>) = {
+    let (text, cells): (Option<std::sync::Arc<rdrawcraft_doc::Text>>, Vec<_>) = {
         let shape = shape_of(doc(&s), a);
         (shape.text.clone(), shape.sheet.cells.iter().map(|(n, c)| (n.as_str().to_owned(), c.clone())).collect())
     };
@@ -369,7 +369,7 @@ fn text_fields_and_formatting_copy_with_the_shape() {
     let copy = shape_of(doc(&s), b);
     assert_eq!(copy.text, text, "the text, its parts and its runs");
     for (name, original) in cells.iter().filter(|(n, _)| n != "PinX" && n != "PinY") {
-        assert_eq!(copy.sheet.cells.get(&diacraft_doc::CellName::new(name)), Some(original), "{name}");
+        assert_eq!(copy.sheet.cells.get(&rdrawcraft_doc::CellName::new(name)), Some(original), "{name}");
     }
     // The copy is edited alone.
     run(&mut s, "shape.set_text", json!({"id": b, "text": "other"}));
@@ -579,7 +579,7 @@ fn cells_of(shape: &Shape) -> Vec<(String, String)> {
 }
 
 /// The `Geometry` sections of a shape, whole.
-fn geometry_of(shape: &Shape) -> Vec<diacraft_doc::Section> {
+fn geometry_of(shape: &Shape) -> Vec<rdrawcraft_doc::Section> {
     shape.sheet.sections.iter().filter(|section| section.name.as_str() == "Geometry").map(|section| (**section).clone()).collect()
 }
 
@@ -649,7 +649,7 @@ fn every_shape_and_connector_of_a_file_is_copied_glued_to_the_copies_by_both_kin
 
 /// A page with a picture (shape 7) beside a box (shape 6).
 fn drawing_with_a_picture() -> Vec<u8> {
-    use diacraft_testkit::package::{OD, PageSpec, Pkg, VsdxBuilder, shape};
+    use rdrawcraft_testkit::package::{OD, PageSpec, Pkg, VsdxBuilder, shape};
     let png = [0x89, b'P', b'N', b'G', 1, 2, 3];
     let plain = shape(6, r#"<Cell N="PinX" V="2"/><Cell N="PinY" V="2"/><Cell N="Width" V="1"/><Cell N="Height" V="1"/>"#);
     let picture = r#"<Shape ID="7" Type="Foreign"><Cell N="PinX" V="6"/><Cell N="PinY" V="3"/><Cell N="Width" V="2"/><Cell N="Height" V="1"/><ForeignData ForeignType="Bitmap" CompressionType="PNG"><Rel r:id="rId1"/></ForeignData></Shape>"#;
@@ -701,7 +701,7 @@ fn a_picture_is_copied_on_its_page_and_saves_and_is_not_pasted_on_another_page()
 
 /// A group master (4, holding the box 5) and an instance of it (10, holding 11, which stands for 5), as a file holds them.
 fn drawing_with_a_group_master() -> Vec<u8> {
-    use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
+    use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
     let inner = shape(
         5,
         r#"<Cell N="PinX" V="1"/><Cell N="PinY" V="1"/><Cell N="Width" V="1"/><Cell N="Height" V="1"/><Cell N="LocPinX" V="0.5" F="Width*0.5"/><Cell N="LocPinY" V="0.5" F="Height*0.5"/>
@@ -730,7 +730,7 @@ fn a_connector_in_a_turned_group_is_copied_alone_with_its_ends_on_the_page_and_o
     run(&mut s, "shape.rotate", json!({"ids": [g], "by": 35}));
     // The ends of the connector on the page: through the group's pose.
     let on_page = |d: &Document, id: u32, which: &str| {
-        let pose = diacraft_engine::draw::Pose {
+        let pose = rdrawcraft_engine::draw::Pose {
             pin: (num(d, g, "PinX"), num(d, g, "PinY")),
             loc: (num(d, g, "LocPinX"), num(d, g, "LocPinY")),
             angle: num(d, g, "Angle"),
@@ -797,7 +797,7 @@ fn a_member_of_a_group_made_from_a_master_is_copied_with_its_group_and_not_alone
 /// A drawing with what a real file holds on a shape: a master, style links, a name, two ids as attributes, text of two runs with a field, `Data1`
 /// to `Data3`, and two shapes whose cells name each other.
 fn drawing_with_what_a_file_holds() -> Vec<u8> {
-    use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
+    use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
     let master = shape(
         4,
         r#"<Cell N="PinX" V="1" F="Width*0.5"/><Cell N="PinY" V="0.5" F="Height*0.5"/><Cell N="Width" V="2"/><Cell N="Height" V="1"/>
@@ -884,7 +884,7 @@ fn what_a_real_file_holds_on_a_shape_is_copied_with_it_and_the_copy_saves() {
 /// to it by a `PAR` formula and a trigger, and a twin (8) whose `Width` names 6. Page 2 holds a box of the same `ID`, 5, nine wide, which a formula
 /// copied there that still said `Sheet.5!` would read.
 fn drawing_whose_cells_name_each_other() -> Vec<u8> {
-    use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape};
+    use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape};
     let boxed = |id: u32, x: f64, width: f64| {
         shape(id, &format!(r#"<Cell N="PinX" V="{x}"/><Cell N="PinY" V="2"/><Cell N="Width" V="{width}"/><Cell N="Height" V="1"/>"#))
     };
@@ -990,7 +990,7 @@ fn cell_on(d: &Document, page: u32, id: u32, name: &str) -> (Option<String>, Opt
 /// Page 1 holds a box (5) and a shape (6) with three cells that name it and are not plain: `Width` with a cached error, `Height` with no cached value,
 /// `LocPinX` guarded; and a connector (7) whose begin cells hold an error. Page 2 holds a box with the `ID` 5.
 fn drawing_whose_cells_freeze_badly() -> Vec<u8> {
-    use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape};
+    use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape};
     let boxed = |id: u32, x: f64, width: f64| {
         shape(id, &format!(r#"<Cell N="PinX" V="{x}"/><Cell N="PinY" V="2"/><Cell N="Width" V="{width}"/><Cell N="Height" V="1"/>"#))
     };

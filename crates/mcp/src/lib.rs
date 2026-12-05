@@ -1,14 +1,14 @@
-//! The DiaCraft MCP server: the engine's commands for an agent, over [Model Context Protocol] on stdio.
+//! The RDrawCraft MCP server: the engine's commands for an agent, over [Model Context Protocol] on stdio.
 //!
 //! Newline-delimited JSON-RPC 2.0, hand-written, with no async runtime ([`protocol`]). The server exposes six tools
 //! ([`tools`]) and forwards each to a [`Backend`]:
 //!
-//! - [`Backend::Headless`]: a [`diacraft_engine::Session`] in this process, with no window.
-//! - [`Backend::Remote`]: a running DiaCraft app, through its loopback control channel
-//!   (`diacraft --control 7997`, `docs/control-protocol.md`). [`ControlClient`] checks that DiaCraft, and not
+//! - [`Backend::Headless`]: a [`rdrawcraft_engine::Session`] in this process, with no window.
+//! - [`Backend::Remote`]: a running RDrawCraft app, through its loopback control channel
+//!   (`rdrawcraft --control 7997`, `docs/control-protocol.md`). [`ControlClient`] checks that RDrawCraft, and not
 //!   another craft app on the same port, answers, before it sends a command.
 //!
-//! Entry points: [`serve`] (the loop), [`connect_or_headless`] (the default mode of `diacraft-cli mcp`) and
+//! Entry points: [`serve`] (the loop), [`connect_or_headless`] (the default mode of `rdrawcraft-cli mcp`) and
 //! [`ControlClient::connect`]. See `docs/mcp.md`.
 //!
 //! This crate is below the window and outside it: it depends on no UI toolkit.

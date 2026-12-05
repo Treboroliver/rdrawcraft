@@ -13,7 +13,7 @@
 //! block's y (up) is the element's (down), and a scale to take the numbers back to output units, in which the font size and the x of each
 //! glyph are written. `FontScale` is a horizontal stretch in that transform.
 
-use diacraft_render::TextRun;
+use rdrawcraft_render::TextRun;
 use kurbo::Affine;
 
 use crate::num::{coord, escape, hex, matrix, num, opacity};

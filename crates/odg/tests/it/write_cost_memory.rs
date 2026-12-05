@@ -1,6 +1,6 @@
 //! The memory a retext holds for the paragraphs it works on: charged to what a save may hold, before it is held.
 
-use diacraft_odg::{OriginalPackage, WriteOptions, WriteWork, write_counted};
+use rdrawcraft_odg::{OriginalPackage, WriteOptions, WriteWork, write_counted};
 
 use crate::drawing::Drawing;
 use crate::write_core::open;
@@ -15,7 +15,7 @@ fn drawing_of(inner: &str) -> Drawing {
 /// beside it by less than the lists need is refused as a save that holds too much memory, once the file was read; with the room, it is written.
 #[test]
 fn the_paragraph_lists_of_a_retext_are_charged_to_the_memory_a_save_may_hold() {
-    use diacraft_odg::{Limits, WriteError};
+    use rdrawcraft_odg::{Limits, WriteError};
     let n = 100_000usize;
     let body: String = (0..n).map(|k| format!("<text:p>p{k}</text:p>")).collect();
     let text: String = (0..n).map(|k| if k + 1 == n { "changed".to_owned() } else { format!("p{k}\n") }).collect();

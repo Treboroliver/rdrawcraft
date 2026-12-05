@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use diacraft_fonts::{Cover, FontDb};
+use rdrawcraft_fonts::{Cover, FontDb};
 
 use crate::REGULAR;
 use crate::add::{collection, table_offset};
@@ -112,7 +112,7 @@ fn a_face_found_that_cannot_be_held_is_a_search_cut_short_and_not_a_miss() {
 fn what_a_database_keeps_of_the_cmaps_it_reads_is_limited_too() {
     // Three files of three separate ranges each: a database that may keep five ranges keeps the first file's and not the second's.
     let d = Dir::new("rangecap");
-    let three = |name: &str, letters: &str| diacraft_fonts::synth::SynthFont::new(name).chars(letters, 500).build();
+    let three = |name: &str, letters: &str| rdrawcraft_fonts::synth::SynthFont::new(name).chars(letters, 500).build();
     // None of the three letters of a file is next to another, so each is a range of its own.
     d.write("a.ttf", &three("Ranges A", "中丁七"));
     d.write("b.ttf", &three("Ranges B", "中丁七"));
@@ -188,11 +188,11 @@ fn a_collection_that_names_the_same_megabyte_in_every_record_is_catalogued_in_a_
     // It once took 31 seconds and read 32 GiB; each tag is now read once and a range already read is not read again.
     let d = Dir::new("hostilettc");
     d.write("evil.ttc", &hostile_collection());
-    diacraft_fonts::work::reset();
+    rdrawcraft_fonts::work::reset();
     let db = d.db();
     // Counted, not timed: the megabyte is read once and not for each of the 64 faces (a file's reads are capped at 16 MiB, which they
     // would have reached), with the header and its list of faces, and the 64 directories of 512 records.
-    let read = diacraft_fonts::work::file_bytes_read();
+    let read = rdrawcraft_fonts::work::file_bytes_read();
     let expected = (1 << 20) + (12 + 4 * 64) + 64 * (12 + 512 * 16);
     assert_eq!(read, expected, "bytes read of a file whose one megabyte is named by 64 faces");
     assert_eq!(db.families().len(), 2, "only the bundled faces: none of the 64 is a font");

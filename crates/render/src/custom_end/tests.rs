@@ -3,8 +3,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, Document, RowKey, Value};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Cell, CellAddr, Document, RowKey, Value};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
 use kurbo::{PathEl, Point};
 
 use super::*;
@@ -226,7 +226,7 @@ fn a_master_is_found_by_its_name_or_its_unique_id_and_a_use_names_one_or_none() 
             DocBuilder::new().page(1, PageBuilder::new().shape(ShapeBuilder::new(1).cell("Width", "1").formula("EndArrow", formula, "254"))).build();
         let mut ctx = eval_ctx();
         let cx = Cx::new(&d, &mut ctx);
-        let at = diacraft_doc::SheetRef::Shape(diacraft_doc::ShapeRef::top(diacraft_doc::Owner::Page(1), 0));
+        let at = rdrawcraft_doc::SheetRef::Shape(rdrawcraft_doc::ShapeRef::top(rdrawcraft_doc::Owner::Page(1), 0));
         used_name(&cx, &at, "EndArrow").map(|n| n.to_string())
     };
     assert_eq!(line("USE(\"Filled Diamond\")").as_deref(), Some("Filled Diamond"));

@@ -17,7 +17,7 @@
 //! the same size and turn: the element's translation moves and a shear and every other term stay), or a **reshape** (written whole in the
 //! canonical form of R7, dropping a shear with one note).
 
-use diacraft_doc::{Passthrough, Shape, ShapeType, Sheet};
+use rdrawcraft_doc::{Passthrough, Shape, ShapeType, Sheet};
 
 use crate::read::Affine;
 use crate::write::lengths::same;
@@ -149,7 +149,7 @@ pub(crate) const TABLE: &[Row] = &[
             "draw:start-glue-point",
             "draw:end-shape",
             "draw:end-glue-point",
-            // Kept until DiaCraft routes the connector anew, and taken out with the route (Connectors).
+            // Kept until RDrawCraft routes the connector anew, and taken out with the route (Connectors).
             "draw:line-skew",
         ],
         cells: &["Geometry", "Connect"],
@@ -405,7 +405,7 @@ pub(crate) const POSE_CELLS: [&str; 13] =
 pub(crate) fn cell_number(sheet: &Sheet, name: &str) -> Option<f64> {
     match sheet.cell(name) {
         None => Some(0.0),
-        Some(cell) => cell.value.as_ref().and_then(diacraft_doc::Value::number),
+        Some(cell) => cell.value.as_ref().and_then(rdrawcraft_doc::Value::number),
     }
 }
 
@@ -504,8 +504,8 @@ pub(crate) fn same_ends(old: &[(f64, f64); 2], new: &[(f64, f64); 2]) -> bool {
 
 /// Whether two cells say the same thing to a save: the same formula, and where there is none the same value; what a calculation made of a
 /// formula (its cached value, its error, and the unit the value shows in, which ODF has no place for) is not an edit.
-fn cell_same(a: &diacraft_doc::Cell, b: &diacraft_doc::Cell) -> bool {
-    use diacraft_doc::FormulaSlot;
+fn cell_same(a: &rdrawcraft_doc::Cell, b: &rdrawcraft_doc::Cell) -> bool {
+    use rdrawcraft_doc::FormulaSlot;
     if a.formula != b.formula || a.raw != b.raw || a.extra != b.extra {
         return false;
     }
@@ -521,8 +521,8 @@ fn cell_same(a: &diacraft_doc::Cell, b: &diacraft_doc::Cell) -> bool {
 
 /// Whether a style cell the shape holds as an inherited one (`F="Inh"`) shows another value in `b` than in `a`: the file's attribute draws that value, so the change is written
 /// A cached value of any other formula is no edit ([`cell_same`]).
-fn inherited_style_moved(name: &str, a: &diacraft_doc::Cell, b: &diacraft_doc::Cell) -> bool {
-    use diacraft_doc::FormulaSlot;
+fn inherited_style_moved(name: &str, a: &rdrawcraft_doc::Cell, b: &rdrawcraft_doc::Cell) -> bool {
+    use rdrawcraft_doc::FormulaSlot;
     if a.formula != FormulaSlot::Inherit || b.formula != FormulaSlot::Inherit || super::stylemap::static_cell(name).is_none() {
         return false;
     }
@@ -533,8 +533,8 @@ fn inherited_style_moved(name: &str, a: &diacraft_doc::Cell, b: &diacraft_doc::C
 }
 
 /// Whether two maps of cells hold the same cells but for those named in `skip`.
-fn cells_same(a: &diacraft_doc::Cells, b: &diacraft_doc::Cells, skip: &[&str], steps: &mut u64) -> bool {
-    let kept = |cells: &'_ diacraft_doc::Cells| cells.iter().filter(|(name, _)| !skip.contains(&name.as_str())).count();
+fn cells_same(a: &rdrawcraft_doc::Cells, b: &rdrawcraft_doc::Cells, skip: &[&str], steps: &mut u64) -> bool {
+    let kept = |cells: &'_ rdrawcraft_doc::Cells| cells.iter().filter(|(name, _)| !skip.contains(&name.as_str())).count();
     if kept(a) != kept(b) {
         return false;
     }
@@ -545,7 +545,7 @@ fn cells_same(a: &diacraft_doc::Cells, b: &diacraft_doc::Cells, skip: &[&str], s
 }
 
 /// Whether two sections are the same to a save: their names, places, flags and rows, row by row.
-fn section_same(a: &diacraft_doc::Section, b: &diacraft_doc::Section, steps: &mut u64) -> bool {
+fn section_same(a: &rdrawcraft_doc::Section, b: &rdrawcraft_doc::Section, steps: &mut u64) -> bool {
     a.name == b.name
         && a.ix == b.ix
         && a.del == b.del
@@ -575,7 +575,7 @@ pub(crate) const END_CELLS: [&str; 4] = ["BeginX", "BeginY", "EndX", "EndY"];
 
 /// Whether the formula, the error, the attributes and the content of the pose cells of two sheets are the same, for the cells `of` names: the frame writes the
 /// pose cells' **values** (a move, a resize, a turn), and what the frame cannot say, a formula set on a cell whose value stays the same (`shape.pin` sets `LocPinX`
-/// to a formula), is carried by DiaCraft's extension. A cell one sheet has and the other lacks is the frame's.
+/// to a formula), is carried by RDrawCraft's extension. A cell one sheet has and the other lacks is the frame's.
 pub(crate) fn pose_extras_same<'a>(a: &Sheet, b: &Sheet, of: impl IntoIterator<Item = &'a &'static str>) -> bool {
     of.into_iter().all(|name| match (a.cells.get(*name), b.cells.get(*name)) {
         (Some(x), Some(y)) => x.formula.text() == y.formula.text() && x.error == y.error && x.raw == y.raw && x.extra == y.extra,
@@ -593,7 +593,7 @@ const PIN_PLACES: [&str; 2] = ["LocPinX", "LocPinY"];
 /// by [`pose_extras_same`].
 fn pin_place_edited(a: &Sheet, b: &Sheet, name: &str) -> bool {
     let number =
-        |s: &Sheet| s.cells.get(name).filter(|c| matches!(c.formula, diacraft_doc::FormulaSlot::Absent)).and_then(|c| c.value.as_ref()?.number());
+        |s: &Sheet| s.cells.get(name).filter(|c| matches!(c.formula, rdrawcraft_doc::FormulaSlot::Absent)).and_then(|c| c.value.as_ref()?.number());
     matches!((number(a), number(b)), (Some(x), Some(y)) if !same(x, y))
 }
 
@@ -604,7 +604,7 @@ pub(crate) fn sheets_same(a: &Sheet, b: &Sheet, route: bool, steps: &mut u64) ->
     if *a == *b {
         return true;
     }
-    let in_route = |s: &diacraft_doc::Section| route && s.name.as_str() == "Geometry" && s.ix == Some(ROUTE_SECTION);
+    let in_route = |s: &rdrawcraft_doc::Section| route && s.name.as_str() == "Geometry" && s.ix == Some(ROUTE_SECTION);
     let (ka, kb): (Vec<_>, Vec<_>) = (a.sections.iter().filter(|s| !in_route(s)).collect(), b.sections.iter().filter(|s| !in_route(s)).collect());
     a.links == b.links
         && a.raw == b.raw
@@ -619,7 +619,7 @@ pub(crate) fn sheets_same(a: &Sheet, b: &Sheet, route: bool, steps: &mut u64) ->
 /// Whether two sheets are the same to a save, every cell compared as [`cell_same`] compares a shape's: the formula, and where there is none the
 /// value, so that what a recalculation made of a formula (its cached value) is no edit (the page's and the document's sheets
 /// were compared with a strict `==` that a recalculation alone made unequal, and every save was then refused). `steps` counts what is compared. A save of a
-/// package compares what the document file carries by [`sheet_delta`](diacraft_sheetxml::sheet_delta); a flat drawing has no such file, and its save
+/// package compares what the document file carries by [`sheet_delta`](rdrawcraft_sheetxml::sheet_delta); a flat drawing has no such file, and its save
 /// compares the document's and the pages' sheets by this.
 pub(crate) fn sheet_same(a: &Sheet, b: &Sheet, steps: &mut u64) -> bool {
     if *a == *b {
@@ -666,7 +666,7 @@ pub(crate) fn route_same(a: &Sheet, b: &Sheet, steps: &mut u64) -> bool {
 /// place it was read from nor by the media type it was declared under there (a package's manifest says one, a flat drawing's inline picture is told by its
 /// bytes). The same picture read from a package part (`Pictures/a.png`) and from a flat drawing's `office:binary-data` is one picture:
 /// a drawing saved in the other form is not changed by it.
-fn foreign_same(a: Option<&diacraft_doc::ForeignData>, b: Option<&diacraft_doc::ForeignData>) -> bool {
+fn foreign_same(a: Option<&rdrawcraft_doc::ForeignData>, b: Option<&rdrawcraft_doc::ForeignData>) -> bool {
     match (a, b) {
         (None, None) => true,
         (Some(a), Some(b)) => {
@@ -695,7 +695,7 @@ pub(crate) fn passthrough_same(a: &Passthrough, b: &Passthrough) -> bool {
 }
 
 /// Whether two kept sets (`Kept`: attributes and children no field reads) are the same to a save: the attributes whole, the children by [`passthrough_same`].
-fn kept_same(a: &diacraft_doc::Kept, b: &diacraft_doc::Kept) -> bool {
+fn kept_same(a: &rdrawcraft_doc::Kept, b: &rdrawcraft_doc::Kept) -> bool {
     a.raw == b.raw && passthrough_same(&a.kept, &b.kept)
 }
 
@@ -711,7 +711,7 @@ pub(crate) fn shape_kept_same(a: &Shape, b: &Shape) -> bool {
 }
 
 /// [`shape_kept_same`] for pages.
-pub(crate) fn page_kept_same(a: &diacraft_doc::Page, b: &diacraft_doc::Page) -> bool {
+pub(crate) fn page_kept_same(a: &rdrawcraft_doc::Page, b: &rdrawcraft_doc::Page) -> bool {
     match (a.ext.get(), b.ext.get()) {
         (None, None) => true,
         (Some(x), Some(y)) => kept_same(&x.odf.kept, &y.odf.kept),
@@ -726,24 +726,24 @@ pub(crate) fn page_kept_same(a: &diacraft_doc::Page, b: &diacraft_doc::Page) -> 
 pub(crate) enum SheetChange {
     /// Nothing the save writes.
     Same,
-    /// A restyle, an edit of the outline, or both, and what is carried by DiaCraft's extension (tier 2).
+    /// A restyle, an edit of the outline, or both, and what is carried by RDrawCraft's extension (tier 2).
     Edit { style: Option<super::stylemap::StyleEdit>, geo: Option<GeoEdit>, delta: Option<Tier2Delta> },
     /// A change the writer does not write, in words.
     Refuse(&'static str),
 }
 
-/// What a shape's sheet changed that the file's own markup cannot say, so that DiaCraft's extension carries it: cells that are new or differ, and the
+/// What a shape's sheet changed that the file's own markup cannot say, so that RDrawCraft's extension carries it: cells that are new or differ, and the
 /// names of those the model lost; sections the same way; and whether the shape's names or its links to a master changed.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Tier2Delta {
-    pub cells: diacraft_doc::Cells,
+    pub cells: rdrawcraft_doc::Cells,
     pub removed_cells: Vec<String>,
-    pub sections: Vec<std::sync::Arc<diacraft_doc::Section>>,
-    pub removed_sections: Vec<diacraft_doc::SectionKey>,
+    pub sections: Vec<std::sync::Arc<rdrawcraft_doc::Section>>,
+    pub removed_sections: Vec<rdrawcraft_doc::SectionKey>,
     /// `Name`, `NameU`, `Master` or `MasterShape` differ from the baseline's.
     pub fields: bool,
     /// The inherited style cells (`F="Inh"`) among [`Tier2Delta::cells`] that the save also writes as attributes, fingerprinted by what it writes.
-    pub inherited_written: Vec<diacraft_doc::CellName>,
+    pub inherited_written: Vec<rdrawcraft_doc::CellName>,
 }
 
 impl Tier2Delta {
@@ -758,7 +758,7 @@ impl Tier2Delta {
 pub(crate) struct Tier2Edit {
     pub id: u32,
     /// The shape was read as a copy of another (its style carries an `ID` an earlier shape carries): its style's attributes are that shape's, the copy holds
-    /// none of DiaCraft's data, and an edit of it gives it a tier 2 of its own with its own `ID`.
+    /// none of RDrawCraft's data, and an edit of it gives it a tier 2 of its own with its own `ID`.
     pub copy: bool,
     pub model: std::sync::Arc<Shape>,
     pub delta: Tier2Delta,
@@ -770,7 +770,7 @@ pub(crate) struct Tier2Edit {
     /// The native outputs of the file's markup that the shape's tier-2 items rest on, as the file had them when it was read (`PageShapes::natives`): what a missing
     /// fingerprint is stamped from.
     pub natives: Option<crate::ext::tier3::Natives>,
-    /// Which ends (the begin, the end) lost their glue in this edit: the glue a segment the file holds as a polyline carries in DiaCraft's data goes with it. A connector's
+    /// Which ends (the begin, the end) lost their glue in this edit: the glue a segment the file holds as a polyline carries in RDrawCraft's data goes with it. A connector's
     /// glue is the element's, and an end taken out of it by the plan's own write.
     pub unglued: [bool; 2],
     /// The cells of a connector's ends that the glue the save writes rebuilds when the file is read: nothing of them is carried, and what the style carried of them
@@ -803,7 +803,7 @@ impl OutlineWrite {
 }
 
 /// Whether two `User` sections are the same but for the `Value` of the rows named `ODFMod<n>`, whose formula (when they have one) is the same.
-fn user_same_but_values(a: &diacraft_doc::Section, b: &diacraft_doc::Section, steps: &mut u64) -> bool {
+fn user_same_but_values(a: &rdrawcraft_doc::Section, b: &rdrawcraft_doc::Section, steps: &mut u64) -> bool {
     a.name == b.name
         && a.ix == b.ix
         && a.del == b.del
@@ -830,8 +830,8 @@ fn user_same_but_values(a: &diacraft_doc::Section, b: &diacraft_doc::Section, st
 fn fx_before(old: &Sheet, new: &Sheet, edit: &mut super::stylemap::StyleEdit, delta: &mut Tier2Delta) {
     // The shadow is visible in the file when this edit writes the cell that says so as 1 (`stylemap`: the reader gives `ShapeShdwType` 1 only with a visible shadow).
     edit.shadow_visible = Some(edit.changes.iter().any(|(c, v)| *c == "ShdwPattern" && v.as_ref().and_then(|v| v.number) == Some(1.0)));
-    // **A gradient of DiaCraft's own the edit makes or changes** is written as a display form: its attributes name a definition made from its stops and its layout, and
-    // `FillGradientEnabled` is the attribute's own. The layout, the angle and the stops ride in DiaCraft's data, whole, whether or not they changed in this edit (the reader makes a stand-in
+    // **A gradient of RDrawCraft's own the edit makes or changes** is written as a display form: its attributes name a definition made from its stops and its layout, and
+    // `FillGradientEnabled` is the attribute's own. The layout, the angle and the stops ride in RDrawCraft's data, whole, whether or not they changed in this edit (the reader makes a stand-in
     // of the gradient, which the carried cells take the place of). A hatch of an existing shape is not written as a display form: its marks' colour is the attribute the ground
     // would take, which the file's own fingerprint of the cell would call stale.
     if let Some(fill @ super::fx::Fill::Gradient(_)) = super::fx::fill_of(new)
@@ -848,7 +848,7 @@ fn fx_before(old: &Sheet, new: &Sheet, edit: &mut super::stylemap::StyleEdit, de
         if let Some(switch) = new.cells.get("FillGradientEnabled")
             && !constant_zero(new, "FillGradientEnabled")
         {
-            carry(delta, &diacraft_doc::CellName::new("FillGradientEnabled"), Some(switch));
+            carry(delta, &rdrawcraft_doc::CellName::new("FillGradientEnabled"), Some(switch));
         }
     }
 }
@@ -857,39 +857,39 @@ fn fx_before(old: &Sheet, new: &Sheet, edit: &mut super::stylemap::StyleEdit, de
 /// with the marks', and the type of a shadow, which follows its visibility.
 fn fx_follow(new: &Sheet, edit: &super::stylemap::StyleEdit, delta: &mut Tier2Delta) {
     // **The ground's transparency follows the marks'** (one `draw:opacity` says both, and the reader gives both the share): an edit that writes the marks' share says it for the ground too, so a
-    // ground whose share is another is carried, and one the model has none of is taken out in DiaCraft's data. (The random looks of `fx_native.rs` found a ground left as the file said it.)
+    // ground whose share is another is carried, and one the model has none of is taken out in RDrawCraft's data. (The random looks of `fx_native.rs` found a ground left as the file said it.)
     if let Some((_, written)) = edit.changes.iter().find(|(c, _)| *c == "FillForegndTrans") {
-        let share = |c: &diacraft_doc::Cell| c.value.as_ref().and_then(diacraft_doc::Value::number);
+        let share = |c: &rdrawcraft_doc::Cell| c.value.as_ref().and_then(rdrawcraft_doc::Value::number);
         let marks = written.as_ref().and_then(|v| v.number);
         match new.cells.get("FillBkgndTrans") {
             Some(ground) if marks.is_none() || share(ground).zip(marks).is_none_or(|(g, m)| (g - m).abs() > 1e-9) => {
-                carry(delta, &diacraft_doc::CellName::new("FillBkgndTrans"), Some(ground));
+                carry(delta, &rdrawcraft_doc::CellName::new("FillBkgndTrans"), Some(ground));
             }
-            None if marks.is_some() => carry(delta, &diacraft_doc::CellName::new("FillBkgndTrans"), None),
+            None if marks.is_some() => carry(delta, &rdrawcraft_doc::CellName::new("FillBkgndTrans"), None),
             _ => {}
         }
     }
     // **The type of a shadow follows its visibility**: the reader gives `ShapeShdwType` 1 beside a visible shadow and none beside a hidden one, so an edit that changes the cell that
     // says the shadow is visible changes which of the two the markup says. Where the type is no longer what the markup gives it is carried, and where the markup now gives one the model lacks
-    // the type is taken out in DiaCraft's data.
+    // the type is taken out in RDrawCraft's data.
     if edit.changes.iter().any(|(c, _)| *c == "ShdwPattern") {
         let visible = edit.shadow_visible == Some(true);
         match (visible, new.cells.get("ShapeShdwType")) {
-            (true, None) => carry(delta, &diacraft_doc::CellName::new("ShapeShdwType"), None),
-            (false, Some(cell)) => carry(delta, &diacraft_doc::CellName::new("ShapeShdwType"), Some(cell)),
+            (true, None) => carry(delta, &rdrawcraft_doc::CellName::new("ShapeShdwType"), None),
+            (false, Some(cell)) => carry(delta, &rdrawcraft_doc::CellName::new("ShapeShdwType"), Some(cell)),
             _ => {}
         }
     }
 }
 
-/// What the stand-in the reader makes of a gradient written as a display form (`fill`) is put over, in DiaCraft's data: the cells of the layout and the angle, taken out when the model has none,
+/// What the stand-in the reader makes of a gradient written as a display form (`fill`) is put over, in RDrawCraft's data: the cells of the layout and the angle, taken out when the model has none,
 /// and the stops. (The stand-in makes the layout, and the angle of a linear gradient: those are taken out when the model has none; `RotateGradientWithShape` is carried when the
 /// model has it and is no removal otherwise.)
 fn fx_over_stand_in(new: &Sheet, fill: super::fx::Fill, delta: &mut Tier2Delta) {
     let linear = matches!(fill, super::fx::Fill::Gradient(key) if key.dir == 0);
     for name in ["FillGradientDir", "FillGradientAngle", "RotateGradientWithShape"] {
         if name == "FillGradientDir" || (name == "FillGradientAngle" && linear) || new.cells.contains_key(name) {
-            carry(delta, &diacraft_doc::CellName::new(name), new.cells.get(name));
+            carry(delta, &rdrawcraft_doc::CellName::new(name), new.cells.get(name));
         }
     }
     if let Some(stops) = new.sections.iter().find(|s| s.name.as_str() == "FillGradient" && s.ix.is_none())
@@ -910,13 +910,13 @@ pub(crate) fn sheet_change(old: &Sheet, new_sheet: &std::sync::Arc<Sheet>, route
     if sheets_same(old, new, route, steps) && modifiers.is_empty() {
         return SheetChange::Same;
     }
-    let in_route = |s: &diacraft_doc::Section| route && s.name.as_str() == "Geometry" && s.ix == Some(ROUTE_SECTION);
+    let in_route = |s: &rdrawcraft_doc::Section| route && s.name.as_str() == "Geometry" && s.ix == Some(ROUTE_SECTION);
     let (ka, kb): (Vec<_>, Vec<_>) = (old.sections.iter().filter(|s| !in_route(s)).collect(), new.sections.iter().filter(|s| !in_route(s)).collect());
     // The three links name one style sheet or they do not: a shape whose links were one style and are another is written as another parent of its automatic style
     // Any other change of the links is refused.
     let mut parent: Option<u32> = None;
     if old.links != new.links {
-        let one = |l: &diacraft_doc::Links| {
+        let one = |l: &rdrawcraft_doc::Links| {
             let (line, fill, text) = (l.line.unwrap_or(0), l.fill.unwrap_or(0), l.text.unwrap_or(0));
             (line == fill && fill == text).then_some(line)
         };
@@ -930,8 +930,8 @@ pub(crate) fn sheet_change(old: &Sheet, new_sheet: &std::sync::Arc<Sheet>, route
     }
     // The sections: the outline's (`Geometry`) is told apart, a handle's (`Control`) follows the modifiers, the modifiers' (`User`) are compared but
     // for their values, and every other section is the same or the change is refused.
-    type Sections = Vec<std::sync::Arc<diacraft_doc::Section>>;
-    let of = |v: &[&std::sync::Arc<diacraft_doc::Section>], names: &[&str], keep: bool| -> Sections {
+    type Sections = Vec<std::sync::Arc<rdrawcraft_doc::Section>>;
+    let of = |v: &[&std::sync::Arc<rdrawcraft_doc::Section>], names: &[&str], keep: bool| -> Sections {
         v.iter().copied().filter(|s| names.contains(&s.name.as_str()) == keep).cloned().collect()
     };
     let same_all = |a: &Sections, b: &Sections, steps: &mut u64| a.len() == b.len() && a.iter().zip(b).all(|(x, y)| section_same(x, y, steps));
@@ -957,7 +957,7 @@ pub(crate) fn sheet_change(old: &Sheet, new_sheet: &std::sync::Arc<Sheet>, route
     let (ga, gb) = (of(&ka, &["Geometry"], true), of(&kb, &["Geometry"], true));
     let outline = !same_all(&ga, &gb, steps);
     let mut edit = StyleEdit::default();
-    let names: std::collections::BTreeSet<&diacraft_doc::CellName> = old.cells.keys().chain(new.cells.keys()).collect();
+    let names: std::collections::BTreeSet<&rdrawcraft_doc::CellName> = old.cells.keys().chain(new.cells.keys()).collect();
     for name in names {
         if POSE_CELLS.contains(&name.as_str()) {
             // A change of a pose cell's value is the frame's, written natively; a change of its formula, error, attributes or content is carried.
@@ -986,7 +986,7 @@ pub(crate) fn sheet_change(old: &Sheet, new_sheet: &std::sync::Arc<Sheet>, route
         }
         // A gradient that is not enabled writes no attribute, and a cell that is 0 is the same as one that is not there (a fill turned to none reads
         // back with no such cell, where the model made of a solid fill had it at 0).
-        let off = |c: Option<&diacraft_doc::Cell>| c.is_none_or(|c| c.value.as_ref().and_then(diacraft_doc::Value::number) == Some(0.0));
+        let off = |c: Option<&rdrawcraft_doc::Cell>| c.is_none_or(|c| c.value.as_ref().and_then(rdrawcraft_doc::Value::number) == Some(0.0));
         if name.as_str() == "FillGradientEnabled" && off(was) && off(now) {
             continue;
         }
@@ -1003,7 +1003,7 @@ pub(crate) fn sheet_change(old: &Sheet, new_sheet: &std::sync::Arc<Sheet>, route
             continue;
         }
         // A style cell held as an inherited one is written, so that another program draws its value, and carried, so that the file read again holds it inherited.
-        if let Some(c) = now.filter(|c| c.formula == diacraft_doc::FormulaSlot::Inherit)
+        if let Some(c) = now.filter(|c| c.formula == rdrawcraft_doc::FormulaSlot::Inherit)
             && let Some(value) = CellVal::cached(c)
         {
             edit.changes.push((cell, Some(value)));
@@ -1023,9 +1023,9 @@ pub(crate) fn sheet_change(old: &Sheet, new_sheet: &std::sync::Arc<Sheet>, route
             match margin.map(CellVal::of).transpose() {
                 Ok(v) => edit.margins.push((c, v)),
                 Err(_) => {
-                    carry(&mut delta, &diacraft_doc::CellName::new(cell), margin);
+                    carry(&mut delta, &rdrawcraft_doc::CellName::new(cell), margin);
                     // Rebuilding the four paddings also rewrites unchanged inherited siblings. Draw their cached lengths and carry the inherited cells.
-                    if let Some(value) = margin.filter(|m| m.formula == diacraft_doc::FormulaSlot::Inherit).and_then(CellVal::cached)
+                    if let Some(value) = margin.filter(|m| m.formula == rdrawcraft_doc::FormulaSlot::Inherit).and_then(CellVal::cached)
                         && value.number.is_some()
                     {
                         edit.margins.push((c, Some(value)));
@@ -1052,7 +1052,7 @@ pub(crate) fn sheet_change(old: &Sheet, new_sheet: &std::sync::Arc<Sheet>, route
             edit.margins.clear();
         }
         for name in gone {
-            carry(&mut delta, &diacraft_doc::CellName::new(name), new.cells.get(name));
+            carry(&mut delta, &rdrawcraft_doc::CellName::new(name), new.cells.get(name));
         }
     }
     fx_follow(new, &edit, &mut delta);
@@ -1063,10 +1063,10 @@ pub(crate) fn sheet_change(old: &Sheet, new_sheet: &std::sync::Arc<Sheet>, route
     delta.inherited_written = edit
         .changes
         .iter()
-        .map(|change| diacraft_doc::CellName::new(change.0))
+        .map(|change| rdrawcraft_doc::CellName::new(change.0))
         .filter(|name| {
             crate::ext::fingerprint::is_fingerprinted_cell(name.as_str())
-                && new.cells.get(name).is_some_and(|c| c.formula == diacraft_doc::FormulaSlot::Inherit)
+                && new.cells.get(name).is_some_and(|c| c.formula == rdrawcraft_doc::FormulaSlot::Inherit)
         })
         .collect();
     let geo = (outline || !modifiers.is_empty()).then(|| GeoEdit { sheet: std::sync::Arc::clone(new_sheet), outline, modifiers });
@@ -1088,12 +1088,12 @@ pub(crate) fn sheet_change(old: &Sheet, new_sheet: &std::sync::Arc<Sheet>, route
 /// Whether the cell `name` of the sheet holds the constant 0.
 fn constant_zero(sheet: &Sheet, name: &str) -> bool {
     sheet.cell(name).is_some_and(|c| {
-        matches!(c.formula, diacraft_doc::FormulaSlot::Absent) && c.value.as_ref().and_then(diacraft_doc::Value::number) == Some(0.0)
+        matches!(c.formula, rdrawcraft_doc::FormulaSlot::Absent) && c.value.as_ref().and_then(rdrawcraft_doc::Value::number) == Some(0.0)
     })
 }
 
 /// A cell that only the extension carries: its value in the model, or its name as gone.
-fn carry(delta: &mut Tier2Delta, name: &diacraft_doc::CellName, now: Option<&diacraft_doc::Cell>) {
+fn carry(delta: &mut Tier2Delta, name: &rdrawcraft_doc::CellName, now: Option<&rdrawcraft_doc::Cell>) {
     match now {
         Some(cell) => {
             delta.cells.insert(name.clone(), cell.clone());
@@ -1109,15 +1109,15 @@ fn carry(delta: &mut Tier2Delta, name: &diacraft_doc::CellName, now: Option<&dia
 /// index, and the keys of `b` are kept in a set that the removals are looked up in, so that no section is searched for among the others; and every turn of
 /// every loop is charged to `steps`, the save's own count.
 fn section_delta_into(
-    a: &[std::sync::Arc<diacraft_doc::Section>],
-    b: &[std::sync::Arc<diacraft_doc::Section>],
+    a: &[std::sync::Arc<rdrawcraft_doc::Section>],
+    b: &[std::sync::Arc<rdrawcraft_doc::Section>],
     delta: &mut Tier2Delta,
     steps: &mut u64,
 ) {
     use std::collections::{BTreeMap, BTreeSet};
     type Key<'a> = (&'a str, Option<u32>);
     // The first of a key is the one a search for the key finds.
-    let mut held: BTreeMap<Key<'_>, &std::sync::Arc<diacraft_doc::Section>> = BTreeMap::new();
+    let mut held: BTreeMap<Key<'_>, &std::sync::Arc<rdrawcraft_doc::Section>> = BTreeMap::new();
     for s in a {
         *steps = steps.saturating_add(1);
         held.entry((s.name.as_str(), s.ix)).or_insert(s);
@@ -1134,7 +1134,7 @@ fn section_delta_into(
     for s in a {
         *steps = steps.saturating_add(1);
         if !kept.contains(&(s.name.as_str(), s.ix)) {
-            delta.removed_sections.push(diacraft_doc::SectionKey { name: s.name.clone(), ix: s.ix });
+            delta.removed_sections.push(rdrawcraft_doc::SectionKey { name: s.name.clone(), ix: s.ix });
         }
     }
 }
@@ -1158,7 +1158,7 @@ pub(crate) fn decide_fill(edit: &mut super::stylemap::StyleEdit, new: &Sheet, mu
     if edit.changes.iter().any(|(c, _)| *c == "FillPattern") || !(set("FillForegnd") || gradient_off) {
         return;
     }
-    let mut held = |name: &str| new.cell(name).and_then(|c| c.value.as_ref()).and_then(diacraft_doc::Value::number).or_else(|| resolved(name));
+    let mut held = |name: &str| new.cell(name).and_then(|c| c.value.as_ref()).and_then(rdrawcraft_doc::Value::number).or_else(|| resolved(name));
     if held("FillGradientEnabled").is_some_and(|n| n != 0.0) {
         return;
     }
@@ -1169,7 +1169,7 @@ pub(crate) fn decide_fill(edit: &mut super::stylemap::StyleEdit, new: &Sheet, mu
 /// worked out from, each the new sheet's own or, where it holds none, what `resolved` says its line style gives it (`None`: nothing does, and the number is left out).
 pub(crate) fn decide_line_end(edit: &mut super::stylemap::StyleEdit, new: &Sheet, mut resolved: impl FnMut(&str) -> Option<f64>) {
     use super::stylemap::{ARROW_CELLS, LINE_END_CELLS};
-    // A line end's cells, or the line's weight, which the width of a marker of DiaCraft's own is worked out from (the row); the line's pattern or its cap, which the form of its dash follows
+    // A line end's cells, or the line's weight, which the width of a marker of RDrawCraft's own is worked out from (the row); the line's pattern or its cap, which the form of its dash follows
     // (a flat cap draws the form).
     if !edit.changes.iter().any(|(c, _)| ARROW_CELLS.contains(c) || matches!(*c, "LineWeight" | "LinePattern" | "LineCap")) {
         return;
@@ -1177,11 +1177,11 @@ pub(crate) fn decide_line_end(edit: &mut super::stylemap::StyleEdit, new: &Sheet
     edit.line.clear();
     edit.diamonds.clear();
     for name in LINE_END_CELLS {
-        let own = new.cell(name).and_then(|c| c.value.as_ref()).and_then(diacraft_doc::Value::number);
+        let own = new.cell(name).and_then(|c| c.value.as_ref()).and_then(rdrawcraft_doc::Value::number);
         if let Some(n) = own.or_else(|| resolved(name)) {
             edit.line.push((name, n));
         }
-        // DiaCraft's filled diamond is a custom end (254) that names the master of that name: it has a marker of its own.
+        // RDrawCraft's filled diamond is a custom end (254) that names the master of that name: it has a marker of its own.
         if new.cell(name).is_some_and(|c| crate::ext::fingerprint::is_filled_diamond(name, c)) {
             edit.diamonds.push(name);
         }
@@ -1191,7 +1191,7 @@ pub(crate) fn decide_line_end(edit: &mut super::stylemap::StyleEdit, new: &Sheet
 /// Whether the `Character` and `Paragraph` sections of two sheets are the same to a save: the same sections, row by row (the retext compares them by what the
 /// text uses of them).
 fn text_rows_same(a: &Sheet, b: &Sheet, steps: &mut u64) -> bool {
-    let pick = |s: &Sheet| -> Vec<std::sync::Arc<diacraft_doc::Section>> {
+    let pick = |s: &Sheet| -> Vec<std::sync::Arc<rdrawcraft_doc::Section>> {
         s.sections.iter().filter(|x| matches!(x.name.as_str(), "Character" | "Paragraph")).cloned().collect()
     };
     let (x, y) = (pick(a), pick(b));
@@ -1266,7 +1266,7 @@ pub(crate) fn shape_change(
     if fields {
         delta.get_or_insert_with(Tier2Delta::default).fields = true;
     }
-    // A group's own rows are DiaCraft's document file's, and the elements of its members are theirs: no element of a group is written from its rows.
+    // A group's own rows are RDrawCraft's document file's, and the elements of its members are theirs: no element of a group is written from its rows.
     let alt = if new.children.is_empty() { super::alt::edit_of(&old.sheet, &new.sheet) } else { None };
     if style.is_none() && text.is_none() && geo.is_none() && delta.is_none() && alt.is_none() {
         ShapeChange::Same
@@ -1299,18 +1299,18 @@ mod tests {
     fn sheet(cells: &[(&str, f64)]) -> Sheet {
         let mut s = Sheet::default();
         for (name, v) in cells {
-            s.cells.insert(diacraft_doc::CellName::new(name), diacraft_doc::Cell::constant(diacraft_doc::Value::from_number(*v).unwrap()));
+            s.cells.insert(rdrawcraft_doc::CellName::new(name), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_number(*v).unwrap()));
         }
         s
     }
 
     /// A sheet whose `User` section holds `n` modifier rows `ODFMod0` to `ODFMod{n-1}`, each valued its number, and the value of `changed` is 7.5.
     fn modifiers(n: usize, changed: Option<usize>) -> Sheet {
-        let mut section = diacraft_doc::Section::new("User", None);
+        let mut section = rdrawcraft_doc::Section::new("User", None);
         for i in 0..n {
-            let mut row = diacraft_doc::Row { name: Some(std::sync::Arc::from(format!("ODFMod{i}"))), ..diacraft_doc::Row::default() };
+            let mut row = rdrawcraft_doc::Row { name: Some(std::sync::Arc::from(format!("ODFMod{i}"))), ..rdrawcraft_doc::Row::default() };
             let v = if changed == Some(i) { 7.5 } else { i as f64 };
-            row.cells.insert(diacraft_doc::CellName::new("Value"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_number(v).unwrap()));
+            row.cells.insert(rdrawcraft_doc::CellName::new("Value"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_number(v).unwrap()));
             section.rows.push(std::sync::Arc::new(row));
         }
         let mut s = Sheet::default();
@@ -1358,18 +1358,18 @@ mod tests {
         };
         refused(with(&|s| s.links.line = Some(3)), "style links");
         refused(with(&|s| s.raw.push("k", "v")), "attribute or an element");
-        refused(with(&|s| s.passthrough.push(0, diacraft_doc::RawNode::Text(std::sync::Arc::from("x")))), "attribute or an element");
+        refused(with(&|s| s.passthrough.push(0, rdrawcraft_doc::RawNode::Text(std::sync::Arc::from("x")))), "attribute or an element");
         assert!(matches!(sheet_change(&base, &std::sync::Arc::new(base.clone()), false, &mut 0), SheetChange::Same));
     }
 
     /// `n` sections named `S0` to `S{n-1}`, each with a row of one cell valued `value`.
-    fn sections_of(n: usize, value: f64) -> Vec<std::sync::Arc<diacraft_doc::Section>> {
+    fn sections_of(n: usize, value: f64) -> Vec<std::sync::Arc<rdrawcraft_doc::Section>> {
         (0..n)
             .map(|k| {
-                let mut s = diacraft_doc::Section::new(&format!("S{k}"), None);
-                let mut row = diacraft_doc::Row { name: Some(std::sync::Arc::from("r")), ..diacraft_doc::Row::default() };
+                let mut s = rdrawcraft_doc::Section::new(&format!("S{k}"), None);
+                let mut row = rdrawcraft_doc::Row { name: Some(std::sync::Arc::from("r")), ..rdrawcraft_doc::Row::default() };
                 row.cells
-                    .insert(diacraft_doc::CellName::new("Value"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_number(value).unwrap()));
+                    .insert(rdrawcraft_doc::CellName::new("Value"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_number(value).unwrap()));
                 s.rows.push(std::sync::Arc::new(row));
                 std::sync::Arc::new(s)
             })
@@ -1401,7 +1401,7 @@ mod tests {
                 .enumerate()
                 .map(|(k, s)| {
                     let mut s = (**s).clone();
-                    s.name = diacraft_doc::SectionName::new(&format!("T{k}"));
+                    s.name = rdrawcraft_doc::SectionName::new(&format!("T{k}"));
                     std::sync::Arc::new(s)
                 })
                 .collect();
@@ -1417,7 +1417,7 @@ mod tests {
             .enumerate()
             .map(|(k, s)| {
                 let mut s = (**s).clone();
-                s.name = diacraft_doc::SectionName::new(&format!("T{k}"));
+                s.name = rdrawcraft_doc::SectionName::new(&format!("T{k}"));
                 std::sync::Arc::new(s)
             })
             .collect();
@@ -1446,7 +1446,7 @@ mod tests {
     /// row's name or type, a row deleted, another cell of a modifier, the formula of its value, a cell of any other row, and what the section keeps.
     #[test]
     fn a_change_of_a_user_row_is_carried_whole_unless_it_is_the_value_of_a_modifier() {
-        use diacraft_doc::{Cell, CellName, Row, Section};
+        use rdrawcraft_doc::{Cell, CellName, Row, Section};
         let row = |name: &str, cells: &[(&str, Option<&str>, f64)]| {
             let mut r = Row { name: Some(std::sync::Arc::from(name)), ..Row::default() };
             for (cell, formula, v) in cells {
@@ -1473,7 +1473,7 @@ mod tests {
         let none: &dyn Fn(&mut Section) = &|_| {};
         let base = sheet_of(rows(&|_| {}), none);
         let outcome = |new: std::sync::Arc<Sheet>| sheet_change(&base, &new, false, &mut 0);
-        // Any difference but the value of a modifier is carried by DiaCraft's extension: the `User` section, whole.
+        // Any difference but the value of a modifier is carried by RDrawCraft's extension: the `User` section, whole.
         let refused = |new: std::sync::Arc<Sheet>, what: &str| match outcome(new) {
             SheetChange::Edit { delta: Some(d), .. } => {
                 assert!(d.sections.iter().any(|s| s.name.as_str() == "User"), "{what}: {d:?}");
@@ -1493,11 +1493,11 @@ mod tests {
         refused(sheet_of(rows(&|r| r.push(row("More", &[]))), none), "a row added");
         refused(sheet_of(rows(&|_| {}), &|s| s.raw.push("k", "v")), "the section's attributes");
         refused(
-            sheet_of(rows(&|_| {}), &|s| s.passthrough.push(0, diacraft_doc::RawNode::Text(std::sync::Arc::from("x")))),
+            sheet_of(rows(&|_| {}), &|s| s.passthrough.push(0, rdrawcraft_doc::RawNode::Text(std::sync::Arc::from("x")))),
             "the section's elements",
         );
         refused(
-            sheet_of(rows(&|_| {}), &|s| drop(s.cells.insert(CellName::new("Flag"), Cell::constant(diacraft_doc::Value::from_text("1"))))),
+            sheet_of(rows(&|_| {}), &|s| drop(s.cells.insert(CellName::new("Flag"), Cell::constant(rdrawcraft_doc::Value::from_text("1"))))),
             "the section's cells",
         );
         refused(sheet_of(rows(&|_| {}), &|s| s.del = true), "the section deleted");
@@ -1524,7 +1524,7 @@ mod tests {
         assert_eq!(owns("draw:glue-point"), None, "an element is no attribute");
         assert_eq!(owns("draw:fill"), Some(Family::Restyle), "a restyle is written");
         assert_eq!(owns("fo:padding-top"), Some(Family::Restyle));
-        assert_eq!(owns("draw:engine"), None, "DiaCraft never writes it");
+        assert_eq!(owns("draw:engine"), None, "RDrawCraft never writes it");
         // A paragraph's and a run's attributes are written into a copy of the style the file has, each by its cell; what no cell maps is not owned.
         for owned in [
             "fo:text-align",
@@ -1583,14 +1583,14 @@ mod tests {
         assert_eq!(turn_of(&pose_2d(&flipped, &Affine::IDENTITY).unwrap()), None);
         // A cell with no number is no pose.
         let mut bad = s.clone();
-        bad.cells.insert(diacraft_doc::CellName::new("PinX"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("text")));
+        bad.cells.insert(rdrawcraft_doc::CellName::new("PinX"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("text")));
         assert!(local_to_parent(&bad).is_none());
     }
 
     /// Item 7: the place of the pin edited as a constant is an edit the frame cannot write, and a place with a formula, or another cell, is not.
     #[test]
     fn a_pin_place_that_is_a_constant_and_another_number_is_an_edit_and_is_carried() {
-        use diacraft_doc::{Cell, CellName, Value};
+        use rdrawcraft_doc::{Cell, CellName, Value};
         let base = sheet(&[("PinX", 2.0), ("PinY", 1.0), ("LocPinX", 1.0), ("LocPinY", 0.5), ("Width", 2.0), ("Height", 1.0)]);
         let with = |name: &str, v: f64| {
             let mut s = base.clone();
@@ -1655,7 +1655,7 @@ mod tests {
 
     #[test]
     fn a_cell_a_calculation_recomputed_is_not_an_edit_and_a_constant_changed_is() {
-        use diacraft_doc::{Cell, Value};
+        use rdrawcraft_doc::{Cell, Value};
         let with_formula = |v: f64| Cell::with_formula("Width*0.5", Value::from_number(v));
         assert!(cell_same(&with_formula(1.0), &with_formula(2.0)), "the cached value of a formula follows what it reads");
         assert!(!cell_same(&with_formula(1.0), &Cell::with_formula("Width*0.25", Value::from_number(1.0))), "a formula changed is an edit");
@@ -1667,7 +1667,7 @@ mod tests {
 
     #[test]
     fn a_cell_with_an_attribute_or_a_child_the_other_lacks_is_not_the_same_and_two_empty_cells_are() {
-        use diacraft_doc::{Cell, CellExtra, Value};
+        use rdrawcraft_doc::{Cell, CellExtra, Value};
         use std::sync::Arc;
         let plain = || Cell::constant(Value::from_text("1"));
         assert!(cell_same(&plain(), &plain()));
@@ -1689,7 +1689,7 @@ mod tests {
 
     /// A sheet with these sections, each given as a name, an `IX` and the number its one cell `X` holds.
     fn with_sections(sections: &[(&str, Option<u32>, f64)]) -> Sheet {
-        use diacraft_doc::{Cell, CellName, Section, Value};
+        use rdrawcraft_doc::{Cell, CellName, Section, Value};
         let mut s = Sheet::default();
         for (name, ix, x) in sections {
             let mut section = Section::new(name, *ix);
@@ -1735,10 +1735,10 @@ mod tests {
         raw.raw.push("k", "v");
         assert!(!sheets_same(&was, &raw, true, &mut steps));
         let mut cell = was.clone();
-        cell.cells.insert(diacraft_doc::CellName::new("Fill"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("1")));
+        cell.cells.insert(rdrawcraft_doc::CellName::new("Fill"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("1")));
         assert!(!sheets_same(&was, &cell, true, &mut steps));
         let mut posed = was.clone();
-        posed.cells.insert(diacraft_doc::CellName::new("PinX"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("1")));
+        posed.cells.insert(rdrawcraft_doc::CellName::new("PinX"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("1")));
         assert!(sheets_same(&was, &posed, true, &mut steps), "the pose cells are compared apart");
     }
 
@@ -1798,7 +1798,7 @@ mod tests {
         // A cell: one the table says is geometry, one it does not know, and a style cell.
         let with = |name: &str, v: &str| {
             let mut s = base.clone();
-            s.cells.insert(diacraft_doc::CellName::new(name), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text(v)));
+            s.cells.insert(rdrawcraft_doc::CellName::new(name), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text(v)));
             s
         };
         assert_eq!(carried(change(with("Rounding", "0.2"))), ["Rounding"]);
@@ -1810,7 +1810,7 @@ mod tests {
     /// parameter so that the formula's word can be tried) of one row whose `X` holds `x`, and the `User` row `ODFMod0` that the handle drives, holding `modifier`. The
     /// formulas are the reader's own (the handle's `X` is a share of the frame); a drag changes the cached values and not them.
     fn handle_sheet(section: &str, x: f64, modifier: f64) -> Sheet {
-        use diacraft_doc::{Cell, CellName, Row, Section};
+        use rdrawcraft_doc::{Cell, CellName, Row, Section};
         let cell = |formula: Option<&str>, v: f64| Cell::read(formula, Some(&v.to_string()), None, None, &mut 1_000);
         let mut handle = Row { name: Some(std::sync::Arc::from("Row_1")), ..Row::default() };
         handle.cells.insert(CellName::new("X"), cell(Some("Width*0.25"), x));
@@ -1829,7 +1829,7 @@ mod tests {
 
     /// The handle of `sheet` written as the constant `x`, as a write of a value to the cell leaves it (the formula is gone).
     fn constant_x(sheet: &mut Sheet, x: f64) {
-        use diacraft_doc::{Cell, CellName, Value};
+        use rdrawcraft_doc::{Cell, CellName, Value};
         let section = std::sync::Arc::make_mut(&mut sheet.sections[0]);
         for row in section.rows.iter_mut() {
             std::sync::Arc::make_mut(row).cells.insert(CellName::new("X"), Cell::constant(Value::from_number(x).unwrap()));
@@ -1840,7 +1840,7 @@ mod tests {
     /// handles' section is not carried whole beside it (SECNAME). A section of the formula's spelling is not the handles': it is any other section, and is carried.
     #[test]
     fn the_handles_section_is_the_models_control_and_a_drag_of_a_handle_is_a_change_of_its_modifier() {
-        assert!(SPECIAL_SECTIONS.iter().all(|name| diacraft_doc::SECTION_NAMES.contains(name)), "{SPECIAL_SECTIONS:?}");
+        assert!(SPECIAL_SECTIONS.iter().all(|name| rdrawcraft_doc::SECTION_NAMES.contains(name)), "{SPECIAL_SECTIONS:?}");
         assert!(SPECIAL_SECTIONS.contains(&crate::sections::CONTROL) && SPECIAL_SECTIONS.contains(&crate::sections::USER));
         let control = crate::sections::CONTROL;
         let was = handle_sheet(control, 1.0, 5400.0);
@@ -1865,7 +1865,7 @@ mod tests {
         }
         // Handles that did not change are not carried because something else did (the baseline's sections are found by the same name as the model's).
         let mut commented = handle_sheet(control, 1.0, 5400.0);
-        commented.cells.insert(diacraft_doc::CellName::new("Comment"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("x")));
+        commented.cells.insert(rdrawcraft_doc::CellName::new("Comment"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("x")));
         match sheet_change(&was, &std::sync::Arc::new(commented), false, &mut 0) {
             SheetChange::Edit { delta: Some(d), .. } => assert!(d.sections.is_empty() && d.cells.contains_key("Comment"), "{d:?}"),
             other => panic!("a cell changed beside handles that did not: {other:?}"),
@@ -1890,7 +1890,7 @@ mod tests {
             other => panic!("a user section added: {other:?}"),
         }
         match change(&with_user, &none) {
-            SheetChange::Edit { delta: Some(d), .. } => assert_eq!(d.removed_sections, [diacraft_doc::SectionKey::new("User", None)], "{d:?}"),
+            SheetChange::Edit { delta: Some(d), .. } => assert_eq!(d.removed_sections, [rdrawcraft_doc::SectionKey::new("User", None)], "{d:?}"),
             other => panic!("a user section taken out: {other:?}"),
         }
     }
@@ -1900,7 +1900,7 @@ mod tests {
     /// is told apart by the pose, so the sheets here differ in a user cell too.)
     #[test]
     fn a_pose_cell_is_carried_for_what_it_holds_beside_its_value_and_for_being_added_or_taken_out() {
-        use diacraft_doc::{Cell, CellExtra, CellName};
+        use rdrawcraft_doc::{Cell, CellExtra, CellName};
         let plain = || Cell::read(None, Some("1"), None, None, &mut 1_000);
         let sheet_with = |cell: Option<Cell>, comment: bool| {
             let mut s = Sheet::default();
@@ -1942,7 +1942,7 @@ mod tests {
     /// margins, the four of an arrow): a margin that changes beside a dashed line is written, and a line end that cannot be written takes its size with it.
     #[test]
     fn a_style_cell_that_cannot_be_written_takes_with_it_only_the_cells_of_its_group() {
-        use diacraft_doc::{Cell, CellName};
+        use rdrawcraft_doc::{Cell, CellName};
         let inches = |v: &str| Cell::read(None, Some(v), Some("IN"), None, &mut 1_000);
         let plain = |v: &str| Cell::read(None, Some(v), None, None, &mut 1_000);
         let change = |cells: Vec<(&str, Cell)>| {
@@ -1960,7 +1960,7 @@ mod tests {
             }
             other => panic!("a custom pattern beside a margin: {other:?}"),
         }
-        // A pattern of the table is a dash of DiaCraft's own, written beside the margin, and nothing of it is carried.
+        // A pattern of the table is a dash of RDrawCraft's own, written beside the margin, and nothing of it is carried.
         match change(vec![("LinePattern", plain("2")), ("TopMargin", inches("0.1"))]) {
             SheetChange::Edit { style: Some(edit), delta: None, .. } => {
                 assert!(edit.changes.iter().any(|(c, _)| *c == "LinePattern") && edit.changes.iter().any(|(c, _)| *c == "TopMargin"), "{edit:?}");
@@ -1983,7 +1983,7 @@ mod tests {
         // The same two on both sides and a user cell beside them: nothing is carried of the sections, and the change is not refused.
         let both = with_sections(&[("Geometry", Some(0), 1.0), ("Property", None, 2.0), ("Property", None, 3.0)]);
         let mut with_cell = both.clone();
-        with_cell.cells.insert(diacraft_doc::CellName::new("Comment"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("x")));
+        with_cell.cells.insert(rdrawcraft_doc::CellName::new("Comment"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("x")));
         match change(&both, &with_cell) {
             SheetChange::Edit { delta: Some(d), .. } => assert!(d.sections.is_empty() && d.cells.contains_key("Comment"), "{d:?}"),
             other => panic!("two sections that are not carried: {other:?}"),
@@ -1992,11 +1992,11 @@ mod tests {
 
     /// A shape whose `User` section holds the standard row of the title `title` (the file's own `svg:title`), the `raw` attributes `raw` and, if given, a kept comment.
     fn titled(title: &str, raw: &[(&str, &str)], comment: Option<&str>) -> Shape {
-        let mut section = diacraft_doc::Section::new("User", None);
-        section.rows.push(std::sync::Arc::new(diacraft_doc::alt_text::standard_row(diacraft_doc::alt_text::TITLE_ROW, title)));
-        section.raw = diacraft_doc::RawAttrs::from_pairs(raw.iter().copied());
+        let mut section = rdrawcraft_doc::Section::new("User", None);
+        section.rows.push(std::sync::Arc::new(rdrawcraft_doc::alt_text::standard_row(rdrawcraft_doc::alt_text::TITLE_ROW, title)));
+        section.raw = rdrawcraft_doc::RawAttrs::from_pairs(raw.iter().copied());
         if let Some(text) = comment {
-            section.passthrough.push(0, diacraft_doc::RawNode::Comment(text.into()));
+            section.passthrough.push(0, rdrawcraft_doc::RawNode::Comment(text.into()));
         }
         let mut shape = Shape::new(1);
         std::sync::Arc::make_mut(&mut shape.sheet).sections.push(std::sync::Arc::new(section));
@@ -2056,7 +2056,7 @@ mod tests {
     fn cells(list: &[(&str, &str)]) -> Sheet {
         let mut s = Sheet::default();
         for (name, v) in list {
-            s.cells.insert(diacraft_doc::CellName::new(name), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text(v)));
+            s.cells.insert(rdrawcraft_doc::CellName::new(name), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text(v)));
         }
         s
     }
@@ -2138,7 +2138,7 @@ mod tests {
                 cells(&[("PinX", "2"), ("PinY", "1"), ("LocPinX", "1"), ("LocPinY", "0.5"), ("Width", "2"), ("Height", "1"), ("Angle", &angle)]);
             for (name, on) in [("FlipX", fx), ("FlipY", fy)] {
                 if on {
-                    sheet.cells.insert(diacraft_doc::CellName::new(name), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("1")));
+                    sheet.cells.insert(rdrawcraft_doc::CellName::new(name), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("1")));
                 }
             }
             let pose = pose_2d(&sheet, &Affine::IDENTITY).unwrap();
@@ -2153,8 +2153,8 @@ mod tests {
 
     #[test]
     fn a_text_set_on_a_picture_or_an_object_frame_is_refused_in_words_and_on_a_text_frame_it_is_not() {
-        use diacraft_doc::Text;
-        use diacraft_doc::TextPart;
+        use rdrawcraft_doc::Text;
+        use rdrawcraft_doc::TextPart;
         let text = |s: &str| Some(std::sync::Arc::new(Text { parts: vec![TextPart::Chars(std::sync::Arc::from(s))], ..Default::default() }));
         let old = Shape { kind: ShapeType::Foreign, ..Shape::new(1) };
         let new = Shape { kind: ShapeType::Foreign, text: text("Ab"), ..Shape::new(1) };
@@ -2191,15 +2191,15 @@ mod tests {
     fn with_rows(style: Option<f64>, user: f64) -> Sheet {
         let mut s = Sheet::default();
         if let Some(style) = style {
-            let mut section = diacraft_doc::Section::new("Character", None);
-            let mut row = diacraft_doc::Row { ix: Some(0), ..diacraft_doc::Row::default() };
-            row.cells.insert(diacraft_doc::CellName::new("Style"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_number(style).unwrap()));
+            let mut section = rdrawcraft_doc::Section::new("Character", None);
+            let mut row = rdrawcraft_doc::Row { ix: Some(0), ..rdrawcraft_doc::Row::default() };
+            row.cells.insert(rdrawcraft_doc::CellName::new("Style"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_number(style).unwrap()));
             section.rows.push(std::sync::Arc::new(row));
             s.sections.push(std::sync::Arc::new(section));
         }
-        let mut other = diacraft_doc::Section::new("User", None);
-        let mut row = diacraft_doc::Row { name: Some(std::sync::Arc::from("Mine")), ..diacraft_doc::Row::default() };
-        row.cells.insert(diacraft_doc::CellName::new("Value"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_number(user).unwrap()));
+        let mut other = rdrawcraft_doc::Section::new("User", None);
+        let mut row = rdrawcraft_doc::Row { name: Some(std::sync::Arc::from("Mine")), ..rdrawcraft_doc::Row::default() };
+        row.cells.insert(rdrawcraft_doc::CellName::new("Value"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_number(user).unwrap()));
         other.rows.push(std::sync::Arc::new(row));
         s.sections.push(std::sync::Arc::new(other));
         s
@@ -2224,17 +2224,17 @@ mod tests {
         assert_eq!(free, 0, "the shared section is not walked");
     }
 
-    fn foreign() -> diacraft_doc::ForeignData {
-        diacraft_doc::ForeignData {
-            attrs: diacraft_doc::RawAttrs::from_pairs([("ForeignType", "Bitmap")]),
+    fn foreign() -> rdrawcraft_doc::ForeignData {
+        rdrawcraft_doc::ForeignData {
+            attrs: rdrawcraft_doc::RawAttrs::from_pairs([("ForeignType", "Bitmap")]),
             rel_id: Some(std::sync::Arc::from("rId1")),
             text: Some(std::sync::Arc::from("text")),
-            picture: Some(std::sync::Arc::new(diacraft_doc::Media {
+            picture: Some(std::sync::Arc::new(rdrawcraft_doc::Media {
                 part: std::sync::Arc::from("Pictures/a.png"),
                 content_type: std::sync::Arc::from("image/png"),
                 bytes: std::sync::Arc::from(&b"\x89PNG data"[..]),
             })),
-            ..diacraft_doc::ForeignData::default()
+            ..rdrawcraft_doc::ForeignData::default()
         }
     }
 
@@ -2245,7 +2245,7 @@ mod tests {
         assert!(!foreign_same(Some(&one), None) && !foreign_same(None, Some(&one)));
         // Each part alone makes the data another's.
         let mut other = one.clone();
-        other.attrs = diacraft_doc::RawAttrs::from_pairs([("ForeignType", "Object")]);
+        other.attrs = rdrawcraft_doc::RawAttrs::from_pairs([("ForeignType", "Object")]);
         assert!(!foreign_same(Some(&one), Some(&other)), "the attributes");
         let mut other = one.clone();
         other.rel_id = Some(std::sync::Arc::from("rId2"));
@@ -2257,12 +2257,12 @@ mod tests {
         other.picture = None;
         assert!(!foreign_same(Some(&one), Some(&other)) && !foreign_same(Some(&other), Some(&one)), "a picture and none");
         let mut other = one.clone();
-        let media = other.picture.as_ref().map(|m| diacraft_doc::Media { bytes: std::sync::Arc::from(&b"\x89PNG other"[..]), ..(**m).clone() });
+        let media = other.picture.as_ref().map(|m| rdrawcraft_doc::Media { bytes: std::sync::Arc::from(&b"\x89PNG other"[..]), ..(**m).clone() });
         other.picture = media.map(std::sync::Arc::new);
         assert!(!foreign_same(Some(&one), Some(&other)), "the bytes of the picture");
         // The place it was read from and the type it was declared under are not what the picture is.
         let mut alike = one.clone();
-        let media = alike.picture.as_ref().map(|m| diacraft_doc::Media {
+        let media = alike.picture.as_ref().map(|m| rdrawcraft_doc::Media {
             part: std::sync::Arc::from("a picture"),
             content_type: std::sync::Arc::from("image/x-own"),
             ..(**m).clone()

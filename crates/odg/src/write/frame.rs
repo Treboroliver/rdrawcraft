@@ -56,7 +56,7 @@ pub(crate) struct Editor<'a, 'w> {
     pub inserted: Vec<(u32, super::StyleNames)>,
     /// What a retext expects of the zero-width elements put in the paragraphs of a shape, by the shape's element ordinal before the save (`zero.rs`).
     pub zero: Vec<(u32, Vec<super::zero::Expect>)>,
-    /// What DiaCraft's extension was written to carry of each shape an edit gave a tier 2, by the shape's element ordinal before the save: the check of
+    /// What RDrawCraft's extension was written to carry of each shape an edit gave a tier 2, by the shape's element ordinal before the save: the check of
     /// the bytes made reads the file back and compares each, as it does the new shapes' (`check_tier2`).
     pub tier2_edited: Vec<(u32, std::sync::Arc<crate::ext::payload::Tier2>)>,
     /// The largest number in an id of the form `id` and digits that the part holds: a new id is one more.
@@ -89,9 +89,9 @@ pub(crate) struct Editor<'a, 'w> {
     /// geometry ([`Editor::kept_markup`]). Set before each new shape is written and taken by the function that writes its element.
     pub kept: super::shapes::KeptMarkup,
     /// The document being saved: its colour table and its font table, which the rows of a shape's text are read through.
-    pub doc: &'w diacraft_doc::Document,
+    pub doc: &'w rdrawcraft_doc::Document,
     /// The document's resolver, for the alt text a new shape takes from its master: its maps are built once for the save.
-    pub resolver: diacraft_doc::Resolver<'w>,
+    pub resolver: rdrawcraft_doc::Resolver<'w>,
     /// The names of the common styles of the package (the other part's): a paragraph or run of the model path that names one names it by reference, and no automatic style is made under it.
     pub commons: std::collections::HashSet<String>,
     /// The text of the shape being written, made by the model writer before its element and taken by the function that writes it ([`Editor::rich_text`]).
@@ -341,7 +341,7 @@ impl<'a> Editor<'a, '_> {
     /// of those versions have no `svg:d` or `svg:viewBox` on a `draw:connector`. Neither is added; one the file has (a file that is not valid for its
     /// version) is taken out, since it describes the route the ends no longer say.
     ///
-    /// **`draw:line-skew` goes with the route** (Connectors: "remove when DiaCraft routes the connector anew", kept until then): it describes the route the
+    /// **`draw:line-skew` goes with the route** (Connectors: "remove when RDrawCraft routes the connector anew", kept until then): it describes the route the
     /// file had, and a consumer that computes its own from the type and the skew would draw this one differently. It is taken out
     /// whichever version the part is, since a route has been written (or, in ODF 1.0 and 1.1, the ends say it).
     ///

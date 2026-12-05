@@ -1,6 +1,6 @@
 //! Builders and checks the tests share.
 
-use diacraft_layout::{Graph, Node, Settings, Style};
+use rdrawcraft_layout::{Graph, Node, Settings, Style};
 
 /// A shape of `w` by `h` with its middle at (`x`, `y`).
 pub fn node(w: f64, h: f64, x: f64, y: f64) -> Node {

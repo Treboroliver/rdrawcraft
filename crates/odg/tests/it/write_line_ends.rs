@@ -1,12 +1,12 @@
-//! Line ends 1 to 45 written as DiaCraft's own markers in every size class, and read back by number and class (
+//! Line ends 1 to 45 written as RDrawCraft's own markers in every size class, and read back by number and class (
 //! on the writer's side). The reader's vectors are in
 //! `read_line_ends.rs`.
 
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Shape};
-use diacraft_odg::WriteError;
+use rdrawcraft_doc::{Cell, CellName, Shape};
+use rdrawcraft_odg::WriteError;
 
 use crate::drawing::Drawing;
 use crate::write_core::{Case, Saver, echo_control, num_of, open, open_bytes, part, real, shape_mut};
@@ -49,12 +49,12 @@ const UNBANDED: [u32; 10] = [2, 4, 5, 6, 8, 10, 11, 13, 39, 42];
 fn case_32(save: &Saver) {
     let bytes = saved_end(save, 16.0, 2.0, 0.75);
     let after = part(&bytes, "content.xml");
-    assert_eq!(attr(&after, "draw:marker-end").as_deref(), Some("DiaCraft_20_end_20_16_20_t23"), "{after}");
+    assert_eq!(attr(&after, "draw:marker-end").as_deref(), Some("RDrawCraft_20_end_20_16_20_t23"), "{after}");
     assert_eq!(attr(&after, "draw:marker-end-width").as_deref(), Some("6.54pt"), "{after}");
     assert!(!after.contains("marker-end-center"), "{after}");
     let held = the_marker(&bytes);
     assert!(
-        held.contains(r#"draw:name="DiaCraft_20_end_20_16_20_t23" draw:display-name="DiaCraft end 16 t23" svg:viewBox="0 0 2000 2000""#),
+        held.contains(r#"draw:name="RDrawCraft_20_end_20_16_20_t23" draw:display-name="RDrawCraft end 16 t23" svg:viewBox="0 0 2000 2000""#),
         "{held}"
     );
     assert!(held.contains(r#"svg:d="M 1000 0 L 2000 2000 L 0 2000 Z M 1000 514 L 372 1770 L 1628 1770 Z""#), "{held}");
@@ -68,7 +68,7 @@ fn case_32(save: &Saver) {
 fn case_33(save: &Saver) {
     let bytes = saved_end(save, 16.0, 2.0, 5.0);
     let after = part(&bytes, "content.xml");
-    assert_eq!(attr(&after, "draw:marker-end").as_deref(), Some("DiaCraft_20_end_20_16_20_t66"), "{after}");
+    assert_eq!(attr(&after, "draw:marker-end").as_deref(), Some("RDrawCraft_20_end_20_16_20_t66"), "{after}");
     assert_eq!(attr(&after, "draw:marker-end-width").as_deref(), Some("15.04pt"), "{after}");
     let held = the_marker(&bytes);
     assert!(held.contains(r#"svg:viewBox="0 0 2000 2000" svg:d="M 1000 0 L 2000 2000 L 0 2000 Z""#), "{held}");
@@ -79,7 +79,7 @@ fn case_33(save: &Saver) {
 fn case_34(save: &Saver) {
     let bytes = saved_end(save, 24.0, 2.0, 0.75);
     let after = part(&bytes, "content.xml");
-    assert_eq!(attr(&after, "draw:marker-end").as_deref(), Some("DiaCraft_20_end_20_24_20_t23"), "{after}");
+    assert_eq!(attr(&after, "draw:marker-end").as_deref(), Some("RDrawCraft_20_end_20_24_20_t23"), "{after}");
     assert_eq!(attr(&after, "draw:marker-end-width").as_deref(), Some("4.905pt"), "{after}");
     let held = the_marker(&bytes);
     assert!(held.contains(r#"svg:viewBox="0 0 1500 1615""#), "{held}");
@@ -91,7 +91,7 @@ fn case_34(save: &Saver) {
 fn case_35(save: &Saver) {
     let bytes = saved_end(save, 9.0, 2.0, 0.75);
     let after = part(&bytes, "content.xml");
-    assert_eq!(attr(&after, "draw:marker-end").as_deref(), Some("DiaCraft_20_end_20_9_20_t23"), "{after}");
+    assert_eq!(attr(&after, "draw:marker-end").as_deref(), Some("RDrawCraft_20_end_20_9_20_t23"), "{after}");
     assert_eq!(attr(&after, "draw:marker-end-center").as_deref(), Some("true"), "{after}");
     assert_eq!(attr(&after, "draw:marker-end-width").as_deref(), Some("6.54pt"), "{after}");
     assert!(the_marker(&bytes).contains(r#"svg:viewBox="0 0 2000 2326""#));
@@ -102,7 +102,7 @@ fn case_35(save: &Saver) {
 fn case_36(save: &Saver) {
     let bytes = saved_end(save, 16.0, 2.0, 0.0);
     let after = part(&bytes, "content.xml");
-    assert_eq!(attr(&after, "draw:marker-end").as_deref(), Some("DiaCraft_20_end_20_16_20_t10"), "{after}");
+    assert_eq!(attr(&after, "draw:marker-end").as_deref(), Some("RDrawCraft_20_end_20_16_20_t10"), "{after}");
     assert_eq!(attr(&after, "draw:marker-end-width").as_deref(), Some("5.04pt"), "{after}");
     assert_eq!(read_end(&bytes), (16.0, 2.0));
 }
@@ -110,10 +110,10 @@ fn case_36(save: &Saver) {
 /// A new marker for 14, size 2, 0.75 pt has its display name written (a program that saves the file builds the name from it).
 fn case_38(save: &Saver) {
     let held = the_marker(&saved_end(save, 14.0, 2.0, 0.75));
-    assert!(held.contains(r#"draw:name="DiaCraft_20_end_20_14_20_t23" draw:display-name="DiaCraft end 14 t23""#), "{held}");
+    assert!(held.contains(r#"draw:name="RDrawCraft_20_end_20_14_20_t23" draw:display-name="RDrawCraft end 14 t23""#), "{held}");
 }
 
-/// The numbers no source measures are written in the box of DiaCraft's rule: 34 at size 2 is 2.24 x 3.27 = 7.3248 pt and at size 3 2.24 x 3.99 = 8.9376 pt,
+/// The numbers no source measures are written in the box of RDrawCraft's rule: 34 at size 2 is 2.24 x 3.27 = 7.3248 pt and at size 3 2.24 x 3.99 = 8.9376 pt,
 /// 35 is 1.5 x 3.27 = 4.905 pt, and each reads back as its number and size; 44 has a box 2865 high; 8 is a solid head with no band, and 19 its hollow form.
 fn case_40(save: &Saver) {
     for (n, size, width) in [(34.0, 2.0, "7.3248pt"), (35.0, 2.0, "4.905pt"), (34.0, 3.0, "8.9376pt")] {
@@ -123,16 +123,16 @@ fn case_40(save: &Saver) {
         assert_eq!(read_end(&bytes), (n, size), "{n} at {size}");
     }
     let held = the_marker(&saved_end(save, 44.0, 2.0, 0.75));
-    assert!(held.contains(r#"draw:name="DiaCraft_20_end_20_44_20_t23""#) && held.contains(r#"svg:viewBox="0 0 2000 2865""#), "{held}");
+    assert!(held.contains(r#"draw:name="RDrawCraft_20_end_20_44_20_t23""#) && held.contains(r#"svg:viewBox="0 0 2000 2865""#), "{held}");
     let bytes = saved_end(save, 8.0, 2.0, 0.75);
     let held = the_marker(&bytes);
-    assert!(held.contains(r#"draw:name="DiaCraft_20_end_20_8" draw:display-name="DiaCraft end 8" svg:viewBox="0 0 2000 2000""#), "{held}");
+    assert!(held.contains(r#"draw:name="RDrawCraft_20_end_20_8" draw:display-name="RDrawCraft end 8" svg:viewBox="0 0 2000 2000""#), "{held}");
     assert!(held.contains(r#"svg:d="M 1000 0 L 2000 2000 L 1000 1500 L 0 2000 Z""#), "{held}");
     assert_eq!(attr(&part(&bytes, "content.xml"), "draw:marker-end-width").as_deref(), Some("6.54pt"));
     assert_eq!(read_end(&bytes), (8.0, 2.0));
     let bytes = saved_end(save, 19.0, 2.0, 0.75);
     let held = the_marker(&bytes);
-    assert!(held.contains(r#"draw:name="DiaCraft_20_end_20_19_20_t23""#) && held.contains(r#"svg:viewBox="0 0 2000 2000""#), "{held}");
+    assert!(held.contains(r#"draw:name="RDrawCraft_20_end_20_19_20_t23""#) && held.contains(r#"svg:viewBox="0 0 2000 2000""#), "{held}");
     assert!(held.contains(r#"svg:d="M 1000 0 L 2000 2000 L 1000 1500 L 0 2000 Z M 1000 514 L 514 1486 L 1000 1243 L 1486 1486 Z""#), "{held}");
     assert_eq!(read_end(&bytes), (19.0, 2.0));
 }
@@ -192,7 +192,7 @@ fn odg_styles_the_numbers_no_source_measures_are_written_in_the_box_of_dia_craft
 }
 
 /// Class 6 is written at a base of 18 pt; a class past 6 has no art (the file would read it back as class 2): no marker is written for it and its cells are
-/// carried by DiaCraft's extension, so the model reads back as it was.
+/// carried by RDrawCraft's extension, so the model reads back as it was.
 #[test]
 fn odg_styles_class_6_is_written_at_a_base_of_18_pt_and_class_7_is_carried_with_no_marker() {
     case_41(&real);
@@ -209,7 +209,7 @@ fn odg_styles_class_6_is_written_at_a_base_of_18_pt_and_class_7_is_carried_with_
 }
 
 /// Once tier 2 is written: a new line whose `EndArrow` is 254 by the formula `USE("Fancy end")`, with `EndArrowSize` 2 and 0.75 pt, is written
-/// with `draw:marker-end="DiaCraft_20_end_20_4"` at 6.54 pt, the cell's formula and its value 254 as tier 2 (number 4's marker alone would read back as 4 without a
+/// with `draw:marker-end="RDrawCraft_20_end_20_4"` at 6.54 pt, the cell's formula and its value 254 as tier 2 (number 4's marker alone would read back as 4 without a
 /// word), and reads back `EndArrow` 254 with that formula; a second save is no edit. The same for the begin, and for a plain 254. (The vector's third sentence, a program
 /// that re-marks the end so that the 254 is dropped, is tier 3's.)
 #[test]
@@ -227,12 +227,12 @@ fn odg_styles_a_custom_line_end_is_written_as_number_4_s_marker_and_its_cell_is_
             let saved = real(&doc, &o.bytes, &o.index).unwrap_or_else(|e| panic!("begin {begin} {formula:?}: {e}"));
             let content = part(&saved.bytes, "content.xml");
             let what = format!("begin {begin} {formula:?}: {content}");
-            assert_eq!(attr(&content, &format!("draw:marker-{local}")).as_deref(), Some("DiaCraft_20_end_20_4"), "{what}");
+            assert_eq!(attr(&content, &format!("draw:marker-{local}")).as_deref(), Some("RDrawCraft_20_end_20_4"), "{what}");
             assert_eq!(attr(&content, &format!("draw:marker-{local}-width")).as_deref(), Some("6.54pt"), "{what}");
             assert_eq!(markers(&saved.bytes).len(), 1, "number 4's marker is in `styles.xml`: {what}");
             let back = open_bytes(saved.bytes.clone());
             let cell = back.doc.pages.get(0).unwrap().shapes.get(1).unwrap().sheet.cell(arrow).cloned().expect("the cell reads back");
-            assert_eq!(cell.value.as_ref().and_then(diacraft_doc::Value::number), Some(254.0), "{what}");
+            assert_eq!(cell.value.as_ref().and_then(rdrawcraft_doc::Value::number), Some(254.0), "{what}");
             assert_eq!(cell.formula.text(), formula, "{what}: the formula, verbatim");
             let again = real(&back.doc, &saved.bytes, &back.index).unwrap();
             assert!(!again.edited && again.bytes == saved.bytes, "{what}: a second save is no edit");
@@ -241,7 +241,7 @@ fn odg_styles_a_custom_line_end_is_written_as_number_4_s_marker_and_its_cell_is_
 }
 
 /// The words of the refusal of a weight no marker is as wide as: a save that fails with them, and with nothing written.
-fn assert_weight_refused(result: Result<diacraft_odg::Written, WriteError>, what: &str) {
+fn assert_weight_refused(result: Result<rdrawcraft_odg::Written, WriteError>, what: &str) {
     match result {
         Err(WriteError::Unsupported(words)) => assert!(words.contains("line end") && words.contains("a million points"), "{what}: {words}"),
         other => panic!("{what}: expected the refusal of the weight, got {:?}", other.map(|w| String::from_utf8_lossy(&w.bytes).len())),
@@ -310,7 +310,7 @@ fn a_new_line_whose_weight_no_marker_can_be_as_wide_as_has_its_end_carried_with_
     }
 }
 
-/// The weight of a line the file holds, whose style names a marker of DiaCraft's own, is set to a length no marker can be as wide as:
+/// The weight of a line the file holds, whose style names a marker of RDrawCraft's own, is set to a length no marker can be as wide as:
 /// the save is refused in the words of the weight, and not written with a width of millions of points (1e5 inches is 7.2 million points, a stroke width the file
 /// holds) or of no width at all.
 #[test]
@@ -367,23 +367,23 @@ fn odg_styles_a_line_of_the_file_set_to_the_custom_end_is_written_as_number_4_s_
         let saved = real(&o.doc, &o.bytes, &o.index).unwrap_or_else(|e| panic!("{formula:?}: {e}"));
         let content = part(&saved.bytes, "content.xml");
         assert!(
-            content.contains(r#"draw:marker-end="DiaCraft_20_end_20_4" draw:marker-end-width="6.54pt""#) || content.contains("DiaCraft_20_end_20_4"),
+            content.contains(r#"draw:marker-end="RDrawCraft_20_end_20_4" draw:marker-end-width="6.54pt""#) || content.contains("RDrawCraft_20_end_20_4"),
             "{formula:?}: {content}"
         );
         let names = marker_names(&saved.bytes);
-        assert!(names.contains(&"DiaCraft_20_end_20_4".to_owned()), "{formula:?}: number 4's marker is added: {names:?}");
-        assert!(!names.contains(&"DiaCraft_20_end_20_14_20_t23".to_owned()), "{formula:?}: the marker no style names is taken out: {names:?}");
+        assert!(names.contains(&"RDrawCraft_20_end_20_4".to_owned()), "{formula:?}: number 4's marker is added: {names:?}");
+        assert!(!names.contains(&"RDrawCraft_20_end_20_14_20_t23".to_owned()), "{formula:?}: the marker no style names is taken out: {names:?}");
         let back = open_bytes(saved.bytes.clone());
         let read = back.doc.pages.get(0).unwrap().shapes.get(0).unwrap().sheet.cell("EndArrow").cloned().expect("the cell reads back");
-        assert_eq!(read.value.as_ref().and_then(diacraft_doc::Value::number), Some(254.0), "{formula:?}");
+        assert_eq!(read.value.as_ref().and_then(rdrawcraft_doc::Value::number), Some(254.0), "{formula:?}");
         assert_eq!(read.formula.text(), formula, "{formula:?}: the formula as the model has it");
         let again = real(&back.doc, &saved.bytes, &back.index).unwrap();
         assert!(!again.edited && again.bytes == saved.bytes, "{formula:?}: a second save is no edit");
     }
 }
 
-/// For DiaCraft's own custom end: a new line whose `BeginArrow` or `EndArrow` is `USE("Filled Diamond")` (value 254) is written with **its own marker**, the diamond
-/// (`DiaCraft_20_end_20_254`, a box 1000 by 2000, its tip at the middle of the top side where LibreOffice puts the line's end), as wide as the box is tall times 10: the weight times
+/// For RDrawCraft's own custom end: a new line whose `BeginArrow` or `EndArrow` is `USE("Filled Diamond")` (value 254) is written with **its own marker**, the diamond
+/// (`RDrawCraft_20_end_20_254`, a box 1000 by 2000, its tip at the middle of the top side where LibreOffice puts the line's end), as wide as the box is tall times 10: the weight times
 /// the unit over the Medium unit, 7.5 pt at 0.75 pt and size 2 and 10.8028 pt at size 4. The cell's formula and its value 254 are carried as tier 2 (a marker alone would read
 /// back as number 4), the model reads back as it was, the size class from the width, and a second save is no edit. A custom end that names any other master is number 4's marker.
 #[test]
@@ -402,20 +402,20 @@ fn odg_styles_the_filled_diamond_is_written_as_its_own_marker_and_its_cell_is_ca
         let saved = real(&doc, &o.bytes, &o.index).unwrap_or_else(|e| panic!("begin {begin} size {size}: {e}"));
         let content = part(&saved.bytes, "content.xml");
         let what = format!("begin {begin} size {size}: {content}");
-        assert_eq!(attr(&content, &format!("draw:marker-{local}")).as_deref(), Some("DiaCraft_20_end_20_254"), "{what}");
+        assert_eq!(attr(&content, &format!("draw:marker-{local}")).as_deref(), Some("RDrawCraft_20_end_20_254"), "{what}");
         assert_eq!(attr(&content, &format!("draw:marker-{local}-width")).as_deref(), Some(width), "{what}");
         assert!(!content.contains(&format!("marker-{local}-center")), "{what}");
         let held = markers(&saved.bytes);
         assert_eq!(held.len(), 1, "{what}: {held:?}");
         assert!(
-            held[0].contains(r#"draw:name="DiaCraft_20_end_20_254" draw:display-name="DiaCraft end 254" svg:viewBox="0 0 1000 2000" svg:d="M 500 0 L 1000 1000 L 500 2000 L 0 1000 Z""#),
+            held[0].contains(r#"draw:name="RDrawCraft_20_end_20_254" draw:display-name="RDrawCraft end 254" svg:viewBox="0 0 1000 2000" svg:d="M 500 0 L 1000 1000 L 500 2000 L 0 1000 Z""#),
             "{what}: {}",
             held[0]
         );
         let back = open_bytes(saved.bytes.clone());
         let shape = back.doc.pages.get(0).unwrap().shapes.get(1).unwrap();
         let cell = shape.sheet.cell(arrow).cloned().expect("the cell reads back");
-        assert_eq!(cell.value.as_ref().and_then(diacraft_doc::Value::number), Some(254.0), "{what}");
+        assert_eq!(cell.value.as_ref().and_then(rdrawcraft_doc::Value::number), Some(254.0), "{what}");
         assert_eq!(cell.formula.text(), Some(r#"USE("Filled Diamond")"#), "{what}: the formula, verbatim");
         assert_eq!(num_of(shape, size_cell), size, "{what}: the size class");
         let again = real(&back.doc, &saved.bytes, &back.index).unwrap();
@@ -427,20 +427,20 @@ fn odg_styles_the_filled_diamond_is_written_as_its_own_marker_and_its_cell_is_ca
     let mut doc = o.doc.clone();
     push_shape(&mut doc, c);
     let saved = real(&doc, &o.bytes, &o.index).unwrap();
-    assert_eq!(attr(&part(&saved.bytes, "content.xml"), "draw:marker-end").as_deref(), Some("DiaCraft_20_end_20_4"));
+    assert_eq!(attr(&part(&saved.bytes, "content.xml"), "draw:marker-end").as_deref(), Some("RDrawCraft_20_end_20_4"));
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
 // Upkeep, reuse by name and edits of lines the file has.
 
-pub(crate) const MARKER_T23: &str = r#"<draw:marker draw:name="DiaCraft_20_end_20_14_20_t23" draw:display-name="DiaCraft end 14 t23" svg:viewBox="0 0 2000 3000" svg:d="M 1000 0 L 2000 3000 L 0 3000 Z M 1000 800 L 500 2800 L 1500 2800 Z"/>"#;
-pub(crate) const MARKER_T44: &str = r#"<draw:marker draw:name="DiaCraft_20_end_20_14_20_t44" draw:display-name="DiaCraft end 14 t44" svg:viewBox="0 0 2000 3000" svg:d="M 1000 0 L 2000 3000 L 0 3000 Z M 1000 1300 L 700 2700 L 1300 2700 Z"/>"#;
+pub(crate) const MARKER_T23: &str = r#"<draw:marker draw:name="RDrawCraft_20_end_20_14_20_t23" draw:display-name="RDrawCraft end 14 t23" svg:viewBox="0 0 2000 3000" svg:d="M 1000 0 L 2000 3000 L 0 3000 Z M 1000 800 L 500 2800 L 1500 2800 Z"/>"#;
+pub(crate) const MARKER_T44: &str = r#"<draw:marker draw:name="RDrawCraft_20_end_20_14_20_t44" draw:display-name="RDrawCraft end 14 t44" svg:viewBox="0 0 2000 3000" svg:d="M 1000 0 L 2000 3000 L 0 3000 Z M 1000 1300 L 700 2700 L 1300 2700 Z"/>"#;
 pub(crate) const FOREIGN_ARROW: &str = r#"<draw:marker draw:name="Arrow" svg:viewBox="0 0 20 30" svg:d="m10 0-10 30h20z"/>"#;
 
 /// Two styles: `gr1` at 0.75 pt naming the `t23` marker of number 14 (6.54 pt wide at size 2) and `gr2` at 2 pt naming the `t44` one (9.04 pt).
 pub(crate) const TWO_STYLES: &str = concat!(
-    r#"<style:style style:name="gr1" style:family="graphic"><style:graphic-properties draw:marker-end="DiaCraft_20_end_20_14_20_t23" draw:marker-end-width="6.54pt" svg:stroke-width="0.75pt" draw:stroke="solid"/></style:style>"#,
-    r#"<style:style style:name="gr2" style:family="graphic"><style:graphic-properties draw:marker-end="DiaCraft_20_end_20_14_20_t44" draw:marker-end-width="9.04pt" svg:stroke-width="2pt" draw:stroke="solid"/></style:style>"#
+    r#"<style:style style:name="gr1" style:family="graphic"><style:graphic-properties draw:marker-end="RDrawCraft_20_end_20_14_20_t23" draw:marker-end-width="6.54pt" svg:stroke-width="0.75pt" draw:stroke="solid"/></style:style>"#,
+    r#"<style:style style:name="gr2" style:family="graphic"><style:graphic-properties draw:marker-end="RDrawCraft_20_end_20_14_20_t44" draw:marker-end-width="9.04pt" svg:stroke-width="2pt" draw:stroke="solid"/></style:style>"#
 );
 
 /// Two connectors, the first of style `gr1` and the second of style `gr2`.
@@ -476,15 +476,15 @@ fn case_39(save: &Saver) {
     push_shape(&mut o.doc, arrowed(id, None, Some((14.0, 2.0)), 0.75));
     push_shape(&mut o.doc, arrowed(id + 1, None, Some((14.0, 2.0)), 2.0));
     let saved = save(&o.doc, &o.bytes, &o.index).unwrap();
-    assert_eq!(marker_names(&saved.bytes), ["DiaCraft_20_end_20_14_20_t23", "DiaCraft_20_end_20_14_20_t44"]);
+    assert_eq!(marker_names(&saved.bytes), ["RDrawCraft_20_end_20_14_20_t23", "RDrawCraft_20_end_20_14_20_t44"]);
     // The same two lines in a file that also holds a marker no style names: the deletion takes out `t44` and nothing else.
     let mut o = two_lines(&format!("{FOREIGN_ARROW}{MARKER_T23}{MARKER_T44}"));
     delete_second(&mut o);
     let saved = save(&o.doc, &o.bytes, &o.index).unwrap();
-    assert_eq!(marker_names(&saved.bytes), ["Arrow", "DiaCraft_20_end_20_14_20_t23"], "{}", part(&saved.bytes, "styles.xml"));
+    assert_eq!(marker_names(&saved.bytes), ["Arrow", "RDrawCraft_20_end_20_14_20_t23"], "{}", part(&saved.bytes, "styles.xml"));
     let styles = part(&saved.bytes, "styles.xml");
     assert!(styles.contains(FOREIGN_ARROW) && styles.contains(MARKER_T23), "the others are as they were: {styles}");
-    assert!(part(&saved.bytes, "content.xml").contains("draw:marker-end=\"DiaCraft_20_end_20_14_20_t23\""));
+    assert!(part(&saved.bytes, "content.xml").contains("draw:marker-end=\"RDrawCraft_20_end_20_14_20_t23\""));
     let again = save(&o.doc, &saved.bytes, &saved.index).unwrap();
     assert!(!again.edited && again.bytes == saved.bytes, "a second save is no edit");
 }
@@ -505,7 +505,7 @@ fn a_marker_taken_out_goes_whole_when_it_is_not_an_empty_element_and_is_set_off_
     let styles = part(&saved.bytes, "styles.xml");
     assert!(styles.contains(&format!("<office:styles>\n    {MARKER_T23}\n    {FOREIGN_ARROW}\n  </office:styles>")), "{styles}");
     assert!(!styles.contains("a program left this") && !styles.contains("draw:marker>"), "{styles}");
-    assert_eq!(marker_names(&saved.bytes), ["DiaCraft_20_end_20_14_20_t23", "Arrow"]);
+    assert_eq!(marker_names(&saved.bytes), ["RDrawCraft_20_end_20_14_20_t23", "Arrow"]);
     let again = real(&o.doc, &saved.bytes, &saved.index).unwrap();
     assert!(!again.edited && again.bytes == saved.bytes);
 }
@@ -528,37 +528,37 @@ fn a_marker_that_no_style_named_before_the_edit_is_left_alone() {
     );
     delete_second(&mut o);
     let saved = real(&o.doc, &o.bytes, &o.index).unwrap();
-    assert_eq!(marker_names(&saved.bytes), ["DiaCraft_20_end_20_14_20_t23", "DiaCraft_20_end_20_12_20_t23"]);
+    assert_eq!(marker_names(&saved.bytes), ["RDrawCraft_20_end_20_14_20_t23", "RDrawCraft_20_end_20_12_20_t23"]);
 }
 
 /// A marker a common style of `styles.xml` names is not taken out when the last shape that named it is deleted.
 #[test]
 fn a_marker_a_common_style_names_stays_when_the_last_line_that_named_it_is_deleted() {
-    let keep = r#"<style:style style:name="Keep" style:family="graphic"><style:graphic-properties draw:marker-end="DiaCraft_20_end_20_14_20_t44"/></style:style>"#;
+    let keep = r#"<style:style style:name="Keep" style:family="graphic"><style:graphic-properties draw:marker-end="RDrawCraft_20_end_20_14_20_t44"/></style:style>"#;
     let mut o = two_lines(&format!("{MARKER_T23}{MARKER_T44}{keep}"));
     delete_second(&mut o);
     let saved = real(&o.doc, &o.bytes, &o.index).unwrap();
-    assert_eq!(marker_names(&saved.bytes), ["DiaCraft_20_end_20_14_20_t23", "DiaCraft_20_end_20_14_20_t44"]);
+    assert_eq!(marker_names(&saved.bytes), ["RDrawCraft_20_end_20_14_20_t23", "RDrawCraft_20_end_20_14_20_t44"]);
 }
 
-/// A marker the file holds under DiaCraft's name, with whatever path another program left, is the marker a line names: used as it is, and `styles.xml` is
+/// A marker the file holds under RDrawCraft's name, with whatever path another program left, is the marker a line names: used as it is, and `styles.xml` is
 /// not touched, for a band class and a number alike; a second save is no edit.
 #[test]
 fn a_marker_of_a_band_class_the_file_holds_is_reused_by_name_and_a_second_save_is_no_edit() {
-    let rewritten = r#"<draw:marker draw:name="DiaCraft_20_end_20_16_20_t23" draw:display-name="DiaCraft end 16 t23" svg:viewBox="0 0 2000 2000" svg:d="M1000 0l1000 2000h-2000zM1000 514l-628 1256h1256z"/>"#;
+    let rewritten = r#"<draw:marker draw:name="RDrawCraft_20_end_20_16_20_t23" draw:display-name="RDrawCraft end 16 t23" svg:viewBox="0 0 2000 2000" svg:d="M1000 0l1000 2000h-2000zM1000 514l-628 1256h1256z"/>"#;
     let mut o = open(&base().common(rewritten));
     let id = o.index.next_id(0).unwrap();
     push_shape(&mut o.doc, arrowed(id, None, Some((16.0, 2.0)), 0.75));
     let saved = real(&o.doc, &o.bytes, &o.index).unwrap();
     assert_eq!(part(&saved.bytes, "styles.xml"), part(&o.bytes, "styles.xml"), "the marker stands as the file has it");
-    assert!(part(&saved.bytes, "content.xml").contains("draw:marker-end=\"DiaCraft_20_end_20_16_20_t23\""));
+    assert!(part(&saved.bytes, "content.xml").contains("draw:marker-end=\"RDrawCraft_20_end_20_16_20_t23\""));
     let again = real(&o.doc, &saved.bytes, &saved.index).unwrap();
     assert!(!again.edited && again.bytes == saved.bytes);
     // Another band class of the same number is another marker, written beside it; the first is still named by the first line.
     let mut doc = o.doc.clone();
     push_shape(&mut doc, arrowed(id + 1, None, Some((16.0, 2.0)), 2.0));
     let second = real(&doc, &saved.bytes, &saved.index).unwrap();
-    assert_eq!(marker_names(&second.bytes), ["DiaCraft_20_end_20_16_20_t23", "DiaCraft_20_end_20_16_20_t44"]);
+    assert_eq!(marker_names(&second.bytes), ["RDrawCraft_20_end_20_16_20_t23", "RDrawCraft_20_end_20_16_20_t44"]);
     assert!(part(&second.bytes, "styles.xml").contains(rewritten));
 }
 
@@ -573,8 +573,8 @@ fn a_weight_edit_names_the_marker_of_the_new_band_class_and_takes_out_the_one_no
     set(shape_mut(&mut o.doc, 0, id), "LineWeight", 3.0 / 72.0);
     let saved = real(&o.doc, &o.bytes, &o.index).unwrap();
     let after = part(&saved.bytes, "content.xml");
-    assert!(after.contains("draw:marker-end=\"DiaCraft_20_end_20_14_20_t54\"") && after.contains("draw:marker-end-width=\"11.04pt\""), "{after}");
-    assert_eq!(marker_names(&saved.bytes), ["DiaCraft_20_end_20_14_20_t54"], "the new marker is there, and the two no line names are gone");
+    assert!(after.contains("draw:marker-end=\"RDrawCraft_20_end_20_14_20_t54\"") && after.contains("draw:marker-end-width=\"11.04pt\""), "{after}");
+    assert_eq!(marker_names(&saved.bytes), ["RDrawCraft_20_end_20_14_20_t54"], "the new marker is there, and the two no line names are gone");
     let back = open_bytes(saved.bytes.clone());
     let read = back.doc.pages.get(0).unwrap().shapes.get(0).unwrap();
     assert_eq!((num_of(read, "EndArrow"), num_of(read, "EndArrowSize")), (14.0, 2.0));
@@ -585,7 +585,7 @@ fn a_weight_edit_names_the_marker_of_the_new_band_class_and_takes_out_the_one_no
     let id = o.doc.pages.get(0).unwrap().shapes.get(0).unwrap().id;
     set(shape_mut(&mut o.doc, 0, id), "LineWeight", 3.0 / 72.0);
     let saved = real(&o.doc, &o.bytes, &o.index).unwrap();
-    assert_eq!(marker_names(&saved.bytes), ["DiaCraft_20_end_20_14_20_t23", "DiaCraft_20_end_20_14_20_t54"]);
+    assert_eq!(marker_names(&saved.bytes), ["RDrawCraft_20_end_20_14_20_t23", "RDrawCraft_20_end_20_14_20_t54"]);
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------
@@ -634,9 +634,9 @@ fn every_end_at_every_size_class_on_two_weights_is_written_and_read_back_by_numb
     for (n, class, weight) in &made {
         for c in [*class, 6 - class] {
             let name = if UNBANDED.contains(n) {
-                format!("DiaCraft_20_end_20_{n}")
+                format!("RDrawCraft_20_end_20_{n}")
             } else {
-                format!("DiaCraft_20_end_20_{n}_20_t{}", band_class(c, *weight))
+                format!("RDrawCraft_20_end_20_{n}_20_t{}", band_class(c, *weight))
             };
             want.insert(name);
         }
@@ -778,11 +778,11 @@ fn a_drawing_whose_every_line_is_deleted_takes_out_all_3475_markers_in_counted_w
         while page.shapes.len() > 1 {
             page.shapes.remove(page.shapes.len() - 1);
         }
-        let mut work = diacraft_odg::WriteWork::default();
-        let after = diacraft_odg::write_counted(
+        let mut work = rdrawcraft_odg::WriteWork::default();
+        let after = rdrawcraft_odg::write_counted(
             &back.doc,
-            Some(&diacraft_odg::OriginalPackage { bytes: &back.bytes, index: &back.index }),
-            &diacraft_odg::WriteOptions::default(),
+            Some(&rdrawcraft_odg::OriginalPackage { bytes: &back.bytes, index: &back.index }),
+            &rdrawcraft_odg::WriteOptions::default(),
             &mut work,
         )
         .unwrap_or_else(|e| panic!("{e}"));

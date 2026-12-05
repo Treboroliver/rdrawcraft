@@ -1,14 +1,14 @@
-//! The language a run is drawn in (design 5.1: the renderer takes `diacraft_doc::lang::effective`).
+//! The language a run is drawn in (design 5.1: the renderer takes `rdrawcraft_doc::lang::effective`).
 //!
 //! The language shows in one place a test can measure without a font the machine has: `Case` 1 turns `i` into the capital of the run's language, and the capital of
 //! Turkish and Azeri is the dotted `İ` (U+0130). A face built in code gives `İ` three times the width of `I`, and its glyphs are solid boxes, so the width of the
 //! ink says which capital was drawn: a wide one is Turkish, a narrow one is any other language or none.
 
-use diacraft_calc::{Budget, CellAddress, EvalCtx, EvalOptions, Evaluator, Fonts, Value};
-use diacraft_doc::{Owner, RowKey, ShapeRef, SheetRef};
-use diacraft_fonts::{FontDb, synth::SynthFont};
-use diacraft_render::Renderer;
-use diacraft_testkit::build::{DocBuilder, ShapeBuilder};
+use rdrawcraft_calc::{Budget, CellAddress, EvalCtx, EvalOptions, Evaluator, Fonts, Value};
+use rdrawcraft_doc::{Owner, RowKey, ShapeRef, SheetRef};
+use rdrawcraft_fonts::{FontDb, synth::SynthFont};
+use rdrawcraft_render::Renderer;
+use rdrawcraft_testkit::build::{DocBuilder, ShapeBuilder};
 
 use crate::support::*;
 
@@ -136,7 +136,7 @@ fn measured_width(doc: DocBuilder, lang: Option<&str>) -> f64 {
     let doc = doc.page(1, page(4.0, 4.0).shape(measured_label(lang))).build();
     let at = CellAddress::new(
         SheetRef::Shape(ShapeRef::top(Owner::Page(1), 0)),
-        diacraft_doc::CellAddr::in_row("User", None, RowKey::name("Probe"), "Value"),
+        rdrawcraft_doc::CellAddr::in_row("User", None, RowKey::name("Probe"), "Value"),
     );
     let mut ctx = EvalCtx::new(EvalOptions { fonts: Some(Fonts::new(probe_db())), ..EvalOptions::default() }, Budget::default());
     match Evaluator::new(&doc, &mut ctx).evaluate(&at) {

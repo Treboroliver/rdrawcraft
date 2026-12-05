@@ -4,7 +4,7 @@
 
 use std::time::{Duration, Instant};
 
-use diacraft_engine::template;
+use rdrawcraft_engine::template;
 use egui::Key;
 use egui_kittest::kittest::Queryable;
 use serde_json::json;
@@ -186,7 +186,7 @@ fn a_template_shows_its_first_stencil_and_a_plain_file_or_a_blank_drawing_leaves
     assert_eq!(w.state_mut().current_stencil().as_deref(), Some("basic"), "a blank drawing does not change it");
     key(&mut w, Key::O, ctrl());
     w.rest();
-    assert_eq!(w.state().window_title(), "plain.vsdx - DiaCraft", "the plain file was read");
+    assert_eq!(w.state().window_title(), "plain.vsdx - RDrawCraft", "the plain file was read");
     assert_eq!(w.state_mut().current_stencil().as_deref(), Some("basic"), "nor does a file that is not a template");
     // A template file opened through the window shows its first stencil too.
     assert!(w.state_mut().show_stencil("basic"));
@@ -206,13 +206,13 @@ fn a_template_file_opened_is_counted_as_another_drawing_and_a_plain_file_is_not(
     let plain = dir.file("plain.vsdx");
     std::fs::write(&plain, fixture::crowded_vsdx(5)).unwrap();
     let mut w = edit_window_with(WIDE, |app| app.with_file_picker(picker(file.clone())));
-    assert_eq!(w.state().window_title(), "Drawing1 - DiaCraft");
+    assert_eq!(w.state().window_title(), "Drawing1 - RDrawCraft");
     key(&mut w, Key::O, ctrl());
     w.rest();
-    assert_eq!(w.state().window_title(), "Drawing2 - DiaCraft", "the template made a new drawing");
+    assert_eq!(w.state().window_title(), "Drawing2 - RDrawCraft", "the template made a new drawing");
     key(&mut w, Key::O, ctrl());
     w.rest();
-    assert_eq!(w.state().window_title(), "Drawing3 - DiaCraft", "and again");
+    assert_eq!(w.state().window_title(), "Drawing3 - RDrawCraft", "and again");
     // The same through the control channel, a template file for `file.new` included.
     let (mut window, tx) = controlled_with(|app| app);
     window.rest();
@@ -228,7 +228,7 @@ fn a_template_file_opened_is_counted_as_another_drawing_and_a_plain_file_is_not(
         std::thread::sleep(Duration::from_millis(2));
     };
     reply.unwrap();
-    assert_eq!(started(&window), "Drawing1 - DiaCraft");
+    assert_eq!(started(&window), "Drawing1 - RDrawCraft");
     let answer = send(&tx, "engine.execute", json!({"command": "file.open", "params": {"path": file.to_str().unwrap()}}));
     let start = Instant::now();
     let reply = loop {
@@ -240,7 +240,7 @@ fn a_template_file_opened_is_counted_as_another_drawing_and_a_plain_file_is_not(
         std::thread::sleep(Duration::from_millis(2));
     };
     reply.unwrap();
-    assert_eq!(started(&window), "Drawing2 - DiaCraft", "and `file.open` of the same file is another");
+    assert_eq!(started(&window), "Drawing2 - RDrawCraft", "and `file.open` of the same file is another");
     assert_eq!(window.state().ui_panics(), 0);
 }
 
@@ -273,8 +273,8 @@ fn a_typo_of_a_template_name_is_answered_at_once_and_not_read_as_a_file() {
 #[test]
 fn a_drawing_saved_from_the_network_template_opens_again_with_its_stencils_and_window_stencil_finds_network() {
     let dir = TempDir::new("network-reopened");
-    let file = dir.file("office-network.diacraft");
-    let mut made = diacraft_engine::Session::new();
+    let file = dir.file("office-network.rdrawcraft");
+    let mut made = rdrawcraft_engine::Session::new();
     made.execute("file.new", &json!({"template": "basic_network"})).unwrap();
     made.execute("shape.drop", &json!({"master": "network.router", "page": 1, "x": 3.0, "y": 4.0})).unwrap();
     made.execute("file.save_as", &json!({"path": file.to_str().unwrap()})).unwrap();
@@ -282,7 +282,7 @@ fn a_drawing_saved_from_the_network_template_opens_again_with_its_stencils_and_w
     assert!(w.state_mut().show_stencil("basic"), "the window shows Basic Shapes, as a new drawing does");
     key(&mut w, Key::O, ctrl());
     w.rest();
-    assert_eq!(w.state().window_title(), "office-network.diacraft - DiaCraft");
+    assert_eq!(w.state().window_title(), "office-network.rdrawcraft - RDrawCraft");
     assert_eq!(w.state().session().stencils().open_builtins(), ["network", "computers", "basic"]);
     assert_eq!(rows(&mut w), ["Network Devices", "Computers and Devices", BASIC], "the Shapes window lists the stencils the drawing had open");
     assert_eq!(w.state_mut().current_stencil().as_deref(), Some("network"), "and shows the first of them");

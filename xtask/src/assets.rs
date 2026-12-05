@@ -15,7 +15,7 @@ const ASSET_EXT: &[&str] = &[
     // The VSDX family's documents, stencils, templates, add-on libraries and web drawings: sample documents are assets, and a
     // file made with the reference app must never be committed at all (AGENTS.md).
     "vsd", "vsdx", "vsdm", "vss", "vssx", "vssm", "vst", "vstx", "vstm", "vdx", "vsx", "vtx", "vsl", "vdw",
-    // CAD and metafile documents (the formats DiaCraft imports): someone else's drawings, so assets too.
+    // CAD and metafile documents (the formats RDrawCraft imports): someone else's drawings, so assets too.
     "dwg", "dxf", "emf", "wmf",
 ];
 const ASSET_DIRS: &[&str] = &["assets/", "docs/images/"];

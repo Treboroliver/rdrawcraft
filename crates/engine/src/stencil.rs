@@ -50,7 +50,7 @@
 
 use std::sync::{Arc, LazyLock};
 
-use diacraft_doc::{Cell, CellName, DocError, Document, Links, Master, Row, Section, Shape, ShapeList, ShapeType, Sheet, Value};
+use rdrawcraft_doc::{Cell, CellName, DocError, Document, Links, Master, Row, Section, Shape, ShapeList, ShapeType, Sheet, Value};
 
 /// A length of a member's frame that follows the page's drop scale, as the text of a formula: `scaled!("0.08")` is `0.08*IF(Sheet.5!DropOnPageScale>0,Sheet.5!DropOnPageScale,1)`
 /// (a drop beyond the range of eight writes the factor on the group, `Sheet.5`, and no member holds one). A table of frames is `&'static str`, so the
@@ -667,7 +667,7 @@ pub(crate) fn stencil_of_guid(guid: &str) -> Option<&'static str> {
     guid_table().get(&guid.trim().to_ascii_uppercase()).and_then(|(stencil, _)| *stencil)
 }
 
-/// The built-in master whose `BaseID` is exactly `guid`, shipped or hidden: **the text as DiaCraft wrote it** (capitals, braces, no white space), and no other spelling of it. What the repair
+/// The built-in master whose `BaseID` is exactly `guid`, shipped or hidden: **the text as RDrawCraft wrote it** (capitals, braces, no white space), and no other spelling of it. What the repair
 /// of a master of the old form asks (`unique::repair_old_ids`), which acts on the text 0.2.3 wrote and on nothing that only looks like it.
 pub(crate) fn builtin_of_guid(guid: &str) -> Option<&'static MasterSpec> {
     // `{D1AC0001-0000-4000-8000-000000000001}`: 38 characters, and the first of the form a built-in master has (a cheap look before the table).
@@ -932,13 +932,13 @@ fn row(ix: u32, row_type: Option<&str>, cells: Vec<(&str, Cell)>) -> Arc<Row> {
 }
 
 /// A row of a text section (`Character`, `Paragraph`) keyed by `IX`, holding `cells`; **a row past the first is whole**: it holds every cell
-/// `diacraft_doc::root_text::row_cells` names for its section, those `cells` leaves out with the value the renderer assumes. A style holds row 0 alone, so a reader of the file takes nothing for a
+/// `rdrawcraft_doc::root_text::row_cells` names for its section, those `cells` leaves out with the value the renderer assumes. A style holds row 0 alone, so a reader of the file takes nothing for a
 /// cell such a row lacks from anywhere else, and reads it as 0: a `FontScale` of 0 piles the letters of a run on one another. Row 0 leans on the
 /// styles, as the rows of files do.
 fn text_row(section: &str, ix: u32, cells: Vec<(&str, Cell)>) -> Arc<Row> {
     let mut made = row(ix, None, cells);
     if ix >= 1 {
-        diacraft_doc::root_text::complete_row_cells(section, &mut Arc::make_mut(&mut made).cells);
+        rdrawcraft_doc::root_text::complete_row_cells(section, &mut Arc::make_mut(&mut made).cells);
     }
     made
 }
@@ -1223,7 +1223,7 @@ fn master_shape(spec: &MasterSpec) -> Shape {
 
 /// Whether a sheet holds a formula that has no value yet: a cell a dress or a flag gave as a formula alone.
 fn has_unsettled(sheet: &Sheet) -> bool {
-    let bare = |cell: &Cell| matches!(cell.formula, diacraft_doc::FormulaSlot::Local(_)) && cell.value.is_none();
+    let bare = |cell: &Cell| matches!(cell.formula, rdrawcraft_doc::FormulaSlot::Local(_)) && cell.value.is_none();
     sheet.cells.values().any(bare) || sheet.sections.iter().any(|s| s.cells.values().any(bare) || s.rows.iter().any(|r| r.cells.values().any(bare)))
 }
 
@@ -1240,7 +1240,7 @@ fn settle_values(master: Master) -> Master {
     if scratch.add_master(master.clone()).is_err() {
         return master;
     }
-    let report = diacraft_calc::commit(&mut scratch, &diacraft_calc::Budget::default(), diacraft_calc::EvalOptions::default());
+    let report = rdrawcraft_calc::commit(&mut scratch, &rdrawcraft_calc::Budget::default(), rdrawcraft_calc::EvalOptions::default());
     if report.budget_exhausted {
         return master;
     }
@@ -1259,7 +1259,7 @@ fn build_master(spec: &MasterSpec, id: u32) -> Master {
     for name in ["PageScale", "DrawingScale"] {
         put(&mut page_sheet.cells, name, length(1.0));
     }
-    let mut raw = diacraft_doc::RawAttrs::new();
+    let mut raw = rdrawcraft_doc::RawAttrs::new();
     raw.push("BaseID", &spec.guid());
     if spec.is_hidden() {
         raw.push("Hidden", "1");
@@ -1283,7 +1283,7 @@ fn build_master(spec: &MasterSpec, id: u32) -> Master {
 }
 
 /// The text a shape dropped from `spec` holds when the master's text has fields (the shown form of a field lives in the text that holds it): `None` for any other master.
-pub(crate) fn dropped_text(spec: &MasterSpec) -> Option<diacraft_doc::Text> {
+pub(crate) fn dropped_text(spec: &MasterSpec) -> Option<rdrawcraft_doc::Text> {
     spec.dress().and_then(dress::dropped_text)
 }
 

@@ -1,4 +1,4 @@
-//! The masters of Basic Flowchart: eighteen symbols, DiaCraft's own drawings.
+//! The masters of Basic Flowchart: eighteen symbols, RDrawCraft's own drawings.
 //!
 //! **Names** are the generic ones of the public notation. Thirteen of the eighteen are in the "Common symbols" and "Other symbols" tables
 //! of <https://en.wikipedia.org/wiki/Flowchart> (read 2026-11-01), which names ISO 5807: terminal (our Terminator), process, decision,

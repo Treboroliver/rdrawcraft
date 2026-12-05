@@ -8,7 +8,7 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use diacraft_formula::{Call, CellRef, Expr, Formula, MAX_DEPTH, Qualifier};
+use rdrawcraft_formula::{Call, CellRef, Expr, Formula, MAX_DEPTH, Qualifier};
 
 use crate::eval::Evaluator;
 
@@ -406,7 +406,7 @@ mod tests {
     use super::*;
 
     fn reach_of(source: &str) -> Reach {
-        let formula = diacraft_formula::parse(source);
+        let formula = rdrawcraft_formula::parse(source);
         reach(formula.ast.as_ref().unwrap()).0
     }
 
@@ -445,9 +445,9 @@ mod tests {
 
     /// The references a formula names, as text, sorted: every one (`named`), and the ones that are links of the dependency graph (`links`).
     fn named_and_links(source: &str) -> (Vec<String>, Vec<String>) {
-        let formula = diacraft_formula::parse(source);
+        let formula = rdrawcraft_formula::parse(source);
         let facts = walk(formula.ast.as_ref().unwrap());
-        let text = |r: &CellRef| diacraft_formula::print(&Expr::Ref(Box::new(r.clone())));
+        let text = |r: &CellRef| rdrawcraft_formula::print(&Expr::Ref(Box::new(r.clone())));
         let sorted = |mut list: Vec<String>| {
             list.sort();
             list
@@ -512,7 +512,7 @@ mod tests {
         for name in PATH_FUNCTIONS {
             let source = format!("{}(Geometry1.Path,0.5,0.5)", name.to_ascii_lowercase());
             assert!(!reach_of(&source).dynamic, "{source}");
-            let walk = walk(diacraft_formula::parse(&source).ast.as_ref().unwrap());
+            let walk = walk(rdrawcraft_formula::parse(&source).ast.as_ref().unwrap());
             assert!(walk.functions.iter().any(|f| f == name), "{source}");
         }
         for source in ["BOUNDINGBOXRECT(0)", "BOUNDINGBOXDIST(0)", "1+boundingboxrect(0)"] {
@@ -527,7 +527,7 @@ mod tests {
     #[test]
     fn the_flags_of_a_walk_are_the_flags_of_the_reach() {
         for source in ["PAR(PNT(Sheet.4!Connections.X1,0))", "LISTSHEETREF()!Width", "Width*2"] {
-            let formula = diacraft_formula::parse(source);
+            let formula = rdrawcraft_formula::parse(source);
             let expr = formula.ast.as_ref().unwrap();
             let (found, walked) = (reach(expr).0, walk(expr));
             assert_eq!((found.frame, found.frame_own, found.dynamic), (walked.frame, walked.frame_own, walked.dynamic), "{source}");
@@ -605,7 +605,7 @@ mod tests {
             "((((((((((Width))))))))))",
             "Prop.Row_1.Value*Scratch.A1+User.B",
         ] {
-            let formula = diacraft_formula::parse(source);
+            let formula = rdrawcraft_formula::parse(source);
             match &formula.ast {
                 Ok(expr) => same_walk(expr, source),
                 Err(why) => panic!("{source} does not parse: {why:?}"),
@@ -674,7 +674,7 @@ mod tests {
             #![proptest_config(ProptestConfig { cases: 2_000, ..ProptestConfig::default() })]
             #[test]
             fn the_walks_answer_alike(source in formula()) {
-                let parsed = diacraft_formula::parse(&source);
+                let parsed = rdrawcraft_formula::parse(&source);
                 if let Ok(expr) = &parsed.ast {
                     prop_assert_eq!(reach(expr), reach_by_stack(expr), "{}", source);
                 }
@@ -683,13 +683,13 @@ mod tests {
     }
 
     fn call(name: &str, args: Vec<Option<Expr>>) -> Expr {
-        Expr::Call(Box::new(diacraft_formula::Call { qualifiers: Vec::new(), name: Arc::from(name), args }))
+        Expr::Call(Box::new(rdrawcraft_formula::Call { qualifiers: Vec::new(), name: Arc::from(name), args }))
     }
 
     fn reference(path: &str, sheet: Option<&str>) -> Expr {
-        let segment = |name: &str| diacraft_formula::Segment { name: Arc::from(name), index: None };
+        let segment = |name: &str| rdrawcraft_formula::Segment { name: Arc::from(name), index: None };
         let qualifiers = sheet.map(|s| vec![Qualifier::Path(vec![segment(s)])]).unwrap_or_default();
-        Expr::Ref(Box::new(diacraft_formula::CellRef { qualifiers, path: vec![segment(path)] }))
+        Expr::Ref(Box::new(rdrawcraft_formula::CellRef { qualifiers, path: vec![segment(path)] }))
     }
 
     /// A tree that no parser made, deeper than the recursion goes, is walked whole: the nodes are all counted and the flags are all found, from a leaf at
@@ -701,7 +701,7 @@ mod tests {
             // A chain of sums leaning to the left, a leaf that is a qualified reference at the bottom.
             let mut left = reference("PinX", Some("Sheet.4"));
             for _ in 0..depth {
-                left = Expr::Binary(diacraft_formula::BinaryOp::Add, Box::new(left), Box::new(Expr::Bool(true)));
+                left = Expr::Binary(rdrawcraft_formula::BinaryOp::Add, Box::new(left), Box::new(Expr::Bool(true)));
             }
             let (found, nodes) = reach(&left);
             assert!(found.qualified && !found.frame && !found.dynamic, "left chain of {depth}: {found:?}");
@@ -710,7 +710,7 @@ mod tests {
             // The same leaning to the right.
             let mut right = call("EVALTEXT", vec![None]);
             for _ in 0..depth {
-                right = Expr::Binary(diacraft_formula::BinaryOp::Add, Box::new(Expr::Bool(false)), Box::new(right));
+                right = Expr::Binary(rdrawcraft_formula::BinaryOp::Add, Box::new(Expr::Bool(false)), Box::new(right));
             }
             let (found, nodes) = reach(&right);
             assert!(found.dynamic && !found.qualified, "right chain of {depth}: {found:?}");
@@ -740,12 +740,12 @@ mod tests {
     fn a_tree_a_million_levels_deep_does_not_overflow_the_stack() {
         let mut tree = reference("PinX", Some("Sheet.4"));
         for _ in 0..1_000_000 {
-            tree = Expr::Unary(diacraft_formula::UnaryOp::Minus, Box::new(tree));
+            tree = Expr::Unary(rdrawcraft_formula::UnaryOp::Minus, Box::new(tree));
         }
         let (found, nodes) = reach(&tree);
         assert!(found.qualified);
         assert_eq!(nodes, 1_000_001);
-        assert!(!names_a_cell(&Expr::Unary(diacraft_formula::UnaryOp::Minus, Box::new(Expr::Bool(true)))));
+        assert!(!names_a_cell(&Expr::Unary(rdrawcraft_formula::UnaryOp::Minus, Box::new(Expr::Bool(true)))));
         assert!(names_a_cell(&tree));
         std::mem::forget(tree);
     }

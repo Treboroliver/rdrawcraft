@@ -1,7 +1,7 @@
 //! `RelCubBezTo` and `RelQuadBezTo`.
 
-use diacraft_geom::GeomRow;
-use diacraft_geom::kurbo::{ParamCurve, PathSeg};
+use rdrawcraft_geom::GeomRow;
+use rdrawcraft_geom::kurbo::{ParamCurve, PathSeg};
 
 use crate::{EPS, assert_pt, build, extents, mv, p, segments};
 

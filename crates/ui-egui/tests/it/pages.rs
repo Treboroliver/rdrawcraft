@@ -90,7 +90,7 @@ fn the_status_bar_zoom_controls_work() {
     run_command(&mut window, "view.zoom", json!({"percent": 100}));
     window.get_by_label("100%");
     // The buttons step through the sequences the reference application was seen to take: at one pixel to a point, 117% up from
-    // 100% (that one is DiaCraft's provisional step) and back.
+    // 100% (that one is RDrawCraft's provisional step) and back.
     window.get_by_label("Zoom In").click();
     window.step();
     window.step();
@@ -203,7 +203,7 @@ fn the_file_view_has_a_rail_a_blank_drawing_tile_that_works_and_a_back_button() 
     window.step();
     window.step();
     assert_eq!(window.state().window_state()["backstage"], serde_json::Value::Null);
-    window.get_by_label("Drawing2 - DiaCraft");
+    window.get_by_label("Drawing2 - RDrawCraft");
     window.get_by_label("Page 1 of 1");
     // Back leaves without doing anything; so does Escape.
     run_command(&mut window, "window.backstage", json!({"page": "Home"}));
@@ -253,6 +253,6 @@ fn home_cover_preserves_aspect_and_the_blank_action_on_small_windows() {
         window.step();
         window.step();
         assert!(window.state().window_state()["backstage"].is_null());
-        window.get_by_label("Drawing2 - DiaCraft");
+        window.get_by_label("Drawing2 - RDrawCraft");
     }
 }

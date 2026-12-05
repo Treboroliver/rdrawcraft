@@ -1,8 +1,8 @@
 //! The cells a writer that writes only what differs has to write: those a reader would not rebuild by itself.
 
-use diacraft_doc::{CellName, Cells};
-use diacraft_sheetxml::delta::fits_attributes;
-use diacraft_sheetxml::{CellDelta, cells_delta};
+use rdrawcraft_doc::{CellName, Cells};
+use rdrawcraft_sheetxml::delta::fits_attributes;
+use rdrawcraft_sheetxml::{CellDelta, cells_delta};
 
 use super::{read, read_with};
 

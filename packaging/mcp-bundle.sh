@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Makes one platform's MCP bundle of DiaCraft: the `.mcpb` file that an MCP directory or an app that installs MCP servers takes, and that
+# Makes one platform's MCP bundle of RDrawCraft: the `.mcpb` file that an MCP directory or an app that installs MCP servers takes, and that
 # the official MCP Registry's entry points at. A bundle is a zip with a `manifest.json` that says how to start the server, and the server's program. The server is the
-# command line's `mcp` command (`diacraft-cli mcp`, docs/mcp.md), so a bundle holds that one program for one system and one CPU: the format names the system a bundle is for and has no
+# command line's `mcp` command (`rdrawcraft-cli mcp`, docs/mcp.md), so a bundle holds that one program for one system and one CPU: the format names the system a bundle is for and has no
 # word for the CPU, so there is a file for each of the six builds the downloads are made from and no one file for all. The release workflow's jobs run this script after
 # `package.sh`, and `mcp-bundle-check.sh` after it.
 #
@@ -11,14 +11,14 @@
 #   NAME      what goes in the file name and the manifest: the release's version (0.2.2), or a label for a test build. Letters, digits, `.`, `_` and `-` only. A tag (v0.2.2) is
 #             named as its version, as the downloads are. The manifest says that version, or the workspace's when NAME is a label that is no version.
 #   OUT_DIR   where the bundle is written; created when it is not there.
-#   BIN_DIR   a folder holding the release binary `diacraft-cli` (with `.exe` on Windows). Only that program is bundled.
+#   BIN_DIR   a folder holding the release binary `rdrawcraft-cli` (with `.exe` on Windows). Only that program is bundled.
 #
-# Writes OUT_DIR/diacraft-mcp-NAME-SYSTEM-CPU.mcpb and prints its path as the last line. The name is the downloads' with `mcp` after `diacraft` (the registry wants "mcp" in
+# Writes OUT_DIR/rdrawcraft-mcp-NAME-SYSTEM-CPU.mcpb and prints its path as the last line. The name is the downloads' with `mcp` after `rdrawcraft` (the registry wants "mcp" in
 # the address of a bundle), and the CPU is written as the downloads write it (common.sh, `file_arch`): Linux x86_64 or aarch64, Windows x64 or arm64, macOS arm64 or x86_64. The
 # CPU is read from the program's own header, never from the machine the script runs on.
 #
 # What is in a bundle (a test holds the list): `manifest.json` (packaging/mcp/manifest.json with the version, the system, the program and the repository filled in), `icon.png`,
-# `server/diacraft-cli` (`.exe` on Windows), and the five licence files that every download holds.
+# `server/rdrawcraft-cli` (`.exe` on Windows), and the five licence files that every download holds.
 #
 # Environment (all optional):
 #   MACOS_SIGN_IDENTITY  a Developer ID Application identity to sign the macOS program with, hardened runtime and timestamp. Without it the program is signed ad hoc, which is what an
@@ -51,7 +51,7 @@ windows)
 macos) manifest_platform=darwin ;;
 *) die "PLATFORM must be linux, windows or macos: '$platform'" ;;
 esac
-program="diacraft-cli$exe"
+program="rdrawcraft-cli$exe"
 
 [ -d "$bin" ] || die "no such folder: $bin"
 bin=$(cd "$bin" && pwd)
@@ -89,7 +89,7 @@ esac
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
 
-stage=$(mktemp -d "${TMPDIR:-/tmp}/diacraft-mcp-bundle.XXXXXX")
+stage=$(mktemp -d "${TMPDIR:-/tmp}/rdrawcraft-mcp-bundle.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
 dir=$stage/bundle
 mkdir -p "$dir/server"
@@ -113,14 +113,14 @@ if grep -q '@[A-Z_]*@' "$dir/manifest.json"; then
     die "the manifest has a word that nothing fills in: $(grep -o '@[A-Z_]*@' "$dir/manifest.json" | head -n 1)"
 fi
 
-icon=$root/assets/branding/diacraft-icon-256.png
+icon=$root/assets/branding/rdrawcraft-icon-256.png
 [ -f "$icon" ] || die "missing $icon"
 cp "$icon" "$dir/icon.png"
 add_licences "$dir"
 need "$dir/manifest.json" "$dir/icon.png" "$dir/server/$program"
 need_licences "$dir"
 
-archive=$out/diacraft-mcp-$name-$platform-$file_cpu.mcpb
+archive=$out/rdrawcraft-mcp-$name-$platform-$file_cpu.mcpb
 rm -f "$archive"
 # The manifest first, then the rest, in a fixed order. `zip -X` leaves out the owner and the times of the machine; the mode of the program stays, which a bundle needs on Linux and macOS.
 if command -v zip >/dev/null 2>&1; then

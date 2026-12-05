@@ -1,6 +1,6 @@
 //! The header of a topic (design section 2.3).
 
-use diacraft_help::{Code, MAX_HEADER_BYTES, MAX_KEYWORDS, parse};
+use rdrawcraft_help::{Code, MAX_HEADER_BYTES, MAX_KEYWORDS, parse};
 
 const BASE: &str = "id: sample\ntitle: Sample\nsummary: A sample.\nkeywords: one, two words , three\n";
 

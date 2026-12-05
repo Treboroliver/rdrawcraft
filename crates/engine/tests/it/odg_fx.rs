@@ -1,12 +1,12 @@
 //! What `shape.gradient`, `shape.format` (a pattern) and `shape.shadow` make is written natively in an `.odg`, from a new drawing (the
-//! model writer) and into a drawing read from a file (the splice), and comes back as what the controls show. A gradient and a hatch are definitions of DiaCraft's own in `office:styles`, a
-//! shadow is the style's attributes, and what ODF has no form for rides in DiaCraft's data.
+//! model writer) and into a drawing read from a file (the splice), and comes back as what the controls show. A gradient and a hatch are definitions of RDrawCraft's own in `office:styles`, a
+//! shadow is the style's attributes, and what ODF has no form for rides in RDrawCraft's data.
 //!
-//! The black-box check against LibreOffice (`lo_draws_what_diacraft_draws`) is ignored: it runs `soffice` and is started by hand with `ODG_FX_DIR` set to an empty folder.
+//! The black-box check against LibreOffice (`lo_draws_what_rdrawcraft_draws`) is ignored: it runs `soffice` and is started by hand with `ODG_FX_DIR` set to an empty folder.
 
-use diacraft_engine::Session;
-use diacraft_odg::Limits;
-use diacraft_odg::package::Package;
+use rdrawcraft_engine::Session;
+use rdrawcraft_odg::Limits;
+use rdrawcraft_odg::package::Package;
 use serde_json::{Value, json};
 
 use crate::odg_build::Dir;
@@ -209,7 +209,7 @@ fn a_gradient_a_pattern_and_a_shadow_set_on_the_shapes_of_a_file_are_written_int
 
 #[test]
 #[ignore = "a black-box check against LibreOffice, run by hand with ODG_FX_DIR set to an empty folder"]
-fn lo_draws_what_diacraft_draws() {
+fn lo_draws_what_rdrawcraft_draws() {
     let folder = std::path::PathBuf::from(std::env::var("ODG_FX_DIR").expect("set ODG_FX_DIR to an empty folder"));
     std::fs::create_dir_all(&folder).unwrap();
     // The matrix as `shape.gradient` makes it, and the same with opaque stops (the transparency of a stop has no form in ODF, so the layouts are compared without it).
@@ -219,15 +219,15 @@ fn lo_draws_what_diacraft_draws() {
         let mut s = matrix_with(clear);
         let path = dir.join("matrix.odg").to_str().unwrap().to_owned();
         run(&mut s, "file.save_as", json!({ "path": path }));
-        run(&mut s, "file.export", json!({"path": dir.join("diacraft.png").to_str().unwrap(), "dpi": 96}));
-        println!("wrote {path} and diacraft.png: run LibreOffice on the first, then compare the pictures");
+        run(&mut s, "file.export", json!({"path": dir.join("rdrawcraft.png").to_str().unwrap(), "dpi": 96}));
+        println!("wrote {path} and rdrawcraft.png: run LibreOffice on the first, then compare the pictures");
     }
 }
 
-/// What a save by LibreOffice (`soffice --convert-to odg` of `opaque/matrix.odg`, into `lo_saved/`) leaves of the looks, when DiaCraft opens it: the black-box check that LibreOffice's rewrite of
-/// the definitions and styles leaves the cells DiaCraft carries as they were. Ignored: run by hand after `lo_draws_what_diacraft_draws` and LibreOffice, with `ODG_FX_DIR` set.
+/// What a save by LibreOffice (`soffice --convert-to odg` of `opaque/matrix.odg`, into `lo_saved/`) leaves of the looks, when RDrawCraft opens it: the black-box check that LibreOffice's rewrite of
+/// the definitions and styles leaves the cells RDrawCraft carries as they were. Ignored: run by hand after `lo_draws_what_rdrawcraft_draws` and LibreOffice, with `ODG_FX_DIR` set.
 #[test]
-#[ignore = "a black-box check against LibreOffice, run by hand with ODG_FX_DIR set to the folder lo_draws_what_diacraft_draws wrote"]
+#[ignore = "a black-box check against LibreOffice, run by hand with ODG_FX_DIR set to the folder lo_draws_what_rdrawcraft_draws wrote"]
 fn what_libreoffice_saves_of_our_file_reads_back_as_it_was() {
     let folder = std::path::PathBuf::from(std::env::var("ODG_FX_DIR").expect("set ODG_FX_DIR"));
     let mut made = matrix_with(0);

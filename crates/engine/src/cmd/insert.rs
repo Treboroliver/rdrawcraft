@@ -143,7 +143,7 @@ fn target_page(s: &Session, p: &Value, id: u32, cmd: &str) -> Result<u32> {
 }
 
 /// A link as the answers give it.
-fn link_json(doc: &diacraft_doc::Document, link: &Link) -> Value {
+fn link_json(doc: &rdrawcraft_doc::Document, link: &Link) -> Value {
     json!({
         "name": link.name,
         "description": link.description,
@@ -353,7 +353,7 @@ fn field_choices(s: &mut Session, p: &Value) -> Result<Value> {
         categories.push(json!({"id": category.id, "label": category.label, "fields": entries}));
     }
     let formats = |list: &[(u32, &str)]| -> Vec<Value> {
-        list.iter().map(|(code, label)| json!({"code": code, "picture": diacraft_calc::field_picture(*code), "label": label})).collect()
+        list.iter().map(|(code, label)| json!({"code": code, "picture": rdrawcraft_calc::field_picture(*code), "label": label})).collect()
     };
     Ok(json!({
         "page": page,
@@ -466,7 +466,7 @@ fn insert_picture(s: &mut Session, p: &Value) -> Result<Value> {
         map.insert(
             "note".to_owned(),
             json!(format!(
-                "a {} is kept in the drawing as it is and shown as a placeholder: DiaCraft does not decode that format yet",
+                "a {} is kept in the drawing as it is and shown as a placeholder: RDrawCraft does not decode that format yet",
                 info.format.word().to_ascii_uppercase()
             )),
         );

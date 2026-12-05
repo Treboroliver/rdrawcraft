@@ -1,19 +1,19 @@
 //! The objects a VSDX file holds once, as embeddings (the mirror of the `.odg` side).
 //!
-//! A drawing of an `.odg` (or of a `.diacraft` file made from one) that holds an object frame is written to a VSDX type from the model, and **the object goes in as a real embedding**: the file's
-//! `oleObject` part, which the carrier of DiaCraft's data then leaves out of what rides (`diacraft_vsdx::Written::natively`). The drawing keeps the part the embedding was written from (`Object 1`, the
+//! A drawing of an `.odg` (or of a `.rdrawcraft` file made from one) that holds an object frame is written to a VSDX type from the model, and **the object goes in as a real embedding**: the file's
+//! `oleObject` part, which the carrier of RDrawCraft's data then leaves out of what rides (`rdrawcraft_vsdx::Written::natively`). The drawing keeps the part the embedding was written from (`Object 1`, the
 //! `.odg`'s own file of the object), and the file's baseline holds the model's parts. A Save into the file is a splice, which judges what rides by comparing the drawing with the baseline: an *edit*
-//! (a shape moved) rewrites DiaCraft's part from the drawing, and **the object's file, which the drawing holds and the file does not carry, rode along a second time** beside the embedding.
+//! (a shape moved) rewrites RDrawCraft's part from the drawing, and **the object's file, which the drawing holds and the file does not carry, rode along a second time** beside the embedding.
 //!
 //! * [`without_parts`]: the drawing, and the baseline it is compared with, **as the file holds them**: without the parts of the objects that went natively. The save that wrote the file says which
 //!   they were; `OpenFile` keeps the names, and every save into the file leaves them out of what the writer is given, as the model writer left them out of what rides. The drawing keeps the parts: a
-//!   `.diacraft` file saved from it holds the object.
+//!   `.rdrawcraft` file saved from it holds the object.
 
 use std::borrow::Cow;
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Format, SharedVec};
+use rdrawcraft_doc::{Document, Format, SharedVec};
 
 /// Whether `doc` holds a part of the other format with one of these names: the walk that tells a drawing which needs no copy.
 fn holds_any(doc: &Document, names: &HashSet<&str>) -> bool {
@@ -46,7 +46,7 @@ pub(crate) fn union(before: &[Arc<str>], now: &[Arc<str>]) -> Arc<[Arc<str>]> {
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-    use diacraft_doc::{Part, PartRole, RawAttrs};
+    use rdrawcraft_doc::{Part, PartRole, RawAttrs};
 
     use super::*;
 

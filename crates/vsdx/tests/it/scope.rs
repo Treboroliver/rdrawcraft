@@ -7,8 +7,8 @@
 
 use std::time::{Duration, Instant};
 
-use diacraft_testkit::package::{NS_2011, NS_2012, NS_R, PageSpec, VsdxBuilder};
-use diacraft_vsdx::{Limits, ReadReport};
+use rdrawcraft_testkit::package::{NS_2011, NS_2012, NS_R, PageSpec, VsdxBuilder};
+use rdrawcraft_vsdx::{Limits, ReadReport};
 
 use crate::{first_shape, read_ok, read_with};
 
@@ -21,7 +21,7 @@ fn page(root_attrs: &str, inner: &str) -> Vec<u8> {
     VsdxBuilder::new().page(PageSpec::new(1, "P").part(&part)).build()
 }
 
-fn ids(doc: &diacraft_doc::Document) -> Vec<u32> {
+fn ids(doc: &rdrawcraft_doc::Document) -> Vec<u32> {
     doc.pages.get(0).unwrap().shapes.iter().map(|s| s.id).collect()
 }
 
@@ -52,7 +52,7 @@ fn a_prefix_is_bound_by_the_nearest_declaration_above_and_not_by_one_beside() {
     assert_eq!(first_shape_children(&doc), 0, "the `v:Shape` inside the second shape is another vocabulary's, and it is no shape");
 }
 
-fn first_shape_children(doc: &diacraft_doc::Document) -> usize {
+fn first_shape_children(doc: &rdrawcraft_doc::Document) -> usize {
     doc.pages.get(0).unwrap().shapes.get(1).unwrap().children.len()
 }
 
@@ -70,11 +70,11 @@ fn a_prefix_for_the_relationships_namespace_may_be_any_and_r_may_be_something_el
         "<Pages xmlns=\"{NS_2012}\" xmlns:q=\"{NS_R}\" xmlns:r=\"urn:not-relationships\"><Page ID=\"1\" Name=\"A\"><Rel r:id=\"rId1\"/></Page><Page ID=\"2\" Name=\"B\"><Rel q:id=\"rId1\"/></Page></Pages>"
     );
     let page_part = format!("<PageContents xmlns=\"{NS_2012}\"><Shapes><Shape ID=\"5\"/></Shapes></PageContents>");
-    let pkg = diacraft_testkit::package::Pkg::new()
-        .part("/visio/pages/pages.xml", diacraft_testkit::package::CT_PAGES, pages)
-        .rel("/visio/document.xml", "rId50", &format!("{}pages", diacraft_testkit::package::VIS), "pages/pages.xml")
-        .part("/visio/pages/page1.xml", diacraft_testkit::package::CT_PAGE, page_part)
-        .rel("/visio/pages/pages.xml", "rId1", &format!("{}page", diacraft_testkit::package::VIS), "page1.xml");
+    let pkg = rdrawcraft_testkit::package::Pkg::new()
+        .part("/visio/pages/pages.xml", rdrawcraft_testkit::package::CT_PAGES, pages)
+        .rel("/visio/document.xml", "rId50", &format!("{}pages", rdrawcraft_testkit::package::VIS), "pages/pages.xml")
+        .part("/visio/pages/page1.xml", rdrawcraft_testkit::package::CT_PAGE, page_part)
+        .rel("/visio/pages/pages.xml", "rId1", &format!("{}page", rdrawcraft_testkit::package::VIS), "page1.xml");
     let (doc, _) = read_ok(&VsdxBuilder::new().without_pages_part().with(pkg).build());
     assert_eq!(doc.pages.get(0).unwrap().shapes.len(), 0, "r:id with r bound elsewhere names no part");
     assert_eq!(doc.pages.get(1).unwrap().shapes.len(), 1, "q:id with q bound to the relationships namespace does");

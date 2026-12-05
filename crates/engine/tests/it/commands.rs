@@ -1,6 +1,6 @@
 //! The commands one by one: what each returns, changes and refuses.
 
-use diacraft_engine::{CommandInfo, EngineError, Session, command_specs, find_command, param_keys};
+use rdrawcraft_engine::{CommandInfo, EngineError, Session, command_specs, find_command, param_keys};
 use serde_json::{Value, json};
 
 use crate::{bad_params_msg, blank_session, page_names, run, session_with_history, snapshot};
@@ -26,7 +26,7 @@ fn app_version_names_the_app_the_version_the_git_release_and_the_year_without_a_
     let mut s = Session::new();
     let v = run(&mut s, "app.version", json!({}));
     // No application has told the engine its build here: the git release is `unknown` and the year the last resort, 2026.
-    assert_eq!(v, json!({"app": "diacraft", "version": env!("CARGO_PKG_VERSION"), "git": "unknown", "year": "2026"}));
+    assert_eq!(v, json!({"app": "rdrawcraft", "version": env!("CARGO_PKG_VERSION"), "git": "unknown", "year": "2026"}));
     assert_eq!((s.revision(), s.journal().len()), (0, 0), "a query changes and records nothing");
 }
 
@@ -35,7 +35,7 @@ fn file_new_makes_a_blank_document() {
     let mut s = Session::new();
     let result = run(&mut s, "file.new", json!({}));
     // The blank document, with the four Snap & Glue words a new drawing is given.
-    assert_eq!(s.document(), Some(&diacraft_engine::snap::blank_drawing()));
+    assert_eq!(s.document(), Some(&rdrawcraft_engine::snap::blank_drawing()));
     assert_eq!(result["pages"], json!([{"id": 1, "name": "Page-1"}]));
     assert_eq!(s.revision(), 1);
     assert_eq!((s.history().unwrap().undo_len(), s.history().unwrap().redo_len()), (0, 0));
@@ -112,10 +112,10 @@ fn page_add_with_a_name_that_is_not_text_is_refused() {
 #[test]
 fn page_add_stops_at_the_page_limit() {
     let mut s = blank_session();
-    for _ in 1..diacraft_doc::MAX_PAGES {
+    for _ in 1..rdrawcraft_doc::MAX_PAGES {
         run(&mut s, "page.add", json!({}));
     }
-    assert_eq!(s.document().map(|d| d.pages.len()), Some(diacraft_doc::MAX_PAGES));
+    assert_eq!(s.document().map(|d| d.pages.len()), Some(rdrawcraft_doc::MAX_PAGES));
     let before = snapshot(&s);
     let e = s.execute("page.add", &json!({})).unwrap_err();
     assert!(matches!(&e, EngineError::Failed { cmd, msg } if cmd == "page.add" && msg.contains("at most 1000 pages")), "{e:?}");
@@ -232,11 +232,11 @@ fn param_keys_reads_a_params_doc() {
 #[test]
 fn the_params_of_file_new_and_stencil_open_name_every_template_and_every_built_in_stencil() {
     let new = find_command("file.new").unwrap().params;
-    for t in diacraft_engine::template::templates() {
+    for t in rdrawcraft_engine::template::templates() {
         assert!(new.contains(t.id), "file.new does not name the template {}: {new}", t.id);
     }
     let open = find_command("stencil.open").unwrap().params;
-    for st in diacraft_engine::stencil::stencils() {
+    for st in rdrawcraft_engine::stencil::stencils() {
         assert!(
             open.contains(&format!(" {},", st.id)) || open.contains(&format!(" {} ", st.id)) || open.contains(&format!(" {})", st.id)),
             "stencil.open does not name {}: {open}",

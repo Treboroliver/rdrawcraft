@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=RDrawCraft
+GenericName=Diagram Editor
+Comment=Create and edit diagrams
+Exec=rdrawcraft -- %f
+# brand-ok: MIME types of the documents this program can open
+MimeType=application/x-rdrawcraft;application/vnd.ms-visio.drawing.main+xml;application/vnd.ms-visio.stencil.main+xml;application/vnd.ms-visio.template.main+xml;application/vnd.oasis.opendocument.graphics;
+Icon=app.rdrawcraft
+Terminal=false
+Categories=Graphics;2DGraphics;
+StartupWMClass=app.rdrawcraft

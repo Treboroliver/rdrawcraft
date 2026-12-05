@@ -4,10 +4,10 @@
 
 use std::time::{Duration, Instant};
 
-use diacraft_doc::FormulaSlot;
-use diacraft_engine::Session;
-use diacraft_engine::draw::connection_points;
-use diacraft_testkit::package::{MasterSpec, NS_2012, NS_R, PageSpec, VsdxBuilder, shape, shape_with};
+use rdrawcraft_doc::FormulaSlot;
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::connection_points;
+use rdrawcraft_testkit::package::{MasterSpec, NS_2012, NS_R, PageSpec, VsdxBuilder, shape, shape_with};
 use serde_json::json;
 
 use crate::stencil_open::{CT_STENCIL, Dir, LOOK, box_cells, ids, num, open, refusal};
@@ -143,8 +143,8 @@ fn a_line_among_the_members_of_a_dropped_group_is_where_its_ends_are_when_its_ma
         "the master holds the pin as a number, so the member holds its own"
     );
     // And it draws there: the group's box is centred on (6, 4), so its origin is (4, 3.5) and the line is at y 4.5 from x 6 to 8.
-    let view = diacraft_render::View::fit_page(d, 1, 100.0).unwrap();
-    let r = diacraft_render::Renderer::new().render(d, 1, &view);
+    let view = rdrawcraft_render::View::fit_page(d, 1, 100.0).unwrap();
+    let r = rdrawcraft_render::Renderer::new().render(d, 1, &view);
     let ink = |x: f64, y: f64| {
         let (w, h) = (r.width as usize, r.height as usize);
         let at = ((((8.5 - y) * 100.0) as usize).min(h - 1) * w + ((x * 100.0) as usize).min(w - 1)) * 4;

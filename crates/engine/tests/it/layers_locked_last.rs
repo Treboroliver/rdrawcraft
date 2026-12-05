@@ -8,8 +8,8 @@
 //! 4. `theme.apply` writes no cell into a shape on a locked layer, and counts the shapes it passed over.
 //! 5. A page's own `.odg` layer set has its flags written on a save in place, as the document's set has.
 
-use diacraft_doc::{Owner, SectionKey};
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_doc::{Owner, SectionKey};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value as Json, json};
 
 use crate::container::{boxed, members};
@@ -17,7 +17,7 @@ use crate::edit::{doc, drop_shape, id_of};
 use crate::{blank_session, check_session, run, snapshot};
 
 /// The shape `id` of page `page` as it is (a copy), or `None` when the page holds none.
-fn shape_on(s: &Session, page: u32, id: u32) -> Option<diacraft_doc::Shape> {
+fn shape_on(s: &Session, page: u32, id: u32) -> Option<rdrawcraft_doc::Shape> {
     let doc = s.document()?;
     let at = doc.find_shape(Owner::Page(page), id)?;
     doc.shape(&at).map(|v| (**v).clone())
@@ -329,17 +329,17 @@ fn tag_named(tags: &[String], name: &str) -> String {
 }
 
 /// The `Name`, `Visible`, `Print` and `Lock` of each `Layer` row of the page at `page` of `doc`, the flags as numbers.
-fn rows_of(doc: &diacraft_doc::Document, page: usize) -> Vec<(String, f64, f64, f64)> {
+fn rows_of(doc: &rdrawcraft_doc::Document, page: usize) -> Vec<(String, f64, f64, f64)> {
     let page = doc.pages.get(page).unwrap();
     let Some(section) = page.sheet.section(&SectionKey::new("Layer", None)) else { return Vec::new() };
     let number =
-        |row: &diacraft_doc::Row, cell: &str| row.cells.get(cell).and_then(|c| c.value.as_ref()).and_then(|v| v.number()).unwrap_or(f64::NAN);
-    let name = |row: &diacraft_doc::Row| row.cells.get("Name").and_then(|c| c.value.as_ref()).map(|v| v.text().to_owned()).unwrap_or_default();
+        |row: &rdrawcraft_doc::Row, cell: &str| row.cells.get(cell).and_then(|c| c.value.as_ref()).and_then(|v| v.number()).unwrap_or(f64::NAN);
+    let name = |row: &rdrawcraft_doc::Row| row.cells.get("Name").and_then(|c| c.value.as_ref()).map(|v| v.text().to_owned()).unwrap_or_default();
     section.rows.iter().map(|r| (name(r), number(r, "Visible"), number(r, "Print"), number(r, "Lock"))).collect()
 }
 
-/// The package without DiaCraft's document file and its folder: what a program that drops DiaCraft's data reads.
-fn without_diacraft(bytes: &[u8]) -> Vec<u8> {
+/// The package without RDrawCraft's document file and its folder: what a program that drops RDrawCraft's data reads.
+fn without_rdrawcraft(bytes: &[u8]) -> Vec<u8> {
     let parts = ["content.xml", "styles.xml", "meta.xml"].map(|name| (name.to_owned(), crate::odg_build::part_of(bytes, name).into_bytes()));
     crate::odg_build::package(crate::odg_build::DRAWING, parts.to_vec())
 }
@@ -391,7 +391,7 @@ fn reopens_as(dir: &crate::odg_build::Dir, name: &str, pages: &[u32], want: &[Js
 }
 
 /// The splice writer: the row the person changed decides a layer's flags, not the first page that has the layer. Page 2's `Notes` made visible is written though page 1
-/// has `Notes` as the file had it (page 1 then keeps its own rows in DiaCraft's document file); `Pins` locked on page 1 is written; and of two pages that both changed `Plain`,
+/// has `Notes` as the file had it (page 1 then keeps its own rows in RDrawCraft's document file); `Pins` locked on page 1 is written; and of two pages that both changed `Plain`,
 /// the later decides. Reopened, each page has its layers, and a second save writes the same bytes.
 #[test]
 fn an_odg_layers_flags_come_from_the_row_that_changed_and_of_two_from_the_later_page() {
@@ -411,7 +411,7 @@ fn an_odg_layers_flags_come_from_the_row_that_changed_and_of_two_from_the_later_
     assert!(tag_named(&tags, "Plain").contains("draw:display=\"printer\""), "of pages 2 and 3, which both changed Plain, page 3: {tags:?}");
     assert_eq!(tags.len(), 8, "no layer is added or lost: {tags:?}");
     // Another program reads the markup alone: every page has the set's flags.
-    let (bare, _) = crate::odg_build::read_back(&without_diacraft(&bytes));
+    let (bare, _) = crate::odg_build::read_back(&without_rdrawcraft(&bytes));
     assert_eq!(rows_of(&bare, 0), [("Notes".into(), 1.0, 1.0, 0.0), ("Pins".into(), 1.0, 1.0, 1.0), ("Plain".into(), 0.0, 1.0, 0.0)]);
     reopens_as(&dir, "a.odg", &pages, &want);
     // No row changed: the file's flags stay, bytes and all.
@@ -424,7 +424,7 @@ fn an_odg_layers_flags_come_from_the_row_that_changed_and_of_two_from_the_later_
 }
 
 /// The model writer: a drawing with no `.odg` file has no row that changed (no layer set says what the rows were), so the first page that has a layer decides its flags,
-/// as before; a page whose rows differ keeps them in DiaCraft's document file. Reopened, each page has its layers.
+/// as before; a page whose rows differ keeps them in RDrawCraft's document file. Reopened, each page has its layers.
 #[test]
 fn a_drawing_with_no_odg_file_gives_each_layer_the_first_pages_flags() {
     let dir = crate::odg_build::Dir::new();
@@ -462,7 +462,7 @@ fn a_pages_own_layer_set_has_its_new_flags_written() {
     assert!(tag_named(&own, "Plain").contains("draw:display=\"none\"") && !tag_named(&own, "Plain").contains("protected"), "{own:?}");
     assert_eq!(own.len(), 3, "no layer is added or lost: {own:?}");
     assert_eq!(doc_tags(&bytes), doc_tags(&file), "the document's set is left as it was");
-    let (bare, _) = crate::odg_build::read_back(&without_diacraft(&bytes));
+    let (bare, _) = crate::odg_build::read_back(&without_rdrawcraft(&bytes));
     assert_eq!(rows_of(&bare, 0), [("Notes".into(), 1.0, 1.0, 0.0), ("Pins".into(), 1.0, 1.0, 1.0), ("Plain".into(), 0.0, 0.0, 0.0)]);
     reopens_as(&dir, "a.odg", &pages, &want);
 }

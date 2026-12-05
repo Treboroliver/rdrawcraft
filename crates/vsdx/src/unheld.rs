@@ -42,9 +42,9 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Ext, Kept};
-use diacraft_opc::xml::{El, Node};
-use diacraft_sheetxml::price;
+use rdrawcraft_doc::{Ext, Kept};
+use rdrawcraft_opc::xml::{El, Node};
+use rdrawcraft_sheetxml::price;
 
 use crate::cost;
 use crate::error::VsdxError;
@@ -209,7 +209,7 @@ pub(crate) struct XmlMetrics {
 /// The container's parser makes a list of attributes with room for four at its first, so an element of one attribute holds the room of four, and a list of children
 /// has room for what doubling left it: this is what the tree holds and not what an average item costs. No recursion.
 pub(crate) fn tree_bytes(root: &El) -> u64 {
-    use diacraft_sheetxml::model::cost::chunk;
+    use rdrawcraft_sheetxml::model::cost::chunk;
     // An allocation of a string or a list: nothing when it has no room at all.
     fn heap(capacity: usize, size: usize) -> u64 {
         if capacity == 0 { 0 } else { chunk(capacity.saturating_mul(size)) as u64 }
@@ -301,7 +301,7 @@ pub fn part_label(role: &'static str, name: &str) -> Arc<str> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use diacraft_sheetxml::model::cost::chunk;
+    use rdrawcraft_sheetxml::model::cost::chunk;
 
     fn string(text: &str, capacity: usize) -> String {
         let mut s = String::with_capacity(capacity);
@@ -357,10 +357,10 @@ mod tests {
     /// The structure of `doc`'s tree beyond the characters in it, for each item: what [`tree_bytes`] says less twice the text the parse reads (the strings may have grown by
     /// doubling), over the items the container counts. [`TREE_ITEM_BYTES`] is what no document makes more than.
     fn dearest_item(doc: &[u8]) -> (u64, u64, u64) {
-        let root = diacraft_opc::xml::parse(doc).unwrap();
+        let root = rdrawcraft_opc::xml::parse(doc).unwrap();
         let mut metrics = XmlMetrics::default();
         let bytes = metrics.note(&root);
-        let text = diacraft_opc::xml::parse_size(doc).text_bytes;
+        let text = rdrawcraft_opc::xml::parse_size(doc).text_bytes;
         let structure = bytes.saturating_sub(2 * text);
         (structure, metrics.items as u64, structure.div_ceil(metrics.items as u64))
     }
@@ -408,7 +408,7 @@ mod tests {
             dearest = dearest.max(per_item);
         }
         // The price is the dearest a tree can be: it was not far over the dearest here (322, the chains: 335 with the text counted once) when the container's lists grew by
-        // doubling. They grow by an eighth now (`diacraft_container::xml`: an element's list of children is made tight), so a tree costs about a third of it
+        // doubling. They grow by an eighth now (`rdrawcraft_container::xml`: an element's list of children is made tight), so a tree costs about a third of it
         // (110 an item at the dearest here) and the price is an upper bound with room: a bound that is over by that is retuned by the pool's own arithmetic, not by this test.
         assert!(
             dearest > 0 && dearest <= crate::cost::TREE_ITEM_BYTES,

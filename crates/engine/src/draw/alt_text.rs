@@ -1,7 +1,7 @@
 //! Alt text of a shape, a page and a master: the title and the description a screen reader speaks in place of the picture.
 //!
 //! **What is kept in cells.** The two texts are the `Value` cells of the rows `visAltText` (the title) and `visAltDescription` (the description) of the sheet's `User` section, as the public files
-//! hold them, and a read is [`diacraft_doc::alt_text::read`]: the sheet's own row, else its master shape's, else nothing. A page's and a shape's sheet are what they say; **a master's
+//! hold them, and a read is [`rdrawcraft_doc::alt_text::read`]: the sheet's own row, else its master shape's, else nothing. A page's and a shape's sheet are what they say; **a master's
 //! texts are those of its master shape** (the Edit Master Shape window's Alt Text section), and the master's page sheet is not read.
 //!
 //! **Project rules** (ours; the spec leaves them open, and `docs/editing-commands.md`, "Alt text and the accessibility check", lists them):
@@ -18,8 +18,8 @@
 //!
 //! **Hostile input.** A call checks every text before anything is written; the rows are written in one batch (all or nothing), through the document's own checks of names and sizes.
 
-use diacraft_doc::alt_text::{self, AltText, Where};
-use diacraft_doc::{
+use rdrawcraft_doc::alt_text::{self, AltText, Where};
+use rdrawcraft_doc::{
     Cell, CellAddr, CellEdit, CellWrite, Document, FormulaSlot, Lookup, Owner, Resolver, ShapeRef, SheetRef, Value, WriteOrigin, WriteOutcome,
 };
 
@@ -152,7 +152,7 @@ pub fn check_text(what: &str, text: &str) -> Result<(), Problem> {
 /// The cell `name` of the row `row` of the sheet's own `User` section, if the sheet has one of its own.
 fn own_cell<'a>(res: &Resolver<'a>, sheet: &SheetRef, row: &str, name: &str) -> Option<&'a Cell> {
     let local = res.sheet(sheet)?;
-    let addr = CellAddr::in_row(alt_text::SECTION, None, diacraft_doc::RowKey::name(row), name);
+    let addr = CellAddr::in_row(alt_text::SECTION, None, rdrawcraft_doc::RowKey::name(row), name);
     match res.lookup(local, &addr) {
         Lookup::Found(cell) => Some(cell),
         Lookup::Missing | Lookup::Deleted => None,
@@ -194,7 +194,7 @@ fn writes_for(
     out.push(write(alt_text::value_addr(row), cell));
     // A row made for the text holds an empty prompt beside it.
     if own_cell(res, sheet, row, alt_text::PROMPT_CELL).is_none() {
-        let prompt = CellAddr::in_row(alt_text::SECTION, None, diacraft_doc::RowKey::name(row), alt_text::PROMPT_CELL);
+        let prompt = CellAddr::in_row(alt_text::SECTION, None, rdrawcraft_doc::RowKey::name(row), alt_text::PROMPT_CELL);
         out.push(write(prompt, Cell::constant(Value::from_text(""))));
     }
     Ok(())
@@ -261,10 +261,10 @@ mod tests {
     #[test]
     fn a_part_is_cut_at_the_cap_and_says_how_long_the_whole_text_is() {
         let long = "x".repeat(MAX_TEXT_CHARS + 10);
-        let text = diacraft_doc::alt_text::Text { text: &long, from: Where::Own, formula: None, guarded: false };
+        let text = rdrawcraft_doc::alt_text::Text { text: &long, from: Where::Own, formula: None, guarded: false };
         let part = Part::of(&text);
         assert_eq!((part.text.chars().count(), part.length), (MAX_TEXT_CHARS, MAX_TEXT_CHARS + 10));
-        let short = diacraft_doc::alt_text::Text { text: "caf\u{e9}", from: Where::Master(3), formula: Some("Prop.Name"), guarded: true };
+        let short = rdrawcraft_doc::alt_text::Text { text: "caf\u{e9}", from: Where::Master(3), formula: Some("Prop.Name"), guarded: true };
         let part = Part::of(&short);
         assert_eq!(
             (part.text.as_str(), part.length, part.from, part.formula.as_deref(), part.protected),

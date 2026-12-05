@@ -6,9 +6,9 @@
 use std::cell::Cell as Counter;
 use std::sync::Arc;
 
-use diacraft_calc::{Budget, work};
-use diacraft_doc::{Cell, CellAddr, CellEdit, Document, Owner, RowKey, ShapeRef, SheetRef, TextPart, Value, WriteOrigin};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_calc::{Budget, work};
+use rdrawcraft_doc::{Cell, CellAddr, CellEdit, Document, Owner, RowKey, ShapeRef, SheetRef, TextPart, Value, WriteOrigin};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 use serde_json::{Value as Json, json};
 
 use super::tests::{field_text, pages_with_fields, written_width};
@@ -246,7 +246,7 @@ fn of_two_commits_only_the_one_that_reaches_a_page_is_handed_a_budget() {
     // Nothing reads the height of shape 3.
     let at = SheetRef::Shape(ShapeRef::top(Owner::Page(1), 0));
     doc.write_cell(&at, &CellAddr::direct("Height"), CellEdit::Value(Value::from_text("2")), WriteOrigin::Drawing).unwrap();
-    let height = diacraft_calc::Changes { cells: vec![(at, CellAddr::direct("Height"))], ..diacraft_calc::Changes::default() };
+    let height = rdrawcraft_calc::Changes { cells: vec![(at, CellAddr::direct("Height"))], ..rdrawcraft_calc::Changes::default() };
     let granted = granted_by(|| {
         commit(&mut doc, 1, &width).unwrap();
         commit(&mut doc, 1, &height).unwrap();

@@ -1,12 +1,12 @@
-# diacraft-mxfile
+# rdrawcraft-mxfile
 
-The reader of draw.io files for DiaCraft, named for the `mxfile` root element of those files (the design of the import and its plan are the project's; the contract is the draw.io specifications under `/`).
+The reader of draw.io files for RDrawCraft, named for the `mxfile` root element of those files (the design of the import and its plan are the project's; the contract is the draw.io specifications under `/`).
 It is a layer-3 crate, a file format beside `odg`, `vsdx` and `native`: it finds a drawing in a file, decodes its pages and reads them into the ShapeSheet model within budgets.
 It is import only, and **so far its pages, cells, style strings, labels, the model of shapes, connectors, text and data are built**: the sniff,
 the compressed page, the walk of a file to its pages, for each page its settings, its `defs` and its cells, repaired into a tree with their places on the page, the reader of a cell's style
 string, the reader of labels, and the model: the pages, layers, shapes, outlines, fill, groups, connectors, text and data of the drawing. What the tasks that follow make (pictures and inline
 stencils: PICTURES and STENCIL) is counted in a temporary class and not dropped without a word, and the engine opens these files as new
-drawings (`diacraft_engine::drawiofile`: it works every page out, routes the connectors in `Report::to_route` and words `Report::warnings` for the person).
+drawings (`rdrawcraft_engine::drawiofile`: it works every page out, routes the connectors in `Report::to_route` and words `Report::warnings` for the person).
 
 ## What it reads
 
@@ -17,7 +17,7 @@ drawings (`diacraft_engine::drawiofile`: it works every page out, routes the con
 * **By its bytes, never by its name** (`sniff`). A PNG signature is an image that may hold a drawing; otherwise the bytes are text
   (UTF-8 with or without a byte order mark, UTF-16, US-ASCII) and the name of the root decides: `mxfile` is a file of pages, `mxGraphModel` and `diagram` are one page with no
   wrapper, `svg` is an image that may hold a drawing, `mxlibrary` is a library of shapes. The sniff looks at no more than 64 KiB (a mark, a declaration, comments, a DOCTYPE, white
-  space) before the root's name, and claims nothing else, so a VSDX, an `.odg` or a `.diacraft` file (ZIP archives) is never read as a drawing.
+  space) before the root's name, and claims nothing else, so a VSDX, an `.odg` or a `.rdrawcraft` file (ZIP archives) is never read as a drawing.
 * **The pages**. An `mxfile` is walked **one `diagram` at a time** through the container's stream of the root's children, so that what is held is one page's tree and
   not the file's. A page is named by its `name`, or `Page-N` for its place; a name is cut to 255 characters, has its control characters made spaces and is made unique
   (`A`, `A (2)`, `A (3)`). A page with no id takes its place (from 0) as its id, and one that repeats an earlier id is counted. Children of `mxfile` that are not pages are counted and
@@ -50,7 +50,7 @@ drawings (`diacraft_engine::drawiofile`: it works every page out, routes the con
 * **The model** (`model`, below).
 * **Labels** (`html`, S-R24 to S-R27). `read_html` reads a label whose cell has `html=1`, and `read_plain` one that has not, into a `Label`: its
   paragraphs, each with the alignment its block says and its runs (text, and a `RunFmt` that says only what the label's markup says: bold, italic, underline, strike, sub or
-  super, a family, a size in px, a colour), and the first link it holds when it is `http:`, `https:`, `mailto:` or a page link. **DiaCraft never renders HTML**: the tokenizer is the
+  super, a family, a size in px, a colour), and the first link it holds when it is `http:`, `https:`, `mailto:` or a page link. **RDrawCraft never renders HTML**: the tokenizer is the
   crate's own (adapted from WordCraft's, `docs/provenance.md`), and what the table of S-R25 does not name keeps only its text. `b` `i` `u` `s` `sub` `sup` `font` `span` `a` give
   a format; `div` `p` `h1` to `h6` `li` `tr` `blockquote` `pre` end the paragraph; `br` is a line break (U+2028) in it; a list item starts with "• " or "1. "; a table row is a
   paragraph with a tab between its cells; `style` is read for `font-family`, `font-size`, `color`, `font-weight`, `font-style`, `text-decoration` and `text-align`. `script`,
@@ -122,7 +122,7 @@ drawing; the second, children first, makes each vertex a `Shape` that holds its 
 ## Connectors (`model/edges`)
 
 The connectors of a page are made **before its shapes** (`Builder::make_edges`), each as a one-dimensional shape that the engine edits like one it made itself: the frame cells, the glue formulas and
-the `User` row `DiaCraftRoute` of `connector.add` (a test compares them with its own), `ObjType` 2 and `GlueType` 2, **`FillPattern` 0** (No Fill, as every connector DiaCraft makes has, the owner's ruling of 2026-11-26: a file gives a connector no fill), and `Connect` rows for the page, the begin's before the end's in the order of the connectors.
+the `User` row `RDrawCraftRoute` of `connector.add` (a test compares them with its own), `ObjType` 2 and `GlueType` 2, **`FillPattern` 0** (No Fill, as every connector RDrawCraft makes has, the owner's ruling of 2026-11-26: a file gives a connector no fill), and `Connect` rows for the page, the begin's before the end's in the order of the connectors.
 
 * **The ends** (`ends`, `perimeter`). A **floating** end (no `exitX` and `exitY`) lies where the line from its shape's centre toward the next point of the route (the first waypoint for
   the source, the last for the target, else the other end) crosses the shape's outline (the box, an ellipse, or the polygon M-GEO builds, its arcs flattened to sixteen steps; carried through the shape's
@@ -151,14 +151,14 @@ waypoints, the child's position is measured between the terminal faces. A genera
 
 ## Text and data (`model/text`, `model/data`)
 
-After a shape's data, its label is written as its text (`model/text`). The label is read by [`html`](src/html/mod.rs) (plain, or HTML when the style says `html=1`; DiaCraft never renders it) into paragraphs of runs.
+After a shape's data, its label is written as its text (`model/text`). The label is read by [`html`](src/html/mod.rs) (plain, or HTML when the style says `html=1`; RDrawCraft never renders it) into paragraphs of runs.
 
 * **The text** is the label's characters, a line feed between paragraphs (it ends a paragraph, and is in the run before it) and the soft break U+2028 inside them. **A run's format is a `Character` row**:
   row 0 is the look the cell's style gives (`Font` the first family, `Size` 0.01 inch to the px shown in `PT`, `Style` bold 1, italic 2 and underline 4, `Strikethru`, `Color`, and
   `ColorTrans` from `textOpacity` and `opacity`; a style with no family has `Arial,Helvetica`, a size is held to 1 to 500 px, and a text colour that is none is black), and each other format that a run
   has (bold, a `font` face, size or colour, `sub` and `sup`, a `style` attribute) is a row of its own, numbered in the order the formats first come and holding every cell, since a row of 1 or more
-  inherits nothing. Runs of one format share a row. **A paragraph's alignment and direction are a `Paragraph` row** (`HorzAlign`, and `Flags` 1 for `textDirection=rtl`), row 0 the cell's own. The direction is the cell's, so every row of a label has it; `HorzAlign` is what the style or the paragraph says in either direction (a program that mirrors a right-to-left paragraph, as DiaCraft does, draws left on the right: open, gap F56). A `cp` or a `pp` stands where the row changes; a text with
-  one row of each kind has none, and one that has a marker has one before its first characters. **A row of `IX` 1 or more, of `Character` or of `Paragraph`, also states every cell the root states for its section** (`diacraft_doc::root_text`), as the rows the engine and the `.odg`
+  inherits nothing. Runs of one format share a row. **A paragraph's alignment and direction are a `Paragraph` row** (`HorzAlign`, and `Flags` 1 for `textDirection=rtl`), row 0 the cell's own. The direction is the cell's, so every row of a label has it; `HorzAlign` is what the style or the paragraph says in either direction (a program that mirrors a right-to-left paragraph, as RDrawCraft does, draws left on the right: open, gap F56). A `cp` or a `pp` stands where the row changes; a text with
+  one row of each kind has none, and one that has a marker has one before its first characters. **A row of `IX` 1 or more, of `Character` or of `Paragraph`, also states every cell the root states for its section** (`rdrawcraft_doc::root_text`), as the rows the engine and the `.odg`
   reader make hold every cell, so that a program that reads a saved file finds no cell missing. At most 65,536 rows of a kind are named: runs past them take the row before, counted in
   `drawio_label_format_dropped`.
 * **The text block**: the margins (always written: the root style has 4 points), `VerticalAlign`, `TextBkgnd` for a shape's `labelBackgroundColor`, `HideText` for `noLabel`, and, for
@@ -263,7 +263,7 @@ of 320,000 layers, each refused in words at 1 GiB with the child at 1.4 GB), `te
 placeholders under a chain of 190 containers, a label of 1,001 placeholders, a million percent signs, a value of 900,000 bytes named twenty times, a wrapper of 320,000 properties and one of 320,001, 3,000 names that make one
 row name, labels of 120,000 runs and 30,000 paragraphs, 65,536 formats, 12,000 links and a thousand page counts that wait for the last page, names alike in all but their last bytes, and a child under `ulimit -v 3000000`
 for three pages each read or refused in words) and `page_fuzz.rs`, the law of the target `mxfile_page`. The cases have `#[ignore]`d twins that time the same inputs beside a yardstick
-(`cargo test -p diacraft-mxfile -- --ignored`). The inputs are built in code by `diacraft_testkit::mxfile`; no file made by another program is read and none is committed. `fuzz/` is the
+(`cargo test -p rdrawcraft-mxfile -- --ignored`). The inputs are built in code by `rdrawcraft_testkit::mxfile`; no file made by another program is read and none is committed. `fuzz/` is the
 cargo-fuzz crate of the targets `mxfile_decode`, `mxfile_read`, `mxfile_style`, `mxfile_label` and `mxfile_page`, whose laws (`fuzz/src/lib.rs`, `fuzz/src/read.rs`, `fuzz/src/style.rs`, `fuzz/src/label.rs` and `fuzz/src/page.rs`) the tests include and hold a seed corpus and random bytes to. `style_hostile.rs` counts the hostile styles (32 MiB of `;`, 200,000 named styles, a million keys, a million cells of
 one style, numbers that are NaN, infinite or huge, degenerate colours) and has timed twins beside a yardstick; `style_props.rs` holds the property that a style resolved in one pass equals its pieces applied by hand.
 

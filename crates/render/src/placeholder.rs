@@ -1,4 +1,4 @@
-//! The placeholder of an object DiaCraft cannot draw.
+//! The placeholder of an object RDrawCraft cannot draw.
 //!
 //! A reader that finds an object it cannot draw (a table, an embedded object, a 3-D scene, a dimension line, ...) and has no picture of it makes a `Foreign`
 //! shape on its frame with **no picture** and a `User` row `ODFObject` whose `Value` says in words what the object is. Such a shape is drawn here, as **its
@@ -17,9 +17,9 @@
 
 use std::sync::Arc;
 
-use diacraft_color::Rgba;
-use diacraft_doc::{CellAddr, RowKey, ShapeType};
-use diacraft_text::{BlockFormat, CharFormat, ParaFormat, Run};
+use rdrawcraft_color::Rgba;
+use rdrawcraft_doc::{CellAddr, RowKey, ShapeType};
+use rdrawcraft_text::{BlockFormat, CharFormat, ParaFormat, Run};
 use kurbo::{Affine, Rect, Shape as _};
 
 use crate::frame::{Flips, Frame, ShapeCtx};

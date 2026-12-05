@@ -27,7 +27,7 @@
 //!
 //! The members of a turned or flipped group are refused, as they are by every command that carries a place of the page into a group's frame.
 
-use diacraft_doc::{CellAddr, Document, FormulaSlot, ShapeRef, SheetRef};
+use rdrawcraft_doc::{CellAddr, Document, FormulaSlot, ShapeRef, SheetRef};
 
 use super::arrange::{Rect, SAME_PLACE, Write, apply, joint_box, outermost, plan_line, refuse_turned_groups, targets};
 use super::group::MAX_GROUP_DEPTH;

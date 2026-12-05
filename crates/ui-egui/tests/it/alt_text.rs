@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
-use diacraft_engine::Session;
-use diacraft_engine::doc::{Master, Section, Shape, ShapeList, Sheet, alt_text};
-use diacraft_ui_egui::DiacraftApp;
-use diacraft_ui_egui::render_worker::bundled_drawer;
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::doc::{Master, Section, Shape, ShapeList, Sheet, alt_text};
+use rdrawcraft_ui_egui::RdrawcraftApp;
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
 use egui::accesskit::Role;
 use egui::{Event, Key, Modifiers, Pos2, Rect};
 use egui_kittest::kittest::{By, NodeT, Queryable};
@@ -107,7 +107,7 @@ fn instance_window() -> (Window, u32) {
     let id = u32::try_from(dropped["id"].as_u64().unwrap()).unwrap();
     session
         .edit("test: an instance", |d| {
-            let found = d.find_shape(diacraft_engine::doc::Owner::Page(1), id).unwrap();
+            let found = d.find_shape(rdrawcraft_engine::doc::Owner::Page(1), id).unwrap();
             let page = Arc::make_mut(d.pages.get_mut(0).unwrap());
             let shape = Arc::make_mut(page.shapes.get_mut(usize::try_from(found.path[0]).unwrap()).unwrap());
             shape.master = Some(7);
@@ -115,7 +115,7 @@ fn instance_window() -> (Window, u32) {
             Ok(())
         })
         .unwrap();
-    let mut w = fast_window(DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [1280.0, 900.0]);
+    let mut w = fast_window(RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [1280.0, 900.0]);
     w.rest();
     run_command(&mut w, "view.zoom", json!({"percent": 100}));
     run_command(&mut w, "edit.select", json!({"ids": [id]}));
@@ -509,8 +509,8 @@ fn a_shape_on_a_locked_layer_has_quiet_boxes_and_a_refusal_in_the_engines_words(
 /// The shape's title, read from the document and not through the command (a command on a locked layer is refused even to read).
 fn alt_of_locked(w: &mut Window, id: u32) -> String {
     let doc = w.state().session().document().unwrap();
-    let found = doc.find_shape(diacraft_engine::doc::Owner::Page(1), id).unwrap();
-    alt_text::read_in(doc, &diacraft_engine::doc::SheetRef::Shape(found)).title.text.to_owned()
+    let found = doc.find_shape(rdrawcraft_engine::doc::Owner::Page(1), id).unwrap();
+    alt_text::read_in(doc, &rdrawcraft_engine::doc::SheetRef::Shape(found)).title.text.to_owned()
 }
 
 /// With nothing selected, or a selection on another page, the boxes are quiet and say to select a shape.

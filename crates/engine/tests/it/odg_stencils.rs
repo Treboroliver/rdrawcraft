@@ -2,9 +2,9 @@
 //! (the twenty masters of were refused by a gate until a later change). A save that only returns Ok proves nothing about the shape: the file is opened
 //! again and the shape is compared with the session's by what it draws and where it connects.
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 #[allow(unused_imports)] // `Session` was used by the helpers that moved to the support file; a test added here may use it
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value, json};
 
 use crate::odg_build::{Dir, content_of, id_of, open_drawing};
@@ -22,7 +22,7 @@ use crate::stencils2_support::{PIXEL_SLACK, assert_reads_back_as_made, assert_re
 fn each_of_the_fifty_masters_is_saved_reads_back_as_the_session_had_it_and_saves_again_as_no_edit() {
     let mut count = 0;
     let mut approximated = Vec::new();
-    for stencil in diacraft_engine::stencil::stencils().iter().take(7) {
+    for stencil in rdrawcraft_engine::stencil::stencils().iter().take(7) {
         for master in stencil.masters() {
             count += 1;
             let key = format!("{}/{}", stencil.id, master.id);
@@ -38,7 +38,7 @@ fn each_of_the_fifty_masters_is_saved_reads_back_as_the_session_had_it_and_saves
             assert_eq!(saved["edited"], true, "{key}");
             let said: Vec<&str> = saved["warnings"].as_array().unwrap().iter().filter_map(Value::as_str).collect();
             if !said.is_empty() {
-                // A position's text shows two fields, which a save in place writes as the text they show, and says so (the fields stay Shape Data in DiaCraft's data).
+                // A position's text shows two fields, which a save in place writes as the text they show, and says so (the fields stay Shape Data in RDrawCraft's data).
                 let fields = key.starts_with("orgchart/") && said.len() == 1 && said[0].contains("new fields written as the text they show");
                 assert!(fields || (said.len() == 1 && said[0].contains("outline that is written as a rectangle")), "{key}: {said:?}");
                 if !fields {
@@ -57,7 +57,7 @@ fn each_of_the_fifty_masters_is_saved_reads_back_as_the_session_had_it_and_saves
     assert_eq!(count, 58, "fifty-eight masters in seven stencils");
     // Every master's outline is written as the path it draws: the arcs of the rounded and curved ones as `A` and `W`, and a part that is not filled or not stroked in a set
     // of its own. Before it, thirteen of Basic Flowchart's masters and two of Gane-Sarson's (Process, with rounded corners, and Data Store, an open path) were written as a rectangle
-    // for other programs, with a note, and carried exactly by DiaCraft's extension.
+    // for other programs, with a note, and carried exactly by RDrawCraft's extension.
     assert!(approximated.is_empty(), "the masters written as a rectangle for other programs: {approximated:?}");
 }
 
@@ -102,16 +102,16 @@ fn number(doc: &Document, page: usize, at: usize, cell: &str) -> f64 {
         .unwrap()
         .sheet
         .cell(cell)
-        .and_then(|c| c.value.as_ref().and_then(diacraft_doc::Value::number))
+        .and_then(|c| c.value.as_ref().and_then(rdrawcraft_doc::Value::number))
         .unwrap_or(f64::NAN)
 }
 
 /// The number a shape's cell reads, through its master and its styles.
 fn shown(doc: &Document, page: usize, at: usize, cell: &str) -> f64 {
     let page_id = doc.pages.get(page).unwrap().id;
-    let shape = doc.find_shape(diacraft_doc::Owner::Page(page_id), id_at(doc, page, at)).unwrap();
-    let found = diacraft_doc::Resolver::new(doc).resolve(&diacraft_doc::SheetRef::Shape(shape), &diacraft_doc::CellAddr::direct(cell)).unwrap();
-    found.value.cell.and_then(|c| c.value.as_ref().and_then(diacraft_doc::Value::number)).unwrap_or(f64::NAN)
+    let shape = doc.find_shape(rdrawcraft_doc::Owner::Page(page_id), id_at(doc, page, at)).unwrap();
+    let found = rdrawcraft_doc::Resolver::new(doc).resolve(&rdrawcraft_doc::SheetRef::Shape(shape), &rdrawcraft_doc::CellAddr::direct(cell)).unwrap();
+    found.value.cell.and_then(|c| c.value.as_ref().and_then(rdrawcraft_doc::Value::number)).unwrap_or(f64::NAN)
 }
 
 /// A Data Flow is a connector with an arrowhead at its end and a label. Glued between two shapes and given a label, it is saved, and read back it holds
@@ -138,7 +138,7 @@ fn a_data_flow_between_two_shapes_with_a_label_keeps_its_arrow_its_label_and_its
     assert_eq!(shown(read, 0, 4, "EndArrow"), before, "the end arrow");
     assert!(number(read, 0, 4, "EndArrow").is_nan(), "the instance holds no end of its own");
     let text = |d: &Document, at: usize| {
-        diacraft_engine::draw::text_view(d, d.pages.get(0).unwrap().id, id_at(d, 0, at)).map(|v| v.chars).unwrap_or_default()
+        rdrawcraft_engine::draw::text_view(d, d.pages.get(0).unwrap().id, id_at(d, 0, at)).map(|v| v.chars).unwrap_or_default()
     };
     assert_eq!(text(made, 4), "Order data");
     assert_eq!(text(read, 4), "Order data", "the label");
@@ -152,7 +152,7 @@ fn a_data_flow_between_two_shapes_with_a_label_keeps_its_arrow_its_label_and_its
 /// edited), is saved each time, read back as the session has it, and saved again as no edit.
 #[test]
 fn each_of_the_fifty_masters_is_edited_before_and_after_its_first_save_and_still_reads_back_as_the_session_has_it() {
-    for stencil in diacraft_engine::stencil::stencils().iter().take(7) {
+    for stencil in rdrawcraft_engine::stencil::stencils().iter().take(7) {
         for master in stencil.masters() {
             let key = format!("{}/{}", stencil.id, master.id);
             let dir = Dir::new();
@@ -166,7 +166,7 @@ fn each_of_the_fifty_masters_is_edited_before_and_after_its_first_save_and_still
             run(&mut s, "shape.move", json!({ "ids": [id], "dx": 1.5, "dy": 0.5 }));
             if master.id != "gane-sarson.data-flow" {
                 let doc = s.document().unwrap().clone();
-                let frame = diacraft_engine::draw::shape_frame(&doc, doc.pages.get(0).unwrap().id, u32::try_from(id).unwrap()).unwrap();
+                let frame = rdrawcraft_engine::draw::shape_frame(&doc, doc.pages.get(0).unwrap().id, u32::try_from(id).unwrap()).unwrap();
                 let (w, h) = (frame.width * 1.25, frame.height * 0.75);
                 run(&mut s, "shape.resize", json!({ "id": id, "x": frame.pin_x - w / 2.0, "y": frame.pin_y - h / 2.0, "width": w, "height": h }));
             }
@@ -220,7 +220,7 @@ fn a_labeled_data_flow_rerouted_after_its_first_save_is_carried_and_keeps_its_la
             .unwrap()
             .shapes
             .iter()
-            .filter_map(|x| diacraft_engine::draw::text_view(d, d.pages.get(0).unwrap().id, x.id).map(|v| v.chars))
+            .filter_map(|x| rdrawcraft_engine::draw::text_view(d, d.pages.get(0).unwrap().id, x.id).map(|v| v.chars))
             .find(|t| t == "Order data")
     };
     assert_eq!(text(made).as_deref(), Some("Order data"));

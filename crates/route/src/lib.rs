@@ -1,8 +1,8 @@
 //! Right-angle connector routing: a route round boxes, kept off other connectors, within a work budget.
 //!
 //! The crate takes boxes, the legs of other connectors, two ends and settings in `f64` (x right, y up) and gives the corners of a route. It knows nothing of a
-//! document: no ShapeSheet, no DiaCraft type, no threads, no clock, no dependency. The engine decides which shapes are [`Obstacle`]s and what the cells say; this crate
-//! finds the route. The names say nothing of DiaCraft so that the crate can be carved into craft-libs for the other Craft apps' connectors.
+//! document: no ShapeSheet, no RDrawCraft type, no threads, no clock, no dependency. The engine decides which shapes are [`Obstacle`]s and what the cells say; this crate
+//! finds the route. The names say nothing of RDrawCraft so that the crate can be carved into craft-libs for the other Craft apps' connectors.
 //!
 //! **The algorithm** is ours, from the published one: Wybrow, Marriott and Stuckey, *Orthogonal Connector Routing*, Graph Drawing 2009 (LNCS 5849). The graph is the
 //! Hanan grid of the routing area: an upright line at the left and the right edge of each obstacle grown by the clearance, a level line at its bottom and its top, a

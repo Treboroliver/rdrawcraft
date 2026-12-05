@@ -9,7 +9,7 @@
 
 use egui::{Align2, CursorIcon, Frame, PointerButton, Rect, Sense, Ui, vec2};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::state::CanvasReport;
 use crate::theme::{self, Tokens, size};
 
@@ -34,7 +34,7 @@ struct Where {
     page: u32,
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     pub(crate) fn canvas(&mut self, ui: &mut Ui, t: Tokens) {
         let frame = Frame::new().fill(t.canvas_fill);
         egui::CentralPanel::default().frame(frame).show(ui, |ui| {
@@ -198,7 +198,7 @@ impl DiacraftApp {
         Some((view, area))
     }
 
-    /// Where the page on view is on the screen as the frame after this one draws it, in points: `[left, top, width, height]` (see [`DiacraftApp::shown_view`]).
+    /// Where the page on view is on the screen as the frame after this one draws it, in points: `[left, top, width, height]` (see [`RdrawcraftApp::shown_view`]).
     pub fn shown_page_rect(&self) -> Option<[f32; 4]> {
         let (view, area) = self.shown_view()?;
         let page = self.ui.page?;
@@ -215,7 +215,7 @@ impl DiacraftApp {
     }
 
     /// The screen point of the point `p` of the current page, in inches, as the last frame drew the view: the other way from
-    /// [`DiacraftApp::page_point_at`].
+    /// [`RdrawcraftApp::page_point_at`].
     pub fn screen_point_at(&self, p: (f64, f64)) -> Option<egui::Pos2> {
         let area = self.ui.canvas_rect?;
         let view = self.ui.views.get(&self.ui.page?)?;

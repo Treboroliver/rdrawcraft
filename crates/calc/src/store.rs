@@ -4,8 +4,8 @@
 //! A reading is total: any text reads as something, and a text
 //! that is not what its unit says is kept as text.
 
-use diacraft_formula::{Currency, currency_by_code};
-use diacraft_units::{Measure, Quantity, Unit, parse_unit};
+use rdrawcraft_formula::{Currency, currency_by_code};
+use rdrawcraft_units::{Measure, Quantity, Unit, parse_unit};
 use jiff::Span;
 use jiff::civil::{Date, DateTime, Time};
 
@@ -122,7 +122,7 @@ pub fn encode(value: &Value) -> Option<Encoded> {
 /// A number as `V` holds it: the shortest text that reads back as the same number, and `1.#INF` past a double. A negative zero is a zero.
 pub fn number_text(x: f64) -> String {
     let x = if x == 0.0 { 0.0 } else { x };
-    diacraft_doc::Value::from_number(x).map_or_else(|| "0".to_owned(), |v| v.text().to_owned())
+    rdrawcraft_doc::Value::from_number(x).map_or_else(|| "0".to_owned(), |v| v.text().to_owned())
 }
 
 /// The day the serial 0 is: 30 December 1899.

@@ -4,25 +4,25 @@
 //! `meta.xml`'s fields, `settings.xml`, the roots of the parts, `mimetype`, the manifest's rows and the entries no field reads. A model made from a file holds them **as the file had
 //! them when it was read**.
 //!
-//! **Why it has to follow the file.** A splice save writes into the package things of its own: DiaCraft's `meta:generator`, the thumbnail, and the rows that name what it adds. The
+//! **Why it has to follow the file.** A splice save writes into the package things of its own: RDrawCraft's `meta:generator`, the thumbnail, and the rows that name what it adds. The
 //! session's model is not the file's reading of itself, and it cannot be made to follow at the save: every earlier version of the drawing that the history keeps holds the data as it
 //! was, so an undo would bring the old data back, and a read of the whole file after every save would cost what the save does again. So **the data follows the file where a model
 //! writer needs it**: [`read_package_data`] reads the file a drawing stands on, as it is now (the one it was opened from, or the one the last save wrote), and [`PackageData::put`]
-//! puts that on the model that is to be written (the `.diacraft` save, and the VSDX save across the formats), whatever version of the drawing that model is. The drawing is the
+//! puts that on the model that is to be written (the `.rdrawcraft` save, and the VSDX save across the formats), whatever version of the drawing that model is. The drawing is the
 //! model's; the package is the file's.
 //!
 //! **The document's named data goes with it**: the named definitions, the layer set, the style elements that are no style sheet, the font table and what the
 //! document's containers hold that no field reads. A splice save writes into `styles.xml` and `content.xml` a `draw:marker` for each line end it writes, the page layouts and master
 //! pages it makes, the automatic styles of the shapes and the text it writes and a `style:font-face` for a font a text names, and the layer set of a page it adds; the model holds all
-//! of it as the file had it when it was read, and so would a `.diacraft` written after the save. The splice writer never writes the children of a container that no field reads
+//! of it as the file had it when it was read, and so would a `.rdrawcraft` written after the save. The splice writer never writes the children of a container that no field reads
 //! (`office:scripts` and the like), and a namespace it declares anew is on the roots (`roots` follows the file too): they follow all the same, as the file is what they are.
 //!
-//! **What a save writes of its own, and so what the file says that the drawing does not.** Of `meta.xml` only `meta:generator`: it says DiaCraft wrote the file (`DiaCraft/` and the
-//! crate's version), and it is the save's own and no part of the drawing, so a `.diacraft` made after a save carries DiaCraft's and no longer the producer's. **A save writes no
+//! **What a save writes of its own, and so what the file says that the drawing does not.** Of `meta.xml` only `meta:generator`: it says RDrawCraft wrote the file (`RDrawCraft/` and the
+//! crate's version), and it is the save's own and no part of the drawing, so a `.rdrawcraft` made after a save carries RDrawCraft's and no longer the producer's. **A save writes no
 //! other field of `meta.xml`**: the creation and modification dates, the editing cycles and duration, the statistics, the title and the user-defined fields keep their bytes
 //! And so the modification date is **not** renewed by a save (a program that is to renew it does it in the properties of the model, which a save then
 //! refuses to change until the writer writes them). The thumbnail is the save's own too (the picture of the first page as it is now). The rows the save adds are the file's: a row for
-//! the thumbnail where the file had none, and for DiaCraft's own document file.
+//! the thumbnail where the file had none, and for RDrawCraft's own document file.
 //!
 //! **Cost.** [`read_package_data`] is a read of the file, whole: a drawing's pages cost as they do at an open, and the package's entries as many bytes as the file inflates to; what is
 //! taken is a few lists of shared pointers, and the model of the read is let go of at once. [`PackageData::put`] keeps the allocation of an entry that is the same bytes (compared,
@@ -31,7 +31,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_doc::{Definition, DocProps, Document, FaceName, Kept, KeptStyle, Part, Passthrough, RawAttrs, RawElement, SharedVec};
+use rdrawcraft_doc::{Definition, DocProps, Document, FaceName, Kept, KeptStyle, Part, Passthrough, RawAttrs, RawElement, SharedVec};
 
 use crate::error::OdgError;
 use crate::limits::Limits;
@@ -118,7 +118,7 @@ impl PackageData {
         odf.styles.clone_from(&self.styles);
         odf.kept.clone_from(&self.kept);
         // The font table is the file's, and **the faces the session added since are kept**: a text formatted in a font the file does not declare adds a face to the table
-        // (an edit of the drawing, which a splice save writes as a declaration beside the style that names it), and the model of a `.diacraft` must hold it though no save has
+        // (an edit of the drawing, which a splice save writes as a declaration beside the style that names it), and the model of a `.rdrawcraft` must hold it though no save has
         // written it yet. The file's faces come first, as the file declares them.
         let held: std::collections::HashSet<&str> = self.fonts.iter().map(|face| &*face.name_u).collect();
         let added: Vec<FaceName> = doc.fonts.iter().filter(|face| !held.contains(&*face.name_u)).cloned().collect();

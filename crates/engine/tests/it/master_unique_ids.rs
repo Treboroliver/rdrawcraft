@@ -1,15 +1,15 @@
 //! The reference app keeps only the first three groups of a master's `UniqueID` (it puts a value of its own in the last two on load) and keeps `BaseID` as written. The
-//! masters of a stencil that differ in their last two groups only were one master there: every drop from a DiaCraft stencil gave the first master dropped, and a paste between two DiaCraft
-//! drawings gave the destination's master of that place. So **the first three groups of the `UniqueID` DiaCraft writes tell every master apart** (a hash of the master's identity and what it
+//! masters of a stencil that differ in their last two groups only were one master there: every drop from a RDrawCraft stencil gave the first master dropped, and a paste between two RDrawCraft
+//! drawings gave the destination's master of that place. So **the first three groups of the `UniqueID` RDrawCraft writes tell every master apart** (a hash of the master's identity and what it
 //! holds), `BaseID` stays the master's fixed identity, and a master a file already had keeps both as the file had them. These tests read the XML a save writes.
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use diacraft_engine::Session;
-use diacraft_engine::stencil::{ensure_master, stencils};
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::stencil::{ensure_master, stencils};
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
 use serde_json::json;
 
 use crate::stencil_open::{CT_STENCIL, Dir, box_cells};
@@ -148,7 +148,7 @@ fn the_same_built_in_master_in_two_new_drawings_has_the_same_unique_id_and_base_
     assert_ne!(a[0].unique, a[0].base);
 }
 
-/// A file another program wrote, whose two masters have one first three groups (as the reference app writes them after it has read a file of DiaCraft's).
+/// A file another program wrote, whose two masters have one first three groups (as the reference app writes them after it has read a file of RDrawCraft's).
 fn foreign() -> Vec<u8> {
     let sheet = |w: f64| shape(5, &box_cells(w, 1.0));
     VsdxBuilder::new()
@@ -175,7 +175,7 @@ fn a_file_from_another_program_keeps_every_master_id_it_had_when_saved_unedited_
     let mut as_copy = Session::new();
     run(&mut as_copy, "file.open", json!({ "path": dir.write("foreign.vsdx", &foreign()) }));
     assert_eq!(rows(&saved(&mut as_copy, &dir, "copy.vsdx")), first, "a Save As of the drawing as it was");
-    // Saved over its own file (spliced into it): unedited, after a move, and after a drop that adds a master of DiaCraft's.
+    // Saved over its own file (spliced into it): unedited, after a move, and after a drop that adds a master of RDrawCraft's.
     let path = dir.write("own.vsdx", &foreign());
     let mut s = Session::new();
     run(&mut s, "file.open", json!({ "path": path }));
@@ -289,7 +289,7 @@ const PROCESS: &str = "{D1AC0002-0000-4000-8000-000000000001}";
 const ELLIPSE: &str = "{D1AC0001-0000-4000-8000-000000000003}";
 
 /// A file as 0.2.3 wrote one (and the first builds of 0.2.4): the built-in masters' `UniqueID` is their `BaseID`'s text, whose first three groups the VSDX application takes for one. After the three of
-/// DiaCraft's, three masters that are not: one that has passed through that application (its last two groups are its own), one that holds a built-in text as its `UniqueID` and another `BaseID`, and one
+/// RDrawCraft's, three masters that are not: one that has passed through that application (its last two groups are its own), one that holds a built-in text as its `UniqueID` and another `BaseID`, and one
 /// of another program. The page holds one instance of the first master. Built by hand: a save of this build would repair it.
 fn old_form_file(stencil: bool) -> Vec<u8> {
     let rows: [(&str, &str, &str); 6] = [
@@ -382,13 +382,13 @@ fn a_save_as_of_the_file_of_0_2_3_to_a_vsdx_a_vssx_and_a_vstx_repairs_them_too()
 }
 
 #[test]
-fn the_model_writer_repairs_a_drawing_of_0_2_3_that_went_through_dot_diacraft_and_one_made_in_memory() {
+fn the_model_writer_repairs_a_drawing_of_0_2_3_that_went_through_dot_rdrawcraft_and_one_made_in_memory() {
     let dir = Dir::new();
     let old = rows(&old_form_file(false));
     for name in ["model.vsdx", "model.vssx"] {
         let mut s = Session::new();
         run(&mut s, "file.open", json!({ "path": dir.write("from.vsdx", &old_form_file(false)) }));
-        run(&mut s, "file.save_as", json!({ "path": dir.path("mid.diacraft") }));
+        run(&mut s, "file.save_as", json!({ "path": dir.path("mid.rdrawcraft") }));
         assert_repaired(name, &rows(&saved(&mut s, &dir, name)), &old);
     }
     // A drawing a session holds in the old form (its masters as 0.2.3 made them) and saves for the first time.

@@ -15,7 +15,7 @@ use crate::editing::{drag_tile_to, edit_window_with, frame_of, key, key_without_
 use crate::fixture;
 use crate::saving::{ctrl, ctrl_shift};
 use crate::support::{Rest, TempDir, Window, click, commands, press, run_command};
-use diacraft_ui_egui::{FilePicker, SavePicker};
+use rdrawcraft_ui_egui::{FilePicker, SavePicker};
 
 fn save_picker(answer: PathBuf) -> SavePicker {
     Arc::new(move |_| Some(answer.clone()))
@@ -56,11 +56,11 @@ fn shown(w: &Window) -> (bool, bool, bool, bool) {
 /// A new drawing's settings.
 const NEW: (bool, bool, bool, bool) = (true, true, true, false);
 
-/// Test 1 of the brief: a new drawing saved as `.diacraft` comes back with the grid and the rulers on, as it showed them before the save (the concern 1).
+/// Test 1 of the brief: a new drawing saved as `.rdrawcraft` comes back with the grid and the rulers on, as it showed them before the save (the concern 1).
 #[test]
-fn a_new_drawing_saved_as_diacraft_reopens_with_the_grid_and_the_rulers_on() {
+fn a_new_drawing_saved_as_rdrawcraft_reopens_with_the_grid_and_the_rulers_on() {
     let dir = TempDir::new("winsave-new");
-    let target = dir.file("new.diacraft");
+    let target = dir.file("new.rdrawcraft");
     let mut w = new_window(target.clone());
     assert_eq!(shown(&w), NEW);
     key(&mut w, Key::S, ctrl_shift());
@@ -69,12 +69,12 @@ fn a_new_drawing_saved_as_diacraft_reopens_with_the_grid_and_the_rulers_on() {
     assert_eq!(shown(&again), NEW, "the grid and the rulers on, as before the save");
 }
 
-/// Test 2 of the brief: the grid turned off by its box is off again in a window that opens the saved file, as `.diacraft` and as VSDX; the box turned is an edit of the
+/// Test 2 of the brief: the grid turned off by its box is off again in a window that opens the saved file, as `.rdrawcraft` and as VSDX; the box turned is an edit of the
 /// drawing (the title's star, and closing asks) and no undo step (Ctrl+Z leaves it).
 #[test]
 fn the_grid_turned_off_is_off_again_after_a_save_and_a_reopen() {
     let dir = TempDir::new("winsave-off");
-    for name in ["off.diacraft", "off.vsdx"] {
+    for name in ["off.rdrawcraft", "off.vsdx"] {
         let target = dir.file(name);
         let mut w = new_window(target.clone());
         run_command(&mut w, "window.tab", json!({"tab": "View"}));
@@ -88,7 +88,7 @@ fn the_grid_turned_off_is_off_again_after_a_save_and_a_reopen() {
         assert_eq!(shown(&again), (false, true, true, false), "{name}: the grid is off again");
     }
     // A box turned is no undo step: Ctrl+Z has nothing to undo and leaves it where it was turned, and the drawing stays changed.
-    let mut w = new_window(dir.file("undo.diacraft"));
+    let mut w = new_window(dir.file("undo.rdrawcraft"));
     run_command(&mut w, "view.rulers", json!({"on": false}));
     assert_eq!(shown(&w), (true, false, true, false));
     key(&mut w, Key::Z, ctrl());
@@ -103,7 +103,7 @@ fn the_grid_turned_off_is_off_again_after_a_save_and_a_reopen() {
 #[test]
 fn ctrl_z_after_a_box_and_a_move_undoes_only_the_move() {
     let dir = TempDir::new("winsave-undo");
-    let mut w = new_window(dir.file("x.diacraft"));
+    let mut w = new_window(dir.file("x.rdrawcraft"));
     drag_tile_to(&mut w, "Rectangle", 4.0, 4.0);
     let id = shape_ids(&w)[0];
     let dropped = frame_of(&w, id);
@@ -135,9 +135,9 @@ fn ctrl_z_after_a_box_and_a_move_undoes_only_the_move() {
 #[test]
 fn a_box_turned_marks_the_drawing_unsaved_and_the_close_asks() {
     let dir = TempDir::new("winsave-close");
-    let target = dir.file("kept.diacraft");
+    let target = dir.file("kept.rdrawcraft");
     let mut w = new_window(target.clone());
-    assert_eq!(w.state().window_title(), "Drawing1 - DiaCraft");
+    assert_eq!(w.state().window_title(), "Drawing1 - RDrawCraft");
     // Clean: the close goes through.
     w.input_mut().viewports.entry(ViewportId::ROOT).or_default().events.push(ViewportEvent::Close);
     w.step();
@@ -150,7 +150,7 @@ fn a_box_turned_marks_the_drawing_unsaved_and_the_close_asks() {
     assert_eq!(shown(&w), (false, true, true, false));
     assert_eq!(w.state().session().history().unwrap().undo_len(), 0, "no undo step");
     assert_eq!(w.state().session().revision(), revision, "no revision moves: the page is not drawn again for the grid");
-    assert_eq!(w.state().window_title(), "*Drawing1 - DiaCraft", "the title's mark");
+    assert_eq!(w.state().window_title(), "*Drawing1 - RDrawCraft", "the title's mark");
     assert_eq!(w.state().window_state()["dirty"], true);
     // The close is held back and asked about.
     w.input_mut().viewports.entry(ViewportId::ROOT).or_default().events.push(ViewportEvent::Close);
@@ -210,7 +210,7 @@ fn an_opened_vsdx_saved_with_its_settings_untouched_keeps_its_windows_part() {
     run_command(&mut w, "page.add", json!({"name": "More"}));
     key(&mut w, Key::S, ctrl());
     let read = |b: &[u8]| {
-        let pkg = diacraft_opc::Package::read(b, &diacraft_opc::Limits::default()).unwrap();
+        let pkg = rdrawcraft_opc::Package::read(b, &rdrawcraft_opc::Limits::default()).unwrap();
         pkg.part("/visio/windows.xml").unwrap().to_vec()
     };
     assert_eq!(read(&std::fs::read(&file).unwrap()), read(&bytes));

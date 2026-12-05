@@ -2,7 +2,7 @@
 //!
 //! **The marks are ours.** The specification gives each number's kind, its size class and a box (how far back from the vertex it reaches,
 //! how wide it spreads, where the shaft stops), not an outline (and the asset rules of `AGENTS.md`). The box is measured for 32 of
-//! the 45 numbers and set by DiaCraft's own rule for the other 13 (a head of a kind no number measures takes 4's box,
+//! the 45 numbers and set by RDrawCraft's own rule for the other 13 (a head of a kind no number measures takes 4's box,
 //! so 8 does and 19 takes 8's; a disc takes 1.5 along; a crossbar is 1.5 long leading a mark and 0.75 behind a part; a group's reach is
 //! the sum of its parts). Each mark is drawn here from plain pieces (a triangle, an open head, a disc, a bar) as shapes
 //! it, in those boxes, so the canvas and a saved `.odg` draw the same shape in the same box.
@@ -29,7 +29,7 @@ use kurbo::{BezPath, ParamCurve, ParamCurveArclen, PathEl, PathSeg, Point, Vec2}
 /// Base of each size class in paper inches: 1.44, 1.8, 2.52, 3.24, 3.96 and 9 points.
 const SIZE_BASE: [f64; 6] = [0.020, 0.025, 0.035, 0.045, 0.055, 0.125];
 
-/// Base of class 6: 18 points, twice class 5's. No source measures a class 6; the rule is DiaCraft's own.
+/// Base of class 6: 18 points, twice class 5's. No source measures a class 6; the rule is RDrawCraft's own.
 const COLOSSAL_BASE: f64 = 0.25;
 
 /// How far inside the back of an opaque solid mark the shaft stops, in units of `S`.
@@ -196,7 +196,7 @@ fn art(number: i64) -> Option<Art> {
 }
 
 /// Whether a line end's number is one whose box no source measures (the dashes): 8, 18, 19, 31, 32, 34 to 38, 40, 44 and 45. It is drawn
-/// in the box DiaCraft's own rule gives it.
+/// in the box RDrawCraft's own rule gives it.
 pub(crate) fn is_unmeasured(number: i64) -> bool {
     matches!(number, 8 | 18 | 19 | 31 | 32 | 34..=38 | 40 | 44 | 45)
 }

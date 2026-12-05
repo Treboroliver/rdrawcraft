@@ -14,10 +14,10 @@
 use std::collections::hash_map::Entry;
 use std::sync::Arc;
 
-use diacraft_doc::{Connect, Connects, ForeignData, Kept, Media, RawAttrs, RawNode, Shape, ShapeList, ShapeType, Sheet, Text, TextPart};
-use diacraft_opc::xml::{El, Node};
+use rdrawcraft_doc::{Connect, Connects, ForeignData, Kept, Media, RawAttrs, RawNode, Shape, ShapeList, ShapeType, Sheet, Text, TextPart};
+use rdrawcraft_opc::xml::{El, Node};
 
-use diacraft_sheetxml::price::{self, arc_str, kept_bytes};
+use rdrawcraft_sheetxml::price::{self, arc_str, kept_bytes};
 
 use crate::cost::{self, FOREIGN_BYTES, TEXT_BYTES};
 use crate::error::{LimitKind, VsdxError};
@@ -424,7 +424,7 @@ impl Reader<'_> {
             }
             return Ok(media);
         }
-        let key = diacraft_opc::name::fold(&target);
+        let key = rdrawcraft_opc::name::fold(&target);
         if let Some(found) = self.media.fallback(&key) {
             return Ok(found.clone());
         }
@@ -465,7 +465,7 @@ impl Reader<'_> {
 
     /// The part `name` as a picture, copied once however many shapes show it.
     fn load_image(&mut self, in_part: &str, name: &str) -> Option<Arc<Media>> {
-        let key = diacraft_opc::name::fold(name);
+        let key = rdrawcraft_opc::name::fold(name);
         if let Some(found) = self.media.image(&key) {
             return found.clone();
         }
@@ -521,7 +521,7 @@ impl Reader<'_> {
                     self.take_bytes(
                         cost::connect_bytes(list.len())
                             .saturating_add(child.attrs.iter().fold(0u64, |sum, (k, v)| match k.as_str() {
-                                "FromSheet" | "ToSheet" | "FromPart" | "ToPart" if diacraft_sheetxml::passthrough::canonical_u32(v).is_some() => sum,
+                                "FromSheet" | "ToSheet" | "FromPart" | "ToPart" if rdrawcraft_sheetxml::passthrough::canonical_u32(v).is_some() => sum,
                                 "FromCell" | "ToCell" => sum,
                                 _ => sum.saturating_add(price::raw_attr_bytes(0, k.len(), v.len())),
                             }))

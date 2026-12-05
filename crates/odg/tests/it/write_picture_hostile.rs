@@ -5,8 +5,8 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use diacraft_doc::Document;
-use diacraft_odg::{Limits, WriteWork, read};
+use rdrawcraft_doc::Document;
+use rdrawcraft_odg::{Limits, WriteWork, read};
 use proptest::prelude::*;
 
 use crate::drawing::Drawing;

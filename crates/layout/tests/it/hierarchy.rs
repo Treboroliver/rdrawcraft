@@ -1,6 +1,6 @@
 //! Hierarchy layouts: a parent over its children.
 
-use diacraft_layout::{Align, Direction, Style, layout};
+use rdrawcraft_layout::{Align, Direction, Style, layout};
 
 use crate::support::{graph, near, node, overlapping, row, settings};
 

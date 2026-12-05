@@ -5,8 +5,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Master, RawNode, Shape, ShapeList, Text, TextPart};
-use diacraft_sheetxml::model::MemBlobs;
+use rdrawcraft_doc::{Master, RawNode, Shape, ShapeList, Text, TextPart};
+use rdrawcraft_sheetxml::model::MemBlobs;
 
 use super::{body, fingerprint, payload};
 

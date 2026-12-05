@@ -2,19 +2,19 @@
 //!
 //! These keys act on the selection whatever the pointer is over, so that a shape clicked can be deleted with the pointer on the ribbon. They
 //! stand aside while a text box or any other text field has the keyboard, and while a menu is open or the card of a folded ribbon group is
-//! (`DiacraftApp::menu_open`): Escape closes the menu or the card first, and the arrows, F2 and typing do nothing to the shapes meanwhile.
+//! (`RdrawcraftApp::menu_open`): Escape closes the menu or the card first, and the arrows, F2 and typing do nothing to the shapes meanwhile.
 
 use egui::{Context, Event, Key, Modifiers};
 use serde_json::json;
 
 use super::{Cx, Tool, inch};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 
 /// The arrow keys and the way each moves a shape: (key, x, y), y up.
 const ARROWS: [(Key, f64, f64); 4] =
     [(Key::ArrowLeft, -1.0, 0.0), (Key::ArrowRight, 1.0, 0.0), (Key::ArrowUp, 0.0, 1.0), (Key::ArrowDown, 0.0, -1.0)];
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The stable identity of a gallery drag, without exposing the edit state to panels.
     pub(crate) fn tile_drag_key(&self) -> Option<String> {
         self.ui.edit.tile.as_ref().map(|drag| drag.master.key())

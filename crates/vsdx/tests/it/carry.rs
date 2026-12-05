@@ -1,26 +1,26 @@
-//! DiaCraft's data in VSDX files, keyed, stamped and judged (the native format's design, 5.2 and 5.4; `crates/vsdx/src/carry.rs` says what the carrier is).
+//! RDrawCraft's data in VSDX files, keyed, stamped and judged (the native format's design, 5.2 and 5.4; `crates/vsdx/src/carry.rs` says what the carrier is).
 //!
 //! A drawing that holds the data of the other format (what the `.odg` reader keeps in the `odf` side of the slots, the parts and the custom properties it tags as its own, and what a
-//! newer `.diacraft` wrote that this build does not know) is written as a VSDX file with that data inside DiaCraft's solution part, and read back from it. **Every read-back here goes
+//! newer `.rdrawcraft` wrote that this build does not know) is written as a VSDX file with that data inside RDrawCraft's solution part, and read back from it. **Every read-back here goes
 //! through the real reader (`read`) and every file through the real writer (`write_with`)**; the files a hostile or another program's edit makes are the written ones, changed by hand at
 //! the text of one part and packed again with right checksums, so that the reader meets what such an edit leaves.
 //!
 //! The crafted inputs are the point of half of these tests: a name with `..`, an absolute name, names that differ only in case, 49,990 and 50,000 parts, a part one byte over the cap, two records
-//! naming one part, a macro part of text that looks like XML. Each default-run test counts the work in the units the loop walks (`diacraft_vsdx::work`), with a bound near the measured value; each
+//! naming one part, a macro part of text that looks like XML. Each default-run test counts the work in the units the loop walks (`rdrawcraft_vsdx::work`), with a bound near the measured value; each
 //! `#[ignore]` test times the case beside a yardstick of plain content of the same size, and fails when the case is slower.
 
 use std::sync::Arc;
 use std::time::Instant;
 
-use diacraft_doc::stamp::Stamp;
-use diacraft_doc::{
+use rdrawcraft_doc::stamp::Stamp;
+use rdrawcraft_doc::{
     CustomProp, DefFamily, Definition, Document, Format, Held, HeldGroup, Kept, OdfPage, OdfRow, OdfShape, OdfStyle, OdfText, Part, PartRole,
     Passthrough, RawAttrs, RawElement, RawNode, Shape, Text, TextPart,
 };
-use diacraft_opc::{Limits as OpcLimits, Package};
-use diacraft_sheetxml::model::{MemBlobs, encode};
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, ZipItem, cell, shape, shape_with, zip};
-use diacraft_vsdx::{Kind, Limits, OriginalBytes, ReadReport, Variant, WriteError, WriteOptions, Written, read, work, write_with};
+use rdrawcraft_opc::{Limits as OpcLimits, Package};
+use rdrawcraft_sheetxml::model::{MemBlobs, encode};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, ZipItem, cell, shape, shape_with, zip};
+use rdrawcraft_vsdx::{Kind, Limits, OriginalBytes, ReadReport, Variant, WriteError, WriteOptions, Written, read, work, write_with};
 
 use crate::read_ok;
 
@@ -166,7 +166,7 @@ fn odf_model() -> Document {
                 TextPart::Chars(Arc::from("cd")),
             ],
             ext: {
-                let mut ext = diacraft_doc::Ext::default();
+                let mut ext = rdrawcraft_doc::Ext::default();
                 ext.make_mut().odf = OdfText { kept: kept(&[("text:style-name", "P1")]), ..OdfText::default() };
                 ext
             },
@@ -182,7 +182,7 @@ fn odf_model() -> Document {
 
 /// What of the other format a model holds, in each place, for comparing two models by it: the `odf` and `native` sides of the slots and the parts, not the `vsdx` side.
 fn data_of(doc: &Document) -> Vec<String> {
-    fn sides<T: Default + Clone + PartialEq + std::fmt::Debug>(label: &str, slot: &diacraft_doc::Ext<T>, out: &mut Vec<String>) {
+    fn sides<T: Default + Clone + PartialEq + std::fmt::Debug>(label: &str, slot: &rdrawcraft_doc::Ext<T>, out: &mut Vec<String>) {
         if let Some(d) = slot.get()
             && (d.odf != T::default() || d.native != Kept::default())
         {
@@ -202,7 +202,7 @@ fn data_of(doc: &Document) -> Vec<String> {
     }
     for (i, p) in doc.pages.iter().enumerate() {
         sides(&format!("page {i}"), &p.ext, &mut out);
-        fn walk(list: &diacraft_doc::ShapeList, label: &str, out: &mut Vec<String>) {
+        fn walk(list: &rdrawcraft_doc::ShapeList, label: &str, out: &mut Vec<String>) {
             for s in list.iter() {
                 sides(&format!("{label} shape {}", s.id), &s.ext, out);
                 if let Some(t) = &s.text {
@@ -233,7 +233,7 @@ fn data_of(doc: &Document) -> Vec<String> {
 }
 
 /// The model's parts encoded, for a comparison that says which part differs.
-fn encoded(doc: &Document) -> Vec<(String, diacraft_opc::xml::El)> {
+fn encoded(doc: &Document) -> Vec<(String, rdrawcraft_opc::xml::El)> {
     let mut blobs = MemBlobs::new();
     let e = encode(doc, &mut blobs).unwrap_or_else(|e| panic!("the model does not encode: {e}"));
     let mut out = vec![("document".to_owned(), e.document)];
@@ -270,9 +270,9 @@ fn solution(bytes: &[u8]) -> String {
     String::from_utf8(Package::read(bytes, &OpcLimits::default()).unwrap().part(SOLUTION).unwrap().to_vec()).unwrap()
 }
 
-/// The names of the parts of DiaCraft's own.
+/// The names of the parts of RDrawCraft's own.
 fn blob_parts(bytes: &[u8]) -> Vec<String> {
-    Package::read(bytes, &OpcLimits::default()).unwrap().parts().filter(|p| p.starts_with("/diacraft/")).map(str::to_owned).collect()
+    Package::read(bytes, &OpcLimits::default()).unwrap().parts().filter(|p| p.starts_with("/rdrawcraft/")).map(str::to_owned).collect()
 }
 
 /// The two lists of data are the same, or the entries only one of them has (cut), for a message.
@@ -289,7 +289,7 @@ fn read_back(bytes: &[u8]) -> (Document, ReadReport) {
 }
 
 fn warnings_of_the_carrier(report: &ReadReport) -> u64 {
-    report.warning_counts.iter().filter(|(class, _)| class.starts_with("diacraft_")).map(|(_, n)| *n).sum()
+    report.warning_counts.iter().filter(|(class, _)| class.starts_with("rdrawcraft_")).map(|(_, n)| *n).sum()
 }
 
 /// A package that carries data of the other format in every place it rides: the seed of the fuzz properties of `fuzz.rs`.
@@ -297,12 +297,12 @@ pub(crate) fn carried_seed() -> Vec<u8> {
     write(&odf_model(), true).bytes
 }
 
-/// [`carried_seed`] with one part mutated by the generator (the solution part, a relationships part, a part of DiaCraft's own, the types or any other), packed again with right checksums.
+/// [`carried_seed`] with one part mutated by the generator (the solution part, a relationships part, a part of RDrawCraft's own, the types or any other), packed again with right checksums.
 pub(crate) fn mutated_carried(seed: u64) -> Vec<u8> {
     let mut g = crate::fuzz::Gen(seed | 1);
     let mut items = items_of(&carried_seed());
     let at = g.below(items.len());
-    // The parts that matter most are chosen twice as often: the solution part and the relationships and types that name the parts of DiaCraft's own.
+    // The parts that matter most are chosen twice as often: the solution part and the relationships and types that name the parts of RDrawCraft's own.
     let at = if g.below(2) == 0 { items.iter().position(|(n, _)| n.contains("solution")).unwrap_or(at) } else { at };
     let mut inner = crate::fuzz::Gen(g.next() | 1);
     crate::fuzz::mutate(&mut inner, &mut items[at].1);
@@ -317,7 +317,7 @@ fn odf_data_rides_and_comes_back() {
     let before = data_of(&model);
     assert!(before.len() > 15, "the fixture holds data in many places: {before:#?}");
     let written = write(&model, true);
-    // The data is in the file: the solution part, the parts of DiaCraft's own and the relationships to them.
+    // The data is in the file: the solution part, the parts of RDrawCraft's own and the relationships to them.
     let parts = blob_parts(&written.bytes);
     assert_eq!(parts.len(), 5, "the object, the macro project, the picture, the fill image and the folder's empty bytes: {parts:?}");
     let (back, report) = read_back(&written.bytes);
@@ -331,14 +331,14 @@ fn odf_data_rides_and_comes_back() {
         let held = Arc::make_mut(v);
         held.rels.retain(|r| !r.kind.ends_with("/solutions"));
     }
-    assert!(back.diacraft.is_none(), "the data of the file holds nothing but the items, which are the carrier's");
+    assert!(back.rdrawcraft.is_none(), "the data of the file holds nothing but the items, which are the carrier's");
     let (a, b) = (encoded(&model), encoded(&back));
     assert_eq!(a.len(), b.len());
     for ((name, x), (_, y)) in a.iter().zip(&b) {
         assert_eq!(x, y, "the {name} part differs after the trip");
     }
-    // The parts of DiaCraft's own are not parts of the package the model holds: they are the model's parts of the other format.
-    assert!(back.parts.iter().all(|p| p.format != Format::Vsdx || !p.name.starts_with("/diacraft/")));
+    // The parts of RDrawCraft's own are not parts of the package the model holds: they are the model's parts of the other format.
+    assert!(back.parts.iter().all(|p| p.format != Format::Vsdx || !p.name.starts_with("/rdrawcraft/")));
     assert!(back.vsdx.as_ref().is_none_or(|v| v.rels.iter().all(|r| !r.source.starts_with("/visio/solutions/"))));
     // A second save of the model read is the same data again, and no part is new.
     let again = write(&back, true);
@@ -405,7 +405,7 @@ fn an_odf_macro_project_goes_only_into_a_macro_enabled_type() {
 
 #[test]
 fn a_carried_part_one_byte_over_the_cap_is_refused_in_words() {
-    let cap = diacraft_container::limits::MAX_PART_BYTES;
+    let cap = rdrawcraft_container::limits::MAX_PART_BYTES;
     let mut model = odf_model();
     model.parts.push(part(
         Format::Odf,
@@ -488,7 +488,7 @@ fn noise_text(len: usize) -> String {
 fn without_the_part_that_holds(bytes: &[u8], what: &[u8]) -> Vec<u8> {
     let mut items = items_of(bytes);
     let before = items.len();
-    items.retain(|(n, b)| !(n.starts_with("diacraft/") && b == what));
+    items.retain(|(n, b)| !(n.starts_with("rdrawcraft/") && b == what));
     assert_eq!(items.len(), before - 1);
     // The content types keep their row, which names no part now.
     pack(&items)
@@ -499,14 +499,14 @@ fn an_item_naming_a_missing_part_is_dropped_with_a_note() {
     let written = write(&odf_model(), true);
     let edited = without_the_part_that_holds(&written.bytes, b"<office:document-content/>");
     let (back, report) = read_back(&edited);
-    assert_eq!(report.warning_count("diacraft_part_missing"), 1, "{:?}", report.warnings);
+    assert_eq!(report.warning_count("rdrawcraft_part_missing"), 1, "{:?}", report.warnings);
     let names: Vec<&str> = back.parts.iter().filter(|p| p.format == Format::Odf).map(|p| &*p.name).collect();
     assert!(!names.contains(&"Object 1/content.xml"), "{names:?}");
     assert!(names.contains(&"Basic/Standard/script-lb.xml") && names.contains(&"Pictures/p.png"), "the other parts stay: {names:?}");
     // What the missing part's item held besides is read: only the part is left out.
     assert!(data_of(&back).iter().any(|d| d.starts_with("page 0 shape 2:")));
     // The part was not held as a part of the package either: it is not anywhere.
-    assert!(back.parts.iter().all(|p| !p.name.starts_with("/diacraft/")));
+    assert!(back.parts.iter().all(|p| !p.name.starts_with("/rdrawcraft/")));
 }
 
 #[test]
@@ -528,7 +528,7 @@ fn two_items_naming_one_part_are_dropped_with_a_note() {
         format!("{}{}{}", &text[..second.0], first.1, &text[second.0 + second.1.len()..])
     });
     let (back, report) = read_back(&edited);
-    assert_eq!(report.warning_count("diacraft_part_twice"), 1, "{:?}", report.warnings);
+    assert_eq!(report.warning_count("rdrawcraft_part_twice"), 1, "{:?}", report.warnings);
     // Neither part of the two comes back; the others do.
     let names: Vec<&str> = back.parts.iter().filter(|p| p.format == Format::Odf).map(|p| &*p.name).collect();
     assert!(names.len() < 4 && !names.is_empty(), "{names:?}");
@@ -560,7 +560,7 @@ fn a_crafted_odf_entry_name_never_reaches_outside_an_odg() {
     for bad in ["../evil", "/absolute", "a/../../b", "C:\\x", "a//b"] {
         let edited = edit(&written.bytes, SOLUTION, |text| text.replacen("name=\"Object 1/content.xml\"", &format!("name=\"{bad}\""), 1));
         let (back, report) = read_back(&edited);
-        assert_eq!(report.warning_count("diacraft_part_name_refused"), 1, "{bad}: {:?}", report.warnings);
+        assert_eq!(report.warning_count("rdrawcraft_part_name_refused"), 1, "{bad}: {:?}", report.warnings);
         assert!(back.parts.iter().all(|p| &*p.name != bad), "{bad}");
         assert!(back.parts.iter().any(|p| &*p.name == "Pictures/p.png"), "{bad}: the others come back");
     }
@@ -571,7 +571,7 @@ fn a_crafted_odf_entry_name_never_reaches_outside_an_odg() {
     assert!(twin.warnings.iter().any(|w| w.contains("differs from it at most in case")), "{:?}", twin.warnings);
     let edited = edit(&written.bytes, SOLUTION, |text| text.replacen("name=\"Pictures/p.png\"", "name=\"OBJECT 1/Content.XML\"", 1));
     let (back, report) = read_back(&edited);
-    assert_eq!(report.warning_count("diacraft_part_name_twice"), 1, "{:?}", report.warnings);
+    assert_eq!(report.warning_count("rdrawcraft_part_name_twice"), 1, "{:?}", report.warnings);
     assert_eq!(back.parts.iter().filter(|p| p.name.eq_ignore_ascii_case("object 1/content.xml")).count(), 1);
 }
 
@@ -583,7 +583,7 @@ fn a_macro_part_is_never_parsed() {
     let plain = noise_text(looks_like_xml.len());
     let make = |bytes: &str| {
         let mut model = odf_model();
-        model.parts = diacraft_doc::SharedVec::from_vec(model.parts.iter().filter(|p| p.role != PartRole::MacroProject).cloned().collect());
+        model.parts = rdrawcraft_doc::SharedVec::from_vec(model.parts.iter().filter(|p| p.role != PartRole::MacroProject).cloned().collect());
         model.parts.push(part(Format::Odf, "Basic/Standard/big.xml", "text/xml", PartRole::MacroProject, bytes.as_bytes()));
         write(&model, true).bytes
     };
@@ -620,7 +620,7 @@ fn the_file_draws_the_same_without_the_part() {
         }
         assert_eq!(a.iter().find(|(n, _)| n == name).map(|(_, x)| x), Some(bytes), "{name}");
     }
-    assert!(b.iter().all(|(n, _)| !n.contains("solution") && !n.starts_with("diacraft/")), "no data, no part");
+    assert!(b.iter().all(|(n, _)| !n.contains("solution") && !n.starts_with("rdrawcraft/")), "no data, no part");
     // No cell, value or formula of the drawing is in the part: the cells that are in it say nothing of the file's.
     let part = solution(&with.bytes);
     for name in ["PinX", "LineWeight", "Width", "<diacraft:Cell"] {
@@ -630,7 +630,7 @@ fn the_file_draws_the_same_without_the_part() {
     let (mut read_with, _) = read_back(&with.bytes);
     let (read_without, _) = read_back(&without.bytes);
     assert!(!data_of(&read_with).is_empty());
-    read_with.ext = diacraft_doc::Ext::default();
+    read_with.ext = rdrawcraft_doc::Ext::default();
     assert_eq!(read_with.pages.len(), read_without.pages.len());
     for (p, q) in read_with.pages.iter().zip(read_without.pages.iter()) {
         assert_eq!((p.id, &p.name, p.shapes.len()), (q.id, &q.name, q.shapes.len()));
@@ -663,7 +663,7 @@ fn a_part_is_what_its_name_says_and_not_what_its_item_claims() {
     let role_of = |name: &str| back.parts.iter().find(|p| &*p.name == name).map(|p| p.role).unwrap();
     assert_eq!(role_of("Basic/Standard/script-lb.xml"), PartRole::MacroProject, "the name says it");
     assert_eq!(role_of("Pictures/p.png"), PartRole::Other, "and this one is a picture");
-    assert_eq!(report.warning_count("diacraft_part_role"), 1, "{:?}", report.warnings);
+    assert_eq!(report.warning_count("rdrawcraft_part_role"), 1, "{:?}", report.warnings);
 }
 
 #[test]
@@ -679,7 +679,7 @@ fn a_macro_part_in_a_file_of_a_type_that_allows_none_is_not_read() {
         "no macro project is in the model"
     );
     assert!(back.parts.iter().all(|p| !p.name.starts_with("Basic/")));
-    assert_eq!(report.warning_count("diacraft_macro_refused"), 1, "{:?}", report.warnings);
+    assert_eq!(report.warning_count("rdrawcraft_macro_refused"), 1, "{:?}", report.warnings);
     assert!(
         back.parts.iter().any(|p| &*p.name == "Object 1/content.xml") && back.parts.iter().any(|p| &*p.name == "Pictures/p.png"),
         "the rest comes back"
@@ -691,7 +691,7 @@ fn a_macro_part_in_a_file_of_a_type_that_allows_none_is_not_read() {
     work::reset();
     let (back, report) = read_back(&claims_other);
     assert!(back.parts.iter().all(|p| !p.name.starts_with("Basic/")), "{:?}", back.parts.iter().map(|p| &p.name).collect::<Vec<_>>());
-    assert_eq!(report.warning_count("diacraft_macro_refused"), 1);
+    assert_eq!(report.warning_count("rdrawcraft_macro_refused"), 1);
     assert_eq!(work::carry_bytes_copied(), 26 + 7 + 16);
     // The macro-enabled type keeps it.
     let (back, _) = read_back(&written.bytes);
@@ -703,7 +703,7 @@ fn a_macro_project_is_known_by_its_name_when_a_file_is_written() {
     // The role of a part is a claim: the name is what the entry is, and a macro project goes only into a type that allows macros, whatever role a model states.
     for name in ["Scripts/python/x.py", "Basic/Standard/m.xml", "basic/lower.xml", "SCRIPTS/up.py", "META-INF/macrosignatures.xml"] {
         let mut model = odf_model();
-        model.parts = diacraft_doc::SharedVec::from_vec(model.parts.iter().filter(|p| p.role != PartRole::MacroProject).cloned().collect());
+        model.parts = rdrawcraft_doc::SharedVec::from_vec(model.parts.iter().filter(|p| p.role != PartRole::MacroProject).cloned().collect());
         model.parts.push(part(Format::Odf, name, "text/xml", PartRole::Other, b"x"));
         assert_eq!(write_with(&model, None, &options(false)).unwrap_err(), WriteError::MacroProject, "{name}");
         let dropped = write_with(&model, None, &WriteOptions { drop_macros: true, ..options(false) }).unwrap();
@@ -716,8 +716,8 @@ fn a_macro_project_is_known_by_its_name_when_a_file_is_written() {
 fn big_page_model(connects: u32) -> Document {
     let (mut doc, _) = read_ok(&base_bytes());
     let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
-    page.connects = diacraft_doc::Connects::from_vec(
-        (0..connects).map(|i| diacraft_doc::Connect { from_sheet: i, to_sheet: i + 1, ..Default::default() }).collect(),
+    page.connects = rdrawcraft_doc::Connects::from_vec(
+        (0..connects).map(|i| rdrawcraft_doc::Connect { from_sheet: i, to_sheet: i + 1, ..Default::default() }).collect(),
     );
     page.ext.make_mut().odf = OdfPage { master_page: Some(Arc::from("Default")), ..OdfPage::default() };
     doc
@@ -748,7 +748,7 @@ fn many_items_for_one_big_page_are_one_ambiguity_and_are_not_stamped() {
     let (back, report) = read_back(&crafted);
     assert!(work::carry_items_stamped() <= stamped_once, "{} steps for {copies} items, {stamped_once} for one", work::carry_items_stamped());
     assert_eq!(report.carry.left_out, copies as u64, "{:?}", report.carry);
-    assert_eq!(report.warning_count("diacraft_item_ambiguous"), 1, "one word for them all: {:?}", report.warnings);
+    assert_eq!(report.warning_count("rdrawcraft_item_ambiguous"), 1, "one word for them all: {:?}", report.warnings);
     assert!(data_of(&back).iter().all(|d| !d.starts_with("page 0:")), "an item that names the same object as another names nothing");
     assert_eq!(one.carry.kept, 1);
     // Items for one shape, the same: the shape is not stamped or placed for each.
@@ -770,9 +770,9 @@ fn shapes_that_share_a_big_sheet_stamp_it_once() {
     // 1,500 shapes that hold one sheet of 400 cells, each with data of the other format: the sheet is stamped once and held, and not again after each item is put.
     let (mut doc, _) = read_ok(&VsdxBuilder::new().page(PageSpec::new(1, "P")).build());
     let sheet = Arc::new({
-        let mut sheet = diacraft_doc::Sheet::default();
+        let mut sheet = rdrawcraft_doc::Sheet::default();
         for i in 0..400 {
-            sheet.cells.insert(diacraft_doc::CellName::new(&format!("C{i}")), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("1")));
+            sheet.cells.insert(rdrawcraft_doc::CellName::new(&format!("C{i}")), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("1")));
         }
         sheet
     });
@@ -804,7 +804,7 @@ fn the_judge_stops_where_its_steps_are_spent_and_says_so() {
     let (back, report) = crate::read_with(&written.bytes, &limits);
     assert!(report.carry.kept > 0 && report.carry.kept < 2_000, "{:?}", report.carry);
     assert_eq!(data_of(&back).len() as u64, report.carry.kept, "what was judged is in the model, and what was not is not");
-    assert_eq!(report.warning_count("diacraft_items_not_read"), 1, "{:?}", report.warnings);
+    assert_eq!(report.warning_count("rdrawcraft_items_not_read"), 1, "{:?}", report.warnings);
     // The default budget judges them all.
     let (_, report) = read_back(&written.bytes);
     assert_eq!(report.carry.kept, 2_000);
@@ -834,10 +834,10 @@ fn a_save_into_a_file_that_carries_data_keeps_it_and_an_unedited_save_changes_no
     {
         let shape = shape_mut(&mut edited, 0, 1);
         let sheet = Arc::make_mut(&mut shape.sheet);
-        sheet.cells.insert(diacraft_doc::CellName::new("PinX"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("5")));
+        sheet.cells.insert(rdrawcraft_doc::CellName::new("PinX"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("5")));
     }
     let saved = splice(&edited, &first.bytes, &doc);
-    assert_eq!(blob_parts(&saved.bytes).len(), 5, "the parts of DiaCraft's own are as many as they were");
+    assert_eq!(blob_parts(&saved.bytes).len(), 5, "the parts of RDrawCraft's own are as many as they were");
     let (again, report) = read_back(&saved.bytes);
     assert_eq!(data_of(&again), before, "the data comes back, the edited shape's too: its item was made again");
     assert_eq!((report.carry.stale, report.carry.gone, report.carry.left_out), (0, 0, 0), "{:?}", report.carry);
@@ -846,7 +846,7 @@ fn a_save_into_a_file_that_carries_data_keeps_it_and_an_unedited_save_changes_no
     let (plain, _) = read_ok(&base_bytes());
     let stripped = splice(&plain, &first.bytes, &doc);
     let names: Vec<String> = items_of(&stripped.bytes).into_iter().map(|(n, _)| n).collect();
-    assert!(names.iter().all(|n| !n.contains("solution") && !n.starts_with("diacraft/")), "{names:?}");
+    assert!(names.iter().all(|n| !n.contains("solution") && !n.starts_with("rdrawcraft/")), "{names:?}");
     assert!(data_of(&read_back(&stripped.bytes).0).is_empty());
 }
 
@@ -865,16 +865,16 @@ fn a_save_into_a_file_with_no_solution_makes_the_part_the_parts_and_their_relati
     // The type allows macros here (a splice into a file of the type the caller names): a type that allows none refuses the macro project, as it does for VBA.
     let refused = write_with(&model, Some(&OriginalBytes { bytes: &original, baseline: Some(&plain) }), &options(false)).unwrap_err();
     assert_eq!(refused, WriteError::MacroProject);
-    // A part that holds more than DiaCraft's data is patched as it was and gets no items, in words.
+    // A part that holds more than RDrawCraft's data is patched as it was and gets no items, in words.
     let other = VsdxBuilder::new()
         .page(PageSpec::new(1, "A").shapes(&shape(1, &cell("PinX", "1"))))
-        .solution("DiaCraft", "<SolutionXML Name=\"DiaCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\" dc:version=\"1\"/><Note>another reader's</Note></SolutionXML>")
+        .solution("RDrawCraft", "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.rdrawcraft:extension\" dc:version=\"1\"/><Note>another reader's</Note></SolutionXML>")
         .build();
     let (base, _) = read_ok(&other);
     let (mut with_data, _) = read_ok(&other);
     shape_mut(&mut with_data, 0, 1).ext.make_mut().odf.style_name = Some(Arc::from("gr1"));
     let saved = splice(&with_data, &other, &base);
-    assert!(saved.warnings.iter().any(|w| w.contains("holds more than DiaCraft's data")), "{:?}", saved.warnings);
+    assert!(saved.warnings.iter().any(|w| w.contains("holds more than RDrawCraft's data")), "{:?}", saved.warnings);
     assert!(solution(&saved.bytes).contains("another reader's") && !solution(&saved.bytes).contains("dc:item"));
 }
 
@@ -883,7 +883,7 @@ fn parts_of_the_package_that_are_held_and_parts_of_the_other_format_are_both_in_
     // A package that holds a part the model has no field for, beside the data of the other format: the read moves the held part in, and the parts that rode stay.
     let with_held = VsdxBuilder::new()
         .page(PageSpec::new(1, "A").shapes(&shape(1, &cell("PinX", "1"))))
-        .with(diacraft_testkit::package::Pkg::new().part("/visio/custom/held.bin", "application/octet-stream", [9u8, 8, 7]))
+        .with(rdrawcraft_testkit::package::Pkg::new().part("/visio/custom/held.bin", "application/octet-stream", [9u8, 8, 7]))
         .build();
     let (mut doc, _) = read_ok(&with_held);
     assert_eq!(doc.parts.len(), 1);
@@ -896,7 +896,7 @@ fn parts_of_the_package_that_are_held_and_parts_of_the_other_format_are_both_in_
 }
 
 #[test]
-fn a_drawing_made_in_diacraft_that_holds_data_of_the_other_format_carries_it_too() {
+fn a_drawing_made_in_rdrawcraft_that_holds_data_of_the_other_format_carries_it_too() {
     // No package was read: the drawing is new, with a shape that came from an `.odg` and the document's own data. It is written as a new drawing is, and the data rides.
     let mut doc = Document::new_blank();
     let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
@@ -926,33 +926,33 @@ fn retarget_first_row(bytes: &[u8], rels_part: &str, target: &str) -> Vec<u8> {
 const SOLUTION_RELS: &str = "/visio/solutions/_rels/solution1.xml.rels";
 
 #[test]
-fn a_relationship_of_the_type_of_diacraft_parts_that_leads_to_another_part_is_not_read_and_that_part_is_never_removed() {
+fn a_relationship_of_the_type_of_rdrawcraft_parts_that_leads_to_another_part_is_not_read_and_that_part_is_never_removed() {
     let written = write(&odf_model(), true);
-    // A crafted file: the first relationship of the solution part is of the type of DiaCraft's parts and leads to the first page.
+    // A crafted file: the first relationship of the solution part is of the type of RDrawCraft's parts and leads to the first page.
     let crafted = retarget_first_row(&written.bytes, SOLUTION_RELS, "../pages/page1.xml");
     work::reset();
     let (doc, report) = read_back(&crafted);
-    assert_eq!(report.carry.items, 0, "the part is not DiaCraft's, and its items are not read: {:?}", report.carry);
+    assert_eq!(report.carry.items, 0, "the part is not RDrawCraft's, and its items are not read: {:?}", report.carry);
     assert_eq!(work::carry_bytes_copied(), 0, "no part is read as bytes the data names");
     assert!(doc.parts.iter().all(|p| p.format == Format::Vsdx), "no part of the other format comes of it");
     assert_eq!(doc.pages.get(0).unwrap().shapes.len(), 3, "the page is read as a page");
-    // A save that changes DiaCraft's own data does not take the page out: it is the file's, whatever the relationship says.
+    // A save that changes RDrawCraft's own data does not take the page out: it is the file's, whatever the relationship says.
     let mut edited = doc.clone();
-    assert!(edited.set_diacraft_child("snap", Some(&[("alignment_box", "1")])));
+    assert!(edited.set_rdrawcraft_child("snap", Some(&[("alignment_box", "1")])));
     let saved = splice(&edited, &crafted, &doc);
     let names: Vec<String> = items_of(&saved.bytes).into_iter().map(|(n, _)| n).collect();
     assert!(names.iter().any(|n| n == "visio/pages/page1.xml"), "the page is still in the file: {names:?}");
     let (again, _) = read_back(&saved.bytes);
     assert_eq!(again.pages.get(0).unwrap().shapes.len(), 3);
-    // The same for a row that leads to the document part and to a part under another folder than `/diacraft/`.
-    for target in ["../document.xml", "../../docProps/core.xml", "../../diacraftx/blob1.xml"] {
+    // The same for a row that leads to the document part and to a part under another folder than `/rdrawcraft/`.
+    for target in ["../document.xml", "../../docProps/core.xml", "../../rdrawcraftx/blob1.xml"] {
         let crafted = retarget_first_row(&written.bytes, SOLUTION_RELS, target);
         let (doc, _) = read_back(&crafted);
         let mut edited = doc.clone();
-        assert!(edited.set_diacraft_child("snap", Some(&[("alignment_box", "1")])));
+        assert!(edited.set_rdrawcraft_child("snap", Some(&[("alignment_box", "1")])));
         let saved = splice(&edited, &crafted, &doc);
         let before: Vec<String> =
-            items_of(&crafted).into_iter().map(|(n, _)| n).filter(|n| !n.starts_with("diacraft/") && !n.contains("solution")).collect();
+            items_of(&crafted).into_iter().map(|(n, _)| n).filter(|n| !n.starts_with("rdrawcraft/") && !n.contains("solution")).collect();
         let after: Vec<String> = items_of(&saved.bytes).into_iter().map(|(n, _)| n).collect();
         for n in before {
             assert!(after.contains(&n), "{target}: {n} is gone from the saved file");
@@ -961,26 +961,26 @@ fn a_relationship_of_the_type_of_diacraft_parts_that_leads_to_another_part_is_no
 }
 
 #[test]
-fn a_part_of_diacraft_that_another_relationship_names_is_not_read_as_ours_and_is_not_removed() {
+fn a_part_of_rdrawcraft_that_another_relationship_names_is_not_read_as_ours_and_is_not_removed() {
     let written = write(&odf_model(), true);
     let blobs = blob_parts(&written.bytes);
     assert_eq!(blobs.len(), 5);
-    // A crafted file: the document also names one of the parts of DiaCraft's own, as a picture.
+    // A crafted file: the document also names one of the parts of RDrawCraft's own, as a picture.
     let crafted = edit(&written.bytes, "/visio/_rels/document.xml.rels", |text| {
         text.replace("</Relationships>", &format!("<Relationship Id=\"rId99\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/image\" Target=\"..{}\"/></Relationships>", blobs[3]))
     });
     let (doc, report) = read_back(&crafted);
-    assert_eq!(report.carry.items, 0, "a part that another part names is not DiaCraft's alone: {:?}", report.carry);
-    assert_eq!(doc.parts.iter().filter(|p| p.name.starts_with("/diacraft/")).count(), 5, "the parts are held as the parts of the package they are");
-    // A save that changes DiaCraft's data takes none of them out.
+    assert_eq!(report.carry.items, 0, "a part that another part names is not RDrawCraft's alone: {:?}", report.carry);
+    assert_eq!(doc.parts.iter().filter(|p| p.name.starts_with("/rdrawcraft/")).count(), 5, "the parts are held as the parts of the package they are");
+    // A save that changes RDrawCraft's data takes none of them out.
     let mut edited = doc.clone();
-    assert!(edited.set_diacraft_child("snap", Some(&[("alignment_box", "1")])));
+    assert!(edited.set_rdrawcraft_child("snap", Some(&[("alignment_box", "1")])));
     let saved = splice(&edited, &crafted, &doc);
     assert_eq!(blob_parts(&saved.bytes).len(), 5, "{:?}", blob_parts(&saved.bytes));
 }
 
 #[test]
-fn a_save_that_changes_diacraft_s_data_is_not_refused_for_relationships_of_the_part_that_do_not_read() {
+fn a_save_that_changes_rdrawcraft_s_data_is_not_refused_for_relationships_of_the_part_that_do_not_read() {
     // The `vsdx_roundtrip` fuzz target found that a save which writes the solution part again was refused as `Mismatch("a relationships part has another root")` for a file that opened
     // (a damaged file, or another program's): the part's own relationships hold another root than `Relationships`, the reader holds such a part as the bytes it is, and the writer read it with `?`.
     // A part the writer cannot use is kept as it is, and the save says so (the part that is not XML, the index that does not read), and never fails.
@@ -989,11 +989,11 @@ fn a_save_that_changes_diacraft_s_data_is_not_refused_for_relationships_of_the_p
     let (doc, report) = read_back(&crafted);
     assert_eq!(report.carry.items, 0, "the part's relationships do not read, and its items are not read: {:?}", report.carry);
     let mut edited = doc.clone();
-    assert!(edited.set_diacraft_child("snap", Some(&[("alignment_box", "1")])));
+    assert!(edited.set_rdrawcraft_child("snap", Some(&[("alignment_box", "1")])));
     let saved = splice(&edited, &crafted, &doc);
     let words = saved.warnings.join(" ");
     assert!(
-        words.contains("the relationships of the file's DiaCraft part do not read"),
+        words.contains("the relationships of the file's RDrawCraft part do not read"),
         "the save says why the settings were not written: {:?}",
         saved.warnings
     );
@@ -1001,23 +1001,23 @@ fn a_save_that_changes_diacraft_s_data_is_not_refused_for_relationships_of_the_p
     let part_of = |bytes: &[u8], name: &str| items_of(bytes).into_iter().find(|(n, _)| format!("/{n}") == name).map(|(_, b)| b);
     assert_eq!(part_of(&saved.bytes, SOLUTION), part_of(&crafted, SOLUTION), "the solution part is not changed");
     assert_eq!(part_of(&saved.bytes, SOLUTION_RELS), part_of(&crafted, SOLUTION_RELS), "nor are its relationships");
-    assert_eq!(blob_parts(&saved.bytes), blob_parts(&crafted), "and no part of DiaCraft's own is taken out");
+    assert_eq!(blob_parts(&saved.bytes), blob_parts(&crafted), "and no part of RDrawCraft's own is taken out");
 }
 
 #[test]
-fn a_save_that_changes_diacraft_s_data_is_not_refused_for_another_relationships_part_that_does_not_read() {
-    // A relationships part of a page holds another root: it may name any part, one of DiaCraft's own among them (the reader takes it to, and reads no item), so the writer takes out no part and
-    // patches the part as it is: DiaCraft's settings are written, and the items the reader left in the data stay where they are. It was refused as a `Mismatch` before.
+fn a_save_that_changes_rdrawcraft_s_data_is_not_refused_for_another_relationships_part_that_does_not_read() {
+    // A relationships part of a page holds another root: it may name any part, one of RDrawCraft's own among them (the reader takes it to, and reads no item), so the writer takes out no part and
+    // patches the part as it is: RDrawCraft's settings are written, and the items the reader left in the data stay where they are. It was refused as a `Mismatch` before.
     let written = write(&odf_model(), true);
     let mut items = items_of(&written.bytes);
     items.push(("visio/pages/_rels/page2.xml.rels".to_owned(), b"<Row/>".to_vec()));
     let crafted = pack(&items);
     let (doc, report) = read_back(&crafted);
-    assert_eq!(report.carry.items, 0, "a relationships part that does not read is taken to name the parts of DiaCraft's: {:?}", report.carry);
+    assert_eq!(report.carry.items, 0, "a relationships part that does not read is taken to name the parts of RDrawCraft's: {:?}", report.carry);
     let mut edited = doc.clone();
-    assert!(edited.set_diacraft_child("snap", Some(&[("alignment_box", "1")])));
+    assert!(edited.set_rdrawcraft_child("snap", Some(&[("alignment_box", "1")])));
     let saved = splice(&edited, &crafted, &doc);
-    assert_eq!(blob_parts(&saved.bytes), blob_parts(&crafted), "no part of DiaCraft's own is taken out");
+    assert_eq!(blob_parts(&saved.bytes), blob_parts(&crafted), "no part of RDrawCraft's own is taken out");
     let text = solution(&saved.bytes);
     assert!(text.contains("alignment_box"), "the settings are written: {text}");
     assert!(text.contains("kind=\"document\"") && text.contains("kind=\"shape\""), "the items the reader did not read are where they were: {text}");
@@ -1027,12 +1027,12 @@ fn a_save_that_changes_diacraft_s_data_is_not_refused_for_another_relationships_
 fn items_that_put_data_on_one_shared_sheet_are_charged_the_copies_they_make() {
     // 400 shapes that hold one sheet of 500 cells, each with data of the other format in a row of it: each item's put copies the sheet (the table of stamps holds it, and others share it).
     let (mut doc, _) = read_ok(&VsdxBuilder::new().page(PageSpec::new(1, "P")).build());
-    let mut sheet = diacraft_doc::Sheet::default();
+    let mut sheet = rdrawcraft_doc::Sheet::default();
     for i in 0..500 {
-        sheet.cells.insert(diacraft_doc::CellName::new(&format!("C{i}")), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("1")));
+        sheet.cells.insert(rdrawcraft_doc::CellName::new(&format!("C{i}")), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("1")));
     }
-    let mut section = diacraft_doc::Section::new("Connection", None);
-    let mut row = diacraft_doc::Row { ix: Some(0), ..diacraft_doc::Row::default() };
+    let mut section = rdrawcraft_doc::Section::new("Connection", None);
+    let mut row = rdrawcraft_doc::Row { ix: Some(0), ..rdrawcraft_doc::Row::default() };
     row.ext.make_mut().odf = OdfRow { style_name: Some(Arc::from("gr")), ..OdfRow::default() };
     section.rows.push(Arc::new(row));
     sheet.sections.push(Arc::new(section));
@@ -1056,7 +1056,7 @@ fn items_that_put_data_on_one_shared_sheet_are_charged_the_copies_they_make() {
     let limits = Limits { max_carry_steps: 5 * 600, ..Limits::default() };
     let (back, report) = crate::read_with(&written.bytes, &limits);
     assert!(report.carry.kept >= 1 && report.carry.kept <= 6, "{:?}", report.carry);
-    assert_eq!(report.warning_count("diacraft_items_not_read"), 1, "{:?}", report.warnings);
+    assert_eq!(report.warning_count("rdrawcraft_items_not_read"), 1, "{:?}", report.warnings);
     assert_eq!(data_of(&back).len() as u64, report.carry.kept);
 }
 
@@ -1068,7 +1068,7 @@ fn items_that_copy_a_shared_sheet_are_refused_in_words_by_a_child_under_the_addr
     // under the address limit.
     let text = under_the_limit("shared:40:40:2400");
     assert!(text.contains("OUTCOME read pages=40 items=1600"), "{text}");
-    assert!(text.contains("diacraft_items_not_read"), "{text}");
+    assert!(text.contains("rdrawcraft_items_not_read"), "{text}");
     let kept: u64 = text.split("kept=").nth(1).and_then(|t| t.split(' ').next()).and_then(|v| v.parse().ok()).unwrap();
     assert!(kept > 0 && kept < 400, "{kept}");
 }
@@ -1089,7 +1089,7 @@ fn items_that_put_data_on_one_shared_text_are_charged_the_text_they_copy() {
     let limits = Limits { max_carry_steps: 3 * parts as u64 + 2_000, ..Limits::default() };
     let (back, report) = crate::read_with(&written.bytes, &limits);
     assert!(report.carry.kept >= 1 && report.carry.kept <= 3, "{:?}", report.carry);
-    assert_eq!(report.warning_count("diacraft_items_not_read"), 1, "{:?}", report.warnings);
+    assert_eq!(report.warning_count("rdrawcraft_items_not_read"), 1, "{:?}", report.warnings);
     assert_eq!(data_of(&back).len() as u64, report.carry.kept);
 }
 
@@ -1100,7 +1100,7 @@ fn items_that_copy_a_shared_text_are_refused_in_words_by_a_child_under_the_addre
     // copies, a few dozen of them: the read keeps the items it can pay for, and says that it left the others out, in a process under the address limit.
     let text = under_the_limit("text:60:20000");
     assert!(text.contains("OUTCOME read pages=60 items=60"), "{text}");
-    assert!(text.contains("diacraft_items_not_read"), "{text}");
+    assert!(text.contains("rdrawcraft_items_not_read"), "{text}");
     let kept: u64 = text.split("kept=").nth(1).and_then(|t| t.split(' ').next()).and_then(|v| v.parse().ok()).unwrap();
     assert!(kept > 0 && kept < 60, "{kept}");
 }
@@ -1207,7 +1207,7 @@ fn status_kib(field: &str) -> u64 {
         .unwrap_or(0)
 }
 
-const SCENARIO: &str = "DIACRAFT_CARRY_SCENARIO";
+const SCENARIO: &str = "RDRAWCRAFT_CARRY_SCENARIO";
 
 #[test]
 #[ignore = "run by the tests below under `ulimit -v`; alone it needs a scenario in the environment"]
@@ -1258,17 +1258,17 @@ fn child() {
 /// and the sheet is one allocation in the model), and an item for each shape of each page, each of which puts data on that sheet. **What the judge does not charge for the copies is the size
 /// of a sheet for each item**, which is far past the address space: the read must stop where the pool is spent, in words, and not abort.
 fn shared_sheet_child(pages: usize, shapes: usize, cells: usize) {
-    let mut sheet = diacraft_doc::Sheet::default();
+    let mut sheet = rdrawcraft_doc::Sheet::default();
     for i in 0..cells {
-        sheet.cells.insert(diacraft_doc::CellName::new(&format!("C{i}")), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("1")));
+        sheet.cells.insert(rdrawcraft_doc::CellName::new(&format!("C{i}")), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("1")));
     }
-    let mut section = diacraft_doc::Section::new("Connection", None);
-    let mut row = diacraft_doc::Row { ix: Some(0), ..diacraft_doc::Row::default() };
+    let mut section = rdrawcraft_doc::Section::new("Connection", None);
+    let mut row = rdrawcraft_doc::Row { ix: Some(0), ..rdrawcraft_doc::Row::default() };
     row.ext.make_mut().odf = OdfRow { style_name: Some(Arc::from("gr")), ..OdfRow::default() };
     section.rows.push(Arc::new(row));
     sheet.sections.push(Arc::new(section));
     let sheet = Arc::new(sheet);
-    let list: diacraft_doc::ShapeList = (1..=u32::try_from(shapes).unwrap())
+    let list: rdrawcraft_doc::ShapeList = (1..=u32::try_from(shapes).unwrap())
         .map(|id| {
             let mut s = Shape::new(id);
             s.sheet = Arc::clone(&sheet);
@@ -1277,10 +1277,10 @@ fn shared_sheet_child(pages: usize, shapes: usize, cells: usize) {
         .collect();
     let mut doc = Document::new_blank();
     // A drawing read from a package (it holds its rows): its pages that name one part are written to one part while their content is the same.
-    doc.vsdx = Some(Arc::new(diacraft_doc::VsdxHeld::default()));
-    doc.pages = diacraft_doc::SharedVec::new();
+    doc.vsdx = Some(Arc::new(rdrawcraft_doc::VsdxHeld::default()));
+    doc.pages = rdrawcraft_doc::SharedVec::new();
     for id in 1..=u32::try_from(pages).unwrap() {
-        let mut page = diacraft_doc::Page::new(id, &format!("P{id}"));
+        let mut page = rdrawcraft_doc::Page::new(id, &format!("P{id}"));
         page.shapes = list.clone();
         page.part_name = Some(Arc::from("/visio/pages/page1.xml"));
         doc.pages.push(Arc::new(page));
@@ -1302,7 +1302,7 @@ fn shared_sheet_child(pages: usize, shapes: usize, cells: usize) {
 fn read_in_a_tight_pool(bytes: &[u8]) {
     // What the read holds without any item (a judge with no steps judges none), and a pool that is that and room for a few copies of the sheet: the copies are what the pool cannot hold.
     let (_, bare) = read(bytes, &Limits { max_carry_steps: 0, ..Limits::default() }).expect("the file reads with no item judged");
-    let room = bare.stats.file_bytes + bare.stats.uncompressed_bytes + diacraft_vsdx::cost::GROWTH_BYTES;
+    let room = bare.stats.file_bytes + bare.stats.uncompressed_bytes + rdrawcraft_vsdx::cost::GROWTH_BYTES;
     let tight = Limits { max_memory: room + bare.stats.memory_peak + (96 << 20), ..Limits::default() };
     match read(bytes, &tight) {
         Ok((back, report)) => println!(
@@ -1310,7 +1310,7 @@ fn read_in_a_tight_pool(bytes: &[u8]) {
             back.pages.len(),
             report.carry.items,
             report.carry.kept,
-            report.warning_counts.iter().filter(|(c, _)| c.starts_with("diacraft_")).collect::<Vec<_>>()
+            report.warning_counts.iter().filter(|(c, _)| c.starts_with("rdrawcraft_")).collect::<Vec<_>>()
         ),
         Err(e) => println!("OUTCOME refused:{} {e}", e.class()),
     }
@@ -1321,20 +1321,20 @@ fn read_in_a_tight_pool(bytes: &[u8]) {
 /// A document of `pages` pages that name one part of one shape whose text has `parts` parts (and a part that rides among them), so that each page has an item for a shape and a text that all of
 /// them share.
 fn shared_text_doc(pages: usize, parts: usize) -> Document {
-    let mut text = Text { parts: Vec::with_capacity(parts + 1), ext: diacraft_doc::Ext::default() };
+    let mut text = Text { parts: Vec::with_capacity(parts + 1), ext: rdrawcraft_doc::Ext::default() };
     for i in 0..parts {
         text.parts.push(if i % 2 == 0 { TextPart::Chars(Arc::from("ab")) } else { TextPart::Cp(0) });
     }
     text.parts.push(TextPart::OdfRaw(Box::new(RawNode::Element(raw("text:bookmark", &[("text:name", "b")])))));
     let mut shape = Shape::new(1);
     shape.text = Some(Arc::new(text));
-    let list: diacraft_doc::ShapeList = std::iter::once(Arc::new(shape)).collect();
+    let list: rdrawcraft_doc::ShapeList = std::iter::once(Arc::new(shape)).collect();
     let mut doc = Document::new_blank();
     // A drawing read from a package (it holds its rows): its pages that name one part are written to one part while their content is the same.
-    doc.vsdx = Some(Arc::new(diacraft_doc::VsdxHeld::default()));
-    doc.pages = diacraft_doc::SharedVec::new();
+    doc.vsdx = Some(Arc::new(rdrawcraft_doc::VsdxHeld::default()));
+    doc.pages = rdrawcraft_doc::SharedVec::new();
     for id in 1..=u32::try_from(pages).unwrap() {
-        let mut page = diacraft_doc::Page::new(id, &format!("P{id}"));
+        let mut page = rdrawcraft_doc::Page::new(id, &format!("P{id}"));
         page.shapes = list.clone();
         page.part_name = Some(Arc::from("/visio/pages/page1.xml"));
         doc.pages.push(Arc::new(page));

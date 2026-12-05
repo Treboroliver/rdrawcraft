@@ -2,21 +2,21 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellAddr, CellEdit, DocError, Document, FormulaSlot, Origin, Owner, Resolver, RowKey, ShapeRef, SheetRef, Source, Value, WriteOrigin,
     WriteOutcome,
 };
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 
 fn shape(path: &[u32]) -> SheetRef {
     SheetRef::Shape(ShapeRef { owner: Owner::Page(1), path: path.to_vec() })
 }
 
 fn formula(source: &str) -> CellEdit {
-    CellEdit::Formula { formula: Arc::new(diacraft_formula_parse(source)), value: None }
+    CellEdit::Formula { formula: Arc::new(rdrawcraft_formula_parse(source)), value: None }
 }
 
-fn diacraft_formula_parse(source: &str) -> diacraft_doc::Formula {
+fn rdrawcraft_formula_parse(source: &str) -> rdrawcraft_doc::Formula {
     match Cell::with_formula(source, None).formula {
         FormulaSlot::Local(f) => (*f).clone(),
         other => panic!("{other:?}"),
@@ -66,7 +66,7 @@ fn a_formula_write_keeps_the_unit_and_the_old_value_until_an_evaluation_gives_a_
     write(&mut doc, &at, "Width", formula("Height*2"), WriteOrigin::Automation);
     assert_eq!(value_of(&doc, &at, "Width").as_deref(), Some("2"));
     assert_eq!(local(&doc, &at, "Width").and_then(|c| c.unit.as_deref()), Some("MM"));
-    let evaluated = CellEdit::Formula { formula: Arc::new(diacraft_formula_parse("Height*2")), value: Some(Value::from_text("8")) };
+    let evaluated = CellEdit::Formula { formula: Arc::new(rdrawcraft_formula_parse("Height*2")), value: Some(Value::from_text("8")) };
     write(&mut doc, &at, "Width", evaluated, WriteOrigin::Automation);
     assert_eq!(value_of(&doc, &at, "Width").as_deref(), Some("8"));
 }
@@ -297,12 +297,12 @@ fn box_master() -> MasterBuilder {
     MasterBuilder::new().shape(shape)
 }
 
-fn geometry() -> diacraft_doc::SectionKey {
-    diacraft_doc::SectionKey::new("Geometry", Some(0))
+fn geometry() -> rdrawcraft_doc::SectionKey {
+    rdrawcraft_doc::SectionKey::new("Geometry", Some(0))
 }
 
 /// The rows the sheet holds of the section, as `(IX, T)`.
-fn held_rows(doc: &Document, at: &SheetRef, section: &diacraft_doc::SectionKey) -> Vec<(Option<u32>, Option<String>)> {
+fn held_rows(doc: &Document, at: &SheetRef, section: &rdrawcraft_doc::SectionKey) -> Vec<(Option<u32>, Option<String>)> {
     let sheet = Resolver::new(doc).sheet(at).unwrap();
     sheet.section(section).map(|s| s.rows.iter().map(|r| (r.ix, r.row_type.as_deref().map(str::to_owned))).collect()).unwrap_or_default()
 }
@@ -329,14 +329,14 @@ fn a_result_written_to_a_row_the_instance_lacks_makes_the_row_with_the_masters_t
     let at = shape(&[0]);
     assert_eq!(held_rows(&doc, &at, &geometry()), []);
     let writes = vec![
-        (at.clone(), diacraft_doc::CellWrite { addr: y_of(3), edit: cached("3"), origin: WriteOrigin::Evaluation }),
-        (at.clone(), diacraft_doc::CellWrite { addr: y_of(4), edit: cached("3"), origin: WriteOrigin::Evaluation }),
+        (at.clone(), rdrawcraft_doc::CellWrite { addr: y_of(3), edit: cached("3"), origin: WriteOrigin::Evaluation }),
+        (at.clone(), rdrawcraft_doc::CellWrite { addr: y_of(4), edit: cached("3"), origin: WriteOrigin::Evaluation }),
     ];
     doc.write_batch(writes).unwrap();
     assert_eq!(held_rows(&doc, &at, &geometry()), [row(3, "LineTo"), row(4, "LineTo")]);
     // The cell is the `Inh` cell the commit makes, with the result.
     let cell = Resolver::new(&doc).sheet(&at).unwrap().lookup(&y_of(3));
-    let diacraft_doc::Lookup::Found(cell) = cell else { panic!("{cell:?}") };
+    let rdrawcraft_doc::Lookup::Found(cell) = cell else { panic!("{cell:?}") };
     assert_eq!((&cell.formula, cell.value.as_ref().map(|v| v.text())), (&FormulaSlot::Inherit, Some("3")));
 }
 
@@ -364,7 +364,7 @@ fn a_row_the_instance_holds_with_no_type_is_given_the_masters_by_the_next_write_
 /// The text of the value of the cell the sheet holds at `addr`.
 fn value_of_row(doc: &Document, at: &SheetRef, addr: &CellAddr) -> Option<String> {
     match Resolver::new(doc).sheet(at)?.lookup(addr) {
-        diacraft_doc::Lookup::Found(cell) => cell.value.as_ref().map(|v| v.text().to_owned()),
+        rdrawcraft_doc::Lookup::Found(cell) => cell.value.as_ref().map(|v| v.text().to_owned()),
         _ => None,
     }
 }
@@ -401,7 +401,7 @@ fn a_connection_row_the_instance_makes_has_no_type_though_the_masters_has_one() 
     let at = shape(&[0]);
     let x = CellAddr::in_row("Connection", None, RowKey::Ix(1), "X");
     doc.write_cell(&at, &x, cached("2"), WriteOrigin::Evaluation).unwrap();
-    assert_eq!(held_rows(&doc, &at, &diacraft_doc::SectionKey::new("Connection", None)), [(Some(1), None)]);
+    assert_eq!(held_rows(&doc, &at, &rdrawcraft_doc::SectionKey::new("Connection", None)), [(Some(1), None)]);
 }
 
 #[test]
@@ -497,6 +497,6 @@ fn a_row_made_in_a_section_other_than_geometry_goes_after_the_others() {
         doc.write_cell(&at, &CellAddr::in_row("Scratch", None, RowKey::Ix(ix), "X"), CellEdit::Value(Value::from_text("1")), WriteOrigin::Automation)
             .unwrap();
     }
-    let ixs: Vec<Option<u32>> = held_rows(&doc, &at, &diacraft_doc::SectionKey::new("Scratch", None)).into_iter().map(|(ix, _)| ix).collect();
+    let ixs: Vec<Option<u32>> = held_rows(&doc, &at, &rdrawcraft_doc::SectionKey::new("Scratch", None)).into_iter().map(|(ix, _)| ix).collect();
     assert_eq!(ixs, [Some(1), Some(0)]);
 }

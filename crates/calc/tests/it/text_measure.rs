@@ -7,11 +7,11 @@
 
 use std::sync::{Arc, OnceLock};
 
-use diacraft_calc::{Budget, CellAddress, EvalCtx, EvalOptions, Evaluator, Fonts, Value};
-use diacraft_doc::{CellAddr, Document, Owner, RowKey, ShapeRef, SheetRef, TextPart};
-use diacraft_fonts::synth::SynthFont;
-use diacraft_fonts::{FontDb, FontStyle};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_calc::{Budget, CellAddress, EvalCtx, EvalOptions, Evaluator, Fonts, Value};
+use rdrawcraft_doc::{CellAddr, Document, Owner, RowKey, ShapeRef, SheetRef, TextPart};
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_fonts::{FontDb, FontStyle};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
 
 use crate::probe_addr;
 
@@ -76,7 +76,7 @@ fn run(shape: ShapeBuilder, formula: &str, fonts: Fonts) -> Value {
 }
 
 /// The value, and what the evaluation did.
-fn run_scaled(shape: ShapeBuilder, formula: &str, fonts: Fonts, scale: (&str, &str)) -> (Value, diacraft_calc::EvalStats) {
+fn run_scaled(shape: ShapeBuilder, formula: &str, fonts: Fonts, scale: (&str, &str)) -> (Value, rdrawcraft_calc::EvalStats) {
     let (doc, at) = document(shape, formula, scale);
     let mut ctx = EvalCtx::new(options(fonts), Budget::default());
     let v = Evaluator::new(&doc, &mut ctx).evaluate(&at);
@@ -102,7 +102,7 @@ fn measure_the_final_line_feed_measures_as_a_space() {
     let (v, _) = run_scaled(shape("abc\n", 12.0), "TEXTWIDTH(TheText)", em(), ("1", "10"));
     let Value::Number(q) = v else { panic!("{v:?}") };
     assert!(near(q.stored, 10.0 * (0.5 + 1.0 / 6.0 + 8.0 / 72.0 + TERM)), "{q:?}");
-    assert_eq!(q.unit, diacraft_units::Unit::DrawingDefault);
+    assert_eq!(q.unit, rdrawcraft_units::Unit::DrawingDefault);
     // No final line feed (project rule, cannot tell): nothing for the missing mark.
     let w = width(shape("abc", 12.0), "TEXTWIDTH(TheText)");
     assert!(near(w, 0.5 + 8.0 / 72.0 + TERM), "{w}");
@@ -266,12 +266,12 @@ fn the_small_term_is_in_the_formulas_an_instance_inherits_too() {
 #[test]
 fn a_reference_that_is_not_the_text_is_value() {
     for f in ["TEXTHEIGHT(Width,4 in)", "TEXTWIDTH(Height)", "TEXTWIDTH(3)", "TEXTHEIGHT(User.Probe,1)"] {
-        assert_eq!(run(shape("a", 12.0), f, em()), Value::Error(diacraft_calc::CellError::Value), "{f}");
+        assert_eq!(run(shape("a", 12.0), f, em()), Value::Error(rdrawcraft_calc::CellError::Value), "{f}");
     }
     // An error in the limit comes back.
-    assert_eq!(run(shape("a", 12.0), "TEXTHEIGHT(TheText,1/0)", em()), Value::Error(diacraft_calc::CellError::DivZero));
+    assert_eq!(run(shape("a", 12.0), "TEXTHEIGHT(TheText,1/0)", em()), Value::Error(rdrawcraft_calc::CellError::DivZero));
     // Too many arguments are `#VALUE!` (of the text batch); `TEXTHEIGHT` may leave the width out.
-    assert_eq!(run(shape("a", 12.0), "TEXTWIDTH(TheText,1,2)", em()), Value::Error(diacraft_calc::CellError::Value));
+    assert_eq!(run(shape("a", 12.0), "TEXTWIDTH(TheText,1,2)", em()), Value::Error(rdrawcraft_calc::CellError::Value));
     assert!(matches!(run(shape("a", 12.0), "TEXTHEIGHT(TheText)", em()), Value::Number(_)));
 }
 
@@ -494,7 +494,7 @@ fn a_height_is_flagged_only_when_the_text_wrapped() {
 /// worked out, is flagged, and a cell that reads an unflagged one is not.
 #[test]
 fn a_cell_that_reads_a_flagged_measure_is_flagged() {
-    use diacraft_doc::{Cell, Value as DocValue};
+    use rdrawcraft_doc::{Cell, Value as DocValue};
     let build = |font: &str| {
         shape("", 12.0)
             .row_cell("Character", None, RowKey::Ix(0), "Font", font)
@@ -623,8 +623,8 @@ fn calibri_is_measured_in_carlito_where_the_machine_has_it() {
 /// this machine's measure. And the real-file salt still fails an echo of these cells.
 #[test]
 fn the_real_salt_passes_the_text_measures_and_fails_an_echo() {
-    use diacraft_calc::{Calculator, CellKind, OperandMode, SaltPolicy, recalc_all_salted};
-    use diacraft_doc::{Cell, Value as DocValue};
+    use rdrawcraft_calc::{Calculator, CellKind, OperandMode, SaltPolicy, recalc_all_salted};
+    use rdrawcraft_doc::{Cell, Value as DocValue};
 
     let m = 8.0 / 72.0;
     let user = |name: &str| CellAddr::in_row("User", None, RowKey::name(name), "Value");
@@ -636,13 +636,13 @@ fn the_real_salt_passes_the_text_measures_and_fails_an_echo() {
     let doc = DocBuilder::new().page(1, PageBuilder::new().shape(s)).build();
     let opts = || EvalOptions { operands: OperandMode::Cached, fonts: Some(em()), ..EvalOptions::default() };
     let policy = SaltPolicy { seed: 3, one_in: 1 };
-    let r = recalc_all_salted(&doc, &Budget::default(), opts(), &mut diacraft_calc::Native, Some(policy));
+    let r = recalc_all_salted(&doc, &Budget::default(), opts(), &mut rdrawcraft_calc::Native, Some(policy));
     assert_eq!(r.agreed, 3, "{r:?}");
     assert!(r.real_salt.passed() && r.real_salt.salted == r.real_salt.caught && r.real_salt.salted >= 3, "{:?}", r.real_salt);
 
     struct Echo;
     impl Calculator for Echo {
-        fn calculate(&mut self, ev: &mut Evaluator<'_, '_>, at: &CellAddress) -> Arc<diacraft_calc::CellEval> {
+        fn calculate(&mut self, ev: &mut Evaluator<'_, '_>, at: &CellAddress) -> Arc<rdrawcraft_calc::CellEval> {
             let mut e = (*ev.evaluate_cell(at)).clone();
             if e.kind == CellKind::Formula {
                 if let Some(saved) = e.saved.clone() {
@@ -660,7 +660,7 @@ fn the_real_salt_passes_the_text_measures_and_fails_an_echo() {
     // Measured in a face that is not `Em`, the same cells differ: the calculation depends on the faces, not on what the file saved.
     let other =
         EvalOptions { operands: OperandMode::Cached, fonts: Some(Fonts::new(db_of(&[SynthFont::new("Em").ascii(500)]))), ..EvalOptions::default() };
-    let r = recalc_all_salted(&doc, &Budget::default(), other, &mut diacraft_calc::Native, None);
+    let r = recalc_all_salted(&doc, &Budget::default(), other, &mut rdrawcraft_calc::Native, None);
     assert_eq!(r.differed.len(), 2, "TEXTWIDTH changes with the face and TEXTHEIGHT does not: {r:?}");
 }
 
@@ -668,8 +668,8 @@ fn the_real_salt_passes_the_text_measures_and_fails_an_echo() {
 /// ("plus at most 1E-4"), and compares the other cells to 1E-9. A `TxtHeight` 5E-5 over agrees and 2E-4 over does not.
 #[test]
 fn the_oracle_compares_a_text_measure_within_a_ten_thousandth() {
-    use diacraft_calc::{OperandMode, recalc_all_with};
-    use diacraft_doc::{Cell, Value as DocValue};
+    use rdrawcraft_calc::{OperandMode, recalc_all_with};
+    use rdrawcraft_doc::{Cell, Value as DocValue};
 
     let measure = 0.2 + 8.0 / 72.0;
     let saved = |over: f64| {
@@ -697,8 +697,8 @@ fn the_oracle_compares_a_text_measure_within_a_ten_thousandth() {
 /// scored. The cell that reads a flagged measure is left out with it.
 #[test]
 fn the_oracle_leaves_out_a_cell_measured_in_a_stand_in_and_says_so() {
-    use diacraft_calc::{OperandMode, SaltPolicy, recalc_all_salted, recalc_all_with};
-    use diacraft_doc::{Cell, Value as DocValue};
+    use rdrawcraft_calc::{OperandMode, SaltPolicy, recalc_all_salted, recalc_all_with};
+    use rdrawcraft_doc::{Cell, Value as DocValue};
 
     let build = |font: &str| {
         let s = in_font(font, "abc\n")
@@ -720,7 +720,7 @@ fn the_oracle_leaves_out_a_cell_measured_in_a_stand_in_and_says_so() {
     assert_eq!(stand_in.accounted(), stand_in.cells, "every cell is in one place: {stand_in:?}");
     // A salted run counts the same cells: its reruns put wrong values right out and work the cell again, and the count does not move.
     let policy = SaltPolicy { seed: 1, one_in: 1 };
-    let salted = recalc_all_salted(&build("Calibri"), &Budget::default(), live(faces(&["Mystery"])), &mut diacraft_calc::Native, Some(policy));
+    let salted = recalc_all_salted(&build("Calibri"), &Budget::default(), live(faces(&["Mystery"])), &mut rdrawcraft_calc::Native, Some(policy));
     assert_eq!(salted.skipped.text_stand_in, 2, "{salted:?}");
     // In the twin: scored again.
     let twin = recalc_all_with(&build("Calibri"), &Budget::default(), live(faces(&["Carlito"])));
@@ -745,20 +745,20 @@ fn a_flood_of_tab_markers_over_a_big_tabs_section_is_read_in_one_look() {
     // moves with the looks (asking for a ten-row section 50 times is 500 rows merged or more); then the flood's own.
     let (control, at) = document(flood(10), "TEXTWIDTH(TheText)", ("1", "1"));
     {
-        let resolver = diacraft_doc::Resolver::new(&control);
+        let resolver = rdrawcraft_doc::Resolver::new(&control);
         let sheet = at.sheet.clone();
-        diacraft_doc::work::reset();
+        rdrawcraft_doc::work::reset();
         for _ in 0..50 {
-            let _ = resolver.effective_rows(&sheet, &diacraft_doc::SectionKey::new("Tabs", None));
+            let _ = resolver.effective_rows(&sheet, &rdrawcraft_doc::SectionKey::new("Tabs", None));
         }
-        assert!(diacraft_doc::work::rows_merged() >= 500, "the instrument sees rows merged: {}", diacraft_doc::work::rows_merged());
+        assert!(rdrawcraft_doc::work::rows_merged() >= 500, "the instrument sees rows merged: {}", rdrawcraft_doc::work::rows_merged());
     }
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let (large_doc, large_at) = document(flood(2000), "TEXTWIDTH(TheText)", ("1", "1"));
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let mut ctx = EvalCtx::new(options(em()), Budget::default());
     let _ = Evaluator::new(&large_doc, &mut ctx).evaluate(&large_at);
-    let merged = diacraft_doc::work::rows_merged();
+    let merged = rdrawcraft_doc::work::rows_merged();
     assert!(merged < 5 * 2000, "2,000 markers over 2,000 rows merged {merged} rows: the section once for the text, not once for each marker");
     let (small_value, small) = run_scaled(flood(1000), "TEXTWIDTH(TheText)", em(), ("1", "1"));
     let (large_value, large) = run_scaled(flood(2000), "TEXTWIDTH(TheText)", em(), ("1", "1"));
@@ -778,7 +778,7 @@ fn a_flood_of_tab_markers_over_a_big_tabs_section_is_read_in_one_look() {
     let (doc, at) = document(flood(2000), "TEXTWIDTH(TheText)", ("1", "1"));
     let mut ctx = EvalCtx::new(options(em()), Budget::with_steps(1000));
     let v = Evaluator::new(&doc, &mut ctx).evaluate(&at);
-    assert_eq!(v, Value::Error(diacraft_calc::rules::LOOP_ERROR), "{v:?}");
+    assert_eq!(v, Value::Error(rdrawcraft_calc::rules::LOOP_ERROR), "{v:?}");
     assert!(ctx.stats.steps <= 1000, "{:?}", ctx.stats);
 }
 
@@ -794,10 +794,10 @@ fn long_text(chars: usize) -> String {
 #[test]
 fn a_layout_costs_in_proportion_to_its_characters() {
     let cost = |chars: usize| -> (u64, u64) {
-        diacraft_text::work::reset();
+        rdrawcraft_text::work::reset();
         let (v, stats) = run_scaled(shape(&long_text(chars), 10.0), "TEXTHEIGHT(TheText,3 in)", em(), ("1", "1"));
         assert!(matches!(v, Value::Number(_)), "{v:?}");
-        (stats.steps, diacraft_text::work::cluster_steps())
+        (stats.steps, rdrawcraft_text::work::cluster_steps())
     };
     let (small_steps, small_clusters) = cost(20_000);
     let (large_steps, large_clusters) = cost(40_000);
@@ -810,19 +810,19 @@ fn a_layout_costs_in_proportion_to_its_characters() {
 /// A budget smaller than the text's charge ends the run before any of it is laid out: the text crate counts no work.
 #[test]
 fn a_budget_smaller_than_the_text_ends_the_run_before_the_layout() {
-    diacraft_text::work::reset();
+    rdrawcraft_text::work::reset();
     let (doc, at) = document(shape(&long_text(200_000), 10.0), "TEXTWIDTH(TheText)", ("1", "1"));
     let mut ctx = EvalCtx::new(options(em()), Budget::with_steps(10_000));
     let v = Evaluator::new(&doc, &mut ctx).evaluate(&at);
-    assert_eq!(v, Value::Error(diacraft_calc::rules::LOOP_ERROR));
+    assert_eq!(v, Value::Error(rdrawcraft_calc::rules::LOOP_ERROR));
     assert!(ctx.stats.budget_exhausted && ctx.stats.steps <= 10_000, "{:?}", ctx.stats);
-    assert_eq!(diacraft_text::work::cluster_steps(), 0, "nothing was laid out");
+    assert_eq!(rdrawcraft_text::work::cluster_steps(), 0, "nothing was laid out");
 }
 
 /// A text past what the layout takes is not measured (the layout would cut it, and the size would be the cut text's): the saved value stands.
 #[test]
 fn a_text_the_layout_would_cut_is_unsupported() {
-    let v = run(shape(&long_text(diacraft_text::limits::MAX_CHARS + 10), 10.0), "TEXTWIDTH(TheText)", em());
+    let v = run(shape(&long_text(rdrawcraft_text::limits::MAX_CHARS + 10), 10.0), "TEXTWIDTH(TheText)", em());
     assert!(matches!(v, Value::Unsupported(_)), "{v:?}");
 }
 
@@ -844,7 +844,7 @@ fn formats_are_read_once_for_a_row_and_a_flood_of_rows_is_refused() {
     let one = run_scaled(shape("", 12.0).text_parts(flood(1)), "TEXTWIDTH(TheText)", em(), ("1", "1"));
     assert!(few.1.steps < 250 * one.1.steps, "{} steps for 200 rows and {} for one", few.1.steps, one.1.steps);
     let (v, stats) = run_scaled(shape("", 12.0).text_parts(flood(70_000)), "TEXTWIDTH(TheText)", em(), ("1", "1"));
-    assert_eq!(v, Value::Error(diacraft_calc::rules::LOOP_ERROR), "{stats:?}");
+    assert_eq!(v, Value::Error(rdrawcraft_calc::rules::LOOP_ERROR), "{stats:?}");
 }
 
 /// Hostile formats do not panic: a size that is not a number, a negative or an enormous size, a width that is not a number or is huge, a
@@ -960,7 +960,7 @@ fn big_names(rows: u32, len: usize, name: &str) -> ShapeBuilder {
 /// held before. Operands as saved, so that the memo does not hold the cells' values and hide what the formats keep.
 #[test]
 fn the_names_a_format_copies_are_cut_and_held() {
-    use diacraft_calc::OperandMode;
+    use rdrawcraft_calc::OperandMode;
 
     let peak = |rows: u32, name: &str| {
         let (doc, at) = document(big_names(rows, 4096, name), "TEXTWIDTH(TheText)", ("1", "1"));
@@ -981,7 +981,7 @@ fn the_names_a_format_copies_are_cut_and_held() {
 /// A measure that ends in an error lets go of what its formats held, so a run of many cells does not fill the memory a budget gives.
 #[test]
 fn the_formats_a_failed_measure_held_are_let_go() {
-    use diacraft_calc::OperandMode;
+    use rdrawcraft_calc::OperandMode;
 
     // 70,000 rows are refused part of the way; the formats made before that were held.
     let mut parts = vec![TextPart::Pp(0)];
@@ -992,7 +992,7 @@ fn the_formats_a_failed_measure_held_are_let_go() {
     let (doc, at) = document(shape("", 12.0).text_parts(parts), "TEXTWIDTH(TheText)", ("1", "1"));
     let mut ctx = EvalCtx::new(EvalOptions { operands: OperandMode::Cached, ..options(em()) }, Budget::default());
     let v = Evaluator::new(&doc, &mut ctx).evaluate(&at);
-    assert_eq!(v, Value::Error(diacraft_calc::rules::LOOP_ERROR), "{v:?}");
+    assert_eq!(v, Value::Error(rdrawcraft_calc::rules::LOOP_ERROR), "{v:?}");
     assert!(ctx.stats.bytes_peak > 1_000_000, "the formats were held while they were made: {:?}", ctx.stats);
     assert_eq!(ctx.bytes_held(), 0, "and let go on the error: {:?}", ctx.stats);
 }

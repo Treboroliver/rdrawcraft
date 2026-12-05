@@ -1,9 +1,9 @@
-//! The profile: the person's settings and the files beside them, in one object every program of DiaCraft holds.
+//! The profile: the person's settings and the files beside them, in one object every program of RDrawCraft holds.
 //!
 //! The window, the command line and the MCP server each open one. What it holds is a type `T` of the program's own (the engine's [`EnginePrefs`], or the window's, which holds those
 //! sections and its own); what it does for `T` is the same on every platform. **Opening never fails**: a file that is broken, too big, from a newer build, or in a folder that cannot
 //! be written comes back as notes for the person in the [`Report`], with the defaults or the file's values in use. **A change is named**: [`Profile::update`] returns the keys it
-//! changed. **A program changes what the window changes**, in the same store, so that "add DiaCraft to the dictionary" lasts; a run with no profile (`DIACRAFT_NO_PREFS`) keeps all of
+//! changed. **A program changes what the window changes**, in the same store, so that "add RDrawCraft to the dictionary" lasts; a run with no profile (`RDRAWCRAFT_NO_PREFS`) keeps all of
 //! it in memory.
 //!
 //! **What opening writes.** On the desktop, a profile is written once so that people can find the file (craft-settings' rule), and what it took from the system (the first editing
@@ -125,7 +125,7 @@ impl<T: Prefs> Profile<T> {
         Profile::open_with(OpenOptions::new(location))
     }
 
-    /// Opens the profile this process's environment names: none under `DIACRAFT_NO_PREFS`, the folder `DIACRAFT_CONFIG_DIR` names (none if it is empty), else the platform's.
+    /// Opens the profile this process's environment names: none under `RDRAWCRAFT_NO_PREFS`, the folder `RDRAWCRAFT_CONFIG_DIR` names (none if it is empty), else the platform's.
     #[cfg(not(target_arch = "wasm32"))]
     pub fn open_from_env() -> (Profile<T>, Report) {
         Profile::open(disk::location_for(&|key| std::env::var_os(key)))
@@ -289,7 +289,7 @@ impl<T: Prefs> Profile<T> {
                 }
                 for moved in store.take_moved_aside() {
                     self.notes.push(format!(
-                        "config.toml was changed to something that is not valid TOML while DiaCraft was running; it was moved to {}",
+                        "config.toml was changed to something that is not valid TOML while RDrawCraft was running; it was moved to {}",
                         shown(&moved.display().to_string(), 200)
                     ));
                 }

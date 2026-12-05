@@ -1,9 +1,9 @@
-//! A drawing opened from a flat `.fodg` may be saved by Save As as a `.diacraft` file and as an `.odg` package, and across to a VSDX type; Save, in place,
+//! A drawing opened from a flat `.fodg` may be saved by Save As as a `.rdrawcraft` file and as an `.odg` package, and across to a VSDX type; Save, in place,
 //! still writes the flat file, and a `.fodg` is never a Save As target. What a flat file holds that the package forms hold otherwise (the pictures
-//! inline as base64, no manifest, one container of automatic styles) comes back: the `.diacraft` file reopens to an equal model, and the `.odg` is the same content by the `.odg` content
-//! check (`diacraft_odg::compare_content`, which is what `compare --content` runs). The flat drawings are written by hand from the standard (`Drawing::flat_xml`).
+//! inline as base64, no manifest, one container of automatic styles) comes back: the `.rdrawcraft` file reopens to an equal model, and the `.odg` is the same content by the `.odg` content
+//! check (`rdrawcraft_odg::compare_content`, which is what `compare --content` runs). The flat drawings are written by hand from the standard (`Drawing::flat_xml`).
 
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value, json};
 
 use crate::native_common::{opened as opened_pinned, pinned, status};
@@ -87,8 +87,8 @@ fn flats() -> Vec<(&'static str, Vec<u8>)> {
 }
 
 /// The drawings of [`flats`] that are **the same content** as the package the model writer makes of them: all of them. A drawing of two pages that share an automatic style was not, before
-/// (second round): the writer gives the shapes of the second page styles of their own, copies of the shared one that carry DiaCraft's own markup
-/// (`diacraft:version` and `diacraft:id` on the style's graphic properties), and the markup counted. Copies of one style count as one now and DiaCraft's markup
+/// (second round): the writer gives the shapes of the second page styles of their own, copies of the shared one that carry RDrawCraft's own markup
+/// (`diacraft:version` and `diacraft:id` on the style's graphic properties), and the markup counted. Copies of one style count as one now and RDrawCraft's markup
 /// counts as nothing when the written file adds it.
 fn same_content_flats() -> Vec<(&'static str, Vec<u8>)> {
     flats()
@@ -109,46 +109,46 @@ fn refusal(s: &mut Session, command: &str, params: Value) -> String {
 
 /// The result of the content check of two OpenDocument drawings: how many differences there are, and the first of them as text.
 fn content_differences(a: &[u8], b: &[u8]) -> (u64, Vec<String>) {
-    let diff = diacraft_odg::compare_content(a, b, &diacraft_odg::Limits::default()).expect("both drawings are read");
+    let diff = rdrawcraft_odg::compare_content(a, b, &rdrawcraft_odg::Limits::default()).expect("both drawings are read");
     (diff.count, diff.shown.iter().map(|d| format!("{}: {}", d.part, d.path)).collect())
 }
 
-// ------------------------------------------------------------------------------------------------------------------ Save As `.diacraft`
+// ------------------------------------------------------------------------------------------------------------------ Save As `.rdrawcraft`
 
-/// A drawing opened from a flat file is saved as a `.diacraft` file, which reopens as an equal model (pictures, glue, pages and all); the flat file is as it was, the `.diacraft` file is the
+/// A drawing opened from a flat file is saved as a `.rdrawcraft` file, which reopens as an equal model (pictures, glue, pages and all); the flat file is as it was, the `.rdrawcraft` file is the
 /// drawing's own from then on, and a Save writes it.
 #[test]
-fn a_flat_drawing_saved_as_diacraft_reopens_as_an_equal_model() {
+fn a_flat_drawing_saved_as_rdrawcraft_reopens_as_an_equal_model() {
     for (what, flat) in flats() {
         let dir = Dir::new();
         let mut s = opened_flat(&dir, "plan.fodg", &flat);
-        let saved = run(&mut s, "file.save_as", json!({ "path": dir.path("plan.diacraft") }));
+        let saved = run(&mut s, "file.save_as", json!({ "path": dir.path("plan.rdrawcraft") }));
         assert_eq!(
             (saved["variant"].as_str(), saved["kind"].as_str(), saved["dirty"].as_bool()),
-            (Some("diacraft"), Some("drawing"), Some(false)),
+            (Some("rdrawcraft"), Some("drawing"), Some(false)),
             "{what}: {saved}"
         );
         assert_eq!(dir.read("plan.fodg"), flat, "{what}: the flat file is as it was");
         assert_eq!(
             status(&mut s),
-            json!({ "dirty": false, "has_file": true, "format": "diacraft", "variant": "diacraft", "kind": "drawing" }),
+            json!({ "dirty": false, "has_file": true, "format": "rdrawcraft", "variant": "rdrawcraft", "kind": "drawing" }),
             "{what}"
         );
-        assert!(!s.source().is_some_and(diacraft_engine::file::OpenFile::is_flat), "{what}: the drawing stands on the `.diacraft` file now");
-        let mut t = opened_pinned(&dir.path("plan.diacraft"));
+        assert!(!s.source().is_some_and(rdrawcraft_engine::file::OpenFile::is_flat), "{what}: the drawing stands on the `.rdrawcraft` file now");
+        let mut t = opened_pinned(&dir.path("plan.rdrawcraft"));
         assert!(s.document() == t.document(), "{what}: the model read back is not the model of the flat drawing");
         assert!(!t.is_dirty(), "{what}");
         check_session(&t).unwrap();
         // The drawing goes on in its new file.
         let again = run(&mut t, "file.save", json!({}));
-        assert_eq!(again["variant"], "diacraft", "{what}: {again}");
+        assert_eq!(again["variant"], "rdrawcraft", "{what}: {again}");
     }
 }
 
-/// An edit made to a flat drawing is in the `.diacraft` file, and so is what the flat writer refuses to save in place (a page added, a master brought by a stencil shape): that is the way
+/// An edit made to a flat drawing is in the `.rdrawcraft` file, and so is what the flat writer refuses to save in place (a page added, a master brought by a stencil shape): that is the way
 /// out the person has, and it loses nothing.
 #[test]
-fn what_the_flat_writer_refuses_is_saved_as_diacraft() {
+fn what_the_flat_writer_refuses_is_saved_as_rdrawcraft() {
     let dir = Dir::new();
     let flat = fixture(four().flat_bytes());
     let mut s = opened_flat(&dir, "plan.fodg", &flat);
@@ -158,8 +158,8 @@ fn what_the_flat_writer_refuses_is_saved_as_diacraft() {
     let words = refusal(&mut s, "file.save", json!({}));
     assert!(words.contains("flat"), "Save in place is refused for what a flat file has no place for: {words}");
     assert_eq!(dir.read("plan.fodg"), flat, "and writes nothing");
-    run(&mut s, "file.save_as", json!({ "path": dir.path("plan.diacraft") }));
-    let t = opened_pinned(&dir.path("plan.diacraft"));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("plan.rdrawcraft") }));
+    let t = opened_pinned(&dir.path("plan.rdrawcraft"));
     assert!(s.document() == t.document(), "the edited drawing is read back as it was");
     assert_eq!(t.document().unwrap().pages.len(), 2, "the page is there");
     assert_eq!(dir.read("plan.fodg"), flat, "the flat file is still as it was");
@@ -182,13 +182,13 @@ fn a_flat_drawing_saved_as_odg_is_the_same_content_by_the_content_check() {
             "{what}: {saved}"
         );
         let written = dir.read("plan.odg");
-        assert_eq!(diacraft_odg::Form::of(&written), diacraft_odg::Form::Package, "{what}: a package, not a flat file");
+        assert_eq!(rdrawcraft_odg::Form::of(&written), rdrawcraft_odg::Form::Package, "{what}: a package, not a flat file");
         assert_eq!(dir.read("plan.fodg"), flat, "{what}: the flat file is as it was");
         if same_content_flats().iter().any(|(name, _)| *name == what) {
             assert_eq!(content_differences(&flat, &written), (0, Vec::new()), "{what}: the package has the content of the flat file");
         }
         assert_eq!(status(&mut s), json!({ "dirty": false, "has_file": true, "format": "odg", "variant": "odg", "kind": "drawing" }), "{what}");
-        assert!(!s.source().is_some_and(diacraft_engine::file::OpenFile::is_flat), "{what}: the drawing stands on the package now");
+        assert!(!s.source().is_some_and(rdrawcraft_engine::file::OpenFile::is_flat), "{what}: the drawing stands on the package now");
         // It reads back as the drawing, in the same picture, and the next save is the file's own bytes.
         let mut t = opened_pinned(&dir.path("plan.odg"));
         crate::odg_flat::assert_same_model(&dir, &mut s, &mut t, what);
@@ -226,7 +226,7 @@ fn a_flat_drawing_with_no_settings_is_the_same_content_as_the_package_with_an_em
     assert!(!settings.contains("config-item"), "and it holds no setting: {settings}");
 }
 
-/// What a flat drawing's `office:meta` and `office:settings` hold comes back in the package and in the `.diacraft` file: the generator of the program that made the file (the drawing is what
+/// What a flat drawing's `office:meta` and `office:settings` hold comes back in the package and in the `.rdrawcraft` file: the generator of the program that made the file (the drawing is what
 /// the file held, so the generator is its), the title and the properties, and the settings whole.
 #[test]
 fn the_meta_and_the_settings_of_a_flat_drawing_come_back() {
@@ -262,17 +262,17 @@ fn the_meta_and_the_settings_of_a_flat_drawing_come_back() {
     }
     assert!(crate::odg_build::part_of(&written, "settings.xml").contains("ZoomFactor"), "settings.xml keeps the settings");
     assert_eq!(content_differences(&flat, &written), (0, Vec::new()));
-    // The `.diacraft` file, from a session of its own (the first stands on the package now, whose own data the next save takes).
+    // The `.rdrawcraft` file, from a session of its own (the first stands on the package now, whose own data the next save takes).
     let mut other = opened_flat(&dir, "other.fodg", &flat);
-    run(&mut other, "file.save_as", json!({ "path": dir.path("plan.diacraft") }));
-    let t = opened_pinned(&dir.path("plan.diacraft"));
-    assert!(other.document() == t.document(), "the `.diacraft` file reads back as the same model, title and properties included");
+    run(&mut other, "file.save_as", json!({ "path": dir.path("plan.rdrawcraft") }));
+    let t = opened_pinned(&dir.path("plan.rdrawcraft"));
+    assert!(other.document() == t.document(), "the `.rdrawcraft` file reads back as the same model, title and properties included");
     assert_eq!(&*t.document().unwrap().title, "A plan");
     assert_eq!(t.document().unwrap().props.created.as_deref(), Some("2030-01-02T03:04:05"));
 }
 
 /// A picture a flat file holds inline (base64) is a picture of the package: an entry under `Pictures/` with the very bytes, named by the frame, with a row in the manifest, and no base64 left in
-/// the content; the `.diacraft` file holds the same bytes, and both read back with the picture.
+/// the content; the `.rdrawcraft` file holds the same bytes, and both read back with the picture.
 #[test]
 fn the_picture_of_a_flat_drawing_comes_back_in_both_forms() {
     let (picture, flat) = with_a_picture();
@@ -287,10 +287,10 @@ fn the_picture_of_a_flat_drawing_comes_back_in_both_forms() {
     assert_eq!(crate::odg_build::part_bytes(&written, &href), Some(picture.clone()), "the entry is the very bytes of the picture");
     let manifest = crate::odg_build::part_of(&written, "META-INF/manifest.xml");
     assert!(manifest.contains(&href) && manifest.contains("image/png"), "the manifest has a row for it: {manifest}");
-    // The `.odg` reads back with the picture, and so does the `.diacraft` file.
+    // The `.odg` reads back with the picture, and so does the `.rdrawcraft` file.
     let (doc, report) = crate::odg_build::read_back(&written);
     assert!(report.warnings.iter().all(|w| !w.contains("picture")), "{:?}", report.warnings);
-    let bytes_of = |doc: &diacraft_doc::Document| -> Vec<Vec<u8>> {
+    let bytes_of = |doc: &rdrawcraft_doc::Document| -> Vec<Vec<u8>> {
         doc.pages
             .iter()
             .flat_map(|p| p.shapes.iter())
@@ -298,9 +298,9 @@ fn the_picture_of_a_flat_drawing_comes_back_in_both_forms() {
             .collect()
     };
     assert_eq!(bytes_of(&doc), vec![picture.clone()], "the `.odg` holds the picture");
-    run(&mut s, "file.save_as", json!({ "path": dir.path("plan.diacraft") }));
-    let t = opened_pinned(&dir.path("plan.diacraft"));
-    assert_eq!(bytes_of(t.document().unwrap()), vec![picture], "the `.diacraft` file holds the picture");
+    run(&mut s, "file.save_as", json!({ "path": dir.path("plan.rdrawcraft") }));
+    let t = opened_pinned(&dir.path("plan.rdrawcraft"));
+    assert_eq!(bytes_of(t.document().unwrap()), vec![picture], "the `.rdrawcraft` file holds the picture");
 }
 
 /// An edit made to a flat drawing is in the `.odg`, which is the content of the drawing as it is, and a change the flat writer refuses to save in place (a page added) is written.
@@ -320,18 +320,18 @@ fn an_edited_flat_drawing_is_saved_as_odg_with_the_edit() {
     }
 }
 
-/// The unedited flat drawing visits `.diacraft` and comes back as an `.odg` that is the one the flat drawing is saved as directly: a visit changes nothing of what the drawing is (the design's
-/// section 4.4: the stamp of the content as it was read goes with the `.diacraft` file, and the generator of the file it was read from with it).
+/// The unedited flat drawing visits `.rdrawcraft` and comes back as an `.odg` that is the one the flat drawing is saved as directly: a visit changes nothing of what the drawing is (the design's
+/// section 4.4: the stamp of the content as it was read goes with the `.rdrawcraft` file, and the generator of the file it was read from with it).
 #[test]
-fn a_visit_through_diacraft_gives_the_odg_the_flat_drawing_is_saved_as() {
+fn a_visit_through_rdrawcraft_gives_the_odg_the_flat_drawing_is_saved_as() {
     for (what, flat) in flats() {
         let dir = Dir::new();
         let mut direct = opened_flat(&dir, "plan.fodg", &flat);
         run(&mut direct, "file.save_as", json!({ "path": dir.path("direct.odg") }));
         let mut visiting = opened_flat(&dir, "plan.fodg", &flat);
-        run(&mut visiting, "file.save_as", json!({ "path": dir.path("visit.diacraft") }));
-        let mut back = opened_pinned(&dir.path("visit.diacraft"));
-        assert_eq!(back.content_unchanged(), Some(true), "{what}: the `.diacraft` file says the drawing is what the flat file held");
+        run(&mut visiting, "file.save_as", json!({ "path": dir.path("visit.rdrawcraft") }));
+        let mut back = opened_pinned(&dir.path("visit.rdrawcraft"));
+        assert_eq!(back.content_unchanged(), Some(true), "{what}: the `.rdrawcraft` file says the drawing is what the flat file held");
         run(&mut back, "file.save_as", json!({ "path": dir.path("visit.odg") }));
         assert_eq!(dir.read("visit.odg"), dir.read("direct.odg"), "{what}: the visit changed what the drawing is saved as");
         if same_content_flats().iter().any(|(name, _)| *name == what) {
@@ -347,7 +347,7 @@ fn a_flat_drawing_is_saved_as_a_template_by_its_name() {
     let mut s = opened_flat(&dir, "plan.fodg", &fixture(four().flat_bytes()));
     let saved = run(&mut s, "file.save_as", json!({ "path": dir.path("plan.otg") }));
     assert_eq!((saved["variant"].as_str(), saved["kind"].as_str()), (Some("otg"), Some("template")), "{saved}");
-    assert_eq!(diacraft_odg::sniff(&dir.read("plan.otg")), Some(diacraft_odg::Variant::Template));
+    assert_eq!(rdrawcraft_odg::sniff(&dir.read("plan.otg")), Some(rdrawcraft_odg::Variant::Template));
 }
 
 // ------------------------------------------------------------------------------------------------------------------ Save As a VSDX type
@@ -365,13 +365,13 @@ fn a_flat_drawing_saved_as_a_vsdx_type_is_written_across() {
         assert!(saved.get("carried").is_some(), "{what}: the result says what the file carries: {saved}");
         assert_eq!(dir.read("plan.fodg"), flat, "{what}: the flat file is as it was");
         assert_eq!(status(&mut s), json!({ "dirty": false, "has_file": true, "format": "vsdx", "variant": "vsdx", "kind": "drawing" }), "{what}");
-        let (doc, _) = diacraft_vsdx::read(&dir.read("plan.vsdx"), &diacraft_vsdx::Limits::default()).expect("a VSDX file that reads");
+        let (doc, _) = rdrawcraft_vsdx::read(&dir.read("plan.vsdx"), &rdrawcraft_vsdx::Limits::default()).expect("a VSDX file that reads");
         assert_eq!(doc.pages.len(), pages, "{what}: the pages");
-        let names = |d: &diacraft_doc::Document| -> Vec<Vec<String>> {
+        let names = |d: &rdrawcraft_doc::Document| -> Vec<Vec<String>> {
             d.pages.iter().map(|p| p.shapes.iter().map(|x| x.name_u.as_deref().unwrap_or_default().to_owned()).collect()).collect()
         };
         assert_eq!(names(&doc), names(s.document().unwrap()), "{what}: the shapes");
-        let pictures = |d: &diacraft_doc::Document| -> Vec<Vec<u8>> {
+        let pictures = |d: &rdrawcraft_doc::Document| -> Vec<Vec<u8>> {
             d.pages
                 .iter()
                 .flat_map(|p| p.shapes.iter())
@@ -407,17 +407,17 @@ fn save_as_fodg_stays_refused_for_a_flat_drawing_and_save_in_place_stays_flat() 
     assert_eq!(crate::snapshot(&s), before, "the drawing and the session are as they were");
     let saved = run(&mut s, "file.save", json!({}));
     assert_eq!((saved["form"].as_str(), saved["edited"].as_bool()), (Some("flat"), Some(true)), "{saved}");
-    assert_eq!(diacraft_odg::Form::of(&dir.read("plan.fodg")), diacraft_odg::Form::Flat, "Save in place writes the flat file");
+    assert_eq!(rdrawcraft_odg::Form::of(&dir.read("plan.fodg")), rdrawcraft_odg::Form::Flat, "Save in place writes the flat file");
 }
 
-/// The command is there for a flat drawing, and the types the window offers are the engine's answer: `.diacraft`, the VSDX types and the OpenDocument drawing and template, never `.fodg`.
+/// The command is there for a flat drawing, and the types the window offers are the engine's answer: `.rdrawcraft`, the VSDX types and the OpenDocument drawing and template, never `.fodg`.
 #[test]
 fn save_as_is_enabled_for_a_flat_drawing_and_offers_everything_but_fodg() {
     let dir = Dir::new();
     let s = opened_flat(&dir, "plan.fodg", &fixture(four().flat_bytes()));
     let listed = s.commands().into_iter().find(|c| c.id == "file.save_as").expect("the command");
     assert!(listed.enabled && listed.disabled_reason.is_none(), "{listed:?}");
-    for extension in ["diacraft", "diacraft-template", "vsdx", "vsdm", "vstx", "odg", "otg", "ODG"] {
+    for extension in ["rdrawcraft", "rdrawcraft-template", "vsdx", "vsdm", "vstx", "odg", "otg", "ODG"] {
         assert!(s.save_as_allows(extension), "{extension}");
     }
     for extension in ["fodg", "FODG", "txt", ""] {
@@ -425,7 +425,7 @@ fn save_as_is_enabled_for_a_flat_drawing_and_offers_everything_but_fodg() {
     }
     let mut other = pinned();
     run(&mut other, "file.new", json!({}));
-    for extension in ["diacraft", "odg", "otg", "vsdx"] {
+    for extension in ["rdrawcraft", "odg", "otg", "vsdx"] {
         assert_eq!(s.save_as_allows(extension), other.save_as_allows(extension), "a flat drawing is offered what a new one is: {extension}");
     }
 }
@@ -437,8 +437,8 @@ fn a_flat_file_called_odg_is_made_a_package_by_a_save_as_over_its_name() {
     let flat = fixture(four().flat_bytes());
     let mut s = opened_flat(&dir, "plan.odg", &flat);
     run(&mut s, "file.save_as", json!({ "path": dir.path("plan.odg") }));
-    assert_eq!(diacraft_odg::Form::of(&dir.read("plan.odg")), diacraft_odg::Form::Package);
-    assert!(!s.source().is_some_and(diacraft_engine::file::OpenFile::is_flat));
+    assert_eq!(rdrawcraft_odg::Form::of(&dir.read("plan.odg")), rdrawcraft_odg::Form::Package);
+    assert!(!s.source().is_some_and(rdrawcraft_engine::file::OpenFile::is_flat));
     assert_eq!(content_differences(&flat, &dir.read("plan.odg")), (0, Vec::new()));
 }
 

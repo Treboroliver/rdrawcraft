@@ -1,8 +1,8 @@
 //! `build_row_draws`: what each row drew, one row at a time, for the path functions of the formula engine (a segment is a drawn row).
 //! The steps must be the stroke path `build_paths` makes, row by row.
 
-use diacraft_geom::kurbo::PathEl;
-use diacraft_geom::{Bound, DrawStep, GeomError, GeomRow, MAX_PATH_ELEMENTS, MAX_ROWS, Polyline, build_paths, build_paths_bounded, build_row_draws};
+use rdrawcraft_geom::kurbo::PathEl;
+use rdrawcraft_geom::{Bound, DrawStep, GeomError, GeomRow, MAX_PATH_ELEMENTS, MAX_ROWS, Polyline, build_paths, build_paths_bounded, build_row_draws};
 
 use crate::{arc_to, build_plain, ln, mv, p, size};
 
@@ -166,7 +166,7 @@ fn a_section_past_the_steps_allowed_is_too_large() {
 #[test]
 fn the_row_draws_and_the_paths_are_held_to_one_bound() {
     let rows = vec![mv(0.0, 0.0), start(1.0, 2.0, 0.0, 0.0, 1.0, 3.0), knot(3.0, 2.0, 0.0), knot(4.0, 0.0, 0.0), ln(5.0, 0.0)];
-    let join = diacraft_geom::rules::FILL_RUN_JOIN;
+    let join = rdrawcraft_geom::rules::FILL_RUN_JOIN;
     // A caller cannot lift the renderer's caps through either.
     let wide = Bound { curve_work: u64::MAX, path_elements: usize::MAX };
     assert_eq!(wide.clamped(), Bound::default());

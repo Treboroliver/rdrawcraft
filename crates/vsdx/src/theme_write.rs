@@ -1,7 +1,7 @@
 //! Writing a theme part: the inverse of `theme.rs` and `theme_entries.rs`.
 //!
 //! A [`ThemeDef`] is a theme as the reader sees one: the twelve colours, the two typefaces, the numbers the five components are selected by, and
-//! the entries the theme functions read ([`diacraft_doc::ThemeEntries`]: the background, the colour and style variants, the lists of the effect
+//! the entries the theme functions read ([`rdrawcraft_doc::ThemeEntries`]: the background, the colour and style variants, the lists of the effect
 //! and connector schemes, and the reference app's line, fill and font extensions). [`theme_part_bytes`] makes the DrawingML part: `a:theme` with
 //! `a:themeElements` (`a:clrScheme`, `a:fontScheme`, `a:fmtScheme`), `a:objectDefaults` and `a:extraClrSchemeLst`, and every extension of
 //! R7 under the URI R7 gives it, each `vt:` element declaring its own namespace as the samples' do. **A part made here reads back as the
@@ -10,18 +10,18 @@
 //! than the line list it goes with.
 //!
 //! **What it does not write.** A slot of a list that is `None` (a position the reader could not read) and a fill that is `Other` (a pattern, a
-//! picture) have no text to write, so they are an error and not an invented entry. A [`ThemeDef`] holds no theme of Microsoft's: the ones DiaCraft
+//! picture) have no text to write, so they are an error and not an invented entry. A [`ThemeDef`] holds no theme of Microsoft's: the ones RDrawCraft
 //! ships are its own (`docs/provenance.md`).
 //!
 //! **Bounded.** A definition is written by a loop over its lists and no recursion, and every list the reader keeps is capped
-//! ([`diacraft_doc::MAX_THEME_ENTRIES`]): a definition longer than that is refused, since the reader would cut it.
+//! ([`rdrawcraft_doc::MAX_THEME_ENTRIES`]): a definition longer than that is refused, since the reader would cut it.
 
-use diacraft_color::{ColorTransform, Rgba};
-use diacraft_doc::{
+use rdrawcraft_color::{ColorTransform, Rgba};
+use rdrawcraft_doc::{
     ColourVariant, EffectEntry, FillEntry, FillProps, FontProps, GradientKind, LineEntry, LineEx, MAX_THEME_ENTRIES, MAX_THEME_MODIFIERS,
     MAX_THEME_STOPS, SchemeId, ShadowEntry, StyleLists, StyleVariant, ThemeBase, ThemeColour, ThemeEntries,
 };
-use diacraft_opc::xml::{El, Node, XmlWriteError, to_bytes};
+use rdrawcraft_opc::xml::{El, Node, XmlWriteError, to_bytes};
 
 use crate::theme::NS_VT;
 

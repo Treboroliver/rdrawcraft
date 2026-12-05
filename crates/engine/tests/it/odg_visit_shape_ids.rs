@@ -1,5 +1,5 @@
 //! Through the engine (PL5's second leg): the ids of the shapes of an ODF 1.0 drawing, `draw:id` and no `xml:id`, are written as ODF 1.4 takes them. A drawing is opened,
-//! Save As `.diacraft`, a new session opens that file, Save As `.odg`: every shape written with a `draw:id` carries an `xml:id` of the same value, a connector's ends still name the
+//! Save As `.rdrawcraft`, a new session opens that file, Save As `.odg`: every shape written with a `draw:id` carries an `xml:id` of the same value, a connector's ends still name the
 //! shapes and the glue is read back after the visit and after a second one, the content check finds nothing, and a visit of what came back is the same bytes (clock pinned). The
 //! crate-level tests of the same classes, with the ODF 1.4 schema, are `crates/odg/tests/it/visit_shape_ids.rs`.
 
@@ -49,13 +49,13 @@ const CONNECTOR: &str = r#"<draw:connector draw:style-name="gr1" draw:start-shap
 fn visit(dir: &Dir, name: &str, source: &[u8]) -> Result<(Vec<u8>, Vec<String>), String> {
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.write(name, source) }));
-    run(&mut s, "file.save_as", json!({ "path": dir.path("v.diacraft") }));
-    let mut t = opened(&dir.path("v.diacraft"));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("v.rdrawcraft") }));
+    let mut t = opened(&dir.path("v.rdrawcraft"));
     if let Err(e) = t.execute("file.save_as", &json!({ "path": dir.path("w.odg") })) {
         return Err(format!("{e}"));
     }
     let written = dir.read("w.odg");
-    let diff = diacraft_odg::compare_content(source, &written, &diacraft_odg::Limits::default()).unwrap();
+    let diff = rdrawcraft_odg::compare_content(source, &written, &rdrawcraft_odg::Limits::default()).unwrap();
     let found =
         diff.shown.iter().filter(|d| DRAWING_PARTS.contains(&d.part.as_str())).map(|d| format!("{} {} {:?}", d.part, d.path, d.found)).collect();
     Ok((written, found))
@@ -73,7 +73,7 @@ fn assert_same(what: &str, name: &str, source: &[u8]) -> Vec<u8> {
 
 /// How many ends of connectors the file glues to a shape.
 fn glued_ends(bytes: &[u8]) -> usize {
-    let (doc, _) = diacraft_odg::read(bytes, &diacraft_odg::Limits::default()).unwrap();
+    let (doc, _) = rdrawcraft_odg::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     doc.pages.get(0).unwrap().connects.len()
 }
 

@@ -31,7 +31,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellAddr, CellName, Document, FormulaSlot, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE, Owner, Resolver, Shape, ShapeList, ShapeRef, ShapeType,
     SheetRef, TextPart, Value,
 };
@@ -520,7 +520,7 @@ fn place(doc: &mut Document, placed: &Placement<'_>) -> Result<(DropInfo, u32), 
     instance.name_u = Some(Arc::clone(&name));
     instance.kind = plan.kind.clone();
     instance.master = Some(master_id);
-    let mut sheet = diacraft_doc::Sheet::default();
+    let mut sheet = rdrawcraft_doc::Sheet::default();
     for (cell, value) in &plan.cells {
         sheet.cells.insert(CellName::new(cell), length(checked(cell, *value)?));
     }
@@ -567,7 +567,7 @@ fn place(doc: &mut Document, placed: &Placement<'_>) -> Result<(DropInfo, u32), 
             let mut shape = Shape::new(member_id);
             shape.kind = of.kind.clone();
             shape.master_shape = Some(of.id);
-            let mut sheet = diacraft_doc::Sheet::default();
+            let mut sheet = rdrawcraft_doc::Sheet::default();
             for (cell, value) in &member.cells {
                 sheet.cells.insert(CellName::new(cell), length(checked(cell, *value)?));
                 written.push((vec![slot], *cell));

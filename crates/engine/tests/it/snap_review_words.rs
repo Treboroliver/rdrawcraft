@@ -1,11 +1,11 @@
 //! The words: `snap.at` takes the design's subjects and words (review M5), a command takes only the words of `snap` it has (review L8), and a
 //! kept side resize that snaps the other axis by size tells its hit (review L6).
 
-use diacraft_doc::Document;
-use diacraft_engine::snap::Axis;
-use diacraft_engine::snap::guides::add_guide;
-use diacraft_engine::{Session, find_command, param_keys};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::snap::Axis;
+use rdrawcraft_engine::snap::guides::add_guide;
+use rdrawcraft_engine::{Session, find_command, param_keys};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 use serde_json::{Value as Json, json};
 
 use super::snap_review_fixes::{box_in, near, page_of, session_of};
@@ -629,9 +629,9 @@ fn snap_at_keeps_the_proportions_of_the_shape_whatever_they_are_and_refuses_a_sh
 
 #[test]
 fn snap_at_carries_the_own_points_of_up_to_512_shapes_and_no_more() {
-    use diacraft_engine::draw::{connection_points, drop_shape};
-    use diacraft_engine::snap::bounds_of;
-    use diacraft_engine::stencil::find_master;
+    use rdrawcraft_engine::draw::{connection_points, drop_shape};
+    use rdrawcraft_engine::snap::bounds_of;
+    use rdrawcraft_engine::stencil::find_master;
     // E (the stock rectangle at (5, 5)) and a target T with a connection point at the middle of its left side. The box of the shapes is moved so that E's right middle is 0.02 inch
     // from T's point, and the connection points of the shapes in `ids` are pulled with it: for 512 shapes, and not for 513, which the commands do not snap either.
     let mut doc = page_of(&[]);

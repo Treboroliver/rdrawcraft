@@ -13,11 +13,11 @@
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_doc::{CellAddr, Document, Owner, Resolver, Sheet, SheetRef};
-use diacraft_engine::Session;
-use diacraft_engine::draw::{Pose, connection_points};
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
+use rdrawcraft_doc::{CellAddr, Document, Owner, Resolver, Sheet, SheetRef};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::{Pose, connection_points};
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
 use serde_json::json;
 
 use crate::edit::{doc, drop_shape, geometry, id_of, num, route};
@@ -197,7 +197,7 @@ pub(crate) struct Dir(std::path::PathBuf);
 impl Dir {
     pub(crate) fn new() -> Dir {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let dir = std::env::temp_dir().join(format!("diacraft-engine-foreign-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-engine-foreign-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&dir).unwrap();
         Dir(dir)
     }
@@ -234,7 +234,7 @@ const SHAPES: [u32; 8] = [10, 11, 12, 13, 20, 21, 22, 23];
 
 /// Every cell of every shape of the page as text: shape, section, row and cell, with `F`, `V`, `U` and `E`.
 fn dump(d: &Document) -> BTreeMap<String, String> {
-    fn cell_text(c: &diacraft_doc::Cell) -> String {
+    fn cell_text(c: &rdrawcraft_doc::Cell) -> String {
         format!("F={:?} V={:?} U={:?} E={:?}", c.formula.text(), c.value.as_ref().map(|v| v.text().to_owned()), c.unit.as_deref(), c.error.as_deref())
     }
     fn sheet_cells(out: &mut BTreeMap<String, String>, at: &str, sheet: &Sheet) {
@@ -494,11 +494,11 @@ fn a_cell_that_reads_an_end_the_engine_placed_is_worked_out_again() {
     s.edit("a cell that reads the begin", |d| {
         let page = d.pages.get(0).map(|p| p.id).unwrap();
         let at = d.find_shape(Owner::Page(page), 21).unwrap();
-        let formula = diacraft_doc::Cell::with_formula("BeginX*2", Some(diacraft_doc::Value::from_text("0"))).with_unit("IN");
-        let write = diacraft_doc::CellWrite {
+        let formula = rdrawcraft_doc::Cell::with_formula("BeginX*2", Some(rdrawcraft_doc::Value::from_text("0"))).with_unit("IN");
+        let write = rdrawcraft_doc::CellWrite {
             addr: CellAddr::direct("TxtHeight"),
-            edit: diacraft_doc::CellEdit::Cell(formula),
-            origin: diacraft_doc::WriteOrigin::Drawing,
+            edit: rdrawcraft_doc::CellEdit::Cell(formula),
+            origin: rdrawcraft_doc::WriteOrigin::Drawing,
         };
         d.write_batch(vec![(SheetRef::Shape(at), write)]).unwrap();
         Ok(())
@@ -763,7 +763,7 @@ fn a_later_connector_between_the_same_shapes_takes_a_free_point_on_the_same_side
     assert_eq!(check_session(&s), Ok(()));
 }
 
-// ---- connectors DiaCraft makes --------------------------------------------------------------------------------------------------------
+// ---- connectors RDrawCraft makes --------------------------------------------------------------------------------------------------------
 
 #[test]
 fn the_label_of_a_connector_we_make_is_upright_on_the_middle_leg_with_a_background_whenever_it_is_routed() {

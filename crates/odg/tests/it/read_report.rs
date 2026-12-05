@@ -1,7 +1,7 @@
 //! The read report's own promises: warnings counted by class and named up to a cap, the warnings given once per document, the small parts
 //! left unread past their cap, and the edges of a view box.
 
-use diacraft_odg::{Limits, read};
+use rdrawcraft_odg::{Limits, read};
 
 use crate::drawing::{Drawing, close, num, odf_page, only, page, row_cell, row_type, rows, settings};
 
@@ -121,7 +121,7 @@ fn odg_shapes_pages_settings_and_meta_edges() {
             .replace("</office:document-meta>", "<office:meta><meta:generator>Second/2</meta:generator></office:meta></office:document-meta>"),
     );
     assert_eq!(d.read().1.generator.as_deref(), Some("First/1"), "a second office:meta is not looked in");
-    // A page naming a master page the drawing lacks, or a master page with no layout: DiaCraft's new page's size, with warnings.
+    // A page naming a master page the drawing lacks, or a master page with no layout: RDrawCraft's new page's size, with warnings.
     let mut d = Drawing::a4();
     d.pages = r#"<draw:page draw:master-page-name="Nowhere"/>"#.to_owned();
     let (doc, report) = d.read();
@@ -138,7 +138,7 @@ fn odg_shapes_pages_settings_and_meta_edges() {
     // The layer set is read, so it is not also kept as an unknown page child.
     assert!(odf_page(p).kept.is_empty());
     assert_eq!(report.kept("page_child"), 0);
-    let at = |name: &str| crate::drawing::cell_at(&p.sheet, &diacraft_doc::CellAddr::in_row("Layer", None, diacraft_doc::RowKey::Ix(0), name));
+    let at = |name: &str| crate::drawing::cell_at(&p.sheet, &rdrawcraft_doc::CellAddr::in_row("Layer", None, rdrawcraft_doc::RowKey::Ix(0), name));
     assert_eq!(crate::drawing::text(at("Name")), "Mine");
     assert_eq!(crate::drawing::text(at("Visible")), "1");
     assert_eq!(crate::drawing::text(at("Print")), "0");
@@ -202,7 +202,7 @@ fn odg_shapes_the_first_scale_items_and_the_styles_part_s_font_faces() {
         .collect();
     let (doc, _) = read(&crate::build::package(crate::build::DRAWING, files), &Limits::default()).unwrap();
     let body = doc.styles.iter().find(|s| s.name_u.as_deref() == Some("Body")).unwrap();
-    let font = crate::drawing::cell_at(&body.sheet, &diacraft_doc::CellAddr::in_row("Character", None, diacraft_doc::RowKey::Ix(0), "Font"));
+    let font = crate::drawing::cell_at(&body.sheet, &rdrawcraft_doc::CellAddr::in_row("Character", None, rdrawcraft_doc::RowKey::Ix(0), "Font"));
     assert_eq!(crate::drawing::text(font), "Gentium");
 }
 

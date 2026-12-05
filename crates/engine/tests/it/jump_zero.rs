@@ -4,9 +4,9 @@
 //!
 //! The page here: two shapes joined by a connector of three legs that goes round, and a line down the page across its first leg, which carries the hop (the page's code is 4).
 
-use diacraft_container::zip::Archive;
-use diacraft_doc::Document;
-use diacraft_engine::Session;
+use rdrawcraft_container::zip::Archive;
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::Session;
 use serde_json::{Value, json};
 
 use crate::edit::{doc, drop_shape, id_of};
@@ -15,7 +15,7 @@ use crate::{blank_session, check_session, run, snapshot};
 
 /// Every cell of the drawing whose value is a negative zero, as `shape section row cell`.
 fn minus_zeros(d: &Document) -> Vec<String> {
-    fn walk(out: &mut Vec<String>, at: &str, shape: &diacraft_doc::Shape) {
+    fn walk(out: &mut Vec<String>, at: &str, shape: &rdrawcraft_doc::Shape) {
         let here = format!("{at}/shape:{}", shape.id);
         for (name, cell) in shape.sheet.cells.iter() {
             if cell.value.as_ref().is_some_and(|v| v.text() == "-0") {
@@ -87,11 +87,11 @@ fn page(readers: bool) -> Page {
     Page { s, a, b, c, line }
 }
 
-/// The recalculation the command made, counted: the commits of `diacraft_calc::work`.
+/// The recalculation the command made, counted: the commits of `rdrawcraft_calc::work`.
 fn commits_of(s: &mut Session, command: &str, params: Value) -> u64 {
-    diacraft_calc::work::reset();
+    rdrawcraft_calc::work::reset();
     run(s, command, params);
-    diacraft_calc::work::commits()
+    rdrawcraft_calc::work::commits()
 }
 
 #[test]
@@ -174,14 +174,14 @@ fn a_reroute_with_the_same_inputs_changes_nothing_and_a_reset_of_it_is_no_step_o
 
 /// The text of every entry of the package `bytes`, which any of the three formats is.
 fn texts(bytes: &[u8]) -> Vec<(String, String)> {
-    let mut archive = Archive::read(bytes, &diacraft_container::Limits::default()).unwrap();
+    let mut archive = Archive::read(bytes, &rdrawcraft_container::Limits::default()).unwrap();
     let names: Vec<String> = archive.entries().iter().map(|e| e.name.clone()).collect();
     names
         .iter()
         .enumerate()
         .filter(|(_, name)| name.ends_with(".xml") || name.ends_with(".rels"))
         .map(|(at, name)| {
-            (name.clone(), String::from_utf8_lossy(&archive.inflate(at, &mut diacraft_container::Work::default()).unwrap()).into_owned())
+            (name.clone(), String::from_utf8_lossy(&archive.inflate(at, &mut rdrawcraft_container::Work::default()).unwrap()).into_owned())
         })
         .collect()
 }
@@ -193,7 +193,7 @@ fn a_saved_file_holds_no_negative_zero_in_any_of_the_three_formats() {
     run(&mut p.s, "shape.move", json!({"ids": [p.a], "dx": 0.5, "dy": -0.5}));
     run(&mut p.s, "shape.resize", json!({"id": p.b, "x": 10.5, "y": 9.0, "width": 3.0, "height": 2.0}));
     let dir = Dir::new();
-    for name in ["drawing.vsdx", "drawing.odg", "drawing.diacraft"] {
+    for name in ["drawing.vsdx", "drawing.odg", "drawing.rdrawcraft"] {
         let path = dir.path(name);
         run(&mut p.s, "file.save_as", json!({ "path": path }));
         let bytes = std::fs::read(&path).unwrap();

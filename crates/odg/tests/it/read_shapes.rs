@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{ShapeType, TextPart};
-use diacraft_odg::{Limits, read};
+use rdrawcraft_doc::{ShapeType, TextPart};
+use rdrawcraft_odg::{Limits, read};
 
 use crate::drawing::{Drawing, as_text, cell, close, cm, formula, num, odf, only, page, row_cell, row_type, rows, settings, shape, text, unit};
 
@@ -179,9 +179,9 @@ fn a_path_of_more_subpaths_than_a_sheet_holds_sections_is_too_complex() {
         Drawing::a4().page(&format!(r#"<draw:path svg:width="1cm" svg:height="1cm" svg:viewBox="0 0 1 1" svg:d="{d}"/>"#)).bytes()
     };
     let class = |bytes: &[u8]| read(bytes, &Limits::default()).err().map(|e| e.class());
-    assert_eq!(class(&path(diacraft_doc::MAX_SECTIONS_PER_SHEET - 4)), None);
-    assert_eq!(class(&path(diacraft_doc::MAX_SECTIONS_PER_SHEET - 3)), Some("xml_too_complex"));
-    assert_eq!(class(&path(diacraft_doc::MAX_SECTIONS_PER_SHEET + 100)), Some("xml_too_complex"));
+    assert_eq!(class(&path(rdrawcraft_doc::MAX_SECTIONS_PER_SHEET - 4)), None);
+    assert_eq!(class(&path(rdrawcraft_doc::MAX_SECTIONS_PER_SHEET - 3)), Some("xml_too_complex"));
+    assert_eq!(class(&path(rdrawcraft_doc::MAX_SECTIONS_PER_SHEET + 100)), Some("xml_too_complex"));
 }
 
 #[test]
@@ -192,8 +192,8 @@ fn a_shape_of_more_fields_than_a_section_holds_rows_is_too_complex() {
         Drawing::a4().page(&format!(r#"<draw:rect svg:width="1cm" svg:height="1cm">{body}</draw:rect>"#)).bytes()
     };
     let class = |bytes: &[u8]| read(bytes, &Limits::default()).err().map(|e| e.class());
-    assert_eq!(class(&fields(diacraft_doc::MAX_ROWS_PER_SECTION)), None);
-    assert_eq!(class(&fields(diacraft_doc::MAX_ROWS_PER_SECTION + 10_000)), Some("xml_too_complex"));
+    assert_eq!(class(&fields(rdrawcraft_doc::MAX_ROWS_PER_SECTION)), None);
+    assert_eq!(class(&fields(rdrawcraft_doc::MAX_ROWS_PER_SECTION + 10_000)), Some("xml_too_complex"));
 }
 
 #[test]
@@ -204,9 +204,9 @@ fn a_subpath_of_more_rows_than_a_section_holds_is_too_complex() {
         Drawing::a4().page(&format!(r#"<draw:path svg:width="1cm" svg:height="1cm" svg:viewBox="0 0 1 1" svg:d="{d}"/>"#)).bytes()
     };
     let class = |bytes: &[u8]| read(bytes, &Limits::default()).err().map(|e| e.class());
-    assert_eq!(class(&path(diacraft_doc::MAX_ROWS_PER_SECTION)), None);
-    assert_eq!(class(&path(diacraft_doc::MAX_ROWS_PER_SECTION + 1)), Some("xml_too_complex"));
-    assert_eq!(class(&path(diacraft_doc::MAX_ROWS_PER_SECTION + 10_000)), Some("xml_too_complex"));
+    assert_eq!(class(&path(rdrawcraft_doc::MAX_ROWS_PER_SECTION)), None);
+    assert_eq!(class(&path(rdrawcraft_doc::MAX_ROWS_PER_SECTION + 1)), Some("xml_too_complex"));
+    assert_eq!(class(&path(rdrawcraft_doc::MAX_ROWS_PER_SECTION + 10_000)), Some("xml_too_complex"));
 }
 
 #[test]
@@ -255,9 +255,9 @@ fn group_then_3(r1: &str, r3: &str) -> String {
 }
 
 #[test]
-fn odg_shapes_shapes_are_numbered_in_pre_order_and_diacraft_ids_are_kept() {
+fn odg_shapes_shapes_are_numbered_in_pre_order_and_rdrawcraft_ids_are_kept() {
     // The ids of the page's top-level shapes, and of the members of the first (a group).
-    let ids = |doc: &diacraft_doc::Document| -> (Vec<u32>, Vec<u32>) {
+    let ids = |doc: &rdrawcraft_doc::Document| -> (Vec<u32>, Vec<u32>) {
         let top = page(doc, 0).shapes.iter().map(|s| s.id).collect();
         let members = shape(doc, 0, 0).children.iter().map(|s| s.id).collect();
         (top, members)
@@ -269,7 +269,7 @@ fn odg_shapes_shapes_are_numbered_in_pre_order_and_diacraft_ids_are_kept() {
     assert_eq!(index.modelled(), 4);
     assert_eq!(index.high_water(), 4);
     assert_eq!(report.kept("group"), 0);
-    // r3's style carries DiaCraft id 2: the numbering skips it: r3 2 and the group, r1 and r2 1, 3 and 4.
+    // r3's style carries RDrawCraft id 2: the numbering skips it: r3 2 and the group, r1 and r2 1, 3 and 4.
     let (doc, report) = Drawing::a4().auto(&style_with_id("gr1", 2)).page(&group_then_3("", r#"draw:style-name="gr1""#)).read();
     assert_eq!(ids(&doc), (vec![1, 2], vec![3, 4]));
     assert_eq!(report.index.ordinal(0, 2), Some(4));
@@ -277,7 +277,7 @@ fn odg_shapes_shapes_are_numbered_in_pre_order_and_diacraft_ids_are_kept() {
     let (doc, report) =
         Drawing::a4().auto(&style_with_id("gr1", 2)).page(&group_then_3(r#"draw:style-name="gr1""#, r#"draw:style-name="gr1""#)).read();
     assert_eq!(ids(&doc), (vec![1, 4], vec![2, 3]));
-    assert_eq!(report.warned("diacraft_id_repeated"), 1);
+    assert_eq!(report.warned("rdrawcraft_id_repeated"), 1);
 }
 
 #[test]
@@ -315,7 +315,7 @@ fn odg_shapes_a_master_page_with_shapes_is_a_background_page() {
     assert_eq!(back.shapes.len(), 1);
     assert_eq!((page(&doc, 0).back_page, page(&doc, 1).back_page), (Some(back.id), Some(back.id)));
     assert_eq!(report.stats.background_pages, 1);
-    assert_eq!(report.index.page(2).map(|p| p.source), Some(diacraft_odg::PageSource::MasterPage(0)));
+    assert_eq!(report.index.page(2).map(|p| p.source), Some(rdrawcraft_odg::PageSource::MasterPage(0)));
     // A master page with no shapes is no background page.
     let (doc, _) = Drawing::a4().page("").read();
     assert_eq!(doc.pages.len(), 1);
@@ -336,9 +336,9 @@ fn odg_shapes_layers_but_not_libreoffice_s_five() {
         .page(r#"<draw:rect draw:layer="layout" svg:width="1cm" svg:height="1cm"/><draw:rect draw:layer="Notes" svg:width="1cm" svg:height="1cm"/>"#)
         .read();
     let p = page(&doc, 0);
-    let layers = p.sheet.section(&diacraft_doc::SectionKey::new("Layer", None)).expect("a layer section");
+    let layers = p.sheet.section(&rdrawcraft_doc::SectionKey::new("Layer", None)).expect("a layer section");
     assert_eq!(layers.rows.len(), 1);
-    let at = |name: &str| crate::drawing::cell_at(&p.sheet, &diacraft_doc::CellAddr::in_row("Layer", None, diacraft_doc::RowKey::Ix(0), name));
+    let at = |name: &str| crate::drawing::cell_at(&p.sheet, &rdrawcraft_doc::CellAddr::in_row("Layer", None, rdrawcraft_doc::RowKey::Ix(0), name));
     assert_eq!(text(at("Name")), "Notes");
     assert_eq!(text(at("NameUniv")), "Notes");
     assert_eq!(text(at("Visible")), "0");
@@ -376,7 +376,7 @@ fn odg_shapes_polygon_points_as_shares_with_y_flipped() {
         close(num(row_cell(s, "Geometry", Some(0), ix, "Y")), *y);
     }
     assert!(row_cell(s, "Geometry", Some(0), 0, "X").is_none());
-    assert!(s.sheet.section(&diacraft_doc::SectionKey::new("Geometry", Some(0))).unwrap().cells.is_empty(), "closed: filled");
+    assert!(s.sheet.section(&rdrawcraft_doc::SectionKey::new("Geometry", Some(0))).unwrap().cells.is_empty(), "closed: filled");
 }
 
 #[test]
@@ -387,8 +387,8 @@ fn odg_shapes_an_open_polyline_and_path_are_not_filled() {
             r#"<draw:path svg:width="2cm" svg:height="2cm" svg:viewBox="0 0 10 10" svg:d="M0 0 L10 0 L10 10 Z M2 2 C2 4 4 4 4 2 Q6 0 8 2"/>"#
         ))
         .read();
-    let no_fill = |s: &diacraft_doc::Shape, ix: u32| {
-        s.sheet.section(&diacraft_doc::SectionKey::new("Geometry", Some(ix))).and_then(|g| g.cells.get("NoFill").cloned()).is_some()
+    let no_fill = |s: &rdrawcraft_doc::Shape, ix: u32| {
+        s.sheet.section(&rdrawcraft_doc::SectionKey::new("Geometry", Some(ix))).and_then(|g| g.cells.get("NoFill").cloned()).is_some()
     };
     assert!(no_fill(shape(&doc, 0, 0), 0));
     let path = shape(&doc, 0, 1);
@@ -618,7 +618,7 @@ fn odg_shapes_a_picture_frame_is_a_foreign_shape_with_the_picture_s_bytes() {
     let media = foreign.picture.as_ref().expect("a picture");
     assert_eq!(media.bytes.as_ref(), png);
     assert_eq!(media.content_type.as_ref(), "image/png");
-    assert!(s.sheet.section(&diacraft_doc::SectionKey::new("Geometry", Some(0))).is_none(), "no geometry");
+    assert!(s.sheet.section(&rdrawcraft_doc::SectionKey::new("Geometry", Some(0))).is_none(), "no geometry");
     assert!(cell(s, "ImgWidth").is_none());
 }
 
@@ -635,7 +635,7 @@ fn odg_shapes_a_frame_holding_an_object_is_a_foreign_shape_on_its_frame_drawn_fr
     assert_eq!(page(&doc, 0).shapes.len(), 2);
     assert_eq!(report.kept("frame_object"), 2);
     let first = shape(&doc, 0, 0);
-    assert_eq!(first.kind, diacraft_doc::ShapeType::Foreign);
+    assert_eq!(first.kind, rdrawcraft_doc::ShapeType::Foreign);
     close(num(cell(first, "Width")), cm(5.0));
     close(num(cell(first, "PinX")), cm(4.5));
     let foreign = first.foreign.as_ref().expect("the replacement image");
@@ -643,7 +643,7 @@ fn odg_shapes_a_frame_holding_an_object_is_a_foreign_shape_on_its_frame_drawn_fr
     assert_eq!(foreign.attr("ForeignType"), Some("Bitmap"));
     assert_eq!(odf(first).kept.len(), 1, "the object is kept as the file has it");
     let second = shape(&doc, 0, 1);
-    assert_eq!(second.kind, diacraft_doc::ShapeType::Foreign);
+    assert_eq!(second.kind, rdrawcraft_doc::ShapeType::Foreign);
     assert!(
         second.foreign.is_none() && second.sheet.sections.iter().all(|s| s.name.as_str() != "Geometry"),
         "a placeholder: no picture, no geometry"
@@ -652,7 +652,7 @@ fn odg_shapes_a_frame_holding_an_object_is_a_foreign_shape_on_its_frame_drawn_fr
 }
 
 #[test]
-fn odg_ownership_a_later_shape_holding_an_earlier_one_s_id_is_read_without_diacraft_s_data() {
+fn odg_ownership_a_later_shape_holding_an_earlier_one_s_id_is_read_without_rdrawcraft_s_data() {
     let style = |name: &str| {
         format!(
             r##"<style:style style:name="{name}" style:family="graphic" style:parent-style-name="Ln"><style:graphic-properties draw:fill-color="#00aa00" diacraft:version="1" diacraft:id="7" diacraft:links="Ln Fl Ln"/></style:style>"##
@@ -672,7 +672,7 @@ fn odg_ownership_a_later_shape_holding_an_earlier_one_s_id_is_read_without_diacr
     assert_ne!(second.id, 7);
     assert_ne!(second.sheet.links.fill, Some(fl), "the copy has its native links only");
     assert_eq!(text(cell(second, "FillForegnd")), "#00AA00", "and its native cells");
-    assert_eq!(report.warned("diacraft_id_repeated"), 1);
+    assert_eq!(report.warned("rdrawcraft_id_repeated"), 1);
 }
 
 #[test]
@@ -720,14 +720,14 @@ fn a_frame_holding_an_object_is_an_object_whatever_else_it_holds_and_a_scene_is_
     assert_eq!(report.kept("frame_object"), 1);
     assert_eq!(report.kept("scene_3d"), 1);
     let kinds: Vec<_> = page(&doc, 0).shapes.iter().map(|s| (s.id, s.kind.clone())).collect();
-    use diacraft_doc::ShapeType::{Foreign, Shape};
+    use rdrawcraft_doc::ShapeType::{Foreign, Shape};
     assert_eq!(kinds, [(1, Foreign), (2, Foreign), (3, Shape)], "the frame 1, the scene 2, the rectangle 3");
     assert!(shape(&doc, 0, 0).foreign.as_ref().is_some_and(|f| f.picture.is_some()), "the frame shows its image, not a table");
     assert!(shape(&doc, 0, 1).foreign.is_none());
 }
 
 #[test]
-fn a_diacraft_line_written_by_the_spec_s_rules_reads_back_to_its_rows() {
+fn a_rdrawcraft_line_written_by_the_spec_s_rules_reads_back_to_its_rows() {
     // A line from (3 cm, 5 cm) to (9 cm, 8 cm) up the page, with the 1-D cells and rows `connector.add` writes
     // Written as R24 says (its ends into `svg:x1` to `svg:y2`, y flipped against the page's height),
     // reads back to the same formulas and values; only the `U`s differ, which the rebuild test ignores.
@@ -890,7 +890,7 @@ fn odg_shapes_more_kinds_and_forms() {
     // An arc from 90 to 360 degrees: open and not filled.
     let arc = shape(&doc, 0, 1);
     assert_eq!(rows(arc, 0), 2);
-    assert!(arc.sheet.section(&diacraft_doc::SectionKey::new("Geometry", Some(0))).is_some_and(|s| s.cells.contains_key("NoFill")));
+    assert!(arc.sheet.section(&rdrawcraft_doc::SectionKey::new("Geometry", Some(0))).is_some_and(|s| s.cells.contains_key("NoFill")));
     close(g(1, 1, "X"), 0.5);
     close(g(1, 1, "Y"), 1.0);
     // A kind the standard does not define: the full ellipse, kept.
@@ -950,7 +950,7 @@ fn odg_shapes_kept_children_of_a_modelled_shape_by_kind() {
 }
 
 #[test]
-fn odg_shapes_a_frame_shows_the_first_child_diacraft_supports_and_keeps_the_rest() {
+fn odg_shapes_a_frame_shows_the_first_child_rdrawcraft_supports_and_keeps_the_rest() {
     // An SVG then a PNG drew a placeholder, and the PNG was neither shown nor kept.
     let frame = |children: &str| format!(r#"<draw:frame svg:width="1cm" svg:height="1cm">{children}</draw:frame>"#);
     let image = |name: &str| format!(r#"<draw:image xlink:href="Pictures/{name}"/>"#);
@@ -961,7 +961,7 @@ fn odg_shapes_a_frame_shows_the_first_child_diacraft_supports_and_keeps_the_rest
         d.files.push(("Pictures/c.png".to_owned(), vec![0x89, b'P', b'N', b'G', 1]));
         d.read()
     };
-    let shown = |doc: &diacraft_doc::Document| only(doc).foreign.as_ref().and_then(|f| f.picture.as_ref()).map(|p| p.part.to_string());
+    let shown = |doc: &rdrawcraft_doc::Document| only(doc).foreign.as_ref().and_then(|f| f.picture.as_ref()).map(|p| p.part.to_string());
     // An SVG, then a PNG: the PNG; the SVG kept and counted.
     let (doc, report) = read_frame(&format!("{}{}", image("a.svg"), image("b.png")));
     assert_eq!(shown(&doc).as_deref(), Some("Pictures/b.png"));

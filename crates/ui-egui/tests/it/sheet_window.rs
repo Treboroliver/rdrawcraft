@@ -1,15 +1,15 @@
 //! The ShapeSheet window, reading: the sheet area, how it opens, its sections and cells, its tabs, its bar, the contextual tab and the cost of a large sheet.
 //!
 //! The design is the ShapeSheet window's (5.1 to 5.7 and 5.13 for the window, 6 for the budgets, 10 for the
-//! tokens and the names) and the spec of the window is. The window reads through `diacraft_engine::sheetview`, so what a
+//! tokens and the names) and the spec of the window is. The window reads through `rdrawcraft_engine::sheetview`, so what a
 //! test asks of the sheet's content is what the engine's own tests (`crates/engine/tests/it/sheet_read.rs`) already hold; these tests hold what the window does with it.
-//! A cost is held to a count of the work (`diacraft_ui_egui::work`) and never to a time.
+//! A cost is held to a count of the work (`rdrawcraft_ui_egui::work`) and never to a time.
 
-use diacraft_doc::{Cell, CellAddr, Document, RowKey, Value as Held};
-use diacraft_engine::Session;
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
-use diacraft_ui_egui::DiacraftApp;
-use diacraft_ui_egui::render_worker::bundled_drawer;
+use rdrawcraft_doc::{Cell, CellAddr, Document, RowKey, Value as Held};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_ui_egui::RdrawcraftApp;
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
 use egui::{Event, Modifiers, MouseWheelSource, MouseWheelUnit, PointerButton, Pos2, Rect, TouchPhase, Vec2};
 use egui_kittest::kittest::{NodeT, Queryable};
 use serde_json::{Value, json};
@@ -85,7 +85,7 @@ pub(crate) fn window_on(doc: Document, size: impl Into<Vec2>) -> Window {
             Ok(())
         })
         .unwrap();
-    let mut w = window(DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()), size);
+    let mut w = window(RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()), size);
     w.rest();
     w
 }
@@ -180,7 +180,7 @@ fn the_items_of_the_show_shapesheet_menu_open_the_shape_the_page_and_the_documen
 /// With no document open Show ShapeSheet is quiet, and the command says why.
 #[test]
 fn show_shapesheet_needs_a_drawing() {
-    let mut w = window(DiacraftApp::new(Session::new(), None), [1200.0, 800.0]);
+    let mut w = window(RdrawcraftApp::new(Session::new(), None), [1200.0, 800.0]);
     w.rest();
     let e = w.state_mut().execute("window.shapesheet", &json!({"of": "page"})).unwrap_err().to_string();
     assert!(e.contains("no document open"), "{e}");
@@ -224,7 +224,7 @@ fn drawing_explorer_opens_the_sheet_of_the_drawing_a_style_and_a_master() {
     let path = fixture::write(dir.path(), "demo.vsdx", &fixture::demo_vsdx());
     let mut session = Session::new();
     session.execute("file.open", &json!({"path": path.to_str().unwrap()})).unwrap();
-    let mut w = fast_window(DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [1280.0, 900.0]);
+    let mut w = fast_window(RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [1280.0, 900.0]);
     w.rest();
     run_command(&mut w, "window.pane", json!({"pane": "drawing_explorer", "shown": true}));
     run_command(&mut w, "window.explorerBranch", json!({"branch": "styles", "open": true}));
@@ -932,7 +932,7 @@ fn every_part_of_the_sheet_has_a_name_that_says_what_it_is() {
 /// Each window command of the sheet is in the window's registry with a params doc the registry can read: one `name: description` entry a key (the lesson).
 #[test]
 fn the_window_commands_of_the_sheet_are_listed_with_readable_params() {
-    use diacraft_ui_egui::commands::{UI_COMMANDS, find_ui_command};
+    use rdrawcraft_ui_egui::commands::{UI_COMMANDS, find_ui_command};
     let expected: &[(&str, &[&str])] = &[
         ("window.shapesheet", &["of", "id", "page", "style", "master"]),
         ("window.sheetTab", &["tab"]),
@@ -945,7 +945,7 @@ fn the_window_commands_of_the_sheet_are_listed_with_readable_params() {
     ];
     for (id, keys) in expected {
         let spec = find_ui_command(id).unwrap_or_else(|| panic!("{id} is not a window command"));
-        assert_eq!(&diacraft_engine::param_keys(spec.params).unwrap_or_else(|e| panic!("{id}: {e}")), keys, "{id}");
+        assert_eq!(&rdrawcraft_engine::param_keys(spec.params).unwrap_or_else(|e| panic!("{id}: {e}")), keys, "{id}");
         assert!(!spec.label.is_empty());
     }
     assert!(UI_COMMANDS.iter().filter(|c| c.id.starts_with("window.sheet") || c.id == "window.shapesheet").count() >= expected.len());

@@ -15,7 +15,7 @@ use serde_json::{Value, json};
 use crate::editing::{drag_tile_to, edit_window_with, frame_of, key, key_without_waiting, shape_ids};
 use crate::saving::{ctrl, ctrl_shift};
 use crate::support::{Rest, TempDir, Window, press, run_command};
-use diacraft_ui_egui::{FilePicker, SavePicker};
+use rdrawcraft_ui_egui::{FilePicker, SavePicker};
 
 fn save_picker(answer: PathBuf) -> SavePicker {
     Arc::new(move |_| Some(answer.clone()))
@@ -129,14 +129,14 @@ fn boxes() -> Vec<BoxUnderTest> {
 fn a_box_turned_is_unsaved_and_no_undo_step_and_the_window_shows_it_at_once() {
     for b in boxes() {
         let dir = TempDir::new("viewundo-box");
-        let mut w = new_window(dir.file("x.diacraft"));
-        assert_eq!(w.state().window_title(), "Drawing1 - DiaCraft", "{}", b.name);
+        let mut w = new_window(dir.file("x.rdrawcraft"));
+        assert_eq!(w.state().window_title(), "Drawing1 - RDrawCraft", "{}", b.name);
         run_command(&mut w, "window.tab", json!({"tab": "View"}));
         let shown = (b.shows)(&w);
         (b.turn)(&mut w);
         assert!((b.turned)(&mut w), "{}: the box is turned in the document", b.name);
         assert_eq!(undo_steps(&w), 0, "{}: no undo step", b.name);
-        assert_eq!(w.state().window_title(), "*Drawing1 - DiaCraft", "{}: the title's mark", b.name);
+        assert_eq!(w.state().window_title(), "*Drawing1 - RDrawCraft", "{}: the title's mark", b.name);
         assert!(w.state().is_dirty(), "{}", b.name);
         if b.name != "the Snap & Glue dialog" {
             assert_ne!((b.shows)(&w), shown, "{}: the control shows what it was turned to", b.name);
@@ -156,7 +156,7 @@ fn a_box_turned_is_unsaved_and_no_undo_step_and_the_window_shows_it_at_once() {
 fn ctrl_z_after_a_box_and_a_move_undoes_only_the_move() {
     for b in boxes() {
         let dir = TempDir::new("viewundo-undo");
-        let mut w = new_window(dir.file("x.diacraft"));
+        let mut w = new_window(dir.file("x.rdrawcraft"));
         drag_tile_to(&mut w, "Rectangle", 4.0, 4.0);
         let id = shape_ids(&w)[0];
         let dropped = frame_of(&w, id);
@@ -180,11 +180,11 @@ fn ctrl_z_after_a_box_and_a_move_undoes_only_the_move() {
     }
 }
 
-/// The close question: a drawing whose box was turned asks first, and Save keeps the box in `.diacraft` and in VSDX, which a second window opens and shows as it was turned.
+/// The close question: a drawing whose box was turned asks first, and Save keeps the box in `.rdrawcraft` and in VSDX, which a second window opens and shows as it was turned.
 #[test]
 fn a_box_turned_asks_on_close_and_a_save_and_a_reopen_keeps_it() {
     for b in boxes() {
-        for name in ["kept.diacraft", "kept.vsdx"] {
+        for name in ["kept.rdrawcraft", "kept.vsdx"] {
             let dir = TempDir::new("viewundo-save");
             let target = dir.file(name);
             let mut w = new_window(target.clone());
@@ -210,7 +210,7 @@ fn a_box_turned_asks_on_close_and_a_save_and_a_reopen_keeps_it() {
 #[test]
 fn the_autoconnect_box_follows_the_drawings_setting_and_no_undo() {
     let dir = TempDir::new("viewundo-ac");
-    let mut w = new_window(dir.file("x.diacraft"));
+    let mut w = new_window(dir.file("x.rdrawcraft"));
     run_command(&mut w, "window.tab", json!({"tab": "View"}));
     assert_eq!(toggled(&w, "AutoConnect"), Some(Toggled::True));
     w.get_by_label("AutoConnect").click();

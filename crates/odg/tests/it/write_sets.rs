@@ -5,15 +5,15 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Row, Section, SectionKey, Shape, Value};
-use diacraft_odg::{Limits, read};
+use rdrawcraft_doc::{Cell, CellName, Row, Section, SectionKey, Shape, Value};
+use rdrawcraft_odg::{Limits, read};
 use proptest::prelude::*;
 
 use crate::drawing::{Drawing, cm};
 use crate::write_core::{custom, open, open_bytes, part, real};
 use crate::write_new::{push_shape, rectangle};
 
-/// A shape's frame in inches, and the cells of a row in the forms DiaCraft's basic shapes use: a share of the frame is the constant 0, the bare name or the name times the
+/// A shape's frame in inches, and the cells of a row in the forms RDrawCraft's basic shapes use: a share of the frame is the constant 0, the bare name or the name times the
 /// share.
 #[derive(Clone, Copy)]
 struct Frame {
@@ -165,7 +165,7 @@ fn flag_of(s: &Section, name: &str) -> bool {
     s.cells.get(name).and_then(|c| c.value.as_ref()?.number()) == Some(1.0)
 }
 
-/// The path text a program that reads only the outline sees: the shape's frame with the path in a file with nothing of DiaCraft's in it, read, and the sections it gives.
+/// The path text a program that reads only the outline sees: the shape's frame with the path in a file with nothing of RDrawCraft's in it, read, and the sections it gives.
 fn plain_read(f: &Frame, path: &str) -> Vec<Arc<Section>> {
     let shape = format!(
         r#"<draw:custom-shape draw:name="p" svg:x="1cm" svg:y="1cm" svg:width="{w}cm" svg:height="{h}cm"><text:p/><draw:enhanced-geometry svg:viewBox="0 0 21600 21600" draw:type="non-primitive" draw:enhanced-path="{path}"/></draw:custom-shape>"#,
@@ -193,7 +193,7 @@ fn v17_a_stroke_only_section_goes_in_a_set_with_f_after_the_filled_set() {
     };
     let saved = save(&made);
     assert_eq!(saved.path, "M 0 21600 L 21600 21600 21600 0 0 0 0 21600 Z N M 0 10800 L 21600 10800 F N", "{}", saved.content);
-    assert!(!saved.content.contains(" diacraft:"), "the reader gives both sections back as they are: no tier 2: {}", saved.content);
+    assert!(!saved.content.contains(" rdrawcraft:"), "the reader gives both sections back as they are: no tier 2: {}", saved.content);
     let back = geometry(&saved.read);
     assert_eq!(back.len(), 2);
     assert!(!flag_of(&back[0], "NoFill") && flag_of(&back[1], "NoFill") && !flag_of(&back[1], "NoLine") && !flag_of(&back[1], "NoShow"));
@@ -214,7 +214,7 @@ fn v17_a_stroke_only_section_goes_in_a_set_with_f_after_the_filled_set() {
     };
     let saved = save(&open_run);
     assert_eq!(saved.path, "M 0 21600 L 21600 21600 21600 0 0 0 N", "{}", saved.content);
-    assert!(!saved.content.contains(" diacraft:"), "no tier 2: {}", saved.content);
+    assert!(!saved.content.contains(" rdrawcraft:"), "no tier 2: {}", saved.content);
     let back = geometry(&saved.read);
     assert_eq!(back.len(), 1);
     assert!(!flag_of(&back[0], "NoFill"), "an open run that fills is read as filled");
@@ -242,7 +242,7 @@ fn v18_a_section_of_two_open_runs_is_written_as_a_ring_with_s_and_runs_with_f() 
         "{}",
         saved.content
     );
-    assert!(saved.content.contains(" diacraft:"), "the section is tier 2: {}", saved.content);
+    assert!(saved.content.contains(" rdrawcraft:"), "the section is tier 2: {}", saved.content);
     let back = geometry(&saved.read);
     assert_eq!(back.len(), 1, "the section comes back whole, as the model had it");
     let kinds: Vec<_> = back[0].rows.iter().map(|r| r.row_type.as_deref().unwrap_or_default().to_owned()).collect();
@@ -261,7 +261,7 @@ fn a_no_line_section_is_a_set_with_s_and_a_hidden_section_a_set_with_f_and_s() {
     let f = frame();
     let no_line = save(&|id| f.shape(id, vec![square(&f, 0, &["NoLine"])]));
     assert_eq!(no_line.path, "M 0 21600 L 21600 21600 21600 0 0 0 0 21600 Z S N", "{}", no_line.content);
-    assert!(!no_line.content.contains(" diacraft:"), "{}", no_line.content);
+    assert!(!no_line.content.contains(" rdrawcraft:"), "{}", no_line.content);
     let back = geometry(&no_line.read);
     assert!(flag_of(&back[0], "NoLine") && !flag_of(&back[0], "NoFill") && !flag_of(&back[0], "NoShow"));
 
@@ -270,13 +270,13 @@ fn a_no_line_section_is_a_set_with_s_and_a_hidden_section_a_set_with_f_and_s() {
         f.shape(id, vec![square(&f, 0, &[]), line])
     });
     assert_eq!(hidden.path, "M 0 21600 L 21600 21600 21600 0 0 0 0 21600 Z N M 0 10800 L 21600 10800 F S N", "{}", hidden.content);
-    assert!(!hidden.content.contains(" diacraft:"), "{}", hidden.content);
+    assert!(!hidden.content.contains(" rdrawcraft:"), "{}", hidden.content);
     let back = geometry(&hidden.read);
     assert!(flag_of(&back[1], "NoShow") && !flag_of(&back[1], "NoFill") && !flag_of(&back[1], "NoLine"));
 
     let nothing = save(&|id| f.shape(id, vec![square(&f, 0, &["NoFill", "NoLine"])]));
     assert_eq!(nothing.path, "M 0 21600 L 21600 21600 21600 0 0 0 0 21600 Z F S N", "{}", nothing.content);
-    assert!(nothing.content.contains(" diacraft:"), "NoFill and NoLine read back as NoShow: the flags are carried: {}", nothing.content);
+    assert!(nothing.content.contains(" rdrawcraft:"), "NoFill and NoLine read back as NoShow: the flags are carried: {}", nothing.content);
     let back = geometry(&nothing.read);
     assert!(flag_of(&back[0], "NoFill") && flag_of(&back[0], "NoLine") && !flag_of(&back[0], "NoShow"), "the model's flags come back");
 }
@@ -300,7 +300,7 @@ fn a_fill_only_and_a_fill_and_stroke_section_are_one_ring_set_and_one_set_of_str
         "{}",
         saved.content
     );
-    assert!(saved.content.contains(" diacraft:"), "{}", saved.content);
+    assert!(saved.content.contains(" rdrawcraft:"), "{}", saved.content);
     let back = geometry(&saved.read);
     assert_eq!(back.len(), 2);
     assert!(!flag_of(&back[0], "NoLine") && flag_of(&back[1], "NoLine"), "the model's sections come back");
@@ -348,7 +348,7 @@ fn v21_an_arc_to_is_a_or_w_on_the_circles_box_with_the_two_ends_as_rays() {
     assert_eq!(up.path, "M 0 10800 A -2700 -32400 24300 21600 0 10800 21600 10800 F N", "{}", up.content);
     let line = with_bow(0.0);
     assert_eq!(line.path, "M 0 10800 L 21600 10800 F N", "{}", line.content);
-    // The arc is carried by DiaCraft's data and comes back as the row it was.
+    // The arc is carried by RDrawCraft's data and comes back as the row it was.
     let back = geometry(&down.read);
     assert_eq!(back[0].rows.get(1).and_then(|r| r.row_type.as_deref()), Some("ArcTo"));
     assert!((value(back[0].rows.get(1).unwrap().cells.get("A")) - cm(-0.5)).abs() < 1e-9);
@@ -371,7 +371,7 @@ fn an_elliptical_arc_with_c_0_is_written_as_a_or_w_on_the_ellipses_box_and_reads
         f.shape(id, vec![run])
     });
     assert_eq!(circle.path, "M 0 21600 W 0 0 21600 43200 0 21600 21600 21600 L 0 21600 Z N", "{}", circle.content);
-    assert!(circle.content.contains(" diacraft:"), "the row comes back with another form: it is carried: {}", circle.content);
+    assert!(circle.content.contains(" rdrawcraft:"), "the row comes back with another form: it is carried: {}", circle.content);
     let back = geometry(&circle.read);
     assert_eq!(back[0].rows.get(1).and_then(|r| r.row_type.as_deref()), Some("EllipticalArcTo"));
     assert_eq!(back[0].rows.get(1).unwrap().cells.get("D").and_then(|c| c.formula.text()), None, "the model's own cell comes back");
@@ -436,13 +436,13 @@ fn an_ellipse_row_with_axes_along_x_and_y_is_written_as_u() {
             f.shape(id, vec![s])
         })
     };
-    // The ellipse of the whole frame, in DiaCraft's form, and a smaller one off the middle with its points on the other sides of its centre.
+    // The ellipse of the whole frame, in RDrawCraft's form, and a smaller one off the middle with its points on the other sides of its centre.
     let whole = one((0.5, 0.5), (1.0, 0.5), (0.5, 1.0));
     assert_eq!(whole.path, "U 10800 10800 10800 10800 0 360 N", "{}", whole.content);
-    assert!(!whole.content.contains(" diacraft:"), "DiaCraft's own ellipse reads back as it is: {}", whole.content);
+    assert!(!whole.content.contains(" rdrawcraft:"), "RDrawCraft's own ellipse reads back as it is: {}", whole.content);
     let small = one((0.25, 0.75), (0.0, 0.75), (0.25, 0.5));
     assert_eq!(small.path, "U 5400 5400 5400 5400 0 360 N", "{}", small.content);
-    assert!(small.content.contains(" diacraft:"), "the row's other form is carried: {}", small.content);
+    assert!(small.content.contains(" rdrawcraft:"), "the row's other form is carried: {}", small.content);
     let back = geometry(&small.read);
     assert_eq!(back[0].rows.first().and_then(|r| r.row_type.as_deref()), Some("Ellipse"));
     let plain = plain_read(&f, &small.path);
@@ -489,7 +489,7 @@ fn an_outline_of_more_subpaths_than_the_reader_reads_is_refused_in_words_and_kee
     let mut o = open(&Drawing::a4().page(&custom("s1", "1cm")));
     let id = o.index.next_id(0).unwrap();
     // As many sections as a sheet holds beside its connection section, each a closed run: a subpath for each.
-    let sections: Vec<Arc<Section>> = (0..diacraft_doc::MAX_SECTIONS_PER_SHEET - 2)
+    let sections: Vec<Arc<Section>> = (0..rdrawcraft_doc::MAX_SECTIONS_PER_SHEET - 2)
         .map(|k| {
             let rows = vec![f.at("MoveTo", 1, (0.0, 0.0)), f.at("LineTo", 2, (0.5, 0.0)), f.at("LineTo", 3, (0.0, 0.0))];
             section(u32::try_from(k).unwrap(), &[], rows)
@@ -717,7 +717,7 @@ proptest! {
     #![proptest_config(ProptestConfig { cases: 64, max_shrink_iters: 200, ..ProptestConfig::default() })]
 
     /// Random sections (fills, strokes, hidden, lines and arcs; at most 16 sections of 32 rows) are written as a new shape, saved (the save reads the file back and compares what
-    /// is carried, within the rebuild test's tolerance) and read again: the shape has the sections it had. The outline alone, read by a program that does not read DiaCraft's
+    /// is carried, within the rebuild test's tolerance) and read again: the shape has the sections it had. The outline alone, read by a program that does not read RDrawCraft's
     /// data, puts down the same ink: every stroked run is a curve of the model's, and a point away from every edge is filled when the model fills it.
     #[test]
     fn random_sections_are_written_read_back_and_draw_the_same(sections in proptest::collection::vec(randoms(), 1..=16)) {

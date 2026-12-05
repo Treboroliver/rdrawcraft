@@ -1,10 +1,10 @@
 //! File > New: the gallery of templates.
 //!
-//! The page has the headings across its top, **Personal**, **Templates** and **Sample Diagrams** (the organization's and Office's are left out: DiaCraft has neither), a
+//! The page has the headings across its top, **Personal**, **Templates** and **Sample Diagrams** (the organization's and Office's are left out: RDrawCraft has neither), a
 //! heading chosen shows its tiles under it. **Templates** holds the Blank drawing tile and a tile for each template of the engine's `template.list`, each showing the
 //! template's name and its category. A press on a tile makes the new drawing, as Ctrl+N does for the blank one: it asks first if the drawing has changes that are
 //! not saved, and then runs `file.new` with the template's id (`save::Then::Template`). **Personal** holds the person's own templates and **Sample Diagrams** the
-//! engine's samples: DiaCraft has neither yet, so Personal is quiet and Sample Diagrams says there are none.
+//! engine's samples: RDrawCraft has neither yet, so Personal is quiet and Sample Diagrams says there are none.
 //!
 //! **The pictures are drawn here, from what `template.list` says**: a sheet of the page's shape (landscape or portrait, and its proportions), with a small plain
 //! picture of the template's category on it (a flowchart, or boxes joined by a line), in the first colours of the template's theme where it has one. There is no
@@ -21,7 +21,7 @@ use std::sync::Arc;
 use egui::{Align2, CornerRadius, Painter, Pos2, Rect, Sense, Shape, Stroke, StrokeKind, Ui, UiBuilder, pos2, vec2};
 use serde_json::{Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::{self, Tokens, size};
 use crate::widgets::{self, text_width, tip};
 
@@ -147,7 +147,7 @@ fn fitted(ui: &Ui, text: &str, font: &egui::FontId, max: f32) -> String {
     "\u{2026}".to_owned()
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The templates the engine lists, read once for the window.
     pub(crate) fn template_cards(&mut self) -> Arc<Vec<Card>> {
         if let Some(cards) = &self.ui.new_page.cards {
@@ -292,10 +292,10 @@ impl DiacraftApp {
     }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// `window.templateDetail`: opens the File view on New with the detail of the template named (an id of `template.list`), or goes back to the gallery with `close`.
-    pub(crate) fn template_detail_command(&mut self, p: &serde_json::Map<String, Value>) -> diacraft_engine::Result<()> {
-        let bad = |msg: String| diacraft_engine::EngineError::BadParams { cmd: "window.templateDetail".to_owned(), msg };
+    pub(crate) fn template_detail_command(&mut self, p: &serde_json::Map<String, Value>) -> rdrawcraft_engine::Result<()> {
+        let bad = |msg: String| rdrawcraft_engine::EngineError::BadParams { cmd: "window.templateDetail".to_owned(), msg };
         if matches!(p.get("close"), Some(Value::Bool(true))) {
             self.ui.new_page.detail = None;
             return Ok(());
@@ -304,7 +304,7 @@ impl DiacraftApp {
         let cards = self.template_cards();
         let Some(card) = cards.iter().find(|c| c.id.eq_ignore_ascii_case(id)) else {
             let ids: Vec<&str> = cards.iter().map(|c| c.id.as_str()).collect();
-            return Err(bad(format!("no template `{}`; the templates are: {}", diacraft_engine::shown(id, 32), ids.join(", "))));
+            return Err(bad(format!("no template `{}`; the templates are: {}", rdrawcraft_engine::shown(id, 32), ids.join(", "))));
         };
         self.ui.new_page.tab = NewTab::Templates;
         self.ui.new_page.detail = Some(card.id.clone());

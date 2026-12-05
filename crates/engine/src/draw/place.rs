@@ -35,7 +35,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use diacraft_doc::{Document, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE, ShapeList, ShapeRef, SheetRef};
+use rdrawcraft_doc::{Document, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE, ShapeList, ShapeRef, SheetRef};
 
 use super::read::{Pose, Reader};
 use super::route::P;
@@ -368,7 +368,7 @@ mod tests {
 
     use std::sync::Arc;
 
-    use diacraft_doc::{Cell, CellName, Connect, Connects, Owner, Shape, ShapeList, Value};
+    use rdrawcraft_doc::{Cell, CellName, Connect, Connects, Owner, Shape, ShapeList, Value};
 
     use super::*;
     use crate::draw::page_mut;
@@ -376,7 +376,7 @@ mod tests {
     use crate::draw::scan::NODES_WALKED;
 
     fn cells(shape: &mut Shape, list: &[(&str, &str)]) {
-        let mut sheet = diacraft_doc::Sheet::default();
+        let mut sheet = rdrawcraft_doc::Sheet::default();
         for (name, value) in list {
             sheet.cells.insert(CellName::new(name), Cell::constant(Value::from_text(value)).with_unit("IN"));
         }
@@ -681,7 +681,7 @@ mod tests {
         // A connector glued to the deepest shape: one more walk of the page, and one subtree (the outermost group's, which is the others') for the routing.
         let mut doc = build(true);
         reset();
-        diacraft_doc::work::reset();
+        rdrawcraft_doc::work::reset();
         assert_eq!(place_shapes(&mut doc, 1, &ids, Some(7.0), None).unwrap().moved, depth as usize);
         // The settling walks the page twice more: once for the shape handed to it (the outermost group), and once for the connector glued to the leaf and
         // the leaf (the connector is not on the page, so that walk goes to the end). Before a change those were searches of `find_shape`,
@@ -691,7 +691,7 @@ mod tests {
             4 * total,
             "the page is walked to find the shapes and once more to find the groups that hold a connected one, and twice by the settling"
         );
-        assert!(diacraft_doc::work::finds_visited() <= 2 * total as u64, "the searches by `ID` left: {}", diacraft_doc::work::finds_visited());
+        assert!(rdrawcraft_doc::work::finds_visited() <= 2 * total as u64, "the searches by `ID` left: {}", rdrawcraft_doc::work::finds_visited());
         assert!(subtree_nodes() <= total, "one subtree of the page for the whole chain of groups: {}", subtree_nodes());
         for id in [1, 2, 100, depth] {
             assert!(near(pin_of(&doc, id), (7.0, pin_of(&doc, id).1)), "group {id} is at the place: {:?}", pin_of(&doc, id));

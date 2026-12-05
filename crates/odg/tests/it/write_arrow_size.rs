@@ -1,11 +1,11 @@
 //! An arrow size beside no line end (the review): a size says how big the end is, and a
-//! file with no end says nothing of it, so the size is no cell the file's own markup gives back. It is carried by DiaCraft's extension, as every cell the markup cannot say is, and was
+//! file with no end says nothing of it, so the size is no cell the file's own markup gives back. It is carried by RDrawCraft's extension, as every cell the markup cannot say is, and was
 //! dropped without a word from every new shape (a size alone, a size beside the end 0, a size of 0 alone).
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Shape};
-use diacraft_odg::{Limits, read};
+use rdrawcraft_doc::{Cell, CellName, Shape};
+use rdrawcraft_odg::{Limits, read};
 
 use crate::flat_write::small_png;
 use crate::write_core::{Open, custom, open_bytes};
@@ -54,7 +54,7 @@ fn assert_read_back(model: &Shape, back: &Shape, ends: Ends<'_>, what: &str) {
 }
 
 /// The shape the save wrote, read back, found by name.
-fn back_of(saved: &diacraft_odg::Written, name: &str) -> Shape {
+fn back_of(saved: &rdrawcraft_odg::Written, name: &str) -> Shape {
     let (doc, _) = read(&saved.bytes, &Limits::default()).unwrap();
     named(&doc, name).clone()
 }
@@ -126,11 +126,11 @@ fn a_size_beside_an_end_is_still_written_in_the_files_own_markup_and_needs_no_ex
     let id = o.index.next_id(0).unwrap();
     let model = with(rectangle(id, "R", (2.0, 8.0, 4.0, 2.0)), &[("EndArrow", "4"), ("EndArrowSize", "3")]);
     push_shape(&mut o.doc, model.clone());
-    let before = crate::write_core::part(&o.bytes, "content.xml").matches("diacraft:").count();
+    let before = crate::write_core::part(&o.bytes, "content.xml").matches("rdrawcraft:").count();
     let saved = save(&o.doc, &o.bytes, &o.index).unwrap();
     let content = crate::write_core::part(&saved.bytes, "content.xml");
-    assert!(content.contains("draw:marker-end=\"DiaCraft_20_end_20_4"), "{content}");
-    assert_eq!(content.matches("diacraft:").count(), before, "no tier 2 for what the markers say: {content}");
+    assert!(content.contains("draw:marker-end=\"RDrawCraft_20_end_20_4"), "{content}");
+    assert_eq!(content.matches("rdrawcraft:").count(), before, "no tier 2 for what the markers say: {content}");
     assert_read_back(&model, &back_of(&saved, "R"), &[("EndArrow", "4"), ("EndArrowSize", "3")], "an end with its size");
 }
 

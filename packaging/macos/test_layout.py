@@ -12,7 +12,7 @@ import layout
 
 
 # All visible root items of the real image, with positions independent of the producer.
-PRIMARY = {"DiaCraft.app": (160, 200), "Applications": (500, 200)}
+PRIMARY = {"RDrawCraft.app": (160, 200), "Applications": (500, 200)}
 EXTRAS = {
     "ATTRIBUTION.md": (78, 478),
     "LICENSE-APACHE": (242, 478),
@@ -20,14 +20,14 @@ EXTRAS = {
     "NOTICE": (570, 478),
     "README.txt": (78, 602),
     "THIRD-PARTY-LICENSES.txt": (242, 602),
-    "diacraft-cli": (406, 602),
+    "rdrawcraft-cli": (406, 602),
 }
 BACKGROUND = ".background.tiff"
 
 
 def background_alias():
     stamp = datetime(2026, 1, 1, tzinfo=timezone.utc)
-    volume = VolumeInfo("DiaCraft", stamp, b"H+", 5, 0, bytes(2))
+    volume = VolumeInfo("RDrawCraft", stamp, b"H+", 5, 0, bytes(2))
     target = TargetInfo(0, BACKGROUND, 2, 18, stamp, bytes(4), bytes(4), posix_path="/" + BACKGROUND)
     return Alias(volume=volume, target=target, extra=[(100, bytes(384))])
 

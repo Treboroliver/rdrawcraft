@@ -30,20 +30,20 @@ fn own() -> Option<(u8, &'static str)> {
     }
 }
 
-/// What `diacraft-cli man --list` prints for the stand-in command line.
-const PAGES: &str = "diacraft-cli\\ndiacraft-cli-convert\\ndiacraft\\n";
+/// What `rdrawcraft-cli man --list` prints for the stand-in command line.
+const PAGES: &str = "rdrawcraft-cli\\nrdrawcraft-cli-convert\\nrdrawcraft\\n";
 
 /// What the stand-in command line writes into the package, where bash, zsh and fish look for the completions of an installed program, and `man` for its pages.
 const EXTRAS: [&str; 9] = [
-    "./usr/share/bash-completion/completions/diacraft",
-    "./usr/share/bash-completion/completions/diacraft-cli",
-    "./usr/share/zsh/vendor-completions/_diacraft",
-    "./usr/share/zsh/vendor-completions/_diacraft-cli",
-    "./usr/share/fish/vendor_completions.d/diacraft.fish",
-    "./usr/share/fish/vendor_completions.d/diacraft-cli.fish",
-    "./usr/share/man/man1/diacraft.1.gz",
-    "./usr/share/man/man1/diacraft-cli.1.gz",
-    "./usr/share/man/man1/diacraft-cli-convert.1.gz",
+    "./usr/share/bash-completion/completions/rdrawcraft",
+    "./usr/share/bash-completion/completions/rdrawcraft-cli",
+    "./usr/share/zsh/vendor-completions/_rdrawcraft",
+    "./usr/share/zsh/vendor-completions/_rdrawcraft-cli",
+    "./usr/share/fish/vendor_completions.d/rdrawcraft.fish",
+    "./usr/share/fish/vendor_completions.d/rdrawcraft-cli.fish",
+    "./usr/share/man/man1/rdrawcraft.1.gz",
+    "./usr/share/man/man1/rdrawcraft-cli.1.gz",
+    "./usr/share/man/man1/rdrawcraft-cli-convert.1.gz",
 ];
 
 /// Runs `packaging/linux/make-deb.sh NAME OUT BIN` on the programs of `dir` (`out` and `bin` in it), with `path` as the `PATH` and `env` added.
@@ -104,7 +104,7 @@ fn a_deb_says_the_cpu_and_the_version_of_its_programs() {
             programs(&dir, &program(machine), &program(machine), "");
             let out = make_deb(&dir, name);
             assert!(out.status.success(), "{arch} {name}: {}", say(&out));
-            let file = format!("diacraft-{named}-linux-{in_names}.deb");
+            let file = format!("rdrawcraft-{named}-linux-{in_names}.deb");
             assert_eq!(names(&dir.path().join("out")), [file.as_str()]);
             let deb = dir.path().join("out").join(&file);
             assert_eq!(field(&deb, "Architecture"), deb_arch, "{arch}");
@@ -126,7 +126,7 @@ fn a_minimal_install_requires_the_x11_keyboard_and_cursor_libraries_on_both_cpus
         programs(&dir, &program(machine), &program(machine), "");
         let out = make_deb(&dir, "0.2.5");
         assert!(out.status.success(), "{cpu}: {}", say(&out));
-        let deb = dir.path().join("out").join(format!("diacraft-0.2.5-linux-{cpu}.deb"));
+        let deb = dir.path().join("out").join(format!("rdrawcraft-0.2.5-linux-{cpu}.deb"));
         let depends = field(&deb, "Depends");
         let recommends = field(&deb, "Recommends");
         for package in ["libxkbcommon-x11-0", "libxcursor1"] {
@@ -150,11 +150,11 @@ fn a_deb_is_named_for_the_version_and_the_cpu_with_no_dpkg_on_the_machine() {
         programs(&dir, &elf(other), &elf(other), "");
         let out = make_deb_listing(&dir, name, &[]);
         assert!(out.status.success(), "{name}: {}", say(&out));
-        let file = format!("diacraft-{said}-linux-{in_names}.deb");
+        let file = format!("rdrawcraft-{said}-linux-{in_names}.deb");
         assert_eq!(names(&dir.path().join("out")), [file.as_str()], "{name}");
         assert!(String::from_utf8_lossy(&out.stdout).trim_end().ends_with(&file), "the last line is the file: {}", say(&out));
         let files = std::fs::read_to_string(dir.path().join("out").join(&file)).unwrap();
-        assert!(files.contains("./usr/bin/diacraft-cli") && !files.contains("completion") && !files.contains("/man/"), "{name}: {files}");
+        assert!(files.contains("./usr/bin/rdrawcraft-cli") && !files.contains("completion") && !files.contains("/man/"), "{name}: {files}");
         assert!(
             String::from_utf8_lossy(&out.stderr).contains("the package is made without shell completions and manual pages"),
             "{name}: {}",
@@ -177,7 +177,7 @@ fn a_command_line_that_runs_has_its_completions_and_pages_in_the_package_and_one
     let cli = stand_in_cli(&dir, PAGES);
     let out = make_deb_listing(&dir, "0.2.0", &[("EXTRAS_CLI", &cli)]);
     assert!(out.status.success(), "{}", say(&out));
-    let files = std::fs::read_to_string(dir.path().join("out").join(format!("diacraft-0.2.0-linux-{in_names}.deb"))).unwrap();
+    let files = std::fs::read_to_string(dir.path().join("out").join(format!("rdrawcraft-0.2.0-linux-{in_names}.deb"))).unwrap();
     for path in EXTRAS {
         assert!(files.lines().any(|f| f == path), "{path} is not in the package: {files}");
     }
@@ -187,10 +187,10 @@ fn a_command_line_that_runs_has_its_completions_and_pages_in_the_package_and_one
     if program(own) == elf(own) {
         return;
     }
-    for (mode, said) in [(0o644, "diacraft-cli could not write the bash completions of diacraft-cli"), (0o755, "the package is missing")] {
+    for (mode, said) in [(0o644, "rdrawcraft-cli could not write the bash completions of rdrawcraft-cli"), (0o755, "the package is missing")] {
         let dir = TempDir::new("make-deb-no-cli");
         programs(&dir, &program(own), &program(own), "");
-        std::fs::set_permissions(dir.path().join("bin/diacraft-cli"), std::fs::Permissions::from_mode(mode)).unwrap();
+        std::fs::set_permissions(dir.path().join("bin/rdrawcraft-cli"), std::fs::Permissions::from_mode(mode)).unwrap();
         let out = make_deb_listing(&dir, "0.2.0", &[]);
         assert!(!out.status.success(), "{mode:o}: {}", say(&out));
         assert!(say(&out).contains(said), "{mode:o}: {}", say(&out));
@@ -207,7 +207,7 @@ fn a_label_that_is_no_tag_gives_a_version_that_sorts_before_the_release_it_leads
     programs(&dir, &program(0x3e), &program(0x3e), "");
     let out = make_deb(&dir, "dev-1a2b3c4");
     assert!(out.status.success(), "{}", say(&out));
-    let version = field(&dir.path().join("out").join("diacraft-dev-1a2b3c4-linux-x86_64.deb"), "Version");
+    let version = field(&dir.path().join("out").join("rdrawcraft-dev-1a2b3c4-linux-x86_64.deb"), "Version");
     assert!(version.ends_with("~dev.1a2b3c4") && version.starts_with(|c: char| c.is_ascii_digit()), "{version}");
 }
 
@@ -220,22 +220,22 @@ fn a_deb_puts_the_programs_the_entry_the_icon_and_the_licences_where_the_system_
     programs(&dir, &program(0x3e), &program(0x3e), "");
     let out = make_deb(&dir, "0.2.0");
     assert!(out.status.success(), "{}", say(&out));
-    let deb = dir.path().join("out").join("diacraft-0.2.0-linux-x86_64.deb");
+    let deb = dir.path().join("out").join("rdrawcraft-0.2.0-linux-x86_64.deb");
     let listing = Command::new("dpkg-deb").arg("--contents").arg(&deb).output().unwrap();
     let listing = String::from_utf8(listing.stdout).unwrap();
     let paths: Vec<&str> = listing.lines().filter_map(|l| l.split_whitespace().last()).collect();
     crate::packaging::assert_document_files(&paths, "./usr/share");
     for path in [
-        "./usr/bin/diacraft",
-        "./usr/bin/diacraft-cli",
-        "./usr/share/applications/app.diacraft.desktop",
-        "./usr/share/icons/hicolor/256x256/apps/app.diacraft.png",
-        "./usr/share/doc/diacraft/LICENSE-MIT",
-        "./usr/share/doc/diacraft/LICENSE-APACHE",
-        "./usr/share/doc/diacraft/NOTICE",
-        "./usr/share/doc/diacraft/ATTRIBUTION.md",
-        "./usr/share/doc/diacraft/THIRD-PARTY-LICENSES.txt",
-        "./usr/share/doc/diacraft/copyright",
+        "./usr/bin/rdrawcraft",
+        "./usr/bin/rdrawcraft-cli",
+        "./usr/share/applications/app.rdrawcraft.desktop",
+        "./usr/share/icons/hicolor/256x256/apps/app.rdrawcraft.png",
+        "./usr/share/doc/rdrawcraft/LICENSE-MIT",
+        "./usr/share/doc/rdrawcraft/LICENSE-APACHE",
+        "./usr/share/doc/rdrawcraft/NOTICE",
+        "./usr/share/doc/rdrawcraft/ATTRIBUTION.md",
+        "./usr/share/doc/rdrawcraft/THIRD-PARTY-LICENSES.txt",
+        "./usr/share/doc/rdrawcraft/copyright",
     ]
     .into_iter()
     .chain(EXTRAS)
@@ -248,9 +248,9 @@ fn a_deb_puts_the_programs_the_entry_the_icon_and_the_licences_where_the_system_
     let extracted = Command::new("dpkg-deb").arg("--extract").arg(&deb).arg(&unpacked).output().unwrap();
     assert!(extracted.status.success(), "{}", say(&extracted));
     for (file, wrote) in [
-        ("usr/share/bash-completion/completions/diacraft", "# bash completions of diacraft\n"),
-        ("usr/share/zsh/vendor-completions/_diacraft-cli", "# zsh completions of diacraft-cli\n"),
-        ("usr/share/fish/vendor_completions.d/diacraft-cli.fish", "# fish completions of diacraft-cli\n"),
+        ("usr/share/bash-completion/completions/rdrawcraft", "# bash completions of rdrawcraft\n"),
+        ("usr/share/zsh/vendor-completions/_rdrawcraft-cli", "# zsh completions of rdrawcraft-cli\n"),
+        ("usr/share/fish/vendor_completions.d/rdrawcraft-cli.fish", "# fish completions of rdrawcraft-cli\n"),
     ] {
         assert_eq!(std::fs::read_to_string(unpacked.join(file)).unwrap(), wrote, "{file}");
     }
@@ -267,7 +267,7 @@ fn a_deb_is_refused_for_programs_that_name_a_library_it_does_not_cover() {
     programs(&dir, &program, &elf(0x3e), "");
     let out = make_deb(&dir, "0.2.0");
     assert!(!out.status.success(), "{}", say(&out));
-    assert!(say(&out).contains("diacraft names the library libnotknown.so.9, which this script does not know"), "{}", say(&out));
+    assert!(say(&out).contains("rdrawcraft names the library libnotknown.so.9, which this script does not know"), "{}", say(&out));
 }
 
 /// The programs of the package are stripped when they are of this machine's CPU: a real program is, and the size shows it. A file that says it is of this machine's CPU and
@@ -298,8 +298,8 @@ fn a_program_of_this_cpu_is_stripped_one_strip_refuses_stops_the_script_and_one_
     programs(&dir, &elf(own), &elf(own), "");
     let out = make_deb(&dir, "0.2.0");
     assert!(!out.status.success(), "{}", say(&out));
-    assert!(say(&out).contains("strip could not read diacraft"), "{}", say(&out));
-    assert!(!dir.path().join("out").join("diacraft-0.2.0-linux-x86_64.deb").exists());
+    assert!(say(&out).contains("strip could not read rdrawcraft"), "{}", say(&out));
+    assert!(!dir.path().join("out").join("rdrawcraft-0.2.0-linux-x86_64.deb").exists());
 }
 
 /// The libraries the programs load by name when they start, each with the package that holds it, as `make-deb.sh` knows them. The names are the ones the crates that load
@@ -342,7 +342,7 @@ fn every_library_the_programs_load_by_name_is_known_with_its_package_and_libxcb_
         programs(&dir, &named, &named, "");
         let out = make_deb(&dir, "0.2.0");
         assert!(out.status.success(), "{library}: {}", say(&out));
-        let deb = dir.path().join("out").join(format!("diacraft-0.2.0-linux-{arch}.deb"));
+        let deb = dir.path().join("out").join(format!("rdrawcraft-0.2.0-linux-{arch}.deb"));
         let wanted = format!("{} {}", field(&deb, "Depends"), field(&deb, "Recommends"));
         let words: Vec<&str> = wanted.split(|c: char| !(c.is_ascii_alphanumeric() || "+-.".contains(c))).collect();
         assert!(words.contains(&package), "{library}: {package} is neither depended on nor recommended: {wanted}");
@@ -354,7 +354,7 @@ fn every_library_the_programs_load_by_name_is_known_with_its_package_and_libxcb_
         programs(&dir, &elf(other), &elf(other), "");
         let out = make_deb(&dir, "0.2.0");
         assert!(out.status.success(), "{}", say(&out));
-        field(&dir.path().join("out").join(format!("diacraft-0.2.0-linux-{arch}.deb")), "Depends")
+        field(&dir.path().join("out").join(format!("rdrawcraft-0.2.0-linux-{arch}.deb")), "Depends")
     };
     assert!(depends.split(", ").any(|d| d == "libxcb1"), "Depends: {depends}");
 }

@@ -6,9 +6,9 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use diacraft_calc::{Budget, EvalOptions, OperandMode, RecalcReport, commit, recalc_all_with};
-use diacraft_doc::{Document, RowKey, TextPart};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_calc::{Budget, EvalOptions, OperandMode, RecalcReport, commit, recalc_all_with};
+use rdrawcraft_doc::{Document, RowKey, TextPart};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 
 /// A hang guard and no measure of cost: the slowest of these takes about a second at load 50.
 const BOUND: Duration = Duration::from_secs(60);

@@ -17,7 +17,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{CustomProp, Document, Format, MAX_ROWS_PER_SECTION, RawAttrs, Section};
+use rdrawcraft_doc::{CustomProp, Document, Format, MAX_ROWS_PER_SECTION, RawAttrs, Section};
 
 use super::fixups::What;
 use super::kit::{named_row, plain, put, text};

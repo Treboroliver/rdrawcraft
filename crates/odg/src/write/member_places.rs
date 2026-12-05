@@ -3,7 +3,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 
 use super::attrs::TagEdit;
 use super::scan::{Ask, Fam, PartKind, Scan, Scopes, StyleDef, scan_part_asking};
@@ -113,10 +113,10 @@ fn put_record(
     work: &mut WriteWork,
 ) -> Result<(), WriteError> {
     let mut tag = TagEdit::new(bytes, props, scope, work)?;
-    if let Some(at) = tag.find(scopes, Ns::Diacraft, ATTR, work) {
+    if let Some(at) = tag.find(scopes, Ns::Rdrawcraft, ATTR, work) {
         tag.set(splice, at, text)
     } else {
-        tag.add(splice, scopes, work, Ns::Diacraft, ATTR, text)
+        tag.add(splice, scopes, work, Ns::Rdrawcraft, ATTR, text)
     }
 }
 
@@ -315,7 +315,7 @@ mod tests {
         let original = concat!(
             r#"<office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" "#,
             r#"xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" "#,
-            r#"xmlns:dcx="urn:app.diacraft:extension" xmlns:q="urn:example:kept" office:mimetype="application/vnd.oasis.opendocument.graphics" office:version="1.3">"#,
+            r#"xmlns:dcx="urn:app.rdrawcraft:extension" xmlns:q="urn:example:kept" office:mimetype="application/vnd.oasis.opendocument.graphics" office:version="1.3">"#,
             r#"<office:automatic-styles><style:style style:name="pos" style:family="graphic"><style:graphic-properties q:keep="untouched" dcx:version="1" dcx:id="7" "#,
             r#"dcx:cells="&lt;Sheet>&lt;Cell N=&quot;PinX&quot; F=&quot;Width*2&quot; V=&quot;2&quot; U=&quot;IN&quot;/>&lt;/Sheet>" dcx:member-positions="1 2 - - - - -"/></style:style></office:automatic-styles>"#,
             r#"<office:body><office:drawing><draw:page draw:name="Page1"><draw:g><draw:rect svg:x="1in" svg:y="1in" svg:width="1in" svg:height="1in"/>"#,

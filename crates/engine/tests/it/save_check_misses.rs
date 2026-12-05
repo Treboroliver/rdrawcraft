@@ -3,7 +3,7 @@
 
 use std::collections::HashMap;
 
-use diacraft_container::xml::El;
+use rdrawcraft_container::xml::El;
 use serde_json::{Value, json};
 
 use crate::native_common::{Dir, opened};
@@ -21,7 +21,7 @@ pub(crate) fn named(said: &Value) -> Vec<String> {
 }
 
 pub(crate) fn parse(text: &str) -> El {
-    diacraft_container::xml::parse(text.as_bytes()).unwrap()
+    rdrawcraft_container::xml::parse(text.as_bytes()).unwrap()
 }
 
 /// Every element under `el`, depth first.
@@ -136,8 +136,8 @@ fn a_line_end_s_width_with_no_marker_comes_back_from_the_plain_visit() {
     let source = d.bytes();
     let dir = Dir::new();
     dir.write("a.odg", &source);
-    let first = leg(&dir, "a.odg", "b.diacraft");
-    let second = leg(&dir, "b.diacraft", "c.odg");
+    let first = leg(&dir, "a.odg", "b.rdrawcraft");
+    let second = leg(&dir, "b.rdrawcraft", "c.odg");
     assert_eq!((named(&first), named(&second)), (Vec::<String>::new(), Vec::<String>::new()));
     let was = resolved(&source, &ENDS);
     assert!(was.iter().any(|(_, said)| said.iter().any(|(attr, v)| attr == "draw:marker-start-width" && v.is_some())), "the source says widths");
@@ -148,12 +148,12 @@ pub(crate) const LINKS: &str = r#"xlink:type="simple" xlink:show="embed" xlink:a
 
 /// A PNG of 2 by 2 pixels.
 pub(crate) fn png() -> Vec<u8> {
-    diacraft_render::export::encode_png(2, 2, &[255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255], None).unwrap()
+    rdrawcraft_render::export::encode_png(2, 2, &[255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255], None).unwrap()
 }
 
 /// An `.odg` package with the entries given, each with the media type of its manifest row.
 pub(crate) fn package(content: &str, styles: &str, files: &[(&str, &str, Vec<u8>)]) -> Vec<u8> {
-    use diacraft_container::zip::{ArchiveWriter, Method};
+    use rdrawcraft_container::zip::{ArchiveWriter, Method};
     let media = crate::odg_build::DRAWING;
     let mut all: Vec<(String, String, Vec<u8>)> = vec![
         ("content.xml".into(), "text/xml".into(), content.as_bytes().to_vec()),
@@ -187,7 +187,7 @@ pub(crate) fn drawing(auto: &str, shapes: &str, files: &[(&str, &str, Vec<u8>)])
 
 /// The names of the entries of a package.
 fn entries(bytes: &[u8]) -> Vec<String> {
-    let package = diacraft_odg::Package::read(bytes, &diacraft_odg::Limits::default()).unwrap();
+    let package = rdrawcraft_odg::Package::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     let mut names: Vec<String> = package.parts().map(str::to_owned).collect();
     names.sort();
     names
@@ -210,7 +210,7 @@ fn named_connector(name: &str, glue: &str) -> String {
 }
 
 /// The connections of the first page of a drawing, each as the `NameU` of the shape glued, its cell, and the `NameU` of the shape it is glued to, sorted.
-fn glue_by_name(doc: &diacraft_doc::Document) -> Vec<(String, String, String)> {
+fn glue_by_name(doc: &rdrawcraft_doc::Document) -> Vec<(String, String, String)> {
     let page = doc.pages.get(0).unwrap();
     let name = |id: u32| page.shapes.iter().find(|s| s.id == id).and_then(|s| s.name_u.as_deref().map(str::to_owned)).unwrap_or_default();
     let mut out: Vec<(String, String, String)> =
@@ -236,8 +236,8 @@ fn a_connector_glued_to_a_connector_comes_back_glued_from_the_plain_visit() {
     dir.write("a.odg", &source);
     let was = glue_by_name(opened(&dir.path("a.odg")).document().unwrap());
     assert!(was.contains(&("C1".to_owned(), "BeginX".to_owned(), "C0".to_owned())), "the source glues C1 to C0: {was:?}");
-    let first = leg(&dir, "a.odg", "b.diacraft");
-    let second = leg(&dir, "b.diacraft", "c.odg");
+    let first = leg(&dir, "a.odg", "b.rdrawcraft");
+    let second = leg(&dir, "b.rdrawcraft", "c.odg");
     let now = glue_by_name(opened(&dir.path("c.odg")).document().unwrap());
     assert_eq!(now, was, "every connection comes back between the same shapes");
     for said in [&first, &second] {
@@ -270,7 +270,7 @@ fn dated_odg() -> Vec<u8> {
 
 /// The text of the element `name` in a VSDX file's `docProps/core.xml`.
 fn core_field(bytes: &[u8], name: &str) -> Option<String> {
-    let package = diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).unwrap();
+    let package = rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     let text = String::from_utf8(package.part("/docProps/core.xml").unwrap().to_vec()).unwrap();
     let root = parse(&text);
     root.elements().find(|e| e.name == name).map(El::text)
@@ -283,7 +283,7 @@ fn core_field(bytes: &[u8], name: &str) -> Option<String> {
 fn a_crossing_from_an_odg_keeps_the_drawing_s_creation_date_and_properties() {
     let dir = Dir::new();
     dir.write("a.odg", &dated_odg());
-    for (from, to) in [("a.odg", "b.vsdx"), ("a.odg", "c.diacraft"), ("c.diacraft", "d.vsdx")] {
+    for (from, to) in [("a.odg", "b.vsdx"), ("a.odg", "c.rdrawcraft"), ("c.rdrawcraft", "d.vsdx")] {
         let said = leg(&dir, from, to);
         assert!(!named(&said).iter().any(|c| c == "properties"), "{from} to {to}: no property is lost: {}", said["checked"]);
     }
@@ -303,7 +303,7 @@ fn a_crossing_from_an_odg_keeps_the_drawing_s_creation_date_and_properties() {
 /// The other direction: a VSDX drawing saved as an `.odg` keeps its creation date in `meta:creation-date`, and the check names no property.
 #[test]
 fn a_crossing_from_vsdx_keeps_the_drawing_s_creation_date() {
-    use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape};
+    use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape};
     let core = r#"<?xml version="1.0" encoding="UTF-8"?><cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>A title</dc:title><dc:subject>A subject</dc:subject><dc:creator>Ann</dc:creator><dcterms:created xsi:type="dcterms:W3CDTF">2018-02-03T04:05:06Z</dcterms:created><dcterms:modified xsi:type="dcterms:W3CDTF">2018-03-03T04:05:06Z</dcterms:modified></cp:coreProperties>"#;
     let bytes = VsdxBuilder::new()
         .page(
@@ -315,7 +315,7 @@ fn a_crossing_from_vsdx_keeps_the_drawing_s_creation_date() {
         .build();
     let dir = Dir::new();
     dir.write("a.vsdx", &bytes);
-    for (from, to) in [("a.vsdx", "b.odg"), ("a.vsdx", "c.diacraft"), ("c.diacraft", "d.odg")] {
+    for (from, to) in [("a.vsdx", "b.odg"), ("a.vsdx", "c.rdrawcraft"), ("c.rdrawcraft", "d.odg")] {
         let said = leg(&dir, from, to);
         assert!(!named(&said).iter().any(|c| c == "properties"), "{from} to {to}: no property is lost: {}", said["checked"]);
     }
@@ -327,15 +327,15 @@ fn a_crossing_from_vsdx_keeps_the_drawing_s_creation_date() {
 
 // ------------------------------------------------------------------------------------------------------------------ item 9: templates
 
-/// **A drawing made from a template file is checked when it is saved as `.diacraft`** (item 9): it has no file of its own, so the check after the save took it for a new drawing, and `checked`
+/// **A drawing made from a template file is checked when it is saved as `.rdrawcraft`** (item 9): it has no file of its own, so the check after the save took it for a new drawing, and `checked`
 /// was `null` for 56 template saves (36 `.vstx` and `.vstm`, 20 `.otg`). It came from the VSDX or the `.odg` reader as a drawing opened from such a file does, and is checked as one is. A
 /// drawing made new (`file.new`) holds no other format's data and is still not checked (`null`). Red on `e6020b3b`: `checked` is `null` for both templates.
 #[test]
-fn a_drawing_made_from_a_template_file_is_checked_when_saved_as_diacraft() {
-    use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape};
+fn a_drawing_made_from_a_template_file_is_checked_when_saved_as_rdrawcraft() {
+    use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape};
     let dir = Dir::new();
     let vstx = VsdxBuilder::new()
-        .document_type(diacraft_vsdx::Variant::from_extension("vstx").unwrap().content_type())
+        .document_type(rdrawcraft_vsdx::Variant::from_extension("vstx").unwrap().content_type())
         .page(
             PageSpec::new(1, "First")
                 .sheet(r#"<Cell N="PageWidth" V="8.5"/><Cell N="PageHeight" V="11"/>"#)
@@ -345,7 +345,7 @@ fn a_drawing_made_from_a_template_file_is_checked_when_saved_as_diacraft() {
     dir.write("t.vstx", &vstx);
     let otg = Drawing::new().page(&crate::odg_build::rect("R", (2.0, 2.0, 3.0, 2.0), "hi")).bytes_of_type(crate::odg_build::TEMPLATE);
     dir.write("t.otg", &otg);
-    for (template, to) in [("t.vstx", "a.diacraft"), ("t.otg", "b.diacraft"), ("t.vstx", "c.diacraft-template"), ("t.otg", "d.diacraft-template")] {
+    for (template, to) in [("t.vstx", "a.rdrawcraft"), ("t.otg", "b.rdrawcraft"), ("t.vstx", "c.rdrawcraft-template"), ("t.otg", "d.rdrawcraft-template")] {
         let mut s = opened(&dir.path(template));
         assert!(s.source().is_none(), "{template} opens as a new drawing made from it");
         let said = s.execute("file.save_as", &json!({ "path": dir.path(to) })).unwrap();
@@ -354,7 +354,7 @@ fn a_drawing_made_from_a_template_file_is_checked_when_saved_as_diacraft() {
     }
     // A drawing made new holds nothing of another format: not checked, as before.
     let mut s = crate::native_common::pinned();
-    let said = s.execute("file.save_as", &json!({ "path": dir.path("e.diacraft") })).unwrap();
+    let said = s.execute("file.save_as", &json!({ "path": dir.path("e.rdrawcraft") })).unwrap();
     assert_eq!(said["checked"], json!(null));
 }
 
@@ -413,18 +413,18 @@ fn a_picture_anchored_as_a_character_in_a_shape_s_text_comes_back_whole() {
     assert_eq!((frames.clone(), nested), (vec!["I1".to_owned(), "I2".to_owned()], false), "the source");
     let dir = Dir::new();
     dir.write("a.odg", &source);
-    let first = leg(&dir, "a.odg", "b.diacraft");
-    let second = leg(&dir, "b.diacraft", "c.odg");
+    let first = leg(&dir, "a.odg", "b.rdrawcraft");
+    let second = leg(&dir, "b.rdrawcraft", "c.odg");
     let back = dir.read("c.odg");
     assert_eq!(image_frames(&back), (frames, false), "both frames hold their picture, and no paragraph holds a paragraph");
     assert!(entries(&back).contains(&"Pictures/a.png".to_owned()), "the picture's entry: {:?}", entries(&back));
-    let text_of = |doc: &diacraft_doc::Document, name: &str| {
+    let text_of = |doc: &rdrawcraft_doc::Document, name: &str| {
         let shape = doc.pages.get(0).unwrap().shapes.iter().find(|s| s.name_u.as_deref() == Some(name)).cloned().unwrap();
         shape
             .text
             .as_ref()
             .map(|t| {
-                t.parts.iter().filter_map(|p| if let diacraft_doc::TextPart::Chars(c) = p { Some(c.to_string()) } else { None }).collect::<String>()
+                t.parts.iter().filter_map(|p| if let rdrawcraft_doc::TextPart::Chars(c) = p { Some(c.to_string()) } else { None }).collect::<String>()
             })
             .unwrap_or_default()
     };
@@ -441,7 +441,7 @@ fn a_picture_anchored_as_a_character_in_a_shape_s_text_comes_back_whole() {
 
 /// A VSDX drawing of instances of masters whose paragraphs, geometry and text the instances leave to the master, on two pages, with a style sheet.
 fn inheriting_vsdx() -> Vec<u8> {
-    use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder};
+    use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder};
     let master_shape = concat!(
         r#"<Shape ID="5" Type="Shape" LineStyle="1" FillStyle="1" TextStyle="1"><Cell N="PinX" V="1"/><Cell N="PinY" V="1"/><Cell N="Width" V="2"/><Cell N="Height" V="1"/>"#,
         r#"<Section N="Paragraph"><Row IX="0"><Cell N="HorzAlign" V="2"/><Cell N="IndFirst" V="0"/></Row></Section>"#,
@@ -471,7 +471,7 @@ fn inheriting_vsdx() -> Vec<u8> {
         .build()
 }
 
-/// **A control of item 6** (three VSDX files named in both legs of the trip through `.diacraft`, which the gate traced to the engine's drawing after `file.open` differing from the plain reader's): a
+/// **A control of item 6** (three VSDX files named in both legs of the trip through `.rdrawcraft`, which the gate traced to the engine's drawing after `file.open` differing from the plain reader's): a
 /// drawing of master instances that leave their paragraphs, geometry and text to the master is the reader's model after `file.open`, at one thread and at four, and the trip names nothing. Passes on
 /// `e6020b3b`: the sample files' form is still to be told (a vector is asked for).
 #[test]
@@ -482,12 +482,12 @@ fn the_engine_s_open_gives_the_reader_s_model_at_any_thread_count() {
     let s = opened(&dir.path("a.vsdx"));
     let engine = s.document().unwrap().clone();
     for threads in [1usize, 4] {
-        let limits = diacraft_vsdx::Limits { threads, ..diacraft_vsdx::Limits::default() };
-        let (plain, _) = diacraft_vsdx::read(&bytes, &limits).unwrap();
-        assert!(plain == engine, "{threads} threads: {:?}", diacraft_engine::check::explain(&engine, &plain));
+        let limits = rdrawcraft_vsdx::Limits { threads, ..rdrawcraft_vsdx::Limits::default() };
+        let (plain, _) = rdrawcraft_vsdx::read(&bytes, &limits).unwrap();
+        assert!(plain == engine, "{threads} threads: {:?}", rdrawcraft_engine::check::explain(&engine, &plain));
     }
-    let first = leg(&dir, "a.vsdx", "b.diacraft");
-    let second = leg(&dir, "b.diacraft", "c.vsdx");
+    let first = leg(&dir, "a.vsdx", "b.rdrawcraft");
+    let second = leg(&dir, "b.rdrawcraft", "c.vsdx");
     assert_eq!((named(&first), named(&second)), (Vec::<String>::new(), Vec::<String>::new()));
 }
 
@@ -508,17 +508,17 @@ fn glue_point_drawing(point: Option<u32>) -> Vec<u8> {
     Drawing::new().page(&shapes).bytes()
 }
 
-/// **A connector glued to a shape's own glue point visits `.diacraft` and comes back with nothing named** (the gate's vectors `odg-glue-point-custom`,
+/// **A connector glued to a shape's own glue point visits `.rdrawcraft` and comes back with nothing named** (the gate's vectors `odg-glue-point-custom`,
 /// `odg-glue-point-id4` and the control `odg-glue-point-default`): the `.odg` model writer writes the point back as the `draw:glue-point` it was read from, which the reader reads again as
 /// the same row with the element held; it carried the whole `Connection` section in the shape's style as well, and the rows read back from that had lost their elements, so the check named
 /// "1 connection differs". The point's element is held after the trip, and the file's markup holds it as it was.
 #[test]
-fn a_connector_glued_to_a_shapes_own_glue_point_visits_diacraft_and_comes_back_with_nothing_named() {
+fn a_connector_glued_to_a_shapes_own_glue_point_visits_rdrawcraft_and_comes_back_with_nothing_named() {
     for point in [Some(10u32), Some(4), None] {
         let dir = Dir::new();
         dir.write("a.odg", &glue_point_drawing(point));
-        let first = leg(&dir, "a.odg", "b.diacraft");
-        let second = leg(&dir, "b.diacraft", "c.odg");
+        let first = leg(&dir, "a.odg", "b.rdrawcraft");
+        let second = leg(&dir, "b.rdrawcraft", "c.odg");
         assert_eq!((named(&first), named(&second)), (Vec::<String>::new(), Vec::<String>::new()), "point {point:?}: {second}");
         let content = crate::odg_build::content_of(&dir.read("c.odg"));
         assert!(!content.contains("diacraft:s-Connection"), "point {point:?}: the rows the markup gives are not carried: {content}");

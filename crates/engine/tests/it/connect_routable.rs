@@ -1,17 +1,17 @@
-//! A connector DiaCraft makes is saved to a VSDX file as a connector the application routes.
+//! A connector RDrawCraft makes is saved to a VSDX file as a connector the application routes.
 //!
-//! The application's check of the files DiaCraft writes: a person dragged a shape that a DiaCraft connector was glued to. The glue held and the end followed, but the legs tilted and the
+//! The application's check of the files RDrawCraft writes: a person dragged a shape that a RDrawCraft connector was glued to. The glue held and the end followed, but the legs tilted and the
 //! arrowhead stopped short of the shape: the application did not route the connector again. That is what the specification says of a one-dimensional shape that is no connector to it:
 //! "a shape that isn't one never reroutes; its glued ends follow their targets by their formulas", and a connector is a one-dimensional shape
-//! whose `ObjType` holds the routable flag 2, which DiaCraft's connector, with no master and no `ObjType`, did not hold (the root style's 0). Glue to the whole of a
+//! whose `ObjType` holds the routable flag 2, which RDrawCraft's connector, with no master and no `ObjType`, did not hold (the root style's 0). Glue to the whole of a
 //! shape is dynamic glue, which `GlueType` 0 gives only to the application's own dynamic connector and 2 allows, and the routable connectors of the
-//! corpus hold `GlueType` 2 on 17,268 of 17,359. So a connector DiaCraft makes holds `ObjType` 2 and `GlueType` 2, and so does one of its own that it routes again.
+//! corpus hold `GlueType` 2 on 17,268 of 17,359. So a connector RDrawCraft makes holds `ObjType` 2 and `GlueType` 2, and so does one of its own that it routes again.
 //!
 //! These tests read the bytes of the file each writer writes: the model writer (a drawing with no VSDX file to splice into) and the splice into the VSDX file a drawing was opened from.
 
-use diacraft_doc::{CellAddr, Document, FormulaSlot, Owner, Resolver, SheetRef, Value};
-use diacraft_engine::Session;
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape};
+use rdrawcraft_doc::{CellAddr, Document, FormulaSlot, Owner, Resolver, SheetRef, Value};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape};
 use serde_json::json;
 
 use crate::connect_walkglue::{cell_tag, odg_drawing, page_part, page_xml, written};
@@ -128,7 +128,7 @@ fn box_cells(x: f64) -> String {
 }
 
 /// The cells of a straight connector from (`bx`, `by`) to (`ex`, `ey`), its begin glued by `begin` (a formula, or `None` for a free end) and its end by `end`, with `more` cells after
-/// them and a route of one leg. `marked` gives it DiaCraft's route marker, as a connector an earlier build made holds it.
+/// them and a route of one leg. `marked` gives it RDrawCraft's route marker, as a connector an earlier build made holds it.
 fn line_cells(b: (f64, f64), e: (f64, f64), begin: Option<&str>, end: Option<&str>, more: &str, marked: bool) -> String {
     let cell = |name: &str, v: f64, f: Option<&str>| match f {
         Some(f) => format!(r#"<Cell N="{name}" V="{v}" F="{f}"/>"#),
@@ -136,7 +136,7 @@ fn line_cells(b: (f64, f64), e: (f64, f64), begin: Option<&str>, end: Option<&st
     };
     let width = ((e.0 - b.0).powi(2) + (e.1 - b.1).powi(2)).sqrt();
     let angle = (e.1 - b.1).atan2(e.0 - b.0);
-    let marker = if marked { r#"<Section N="User"><Row N="DiaCraftRoute"><Cell N="Value" V="1"/></Row></Section>"# } else { "" };
+    let marker = if marked { r#"<Section N="User"><Row N="RDrawCraftRoute"><Cell N="Value" V="1"/></Row></Section>"# } else { "" };
     format!(
         r#"{}{}{}{}<Cell N="PinX" V="{}" F="(BeginX+EndX)/2"/><Cell N="PinY" V="{}" F="(BeginY+EndY)/2"/><Cell N="Width" V="{width}" F="SQRT((EndX-BeginX)^2+(EndY-BeginY)^2)"/><Cell N="Height" V="0"/><Cell N="LocPinX" V="{}" F="Width*0.5"/><Cell N="LocPinY" V="0" F="Height*0.5"/><Cell N="Angle" V="{angle}" F="ATAN2(EndY-BeginY,EndX-BeginX)"/>{more}{marker}<Section N="Geometry" IX="0"><Cell N="NoFill" V="1"/><Row T="MoveTo" IX="1"><Cell N="X" V="0"/><Cell N="Y" V="0"/></Row><Row T="LineTo" IX="2"><Cell N="X" V="{width}" F="Width*1"/><Cell N="Y" V="0"/></Row></Section>"#,
         cell("BeginX", b.0, begin),
@@ -154,8 +154,8 @@ fn on_point(s: u32, n: u32) -> String {
     format!("PAR(PNT(Sheet.{s}!Connections.X{n},Sheet.{s}!Connections.Y{n}))")
 }
 
-/// What an earlier build wrote, and what another program's plain line is: boxes 1 (pin (2, 2)) and 2 (pin (8, 2)); connector 3 of DiaCraft's (the route marker, no `ObjType`) from box 1's
-/// right point to box 2's left point; line 4, no connector of DiaCraft's (no marker) and no routable one, from box 1's left point to a free place; connector 5 of DiaCraft's that holds
+/// What an earlier build wrote, and what another program's plain line is: boxes 1 (pin (2, 2)) and 2 (pin (8, 2)); connector 3 of RDrawCraft's (the route marker, no `ObjType`) from box 1's
+/// right point to box 2's left point; line 4, no connector of RDrawCraft's (no marker) and no routable one, from box 1's left point to a free place; connector 5 of RDrawCraft's that holds
 /// `ObjType` 4 (neither, as a person may set it) from box 2's right point to a free place.
 fn earlier_drawing() -> Vec<u8> {
     let p11 = on_point(1, 1);
@@ -236,10 +236,10 @@ fn a_connector_of_ours_that_a_move_routes_again_is_given_the_cells_and_a_files_p
 }
 
 #[test]
-fn a_drawing_an_earlier_build_saved_as_diacraft_is_given_the_cells_when_saved_as_vsdx_and_keeps_them() {
+fn a_drawing_an_earlier_build_saved_as_rdrawcraft_is_given_the_cells_when_saved_as_vsdx_and_keeps_them() {
     let dir = Dir::new();
     let (mut s, _) = opened_earlier(&dir);
-    let native = dir.path("old.diacraft");
+    let native = dir.path("old.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": native }));
     let mut s = reopened(&native);
     let out = dir.path("out.vsdx");
@@ -464,7 +464,7 @@ fn a_save_as_to_another_vsdx_file_gives_the_old_connectors_of_ours_the_cells_and
         assert_eq!(shape_xml(&now, id), shape_xml(&was, id), "shape {id} is given nothing");
     }
     assert_eq!(connects_xml(&now), connects_xml(&was));
-    let pkg = diacraft_opc::Package::read(&std::fs::read(&other).unwrap(), &diacraft_opc::Limits::default()).unwrap();
+    let pkg = rdrawcraft_opc::Package::read(&std::fs::read(&other).unwrap(), &rdrawcraft_opc::Limits::default()).unwrap();
     assert_eq!(pkg.part(VENDOR_PART).expect("the unknown part").to_vec(), VENDOR_BYTES.as_bytes());
     // The drawing is the file's from now on, and the file read back says the same.
     assert!(!s.is_dirty());
@@ -491,7 +491,7 @@ fn a_save_as_to_another_vsdx_file_gives_the_old_connectors_of_ours_the_cells_and
 }
 
 #[test]
-fn a_save_into_the_old_file_keeps_its_connectors_and_a_save_across_from_diacraft_gives_the_same_cells() {
+fn a_save_into_the_old_file_keeps_its_connectors_and_a_save_across_from_rdrawcraft_gives_the_same_cells() {
     // In place with no edit: the page is as it was read. With an edit that routes no connector: the connectors are as the file had them.
     let dir = Dir::new();
     let (mut s, bytes) = opened_legacy(&dir);
@@ -507,10 +507,10 @@ fn a_save_into_the_old_file_keeps_its_connectors_and_a_save_across_from_diacraft
     // The edited save gives connector 11 its glue formulas and not the routable cells.
     assert_eq!(written(&now, 11, "BeginX").0.as_deref(), Some(WALK));
     assert_no_routable_cells(&now, 11);
-    // Across from `.diacraft` (the conversion): the same cells, and the old file is not written.
+    // Across from `.rdrawcraft` (the conversion): the same cells, and the old file is not written.
     let dir = Dir::new();
     let (mut s, bytes) = opened_legacy(&dir);
-    let native = dir.path("old.diacraft");
+    let native = dir.path("old.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": native }));
     let mut s = reopened(&native);
     let out = dir.path("out.vsdx");
@@ -546,8 +546,8 @@ fn the_cells_a_save_as_gives_add_no_undo_step_and_the_next_save_as_gives_them_ag
 }
 
 #[test]
-fn a_reopened_file_routes_the_same_in_diacraft() {
-    // The cells change nothing in DiaCraft's own routing: the same move in the session that made the connector and in one that read it from the file gives the same route.
+fn a_reopened_file_routes_the_same_in_rdrawcraft() {
+    // The cells change nothing in RDrawCraft's own routing: the same move in the session that made the connector and in one that read it from the file gives the same route.
     let (mut made, c) = two_boxes_joined();
     let dir = Dir::new();
     let path = dir.path("out.vsdx");
@@ -556,7 +556,7 @@ fn a_reopened_file_routes_the_same_in_diacraft() {
     for s in [&mut made, &mut back] {
         run(s, "shape.move", json!({"page": 1, "ids": [1], "dx": 1.0, "dy": -1.5}));
     }
-    let rows = |s: &Session| diacraft_engine::draw::connector_path(doc(s), 1, c).expect("a route").points;
+    let rows = |s: &Session| rdrawcraft_engine::draw::connector_path(doc(s), 1, c).expect("a route").points;
     let (a, b) = (rows(&made), rows(&back));
     assert_eq!(a.len(), b.len(), "{a:?} against {b:?}");
     for (p, q) in a.iter().zip(&b) {

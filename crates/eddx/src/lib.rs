@@ -1,7 +1,7 @@
-//! DiaCraft `.eddx` reader: reads `.eddx` (ZIP+XML) and plain XML diagram files into [`diacraft_doc::Document`].
+//! RDrawCraft `.eddx` reader: reads `.eddx` (ZIP+XML) and plain XML diagram files into [`rdrawcraft_doc::Document`].
 //!
-//! This crate sits at layer 3 (beside `vsdx`, `odg`, `native` and `mxfile`), uses `diacraft-container` (layer 0)
-//! for bounded ZIP and XML parsing, and `diacraft-doc` (layer 1) for the ShapeSheet model.
+//! This crate sits at layer 3 (beside `vsdx`, `odg`, `native` and `mxfile`), uses `rdrawcraft-container` (layer 0)
+//! for bounded ZIP and XML parsing, and `rdrawcraft-doc` (layer 1) for the ShapeSheet model.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![forbid(unsafe_code)]
 
@@ -10,7 +10,7 @@ pub mod model;
 pub mod parse;
 pub mod sniff;
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 
 pub use error::{EddxError, ErrorKind, Limits};
 pub use sniff::{Kind, sniff};
@@ -35,7 +35,7 @@ pub fn read(bytes: &[u8], limits: &Limits) -> Result<Read, EddxError> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use diacraft_container::zip::{ArchiveWriter, Method};
+    use rdrawcraft_container::zip::{ArchiveWriter, Method};
 
     #[test]
     fn reads_zip_eddx_package_with_page_and_shapes() {

@@ -1,9 +1,9 @@
-//! A flat `.fodg` against a package, and against another flat file (`diacraft_odg::compare_content`; the design's section 4.3, "`.fodg`"): both sides are put
+//! A flat `.fodg` against a package, and against another flat file (`rdrawcraft_odg::compare_content`; the design's section 4.3, "`.fodg`"): both sides are put
 //! into the one flat document a drawing says (`canon.rs`, "A flat `.fodg` against a package"), and every rule of the package check holds in it.
 //! The packages and the flat files are built in code from the same pieces (`drawing.rs`, `flat.rs`), laid out as a writer lays a flat file out.
 
-use diacraft_container::canon::Found;
-use diacraft_odg::{Limits, OdgError, Work, compare_content, compare_content_counted};
+use rdrawcraft_container::canon::Found;
+use rdrawcraft_odg::{Limits, OdgError, Work, compare_content, compare_content_counted};
 
 use crate::build::{DRAWING, TEMPLATE, package, replace};
 use crate::canon::{at, diff, differs, graphic, only, paragraph, same, shape_with};
@@ -455,9 +455,9 @@ fn what_a_flat_file_has_no_place_for_is_not_compared() {
     let mut with = d.clone();
     with.files.push(("Thumbnails/thumbnail.png".to_owned(), picture(40)));
     with.files.push(("Configurations2/".to_owned(), Vec::new()));
-    with.files.push(("DiaCraft/blob.bin".to_owned(), vec![1, 2, 3]));
+    with.files.push(("RDrawCraft/blob.bin".to_owned(), vec![1, 2, 3]));
     with.files.push(("Pictures/unnamed.png".to_owned(), picture(40)));
-    // The thumbnail, the folders, DiaCraft's entries and a picture no part names are left out, and so a flat file is the same as this package.
+    // The thumbnail, the folders, RDrawCraft's entries and a picture no part names are left out, and so a flat file is the same as this package.
     same(flat_of(&d).as_bytes(), &with.bytes());
 }
 
@@ -806,8 +806,8 @@ fn the_counts_of_small_flat_comparisons_are_pinned() {
 /// (the first, second, fifth and seventh rows grew by 2 steps, the look at the generator, which counts as nothing and is still asked whether it breaks a constraint of
 /// XML Namespaces 1.0 (a part that does is bytes): a step for it and for each of its attributes, on each side.)
 ///
-/// **APPID moved the byte counts** (the steps and the items did not): the documents of these rows name DiaCraft's namespace, which is 14 bytes shorter than the one before
-/// (`urn:app.diacraft:extension` for `urn:io.github.one_bit.diacraft:extension`), once in each flat file and in the parts of each package, so that a count fell by 14 for each
+/// **APPID moved the byte counts** (the steps and the items did not): the documents of these rows name RDrawCraft's namespace, which is 14 bytes shorter than the one before
+/// (`urn:app.rdrawcraft:extension` for `urn:io.github.one_bit.diacraft:extension`), once in each flat file and in the parts of each package, so that a count fell by 14 for each
 /// time the namespace stands in what it reads (14, 14, 42, 56, 14, 42 and 14: once, three times and four times).
 const PINNED: [(u64, u64, u64); 7] =
     [(932, 10504, 301), (1042, 14042, 327), (219, 8841, 148), (134, 7131, 112), (948, 10550, 307), (243, 9540, 160), (1041, 11267, 322)];

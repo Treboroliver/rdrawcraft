@@ -7,7 +7,7 @@
 //! a few bytes whatever the string's length. The values parsed are counted ([`crate::ReadWork::value_parses`], one for each value, whatever
 //! forms it is tried as); that count is the number of values the styles hold, not the number of times they are shown.
 //!
-//! **Names.** A dash, a gradient, a marker and the styles a DiaCraft style links to are named by strings the style holds, and looking one
+//! **Names.** A dash, a gradient, a marker and the styles a RDrawCraft style links to are named by strings the style holds, and looking one
 //! up hashes the name. They are looked up once for each style, when the part that holds the style is read ([`super::styles::StyleSet::resolve`]),
 //! and the style keeps the index it found.
 //!
@@ -63,9 +63,9 @@ pub(crate) enum Marker {
     Empty,
     /// No marker of that name.
     Missing,
-    /// A marker that is not one of DiaCraft's own.
+    /// A marker that is not one of RDrawCraft's own.
     Other,
-    /// DiaCraft's own marker `DiaCraft_20_end_20_<n>`.
+    /// RDrawCraft's own marker `RDrawCraft_20_end_20_<n>`.
     Own(u32),
 }
 

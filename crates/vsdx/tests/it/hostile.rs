@@ -1,12 +1,12 @@
 //! Hostile packages: each cap and each refusal at its edge, the shapes of file that cost most, and what each hostile name, `ID` and link does.
 //! The timed versions of the cases that a file's size can grow are in `timing.rs`.
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     MAX_CELLS_PER_CONTAINER, MAX_MASTERS, MAX_NAME_BYTES, MAX_PAGES, MAX_ROWS_PER_SECTION, MAX_SECTIONS_PER_SHEET, MAX_SHAPE_DEPTH, MAX_STYLES,
 };
-use diacraft_opc::ErrorKind;
-use diacraft_testkit::package::{CT_PAGE, MasterSpec, OD, PageSpec, Pkg, VsdxBuilder, ZipItem, cell, nested_shapes, shape};
-use diacraft_vsdx::{LimitKind, Limits, VsdxError};
+use rdrawcraft_opc::ErrorKind;
+use rdrawcraft_testkit::package::{CT_PAGE, MasterSpec, OD, PageSpec, Pkg, VsdxBuilder, ZipItem, cell, nested_shapes, shape};
+use rdrawcraft_vsdx::{LimitKind, Limits, VsdxError};
 
 use crate::{first_shape, read_err, read_ok, read_with};
 
@@ -182,7 +182,7 @@ fn the_formula_budget_is_a_total_and_a_formula_it_cannot_afford_is_kept_as_text(
     let (doc, report) = read_with(&page_with(&shape(1, &many)), &limits);
     let s = first_shape(&doc);
     assert_eq!(s.sheet.cells.len(), 50, "every cell is read");
-    let unparsed = s.sheet.cells.values().filter(|c| matches!(&c.formula, diacraft_doc::FormulaSlot::Local(f) if !f.is_parsed())).count();
+    let unparsed = s.sheet.cells.values().filter(|c| matches!(&c.formula, rdrawcraft_doc::FormulaSlot::Local(f) if !f.is_parsed())).count();
     assert!(unparsed > 30, "most formulas were refused for the budget: {unparsed}");
     assert_eq!(report.formula_errors.get("too_many_nodes"), Some(&(unparsed as u64)));
     assert!(report.stats.formula_nodes <= 30);
@@ -211,7 +211,7 @@ fn a_formula_too_long_to_parse_is_kept_and_counted() {
 
 #[test]
 fn what_opc_refuses_is_refused_with_its_class() {
-    use diacraft_testkit::package::zip;
+    use rdrawcraft_testkit::package::zip;
     // A part that inflates past its limit: the ratio.
     let pkg = Pkg::new().item(ZipItem::zeros_under_the_ratio_cap("big.bin", 4 * 1024 * 1024));
     let mut limits = Limits::default();
@@ -298,7 +298,7 @@ fn a_relationship_target_that_climbs_out_of_the_package_leads_nowhere() {
 #[test]
 fn a_page_part_with_a_content_type_that_is_not_the_pages_is_read_all_the_same() {
     // Labels lie: the part is read by its root, not by the type a row of the content types gives it.
-    let page = format!("<PageContents xmlns=\"{}\"><Shapes><Shape ID=\"4\"/></Shapes></PageContents>", diacraft_testkit::package::NS_2012);
+    let page = format!("<PageContents xmlns=\"{}\"><Shapes><Shape ID=\"4\"/></Shapes></PageContents>", rdrawcraft_testkit::package::NS_2012);
     let pkg = VsdxBuilder::new().page(PageSpec::new(1, "P").without_part()).pkg();
     let _ = (pkg, CT_PAGE);
     let (doc, _) = read_ok(&VsdxBuilder::new().page(PageSpec::new(1, "P").part(&page)).build());

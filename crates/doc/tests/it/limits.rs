@@ -3,11 +3,11 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellAddr, CellName, DocError, MAX_CELLS_PER_CONTAINER, MAX_MASTERS, MAX_NAME_BYTES, MAX_PAGES, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE,
     MAX_STYLES, Master, Owner, Page, Resolver, Shape, ShapeList, ShapeRef, SheetRef, Style,
 };
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
 /// A chain of `depth` nested shapes, built from the inside out with no recursion.
 fn nested(depth: usize) -> ShapeList {
@@ -29,15 +29,15 @@ fn the_caps_are_the_ones_the_rulings_name() {
     assert_eq!(MAX_PAGES, 1_000);
     assert_eq!(MAX_SHAPE_DEPTH, 200);
     // Each beside its real maximum in the sample-file run: 726 sections in a sheet, 258 cells in one place, 31,273 rows in a section.
-    assert_eq!(diacraft_doc::MAX_SECTIONS_PER_SHEET, 8_192);
-    assert_eq!(diacraft_doc::MAX_CELLS_PER_CONTAINER, 4_096);
-    assert_eq!(diacraft_doc::MAX_ROWS_PER_SECTION, 320_000);
-    assert_eq!(diacraft_doc::MAX_COLOR_ENTRIES, 4_096);
+    assert_eq!(rdrawcraft_doc::MAX_SECTIONS_PER_SHEET, 8_192);
+    assert_eq!(rdrawcraft_doc::MAX_CELLS_PER_CONTAINER, 4_096);
+    assert_eq!(rdrawcraft_doc::MAX_ROWS_PER_SECTION, 320_000);
+    assert_eq!(rdrawcraft_doc::MAX_COLOR_ENTRIES, 4_096);
 }
 
 #[test]
 fn a_sheet_a_place_and_a_colour_table_pass_at_their_cap_and_fail_one_past_it() {
-    use diacraft_doc::{CellName, ColorEntry, MAX_CELLS_PER_CONTAINER, MAX_COLOR_ENTRIES, MAX_SECTIONS_PER_SHEET, Section, Sheet, Value};
+    use rdrawcraft_doc::{CellName, ColorEntry, MAX_CELLS_PER_CONTAINER, MAX_COLOR_ENTRIES, MAX_SECTIONS_PER_SHEET, Section, Sheet, Value};
     let mut sheet = Sheet {
         sections: (0..MAX_SECTIONS_PER_SHEET).map(|i| Arc::new(Section::new("Geometry", Some(u32::try_from(i).unwrap())))).collect(),
         ..Sheet::default()
@@ -130,7 +130,7 @@ fn groups_nested_to_the_depth_limit_pass_and_one_level_more_does_not() {
 #[test]
 fn the_limits_of_each_sheet_are_checked_where_the_sheet_is() {
     let cells = |n: usize| {
-        let mut sheet = diacraft_doc::Sheet::default();
+        let mut sheet = rdrawcraft_doc::Sheet::default();
         for i in 0..n {
             sheet.cells.insert(CellName::new(&format!("c{i}")), Cell::new());
         }
@@ -148,7 +148,7 @@ fn the_limits_of_each_sheet_are_checked_where_the_sheet_is() {
     assert!(matches!(doc.check_limits(), Err(DocError::Limit { .. })));
     // A name too long to write is a name too long to read.
     let mut doc = DocBuilder::new().build();
-    let mut long = diacraft_doc::Sheet::default();
+    let mut long = rdrawcraft_doc::Sheet::default();
     long.cells.insert(CellName::new(&"n".repeat(MAX_NAME_BYTES + 1)), Cell::new());
     doc.styles.push(Arc::new(Style { id: 5, sheet: Arc::new(long), ..Style::default() }));
     assert!(matches!(doc.check_limits(), Err(DocError::BadName(_))));

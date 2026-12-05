@@ -32,8 +32,8 @@
 //! 8 (any other density reads as 16): halves from an eighth for an inch and what is made of inches, steps of 1, 2 and 5 times a power of ten for
 //! every other unit.
 
-use diacraft_doc::{CellAddr, SheetRef};
-use diacraft_units::{Measure, Unit, parse_unit};
+use rdrawcraft_doc::{CellAddr, SheetRef};
+use rdrawcraft_units::{Measure, Unit, parse_unit};
 
 use crate::draw::Reader;
 
@@ -730,9 +730,9 @@ mod tests {
     #[test]
     fn a_drawing_scale_that_is_a_formula_and_no_saved_value_counts_the_ruler_in_the_unit_of_its_cell() {
         let read = |value: Option<&str>| {
-            let cell = diacraft_doc::Cell::with_formula("1 mm", value.map(diacraft_doc::Value::from_text)).with_unit("MM");
-            let page = diacraft_testkit::build::PageBuilder::new().set(CellAddr::direct("DrawingScale"), cell);
-            let doc = diacraft_testkit::build::DocBuilder::new().page(1, page).build();
+            let cell = rdrawcraft_doc::Cell::with_formula("1 mm", value.map(rdrawcraft_doc::Value::from_text)).with_unit("MM");
+            let page = rdrawcraft_testkit::build::PageBuilder::new().set(CellAddr::direct("DrawingScale"), cell);
+            let doc = rdrawcraft_testkit::build::DocBuilder::new().page(1, page).build();
             GridCells::read(&Reader::new(&doc), 1).ruler_unit
         };
         let saved = read(Some("0.0393700787401575"));

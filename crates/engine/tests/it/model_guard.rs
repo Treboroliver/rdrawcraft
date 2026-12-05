@@ -6,9 +6,9 @@
 use std::process::Command;
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Page, Row, Section, Shape, ShapeList, Sheet, Value};
-use diacraft_engine::{EngineError, Session};
-use diacraft_sheetxml::model::{EDIT_MODEL_BYTES, held_bytes};
+use rdrawcraft_doc::{Cell, CellName, Document, Page, Row, Section, Shape, ShapeList, Sheet, Value};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_sheetxml::model::{EDIT_MODEL_BYTES, held_bytes};
 
 use crate::blank_session;
 
@@ -31,7 +31,7 @@ fn most_shared(shapes: usize) -> Document {
         section.cells.insert(CellName::new("c"), Cell::new());
         Arc::new(section)
     };
-    let sheet = Arc::new(Sheet { sections: (0..diacraft_doc::MAX_SECTIONS_PER_SHEET).map(section).collect(), ..Sheet::default() });
+    let sheet = Arc::new(Sheet { sections: (0..rdrawcraft_doc::MAX_SECTIONS_PER_SHEET).map(section).collect(), ..Sheet::default() });
     let mut doc = Document::empty();
     let mut page = Page::new(1, "P");
     let list: Vec<Arc<Shape>> = (0..shapes)
@@ -108,7 +108,7 @@ fn path_duplicated(n: usize, rows: usize) -> Document {
 /// One page of `n` places for one shape that keeps a tree of unknown XML (what a file's unknown elements are kept as for the save): 20,000 elements of two attributes, 60,000 items,
 /// and the shape one allocation held in each place.
 fn kept_duplicated(n: usize) -> Document {
-    use diacraft_doc::{Passthrough, Placed, RawAttrs, RawElement, RawNode};
+    use rdrawcraft_doc::{Passthrough, Placed, RawAttrs, RawElement, RawNode};
     let leaf = |i: usize| {
         RawNode::Element(RawElement {
             name: Arc::from("x:c"),
@@ -235,12 +235,12 @@ fn scenario_save_vsdx(scenario: &str) {
         let page = Arc::make_mut(doc.pages.get_mut(0).expect("the page"));
         let sheet = Arc::make_mut(&mut page.sheet);
         for name in ["PageWidth", "PageHeight"] {
-            sheet.cells.insert(CellName::new(name), Cell::constant(diacraft_doc::Value::from_text("10")));
+            sheet.cells.insert(CellName::new(name), Cell::constant(rdrawcraft_doc::Value::from_text("10")));
         }
         Ok(())
     })
     .expect("a drawing that holds one sheet is small as it is held");
-    let dir = std::env::temp_dir().join(format!("diacraft-guard-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("rdrawcraft-guard-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("a folder");
     let (command, file) = match scenario {
         "save_vsdx" => ("file.save_as", "out.vsdx"),
@@ -433,7 +433,7 @@ fn scenario_save_vsdx_duplicates(scenario: &str) {
         Ok(())
     })
     .expect("a drawing that holds its shapes once is small as it is held");
-    let dir = std::env::temp_dir().join(format!("diacraft-guard-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("rdrawcraft-guard-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("a folder");
     let out = s.execute("file.save_as", &serde_json::json!({ "path": dir.join("out.vsdx").to_string_lossy() }));
     let wrote = dir.join("out.vsdx").exists();
@@ -459,7 +459,7 @@ fn scenario_save_odg_duplicates() {
         Ok(())
     })
     .expect("a drawing that holds its shapes once is small as it is held");
-    let dir = std::env::temp_dir().join(format!("diacraft-guard-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("rdrawcraft-guard-{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("a folder");
     let out = s.execute("file.save_as", &serde_json::json!({ "path": dir.join("out.odg").to_string_lossy() }));
     let _ = std::fs::remove_dir_all(&dir);
@@ -512,7 +512,7 @@ fn scenario_two_sessions() {
     let (a, b) = (first.model_held().unwrap() >> 20, second.model_held().unwrap() >> 20);
     println!(
         "GUARD two_sessions: held {a} MiB and {b} MiB, process {} MiB, VmPeak {} MiB",
-        diacraft_engine::memory::held() >> 20,
+        rdrawcraft_engine::memory::held() >> 20,
         status_kib("VmPeak") >> 10
     );
     assert!(a + b <= EDIT_MODEL_BYTES >> 20, "the two sessions hold {} MiB", a + b);

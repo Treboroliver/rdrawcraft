@@ -5,7 +5,7 @@
 //! with the project rules they name). A jump is rows of the connector that carries it, written when connectors are routed, never at open
 //! and never drawn by the renderer.
 //!
-//! * **Who takes part.** Connectors that are top-level shapes with a path of lines: made by DiaCraft or glued at an end, one-dimensional, with
+//! * **Who takes part.** Connectors that are top-level shapes with a path of lines: made by RDrawCraft or glued at an end, one-dimensional, with
 //!   `MoveTo`, `LineTo`, `ArcTo` and `PolylineTo` rows only. A curved connector has none and gets none; a line that is not a connector
 //!   takes no part. At most [`MAX_PARTICIPANTS`]; a page with more has no jumps made. **What the pass reads**: the routes of the page's connectors,
 //!   and the old routes of those routed, are read within [`MAX_JUMP_ROWS`] rows for the pass, counted before any is merged; a route of more than a route is read for
@@ -39,7 +39,7 @@
 use std::collections::{BTreeSet, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, Document, Owner, Row, ShapeRef, SheetRef, Value};
+use rdrawcraft_doc::{Cell, CellAddr, Document, Owner, Row, ShapeRef, SheetRef, Value};
 
 use super::Problem;
 use super::connectors::{inherited_rows, route_section_rows, write_route};
@@ -148,7 +148,7 @@ fn overlap(a: (f64, f64, f64, f64), b: (f64, f64, f64, f64)) -> bool {
 }
 
 /// Whether the last of a route's rows has an `X` of `Width*1`, as a fixed route's does (and a hand edit's).
-fn follows_width(rows: &[diacraft_doc::EffectiveRow<'_>]) -> bool {
+fn follows_width(rows: &[rdrawcraft_doc::EffectiveRow<'_>]) -> bool {
     rows.last()
         .and_then(|row| row.cells.iter().find(|(n, _)| n.as_str() == "X"))
         .and_then(|(_, found)| found.formula.cell?.formula.text())
@@ -159,7 +159,7 @@ fn follows_width(rows: &[diacraft_doc::EffectiveRow<'_>]) -> bool {
 /// `None` when the rows it holds, counted over the connector and its master before any is merged, are more than are left: the pass is given up.
 /// `Some(None)` for a connector that takes no part: no route, more rows than a route is read for (refused before any is read), or rows that are not a path of lines.
 fn route_read(reader: &Reader<'_>, sheet: &SheetRef, pose: &Pose, rows_left: &mut usize) -> Option<Option<(Vec<P>, bool)>> {
-    let key = diacraft_doc::SectionKey::new("Geometry", Some(0));
+    let key = rdrawcraft_doc::SectionKey::new("Geometry", Some(0));
     let Some(held) = reader.resolver().rows_held(sheet, &key) else { return Some(None) };
     if held > MAX_ROWS {
         return Some(None);
@@ -178,7 +178,7 @@ fn participants(doc: &Document, reader: &Reader<'_>, page: u32, rows_left: &mut 
     let mut parts = Vec::new();
     let mut total_points = 0_usize;
     for (stack, shape) in p.shapes.iter().enumerate() {
-        // A connector is glued at an end or made by DiaCraft (a `User` row): the cheap test before any cell is looked up.
+        // A connector is glued at an end or made by RDrawCraft (a `User` row): the cheap test before any cell is looked up.
         if !glued.contains(&shape.id) && !shape.sheet.sections.iter().any(|s| s.name.as_str() == "User") {
             continue;
         }
@@ -645,17 +645,17 @@ mod tests {
     #[test]
     fn the_rows_of_a_connector_s_route_are_counted_from_its_route_section_and_no_other() {
         let document = |sections: &[(&str, Option<u32>, usize)]| {
-            let mut shape = diacraft_doc::Shape::new(7);
+            let mut shape = rdrawcraft_doc::Shape::new(7);
             let sheet = Arc::make_mut(&mut shape.sheet);
             for (name, ix, rows) in sections {
-                let mut section = diacraft_doc::Section::new(name, *ix);
+                let mut section = rdrawcraft_doc::Section::new(name, *ix);
                 for _ in 0..*rows {
                     section.rows.push(Arc::new(Row::default()));
                 }
                 sheet.sections.push(Arc::new(section));
             }
-            let mut page = diacraft_doc::Page::new(1, "P");
-            page.shapes = diacraft_doc::ShapeList::from_vec(vec![Arc::new(shape)]);
+            let mut page = rdrawcraft_doc::Page::new(1, "P");
+            page.shapes = rdrawcraft_doc::ShapeList::from_vec(vec![Arc::new(shape)]);
             let mut doc = Document::empty();
             doc.pages.push(Arc::new(page));
             doc
@@ -886,7 +886,7 @@ mod tests {
     fn with_text(row: &Arc<Row>, name: &str, text: &str) -> Arc<Row> {
         let mut row = Row::clone(row);
         let cell = row.cells.iter().find(|(n, _)| n.as_str() == name).map(|(_, c)| c.clone()).unwrap_or_default();
-        row.cells.insert(diacraft_doc::CellName::new(name), diacraft_doc::Cell { value: Some(diacraft_doc::Value::from_text(text)), ..cell });
+        row.cells.insert(rdrawcraft_doc::CellName::new(name), rdrawcraft_doc::Cell { value: Some(rdrawcraft_doc::Value::from_text(text)), ..cell });
         Arc::new(row)
     }
 
@@ -1074,13 +1074,13 @@ mod tests {
         assert!(!same_rows(&base, &with(&|row| row.del = true)));
         assert!(!same_rows(&base, &with(&|row| row.name = Some(Arc::from("n")))));
         let cell = |row: &Row| row.cells.iter().find(|(n, _)| n.as_str() == "X").map(|(_, c)| c.clone()).unwrap();
-        let put = |row: &mut Row, name: &str, cell: diacraft_doc::Cell| {
-            row.cells.insert(diacraft_doc::CellName::new(name), cell);
+        let put = |row: &mut Row, name: &str, cell: rdrawcraft_doc::Cell| {
+            row.cells.insert(rdrawcraft_doc::CellName::new(name), cell);
         };
         assert!(!same_rows(&base, &with(&|row| put(row, "X", cell(row).with_unit("MM")))), "a unit");
-        let formula = |row: &Row| diacraft_doc::Cell::with_formula("Width*1", cell(row).value.clone()).with_unit("IN");
+        let formula = |row: &Row| rdrawcraft_doc::Cell::with_formula("Width*1", cell(row).value.clone()).with_unit("IN");
         assert!(!same_rows(&base, &with(&|row| put(row, "X", formula(row)))), "a formula");
-        let one = diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("1"));
+        let one = rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("1"));
         assert!(!same_rows(&base, &with(&|row| put(row, "A", one.clone()))), "a cell more");
     }
 

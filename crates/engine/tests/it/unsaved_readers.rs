@@ -6,13 +6,13 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, Document, RowKey};
-use diacraft_engine::Session;
-use diacraft_engine::draw::links::read_links;
-use diacraft_engine::draw::shapedata::{Kind, read_fields};
-use diacraft_engine::draw::{ConnectorPath, connector_path};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape};
+use rdrawcraft_doc::{Cell, CellAddr, Document, RowKey};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::links::read_links;
+use rdrawcraft_engine::draw::shapedata::{Kind, read_fields};
+use rdrawcraft_engine::draw::{ConnectorPath, connector_path};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape};
 use serde_json::json;
 
 use crate::edit::{doc, drop_shape};
@@ -65,7 +65,7 @@ fn the_cells_of_a_shape_data_row_that_are_a_formula_and_no_saved_value_are_what_
 
 /// The text a shape shows: its characters and the results of its fields, in order.
 fn shown(s: &Session, id: u32) -> String {
-    let at = doc(s).find_shape(diacraft_doc::Owner::Page(1), id).unwrap();
+    let at = doc(s).find_shape(rdrawcraft_doc::Owner::Page(1), id).unwrap();
     let shape = doc(s).shape(&at).unwrap();
     shape
         .text
@@ -74,8 +74,8 @@ fn shown(s: &Session, id: u32) -> String {
             t.parts
                 .iter()
                 .map(|p| match p {
-                    diacraft_doc::TextPart::Chars(c) => c.to_string(),
-                    diacraft_doc::TextPart::Fld { text, .. } => text.to_string(),
+                    rdrawcraft_doc::TextPart::Chars(c) => c.to_string(),
+                    rdrawcraft_doc::TextPart::Fld { text, .. } => text.to_string(),
                     _ => String::new(),
                 })
                 .collect()
@@ -132,7 +132,7 @@ fn a_shape_whose_structure_type_and_style_are_a_formula_and_no_saved_value_is_th
             .cell("LocPinX", "1.5")
             .cell("LocPinY", "1")
             .set(user("msvStructureType"), unsaved("\"Con\"&\"tainer\""))
-            .set(user("DiaCraftContainerStyle"), unsaved("\"tint\"")),
+            .set(user("RDrawCraftContainerStyle"), unsaved("\"tint\"")),
     );
     let mut s = session_with(built);
     let info = run(&mut s, "container.info", json!({"ids": [1], "page": 1}));
@@ -198,7 +198,7 @@ fn connector_with(unsaved_cells: &[(u32, &str, &str)]) -> Document {
         for (name, value) in cells {
             let cell = match unsaved_cells.iter().find(|(r, n, _)| *r == ix && *n == name) {
                 Some((_, _, formula)) => unsaved(formula),
-                None => Cell::constant(diacraft_doc::Value::from_text(value)),
+                None => Cell::constant(rdrawcraft_doc::Value::from_text(value)),
             };
             shape = shape.set(CellAddr::in_row("Geometry", Some(0), row.clone(), name), cell);
         }
@@ -302,8 +302,8 @@ fn a_connection_point_whose_cells_are_a_formula_and_no_saved_value_is_on_the_edg
     shape = shape
         .set(at("X"), unsaved("1+0"))
         .set(at("Y"), unsaved("0+0"))
-        .set(at("DirX"), Cell::constant(diacraft_doc::Value::from_text("0")))
-        .set(at("DirY"), Cell::constant(diacraft_doc::Value::from_text("0")))
+        .set(at("DirX"), Cell::constant(rdrawcraft_doc::Value::from_text("0")))
+        .set(at("DirY"), Cell::constant(rdrawcraft_doc::Value::from_text("0")))
         .set(at("Type"), unsaved("0+0"));
     let mut s = session_with(DocBuilder::new().page(1, PageBuilder::new().shape(shape)).build());
     let answer = run(&mut s, "shape.connection_edges", json!({"id": 1}))["shapes"][0].clone();
@@ -321,7 +321,7 @@ fn a_shape_data_field_whose_type_and_picture_are_a_formula_and_no_saved_value_sh
     edit_shape(&mut s, id, |shape| {
         let sheet = Arc::make_mut(&mut shape.sheet);
         let cost = |cell: &str| CellAddr::in_row("Property", None, RowKey::name("Cost"), cell);
-        sheet.set_cell(&cost("Value"), Cell::constant(diacraft_doc::Value::from_text("12.5"))).unwrap();
+        sheet.set_cell(&cost("Value"), Cell::constant(rdrawcraft_doc::Value::from_text("12.5"))).unwrap();
         sheet.set_cell(&cost("Type"), unsaved("1+1")).unwrap();
         sheet.set_cell(&cost("Format"), unsaved("\"0.00\"")).unwrap();
     });
@@ -341,9 +341,9 @@ fn a_field_on_a_background_page_whose_value_is_a_formula_and_no_saved_value_keep
         .cell("Height", "1")
         .cell("LocPinX", "1")
         .cell("LocPinY", "0.5")
-        .text_parts(vec![diacraft_doc::TextPart::Fld { ix: 0, text: Arc::from("7") }])
+        .text_parts(vec![rdrawcraft_doc::TextPart::Fld { ix: 0, text: Arc::from("7") }])
         .set(field("Value"), unsaved("PAGENUMBER()"))
-        .set(field("Format"), Cell::constant(diacraft_doc::Value::from_text("")));
+        .set(field("Format"), Cell::constant(rdrawcraft_doc::Value::from_text("")));
     let mut s = session_with(DocBuilder::new().page(1, PageBuilder::new().background().shape(shape)).build());
     let updated = run(&mut s, "text.update_fields", json!({}));
     assert_eq!(updated["updated"], 0, "the text of a background page's field is left: {updated}");

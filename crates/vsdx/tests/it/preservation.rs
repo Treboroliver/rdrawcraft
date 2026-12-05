@@ -2,9 +2,9 @@
 //! The re-emitter is `emit.rs`, which builds a tree from the model alone: what
 //! it cannot give back, the model has lost.
 
-use diacraft_opc::xml::{self, El};
-use diacraft_opc::{Limits as OpcLimits, Package};
-use diacraft_testkit::package::{MasterSpec, OD, PageSpec, Pkg, VsdxBuilder};
+use rdrawcraft_opc::xml::{self, El};
+use rdrawcraft_opc::{Limits as OpcLimits, Package};
+use rdrawcraft_testkit::package::{MasterSpec, OD, PageSpec, Pkg, VsdxBuilder};
 use proptest::prelude::*;
 
 use crate::emit::{connects, shape, shapes, sheet_only, signature, style};

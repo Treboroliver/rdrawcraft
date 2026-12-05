@@ -18,7 +18,7 @@
 //! places, moved by the distance. A window works a preview out **once for a drag** (and again when the drawing changes) and moves it with the pointer ([`DropPreview::rect_at`],
 //! [`DropPreview::points_at`]). Every preview made on a copy is counted ([`super::Counts::drops`]), so that a test holds a drag to one.
 
-use diacraft_doc::{Connects, Document, ShapeList};
+use rdrawcraft_doc::{Connects, Document, ShapeList};
 
 use super::{MAX_OWN_POINTS, P, Rect, own_points};
 use crate::draw::{self, drop_scale, units_per_inch};

@@ -1,5 +1,5 @@
 [package]
-name = "diacraft-native-fuzz"
+name = "rdrawcraft-native-fuzz"
 version = "0.0.0"
 publish = false
 edition = "2024"
@@ -14,11 +14,11 @@ cargo-fuzz = true
 # every fuzz crate (a test in xtask checks that they agree).
 libfuzzer-sys = "=0.4.13"
 arbitrary = "=1.5.0"
-diacraft-native = { path = ".." }
-diacraft-container = { path = "../../container" }
-diacraft-doc = { path = "../../doc" }
+rdrawcraft-native = { path = ".." }
+rdrawcraft-container = { path = "../../container" }
+rdrawcraft-doc = { path = "../../doc" }
 
-# A workspace of its own: cargo-fuzz needs nightly and sanitizer flags, so this crate stays out of DiaCraft's workspace and its lockfile
+# A workspace of its own: cargo-fuzz needs nightly and sanitizer flags, so this crate stays out of RDrawCraft's workspace and its lockfile
 # (`xtask/src/stats.rs` skips a nested `fuzz` folder).
 [workspace]
 

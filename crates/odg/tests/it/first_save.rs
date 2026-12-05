@@ -1,10 +1,10 @@
 //! The first save of a new drawing writes its thumbnail (and the project rule of
-//! `WriteOptions::first_save`): a package DiaCraft made for a drawing that has no file yet has no thumbnail, and a save that is no edit would copy it
+//! `WriteOptions::first_save`): a package RDrawCraft made for a drawing that has no file yet has no thumbnail, and a save that is no edit would copy it
 //! without one. With `first_save` and a thumbnail passed, that save adds the picture and its manifest row and changes nothing else (the kind it is asked
 //! to state, when it is asked). A package that has a thumbnail keeps it. A flat drawing has none to write.
 
-use diacraft_odg::package::Package;
-use diacraft_odg::{Form, Limits, OriginalPackage, SaveNote, Variant, WriteError, WriteOptions, Written, diff_packages, read, write_with};
+use rdrawcraft_odg::package::Package;
+use rdrawcraft_odg::{Form, Limits, OriginalPackage, SaveNote, Variant, WriteError, WriteOptions, Written, diff_packages, read, write_with};
 
 use crate::build::{DRAWING, TEMPLATE, with_manifest, write};
 use crate::drawing::{Drawing, meta, settings};
@@ -21,7 +21,7 @@ fn rects(n: usize) -> String {
 /// The parts of a new drawing them: `content.xml`, `styles.xml`, `meta.xml` and `settings.xml`, of one page of two rectangles.
 fn parts() -> Vec<(String, Vec<u8>)> {
     let mut d = Drawing::a4().page(&rects(2));
-    d.meta = Some(meta("DiaCraft/test"));
+    d.meta = Some(meta("RDrawCraft/test"));
     d.settings = Some(settings(""));
     d.files()
 }

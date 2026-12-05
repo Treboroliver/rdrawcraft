@@ -1,7 +1,7 @@
 //! What a read of an `.odg` drawing says its model holds is at least what the model keeps, **counted**, for each kind of thing a
 //! drawing can repeat.
 //!
-//! The figure is [`diacraft_odg::ReadCost::model_bytes`]: the items the read charged (`ReadWork::items`) at the bytes an item stands for (`index::ITEM_BYTES`), and
+//! The figure is [`rdrawcraft_odg::ReadCost::model_bytes`]: the items the read charged (`ReadWork::items`) at the bytes an item stands for (`index::ITEM_BYTES`), and
 //! the pictures' bytes. It is the engine's hold of an open drawing in the process's ledger (`OpenFile::with_model_bytes`) and, twice over, the `.odg` save's memory
 //! gate (`ReadCost::save_bytes`: the caller's model and the model of the file read again), so a figure under what the model keeps lets the engine hold more than
 //! it says and a save start that the process cannot finish. It was set by the growth of the process's resident size (40 to 54 bytes an item), which misses a
@@ -25,13 +25,13 @@
 
 use std::process::Command;
 
-use diacraft_odg::{Limits, ReadReport, read_partial};
+use rdrawcraft_odg::{Limits, ReadReport, read_partial};
 use stats_alloc::Region;
 
 use crate::drawing::Drawing;
 
 /// The kind and the count a child reads, as `kind:n`.
-const KIND: &str = "DIACRAFT_ODG_COUNTED_KIND";
+const KIND: &str = "RDRAWCRAFT_ODG_COUNTED_KIND";
 
 /// The most the system's allocator (glibc's) adds to an allocation, in bytes: a request of `n` bytes is a chunk of `n` and 8, rounded up to 16 and never under 32,
 /// so at most 24 bytes more for a request of 8 bytes or more (the figure). A large allocation is mapped on its own and rounded up to a page, at most
@@ -61,7 +61,7 @@ fn many(n: usize, f: impl Fn(usize) -> String) -> String {
 }
 
 /// A text of `len` bytes of the `k`th unit's own: its number, then letters (nothing XML or a formula's string would escape). The kinds made mostly of long text
-/// hold it: a cell's formula of 10 KiB that is one string, carried in DiaCraft's data (the one place an `.odg` holds a formula as written),
+/// hold it: a cell's formula of 10 KiB that is one string, carried in RDrawCraft's data (the one place an `.odg` holds a formula as written),
 /// a paragraph of 64 KiB, and a kept element whose text is 1 MiB.
 fn long_text(len: usize, k: usize) -> String {
     let head = format!("u{k}x");
@@ -250,7 +250,7 @@ fn drawing_of(kind: &str, n: usize) -> Drawing {
             d.files.extend((0..n).map(|k| (format!("Basic/Standard/Module{k}.xml"), format!("<script:module k=\"{k}\"/>").into_bytes())));
             d
         }
-        // Kinds made mostly of long text: a rectangle on a style of its own whose DiaCraft data carries a cell of a formula that is one string (its tree holds the
+        // Kinds made mostly of long text: a rectangle on a style of its own whose RDrawCraft data carries a cell of a formula that is one string (its tree holds the
         // string again beside the source); a text box of one paragraph; a rectangle with a kept child of one text.
         "formula_long" => Drawing::a4()
             .auto(&many(n, |k| {
@@ -289,7 +289,7 @@ struct Counted {
     /// The bytes the document and its index hold, as the allocator was asked for them, and the allocations that hold them.
     kept: u64,
     blocks: u64,
-    /// The items the read charged, and its figure for the model ([`diacraft_odg::ReadCost::model_bytes`]).
+    /// The items the read charged, and its figure for the model ([`rdrawcraft_odg::ReadCost::model_bytes`]).
     items: u64,
     charged: u64,
 }

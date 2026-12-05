@@ -1,22 +1,22 @@
-//! The dashes of DiaCraft's own: the `draw:stroke-dash` elements a save adds to
+//! The dashes of RDrawCraft's own: the `draw:stroke-dash` elements a save adds to
 //! `office:styles` of `styles.xml`, and the name a style gives to name one.
 //!
-//! * **Names**: DiaCraft's own dash for `LinePattern` *n* (2 to 23) is `DiaCraft_20_dash_20_<n>`, and `DiaCraft_20_dash_20_<n>_20_flat` for the form a flat cap (`LineCap` 1) draws. The number has
-//!   no sign and no leading zero. The display name has spaces (`DiaCraft dash 5 flat`) and is always written, since LibreOffice builds a definition's name from it again. The reader knows a dash
+//! * **Names**: RDrawCraft's own dash for `LinePattern` *n* (2 to 23) is `RDrawCraft_20_dash_20_<n>`, and `RDrawCraft_20_dash_20_<n>_20_flat` for the form a flat cap (`LineCap` 1) draws. The number has
+//!   no sign and no leading zero. The display name has spaces (`RDrawCraft dash 5 flat`) and is always written, since LibreOffice builds a definition's name from it again. The reader knows a dash
 //!   by its name and its lengths ([`crate::read::props`], `dash_pattern`), so a definition the file holds under the name is used as it is.
 //! * **Lengths**: percentages of the line's weight, so the dash follows the weight as the table's marks and gaps do, and no length is in points. Every pattern of the table has at most
 //!   two lengths of mark and one of gap, so it is the form ODF says: `draw:dots1` marks of `draw:dots1-length`, then `draw:dots2` marks of `draw:dots2-length`, each followed by a gap of
 //!   `draw:distance` ([`Form`]). A mark of 0 is a dot: its length is `0%`, and the cap draws it (a round cap a round dot, a square one a square dot).
 //! * **The flat form**: the table's lists are for a round or projecting cap, which adds half a weight past each end of a mark. Under a flat cap each mark is a weight longer and each gap a
-//!   weight shorter, so that the mark as seen is the same under all three caps: `DiaCraft_20_dash_20_3_20_flat` is a mark of `100%` and a gap of `400%`.
+//!   weight shorter, so that the mark as seen is the same under all three caps: `RDrawCraft_20_dash_20_3_20_flat` is a mark of `100%` and a gap of `400%`.
 //! * **`draw:style`** is `rect` always: the cap is the style's `svg:stroke-linecap`, as LibreOffice writes its own dashes. (Measured, LibreOffice 26.8.2.2: `rect` and `round` draw alike under an
 //!   explicit cap.)
-//! * **Only the patterns of the table** have a dash. A pattern past 23, a custom one (254, a master as the pattern) and a fraction have none: the cell is carried by DiaCraft's
+//! * **Only the patterns of the table** have a dash. A pattern past 23, a custom one (254, a master as the pattern) and a fraction have none: the cell is carried by RDrawCraft's
 //!   data and the style says nothing of the stroke's pattern.
 
 use crate::read::props::{DASH_PREFIX, FLAT_SUFFIX, PATTERNS, own_dash};
 
-/// A dash of DiaCraft's own: the pattern (2 to 23) and whether it is the form of a flat cap.
+/// A dash of RDrawCraft's own: the pattern (2 to 23) and whether it is the form of a flat cap.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub(crate) struct DashKey {
     pub pattern: u8,
@@ -215,16 +215,16 @@ mod tests {
                 assert_eq!(key.display_name(), key.name().replace("_20_", " "));
             }
         }
-        assert_eq!(DashKey { pattern: 5, flat: false }.name(), "DiaCraft_20_dash_20_5");
-        assert_eq!(DashKey { pattern: 5, flat: true }.display_name(), "DiaCraft dash 5 flat");
+        assert_eq!(DashKey { pattern: 5, flat: false }.name(), "RDrawCraft_20_dash_20_5");
+        assert_eq!(DashKey { pattern: 5, flat: true }.display_name(), "RDrawCraft dash 5 flat");
         for bad in [
-            "DiaCraft_20_dash_20_1",
-            "DiaCraft_20_dash_20_24",
-            "DiaCraft_20_dash_20_05",
-            "DiaCraft_20_dash_20_+5",
-            "DiaCraft_20_dash_20_5_20_flat_20_flat",
-            "DiaCraft_20_dash_20_",
-            "DiaCraft_20_dash_20_5 ",
+            "RDrawCraft_20_dash_20_1",
+            "RDrawCraft_20_dash_20_24",
+            "RDrawCraft_20_dash_20_05",
+            "RDrawCraft_20_dash_20_+5",
+            "RDrawCraft_20_dash_20_5_20_flat_20_flat",
+            "RDrawCraft_20_dash_20_",
+            "RDrawCraft_20_dash_20_5 ",
             "Dash_20_5",
             "",
         ] {
@@ -257,12 +257,12 @@ mod tests {
         let one = DashKey { pattern: 2, flat: false }.element("draw", "");
         assert_eq!(
             one,
-            "<draw:stroke-dash draw:name=\"DiaCraft_20_dash_20_2\" draw:display-name=\"DiaCraft dash 2\" draw:style=\"rect\" draw:dots1=\"1\" draw:dots1-length=\"700%\" draw:distance=\"500%\"/>"
+            "<draw:stroke-dash draw:name=\"RDrawCraft_20_dash_20_2\" draw:display-name=\"RDrawCraft dash 2\" draw:style=\"rect\" draw:dots1=\"1\" draw:dots1-length=\"700%\" draw:distance=\"500%\"/>"
         );
         let two = DashKey { pattern: 5, flat: true }.element("d", " xmlns:d=\"urn:x\"");
         assert_eq!(
             two,
-            "<d:stroke-dash xmlns:d=\"urn:x\" d:name=\"DiaCraft_20_dash_20_5_20_flat\" d:display-name=\"DiaCraft dash 5 flat\" d:style=\"rect\" d:dots1=\"1\" d:dots1-length=\"800%\" d:dots2=\"2\" d:dots2-length=\"100%\" d:distance=\"400%\"/>"
+            "<d:stroke-dash xmlns:d=\"urn:x\" d:name=\"RDrawCraft_20_dash_20_5_20_flat\" d:display-name=\"RDrawCraft dash 5 flat\" d:style=\"rect\" d:dots1=\"1\" d:dots1-length=\"800%\" d:dots2=\"2\" d:dots2-length=\"100%\" d:distance=\"400%\"/>"
         );
         assert_eq!(DashKey { pattern: 99, flat: false }.element("draw", ""), "", "a key outside the table has no element");
     }

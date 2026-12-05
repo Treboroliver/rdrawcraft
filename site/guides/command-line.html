@@ -3,23 +3,23 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Convert .vsdx and .drawio to PDF, SVG or .odg · DiaCraft</title>
-  <meta name="description" content="Use diacraft-cli to convert a .vsdx, .drawio or .odg drawing to another type, or to export a page as PNG, SVG or PDF, with no window. Each run prints JSON." />
+  <title>Convert .vsdx and .drawio to PDF, SVG or .odg · RDrawCraft</title>
+  <meta name="description" content="Use rdrawcraft-cli to convert a .vsdx, .drawio or .odg drawing to another type, or to export a page as PNG, SVG or PDF, with no window. Each run prints JSON." />
   <link rel="canonical" href="https://diacraft.dev/guides/command-line" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="DiaCraft" />
-  <meta property="og:title" content="Convert .vsdx and .drawio to PDF, SVG or .odg · DiaCraft" />
-  <meta property="og:description" content="Use diacraft-cli to convert a .vsdx, .drawio or .odg drawing to another type, or to export a page as PNG, SVG or PDF, with no window. Each run prints JSON." />
+  <meta property="og:site_name" content="RDrawCraft" />
+  <meta property="og:title" content="Convert .vsdx and .drawio to PDF, SVG or .odg · RDrawCraft" />
+  <meta property="og:description" content="Use rdrawcraft-cli to convert a .vsdx, .drawio or .odg drawing to another type, or to export a page as PNG, SVG or PDF, with no window. Each run prints JSON." />
   <meta property="og:url" content="https://diacraft.dev/guides/command-line" />
   <meta property="og:image" content="https://diacraft.dev/assets/social.jpg" />
-  <meta property="og:image:alt" content="DiaCraft diagramming software, illustrated with an octopus connecting shapes." />
+  <meta property="og:image:alt" content="RDrawCraft diagramming software, illustrated with an octopus connecting shapes." />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Convert .vsdx and .drawio to PDF, SVG or .odg · DiaCraft" />
-  <meta name="twitter:description" content="Use diacraft-cli to convert a .vsdx, .drawio or .odg drawing to another type, or to export a page as PNG, SVG or PDF, with no window. Each run prints JSON." />
+  <meta name="twitter:title" content="Convert .vsdx and .drawio to PDF, SVG or .odg · RDrawCraft" />
+  <meta name="twitter:description" content="Use rdrawcraft-cli to convert a .vsdx, .drawio or .odg drawing to another type, or to export a page as PNG, SVG or PDF, with no window. Each run prints JSON." />
   <meta name="twitter:image" content="https://diacraft.dev/assets/social.jpg" />
-  <meta name="twitter:image:alt" content="DiaCraft diagramming software, illustrated with an octopus connecting shapes." />
+  <meta name="twitter:image:alt" content="RDrawCraft diagramming software, illustrated with an octopus connecting shapes." />
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#efe9dc" />
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0b0c" />
   <link rel="icon" href="/assets/icon-32.png" type="image/png" sizes="32x32" />
@@ -31,13 +31,13 @@
     {
       "@context": "https://schema.org",
       "@type": "TechArticle",
-      "description": "Use diacraft-cli to convert a .vsdx, .drawio or .odg drawing to another type, or to export a page as PNG, SVG or PDF, with no window. Each run prints JSON.",
+      "description": "Use rdrawcraft-cli to convert a .vsdx, .drawio or .odg drawing to another type, or to export a page as PNG, SVG or PDF, with no window. Each run prints JSON.",
       "headline": "Convert .vsdx and .drawio to PDF, SVG or .odg",
       "image": "https://diacraft.dev/assets/social.jpg",
       "inLanguage": "en",
       "isPartOf": {
         "@type": "WebSite",
-        "name": "DiaCraft",
+        "name": "RDrawCraft",
         "url": "https://diacraft.dev/"
       },
       "url": "https://diacraft.dev/guides/command-line"
@@ -48,7 +48,7 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="mast mast-ruled">
     <div class="wrap mast-inner">
-      <a class="brand" href="/" aria-label="DiaCraft home"><img src="/assets/icon-64.png" alt="" width="64" height="64" />DiaCraft</a>
+      <a class="brand" href="/" aria-label="RDrawCraft home"><img src="/assets/icon-64.png" alt="" width="64" height="64" />RDrawCraft</a>
       <nav class="links" aria-label="Main navigation">
         <a href="/features.html">Features</a>
         <a href="/guides/">Guides</a>
@@ -64,13 +64,13 @@
         <div class="page-title">
           <p class="label label-wire crumb"><a href="/guides/">Guides</a><i aria-hidden="true">/</i><span>4 of 5</span></p>
           <h1>Convert drawings <em>from the command line</em></h1>
-          <p class="lead">Use <code>diacraft-cli convert</code> to write an editable drawing, or <code>diacraft-cli export</code> to make a picture of one page. Both work without opening a window.</p>
+          <p class="lead">Use <code>rdrawcraft-cli convert</code> to write an editable drawing, or <code>rdrawcraft-cli export</code> to make a picture of one page. Both work without opening a window.</p>
         </div>
         <nav class="head-route" aria-label="Drawing guides">
           <ol>
             <li><a href="/guides/getting-started.html"><span>Draw your first diagram</span></a></li>
             <li><a href="/guides/file-formats.html"><span>Open and save drawing files</span></a></li>
-            <li><a href="/guides/native-format.html"><span>Work with .diacraft files</span></a></li>
+            <li><a href="/guides/native-format.html"><span>Work with .rdrawcraft files</span></a></li>
             <li><a href="/guides/command-line.html" aria-current="page"><span>Convert drawings from the command line</span></a></li>
             <li><a href="/guides/agents.html"><span>Draw with an AI agent</span></a></li>
           </ol>
@@ -81,11 +81,11 @@
       <article class="prose">
         <section id="editable-copy">
           <h2>Make an editable copy</h2>
-          <p>With <code>diacraft-cli</code> on your path, open a terminal in the directory containing your drawing. These examples use a file named <code>review.vsdx</code>. The destination extension selects the format, and the output path must differ from the input.</p>
+          <p>With <code>rdrawcraft-cli</code> on your path, open a terminal in the directory containing your drawing. These examples use a file named <code>review.vsdx</code>. The destination extension selects the format, and the output path must differ from the input.</p>
           <figure class="console">
             <figcaption class="console-bar">Terminal</figcaption>
-            <pre class="term"><code><i>$ </i><b>diacraft-cli</b> convert review.vsdx <span class="nowrap">--out</span> review.diacraft
-<i>$ </i><b>diacraft-cli</b> convert review.diacraft <span class="nowrap">--out</span> handoff.odg</code></pre>
+            <pre class="term"><code><i>$ </i><b>rdrawcraft-cli</b> convert review.vsdx <span class="nowrap">--out</span> review.rdrawcraft
+<i>$ </i><b>rdrawcraft-cli</b> convert review.rdrawcraft <span class="nowrap">--out</span> handoff.odg</code></pre>
           </figure>
           <p>The first command makes a native working copy. The second reads that copy and writes an OpenDocument drawing. Check the result after each command. A drawing conversion uses the same format rules as Save As in the window.</p>
         </section>
@@ -93,9 +93,9 @@
           <h2>Export a page for sharing</h2>
           <figure class="console">
             <figcaption class="console-bar">Terminal</figcaption>
-            <pre class="term"><code><i>$ </i><b>diacraft-cli</b> export review.diacraft <span class="nowrap">--out</span> review.png <span class="nowrap">--dpi</span> 144
+            <pre class="term"><code><i>$ </i><b>rdrawcraft-cli</b> export review.rdrawcraft <span class="nowrap">--out</span> review.png <span class="nowrap">--dpi</span> 144
 <span class="out">{"bytes":63738,<wbr />"format":"png",<wbr />"height":1224,<wbr />"out":"review.png",<wbr />"page":{"id":1,<wbr />"name":"Page-1"},<wbr />"skipped":[],<wbr />"width":1584}</span>
-<i>$ </i><b>diacraft-cli</b> export review.diacraft <span class="nowrap">--out</span> review.svg <span class="nowrap">--page</span> 1
+<i>$ </i><b>rdrawcraft-cli</b> export review.rdrawcraft <span class="nowrap">--out</span> review.svg <span class="nowrap">--page</span> 1
 <span class="out">{"bytes":17035,<wbr />"format":"svg",<wbr />"height":816,<wbr />"out":"review.svg",<wbr />"page":{"id":1,<wbr />"name":"Page-1"},<wbr />"skipped":[],<wbr />"width":1056}</span></code></pre>
           </figure>
           <p>Page numbers start at 1, and the first page that is not a background page is the default. Use <code>--dpi</code> to control the size of a PNG. Choose an output name ending in <code>.svg</code> or <code>.pdf</code> for vector output.</p>
@@ -105,10 +105,10 @@
           <p>A successful command prints a JSON object. For a conversion, check <code>warning_count</code> and <code>warnings</code>, each a class and what it means in words. For an export, <code>skipped</code> lists features that were omitted or approximated. This is what the two conversions above printed for the drawing on the home page.</p>
           <figure class="console">
             <figcaption class="console-bar">Terminal</figcaption>
-            <pre class="term"><code><i>$ </i><b>diacraft-cli</b> convert review.vsdx <span class="nowrap">--out</span> review.diacraft
-<span class="out">{"bytes":20619,<wbr />"carried":{"classes":[],<wbr />"document_level":false,<wbr />"macros":false,<wbr />"objects":false,<wbr />"signatures_stale":0},<wbr />"checked":{"as_values":false,<wbr />"classes":[],<wbr />"done":true,<wbr />"reason":null},<wbr />"copied":0,<wbr />"format":"diacraft",<wbr />"in":"vsdx",<wbr />"macros_dropped":0,<wbr />"out":"review.diacraft",<wbr />"parts":null,<wbr />"variant":"diacraft",<wbr />"warning_count":0,<wbr />"warnings":[]}</span>
-<i>$ </i><b>diacraft-cli</b> convert review.diacraft <span class="nowrap">--out</span> handoff.odg
-<span class="out">{"bytes":13353,<wbr />"carried":{"classes":["window settings",<wbr />"unknown parts",<wbr />"page data",<wbr />"document data"],<wbr />"document_level":true,<wbr />"macros":false,<wbr />"objects":false,<wbr />"signatures_stale":0},<wbr />"checked":{"as_values":true,<wbr />"classes":[],<wbr />"done":true,<wbr />"reason":null},<wbr />"copied":null,<wbr />"format":"odg",<wbr />"in":"diacraft",<wbr />"macros_dropped":0,<wbr />"out":"handoff.odg",<wbr />"parts":null,<wbr />"variant":"odg",<wbr />"warning_count":2,<wbr />"warnings":[{"class":"text_format_not_written",<wbr />"words":"text formatting (the character and paragraph settings a style sheet gives the text) of 21 new shapes were not written to the file, which will be missing when it is opened again (the first is shape 1 on page 1): the .odg save has no attribute for it yet"},{"class":"style_links_not_written",<wbr />"words":"21 shapes of the drawing follow the style sheets of the drawing: the .odg holds their own values and not the links, so they follow no style sheet when the file is opened again (the drawing keeps them; save it as .diacraft to keep them in a file)"}]}</span></code></pre>
+            <pre class="term"><code><i>$ </i><b>rdrawcraft-cli</b> convert review.vsdx <span class="nowrap">--out</span> review.rdrawcraft
+<span class="out">{"bytes":20619,<wbr />"carried":{"classes":[],<wbr />"document_level":false,<wbr />"macros":false,<wbr />"objects":false,<wbr />"signatures_stale":0},<wbr />"checked":{"as_values":false,<wbr />"classes":[],<wbr />"done":true,<wbr />"reason":null},<wbr />"copied":0,<wbr />"format":"rdrawcraft",<wbr />"in":"vsdx",<wbr />"macros_dropped":0,<wbr />"out":"review.rdrawcraft",<wbr />"parts":null,<wbr />"variant":"rdrawcraft",<wbr />"warning_count":0,<wbr />"warnings":[]}</span>
+<i>$ </i><b>rdrawcraft-cli</b> convert review.rdrawcraft <span class="nowrap">--out</span> handoff.odg
+<span class="out">{"bytes":13353,<wbr />"carried":{"classes":["window settings",<wbr />"unknown parts",<wbr />"page data",<wbr />"document data"],<wbr />"document_level":true,<wbr />"macros":false,<wbr />"objects":false,<wbr />"signatures_stale":0},<wbr />"checked":{"as_values":true,<wbr />"classes":[],<wbr />"done":true,<wbr />"reason":null},<wbr />"copied":null,<wbr />"format":"odg",<wbr />"in":"rdrawcraft",<wbr />"macros_dropped":0,<wbr />"out":"handoff.odg",<wbr />"parts":null,<wbr />"variant":"odg",<wbr />"warning_count":2,<wbr />"warnings":[{"class":"text_format_not_written",<wbr />"words":"text formatting (the character and paragraph settings a style sheet gives the text) of 21 new shapes were not written to the file, which will be missing when it is opened again (the first is shape 1 on page 1): the .odg save has no attribute for it yet"},{"class":"style_links_not_written",<wbr />"words":"21 shapes of the drawing follow the style sheets of the drawing: the .odg holds their own values and not the links, so they follow no style sheet when the file is opened again (the drawing keeps them; save it as .rdrawcraft to keep them in a file)"}]}</span></code></pre>
           </figure>
           <p>Exit status <code>1</code> means the operation failed. Status <code>2</code> means the command line needs correcting. Read standard error for the reason.</p>
           <div class="table-scroll" tabindex="0" role="group" aria-label="Exit statuses">
@@ -126,13 +126,13 @@
         </section>
         <section id="completions">
           <h2>Complete commands in your shell</h2>
-          <p>Press Tab to complete a command, an option, a value or a drawing’s name. The <code>.deb</code> and the <code>.rpm</code> install the completions of bash, zsh and fish and the manual pages for you. Elsewhere, have <code>diacraft-cli</code> write the script of your shell and load it, as here for bash.</p>
+          <p>Press Tab to complete a command, an option, a value or a drawing’s name. The <code>.deb</code> and the <code>.rpm</code> install the completions of bash, zsh and fish and the manual pages for you. Elsewhere, have <code>rdrawcraft-cli</code> write the script of your shell and load it, as here for bash.</p>
           <figure class="console">
             <figcaption class="console-bar">Terminal</figcaption>
-            <pre class="term"><code><i>$ </i><b>diacraft-cli</b> completions bash &gt; ~/.local/share/bash-completion/completions/diacraft-cli
-<i>$ </i><b>diacraft-cli</b> man diacraft-cli-export | man -l -</code></pre>
+            <pre class="term"><code><i>$ </i><b>rdrawcraft-cli</b> completions bash &gt; ~/.local/share/bash-completion/completions/rdrawcraft-cli
+<i>$ </i><b>rdrawcraft-cli</b> man rdrawcraft-cli-export | man -l -</code></pre>
           </figure>
-          <p>The shells are <code>bash</code>, <code>zsh</code>, <code>fish</code>, <code>powershell</code> and <code>elvish</code>, and <code>--program diacraft</code> writes the script of the app’s own options. At a terminal, <code>diacraft-cli --help</code> is in colour; add <code>--color never</code>, or set <code>NO_COLOR</code>, for plain text.</p>
+          <p>The shells are <code>bash</code>, <code>zsh</code>, <code>fish</code>, <code>powershell</code> and <code>elvish</code>, and <code>--program rdrawcraft</code> writes the script of the app’s own options. At a terminal, <code>rdrawcraft-cli --help</code> is in colour; add <code>--color never</code>, or set <code>NO_COLOR</code>, for plain text.</p>
         </section>
       </article>
       <aside class="rail">
@@ -156,8 +156,8 @@
     <section class="closing closing-slim" aria-labelledby="closing-title">
       <div class="wrap closing-inner">
         <div class="closing-copy">
-          <h2 id="closing-title">Get <em>DiaCraft.</em></h2>
-          <div class="actions"><a class="btn" href="/#download">Download DiaCraft <span class="arrow arrow-down" aria-hidden="true"></span></a><a data-app="" href="https://diacraft.app/" class="btn btn-ghost">Open DiaCraft in your browser <span class="arrow" aria-hidden="true"></span></a></div>
+          <h2 id="closing-title">Get <em>RDrawCraft.</em></h2>
+          <div class="actions"><a class="btn" href="/#download">Download RDrawCraft <span class="arrow arrow-down" aria-hidden="true"></span></a><a data-app="" href="https://diacraft.app/" class="btn btn-ghost">Open RDrawCraft in your browser <span class="arrow" aria-hidden="true"></span></a></div>
           <p class="closing-note">Linux · Windows · macOS · Browser</p>
         </div>
         <img class="closing-art" src="/assets/hashed/octopus.79b55756b738.webp" alt="An engraved octopus holds a process rectangle and a decision diamond, joined by a connector." width="720" height="720" loading="lazy" />
@@ -168,16 +168,16 @@
     <div class="ruler" aria-hidden="true"><div class="wrap"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span></div></div>
     <div class="wrap foot-inner foot-block">
       <div class="foot-brand">
-        <a class="brand" href="/"><img src="/assets/icon-64.png" alt="" width="64" height="64" loading="lazy" />DiaCraft</a>
+        <a class="brand" href="/"><img src="/assets/icon-64.png" alt="" width="64" height="64" loading="lazy" />RDrawCraft</a>
         <p>Free diagram software for Linux, Windows, macOS and the browser. Open source, under the MIT or Apache 2.0 licence.</p>
       </div>
       <nav aria-label="Footer">
         <div><p class="label">Product</p><a href="/features.html">Features</a><a href="/feature-comparison.html">Feature comparison</a><a href="/vsdx-editor.html">Visio alternative</a><a href="/#download">Downloads</a><a href="/browser.html">In your browser</a><a href="/changelog.html">Changelog</a></div>
         <div><p class="label">Diagrams</p><a href="/flowcharts.html">Flowcharts</a><a href="/org-charts.html">Org charts</a><a href="/architecture-diagrams.html">Architecture</a></div>
         <div><p class="label">Guides</p><a href="/guides/">All guides</a><a href="/guides/getting-started.html">First diagram</a><a href="/guides/file-formats.html">File formats</a><a href="/guides/native-format.html">Native format</a><a href="/guides/command-line.html">Command line</a><a href="/guides/agents.html">AI agents</a></div>
-        <div><p class="label">Project</p><a data-repo="" href="https://github.com/intergrado/diacraft">GitHub</a><a data-repo="/issues" href="https://github.com/intergrado/diacraft/issues">Issues</a><a href="/privacy.html">Privacy</a></div>
+        <div><p class="label">Project</p><a data-repo="" href="https://github.com/Treboroliver/rdrawcraft">GitHub</a><a data-repo="/issues" href="https://github.com/Treboroliver/rdrawcraft/issues">Issues</a><a href="/privacy.html">Privacy</a></div>
       </nav>
-      <p class="legal">Visio is a trademark of the Microsoft group of companies. OpenDocument Format (ODF) is an OASIS Standard. LibreOffice is a registered trademark of The Document Foundation. OpenOffice and Apache OpenOffice are registered trademarks of The Apache Software Foundation. ArchiMate is a registered trademark of The Open Group. UML and BPMN are trademarks of the Object Management Group. draw.io is a registered trademark of draw.io Ltd. DiaCraft is not affiliated with or endorsed by Microsoft, OASIS, The Document Foundation, The Apache Software Foundation, The Open Group, the Object Management Group or draw.io Ltd.</p>
+      <p class="legal">Visio is a trademark of the Microsoft group of companies. OpenDocument Format (ODF) is an OASIS Standard. LibreOffice is a registered trademark of The Document Foundation. OpenOffice and Apache OpenOffice are registered trademarks of The Apache Software Foundation. ArchiMate is a registered trademark of The Open Group. UML and BPMN are trademarks of the Object Management Group. draw.io is a registered trademark of draw.io Ltd. RDrawCraft is not affiliated with or endorsed by Microsoft, OASIS, The Document Foundation, The Apache Software Foundation, The Open Group, the Object Management Group or draw.io Ltd.</p>
     </div>
   </footer>
 </body>

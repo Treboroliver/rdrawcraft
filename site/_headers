@@ -4,7 +4,7 @@
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
 
-# The pages of the website, for a Cloudflare Pages project of their own. The web app is a site of its own with its own file, `apps/diacraft-web/_headers`, and nothing of it is here: this policy
+# The pages of the website, for a Cloudflare Pages project of their own. The web app is a site of its own with its own file, `apps/rdrawcraft-web/_headers`, and nothing of it is here: this policy
 # allows no WebAssembly and connects to the site's own files and to GitHub's API (the release lookup of the home page). The site's own files are there because a check of a page's robots.txt
 # (Lighthouse's) asks as the page, under the page's policy, and reports a valid file invalid when the policy does not let the page connect to its own site. A rule for a path of the app is refused by `cargo xtask site`.
 # What is named by the hash of its own bytes is kept for a year, and nothing else is: `cargo xtask site` reads this file as Pages applies it against every file of the folder, and refuses a

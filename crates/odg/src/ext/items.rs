@@ -1,13 +1,13 @@
-//! The VSDX data in DiaCraft's document file, and the bytes beside it in the `DiaCraft/` entries (the native format's design, 5.1, 5.3, 5.4 and 5.6;  `docs/diacraft-format.md` 7.3).
+//! The VSDX data in RDrawCraft's document file, and the bytes beside it in the `RDrawCraft/` entries (the native format's design, 5.1, 5.3, 5.4 and 5.6;  `docs/rdrawcraft-format.md` 7.3).
 //!
 //! A drawing that holds the data of a VSDX file (what the VSDX reader keeps in the `vsdx` side of the slots, the attributes and elements no field has, the parts of the package, the
 //! package's relationships and the properties no ODF field has) and is saved as an `.odg` **carries that data inside the file**, so that it comes back when the file is read again. Three places:
 //!
 //! * **a shape's own automatic style** (tier 2: `payload.rs`, the `vsdx` and `foreign` items): the shapes that have one;
-//! * **DiaCraft's document file**, as `vsdx` elements that are children of its root, each an **item**: one of `document`, `parts`, `page`, `style` and `group` (the group of a page has no style of its own).
+//! * **RDrawCraft's document file**, as `vsdx` elements that are children of its root, each an **item**: one of `document`, `parts`, `page`, `style` and `group` (the group of a page has no style of its own).
 //!   An item has the fragment of the model that holds its data, as one element of the whole-model codec (a shell, `shell.rs`), its **key** and, where the file says something the item sits beside,
 //!   its **stamp** (`fp`);
-//! * **the `DiaCraft/` entries**: each distinct byte string the parts hold is one entry, `DiaCraft/blob<n>.<ext>`, with a manifest row, and the manifest lists the folder `DiaCraft/` with a media type
+//! * **the `RDrawCraft/` entries**: each distinct byte string the parts hold is one entry, `RDrawCraft/blob<n>.<ext>`, with a manifest row, and the manifest lists the folder `RDrawCraft/` with a media type
 //!   that is not empty (`FOLDER_MEDIA_TYPE`), which is what keeps every entry through a save by another program.
 //!
 //! | `of` | key | stamp | fragment |
@@ -28,9 +28,9 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{Document, Format, Part, PartRole};
-use diacraft_sheetxml::model::{
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{Document, Format, Part, PartRole};
+use rdrawcraft_sheetxml::model::{
     BlobId, BlobSource, CodecError, MemBlobs, decode_page, decode_shape, decode_style, encode, encode_page, encode_shape, encode_style, part_lists,
     stamp_of_bytes,
 };
@@ -43,25 +43,25 @@ use crate::package::Package;
 use crate::read::Reader;
 use crate::write::WriteError;
 
-/// The folder of DiaCraft's entries, with its slash.
-pub(crate) const FOLDER: &str = "DiaCraft/";
+/// The folder of RDrawCraft's entries, with its slash.
+pub(crate) const FOLDER: &str = "RDrawCraft/";
 
-/// The media type the manifest's row of the folder `DiaCraft/` has: **it must not be empty**, or a program that edits the drawing drops every entry of the folder when it saves it
-/// It is DiaCraft's own, never an OpenDocument media type.
+/// The media type the manifest's row of the folder `RDrawCraft/` has: **it must not be empty**, or a program that edits the drawing drops every entry of the folder when it saves it
+/// It is RDrawCraft's own, never an OpenDocument media type.
 pub(crate) const FOLDER_MEDIA_TYPE: &str = "application/vnd.diacraft.parts";
 
-/// The most bytes one entry of DiaCraft's may have: the package's cap for a part.
-pub(crate) const MAX_ENTRY_BYTES: u64 = diacraft_container::limits::MAX_PART_BYTES;
+/// The most bytes one entry of RDrawCraft's may have: the package's cap for a part.
+pub(crate) const MAX_ENTRY_BYTES: u64 = rdrawcraft_container::limits::MAX_PART_BYTES;
 
-/// The most bytes all the entries of DiaCraft's may have in one file: **half the package's inflated total** (a file of 1 GiB of incompressible carried bytes opened in up to 12 seconds from
+/// The most bytes all the entries of RDrawCraft's may have in one file: **half the package's inflated total** (a file of 1 GiB of incompressible carried bytes opened in up to 12 seconds from
 /// a cold page cache, and one of 512 MiB in about five).
 pub(crate) const MAX_CARRIED_BYTES: u64 = 512 * 1024 * 1024;
 
-/// The most entries of DiaCraft's own one file carries: the manifest is read up to 4 MiB, and a row of an entry named `DiaCraft/blob<n>.<ext>` is about 120 bytes, so 30,000 rows are 3.6 MB. More is refused
+/// The most entries of RDrawCraft's own one file carries: the manifest is read up to 4 MiB, and a row of an entry named `RDrawCraft/blob<n>.<ext>` is about 120 bytes, so 30,000 rows are 3.6 MB. More is refused
 /// at the save, in words, and a reader that finds more leaves the rest out.
 pub(crate) const MAX_CARRIED_ENTRIES: usize = 30_000;
 
-/// The size from which an entry of DiaCraft's is stored and not deflated: deflate cannot pass a ratio of 1,032 and a stream of zeros under this size cannot come near the ratio the reader refuses
+/// The size from which an entry of RDrawCraft's is stored and not deflated: deflate cannot pass a ratio of 1,032 and a stream of zeros under this size cannot come near the ratio the reader refuses
 /// (1,000); a bigger entry is stored, which no ratio refuses.
 pub(crate) const STORED_FROM: usize = 64 * 1024;
 
@@ -69,11 +69,11 @@ pub(crate) const STORED_FROM: usize = 64 * 1024;
 pub(crate) const ITEM: &str = "vsdx";
 
 /// The most bytes a part's name (of either format) may have: the container's.
-const MAX_NAME_BYTES: usize = diacraft_container::limits::MAX_PART_NAME_BYTES;
+const MAX_NAME_BYTES: usize = rdrawcraft_container::limits::MAX_PART_NAME_BYTES;
 
 // ------------------------------------------------------------------------------------------------------------------ names
 
-/// Whether `name` is an entry name of DiaCraft's own: **under `DiaCraft/`** (compared ASCII case-insensitively), a file and no folder, in no deeper folder than the entries of the package are, the name of no
+/// Whether `name` is an entry name of RDrawCraft's own: **under `RDrawCraft/`** (compared ASCII case-insensitively), a file and no folder, in no deeper folder than the entries of the package are, the name of no
 /// reserved entry, and a name no package refuses (no `..`, no leading slash, no `\`, no drive letter, no control character, no empty or `.` segment).
 pub(crate) fn entry_name_ok(name: &str) -> bool {
     let Some(rest) = name.get(..FOLDER.len()).filter(|head| head.eq_ignore_ascii_case(FOLDER)).and(name.get(FOLDER.len()..)) else { return false };
@@ -103,7 +103,7 @@ pub(crate) fn vsdx_part_name_ok(name: &str) -> bool {
         || name.eq_ignore_ascii_case("/[Content_Types].xml"))
 }
 
-/// Whether `name` is a name a part of a newer `.diacraft` package may have (its entries are names of a ZIP: the rules above but for a leading slash, which they have none of).
+/// Whether `name` is a name a part of a newer `.rdrawcraft` package may have (its entries are names of a ZIP: the rules above but for a leading slash, which they have none of).
 pub(crate) fn native_part_name_ok(name: &str) -> bool {
     let bytes = name.as_bytes();
     let drive = matches!((bytes.first(), bytes.get(1)), (Some(c), Some(b':')) if c.is_ascii_alphabetic());
@@ -131,7 +131,7 @@ pub(crate) fn is_macro_part(part: &Part) -> bool {
         || folded.starts_with("scripts/")
 }
 
-/// Whether the part is one that rides: any part of a VSDX package but its thumbnail (the `.odg` has a thumbnail of its own, made again from the drawing, design 4.4), and every part of a newer `.diacraft`. The
+/// Whether the part is one that rides: any part of a VSDX package but its thumbnail (the `.odg` has a thumbnail of its own, made again from the drawing, design 4.4), and every part of a newer `.rdrawcraft`. The
 /// parts of the `.odg` format are the `.odg` writer's own.
 fn rides(part: &Part) -> bool {
     match part.format {
@@ -179,7 +179,7 @@ pub(crate) fn group_fp<'a>(members: impl Iterator<Item = Option<&'a str>>) -> Fp
 /// A byte string that rides in an entry of its own.
 #[derive(Clone)]
 pub(crate) struct Blob {
-    /// The entry's name, `DiaCraft/blob<n>.<ext>`.
+    /// The entry's name, `RDrawCraft/blob<n>.<ext>`.
     pub name: String,
     pub media_type: String,
     pub bytes: Arc<[u8]>,
@@ -213,7 +213,7 @@ fn refused(e: CodecError) -> WriteError {
         CodecError::Limit { what, max } => WriteError::Limit { what, max },
         CodecError::Malformed { why, .. } => WriteError::Unsupported(why),
         CodecError::Xml(_) => {
-            WriteError::Unsupported("data of the drawing with a character XML cannot hold, which an .odg carries in DiaCraft's own file")
+            WriteError::Unsupported("data of the drawing with a character XML cannot hold, which an .odg carries in RDrawCraft's own file")
         }
     }
 }
@@ -252,7 +252,7 @@ fn parts_that_ride(doc: &Document, drop_macros: bool, b: &mut Built) -> Result<V
         if len > MAX_ENTRY_BYTES {
             return Err(WriteError::Carried {
                 part: part.name.to_string(),
-                why: "it is larger than the 256 MiB an entry of a file may be; leave it out, or save the drawing as a .diacraft file to keep it",
+                why: "it is larger than the 256 MiB an entry of a file may be; leave it out, or save the drawing as a .rdrawcraft file to keep it",
             });
         }
         if !seen.insert(part.name.to_ascii_lowercase()) {
@@ -264,7 +264,7 @@ fn parts_that_ride(doc: &Document, drop_macros: bool, b: &mut Built) -> Result<V
     if total > MAX_CARRIED_BYTES {
         return Err(WriteError::Carried {
             part: String::new(),
-            why: "the parts of the drawing that an .odg carries are more than the 512 MiB DiaCraft's entries of one file may hold; leave out the macro project or the objects, or save the drawing as a .diacraft file to keep them",
+            why: "the parts of the drawing that an .odg carries are more than the 512 MiB RDrawCraft's entries of one file may hold; leave out the macro project or the objects, or save the drawing as a .rdrawcraft file to keep them",
         });
     }
     Ok(out)
@@ -276,7 +276,7 @@ pub(crate) fn build(doc: &Document, drop_macros: bool) -> Result<Built, WriteErr
     let parts = parts_that_ride(doc, drop_macros, &mut b)?;
     if parts.len() > MAX_CARRIED_ENTRIES {
         return Err(WriteError::Limit {
-            what: "parts of another format that one .odg can carry as entries of DiaCraft's own (the manifest is read up to 4 MiB); save the drawing as a .diacraft file to keep them",
+            what: "parts of another format that one .odg can carry as entries of RDrawCraft's own (the manifest is read up to 4 MiB); save the drawing as a .rdrawcraft file to keep them",
             max: MAX_CARRIED_ENTRIES as u64,
         });
     }
@@ -291,8 +291,8 @@ pub(crate) fn build(doc: &Document, drop_macros: bool) -> Result<Built, WriteErr
     let custom: Vec<_> = doc.props.custom.iter().filter(|c| c.format != Format::Odf).cloned().collect();
     if !parts.is_empty() || !custom.is_empty() {
         let mut shell = Document::empty();
-        shell.parts = diacraft_doc::SharedVec::from_vec(parts.clone());
-        shell.props = Arc::new(diacraft_doc::DocProps { custom, ..diacraft_doc::DocProps::default() });
+        shell.parts = rdrawcraft_doc::SharedVec::from_vec(parts.clone());
+        shell.props = Arc::new(rdrawcraft_doc::DocProps { custom, ..rdrawcraft_doc::DocProps::default() });
         let mut encoded = encode(&shell, &mut sink).map_err(refused)?;
         // The records of the list name each entry by the path of its entry in the package.
         for node in &mut encoded.document.children {
@@ -301,7 +301,7 @@ pub(crate) fn build(doc: &Document, drop_macros: bool) -> Result<Built, WriteErr
             {
                 let id: u32 = record.attrs.iter().find(|(k, _)| k == "id").and_then(|(_, v)| v.parse().ok()).unwrap_or(0);
                 let media = sink.entry(BlobId(id)).map(|(_, m)| m.to_owned()).unwrap_or_default();
-                let path = format!("{FOLDER}blob{id}.{}", diacraft_sheetxml::model::blob_extension(&media));
+                let path = format!("{FOLDER}blob{id}.{}", rdrawcraft_sheetxml::model::blob_extension(&media));
                 match record.attrs.iter_mut().find(|(k, _)| k == "path") {
                     Some(slot) => slot.1 = path,
                     None => record.attrs.push(("path".to_owned(), path)),
@@ -311,13 +311,13 @@ pub(crate) fn build(doc: &Document, drop_macros: bool) -> Result<Built, WriteErr
         for id in 0..sink.len() {
             let Some((bytes, media)) = u32::try_from(id).ok().and_then(|id| sink.entry(BlobId(id))) else { continue };
             b.blobs.push(Blob {
-                name: format!("{FOLDER}blob{id}.{}", diacraft_sheetxml::model::blob_extension(media)),
+                name: format!("{FOLDER}blob{id}.{}", rdrawcraft_sheetxml::model::blob_extension(media)),
                 media_type: media.to_owned(),
                 bytes: Arc::clone(bytes),
             });
         }
         if b.blobs.len() > MAX_CARRIED_ENTRIES {
-            return Err(WriteError::Limit { what: "entries of DiaCraft's own that one .odg can carry", max: MAX_CARRIED_ENTRIES as u64 });
+            return Err(WriteError::Limit { what: "entries of RDrawCraft's own that one .odg can carry", max: MAX_CARRIED_ENTRIES as u64 });
         }
         b.macros = parts.iter().any(|p| is_macro_part(p));
         b.objects = parts.iter().any(|p| p.role == PartRole::Embedding || p.role == PartRole::ObjectFile);
@@ -381,11 +381,11 @@ pub(crate) fn build(doc: &Document, drop_macros: bool) -> Result<Built, WriteErr
 /// them out ([`build`]), so a drawing that holds one, saved into a file a save made without it, holds what the file holds.
 pub(crate) fn same(doc: &Document, base: &Document, drop_macros: bool) -> bool {
     let parts = |d: &Document| -> Vec<Arc<Part>> { d.parts.iter().filter(|p| rides(p) && !(drop_macros && is_macro_part(p))).cloned().collect() };
-    let custom = |d: &Document| -> Vec<diacraft_doc::CustomProp> { d.props.custom.iter().filter(|c| c.format != Format::Odf).cloned().collect() };
-    let pages = |d: &Document| -> Vec<(Arc<str>, Option<diacraft_doc::Page>)> {
+    let custom = |d: &Document| -> Vec<rdrawcraft_doc::CustomProp> { d.props.custom.iter().filter(|c| c.format != Format::Odf).cloned().collect() };
+    let pages = |d: &Document| -> Vec<(Arc<str>, Option<rdrawcraft_doc::Page>)> {
         d.pages.iter().map(|p| (Arc::clone(&p.name), shell::page_shell(p))).collect()
     };
-    let styles = |d: &Document| -> Vec<Option<diacraft_doc::Style>> { d.styles.iter().map(|s| shell::style_shell(s)).collect() };
+    let styles = |d: &Document| -> Vec<Option<rdrawcraft_doc::Style>> { d.styles.iter().map(|s| shell::style_shell(s)).collect() };
     shell::document_shell(doc) == shell::document_shell(base)
         && parts(doc) == parts(base)
         && custom(doc) == custom(base)
@@ -396,7 +396,7 @@ pub(crate) fn same(doc: &Document, base: &Document, drop_macros: bool) -> bool {
 /// A sink for a fragment that holds no bytes: a shell never holds a picture or a part.
 struct NoSink;
 
-impl diacraft_sheetxml::model::BlobSink for NoSink {
+impl rdrawcraft_sheetxml::model::BlobSink for NoSink {
     fn put(&mut self, _: &Arc<[u8]>, _: &str) -> Result<BlobId, CodecError> {
         Err(CodecError::Malformed { part: "item".to_owned(), why: "a fragment that holds bytes" })
     }
@@ -405,7 +405,7 @@ impl diacraft_sheetxml::model::BlobSink for NoSink {
 /// The element of a group's item: its shell and its stamp, under the key the group's entry has (`page`, `page-nth`, `name`, and `nth` for a group whose name is not its alone).
 pub(crate) fn group_item(
     keys: Vec<(String, String)>,
-    shell: &diacraft_doc::Shape,
+    shell: &rdrawcraft_doc::Shape,
     members: impl Iterator<Item = Option<String>>,
 ) -> Result<El, WriteError> {
     let fragment = encode_shape(shell, &mut NoSink).map_err(refused)?;
@@ -469,7 +469,7 @@ pub(crate) fn read_late(r: &mut Reader<'_>, doc: &mut Document, root: &El, packa
             }
             many => {
                 r.report.carry.left_out = r.report.carry.left_out.saturating_add(many.len() as u64);
-                r.warn("diacraft_item_ambiguous", || format!("DiaCraft's document file has more than one item for the {kind}, and none is read"));
+                r.warn("rdrawcraft_item_ambiguous", || format!("RDrawCraft's document file has more than one item for the {kind}, and none is read"));
             }
         }
     }
@@ -483,7 +483,7 @@ fn fragment_of(item: &El) -> Option<&El> {
 
 fn damaged(r: &mut Reader<'_>, what: &str) {
     r.report.carry.left_out = r.report.carry.left_out.saturating_add(1);
-    r.warn("diacraft_item_damaged", || format!("an item of DiaCraft's document file for {what} is damaged, and is left out"));
+    r.warn("rdrawcraft_item_damaged", || format!("an item of RDrawCraft's document file for {what} is damaged, and is left out"));
 }
 
 fn document_item(r: &mut Reader<'_>, doc: &mut Document, item: &El) -> Result<(), OdgError> {
@@ -502,8 +502,8 @@ fn document_item(r: &mut Reader<'_>, doc: &mut Document, item: &El) -> Result<()
     let Some(shell) = decode_document(r, fragment, &Blobs(HashMap::new()), "the document")? else { return Ok(()) };
     let lost = shell::document_put(doc, &shell);
     if lost > 0 {
-        r.warn("diacraft_item_damaged", || {
-            "an item of DiaCraft's document file for the document names faces the file does not have, which are left out".to_owned()
+        r.warn("rdrawcraft_item_damaged", || {
+            "an item of RDrawCraft's document file for the document names faces the file does not have, which are left out".to_owned()
         });
     }
     r.report.carry.kept = r.report.carry.kept.saturating_add(1);
@@ -512,8 +512,8 @@ fn document_item(r: &mut Reader<'_>, doc: &mut Document, item: &El) -> Result<()
 
 /// Decodes a document fragment within the room the reader has left. `None` for a fragment that is damaged (said).
 fn decode_document(r: &mut Reader<'_>, fragment: &El, blobs: &dyn BlobSource, what: &str) -> Result<Option<Document>, OdgError> {
-    let made = body::decode_in_at(r, &format!("an item of DiaCraft's document file for {what}"), |budget, notes| {
-        diacraft_sheetxml::model::decode(fragment, &[], &[], blobs, budget, notes)
+    let made = body::decode_in_at(r, &format!("an item of RDrawCraft's document file for {what}"), |budget, notes| {
+        rdrawcraft_sheetxml::model::decode(fragment, &[], &[], blobs, budget, notes)
     })?;
     if made.is_none() {
         r.report.carry.left_out = r.report.carry.left_out.saturating_add(1);
@@ -526,7 +526,7 @@ fn parts_item(r: &mut Reader<'_>, doc: &mut Document, item: &El, package: Option
         damaged(r, "the parts");
         return Ok(());
     };
-    // The records of the bytes: each names an entry of the package under `DiaCraft/` by its path, with its size and the stamp of its bytes.
+    // The records of the bytes: each names an entry of the package under `RDrawCraft/` by its path, with its size and the stamp of its bytes.
     let Ok(lists) = part_lists(fragment) else {
         damaged(r, "the parts");
         return Ok(());
@@ -572,7 +572,7 @@ fn parts_item(r: &mut Reader<'_>, doc: &mut Document, item: &El, package: Option
     ] {
         if n > 0 {
             r.report.carry.left_out = r.report.carry.left_out.saturating_add(n);
-            r.warn("diacraft_item_entry", || format!("{n} records of DiaCraft's document file {what}, and are left out"));
+            r.warn("rdrawcraft_item_entry", || format!("{n} records of RDrawCraft's document file {what}, and are left out"));
         }
     }
     let Some(shell) = decode_document(r, fragment, &Blobs(blobs), "the parts")? else { return Ok(()) };
@@ -629,7 +629,7 @@ fn put_parts(r: &mut Reader<'_>, doc: &mut Document, shell: &Document, keep: boo
             twice += 1;
             continue;
         }
-        if doc.parts.len() >= diacraft_doc::MAX_PARTS {
+        if doc.parts.len() >= rdrawcraft_doc::MAX_PARTS {
             over += 1;
             continue;
         }
@@ -645,7 +645,7 @@ fn put_parts(r: &mut Reader<'_>, doc: &mut Document, shell: &Document, keep: boo
     ] {
         if n > 0 {
             r.report.carry.left_out = r.report.carry.left_out.saturating_add(n);
-            r.warn("diacraft_part_name_refused", || format!("{n} parts that DiaCraft's document file carries {what}, and are left out"));
+            r.warn("rdrawcraft_part_name_refused", || format!("{n} parts that RDrawCraft's document file carries {what}, and are left out"));
         }
     }
     Ok(())
@@ -669,8 +669,8 @@ fn unique<'e>(r: &mut Reader<'_>, list: Vec<&'e El>, what: &str, key: impl Fn(&E
     }
     if damaged_n > 0 || twice > 0 {
         r.report.carry.left_out = r.report.carry.left_out.saturating_add(damaged_n).saturating_add(twice);
-        r.warn("diacraft_item_ambiguous", || {
-            format!("DiaCraft's document file has items for {what} that have no key, or name an object that another item names: they are left out")
+        r.warn("rdrawcraft_item_ambiguous", || {
+            format!("RDrawCraft's document file has items for {what} that have no key, or name an object that another item names: they are left out")
         });
     }
     out
@@ -686,7 +686,7 @@ fn pages_items(r: &mut Reader<'_>, doc: &mut Document, list: &[&El]) -> Result<(
         by_name.entry(p.name.to_string()).or_default().push(at);
     }
     let keyed = unique(r, list.to_vec(), "pages", |e| {
-        let nth = e.attr("nth").and_then(diacraft_sheetxml::passthrough::canonical_u32).unwrap_or(1);
+        let nth = e.attr("nth").and_then(rdrawcraft_sheetxml::passthrough::canonical_u32).unwrap_or(1);
         e.attr("name").map(|n| format!("{n}\u{0}{nth}"))
     });
     for (item, key) in keyed {
@@ -703,7 +703,7 @@ fn pages_items(r: &mut Reader<'_>, doc: &mut Document, list: &[&El]) -> Result<(
             continue;
         };
         let Some(shell) =
-            body::decode_in_at(r, "an item of DiaCraft's document file for a page", |budget, notes| decode_page(fragment, &NoBlobs, budget, notes))?
+            body::decode_in_at(r, "an item of RDrawCraft's document file for a page", |budget, notes| decode_page(fragment, &NoBlobs, budget, notes))?
         else {
             continue;
         };
@@ -750,7 +750,7 @@ fn styles_items(r: &mut Reader<'_>, doc: &mut Document, list: &[&El]) -> Result<
             damaged(r, "a style");
             continue;
         };
-        let Some(shell) = body::decode_in_at(r, "an item of DiaCraft's document file for a style", |budget, notes| {
+        let Some(shell) = body::decode_in_at(r, "an item of RDrawCraft's document file for a style", |budget, notes| {
             decode_style(fragment, &NoBlobs, budget, notes)
         })?
         else {
@@ -767,7 +767,7 @@ fn styles_items(r: &mut Reader<'_>, doc: &mut Document, list: &[&El]) -> Result<
 /// What a group's item holds, read before the pages are: its shell and its stamp, to be put on the group when it is built and judged against its members.
 pub(crate) struct GroupItem {
     pub fp: Option<Fp>,
-    pub shell: diacraft_doc::Shape,
+    pub shell: rdrawcraft_doc::Shape,
 }
 
 /// Reads the shell of a group's item (a `vsdx` element of `of="group"`), within the room the reader has left. `None` for an item that is damaged, with a note.
@@ -778,7 +778,7 @@ pub(crate) fn read_group_item(r: &mut Reader<'_>, item: &El) -> Result<Option<Gr
     };
     let fp = item.attr("fp").and_then(Fp::parse);
     let Some(shell) =
-        body::decode_in_at(r, "an item of DiaCraft's document file for a group", |budget, notes| decode_shape(fragment, &NoBlobs, budget, notes))?
+        body::decode_in_at(r, "an item of RDrawCraft's document file for a group", |budget, notes| decode_shape(fragment, &NoBlobs, budget, notes))?
     else {
         r.report.carry.left_out = r.report.carry.left_out.saturating_add(1);
         return Ok(None);

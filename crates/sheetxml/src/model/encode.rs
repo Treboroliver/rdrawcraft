@@ -8,9 +8,9 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_container::limits::{MAX_XML_NODES, XML_DEPTH_CEILING};
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{
+use rdrawcraft_container::limits::{MAX_XML_NODES, XML_DEPTH_CEILING};
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{
     Cell, CellExtra, ColorEntry, Connect, DocProps, Document, FaceName, ForeignData, FormulaSlot, Kept, Links, MAX_CELLS_PER_CONTAINER,
     MAX_COLOR_ENTRIES, MAX_MASTERS, MAX_NAME_BYTES, MAX_PAGES, MAX_ROWS_PER_SECTION, MAX_SECTIONS_PER_SHEET, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE,
     MAX_STYLES, Master, Media, Page, RawNode, Row, Section, Shape, ShapeType, Sheet, Style, Text, TextPart, Theme,
@@ -73,13 +73,13 @@ pub(super) struct Units {
     /// The names given so far.
     given: u32,
     /// The fingerprint of each unit that was named, by its name: what a `same` inside a later unit is to the fingerprint of that unit ([`super::unitfp`]).
-    fps: HashMap<String, diacraft_doc::stamp::Stamp>,
+    fps: HashMap<String, rdrawcraft_doc::stamp::Stamp>,
 }
 
 impl Units {
     /// The units of `sheets` (a part's own sheets and its shapes' sheets), found by a walk of the shapes with a stack of its own, and the sections of each, in classes of
     /// equal units.
-    pub(super) fn scan<'a>(own: impl Iterator<Item = &'a Arc<Sheet>>, lists: &[&'a diacraft_doc::ShapeList]) -> Units {
+    pub(super) fn scan<'a>(own: impl Iterator<Item = &'a Arc<Sheet>>, lists: &[&'a rdrawcraft_doc::ShapeList]) -> Units {
         let mut classes = super::byvalue::Classifier::new();
         for s in own {
             classes.place(s);
@@ -165,7 +165,7 @@ impl<'b> Encoder<'b> {
     }
 
     /// The units of a part whose own sheets are `own` and whose shapes are in `lists`: the classes of equal ones, or none when this encoder shares nothing.
-    pub(super) fn units_of<'a>(&self, own: impl Iterator<Item = &'a Arc<Sheet>>, lists: &[&'a diacraft_doc::ShapeList]) -> Units {
+    pub(super) fn units_of<'a>(&self, own: impl Iterator<Item = &'a Arc<Sheet>>, lists: &[&'a rdrawcraft_doc::ShapeList]) -> Units {
         if self.shares { Units::scan(own, lists) } else { Units::default() }
     }
 
@@ -422,7 +422,7 @@ impl<'b> Encoder<'b> {
             fonts,
             sheet,
             passthrough,
-            diacraft,
+            rdrawcraft,
             ext,
             parts,
             vsdx,
@@ -462,7 +462,7 @@ impl<'b> Encoder<'b> {
             let e = self.theme(theme)?;
             self.add(&mut root, e)?;
         }
-        if let Some(solution) = diacraft {
+        if let Some(solution) = rdrawcraft {
             let mut e = self.elem(el::SOLUTION);
             let inner = self.raw_element_el(solution)?;
             self.add(&mut e, inner)?;
@@ -950,11 +950,11 @@ impl<'b> Encoder<'b> {
         }
         match formula {
             FormulaSlot::Absent => {}
-            FormulaSlot::Inherit => self.put_str(&mut e, at::F, diacraft_doc::INHERIT_MARKER)?,
-            FormulaSlot::NoFormula => self.put_str(&mut e, at::F, diacraft_doc::NO_FORMULA_MARKER)?,
+            FormulaSlot::Inherit => self.put_str(&mut e, at::F, rdrawcraft_doc::INHERIT_MARKER)?,
+            FormulaSlot::NoFormula => self.put_str(&mut e, at::F, rdrawcraft_doc::NO_FORMULA_MARKER)?,
             FormulaSlot::Local(f) => {
                 // A formula whose text is a marker's would read back as the marker.
-                let marker = &*f.source == diacraft_doc::INHERIT_MARKER || &*f.source == diacraft_doc::NO_FORMULA_MARKER;
+                let marker = &*f.source == rdrawcraft_doc::INHERIT_MARKER || &*f.source == rdrawcraft_doc::NO_FORMULA_MARKER;
                 self.put_str(&mut e, if marker { at::FL } else { at::F }, &f.source)?;
             }
         }
@@ -1075,7 +1075,7 @@ pub fn encode_shape(shape: &Shape, blobs: &mut dyn BlobSink) -> Result<El, Codec
 
 /// One held value of an ODF object, as an element that declares the namespace. What its record kept unknown is not in it: that is in the slot of the object
 /// that owns the record (NP7), which a fragment of the value alone has not.
-pub fn encode_held(held: &diacraft_doc::Held, blobs: &mut dyn BlobSink) -> Result<El, CodecError> {
+pub fn encode_held(held: &rdrawcraft_doc::Held, blobs: &mut dyn BlobSink) -> Result<El, CodecError> {
     let mut enc = Encoder::new(blobs);
     enc.begin_part();
     let mut e = enc.held(held, &mut HashMap::new(), 0)?;
@@ -1105,7 +1105,7 @@ const _: () = assert!(XML_DEPTH_CEILING >= 2 * MAX_SHAPE_DEPTH, "the shapes and 
 
 #[cfg(test)]
 mod tests {
-    use diacraft_doc::{Page, Shape, ShapeList};
+    use rdrawcraft_doc::{Page, Shape, ShapeList};
 
     use super::*;
     use crate::model::MemBlobs;
@@ -1152,7 +1152,7 @@ mod tests {
         // more than the room that is left for a part after the last page.
         let native: Vec<(String, String)> = (0..items_of(&page)).map(|i| (format!("f{i}"), "1".to_owned())).collect();
         doc.pages.push(Arc::new(page));
-        doc.ext.make_mut().native.raw = diacraft_doc::RawAttrs::from_pairs(native);
+        doc.ext.make_mut().native.raw = rdrawcraft_doc::RawAttrs::from_pairs(native);
         let mut blobs = MemBlobs::new();
         let (document_items, page_items) = {
             let mut enc = Encoder::new(&mut blobs);
@@ -1174,7 +1174,7 @@ mod tests {
     fn a_total_that_is_the_cap_of_one_part_says_the_part_when_the_document_part_passes_it() {
         // When what is left of the total is exactly what one part may have, the part is what is refused, and it is said so (the less is the total's words).
         let mut doc = Document::empty();
-        let colors: Vec<diacraft_doc::ColorEntry> = (0..40).map(|ix| diacraft_doc::ColorEntry { ix, rgb: Arc::from("#000000") }).collect();
+        let colors: Vec<rdrawcraft_doc::ColorEntry> = (0..40).map(|ix| rdrawcraft_doc::ColorEntry { ix, rgb: Arc::from("#000000") }).collect();
         doc.colors = Arc::new(colors);
         let out = items_caps(&doc, 60, 60);
         assert_eq!(out.err(), Some(CodecError::Limit { what: "XML items in one part", max: 60 }));
@@ -1342,9 +1342,9 @@ mod tests {
     /// for each attribute, with what is in it.
     #[test]
     fn each_kept_node_the_native_slot_writes_back_is_an_item_of_the_part() {
-        use diacraft_doc::{Passthrough, Placed, RawElement, RawNode};
+        use rdrawcraft_doc::{Passthrough, Placed, RawElement, RawNode};
         let element = |attrs: &[(&str, &str)], children: Vec<RawNode>| {
-            RawNode::Element(RawElement { name: Arc::from("q:e"), attrs: diacraft_doc::RawAttrs::from_pairs(attrs.iter().copied()), children })
+            RawNode::Element(RawElement { name: Arc::from("q:e"), attrs: rdrawcraft_doc::RawAttrs::from_pairs(attrs.iter().copied()), children })
         };
         let nodes = [
             (RawNode::Text(Arc::from("t")), 1),
@@ -1370,7 +1370,7 @@ mod tests {
     #[test]
     fn the_native_attributes_of_the_document_element_are_items_of_its_part_and_the_cap_holds_them() {
         let mut doc = Document::empty();
-        doc.ext.make_mut().native.raw = diacraft_doc::RawAttrs::from_pairs([("a", "1"), ("b", "2"), ("c", "3")]);
+        doc.ext.make_mut().native.raw = rdrawcraft_doc::RawAttrs::from_pairs([("a", "1"), ("b", "2"), ("c", "3")]);
         let mut blobs = MemBlobs::new();
         let mut enc = Encoder::new(&mut blobs);
         let (mut root, items) = enc.document_part(&doc).expect("a document part");

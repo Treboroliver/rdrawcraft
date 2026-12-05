@@ -1,10 +1,10 @@
 [package]
-name = "diacraft-geom"
+name = "rdrawcraft-geom"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "DiaCraft geometry: the rows of a ShapeSheet Geometry section built into paths on kurbo"
+description = "RDrawCraft geometry: the rows of a ShapeSheet Geometry section built into paths on kurbo"
 publish = false
 
 [lints]

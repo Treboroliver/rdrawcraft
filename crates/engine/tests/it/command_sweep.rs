@@ -8,8 +8,8 @@
 
 use std::collections::HashSet;
 
-use diacraft_engine::{EngineError, Session, command_specs, find_command, param_keys};
-use diacraft_testkit::strategies::junk_values;
+use rdrawcraft_engine::{EngineError, Session, command_specs, find_command, param_keys};
+use rdrawcraft_testkit::strategies::junk_values;
 use serde_json::{Value, json};
 
 use crate::{blank_session, check_session, run, session_with_history, snapshot};
@@ -401,7 +401,7 @@ const EXCLUDED: &[(&str, &str)] = &[
 
 /// A picture file for the sweep of `insert.picture`: a PNG of 8 by 8 pixels, written once to a name of this process's own.
 fn sweep_picture() -> String {
-    let path = std::env::temp_dir().join(format!("diacraft-engine-sweep-{}.png", std::process::id()));
+    let path = std::env::temp_dir().join(format!("rdrawcraft-engine-sweep-{}.png", std::process::id()));
     std::fs::write(&path, crate::pictures::real_png(8, 8)).unwrap();
     path.to_str().unwrap().to_owned()
 }
@@ -1396,11 +1396,11 @@ fn every_command_with_junk_params() {
     );
 }
 
-/// The model a command made survives DiaCraft's own format (the design's section 10, "Commands"): each sample is run in its session, the drawing is saved as `.diacraft`
+/// The model a command made survives RDrawCraft's own format (the design's section 10, "Commands"): each sample is run in its session, the drawing is saved as `.rdrawcraft`
 /// and opened in a session of its own, and the model after the reopen is the model saved, for a second save of it too. A command whose result the format could not hold would be a drawing that
 /// is lost the first time it is saved.
 #[test]
-fn every_commands_result_survives_a_diacraft_save_and_reopen() {
+fn every_commands_result_survives_a_rdrawcraft_save_and_reopen() {
     let dir = crate::native_common::Dir::new();
     let samples = undoable_samples();
     assert!(samples.len() > 40, "the sweep looks at the commands: {}", samples.len());
@@ -1410,17 +1410,17 @@ fn every_commands_result_survives_a_diacraft_save_and_reopen() {
             run(&mut s, setup_id, setup_params);
         }
         run(&mut s, id, params.clone());
-        let first = dir.path(&format!("c{k}.diacraft"));
+        let first = dir.path(&format!("c{k}.rdrawcraft"));
         run(&mut s, "file.save_as", json!({ "path": first }));
         let mut again = Session::new();
         run(&mut again, "file.open", json!({ "path": first }));
         assert!(s.document() == again.document(), "after `{id}` {params}: the model read back is not the model saved");
         check_session(&again).unwrap_or_else(|e| panic!("after `{id}` {params}: {e}"));
         // The reopened drawing saves as the same file, and its second generation is the same model.
-        let second = dir.path(&format!("d{k}.diacraft"));
+        let second = dir.path(&format!("d{k}.rdrawcraft"));
         run(&mut again, "file.save_as", json!({ "path": second }));
         assert!(
-            dir.read(&format!("c{k}.diacraft")) == dir.read(&format!("d{k}.diacraft")),
+            dir.read(&format!("c{k}.rdrawcraft")) == dir.read(&format!("d{k}.rdrawcraft")),
             "after `{id}` {params}: the save after a reopen is another file"
         );
     }
@@ -1444,11 +1444,11 @@ fn every_commands_result_saves_as_both_foreign_formats_and_reads_back() {
         s
     };
     let vsdx_ok = |name: &str, what: &str| {
-        diacraft_vsdx::read(&dir.read(name), &diacraft_vsdx::Limits::default())
+        rdrawcraft_vsdx::read(&dir.read(name), &rdrawcraft_vsdx::Limits::default())
             .unwrap_or_else(|e| panic!("{what}: the VSDX file does not read: {e}"));
     };
     let odg_ok = |name: &str, what: &str| {
-        diacraft_odg::read(&dir.read(name), &diacraft_odg::Limits::default()).unwrap_or_else(|e| panic!("{what}: the .odg does not read: {e}"));
+        rdrawcraft_odg::read(&dir.read(name), &rdrawcraft_odg::Limits::default()).unwrap_or_else(|e| panic!("{what}: the .odg does not read: {e}"));
     };
     let mut refused: Vec<String> = Vec::new();
     for (k, (id, params)) in samples.into_iter().enumerate() {

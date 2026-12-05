@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use diacraft_formula::{Expr, Formula};
+use rdrawcraft_formula::{Expr, Formula};
 
 use crate::package::{Ext, Kept};
 use crate::raw::{Passthrough, RawAttrs};
@@ -41,7 +41,7 @@ impl FormulaSlot {
             INHERIT_MARKER => FormulaSlot::Inherit,
             NO_FORMULA_MARKER => FormulaSlot::NoFormula,
             source => {
-                let formula = diacraft_formula::parse_with_budget(source, *budget);
+                let formula = rdrawcraft_formula::parse_with_budget(source, *budget);
                 *budget = budget.saturating_sub(formula.node_count());
                 FormulaSlot::Local(Arc::new(formula))
             }
@@ -90,7 +90,7 @@ pub struct Cell {
     /// `V`, as text, if there is one. No `V` is a malformed cell with a default of its own.
     pub value: Option<Value>,
     /// `U`, verbatim: a unit the model knows (`IN`, `MM`, `DEG`) or any other text (`NURBS`, `POLYLINE`, `GUID`). Read it as
-    /// a unit with [`diacraft_units::parse_unit`] when it is one.
+    /// a unit with [`rdrawcraft_units::parse_unit`] when it is one.
     pub unit: Option<Arc<str>>,
     /// `E`, verbatim: the error of the last evaluation. `V` then holds the last good value.
     pub error: Option<Arc<str>>,
@@ -128,7 +128,7 @@ impl Cell {
 
     /// A local formula, parsed with the default limits of the parser, and its value.
     pub fn with_formula(source: &str, value: Option<Value>) -> Cell {
-        let formula = diacraft_formula::parse(source);
+        let formula = rdrawcraft_formula::parse(source);
         Cell { formula: FormulaSlot::Local(Arc::new(formula)), value, ..Cell::default() }
     }
 

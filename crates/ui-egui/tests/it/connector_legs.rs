@@ -3,8 +3,8 @@
 //! A selected right-angle connector shows a handle at the middle of each leg. A drag of one moves the leg, the route keeps its right angles, the drag lands where the
 //! engine's snap puts it, and the release is one `connector.edit_path`: one undo step. The connector's context menu has Reset Connector and the Reroute choices.
 
-use diacraft_engine::draw::{Reroute, connector_path, connector_reroute};
-use diacraft_ui_egui::edit::Tool;
+use rdrawcraft_engine::draw::{Reroute, connector_path, connector_reroute};
+use rdrawcraft_ui_egui::edit::Tool;
 use egui::{Key, Modifiers, Pos2, Rect};
 use serde_json::{Value, json};
 

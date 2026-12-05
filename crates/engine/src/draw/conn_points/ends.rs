@@ -8,8 +8,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{SectionKey, ShapeRef, SheetRef};
-use diacraft_geom::{GeomRow, Polyline};
+use rdrawcraft_doc::{SectionKey, ShapeRef, SheetRef};
+use rdrawcraft_geom::{GeomRow, Polyline};
 
 use super::Skip;
 use super::edges::{Edge, MAX_OUTLINE_ROWS, OutlineWork, cell_number, formula_text, row_number};
@@ -61,7 +61,7 @@ impl Section {
             let kind: Arc<str> = row.row_type.clone().unwrap_or_else(|| Arc::from(""));
             let cell = |name: &str| Cellish { formula: formula_text(row, name).map(str::to_owned), value: cell_number(row, name) };
             let polyline = if &*kind == "PolylineTo" {
-                match diacraft_render::geom_rows(std::slice::from_ref(row)).0.into_iter().next() {
+                match rdrawcraft_render::geom_rows(std::slice::from_ref(row)).0.into_iter().next() {
                     Some(GeomRow::PolylineTo { polyline, .. }) => polyline,
                     _ => None,
                 }

@@ -20,7 +20,7 @@ check_name() { # check_name NAME
     esac
 }
 
-# The name as a file name has it: a launcher reads `diacraft-<version>-<system>-<cpu>` and wants the version to start with a digit, so the `v` of a tag
+# The name as a file name has it: a launcher reads `rdrawcraft-<version>-<system>-<cpu>` and wants the version to start with a digit, so the `v` of a tag
 # (v0.2.0) is left out, and only that one: a label that is no tag (dev-1a2b3c4, a test build's `ci`) is kept as it is.
 file_version() { # file_version NAME
     case $1 in
@@ -39,27 +39,27 @@ file_arch() { # file_arch linux|windows|macos ARCH
     esac
 }
 
-# The address of the repository a download came from, for the README and a package's home page: `repo_url`, from DIACRAFT_REPOSITORY (owner/name), or words when
+# The address of the repository a download came from, for the README and a package's home page: `repo_url`, from RDRAWCRAFT_REPOSITORY (owner/name), or words when
 # the variable is not set.
 repo_url="the repository this download came from"
 set_repo_url() {
-    if [ -n "${DIACRAFT_REPOSITORY:-}" ]; then
-        case $DIACRAFT_REPOSITORY in
-        *[!A-Za-z0-9._/-]*) die "DIACRAFT_REPOSITORY must be owner/name: '$DIACRAFT_REPOSITORY'" ;;
+    if [ -n "${RDRAWCRAFT_REPOSITORY:-}" ]; then
+        case $RDRAWCRAFT_REPOSITORY in
+        *[!A-Za-z0-9._/-]*) die "RDRAWCRAFT_REPOSITORY must be owner/name: '$RDRAWCRAFT_REPOSITORY'" ;;
         esac
-        local repo_owner=${DIACRAFT_REPOSITORY%%/*}
-        local repo_name=${DIACRAFT_REPOSITORY#*/}
-        if [ -z "$repo_owner" ] || [ "$repo_owner" = "$DIACRAFT_REPOSITORY" ] || [ -z "$repo_name" ]; then
-            die "DIACRAFT_REPOSITORY must be owner/name: '$DIACRAFT_REPOSITORY'"
+        local repo_owner=${RDRAWCRAFT_REPOSITORY%%/*}
+        local repo_name=${RDRAWCRAFT_REPOSITORY#*/}
+        if [ -z "$repo_owner" ] || [ "$repo_owner" = "$RDRAWCRAFT_REPOSITORY" ] || [ -z "$repo_name" ]; then
+            die "RDRAWCRAFT_REPOSITORY must be owner/name: '$RDRAWCRAFT_REPOSITORY'"
         fi
         case $repo_name in
-        */*) die "DIACRAFT_REPOSITORY must be owner/name: '$DIACRAFT_REPOSITORY'" ;;
+        */*) die "RDRAWCRAFT_REPOSITORY must be owner/name: '$RDRAWCRAFT_REPOSITORY'" ;;
         esac
-        repo_url="https://github.com/$DIACRAFT_REPOSITORY"
+        repo_url="https://github.com/$RDRAWCRAFT_REPOSITORY"
     fi
 }
 
-# The licences and the notices that go in every package: the two licences DiaCraft is offered under, the credits, the attributions of the art and the fonts, and the
+# The licences and the notices that go in every package: the two licences RDrawCraft is offered under, the credits, the attributions of the art and the fonts, and the
 # licence texts of the third-party crates the programs are built from (made by `cargo xtask licenses`, kept in the repository, checked by `licenses --check`).
 LICENCE_FILES="LICENSE-MIT LICENSE-APACHE NOTICE ATTRIBUTION.md THIRD-PARTY-LICENSES.txt"
 add_licences() { # add_licences DIR
@@ -80,12 +80,12 @@ need_licences() { # need_licences DIR
     done
 }
 
-# The version of DiaCraft in the workspace: the one source of it (`cargo xtask version`), which the release workflow holds equal to the tag.
+# The version of RDrawCraft in the workspace: the one source of it (`cargo xtask version`), which the release workflow holds equal to the tag.
 workspace_version() {
     awk '/^\[/ { in_package = ($0 == "[workspace.package]") } in_package && /^version[ \t]*=/ { v = $0; sub(/^[^"]*"/, "", v); sub(/".*$/, "", v); print v; exit }' "$root/Cargo.toml"
 }
 
-# The repository the workspace says DiaCraft is in: `repository` of [workspace.package], the public address (https://github.com/<owner>/<name>). A package that is a public file of
+# The repository the workspace says RDrawCraft is in: `repository` of [workspace.package], the public address (https://github.com/<owner>/<name>). A package that is a public file of
 # its own (an MCP bundle) names it, and not the repository the build happened to run in (`repo_url`, which a README says).
 workspace_repository() {
     awk '/^\[/ { in_package = ($0 == "[workspace.package]") } in_package && /^repository[ \t]*=/ { v = $0; sub(/^[^"]*"/, "", v); sub(/".*$/, "", v); print v; exit }' "$root/Cargo.toml"
@@ -170,12 +170,12 @@ programs_arch() { # programs_arch linux|windows DIR
         suffix=".exe"
     fi
     local a b
-    [ -f "$2/diacraft$suffix" ] || die "missing binary $2/diacraft$suffix"
-    [ -f "$2/diacraft-cli$suffix" ] || die "missing binary $2/diacraft-cli$suffix"
+    [ -f "$2/rdrawcraft$suffix" ] || die "missing binary $2/rdrawcraft$suffix"
+    [ -f "$2/rdrawcraft-cli$suffix" ] || die "missing binary $2/rdrawcraft-cli$suffix"
     # `set -e` does not reach into a command substitution, so each failure is passed on by hand.
-    a=$(binary_arch "$1" "$2/diacraft$suffix") || exit 1
-    b=$(binary_arch "$1" "$2/diacraft-cli$suffix") || exit 1
-    [ "$a" = "$b" ] || die "diacraft is built for $a and diacraft-cli for $b: one download holds one architecture"
+    a=$(binary_arch "$1" "$2/rdrawcraft$suffix") || exit 1
+    b=$(binary_arch "$1" "$2/rdrawcraft-cli$suffix") || exit 1
+    [ "$a" = "$b" ] || die "rdrawcraft is built for $a and rdrawcraft-cli for $b: one download holds one architecture"
     printf '%s\n' "$a"
 }
 
@@ -195,11 +195,11 @@ linux_cpu_words() { # linux_cpu_words ARCH
 # Stage only the MIME registration and its icon resources into a package's share directory.
 stage_documents() {
     local source=$root/packaging/linux/documents size type directory
-    install -Dm644 "$source/mime/packages/app.diacraft.xml" "$1/mime/packages/app.diacraft.xml"
+    install -Dm644 "$source/mime/packages/app.rdrawcraft.xml" "$1/mime/packages/app.rdrawcraft.xml"
     for size in 48 128; do
         directory=icons/hicolor/${size}x${size}/mimetypes
-        for type in diacraft vsdx vssx vstx odg; do
-            install -Dm644 "$source/$directory/app.diacraft-$type.png" "$1/$directory/app.diacraft-$type.png"
+        for type in rdrawcraft vsdx vssx vstx odg; do
+            install -Dm644 "$source/$directory/app.rdrawcraft-$type.png" "$1/$directory/app.rdrawcraft-$type.png"
         done
     done
 }

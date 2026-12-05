@@ -12,8 +12,8 @@
 
 use std::rc::Rc;
 
-use diacraft_doc::Cell;
-use diacraft_fonts::script::FontSlot;
+use rdrawcraft_doc::Cell;
+use rdrawcraft_fonts::script::FontSlot;
 
 use super::Reader;
 use super::cells;
@@ -133,7 +133,7 @@ impl<'a> View<'a> {
     }
 }
 
-/// The root's values a property the chain says nothing of takes: the cells DiaCraft's new drawing's
+/// The root's values a property the chain says nothing of takes: the cells RDrawCraft's new drawing's
 /// root holds, as numbers.
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct Base {
@@ -163,8 +163,8 @@ pub(crate) struct Out {
     pub stops_through: usize,
     /// The stops of a `Tabs` row: shared with the style that gives them, so that a conversion that shows a style's stops copies none.
     pub tabs: Option<Rc<[Tab]>>,
-    /// The arrow cells (`BeginArrow`, `EndArrow`) whose marker is not one of DiaCraft's own, so that the cell holds the stand-in 4: tier 3 tells such a marker from
-    /// DiaCraft's own number 4, which the cell holds too.
+    /// The arrow cells (`BeginArrow`, `EndArrow`) whose marker is not one of RDrawCraft's own, so that the cell holds the stand-in 4: tier 3 tells such a marker from
+    /// RDrawCraft's own number 4, which the cell holds too.
     pub other_ends: Vec<&'static str>,
 }
 
@@ -395,7 +395,7 @@ fn dash_pattern(r: &mut Reader, view: &View<'_>, base: &Base) -> u8 {
     let runs = dash.and_then(|d| runs(d, weight));
     // The runs made are walked once each, and counted: a dash of more marks than any pattern holds makes none.
     r.path_units(runs.as_ref().map_or(0, Vec::len));
-    // By DiaCraft's name first: a dash named for pattern n whose runs are the table's for n, in the form its name
+    // By RDrawCraft's name first: a dash named for pattern n whose runs are the table's for n, in the form its name
     // says (flat or not), is pattern n, whatever cap the style that shows it holds.
     let by_name = dash.and_then(|d| d.own).zip(runs.as_ref()).and_then(|((n, flat), runs)| matches_pattern(n, runs, flat).then_some(n));
     // Otherwise by the runs, in the form the style's cap gives.
@@ -428,13 +428,13 @@ fn matches_pattern(n: u8, runs: &[f64], flat: bool) -> bool {
     table.len() == runs.len() && table.iter().zip(runs).enumerate().all(|(i, (t, v))| (t - back(i, *v)).abs() <= 0.01)
 }
 
-/// The prefix of DiaCraft's own dash names: the number of the pattern follows it.
-pub(crate) const DASH_PREFIX: &str = "DiaCraft_20_dash_20_";
+/// The prefix of RDrawCraft's own dash names: the number of the pattern follows it.
+pub(crate) const DASH_PREFIX: &str = "RDrawCraft_20_dash_20_";
 
 /// What follows the number in the name of a dash drawn for a flat cap.
 pub(crate) const FLAT_SUFFIX: &str = "_20_flat";
 
-/// The pattern and cap form of DiaCraft's own dash of this name: `DiaCraft_20_dash_20_<n>` for 2 to 23, and `_20_flat` after it for the
+/// The pattern and cap form of RDrawCraft's own dash of this name: `RDrawCraft_20_dash_20_<n>` for 2 to 23, and `_20_flat` after it for the
 /// form of a flat cap, the number written with no sign and no leading zero. `None` for any other name.
 pub(crate) fn own_dash(name: &str) -> Option<(u8, bool)> {
     let rest = name.strip_prefix(DASH_PREFIX)?;
@@ -474,7 +474,7 @@ fn runs(dash: &Dash, weight: f64) -> Option<Vec<f64>> {
     Some(out)
 }
 
-/// The spread of each line end across the line, in `S`: the where the table measures it, and the (DiaCraft's own rule) where it
+/// The spread of each line end across the line, in `S`: the where the table measures it, and the (RDrawCraft's own rule) where it
 /// does not: 8 and 19 take 4's box, 18 takes 6's, 31 to 37 are a disc and bars 1.5 across, 34 and 38 carry a long diamond 2.24 across, and 40, 44 and 45 are
 /// heads and triangles 2 across. `None` for a number that is not 1 to 45.
 pub(crate) fn spread(n: u32) -> Option<f64> {
@@ -489,10 +489,10 @@ pub(crate) fn spread(n: u32) -> Option<f64> {
     }
 }
 
-/// The base of each size class, in points: the 0 to 5, and class 6 at the 18 points (DiaCraft's own rule).
+/// The base of each size class, in points: the 0 to 5, and class 6 at the 18 points (RDrawCraft's own rule).
 pub(crate) const SIZE_BASES: [f64; 7] = [1.44, 1.8, 2.52, 3.24, 3.96, 9.0, 18.0];
 
-/// The number of DiaCraft's filled diamond, the custom end of UML composition: its marker is `DiaCraft_20_end_20_254`, the one marker whose number is not a line end of (the
+/// The number of RDrawCraft's filled diamond, the custom end of UML composition: its marker is `RDrawCraft_20_end_20_254`, the one marker whose number is not a line end of (the
 /// cell it stands for is 254, the master).
 pub(crate) const DIAMOND: u32 = 254;
 
@@ -526,15 +526,15 @@ pub(crate) fn size_class(n: u32, weight_pt: f64, width_pt: f64) -> Option<usize>
     (off <= WIDTH_TOLERANCE).then_some(class)
 }
 
-/// A name of DiaCraft's own marker: the number and the band class its suffix says (`None` for a name with no suffix).
+/// A name of RDrawCraft's own marker: the number and the band class its suffix says (`None` for a name with no suffix).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct OwnMarker {
     pub number: u32,
     pub band: Option<u32>,
 }
 
-/// The prefix of DiaCraft's own marker names.
-pub(crate) const MARKER_PREFIX: &str = "DiaCraft_20_end_20_";
+/// The prefix of RDrawCraft's own marker names.
+pub(crate) const MARKER_PREFIX: &str = "RDrawCraft_20_end_20_";
 
 /// The suffix that names a band class: `_20_t` and the class.
 pub(crate) const BAND_SUFFIX: &str = "_20_t";
@@ -549,8 +549,8 @@ fn plain_number(digits: &str, low: u32, high: u32) -> Option<u32> {
     (low..=high).contains(&n).then_some(n)
 }
 
-/// DiaCraft's own marker a name is: `DiaCraft_20_end_20_` and a number from 1 to 45 with no sign and no leading zero, then, optionally, `_20_t`
-/// and a band class from 1 to 99 written the same way; or [`DIAMOND`] alone, with no band (the filled diamond). Any other spelling is no marker of DiaCraft's.
+/// RDrawCraft's own marker a name is: `RDrawCraft_20_end_20_` and a number from 1 to 45 with no sign and no leading zero, then, optionally, `_20_t`
+/// and a band class from 1 to 99 written the same way; or [`DIAMOND`] alone, with no band (the filled diamond). Any other spelling is no marker of RDrawCraft's.
 pub(crate) fn parse_marker(name: &str) -> Option<OwnMarker> {
     let rest = name.strip_prefix(MARKER_PREFIX)?;
     let at = rest.find(|c: char| !c.is_ascii_digit()).unwrap_or(rest.len());
@@ -566,7 +566,7 @@ pub(crate) fn parse_marker(name: &str) -> Option<OwnMarker> {
     Some(OwnMarker { number, band: Some(band) })
 }
 
-/// The number DiaCraft's own marker of this name draws: `DiaCraft_20_end_20_<n>` for 1 to 45, with the band suffix or none.
+/// The number RDrawCraft's own marker of this name draws: `RDrawCraft_20_end_20_<n>` for 1 to 45, with the band suffix or none.
 pub(crate) fn own_marker(name: &str) -> Option<u32> {
     parse_marker(name).map(|m| m.number)
 }
@@ -598,7 +598,7 @@ fn line_end(r: &mut Reader, view: &View<'_>, base: &Base, props: (P, P), cells_n
         Marker::Own(n) => *n,
     };
     // The filled diamond is the marker of a custom end (254), which the drawing's own data says: the markup says number 4 (the stand-in of every custom end) and the class its width
-    // gives, so that a file read without DiaCraft's data draws what a plain reader draws for a custom end, and a file read with it takes the cell back from tier 2.
+    // gives, so that a file read without RDrawCraft's data draws what a plain reader draws for a custom end, and a file read with it takes the cell back from tier 2.
     out.direct.push((arrow, cells::plain(f64::from(if n == DIAMOND { 4 } else { n }))));
     let weight_pt = view.length(r, g, P::StrokeWidth).map_or(base.weight, |l| l.inches) * 72.0;
     let class = view.length(r, g, width).and_then(|w| size_class(n, weight_pt, w.inches * 72.0));
@@ -739,7 +739,7 @@ pub(crate) fn script_type_of<'t>(r: &mut Reader, text: impl Iterator<Item = &'t 
 /// language is `zxx` or `none` is **no language** (`x-none`), and a country or a script that is `none` (as LibreOffice writes beside `zxx`) says nothing. `None` when the triplet says no
 /// language, or says one that is no well-formed tag (RFC 5646): the run then keeps what it inherits.
 pub(crate) fn language_of(r: &mut Reader, view: &View<'_>, slot: FontSlot) -> Option<String> {
-    use diacraft_doc::lang;
+    use rdrawcraft_doc::lang;
     let [language, script, country, rfc] = P::triplet(slot);
     let k = Kind::Text;
     let language = view.get(r, k, language);
@@ -761,7 +761,7 @@ pub(crate) fn language_of(r: &mut Reader, view: &View<'_>, slot: FontSlot) -> Op
         .collect();
     // A tag longer than a tag may be is no tag: it is not joined (a style may state a megabyte for each of the three).
     let length = parts.iter().fold(language.len(), |sum, part| sum.saturating_add(part.len()).saturating_add(1));
-    if length > diacraft_doc::lang::MAX_TAG_BYTES {
+    if length > rdrawcraft_doc::lang::MAX_TAG_BYTES {
         return None;
     }
     let mut joined = String::with_capacity(length);
@@ -936,7 +936,7 @@ pub(crate) fn bold(text: &str) -> Option<bool> {
 /// be called different; the answer is then "write the cell", which keeps a cell equal to what its link gives, and never drops one that
 /// differs. No cell of a conversion has such a text.
 pub(crate) fn same_cell(r: &mut Reader, a: &Cell, b: &Cell) -> bool {
-    same_text(r, a.value.as_ref().map(diacraft_doc::Value::text), b.value.as_ref().map(diacraft_doc::Value::text))
+    same_text(r, a.value.as_ref().map(rdrawcraft_doc::Value::text), b.value.as_ref().map(rdrawcraft_doc::Value::text))
         && same_text(r, a.formula.text(), b.formula.text())
 }
 
@@ -972,7 +972,7 @@ pub(crate) fn tab_cells(tabs: &[Tab]) -> Vec<(String, Cell)> {
 mod tests {
     use std::sync::Arc;
 
-    use diacraft_doc::{Cell, FormulaSlot, Value};
+    use rdrawcraft_doc::{Cell, FormulaSlot, Value};
 
     use super::{
         BAND_SUFFIX, DIAMOND, MARKER_PREFIX, OwnMarker, Reader, SIZE_BASES, cells, diamond_width, own_marker, parse_marker, same_cell, size_class,
@@ -987,7 +987,7 @@ mod tests {
 
     /// A cell with the local formula `source` (its own parse).
     fn formula(source: &str) -> Cell {
-        Cell { formula: FormulaSlot::Local(Arc::new(diacraft_formula::parse(source))), ..Cell::default() }
+        Cell { formula: FormulaSlot::Local(Arc::new(rdrawcraft_formula::parse(source))), ..Cell::default() }
     }
 
     #[test]
@@ -1063,46 +1063,46 @@ mod tests {
     }
 
     #[test]
-    fn diacraft_s_markers_by_their_exact_names() {
-        assert_eq!(own_marker("DiaCraft_20_end_20_13"), Some(13));
-        assert_eq!(own_marker("DiaCraft_20_end_20_1"), Some(1));
-        assert_eq!(own_marker("DiaCraft_20_end_20_45"), Some(45));
-        for other in ["DiaCraft_20_end_20_013", "DiaCraft_20_end_20_+5", "DiaCraft_20_end_20_0", "DiaCraft_20_end_20_46", "DiaCraft_end_13", "Arrow"]
+    fn rdrawcraft_s_markers_by_their_exact_names() {
+        assert_eq!(own_marker("RDrawCraft_20_end_20_13"), Some(13));
+        assert_eq!(own_marker("RDrawCraft_20_end_20_1"), Some(1));
+        assert_eq!(own_marker("RDrawCraft_20_end_20_45"), Some(45));
+        for other in ["RDrawCraft_20_end_20_013", "RDrawCraft_20_end_20_+5", "RDrawCraft_20_end_20_0", "RDrawCraft_20_end_20_46", "RDrawCraft_end_13", "Arrow"]
         {
             assert_eq!(own_marker(other), None, "{other}");
         }
     }
 
     #[test]
-    fn a_band_suffix_is_read_as_the_class_and_any_other_spelling_is_no_marker_of_diacraft_s() {
+    fn a_band_suffix_is_read_as_the_class_and_any_other_spelling_is_no_marker_of_rdrawcraft_s() {
         let own = |n: u32, band: Option<u32>| Some(OwnMarker { number: n, band });
-        assert_eq!(parse_marker("DiaCraft_20_end_20_16_20_t23"), own(16, Some(23)));
-        assert_eq!(parse_marker("DiaCraft_20_end_20_4_20_t1"), own(4, Some(1)));
-        assert_eq!(parse_marker("DiaCraft_20_end_20_45_20_t99"), own(45, Some(99)));
-        assert_eq!(parse_marker("DiaCraft_20_end_20_16"), own(16, None));
-        assert_eq!(own_marker("DiaCraft_20_end_20_16_20_t23"), Some(16));
+        assert_eq!(parse_marker("RDrawCraft_20_end_20_16_20_t23"), own(16, Some(23)));
+        assert_eq!(parse_marker("RDrawCraft_20_end_20_4_20_t1"), own(4, Some(1)));
+        assert_eq!(parse_marker("RDrawCraft_20_end_20_45_20_t99"), own(45, Some(99)));
+        assert_eq!(parse_marker("RDrawCraft_20_end_20_16"), own(16, None));
+        assert_eq!(own_marker("RDrawCraft_20_end_20_16_20_t23"), Some(16));
         for bad in [
-            "DiaCraft_20_end_20_16_20_t0",
-            "DiaCraft_20_end_20_16_20_t023",
-            "DiaCraft_20_end_20_16_20_t100",
-            "DiaCraft_20_end_20_16_20_T23",
-            "DiaCraft_20_end_20_16_20_t",
-            "DiaCraft_20_end_20_16_20_t+23",
-            "DiaCraft_20_end_20_16_20_t-23",
-            "DiaCraft_20_end_20_16_20_t2 3",
-            "DiaCraft_20_end_20_16_20_t23_",
-            "DiaCraft_20_end_20_16_t23",
-            "DiaCraft_20_end_20_16 _20_t23",
-            "DiaCraft_20_end_20__20_t23",
-            "DiaCraft_20_end_20_0_20_t23",
-            "DiaCraft_20_end_20_46_20_t23",
-            "DiaCraft_20_end_20_1234_20_t23",
-            "diacraft_20_end_20_16",
-            "DiaCraft_20_end_20_100",
-            "DiaCraft_20_end_20_999",
-            "DiaCraft_20_end_20_16_20_t100",
-            "DiaCraft_20_end_20_16_20_t999",
-            "DiaCraft_20_end_20_4294967296",
+            "RDrawCraft_20_end_20_16_20_t0",
+            "RDrawCraft_20_end_20_16_20_t023",
+            "RDrawCraft_20_end_20_16_20_t100",
+            "RDrawCraft_20_end_20_16_20_T23",
+            "RDrawCraft_20_end_20_16_20_t",
+            "RDrawCraft_20_end_20_16_20_t+23",
+            "RDrawCraft_20_end_20_16_20_t-23",
+            "RDrawCraft_20_end_20_16_20_t2 3",
+            "RDrawCraft_20_end_20_16_20_t23_",
+            "RDrawCraft_20_end_20_16_t23",
+            "RDrawCraft_20_end_20_16 _20_t23",
+            "RDrawCraft_20_end_20__20_t23",
+            "RDrawCraft_20_end_20_0_20_t23",
+            "RDrawCraft_20_end_20_46_20_t23",
+            "RDrawCraft_20_end_20_1234_20_t23",
+            "rdrawcraft_20_end_20_16",
+            "RDrawCraft_20_end_20_100",
+            "RDrawCraft_20_end_20_999",
+            "RDrawCraft_20_end_20_16_20_t100",
+            "RDrawCraft_20_end_20_16_20_t999",
+            "RDrawCraft_20_end_20_4294967296",
         ] {
             assert_eq!(parse_marker(bad), None, "{bad}");
         }
@@ -1134,20 +1134,20 @@ mod tests {
         assert_eq!(size_class(13, 0.75, f64::NAN), None);
     }
 
-    /// The filled diamond is the marker `DiaCraft_20_end_20_254` with no band, wide as ten boxes are tall, and its class is read back from that width at the line's weight.
+    /// The filled diamond is the marker `RDrawCraft_20_end_20_254` with no band, wide as ten boxes are tall, and its class is read back from that width at the line's weight.
     #[test]
     fn the_filled_diamond_is_marker_254_with_no_band_and_its_class_is_read_from_a_width_that_follows_the_weight() {
         let own = |band: Option<u32>| Some(OwnMarker { number: DIAMOND, band });
-        assert_eq!(parse_marker("DiaCraft_20_end_20_254"), own(None));
-        assert_eq!(own_marker("DiaCraft_20_end_20_254"), Some(DIAMOND));
+        assert_eq!(parse_marker("RDrawCraft_20_end_20_254"), own(None));
+        assert_eq!(own_marker("RDrawCraft_20_end_20_254"), Some(DIAMOND));
         for bad in [
-            "DiaCraft_20_end_20_254_20_t23",
-            "DiaCraft_20_end_20_0254",
-            "DiaCraft_20_end_20_+254",
-            "DiaCraft_20_end_20_2540",
-            "DiaCraft_20_end_20_253",
-            "DiaCraft_20_end_20_255",
-            "DiaCraft_20_end_20_254_20_",
+            "RDrawCraft_20_end_20_254_20_t23",
+            "RDrawCraft_20_end_20_0254",
+            "RDrawCraft_20_end_20_+254",
+            "RDrawCraft_20_end_20_2540",
+            "RDrawCraft_20_end_20_253",
+            "RDrawCraft_20_end_20_255",
+            "RDrawCraft_20_end_20_254_20_",
         ] {
             assert_eq!(parse_marker(bad), None, "{bad}");
         }

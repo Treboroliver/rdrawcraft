@@ -1,11 +1,11 @@
 //! What needs of the codec ('s gaps): a prefix for what the patcher makes, a prefix that leaves kept unknown nodes alone, and a
 //! delta for sections and rows.
 
-use diacraft_container::xml::{El, write_element};
-use diacraft_doc::{Cell, CellName, RowKey, SectionKey, Sheet, Value};
-use diacraft_sheetxml::build::{prefix_row, prefix_section, sheet_only_el, with_prefix, with_prefix_sheet};
-use diacraft_sheetxml::patch::{patch_sheet_children, patch_sheet_children_prefixed, patch_sheet_only, patch_sheet_only_prefixed};
-use diacraft_sheetxml::{PatchError, Scope, sheet_delta};
+use rdrawcraft_container::xml::{El, write_element};
+use rdrawcraft_doc::{Cell, CellName, RowKey, SectionKey, Sheet, Value};
+use rdrawcraft_sheetxml::build::{prefix_row, prefix_section, sheet_only_el, with_prefix, with_prefix_sheet};
+use rdrawcraft_sheetxml::patch::{patch_sheet_children, patch_sheet_children_prefixed, patch_sheet_only, patch_sheet_only_prefixed};
+use rdrawcraft_sheetxml::{PatchError, Scope, sheet_delta};
 
 use super::{BIG, EXT, Ext, Main, parse, read_el, read_with};
 
@@ -50,7 +50,7 @@ fn a_prefix_for_a_sheet_goes_on_the_codecs_elements_and_leaves_every_kept_unknow
     let mut back = read_el::<Ext>(&parse(&text_of(&el)), BIG).unwrap().sheet;
     // (The declaration the test added is the sheet element's own attribute.)
     assert_eq!(back.raw.iter().map(|(k, _)| k.to_owned()).collect::<Vec<_>>(), ["xmlns:e"]);
-    back.raw = diacraft_doc::RawAttrs::new();
+    back.raw = rdrawcraft_doc::RawAttrs::new();
     assert_eq!(back, sheet, "the prefix did not change what a reader finds");
     // An empty prefix changes nothing.
     let mut same = sheet_only_el("Sheet", &sheet);
@@ -262,7 +262,7 @@ fn two_sections_of_one_key_are_compared_in_order_and_a_row_with_no_key_is_always
         let section = std::sync::Arc::make_mut(&mut changed.sections[1]);
         let mut row = (*section.rows[0]).clone();
         row.cells.insert(CellName::new("V"), number(99.0));
-        section.rows = diacraft_doc::Rows::new();
+        section.rows = rdrawcraft_doc::Rows::new();
         section.rows.push(std::sync::Arc::new(row));
     }
     let d = sheet_delta(&changed, &defaults);
@@ -272,7 +272,7 @@ fn two_sections_of_one_key_are_compared_in_order_and_a_row_with_no_key_is_always
     let mut keyless = defaults.clone();
     {
         let section = std::sync::Arc::make_mut(&mut keyless.sections[0]);
-        section.rows.push(std::sync::Arc::new(diacraft_doc::Row::default()));
+        section.rows.push(std::sync::Arc::new(rdrawcraft_doc::Row::default()));
     }
     let d = sheet_delta(&keyless, &defaults);
     assert_eq!(d.sections.len(), 1);
@@ -283,8 +283,8 @@ fn two_sections_of_one_key_are_compared_in_order_and_a_row_with_no_key_is_always
 /// no recursion.
 #[test]
 fn the_bytes_of_an_element_are_those_of_every_name_attribute_and_text_in_it() {
-    use diacraft_container::xml::Node;
-    use diacraft_sheetxml::passthrough::{element_bytes, element_cost};
+    use rdrawcraft_container::xml::Node;
+    use rdrawcraft_sheetxml::passthrough::{element_bytes, element_cost};
     let el = parse(r#"<a k="vv"><b q="1">text<!--cc--><?t dd?><c/></b>tail<![CDATA[xyz]]></a>"#);
     // Names: a, b, c (3). Attributes: k, vv, q, 1 (5). Text: text, tail, xyz (11). Comment: cc (2). Instruction: t, dd (3).
     assert_eq!(element_bytes(&el), 3 + 5 + 11 + 2 + 3);
@@ -327,9 +327,9 @@ fn a_section_prefixes_its_cells_and_rows_and_a_row_its_cells_and_no_other_node_i
 /// A delta is empty only when every part of it is: the helper is pinned by hand-made deltas, since the reader's sections that differ are never an empty delta.
 #[test]
 fn a_delta_is_empty_only_when_every_part_of_it_is() {
-    use diacraft_doc::{Row, Section};
-    use diacraft_sheetxml::CellDelta;
-    use diacraft_sheetxml::delta::{SectionDelta, SheetDelta};
+    use rdrawcraft_doc::{Row, Section};
+    use rdrawcraft_sheetxml::CellDelta;
+    use rdrawcraft_sheetxml::delta::{SectionDelta, SheetDelta};
     let section = Section::new("User", None);
     let row = Row::default();
     let held = || SectionDelta {

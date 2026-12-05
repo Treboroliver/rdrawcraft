@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Shape, ShapeList, ShapeType};
+use rdrawcraft_doc::{Cell, CellName, Document, Shape, ShapeList, ShapeType};
 
 use crate::drawing::{Drawing, cm};
 use crate::write_core::{custom, move_by, open, open_bytes, part, real, set_num};
@@ -74,9 +74,9 @@ fn a_new_group_on_a_page_that_carries_z_index_has_a_value_and_its_members_have_n
         let mut o = open(&Drawing::a4().page(body));
         let first = o.index.next_id(0).unwrap();
         push_shape(&mut o.doc, pair(first, 10.0));
-        let mut work = diacraft_odg::WriteWork::default();
-        let options = diacraft_odg::WriteOptions::default();
-        diacraft_odg::write_counted(&o.doc, Some(&diacraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }), &options, &mut work).unwrap();
+        let mut work = rdrawcraft_odg::WriteWork::default();
+        let options = rdrawcraft_odg::WriteOptions::default();
+        rdrawcraft_odg::write_counted(&o.doc, Some(&rdrawcraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }), &options, &mut work).unwrap();
         work.checked_attributes
     };
     let plain = |name: &str, x: u32| {
@@ -240,13 +240,13 @@ fn a_group_that_holds_a_turn_already_is_moved_and_an_empty_text_on_a_group_of_th
     assert!(real(&same.doc, &bytes, &same.index).is_err(), "a change of 1e-8 is one");
     // A text with something in it is refused as a text of the group; an empty run and no part are no text.
     for (parts, refused) in [
-        (vec![diacraft_doc::TextPart::Chars(Arc::from(""))], false),
+        (vec![rdrawcraft_doc::TextPart::Chars(Arc::from(""))], false),
         (Vec::new(), false),
-        (vec![diacraft_doc::TextPart::Chars(Arc::from("x"))], true),
+        (vec![rdrawcraft_doc::TextPart::Chars(Arc::from("x"))], true),
     ] {
         let mut o = open_bytes(bytes.clone());
         let page = Arc::make_mut(o.doc.pages.get_mut(0).unwrap());
-        Arc::make_mut(page.shapes.get_mut(0).unwrap()).text = Some(Arc::new(diacraft_doc::Text { parts, ..Default::default() }));
+        Arc::make_mut(page.shapes.get_mut(0).unwrap()).text = Some(Arc::new(rdrawcraft_doc::Text { parts, ..Default::default() }));
         let said = real(&o.doc, &bytes, &o.index).map(|_| ()).map_err(|e| e.to_string());
         assert_eq!(said.is_err(), refused, "{said:?}");
     }
@@ -258,7 +258,7 @@ fn a_group_that_holds_a_turn_already_is_moved_and_an_empty_text_on_a_group_of_th
 /// another edit (the group moved). With the guard gone the marker was dropped and the move saved. A text with nothing in it is no text.
 #[test]
 fn a_marker_text_on_a_group_of_the_file_is_refused_in_the_words_of_the_groups_text_alone_and_beside_another_edit() {
-    use diacraft_doc::TextPart;
+    use rdrawcraft_doc::TextPart;
     let bytes = Drawing::a4()
         .page(r#"<draw:g draw:name="Box"><draw:rect svg:x="1cm" svg:y="1cm" svg:width="2cm" svg:height="1cm"><text:p/></draw:rect></draw:g>"#)
         .bytes();
@@ -266,7 +266,7 @@ fn a_marker_text_on_a_group_of_the_file_is_refused_in_the_words_of_the_groups_te
         let mut o = open_bytes(bytes.clone());
         let id = o.doc.pages.get(0).unwrap().shapes.get(0).unwrap().id;
         let page = Arc::make_mut(o.doc.pages.get_mut(0).unwrap());
-        Arc::make_mut(page.shapes.get_mut(0).unwrap()).text = Some(Arc::new(diacraft_doc::Text { parts, ..Default::default() }));
+        Arc::make_mut(page.shapes.get_mut(0).unwrap()).text = Some(Arc::new(rdrawcraft_doc::Text { parts, ..Default::default() }));
         if moved {
             move_by(&mut o.doc, 0, id, 1.0, 0.0);
         }

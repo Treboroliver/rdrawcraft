@@ -7,7 +7,7 @@
 
 use std::process::Command;
 
-use diacraft_odg::{Limits, compare_content};
+use rdrawcraft_odg::{Limits, compare_content};
 
 use crate::drawing::Drawing;
 use crate::flat::{Flat, frame, picture};

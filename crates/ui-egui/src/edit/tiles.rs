@@ -16,15 +16,15 @@
 
 use std::sync::Arc;
 
-use diacraft_engine::draw::units_per_inch;
-use diacraft_engine::snap::{DropMaster, DropPreview, Extras, Rect as SnapRect, drop_preview, size_on_paper};
+use rdrawcraft_engine::draw::units_per_inch;
+use rdrawcraft_engine::snap::{DropMaster, DropPreview, Extras, Rect as SnapRect, drop_preview, size_on_paper};
 use egui::{CursorIcon, Id, LayerId, Order, Pos2, Rect, Response, Shape, Stroke, Ui, pos2, vec2};
 use serde_json::{Value, json};
 
 use super::geom::{self, P};
 use super::inch;
 use super::snapping::{Mark, sent, view_of};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::stencils::MasterInfo;
 use crate::theme::Tokens;
 
@@ -96,7 +96,7 @@ pub struct TileLanding {
     snapped: bool,
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Where the tile being dragged would land, if it is over the page: the place of the new shape's middle in paper inches, as the ghost is drawn (and the
     /// release drops it), for the tests. `None` with no tile dragged, or one off the page.
     pub fn tile_preview(&self) -> Option<P> {
@@ -181,7 +181,7 @@ impl DiacraftApp {
         let doc = self.session.document()?;
         let centre = centre.or_else(|| self.page_settings_now(page).map(|s| (sent(s.size.0 / 2.0), sent(s.size.1 / 2.0))))?;
         let preview = match &master.stencil {
-            None => diacraft_engine::stencil::find_master(&master.id).and_then(|spec| drop_preview(doc, page, DropMaster::Stock(spec), centre)),
+            None => rdrawcraft_engine::stencil::find_master(&master.id).and_then(|spec| drop_preview(doc, page, DropMaster::Stock(spec), centre)),
             Some(file) => {
                 self.session.stencils().get(file).and_then(|stencil| drop_preview(doc, page, DropMaster::File { stencil, key: &master.id }, centre))
             }

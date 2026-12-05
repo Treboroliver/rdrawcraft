@@ -1,8 +1,8 @@
 //! Spellings of one name in the container's content check (APPID, `Rules::aliases`): a namespace that a format's earlier writers wrote reads as the one it writes now, wherever it stands
 //! in a part, on both sides, and every other difference is still one. The vocabulary is this file's own: the lists of the formats are in `crates/odg/tests/it/` and `crates/vsdx/tests/it/`.
 
-use diacraft_container::canon::{ContentDiff, Entry, Found, Rules, compare_entries};
-use diacraft_container::{Work, XmlLimits};
+use rdrawcraft_container::canon::{ContentDiff, Entry, Found, Rules, compare_entries};
+use rdrawcraft_container::{Work, XmlLimits};
 
 const OLD: &str = "urn:example:old-extension";
 const NEW: &str = "urn:example:ext";

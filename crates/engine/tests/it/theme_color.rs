@@ -2,9 +2,9 @@
 //! `Session::execute` as the control channel calls them. The rows followed are;
 //! what a pick writes is, ours, says no source gives it.
 
-use diacraft_doc::{FormulaSlot, Owner};
-use diacraft_engine::Session;
-use diacraft_engine::theme;
+use rdrawcraft_doc::{FormulaSlot, Owner};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::theme;
 use serde_json::{Value, json};
 
 use crate::edit::{doc, drop_shape};

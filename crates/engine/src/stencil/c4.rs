@@ -1,7 +1,7 @@
 //! C4 Model (`c4`, GUID series 16): twelve masters for software architecture diagrams, drawn in code (the design's section 6.3).
 //!
 //! **Our own extra.** The C4 model prescribes no notation: it asks that a diagram say what every shape, colour, border and line means, and gives each element a name, a type, a technology
-//! and a short description. The figures, the colours and the line are DiaCraft's own, drawn from plain geometry (a rounded box, a cylinder, a person made of a circle over a box), and no icon or mark of
+//! and a short description. The figures, the colours and the line are RDrawCraft's own, drawn from plain geometry (a rounded box, a cylinder, a person made of a circle over a box), and no icon or mark of
 //! any product is drawn. The model has no row in the parity check list. The notation pages are published under CC BY 4.0 (`docs/provenance.md`).
 //!
 //! * **The elements** (a Person, a Software System, a Container, a Component, a Database Container, a Queue Container and an Infrastructure Node) show three **fields of their Shape Data**, as the

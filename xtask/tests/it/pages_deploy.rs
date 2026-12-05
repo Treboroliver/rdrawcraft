@@ -80,13 +80,13 @@ const GET_APP: &str = "Download the web app the site job made";
 /// The owner's ruling (2026-11-24): the tag deploys diacraft.dev (the pages) and diacraft.app (the web app) together with the downloads. Each folder goes to the project of
 /// its own site, on the production branch the projects have, and a run by hand on a branch or a pre-release tag deploys nothing.
 #[test]
-fn a_pushed_release_tag_deploys_the_pages_to_diacraft_site_and_the_app_to_diacraft_app_and_nothing_else_does() {
+fn a_pushed_release_tag_deploys_the_pages_to_rdrawcraft_site_and_the_app_to_rdrawcraft_app_and_nothing_else_does() {
     assert_eq!(value(&header("deploy"), "if"), FOR_A_RELEASE_TAG, "the deploy job runs only for a pushed tag that is not a pre-release");
-    for (name, folder, project) in [(PAGES, "site-dist", "diacraft-site"), (APP, "app-dist", "diacraft-app")] {
+    for (name, folder, project) in [(PAGES, "site-dist", "rdrawcraft-site"), (APP, "app-dist", "rdrawcraft-app")] {
         let run = value(&step("deploy", name), "run");
         assert!(run.starts_with(&format!("wrangler pages deploy {folder} --project-name {project} --branch main ")), "{name}: {run}");
         // The deployment is named for the commit and the tag, not for what the checkout's git says of a detached head.
-        assert!(run.contains("--commit-hash \"$GITHUB_SHA\"") && run.contains("--commit-message \"DiaCraft $NAME\""), "{name}: {run}");
+        assert!(run.contains("--commit-hash \"$GITHUB_SHA\"") && run.contains("--commit-message \"RDrawCraft $NAME\""), "{name}: {run}");
     }
     // One project for each site, and no folder goes to both.
     let project = |name: &str| value(&step("deploy", name), "run").split("--project-name ").nth(1).map(str::to_owned);
@@ -125,8 +125,8 @@ fn the_deploy_job_downloads_the_two_artifacts_the_site_job_kept_installs_wrangle
     let at: Vec<usize> = order.iter().map(|name| position("deploy", name)).collect();
     assert!(at.windows(2).all(|pair| pair[0] < pair[1]), "the steps are in the wrong order: {order:?} at {at:?}");
     for (get, keep, folder, prefix) in [
-        (GET_PAGES, "Keep the pages as an artifact", "site-dist", "diacraft-site-"),
-        (GET_APP, "Keep the web app as an artifact", "app-dist", "diacraft-app-"),
+        (GET_PAGES, "Keep the pages as an artifact", "site-dist", "rdrawcraft-site-"),
+        (GET_APP, "Keep the web app as an artifact", "app-dist", "rdrawcraft-app-"),
     ] {
         let kept = step("site", keep);
         let got = step("deploy", get);

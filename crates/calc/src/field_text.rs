@@ -5,7 +5,7 @@
 //! (the form); a date or a duration with no picture is not worked out here (`None`: the caller keeps the text the field already shows), since no document says what the default
 //! picture of a date is. A length whose cell names no unit (the drawing's default unit) shows in inches. A value that is an error, a colour, a point or an unsupported function's has no text (`None`).
 
-use diacraft_units::{Quantity, Unit};
+use rdrawcraft_units::{Quantity, Unit};
 use jiff::SignedDuration;
 use jiff::civil::DateTime;
 

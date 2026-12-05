@@ -9,12 +9,12 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{CellAddr, Document, Owner, Resolver, RowKey, ShapeRef, SheetRef, TextPart};
-use diacraft_engine::Session;
-use diacraft_engine::draw::{set_text_range, shown_text_view, text_view};
-use diacraft_engine::formatting::{Align, Direction, editor_paragraphs, look_of_range};
-use diacraft_engine::stencil::all_masters;
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{CellAddr, Document, Owner, Resolver, RowKey, ShapeRef, SheetRef, TextPart};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::{set_text_range, shown_text_view, text_view};
+use rdrawcraft_engine::formatting::{Align, Direction, editor_paragraphs, look_of_range};
+use rdrawcraft_engine::stencil::all_masters;
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
 use serde_json::json;
 
 use crate::edit::{doc, id_of};
@@ -429,7 +429,7 @@ fn an_edited_placeholder_keeps_the_run_it_showed_through_the_three_files() {
         (before.look.bold, before.look.size, before.look.align),
         "the run is the one the master's text showed"
     );
-    for file in ["a.diacraft", "a.vsdx", "a.odg"] {
+    for file in ["a.rdrawcraft", "a.vsdx", "a.odg"] {
         let dir = crate::stencil_open::Dir::new();
         let path = dir.path(file);
         run(&mut s, "file.save_as", json!({"path": path}));

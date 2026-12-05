@@ -18,8 +18,8 @@
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use diacraft_opc::xml::parse;
-use diacraft_opc::{Limits, Package};
+use rdrawcraft_opc::xml::parse;
+use rdrawcraft_opc::{Limits, Package};
 
 use crate::zipbuild::{Item, build, many_empty_entries, many_entries, many_entries_with, many_entries_with_unicode_paths, rows_only};
 use crate::{content_types_xml, package_with};
@@ -212,7 +212,7 @@ fn child() {
             let refused = Package::read(&five, &Limits::default()).map(|_| "read").unwrap_or_else(|e| e.class());
             let roomy = Limits { max_package_bytes: 2 * 1024 * 1024 * 1024, ..Limits::default() };
             let read_five = Package::read(&five, &roomy).map(|p| p.parts().count());
-            let show = |r: Result<usize, diacraft_opc::OpcError>| r.map(|n| n.to_string()).unwrap_or_else(|e| e.class().to_owned());
+            let show = |r: Result<usize, rdrawcraft_opc::OpcError>| r.map(|n| n.to_string()).unwrap_or_else(|e| e.class().to_owned());
             report_read(&format!("{},{refused},{}", show(read_four), show(read_five)), base);
         }
         // The most that names can cost the check that no name is the prefix of another. 50,000 parts (the part limit), each
@@ -226,10 +226,10 @@ fn child() {
             println!("\nINPUT {} bytes", deep.len());
             // Counted, not timed: the comparisons of names the prefix check makes, and the bytes of names it looks at in them.
             let count = |bytes: &[u8]| {
-                diacraft_opc::work::reset();
+                rdrawcraft_opc::work::reset();
                 let result = Package::read(bytes, &Limits::default());
                 let read = result.map(|p| format!("read {} parts", p.parts().count())).unwrap_or_else(|e| e.class().to_owned());
-                format!("{read} with {} comparisons of {} bytes", diacraft_opc::work::name_comparisons(), diacraft_opc::work::name_bytes())
+                format!("{read} with {} comparisons of {} bytes", rdrawcraft_opc::work::name_comparisons(), rdrawcraft_opc::work::name_bytes())
             };
             let base = begin_read();
             let (deep_result, flat_result) = (count(&deep), count(&flat));

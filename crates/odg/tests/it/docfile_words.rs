@@ -1,14 +1,14 @@
-//! Item 2: the Snap & Glue words of `DocumentSettings` in DiaCraft's document file ("the other snap and glue flags are tier 2
-//! in DiaCraft's document file"; the child is `words`, proposed in the report).
+//! Item 2: the Snap & Glue words of `DocumentSettings` in RDrawCraft's document file ("the other snap and glue flags are tier 2
+//! in RDrawCraft's document file"; the child is `words`, proposed in the report).
 //!
 //! The words are the four children of the model's `DocumentSettings` node (`Document::snap_words`). A package compared the whole of the document's unknown nodes and
 //! refused a change of them; it compares them but for the words now, and the file carries the words.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, RawAttrs, RawElement, RawNode, SnapWords};
-use diacraft_odg::package::Package;
-use diacraft_odg::{Limits, WriteError, read};
+use rdrawcraft_doc::{Document, RawAttrs, RawElement, RawNode, SnapWords};
+use rdrawcraft_odg::package::Package;
+use rdrawcraft_odg::{Limits, WriteError, read};
 
 use crate::docfile_cost::{file_of, items, package_with};
 use crate::drawing::Drawing;
@@ -45,7 +45,7 @@ fn the_snap_and_glue_words_are_carried_by_the_document_file_and_read_back() {
         part(&saved.bytes, PATH),
         concat!(
             "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n",
-            r#"<diacraft:document xmlns:diacraft="urn:app.diacraft:extension" version="2">"#,
+            r#"<diacraft:document xmlns:diacraft="urn:app.rdrawcraft:extension" version="2">"#,
             r#"<diacraft:words glue="9" snap="65845" extensions="34" dynamic-grid="1"/></diacraft:document>"#
         )
     );
@@ -95,7 +95,7 @@ fn a_changed_word_rewrites_the_file_and_no_word_takes_it_out() {
     assert_eq!(read(&third.bytes, &Limits::default()).unwrap().0.snap_words(), SnapWords::default());
     // With a colour in the model beside the words, taking them out keeps the file and what is in it.
     let mut both = open_bytes(second.bytes.clone());
-    Arc::make_mut(&mut both.doc.colors).push(diacraft_doc::ColorEntry { ix: 24, rgb: Arc::from("#112233") });
+    Arc::make_mut(&mut both.doc.colors).push(rdrawcraft_doc::ColorEntry { ix: 24, rgb: Arc::from("#112233") });
     both.doc.set_snap_words(&SnapWords::default());
     let kept = real(&both.doc, &both.bytes, &both.index).unwrap();
     let text = part(&kept.bytes, PATH);

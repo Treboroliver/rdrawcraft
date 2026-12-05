@@ -1,9 +1,9 @@
 //! Every vector of the batch, as data.
 
-use diacraft_calc::CellError::{self, DivZero, Na, Ref};
-use diacraft_doc::RowKey;
-use diacraft_testkit::build::ShapeBuilder;
-use diacraft_units::Unit::{Centimetre, Inch};
+use rdrawcraft_calc::CellError::{self, DivZero, Na, Ref};
+use rdrawcraft_doc::RowKey;
+use rdrawcraft_testkit::build::ShapeBuilder;
+use rdrawcraft_units::Unit::{Centimetre, Inch};
 
 use crate::{E, check_table, check_table_on, eval_on, mismatch};
 
@@ -240,7 +240,7 @@ fn a_reference_to_a_row_that_is_not_there_is_ref() {
 fn a_failing_cell_with_no_saved_value_carries_its_error() {
     // A cell with `E` `#N/A` and no `V`.
     let setup = |s: ShapeBuilder| {
-        use diacraft_doc::{Cell, CellAddr};
+        use rdrawcraft_doc::{Cell, CellAddr};
         let mut cell = Cell::new();
         cell.error = Some("#N/A".into());
         s.set(CellAddr::in_row("Scratch", None, RowKey::Ix(0), "A"), cell)
@@ -253,7 +253,7 @@ fn a_failing_cell_with_no_saved_value_carries_its_error() {
 fn a_boolean_result_is_a_boolean_for_the_file() {
     // `V` 1 and `U` `BOOL`, not a plain number with no `U`.
     let v = crate::eval("AND(3>2,4>2)");
-    let encoded = diacraft_calc::encode(&v).unwrap();
+    let encoded = rdrawcraft_calc::encode(&v).unwrap();
     assert_eq!((encoded.v.as_str(), encoded.u.as_deref()), ("1", Some("BOOL")));
 }
 

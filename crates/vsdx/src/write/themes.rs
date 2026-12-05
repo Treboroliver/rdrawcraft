@@ -29,8 +29,8 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::Theme;
-use diacraft_opc::name::{fold, resolve};
+use rdrawcraft_doc::Theme;
+use rdrawcraft_opc::name::{fold, resolve};
 
 use super::parts::{IdWalk, OD, RelRow, Tree, rel_type, relative_target, rels_name};
 use super::{NameWalk, Plan, R, WriteError};

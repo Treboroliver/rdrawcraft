@@ -17,10 +17,10 @@ use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Master, Theme};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
-use diacraft_testkit::package::{self, MasterSpec, OD, PK, PageSpec, Pkg, VsdxBuilder};
-use diacraft_vsdx::{OriginalBytes, Variant, WriteOptions, Written, write_with};
+use rdrawcraft_doc::{Document, Master, Theme};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_testkit::package::{self, MasterSpec, OD, PK, PageSpec, Pkg, VsdxBuilder};
+use rdrawcraft_vsdx::{OriginalBytes, Variant, WriteOptions, Written, write_with};
 
 use crate::read_ok;
 
@@ -78,7 +78,7 @@ fn slashed(names: &[&str]) -> Vec<String> {
 // ---------------------------------------------------------------------------------------------------------------------- fixtures
 
 /// A shape that is an instance of master `id`, so that the page it is on has a relationships part to the master.
-fn instance(id: u32) -> Arc<diacraft_doc::Shape> {
+fn instance(id: u32) -> Arc<rdrawcraft_doc::Shape> {
     let doc = DocBuilder::new().page(1, PageBuilder::new().shape(ShapeBuilder::new(9).master(id).cell("PinX", "1"))).build();
     doc.pages.get(0).unwrap().shapes.get(0).unwrap().clone()
 }
@@ -315,7 +315,7 @@ fn extras_source() -> Vec<u8> {
 const SCENARIOS: usize = 8;
 
 /// Saves of every kind that put parts into a package or take them out: a new drawing with many pages, one with themes, a new master, an edit of a
-/// file whose entries are in an odd order and a save of it with no edit, a page taken out with its picture, the data of DiaCraft set in a file, and
+/// file whose entries are in an odd order and a save of it with no edit, a page taken out with its picture, the data of RDrawCraft set in a file, and
 /// a drawing with its macros taken out.
 fn scenarios() -> Vec<(&'static str, Written)> {
     let mut out = Vec::new();
@@ -346,8 +346,8 @@ fn scenarios() -> Vec<(&'static str, Written)> {
     let plain = VsdxBuilder::new().page(PageSpec::new(1, "A")).build();
     let (baseline, _) = read_ok(&plain);
     let mut doc = baseline.clone();
-    assert!(doc.set_diacraft_child("snap", Some(&[("alignment_box", "1"), ("glue", "0")])));
-    out.push(("the DiaCraft data set in a file that had none", save(&doc, &plain, &baseline, &options())));
+    assert!(doc.set_rdrawcraft_child("snap", Some(&[("alignment_box", "1"), ("glue", "0")])));
+    out.push(("the RDrawCraft data set in a file that had none", save(&doc, &plain, &baseline, &options())));
     out
 }
 
@@ -373,7 +373,7 @@ fn every_kind_of_save_gives_the_same_bytes_and_lists_in_one_process() {
 }
 
 /// The name of the variable that tells the test binary, run as a child, to print its digests.
-const CHILD: &str = "DIACRAFT_VSDX_ORDER_CHILD";
+const CHILD: &str = "RDRAWCRAFT_VSDX_ORDER_CHILD";
 
 /// The digests of a child of this test binary: a process of its own, with hash seeds of its own.
 fn run_child() -> Vec<(String, u64)> {

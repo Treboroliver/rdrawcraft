@@ -2,7 +2,7 @@
 use std::borrow::Cow;
 use std::mem::ManuallyDrop;
 
-use diacraft_doc::{RawAttrs, RawElement};
+use rdrawcraft_doc::{RawAttrs, RawElement};
 
 use super::*;
 

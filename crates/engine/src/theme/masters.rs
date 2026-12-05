@@ -18,7 +18,7 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     CellAddr, Document, FormulaSlot, Links, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE, Owner, RawAttrs, Shape, ShapeList, ShapeRef, Sheet, SheetRef,
 };
 
@@ -67,7 +67,7 @@ pub(super) fn family_mut(links: &mut Links, f: usize) -> &mut Option<u32> {
 /// no master another program reads, the shape's automatic style names the style it follows as its parent, and a save into the file writes that parent from the
 /// shape's own links. A save to VSDX takes off the copy a link that is its master's (`across/onto.rs`).
 pub(super) fn from_odg(shape: &Shape) -> bool {
-    shape.ext.get().is_some_and(|data| data.odf != diacraft_doc::OdfShape::default())
+    shape.ext.get().is_some_and(|data| data.odf != rdrawcraft_doc::OdfShape::default())
 }
 
 /// Takes the link attributes a sheet keeps as text out of it, so that the links the model holds are the ones written.
@@ -263,7 +263,7 @@ pub(super) fn link(doc: &mut Document, follow: &Families, theme: u32) -> Result<
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-    use diacraft_doc::{Cell, CellName, Master, Page, ShapeType, Value};
+    use rdrawcraft_doc::{Cell, CellName, Master, Page, ShapeType, Value};
 
     use super::*;
 

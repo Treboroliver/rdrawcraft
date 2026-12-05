@@ -1,7 +1,7 @@
 //! Random diagrams: whatever the connectors (rings, repeats, a shape joined to itself), every style gives a place for every shape, no two boxes overlap, and a second
 //! layout of the same diagram is the same.
 
-use diacraft_layout::{Align, Direction, Node, Side, Style, layout};
+use rdrawcraft_layout::{Align, Direction, Node, Side, Style, layout};
 use proptest::prelude::*;
 
 use crate::support::{graph, overlapping, settings, top_left};

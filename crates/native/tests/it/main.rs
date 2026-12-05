@@ -1,4 +1,4 @@
-//! The tests of `diacraft-native`: the package a `.diacraft` file is. One module for each concern of the plan's step 1; every package is built by this
+//! The tests of `rdrawcraft-native`: the package a `.rdrawcraft` file is. One module for each concern of the plan's step 1; every package is built by this
 //! code, from the public specification, and no file here is one another program made. Tests may unwrap and panic.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 #![forbid(unsafe_code)]

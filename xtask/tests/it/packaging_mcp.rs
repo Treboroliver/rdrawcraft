@@ -27,16 +27,16 @@ fn make(platform: &str, name: &str, out: &Path, bin: &Path, tools: Option<&Path>
         None => "/usr/bin:/bin".to_owned(),
     };
     let mut command = Command::new("bash");
-    command.env("PATH", path).env_remove("MACOS_SIGN_IDENTITY").env_remove("DIACRAFT_REPOSITORY");
+    command.env("PATH", path).env_remove("MACOS_SIGN_IDENTITY").env_remove("RDRAWCRAFT_REPOSITORY");
     for (key, value) in env {
         command.env(key, value);
     }
     command.arg(xtask::root().join("packaging/mcp-bundle.sh")).args([platform, name]).arg(out).arg(bin).output().unwrap()
 }
 
-/// A folder `bin` with the command line, as `bytes`, named `diacraft-cli` and `exe`.
+/// A folder `bin` with the command line, as `bytes`, named `rdrawcraft-cli` and `exe`.
 fn program(dir: &TempDir, bytes: &[u8], exe: &str) {
-    dir.write_bytes(&format!("bin/diacraft-cli{exe}"), bytes);
+    dir.write_bytes(&format!("bin/rdrawcraft-cli{exe}"), bytes);
 }
 
 /// The names in a bundle, in the order of the archive, and the text of one of its files.
@@ -73,22 +73,22 @@ fn a_linux_bundle_is_named_for_the_cpu_of_its_program_and_holds_the_program_the_
         program(&dir, &elf(machine), "");
         let out = make("linux", "dev-test", &dir.path().join("out"), &dir.path().join("bin"), None, &[]);
         assert!(out.status.success(), "{cpu}: {}", say(&out));
-        let file = format!("diacraft-mcp-dev-test-linux-{cpu}.mcpb");
+        let file = format!("rdrawcraft-mcp-dev-test-linux-{cpu}.mcpb");
         assert_eq!(names(&dir.path().join("out")), [file.as_str()], "the machine of the build is not what names it");
         assert!(String::from_utf8_lossy(&out.stdout).trim_end().ends_with(&file), "the last line is the bundle: {}", say(&out));
         let bundle = dir.path().join("out").join(&file);
         // Nothing else: the manifest at the root, the icon, the program in `server/`, and the five licence files.
         let mut held = listing(&bundle);
         held.sort();
-        let mut wanted: Vec<String> = ["manifest.json", "icon.png", "server/", "server/diacraft-cli"].iter().map(|s| (*s).to_owned()).collect();
+        let mut wanted: Vec<String> = ["manifest.json", "icon.png", "server/", "server/rdrawcraft-cli"].iter().map(|s| (*s).to_owned()).collect();
         wanted.extend(LICENCES.iter().map(|s| (*s).to_owned()));
         wanted.sort();
         assert_eq!(held, wanted, "{cpu}");
         // The program is runnable as it is unpacked: a bundle's archive keeps the mode.
         let zipinfo = Command::new("unzip").arg("-Z").arg(&bundle).output().unwrap();
         let zipinfo = String::from_utf8(zipinfo.stdout).unwrap();
-        assert!(zipinfo.lines().any(|l| l.starts_with("-rwxr-xr-x") && l.ends_with("server/diacraft-cli")), "{zipinfo}");
-        assert_eq!(bytes_of(&bundle, "server/diacraft-cli"), elf(machine));
+        assert!(zipinfo.lines().any(|l| l.starts_with("-rwxr-xr-x") && l.ends_with("server/rdrawcraft-cli")), "{zipinfo}");
+        assert_eq!(bytes_of(&bundle, "server/rdrawcraft-cli"), elf(machine));
         assert_eq!(&bytes_of(&bundle, "icon.png")[..8], b"\x89PNG\r\n\x1a\n");
         for licence in LICENCES {
             assert_eq!(text_of(&bundle, licence), std::fs::read_to_string(xtask::root().join(licence)).unwrap(), "{licence}");
@@ -107,13 +107,13 @@ fn a_windows_bundle_holds_the_exe_and_says_win32() {
         program(&dir, &pe(machine), ".exe");
         let out = make("windows", "dev-test", &dir.path().join("out"), &dir.path().join("bin"), None, &[]);
         assert!(out.status.success(), "{cpu}: {}", say(&out));
-        let file = format!("diacraft-mcp-dev-test-windows-{cpu}.mcpb");
+        let file = format!("rdrawcraft-mcp-dev-test-windows-{cpu}.mcpb");
         assert_eq!(names(&dir.path().join("out")), [file.as_str()]);
         let bundle = dir.path().join("out").join(&file);
-        assert!(listing(&bundle).contains(&"server/diacraft-cli.exe".to_owned()), "{:?}", listing(&bundle));
+        assert!(listing(&bundle).contains(&"server/rdrawcraft-cli.exe".to_owned()), "{:?}", listing(&bundle));
         let manifest = manifest_of(&bundle);
-        assert_eq!(manifest["server"]["entry_point"], "server/diacraft-cli.exe");
-        assert_eq!(manifest["server"]["mcp_config"]["command"], "${__dirname}/server/diacraft-cli.exe");
+        assert_eq!(manifest["server"]["entry_point"], "server/rdrawcraft-cli.exe");
+        assert_eq!(manifest["server"]["mcp_config"]["command"], "${__dirname}/server/rdrawcraft-cli.exe");
         assert_eq!(manifest["compatibility"]["platforms"], serde_json::json!(["win32"]));
     }
 }
@@ -140,15 +140,15 @@ fn a_macos_bundle_is_named_for_the_architecture_lipo_reads_and_its_program_is_si
         let tools = macos_tools(&dir, arch);
         let out = make("macos", "dev-test", &dir.path().join("out"), &dir.path().join("bin"), Some(&tools), &[]);
         assert!(out.status.success(), "{arch}: {}", say(&out));
-        let file = format!("diacraft-mcp-dev-test-macos-{arch}.mcpb");
+        let file = format!("rdrawcraft-mcp-dev-test-macos-{arch}.mcpb");
         assert_eq!(names(&dir.path().join("out")), [file.as_str()]);
         let manifest = manifest_of(&dir.path().join("out").join(&file));
         assert_eq!(manifest["compatibility"]["platforms"], serde_json::json!(["darwin"]));
-        assert_eq!(manifest["server"]["entry_point"], "server/diacraft-cli");
+        assert_eq!(manifest["server"]["entry_point"], "server/rdrawcraft-cli");
         // Signed ad hoc, as the macOS download's program is: an Apple silicon Mac runs nothing unsigned.
         let log = std::fs::read_to_string(tools.join("codesign.log")).unwrap();
         assert_eq!(log.lines().count(), 1, "{log}");
-        assert!(log.starts_with("--force --sign - ") && log.contains("server/diacraft-cli") && !log.contains("--options"), "{log}");
+        assert!(log.starts_with("--force --sign - ") && log.contains("server/rdrawcraft-cli") && !log.contains("--options"), "{log}");
     }
     // With an identity: that identity, the hardened runtime and a timestamp.
     let dir = TempDir::new("mcp-bundle-macos-identity");
@@ -192,7 +192,7 @@ fn the_v_of_a_tag_is_in_no_name_and_the_manifest_says_the_version_of_the_tag_or_
         program(&dir, &elf(0x3e), "");
         let out = make("linux", name, &dir.path().join("out"), &dir.path().join("bin"), None, &[]);
         assert!(out.status.success(), "{name}: {}", say(&out));
-        let file = format!("diacraft-mcp-{in_name}-linux-x86_64.mcpb");
+        let file = format!("rdrawcraft-mcp-{in_name}-linux-x86_64.mcpb");
         assert_eq!(names(&dir.path().join("out")), [file.as_str()], "{name}");
         assert_eq!(manifest_of(&dir.path().join("out").join(&file))["version"], version, "{name}");
     }
@@ -206,18 +206,18 @@ fn the_manifest_is_the_template_with_every_word_filled_in_and_the_repository_of_
     }
     let dir = TempDir::new("mcp-bundle-manifest");
     program(&dir, &elf(0x3e), "");
-    // The repository the build ran in (DIACRAFT_REPOSITORY, which the READMEs of the downloads say) is not the bundle's: a bundle is a public file, and says where DiaCraft is.
-    let out = make("linux", "v0.9.9", &dir.path().join("out"), &dir.path().join("bin"), None, &[("DIACRAFT_REPOSITORY", "someone/private-copy")]);
+    // The repository the build ran in (RDRAWCRAFT_REPOSITORY, which the READMEs of the downloads say) is not the bundle's: a bundle is a public file, and says where RDrawCraft is.
+    let out = make("linux", "v0.9.9", &dir.path().join("out"), &dir.path().join("bin"), None, &[("RDRAWCRAFT_REPOSITORY", "someone/private-copy")]);
     assert!(out.status.success(), "{}", say(&out));
-    let text = text_of(&dir.path().join("out/diacraft-mcp-0.9.9-linux-x86_64.mcpb"), "manifest.json");
+    let text = text_of(&dir.path().join("out/rdrawcraft-mcp-0.9.9-linux-x86_64.mcpb"), "manifest.json");
     assert!(!text.contains('@'), "a word is left unfilled: {text}");
     let manifest: Value = serde_json::from_str(&text).unwrap();
     assert_eq!(manifest["manifest_version"], "0.3");
-    assert_eq!(manifest["name"], "diacraft");
+    assert_eq!(manifest["name"], "rdrawcraft");
     assert_eq!(manifest["version"], "0.9.9");
     assert_eq!(manifest["server"]["type"], "binary");
-    assert_eq!(manifest["server"]["entry_point"], "server/diacraft-cli");
-    assert_eq!(manifest["server"]["mcp_config"]["command"], "${__dirname}/server/diacraft-cli");
+    assert_eq!(manifest["server"]["entry_point"], "server/rdrawcraft-cli");
+    assert_eq!(manifest["server"]["mcp_config"]["command"], "${__dirname}/server/rdrawcraft-cli");
     assert_eq!(manifest["server"]["mcp_config"]["args"], serde_json::json!(["mcp"]));
     assert_eq!(manifest["compatibility"]["platforms"], serde_json::json!(["linux"]));
     assert_eq!(manifest["license"], "MIT OR Apache-2.0");
@@ -262,7 +262,7 @@ fn a_bundle_is_not_made_of_what_is_not_a_program_of_the_system_nor_of_a_name_tha
         assert!(!out.status.success() && say(&out).contains(said), "{args:?}: {}", say(&out));
     }
     // The program is not there, the folder is not there, and there are no arguments.
-    std::fs::remove_file(bin.join("diacraft-cli")).unwrap();
+    std::fs::remove_file(bin.join("rdrawcraft-cli")).unwrap();
     let out = make("linux", "dev-test", &out_dir, &bin, None, &[]);
     assert!(!out.status.success() && say(&out).contains("missing binary"), "{}", say(&out));
     let out = make("linux", "dev-test", &out_dir, &dir.path().join("none"), None, &[]);
@@ -384,23 +384,23 @@ const SIX: [&str; 6] = ["command_list", "command_run", "command_batch", "doc_ins
 /// A shell script that answers as the command line does: `--version`, and `mcp` on its standard input.
 fn stand_in(version: &str, initialize: &str, tools: &str) -> String {
     format!(
-        "#!/bin/sh\ncase \"$1\" in\n--version) echo 'diacraft-cli {version}' ;;\nmcp)\n  while read -r line; do\n    case \"$line\" in\n      *'\"initialize\"'*) echo '{initialize}' ;;\n      *'\"tools/list\"'*) echo '{tools}' ;;\n    esac\n  done ;;\nesac\n"
+        "#!/bin/sh\ncase \"$1\" in\n--version) echo 'rdrawcraft-cli {version}' ;;\nmcp)\n  while read -r line; do\n    case \"$line\" in\n      *'\"initialize\"'*) echo '{initialize}' ;;\n      *'\"tools/list\"'*) echo '{tools}' ;;\n    esac\n  done ;;\nesac\n"
     )
 }
 
-const INITIALIZE: &str = "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":{\"capabilities\":{\"tools\":{\"listChanged\":false}},\"instructions\":\"i\",\"protocolVersion\":\"2024-11-05\",\"serverInfo\":{\"name\":\"diacraft\",\"version\":\"0.0.0\"}}}";
+const INITIALIZE: &str = "{\"id\":1,\"jsonrpc\":\"2.0\",\"result\":{\"capabilities\":{\"tools\":{\"listChanged\":false}},\"instructions\":\"i\",\"protocolVersion\":\"2024-11-05\",\"serverInfo\":{\"name\":\"rdrawcraft\",\"version\":\"0.0.0\"}}}";
 
 /// A Linux bundle made by the script, with `files` changed after it: (path in the bundle, Some(text) to write it as a program, None to remove it). Returns the bundle's path.
 fn bundle_with(dir: &TempDir, program: &str, changes: &[(&str, Option<&str>)]) -> PathBuf {
     program_for_make(dir);
     let out = make("linux", "dev-test", &dir.path().join("out"), &dir.path().join("bin"), None, &[]);
     assert!(out.status.success(), "{}", say(&out));
-    let bundle = dir.path().join("out/diacraft-mcp-dev-test-linux-x86_64.mcpb");
+    let bundle = dir.path().join("out/rdrawcraft-mcp-dev-test-linux-x86_64.mcpb");
     let folder = dir.path().join("unpacked");
     let unzip = Command::new("unzip").arg("-q").arg(&bundle).arg("-d").arg(&folder).output().unwrap();
     assert!(unzip.status.success(), "{}", say(&unzip));
-    std::fs::write(folder.join("server/diacraft-cli"), program).unwrap();
-    std::fs::set_permissions(folder.join("server/diacraft-cli"), std::fs::Permissions::from_mode(0o755)).unwrap();
+    std::fs::write(folder.join("server/rdrawcraft-cli"), program).unwrap();
+    std::fs::set_permissions(folder.join("server/rdrawcraft-cli"), std::fs::Permissions::from_mode(0o755)).unwrap();
     for (path, content) in changes {
         match content {
             Some(text) => std::fs::write(folder.join(path), text).unwrap(),
@@ -514,7 +514,7 @@ fn the_check_runs_the_program_with_the_prefix_it_is_given() {
     assert!(out.status.success(), "{}", say(&out));
     let log = std::fs::read_to_string(dir.path().join("prefix.log")).unwrap();
     assert!(
-        log.lines().any(|l| l.ends_with("server/diacraft-cli --version")) && log.lines().any(|l| l.ends_with("server/diacraft-cli mcp")),
+        log.lines().any(|l| l.ends_with("server/rdrawcraft-cli --version")) && log.lines().any(|l| l.ends_with("server/rdrawcraft-cli mcp")),
         "{log}"
     );
 }

@@ -25,7 +25,7 @@ fn known() -> Known {
 }
 
 fn site() -> SiteInfo {
-    SiteInfo { domain: "https://diacraft.dev".into(), app_url: "https://diacraft.app".into(), repository: "intergrado/diacraft".into() }
+    SiteInfo { domain: "https://diacraft.dev".into(), app_url: "https://diacraft.app".into(), repository: "Treboroliver/rdrawcraft".into() }
 }
 
 /// A topic file: its header (not published) and body.
@@ -48,7 +48,7 @@ fn clean() -> TempDir {
     dir.write("help/published.txt", "# published\nalpha\n");
     dir.write(
         "site/site.json",
-        "{\"domain\":\"https://diacraft.dev\",\"app_url\":\"https://diacraft.app\",\"repository\":\"intergrado/diacraft\"}\n",
+        "{\"domain\":\"https://diacraft.dev\",\"app_url\":\"https://diacraft.app\",\"repository\":\"Treboroliver/rdrawcraft\"}\n",
     );
     dir
 }
@@ -230,7 +230,7 @@ fn the_product_name_is_refused_in_a_body_and_allowed_in_the_site_only_fields() {
     let (v, term) = (product(), DENY[1]);
     let dir = clean();
     let description = format!(
-        "A guide to opening {v} drawings in DiaCraft: what opens, what is kept on a save, and where to look when something is missing from a drawing."
+        "A guide to opening {v} drawings in RDrawCraft: what opens, what is kept on a save, and where to look when something is missing from a drawing."
     );
     assert!((140..=160).contains(&description.chars().count()), "{}", description.chars().count());
     let bare = format!(

@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use diacraft_doc::{CellClass, CellName, Family, ValueKind, cell_info, listed_cells, section_class};
+use rdrawcraft_doc::{CellClass, CellName, Family, ValueKind, cell_info, listed_cells, section_class};
 
 fn class_of(section: Option<&str>, name: &str) -> CellClass {
     cell_info(section, name).class
@@ -242,7 +242,7 @@ fn every_listed_cell_name_is_one_the_catalogue_shares() {
 
 #[test]
 fn a_direct_cell_is_found_by_its_name_in_any_letter_case() {
-    use diacraft_doc::direct_cell_spelling;
+    use rdrawcraft_doc::direct_cell_spelling;
     // The spelling the table lists, whatever the case asked for, and the exact name as it is.
     for (asked, listed) in [
         ("Width", "Width"),
@@ -268,7 +268,7 @@ fn no_two_direct_cells_differ_only_by_case_so_a_name_in_another_case_is_one_cell
     for (section, name, _) in listed_cells() {
         if section.is_none() {
             assert!(seen.insert(name.to_ascii_lowercase()), "{name} and another listed cell differ only by case");
-            assert_eq!(diacraft_doc::direct_cell_spelling(&name.to_ascii_uppercase()), Some(name), "{name}");
+            assert_eq!(rdrawcraft_doc::direct_cell_spelling(&name.to_ascii_uppercase()), Some(name), "{name}");
         }
     }
     assert!(seen.len() > 100);

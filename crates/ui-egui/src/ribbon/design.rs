@@ -1,7 +1,7 @@
 //! The Design tab's own controls: the Themes and Variants galleries, and what the Layout group's Connectors menu shows and sends.
 //!
 //! **Themes and variants.** The galleries are filled from `theme.list` (the engine's catalogue and what the page on view has), read once for each
-//! revision of the drawing, each page and each selection ([`DiacraftApp::refresh_design_view`]). A tile is drawn here from the theme's own colours (the
+//! revision of the drawing, each page and each selection ([`RdrawcraftApp::refresh_design_view`]). A tile is drawn here from the theme's own colours (the
 //! ground, the ink, six accents), so no picture of another application is copied. A press on a tile sends `theme.apply` (a right click offers the
 //! current page and all pages) and a press on a variant sends `theme.variant`. Both name the page on view.
 //!
@@ -19,15 +19,15 @@
 
 use std::sync::Arc;
 
-use diacraft_engine::draw::{StyleChoice, line_jump_settings, page_style, placements};
-use diacraft_engine::formatting::Rgb;
-use diacraft_engine::theme::PreviewRequest;
+use rdrawcraft_engine::draw::{StyleChoice, line_jump_settings, page_style, placements};
+use rdrawcraft_engine::formatting::Rgb;
+use rdrawcraft_engine::theme::PreviewRequest;
 use egui::{Align2, CornerRadius, Painter, Rect, Response, RichText, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 use serde_json::{Value, json};
 
 use super::controls::{Cx, chosen};
 use super::spec::{Body, Ctl, Mark};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::format::MAX_LOOKED_AT;
 use crate::theme::{self, Tokens, size};
 use crate::widgets::{self, label_colour, paint_button_bg};
@@ -132,7 +132,7 @@ fn style_word(choice: StyleChoice) -> &'static str {
     }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Reads what the Design tab shows of the page on view, if the drawing, the page or the selection has changed since it was read. Called before the
     /// ribbon is drawn, and only while the Design tab is open.
     pub(crate) fn refresh_design_view(&mut self) {
@@ -182,7 +182,7 @@ impl DiacraftApp {
     /// Why Variants cannot be used now: the page on view has no theme, and a variant is a variant of one (`theme.variant` would refuse).
     pub(crate) fn variant_refusal(&self) -> Option<String> {
         let (doc, page) = (self.session.document()?, self.page_on_view()?);
-        let themed = diacraft_engine::theme::selection_of(doc, page).is_some_and(|s| s.is_themed());
+        let themed = rdrawcraft_engine::theme::selection_of(doc, page).is_some_and(|s| s.is_themed());
         (!themed).then(|| "the page has no theme: apply one first".to_owned())
     }
 
@@ -264,7 +264,7 @@ impl DiacraftApp {
 
 /// What the page shows while the tile of theme `id` is under the pointer: the theme with its first variant, and **nothing** when the page has that theme and variant already (a press
 /// would change nothing, and the preview would be the page).
-fn theme_preview_of(app: &DiacraftApp, id: &str) -> Option<PreviewRequest> {
+fn theme_preview_of(app: &RdrawcraftApp, id: &str) -> Option<PreviewRequest> {
     let d = &app.ui.design;
     (!(d.page_theme == id && d.colours == 0 && d.styles == 0)).then(|| PreviewRequest::Theme { id: id.to_owned(), variant: 0 })
 }
@@ -287,7 +287,7 @@ struct Tile<'a> {
 
 /// Draws `tile` in `rect`, senses a press on it, and says whether it was pressed. The colours are the theme's own (document colours); the outline,
 /// hover and quiet colours are tokens.
-fn draw_tile(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, rect: Rect, tile: &Tile<'_>) -> Response {
+fn draw_tile(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx, rect: Rect, tile: &Tile<'_>) -> Response {
     let id = ui.scope_id().with(("design.tile", &tile.element));
     let resp = ui.interact(rect, id, if tile.enabled { Sense::click() } else { Sense::hover() });
     widgets::name_toggle(&resp, tile.enabled, tile.current, tile.label);
@@ -338,7 +338,7 @@ fn paint_tile(painter: &Painter, rect: Rect, tile: &Tile<'_>, t: &Tokens, resp: 
 }
 
 /// The rows a right click on a theme offers: the current page and all pages.
-fn apply_menu(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, id: &str) {
+fn apply_menu(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx, id: &str) {
     ui.set_min_width(150.0);
     let enabled = app.command_enabled("theme.apply").is_ok();
     for (element, label, all) in [("menu.theme.apply_page", "Apply to Current Page", false), ("menu.theme.apply_all", "Apply to All Pages", true)] {
@@ -364,7 +364,7 @@ fn apply_menu(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, id: &str) {
 
 /// The tiles in the strip of the Themes or the Variants gallery, inside `area`. A press on a theme applies it to the page, and a press on a variant
 /// picks it; the arrow at the strip's end (drawn by the caller) opens the whole gallery.
-pub(super) fn strip(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl, area: Rect, compact: bool) {
+pub(super) fn strip(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl, area: Rect, compact: bool) {
     let n = strip_tiles(ctl.body, compact);
     let size = vec2(STRIP_TILE_W, area.height() - 8.0);
     let rect = |i: usize| Rect::from_min_size(pos2(area.left() + 4.0 + i as f32 * STRIP_STEP, area.top() + 4.0), size);
@@ -410,7 +410,7 @@ pub(super) fn strip(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl, area:
 
 /// What a press and a right click on a theme's tile do. A right click on a tile of the strip opens a context menu; in the Themes menu it picks the tile,
 /// and its rows show under the tiles (`DesignState::picked`).
-fn theme_press(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, resp: &Response, id: &str, in_menu: bool) {
+fn theme_press(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx, resp: &Response, id: &str, in_menu: bool) {
     if resp.clicked() {
         app.apply_theme(ui.ctx(), id, false);
         if in_menu {
@@ -428,7 +428,7 @@ fn theme_press(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, resp: &Response, id: 
 
 /// The tile of variant `place` of the theme the page has (the page's own colours in the Variants strip), or `None` when the list does not hold it. Quiet
 /// when the page has no theme.
-fn variant_tile<'a>(app: &DiacraftApp, themes: &'a [ThemeTile], names: &'a [String], place: usize, element: String) -> Option<Tile<'a>> {
+fn variant_tile<'a>(app: &RdrawcraftApp, themes: &'a [ThemeTile], names: &'a [String], place: usize, element: String) -> Option<Tile<'a>> {
     let held = themes.iter().find(|t| t.id == app.ui.design.page_theme);
     let enabled = held.is_some() && app.command_enabled("theme.variant").is_ok();
     // With no theme there is nothing to vary: the first theme's look stands in, drawn quiet.
@@ -453,7 +453,7 @@ fn variant_tile<'a>(app: &DiacraftApp, themes: &'a [ThemeTile], names: &'a [Stri
 // ---- the menus -------------------------------------------------------------------------------------------------------------------------------
 
 /// A tile with its caption under it, in the gallery's menu: the rectangle of the tile and what was pressed.
-fn captioned(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, spec: &Tile<'_>) -> Response {
+fn captioned(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx, spec: &Tile<'_>) -> Response {
     let (cell, _) = ui.allocate_exact_size(vec2(MENU_TILE.x, MENU_TILE.y + CAPTION_H), Sense::hover());
     let resp = draw_tile(app, ui, cx, Rect::from_min_size(cell.min, MENU_TILE), spec);
     let colour = label_colour(&cx.t, spec.enabled);
@@ -469,7 +469,7 @@ fn captioned(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, spec: &Tile<'_>) -> Res
 }
 
 /// The inside of the Themes or the Variants menu above its fixed rows: the tiles of the whole gallery.
-pub(super) fn gallery_menu(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl) {
+pub(super) fn gallery_menu(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl) {
     match ctl.body {
         Body::Themes => {
             let (themes, enabled) = (app.ui.design.themes.clone(), app.command_enabled("theme.apply").is_ok());
@@ -527,7 +527,7 @@ pub(super) fn gallery_menu(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl
 
 /// The inside of the Colors menu above its fixed rows: the four colour variants of the page's theme, each as a row of its six colours and its name.
 /// A press sets the colours' variant and leaves the styles as they are (`theme.variant` with `colors`).
-pub(super) fn colour_rows(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx) {
+pub(super) fn colour_rows(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx) {
     let (themes, names) = (app.ui.design.themes.clone(), app.ui.design.variant_names.clone());
     let held = themes.iter().find(|t| t.id == app.ui.design.page_theme);
     let enabled = held.is_some() && app.command_enabled("theme.variant").is_ok();

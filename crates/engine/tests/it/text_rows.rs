@@ -1,25 +1,25 @@
-//! **A text row past the first is whole in every VSDX file DiaCraft saves**.
+//! **A text row past the first is whole in every VSDX file RDrawCraft saves**.
 //!
 //! A style holds row 0 alone, so a reader of a VSDX file takes a cell that a `Character` or `Paragraph` row of `IX` 1 or more lacks from the master's row of that `IX` and from nowhere else, and reads
-//! the default of the cell's kind, 0, where there is none. The reference application, opening files DiaCraft wrote, drew the title line of every org chart position as letters piled on one another:
+//! the default of the cell's kind, 0, where there is none. The reference application, opening files RDrawCraft wrote, drew the title line of every org chart position as letters piled on one another:
 //! the master's `Character` row `IX` 1 held `Size` and `Style` alone, so its `FontScale` read 0 (letters of no width) and its `Font` read 0. The text of a language sample and of drawings converted
 //! from an `.odg` did the same, for the same reason: a row past the first that the writer of the run or the `.odg` reader made with some of its cells.
 //!
-//! * **The vectors**: the title row of each org chart position holds the 12 cells of its section in `diacraft_doc::root_text::row_cells`, with the title's size and weight and the values the
+//! * **The vectors**: the title row of each org chart position holds the 12 cells of its section in `rdrawcraft_doc::root_text::row_cells`, with the title's size and weight and the values the
 //!   renderer assumes; the runs of a language sample (a face, a size, a bold run, an italic run, a language) in a file whose root states nothing; the runs and paragraphs of an `.odg` saved as VSDX.
 //! * **The sweeps**: every master of the built-in stencils with text, and text formatted by `text.format` with each property, hold no row past the first that lacks a cell, and no cell out of the
 //!   range its specification gives; every marker names a row a reader finds.
-//! * **The routes**: a new drawing (the model writer), a file a drawing was read from (the splice), a `.diacraft` file of an older build, an `.odg`; and a save of each with no edit is the same bytes.
+//! * **The routes**: a new drawing (the model writer), a file a drawing was read from (the splice), a `.rdrawcraft` file of an older build, an `.odg`; and a save of each with no edit is the same bytes.
 
 use std::collections::BTreeMap;
 
-use diacraft_container::xml::{self, El};
-use diacraft_doc::root_text::{RootCell, row_cells};
-use diacraft_engine::Session;
-use diacraft_engine::stencil::all_masters;
+use rdrawcraft_container::xml::{self, El};
+use rdrawcraft_doc::root_text::{RootCell, row_cells};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::stencil::all_masters;
 use serde_json::{Value, json};
 
-use diacraft_testkit::package::{MasterSpec, PageSpec, ROOT_STYLE, VsdxBuilder};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, ROOT_STYLE, VsdxBuilder};
 
 use crate::edit::id_of;
 use crate::native_common::{Dir, opened, pinned};
@@ -87,7 +87,7 @@ struct Saved {
 
 impl Saved {
     fn read(bytes: &[u8]) -> Saved {
-        let pkg = diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).unwrap();
+        let pkg = rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).unwrap();
         let masters = master_parts(&pkg);
         let mut shapes = Vec::new();
         let names: Vec<String> = pkg
@@ -123,7 +123,7 @@ impl Saved {
 }
 
 /// The part of each master of a package, by the master's `ID`.
-fn master_parts(pkg: &diacraft_opc::Package) -> BTreeMap<String, String> {
+fn master_parts(pkg: &rdrawcraft_opc::Package) -> BTreeMap<String, String> {
     let (Some(index), Some(rels)) = (pkg.part(MASTERS_INDEX), pkg.part(MASTERS_RELS)) else {
         return BTreeMap::new();
     };
@@ -522,11 +522,11 @@ fn older_vsdx() -> Vec<u8> {
 
 /// The bytes of one part of a package.
 fn part(bytes: &[u8], name: &str) -> Vec<u8> {
-    diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).unwrap().part(name).unwrap_or_else(|| panic!("no part {name}")).to_vec()
+    rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).unwrap().part(name).unwrap_or_else(|| panic!("no part {name}")).to_vec()
 }
 
 /// **A file an older build wrote, saved with no edit, keeps its page and its master as they were, byte for byte**: what the file holds is the file's, and a save gives its rows nothing where
-/// nothing was edited (a save into a file another session wrote names DiaCraft in its properties, which is not the rows' concern).
+/// nothing was edited (a save into a file another session wrote names RDrawCraft in its properties, which is not the rows' concern).
 #[test]
 fn an_older_file_saved_with_no_edit_keeps_its_page_and_master_parts_byte_for_byte() {
     let dir = Dir::new();
@@ -541,16 +541,16 @@ fn an_older_file_saved_with_no_edit_keeps_its_page_and_master_parts_byte_for_byt
     assert_eq!(lacking(&Saved::read(&saved)), lacking(&Saved::read(&bytes)), "and keeps them as they were");
 }
 
-/// **A `.diacraft` drawing of an older build, saved as VSDX** (the model writer): the copy it is given has the rows made whole, the master's title row and the text box's second run and paragraph;
+/// **A `.rdrawcraft` drawing of an older build, saved as VSDX** (the model writer): the copy it is given has the rows made whole, the master's title row and the text box's second run and paragraph;
 /// the drawing becomes what the file reads as, and a save into it with no edit is the same bytes.
 #[test]
-fn an_older_drawing_saved_from_diacraft_as_vsdx_has_its_rows_made_whole() {
+fn an_older_drawing_saved_from_rdrawcraft_as_vsdx_has_its_rows_made_whole() {
     let dir = Dir::new();
     let mut s = opened(&dir.write("old.vsdx", &older_vsdx()));
-    saved_as(&mut s, &dir, "old.diacraft");
-    let mut read = opened(&dir.path("old.diacraft"));
+    saved_as(&mut s, &dir, "old.rdrawcraft");
+    let mut read = opened(&dir.path("old.rdrawcraft"));
     let saved = Saved::read(&saved_as(&mut read, &dir, "new.vsdx"));
-    sound(&saved, "an older drawing from .diacraft");
+    sound(&saved, "an older drawing from .rdrawcraft");
     let title = saved.master_of(saved.page_shape(1)).and_then(|m| m.row("Character", 1)).expect("the title row");
     assert_eq!(title.cells, title_row());
     let text = saved.page_shape(2);
@@ -569,13 +569,13 @@ fn an_older_drawing_saved_from_diacraft_as_vsdx_has_its_rows_made_whole() {
 
 /// The drawing the person has is not changed by the save: the rows are given to the copy the writer writes (and the drawing takes them by becoming what the file reads as).
 #[test]
-fn an_older_drawing_saved_as_diacraft_keeps_its_rows_as_they_were() {
+fn an_older_drawing_saved_as_rdrawcraft_keeps_its_rows_as_they_were() {
     let dir = Dir::new();
     let mut s = opened(&dir.write("old.vsdx", &older_vsdx()));
-    saved_as(&mut s, &dir, "old.diacraft");
-    let mut read = opened(&dir.path("old.diacraft"));
+    saved_as(&mut s, &dir, "old.rdrawcraft");
+    let mut read = opened(&dir.path("old.rdrawcraft"));
     let before = run(&mut read, "sheet.cell", json!({"id": 2, "page": 1, "cell": "Char.FontScale[2]"}));
-    assert_eq!(before["origin"], json!("default"), "the .diacraft file holds the row as the older build made it: {before}");
+    assert_eq!(before["origin"], json!("default"), "the .rdrawcraft file holds the row as the older build made it: {before}");
 }
 
 // ------------------------------------------------------------------------------------------------------------------------- the sweeps
@@ -659,7 +659,7 @@ fn format_each(s: &mut Session) -> usize {
 }
 
 /// **Text formatted by `text.format` with each property**, in a new drawing and in a file whose root states nothing: every row the split makes past the first is whole and in range, by the model
-/// writer, by the splice and after a trip through `.diacraft`, and the drawing saved as an `.odg` is saved.
+/// writer, by the splice and after a trip through `.rdrawcraft`, and the drawing saved as an `.odg` is saved.
 #[test]
 fn text_formatted_with_each_property_has_whole_rows_past_the_first_and_cells_in_range() {
     let dir = Dir::new();
@@ -674,10 +674,10 @@ fn text_formatted_with_each_property_has_whole_rows_past_the_first_and_cells_in_
     format_each(&mut read);
     run(&mut read, "file.save", json!({}));
     sound(&Saved::read(&dir.read("bare.vsdx")), "a file whose root states nothing");
-    // The drawing as a `.diacraft` file, saved as VSDX: the model writer of a drawing that came from a file.
-    saved_as(&mut read, &dir, "bare.diacraft");
-    let mut again = opened(&dir.path("bare.diacraft"));
-    sound(&Saved::read(&saved_as(&mut again, &dir, "again.vsdx")), "a .diacraft trip");
+    // The drawing as a `.rdrawcraft` file, saved as VSDX: the model writer of a drawing that came from a file.
+    saved_as(&mut read, &dir, "bare.rdrawcraft");
+    let mut again = opened(&dir.path("bare.rdrawcraft"));
+    sound(&Saved::read(&saved_as(&mut again, &dir, "again.vsdx")), "a .rdrawcraft trip");
 }
 
 /// **A file saved after the fix and read again, saved with no edit, is the same bytes** (the org chart and the language sample).
@@ -695,7 +695,7 @@ fn a_file_with_whole_rows_read_and_saved_with_no_edit_is_the_same_bytes() {
 
 // ------------------------------------------------------------------------------------------------------------------------- whose rows they are
 
-/// A root style as DiaCraft made it before it stated the text cells (`diacraft_doc::root_text::is_an_earlier_root`): `No Style`, no `Paragraph` section, and a `Character` row 0 of a size and a colour.
+/// A root style as RDrawCraft made it before it stated the text cells (`rdrawcraft_doc::root_text::is_an_earlier_root`): `No Style`, no `Paragraph` section, and a `Character` row 0 of a size and a colour.
 const EARLIER_ROOT: &str = concat!(
     r#"<StyleSheet ID="0" NameU="No Style" Name="No Style"><Cell N="EnableFillProps" V="1"/><Cell N="EnableLineProps" V="1"/><Cell N="EnableTextProps" V="1"/>"#,
     r#"<Section N="Character"><Row IX="0"><Cell N="Size" V="0.1666666666666667"/><Cell N="Color" V="0"/></Row></Section></StyleSheet>"#
@@ -734,9 +734,9 @@ fn row_of(saved: &Saved, id: u32, section: &str, ix: u32) -> Vec<(String, Option
     row.cells.iter().map(|(name, held)| (name.clone(), held.v.clone())).collect()
 }
 
-/// **G2, the vector**: a VSDX file of another program's, converted to `.diacraft` and that to VSDX, holds the rows it held: row `IX` 1 keeps its size and its style, and no cell is made up for it
+/// **G2, the vector**: a VSDX file of another program's, converted to `.rdrawcraft` and that to VSDX, holds the rows it held: row `IX` 1 keeps its size and its style, and no cell is made up for it
 /// (the splice writes the same). A reader of the file takes a cell its row lacks from the master's row of the same `IX` and from nowhere else: it is the file's own to say, and a save through
-/// `.diacraft` does not say it for the program that wrote it.
+/// `.rdrawcraft` does not say it for the program that wrote it.
 #[test]
 fn a_vsdx_files_own_rows_are_written_as_read_on_every_route() {
     for (what, root) in [("a root that states nothing", ROOT_STYLE), ("the root of another program", FOREIGN_ROOT)] {
@@ -749,13 +749,13 @@ fn a_vsdx_files_own_rows_are_written_as_read_on_every_route() {
         run(&mut spliced, "file.save", json!({}));
         let saved = Saved::read(&dir.read("spliced.vsdx"));
         assert_eq!(row_of(&saved, 1, "Character", 1), want_char, "{what}: the splice");
-        // A copy by the model writer (Save As to another VSDX), and the same through a `.diacraft` file.
+        // A copy by the model writer (Save As to another VSDX), and the same through a `.rdrawcraft` file.
         let mut copy = opened(&dir.write("source.vsdx", &source));
         let copied = Saved::read(&saved_as(&mut copy, &dir, "copy.vsdx"));
-        saved_as(&mut copy, &dir, "source.diacraft");
-        let mut native = opened(&dir.path("source.diacraft"));
+        saved_as(&mut copy, &dir, "source.rdrawcraft");
+        let mut native = opened(&dir.path("source.rdrawcraft"));
         let through = Saved::read(&saved_as(&mut native, &dir, "through.vsdx"));
-        for (route, saved) in [("a copy", &copied), ("through .diacraft", &through)] {
+        for (route, saved) in [("a copy", &copied), ("through .rdrawcraft", &through)] {
             assert_eq!(row_of(saved, 1, "Character", 1), want_char, "{what}: {route}, the title row");
             assert_eq!(row_of(saved, 1, "Paragraph", 1), want_para, "{what}: {route}, the second paragraph");
             assert_eq!(row_of(saved, 1, "Character", 0).len(), row_cells("Character").count() + 1, "{what}: {route}, row 0 as it was");
@@ -772,23 +772,23 @@ fn a_vsdx_files_own_rows_are_written_as_read_on_every_route() {
     }
 }
 
-/// The root of another program: the whole of the cells DiaCraft's own states, and a face, a language and a colour table row besides, as every root of a program's files does.
+/// The root of another program: the whole of the cells RDrawCraft's own states, and a face, a language and a colour table row besides, as every root of a program's files does.
 const FOREIGN_ROOT: &str = concat!(
     r#"<StyleSheet ID="0" NameU="No Style" Name="No Style"><Cell N="EnableFillProps" V="1"/><Cell N="EnableLineProps" V="1"/><Cell N="EnableTextProps" V="1"/>"#,
     r#"<Section N="Character"><Row IX="0"><Cell N="Font" V="0"/><Cell N="Color" V="0"/><Cell N="Style" V="0"/><Cell N="Size" V="0.1666666666666667"/></Row></Section>"#,
     r#"<Section N="Paragraph"><Row IX="0"><Cell N="HorzAlign" V="1"/><Cell N="SpLine" V="-1.2"/></Row></Section></StyleSheet>"#
 );
 
-/// A drawing **as an older build saved it** has the root that build made, which no other program's file holds (`is_an_earlier_root`), so its rows are DiaCraft's to state through the model writer.
+/// A drawing **as an older build saved it** has the root that build made, which no other program's file holds (`is_an_earlier_root`), so its rows are RDrawCraft's to state through the model writer.
 #[test]
-fn the_rows_of_a_file_with_the_root_of_an_older_build_are_made_whole_through_diacraft() {
+fn the_rows_of_a_file_with_the_root_of_an_older_build_are_made_whole_through_rdrawcraft() {
     let dir = Dir::new();
     let source = foreign_vsdx(EARLIER_ROOT);
     let mut s = opened(&dir.write("old.vsdx", &source));
-    saved_as(&mut s, &dir, "old.diacraft");
-    let mut native = opened(&dir.path("old.diacraft"));
+    saved_as(&mut s, &dir, "old.rdrawcraft");
+    let mut native = opened(&dir.path("old.rdrawcraft"));
     let saved = Saved::read(&saved_as(&mut native, &dir, "new.vsdx"));
-    sound(&saved, "an older build's file through .diacraft");
+    sound(&saved, "an older build's file through .rdrawcraft");
     let row = row_of(&saved, 1, "Character", 1);
     assert_eq!(row.len(), row_cells("Character").count(), "the row is whole: {row:?}");
     assert!(row.iter().any(|(n, v)| n == "Size" && v.as_deref() == Some("0.25")), "{row:?}");
@@ -1000,15 +1000,15 @@ fn an_odgs_text_says_the_same_after_a_trip_through_vsdx_as_when_saved_directly()
         assert_eq!(kept, back, "the paragraph {:?}", kept.text);
     }
     assert_eq!(a.len(), b.len());
-    // The same through a `.diacraft` file between the two.
+    // The same through a `.rdrawcraft` file between the two.
     let mut native = opened(&dir.write("src3.fodg", flat_rich().as_bytes()));
-    saved_as(&mut native, &dir, "rich.diacraft");
-    let mut from_native = opened(&dir.path("rich.diacraft"));
+    saved_as(&mut native, &dir, "rich.rdrawcraft");
+    let mut from_native = opened(&dir.path("rich.rdrawcraft"));
     saved_as(&mut from_native, &dir, "mid2.vsdx");
     let mut again = opened(&dir.path("mid2.vsdx"));
     let via = said_by(&crate::odg_build::part_of(&saved_as(&mut again, &dir, "back2.odg"), "content.xml"));
     for (kept, back) in a.iter().zip(&via) {
-        assert_eq!(kept, back, "through .diacraft, the paragraph {:?}", kept.text);
+        assert_eq!(kept, back, "through .rdrawcraft, the paragraph {:?}", kept.text);
     }
 }
 

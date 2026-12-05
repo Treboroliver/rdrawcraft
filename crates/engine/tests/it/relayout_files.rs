@@ -1,13 +1,13 @@
 //! What a layout leaves in a saved file. The page's layout cells (`PlaceStyle`, `AvenueSizeX`, `AvenueSizeY`, `ResizePage`, ...) and the shapes' places are the
-//! model and ride in every format; the Page Breaks box is DiaCraft's own data (`page_breaks`), as the AutoConnect box is, and the drawing window's
-//! `ShowPageBreaks` in a VSDX file, read and written back as the grid and the rulers are. Each is checked in `.diacraft`, VSDX (the model writer and a save into the file) and
+//! model and ride in every format; the Page Breaks box is RDrawCraft's own data (`page_breaks`), as the AutoConnect box is, and the drawing window's
+//! `ShowPageBreaks` in a VSDX file, read and written back as the grid and the rulers are. Each is checked in `.rdrawcraft`, VSDX (the model writer and a save into the file) and
 //! `.odg` (the model writer and a save into the file), by reading it back.
 
 use std::collections::BTreeMap;
 
-use diacraft_engine::Session;
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::package::{PageSpec, Pkg, VsdxBuilder};
+use rdrawcraft_engine::Session;
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::package::{PageSpec, Pkg, VsdxBuilder};
 use serde_json::{Value, json};
 
 use crate::native_common::{Dir, PINNED};
@@ -51,16 +51,16 @@ fn facts(s: &mut Session) -> Value {
 }
 
 #[test]
-fn the_choice_and_the_box_are_kept_by_a_diacraft_save() {
+fn the_choice_and_the_box_are_kept_by_a_rdrawcraft_save() {
     let dir = Dir::new();
     let mut s = laid_out();
     let want = facts(&mut s);
     assert_eq!(want["layout"]["place_style"], 16, "{want}");
     assert_eq!(want["page_breaks"], true);
-    let path = dir.path("laid.diacraft");
+    let path = dir.path("laid.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": path }));
     let mut back = opened(&path);
-    assert_eq!(facts(&mut back), want, ".diacraft");
+    assert_eq!(facts(&mut back), want, ".rdrawcraft");
 }
 
 #[test]
@@ -100,8 +100,8 @@ fn and_by_an_odg_written_from_the_model_and_a_save_into_an_odg_file() {
 
 #[test]
 fn a_flat_odg_keeps_the_page_breaks_box_and_refuses_in_words_a_layout_it_cannot_write() {
-    // DiaCraft's own data rides in a flat drawing too, so the box is kept. The layout's own cells are a change of the page's fields, which a save into a flat file refuses in words
-    // (`edit.undo`, or Save As to `.diacraft`, gets round it): never silently.
+    // RDrawCraft's own data rides in a flat drawing too, so the box is kept. The layout's own cells are a change of the page's fields, which a save into a flat file refuses in words
+    // (`edit.undo`, or Save As to `.rdrawcraft`, gets round it): never silently.
     let dir = Dir::new();
     let path = dir.write("flat.fodg", &Drawing::new().page(&rect("R", (1.0, 1.0, 2.0, 1.0), "")).flat_bytes());
     let mut s = opened(&path);
@@ -112,7 +112,7 @@ fn a_flat_odg_keeps_the_page_breaks_box_and_refuses_in_words_a_layout_it_cannot_
     run(&mut back, "page.relayout", json!({"style": "circular", "spacing": 0.5}));
     let refused = back.execute("file.save", &json!({})).unwrap_err().to_string();
     assert!(refused.contains("saving does not yet write this change") && refused.contains("Save As"), "{refused}");
-    let native = dir.path("flat-laid.diacraft");
+    let native = dir.path("flat-laid.rdrawcraft");
     run(&mut back, "file.save_as", json!({ "path": native }));
     let mut again = opened(&native);
     assert_eq!(page_cell(again.document().unwrap(), "PlaceStyle"), Some(6.0));
@@ -153,7 +153,7 @@ fn changed(before: &[u8], after: &[u8]) -> Vec<String> {
     names.into_iter().collect()
 }
 
-/// A part's text with its line ends as a part the writer made again has them (the reader takes CR LF as LF, `diacraft_container::xml`).
+/// A part's text with its line ends as a part the writer made again has them (the reader takes CR LF as LF, `rdrawcraft_container::xml`).
 fn lf(text: &str) -> String {
     text.replace("\r\n", "\n")
 }
@@ -163,7 +163,7 @@ fn breaks(s: &mut Session) -> Value {
 }
 
 /// A VSDX file whose drawing window says the page breaks show opens with the box ticked; an unedited save keeps the windows part byte for byte; the box turned off is
-/// written where the file holds it, and nothing else of the part, and no DiaCraft data, is written. (neither read nor wrote the file's own child.)
+/// written where the file holds it, and nothing else of the part, and no RDrawCraft data, is written. (neither read nor wrote the file's own child.)
 #[test]
 fn a_vsdx_files_show_page_breaks_is_read_and_written_back_where_it_is() {
     let dir = Dir::new();
@@ -190,13 +190,13 @@ fn a_vsdx_files_show_page_breaks_is_read_and_written_back_where_it_is() {
     assert_eq!(
         changed(&original, &saved),
         ["/docProps/app.xml", "/docProps/core.xml", "/visio/windows.xml"],
-        "no DiaCraft data: the window holds the box"
+        "no RDrawCraft data: the window holds the box"
     );
     assert_eq!(breaks(&mut opened(&path)), json!({"on": false, "held": false}));
 }
 
 /// A VSDX file whose drawing window holds no `ShowPageBreaks` opens with the box clear, and the box turned on puts the child in at its place in the order (after `ShowGrid`, before
-/// `ShowGuides`); a reopen shows it ticked, and Save As `.diacraft` and `.odg` keep it (the windows part rides in both).
+/// `ShowGuides`); a reopen shows it ticked, and Save As `.rdrawcraft` and `.odg` keep it (the windows part rides in both).
 #[test]
 fn a_vsdx_file_whose_window_lacks_it_gains_show_page_breaks_at_its_place() {
     let dir = Dir::new();
@@ -220,7 +220,7 @@ fn a_vsdx_file_whose_window_lacks_it_gains_show_page_breaks_at_its_place() {
     let mut back = opened(&path);
     assert_eq!(breaks(&mut back), json!({"on": true, "held": true}));
     assert_eq!(run(&mut back, "window.settings", json!({}))["grid"], false, "the grid as the file had it");
-    for name in ["across.diacraft", "across.odg"] {
+    for name in ["across.rdrawcraft", "across.odg"] {
         let to = dir.path(name);
         run(&mut back, "file.save_as", json!({ "path": to }));
         assert_eq!(breaks(&mut opened(&to))["on"], true, "{name}");

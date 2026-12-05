@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use diacraft_ui_egui::theme::Tokens;
+use rdrawcraft_ui_egui::theme::Tokens;
 use egui::Color32;
 
 /// Every `.rs` file under `dir`, with its text.
@@ -122,7 +122,7 @@ fn the_sheets_tokens_read_on_its_ground_in_both_themes() {
     }
 }
 
-/// The close button's hover colour is DiaCraft's own: not the red another craft app uses for it (196, 43, 28), which is also
+/// The close button's hover colour is RDrawCraft's own: not the red another craft app uses for it (196, 43, 28), which is also
 /// the red Windows 11 shows there, nor Windows 10's (232, 17, 35).
 #[test]
 fn the_close_hover_colour_is_not_another_products() {

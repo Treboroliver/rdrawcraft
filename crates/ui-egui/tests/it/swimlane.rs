@@ -10,7 +10,7 @@ use crate::support::{Rest, Window, press, run_command};
 const TAB: &str = "Cross-Functional Flowchart";
 
 fn tabs(w: &Window) -> Vec<String> {
-    diacraft_ui_egui::ribbon::spec::tab_names(w.state().tab_context()).iter().map(|s| (*s).to_owned()).collect()
+    rdrawcraft_ui_egui::ribbon::spec::tab_names(w.state().tab_context()).iter().map(|s| (*s).to_owned()).collect()
 }
 
 fn enabled(w: &Window, name: &str) -> bool {
@@ -163,15 +163,15 @@ fn a_right_click_on_a_lane_has_the_swimlane_row_and_on_other_shapes_it_does_not(
     let lanes = ids(&made["lanes"]);
     select(&mut w, &[lanes[0]]);
     w.rest();
-    let rows: Vec<String> = diacraft_ui_egui::ribbon::spec::LANE_MENU.iter().map(|c| c.id.to_owned()).collect();
+    let rows: Vec<String> = rdrawcraft_ui_egui::ribbon::spec::LANE_MENU.iter().map(|c| c.id.to_owned()).collect();
     assert!(rows.contains(&"CanvasSwimlane".to_owned()));
-    assert!(!diacraft_ui_egui::ribbon::spec::CANVAS_MENU.iter().any(|c| c.id == "CanvasSwimlane"));
+    assert!(!rdrawcraft_ui_egui::ribbon::spec::CANVAS_MENU.iter().any(|c| c.id == "CanvasSwimlane"));
     assert_eq!(w.state().window_state()["swimlane"]["selected"][0]["id"], lanes[0]);
 }
 
 #[test]
 fn every_control_of_the_tab_is_drawn_and_enabled_while_the_page_has_swimlanes_and_the_ribbon_folds_its_groups() {
-    let tab = diacraft_ui_egui::ribbon::spec::tab_by_label(TAB).expect("the tab is in the tables");
+    let tab = rdrawcraft_ui_egui::ribbon::spec::tab_by_label(TAB).expect("the tab is in the tables");
     assert_eq!(tab.groups.iter().map(|g| g.label).collect::<Vec<_>>(), ["Insert", "Arrange", "Design"], "Names the first and the last");
     for width in [480.0_f32, 800.0, 1400.0] {
         let mut w = edit_window([width, 720.0]);

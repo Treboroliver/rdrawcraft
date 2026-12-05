@@ -77,8 +77,8 @@ pub(crate) fn names(dir: &Path) -> Vec<String> {
 }
 
 pub(crate) fn programs(dir: &TempDir, program: &[u8], cli: &[u8], exe: &str) {
-    dir.write_bytes(&format!("bin/diacraft{exe}"), program);
-    dir.write_bytes(&format!("bin/diacraft-cli{exe}"), cli);
+    dir.write_bytes(&format!("bin/rdrawcraft{exe}"), program);
+    dir.write_bytes(&format!("bin/rdrawcraft-cli{exe}"), cli);
 }
 
 /// Writes the script `text` to `rel` under the directory and makes it a program.
@@ -90,7 +90,7 @@ pub(crate) fn write_script(dir: &TempDir, rel: &str, text: &str) {
 /// A command line that writes completions and manual pages as the one of does (`completions SHELL --program NAME`, `man --list`, `man PAGE`), for the tests of the .deb and the
 /// .rpm, which hand it to the script as `EXTRAS_CLI`: the real one is a program of the build that has those commands, and a program here is no program (the start of one) or a copy
 /// of `true`, which the script cannot ask, so that what a test says of the completions does not depend on the machine's CPU or on what it can run. `pages` is what `man --list`
-/// prints, as `printf` reads it (`diacraft-cli\ndiacraft\n`).
+/// prints, as `printf` reads it (`rdrawcraft-cli\nrdrawcraft\n`).
 pub(crate) fn stand_in_cli(dir: &TempDir, pages: &str) -> String {
     write_script(
         dir,
@@ -112,13 +112,13 @@ fn a_linux_download_is_named_for_the_cpu_of_its_programs_and_says_what_it_needs(
         programs(&dir, &elf(machine), &elf(machine), "");
         let out = package("linux", &dir.path().join("out"), &dir.path().join("bin"));
         assert!(out.status.success(), "{arch}: {}", say(&out));
-        let archive = format!("diacraft-dev-test-linux-{in_names}.tar.gz");
+        let archive = format!("rdrawcraft-dev-test-linux-{in_names}.tar.gz");
         assert_eq!(names(&dir.path().join("out")), [archive.as_str()], "the machine of the build is not what names it");
         assert!(String::from_utf8_lossy(&out.stdout).trim_end().ends_with(&archive), "the last line is the archive: {}", say(&out));
         let readme = Command::new("tar")
             .arg("-xzOf")
             .arg(dir.path().join("out").join(&archive))
-            .arg(format!("diacraft-dev-test-linux-{in_names}/README.txt"))
+            .arg(format!("rdrawcraft-dev-test-linux-{in_names}/README.txt"))
             .output()
             .unwrap();
         let readme = String::from_utf8(readme.stdout).unwrap();
@@ -140,25 +140,25 @@ fn a_windows_download_is_named_for_the_cpu_of_its_programs() {
         programs(&dir, &pe(machine), &pe(machine), ".exe");
         let out = package("windows", &dir.path().join("out"), &dir.path().join("bin"));
         assert!(out.status.success(), "{arch}: {}", say(&out));
-        let archive = format!("diacraft-dev-test-windows-{in_names}-portable.zip");
+        let archive = format!("rdrawcraft-dev-test-windows-{in_names}-portable.zip");
         assert_eq!(names(&dir.path().join("out")), [archive.as_str()]);
         assert!(String::from_utf8_lossy(&out.stdout).trim_end().ends_with(&archive), "the last line is the archive: {}", say(&out));
         let listing = Command::new("unzip")
             .arg("-p")
             .arg(dir.path().join("out").join(&archive))
-            .arg(format!("diacraft-dev-test-windows-{in_names}/README.txt"))
+            .arg(format!("rdrawcraft-dev-test-windows-{in_names}/README.txt"))
             .output();
         if let Ok(listing) = listing {
             let readme = String::from_utf8_lossy(&listing.stdout);
             assert!(readme.contains(&format!("for Windows ({arch}: 64-bit {cpu})")), "{arch}: {readme}");
             // The README names the two files of the release as they are named there.
-            assert!(readme.contains(&format!("diacraft-dev-test-windows-{in_names}-portable.zip")) && !readme.contains('@'), "{arch}: {readme}");
-            assert!(readme.contains(&format!("diacraft-dev-test-windows-{in_names}.msi")), "{arch}: {readme}");
+            assert!(readme.contains(&format!("rdrawcraft-dev-test-windows-{in_names}-portable.zip")) && !readme.contains('@'), "{arch}: {readme}");
+            assert!(readme.contains(&format!("rdrawcraft-dev-test-windows-{in_names}.msi")), "{arch}: {readme}");
         }
     }
 }
 
-/// What the launchers read is `diacraft-<version>-...` with a version that starts with a digit, so the tag's `v` is in no file name and not in what a download says of its own name
+/// What the launchers read is `rdrawcraft-<version>-...` with a version that starts with a digit, so the tag's `v` is in no file name and not in what a download says of its own name
 /// The workflow gives the version, and the script leaves the `v` out of a tag it is given all the same. A label that is no tag is kept as it is.
 #[test]
 fn the_v_of_a_tag_is_in_no_file_name_and_a_label_is_kept() {
@@ -167,16 +167,16 @@ fn the_v_of_a_tag_is_in_no_file_name_and_a_label_is_kept() {
         programs(&dir, &elf(0xb7), &elf(0xb7), "");
         let out = package_named("linux", name, &dir.path().join("out"), &dir.path().join("bin"));
         assert!(out.status.success(), "{name}: {}", say(&out));
-        let archive = format!("diacraft-{said}-linux-aarch64.tar.gz");
+        let archive = format!("rdrawcraft-{said}-linux-aarch64.tar.gz");
         assert_eq!(names(&dir.path().join("out")), [archive.as_str()], "{name}");
         let readme = Command::new("tar")
             .arg("-xzOf")
             .arg(dir.path().join("out").join(&archive))
-            .arg(format!("diacraft-{said}-linux-aarch64/README.txt"))
+            .arg(format!("rdrawcraft-{said}-linux-aarch64/README.txt"))
             .output()
             .unwrap();
         let readme = String::from_utf8(readme.stdout).unwrap();
-        assert!(readme.starts_with(&format!("DiaCraft {said} for Linux")), "{name}: {readme}");
+        assert!(readme.starts_with(&format!("RDrawCraft {said} for Linux")), "{name}: {readme}");
     }
 }
 
@@ -186,7 +186,7 @@ fn programs_of_two_kinds_are_not_one_download() {
     programs(&dir, &elf(0x3e), &elf(0xb7), "");
     let out = package("linux", &dir.path().join("out"), &dir.path().join("bin"));
     assert!(!out.status.success(), "{}", say(&out));
-    assert!(say(&out).contains("diacraft is built for x86_64 and diacraft-cli for arm64: one download holds one architecture"), "{}", say(&out));
+    assert!(say(&out).contains("rdrawcraft is built for x86_64 and rdrawcraft-cli for arm64: one download holds one architecture"), "{}", say(&out));
     assert!(!dir.path().join("out").exists() || names(&dir.path().join("out")).is_empty(), "nothing is written for a refused download");
 }
 
@@ -259,10 +259,10 @@ fn both_linux_cpus_are_built_on_the_oldest_image_and_every_text_says_one_glibc()
 
 /// Check the MIME definition and each of its icons at their installed paths inside a package.
 pub(crate) fn assert_document_files(paths: &[&str], share: &str) {
-    assert!(paths.contains(&format!("{share}/mime/packages/app.diacraft.xml").as_str()));
-    for ext in ["diacraft", "vsdx", "vssx", "vstx", "odg"] {
+    assert!(paths.contains(&format!("{share}/mime/packages/app.rdrawcraft.xml").as_str()));
+    for ext in ["rdrawcraft", "vsdx", "vssx", "vstx", "odg"] {
         for size in [48, 128] {
-            let icon = format!("{share}/icons/hicolor/{size}x{size}/mimetypes/app.diacraft-{ext}.png");
+            let icon = format!("{share}/icons/hicolor/{size}x{size}/mimetypes/app.rdrawcraft-{ext}.png");
             assert!(paths.contains(&icon.as_str()), "missing {icon}");
         }
     }
@@ -275,7 +275,7 @@ fn tar_install_and_uninstall_own_only_the_packaged_document_resources() {
     let out = dir.path().join("out");
     let made = package("linux", &out, &dir.path().join("bin"));
     assert!(made.status.success(), "{}", say(&made));
-    let base = "diacraft-dev-test-linux-x86_64";
+    let base = "rdrawcraft-dev-test-linux-x86_64";
     let unpack = Command::new("tar").arg("-xzf").arg(out.join(format!("{base}.tar.gz"))).arg("-C").arg(&out).output().unwrap();
     assert!(unpack.status.success(), "{}", say(&unpack));
     let prefix = dir.path().join("local prefix");
@@ -286,25 +286,25 @@ fn tar_install_and_uninstall_own_only_the_packaged_document_resources() {
         assert!(result.status.success(), "{}", say(&result));
     };
     install(&[]);
-    let definition = "mime/packages/app.diacraft.xml";
+    let definition = "mime/packages/app.rdrawcraft.xml";
     let source = xtask::root().join("packaging/linux/documents");
     assert_eq!(std::fs::read(share.join(definition)).unwrap(), std::fs::read(source.join(definition)).unwrap());
     let mut icons = Vec::new();
     for size in [48, 128] {
-        for ext in ["diacraft", "vsdx", "vssx", "vstx", "odg"] {
-            let file = format!("icons/hicolor/{size}x{size}/mimetypes/app.diacraft-{ext}.png");
+        for ext in ["rdrawcraft", "vsdx", "vssx", "vstx", "odg"] {
+            let file = format!("icons/hicolor/{size}x{size}/mimetypes/app.rdrawcraft-{ext}.png");
             assert_eq!(std::fs::read(share.join(&file)).unwrap(), std::fs::read(source.join(&file)).unwrap());
             icons.push(file);
         }
     }
-    let entry = std::fs::read_to_string(share.join("applications/app.diacraft.desktop")).unwrap();
-    assert!(entry.lines().any(|line| line == format!("Exec=\"{}/bin/diacraft\" -- %f", prefix.display())));
+    let entry = std::fs::read_to_string(share.join("applications/app.rdrawcraft.desktop")).unwrap();
+    assert!(entry.lines().any(|line| line == format!("Exec=\"{}/bin/rdrawcraft\" -- %f", prefix.display())));
     let advertised: Vec<_> = entry.lines().find_map(|line| line.strip_prefix("MimeType=")).unwrap().split_terminator(';').collect();
     let xml = std::fs::read_to_string(share.join(definition)).unwrap();
     let db = roxmltree::Document::parse(&xml).unwrap();
     // The three packaged XML formats already have file types in shared-mime-info.
     let associations = [
-        ("diacraft", "application/x-diacraft"),
+        ("rdrawcraft", "application/x-rdrawcraft"),
         ("vsdx", "application/vnd.ms-visio.drawing.main+xml"),
         ("vssx", "application/vnd.ms-visio.stencil.main+xml"),
         ("vstx", "application/vnd.ms-visio.template.main+xml"),
@@ -314,7 +314,7 @@ fn tar_install_and_uninstall_own_only_the_packaged_document_resources() {
     assert_eq!(db.descendants().filter(|n| n.has_tag_name("glob")).count(), associations.len());
     for (ext, mime) in associations {
         let pattern = format!("*.{ext}");
-        let icon = format!("app.diacraft-{ext}");
+        let icon = format!("app.rdrawcraft-{ext}");
         let glob = db.descendants().find(|n| n.has_tag_name("glob") && n.attribute("pattern") == Some(&pattern)).unwrap();
         let kind = glob.parent().unwrap();
         assert_eq!(kind.attribute("type"), Some(mime), "{pattern} must keep its shared desktop identity");

@@ -1,11 +1,11 @@
 //! The glue points of a shape of the file, written when the model changed its connection points (CPDOUBLE.ODG).
 //!
-//! A shape DiaCraft writes new writes every connection point it has as its own glue point ([`super::geometry::glue_points_text`]). A shape **of the file** keeps the element it has, and
-//! the splice used to write none of the points an edit added: the rows rode in DiaCraft's data alone, so a program that does not read it (LibreOffice) had no point to attach a connector
+//! A shape RDrawCraft writes new writes every connection point it has as its own glue point ([`super::geometry::glue_points_text`]). A shape **of the file** keeps the element it has, and
+//! the splice used to write none of the points an edit added: the rows rode in RDrawCraft's data alone, so a program that does not read it (LibreOffice) had no point to attach a connector
 //! to, though the connector's end named the point's number. A doubling or a halving of the points of a shape of the file changes the rows; this writes them as the file says
 //! a glue point:
 //!
-//! * **A custom shape whose style says its rows are its own** (`diacraft:glue="own"`: a shape DiaCraft wrote with points beyond the four standard ones) lists every row in the
+//! * **A custom shape whose style says its rows are its own** (`diacraft:glue="own"`: a shape RDrawCraft wrote with points beyond the four standard ones) lists every row in the
 //!   `draw:glue-points` of its geometry, from row 0, with `draw:glue-point-leaving-directions` when every row has a way out; glue id *r* + 4 is row *r*. The attributes are written again
 //!   from the rows, and a `draw:glue-point` element the shape has is taken out (the reader would make a row of it).
 //! * **Any other shape of a kind whose standard points LibreOffice numbers on its frame** (a custom shape, a rectangle, an ellipse, a circle) has the four standard points, the points its
@@ -18,7 +18,7 @@
 //! geometry its file held, and a row the session added had none.
 //!
 //! The marker of the style (`diacraft:glue`) is the file's and stays as it is. Nothing is written for a section the elements cannot say (rows not numbered from 0 with none missing, a place
-//! that is no number, more rows than [`super::geometry::MOST_GLUE_POINTS`]): the rows ride in DiaCraft's data as before.
+//! that is no number, more rows than [`super::geometry::MOST_GLUE_POINTS`]): the rows ride in RDrawCraft's data as before.
 
 use super::WriteError;
 use super::attrs::TagEdit;
@@ -28,7 +28,7 @@ use super::geometry::{GlueFrame, GluePoint, glue_point_attributes, glue_points_l
 use super::scan::{Kid, Kind, ScanPage, ScanShape};
 use crate::read::names::Ns;
 use crate::read::{Kindof, glue_box};
-use diacraft_doc::{Row, Sheet};
+use rdrawcraft_doc::{Row, Sheet};
 
 /// Whether two glue points are the same place and way out: places within a millionth of the frame.
 fn same_point(a: &GluePoint, b: &GluePoint) -> bool {
@@ -248,7 +248,7 @@ pub(crate) fn element_text(pfx: &super::emit::Pfx, declare: bool, row: usize, po
 }
 
 /// The id a `draw:glue-point` element's attributes name (`draw:id`, whatever prefix the file binds to ODF's drawing namespace): `None` when it names none, or a number that is none.
-fn element_id(attrs: &diacraft_doc::RawAttrs) -> Option<usize> {
+fn element_id(attrs: &rdrawcraft_doc::RawAttrs) -> Option<usize> {
     attrs
         .iter()
         .find(|(name, _)| *name != "xml:id" && name.rsplit_once(':').map_or(*name, |(_, local)| local) == "id")
@@ -256,10 +256,10 @@ fn element_id(attrs: &diacraft_doc::RawAttrs) -> Option<usize> {
 }
 
 /// Whether the row `ix` of a shape is **as the file's `draw:glue-point` element gave it**: the element is held beside the row, with the row's own id, and the stamp of the row's cells is the
-/// one the reader set it with ([`diacraft_doc::stamp_row`]).
+/// one the reader set it with ([`rdrawcraft_doc::stamp_row`]).
 fn row_as_read(row: &Row, ix: usize) -> bool {
     row.ext.get().and_then(|e| e.odf.held.as_ref()).is_some_and(|h| {
-        h.group == diacraft_doc::HeldGroup::Glue && h.stamp == Some(diacraft_doc::stamp_row(row)) && element_id(&h.attrs) == Some(ix)
+        h.group == rdrawcraft_doc::HeldGroup::Glue && h.stamp == Some(rdrawcraft_doc::stamp_row(row)) && element_id(&h.attrs) == Some(ix)
     })
 }
 
@@ -277,7 +277,7 @@ pub(crate) struct ModelPoints {
 impl ModelPoints {
     /// The elements of a shape whose `Connection` rows are `sheet`'s, for the rows from `first` on: `None` when the rows are not a list the elements can say (not numbered from 0 with none
     /// missing, a place that is no number, past [`super::geometry::MOST_GLUE_POINTS`], fewer than `first`) or a place is out of range, and then the shape's elements are written as the
-    /// file had them, its rows riding in DiaCraft's data as before.
+    /// file had them, its rows riding in RDrawCraft's data as before.
     ///
     /// **`moved` is whether the shape is turned or flipped other than it was when the file was read** ([`super::shapes::asread::place_as_read`]): an element of the file is in the page's
     /// axes, so it is the row it made only in the turn and the flips it was read in, and a turn or a flip made in the session leaves it where it was, to be read back as another place
@@ -301,9 +301,9 @@ impl ModelPoints {
     }
 
     /// Whether the shape's kept `draw:glue-point` element, whose attributes are `attrs`, is written: not an element that stands for a row that was taken away or edited.
-    pub(crate) fn keeps(&self, attrs: &diacraft_doc::RawAttrs) -> bool {
+    pub(crate) fn keeps(&self, attrs: &rdrawcraft_doc::RawAttrs) -> bool {
         match element_id(attrs) {
-            Some(id) if id >= self.first && id < diacraft_doc::MAX_ROWS_PER_SECTION => self.keep.contains(&id),
+            Some(id) if id >= self.first && id < rdrawcraft_doc::MAX_ROWS_PER_SECTION => self.keep.contains(&id),
             _ => true,
         }
     }
@@ -328,7 +328,7 @@ fn same_numbers(a: &str, b: &str) -> bool {
 /// **The geometry a shape whose rows are its own glue points writes**: the held `draw:enhanced-geometry` `el` with its `draw:glue-points` and
 /// `draw:glue-point-leaving-directions` made again from `sheet`'s rows, every row listed from row 0 as a new shape lists them ([`glue_points_listed`]), and how many it lists. `None` when the
 /// element already lists the rows (within a millionth: the element is written as it was held), or the rows are not a list a geometry can say.
-pub(crate) fn relisted(el: &diacraft_doc::RawElement, sheet: &Sheet) -> Option<(diacraft_doc::RawElement, usize)> {
+pub(crate) fn relisted(el: &rdrawcraft_doc::RawElement, sheet: &Sheet) -> Option<(rdrawcraft_doc::RawElement, usize)> {
     let points = glue_points_of(sheet)?;
     let (text, ways) = glue_points_listed(&points)?;
     let local = |name: &str| name.rsplit_once(':').map_or(name.to_owned(), |(_, l)| l.to_owned());
@@ -367,6 +367,6 @@ pub(crate) fn relisted(el: &diacraft_doc::RawElement, sheet: &Sheet) -> Option<(
     if let (false, Some(ways)) = (wrote_ways, &ways) {
         pairs.push((format!("{prefix}glue-point-leaving-directions"), ways.clone()));
     }
-    let attrs = diacraft_doc::RawAttrs::from_pairs(pairs);
-    Some((diacraft_doc::RawElement { name: el.name.clone(), attrs, children: el.children.clone() }, points.len()))
+    let attrs = rdrawcraft_doc::RawAttrs::from_pairs(pairs);
+    Some((rdrawcraft_doc::RawElement { name: el.name.clone(), attrs, children: el.children.clone() }, points.len()))
 }

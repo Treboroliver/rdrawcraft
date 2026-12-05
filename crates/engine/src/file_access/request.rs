@@ -1,5 +1,5 @@
 //! What the command line and the environment ask of the roots: `--automation-read-root` and `--automation-write-root` (each given as many times as there are folders), and
-//! `DIACRAFT_AUTOMATION_READ_ROOT` and `DIACRAFT_AUTOMATION_WRITE_ROOT` for a program started where its flags cannot be written (a desktop entry, an MCP client's settings).
+//! `RDRAWCRAFT_AUTOMATION_READ_ROOT` and `RDRAWCRAFT_AUTOMATION_WRITE_ROOT` for a program started where its flags cannot be written (a desktop entry, an MCP client's settings).
 //!
 //! Both programs read them the same way, so the words and the rules are in one place: a flag is `--flag FOLDER` or `--flag=FOLDER`; the environment holds a list written as `PATH`
 //! is (`:` between folders on Unix, `;` on Windows); **a flag of a kind wins over the environment for that kind**, and a kind that is given by neither has no root, which grants no access
@@ -18,10 +18,10 @@ pub const READ_FLAG: &str = "--automation-read-root";
 pub const WRITE_FLAG: &str = "--automation-write-root";
 
 /// The variable that lists the folders automation may read, when no [`READ_FLAG`] is given.
-pub const READ_ENV: &str = "DIACRAFT_AUTOMATION_READ_ROOT";
+pub const READ_ENV: &str = "RDRAWCRAFT_AUTOMATION_READ_ROOT";
 
 /// The variable that lists the folders automation may write, when no [`WRITE_FLAG`] is given.
-pub const WRITE_ENV: &str = "DIACRAFT_AUTOMATION_WRITE_ROOT";
+pub const WRITE_ENV: &str = "RDRAWCRAFT_AUTOMATION_WRITE_ROOT";
 
 /// The folders asked for, as they were given: not yet looked at.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -193,6 +193,6 @@ mod tests {
     #[test]
     fn the_flags_and_variables_are_the_documented_ones() {
         assert_eq!((READ_FLAG, WRITE_FLAG), ("--automation-read-root", "--automation-write-root"));
-        assert_eq!((READ_ENV, WRITE_ENV), ("DIACRAFT_AUTOMATION_READ_ROOT", "DIACRAFT_AUTOMATION_WRITE_ROOT"));
+        assert_eq!((READ_ENV, WRITE_ENV), ("RDRAWCRAFT_AUTOMATION_READ_ROOT", "RDRAWCRAFT_AUTOMATION_WRITE_ROOT"));
     }
 }

@@ -1,8 +1,8 @@
-//! A cell given as attributes: the form a cell takes where it is no element of its own (a tier of DiaCraft's data in an `.odg` shape).
+//! A cell given as attributes: the form a cell takes where it is no element of its own (a tier of RDrawCraft's data in an `.odg` shape).
 
-use diacraft_doc::{Cells, FormulaSlot};
-use diacraft_sheetxml::build::cell_attrs;
-use diacraft_sheetxml::{Cx, LimitKind, SheetReader, Warnings};
+use rdrawcraft_doc::{Cells, FormulaSlot};
+use rdrawcraft_sheetxml::build::cell_attrs;
+use rdrawcraft_sheetxml::{Cx, LimitKind, SheetReader, Warnings};
 
 use super::{BIG, read};
 
@@ -14,7 +14,7 @@ fn put(
     cells: &mut Cells,
     name: &str,
     attrs: &[(&str, &str)],
-) -> Result<bool, diacraft_sheetxml::LimitError> {
+) -> Result<bool, rdrawcraft_sheetxml::LimitError> {
     let mut cx = Cx::new(warnings, "/content.xml");
     reader.put_cell_attrs(&mut cx, cells, name, attrs)
 }
@@ -61,28 +61,28 @@ fn a_name_past_the_cap_and_a_place_with_no_room_left_are_the_errors() {
     let mut reader = SheetReader::new(BIG);
     let mut warnings = Warnings::new(10);
     let mut cells = Cells::new();
-    let long = "x".repeat(diacraft_doc::MAX_NAME_BYTES + 1);
+    let long = "x".repeat(rdrawcraft_doc::MAX_NAME_BYTES + 1);
     let e = put(&mut reader, &mut warnings, &mut cells, &long, &[]).unwrap_err();
-    assert_eq!((e.kind, e.max), (LimitKind::NameBytes, diacraft_doc::MAX_NAME_BYTES as u64));
-    for i in 0..diacraft_doc::MAX_CELLS_PER_CONTAINER {
+    assert_eq!((e.kind, e.max), (LimitKind::NameBytes, rdrawcraft_doc::MAX_NAME_BYTES as u64));
+    for i in 0..rdrawcraft_doc::MAX_CELLS_PER_CONTAINER {
         assert!(put(&mut reader, &mut warnings, &mut cells, &format!("c{i}"), &[]).unwrap());
     }
     let e = put(&mut reader, &mut warnings, &mut cells, "one-too-many", &[]).unwrap_err();
-    assert_eq!((e.kind, e.max), (LimitKind::CellsInOnePlace, diacraft_doc::MAX_CELLS_PER_CONTAINER as u64));
-    assert_eq!(cells.len(), diacraft_doc::MAX_CELLS_PER_CONTAINER);
+    assert_eq!((e.kind, e.max), (LimitKind::CellsInOnePlace, rdrawcraft_doc::MAX_CELLS_PER_CONTAINER as u64));
+    assert_eq!(cells.len(), rdrawcraft_doc::MAX_CELLS_PER_CONTAINER);
 }
 
 #[test]
 fn the_budgets_are_taken_before_the_cell_is_stored() {
     let mut warnings = Warnings::new(10);
     let mut cells = Cells::new();
-    let mut reader = SheetReader::new(diacraft_sheetxml::Caps { cells: 1, ..BIG });
+    let mut reader = SheetReader::new(rdrawcraft_sheetxml::Caps { cells: 1, ..BIG });
     assert!(put(&mut reader, &mut warnings, &mut cells, "A", &[]).unwrap());
     let e = put(&mut reader, &mut warnings, &mut cells, "B", &[]).unwrap_err();
     assert_eq!((e.kind, e.max), (LimitKind::Cells, 1));
     assert_eq!(cells.len(), 1);
     // Items: the cell is 2 and an attribute 1, so 4 are too few for a second cell with two attributes.
-    let mut reader = SheetReader::new(diacraft_sheetxml::Caps { items: 4, ..BIG });
+    let mut reader = SheetReader::new(rdrawcraft_sheetxml::Caps { items: 4, ..BIG });
     let mut cells = Cells::new();
     assert!(put(&mut reader, &mut warnings, &mut cells, "A", &[("V", "1")]).unwrap());
     let e = put(&mut reader, &mut warnings, &mut cells, "B", &[("V", "1"), ("U", "IN")]).unwrap_err();

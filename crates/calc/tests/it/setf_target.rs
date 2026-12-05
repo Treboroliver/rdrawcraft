@@ -11,12 +11,12 @@
 
 use std::sync::Arc;
 
-use diacraft_calc::{
+use rdrawcraft_calc::{
     Budget, CommitReport, EvalOptions, ReaderIndex, changes_between, commit, commit_changed, commit_changed_across, evaluate_text, recalc_all,
 };
-use diacraft_doc::{Cell, CellAddr, CellEdit, Document, FormulaSlot, Lookup, Owner, RowKey, ShapeRef, SheetRef, WriteOrigin};
-use diacraft_formula::parse;
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Cell, CellAddr, CellEdit, Document, FormulaSlot, Lookup, Owner, RowKey, ShapeRef, SheetRef, WriteOrigin};
+use rdrawcraft_formula::parse;
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
 /// The cells in the chain behind the target's formula.
 const CHAIN: u32 = 200;
@@ -274,7 +274,7 @@ fn a_qualified_target_and_a_nested_call_are_not_worked_out_either() {
                 .build();
             // The page's own sheet reads the chain of the second shape.
             let formula = if held.formula == "0" { held.formula.clone() } else { format!("Sheet.2!{}", held.formula) };
-            let edit = CellEdit::Formula { formula: Arc::new(parse(&formula)), value: Some(diacraft_doc::Value::from_text(&held.saved)) };
+            let edit = CellEdit::Formula { formula: Arc::new(parse(&formula)), value: Some(rdrawcraft_doc::Value::from_text(&held.saved)) };
             doc.write_cell(&SheetRef::Page(1), &user("T"), edit, WriteOrigin::Automation).expect("a write");
             let mut after = doc.clone();
             let wider = CellEdit::Formula { formula: Arc::new(parse("5")), value: None };

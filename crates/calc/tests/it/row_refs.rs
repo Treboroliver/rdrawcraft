@@ -1,10 +1,10 @@
-//! The references to a shape's connection rows that a formula holds (`diacraft_calc::row_refs`), found and renumbered character for character.
+//! The references to a shape's connection rows that a formula holds (`rdrawcraft_calc::row_refs`), found and renumbered character for character.
 //!
 //! The vectors are the design's (the plan's task): a reference is `Connections.X1`, `Sheet.5!Connections.DirY12`, `Connections.Row_3.X` (a row's name in
 //! any case) or a bare `Connections.X` (row 1); text in a string or a quoted name is no reference; a reference after another qualifier
 //! is left; a number past 4,294,967,295 is an error in words and never a wrap; and every loop is charged to a budget by the bytes it passes over.
 
-use diacraft_calc::row_refs::{CONNECTIONS, RowName, RowRef, RowRefError, RowTarget, find, mentions, renumber};
+use rdrawcraft_calc::row_refs::{CONNECTIONS, RowName, RowRef, RowRefError, RowTarget, find, mentions, renumber};
 use proptest::prelude::*;
 
 fn found(text: &str) -> Vec<RowRef> {

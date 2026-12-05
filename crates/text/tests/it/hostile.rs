@@ -1,5 +1,5 @@
 //! A drawing is hostile: its text and format runs reach the layout. These are crafted inputs, not random ones (random mutation does
-//! not build complexity inputs). Each is held to what it costs by a count of the work (`diacraft_text::work`: the clusters the line
+//! not build complexity inputs). Each is held to what it costs by a count of the work (`rdrawcraft_text::work`: the clusters the line
 //! breaker looked at, the shaper's calls, the searches of the font database), which does not move with the load on the machine, and
 //! by a bound on the time that only a hang reaches.
 //!
@@ -8,9 +8,9 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use diacraft_fonts::FontDb;
-use diacraft_fonts::synth::SynthFont;
-use diacraft_text::{BlockFormat, CharFormat, Laid, Note, ParaFormat, Run, lay_out, limits, work};
+use rdrawcraft_fonts::FontDb;
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_text::{BlockFormat, CharFormat, Laid, Note, ParaFormat, Run, lay_out, limits, work};
 use proptest::prelude::*;
 
 use crate::{cf, db, left, pt, run};
@@ -286,7 +286,7 @@ proptest! {
     ) {
         let text: String = text.concat();
         let c = CharFormat { size, asian_font: "H".into(), ..cf("H", 12.0) };
-        let p = ParaFormat { halign, flags, bullet, bullet_string: if bullet > 7 { "*".into() } else { String::new() }, tabs: vec![diacraft_text::TabStop { position: 0.4, alignment: (halign % 4) }], ..ParaFormat::default() };
+        let p = ParaFormat { halign, flags, bullet, bullet_string: if bullet > 7 { "*".into() } else { String::new() }, tabs: vec![rdrawcraft_text::TabStop { position: 0.4, alignment: (halign % 4) }], ..ParaFormat::default() };
         // Down the block as well as across it (`TextDirection` 1): the same text, the same numbers, the same bounds.
         let laid = lay(&text, &c, &p, &BlockFormat { text_direction: u8::from(vertical), ..block() }, width);
         finite(&laid);
@@ -366,7 +366,7 @@ fn a_laid_block_and_the_font_database_may_cross_threads() {
     fn send_sync<T: Send + Sync>() {}
     send_sync::<Laid>();
     send_sync::<FontDb>();
-    send_sync::<diacraft_fonts::Face>();
+    send_sync::<rdrawcraft_fonts::Face>();
 }
 
 proptest! {

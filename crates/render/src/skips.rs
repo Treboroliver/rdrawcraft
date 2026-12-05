@@ -26,7 +26,7 @@ pub enum SkipKind {
     OutOfRange,
     /// Geometry that could not be built (a size that is not a number, a section too big): the shape's paths are missing.
     GeometryFailed,
-    /// A geometry row was skipped or drawn by a fallback rule (`diacraft_geom::Warning`).
+    /// A geometry row was skipped or drawn by a fallback rule (`rdrawcraft_geom::Warning`).
     GeometryRow,
     /// A shape with more `Geometry` sections than the renderer builds: the later ones are not drawn.
     SectionsCut,
@@ -76,7 +76,7 @@ pub enum SkipKind {
     PictureUndecoded,
     /// A foreign shape with no picture to draw.
     NoPicture,
-    /// An object the file holds that DiaCraft cannot draw and has no picture of (a table, an embedded object, a 3-D scene, a dimension line, ...): its frame is
+    /// An object the file holds that RDrawCraft cannot draw and has no picture of (a table, an embedded object, a 3-D scene, a dimension line, ...): its frame is
     /// drawn as a labelled box. The count is of shapes; the first says which and what it is.
     ObjectPlaceholder,
     /// A fill pattern drawn by approximate artwork (hatches and stipples are our own art).
@@ -90,7 +90,7 @@ pub enum SkipKind {
     PatternOutsideTable,
     /// A line weight wider than the renderer strokes: drawn at the widest.
     StrokeClamped,
-    /// A line end drawn by DiaCraft's own rule where no source gives its box or size: a number no source measures, in the box gives it,
+    /// A line end drawn by RDrawCraft's own rule where no source gives its box or size: a number no source measures, in the box gives it,
     /// or a size class outside 0 to 6, drawn as class 2.
     LineEndApproximate,
     /// An open path with a line end asked for and **no direction anywhere** (every segment of no length), where there is nothing to turn the

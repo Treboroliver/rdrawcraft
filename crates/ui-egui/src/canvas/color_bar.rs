@@ -3,7 +3,7 @@
 use egui::{Color32, CornerRadius, Frame, Margin, Rect, Sense, Stroke, StrokeKind, Ui, vec2};
 use serde_json::json;
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::{self, Tokens, size};
 
 /// Height reserved at the bottom of the canvas for the quick color bar.
@@ -18,7 +18,7 @@ const SWATCH_PALETTE: [&str; 36] = [
     "#EAD1DC", "#D5A6BD", "#C27BA0", "#A64D79", "#741B47",
 ];
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Renders the quick color swatch strip at the bottom of `bounds`.
     pub(crate) fn paint_color_bar(&mut self, ui: &mut Ui, t: &Tokens, bounds: Rect) {
         if bounds.height() < COLOR_BAR_HEIGHT + 32.0 || bounds.width() < 120.0 {

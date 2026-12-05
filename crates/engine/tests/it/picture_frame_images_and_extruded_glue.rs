@@ -1,5 +1,5 @@
 //! The two regressions of the gate on `44f9d1ae`, each built in code from the structure of its composed vector, by the OASIS ODF standard. Each test is the plain visit a
-//! person can make (`file.open`, then `file.save_as` to `.diacraft`, then from it to the file's own format, one leg a session), or the direct convert (one leg).
+//! person can make (`file.open`, then `file.save_as` to `.rdrawcraft`, then from it to the file's own format, one leg a session), or the direct convert (one leg).
 //!
 //! - **A flat drawing lost its pictures** (13 corpus files): a frame of two images, whose first the reader does not draw (an SVG or a PDF, linked or inline) and whose second is a PNG, was written as the
 //!   file's own first image, and the PNG was dropped (`pictures`). A bare relative link of such an image (`plan.svg`) was written into the package as it was, which in a package names an entry
@@ -72,14 +72,14 @@ fn images_of(bytes: &[u8]) -> Vec<Image> {
 
 /// The entries of a package that are PNG pictures (by their first bytes), by name.
 fn png_entries(bytes: &[u8]) -> Vec<String> {
-    let package = diacraft_odg::Package::read(bytes, &diacraft_odg::Limits::default()).unwrap();
+    let package = rdrawcraft_odg::Package::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     package.parts().filter(|name| package.part(name).is_some_and(|b| b.starts_with(&[0x89, b'P', b'N', b'G']))).map(str::to_owned).collect()
 }
 
 /// The links of a package's `content.xml` and `styles.xml` that are a path in the package and name no entry of it (a LibreOffice-free check that every part name the content refers to exists): an
 /// `xlink:href` is a path of the package unless it has a scheme, starts with `/`, `#` or `../`, or is empty; one that names an object's replacement is not counted either, as LibreOffice opens it.
 fn dangling_links(bytes: &[u8]) -> Vec<String> {
-    let package = diacraft_odg::Package::read(bytes, &diacraft_odg::Limits::default()).unwrap();
+    let package = rdrawcraft_odg::Package::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     let mut out = Vec::new();
     for part in ["content.xml", "styles.xml"] {
         let root = parse(&crate::odg_build::part_of(bytes, part));
@@ -100,12 +100,12 @@ fn dangling_links(bytes: &[u8]) -> Vec<String> {
     out
 }
 
-/// The plain visit of `source` (a file called `a.<ext>`): to `.diacraft` and from it to `.odg`. What each leg named, and the package.
+/// The plain visit of `source` (a file called `a.<ext>`): to `.rdrawcraft` and from it to `.odg`. What each leg named, and the package.
 fn plain_visit(source: &[u8], ext: &str) -> (Vec<String>, Vec<u8>) {
     let dir = Dir::new();
     dir.write(&format!("a.{ext}"), source);
-    let mut said = named(&leg(&dir, &format!("a.{ext}"), "b.diacraft"));
-    said.extend(named(&leg(&dir, "b.diacraft", "c.odg")));
+    let mut said = named(&leg(&dir, &format!("a.{ext}"), "b.rdrawcraft"));
+    said.extend(named(&leg(&dir, "b.rdrawcraft", "c.odg")));
     (said, dir.read("c.odg"))
 }
 
@@ -180,11 +180,11 @@ fn a_frame_of_two_images_stays_as_it_is_through_three_visits() {
         let source = flat(&frame(&[first, inline("image/png", PNG, "")]), false);
         let dir = Dir::new();
         dir.write("v0.fodg", &source);
-        let mut said = named(&leg(&dir, "v0.fodg", "d0.diacraft"));
-        said.extend(named(&leg(&dir, "d0.diacraft", "v1.odg")));
+        let mut said = named(&leg(&dir, "v0.fodg", "d0.rdrawcraft"));
+        said.extend(named(&leg(&dir, "d0.rdrawcraft", "v1.odg")));
         for k in 1..3 {
-            said.extend(named(&leg(&dir, &format!("v{k}.odg"), &format!("d{k}.diacraft"))));
-            said.extend(named(&leg(&dir, &format!("d{k}.diacraft"), &format!("v{}.odg", k + 1))));
+            said.extend(named(&leg(&dir, &format!("v{k}.odg"), &format!("d{k}.rdrawcraft"))));
+            said.extend(named(&leg(&dir, &format!("d{k}.rdrawcraft"), &format!("v{}.odg", k + 1))));
         }
         for k in 1..=3 {
             assert_both_kept(&dir.read(&format!("v{k}.odg")), &said, &expected, &format!("{what}, visit {k}"));
@@ -363,9 +363,9 @@ fn shapes_in(geometry_attrs: &str, view_box: &str, end: Option<u32>, style: &str
         })
         .unwrap_or_default();
     let mut drawing = Drawing::new();
-    // A style that says the rows start at 0 with the first listed glue point (DiaCraft's marker `diacraft:glue="own"`, declared where it is used).
+    // A style that says the rows start at 0 with the first listed glue point (RDrawCraft's marker `diacraft:glue="own"`, declared where it is used).
     drawing.auto.push_str(
-        r#"<style:style style:name="gr3" style:family="graphic"><style:graphic-properties xmlns:diacraft="urn:app.diacraft:extension" diacraft:glue="own"/></style:style>"#,
+        r#"<style:style style:name="gr3" style:family="graphic"><style:graphic-properties xmlns:diacraft="urn:app.rdrawcraft:extension" diacraft:glue="own"/></style:style>"#,
     );
     drawing.page(&format!("{rect}{shape}{connector}")).bytes()
 }
@@ -384,14 +384,14 @@ fn wrote_a_marker(bytes: &[u8]) -> bool {
     crate::odg_build::part_of(bytes, "content.xml").matches(r#"diacraft:glue="own""#).count() > 1
 }
 
-/// `visits` plain visits of `source`, an `.odg` called `v0.odg`: what each leg named, and the directory that holds `v0.odg`, `v1.odg`, ... and the `.diacraft` files between them.
+/// `visits` plain visits of `source`, an `.odg` called `v0.odg`: what each leg named, and the directory that holds `v0.odg`, `v1.odg`, ... and the `.rdrawcraft` files between them.
 fn visits(source: &[u8], visits: usize) -> (Vec<Vec<String>>, Dir) {
     let dir = Dir::new();
     dir.write("v0.odg", source);
     let mut legs = Vec::new();
     for k in 0..visits {
-        legs.push(named(&leg(&dir, &format!("v{k}.odg"), &format!("d{k}.diacraft"))));
-        legs.push(named(&leg(&dir, &format!("d{k}.diacraft"), &format!("v{}.odg", k + 1))));
+        legs.push(named(&leg(&dir, &format!("v{k}.odg"), &format!("d{k}.rdrawcraft"))));
+        legs.push(named(&leg(&dir, &format!("d{k}.rdrawcraft"), &format!("v{}.odg", k + 1))));
     }
     (legs, dir)
 }

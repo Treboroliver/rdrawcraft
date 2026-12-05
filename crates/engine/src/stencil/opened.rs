@@ -1,6 +1,6 @@
 //! Stencils opened from files: what a session keeps of one, and what it answers about it.
 //!
-//! An opened stencil is the document its file reads as (`diacraft_vsdx::read`), kept behind an `Arc` and never changed, and a list of its
+//! An opened stencil is the document its file reads as (`rdrawcraft_vsdx::read`), kept behind an `Arc` and never changed, and a list of its
 //! masters worked out once, when it is opened: each master's name, its size, whether it is one-dimensional, how many places a connector
 //! can join, and its icon (looked at, not decoded: `icon.rs`). Nothing is drawn from it and nothing in it runs: a stencil that allows
 //! macros is read like the rest, and its project is not a part the reader takes.
@@ -13,7 +13,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use diacraft_doc::{CellAddr, Document, Master, Owner, Resolver, ShapeRef, SheetRef};
+use rdrawcraft_doc::{CellAddr, Document, Master, Owner, Resolver, ShapeRef, SheetRef};
 use serde_json::{Value, json};
 
 use super::bring::{Identity, guid_key};
@@ -25,15 +25,15 @@ use crate::text::shown;
 /// The most stencils open at once: each holds its file's whole model.
 pub const MAX_OPEN_STENCILS: usize = 16;
 
-/// What the opened stencils together may hold of what the reader limits for one file (`diacraft_vsdx::Limits`): its 512 MiB of XML parsed, 12
+/// What the opened stencils together may hold of what the reader limits for one file (`rdrawcraft_vsdx::Limits`): its 512 MiB of XML parsed, 12
 /// million items kept and 512 MiB of pictures (20 million and 1 GiB before; 12 million items are some 2.4 GB of model and trees at their dearest). **A file's size says nothing of its model**: a file of a few hundred kilobytes may inflate to its
 /// 512 MiB of XML, so sixteen of them would hold sixteen times the largest model `file.open` takes. Each stencil is charged what the reader
 /// reports it took (`Stats::xml_bytes`, `items`, `media_bytes`), and the sum of all of them stays within one file's limits.
-pub const MAX_OPEN_XML_BYTES: u64 = diacraft_vsdx::MAX_XML_BYTES;
+pub const MAX_OPEN_XML_BYTES: u64 = rdrawcraft_vsdx::MAX_XML_BYTES;
 /// See [`MAX_OPEN_XML_BYTES`]: the items the reader keeps.
-pub const MAX_OPEN_ITEMS: u64 = diacraft_vsdx::MAX_ITEMS as u64;
+pub const MAX_OPEN_ITEMS: u64 = rdrawcraft_vsdx::MAX_ITEMS as u64;
 /// See [`MAX_OPEN_XML_BYTES`]: the bytes of pictures the reader holds.
-pub const MAX_OPEN_MEDIA_BYTES: u64 = diacraft_vsdx::MAX_MEDIA_BYTES;
+pub const MAX_OPEN_MEDIA_BYTES: u64 = rdrawcraft_vsdx::MAX_MEDIA_BYTES;
 
 /// What a stencil's model took of the reader's limits: the figures of its report.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -49,7 +49,7 @@ pub struct ModelCost {
 
 impl ModelCost {
     /// The cost the reader reports for a file it read.
-    pub fn of(stats: &diacraft_vsdx::Stats) -> ModelCost {
+    pub fn of(stats: &rdrawcraft_vsdx::Stats) -> ModelCost {
         ModelCost {
             xml_bytes: stats.xml_bytes,
             items: u64::try_from(stats.items).unwrap_or(u64::MAX),
@@ -377,7 +377,7 @@ fn entry_of(
         width = number(&sheet, "Width").unwrap_or(0.0);
         height = number(&sheet, "Height").unwrap_or(0.0);
         one_d = ["BeginX", "BeginY", "EndX", "EndY"].iter().all(|name| is_set(&sheet, name));
-        let typed = CellAddr::in_row("User", None, diacraft_doc::RowKey::name("msvStructureType"), "Value");
+        let typed = CellAddr::in_row("User", None, rdrawcraft_doc::RowKey::name("msvStructureType"), "Value");
         part = res
             .resolve(&sheet, &typed)
             .and_then(|f| worked.text_of(&sheet, &typed, &f).map(|text| matches!(text.trim(), "Container" | "List")))

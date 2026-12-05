@@ -1,14 +1,14 @@
 //! The menus of the Shapes window: **More Shapes**, the stencil title's right-click menu
 //! The master's and the menu of the pane that Alt+Spacebar opens.
 //!
-//! **A command DiaCraft does not have yet is drawn disabled, in its place** (and -21). The menus' items answer what the person
+//! **A command RDrawCraft does not have yet is drawn disabled, in its place** (and -21). The menus' items answer what the person
 //! chose, and the window does it after the menu is drawn.
 
 use std::collections::BTreeSet;
 
 use egui::{CornerRadius, Painter, Pos2, Response, Sense, Stroke, Ui, pos2, vec2};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::stencils::{AvailableStencil, Kind, StencilInfo};
 use crate::theme::{self, Tokens, size};
 use crate::widgets::{self, label_colour, paint_button_bg};
@@ -103,7 +103,7 @@ fn categories<'a>(stencils: &'a [StencilInfo], available: &'a [AvailableStencil]
         .collect()
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// A row that does nothing yet, noted as `name`.
     fn quiet_row(&mut self, ui: &mut Ui, t: &Tokens, label: &str, name: &str, marks: Marks) {
         let resp = row(ui, t, label, false, marks);
@@ -128,7 +128,7 @@ impl DiacraftApp {
         chosen
     }
 
-    /// The More Shapes menu: My Shapes, DiaCraft's categories in alphabetical order, each a menu of its stencils, then the
+    /// The More Shapes menu: My Shapes, RDrawCraft's categories in alphabetical order, each a menu of its stencils, then the
     /// stencil commands. It lists no stencil file and no Reset Stencil.
     pub(super) fn more_menu(&mut self, ui: &mut Ui, t: &Tokens, stencils: &[StencilInfo], available: &[AvailableStencil]) -> Option<MoreChoice> {
         ui.set_width(MENU_WIDTH.min((ui.ctx().content_rect().width() - 32.0).max(120.0)));
@@ -213,7 +213,7 @@ impl DiacraftApp {
     }
 
     /// The menu of the title row of `stencil`. `place` is its place among the stencils that move, and how many there are.
-    /// DiaCraft has one view of masters, so there is no View item.
+    /// RDrawCraft has one view of masters, so there is no View item.
     pub(super) fn title_menu(&mut self, ui: &mut Ui, t: &Tokens, stencil: &StencilInfo, place: Option<(usize, usize)>) -> Option<TitleChoice> {
         ui.set_width(MENU_WIDTH);
         let mut chosen = None;

@@ -1,10 +1,10 @@
 [package]
-name = "diacraft-fonts"
+name = "rdrawcraft-fonts"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "DiaCraft fonts: the font database (system, optional craft-fonts and bundled faces), stand-ins for names that are missing, metrics, outlines and shaping"
+description = "RDrawCraft fonts: the font database (system, optional craft-fonts and bundled faces), stand-ins for names that are missing, metrics, outlines and shaping"
 publish = false
 
 [lints]
@@ -24,5 +24,5 @@ epaint_default_fonts = { workspace = true }
 
 [dev-dependencies]
 # This crate's own tests build faces in code, so they turn its `test-support` feature on, whichever package is tested.
-diacraft-fonts = { workspace = true, features = ["test-support"] }
+rdrawcraft-fonts = { workspace = true, features = ["test-support"] }
 proptest = { workspace = true }

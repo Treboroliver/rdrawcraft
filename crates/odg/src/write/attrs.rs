@@ -11,7 +11,7 @@
 //! it add a name (a connector's ends and then its path are two edits, each with a `TagEdit` of its own): the splicer keeps the declarations the edits made
 //! ([`Splicer::declare`]). **Only attributes the ownership table owns are written** ([`owns`](crate::write::own::owns)).
 
-use diacraft_container::xml_scan::{AttrSpan, TagParts, tag_attributes};
+use rdrawcraft_container::xml_scan::{AttrSpan, TagParts, tag_attributes};
 
 use super::scan::{DRAW_URI, SVG_URI, Scopes};
 use super::splice::{Splicer, escape_value, escaped_len};
@@ -94,7 +94,7 @@ fn conventional(ns: Ns) -> Option<(&'static str, &'static str)> {
         Ns::Fo => Some(("fo", super::scan::FO_URI)),
         Ns::Style => Some(("style", super::scan::STYLE_URI)),
         Ns::Text => Some(("text", super::scan::TEXT_URI)),
-        Ns::Diacraft => Some((crate::ext::names::PREFIX, super::scan::DIACRAFT_URI)),
+        Ns::Rdrawcraft => Some((crate::ext::names::PREFIX, super::scan::RDRAWCRAFT_URI)),
         _ => None,
     }
 }
@@ -160,7 +160,7 @@ impl<'a> TagEdit<'a> {
         self.spans.get(at).map_or_else(String::new, |a| crate::package::unescape(self.bytes.get(a.value.0..a.value.1).unwrap_or_default()))
     }
 
-    /// The value of the attribute at `at` **as the reader reads it** (XML 1.0 section 3.3.3, `diacraft_container::xml`): each literal tab, line feed and carriage return
+    /// The value of the attribute at `at` **as the reader reads it** (XML 1.0 section 3.3.3, `rdrawcraft_container::xml`): each literal tab, line feed and carriage return
     /// (a `CR LF` is one) is a space, and the references are then resolved, so a tab written as `&#9;` stays one. [`TagEdit::text`] keeps a literal tab a tab, which is
     /// the text of the bytes and not the name the reader gives the shape (the milestone-1: an id written with a tab was `&#9;`, which the reader keeps, and
     /// the shape's own `id<TAB>9` was `id 9` to it). The work is the value's length, which the tag's scan counted.
@@ -228,8 +228,8 @@ impl<'a> TagEdit<'a> {
             None => name.split_once(':').map(|(p, _)| p).filter(|p| ["svg", "draw", "fo", "style", "text"].contains(p)),
         };
         let owned = match found {
-            // DiaCraft's own attributes: the writer owns the names `ext::names::owned` lists, and keeps every other (the last row of "Styles").
-            Some(Ns::Diacraft) => crate::ext::names::owned(local),
+            // RDrawCraft's own attributes: the writer owns the names `ext::names::owned` lists, and keeps every other (the last row of "Styles").
+            Some(Ns::Rdrawcraft) => crate::ext::names::owned(local),
             _ => prefix.is_some_and(|p| owns(&format!("{p}:{local}")).is_some()),
         };
         if owned { Ok(()) } else { Err(WriteError::Mismatch("an attribute the ownership table does not own")) }
@@ -258,7 +258,7 @@ impl<'a> TagEdit<'a> {
         text: &str,
     ) -> Result<(), WriteError> {
         let (conventional_prefix, uri) = conventional(ns).ok_or(WriteError::Mismatch("a namespace the writer does not write attributes of"))?;
-        let table_owns = if ns == Ns::Diacraft { crate::ext::names::owned(local) } else { owns(&format!("{conventional_prefix}:{local}")).is_some() };
+        let table_owns = if ns == Ns::Rdrawcraft { crate::ext::names::owned(local) } else { owns(&format!("{conventional_prefix}:{local}")).is_some() };
         if !table_owns {
             return Err(WriteError::Mismatch("an attribute the ownership table does not own"));
         }
@@ -413,7 +413,7 @@ mod tests {
             (Ns::Draw, "transform", "z-index", "draw1"),
             (Ns::Fo, "color", "font-size", "fo1"),
             (Ns::Style, "display-name", "font-name", "style1"),
-            (Ns::Diacraft, "id", "name", crate::ext::names::PREFIX),
+            (Ns::Rdrawcraft, "id", "name", crate::ext::names::PREFIX),
         ];
         for (ns, first, second, prefix) in cases {
             let (mut scopes, scope) = Scopes::with_scope(&[], None, None);
@@ -423,7 +423,7 @@ mod tests {
                 assert_eq!(after.matches(&format!(" {prefix}:{local}=\"1\"")).count(), 1, "{ns:?} {local}: {after}");
             }
             let tag = after.replace("/>", "></d:e>");
-            assert!(diacraft_container::xml::parse(tag.as_bytes()).is_ok(), "{ns:?}: {after}");
+            assert!(rdrawcraft_container::xml::parse(tag.as_bytes()).is_ok(), "{ns:?}: {after}");
         }
         // Three edits, the names of two namespaces among them: one declaration for each prefix, and each name once.
         let (mut scopes, scope) = Scopes::with_scope(&[], None, None);
@@ -437,7 +437,7 @@ mod tests {
             assert_eq!(after.matches(&format!(" {name}=")).count(), 1, "{name}: {after}");
         }
         let tag = after.replace("/>", "></d:e>");
-        assert!(diacraft_container::xml::parse(tag.as_bytes()).is_ok(), "{after}");
+        assert!(rdrawcraft_container::xml::parse(tag.as_bytes()).is_ok(), "{after}");
     }
 
     #[test]

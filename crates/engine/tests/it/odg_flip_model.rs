@@ -2,11 +2,11 @@
 //!
 //! The model writer wrote a custom shape of a file with the `draw:enhanced-geometry` its file held, whose own mirrors (`draw:mirror-horizontal`, `draw:mirror-vertical`) said what the
 //! shape's flips were **when the file was read**. A flip made in the session since was in no file it wrote: the shape came back unflipped, with nothing said. Each case here opens a
-//! drawing of one shape by a route that is written by the model writer (a `.odg` saved as `.diacraft` and opened again, so that no file is there to splice into; a flat `.fodg`; a drawing of
+//! drawing of one shape by a route that is written by the model writer (a `.odg` saved as `.rdrawcraft` and opened again, so that no file is there to splice into; a flat `.fodg`; a drawing of
 //! another format), makes the edit through the commands, saves it as an `.odg`, opens that, and holds what the session had: the pose, the turn and both flips, **read from the file's own
-//! markup as well as with DiaCraft's data**. A save that cannot keep an edit says so in words; nothing is dropped without being said.
+//! markup as well as with RDrawCraft's data**. A save that cannot keep an edit says so in words; nothing is dropped without being said.
 
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_engine::{EngineError, Session};
 use proptest::prelude::*;
 use serde_json::json;
 
@@ -98,7 +98,7 @@ pub(crate) fn element(kind: &str, how: &str) -> String {
     }
 }
 
-/// How a drawing of one shape reaches the session, by what writes its next Save As to an `.odg`: **`model`**, the `.odg` opened and saved as a `.diacraft` file and opened again (no `.odg`
+/// How a drawing of one shape reaches the session, by what writes its next Save As to an `.odg`: **`model`**, the `.odg` opened and saved as a `.rdrawcraft` file and opened again (no `.odg`
 /// is there to splice into, so the model writer writes the shape as the shape it was read as), **`flat`**, a flat `.fodg` (no Save As splices into it either), and **`splice`**, the `.odg`
 /// itself (its Save As splices into a copy of it, and refuses a flip in words).
 pub(crate) const ROUTES: [&str; 3] = ["model", "flat", "splice"];
@@ -110,8 +110,8 @@ pub(crate) fn open_by(route: &str, dir: &Dir, element: &str) -> Session {
         "flat" => open_bytes_in(dir, "a.fodg", &drawing.flat_bytes()),
         "model" => {
             let mut s = open_drawing(dir, &drawing);
-            run(&mut s, "file.save_as", json!({ "path": dir.path("through.diacraft") }));
-            opened(&dir.path("through.diacraft"))
+            run(&mut s, "file.save_as", json!({ "path": dir.path("through.rdrawcraft") }));
+            opened(&dir.path("through.rdrawcraft"))
         }
         _ => open_drawing(dir, &drawing),
     }
@@ -125,9 +125,9 @@ pub(crate) fn the_shape(s: &Session) -> u32 {
 
 /// The numbers that say a shape's pose and its flips, as the engine resolves them (a shape of a drawing of another format may hold none of them itself and have them of its master): what an
 /// edit of the frame changes.
-fn pose_cells(s: &Session, shape: &diacraft_doc::Shape) -> Vec<(&'static str, f64)> {
+fn pose_cells(s: &Session, shape: &rdrawcraft_doc::Shape) -> Vec<(&'static str, f64)> {
     let page = doc(s).pages.get(0).expect("a page").id;
-    let f = diacraft_engine::draw::shape_frame(doc(s), page, shape.id).expect("a frame");
+    let f = rdrawcraft_engine::draw::shape_frame(doc(s), page, shape.id).expect("a frame");
     let flag = |on: bool| f64::from(u8::from(on));
     vec![
         ("PinX", f.pin_x),
@@ -166,7 +166,7 @@ pub(crate) fn same_pose(a: &[(&'static str, f64)], b: &[(&'static str, f64)]) ->
     Ok(())
 }
 
-/// The cells of a pose that a file says by its own markup (the flips and the turn): all that matter to a program that reads nothing of DiaCraft's.
+/// The cells of a pose that a file says by its own markup (the flips and the turn): all that matter to a program that reads nothing of RDrawCraft's.
 const MARKUP: [&str; 3] = ["Angle", "FlipX", "FlipY"];
 
 /// Whether the turn and the flips the file's markup alone gives are the session's.
@@ -203,7 +203,7 @@ fn edit(s: &mut Session, id: u32, edit: &str) {
 /// Resizes shape `id` by the factors `fw` and `fh` about its corner.
 fn resize(s: &mut Session, id: u32, fw: f64, fh: f64) {
     let page = doc(s).pages.get(0).expect("a page").id;
-    let f = diacraft_engine::draw::shape_frame(doc(s), page, id).expect("a frame");
+    let f = rdrawcraft_engine::draw::shape_frame(doc(s), page, id).expect("a frame");
     run(s, "shape.resize", json!({ "id": id, "x": f.x, "y": f.y, "width": f.width * fw, "height": f.height * fh }));
 }
 
@@ -222,7 +222,7 @@ pub(crate) fn save_and_reopen(s: &mut Session, dir: &Dir, name: &str) -> Saved {
     }
 }
 
-/// The session that reads `bytes` as another program's file: DiaCraft's attributes in its markup taken out.
+/// The session that reads `bytes` as another program's file: RDrawCraft's attributes in its markup taken out.
 fn read_without_data(dir: &Dir, name: &str, bytes: &[u8]) -> Session {
     opened(&dir.write(name, &without_extension_attributes(bytes)))
 }
@@ -246,7 +246,7 @@ fn may_refuse(route: &str, (kind, how): (&str, &str), what: &str) -> Option<&'st
 }
 
 /// Every case of the matrix: the route, the shape, the edit. Collects every miss before it asserts. **A case that may be refused is either refused with the words it names or kept; any
-/// other is kept**: the file reads back the pose the session has, in the file's own markup (the turn and both flips) as in DiaCraft's data.
+/// other is kept**: the file reads back the pose the session has, in the file's own markup (the turn and both flips) as in RDrawCraft's data.
 #[test]
 fn an_edit_of_the_pose_is_in_the_odg_a_save_as_writes_or_the_save_is_refused_in_words() {
     let mut misses: Vec<String> = Vec::new();
@@ -276,7 +276,7 @@ fn an_edit_of_the_pose_is_in_the_odg_a_save_as_writes_or_the_save_is_refused_in_
                         if let Err(why) = same_pose(&want, &pose_of(&again)) {
                             misses.push(format!("{case}: {why}"));
                         }
-                        // A program that reads none of DiaCraft's data: the turn and the flips are in the markup.
+                        // A program that reads none of RDrawCraft's data: the turn and the flips are in the markup.
                         if let Err(why) = same_markup(&want, &pose_of(&read_without_data(&dir, "plain.odg", &bytes))) {
                             misses.push(format!("{case}: {why}"));
                         }
@@ -320,8 +320,8 @@ fn an_edit_of_the_pose_of_a_flat_drawing_is_in_the_flat_file_a_save_writes_or_th
     assert!(kept > 50, "most cases keep their edit, and {kept} did");
 }
 
-/// The repro of the F41 note: open an `.odg`, save it as `.diacraft`, open that, flip a custom shape, a rectangle and an ellipse, save as an `.odg`, open it. The shape comes back with
-/// the flip, **and the file says it as a mirror of the geometry** (`draw:mirror-horizontal`, `draw:mirror-vertical`) for the programs that read nothing of DiaCraft's.
+/// The repro of the F41 note: open an `.odg`, save it as `.rdrawcraft`, open that, flip a custom shape, a rectangle and an ellipse, save as an `.odg`, open it. The shape comes back with
+/// the flip, **and the file says it as a mirror of the geometry** (`draw:mirror-horizontal`, `draw:mirror-vertical`) for the programs that read nothing of RDrawCraft's.
 #[test]
 fn a_flip_of_a_custom_shape_a_rectangle_and_an_ellipse_of_an_odg_is_in_the_odg_a_save_as_writes() {
     for route in ["model", "flat"] {
@@ -443,7 +443,7 @@ fn row_places(s: &Session) -> Vec<(f64, f64)> {
 /// **A glue point element a shape's file held stays where the page reads it**: LibreOffice places a `draw:glue-point` in the page's axes, so one the file gave a shape of its own
 /// is the row it makes only for the turn and the flips the shape had when it was read. A turn or a flip made in the session since leaves the element in the old axes, and the
 /// next reader gives the row another place than the session's (and a connector glued to it, another end). The model writer writes the elements again for the shape's frame as it is, so a
-/// program that reads none of DiaCraft's data reads the rows the session has.
+/// program that reads none of RDrawCraft's data reads the rows the session has.
 #[test]
 fn the_glue_points_a_shape_of_a_file_held_are_written_where_the_page_reads_them_after_a_turn_or_a_flip() {
     let mut misses: Vec<String> = Vec::new();
@@ -467,7 +467,7 @@ fn the_glue_points_a_shape_of_a_file_held_are_written_where_the_page_reads_them_
                     Saved::Refused(words) => misses.push(format!("{case}: refused: {words}")),
                     Saved::File(again, bytes) => {
                         for (read, how) in
-                            [(row_places(&again), "with DiaCraft's data"), (row_places(&read_without_data(&dir, "plain.odg", &bytes)), "without it")]
+                            [(row_places(&again), "with RDrawCraft's data"), (row_places(&read_without_data(&dir, "plain.odg", &bytes)), "without it")]
                         {
                             // A shape written as a custom shape that lists its rows as its own glue points reads, without the marker that says so, as the four standard rows and then those.
                             let read = if read.len() == want.len() + 4 { read[4..].to_vec() } else { read };
@@ -499,7 +499,7 @@ fn a_turn_of_a_file_shape_a_connector_is_glued_to_at_its_glue_point_is_saved_wit
         let want_rows = row_places(&s);
         let want_ends = ends_in_cm(&s);
         let bytes = dir.read("a.odg");
-        // The file's own markup (no DiaCraft data): the rows are where the session has them, and the connector's glued end is on its row.
+        // The file's own markup (no RDrawCraft data): the rows are where the session has them, and the connector's glued end is on its row.
         let plain = read_without_data(&dir, "plain.odg", &bytes);
         let rows = row_places(&plain);
         assert_eq!(rows.len(), want_rows.len(), "{kind}");
@@ -592,7 +592,7 @@ fn apply(s: &mut Session, id: u32, edit: &Edit) {
 fn block_of(s: &Session) -> Vec<f64> {
     let page = doc(s).pages.get(0).expect("a page");
     let id = page.shapes.iter().find(|x| x.sheet.cell("BeginX").is_none()).expect("a shape").id;
-    let b = diacraft_engine::draw::text_block_place(doc(s), page.id, id).expect("a text block");
+    let b = rdrawcraft_engine::draw::text_block_place(doc(s), page.id, id).expect("a text block");
     let mut out: Vec<f64> = b.corners.iter().flat_map(|c| [c.0, c.1]).collect();
     out.extend([b.pin.0, b.pin.1, b.direction.cos(), b.direction.sin()]);
     out
@@ -655,7 +655,7 @@ fn case(at: usize, flat: bool, steps: &[Edit]) -> Result<Outcome, String> {
 }
 
 /// **No edit is lost silently**: random edits of a shape read from an `.odg` (a move, a resize, a turn, a flip, a fill, a line, a text), saved as an `.odg` by the model writer
-/// (through a `.diacraft` file, or from a flat file) and opened, each survives in the pose, the look and the text, or the save is refused in words. The generator is proptest's, on a fixed
+/// (through a `.rdrawcraft` file, or from a flat file) and opened, each survives in the pose, the look and the text, or the save is refused in words. The generator is proptest's, on a fixed
 /// seed so that a failure repeats, and `cases` is explicit; the cases that are saved are the great majority, so a property of refusals is no property.
 #[test]
 fn random_edits_of_a_shape_read_from_an_odg_survive_the_model_writers_save_as_or_it_is_refused_in_words() {
@@ -708,7 +708,7 @@ fn centimetres(text: &str) -> f64 {
     panic!("a length in a unit this test does not read: {text}")
 }
 
-/// What a program that reads none of DiaCraft's data draws of the shape named `S` in the package `bytes`: the name of its element and the corners of its outline on the page, in centimetres
+/// What a program that reads none of RDrawCraft's data draws of the shape named `S` in the package `bytes`: the name of its element and the corners of its outline on the page, in centimetres
 /// from the page's top left, sorted. The outline is `draw:points`, or the `draw:enhanced-path` (of moves and lines) of its enhanced geometry; the view box puts it on the frame and the
 /// geometry's mirrors turn it over within the frame. A path command that is no move or line, and a `draw:transform` (the triangle is not turned), fail.
 fn drawn(bytes: &[u8]) -> (String, Vec<(f64, f64)>) {
@@ -766,9 +766,9 @@ fn assert_corners(bytes: &[u8], want: &[(f64, f64)], case: &str) {
     );
 }
 
-/// **A flipped polygon is drawn mirrored by the markup alone**. A triangle read from an `.odg`, saved as a `.diacraft` file, opened, flipped by `shape.flip` and saved as an
+/// **A flipped polygon is drawn mirrored by the markup alone**. A triangle read from an `.odg`, saved as a `.rdrawcraft` file, opened, flipped by `shape.flip` and saved as an
 /// `.odg` was written as a custom shape whose path was the rectangle of the frame: its own rows are shares (`RelMoveTo`, `RelLineTo`), which the writer of a new outline did not read, so a
-/// program that reads none of DiaCraft's data drew a filled rectangle. The corners are the mirrored triangle's, on the same frame, in the first `.odg` and in the one a second visit writes;
+/// program that reads none of RDrawCraft's data drew a filled rectangle. The corners are the mirrored triangle's, on the same frame, in the first `.odg` and in the one a second visit writes;
 /// unflipped, the polygon is written as it was.
 #[test]
 fn a_flipped_polygon_of_an_odg_is_drawn_mirrored_by_the_standard_markup_of_the_odg_a_save_as_writes() {
@@ -787,9 +787,9 @@ fn a_flipped_polygon_of_an_odg_is_drawn_mirrored_by_the_standard_markup_of_the_o
             assert_eq!(element, "draw:polygon");
             assert!(content_of(&bytes).contains("svg:viewBox=\"0 0 4000 3000\" draw:points=\"0,0 4000,0 1000,3000\""));
         }
-        // A second visit: through a `.diacraft` file and an `.odg` again, with no edit.
-        run(&mut again, "file.save_as", json!({ "path": dir.path("second.diacraft") }));
-        let mut second = opened(&dir.path("second.diacraft"));
+        // A second visit: through a `.rdrawcraft` file and an `.odg` again, with no edit.
+        run(&mut again, "file.save_as", json!({ "path": dir.path("second.rdrawcraft") }));
+        let mut second = opened(&dir.path("second.rdrawcraft"));
         same_pose(&pose, &pose_of(&second)).unwrap_or_else(|why| panic!("{what}, second visit: {why}"));
         let Saved::File(last, bytes) = save_and_reopen(&mut second, &dir, "second.odg") else { panic!("{what}, second visit: refused") };
         assert_corners(&bytes, &want, &format!("{what}, second visit"));
@@ -819,17 +819,17 @@ fn drawing_on_gr9(shapes: &str) -> Drawing {
     drawing
 }
 
-/// The session that has opened `drawing` by a route the model writer writes: `model` (through a `.diacraft` file) or `flat`.
+/// The session that has opened `drawing` by a route the model writer writes: `model` (through a `.rdrawcraft` file) or `flat`.
 fn open_whole(route: &str, dir: &Dir, drawing: &Drawing) -> Session {
     if route == "flat" {
         return open_bytes_in(dir, "a.fodg", &drawing.flat_bytes());
     }
     let mut s = open_drawing(dir, drawing);
-    run(&mut s, "file.save_as", json!({ "path": dir.path("through.diacraft") }));
-    opened(&dir.path("through.diacraft"))
+    run(&mut s, "file.save_as", json!({ "path": dir.path("through.rdrawcraft") }));
+    opened(&dir.path("through.rdrawcraft"))
 }
 
-/// What a program that reads none of DiaCraft's data takes from the standard markup of one shape.
+/// What a program that reads none of RDrawCraft's data takes from the standard markup of one shape.
 #[derive(Debug)]
 struct Standard {
     /// The name of the element.
@@ -874,7 +874,7 @@ fn covered(path: &str, view: [f64; 4]) -> (f64, f64) {
     (span(|p| p.0) / view[2], span(|p| p.1) / view[3])
 }
 
-/// The standard markup of the shape named `name` in the package `bytes`, with DiaCraft's attributes taken out first.
+/// The standard markup of the shape named `name` in the package `bytes`, with RDrawCraft's attributes taken out first.
 fn standard(bytes: &[u8], name: &str) -> Standard {
     let content = content_of(&without_extension_attributes(bytes));
     let named = content.find(&format!("draw:name=\"{name}\"")).unwrap_or_else(|| panic!("no shape {name}: {content}"));
@@ -984,9 +984,9 @@ fn flip_and_measure(route: &str, tag: &str, (written, size): ((&str, &str), (f64
     let source = ((pt(3.0) + size.0 / 2.0, pt(2.0) + size.1 / 2.0), size);
     for (visit, file) in ["out.odg", "second.odg"].into_iter().enumerate() {
         if visit == 1 {
-            // A second visit: through a `.diacraft` file and an `.odg` again, with no edit.
-            run(&mut s, "file.save_as", json!({ "path": dir.path("second.diacraft") }));
-            s = opened(&dir.path("second.diacraft"));
+            // A second visit: through a `.rdrawcraft` file and an `.odg` again, with no edit.
+            run(&mut s, "file.save_as", json!({ "path": dir.path("second.rdrawcraft") }));
+            s = opened(&dir.path("second.rdrawcraft"));
         }
         let case = format!("{case}, visit {visit}");
         let Saved::File(again, bytes) = save_and_reopen(&mut s, &dir, file) else { panic!("{case}: refused") };
@@ -1101,7 +1101,7 @@ fn the_save_check_accepts_the_flipped_rectangle_and_ellipse_in_their_custom_shap
         let saved = run(&mut s, "file.save_as", json!({ "path": dir.path("first.odg") }));
         let again = opened(&dir.path("first.odg"));
         assert_eq!(saved["checked"]["done"], true, "{saved}");
-        assert_eq!(saved["checked"]["classes"], json!([]), "{axis}: {:?}", diacraft_engine::check::explain(&before, doc(&again)));
+        assert_eq!(saved["checked"]["classes"], json!([]), "{axis}: {:?}", rdrawcraft_engine::check::explain(&before, doc(&again)));
     }
 }
 
@@ -1118,8 +1118,8 @@ fn the_save_check_still_reports_a_changed_outline_or_text_on_a_flipped_rectangle
     // standard outline while the checked cells, width, height, centre, mirror and view box all still agree.
     let stamp = value_of(&content, "diacraft:fp-s-Geometry-0").expect("the carried rectangle rows have a fingerprint");
     let content = content.replace(&format!(" diacraft:fp-s-Geometry-0=\"{stamp}\""), "");
-    let rows = |doc: &diacraft_doc::Document| {
-        doc.pages.get(0).unwrap().shapes.get(0).unwrap().sheet.section(&diacraft_doc::SectionKey::new("Geometry", Some(0))).unwrap().clone()
+    let rows = |doc: &rdrawcraft_doc::Document| {
+        doc.pages.get(0).unwrap().shapes.get(0).unwrap().sheet.section(&rdrawcraft_doc::SectionKey::new("Geometry", Some(0))).unwrap().clone()
     };
     for (class, from, to) in [
         ("geometry", "L 21600 21600 21600 0 0 0 0 21600", "L 21600 21600 21600 0 0 21600"),
@@ -1129,7 +1129,7 @@ fn the_save_check_still_reports_a_changed_outline_or_text_on_a_flipped_rectangle
         assert_ne!(changed, content);
         let again = opened(&dir.write("changed.odg", &crate::conn_points_files::with_content(&bytes, &changed)));
         assert_eq!(rows(&before), rows(doc(&again)));
-        let checked = diacraft_engine::check::compare(&before, doc(&again), false).to_json();
+        let checked = rdrawcraft_engine::check::compare(&before, doc(&again), false).to_json();
         let classes = checked["classes"].as_array().unwrap();
         assert!(classes.iter().any(|c| c["class"] == class && c["count"] == 1), "{class}: {checked}");
         assert_eq!(classes.iter().any(|c| c["class"] == "geometry"), class == "geometry", "{class}: {checked}");
@@ -1160,9 +1160,9 @@ fn ends_in_cm(s: &Session) -> Vec<(String, [f64; 4])> {
 }
 
 /// Makes the files LibreOffice is asked to open for the check is a script outside the repository: `lo_flip.py` and `lo_compare.py` in the run folder of the task: a shape of an
-/// `.odg` file (a custom shape, a rectangle, an ellipse, each with a glue point of its own) given an edit by each route that the model writer writes (`.diacraft`, `.fodg`) and saved as an
+/// `.odg` file (a custom shape, a rectangle, an ellipse, each with a glue point of its own) given an edit by each route that the model writer writes (`.rdrawcraft`, `.fodg`) and saved as an
 /// `.odg`, a connector glued to its own point and one to a standard point, and what the session has of each file: the flips, the turn and the ends of the connectors. Run with `ODGFLIP_LO_DIR` set
-/// to an empty folder: `cargo test -p diacraft-engine --test it write_the_files_for_libreoffice -- --ignored`.
+/// to an empty folder: `cargo test -p rdrawcraft-engine --test it write_the_files_for_libreoffice -- --ignored`.
 #[test]
 #[ignore = "writes files for a check by another program"]
 fn write_the_files_for_libreoffice() {
@@ -1210,8 +1210,8 @@ fn write_the_files_for_libreoffice() {
                     open_bytes_in(&dir, "a.fodg", &drawing.flat_bytes())
                 } else {
                     let mut first = open_drawing(&dir, &drawing);
-                    run(&mut first, "file.save_as", json!({ "path": dir.path("through.diacraft") }));
-                    opened(&dir.path("through.diacraft"))
+                    run(&mut first, "file.save_as", json!({ "path": dir.path("through.rdrawcraft") }));
+                    opened(&dir.path("through.rdrawcraft"))
                 };
                 let id = the_shape(&s);
                 edit(&mut s, id, what);

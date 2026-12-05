@@ -3,19 +3,19 @@
 //! The engine never reaches a printer. It works out which sheets of which paper a print takes ([`plan`]), describes them for a program
 //! ([`describe`], `file.print_preview`), and writes what would be sent as a PDF with a page for each sheet ([`pdf`], `file.print`). A window
 //! hands those bytes to the system's spooler, a program to a file; the plan and the bytes are the same either way, so a test of the file is a
-//! test of the print. The rules are in `diacraft_render::print`.
+//! test of the print. The rules are in `rdrawcraft_render::print`.
 
 use std::ops::Range;
 use std::sync::Arc;
 
-use diacraft_doc::Document;
-use diacraft_render::export::ExportError;
-use diacraft_render::print::{plan_job, printable_pages};
-use diacraft_render::{Renderer, WorkedCache};
+use rdrawcraft_doc::Document;
+use rdrawcraft_render::export::ExportError;
+use rdrawcraft_render::print::{plan_job, printable_pages};
+use rdrawcraft_render::{Renderer, WorkedCache};
 use serde_json::{Value, json};
 
-pub use diacraft_pdf::{PrintOptions, Printed, TextMode};
-pub use diacraft_render::print::{
+pub use rdrawcraft_pdf::{PrintOptions, Printed, TextMode};
+pub use rdrawcraft_render::print::{
     JobPlan, MAX_PAGES_PER_JOB, MAX_SHEETS_PER_JOB, MAX_SHEETS_PER_PAGE, Orientation, PagePlan, Paper, PrintColor, PrintError, Run, Sheet, paper,
 };
 
@@ -43,7 +43,7 @@ pub fn plan(doc: &Document, pages: Pages) -> Result<JobPlan, PrintError> {
 /// budget, and it keeps no cache.)
 pub fn pdf(renderer: &mut Renderer, doc: &Document, plan: &JobPlan, range: Range<usize>, options: &PrintOptions) -> Result<Printed, ExportError> {
     let sheets: Vec<Sheet> = plan.sheets().skip(range.start).take(range.end.saturating_sub(range.start)).map(|(_, s)| s.clone()).collect();
-    with_worked_cache(renderer, doc, |renderer, shared| diacraft_pdf::export_sheets(renderer, shared, &sheets, options))
+    with_worked_cache(renderer, doc, |renderer, shared| rdrawcraft_pdf::export_sheets(renderer, shared, &sheets, options))
 }
 
 /// Runs `draw` with the renderer keeping the answers of the cells that hold a formula and no saved value for the document it is given, which is **the document as one value held

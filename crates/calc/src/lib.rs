@@ -1,4 +1,4 @@
-//! DiaCraft recalculation: an evaluator of ShapeSheet formulas over the document model, and an oracle that scores it against the values
+//! RDrawCraft recalculation: an evaluator of ShapeSheet formulas over the document model, and an oracle that scores it against the values
 //! The reference app saved in a file.
 //!
 //! A viewer draws saved values; this crate shows how far they can be trusted, and later recalculates after an edit. The spec is
@@ -114,7 +114,7 @@ pub use store::{Encoded, decode, encode, iso_to_serial, serial_to_iso};
 pub use strnum::{format_number, parse_decimal, read_quantity};
 pub use value::{CellError, Constructor, ConstructorKind, Point, Rgb, Value};
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 
 /// Works out the cell `at`: [`Evaluator::evaluate`] on a new evaluator of `doc`. A caller that works out many cells keeps an
 /// [`Evaluator`], which builds the document's lookups once.

@@ -6,7 +6,7 @@
 //! ever overriding them. These are plain data: no parsing, no I/O.
 //!
 //! **The tags.** The existing `raw` and `passthrough` fields (and [`crate::TextPart::Raw`]) stay the VSDX format's. ODF's kept markup and typed held values
-//! are in the [`odf`](crate::odf) slot of each object, and what a newer DiaCraft wrote and this build does not know is in the `native` slot, which no writer
+//! are in the [`odf`](crate::odf) slot of each object, and what a newer RDrawCraft wrote and this build does not know is in the `native` slot, which no writer
 //! of either format emits. A part of the package is tagged by [`Format`].
 //!
 //! **One slot per object.** [`Ext`] is that one slot: a single pointer, null when nothing is held, so an object that carries none pays 8 bytes and a
@@ -32,8 +32,8 @@ pub enum Format {
     Vsdx,
     /// An `.odg` package's. Filled by the `.odg` reader; written by the `.odg` writer, carried by the VSDX writer.
     Odf,
-    /// An unknown-role part of a newer `.diacraft` (placement note 11, Call 19). Filled by and written back by it; no foreign
-    /// writer emits it, and the carriers route it as DiaCraft data like other content the target cannot say, so it survives every Save As.
+    /// An unknown-role part of a newer `.rdrawcraft` (placement note 11, Call 19). Filled by and written back by it; no foreign
+    /// writer emits it, and the carriers route it as RDrawCraft data like other content the target cannot say, so it survives every Save As.
     Native,
 }
 
@@ -52,14 +52,14 @@ pub struct Kept {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct VsdxRest(pub Vec<(Arc<str>, Kept)>);
 
-/// What the slot of an object holds: its ODF data (`T`, a type of `odf.rs`), the VSDX elements it had no slot for, and unknown `.diacraft` content.
+/// What the slot of an object holds: its ODF data (`T`, a type of `odf.rs`), the VSDX elements it had no slot for, and unknown `.rdrawcraft` content.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ExtData<T> {
     /// The object's ODF data: filled by the `.odg` reader, written by the `.odg` writer.
     pub odf: T,
     /// The VSDX elements the object had no slot for: filled by the VSDX reader, written by the VSDX writer.
     pub vsdx: VsdxRest,
-    /// Unknown content of a newer `.diacraft`: filled by the decoder, never written into either foreign format.
+    /// Unknown content of a newer `.rdrawcraft`: filled by the decoder, never written into either foreign format.
     pub native: Kept,
 }
 
@@ -220,9 +220,9 @@ pub struct VsdxHeld {
     pub windows: Option<Arc<RawElement>>,
 }
 
-/// The name DiaCraft states as the application that wrote a file (`docProps/app.xml`, `Application`): the writers of the VSDX format set it, and
-/// [`VsdxHeld::names_diacraft`] and the save into a file read it back.
-pub const DIACRAFT_APPLICATION: &str = "DiaCraft";
+/// The name RDrawCraft states as the application that wrote a file (`docProps/app.xml`, `Application`): the writers of the VSDX format set it, and
+/// [`VsdxHeld::names_rdrawcraft`] and the save into a file read it back.
+pub const RDRAWCRAFT_APPLICATION: &str = "RDrawCraft";
 
 impl VsdxHeld {
     /// The text of the `Application` element of the extended properties the package held: the reader gives it to no field of the model, so it is held with the rest of the part (`props_rest`, under
@@ -246,15 +246,15 @@ impl VsdxHeld {
         })
     }
 
-    /// Whether the package says DiaCraft wrote it: its `Application` is [`DIACRAFT_APPLICATION`] (white space round it is none), as the extended properties of every file the VSDX writers make say.
+    /// Whether the package says RDrawCraft wrote it: its `Application` is [`RDRAWCRAFT_APPLICATION`] (white space round it is none), as the extended properties of every file the VSDX writers make say.
     #[must_use]
-    pub fn names_diacraft(&self) -> bool {
-        self.application().is_some_and(|name| name.trim() == DIACRAFT_APPLICATION)
+    pub fn names_rdrawcraft(&self) -> bool {
+        self.application().is_some_and(|name| name.trim() == RDRAWCRAFT_APPLICATION)
     }
 
     /// Whether this holds a windows part and nothing else: no relationship row, no content-type row and no element of a property part. **A model read from a package
     /// never does**: no field says the package's own rows (to the document part and the property parts), so the reader holds them. One that holds a windows part alone
-    /// came from no package: its window settings were set in DiaCraft, and the VSDX model writer writes it as a drawing made new, with that windows part.
+    /// came from no package: its window settings were set in RDrawCraft, and the VSDX model writer writes it as a drawing made new, with that windows part.
     pub fn holds_windows_alone(&self) -> bool {
         self.windows.is_some() && self.rels.is_empty() && self.content_types.is_empty() && self.props_rest.is_empty()
     }

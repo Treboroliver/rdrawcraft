@@ -1,6 +1,6 @@
 //! Stencil files from the window (over the `stencil.open`, `stencil.close` and `shape.drop {stencil}`).
 //!
-//! **More Shapes, Open Stencil** shows the desktop app's native chooser on a thread of its own (the app gives it with [`DiacraftApp::with_stencil_picker`]; the
+//! **More Shapes, Open Stencil** shows the desktop app's native chooser on a thread of its own (the app gives it with [`RdrawcraftApp::with_stencil_picker`]; the
 //! crate depends on no dialog library; in the browser the page's host chooses the file and the engine's memory keeps it while the stencil is open, `file_host.rs`), and the file chosen goes to `stencil.open`. The stencil then has a title row in the Shapes
 //! window and is the one shown, with a tile for each master that is not hidden; **Close on the row's menu** sends `stencil.close`. A tile is dragged onto the page
 //! or inserted with Ctrl+Enter as the built-in ones are, and sends `shape.drop` with the stencil's id; a master the engine refuses (a picture or another part of the file it
@@ -19,12 +19,12 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{TryRecvError, channel};
 use std::time::Duration;
 
-use diacraft_engine::file_access::ScopeHandle;
-use diacraft_engine::{EngineError, Result, Session, guard};
+use rdrawcraft_engine::file_access::ScopeHandle;
+use rdrawcraft_engine::{EngineError, Result, Session, guard};
 use egui::Context;
 use serde_json::{Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::file_open::FilePicker;
 
 /// How often the window looks again at the dialog's thread if the thread has not woken it.
@@ -42,7 +42,7 @@ pub(crate) fn reopen(session: &mut Session, files: &[(PathBuf, ScopeHandle)]) ->
     for (path, scope) in files {
         let name = crate::file_open::name_of(path);
         let Some(text) = path.to_str() else {
-            notes.push(format!("{name} was not opened again in the new drawing: its name is not text DiaCraft can use."));
+            notes.push(format!("{name} was not opened again in the new drawing: its name is not text RDrawCraft can use."));
             continue;
         };
         if let Err(e) = scope.clone().run_replay(|| session.execute("stencil.open", &json!({ "path": text }))) {
@@ -78,9 +78,9 @@ pub(crate) fn notes_message(notes: &[String]) -> String {
     text
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Gives the window a native chooser for stencil files. Without one, Open Stencil stays quiet.
-    pub fn with_stencil_picker(mut self, picker: FilePicker) -> DiacraftApp {
+    pub fn with_stencil_picker(mut self, picker: FilePicker) -> RdrawcraftApp {
         self.ui.stencils.picker = Some(picker);
         self
     }
@@ -115,7 +115,7 @@ impl DiacraftApp {
         }
         let (tx, rx) = channel();
         let wake = ctx.clone();
-        let spawned = std::thread::Builder::new().name("diacraft-stencil-dialog".into()).spawn(move || {
+        let spawned = std::thread::Builder::new().name("rdrawcraft-stencil-dialog".into()).spawn(move || {
             // A dialog that panics is no file chosen.
             let chosen = guard::catch_panic(|| picker()).ok().flatten();
             let _ = tx.send(chosen);
@@ -212,7 +212,7 @@ impl DiacraftApp {
             // link, and on macOS every temporary folder is under one (`/var` is `/private/var`), where the stencil was lost here. A file that is gone
             // leads nowhere, and its stencil did not open again.
             // (A file in the engine's memory, the browser's, has one name and is no link: it is its own file, `memfs`.)
-            let file = if diacraft_engine::memfs::active() { Some(path.clone()) } else { std::fs::canonicalize(&path).ok() };
+            let file = if rdrawcraft_engine::memfs::active() { Some(path.clone()) } else { std::fs::canonicalize(&path).ok() };
             let found = file.and_then(|file| self.session.stencils().of_file(&file).map(|s| s.id().to_owned()));
             let Some(id) = found else { continue };
             if shown_before.as_deref() == Some(old.as_str()) {
@@ -275,7 +275,7 @@ mod tests {
     #[test]
     fn a_stencil_that_did_not_open_again_is_told_by_the_kind_of_trouble_and_by_name() {
         let refused =
-            EngineError::CannotOpen { cmd: "stencil.open".to_owned(), problem: diacraft_engine::OpenProblem::OutOfMemory, msg: "words".to_owned() };
+            EngineError::CannotOpen { cmd: "stencil.open".to_owned(), problem: rdrawcraft_engine::OpenProblem::OutOfMemory, msg: "words".to_owned() };
         assert_eq!(
             not_opened_again("Big.vssx", &refused),
             "There is not enough memory to open Big.vssx. It was not opened again in the new drawing."

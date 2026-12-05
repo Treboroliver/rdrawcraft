@@ -23,7 +23,7 @@
 
 use std::collections::BTreeMap;
 
-use diacraft_doc::{Cell, CellAddr, CellName, Document, RowKey, SheetRef};
+use rdrawcraft_doc::{Cell, CellAddr, CellName, Document, RowKey, SheetRef};
 
 use super::look::{Reader, eval_ctx, pattern_shown};
 use super::shape_cells::{MAX_STOP_ROWS, effective_stop_rows, row_addr, share, stop_rows};

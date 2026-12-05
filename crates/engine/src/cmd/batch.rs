@@ -1,6 +1,6 @@
 //! `command.batch`: several commands as one undo step, all or nothing.
 
-use diacraft_doc::check_text;
+use rdrawcraft_doc::check_text;
 use serde_json::{Value, json};
 
 use super::{CommandSpec, has_document, nearest, optional_text};

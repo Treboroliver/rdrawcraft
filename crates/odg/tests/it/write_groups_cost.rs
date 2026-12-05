@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Shape, ShapeList, ShapeType};
-use diacraft_odg::{OriginalPackage, WriteOptions, WriteWork, write_counted};
+use rdrawcraft_doc::{Cell, CellName, Shape, ShapeList, ShapeType};
+use rdrawcraft_odg::{OriginalPackage, WriteOptions, WriteWork, write_counted};
 
 use crate::drawing::{Drawing, cm};
 use crate::write_core::{custom, open, open_bytes, part, real, set_num};
@@ -123,7 +123,7 @@ fn ten_thousand_new_groups_are_saved_read_back_and_saved_again_as_no_edit() {
 // ------------------------------------------------------------------------------------------------------------------ the walks for the document file are charged
 
 /// A save of `doc` over `o`'s file with the step cap `cap` (the default when `None`): the work it counted, whether it was saved or refused.
-fn work_of(o: &crate::write_core::Open, doc: &diacraft_doc::Document, cap: Option<u64>) -> (WriteWork, Result<(), diacraft_odg::WriteError>) {
+fn work_of(o: &crate::write_core::Open, doc: &rdrawcraft_doc::Document, cap: Option<u64>) -> (WriteWork, Result<(), rdrawcraft_odg::WriteError>) {
     let mut options = WriteOptions::default();
     if let Some(cap) = cap {
         options.limits.max_write_steps = cap;
@@ -134,7 +134,7 @@ fn work_of(o: &crate::write_core::Open, doc: &diacraft_doc::Document, cap: Optio
 }
 
 /// The model of `o` with one new group, which `shape` is made from.
-fn with_group_of(o: &crate::write_core::Open, make: impl Fn(u32) -> Shape) -> diacraft_doc::Document {
+fn with_group_of(o: &crate::write_core::Open, make: impl Fn(u32) -> Shape) -> rdrawcraft_doc::Document {
     let first = o.index.next_id(0).unwrap();
     let mut doc = o.doc.clone();
     let mut shapes: Vec<Arc<Shape>> = doc.pages.get(0).unwrap().shapes.iter().cloned().collect();
@@ -146,9 +146,9 @@ fn with_group_of(o: &crate::write_core::Open, make: impl Fn(u32) -> Shape) -> di
 /// A group whose own sheet holds one section of `rows` rows of ten cells each.
 fn heavy_group(first: u32, rows: usize) -> Shape {
     let mut g = pair(first, 10.0, false);
-    let mut section = diacraft_doc::Section::new("User", None);
+    let mut section = rdrawcraft_doc::Section::new("User", None);
     for r in 0..rows {
-        let mut row = diacraft_doc::Row { name: Some(Arc::from(format!("r{r}").as_str())), ..diacraft_doc::Row::default() };
+        let mut row = rdrawcraft_doc::Row { name: Some(Arc::from(format!("r{r}").as_str())), ..rdrawcraft_doc::Row::default() };
         for c in 0..10 {
             row.cells.insert(CellName::new(&format!("C{c}")), cell(None, 1.0));
         }
@@ -179,7 +179,7 @@ fn the_rows_and_the_row_cells_of_a_groups_sheet_are_charged_before_they_are_walk
     // A cap under it: refused, and the walk stopped at the cap (20,000 rows of ten cells, 200,000 cells, against a cap of 30,000).
     let doc = with_group_of(&o, |first| heavy_group(first, 20_000));
     let (work, saved) = work_of(&o, &doc, Some(30_000));
-    assert!(matches!(saved, Err(diacraft_odg::WriteError::Limit { .. })), "{saved:?}");
+    assert!(matches!(saved, Err(rdrawcraft_odg::WriteError::Limit { .. })), "{saved:?}");
     assert!(work.cells_compared <= 60_000, "the walk stopped at the cap: {} steps counted for 200,000 cells", work.cells_compared);
 }
 
@@ -188,7 +188,7 @@ fn the_rows_and_the_row_cells_of_a_groups_sheet_are_charged_before_they_are_walk
 #[test]
 fn a_formula_is_charged_by_its_bytes_and_the_ids_it_names_are_only_kept_for_groups() {
     let big: String = "1+".repeat(262_000) + "Sheet.3!X+Sheet.4!X+Sheet.99999!X";
-    let long = Cell::with_formula(&big, Some(diacraft_doc::Value::from_text("1")));
+    let long = Cell::with_formula(&big, Some(rdrawcraft_doc::Value::from_text("1")));
     let o = open(&Drawing::a4().page(&custom("s1", "1cm")));
     let make = |first: u32| {
         let mut shapes: Vec<Arc<Shape>> = Vec::new();
@@ -209,7 +209,7 @@ fn a_formula_is_charged_by_its_bytes_and_the_ids_it_names_are_only_kept_for_grou
     saved.unwrap_or_else(|e| panic!("not saved: {e}"));
     assert!(work.cells_compared >= 40 * (big.len() as u64 / 64), "40 scans of {} bytes: {} steps", big.len(), work.cells_compared);
     let (work, saved) = work_of(&o, &doc, Some(150_000));
-    assert!(matches!(saved, Err(diacraft_odg::WriteError::Limit { .. })), "{saved:?}");
+    assert!(matches!(saved, Err(rdrawcraft_odg::WriteError::Limit { .. })), "{saved:?}");
     assert!(work.cells_compared <= 200_000, "the scan stopped at the cap: {}", work.cells_compared);
 }
 
@@ -263,7 +263,7 @@ fn the_members_of_new_groups_are_gathered_once_for_each_and_fifty_thousand_group
     // 50,000 (the file of 60,000 no longer reads under the 20 million items, a rectangle and a group holding more of them).
     let (n, saved) = (50_000usize, one_member_cost(50_000));
     assert_eq!(saved.0.group_members, 3 * n as u64, "fifty thousand groups: the same three for each member");
-    let (doc, report) = diacraft_odg::read(&saved.1, &diacraft_odg::Limits::default()).unwrap_or_else(|e| panic!("the file does not read: {e}"));
+    let (doc, report) = rdrawcraft_odg::read(&saved.1, &rdrawcraft_odg::Limits::default()).unwrap_or_else(|e| panic!("the file does not read: {e}"));
     assert!(report.warnings.is_empty(), "{:?}", report.warnings);
     let page = doc.pages.get(0).unwrap();
     assert_eq!(page.shapes.len(), 1 + n, "the shape of the file and the groups");

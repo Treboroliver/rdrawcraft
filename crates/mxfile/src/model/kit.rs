@@ -1,14 +1,14 @@
 //! The cells of the model, made: numbers as the text of a value, lengths in inches, angles, text, rows and sections, and the formulas of the outlines, each parsed once
 //! and shared by every cell that holds the same text.
 //!
-//! **Numbers are written as the shortest text that reads back as them, after they are rounded to nine places**, the precision DiaCraft writes shares in: `0.30000000000000004` is no
+//! **Numbers are written as the shortest text that reads back as them, after they are rounded to nine places**, the precision RDrawCraft writes shares in: `0.30000000000000004` is no
 //! value of a drawing. A length is the px of the file divided by 100 (a division, so that a hundredth of an ulp is not put in every length). Nothing here is ever not a number:
 //! a value that is not finite is written as 0, and the reader checks what it computes before it gets here.
 
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Cells, FormulaSlot, Row, Section, Value};
+use rdrawcraft_doc::{Cell, CellName, Cells, FormulaSlot, Row, Section, Value};
 
 use super::cost::Tally;
 use crate::error::DrawioError;
@@ -162,7 +162,7 @@ pub(super) fn named_row(name: &str, cells: Vec<(&str, Cell)>) -> Arc<Row> {
 }
 
 /// The `User` row `name` with `text` as its `Value`, in the section `User` of `sheet`, which the sheet gets when it has none.
-pub(super) fn user_row(sheet: &mut diacraft_doc::Sheet, name: &str, text_value: &str) {
+pub(super) fn user_row(sheet: &mut rdrawcraft_doc::Sheet, name: &str, text_value: &str) {
     let row = named_row(name, vec![("Value", text(text_value))]);
     match sheet.sections.iter_mut().find(|s| s.name.as_str() == "User" && s.ix.is_none()) {
         Some(section) => Arc::make_mut(section).rows.push(row),
@@ -178,7 +178,7 @@ pub(super) fn user_row(sheet: &mut diacraft_doc::Sheet, name: &str, text_value: 
 mod tests {
     use super::*;
     use crate::{Limits, model::Builder};
-    use diacraft_doc::Document;
+    use rdrawcraft_doc::Document;
 
     #[test]
     fn a_formula_that_exceeds_the_available_nodes_is_never_cached() {

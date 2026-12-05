@@ -1,6 +1,6 @@
 //! Sheets: the `Cell`, `Section`, `Row` and `Trigger` elements that every `PageSheet`, `Shape`, `StyleSheet` and `DocumentSheet` holds.
 //!
-//! **The codec is `diacraft-sheetxml`'s**: how a cell, a section and a row are read, what a hostile sheet does, and the caps and the
+//! **The codec is `rdrawcraft-sheetxml`'s**: how a cell, a section and a row are read, what a hostile sheet does, and the caps and the
 //! budgets, are written there, and its module documentation says them. This file joins that reader to this one: the reader's [`Notes`] are
 //! what the codec's warnings go to, the document's budgets are the codec's (`Reader::sheets`), and an error of the codec is a
 //! [`VsdxError::Limit`] with the same class word it always had.
@@ -9,10 +9,10 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::Sheet;
-use diacraft_opc::xml::El;
-use diacraft_sheetxml::Cx;
-pub(crate) use diacraft_sheetxml::{SheetTally, Took, style_link};
+use rdrawcraft_doc::Sheet;
+use rdrawcraft_opc::xml::El;
+use rdrawcraft_sheetxml::Cx;
+pub(crate) use rdrawcraft_sheetxml::{SheetTally, Took, style_link};
 
 use crate::error::VsdxError;
 use crate::ns::Scope;
@@ -27,7 +27,7 @@ impl Reader<'_> {
         Ok(self.sheets.read_sheet_only(&mut cx, el, sc)?)
     }
 
-    /// The allocation a finished shape sheet is to be: the first equal one this read has met (`diacraft_sheetxml::SheetReader::share_sheet`), and what the copy was charged given back.
+    /// The allocation a finished shape sheet is to be: the first equal one this read has met (`rdrawcraft_sheetxml::SheetReader::share_sheet`), and what the copy was charged given back.
     pub(crate) fn share_sheet(&mut self, sheet: Sheet, tally: &SheetTally) -> Arc<Sheet> {
         self.sheets.share_sheet(sheet, tally)
     }

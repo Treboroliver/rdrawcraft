@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellExtra, CellName, Document, Format, Kept, Part, PartRole, Passthrough, RawAttrs, RawElement, RawNode, Rel, Row, Section, ShapeType,
     Text, TextPart, Value, VsdxRest,
 };
@@ -133,7 +133,7 @@ pub(crate) fn vsdx_model() -> Document {
     group.ext.make_mut().vsdx = rest(vec![("Shapes", kept(&[("xml:space", "preserve")], Vec::new()))]);
     let mut first = rectangle(8, "MemberA", (2.0, 12.0, 1.0, 1.0));
     first.raw = RawAttrs::from_pairs([("UniqueID", "{A}")]);
-    group.children = diacraft_doc::SharedVec::from_vec(vec![Arc::new(first), Arc::new(rectangle(9, "MemberB", (4.0, 12.0, 1.0, 1.0)))]);
+    group.children = rdrawcraft_doc::SharedVec::from_vec(vec![Arc::new(first), Arc::new(rectangle(9, "MemberB", (4.0, 12.0, 1.0, 1.0)))]);
     push_shape(&mut doc, group);
     // The page: the attributes and elements of its part and of its row, the relationship and the part it was read from, its slot.
     {
@@ -159,7 +159,7 @@ pub(crate) fn vsdx_model() -> Document {
         rest(vec![("VisioDocument", kept(&[("xml:space", "preserve")], Vec::new())), ("Colors", kept(&[("k", "1")], Vec::new()))]);
     doc.passthrough.push(0, raw_node("DocumentSettings", &[("TopPage", "0")], Vec::new()));
     {
-        let mut face = diacraft_doc::FaceName {
+        let mut face = rdrawcraft_doc::FaceName {
             name_u: Arc::from("Arial"),
             raw: RawAttrs::from_pairs([("Panose", "2 11 6 4 2 2 2 2 2 4")]),
             ext: Default::default(),
@@ -173,7 +173,7 @@ pub(crate) fn vsdx_model() -> Document {
         props.company = Some(Arc::from("Company"));
         props.manager = Some(Arc::from("Manager"));
         props.hyperlink_base = Some(Arc::from("http://base/"));
-        props.custom.push(diacraft_doc::CustomProp {
+        props.custom.push(rdrawcraft_doc::CustomProp {
             format: Format::Vsdx,
             name: Arc::from("Project"),
             value_type: Arc::from("vt:lpwstr"),
@@ -181,11 +181,11 @@ pub(crate) fn vsdx_model() -> Document {
             raw: RawAttrs::from_pairs([("pid", "2")]),
         });
     }
-    doc.vsdx = Some(Arc::new(diacraft_doc::VsdxHeld {
+    doc.vsdx = Some(Arc::new(rdrawcraft_doc::VsdxHeld {
         rels: vec![rel("/", "rId1", "http://schemas.microsoft.com/visio/2010/relationships/document", "visio/document.xml")],
         content_types: vec![
-            diacraft_doc::ContentTypeRow::Default { extension: Arc::from("bin"), content_type: Arc::from("application/vnd.ms-office.vbaProject") },
-            diacraft_doc::ContentTypeRow::Override { part: Arc::from("/visio/x.xml"), content_type: Arc::from("application/xml") },
+            rdrawcraft_doc::ContentTypeRow::Default { extension: Arc::from("bin"), content_type: Arc::from("application/vnd.ms-office.vbaProject") },
+            rdrawcraft_doc::ContentTypeRow::Override { part: Arc::from("/visio/x.xml"), content_type: Arc::from("application/xml") },
         ],
         props_rest: vec![(
             Arc::from("coreProperties"),
@@ -226,7 +226,7 @@ pub(crate) fn vsdx_model() -> Document {
 
 // ------------------------------------------------------------------------------------------------------------------------------ what of the model is VSDX's
 
-fn side<T: Default + Clone + PartialEq + std::fmt::Debug>(label: &str, slot: &diacraft_doc::Ext<T>, out: &mut Vec<String>) {
+fn side<T: Default + Clone + PartialEq + std::fmt::Debug>(label: &str, slot: &rdrawcraft_doc::Ext<T>, out: &mut Vec<String>) {
     if let Some(d) = slot.get()
         && (!d.vsdx.0.is_empty() || d.native != Kept::default())
     {
@@ -244,7 +244,7 @@ fn cell_data(label: &str, name: &str, cell: &Cell, out: &mut Vec<String>) {
     }
 }
 
-fn sheet_data(label: &str, sheet: &diacraft_doc::Sheet, out: &mut Vec<String>) {
+fn sheet_data(label: &str, sheet: &rdrawcraft_doc::Sheet, out: &mut Vec<String>) {
     if !sheet.raw.is_empty() {
         out.push(format!("{label} sheet raw: {:?}", sheet.raw));
     }
@@ -293,7 +293,7 @@ fn sheet_data(label: &str, sheet: &diacraft_doc::Sheet, out: &mut Vec<String>) {
     }
 }
 
-fn shapes_data(label: &str, list: &diacraft_doc::ShapeList, out: &mut Vec<String>) {
+fn shapes_data(label: &str, list: &rdrawcraft_doc::ShapeList, out: &mut Vec<String>) {
     for s in list.iter() {
         let l = format!("{label} shape {}", s.id);
         out.push(format!("{l} kind: {:?}", s.kind));
@@ -327,7 +327,7 @@ fn shapes_data(label: &str, list: &diacraft_doc::ShapeList, out: &mut Vec<String
         if let Some(t) = &s.text {
             side(&format!("{l} text"), &t.ext, out);
             for (n, part) in t.parts.iter().enumerate() {
-                if matches!(part, diacraft_doc::TextPart::Raw(_)) {
+                if matches!(part, rdrawcraft_doc::TextPart::Raw(_)) {
                     out.push(format!("{l} text part {n}: {part:?}"));
                 }
             }
@@ -346,7 +346,7 @@ pub(crate) fn vsdx_data_of(doc: &Document) -> Vec<String> {
     }
     if let Some(v) = &doc.vsdx {
         let mut held = (**v).clone();
-        // The windows part is DiaCraft's document file's own (the window settings).
+        // The windows part is RDrawCraft's document file's own (the window settings).
         out.push(format!("doc held: {:?} {:?} {:?} windows {:?}", held.rels, held.content_types, held.props_rest, held.windows.take()));
     }
     for (i, f) in doc.fonts.iter().enumerate() {

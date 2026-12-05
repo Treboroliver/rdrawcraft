@@ -4,7 +4,7 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell as DocCell, CellExtra, CellName, Connect, Connects, Document, ForeignData, Kept, Links, Passthrough, RawAttrs, RawElement, RawNode, Row,
     Section, Shape, ShapeList, Sheet, Style, Text, TextPart,
 };

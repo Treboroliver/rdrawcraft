@@ -6,7 +6,7 @@
 use std::cmp::Ordering;
 use std::collections::BinaryHeap;
 
-use diacraft_route::{Clearance, DIRS, Dir, End, Obstacle, Overlap, Point, Rect, Request, Separate, Settings, Wire};
+use rdrawcraft_route::{Clearance, DIRS, Dir, End, Obstacle, Overlap, Point, Rect, Request, Separate, Settings, Wire};
 
 const EPS: f64 = 1.0e-9;
 

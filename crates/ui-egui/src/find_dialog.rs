@@ -2,7 +2,7 @@
 //!
 //! **Non-modal.** Unlike the other dialogs of the window, a Find dialog does not shade the window or take its keys and pointer: it is a window that floats over the drawing area, which
 //! can be moved, and the drawing under it can be clicked, scrolled and edited while it is open (Find Next needs the drawing to be seen as it moves from one match to the next).
-//! It is closed by its close button, Escape in its text box, and `window.find {close: true}`. It is not in [`DiacraftApp::is_modal_open`].
+//! It is closed by its close button, Escape in its text box, and `window.find {close: true}`. It is not in [`RdrawcraftApp::is_modal_open`].
 //!
 //! **What the specification gives**: the Find dialog has **Find what** (a box that keeps earlier searches), **Special** (a tab character, a manual line break, an optional
 //! hyphen and any character as a wildcard), the group **Search in** with the scope **Selection**, **Current page**, **All pages** and what to search, **Shape text**, **Shape data**,
@@ -21,9 +21,9 @@
 use egui::{Context, Id, Key, RichText, Ui, pos2, vec2};
 use serde_json::{Map, Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::{self, Tokens, size};
-use diacraft_engine::{EngineError, Result, shown};
+use rdrawcraft_engine::{EngineError, Result, shown};
 
 /// How many earlier searches a box keeps.
 pub const HISTORY: usize = 12;
@@ -197,7 +197,7 @@ fn remember(list: &mut Vec<String>, text: &str) {
     list.truncate(HISTORY);
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The dialog's mode while it is open (`None`: it is closed). For the window state, tests and agents.
     pub fn find_dialog_mode(&self) -> Option<&'static str> {
         self.ui.find.dialog.as_ref().map(|d| d.mode.name())
@@ -576,7 +576,7 @@ impl DiacraftApp {
                 };
                 let mut add = |words: String| line = if line.is_empty() { words } else { format!("{line} {words}") };
                 if left > locked {
-                    let locked_why = diacraft_engine::draw::find::Why::Locked.words();
+                    let locked_why = rdrawcraft_engine::draw::find::Why::Locked.words();
                     let why = done
                         .get("skipped")
                         .and_then(Value::as_array)

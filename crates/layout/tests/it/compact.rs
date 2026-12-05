@@ -1,6 +1,6 @@
 //! Compact trees: an outline.
 
-use diacraft_layout::{Error, Side, Style, layout};
+use rdrawcraft_layout::{Error, Side, Style, layout};
 
 use crate::support::{graph, near, node, overlapping, row, settings};
 
@@ -9,7 +9,7 @@ fn outline(run: Side, level: Side) -> Style {
 }
 
 /// 0 is the root, 1 and 2 are its children, 3 is a child of 1: a walk down meets 0, 1, 3, 2.
-fn small_tree() -> diacraft_layout::Graph {
+fn small_tree() -> rdrawcraft_layout::Graph {
     graph(row(4), &[(0, 1), (0, 2), (1, 3)])
 }
 

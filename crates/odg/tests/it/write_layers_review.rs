@@ -1,15 +1,15 @@
 //! The fixes of the full review. Each case runs with the real writer, and the echo control at the end fails every one.
 //!
-//! * A new shape's layer is predicted from the layer set of the **markup** (what the reader resolves `draw:layer` against, before DiaCraft's document file puts
+//! * A new shape's layer is predicted from the layer set of the **markup** (what the reader resolves `draw:layer` against, before RDrawCraft's document file puts
 //!   its own rows over it), and a name is written only when that row of the markup has the name the model's row has.
-//! * A save never writes a file DiaCraft then refuses to open (the styles a retext copies are charged to what the reader may read).
+//! * A save never writes a file RDrawCraft then refuses to open (the styles a retext copies are charged to what the reader may read).
 //! * A group's pin place edited as a constant is carried.
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Row, Section, SectionKey, TextPart, Value};
-use diacraft_odg::{Limits, OriginalPackage, WriteError, WriteOptions, WriteWork, read, write_counted};
+use rdrawcraft_doc::{Cell, CellName, Document, Row, Section, SectionKey, TextPart, Value};
+use rdrawcraft_odg::{Limits, OriginalPackage, WriteError, WriteOptions, WriteWork, read, write_counted};
 
 use crate::drawing::Drawing;
 use crate::write_core::{Open, Saver, echo, echo_says_edited, open, open_bytes, part, real};
@@ -60,7 +60,7 @@ fn set_layers(doc: &mut Document, page: usize, names: &[&str]) {
 }
 
 /// A rectangle named `name` on the layer `member` (`LayerMember`) of its page.
-fn rectangle_on(id: u32, name: &str, member: &str) -> diacraft_doc::Shape {
+fn rectangle_on(id: u32, name: &str, member: &str) -> rdrawcraft_doc::Shape {
     let mut shape = rectangle(id, name, (2.0, 3.0, 4.0, 2.0));
     Arc::make_mut(&mut shape.sheet).cells.insert(CellName::new("LayerMember"), Cell::constant(Value::from_text(member)));
     shape
@@ -168,7 +168,7 @@ fn a_new_shape_on_a_page_with_a_layer_set_of_its_own_is_written_by_that_set(save
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------
-// A save never writes a file DiaCraft then refuses to open.
+// A save never writes a file RDrawCraft then refuses to open.
 
 /// A drawing read with `limits`.
 pub(crate) fn open_with(d: &Drawing, limits: &Limits) -> Open {
@@ -184,7 +184,7 @@ fn open_bytes_with(bytes: Vec<u8>, limits: &Limits) -> Open {
 }
 
 /// A save with `limits`, and what it cost.
-pub(crate) fn save_with(o: &Open, limits: &Limits) -> (Result<diacraft_odg::Written, WriteError>, WriteWork) {
+pub(crate) fn save_with(o: &Open, limits: &Limits) -> (Result<rdrawcraft_odg::Written, WriteError>, WriteWork) {
     let mut work = WriteWork::default();
     let options = WriteOptions { limits: limits.clone(), ..WriteOptions::default() };
     let saved = write_counted(&o.doc, Some(&OriginalPackage { bytes: &o.bytes, index: &o.index }), &options, &mut work);
@@ -258,7 +258,7 @@ fn a_retext_that_gives_many_runs_a_style_each_saves_a_file_that_reads_again_or_i
 /// The review's recipe at its own size: a text style of 400 unmapped attributes, 10,000 one-character spans that name it, each run given a size of its own. The writer
 /// before this round made a copy of the style for each run and saved a content part of 200 MB that the reader refuses (`xml_too_complex`); it is now refused in words,
 /// when the copies it would make no longer fit the reader's limit on one part (about 200 MB are held while it makes them). Run by hand:
-/// `cargo nextest run -p diacraft-odg --run-ignored only -E 'test(the_reviews_recipe)' --no-capture`.
+/// `cargo nextest run -p rdrawcraft-odg --run-ignored only -E 'test(the_reviews_recipe)' --no-capture`.
 #[test]
 #[ignore = "the review's recipe at its own size (400 attributes, 10,000 spans): about 200 MB are held while it is refused; run by hand"]
 fn the_reviews_recipe_at_its_own_size_is_refused_in_words_and_not_saved_as_a_file_that_cannot_be_opened() {
@@ -277,7 +277,7 @@ fn the_reviews_recipe_at_its_own_size_is_refused_in_words_and_not_saved_as_a_fil
 
 /// Sets the text of the shape `id` of the first page.
 pub(crate) fn set_text_of(o: &mut Open, id: u32, parts: Vec<TextPart>) {
-    crate::write_core::shape_mut(&mut o.doc, 0, id).text = Some(Arc::new(diacraft_doc::Text { parts, ..Default::default() }));
+    crate::write_core::shape_mut(&mut o.doc, 0, id).text = Some(Arc::new(rdrawcraft_doc::Text { parts, ..Default::default() }));
 }
 
 /// Puts the row `ix` of `section` of the shape `id`, with `cells` (numbers), replacing the row of that `IX`.
@@ -445,10 +445,10 @@ fn a_groups_pin_changed_as_a_number_or_a_formula_is_refused_in_words(save: &Save
     let body = format!(r#"<draw:g draw:name="G">{}{}</draw:g>"#, crate::write_core::custom("A", "1cm"), crate::write_core::custom("B", "6cm"));
     let o = open(&Drawing::a4().page(&body));
     let group = o.doc.pages.get(0).and_then(|p| p.shapes.get(0)).cloned().unwrap_or_else(|| panic!("no group"));
-    assert_eq!(group.kind, diacraft_doc::ShapeType::Group);
+    assert_eq!(group.kind, rdrawcraft_doc::ShapeType::Group);
     let number = |name: &str| group.sheet.cell(name).and_then(|c| c.value.as_ref()?.number()).unwrap_or(f64::NAN);
     assert!(group.sheet.cell("LocPinX").is_some_and(|c| c.formula.text() == Some("Width*0.5")), "the reader's group has the formula");
-    let edited = |change: &dyn Fn(&mut diacraft_doc::Sheet)| {
+    let edited = |change: &dyn Fn(&mut rdrawcraft_doc::Sheet)| {
         let mut doc = o.doc.clone();
         change(Arc::make_mut(&mut crate::write_core::shape_mut(&mut doc, 0, group.id).sheet));
         save(&doc, &o.bytes, &o.index)
@@ -515,7 +515,7 @@ fn a_copy_is_never_given_the_name_of_a_common_style(save: &Saver) {
 // each was shown to fail with that statement taken out (the report names the deletions).
 
 /// A save, counted, with the limits given (`Limits::default()` for none).
-fn counted(o: &Open, limits: &Limits) -> (Result<diacraft_odg::Written, WriteError>, WriteWork) {
+fn counted(o: &Open, limits: &Limits) -> (Result<rdrawcraft_odg::Written, WriteError>, WriteWork) {
     save_with(o, limits)
 }
 

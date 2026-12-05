@@ -18,8 +18,8 @@
 //!   so the backmost of them is first; a Shift-rubber-band adds them after what was selected. **Select All** is the same list;
 //! * a selection made by `edit.select {ids}` is in the order of the `ids`.
 //!
-//! **An entry is enabled only when the engine says the operation can run on the selection**: [`DiacraftApp::shape_op_verdict`] asks
-//! `diacraft_engine::draw::check_shape_ops`, which reads the shapes' geometry and so costs what reading them costs (13 ms on the worst input the engine's
+//! **An entry is enabled only when the engine says the operation can run on the selection**: [`RdrawcraftApp::shape_op_verdict`] asks
+//! `rdrawcraft_engine::draw::check_shape_ops`, which reads the shapes' geometry and so costs what reading them costs (13 ms on the worst input the engine's
 //! tests make). **It is asked when the selection or the drawing changes and never for a frame**: the answer for each operation is kept for the drawing's
 //! generation (**a file that is opened starts its revision at 1 again**, so the revision alone would find the old drawing's answers in the new one), its
 //! revision, the page and the shapes selected, and an operation is asked about only when something draws or asks whether it can run (the Operations
@@ -32,11 +32,11 @@
 
 use std::cell::RefCell;
 
-use diacraft_engine::Result;
-use diacraft_engine::draw::{Op, check_shape_ops};
+use rdrawcraft_engine::Result;
+use rdrawcraft_engine::draw::{Op, check_shape_ops};
 use serde_json::json;
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::format::SELECTION_ELSEWHERE;
 
 /// The nine operations in the order of the menu.
@@ -142,7 +142,7 @@ impl OpsState {
     }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Whether `op` can run on the shapes selected, and if not why in the engine's words. `Err("nothing is selected")` is the window's own.
     ///
     /// Kept for the drawing's generation and revision, the page and the shapes selected, so that the engine is asked when one of them changes and not
@@ -169,7 +169,7 @@ impl DiacraftApp {
         self.run_shape_op_with(op, json!({}))
     }
 
-    /// [`DiacraftApp::run_shape_op`] with the parameters of Offset (`distance`) or of Fit Curve (`tolerance`, `flags`), in the cells' own units: added to the shapes and the page.
+    /// [`RdrawcraftApp::run_shape_op`] with the parameters of Offset (`distance`) or of Fit Curve (`tolerance`, `flags`), in the cells' own units: added to the shapes and the page.
     pub(crate) fn run_shape_op_with(&mut self, op: Op, args: serde_json::Value) -> Result<()> {
         let (page, ids) = self.selection_target(command_of(op))?;
         let mut params = args;

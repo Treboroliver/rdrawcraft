@@ -4,9 +4,9 @@
 //! kind and its **byte offset in the text as given**, so that a window can mark the fault where it was typed, and in words that name the character it is at. The work is held
 //! to [`EVALUATE_STEPS`](super::EVALUATE_STEPS) steps of the evaluator, counted and never timed; past them the answer says `budget_exhausted`.
 
-use diacraft_calc::{Budget, EvalOptions, EvalResult, evaluate_text_with};
-use diacraft_doc::{CellAddr, Document, SheetRef};
-use diacraft_formula::{ParseError, ParseErrorKind};
+use rdrawcraft_calc::{Budget, EvalOptions, EvalResult, evaluate_text_with};
+use rdrawcraft_doc::{CellAddr, Document, SheetRef};
+use rdrawcraft_formula::{ParseError, ParseErrorKind};
 use serde_json::{Value, json};
 
 use super::EVALUATE_STEPS;
@@ -55,7 +55,7 @@ pub fn fault_words(kind: ParseErrorKind, text: &str, offset: usize) -> String {
     let at = text.get(..offset).map_or_else(|| text.chars().count(), |before| before.chars().count()).saturating_add(1);
     match kind {
         ParseErrorKind::Empty => "the formula is empty".to_owned(),
-        ParseErrorKind::TooLong => format!("the formula is longer than {} bytes", diacraft_formula::MAX_SOURCE_BYTES),
+        ParseErrorKind::TooLong => format!("the formula is longer than {} bytes", rdrawcraft_formula::MAX_SOURCE_BYTES),
         ParseErrorKind::TooDeep => format!("the formula is nested too deeply at character {at}"),
         ParseErrorKind::TooManyNodes => "the formula has too many parts".to_owned(),
         ParseErrorKind::UnexpectedEnd => format!("the formula ends too soon: something is due at character {at}"),
@@ -97,7 +97,7 @@ pub fn evaluate(doc: &Document, sheet: &SheetRef, at: Option<&CellAddr>, given: 
         EvalResult::Value(_) if done.budget_exhausted => dry.worked_out = false,
         EvalResult::Value(v) => {
             dry.error = text::error_of(&v).map(str::to_owned);
-            dry.worked_out = !matches!(v, diacraft_calc::Value::Unsupported(_));
+            dry.worked_out = !matches!(v, rdrawcraft_calc::Value::Unsupported(_));
             dry.typed = if dry.error.is_some() {
                 Typed { shown: v.error().map_or_else(String::new, |e| e.text().to_owned()), ..nothing() }
             } else {

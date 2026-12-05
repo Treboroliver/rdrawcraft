@@ -1,14 +1,14 @@
-//! The whole-model codec: a [`Document`] as XML in DiaCraft's namespace, and back, so that `decode(encode(m)) == m` for every model the engine can
+//! The whole-model codec: a [`Document`] as XML in RDrawCraft's namespace, and back, so that `decode(encode(m)) == m` for every model the engine can
 //! hold (the design's section 2).
 //!
-//! **What it makes.** [`encode`] gives the parts a `.diacraft` package stores as trees: the document part, one part for each page and one for
+//! **What it makes.** [`encode`] gives the parts a `.rdrawcraft` package stores as trees: the document part, one part for each page and one for
 //! each master ([`Encoded`]). A fragment of the model has its own pair of functions ([`encode_shape`] and [`decode_shape`], [`encode_page`] and
 //! [`decode_page`], and the rest), for the carriers inside a VSDX file or an `.odg`, and for `crates/odg/src/ext/body.rs`, whose shape layer this
 //! module's was ported from. A picture or a theme or any other byte string the model holds is not in the XML: it goes to a [`BlobSink`], which
 //! numbers it and stores it once, and the element names the [`BlobId`] (the design's 1.5).
 //!
 //! **The vocabulary** is [`vocab`]: one table of every element and attribute, with the default the decoder assumes when it is absent. Elements are
-//! in `urn:app.diacraft:extension` under the prefix `diacraft`; a reader matches the namespace and never the prefix.
+//! in `urn:app.rdrawcraft:extension` under the prefix `rdrawcraft`; a reader matches the namespace and never the prefix.
 //!
 //! **Exact.** What the codec reads back is what it was given, by value. The rules that make it so:
 //!
@@ -22,7 +22,7 @@
 //! * text keeps every blank, and every run of characters is an element of its own where a bare text node would merge with its neighbour or vanish;
 //! * a number is its shortest decimal text, `-0.0` is kept, and a value that is not finite is a named token ([`escape::f64_text`]);
 //! * an absent value and an empty one stay apart, and so do an absent `extra` and an empty one;
-//! * each object that has an extension slot ([`diacraft_doc::Ext`]) has one `ext` child for what the slot holds of ODF and of VSDX, and writes nothing
+//! * each object that has an extension slot ([`rdrawcraft_doc::Ext`]) has one `ext` child for what the slot holds of ODF and of VSDX, and writes nothing
 //!   for a slot that holds only defaults;
 //! * **what a newer build wrote** (an attribute or an element this build's vocabulary does not have, or that is in another namespace) is kept in the
 //!   object's `native` slot, and written back where it was, as the XML it was read as, with the namespace declarations its names use, so that the same
@@ -72,8 +72,8 @@ use std::borrow::Cow;
 use std::fmt;
 use std::sync::Arc;
 
-use diacraft_container::Limits;
-use diacraft_container::xml::{El, XmlWriteError};
+use rdrawcraft_container::Limits;
+use rdrawcraft_container::xml::{El, XmlWriteError};
 
 mod blobs;
 pub(crate) mod byvalue;
@@ -111,10 +111,10 @@ pub(crate) use share::{chunk_for, stream_in};
 pub use stamp::{Digest, Stamp, StampCost, content_stamp, content_stamp_counted, stamp_of_bytes};
 pub use weigh::{Added, Freed, Released, allocations_walked, grown, held_bytes_of, whole_walks};
 
-/// The namespace every element of the codec is in (`diacraft_doc::DIACRAFT_URN`).
-pub const URN: &str = diacraft_doc::DIACRAFT_URN;
+/// The namespace every element of the codec is in (`rdrawcraft_doc::RDRAWCRAFT_URN`).
+pub const URN: &str = rdrawcraft_doc::RDRAWCRAFT_URN;
 /// The prefix the codec writes the namespace under. A reader never relies on it.
-pub const PREFIX: &str = "diacraft";
+pub const PREFIX: &str = "rdrawcraft";
 
 /// The number of a blob: the order of its first use, from 0 (the document, then the pages, then the masters).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -225,7 +225,7 @@ pub const OPEN_DOCUMENT_FREE_ITEMS: u64 = 256_000;
 /// ([`Budget::reserve_child`], as [`Budget::reserve_tree`] does for the document part), so that a child the room of the model cannot hold beside it is refused in the words of the
 /// pool, before its tree is made. A part read as a stream has as many children as it has bytes for.
 pub const OPEN_ELEMENT_ITEMS: u64 = 4_000_000;
-/// The XML items a part of a `.diacraft` may have **in all**: 12,000,000, the format's own limit (the spec's 6.1; 1.0 had 6,000,000, and 1.1 raised it so that a page of the
+/// The XML items a part of a `.rdrawcraft` may have **in all**: 12,000,000, the format's own limit (the spec's 6.1; 1.0 had 6,000,000, and 1.1 raised it so that a page of the
 /// most the `.odg` reader opens is a part of the format). A writer does not write a part that passes it, however the part is made, and a part read as a stream is refused past it.
 /// It is not the cap of a tree held whole, which is [`OPEN_TREE_ITEMS`], and not the container's cap of a tree for the other formats (`MAX_XML_NODES`, which the readers of those
 /// keep): a part of this many items is read a child at a time and is never a tree.
@@ -316,7 +316,7 @@ pub fn open_limits() -> Limits {
     limits.xml.max_nodes = usize::try_from(OPEN_TREE_ITEMS).unwrap_or(usize::MAX);
     // A part of the codec is as deep as 200 nested shapes and a kept element at its own cap of 200 levels beside them, which the container's default of 200
     // levels refuses: the open reads at the container's ceiling, the deepest the container reads at all.
-    limits.xml.max_depth = diacraft_container::limits::XML_DEPTH_CEILING;
+    limits.xml.max_depth = rdrawcraft_container::limits::XML_DEPTH_CEILING;
     limits
 }
 
@@ -583,14 +583,14 @@ impl From<XmlWriteError> for CodecError {
     }
 }
 
-impl From<diacraft_doc::DocError> for CodecError {
-    fn from(e: diacraft_doc::DocError) -> CodecError {
+impl From<rdrawcraft_doc::DocError> for CodecError {
+    fn from(e: rdrawcraft_doc::DocError) -> CodecError {
         match e {
-            diacraft_doc::DocError::Limit { what, max } => CodecError::Limit { what, max: u64::try_from(max).unwrap_or(u64::MAX) },
-            diacraft_doc::DocError::TooManyPages => {
-                CodecError::Limit { what: "pages", max: u64::try_from(diacraft_doc::MAX_PAGES).unwrap_or(u64::MAX) }
+            rdrawcraft_doc::DocError::Limit { what, max } => CodecError::Limit { what, max: u64::try_from(max).unwrap_or(u64::MAX) },
+            rdrawcraft_doc::DocError::TooManyPages => {
+                CodecError::Limit { what: "pages", max: u64::try_from(rdrawcraft_doc::MAX_PAGES).unwrap_or(u64::MAX) }
             }
-            diacraft_doc::DocError::BadName(_) => CodecError::malformed("document", "a name that is empty or too long"),
+            rdrawcraft_doc::DocError::BadName(_) => CodecError::malformed("document", "a name that is empty or too long"),
             _ => CodecError::malformed("document", "a model that breaks the model's own rules"),
         }
     }

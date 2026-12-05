@@ -11,7 +11,7 @@
 
 use std::collections::HashMap;
 
-use diacraft_doc::{Document, SheetRef, TextPart};
+use rdrawcraft_doc::{Document, SheetRef, TextPart};
 
 use super::look::{Reader, eval_ctx, row_addr};
 use super::text::single;

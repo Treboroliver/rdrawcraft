@@ -5,11 +5,11 @@
 //! of each. The tests count what is shared, with `Arc::ptr_eq`, and what the lookups of a write built, and so do not depend on the speed of
 //! the machine: none of them is held to a time.
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellAddr, CellEdit, CellWrite, Connect, Document, FormulaSlot, MAX_STYLES, Master, Owner, Page, Shape, ShapeList, ShapeRef, SheetRef,
     Style, Value, WriteOrigin,
 };
-use diacraft_testkit::build::{DocBuilder, PageBuilder};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder};
 use std::sync::Arc;
 
 const SHAPES: usize = 10_000;
@@ -33,14 +33,14 @@ fn big() -> Document {
     let mut shapes = Vec::with_capacity(SHAPES);
     for i in 0..SHAPES {
         let mut shape = Shape::new(u32::try_from(i + 4).unwrap());
-        let mut sheet = diacraft_doc::Sheet::default();
+        let mut sheet = rdrawcraft_doc::Sheet::default();
         for c in 0..40 {
             let cell = if c % 5 == 0 {
                 Cell::with_formula(&format!("Width*{c}"), Some(Value::from_text("1")))
             } else {
                 Cell::constant(Value::from_text("1"))
             };
-            sheet.cells.insert(diacraft_doc::CellName::new(&format!("Cell{c}")), cell);
+            sheet.cells.insert(rdrawcraft_doc::CellName::new(&format!("Cell{c}")), cell);
         }
         shape.sheet = Arc::new(sheet);
         shapes.push(Arc::new(shape));
@@ -83,14 +83,14 @@ fn one_cell_write_on_ten_thousand_shapes_copies_one_shape_one_chunk_and_the_list
     assert!(after.styles.is_same_list_as(&before.styles), "the list of 65,536 styles is one pointer, shared: not a chunk of it was copied");
     assert!(after.masters.is_same_list_as(&before.masters), "and so is the list of 2,000 masters");
     assert_eq!(after.pages.shared_chunks_with(&before.pages), before.pages.chunk_count() - 1, "the chunk of the pages that holds the written page");
-    assert!(before.styles.chunk_count() <= MAX_STYLES / diacraft_doc::CHUNK);
+    assert!(before.styles.chunk_count() <= MAX_STYLES / rdrawcraft_doc::CHUNK);
     // The page: its sheet, its connects and its list of chunks, all but the one chunk the shape is in.
     let (a, b) = (after.pages.get(0).unwrap(), before.pages.get(0).unwrap());
     assert!(Arc::ptr_eq(&a.sheet, &b.sheet));
     assert!(a.connects.shares_with(&b.connects), "the page's 10,000 connects are one list, shared and not copied");
     assert_eq!(a.connects.len(), 10_000);
     assert_eq!(a.shapes.chunk_count(), b.shapes.chunk_count());
-    assert_eq!(a.shapes.shared_chunks_with(&b.shapes), b.shapes.chunk_count() - 1, "one chunk of {} was copied", diacraft_doc::CHUNK);
+    assert_eq!(a.shapes.shared_chunks_with(&b.shapes), b.shapes.chunk_count() - 1, "one chunk of {} was copied", rdrawcraft_doc::CHUNK);
     // The shapes: exactly one of the 10,000 is new.
     let new_shapes = (0..SHAPES).filter(|i| !Arc::ptr_eq(a.shapes.get(*i).unwrap(), b.shapes.get(*i).unwrap())).count();
     assert_eq!(new_shapes, 1);
@@ -159,7 +159,7 @@ fn small() -> Document {
     for i in 0..40_u32 {
         let mut s = Shape::new(i + 4);
         for c in 0..40 {
-            Arc::make_mut(&mut s.sheet).cells.insert(diacraft_doc::CellName::new(&format!("Cell{c}")), Cell::constant(Value::from_text("1")));
+            Arc::make_mut(&mut s.sheet).cells.insert(rdrawcraft_doc::CellName::new(&format!("Cell{c}")), Cell::constant(Value::from_text("1")));
         }
         shapes.push(Arc::new(s));
     }
@@ -230,18 +230,18 @@ fn writes_to_the_members_of_an_instance_of_a_big_master_are_batched_not_rebuilt(
     let members = 300;
     let write = || CellWrite { addr: CellAddr::direct("PinX"), edit: CellEdit::Value(Value::from_text("1")), origin: WriteOrigin::Automation };
     // `PinX` is a shape-only cell, so each write is judged by a walk that reaches the master step: the master's map is needed.
-    // Counted, not timed: the lookups the resolvers built (`diacraft_doc::work`), which is the work the claim is about.
-    diacraft_doc::work::reset();
+    // Counted, not timed: the lookups the resolvers built (`rdrawcraft_doc::work`), which is the work the claim is about.
+    rdrawcraft_doc::work::reset();
     let mut one_by_one = doc.clone();
     for c in 0..members {
         let w = write();
         one_by_one.write_cell(&member(c), &w.addr, w.edit, w.origin).unwrap();
     }
-    let loop_builds = diacraft_doc::work::resolver_builds();
-    diacraft_doc::work::reset();
+    let loop_builds = rdrawcraft_doc::work::resolver_builds();
+    rdrawcraft_doc::work::reset();
     let mut batched = doc.clone();
     batched.write_batch((0..members).map(|c| (member(c), write())).collect()).unwrap();
-    let batch_builds = diacraft_doc::work::resolver_builds();
+    let batch_builds = rdrawcraft_doc::work::resolver_builds();
     eprintln!("{members} member writes against a master of {n} shapes: {loop_builds} lookups built one by one, {batch_builds} as one batch");
     assert_eq!(one_by_one, batched);
     assert!(loop_builds >= u64::from(members), "the loop builds the master's map for each write: {loop_builds}");
@@ -262,7 +262,7 @@ fn the_list_of_shapes_copies_chunks_not_shapes_when_a_shape_is_added_or_removed(
     let removed = page.shapes.remove(8_000).unwrap();
     assert_eq!(removed.id, 8_004);
     let shared = page.shapes.shared_chunks_with(&before.pages.get(0).unwrap().shapes);
-    assert!(shared >= 8_000 / diacraft_doc::CHUNK, "the chunks before the removed shape are shared: {shared}");
+    assert!(shared >= 8_000 / rdrawcraft_doc::CHUNK, "the chunks before the removed shape are shared: {shared}");
     // Every shape that is still there is the same allocation (a removal clones the Arcs, not the shapes).
     let same = (0..8_000).all(|i| Arc::ptr_eq(page.shapes.get(i).unwrap(), before.pages.get(0).unwrap().shapes.get(i).unwrap()));
     assert!(same);

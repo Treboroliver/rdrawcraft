@@ -6,11 +6,11 @@
 //! pin), and holds it to two things that do not read the code under test: the union of the corners of the members on the page, and what the file says
 //! when the drawing is saved to a `.odg` and read again (a group has no frame in that file: the reader makes it from the members).
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 #[cfg(target_os = "linux")]
-use diacraft_engine::History;
-use diacraft_engine::Session;
-use diacraft_engine::draw::shape_corners;
+use rdrawcraft_engine::History;
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::shape_corners;
 use serde_json::{Value, json};
 
 use crate::odg_build::{Dir, open_drawing};
@@ -145,7 +145,7 @@ fn a_member_moved_out_of_its_group_takes_the_groups_frame_with_it() {
 /// The groups of the first page in the pre-order of the file: a group, then the groups inside it.
 fn groups_preorder(doc: &Document) -> Vec<u32> {
     let mut out = Vec::new();
-    let mut stack: Vec<&std::sync::Arc<diacraft_doc::Shape>> = doc.pages.get(0).unwrap().shapes.iter().rev().collect();
+    let mut stack: Vec<&std::sync::Arc<rdrawcraft_doc::Shape>> = doc.pages.get(0).unwrap().shapes.iter().rev().collect();
     while let Some(shape) = stack.pop() {
         if !shape.children.is_empty() {
             out.push(shape.id);
@@ -161,15 +161,15 @@ fn made(answer: &Value) -> u32 {
 }
 
 /// Writes the cell `name` of shape `id` on the first page straight into the document, as an edit of the ShapeSheet would.
-fn write_cell(s: &mut Session, id: u32, name: &str, cell: diacraft_doc::Cell) {
+fn write_cell(s: &mut Session, id: u32, name: &str, cell: rdrawcraft_doc::Cell) {
     s.edit("write a cell", |doc| {
-        let at = doc.find_shape(diacraft_doc::Owner::Page(PAGE), id).expect("the shape is on the page");
-        let write = diacraft_doc::CellWrite {
-            addr: diacraft_doc::CellAddr::direct(name),
-            edit: diacraft_doc::CellEdit::Cell(cell),
-            origin: diacraft_doc::WriteOrigin::Drawing,
+        let at = doc.find_shape(rdrawcraft_doc::Owner::Page(PAGE), id).expect("the shape is on the page");
+        let write = rdrawcraft_doc::CellWrite {
+            addr: rdrawcraft_doc::CellAddr::direct(name),
+            edit: rdrawcraft_doc::CellEdit::Cell(cell),
+            origin: rdrawcraft_doc::WriteOrigin::Drawing,
         };
-        doc.write_batch(vec![(diacraft_doc::SheetRef::Shape(at), write)]).unwrap();
+        doc.write_batch(vec![(rdrawcraft_doc::SheetRef::Shape(at), write)]).unwrap();
         Ok(())
     })
     .unwrap();
@@ -177,9 +177,9 @@ fn write_cell(s: &mut Session, id: u32, name: &str, cell: diacraft_doc::Cell) {
 
 /// The cell `name` the shape `id` holds itself: its formula's text and its number.
 fn own_cell(doc: &Document, id: u32, name: &str) -> Option<(Option<String>, Option<f64>)> {
-    let at = doc.find_shape(diacraft_doc::Owner::Page(PAGE), id)?;
-    let cell = doc.shape(&at)?.sheet.cells.get(&diacraft_doc::CellName::new(name))?;
-    Some((cell.formula.text().map(str::to_owned), cell.value.as_ref().and_then(diacraft_doc::Value::number)))
+    let at = doc.find_shape(rdrawcraft_doc::Owner::Page(PAGE), id)?;
+    let cell = doc.shape(&at)?.sheet.cells.get(&rdrawcraft_doc::CellName::new(name))?;
+    Some((cell.formula.text().map(str::to_owned), cell.value.as_ref().and_then(rdrawcraft_doc::Value::number)))
 }
 
 #[test]
@@ -249,7 +249,7 @@ fn a_member_whose_text_sizes_it_takes_the_frame_with_it() {
     let mut s = open_drawing(&dir, &four());
     let (a, b, _c, group) = grouped_pair(&mut s);
     // The width of `a` is the width of its text and an inch (a formula, so it is no tie to the group).
-    let width = diacraft_doc::Cell::with_formula("TEXTWIDTH(TheText)+1", Some(diacraft_doc::Value::from_text("1.5"))).with_unit("IN");
+    let width = rdrawcraft_doc::Cell::with_formula("TEXTWIDTH(TheText)+1", Some(rdrawcraft_doc::Value::from_text("1.5"))).with_unit("IN");
     write_cell(&mut s, a, "Width", width);
     assert_framed_by(&mut s, group, &[a, b], "with the formula");
     let narrow = frame_in(&mut s, group).width;
@@ -370,7 +370,7 @@ fn a_group_that_was_not_the_box_of_its_members_is_left_as_it_is() {
     let mut s = open_drawing(&dir, &four());
     let (a, _b, _c, group) = grouped_pair(&mut s);
     // A person gave the group a frame of its own: wider than its members.
-    write_cell(&mut s, group, "Width", diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("9")).with_unit("IN"));
+    write_cell(&mut s, group, "Width", rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("9")).with_unit("IN"));
     let given = frame_in(&mut s, group);
     assert_eq!(given.width, 9.0);
     run(&mut s, "shape.move", json!({ "ids": [a], "dx": -3.0, "dy": 2.5, "page": PAGE }));
@@ -398,7 +398,7 @@ fn a_member_with_a_formula_for_its_pin_that_is_no_tie_keeps_the_frame_as_it_was_
     let mut s = open_drawing(&dir, &four());
     let (a, b, _c, group) = grouped_pair(&mut s);
     let pin_x = own_cell(s.document().unwrap(), b, "PinX").unwrap().1.unwrap();
-    let held = diacraft_doc::Cell::with_formula(&format!("{pin_x}"), Some(diacraft_doc::Value::from_text(&format!("{pin_x}")))).with_unit("IN");
+    let held = rdrawcraft_doc::Cell::with_formula(&format!("{pin_x}"), Some(rdrawcraft_doc::Value::from_text(&format!("{pin_x}")))).with_unit("IN");
     write_cell(&mut s, b, "PinX", held);
     let was = frame_in(&mut s, group);
     let corners_of_a = shape_corners(s.document().unwrap(), PAGE, a).unwrap();
@@ -421,7 +421,7 @@ fn a_connector_glued_to_a_member_stays_on_its_connection_point_when_the_frame_ar
     run(&mut s, "shape.move", json!({ "ids": [b], "dx": -7.0, "dy": 4.0, "page": PAGE }));
     assert_framed_by(&mut s, group, &[a, b], "after b is moved");
     let point = |s: &Session, id: u32, n: usize| {
-        let points = diacraft_engine::draw::connection_points(s.document().unwrap(), PAGE, id);
+        let points = rdrawcraft_engine::draw::connection_points(s.document().unwrap(), PAGE, id);
         let p = points.get(n).expect("a connection point");
         (p.x, p.y)
     };
@@ -437,7 +437,7 @@ fn a_connector_glued_to_a_member_stays_on_its_connection_point_when_the_frame_ar
 
 /// The `ID` of the shape called `name` anywhere on the first page.
 fn id_named(doc: &Document, name: &str) -> u32 {
-    let mut stack: Vec<&std::sync::Arc<diacraft_doc::Shape>> = doc.pages.get(0).unwrap().shapes.iter().collect();
+    let mut stack: Vec<&std::sync::Arc<rdrawcraft_doc::Shape>> = doc.pages.get(0).unwrap().shapes.iter().collect();
     while let Some(shape) = stack.pop() {
         if shape.name_u.as_deref() == Some(name) {
             return shape.id;
@@ -447,7 +447,7 @@ fn id_named(doc: &Document, name: &str) -> u32 {
     panic!("no shape called {name}")
 }
 
-/// `draw:g` of two rectangles and a rectangle beside it, in an `.odg` that no DiaCraft wrote: the group is the kind the review of the first milestone found
+/// `draw:g` of two rectangles and a rectangle beside it, in an `.odg` that no RDrawCraft wrote: the group is the kind the review of the first milestone found
 /// with a frame that stayed as the file made it once a member was edited.
 fn drawing_with_a_group() -> crate::odg_build::Drawing {
     use crate::odg_build::{Drawing, rect};
@@ -669,7 +669,7 @@ fn a_group_holding_a_connector_is_the_box_of_its_ends_and_the_session_is_the_reo
 
 /// The rows of the `Geometry` sections of the shape `id` on the first page, as text.
 fn route_of(doc: &Document, id: u32) -> String {
-    let at = doc.find_shape(diacraft_doc::Owner::Page(PAGE), id).unwrap();
+    let at = doc.find_shape(rdrawcraft_doc::Owner::Page(PAGE), id).unwrap();
     doc.shape(&at).unwrap().sheet.sections.iter().filter(|s| s.name.as_str() == "Geometry").map(|s| format!("{s:?}")).collect()
 }
 
@@ -679,12 +679,12 @@ fn give_a_connection_point(s: &mut Session, group: u32) {
     let width = frame_in(s, group).width;
     change_group(s, group, |shape| {
         let cell =
-            |formula: &str, v: f64| diacraft_doc::Cell::with_formula(formula, Some(diacraft_doc::Value::from_text(&format!("{v}")))).with_unit("IN");
-        let mut cells = diacraft_doc::Cells::new();
-        cells.insert(diacraft_doc::CellName::new("X"), cell("Width*0.5", width / 2.0));
-        cells.insert(diacraft_doc::CellName::new("Y"), cell("Height*0", 0.0));
-        let mut section = diacraft_doc::Section::new("Connection", None);
-        section.rows.push(std::sync::Arc::new(diacraft_doc::Row { ix: Some(0), cells, ..diacraft_doc::Row::default() }));
+            |formula: &str, v: f64| rdrawcraft_doc::Cell::with_formula(formula, Some(rdrawcraft_doc::Value::from_text(&format!("{v}")))).with_unit("IN");
+        let mut cells = rdrawcraft_doc::Cells::new();
+        cells.insert(rdrawcraft_doc::CellName::new("X"), cell("Width*0.5", width / 2.0));
+        cells.insert(rdrawcraft_doc::CellName::new("Y"), cell("Height*0", 0.0));
+        let mut section = rdrawcraft_doc::Section::new("Connection", None);
+        section.rows.push(std::sync::Arc::new(rdrawcraft_doc::Row { ix: Some(0), cells, ..rdrawcraft_doc::Row::default() }));
         std::sync::Arc::make_mut(&mut shape.sheet).sections.push(std::sync::Arc::new(section));
     });
 }
@@ -792,7 +792,7 @@ fn the_history_is_cut_by_its_bytes_and_an_undo_past_what_is_left_is_refused_in_w
     // The step that takes the place of the one taken back is charged what the version left holds beside the one gone back to: the redo step is not free.
     assert!(s.history().unwrap().redo_bytes() > 0, "the undone step was charged to the redo steps");
     let refused = match s.execute("edit.undo", &json!({})) {
-        Err(diacraft_engine::EngineError::Disabled { reason, .. }) => reason,
+        Err(rdrawcraft_engine::EngineError::Disabled { reason, .. }) => reason,
         other => panic!("the second undo was not refused as disabled: {other:?}"),
     };
     assert!(
@@ -832,15 +832,15 @@ fn the_groups_left_by_the_edits_of_a_batch_are_said_up_to_the_list_and_the_rest_
     let path = dir.write("a.odg", &groups_drawing(150));
     let mut s = Session::new();
     run(&mut s, "file.open", json!({ "path": path }));
-    let mut section = diacraft_doc::Section::new("Geometry", Some(0));
+    let mut section = rdrawcraft_doc::Section::new("Geometry", Some(0));
     for k in 0..20_001_u32 {
-        let mut cells = diacraft_doc::Cells::new();
-        cells.insert(diacraft_doc::CellName::new("X"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("1")));
-        section.rows.push(std::sync::Arc::new(diacraft_doc::Row {
+        let mut cells = rdrawcraft_doc::Cells::new();
+        cells.insert(rdrawcraft_doc::CellName::new("X"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("1")));
+        section.rows.push(std::sync::Arc::new(rdrawcraft_doc::Row {
             ix: Some(k),
             row_type: Some(std::sync::Arc::from("LineTo")),
             cells,
-            ..diacraft_doc::Row::default()
+            ..rdrawcraft_doc::Row::default()
         }));
     }
     let section = std::sync::Arc::new(section);
@@ -876,7 +876,7 @@ fn chains_drawing(chains: usize) -> Vec<u8> {
 }
 
 /// The top-level shape `group` of the session's first page, to change: `f` is given the shape.
-fn change_group(s: &mut Session, group: u32, f: impl FnOnce(&mut diacraft_doc::Shape)) {
+fn change_group(s: &mut Session, group: u32, f: impl FnOnce(&mut rdrawcraft_doc::Shape)) {
     s.edit("change the group", |doc| {
         let page = doc.pages.get_mut(0).map(std::sync::Arc::make_mut).expect("a first page");
         let at = page.shapes.iter().position(|x| x.id == group).expect("the group is on the page");
@@ -934,17 +934,17 @@ fn child_1() {
             let (_dir, mut s) = open_big_group(1_000);
             let (m0, group) = (id_named(s.document().unwrap(), "m0"), id_named(s.document().unwrap(), "G"));
             change_group(&mut s, group, |shape| {
-                let mut section = diacraft_doc::Section::new("Geometry", Some(0));
+                let mut section = rdrawcraft_doc::Section::new("Geometry", Some(0));
                 for k in 0..100_000_u32 {
-                    let mut cells = diacraft_doc::Cells::new();
+                    let mut cells = rdrawcraft_doc::Cells::new();
                     for name in ["X", "Y"] {
-                        cells.insert(diacraft_doc::CellName::new(name), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("1")));
+                        cells.insert(rdrawcraft_doc::CellName::new(name), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("1")));
                     }
-                    section.rows.push(std::sync::Arc::new(diacraft_doc::Row {
+                    section.rows.push(std::sync::Arc::new(rdrawcraft_doc::Row {
                         ix: Some(k),
                         row_type: Some(std::sync::Arc::from("LineTo")),
                         cells,
-                        ..diacraft_doc::Row::default()
+                        ..rdrawcraft_doc::Row::default()
                     }));
                 }
                 std::sync::Arc::make_mut(&mut shape.sheet).sections.push(std::sync::Arc::new(section));
@@ -984,14 +984,14 @@ fn child_1() {
             s.edit("many connectors", |doc| {
                 let page = doc.pages.get_mut(0).map(std::sync::Arc::make_mut).expect("a first page");
                 let original = page.shapes.iter().find(|x| x.id == wire).cloned().expect("the connector");
-                let rows: Vec<diacraft_doc::Connect> = page.connects.iter().filter(|c| c.from_sheet == wire).cloned().collect();
-                let mut connects: Vec<diacraft_doc::Connect> = page.connects.iter().cloned().collect();
+                let rows: Vec<rdrawcraft_doc::Connect> = page.connects.iter().filter(|c| c.from_sheet == wire).cloned().collect();
+                let mut connects: Vec<rdrawcraft_doc::Connect> = page.connects.iter().cloned().collect();
                 let first = page.shapes.iter().map(|x| x.id).max().unwrap_or(0) + 1;
                 for k in 0..4_999 {
-                    page.shapes.push(std::sync::Arc::new(diacraft_doc::Shape { id: first + k, ..(*original).clone() }));
-                    connects.extend(rows.iter().map(|c| diacraft_doc::Connect { from_sheet: first + k, ..c.clone() }));
+                    page.shapes.push(std::sync::Arc::new(rdrawcraft_doc::Shape { id: first + k, ..(*original).clone() }));
+                    connects.extend(rows.iter().map(|c| rdrawcraft_doc::Connect { from_sheet: first + k, ..c.clone() }));
                 }
-                page.connects = diacraft_doc::Connects::from_vec(connects);
+                page.connects = rdrawcraft_doc::Connects::from_vec(connects);
                 Ok(())
             })
             .unwrap();

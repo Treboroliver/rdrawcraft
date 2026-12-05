@@ -5,7 +5,7 @@
 //! trusted. Every constant is also a field of [`Limits`], so that a test can hold a cap exactly (a cap and one byte more) with a small one instead of a hundred megabytes.
 //! Those no task before the one that reads the thing has a use for are listed here too, so that the table of the design is in one place.
 
-use diacraft_doc::{MAX_PAGES, MAX_ROWS_PER_SECTION, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE};
+use rdrawcraft_doc::{MAX_PAGES, MAX_ROWS_PER_SECTION, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE};
 
 /// A file read: 256 MiB. A file of more is refused as `drawio_too_large`, before a byte of it is looked at.
 pub const MAX_FILE_BYTES: u64 = 256 << 20;
@@ -232,7 +232,7 @@ impl Default for Limits {
 
 impl Limits {
     /// The limits of the XML trees the reader builds: the depth, the items of a page and the size of an attribute, as the container's parser takes them.
-    pub fn xml(&self) -> diacraft_container::XmlLimits {
-        diacraft_container::XmlLimits { max_depth: self.max_xml_depth, max_nodes: self.max_page_items, max_attr_bytes: self.max_attr_bytes }
+    pub fn xml(&self) -> rdrawcraft_container::XmlLimits {
+        rdrawcraft_container::XmlLimits { max_depth: self.max_xml_depth, max_nodes: self.max_page_items, max_attr_bytes: self.max_attr_bytes }
     }
 }

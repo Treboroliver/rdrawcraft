@@ -2,10 +2,10 @@
 //! 2.10 and 3.16).
 use std::sync::Arc;
 
-use diacraft_container::zip::Method;
-use diacraft_doc::{Document, Format, Part, PartRole, RawAttrs, SharedVec, Theme};
-use diacraft_native::{BlobTable, ReadNote, WriteOptions, stored, write};
-use diacraft_sheetxml::model::{BlobId, BlobSink, Stamp};
+use rdrawcraft_container::zip::Method;
+use rdrawcraft_doc::{Document, Format, Part, PartRole, RawAttrs, SharedVec, Theme};
+use rdrawcraft_native::{BlobTable, ReadNote, WriteOptions, stored, write};
+use rdrawcraft_sheetxml::model::{BlobId, BlobSink, Stamp};
 
 use crate::util::*;
 use crate::zipbuild::Item;

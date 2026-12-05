@@ -56,7 +56,7 @@ pub(super) fn retry_delay(failures: u32) -> Duration {
     FIRST_RETRY.saturating_mul(2_u32.saturating_pow(doublings)).min(MAX_RETRY)
 }
 
-/// craft-settings recovers individual values. DiaCraft resets the top-level section that owns each bad value.
+/// craft-settings recovers individual values. RDrawCraft resets the top-level section that owns each bad value.
 /// Omit those sections from the typed settings so serde supplies their defaults, leaving the stored TOML and its unknown keys alone.
 pub(super) fn recover_sections<T: Prefs>(value: &T, errors: &[SectionError], source: &str, notes: &mut Vec<String>) -> Option<T> {
     if errors.is_empty() {
@@ -64,7 +64,7 @@ pub(super) fn recover_sections<T: Prefs>(value: &T, errors: &[SectionError], sou
     }
     let reset = toml_edit::ser::to_document(value).map_err(|e| e.to_string()).and_then(|mut typed| {
         for error in errors {
-            // SectionError holds a dotted path. DiaCraft's top-level section names are bare identifiers.
+            // SectionError holds a dotted path. RDrawCraft's top-level section names are bare identifiers.
             let section = error.section.split('.').next().unwrap_or(&error.section);
             typed.remove(section);
         }

@@ -2,7 +2,7 @@
 //!
 //! **A stencil is read like a drawing** (`file.open`): the path goes through `file::read_file_stamped` (a folder, a device and a pipe are
 //! refused before a byte is read, a pipe swapped in later is opened without waiting and refused, a file past the cap is refused from its size
-//! and from the bytes that came), then `diacraft_vsdx::read` with its default limits. A link is read through to the file it leads to, as
+//! and from the bytes that came), then `rdrawcraft_vsdx::read` with its default limits. A link is read through to the file it leads to, as
 //! `file.open` reads it (gaps A2: with the automation roots in force the path must lie in a read root, `file_access`, and with none a program names any path the user can read; unlike a
 //! save, a read changes nothing on the disk). **Macros never run**: a `.vssm`'s project is a part the reader does not take, and nothing here
 //! looks at one. Nothing in an error holds the path.
@@ -11,7 +11,7 @@
 
 use std::path::Path;
 
-use diacraft_vsdx::{Kind, check_extension};
+use rdrawcraft_vsdx::{Kind, check_extension};
 use serde_json::{Value, json};
 
 use super::file::{load_for_read, read_package};
@@ -37,7 +37,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             "Open Stencil",
             ["Home", "Shapes", "More Shapes"],
             None,
-            "path: the stencil file to open (.diacraft-stencil, .vssx or .vssm), and not a drawing or a template; \
+            "path: the stencil file to open (.rdrawcraft-stencil, .vssx or .vssm), and not a drawing or a template; \
              id: text, the id of a built-in stencil that is not open (`available` in stencil.list: basic, flowchart, decorative, arrows, gane-sarson, cross-functional, orgchart, uml-class, uml-usecase, uml-sequence, uml-activity, uml-state, uml-component, bpmn, c4, network, computers, cloud, crows-foot or chen, the thirteen after orgchart being there once they have masters) to open it, and give path or id and not both",
             always,
             open
@@ -151,16 +151,16 @@ fn open(s: &mut Session, p: &Value) -> Result<Value> {
     // (The reservation is bound before the bytes, so it is dropped after them: the room is given back only once the file is out of memory.)
     let (reservation, _stamp, bytes) = load_for_read(s, ID, path, crate::memory::reserve_read_brief)?;
     let size = u64::try_from(bytes.len()).unwrap_or(u64::MAX);
-    // The file's own bytes decide, and a `.diacraft` file first (the design's 1.2). The read holds what is left of the process's budget while it runs, and the stencil makes its own
+    // The file's own bytes decide, and a `.rdrawcraft` file first (the design's 1.2). The read holds what is left of the process's budget while it runs, and the stencil makes its own
     // hold: the reservation is kept until it has (`_reading`, dropped when this ends), for either reader.
-    let read = if diacraft_native::sniff(&bytes).is_some() {
+    let read = if rdrawcraft_native::sniff(&bytes).is_some() {
         read_native_stencil(s, &bytes, path, &reservation)?
-    } else if diacraft_mxfile::sniff(&bytes) == Some(diacraft_mxfile::Kind::Library) {
-        // A library of shapes of another application's: its shapes are not stencils DiaCraft opens.
+    } else if rdrawcraft_mxfile::sniff(&bytes) == Some(rdrawcraft_mxfile::Kind::Library) {
+        // A library of shapes of another application's: its shapes are not stencils RDrawCraft opens.
         return Err(cannot_open(
             ID,
             crate::error::OpenProblem::NotAPackage,
-            "this is a library of shapes, which DiaCraft does not open yet: choose a .diacraft-stencil, .vssx or .vssm file",
+            "this is a library of shapes, which RDrawCraft does not open yet: choose a .rdrawcraft-stencil, .vssx or .vssm file",
         ));
     } else {
         read_vsdx_stencil(s, &bytes, path, &reservation)?
@@ -188,7 +188,7 @@ fn open(s: &mut Session, p: &Value) -> Result<Value> {
 /// What reading a stencil file gave: the model, what it cost, the reader's warnings (the first [`WARNINGS_SHOWN`]), how many there were, how many parts the reader kept in the file's bytes
 /// without modelling them, and the extension of the type the file is.
 struct ReadStencil {
-    doc: diacraft_doc::Document,
+    doc: rdrawcraft_doc::Document,
     cost: ModelCost,
     warnings: Vec<String>,
     warning_count: u64,
@@ -209,12 +209,12 @@ fn read_vsdx_stencil(s: &Session, bytes: &[u8], path: &Path, reservation: &Reser
             return Err(failed(
                 ID,
                 format!(
-                    "this is a {}, not a stencil: open it with file.open, or choose a .diacraft-stencil, .vssx or .vssm file",
+                    "this is a {}, not a stencil: open it with file.open, or choose a .rdrawcraft-stencil, .vssx or .vssm file",
                     v.kind_word_macros()
                 ),
             ));
         }
-        None => return Err(failed(ID, "this is not a stencil: choose a .diacraft-stencil, .vssx or .vssm file")),
+        None => return Err(failed(ID, "this is not a stencil: choose a .rdrawcraft-stencil, .vssx or .vssm file")),
     }
     // What the model took of the reader's limits, and not the size of the file: a small file may inflate to a very large model (S6).
     let cost = ModelCost::of(&report.stats);
@@ -232,7 +232,7 @@ fn read_vsdx_stencil(s: &Session, bytes: &[u8], path: &Path, reservation: &Reser
     Ok(ReadStencil { doc, cost, warnings, warning_count, skipped_count, variant: report.variant.map(|v| v.extension()), title })
 }
 
-/// A `.diacraft` file: read by `nativefile` **under the same kind of reservation** as a VSDX stencil's (`reserve_read_brief`), and refused in words when it is a drawing or a template.
+/// A `.rdrawcraft` file: read by `nativefile` **under the same kind of reservation** as a VSDX stencil's (`reserve_read_brief`), and refused in words when it is a drawing or a template.
 /// What it cost is what the codec's work says (the bytes that came out of the archive, the events the XML reader read) and what the model holds.
 fn read_native_stencil(s: &Session, bytes: &[u8], path: &Path, reading: &Reservation) -> Result<ReadStencil> {
     const ID: &str = "stencil.open";
@@ -240,10 +240,10 @@ fn read_native_stencil(s: &Session, bytes: &[u8], path: &Path, reading: &Reserva
     let read = nativefile::read_native(bytes, &nativefile::open::limits_of(reading))
         .map_err(|e| cannot_open(ID, nativefile::open::problem(&e, &held), nativefile::open::refused(&e, &held, reading.beside_reads())))?;
     let kind = read.opened.kind;
-    if kind != diacraft_native::Kind::Stencil {
+    if kind != rdrawcraft_native::Kind::Stencil {
         return Err(failed(
             ID,
-            format!("this is a DiaCraft {}, not a stencil: open it with file.open, or choose a .diacraft-stencil, .vssx or .vssm file", kind.word()),
+            format!("this is a RDrawCraft {}, not a stencil: open it with file.open, or choose a .rdrawcraft-stencil, .vssx or .vssm file", kind.word()),
         ));
     }
     let cost = ModelCost { xml_bytes: read.opened.work.inflated, items: read.opened.work.xml_events, media_bytes: 0, memory_bytes: read.model_bytes };

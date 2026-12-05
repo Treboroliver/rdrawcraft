@@ -3,9 +3,9 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Format, Part, PartRole, Passthrough, RawNode};
-use diacraft_opc::Package;
-use diacraft_vsdx::{Limits, ReadReport, VsdxError, read_partial};
+use rdrawcraft_doc::{Document, Format, Part, PartRole, Passthrough, RawNode};
+use rdrawcraft_opc::Package;
+use rdrawcraft_vsdx::{Limits, ReadReport, VsdxError, read_partial};
 
 /// Whether a message is words: not empty, and no control character (a name or a value from a file never makes one).
 pub fn in_words(text: &str) -> bool {
@@ -29,16 +29,16 @@ pub fn warnings_in_words(report: &ReadReport) {
     }
 }
 
-/// The bytes of the parts a package holds under `/diacraft/` (a part of DiaCraft's own, as the carrier reads it: any case, not a folder, not a relationships part).
-pub fn bytes_of_diacraft_parts(package: &Package) -> HashSet<Vec<u8>> {
+/// The bytes of the parts a package holds under `/rdrawcraft/` (a part of RDrawCraft's own, as the carrier reads it: any case, not a folder, not a relationships part).
+pub fn bytes_of_rdrawcraft_parts(package: &Package) -> HashSet<Vec<u8>> {
     package
         .parts()
         .filter(|name| {
             let folded = name.to_ascii_lowercase();
-            folded.starts_with("/diacraft/")
-                && folded.len() > "/diacraft/".len()
+            folded.starts_with("/rdrawcraft/")
+                && folded.len() > "/rdrawcraft/".len()
                 && !folded.ends_with('/')
-                && !diacraft_opc::name::is_rels_part(&folded)
+                && !rdrawcraft_opc::name::is_rels_part(&folded)
         })
         .filter_map(|name| package.part(name).map(<[u8]>::to_vec))
         .collect()
@@ -53,13 +53,13 @@ pub fn macro_name(name: &str) -> bool {
 /// What a read that kept parts of the other format holds of them, whatever the file said (the carrier's promises, `carry.rs`):
 ///
 /// * **no macro part reaches a type that allows no macros** (by the role or by the name, any case), and a file whose type is none of the six allows none;
-/// * **nothing outside `/diacraft/` is taken as a blob**: the bytes of every part of the other format, and of every definition of the document, are the bytes of a part of the package under
-///   `/diacraft/` (an empty part is the folder of a package, which has none);
+/// * **nothing outside `/rdrawcraft/` is taken as a blob**: the bytes of every part of the other format, and of every definition of the document, are the bytes of a part of the package under
+///   `/rdrawcraft/` (an empty part is the folder of a package, which has none);
 /// * **a name is one an entry of an `.odg` package may have** (no `..`, no leading slash, no backslash, no control character, no empty segment), one entry for one name by ASCII case, and
 ///   none of the entries a package makes itself.
 pub fn carried_parts_are_sound(input: &[u8], doc: &Document, report: &ReadReport) {
     let Ok(package) = Package::read(input, &Limits::default().opc) else { return };
-    let blobs = bytes_of_diacraft_parts(&package);
+    let blobs = bytes_of_rdrawcraft_parts(&package);
     let macros = report.variant.is_some_and(|v| v.macro_enabled);
     let mut names: HashSet<String> = HashSet::new();
     for part in doc.parts.iter().filter(|p| p.format != Format::Vsdx) {
@@ -72,7 +72,7 @@ pub fn carried_parts_are_sound(input: &[u8], doc: &Document, report: &ReadReport
         );
         assert!(
             part.bytes.is_empty() || blobs.contains(&*part.bytes),
-            "a part of the other format holds bytes that no part under /diacraft/ holds ({} bytes)",
+            "a part of the other format holds bytes that no part under /rdrawcraft/ holds ({} bytes)",
             part.bytes.len()
         );
         let name: &str = &part.name;
@@ -89,8 +89,8 @@ pub fn carried_parts_are_sound(input: &[u8], doc: &Document, report: &ReadReport
             let folded = bare.to_ascii_lowercase();
             assert!(
                 !["mimetype", "content.xml", "styles.xml", "meta.xml", "settings.xml", "meta-inf/manifest.xml"].contains(&folded.as_str())
-                    && !folded.starts_with("diacraft/")
-                    && folded != "diacraft",
+                    && !folded.starts_with("rdrawcraft/")
+                    && folded != "rdrawcraft",
                 "a part of the other format has the name of an entry a package makes itself: {name:?}"
             );
         }
@@ -101,7 +101,7 @@ pub fn carried_parts_are_sound(input: &[u8], doc: &Document, report: &ReadReport
             if let Some(bytes) = &definition.bytes {
                 assert!(
                     bytes.is_empty() || blobs.contains(&**bytes),
-                    "a definition holds bytes that no part under /diacraft/ holds ({} bytes)",
+                    "a definition holds bytes that no part under /rdrawcraft/ holds ({} bytes)",
                     bytes.len()
                 );
             }
@@ -116,14 +116,14 @@ pub fn held_is_the_packages(bytes: &[u8], doc: &Document, report: &ReadReport) {
     let Ok(package) = Package::read(bytes, &Limits::default().opc) else { panic!("a package that read opens again") };
     let mut names = HashSet::new();
     let mut sum = 0u64;
-    // The parts of the other format that DiaCraft's part carries are the model's, and are no part of this package.
+    // The parts of the other format that RDrawCraft's part carries are the model's, and are no part of this package.
     for part in doc.parts.iter().filter(|p| p.format == Format::Vsdx) {
         let original = package.part(&part.name).unwrap_or_else(|| panic!("a held part, {:?}, that the package does not have", part.name));
         assert_eq!(&*part.bytes, original, "the held bytes are the package's");
         assert!(names.insert(part.name.to_ascii_lowercase()), "two held parts are one part: {:?}", part.name);
         assert!(!part.name.eq_ignore_ascii_case(&report.document_part), "the document part is held");
         assert!(
-            !diacraft_opc::name::is_rels_part(&part.name) || part.rels.is_empty(),
+            !rdrawcraft_opc::name::is_rels_part(&part.name) || part.rels.is_empty(),
             "a relationships part held as bytes has no relationships of its own"
         );
         sum += part.bytes.len() as u64;
@@ -146,7 +146,7 @@ pub fn held_is_the_packages(bytes: &[u8], doc: &Document, report: &ReadReport) {
 /// before the tree is made, so a tree that was made, and counted, was charged).
 pub fn read_in_a_pool(bytes: &[u8], pool: u64) {
     let (_, first) = read_partial(bytes, &Limits::default());
-    let room = first.stats.file_bytes + first.stats.uncompressed_bytes + diacraft_vsdx::cost::GROWTH_BYTES;
+    let room = first.stats.file_bytes + first.stats.uncompressed_bytes + rdrawcraft_vsdx::cost::GROWTH_BYTES;
     let (result, report) = read_partial(bytes, &Limits { max_memory: room + pool, ..Limits::default() });
     assert!(
         report.stats.max_tree_bytes <= report.stats.memory_peak,
@@ -166,15 +166,15 @@ pub fn read_in_a_pool(bytes: &[u8], pool: u64) {
 }
 
 /// **The judge's work stays under its budget** (`carry/read.rs`): an item is judged at most once, a record of a part is looked at once, and a read that did not stop for the work it was allowed
-/// (no `diacraft_items_not_read` word) took twice the steps of stamping and the nodes copied from the budget, and so spent at most `steps` of them. The counts are those of `diacraft_vsdx::work`,
+/// (no `rdrawcraft_items_not_read` word) took twice the steps of stamping and the nodes copied from the budget, and so spent at most `steps` of them. The counts are those of `rdrawcraft_vsdx::work`,
 /// of the calling thread, from the last `work::reset()`.
 pub fn judge_stays_in_budget(steps: u64, report: &ReadReport) {
-    use diacraft_vsdx::work;
+    use rdrawcraft_vsdx::work;
     let (stamped, copied) = (work::carry_items_stamped(), work::carry_nodes_copied());
     assert!(work::carry_items_judged() <= report.carry.items, "{} items judged of {}", work::carry_items_judged(), report.carry.items);
     assert!(report.carry.kept <= report.carry.items, "{:?}", report.carry);
     assert_eq!(work::carry_parts_read(), report.carry.parts_seen, "a record of a part is looked at once");
-    if report.warning_count("diacraft_items_not_read") == 0 {
+    if report.warning_count("rdrawcraft_items_not_read") == 0 {
         assert!(
             stamped.saturating_mul(2).saturating_add(copied) <= steps,
             "the judge took {stamped} steps of stamping and {copied} of copying from a budget of {steps} and did not say it stopped"
@@ -182,15 +182,15 @@ pub fn judge_stays_in_budget(steps: u64, report: &ReadReport) {
     }
 }
 
-/// **Nothing that lies outside `/diacraft/` is taken as a blob**, by its bytes: the target plants parts outside it whose bytes begin with `marker`, and none of the other format's parts and
+/// **Nothing that lies outside `/rdrawcraft/` is taken as a blob**, by its bytes: the target plants parts outside it whose bytes begin with `marker`, and none of the other format's parts and
 /// definitions begins with it.
 pub fn nothing_of_outside_is_carried(marker: &[u8], doc: &Document) {
     for part in doc.parts.iter().filter(|p| p.format != Format::Vsdx) {
-        assert!(!part.bytes.starts_with(marker), "a part outside /diacraft/ was taken as a blob: {:?}", part.name);
+        assert!(!part.bytes.starts_with(marker), "a part outside /rdrawcraft/ was taken as a blob: {:?}", part.name);
     }
     if let Some(data) = doc.ext.get() {
         for definition in &data.odf.definitions {
-            assert!(definition.bytes.as_ref().is_none_or(|b| !b.starts_with(marker)), "a part outside /diacraft/ was taken as a definition's bytes");
+            assert!(definition.bytes.as_ref().is_none_or(|b| !b.starts_with(marker)), "a part outside /rdrawcraft/ was taken as a definition's bytes");
         }
     }
 }
@@ -207,7 +207,7 @@ pub fn same_parts(before: &[u8], after: &[u8]) {
     same_parts_but(before, after, &[]);
 }
 
-/// [`same_parts`], **but for the parts in `rewritten`**: the parts a save of a file of DiaCraft's rewrote to give the `User` and `Field` text its unit and the time of the change.
+/// [`same_parts`], **but for the parts in `rewritten`**: the parts a save of a file of RDrawCraft's rewrote to give the `User` and `Field` text its unit and the time of the change.
 /// The names are the same, and the bytes of every other part.
 pub fn same_parts_but(before: &[u8], after: &[u8], rewritten: &[String]) {
     let (Some(mut before), Some(mut after)) = (parts_of(before), parts_of(after)) else { panic!("a package that read does not open again") };
@@ -227,10 +227,10 @@ pub fn same_parts_but(before: &[u8], after: &[u8], rewritten: &[String]) {
 /// The content type a save gives a held part that has none: the relationships type for a relationships part, else `application/octet-stream` (the writer's rule: every
 /// part of a package has a type, and a save says in a warning that it gave one).
 fn type_a_save_gives(name: &str) -> &'static str {
-    if diacraft_opc::name::is_rels_part(name) { "application/vnd.openxmlformats-package.relationships+xml" } else { "application/octet-stream" }
+    if rdrawcraft_opc::name::is_rels_part(name) { "application/vnd.openxmlformats-package.relationships+xml" } else { "application/octet-stream" }
 }
 
-/// The document as a save leaves it, which the read of a saved file is: **a save names itself as the writer** in the extended properties (`Application` is `DiaCraft` after any save, an edit or
+/// The document as a save leaves it, which the read of a saved file is: **a save names itself as the writer** in the extended properties (`Application` is `RDrawCraft` after any save, an edit or
 /// not), and **gives each held part that had no content type one** (and a warning says so). The read of a saved file differs from the read of the file by those and by no other thing, so
 /// both are taken out of what the two documents are compared by.
 pub fn after_a_save(doc: &Document) -> Document {
@@ -288,37 +288,37 @@ pub fn other_parts(doc: &Document) -> Vec<OtherPart> {
 /// could hold, a part that two records name, a part the package does not have, a record that is not what its part is).
 pub fn nothing_refused_in(report: &ReadReport) {
     for class in [
-        "diacraft_macro_refused",
-        "diacraft_part_name_refused",
-        "diacraft_part_twice",
-        "diacraft_part_missing",
-        "diacraft_part_role",
-        "diacraft_item_damaged",
-        "diacraft_item_ambiguous",
-        "diacraft_picture_lost",
+        "rdrawcraft_macro_refused",
+        "rdrawcraft_part_name_refused",
+        "rdrawcraft_part_twice",
+        "rdrawcraft_part_missing",
+        "rdrawcraft_part_role",
+        "rdrawcraft_item_damaged",
+        "rdrawcraft_item_ambiguous",
+        "rdrawcraft_picture_lost",
     ] {
         assert_eq!(report.warning_count(class), 0, "the read of what the writer made refuses ({class}): {:?}", report.warnings);
     }
 }
 
-/// Whether the part is one that holds the cells of the drawing: a page, a master or the document's own part (by name, in any case). The parts whose cells a save into a file of DiaCraft's may give the unit
+/// Whether the part is one that holds the cells of the drawing: a page, a master or the document's own part (by name, in any case). The parts whose cells a save into a file of RDrawCraft's may give the unit
 /// `STR`.
 pub fn is_drawing_part(name: &str) -> bool {
     let (name, dir) = (name.to_ascii_lowercase(), crate::package::DIR.to_ascii_lowercase());
     name.starts_with(&format!("{dir}/pages/")) || name.starts_with(&format!("{dir}/masters/")) || name == format!("{dir}/document.xml")
 }
 
-/// **A save that writes the solution part again takes out nothing that is not DiaCraft's**: every part of the original except those under the folder of DiaCraft's own, the relationships
+/// **A save that writes the solution part again takes out nothing that is not RDrawCraft's**: every part of the original except those under the folder of RDrawCraft's own, the relationships
 /// parts, the solution parts and the parts of the properties (a save with edits sets `modified` and takes the thumbnail out) is in the package after, with its bytes.
 ///
-/// **A file of DiaCraft's** (`ours`: its extended properties name DiaCraft) **is given the unit of the text of its `User` and `Field` rows by any save**, so the parts of the
+/// **A file of RDrawCraft's** (`ours`: its extended properties name RDrawCraft) **is given the unit of the text of its `User` and `Field` rows by any save**, so the parts of the
 /// drawing ([`is_drawing_part`]) are the writer's to write there.
-pub fn kept_what_is_not_diacraft_s(before: &[u8], after: &[u8], ours: bool) {
+pub fn kept_what_is_not_rdrawcraft_s(before: &[u8], after: &[u8], ours: bool) {
     let (Some(before), Some(after)) = (parts_of(before), parts_of(after)) else { panic!("a package that read does not open again") };
     for (name, bytes) in &before {
-        let mine = name.starts_with("/diacraft/")
+        let mine = name.starts_with("/rdrawcraft/")
             || name.starts_with("/docprops/")
-            || diacraft_opc::name::is_rels_part(name)
+            || rdrawcraft_opc::name::is_rels_part(name)
             || name.contains("/solutions/")
             || (ours && is_drawing_part(name));
         if mine {

@@ -10,7 +10,7 @@
 //! description after the title, a title before the description. **The element is written as it is made**: the text escaped (`&`, `<`, `>`, and a carriage return as its reference, which a
 //! reader gives back), every space and line break kept, and refused in words when it holds a character XML 1.0 cannot hold.
 
-use diacraft_doc::alt_text::{DESCRIPTION_ROW, TITLE_ROW};
+use rdrawcraft_doc::alt_text::{DESCRIPTION_ROW, TITLE_ROW};
 
 use super::splice::{WORDS_XML_CHAR, has_bad_char};
 use super::{WriteError, WriteWork};
@@ -74,16 +74,16 @@ impl AltEdit {
 }
 
 /// The text of the sheet's own row `name` in any form (the value of its `Value` cell; an error is no text): `None` for a sheet with no such row.
-fn own<'a>(sheet: &'a diacraft_doc::Sheet, name: &str) -> Option<&'a str> {
-    let section = sheet.section(&diacraft_doc::SectionKey::new(diacraft_doc::alt_text::SECTION, None))?;
-    let row = section.row(&diacraft_doc::RowKey::name(name)).filter(|row| !row.del)?;
-    let cell = row.cells.get(diacraft_doc::alt_text::VALUE_CELL)?;
-    Some(if cell.error.is_some() { "" } else { cell.value.as_ref().map_or("", diacraft_doc::Value::text) })
+fn own<'a>(sheet: &'a rdrawcraft_doc::Sheet, name: &str) -> Option<&'a str> {
+    let section = sheet.section(&rdrawcraft_doc::SectionKey::new(rdrawcraft_doc::alt_text::SECTION, None))?;
+    let row = section.row(&rdrawcraft_doc::RowKey::name(name)).filter(|row| !row.del)?;
+    let cell = row.cells.get(rdrawcraft_doc::alt_text::VALUE_CELL)?;
+    Some(if cell.error.is_some() { "" } else { cell.value.as_ref().map_or("", rdrawcraft_doc::Value::text) })
 }
 
 /// What a save writes of the title and the description of a shape of the file whose sheet changed from `old` to `new`: the text of each own row that is another, `""` for a row that is
 /// gone. A text that is the same writes nothing, and an instance's master text it has no row for is not its to write (the element it was written with stands).
-pub(crate) fn edit_of(old: &diacraft_doc::Sheet, new: &diacraft_doc::Sheet) -> Option<AltEdit> {
+pub(crate) fn edit_of(old: &rdrawcraft_doc::Sheet, new: &rdrawcraft_doc::Sheet) -> Option<AltEdit> {
     let change = |name: &str| {
         let (was, now) = (own(old, name), own(new, name));
         (was != now).then(|| now.unwrap_or("").to_owned())
@@ -92,11 +92,11 @@ pub(crate) fn edit_of(old: &diacraft_doc::Sheet, new: &diacraft_doc::Sheet) -> O
     (!edit.is_empty()).then_some(edit)
 }
 
-/// The sections without their rows of alt text in the form the files hold: what is compared to tell whether DiaCraft's data has to carry the `User` section (the title and the
+/// The sections without their rows of alt text in the form the files hold: what is compared to tell whether RDrawCraft's data has to carry the `User` section (the title and the
 /// description are the file's own markup). A section that has nothing else is none: its attributes and the nodes it keeps are something else, and a change of them is a change.
-pub(crate) fn without_standard_rows(sections: &[std::sync::Arc<diacraft_doc::Section>]) -> Vec<std::sync::Arc<diacraft_doc::Section>> {
-    let alt_row = |r: &std::sync::Arc<diacraft_doc::Row>| {
-        r.name.as_deref().is_some_and(|n| local_of_row(n).is_some()) && diacraft_doc::alt_text::standard_text(r).is_some()
+pub(crate) fn without_standard_rows(sections: &[std::sync::Arc<rdrawcraft_doc::Section>]) -> Vec<std::sync::Arc<rdrawcraft_doc::Section>> {
+    let alt_row = |r: &std::sync::Arc<rdrawcraft_doc::Row>| {
+        r.name.as_deref().is_some_and(|n| local_of_row(n).is_some()) && rdrawcraft_doc::alt_text::standard_text(r).is_some()
     };
     sections
         .iter()
@@ -104,7 +104,7 @@ pub(crate) fn without_standard_rows(sections: &[std::sync::Arc<diacraft_doc::Sec
             if !s.rows.iter().any(alt_row) {
                 return Some(std::sync::Arc::clone(s));
             }
-            let mut kept = diacraft_doc::Section::clone(s);
+            let mut kept = rdrawcraft_doc::Section::clone(s);
             kept.rows = s.rows.iter().filter(|r| !alt_row(r)).cloned().collect();
             let nothing =
                 kept.rows.is_empty() && kept.cells.is_empty() && !kept.del && kept.ix.is_none() && kept.raw.is_empty() && kept.passthrough.is_empty();
@@ -222,8 +222,8 @@ mod tests {
 
     use std::sync::Arc;
 
-    use diacraft_doc::alt_text::standard_row;
-    use diacraft_doc::{Row, Section, Sheet};
+    use rdrawcraft_doc::alt_text::standard_row;
+    use rdrawcraft_doc::{Row, Section, Sheet};
 
     use super::*;
 
@@ -292,7 +292,7 @@ mod tests {
     #[test]
     fn the_rows_that_the_file_says_are_left_out_of_the_comparison_of_a_section() {
         let mut other = Row { name: Some(Arc::from("Other")), ..Row::default() };
-        other.cells.insert("Value".into(), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("1")));
+        other.cells.insert("Value".into(), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("1")));
         let mut mixed = Section::new("User", None);
         mixed.rows.push(Arc::new(standard_row(TITLE_ROW, "Pump")));
         mixed.rows.push(Arc::new(other.clone()));
@@ -302,7 +302,7 @@ mod tests {
         let mut computed = standard_row(TITLE_ROW, "x");
         computed
             .cells
-            .insert("Value".into(), diacraft_doc::Cell::with_formula("Prop.Name", Some(diacraft_doc::Value::from_text("x"))).with_unit("STR"));
+            .insert("Value".into(), rdrawcraft_doc::Cell::with_formula("Prop.Name", Some(rdrawcraft_doc::Value::from_text("x"))).with_unit("STR"));
         formula.rows.push(Arc::new(computed));
         let kept = without_standard_rows(&[Arc::new(mixed), Arc::new(only), Arc::new(formula)]);
         assert_eq!(kept.len(), 2, "a section that holds nothing else is none");

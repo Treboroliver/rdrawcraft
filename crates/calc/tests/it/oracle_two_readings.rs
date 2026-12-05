@@ -6,10 +6,10 @@
 
 use std::sync::Arc;
 
-use diacraft_calc::{Budget, EvalOptions, OperandMode, RecalcReport, SaltPolicy, recalc_all, recalc_all_with};
-use diacraft_doc::{Cell, CellAddr, Document, RowKey, Value as DocValue};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
-use diacraft_testkit::theme::ThemeXml;
+use rdrawcraft_calc::{Budget, EvalOptions, OperandMode, RecalcReport, SaltPolicy, recalc_all, recalc_all_with};
+use rdrawcraft_doc::{Cell, CellAddr, Document, RowKey, Value as DocValue};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_testkit::theme::ThemeXml;
 
 use crate::oracle_cases::bare_theme;
 use crate::recalc_fixes::{Echo, salted};
@@ -134,7 +134,7 @@ fn the_second_reading_works_the_cells_it_reads_out_afresh() {
 fn an_echo_scores_the_cell_and_the_real_salt_catches_it() {
     let doc = all_7("#ffffff");
     let policy = SaltPolicy { seed: 7, one_in: 1 };
-    let native = salted(&doc, &mut diacraft_calc::Native, policy);
+    let native = salted(&doc, &mut rdrawcraft_calc::Native, policy);
     assert_eq!(counts(&native), (0, 1, 0), "{native:?}");
     let s = &native.real_salt;
     assert_eq!((s.salted, s.caught, s.missed), (1, 1, 0), "{s:?}");
@@ -144,7 +144,7 @@ fn an_echo_scores_the_cell_and_the_real_salt_catches_it() {
     assert!(!echo.real_salt.passed());
     // A cell that saves the theme reading: native leaves it out, and the echo does not (it agrees at the first reading), so the echo scores 100%.
     let stale = all_7("#3a6b9e");
-    let native = salted(&stale, &mut diacraft_calc::Native, policy);
+    let native = salted(&stale, &mut rdrawcraft_calc::Native, policy);
     assert_eq!(counts(&native), (1, 0, 0), "{native:?}");
     let echo = salted(&stale, &mut Echo, policy);
     assert_eq!(counts(&echo), (0, 1, 0), "an echo cannot be told from a pass, so it is scored: {echo:?}");

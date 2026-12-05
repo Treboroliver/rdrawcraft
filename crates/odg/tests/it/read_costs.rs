@@ -6,8 +6,8 @@ use std::mem::size_of;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use diacraft_doc::{Cell, CellName, Row};
-use diacraft_odg::{LimitKind, Limits, OdgError, Package, ReadReport, read, read_partial};
+use rdrawcraft_doc::{Cell, CellName, Row};
+use rdrawcraft_odg::{LimitKind, Limits, OdgError, Package, ReadReport, read, read_partial};
 
 use crate::drawing::{Drawing, as_text, cell, only, page, shape, text};
 
@@ -36,11 +36,11 @@ pub(crate) fn priced(need: u64) -> u64 {
 /// their `Arc`s, its two names and the names of its master page and layout, its place in the document's list of pages and in the index of the read.
 pub(crate) fn page_items() -> u64 {
     priced(
-        held(16 + size_of::<diacraft_doc::Page>())
-            + held(16 + size_of::<diacraft_doc::Sheet>())
+        held(16 + size_of::<rdrawcraft_doc::Page>())
+            + held(16 + size_of::<rdrawcraft_doc::Sheet>())
             + 4 * held(16)
-            + slot(size_of::<Arc<diacraft_doc::Page>>())
-            + slot(size_of::<diacraft_odg::PageShapes>()),
+            + slot(size_of::<Arc<rdrawcraft_doc::Page>>())
+            + slot(size_of::<rdrawcraft_odg::PageShapes>()),
     )
 }
 
@@ -99,12 +99,12 @@ fn a_shape_s_layer_is_one_lookup_whatever_the_number_of_layers() {
 #[test]
 fn more_layers_than_a_section_holds_rows_are_refused_before_any_is_built() {
     let limits = Limits { max_items: 100_000_000, ..Limits::default() };
-    let (result, report) = read_partial(&layered(diacraft_doc::MAX_ROWS_PER_SECTION + 1, 1), &limits);
+    let (result, report) = read_partial(&layered(rdrawcraft_doc::MAX_ROWS_PER_SECTION + 1, 1), &limits);
     assert_eq!(result.err().map(|e| e.class()), Some("xml_too_complex"));
     // Refused before a row was built: the items are the layer set's, two or three a layer, and not a row's.
     // (Each layer is held whole besides: eleven items a layer, not three.)
-    assert!(report.work.items < 11 * (diacraft_doc::MAX_ROWS_PER_SECTION as u64 + 1) + 1_000, "{}", report.work.items);
-    let (result, _) = read_partial(&layered(diacraft_doc::MAX_ROWS_PER_SECTION, 1), &limits);
+    assert!(report.work.items < 11 * (rdrawcraft_doc::MAX_ROWS_PER_SECTION as u64 + 1) + 1_000, "{}", report.work.items);
+    let (result, _) = read_partial(&layered(rdrawcraft_doc::MAX_ROWS_PER_SECTION, 1), &limits);
     assert!(result.is_ok(), "{:?}", result.err());
 }
 
@@ -175,7 +175,7 @@ fn text_past_the_document_s_cap_is_refused_before_it_is_made() {
     };
     let (result, report) = spaces(19_000);
     assert_eq!(result.err().map(|e| e.class()), Some("too_much_text"));
-    assert_eq!(report.work.text_bytes, diacraft_odg::limits::MAX_TEXT_BYTES as u64, "stopped at the cap");
+    assert_eq!(report.work.text_bytes, rdrawcraft_odg::limits::MAX_TEXT_BYTES as u64, "stopped at the cap");
     let (result, report) = spaces(1_024);
     assert!(result.is_ok());
     assert_eq!(report.work.text_bytes, 1_024 * 65_536);
@@ -374,7 +374,7 @@ fn connection_rows_of_a_new_size_are_charged_as_a_section_of_four_rows() {
         let page = format!(r#"<draw:rect svg:width="1cm" svg:height="1cm"/><draw:rect svg:width="{second}" svg:height="1cm"/>"#);
         read(&Drawing::a4().page(&page).bytes(), &Limits::default()).expect("reads").1.work.items
     };
-    let section = ((16 + size_of::<diacraft_doc::Section>() + 8) as u64).div_ceil(64);
+    let section = ((16 + size_of::<rdrawcraft_doc::Section>() + 8) as u64).div_ceil(64);
     assert_eq!(items("2cm") - items("1cm"), section + 4 * row_items() + 20 * 4 - 1);
 }
 
@@ -387,15 +387,15 @@ fn a_line_is_charged_its_shape_its_cells_and_its_six_rows() {
     let node = 16 + 11 * (size_of::<CellName>() + size_of::<Cell>());
     // The shape and the sheet are allocations of their own, each rounded up to whole items, and the node a third.
     let items = |bytes: usize| (bytes as u64).div_ceil(64);
-    let shape = items(16 + size_of::<diacraft_doc::Shape>()) + items(16 + size_of::<diacraft_doc::Sheet>()) + items(node);
-    let section = ((16 + size_of::<diacraft_doc::Section>() + 8) as u64).div_ceil(64);
+    let shape = items(16 + size_of::<rdrawcraft_doc::Shape>()) + items(16 + size_of::<rdrawcraft_doc::Sheet>()) + items(node);
+    let section = ((16 + size_of::<rdrawcraft_doc::Section>() + 8) as u64).div_ceil(64);
     let cells = (line.stats.cells - empty.stats.cells) as u64;
     // The formulas its cells hold (`Width*0.5` and the rest) are parsed once each and charged by their nodes, two items a node (128 bytes), and
     // their text: what the charge adds to the parts is that, within the item each charge rounds up.
     let parsed = line.work.formula_nodes - empty.work.formula_nodes;
     // And its `.odg` data: the slot of the shape, the ends it was read with (a value and a list of four attributes) and its element (a value and a one-element list).
-    let held = (size_of::<diacraft_doc::Held>() as u64).div_ceil(64);
-    let odf = (16 + size_of::<diacraft_doc::ExtData<diacraft_doc::OdfShape>>()).div_ceil(64) as u64 + 2 * held + (2 * 4 + 1) + (3 + 1);
+    let held = (size_of::<rdrawcraft_doc::Held>() as u64).div_ceil(64);
+    let odf = (16 + size_of::<rdrawcraft_doc::ExtData<rdrawcraft_doc::OdfShape>>()).div_ceil(64) as u64 + 2 * held + (2 * 4 + 1) + (3 + 1);
     let extra = line.work.items - empty.work.items - 4 * cells - (shape + 2 * section + 6 * row_items() + odf);
     assert!(parsed > 0 && (2 * parsed..=2 * parsed + 24).contains(&extra), "{parsed} nodes, {extra} items");
 }
@@ -457,7 +457,7 @@ fn a_page_is_charged_one_item_with_its_attributes_and_cells() {
     let (one, both) = (two(""), two(r#"<draw:page draw:name="q" draw:master-page-name="Default"/>"#));
     let cells = (both.stats.cells - one.stats.cells) as u64;
     // The page's own attributes sit in the slot of its `odf` data, which is an allocation of its own and is charged: the allocation behind its pointer, whole items.
-    let slot = (16 + std::mem::size_of::<diacraft_doc::ExtData<diacraft_doc::OdfPage>>()).div_ceil(64) as u64;
+    let slot = (16 + std::mem::size_of::<rdrawcraft_doc::ExtData<rdrawcraft_doc::OdfPage>>()).div_ceil(64) as u64;
     // And the master page's name as the page wrote it, a string of its own.
     assert_eq!(both.work.items - one.work.items - 4 * cells, 1 + 2 + 38u64.div_ceil(64) + slot + "Default".len().div_ceil(64) as u64 + page_items());
     // A page with no name: the same pairs, its name's bytes the less.
@@ -493,7 +493,7 @@ fn a_font_family_named_by_thousands_of_styles_is_one_value() {
         let (doc, report) = read(&font_family(1_000_000, styles, rects).bytes(), &Limits::default()).expect("reads");
         let mut faces: Vec<*const u8> = Vec::new();
         for style in doc.styles.iter().filter(|s| s.name_u.as_deref().is_some_and(|n| n.starts_with('P'))) {
-            let at = diacraft_doc::CellAddr::in_row("Character", None, diacraft_doc::RowKey::Ix(0), "Font");
+            let at = rdrawcraft_doc::CellAddr::in_row("Character", None, rdrawcraft_doc::RowKey::Ix(0), "Font");
             faces.push(crate::drawing::cell_at(&style.sheet, &at).and_then(|c| c.value.as_ref()).map(|v| v.text().as_ptr()).expect("a face"));
         }
         for s in page(&doc, 0).shapes.iter() {
@@ -608,7 +608,7 @@ fn equal_texts_held_in_two_styles_are_one_value_and_one_row() {
         .read();
     let s = only(&doc);
     let parts = &s.text.as_ref().expect("text").parts;
-    let cps: Vec<u32> = parts.iter().filter_map(|p| if let diacraft_doc::TextPart::Cp(ix) = p { Some(*ix) } else { None }).collect();
+    let cps: Vec<u32> = parts.iter().filter_map(|p| if let rdrawcraft_doc::TextPart::Cp(ix) = p { Some(*ix) } else { None }).collect();
     assert_eq!(cps, [1, 0, 1, 0, 2], "T1 and T2 one row, T3 another");
     let face = |ix: u32| crate::drawing::row_cell(s, "Character", None, ix, "Font").and_then(|c| c.value.as_ref()).map(|v| v.text().to_owned());
     assert_eq!(face(1), Some(family('a')));
@@ -919,7 +919,7 @@ fn pairs(props: &str, common: &str, uses: usize) -> Drawing {
 #[test]
 fn a_style_s_values_and_names_are_read_once_whatever_the_number_of_shape_style_pairs_that_show_them() {
     // One automatic graphic style that holds the names itself, paired with 20,000 paragraph styles, had its dash,
-    // gradient and marker names hashed, and its DiaCraft links cloned and hashed, for every pair (2.9 to 3.5 s each). Its values were
+    // gradient and marker names hashed, and its RDrawCraft links cloned and hashed, for every pair (2.9 to 3.5 s each). Its values were
     // parsed for every pair too. A name is looked up once, when its style is read.
     let name = "n".repeat(MILLION);
     let uses = 20_000;
@@ -970,10 +970,10 @@ fn a_style_s_values_and_names_are_read_once_whatever_the_number_of_shape_style_p
 #[test]
 fn a_dash_gradient_marker_and_link_are_found_by_the_index_their_style_kept() {
     // The names still mean what they meant: a dash found by a name reads as its pattern, a name found by no one as the stand-in, a
-    // gradient fills, a marker names the line end, and DiaCraft's links name the three styles the shape's links are made of.
+    // gradient fills, a marker names the line end, and RDrawCraft's links name the three styles the shape's links are made of.
     let (doc, report) = Drawing::a4()
-        .common(r##"<draw:stroke-dash draw:name="D" draw:dots1="1" draw:dots1-length="300%" draw:distance="300%"/><draw:gradient draw:name="G" draw:style="axial" draw:start-color="#ff0000" draw:end-color="#0000ff"/><draw:marker draw:name="DiaCraft_20_end_20_13"/><draw:marker draw:name="Other"/>"##)
-        .auto(r#"<style:style style:name="gr1" style:family="graphic"><style:graphic-properties draw:stroke="dash" draw:stroke-dash="D" svg:stroke-width="1pt" draw:marker-end="DiaCraft_20_end_20_13" draw:marker-start="Other"/></style:style>"#)
+        .common(r##"<draw:stroke-dash draw:name="D" draw:dots1="1" draw:dots1-length="300%" draw:distance="300%"/><draw:gradient draw:name="G" draw:style="axial" draw:start-color="#ff0000" draw:end-color="#0000ff"/><draw:marker draw:name="RDrawCraft_20_end_20_13"/><draw:marker draw:name="Other"/>"##)
+        .auto(r#"<style:style style:name="gr1" style:family="graphic"><style:graphic-properties draw:stroke="dash" draw:stroke-dash="D" svg:stroke-width="1pt" draw:marker-end="RDrawCraft_20_end_20_13" draw:marker-start="Other"/></style:style>"#)
         .auto(r#"<style:style style:name="gr2" style:family="graphic"><style:graphic-properties draw:stroke="dash" draw:stroke-dash="missing" svg:stroke-width="1pt" draw:marker-end="nothing" draw:marker-start=""/></style:style>"#)
         .auto(r#"<style:style style:name="gr3" style:family="graphic"><style:graphic-properties draw:fill="gradient" draw:fill-gradient-name="G"/></style:style>"#)
         .page(concat!(
@@ -984,7 +984,7 @@ fn a_dash_gradient_marker_and_link_are_found_by_the_index_their_style_kept() {
         .read();
     let at = |ix: usize| shape(&doc, 0, ix);
     assert_eq!(text(cell(at(0), "LinePattern")), "9", "the dash D");
-    assert_eq!(text(cell(at(0), "EndArrow")), "13", "DiaCraft's own marker");
+    assert_eq!(text(cell(at(0), "EndArrow")), "13", "RDrawCraft's own marker");
     assert_eq!(text(cell(at(0), "BeginArrow")), "4", "another marker: the stand-in");
     assert_eq!(text(cell(at(1), "LinePattern")), "2", "a dash nobody declared: the stand-in");
     assert_eq!(text(cell(at(1), "EndArrow")), "0");
@@ -1063,7 +1063,7 @@ fn face_pairs(a: &str, b: &str, uses: usize) -> Drawing {
 }
 
 /// The family a shape's first run row names, if the shape writes one of its own.
-fn local_font(shape: &diacraft_doc::Shape) -> Option<String> {
+fn local_font(shape: &rdrawcraft_doc::Shape) -> Option<String> {
     crate::drawing::row_cell(shape, "Character", None, 0, "Font").map(|c| text(Some(c)).to_owned())
 }
 
@@ -1220,7 +1220,7 @@ fn tab_stops_are_the_same_only_when_every_stop_has_the_same_position_unit_and_al
 }
 
 /// Every cell of a sheet: those directly under it, those directly under its sections, and those of its rows.
-fn all_cells(sheet: &diacraft_doc::Sheet) -> Vec<&Cell> {
+fn all_cells(sheet: &rdrawcraft_doc::Sheet) -> Vec<&Cell> {
     let mut out: Vec<&Cell> = sheet.cells.values().collect();
     for section in &sheet.sections {
         out.extend(section.cells.values());
@@ -1259,7 +1259,7 @@ fn no_cell_a_style_gives_holds_a_formula_so_there_is_no_formula_text_for_a_pair_
     let mut seen = 0;
     for style in doc.styles.iter().skip(1) {
         for cell in all_cells(&style.sheet) {
-            assert!(matches!(cell.formula, diacraft_doc::FormulaSlot::Absent), "{:?} in style {}", cell, style.id);
+            assert!(matches!(cell.formula, rdrawcraft_doc::FormulaSlot::Absent), "{:?} in style {}", cell, style.id);
             seen += 1;
         }
     }

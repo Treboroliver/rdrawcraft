@@ -1,17 +1,17 @@
 //! The time of a page drawn by the window's render worker, by hand:
-//! `DIACRAFT_THREADS=31 cargo test -p diacraft-ui-egui --release --test it render_worker_frame -- --ignored --nocapture`.
+//! `RDRAWCRAFT_THREADS=31 cargo test -p rdrawcraft-ui-egui --release --test it render_worker_frame -- --ignored --nocapture`.
 //!
 //! The worker's own timing (`Done::took`) is printed for a page of 2,130 shapes and one of 11,925, whole at 1800 by 1200, a few frames each, so that
-//! the least can be taken. The drawer is the bundled one, which takes its thread count from `DIACRAFT_THREADS` as the window's does
-//! (`diacraft_render::default_threads`); the pictures of the two counts are compared by the render crate's tests, not here.
+//! the least can be taken. The drawer is the bundled one, which takes its thread count from `RDRAWCRAFT_THREADS` as the window's does
+//! (`rdrawcraft_render::default_threads`); the pictures of the two counts are compared by the render crate's tests, not here.
 
 use std::sync::Arc;
 use std::time::Duration;
 
-use diacraft_doc::{Document, RowKey};
-use diacraft_render::{Limits, View};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
-use diacraft_ui_egui::render_worker::{Job, RenderWorker, bundled_drawer};
+use rdrawcraft_doc::{Document, RowKey};
+use rdrawcraft_render::{Limits, View};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_ui_egui::render_worker::{Job, RenderWorker, bundled_drawer};
 use kurbo::Affine;
 
 /// `columns` by `rows` boxes of 1.2 by 0.6 inch, each with a label, and a connector from each to its right neighbour, on a page of `w` by `h` inches.
@@ -98,8 +98,8 @@ fn least_took(doc: Document, scale: f64, frames: u32) -> Duration {
 #[test]
 #[ignore = "a timing, run by hand"]
 fn render_worker_frame_time_on_pages_of_thousands_of_shapes() {
-    let threads = std::env::var("DIACRAFT_THREADS").unwrap_or_else(|_| "(unset)".to_owned());
+    let threads = std::env::var("RDRAWCRAFT_THREADS").unwrap_or_else(|_| "(unset)".to_owned());
     let small = least_took(diagram(36, 30, 60.0, 40.0), 30.0, 8);
     let big = least_took(diagram(80, 75, 129.0, 83.5), 14.0, 8);
-    eprintln!("WORKER FRAME: DIACRAFT_THREADS={threads}: 2,130 shapes {small:?}, 11,925 shapes {big:?} (least of 8 frames each, `Done::took`)");
+    eprintln!("WORKER FRAME: RDRAWCRAFT_THREADS={threads}: 2,130 shapes {small:?}, 11,925 shapes {big:?} (least of 8 frames each, `Done::took`)");
 }

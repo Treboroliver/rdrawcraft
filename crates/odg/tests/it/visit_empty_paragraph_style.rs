@@ -6,8 +6,8 @@
 //! package (and the flat drawing of it), the rectangles `n1` and `n2` and the connector between them. A common graphic style `Wire` gives `fo:text-align="center"`, and `gr2` (the connector's) is
 //! its child, so the text of the connector is centred by its shape's style where the text of `n1` is centred by the paragraph style `P2`, which the connector's paragraph names as well.
 
-use diacraft_doc::{Document, SectionKey};
-use diacraft_odg::{Limits, read};
+use rdrawcraft_doc::{Document, SectionKey};
+use rdrawcraft_odg::{Limits, read};
 
 use crate::drawing::Drawing;
 use crate::flat::Flat;

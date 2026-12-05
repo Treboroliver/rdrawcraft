@@ -6,8 +6,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Text, TextPart};
-use diacraft_odg::Limits;
+use rdrawcraft_doc::{Document, Text, TextPart};
+use rdrawcraft_odg::Limits;
 
 use crate::drawing::Drawing;
 use crate::write_core::{open, open_bytes, part, real, shape_mut};

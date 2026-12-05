@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape};
 
 use crate::model_writer::{diff, model_write, show, text_of, visit};
 use crate::read_ok;
@@ -85,10 +85,10 @@ fn with_windows() -> Vec<u8> {
     );
     VsdxBuilder::new()
         .page(PageSpec::new(1, "P").shapes(&shape(1, r#"<Cell N="PinX" V="1"/>"#)))
-        .with(diacraft_testkit::package::Pkg::new().part(WINDOWS, CT_WINDOWS, windows).rel(
+        .with(rdrawcraft_testkit::package::Pkg::new().part(WINDOWS, CT_WINDOWS, windows).rel(
             DOCUMENT,
             "rId30",
-            &format!("{}windows", diacraft_testkit::package::VIS),
+            &format!("{}windows", rdrawcraft_testkit::package::VIS),
             "windows.xml",
         ))
         .build()
@@ -129,8 +129,8 @@ fn with_foreign_r() -> Vec<u8> {
     );
     let media = concat!("/vi", "sio", "/media/image1.png");
     VsdxBuilder::new()
-        .page(PageSpec::new(1, "P").part(&part).rel("rId1", &format!("{}image", diacraft_testkit::package::OD), "../media/image1.png"))
-        .with(diacraft_testkit::package::Pkg::new().part_without_override(media, PNG).default_type("png", "image/png"))
+        .page(PageSpec::new(1, "P").part(&part).rel("rId1", &format!("{}image", rdrawcraft_testkit::package::OD), "../media/image1.png"))
+        .with(rdrawcraft_testkit::package::Pkg::new().part_without_override(media, PNG).default_type("png", "image/png"))
         .build()
 }
 
@@ -138,8 +138,8 @@ fn with_foreign_r() -> Vec<u8> {
 fn a_rel_spelt_under_a_root_that_binds_r_elsewhere_keeps_its_namespace_and_the_model_reads_back_the_same() {
     let source = with_foreign_r();
     let (doc, _) = read_ok(&source);
-    let shapes = |d: &diacraft_doc::Document| d.pages.iter().next().unwrap().shapes.clone();
-    let foreign = |d: &diacraft_doc::Document, at: usize| shapes(d).get(at).unwrap().foreign.clone().unwrap();
+    let shapes = |d: &rdrawcraft_doc::Document| d.pages.iter().next().unwrap().shapes.clone();
+    let foreign = |d: &rdrawcraft_doc::Document, at: usize| shapes(d).get(at).unwrap().foreign.clone().unwrap();
     assert_eq!(foreign(&doc, 0).rel_id, None, "the reader takes no relationship id from the other namespace");
     assert_eq!(foreign(&doc, 1).rel_id.as_deref(), Some("rId1"));
     let written = visit("r bound elsewhere", &source);
@@ -166,7 +166,7 @@ fn a_rel_spelt_under_a_root_that_binds_r_elsewhere_keeps_its_namespace_and_the_m
 
 /// A drawing whose package relationships name `docProps/core.xml`, `app.xml` and `custom.xml` and that holds none of them.
 fn with_absent_properties() -> Vec<u8> {
-    use diacraft_testkit::package::{CT_DRAWING, CT_PAGE, CT_PAGES, NS_2012, NS_R, OD, PK, Pkg, VIS};
+    use rdrawcraft_testkit::package::{CT_DRAWING, CT_PAGE, CT_PAGES, NS_2012, NS_R, OD, PK, Pkg, VIS};
     let dir = concat!("vi", "sio");
     let document = format!("<?xml version=\"1.0\"?><VisioDocument xmlns=\"{NS_2012}\" xmlns:r=\"{NS_R}\"><DocumentSheet/></VisioDocument>");
     let pages = format!(
@@ -214,7 +214,7 @@ fn a_property_part_the_package_names_and_does_not_hold_is_not_made_by_a_save_of_
 
 /// [`with_absent_properties`] with no row to a property part.
 fn with_absent_properties_unnamed() -> Vec<u8> {
-    use diacraft_testkit::package::{CT_DRAWING, CT_PAGE, CT_PAGES, NS_2012, NS_R, Pkg, VIS};
+    use rdrawcraft_testkit::package::{CT_DRAWING, CT_PAGE, CT_PAGES, NS_2012, NS_R, Pkg, VIS};
     let dir = concat!("vi", "sio");
     let document = format!("<?xml version=\"1.0\"?><VisioDocument xmlns=\"{NS_2012}\" xmlns:r=\"{NS_R}\"><DocumentSheet/></VisioDocument>");
     let pages = format!(
@@ -236,8 +236,8 @@ fn with_absent_properties_unnamed() -> Vec<u8> {
 // ------------------------------------------------------------------------------------------------------------ F4 and F7: not content, pinned
 
 /// A handmade drawing of one page with the shape `shape`, the `extra` parts and rows added by `more`.
-fn handmade(shape: &str, more: impl FnOnce(diacraft_testkit::package::Pkg) -> diacraft_testkit::package::Pkg) -> Vec<u8> {
-    use diacraft_testkit::package::{CT_DRAWING, CT_PAGE, CT_PAGES, NS_2012, NS_R, Pkg, VIS};
+fn handmade(shape: &str, more: impl FnOnce(rdrawcraft_testkit::package::Pkg) -> rdrawcraft_testkit::package::Pkg) -> Vec<u8> {
+    use rdrawcraft_testkit::package::{CT_DRAWING, CT_PAGE, CT_PAGES, NS_2012, NS_R, Pkg, VIS};
     let dir = concat!("vi", "sio");
     let document = format!("<?xml version=\"1.0\"?><VisioDocument xmlns=\"{NS_2012}\" xmlns:r=\"{NS_R}\"><DocumentSheet/></VisioDocument>");
     let pages = format!(
@@ -259,14 +259,14 @@ fn handmade(shape: &str, more: impl FnOnce(diacraft_testkit::package::Pkg) -> di
 const BOX: &str = r#"<Shape ID="1"><Cell N="PinX" V="1"/></Shape>"#;
 
 /// The differences of a visit (the package read and written from the model with its bookkeeping kept), as (part, path, kind).
-fn visit_differences(source: &[u8]) -> Vec<(String, String, diacraft_container::canon::Found)> {
+fn visit_differences(source: &[u8]) -> Vec<(String, String, rdrawcraft_container::canon::Found)> {
     diff(source, &visit_written(source)).shown.into_iter().map(|d| (d.part, d.path, d.found)).collect()
 }
 
 /// The package a visit writes.
 fn visit_written(source: &[u8]) -> Vec<u8> {
     let (doc, report) = read_ok(source);
-    let variant = report.variant.unwrap_or(diacraft_vsdx::Variant { kind: diacraft_vsdx::Kind::Drawing, macro_enabled: false });
+    let variant = report.variant.unwrap_or(rdrawcraft_vsdx::Variant { kind: rdrawcraft_vsdx::Kind::Drawing, macro_enabled: false });
     crate::model_writer::model_write_as(&doc, true, variant).bytes
 }
 
@@ -275,12 +275,12 @@ fn a_property_part_typed_as_the_drawing_is_written_with_its_own_type_and_is_the_
     // Not content (makes it so for the check): the part's role is its relationship's, which the reader reads it by; the type the writer gives a
     // part it makes from fields is the type of what it is, and a file with two parts typed as the drawing names two main parts. The type is rewritten, and the check
     // sees no difference.
-    use diacraft_testkit::package::{CT_DRAWING, OD};
+    use rdrawcraft_testkit::package::{CT_DRAWING, OD};
     let app = r#"<?xml version="1.0"?><Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties"><Company>C</Company></Properties>"#;
     let source =
         handmade(BOX, |p| p.part("/docProps/app.xml", CT_DRAWING, app).rel("/", "rId2", &format!("{OD}extended-properties"), "docProps/app.xml"));
     let written = visit_written(&source);
-    let package = diacraft_opc::Package::read(&written, &diacraft_opc::Limits::default()).unwrap();
+    let package = rdrawcraft_opc::Package::read(&written, &rdrawcraft_opc::Limits::default()).unwrap();
     assert_eq!(
         package.content_type("/docProps/app.xml"),
         Some("application/vnd.openxmlformats-officedocument.extended-properties+xml"),
@@ -298,7 +298,7 @@ fn a_part_with_no_content_type_is_given_one_and_its_bytes_are_kept_and_is_the_sa
     // without one is given one. Its bytes are the same, and the check sees no difference.
     let source = handmade(BOX, |p| p.part_without_override("/extra/thing.dat", b"0123"));
     let written = visit_written(&source);
-    let package = diacraft_opc::Package::read(&written, &diacraft_opc::Limits::default()).unwrap();
+    let package = rdrawcraft_opc::Package::read(&written, &rdrawcraft_opc::Limits::default()).unwrap();
     assert!(package.content_type("/extra/thing.dat").is_some(), "a row is added");
     assert_eq!(package.part("/extra/thing.dat"), Some(&b"0123"[..]));
     let found = visit_differences(&source);
@@ -319,7 +319,7 @@ fn a_row_with_no_ix_is_written_with_the_ix_it_reads_as_and_reads_back_the_same()
     let page = text_of(&written, concat!("/vi", "sio", "/pages/page1.xml"));
     assert_eq!(page.matches("IX=\"").count(), 3, "the section's and the two rows': {page}");
     let (back, _) = read_ok(&written);
-    let rows = |d: &diacraft_doc::Document| -> Vec<Option<u32>> {
+    let rows = |d: &rdrawcraft_doc::Document| -> Vec<Option<u32>> {
         let shape = d.pages.iter().next().unwrap().shapes.iter().next().unwrap().clone();
         shape.sheet.sections.iter().flat_map(|s| s.rows.iter().map(|r| r.ix).collect::<Vec<_>>()).collect()
     };
@@ -335,7 +335,7 @@ fn a_page_whose_shapes_use_a_master_and_that_has_no_row_to_it_is_given_one_by_ev
     // the part of each master its shapes use, which says what the shapes' `Master` says already; the writer makes a missing one, also in a save of the drawing as it
     // was read, so that a master the writer names anew is reached. Pinned: the writer makes the page's relationships part with the one row, and the check sees no
     // difference.
-    use diacraft_testkit::package::MasterSpec;
+    use rdrawcraft_testkit::package::MasterSpec;
     let master_shape = r#"<Shape ID="5" Type="Shape"><Cell N="Width" V="1"/></Shape>"#;
     let instance = r#"<Shape ID="1" Master="2" Type="Shape"><Cell N="PinX" V="1"/></Shape>"#;
     let source = VsdxBuilder::new().master(MasterSpec::new(2, "Box").shapes(master_shape)).page(PageSpec::new(1, "P").shapes(instance)).build();

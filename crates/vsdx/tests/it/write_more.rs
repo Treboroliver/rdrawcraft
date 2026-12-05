@@ -4,11 +4,11 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use diacraft_doc::{CellAddr, CellEdit, Document, Owner, ShapeRef, SheetRef, Value, WriteOrigin};
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
-use diacraft_testkit::package::{Namespace, PageSpec, Pkg, VsdxBuilder, cell, shape};
-use diacraft_vsdx::{OriginalBytes, WriteError, WriteOptions, Written, read, write_with};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, Owner, ShapeRef, SheetRef, Value, WriteOrigin};
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_testkit::package::{Namespace, PageSpec, Pkg, VsdxBuilder, cell, shape};
+use rdrawcraft_vsdx::{OriginalBytes, WriteError, WriteOptions, Written, read, write_with};
 use proptest::prelude::*;
 
 use crate::read_ok;
@@ -27,7 +27,7 @@ fn set(doc: &mut Document, page: u32, at: u32, name: &str, value: &str) {
     doc.write_cell(&sheet, &CellAddr::direct(name), CellEdit::Value(Value::from_text(value)), WriteOrigin::Drawing).unwrap();
 }
 
-fn new_shape(id: u32) -> Arc<diacraft_doc::Shape> {
+fn new_shape(id: u32) -> Arc<rdrawcraft_doc::Shape> {
     DocBuilder::new()
         .page(1, PageBuilder::new().shape(ShapeBuilder::new(id).cell("PinX", "1").text("t")))
         .build()
@@ -40,7 +40,7 @@ fn new_shape(id: u32) -> Arc<diacraft_doc::Shape> {
         .clone()
 }
 
-fn push_shape(doc: &mut Document, page: usize, shape: Arc<diacraft_doc::Shape>) {
+fn push_shape(doc: &mut Document, page: usize, shape: Arc<rdrawcraft_doc::Shape>) {
     let mut p = (**doc.pages.get(page).unwrap()).clone();
     p.shapes.push(shape);
     doc.pages.set(page, Arc::new(p)).unwrap();
@@ -68,7 +68,7 @@ fn a_prefixed_part_with_a_byte_order_mark_and_the_older_namespace_is_patched_in_
     // part says outside its root (the declaration, the comment after it) is copied as it was.
     assert!(out.contains("\n</v:Shapes>"), "the white space around the shapes is the original's: {out:?}");
     // It reads back, in the same namespace, with the new shape.
-    let (back, report) = read(&written.bytes, &diacraft_vsdx::Limits::default()).unwrap();
+    let (back, report) = read(&written.bytes, &rdrawcraft_vsdx::Limits::default()).unwrap();
     assert_eq!(back.pages.get(0).unwrap().shapes.len(), 2);
     assert_eq!(report.namespaces.core_2011, 4, "{:?}", report.namespaces);
     assert!(report.warnings.is_empty(), "{:?}", report.warnings);
@@ -76,7 +76,7 @@ fn a_prefixed_part_with_a_byte_order_mark_and_the_older_namespace_is_patched_in_
 
 #[test]
 fn two_pages_that_share_a_part_cannot_be_edited_in_one() {
-    use diacraft_testkit::package::{CT_DRAWING, CT_PAGE, CT_PAGES, NS_2012, NS_R, VIS};
+    use rdrawcraft_testkit::package::{CT_DRAWING, CT_PAGE, CT_PAGES, NS_2012, NS_R, VIS};
     // Two rows of the pages index with relationships to one part, built by hand.
     let root = |name: &str, inner: &str| format!("<{name} xmlns=\"{NS_2012}\" xmlns:r=\"{NS_R}\" xml:space=\"preserve\">{inner}</{name}>");
     let pages = root("Pages", "<Page ID=\"1\" Name=\"A\"><Rel r:id=\"rId1\"/></Page><Page ID=\"2\" Name=\"B\"><Rel r:id=\"rId2\"/></Page>");
@@ -162,7 +162,7 @@ fn a_shape_with_thousands_of_cells_and_a_section_of_thousands_of_rows_round_trip
         s = s.cell(&format!("User.Cell{i:05}"), &i.to_string());
     }
     for i in 0..20_000u32 {
-        s = s.row_cell("Geometry", Some(0), diacraft_doc::RowKey::Ix(i + 1), "X", &i.to_string());
+        s = s.row_cell("Geometry", Some(0), rdrawcraft_doc::RowKey::Ix(i + 1), "X", &i.to_string());
     }
     let doc = DocBuilder::new().page(1, PageBuilder::new().shape(s)).build();
     let written = write_with(&doc, None, &WriteOptions::default()).unwrap_or_else(|e| panic!("{e}"));
@@ -170,7 +170,7 @@ fn a_shape_with_thousands_of_cells_and_a_section_of_thousands_of_rows_round_trip
     // Edit one row in the middle: patched through the row table, not a scan of 20,000.
     let mut edited = written.document.clone();
     let sheet = SheetRef::Shape(ShapeRef::top(Owner::Page(1), 0));
-    let addr = CellAddr::in_row("Geometry", Some(0), diacraft_doc::RowKey::Ix(10_000), "X");
+    let addr = CellAddr::in_row("Geometry", Some(0), rdrawcraft_doc::RowKey::Ix(10_000), "X");
     edited.write_cell(&sheet, &addr, CellEdit::Value(Value::from_text("-5")), WriteOrigin::Drawing).unwrap();
     let again = save(&edited, &written.bytes, &written.document);
     assert_eq!(part(&again.bytes, "/visio/pages/page1.xml").matches("V=\"-5\"").count(), 1);

@@ -1,11 +1,11 @@
-//! Callouts **saved and opened again in the three formats** (`.diacraft`, VSDX and `.odg`): from a new drawing (the model writers) and from a drawing read from a file and edited, saved in its
+//! Callouts **saved and opened again in the three formats** (`.rdrawcraft`, VSDX and `.odg`): from a new drawing (the model writers) and from a drawing read from a file and edited, saved in its
 //! own format (the splice). A callout is a shape whose ties are its `Relationships` cell and the target's, and whose leader is formulas of its `Scratch` row, so what must come back is the ties, the end of
 //! the leader, the figure's formulas, and the behaviour: a target moved after the reopen takes its callout along and the end of the leader with it.
 
 use std::sync::Arc;
 
-use diacraft_doc::{SectionKey, Shape};
-use diacraft_engine::Session;
+use rdrawcraft_doc::{SectionKey, Shape};
+use rdrawcraft_engine::Session;
 use serde_json::{Value as Json, json};
 
 use crate::odg_build::Dir;
@@ -68,7 +68,7 @@ fn state(s: &mut Session) -> Json {
         out.push(json!({
             "id": shape.id,
             "info": info,
-            "text": diacraft_engine::draw::text_view(s.document().unwrap(), page, shape.id).map(|t| t.chars),
+            "text": rdrawcraft_engine::draw::text_view(s.document().unwrap(), page, shape.id).map(|t| t.chars),
             "relationships": shape.sheet.cell("Relationships").and_then(|c| c.formula.text().map(str::to_owned)),
             "scratch": if is_callout { formulas("Scratch") } else { Vec::new() },
             "geometry": if is_callout { formulas("Geometry") } else { Vec::new() },
@@ -93,9 +93,9 @@ fn target_and_callout(s: &mut Session) -> (u32, u32) {
 fn pin(s: &Session, id: u32) -> (f64, f64) {
     let d = s.document().unwrap();
     let found = |name: &str| {
-        let res = diacraft_doc::Resolver::new(d);
-        let at = d.find_shape(diacraft_doc::Owner::Page(page_id(s)), id).unwrap();
-        res.resolve(&diacraft_doc::SheetRef::Shape(at), &diacraft_doc::CellAddr::direct(name))
+        let res = rdrawcraft_doc::Resolver::new(d);
+        let at = d.find_shape(rdrawcraft_doc::Owner::Page(page_id(s)), id).unwrap();
+        res.resolve(&rdrawcraft_doc::SheetRef::Shape(at), &rdrawcraft_doc::CellAddr::direct(name))
             .and_then(|f| f.value.cell.and_then(|c| c.value.as_ref()).and_then(|v| v.number()))
             .unwrap()
     };
@@ -122,7 +122,7 @@ fn assert_follows(ext: &str, s: &mut Session) {
 
 #[test]
 fn callouts_come_back_from_a_new_drawing_saved_in_each_format() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let mut s = made();
         let want = state(&mut s);
         assert_eq!(want.as_array().unwrap().len(), 4, "the rectangle and its two callouts and the free one");
@@ -143,7 +143,7 @@ fn callouts_come_back_from_a_new_drawing_saved_in_each_format() {
 
 #[test]
 fn a_drawing_read_from_a_file_and_given_callouts_keeps_them_in_its_own_format() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let mut plain = blank_session();
         run(&mut plain, "shape.drop", json!({"master": "rectangle", "page": 1, "x": 3.0, "y": 3.0}));
         run(&mut plain, "shape.drop", json!({"master": "ellipse", "page": 1, "x": 6.0, "y": 3.0}));
@@ -188,7 +188,7 @@ fn a_callout_for_a_shape_an_odg_file_held_is_refused_at_the_save_in_words_and_on
 
 #[test]
 fn a_callout_deleted_or_untied_before_the_save_is_not_named_by_the_file() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let mut s = made();
         let (t, c) = target_and_callout(&mut s);
         run(&mut s, "shape.delete", json!({"ids": [c]}));

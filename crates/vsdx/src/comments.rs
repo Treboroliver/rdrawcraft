@@ -11,14 +11,14 @@
 //!
 //! **Written** by [`root`]: `Comments` in the VSDX namespace, with the `ShowCommentTags` the model holds, then both lists, the comments in `CommentID` order. VSDX's part has no thread,
 //! so a reply is written as a comment on the page and shape of its thread's first comment, with nothing that links the two, as the reference application writes one in a local
-//! file. Which comment answers which stays in DiaCraft's own record (`docs/diacraft-format.md`, the item `comments`), written when [`needs_record`] says so.
+//! file. Which comment answers which stays in RDrawCraft's own record (`docs/rdrawcraft-format.md`, the item `comments`), written when [`needs_record`] says so.
 //!
-//! **Threads on a read** ([`finish_threads`], once DiaCraft's record has been judged). With no record that fits the part, **each page-and-shape anchor is one thread**, the earliest
+//! **Threads on a read** ([`finish_threads`], once RDrawCraft's record has been judged). With no record that fits the part, **each page-and-shape anchor is one thread**, the earliest
 //! `Date` first and the others replies to it, ties in `CommentID` order, as the reference application shows a file (the ruling on the open question Q7). Each thread's
 //! comments are then in the order of their dates, in the places the thread has.
 //!
 //! **Dates** are compared as instants ([`instant`]): a date with a `Z` or an offset says one, and a date with neither (the reference application's) is taken as UTC, as the
-//! digits of DiaCraft's own dates are. A date that says no instant comes after every one that does.
+//! digits of RDrawCraft's own dates are. A date that says no instant comes after every one that does.
 //!
 //! **Never crash.** The tree is held in the pool and its items are charged before a comment is made; the count of authors and comments is checked against the caps before the list
 //! is built, and the text of each against the caps of the model ([`Comments::from_parts`] checks them all again).
@@ -26,11 +26,11 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Comment, CommentAuthor, Comments, Document, MAX_COMMENT_AUTHORS, MAX_COMMENT_TEXT_BYTES, MAX_COMMENTS, MAX_COMMENTS_TEXT_BYTES, RawAttrs,
 };
-use diacraft_opc::xml::{El, Node};
-use diacraft_sheetxml::price::{arc_str, raw_attr_bytes};
+use rdrawcraft_opc::xml::{El, Node};
+use rdrawcraft_sheetxml::price::{arc_str, raw_attr_bytes};
 use jiff::Timestamp;
 use jiff::civil::DateTime;
 use jiff::tz::Offset;
@@ -95,7 +95,7 @@ fn anchor_links(comments: &Comments) -> Vec<(u32, u32)> {
     links
 }
 
-/// The threads of comments just read, once DiaCraft's record has been judged: with no record, each anchor is a thread; then each thread is in the order of its dates (see the module).
+/// The threads of comments just read, once RDrawCraft's record has been judged: with no record, each anchor is a thread; then each thread is in the order of its dates (see the module).
 pub(crate) fn finish_threads(comments: &mut Comments) {
     if !comments.threads_recorded {
         let links = anchor_links(comments);
@@ -104,7 +104,7 @@ pub(crate) fn finish_threads(comments: &mut Comments) {
     comments.order_threads(date_order);
 }
 
-/// Whether a save writes DiaCraft's record of the threads: when the threads are DiaCraft's own ([`Comments::threads_recorded`]), or when the comments part alone would be read as other
+/// Whether a save writes RDrawCraft's record of the threads: when the threads are RDrawCraft's own ([`Comments::threads_recorded`]), or when the comments part alone would be read as other
 /// threads than the drawing's (two threads on one anchor, a thread whose first comment is not its earliest). Threads read from the anchors alone, and still what the anchors say,
 /// are another program's and need none.
 pub(crate) fn needs_record(comments: &Comments) -> bool {
@@ -306,11 +306,11 @@ impl<'p> Reader<'p> {
     /// The comments part, found by the document's relationships of the type `comments`, into [`Document::comments`]: see the module documentation. **A relationship of the type leads wherever a
     /// file says**, so the first [`MAX_CANDIDATES`] of them (their targets once each) are tried in order, and the first whose part is a `Comments` of the format's namespace the model can hold is
     /// the comments part. A part the model cannot hold exactly stays a part held as bytes.
-    pub(crate) fn read_comments(&mut self, doc_rels: &diacraft_opc::Rels, doc: &mut Document) -> Result<(), VsdxError> {
+    pub(crate) fn read_comments(&mut self, doc_rels: &rdrawcraft_opc::Rels, doc: &mut Document) -> Result<(), VsdxError> {
         let ty = comments_type();
         let mut tried: Vec<String> = Vec::new();
         for target in doc_rels.items.iter().filter(|r| r.ty == ty).filter_map(|r| r.target.as_ref()) {
-            let key = diacraft_opc::name::fold(target);
+            let key = rdrawcraft_opc::name::fold(target);
             if tried.contains(&key) {
                 continue;
             }

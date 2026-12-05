@@ -22,7 +22,7 @@ use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::Arc;
 
-use diacraft_doc::{Cells, Row, Section, ShapeList, Sheet};
+use rdrawcraft_doc::{Cells, Row, Section, ShapeList, Sheet};
 
 use super::share::BUCKET_MAX;
 
@@ -169,7 +169,7 @@ fn hash_cells(cells: &Cells, h: &mut DefaultHasher) {
     for (name, cell) in cells {
         name.as_str().hash(h);
         cell.formula.text().hash(h);
-        cell.value.as_ref().map(diacraft_doc::Value::text).hash(h);
+        cell.value.as_ref().map(rdrawcraft_doc::Value::text).hash(h);
         cell.unit.as_deref().hash(h);
         cell.error.as_deref().hash(h);
         cell.extra.is_some().hash(h);
@@ -210,7 +210,7 @@ pub(crate) fn sheet_key(s: &Sheet, sections: &[usize]) -> u64 {
 
 #[cfg(test)]
 mod tests {
-    use diacraft_doc::{Cell, Value};
+    use rdrawcraft_doc::{Cell, Value};
 
     use super::*;
 
@@ -267,7 +267,7 @@ mod tests {
         let mut raw = Sheet::default();
         raw.raw.push("UniqueID", "{1}");
         let mut kept = Sheet::default();
-        kept.passthrough.push(0, diacraft_doc::RawNode::Text(Arc::from("a node of a newer build")));
+        kept.passthrough.push(0, rdrawcraft_doc::RawNode::Text(Arc::from("a node of a newer build")));
         let none: &[usize] = &[];
         assert!(equal_sheets(&plain, none, &Sheet::default(), none), "equal in everything");
         assert!(!equal_sheets(&plain, none, &raw, none), "a raw attribute tells them apart");

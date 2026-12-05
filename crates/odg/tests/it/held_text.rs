@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, RawNode, RowKey, SectionKey, Shape, TextGroup, TextPart, stamp_text_group, stamp_text_row};
+use rdrawcraft_doc::{Document, RawNode, RowKey, SectionKey, Shape, TextGroup, TextPart, stamp_text_group, stamp_text_row};
 
 use crate::drawing::Drawing;
 use crate::write_core::{open, part, real, shape_mut};
@@ -44,9 +44,9 @@ fn a_paragraph_and_a_run_hold_the_style_they_named() {
     assert!(p1.style.stamp.is_some() && p1.characters.is_some() && p0.characters != p1.characters, "a stamp of each paragraph's characters");
     // The paragraph's `Paragraph` row, and the stamps R22 gives its held values: HorzAlign (with Flags) for the alignment, SpLine for the line spacing.
     let rows = shape.sheet.section(&SectionKey::new("Paragraph", None)).expect("Paragraph rows");
-    let empty = diacraft_doc::Row::default();
+    let empty = rdrawcraft_doc::Row::default();
     let row = |ix: u32| rows.row(&RowKey::Ix(ix)).map_or(&empty, |r| &**r);
-    let stamps: Vec<(TextGroup, Option<diacraft_doc::Stamp>)> = p0.style.held.iter().map(|h| (h.group, h.stamp)).collect();
+    let stamps: Vec<(TextGroup, Option<rdrawcraft_doc::Stamp>)> = p0.style.held.iter().map(|h| (h.group, h.stamp)).collect();
     assert_eq!(stamps.iter().map(|(g, _)| *g).collect::<Vec<_>>(), [TextGroup::HorzAlign, TextGroup::SpLine]);
     let held_row = row(0);
     for held in &p0.style.held {
@@ -131,7 +131,7 @@ fn a_text_with_a_bookmark_is_retyped_by_the_splice_writer() {
             *p = TextPart::Chars(Arc::from(c.replacen("second", "2nd", 1)));
         }
     }
-    shape.text = Some(Arc::new(diacraft_doc::Text { parts, ext: text.ext.clone() }));
+    shape.text = Some(Arc::new(rdrawcraft_doc::Text { parts, ext: text.ext.clone() }));
     let saved = real(&doc, &o.bytes, &o.index).unwrap_or_else(|e| panic!("not saved: {e}"));
     assert!(saved.edited);
     let content = part(&saved.bytes, "content.xml");

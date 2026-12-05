@@ -1,9 +1,9 @@
-//! An underline that a rectangle's automatic style states with a width or a colour beside it, through the engine: an `.odg` is opened, Save As `.diacraft`, a new session opens
+//! An underline that a rectangle's automatic style states with a width or a colour beside it, through the engine: an `.odg` is opened, Save As `.rdrawcraft`, a new session opens
 //! that file, Save As `.odg`. The style the shape selects states the same properties again, the model holds the underline, and a visit of what came back is the same bytes (clock
 //! pinned). The other attributes of a style that the cells only approximate (a line-through's and an overline's, a least line height) take the same route.
 
-use diacraft_container::xml::El;
-use diacraft_doc::{CellAddr, Document, Owner, Resolver, RowKey, ShapeRef, SheetRef};
+use rdrawcraft_container::xml::El;
+use rdrawcraft_doc::{CellAddr, Document, Owner, Resolver, RowKey, ShapeRef, SheetRef};
 use serde_json::json;
 
 use crate::native_common::{Dir, opened, pinned};
@@ -82,7 +82,7 @@ fn all_elements<'a>(el: &'a El, out: &mut Vec<&'a El>) {
 
 /// The attributes of the `element` of the style that the written shape selects (its own graphic style, or its paragraph's), by standard attributes alone, in name order.
 fn selected(odg: &[u8], case: Case) -> Vec<(String, String)> {
-    let content = diacraft_container::xml::parse(part_of(odg, "content.xml").as_bytes()).unwrap();
+    let content = rdrawcraft_container::xml::parse(part_of(odg, "content.xml").as_bytes()).unwrap();
     let mut elements = Vec::new();
     all_elements(&content, &mut elements);
     let shape = elements.iter().find(|e| e.attr("draw:name") == Some("Lined")).expect("the shape is written");
@@ -112,19 +112,19 @@ fn underlined(doc: &Document) -> bool {
 
 /// What the content check says differs between `a` and `b` in the drawing's two parts.
 fn differs(a: &[u8], b: &[u8]) -> Vec<String> {
-    let diff = diacraft_odg::compare_content(a, b, &diacraft_odg::Limits::default()).unwrap();
+    let diff = rdrawcraft_odg::compare_content(a, b, &rdrawcraft_odg::Limits::default()).unwrap();
     diff.shown.iter().filter(|d| DRAWING_PARTS.contains(&d.part.as_str())).map(|d| format!("{} {} {:?}", d.part, d.path, d.found)).collect()
 }
 
-/// Opens `file`, saves it in DiaCraft's own format, opens that in a new session and saves it as `.odg`.
+/// Opens `file`, saves it in RDrawCraft's own format, opens that in a new session and saves it as `.odg`.
 fn visit(file: &[u8], case: Case) -> Vec<u8> {
     let dir = Dir::new();
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.write("u.odg", file) }));
     assert_eq!(underlined(s.document().unwrap()), case.underlined, "opened");
-    run(&mut s, "file.save_as", json!({ "path": dir.path("u.diacraft") }));
-    let mut t = opened(&dir.path("u.diacraft"));
-    assert_eq!(underlined(t.document().unwrap()), case.underlined, "opened from DiaCraft's own format");
+    run(&mut s, "file.save_as", json!({ "path": dir.path("u.rdrawcraft") }));
+    let mut t = opened(&dir.path("u.rdrawcraft"));
+    assert_eq!(underlined(t.document().unwrap()), case.underlined, "opened from RDrawCraft's own format");
     run(&mut t, "file.save_as", json!({ "path": dir.path("w.odg") }));
     dir.read("w.odg")
 }
@@ -134,7 +134,7 @@ fn through_both_visits(case: Case) {
     let mut wanted: Vec<(String, String)> = case.attributes.iter().map(|(n, v)| ((*n).to_owned(), (*v).to_owned())).collect();
     wanted.sort();
     let file = source(case);
-    // A shape with no characters carries its text rows in DiaCraft's data on the graphic properties: the one difference such a rectangle has.
+    // A shape with no characters carries its text rows in RDrawCraft's data on the graphic properties: the one difference such a rectangle has.
     let carried: &[&str] = if case.text.is_empty() { &CARRIED } else { &[] };
     let written = visit(&file, case);
     assert_eq!(selected(&written, case), wanted, "{}", part_of(&written, "content.xml"));

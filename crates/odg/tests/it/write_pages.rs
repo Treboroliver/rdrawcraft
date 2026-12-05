@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Value};
-use diacraft_odg::{OriginalPackage, WriteError, WriteOptions, WriteWork, write_counted};
+use rdrawcraft_doc::{Document, Value};
+use rdrawcraft_odg::{OriginalPackage, WriteError, WriteOptions, WriteWork, write_counted};
 
 use crate::drawing::{Drawing, cm};
 use crate::write_core::{Saver, compare, custom, open, open_bytes, part, real};
@@ -205,10 +205,10 @@ fn the_name_of_a_copied_master_page_costs_steps_that_follow_the_names_in_use_and
         for page in 0..s - 1 {
             set_page_cell(&mut o.doc, page, "PageHeight", cm(42.0));
         }
-        let mut work = diacraft_odg::WriteWork::default();
-        let options = diacraft_odg::WriteOptions::default();
+        let mut work = rdrawcraft_odg::WriteWork::default();
+        let options = rdrawcraft_odg::WriteOptions::default();
         let saved =
-            diacraft_odg::write_counted(&o.doc, Some(&diacraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }), &options, &mut work)
+            rdrawcraft_odg::write_counted(&o.doc, Some(&rdrawcraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }), &options, &mut work)
                 .unwrap_or_else(|e| panic!("the save of {s} splits was refused: {} ({e})", e.class()));
         let styles = part(&saved.bytes, "styles.xml");
         // The first free number above the k in use, and each copy a number apart.
@@ -240,11 +240,11 @@ fn the_walks_of_master_page_names_stop_at_the_step_cap() {
         }
         let mut o = open(&d.page("").page(""));
         set_page_cell(&mut o.doc, 0, "PageHeight", cm(42.0));
-        let mut work = diacraft_odg::WriteWork::default();
+        let mut work = rdrawcraft_odg::WriteWork::default();
         let options =
-            diacraft_odg::WriteOptions { limits: diacraft_odg::Limits { max_write_steps: cap, ..Default::default() }, ..Default::default() };
+            rdrawcraft_odg::WriteOptions { limits: rdrawcraft_odg::Limits { max_write_steps: cap, ..Default::default() }, ..Default::default() };
         let refused =
-            diacraft_odg::write_counted(&o.doc, Some(&diacraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }), &options, &mut work)
+            rdrawcraft_odg::write_counted(&o.doc, Some(&rdrawcraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }), &options, &mut work)
                 .err()
                 .map(|e| e.class());
         assert_eq!(refused, Some("write_limit"), "k={k} cap={cap}");
@@ -269,11 +269,11 @@ fn the_walks_of_master_page_names_stop_at_the_step_cap() {
         set_page_cell(&mut o.doc, page, "PageHeight", cm(42.0));
     }
     let run = |cap: u64| {
-        let mut work = diacraft_odg::WriteWork::default();
+        let mut work = rdrawcraft_odg::WriteWork::default();
         let options =
-            diacraft_odg::WriteOptions { limits: diacraft_odg::Limits { max_write_steps: cap, ..Default::default() }, ..Default::default() };
+            rdrawcraft_odg::WriteOptions { limits: rdrawcraft_odg::Limits { max_write_steps: cap, ..Default::default() }, ..Default::default() };
         let saved =
-            diacraft_odg::write_counted(&o.doc, Some(&diacraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }), &options, &mut work);
+            rdrawcraft_odg::write_counted(&o.doc, Some(&rdrawcraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }), &options, &mut work);
         (saved.err().map(|e| e.class()), work)
     };
     let (done, whole) = run(u64::MAX);
@@ -298,11 +298,11 @@ fn each_split_of_a_master_page_costs_the_same_steps() {
         for page in 0..pages - 1 {
             set_page_cell(&mut o.doc, page, "PageHeight", cm(42.0));
         }
-        let mut work = diacraft_odg::WriteWork::default();
-        diacraft_odg::write_counted(
+        let mut work = rdrawcraft_odg::WriteWork::default();
+        rdrawcraft_odg::write_counted(
             &o.doc,
-            Some(&diacraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }),
-            &diacraft_odg::WriteOptions::default(),
+            Some(&rdrawcraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }),
+            &rdrawcraft_odg::WriteOptions::default(),
             &mut work,
         )
         .unwrap();

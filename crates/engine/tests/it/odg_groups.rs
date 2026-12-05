@@ -1,9 +1,9 @@
 //! Groups saved to an `.odg` through the commands. `shape.group` of new shapes is written as a `draw:g` and reads back as the session has it; a group of the file
 //! is moved and deleted; and what is not written (a shape of the file put into a group, a group taken apart) is refused in words, with nothing written.
 
-use diacraft_doc::Document;
-use diacraft_engine::{EngineError, Session};
-use diacraft_render::{Renderer, View};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_render::{Renderer, View};
 use serde_json::{Value, json};
 
 use crate::odg_build::{Dir, id_of, open_drawing};
@@ -15,7 +15,7 @@ fn drawn(doc: &Document) -> (u32, u32, Vec<u8>) {
     let page = doc.pages.get(0).unwrap().id;
     let view = View::fit_page(doc, page, 50.0).unwrap();
     let mut renderer = Renderer::new();
-    renderer.set_paper(Some(diacraft_color::Rgba::WHITE));
+    renderer.set_paper(Some(rdrawcraft_color::Rgba::WHITE));
     let frame = renderer.render(doc, page, &view);
     assert!(frame.skipped.is_empty(), "everything was drawn: {:?}", frame.skipped);
     (frame.width, frame.height, frame.rgba_premul)
@@ -40,9 +40,9 @@ fn assert_draws_alike(made: &Document, read: &Document, what: &str) {
 /// The shapes of the first page by name, in drawing order, groups and members in the pre-order of the file: `Name/Name` for a member.
 fn tree(doc: &Document) -> Vec<String> {
     let mut out = Vec::new();
-    let mut stack: Vec<(String, &diacraft_doc::ShapeList)> = vec![(String::new(), &doc.pages.get(0).unwrap().shapes)];
+    let mut stack: Vec<(String, &rdrawcraft_doc::ShapeList)> = vec![(String::new(), &doc.pages.get(0).unwrap().shapes)];
     // A walk by hand, last first: the members of a group before the shapes after it.
-    let mut pending: Vec<(String, &std::sync::Arc<diacraft_doc::Shape>)> = Vec::new();
+    let mut pending: Vec<(String, &std::sync::Arc<rdrawcraft_doc::Shape>)> = Vec::new();
     while let Some((prefix, list)) = stack.pop() {
         pending.extend(list.iter().rev().map(|s| (prefix.clone(), s)));
         while let Some((prefix, shape)) = pending.pop() {
@@ -192,7 +192,7 @@ fn the_text_of_a_group_is_refused_in_words_and_never_dropped() {
 
 /// The review: a group of the file turned 30 degrees saved with no word (the members were written turned and the reread group had an angle of 0, so
 /// the turn the session holds as the group's was gone), and a new group that is turned or flipped was refused with words that said "a later task". Keep the
-/// group's own angle and flips in DiaCraft's document file and write the members turned, which is not written yet: a turn or a flip of a group, new or of the file, is
+/// group's own angle and flips in RDrawCraft's document file and write the members turned, which is not written yet: a turn or a flip of a group, new or of the file, is
 /// **refused in words**, with nothing written and the undo as the way out; the members turned or flipped one by one save.
 #[test]
 fn a_turned_or_flipped_group_is_refused_in_words_new_or_of_the_file() {

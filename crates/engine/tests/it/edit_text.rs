@@ -9,12 +9,12 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_doc::{CellAddr, Document, Lookup, Owner, RowKey, TextPart};
-use diacraft_engine::draw::{MAX_TEXT_CHARS, set_text, set_text_range, text_view};
-use diacraft_engine::{EngineError, Session};
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape};
+use rdrawcraft_doc::{CellAddr, Document, Lookup, Owner, RowKey, TextPart};
+use rdrawcraft_engine::draw::{MAX_TEXT_CHARS, set_text, set_text_range, text_view};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape};
 use serde_json::json;
 
 use crate::{bad_params_msg, blank_session, check_session, run, snapshot};
@@ -215,7 +215,7 @@ struct Scratch(PathBuf);
 impl Scratch {
     fn new(bytes: &[u8]) -> Scratch {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let path = std::env::temp_dir().join(format!("diacraft-engine-text-{}-{}.vsdx", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let path = std::env::temp_dir().join(format!("rdrawcraft-engine-text-{}-{}.vsdx", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::write(&path, bytes).unwrap();
         Scratch(path)
     }

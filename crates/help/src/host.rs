@@ -1,14 +1,14 @@
-// The values of the host app, and nothing else: the one place that says what is DiaCraft's in this crate, so that the crate can move to
+// The values of the host app, and nothing else: the one place that says what is RDrawCraft's in this crate, so that the crate can move to
 // craft-libs as `craft-help` with no change to its logic. A host changes this file and no other.
 //
 // This file is plain items and `//` comments, and no `use`, because `build.rs` includes it too (a build script cannot use the crate it builds), so the help tree's place is written once.
 
 /// The sites a help link may open, written with no trailing slash: the website, the web app and the public repository. A link is allowed when it is one of these
 /// exactly, or one of these followed by `/`, `?` or `#` (`url::allowed`). A host name that only ends with one of them, a user name in front of it and a port after it are not.
-pub const WEB_PREFIXES: [&str; 3] = ["https://diacraft.dev", "https://diacraft.app", "https://github.com/intergrado/diacraft"];
+pub const WEB_PREFIXES: [&str; 3] = ["https://diacraft.dev", "https://diacraft.app", "https://github.com/Treboroliver/rdrawcraft"];
 
 /// The repository the feedback address names (`owner/name` on the code host), whose `issues/new` page takes the person's report. Its prefix is the last of [`WEB_PREFIXES`].
-pub const FEEDBACK_REPOSITORY: &str = "intergrado/diacraft";
+pub const FEEDBACK_REPOSITORY: &str = "Treboroliver/rdrawcraft";
 
 /// Where the help tree is, from the root of the repository: the topics, the tips table, the help map, the sections and the list of published ids.
 pub const HELP_TREE: &str = "help";

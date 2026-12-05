@@ -1,4 +1,4 @@
-//! DiaCraft fonts: the font database, the stand-ins for names the machine lacks, what a layout reads from a face (advances,
+//! RDrawCraft fonts: the font database, the stand-ins for names the machine lacks, what a layout reads from a face (advances,
 //! raised and lowered letters, the lines it recommends, outlines) and OpenType shaping.
 //!
 //! **Where faces come from, in the order a name is searched:** faces a caller adds at run time ([`FontDb::add_font_data`]), the

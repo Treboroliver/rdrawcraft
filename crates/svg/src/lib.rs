@@ -1,6 +1,6 @@
-//! DiaCraft SVG export: a page of a document written as an SVG file.
+//! RDrawCraft SVG export: a page of a document written as an SVG file.
 //!
-//! [`export_page`] draws a page through the same walk the window uses (`diacraft_render`), onto a writer that implements the renderer's
+//! [`export_page`] draws a page through the same walk the window uses (`rdrawcraft_render`), onto a writer that implements the renderer's
 //! `Target`, so the file shows what the window shows and the list of what was left out or drawn by a stand-in is the window's too
 //! ([`Exported::skipped`]).
 //!
@@ -21,9 +21,9 @@
 //! **Not in the file:** the grid, rulers, guides and selection, and shapes of a layer that is hidden.
 //!
 //! **Hostile input.** A drawing is as hostile as the file it came from. The walk bounds the shapes, rows, glyphs and time (the export's
-//! limits, `diacraft_render::export::export_limits`), every path is checked against the coordinates a file may hold before it is written, a
+//! limits, `rdrawcraft_render::export::export_limits`), every path is checked against the coordinates a file may hold before it is written, a
 //! path that reaches far past the page is cut to it (straight sides) or left out and counted, and the file is held to
-//! [`diacraft_render::export::MAX_EXPORT_BYTES`].
+//! [`rdrawcraft_render::export::MAX_EXPORT_BYTES`].
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![forbid(unsafe_code)]
 
@@ -31,14 +31,14 @@ mod num;
 mod target;
 mod text;
 
-use diacraft_color::Rgba;
-use diacraft_doc::{Document, SheetRef};
-use diacraft_render::Renderer;
-use diacraft_render::export::{PageLayout, draw_page};
+use rdrawcraft_color::Rgba;
+use rdrawcraft_doc::{Document, SheetRef};
+use rdrawcraft_render::Renderer;
+use rdrawcraft_render::export::{PageLayout, draw_page};
 
 use crate::target::SvgTarget;
 
-pub use diacraft_render::export::{ExportError, Exported, TextMode};
+pub use rdrawcraft_render::export::{ExportError, Exported, TextMode};
 
 /// What [`export_page`] is asked.
 #[derive(Clone, Debug, PartialEq)]
@@ -68,7 +68,7 @@ pub fn export_page(renderer: &mut Renderer, doc: &Document, page: u32, options: 
     let (width, height) = layout.whole();
     let skipped = draw_page(renderer, doc, page, options.paper, &mut target)?;
     // The page's alt text is the file's own title and description; a page with no title leaves the `<title>` to the option.
-    let alt = diacraft_doc::alt_text::read_in(doc, &SheetRef::Page(page));
+    let alt = rdrawcraft_doc::alt_text::read_in(doc, &SheetRef::Page(page));
     let title = if alt.title.has_text() { Some(alt.title.text) } else { options.title.as_deref() };
     let svg = target.finish(title, Some(alt.description.text))?;
     Ok(Exported { bytes: svg.into_bytes(), width, height, skipped })

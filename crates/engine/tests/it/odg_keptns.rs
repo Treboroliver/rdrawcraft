@@ -1,9 +1,9 @@
 //! Kept markup whose prefix the page does not bind, written without a word (concern 1). Each test is the plain visit a person can make (`file.open`, `file.save_as` to
-//! `.diacraft`, then from it to the file's own format, one leg a session), on a drawing built in code from the OASIS ODF standard and XML Namespaces 1.0, **whose prefix is declared below the
+//! `.rdrawcraft`, then from it to the file's own format, one leg a session), on a drawing built in code from the OASIS ODF standard and XML Namespaces 1.0, **whose prefix is declared below the
 //! root** (on the page, the shape, the paragraph, the span or the element itself), where the root of the part binds none of it. The markup must come back bound to the namespace it was read in,
 //! whatever prefix the file writes it with, and the legs must name nothing: a drawing that cannot be written as it was says so in words, and never drops it without one.
 
-use diacraft_container::xml::{El, Node};
+use rdrawcraft_container::xml::{El, Node};
 use serde_json::Value;
 
 use crate::native_common::Dir;
@@ -127,12 +127,12 @@ fn words(said: &Value) -> String {
     said["warnings"].as_array().map(|n| n.iter().filter_map(Value::as_str).collect::<Vec<_>>().join(" | ")).unwrap_or_default()
 }
 
-/// Visits the package `source`: a leg to `.diacraft`, a leg back to an `.odg`.
+/// Visits the package `source`: a leg to `.rdrawcraft`, a leg back to an `.odg`.
 fn visit_bytes(source: &[u8]) -> Visit {
     let dir = Dir::new();
     dir.write("a.odg", source);
-    let first = leg(&dir, "a.odg", "b.diacraft");
-    let second = leg(&dir, "b.diacraft", "c.odg");
+    let first = leg(&dir, "a.odg", "b.rdrawcraft");
+    let second = leg(&dir, "b.rdrawcraft", "c.odg");
     Visit { first, second, written: dir.read("c.odg") }
 }
 
@@ -307,8 +307,8 @@ fn three_visits_in_a_row_keep_the_markup_and_the_bytes() {
     dir.write("v0.odg", &source);
     let mut written: Vec<String> = Vec::new();
     for k in 0..3 {
-        let first = leg(&dir, &format!("v{k}.odg"), &format!("d{k}.diacraft"));
-        let second = leg(&dir, &format!("d{k}.diacraft"), &format!("v{}.odg", k + 1));
+        let first = leg(&dir, &format!("v{k}.odg"), &format!("d{k}.rdrawcraft"));
+        let second = leg(&dir, &format!("d{k}.rdrawcraft"), &format!("v{}.odg", k + 1));
         assert!(named(&first).is_empty() && named(&second).is_empty(), "visit {k}: {first} / {second}");
         written.push(crate::odg_build::part_of(&dir.read(&format!("v{}.odg", k + 1)), "content.xml"));
     }
@@ -357,8 +357,8 @@ fn a_flat_drawing_keeps_markup_whose_prefix_a_container_declares() {
     let flat = flat.replace("<office:drawing>", &format!(r#"<office:drawing xmlns:zz="{ZZ}">"#));
     let dir = Dir::new();
     dir.write("a.fodg", flat.as_bytes());
-    let first = leg(&dir, "a.fodg", "b.diacraft");
-    let second = leg(&dir, "b.diacraft", "c.odg");
+    let first = leg(&dir, "a.fodg", "b.rdrawcraft");
+    let second = leg(&dir, "b.rdrawcraft", "c.odg");
     let content = crate::odg_build::part_of(&dir.read("c.odg"), "content.xml");
     let found = found_in(&parse(&content));
     let shape = named_in(&found, "urn:oasis:names:tc:opendocument:xmlns:drawing:1.0", "rect");
@@ -494,7 +494,7 @@ fn a_geometry_element_that_cannot_be_written_is_said() {
 
 // ---------------------------------------------------------------------------------------------------------------- an earlier version's attribute
 
-const DIA: &str = "urn:app.diacraft:extension";
+const DIA: &str = "urn:app.rdrawcraft:extension";
 const FO: &str = "urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0";
 const DRAW: &str = "urn:oasis:names:tc:opendocument:xmlns:drawing:1.0";
 
@@ -523,7 +523,7 @@ fn visit_old(paragraph: &str, text: &str) -> Visit {
 }
 
 /// **An attribute of ODF 1.0 that the version written has no place for is not written**: `text:enable-numbering` on the paragraph properties of an automatic paragraph style (no attribute of
-/// ODF 1.2 or 1.4 there; the schema of 1.0 takes any). It was written as it stood, and the file failed the schema of the version it says. It rides in DiaCraft's own attribute
+/// ODF 1.2 or 1.4 there; the schema of 1.0 takes any). It was written as it stood, and the file failed the schema of the version it says. It rides in RDrawCraft's own attribute
 /// (`diacraft:older-enable-numbering`) on the same element, as the style sheets' forms of an earlier version ride in the document file, and a read gives the attribute back.
 #[test]
 fn text_enable_numbering_of_odf_1_0_is_left_out_of_the_markup_and_rides_in_the_extension() {
@@ -539,7 +539,7 @@ fn text_enable_numbering_of_odf_1_0_is_left_out_of_the_markup_and_rides_in_the_e
             v.content()
         );
     }
-    assert!(props.iter().any(|p| p.attr(DIA, "older-enable-numbering") == Some("false")), "it rides in DiaCraft's own attribute: {}", v.content());
+    assert!(props.iter().any(|p| p.attr(DIA, "older-enable-numbering") == Some("false")), "it rides in RDrawCraft's own attribute: {}", v.content());
     assert!(props.iter().any(|p| p.attr(FO, "text-align") == Some("center")), "the rest of the style is written: {}", v.content());
     v.assert_silent("an attribute of an earlier version that rides");
     // A read of the file gives the attribute back where it was (the model holds the style as it was read), and writes the same file again.
@@ -547,7 +547,7 @@ fn text_enable_numbering_of_odf_1_0_is_left_out_of_the_markup_and_rides_in_the_e
     let style =
         doc.ext.get().and_then(|d| d.odf.styles.iter().find(|s| &*s.name == "P2" && &*s.family == "auto:paragraph")).expect("the style is kept");
     let held = style.element.children.iter().find_map(|c| match c {
-        diacraft_doc::RawNode::Element(e) if e.name.ends_with("paragraph-properties") => Some(e),
+        rdrawcraft_doc::RawNode::Element(e) if e.name.ends_with("paragraph-properties") => Some(e),
         _ => None,
     });
     assert_eq!(held.and_then(|e| e.attrs.get("text:enable-numbering")), Some("false"), "{style:?}");

@@ -2,9 +2,9 @@
 //!
 //! **Why `cargo tree` besides `cargo metadata`.** `cargo metadata --filter-platform` gives every package's licence, authors, repository and folder, but
 //! its dependency graph is the whole workspace's: features are unified across all members, so it names crates (the OpenGL backend of egui, the PDF reader, the
-//! clipboard) that `cargo build -p diacraft -p diacraft-cli` does not compile. `cargo tree -p diacraft -p diacraft-cli --target T -e normal,no-proc-macro` is
+//! clipboard) that `cargo build -p rdrawcraft -p rdrawcraft-cli` does not compile. `cargo tree -p rdrawcraft -p rdrawcraft-cli --target T -e normal,no-proc-macro` is
 //! what those two builds compile and link: no build script's own dependencies, no proc macros (they run in the compiler and are not in the program), no tests.
-//! The web build is the same with `-p diacraft-web --target wasm32-unknown-unknown`.
+//! The web build is the same with `-p rdrawcraft-web --target wasm32-unknown-unknown`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -73,7 +73,7 @@ fn tree(root: &Path, triple: &str, programs: &[&str]) -> Result<BTreeSet<(String
     Ok(parse_tree(&String::from_utf8_lossy(&out)))
 }
 
-/// The (name, version) of each line of `cargo tree --prefix none --format "{p}"` (`serde v1.0.0`, `diacraft v0.2.0 (/path)`, `x v1.0.0 (*)`).
+/// The (name, version) of each line of `cargo tree --prefix none --format "{p}"` (`serde v1.0.0`, `rdrawcraft v0.2.0 (/path)`, `x v1.0.0 (*)`).
 pub fn parse_tree(text: &str) -> BTreeSet<(String, String)> {
     let mut out = BTreeSet::new();
     for line in text.lines() {
@@ -87,7 +87,7 @@ pub fn parse_tree(text: &str) -> BTreeSet<(String, String)> {
     out
 }
 
-/// The packages of `cargo metadata` output. A package of this workspace (its folder is under `root`) is DiaCraft's own.
+/// The packages of `cargo metadata` output. A package of this workspace (its folder is under `root`) is RDrawCraft's own.
 pub fn packages_from(json: &[u8], root: &Path) -> Result<Vec<Package>, String> {
     let v: Value = serde_json::from_slice(json).map_err(|e| format!("cargo metadata: bad JSON: {e}"))?;
     let list = v.get("packages").and_then(Value::as_array).ok_or("cargo metadata: no `packages`")?;

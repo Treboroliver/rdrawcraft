@@ -3,9 +3,9 @@
 //! a weight is in points on the command and in inches in the cell,
 //! and a value written under a theme beats the theme's for that cell.
 
-use diacraft_doc::{Cell, CellAddr, Document, Lookup, Owner};
-use diacraft_engine::Session;
-use diacraft_render::{Rendered, Renderer, View};
+use rdrawcraft_doc::{Cell, CellAddr, Document, Lookup, Owner};
+use rdrawcraft_engine::Session;
+use rdrawcraft_render::{Rendered, Renderer, View};
 use serde_json::json;
 
 use crate::edit::{doc, drop_shape, num};
@@ -153,10 +153,10 @@ fn a_colour_leaves_a_hatch_pattern_as_it_is_and_turns_a_gradient_off() {
         for (name, value) in [("FillPattern", "2"), ("FillGradientEnabled", "1")] {
             let at = d.find_shape(Owner::Page(1), id).unwrap();
             d.write_cell(
-                &diacraft_doc::SheetRef::Shape(at),
+                &rdrawcraft_doc::SheetRef::Shape(at),
                 &CellAddr::direct(name),
-                diacraft_doc::CellEdit::Value(diacraft_doc::Value::from_text(value)),
-                diacraft_doc::WriteOrigin::Drawing,
+                rdrawcraft_doc::CellEdit::Value(rdrawcraft_doc::Value::from_text(value)),
+                rdrawcraft_doc::WriteOrigin::Drawing,
             )
             .unwrap();
         }
@@ -336,10 +336,10 @@ fn bad_parameters_are_refused_and_change_nothing() {
     assert_eq!(check_session(&s), Ok(()));
 }
 
-fn bad_params_msg_or_failed(e: &diacraft_engine::EngineError) -> String {
+fn bad_params_msg_or_failed(e: &rdrawcraft_engine::EngineError) -> String {
     match e {
-        diacraft_engine::EngineError::BadParams { .. } => bad_params_msg(e).to_owned(),
-        diacraft_engine::EngineError::Failed { msg, .. } => msg.clone(),
+        rdrawcraft_engine::EngineError::BadParams { .. } => bad_params_msg(e).to_owned(),
+        rdrawcraft_engine::EngineError::Failed { msg, .. } => msg.clone(),
         other => panic!("expected a refusal, got {other:?}"),
     }
 }
@@ -348,7 +348,7 @@ fn bad_params_msg_or_failed(e: &diacraft_engine::EngineError) -> String {
 fn the_commands_are_in_the_registry_with_their_parameters_and_need_a_document() {
     let info = Session::new().commands();
     let find = |id: &str| info.iter().find(|c| c.id == id).unwrap_or_else(|| panic!("{id} is not registered"));
-    let keys = |id: &str| diacraft_engine::param_keys(diacraft_engine::find_command(id).unwrap().params).unwrap();
+    let keys = |id: &str| rdrawcraft_engine::param_keys(rdrawcraft_engine::find_command(id).unwrap().params).unwrap();
     assert_eq!(
         keys("shape.format"),
         [
@@ -400,8 +400,8 @@ fn the_commands_are_in_the_registry_with_their_parameters_and_need_a_document() 
         assert_eq!(find(id).disabled_reason.as_deref(), Some("no document open"));
     }
     // A query is not journaled; the other two are.
-    assert!(!diacraft_engine::find_command("shape.formatting").unwrap().journal);
-    assert!(diacraft_engine::find_command("shape.format").unwrap().journal && diacraft_engine::find_command("text.format").unwrap().journal);
+    assert!(!rdrawcraft_engine::find_command("shape.formatting").unwrap().journal);
+    assert!(rdrawcraft_engine::find_command("shape.format").unwrap().journal && rdrawcraft_engine::find_command("text.format").unwrap().journal);
 }
 
 // ---- text.format -------------------------------------------------------------------------------------------------------------------
@@ -516,7 +516,7 @@ fn a_range_formats_part_of_the_label_and_a_later_edit_of_the_text_keeps_the_runs
     let (mut s, id) = labelled();
     run(&mut s, "text.format", json!({"ids": [id], "start": 6, "end": 11, "bold": true, "color": "#CC0000"}));
     let text = |s: &Session| doc(s).shape(&doc(s).find_shape(Owner::Page(1), id).unwrap()).unwrap().text.as_ref().unwrap().parts.clone();
-    use diacraft_doc::TextPart;
+    use rdrawcraft_doc::TextPart;
     assert!(
         matches!(text(&s).as_slice(), [TextPart::Cp(0), TextPart::Chars(a), TextPart::Cp(1), TextPart::Chars(b)] if &**a == "Hello " && &**b == "world"),
         "{:?}",
@@ -594,13 +594,13 @@ fn bad_text_parameters_are_refused_and_change_nothing() {
 fn a_guarded_cell_in_a_row_that_a_split_writes_over_is_a_refusal_and_changes_nothing() {
     // A split before row 1 moves the cells of the runs down, so the row 1 that holds a `GUARD` cell is given other cells: a write of a guarded
     // cell, refused. A guarded cell that is moved with its run, to another row, is not changed and is let through.
-    use diacraft_doc::TextPart;
-    use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+    use rdrawcraft_doc::TextPart;
+    use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
     let text = vec![TextPart::Cp(0), TextPart::Chars("ab".into()), TextPart::Cp(1), TextPart::Chars("cd".into())];
     let shape = ShapeBuilder::new(1)
         .text_parts(text)
-        .row_cell("Character", None, diacraft_doc::RowKey::Ix(0), "Size", "0.1666666666666667")
-        .row_formula("Character", None, diacraft_doc::RowKey::Ix(1), "Size", "GUARD(0.1111111111111111)", "0.1111111111111111");
+        .row_cell("Character", None, rdrawcraft_doc::RowKey::Ix(0), "Size", "0.1666666666666667")
+        .row_formula("Character", None, rdrawcraft_doc::RowKey::Ix(1), "Size", "GUARD(0.1111111111111111)", "0.1111111111111111");
     let mut s = Session::new();
     s.execute("file.new", &json!({})).unwrap();
     s.edit("fixture", |d| {
@@ -617,7 +617,7 @@ fn a_guarded_cell_in_a_row_that_a_split_writes_over_is_a_refusal_and_changes_not
     run(&mut s, "text.format", json!({"ids": [1], "start": 2, "end": 4, "bold": true}));
     let d = doc(&s);
     let shape = d.shape(&d.find_shape(Owner::Page(1), 1).unwrap()).unwrap();
-    let Lookup::Found(size) = shape.sheet.lookup(&CellAddr::in_row("Character", None, diacraft_doc::RowKey::Ix(1), "Size")) else {
+    let Lookup::Found(size) = shape.sheet.lookup(&CellAddr::in_row("Character", None, rdrawcraft_doc::RowKey::Ix(1), "Size")) else {
         panic!("row 1 holds a Size")
     };
     assert_eq!(fv(size).0.as_deref(), Some("GUARD(0.1111111111111111)"));
@@ -627,7 +627,7 @@ fn a_guarded_cell_in_a_row_that_a_split_writes_over_is_a_refusal_and_changes_not
 fn a_cell_that_reads_a_formatted_cell_is_worked_out_and_one_that_does_not_keeps_its_saved_value() {
     // The line colour is a formula of the fill, as a themed shape's is; `LineWeight` is a formula that reads neither, and its saved value
     // (a number the formula does not give) is the file's own and stays.
-    use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+    use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
     let shape = ShapeBuilder::new(1)
         .cell("Width", "2")
         .cell("FillPattern", "1")
@@ -668,24 +668,24 @@ fn a_face_whose_name_is_made_of_hex_digits_is_a_face_and_not_a_colour() {
 #[test]
 fn a_group_is_formatted_through_its_members_and_a_range_names_a_shape_with_characters() {
     // A group built from two shapes: both members take the format, the group's own cells are left.
-    use diacraft_doc::{Cell, Value};
-    let mut doc = diacraft_testkit::build::DocBuilder::new()
+    use rdrawcraft_doc::{Cell, Value};
+    let mut doc = rdrawcraft_testkit::build::DocBuilder::new()
         .page(
             1,
-            diacraft_testkit::build::PageBuilder::new().shape(
-                diacraft_testkit::build::ShapeBuilder::new(1)
+            rdrawcraft_testkit::build::PageBuilder::new().shape(
+                rdrawcraft_testkit::build::ShapeBuilder::new(1)
                     .group()
-                    .child(diacraft_testkit::build::ShapeBuilder::new(2).text("a"))
-                    .child(diacraft_testkit::build::ShapeBuilder::new(3).text("b")),
+                    .child(rdrawcraft_testkit::build::ShapeBuilder::new(2).text("a"))
+                    .child(rdrawcraft_testkit::build::ShapeBuilder::new(3).text("b")),
             ),
         )
         .build();
-    let r = diacraft_engine::formatting::format_shapes(
+    let r = rdrawcraft_engine::formatting::format_shapes(
         &mut doc,
         1,
         &[1],
-        &diacraft_engine::formatting::ShapeFormat {
-            fill: Some(diacraft_engine::formatting::Paint::Colour(diacraft_engine::formatting::Rgb(1, 2, 3))),
+        &rdrawcraft_engine::formatting::ShapeFormat {
+            fill: Some(rdrawcraft_engine::formatting::Paint::Colour(rdrawcraft_engine::formatting::Rgb(1, 2, 3))),
             ..Default::default()
         },
     )
@@ -698,12 +698,12 @@ fn a_group_is_formatted_through_its_members_and_a_range_names_a_shape_with_chara
         assert_eq!(c.value.as_ref().map(Value::text), Some("#010203"));
     }
     // A range of characters of the group itself is refused: it has none.
-    let problem = diacraft_engine::formatting::format_text(
+    let problem = rdrawcraft_engine::formatting::format_text(
         &mut doc,
         1,
         &[1],
         Some((0, 1)),
-        &diacraft_engine::formatting::TextFormat { bold: Some(true), ..Default::default() },
+        &rdrawcraft_engine::formatting::TextFormat { bold: Some(true), ..Default::default() },
     )
     .unwrap_err();
     assert!(problem.bad_params, "{}", problem.message);

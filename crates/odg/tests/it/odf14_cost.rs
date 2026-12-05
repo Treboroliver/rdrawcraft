@@ -13,13 +13,13 @@
 use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
-use diacraft_odg::{Limits, ReadReport, WriteError, WriteOptions, WriteWork, read, write_counted};
+use rdrawcraft_odg::{Limits, ReadReport, WriteError, WriteOptions, WriteWork, read, write_counted};
 
 use crate::docfile_cost::file_of;
 use crate::drawing::Drawing;
 use crate::write_core::custom;
 
-/// The path of DiaCraft's document file in a package.
+/// The path of RDrawCraft's document file in a package.
 const DOCFILE: &str = "DiaCraft/document.xml";
 
 /// A drawing whose common style `Plain` holds `lists` in its graphic properties, with the document file `docfile` (none when empty).
@@ -64,7 +64,7 @@ fn allowed(yardstick: Duration) -> Duration {
 }
 
 /// The model writer's save of `bytes` read, with what it charged.
-fn saved(bytes: &[u8]) -> (Result<diacraft_odg::Written, WriteError>, WriteWork) {
+fn saved(bytes: &[u8]) -> (Result<rdrawcraft_odg::Written, WriteError>, WriteWork) {
     let (doc, _) = read(bytes, &Limits::default()).unwrap_or_else(|e| panic!("not read: {e}"));
     let mut work = WriteWork::default();
     let written = write_counted(&doc, None, &WriteOptions::default(), &mut work);
@@ -125,7 +125,7 @@ fn a_style_entry_of_a_hundred_thousand_records_is_read_to_its_cap_in_linear_time
     let kept = plain_unmapped(&held);
     assert_eq!(kept.len(), 4_096, "the first 4,096 are kept");
     assert!(report.work.items >= base + 2 * 4_096, "an item for each record read and each property kept: {} against {base}", report.work.items);
-    assert!(report.warning_counts.contains_key("diacraft_older_too_many"), "{:?}", report.warning_counts);
+    assert!(report.warning_counts.contains_key("rdrawcraft_older_too_many"), "{:?}", report.warning_counts);
     // A record of a property ODF 1.4 takes is none of what the entry gives back, and of two records of one key the first is kept.
     let odd = drawing(
         "",
@@ -140,7 +140,7 @@ fn a_style_entry_of_a_hundred_thousand_records_is_read_to_its_cap_in_linear_time
     let other = r#"<diacraft:style name="Plain"><diacraft:older key="b:paragraph-properties/text:enable-numbering" value="true"/></diacraft:style>"#;
     let twice = drawing("", &file_of(&format!("{one}{other}")));
     assert_eq!(plain_unmapped(&twice), vec![("a:paragraph-properties/text:enable-numbering".to_owned(), "false".to_owned())]);
-    assert!(read_ok(&twice).warning_counts.contains_key("diacraft_older_twice"));
+    assert!(read_ok(&twice).warning_counts.contains_key("rdrawcraft_older_twice"));
 }
 
 /// The list styles of finding 3: `n` named `L0` and up, each of three levels whose label width is 0 (with a text and three other elements: ten nodes a list style).

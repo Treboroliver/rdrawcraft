@@ -1,6 +1,6 @@
 //! Relationships: what a `.rels` part gives, and that a cycle, a dangling target and a strange row are data.
 
-use diacraft_opc::{Limits, Package, TargetMode, Warning};
+use rdrawcraft_opc::{Limits, Package, TargetMode, Warning};
 
 use crate::zipbuild::{Item, build};
 use crate::{base_items, rels_xml};

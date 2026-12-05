@@ -2,8 +2,8 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
-use diacraft_calc::{Budget, Changes, PageNames, PartNames};
-use diacraft_doc::{CellAddr, Document, Lookup, Owner, Resolver, SectionKey, ShapeRef, SheetRef, Value};
+use rdrawcraft_calc::{Budget, Changes, PageNames, PartNames};
+use rdrawcraft_doc::{CellAddr, Document, Lookup, Owner, Resolver, SectionKey, ShapeRef, SheetRef, Value};
 
 use crate::calc_index::{changes_between, commit_changed};
 
@@ -437,7 +437,7 @@ pub(super) struct Routing<'a> {
     pub limit: usize,
     pub strict: bool,
     /// Where the own label of a connector is to sit along its new route, by the connector's `ID`: an import's (`route_imported`). A connector with no entry has its label put on the
-    /// middle leg of its route, as every connector DiaCraft routes does.
+    /// middle leg of its route, as every connector RDrawCraft routes does.
     pub anchors: Option<&'a HashMap<u32, label::Anchored>>,
 }
 
@@ -932,8 +932,8 @@ fn reach_of(doc: &Document, paths: &Located, touched: &[u32]) -> (BTreeSet<u32>,
 }
 
 /// Whether a cell of the shape holds an error from its last evaluation: a glue formula that did not work out.
-pub(crate) fn has_error(reader: &Reader<'_>, sheet: &diacraft_doc::SheetRef, name: &str) -> bool {
-    reader.resolver().resolve(sheet, &diacraft_doc::CellAddr::direct(name)).is_some_and(|found| found.value.cell.is_some_and(|c| c.error.is_some()))
+pub(crate) fn has_error(reader: &Reader<'_>, sheet: &rdrawcraft_doc::SheetRef, name: &str) -> bool {
+    reader.resolver().resolve(sheet, &rdrawcraft_doc::CellAddr::direct(name)).is_some_and(|found| found.value.cell.is_some_and(|c| c.error.is_some()))
 }
 
 #[cfg(test)]
@@ -946,7 +946,7 @@ mod name_tests;
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-    use diacraft_doc::Document;
+    use rdrawcraft_doc::Document;
 
     use super::*;
 
@@ -974,8 +974,8 @@ mod tests {
 
     /// Page 1 ("One") holds shape 3, whose width the fields read; each of the `pages` pages after it holds a shape 10 with a field whose row reads that width through `Pages[One]!`.
     pub(super) fn pages_with_fields(pages: u32) -> Document {
-        use diacraft_doc::{RowKey, TextPart};
-        use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+        use rdrawcraft_doc::{RowKey, TextPart};
+        use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
         let mut b = DocBuilder::new().page(1, PageBuilder::new().name("One").shape(ShapeBuilder::new(3).cell("Width", "5")));
         for p in 2..=pages + 1 {
             let shape = ShapeBuilder::new(10).text_parts(vec![TextPart::Fld { ix: 0, text: std::sync::Arc::from("5") }]).row_formula(
@@ -993,7 +993,7 @@ mod tests {
 
     /// The width of shape 3 written as 7, and what that changed on page 1.
     pub(super) fn written_width(doc: &mut Document) -> Changes {
-        use diacraft_doc::{CellEdit, Value, WriteOrigin};
+        use rdrawcraft_doc::{CellEdit, Value, WriteOrigin};
         let at = ShapeRef::top(Owner::Page(1), 0);
         doc.write_cell(&SheetRef::Shape(at.clone()), &CellAddr::direct("Width"), CellEdit::Value(Value::from_text("7")), WriteOrigin::Drawing)
             .unwrap();
@@ -1010,7 +1010,7 @@ mod tests {
                 t.parts
                     .iter()
                     .map(|p| match p {
-                        diacraft_doc::TextPart::Fld { text, .. } => text.to_string(),
+                        rdrawcraft_doc::TextPart::Fld { text, .. } => text.to_string(),
                         _ => String::new(),
                     })
                     .collect()
@@ -1024,11 +1024,11 @@ mod tests {
     fn the_commits_of_the_fields_of_reached_pages_are_charged_to_the_budget_of_the_commit() {
         let mut doc = pages_with_fields(40);
         let changes = written_width(&mut doc);
-        diacraft_calc::work::reset();
+        rdrawcraft_calc::work::reset();
         let mut left = Budget::DEFAULT_STEPS;
         commit_within(&mut doc, 1, &changes, &mut left).unwrap();
-        let (charged, committed) = (Budget::DEFAULT_STEPS - left, diacraft_calc::work::steps());
-        assert_eq!(diacraft_calc::work::commits(), 41, "the commit of the write and one for the text of each field");
+        let (charged, committed) = (Budget::DEFAULT_STEPS - left, rdrawcraft_calc::work::steps());
+        assert_eq!(rdrawcraft_calc::work::commits(), 41, "the commit of the write and one for the text of each field");
         assert_eq!(field_text(&doc, 41), "7", "the fields of the reached pages are refreshed");
         assert!(charged >= committed, "what the call is charged ({charged}) is at least what its commits took ({committed})");
     }
@@ -1038,18 +1038,18 @@ mod tests {
     fn a_budget_the_fields_of_reached_pages_pass_is_refused_in_words_and_not_passed() {
         let mut measured = pages_with_fields(40);
         let changes = written_width(&mut measured);
-        diacraft_calc::work::reset();
+        rdrawcraft_calc::work::reset();
         let mut left = Budget::DEFAULT_STEPS;
         commit_within(&mut measured, 1, &changes, &mut left).unwrap();
         // The steps of all the commits, the first and the forty after it: half of them is more than the first takes and less than all.
-        let budget = diacraft_calc::work::steps() / 2;
+        let budget = rdrawcraft_calc::work::steps() / 2;
         let mut doc = pages_with_fields(40);
         written_width(&mut doc);
-        diacraft_calc::work::reset();
+        rdrawcraft_calc::work::reset();
         let mut left = budget;
         let refused = commit_within(&mut doc, 1, &changes, &mut left).unwrap_err();
         assert!(refused.message.contains("too large to recalculate"), "{}", refused.message);
-        let (charged, committed) = (budget - left, diacraft_calc::work::steps());
+        let (charged, committed) = (budget - left, rdrawcraft_calc::work::steps());
         assert!(committed <= budget, "the commits took {committed} steps of {budget}");
         assert!(charged >= committed, "a refused call is charged ({charged}) what its commits took ({committed})");
     }
@@ -1089,8 +1089,8 @@ mod tests {
 
     /// A page of box 10, box 11 and a connector 12 whose begin is glued to box 10 (the shapes are at places 0, 1 and 2 of the page).
     fn glued() -> Document {
-        use diacraft_doc::{Connect, Connects};
-        use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+        use rdrawcraft_doc::{Connect, Connects};
+        use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
         let boxed =
             |id: u32| ShapeBuilder::new(id).cell("PinX", "1").cell("PinY", "1").cell("Width", "2").cell("Height", "1").cell("FillForegnd", "#ff0000");
         let wire = ShapeBuilder::new(12).cell("BeginX", "1").cell("BeginY", "1").cell("EndX", "5").cell("EndY", "1").cell("Width", "4");
@@ -1108,7 +1108,7 @@ mod tests {
 
     /// Writes cell `name` of the shape at place `place` of page 1.
     fn write(doc: &mut Document, place: u32, name: &str, value: &str) {
-        use diacraft_doc::{CellEdit, WriteOrigin};
+        use rdrawcraft_doc::{CellEdit, WriteOrigin};
         let sheet = SheetRef::Shape(ShapeRef::top(Owner::Page(1), place));
         doc.write_cell(&sheet, &CellAddr::direct(name), CellEdit::Value(Value::from_text(value)), WriteOrigin::Drawing).unwrap();
     }
@@ -1154,7 +1154,7 @@ mod tests {
         write(&mut now, 0, "Width", "3");
         assert_eq!(recalculated_shapes(&was, &now, 1), vec![10]);
         let page = now.pages.get_mut(0).map(std::sync::Arc::make_mut).unwrap();
-        page.connects = diacraft_doc::Connects::new();
+        page.connects = rdrawcraft_doc::Connects::new();
         assert_eq!(recalculated_shapes(&was, &now, 1), Vec::<u32>::new(), "no glue");
         assert_eq!(recalculated_shapes(&was, &now, 9), Vec::<u32>::new(), "no page 9");
     }

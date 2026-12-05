@@ -9,9 +9,9 @@
 
 use std::collections::BTreeSet;
 
-use diacraft_engine::Session;
-use diacraft_opc::xml::{El, Node, parse};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape};
+use rdrawcraft_engine::Session;
+use rdrawcraft_opc::xml::{El, Node, parse};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape};
 use serde_json::json;
 
 use crate::edit::id_of;
@@ -57,7 +57,7 @@ fn walk(el: &El, section: &str, row: &str, part: &str, out: &mut Vec<String>) {
 
 /// What is wrong with the text cells of the pages and masters of a VSDX file.
 fn problems(bytes: &[u8]) -> Vec<String> {
-    let package = diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).expect("a package");
+    let package = rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).expect("a package");
     let mut out = Vec::new();
     let names: Vec<String> = package.parts().map(str::to_owned).collect();
     for name in names {
@@ -71,7 +71,7 @@ fn problems(bytes: &[u8]) -> Vec<String> {
 
 /// The text of a part whose name ends with `suffix`.
 fn part(bytes: &[u8], suffix: &str) -> String {
-    let package = diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).expect("a package");
+    let package = rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).expect("a package");
     let name = package.parts().find(|p| p.ends_with(suffix)).unwrap_or_else(|| panic!("no part ends with {suffix}")).to_owned();
     String::from_utf8(package.part(&name).expect("the part").to_vec()).expect("text")
 }
@@ -193,7 +193,7 @@ fn an_unedited_save_is_the_file_it_read_and_a_files_own_cells_keep_what_they_had
     run(&mut s, "file.save", json!({}));
     let saved = std::fs::read(&path).unwrap();
     assert_eq!(block(&part(&saved, "/pages/page1.xml")), block(&before), "a file's own cells keep what they had");
-    // The save named DiaCraft as the writer of the file, so a save of it with no edit gives the text of its `User` and `Field` rows the unit they lack and
+    // The save named RDrawCraft as the writer of the file, so a save of it with no edit gives the text of its `User` and `Field` rows the unit they lack and
     // changes no other cell: the `Property` row's cells are as the other program wrote them.
     let mut again = opened(&path);
     run(&mut again, "file.save", json!({}));
@@ -379,7 +379,7 @@ fn the_network_c4_and_uml_stencils_label_their_shapes_in_text_cells_that_say_str
 #[test]
 fn every_master_of_every_shipped_stencil_says_str_on_its_text_cells() {
     let mut seen = BTreeSet::new();
-    for stencil in diacraft_engine::stencil::stencils() {
+    for stencil in rdrawcraft_engine::stencil::stencils() {
         let masters: Vec<&str> = stencil.masters().iter().filter(|m| !m.is_hidden()).map(|m| m.id).collect();
         let dir = Dir::new();
         let mut s = Session::new();
@@ -411,8 +411,8 @@ fn text_kind_problems(bytes: &[u8]) -> Vec<String> {
         }
         if el.is("Cell") && !part.ends_with("document.xml") {
             let name = el.attr("N").unwrap_or("");
-            let kind = diacraft_doc::cell_info(section, name).kind;
-            if kind == diacraft_doc::ValueKind::Text && el.attr("V").is_some() && el.attr("U") != Some("STR") {
+            let kind = rdrawcraft_doc::cell_info(section, name).kind;
+            if kind == rdrawcraft_doc::ValueKind::Text && el.attr("V").is_some() && el.attr("U") != Some("STR") {
                 out.push(format!("{part} {section:?}/{row}/{name} V={:?} U={:?} F={:?}", el.attr("V"), el.attr("U"), el.attr("F")));
             }
         }
@@ -422,7 +422,7 @@ fn text_kind_problems(bytes: &[u8]) -> Vec<String> {
             }
         }
     }
-    let package = diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).expect("a package");
+    let package = rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).expect("a package");
     let mut out = Vec::new();
     let names: Vec<String> = package.parts().map(str::to_owned).collect();
     for name in names {
@@ -493,7 +493,7 @@ fn a_drawing_made_with_the_commands_that_write_text_cells_says_str_on_each() {
 }
 
 /// Not a check: writes the files the LibreOffice comparison opens (`FIX_LO_DIR` names the folder), so that what LibreOffice Draw shows of their text can be put beside what an earlier build's
-/// files showed: `cargo test -p diacraft-engine --test it write_the_files_for_libreoffice -- --ignored` with the variable set.
+/// files showed: `cargo test -p rdrawcraft-engine --test it write_the_files_for_libreoffice -- --ignored` with the variable set.
 #[test]
 #[ignore = "writes files for a black-box comparison; set FIX_LO_DIR"]
 fn write_the_files_for_libreoffice() {

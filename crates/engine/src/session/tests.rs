@@ -4,7 +4,7 @@
 //! These are crate-internal tests because `Session::grouped` is not public: the integration tests reach
 //! groups through `command.batch`.
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 use std::sync::Arc;
 
 use serde_json::{Value, json};
@@ -304,8 +304,8 @@ fn an_edit_drops_the_kept_read_and_one_that_changes_nothing_keeps_it() {
 mod guard_of_an_edit {
     use std::sync::Arc;
 
-    use diacraft_doc::{Cell, CellName, Document, Page, Section, Shape, ShapeList, Sheet, Value};
-    use diacraft_sheetxml::model::{allocations_walked, held_bytes_of, whole_walks};
+    use rdrawcraft_doc::{Cell, CellName, Document, Page, Section, Shape, ShapeList, Sheet, Value};
+    use rdrawcraft_sheetxml::model::{allocations_walked, held_bytes_of, whole_walks};
     use serde_json::json;
 
     use super::super::Session;
@@ -594,7 +594,7 @@ mod guard_of_an_edit {
         let mut s = opened(unshared(20));
         write(&mut s, 0, "x").unwrap();
         let before = s.model_held().unwrap();
-        let dir = std::env::temp_dir().join(format!("diacraft-held-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-held-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         s.execute("file.save_as", &json!({ "path": dir.join("a.vsdx").to_string_lossy() })).expect("a drawing of 20 shapes is saved");
         let _ = std::fs::remove_dir_all(&dir);
@@ -842,7 +842,7 @@ mod guard_of_an_edit {
         // publishes is what the drawing and its steps have grown by: a read beside it is refused only where it was refused before the count.
         let mut s = opened(unshared(300));
         write(&mut s, 0, "bbbb").unwrap();
-        let dir = std::env::temp_dir().join(format!("diacraft-held-p200-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-held-p200-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let before = s.model_held().unwrap();
         s.execute("file.save_as", &json!({ "path": dir.join("a.vsdx").to_string_lossy() })).expect("a drawing of 300 shapes is saved");
@@ -964,7 +964,7 @@ mod guard_of_an_edit {
     #[test]
     fn an_edit_after_a_save_does_not_walk_the_model_the_save_kept_and_an_undo_that_finds_no_step_says_why() {
         let mut s = opened(unshared(1_500));
-        let dir = std::env::temp_dir().join(format!("diacraft-held-save-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-held-save-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         write(&mut s, 0, "bbbb").unwrap();
         s.execute("file.save_as", &json!({ "path": dir.join("a.vsdx").to_string_lossy() })).expect("a drawing of 1,500 shapes is saved");
@@ -1236,7 +1236,7 @@ mod guard_of_an_edit {
 /// was read, and a drawing that was edited reads as edited. This calls `mark_saved` itself, as the save of a VSDX file does after it has written.
 #[test]
 fn mark_saved_makes_no_pass_and_the_pending_stamp_is_still_that_of_the_document_it_was_read_as() {
-    let dir = std::env::temp_dir().join(format!("diacraft-session-stamp-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("rdrawcraft-session-stamp-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("a.vsdx");
     let mut first = session();
@@ -1277,7 +1277,7 @@ fn fresh() -> Session {
 /// Turns the grid off in `doc`, as `window.settings.set` does.
 fn grid_off(doc: &mut Document) -> Result<((), bool)> {
     let changed =
-        crate::view::set(doc, &diacraft_doc::WindowFlags { grid: Some(false), ..Default::default() }).map_err(|words| failed("test", words))?;
+        crate::view::set(doc, &rdrawcraft_doc::WindowFlags { grid: Some(false), ..Default::default() }).map_err(|words| failed("test", words))?;
     Ok(((), changed))
 }
 

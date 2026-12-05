@@ -1,16 +1,16 @@
-//! **What the `.vsdx` reader admits, saved as a `.diacraft` and opened again.** A package of shapes of the kind a diagram has is
-//! built by the testkit, read by the `.vsdx` reader, saved a part at a time as `.diacraft` parts (`diacraft_sheetxml::model::save_parts`, at the limits of an open),
+//! **What the `.vsdx` reader admits, saved as a `.rdrawcraft` and opened again.** A package of shapes of the kind a diagram has is
+//! built by the testkit, read by the `.vsdx` reader, saved a part at a time as `.rdrawcraft` parts (`rdrawcraft_sheetxml::model::save_parts`, at the limits of an open),
 //! let go, and opened a part at a time from the bytes of the parts, in a child under `ulimit -v 3000000`; the child prints what it measured on a `NATIVE` line.
 //!
 //! **What this reader admits today is not what 3 GB holds** (will lower its caps: 20 million items, 16 million cells, 2 million shapes): a package that
 //! the reader admits may not be read under the address limit at all, and the line says so, as the reader's own `read=` result.
 use std::process::Command;
 
-use diacraft_container::Limits as ContainerLimits;
-use diacraft_container::xml::{El, parse_with, to_bytes};
-use diacraft_sheetxml::model::{Budget, CodecError, MemBlobs, PartRole, PartSource, decode_from, open_limits, save_parts, save_parts_bytes};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder};
-use diacraft_vsdx::{Limits, read};
+use rdrawcraft_container::Limits as ContainerLimits;
+use rdrawcraft_container::xml::{El, parse_with, to_bytes};
+use rdrawcraft_sheetxml::model::{Budget, CodecError, MemBlobs, PartRole, PartSource, decode_from, open_limits, save_parts, save_parts_bytes};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder};
+use rdrawcraft_vsdx::{Limits, read};
 
 const SCENARIO: &str = "VSDX_NATIVE_CAPACITY_SCENARIO";
 
@@ -70,8 +70,8 @@ impl PartSource for FromBytes<'_> {
 
 /// The items of a part's bytes and of its largest child of the root, as a reader that reads a part as a stream counts them (the largest tree held at once is a child's).
 fn part_items(bytes: &[u8]) -> (u64, u64) {
-    use diacraft_container::XmlLimits;
-    use diacraft_container::xml::{Node, ParseOptions, PullLimits, XmlText};
+    use rdrawcraft_container::XmlLimits;
+    use rdrawcraft_container::xml::{Node, ParseOptions, PullLimits, XmlText};
     let limits = PullLimits { xml: XmlLimits { max_depth: 512, max_nodes: usize::MAX, ..XmlLimits::default() }, max_document_nodes: usize::MAX };
     let text = XmlText::new(bytes).expect("a part that is XML");
     let (mut pull, head) = text.pull(&limits, ParseOptions::default()).expect("a part with a root");
@@ -127,7 +127,7 @@ fn native_child() {
     let read_peak = status_kib("VmPeak") >> 10;
     println!("STAGE the reader admitted the package: {} shapes, VmPeak {read_peak} MiB", doc.pages.iter().map(|p| p.shapes.len()).sum::<usize>());
     let limits = open_limits();
-    let held_mib = diacraft_sheetxml::model::held_bytes(&doc) >> 20;
+    let held_mib = rdrawcraft_sheetxml::model::held_bytes(&doc) >> 20;
     let stream = std::env::var("NATIVE_TREE").is_err();
     let (mut blobs, mut document, mut parts, mut written) = (MemBlobs::new(), Vec::new(), Vec::new(), 0u64);
     let saved = if stream {
@@ -166,7 +166,7 @@ fn native_child() {
                 &mut Vec::new(),
             );
             let charged =
-                (diacraft_sheetxml::model::OPEN_MODEL_BYTES - budget.bytes) + (diacraft_sheetxml::model::OPEN_BLOB_BYTES - budget.blob_bytes);
+                (rdrawcraft_sheetxml::model::OPEN_MODEL_BYTES - budget.bytes) + (rdrawcraft_sheetxml::model::OPEN_BLOB_BYTES - budget.blob_bytes);
             format!(
                 "saved {} MiB in {} parts (largest page part {} items, largest child {}, document part {}), model held {held_mib} MiB and charged {} MiB, opened: {}",
                 written >> 20,
@@ -208,7 +208,7 @@ fn child(spec: &str) -> String {
     target_os = "macos",
     ignore = "macOS cannot limit a process's address space (`ulimit -v` fails there), and this test runs its child under that limit"
 )]
-fn ten_thousand_shapes_of_a_vsdx_are_saved_as_a_diacraft_and_opened_under_the_address_limit() {
+fn ten_thousand_shapes_of_a_vsdx_are_saved_as_a_rdrawcraft_and_opened_under_the_address_limit() {
     let line = child("10000:2");
     assert!(line.contains("opened: yes"), "{line}");
 }

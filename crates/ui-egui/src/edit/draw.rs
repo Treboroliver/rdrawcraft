@@ -4,7 +4,7 @@
 //! or Escape. **One press and release is one command**, `shape.draw` (`docs/editing-commands.md`, "The drawing tools"): the pointer's points go to the engine, which makes the shape or
 //! carries a path on, as one undo step, and the new shape is selected. Nothing is sent while the button is down; Escape in the middle drops the stroke.
 //!
-//! **The preview is the engine's.** While the button is down the window asks `diacraft_engine::draw::pen::outline` what the release would make, from the same points and settings it
+//! **The preview is the engine's.** While the button is down the window asks `rdrawcraft_engine::draw::pen::outline` what the release would make, from the same points and settings it
 //! will send, so the outline painted is the shape drawn (a stroke too long to fit at every frame is shown as the stroke itself, and fitted on release). **What a drag reads:**
 //!
 //! * Rectangle, Ellipse, Line and Arc read the press and the pointer: the start is on the grid and the guides as the engine's snap says (`land_place`, as the Text tool's box does), and
@@ -16,7 +16,7 @@
 //! carry on** (`pen::continuable`), a press within reach of its end vertex goes on from it, and a stroke let go within reach of its first vertex closes it and it takes the fill. A
 //! new shape is selected when it is drawn, so the next stroke from its end joins it. The two ends of such a path are marked while one of these tools is on.
 
-use diacraft_engine::draw::pen::{self, Settings, Tool as PenTool, Vertices};
+use rdrawcraft_engine::draw::pen::{self, Settings, Tool as PenTool, Vertices};
 use egui::epaint::PathShape;
 use egui::{Painter, Pos2, Shape, Stroke};
 use serde_json::{Value, json};
@@ -24,7 +24,7 @@ use serde_json::{Value, json};
 use super::geom::{self, P};
 use super::gesture::{Gesture, Mode};
 use super::{Cx, HANDLE_REACH, Tool, inch};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::Tokens;
 
 /// The least a point of a stroke is from the one before it, in screen points.
@@ -75,7 +75,7 @@ struct Plan {
     close: bool,
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The drawing tool used last, which the Drawing Tools button shows (`None` before one has been).
     pub fn last_drawing_tool(&self) -> Option<PenTool> {
         self.ui.edit.last_pen
@@ -235,7 +235,7 @@ impl DiacraftApp {
     }
 
     /// `draw.closeShape` (Draw, Create, Close Shape): the open path of each shape selected is closed with a straight segment and takes the fill (`shape.close`; one undo step for all).
-    pub(crate) fn close_selected_shapes(&mut self) -> diacraft_engine::Result<()> {
+    pub(crate) fn close_selected_shapes(&mut self) -> rdrawcraft_engine::Result<()> {
         let (page, ids) = self.selection_target("draw.closeShape")?;
         let steps: Vec<Value> = ids.iter().map(|id| json!({"command": "shape.close", "params": {"id": id, "page": page}})).collect();
         let before = self.session.revision();

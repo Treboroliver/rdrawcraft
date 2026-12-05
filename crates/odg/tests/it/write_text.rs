@@ -3,8 +3,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Shape, TextPart};
-use diacraft_odg::WriteError;
+use rdrawcraft_doc::{Document, Shape, TextPart};
+use rdrawcraft_odg::WriteError;
 
 use crate::drawing::Drawing;
 use crate::write_core::{Saver, compare, content_changes, open, open_bytes, part, real, shape_mut};
@@ -59,7 +59,7 @@ fn retype(shape: &mut Shape, from: &str, to: &str) {
         }
     }
     assert!(done, "no {from:?} in {}", show(shape));
-    shape.text = Some(Arc::new(diacraft_doc::Text { parts, ..Default::default() }));
+    shape.text = Some(Arc::new(rdrawcraft_doc::Text { parts, ..Default::default() }));
 }
 
 /// What a retext of a custom shape that has no style adds (the retext row): a new style whose
@@ -177,7 +177,7 @@ fn a_retext_of_a_custom_shape_writes_auto_grow_height_false_into_its_style_by_th
     let retype_first = |o: &mut crate::write_core::Open, text: &str| {
         let id = o.doc.pages.get(0).unwrap().shapes.get(0).unwrap().id;
         shape_mut(&mut o.doc, 0, id).text =
-            Some(Arc::new(diacraft_doc::Text { parts: vec![TextPart::Chars(Arc::from(text))], ..Default::default() }));
+            Some(Arc::new(rdrawcraft_doc::Text { parts: vec![TextPart::Chars(Arc::from(text))], ..Default::default() }));
     };
     // The shape alone names gr1, which has no such attribute: the style has it, where it stands.
     let (o, saved) = run(&custom("a", "gr1"), &|o| retype_first(o, "new"));
@@ -320,7 +320,7 @@ fn an_empty_paragraph_written_as_one_tag_gets_its_text_between_a_start_and_an_en
     for name in ["x", "y"] {
         let id = id_of(&o.doc, name);
         shape_mut(&mut o.doc, 0, id).text =
-            Some(Arc::new(diacraft_doc::Text { parts: vec![TextPart::Chars(Arc::from("hi & <you>"))], ..Default::default() }));
+            Some(Arc::new(rdrawcraft_doc::Text { parts: vec![TextPart::Chars(Arc::from("hi & <you>"))], ..Default::default() }));
     }
     let saved = real(&o.doc, &o.bytes, &o.index).unwrap();
     let after = part(&saved.bytes, "content.xml");

@@ -10,7 +10,7 @@ use serde_json::{Value, json};
 
 use super::cards::paint_box;
 use super::rows::Op;
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::{self, Tokens, size};
 use crate::widgets::{self, paint_button_bg};
 
@@ -37,7 +37,7 @@ enum Row {
     Line,
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The rows of the menu for the selection there is.
     fn sheet_menu_rows(&self) -> Vec<Row> {
         let (formulas, values) = (self.ui.sheet.formulas, self.ui.sheet.values);

@@ -1,4 +1,4 @@
-//! The art of DiaCraft's own line-end markers.
+//! The art of RDrawCraft's own line-end markers.
 //!
 //! A marker is **one path** drawn in its `svg:viewBox`, which LibreOffice fills by the even-odd rule, so this module builds, for a number and a band
 //! class, **the union of the pieces as contours whose holes run against their outer contour**: the same set of points under the even-odd and the nonzero
@@ -27,7 +27,7 @@ pub(crate) type IPt = (i64, i64);
 const MOST_EDGES: usize = 64;
 
 /// The longest path a marker the writer draws may have, in bytes: the longest, over every number and band class, is 499 (number 33 at band class 50). It bounds
-/// only the markers this writer builds. A marker the file already holds under DiaCraft's name is used as it is, whatever its path (a program that
+/// only the markers this writer builds. A marker the file already holds under RDrawCraft's name is used as it is, whatever its path (a program that
 /// saves our file rewrites the path), so a held marker may have a path of any length the part's own limits allow; the writer never copies or reads that path.
 pub(crate) const MOST_PATH_BYTES: usize = 1024;
 
@@ -750,7 +750,7 @@ fn box_of_all(pieces: &[Piece]) -> Option<(i64, i64, i64, i64)> {
     (x0 <= x1).then_some((x0, y0, x1, y1))
 }
 
-/// The marker of DiaCraft's filled diamond, the custom end of UML composition: a box of 1000 by 2000 with the tip at the middle of the top side, which is where a program
+/// The marker of RDrawCraft's filled diamond, the custom end of UML composition: a box of 1000 by 2000 with the tip at the middle of the top side, which is where a program
 /// that draws a marker puts the line's end, and the back at the bottom, so that it is twice as long as it is wide, as the master is. One closed path, filled by every rule alike.
 pub(crate) fn filled_diamond() -> Built {
     Built { view_box: "0 0 1000 2000".to_owned(), d: "M 500 0 L 1000 1000 L 500 2000 L 0 1000 Z".to_owned() }

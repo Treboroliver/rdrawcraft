@@ -25,10 +25,10 @@
 use egui::{Context, CornerRadius, Id, Key, Modifiers, RichText, Sense, Stroke, StrokeKind, Ui, vec2};
 use serde_json::json;
 
-use diacraft_engine::draw::conn_points::{MAX_MIN_GAP, MIN_MIN_GAP};
-use diacraft_units::Unit;
+use rdrawcraft_engine::draw::conn_points::{MAX_MIN_GAP, MIN_MIN_GAP};
+use rdrawcraft_units::Unit;
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::measure::{length_text, parse_length};
 use crate::theme::{self, Tokens, size};
 use crate::widgets::tip;
@@ -90,7 +90,7 @@ struct Pressed {
     cancel: bool,
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Whether the Options dialog is open, and on which tab.
     pub fn options_dialog_tab(&self) -> Option<&'static str> {
         self.ui.options_dialog.as_ref().map(|d| d.tab.name())

@@ -1,8 +1,8 @@
 //! Ranking commands against a query (design section 5.2).
 
-use diacraft_help::MAX_SCORED;
-use diacraft_help::fold::Casing;
-use diacraft_help::rank::{Candidate, English, Hit, MatchKind, rank};
+use rdrawcraft_help::MAX_SCORED;
+use rdrawcraft_help::fold::Casing;
+use rdrawcraft_help::rank::{Candidate, English, Hit, MatchKind, rank};
 
 fn cand<'a>(label: &'a str, place: &'a [&'a str], keywords: &'a [&'a str], order: u32) -> Candidate<'a> {
     Candidate { label, place, keywords, english: None, order, recent: None }

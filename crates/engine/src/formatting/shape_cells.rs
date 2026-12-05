@@ -33,7 +33,7 @@
 //! that what the formula answers is the page's theme and not the table of a drawing with none. A page with no theme needs none of this: the formula answers the table, and a theme
 //! applied later links the shape and works the formula out again.
 
-use diacraft_doc::{CellAddr, Document, Reading, Resolver, RowKey, SectionKey, SheetRef};
+use rdrawcraft_doc::{CellAddr, Document, Reading, Resolver, RowKey, SectionKey, SheetRef};
 
 use super::look::{Reader, eval_ctx};
 use super::quick::plan_scheme;
@@ -351,7 +351,7 @@ pub(super) fn stop_rows(res: &Resolver<'_>, sheet: &SheetRef, section: &str) -> 
 
 /// The rows of a gradient section a shape reads, merged along its master and styles, **for a section of at most [`MAX_ROWS_COUNTED`] rows in all**: a hostile file may hold a hundred
 /// thousand rows of stops (counts ten), and a section past the bound is read as one with no stops, counted before any row is merged.
-pub(super) fn effective_stop_rows<'a>(res: &'a Resolver<'_>, sheet: &SheetRef, section: &str) -> Option<Vec<diacraft_doc::EffectiveRow<'a>>> {
+pub(super) fn effective_stop_rows<'a>(res: &'a Resolver<'_>, sheet: &SheetRef, section: &str) -> Option<Vec<rdrawcraft_doc::EffectiveRow<'a>>> {
     res.effective_rows_within(sheet, &SectionKey::new(section, None), MAX_ROWS_COUNTED)?.ok()
 }
 

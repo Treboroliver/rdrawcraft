@@ -1,8 +1,8 @@
 //! The line ends the arrow menus offer: the 45 marks `format.shape` takes (`begin_arrow` and `end_arrow`, 0 to 45), each with a name and a
 //! picture, both **ours**.
 //!
-//! **The names** say the kind of mark in DiaCraft's words (the specification names each by its kind, and no vendor's label is used). **The pictures** are drawn here from
-//! plain pieces, a triangle, an open head, a disc, a bar, in the boxes give, **as the page's own renderer draws them** (`diacraft-render`'s `ends.rs`
+//! **The names** say the kind of mark in RDrawCraft's words (the specification names each by its kind, and no vendor's label is used). **The pictures** are drawn here from
+//! plain pieces, a triangle, an open head, a disc, a bar, in the boxes give, **as the page's own renderer draws them** (`rdrawcraft-render`'s `ends.rs`
 //! holds the same table, which this one follows so that a menu's picture and the line on the page agree; the renderer keeps its table private, so a change to one
 //! is a change to the other, and a test here holds this one to the numbers 1 to 45). A mark's tip is on the end of the line and its body lies back along it. **A hollow mark's closed
 //! part is painted with the fill the caller gives** (the tile fill of the theme, transparent) before its outline.

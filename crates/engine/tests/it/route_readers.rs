@@ -2,8 +2,8 @@
 //! rows after the evaluation of that edit, so a shape tied to the route by `POINTALONGPATH` (a label, or any formula over `Sheet.<c>!Geometry1.Path`) read the route the connector had
 //! until the edit after. The drawing then held a value that a full evaluation changes, and the shape drew where the connector no longer was.
 
-use diacraft_calc::{Budget, EvalOptions, recalc_all_with};
-use diacraft_doc::Document;
+use rdrawcraft_calc::{Budget, EvalOptions, recalc_all_with};
+use rdrawcraft_doc::Document;
 use serde_json::json;
 
 use crate::edit::{doc, drop_shape, id_of, num};
@@ -21,7 +21,7 @@ fn stale(d: &Document, ids: &[u32]) -> Vec<String> {
 }
 
 /// A at (3, 4) and B at (9, 6) joined right to left: a right-angle route of three legs, and a small shape (`tag`) whose pin is the point half way along the route.
-fn tied_pair() -> (diacraft_engine::Session, u32, u32, u32, u32) {
+fn tied_pair() -> (rdrawcraft_engine::Session, u32, u32, u32, u32) {
     let mut s = crate::blank_session();
     let a = drop_shape(&mut s, "rectangle", 3.0, 4.0);
     let b = drop_shape(&mut s, "rectangle", 9.0, 6.0);

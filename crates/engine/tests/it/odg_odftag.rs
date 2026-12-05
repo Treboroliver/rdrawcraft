@@ -2,7 +2,7 @@
 //! the slot: a pasted or duplicated shape keeps the values the file held for it, but for the ids of the file's own (an id names one element, and a copy is another), and a save
 //! that flattens a new shape carries it the same way.
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 use serde_json::json;
 
 use crate::odg_build::{Dir, Drawing, id_of, open_drawing};
@@ -49,15 +49,15 @@ fn copy_and_paste_of_an_odf_shape_keeps_its_odf_values() {
     // still good for the copy's own cells (a paste moves the shape, and no cell of a stamp is a place).
     let on_page = |id: u32| doc.pages.get(0).unwrap().shapes.iter().find(|s| s.id == id).expect("the shape").clone();
     let (original, copy) = (on_page(a), on_page(pasted));
-    let held_of = |shape: &diacraft_doc::Shape| shape.ext.get().map(|d| (d.odf.style_name.clone(), d.odf.held.clone())).unwrap_or_default();
+    let held_of = |shape: &rdrawcraft_doc::Shape| shape.ext.get().map(|d| (d.odf.style_name.clone(), d.odf.held.clone())).unwrap_or_default();
     let (name, held) = held_of(&copy);
     assert_eq!(name.as_deref(), Some("gr1"), "the style name the file gave the original");
     assert!(!held.is_empty(), "a plain rectangle holds the element that gives its outline");
     assert_eq!(held, held_of(&original).1, "the same values as the original's");
-    let outline = held.iter().find(|h| h.group == diacraft_doc::HeldGroup::Geometry).expect("the outline's value");
+    let outline = held.iter().find(|h| h.group == rdrawcraft_doc::HeldGroup::Geometry).expect("the outline's value");
     assert_eq!(
         outline.stamp,
-        Some(diacraft_doc::stamp_sections(&copy.sheet, &["Geometry"])),
+        Some(rdrawcraft_doc::stamp_sections(&copy.sheet, &["Geometry"])),
         "stamped by the copy's own Geometry sections, which are as they were read"
     );
 }

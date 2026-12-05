@@ -40,8 +40,8 @@ mod unsaved_tests;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_calc::{Budget, Changes};
-use diacraft_doc::{
+use rdrawcraft_calc::{Budget, Changes};
+use rdrawcraft_doc::{
     Cell, CellAddr, CellEdit, CellName, Document, FormulaSlot, Lookup, MAX_SHAPE_DEPTH, RowKey, SectionKey, ShapeRef, SheetRef, Value,
 };
 
@@ -319,7 +319,7 @@ impl Edits {
 }
 
 /// The row of a section a shape holds itself, if it holds one that is in force: not deleted, in a section that is not deleted.
-fn local_row<'a>(doc: &'a Document, sheet: &SheetRef, section: &str, ix: u32) -> Result<Option<&'a Arc<diacraft_doc::Row>>, Problem> {
+fn local_row<'a>(doc: &'a Document, sheet: &SheetRef, section: &str, ix: u32) -> Result<Option<&'a Arc<rdrawcraft_doc::Row>>, Problem> {
     let Some(section) = doc.sheet_of(sheet).and_then(|s| s.section(&SectionKey::new(section, None))) else { return Ok(None) };
     if section.del {
         return Err(Problem::failed("the rows of the text are deleted here (Del), so a write into them would be lost"));
@@ -379,7 +379,7 @@ fn replace_row(doc: &mut Document, page: u32, set: RowSet) -> Result<(), Problem
 fn remove_rows(doc: &mut Document, page: u32, sheet: &SheetRef, section: &'static str, ixs: &HashSet<u32>) -> Result<(), Problem> {
     let SheetRef::Shape(at) = sheet else { return Ok(()) };
     let key = SectionKey::new(section, None);
-    let goes = |row: &diacraft_doc::Row| matches!(row.key(section), Some(RowKey::Ix(ix)) if ixs.contains(&ix));
+    let goes = |row: &rdrawcraft_doc::Row| matches!(row.key(section), Some(RowKey::Ix(ix)) if ixs.contains(&ix));
     let Some(held) = doc.sheet_of(sheet).and_then(|s| s.section(&key)) else { return Ok(()) };
     if held.del {
         return Err(Problem::failed("the rows of the text are deleted here (Del), so a write into them would be lost"));

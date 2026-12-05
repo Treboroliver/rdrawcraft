@@ -6,8 +6,8 @@ use std::path::Path;
 use std::sync::mpsc::Sender;
 use std::time::{Duration, Instant};
 
-use diacraft_ui_egui::snap_dialog::boxed_options;
-use diacraft_ui_egui::{ControlRequest, work};
+use rdrawcraft_ui_egui::snap_dialog::boxed_options;
+use rdrawcraft_ui_egui::{ControlRequest, work};
 use egui::accesskit::Toggled;
 use egui::{Key, Modifiers, Pos2, Rect, vec2};
 use egui_kittest::kittest::{NodeT, Queryable};
@@ -304,8 +304,8 @@ fn the_visual_aids_boxes() {
 fn first_point(w: &Window, id: u32) -> (f64, f64) {
     let doc = w.state().session().document().unwrap();
     let page = doc.pages.get(0).unwrap().id;
-    let per_inch = diacraft_engine::draw::units_per_inch(doc, page);
-    let point = diacraft_engine::draw::connection_points(doc, page, id).into_iter().next().expect("the shape has a connection point");
+    let per_inch = rdrawcraft_engine::draw::units_per_inch(doc, page);
+    let point = rdrawcraft_engine::draw::connection_points(doc, page, id).into_iter().next().expect("the shape has a connection point");
     (point.x / per_inch, point.y / per_inch)
 }
 
@@ -374,7 +374,7 @@ fn open_file(window: &mut Window, tx: &Sender<ControlRequest>, path: &Path) {
 fn a_file_opened_with_settings_that_are_not_the_defaults_shows_them() {
     let dir = TempDir::new("snap-settings");
     let path = dir.file("settings.vsdx");
-    let mut s = diacraft_engine::Session::new();
+    let mut s = rdrawcraft_engine::Session::new();
     s.execute("file.new", &json!({})).unwrap();
     s.execute("snap.set", &json!({"snap": false, "grid": false, "glue_vertices": true, "ext_curved": true, "dynamic_grid": false})).unwrap();
     s.execute("file.save_as", &json!({"path": path.to_str().unwrap()})).unwrap();
@@ -477,7 +477,7 @@ fn the_view_tabs_controls_do_not_overlap_at_any_width() {
         // A check box drawn in its group (not folded away) holds its box and its label: 26 points to the label, then the label.
         for (id, label) in CHECKS {
             if let Some(drawn) = w.state().element(&format!("ribbon.View.{id}")) {
-                let font = diacraft_ui_egui::theme::font(diacraft_ui_egui::theme::size::LABEL);
+                let font = rdrawcraft_ui_egui::theme::font(rdrawcraft_ui_egui::theme::size::LABEL);
                 let text = w.ctx.fonts_mut(|f| f.layout_no_wrap(label.to_owned(), font, Default::default()).size().x);
                 assert!(drawn.rect.width() >= 26.0 + text, "{id} is {} wide at {width} points, and its label {text}", drawn.rect.width());
             }
@@ -502,22 +502,22 @@ fn connection_points_from_a_file_cost_a_bounded_read_and_a_bounded_frame() {
     let dir = TempDir::new("points-cost");
     let mut w = edit_window([1280.0, 900.0]);
     let many = fixture::write(dir.path(), "many-rows.vsdx", &fixture::pointed_instances_vsdx(10_000, 300, Some(POINTS_ON)));
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     work::reset();
     open_path(&mut w, &many);
     assert_eq!(w.state().window_state()["connectionPoints"], true, "the file turned the box on");
-    let merged = diacraft_doc::work::rows_merged();
+    let merged = rdrawcraft_doc::work::rows_merged();
     // Reading every section would merge 300 x 10,000 rows.
     assert!(merged < 30_000, "{merged} rows merged opening and drawing the page");
     assert_eq!(work::work().points_marked, 0, "no section of 10,000 rows is read");
     // The Connector tool over an instance reads the points the same bounded way.
     run_command(&mut w, "tool.connector", json!({}));
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let over = at(&w, 0.45, 0.45);
     for _ in 0..3 {
         crate::support::move_to(&mut w, over);
     }
-    assert!(diacraft_doc::work::rows_merged() < 1_000, "{} rows merged with the Connector tool over a shape", diacraft_doc::work::rows_merged());
+    assert!(rdrawcraft_doc::work::rows_merged() < 1_000, "{} rows merged with the Connector tool over a shape", rdrawcraft_doc::work::rows_merged());
     run_command(&mut w, "tool.pointer", json!({}));
 
     // 200 rows: read (under 256), and 60,000 points in view, of which a frame marks MAX_POINTS_MARKED.
@@ -525,7 +525,7 @@ fn connection_points_from_a_file_cost_a_bounded_read_and_a_bounded_frame() {
     open_path(&mut w, &some);
     work::reset();
     w.step();
-    assert_eq!(work::work().points_marked, diacraft_ui_egui::edit::MAX_POINTS_MARKED, "a frame marks the budget and no more");
+    assert_eq!(work::work().points_marked, rdrawcraft_ui_egui::edit::MAX_POINTS_MARKED, "a frame marks the budget and no more");
     // The Connector tool with the pointer on a point: the budget, and the point lit besides it.
     run_command(&mut w, "tool.connector", json!({}));
     let point = at(&w, 0.3, 0.3);
@@ -534,7 +534,7 @@ fn connection_points_from_a_file_cost_a_bounded_read_and_a_bounded_frame() {
     }
     work::reset();
     w.step();
-    assert_eq!(work::work().points_marked, diacraft_ui_egui::edit::MAX_POINTS_MARKED + 1);
+    assert_eq!(work::work().points_marked, rdrawcraft_ui_egui::edit::MAX_POINTS_MARKED + 1);
 }
 
 /// A: OK refused (the file's `SnapSettings` is text, so the grid's flag cannot be written) leaves the dialog open, saying why, and changes
@@ -648,7 +648,7 @@ fn general_says_which_boxes_are_saved_and_do_not_act_yet() {
     assert!(content.contains_rect(note), "the note shows without scrolling: {note:?} in {content:?}");
     let geometry = rect_of(&w, "snapglue.option.glue_geometry");
     assert!(note.min.y >= geometry.max.y && note.min.x >= geometry.min.x - 0.5, "under Glue to: {note:?} {geometry:?}");
-    w.get_by_label(diacraft_ui_egui::snap_dialog::GENERAL_NOTE);
+    w.get_by_label(rdrawcraft_ui_egui::snap_dialog::GENERAL_NOTE);
 }
 
 // ----: the six snap strength sliders ---------------------------------------------------------------------------------------------------

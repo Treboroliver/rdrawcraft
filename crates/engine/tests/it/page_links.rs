@@ -1,9 +1,9 @@
 //! **The links to a page by its name follow the page the VSDX writer renames** (the page name `page1` an `.odg` gives is written `Page-1`, a name the person did not choose). A link of this
 //! drawing names a page as plain text, in the `SubAddress` of a `Hyperlink` row (`<page>` or `<page>/<shape>`), and an `.odg`'s own page link is markup the model keeps and a VSDX file
-//! carries in DiaCraft's part: a `text:a` round some text and a `draw:a` round a shape, each with an `xlink:href` of the form `#<page>`. Each is written to name the page by its new
+//! carries in RDrawCraft's part: a `text:a` round some text and a `draw:a` round a shape, each with an `xlink:href` of the form `#<page>`. Each is written to name the page by its new
 //! name, so that the link still finds the page in the file and in an `.odg` made from it again; `page.rename` by the person is not changed.
 
-use diacraft_engine::Session;
+use rdrawcraft_engine::Session;
 use serde_json::json;
 
 use crate::odg_build::{Dir, Drawing, open_drawing, part_of, rect};
@@ -13,7 +13,7 @@ const SAID: &str = "that named such a page now name it by its new name";
 
 /// The text of the part of a package whose name ends with `suffix`.
 fn part_text(bytes: &[u8], suffix: &str) -> String {
-    let pkg = diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).unwrap();
+    let pkg = rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     let name = pkg.parts().find(|p| p.ends_with(suffix)).unwrap_or_else(|| panic!("no part ends with {suffix}")).to_owned();
     String::from_utf8(pkg.part(&name).expect("the part").to_vec()).unwrap()
 }
@@ -42,7 +42,7 @@ fn an_odg_page_link_names_the_new_name_of_its_page_in_a_vsdx_file_and_in_the_odg
     let words = said(&out);
     assert_eq!(words.len(), 1, "{out}");
     assert!(words[0].contains("2 hyperlinks that named such a page now name it by its new name"), "{}", words[0]);
-    // The part of DiaCraft's own that carries the markup names the new name, and the links to nowhere and to the web are as they were.
+    // The part of RDrawCraft's own that carries the markup names the new name, and the links to nowhere and to the web are as they were.
     let carried = part_text(&dir.read("out.vsdx"), "/solutions/solution1.xml");
     assert_eq!(carried.matches(r##"value="#Page-2""##).count(), 2, "{carried}");
     assert!(!carried.contains(r##"value="#page2""##), "{carried}");

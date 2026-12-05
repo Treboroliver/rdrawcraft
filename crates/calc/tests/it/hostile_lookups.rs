@@ -6,9 +6,9 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use diacraft_calc::{Budget, EvalOptions, OperandMode, RecalcReport, recalc_all_with};
-use diacraft_doc::{Document, RowKey};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_calc::{Budget, EvalOptions, OperandMode, RecalcReport, recalc_all_with};
+use rdrawcraft_doc::{Document, RowKey};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 
 /// A hang guard and no measure of cost: the slowest of these takes three seconds at load 50, and the steps are asserted.
 const BOUND: Duration = Duration::from_secs(60);
@@ -288,7 +288,7 @@ fn the_saved_value_of_a_master_cell_is_charged_by_its_length_for_each_instance_a
     }
     let mut doc = DocBuilder::new().master(1, MasterBuilder::new().shape(master)).page(1, page).build();
     let started = Instant::now();
-    let c = diacraft_calc::commit(&mut doc, &Budget::default(), EvalOptions::default());
+    let c = rdrawcraft_calc::commit(&mut doc, &Budget::default(), EvalOptions::default());
     assert!(started.elapsed() < BOUND, "{c:?}");
     assert!(c.stats.steps >= 50 * 16_384, "{} steps: {c:?}", c.stats.steps);
 }

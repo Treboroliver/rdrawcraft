@@ -1,7 +1,7 @@
 //! How runs map onto text: and the rest that reach a layout. (Which row a
 //! marker names is the caller's: a layout is given runs that already carry their rows' values.)
 
-use diacraft_text::{BlockFormat, Laid, ParaFormat, lay_out};
+use rdrawcraft_text::{BlockFormat, Laid, ParaFormat, lay_out};
 
 use crate::{baselines, cf, close, em_db, glyph_count, left, line_text, pt, run};
 
@@ -9,15 +9,15 @@ fn block() -> BlockFormat {
     BlockFormat { vertical_align: 0, height: Some(2.0), ..BlockFormat::default() }
 }
 
-fn tenth(font: &str) -> diacraft_text::CharFormat {
-    diacraft_text::CharFormat { size: 0.1, ..cf(font, 0.0) }
+fn tenth(font: &str) -> rdrawcraft_text::CharFormat {
+    rdrawcraft_text::CharFormat { size: 0.1, ..cf(font, 0.0) }
 }
 
-fn lay(runs: &[diacraft_text::Run]) -> Laid {
+fn lay(runs: &[rdrawcraft_text::Run]) -> Laid {
     lay_out(runs, &block(), Some(2.0), &em_db())
 }
 
-fn all_text(runs: &[diacraft_text::Run]) -> String {
+fn all_text(runs: &[rdrawcraft_text::Run]) -> String {
     runs.iter().map(|r| r.text.as_str()).collect()
 }
 
@@ -25,7 +25,7 @@ fn all_text(runs: &[diacraft_text::Run]) -> String {
 fn run_markers_overlap_so_a_paragraph_can_hold_several_character_rows() {
     // `<cp 0/><pp 0/>ab<cp 1/>cd` LF `<pp 1/><cp 2/>ef` LF: two paragraphs, `abcd` on paragraph row 0 and `ef` on row 1, and `ab`,
     // `cd`, `ef` on character rows 0, 1 and 2.
-    let (c0, c1, c2) = (tenth("Em"), diacraft_text::CharFormat { style: 1, ..tenth("Em") }, diacraft_text::CharFormat { style: 2, ..tenth("Em") });
+    let (c0, c1, c2) = (tenth("Em"), rdrawcraft_text::CharFormat { style: 1, ..tenth("Em") }, rdrawcraft_text::CharFormat { style: 2, ..tenth("Em") });
     let (p0, p1) = (ParaFormat { halign: 0, ..ParaFormat::default() }, ParaFormat { halign: 2, ..ParaFormat::default() });
     let runs = [run("ab", &c0, &p0), run("cd\n", &c1, &p0), run("ef\n", &c2, &p1)];
     let laid = lay(&runs);
@@ -107,7 +107,7 @@ fn run_indentation_left_by_formatted_xml_draws_no_empty_line() {
 #[test]
 fn run_a_field_is_text_formatted_by_the_run_it_sits_in() {
     // A field's displayed characters are an ordinary run: here a bold 9 after plain text.
-    let (plain, bold) = (tenth("Em"), diacraft_text::CharFormat { style: 1, ..tenth("Em") });
+    let (plain, bold) = (tenth("Em"), rdrawcraft_text::CharFormat { style: 1, ..tenth("Em") });
     let laid = lay(&[run("Page ", &plain, &left()), run("9", &bold, &left())]);
     assert_eq!(laid.lines[0].runs.len(), 2);
     assert_eq!(laid.lines[0].runs[1].glyphs.len(), 1);

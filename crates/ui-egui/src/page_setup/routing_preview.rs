@@ -1,5 +1,5 @@
 //! The picture on the Layout and Routing tab (the preview): two boxes with a third between them, joined by a connector
-//! that **the router routes** (`diacraft-route`, the same crate the engine routes with) with the style, the direction, the appearance and the clearance chosen in the draft, and a
+//! that **the router routes** (`rdrawcraft-route`, the same crate the engine routes with) with the style, the direction, the appearance and the clearance chosen in the draft, and a
 //! second line that crosses it once, where the jump of the draft's style is drawn. No source says what the preview draws, so this is our design call.
 //!
 //! **The scene** is made in the frame of a flow that runs to the right, in paper inches (the boxes are one inch wide, and the clearance and the spacing are the draft's own lengths on
@@ -15,8 +15,8 @@
 //!
 //! The scene is computed again only when something it shows changes ([`Preview::scene`]), and counted (`computed`, in the window's state) so that a test can tell.
 
-use diacraft_engine::draw::{Flow, RouteStyle};
-use diacraft_route::{Dir, DirSet, End, Obstacle, Obstacles, Outcome, Point, Rect, Request, Settings, Wires, Work, route};
+use rdrawcraft_engine::draw::{Flow, RouteStyle};
+use rdrawcraft_route::{Dir, DirSet, End, Obstacle, Obstacles, Outcome, Point, Rect, Request, Settings, Wires, Work, route};
 use egui::{CornerRadius, Painter, Pos2, Stroke, StrokeKind, pos2};
 use serde_json::{Value, json};
 

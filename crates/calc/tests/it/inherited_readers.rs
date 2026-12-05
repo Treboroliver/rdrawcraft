@@ -4,9 +4,9 @@
 
 use std::sync::Arc;
 
-use diacraft_calc::{Budget, Changes, CommitReport, EvalOptions, ReaderIndex, changes_between_with, commit_changed_across, recalc_all};
-use diacraft_doc::{Cell, CellAddr, CellEdit, Document, Lookup, Owner, RowKey, ShapeRef, SheetRef, Value as DocValue, WriteOrigin};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_calc::{Budget, Changes, CommitReport, EvalOptions, ReaderIndex, changes_between_with, commit_changed_across, recalc_all};
+use rdrawcraft_doc::{Cell, CellAddr, CellEdit, Document, Lookup, Owner, RowKey, ShapeRef, SheetRef, Value as DocValue, WriteOrigin};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 
 fn width() -> CellAddr {
     CellAddr::direct("Width")
@@ -344,7 +344,7 @@ fn a_shape_that_inherits_a_style_formula_that_names_a_renamed_page_reads_nothing
     Arc::make_mut(before.pages.get_mut(0).expect("a page")).name_u = Some(Arc::from("Site-1"));
     let mut doc = before.clone();
     rename(&mut doc, 1, "Dach");
-    let changes = Changes { page_names: diacraft_calc::PageNames::between(&before, &doc), ..Changes::default() };
+    let changes = Changes { page_names: rdrawcraft_calc::PageNames::between(&before, &doc), ..Changes::default() };
     let report = commit_changed_across(&mut ReaderIndex::new(), &mut doc, &Budget::default(), EvalOptions::default(), 1, &changes);
     assert_eq!(held_in(&doc, &top(2, 0), &line_weight()).1.as_deref(), Some("#REF!"), "the shape: {report:?}");
     assert_eq!(held_in(&doc, &SheetRef::Style(1), &line_weight()).1.as_deref(), Some("#REF!"), "the style: {report:?}");

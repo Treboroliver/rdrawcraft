@@ -5,7 +5,7 @@
 //! Worked examples of ECMA-376 and the spec: `tint` and `shade` of 50 percent on `#00FF00` are `#BCFFBC` and `#00BC00`, `satMod` of 20 percent is
 //! `#669966`, and `lumMod` of 50 percent is `#008000` (HSL arithmetic, not ECMA-376's `#007500`).
 
-use diacraft_color::ColorTransform;
+use rdrawcraft_color::ColorTransform;
 
 use crate::value::Rgb;
 

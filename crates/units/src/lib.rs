@@ -270,12 +270,12 @@ pub fn parse_unit(text: &str) -> Option<Unit> {
 /// [`Quantity::new`], [`Quantity::from_value`] or [`Quantity::with_dim`]; reading the fields is as before.
 ///
 /// ```compile_fail
-/// let _ = diacraft_units::Quantity { stored: 1.0, unit: diacraft_units::Unit::Inch };
+/// let _ = rdrawcraft_units::Quantity { stored: 1.0, unit: rdrawcraft_units::Unit::Inch };
 /// ```
 ///
 /// ```
-/// let q = diacraft_units::Quantity::new(1.0, diacraft_units::Unit::Inch);
-/// assert_eq!((q.stored, q.unit, q.dim()), (1.0, diacraft_units::Unit::Inch, 1));
+/// let q = rdrawcraft_units::Quantity::new(1.0, rdrawcraft_units::Unit::Inch);
+/// assert_eq!((q.stored, q.unit, q.dim()), (1.0, rdrawcraft_units::Unit::Inch, 1));
 /// ```
 #[derive(Clone, Copy, Debug, PartialEq)]
 #[non_exhaustive]

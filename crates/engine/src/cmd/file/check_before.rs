@@ -38,9 +38,9 @@ pub(super) fn specs() -> Vec<CommandSpec> {
 /// would use and read back and compared with the drawing, as the save does, and then let go of. The target is judged as the save judges it, and a save that would be refused (or refuse to
 /// replace a file that changed on the disk, without `force`) is refused here with the same error in the same words. The drawing, its history, `file.status`, the working file, the dirty flag, the
 /// identifier ledger and every baseline are as they were, and no file is made or changed. → `{writer, format, variant, carried, checked, bytes}`:
-/// * `writer` is the writer that made the file: `diacraft` (DiaCraft's own format), `vsdx_model` and `odg_model` (the file written from the drawing alone: a `.diacraft` drawing, a new one, or a save
+/// * `writer` is the writer that made the file: `rdrawcraft` (RDrawCraft's own format), `vsdx_model` and `odg_model` (the file written from the drawing alone: a `.rdrawcraft` drawing, a new one, or a save
 ///   across the VSDX and OpenDocument formats), and `vsdx_splice` and `odg_splice` (the edit spliced into the file the drawing was opened from);
-/// * `format` is the format of the file (`diacraft`, `vsdx` or `odg`) and `variant` its type (the extension without the dot: `vsdx`, `vsdm`, `odg`, `otg`, `diacraft`...);
+/// * `format` is the format of the file (`rdrawcraft`, `vsdx` or `odg`) and `variant` its type (the extension without the dot: `vsdx`, `vsdm`, `odg`, `otg`, `rdrawcraft`...);
 /// * `carried` is the field the save's result holds (what the file carries of the other format's data, macro projects and objects, and the signatures that will no longer match);
 /// * `checked` is the field the save's result holds: the check of the file read back (`{done, classes, ..}`), or `null` where the save is not checked (a splice into the drawing's own format);
 /// * `bytes` is the size of the file the save would write.

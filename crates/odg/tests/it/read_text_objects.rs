@@ -3,8 +3,8 @@
 //! `ODFTextObject` (as an object with no picture is with `ODFObject`), so that a copy of the shape, which could not carry the object, is refused by the engine and not saved
 //! without it.
 
-use diacraft_doc::{CellAddr, RowKey, Shape};
-use diacraft_odg::TEXT_OBJECT_ROW;
+use rdrawcraft_doc::{CellAddr, RowKey, Shape};
+use rdrawcraft_odg::TEXT_OBJECT_ROW;
 
 use crate::drawing::{Drawing, cell_at, only};
 
@@ -103,12 +103,12 @@ fn odg_shapes_the_marker_changes_neither_the_text_nor_the_sections_beside_its_ow
     let (plain_doc, _) = Drawing::a4().page(&text_frame(&format!("<text:p>hello{without}</text:p>"))).read();
     let (a, b) = (only(&marked_doc), only(&plain_doc));
     // The same characters: the frame each paragraph holds is held whole where it stands, and the one holds an object, the other a picture.
-    let characters = |shape: &diacraft_doc::Shape| {
-        shape.text.as_ref().map(|t| t.parts.iter().filter(|p| !matches!(p, diacraft_doc::TextPart::OdfRaw(_))).cloned().collect::<Vec<_>>())
+    let characters = |shape: &rdrawcraft_doc::Shape| {
+        shape.text.as_ref().map(|t| t.parts.iter().filter(|p| !matches!(p, rdrawcraft_doc::TextPart::OdfRaw(_))).cloned().collect::<Vec<_>>())
     };
     assert_eq!(characters(a), characters(b), "the same text");
-    let frames = |shape: &diacraft_doc::Shape| {
-        shape.text.as_ref().map_or(0, |t| t.parts.iter().filter(|p| matches!(p, diacraft_doc::TextPart::OdfRaw(_))).count())
+    let frames = |shape: &rdrawcraft_doc::Shape| {
+        shape.text.as_ref().map_or(0, |t| t.parts.iter().filter(|p| matches!(p, rdrawcraft_doc::TextPart::OdfRaw(_))).count())
     };
     assert_eq!((frames(a), frames(b)), (1, 1), "each holds its frame whole");
     let user: Vec<_> = a.sheet.sections.iter().filter(|s| s.name.as_str() == "User").collect();

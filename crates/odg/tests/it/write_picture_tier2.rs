@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Row, Section, Shape};
-use diacraft_odg::{Limits, read};
+use rdrawcraft_doc::{Cell, CellName, Row, Section, Shape};
+use rdrawcraft_odg::{Limits, read};
 use proptest::prelude::*;
 
 use crate::flat_write::small_png;
@@ -108,7 +108,7 @@ fn shows(c: &Cell) -> (Option<String>, String) {
     let v = c.value.as_ref();
     // A colour is the same colour in either case (the reader gives `#RRGGBB`; a new shape's colour that the model holds in lower case is a style attribute and reads back in
     // capitals, for every kind of new shape: the rule, `ext::native::style_reproduced`).
-    let text = |v: &diacraft_doc::Value| if v.text().starts_with('#') { v.text().to_ascii_uppercase() } else { v.text().to_owned() };
+    let text = |v: &rdrawcraft_doc::Value| if v.text().starts_with('#') { v.text().to_ascii_uppercase() } else { v.text().to_owned() };
     (c.formula.text().map(str::to_owned), v.map(|v| v.number().map_or_else(|| text(v), |n| format!("{n:.6}"))).unwrap_or_default())
 }
 
@@ -117,7 +117,7 @@ fn assert_nothing_lost(model: &Shape, back: &Shape, what: &str) -> Result<(), Te
     for (name, cell) in &model.sheet.cells {
         // `FillGradientEnabled` is 0 where it is not given (the rule, `ext::native::tier2`): the constant 0 is the cell's default and need not be in the file.
         let default_zero = name.as_str() == "FillGradientEnabled"
-            && cell.value.as_ref().and_then(diacraft_doc::Value::number) == Some(0.0)
+            && cell.value.as_ref().and_then(rdrawcraft_doc::Value::number) == Some(0.0)
             && cell.formula.text().is_none();
         if default_zero && back.sheet.cell(name.as_str()).is_none() {
             continue;
@@ -125,7 +125,7 @@ fn assert_nothing_lost(model: &Shape, back: &Shape, what: &str) -> Result<(), Te
         let Some(got) = back.sheet.cell(name.as_str()) else { return Err(TestCaseError::fail(format!("{what}: the cell {name} is lost"))) };
         // The pin and size are written as lengths and read back with the rounding of the shortest decimal; everything else is as it was.
         prop_assert_eq!(shows(cell).0, shows(got).0, "{}: the formula of {}", what, name);
-        let (a, b) = (cell.value.as_ref().and_then(diacraft_doc::Value::number), got.value.as_ref().and_then(diacraft_doc::Value::number));
+        let (a, b) = (cell.value.as_ref().and_then(rdrawcraft_doc::Value::number), got.value.as_ref().and_then(rdrawcraft_doc::Value::number));
         match (a, b) {
             (Some(x), Some(y)) => prop_assert!((x - y).abs() < 1e-6, "{}: {} was {} and is {}", what, name, x, y),
             _ => prop_assert_eq!(shows(cell).1, shows(got).1, "{}: the value of {}", what, name),
@@ -151,8 +151,8 @@ fn assert_nothing_lost(model: &Shape, back: &Shape, what: &str) -> Result<(), Te
 
 proptest! {
     #![proptest_config(ProptestConfig {
-        // The size of a longer run is set by `DIACRAFT_PICTURE_TIER2_CASES` (an explicit `cases` beats `PROPTEST_CASES`).
-        cases: std::env::var("DIACRAFT_PICTURE_TIER2_CASES").ok().and_then(|v| v.parse().ok()).unwrap_or(400),
+        // The size of a longer run is set by `RDRAWCRAFT_PICTURE_TIER2_CASES` (an explicit `cases` beats `PROPTEST_CASES`).
+        cases: std::env::var("RDRAWCRAFT_PICTURE_TIER2_CASES").ok().and_then(|v| v.parse().ok()).unwrap_or(400),
         failure_persistence: None,
         ..ProptestConfig::default()
     })]

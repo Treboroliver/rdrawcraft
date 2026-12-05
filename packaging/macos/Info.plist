@@ -5,17 +5,17 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>CFBundleExecutable</key>
-    <string>DiaCraft</string>
+    <string>RDrawCraft</string>
     <key>CFBundleIconFile</key>
-    <string>DiaCraft</string>
+    <string>RDrawCraft</string>
     <key>CFBundleIdentifier</key>
-    <string>app.diacraft</string>
+    <string>app.rdrawcraft</string>
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>DiaCraft</string>
+    <string>RDrawCraft</string>
     <key>CFBundleDisplayName</key>
-    <string>DiaCraft</string>
+    <string>RDrawCraft</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -33,26 +33,26 @@
     <key>UTExportedTypeDeclarations</key>
     <array>
         <dict>
-            <key>UTTypeIdentifier</key><string>app.diacraft.drawing</string>
-            <key>UTTypeDescription</key><string>DiaCraft drawing</string>
+            <key>UTTypeIdentifier</key><string>app.rdrawcraft.drawing</string>
+            <key>UTTypeDescription</key><string>RDrawCraft drawing</string>
             <key>UTTypeConformsTo</key><array><string>public.data</string></array>
-            <key>UTTypeIconFile</key><string>Document-diacraft.icns</string>
+            <key>UTTypeIconFile</key><string>Document-rdrawcraft.icns</string>
             <key>UTTypeTagSpecification</key>
             <dict>
-                <key>public.filename-extension</key><array><string>diacraft</string></array>
-                <key>public.mime-type</key><string>application/x-diacraft</string>
+                <key>public.filename-extension</key><array><string>rdrawcraft</string></array>
+                <key>public.mime-type</key><string>application/x-rdrawcraft</string>
             </dict>
         </dict>
     </array>
     <key>CFBundleDocumentTypes</key>
     <array>
         <dict>
-            <key>CFBundleTypeName</key><string>DiaCraft drawing</string>
+            <key>CFBundleTypeName</key><string>RDrawCraft drawing</string>
             <key>CFBundleTypeRole</key><string>Editor</string>
             <key>LSHandlerRank</key><string>Owner</string>
-            <key>CFBundleTypeIconFile</key><string>Document-diacraft.icns</string>
-            <key>CFBundleTypeExtensions</key><array><string>diacraft</string></array>
-            <key>LSItemContentTypes</key><array><string>app.diacraft.drawing</string></array>
+            <key>CFBundleTypeIconFile</key><string>Document-rdrawcraft.icns</string>
+            <key>CFBundleTypeExtensions</key><array><string>rdrawcraft</string></array>
+            <key>LSItemContentTypes</key><array><string>app.rdrawcraft.drawing</string></array>
         </dict>
         <dict>
             <key>CFBundleTypeName</key><string>VSDX drawing</string>

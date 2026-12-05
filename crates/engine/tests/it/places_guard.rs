@@ -108,7 +108,7 @@ const HELD: &[(&str, usize)] = &[
     // itself or as the shape it was, in the same place, so no shape comes or goes and the counts of the nodes among them stay right (`across::dropped`'s test holds it).
     ("across/dropped.rs", 2),
     ("across/hold.rs", 4),
-    // (`onto.rs` gives the shapes whose ends hold plain places the glue formulas, one shape for one too, and the connectors of DiaCraft's that lack them the cells the
+    // (`onto.rs` gives the shapes whose ends hold plain places the glue formulas, one shape for one too, and the connectors of RDrawCraft's that lack them the cells the
     // VSDX application routes them by, and the shapes of an `.odg` no style link that is their master's: a page whose list of shapes is put whole for each, a
     // shape for a shape.)
     ("across/onto.rs", 3),

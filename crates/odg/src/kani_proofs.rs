@@ -1,4 +1,4 @@
-//! Kani proof harnesses for the byte code of DiaCraft's document file in an `.odg` package: the charge of a picture before its base64 text is decoded
+//! Kani proof harnesses for the byte code of RDrawCraft's document file in an `.odg` package: the charge of a picture before its base64 text is decoded
 //! (`body::picture_bytes`), and the age of a file's `version` (`docfile::Age::of`); the glue of the (`glue_box`, `past_frame_point`); and what the
 //! model writer charges and declares of kept markup (`bounded`, `node_total` of a text, `head_total`, `Left::plus`, `need_of`, `declared_by`); and,
 //! the law of the memory tests (`read::cost::held`, `slot`, `priced`), the charge of a text (`read::cost::text`, the codec's), what a read cost (`index::ReadCost`), a group's own entry of the document file
@@ -24,7 +24,7 @@
 //! `newstyles::places_of` and `markup_links` (hash maps and sets, and a document).
 //!
 //! **Not proved:** `text::model::drop_crossing` (three covers, and then two, ran CBMC out of 20 GB alone: the sort and the `retain` of a vector of
-//! covers, which hold their tags as strings, are copies at places the solver does not know); the names of DiaCraft's entries and of the parts it carries (`items::entry_name_ok`,
+//! covers, which hold their tags as strings, are copies at places the solver does not know); the names of RDrawCraft's entries and of the parts it carries (`items::entry_name_ok`,
 //! `vsdx_part_name_ok`, `native_part_name_ok`, `asread::entry_name_ok`: `split('/')`, `contains`, `chars` and `to_ascii_lowercase` of a name, the string trap, which ran the VSDX
 //! crate's `odf_entry_name_ok` out of 20 GB with only the case of each letter symbolic), `items::is_macro_part` (a `Part`, and the lower case of its name), `media_for_blob`
 //! (`split_once`, the memchr trap) and the caps of the carried entries (comparisons inline in the walk of the parts); `field_element` (a text filtered by Unicode's blanks, collected and
@@ -38,7 +38,7 @@
 //! names); the knots of `route::quadratic_controls` (a closure inside the parse of a formula's text); the size sum of `kept_markup` (inline in a method of the editor). Their unit
 //! tests hold them.
 
-use diacraft_container::xml::El;
+use rdrawcraft_container::xml::El;
 
 use crate::ext::body::{base64_decoded, picture_bytes};
 use crate::ext::docfile::{Age, VERSION};
@@ -197,7 +197,7 @@ fn kept_markup_is_within_the_cap_exactly_when_its_nodes_costs_are() {
     let (a, b): (usize, usize) = (kani::any(), kani::any());
     kani::assume(a < TEXTS.len() && b < TEXTS.len());
     let cap: usize = kani::any();
-    let text = |i: usize| diacraft_doc::RawNode::Text(std::sync::Arc::from(TEXTS[i]));
+    let text = |i: usize| rdrawcraft_doc::RawNode::Text(std::sync::Arc::from(TEXTS[i]));
     let nodes = [text(a), text(b)];
     let cost = |i: usize| TEXTS[i].len().max(1);
     let within = crate::write::bounded(nodes.iter(), cap);
@@ -219,7 +219,7 @@ fn a_text_of_kept_markup_is_charged_its_cost_exactly_when_the_cap_holds_it() {
     let a: usize = kani::any();
     kani::assume(a < TEXTS.len());
     let cap: usize = kani::any();
-    let alone = diacraft_doc::RawNode::Text(std::sync::Arc::from(TEXTS[a]));
+    let alone = rdrawcraft_doc::RawNode::Text(std::sync::Arc::from(TEXTS[a]));
     let cost = TEXTS[a].len().max(1);
     let got = node_total(&alone, cap);
     assert!(got == (cost <= cap).then_some(cost));
@@ -544,13 +544,13 @@ fn a_connectors_type_is_written_back_exactly_when_its_cells_are_what_the_reader_
     kani::cover!(type_agrees(Some("curve"), (style, ext)), "a curve");
 }
 
-/// `read::cost::text` (what the `.odg` reader charges a text of `n` bytes) for **every** length: **the codec's own charge** (`diacraft_sheetxml::model::cost::text_bytes`),
+/// `read::cost::text` (what the `.odg` reader charges a text of `n` bytes) for **every** length: **the codec's own charge** (`rdrawcraft_sheetxml::model::cost::text_bytes`),
 /// so the two readers of a drawing's text agree, nine eighths of the length rounded up, never under it, and monotone (a second length, beside it).
 #[kani::proof]
 fn the_reader_charges_a_text_as_the_codec_does_nine_eighths_of_its_length() {
     use crate::read::cost::text;
     let (n, more): (usize, usize) = (kani::any(), kani::any());
-    assert!(text(n) as u64 == diacraft_sheetxml::model::cost::text_bytes(n));
+    assert!(text(n) as u64 == rdrawcraft_sheetxml::model::cost::text_bytes(n));
     assert!(text(n) >= n);
     if n <= more {
         assert!(text(n) <= text(more));
@@ -585,7 +585,7 @@ fn a_shapes_link_to_a_place_of_the_file_is_the_id_of_the_style_there_and_any_oth
     let len: usize = kani::any();
     kani::assume(len <= 4);
     let ids = &all[..len];
-    let links = diacraft_doc::Links { line: kani::any(), fill: kani::any(), text: kani::any() };
+    let links = rdrawcraft_doc::Links { line: kani::any(), fill: kani::any(), text: kani::any() };
     let got = map_links(links, ids);
     let want = |link: Option<u32>| link.map(|p| if (p as usize) < len { all[p as usize] } else { p });
     assert!(got.line == want(links.line) && got.fill == want(links.fill) && got.text == want(links.text));

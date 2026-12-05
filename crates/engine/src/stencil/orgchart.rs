@@ -9,14 +9,14 @@
 //!   keep the shown form in (`own_text`), as a field's shown form lives in the text that holds it.
 //! * **The Shape Data** is the five default fields: Name, Title, Department, Telephone and E-mail (the rows `Name`, `Title`, `Department`, `Telephone` and `E_mail`, whose label is
 //!   `E-mail`), in that order, each a string; Name and Title start as placeholders (`Name`, and the position's kind as the title) so that a new shape shows what it is.
-//! * **The marker** is the user cell `User.DiaCraftOrgPosition` (ours: no cell is specified for it), whose value is the kind of position (`Executive`, `Manager`, `Position`,
+//! * **The marker** is the user cell `User.RDrawCraftOrgPosition` (ours: no cell is specified for it), whose value is the kind of position (`Executive`, `Manager`, `Position`,
 //!   `Assistant`, `Consultant`, `Vacancy`). It is what makes a shape a position of an org chart (`draw::orgchart`), on the master and on every shape dropped from it (a copy of the row
 //!   on the shape, so that a format that keeps no masters still knows the shape).
 //! * **The connection points** are the four middles of the sides, as the Rectangle master has them, so the chart's connectors glue at the bottom and the top, or at the side.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Row, Section, Sheet, Text, TextPart, Value};
+use rdrawcraft_doc::{Cell, CellName, Row, Section, Sheet, Text, TextPart, Value};
 
 use super::dress::TEXT_FORMAT;
 use super::{MasterSpec, More, Outline, SIDES, length, plain, put};
@@ -34,7 +34,7 @@ pub const ID: &str = "orgchart";
 pub const NAME: &str = super::names::stencil("orgchart");
 
 /// The user row that makes a shape a position of an org chart, and the value it holds: the kind of position.
-pub const MARKER_ROW: &str = "DiaCraftOrgPosition";
+pub const MARKER_ROW: &str = "RDrawCraftOrgPosition";
 
 /// The Shape Data fields of a position, in order: (row name, label, prompt).
 pub const FIELDS: [(&str, &str, &str); 5] = [

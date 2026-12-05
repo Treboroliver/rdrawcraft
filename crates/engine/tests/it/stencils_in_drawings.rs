@@ -1,15 +1,15 @@
 //! The built-in stencils a drawing had open come back when it is opened (issue 7 of the demo video): a drawing started from the Basic Network Diagram
-//! template and saved reopened with the default stencils, and `window.stencil` found no `network`. The list rides in DiaCraft's data (`template::STENCILS_CHILD`), which `.diacraft`, `.vsdx` and
+//! template and saved reopened with the default stencils, and `window.stencil` found no `network`. The list rides in RDrawCraft's data (`template::STENCILS_CHILD`), which `.rdrawcraft`, `.vsdx` and
 //! `.odg` all carry; a file with no list opens the stencils its masters came from.
 //!
 //! Every package is made by the engine's own writer; no file from another application is used (AGENTS.md).
 
 use std::sync::Arc;
 
-use diacraft_doc::{DIACRAFT_URN, Document, RawAttrs, RawElement, RawNode};
-use diacraft_engine::Session;
-use diacraft_engine::template::{self, STENCILS_CHILD};
-use diacraft_vsdx::{Kind, Variant, WriteOptions, write_with};
+use rdrawcraft_doc::{RDRAWCRAFT_URN, Document, RawAttrs, RawElement, RawNode};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::template::{self, STENCILS_CHILD};
+use rdrawcraft_vsdx::{Kind, Variant, WriteOptions, write_with};
 use serde_json::json;
 
 use crate::edit::{doc, drop_shape};
@@ -31,10 +31,10 @@ fn started_from_network() -> Session {
     s
 }
 
-/// The bytes of a drawing (a `.vsdx`) whose DiaCraft data holds `list` as the `open` attribute of the `stencils` child, put there as it is: a file somebody sent could say anything.
+/// The bytes of a drawing (a `.vsdx`) whose RDrawCraft data holds `list` as the `open` attribute of the `stencils` child, put there as it is: a file somebody sent could say anything.
 fn vsdx_with_list(list: &str) -> Vec<u8> {
     let mut document = Document::new_blank();
-    assert!(document.set_diacraft_child(STENCILS_CHILD, Some(&[("open", list)])));
+    assert!(document.set_rdrawcraft_child(STENCILS_CHILD, Some(&[("open", list)])));
     let options = WriteOptions { variant: Some(Variant { kind: Kind::Drawing, macro_enabled: false }), ..WriteOptions::default() };
     write_with(&document, None, &options).unwrap().bytes
 }
@@ -42,7 +42,7 @@ fn vsdx_with_list(list: &str) -> Vec<u8> {
 #[test]
 fn a_drawing_started_from_the_network_template_reopens_with_the_stencils_it_had_open_in_every_format() {
     // The demo's steps: `file.new {template: "basic_network"}`, drop shapes, `file.save_as`, `file.new`, `file.open`, then `window.stencil {stencil: "network"}`.
-    for extension in ["diacraft", "vsdx", "odg"] {
+    for extension in ["rdrawcraft", "vsdx", "odg"] {
         let dir = Dir::new();
         let mut s = started_from_network();
         assert_eq!(open_ids(&mut s), ["network", "computers", "basic"], "{extension}: the template's stencils");
@@ -63,8 +63,8 @@ fn a_drawing_started_from_the_network_template_reopens_with_the_stencils_it_had_
 }
 
 #[test]
-fn the_stencils_opened_by_hand_are_saved_with_the_drawing_and_open_again_in_a_diacraft_file_and_a_vsdx_file() {
-    for extension in ["diacraft", "vsdx"] {
+fn the_stencils_opened_by_hand_are_saved_with_the_drawing_and_open_again_in_a_rdrawcraft_file_and_a_vsdx_file() {
+    for extension in ["rdrawcraft", "vsdx"] {
         let dir = Dir::new();
         let mut s = blank_session();
         run(&mut s, "stencil.open", json!({ "id": "computers" }));
@@ -92,7 +92,7 @@ fn the_stencils_opened_by_hand_are_saved_with_the_drawing_and_open_again_in_a_di
 
 #[test]
 fn a_drawing_that_is_saved_with_the_stencils_it_opened_with_has_no_list_and_an_unedited_save_changes_no_byte() {
-    for extension in ["diacraft", "vsdx"] {
+    for extension in ["rdrawcraft", "vsdx"] {
         let dir = Dir::new();
         let mut s = blank_session();
         drop_shape(&mut s, "rectangle", 3.0, 3.0);
@@ -116,7 +116,7 @@ fn a_drawing_that_is_saved_with_the_stencils_it_opened_with_has_no_list_and_an_u
 #[test]
 fn a_file_that_names_no_stencil_opens_the_stencils_its_masters_came_from() {
     // A shape dropped by its master's id needs no stencil open: the drawing holds the master, whose fixed identity says which stencil it came from.
-    for extension in ["diacraft", "vsdx", "odg"] {
+    for extension in ["rdrawcraft", "vsdx", "odg"] {
         let dir = Dir::new();
         let mut s = blank_session();
         run(&mut s, "shape.drop", json!({ "master": "network.router", "page": 1, "x": 3.0, "y": 4.0 }));
@@ -159,8 +159,8 @@ fn a_file_that_names_ten_thousand_stencils_or_names_that_are_not_built_in_opens_
     let words: Vec<&str> = opened["file"]["warnings"].as_array().unwrap().iter().map(|w| w.as_str().unwrap()).collect();
     assert!(words.iter().any(|w| w.contains("never followed") && w.contains("in the file")), "{words:?}");
     assert!(t.document().is_some(), "the drawing is open all the same");
-    // The same through a `.diacraft` file: saved from the drawing that opened, and opened again.
-    let native = dir.path("many.diacraft");
+    // The same through a `.rdrawcraft` file: saved from the drawing that opened, and opened again.
+    let native = dir.path("many.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": native }));
     let mut u = Session::new();
     run(&mut u, "file.open", json!({ "path": native }));
@@ -170,15 +170,15 @@ fn a_file_that_names_ten_thousand_stencils_or_names_that_are_not_built_in_opens_
 
 #[test]
 fn data_of_a_later_version_is_not_read_for_stencils_and_a_save_says_it_did_not_record_them() {
-    // The file's DiaCraft data is of a version this build does not read: it is kept as it is, no list is read from it, and the stencils opened since are told not to be recorded.
+    // The file's RDrawCraft data is of a version this build does not read: it is kept as it is, no list is read from it, and the stencils opened since are told not to be recorded.
     let child = RawElement { name: "dc:stencils".into(), attrs: RawAttrs::from_pairs([("open", "network")]), children: Vec::new() };
     let data = RawElement {
         name: "dc:Data".into(),
-        attrs: RawAttrs::from_pairs([("xmlns:dc".to_owned(), DIACRAFT_URN.to_owned()), ("dc:version".to_owned(), "99".to_owned())]),
+        attrs: RawAttrs::from_pairs([("xmlns:dc".to_owned(), RDRAWCRAFT_URN.to_owned()), ("dc:version".to_owned(), "99".to_owned())]),
         children: vec![RawNode::Element(child)],
     };
     let mut document = Document::new_blank();
-    document.diacraft = Some(Arc::new(data));
+    document.rdrawcraft = Some(Arc::new(data));
     let options = WriteOptions { variant: Some(Variant { kind: Kind::Drawing, macro_enabled: false }), ..WriteOptions::default() };
     let bytes = write_with(&document, None, &options).unwrap().bytes;
     let dir = Dir::new();

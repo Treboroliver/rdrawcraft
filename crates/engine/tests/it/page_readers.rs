@@ -9,10 +9,10 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use diacraft_calc::work;
-use diacraft_doc::{Cell, CellAddr, RowKey, Value as Held};
-use diacraft_engine::Session;
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_calc::work;
+use rdrawcraft_doc::{Cell, CellAddr, RowKey, Value as Held};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 use serde_json::{Value, json};
 
 use crate::native_common::Dir;
@@ -56,15 +56,15 @@ pub(crate) fn exact(s: &mut Session, command: &str, params: Value, expect: impl 
     expect(s);
     settled(s.document().unwrap());
     let dir = Dir::new();
-    for ext in ["diacraft", "vsdx"] {
+    for ext in ["rdrawcraft", "vsdx"] {
         let path = dir.path(&format!("page-readers.{ext}"));
         run(s, "file.save_as", json!({"path": path}));
         let mut reopened = Session::new();
         reopened.execute("file.open", &json!({"path": path})).unwrap_or_else(|e| panic!("the {ext} file does not open: {e}"));
         expect(&mut reopened);
         settled(reopened.document().unwrap());
-        if ext == "diacraft" {
-            assert!(s.document() == reopened.document(), "the drawing read back from a .diacraft file is the drawing that was saved");
+        if ext == "rdrawcraft" {
+            assert!(s.document() == reopened.document(), "the drawing read back from a .rdrawcraft file is the drawing that was saved");
         }
     }
     assert_eq!(check_session(s), Ok(()));

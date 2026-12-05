@@ -14,7 +14,7 @@ use std::cell::OnceCell;
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellAddr, DefFamily, Definition, Document, ForeignData, Format, MAX_SHAPE_DEPTH, Master, Owner, Page, PartRole, Resolver, Row, RowKey,
     Section, Shape, ShapeList, ShapeRef, ShapeType, Sheet, SheetRef, Style, Text, TextPart, ValueKind,
 };
@@ -149,7 +149,7 @@ impl<'d> Named<'d> {
         for cell in face_cells {
             let Some(value) = row.cells.get(*cell).and_then(|c| c.value.as_ref()) else { continue };
             let text = value.text();
-            if matches!(value.reading(), diacraft_doc::Reading::Themed) || is_default(diacraft_doc::ValueKind::Font, text) {
+            if matches!(value.reading(), rdrawcraft_doc::Reading::Themed) || is_default(rdrawcraft_doc::ValueKind::Font, text) {
                 continue;
             }
             let by_number = if cells::face_number(text).is_some() {
@@ -178,8 +178,8 @@ impl<'d> Named<'d> {
 }
 
 /// The plain `text:span`s of a paragraph that hold values of their style no cell says, by where they begin.
-fn plain_runs_that_hold_values(runs: &[diacraft_doc::OdfRun]) -> Vec<&diacraft_doc::OdfRun> {
-    let mut held: Vec<&diacraft_doc::OdfRun> = runs.iter().filter(|r| r.element.is_none() && r.from < r.to && !r.style.held.is_empty()).collect();
+fn plain_runs_that_hold_values(runs: &[rdrawcraft_doc::OdfRun]) -> Vec<&rdrawcraft_doc::OdfRun> {
+    let mut held: Vec<&rdrawcraft_doc::OdfRun> = runs.iter().filter(|r| r.element.is_none() && r.from < r.to && !r.style.held.is_empty()).collect();
     held.sort_by_key(|r| r.from);
     held
 }
@@ -199,7 +199,7 @@ fn counts_rows(class: Class) -> bool {
 /// it walks and not by the compare (a hundred thousand definitions scanned for each of a hundred thousand took nine seconds for the sixty million steps they were charged at one each, measured).
 const ELEMENT_STEPS: usize = 16;
 
-/// The steps a lookup of what a cell resolves to is charged: it walks a master and a chain of at most [`diacraft_doc::MAX_STYLE_STEPS`] style sheets, and the tables it reads are built once.
+/// The steps a lookup of what a cell resolves to is charged: it walks a master and a chain of at most [`rdrawcraft_doc::MAX_STYLE_STEPS`] style sheets, and the tables it reads are built once.
 const RESOLVE_STEPS: usize = 16;
 
 /// Where a cell is, for the lookup of what it resolves to.
@@ -516,28 +516,28 @@ impl<'d> Compare<'d> {
     }
 
     // What the format keeps beside the cells is compared with the meter: each scan is charged before it is made.
-    fn attrs_kept(&self, before: &diacraft_doc::RawAttrs, after: &diacraft_doc::RawAttrs) -> bool {
+    fn attrs_kept(&self, before: &rdrawcraft_doc::RawAttrs, after: &rdrawcraft_doc::RawAttrs) -> bool {
         kept::attrs_kept(before, after, &self.meter)
     }
 
-    fn nodes_kept(&self, before: &diacraft_doc::Passthrough, after: &diacraft_doc::Passthrough) -> bool {
+    fn nodes_kept(&self, before: &rdrawcraft_doc::Passthrough, after: &rdrawcraft_doc::Passthrough) -> bool {
         kept::nodes_kept(before, after, &self.meter)
     }
 
-    fn kept_kept(&self, before: &diacraft_doc::Kept, after: &diacraft_doc::Kept) -> bool {
+    fn kept_kept(&self, before: &rdrawcraft_doc::Kept, after: &rdrawcraft_doc::Kept) -> bool {
         kept::kept_kept(before, after, &self.meter)
     }
 
-    fn rest_kept(&self, before: &diacraft_doc::VsdxRest, after: &diacraft_doc::VsdxRest) -> bool {
+    fn rest_kept(&self, before: &rdrawcraft_doc::VsdxRest, after: &rdrawcraft_doc::VsdxRest) -> bool {
         kept::rest_kept(before, after, &self.meter)
     }
 
-    fn held_lost(&self, before: &[diacraft_doc::Held], after: &[diacraft_doc::Held]) -> u32 {
+    fn held_lost(&self, before: &[rdrawcraft_doc::Held], after: &[rdrawcraft_doc::Held]) -> u32 {
         kept::held_lost(before, after, &self.meter)
     }
 
     /// Whether the held formatting of a text's paragraph or run is in the file's: every held value of the drawing's has one of its group with the same attributes.
-    fn held_lost_text(&self, before: &[diacraft_doc::HeldStyleValue], after: &[diacraft_doc::HeldStyleValue]) -> bool {
+    fn held_lost_text(&self, before: &[rdrawcraft_doc::HeldStyleValue], after: &[rdrawcraft_doc::HeldStyleValue]) -> bool {
         if before.is_empty() || !self.meter.charge(before.len().saturating_mul(after.len().max(1))) {
             return false;
         }
@@ -545,12 +545,12 @@ impl<'d> Compare<'d> {
     }
 
     /// Whether the kept data of a master's slot (a VSDX element the master had no place for) is all in the file's.
-    fn kept_kept_ext(&self, before: &diacraft_doc::Ext<diacraft_doc::Kept>, after: &diacraft_doc::Ext<diacraft_doc::Kept>) -> bool {
+    fn kept_kept_ext(&self, before: &rdrawcraft_doc::Ext<rdrawcraft_doc::Kept>, after: &rdrawcraft_doc::Ext<rdrawcraft_doc::Kept>) -> bool {
         match before.get() {
             None => true,
             Some(wanted) => {
                 let found = after.get();
-                let empty = diacraft_doc::Kept::default();
+                let empty = rdrawcraft_doc::Kept::default();
                 self.kept_kept(&wanted.odf, found.map_or(&empty, |f| &f.odf))
                     && self.rest_kept(&wanted.vsdx, &found.map(|f| f.vsdx.clone()).unwrap_or_default())
             }
@@ -800,8 +800,8 @@ impl<'d> Compare<'d> {
         sheets: &(SheetRef, SheetRef),
         section: Option<(&str, Option<u32>)>,
         row: Option<&RowKey>,
-        before: &diacraft_doc::Cells,
-        after: &diacraft_doc::Cells,
+        before: &rdrawcraft_doc::Cells,
+        after: &rdrawcraft_doc::Cells,
     ) -> Result<u32, Stop> {
         let mut flags = 0;
         for (name, wanted) in before {
@@ -863,7 +863,7 @@ impl<'d> Compare<'d> {
                     if let Some(data) = wanted.ext.get()
                         && let Some(held) = data.odf.held.as_ref()
                     {
-                        let have: Vec<diacraft_doc::Held> = row.ext.get().and_then(|f| f.odf.held.clone()).into_iter().collect();
+                        let have: Vec<rdrawcraft_doc::Held> = row.ext.get().and_then(|f| f.odf.held.clone()).into_iter().collect();
                         let lost = self.held_lost(std::slice::from_ref(held), &have);
                         differs |= self.flags(lost, "a held value of a row did not come back");
                     }
@@ -1132,15 +1132,15 @@ impl<'d> Compare<'d> {
     ///
     /// **The cost** is a step for each run of both lists, and for the plain runs that hold values a step for each stretch between two places where any begins or ends, for each run of both, charged
     /// before the stretches are walked.
-    fn runs_differ(&mut self, wanted: &[diacraft_doc::OdfRun], found: &[diacraft_doc::OdfRun]) -> Result<RunsSaid, Stop> {
+    fn runs_differ(&mut self, wanted: &[rdrawcraft_doc::OdfRun], found: &[rdrawcraft_doc::OdfRun]) -> Result<RunsSaid, Stop> {
         let mut said = RunsSaid { why: None, links: 0 };
         self.step(wanted.len().saturating_add(found.len()))?;
         // The elements: the drawing's and the file's, each in the order the runs begin, walked together.
         let mut wanted_elements = wanted.iter().filter(|r| r.element.is_some()).peekable();
         let mut found_elements = found.iter().filter(|r| r.element.is_some()).peekable();
-        let place = |r: &diacraft_doc::OdfRun| (r.from, std::cmp::Reverse(r.to));
-        let is_link = |r: &diacraft_doc::OdfRun| r.element.as_ref().is_some_and(|e| e.name.rsplit(':').next() == Some("a"));
-        let lost = |said: &mut RunsSaid, r: &diacraft_doc::OdfRun| {
+        let place = |r: &rdrawcraft_doc::OdfRun| (r.from, std::cmp::Reverse(r.to));
+        let is_link = |r: &rdrawcraft_doc::OdfRun| r.element.as_ref().is_some_and(|e| e.name.rsplit(':').next() == Some("a"));
+        let lost = |said: &mut RunsSaid, r: &rdrawcraft_doc::OdfRun| {
             if is_link(r) {
                 said.links = said.links.saturating_add(1);
             } else {
@@ -1187,7 +1187,7 @@ impl<'d> Compare<'d> {
         places.sort_unstable();
         places.dedup();
         let (mut next_wanted, mut next_found) = (wanted_held.iter().peekable(), found_held.iter().peekable());
-        let (mut wanted_over, mut found_over): (Vec<&diacraft_doc::OdfRun>, Vec<&diacraft_doc::OdfRun>) = (Vec::new(), Vec::new());
+        let (mut wanted_over, mut found_over): (Vec<&rdrawcraft_doc::OdfRun>, Vec<&rdrawcraft_doc::OdfRun>) = (Vec::new(), Vec::new());
         for pair in places.windows(2) {
             let &[from, to] = pair else { continue };
             for (next, over) in [(&mut next_wanted, &mut wanted_over), (&mut next_found, &mut found_over)] {
@@ -1198,7 +1198,7 @@ impl<'d> Compare<'d> {
             }
             // **Charged before the lists are made and before they are compared**: the runs that cover the stretch, the values they hold, and each value of the drawing's against each of the file's
             // (the comparison of a value is a step, as `held_lost_text`'s is), so that a paragraph of many stretches that each hold many values stops the walk at the budget, in words.
-            let held_in = |over: &[&diacraft_doc::OdfRun]| over.iter().fold(0usize, |sum, r| sum.saturating_add(r.style.held.len()));
+            let held_in = |over: &[&rdrawcraft_doc::OdfRun]| over.iter().fold(0usize, |sum, r| sum.saturating_add(r.style.held.len()));
             let (many_before, many_after) = (held_in(&wanted_over), held_in(&found_over));
             self.step(
                 many_before
@@ -1228,7 +1228,7 @@ impl<'d> Compare<'d> {
         // **The paragraphs a picture's `draw:image` held** (the words LibreOffice draws on a picture, which the `.odg` reader keeps whole on the picture): each in the file's, or the
         // paragraphs are counted as text that differs.
         if let Some(wanted) = before.ext.get().map(|data| &data.odf.kept).filter(|kept| !kept.is_empty()) {
-            let none = diacraft_doc::Passthrough::new();
+            let none = rdrawcraft_doc::Passthrough::new();
             let have = after.and_then(|f| f.ext.get()).map_or(&none, |data| &data.odf.kept);
             if !self.nodes_kept(wanted, have) {
                 let n = u64::try_from(wanted.len()).unwrap_or(u64::MAX);
@@ -1290,15 +1290,15 @@ impl<'d> Compare<'d> {
         }
         if let Some(wanted) = before.ext.get() {
             let found = after.ext.get();
-            let have: &[diacraft_doc::Held] = found.map_or(&[], |f| f.odf.held.as_slice());
+            let have: &[rdrawcraft_doc::Held] = found.map_or(&[], |f| f.odf.held.as_slice());
             let lost = kept::held_lost_with_outline(&wanted.odf.held, have, &self.meter, || {
                 let Some(found) = found else { return false };
                 let children = &found.odf.kept.kept;
                 !self.meter.charge(children.len().saturating_add(before.sheet.sections.len()))
-                    || diacraft_odg::write::matches_flipped_outline(&before.sheet, children)
+                    || rdrawcraft_odg::write::matches_flipped_outline(&before.sheet, children)
             });
             flags |= self.flags(lost, "a held value of the shape did not come back");
-            let empty = diacraft_doc::Kept::default();
+            let empty = rdrawcraft_doc::Kept::default();
             let kept = found.map_or(&empty, |f| &f.odf.kept);
             // The element of an embedded object (`draw:object`, `draw:object-ole`) is the object's: a VSDX file holds it as an embedding, which the shape reads back as the object, and an object that is
             // in neither form in the file is an object that did not come back (an `.odg`'s frame shows the replacement picture, and holds the object's element).
@@ -1484,7 +1484,7 @@ impl<'d> Compare<'d> {
             if held.odf.layout.is_some() && held.odf.layout != layout {
                 flags |= self.flag(Class::Masters, || "the page's layout".to_owned());
             }
-            let empty = diacraft_doc::Kept::default();
+            let empty = rdrawcraft_doc::Kept::default();
             if !self.kept_kept(&held.odf.kept, found.map_or(&empty, |f| &f.odf.kept)) {
                 self.count(Class::KeptData, 1, || "the page's kept markup".to_owned());
             }
@@ -1502,7 +1502,7 @@ impl<'d> Compare<'d> {
     }
 
     /// The glued ends of the shapes of a page or a master, from its connections: a step for each.
-    fn glued_ends(&mut self, connects: &diacraft_doc::Connects) -> Result<(), Stop> {
+    fn glued_ends(&mut self, connects: &rdrawcraft_doc::Connects) -> Result<(), Stop> {
         self.step(connects.len())?;
         self.glued.clear();
         for c in connects.iter() {
@@ -1523,7 +1523,7 @@ impl<'d> Compare<'d> {
     /// connections under other numbers, which [`Class::ShapeNumbers`] tells once for each shape; a connection is lost when it joins other shapes or other cells, or is not there).
     fn connections(&mut self, before: &Page, after: &Page) -> Result<(), Stop> {
         self.step(before.connects.len().saturating_add(after.connects.len()))?;
-        let key = |c: &diacraft_doc::Connect| (c.from_sheet, c.to_sheet, c.from_cell.clone(), c.to_cell.clone());
+        let key = |c: &rdrawcraft_doc::Connect| (c.from_sheet, c.to_sheet, c.from_cell.clone(), c.to_cell.clone());
         let mut have: HashMap<ConnectKey, usize> = HashMap::new();
         for connect in after.connects.iter() {
             *have.entry(key(connect)).or_insert(0) += 1;
@@ -1646,7 +1646,7 @@ impl<'d> Compare<'d> {
             flags |= self.sheet(&sheets, &wanted.sheet, &found.sheet)?;
             if let Some(held) = wanted.ext.get() {
                 let other = found.ext.get();
-                let have: &[diacraft_doc::Held] = other.map_or(&[], |f| f.odf.held.as_slice());
+                let have: &[rdrawcraft_doc::Held] = other.map_or(&[], |f| f.odf.held.as_slice());
                 let lost = self.held_lost(&held.odf.held, have);
                 flags |= self.flags(lost, "a held value of the style did not come back");
                 if held.odf.parent.is_some() && other.and_then(|f| f.odf.parent.as_ref()) != held.odf.parent.as_ref() {
@@ -1746,7 +1746,7 @@ impl<'d> Compare<'d> {
                 self.count(Class::Layers, 1, || "a layer of the layer set is not in the file as it was".to_owned());
             }
         }
-        let empty = diacraft_doc::Kept::default();
+        let empty = rdrawcraft_doc::Kept::default();
         if !self.kept_kept(&before.odf.kept, after.map_or(&empty, |a| &a.odf.kept)) {
             self.count(Class::KeptData, 1, || "the document's kept markup".to_owned());
         } else if !self.rest_kept(&before.vsdx, &after.map(|a| a.vsdx.clone()).unwrap_or_default()) {
@@ -1761,7 +1761,7 @@ impl<'d> Compare<'d> {
         let (before, after) = (self.before, self.after);
         self.here(String::new);
         self.step(before.parts.len().saturating_add(after.parts.len()))?;
-        let class_of_part = |part: &diacraft_doc::Part| {
+        let class_of_part = |part: &rdrawcraft_doc::Part| {
             if crate::across::hold::is_macro_part(part) {
                 Class::Macros
             } else if crate::across::hold::is_object_part(part) {
@@ -1820,16 +1820,16 @@ impl<'d> Compare<'d> {
     /// The font faces, the themes and the properties.
     ///
     /// **A face is missing when the file read back has no face of its name** (in any case). **A face that is its name and nothing more** (no attribute of a VSDX file's `FaceName`, no markup of
-    /// an `.odg` declaration, nothing of DiaCraft's own) **is looked for only where a cell of the drawing names it** ([`Compare::faces_named`]): such a row says nothing a cell does
+    /// an `.odg` declaration, nothing of RDrawCraft's own) **is looked for only where a cell of the drawing names it** ([`Compare::faces_named`]): such a row says nothing a cell does
     /// not, and the one a VSDX writer puts in the table of a new drawing (MS-VSDX asks for a row, and nothing names it) is in no `.odg`, which declares the faces its texts use, so a file without
     /// it lost nothing. A face a cell names, and one that holds more than its name, is a missing font when the file lacks it.
     fn document_data(&mut self) -> Result<(), Stop> {
         let (before, after) = (self.before, self.after);
         self.step(before.fonts.len().saturating_add(after.fonts.len()).saturating_add(before.themes.len()))?;
         let faces: std::collections::HashSet<String> = after.fonts.iter().map(|f| f.name_u.to_ascii_lowercase()).collect();
-        let missing: Vec<(&diacraft_doc::FaceName, String)> =
+        let missing: Vec<(&rdrawcraft_doc::FaceName, String)> =
             before.fonts.iter().map(|f| (f, f.name_u.to_ascii_lowercase())).filter(|(_, key)| !faces.contains(key)).collect();
-        let bare = |face: &diacraft_doc::FaceName| face.raw.is_empty() && face.ext.is_empty();
+        let bare = |face: &rdrawcraft_doc::FaceName| face.raw.is_empty() && face.ext.is_empty();
         let unnamed: std::collections::HashSet<String> = missing.iter().filter(|(face, _)| bare(face)).map(|(_, key)| key.clone()).collect();
         let named = if unnamed.is_empty() { unnamed } else { self.faces_named(before, unnamed)? };
         for (face, key) in missing {
@@ -1959,40 +1959,40 @@ impl<'d> Compare<'d> {
 
 /// What a comparison of a node of kept markup walks at the most: a step for each node and each attribute, and one for each 64 bytes it holds (an element's name and its attributes' names and values,
 /// a text, a comment, an instruction's target and data), counted down its tree with a stack of its own (the tree is the reader's, within its depth and its items).
-pub(crate) fn node_cost(node: &diacraft_doc::RawNode) -> usize {
+pub(crate) fn node_cost(node: &rdrawcraft_doc::RawNode) -> usize {
     let mut cost = 0usize;
-    let mut stack: Vec<&diacraft_doc::RawNode> = vec![node];
+    let mut stack: Vec<&rdrawcraft_doc::RawNode> = vec![node];
     while let Some(next) = stack.pop() {
         cost = cost.saturating_add(1);
         match next {
-            diacraft_doc::RawNode::Element(e) => {
+            rdrawcraft_doc::RawNode::Element(e) => {
                 let bytes = e.attrs.iter().map(|(n, v)| n.len().saturating_add(v.len())).fold(e.name.len(), usize::saturating_add);
                 cost = cost.saturating_add(e.attrs.len()).saturating_add(bytes >> 6);
                 stack.extend(e.children.iter());
             }
             // Every node that holds bytes is charged by them: a text, a comment, an instruction's target and data (the security scan's second finding).
-            diacraft_doc::RawNode::Text(t) | diacraft_doc::RawNode::Comment(t) => cost = cost.saturating_add(t.len() >> 6),
-            diacraft_doc::RawNode::Pi { target, data } => cost = cost.saturating_add(target.len().saturating_add(data.len()) >> 6),
+            rdrawcraft_doc::RawNode::Text(t) | rdrawcraft_doc::RawNode::Comment(t) => cost = cost.saturating_add(t.len() >> 6),
+            rdrawcraft_doc::RawNode::Pi { target, data } => cost = cost.saturating_add(target.len().saturating_add(data.len()) >> 6),
         }
     }
     cost
 }
 
 /// The nodes a text holds whole where they stand, each with what a comparison of it walks ([`node_cost`]).
-fn sized_in_text(text: &Text) -> Vec<(&diacraft_doc::RawNode, usize)> {
+fn sized_in_text(text: &Text) -> Vec<(&rdrawcraft_doc::RawNode, usize)> {
     held_in_text(text).map(|node| (node, node_cost(node))).collect()
 }
 
 /// The nodes a text holds whole where they stand (`TextPart::OdfRaw`), in order.
-fn held_in_text(text: &Text) -> impl Iterator<Item = &diacraft_doc::RawNode> {
+fn held_in_text(text: &Text) -> impl Iterator<Item = &rdrawcraft_doc::RawNode> {
     text.parts.iter().filter_map(|p| if let TextPart::OdfRaw(node) = p { Some(&**node) } else { None })
 }
 
 /// Whether a node a text holds shows a picture: it is, or holds, a `draw:image` (by its local name), looked for down its tree with a stack of its own.
-fn shows_picture(node: &diacraft_doc::RawNode) -> bool {
-    let mut stack: Vec<&diacraft_doc::RawNode> = vec![node];
+fn shows_picture(node: &rdrawcraft_doc::RawNode) -> bool {
+    let mut stack: Vec<&rdrawcraft_doc::RawNode> = vec![node];
     while let Some(next) = stack.pop() {
-        if let diacraft_doc::RawNode::Element(e) = next {
+        if let rdrawcraft_doc::RawNode::Element(e) = next {
             if e.name.rsplit(':').next() == Some("image") {
                 return true;
             }
@@ -2003,36 +2003,36 @@ fn shows_picture(node: &diacraft_doc::RawNode) -> bool {
 }
 
 /// How many elements of an embedded object a shape's kept markup holds.
-fn object_elements(kept: &diacraft_doc::Kept) -> usize {
+fn object_elements(kept: &rdrawcraft_doc::Kept) -> usize {
     kept.kept
         .iter()
-        .filter(|placed| matches!(&placed.node, diacraft_doc::RawNode::Element(e) if &*e.name == "draw:object" || &*e.name == "draw:object-ole"))
+        .filter(|placed| matches!(&placed.node, rdrawcraft_doc::RawNode::Element(e) if &*e.name == "draw:object" || &*e.name == "draw:object-ole"))
         .count()
 }
 
 /// The kept markup of a shape without the elements of an embedded object.
-fn without_object_elements(kept: &diacraft_doc::Kept) -> diacraft_doc::Kept {
-    let nodes: Vec<diacraft_doc::Placed> = kept
+fn without_object_elements(kept: &rdrawcraft_doc::Kept) -> rdrawcraft_doc::Kept {
+    let nodes: Vec<rdrawcraft_doc::Placed> = kept
         .kept
         .iter()
-        .filter(|placed| !matches!(&placed.node, diacraft_doc::RawNode::Element(e) if &*e.name == "draw:object" || &*e.name == "draw:object-ole"))
+        .filter(|placed| !matches!(&placed.node, rdrawcraft_doc::RawNode::Element(e) if &*e.name == "draw:object" || &*e.name == "draw:object-ole"))
         .cloned()
         .collect();
-    diacraft_doc::Kept { raw: kept.raw.clone(), kept: diacraft_doc::Passthrough::from_nodes(nodes) }
+    rdrawcraft_doc::Kept { raw: kept.raw.clone(), kept: rdrawcraft_doc::Passthrough::from_nodes(nodes) }
 }
 
 /// The attributes of a definition but its name, for the match of a definition the file named another way.
-fn attrs_without_name(attrs: &diacraft_doc::RawAttrs) -> impl Iterator<Item = (&str, &str)> {
+fn attrs_without_name(attrs: &rdrawcraft_doc::RawAttrs) -> impl Iterator<Item = (&str, &str)> {
     attrs.iter().filter(|(name, _)| *name != "draw:name" && *name != "style:name")
 }
 
 /// The class a shape's kept markup that did not come back is told in: the outline and the glue points are geometry and connections, the rest is kept data.
-fn kept_class(before: &diacraft_doc::Kept, after: &diacraft_doc::Kept) -> Class {
-    let names = |kept: &diacraft_doc::Kept| -> Vec<String> {
+fn kept_class(before: &rdrawcraft_doc::Kept, after: &rdrawcraft_doc::Kept) -> Class {
+    let names = |kept: &rdrawcraft_doc::Kept| -> Vec<String> {
         kept.kept
             .iter()
             .filter_map(|placed| match &placed.node {
-                diacraft_doc::RawNode::Element(e) => Some(e.name.to_string()),
+                rdrawcraft_doc::RawNode::Element(e) => Some(e.name.to_string()),
                 _ => None,
             })
             .collect()
@@ -2049,14 +2049,14 @@ fn kept_class(before: &diacraft_doc::Kept, after: &diacraft_doc::Kept) -> Class 
 }
 
 /// What of a shape's kept markup is not in the file's, for the trace: the attributes whose value is not there, and the names of the elements of which the file holds fewer, at most eight of each.
-fn missing_kept(before: &diacraft_doc::Kept, after: &diacraft_doc::Kept) -> String {
+fn missing_kept(before: &rdrawcraft_doc::Kept, after: &rdrawcraft_doc::Kept) -> String {
     let attrs: Vec<String> = before.raw.iter().filter(|(n, v)| after.raw.get(n) != Some(*v)).map(|(n, _)| cut(n)).take(8).collect();
-    let names = |kept: &diacraft_doc::Kept| -> HashMap<String, usize> {
+    let names = |kept: &rdrawcraft_doc::Kept| -> HashMap<String, usize> {
         let mut out: HashMap<String, usize> = HashMap::new();
         for placed in kept.kept.iter() {
             let name = match &placed.node {
-                diacraft_doc::RawNode::Element(e) => e.name.to_string(),
-                diacraft_doc::RawNode::Text(_) => "text".to_owned(),
+                rdrawcraft_doc::RawNode::Element(e) => e.name.to_string(),
+                rdrawcraft_doc::RawNode::Text(_) => "text".to_owned(),
                 _ => "other node".to_owned(),
             };
             *out.entry(name).or_insert(0) += 1;

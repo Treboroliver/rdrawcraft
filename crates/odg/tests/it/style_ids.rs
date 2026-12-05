@@ -8,8 +8,8 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use diacraft_doc::{Cell, CellName, Document, Links, RawAttrs, Sheet, Style, Value};
-use diacraft_odg::{Limits, WriteError, WriteOptions, read, write_with};
+use rdrawcraft_doc::{Cell, CellName, Document, Links, RawAttrs, Sheet, Style, Value};
+use rdrawcraft_odg::{Limits, WriteError, WriteOptions, read, write_with};
 
 use crate::model_write::blank;
 use crate::write_core::{open_bytes, real};
@@ -87,7 +87,7 @@ fn shape_links(doc: &Document) -> Vec<(u32, Links)> {
 /// The package `bytes` with the part `name` replaced by `text`, the others as they are (the `mimetype` first and stored).
 fn replace_part(bytes: &[u8], name: &str, text: &str) -> Vec<u8> {
     use crate::zipbuild::{Item, build};
-    let package = diacraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
+    let package = rdrawcraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
     let items: Vec<Item> = package
         .parts()
         .map(|part| {
@@ -119,7 +119,7 @@ fn style_sheets_numbered_with_gaps_are_written_and_read_back_with_their_ids_link
     assert_eq!(shape_links(&back), shape_links(&doc), "the shapes' links");
 }
 
-/// The way back: the model read from the file is written again (as a file made from the model, as a `.diacraft` or a VSDX file would be), and the second file reads the same.
+/// The way back: the model read from the file is written again (as a file made from the model, as a `.rdrawcraft` or a VSDX file would be), and the second file reads the same.
 #[test]
 fn the_model_read_back_is_written_again_with_the_same_numbering() {
     let mut doc = gapped(3);
@@ -134,7 +134,7 @@ fn the_model_read_back_is_written_again_with_the_same_numbering() {
 
 /// The `style` entries of the document file in `bytes`, each as the text of its start tag.
 fn style_tags(bytes: &[u8]) -> Vec<String> {
-    let package = diacraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
+    let package = rdrawcraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
     let file = String::from_utf8_lossy(package.part("DiaCraft/document.xml").unwrap_or_default()).into_owned();
     file.split("<diacraft:style ").skip(1).map(|rest| rest.split('>').next().unwrap_or_default().to_owned()).collect()
 }
@@ -276,7 +276,7 @@ fn what_the_reader_does_with_ids_in_the_document_file_that_collide_or_do_not_num
     let mut doc = gapped(1);
     link_shape(&mut doc, 1, 30);
     let bytes = saved(&doc);
-    let package = diacraft_odg::package::Package::read(&bytes, &Limits::default()).unwrap();
+    let package = rdrawcraft_odg::package::Package::read(&bytes, &Limits::default()).unwrap();
     let file = String::from_utf8_lossy(package.part("DiaCraft/document.xml").unwrap_or_default()).into_owned();
     let edit = |from: &str, to: &str| -> Vec<u8> {
         assert!(file.contains(from), "{from} in {file}");
@@ -360,14 +360,14 @@ fn the_clock_on_sixty_thousand_style_sheets_with_and_without_gaps() {
 
 /// The text of the part `name` of the package `bytes`.
 fn part_text(bytes: &[u8], name: &str) -> String {
-    let package = diacraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
+    let package = rdrawcraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
     String::from_utf8_lossy(package.part(name).unwrap_or_default()).into_owned()
 }
 
-/// The package `bytes` as a program that does not know DiaCraft's document file writes it: the file, and the row of the manifest that lists it, are gone.
+/// The package `bytes` as a program that does not know RDrawCraft's document file writes it: the file, and the row of the manifest that lists it, are gone.
 fn without_document_file(bytes: &[u8]) -> Vec<u8> {
     use crate::zipbuild::{Item, build};
-    let package = diacraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
+    let package = rdrawcraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
     let items: Vec<Item> = package
         .parts()
         .filter(|part| *part != "DiaCraft/document.xml")
@@ -385,7 +385,7 @@ fn without_document_file(bytes: &[u8]) -> Vec<u8> {
     build(&items)
 }
 
-/// **Another program's edits.** A program that changes the properties of the common styles and keeps DiaCraft's document file (a text editor, a script) leaves the numbering as it was, and the cells it
+/// **Another program's edits.** A program that changes the properties of the common styles and keeps RDrawCraft's document file (a text editor, a script) leaves the numbering as it was, and the cells it
 /// gave a style are read; a program that does not know the file (LibreOffice) drops it, and the drawing reads numbered by the places of the styles, every link naming the style it named (the ID is the
 /// place, and the file's own markup says nothing more: the same as for any `.odg`).
 #[test]
@@ -471,7 +471,7 @@ fn a_hundred_thousand_entries_that_claim_ids_cost_the_reader_in_proportion_to_th
         let many: String = (0..entries).map(|k| format!("<diacraft:style name=\"Accent\" id=\"{}\"/>", 100 + k)).collect();
         let hostile =
             replace_part(&bytes, "DiaCraft/document.xml", &file.replacen("</diacraft:document>", &format!("{many}</diacraft:document>"), 1));
-        let (got, report) = diacraft_odg::read_partial(&hostile, &Limits::default());
+        let (got, report) = rdrawcraft_odg::read_partial(&hostile, &Limits::default());
         (got.map(|d| d.styles.iter().map(|s| s.id).collect::<Vec<_>>()), report.work.items)
     };
     let (small, few) = read_with(1_000);

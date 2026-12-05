@@ -22,8 +22,8 @@ use std::collections::hash_map::RandomState;
 use std::hash::BuildHasher;
 use std::sync::Arc;
 
-use diacraft_doc::{Row, Sheet, Text, TextPart};
-use diacraft_fonts::script::FontSlot;
+use rdrawcraft_doc::{Row, Sheet, Text, TextPart};
+use rdrawcraft_fonts::script::FontSlot;
 
 use super::lengths::length_text;
 use super::stylemap::{CellVal, Op, Val, is_colour};
@@ -338,7 +338,7 @@ pub(crate) fn slot_number(slot: FontSlot) -> u8 {
 }
 
 /// **The least font size the writer writes**, in inches: a tenth of a point. ODF 1.4 takes a positive font size only (1.0 and 1.1 took any length), so a size of 0, which a file of an earlier version
-/// may hold, is written as this, and the 0 rides in DiaCraft's data. Text of either size is too small to see.
+/// may hold, is written as this, and the 0 rides in RDrawCraft's data. Text of either size is too small to see.
 pub(crate) const LEAST_FONT_SIZE: f64 = 0.1 / 72.0;
 
 /// The font size written for a `Size` of `inches` (not negative): itself, or [`LEAST_FONT_SIZE`] for 0.
@@ -347,16 +347,16 @@ pub(crate) fn written_size(inches: f64) -> f64 {
 }
 
 /// Whether `section` is a `Character` section with a row whose `Size` is 0, which the writer writes as [`LEAST_FONT_SIZE`].
-pub(crate) fn zero_size_in(section: &diacraft_doc::Section) -> bool {
+pub(crate) fn zero_size_in(section: &rdrawcraft_doc::Section) -> bool {
     section.name.as_str() == "Character"
         && section
             .rows
             .iter()
-            .any(|row| row.cells.get("Size").and_then(|c| c.value.as_ref()).and_then(diacraft_doc::Value::number).is_some_and(|n| n == 0.0))
+            .any(|row| row.cells.get("Size").and_then(|c| c.value.as_ref()).and_then(rdrawcraft_doc::Value::number).is_some_and(|n| n == 0.0))
 }
 
 /// Whether a `Character` row of `sheet` has a `Size` of 0 ([`zero_size_in`]).
-pub(crate) fn holds_zero_size(sheet: &diacraft_doc::Sheet) -> bool {
+pub(crate) fn holds_zero_size(sheet: &rdrawcraft_doc::Sheet) -> bool {
     sheet.sections.iter().any(|s| zero_size_in(s))
 }
 
@@ -370,8 +370,8 @@ fn text(prop: usize, ns: Ns, local: &'static str, value: &str) -> Op {
 }
 
 /// A cell's value as the writer takes it: a number or text, never a formula.
-fn value(cell: &diacraft_doc::Cell) -> Result<CellVal, &'static str> {
-    if matches!(cell.formula, diacraft_doc::FormulaSlot::Local(_) | diacraft_doc::FormulaSlot::Inherit) {
+fn value(cell: &rdrawcraft_doc::Cell) -> Result<CellVal, &'static str> {
+    if matches!(cell.formula, rdrawcraft_doc::FormulaSlot::Local(_) | rdrawcraft_doc::FormulaSlot::Inherit) {
         return Err(WORDS_FORMULA);
     }
     CellVal::of(cell).map_err(|_| WORDS_VALUE)
@@ -420,7 +420,7 @@ pub(crate) fn row_props_in(
             let n = v.number;
             match *name {
                 "HorzAlign" => {
-                    // In a paragraph with `Flags` 1 the alignment is said by `start` and `end`, which follow the writing direction, so that a consumer of ODF puts the text where DiaCraft
+                    // In a paragraph with `Flags` 1 the alignment is said by `start` and `end`, which follow the writing direction, so that a consumer of ODF puts the text where RDrawCraft
                     // draws it; in any other it is `left` and `right`.
                     let rtl = get("Flags").and_then(|f| f.number) == Some(1.0);
                     let (align, last) = match n {
@@ -1096,7 +1096,7 @@ mod tests {
         assert!(counted[1] <= counted[0] * 4 + 16, "{counted:?}");
     }
 
-    use diacraft_doc::{Cell, CellName, Section, Value};
+    use rdrawcraft_doc::{Cell, CellName, Section, Value};
 
     fn number(x: f64) -> Cell {
         Cell::constant(Value::from_number(x).unwrap())

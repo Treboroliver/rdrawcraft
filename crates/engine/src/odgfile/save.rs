@@ -5,11 +5,11 @@
 
 use std::sync::Arc;
 
-use diacraft_color::Rgba;
-use diacraft_doc::Document;
-use diacraft_odg::{OriginalPackage, Variant, WriteError, WriteOptions, write_with};
-use diacraft_render::export::{encode_png, unpremultiply};
-use diacraft_render::{Clock, Limits, Parallel, Renderer, View, default_threads, page_paper_size};
+use rdrawcraft_color::Rgba;
+use rdrawcraft_doc::Document;
+use rdrawcraft_odg::{OriginalPackage, Variant, WriteError, WriteOptions, write_with};
+use rdrawcraft_render::export::{encode_png, unpremultiply};
+use rdrawcraft_render::{Clock, Limits, Parallel, Renderer, View, default_threads, page_paper_size};
 
 use super::OdgState;
 use super::flatten::{Flattened, flatten, flatten_model};
@@ -50,25 +50,25 @@ pub(crate) struct Saved {
     pub checked: Option<crate::check::Outcome>,
 }
 
-/// What a refusal tells a person to do, after the cause: take the change back, or **save the drawing as a `.diacraft` file**, which holds all the drawing does (Save As writes a
-/// drawing of an `.odg` as `.diacraft` and as a VSDX type so the words that said an `.odg` is saved only as an `.odg` "until saving in other formats is
+/// What a refusal tells a person to do, after the cause: take the change back, or **save the drawing as a `.rdrawcraft` file**, which holds all the drawing does (Save As writes a
+/// drawing of an `.odg` as `.rdrawcraft` and as a VSDX type so the words that said an `.odg` is saved only as an `.odg` "until saving in other formats is
 /// written" were stale, for a flat file). Save into the file is still an `.odg`.
-const WAY_OUT: &str = " Undo the change (edit.undo) to save, or use Save As to save the drawing as a .diacraft file, which holds it: a drawing opened from an .odg is saved only as an .odg by Save.";
+const WAY_OUT: &str = " Undo the change (edit.undo) to save, or use Save As to save the drawing as a .rdrawcraft file, which holds it: a drawing opened from an .odg is saved only as an .odg by Save.";
 
 /// The way out of a refusal when the drawing came from a flat file: the same words, for a flat file's own form, and the other
-/// way, which a flat drawing has since Save As writes it as a `.diacraft` file: that holds all the drawing does, so what the flat writer refuses is written there.
-const FLAT_WAY_OUT: &str = " Undo the change (edit.undo) to save, or use Save As to save the drawing as a .diacraft file, which holds it: a drawing opened from a flat file is saved only as a flat file by Save.";
+/// way, which a flat drawing has since Save As writes it as a `.rdrawcraft` file: that holds all the drawing does, so what the flat writer refuses is written there.
+const FLAT_WAY_OUT: &str = " Undo the change (edit.undo) to save, or use Save As to save the drawing as a .rdrawcraft file, which holds it: a drawing opened from a flat file is saved only as a flat file by Save.";
 
 /// The way out of a refusal whose cause is an undo, for a flat file: a redo gives the drawing the file has.
-const FLAT_WAY_OUT_REDO: &str = " Redo the change you took back (edit.redo) to save, or delete the shape or the page again, or use Save As to save the drawing as a .diacraft file, which holds it: a drawing opened from a flat file is saved only as a flat file by Save.";
+const FLAT_WAY_OUT_REDO: &str = " Redo the change you took back (edit.redo) to save, or delete the shape or the page again, or use Save As to save the drawing as a .rdrawcraft file, which holds it: a drawing opened from a flat file is saved only as a flat file by Save.";
 
 /// The way out of a refusal whose cause is an undo of a style sheet the file holds and the save cannot take out of it, for a flat file.
-const FLAT_WAY_OUT_REDO_STYLE: &str = " Redo the change you took back (edit.redo) to save, or use Save As to save the drawing as a .diacraft file, which holds it: a drawing opened from a flat file is saved only as a flat file by Save.";
+const FLAT_WAY_OUT_REDO_STYLE: &str = " Redo the change you took back (edit.redo) to save, or use Save As to save the drawing as a .rdrawcraft file, which holds it: a drawing opened from a flat file is saved only as a flat file by Save.";
 
 /// The way out of a refusal whose cause is an undo: a shape of the file that an undo put back, with a connector of the file glued to it. The change to take back
 /// is the undo, and undoing once more does not save (it goes round: the refusal is the same), so the words name a redo, which gives the drawing the file has, and
 /// the other way out, to delete the shape (or the page) again.
-const WAY_OUT_REDO: &str = " Redo the change you took back (edit.redo) to save, or delete the shape or the page again, or use Save As to save the drawing as a .diacraft file, which holds it: a drawing opened from an .odg is saved only as an .odg by Save.";
+const WAY_OUT_REDO: &str = " Redo the change you took back (edit.redo) to save, or delete the shape or the page again, or use Save As to save the drawing as a .rdrawcraft file, which holds it: a drawing opened from an .odg is saved only as an .odg by Save.";
 
 /// What a refusal to save as another kind of document (the writer's `write_media_type`: the file has no place to say it) tells a person to do. The change
 /// is not what the save cannot write, so taking it back (`WAY_OUT`) is no way out of it.
@@ -77,7 +77,7 @@ const KIND_WAY_OUT: &str = " Nothing was written, and undoing a change does not 
 
 /// The way out of a refusal whose cause is an undo of a style sheet the file holds and the save cannot take out of it (the writer's words say "taken back by an undo"): a
 /// redo gives the drawing the file has (the undo of a saved `theme.apply` is taken out of the file; this is for what cannot be).
-const WAY_OUT_REDO_STYLE: &str = " Redo the change you took back (edit.redo) to save, or use Save As to save the drawing as a .diacraft file, which holds it: a drawing opened from an .odg is saved only as an .odg by Save.";
+const WAY_OUT_REDO_STYLE: &str = " Redo the change you took back (edit.redo) to save, or use Save As to save the drawing as a .rdrawcraft file, which holds it: a drawing opened from an .odg is saved only as an .odg by Save.";
 
 /// What the writer says of a style sheet an undo took back that it cannot take out of the file.
 const STYLE_TAKEN_BACK: &str = "taken back by an undo";
@@ -135,7 +135,7 @@ pub(crate) fn save(
     // What a save of this file costs on its own, which the copies must leave room for.
     let room = max.saturating_sub(before).saturating_sub(state.index().read_cost().save_bytes());
     // **What the save that wrote the file from the model left out is left out of every save into it** (`LeftOut`): the drawing keeps it and the file never held it, so the drawing
-    // given whole differs from the file in what no save of it writes, and the save after the first, with no edit, was refused or counted as a change. DiaCraft's own skeleton (a drawing made from a
+    // given whole differs from the file in what no save of it writes, and the save after the first, with no edit, was refused or counted as a change. RDrawCraft's own skeleton (a drawing made from a
     // built-in template, `save_model`), and what the Save As was asked to leave out: the embedded objects here, the macro project by the writer (`WriteOptions::drop_macros`). A drawing read from
     // a file left nothing out, and is given as it is.
     // **A Save As is asked what to leave out, too** (a Save As from an `.odg` to another `.odg` ignored `drop_macros` and `drop_objects`): what the file was written without and what this
@@ -144,15 +144,15 @@ pub(crate) fn save(
     let bare = if left_out.skeleton { super::skeleton::without_skeleton(doc) } else { None };
     let base: &Document = bare.as_ref().unwrap_or(doc);
     let without = if left_out.asked.drop_objects {
-        across::onto::given(base, diacraft_doc::Format::Odf, left_out.asked).map_err(|why| failed(cmd, why))?.doc
+        across::onto::given(base, rdrawcraft_doc::Format::Odf, left_out.asked).map_err(|why| failed(cmd, why))?.doc
     } else {
         None
     };
     let base: &Document = without.as_ref().unwrap_or(base);
     // **The objects the model writer wrote as object frames ride no more**: the file holds each once, as the frame's `Object N`, and the drawing, which still holds the VSDX embedding, is given
-    // without it, as the model writer was given what it carried: a save of it with no edit is then no edit, and an edit does not write the object a second time under DiaCraft's own folder.
+    // without it, as the model writer was given what it carried: a save of it with no edit is then no edit, and an edit does not write the object a second time under RDrawCraft's own folder.
     let carried = if left_out.carried_objects {
-        diacraft_odg::without_carried_objects(base).map_err(|e| failed(cmd, refused_words(&e.to_string(), flat_file)))?
+        rdrawcraft_odg::without_carried_objects(base).map_err(|e| failed(cmd, refused_words(&e.to_string(), flat_file)))?
     } else {
         None
     };
@@ -175,7 +175,7 @@ pub(crate) fn save(
     }
     let mut warnings = flat.notes;
     // A drawing with no file yet is saved for the first time (`OpenFile::is_named`), and R25 lists the thumbnail among the parts of a new drawing: its package, made
-    // by DiaCraft or taken from a template, has none, so the picture is rendered and written even when nothing was changed. A drawing that has a file is
+    // by RDrawCraft or taken from a template, has none, so the picture is rendered and written even when nothing was changed. A drawing that has a file is
     // not: its save that is no edit is the file's own bytes, whatever the session says of changes.
     let first_save = !source.is_named();
     let thumbnail = if wants_thumbnail(dirty, first_save, flat_file) {
@@ -197,7 +197,7 @@ pub(crate) fn save(
     options.limits.max_write_memory = max.saturating_sub(held);
     let written = write_with(to_write, Some(&original), &options).map_err(|e| refusal(cmd, &e, held, max, flat_file))?;
     warnings.extend(written.notes.iter().map(ToString::to_string));
-    let pages: Vec<Arc<diacraft_doc::Page>> = to_write.pages.iter().cloned().collect();
+    let pages: Vec<Arc<rdrawcraft_doc::Page>> = to_write.pages.iter().cloned().collect();
     // What a LibreOffice save would drop of the drawing as the file now holds it (the copy the writer was given), which a person is told once and a program is told always.
     let notes: Vec<serde_json::Value> = note::note(&note::find(to_write)).into_iter().collect();
     Ok(Saved {
@@ -212,9 +212,9 @@ pub(crate) fn save(
     })
 }
 
-/// The way out a refusal of a save from the model alone tells a person: nothing was written, and a `.diacraft` file holds all that the drawing does (a VSDX type is the other way out: the model
+/// The way out a refusal of a save from the model alone tells a person: nothing was written, and a `.rdrawcraft` file holds all that the drawing does (a VSDX type is the other way out: the model
 /// writer of it writes a drawing made here). A change is not taken back to save: the drawing is not the file's, and the cause is what it holds, not what was last done to it.
-const MODEL_WAY_OUT: &str = " Nothing was written. A .diacraft file holds everything the drawing does: save it as .diacraft, or as a VSDX type (.vsdx), or take out what an .odg cannot say.";
+const MODEL_WAY_OUT: &str = " Nothing was written. A .rdrawcraft file holds everything the drawing does: save it as .rdrawcraft, or as a VSDX type (.vsdx), or take out what an .odg cannot say.";
 
 /// The words of a refusal of a save from the model alone: the cause, cut to leave room for the way out, which is never cut.
 pub(crate) fn model_refused_words(cause: &str) -> String {
@@ -237,12 +237,12 @@ fn model_refusal(cmd: &str, e: &WriteError, beside: u64, max: u64) -> EngineErro
 const COPY_SHARE: u64 = 3;
 
 /// The bytes of `doc` as an `.odg` (`Variant::Drawing`) or `.otg` (`Variant::Template`) **written from the model alone** (the design's 4.1): the drawing's working file is a
-/// `.diacraft` file or none (a new drawing), so there is no package to splice into, and `diacraft_odg::write_with(doc, None, ..)` makes one from the model, with what it holds of the file
+/// `.rdrawcraft` file or none (a new drawing), so there is no package to splice into, and `rdrawcraft_odg::write_with(doc, None, ..)` makes one from the model, with what it holds of the file
 /// the drawing came from in its place. **The kind is asked for always**: a drawing made from a template file is a drawing, and one saved as `.otg` is a template.
 ///
 /// **The bookkeeping follows the content stamp, and never the dirty flag** (the design's 4.4; a reopen does not keep the flag): while the model is what it was when it was read from a foreign
 /// file (`Session::content_unchanged`) the writer writes the generator and the thumbnail as the model holds them and no picture is rendered; otherwise, and for a drawing that was never read
-/// from a file (it has no stamp), the generator is DiaCraft's and the first page is rendered for the thumbnail.
+/// from a file (it has no stamp), the generator is RDrawCraft's and the first page is rendered for the thumbnail.
 ///
 /// **The shapes are handed to the writer as a save into a file hands its new ones**: the engine's own shapes flattened to what a shape of an `.odg` is (`flatten_model`: a shape that holds
 /// ODF data is in the file's form already, and is left as it is), which the writer's gate and this one count beside what the engine holds. Nothing the engine changes is the model's.
@@ -258,16 +258,16 @@ pub(crate) fn save_model(cmd: &str, s: &Session, doc: &Arc<Document>, variant: V
     if before >= max {
         return Err(failed(cmd, memory_words(before, max)));
     }
-    // A drawing started from a built-in template holds the VSDX package data of DiaCraft's own skeleton, which no `.odg` says and which is no person's (`skeleton`): the writer is given the
+    // A drawing started from a built-in template holds the VSDX package data of RDrawCraft's own skeleton, which no `.odg` says and which is no person's (`skeleton`): the writer is given the
     // drawing without it. The data a person's VSDX file gave stays, and the writer carries it inside the file.
     let bare = super::skeleton::without_skeleton(doc);
     let base: &Document = bare.as_ref().unwrap_or(doc);
     // **A save across**: a drawing of a VSDX file is given as it is but for the objects left out when asked (`across::onto`), which the drawing keeps.
-    let mut given = across::onto::given(base, diacraft_doc::Format::Odf, choice).map_err(|why| failed(cmd, why))?;
+    let mut given = across::onto::given(base, rdrawcraft_doc::Format::Odf, choice).map_err(|why| failed(cmd, why))?;
     let without = given.doc.take();
     let base: &Document = without.as_ref().unwrap_or(base);
     // Whether the writer will write a VSDX object as an object frame and take its embedding out of what rides: every save into the file written leaves it out too (`LeftOut`).
-    let carried_objects = diacraft_odg::without_carried_objects(base).map_err(|e| failed(cmd, model_refused_words(&e.to_string())))?.is_some();
+    let carried_objects = rdrawcraft_odg::without_carried_objects(base).map_err(|e| failed(cmd, model_refused_words(&e.to_string())))?.is_some();
     // The copies are held beside the shapes of the model they replace, and the writer holds its package and the file read again beside both (its gate counts the model more than once): so the
     // copies may take a third of what a save may hold, and a drawing whose shapes would pass that is refused in words with nothing made past it (a drawing that shares what its shapes hold, as
     // a pasted freeform of a thousand rows ten thousand times does, is a model of a few megabytes and copies to gigabytes).
@@ -304,11 +304,11 @@ pub(crate) fn save_model(cmd: &str, s: &Session, doc: &Arc<Document>, variant: V
     options.limits.max_write_memory = max.saturating_sub(held);
     let written = write_with(to_write, None, &options).map_err(|e| model_refusal(cmd, &e, held, max))?;
     // What the file carries is the save result's `carried` field, never a warning (the design's 5.6; ODF decision 8): the writer's notes of it, and of the signatures, are the field's.
-    let is_carried = |note: &&diacraft_odg::SaveNote| matches!(note, diacraft_odg::SaveNote::Carried { .. } | diacraft_odg::SaveNote::SignatureStale);
+    let is_carried = |note: &&rdrawcraft_odg::SaveNote| matches!(note, rdrawcraft_odg::SaveNote::Carried { .. } | rdrawcraft_odg::SaveNote::SignatureStale);
     warnings.extend(written.notes.iter().filter(|note| !is_carried(note)).map(ToString::to_string));
-    let signatures = if written.notes.contains(&diacraft_odg::SaveNote::SignatureStale) {
-        across::classes::signatures_of(to_write, diacraft_doc::Format::Odf)
-            .saturating_add(across::classes::signatures_of(to_write, diacraft_doc::Format::Vsdx))
+    let signatures = if written.notes.contains(&rdrawcraft_odg::SaveNote::SignatureStale) {
+        across::classes::signatures_of(to_write, rdrawcraft_doc::Format::Odf)
+            .saturating_add(across::classes::signatures_of(to_write, rdrawcraft_doc::Format::Vsdx))
             .max(1)
     } else {
         0
@@ -318,25 +318,25 @@ pub(crate) fn save_model(cmd: &str, s: &Session, doc: &Arc<Document>, variant: V
         .notes
         .iter()
         .map(|note| match note {
-            diacraft_odg::SaveNote::MacroProjectLeftOut { parts } => *parts,
+            rdrawcraft_odg::SaveNote::MacroProjectLeftOut { parts } => *parts,
             _ => 0,
         })
         .sum();
     // **The check after the save**: the file is read back as an Open reads it, and compared with the drawing the writer was given before its shapes were flattened to what a shape of an
     // `.odg` is (so that what the flattening gave up, a link to a style sheet, is what the check sees).
     let mut checked = crate::check::check_odg(base, &written.bytes, choice.drop_macros);
-    // A form of an earlier ODF version written in 1.4's: DiaCraft's read gives the source's back, and the card says it in the values group, as the allowances are.
+    // A form of an earlier ODF version written in 1.4's: RDrawCraft's read gives the source's back, and the card says it in the values group, as the allowances are.
     if let crate::check::Outcome::Checked(found) = &mut checked
         && written.work.forms_1_4
     {
         found.as_values = true;
     }
     let checked = Some(checked);
-    let pages: Vec<Arc<diacraft_doc::Page>> = to_write.pages.iter().cloned().collect();
+    let pages: Vec<Arc<rdrawcraft_doc::Page>> = to_write.pages.iter().cloned().collect();
     let notes: Vec<serde_json::Value> = note::note(&note::find(to_write)).into_iter().collect();
     Ok(Saved {
         bytes: written.bytes,
-        // What the file was written without, which every save into it leaves out too (`save`): DiaCraft's own skeleton when the drawing held it, and what the Save As was asked to leave out.
+        // What the file was written without, which every save into it leaves out too (`save`): RDrawCraft's own skeleton when the drawing held it, and what the Save As was asked to leave out.
         state: OdgState::saved(
             written.index,
             flat.made,
@@ -394,18 +394,18 @@ const MUCH_HELD: u64 = 16 * 1024 * 1024;
 /// The most characters of a page's name a refusal repeats: the name is a file's, and as long as the file made it.
 const MOST_PAGE_NAME: usize = 40;
 
-/// The words of the refusal of a group with no name that has data of DiaCraft's or a link to a master: **which group needs a name, and what a person can do**, and nothing
-/// to take back. The file finds a group's data by the group's name (`diacraft_odg`'s `WriteError::Group` says why in its own words, which the command line and the library keep), so a group
+/// The words of the refusal of a group with no name that has data of RDrawCraft's or a link to a master: **which group needs a name, and what a person can do**, and nothing
+/// to take back. The file finds a group's data by the group's name (`rdrawcraft_odg`'s `WriteError::Group` says why in its own words, which the command line and the library keep), so a group
 /// with no name that has data cannot be saved into the file as it is. The cause is the group's, not the last change: a second save, a save after another shape was moved and an undo of that
 /// move all leave it as it was, so the way out of every other refusal, "Undo the change (edit.undo) to save", sent a person to take back what they had not done. The words say what the
-/// group is, and three ways out that hold whatever was done last: name it, put its data on a shape beside it, or Save As a `.diacraft` file, which holds it. The first words of the message
+/// group is, and three ways out that hold whatever was done last: name it, put its data on a shape beside it, or Save As a `.rdrawcraft` file, which holds it. The first words of the message
 /// are what the window shows (it cuts a refusal at 300 characters), so the group comes first and the whole is 296 characters for a page called `Page-1`. A flat file has no such words: its writer raises `WriteError::FlatGroup` for a group's data (
 /// the arm of [`refusal`] below), never `Group`.
 fn group_refused_words(page: &str, page_nth: u32, nth: u32) -> String {
     let place = if page_nth > 1 { format!(" (the page numbered {page_nth} of that name)") } else { String::new() };
     format!(
         "the drawing could not be saved: the group with no name numbered {nth} on the page \"{}\"{place} has data of its own or a link to a master, which an .odg keeps only under the group's \
-         name. Name it, put its data on a shape beside it, or use Save As for a .diacraft file, which holds it. Nothing was written.",
+         name. Name it, put its data on a shape beside it, or use Save As for a .rdrawcraft file, which holds it. Nothing was written.",
         crate::shown(page, MOST_PAGE_NAME)
     )
 }
@@ -454,7 +454,7 @@ fn thumbnail_with(doc: &Document, limits: Limits, clock: Clock) -> Result<Vec<u8
 }
 
 /// The frame of [`thumbnail_with`], and the work it was charged (`Renderer::work_done`).
-pub(super) fn render_thumbnail(doc: &Document, limits: Limits, clock: Clock) -> Result<(diacraft_render::Rendered, u64), String> {
+pub(super) fn render_thumbnail(doc: &Document, limits: Limits, clock: Clock) -> Result<(rdrawcraft_render::Rendered, u64), String> {
     let page = doc.first_foreground_page().ok_or("the drawing has no page")?;
     let (w, h) = page_paper_size(doc, page.id).ok_or("the page has no size")?;
     // A little under the bound, so that rounding the page's size up never passes it.
@@ -464,7 +464,7 @@ pub(super) fn render_thumbnail(doc: &Document, limits: Limits, clock: Clock) -> 
     renderer.set_paper(Some(Rgba::WHITE));
     renderer.set_limits(limits);
     renderer.set_clock(clock);
-    // The walk of a big page costs more than its few pixels: it is shared out over the machine's cores less one (`DIACRAFT_THREADS` says otherwise).
+    // The walk of a big page costs more than its few pixels: it is shared out over the machine's cores less one (`RDRAWCRAFT_THREADS` says otherwise).
     renderer.set_parallel(Parallel::with_threads(default_threads()));
     let rendered = renderer.render(doc, page.id, &view);
     if rendered.rgba_premul.is_empty() {
@@ -510,7 +510,7 @@ mod tests {
         s
     }
 
-    /// **A save writes the same bytes whatever the clock says.** The picture of the first page that an `.odg` and a `.diacraft` save write is drawn within a budget of
+    /// **A save writes the same bytes whatever the clock says.** The picture of the first page that an `.odg` and a `.rdrawcraft` save write is drawn within a budget of
     /// work, never of time: the same drawing saved with a clock for which every deadline has passed gives the file it gives with the machine's clock. (Drawn within the window's
     /// limits, the frame stopped at its first look at the clock and the picture was the bare paper.)
     #[test]
@@ -521,11 +521,11 @@ mod tests {
         let (plain, late) = (odg(), with_clock(past_every_deadline(), odg));
         assert!(plain.edited && plain.warnings.is_empty() && late.warnings.is_empty(), "{:?} {:?}", plain.warnings, late.warnings);
         let odg_same = plain.bytes == late.bytes;
-        let native = || crate::nativefile::save::save("file.save_as", &s, &doc, None, diacraft_native::Kind::Drawing, true).unwrap();
+        let native = || crate::nativefile::save::save("file.save_as", &s, &doc, None, rdrawcraft_native::Kind::Drawing, true).unwrap();
         let (plain, late) = (native(), with_clock(past_every_deadline(), native));
         assert!(plain.warnings.is_empty() && late.warnings.is_empty(), "{:?} {:?}", plain.warnings, late.warnings);
         let native_same = plain.bytes == late.bytes;
-        assert!(odg_same && native_same, "the same file with every deadline passed: .odg {odg_same}, .diacraft {native_same}");
+        assert!(odg_same && native_same, "the same file with every deadline passed: .odg {odg_same}, .rdrawcraft {native_same}");
     }
 
     /// A drawing of `count` boxes that each hold the same text of 16,200 characters: the text is laid out once, and painted for every box.
@@ -541,7 +541,7 @@ mod tests {
             let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
             let template = page.shapes.iter().find(|x| x.id == id).unwrap().clone();
             for k in 1..count {
-                page.shapes.push(Arc::new(diacraft_doc::Shape { id: id + u32::try_from(k).unwrap(), ..(*template).clone() }));
+                page.shapes.push(Arc::new(rdrawcraft_doc::Shape { id: id + u32::try_from(k).unwrap(), ..(*template).clone() }));
             }
             Ok(())
         })
@@ -557,16 +557,16 @@ mod tests {
         let s = the_same_long_text_in(300);
         let doc = Arc::new(s.document().unwrap().clone());
         let (rendered, work) = render_thumbnail(&doc, Limits::preview(), Clock::system()).unwrap();
-        assert!(work <= diacraft_render::limits::PREVIEW_MAX_WORK, "{work}");
-        assert!(rendered.count(diacraft_render::SkipKind::WorkLimit) >= 1, "{:?}", rendered.skipped);
-        let timed = [diacraft_render::SkipKind::FrameBudget, diacraft_render::SkipKind::TextBudget];
+        assert!(work <= rdrawcraft_render::limits::PREVIEW_MAX_WORK, "{work}");
+        assert!(rendered.count(rdrawcraft_render::SkipKind::WorkLimit) >= 1, "{:?}", rendered.skipped);
+        let timed = [rdrawcraft_render::SkipKind::FrameBudget, rdrawcraft_render::SkipKind::TextBudget];
         assert!(timed.iter().all(|k| rendered.count(*k) == 0), "{:?}", rendered.skipped);
         let odg = || save_model("file.save_as", &s, &doc, Variant::Drawing, Options::default()).unwrap();
         let (plain, late) = (odg(), with_clock(past_every_deadline(), odg));
         assert!(plain.warnings.is_empty(), "the picture was written: {:?}", plain.warnings);
         assert!(plain.bytes == late.bytes, "the .odg of the hostile drawing written with every deadline passed is another file");
-        let native = || crate::nativefile::save::save("file.save_as", &s, &doc, None, diacraft_native::Kind::Drawing, true).unwrap();
-        assert!(native().bytes == with_clock(past_every_deadline(), native).bytes, "the .diacraft is the same file");
+        let native = || crate::nativefile::save::save("file.save_as", &s, &doc, None, rdrawcraft_native::Kind::Drawing, true).unwrap();
+        assert!(native().bytes == with_clock(past_every_deadline(), native).bytes, "the .rdrawcraft is the same file");
     }
 
     /// The clock a test gives its thread is the one the picture is drawn against: within the window's limits, which hold times, the picture drawn with every deadline passed is
@@ -679,7 +679,7 @@ mod tests {
         let package = said(&group("Page-1", 1, 2));
         assert!(package.contains("the group with no name numbered 2 on the page \"Page-1\" has data of its own or a link to a master"), "{package}");
         assert!(package.contains("an .odg keeps only under the group's name. Name it, put its data on a shape beside it"), "{package}");
-        assert!(package.ends_with("or use Save As for a .diacraft file, which holds it. Nothing was written."), "{package}");
+        assert!(package.ends_with("or use Save As for a .rdrawcraft file, which holds it. Nothing was written."), "{package}");
         assert!(!package.contains("Undo") && !package.contains("edit.undo") && !package.contains("flat file"), "{package}");
         assert!(!package.contains("the writer's own cause"), "the writer's own words are the library's and the command line's: {package}");
         assert!(package.chars().count() <= 300 + "`file.save` failed: ".len(), "{} characters: {package}", package.chars().count());
@@ -714,7 +714,7 @@ mod tests {
             r#"office:mimetype="application/vnd.oasis.opendocument.graphics" office:version="1.3">"#,
             r#"<office:body><office:drawing><draw:page draw:name="p"/></office:drawing></office:body></office:document>"#
         );
-        let (doc, report) = diacraft_odg::read(FLAT.as_bytes(), &diacraft_odg::Limits::default()).unwrap();
+        let (doc, report) = rdrawcraft_odg::read(FLAT.as_bytes(), &rdrawcraft_odg::Limits::default()).unwrap();
         let source = OpenFile::new(std::path::Path::new("/x/a.fodg"), FLAT.as_bytes().to_vec()).with_odg(OdgState::new(report.index));
         for dirty in [false, true] {
             let saved = save("file.save", &Arc::new(doc.clone()), &source, dirty, None, None, Options::default()).unwrap();
@@ -726,18 +726,18 @@ mod tests {
         assert!(flat.ends_with(FLAT_WAY_OUT) && flat.contains("edit.undo") && !flat.contains(".odg"), "{flat}");
         assert_eq!(
             FLAT_WAY_OUT,
-            " Undo the change (edit.undo) to save, or use Save As to save the drawing as a .diacraft file, which holds it: a drawing opened from a flat file is saved only as a flat file by Save."
+            " Undo the change (edit.undo) to save, or use Save As to save the drawing as a .rdrawcraft file, which holds it: a drawing opened from a flat file is saved only as a flat file by Save."
         );
-        assert!(!FLAT_WAY_OUT.contains("until saving in other formats is written"), "Save As writes a flat drawing as a .diacraft file now");
+        assert!(!FLAT_WAY_OUT.contains("until saving in other formats is written"), "Save As writes a flat drawing as a .rdrawcraft file now");
         assert!(refused_words("a page added", false).ends_with(WAY_OUT));
         // **The way out of an `.odg` names Save As too**: no way out says saving in other formats is still to be written.
         assert_eq!(
             WAY_OUT,
-            " Undo the change (edit.undo) to save, or use Save As to save the drawing as a .diacraft file, which holds it: a drawing opened from an .odg is saved only as an .odg by Save."
+            " Undo the change (edit.undo) to save, or use Save As to save the drawing as a .rdrawcraft file, which holds it: a drawing opened from an .odg is saved only as an .odg by Save."
         );
         for words in [WAY_OUT, WAY_OUT_REDO, WAY_OUT_REDO_STYLE, FLAT_WAY_OUT, FLAT_WAY_OUT_REDO, FLAT_WAY_OUT_REDO_STYLE] {
             assert!(
-                !words.contains("until saving in other formats is written") && words.contains("use Save As to save the drawing as a .diacraft file"),
+                !words.contains("until saving in other formats is written") && words.contains("use Save As to save the drawing as a .rdrawcraft file"),
                 "{words}"
             );
         }

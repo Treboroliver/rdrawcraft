@@ -1,4 +1,4 @@
-//! The placeholder of an object DiaCraft cannot draw: a `Foreign` shape with no picture to
+//! The placeholder of an object RDrawCraft cannot draw: a `Foreign` shape with no picture to
 //! draw and a `User` row `ODFObject` whose `Value` names what it is is drawn as its frame's outline, a pale fill, a cross and the label, and the frame says
 //! so. A shape with a picture is the picture; a shape with no marker is as it was; a frame of no size draws nothing.
 //!
@@ -7,9 +7,9 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{ForeignData, Media, RawAttrs, RowKey, ShapeType};
-use diacraft_render::{Limits, Renderer, SkipKind};
-use diacraft_testkit::build::ShapeBuilder;
+use rdrawcraft_doc::{ForeignData, Media, RawAttrs, RowKey, ShapeType};
+use rdrawcraft_render::{Limits, Renderer, SkipKind};
+use rdrawcraft_testkit::build::ShapeBuilder;
 
 use crate::support::*;
 
@@ -159,7 +159,7 @@ fn a_label_wider_than_its_frame_stays_in_it() {
 
 /// A page of 400 units by 400 drawn at a hundredth of an inch to the unit (a drawing scale of 100): four inches square, its shapes in units.
 fn at_a_hundredth(shapes: Vec<ShapeBuilder>) -> Pic {
-    let mut p = diacraft_testkit::build::PageBuilder::new()
+    let mut p = rdrawcraft_testkit::build::PageBuilder::new()
         .cell("PageWidth", "400")
         .cell("PageHeight", "400")
         .cell("PageScale", "1")
@@ -386,7 +386,7 @@ fn the_label_is_never_mirrored_whatever_the_flips_of_the_shape() {
 
 /// A text box of the file's own, below the placeholders of these tests: black text of 22 characters on a frame that nothing else covers.
 fn file_text() -> ShapeBuilder {
-    use diacraft_doc::RowKey;
+    use rdrawcraft_doc::RowKey;
     rect(900_000, 0.2, 0.2, 3.6, 0.6)
         .cell("FillPattern", "0")
         .cell("LinePattern", "0")
@@ -436,7 +436,7 @@ fn the_labels_of_placeholders_do_not_spend_the_time_the_files_text_has() {
 #[test]
 fn file_text_after_27000_placeholders_is_still_drawn() {
     // (The shape limit is not what this test meets.)
-    const _: () = assert!(diacraft_render::limits::MAX_SHAPES_PER_FRAME > 27_001);
+    const _: () = assert!(rdrawcraft_render::limits::MAX_SHAPES_PER_FRAME > 27_001);
     let mut renderer = Renderer::new();
     renderer.set_limits(Limits::unlimited_time());
     let pic = draw_with(&mut renderer, &one_page(placeholders_then_the_text(27_000)));
@@ -451,7 +451,7 @@ fn file_text_after_27000_placeholders_is_still_drawn() {
 fn a_placeholder_outside_the_view_is_not_noted_and_lays_nothing_out() {
     let half = |x: f64| {
         let doc = one_page(vec![object(1, x, 1.0, 0.8, 0.8, "Table")]);
-        let view = diacraft_render::View { to_px: kurbo::Affine::new([100.0, 0.0, 0.0, -100.0, 0.0, 400.0]), width: 200, height: 400 };
+        let view = rdrawcraft_render::View { to_px: kurbo::Affine::new([100.0, 0.0, 0.0, -100.0, 0.0, 400.0]), width: 200, height: 400 };
         let mut renderer = Renderer::new();
         let rendered = renderer.render(&doc, 1, &view);
         (rendered.count(SkipKind::ObjectPlaceholder), renderer.texts_laid_out())

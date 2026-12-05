@@ -2,7 +2,7 @@
 //! holds none, where this program centres it, so each file a drawing is saved to as a VSDX type states what the program assumes in its root:
 //!
 //! * a **new drawing** is saved with the whole of it;
-//! * a **`.diacraft` file of an earlier build** and an **`.odg`**, saved as a VSDX type (the model writer), are given the cells whose absence a reader reads as another value than the
+//! * a **`.rdrawcraft` file of an earlier build** and an **`.odg`**, saved as a VSDX type (the model writer), are given the cells whose absence a reader reads as another value than the
 //!   assumed one, and the save's check finds nothing to say of it; a save into the file after that keeps them;
 //! * a **VSDX file that is saved into itself** keeps the root it has.
 //!
@@ -11,9 +11,9 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Row, RowKey, Section, SectionKey, SharedVec, Sheet, Style, Value};
-use diacraft_native::{State, WriteOptions};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape};
+use rdrawcraft_doc::{Cell, CellName, Document, Row, RowKey, Section, SectionKey, SharedVec, Sheet, Style, Value};
+use rdrawcraft_native::{State, WriteOptions};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape};
 use serde_json::json;
 
 use crate::native_common::{Dir, pinned};
@@ -22,7 +22,7 @@ use crate::run;
 
 /// The cells under the root of the VSDX file `bytes`, and row 0 of its `Paragraph` section when it has one.
 fn root_of(bytes: &[u8]) -> (BTreeMap<String, String>, Option<BTreeMap<String, String>>) {
-    let (doc, _) = diacraft_vsdx::read(bytes, &diacraft_vsdx::Limits::default()).unwrap_or_else(|e| panic!("{e}"));
+    let (doc, _) = rdrawcraft_vsdx::read(bytes, &rdrawcraft_vsdx::Limits::default()).unwrap_or_else(|e| panic!("{e}"));
     let root = doc.style(0).expect("a root style");
     let text = |cells: &BTreeMap<CellName, Cell>| -> BTreeMap<String, String> {
         cells.iter().map(|(n, c)| (n.as_str().to_owned(), c.value.as_ref().map(|v| v.text().to_owned()).unwrap_or_default())).collect()
@@ -58,11 +58,11 @@ fn old_root() -> Style {
     Style { id: 0, name: Some(Arc::from("No Style")), name_u: Some(Arc::from("No Style")), sheet: Arc::new(sheet), ..Style::default() }
 }
 
-/// The bytes of a `.diacraft` file of an earlier build: a blank drawing with the root it had.
-fn diacraft_of_an_earlier_build() -> Vec<u8> {
+/// The bytes of a `.rdrawcraft` file of an earlier build: a blank drawing with the root it had.
+fn rdrawcraft_of_an_earlier_build() -> Vec<u8> {
     let mut doc = Document::new_blank();
     doc.styles = SharedVec::from_vec(vec![Arc::new(old_root())]);
-    diacraft_native::write(&doc, &State::default(), None, &WriteOptions::default()).unwrap_or_else(|e| panic!("{e}")).bytes
+    rdrawcraft_native::write(&doc, &State::default(), None, &WriteOptions::default()).unwrap_or_else(|e| panic!("{e}")).bytes
 }
 
 /// Asserts that the root of `bytes` holds the cells whose absence reads otherwise, with the value the renderer assumes.
@@ -106,25 +106,25 @@ fn a_drawing_made_from_a_template_saved_as_a_vsdx_type_has_the_whole_paragraph_r
 }
 
 #[test]
-fn a_diacraft_file_of_an_earlier_build_made_from_a_template_saved_as_vsdx_states_what_a_reader_would_read_otherwise() {
-    // The skeleton's package data that a template drawing holds is DiaCraft's own and no file's: the drawing came from no VSDX file.
+fn a_rdrawcraft_file_of_an_earlier_build_made_from_a_template_saved_as_vsdx_states_what_a_reader_would_read_otherwise() {
+    // The skeleton's package data that a template drawing holds is RDrawCraft's own and no file's: the drawing came from no VSDX file.
     let dir = Dir::new();
     let mut s = pinned();
     run(&mut s, "file.new", json!({ "template": "basic_diagram" }));
     let mut doc = s.document().expect("a drawing").clone();
     doc.styles = SharedVec::from_vec(vec![Arc::new(old_root())]);
-    let bytes = diacraft_native::write(&doc, &State::default(), None, &WriteOptions::default()).unwrap_or_else(|e| panic!("{e}")).bytes;
+    let bytes = rdrawcraft_native::write(&doc, &State::default(), None, &WriteOptions::default()).unwrap_or_else(|e| panic!("{e}")).bytes;
     let mut t = pinned();
-    run(&mut t, "file.open", json!({ "path": dir.write("t.diacraft", &bytes) }));
+    run(&mut t, "file.open", json!({ "path": dir.write("t.rdrawcraft", &bytes) }));
     run(&mut t, "file.save_as", json!({ "path": dir.path("t.vsdx") }));
     assert_states_the_reading(&dir.read("t.vsdx"));
 }
 
 #[test]
-fn a_diacraft_file_of_an_earlier_build_saved_as_vsdx_states_what_a_reader_would_read_otherwise() {
+fn a_rdrawcraft_file_of_an_earlier_build_saved_as_vsdx_states_what_a_reader_would_read_otherwise() {
     let dir = Dir::new();
     let mut s = pinned();
-    run(&mut s, "file.open", json!({ "path": dir.write("a.diacraft", &diacraft_of_an_earlier_build()) }));
+    run(&mut s, "file.open", json!({ "path": dir.write("a.rdrawcraft", &rdrawcraft_of_an_earlier_build()) }));
     let root = s.document().and_then(|doc| doc.style(0)).expect("a root style");
     assert!(root.sheet.section(&SectionKey::new("Paragraph", None)).is_none(), "the file's root holds no Paragraph section");
     let out = run(&mut s, "file.save_as", json!({ "path": dir.path("b.vsdx") }));
@@ -146,7 +146,7 @@ fn a_diacraft_file_of_an_earlier_build_saved_as_vsdx_states_what_a_reader_would_
 fn a_save_into_the_file_a_save_as_wrote_keeps_the_cells_the_save_as_added() {
     let dir = Dir::new();
     let mut s = pinned();
-    run(&mut s, "file.open", json!({ "path": dir.write("a.diacraft", &diacraft_of_an_earlier_build()) }));
+    run(&mut s, "file.open", json!({ "path": dir.write("a.rdrawcraft", &rdrawcraft_of_an_earlier_build()) }));
     run(&mut s, "file.save_as", json!({ "path": dir.path("b.vsdx") }));
     assert_states_the_reading(&dir.read("b.vsdx"));
     // An edit, and a save into the file: the drawing the session holds is not the file's root (or it is: either way the file keeps what it holds).
@@ -177,18 +177,18 @@ fn an_odg_drawing_saved_as_vsdx_has_the_root_a_new_drawing_has() {
 
 /// The bytes of the document part of the package `bytes` (the one part whose name ends in `/document.xml`).
 fn document_part(bytes: &[u8]) -> Vec<u8> {
-    let package = diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).expect("a package");
+    let package = rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).expect("a package");
     let name = package.parts().find(|name| name.ends_with("/document.xml")).expect("a document part").to_owned();
     package.part(&name).expect("the part is listed").to_vec()
 }
 
 #[test]
 fn a_vsdx_file_an_earlier_build_wrote_keeps_its_root_in_a_save_and_a_save_as_that_splice_into_it() {
-    // The file DiaCraft wrote with its own earlier root: no Paragraph section. Opened and saved with no edit, or saved under another name, its document part is the file's own bytes (a save
-    // of a file of the old namespace writes its solution part again, without a declaration, and no other part): the cells are the model writer's (a drawing that came through a `.diacraft`
+    // The file RDrawCraft wrote with its own earlier root: no Paragraph section. Opened and saved with no edit, or saved under another name, its document part is the file's own bytes (a save
+    // of a file of the old namespace writes its solution part again, without a declaration, and no other part): the cells are the model writer's (a drawing that came through a `.rdrawcraft`
     // file), never a splice's.
     let dir = Dir::new();
-    let input = diacraft_testkit::old_namespace::file(diacraft_testkit::old_namespace::DRAWING_VSDX);
+    let input = rdrawcraft_testkit::old_namespace::file(rdrawcraft_testkit::old_namespace::DRAWING_VSDX);
     assert!(root_of(&input).1.is_none(), "the file holds no Paragraph section");
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.write("old.vsdx", &input) }));

@@ -1,20 +1,20 @@
 //! The comments of a drawing (ODF 1.4 Part 3 `office:annotation`): a page's `office:annotation` elements, read into
-//! [`diacraft_doc::Document::comments`] and taken out of the page's kept markup, so that the model is the one place they are held.
+//! [`rdrawcraft_doc::Document::comments`] and taken out of the page's kept markup, so that the model is the one place they are held.
 //!
 //! **Where an annotation is read.** ODF 1.4 puts `office:annotation` at the end of a `draw:page` (the schema's `draw-page`), and LibreOffice writes and reads the same
 //! element for a page's comments, under its own `officeooo` prefix of `http://openoffice.org/2009/office` when it saves (it reads both). A drawing's annotation has no shape it
-//! belongs to in ODF: **a comment of DiaCraft's on a shape names the shape by `diacraft:shape`**, and the page by the page it stands in. An annotation anywhere else (inside a
+//! belongs to in ODF: **a comment of RDrawCraft's on a shape names the shape by `diacraft:shape`**, and the page by the page it stands in. An annotation anywhere else (inside a
 //! shape, inside a paragraph) is not read and stays in the markup it is in, as it did before this task.
 //!
 //! **What is read** is what a comment of the model holds, as ODF has it: `dc:creator` the author's name, `meta:creator-initials` the initials, `dc:date` the date, the `text:p`
 //! children the text (a line for each paragraph; the white space of a shape's paragraph, `read/text.rs`: runs collapse, `text:s` is spaces, `text:tab` a tab, `text:line-break` a line), `svg:x`, `svg:y`, `svg:width`,
-//! `svg:height`, `office:display` and `office:name` as attributes the model keeps beside the fields (under those names, whatever the prefixes were), and DiaCraft's own attributes
+//! `svg:height`, `office:display` and `office:name` as attributes the model keeps beside the fields (under those names, whatever the prefixes were), and RDrawCraft's own attributes
 //! (`diacraft:version` 1, `id`, `shape`, `parent`, `done`, `edited`: the comment's number, its shape, the comment it answers, the Done mark and the date of its last edit). Authors are
 //! made from the names and initials, the same pair one author, numbered from 1 in the order they are met. A comment with no `diacraft:id` is numbered after the highest the page
 //! of the file gives, in order.
 //!
 //! **What is not read, and stays where it is.** An annotation is read only when the model holds it exactly: any attribute, child or node beyond the list above (a style, a
-//! `text:span`, a list, a second creator, `meta:date-string`, an XML comment), a text of more than [`diacraft_doc::MAX_COMMENT_TEXT_BYTES`] bytes, and every annotation past the
+//! `text:span`, a list, a second creator, `meta:date-string`, an XML comment), a text of more than [`rdrawcraft_doc::MAX_COMMENT_TEXT_BYTES`] bytes, and every annotation past the
 //! caps of the model (100,000 comments, 10,000 authors, 32 MiB of text between them). Each is kept whole in the page's markup (the page's `passthrough`), counted as `annotation_kept`
 //! and said once. **The writers put it back where it was**, and a save that rewrites a page's comments leaves it alone (the index says which of the page's annotation elements the
 //! read took, [`crate::PageShapes`]).
@@ -26,12 +26,12 @@ use std::collections::{HashMap, HashSet};
 use std::mem::size_of;
 use std::sync::Arc;
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{
     Comment, CommentAuthor, Comments, Document, MAX_COMMENT_AUTHORS, MAX_COMMENT_TEXT_BYTES, MAX_COMMENTS, MAX_COMMENTS_TEXT_BYTES, RawAttrs,
 };
-use diacraft_sheetxml::passthrough::canonical_u32;
-use diacraft_sheetxml::price::raw_attr_bytes;
+use rdrawcraft_sheetxml::passthrough::canonical_u32;
+use rdrawcraft_sheetxml::price::raw_attr_bytes;
 
 use super::Reader;
 use super::cost::{held, priced, slot};
@@ -233,7 +233,7 @@ fn parse_inner<'t>(r: &mut Reader, names: &mut Names<'t>, el: &'t El, room: usiz
             read.kept.push((kept, a.value.to_owned()));
             continue;
         }
-        if a.ns != Ns::Diacraft {
+        if a.ns != Ns::Rdrawcraft {
             return Ok(None);
         }
         match a.local {
@@ -249,7 +249,7 @@ fn parse_inner<'t>(r: &mut Reader, names: &mut Names<'t>, el: &'t El, room: usiz
     // The order of the model's own list, whatever the file's.
     read.kept.sort_by_key(|(name, _)| KEPT_ATTRS.iter().position(|(k, _, _)| k == name).unwrap_or(usize::MAX));
     if !seen_version {
-        // DiaCraft's attributes come with their version; without it they are another program's and are not read.
+        // RDrawCraft's attributes come with their version; without it they are another program's and are not read.
         (read.id, read.shape, read.parent, read.done, read.edited) = (None, None, None, false, None);
     }
     // The children: the creator, the date and the initials once each, and the paragraphs. **Each is looked at and measured first**, and the text of the paragraphs is made

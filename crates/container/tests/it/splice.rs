@@ -1,10 +1,10 @@
 //! What a splicing writer builds on: where the tags of an XML part lie in its bytes (`xml_scan`), an entry replaced under its own
 //! headers (`ArchiveWriter::replace`), and the extra fields a copy walks, counted.
 
-use diacraft_container::xml::{self, Node};
-use diacraft_container::xml_scan::{AttrSpan, ScanError, TagKind, TagParts, is_blank, is_utf16, scan_tags, tag_attributes};
-use diacraft_container::zip::{Archive, ArchiveWriter, Copied, Method, copy_account_counted};
-use diacraft_container::{Limits, Work, XmlError, XmlLimits};
+use rdrawcraft_container::xml::{self, Node};
+use rdrawcraft_container::xml_scan::{AttrSpan, ScanError, TagKind, TagParts, is_blank, is_utf16, scan_tags, tag_attributes};
+use rdrawcraft_container::zip::{Archive, ArchiveWriter, Copied, Method, copy_account_counted};
+use rdrawcraft_container::{Limits, Work, XmlError, XmlLimits};
 use proptest::prelude::*;
 
 use crate::read_all;
@@ -422,8 +422,8 @@ fn the_extra_field_walk_of_a_copy_is_counted_in_the_unit_it_walks() {
 /// reader refuses after one is: an internal subset, a second declaration, one after the root, and one not written `<!DOCTYPE` and a space.
 #[test]
 fn a_scan_that_is_asked_to_accepts_the_external_doctype_the_tree_reader_accepts_and_nothing_else() {
-    use diacraft_container::xml::ParseOptions;
-    use diacraft_container::xml_scan::scan_tags_with;
+    use rdrawcraft_container::xml::ParseOptions;
+    use rdrawcraft_container::xml_scan::scan_tags_with;
     let asked = ParseOptions { allow_external_doctype: true, ..ParseOptions::default() };
     let scan = |bytes: &[u8], options: ParseOptions| -> Result<usize, String> {
         let mut tags = 0usize;
@@ -438,7 +438,7 @@ fn a_scan_that_is_asked_to_accepts_the_external_doctype_the_tree_reader_accepts_
         })
     };
     let parses = |bytes: &[u8], options: ParseOptions| {
-        diacraft_container::xml::parse_with_options(bytes, &XmlLimits::default(), options, &mut Work::default()).is_ok()
+        rdrawcraft_container::xml::parse_with_options(bytes, &XmlLimits::default(), options, &mut Work::default()).is_ok()
     };
     let public = b"<?xml version=\"1.0\"?>\n<!DOCTYPE manifest:manifest PUBLIC \"-//OpenOffice.org//DTD Manifest 1.0//EN\" \"Manifest.dtd\">\n<manifest:manifest/>";
     let system = b"<!DOCTYPE m SYSTEM 'm.dtd'><m><n/></m>";

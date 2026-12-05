@@ -5,10 +5,10 @@
 //! it is created with) and an off-centre pin as `Width*0.25`, shapes turned (`Angle` 30 degrees as `0.5235987755983`) and flipped, a member of a
 //! turned group, and a page with a drawing scale, where the cells are in drawing units and a paper inch is `units_per_inch` of them.
 
-use diacraft_doc::{CellAddr, Document, Lookup, Owner};
-use diacraft_engine::draw::{connection_points, shape_corners};
-use diacraft_engine::{EngineError, Session};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape, shape_with};
+use rdrawcraft_doc::{CellAddr, Document, Lookup, Owner};
+use rdrawcraft_engine::draw::{connection_points, shape_corners};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape, shape_with};
 use serde_json::{Value as Json, json};
 
 use crate::edit::{doc, drop_shape, id_of, num, route};
@@ -40,7 +40,7 @@ pub(crate) fn pin(d: &Document, id: u32) -> P {
     (num(d, id, "PinX"), num(d, id, "PinY"))
 }
 
-fn shape_of(d: &Document, id: u32) -> &diacraft_doc::Shape {
+fn shape_of(d: &Document, id: u32) -> &rdrawcraft_doc::Shape {
     d.shape(&d.find_shape(Owner::Page(1), id).unwrap()).unwrap()
 }
 
@@ -711,7 +711,7 @@ fn an_end_of_a_line_a_file_holds_follows_by_the_formulas_and_its_geometry_is_not
     assert!(near_p(pin(d, 30), (2.5, 3.0)));
     // The geometry's `LineTo` follows the width by its own formula, and its rows are the file's.
     assert_eq!(shape_of(d, 30).sheet.sections.len(), geometry_before.len());
-    assert!(local(d, 30, "DiaCraftRoute").is_none());
+    assert!(local(d, 30, "RDrawCraftRoute").is_none());
     assert_eq!(check_session(&s), Ok(()));
 }
 
@@ -1049,7 +1049,7 @@ fn glued_ends_are_on_their_points(d: &Document) -> Result<(), String> {
         let (x_cell, y_cell) = if c.from_cell.as_deref() == Some("BeginX") { ("BeginX", "BeginY") } else { ("EndX", "EndY") };
         let (x, y) = (num(d, c.from_sheet, x_cell), num(d, c.from_sheet, y_cell));
         if part == 3 {
-            let corners = diacraft_engine::draw::shape_corners(d, 1, c.to_sheet).ok_or("a whole-shape glue to a shape with no box")?;
+            let corners = rdrawcraft_engine::draw::shape_corners(d, 1, c.to_sheet).ok_or("a whole-shape glue to a shape with no box")?;
             if !crate::connect_whole::on_box(corners, (x, y)) {
                 return Err(format!("{x_cell} of {} is ({x}, {y}), which is not on the box {corners:?} of shape {}", c.from_sheet, c.to_sheet));
             }

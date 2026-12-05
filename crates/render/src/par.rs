@@ -23,8 +23,8 @@ use crate::frame::panic_message;
 use crate::limits::MAX_BLUR_PIXELS_PER_FRAME;
 use crate::record::{Recording, replay, replay_within, touches};
 
-/// The most threads a frame is shared out to, whatever the caller asks: the bound a save's and an open's count have (`diacraft_container::par::MAX_THREADS`).
-pub const MAX_THREADS: usize = diacraft_container::par::MAX_THREADS;
+/// The most threads a frame is shared out to, whatever the caller asks: the bound a save's and an open's count have (`rdrawcraft_container::par::MAX_THREADS`).
+pub const MAX_THREADS: usize = rdrawcraft_container::par::MAX_THREADS;
 
 /// The bytes a step of a recording holds, about (`record.rs`; [`MAX_RECORDED_STEPS`] of them are some 140 MB).
 const STEP_BYTES: u64 = 560;
@@ -93,14 +93,14 @@ impl Parallel {
     /// The threads a frame uses now: `threads` cut to [`MAX_THREADS`], to 1 on the web build, and to what the process's address space has room for
     /// when it is limited (`ulimit -v`: each thread takes the address space of its stack, of its allocator's arena and of the heaps the arena keeps after the thread
     /// is gone, and a thread that cannot have it is an abort, not a refusal, and so is a save after the frame that finds the space gone). **The rule a save and an open
-    /// are held by** (`diacraft_container::spare::threads_fit`): the threads whose cost fits in an eighth of what the limit leaves beside the address space
+    /// are held by** (`rdrawcraft_container::spare::threads_fit`): the threads whose cost fits in an eighth of what the limit leaves beside the address space
     /// in use and what the threads of the frame may hold ([`Parallel::room`]).
     pub fn usable_threads(&self) -> usize {
         if cfg!(target_arch = "wasm32") {
             return 1;
         }
         let wanted = self.threads.clamp(1, MAX_THREADS);
-        if wanted == 1 { 1 } else { diacraft_container::spare::threads_fit(wanted, self.room()) }
+        if wanted == 1 { 1 } else { rdrawcraft_container::spare::threads_fit(wanted, self.room()) }
     }
 
     /// The most bytes the threads of a frame hold between them, which [`Parallel::usable_threads`] leaves room for: the rows of the bands' contexts
@@ -163,16 +163,16 @@ pub const DEFAULT_MIN_SHARE: usize = 16;
 /// The fewest pixels a frame has for a default [`Parallel`] to draw them in bands: 512 by 512.
 pub const DEFAULT_MIN_PIXELS: u64 = 512 * 512;
 
-/// The threads to use when the caller does not say: the environment's `DIACRAFT_THREADS` when it is a whole number (cut to 1 and
+/// The threads to use when the caller does not say: the environment's `RDRAWCRAFT_THREADS` when it is a whole number (cut to 1 and
 /// [`MAX_THREADS`]; 1 is the single-threaded way), else the machine's cores less one, which leaves one for the window. 1 on the web build.
-/// **The count a save and an open take** (`diacraft_container::par::default_threads`, which this is).
+/// **The count a save and an open take** (`rdrawcraft_container::par::default_threads`, which this is).
 pub fn default_threads() -> usize {
-    diacraft_container::par::default_threads()
+    rdrawcraft_container::par::default_threads()
 }
 
-/// [`default_threads`] from what it reads: the environment's text, if it is set, and the machine's core count (`diacraft_container::par::from_setting`, which this is).
+/// [`default_threads`] from what it reads: the environment's text, if it is set, and the machine's core count (`rdrawcraft_container::par::from_setting`, which this is).
 pub fn threads_from(env: Option<&str>, cores: usize) -> usize {
-    diacraft_container::par::from_setting(env, cores)
+    rdrawcraft_container::par::from_setting(env, cores)
 }
 
 /// The rows of a frame of `height` rows, cut into bands for `threads` threads: `(first, end)` pairs in order that cover every row once.
@@ -250,7 +250,7 @@ pub(crate) fn raster(rec: &Recording, par: Parallel, usable: usize) -> Result<(V
         let mut started = Vec::with_capacity(helpers);
         for _ in 0..helpers {
             // A thread that cannot be started leaves its share to the others.
-            if let Ok(handle) = std::thread::Builder::new().name("diacraft-band".to_owned()).spawn_scoped(scope, work) {
+            if let Ok(handle) = std::thread::Builder::new().name("rdrawcraft-band".to_owned()).spawn_scoped(scope, work) {
                 started.push(handle);
             }
         }

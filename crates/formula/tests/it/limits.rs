@@ -3,7 +3,7 @@
 //! The limits are `MAX_SOURCE_BYTES`, `MAX_NESTING`, `MAX_DEPTH` and `MAX_NODES`; says no page gives
 //! The reference app's own, so these are ours.
 
-use diacraft_formula::{Expr, MAX_DEPTH, MAX_NESTING, MAX_NODES, MAX_SOURCE_BYTES, ParseErrorKind, parse};
+use rdrawcraft_formula::{Expr, MAX_DEPTH, MAX_NESTING, MAX_NODES, MAX_SOURCE_BYTES, ParseErrorKind, parse};
 
 use crate::{err, ok, within, within_stack};
 

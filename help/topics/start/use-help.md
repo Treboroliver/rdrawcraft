@@ -1,11 +1,11 @@
 ---
 id: use-help
 title: Use help
-summary: How to move around in DiaCraft's help: the help home, topics, links, search and keys.
+summary: How to move around in RDrawCraft's help: the help home, topics, links, search and keys.
 keywords: help, use, navigate, search, links, back, forward, home, keys
 site: no
 ---
-Help is a set of short topics. Each one is about a single task, and each says what DiaCraft does and what it does not do yet.
+Help is a set of short topics. Each one is about a single task, and each says what RDrawCraft does and what it does not do yet.
 
 ## Find a topic {#find}
 

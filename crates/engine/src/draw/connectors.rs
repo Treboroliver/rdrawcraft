@@ -13,7 +13,7 @@
 //! are: `walkglue.rs`): [`EndGlue::Whole`], placed on the shape's box by `glue.rs`, when the connector is made and again whenever the shape changes.
 //!
 //! **The route** is `Geometry` rows of constants in the connector's frame ([`route`]), worked out by [`plan_route`] and written by
-//! [`write_planned`] after each recalculation. The marker `User.DiaCraftRoute` says a connector is ours; a connector read from a file has none, and is routed again only when
+//! [`write_planned`] after each recalculation. The marker `User.RDrawCraftRoute` says a connector is ours; a connector read from a file has none, and is routed again only when
 //! a command moves one of its glued ends and its route is not fixed ([`super::reroute`]).
 //!
 //! **A connector the VSDX application routes too** ([`super::routable`]): a connector is made with `ObjType` 2 and `GlueType` 2 of its own, and a connector of ours that
@@ -22,7 +22,7 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellAddr, CellEdit, CellName, Connect, Connects, Document, Links, Row, RowKey, Rows, Section, SectionKey, Shape, ShapeRef, ShapeType,
     SheetRef, Value,
 };
@@ -191,7 +191,7 @@ fn shape_anchors(
             return Err(Problem::bad(format!("shape {id} has no connection point {wanted}")));
         }
         // A connector or a line has no box to glue to as a whole: glue to a connector is not built (the checklist's Connector to connector), and it was refused here before.
-        if reader.is_one_d(&diacraft_doc::SheetRef::Shape(at.clone())) {
+        if reader.is_one_d(&rdrawcraft_doc::SheetRef::Shape(at.clone())) {
             return Err(Problem::bad(format!(
                 "shape {id} is a connector or a line, and no connector is glued to another (it has no connection point to glue to)"
             )));
@@ -309,7 +309,7 @@ pub(super) fn frame_cells(begin: P, end: P) -> [(&'static str, Cell); 7] {
 
 /// A new connector between two anchors, with the route for them.
 fn connector_shape(id: u32, begin: &Anchor, end: &Anchor) -> Shape {
-    let mut sheet = diacraft_doc::Sheet { links: Links { line: Some(0), fill: Some(0), text: Some(0) }, ..diacraft_doc::Sheet::default() };
+    let mut sheet = rdrawcraft_doc::Sheet { links: Links { line: Some(0), fill: Some(0), text: Some(0) }, ..rdrawcraft_doc::Sheet::default() };
     let cells = &mut sheet.cells;
     let (bx, by) = end_cells(Which::Begin, begin);
     let (ex, ey) = end_cells(Which::End, end);
@@ -336,7 +336,7 @@ fn connector_shape(id: u32, begin: &Anchor, end: &Anchor) -> Shape {
     put(cells, "TxtHeight", formula_cell("Height*1", 0.0));
     // A solid arrowhead at the end (line end 4 of the numbered set) and nothing at the begin.
     put(cells, "EndArrow", Cell::constant(Value::from_text("4")));
-    // **No Fill** (ours, the owner's ruling of 2026-11-26): the inside of a hollow line end takes the shape's fill, and a connector that DiaCraft makes is see-through until a
+    // **No Fill** (ours, the owner's ruling of 2026-11-26): the inside of a hollow line end takes the shape's fill, and a connector that RDrawCraft makes is see-through until a
     // person picks a fill colour. The cell is the shape's own, so that the root style's solid white (which shapes need) and a theme's connector fill are left as they are. A one-dimensional master
     // carries the same cell (`ConnectorLook`), and its instance inherits it (`drop_connector` takes this one out).
     put(cells, "FillPattern", Cell::constant(Value::from_text("0")));
@@ -347,7 +347,7 @@ fn connector_shape(id: u32, begin: &Anchor, end: &Anchor) -> Shape {
     }
     // The marker of a route that is ours to rewrite.
     let mut user = Section::new("User", None);
-    let mut marker = Row { name: Some(Arc::from("DiaCraftRoute")), ..Row::default() };
+    let mut marker = Row { name: Some(Arc::from("RDrawCraftRoute")), ..Row::default() };
     put(&mut marker.cells, "Value", Cell::constant(Value::from_text("1")));
     user.rows.push(Arc::new(marker));
     sheet.sections.push(Arc::new(user));
@@ -372,7 +372,7 @@ fn connect_row(from: u32, which: Which, glue: EndGlue) -> Connect {
         to_sheet: to,
         to_cell: Some(Arc::from(to_cell)),
         to_part: Some(to_part),
-        raw: diacraft_doc::RawAttrs::new(),
+        raw: rdrawcraft_doc::RawAttrs::new(),
         ext: Default::default(),
     }
 }
@@ -427,8 +427,8 @@ pub fn attach_connector_above(doc: &mut Document, page: u32, from: &End, to: &En
         (begin, end)
     };
     let (highest, count) = page_stats(doc, page).ok_or_else(|| Problem::bad(format!("there is no page {page}")))?;
-    if count >= diacraft_doc::MAX_SHAPES_PER_PAGE {
-        return Err(Problem::failed(format!("a page holds at most {} shapes", diacraft_doc::MAX_SHAPES_PER_PAGE)));
+    if count >= rdrawcraft_doc::MAX_SHAPES_PER_PAGE {
+        return Err(Problem::failed(format!("a page holds at most {} shapes", rdrawcraft_doc::MAX_SHAPES_PER_PAGE)));
     }
     let id = highest.max(above).checked_add(1).ok_or_else(|| Problem::failed("no shape ids are left on the page"))?;
     page_mut(doc, page).ok_or_else(|| Problem::failed("the page went away"))?.push_shape(Arc::new(connector_shape(id, &begin, &end)));
@@ -856,7 +856,7 @@ pub(crate) fn write_planned(doc: &mut Document, page: u32, plans: &mut [Planned]
 pub(crate) struct Routed {
     pub points: Vec<P>,
     pub pose: Pose,
-    /// Whether the connector is one DiaCraft made (it has `User.DiaCraftRoute`), as against one a file holds.
+    /// Whether the connector is one RDrawCraft made (it has `User.RDrawCraftRoute`), as against one a file holds.
     pub ours: bool,
 }
 

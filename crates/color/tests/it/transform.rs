@@ -1,6 +1,6 @@
 //! DrawingML-style colour transforms (the theme part of a document is DrawingML).
 
-use diacraft_color::{ColorTransform, Rgba, apply};
+use rdrawcraft_color::{ColorTransform, Rgba, apply};
 
 #[test]
 fn transforms() {

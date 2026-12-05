@@ -1,15 +1,15 @@
-//! The styles of an `.odg` come back as they were from a visit through `.diacraft`.
+//! The styles of an `.odg` come back as they were from a visit through `.rdrawcraft`.
 //!
-//! A visit is the crate-level one of PL5: the drawing is read, the model goes through the whole-model codec (the `.diacraft` path: `encode`, then `decode`), the model is written from
+//! A visit is the crate-level one of PL5: the drawing is read, the model goes through the whole-model codec (the `.rdrawcraft` path: `encode`, then `decode`), the model is written from
 //! the model alone with the content stamp, and `compare_content` judges the file written against the file read, in the two parts that say what the drawing is (`content.xml` and
 //! `styles.xml`). A second visit of what came back is the same bytes. Every read-back goes through the real reader, and every input is built in code from the ODF 1.4 Part 3 vocabulary.
 //! Each class has a test named for what comes back, and a control that an edited style is still written from its cells.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, Document, RowKey, Value};
-use diacraft_odg::{Limits, WriteOptions, compare_content, read, write_with};
-use diacraft_sheetxml::model::{Budget, MemBlobs, decode, encode};
+use rdrawcraft_doc::{Cell, CellAddr, Document, RowKey, Value};
+use rdrawcraft_odg::{Limits, WriteOptions, compare_content, read, write_with};
+use rdrawcraft_sheetxml::model::{Budget, MemBlobs, decode, encode};
 
 use crate::drawing::Drawing;
 use crate::flat::Flat;
@@ -17,12 +17,12 @@ use crate::flat::Flat;
 /// The parts a visit is judged by.
 const DRAWING_PARTS: [&str; 2] = ["content.xml", "styles.xml"];
 
-/// The model through the whole-model codec, as a `.diacraft` file holds it.
+/// The model through the whole-model codec, as a `.rdrawcraft` file holds it.
 pub(crate) fn through_codec(doc: &Document) -> Document {
     let mut blobs = MemBlobs::new();
     let encoded = encode(doc, &mut blobs).unwrap_or_else(|e| panic!("encode: {e:?}"));
-    let pages: Vec<&diacraft_container::xml::El> = encoded.pages.iter().map(|(_, e)| e).collect();
-    let masters: Vec<&diacraft_container::xml::El> = encoded.masters.iter().map(|(_, e)| e).collect();
+    let pages: Vec<&rdrawcraft_container::xml::El> = encoded.pages.iter().map(|(_, e)| e).collect();
+    let masters: Vec<&rdrawcraft_container::xml::El> = encoded.masters.iter().map(|(_, e)| e).collect();
     let mut budget = Budget::new(u64::MAX / 4, u64::MAX / 4, u64::MAX / 4);
     let mut notes = Vec::new();
     let back = decode(&encoded.document, &pages, &masters, &blobs, &mut budget, &mut notes).unwrap_or_else(|e| panic!("decode: {e:?}"));
@@ -69,7 +69,7 @@ pub(crate) fn assert_same(what: &str, drawing: &Drawing) -> Vec<u8> {
 
 /// The text of a part of a package.
 pub(crate) fn part(bytes: &[u8], name: &str) -> String {
-    let package = diacraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
+    let package = rdrawcraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
     String::from_utf8(package.part(name).unwrap().to_vec()).unwrap()
 }
 
@@ -179,7 +179,7 @@ fn the_styles_of_a_text_are_named_and_a_style_beside_them_is_not() {
     assert_eq!(kept_styles(&doc), ["unused:text/T9"]);
 }
 
-/// The control: the style of a shape edited in DiaCraft is written from its cells, and the style nothing names is as it was.
+/// The control: the style of a shape edited in RDrawCraft is written from its cells, and the style nothing names is as it was.
 #[test]
 fn an_edited_shape_is_written_from_its_cells_and_the_style_nothing_names_stays() {
     let source = source_of(&Drawing::a4().auto(GR1).auto(UNUSED_GRAPHIC).page(&rect("gr1")));
@@ -491,7 +491,7 @@ fn text_rect(body: &str) -> String {
     format!(r#"<draw:rect draw:style-name="grT" svg:x="2cm" svg:y="3cm" svg:width="4cm" svg:height="2cm">{body}</draw:rect>"#)
 }
 
-/// The one difference a rectangle with no characters has after the visit: a `style:graphic-properties` element that holds DiaCraft's data (the rows the shape has beside the standard ones).
+/// The one difference a rectangle with no characters has after the visit: a `style:graphic-properties` element that holds RDrawCraft's data (the rows the shape has beside the standard ones).
 const CARRIED: [&str; 1] = ["content.xml /document-content[0]/automatic-styles[0]/style#0/graphic-properties[0] Element"];
 
 #[test]
@@ -506,7 +506,7 @@ fn foreign_style_property_elements_keep_their_attributes_and_children() {
     drawing.ns.push_str(r#" xmlns:x="urn:foreign""#);
     let (written, _) = visit(&source_of(&drawing)).unwrap();
     let content = part(&written, "content.xml");
-    let root = diacraft_container::xml::parse(content.as_bytes()).unwrap();
+    let root = rdrawcraft_container::xml::parse(content.as_bytes()).unwrap();
     let style = root.child("automatic-styles").unwrap().child("style").unwrap();
     for (tag, kind, attr, value) in [
         ("x:text-properties", "text", "fo:font-size", "12pt"),
@@ -568,7 +568,7 @@ fn a_graphic_style_that_states_only_text_formatting_comes_back() {
 }
 
 /// **A size of 0 an earlier version of ODF took is not said back in the graphic style** (ODF 1.4 refuses it): the file written holds no such value, for a shape with words and for one
-/// with an empty paragraph, and a read of it gives the size the drawing had, carried in DiaCraft's data.
+/// with an empty paragraph, and a read of it gives the size the drawing had, carried in RDrawCraft's data.
 #[test]
 fn a_graphic_style_s_size_of_0_is_not_written_into_odf_1_4() {
     for body in ["<text:p>Berth</text:p>", "<text:p/>"] {

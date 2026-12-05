@@ -6,7 +6,7 @@
 //! counts; the names of a branch are built when the branch is first unfolded, and only the first [`ROWS_MAX`] of them.
 //!
 //! **A right click on the drawing (the first row), a style or a master opens its ShapeSheet** (the Drawing Explorer row): the document's, the style's, and
-//! the master's first top-level shape (DiaCraft has no master window, so the explorer opens the shape of the master, where its cells are).
+//! the master's first top-level shape (RDrawCraft has no master window, so the explorer opens the shape of the master, where its cells are).
 //!
 //! Choices no specification settles (ours): the tree stops at the names of the pages, masters and styles (the shapes of a page are not listed, and F2 does not
 //! rename an item: both are in the row of and not built); a branch lists at most [`ROWS_MAX`] rows and says how many it leaves out; a
@@ -18,7 +18,7 @@ use std::collections::HashMap;
 use egui::{Align2, CornerRadius, Pos2, Sense, Shape, Stroke, Ui, pos2, vec2};
 use serde_json::{Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::{self, Tokens, size};
 use crate::widgets::{self, label_colour, paint_button_bg};
 use crate::work;
@@ -132,12 +132,12 @@ struct Tree {
 
 /// The name a row shows: the document's name cut for the screen, or `fallback` where the document has none.
 fn row_name(name: Option<&str>, name_u: Option<&str>, fallback: impl FnOnce() -> String) -> String {
-    name.or(name_u).filter(|n| !n.is_empty()).map_or_else(fallback, |n| diacraft_engine::shown(n, 48))
+    name.or(name_u).filter(|n| !n.is_empty()).map_or_else(fallback, |n| rdrawcraft_engine::shown(n, 48))
 }
 
 impl Tree {
     /// Counts the rows of each branch: one pass over the pages, masters and styles that builds no name.
-    fn counted(doc: &diacraft_engine::doc::Document, generation: u64, revision: u64) -> Tree {
+    fn counted(doc: &rdrawcraft_engine::doc::Document, generation: u64, revision: u64) -> Tree {
         let mut counts = [0usize; 7];
         for page in doc.pages.iter() {
             counts[if page.background { Branch::BackgroundPages } else { Branch::ForegroundPages }.at()] += 1;
@@ -151,13 +151,13 @@ impl Tree {
     }
 
     /// The first [`ROWS_MAX`] rows of `branch`: only their names are built.
-    fn rows_of(doc: &diacraft_engine::doc::Document, branch: Branch) -> Vec<Row> {
+    fn rows_of(doc: &rdrawcraft_engine::doc::Document, branch: Branch) -> Vec<Row> {
         let mut rows: Vec<Row> = Vec::new();
         match branch {
             Branch::ForegroundPages | Branch::BackgroundPages => {
                 let background = branch == Branch::BackgroundPages;
                 for page in doc.pages.iter().filter(|p| p.background == background).take(ROWS_MAX) {
-                    rows.push(Row { page: Some(page.id), name: diacraft_engine::shown(&page.name, 48), sheet: None });
+                    rows.push(Row { page: Some(page.id), name: rdrawcraft_engine::shown(&page.name, 48), sheet: None });
                 }
             }
             Branch::Styles => {
@@ -206,19 +206,19 @@ struct Row {
     sheet: Option<Sheet>,
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Whether a branch of Drawing Explorer is unfolded. For tests and the window state.
     pub fn explorer_branch_open(&self, branch: Branch) -> bool {
         self.ui.panes.explorer.is_open(branch)
     }
 
     /// `window.explorerBranch`: folds or unfolds a branch; without `open` it is toggled.
-    pub(crate) fn explorer_branch_command(&mut self, name: &str, open: Option<bool>) -> diacraft_engine::Result<()> {
+    pub(crate) fn explorer_branch_command(&mut self, name: &str, open: Option<bool>) -> rdrawcraft_engine::Result<()> {
         let branch = Branch::from_name(name).ok_or_else(|| {
             let names: Vec<&str> = Branch::ALL.iter().map(|b| b.word()).collect();
-            diacraft_engine::EngineError::BadParams {
+            rdrawcraft_engine::EngineError::BadParams {
                 cmd: "window.explorerBranch".to_owned(),
-                msg: format!("no branch `{}`; the branches are: {}", diacraft_engine::shown(name, 32), names.join(", ")),
+                msg: format!("no branch `{}`; the branches are: {}", rdrawcraft_engine::shown(name, 32), names.join(", ")),
             }
         })?;
         let open = open.unwrap_or(!self.ui.panes.explorer.is_open(branch));

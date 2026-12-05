@@ -3,8 +3,8 @@
 //! templates. The figures are looked at by what they draw: ink at places worked out from the figure's own numbers, and never an absolute text height (the faces on the machine decide a line's).
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use diacraft_calc::{Budget, CellAddress, EvalCtx, Value as Calc};
-use diacraft_doc::{CellAddr, Document, FormulaSlot, Owner, Resolver, RowKey, SectionKey, SheetRef, TextPart};
+use rdrawcraft_calc::{Budget, CellAddress, EvalCtx, Value as Calc};
+use rdrawcraft_doc::{CellAddr, Document, FormulaSlot, Owner, Resolver, RowKey, SectionKey, SheetRef, TextPart};
 use serde_json::{Value, json};
 
 use super::super::flowchart_tests::{Dir, blank, id_of, px, render, run};
@@ -57,7 +57,7 @@ pub(crate) fn near(a: f64, b: f64) -> bool {
 pub(crate) fn live(doc: &Document, id: u32, cell: &str) -> f64 {
     let at = doc.find_shape(Owner::Page(1), id).unwrap_or_else(|| panic!("no shape {id}"));
     let mut ctx = EvalCtx::new(crate::measure::eval_options(), Budget::default());
-    match diacraft_calc::evaluate(doc, &CellAddress::new(SheetRef::Shape(at), CellAddr::direct(cell)), &mut ctx) {
+    match rdrawcraft_calc::evaluate(doc, &CellAddress::new(SheetRef::Shape(at), CellAddr::direct(cell)), &mut ctx) {
         Calc::Number(q) => q.stored,
         other => panic!("{cell} of shape {id}: {other:?}"),
     }
@@ -554,9 +554,9 @@ fn typing_in_one_class_costs_the_same_on_a_page_of_sixty_classes_as_on_a_page_of
         }
         // A first edit, so that what a session keeps between edits is made.
         run(&mut s, "shape.set_text", json!({ "id": first + 2, "text": "warm" }));
-        diacraft_calc::work::reset();
+        rdrawcraft_calc::work::reset();
         run(&mut s, "shape.set_text", json!({ "id": first + 2, "text": "a\nb\nc" }));
-        (diacraft_calc::work::steps(), diacraft_calc::work::formulas_asked(), diacraft_calc::work::cells_walked())
+        (rdrawcraft_calc::work::steps(), rdrawcraft_calc::work::formulas_asked(), rdrawcraft_calc::work::cells_walked())
     };
     let (small, large) = (cost(2), cost(60));
     assert_eq!(small, large, "(steps, formulas asked, cells walked) of one edit");

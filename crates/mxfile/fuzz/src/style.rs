@@ -10,10 +10,10 @@
 //! the second time; a number it holds is finite and within the read's range; every value is what its key's type says; a colour that is read writes itself out and reads back as
 //! itself; a style it has parsed once is not parsed again; and what the report says of the keys it ignored and of the bad values stays within its caps.
 
-use diacraft_mxfile::style::colour::{self, MAX_COLOUR_BYTES};
-use diacraft_mxfile::style::keys::{self, MAX_NUMBER_BYTES};
-use diacraft_mxfile::style::{CellKind, Key, Paints, Parent, Spec, Style, StyleCache, TOP_IGNORED, Ty, Value};
-use diacraft_mxfile::{Limits, Reading};
+use rdrawcraft_mxfile::style::colour::{self, MAX_COLOUR_BYTES};
+use rdrawcraft_mxfile::style::keys::{self, MAX_NUMBER_BYTES};
+use rdrawcraft_mxfile::style::{CellKind, Key, Paints, Parent, Spec, Style, StyleCache, TOP_IGNORED, Ty, Value};
+use rdrawcraft_mxfile::{Limits, Reading};
 
 /// The text a byte stream is read as: UTF-8 with what is not made into replacement characters.
 fn text_of(bytes: &[u8]) -> String {
@@ -47,10 +47,10 @@ fn hold(style: &Style, limits: &Limits) {
     }
     let m = style.margins();
     assert!([m.top, m.right, m.bottom, m.left].iter().all(|v| v.is_finite()), "margins {m:?}");
-    for corners in [diacraft_mxfile::style::Corners::Box, diacraft_mxfile::style::Corners::Polygon] {
+    for corners in [rdrawcraft_mxfile::style::Corners::Box, rdrawcraft_mxfile::style::Corners::Polygon] {
         match style.corner(corners) {
-            Some(diacraft_mxfile::style::Radius::Percent(p)) => assert!((0.0..=50.0).contains(&p), "{p}"),
-            Some(diacraft_mxfile::style::Radius::Px(p)) => assert!(p.is_finite() && p >= 0.0, "{p}"),
+            Some(rdrawcraft_mxfile::style::Radius::Percent(p)) => assert!((0.0..=50.0).contains(&p), "{p}"),
+            Some(rdrawcraft_mxfile::style::Radius::Px(p)) => assert!(p.is_finite() && p >= 0.0, "{p}"),
             None => {}
         }
     }

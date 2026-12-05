@@ -27,9 +27,9 @@ use std::thread::{Builder, Scope};
 pub const MAX_THREADS: usize = 64;
 
 /// The name of the variable that says how many threads work may use: for tests and measurement, `1` being the single-threaded path.
-pub const THREADS_VARIABLE: &str = "DIACRAFT_THREADS";
+pub const THREADS_VARIABLE: &str = "RDRAWCRAFT_THREADS";
 
-/// How many threads a piece of work may use when its caller has no count of its own: **`DIACRAFT_THREADS`** when it holds a whole number (held to 1 to [`MAX_THREADS`]), else the
+/// How many threads a piece of work may use when its caller has no count of its own: **`RDRAWCRAFT_THREADS`** when it holds a whole number (held to 1 to [`MAX_THREADS`]), else the
 /// cores the machine has less one (a core is left to the window), and at least one. On the web it is always 1.
 pub fn default_threads() -> usize {
     if cfg!(target_arch = "wasm32") {
@@ -39,7 +39,7 @@ pub fn default_threads() -> usize {
 }
 
 /// The count that a setting of [`THREADS_VARIABLE`] and `cores` give: the setting when it is a whole number, held to 1 to [`MAX_THREADS`], else the cores less one. The renderer's count of
-/// the threads of a frame is this one (`diacraft_render::threads_from`), as a save's and an open's are.
+/// the threads of a frame is this one (`rdrawcraft_render::threads_from`), as a save's and an open's are.
 pub fn from_setting(setting: Option<&str>, cores: usize) -> usize {
     match setting.and_then(|text| text.trim().parse::<usize>().ok()) {
         Some(n) => n.clamp(1, MAX_THREADS),
@@ -273,7 +273,7 @@ impl<'scope, T: Send + 'scope> Lane<'scope, '_, T> {
             let shared = Arc::clone(&self.shared);
             let starter = self.starter.clone();
             let place = state.workers.started;
-            match Builder::new().name("diacraft-lane".to_owned()).spawn_scoped(scope, move || {
+            match Builder::new().name("rdrawcraft-lane".to_owned()).spawn_scoped(scope, move || {
                 starter.start(place);
                 work(&shared);
             }) {

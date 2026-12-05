@@ -19,7 +19,7 @@
 //! disagree after a save that said it worked. A part whose tree does not have the items the baseline model says (the file is not what the
 //! model was read from) is `WriteError::Mismatch`.
 //!
-//! **The sheet's half is `diacraft-sheetxml`'s** (`patch.rs` there): the patch of the cells, sections and rows of a sheet, and the list
+//! **The sheet's half is `rdrawcraft-sheetxml`'s** (`patch.rs` there): the patch of the cells, sections and rows of a sheet, and the list
 //! patcher (`patch_list`, `match_items`) that every list below uses. What is this crate's is the patch of what holds a sheet: shapes, pages,
 //! masters and styles. An error of the sheet's half is a `WriteError` of the same words.
 //!
@@ -27,10 +27,10 @@
 //! namespace or none; `sheet.rs`: a `Cell` with a name, once; and so on), so the item `k` of the model is the `k`th modelled element of the
 //! tree.
 
-use diacraft_doc::{Connect, Master, Page, Shape, Sheet, Style, Text};
-use diacraft_opc::xml::{El, Node};
-use diacraft_sheetxml::patch::{Items, after_last, at_end, is_ours, patch_list, same_unknown_nodes, sync_attrs};
-pub(super) use diacraft_sheetxml::patch::{match_items, set_attr};
+use rdrawcraft_doc::{Connect, Master, Page, Shape, Sheet, Style, Text};
+use rdrawcraft_opc::xml::{El, Node};
+use rdrawcraft_sheetxml::patch::{Items, after_last, at_end, is_ours, patch_list, same_unknown_nodes, sync_attrs};
+pub(super) use rdrawcraft_sheetxml::patch::{match_items, set_attr};
 
 use super::WriteError;
 use super::build::{
@@ -42,11 +42,11 @@ use crate::passthrough::{is_blank, read_u32};
 
 type R<T> = Result<T, WriteError>;
 
-impl From<diacraft_sheetxml::PatchError> for WriteError {
-    fn from(e: diacraft_sheetxml::PatchError) -> WriteError {
+impl From<rdrawcraft_sheetxml::PatchError> for WriteError {
+    fn from(e: rdrawcraft_sheetxml::PatchError) -> WriteError {
         match e {
-            diacraft_sheetxml::PatchError::Unsupported(what) => WriteError::Unsupported(what),
-            diacraft_sheetxml::PatchError::Mismatch(what) => WriteError::Mismatch(what),
+            rdrawcraft_sheetxml::PatchError::Unsupported(what) => WriteError::Unsupported(what),
+            rdrawcraft_sheetxml::PatchError::Mismatch(what) => WriteError::Mismatch(what),
         }
     }
 }
@@ -57,19 +57,19 @@ fn unsupported_unless(same: bool, what: &'static str) -> R<()> {
 
 /// The cells and sections of a sheet, among the children of `el` (a `Shape`, a `StyleSheet`, a `PageSheet`, a `DocumentSheet`).
 pub(super) fn patch_sheet_children(el: &mut El, sc: &Scope, base: &Sheet, now: &Sheet) -> R<()> {
-    diacraft_sheetxml::patch::patch_sheet_children(el, sc, base, now)
+    rdrawcraft_sheetxml::patch::patch_sheet_children(el, sc, base, now)
 }
 
 /// An element that is only a sheet (`PageSheet`, `DocumentSheet`), found among the children of `parent` by its name, made if the new sheet has
 /// anything and the old one had no element, and left alone if neither holds anything. `before` names the child a new one is put before.
 pub(super) fn patch_sheet_only(parent: &mut El, sc: &Scope, name: &str, before: &[&str], base: &Sheet, now: &Sheet) -> R<()> {
-    diacraft_sheetxml::patch::patch_sheet_only(parent, sc, name, before, base, now)
+    rdrawcraft_sheetxml::patch::patch_sheet_only(parent, sc, name, before, base, now)
 }
 
 // ----------------------------------------------------------------------------------------------------------------- shapes
 
 /// Patches the `Shapes` element `el` (inside which `sc` is the scope) from the `base` list of shapes to the `now` one.
-pub(super) fn patch_shapes(el: &mut El, sc: &Scope, base: &diacraft_doc::ShapeList, now: &diacraft_doc::ShapeList) -> R<()> {
+pub(super) fn patch_shapes(el: &mut El, sc: &Scope, base: &rdrawcraft_doc::ShapeList, now: &rdrawcraft_doc::ShapeList) -> R<()> {
     let b: Vec<&Shape> = base.iter().map(|s| &**s).collect();
     let n: Vec<&Shape> = now.iter().map(|s| &**s).collect();
     // A shape is told by its `ID`, its `Type` and its master together (of the M3 review): a shape that has the `ID` of one that was
@@ -94,14 +94,14 @@ pub(super) fn patch_shapes(el: &mut El, sc: &Scope, base: &diacraft_doc::ShapeLi
 
 /// A shape the edit added, with the shapes inside it, that holds a picture no relationship of the page names (a picture inserted from a file): this writer makes the shape's own element, and
 /// the part for the picture, its relationship and its content type are not made here for a page the file already has, so the picture would be lost without a word. **It is refused instead**
-/// The model writer (a `.diacraft` drawing, a new drawing) writes it. **Every place that makes the element of a shape new to a page part the file has asks this** (a page
+/// The model writer (a `.rdrawcraft` drawing, a new drawing) writes it. **Every place that makes the element of a shape new to a page part the file has asks this** (a page
 /// part with no `Shapes` element, a blank page, made its first shapes without asking, and a picture inserted on it was saved as a `ForeignData` with no `Rel`, lost with no word).
 pub(super) fn refuse_a_new_picture(shape: &Shape) -> R<()> {
     let mut stack: Vec<&Shape> = vec![shape];
     while let Some(s) = stack.pop() {
         if s.foreign.as_ref().is_some_and(|f| f.picture.is_some() && f.rel_id.is_none()) {
             return Err(WriteError::Unsupported(
-                "a picture new to a page the file already has (save the drawing as a .diacraft drawing, which holds it; a new .vsdx drawing does too)",
+                "a picture new to a page the file already has (save the drawing as a .rdrawcraft drawing, which holds it; a new .vsdx drawing does too)",
             ));
         }
         stack.extend(s.children.iter().map(|c| &**c));
@@ -156,7 +156,7 @@ fn patch_shape(el: &mut El, sc: &Scope, base: &Shape, now: &Shape) -> R<()> {
 ///   `.odg` a VSDX object crossed holds its picture as the object's replacement, and the file the model writer made from that drawing as a picture of the package's).
 ///
 /// A picture of other bytes or of another type, an object that names another relationship, and a `ForeignData` that shows no picture and is not the same are a change, which this writer does not make.
-fn shows_the_same(base: Option<&diacraft_doc::ForeignData>, now: Option<&diacraft_doc::ForeignData>) -> bool {
+fn shows_the_same(base: Option<&rdrawcraft_doc::ForeignData>, now: Option<&rdrawcraft_doc::ForeignData>) -> bool {
     let (base, now) = match (base, now) {
         (None, None) => return true,
         (Some(base), Some(now)) => (base, now),
@@ -207,7 +207,7 @@ fn patch_text(el: &mut El, sc: &Scope, now: Option<&Text>) -> R<()> {
 // ---------------------------------------------------------------------------------------------------------------- connects
 
 /// Patches a `Connects` element: rows are matched by what they say, so a changed row is one taken out and one put in.
-pub(super) fn patch_connects(el: &mut El, sc: &Scope, base: &diacraft_doc::Connects, now: &diacraft_doc::Connects) -> R<()> {
+pub(super) fn patch_connects(el: &mut El, sc: &Scope, base: &rdrawcraft_doc::Connects, now: &rdrawcraft_doc::Connects) -> R<()> {
     let b: Vec<&Connect> = base.iter().collect();
     let n: Vec<&Connect> = now.iter().collect();
     type Key = (u32, u32, Option<u32>, Option<u32>, Option<String>, Option<String>);

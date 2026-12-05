@@ -24,9 +24,9 @@
 
 use std::sync::OnceLock;
 
-use diacraft_calc::{Budget, EvalCtx, EvalOptions, EvalResult, Locator, MAX_REFERENCE_BYTES, cell_address, evaluate_text, reference_name};
-use diacraft_doc::{Cell, CellAddr, Document, RowKey, SheetRef, Value};
-use diacraft_formula::{Expr, page_index_spans, parse, reference_spans};
+use rdrawcraft_calc::{Budget, EvalCtx, EvalOptions, EvalResult, Locator, MAX_REFERENCE_BYTES, cell_address, evaluate_text, reference_name};
+use rdrawcraft_doc::{Cell, CellAddr, Document, RowKey, SheetRef, Value};
+use rdrawcraft_formula::{Expr, page_index_spans, parse, reference_spans};
 use libfuzzer_sys::fuzz_target;
 
 /// The most steps a run of the dry run may take: small, so that an input stays quick and a loop shows as the budget reached.
@@ -38,7 +38,7 @@ fn document() -> &'static Document {
     DOC.get_or_init(|| {
         let mut doc = Document::new_blank();
         let sheet = std::sync::Arc::make_mut(&mut doc.sheet);
-        let put = |sheet: &mut diacraft_doc::Sheet, addr: CellAddr, cell: Cell| {
+        let put = |sheet: &mut rdrawcraft_doc::Sheet, addr: CellAddr, cell: Cell| {
             // A cell that cannot be put leaves the document smaller, which a fuzz run may meet and ignore.
             let _ = sheet.set_cell(&addr, cell);
         };

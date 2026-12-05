@@ -1,8 +1,8 @@
 //! What a put right reports (`Changed`): the obstacles that came, moved, were shown or hidden, or went, with the box the scene had settled on and the box it has; and that a setting is no
 //! change (item 3).
 
-use diacraft_doc::{Cell, CellName, Value};
-use diacraft_route::{Rect, Work};
+use rdrawcraft_doc::{Cell, CellName, Value};
+use rdrawcraft_route::{Rect, Work};
 
 use super::build::{add, add_layers, boxed, glue_both, group, line, on_layers, ours, page, placeable, reglue, remove, set_number, shift, show_layer};
 use super::{assert_same, plenty};

@@ -1,7 +1,7 @@
 //! The crafted inputs of (the plan's done criteria): the cost of holding the parts, relationships and slots of a package, on the files that make it
 //! dear, counted in the units its loops walk and, behind `#[ignore]`, timed beside a yardstick.
 //!
-//! **What is counted** (`diacraft_vsdx::work`, which the crate's own tests turn on): the parts looked at once to decide which are held, the relationship rows looked at to hold
+//! **What is counted** (`rdrawcraft_vsdx::work`, which the crate's own tests turn on): the parts looked at once to decide which are held, the relationship rows looked at to hold
 //! them or to find a part's role, the bytes copied into held parts, the relationships parts parsed, and the rows of the content types looked at. A count does not move with the
 //! load on the machine; each bound below is the measured figure, and a loop that walked all the parts for each part, or all the rows for each row, is far past it.
 //!
@@ -10,9 +10,9 @@
 
 use std::time::Instant;
 
-use diacraft_opc::Package;
-use diacraft_testkit::package::{OD, PageSpec, Pkg, VsdxBuilder, ZipItem, shape_with};
-use diacraft_vsdx::{Limits, read_partial, work};
+use rdrawcraft_opc::Package;
+use rdrawcraft_testkit::package::{OD, PageSpec, Pkg, VsdxBuilder, ZipItem, shape_with};
+use rdrawcraft_vsdx::{Limits, read_partial, work};
 
 use crate::read_ok;
 
@@ -43,7 +43,7 @@ struct Counts {
     types: u64,
 }
 
-fn counted(bytes: &[u8]) -> (diacraft_doc::Document, diacraft_vsdx::ReadReport, Counts) {
+fn counted(bytes: &[u8]) -> (rdrawcraft_doc::Document, rdrawcraft_vsdx::ReadReport, Counts) {
     work::reset();
     let (doc, report) = read_ok(bytes);
     let counts = Counts {
@@ -257,7 +257,7 @@ fn windows_of(bytes: usize) -> Vec<u8> {
 
 #[test]
 fn a_windows_part_just_under_what_a_small_part_may_be_is_held_whole_and_one_just_over_is_held_as_bytes() {
-    let under = diacraft_vsdx::MAX_SMALL_PART_BYTES as usize;
+    let under = rdrawcraft_vsdx::MAX_SMALL_PART_BYTES as usize;
     let (doc, report, c) = counted(&windows_of(under));
     assert!(doc.vsdx.as_ref().unwrap().windows.is_some(), "a part of the limit is held as a tree");
     assert_eq!(doc.parts.len(), 0);

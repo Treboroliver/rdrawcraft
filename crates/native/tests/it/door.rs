@@ -1,20 +1,20 @@
-//! The door sweep of the `.diacraft` reader: deterministic hostile files in every `cargo test` run, each on a thread of its own with a wall-clock budget.
+//! The door sweep of the `.rdrawcraft` reader: deterministic hostile files in every `cargo test` run, each on a thread of its own with a wall-clock budget.
 //!
 //! Four seeds are what the engine writes (the whole-model codec's output, with the kinds of held data the formats it came from leave): from a small VSDX drawing, from one with a
 //! little of everything, from one whose styles and masters inherit, and from an `.odg` drawing. Every class of the testkit's catalogue is applied (see `vsdx`'s `door.rs` for the
 //! list and for what a mutant that the reader lets in goes through). Loops of styles and masters, formulas that read each other and a chain of shapes are made in the codec's own
-//! XML (the cells of the ShapeSheet under the prefix of DiaCraft's namespace), and a mutant of a package's `state.xml`, `manifest.xml` or `document.xml` reaches the reader
+//! XML (the cells of the ShapeSheet under the prefix of RDrawCraft's namespace), and a mutant of a package's `state.xml`, `manifest.xml` or `document.xml` reaches the reader
 //! with right checksums.
 //!
 //! Before the engine meets a mutant, the reader reads it on its own and the container's counts of the read are held (`held_to_its_counts`): linear in the file (a scan for the end
 //! record of at most 65,536 places, no more rows than the file has room for, no more bytes of names than the file holds).
 //!
-//! `DIACRAFT_DOOR_CASES=5000` looks further; `DIACRAFT_DOOR_CASE=17 DIACRAFT_DOOR_DUMP=1` replays one case and keeps its file. `docs/development.md`, "Hostile-file sweeps".
+//! `RDRAWCRAFT_DOOR_CASES=5000` looks further; `RDRAWCRAFT_DOOR_CASE=17 RDRAWCRAFT_DOOR_DUMP=1` replays one case and keeps its file. `docs/development.md`, "Hostile-file sweeps".
 
 use std::sync::Arc;
 
-use diacraft_native::{Limits, read};
-use diacraft_testkit::door::{Config, Door, engine_door, seeds, sweep};
+use rdrawcraft_native::{Limits, read};
+use rdrawcraft_testkit::door::{Config, Door, engine_door, seeds, sweep};
 
 /// The cases a run makes for the format when the environment says nothing.
 const CASES: usize = 300;
@@ -33,11 +33,11 @@ fn door() -> Door {
         held_to_its_counts(bytes);
         engine_door(bytes, extension, case)
     };
-    Door { name: "diacraft", seeds: seeds::diacraft(), pipeline: Arc::new(pipeline) }
+    Door { name: "rdrawcraft", seeds: seeds::rdrawcraft(), pipeline: Arc::new(pipeline) }
 }
 
 #[test]
-fn mutants_of_the_diacraft_seeds_end_as_a_read_or_a_refusal_in_words_and_the_ones_that_get_in_go_through_the_rest_of_the_program() {
+fn mutants_of_the_rdrawcraft_seeds_end_as_a_read_or_a_refusal_in_words_and_the_ones_that_get_in_go_through_the_rest_of_the_program() {
     let door = door();
     let report = sweep(&door, &Config::from_env(CASES));
     report.assert_clean();

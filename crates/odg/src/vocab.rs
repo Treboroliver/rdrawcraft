@@ -9,7 +9,7 @@
 //! declare for those prefixes (<https://docs.oasis-open.org/office/OpenDocument/v1.4/os/schemas/OpenDocument-v1.4-schema.rng>, the manifest
 //! and the digital signature schemas beside it, read 2026-11-08), and `xml`'s from XML Namespaces 1.0. The specs record LibreOffice's
 //! `loext` names by prefix only and give no URI for it, so they are not listed until a spec records the URI (the report of the fix
-//! round asks); nor are DiaCraft's own extension names, whose version-tagged URI is not fixed yet.
+//! round asks); nor are RDrawCraft's own extension names, whose version-tagged URI is not fixed yet.
 
 use crate::ns::{MANIFEST, OFFICE, SCRIPT, XML};
 

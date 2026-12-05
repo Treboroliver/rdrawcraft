@@ -13,11 +13,11 @@
 use std::borrow::Cow;
 use std::sync::Arc;
 
-use diacraft_container::Limits;
-use diacraft_container::limits::XML_DEPTH_CEILING;
-use diacraft_container::xml::{El, XmlLimits, parse_with, to_bytes};
-use diacraft_doc::Document;
-use diacraft_sheetxml::model::{
+use rdrawcraft_container::Limits;
+use rdrawcraft_container::limits::XML_DEPTH_CEILING;
+use rdrawcraft_container::xml::{El, XmlLimits, parse_with, to_bytes};
+use rdrawcraft_doc::Document;
+use rdrawcraft_sheetxml::model::{
     BlobId, BlobSource, Budget, CodecError, DecodeNote, MemBlobs, PartRole, PartSource, SavedBytes, decode, decode_from, decode_master, decode_page,
     encode, encode_for_save, part_lists, save_parts, save_parts_bytes,
 };
@@ -44,7 +44,7 @@ fn limits() -> XmlLimits {
 fn page_part(id: u32) -> El {
     El {
         name: "d:page".to_owned(),
-        attrs: vec![("xmlns:d".to_owned(), diacraft_sheetxml::model::URN.to_owned()), ("id".to_owned(), id.to_string())],
+        attrs: vec![("xmlns:d".to_owned(), rdrawcraft_sheetxml::model::URN.to_owned()), ("id".to_owned(), id.to_string())],
         children: Vec::new(),
     }
 }
@@ -173,7 +173,7 @@ fn budget_big() -> Budget {
 }
 
 /// The save of bytes: the bytes the writer makes of the trees of the save of every part, or a refusal in words that is a limit; and a package it hands over is read as a stream.
-fn saves_bytes_or_is_refused_in_words(doc: &Document, held: Option<&diacraft_sheetxml::model::Encoded>) {
+fn saves_bytes_or_is_refused_in_words(doc: &Document, held: Option<&rdrawcraft_sheetxml::model::Encoded>) {
     let limits = small_limits();
     let mut blobs = MemBlobs::new();
     let (mut document, mut pages, mut masters) = (Vec::new(), Vec::new(), Vec::new());

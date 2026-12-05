@@ -1,6 +1,6 @@
 //! The right-angle route of a connector: **the one place the routing rule is named**.
 //!
-//! (DiaCraft's own right-angle rule; a right-angle style exists and leaves its
+//! (RDrawCraft's own right-angle rule; a right-angle style exists and leaves its
 //! legs to the application, and says a direction is a lean and not a rule). Given the two ends and the way a connector leaves
 //! each (a connection point's direction, snapped to the nearest axis; none for a free end):
 //!

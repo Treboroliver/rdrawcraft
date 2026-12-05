@@ -1,22 +1,22 @@
 //! The window: its name, its status bar, its layout at narrow and wide sizes, and the buttons it draws
 //! when the app owns the frame.
 
-use diacraft_engine::Session;
-use diacraft_ui_egui::{DiacraftApp, WindowButton, WindowButtons};
+use rdrawcraft_engine::Session;
+use rdrawcraft_ui_egui::{RdrawcraftApp, WindowButton, WindowButtons};
 use egui::{Rect, Vec2, ViewportCommand};
 use egui_kittest::kittest::Queryable;
 use serde_json::json;
 
 use crate::support::{Rest, commands, window};
 
-fn blank_app() -> DiacraftApp {
-    DiacraftApp::new(Session::new(), None)
+fn blank_app() -> RdrawcraftApp {
+    RdrawcraftApp::new(Session::new(), None)
 }
 
 #[test]
 fn window_shows_app_name_and_says_when_no_drawing_is_open() {
     let window = window(blank_app(), [800.0, 500.0]);
-    window.get_by_label("DiaCraft");
+    window.get_by_label("RDrawCraft");
     window.get_by_label("No drawing open. Choose File, then New.");
     assert_eq!(window.state().status_text(), "No document open");
     assert!(window.query_by_label_contains("Page 1 of").is_none(), "no page count without a page");
@@ -29,7 +29,7 @@ fn file_new_changes_status_to_page_count() {
     window.step();
     assert!(window.query_by_label_contains("No drawing open").is_none(), "the old message is gone");
     // The drawing has a name of the window's making, and the status bar counts its pages.
-    window.get_by_label("Drawing1 - DiaCraft");
+    window.get_by_label("Drawing1 - RDrawCraft");
     window.get_by_label("Page 1 of 1");
     assert_eq!(window.state().status_text(), "Drawing1 · 1 page");
 
@@ -89,12 +89,12 @@ fn layout_holds_at_narrow_and_wide_sizes() {
             // A new drawing before the window is built: `file.new` run in the window would take the notice away, as the next command does.
             let mut session = Session::new();
             session.execute("file.new", &json!({})).unwrap();
-            let app = DiacraftApp::new(session, None);
+            let app = RdrawcraftApp::new(session, None);
             let app = if with_notice { app.with_notice(notice) } else { app };
             let mut window = window(app, size);
             window.rest();
             let screen = Rect::from_min_size(egui::Pos2::ZERO, Vec2::from(size));
-            let name = window.get_by_label("Drawing1 - DiaCraft").rect();
+            let name = window.get_by_label("Drawing1 - RDrawCraft").rect();
             let status = window.get_by_label("Page 1 of 1").rect();
             let mut texts = vec![("name", name), ("status", status)];
             if with_notice {
@@ -156,7 +156,7 @@ fn an_app_frame_always_has_a_close_button() {
 /// A panic while the frame is drawn must not end the app: the next frame draws, and the window says what happened.
 #[test]
 fn a_panic_in_the_frame_is_caught_and_the_window_goes_on() {
-    use diacraft_ui_egui::Stage;
+    use rdrawcraft_ui_egui::Stage;
     use std::cell::Cell;
     use std::rc::Rc;
     let armed = Rc::new(Cell::new(false));
@@ -176,7 +176,7 @@ fn a_panic_in_the_frame_is_caught_and_the_window_goes_on() {
     // And that frame, with no help from the test, draws everything again and says what happened.
     window.rest();
     window.get_by_label_contains("internal error");
-    window.get_by_label("DiaCraft");
+    window.get_by_label("RDrawCraft");
     assert!(!window.state().notice().unwrap().chars().any(char::is_control));
     // And it keeps working: a later command shows in the status bar.
     window.state_mut().execute("file.new", &json!({})).unwrap();
@@ -195,7 +195,7 @@ fn assert_repaint_soon(window: &crate::support::Window) {
 /// leaves a frame cut short on screen. The window asks for the next frame itself, and it draws whole.
 #[test]
 fn a_panic_in_the_middle_of_a_frame_is_caught_and_the_next_frame_draws_whole() {
-    use diacraft_ui_egui::Stage;
+    use rdrawcraft_ui_egui::Stage;
     use std::cell::Cell;
     use std::rc::Rc;
     for panel in ["top_bar", "status_bar", "canvas"] {
@@ -217,7 +217,7 @@ fn a_panic_in_the_middle_of_a_frame_is_caught_and_the_next_frame_draws_whole() {
         // With no more input, the frames that follow settle on a whole window and the error.
         window.rest();
         assert_eq!(window.state().ui_panics(), 1, "{panel}: it does not panic again");
-        window.get_by_label("Drawing1 - DiaCraft");
+        window.get_by_label("Drawing1 - RDrawCraft");
         window.get_by_label("Page 1 of 1");
         window.get_by_label_contains(&format!("boom in the {panel}"));
         assert!(!window.state().notice().unwrap().chars().any(char::is_control), "{panel}");
@@ -227,7 +227,7 @@ fn a_panic_in_the_middle_of_a_frame_is_caught_and_the_next_frame_draws_whole() {
 /// A bug that panics on every frame costs a frame every 100 ms, not a frame as fast as the screen goes.
 #[test]
 fn a_panic_on_every_frame_does_not_spin() {
-    use diacraft_ui_egui::Stage;
+    use rdrawcraft_ui_egui::Stage;
     let app = blank_app().with_probe(|stage| {
         if matches!(stage, Stage::Frame) {
             panic!("always");
@@ -305,6 +305,6 @@ fn shortcuts_run_their_commands_when_the_commands_can_run() {
     assert_eq!(pages(&window), 2, "and has not replaced it yet");
     window.get_by_label("Don't Save").click();
     window.rest();
-    window.get_by_label("Drawing2 - DiaCraft");
+    window.get_by_label("Drawing2 - RDrawCraft");
     assert_eq!(pages(&window), 1, "Ctrl+N made a new drawing");
 }

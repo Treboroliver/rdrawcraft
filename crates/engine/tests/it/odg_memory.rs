@@ -1,7 +1,7 @@
 //! What the engine's `.odg` save costs in memory: measured, not claimed, each case in a child process under an address-space limit, as the
 //! `odg` crate's `write_memory.rs` runs its children. A process that is out of memory *aborts*, and a child that aborts is a failure of the parent.
 //!
-//! **What the engine holds.** The writer's gate (`diacraft_odg::write`) counts the model it is given, the file as it is read again beside it, the
+//! **What the engine holds.** The writer's gate (`rdrawcraft_odg::write`) counts the model it is given, the file as it is read again beside it, the
 //! package it makes and the model's growth since the read. The engine holds more than the writer is told of: the drawing and its undo history (which
 //! share what they do not change), the file's bytes (`OpenFile`), the index and the pages as the last save had them, and a copy of the new shapes
 //! flattened for the save (`odgfile/flatten.rs`), which the writer **does** count, since the copy is the model it is given. These cases are the
@@ -24,8 +24,8 @@
 use std::process::Command;
 use std::sync::Arc;
 
-use diacraft_container::zip::{ArchiveWriter, Method};
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_container::zip::{ArchiveWriter, Method};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::json;
 
 use crate::odg_build::{DRAWING, Dir, Drawing};
@@ -120,7 +120,7 @@ fn words(result: &Result<serde_json::Value, EngineError>) -> String {
 /// A save that was made gives a file the reader reads under its default limits (a save never writes a file the reader refuses), checked once the session that made it is
 /// gone, so that the check costs one read and not a drawing beside it: the child has no more than 3 GB of address space. A `READBACK` line says what the file read as.
 fn assert_reads_back(what: &str, bytes: &[u8]) {
-    let (read, report) = diacraft_odg::read_partial(bytes, &diacraft_odg::Limits::default());
+    let (read, report) = rdrawcraft_odg::read_partial(bytes, &rdrawcraft_odg::Limits::default());
     println!("\nREADBACK {what} class={} items={} file={}", read.as_ref().err().map_or("read", |e| e.class()), report.work.items, bytes.len());
     assert!(read.is_ok(), "{what}: the file the save made is refused by the reader: {:?}", read.err().map(|e| e.class()));
 }
@@ -178,8 +178,8 @@ fn child() {
                         let shape = Arc::make_mut(page.shapes.get_mut(at).unwrap());
                         let sheet = Arc::make_mut(&mut shape.sheet);
                         let pin = sheet.cells.get("PinX").and_then(|c| c.value.as_ref()?.number()).unwrap();
-                        let moved = diacraft_doc::Cell::constant(diacraft_doc::Value::from_text(&format!("{}", pin + 0.5))).with_unit("CM");
-                        sheet.cells.insert(diacraft_doc::CellName::new("PinX"), moved);
+                        let moved = rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text(&format!("{}", pin + 0.5))).with_unit("CM");
+                        sheet.cells.insert(rdrawcraft_doc::CellName::new("PinX"), moved);
                     }
                     Ok(())
                 })
@@ -208,7 +208,7 @@ fn child() {
                 let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
                 let template = page.shapes.iter().find(|x| x.id == id).unwrap().clone();
                 for k in 1..count {
-                    page.shapes.push(Arc::new(diacraft_doc::Shape { id: id + k, ..(*template).clone() }));
+                    page.shapes.push(Arc::new(rdrawcraft_doc::Shape { id: id + k, ..(*template).clone() }));
                 }
                 Ok(())
             })
@@ -258,14 +258,14 @@ fn run_child(scenario: &str, limit_kib: u64) -> (bool, String) {
     run_child_on(scenario, limit_kib, None)
 }
 
-/// [`run_child`] with `DIACRAFT_THREADS` set to `threads` in the child (else the child has the parent's environment).
+/// [`run_child`] with `RDRAWCRAFT_THREADS` set to `threads` in the child (else the child has the parent's environment).
 fn run_child_on(scenario: &str, limit_kib: u64, threads: Option<&str>) -> (bool, String) {
     let exe = std::env::current_exe().expect("the path of this test binary");
     let script = format!("ulimit -v {limit_kib} && exec \"$0\" --exact odg_memory::child --ignored --nocapture --test-threads=1");
     let mut child = Command::new("/bin/sh");
     child.arg("-c").arg(script).arg(exe).env(SCENARIO, scenario);
     if let Some(threads) = threads {
-        child.env("DIACRAFT_THREADS", threads);
+        child.env("RDRAWCRAFT_THREADS", threads);
     }
     let out = child.output().expect("run /bin/sh");
     let (stdout, stderr) = (String::from_utf8_lossy(&out.stdout).into_owned(), String::from_utf8_lossy(&out.stderr).into_owned());
@@ -319,7 +319,7 @@ fn a_save_with_50000_new_shapes_flattened_ends_as_a_save_or_a_refusal_and_does_n
 
 /// The same save **asked for 31 threads**. The thumbnail of the page of 50,003 shapes is drawn on threads before the save, and an arena a thread made keeps its address space for
 /// the rest of the process; a frame that took the threads half of what the limit left allowed (eleven or more of 80 MiB) aborted the save that followed (12 threads and more aborted, 8 saved
-/// at a peak of 2,803,224 KiB of 3,000,000). The threads of a frame, a save and an open are held by one rule (`diacraft_container::spare::threads_fit`).
+/// at a peak of 2,803,224 KiB of 3,000,000). The threads of a frame, a save and an open are held by one rule (`rdrawcraft_container::spare::threads_fit`).
 #[test]
 fn a_save_with_50000_new_shapes_flattened_on_31_threads_ends_as_a_save_or_a_refusal_and_does_not_abort() {
     let (ended_well, stdout) = run_child_on("new_50k", 3_000_000, Some("31"));

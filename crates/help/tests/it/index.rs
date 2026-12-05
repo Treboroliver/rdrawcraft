@@ -1,8 +1,8 @@
 //! The topic index (design section 4.3): the order of what a query matched, its cap and the words it holds.
 
-use diacraft_help::fold::Casing;
-use diacraft_help::index::{IndexTopic, MatchField, TopicIndex};
-use diacraft_help::{Block, Doc, Header, MAX_INDEX_WORDS, MAX_TOPIC_RESULTS, Span, Text, Topic, parse};
+use rdrawcraft_help::fold::Casing;
+use rdrawcraft_help::index::{IndexTopic, MatchField, TopicIndex};
+use rdrawcraft_help::{Block, Doc, Header, MAX_INDEX_WORDS, MAX_TOPIC_RESULTS, Span, Text, Topic, parse};
 
 fn topic(id: &str, title: &str, summary: &str, keywords: &str, body: &str) -> Topic {
     let src = format!("---\nid: {id}\ntitle: {title}\nsummary: {summary}\nkeywords: {keywords}\nsite: no\n---\n{body}");

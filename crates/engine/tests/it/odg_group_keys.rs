@@ -5,9 +5,9 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Value};
-use diacraft_engine::Session;
-use diacraft_testkit::package::VsdxBuilder;
+use rdrawcraft_doc::{Cell, CellName, Document, Value};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::VsdxBuilder;
 use serde_json::json;
 
 use crate::odg_build::{Dir, content_of, open_drawing, package, part_bytes};
@@ -108,7 +108,7 @@ fn groups_in(content: &str) -> Vec<(usize, usize)> {
     out
 }
 
-/// The file with its `content.xml` replaced, as another program that did not know DiaCraft's document file would leave it with the other parts as they were.
+/// The file with its `content.xml` replaced, as another program that did not know RDrawCraft's document file would leave it with the other parts as they were.
 fn with_content(saved: &Saved, content: &str) -> Vec<u8> {
     let mut files = vec![("content.xml".to_owned(), content.as_bytes().to_vec())];
     for name in ["styles.xml", "meta.xml", "DiaCraft/document.xml"] {

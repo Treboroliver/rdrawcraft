@@ -219,7 +219,7 @@ fn every_workspace_member_has_the_lints_and_its_roots_start_with_them() {
     assert!(found.is_empty(), "the lint rules of AGENTS.md do not reach every crate:\n  {}", found.join("\n  "));
     // The check sees the members: this repository's own crates and a root of each kind.
     let names: Vec<&str> = metadata["packages"].as_array().unwrap().iter().filter_map(|p| p["name"].as_str()).collect();
-    for expected in ["diacraft-testkit", "diacraft-engine", "diacraft-mcp", "diacraft-ui-egui", "diacraft", "diacraft-cli", "diacraft-web", "xtask"] {
+    for expected in ["rdrawcraft-testkit", "rdrawcraft-engine", "rdrawcraft-mcp", "rdrawcraft-ui-egui", "rdrawcraft", "rdrawcraft-cli", "rdrawcraft-web", "xtask"] {
         assert!(names.contains(&expected), "{expected} is not among the packages checked: {names:?}");
     }
     let kinds: Vec<&str> = metadata["packages"]

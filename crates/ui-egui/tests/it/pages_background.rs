@@ -4,8 +4,8 @@
 
 use std::sync::{Arc, Mutex};
 
-use diacraft_render::{Rendered, Renderer};
-use diacraft_ui_egui::render_worker::{Drawer, Job, MakeDrawer};
+use rdrawcraft_render::{Rendered, Renderer};
+use rdrawcraft_ui_egui::render_worker::{Drawer, Job, MakeDrawer};
 use egui::{Event, Modifiers, PointerButton, Pos2, Rect};
 use egui_kittest::kittest::{NodeT, Queryable};
 use serde_json::json;
@@ -298,9 +298,9 @@ fn colour_at(last: &Shown, x: f64, y: f64) -> (u32, [u8; 3]) {
 #[test]
 fn a_page_is_drawn_over_the_background_page_it_names_and_the_background_is_not_selectable_from_it() {
     let (make, last) = recording();
-    let mut session = diacraft_engine::Session::new();
+    let mut session = rdrawcraft_engine::Session::new();
     session.execute("file.new", &json!({})).unwrap();
-    let app = diacraft_ui_egui::DiacraftApp::new(session, None).with_inline_pictures(make);
+    let app = rdrawcraft_ui_egui::RdrawcraftApp::new(session, None).with_inline_pictures(make);
     let mut w = crate::support::window(app, [1280.0, 900.0]);
     w.rest();
     // A background page with a red rectangle across the middle, and a page with a blue square on it.
@@ -345,9 +345,9 @@ fn a_page_is_drawn_over_the_background_page_it_names_and_the_background_is_not_s
 
 /// A window on the drawing the file at `path` holds, opened as a person opens one.
 fn window_on(path: &std::path::Path) -> Window {
-    let mut session = diacraft_engine::Session::new();
+    let mut session = rdrawcraft_engine::Session::new();
     session.execute("file.open", &json!({"path": path.to_str().unwrap()})).unwrap();
-    let app = diacraft_ui_egui::DiacraftApp::new(session, None).with_inline_pictures(diacraft_ui_egui::render_worker::bundled_drawer());
+    let app = rdrawcraft_ui_egui::RdrawcraftApp::new(session, None).with_inline_pictures(rdrawcraft_ui_egui::render_worker::bundled_drawer());
     let mut w = crate::support::fast_window(app, [1280.0, 800.0]);
     w.rest();
     w
@@ -357,10 +357,10 @@ fn window_on(path: &std::path::Path) -> Window {
 /// pages after the others, set apart (a file lists its background pages first, and the window of the file names a page that is not one).
 #[test]
 fn a_drawing_with_a_background_page_opens_on_a_foreground_page_and_its_tabs_put_the_background_last() {
-    for extension in ["vsdx", "diacraft"] {
+    for extension in ["vsdx", "rdrawcraft"] {
         let dir = crate::support::TempDir::new("start-page");
         let path = dir.file(&format!("start.{extension}"));
-        let mut made = diacraft_engine::Session::new();
+        let mut made = rdrawcraft_engine::Session::new();
         made.execute("file.new", &json!({})).unwrap();
         made.execute("page.add", &json!({"background": true})).unwrap();
         made.execute("page.add", &json!({"name": "Second"})).unwrap();

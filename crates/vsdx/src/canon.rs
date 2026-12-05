@@ -1,5 +1,5 @@
 //! The content check for VSDX packages: what "the same content" means for two `.vsdx` files, as the lists the container's check
-//! ([`diacraft_container::canon`]) is given (design section 4.3).
+//! ([`rdrawcraft_container::canon`]) is given (design section 4.3).
 //!
 //! The rules are the container's: the same set of parts, the part names folded by ASCII case as OPC folds them; XML parts compared with
 //! spacing, attribute order, prefixes, namespace declarations and comments ignored; every other part byte for byte. What this module adds is
@@ -21,9 +21,9 @@
 //!
 //! **What says which thing an element is** ([`CANON_RULES`]`.identified_by`): `ID`, `N`, `IX`, `NameU` and `Name`. The children of an element that are not keyed (the shapes
 //! of a page, a shape's sections, text and child shapes, the rows of a section) are set side by side by what they are, and not by the place they stand in: a shape put in or taken out is one
-//! difference and the shapes after it are still compared with their own; **a shape's children written in another order are one [`Found::Order`](diacraft_container::canon::Found::Order)**, and what is inside them is still found (set
+//! difference and the shapes after it are still compared with their own; **a shape's children written in another order are one [`Found::Order`](rdrawcraft_container::canon::Found::Order)**, and what is inside them is still found (set
 //! by place, each was compared with the child in its place, counted as an element, and nothing inside was looked at). Every pair is compared in full: the attributes only choose what is
-//! set beside what. See `diacraft_container::canon` for the three keys and what each matches.
+//! set beside what. See `rdrawcraft_container::canon` for the three keys and what each matches.
 //!
 //! `Section` is not keyed. The model keeps a sheet's sections in a `Vec`, in the order the reader found them (`Sheet::sections` in
 //! `crates/doc/src/sheet.rs`), and writes them in that order, so a section's place survives a trip; the design's "by `N` and `IX`, where the
@@ -49,11 +49,11 @@
 //! * **An empty container is the same as an absent one** ([`CANON_RULES`]`.absent_when_empty_under`): `Colors`, `FaceNames`, `StyleSheets` and `DocumentSheet`
 //!   as children of the document part's root (`VisioDocument`), `Connects` and `Shapes` as children of a page's or a master's root (`PageContents`,
 //!   `MasterContents`), and a group's `Shapes` as a child of its `Shape`, in each of the three namespaces, when they hold no attribute, no child, no
-//!   instruction and no text but white space (the container's rule, `diacraft_container::canon`). The model holds no colour, face, style, cell, row or shape
+//!   instruction and no text but white space (the container's rule, `rdrawcraft_container::canon`). The model holds no colour, face, style, cell, row or shape
 //!   for either, and a container that holds one is compared as before. **Only under those parents**: the same name, empty, anywhere else
 //!   (a `Shapes` inside an element the reader does not know, a `Colors` in a page) is an element of the part, which a save keeps.
 //! * **An empty relationships part is the same as none** ([`CANON_RULES`]`.parts_absent_when_empty`): a part on one side only that is a relationships part by
-//!   its name (`diacraft_opc::name::is_rels_part`: `.rels` in a folder `_rels`, ASCII case folded), whose root is OPC's `Relationships` and holds no row
+//!   its name (`rdrawcraft_opc::name::is_rels_part`: `.rels` in a folder `_rels`, ASCII case folded), whose root is OPC's `Relationships` and holds no row
 //!   (ECMA-376 Part 2, 9.3: a part's relationships are the rows of its relationships part, and a part with none needs none). A part with a row, an attribute
 //!   or anything else in it is the part it is, and **so is a part of any other name, whatever its root holds**: a part the reader does not
 //!   know is kept by a save, so dropping one is a difference.
@@ -66,7 +66,7 @@
 //! (`tests/it/canon_implied_rows.rs`, each with controls that a real difference in the same place still differs):
 //! * **A `Row` with no `IX`** ([`CANON_RULES`]`.placed`) is the same as one whose `IX` is the count of the rows before it, in the
 //!   sections the reader keys rows by `IX` and, in any other section, for a row with no `N`; the rows of a section keyed by name keep an absent `IX` absent. The
-//!   lists are those of `diacraft_doc::keying`, and a test holds the two together.
+//!   lists are those of `rdrawcraft_doc::keying`, and a test holds the two together.
 //! * **A relationship row that a page's own parts imply** and the other package lacks, and **a part's content type given where it had none**, are not
 //!   questions that one part can answer, so they are taken out of the package's copy before the comparison (`implied`): see that module for what each is and what
 //!   it will not read. Nothing is added; a row that is not shown to be implied stays, and is compared as ever.
@@ -87,13 +87,13 @@
 //! part with no content type, which is XML only if its name ends in `.rels`. The content types stream, which is not a part, is XML. Every
 //! other part is bytes. A part meant as XML that does not parse is compared as bytes (the container's rule).
 
-use diacraft_container::canon::{
+use rdrawcraft_container::canon::{
     CanonError, ContentDiff, EmptyPart, EmptyUnder, Entry, KeyFold, Keyed, MAX_COMPARE_BYTES, MAX_COMPARE_ITEMS, Name, Placed, QKind, Qualified,
     Rules, Unordered, compare_entries,
 };
-use diacraft_container::{Work, XmlLimits};
-use diacraft_opc::name::fold;
-use diacraft_opc::{CONTENT_TYPES_ITEM, Package};
+use rdrawcraft_container::{Work, XmlLimits};
+use rdrawcraft_opc::name::fold;
+use rdrawcraft_opc::{CONTENT_TYPES_ITEM, Package};
 
 mod implied;
 
@@ -155,7 +155,7 @@ pub const CANON_RULES: Rules = Rules {
     ],
     // A relationships part, by its name, that holds no row; no other part.
     parts_absent_when_empty: &[EmptyPart {
-        named: diacraft_opc::name::is_rels_part,
+        named: rdrawcraft_opc::name::is_rels_part,
         root: Name { ns: NS_RELS, local: "Relationships" },
         children: &[],
     }],
@@ -166,18 +166,18 @@ pub const CANON_RULES: Rules = Rules {
     free_names: &[],
     // Class F7: a `Row` with no `IX` has the count of the rows before it.
     placed: &[placed(NS_2012), placed(NS_2011), placed("")],
-    // APPID: the namespace that builds made before the id moved to `diacraft.app` wrote, in DiaCraft's own part and in the type of its relationships to the parts it carries, is
+    // APPID: the namespace that builds made before the id moved to `diacraft.app` wrote, in RDrawCraft's own part and in the type of its relationships to the parts it carries, is
     // the one that is written now: a file one build wrote and the other wrote again are the same content.
     aliases: ALIASES,
     identified_by: IDENTIFIED_BY,
     doctype_parts: &[],
 };
 
-/// The spellings DiaCraft's own namespace has had (`Rules::aliases`): the earlier one reads as the current one. The type of the relationship to a carried part is the namespace and
+/// The spellings RDrawCraft's own namespace has had (`Rules::aliases`): the earlier one reads as the current one. The type of the relationship to a carried part is the namespace and
 /// `:blob`, which the same pair covers.
-const ALIASES: &[(&str, &str)] = &[(diacraft_doc::DIACRAFT_URN_LEGACY, diacraft_doc::DIACRAFT_URN)];
+const ALIASES: &[(&str, &str)] = &[(rdrawcraft_doc::RDRAWCRAFT_URN_LEGACY, rdrawcraft_doc::RDRAWCRAFT_URN)];
 
-/// The sections whose rows are keyed by `IX`, and the ones keyed by `N` (`diacraft_doc::keying`, which the reader finds a row by: a test holds the two together).
+/// The sections whose rows are keyed by `IX`, and the ones keyed by `N` (`rdrawcraft_doc::keying`, which the reader finds a row by: a test holds the two together).
 const INDEXED_SECTIONS: &[&str] =
     &["Character", "Field", "FillGradient", "Geometry", "Layer", "LineGradient", "Paragraph", "Reviewer", "Scratch", "Tabs"];
 const NAMED_SECTIONS: &[&str] = &["User", "Property", "Actions", "Control", "Hyperlink", "ActionTag"];
@@ -297,7 +297,7 @@ pub fn compare_content_counted(a: &[u8], b: &[u8], limits: &Limits, work: &mut W
         CanonError::TooLarge { limit, .. } => VsdxError::Limit { kind: LimitKind::XmlBytes, max: limit },
         // An attribute whose value, read through the namespaces in scope, is longer than the limit: the XML error of its kind, naming the part.
         CanonError::Values { part, limit } => {
-            VsdxError::Xml { part, error: diacraft_opc::XmlError::AttributeTooLarge { limit: usize::try_from(limit).unwrap_or(usize::MAX) } }
+            VsdxError::Xml { part, error: rdrawcraft_opc::XmlError::AttributeTooLarge { limit: usize::try_from(limit).unwrap_or(usize::MAX) } }
         }
     })
 }

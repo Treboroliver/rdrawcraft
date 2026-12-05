@@ -1,15 +1,15 @@
 //! The Cross-Functional Flowchart in the window: the contextual tab that shows while the page on view has swimlanes, and the right-click rows of a lane.
 //!
 //! **The window holds no swimlane state of its own.** What the tab knows (that the page has a structure, how its lanes lie, which parts are selected and where each lane stands in its list) is
-//! read from the engine with `swimlane.info` for the shapes selected, once for each revision of the drawing, page and selection ([`DiacraftApp::refresh_swimlane_view`]); and every press is a
+//! read from the engine with `swimlane.info` for the shapes selected, once for each revision of the drawing, page and selection ([`RdrawcraftApp::refresh_swimlane_view`]); and every press is a
 //! command of the engine (`swimlane.insert`, `swimlane.insert_phase`, `swimlane.orientation`, `swimlane.rotate_label`, `swimlane.move`) sent by the window command `window.swimlaneDo`, which adds
 //! what only the window knows: the lane, the phase or the structure selected. A lane dragged by its header is reordered by the engine when it is let go (`shape.move`), so the window has
 //! no drag of its own for it.
 
-use diacraft_engine::EngineError;
+use rdrawcraft_engine::EngineError;
 use serde_json::{Map, Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::ribbon::spec::Mark;
 
 /// The most shapes the tab asks the engine about at once (a selection of more is not one the tab is read for).
@@ -40,7 +40,7 @@ fn whole(v: &Value) -> Option<u32> {
     v.as_u64().and_then(|n| u32::try_from(n).ok())
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Reads what the tab shows, if the drawing, the page or the selection has changed since it was read. Called before the ribbon is drawn.
     pub(crate) fn refresh_swimlane_view(&mut self) {
         let Some(page) = self.current_page() else {
@@ -112,7 +112,7 @@ impl DiacraftApp {
 
     /// `window.swimlaneDo`: what the Cross-Functional Flowchart tab and the right-click rows of a lane do, to the lane, the phase or the structure selected, or to the page's first structure
     /// when none is. The new lane or phase is selected.
-    pub(crate) fn swimlane_do(&mut self, op: &str, value: Option<&str>) -> diacraft_engine::Result<()> {
+    pub(crate) fn swimlane_do(&mut self, op: &str, value: Option<&str>) -> rdrawcraft_engine::Result<()> {
         const ID: &str = "window.swimlaneDo";
         let page = self.current_page().ok_or_else(|| refused(ID, "no document open"))?;
         if !self.ui.swimlane.present {
@@ -190,7 +190,7 @@ impl DiacraftApp {
     }
 
     /// `window.swimlaneDo` from a map of parameters.
-    pub(crate) fn swimlane_window_command(&mut self, id: &str, p: &Map<String, Value>) -> diacraft_engine::Result<()> {
+    pub(crate) fn swimlane_window_command(&mut self, id: &str, p: &Map<String, Value>) -> rdrawcraft_engine::Result<()> {
         let op = p.get("op").and_then(Value::as_str).ok_or_else(|| refused(id, "missing `op`"))?;
         self.swimlane_do(op, p.get("value").and_then(Value::as_str))
     }

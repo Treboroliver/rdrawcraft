@@ -1,5 +1,5 @@
 //! Hostile inputs: the caps, refused in words and never as an abort or a panic (the public spec's 6.2, the plan's `hostile.rs`). Each crafted input is built by this code.
-use diacraft_native::{Limits, NativeError, WriteOptions, read, sniff, write};
+use rdrawcraft_native::{Limits, NativeError, WriteOptions, read, sniff, write};
 
 use crate::util::*;
 use crate::zipbuild::Item;
@@ -25,7 +25,7 @@ fn fifty_thousand_entries_are_counted_and_one_more_is_refused_before_inflating()
     assert_eq!(items.len(), 50_000);
     let (doc, opened) = open_ok(&package(&items));
     assert_eq!(doc.pages.len(), 1);
-    assert_eq!(opened.notes, [diacraft_native::ReadNote::UnusedBlob { count: 49_995 }]);
+    assert_eq!(opened.notes, [rdrawcraft_native::ReadNote::UnusedBlob { count: 49_995 }]);
     assert_eq!(opened.work.rows, 50_000);
     // One more is refused by the count, from the directory, before an entry is inflated: the checksum of the first entry is wrong, and it is not what is reported.
     let mut items = with_entries(50_001);
@@ -74,9 +74,9 @@ fn a_manifest_that_lies_about_sizes_is_damage() {
         package(&items)
     };
     let (_, opened) = open_ok(&record("5"));
-    assert_eq!(opened.notes, [diacraft_native::ReadNote::PictureLost { count: 1 }]);
+    assert_eq!(opened.notes, [rdrawcraft_native::ReadNote::PictureLost { count: 1 }]);
     let (_, opened) = open_ok(&record("13"));
-    assert_eq!(opened.notes, [diacraft_native::ReadNote::PictureLost { count: 1 }]);
+    assert_eq!(opened.notes, [rdrawcraft_native::ReadNote::PictureLost { count: 1 }]);
     let error = refused(&record("1099511627776"));
     assert_eq!(error.class(), "model_too_complex");
     assert!(error.to_string().contains("pictures"), "words that say what is large: {error}");
@@ -192,7 +192,7 @@ fn a_file_over_the_cap_is_refused_before_reading() {
     cap.max_file_bytes = bytes.len() as u64 - 1;
     let error = read(&bytes, &cap).unwrap_err();
     assert_eq!(error.class(), "too_large");
-    assert_eq!(error, NativeError::TooLarge("the file is larger than a DiaCraft file may be"));
+    assert_eq!(error, NativeError::TooLarge("the file is larger than a RDrawCraft file may be"));
     // Before anything is read: bytes that are no package at all, longer than the cap, are `too_large` and not `not_native`.
     cap.max_file_bytes = 100;
     assert_eq!(read(&[0u8; 101], &cap).unwrap_err().class(), "too_large");
@@ -228,8 +228,8 @@ fn a_read_that_the_memory_cannot_hold_is_refused_in_words_and_a_smaller_memory_n
     }
     assert!(opened && refusals > 5, "a read opens when the memory is there and is refused below it");
     // `Limits::beside` gives what is left of the budget after what the process holds, and never less than nothing.
-    assert_eq!(Limits::beside(0).max_memory, diacraft_native::MAX_MEMORY);
-    assert_eq!(Limits::beside(1 << 30).max_memory, diacraft_native::MAX_MEMORY - (1 << 30));
+    assert_eq!(Limits::beside(0).max_memory, rdrawcraft_native::MAX_MEMORY);
+    assert_eq!(Limits::beside(1 << 30).max_memory, rdrawcraft_native::MAX_MEMORY - (1 << 30));
     assert_eq!(Limits::beside(u64::MAX).max_memory, 0);
     assert_eq!(Limits::beside(u64::MAX).container, Limits::default().container);
 }
@@ -321,7 +321,7 @@ fn every_error_has_words_and_a_class() {
         NativeError::Damaged("kind_mismatch"),
         NativeError::NewerMajor { major: 2, minor: 0 },
         NativeError::RequiredRole("x".to_owned()),
-        NativeError::TooLarge("the file is larger than a DiaCraft file may be"),
+        NativeError::TooLarge("the file is larger than a RDrawCraft file may be"),
         NativeError::Unwritable("why"),
     ];
     for e in errors {
@@ -370,10 +370,10 @@ fn write_fuzz_seeds() {
         ("vector2", package(&vector_2())),
         ("vector5", package(&vector_5())),
         ("drawing", write_doc(&doc)),
-        ("blank", write_doc(&diacraft_doc::Document::new_blank())),
+        ("blank", write_doc(&rdrawcraft_doc::Document::new_blank())),
     ];
     for (name, bytes) in seeds {
-        std::fs::write(format!("{dir}/{name}.diacraft"), bytes).expect("a seed is written");
+        std::fs::write(format!("{dir}/{name}.rdrawcraft"), bytes).expect("a seed is written");
     }
 }
 

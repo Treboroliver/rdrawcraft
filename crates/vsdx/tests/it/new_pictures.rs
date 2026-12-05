@@ -9,9 +9,9 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Media, Shape};
-use diacraft_testkit::package::{OD, PageSpec, Pkg, VsdxBuilder, cell, shape};
-use diacraft_vsdx::{OriginalBytes, WriteOptions, Written, write_with};
+use rdrawcraft_doc::{Document, Media, Shape};
+use rdrawcraft_testkit::package::{OD, PageSpec, Pkg, VsdxBuilder, cell, shape};
+use rdrawcraft_vsdx::{OriginalBytes, WriteOptions, Written, write_with};
 
 use crate::model_writer::{NOW, new_picture_shape, picture};
 use crate::read_ok;
@@ -115,7 +115,7 @@ fn a_picture_inside_a_group_new_to_the_page_is_written() {
     let original = file_with_a_picture();
     let (doc, _) = read_ok(&original);
     let media = picture("media/image1.png", &png(4));
-    let mut group = Shape { id: 30, kind: diacraft_doc::ShapeType::Group, ..Shape::default() };
+    let mut group = Shape { id: 30, kind: rdrawcraft_doc::ShapeType::Group, ..Shape::default() };
     group.children.push(Arc::new(new_picture_shape(31, &media)));
     let edited = with_shapes(&doc, vec![group]);
     let written = splice(&edited, &original, &doc);
@@ -133,8 +133,8 @@ fn an_object_new_to_a_page_part_is_still_refused_in_words() {
     let (doc, _) = read_ok(&original);
     let media = picture("media/image1.png", &png(5));
     let mut object = new_picture_shape(40, &media);
-    let mut data = diacraft_doc::ForeignData::clone(object.foreign.as_ref().unwrap());
-    data.attrs = diacraft_doc::RawAttrs::from_pairs([("ForeignType", "Object"), ("ObjectType", "2")]);
+    let mut data = rdrawcraft_doc::ForeignData::clone(object.foreign.as_ref().unwrap());
+    data.attrs = rdrawcraft_doc::RawAttrs::from_pairs([("ForeignType", "Object"), ("ObjectType", "2")]);
     object.foreign = Some(Arc::new(data));
     let edited = with_shapes(&doc, vec![object]);
     let opts = WriteOptions { now: Some(NOW), ..WriteOptions::default() };
@@ -161,9 +161,9 @@ fn many_pictures_new_to_a_page_take_their_ids_in_one_walk_of_the_part() {
     let (doc, _) = read_ok(&original);
     let shapes: Vec<Shape> = (0..NEW).map(|k| new_picture_shape(100 + k, &picture("media/x.png", &png(k)))).collect();
     let edited = with_shapes(&doc, shapes);
-    diacraft_vsdx::work::reset();
+    rdrawcraft_vsdx::work::reset();
     let written = splice(&edited, &original, &doc);
-    let scanned = diacraft_vsdx::work::id_scans();
+    let scanned = rdrawcraft_vsdx::work::id_scans();
     let walked_once = u64::from(ROWS + NEW) * 4;
     assert!(
         scanned <= walked_once,

@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     CellName, Document, HeldGroup, OdfListLevel, OdfParagraph, OdfStyle, RawAttrs, RawElement, RawNode, Sheet, Style, TextGroup, stamp_all,
     stamp_cells, stamp_sections, stamp_text_group,
 };
@@ -29,11 +29,11 @@ fn attr<'a>(attrs: &'a RawAttrs, name: &str) -> Option<&'a str> {
     attrs.iter().find(|(k, _)| *k == name).map(|(_, v)| v)
 }
 
-fn row0(sheet: &Sheet, section: &str) -> diacraft_doc::Row {
+fn row0(sheet: &Sheet, section: &str) -> rdrawcraft_doc::Row {
     sheet
-        .section(&diacraft_doc::SectionKey::new(section, None))
-        .and_then(|s| s.row(&diacraft_doc::RowKey::Ix(0)))
-        .map_or_else(diacraft_doc::Row::default, |row| (**row).clone())
+        .section(&rdrawcraft_doc::SectionKey::new(section, None))
+        .and_then(|s| s.row(&rdrawcraft_doc::RowKey::Ix(0)))
+        .map_or_else(rdrawcraft_doc::Row::default, |row| (**row).clone())
 }
 
 /// The package of `d` with each edit made, one after the other: `from` replaced by `to` once in the part `name`.
@@ -48,7 +48,7 @@ fn patched(d: &Drawing, edits: &[(&str, &str, &str)]) -> Vec<u8> {
 }
 
 fn read(bytes: &[u8]) -> Document {
-    diacraft_odg::read(bytes, &diacraft_odg::Limits::default()).unwrap_or_else(|e| panic!("{} ({e})", e.class())).0
+    rdrawcraft_odg::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap_or_else(|e| panic!("{} ({e})", e.class())).0
 }
 
 // ------------------------------------------------------------------------------------------------------------------------------ a common style
@@ -105,7 +105,7 @@ fn a_common_graphic_style_holds_what_its_cells_approximate_each_with_the_stamp_o
     assert!(!every.contains(&"svg:stroke-width") && !every.contains(&"draw:fill-color"), "{every:?}");
     // **The stamp is good while the cells are as read, and no longer when one is changed.**
     let mut edited = sheet.clone();
-    edited.cells.insert(CellName::new("FillPattern"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_number(7.0).unwrap()));
+    edited.cells.insert(CellName::new("FillPattern"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_number(7.0).unwrap()));
     assert_ne!(
         Some(stamp_all(&[
             stamp_cells(&edited, &["FillPattern", "FillGradientEnabled", "FillGradientDir", "FillForegnd"]),
@@ -526,10 +526,10 @@ fn the_named_data_of_the_file_goes_on_the_model_and_the_faces_the_session_added_
     let mut model = read(&old.bytes());
     // A face the session added, and one the file declares too.
     let mut faces = (*model.fonts).clone();
-    faces.push(diacraft_doc::FaceName { name_u: Arc::from("SessionFace"), raw: Default::default(), ext: Default::default() });
-    faces.push(diacraft_doc::FaceName { name_u: Arc::from("FileFace"), raw: Default::default(), ext: Default::default() });
+    faces.push(rdrawcraft_doc::FaceName { name_u: Arc::from("SessionFace"), raw: Default::default(), ext: Default::default() });
+    faces.push(rdrawcraft_doc::FaceName { name_u: Arc::from("FileFace"), raw: Default::default(), ext: Default::default() });
     model.fonts = Arc::new(faces);
-    let data = diacraft_odg::read_package_data(&new.bytes(), &diacraft_odg::Limits::default()).expect("the data of the file");
+    let data = rdrawcraft_odg::read_package_data(&new.bytes(), &rdrawcraft_odg::Limits::default()).expect("the data of the file");
     data.put(&mut model);
     let odf = &model.ext.get().expect("the slot").odf;
     let defined: Vec<&str> = odf.definitions.iter().map(|d| &*d.name).collect();

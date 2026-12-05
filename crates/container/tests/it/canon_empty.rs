@@ -3,8 +3,8 @@
 //! `canon.rs`. The lists are this file's own: the formats' are tested in their crates. The same rule under one parent only (`Rules::absent_when_empty_under`)
 //! is at the end.
 
-use diacraft_container::canon::{ContentDiff, EmptyUnder, Entry, Found, KeyFold, Keyed, Name, ODF_TEXT_NAMESPACE, Rules, compare_entries};
-use diacraft_container::{Work, XmlLimits};
+use rdrawcraft_container::canon::{ContentDiff, EmptyUnder, Entry, Found, KeyFold, Keyed, Name, ODF_TEXT_NAMESPACE, Rules, compare_entries};
+use rdrawcraft_container::{Work, XmlLimits};
 
 const E: Name = Name { ns: "urn:e", local: "e" };
 const F: Name = Name { ns: "", local: "f" };

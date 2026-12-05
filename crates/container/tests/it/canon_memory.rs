@@ -7,8 +7,8 @@
 
 use std::process::Command;
 
-use diacraft_container::canon::{Entry, Name, ODF_TEXT_NAMESPACE, QKind, Qualified, Rules, compare_entries};
-use diacraft_container::{Work, XmlLimits};
+use rdrawcraft_container::canon::{Entry, Name, ODF_TEXT_NAMESPACE, QKind, Qualified, Rules, compare_entries};
+use rdrawcraft_container::{Work, XmlLimits};
 
 const SCENARIO: &str = "CANON_MEMORY_SCENARIO";
 
@@ -69,8 +69,8 @@ fn compare(a: &str, b: &str) -> (String, Work) {
 /// The XML events of reading `text` alone, which is what a refusal that comes before its partner is read costs.
 fn events_of(text: &str) -> u64 {
     let mut work = Work::default();
-    let limits = XmlLimits { max_nodes: diacraft_container::canon::MAX_COMPARE_ITEMS, ..XmlLimits::default() };
-    let _ = diacraft_container::xml::parse_counted(text.as_bytes(), &limits, &mut work);
+    let limits = XmlLimits { max_nodes: rdrawcraft_container::canon::MAX_COMPARE_ITEMS, ..XmlLimits::default() };
+    let _ = rdrawcraft_container::xml::parse_counted(text.as_bytes(), &limits, &mut work);
     work.xml_events
 }
 

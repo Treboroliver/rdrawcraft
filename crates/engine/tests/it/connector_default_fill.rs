@@ -1,15 +1,15 @@
-//! The owner's ruling of 2026-11-26: **a connector or a one-dimensional shape DiaCraft makes has No Fill** (`FillPattern` 0 on the shape it makes), so that the hollow end the
+//! The owner's ruling of 2026-11-26: **a connector or a one-dimensional shape RDrawCraft makes has No Fill** (`FillPattern` 0 on the shape it makes), so that the hollow end the
 //! inside of which takes the shape's fill stays see-through until a person picks a fill colour. Files from other apps keep their own fills and show them as the file says.
 //!
 //! Every way a connector is made is tried: `connector.add` (which the Connector tool and a drag from a connection point send), AutoConnect, the Organization Chart's connectors, each
 //! one-dimensional master of the stencils, and a connector made in each template (a theme applied later changes no fill that the connector holds). The inside of the connector's hollow
 //! end is **drawn**, over a coloured box, and Home > Fill's commands then colour it.
 
-use diacraft_engine::Session;
-use diacraft_engine::doc::{CellAddr, Owner, Resolver, SheetRef};
-use diacraft_engine::draw::{connector_path, shape_corners};
-use diacraft_engine::formatting::look_of;
-use diacraft_engine::stencil;
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::doc::{CellAddr, Owner, Resolver, SheetRef};
+use rdrawcraft_engine::draw::{connector_path, shape_corners};
+use rdrawcraft_engine::formatting::look_of;
+use rdrawcraft_engine::stencil;
 use serde_json::json;
 
 use crate::endfill_roundtrip::{is, px, render, reopened};
@@ -169,7 +169,7 @@ fn every_one_dimensional_master_of_the_stencils_drops_with_no_fill() {
 /// What `FillPattern` resolves to on the one shape of master `master` of the document (its own cell, else its styles).
 fn master_pattern(s: &Session, master: u32) -> Option<f64> {
     let doc = s.document().expect("a document");
-    let at = SheetRef::Shape(diacraft_engine::doc::ShapeRef::top(Owner::Master(master), 0));
+    let at = SheetRef::Shape(rdrawcraft_engine::doc::ShapeRef::top(Owner::Master(master), 0));
     let found = Resolver::new(doc).resolve(&at, &CellAddr::direct("FillPattern"))?;
     found.value.cell.and_then(|c| c.value.as_ref().and_then(|v| v.number()))
 }
@@ -271,8 +271,8 @@ fn what_home_fill_sets_on_a_connector_with_no_fill_shows_inside_its_hollow_end()
 }
 
 #[test]
-fn a_connector_keeps_no_fill_and_a_later_fill_through_diacraft_vsdx_and_odg_files() {
-    for name in ["a.diacraft", "a.vsdx", "a.odg"] {
+fn a_connector_keeps_no_fill_and_a_later_fill_through_rdrawcraft_vsdx_and_odg_files() {
+    for name in ["a.rdrawcraft", "a.vsdx", "a.odg"] {
         let dir = Dir::new();
         let mut s = blank_session();
         two_boxes(&mut s);
@@ -297,7 +297,7 @@ fn a_connector_keeps_no_fill_and_a_later_fill_through_diacraft_vsdx_and_odg_file
 
 /// A one-dimensional shape as a file from another app holds it: a line from (1.5, `y`) to (4.5, `y`) with a hollow square at its end, its own `FillPattern` and `FillForegnd`.
 fn line_of_a_file(id: u32, y: f64, pattern: &str) -> String {
-    diacraft_testkit::package::shape(
+    rdrawcraft_testkit::package::shape(
         id,
         &format!(
             r##"<Cell N="PinX" V="3"/><Cell N="PinY" V="{y}"/><Cell N="Width" V="3"/><Cell N="Height" V="0"/><Cell N="LocPinX" V="1.5"/><Cell N="LocPinY" V="0"/><Cell N="Angle" V="0"/>
@@ -311,9 +311,9 @@ fn line_of_a_file(id: u32, y: f64, pattern: &str) -> String {
 
 #[test]
 fn a_connector_of_a_file_from_another_app_keeps_the_fill_the_file_gives_it_and_shows_it_inside_its_hollow_end() {
-    // The default belongs to the connectors DiaCraft makes. A line of a VSDX file that holds a red fill shows it inside its hollow end, as the file says; one that holds none shows nothing there.
-    use diacraft_testkit::package::PageSpec;
-    use diacraft_testkit::package::VsdxBuilder;
+    // The default belongs to the connectors RDrawCraft makes. A line of a VSDX file that holds a red fill shows it inside its hollow end, as the file says; one that holds none shows nothing there.
+    use rdrawcraft_testkit::package::PageSpec;
+    use rdrawcraft_testkit::package::VsdxBuilder;
     let bytes = VsdxBuilder::new()
         .page(PageSpec::new(1, "Page-1").sheet(r#"<Cell N="PageWidth" V="8.5"/><Cell N="PageHeight" V="11"/>"#).shapes(&format!(
             "{}{}",

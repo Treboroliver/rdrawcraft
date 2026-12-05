@@ -10,7 +10,7 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use diacraft_doc::{RawAttrs, RawElement, Row, Shape, Sheet, TextGroup, TextPart};
+use rdrawcraft_doc::{RawAttrs, RawElement, Row, Shape, Sheet, TextGroup, TextPart};
 
 use super::Editor;
 use super::asread::attr_ns;

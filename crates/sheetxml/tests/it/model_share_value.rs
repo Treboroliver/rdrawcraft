@@ -3,9 +3,9 @@
 //! a `same` for each repeat. **The key only finds candidates**: a unit is the same as another when `==` says so, and never because two hashes agree.
 use std::sync::Arc;
 
-use diacraft_container::xml::El;
-use diacraft_doc::{Cell, CellAddr, Document, Page, Row, Section, Shape, ShapeList, Sheet, Value};
-use diacraft_sheetxml::model::{Budget, MemBlobs, content_stamp, decode_page, encode_page};
+use rdrawcraft_container::xml::El;
+use rdrawcraft_doc::{Cell, CellAddr, Document, Page, Row, Section, Shape, ShapeList, Sheet, Value};
+use rdrawcraft_sheetxml::model::{Budget, MemBlobs, content_stamp, decode_page, encode_page};
 
 use super::model_util::{pack, round_trip};
 
@@ -142,7 +142,7 @@ fn a_part_that_says_each_unit_once_is_smaller_than_one_that_says_them_all() {
 }
 
 fn count_items(e: &El) -> u64 {
-    1 + e.attrs.len() as u64 + e.children.iter().map(|n| if let diacraft_container::xml::Node::El(c) = n { count_items(c) } else { 1 }).sum::<u64>()
+    1 + e.attrs.len() as u64 + e.children.iter().map(|n| if let rdrawcraft_container::xml::Node::El(c) = n { count_items(c) } else { 1 }).sum::<u64>()
 }
 
 #[test]

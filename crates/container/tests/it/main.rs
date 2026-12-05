@@ -38,8 +38,8 @@ mod xml;
 mod xml_pull;
 mod zipbuild;
 
-use diacraft_container::zip::Archive;
-use diacraft_container::{ContainerError, Limits};
+use rdrawcraft_container::zip::Archive;
+use rdrawcraft_container::{ContainerError, Limits};
 
 /// The class of the error reading `bytes` gives with `limits` and the plain judge, or `"read"`.
 pub fn class_with(bytes: &[u8], limits: &Limits) -> &'static str {
@@ -57,7 +57,7 @@ pub fn class(bytes: &[u8]) -> &'static str {
 /// Every entry of the archive in `bytes`, read with the default limits, as `(name, bytes)`.
 pub fn read_all(bytes: &[u8]) -> Result<Vec<(String, Vec<u8>)>, ContainerError> {
     let mut archive = Archive::read(bytes, &Limits::default())?;
-    let mut work = diacraft_container::Work::default();
+    let mut work = rdrawcraft_container::Work::default();
     let mut out = Vec::new();
     for index in 0..archive.entries().len() {
         let data = archive.inflate(index, &mut work)?;

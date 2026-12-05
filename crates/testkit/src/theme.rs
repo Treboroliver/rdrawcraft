@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::Theme;
+use rdrawcraft_doc::Theme;
 
 /// The namespace of `a:` and of `vt:`, as a part declares them.
 const NS_A: &str = "http://schemas.openxmlformats.org/drawingml/2006/main";
@@ -291,7 +291,7 @@ impl ThemeXml {
 
     /// The part read as the reader reads a theme part of a package, named the first theme part of a package.
     pub fn part(&self) -> Arc<Theme> {
-        Arc::new(diacraft_vsdx::read_theme_part("/visio/theme/theme1.xml", self.xml().as_bytes())) // brand-ok: the part name a package gives a theme
+        Arc::new(rdrawcraft_vsdx::read_theme_part("/visio/theme/theme1.xml", self.xml().as_bytes())) // brand-ok: the part name a package gives a theme
     }
 }
 

@@ -3,15 +3,15 @@
 //! **What it lists**: the root row `/` (the kind of the package, and the attributes the model holds for it beside the media type), a row for each of `content.xml`, `styles.xml`,
 //! `meta.xml` and `settings.xml` (the attributes the model holds for it, else the media type `text/xml`), and a row for each package entry the model holds, with its media type and the other
 //! attributes of its row as the file had them; a folder's row is the folder's. Every entry but `mimetype` and those under `META-INF/` is listed, so that no program is offered a repair. **The
-//! order is the spec's**: the root, the four parts, then the entries in the model's order, and the rows the splice adds (pictures, the thumbnail, DiaCraft's document file) after them.
+//! order is the spec's**: the root, the four parts, then the entries in the model's order, and the rows the splice adds (pictures, the thumbnail, RDrawCraft's document file) after them.
 //!
 //! **What it does not list**: a row the model holds for an entry the package does not have (a picture of a file that is written under another name, an entry a save took out): it names nothing, and
 //! LibreOffice would read it as a file the package lacks. **The root keeps its attributes** (the namespace declarations among them, and `manifest:version`), as the model holds them.
 
 use std::sync::Arc;
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{Document, Part, RawAttrs};
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{Document, Part, RawAttrs};
 
 use super::{WORDS_NAMES, ensure_declarations, root_of, set_version};
 use crate::base::VERSION;
@@ -117,7 +117,7 @@ pub(super) fn write(doc: &Document, rows: &[Row], limits: &Limits, work: &mut Wr
     }
     children.push(Node::Text("\n".to_owned()));
     let root = El { name: "manifest:manifest".to_owned(), attrs, children };
-    let bytes = diacraft_container::xml::to_bytes(&root, b"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n", b"\n", true)
+    let bytes = rdrawcraft_container::xml::to_bytes(&root, b"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n", b"\n", true)
         .map_err(|_| WriteError::Unsupported(WORDS_NAMES))?;
     work.charge_copy(bytes.len(), limits)?;
     if bytes.len() as u64 > limits.max_manifest_bytes {
@@ -138,10 +138,10 @@ mod tests {
 
     fn part(name: &str, media: &str, other: &[(&str, &str)]) -> Part {
         Part {
-            format: diacraft_doc::Format::Odf,
+            format: rdrawcraft_doc::Format::Odf,
             name: Arc::from(name),
             media_type: Arc::from(media),
-            role: diacraft_doc::PartRole::Other,
+            role: rdrawcraft_doc::PartRole::Other,
             manifest: attrs(other),
             rels: Arc::new(Vec::new()),
             bytes: Arc::from(&b""[..]),

@@ -3,15 +3,15 @@
 //! seed shapes (among them a group with no name, one automatic style and one glue point) and the seed text, and one edit, the first page's shape 80 modulo
 //! its count (the group) moved by 12/7 inch in `PinX`.
 //!
-//! The cause: the group's entry for DiaCraft's document file holds the four side-middle `Connection` rows beside the glue point of its own, and the cached value of each (`Width*0.5`) is
+//! The cause: the group's entry for RDrawCraft's document file holds the four side-middle `Connection` rows beside the glue point of its own, and the cached value of each (`Width*0.5`) is
 //! a number that a box makes. A move writes the members again, the box of the file read again is a few units in the last place from the box the session kept, and the entry of the model
 //! was no longer the entry of the file read again, so the writer took the group for one that was given data, and refused to key it by its place. A number of a cell is the same up to
 //! the rounding the lengths of a save are held to (`write::lengths::same`).
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, FormulaSlot, Value};
-use diacraft_odg::{OriginalPackage, WriteOptions, WriteWork, write_counted};
+use rdrawcraft_doc::{Document, FormulaSlot, Value};
+use rdrawcraft_odg::{OriginalPackage, WriteOptions, WriteWork, write_counted};
 
 use crate::drawing::Drawing;
 use crate::write_core::{Open, num_of, open, real, set_num, shape_mut};
@@ -61,7 +61,7 @@ fn nudge(doc: &mut Document, id: u32) {
 }
 
 /// Saves `o`, and again from the saved bytes and the index: each must be saved, and the second is no edit and the same bytes, and so is the third.
-fn saved_twice(o: &Open) -> diacraft_odg::Written {
+fn saved_twice(o: &Open) -> rdrawcraft_odg::Written {
     let first = real(&o.doc, &o.bytes, &o.index).unwrap_or_else(|e| panic!("the first save: {e}"));
     let again = real(&o.doc, &first.bytes, &first.index).unwrap_or_else(|e| panic!("the second save of a saved model: {e}"));
     assert!(!again.edited, "a second save with nothing changed is an edit");
@@ -139,7 +139,7 @@ fn data_given_to_a_group_with_no_name_is_still_refused_and_rounding_is_not_data(
     // A cell no markup gives.
     let said = refused(&|doc, id| {
         let sheet = Arc::make_mut(&mut shape_mut(doc, 0, id).sheet);
-        sheet.cells.insert(diacraft_doc::CellName::new("Cost"), diacraft_doc::Cell::constant(Value::from_text("3")));
+        sheet.cells.insert(rdrawcraft_doc::CellName::new("Cost"), rdrawcraft_doc::Cell::constant(Value::from_text("3")));
     })
     .unwrap_err();
     assert!(said.contains("a group with no name that is unique among the page's groups"), "{said}");
@@ -215,8 +215,8 @@ fn titled_group(name: &str, title: &str) -> String {
 /// The texts of the rows `visAltText` and `visAltDescription` the group `id` holds.
 fn alt_texts(doc: &Document, id: u32) -> Vec<String> {
     let shape = doc.pages.get(0).and_then(|p| p.shapes.iter().find(|s| s.id == id)).expect("the group");
-    let rows = shape.sheet.section(&diacraft_doc::SectionKey::new("User", None)).map(|s| s.rows.clone());
-    rows.iter().flat_map(|r| r.iter()).filter_map(|r| diacraft_doc::alt_text::standard_text(r).map(str::to_owned)).collect()
+    let rows = shape.sheet.section(&rdrawcraft_doc::SectionKey::new("User", None)).map(|s| s.rows.clone());
+    rows.iter().flat_map(|r| r.iter()).filter_map(|r| rdrawcraft_doc::alt_text::standard_text(r).map(str::to_owned)).collect()
 }
 
 /// Gives the group `id` the title `title` and the description "Two boxes", as rows of its `User` section (what `shape.alt_text` does).
@@ -224,11 +224,11 @@ fn retitle(doc: &mut Document, id: u32, title: &str) {
     let sheet = Arc::make_mut(&mut shape_mut(doc, 0, id).sheet);
     for section in sheet.sections.iter_mut().filter(|s| s.name.as_str() == "User") {
         let rows = [("visAltText", title), ("visAltDescription", "Two boxes")];
-        Arc::make_mut(section).rows = rows.iter().map(|(n, t)| Arc::new(diacraft_doc::alt_text::standard_row(n, t))).collect();
+        Arc::make_mut(section).rows = rows.iter().map(|(n, t)| Arc::new(rdrawcraft_doc::alt_text::standard_row(n, t))).collect();
     }
 }
 
-/// **The gate's vector, written from the model alone** (a visit through `.diacraft` writes an `.odg` so): a group of the file with no name, a title and a description, is written, and the
+/// **The gate's vector, written from the model alone** (a visit through `.rdrawcraft` writes an `.odg` so): a group of the file with no name, a title and a description, is written, and the
 /// file read again holds both. Its entry is none: `svg:title` and `svg:desc` say what its rows say (they were refused: the rows were taken for data given to a group with no key).
 /// What stays refused: a title with a cell of the group's own beside it, since the entry would hold the whole section.
 #[test]
@@ -236,7 +236,7 @@ fn an_unnamed_group_with_a_title_and_a_description_is_written_from_the_model_and
     let o = open(&Drawing::a4().page(&titled_group("", "Pump group")));
     let id = *groups(&o.doc).first().expect("the group");
     assert_eq!(alt_texts(&o.doc, id), ["Pump group", "Two boxes"]);
-    let saved = diacraft_odg::write_with(&o.doc, None, &WriteOptions::default()).unwrap_or_else(|e| panic!("the model was not written: {e}"));
+    let saved = rdrawcraft_odg::write_with(&o.doc, None, &WriteOptions::default()).unwrap_or_else(|e| panic!("the model was not written: {e}"));
     let content = crate::write_core::part(&saved.bytes, "content.xml");
     assert!(content.contains("<svg:title>Pump group</svg:title>") && content.contains("<svg:desc>Two boxes</svg:desc>"), "{content}");
     let back = crate::write_core::open_bytes(saved.bytes.clone());
@@ -246,8 +246,8 @@ fn an_unnamed_group_with_a_title_and_a_description_is_written_from_the_model_and
     let id = *groups(&with_data.doc).first().expect("the group");
     Arc::make_mut(&mut shape_mut(&mut with_data.doc, 0, id).sheet)
         .cells
-        .insert(diacraft_doc::CellName::new("Cost"), diacraft_doc::Cell::constant(Value::from_text("3")));
-    let said = diacraft_odg::write_with(&with_data.doc, None, &WriteOptions::default()).map(|_| ()).unwrap_err().to_string();
+        .insert(rdrawcraft_doc::CellName::new("Cost"), rdrawcraft_doc::Cell::constant(Value::from_text("3")));
+    let said = rdrawcraft_odg::write_with(&with_data.doc, None, &WriteOptions::default()).map(|_| ()).unwrap_err().to_string();
     assert!(said.contains("a group with no name that is unique among the page's groups"), "{said}");
 }
 
@@ -257,7 +257,7 @@ fn an_unnamed_group_with_a_title_and_a_description_is_written_from_the_model_and
 fn a_title_changed_on_a_group_with_no_name_is_never_left_out_of_the_file_and_the_control_saves() {
     // A group with a name saves with its title (its entry carries the rows beside the markup).
     let o = open(&Drawing::a4().page(&titled_group(r#" draw:name="Pump""#, "Pump group")));
-    let saved = diacraft_odg::write_with(&o.doc, None, &WriteOptions::default()).unwrap_or_else(|e| panic!("the group with a name: {e}"));
+    let saved = rdrawcraft_odg::write_with(&o.doc, None, &WriteOptions::default()).unwrap_or_else(|e| panic!("the group with a name: {e}"));
     assert!(crate::write_core::part(&saved.bytes, "content.xml").contains("<svg:title>Pump group</svg:title>"));
     // A group with no name whose title is changed, saved into the file it came from: the splice leaves the elements of a group as they are, so the new title is never left out without a word:
     // the save is refused in words, or writes it.

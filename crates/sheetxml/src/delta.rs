@@ -14,7 +14,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use diacraft_doc::{Cell, CellName, Cells, Row, RowKey, Section, SectionKey, Sheet};
+use rdrawcraft_doc::{Cell, CellName, Cells, Row, RowKey, Section, SectionKey, Sheet};
 
 /// The cells of a container that differ from what a reader would rebuild.
 #[derive(Clone, Debug, Default, PartialEq)]

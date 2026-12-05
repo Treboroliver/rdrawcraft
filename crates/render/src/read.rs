@@ -17,10 +17,10 @@ use std::cell::{OnceCell, RefCell};
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_calc::{Budget, CellAddress, CellError, EvalCtx, EvalOptions, Evaluator, OperandMode, Value as Calc};
-use diacraft_color::Rgba;
-use diacraft_doc::lang::{self, Tag};
-use diacraft_doc::{CellAddr, Document, Reading, Resolved, Resolver, RowKey, ShapeRef, SheetRef};
+use rdrawcraft_calc::{Budget, CellAddress, CellError, EvalCtx, EvalOptions, Evaluator, OperandMode, Value as Calc};
+use rdrawcraft_color::Rgba;
+use rdrawcraft_doc::lang::{self, Tag};
+use rdrawcraft_doc::{CellAddr, Document, Reading, Resolved, Resolver, RowKey, ShapeRef, SheetRef};
 
 use crate::skips::{SkipKind, Skips};
 use crate::worked::WorkedCache;
@@ -479,8 +479,8 @@ pub fn read_cell_within(doc: &Document, sheet: &SheetRef, addr: &CellAddr, steps
 mod tests {
     use std::sync::Arc;
 
-    use diacraft_doc::{Cell, Owner};
-    use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+    use rdrawcraft_doc::{Cell, Owner};
+    use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
     use super::*;
 

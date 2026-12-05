@@ -1,12 +1,12 @@
-//! DiaCraft's data in VSDX files: keyed, stamped and judged (the native format's design, 5.1, 5.2 and 5.4).
+//! RDrawCraft's data in VSDX files: keyed, stamped and judged (the native format's design, 5.1, 5.2 and 5.4).
 //!
 //! A drawing that holds data of the OpenDocument format (what the `.odg` reader keeps in the `odf` side of the slots, the parts and custom properties it tags as its own, and what a
-//! newer `.diacraft` wrote that this build does not know) and is saved as a VSDX file **carries that data inside the file**, in DiaCraft's solution part, so that it comes back when
-//! DiaCraft reads the file again. A VSDX program that does not know the part ignores it, and the file draws the same without it: **no cell is copied**, the cells are written natively
+//! newer `.rdrawcraft` wrote that this build does not know) and is saved as a VSDX file **carries that data inside the file**, in RDrawCraft's solution part, so that it comes back when
+//! RDrawCraft reads the file again. A VSDX program that does not know the part ignores it, and the file draws the same without it: **no cell is copied**, the cells are written natively
 //! and the data beside them rides.
 //!
-//! **Items.** The part's `Data` element holds, besides DiaCraft's own settings (`Document::diacraft`), one `item` for the document's data and one for each page, master, style and shape
-//! that has some. An item has the fragment of the model that holds its data (a shell: `shell.rs`) as its one element of the codec's vocabulary (`diacraft_sheetxml::model`), its
+//! **Items.** The part's `Data` element holds, besides RDrawCraft's own settings (`Document::rdrawcraft`), one `item` for the document's data and one for each page, master, style and shape
+//! that has some. An item has the fragment of the model that holds its data (a shell: `shell.rs`) as its one element of the codec's vocabulary (`rdrawcraft_sheetxml::model`), its
 //! **key**, and its **stamp**:
 //!
 //! | `kind` | key | the fragment |
@@ -22,7 +22,7 @@
 //! The stamp is the item's `fp` attribute (`stamp.rs`): what the file says of the object **as VSDX says it**, at the time the item was written.
 //!
 //! **Bytes** (a macro project, an object, a fill image: anything the document's parts and definitions hold as bytes) are not in the part. Each distinct byte string is a package part of
-//! DiaCraft's own, `/diacraft/blob<n>.<ext>`, with the media type for its content type, and a relationship of type [`BLOB_REL_TYPE`] from the solution part to it. The document item's
+//! RDrawCraft's own, `/rdrawcraft/blob<n>.<ext>`, with the media type for its content type, and a relationship of type [`BLOB_REL_TYPE`] from the solution part to it. The document item's
 //! `blob` records (the codec's list: number, media type, size, stamp of the bytes) name the part by the **relationship's `Id`** in their `path`.
 //!
 //! **The judge** (`read.rs`; the design's 5.4, tier 3). A read keeps an item only while it is good:
@@ -34,10 +34,10 @@
 //! * a part is **read only when its item is good, charged to the budget before it is copied, and never parsed, run or opened**: it is bytes (`a_macro_part_is_never_parsed`);
 //! * an item that is damaged, or that the pool cannot afford, is left out **and said**: reading never fails the drawing for what the carrier holds.
 //!
-//! **Caps.** The solution part is read up to [`crate::MAX_SOLUTION_PART_BYTES`] (64 MiB). Each part of DiaCraft's is held to the package's cap for a part (256 MiB) and all of them to
+//! **Caps.** The solution part is read up to [`crate::MAX_SOLUTION_PART_BYTES`] (64 MiB). Each part of RDrawCraft's is held to the package's cap for a part (256 MiB) and all of them to
 //! the package's: 50,000 parts and 1 GiB. A save that would pass one is refused in words that name the part; nothing is cut.
 //!
-//! **A part of DiaCraft's is DiaCraft's** when the solution part holds nothing but the `Data` and its relationships are all of the type above: then the model rebuilds both, and the
+//! **A part of RDrawCraft's is RDrawCraft's** when the solution part holds nothing but the `Data` and its relationships are all of the type above: then the model rebuilds both, and the
 //! parts they name are not held as parts of the package. Any other solution part (another program's content beside the `Data`) is patched and gets no items; the save says so.
 
 mod read;
@@ -46,7 +46,7 @@ mod size;
 mod stamp;
 mod write;
 
-use diacraft_opc::xml::El;
+use rdrawcraft_opc::xml::El;
 
 pub(crate) use self::read::{Item, known_items};
 /// For the Kani harnesses of the crate (`crate::kani_proofs`).
@@ -54,31 +54,31 @@ pub(crate) use self::read::{Item, known_items};
 pub(crate) use self::write::too_large;
 pub(crate) use self::write::{Built, build, data_element, data_version, same};
 
-/// The relationship type from the solution part to a part of DiaCraft's. A URI, as every relationship type is: DiaCraft's namespace and `:blob` (`diacraft_doc::DIACRAFT_URN`).
-pub const BLOB_REL_TYPE: &str = "urn:app.diacraft:extension:blob";
+/// The relationship type from the solution part to a part of RDrawCraft's. A URI, as every relationship type is: RDrawCraft's namespace and `:blob` (`rdrawcraft_doc::RDRAWCRAFT_URN`).
+pub const BLOB_REL_TYPE: &str = "urn:app.rdrawcraft:extension:blob";
 
-/// The type that builds made before the id moved to `diacraft.app` wrote (`diacraft_doc::DIACRAFT_URN_LEGACY` and `:blob`; APPID). **A reader reads it as [`BLOB_REL_TYPE`]
+/// The type that builds made before the id moved to `diacraft.app` wrote (`rdrawcraft_doc::RDRAWCRAFT_URN_LEGACY` and `:blob`; APPID). **A reader reads it as [`BLOB_REL_TYPE`]
 /// ([`is_blob_rel_type`]), and a writer never writes it.**
 pub const BLOB_REL_TYPE_LEGACY: &str = "urn:io.github.one_bit.diacraft:extension:blob";
 
-/// Whether a relationship type is the one that leads from the solution part to a part of DiaCraft's: [`BLOB_REL_TYPE`], or the one earlier builds wrote.
+/// Whether a relationship type is the one that leads from the solution part to a part of RDrawCraft's: [`BLOB_REL_TYPE`], or the one earlier builds wrote.
 pub fn is_blob_rel_type(ty: &str) -> bool {
     ty == BLOB_REL_TYPE || ty == BLOB_REL_TYPE_LEGACY
 }
 
-/// The folder DiaCraft's parts are named in, with its slash.
-pub(crate) const BLOB_DIR: &str = "/diacraft/";
+/// The folder RDrawCraft's parts are named in, with its slash.
+pub(crate) const BLOB_DIR: &str = "/rdrawcraft/";
 
-/// The most parts of DiaCraft's own one file carries: **a relationships part is at most 4 MiB** (the package's cap for a part of its own kind), and a row of the solution part's, to a part named
-/// `/diacraft/blob<n>.<ext>`, is about 130 bytes, so 30,000 rows are 3.9 MB. More is refused at the save, in words (`write.rs`), and a reader that finds more refuses the relationships part as any.
+/// The most parts of RDrawCraft's own one file carries: **a relationships part is at most 4 MiB** (the package's cap for a part of its own kind), and a row of the solution part's, to a part named
+/// `/rdrawcraft/blob<n>.<ext>`, is about 130 bytes, so 30,000 rows are 3.9 MB. More is refused at the save, in words (`write.rs`), and a reader that finds more refuses the relationships part as any.
 pub(crate) const MAX_CARRIED_PARTS: usize = 30_000;
 
-/// Whether a part, by the name the package gives it (absolute, with its slash), may be one of DiaCraft's own: **under `/diacraft/`** (compared ASCII case-insensitively), not a folder and not a
-/// relationships part. A relationship of the type of a part of DiaCraft's own that leads anywhere else (a page, a master, the document) is no part of DiaCraft's, whatever it says: the
+/// Whether a part, by the name the package gives it (absolute, with its slash), may be one of RDrawCraft's own: **under `/rdrawcraft/`** (compared ASCII case-insensitively), not a folder and not a
+/// relationships part. A relationship of the type of a part of RDrawCraft's own that leads anywhere else (a page, a master, the document) is no part of RDrawCraft's, whatever it says: the
 /// reader never reads such a part as bytes the data names, and **a save never takes it out** (it is another part's, and is kept as the file has it).
 pub(crate) fn is_blob_target(name: &str) -> bool {
     let folded = name.to_ascii_lowercase();
-    folded.starts_with(BLOB_DIR) && folded.len() > BLOB_DIR.len() && !folded.ends_with('/') && !diacraft_opc::name::is_rels_part(&folded)
+    folded.starts_with(BLOB_DIR) && folded.len() > BLOB_DIR.len() && !folded.ends_with('/') && !rdrawcraft_opc::name::is_rels_part(&folded)
 }
 
 /// What a save wrote as real VSDX, and the carrier therefore leaves out (`write/objects.rs`): **the parts of the other format that went natively** as embeddings (their bytes are the
@@ -93,7 +93,7 @@ pub(crate) struct Natively {
 impl Natively {
     /// The names of the parts of `doc` that went natively, in the model's order: what a caller that saves into this file again is told, so that it gives the writer the drawing without
     /// them. The file holds each such object once, as an embedding, and the drawing keeps the part the embedding was written from.
-    pub(crate) fn part_names(&self, doc: &diacraft_doc::Document) -> Vec<std::sync::Arc<str>> {
+    pub(crate) fn part_names(&self, doc: &rdrawcraft_doc::Document) -> Vec<std::sync::Arc<str>> {
         if self.parts.is_empty() {
             return Vec::new();
         }
@@ -170,12 +170,12 @@ impl Kind {
 }
 
 /// The most bytes an entry name of the other format may have: the container's.
-const MAX_ENTRY_NAME_BYTES: usize = diacraft_container::limits::MAX_PART_NAME_BYTES;
+const MAX_ENTRY_NAME_BYTES: usize = rdrawcraft_container::limits::MAX_PART_NAME_BYTES;
 
 /// The entries an `.odg` package makes itself and a model never holds as parts, which a carried part may not take the name of (compared ASCII case-insensitively), and the folder of
-/// DiaCraft's own entries there.
+/// RDrawCraft's own entries there.
 const ODF_RESERVED: [&str; 4] = ["mimetype", "content.xml", "styles.xml", "meta-inf/manifest.xml"];
-const ODF_OWN_FOLDER: &str = "diacraft/";
+const ODF_OWN_FOLDER: &str = "rdrawcraft/";
 
 /// The entries an `.odg` package makes itself from the model's fields **or takes whole from a part of the model of that name** (the `.odg` reader holds a `meta.xml` that is not
 /// of the shape the fields hold, and a `settings.xml` past the cap of a small part, as parts of bytes, and the `.odg` model writer writes such a part in the place of the one it would make).
@@ -185,7 +185,7 @@ const ODF_STAND_INS: [&str; 2] = ["meta.xml", "settings.xml"];
 
 /// Whether `name` is an entry name an OpenDocument package may hold, and a part of the other format may carry: **the rules of the container that writes one** (a name with `..` as a
 /// segment, a leading slash, a backslash or a drive letter reaches outside the package or is no name), with a segment never empty or a control character, and not the name of an
-/// entry the package makes itself or of the folder of DiaCraft's own, but for the two parts the package takes from the model as they are ([`ODF_STAND_INS`], spelt exactly). A folder's
+/// entry the package makes itself or of the folder of RDrawCraft's own, but for the two parts the package takes from the model as they are ([`ODF_STAND_INS`], spelt exactly). A folder's
 /// name ends in a slash. Used before a name is ever written into an `.odg`, and before a part is put in the model.
 pub(crate) fn odf_entry_name_ok(name: &str) -> bool {
     let bare = name.strip_suffix('/').unwrap_or(name);
@@ -208,13 +208,13 @@ pub(crate) fn odf_entry_name_ok(name: &str) -> bool {
     !(ODF_RESERVED.contains(&folded.as_str())
         || ODF_STAND_INS.contains(&folded.as_str())
         || folded.starts_with(ODF_OWN_FOLDER)
-        || folded == "diacraft")
+        || folded == "rdrawcraft")
 }
 
 /// What an entry of an `.odg` package is for, **by its name**: the rule of the `.odg` reader, which fills the role of the parts it keeps. A part that rides in a VSDX file
 /// is given the role its name says when it is read, whatever the item that carries it declares: **a role in a file is a claim, and a name is what the entry is**.
-pub(crate) fn odf_role_of(name: &str) -> diacraft_doc::PartRole {
-    use diacraft_doc::PartRole;
+pub(crate) fn odf_role_of(name: &str) -> rdrawcraft_doc::PartRole {
+    use rdrawcraft_doc::PartRole;
     let object = name.strip_prefix("Object ").is_some_and(|rest| {
         let digits = rest.bytes().take_while(u8::is_ascii_digit).count();
         digits > 0 && rest.get(digits..).is_some_and(|tail| tail.starts_with('/'))
@@ -247,8 +247,8 @@ pub(crate) fn odf_macro_name(name: &str) -> bool {
 
 /// Whether a part of the other format is a file of an embedded object: by its role (an embedding, an object's own file or the picture that stands for it), or by its name (an `Object N`
 /// entry or folder, or an entry of `ObjectReplacements/`: the `.odg` reader gives the file of an OLE object no role, `Other`).
-pub(crate) fn is_object_part(part: &diacraft_doc::Part) -> bool {
-    use diacraft_doc::PartRole;
+pub(crate) fn is_object_part(part: &rdrawcraft_doc::Part) -> bool {
+    use rdrawcraft_doc::PartRole;
     let named = part.name.starts_with("ObjectReplacements/")
         || part.name.strip_prefix("Object ").is_some_and(|rest| {
             let digits = rest.bytes().take_while(u8::is_ascii_digit).count();
@@ -258,12 +258,12 @@ pub(crate) fn is_object_part(part: &diacraft_doc::Part) -> bool {
 }
 
 /// Whether a part of the other format is a macro project, or a part of one: by its role, or by its name (**a part is judged by both, and either says it is**).
-pub(crate) fn is_macro_part(part: &diacraft_doc::Part) -> bool {
-    use diacraft_doc::PartRole;
+pub(crate) fn is_macro_part(part: &rdrawcraft_doc::Part) -> bool {
+    use rdrawcraft_doc::PartRole;
     matches!(part.role, PartRole::MacroProject | PartRole::MacroSignature | PartRole::MacroData) || odf_macro_name(&part.name)
 }
 
-/// Whether `name` is a name a part of a newer `.diacraft` package may have (the same rules but for the entries an `.odg` makes).
+/// Whether `name` is a name a part of a newer `.rdrawcraft` package may have (the same rules but for the entries an `.odg` makes).
 pub(crate) fn native_entry_name_ok(name: &str) -> bool {
     let bare = name.strip_suffix('/').unwrap_or(name);
     let bytes = name.as_bytes();
@@ -287,30 +287,30 @@ pub(crate) fn content_type_of(media_type: &str) -> &str {
     }
 }
 
-/// The `Data` element as the model keeps it: DiaCraft's own settings and anything else the data holds, **without the items this build reads** (`skip`, by their place among the
+/// The `Data` element as the model keeps it: RDrawCraft's own settings and anything else the data holds, **without the items this build reads** (`skip`, by their place among the
 /// children), which are the carrier's and not the document's.
-pub(crate) fn raw_without(data: &El, skip: &std::collections::HashSet<usize>) -> diacraft_doc::RawElement {
-    diacraft_doc::RawElement {
+pub(crate) fn raw_without(data: &El, skip: &std::collections::HashSet<usize>) -> rdrawcraft_doc::RawElement {
+    rdrawcraft_doc::RawElement {
         name: std::sync::Arc::from(data.name.as_str()),
-        attrs: diacraft_sheetxml::passthrough::all_attrs(data),
+        attrs: rdrawcraft_sheetxml::passthrough::all_attrs(data),
         children: data
             .children
             .iter()
             .enumerate()
             .filter(|(at, _)| !skip.contains(at))
-            .map(|(_, node)| diacraft_sheetxml::passthrough::raw_node(node))
+            .map(|(_, node)| rdrawcraft_sheetxml::passthrough::raw_node(node))
             .collect(),
     }
 }
 
-/// Puts a name on an item: its element, with DiaCraft's prefix where the data has one.
+/// Puts a name on an item: its element, with RDrawCraft's prefix where the data has one.
 pub(crate) fn item_name(prefix: &str) -> String {
     if prefix.is_empty() { ITEM.to_owned() } else { format!("{prefix}:{ITEM}") }
 }
 
 /// An attribute holding text that XML may not hold as it is: the codec's own rule (`-b64` on the name and the bytes in base64), for a name from a person.
 pub(crate) fn put_text(el: &mut El, name: &str, value: &str) {
-    use diacraft_sheetxml::model::escape::{base64_encode, needs_base64};
+    use rdrawcraft_sheetxml::model::escape::{base64_encode, needs_base64};
     if needs_base64(value) {
         el.attrs.push((format!("{name}-b64"), base64_encode(value.as_bytes())));
     } else {
@@ -320,7 +320,7 @@ pub(crate) fn put_text(el: &mut El, name: &str, value: &str) {
 
 /// An attribute written by [`put_text`].
 pub(crate) fn get_text(el: &El, name: &str) -> Option<String> {
-    use diacraft_sheetxml::model::escape::base64_string;
+    use rdrawcraft_sheetxml::model::escape::base64_string;
     match el.attr(name) {
         Some(value) => Some(value.to_owned()),
         None => el.attr(&format!("{name}-b64")).and_then(base64_string),
@@ -350,9 +350,9 @@ mod tests {
             "mimetype",
             "Content.XML",
             "META-INF/manifest.xml",
-            "diacraft/x",
-            "DiaCraft/",
-            "DIACRAFT",
+            "rdrawcraft/x",
+            "RDrawCraft/",
+            "RDRAWCRAFT",
             // The two parts a package takes from the model are names only as the package spells them.
             "Meta.xml",
             "SETTINGS.XML",
@@ -381,7 +381,7 @@ mod tests {
 
     #[test]
     fn a_macro_project_is_known_by_its_name_in_any_case_and_a_role_is_made_from_the_name() {
-        use diacraft_doc::PartRole;
+        use rdrawcraft_doc::PartRole;
         for name in [
             "Basic/Standard/m.xml",
             "Basic/",
@@ -416,19 +416,19 @@ mod tests {
     }
 
     #[test]
-    fn only_a_part_under_the_folder_of_diacraft_is_one_of_its_own() {
-        for name in ["/diacraft/blob1.bin", "/DiaCraft/Blob2.XML", "/diacraft/sub/x.png"] {
+    fn only_a_part_under_the_folder_of_rdrawcraft_is_one_of_its_own() {
+        for name in ["/rdrawcraft/blob1.bin", "/RDrawCraft/Blob2.XML", "/rdrawcraft/sub/x.png"] {
             assert!(is_blob_target(name), "{name}");
         }
         for name in [
             "/visio/pages/page1.xml",
             "/visio/document.xml",
-            "/diacraft/",
-            "/diacraft",
-            "/diacraft/_rels/blob1.bin.rels",
-            "/diacraftx/blob1.bin",
-            "diacraft/blob1.bin",
-            "/x/diacraft/blob1.bin",
+            "/rdrawcraft/",
+            "/rdrawcraft",
+            "/rdrawcraft/_rels/blob1.bin.rels",
+            "/rdrawcraftx/blob1.bin",
+            "rdrawcraft/blob1.bin",
+            "/x/rdrawcraft/blob1.bin",
             "",
         ] {
             assert!(!is_blob_target(name), "{name}");

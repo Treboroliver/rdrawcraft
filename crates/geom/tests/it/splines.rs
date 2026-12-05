@@ -1,7 +1,7 @@
 //! `SplineStart` and `SplineKnot`.
 
-use diacraft_geom::kurbo::{ParamCurve, PathSeg};
-use diacraft_geom::{CurveProblem, GeomRow, NurbsCurve, WarningKind};
+use rdrawcraft_geom::kurbo::{ParamCurve, PathSeg};
+use rdrawcraft_geom::{CurveProblem, GeomRow, NurbsCurve, WarningKind};
 
 use crate::{EPS, assert_pt, build_plain, extents, ln, mv, p, segments, vertices};
 

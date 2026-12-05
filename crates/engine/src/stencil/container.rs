@@ -16,7 +16,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Links, Section, Shape, ShapeType, Sheet, Text, TextPart, Value};
+use rdrawcraft_doc::{Cell, CellName, Links, Section, Shape, ShapeType, Sheet, Text, TextPart, Value};
 
 use super::{MASTERS, MasterSpec, More, Outline, flagged_section, length, length_formula, number_text, plain, put, row};
 use crate::formatting::Rgb;
@@ -49,7 +49,7 @@ impl Side {
         Side::AROUND.into_iter().find(|s| s.word() == word)
     }
 
-    /// The number the container's `User.DiaCraftContainerHeading` holds.
+    /// The number the container's `User.RDrawCraftContainerHeading` holds.
     pub fn number(self) -> u8 {
         match self {
             Side::Top => 0,
@@ -192,7 +192,7 @@ fn section_of(ix: u32, closed: bool, points: &[(Co, Co)]) -> Section {
 
 /// The look a container of `style` has with its heading on `side`, for a box of `width` by `height` and a strip `band` thick.
 ///
-/// **The outline is shares of the box, and no flag**. The rows are in the forms DiaCraft's basic shapes use (`0`, `Width`, `Width*k` and the same of
+/// **The outline is shares of the box, and no flag**. The rows are in the forms RDrawCraft's basic shapes use (`0`, `Width`, `Width*k` and the same of
 /// `Height`), because those are the forms a custom shape of an `.odg` saved in place can hold, and a section with a flag (`NoFill`, `NoLine`, `NoShow`) is one it cannot yet
 /// (a later version writes its sets); a container made in a drawing read from an `.odg` has to save. So every path is a **filled, stroked section** whose area is nothing where
 /// it is not the ring: the strip's divider is two points, a corner bracket goes out and back along its two arms. The divider's and the brackets' places are shares worked out
@@ -305,7 +305,7 @@ fn text_look(style: &StyleSpec, side: Side, (width, height): (f64, f64), band: f
     Look { cells, geometry, text_sections: vec![paragraph, character] }
 }
 
-/// The user cells of a container that make it one: the role, and the settings (`User.DiaCraftContainer*`, ours: the specifications name no cell for the margin, the
+/// The user cells of a container that make it one: the role, and the settings (`User.RDrawCraftContainer*`, ours: the specifications name no cell for the margin, the
 /// resizing, the lock or the heading). `margin` is in drawing units.
 pub(crate) fn user_rows(style: &StyleSpec, side: Side, margin: f64, resize: u8, locked: bool) -> Section {
     let mut user = Section::new("User", None);
@@ -321,11 +321,11 @@ pub(crate) fn user_rows(style: &StyleSpec, side: Side, margin: f64, resize: u8, 
 }
 
 /// The names of the `User` rows of a container's settings.
-pub(crate) const STYLE_ROW: &str = "DiaCraftContainerStyle";
-pub(crate) const HEADING_ROW: &str = "DiaCraftContainerHeading";
-pub(crate) const MARGIN_ROW: &str = "DiaCraftContainerMargin";
-pub(crate) const RESIZE_ROW: &str = "DiaCraftContainerResize";
-pub(crate) const LOCK_ROW: &str = "DiaCraftContainerLock";
+pub(crate) const STYLE_ROW: &str = "RDrawCraftContainerStyle";
+pub(crate) const HEADING_ROW: &str = "RDrawCraftContainerHeading";
+pub(crate) const MARGIN_ROW: &str = "RDrawCraftContainerMargin";
+pub(crate) const RESIZE_ROW: &str = "RDrawCraftContainerResize";
+pub(crate) const LOCK_ROW: &str = "RDrawCraftContainerLock";
 
 /// Adds rows to the `User` section of a shape (the section a container has), or makes the rows of the same name new (the swimlane roles).
 pub(crate) fn put_user_rows(shape: &mut Shape, rows: Vec<(&str, Cell)>) {
@@ -350,8 +350,8 @@ pub(crate) fn drop_user_rows(shape: &mut Shape, names: &[&str]) {
     }
 }
 
-fn user_row(name: &str, value: Cell) -> Arc<diacraft_doc::Row> {
-    let mut row = diacraft_doc::Row { name: Some(Arc::from(name)), ..diacraft_doc::Row::default() };
+fn user_row(name: &str, value: Cell) -> Arc<rdrawcraft_doc::Row> {
+    let mut row = rdrawcraft_doc::Row { name: Some(Arc::from(name)), ..rdrawcraft_doc::Row::default() };
     row.cells.insert(CellName::new("Value"), value);
     Arc::new(row)
 }

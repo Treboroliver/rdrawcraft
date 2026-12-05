@@ -5,8 +5,8 @@
 //! Every vector of the specification is one case, a function of a *saver*, and the echo control runs each with a writer that gives the original back, which must
 //! fail them all. Each case also reads what the writer saved with the crate's reader, and saves the same model again, which is no edit.
 
-use diacraft_doc::TextPart;
-use diacraft_odg::{SaveNote, WriteError, Written};
+use rdrawcraft_doc::TextPart;
+use rdrawcraft_odg::{SaveNote, WriteError, Written};
 
 use crate::drawing::Drawing;
 use crate::write_core::{Case, Open, Saver, open, open_bytes, part, real};
@@ -949,7 +949,7 @@ proptest! {
 
 // ----------------------------------------------------------------------------------------------------------------------------------------
 // LibreOffice as a black box: files this writer saved with each kept element, for a program that is not this crate to open. Run by hand:
-// `ODG_ZW_OUT=<dir> cargo test -p diacraft-odg --test it -- --ignored lo_fixtures`, convert them with `soffice --headless --convert-to odg`, and read what it
+// `ODG_ZW_OUT=<dir> cargo test -p rdrawcraft-odg --test it -- --ignored lo_fixtures`, convert them with `soffice --headless --convert-to odg`, and read what it
 // made with `ODG_ZW_IN=<dir> cargo test ... lo_readback`. Nothing here is a VSDX file, and nothing of LibreOffice is read: only whether an output file exists.
 
 /// The page bodies that carry one kind of element each (and `holds` text to make bold, `bold` of it): `(name, paragraphs, the text before, the text after)`.
@@ -1016,7 +1016,7 @@ fn lo_fixtures() {
             let id = crate::write_runs::id_of(&o.doc);
             bold(&mut o, 1);
             crate::write_core::shape_mut(&mut o.doc, 0, id).text =
-                Some(std::sync::Arc::new(diacraft_doc::Text { parts: parts.clone(), ..Default::default() }));
+                Some(std::sync::Arc::new(rdrawcraft_doc::Text { parts: parts.clone(), ..Default::default() }));
             match real(&o.doc, &o.bytes, &o.index) {
                 Ok(w) => {
                     std::fs::write(format!("{dir}/out_{frame}_{name}.odg"), &w.bytes).unwrap();
@@ -1042,7 +1042,7 @@ fn lo_readback() {
     names.sort();
     for name in names {
         let bytes = std::fs::read(format!("{dir}/{name}")).unwrap();
-        match diacraft_odg::read(&bytes, &diacraft_odg::Limits::default()) {
+        match rdrawcraft_odg::read(&bytes, &rdrawcraft_odg::Limits::default()) {
             Ok((doc, report)) => {
                 let text: Vec<String> = doc.pages.iter().flat_map(|p| p.shapes.iter()).map(|s| chars_of(s).replace('\n', "|")).collect();
                 let content = part(&bytes, "content.xml");

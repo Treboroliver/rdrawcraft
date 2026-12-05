@@ -1,7 +1,7 @@
 //! `ui.elements` and the synthetic input methods: how a test or an agent finds a control and presses it.
 //!
 //! The input is egui's own: pointer and keyboard events queued here and handed to egui at the start of a frame
-//! (`DiacraftApp::raw_input_hook`), so it reaches every widget the way a person's would. A press and its release (and each key
+//! (`RdrawcraftApp::raw_input_hook`), so it reaches every widget the way a person's would. A press and its release (and each key
 //! press and release) land in separate frames, so a control has seen the pointer over it before it is pressed. Nothing here
 //! sends input to the desktop: only this window gets it.
 
@@ -9,7 +9,7 @@ use egui::{Event, Key, Modifiers, MouseWheelUnit, PointerButton, Pos2, pos2, vec
 use serde_json::{Map, Value, json};
 
 use super::{ControlReply, only_keys};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 
 /// Most events waiting to be handed to egui at once. A request that would go over is refused whole.
 pub const MAX_SYNTHETIC_EVENTS: usize = 1024;
@@ -63,7 +63,7 @@ fn key_named(name: &str) -> Option<Key> {
     })
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// `ui.elements {prefix?}` → the controls the last frame drew: `[{name, x, y, w, h, enabled}]`.
     pub(super) fn method_elements(&self, params: &Map<String, Value>) -> ControlReply {
         only_keys(params, "ui.elements", &["prefix"])?;
@@ -88,7 +88,7 @@ impl DiacraftApp {
             let Value::String(name) = v else { return Err(format!("`{element_key}` must be text: the name of a control from `ui.elements`")) };
             return match self.element(name) {
                 Some(e) => Ok(e.rect.center()),
-                None => Err(format!("no control named `{}` was drawn in the last frame (see `ui.elements`)", diacraft_engine::shown(name, 64))),
+                None => Err(format!("no control named `{}` was drawn in the last frame (see `ui.elements`)", rdrawcraft_engine::shown(name, 64))),
             };
         }
         match (number(params, x_key)?, number(params, y_key)?) {

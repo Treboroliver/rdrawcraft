@@ -1,6 +1,6 @@
 # How to write help
 
-This folder is DiaCraft's help: the topics the Help pane shows (they are part of the program, so help works with no network
+This folder is RDrawCraft's help: the topics the Help pane shows (they are part of the program, so help works with no network
 connection), the tables that connect the window to them, and, for the topics that are published, the pages of the website. One source
 makes both. `cargo xtask help check` holds every file here to the rules below, and the program reads the files with the very same code,
 so a topic that passes the check is a topic the pane can draw.
@@ -69,7 +69,7 @@ one left open is an error. An underscore is only an underscore.
 | `ctl:ControlId` | A control of the ribbon. The program shows the control's name and key as they are in the window, and a click shows where the control is. It never runs it. |
 | `cmd:command.id` | A command that no control reaches, shown the same way. |
 | `key:Cmd+Shift+Z` | A key. `Cmd` is Command on a Mac and Ctrl elsewhere; the modifiers are `Cmd`, `Ctrl`, `Alt` and `Shift`. The program writes the key the way the platform does, and the link text is not used. |
-| `https://diacraft.dev/…`, `https://diacraft.app/…`, `https://github.com/intergrado/diacraft/…` | The website, the web app, the public repository. |
+| `https://diacraft.dev/…`, `https://diacraft.app/…`, `https://github.com/Treboroliver/rdrawcraft/…` | The website, the web app, the public repository. |
 
 Any other address is refused. A link to a topic or an anchor that does not exist is refused by the check.
 
@@ -79,9 +79,9 @@ Any other address is refused. A link to a topic or an anchor that does not exist
 - Write the window's names as the window shows them, as `ctl:` and `cmd:` links, so that they follow the labels and keys when those change.
   Write keys as `key:` links.
 - A topic is about one task. It is 150 to 800 words. Put what a person looks for first.
-- Say what DiaCraft does not do yet where a person would look for it, in the words of the control's tip: "not available yet".
+- Say what RDrawCraft does not do yet where a person would look for it, in the words of the control's tip: "not available yet".
 - Write from the program as it is: run it and try each step. Claim nothing about any other program, and name none. The one exception is a
-  file-type label or a list of the formats DiaCraft opens and saves, which is written exactly as the window writes it.
+  file-type label or a list of the formats RDrawCraft opens and saves, which is written exactly as the window writes it.
 - A topic needs no screenshot to be followed.
 - When a task adds or changes a command, a control, a dialog or a pane, it changes the topic, the tips row and the map row of that place in
   the same change. The tests that cover the window fail otherwise.

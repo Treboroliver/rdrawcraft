@@ -1,10 +1,10 @@
 [package]
-name = "diacraft-vsdx"
+name = "rdrawcraft-vsdx"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "DiaCraft VSDX: reads a drawing package (.vsdx and its kin) into the ShapeSheet document model, and writes one back"
+description = "RDrawCraft VSDX: reads a drawing package (.vsdx and its kin) into the ShapeSheet document model, and writes one back"
 publish = false
 
 [lints]
@@ -15,21 +15,21 @@ workspace = true
 test-support = []
 
 [dependencies]
-diacraft-color = { workspace = true }
-diacraft-container = { workspace = true }
-diacraft-doc = { workspace = true }
-diacraft-formula = { workspace = true }
-diacraft-opc = { workspace = true }
-diacraft-sheetxml = { workspace = true }
+rdrawcraft-color = { workspace = true }
+rdrawcraft-container = { workspace = true }
+rdrawcraft-doc = { workspace = true }
+rdrawcraft-formula = { workspace = true }
+rdrawcraft-opc = { workspace = true }
+rdrawcraft-sheetxml = { workspace = true }
 # The text of a time in a property part: all date conversion goes through jiff (AGENTS.md).
 jiff = { workspace = true }
 
 [dev-dependencies]
 # This crate's own tests read the counts of its work, so they turn its `test-support` feature on, whichever package is tested.
-diacraft-vsdx = { workspace = true, features = ["test-support"] }
+rdrawcraft-vsdx = { workspace = true, features = ["test-support"] }
 # The testkit depends on the engine, which depends on this crate; Cargo allows that cycle for a dev-dependency, and the tests that use
 # it are all integration tests (`tests/it`), which link this crate once.
-diacraft-testkit = { workspace = true }
+rdrawcraft-testkit = { workspace = true }
 proptest = { workspace = true }
 # The counting allocator of the test binary (`tests/it/main.rs`): `memory_counted` counts what a read keeps.
 stats_alloc = { workspace = true }

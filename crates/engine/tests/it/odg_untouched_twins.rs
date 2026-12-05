@@ -12,7 +12,7 @@
 //!
 //! Every drawing is built by hand from the standard (`odg_build.rs`); what is read back is read by the `odg` crate's reader.
 
-use diacraft_engine::Session;
+use rdrawcraft_engine::Session;
 use serde_json::json;
 
 use crate::odg_build::{Dir, Drawing, content_of, id_of, open_drawing, read_back};

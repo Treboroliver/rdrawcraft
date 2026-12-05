@@ -8,7 +8,7 @@
 
 use std::mem::size_of;
 
-use diacraft_doc::{Cell, CellName, Cells, Row, Section, Shape, Sheet};
+use rdrawcraft_doc::{Cell, CellName, Cells, Row, Section, Shape, Sheet};
 
 use crate::error::DrawioError;
 
@@ -93,12 +93,12 @@ pub(super) const fn text_bytes(n: usize) -> usize {
 }
 
 /// What a `Text`'s parts hold, in bytes: a part is a slot of the list and, for characters and fields, the text behind its `Arc`.
-pub(super) fn text_parts(parts: &[diacraft_doc::TextPart]) -> usize {
-    let mut bytes = held(parts.len().saturating_mul(size_of::<diacraft_doc::TextPart>()));
+pub(super) fn text_parts(parts: &[rdrawcraft_doc::TextPart]) -> usize {
+    let mut bytes = held(parts.len().saturating_mul(size_of::<rdrawcraft_doc::TextPart>()));
     for part in parts {
         match part {
-            diacraft_doc::TextPart::Chars(s) => bytes = bytes.saturating_add(held(ARC.saturating_add(s.len()))),
-            diacraft_doc::TextPart::Fld { text, .. } => bytes = bytes.saturating_add(held(ARC.saturating_add(text.len()))),
+            rdrawcraft_doc::TextPart::Chars(s) => bytes = bytes.saturating_add(held(ARC.saturating_add(s.len()))),
+            rdrawcraft_doc::TextPart::Fld { text, .. } => bytes = bytes.saturating_add(held(ARC.saturating_add(text.len()))),
             _ => {}
         }
     }
@@ -107,7 +107,7 @@ pub(super) fn text_parts(parts: &[diacraft_doc::TextPart]) -> usize {
 
 /// A `Connect` row of a page: the record, and the two names it holds (`BeginX`, `Connections.X3`), each behind an `Arc`.
 pub(super) fn connect() -> usize {
-    held(size_of::<diacraft_doc::Connect>()).saturating_add(2 * held(ARC + 16))
+    held(size_of::<rdrawcraft_doc::Connect>()).saturating_add(2 * held(ARC + 16))
 }
 
 /// What a shape holds beside its sheet: itself, its sheet's first node, and the room for its members in its list.
@@ -157,7 +157,7 @@ impl Tally {
 
 #[cfg(test)]
 mod tests {
-    use diacraft_doc::{Cell, Value};
+    use rdrawcraft_doc::{Cell, Value};
 
     use super::*;
 

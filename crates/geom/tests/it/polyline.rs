@@ -1,7 +1,7 @@
 //! `PolylineTo` and the `POLYLINE` constructor.
 
-use diacraft_geom::kurbo::ParamCurve;
-use diacraft_geom::{GeomError, GeomRow, MAX_CONSTRUCTOR_POINTS, Polyline, WarningKind};
+use rdrawcraft_geom::kurbo::ParamCurve;
+use rdrawcraft_geom::{GeomError, GeomRow, MAX_CONSTRUCTOR_POINTS, Polyline, WarningKind};
 
 use crate::{EPS, assert_pt, build, mv, segments, vertices};
 
@@ -96,7 +96,7 @@ fn a_constructor_is_capped() {
     assert!(Polyline::from_args(&args).is_ok(), "exactly the cap");
     args.extend([0.5, 0.5]);
     assert!(Polyline::from_args(&args).is_err(), "one more");
-    let huge = format!("POLYLINE(0,0{})", ",1".repeat(diacraft_geom::MAX_CONSTRUCTOR_TEXT));
+    let huge = format!("POLYLINE(0,0{})", ",1".repeat(rdrawcraft_geom::MAX_CONSTRUCTOR_TEXT));
     assert!(Polyline::from_text(&huge).is_err());
 }
 

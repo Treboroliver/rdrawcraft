@@ -46,15 +46,15 @@ pub const MAX_DEFINITIONS: usize = 65_536;
 /// ([`Held::stamp`]) over the cells R22 names for that value, so that an edit of one cell drops the values that rest on it and no others (a colour edit
 /// leaves a dash alone). The lists [`HeldGroup::cells`], [`HeldGroup::sections`] and [`HeldGroup::row_prefixes`] are what the table gives each group in
 /// all, the union of what its values rest on: **the reader of a file stamps a value by the spec's list for that value, never by a group's.** `LineWeight`
-/// is in one group only, `LineEnds`, for the width of DiaCraft's own marker that no size class matches: a foreign marker's width and a dash's lengths are
+/// is in one group only, `LineEnds`, for the width of RDrawCraft's own marker that no size class matches: a foreign marker's width and a dash's lengths are
 /// their own, so a weight edit leaves both right.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum HeldGroup {
     /// `draw:fill` as `gradient`, `hatch` or `bitmap`, its names and parameters, `draw:opacity-name`: the gradient stops are the rows of `FillGradient`.
     Fill,
-    /// A dash DiaCraft did not write and `draw:stroke-linejoin`.
+    /// A dash RDrawCraft did not write and `draw:stroke-linejoin`.
     Line,
-    /// A marker DiaCraft did not write at either end, with its width and centre flag.
+    /// A marker RDrawCraft did not write at either end, with its width and centre flag.
     LineEnds,
     /// The shadow attributes the table does not map.
     Shadow,
@@ -83,7 +83,7 @@ impl HeldGroup {
             HeldGroup::Fill => &["FillPattern", "FillGradientEnabled", "FillGradientDir", "FillGradientAngle", "FillForegnd", "FillForegndTrans"],
             // The join rests on `LineCap` and `draw:stroke="dash"` on `LinePattern`; a foreign dash is written as held on every save, beside the `draw:stroke` a `LinePattern` of 0 or 1 writes.
             HeldGroup::Line => &["LineCap", "LinePattern"],
-            // `LineWeight` is for the width of DiaCraft's own marker that no size class matches, which the splice writer names again on a weight edit.
+            // `LineWeight` is for the width of RDrawCraft's own marker that no size class matches, which the splice writer names again on a weight edit.
             HeldGroup::LineEnds => &["BeginArrow", "BeginArrowSize", "EndArrow", "EndArrowSize", "LineWeight"],
             HeldGroup::Shadow => &["ShdwPattern", "ShapeShdwType", "ShdwForegnd", "ShdwForegndTrans", "ShapeShdwOffsetX", "ShapeShdwOffsetY"],
             HeldGroup::Text => &["VerticalAlign", "TopMargin", "BottomMargin", "LeftMargin", "RightMargin", "TextDirection"],
@@ -173,7 +173,7 @@ pub struct Definition {
     pub name: Arc<str>,
     /// The element, kept whole: its display name and attributes as written.
     pub element: Arc<RawElement>,
-    /// A fill image's bytes, which are a blob in a `.diacraft` file; `None` for every other family.
+    /// A fill image's bytes, which are a blob in a `.rdrawcraft` file; `None` for every other family.
     pub bytes: Option<Arc<[u8]>>,
 }
 
@@ -250,7 +250,7 @@ pub struct OdfStyle {
     pub unmapped: RawAttrs,
     /// The unit each length attribute of the style was written in.
     pub units: RawAttrs,
-    /// The values the style gives that its cells only approximate (a hatch, a gradient or a picture for a fill, a dash or a marker DiaCraft did not write, a shadow, the text
+    /// The values the style gives that its cells only approximate (a hatch, a gradient or a picture for a fill, a dash or a marker RDrawCraft did not write, a shadow, the text
     /// area's justification and padding and writing mode, a tab stop), each exactly as the file wrote it, with the stamp of the cells of the style it stands beside
     /// **the same values, held in the same way, as a shape's own automatic style gives the shape** ([`OdfShape::held`]), for a common style a shape names.
     pub held: Vec<Held>,

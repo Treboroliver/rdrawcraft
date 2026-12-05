@@ -1,9 +1,9 @@
 //! The reroute setting of a connector (`connector.reroute`) and the snap of a leg dragged by hand
 //! (`connector.edit_path` with `snap`).
 
-use diacraft_doc::Document;
-use diacraft_engine::EngineError;
-use diacraft_engine::draw::{Reroute, connector_path, connector_reroute};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::EngineError;
+use rdrawcraft_engine::draw::{Reroute, connector_path, connector_reroute};
 use serde_json::json;
 
 use crate::connect_style::{cell, z_pair};
@@ -12,7 +12,7 @@ use crate::{Snapshot, check_session, run, snapshot};
 
 type P = (f64, f64);
 
-fn quiet(s: &diacraft_engine::Session) -> Snapshot {
+fn quiet(s: &rdrawcraft_engine::Session) -> Snapshot {
     Snapshot { journal: Vec::new(), ..snapshot(s) }
 }
 
@@ -29,7 +29,7 @@ fn assert_route(got: &[P], want: &[P]) {
 }
 
 /// Box A at (3, 4) and box B at (9, 4), joined from A's right point to B's left point: one level leg.
-fn level_pair() -> (diacraft_engine::Session, u32, u32, u32) {
+fn level_pair() -> (rdrawcraft_engine::Session, u32, u32, u32) {
     let mut s = crate::blank_session();
     let a = drop_shape(&mut s, "rectangle", 3.0, 4.0);
     let b = drop_shape(&mut s, "rectangle", 9.0, 4.0);
@@ -152,10 +152,10 @@ fn a_connector_set_as_needed_is_routed_again_on_a_crossing_and_keeps_its_setting
 
 /// Connector `c`'s route in `rows` rows, the same corners: points put along its first leg, which the crossing test drops as it reads them (as it drops the two
 /// sides of a line jump).
-fn padded(s: &mut diacraft_engine::Session, c: u32, rows: usize) {
+fn padded(s: &mut rdrawcraft_engine::Session, c: u32, rows: usize) {
     use std::sync::Arc;
 
-    use diacraft_doc::{Cell, CellName, Cells, Row, Rows, Section, Shape, Value};
+    use rdrawcraft_doc::{Cell, CellName, Cells, Row, Rows, Section, Shape, Value};
     s.edit("pad the route", |d| {
         let page = d.pages.get_mut(0).map(Arc::make_mut).unwrap();
         let at = page.shapes.iter().position(|x| x.id == c).unwrap();
@@ -192,7 +192,7 @@ fn padded(s: &mut diacraft_engine::Session, c: u32, rows: usize) {
 fn a_route_of_more_rows_than_a_hand_path_has_room_for_is_not_read_for_the_crossing_and_keeps_its_path() {
     // The crossing test reads at most MAX_CROSSING_ROWS rows of a route (16 times the points of a hand path: room for line jumps on every leg), and a
     // route of more is held not to cross, unread, as one of no lines is. The same route, in as many rows as that and in one more, is moved to where it crosses B.
-    use diacraft_engine::draw::{MAX_CROSSING_ROWS, MAX_HAND_POINTS};
+    use rdrawcraft_engine::draw::{MAX_CROSSING_ROWS, MAX_HAND_POINTS};
     assert_eq!(MAX_CROSSING_ROWS, 16 * MAX_HAND_POINTS);
     for (rows, crosses) in [(MAX_CROSSING_ROWS, true), (MAX_CROSSING_ROWS + 1, false)] {
         let (mut s, _, b, c) = level_pair();
@@ -306,12 +306,12 @@ fn the_pure_route_a_window_previews_is_the_route_the_command_writes() {
     let (s, _, _, c) = z_pair();
     let points: Vec<P> = connector_path(doc(&s), 1, c).unwrap().points;
     for (leg, to) in [(0_usize, 3.0), (1, 7.0), (2, 7.5)] {
-        let moved = diacraft_engine::draw::moved_route(&points, leg, to).unwrap();
+        let moved = rdrawcraft_engine::draw::moved_route(&points, leg, to).unwrap();
         let (mut t, _, _, same) = z_pair();
         run(&mut t, "connector.edit_path", json!({"id": same, "leg": leg, "to": to}));
         assert_route(&route(doc(&t), same), &moved);
     }
     // A leg that is not there and a number that is not one come back as none.
-    assert_eq!(diacraft_engine::draw::moved_route(&points, 9, 1.0), None);
-    assert_eq!(diacraft_engine::draw::moved_route(&points, 1, f64::NAN), None);
+    assert_eq!(rdrawcraft_engine::draw::moved_route(&points, 9, 1.0), None);
+    assert_eq!(rdrawcraft_engine::draw::moved_route(&points, 1, f64::NAN), None);
 }

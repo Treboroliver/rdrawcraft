@@ -20,14 +20,14 @@
 use egui::{Align2, CornerRadius, Key, Modifiers, Painter, Pos2, Rect, RichText, Sense, Shape, Stroke, StrokeKind, TextEdit, Ui, pos2, vec2};
 use serde_json::{Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::edit::Cx;
 use crate::panes::Pane;
 use crate::theme::{self, Tokens, size};
 use crate::widgets::{self, label_colour, paint_button_bg};
 
 /// The longest text a comment's box takes, in bytes: the engine's cap, so that what is typed is what can be posted.
-const TEXT_MAX: usize = diacraft_engine::doc::MAX_COMMENT_TEXT_BYTES;
+const TEXT_MAX: usize = rdrawcraft_engine::doc::MAX_COMMENT_TEXT_BYTES;
 /// The most comments the window reads at a time: the engine's default listing.
 const LIST_MAX: usize = 1000;
 /// The size of a marker's bubble, in points.
@@ -191,7 +191,7 @@ pub(crate) fn places<'a>(rows: &'a [Row], page: u32, area: Rect, screen_at: impl
     out
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The comments as the drawing has them now: made again when the drawing is another revision of another generation, and **by one `comment.list`** (at most a thousand). A drawing with none
     /// costs no command.
     pub(crate) fn comments_listing(&mut self) -> &Listing {
@@ -229,9 +229,9 @@ impl DiacraftApp {
     // ---------------------------------------------------------------------------------------------------------- window commands
 
     /// `window.newComment`: opens the pane with a box for a comment on the shape selected, or on the page when none or several are.
-    pub(crate) fn new_comment_command(&mut self, shape: Option<u32>, page: Option<u32>) -> diacraft_engine::Result<()> {
+    pub(crate) fn new_comment_command(&mut self, shape: Option<u32>, page: Option<u32>) -> rdrawcraft_engine::Result<()> {
         let Some(on_view) = self.current_page() else {
-            return Err(diacraft_engine::EngineError::Disabled { cmd: "window.newComment".to_owned(), reason: "no document open".to_owned() });
+            return Err(rdrawcraft_engine::EngineError::Disabled { cmd: "window.newComment".to_owned(), reason: "no document open".to_owned() });
         };
         let page = page.unwrap_or(on_view);
         let shape = shape.or_else(|| match self.selection() {
@@ -246,10 +246,10 @@ impl DiacraftApp {
     }
 
     /// `window.showComment`: shows the comment: its page, its shape selected, its card open and in view, and the pane open.
-    pub(crate) fn show_comment_command(&mut self, id: u32) -> diacraft_engine::Result<()> {
+    pub(crate) fn show_comment_command(&mut self, id: u32) -> rdrawcraft_engine::Result<()> {
         let row = self.comments_listing().rows.iter().find(|r| r.id == id).cloned();
         let Some(row) = row else {
-            return Err(diacraft_engine::EngineError::BadParams { cmd: "window.showComment".to_owned(), msg: format!("no comment has id {id}") });
+            return Err(rdrawcraft_engine::EngineError::BadParams { cmd: "window.showComment".to_owned(), msg: format!("no comment has id {id}") });
         };
         let root = row.parent.unwrap_or(row.id);
         if self.current_page() != Some(row.page) && self.session.document().is_some_and(|d| d.page(row.page).is_some()) {
@@ -265,7 +265,7 @@ impl DiacraftApp {
     }
 
     /// `window.stepComment`: goes to the next or the previous comment, from the one that is open.
-    pub(crate) fn step_comment_command(&mut self, forward: bool) -> diacraft_engine::Result<()> {
+    pub(crate) fn step_comment_command(&mut self, forward: bool) -> rdrawcraft_engine::Result<()> {
         let id = if forward { "comment.next" } else { "comment.previous" };
         let params = match self.ui.comments.open {
             Some(from) => json!({ "from": from }),

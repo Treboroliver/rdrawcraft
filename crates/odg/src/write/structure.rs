@@ -22,7 +22,7 @@ use std::collections::{HashMap, HashSet};
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Page, Sheet};
+use rdrawcraft_doc::{Document, Page, Sheet};
 
 use super::attrs::TagEdit;
 use super::compare::PageDiff;
@@ -111,10 +111,10 @@ const NO_PAGE: &str = "a drawing with no page that is not a background (the file
 /// The words of a refusal of a background page added or taken away.
 const BACKGROUND_CHANGE: &str = "a background page (a master page that holds shapes) added to the drawing or taken from it";
 
-/// The most pages a save writes: the most the reader reads (`Limits::max_pages`, and never more than `diacraft_doc::MAX_PAGES`), so that a file this writer makes is always one the
+/// The most pages a save writes: the most the reader reads (`Limits::max_pages`, and never more than `rdrawcraft_doc::MAX_PAGES`), so that a file this writer makes is always one the
 /// reader reads back.
 pub(crate) fn most_pages(limits: &Limits) -> usize {
-    limits.max_pages.min(diacraft_doc::MAX_PAGES)
+    limits.max_pages.min(rdrawcraft_doc::MAX_PAGES)
 }
 
 /// The refusal of a model of more pages than a drawing holds.
@@ -299,7 +299,7 @@ fn by_id(doc: &Document, held: &ShapeIndex) -> Result<Vec<Option<usize>>, WriteE
 /// A new page holds what a new element of this writer can: no background, no page it names as its background, no markup.
 fn check_new(page: &Page) -> Result<(), WriteError> {
     let odf_markup = page.ext.get().is_some_and(|d| !d.odf.kept.raw.is_empty() || !d.odf.kept.kept.is_empty());
-    // What the VSDX file held of the page (its attributes and elements, the relationship and the part it came from) rides in DiaCraft's document file; a background and a page that names
+    // What the VSDX file held of the page (its attributes and elements, the relationship and the part it came from) rides in RDrawCraft's document file; a background and a page that names
     // one, and the markup of an `.odg` page, are what a new page of this writer does not hold.
     if page.background || page.back_page.is_some() || odf_markup {
         return Err(refuse(NEW_PAGE_FIELDS));

@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, RowKey, Shape, Value};
+use rdrawcraft_doc::{Cell, CellAddr, RowKey, Shape, Value};
 use serde_json::json;
 
 use crate::container::boxed;
@@ -38,10 +38,10 @@ fn part(id: u32, at: (f64, f64, f64, f64), calls: &[(u32, Vec<u32>)], kind: &str
     let text = |t: &str| Cell::constant(Value::from_text(t));
     let row = |name: &str| CellAddr::in_row("User", None, RowKey::name(name), "Value");
     sheet.set_cell(&row("msvStructureType"), text(kind)).unwrap();
-    sheet.set_cell(&row("DiaCraftSwimlane"), text(role)).unwrap();
-    sheet.set_cell(&row("DiaCraftContainerResize"), text("0")).unwrap();
+    sheet.set_cell(&row("RDrawCraftSwimlane"), text(role)).unwrap();
+    sheet.set_cell(&row("RDrawCraftContainerResize"), text("0")).unwrap();
     if let Some(d) = direction {
-        sheet.set_cell(&row("DiaCraftListDirection"), text(&d.to_string())).unwrap();
+        sheet.set_cell(&row("RDrawCraftListDirection"), text(&d.to_string())).unwrap();
     }
     shape
 }
@@ -73,7 +73,7 @@ fn a_list_of_ten_thousand_lanes_moves_with_its_frame_and_is_refused_in_words_whe
     // A lane moved in it would put the whole list in order again, which is more than a list of this length is laid out.
     let before = snapshot(&s);
     let e = error_of(&mut s, "shape.move", &json!({"ids": [5], "dx": 0.0, "dy": 0.05}));
-    assert!(e.to_string().contains(&format!("more than the {MAX_LIST_MEMBERS} that DiaCraft lays out")), "{e}");
+    assert!(e.to_string().contains(&format!("more than the {MAX_LIST_MEMBERS} that RDrawCraft lays out")), "{e}");
     assert_eq!(snapshot(&s).document, before.document, "a refusal changes nothing");
     let e = error_of(&mut s, "swimlane.insert", &json!({"lane": 3}));
     assert!(e.to_string().contains("at most 256 lanes"), "{e}");

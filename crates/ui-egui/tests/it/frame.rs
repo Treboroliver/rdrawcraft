@@ -2,8 +2,8 @@
 //! its title bar moves the window and its buttons work, and its edges resize it. With the desktop's own frame
 //! none of this is drawn.
 
-use diacraft_engine::Session;
-use diacraft_ui_egui::{DiacraftApp, WindowButtons};
+use rdrawcraft_engine::Session;
+use rdrawcraft_ui_egui::{RdrawcraftApp, WindowButtons};
 use egui::{CursorIcon, ResizeDirection, ViewportCommand, pos2, vec2};
 use egui_kittest::kittest::Queryable;
 
@@ -11,12 +11,12 @@ use crate::support::{Window, button, click, drag, fast_window, fast_window_at, m
 
 const SIZE: [f32; 2] = [800.0, 500.0];
 
-fn app_frame() -> DiacraftApp {
-    DiacraftApp::new(Session::new(), None).with_window_buttons(WindowButtons::default())
+fn app_frame() -> RdrawcraftApp {
+    RdrawcraftApp::new(Session::new(), None).with_window_buttons(WindowButtons::default())
 }
 
-fn desktop_frame() -> DiacraftApp {
-    DiacraftApp::new(Session::new(), None)
+fn desktop_frame() -> RdrawcraftApp {
+    RdrawcraftApp::new(Session::new(), None)
 }
 
 fn starts_drag(sent: &[ViewportCommand]) -> usize {
@@ -175,7 +175,7 @@ fn only_an_app_drawn_frame_has_resize_edges_and_not_when_maximized() {
     assert!(resize_directions(&sent).is_empty(), "a maximised window is not resized by its edges: {sent:?}");
 }
 
-fn window_for(app: DiacraftApp) -> Window {
+fn window_for(app: RdrawcraftApp) -> Window {
     window(app, SIZE)
 }
 

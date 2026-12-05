@@ -5,8 +5,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, CellName, RowKey, Shape, ShapeType, Text, TextPart, Value};
-use diacraft_testkit::fixtures::blank_document;
+use rdrawcraft_doc::{Cell, CellAddr, CellName, RowKey, Shape, ShapeType, Text, TextPart, Value};
+use rdrawcraft_testkit::fixtures::blank_document;
 
 use super::lists::{Dir, MAX_LIST_MEMBERS, Role, direction, role};
 use super::page::Page;
@@ -17,7 +17,7 @@ use crate::draw::page_mut;
 const CAP: usize = 1_024;
 
 /// A document whose first page holds the shape 1, with a label of `fields` field parts and then one character.
-fn page_with_a_label_of(fields: usize) -> diacraft_doc::Document {
+fn page_with_a_label_of(fields: usize) -> rdrawcraft_doc::Document {
     let mut doc = blank_document();
     let page = page_mut(&mut doc, 1).unwrap();
     let mut shape = Shape::new(1);
@@ -149,7 +149,7 @@ fn a_frame_of_a_file_that_holds_a_thousand_lists_is_read_for_three_of_them_and_l
 }
 
 /// A page of `shapes`, each `(id, kind, Relationships formula)`, back to front.
-fn page_of(shapes: &[(u32, &str, String)]) -> diacraft_doc::Document {
+fn page_of(shapes: &[(u32, &str, String)]) -> rdrawcraft_doc::Document {
     let mut doc = blank_document();
     let page = page_mut(&mut doc, 1).unwrap();
     for (id, kind, ties) in shapes {

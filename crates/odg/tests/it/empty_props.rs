@@ -6,13 +6,13 @@
 
 use std::sync::Arc;
 
-use diacraft_odg::package::Package;
-use diacraft_odg::{Limits, WriteOptions, read, write_with};
+use rdrawcraft_odg::package::Package;
+use rdrawcraft_odg::{Limits, WriteOptions, read, write_with};
 
 use crate::model_write::blank;
 
 /// A drawing whose fields are the empty ones an application writes, and some that have text.
-fn drawing() -> diacraft_doc::Document {
+fn drawing() -> rdrawcraft_doc::Document {
     let mut doc = blank(1);
     let props = Arc::make_mut(&mut doc.props);
     for slot in [&mut props.subject, &mut props.keywords, &mut props.description, &mut props.language, &mut props.last_modified_by] {
@@ -68,8 +68,8 @@ fn a_field_another_program_gave_text_keeps_that_text() {
 fn a_refusal_of_a_change_of_the_documents_own_fields_says_which_field() {
     use crate::write_core::{open, real};
     let o = open(&crate::drawing::Drawing::a4().page(&crate::write_core::custom("s1", "1cm")));
-    let words = |doc: &diacraft_doc::Document| match real(doc, &o.bytes, &o.index) {
-        Err(diacraft_odg::WriteError::Unsupported(words)) => words.to_owned(),
+    let words = |doc: &rdrawcraft_doc::Document| match real(doc, &o.bytes, &o.index) {
+        Err(rdrawcraft_odg::WriteError::Unsupported(words)) => words.to_owned(),
         Err(other) => panic!("another refusal than the writer's words: {other}"),
         Ok(saved) => panic!("a save that dropped a change: {} bytes", saved.bytes.len()),
     };
@@ -85,9 +85,9 @@ fn a_refusal_of_a_change_of_the_documents_own_fields_says_which_field() {
     let mut extra = o.doc.clone();
     extra.passthrough.push(
         0,
-        diacraft_doc::RawNode::Element(diacraft_doc::RawElement {
+        rdrawcraft_doc::RawNode::Element(rdrawcraft_doc::RawElement {
             name: Arc::from("Elsewhere"),
-            attrs: diacraft_doc::RawAttrs::from_pairs([("k", "v")]),
+            attrs: rdrawcraft_doc::RawAttrs::from_pairs([("k", "v")]),
             children: Vec::new(),
         }),
     );

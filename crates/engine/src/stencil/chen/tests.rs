@@ -3,7 +3,7 @@
 //! (`stencil/catalogue_tests.rs`) and the five per-stencil checks (`tests/it/stencils2_chen.rs`) run on every master beside these.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use diacraft_doc::{CellAddr, Document, Owner, Resolver, RowKey, SectionKey, SheetRef};
+use rdrawcraft_doc::{CellAddr, Document, Owner, Resolver, RowKey, SectionKey, SheetRef};
 use serde_json::{Value, json};
 
 use super::MASTERS;
@@ -281,8 +281,8 @@ fn total_participation_draws_two_bands_with_a_gap_and_is_no_approximation() {
     put(&mut s, "chen.total-participation", (5.0, 5.0));
     let doc = s.document().unwrap();
     let ppi = 400.0;
-    let view = diacraft_render::View::fit_page(doc, 1, ppi).unwrap();
-    let mut renderer = diacraft_render::Renderer::new();
+    let view = rdrawcraft_render::View::fit_page(doc, 1, ppi).unwrap();
+    let mut renderer = rdrawcraft_render::Renderer::new();
     renderer.set_paper(None);
     let frame = renderer.render(doc, 1, &view);
     assert!(frame.skipped.is_empty(), "no stand-in for the compound line: {:?}", frame.skipped);

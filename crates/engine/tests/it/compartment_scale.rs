@@ -7,14 +7,14 @@
 //! * Each of the seven, dropped at 1:1, 1:20 and 1:100, is as tall on paper as the master, and so is each of its compartments.
 //! * A text that is taller than the least is as tall on paper at every scale.
 //! * A drawing whose root style has no `DropOnPageScale` (an older file) reads 1 where the formula names it.
-//! * `.vsdx`, `.diacraft` and `.odg` keep the formula and the heights, and a line typed after the reopen is worked out by it.
+//! * `.vsdx`, `.rdrawcraft` and `.odg` keep the formula and the heights, and a line typed after the reopen is worked out by it.
 //! * The window's ghost (`snap::drop_preview`) is the drop's box.
 
-use diacraft_doc::{CellAddr, CellName, Document, FormulaSlot, Owner, Resolver, SheetRef};
-use diacraft_engine::Session;
-use diacraft_engine::snap::{DropMaster, drop_preview};
-use diacraft_engine::stencil::find_master;
-use diacraft_testkit::package::{PageSpec, VsdxBuilder};
+use rdrawcraft_doc::{CellAddr, CellName, Document, FormulaSlot, Owner, Resolver, SheetRef};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::snap::{DropMaster, drop_preview};
+use rdrawcraft_engine::stencil::find_master;
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder};
 use serde_json::{Value, json};
 
 use crate::edit::{doc, id_of};
@@ -226,7 +226,7 @@ fn the_least_height_names_the_groups_factor_and_reads_one_where_it_has_none() {
 // ---- files -------------------------------------------------------------------------------------------------------------------------------
 
 /// The formulas of the `Height` of the members of the master of the group `id` (of the first page): the master's body, where a file keeps a formula. An `.odg` holds the masters with
-/// their bodies in its document file (the second tier), and reads an instance's members as plain shapes of their own; a VSDX or `.diacraft` file reads them through the master.
+/// their bodies in its document file (the second tier), and reads an instance's members as plain shapes of their own; a VSDX or `.rdrawcraft` file reads them through the master.
 fn master_formulas(d: &Document, id: u32) -> Vec<Option<String>> {
     let at = d.find_shape(Owner::Page(first_page(d)), id).unwrap();
     let group = d.shape(&at).unwrap();
@@ -300,9 +300,9 @@ fn the_least_heights_survive_a_save_and_a_reopen_in_vsdx() {
 }
 
 #[test]
-fn the_least_heights_survive_a_save_and_a_reopen_in_diacraft() {
+fn the_least_heights_survive_a_save_and_a_reopen_in_rdrawcraft() {
     for master in ["uml-class.class", "crows-foot.entity"] {
-        trip("class.diacraft", master, true);
+        trip("class.rdrawcraft", master, true);
     }
 }
 

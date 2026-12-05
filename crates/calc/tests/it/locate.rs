@@ -2,10 +2,10 @@
 //! `Pages[..]!`), the same spelling of a row's name in any letter case, and a reference that finds no sheet is none. A command that numbers rows again uses it to
 //! tell the formulas that name a row that moves from those that do not, without a second reading of the language.
 
-use diacraft_calc::{Budget, EvalCtx, EvalOptions, Locator};
-use diacraft_doc::{CellAddr, Document, Owner, RowKey, ShapeRef, SheetRef};
-use diacraft_formula::{Expr, parse};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_calc::{Budget, EvalCtx, EvalOptions, Locator};
+use rdrawcraft_doc::{CellAddr, Document, Owner, RowKey, ShapeRef, SheetRef};
+use rdrawcraft_formula::{Expr, parse};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
 
 /// The sheet of the shape with this `ID` on page 1.
 fn shape(doc: &Document, id: u32) -> SheetRef {
@@ -13,7 +13,7 @@ fn shape(doc: &Document, id: u32) -> SheetRef {
 }
 
 /// The reference a text is, which must be one.
-fn reference(text: &str) -> diacraft_formula::CellRef {
+fn reference(text: &str) -> rdrawcraft_formula::CellRef {
     match parse(text).ast.unwrap() {
         Expr::Ref(r) => *r,
         other => panic!("{text} is no reference: {other:?}"),

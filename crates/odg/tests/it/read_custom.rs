@@ -1,7 +1,7 @@
 //! Custom shapes read from their
 //! `draw:enhanced-geometry`, cell by cell. Each test carries the id of the vector it is from.
 
-use diacraft_doc::{CellAddr, Document, RowKey, Shape};
+use rdrawcraft_doc::{CellAddr, Document, RowKey, Shape};
 
 use crate::drawing::{Drawing, cell, close, cm, formula, num, odf, only, page, row_cell, row_type, rows};
 
@@ -12,17 +12,17 @@ fn shape(w: f64, h: f64, geometry: &str) -> String {
     )
 }
 
-fn read(shapes: &str) -> (Document, diacraft_odg::ReadReport) {
+fn read(shapes: &str) -> (Document, rdrawcraft_odg::ReadReport) {
     Drawing::a4().page(shapes).read()
 }
 
 /// A cell of a named row of a section.
-fn named<'a>(shape: &'a Shape, section: &str, row: &str, cell_name: &str) -> Option<&'a diacraft_doc::Cell> {
+fn named<'a>(shape: &'a Shape, section: &str, row: &str, cell_name: &str) -> Option<&'a rdrawcraft_doc::Cell> {
     crate::drawing::cell_at(&shape.sheet, &CellAddr::in_row(section, None, RowKey::name(row), cell_name))
 }
 
 #[test]
-fn odg_reader_defaults_a_rectangle_path_is_the_rows_of_diacraft_s_own_rectangle() {
+fn odg_reader_defaults_a_rectangle_path_is_the_rows_of_rdrawcraft_s_own_rectangle() {
     let (doc, _) = read(&shape(3.81, 2.54, r#"svg:viewBox="0 0 21600 21600" draw:enhanced-path="M 0 21600 L 21600 21600 21600 0 0 0 0 21600 Z N">"#));
     let s = only(&doc);
     assert_eq!(rows(s, 0), 5, "no row for Z: the pen is at the start");
@@ -191,7 +191,7 @@ fn odg_shapes_sets_and_their_flags() {
     ));
     let s = only(&doc);
     let flag = |geo: u32, name: &str| {
-        s.sheet.section(&diacraft_doc::SectionKey::new("Geometry", Some(geo))).and_then(|sec| sec.cells.get(name)).map(|c| num(Some(c)))
+        s.sheet.section(&rdrawcraft_doc::SectionKey::new("Geometry", Some(geo))).and_then(|sec| sec.cells.get(name)).map(|c| num(Some(c)))
     };
     assert_eq!(rows(s, 0), 3);
     assert_eq!((flag(0, "NoFill"), flag(0, "NoLine"), flag(0, "NoShow")), (None, None, None), "an open subpath of a filled set: NoFill 0");
@@ -339,7 +339,7 @@ fn odg_shapes_a_hostile_adjust_value_cannot_make_a_preset_cost_more() {
                 .iter()
                 .flat_map(|sec| sec.rows.iter())
                 .flat_map(|row| row.cells.values())
-                .all(|c| c.value.as_ref().and_then(diacraft_doc::Value::number).is_some_and(f64::is_finite));
+                .all(|c| c.value.as_ref().and_then(rdrawcraft_doc::Value::number).is_some_and(f64::is_finite));
             assert!(finite, "{name} {modifiers}");
             assert!(rows(s, 0) < 2_000, "{name} {modifiers}: {}", rows(s, 0));
         }
@@ -413,7 +413,7 @@ fn odg_shapes_every_gallery_name_reads_to_finite_rows_inside_a_few_frames() {
                 .filter(|sec| sec.name.as_str() == "Geometry")
                 .flat_map(|sec| sec.rows.iter())
                 .flat_map(|row| row.cells.values())
-                .filter_map(|c| c.value.as_ref().and_then(diacraft_doc::Value::number))
+                .filter_map(|c| c.value.as_ref().and_then(rdrawcraft_doc::Value::number))
                 .all(|v| v.is_finite() && (-1.0..=2.0).contains(&v));
             assert!(reaches, "{name} has a point far outside its frame");
         } else {
@@ -504,7 +504,7 @@ fn odg_shapes_the_moving_commands_start_a_section_and_g_swings_either_way() {
     let first = |geo: u32| row_type(s, geo, 1).unwrap_or_default();
     assert_eq!(first(0), "MoveTo");
     assert!(
-        s.sheet.section(&diacraft_doc::SectionKey::new("Geometry", Some(3))).is_some(),
+        s.sheet.section(&rdrawcraft_doc::SectionKey::new("Geometry", Some(3))).is_some(),
         "the lone M, B, V and M make four sections: {}",
         rows(s, 0)
     );
@@ -964,7 +964,7 @@ fn odg_shapes_a_handle_that_is_switched_or_mirrored_is_kept_and_makes_no_row() {
                 r#"svg:viewBox="0 0 21600 21600" draw:modifiers="1" draw:enhanced-path="M 0 0 L 1 1"><draw:handle draw:handle-position="$0 top" {attr}="true"/>"#
             ),
         ));
-        assert!(only(&doc).sheet.section(&diacraft_doc::SectionKey::new("Control", None)).is_none(), "{attr}");
+        assert!(only(&doc).sheet.section(&rdrawcraft_doc::SectionKey::new("Control", None)).is_none(), "{attr}");
         assert_eq!(report.kept("handle"), 1, "{attr}");
     }
     // The same attributes false are a row (a range is kept and not editable, R34: `read_formula_costs`).
@@ -978,7 +978,7 @@ fn odg_shapes_a_handle_that_is_switched_or_mirrored_is_kept_and_makes_no_row() {
 
 /// How many rows the named section holds.
 fn rows_of(s: &Shape, section: &str) -> usize {
-    s.sheet.section(&diacraft_doc::SectionKey::new(section, None)).map_or(0, |sec| sec.rows.len())
+    s.sheet.section(&rdrawcraft_doc::SectionKey::new(section, None)).map_or(0, |sec| sec.rows.len())
 }
 
 #[test]
@@ -991,9 +991,9 @@ fn odg_shapes_modifiers_and_equations_share_a_user_section_of_the_rows_a_section
             ))
             .bytes()
     };
-    let (doc, _) = diacraft_odg::read(&custom(319_999), &diacraft_odg::Limits::default()).unwrap();
+    let (doc, _) = rdrawcraft_odg::read(&custom(319_999), &rdrawcraft_odg::Limits::default()).unwrap();
     assert_eq!(rows_of(only(&doc), "User"), 320_000);
-    assert_eq!(diacraft_odg::read(&custom(320_000), &diacraft_odg::Limits::default()).err().map(|e| e.class()), Some("xml_too_complex"));
+    assert_eq!(rdrawcraft_odg::read(&custom(320_000), &rdrawcraft_odg::Limits::default()).err().map(|e| e.class()), Some("xml_too_complex"));
 }
 
 #[test]
@@ -1001,7 +1001,7 @@ fn odg_shapes_the_gallery_s_arc_has_a_fill_only_path_and_a_stroke_only_one() {
     let (doc, _) = read(&typed("ooxml-arc", 4.0, 4.0, ""));
     let s = only(&doc);
     let flag = |geo: u32, name: &str| {
-        s.sheet.section(&diacraft_doc::SectionKey::new("Geometry", Some(geo))).and_then(|sec| sec.cells.get(name)).map(|c| num(Some(c)))
+        s.sheet.section(&rdrawcraft_doc::SectionKey::new("Geometry", Some(geo))).and_then(|sec| sec.cells.get(name)).map(|c| num(Some(c)))
     };
     assert_eq!((flag(0, "NoLine"), flag(0, "NoFill")), (Some(1.0), None), "the area is not stroked");
     assert_eq!((flag(1, "NoFill"), flag(1, "NoLine")), (Some(1.0), None), "the outline is not filled");

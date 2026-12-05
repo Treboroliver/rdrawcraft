@@ -4,12 +4,12 @@
 //! Windows and Linux, Command on the Mac), the last word is the key. A shortcut runs its command only if the
 //! command can run now, and a key the window used is consumed so that nothing else sees it.
 
-use diacraft_engine::command_specs;
+use rdrawcraft_engine::command_specs;
 use egui::os::OperatingSystem;
 use egui::{Event, InputState, Key, KeyboardShortcut, Modifiers};
 use serde_json::{Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::commands::UI_COMMANDS;
 
 /// The shortcut a registry string names, if it names one this window knows how to press.
@@ -58,7 +58,7 @@ pub const MAC_ALSO: &[(&str, &str)] = &[("shape.delete", "Backspace"), ("view.zo
 /// others, Command+Q quits: a menu's key is taken before the window sees it). Each Mac key is in no row of those lists, or is the row's own action:
 /// - Fit to Window, **Command+0** (Command+Shift+W closes a file and its windows): Command alone, beside Command+= and Command+-, the key the sibling
 ///   craft apps give their own Fit in Window.
-/// - Flip Horizontal, **Shift+Command+H** (Command+H hides DiaCraft), and Flip Vertical, **Option+Command+J** (Command+J scrolls to the selection;
+/// - Flip Horizontal, **Shift+Command+H** (Command+H hides RDrawCraft), and Flip Vertical, **Option+Command+J** (Command+J scrolls to the selection;
 ///   Shift+Command+J is Justify): the letters of the other systems' keys, with the modifier that is free.
 /// - The Text Block Tool, **Option+Command+4** (Shift+Command+4 takes a screenshot of a part of the screen): beside the other tools' Command+1 to 9.
 /// - The Text dialog on its Font tab, **Command+T** (F11 shows the desktop): the Mac's own key to show the fonts, which the sibling craft apps give
@@ -250,7 +250,7 @@ fn page_takes(shortcut: &KeyboardShortcut) -> bool {
 
 /// The keys the page of the browser version must take, so that a press the browser would act on does nothing in the browser and runs the window's command: every key press that a command of the
 /// window has on `os` ([`WEB_ALSO`] included) that [`page_takes`] says the page takes. The browser passes them to the page (in a window of its own, in full screen with the keyboard locked, and,
-/// for all but the keys of [`BROWSER_KEPT`], in a tab), and the page calls `preventDefault()` on each (`apps/diacraft-web/src/web_page.rs`).
+/// for all but the keys of [`BROWSER_KEPT`], in a tab), and the page calls `preventDefault()` on each (`apps/rdrawcraft-web/src/web_page.rs`).
 pub fn keys_to_take(os: OperatingSystem) -> Vec<KeyboardShortcut> {
     let mut taken: Vec<KeyboardShortcut> = shortcuts_for(os, true).into_iter().map(|b| b.shortcut).filter(page_takes).collect();
     taken.dedup();
@@ -314,7 +314,7 @@ pub const WINDOW_KEYS: &[WindowKey] = &[
     key("Alt+F9", "window.snapGlue", r#"{"tab":"General"}"#, "inventory-document: Snap on or off (Alt+F9 opens the dialog)", false),
     key("Cmd+Shift+F", "arrange.order", r#"{"to":"front"}"#, "inventory-shapes: Bring to front and send to back", false),
     key("Cmd+Shift+B", "arrange.order", r#"{"to":"back"}"#, "inventory-shapes: Bring to front and send to back", false),
-    // Double and halve the connection points of the edge under the pointer, else of every edge of the shapes selected: **ours**, a DiaCraft extra beyond the reference app (owner,
+    // Double and halve the connection points of the edge under the pointer, else of every edge of the shapes selected: **ours**, a RDrawCraft extra beyond the reference app (owner,
     // 2026-11-26: "Ctrl+Alt+K", "Command+Option+K on a Mac"). They stand aside while a text box is open (`in_text_box` false), and **take their press even then**
     // (`run_shortcuts`): egui lets an extra Alt or Shift match, and Ctrl+Alt+Shift+K was Small Caps through Ctrl+Shift+K.
     key("Cmd+Alt+K", "window.connectionPointsDo", r#"{"action":"double"}"#, "ours: the owner's key for doubling connection points (CPDOUBLE)", false),
@@ -343,11 +343,11 @@ pub const ENGINE_KEYS_FOR_THE_WINDOW: &[(&str, &str, &str)] = &[
     (
         "connector.reverse_ends",
         "arrange.reverseEnds",
-        "ours: DiaCraft's extra; free in the reference's published keys, the Mac's reserved keys and the browser's kept ones",
+        "ours: RDrawCraft's extra; free in the reference's published keys, the Mac's reserved keys and the browser's kept ones",
     ),
 ];
 
-/// The commands of the window whose key the ribbon and the menus show, in the right edge of a menu row and in the tooltip: the keys that are DiaCraft's own and that no
+/// The commands of the window whose key the ribbon and the menus show, in the right edge of a menu row and in the tooltip: the keys that are RDrawCraft's own and that no
 /// document of the reference application gives (**ours**), so that nothing else tells a person the key. A key the reference publishes is in its own list.
 pub const KEY_SHOWN: &[&str] = &["arrange.reverseEnds"];
 
@@ -464,7 +464,7 @@ pub(crate) fn consume_exact(i: &mut InputState, modifiers: Modifiers, key: Key) 
     found
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Runs the command of each shortcut pressed in this frame.
     ///
     /// **Which keys are free** (L6 of the M3 review). With a question on the screen or a file being read, none: the keys are the card's.
@@ -582,7 +582,7 @@ mod tests {
     #[test]
     fn a_second_shortcut_belongs_to_a_registered_command() {
         for (id, spec) in ALSO {
-            assert!(diacraft_engine::find_command(id).is_some() || crate::commands::find_ui_command(id).is_some(), "{id}");
+            assert!(rdrawcraft_engine::find_command(id).is_some() || crate::commands::find_ui_command(id).is_some(), "{id}");
             assert!(parse(spec).is_some(), "{spec}");
         }
     }
@@ -942,7 +942,7 @@ mod tests {
             assert_eq!(keys_of(r#"{"step":"down"}"#), [KeyboardShortcut::new(ctrl_shift, Key::Comma)], "{os:?}");
         }
         for (id, spec) in MAC_ALSO {
-            assert!(diacraft_engine::find_command(id).is_some() || crate::commands::find_ui_command(id).is_some(), "{id}");
+            assert!(rdrawcraft_engine::find_command(id).is_some() || crate::commands::find_ui_command(id).is_some(), "{id}");
             assert!(parse(spec).is_some(), "{spec}");
         }
     }
@@ -951,7 +951,7 @@ mod tests {
     #[test]
     fn the_engine_keys_the_window_runs_itself_name_window_commands() {
         for (engine, window, source) in ENGINE_KEYS_FOR_THE_WINDOW {
-            let spec = diacraft_engine::find_command(engine).unwrap_or_else(|| panic!("{engine} is not an engine command"));
+            let spec = rdrawcraft_engine::find_command(engine).unwrap_or_else(|| panic!("{engine} is not an engine command"));
             assert!(spec.shortcut.is_some(), "{engine} has no key of its own");
             assert!(crate::commands::find_ui_command(window).is_some(), "{window} is not a window command");
             assert!(!source.is_empty());
@@ -1063,7 +1063,7 @@ mod tests {
             let command = crate::commands::find_ui_command(k.command)
                 .unwrap_or_else(|| panic!("{} names `{}`, which is not a window command", k.shortcut, k.command));
             let params: Value = serde_json::from_str(k.params).unwrap_or_else(|e| panic!("{}: {e}", k.shortcut));
-            let allowed = diacraft_engine::param_keys(command.params).unwrap();
+            let allowed = rdrawcraft_engine::param_keys(command.params).unwrap();
             let object = params.as_object().unwrap_or_else(|| panic!("{}: the parameters are not an object", k.shortcut));
             assert!(
                 object.keys().all(|key| allowed.contains(&key.as_str())) && (allowed.is_empty() || !object.is_empty()),

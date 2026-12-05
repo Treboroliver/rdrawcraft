@@ -6,8 +6,8 @@
 
 use std::sync::Arc;
 
-use diacraft_container::xml::El;
-use diacraft_doc::{Comment, CommentAuthor, CommentError, Comments, MAX_COMMENT_AUTHORS, MAX_COMMENTS, Passthrough};
+use rdrawcraft_container::xml::El;
+use rdrawcraft_doc::{Comment, CommentAuthor, CommentError, Comments, MAX_COMMENT_AUTHORS, MAX_COMMENTS, Passthrough};
 
 use super::CodecError;
 use super::decode::{Dec, Ours, limit};
@@ -71,8 +71,8 @@ fn refusal(dec: &Dec<'_>, e: &CommentError) -> CodecError {
     match e {
         CommentError::TooMany => limit("comments", MAX_COMMENTS),
         CommentError::TooManyAuthors => limit("comment authors", MAX_COMMENT_AUTHORS),
-        CommentError::TextTooLong => limit("bytes of text in a comment", diacraft_doc::MAX_COMMENT_TEXT_BYTES),
-        CommentError::TotalTextTooLong => limit("bytes of comment text", diacraft_doc::MAX_COMMENTS_TEXT_BYTES),
+        CommentError::TextTooLong => limit("bytes of text in a comment", rdrawcraft_doc::MAX_COMMENT_TEXT_BYTES),
+        CommentError::TotalTextTooLong => limit("bytes of comment text", rdrawcraft_doc::MAX_COMMENTS_TEXT_BYTES),
         CommentError::DuplicateId(_) => dec.bad("two comments with one number"),
         CommentError::DuplicateAuthorId(_) => dec.bad("two comment authors with one number"),
         _ => dec.bad("a list of comments that is not valid"),

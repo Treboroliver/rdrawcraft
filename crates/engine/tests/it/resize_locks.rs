@@ -4,9 +4,9 @@
 //! Numbers are paper inches on pages of the default scale. A shape's middle goes where the stretch of the joint box puts it, locked or not (the rule of `draw/scale.rs`, which
 //! a shape with `LockAspect` already follows), so the expected places are worked out from the corners the shapes had before the command.
 
-use diacraft_doc::{CellAddr, CellEdit, Document, Owner, SheetRef, Value, WriteOrigin};
-use diacraft_engine::draw::shape_corners;
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, Owner, SheetRef, Value, WriteOrigin};
+use rdrawcraft_engine::draw::shape_corners;
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value as Json, json};
 
 use crate::edit::{doc, drop_shape, id_of, num};

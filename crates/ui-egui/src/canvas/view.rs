@@ -18,7 +18,7 @@
 //!   the zoom keys to the nearest preset at least a quarter away about the window's centre ([`key_step`]);
 //!   the slider maps two straight halves that meet at 100% ([`slider_zoom`]) and its buttons follow the sequences the run
 //!   recorded ([`button_step`]).
-//! - **Still open**, and DiaCraft's own until observed: the buttons' rule between the recorded sequences, and Fit's margin and rounding
+//! - **Still open**, and RDrawCraft's own until observed: the buttons' rule between the recorded sequences, and Fit's margin and rounding
 //!   (`FIT_MARGIN`).
 
 use egui::{MouseWheelUnit, Pos2, Rect, Vec2, pos2};
@@ -201,7 +201,7 @@ const BUTTONS_125_FROM: f32 = 1.125;
 
 /// One press of the status bar's plus (`up`) or minus from `zoom` on a display of `ppp`, as a fraction, within 10% to 400%. A zoom on
 /// a recorded sequence goes to the next of that sequence, so the buttons give the run's sequences from 100% and from 117% exactly. **Any other
-/// zoom is DiaCraft's provisional rule** (the reference's is unknown): the nearest zoom that way among the sequences' own, plus taking the
+/// zoom is RDrawCraft's provisional rule** (the reference's is unknown): the nearest zoom that way among the sequences' own, plus taking the
 /// steps of the sequence from 100% (at 100% scaling, from 117%) and minus those from 100%. At an end the zoom stays; a zoom past an end steps
 /// to it.
 pub fn button_step(zoom: f64, up: bool, ppp: f32) -> f64 {
@@ -232,7 +232,7 @@ pub fn button_step(zoom: f64, up: bool, ppp: f32) -> f64 {
 /// number the arithmetic would lose precision at.
 const MAX_CENTER: f64 = 100_000.0;
 
-/// Empty room left round a page by Fit, in points: DiaCraft's own until the reference application's margin is measured.
+/// Empty room left round a page by Fit, in points: RDrawCraft's own until the reference application's margin is measured.
 const FIT_MARGIN: f64 = 28.0;
 
 /// What a page is zoomed to and where it is looked at.
@@ -662,12 +662,12 @@ mod tests {
         assert_eq!(View::fit_page(area(), (1.0e9, 1.0e9)).zoom, MIN_ZOOM);
     }
 
-    /// The reference application's fits in drawing areas of known size (device pixels), beside DiaCraft's with its 28-point margin. They
-    /// are **not matched**: the reference's margin and rounding are unknown, and DiaCraft's differ by 0.03% to 3.49%. The test pins DiaCraft's numbers so
+    /// The reference application's fits in drawing areas of known size (device pixels), beside RDrawCraft's with its 28-point margin. They
+    /// are **not matched**: the reference's margin and rounding are unknown, and RDrawCraft's differ by 0.03% to 3.49%. The test pins RDrawCraft's numbers so
     /// that the gap is reported, and that every fit is centred across.
     #[test]
     fn fit_beside_the_reference_applications_measured_fits() {
-        /// A display scale, the drawing area in device px, the page, Page width or not, the reference's zoom % and DiaCraft's.
+        /// A display scale, the drawing area in device px, the page, Page width or not, the reference's zoom % and RDrawCraft's.
         type Row = (f32, (f32, f32), (f64, f64), bool, f64, f64);
         let rows: [Row; 8] = [
             (1.25, (1549.0, 713.0), (8.5, 11.0), false, 50.0, 48.7121),

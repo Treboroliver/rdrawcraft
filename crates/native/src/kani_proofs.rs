@@ -6,8 +6,8 @@
 //! search of the text, and CBMC unrolls each of those loops inside the others to the bound: a harness of ten symbolic bytes, and one of a `blob` attribute of symbolic
 //! blanks, quote and digits, did not finish in 300 s. The unit tests of `decoded.rs` hold it to what a tree names.
 
-use diacraft_sheetxml::model::cost::TREE_ITEM_BYTES;
-use diacraft_sheetxml::model::{OPEN_DOCUMENT_FREE_ITEMS, OPEN_PART_BYTES, OPEN_TREE_ITEMS, SECTION_STREAM_BYTES, save_child_items, save_tree_items};
+use rdrawcraft_sheetxml::model::cost::TREE_ITEM_BYTES;
+use rdrawcraft_sheetxml::model::{OPEN_DOCUMENT_FREE_ITEMS, OPEN_PART_BYTES, OPEN_TREE_ITEMS, SECTION_STREAM_BYTES, save_child_items, save_tree_items};
 
 use crate::limits::{directory_bytes, pools};
 use crate::{Limits, MAX_MEMORY, NativeError};
@@ -85,7 +85,7 @@ fn read_of_an_empty_file(max_memory: u64) -> (u64, Option<(crate::limits::Pools,
 
 /// What the pools want at the default limits: a tree of an open, a part's bytes twice, the blobs and the model.
 fn wanted() -> u64 {
-    let open = diacraft_sheetxml::model::Budget::for_open(&Limits::default().container);
+    let open = rdrawcraft_sheetxml::model::Budget::for_open(&Limits::default().container);
     OPEN_TREE_ITEMS * TREE_ITEM_BYTES + 2 * OPEN_PART_BYTES + open.blob_bytes + open.bytes
 }
 
@@ -106,7 +106,7 @@ fn a_read_with_nothing_beside_the_file_is_refused_and_one_with_room_for_its_pool
         assert!(Limits { max_memory, ..Limits::default() }.read_peak(&[]).is_err());
         kani::cover!(max_memory == first, "no byte beside the file");
     } else if max_memory - first >= whole() {
-        let open = diacraft_sheetxml::model::Budget::for_open(&Limits::default().container);
+        let open = rdrawcraft_sheetxml::model::Budget::for_open(&Limits::default().container);
         let Some((p, held)) = read else { panic!("refused with room for every pool") };
         assert!((p.tree_items, p.part_bytes, p.blob_bytes, p.model_bytes) == (OPEN_TREE_ITEMS, OPEN_PART_BYTES, open.blob_bytes, open.bytes));
         assert!(held <= max_memory);
@@ -124,7 +124,7 @@ fn a_read_short_of_memory_holds_no_more_than_it_was_given(room: u64) {
     let bytes: [u8; 0] = [];
     let first = directory_bytes(&bytes, &Limits::default().container);
     let (_, read) = read_of_an_empty_file(first + room);
-    let open = diacraft_sheetxml::model::Budget::for_open(&Limits::default().container);
+    let open = rdrawcraft_sheetxml::model::Budget::for_open(&Limits::default().container);
     let Some((p, held)) = read else { panic!("refused with room beside the file") };
     assert!(held <= first + room);
     assert!(p.tree_items <= OPEN_TREE_ITEMS && p.part_bytes <= OPEN_PART_BYTES && p.blob_bytes <= open.blob_bytes && p.model_bytes <= open.bytes);

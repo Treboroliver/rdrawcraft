@@ -276,9 +276,9 @@ mod tests {
 
     #[test]
     fn what_this_writer_makes_is_read_by_the_projects_container_reader() {
-        let limits = diacraft_container::Limits::default();
+        let limits = rdrawcraft_container::Limits::default();
         let bytes = sample().honest();
-        let read = diacraft_container::zip::Archive::read(&bytes, &limits).map(|a| a.entries().len());
+        let read = rdrawcraft_container::zip::Archive::read(&bytes, &limits).map(|a| a.entries().len());
         assert_eq!(read, Ok(3));
         // A lie the reader can see is refused in its words: a size, a checksum, a name that differs from the local header's.
         let archive = sample();
@@ -286,8 +286,8 @@ mod tests {
             let mut raws = raws_of(&archive);
             change(&mut raws);
             let bytes = write_raw(&raws, &Tail::default());
-            let mut zip = diacraft_container::zip::Archive::read(&bytes, &limits).ok()?;
-            let mut work = diacraft_container::Work::default();
+            let mut zip = rdrawcraft_container::zip::Archive::read(&bytes, &limits).ok()?;
+            let mut work = rdrawcraft_container::Work::default();
             (0..3).try_for_each(|i| zip.inflate(i, &mut work).map(drop)).err().map(|e| e.class())
         };
         assert_eq!(refused(&|_| {}), None);

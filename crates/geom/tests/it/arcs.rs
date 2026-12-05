@@ -1,12 +1,12 @@
 //! `ArcTo`.
 
-use diacraft_geom::kurbo::{ParamCurve, PathSeg, Point};
-use diacraft_geom::{ArcFallback, WarningKind, circular_arc};
+use rdrawcraft_geom::kurbo::{ParamCurve, PathSeg, Point};
+use rdrawcraft_geom::{ArcFallback, WarningKind, circular_arc};
 
 use crate::{CURVE_EPS, EPS, arc_to, assert_near, assert_pt, build_plain, extents, ln, mv, passes_through, segments, size, vertices, y_at_x};
 
 /// The arc of `ArcTo` (x, y) with bow `a` from (px, py).
-fn arc(px: f64, py: f64, x: f64, y: f64, bow: f64) -> diacraft_geom::CircularArc {
+fn arc(px: f64, py: f64, x: f64, y: f64, bow: f64) -> rdrawcraft_geom::CircularArc {
     circular_arc(Point::new(px, py), Point::new(x, y), bow, size(1.0, 1.0)).unwrap()
 }
 

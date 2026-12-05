@@ -1,14 +1,14 @@
 //! Findings 5 and 6: **no file is written that an open refuses.** The save's pre-flight ([`encode_for_save`]) makes the check an open will
 //! make, with the limits and the budget it will have, before anything is written: two pages of 50,000 shapes were written by the encoder and refused by the
 //! budget of the open, and a model of a namespace of 300 KB on a thousand kept elements was 0.9 MB of input and a part of 295 MiB.
-use diacraft_container::Limits;
-use diacraft_container::xml::{El, Node, parse_with, to_bytes};
-use diacraft_doc::{Document, Passthrough, Placed, RawAttrs, RawElement, RawNode, Shape, ShapeList};
-use diacraft_sheetxml::model::{
+use rdrawcraft_container::Limits;
+use rdrawcraft_container::xml::{El, Node, parse_with, to_bytes};
+use rdrawcraft_doc::{Document, Passthrough, Placed, RawAttrs, RawElement, RawNode, Shape, ShapeList};
+use rdrawcraft_sheetxml::model::{
     Budget, CodecError, DecodeNote, MemBlobs, OPEN_ITEMS, URN, check_decodes, decode, decode_page, encode, encode_for_save, open_limits, preflight,
     written_len,
 };
-use diacraft_testkit::model::{ModelSize, any_document};
+use rdrawcraft_testkit::model::{ModelSize, any_document};
 use proptest::prelude::*;
 use std::sync::Arc;
 
@@ -63,7 +63,7 @@ proptest! {
 
 /// A shape of the kind a drawing has, as the codec writes it: eight cells, two with formulas, a text and a path of five rows of two cells.
 pub(super) fn typical_shape_xml(id: u32) -> String {
-    let d = "diacraft";
+    let d = "rdrawcraft";
     let cells = format!(
         "<{d}:Cell N=\"PinX\" V=\"{}\"/><{d}:Cell N=\"PinY\" V=\"{}\"/><{d}:Cell N=\"Width\" V=\"1\"/><{d}:Cell N=\"Height\" V=\"0.75\"/><{d}:Cell N=\"LocPinX\" V=\"0.5\" F=\"Width*0.5\"/><{d}:Cell N=\"LocPinY\" V=\"0.375\" F=\"Height*0.5\"/><{d}:Cell N=\"Angle\" V=\"0\"/>",
         id % 100,
@@ -191,7 +191,7 @@ fn a_save_that_passes_is_a_package_an_open_reads() {
 
 /// Every part of a drawing as a save a part at a time makes it, written as a package would hold it, and what an open that asks for a part at a time makes of them.
 fn saved_and_opened(doc: &Document, limits: &Limits) -> Result<(Document, u64), CodecError> {
-    use diacraft_sheetxml::model::{PartRole, PartSource, decode_from, save_parts};
+    use rdrawcraft_sheetxml::model::{PartRole, PartSource, decode_from, save_parts};
     struct Bytes<'a> {
         pages: &'a [Vec<u8>],
         limits: &'a Limits,
@@ -250,10 +250,10 @@ fn a_drawing_of_more_shapes_than_a_pool_can_hold_unshared_is_refused_at_save_in_
         doc.pages.push(Arc::new(copy));
     }
     // The copies share the first page's shapes (the one allocation), which is what held once means: the model is the 40,000.
-    let held = diacraft_sheetxml::model::held_bytes(&doc);
+    let held = rdrawcraft_sheetxml::model::held_bytes(&doc);
     assert!(held > most, "40,000 shapes: {held} against {most}");
     let mut handed = 0usize;
-    let out = diacraft_sheetxml::model::save_parts(&doc, &mut MemBlobs::new(), &limits, &mut |_| {
+    let out = rdrawcraft_sheetxml::model::save_parts(&doc, &mut MemBlobs::new(), &limits, &mut |_| {
         handed += 1;
         Ok(())
     });
@@ -285,7 +285,7 @@ fn shape_with_namespace_on_many_elements(n: usize, uri_bytes: usize) -> Document
     let mut shape = Shape::new(1);
     shape.ext.make_mut().native.kept = Passthrough::from_nodes(kept);
     let mut doc = Document::empty();
-    let mut page = diacraft_doc::Page::new(1, "P");
+    let mut page = rdrawcraft_doc::Page::new(1, "P");
     page.shapes = ShapeList::from_vec(vec![Arc::new(shape)]);
     doc.pages.push(Arc::new(page));
     doc
@@ -368,15 +368,15 @@ fn a_package_past_the_most_bytes_the_most_parts_or_the_most_items_in_a_part_is_r
 fn the_blobs_are_part_of_the_package_the_save_counts() {
     let mut blobs = MemBlobs::new();
     let mut shape = Shape::new(1);
-    shape.foreign = Some(Arc::new(diacraft_doc::ForeignData {
-        picture: Some(Arc::new(diacraft_doc::Media {
+    shape.foreign = Some(Arc::new(rdrawcraft_doc::ForeignData {
+        picture: Some(Arc::new(rdrawcraft_doc::Media {
             part: Arc::from("p"),
             content_type: Arc::from("image/png"),
             bytes: Arc::from(vec![7u8; 100_000]),
         })),
-        ..diacraft_doc::ForeignData::default()
+        ..rdrawcraft_doc::ForeignData::default()
     }));
-    let mut page = diacraft_doc::Page::new(1, "P");
+    let mut page = rdrawcraft_doc::Page::new(1, "P");
     page.shapes = ShapeList::from_vec(vec![Arc::new(shape)]);
     let mut doc = Document::empty();
     doc.pages.push(Arc::new(page));
@@ -429,7 +429,7 @@ fn a_decode_that_keeps_nothing_still_refuses_a_part_that_is_not_the_one_the_list
 fn plain_drawing(pages: u32, shapes: u32) -> Document {
     let mut doc = Document::empty();
     for id in 1..=pages {
-        let mut page = diacraft_doc::Page::new(id, "P");
+        let mut page = rdrawcraft_doc::Page::new(id, "P");
         page.shapes = ShapeList::from_vec((1..=shapes).map(|s| Arc::new(Shape::new(s))).collect());
         doc.pages.push(Arc::new(page));
     }
@@ -442,15 +442,15 @@ fn a_drawing_that_spends_the_pool_of_the_models_bytes_before_the_items_is_refuse
     // A page is a stream, so that its items are not what is spent first.
     let limits = open_limits();
     let two = plain_drawing(2, 800_000);
-    let saved = diacraft_sheetxml::model::save_parts_bytes(&two, &mut MemBlobs::new(), &limits, &mut |_| Ok(()));
+    let saved = rdrawcraft_sheetxml::model::save_parts_bytes(&two, &mut MemBlobs::new(), &limits, &mut |_| Ok(()));
     assert!(saved.is_ok(), "two pages: {:?}", saved.err());
     let three = plain_drawing(4, 800_000);
-    let out = diacraft_sheetxml::model::save_parts_bytes(&three, &mut MemBlobs::new(), &limits, &mut |_| Ok(()));
+    let out = rdrawcraft_sheetxml::model::save_parts_bytes(&three, &mut MemBlobs::new(), &limits, &mut |_| Ok(()));
     assert!(matches!(&out, Err(CodecError::Limit { what: "bytes of the model in memory", .. })), "four pages: {:?}", out.err());
 }
 
 #[test]
-#[ignore = "a measurement, by hand: `cargo test -p diacraft-sheetxml --test it model_save::capacity -- --ignored --nocapture`"]
+#[ignore = "a measurement, by hand: `cargo test -p rdrawcraft-sheetxml --test it model_save::capacity -- --ignored --nocapture`"]
 fn capacity_in_typical_shapes() {
     // What one shape of the kind a drawing has costs the open: its items, and the model the budget is charged for it.
     let one = drawing(1, 1_000);
@@ -459,7 +459,7 @@ fn capacity_in_typical_shapes() {
     let pages: Vec<&El> = e.pages.iter().map(|(_, p)| p).collect();
     let mut budget = Budget::for_open(&open_limits());
     decode(&e.document, &pages, &[], &blobs, &mut budget, &mut Vec::new()).unwrap();
-    let (items, bytes) = ((OPEN_ITEMS - budget.items) / 1_000, (diacraft_sheetxml::model::OPEN_MODEL_BYTES - budget.bytes) / 1_000);
+    let (items, bytes) = ((OPEN_ITEMS - budget.items) / 1_000, (rdrawcraft_sheetxml::model::OPEN_MODEL_BYTES - budget.bytes) / 1_000);
     println!("CAPACITY a typical shape costs {items} items and {bytes} bytes of model; the pools are {OPEN_ITEMS} items and 960 MiB");
     // The most that one page of them can be saved: the bisection of the pre-flight.
     let (mut low, mut high) = (1_000u32, 60_000u32);
@@ -504,14 +504,14 @@ fn poison() -> Passthrough {
     Passthrough::from_nodes(vec![Placed { after: 0, node }])
 }
 
-fn page_of_shapes(id: u32, shapes: u32) -> Arc<diacraft_doc::Page> {
-    let mut page = diacraft_doc::Page::new(id, "P");
+fn page_of_shapes(id: u32, shapes: u32) -> Arc<rdrawcraft_doc::Page> {
+    let mut page = rdrawcraft_doc::Page::new(id, "P");
     page.shapes = ShapeList::from_vec((1..=shapes).map(|s| Arc::new(Shape::new(s))).collect());
     Arc::new(page)
 }
 
-fn poisoned_page(id: u32) -> Arc<diacraft_doc::Page> {
-    let mut page = diacraft_doc::Page::new(id, "poison");
+fn poisoned_page(id: u32) -> Arc<rdrawcraft_doc::Page> {
+    let mut page = rdrawcraft_doc::Page::new(id, "poison");
     page.ext.make_mut().native.kept = poison();
     Arc::new(page)
 }
@@ -570,7 +570,7 @@ fn a_save_refuses_at_the_document_part_when_that_alone_passes_the_items() {
 #[test]
 fn a_save_refuses_at_the_first_master_that_passes_the_items_and_makes_none_after_it() {
     let master = |id: u32, shapes: u32| {
-        let mut m = diacraft_doc::Master { id, ..diacraft_doc::Master::default() };
+        let mut m = rdrawcraft_doc::Master { id, ..rdrawcraft_doc::Master::default() };
         m.shapes = ShapeList::from_vec((1..=shapes).map(|s| Arc::new(Shape::new(s))).collect());
         Arc::new(m)
     };
@@ -583,7 +583,7 @@ fn a_save_refuses_at_the_first_master_that_passes_the_items_and_makes_none_after
     let mut doc = Document::empty();
     doc.pages.push(page_of_shapes(1, 10));
     doc.masters.push(master(1, 20));
-    let mut bad = diacraft_doc::Master { id: 2, ..diacraft_doc::Master::default() };
+    let mut bad = rdrawcraft_doc::Master { id: 2, ..rdrawcraft_doc::Master::default() };
     bad.ext.make_mut().native.kept = poison();
     doc.masters.push(Arc::new(bad));
     let at = |items: u64| encode_for_save(&doc, &mut MemBlobs::new(), &limits_of_items(items)).err();
@@ -603,13 +603,13 @@ fn an_element_of_the_model_that_declares_more_prefixes_than_an_open_takes_is_ref
             after: 0,
             node: RawNode::Element(RawElement { name: Arc::from("p0000:x"), attrs: attrs(k), children: Vec::new() }),
         }]);
-        let mut page = diacraft_doc::Page::new(1, "P");
+        let mut page = rdrawcraft_doc::Page::new(1, "P");
         page.shapes = ShapeList::from_vec(vec![Arc::new(shape)]);
         let mut doc = Document::empty();
         doc.pages.push(Arc::new(page));
         doc
     };
-    let most = diacraft_sheetxml::ns::MAX_PREFIXES_PER_ELEMENT;
+    let most = rdrawcraft_sheetxml::ns::MAX_PREFIXES_PER_ELEMENT;
     assert!(encode_for_save(&doc_with(most), &mut MemBlobs::new(), &open_limits()).is_ok(), "the most an element may declare");
     let out = encode_for_save(&doc_with(most + 1), &mut MemBlobs::new(), &open_limits());
     assert!(matches!(&out, Err(CodecError::Limit { what: "namespace prefixes declared by one element", .. })), "{:?}", out.err());
@@ -619,13 +619,13 @@ fn an_element_of_the_model_that_declares_more_prefixes_than_an_open_takes_is_ref
 fn a_model_past_the_caps_of_the_model_is_refused_before_anything_of_it_is_encoded() {
     // A place of 4,097 cells is past the model's cap of 4,096, as a model built in memory may be. The check is the first thing the save does: a drawing whose
     // second page the encoder would refuse for itself is refused for the first's cells, so the check was made before the parts were.
-    let mut sheet = diacraft_doc::Sheet::default();
+    let mut sheet = rdrawcraft_doc::Sheet::default();
     for i in 0..4_097 {
-        sheet.cells.insert(diacraft_doc::CellName::new(&format!("c{i}")), diacraft_doc::Cell::default());
+        sheet.cells.insert(rdrawcraft_doc::CellName::new(&format!("c{i}")), rdrawcraft_doc::Cell::default());
     }
     let mut shape = Shape::new(1);
     shape.sheet = Arc::new(sheet);
-    let mut first = diacraft_doc::Page::new(1, "P");
+    let mut first = rdrawcraft_doc::Page::new(1, "P");
     first.shapes = ShapeList::from_vec(vec![Arc::new(shape)]);
     let mut doc = Document::empty();
     doc.pages.push(Arc::new(first));

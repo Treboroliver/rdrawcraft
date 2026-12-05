@@ -6,7 +6,7 @@
 //! content type. A model whose comments were all taken away writes the part with empty lists, as a file with no comment in it holds one. The model writer's (`held.rs`) and a new
 //! drawing's (the skeleton, patched like a file) come to the same part.
 
-use diacraft_opc::name::{fold, resolve};
+use rdrawcraft_opc::name::{fold, resolve};
 
 use super::held::CT_COMMENTS;
 use super::parts::{folder_of, relative_target};

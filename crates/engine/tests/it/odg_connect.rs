@@ -62,14 +62,14 @@ fn connector_add_between_two_new_shapes_saves_as_a_glued_draw_connector_and_save
     assert!(glued.iter().all(|(_, to)| to.starts_with("Rectangle.")) && glued[0].1 != glued[1].1, "{glued:?}");
     assert!(glued.iter().any(|(from, _)| from.starts_with("Begin")) && glued.iter().any(|(from, _)| from.starts_with("End")), "{glued:?}");
     assert_reopens_as_saved(&dir, &mut s, "a.odg", 0);
-    // The arrowhead at its end is written: the connector's style names DiaCraft's marker for the number the connector resolves to, `styles.xml`
+    // The arrowhead at its end is written: the connector's style names RDrawCraft's marker for the number the connector resolves to, `styles.xml`
     // holds the marker, and nothing is said of a line end. Read back, the connector has the end.
     assert!(!saved["warnings"].as_array().unwrap().iter().any(|w| w.as_str().is_some_and(|w| w.contains("a line end"))), "{saved}");
     let file = dir.read("a.odg");
     let content = content_of(&file);
-    assert!(content.contains("draw:marker-end=\"DiaCraft_20_end_20_4\"") && content.contains("draw:marker-end-width="), "{content}");
+    assert!(content.contains("draw:marker-end=\"RDrawCraft_20_end_20_4\"") && content.contains("draw:marker-end-width="), "{content}");
     assert!(!content.contains("draw:marker-start"), "no begin: {content}");
-    assert!(crate::odg_build::part_of(&file, "styles.xml").contains("<draw:marker draw:name=\"DiaCraft_20_end_20_4\""), "the marker is held");
+    assert!(crate::odg_build::part_of(&file, "styles.xml").contains("<draw:marker draw:name=\"RDrawCraft_20_end_20_4\""), "the marker is held");
     let shape = read.pages.get(0).unwrap().shapes.iter().find(|x| x.sheet.cell("BeginX").is_some()).unwrap();
     assert_eq!(shape.sheet.cell("EndArrow").and_then(|c| c.value.as_ref()?.number()), Some(4.0));
     assert_saves_again_as_no_edit(&dir, &mut s, "a.odg");
@@ -128,7 +128,7 @@ fn duplicating_a_read_shape_with_extras_saves_with_a_note_and_without_them_and_c
     let mut s = open_drawing(&dir, &Drawing::new().page(&extra));
     let original = s.document().unwrap().pages.get(0).unwrap().shapes.get(0).unwrap().clone();
     // What the reader keeps of the shape's own markup is in the `odf` slot, not in the VSDX `raw` and `passthrough`.
-    let kept = |shape: &diacraft_doc::Shape| shape.ext.get().map(|d| d.odf.kept.clone()).unwrap_or_default();
+    let kept = |shape: &rdrawcraft_doc::Shape| shape.ext.get().map(|d| d.odf.kept.clone()).unwrap_or_default();
     assert_eq!(kept(&original).raw.get("ext:note"), Some("kept"), "the reader keeps the attribute of the file's own");
     assert!(kept(&original).kept.iter().count() >= 2, "and the child element");
     run(&mut s, "shape.duplicate", json!({ "ids": [original.id] }));

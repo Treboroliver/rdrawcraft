@@ -1,12 +1,12 @@
 //! What the retext costs when many paragraphs are put beside one large paragraph (the security finding on `text.rs`: the paragraphs beside a new one
 //! were tokenized again for each one added, so n added paragraphs beside a paragraph of 1 MB of runs cost n times the megabyte, and nothing charged it).
-//! The bytes of content the retext tokenizes are counted ([`diacraft_odg::WriteWork::tokenized_bytes`], charged before the tokens are made, and to the bytes a
+//! The bytes of content the retext tokenizes are counted ([`rdrawcraft_odg::WriteWork::tokenized_bytes`], charged before the tokens are made, and to the bytes a
 //! save may scan), and each scenario runs at n and 4n: the count must grow with the distinct paragraphs, and never with the edits times their neighbours.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Text, TextPart};
-use diacraft_odg::{OriginalPackage, WriteOptions, WriteWork, write_counted};
+use rdrawcraft_doc::{Text, TextPart};
+use rdrawcraft_odg::{OriginalPackage, WriteOptions, WriteWork, write_counted};
 
 use crate::drawing::Drawing;
 use crate::write_core::{Open, open, open_bytes, shape_mut};
@@ -237,9 +237,9 @@ fn long_text(length: usize) -> WriteWork {
     shape_mut(&mut o.doc, 0, id).text = Some(Arc::new(Text { parts, ..Default::default() }));
     {
         let sheet = Arc::make_mut(&mut shape_mut(&mut o.doc, 0, id).sheet);
-        let mut section = diacraft_doc::Section::new("Character", None);
-        let mut row = diacraft_doc::Row { ix: Some(1), ..diacraft_doc::Row::default() };
-        row.cells.insert(diacraft_doc::CellName::new("Style"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_number(1.0).unwrap()));
+        let mut section = rdrawcraft_doc::Section::new("Character", None);
+        let mut row = rdrawcraft_doc::Row { ix: Some(1), ..rdrawcraft_doc::Row::default() };
+        row.cells.insert(rdrawcraft_doc::CellName::new("Style"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_number(1.0).unwrap()));
         section.rows.push(Arc::new(row));
         sheet.sections.push(Arc::new(section));
     }
@@ -266,7 +266,7 @@ fn many_connectors_with_ends(n: usize) -> WriteWork {
         for (cell, v) in [("BeginArrow", kinds[k % 9]), ("BeginArrowSize", (k % 6) as f64), ("EndArrow", kinds[(k + 4) % 9]), ("EndArrowSize", 2.0)] {
             Arc::make_mut(&mut c.sheet)
                 .cells
-                .insert(diacraft_doc::CellName::new(cell), diacraft_doc::Cell::constant(diacraft_doc::Value::from_number(v).unwrap()));
+                .insert(rdrawcraft_doc::CellName::new(cell), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_number(v).unwrap()));
         }
         crate::write_new::push_shape(&mut o.doc, c);
     }
@@ -301,7 +301,7 @@ fn file_with_markers(m: usize) -> WriteWork {
     for (cell, v) in [("EndArrow", 4.0), ("EndArrowSize", 2.0)] {
         Arc::make_mut(&mut c.sheet)
             .cells
-            .insert(diacraft_doc::CellName::new(cell), diacraft_doc::Cell::constant(diacraft_doc::Value::from_number(v).unwrap()));
+            .insert(rdrawcraft_doc::CellName::new(cell), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_number(v).unwrap()));
     }
     crate::write_new::push_shape(&mut o.doc, c);
     let mut work = WriteWork::default();
@@ -346,7 +346,7 @@ fn runs_edited(n: usize) -> WriteWork {
     let row = section.rows.iter_mut().find(|r| r.ix == Some(1)).expect("row 1");
     Arc::make_mut(row)
         .cells
-        .insert(diacraft_doc::CellName::new("Size"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_number(20.0 / 72.0).expect("a number")));
+        .insert(rdrawcraft_doc::CellName::new("Size"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_number(20.0 / 72.0).expect("a number")));
     counted(&o)
 }
 

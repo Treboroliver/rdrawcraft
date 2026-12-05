@@ -1,6 +1,6 @@
 //! Radial and circular layouts.
 
-use diacraft_layout::{Style, layout};
+use rdrawcraft_layout::{Style, layout};
 
 use crate::support::{graph, near, node, overlapping, row, settings};
 

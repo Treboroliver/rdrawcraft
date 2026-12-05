@@ -3,24 +3,24 @@
 //!
 //! An object frame of a drawing that came from an `.odg` is a shape that shows its replacement picture and keeps the frame's `draw:object-ole` element and the object's file (an entry of the
 //! package, held as a part of the model) beside it. Saved as a VSDX type, a frame that R25 calls *carried back* is written as a real embedding: `embeddings/oleObjectN.bin`, its relationship
-//! part with the one `image` row to the picture, a page relationship of the type `oleObject`, and a shape whose `ForeignData` says `Object`. Any other frame rides in DiaCraft's
+//! part with the one `image` row to the picture, a page relationship of the type `oleObject`, and a shape whose `ForeignData` says `Object`. Any other frame rides in RDrawCraft's
 //! solution part. **Every file here is written by the real writers and read back by the real reader**; the models are built by hand the way the `.odg` reader builds them.
 //!
 //! **Three writers meet an object frame**, and each test that is about the file runs every one: the writer of a drawing that was never saved (`Skeleton`: the skeleton, patched), the model
 //! writer (`Model`: a drawing that holds a package, written from the model alone) and the save into a file (`Splice`). Each makes the part of the page the frame is on, so each makes the rows
 //! its shapes name (`write/page_rows.rs`).
 //!
-//! The crafted inputs the task names are here, each counted in the units the writer's loops walk (`diacraft_vsdx::work`) with a bound near the measured value, and timed beside a yardstick of
+//! The crafted inputs the task names are here, each counted in the units the writer's loops walk (`rdrawcraft_vsdx::work`) with a bound near the measured value, and timed beside a yardstick of
 //! plain content in an `#[ignore]` test: an object whose replacement picture is missing, an object whose file is a directory of entries, two frames naming one object, an object one byte over the
 //! part cap, and 10,000 small objects.
 
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
-use diacraft_doc::{CellAddr, Document, Format, Kept, Media, Part, PartRole, Passthrough, RawAttrs, RawElement, RawNode, Shape, ShapeType, Value};
-use diacraft_opc::name::fold;
-use diacraft_testkit::package::{OD, PageSpec, VsdxBuilder, cell, shape};
-use diacraft_vsdx::{OriginalBytes, WriteOptions, Written, write_with};
+use rdrawcraft_doc::{CellAddr, Document, Format, Kept, Media, Part, PartRole, Passthrough, RawAttrs, RawElement, RawNode, Shape, ShapeType, Value};
+use rdrawcraft_opc::name::fold;
+use rdrawcraft_testkit::package::{OD, PageSpec, VsdxBuilder, cell, shape};
+use rdrawcraft_vsdx::{OriginalBytes, WriteOptions, Written, write_with};
 
 use crate::model_writer::{CT_OLE, NOW, package};
 use crate::read_ok;
@@ -80,10 +80,10 @@ fn object_element(href: &str, class: Option<&str>) -> RawNode {
 
 /// An object frame of 4 cm by 2 cm: a `Foreign` shape that shows `picture` and keeps `object` as the frame's own element, with the automatic style name `gr1`.
 fn frame(id: u32, object: RawNode, picture: Option<&Arc<Media>>) -> Shape {
-    let foreign = diacraft_doc::ForeignData {
+    let foreign = rdrawcraft_doc::ForeignData {
         attrs: if picture.is_some() { RawAttrs::from_pairs([("ForeignType", "Bitmap")]) } else { RawAttrs::new() },
         picture: picture.cloned(),
-        ..diacraft_doc::ForeignData::default()
+        ..rdrawcraft_doc::ForeignData::default()
     };
     let mut shape = Shape { id, kind: ShapeType::Foreign, foreign: Some(Arc::new(foreign)), ..Shape::default() };
     let sheet = Arc::make_mut(&mut shape.sheet);
@@ -98,7 +98,7 @@ fn frame(id: u32, object: RawNode, picture: Option<&Arc<Media>>) -> Shape {
         ("ImgWidth", "1.5748031496062993"),
         ("ImgHeight", "0.7874015748031497"),
     ] {
-        sheet.set_cell(&CellAddr::direct(name), diacraft_doc::Cell::constant(Value::from_text(value))).unwrap();
+        sheet.set_cell(&CellAddr::direct(name), rdrawcraft_doc::Cell::constant(Value::from_text(value))).unwrap();
     }
     let slot = shape.ext.make_mut();
     slot.odf.style_name = Some(Arc::from("gr1"));
@@ -157,7 +157,7 @@ fn options() -> WriteOptions {
     WriteOptions { now: Some(NOW), ..WriteOptions::default() }
 }
 
-fn try_save(path: Path, doc: &Document, original: &[u8], opts: &WriteOptions) -> Result<Written, diacraft_vsdx::WriteError> {
+fn try_save(path: Path, doc: &Document, original: &[u8], opts: &WriteOptions) -> Result<Written, rdrawcraft_vsdx::WriteError> {
     match path {
         Path::Skeleton | Path::Model => write_with(doc, None, opts),
         Path::Splice => write_with(doc, Some(&OriginalBytes { bytes: original, baseline: None }), opts),
@@ -196,7 +196,7 @@ fn rows(bytes: &[u8], source: &str) -> Vec<(String, String, Option<String>)> {
 }
 
 /// The page the frames are on, read back.
-fn page_of(doc: &Document) -> &diacraft_doc::Page {
+fn page_of(doc: &Document) -> &rdrawcraft_doc::Page {
     doc.pages.iter().find(|p| &*p.name == PAGE_NAME).unwrap_or_else(|| panic!("no page named {PAGE_NAME}"))
 }
 
@@ -277,7 +277,7 @@ fn an_object_frame_is_written_as_an_embedding_with_its_picture_on_the_object_par
             ]),
             "{case}: the attributes, in the order every object shape of the sample files hold them"
         );
-        // The object comes back as the part the file holds, with its own relationship: no object file rides as a part of DiaCraft's own.
+        // The object comes back as the part the file holds, with its own relationship: no object file rides as a part of RDrawCraft's own.
         assert!(
             back.parts.iter().any(|p| p.format == Format::Vsdx && &*p.name == "/visio/embeddings/oleObject1.bin" && p.role == PartRole::Embedding),
             "{case}"
@@ -296,7 +296,7 @@ fn a_default_for_bin_of_another_type_is_kept_and_the_object_part_gets_an_overrid
     let original = VsdxBuilder::new()
         .page(PageSpec::new(1, "One").shapes(&shape(1, &cell("PinX", "1"))))
         .with(
-            diacraft_testkit::package::Pkg::new()
+            rdrawcraft_testkit::package::Pkg::new()
                 .default_type("bin", "application/octet-stream")
                 .part_without_override("/visio/other.bin", [1u8, 2, 3]),
         )
@@ -332,7 +332,7 @@ fn a_default_for_bin_of_another_type_is_kept_and_the_object_part_gets_an_overrid
 /// N is the lowest number above every `oleObject` part in use.
 #[test]
 fn the_number_is_the_lowest_above_every_object_part_in_use() {
-    let pkg = diacraft_testkit::package::Pkg::new()
+    let pkg = rdrawcraft_testkit::package::Pkg::new()
         .part("/visio/embeddings/oleObject1.bin", CT_OLE, [1u8])
         .part("/visio/embeddings/OLEOBJECT3.bin", CT_OLE, [3u8])
         .rel("/visio/pages/page1.xml", "rId1", &ole_rel(), "../embeddings/oleObject1.bin")
@@ -429,10 +429,10 @@ fn odf_parts_of(doc: &Document) -> Vec<OdfPart> {
     out
 }
 
-/// The parts of DiaCraft's own in a file: `/diacraft/...`.
+/// The parts of RDrawCraft's own in a file: `/rdrawcraft/...`.
 fn blob_parts(bytes: &[u8]) -> Vec<String> {
     let pkg = package(bytes);
-    let mut names: Vec<String> = pkg.parts().filter(|n| n.starts_with("/diacraft/")).map(str::to_owned).collect();
+    let mut names: Vec<String> = pkg.parts().filter(|n| n.starts_with("/rdrawcraft/")).map(str::to_owned).collect();
     names.sort();
     names
 }
@@ -444,7 +444,7 @@ fn embedding_of(doc: &Document, id: u32) -> Option<Vec<u8>> {
     let rel = page.shapes.iter().find(|s| s.id == id)?.foreign.as_ref()?.rel_id.clone()?;
     let held = doc.vsdx.as_ref()?;
     let row = held.rels.iter().find(|r| &*r.source == part && r.id.eq_ignore_ascii_case(&rel) && !r.external)?;
-    let target = diacraft_opc::name::resolve(part, &row.target)?;
+    let target = rdrawcraft_opc::name::resolve(part, &row.target)?;
     doc.parts.iter().find(|p| p.format == Format::Vsdx && fold(&p.name) == fold(&target)).map(|p| p.bytes.to_vec())
 }
 
@@ -494,7 +494,7 @@ fn with_children(node: RawNode, children: Vec<RawNode>) -> RawNode {
 
 type Case = (&'static str, Shape, Vec<Arc<Part>>, usize);
 
-/// Each of these turns V6 into a frame that is not carried back, so no `embeddings/` part is written for it. The object's file rides in a part of DiaCraft's own and comes back byte for byte.
+/// Each of these turns V6 into a frame that is not carried back, so no `embeddings/` part is written for it. The object's file rides in a part of RDrawCraft's own and comes back byte for byte.
 #[test]
 fn a_frame_that_is_not_carried_back_writes_no_embedding_and_its_object_rides() {
     let ole = compound(CLASS);
@@ -567,7 +567,7 @@ fn a_frame_that_is_not_carried_back_writes_no_embedding_and_its_object_rides() {
     }
 }
 
-/// The plan's test: an object that cannot go natively rides in DiaCraft's own parts, its shape shows the replacement from the picture writer's part, and everything comes back byte for byte with its
+/// The plan's test: an object that cannot go natively rides in RDrawCraft's own parts, its shape shows the replacement from the picture writer's part, and everything comes back byte for byte with its
 /// entry name, media type and manifest attributes. No part is named as an `.odg` entry is (a space is no part name's), and the replacement is never held twice.
 #[test]
 fn an_object_that_cannot_go_natively_rides_and_comes_back_byte_for_byte() {
@@ -584,12 +584,12 @@ fn an_object_that_cannot_go_natively_rides_and_comes_back_byte_for_byte() {
         let (doc, original) = world(path, vec![shape], files());
         let written = save(path, &doc, &original);
         let case = format!("{path:?}");
-        // The files ride as parts of DiaCraft's own, named as the format names them.
+        // The files ride as parts of RDrawCraft's own, named as the format names them.
         let blobs: Vec<String> = blob_parts(&written.bytes).into_iter().filter(|n| !n.contains("_rels")).collect();
         assert!(!blobs.is_empty(), "{case}");
         for name in &blobs {
-            let ok = name.strip_prefix("/diacraft/blob").is_some_and(|rest| rest.contains('.') && !rest.contains(' ') && !rest.contains('/'));
-            assert!(ok, "{case}: {name} is no part name of DiaCraft's");
+            let ok = name.strip_prefix("/rdrawcraft/blob").is_some_and(|rest| rest.contains('.') && !rest.contains(' ') && !rest.contains('/'));
+            assert!(ok, "{case}: {name} is no part name of RDrawCraft's");
         }
         assert!(!blobs.iter().any(|n| part_bytes(&written.bytes, n) == PNG), "{case}: the replacement is not held a second time");
         assert!(embeddings(&written.bytes).is_empty(), "{case}");
@@ -606,7 +606,7 @@ fn an_object_that_cannot_go_natively_rides_and_comes_back_byte_for_byte() {
     }
 }
 
-/// A frame carried back leaves nothing of its object in the carrier (no part of DiaCraft's own, no element that names the entry), and the rest of what rides with the frame (its style name, the
+/// A frame carried back leaves nothing of its object in the carrier (no part of RDrawCraft's own, no element that names the entry), and the rest of what rides with the frame (its style name, the
 /// attributes it kept) comes back on the shape the file holds.
 #[test]
 fn a_frame_carried_back_leaves_nothing_of_its_object_in_the_carrier_and_the_rest_of_its_data_comes_back() {
@@ -615,7 +615,7 @@ fn a_frame_carried_back_leaves_nothing_of_its_object_in_the_carrier_and_the_rest
         let (doc, original) = world(path, vec![shape], parts);
         let written = save(path, &doc, &original);
         let case = format!("{path:?}");
-        assert!(blob_parts(&written.bytes).is_empty(), "{case}: nothing rides as a part of DiaCraft's own: {:?}", blob_parts(&written.bytes));
+        assert!(blob_parts(&written.bytes).is_empty(), "{case}: nothing rides as a part of RDrawCraft's own: {:?}", blob_parts(&written.bytes));
         let solution = package(&written.bytes)
             .parts()
             .find(|n| n.contains("/solutions/solution") && !n.ends_with("/solutions.xml") && !n.contains("_rels"))
@@ -665,11 +665,11 @@ fn an_inline_object_is_decoded_once_and_gives_the_same_embedding() {
         let object = with_children(object_element("./Object 3", None), vec![RawNode::Element(inline_element(&compound(CLASS)))]);
         let shape = frame(7, object, Some(&picture));
         let (doc, original) = world(path, vec![shape], Vec::new());
-        diacraft_vsdx::work::reset();
+        rdrawcraft_vsdx::work::reset();
         let written = save(path, &doc, &original);
         let case = format!("{path:?}");
         assert_eq!(part_bytes(&written.bytes, "/visio/embeddings/oleObject1.bin"), compound(CLASS), "{case}");
-        assert_eq!(diacraft_vsdx::work::object_bytes_decoded(), 1536, "{case}: decoded once");
+        assert_eq!(rdrawcraft_vsdx::work::object_bytes_decoded(), 1536, "{case}: decoded once");
         let (back, _) = read_ok(&written.bytes);
         assert_eq!(embedding_of(&back, 7), Some(compound(CLASS)), "{case}");
         assert_eq!(foreign_of(&back, 7).0.first().map(|(_, v)| v.as_str()), Some("Object"), "{case}");
@@ -740,7 +740,7 @@ fn an_object_in_a_group_is_carried_back_and_one_on_a_master_rides() {
         let mut group = Shape { id: 7, kind: ShapeType::Group, ..Shape::default() };
         group.children.push(Arc::new(member));
         let original = VsdxBuilder::new()
-            .master(diacraft_testkit::package::MasterSpec::new(1, "M").shapes(&shape(1, &cell("Width", "1"))))
+            .master(rdrawcraft_testkit::package::MasterSpec::new(1, "M").shapes(&shape(1, &cell("Width", "1"))))
             .page(PageSpec::new(1, "One").shapes(&shape(1, &cell("PinX", "1"))))
             .build();
         let mut doc = read_ok(&original).0;
@@ -769,7 +769,7 @@ fn an_object_in_a_group_is_carried_back_and_one_on_a_master_rides() {
         let member = group.children.iter().find(|s| s.id == 9).unwrap().clone();
         assert_eq!(member.foreign.as_ref().and_then(|f| f.attr("ForeignType")), Some("Object"), "{case}");
         assert!(member.foreign.as_ref().and_then(|f| f.rel_id.as_deref()).is_some(), "{case}");
-        // The master's frame rides: its entry is a part of DiaCraft's own, and its element is on the shape. (An entry that no frame names rides too.)
+        // The master's frame rides: its entry is a part of RDrawCraft's own, and its element is on the shape. (An entry that no frame names rides too.)
         assert_eq!(odf_parts_of(&back).iter().map(|p| p.0.as_str()).collect::<Vec<_>>(), ["Object 8"], "{case}");
         assert_eq!(report.carry.stale, 0, "{case}: {:?}", report.carry);
     }
@@ -786,7 +786,7 @@ fn a_frame_naming_a_macro_entry_is_never_written_natively() {
     for path in PATHS {
         let (doc, original) = world(path, vec![shape.clone()], vec![Arc::new(part.clone())]);
         let refused = try_save(path, &doc, &original, &options()).unwrap_err();
-        assert_eq!(refused, diacraft_vsdx::WriteError::MacroProject, "{path:?}");
+        assert_eq!(refused, rdrawcraft_vsdx::WriteError::MacroProject, "{path:?}");
         let dropped = try_save(path, &doc, &original, &WriteOptions { drop_macros: true, ..options() }).unwrap();
         assert!(embeddings(&dropped.bytes).is_empty(), "{path:?}: a macro project is not an embedding");
         assert_eq!(dropped.macros_dropped, ["Basic/Standard/lib.bin"], "{path:?}");
@@ -819,12 +819,12 @@ fn a_frame_with_text_has_its_text_written_beside_the_embedding() {
     for path in PATHS {
         let (mut shape, parts) = frame_6(7);
         shape.text =
-            Some(Arc::new(diacraft_doc::Text { parts: vec![diacraft_doc::TextPart::Chars(Arc::from("Ab"))], ..diacraft_doc::Text::default() }));
+            Some(Arc::new(rdrawcraft_doc::Text { parts: vec![rdrawcraft_doc::TextPart::Chars(Arc::from("Ab"))], ..rdrawcraft_doc::Text::default() }));
         let (doc, original) = world(path, vec![shape], parts);
         let written = save(path, &doc, &original);
         let (back, _) = read_ok(&written.bytes);
         let shape = page_of(&back).shapes.iter().find(|s| s.id == 7).unwrap().clone();
-        assert_eq!(shape.text.as_ref().map(|t| t.parts.clone()), Some(vec![diacraft_doc::TextPart::Chars(Arc::from("Ab"))]), "{path:?}");
+        assert_eq!(shape.text.as_ref().map(|t| t.parts.clone()), Some(vec![rdrawcraft_doc::TextPart::Chars(Arc::from("Ab"))]), "{path:?}");
         assert_eq!(embedding_of(&back, 7), Some(compound(CLASS)), "{path:?}");
     }
 }
@@ -871,11 +871,11 @@ fn the_trip_back_gives_the_objects_back_and_the_content_check_agrees() {
         // The content check: the file written from the model that was read is the same content as the file read. The writers type a picture's part by a `Default` or by an `Override` as they
         // choose (the model does not record which), so the one thing that may differ between two writers' files is a row of `[Content_Types].xml`; the model writer's own
         // file is the same content as itself after another trip, with nothing excepted.
-        let limits = diacraft_vsdx::Limits::default();
+        let limits = rdrawcraft_vsdx::Limits::default();
         let again = write_with(&back, None, &WriteOptions { content_unchanged: true, ..options() })
             .unwrap_or_else(|e| panic!("{case}: the model read does not write: {e}"));
-        let diff = diacraft_vsdx::compare_content(&written.bytes, &again.bytes, &limits).unwrap();
-        let shown = |d: &diacraft_container::canon::ContentDiff| {
+        let diff = rdrawcraft_vsdx::compare_content(&written.bytes, &again.bytes, &limits).unwrap();
+        let shown = |d: &rdrawcraft_container::canon::ContentDiff| {
             d.shown.iter().take(10).map(|d| format!("{} {} {:?}", d.part, d.path, d.found)).collect::<Vec<_>>().join("\n")
         };
         let others: Vec<_> = diff.shown.iter().filter(|d| d.part != "[Content_Types].xml").collect();
@@ -890,7 +890,7 @@ fn the_trip_back_gives_the_objects_back_and_the_content_check_agrees() {
         }
         let (second, _) = read_ok(&again.bytes);
         let third = write_with(&second, None, &WriteOptions { content_unchanged: true, ..options() }).unwrap();
-        let diff = diacraft_vsdx::compare_content(&again.bytes, &third.bytes, &limits).unwrap();
+        let diff = rdrawcraft_vsdx::compare_content(&again.bytes, &third.bytes, &limits).unwrap();
         assert!(diff.same(), "{case}: a second trip of the model writer's file changed the content ({} differences):\n{}", diff.count, shown(&diff));
     }
 }
@@ -907,10 +907,10 @@ fn an_object_is_never_parsed_whatever_its_bytes_look_like() {
         let (shape, _) = frame_6(7);
         let (doc, original) = world(Path::Model, vec![shape], vec![entry("Object 3", "application/vnd.sun.star.oleobject", &object)]);
         let written = save(Path::Model, &doc, &original);
-        diacraft_vsdx::work::reset();
+        rdrawcraft_vsdx::work::reset();
         let (back, _) = read_ok(&written.bytes);
         assert_eq!(embedding_of(&back, 7).map(|b| b.len()), Some(1 << 20));
-        diacraft_vsdx::work::xml_events_read()
+        rdrawcraft_vsdx::work::xml_events_read()
     };
     let xml = b"<a x='1'><b/>&amp;</a>";
     let looks_like_xml = events(&|i| xml[i % xml.len()]);
@@ -954,7 +954,7 @@ fn plain_pictures(n: usize) -> Vec<Shape> {
         .map(|i| {
             let mut shape = frame(u32::try_from(i + 1).unwrap(), object_element("./nothing", None), Some(&picture_n(i)));
             // No object element: a picture frame.
-            shape.ext = diacraft_doc::Ext::default();
+            shape.ext = rdrawcraft_doc::Ext::default();
             shape
         })
         .collect()
@@ -973,15 +973,15 @@ struct Counts {
 
 fn counted(path: Path, frames: Vec<Shape>, parts: Vec<Arc<Part>>) -> Counts {
     let (doc, original) = world(path, frames, parts);
-    diacraft_vsdx::work::reset();
+    rdrawcraft_vsdx::work::reset();
     let written = save(path, &doc, &original);
     Counts {
-        frames_walked: diacraft_vsdx::work::object_frames_walked(),
-        parts_indexed: diacraft_vsdx::work::object_parts_indexed(),
-        bytes_checked: diacraft_vsdx::work::object_bytes_checked(),
-        bytes_decoded: diacraft_vsdx::work::object_bytes_decoded(),
-        name_probes: diacraft_vsdx::work::name_probes(),
-        parts_planned: diacraft_vsdx::work::model_parts_planned(),
+        frames_walked: rdrawcraft_vsdx::work::object_frames_walked(),
+        parts_indexed: rdrawcraft_vsdx::work::object_parts_indexed(),
+        bytes_checked: rdrawcraft_vsdx::work::object_bytes_checked(),
+        bytes_decoded: rdrawcraft_vsdx::work::object_bytes_decoded(),
+        name_probes: rdrawcraft_vsdx::work::name_probes(),
+        parts_planned: rdrawcraft_vsdx::work::model_parts_planned(),
         written,
     }
 }
@@ -1086,7 +1086,7 @@ fn status_kib(field: &str) -> u64 {
         .unwrap_or(0)
 }
 
-const SCENARIO: &str = "DIACRAFT_OBJECTS_SCENARIO";
+const SCENARIO: &str = "RDRAWCRAFT_OBJECTS_SCENARIO";
 
 /// The child of the cap tests: an object of the cap of a part plus `extra` bytes, an `.odg`'s object that is a compound file at its head and noise after it.
 #[test]
@@ -1100,7 +1100,7 @@ fn child() {
         "splice" => Path::Splice,
         _ => Path::Model,
     };
-    let cap = i64::try_from(diacraft_container::limits::MAX_PART_BYTES).unwrap();
+    let cap = i64::try_from(rdrawcraft_container::limits::MAX_PART_BYTES).unwrap();
     let len = usize::try_from(cap + extra).unwrap();
     let mut object = noise(len, 7);
     object[..1536].copy_from_slice(&compound(CLASS));
@@ -1194,7 +1194,7 @@ fn timed_beside_a_yardstick() {
             let shapes: Vec<Shape> = (0..n)
                 .map(|i| {
                     let mut shape = frame(u32::try_from(i + 1).unwrap(), object_element("./nothing", None), Some(&picture));
-                    shape.ext = diacraft_doc::Ext::default();
+                    shape.ext = rdrawcraft_doc::Ext::default();
                     shape
                 })
                 .collect();
@@ -1202,7 +1202,7 @@ fn timed_beside_a_yardstick() {
             drop(save(path, &doc, &original));
         });
         assert!(shared <= 4.0 * yardstick + 0.5, "{path:?}: {shared} against {yardstick}");
-        // 10,000 objects that ride (no replacement picture) against the same 10,000 parts held by a plain drawing as parts of DiaCraft's own.
+        // 10,000 objects that ride (no replacement picture) against the same 10,000 parts held by a plain drawing as parts of RDrawCraft's own.
         let rides = time(&format!("{path:?}: write 10,000 objects that ride"), &|| {
             let (mut shapes, parts) = small_objects(n);
             for shape in &mut shapes {
@@ -1264,12 +1264,12 @@ fn real_png(w: u32, h: u32, rgb: [u8; 3]) -> Vec<u8> {
     out
 }
 
-/// Writes the files the black-box check with LibreOffice opens, to the folder `DIACRAFT_LO_DIR` names (and nothing when it is not set): the cases of this file's tests that make a package, by every
+/// Writes the files the black-box check with LibreOffice opens, to the folder `RDRAWCRAFT_LO_DIR` names (and nothing when it is not set): the cases of this file's tests that make a package, by every
 /// writer. Run by `lo_check.py` of the run folder; not a test of this crate's own.
 #[test]
-#[ignore = "writes files for the LibreOffice check: set DIACRAFT_LO_DIR"]
+#[ignore = "writes files for the LibreOffice check: set RDRAWCRAFT_LO_DIR"]
 fn lo_files() {
-    let Ok(dir) = std::env::var("DIACRAFT_LO_DIR") else { return };
+    let Ok(dir) = std::env::var("RDRAWCRAFT_LO_DIR") else { return };
     let dir = std::path::PathBuf::from(dir);
     std::fs::create_dir_all(&dir).unwrap();
     let put = |name: &str, bytes: &[u8]| std::fs::write(dir.join(name), bytes).unwrap();
@@ -1411,12 +1411,12 @@ fn the_baseline_of_a_save_that_wrote_an_embedding_holds_it_as_the_models_bytes_a
         parts.extend(riding.iter().cloned());
         let object_bytes = Arc::clone(&parts.first().unwrap().bytes);
         let (doc, original) = world(path, vec![shape], parts);
-        diacraft_vsdx::work::reset();
+        rdrawcraft_vsdx::work::reset();
         let written = save(path, &doc, &original);
-        let events_of_the_save = diacraft_vsdx::work::xml_events_read();
-        diacraft_vsdx::work::reset();
+        let events_of_the_save = rdrawcraft_vsdx::work::xml_events_read();
+        rdrawcraft_vsdx::work::reset();
         let (back, _) = read_ok(&written.bytes);
-        let events_of_a_read = diacraft_vsdx::work::xml_events_read();
+        let events_of_a_read = rdrawcraft_vsdx::work::xml_events_read();
         assert!(
             events_of_the_save < events_of_a_read.saturating_mul(3) / 2,
             "{case}: the save read {events_of_the_save} XML events, one read of the file is {events_of_a_read}: the file is read once"

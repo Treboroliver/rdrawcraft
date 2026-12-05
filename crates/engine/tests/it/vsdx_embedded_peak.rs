@@ -7,8 +7,8 @@
 //! Each case runs in a child under `ulimit -v 3000000`, on a file made before the child starts: the drawing is opened, a shape moved, saved as a new file and saved again after a second move.
 use std::process::Command;
 
-use diacraft_engine::Session;
-use diacraft_testkit::package::{PageSpec, Pkg, VsdxBuilder};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::{PageSpec, Pkg, VsdxBuilder};
 
 use crate::odg_build::Dir;
 
@@ -96,7 +96,7 @@ fn first_shape(s: &Session) -> Vec<u32> {
     s.document().and_then(|d| d.pages.get(0)).and_then(|p| p.shapes.iter().next().map(|x| vec![x.id])).unwrap_or_default()
 }
 
-fn said<T>(result: &Result<T, diacraft_engine::EngineError>) -> String {
+fn said<T>(result: &Result<T, rdrawcraft_engine::EngineError>) -> String {
     match result {
         Ok(_) => "ok".to_owned(),
         Err(e) => format!("refused: {e}"),

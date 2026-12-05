@@ -8,8 +8,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, Document, Page, Shape, Value};
-use diacraft_odg::WriteError;
+use rdrawcraft_doc::{Cell, Document, Page, Shape, Value};
+use rdrawcraft_odg::WriteError;
 
 use crate::drawing::Drawing;
 use crate::write_core::{Open, open_bytes, real};
@@ -117,7 +117,7 @@ fn the_same_shape_with_its_cells_calculated_again_is_written_new_and_reads_back(
     let added = page_with_copy_of(&next, 3, "p", first.shapes.get(0).unwrap());
     next.pages.push(added);
     let second = real(&next, &saved.bytes, &saved.index).unwrap_or_else(|e| panic!("a model that agrees with itself is written: {e}"));
-    let (back, _) = diacraft_odg::read(&second.bytes, &diacraft_odg::Limits::default()).expect("the bytes read");
+    let (back, _) = rdrawcraft_odg::read(&second.bytes, &rdrawcraft_odg::Limits::default()).expect("the bytes read");
     assert_eq!(back.pages.len(), 3);
     let pin = |doc: &Document, page: usize| -> f64 {
         doc.pages.get(page).unwrap().shapes.get(0).unwrap().sheet.cell("PinX").and_then(|c: &Cell| c.value.as_ref()?.number()).unwrap()

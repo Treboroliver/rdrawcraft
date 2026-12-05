@@ -4,8 +4,8 @@
 //! Every vector reads pixels at their centres, on a gradient along x over a shape 2 inches wide from x = 1 to 3, so the pixel at `x` is at
 //! `t = (x - 1) / 2`.
 
-use diacraft_doc::RowKey;
-use diacraft_testkit::build::ShapeBuilder;
+use rdrawcraft_doc::RowKey;
+use rdrawcraft_testkit::build::ShapeBuilder;
 
 use crate::support::*;
 

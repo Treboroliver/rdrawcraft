@@ -3,15 +3,15 @@
 //! On the desktop the window asks the app's native dialog for a path (`FilePicker`, `SavePicker`, `ExportPicker`: each runs on a thread of its own and blocks), the engine reads and writes that path, and a
 //! file is read and made on a thread so that the window is never held. A browser has none of that: a file is chosen by a control the page makes (a file input, a drop, the File System Access API), its bytes
 //! arrive later and in pieces, a result is handed to the person as a download (or written to a file they chose), and work done on the page's one thread holds the page. So the window is given a
-//! [`FileHost`] (`DiacraftApp::with_file_host`), the page's side of all this, and **the rest of the window is the same code**:
+//! [`FileHost`] (`RdrawcraftApp::with_file_host`), the page's side of all this, and **the rest of the window is the same code**:
 //!
-//! * The host answers a request to choose a file with a path **in the engine's memory** ([`diacraft_engine::memfs`]): the bytes are put there, under a name [`place`] makes, before the path is
+//! * The host answers a request to choose a file with a path **in the engine's memory** ([`rdrawcraft_engine::memfs`]): the bytes are put there, under a name [`place`] makes, before the path is
 //!   given, and the engine's commands (`file.open`, `stencil.open`, `insert.picture`) read that path as they read a path on a disk, with the same budgets and the same refusals in words.
 //! * A save, an export and a print to a PDF are run by the engine's commands as they are on the desktop, onto a path in memory; what a command wrote is then **handed over** ([`FileHost::deliver`]): the
 //!   host takes the bytes out and downloads them or writes them to the file the person chose.
 //! * Where the host cannot name a file for a save itself (a browser without the File System Access API has no save dialog, only a download), **the window asks for the name** in a card of its own
 //!   ([`NameCard`]): the name, and the kind of file where there is a choice.
-//! * Work that a thread does on the desktop (reading a file, drawing an export) is done on the page's thread **one frame after the window says what it is doing** ([`DiacraftApp::run_in_background`]), so
+//! * Work that a thread does on the desktop (reading a file, drawing an export) is done on the page's thread **one frame after the window says what it is doing** ([`RdrawcraftApp::run_in_background`]), so
 //!   that the progress card is on the screen while the page is held.
 //!
 //! The window knows nothing of the browser: the host is a trait, and the tests of this flow run on the desktop with a host of their own.
@@ -21,10 +21,10 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, channel};
 
-use diacraft_engine::file_access::ScopeHandle;
+use rdrawcraft_engine::file_access::ScopeHandle;
 use egui::{Context, Id, Key, Modifiers, vec2};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::save_kinds::{SaveKind, SaveRequest};
 use crate::theme::{self, Tokens, size};
 
@@ -233,9 +233,9 @@ const FRAMES_BEFORE_WORK: u64 = 2;
 /// The most deliveries and deferred jobs the window keeps: a person cannot save faster than the page hands over, and none is kept past this.
 const MOST_PENDING: usize = 16;
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Gives the window the page's side of its files ([`FileHost`]). With one, the window opens, saves, exports and prints with no dialog of the desktop's and no thread: the file controls work.
-    pub fn with_file_host(mut self, host: Arc<dyn FileHost>) -> DiacraftApp {
+    pub fn with_file_host(mut self, host: Arc<dyn FileHost>) -> RdrawcraftApp {
         self.hosting.host = Some(host);
         self
     }
@@ -333,7 +333,7 @@ impl DiacraftApp {
                     if let Delivered::Fallback(why) = how {
                         self.opening.banner = Some(format!(
                             "The file could not be written where you chose ({}), so your browser downloaded it instead.",
-                            diacraft_engine::shown(&why, 160)
+                            rdrawcraft_engine::shown(&why, 160)
                         ));
                     }
                 }
@@ -529,7 +529,7 @@ mod tests {
         assert_eq!(safe_name("plan.vsdx"), "plan.vsdx");
         assert_eq!(safe_name("../../etc/passwd"), ".._.._etc_passwd");
         assert_eq!(safe_name("a\\b/c.odg"), "a_b_c.odg");
-        assert_eq!(safe_name("tab\there\u{0}.diacraft"), "tab_here_.diacraft");
+        assert_eq!(safe_name("tab\there\u{0}.rdrawcraft"), "tab_here_.rdrawcraft");
         assert_eq!(safe_name(""), "file");
         assert_eq!(safe_name("..."), "file");
         assert_eq!(safe_name("   "), "file");
@@ -561,9 +561,9 @@ mod tests {
 
     fn request() -> SaveRequest {
         SaveRequest {
-            name: "Drawing1.diacraft".to_owned(),
+            name: "Drawing1.rdrawcraft".to_owned(),
             kinds: vec![
-                SaveKind { label: "DiaCraft drawing (.diacraft)", extension: "diacraft" },
+                SaveKind { label: "RDrawCraft drawing (.rdrawcraft)", extension: "rdrawcraft" },
                 SaveKind { label: "OpenDocument drawing (.odg)", extension: "odg" },
                 crate::save_kinds::kind_of("vsdx").unwrap(),
             ],
@@ -574,7 +574,7 @@ mod tests {
     #[test]
     fn the_card_starts_on_the_kind_the_name_has_and_a_kind_chosen_changes_the_extension() {
         let mut card = NameCard::new(Purpose::Save, request());
-        assert_eq!((card.kind, card.name.as_str()), (0, "Drawing1.diacraft"));
+        assert_eq!((card.kind, card.name.as_str()), (0, "Drawing1.rdrawcraft"));
         card.choose_kind(2);
         assert_eq!((card.kind, card.name.as_str()), (2, "Drawing1.vsdx"));
         card.choose_kind(1);
@@ -591,7 +591,7 @@ mod tests {
     #[test]
     fn the_name_the_card_gives_has_a_type_of_the_kinds() {
         let mut card = NameCard::new(Purpose::Save, request());
-        assert_eq!(card.answer().as_deref(), Some("Drawing1.diacraft"));
+        assert_eq!(card.answer().as_deref(), Some("Drawing1.rdrawcraft"));
         card.name = "plan".to_owned();
         card.kind = 2;
         assert_eq!(card.answer().as_deref(), Some("plan.vsdx"), "no type: the chosen kind's");

@@ -1,7 +1,7 @@
 //! **An `.odg` read on threads is the `.odg` read on one** (`Limits::threads`): the files of the package that the drawing names or keeps are inflated on threads, each held to the size the directory
 //! states for it, and the document, the report and every refusal (the media budget, a damaged file) are the single-threaded read's at 2, 7 and 31 threads.
 
-use diacraft_odg::{Limits, OdgError, ReadReport, read_partial};
+use rdrawcraft_odg::{Limits, OdgError, ReadReport, read_partial};
 
 use crate::build::{DRAWING, files, package, shapes};
 
@@ -30,7 +30,7 @@ fn drawing(sizes: &[usize]) -> Vec<(String, Vec<u8>)> {
     parts
 }
 
-type Outcome = (Result<diacraft_doc::Document, OdgError>, ReadReport);
+type Outcome = (Result<rdrawcraft_doc::Document, OdgError>, ReadReport);
 
 fn read_on(file: &[u8], limits: &Limits, threads: usize) -> Outcome {
     read_partial(file, &Limits { threads, ..limits.clone() })
@@ -114,7 +114,7 @@ fn a_package_whose_manifest_or_entries_are_refused_is_refused_alike() {
     let (result, _) = assert_alike(&file, &Limits::default(), "a content part that is not XML");
     assert!(result.is_err());
     let small =
-        Limits { container: diacraft_container::Limits { max_package_bytes: 700_000, ..diacraft_container::Limits::default() }, ..Limits::default() };
+        Limits { container: rdrawcraft_container::Limits { max_package_bytes: 700_000, ..rdrawcraft_container::Limits::default() }, ..Limits::default() };
     let (result, _) = assert_alike(&package(DRAWING, drawing(&SIZES)), &small, "a package past the limit");
     assert!(result.is_err());
 }

@@ -1,19 +1,19 @@
-//! APPID: a VSDX file that a build made before the id moved to `diacraft.app` wrote holds DiaCraft's data in `urn:io.github.one_bit.diacraft:extension`, and its relationships to the parts
-//! of DiaCraft's own are of the type `urn:io.github.one_bit.diacraft:extension:blob`. It opens as it did, a save that writes the data writes the current namespace and the current
+//! APPID: a VSDX file that a build made before the id moved to `diacraft.app` wrote holds RDrawCraft's data in `urn:io.github.one_bit.diacraft:extension`, and its relationships to the parts
+//! of RDrawCraft's own are of the type `urn:io.github.one_bit.diacraft:extension:blob`. It opens as it did, a save that writes the data writes the current namespace and the current
 //! type and adds no second `Data` beside the one that is there, and the content check reads the two spellings as one. The two files are the ones `main` at 3f696318 wrote
-//! (`diacraft_testkit::old_namespace`), not files this code built by hand; the others are those files' parts with the namespace put in the current form, or hand-made.
+//! (`rdrawcraft_testkit::old_namespace`), not files this code built by hand; the others are those files' parts with the namespace put in the current form, or hand-made.
 
 use std::collections::BTreeMap;
 
-use diacraft_doc::{DIACRAFT_URN, Document};
-use diacraft_opc::{Limits as OpcLimits, Package};
-use diacraft_testkit::old_namespace::{DRAWING_VSDX, ODG_AS_VSDX, OLD_NAMESPACE, file, parts as fixture_parts};
-use diacraft_testkit::package::{DIR, PageSpec, VsdxBuilder, ZipItem, cell, shape, zip};
-use diacraft_vsdx::{DiacraftPart, Limits, OriginalBytes, WriteOptions, Written, compare_content, write_with};
+use rdrawcraft_doc::{RDRAWCRAFT_URN, Document};
+use rdrawcraft_opc::{Limits as OpcLimits, Package};
+use rdrawcraft_testkit::old_namespace::{DRAWING_VSDX, ODG_AS_VSDX, OLD_NAMESPACE, file, parts as fixture_parts};
+use rdrawcraft_testkit::package::{DIR, PageSpec, VsdxBuilder, ZipItem, cell, shape, zip};
+use rdrawcraft_vsdx::{RdrawcraftPart, Limits, OriginalBytes, WriteOptions, Written, compare_content, write_with};
 
 use crate::read_ok;
 
-/// The solution part of the DiaCraft data in a package, and the part of its relationships.
+/// The solution part of the RDrawCraft data in a package, and the part of its relationships.
 fn solution() -> String {
     format!("{DIR}/solutions/solution1.xml")
 }
@@ -44,7 +44,7 @@ fn current(name: &str) -> Vec<u8> {
     let items: Vec<ZipItem> = fixture_parts(name)
         .into_iter()
         .map(|(entry, bytes)| match String::from_utf8(bytes) {
-            Ok(text) => ZipItem::deflated(&entry, text.replace(OLD_NAMESPACE, DIACRAFT_URN).as_bytes()),
+            Ok(text) => ZipItem::deflated(&entry, text.replace(OLD_NAMESPACE, RDRAWCRAFT_URN).as_bytes()),
             Err(bytes) => ZipItem::deflated(&entry, bytes.as_bytes()),
         })
         .collect();
@@ -61,16 +61,16 @@ fn the_data_of_a_file_of_the_old_namespace_is_read_and_is_held_in_the_current_on
     let old = file(DRAWING_VSDX);
     assert_eq!(parts_with_the_old_namespace(&old), [solution()], "the file is one a build before the move wrote");
     let (doc, report) = read_ok(&old);
-    assert!(matches!(report.diacraft, Some(DiacraftPart::Loaded { ref version, .. }) if version == "1"), "{:?}", report.diacraft);
-    let snap = doc.diacraft_child("snap").expect("the Snap and Glue options the file holds are read");
+    assert!(matches!(report.rdrawcraft, Some(RdrawcraftPart::Loaded { ref version, .. }) if version == "1"), "{:?}", report.rdrawcraft);
+    let snap = doc.rdrawcraft_child("snap").expect("the Snap and Glue options the file holds are read");
     assert_eq!(snap.attrs.get("strength_grid"), Some("40"));
-    let data = doc.diacraft.as_ref().unwrap();
-    assert_eq!(data.attrs.get("xmlns:dc"), Some(DIACRAFT_URN), "the model holds the data as this build writes it");
+    let data = doc.rdrawcraft.as_ref().unwrap();
+    assert_eq!(data.attrs.get("xmlns:dc"), Some(RDRAWCRAFT_URN), "the model holds the data as this build writes it");
     // The same file with the namespace in the current form is the same model.
     let (new, new_report) = read_ok(&current(DRAWING_VSDX));
     assert!(doc == new, "the same drawing, whichever namespace the file says");
-    assert_eq!(report.diacraft, new_report.diacraft);
-    assert!(report.warnings.iter().all(|w| !w.contains("DiaCraft")), "{:?}", report.warnings);
+    assert_eq!(report.rdrawcraft, new_report.rdrawcraft);
+    assert!(report.warnings.iter().all(|w| !w.contains("RDrawCraft")), "{:?}", report.warnings);
 }
 
 #[test]
@@ -93,7 +93,7 @@ fn a_save_that_writes_the_data_writes_the_current_namespace_the_current_type_and
         let original = file(name);
         let (mut doc, _) = read_ok(&original);
         let baseline = doc.clone();
-        assert!(doc.set_diacraft_child("snap", Some(&[("strength_grid", "41"), ("alignment_box", "0")])), "{name}");
+        assert!(doc.set_rdrawcraft_child("snap", Some(&[("strength_grid", "41"), ("alignment_box", "0")])), "{name}");
         let written = save(&doc, &original, &baseline);
         let p = parts(&written.bytes);
         assert!(
@@ -102,19 +102,19 @@ fn a_save_that_writes_the_data_writes_the_current_namespace_the_current_type_and
             parts_with_the_old_namespace(&written.bytes)
         );
         let part = text(&p, &solution());
-        assert!(part.contains(DIACRAFT_URN) && part.contains(r#"strength_grid="41""#), "{name}: {part}");
+        assert!(part.contains(RDRAWCRAFT_URN) && part.contains(r#"strength_grid="41""#), "{name}: {part}");
         assert_eq!(part.matches(":Data ").count(), 1, "{name}: one Data element: {part}");
         assert!(!p.contains_key(&format!("{DIR}/solutions/solution2.xml")), "{name}: no second part");
         let rels = p.get(&solution_rels()).map(|b| String::from_utf8(b.clone()).unwrap());
         if let Some(rels) = rels {
             assert!(
-                rels.contains(&format!("{DIACRAFT_URN}:blob")),
-                "{name}: the relationships to the parts of DiaCraft's own are of the current type: {rels}"
+                rels.contains(&format!("{RDRAWCRAFT_URN}:blob")),
+                "{name}: the relationships to the parts of RDrawCraft's own are of the current type: {rels}"
             );
         }
         // It reads back as the model that was saved: the items the file carried come back, once each.
         let (again, report) = read_ok(&written.bytes);
-        assert_eq!(again.diacraft, doc.diacraft, "{name}");
+        assert_eq!(again.rdrawcraft, doc.rdrawcraft, "{name}");
         assert_eq!(again.parts.len(), doc.parts.len(), "{name}: no part of the other format twice");
         assert_eq!(report.carry.stale, 0, "{name}");
     }
@@ -162,7 +162,7 @@ fn a_file_written_from_the_model_of_a_file_of_the_old_namespace_names_the_old_on
         let model = write_with(&doc, None, &options()).unwrap_or_else(|e| panic!("{e}"));
         assert!(parts_with_the_old_namespace(&model.bytes).is_empty(), "{name}: {:?}", parts_with_the_old_namespace(&model.bytes));
         let (again, report) = read_ok(&model.bytes);
-        assert_eq!(again.diacraft, doc.diacraft, "{name}");
+        assert_eq!(again.rdrawcraft, doc.rdrawcraft, "{name}");
         assert_eq!(report.carry.stale, 0, "{name}");
     }
 }
@@ -170,20 +170,20 @@ fn a_file_written_from_the_model_of_a_file_of_the_old_namespace_names_the_old_on
 #[test]
 fn a_part_that_holds_both_namespaces_reads_the_first_data_and_a_save_adds_none() {
     let both = format!(
-        r#"<SolutionXML Name="DiaCraft"><dc:Data xmlns:dc="{OLD_NAMESPACE}" dc:version="1"><dc:snap alignment_box="1"/></dc:Data><n:Data xmlns:n="{DIACRAFT_URN}" n:version="1"><n:snap alignment_box="0"/></n:Data></SolutionXML>"#
+        r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="{OLD_NAMESPACE}" dc:version="1"><dc:snap alignment_box="1"/></dc:Data><n:Data xmlns:n="{RDRAWCRAFT_URN}" n:version="1"><n:snap alignment_box="0"/></n:Data></SolutionXML>"#
     );
-    let original = VsdxBuilder::new().page(PageSpec::new(1, "A").shapes(&shape(1, &cell("PinX", "1")))).solution("DiaCraft", &both).build();
+    let original = VsdxBuilder::new().page(PageSpec::new(1, "A").shapes(&shape(1, &cell("PinX", "1")))).solution("RDrawCraft", &both).build();
     let (mut doc, report) = read_ok(&original);
-    assert!(matches!(report.diacraft, Some(DiacraftPart::Loaded { .. })), "{:?}", report.diacraft);
-    assert_eq!(doc.diacraft_child("snap").unwrap().attrs.get("alignment_box"), Some("1"), "the first data element is the data");
+    assert!(matches!(report.rdrawcraft, Some(RdrawcraftPart::Loaded { .. })), "{:?}", report.rdrawcraft);
+    assert_eq!(doc.rdrawcraft_child("snap").unwrap().attrs.get("alignment_box"), Some("1"), "the first data element is the data");
     let baseline = doc.clone();
-    assert!(doc.set_diacraft_child("snap", Some(&[("alignment_box", "0"), ("guides", "0")])));
+    assert!(doc.set_rdrawcraft_child("snap", Some(&[("alignment_box", "0"), ("guides", "0")])));
     let written = save(&doc, &original, &baseline);
     let part = text(&parts(&written.bytes), &solution());
     assert_eq!(part.matches("Data xmlns").count(), 2, "the data that was there is replaced, one for each that was: none added, none taken: {part}");
     assert!(part.contains(r#"<dc:snap alignment_box="0" guides="0"/>"#) || part.contains(r#"snap alignment_box="0" guides="0""#), "{part}");
     let (again, _) = read_ok(&written.bytes);
-    assert_eq!(again.diacraft, doc.diacraft);
+    assert_eq!(again.rdrawcraft, doc.rdrawcraft);
 }
 
 #[test]
@@ -191,8 +191,8 @@ fn a_file_that_has_no_data_of_either_namespace_gets_the_current_one_when_it_is_g
     let original = VsdxBuilder::new().page(PageSpec::new(1, "A").shapes(&shape(1, &cell("PinX", "1")))).build();
     let (mut doc, _) = read_ok(&original);
     let baseline = doc.clone();
-    assert!(doc.set_diacraft_child("snap", Some(&[("guides", "0")])));
+    assert!(doc.set_rdrawcraft_child("snap", Some(&[("guides", "0")])));
     let written = save(&doc, &original, &baseline);
-    assert!(text(&parts(&written.bytes), &solution()).contains(DIACRAFT_URN));
+    assert!(text(&parts(&written.bytes), &solution()).contains(RDRAWCRAFT_URN));
     assert!(parts_with_the_old_namespace(&written.bytes).is_empty());
 }

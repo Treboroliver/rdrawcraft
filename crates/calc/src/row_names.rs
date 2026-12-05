@@ -13,7 +13,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{RowKey, Section};
+use rdrawcraft_doc::{RowKey, Section};
 
 /// Where a row stands among the rows that would match: the sheet it is on (0 is the nearest), its `IX` or else its place in the section, and its
 /// place. Lower wins.
@@ -85,7 +85,7 @@ impl RowNames {
     }
 }
 
-/// The spelling of the row that `name` names in the section the `layers` make up (nearest first, as `diacraft_doc::Resolver::section_layers` lists them), for a caller that has
+/// The spelling of the row that `name` names in the section the `layers` make up (nearest first, as `rdrawcraft_doc::Resolver::section_layers` lists them), for a caller that has
 /// no evaluator and no budget: the commands that give a row by name (`sheet.add_row`'s `after` and `before`, `sheet.delete_row`) and the cell `sheet.cell` and `sheet.set_cell`
 /// address through a row's name, so that a command and a formula read the same row.
 ///
@@ -108,7 +108,7 @@ pub fn spell_row(layers: &[&Arc<Section>], name: &str) -> Option<Arc<str>> {
 #[cfg(test)]
 #[allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 mod tests {
-    use diacraft_doc::{Row, Section};
+    use rdrawcraft_doc::{Row, Section};
 
     use super::*;
 

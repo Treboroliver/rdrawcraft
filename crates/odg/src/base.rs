@@ -12,13 +12,13 @@
 //! model into the result as it splices an edit into a file.
 //!
 //! What the package holds of the page is what ODF can say of it: the size, the margins (none) and the way it is held. A theme, the list of stencils a template opens and
-//! the snap options are DiaCraft's data, which `.odg` has no place for here (tier 2 and tier 3, `ext/`); they are not in the package, and the document read from it has none of
+//! the snap options are RDrawCraft's data, which `.odg` has no place for here (tier 2 and tier 3, `ext/`); they are not in the package, and the document read from it has none of
 //! them.
 //!
 //! Harvested from `crates/engine/src/template/otg.rs` of the shelved branch `task/ODG.13b` of this repository (`compose`, which made the package of a template); see
 //! `docs/provenance.md`.
 
-use diacraft_container::zip::{ArchiveWriter, Method};
+use rdrawcraft_container::zip::{ArchiveWriter, Method};
 
 use crate::Variant;
 use crate::package::{MANIFEST_PATH, MIMETYPE_PATH};

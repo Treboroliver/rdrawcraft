@@ -40,7 +40,7 @@
 
 use std::collections::HashMap;
 
-use diacraft_doc::{Ext, Kept, Master, OdfPage, Page, Passthrough, RawAttrs, RawElement, RawNode};
+use rdrawcraft_doc::{Ext, Kept, Master, OdfPage, Page, Passthrough, RawAttrs, RawElement, RawNode};
 
 /// The namespace of `r:id` and its kin (ECMA-376 Part 1, relationships, Transitional).
 pub const NS_REL: &str = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
@@ -201,7 +201,7 @@ const MAX_STRIP_DEPTH: usize = 256;
 
 /// **A master that leaves its package, made fit for another** (the second security review; the one step every caller takes: a master brought from a stencil, and a
 /// master a paste puts back). It is `Master::leave_package`, which takes out what names a place in the package it was read from, and then **every attribute of the relationships namespace
-/// among what its slot keeps is taken out**: the nodes of its part's `Shapes` and `Connects`, the prefixes the root declared, its ODF data and unknown `.diacraft` content. Such an
+/// among what its slot keeps is taken out**: the nodes of its part's `Shapes` and `Connects`, the prefixes the root declared, its ODF data and unknown `.rdrawcraft` content. Such an
 /// attribute names a row of the part the master had, which the package it is written into does not hold for it (the master is given a part of its own, with no rows), so it would dangle
 /// or lead to another part. It is judged as a copy judges kept text (the root's prefixes are in scope for the other entries, an element's own
 /// declarations for it and what it holds). **Taken out, not refused**: the rest of what the master keeps stays, and the caller says how many were taken out. An entry whose declarations
@@ -213,7 +213,7 @@ pub fn leave_package_for_another(master: &mut Master) -> usize {
 
 /// **A page that is copied inside its drawing's package** (`page.duplicate`): the same step for a page as [`leave_package_for_another`] is for a master. It is
 /// `Page::leave_package`, and then **every attribute of the relationships namespace among what the page's slot keeps is taken out**: the nodes of its part's `Shapes` and `Connects`,
-/// the prefixes the root declared, its ODF markup and unknown `.diacraft` content. Such an attribute names a row of the part the page had, and the copy is given a part of its own with
+/// the prefixes the root declared, its ODF markup and unknown `.rdrawcraft` content. Such an attribute names a row of the part the page had, and the copy is given a part of its own with
 /// no rows, so it would dangle. **Taken out, not refused**, and judged as the master's are. → how many were taken out.
 pub fn leave_package_for_copy(page: &mut Page) -> usize {
     page.leave_package();

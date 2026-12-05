@@ -3,8 +3,8 @@
 //! Each control is driven as a person would drive it, by the pointer and the keys, and what is checked is the document the commands changed, or the window state the
 //! commands report (`window_state`). Nothing here is read from another application.
 
-use diacraft_engine::formatting::{ShapeLook, look_of};
-use diacraft_ui_egui::ribbon::spec::{self, Ctl};
+use rdrawcraft_engine::formatting::{ShapeLook, look_of};
+use rdrawcraft_ui_egui::ribbon::spec::{self, Ctl};
 use egui::{Key, Modifiers};
 use serde_json::{Value, json};
 

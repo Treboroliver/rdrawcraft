@@ -21,8 +21,8 @@
 //! `assert_arithmetic_result` does. (2) Keep a choice between kinds of operand out of the harness (one `kani::any()` that picks a pair): make
 //! each kind its own call, as `for_each_pair` does.
 
-use diacraft_formula::{BinaryOp, CURRENCIES, Currency};
-use diacraft_units::{Quantity, Unit};
+use rdrawcraft_formula::{BinaryOp, CURRENCIES, Currency};
+use rdrawcraft_units::{Quantity, Unit};
 
 use crate::convert::{float_range, signed_int, signed_long, unsigned_int};
 use crate::fn_math::{fold_modulo, fold_remainder};
@@ -592,7 +592,7 @@ fn fold_modulo_is_below_the_divisor_and_takes_its_sign() {
 
 /// A reader of any cell: the ordering of the graph reads only its place, not the cell.
 fn any_reader() -> crate::affected::Reader {
-    (diacraft_doc::SheetRef::Document, diacraft_doc::CellAddr::direct("PinX"))
+    (rdrawcraft_doc::SheetRef::Document, rdrawcraft_doc::CellAddr::direct("PinX"))
 }
 
 /// `walk_ord` and `connect_ord`: for **every** pair of numbers, the place of a formula in the walk of the page is its number in the low half and phase 0, the

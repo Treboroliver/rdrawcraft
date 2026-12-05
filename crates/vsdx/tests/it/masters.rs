@@ -1,11 +1,11 @@
 //! Masters, stencils and how shapes use them.
 
-use diacraft_doc::RawNode;
-use diacraft_testkit::package::{MasterSpec, PageSpec, Pkg, VIS, VsdxBuilder, shape, shape_with};
+use rdrawcraft_doc::RawNode;
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, Pkg, VIS, VsdxBuilder, shape, shape_with};
 
 use crate::{first_shape, read_ok};
 
-fn read_builder(b: VsdxBuilder) -> (diacraft_doc::Document, diacraft_vsdx::ReadReport) {
+fn read_builder(b: VsdxBuilder) -> (rdrawcraft_doc::Document, rdrawcraft_vsdx::ReadReport) {
     read_ok(&b.build())
 }
 

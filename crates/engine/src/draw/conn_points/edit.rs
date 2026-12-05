@@ -12,10 +12,10 @@ use std::collections::hash_map::Entry;
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_calc::row_refs::RowName;
-use diacraft_calc::{Budget, EvalResult, Value as Calc, evaluate_text};
-use diacraft_doc::{Cell, CellAddr, CellEdit, Connect, Connects, Document, Row, RowKey, ShapeRef, SheetRef, Value};
-use diacraft_geom::kurbo::Point;
+use rdrawcraft_calc::row_refs::RowName;
+use rdrawcraft_calc::{Budget, EvalResult, Value as Calc, evaluate_text};
+use rdrawcraft_doc::{Cell, CellAddr, CellEdit, Connect, Connects, Document, Row, RowKey, ShapeRef, SheetRef, Value};
+use rdrawcraft_geom::kurbo::Point;
 
 use super::edges::{Edge, MAX_EDGES_PER_SHAPE, PointRow, SectionCost};
 use super::ends::Section as GeomSection;
@@ -266,7 +266,7 @@ fn row_of(key: &RowKey, p: &NewPoint) -> Row {
         ("DirY", plain_cell(p.dir.1)),
         ("Type", plain_cell(p.kind)),
     ] {
-        row.cells.insert(diacraft_doc::CellName::new(name), cell);
+        row.cells.insert(rdrawcraft_doc::CellName::new(name), cell);
     }
     row
 }

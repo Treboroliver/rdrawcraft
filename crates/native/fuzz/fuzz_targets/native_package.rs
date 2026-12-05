@@ -1,4 +1,4 @@
-//! `cargo fuzz run native_package`: a valid `.diacraft` package written from a seed model, with the entry that the first byte picks replaced by the rest of the input (and kept
+//! `cargo fuzz run native_package`: a valid `.rdrawcraft` package written from a seed model, with the entry that the first byte picks replaced by the rest of the input (and kept
 //! under the same name and method), so that the fuzzer explores the reader past the archive: the manifest, the document part, a page, a blob, the state, a part of an unknown role.
 //! The properties are those of `native_read`: an error in words, or a model within the caps that writes (or is refused for a limit), reads back equal, and the write after it
 //! is a fixed point. The package is read once as it is made, whole, before anything is replaced (a seed that does not read is a crash of the target itself).
@@ -6,10 +6,10 @@
 
 use std::sync::Arc;
 
-use diacraft_container::zip::{Archive, ArchiveWriter, Method};
-use diacraft_container::{Limits as ContainerLimits, Work};
-use diacraft_doc::{Document, ForeignData, Media, Page, Part, PartRole, RawAttrs, Shape, ShapeList, ShapeType};
-use diacraft_native::{Limits, State, WriteOptions, read, write};
+use rdrawcraft_container::zip::{Archive, ArchiveWriter, Method};
+use rdrawcraft_container::{Limits as ContainerLimits, Work};
+use rdrawcraft_doc::{Document, ForeignData, Media, Page, Part, PartRole, RawAttrs, Shape, ShapeList, ShapeType};
+use rdrawcraft_native::{Limits, State, WriteOptions, read, write};
 use libfuzzer_sys::fuzz_target;
 
 /// The seed: a drawing of two pages that show one picture and one of another, a held package part, and a part of an unknown role from a newer minor version.
@@ -27,9 +27,9 @@ fn seed() -> Vec<u8> {
     one.shapes = ShapeList::from_vec(vec![shape(1, &a), shape(2, &a)]);
     let mut two = Page::new(2, "Two");
     two.shapes = ShapeList::from_vec(vec![shape(1, &b)]);
-    doc.pages = diacraft_doc::SharedVec::from_vec(vec![Arc::new(one), Arc::new(two)]);
+    doc.pages = rdrawcraft_doc::SharedVec::from_vec(vec![Arc::new(one), Arc::new(two)]);
     let held = Part {
-        format: diacraft_doc::Format::Vsdx,
+        format: rdrawcraft_doc::Format::Vsdx,
         name: Arc::from("/e/object.bin"),
         media_type: Arc::from("application/octet-stream"),
         role: PartRole::Embedding,
@@ -38,7 +38,7 @@ fn seed() -> Vec<u8> {
         bytes: Arc::from(vec![7u8; 40]),
     };
     let extra = Part {
-        format: diacraft_doc::Format::Native,
+        format: rdrawcraft_doc::Format::Native,
         name: Arc::from("notes/review.txt"),
         media_type: Arc::from("text/plain"),
         role: PartRole::Other,
@@ -46,7 +46,7 @@ fn seed() -> Vec<u8> {
         rels: Arc::new(Vec::new()),
         bytes: Arc::from(b"check the margins".to_vec()),
     };
-    doc.parts = diacraft_doc::SharedVec::from_vec(vec![Arc::new(held), Arc::new(extra)]);
+    doc.parts = rdrawcraft_doc::SharedVec::from_vec(vec![Arc::new(held), Arc::new(extra)]);
     // With the picture of the first page (GATE.b94e.F1): a save of a package that changed nothing copies it.
     let preview = [&[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A][..], b"first page"].concat();
     write(&doc, &State::default(), None, &WriteOptions { preview: Some(preview), ..WriteOptions::default() }).expect("the seed is written").bytes
@@ -54,7 +54,7 @@ fn seed() -> Vec<u8> {
 
 /// The namespace the builds before the id moved to `diacraft.app` wrote, and the one now (APPID).
 const BEFORE: &str = "urn:io.github.one_bit.diacraft:extension";
-const NOW: &str = "urn:app.diacraft:extension";
+const NOW: &str = "urn:app.rdrawcraft:extension";
 
 fn small() -> Limits {
     let mut limits = Limits { max_file_bytes: 4 << 20, max_memory: 256 << 20, ..Limits::default() };
@@ -100,7 +100,7 @@ fuzz_target!(|data: &[u8]| {
     assert!(doc.check_limits().is_ok(), "a model that was read holds the model's caps");
     let options = WriteOptions { limits: limits.clone(), ..WriteOptions::default() };
     // Copied from the package as it was read, whichever namespace it is in: it reads back as the model, and a picture it has is the picture the package had.
-    if let Ok(saved) = write(&doc, &opened.state, Some(&diacraft_native::Previous { bytes: &bytes, decoded: &opened.decoded }), &options) {
+    if let Ok(saved) = write(&doc, &opened.state, Some(&rdrawcraft_native::Previous { bytes: &bytes, decoded: &opened.decoded }), &options) {
         let Ok((model, _)) = read(&saved.bytes, &limits) else { panic!("a package made from the one read is read") };
         assert!(model == doc, "a package made from the one read reads back as the model");
     }
@@ -108,7 +108,7 @@ fuzz_target!(|data: &[u8]| {
     let Ok((back, again)) = read(&first.bytes, &limits) else { return };
     assert!(back == doc, "a model read, written and read is the model");
     // Copied from what the read learned, a write is a package that reads back as the model it was made from: a part is copied only when it still means what it meant.
-    if let Ok(copied) = write(&back, &again.state, Some(&diacraft_native::Previous { bytes: &first.bytes, decoded: &again.decoded }), &options) {
+    if let Ok(copied) = write(&back, &again.state, Some(&rdrawcraft_native::Previous { bytes: &first.bytes, decoded: &again.decoded }), &options) {
         let Ok((model, _)) = read(&copied.bytes, &limits) else { panic!("a package made by copying is read") };
         assert!(model == doc, "a package made by copying reads back as the model");
     }

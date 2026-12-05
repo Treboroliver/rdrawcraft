@@ -1,6 +1,6 @@
-//! DiaCraft VSDX: reads a VSDX package into the ShapeSheet document model, and writes one back.
+//! RDrawCraft VSDX: reads a VSDX package into the ShapeSheet document model, and writes one back.
 //!
-//! [`read`] takes the bytes of a `.vsdx`, `.vsdm`, `.vssx`, `.vssm`, `.vstx` or `.vstm` file and gives a [`diacraft_doc::Document`] and a
+//! [`read`] takes the bytes of a `.vsdx`, `.vsdm`, `.vssx`, `.vssm`, `.vstx` or `.vstm` file and gives a [`rdrawcraft_doc::Document`] and a
 //! [`ReadReport`], or says why not ([`VsdxError`], each with a class word). It is the second door for hostile files after `opc`
 //! (`crates/opc`), which reads the container; everything here is about what is inside.
 //!
@@ -16,7 +16,7 @@
 //! * **Both namespaces are one vocabulary** (`ns.rs`): `2012/main` and `2011/1/core` are read alike, and an element of another namespace is
 //!   kept and never read as a VSDX element, whatever its local name.
 //! * **Nothing is fetched or run.** A relationship to a URL, a `ShortcutURL`, a data connection and a VBA project are left unread: this
-//!   crate opens no file and no connection, and parses no code. (Reading a file from disk is the engine's, `diacraft_engine::file`.)
+//!   crate opens no file and no connection, and parses no code. (Reading a file from disk is the engine's, `rdrawcraft_engine::file`.)
 //! * **The model holds everything the file has that no field of it reads**. The model has fields for what the specs name and
 //!   `raw` and `Passthrough` for unknown attributes and elements; everything else is held beside them: the parts of the package the model does not rebuild, the
 //!   relationships and content-type rows no field says, the rest of the property parts, the custom properties and `windows.xml` (`held.rs`), and the
@@ -24,19 +24,19 @@
 //!   (`ReadReport::skipped_counts` is empty), and a test injects each kind of thing at every position of a package and fails on one that is not in the model.
 //!   All of it is charged to the read's memory budget before it is kept, so a file whose held parts the pool cannot hold is refused in words.
 //! * **A model that holds all of that is written back from the model alone** (`write/held.rs`): `write_with(doc, None, options)` writes the held parts from the bytes the model holds, every
-//!   relationship row under its `Id`, the pages and masters under the part names and ids they had, the slots, the properties, `windows.xml` and the content types, so that a `.diacraft` file (which holds the model and
+//!   relationship row under its `Id`, the pages and masters under the part names and ids they had, the slots, the properties, `windows.xml` and the content types, so that a `.rdrawcraft` file (which holds the model and
 //!   not the file it came from) is saved as a `.vsdx` with the same content (`compare_content`).
 //! * **A save may use threads** ([`write_with_threads`]): the page and master parts that an edit touched are patched together and the parts of the package are compressed on workers,
 //!   and the package is **the same bytes at any number of threads**. [`write_with`] is one thread.
 //! * **A theme part can be written**: [`theme_part_bytes`] makes the DrawingML part of a [`ThemeDef`], the inverse of what the reader takes
 //!   from one, and a save adds, rewrites and takes out the theme parts of the model (`write/themes.rs`) while every other part stays the original's.
 //! * **Both writers carry the data of the other format** (`carry.rs`): what the model holds of an `.odg` beside its cells, and the parts and custom properties of
-//!   another format, are items in DiaCraft's solution part with the bytes in parts of DiaCraft's own, and a read keeps an item only while its stamp still matches what the file says of
+//!   another format, are items in RDrawCraft's solution part with the bytes in parts of RDrawCraft's own, and a read keeps an item only while its stamp still matches what the file says of
 //!   its object.
 //!
 //! # The harness is not here
 //!
-//! The oracle harness (`diacraft-cli oracle FILE --json`) joins this reader to `diacraft-calc`'s comparer in the app layer, with the file's
+//! The oracle harness (`rdrawcraft-cli oracle FILE --json`) joins this reader to `rdrawcraft-calc`'s comparer in the app layer, with the file's
 //! hash, the spec's name lists and the JSON it prints. This crate compares nothing and scores nothing: what it gives the
 //! harness is [`read_partial`], the [`ReadReport`], the class words of [`VsdxError`], and [`part_label`] for naming a part safely.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
@@ -74,7 +74,7 @@ pub mod work;
 mod write;
 
 pub use canon::{CANON_RULES, compare_content, compare_content_counted};
-pub use diacraft_opc::ErrorKind;
+pub use rdrawcraft_opc::ErrorKind;
 pub use error::{LimitKind, VsdxError};
 pub use holds::{Holds, HoldsWork, holds, holds_counted, holds_of};
 pub use limits::{
@@ -85,7 +85,7 @@ pub use ns::Ns;
 pub use page_names::{KeptNames, Renamed, keep_page_names};
 pub use plain_languages::plain_languages;
 pub use read::{read, read_partial};
-pub use report::{CarryReport, DiacraftPart, Kind, NamespaceUse, ReadReport, RefusedAt, Skipped, Stats, Variant, check_extension};
+pub use report::{CarryReport, RdrawcraftPart, Kind, NamespaceUse, ReadReport, RefusedAt, Skipped, Stats, Variant, check_extension};
 pub use string_units::{Fitted, string_units, string_units_in_file};
 pub use theme::{ThemeRead, read_theme_part, read_theme_part_reported};
 pub use theme_write::{ThemeDef, ThemeWriteError, theme_part_bytes};

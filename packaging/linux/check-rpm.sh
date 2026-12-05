@@ -7,13 +7,13 @@
 #   RPM           the package made by packaging/linux/make-rpm.sh.
 #   EXPECTED_TAG  a release tag such as v0.2.4, as for packaging/smoke.sh.
 #
-# It runs as root on a Fedora with dnf and no DiaCraft (a container; it stops at once if DiaCraft is installed already, so as not to remove a person's own), and checks:
+# It runs as root on a Fedora with dnf and no RDrawCraft (a container; it stops at once if RDrawCraft is installed already, so as not to remove a person's own), and checks:
 #   * the package's architecture is the machine's, its licence field is MIT OR Apache-2.0, and it has no script of its own (Fedora's file triggers refresh the desktop database and
 #     the icon cache);
 #   * `dnf install` takes it (with the documentation, which Fedora's container image leaves out by default) with every Requires answered by Fedora's own packages (weak dependencies are left out: those are drivers and portals that nothing here runs), and
 #     `rpm --verify` finds every file as the package made it;
 #   * both programs, the launcher entry, the icon and the five licence files are where Fedora looks, the entry passes `desktop-file-validate`, and every library the programs link
-#     is there (`ldd`), and packaging/smoke.sh passes on the programs in /usr/bin with the licence files of /usr/share/licenses/diacraft;
+#     is there (`ldd`), and packaging/smoke.sh passes on the programs in /usr/bin with the licence files of /usr/share/licenses/rdrawcraft;
 # then removes it and checks that none of its files, nor the package, is left. Uses bash 3.2 syntax like the other scripts.
 set -euo pipefail
 
@@ -28,8 +28,8 @@ expected_tag=${2:-}
 [ "$(id -u)" = 0 ] || die "this installs a package: run it as root, in a container of Fedora (packaging/linux/rpm-in-fedora.sh check)"
 command -v dnf >/dev/null 2>&1 || die "dnf is not here: this runs on Fedora"
 command -v rpm >/dev/null 2>&1 || die "rpm is not here: this runs on Fedora"
-if rpm -q diacraft >/dev/null 2>&1; then
-    die "DiaCraft is installed already: remove it first"
+if rpm -q rdrawcraft >/dev/null 2>&1; then
+    die "RDrawCraft is installed already: remove it first"
 fi
 step() { echo "check-rpm: $*"; }
 # What the package is tried on, in the log: the image is pinned and the packages are what Fedora's repositories hold that day.
@@ -57,31 +57,31 @@ machine=$(uname -m)
 step "dnf install"
 dnf_retry install desktop-file-utils
 dnf_retry install "$rpm_file"
-rpm -q diacraft
+rpm -q rdrawcraft
 step "rpm --verify"
-rpm --verify diacraft || die "rpm --verify found a file that is not as the package made it"
+rpm --verify rdrawcraft || die "rpm --verify found a file that is not as the package made it"
 
 step "the files"
 # Every file the package lists is installed (`rpm --verify` leaves out what a transaction was told to skip, which is why the flag above is emptied).
-for f in $(rpm -ql diacraft); do
+for f in $(rpm -ql rdrawcraft); do
     [ -e "$f" ] || die "the package lists $f, and it is not installed"
 done
-for f in /usr/bin/diacraft /usr/bin/diacraft-cli; do
+for f in /usr/bin/rdrawcraft /usr/bin/rdrawcraft-cli; do
     [ -x "$f" ] || die "$f is not there, or not a program"
 done
-for f in /usr/share/applications/app.diacraft.desktop /usr/share/icons/hicolor/256x256/apps/app.diacraft.png; do
+for f in /usr/share/applications/app.rdrawcraft.desktop /usr/share/icons/hicolor/256x256/apps/app.rdrawcraft.png; do
     [ -s "$f" ] || die "$f is not there"
 done
-licences=/usr/share/licenses/diacraft
+licences=/usr/share/licenses/rdrawcraft
 need_licences "$licences"
-desktop-file-validate /usr/share/applications/app.diacraft.desktop || die "desktop-file-validate does not accept the launcher entry"
+desktop-file-validate /usr/share/applications/app.rdrawcraft.desktop || die "desktop-file-validate does not accept the launcher entry"
 # The files rpm calls licence files are the five, and no others.
-listed=$(rpm -qL diacraft | sort | tr '\n' ' ')
+listed=$(rpm -qL rdrawcraft | sort | tr '\n' ' ')
 want=$(for f in $LICENCE_FILES; do echo "$licences/$f"; done | sort | tr '\n' ' ')
 [ "$listed" = "$want" ] || die "the licence files of the package are '$listed', not '$want'"
 
 step "ldd"
-for program in /usr/bin/diacraft /usr/bin/diacraft-cli; do
+for program in /usr/bin/rdrawcraft /usr/bin/rdrawcraft-cli; do
     if ldd "$program" | grep 'not found'; then
         die "$program links a library that the package's Requires do not bring"
     fi
@@ -92,9 +92,9 @@ SMOKE_PACKAGE_DIR=$licences bash "$root/packaging/smoke.sh" /usr/bin ${expected_
 
 step "dnf remove"
 # Everything the package listed (its files, and the folder of its licences, which no other package owns), remembered before it goes.
-installed=$(rpm -ql diacraft)
-dnf_retry remove diacraft
-if rpm -q diacraft >/dev/null 2>&1; then
+installed=$(rpm -ql rdrawcraft)
+dnf_retry remove rdrawcraft
+if rpm -q rdrawcraft >/dev/null 2>&1; then
     die "the package is still installed after dnf remove"
 fi
 for f in $installed; do

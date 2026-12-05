@@ -4,8 +4,8 @@
 //! saved value either). A result that is no value (an error, a function this evaluator lacks) leaves the cell as it was read before: the root style's
 //! value for a shape that finds none, else the default.
 
-use diacraft_doc::{Cell, CellAddr, RowKey};
-use diacraft_render::SkipKind;
+use rdrawcraft_doc::{Cell, CellAddr, RowKey};
+use rdrawcraft_render::SkipKind;
 
 use crate::support::*;
 
@@ -14,7 +14,7 @@ fn unsaved(formula: &str) -> Cell {
 }
 
 /// A rectangle 2 inches square at (1, 1): its centre is (2, 2).
-fn square(id: u32) -> diacraft_testkit::build::ShapeBuilder {
+fn square(id: u32) -> rdrawcraft_testkit::build::ShapeBuilder {
     rect(id, 1.0, 1.0, 2.0, 2.0)
 }
 
@@ -37,7 +37,7 @@ fn the_same_formula_with_a_saved_value_stands_as_saved() {
 #[test]
 fn a_formula_found_on_a_style_with_no_value_is_worked_out_on_the_shape_that_asked() {
     // The style holds the formula and no value; the shape links the style and holds `F="Inh"` with no value of its own. The formula reads the shape's own cell.
-    let style = diacraft_testkit::build::StyleBuilder::new().name("Tinted").set(CellAddr::direct("FillForegnd"), unsaved("RGB(Width*100,0,0)"));
+    let style = rdrawcraft_testkit::build::StyleBuilder::new().name("Tinted").set(CellAddr::direct("FillForegnd"), unsaved("RGB(Width*100,0,0)"));
     let sb = square(1).links(None, Some(7), None).set(CellAddr::direct("FillForegnd"), Cell::inherited(None));
     let doc = base().style(7, style).page(1, page(4.0, 4.0).shape(sb)).build();
     let pic = draw(&doc);
@@ -112,7 +112,7 @@ fn a_position_given_as_a_formula_alone_is_drawn_there() {
 }
 
 /// A rectangle 2 inches square whose geometry holds formulas and no values: `Width` and `Height` for the far corner, `0` for the near one.
-fn rect_of_formulas(id: u32) -> diacraft_testkit::build::ShapeBuilder {
+fn rect_of_formulas(id: u32) -> rdrawcraft_testkit::build::ShapeBuilder {
     let rows = [("MoveTo", "0", "0"), ("LineTo", "Width", "0"), ("LineTo", "Width", "Height"), ("LineTo", "0", "Height"), ("LineTo", "0", "0")];
     let mut sb = shape_at(id, 1.0, 1.0, 2.0, 2.0).cell("FillForegnd", "#FF0000");
     for (i, (kind, x, y)) in rows.into_iter().enumerate() {
@@ -134,7 +134,7 @@ fn an_outline_given_as_formulas_alone_is_drawn() {
 }
 
 /// `n` small squares on the page, each with a fill and a line weight that hold a formula and no value.
-fn many_unsaved(n: u32) -> diacraft_doc::Document {
+fn many_unsaved(n: u32) -> rdrawcraft_doc::Document {
     let shapes = (0..n)
         .map(|i| {
             let (col, row) = (f64::from(i % 50), f64::from(i / 50));

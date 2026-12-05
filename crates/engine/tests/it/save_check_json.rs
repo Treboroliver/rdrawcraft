@@ -3,7 +3,7 @@
 //! These are the tests that fail on the commit before the check was made: a save result had no `checked` field, so each reads `null` where it wants an object. (`save_check.rs` has the types and the
 //! planted losses.)
 
-use diacraft_testkit::package::{PageSpec, VsdxBuilder};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder};
 use serde_json::{Value, json};
 
 use crate::native_common::{Dir, pinned};
@@ -13,12 +13,12 @@ fn drawing(shapes: &str) -> Vec<u8> {
     VsdxBuilder::new().page(PageSpec::new(1, "Page-1").sheet(r#"<Cell N="PageWidth" V="8.5"/><Cell N="PageHeight" V="11"/>"#).shapes(shapes)).build()
 }
 
-fn saved_as(bytes: &[u8], via_diacraft: bool, target: &str) -> Value {
+fn saved_as(bytes: &[u8], via_rdrawcraft: bool, target: &str) -> Value {
     let dir = Dir::new();
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.write("a.vsdx", bytes) }));
-    if via_diacraft {
-        run(&mut s, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
+    if via_rdrawcraft {
+        run(&mut s, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
     }
     run(&mut s, "file.save_as", json!({ "path": dir.path(target) }))
 }

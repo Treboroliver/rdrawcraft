@@ -2,8 +2,8 @@
 //! own group master (`uml-class.class`: operations, attributes and the name, as members), dropped by `shape.drop` as a person drops it from the Shapes window; the engine's tests say which member
 //! the name is, and this file says that the window sends the typing there.
 
-use diacraft_engine::doc::Owner;
-use diacraft_engine::draw::text_view;
+use rdrawcraft_engine::doc::Owner;
+use rdrawcraft_engine::draw::text_view;
 use egui::{Key, Modifiers};
 use serde_json::{Value, json};
 
@@ -99,12 +99,12 @@ pub(crate) fn shown(w: &Window, id: u32) -> String {
     let at = doc.find_shape(Owner::Page(page_of(w)), id).unwrap();
     let own = doc.shape(&at).unwrap().text.clone();
     let text = own.or_else(|| {
-        diacraft_engine::doc::Resolver::new(doc).master_step(&at).ok().flatten().and_then(|step| doc.shape(&step.shape).and_then(|m| m.text.clone()))
+        rdrawcraft_engine::doc::Resolver::new(doc).master_step(&at).ok().flatten().and_then(|step| doc.shape(&step.shape).and_then(|m| m.text.clone()))
     });
     text.iter()
         .flat_map(|t| t.parts.iter())
         .filter_map(|part| match part {
-            diacraft_engine::doc::TextPart::Chars(s) => Some(s.to_string()),
+            rdrawcraft_engine::doc::TextPart::Chars(s) => Some(s.to_string()),
             _ => None,
         })
         .collect()
@@ -244,8 +244,8 @@ fn ending_the_box_with_nothing_changed_writes_nothing_and_the_shape_goes_on_inhe
 fn frame_height(w: &Window, id: u32) -> f64 {
     let doc = w.state().session().document().unwrap();
     let at = doc.find_shape(Owner::Page(page_of(w)), id).unwrap();
-    let found = diacraft_engine::doc::Resolver::new(doc)
-        .resolve(&diacraft_engine::doc::SheetRef::Shape(at), &diacraft_engine::doc::CellAddr::direct("Height"))
+    let found = rdrawcraft_engine::doc::Resolver::new(doc)
+        .resolve(&rdrawcraft_engine::doc::SheetRef::Shape(at), &rdrawcraft_engine::doc::CellAddr::direct("Height"))
         .unwrap();
     found.value.cell.and_then(|c| c.value.as_ref()).and_then(|v| v.number()).unwrap()
 }

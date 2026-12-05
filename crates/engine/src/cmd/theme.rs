@@ -5,7 +5,7 @@
 //! page, the default) or `all` (every page of the drawing, backgrounds too: "a theme's menu chooses the current page or all pages, and pages in one
 //! file can differ").
 
-use diacraft_color::Rgba;
+use rdrawcraft_color::Rgba;
 use serde_json::{Value, json};
 
 use super::params::{optional_whole, page_for};
@@ -159,7 +159,7 @@ fn target_pages(s: &Session, p: &Value, cmd: &str) -> Result<(Vec<u32>, &'static
 
 /// The page the answer of a command that works on `pages` speaks of: the first of them that is not a background page, else the first of them (a file lists its background pages first, and a
 /// drawing's theme is the theme of the page a person works on).
-fn lead_page(doc: &diacraft_doc::Document, pages: &[u32]) -> Option<u32> {
+fn lead_page(doc: &rdrawcraft_doc::Document, pages: &[u32]) -> Option<u32> {
     pages.iter().copied().find(|id| doc.page(*id).is_some_and(|page| !page.background)).or_else(|| pages.first().copied())
 }
 
@@ -322,7 +322,7 @@ fn colors(s: &mut Session, p: &Value) -> Result<Value> {
 }
 
 /// What a preview shows of the shapes `ids` of a page: their fill, line and text colour as `#rrggbb`, or `none`.
-fn looks_json(doc: &diacraft_doc::Document, page: u32, ids: &[u32]) -> Result<Value> {
+fn looks_json(doc: &rdrawcraft_doc::Document, page: u32, ids: &[u32]) -> Result<Value> {
     const ID: &str = "theme.preview";
     let looks = look_of(doc, page, ids).map_err(|e| e.into_engine(ID))?;
     let paint = |c: Option<Rgb>| c.map_or_else(|| "none".to_owned(), hex_of);

@@ -4,8 +4,8 @@
 //! The unit of a result decides only how its stored number shows. Each function is the steps of its
 //! section, in order, first match wins.
 
-use diacraft_formula::{BinaryOp, Currency};
-use diacraft_units::{Quantity, Unit};
+use rdrawcraft_formula::{BinaryOp, Currency};
+use rdrawcraft_units::{Quantity, Unit};
 
 use crate::rules::COMPARE_TOLERANCE;
 use crate::value::{CellError, Value};

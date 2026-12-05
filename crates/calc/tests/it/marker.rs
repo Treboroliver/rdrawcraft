@@ -2,8 +2,8 @@
 //! worked out by the evaluator on their own: writes these formulas and the recalculation
 //! of an edit works them out.
 
-use diacraft_calc::CellError::{DivZero, Value as Bad};
-use diacraft_units::Unit::DrawingDefault;
+use rdrawcraft_calc::CellError::{DivZero, Value as Bad};
+use rdrawcraft_units::Unit::DrawingDefault;
 
 use crate::{E, check_table};
 

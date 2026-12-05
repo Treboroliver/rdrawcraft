@@ -8,12 +8,12 @@ use crate::odg_build::{Dir, content_of, id_of, open_drawing, read_back};
 use crate::odg_file::{four, save};
 use crate::run;
 
-fn formula(doc: &diacraft_doc::Document, name: &str, cell: &str) -> Option<String> {
+fn formula(doc: &rdrawcraft_doc::Document, name: &str, cell: &str) -> Option<String> {
     let shape = doc.pages.get(0).unwrap().shapes.iter().find(|s| s.name_u.as_deref() == Some(name)).unwrap();
     shape.sheet.cell(cell).and_then(|c| c.formula.text().map(str::to_owned))
 }
 
-fn value(doc: &diacraft_doc::Document, name: &str, cell: &str) -> Option<f64> {
+fn value(doc: &rdrawcraft_doc::Document, name: &str, cell: &str) -> Option<f64> {
     let shape = doc.pages.get(0).unwrap().shapes.iter().find(|s| s.name_u.as_deref() == Some(name)).unwrap();
     shape.sheet.cell(cell).and_then(|c| c.value.as_ref()?.number())
 }

@@ -1,8 +1,8 @@
 //! What a scene costs, by count and never by time: a page of 10,000 shapes and 10,000 connectors (the design's section 3.2 and 3.3). The counts are the scene's own
 //! ([`Reads`]), held beside the ones the readers keep (poses read, rows the model merged), which no code of the scene writes.
 
-use diacraft_doc::{Cell, CellName, Document, Value};
-use diacraft_route::Work;
+use rdrawcraft_doc::{Cell, CellName, Document, Value};
+use rdrawcraft_route::Work;
 
 use super::build::{boxed, glue_both, line, ours, page, placeable, shift};
 use super::{assert_same, plenty};
@@ -70,7 +70,7 @@ fn a_second_put_right_reads_no_shape_it_did_not_change() {
     assert!(!scene.cut().any(), "a page of 10,000 shapes and 10,000 connectors is within every cap");
     assert_eq!((scene.obstacles().len(), scene.wires().len(), scene.wires().leg_count()), (SHAPES as usize, SHAPES as usize, 2 * SHAPES as usize));
     // A move of one shape.
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let poses = crate::draw::read::POSES_READ.with(std::cell::Cell::get);
     shift(&mut doc, 4_321, 0.0, 0.25);
     let before = scene.reads();
@@ -79,7 +79,7 @@ fn a_second_put_right_reads_no_shape_it_did_not_change() {
     assert_eq!(delta(scene.reads(), before), Reads { walked: tops, shapes: 1, ..Reads::default() }, "one shape read, and every pointer walked once");
     assert_eq!(changed.obstacles.len(), 1);
     assert_eq!(work.spent(), tops + 1, "the work of the walk and the read");
-    assert_eq!(diacraft_doc::work::rows_merged(), 0, "no row of any route was merged: the model's own count");
+    assert_eq!(rdrawcraft_doc::work::rows_merged(), 0, "no row of any route was merged: the model's own count");
     assert!(
         crate::draw::read::POSES_READ.with(std::cell::Cell::get) - poses <= 8,
         "the poses of one shape's four corners were read, and no other shape's"

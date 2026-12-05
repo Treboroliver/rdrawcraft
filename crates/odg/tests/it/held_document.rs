@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{DefFamily, Document, OdfDoc, Page, stamp_cells};
+use rdrawcraft_doc::{DefFamily, Document, OdfDoc, Page, stamp_cells};
 
 use crate::drawing::Drawing;
 
@@ -163,22 +163,22 @@ fn an_automatic_style_is_kept_as_what_no_cell_reads() {
     assert!(kept("only").is_none(), "a style of cells alone is kept as nothing");
     let more = kept("more").expect("a style with more");
     assert_eq!(&*more.family, "auto:graphic");
-    let names = |e: &diacraft_doc::RawElement| -> Vec<String> {
+    let names = |e: &rdrawcraft_doc::RawElement| -> Vec<String> {
         e.children
             .iter()
             .filter_map(|c| match c {
-                diacraft_doc::RawNode::Element(k) => Some(k.name.to_string()),
+                rdrawcraft_doc::RawNode::Element(k) => Some(k.name.to_string()),
                 _ => None,
             })
             .collect()
     };
     assert_eq!(names(&more.element), ["style:graphic-properties", "style:paragraph-properties", "style:map"]);
     assert_eq!(more.element.attrs.get("style:class"), Some("c"), "the style's own attributes are kept");
-    let diacraft_doc::RawNode::Element(graphic) = &more.element.children[0] else { panic!("an element") };
+    let rdrawcraft_doc::RawNode::Element(graphic) = &more.element.children[0] else { panic!("an element") };
     let attrs: Vec<&str> = graphic.attrs.iter().map(|(n, _)| n).collect();
     assert_eq!(attrs, ["draw:textarea-horizontal-align", "draw:auto-grow-height"], "the attributes no cell reads, and not draw:fill");
     assert_eq!(names(graphic), ["x:kid"], "and the child nothing reads");
-    let diacraft_doc::RawNode::Element(paragraph) = &more.element.children[1] else { panic!("an element") };
+    let rdrawcraft_doc::RawNode::Element(paragraph) = &more.element.children[1] else { panic!("an element") };
     assert_eq!(
         paragraph.attrs.iter().map(|(n, _)| n).collect::<Vec<_>>(),
         ["fo:border", "fo:text-align"],
@@ -228,7 +228,7 @@ fn a_style_sheet_holds_what_no_cell_reads() {
         .kept
         .iter()
         .map(|p| match &p.node {
-            diacraft_doc::RawNode::Element(e) => &*e.name,
+            rdrawcraft_doc::RawNode::Element(e) => &*e.name,
             _ => "?",
         })
         .collect();
@@ -262,9 +262,9 @@ fn a_page_holds_its_master_page_and_its_layout() {
     // A cell edit makes the stamp stale, and putting the cell back makes it good again.
     let mut edited = (*page.sheet).clone();
     let before = edited.cells.get("PageWidth").cloned().expect("PageWidth");
-    edited.cells.insert(diacraft_doc::CellName::new("PageWidth"), diacraft_doc::Cell::new());
+    edited.cells.insert(rdrawcraft_doc::CellName::new("PageWidth"), rdrawcraft_doc::Cell::new());
     assert_ne!(odf.stamp, Some(stamp_cells(&edited, &cells)));
-    edited.cells.insert(diacraft_doc::CellName::new("PageWidth"), before);
+    edited.cells.insert(rdrawcraft_doc::CellName::new("PageWidth"), before);
     assert_eq!(odf.stamp, Some(stamp_cells(&edited, &cells)));
     // The layout is also held whole.
     assert!(odf_doc(&doc).styles.iter().any(|s| &*s.family == "auto:page-layout" && &*s.name == "PM1" && s.element.children.len() == 2));

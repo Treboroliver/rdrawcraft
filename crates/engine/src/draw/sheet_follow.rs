@@ -8,11 +8,11 @@
 //!   rows, the styles and masters too (`TheDoc!`); the formulas of another page only when they hold a `Pages[..]` qualifier, the one way a formula reaches another page's
 //!   shapes. A formula is looked at only when its text holds the section's name (a substring test, no parse), so a drawing of 30,000 formulas that do not name the section
 //!   costs a pass over their text.
-//! * **Which references.** Each reference of such a formula is read **by the evaluator's own reading** ([`diacraft_calc::Locator`]: `Sheet.<id>!`, `ThePage!`, `TheDoc!`, a peer's
+//! * **Which references.** Each reference of such a formula is read **by the evaluator's own reading** ([`rdrawcraft_calc::Locator`]: `Sheet.<id>!`, `ThePage!`, `TheDoc!`, a peer's
 //!   name, a row's name in any letter case), so a reference is followed exactly when the evaluator would have read the row it names. A reference with a call before it
 //!   (`LISTSHEETREF()!Width`) and a formula that builds a reference as text (`EVALTEXT`) are chosen when the formula runs and are not followed; a reference that names a row by a name
 //!   (`Prop.Cost`) is not renumbered, since a name does not move.
-//! * **What is written.** The bytes of the number and nothing else (`diacraft_formula::reference_spans` says where they are), or `REF()` for the whole reference of a row that
+//! * **What is written.** The bytes of the number and nothing else (`rdrawcraft_formula::reference_spans` says where they are), or `REF()` for the whole reference of a row that
 //!   went: the spacing, the strings and every other reference of a formula are kept as they were (a formula is kept verbatim). The formula is parsed again within the
 //!   parser's limits and the call's budget, and a text that does not parse is an error and changes nothing.
 //! * **`Connect` rows** of the page (`ToPart` 100 plus the point's `IX`, `ToCell` `Connections.X3`) follow a connection point that moves, and one that went is dropped.
@@ -25,12 +25,12 @@ use std::collections::{BTreeSet, HashMap};
 use std::ops::Range;
 use std::sync::Arc;
 
-use diacraft_calc::{Budget, EvalCtx, EvalOptions, Locator, cell_address, reference_name};
-use diacraft_doc::{
+use rdrawcraft_calc::{Budget, EvalCtx, EvalOptions, Locator, cell_address, reference_name};
+use rdrawcraft_doc::{
     Cell, CellAddr, Connect, Connects, Document, FormulaSlot, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE, Owner, RowKey, Section, Shape, ShapeList,
     ShapeRef, Sheet, SheetRef, ix_to_row_number, section_spelling,
 };
-use diacraft_formula::{MAX_NODES, RefSpan, SegmentSpan, parse_with_budget, reference_spans};
+use rdrawcraft_formula::{MAX_NODES, RefSpan, SegmentSpan, parse_with_budget, reference_spans};
 
 use super::Problem;
 use super::sheet_rows::sheet_mut;

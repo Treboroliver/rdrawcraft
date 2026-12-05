@@ -1,7 +1,7 @@
 //! `cargo xtask help`: the checks of the help tree (`help/`), and what is generated from it.
 //!
 //! * `cargo xtask help check` (a step of `cargo xtask ci`) holds every file of `help/` to the rules of the format, with the same parser the program reads the topics with
-//!   (`diacraft-help`): [`check`].
+//!   (`rdrawcraft-help`): [`check`].
 //! * `cargo xtask help --write` writes what is generated from the help tree. There is nothing generated yet: the site's help pages and guides and the What's New topic
 //!   are written by later tasks, which add their files here, and the command checks the tree first so that nothing is generated from a tree that fails.
 

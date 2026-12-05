@@ -3,9 +3,9 @@
 //! `page.select {id: 2}` and a command, run with no frame between (the control channel serves up to 64 lines in one frame), used to act on **page 2's** shapes 1
 //! and 2, which nobody had selected. Each family that takes the selection is held to it: the shape operations, formatting, arranging and the clipboard.
 
-use diacraft_engine::Session;
-use diacraft_ui_egui::DiacraftApp;
-use diacraft_ui_egui::render_worker::bundled_drawer;
+use rdrawcraft_engine::Session;
+use rdrawcraft_ui_egui::RdrawcraftApp;
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
 use serde_json::{Value, json};
 
 use egui::{Event, Key, Modifiers, PointerButton};
@@ -20,7 +20,7 @@ fn window(dir: &TempDir) -> Window {
     let path = fixture::write(dir.path(), "two pages.vsdx", &fixture::two_pages_vsdx());
     let mut session = Session::new();
     session.execute("file.open", &json!({"path": path.to_str().unwrap()})).unwrap();
-    let mut w = fast_window(DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [1280.0, 900.0]);
+    let mut w = fast_window(RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [1280.0, 900.0]);
     w.rest();
     w
 }
@@ -253,6 +253,6 @@ fn a_value_typed_for_the_selection_on_the_page_shown_still_reaches_it_and_only_i
     key(&mut w, Key::Enter, Modifiers::NONE);
     let doc = w.state().session().document().unwrap();
     assert_eq!(doc.page(2).unwrap(), &two_before, "page 2 is as it was");
-    let frame = diacraft_engine::draw::shape_frame(doc, 1, 1).unwrap();
+    let frame = rdrawcraft_engine::draw::shape_frame(doc, 1, 1).unwrap();
     assert!((frame.x - 9.0).abs() < 1e-6, "shape 1 of page 1 was moved to X = 9: {frame:?}");
 }

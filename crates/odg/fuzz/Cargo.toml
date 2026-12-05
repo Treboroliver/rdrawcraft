@@ -1,5 +1,5 @@
 [package]
-name = "diacraft-odg-fuzz"
+name = "rdrawcraft-odg-fuzz"
 version = "0.0.0"
 publish = false
 edition = "2024"
@@ -14,15 +14,15 @@ cargo-fuzz = true
 # every fuzz crate (a test in xtask checks that they agree).
 libfuzzer-sys = "=0.4.13"
 arbitrary = "=1.5.0"
-diacraft-odg = { path = ".." }
-diacraft-container = { path = "../../container" }
-diacraft-doc = { path = "../../doc" }
+rdrawcraft-odg = { path = ".." }
+rdrawcraft-container = { path = "../../container" }
+rdrawcraft-doc = { path = "../../doc" }
 
-# A workspace of its own: cargo-fuzz needs nightly and sanitizer flags, so this crate stays out of DiaCraft's workspace and its lockfile
+# A workspace of its own: cargo-fuzz needs nightly and sanitizer flags, so this crate stays out of RDrawCraft's workspace and its lockfile
 # (`xtask/src/stats.rs` skips a nested `fuzz` folder).
 [workspace]
 
-# Independent workspaces must repeat the root patch used by diacraft-fonts.
+# Independent workspaces must repeat the root patch used by rdrawcraft-fonts.
 [patch.crates-io]
 epaint_default_fonts = { git = "https://github.com/one-bit/egui.git", rev = "d08f107c062296cf7ea6b4a7c3dbdcc9e987ef9f" }
 

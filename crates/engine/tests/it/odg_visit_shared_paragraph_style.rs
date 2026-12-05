@@ -1,10 +1,10 @@
-//! GATEDE7D-HELD-PSTYLE, a regression of the guard for held paragraph face names: after an `.odg` has gone through `.diacraft` and come back, every paragraph of an automatic
+//! GATEDE7D-HELD-PSTYLE, a regression of the guard for held paragraph face names: after an `.odg` has gone through `.rdrawcraft` and come back, every paragraph of an automatic
 //! paragraph style is written with a style that carries the text properties the file's style stated (`style:font-name`, `fo:font-size`), **whether the paragraph's text is in a span or bare**.
 //! A paragraph that shares its style with another and lost them is drawn in the default style's face and size by every other reader.
 //!
 //! The vector is made by code from the ODF 1.4 Part 3 vocabulary (`style:font-face` §16.23, the default style §16.2, the text properties §16.29): an ODF 1.2 package whose two parts declare `Ark`
 //! (`Ark Sans`) and `Cove` (`Cove Serif`), a graphic default style that names `Cove` at 24 pt, the paragraph style `P3` (`Ark` at 10 pt), the text style `T2` (the same), and two rectangles, `A`
-//! with a paragraph of `P3` whose whole text is in a span of `T2` and `B` with a paragraph of `P3` and bare text. Each of the ways a file goes through `.diacraft` is tried with the rectangles in
+//! with a paragraph of `P3` whose whole text is in a span of `T2` and `B` with a paragraph of `P3` and bare text. Each of the ways a file goes through `.rdrawcraft` is tried with the rectangles in
 //! both orders, as an `.odg` package and as a flat drawing.
 
 use serde_json::json;
@@ -85,35 +85,35 @@ fn sources() -> Vec<(String, &'static str, Vec<u8>)> {
     ]
 }
 
-/// The plain visit: `source` as `name`, saved as `a.diacraft`, which a session of its own opens and saves as `b.odg`. Gives `b.odg`.
+/// The plain visit: `source` as `name`, saved as `a.rdrawcraft`, which a session of its own opens and saves as `b.odg`. Gives `b.odg`.
 fn visit(dir: &Dir, name: &str, source: &[u8]) -> Vec<u8> {
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.write(name, source) }));
-    run(&mut s, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
-    let mut t = opened(&dir.path("a.diacraft"));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
+    let mut t = opened(&dir.path("a.rdrawcraft"));
     run(&mut t, "file.save_as", json!({ "path": dir.path("b.odg") }));
     dir.read("b.odg")
 }
 
-/// Save As `.diacraft` and then as `.odg` in one session: `source` as `name`, saved as `a.diacraft`, and the same session saves as `b.odg`. Gives `b.odg`.
+/// Save As `.rdrawcraft` and then as `.odg` in one session: `source` as `name`, saved as `a.rdrawcraft`, and the same session saves as `b.odg`. Gives `b.odg`.
 fn save_as_both(dir: &Dir, name: &str, source: &[u8]) -> Vec<u8> {
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.write(name, source) }));
-    run(&mut s, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
     run(&mut s, "file.save_as", json!({ "path": dir.path("b.odg") }));
     dir.read("b.odg")
 }
 
-/// The crossing of the gate: `source` as `name`, then `a.diacraft`, `b.vsdx`, `c.diacraft` and `d.odg`. Gives `d.odg`.
+/// The crossing of the gate: `source` as `name`, then `a.rdrawcraft`, `b.vsdx`, `c.rdrawcraft` and `d.odg`. Gives `d.odg`.
 fn cross(dir: &Dir, name: &str, source: &[u8]) -> Vec<u8> {
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.write(name, source) }));
-    run(&mut s, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
-    let mut t = opened(&dir.path("a.diacraft"));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
+    let mut t = opened(&dir.path("a.rdrawcraft"));
     run(&mut t, "file.save_as", json!({ "path": dir.path("b.vsdx") }));
     let mut u = opened(&dir.path("b.vsdx"));
-    run(&mut u, "file.save_as", json!({ "path": dir.path("c.diacraft") }));
-    let mut v = opened(&dir.path("c.diacraft"));
+    run(&mut u, "file.save_as", json!({ "path": dir.path("c.rdrawcraft") }));
+    let mut v = opened(&dir.path("c.rdrawcraft"));
     run(&mut v, "file.save_as", json!({ "path": dir.path("d.odg") }));
     dir.read("d.odg")
 }
@@ -197,9 +197,9 @@ fn the_plain_visit_gives_both_paragraphs_the_text_properties_of_their_style() {
     assert!(found.is_empty(), "{found:#?}");
 }
 
-/// **Save As `.diacraft` and then as `.odg` in one session** writes the same file.
+/// **Save As `.rdrawcraft` and then as `.odg` in one session** writes the same file.
 #[test]
-fn saving_as_diacraft_and_then_as_odg_gives_both_paragraphs_the_text_properties_of_their_style() {
+fn saving_as_rdrawcraft_and_then_as_odg_gives_both_paragraphs_the_text_properties_of_their_style() {
     let found: Vec<String> =
         sources().into_iter().flat_map(|(what, name, source)| problems(&what, &save_as_both(&Dir::new(), name, &source))).collect();
     assert!(found.is_empty(), "{found:#?}");

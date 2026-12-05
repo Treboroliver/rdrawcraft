@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, Document, Master, Owner, Row, RowKey, Section, SectionKey, Shape, ShapeList, ShapeType, Sheet, Value};
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_doc::{Cell, Document, Master, Owner, Row, RowKey, Section, SectionKey, Shape, ShapeList, ShapeType, Sheet, Value};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value as Json, json};
 
 use crate::edit::{doc, drop_shape};
@@ -941,12 +941,12 @@ fn many_hyperlink_rows_are_read_to_a_cap_and_the_check_goes_on() {
 
 #[test]
 fn the_check_and_the_commands_are_in_the_registry_with_their_menus() {
-    let specs = diacraft_engine::command_specs();
+    let specs = rdrawcraft_engine::command_specs();
     for id in ["shape.alt_text", "page.alt_text", "master.alt_text", "review.check_accessibility"] {
         assert!(specs.iter().any(|c| c.id == id), "{id}");
     }
     let keys = |id: &str| {
-        diacraft_engine::param_keys(specs.iter().find(|c| c.id == id).unwrap().params).unwrap().iter().map(|k| (*k).to_owned()).collect::<Vec<_>>()
+        rdrawcraft_engine::param_keys(specs.iter().find(|c| c.id == id).unwrap().params).unwrap().iter().map(|k| (*k).to_owned()).collect::<Vec<_>>()
     };
     assert_eq!(keys("shape.alt_text"), ["id", "title", "description", "clear", "page"]);
     assert_eq!(keys("page.alt_text"), ["page", "title", "description", "clear"]);

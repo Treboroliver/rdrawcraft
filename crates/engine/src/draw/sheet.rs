@@ -24,13 +24,13 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_calc::{Budget, reference_name};
-use diacraft_doc::{
+use rdrawcraft_calc::{Budget, reference_name};
+use rdrawcraft_doc::{
     Cell, CellAddr, CellClass, CellEdit, CellWrite, Document, FormulaSlot, Lookup, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE, Owner, Resolved, Resolver,
     RowKey, SectionKey, ShapeList, ShapeRef, SheetKind, SheetRef, Value as Held, ValueKind, WriteOrigin, WriteOutcome, cell_info,
 };
-use diacraft_formula::{Expr, Formula, MAX_NODES, Number, ParseErrorKind, UnaryOp, parse_with_budget};
-use diacraft_units::{Unit, parse_unit};
+use rdrawcraft_formula::{Expr, Formula, MAX_NODES, Number, ParseErrorKind, UnaryOp, parse_with_budget};
+use rdrawcraft_units::{Unit, parse_unit};
 
 use super::scan::find_named;
 use super::{Problem, settle};
@@ -145,7 +145,7 @@ fn literal_of(expr: &Expr) -> Option<(f64, Unit)> {
 }
 
 /// How a parse that failed is said, for the text as it was given. `nodes_left` is what the call's budget of parts had left when the parse began.
-fn fault_words(error: &diacraft_formula::ParseError, given: &str, front: usize, nodes_left: usize) -> String {
+fn fault_words(error: &rdrawcraft_formula::ParseError, given: &str, front: usize, nodes_left: usize) -> String {
     if error.kind == ParseErrorKind::TooManyNodes && nodes_left < MAX_NODES {
         return format!("the formulas of one call have too many parts: at most {MAX_CALL_NODES} in all");
     }
@@ -767,7 +767,7 @@ pub fn apply(doc: &mut Document, writes: &[Write], batch: bool) -> Result<Done, 
                     && p.make.as_ref().is_some_and(|cell| matches!(cell.formula, FormulaSlot::Absent))
             }) {
                 let finished = crate::calc_index::ask(|_, budget, options| {
-                    diacraft_calc::update_master_literal_caches(doc, &before, &on_no_page, budget, options)
+                    rdrawcraft_calc::update_master_literal_caches(doc, &before, &on_no_page, budget, options)
                 })?;
                 if !finished {
                     return Err(Problem::failed(
@@ -823,13 +823,13 @@ mod tests {
     use super::*;
 
     fn literal(text: &str) -> Option<(f64, Unit)> {
-        let formula = diacraft_formula::parse(text);
+        let formula = rdrawcraft_formula::parse(text);
         literal_of(formula.ast.as_ref().unwrap())
     }
 
     #[test]
     fn master_literal_budget_refusal_preserves_the_session_and_debits_the_shared_steps() {
-        use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+        use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
         use serde_json::json;
 
         let master = MasterBuilder::new().shape(ShapeBuilder::new(5).formula("BeginArrow", "10+1", "11"));

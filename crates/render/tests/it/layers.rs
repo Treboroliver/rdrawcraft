@@ -1,7 +1,7 @@
 //! Layers.
 
-use diacraft_doc::RowKey;
-use diacraft_testkit::build::PageBuilder;
+use rdrawcraft_doc::RowKey;
+use rdrawcraft_testkit::build::PageBuilder;
 
 use crate::support::*;
 
@@ -13,7 +13,7 @@ fn layer_row(p: PageBuilder, ix: u32, visible: &str) -> PageBuilder {
         .row_cell("Layer", None, key, "Status", "0")
 }
 
-fn on(layers: &str, x: f64, color: &str) -> diacraft_testkit::build::ShapeBuilder {
+fn on(layers: &str, x: f64, color: &str) -> rdrawcraft_testkit::build::ShapeBuilder {
     rect(10 + x as u32, x, 1.0, 0.8, 0.8).cell("FillForegnd", color).cell("LayerMember", layers)
 }
 

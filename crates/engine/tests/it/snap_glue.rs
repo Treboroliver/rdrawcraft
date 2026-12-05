@@ -7,9 +7,9 @@
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_doc::{CellAddr, Owner, Resolver, SheetRef};
-use diacraft_engine::{EngineError, Session};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape, shape_with};
+use rdrawcraft_doc::{CellAddr, Owner, Resolver, SheetRef};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape, shape_with};
 use serde_json::{Value, json};
 
 use crate::{blank_session, check_session, run, snapshot};
@@ -525,7 +525,7 @@ fn a_scaled_drawing_writes_the_place_in_drawing_units_and_follows_in_paper_inche
     // glued formula is a drawing length (`DL`).
     let mut s = guides_only();
     run(&mut s, "page.scale", json!({"preset": "metric_1_100"}));
-    let k = s.document().map(|d| diacraft_engine::draw::units_per_inch(d, 1)).unwrap();
+    let k = s.document().map(|d| rdrawcraft_engine::draw::units_per_inch(d, 1)).unwrap();
     assert!(near(k, 100.0), "{k}");
     let g = guide(&mut s, "vertical", 2.0);
     let r = run(&mut s, "shape.drop", json!({"master": "rectangle", "page": 1, "x": 5.0, "y": 3.0}));
@@ -535,7 +535,7 @@ fn a_scaled_drawing_writes_the_place_in_drawing_units_and_follows_in_paper_inche
     let out = run(&mut s, "shape.move", json!({"ids": [id], "dx": 2.03 - (5.0 - w / 2.0), "dy": 0.0, "snap": true}));
     assert_eq!(out["snap"]["held"], json!([id]), "{out}");
     let middle_x = (2.0 + w / 2.0) * k;
-    let text = |n: f64| diacraft_engine::stencil::number_text(n);
+    let text = |n: f64| rdrawcraft_engine::stencil::number_text(n);
     assert_eq!(local(&s, id, "AlignLeft").0, Some(single("INTERSECTX", g, (&text(middle_x), &text(300.0)))));
     assert!(near(value(&s, id, "AlignLeft"), 200.0), "drawing units: {}", value(&s, id, "AlignLeft"));
     run(&mut s, "guide.move", json!({"id": g, "at": 2.5}));
@@ -583,7 +583,7 @@ fn glued_file() -> Vec<u8> {
 
 fn scratch(name: &str) -> String {
     static NEXT: AtomicUsize = AtomicUsize::new(0);
-    let dir = std::env::temp_dir().join(format!("diacraft-snap-glue-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+    let dir = std::env::temp_dir().join(format!("rdrawcraft-snap-glue-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
     std::fs::create_dir_all(&dir).unwrap();
     dir.join(name).to_str().unwrap().to_owned()
 }
@@ -591,7 +591,7 @@ fn scratch(name: &str) -> String {
 /// The text of the page part of the drawing at `path`.
 fn page_xml(path: &str) -> String {
     let bytes = std::fs::read(path).unwrap();
-    let pkg = diacraft_opc::Package::read(&bytes, &diacraft_opc::Limits::default()).unwrap();
+    let pkg = rdrawcraft_opc::Package::read(&bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     String::from_utf8(pkg.part("/visio/pages/page1.xml").unwrap().to_vec()).unwrap()
 }
 
@@ -610,7 +610,7 @@ fn a_file_s_glue_opens_follows_a_moved_guide_and_an_unrelated_edit_keeps_its_byt
     // The guides move their shapes, by the file's own formulas.
     let mut s = Session::new();
     run(&mut s, "file.open", json!({"path": path}));
-    let k = s.document().map(|d| diacraft_engine::draw::units_per_inch(d, 1)).unwrap();
+    let k = s.document().map(|d| rdrawcraft_engine::draw::units_per_inch(d, 1)).unwrap();
     run(&mut s, "guide.move", json!({"id": 7, "at": 4.0 / k}));
     assert!(near(value(&s, 1, "PinX"), 5.0) && near(value(&s, 2, "PinX"), 4.0) && near(value(&s, 2, "PinY"), 6.0));
     run(&mut s, "guide.move", json!({"id": 8, "at": 7.0 / k}));
@@ -705,7 +705,7 @@ fn near_p(a: (f64, f64), b: (f64, f64)) -> bool {
 fn named_anywhere(s: &Session, id: u32) -> bool {
     let needle = format!("Sheet.{id}!");
     let doc = s.document().unwrap();
-    let mut stack: Vec<&diacraft_doc::Shape> = doc.page(1).unwrap().shapes.iter().map(|sh| &**sh).collect();
+    let mut stack: Vec<&rdrawcraft_doc::Shape> = doc.page(1).unwrap().shapes.iter().map(|sh| &**sh).collect();
     while let Some(shape) = stack.pop() {
         if SIX.iter().any(|n| shape.sheet.cell(n).and_then(|c| c.formula.text()).is_some_and(|f| f.contains(&needle))) {
             return true;
@@ -818,10 +818,10 @@ fn grouping_a_guide_releases_the_shapes_held_to_it_where_they_are() {
     for with_its_shape in [true, false] {
         let (mut s, g, id) = held_by_its_left_edge();
         let other = box_at(&mut s, 8.0, 8.0);
-        let before = diacraft_engine::draw::shape_corners(s.document().unwrap(), 1, id).unwrap();
+        let before = rdrawcraft_engine::draw::shape_corners(s.document().unwrap(), 1, id).unwrap();
         let ids = if with_its_shape { vec![g, id] } else { vec![g, other] };
         let group = id_of(&run(&mut s, "shape.group", json!({"ids": ids})));
-        let after = diacraft_engine::draw::shape_corners(s.document().unwrap(), 1, id).unwrap();
+        let after = rdrawcraft_engine::draw::shape_corners(s.document().unwrap(), 1, id).unwrap();
         assert!(before.iter().zip(after.iter()).all(|(p, q)| near_p(*p, *q)), "{with_its_shape}: {before:?} became {after:?}");
         assert!(!named_anywhere(&s, g), "{with_its_shape}");
         assert!(rows_from(&s, id).is_empty(), "{with_its_shape}");
@@ -1022,13 +1022,13 @@ fn grouping_a_held_shape_without_its_guide_releases_it_where_it_is() {
     // it names the guide; the guide, outside the group, carries nothing.
     let (mut s, g, id) = held_by_its_left_edge();
     let other = box_at(&mut s, 8.0, 8.0);
-    let before = diacraft_engine::draw::shape_corners(s.document().unwrap(), 1, id).unwrap();
+    let before = rdrawcraft_engine::draw::shape_corners(s.document().unwrap(), 1, id).unwrap();
     run(&mut s, "shape.group", json!({"ids": [id, other]}));
-    let after = diacraft_engine::draw::shape_corners(s.document().unwrap(), 1, id).unwrap();
+    let after = rdrawcraft_engine::draw::shape_corners(s.document().unwrap(), 1, id).unwrap();
     assert!(before.iter().zip(after.iter()).all(|(p, q)| near_p(*p, *q)), "{before:?} became {after:?}");
     assert!(rows_from(&s, id).is_empty() && !named_anywhere(&s, g));
     run(&mut s, "guide.move", json!({"id": g, "at": 1.0}));
-    let moved = diacraft_engine::draw::shape_corners(s.document().unwrap(), 1, id).unwrap();
+    let moved = rdrawcraft_engine::draw::shape_corners(s.document().unwrap(), 1, id).unwrap();
     assert!(before.iter().zip(moved.iter()).all(|(p, q)| near_p(*p, *q)), "the guide carries nothing now: {moved:?}");
     run(&mut s, "guide.delete", json!({"id": g}));
     assert_eq!(check_session(&s), Ok(()));
@@ -1097,9 +1097,9 @@ fn a_half_turned_shape_whose_pin_is_off_its_middle_is_released() {
     run(&mut s, "shape.rotate", json!({"ids": [id], "angle": 180.0}));
     assert!(rows_from(&s, id).is_empty());
     assert_eq!(formula(&s, id, "AlignLeft"), None);
-    let corners = diacraft_engine::draw::shape_corners(s.document().unwrap(), 1, id).unwrap();
+    let corners = rdrawcraft_engine::draw::shape_corners(s.document().unwrap(), 1, id).unwrap();
     run(&mut s, "guide.move", json!({"id": g, "at": 2.0}));
-    let after = diacraft_engine::draw::shape_corners(s.document().unwrap(), 1, id).unwrap();
+    let after = rdrawcraft_engine::draw::shape_corners(s.document().unwrap(), 1, id).unwrap();
     assert!(corners.iter().zip(after.iter()).all(|(p, q)| near_p(*p, *q)), "the guide carries it no more");
     assert_eq!(check_session(&s), Ok(()));
 }

@@ -15,8 +15,8 @@
 use std::cell::OnceCell;
 use std::collections::HashSet;
 
-use diacraft_doc::{Cell, CellAddr, CellEdit, FormulaSlot, Shape, SheetRef, Value};
-use diacraft_formula::{Expr, Qualifier};
+use rdrawcraft_doc::{Cell, CellAddr, CellEdit, FormulaSlot, Shape, SheetRef, Value};
+use rdrawcraft_formula::{Expr, Qualifier};
 
 use super::read::Reader;
 
@@ -100,15 +100,15 @@ fn mark_of(e: &Expr) -> Mark {
             {
                 return Mark::Sheet(id);
             }
-            Mark::Other(diacraft_formula::print(e))
+            Mark::Other(rdrawcraft_formula::print(e))
         }
         Expr::Call(call) if call.is("REF") && call.args.is_empty() => Mark::Lost,
-        other => Mark::Other(diacraft_formula::print(other)),
+        other => Mark::Other(rdrawcraft_formula::print(other)),
     }
 }
 
 /// The code a `DEPENDSON` call opens with: a whole number from 0 to 999,999.
-fn code_of(call: &diacraft_formula::Call) -> Option<u32> {
+fn code_of(call: &rdrawcraft_formula::Call) -> Option<u32> {
     let code = match call.args.first() {
         Some(Some(Expr::Number(n))) => n.quantity().map(|q| q.stored),
         _ => None,
@@ -205,7 +205,7 @@ impl Ties {
     pub(crate) fn check_rewritable(&self, id: u32) -> Result<(), super::Problem> {
         if self.truncated {
             return Err(super::Problem::failed(format!(
-                "the Relationships of shape {id} names more than {MAX_TIE_MARKS} shapes, which is more than DiaCraft reads or rewrites: take some away first"
+                "the Relationships of shape {id} names more than {MAX_TIE_MARKS} shapes, which is more than RDrawCraft reads or rewrites: take some away first"
             )));
         }
         Ok(())
@@ -447,7 +447,7 @@ mod tests {
     use super::*;
 
     fn of(formula: &str) -> Ties {
-        let parsed = diacraft_formula::parse(formula);
+        let parsed = rdrawcraft_formula::parse(formula);
         Ties::from_expr(parsed.ast.as_ref().unwrap())
     }
 

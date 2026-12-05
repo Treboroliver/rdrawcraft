@@ -1,10 +1,10 @@
 //! Timed twins of the counted tests (ignored: a time moves with the load on the machine, and no test asserts one in the gate). Each prints its time beside a **yardstick**, the plain work the
 //! same page costs to read: a pass over the page's top-level shapes reading forty cells of each through the model's own reader, which is what reading a shape's box and flags comes to.
-//! Run by hand with `cargo nextest run -p diacraft-engine --lib --run-ignored only --no-capture -E 'test(/route_scene::tests::timed::/)'`, with `uptime` under 32.
+//! Run by hand with `cargo nextest run -p rdrawcraft-engine --lib --run-ignored only --no-capture -E 'test(/route_scene::tests::timed::/)'`, with `uptime` under 32.
 
 use std::time::{Duration, Instant};
 
-use diacraft_doc::{Document, Owner, ShapeRef, SheetRef};
+use rdrawcraft_doc::{Document, Owner, ShapeRef, SheetRef};
 
 use super::build::{boxed, nudge_at, page, shift};
 use super::plenty;
@@ -79,7 +79,7 @@ fn a_put_right_with_one_step_left_for_a_wide_group_costs_a_fraction_of_reading_i
     let (_, whole) = timed(|| Scene::read(&doc, 1, &mut plenty()));
     let (stopped, short) = timed(|| {
         let mut scene = Scene::new(1);
-        scene.put_right(&doc, 1, &mut diacraft_route::Work::new(3)).incomplete
+        scene.put_right(&doc, 1, &mut rdrawcraft_route::Work::new(3)).incomplete
     });
     eprintln!("TIMED a group of 10,000 members read whole {whole:?}; with three steps of work {short:?}");
     assert!(stopped, "three steps are not the group");

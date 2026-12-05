@@ -1,4 +1,4 @@
-//! What a stencil file DiaCraft writes says of itself (F1 and F3).
+//! What a stencil file RDrawCraft writes says of itself (F1 and F3).
 //!
 //! **The title** (F1; the owner's ruling of 2026-11-28): `docProps/core.xml`'s `dc:title` of a `.vssx` or `.vssm` is the stencil's own name. A title a person's file holds stays. A stencil
 //! made new with no name of its own (the new drawing's `Untitled`, or none) has no `dc:title`, and no name is made up from the file's. A stencil saved back into itself keeps what it holds.
@@ -13,11 +13,11 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_container::xml::{self, El};
-use diacraft_engine::Session;
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::package::{MasterSpec, PageSpec, Pkg, VsdxBuilder, cell, shape};
-use diacraft_vsdx::Variant;
+use rdrawcraft_container::xml::{self, El};
+use rdrawcraft_engine::Session;
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, Pkg, VsdxBuilder, cell, shape};
+use rdrawcraft_vsdx::Variant;
 use serde_json::{Value, json};
 
 use crate::{blank_session, run};
@@ -33,7 +33,7 @@ struct Dir(PathBuf);
 impl Dir {
     fn new() -> Dir {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let dir = std::env::temp_dir().join(format!("diacraft-engine-stencilmeta-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-engine-stencilmeta-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&dir).unwrap();
         Dir(dir)
     }
@@ -176,7 +176,7 @@ const PREVIEW: &str = "/docProps/thumbnail.png";
 const SOURCE_TIME: &str = "2022-02-02T02:02:02Z";
 
 fn stencil_with_preview(title: &str, master_attrs: &str, page: &str, png: &[u8]) -> Vec<u8> {
-    use diacraft_testkit::package::PK;
+    use rdrawcraft_testkit::package::PK;
 
     let core = format!(
         r#"<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/"><dc:title>{title}</dc:title><dcterms:modified>{SOURCE_TIME}</dcterms:modified></cp:coreProperties>"#
@@ -193,7 +193,7 @@ fn stencil_with_preview(title: &str, master_attrs: &str, page: &str, png: &[u8])
 
 fn assert_stencil_bookkeeping(path: &str, preview: Option<&[u8]>, application: &str, modified: &str) {
     let pkg = Package::read(&std::fs::read(path).unwrap(), &Limits::default()).unwrap();
-    let kind = format!("{}thumbnail", diacraft_testkit::package::PK);
+    let kind = format!("{}thumbnail", rdrawcraft_testkit::package::PK);
     let root = pkg.rels("/").unwrap();
     let mut rows = root.items.iter().filter(|row| row.ty == kind);
     let app = xml::parse(pkg.part("/docProps/app.xml").unwrap()).unwrap();
@@ -223,7 +223,7 @@ fn a_stencil_prompt_fill_preserves_the_preview_after_a_native_reopen_unless_cont
         if moved {
             run(&mut s, "shape.move", json!({ "ids": [1], "dx": 1.0, "dy": 0.0 }));
         }
-        let native = dir.path("visit.diacraft-stencil");
+        let native = dir.path("visit.rdrawcraft-stencil");
         save_as(&mut s, &native);
         let mut reopened = crate::native_common::opened(&native);
         assert!(!reopened.is_dirty());
@@ -236,7 +236,7 @@ fn a_stencil_prompt_fill_preserves_the_preview_after_a_native_reopen_unless_cont
         if keeps_preview {
             assert_stencil_bookkeeping(&out, Some(&png), "Harbor Studio", SOURCE_TIME);
         } else {
-            assert_stencil_bookkeeping(&out, None, "DiaCraft", "2030-03-17T17:46:40Z");
+            assert_stencil_bookkeeping(&out, None, "RDrawCraft", "2030-03-17T17:46:40Z");
         }
     }
 }
@@ -251,7 +251,7 @@ fn a_direct_unedited_stencil_save_keeps_the_preview_and_the_missing_prompt() {
     assert_eq!(prompts_of(&path)["Harbor"], None);
     assert_eq!(title_of(&path).as_deref(), Some("Harbor Set"));
     // A direct save into a foreign file names its writer.
-    assert_stencil_bookkeeping(&path, Some(&png), "DiaCraft", SOURCE_TIME);
+    assert_stencil_bookkeeping(&path, Some(&png), "RDrawCraft", SOURCE_TIME);
 }
 
 // ------------------------------------------------------------------------------------------------------------------- F1: the title
@@ -300,10 +300,10 @@ fn a_named_drawing_gives_a_stencil_its_name_by_every_route() {
     save_as(&mut s, &path);
     assert_eq!(title_of(&path).as_deref(), Some(name));
     assert!(part_text(&path, "/docProps/core.xml").contains("<dc:title>Valves &amp; &lt;Pumps&gt; – Ünïcode 日本</dc:title>"), "escaped once");
-    // The model route, from DiaCraft's own stencil.
-    save_as(&mut s, &dir.path("own.diacraft-stencil"));
+    // The model route, from RDrawCraft's own stencil.
+    save_as(&mut s, &dir.path("own.rdrawcraft-stencil"));
     let mut t = Session::new();
-    open(&mut t, &dir.path("own.diacraft-stencil"));
+    open(&mut t, &dir.path("own.rdrawcraft-stencil"));
     let out = dir.path("Out.vssx");
     save_as(&mut t, &out);
     assert_eq!(title_of(&out).as_deref(), Some(name));
@@ -399,12 +399,12 @@ fn an_unnamed_stencil_is_written_without_untitled_from_every_drawing_and_a_drawi
     let stencil = dir.path("From a drawing.vssx");
     save_as(&mut s, &stencil);
     assert_eq!(title_of(&stencil), None);
-    // From DiaCraft's own stencil, the model route.
+    // From RDrawCraft's own stencil, the model route.
     let mut t = blank_session();
     drop_master(&mut t, "rectangle", 2.0);
-    save_as(&mut t, &dir.path("own.diacraft-stencil"));
+    save_as(&mut t, &dir.path("own.rdrawcraft-stencil"));
     let mut u = Session::new();
-    open(&mut u, &dir.path("own.diacraft-stencil"));
+    open(&mut u, &dir.path("own.rdrawcraft-stencil"));
     save_as(&mut u, &dir.path("Out.vssx"));
     assert_eq!(title_of(&dir.path("Out.vssx")), None);
     // A drawing whose title element is empty has no name either: a Save As of the file leaves its element as it was (package V9).
@@ -771,16 +771,16 @@ fn a_repeated_master_id_never_takes_the_prompt_the_file_gives_the_first() {
 
 #[test]
 fn a_generated_stencil_of_built_in_masters_with_no_description_gives_each_its_name() {
-    for ext in ["vssx", "diacraft-stencil"] {
+    for ext in ["vssx", "rdrawcraft-stencil"] {
         let dir = Dir::new();
         let mut s = blank_session();
         for (at, id) in ["rectangle", "diamond", "process"].into_iter().enumerate() {
             drop_master(&mut s, id, 2.0 + 2.0 * at as f64);
         }
-        if ext == "diacraft-stencil" {
-            save_as(&mut s, &dir.path("own.diacraft-stencil"));
+        if ext == "rdrawcraft-stencil" {
+            save_as(&mut s, &dir.path("own.rdrawcraft-stencil"));
             s = Session::new();
-            open(&mut s, &dir.path("own.diacraft-stencil"));
+            open(&mut s, &dir.path("own.rdrawcraft-stencil"));
         }
         let path = dir.path("made.vssx");
         save_as(&mut s, &path);
@@ -845,7 +845,7 @@ fn chosen(s: &mut Session) -> bool {
     group["customized"] == true && group["masters"][0]["id"] == "trapezoid"
 }
 
-/// A drawing with a master, a Quick Shapes choice and another setting of DiaCraft's data.
+/// A drawing with a master, a Quick Shapes choice and another setting of RDrawCraft's data.
 fn with_choices() -> Session {
     let mut s = blank_session();
     drop_master(&mut s, "rectangle", 2.0);
@@ -868,7 +868,7 @@ fn a_stencil_file_holds_no_quick_shapes_and_every_other_save_and_the_session_kee
             let path = dir.path(&format!("s{n}.{ext}"));
             save_as(session, &path);
             assert_eq!(parts_holding(&path, "quick_shapes"), Vec::<String>::new(), "{n} {ext}");
-            assert!(!parts_holding(&path, "autoconnect").is_empty(), "{n}: the rest of DiaCraft's data stays");
+            assert!(!parts_holding(&path, "autoconnect").is_empty(), "{n}: the rest of RDrawCraft's data stays");
             assert!(chosen(session), "{n}: the session keeps the choice");
             assert!(!session.is_dirty());
             // A save with no edit writes the same bytes, and an edited save no choice either.
@@ -890,13 +890,13 @@ fn a_stencil_file_holds_no_quick_shapes_and_every_other_save_and_the_session_kee
             save_as(session, &back);
             assert!(!parts_holding(&back, "quick_shapes").is_empty(), "{n}: a drawing saved from the session keeps them");
         }
-        let native = dir.path("own.diacraft-stencil");
+        let native = dir.path("own.rdrawcraft-stencil");
         let mut u = with_choices();
         save_as(&mut u, &dir.path("first.vssx"));
         save_as(&mut u, &native);
         let mut v = Session::new();
         open(&mut v, &native);
-        assert!(chosen(&mut v), "DiaCraft's own stencil keeps them");
+        assert!(chosen(&mut v), "RDrawCraft's own stencil keeps them");
     }
 }
 
@@ -928,9 +928,9 @@ fn a_stencil_that_holds_quick_shapes_is_left_by_a_save_with_no_edit_and_loses_th
     let dir = Dir::new();
     // A stencil as an earlier build wrote one: the drawing's data in it, the choice too, and a setting a later build might add.
     let mut made = with_choices().document().unwrap().clone();
-    assert!(made.set_diacraft_child("later_setting", Some(&[("v", "kept")])));
-    let options = diacraft_vsdx::WriteOptions { variant: Variant::from_extension("vssx"), ..diacraft_vsdx::WriteOptions::default() };
-    let bytes = diacraft_vsdx::write_with(&made, None, &options).unwrap().bytes;
+    assert!(made.set_rdrawcraft_child("later_setting", Some(&[("v", "kept")])));
+    let options = rdrawcraft_vsdx::WriteOptions { variant: Variant::from_extension("vssx"), ..rdrawcraft_vsdx::WriteOptions::default() };
+    let bytes = rdrawcraft_vsdx::write_with(&made, None, &options).unwrap().bytes;
     let path = dir.write("old.vssx", &bytes);
     assert!(!parts_holding(&path, "quick_shapes").is_empty());
     let mut s = Session::new();

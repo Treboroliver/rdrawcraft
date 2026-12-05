@@ -1,11 +1,11 @@
-//! The feature comparison page: `site/feature-comparison.html` compares DiaCraft with the reference app, draw.io and LibreOffice Draw, row by row.
+//! The feature comparison page: `site/feature-comparison.html` compares RDrawCraft with the reference app, draw.io and LibreOffice Draw, row by row.
 //!
 //! **The page is made from data.** The page file holds the words a person wrote (the title, the lead, how to read the table, the notices) and six regions that this module makes again from the
 //! data each time `cargo xtask site --write` runs, between the marker lines `<!-- NAME:begin -->` and `<!-- NAME:end -->`: `facts` (the title block), `asof` (the line that says when the sources
-//! were read), `editions` (the captions of the reference app's plans), `toc` (the list of areas), `areas` (one table for each area) and `only` (the features only DiaCraft has). `cargo xtask site`
+//! were read), `editions` (the captions of the reference app's plans), `toc` (the list of areas), `areas` (one table for each area) and `only` (the features only RDrawCraft has). `cargo xtask site`
 //! makes them again in memory and says the page is stale when they differ, so a page that is not the data's is a failed check. The data is [`MATRIX`], read as `docs/parity-matrix.md` says.
 //!
-//! **The DiaCraft column is computed.** A row is Full only if every checklist row it names is done (D) in `docs/parity-checklist.md`, Not yet if every one is missing (M) and Partial otherwise; the
+//! **The RDrawCraft column is computed.** A row is Full only if every checklist row it names is done (D) in `docs/parity-checklist.md`, Not yet if every one is missing (M) and Partial otherwise; the
 //! few rows that name no checklist row take the value and the source they give. Every checklist row must be in exactly one row of the data, so a row added to the checklist, or renamed, is an
 //! error here until the data says where it belongs. The other columns are the research's: the value, what it rests on, the sources and the day they were read.
 //!
@@ -23,7 +23,7 @@ use super::settings::Settings;
 
 /// The page this module makes parts of, a file of `site/`.
 pub(super) const PAGE: &str = "feature-comparison.html";
-/// The data, and the checklist it scores DiaCraft from, as paths from the repository's root.
+/// The data, and the checklist it scores RDrawCraft from, as paths from the repository's root.
 const MATRIX: &str = "docs/parity-matrix.toml";
 const CHECKLIST: &str = "docs/parity-checklist.md";
 /// The most bytes of either file that are read: the data is some 300 thousand, the checklist some 200 thousand.
@@ -144,7 +144,7 @@ enum Score {
     Missing,
 }
 
-/// The DiaCraft cell of a row.
+/// The RDrawCraft cell of a row.
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum Us {
     /// Computed from the checklist rows the row names, in the data's order.
@@ -169,7 +169,7 @@ struct Row {
     reference: Reference,
     libreoffice: Evidence,
     drawio: Evidence,
-    diacraft: Us,
+    rdrawcraft: Us,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -178,7 +178,7 @@ struct Area {
     label: String,
 }
 
-/// Whether a tool lacks a feature that only DiaCraft is said to have.
+/// Whether a tool lacks a feature that only RDrawCraft is said to have.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Lacks {
     Yes,
@@ -195,12 +195,12 @@ struct OnlyCell {
     note: String,
 }
 
-/// A feature that only DiaCraft has: listed only if it ships and every tool of the page lacks it.
+/// A feature that only RDrawCraft has: listed only if it ships and every tool of the page lacks it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Only {
     id: String,
     feature: String,
-    /// DiaCraft's own documents that describe it, as paths from the repository's root (a `#fragment` dropped).
+    /// RDrawCraft's own documents that describe it, as paths from the repository's root (a `#fragment` dropped).
     docs: Vec<String>,
     reference: OnlyCell,
     libreoffice: OnlyCell,
@@ -416,9 +416,9 @@ fn doc_path(raw: &str, exists: &dyn Fn(&str) -> bool, at: &str) -> Result<String
     Ok(path.to_owned())
 }
 
-/// The DiaCraft cell of a row, and the checklist rows it used (each may be in one row only).
+/// The RDrawCraft cell of a row, and the checklist rows it used (each may be in one row only).
 fn us_of(row: &Table, scores: &BTreeMap<String, Score>, used: &mut BTreeSet<String>, exists: &dyn Fn(&str) -> bool, at: &str) -> Result<Us, String> {
-    let rule = table_of(row, "diacraft", at)?;
+    let rule = table_of(row, "rdrawcraft", at)?;
     let names = strings_of(row, "checklist", at)?;
     match text_of(rule, "rule", at)? {
         "checklist" => {
@@ -441,7 +441,7 @@ fn us_of(row: &Table, scores: &BTreeMap<String, Score>, used: &mut BTreeSet<Stri
             }
             let value = value_of(rule, "value", at)?;
             if value == Value::Unknown {
-                return Err(err(at, "a DiaCraft cell is Full, Partial or Not yet"));
+                return Err(err(at, "a RDrawCraft cell is Full, Partial or Not yet"));
             }
             let source = doc_path(text_of(rule, "source", at)?, exists, at)?;
             Ok(Us::Manual { value, source, note: text_of(rule, "note", at)?.to_owned() })
@@ -481,7 +481,7 @@ fn row_of(table: &Table, inputs: &Inputs<'_>, used: &mut BTreeSet<String>, ids: 
         reference: reference_of(table_of(table, "reference", &at)?, inputs.keys, &at)?,
         libreoffice: evidence(table_of(table, "libreoffice", &at)?, inputs.keys, &format!("{at}, LibreOffice"))?,
         drawio: evidence(table_of(table, "drawio", &at)?, inputs.keys, &format!("{at}, draw.io"))?,
-        diacraft: us_of(table, inputs.scores, used, inputs.exists, &at)?,
+        rdrawcraft: us_of(table, inputs.scores, used, inputs.exists, &at)?,
     })
 }
 
@@ -506,10 +506,10 @@ fn only_cell(table: &Table, keys: &BTreeMap<String, String>, at: &str) -> Result
 }
 
 fn only_of(table: &Table, keys: &BTreeMap<String, String>, exists: &dyn Fn(&str) -> bool) -> Result<(bool, Only), String> {
-    let id = text_of(table, "id", "an item that only DiaCraft has")?;
+    let id = text_of(table, "id", "an item that only RDrawCraft has")?;
     let at = format!("item `{id}`");
     let ships = table.get("ships").and_then(Toml::as_bool).ok_or_else(|| err(&at, "expected `ships = true` or `false`"))?;
-    let docs = strings_of(table, "diacraft_sources", &at)?.iter().map(|raw| doc_path(raw, exists, &at)).collect::<Result<Vec<_>, _>>()?;
+    let docs = strings_of(table, "rdrawcraft_sources", &at)?.iter().map(|raw| doc_path(raw, exists, &at)).collect::<Result<Vec<_>, _>>()?;
     let only = Only {
         id: id.to_owned(),
         feature: text_of(table, "feature", &at)?.to_owned(),
@@ -621,7 +621,7 @@ pub(super) fn load(root: &Path) -> Result<Comparison, String> {
 }
 
 impl Comparison {
-    /// How many rows each column has with each value: (Full, Partial, Not yet, unknown), for the reference app, draw.io, LibreOffice and DiaCraft.
+    /// How many rows each column has with each value: (Full, Partial, Not yet, unknown), for the reference app, draw.io, LibreOffice and RDrawCraft.
     pub(super) fn counts(&self) -> [[usize; 4]; 4] {
         let mut counts = [[0; 4]; 4];
         let slot = |value: Value| match value {
@@ -631,7 +631,7 @@ impl Comparison {
             Value::Unknown => 3,
         };
         for row in &self.rows {
-            for (column, value) in [row.reference.value, row.drawio.value, row.libreoffice.value, row.diacraft.value()].into_iter().enumerate() {
+            for (column, value) in [row.reference.value, row.drawio.value, row.libreoffice.value, row.rdrawcraft.value()].into_iter().enumerate() {
                 if let Some(count) = counts.get_mut(column).and_then(|c| c.get_mut(slot(value))) {
                     *count += 1;
                 }
@@ -644,7 +644,7 @@ impl Comparison {
     pub(super) fn line(&self) -> String {
         let [_, _, _, us] = self.counts();
         format!(
-            "site: feature comparison: {} rows in {} areas, {} features only DiaCraft has; DiaCraft is Full in {}, Partial in {} and Not yet in {}",
+            "site: feature comparison: {} rows in {} areas, {} features only RDrawCraft has; RDrawCraft is Full in {}, Partial in {} and Not yet in {}",
             self.rows.len(),
             self.areas.len(),
             self.only.len(),
@@ -709,7 +709,7 @@ struct View<'a> {
 
 const DRAWIO: &str = "draw.io";
 const LIBREOFFICE: &str = "LibreOffice Draw";
-const OURS: &str = "DiaCraft";
+const OURS: &str = "RDrawCraft";
 
 /// The mark of a value: a shape that differs for each (a disc, a half disc, a ring, a dashed ring, a question mark) and the word, so that colour is never the only difference. A Not yet that rests
 /// on a documentation that does not mention the feature says so under the word.
@@ -804,7 +804,7 @@ impl View<'_> {
         self.td(column, class, &inner)
     }
 
-    /// The DiaCraft cell of the row `id`: the mark, what the checklist says in numbers, the link to it, and the row's id, which a correction can name.
+    /// The RDrawCraft cell of the row `id`: the mark, what the checklist says in numbers, the link to it, and the row's id, which a correction can name.
     fn us_cell(&self, id: &str, us: &Us) -> String {
         let mut inner = mark(us.value(), true);
         let named = format!("<p class=\"cmp-read\">Row id {}</p>", esc(id));
@@ -836,7 +836,7 @@ impl View<'_> {
             self.reference_cell(&row.reference),
             self.evidence_cell(DRAWIO, "cmp-io", &row.drawio),
             self.evidence_cell(LIBREOFFICE, "cmp-lo", &row.libreoffice),
-            self.us_cell(&row.id, &row.diacraft)
+            self.us_cell(&row.id, &row.rdrawcraft)
         )
     }
 
@@ -878,7 +878,7 @@ impl View<'_> {
         for area in &self.cmp.areas {
             out.push_str(&format!("<li><a href=\"#area-{}\"><span>{}</span></a></li>\n", esc(&area.key), esc(&area.label)));
         }
-        out.push_str("<li><a href=\"#only\"><span>Only in DiaCraft</span></a></li>\n");
+        out.push_str("<li><a href=\"#only\"><span>Only in RDrawCraft</span></a></li>\n");
         out
     }
 
@@ -890,7 +890,7 @@ impl View<'_> {
         }
         let read: Vec<String> = days.iter().map(|d| day(d, false)).collect();
         format!(
-            "<div><dt>Rows</dt><dd><b>{}</b></dd></div>\n<div><dt>Areas</dt><dd><b>{}</b></dd></div>\n<div><dt>Sources read</dt><dd>{}</dd></div>\n<div><dt>DiaCraft</dt><dd>Release <b>{}</b></dd></div>\n",
+            "<div><dt>Rows</dt><dd><b>{}</b></dd></div>\n<div><dt>Areas</dt><dd><b>{}</b></dd></div>\n<div><dt>Sources read</dt><dd>{}</dd></div>\n<div><dt>RDrawCraft</dt><dd>Release <b>{}</b></dd></div>\n",
             self.cmp.rows.len(),
             self.cmp.areas.len(),
             esc(&read.join(" · ")),
@@ -899,7 +899,7 @@ impl View<'_> {
     }
 
     /// The line that says where the cells come from and when they were read, and where to report a correction. It names the copy of
-    /// LibreOffice Draw run as a black box only when a cell of it, in a row or in the list of what only DiaCraft has, rests on one.
+    /// LibreOffice Draw run as a black box only when a cell of it, in a row or in the list of what only RDrawCraft has, rests on one.
     fn asof(&self) -> String {
         let (mut io, mut lo) = (BTreeSet::new(), BTreeSet::new());
         for row in &self.cmp.rows {
@@ -939,7 +939,7 @@ impl View<'_> {
         out
     }
 
-    /// What the other tools say of one feature that only DiaCraft has.
+    /// What the other tools say of one feature that only RDrawCraft has.
     fn only_tool(&self, name: &str, cell: &OnlyCell) -> String {
         let note = if cell.note.is_empty() { String::new() } else { format!("{}. ", self.sentence(&cell.note)) };
         format!(
@@ -953,7 +953,7 @@ impl View<'_> {
     fn only_item(&self, item: &Only) -> String {
         let docs: Vec<String> = item.docs.iter().map(|path| self.repo_link(path, path.strip_prefix("docs/").unwrap_or(path))).collect();
         format!(
-            "<li id=\"{}\"><p class=\"cmp-only-name\">{}</p><dl class=\"cmp-others\">{}{}{}</dl><p class=\"cmp-docs\">In DiaCraft: {}</p></li>\n",
+            "<li id=\"{}\"><p class=\"cmp-only-name\">{}</p><dl class=\"cmp-others\">{}{}{}</dl><p class=\"cmp-docs\">In RDrawCraft: {}</p></li>\n",
             esc(&item.id),
             esc(&item.feature),
             self.only_tool(&self.reference, &item.reference),

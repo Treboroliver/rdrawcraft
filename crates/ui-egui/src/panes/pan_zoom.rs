@@ -20,7 +20,7 @@ use std::collections::HashSet;
 use egui::{CornerRadius, Pos2, Rect, Sense, Shape, Stroke, StrokeKind, Ui, pos2, vec2};
 use serde_json::json;
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::canvas::view::{self, MAX_TOP, MIN_ZOOM, POINTS_PER_INCH, View};
 use crate::edit::geom::P;
 use crate::edit::scene::Scene;
@@ -233,7 +233,7 @@ pub(super) fn zoom_for(map: &Map, area: Rect, half: egui::Vec2) -> Option<f64> {
     zoom.is_finite().then_some(zoom.clamp(MIN_ZOOM, MAX_TOP))
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     pub(super) fn pan_zoom_body(&mut self, ui: &mut Ui, t: &Tokens, _body: Rect) {
         let Some(page) = self.current_page() else {
             ui.add(egui::Label::new(egui::RichText::new("No drawing open.").font(theme::font(size::LABEL)).color(t.text_dim)).wrap());
@@ -451,14 +451,14 @@ mod tests {
     /// The picture of the page draws what the shape paints: a diamond's four corners, and when the shape paints nothing (no line and no fill) its box.
     #[test]
     fn a_shape_is_drawn_in_the_thumbnail_by_what_it_paints_and_by_its_box_when_it_paints_nothing() {
-        let mut session = diacraft_engine::Session::new();
+        let mut session = rdrawcraft_engine::Session::new();
         session.execute("file.new", &json!({})).unwrap();
         let page = session.document().unwrap().pages.get(0).unwrap().id;
         let id = u32::try_from(
             session.execute("shape.drop", &json!({"master": "diamond", "page": page, "x": 4.0, "y": 3.0})).unwrap()["id"].as_u64().unwrap(),
         )
         .unwrap();
-        let thumb = |session: &diacraft_engine::Session| {
+        let thumb = |session: &rdrawcraft_engine::Session| {
             let scene = Scene::build(session.document().unwrap(), page, session.revision()).unwrap();
             let item = scene.get(id).unwrap();
             let lines: Vec<Vec<P>> = Thumb::build(&scene, 0).lines.into_iter().map(|l| l.points).collect();

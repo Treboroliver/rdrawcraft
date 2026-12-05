@@ -9,14 +9,14 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{ForeignData, Links, RawAttrs, Shape, ShapeType, Sheet};
+use rdrawcraft_doc::{ForeignData, Links, RawAttrs, Shape, ShapeType, Sheet};
 
 use super::text_box::rectangle;
 use super::{length, length_formula, plain, put};
 
 /// The shape `id`: a picture centred at (`x`, `y`) of the size `width` by `height`, in the page's drawing units (the caller has checked them), showing `media`, of `foreign_type`
 /// (`Bitmap` or `EnhMetaFile`).
-pub(crate) fn picture_shape(id: u32, (x, y): (f64, f64), (width, height): (f64, f64), foreign_type: &str, media: Arc<diacraft_doc::Media>) -> Shape {
+pub(crate) fn picture_shape(id: u32, (x, y): (f64, f64), (width, height): (f64, f64), foreign_type: &str, media: Arc<rdrawcraft_doc::Media>) -> Shape {
     let mut sheet = Sheet { links: Links { line: Some(0), fill: Some(0), text: Some(0) }, ..Sheet::default() };
     let cells = &mut sheet.cells;
     put(cells, "PinX", length(x));

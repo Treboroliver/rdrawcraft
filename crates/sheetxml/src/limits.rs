@@ -1,6 +1,6 @@
 //! The caps of reading sheets, and the error of passing one.
 //!
-//! The document model has caps of its own for one sheet (`diacraft_doc::MAX_CELLS_PER_CONTAINER`, `MAX_SECTIONS_PER_SHEET`,
+//! The document model has caps of its own for one sheet (`rdrawcraft_doc::MAX_CELLS_PER_CONTAINER`, `MAX_SECTIONS_PER_SHEET`,
 //! `MAX_ROWS_PER_SECTION`, `MAX_NAME_BYTES`), and a reader built on this crate can only lower the budgets below, never raise a model cap.
 //! The budgets are the caller's, and they are summed over the **whole document** and not over one sheet: a file of ten thousand shapes that
 //! each hold the most cells a sheet may is far past what any one sheet's cap allows. Every cap is checked **before** what it counts is

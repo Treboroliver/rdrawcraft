@@ -14,14 +14,14 @@
 
 use std::sync::Arc;
 
-use diacraft_engine::formatting::Rgb;
+use rdrawcraft_engine::formatting::Rgb;
 use egui::{Align2, CornerRadius, Painter, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 use serde_json::{Value, json};
 
 use super::controls::{Cx, chosen};
 use super::pickers::{colour_of, paint_bar};
 use super::spec::{Caption, Ctl, Palette};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::format::Mix;
 use crate::theme::{self, size};
 use crate::widgets::{self, label_colour, paint_button_bg};
@@ -85,7 +85,7 @@ pub fn parse(answer: &Value) -> Option<PaletteView> {
 /// What the palette is read for: the drawing's generation and revision, and the page.
 type Key = (u64, u64, u32);
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The palette of the page on view, read from the engine once for each drawing, revision and page.
     pub(crate) fn palette_view(&mut self) -> Option<Arc<PaletteView>> {
         let page = self.page_on_view()?;
@@ -132,7 +132,7 @@ fn heading(ui: &mut Ui, cx: Cx, text: &str) {
 /// One swatch in `rect`. → whether it was pressed. A swatch the theme cannot answer is drawn empty and quiet.
 #[allow(clippy::too_many_arguments)]
 fn swatch(
-    app: &mut DiacraftApp,
+    app: &mut RdrawcraftApp,
     ui: &mut Ui,
     cx: Cx,
     rect: Rect,
@@ -169,7 +169,7 @@ fn swatch(
 /// A row of the menu with a mark at its left (Use Default, No Fill) or none (More Colors...). → whether it was pressed.
 #[allow(clippy::too_many_arguments)]
 fn row(
-    app: &mut DiacraftApp,
+    app: &mut RdrawcraftApp,
     ui: &mut Ui,
     cx: Cx,
     element: String,
@@ -189,7 +189,7 @@ fn row(
 
 /// The inside of the menu of a colour control: Use Default, the theme's colours with their shades, the variant colours, the standard colours, the recent ones, No Fill (or No Line)
 /// and More Colors.... A press sends the control's command with the colour and closes the menu.
-pub fn colour_menu(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl, palette: Palette) {
+pub fn colour_menu(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl, palette: Palette) {
     let Some(command) = ctl.command else { return };
     let enabled = app.command_enabled(command).is_ok();
     let current = colour_of(app, palette.key);
@@ -273,7 +273,7 @@ fn theme_swatch_name(key: &str, columns: &[Vec<SwatchView>], column: usize, row:
 /// The Theme Colors section: the columns left to right, the colour on top and its shades under it.
 #[allow(clippy::too_many_arguments)]
 fn theme_colours(
-    app: &mut DiacraftApp,
+    app: &mut RdrawcraftApp,
     ui: &mut Ui,
     cx: Cx,
     key: &str,
@@ -305,7 +305,7 @@ fn theme_colours(
 /// The Variant Colors section: the seven colours of the page's colour variant.
 #[allow(clippy::too_many_arguments)]
 fn variant_colours(
-    app: &mut DiacraftApp,
+    app: &mut RdrawcraftApp,
     ui: &mut Ui,
     cx: Cx,
     key: &str,
@@ -331,7 +331,7 @@ fn variant_colours(
 /// A row of up to [`COLUMNS`] fixed colours at the palette's own pitch.
 #[allow(clippy::too_many_arguments)]
 fn fixed_row(
-    app: &mut DiacraftApp,
+    app: &mut RdrawcraftApp,
     ui: &mut Ui,
     cx: Cx,
     key: &str,
@@ -375,7 +375,7 @@ fn fixed_row(
 /// The Standard Colors section. A press sends the colour and is no Recent Color (it is always on the menu).
 #[allow(clippy::too_many_arguments)]
 fn standard_colours(
-    app: &mut DiacraftApp,
+    app: &mut RdrawcraftApp,
     ui: &mut Ui,
     cx: Cx,
     key: &str,
@@ -388,13 +388,13 @@ fn standard_colours(
     // The engine's list when the page was read, else the same list as the engine gives it (a window with no drawing has none to ask).
     let colours: Vec<(String, Rgb)> = match view {
         Some(v) => v.standard.clone(),
-        None => diacraft_engine::theme::STANDARD_COLOURS.iter().map(|(n, c)| ((*n).to_owned(), *c)).collect(),
+        None => rdrawcraft_engine::theme::STANDARD_COLOURS.iter().map(|(n, c)| ((*n).to_owned(), *c)).collect(),
     };
     fixed_row(app, ui, cx, key, "standard", &colours, enabled, current, picked);
 }
 
 /// The Recent Colors section: the colours chosen from More Colors and the ones chosen from here, newest first.
-fn recent_colours(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, key: &str, enabled: bool, current: Option<Option<Rgb>>, picked: &mut Option<Pick>) {
+fn recent_colours(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx, key: &str, enabled: bool, current: Option<Option<Rgb>>, picked: &mut Option<Pick>) {
     heading(ui, cx, "Recent Colors");
     let colours: Vec<(String, Rgb)> = app.ui.recent_colours.iter().map(|c| ("Recent".to_owned(), *c)).collect();
     if let Some(rgb) = fixed_row(app, ui, cx, key, "recent", &colours, enabled, current, picked) {

@@ -9,8 +9,8 @@
 //! copied**, and its recalculation is held to [`PREVIEW_STEPS`] steps (`apply` has a hundred times that). A page past either is refused in words, and the window shows no preview for
 //! it: a preview is made again each time the pointer enters a tile, and a page of a hundred thousand shapes would make each entry a long wait for a picture nobody asked for.
 
-use diacraft_calc::Budget;
-use diacraft_doc::Document;
+use rdrawcraft_calc::Budget;
+use rdrawcraft_doc::Document;
 
 use super::apply::{Applied, Choice, apply_within, set_variants_within};
 use super::style::Base;

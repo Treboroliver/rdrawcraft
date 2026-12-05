@@ -13,7 +13,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Links, Shape, ShapeList, ShapeType, Sheet};
+use rdrawcraft_doc::{Links, Shape, ShapeList, ShapeType, Sheet};
 
 use super::fill::{self, Opts};
 use super::groups::{self, Frame};

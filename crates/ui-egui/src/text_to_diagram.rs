@@ -3,7 +3,7 @@
 use egui::{Context, Id, TextEdit, vec2};
 use serde_json::json;
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::{self, Tokens, size};
 
 /// State of the Text-to-Diagram modal dialog.
@@ -22,7 +22,7 @@ impl Default for TextToDiagramDialog {
     }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     pub(crate) fn open_text_to_diagram(&mut self) {
         if self.ui.text_to_diagram.is_none() {
             self.ui.text_to_diagram = Some(TextToDiagramDialog::default());

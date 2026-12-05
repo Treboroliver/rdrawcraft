@@ -14,7 +14,7 @@ use crate::error::{Result, bad, failed};
 
 /// Puts in the answer `out` the notes of the containers on a locked layer that the command passed over, after the notes it has: only when
 /// there are some.
-pub(super) fn note_locked(doc: &diacraft_doc::Document, page: u32, locked: &[u32], out: &mut Value) -> std::result::Result<(), Problem> {
+pub(super) fn note_locked(doc: &rdrawcraft_doc::Document, page: u32, locked: &[u32], out: &mut Value) -> std::result::Result<(), Problem> {
     let notes = container::locked_notes(doc, page, locked)?;
     if notes.is_empty() {
         return Ok(());
@@ -254,7 +254,7 @@ fn add(s: &mut Session, p: &Value) -> Result<Value> {
     let added = s.edit("Add container", |doc| {
         let added = container::add(doc, page, Add { style, heading, around: &around, centre: (x * k, y * k), size: (width * k, height * k), above })
             .map_err(|e| e.into_engine(ID))?;
-        let tidy = |doc: &mut diacraft_doc::Document| -> std::result::Result<(), Problem> {
+        let tidy = |doc: &mut rdrawcraft_doc::Document| -> std::result::Result<(), Problem> {
             // A page that has a theme gives it to the new shape, and the active layers take it, in the same undo step; a page with Auto Size on grows to take it in.
             crate::theme::follow_page_theme(doc, page, added.id)?;
             draw::layers::join_active(doc, page, added.id)?;

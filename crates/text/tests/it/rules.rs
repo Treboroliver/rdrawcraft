@@ -1,9 +1,9 @@
 //! The edges of the layout's rules, with the numbers written out as the specs give them (and not read back from the code), and the
 //! caps proved just inside and just outside. Each test names the wrong result it catches.
 
-use diacraft_fonts::FontDb;
-use diacraft_fonts::synth::SynthFont;
-use diacraft_text::{BlockFormat, CharFormat, DecorationKind, Laid, Note, ParaFormat, Rgba, TabStop, lay_out, limits};
+use rdrawcraft_fonts::FontDb;
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_text::{BlockFormat, CharFormat, DecorationKind, Laid, Note, ParaFormat, Rgba, TabStop, lay_out, limits};
 
 use crate::{baselines, cf, close, db, em_db, gids, glyph_count, lay_text, left, pt, run};
 
@@ -48,7 +48,7 @@ fn exactly_262144_runs_are_read_and_one_more_is_not() {
     let db = em_db();
     let c = std::sync::Arc::new(tenth());
     let p = std::sync::Arc::new(left());
-    let runs = |n: usize| (0..n).map(|_| diacraft_text::Run::new("", c.clone(), p.clone())).collect::<Vec<_>>();
+    let runs = |n: usize| (0..n).map(|_| rdrawcraft_text::Run::new("", c.clone(), p.clone())).collect::<Vec<_>>();
     assert!(!lay_out(&runs(262_144), &top_block(), Some(2.0), &db).notes.iter().any(|n| matches!(n, Note::RunsCut { .. })));
     assert!(lay_out(&runs(262_145), &top_block(), Some(2.0), &db).notes.contains(&Note::RunsCut { runs: 1 }));
 }

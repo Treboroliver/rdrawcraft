@@ -4,9 +4,9 @@
 
 use std::sync::Arc;
 
-use diacraft_calc::{Budget, Changes, CommitReport, EvalOptions, ReaderIndex, Since, changes_between_with, commit_changed_across, recalc_all};
-use diacraft_doc::{CellAddr, CellEdit, Document, Lookup, Owner, RowKey, Shape, ShapeRef, SheetRef, Value as DocValue, WriteOrigin};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_calc::{Budget, Changes, CommitReport, EvalOptions, ReaderIndex, Since, changes_between_with, commit_changed_across, recalc_all};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, Lookup, Owner, RowKey, Shape, ShapeRef, SheetRef, Value as DocValue, WriteOrigin};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
 fn width_addr() -> CellAddr {
     CellAddr::direct("Width")
@@ -236,7 +236,7 @@ fn the_listing_that_is_kept_follows_the_formulas_that_were_written_since() {
     assert_eq!(width(&doc, 3, 0).as_deref(), Some("7"));
     // Page 3 now reads page 1 itself, and no longer page 2.
     let before = doc.clone();
-    let formula = diacraft_doc::Cell::with_formula("Pages[Page-1]!Sheet.10!Width*10", Some(DocValue::from_text("50")));
+    let formula = rdrawcraft_doc::Cell::with_formula("Pages[Page-1]!Sheet.10!Width*10", Some(DocValue::from_text("50")));
     doc.write_cell(&shape_sheet(3, 0), &width_addr(), CellEdit::Cell(formula), WriteOrigin::Automation).expect("a write");
     let changes = changes_between_with(&mut index, &before, &doc, 3);
     commit(&mut index, &mut doc, 3, &changes);

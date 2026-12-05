@@ -8,10 +8,10 @@
 use std::process::Command;
 use std::sync::Arc;
 
-use diacraft_container::Limits;
-use diacraft_container::xml::{El, Node, XmlLimits, parse_with};
-use diacraft_sheetxml::model::cost::{BASE_BYTES, TREE_ITEM_BYTES};
-use diacraft_sheetxml::model::{
+use rdrawcraft_container::Limits;
+use rdrawcraft_container::xml::{El, Node, XmlLimits, parse_with};
+use rdrawcraft_sheetxml::model::cost::{BASE_BYTES, TREE_ITEM_BYTES};
+use rdrawcraft_sheetxml::model::{
     ADDRESS_SPACE_BYTES, BlobId, BlobSource, Budget, CodecError, DecodeNote, OPEN_BLOB_BYTES, OPEN_DOCUMENT_FREE_ITEMS, OPEN_ELEMENT_ITEMS,
     OPEN_FILE_BYTES, OPEN_ITEMS, OPEN_MODEL_BYTES, OPEN_PACKAGE_BYTES, OPEN_PART_BYTES, OPEN_POOL_BYTES, OPEN_TREE_ITEMS, OPEN_WORST_BYTES,
     PartSource, SAVE_WORST_BYTES, SECTION_STREAM_BYTES, URN, decode_from, open_limits, stamp_of_bytes,
@@ -95,7 +95,7 @@ fn the_limits_an_open_reads_at_are_the_package_a_part_and_the_one_tree_the_pools
     assert_eq!((limits.max_parts, limits.max_ratio), (defaults.max_parts, defaults.max_ratio));
     assert_eq!(limits.xml.max_attr_bytes, defaults.xml.max_attr_bytes);
     // The open reads as deep as the container ever reads (a part of 200 nested shapes is 205 levels), and no deeper.
-    assert_eq!(limits.xml.max_depth, diacraft_container::limits::XML_DEPTH_CEILING);
+    assert_eq!(limits.xml.max_depth, rdrawcraft_container::limits::XML_DEPTH_CEILING);
     assert!(limits.xml.max_depth > defaults.xml.max_depth);
     // The budget of those limits is the budget of the pools: the items of a decode are not the items of a tree.
     let b = Budget::for_open(&limits);
@@ -698,6 +698,6 @@ fn a_formula_is_afforded_by_what_the_model_may_still_be_charged_and_not_by_its_o
     budget.charge_bytes(2_000_000).unwrap();
     assert_eq!(budget.bytes, 0);
     let mut notes = Vec::new();
-    let out = diacraft_sheetxml::model::decode(&document, &[&tree], &[], &Blobs(Vec::new()), &mut budget, &mut notes);
+    let out = rdrawcraft_sheetxml::model::decode(&document, &[&tree], &[], &Blobs(Vec::new()), &mut budget, &mut notes);
     assert!(out.is_ok(), "{:?}", out.err());
 }

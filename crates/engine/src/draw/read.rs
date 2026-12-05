@@ -4,7 +4,7 @@
 //! saved anywhere on the way to it is read by what its formula works out to**, as the picture draws it ([`super::worked`]): a shape pinned at `=1+1` with no
 //! `V` is at 2, and is picked, moved, snapped to and shown there, and not at the origin. Everything is in the page's drawing units; the commands convert paper inches at their edge.
 
-use diacraft_doc::{CellAddr, Document, Owner, Resolver, RowKey, SectionKey, ShapeRef, SheetRef};
+use rdrawcraft_doc::{CellAddr, Document, Owner, Resolver, RowKey, SectionKey, ShapeRef, SheetRef};
 
 use super::route::P;
 use super::worked::Worked;
@@ -140,7 +140,7 @@ impl<'a> Reader<'a> {
         ["BeginX", "BeginY", "EndX", "EndY"].iter().all(|name| self.is_set(sheet, &CellAddr::direct(name)))
     }
 
-    /// Whether the shape's route is one DiaCraft wrote and keeps (a `User` row `DiaCraftRoute`, see `connectors.rs`).
+    /// Whether the shape's route is one RDrawCraft wrote and keeps (a `User` row `RDrawCraftRoute`, see `connectors.rs`).
     pub fn is_routed(&self, sheet: &SheetRef) -> bool {
         self.is_set(sheet, &route_marker())
     }
@@ -279,7 +279,7 @@ impl<'a> Reader<'a> {
         self.res.rows_held(&SheetRef::Shape(at.clone()), &SectionKey::new("Connection", None)).unwrap_or(0)
     }
 
-    fn points_of_rows(&self, at: &ShapeRef, section: &SectionKey, rows: &[diacraft_doc::EffectiveRow<'_>]) -> Vec<ConnectionPoint> {
+    fn points_of_rows(&self, at: &ShapeRef, section: &SectionKey, rows: &[rdrawcraft_doc::EffectiveRow<'_>]) -> Vec<ConnectionPoint> {
         let sheet = SheetRef::Shape(at.clone());
         rows.iter()
             .enumerate()
@@ -354,9 +354,9 @@ impl GluedPoints {
     }
 }
 
-/// The marker cell of a shape whose route DiaCraft keeps: `User.DiaCraftRoute`. A user-defined cell, which other readers leave alone.
+/// The marker cell of a shape whose route RDrawCraft keeps: `User.RDrawCraftRoute`. A user-defined cell, which other readers leave alone.
 pub(crate) fn route_marker() -> CellAddr {
-    CellAddr::in_row("User", None, RowKey::name("DiaCraftRoute"), "Value")
+    CellAddr::in_row("User", None, RowKey::name("RDrawCraftRoute"), "Value")
 }
 
 /// The frame of the shape `id` on a page: `None` for a page or shape that is not there.

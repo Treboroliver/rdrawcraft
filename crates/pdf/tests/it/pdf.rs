@@ -5,12 +5,12 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{ForeignData, Media, RawAttrs, RowKey};
-use diacraft_fonts::FontDb;
-use diacraft_fonts::synth::SynthFont;
-use diacraft_pdf::{PdfOptions, TextMode, export_page};
-use diacraft_render::{Renderer, SkipKind};
-use diacraft_testkit::build::ShapeBuilder;
+use rdrawcraft_doc::{ForeignData, Media, RawAttrs, RowKey};
+use rdrawcraft_fonts::FontDb;
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_pdf::{PdfOptions, TextMode, export_page};
+use rdrawcraft_render::{Renderer, SkipKind};
+use rdrawcraft_testkit::build::ShapeBuilder;
 
 use crate::support::*;
 
@@ -307,7 +307,7 @@ fn a_metafile_is_the_placeholder_the_window_draws_and_is_reported_the_same_way()
     let (out, seen) = export(&doc, &plain());
     assert_eq!(out.count(SkipKind::MetafilePlaceholder), 1, "{:?}", out.skipped);
     assert!(seen.images.is_empty());
-    let view = diacraft_render::View::fit_page(&doc, 1, 72.0).expect("a view");
+    let view = rdrawcraft_render::View::fit_page(&doc, 1, 72.0).expect("a view");
     let drawn = Renderer::new().render(&doc, 1, &view);
     assert_eq!(drawn.skipped, out.skipped);
 }
@@ -342,10 +342,10 @@ fn a_page_without_paper_has_no_white_rectangle() {
 fn the_renderer_is_left_as_it_was() {
     let doc = one_page(vec![red_box()]);
     let mut renderer = Renderer::new();
-    renderer.set_paper(Some(diacraft_color::Rgba::rgb(1, 2, 3)));
+    renderer.set_paper(Some(rdrawcraft_color::Rgba::rgb(1, 2, 3)));
     let limits = renderer.limits();
     export_page(&mut renderer, &doc, 1, &PdfOptions { paper: None, ..plain() }).expect("exports");
-    assert_eq!(renderer.paper(), Some(diacraft_color::Rgba::rgb(1, 2, 3)));
+    assert_eq!(renderer.paper(), Some(rdrawcraft_color::Rgba::rgb(1, 2, 3)));
     assert_eq!(renderer.limits(), limits);
 }
 

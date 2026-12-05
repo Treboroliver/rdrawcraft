@@ -38,7 +38,7 @@ pub fn blob_path(id: BlobId, media_type: &str) -> String {
 }
 
 /// Most blobs a [`MemBlobs`] holds: a package's most entries.
-const MAX_BLOBS: usize = diacraft_container::limits::MAX_PARTS;
+const MAX_BLOBS: usize = rdrawcraft_container::limits::MAX_PARTS;
 
 /// A list of blobs in memory: each distinct byte string once, in the order of first use. Equal bytes are found by size, then by the stamp of the
 /// bytes, then by the bytes themselves, so that a hash collision never joins two byte strings.

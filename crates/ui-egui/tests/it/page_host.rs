@@ -3,9 +3,9 @@
 
 use std::sync::{Arc, Mutex};
 
-use diacraft_engine::Session;
-use diacraft_ui_egui::shortcuts::{BROWSER_KEPT, KeyTaker, kept_by_browser, keys_to_take, shortcut_of};
-use diacraft_ui_egui::{Browser, DiacraftApp, Offer, PageHost};
+use rdrawcraft_engine::Session;
+use rdrawcraft_ui_egui::shortcuts::{BROWSER_KEPT, KeyTaker, kept_by_browser, keys_to_take, shortcut_of};
+use rdrawcraft_ui_egui::{Browser, RdrawcraftApp, Offer, PageHost};
 use egui::Key;
 use egui::os::OperatingSystem;
 use egui_kittest::kittest::Queryable;
@@ -106,7 +106,7 @@ fn window_in(page: &Arc<Page>) -> Window {
     let mut session = Session::new();
     session.execute("file.new", &json!({})).unwrap();
     let host: Arc<dyn PageHost> = page.clone();
-    let mut w = fast_window(DiacraftApp::new(session, None).with_page_host(host), [1280.0, 900.0]);
+    let mut w = fast_window(RdrawcraftApp::new(session, None).with_page_host(host), [1280.0, 900.0]);
     // The keys are a PC's whatever the machine the test runs on is.
     w.ctx.set_os(OperatingSystem::Nix);
     w.rest();
@@ -119,7 +119,7 @@ fn window_in_with_save(page: &Arc<Page>, target: &std::path::Path) -> Window {
     let picker = {
         let asked = Arc::clone(&asked);
         let target = target.to_path_buf();
-        let picker: diacraft_ui_egui::SavePicker = Arc::new(move |request| {
+        let picker: rdrawcraft_ui_egui::SavePicker = Arc::new(move |request| {
             asked.lock().unwrap().push(request.name);
             Some(target.clone())
         });
@@ -135,7 +135,7 @@ fn window_in_with_save(page: &Arc<Page>, target: &std::path::Path) -> Window {
 fn desktop_window() -> Window {
     let mut session = Session::new();
     session.execute("file.new", &json!({})).unwrap();
-    let mut w = fast_window(DiacraftApp::new(session, None), [1280.0, 900.0]);
+    let mut w = fast_window(RdrawcraftApp::new(session, None), [1280.0, 900.0]);
     w.ctx.set_os(OperatingSystem::Nix);
     w.rest();
     w
@@ -282,7 +282,7 @@ fn the_keys_the_page_takes_are_the_commands_chords_and_function_keys_but_not_the
 
 /// Every key a command of the browser version has on `os`.
 fn shortcuts_of_commands(os: OperatingSystem) -> Vec<egui::KeyboardShortcut> {
-    diacraft_ui_egui::shortcuts::bound_keys(os, true)
+    rdrawcraft_ui_egui::shortcuts::bound_keys(os, true)
 }
 
 /// What the page's handler decides, from the fields of a `keydown`: the key and its code, then Ctrl, Meta, Shift and Alt.
@@ -332,7 +332,7 @@ fn the_handler_takes_a_keydown_that_is_a_chord_of_a_command_and_not_the_clipboar
 #[test]
 fn every_kept_key_says_what_the_browser_does_with_it() {
     for (spec, does) in BROWSER_KEPT {
-        let parsed = diacraft_ui_egui::shortcuts::parse(spec);
+        let parsed = rdrawcraft_ui_egui::shortcuts::parse(spec);
         assert!(parsed.is_some(), "{spec} is not a key");
         assert!(!does.is_empty() && !does.contains(&["Vis", "io"].concat()), "{spec}: {does}");
     }
@@ -401,7 +401,7 @@ fn a_new_drawing_takes_the_question_away() {
     assert_eq!(*page.guard_told.lock().unwrap(), [true, false]);
 }
 
-/// Ctrl+W asks DiaCraft's question first, and the browser's box is not shown on top of it: the guard is on while the question is up, and off when the window asks the browser to close.
+/// Ctrl+W asks RDrawCraft's question first, and the browser's box is not shown on top of it: the guard is on while the question is up, and off when the window asks the browser to close.
 #[test]
 fn ctrl_w_has_stopped_the_browser_asking_when_it_closes_the_window() {
     // Don't Save.

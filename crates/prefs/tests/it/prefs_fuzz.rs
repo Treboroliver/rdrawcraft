@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use diacraft_prefs::{
+use rdrawcraft_prefs::{
     EnginePrefs, LocaleSource, MAX_CONFIG_BYTES, MAX_DICTIONARIES, MAX_EDITING_LANGUAGES, MAX_EXCEPTIONS, MAX_TOP_KEYS, MemoryHost, Profile,
 };
 use proptest::prelude::*;
@@ -13,7 +13,7 @@ use proptest::prelude::*;
 #[path = "../../fuzz/src/lib.rs"]
 mod law;
 
-fn host_with(text: &str) -> (Profile<EnginePrefs>, diacraft_prefs::Report) {
+fn host_with(text: &str) -> (Profile<EnginePrefs>, rdrawcraft_prefs::Report) {
     let host = Arc::new(MemoryHost::default());
     host.set_config(text);
     Profile::open_host(host, LocaleSource::Fixed(Some("de_DE".to_owned())))

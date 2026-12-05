@@ -1,12 +1,12 @@
 //! A save across the VSDX and OpenDocument formats routes what the target cannot say, and says so (the native-format design's sections 5.1, 5.6 and 6).
 //!
 //! **Every file here is made by code**, from the standard: the VSDX files by the testkit's builder, the `.odg` files by `odg_build`, and every read-back goes through the real readers
-//! (`diacraft_vsdx::read`, `diacraft_odg::read`, or a session's `file.open`).
+//! (`rdrawcraft_vsdx::read`, `rdrawcraft_odg::read`, or a session's `file.open`).
 
-use diacraft_doc::{Document, Format};
-use diacraft_engine::across::{Carried, Target, words};
-use diacraft_engine::{EngineError, Session};
-use diacraft_testkit::package::{PageSpec, Pkg, VsdxBuilder};
+use rdrawcraft_doc::{Document, Format};
+use rdrawcraft_engine::across::{Carried, Target, words};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_testkit::package::{PageSpec, Pkg, VsdxBuilder};
 use serde_json::{Value, json};
 
 use crate::native_common::{Dir, pinned};
@@ -60,7 +60,7 @@ pub(crate) fn vsdx_with_styles() -> Vec<u8> {
 /// A `.vsdm` with a VBA project beside one rectangle.
 pub(crate) fn vsdm_with_vba() -> Vec<u8> {
     VsdxBuilder::new()
-        .document_type(diacraft_vsdx::Variant::from_extension("vsdm").unwrap().content_type())
+        .document_type(rdrawcraft_vsdx::Variant::from_extension("vsdm").unwrap().content_type())
         .styles(&styles())
         .page(PageSpec::new(1, "Page-1").sheet(r#"<Cell N="PageWidth" V="8.5"/><Cell N="PageHeight" V="11"/>"#).shapes(&vsdx_rect(1, 2.0, 1)))
         .with(
@@ -86,12 +86,12 @@ fn carried(out: &Value) -> Carried {
     Carried::from_json(&out["carried"]).unwrap_or_else(|| panic!("a save result has a `carried` field: {out}"))
 }
 
-fn read_vsdx(bytes: &[u8]) -> (Document, diacraft_vsdx::ReadReport) {
-    diacraft_vsdx::read(bytes, &diacraft_vsdx::Limits::default()).unwrap_or_else(|e| panic!("{e}"))
+fn read_vsdx(bytes: &[u8]) -> (Document, rdrawcraft_vsdx::ReadReport) {
+    rdrawcraft_vsdx::read(bytes, &rdrawcraft_vsdx::Limits::default()).unwrap_or_else(|e| panic!("{e}"))
 }
 
 fn read_odg(bytes: &[u8]) -> Document {
-    diacraft_odg::read(bytes, &diacraft_odg::Limits::default()).unwrap_or_else(|e| panic!("{e}")).0
+    rdrawcraft_odg::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap_or_else(|e| panic!("{e}")).0
 }
 
 /// What identifies the style sheets of a drawing: the `ID`, the names and the three links, and the cells' values.
@@ -230,7 +230,7 @@ fn a_second_save_as_across_formats_in_one_session_is_written_and_the_drawing_is_
     let second = save_as(&mut s, &dir, "c.vsdm");
     assert_eq!(second["variant"], "vsdm");
     let (again, _) = read_vsdx(&dir.read("c.vsdm"));
-    let embeddings = |d: &Document| d.parts.iter().filter(|p| p.format == Format::Vsdx && p.role == diacraft_doc::PartRole::Embedding).count();
+    let embeddings = |d: &Document| d.parts.iter().filter(|p| p.format == Format::Vsdx && p.role == rdrawcraft_doc::PartRole::Embedding).count();
     assert_eq!((embeddings(&back), embeddings(&again)), (1, 1));
 }
 
@@ -319,21 +319,21 @@ fn the_note_words_are_exact() {
     assert_eq!(
         words(Target::Vsdx, &carried(&["line ends", "gradients"], false, false, 0)),
         [
-            "This drawing has data a VSDX file has no place for (line ends, gradients). DiaCraft keeps it inside the file and reads it back, but another program that saves the file may leave it out."
+            "This drawing has data a VSDX file has no place for (line ends, gradients). RDrawCraft keeps it inside the file and reads it back, but another program that saves the file may leave it out."
         ]
     );
     // Carried data, `.odg`: what LibreOffice keeps (shapes) and what it leaves out (the document classes).
     assert_eq!(
         words(Target::Odg, &carried(&["shape data", "page data", "window settings"], false, false, 0)),
         [
-            "This drawing has data an OpenDocument drawing has no place for (shape data, page data, window settings). DiaCraft keeps it inside the file and reads it back. Another program that saves the file may keep this data or leave it out, and what that program changes in the drawing wins where DiaCraft can tell."
+            "This drawing has data an OpenDocument drawing has no place for (shape data, page data, window settings). RDrawCraft keeps it inside the file and reads it back. Another program that saves the file may keep this data or leave it out, and what that program changes in the drawing wins where RDrawCraft can tell."
         ]
     );
-    // (The sentence is the same with no document class, what another program does is said as it was measured, and a LibreOffice save kept DiaCraft's own entries too.)
+    // (The sentence is the same with no document class, what another program does is said as it was measured, and a LibreOffice save kept RDrawCraft's own entries too.)
     assert_eq!(
         words(Target::Odg, &carried(&["shape data"], false, false, 0)),
         [
-            "This drawing has data an OpenDocument drawing has no place for (shape data). DiaCraft keeps it inside the file and reads it back. Another program that saves the file may keep this data or leave it out, and what that program changes in the drawing wins where DiaCraft can tell."
+            "This drawing has data an OpenDocument drawing has no place for (shape data). RDrawCraft keeps it inside the file and reads it back. Another program that saves the file may keep this data or leave it out, and what that program changes in the drawing wins where RDrawCraft can tell."
         ]
     );
     // A macro project, objects, or both, for each format's programs.
@@ -345,7 +345,7 @@ fn the_note_words_are_exact() {
             assert_eq!(
                 said,
                 [format!(
-                    "This file carries {what} that {programs} programs may not show. DiaCraft keeps them so that they come back when the file is opened in DiaCraft. DiaCraft never runs macros."
+                    "This file carries {what} that {programs} programs may not show. RDrawCraft keeps them so that they come back when the file is opened in RDrawCraft. RDrawCraft never runs macros."
                 )]
             );
         }
@@ -410,9 +410,9 @@ fn an_odf_macro_project_to_a_macro_free_vsdx_type_is_refused_without_drop_macros
 fn a_vba_project_to_a_macro_free_vsdx_type_is_refused_without_drop_macros_and_rides_in_an_odg() {
     let dir = Dir::new();
     let mut s = open_file(&dir, "a.vsdm", &vsdm_with_vba());
-    run(&mut s, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
     let mut t = pinned();
-    run(&mut t, "file.open", json!({ "path": dir.path("a.diacraft") }));
+    run(&mut t, "file.open", json!({ "path": dir.path("a.rdrawcraft") }));
     match t.execute("file.save_as", &json!({ "path": dir.path("b.vsdx") })) {
         Err(EngineError::MacrosNotAllowed { msg, .. }) => assert!(msg.contains(".vsdm"), "{msg}"),
         other => panic!("{other:?}"),
@@ -424,20 +424,20 @@ fn a_vba_project_to_a_macro_free_vsdx_type_is_refused_without_drop_macros_and_ri
     let c = carried(&out);
     assert!(c.macros && c.classes.iter().any(|x| x == "macro project"), "{c:?}");
     assert!(
-        diacraft_odg::package::Package::read(&dir.read("d.odg"), &diacraft_odg::Limits::default())
+        rdrawcraft_odg::package::Package::read(&dir.read("d.odg"), &rdrawcraft_odg::Limits::default())
             .unwrap()
             .entries()
-            .any(|e| e.name.starts_with("DiaCraft/"))
+            .any(|e| e.name.starts_with("RDrawCraft/"))
     );
     let mut again = open_file(&dir, "e.vsdm", &vsdm_with_vba());
     let left_out = run(&mut again, "file.save_as", json!({ "path": dir.path("f.odg"), "drop_macros": true }));
     assert!(!carried(&left_out).macros && left_out["macros_dropped"].as_u64().unwrap() > 0, "{left_out}");
 }
 
-/// **`drop_macros` and `drop_objects` leave the `.diacraft` holding them**: the file written has neither, each shape that showed an object shows its picture, and a `.diacraft` saved afterwards from the
+/// **`drop_macros` and `drop_objects` leave the `.rdrawcraft` holding them**: the file written has neither, each shape that showed an object shows its picture, and a `.rdrawcraft` saved afterwards from the
 /// same drawing holds the macro project and the object, to the byte.
 #[test]
-fn drop_macros_and_drop_objects_leave_the_diacraft_holding_them() {
+fn drop_macros_and_drop_objects_leave_the_rdrawcraft_holding_them() {
     let dir = Dir::new();
     let drawing = Drawing::new()
         .page(&format!("{}{}", object_frame(), rect("R", (2.0, 8.0, 4.0, 2.0), "")))
@@ -452,15 +452,15 @@ fn drop_macros_and_drop_objects_leave_the_diacraft_holding_them() {
     assert!(out["warnings"].as_array().unwrap().iter().any(|w| w.as_str().unwrap().contains("embedded object was left out")), "{out}");
     let (back, _) = read_vsdx(&dir.read("b.vsdx"));
     assert!(
-        back.parts.iter().all(|p| p.role != diacraft_doc::PartRole::Embedding && !p.name.starts_with("Basic/") && !p.name.starts_with("Object ")),
+        back.parts.iter().all(|p| p.role != rdrawcraft_doc::PartRole::Embedding && !p.name.starts_with("Basic/") && !p.name.starts_with("Object ")),
         "neither is in the file"
     );
     let shape = back.pages.iter().flat_map(|p| p.shapes.iter()).find(|x| x.name_u.as_deref() == Some("A")).expect("the frame's shape");
     assert!(shape.foreign.as_ref().is_some_and(|f| f.picture.is_some() && f.attr("ForeignType") != Some("Object")), "the shape shows its picture");
-    // The drawing, saved as `.diacraft` now, still holds the project and the object.
-    run(&mut s, "file.save_as", json!({ "path": dir.path("c.diacraft") }));
+    // The drawing, saved as `.rdrawcraft` now, still holds the project and the object.
+    run(&mut s, "file.save_as", json!({ "path": dir.path("c.rdrawcraft") }));
     let mut t = pinned();
-    run(&mut t, "file.open", json!({ "path": dir.path("c.diacraft") }));
+    run(&mut t, "file.open", json!({ "path": dir.path("c.rdrawcraft") }));
     let kept: Vec<(String, usize)> =
         t.document().unwrap().parts.iter().filter(|p| p.format == Format::Odf).map(|p| (p.name.to_string(), p.bytes.len())).collect();
     assert!(kept.contains(&("Basic/Standard/Module1.xml".to_owned(), 9)) && kept.contains(&("Object 1".to_owned(), 1536)), "{kept:?}");
@@ -519,7 +519,7 @@ fn vsdx_to_odg_to_vsdx_is_the_same_model() {
     let part = |d: &Document| d.parts.iter().find(|p| &*p.name == "/foo/bar.dat").map(|p| p.bytes.to_vec());
     assert_eq!(part(&back), Some(b"0123456789".to_vec()), "the part nothing models, byte for byte");
     // What differs is the classes: units and the form of a geometry formula, the style links, and the file's own bookkeeping.
-    let diff = diacraft_vsdx::compare_content(&dir.read("a.vsdx"), &dir.read("c.vsdx"), &diacraft_vsdx::Limits::default()).unwrap();
+    let diff = rdrawcraft_vsdx::compare_content(&dir.read("a.vsdx"), &dir.read("c.vsdx"), &rdrawcraft_vsdx::Limits::default()).unwrap();
     for d in &diff.shown {
         let unit_or_formula = d.path.ends_with("/@U") || d.path.ends_with("/@F") || d.path.contains("/Section[0]/Row[");
         let own =
@@ -588,7 +588,7 @@ fn a_picture_an_odg_held_gets_the_cells_of_its_box_when_it_is_saved_as_vsdx() {
 
 // ------------------------------------------------------------------------------------------------------------- the files LibreOffice is shown
 
-/// Writes the files that a LibreOffice run is given into the folder `ACROSS_LO_DIR` names (by hand: `ACROSS_LO_DIR=<folder> cargo nextest run -p diacraft-engine --run-ignored only -E 'test(lo_files)'`): the
+/// Writes the files that a LibreOffice run is given into the folder `ACROSS_LO_DIR` names (by hand: `ACROSS_LO_DIR=<folder> cargo nextest run -p rdrawcraft-engine --run-ignored only -E 'test(lo_files)'`): the
 /// saves across, by every writer, of a drawing with style sheets, an object, a picture and a macro project. Returns at once with no folder named.
 #[test]
 #[ignore = "writes files for a LibreOffice run, by hand"]

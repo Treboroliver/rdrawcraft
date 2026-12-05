@@ -1,7 +1,7 @@
 //! The Design tab's Layout > Connectors menu, Themes gallery and Variants gallery. The pointer is given to egui as a person's would be, and
 //! what is checked is the document the engine's commands changed and what the controls show of it.
 
-use diacraft_engine::draw::{PathStyle, StyleChoice, connector_path, line_jump_settings, page_style};
+use rdrawcraft_engine::draw::{PathStyle, StyleChoice, connector_path, line_jump_settings, page_style};
 use egui::accesskit::Toggled;
 use egui::{Event, Modifiers, PointerButton, Pos2};
 use egui_kittest::kittest::{NodeT, Queryable};

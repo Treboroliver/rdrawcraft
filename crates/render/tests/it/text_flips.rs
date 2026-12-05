@@ -7,8 +7,8 @@
 //! a group is cancelled in the block's frame about the block's local pin, as the shape's own is, so the net turn of the text is the at
 //! every level, and a member of a flipped group draws its text as the shape would draw it were it flipped itself.
 
-use diacraft_doc::RowKey;
-use diacraft_testkit::build::ShapeBuilder;
+use rdrawcraft_doc::RowKey;
+use rdrawcraft_testkit::build::ShapeBuilder;
 
 use crate::support::*;
 
@@ -188,7 +188,7 @@ fn the_text_of_a_shape_a_flipped_instance_takes_from_its_master_is_not_mirrored(
     // The members of an instance of a master group stand for the master's shapes, and the instance is the group above them: its flip is the
     // flip of a group, and the letter of the master's shape is upright.
     for (fx, fy) in FLIPS {
-        let master = diacraft_testkit::build::MasterBuilder::new().shape(group(10, false, false, 0.0).child(letter(11, 0.2, 0.5)));
+        let master = rdrawcraft_testkit::build::MasterBuilder::new().shape(group(10, false, false, 0.0).child(letter(11, 0.2, 0.5)));
         let instance = group(100, fx, fy, 0.0).master(1).child(ShapeBuilder::new(101).master_shape(11));
         let doc = base().master(1, master).page(1, page(4.0, 4.0).shape(instance)).build();
         let pic = draw(&doc);

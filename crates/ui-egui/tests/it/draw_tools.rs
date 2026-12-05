@@ -1,7 +1,7 @@
 //! The drawing tools in the window: Home, Tools, Drawing Tools. The pointer and the keyboard are given to egui as a person's would be, and what is checked is the
 //! document they changed through `shape.draw`, which is one undo step each.
 
-use diacraft_doc::{CellAddr, Owner, Resolver, SectionKey, SheetRef};
+use rdrawcraft_doc::{CellAddr, Owner, Resolver, SectionKey, SheetRef};
 use egui::{Key, Modifiers};
 use serde_json::{Value, json};
 
@@ -115,10 +115,10 @@ fn the_drawing_tools_menu_lists_the_six_tools_and_its_button_shows_the_last_one_
     press(&mut w, "menu.EllipseTool");
     w.rest();
     assert_eq!(tool(&w), "ellipse");
-    assert_eq!(w.state().last_drawing_tool(), Some(diacraft_engine::draw::pen::Tool::Ellipse));
+    assert_eq!(w.state().last_drawing_tool(), Some(rdrawcraft_engine::draw::pen::Tool::Ellipse));
     // The Pointer Tool is back, and the menu's button still shows the last drawing tool.
     run_command(&mut w, "tool.pointer", json!({}));
-    assert_eq!(w.state().last_drawing_tool(), Some(diacraft_engine::draw::pen::Tool::Ellipse));
+    assert_eq!(w.state().last_drawing_tool(), Some(rdrawcraft_engine::draw::pen::Tool::Ellipse));
 }
 
 // ---- the tools that read the two ends of a drag --------------------------------------------------------------------------------------------

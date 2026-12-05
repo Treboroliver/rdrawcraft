@@ -12,7 +12,7 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::rc::Rc;
 
-use diacraft_doc::{CellAddr, Document, FormulaSlot, Links, Lookup, Owner, ShapeRef, Sheet, SheetRef, Source, cell_info};
+use rdrawcraft_doc::{CellAddr, Document, FormulaSlot, Links, Lookup, Owner, ShapeRef, Sheet, SheetRef, Source, cell_info};
 
 use crate::affected::page_of;
 use crate::eval::{Budget, EvalCtx, EvalOptions, Evaluator};
@@ -292,7 +292,7 @@ fn taken_off_pages(ev: &mut Evaluator<'_, '_>, cells: &[(SheetRef, CellAddr)]) -
 #[cfg(test)]
 mod tests {
     use super::*;
-    use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+    use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 
     #[test]
     fn style_index_growth_requires_steps_and_bytes() {

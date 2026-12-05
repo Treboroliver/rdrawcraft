@@ -4,7 +4,7 @@
 //! * Our rule. [`set_end`]
 //!   puts one end of a one-dimensional shape at a place on the page, either coordinate or both, the other keeping its place. It is the work of
 //!   `connector.reconnect` to a point ([`reconnect_connector`]) and no other path: the two cells of the end become plain places, `Width` and `Angle`
-//!   follow by their formulas, a route DiaCraft wrote is made again and so is the label's place, a hand edit of the path is
+//!   follow by their formulas, a route RDrawCraft wrote is made again and so is the label's place, a hand edit of the path is
 //!   undone. The place is a point of the page, carried down through the groups the shape is in to the frame its cells are in
 //!   **An end that is glued is refused, in words**: a plain write replaces the end's glue formula and so breaks the
 //!   glue, and a person who types into a field of a glued end has not asked for that; `connector.reconnect` to a point is the way to take the glue off,
@@ -20,7 +20,7 @@
 //! Both are for one shape, as `connector.reconnect` is, and Auto Size is the command's: the end moves, so a page that grows takes it in
 //! (`draw::fit_page`, in the same undo step).
 
-use diacraft_doc::{Document, SheetRef};
+use rdrawcraft_doc::{Document, SheetRef};
 
 use super::arrange::{SAME_PLACE, glued_ends};
 use super::connectors::{End, Which, reconnect_connector};
@@ -37,7 +37,7 @@ fn glued_words(id: u32, which: Which) -> String {
 }
 
 /// The ends of shape `id` in its parent's frame (where the cells hold them) and its parent's frame to the page, for a shape that is a line.
-fn line_of(doc: &Document, page: u32, id: u32) -> Result<(SheetRef, diacraft_doc::ShapeRef, P, P), Problem> {
+fn line_of(doc: &Document, page: u32, id: u32) -> Result<(SheetRef, rdrawcraft_doc::ShapeRef, P, P), Problem> {
     let at = require_shape(doc, page, id)?;
     let sheet = SheetRef::Shape(at.clone());
     let reader = Reader::new(doc);
@@ -124,7 +124,7 @@ mod tests {
     }
 
     fn ends(doc: &Document, id: u32) -> (P, P) {
-        let at = doc.find_shape(diacraft_doc::Owner::Page(1), id).unwrap();
+        let at = doc.find_shape(rdrawcraft_doc::Owner::Page(1), id).unwrap();
         let reader = Reader::new(doc);
         let sheet = SheetRef::Shape(at);
         ((reader.number(&sheet, "BeginX"), reader.number(&sheet, "BeginY")), (reader.number(&sheet, "EndX"), reader.number(&sheet, "EndY")))

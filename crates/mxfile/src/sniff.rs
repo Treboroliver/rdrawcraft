@@ -5,7 +5,7 @@
 //! UTF-16 with its mark, or without one when it begins `<?` as XML 1.0 appendix F says), and what the sniff reads of it is the **prolog**: white space, an XML declaration or
 //! another instruction, comments, and a DOCTYPE, whose name is the root's by the rule of XML. The name of the root decides: `mxfile` is a file ([`Kind::Document`]),
 //! `mxGraphModel` and `diagram` are a page with no wrapper ([`Kind::Page`]), `svg` is an image that may hold a drawing ([`Kind::Svg`]) and `mxlibrary` is a library
-//! of shapes ([`Kind::Library`], which the read refuses in words). Any other root, a ZIP (a VSDX, an `.odg` or a `.diacraft` file: none begins with a root) and a file whose
+//! of shapes ([`Kind::Library`], which the read refuses in words). Any other root, a ZIP (a VSDX, an `.odg` or a `.rdrawcraft` file: none begins with a root) and a file whose
 //! root comes after the window are not claimed (`None`), so a file is never read as a drawing because it was not one, and the engine goes on to the next reader.
 //!
 //! The scan allocates nothing in proportion to the file, looks at each byte once, and says how many bytes it looked at ([`sniff_counted`]), so that a test holds it to the

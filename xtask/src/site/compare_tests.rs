@@ -1,4 +1,4 @@
-//! The feature comparison page: the data is read and checked (`compare::build`), the DiaCraft column is computed from the checklist, the regions of the page are made from them, and the
+//! The feature comparison page: the data is read and checked (`compare::build`), the RDrawCraft column is computed from the checklist, the regions of the page are made from them, and the
 //! page in the repository is what the data and the checklist give.
 
 use std::collections::BTreeMap;
@@ -25,7 +25,7 @@ fn only(id: &str, ships: bool, lacks: [&str; 3]) -> String {
         )
     };
     format!(
-        "[[only]]\nid = \"{id}\"\nfeature = \"A feature\"\nships = {ships}\ndiacraft_sources = [\"docs/x.md#part\"]\n{}{}{}",
+        "[[only]]\nid = \"{id}\"\nfeature = \"A feature\"\nships = {ships}\nrdrawcraft_sources = [\"docs/x.md#part\"]\n{}{}{}",
         cell("reference", lacks[0]),
         cell("libreoffice", lacks[1]),
         cell("drawio", lacks[2])
@@ -44,7 +44,7 @@ fn matrix_with(rows: &str, extra: &str) -> String {
 fn rows() -> String {
     let row = |area: &str, id: &str, names: &str, rule: &str| {
         format!(
-            "[[row]]\narea = \"{area}\"\nid = \"{id}\"\nfeature = \"Feature {id}\"\nchecklist = [{names}]\ndiacraft = {rule}\n{}",
+            "[[row]]\narea = \"{area}\"\nid = \"{id}\"\nfeature = \"Feature {id}\"\nchecklist = [{names}]\nrdrawcraft = {rule}\n{}",
             cells("Partial", "Not yet")
         )
     };
@@ -90,13 +90,13 @@ fn settings(comparison: Option<Comparison>) -> Settings {
 #[test]
 fn a_row_is_full_if_every_checklist_row_is_done_not_yet_if_every_one_is_missing_and_partial_otherwise() {
     let data = build(&matrix()).unwrap();
-    // Counts of (Full, Partial, Not yet, unknown) for the reference app, draw.io, LibreOffice and DiaCraft: DiaCraft is Full once (a, b), Partial twice (c and d, and the manual row) and Not yet once.
+    // Counts of (Full, Partial, Not yet, unknown) for the reference app, draw.io, LibreOffice and RDrawCraft: RDrawCraft is Full once (a, b), Partial twice (c and d, and the manual row) and Not yet once.
     let [reference, drawio, libreoffice, ours] = data.counts();
     assert_eq!(ours, [1, 2, 1, 0]);
     assert_eq!(reference, [4, 0, 0, 0]);
     assert_eq!(drawio, [0, 0, 4, 0]);
     assert_eq!(libreoffice, [0, 4, 0, 0]);
-    assert!(data.line().contains("DiaCraft is Full in 1, Partial in 2 and Not yet in 1"), "{}", data.line());
+    assert!(data.line().contains("RDrawCraft is Full in 1, Partial in 2 and Not yet in 1"), "{}", data.line());
 }
 
 #[test]
@@ -314,7 +314,7 @@ fn the_line_of_dates_says_where_the_cells_come_from_and_names_a_black_box_only_w
     let line = asof_of(&page);
     assert!(line.contains("Every cell comes from public documentation: the pages of"), "{line}");
     assert!(!line.contains("black box") && !line.contains("running"), "{line}");
-    // A cell of LibreOffice Draw that rests on a copy of it run as a black box, in a row or in the list of what only DiaCraft has, is named.
+    // A cell of LibreOffice Draw that rests on a copy of it run as a black box, in a row or in the list of what only RDrawCraft has, is named.
     let says = "Every cell comes from public documentation or, for some of LibreOffice Draw's, from a copy of it run as a black box: the pages of";
     let in_a_row = with(
         &matrix(),
@@ -367,7 +367,7 @@ fn every_cell_of_the_other_tools_carries_its_sources_or_its_note_and_the_day_it_
     assert_eq!(page.matches("<a href=\"https://www.drawio.com/docs/features/\">drawio.com/docs/features</a>").count(), 4);
     assert_eq!(page.matches("<p class=\"cmp-read\">Read 26 Nov 2026</p>").count(), 8);
     assert_eq!(page.matches("<summary>Sources</summary>").count(), 8);
-    // The DiaCraft cell says how many checklist rows are done, names each with its score, and links the checklist.
+    // The RDrawCraft cell says how many checklist rows are done, names each with its score, and links the checklist.
     assert!(page.contains("<summary>2 of 2 done</summary>"), "{page}");
     assert!(page.contains("<p>2 done, 0 in part and 0 not yet, of the 2 checklist rows this row covers.</p>"), "{page}");
     assert!(
@@ -381,7 +381,7 @@ fn every_cell_of_the_other_tools_carries_its_sources_or_its_note_and_the_day_it_
     assert!(page.contains("<a data-repo=\"/blob/HEAD/docs/parity-checklist.md\" href=\"https://github.com/owner/repo/blob/HEAD/docs/parity-checklist.md\">The full checklist</a>"));
     // A row with no checklist row links the document its value is read from.
     assert!(page.contains("<summary>Source</summary><p>Read from the doc</p><p><a data-repo=\"/blob/HEAD/docs/x.md\""), "{page}");
-    // Each DiaCraft cell gives the row's id, which a correction names.
+    // Each RDrawCraft cell gives the row's id, which a correction names.
     for id in ["all-done", "some-done", "none-done", "by-hand"] {
         assert!(page.contains(&format!("<p class=\"cmp-read\">Row id {id}</p>")), "{id}: {page}");
     }
@@ -425,7 +425,7 @@ fn the_reference_app_is_named_as_a_page_may_name_it_and_the_column_heads_are_bol
         )),
         "{page}"
     );
-    assert!(page.contains("<th scope=\"col\" role=\"columnheader\"><b>LibreOffice®</b> Draw</th><th scope=\"col\" role=\"columnheader\" class=\"cmp-us\"><b>DiaCraft</b></th>"));
+    assert!(page.contains("<th scope=\"col\" role=\"columnheader\"><b>LibreOffice®</b> Draw</th><th scope=\"col\" role=\"columnheader\" class=\"cmp-us\"><b>RDrawCraft</b></th>"));
     // The sentences of the data that say "the reference app" say the name on the page.
     let cell = with(&matrix(), "note = \"\" }", "note = \"the reference app has it\" }");
     let page = compare::render(&template(), &build(&cell).unwrap(), &settings(None)).unwrap();
@@ -487,16 +487,16 @@ fn the_data_of_the_repository_is_read_and_covers_every_checklist_row_once() {
     let rows = data.line();
     let total = |counts: [usize; 4]| counts.iter().sum::<usize>();
     assert_eq!([total(reference), total(drawio), total(libreoffice), total(ours)], [total(reference); 4], "{rows}");
-    assert_eq!(reference[3] + ours[3], 0, "the reference column and DiaCraft's are never unknown");
+    assert_eq!(reference[3] + ours[3], 0, "the reference column and RDrawCraft's are never unknown");
     // The research's counts for the columns that no checklist moves (docs/parity-matrix.md, "Counts at this commit").
     assert_eq!(reference, [150, 1, 4, 0]);
     assert_eq!(libreoffice, [22, 79, 49, 5]);
     assert_eq!(drawio, [17, 116, 22, 0]);
 }
 
-/// The owner's ruling (2026-11-26): three features qualify as only DiaCraft's, and the page uses only those. Another is a decision for the owner, and this list says so.
+/// The owner's ruling (2026-11-26): three features qualify as only RDrawCraft's, and the page uses only those. Another is a decision for the owner, and this list says so.
 #[test]
-fn the_page_lists_the_three_features_that_only_diacraft_has_and_no_other() {
+fn the_page_lists_the_three_features_that_only_rdrawcraft_has_and_no_other() {
     let page = read(&format!("site/{PAGE}"));
     let listed: Vec<&str> = page.split("<li id=\"only-").skip(1).filter_map(|rest| rest.split('"').next()).collect();
     assert_eq!(listed, ["vsdx-and-odg", "native-superset", "offline-browser"]);
@@ -581,7 +581,7 @@ fn the_page_carries_the_notices_the_trademarks_ask_for() {
     for sentence in [
         "draw.io is a registered trademark of draw.io Ltd.".to_owned(),
         "LibreOffice is a registered trademark of The Document Foundation.".to_owned(),
-        "DiaCraft is not affiliated with or endorsed by Microsoft, draw.io Ltd or The Document Foundation.".to_owned(),
+        "RDrawCraft is not affiliated with or endorsed by Microsoft, draw.io Ltd or The Document Foundation.".to_owned(),
         format!("{reference} is a trademark of the Microsoft group of companies."),
     ] {
         assert!(xtask::brands::COMPARE_NOTICE.contains(&sentence), "{sentence}");

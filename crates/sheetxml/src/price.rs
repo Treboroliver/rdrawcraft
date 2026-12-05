@@ -24,8 +24,8 @@
 use std::mem::size_of;
 use std::sync::Arc;
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{CellExtra, Placed, Row, Section, Sheet};
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{CellExtra, Placed, Row, Section, Sheet};
 
 use crate::model::cost::{CELLS_INNER_BYTES, CELLS_LEAF_BYTES, chunk, push_bytes};
 
@@ -52,7 +52,7 @@ pub const fn heap(len: usize) -> u64 {
 }
 
 /// The bytes the model holds for each node of a parsed formula: the formula crate's own figure (72 bytes for the arguments of a call, a node of a sum of
-/// numbers 25), taken at the dearest and rounded to what a tree of names costs. The reader of a drawing charges the same (`diacraft-odg`).
+/// numbers 25), taken at the dearest and rounded to what a tree of names costs. The reader of a drawing charges the same (`rdrawcraft-odg`).
 pub const FORMULA_NODE_BYTES: u64 = 128;
 
 /// The margin a charge for something the model holds is given, in eighths of the price, over the price itself (**one eighth**): the prices are the bytes the
@@ -75,7 +75,7 @@ pub const fn formula_node_bytes() -> u64 {
 }
 
 /// An `Arc<Formula>`: the two counts and the formula (its source, an `Arc<str>` held beside, and its tree, whose nodes are [`FORMULA_NODE_BYTES`] each).
-pub const FORMULA_BYTES: u64 = chunk(16 + size_of::<diacraft_formula::Formula>()) as u64;
+pub const FORMULA_BYTES: u64 = chunk(16 + size_of::<rdrawcraft_formula::Formula>()) as u64;
 
 /// An `Arc<Row>`: the counts and the row. Its place in the list of its section is [`push_bytes`] of [`POINTER_BYTES`].
 pub const ROW_BYTES: u64 = chunk(16 + size_of::<Row>()) as u64;
@@ -96,7 +96,7 @@ pub const POINTER_BYTES: usize = size_of::<Arc<Row>>();
 pub const PLACED_BYTES: usize = size_of::<Placed>();
 
 /// A node of kept markup, as the list of children of a kept element holds it.
-pub const RAW_NODE_BYTES: usize = size_of::<diacraft_doc::RawNode>();
+pub const RAW_NODE_BYTES: usize = size_of::<rdrawcraft_doc::RawNode>();
 
 /// An attribute of kept markup, a pair of names, as the list of one element's attributes holds it.
 pub const PAIR_BYTES: usize = size_of::<(Arc<str>, Arc<str>)>();

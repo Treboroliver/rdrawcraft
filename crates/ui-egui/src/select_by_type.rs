@@ -10,12 +10,12 @@
 //!
 //! The lists stand side by side when the dialog is wide enough and one under the other when it is not, inside a scrolling area, so that no row is clipped or lies over another.
 
-use diacraft_engine::draw::{SelectKind, SelectRole};
-use diacraft_engine::{EngineError, Result};
+use rdrawcraft_engine::draw::{SelectKind, SelectRole};
+use rdrawcraft_engine::{EngineError, Result};
 use egui::{Context, CornerRadius, Id, Key, Modifiers, RichText, Sense, Stroke, StrokeKind, Ui, vec2};
 use serde_json::{Map, Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::{self, Tokens, size};
 
 /// The height of a row of a list, in points.
@@ -68,7 +68,7 @@ fn bad(cmd: &str, msg: impl Into<String>) -> EngineError {
     EngineError::BadParams { cmd: cmd.to_owned(), msg: msg.into() }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The dialog's state for the window state and tests: `null` when it is closed, else what is ticked.
     pub(crate) fn select_by_type_state(&self) -> Value {
         let Some(d) = &self.ui.select_by_type else { return Value::Null };

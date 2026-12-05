@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use diacraft_units::{Measure, Unit, parse_unit};
+use rdrawcraft_units::{Measure, Unit, parse_unit};
 
 use super::{Node, Parser, Res};
 use crate::{Expr, ImplicitMeasure, Number, ParseErrorKind, currency_by_code};

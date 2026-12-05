@@ -3,8 +3,8 @@
 //! false` is the earlier rule (the connector stays, its end a plain point where it was). A connector the pointer cannot pick (on a locked layer, or only on hidden ones)
 //! stays, as the window leaves it.
 
-use diacraft_doc::{Document, Owner};
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_doc::{Document, Owner};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::json;
 
 use crate::edit::{doc, drop_shape, id_of, num};

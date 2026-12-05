@@ -1,4 +1,4 @@
-//! Writing a model as a `.diacraft` package (the public spec's sections 2 and 6.3; the plan's).
+//! Writing a model as a `.rdrawcraft` package (the public spec's sections 2 and 6.3; the plan's).
 //!
 //! **No file is written that an open refuses** (6.3): the codec's save checks every part and the package as an open would ([`save_parts`]), and this adds what the
 //! package holds beside the codec's parts: the entries of parts of unknown roles, the preview, the manifest and the state. A refusal is in words and names what is large.
@@ -26,11 +26,11 @@ use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use diacraft_container::par::{self, Failed, Lane};
-use diacraft_container::zip::{Archive, ArchiveWriter, Entry, Method, Pack, Packed, pack};
-use diacraft_container::{ContainerError, Work};
-use diacraft_doc::{Document, Format, Part, PartRole, SharedVec};
-use diacraft_sheetxml::model::{
+use rdrawcraft_container::par::{self, Failed, Lane};
+use rdrawcraft_container::zip::{Archive, ArchiveWriter, Entry, Method, Pack, Packed, pack};
+use rdrawcraft_container::{ContainerError, Work};
+use rdrawcraft_doc::{Document, Format, Part, PartRole, SharedVec};
+use rdrawcraft_sheetxml::model::{
     BlobId, BlobSink, BlobSource, CodecError, PartLists, PartRole as SavedRole, SaveThreads, SavedOwned, Stamp, save_parts_owned, stamp_of_bytes,
 };
 
@@ -57,7 +57,7 @@ const WORD_MAX: usize = crate::manifest::WORD_MAX;
 pub struct WriteOptions {
     /// The kind of file: the `mimetype` entry and the manifest's `kind` (1.2).
     pub kind: Kind,
-    /// Who wrote the file (`DiaCraft 0.2.0`): free text for people, cut to 256 bytes and with anything XML forbids replaced.
+    /// Who wrote the file (`RDrawCraft 0.2.0`): free text for people, cut to 256 bytes and with anything XML forbids replaced.
     pub written_by: String,
     /// The preview picture, a PNG of the first page at most 256 pixels on its longer side (2.8), or `None`. A write whose model is unchanged since the file it is
     /// given as [`Previous`] copies the preview that file had.
@@ -456,7 +456,7 @@ impl Emitter<'_, '_, '_, '_, '_> {
         self.meter.give(charged);
         self.meter.take(grew)?;
         if big(self.writer.written_bytes()) > self.options.limits.max_file_bytes {
-            return Err(NativeError::TooLarge("the package would be larger than a DiaCraft file may be"));
+            return Err(NativeError::TooLarge("the package would be larger than a RDrawCraft file may be"));
         }
         Ok(())
     }
@@ -473,7 +473,7 @@ impl Emitter<'_, '_, '_, '_, '_> {
 
     fn check_inflated(&self) -> Result<(), NativeError> {
         if self.inflated.saturating_add(self.ahead) > self.options.limits.container.max_package_bytes {
-            return Err(NativeError::TooLarge("the package would hold more bytes, inflated, than a DiaCraft file may"));
+            return Err(NativeError::TooLarge("the package would hold more bytes, inflated, than a RDrawCraft file may"));
         }
         Ok(())
     }
@@ -523,7 +523,7 @@ impl Emitter<'_, '_, '_, '_, '_> {
             .saturating_add(lists.blobs.len())
             .saturating_add(self.natives.len());
         if counted > self.options.limits.container.max_parts {
-            return Err(NativeError::TooLarge("the package would have more entries than a DiaCraft file may"));
+            return Err(NativeError::TooLarge("the package would have more entries than a RDrawCraft file may"));
         }
         self.check_names(&lists)?;
         // What the package holds besides the parts, inflated: the blobs and the parts of unknown roles are known now.
@@ -802,7 +802,7 @@ fn unchanged_record<'r, T>(
 /// otherwise. The row is informative (2.4): a reader finds a blob by the record of the document part, which holds the media type of the first use whatever it is, so that a
 /// model whose picture says a very long type, or one with a control character in it, is written and comes back as it was.
 fn row_media_type(media_type: &str) -> &str {
-    if media_type.len() <= WORD_MAX && diacraft_container::xml::first_bad_char(media_type).is_none() {
+    if media_type.len() <= WORD_MAX && rdrawcraft_container::xml::first_bad_char(media_type).is_none() {
         media_type
     } else {
         "application/octet-stream"
@@ -813,7 +813,7 @@ fn row_media_type(media_type: &str) -> &str {
 fn written_by(text: &str) -> String {
     let mut out = String::new();
     for c in text.chars() {
-        let c = if diacraft_container::xml::xml_char(c) && c != '\r' && c != '\n' && c != '\t' { c } else { '\u{FFFD}' };
+        let c = if rdrawcraft_container::xml::xml_char(c) && c != '\r' && c != '\n' && c != '\t' { c } else { '\u{FFFD}' };
         if out.len() + c.len_utf8() > WRITTEN_BY_MAX {
             break;
         }
@@ -851,7 +851,7 @@ fn native_of(part: &Part, limits: &Limits) -> Result<Native, NativeError> {
     let word = part.manifest.get("role").unwrap_or_else(|| role_word(part.role));
     // The words of the row are what a reader accepts of one: short, and made of what XML can hold.
     let words = [word, &part.media_type];
-    if words.iter().any(|w| w.len() > WORD_MAX || diacraft_container::xml::first_bad_char(w).is_some()) {
+    if words.iter().any(|w| w.len() > WORD_MAX || rdrawcraft_container::xml::first_bad_char(w).is_some()) {
         return Err(NativeError::Unwritable("a part the drawing holds has a role or a media type that a manifest row cannot hold"));
     }
     // A role this version reads as itself would be read as that, and the entry would mean what it does not (a blob that no record names is the one exception: it is
@@ -869,7 +869,7 @@ fn native_of(part: &Part, limits: &Limits) -> Result<Native, NativeError> {
     Ok(Native { row: Row { path: name.to_owned(), role: word.to_owned(), required: false, media_type, extra }, bytes: Arc::clone(&part.bytes) })
 }
 
-/// Writes `doc` as a `.diacraft` package. See the [module](self) for what is written, in what order, and what is copied from `previous`.
+/// Writes `doc` as a `.rdrawcraft` package. See the [module](self) for what is written, in what order, and what is copied from `previous`.
 ///
 /// `state` is the ledger and content stamp the drawing's session holds (2.7): the ledger is written raised to the highest shape `id` of each page, and no row for a page
 /// the drawing lacks. A drawing that holds parts of a newer version's roles (parts of [`Format::Native`]) writes each at its own path with its manifest row (5.2).
@@ -980,7 +980,7 @@ fn write_in<'s, 'e>(
     let document_stamp = emitter.document_stamp;
     let bytes = emitter.writer.finish()?;
     if big(bytes.len()) > limits.max_file_bytes {
-        return Err(NativeError::TooLarge("the package would be larger than a DiaCraft file may be"));
+        return Err(NativeError::TooLarge("the package would be larger than a RDrawCraft file may be"));
     }
     let lists = lists.ok_or(NativeError::Unwritable("the codec handed over no document part"))?;
     let made = Made { document_stamp, lists: &lists, named: (page_blobs, master_blobs), natives: &natives, preview: preview != Preview::None };

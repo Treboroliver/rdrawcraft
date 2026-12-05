@@ -7,19 +7,19 @@ use std::sync::mpsc::channel;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use diacraft_engine::Session;
-use diacraft_engine::doc::TextPart;
-use diacraft_engine::draw::{shape_corners, shape_frame};
-use diacraft_engine::formatting::{Align, Rgb, ShapeLook, VAlign, look_of};
-use diacraft_engine::measure::scan_fonts_with;
-use diacraft_engine::measure::set_measure_fonts;
-use diacraft_fonts::FontDb;
-use diacraft_fonts::synth::SynthFont;
-use diacraft_ui_egui::DiacraftApp;
-use diacraft_ui_egui::font_list::Scan;
-use diacraft_ui_egui::format::{Mix, Pressed};
-use diacraft_ui_egui::render_worker::bundled_drawer;
-use diacraft_ui_egui::ribbon::spec::Press;
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::doc::TextPart;
+use rdrawcraft_engine::draw::{shape_corners, shape_frame};
+use rdrawcraft_engine::formatting::{Align, Rgb, ShapeLook, VAlign, look_of};
+use rdrawcraft_engine::measure::scan_fonts_with;
+use rdrawcraft_engine::measure::set_measure_fonts;
+use rdrawcraft_fonts::FontDb;
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_ui_egui::RdrawcraftApp;
+use rdrawcraft_ui_egui::font_list::Scan;
+use rdrawcraft_ui_egui::format::{Mix, Pressed};
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
+use rdrawcraft_ui_egui::ribbon::spec::Press;
 use egui::{Key, Modifiers};
 use egui_kittest::kittest::Queryable;
 use serde_json::json;
@@ -120,7 +120,7 @@ fn the_window_lists_its_format_and_arrange_commands_and_says_why_one_cannot_run(
     let mut w = edit_window(WIDE);
     let state = w.state();
     for id in ["format.shape", "format.text", "format.toggle", "format.size", "arrange.rotate", "arrange.flip", "arrange.order", "arrange.align"] {
-        assert!(diacraft_ui_egui::commands::known(id), "{id}");
+        assert!(rdrawcraft_ui_egui::commands::known(id), "{id}");
         let reason = if id == "arrange.align" { "select two shapes or more: the others move to the first" } else { "nothing is selected" };
         assert_eq!(state.command_enabled(id), Err(reason.to_owned()), "{id}");
     }
@@ -311,12 +311,12 @@ fn the_font_size_steps_comes_from_the_list_or_is_typed() {
 fn the_font_list_is_found_off_the_windows_thread_and_a_family_chosen_is_the_font() {
     let (release, held) = channel::<()>();
     let held = Mutex::new(held);
-    let scan: diacraft_ui_egui::font_list::Scan = Arc::new(move || {
+    let scan: rdrawcraft_ui_egui::font_list::Scan = Arc::new(move || {
         // Held until the test lets it go, or for twenty seconds.
         let _ = held.lock().map(|rx| rx.recv_timeout(Duration::from_secs(20)));
         vec!["Test Serif".to_owned(), "Test Sans".to_owned(), "Test Mono".to_owned()]
     });
-    let mut w = edit_window_with(WIDE, |app: DiacraftApp| app.with_font_scan(scan));
+    let mut w = edit_window_with(WIDE, |app: RdrawcraftApp| app.with_font_scan(scan));
     let ids = three_shapes(&mut w);
     assert!(!w.state().fonts_scanning(), "nothing is scanned until the list is wanted");
     let font_box = w.state().element("ribbon.Home.Font").unwrap().rect.center();
@@ -390,7 +390,7 @@ fn the_font_box_names_the_bundled_face_while_the_scan_goes_and_the_scanned_one_w
     });
     // The list of the Text dialog is found by a scan of its own, which answers at once: it is about the list and not about the face.
     let list: Scan = Arc::new(|| vec!["Test Sans".to_owned()]);
-    let mut w = edit_window_with(WIDE, |app: DiacraftApp| app.with_font_watch(fonts.clone()).with_font_scan(list));
+    let mut w = edit_window_with(WIDE, |app: RdrawcraftApp| app.with_font_watch(fonts.clone()).with_font_scan(list));
     let ids = three_shapes(&mut w);
     assert!(!fonts.is_ready(), "the scan is held");
     assert_eq!(w.state().font_mix(), Mix::One(Some("Ubuntu".to_owned())), "while the scan goes the box names the bundled default");
@@ -432,7 +432,7 @@ fn the_font_box_names_the_bundled_face_while_the_scan_goes_and_the_scanned_one_w
 #[test]
 fn the_text_dialog_names_the_drawn_face_lists_every_face_and_what_is_typed_replaces_the_name() {
     let scan: Scan = Arc::new(|| vec!["Test Serif".to_owned(), "Test Sans".to_owned(), "Test Mono".to_owned()]);
-    let mut w = edit_window_with(WIDE, |app: DiacraftApp| app.with_font_scan(scan));
+    let mut w = edit_window_with(WIDE, |app: RdrawcraftApp| app.with_font_scan(scan));
     let ids = three_shapes(&mut w);
     let revision = w.state().session().revision();
     run_command(&mut w, "window.textDialog", json!({"tab": "Font"}));
@@ -717,7 +717,7 @@ fn demo_window(dir: &TempDir) -> Window {
     let path = fixture::write(dir.path(), "demo.vsdx", &fixture::demo_vsdx());
     let mut session = Session::new();
     session.execute("file.open", &json!({"path": path.to_str().unwrap()})).unwrap();
-    let mut w = fast_window(DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [1280.0, 900.0]);
+    let mut w = fast_window(RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [1280.0, 900.0]);
     w.rest();
     run_command(&mut w, "view.zoom", json!({"percent": 100}));
     w
@@ -1027,7 +1027,7 @@ fn the_alignment_buttons_read_the_paragraphs_of_the_range() {
 #[test]
 fn a_themed_style_cell_is_read_through_the_engine() {
     let dir = TempDir::new("themed-style");
-    let label = diacraft_testkit::package::shape(
+    let label = rdrawcraft_testkit::package::shape(
         1,
         &[
             fixture::placed(2.0, 5.5, 2.0, 1.0),
@@ -1039,7 +1039,7 @@ fn a_themed_style_cell_is_read_through_the_engine() {
     let path = fixture::write(dir.path(), "themed.vsdx", &fixture::page_with(&label));
     let mut session = Session::new();
     session.execute("file.open", &json!({"path": path.to_str().unwrap()})).unwrap();
-    let mut w = fast_window(DiacraftApp::new(session, None), WIDE);
+    let mut w = fast_window(RdrawcraftApp::new(session, None), WIDE);
     w.rest();
     run_command(&mut w, "view.zoom", json!({"percent": 100}));
     select_chars(&mut w, 1, 3);
@@ -1065,7 +1065,7 @@ fn what_was_typed_is_sent_before_the_characters_are_formatted() {
     key(&mut w, Key::I, CTRL);
     assert_eq!(w.state().edited_text(), Some("abcdXY"), "the box has what was typed");
     assert_eq!(w.state().edited_text_selection(), Some((4, 6)));
-    let chars = diacraft_engine::draw::text_view(w.state().session().document().unwrap(), page_id(&w), 1).unwrap().chars;
+    let chars = rdrawcraft_engine::draw::text_view(w.state().session().document().unwrap(), page_id(&w), 1).unwrap().chars;
     assert_eq!(chars, "abcdXY", "and so has the drawing");
 }
 
@@ -1076,7 +1076,7 @@ fn what_was_typed_is_sent_before_the_characters_are_formatted() {
 #[test]
 fn the_font_lists_box_keeps_its_keys_while_the_shapes_text_box_is_open() {
     let dir = TempDir::new("two-boxes");
-    let scan: diacraft_ui_egui::font_list::Scan = Arc::new(|| vec!["Test Sans".to_owned()]);
+    let scan: rdrawcraft_ui_egui::font_list::Scan = Arc::new(|| vec!["Test Sans".to_owned()]);
     let (mut w, _) = crate::text_edit::labelled_window(&dir, |app| app.with_font_scan(scan));
     w.set_size(egui::vec2(WIDE[0], WIDE[1]));
     w.rest();
@@ -1118,7 +1118,7 @@ fn a_box_that_has_the_keyboard_keeps_its_keys() {
 fn the_home_tab_with_a_selection_fits_at_narrow_and_wide_windows() {
     for width in [480.0_f32, 560.0, 640.0, 800.0, 1024.0, 1280.0, 1700.0, 2400.0] {
         // (Wide windows are drawn too: the page's picture is held to the harness's 2,048 pixel textures, which a wider one would have panicked on.)
-        let mut w = fast_window(DiacraftApp::new(new_drawing(), None).with_inline_pictures(bundled_drawer()), [width, 700.0]);
+        let mut w = fast_window(RdrawcraftApp::new(new_drawing(), None).with_inline_pictures(bundled_drawer()), [width, 700.0]);
         w.rest();
         three_shapes(&mut w);
         w.rest();
@@ -1146,7 +1146,7 @@ fn the_home_tab_with_a_selection_fits_at_narrow_and_wide_windows() {
 #[test]
 fn the_pages_picture_is_held_to_the_back_ends_texture_limit() {
     for size in [[2400.0_f32, 700.0], [3000.0, 1200.0]] {
-        let mut w = fast_window(DiacraftApp::new(new_drawing(), None).with_inline_pictures(bundled_drawer()), size);
+        let mut w = fast_window(RdrawcraftApp::new(new_drawing(), None).with_inline_pictures(bundled_drawer()), size);
         w.rest();
         three_shapes(&mut w);
         run_command(&mut w, "view.zoom", json!({"percent": 100}));
@@ -1162,12 +1162,12 @@ fn the_pages_picture_is_held_to_the_back_ends_texture_limit() {
 #[test]
 fn every_control_that_carries_parameters_names_a_command_that_takes_them() {
     let mut seen = 0;
-    for tab in diacraft_ui_egui::ribbon::spec::all_tabs() {
+    for tab in rdrawcraft_ui_egui::ribbon::spec::all_tabs() {
         for group in tab.groups {
             group.walk(&mut |c| {
                 if let Some(palette) = c.palette {
-                    let command = diacraft_ui_egui::commands::find_ui_command(c.command.unwrap()).unwrap();
-                    assert!(diacraft_engine::param_keys(command.params).unwrap().contains(&palette.key), "{}: {}", c.id, palette.key);
+                    let command = rdrawcraft_ui_egui::commands::find_ui_command(c.command.unwrap()).unwrap();
+                    assert!(rdrawcraft_engine::param_keys(command.params).unwrap().contains(&palette.key), "{}: {}", c.id, palette.key);
                     seen += 1;
                 }
                 if c.args.is_empty() {
@@ -1175,12 +1175,12 @@ fn every_control_that_carries_parameters_names_a_command_that_takes_them() {
                 }
                 // The window's commands and the engine's (the page's orientation is the engine's own `page.orientation`).
                 let id = c.command.unwrap_or_default();
-                let params = diacraft_ui_egui::commands::find_ui_command(id)
+                let params = rdrawcraft_ui_egui::commands::find_ui_command(id)
                     .map(|command| command.params)
-                    .or_else(|| diacraft_engine::find_command(id).map(|command| command.params))
+                    .or_else(|| rdrawcraft_engine::find_command(id).map(|command| command.params))
                     .unwrap_or_else(|| panic!("{} names no command", c.id));
                 let args: serde_json::Value = serde_json::from_str(c.args).unwrap_or_else(|e| panic!("{}: {e}", c.id));
-                let keys = diacraft_engine::param_keys(params).unwrap();
+                let keys = rdrawcraft_engine::param_keys(params).unwrap();
                 assert!(args.as_object().unwrap().keys().all(|k| keys.contains(&k.as_str())), "{}: {id} does not take {}", c.id, c.args);
                 seen += 1;
             });
@@ -1193,7 +1193,7 @@ fn every_control_that_carries_parameters_names_a_command_that_takes_them() {
 /// the map names are confirmed.
 #[test]
 fn the_new_controls_keep_their_captions_marked_as_ours_unless_the_map_gives_them() {
-    let ours: Vec<&str> = diacraft_ui_egui::ribbon::spec::unconfirmed_captions().into_iter().map(|(_, _, id)| id).collect();
+    let ours: Vec<&str> = rdrawcraft_ui_egui::ribbon::spec::unconfirmed_captions().into_iter().map(|(_, _, id)| id).collect();
     for id in [
         "Bold",
         "AlignLeft",

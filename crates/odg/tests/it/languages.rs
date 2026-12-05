@@ -6,8 +6,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Row, Section, Shape, TextPart, Value};
-use diacraft_odg::{Limits, WriteOptions, read, write_with};
+use rdrawcraft_doc::{Cell, CellName, Document, Row, Section, Shape, TextPart, Value};
+use rdrawcraft_odg::{Limits, WriteOptions, read, write_with};
 
 use crate::drawing::{Drawing, meta_with, row_cell, text};
 use crate::model_text::{chars, doc_with, row, section};
@@ -157,7 +157,7 @@ fn the_languages_of_a_paragraph_style_and_of_the_default_style_are_read() {
     let defaults = r#"<style:default-style style:family="graphic"><style:text-properties fo:language="es" fo:country="ES"/></style:default-style>"#;
     let o = open(&Drawing::a4().common(defaults).page(&labelled("Hola")));
     let root = o.doc.styles.iter().find(|s| s.id == 0).expect("the root style");
-    let cell = diacraft_doc::CellAddr::in_row("Character", None, diacraft_doc::RowKey::Ix(0), "LangID");
+    let cell = rdrawcraft_doc::CellAddr::in_row("Character", None, rdrawcraft_doc::RowKey::Ix(0), "LangID");
     assert_eq!(text(crate::drawing::cell_at(&root.sheet, &cell)), "es-ES", "the root's language is the default style's");
     assert_eq!(langs(the_shape(&o.doc)), [("Hola".to_owned(), None)], "the run inherits it: no cell of its own");
 }
@@ -170,7 +170,7 @@ fn dc_language_is_the_core_language_and_the_document_s_language() {
     let (doc, _) = d.read();
     assert_eq!(doc.props.language.as_deref(), Some("de-DE"));
     assert_eq!(text(doc.sheet.cell("DocLangID")), "de-DE");
-    assert_eq!(diacraft_doc::lang::document_language(&doc, None).as_str(), "de-DE");
+    assert_eq!(rdrawcraft_doc::lang::document_language(&doc, None).as_str(), "de-DE");
     // A value that is no language tag stays the core language as written and is no `DocLangID`.
     let mut d = Drawing::a4().page("");
     d.meta = Some(meta_with("Gen/1", "<dc:language>de_DE</dc:language>"));
@@ -383,7 +383,7 @@ fn a_new_drawing_writes_its_language_in_dc_language_and_on_the_default_graphic_s
     );
     let (back, _) = read(&written.bytes, &Limits::default()).unwrap();
     assert_eq!(back.props.language.as_deref(), Some("fr-FR"));
-    assert_eq!(diacraft_doc::lang::document_language(&back, None).as_str(), "fr-FR");
+    assert_eq!(rdrawcraft_doc::lang::document_language(&back, None).as_str(), "fr-FR");
     // `DocLangID` alone (no core language) is the drawing's language in `meta.xml`.
     let doc = with_language("de-DE", true, false);
     let written = write_with(&doc, None, &WriteOptions::default()).unwrap_or_else(|e| panic!("{e}"));
@@ -448,10 +448,10 @@ fn the_model_writer_writes_a_run_s_language_into_its_triplet() {
 
 // ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ NoProofing
 
-/// `NoProofing` has no OpenDocument form, so it rides in DiaCraft's own data on the shape's style (tier 2): the cell is read back as it was set,
+/// `NoProofing` has no OpenDocument form, so it rides in RDrawCraft's own data on the shape's style (tier 2): the cell is read back as it was set,
 /// from a drawing written from nothing and from an edit of a file's shape, and the runs keep their languages.
 #[test]
-fn no_proofing_rides_in_diacraft_s_data_and_is_read_back() {
+fn no_proofing_rides_in_rdrawcraft_s_data_and_is_read_back() {
     let no_proofing = |shape: &Shape| shape.sheet.cell("NoProofing").and_then(|c| c.value.as_ref()).and_then(Value::number);
     // From nothing.
     let mut doc = crate::model_write::blank(1);
@@ -544,7 +544,7 @@ fn a_language_that_is_read_is_always_a_tag_or_no_language() {
     for (language, script, country, rfc) in itertools_like(&words) {
         let props = format!(r#"fo:language="{language}" fo:script="{script}" fo:country="{country}" style:rfc-language-tag="{rfc}""#);
         if let Some(tag) = read_lang(&props, "Hello") {
-            assert!(tag == "x-none" || diacraft_doc::lang::parse(&tag).is_ok_and(|t| t.as_str() == tag), "{props}: {tag:?}");
+            assert!(tag == "x-none" || rdrawcraft_doc::lang::parse(&tag).is_ok_and(|t| t.as_str() == tag), "{props}: {tag:?}");
             checked += 1;
         }
     }

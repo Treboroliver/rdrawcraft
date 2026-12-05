@@ -3,23 +3,23 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>The .diacraft file format for editable drawings · DiaCraft</title>
-  <meta name="description" content="Save VSDX, draw.io and OpenDocument drawings as editable .diacraft files. See what DiaCraft’s native format keeps and how to reopen a drawing." />
+  <title>The .rdrawcraft file format for editable drawings · RDrawCraft</title>
+  <meta name="description" content="Save VSDX, draw.io and OpenDocument drawings as editable .rdrawcraft files. See what RDrawCraft’s native format keeps and how to reopen a drawing." />
   <link rel="canonical" href="https://diacraft.dev/guides/native-format" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="DiaCraft" />
-  <meta property="og:title" content="The .diacraft file format for editable drawings · DiaCraft" />
-  <meta property="og:description" content="Save VSDX, draw.io and OpenDocument drawings as editable .diacraft files. See what DiaCraft’s native format keeps and how to reopen a drawing." />
+  <meta property="og:site_name" content="RDrawCraft" />
+  <meta property="og:title" content="The .rdrawcraft file format for editable drawings · RDrawCraft" />
+  <meta property="og:description" content="Save VSDX, draw.io and OpenDocument drawings as editable .rdrawcraft files. See what RDrawCraft’s native format keeps and how to reopen a drawing." />
   <meta property="og:url" content="https://diacraft.dev/guides/native-format" />
   <meta property="og:image" content="https://diacraft.dev/assets/social.jpg" />
-  <meta property="og:image:alt" content="DiaCraft diagramming software, illustrated with an octopus connecting shapes." />
+  <meta property="og:image:alt" content="RDrawCraft diagramming software, illustrated with an octopus connecting shapes." />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="The .diacraft file format for editable drawings · DiaCraft" />
-  <meta name="twitter:description" content="Save VSDX, draw.io and OpenDocument drawings as editable .diacraft files. See what DiaCraft’s native format keeps and how to reopen a drawing." />
+  <meta name="twitter:title" content="The .rdrawcraft file format for editable drawings · RDrawCraft" />
+  <meta name="twitter:description" content="Save VSDX, draw.io and OpenDocument drawings as editable .rdrawcraft files. See what RDrawCraft’s native format keeps and how to reopen a drawing." />
   <meta name="twitter:image" content="https://diacraft.dev/assets/social.jpg" />
-  <meta name="twitter:image:alt" content="DiaCraft diagramming software, illustrated with an octopus connecting shapes." />
+  <meta name="twitter:image:alt" content="RDrawCraft diagramming software, illustrated with an octopus connecting shapes." />
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#efe9dc" />
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0b0c" />
   <link rel="icon" href="/assets/icon-32.png" type="image/png" sizes="32x32" />
@@ -31,13 +31,13 @@
     {
       "@context": "https://schema.org",
       "@type": "TechArticle",
-      "description": "Save VSDX, draw.io and OpenDocument drawings as editable .diacraft files. See what DiaCraft’s native format keeps and how to reopen a drawing.",
-      "headline": "The .diacraft file format for editable drawings",
+      "description": "Save VSDX, draw.io and OpenDocument drawings as editable .rdrawcraft files. See what RDrawCraft’s native format keeps and how to reopen a drawing.",
+      "headline": "The .rdrawcraft file format for editable drawings",
       "image": "https://diacraft.dev/assets/social.jpg",
       "inLanguage": "en",
       "isPartOf": {
         "@type": "WebSite",
-        "name": "DiaCraft",
+        "name": "RDrawCraft",
         "url": "https://diacraft.dev/"
       },
       "url": "https://diacraft.dev/guides/native-format"
@@ -48,7 +48,7 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="mast mast-ruled">
     <div class="wrap mast-inner">
-      <a class="brand" href="/" aria-label="DiaCraft home"><img src="/assets/icon-64.png" alt="" width="64" height="64" />DiaCraft</a>
+      <a class="brand" href="/" aria-label="RDrawCraft home"><img src="/assets/icon-64.png" alt="" width="64" height="64" />RDrawCraft</a>
       <nav class="links" aria-label="Main navigation">
         <a href="/features.html">Features</a>
         <a href="/guides/">Guides</a>
@@ -63,14 +63,14 @@
       <div class="wrap page-head-inner">
         <div class="page-title">
           <p class="label label-wire crumb"><a href="/guides/">Guides</a><i aria-hidden="true">/</i><span>3 of 5</span></p>
-          <h1>Work with <em>.diacraft files</em></h1>
-          <p class="lead">A new drawing defaults to <code>.diacraft</code> the first time you save. Reopen it to edit its pages, shapes, labels and connections.</p>
+          <h1>Work with <em>.rdrawcraft files</em></h1>
+          <p class="lead">A new drawing defaults to <code>.rdrawcraft</code> the first time you save. Reopen it to edit its pages, shapes, labels and connections.</p>
         </div>
         <nav class="head-route" aria-label="Drawing guides">
           <ol>
             <li><a href="/guides/getting-started.html"><span>Draw your first diagram</span></a></li>
             <li><a href="/guides/file-formats.html"><span>Open and save drawing files</span></a></li>
-            <li><a href="/guides/native-format.html" aria-current="page"><span>Work with .diacraft files</span></a></li>
+            <li><a href="/guides/native-format.html" aria-current="page"><span>Work with .rdrawcraft files</span></a></li>
             <li><a href="/guides/command-line.html"><span>Convert drawings from the command line</span></a></li>
             <li><a href="/guides/agents.html"><span>Draw with an AI agent</span></a></li>
           </ol>
@@ -83,7 +83,7 @@
           <h2>Keep an editable working copy</h2>
           <ol>
             <li>Open a <code>.vsdx</code>, <code>.drawio</code> or <code>.odg</code> drawing, then choose <strong>File → Save As</strong>.</li>
-            <li>Select the DiaCraft drawing type and give it a name such as <code>review.diacraft</code>. Check the window title for the new filename. Further saves go to this working copy.</li>
+            <li>Select the RDrawCraft drawing type and give it a name such as <code>review.rdrawcraft</code>. Check the window title for the new filename. Further saves go to this working copy.</li>
             <li>When someone needs an editable copy in another format, use Save As again and choose one of the types offered for the drawing. Use Export for a picture of a page.</li>
           </ol>
         </section>
@@ -92,7 +92,7 @@
           <p>Each file is a ZIP package. It contains XML for the pages, reusable shapes, styles and connections, along with the drawing’s pictures. A shape cell can store a formula, its last calculated value and its unit. The package can also keep details from imported drawings, such as a VSDX relationship or an OpenDocument style name, without embedding the entire source file.</p>
           <figure class="console">
             <figcaption class="console-bar">Terminal</figcaption>
-            <pre class="term term-keep"><code><i>$ </i><b>unzip</b> -Z1 review.diacraft
+            <pre class="term term-keep"><code><i>$ </i><b>unzip</b> -Z1 review.rdrawcraft
 <span class="out">mimetype
 manifest.xml
 document.xml
@@ -106,7 +106,7 @@ blobs/1.xml
 state.xml
 preview.png</span></code></pre>
           </figure>
-          <div class="table-scroll" tabindex="0" role="group" aria-label="The entries of a .diacraft file">
+          <div class="table-scroll" tabindex="0" role="group" aria-label="The entries of a .rdrawcraft file">
             <table>
               <thead>
                 <tr><th scope="col">Entry</th><th scope="col">What it holds</th></tr>
@@ -128,9 +128,9 @@ preview.png</span></code></pre>
         <section id="kinds">
           <h2>Choose a drawing, stencil or template</h2>
           <ul>
-            <li><code>.diacraft</code> is the drawing you open and edit.</li>
-            <li><code>.diacraft-stencil</code> holds reusable shapes for the Shapes window.</li>
-            <li><code>.diacraft-template</code> provides a starting drawing. Open it to begin a new unnamed drawing with its contents.</li>
+            <li><code>.rdrawcraft</code> is the drawing you open and edit.</li>
+            <li><code>.rdrawcraft-stencil</code> holds reusable shapes for the Shapes window.</li>
+            <li><code>.rdrawcraft-template</code> provides a starting drawing. Open it to begin a new unnamed drawing with its contents.</li>
           </ul>
         </section>
       </article>
@@ -154,8 +154,8 @@ preview.png</span></code></pre>
     <section class="closing closing-slim" aria-labelledby="closing-title">
       <div class="wrap closing-inner">
         <div class="closing-copy">
-          <h2 id="closing-title">Get <em>DiaCraft.</em></h2>
-          <div class="actions"><a class="btn" href="/#download">Download DiaCraft <span class="arrow arrow-down" aria-hidden="true"></span></a><a data-app="" href="https://diacraft.app/" class="btn btn-ghost">Open DiaCraft in your browser <span class="arrow" aria-hidden="true"></span></a></div>
+          <h2 id="closing-title">Get <em>RDrawCraft.</em></h2>
+          <div class="actions"><a class="btn" href="/#download">Download RDrawCraft <span class="arrow arrow-down" aria-hidden="true"></span></a><a data-app="" href="https://diacraft.app/" class="btn btn-ghost">Open RDrawCraft in your browser <span class="arrow" aria-hidden="true"></span></a></div>
           <p class="closing-note">Linux · Windows · macOS · Browser</p>
         </div>
         <img class="closing-art" src="/assets/hashed/octopus.79b55756b738.webp" alt="An engraved octopus holds a process rectangle and a decision diamond, joined by a connector." width="720" height="720" loading="lazy" />
@@ -166,16 +166,16 @@ preview.png</span></code></pre>
     <div class="ruler" aria-hidden="true"><div class="wrap"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span></div></div>
     <div class="wrap foot-inner foot-block">
       <div class="foot-brand">
-        <a class="brand" href="/"><img src="/assets/icon-64.png" alt="" width="64" height="64" loading="lazy" />DiaCraft</a>
+        <a class="brand" href="/"><img src="/assets/icon-64.png" alt="" width="64" height="64" loading="lazy" />RDrawCraft</a>
         <p>Free diagram software for Linux, Windows, macOS and the browser. Open source, under the MIT or Apache 2.0 licence.</p>
       </div>
       <nav aria-label="Footer">
         <div><p class="label">Product</p><a href="/features.html">Features</a><a href="/feature-comparison.html">Feature comparison</a><a href="/vsdx-editor.html">Visio alternative</a><a href="/#download">Downloads</a><a href="/browser.html">In your browser</a><a href="/changelog.html">Changelog</a></div>
         <div><p class="label">Diagrams</p><a href="/flowcharts.html">Flowcharts</a><a href="/org-charts.html">Org charts</a><a href="/architecture-diagrams.html">Architecture</a></div>
         <div><p class="label">Guides</p><a href="/guides/">All guides</a><a href="/guides/getting-started.html">First diagram</a><a href="/guides/file-formats.html">File formats</a><a href="/guides/native-format.html">Native format</a><a href="/guides/command-line.html">Command line</a><a href="/guides/agents.html">AI agents</a></div>
-        <div><p class="label">Project</p><a data-repo="" href="https://github.com/intergrado/diacraft">GitHub</a><a data-repo="/issues" href="https://github.com/intergrado/diacraft/issues">Issues</a><a href="/privacy.html">Privacy</a></div>
+        <div><p class="label">Project</p><a data-repo="" href="https://github.com/Treboroliver/rdrawcraft">GitHub</a><a data-repo="/issues" href="https://github.com/Treboroliver/rdrawcraft/issues">Issues</a><a href="/privacy.html">Privacy</a></div>
       </nav>
-      <p class="legal">Visio is a trademark of the Microsoft group of companies. OpenDocument Format (ODF) is an OASIS Standard. LibreOffice is a registered trademark of The Document Foundation. OpenOffice and Apache OpenOffice are registered trademarks of The Apache Software Foundation. ArchiMate is a registered trademark of The Open Group. UML and BPMN are trademarks of the Object Management Group. draw.io is a registered trademark of draw.io Ltd. DiaCraft is not affiliated with or endorsed by Microsoft, OASIS, The Document Foundation, The Apache Software Foundation, The Open Group, the Object Management Group or draw.io Ltd.</p>
+      <p class="legal">Visio is a trademark of the Microsoft group of companies. OpenDocument Format (ODF) is an OASIS Standard. LibreOffice is a registered trademark of The Document Foundation. OpenOffice and Apache OpenOffice are registered trademarks of The Apache Software Foundation. ArchiMate is a registered trademark of The Open Group. UML and BPMN are trademarks of the Object Management Group. draw.io is a registered trademark of draw.io Ltd. RDrawCraft is not affiliated with or endorsed by Microsoft, OASIS, The Document Foundation, The Apache Software Foundation, The Open Group, the Object Management Group or draw.io Ltd.</p>
     </div>
   </footer>
 </body>

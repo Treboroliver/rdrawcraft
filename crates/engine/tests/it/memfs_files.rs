@@ -1,11 +1,11 @@
-//! Files in memory (`diacraft_engine::memfs`): the engine's file commands, run as the browser runs them, on a path that is a name in the store. Each test turns memory files on for its own
+//! Files in memory (`rdrawcraft_engine::memfs`): the engine's file commands, run as the browser runs them, on a path that is a name in the store. Each test turns memory files on for its own
 //! thread, and leaves nothing on the disk.
 
 use std::path::{Path, PathBuf};
 
-use diacraft_engine::memfs::{self, Keep};
-use diacraft_engine::{EngineError, OpenProblem, Session};
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape};
+use rdrawcraft_engine::memfs::{self, Keep};
+use rdrawcraft_engine::{EngineError, OpenProblem, Session};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape};
 use serde_json::{Value, json};
 
 use crate::run;
@@ -95,7 +95,7 @@ fn a_drawing_is_opened_edited_saved_and_opened_again_without_a_disk() {
 #[test]
 fn a_new_drawing_is_saved_as_each_type_and_read_back_by_its_own_reader() {
     let _memory = Memory::on();
-    for extension in ["diacraft", "vsdx", "odg"] {
+    for extension in ["rdrawcraft", "vsdx", "odg"] {
         let mut s = Session::new();
         run(&mut s, "file.new", json!({}));
         run(&mut s, "shape.drop", json!({"master": "rectangle", "page": 1, "x": 2, "y": 2}));
@@ -120,9 +120,9 @@ fn a_new_drawing_is_saved_as_each_type_and_read_back_by_its_own_reader() {
 #[test]
 fn a_save_in_memory_leaves_the_disk_as_it_was() {
     let _memory = Memory::on();
-    let dir = std::env::temp_dir().join(format!("diacraft-memfs-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("rdrawcraft-memfs-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
-    let on_disk = dir.join("plan.diacraft");
+    let on_disk = dir.join("plan.rdrawcraft");
     let mut s = Session::new();
     run(&mut s, "file.new", json!({}));
     run(&mut s, "file.save_as", json!({ "path": on_disk.to_str().unwrap() }));
@@ -179,8 +179,8 @@ fn a_file_that_is_not_there_or_not_a_drawing_is_refused_in_words_and_the_open_dr
 #[test]
 fn a_file_the_budget_cannot_hold_is_refused_from_its_size_before_a_byte_is_put() {
     let _memory = Memory::on();
-    let budget = diacraft_vsdx::MAX_MEMORY;
-    let cap = diacraft_engine::file::package_file_cap(&diacraft_vsdx::Limits::default());
+    let budget = rdrawcraft_vsdx::MAX_MEMORY;
+    let cap = rdrawcraft_engine::file::package_file_cap(&rdrawcraft_vsdx::Limits::default());
     // All of the budget alone, or more than any package may be, whichever is less: refused from the size.
     let at_budget = memfs::admit(budget);
     assert!(matches!(at_budget, Err(OpenProblem::TooBig | OpenProblem::FileTooLarge)), "{at_budget:?}");
@@ -206,7 +206,7 @@ fn a_save_the_store_has_no_room_for_is_refused_in_words_and_the_drawing_stays_un
     let mut s = Session::new();
     run(&mut s, "file.new", json!({}));
     run(&mut s, "page.add", json!({"name": "Mine"}));
-    let refused = s.execute("file.save_as", &json!({ "path": "/web/99/full.diacraft" })).unwrap_err();
+    let refused = s.execute("file.save_as", &json!({ "path": "/web/99/full.rdrawcraft" })).unwrap_err();
     let EngineError::Failed { msg, .. } = &refused else { panic!("{refused:?}") };
     assert!(msg.contains("not enough memory"), "{msg}");
     assert!(s.is_dirty(), "a save that did not happen leaves the drawing unsaved");
@@ -219,7 +219,7 @@ fn a_stencil_that_is_held_opens_again_in_each_session_and_one_read_once_does_not
     // A stencil file is a drawing package of the stencil type: the engine's own save writes one.
     let mut maker = Session::new();
     run(&mut maker, "file.new", json!({}));
-    let path = place("shapes.diacraft-stencil");
+    let path = place("shapes.rdrawcraft-stencil");
     run(&mut maker, "file.save_as", json!({ "path": text(&path) }));
     let stencil = take(&path);
 

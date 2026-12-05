@@ -1,11 +1,11 @@
-//! Alt text **saved and opened again in the three formats** (`.diacraft`, VSDX and `.odg`): from a new drawing (the model writers) and from a drawing read from a file and edited, saved in
-//! its own format (the splice). A VSDX file and a `.diacraft` file hold the two rows of the `User` section as they are; an `.odg` file holds them as `svg:title` and
+//! Alt text **saved and opened again in the three formats** (`.rdrawcraft`, VSDX and `.odg`): from a new drawing (the model writers) and from a drawing read from a file and edited, saved in
+//! its own format (the splice). A VSDX file and a `.rdrawcraft` file hold the two rows of the `User` section as they are; an `.odg` file holds them as `svg:title` and
 //! `svg:desc`, which `alt_text_odg.rs` looks into.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, Master, Row, RowKey, Section, SectionKey, Shape, ShapeList, Value};
-use diacraft_engine::Session;
+use rdrawcraft_doc::{Cell, Master, Row, RowKey, Section, SectionKey, Shape, ShapeList, Value};
+use rdrawcraft_engine::Session;
 use serde_json::{Value as Json, json};
 
 use crate::edit::{doc, drop_shape};
@@ -75,7 +75,7 @@ fn all_texts(s: &mut Session) -> Vec<(String, String)> {
 
 #[test]
 fn alt_text_comes_back_from_a_new_drawing_saved_in_each_format() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let mut s = made();
         let dir = Dir::new();
         let path = dir.path(&format!("drawing.{ext}"));
@@ -109,7 +109,7 @@ fn edited_in_place(ext: &str) -> (Dir, String) {
 
 #[test]
 fn alt_text_edited_in_a_file_is_saved_in_place_in_each_format() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let (_dir, path) = edited_in_place(ext);
         let mut back = reopened(&path);
         let got = all_texts(&mut back);
@@ -123,7 +123,7 @@ fn alt_text_edited_in_a_file_is_saved_in_place_in_each_format() {
 
 #[test]
 fn a_save_with_no_edit_keeps_the_alt_text_and_the_file() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let mut s = made();
         let dir = Dir::new();
         let path = dir.path(&format!("drawing.{ext}"));
@@ -132,8 +132,8 @@ fn a_save_with_no_edit_keeps_the_alt_text_and_the_file() {
         let mut open = reopened(&path);
         run(&mut open, "file.save", json!({}));
         let second = std::fs::read(&path).unwrap();
-        // A save with no edit is the file as it was, in the formats that splice; `.diacraft` writes the model again.
-        if ext != "diacraft" {
+        // A save with no edit is the file as it was, in the formats that splice; `.rdrawcraft` writes the model again.
+        if ext != "rdrawcraft" {
             assert_eq!(first, second, "{ext}: an unedited save keeps every byte");
         }
         let mut back = reopened(&path);
@@ -143,7 +143,7 @@ fn a_save_with_no_edit_keeps_the_alt_text_and_the_file() {
 
 #[test]
 fn a_texts_of_a_file_longer_than_the_boxes_are_kept_by_a_save_of_the_other_text() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let mut s = blank_session();
         let id = drop_shape(&mut s, "rectangle", 3.0, 3.0);
         let long = "d".repeat(300);
@@ -187,7 +187,7 @@ pub(crate) fn with_master_and_instance() -> Session {
 
 #[test]
 fn an_instances_inherited_text_is_the_text_of_its_shape_in_every_format() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let mut s = with_master_and_instance();
         assert_eq!(texts_at(&mut s, 0), ("Valve".to_owned(), "A gate valve".to_owned()));
         let dir = Dir::new();
@@ -196,7 +196,7 @@ fn an_instances_inherited_text_is_the_text_of_its_shape_in_every_format() {
         let mut back = reopened(&path);
         assert_eq!(texts_at(&mut back, 0), ("Valve".to_owned(), "A gate valve".to_owned()), "{ext}");
         let d = doc(&back);
-        let at = d.find_shape(diacraft_doc::Owner::Page(first_page(&back)), ids(&back)[0]).unwrap();
+        let at = d.find_shape(rdrawcraft_doc::Owner::Page(first_page(&back)), ids(&back)[0]).unwrap();
         let shape = d.shape(&at).unwrap();
         if ext != "odg" {
             // These two formats keep masters: the instance still holds none of the rows, and its master still has them.
@@ -209,7 +209,7 @@ fn an_instances_inherited_text_is_the_text_of_its_shape_in_every_format() {
 #[test]
 fn a_one_row_alone_and_the_row_form_survive_a_visit_through_each_format() {
     // A title row alone (the usual form of the files: 480 of 564 sheets), and a description row alone.
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let mut s = blank_session();
         let a = drop_shape(&mut s, "rectangle", 2.0, 3.0);
         let b = drop_shape(&mut s, "rectangle", 5.0, 3.0);
@@ -230,7 +230,7 @@ fn a_one_row_alone_and_the_row_form_survive_a_visit_through_each_format() {
         assert_eq!((got[1]["title"].as_str(), got[1]["description"].as_str()), (Some(""), Some("D only")), "{ext}");
         let rows = |n: usize| -> Vec<String> {
             let d = doc(&back);
-            let at = d.find_shape(diacraft_doc::Owner::Page(first_page(&back)), ids(&back)[n]).unwrap();
+            let at = d.find_shape(rdrawcraft_doc::Owner::Page(first_page(&back)), ids(&back)[n]).unwrap();
             d.shape(&at)
                 .unwrap()
                 .sheet

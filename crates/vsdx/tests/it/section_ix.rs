@@ -8,9 +8,9 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{CellAddr, CellEdit, Document, Owner, RowKey, SheetRef, Value, WriteOrigin};
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, cell, shape, shape_with};
-use diacraft_vsdx::{OriginalBytes, WriteOptions, write_with};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, Owner, RowKey, SheetRef, Value, WriteOrigin};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, cell, shape, shape_with};
+use rdrawcraft_vsdx::{OriginalBytes, WriteOptions, write_with};
 
 use crate::model_writer::{model_write, text_of};
 use crate::read_ok;
@@ -85,7 +85,7 @@ fn a_section_the_model_writer_makes_has_no_ix_but_geometry_and_the_rows_keep_the
 #[test]
 fn a_visit_of_a_file_that_wrote_an_ix_on_a_section_gives_back_what_the_file_had() {
     // The file's instance writes `<Section N="Connection" IX="0">`. The model keeps every attribute it has no field for (a lossless read), and the model writer, which has no baseline to say
-    // what an edit reached, gives it back, as every visit gives back what the file held; only a save that rewrites the section takes it off (the next tests). A section DiaCraft made holds
+    // what an edit reached, gives it back, as every visit gives back what the file held; only a save that rewrites the section takes it off (the next tests). A section RDrawCraft made holds
     // no such attribute (the first test).
     let original = package(" IX=\"0\"");
     let (doc, _) = read_ok(&original);

@@ -2,8 +2,8 @@
 //! channel calls them. Each command writes the cells a file holds, and what is drawn is looked at too: a transparency is a blend with the
 //! page, a gradient runs from its first stop to its last, a shadow is a darker patch beside the shape.
 
-use diacraft_doc::{CellAddr, Document, Lookup, Owner, RowKey, SectionKey};
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_doc::{CellAddr, Document, Lookup, Owner, RowKey, SectionKey};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value, json};
 
 use crate::edit::{doc, drop_shape};
@@ -26,7 +26,7 @@ fn look(s: &mut Session, id: u32) -> Value {
 }
 
 /// A cell of a row of a section the shape holds itself.
-fn row_cell(d: &Document, id: u32, section: &str, ix: u32, name: &str) -> Option<diacraft_doc::Cell> {
+fn row_cell(d: &Document, id: u32, section: &str, ix: u32, name: &str) -> Option<rdrawcraft_doc::Cell> {
     let shape = d.shape(&d.find_shape(Owner::Page(1), id)?)?;
     let addr = CellAddr::in_row(section, None, RowKey::Ix(ix), name);
     match shape.sheet.lookup(&addr) {
@@ -671,10 +671,10 @@ fn a_gradient_section_of_thousands_of_rows_is_read_as_one_with_no_stops_and_the_
         let shape = std::sync::Arc::make_mut(page.shapes.get_mut(at).unwrap());
         let sheet = std::sync::Arc::make_mut(&mut shape.sheet);
         for ix in 0..5_000_u32 {
-            let colour = diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("#102030"));
+            let colour = rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("#102030"));
             sheet.set_cell(&CellAddr::in_row("FillGradient", None, RowKey::Ix(ix), "GradientStopColor"), colour).unwrap();
         }
-        sheet.set_cell(&CellAddr::direct("FillGradientEnabled"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("1"))).unwrap();
+        sheet.set_cell(&CellAddr::direct("FillGradientEnabled"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("1"))).unwrap();
         Ok(())
     })
     .unwrap();

@@ -2,7 +2,7 @@
 //! `NEARESTPOINTONPATH`, `DISTTOPATH`, `PATHSEGMENT`, `SEGMENTCOUNT`, `BOUNDINGBOXRECT` and `BOUNDINGBOXDIST`.
 //!
 //! **The path** is the rows of the `Geometry` section the first argument names (`Geometry1.Path` is the section with `IX` 0),
-//! each cell read as the evaluator reads it, drawn one row at a time by `diacraft_geom::build_row_draws`, and walked by `pathwalk.rs`: its
+//! each cell read as the evaluator reads it, drawn one row at a time by `rdrawcraft_geom::build_row_draws`, and walked by `pathwalk.rs`: its
 //! lengths, `Rounding` as a chord across each corner of straight rows, and a share of the length along. The first argument is
 //! read as a name and nothing else of it is evaluated; `IF` may choose it, and only the branch taken is looked at.
 //!
@@ -14,7 +14,7 @@
 //! is worked out again when a cell of its section, its shape's size or its rounding changes, and **not after every edit** of the page.
 //!
 //! **Cost.** A call reads the section's rows once (a step a cell), draws them (a step for each step drawn, twice, and for the splines the
-//! multiplications they spend at 512 to a step) and walks them. A section of more than `diacraft_geom::MAX_ROWS` rows, or that draws more than
+//! multiplications they spend at 512 to a step) and walks them. A section of more than `rdrawcraft_geom::MAX_ROWS` rows, or that draws more than
 //! [`MAX_DRAWN_STEPS`] steps, or more than the budget has steps for, is `LOOP_ERROR`. The draws are memory held (a step and a row of steps, as
 //! accounted) while the walk is built from them, and `Rounding` is read before they are made, so that a `Rounding` that calls a path function
 //! of another shape does not find this section's draws held beside that shape's.
@@ -25,11 +25,11 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{CellAddr, Member, RowKey, ShapeRef, SheetRef};
-use diacraft_formula::Expr;
-use diacraft_geom::kurbo::{Point, Rect, Size, Vec2};
-use diacraft_geom::{Bound, DrawStep, GeomError, GeomRow, MAX_ROWS, Nurbs, Polyline, RowDraw, build_row_draws};
-use diacraft_units::{Quantity, Unit};
+use rdrawcraft_doc::{CellAddr, Member, RowKey, ShapeRef, SheetRef};
+use rdrawcraft_formula::Expr;
+use rdrawcraft_geom::kurbo::{Point, Rect, Size, Vec2};
+use rdrawcraft_geom::{Bound, DrawStep, GeomError, GeomRow, MAX_ROWS, Nurbs, Polyline, RowDraw, build_row_draws};
+use rdrawcraft_units::{Quantity, Unit};
 
 use crate::cells::{CellEval, CellKey, THEMED_MARKER};
 use crate::convert::signed_int;
@@ -58,7 +58,7 @@ const DRAW_ROW_BYTES: u64 = std::mem::size_of::<RowDraw>() as u64;
 
 /// The most steps (lines and curves) one section may draw, and the most multiplications its splines may spend. **Project rules:** the most rows
 /// in files is 31,273 and the most points in a spline 773, so these are far past a real path. They bound what a hostile section holds
-/// while one function works: about 250 bytes a step, the draws, the stroke and the fill beside them in `diacraft_geom` and the pieces of the
+/// while one function works: about 250 bytes a step, the draws, the stroke and the fill beside them in `rdrawcraft_geom` and the pieces of the
 /// walk, so 125 MB at most. Only the draws are accounted (`with_draws`, 56 bytes a step, 28 MB at most); the rest is transient inside the
 /// geometry crate or the walk, and nothing is read while it lives.
 const MAX_DRAWN_STEPS: usize = 500_000;
@@ -268,7 +268,7 @@ impl Evaluator<'_, '_> {
         &mut self,
         sheet: &SheetRef,
         ix: u32,
-        rows: &[diacraft_doc::EffectiveRow<'_>],
+        rows: &[rdrawcraft_doc::EffectiveRow<'_>],
         constructors: &mut u64,
     ) -> Result<Vec<RowDraw>, Value> {
         let size = Size::new(self.plain_number(sheet, &CellAddr::direct("Width"))?, self.plain_number(sheet, &CellAddr::direct("Height"))?);
@@ -522,7 +522,7 @@ fn segmentcount(ev: &mut Evaluator<'_, '_>, site: &Site<'_>) -> Value {
     let result = (|| {
         let (sheet, ix) = ev.section_arg(site, 0)?;
         let count = ev.with_draws(&sheet, ix, |_, draws| {
-            Ok(draws.iter().filter(|d| d.steps.iter().any(|s| !matches!(s, diacraft_geom::DrawStep::Jump(_)))).count())
+            Ok(draws.iter().filter(|d| d.steps.iter().any(|s| !matches!(s, rdrawcraft_geom::DrawStep::Jump(_)))).count())
         })?;
         Ok::<Value, Value>(Value::num(count as f64))
     })();

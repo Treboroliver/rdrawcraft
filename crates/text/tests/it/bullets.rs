@@ -1,8 +1,8 @@
 //! Bullets.
 
-use diacraft_fonts::FontDb;
-use diacraft_fonts::synth::SynthFont;
-use diacraft_text::{BlockFormat, CharFormat, Laid, ParaFormat, Rgba, lay_out};
+use rdrawcraft_fonts::FontDb;
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_text::{BlockFormat, CharFormat, Laid, ParaFormat, Rgba, lay_out};
 
 use crate::{cf, close, db, pt, run};
 
@@ -23,7 +23,7 @@ fn bullet_para(bullet: u8) -> ParaFormat {
     ParaFormat { bullet, halign: 0, ..ParaFormat::default() }
 }
 
-fn lay(db: &FontDb, runs: &[diacraft_text::Run]) -> Laid {
+fn lay(db: &FontDb, runs: &[rdrawcraft_text::Run]) -> Laid {
     lay_out(runs, &block(), Some(5.0), db)
 }
 
@@ -167,7 +167,7 @@ fn a_bullet_no_face_can_draw_is_a_missing_glyph_box_and_never_a_failure() {
     let laid = lay(&db, &[run("a", &tenth(), &bullet_para(5))]);
     assert_eq!(glyph_in(&laid, 0).0, 0);
     // The box is drawn for a bullet as for a letter, and the layout says so the same way.
-    assert_eq!(laid.notes, vec![diacraft_text::Note::MissingGlyphs { clusters: 1 }]);
+    assert_eq!(laid.notes, vec![rdrawcraft_text::Note::MissingGlyphs { clusters: 1 }]);
     // A bullet a face can draw says nothing.
     let marks = db_with_marks();
     assert!(lay(&marks, &[run("a", &tenth(), &bullet_para(1))]).notes.is_empty());

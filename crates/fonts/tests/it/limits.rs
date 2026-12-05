@@ -1,8 +1,8 @@
 //! Two limits of the covering search that need a lot of setup to reach: how many answers it remembers, and the biggest file it will load
 //! just to see whether it has a glyph.
 
-use diacraft_fonts::FontDb;
-use diacraft_fonts::synth::SynthFont;
+use rdrawcraft_fonts::FontDb;
+use rdrawcraft_fonts::synth::SynthFont;
 
 #[test]
 fn the_search_remembers_4096_answers_and_not_a_4097th() {

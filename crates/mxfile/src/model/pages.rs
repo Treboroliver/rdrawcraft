@@ -7,7 +7,7 @@
 //! box of each shape (a box turned a quarter is as high as it is wide), from the waypoints and the free ends of connectors, and from the expanded box of a container; a hidden cell is in it
 //! too, so that a cell shown again is on the page.
 
-use diacraft_doc::{MAX_NAME_CHARS, Sheet, page_name_key};
+use rdrawcraft_doc::{MAX_NAME_CHARS, Sheet, page_name_key};
 use std::collections::{HashMap, HashSet};
 
 use super::kit::{self, round9};
@@ -65,7 +65,7 @@ impl Names {
             self.next.insert(counted, n);
             low = high;
         }
-        Err(DrawioError::too_complex("There are more names alike than DiaCraft gives a page or a layer."))
+        Err(DrawioError::too_complex("There are more names alike than RDrawCraft gives a page or a layer."))
     }
 
     /// The names of a drawing's pages, none taken yet: two that differ only in case are one name.

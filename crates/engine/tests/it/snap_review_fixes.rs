@@ -1,12 +1,12 @@
 //! The fix round of the full review. Each test names the review's finding (M2, M4, M5, L6 to L9, mutants) and the spec rule or vector it pins;
 //! each fails on the commit the review was made of (b8b136b), and passes now. The settings are the spec's "Settings for vectors" (see `snap_adoption.rs`).
 
-use diacraft_doc::{Document, RowKey};
-use diacraft_engine::Session;
-use diacraft_engine::draw::{Turn, drop_shape, rotate_shapes};
-use diacraft_engine::snap::{Query, Rect, SnapPage, SnapSettings, Snapped, Subject, Use, box_of, snap};
-use diacraft_engine::stencil::find_master;
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Document, RowKey};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::{Turn, drop_shape, rotate_shapes};
+use rdrawcraft_engine::snap::{Query, Rect, SnapPage, SnapSettings, Snapped, Subject, Use, box_of, snap};
+use rdrawcraft_engine::stencil::find_master;
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
 use serde_json::json;
 
 use crate::{blank_session, run};

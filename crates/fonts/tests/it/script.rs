@@ -1,7 +1,7 @@
 //! Which face a character reads.
 
-use diacraft_fonts::FontSlot;
-use diacraft_fonts::script::{needs_shaping, script_of, script_ranges, slot_of, slot_of_script};
+use rdrawcraft_fonts::FontSlot;
+use rdrawcraft_fonts::script::{needs_shaping, script_of, script_ranges, slot_of, slot_of_script};
 
 #[test]
 fn east_asian_letters_read_the_asian_face() {
@@ -115,7 +115,7 @@ fn the_edges_of_the_blocks_are_where_unicode_puts_them() {
 
 #[test]
 fn a_script_gets_the_language_a_shaper_picks_its_forms_by() {
-    use diacraft_fonts::script::default_language;
+    use rdrawcraft_fonts::script::default_language;
     for (tag, lang) in [(*b"Arab", "ar"), (*b"Hebr", "he"), (*b"Syrc", "syr"), (*b"Thaa", "dv"), (*b"Thai", "th"), (*b"Deva", "hi")] {
         assert_eq!(default_language(tag), Some(lang));
     }

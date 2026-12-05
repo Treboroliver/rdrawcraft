@@ -2,7 +2,7 @@
 //! one leg a session (`file.open`, then `file.save_as`), and every file is built in code from the standards: the VSDX files by the testkit's builder, the `.odg` files by hand from the OASIS ODF
 //! standard.
 
-use diacraft_testkit::package::{PageSpec, VsdxBuilder};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder};
 use serde_json::{Value, json};
 
 use crate::native_common::{Dir, opened};
@@ -26,7 +26,7 @@ fn trip(dir: &Dir, names: &[&str]) -> Result<Vec<Value>, String> {
 
 /// The `FaceNames` element of a VSDX file's document part, as written (`None` when the part has none).
 fn face_table(bytes: &[u8]) -> Option<String> {
-    let package = diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).unwrap();
+    let package = rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     let text = String::from_utf8(package.part(concat!("/vi", "sio/document.xml")).unwrap().to_vec()).unwrap();
     let at = text.find("<FaceNames")?;
     let end = match text[at..].find("</FaceNames>") {
@@ -38,7 +38,7 @@ fn face_table(bytes: &[u8]) -> Option<String> {
 
 /// The faces of a VSDX file's table, each as its attributes sorted by name (the order of the attributes is the writer's to choose; the order of the faces is the table's).
 fn faces(bytes: &[u8]) -> Vec<Vec<(String, String)>> {
-    let (doc, _) = diacraft_vsdx::read(bytes, &diacraft_vsdx::Limits::default()).unwrap();
+    let (doc, _) = rdrawcraft_vsdx::read(bytes, &rdrawcraft_vsdx::Limits::default()).unwrap();
     doc.fonts
         .iter()
         .map(|f| {
@@ -72,7 +72,7 @@ fn faces_trip(table: &str) -> (Vec<u8>, Vec<u8>) {
 }
 
 /// **Every face the source had comes back, in its order** (the VSDX written after an `.odg` trip dropped a face from `FaceNames` in 10 of 25 files). The `.odg` carries the table in
-/// DiaCraft's document file, and the reader put it back over the faces the `.odg` declares **by name**: two faces of one name were one (the second took the first's place, and the face of `ID` 1 was
+/// RDrawCraft's document file, and the reader put it back over the faces the `.odg` declares **by name**: two faces of one name were one (the second took the first's place, and the face of `ID` 1 was
 /// gone), and the faces no run names came after the ones a run names, so the table came back in another order. Red on main: the face of `ID` 1 is lost, and the order is not the source's.
 #[test]
 fn every_face_of_the_table_comes_back_in_its_order_after_an_odg_trip() {
@@ -93,7 +93,7 @@ fn every_face_of_the_table_comes_back_in_its_order_after_an_odg_trip() {
     for (what, table) in cases {
         let (source, back) = faces_trip(table);
         assert_eq!(faces(&back), faces(&source), "{what}: the faces, their attributes and their order");
-        let diff = diacraft_vsdx::compare_content(&source, &back, &diacraft_vsdx::Limits::default()).unwrap();
+        let diff = rdrawcraft_vsdx::compare_content(&source, &back, &rdrawcraft_vsdx::Limits::default()).unwrap();
         let in_table: Vec<String> = diff.shown.iter().filter(|d| d.path.contains("FaceName")).map(|d| format!("{} {:?}", d.path, d.found)).collect();
         assert_eq!(in_table, Vec::<String>::new(), "{what}: the content check finds no difference in the table");
     }
@@ -130,11 +130,11 @@ const LINKS: &str = r#"xlink:type="simple" xlink:show="embed" xlink:actuate="onL
 
 /// A PNG of 2 by 2 pixels.
 fn png() -> Vec<u8> {
-    diacraft_render::export::encode_png(2, 2, &[255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255], None).unwrap()
+    rdrawcraft_render::export::encode_png(2, 2, &[255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255], None).unwrap()
 }
 
 /// Bytes that start as LibreOffice's own metafile does (`VCLMTF`): a picture in a format the `.odg` reader does not draw, as the replacement of a table or an object LibreOffice writes is.
-const METAFILE: &[u8] = b"VCLMTF\x01\x00 not drawn by DiaCraft";
+const METAFILE: &[u8] = b"VCLMTF\x01\x00 not drawn by RDrawCraft";
 
 /// An `.odg` written by hand from the standard: the common styles, the automatic styles and the shapes of one page, and more entries, each with the media type of its manifest row (a name that
 /// ends in `/` is a folder's row, with no entry).
@@ -151,7 +151,7 @@ impl Odg {
     }
 
     fn bytes(&self) -> Vec<u8> {
-        use diacraft_container::zip::{ArchiveWriter, Method};
+        use rdrawcraft_container::zip::{ArchiveWriter, Method};
         let ns = crate::odg_build::NS;
         let content = format!(
             "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<office:document-content {ns}{TABLE_NS} office:version=\"1.3\"><office:font-face-decls/><office:automatic-styles>{}</office:automatic-styles><office:body><office:drawing><draw:page draw:name=\"page1\" draw:master-page-name=\"Default\">{}</draw:page></office:drawing></office:body></office:document-content>",
@@ -245,10 +245,10 @@ fn object_drawing(replacement: &[u8]) -> Vec<u8> {
     d.bytes()
 }
 
-/// **The crossing refuses what the plain visit refuses**, by the `.odg` writer's own rule (`diacraft_odg::model_refusal`), which both paths call. When a drawing holds a
-/// picture in a format the reader does not draw, the plain visit (`.odg` to `.diacraft` to `.odg`) refuses in words, and the crossing (`.odg` to `.diacraft` to VSDX to `.diacraft` to `.odg`)
+/// **The crossing refuses what the plain visit refuses**, by the `.odg` writer's own rule (`rdrawcraft_odg::model_refusal`), which both paths call. When a drawing holds a
+/// picture in a format the reader does not draw, the plain visit (`.odg` to `.rdrawcraft` to `.odg`) refuses in words, and the crossing (`.odg` to `.rdrawcraft` to VSDX to `.rdrawcraft` to `.odg`)
 /// finished in all 65 such trips, with fewer frames, pictures, tables and objects in the `.odg` written, and paragraphs lost. Here the save across to VSDX is refused in the visit's words, whether
-/// the drawing stands on its `.odg` or on a `.diacraft` file made of it, and nothing is written. Red on main: both crossings finish.
+/// the drawing stands on its `.odg` or on a `.rdrawcraft` file made of it, and nothing is written. Red on main: both crossings finish.
 #[test]
 fn the_crossing_refuses_what_the_plain_visit_refuses() {
     let svg = br#"<svg xmlns="http://www.w3.org/2000/svg" width="4" height="3"/>"#;
@@ -260,10 +260,10 @@ fn the_crossing_refuses_what_the_plain_visit_refuses() {
     for (what, source) in cases {
         let dir = Dir::new();
         dir.write("a.odg", &source);
-        let visit = trip(&dir, &["a.odg", "b.diacraft", "c.odg"]).expect_err(what);
+        let visit = trip(&dir, &["a.odg", "b.rdrawcraft", "c.odg"]).expect_err(what);
         assert!(visit.contains("a new picture in a format the reader does not draw"), "{what}: the visit is refused in words: {visit}");
         assert!(!dir.files().contains(&"c.odg".to_owned()), "{what}");
-        for (from, name) in [("b.diacraft", "d.vsdx"), ("a.odg", "e.vsdx")] {
+        for (from, name) in [("b.rdrawcraft", "d.vsdx"), ("a.odg", "e.vsdx")] {
             let crossing = leg(&dir, from, name).expect_err(what);
             assert!(
                 crossing.contains("a new picture in a format the reader does not draw"),
@@ -280,7 +280,7 @@ fn the_crossing_refuses_what_the_plain_visit_refuses() {
 
 /// The names and bytes of the entries of an `.odg` under `prefix`.
 fn entries_under(bytes: &[u8], prefix: &str) -> Vec<(String, Vec<u8>)> {
-    let package = diacraft_odg::Package::read(bytes, &diacraft_odg::Limits::default()).unwrap();
+    let package = rdrawcraft_odg::Package::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     let mut out: Vec<(String, Vec<u8>)> =
         package.parts().filter(|p| p.starts_with(prefix)).map(|p| (p.to_owned(), package.part(p).unwrap().to_vec())).collect();
     out.sort();
@@ -289,8 +289,8 @@ fn entries_under(bytes: &[u8], prefix: &str) -> Vec<(String, Vec<u8>)> {
 
 /// **The controls of the rule, and item 3: objects ride as object entries.** The same drawings with pictures the reader draws (PNG) are not refused: the crossing finishes, and the `.odg` written
 /// at its end holds the table (its `table:table` and the paragraphs of its cells) and the embedded object as the source had them, **its own entries as entries of the package** with their bytes
-/// (`Object 1/...`, the frame's `draw:object` naming them) and not in DiaCraft's folder, and the VSDX leg says the object rides (`objects: true`). Found 155 object entries of 27
-/// files that came back only as bytes in `DiaCraft/` entries: the objects whose replacement LibreOffice writes in its own metafile, which the crossing now refuses (the test above).
+/// (`Object 1/...`, the frame's `draw:object` naming them) and not in RDrawCraft's folder, and the VSDX leg says the object rides (`objects: true`). Found 155 object entries of 27
+/// files that came back only as bytes in `RDrawCraft/` entries: the objects whose replacement LibreOffice writes in its own metafile, which the crossing now refuses (the test above).
 #[test]
 fn pictures_tables_and_objects_the_reader_draws_cross_and_come_back() {
     for (what, source) in [
@@ -300,7 +300,7 @@ fn pictures_tables_and_objects_the_reader_draws_cross_and_come_back() {
     ] {
         let dir = Dir::new();
         dir.write("a.odg", &source);
-        let said = trip(&dir, &["a.odg", "b.diacraft", "c.vsdx", "d.diacraft", "e.odg"]).unwrap_or_else(|e| panic!("{what}: {e}"));
+        let said = trip(&dir, &["a.odg", "b.rdrawcraft", "c.vsdx", "d.rdrawcraft", "e.odg"]).unwrap_or_else(|e| panic!("{what}: {e}"));
         let back = dir.read("e.odg");
         let content = crate::odg_build::content_of(&back);
         assert!(content.contains("<text:p>hello</text:p>"), "{what}: the rectangle's paragraph");
@@ -316,8 +316,8 @@ fn pictures_tables_and_objects_the_reader_draws_cross_and_come_back() {
                 let files: Vec<(String, Vec<u8>)> =
                     object_files().into_iter().filter(|(n, _, _)| !n.ends_with('/')).map(|(n, _, b)| (n, b)).collect();
                 assert_eq!(entries_under(&back, "Object 1/"), files, "{what}: the object's own entries, byte for byte");
-                let carried = entries_under(&back, "DiaCraft/");
-                assert!(carried.iter().all(|(_, b)| !files.iter().any(|(_, f)| f == b)), "{what}: no file of the object rides in DiaCraft's folder");
+                let carried = entries_under(&back, "RDrawCraft/");
+                assert!(carried.iter().all(|(_, b)| !files.iter().any(|(_, f)| f == b)), "{what}: no file of the object rides in RDrawCraft's folder");
                 assert_eq!(said[1]["carried"]["objects"], json!(true), "{what}: the VSDX leg says the object rides: {}", said[1]["carried"]);
             }
             _ => assert!(content.contains("<draw:image "), "{what}: {content}"),
@@ -351,8 +351,8 @@ fn three_texts() -> Vec<u8> {
 
 /// The package `bytes` with its `content.xml` made by `edit` (every other entry as it is, in its place, and the manifest as it was): what a program that edits the drawing and keeps the rest writes.
 fn with_content(bytes: &[u8], edit: impl Fn(&str) -> String) -> Vec<u8> {
-    use diacraft_container::zip::{ArchiveWriter, Method};
-    let package = diacraft_odg::Package::read(bytes, &diacraft_odg::Limits::default()).unwrap();
+    use rdrawcraft_container::zip::{ArchiveWriter, Method};
+    let package = rdrawcraft_odg::Package::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     let mut w = ArchiveWriter::new();
     for name in package.parts() {
         let data = package.part(name).unwrap();
@@ -371,7 +371,7 @@ fn with_content(bytes: &[u8], edit: impl Fn(&str) -> String) -> Vec<u8> {
 /// Whether the text of the shape of `ID` `id` on the first page is bold in the model the `.odg` reader makes of `bytes` (bit 1 of `Style` in its first `Character` row), and the rows of its
 /// `Character` section as text (what tells one shape's formatting from another's).
 fn bold_of(bytes: &[u8], id: u32) -> (bool, String) {
-    let (doc, _) = diacraft_odg::read(bytes, &diacraft_odg::Limits::default()).unwrap();
+    let (doc, _) = rdrawcraft_odg::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     let shape = doc.pages.iter().next().unwrap().shapes.iter().find(|s| s.id == id).unwrap_or_else(|| panic!("no shape {id}")).clone();
     let section = shape.sheet.sections.iter().find(|s| s.name.as_str() == "Character").cloned();
     let style = section
@@ -408,7 +408,7 @@ fn restyled(content: &str, style: &str, edit: impl Fn(&str) -> String) -> String
 }
 
 /// **A bold edited in LibreOffice is read back, in the shape it was edited in and no other** (a carried text's stamp covers its formatting). A VSDX drawing saved as an `.odg` writes each
-/// text in its characters, with its runs, and its `Character` rows ride in DiaCraft's data on the shape's style, since the markup cannot say them whole (the face's number, a row the file did not
+/// text in its characters, with its runs, and its `Character` rows ride in RDrawCraft's data on the shape's style, since the markup cannot say them whole (the face's number, a row the file did not
 /// read back). They rode with no stamp, so they were put over whatever the markup said: found a bold turned on in LibreOffice unseen in 8 of 18 files of the VSDX direction, and turned
 /// off in 4 more. The rows are now stamped with the formatting the markup written says (`fp-format`), and a change of it in another program makes them stale. Red on main: the bold turned off
 /// stays on, and the bold turned on stays off.
@@ -440,7 +440,7 @@ fn a_bold_turned_on_or_off_in_another_program_is_read_back_in_that_shape_alone()
 }
 
 /// The files of the LibreOffice check (run by hand, never in a gate): `SAFEF2_LO_DIR` names a folder of the run, which gets `three.odg` (the VSDX drawing of three texts saved as an `.odg`).
-/// LibreOffice converts a copy to `.odg` (a save with no edit), and [`lo_read`] compares what DiaCraft reads of the two.
+/// LibreOffice converts a copy to `.odg` (a save with no edit), and [`lo_read`] compares what RDrawCraft reads of the two.
 #[test]
 #[ignore]
 fn lo_files() {
@@ -451,7 +451,7 @@ fn lo_files() {
     std::fs::write(std::path::Path::new(&out).join("three.odg"), dir.read("three.odg")).unwrap();
 }
 
-/// The check of [`lo_files`]: `SAFEF2_LO_DIR` holds `three.odg` and `SAFEF2_LO_OUT` LibreOffice's save of it. **A save with no edit changes no shape's text formatting in DiaCraft's model**:
+/// The check of [`lo_files`]: `SAFEF2_LO_DIR` holds `three.odg` and `SAFEF2_LO_OUT` LibreOffice's save of it. **A save with no edit changes no shape's text formatting in RDrawCraft's model**:
 /// every shape's bold and `Character` rows are read the same from both.
 #[test]
 #[ignore]
@@ -464,28 +464,28 @@ fn lo_read() {
     }
 }
 
-/// **The manifest lists DiaCraft's folder whenever an entry of DiaCraft's is written**, the document file alone included (the measure: a LibreOffice save keeps DiaCraft's entries because the
+/// **The manifest lists RDrawCraft's folder whenever an entry of RDrawCraft's is written**, the document file alone included (the measure: a LibreOffice save keeps RDrawCraft's entries because the
 /// manifest lists the folder). A VSDX drawing whose data an `.odg` carries is in the document file and no part, and its folder had no row: LibreOffice 26.8.2.2 dropped `DiaCraft/document.xml` on a save
 /// with no edit (measured, `lo_files`), and with it the items of the document, its pages and its faces. Red on main: no row for the folder.
 #[test]
-fn the_manifest_lists_diacraft_s_folder_when_only_the_document_file_rides() {
+fn the_manifest_lists_rdrawcraft_s_folder_when_only_the_document_file_rides() {
     let dir = Dir::new();
     dir.write("a.vsdx", &three_texts());
     trip(&dir, &["a.vsdx", "b.odg"]).unwrap_or_else(|e| panic!("{e}"));
     let written = dir.read("b.odg");
-    let package = diacraft_odg::Package::read(&written, &diacraft_odg::Limits::default()).unwrap();
+    let package = rdrawcraft_odg::Package::read(&written, &rdrawcraft_odg::Limits::default()).unwrap();
     assert!(package.part("DiaCraft/document.xml").is_some(), "the document file rides");
-    assert!(package.parts().all(|p| !p.starts_with("DiaCraft/blob")), "and no part does: the case of the measure");
+    assert!(package.parts().all(|p| !p.starts_with("RDrawCraft/blob")), "and no part does: the case of the measure");
     let folder = package
         .manifest()
-        .entry("DiaCraft/")
+        .entry("RDrawCraft/")
         .unwrap_or_else(|| panic!("a row for the folder: {}", crate::odg_build::part_of(&written, "META-INF/manifest.xml")));
     assert_eq!(folder.media_type.as_deref(), Some("application/vnd.diacraft.parts"));
     // A second save of the file, with no edit, writes the same manifest (no row twice).
     let mut s = opened(&dir.path("b.odg"));
     s.execute("file.save_as", &json!({ "path": dir.path("c.odg") })).unwrap();
     let again = crate::odg_build::part_of(&dir.read("c.odg"), "META-INF/manifest.xml");
-    assert_eq!(again.matches("manifest:full-path=\"DiaCraft/\"").count(), 1, "{again}");
+    assert_eq!(again.matches("manifest:full-path=\"RDrawCraft/\"").count(), 1, "{again}");
 }
 
 // ------------------------------------------------------------------------------------------------------------------ item 1: what `carried` names comes back
@@ -570,8 +570,8 @@ fn line_ends_and_gradient_references_come_back_from_the_visit_and_the_crossing()
     let source = line_ends_and_gradients();
     let dir = Dir::new();
     dir.write("a.odg", &source);
-    trip(&dir, &["a.odg", "b.diacraft", "c.odg"]).unwrap_or_else(|e| panic!("{e}"));
-    let said = trip(&dir, &["b.diacraft", "d.vsdx", "e.diacraft", "f.odg"]).unwrap_or_else(|e| panic!("{e}"));
+    trip(&dir, &["a.odg", "b.rdrawcraft", "c.odg"]).unwrap_or_else(|e| panic!("{e}"));
+    let said = trip(&dir, &["b.rdrawcraft", "d.vsdx", "e.rdrawcraft", "f.odg"]).unwrap_or_else(|e| panic!("{e}"));
     let classes = said[0]["carried"]["classes"].as_array().unwrap().iter().map(|c| c.as_str().unwrap().to_owned()).collect::<Vec<_>>();
     assert!(classes.contains(&"line ends".to_owned()) && classes.contains(&"gradients".to_owned()), "the VSDX leg names both: {classes:?}");
     let parts = |bytes: &[u8]| (crate::odg_build::part_of(bytes, "content.xml"), crate::odg_build::part_of(bytes, "styles.xml"));
@@ -603,7 +603,7 @@ fn one_styled(common: &str, props: &str, files: Vec<(String, String, Vec<u8>)>) 
 }
 
 /// **Each class the crossing names comes back** (`carried` names only what reading back restores). For each word the VSDX leg of a crossing says for an `.odg`'s data, a drawing that
-/// holds that class goes `.odg` to `.diacraft` to VSDX to `.diacraft` to `.odg`; the VSDX leg names the class, and the `.odg` at the end holds the markup of the class as the source did.
+/// holds that class goes `.odg` to `.rdrawcraft` to VSDX to `.rdrawcraft` to `.odg`; the VSDX leg names the class, and the `.odg` at the end holds the markup of the class as the source did.
 #[test]
 fn each_class_the_crossing_names_comes_back() {
     let hatch = r##"<draw:hatch draw:name="Lines_20_Red" draw:display-name="Lines Red" draw:style="single" draw:color="#ff0000" draw:distance="0.2cm" draw:rotation="450"/>"##;
@@ -655,7 +655,7 @@ fn each_class_the_crossing_names_comes_back() {
         dir.write("a.odg", &source);
         // A macro project goes into a macro-enabled VSDX type only (Call 17).
         let vsdx = if class == "macro project" { "c.vsdm" } else { "c.vsdx" };
-        let said = trip(&dir, &["a.odg", "b.diacraft", vsdx, "d.diacraft", "e.odg"]).unwrap_or_else(|e| panic!("{class}: {e}"));
+        let said = trip(&dir, &["a.odg", "b.rdrawcraft", vsdx, "d.rdrawcraft", "e.odg"]).unwrap_or_else(|e| panic!("{class}: {e}"));
         let named = said[1]["carried"]["classes"].as_array().unwrap().iter().any(|c| c.as_str() == Some(class));
         assert!(named, "{class}: the VSDX leg names it: {}", said[1]["carried"]);
         let back = dir.read("e.odg");
@@ -765,8 +765,8 @@ fn formulas_drawing() -> Vec<u8> {
 }
 
 /// Every cell of every shape of the first page that holds a formula, as (`ID` path, cell, formula), in order: the `ID`s of a group's members after the group's.
-fn formulas_of(doc: &diacraft_doc::Document) -> Vec<(String, String, String)> {
-    fn walk(list: &diacraft_doc::ShapeList, prefix: &str, out: &mut Vec<(String, String, String)>) {
+fn formulas_of(doc: &rdrawcraft_doc::Document) -> Vec<(String, String, String)> {
+    fn walk(list: &rdrawcraft_doc::ShapeList, prefix: &str, out: &mut Vec<(String, String, String)>) {
         for shape in list.iter() {
             let at = format!("{prefix}{}", shape.id);
             for (name, cell) in shape.sheet.cells.iter() {
@@ -796,7 +796,7 @@ fn formulas_of(doc: &diacraft_doc::Document) -> Vec<(String, String, String)> {
 /// **the shapes a formula names keep their `ID`s**, so a `Sheet.N!` names the same shape after the trip. Counted 1,808 of 13,267 formulas lost in the 25 trips that finished: the engine
 /// handed the `.odg` writer each shape with its style and frame cells as constants of what they resolve to (`RGB()`, `GUARD`, `Sheet.N!` gone), and the writer took an outline whose rows are
 /// `Width*0` and `Width*1` for the rows the reader gives back (the constant 0 and `Width`). Now the copy keeps the shape's own formulas with their values, the file's attributes say the values,
-/// DiaCraft's data carries the formulas, and the rows ride beside the path where the reader would not give them back. **The place of a member of a group is the reader's to work out from the group's
+/// RDrawCraft's data carries the formulas, and the rows ride beside the path where the reader would not give them back. **The place of a member of a group is the reader's to work out from the group's
 /// frame**: its formulas are written as their values, and the save says how many. Red on main: `RGB(255,0,0)`, `GUARD(0.02)`, `Sheet.7!PinX-3`, `Sheet.7!LineColor` and the outline's `Width*0` and
 /// `Width*1` are gone, and nothing is said.
 #[test]
@@ -805,7 +805,7 @@ fn formulas_and_ids_come_back_from_vsdx_through_an_odg() {
     let dir = Dir::new();
     dir.write("a.vsdx", &source);
     let said = trip(&dir, &["a.vsdx", "b.odg", "c.vsdx"]).unwrap_or_else(|e| panic!("{e}"));
-    let read = |bytes: &[u8]| diacraft_vsdx::read(bytes, &diacraft_vsdx::Limits::default()).unwrap().0;
+    let read = |bytes: &[u8]| rdrawcraft_vsdx::read(bytes, &rdrawcraft_vsdx::Limits::default()).unwrap().0;
     let (before, after) = (read(&source), read(&dir.read("c.vsdx")));
     let want = formulas_of(&before);
     assert!(want.iter().any(|(_, _, f)| f == "RGB(255,0,0)") && want.iter().any(|(_, _, f)| f == "Width*0"), "the source holds them: {want:?}");
@@ -825,7 +825,7 @@ fn formulas_and_ids_come_back_from_vsdx_through_an_odg() {
     assert!(content.contains(r##"draw:fill-color="#ff0000""##), "the fill's value is said natively: {content}");
     assert!(content.contains(r##"svg:stroke-color="#0000ff""##), "the line's colour too");
     // And the `.odg` read again holds them too (the model of the middle of the trip).
-    let middle = diacraft_odg::read(&odg, &diacraft_odg::Limits::default()).unwrap().0;
+    let middle = rdrawcraft_odg::read(&odg, &rdrawcraft_odg::Limits::default()).unwrap().0;
     let in_middle = formulas_of(&middle);
     assert!(want.iter().filter(|w| !missing.contains(w)).all(|w| in_middle.contains(w)), "the `.odg` read again: {in_middle:?}");
 }
@@ -884,13 +884,13 @@ fn list_style_drawings() -> Vec<(&'static str, Vec<u8>)> {
     ]
 }
 
-/// `el` with DiaCraft's and LibreOffice's extension markup taken out (their attributes and elements, by the prefixes `diacraft` and `loext`), as the schema check reads a part.
-fn strip_extensions(el: &mut diacraft_container::xml::El) {
-    let ours = |name: &str| ["diacraft:", "loext:", "xmlns:diacraft", "xmlns:loext"].iter().any(|p| name.starts_with(p));
+/// `el` with RDrawCraft's and LibreOffice's extension markup taken out (their attributes and elements, by the prefixes `rdrawcraft` and `loext`), as the schema check reads a part.
+fn strip_extensions(el: &mut rdrawcraft_container::xml::El) {
+    let ours = |name: &str| ["rdrawcraft:", "loext:", "xmlns:diacraft", "xmlns:loext"].iter().any(|p| name.starts_with(p));
     el.attrs.retain(|(k, _)| !ours(k));
-    el.children.retain(|n| !matches!(n, diacraft_container::xml::Node::El(e) if ours(&e.name)));
+    el.children.retain(|n| !matches!(n, rdrawcraft_container::xml::Node::El(e) if ours(&e.name)));
     for n in &mut el.children {
-        if let diacraft_container::xml::Node::El(e) = n {
+        if let rdrawcraft_container::xml::Node::El(e) = n {
             strip_extensions(e);
         }
     }
@@ -898,10 +898,10 @@ fn strip_extensions(el: &mut diacraft_container::xml::El) {
 
 /// The `style:style` elements of `styles.xml` named `name`, each as the local names of its children in order, and the local names of the children of its `style:graphic-properties`.
 fn style_children(styles: &str, name: &str) -> Vec<(Vec<String>, Vec<String>)> {
-    let root = diacraft_container::xml::parse(styles.as_bytes()).unwrap();
+    let root = rdrawcraft_container::xml::parse(styles.as_bytes()).unwrap();
     let local = |n: &str| n.rsplit(':').next().unwrap_or(n).to_owned();
     let mut out = Vec::new();
-    let mut stack: Vec<&diacraft_container::xml::El> = vec![&root];
+    let mut stack: Vec<&rdrawcraft_container::xml::El> = vec![&root];
     while let Some(el) = stack.pop() {
         if local(&el.name) == "style" && el.attr("style:name") == Some(name) {
             let kids: Vec<String> = el.elements().map(|c| local(&c.name)).collect();
@@ -914,9 +914,9 @@ fn style_children(styles: &str, name: &str) -> Vec<(Vec<String>, Vec<String>)> {
     out
 }
 
-/// **R3 (the full gate's schema check on `9d0daec0`):** a common style whose `style:graphic-properties` holds a `text:list-style` (LibreOffice writes one so) comes back from a visit through `.diacraft`
+/// **R3 (the full gate's schema check on `9d0daec0`):** a common style whose `style:graphic-properties` holds a `text:list-style` (LibreOffice writes one so) comes back from a visit through `.rdrawcraft`
 /// with one `style:graphic-properties`, first, holding the list style, then the paragraph and text properties, then a `style:map`, in the order the ODF 1.4 schema takes (`style-style-content`), and
-/// `styles.xml` validates with xmllint against the ODF 1.4 RelaxNG when `ODF_SCHEMA_RNG` names it (DiaCraft's and LibreOffice's markup taken out, as `odg`'s `model_safe::schema_errors` does).
+/// `styles.xml` validates with xmllint against the ODF 1.4 RelaxNG when `ODF_SCHEMA_RNG` names it (RDrawCraft's and LibreOffice's markup taken out, as `odg`'s `model_safe::schema_errors` does).
 /// **Not red:** the gate found `style:style` "extra content" at a `style:graphic-properties` in 120 files, 118 of which hold such a list style; none of these hand-built forms gives it on this
 /// branch, so the sample files' form is still to be told (a vector of it is asked for).
 #[test]
@@ -924,7 +924,7 @@ fn a_list_style_in_a_style_s_graphic_properties_comes_back_where_the_schema_take
     for (what, source) in list_style_drawings() {
         let dir = Dir::new();
         dir.write("a.odg", &source);
-        trip(&dir, &["a.odg", "b.diacraft", "c.odg"]).unwrap_or_else(|e| panic!("{what}: {e}"));
+        trip(&dir, &["a.odg", "b.rdrawcraft", "c.odg"]).unwrap_or_else(|e| panic!("{what}: {e}"));
         let back = dir.read("c.odg");
         let styles = crate::odg_build::part_of(&back, "styles.xml");
         let found = style_children(&styles, "Listed");
@@ -935,9 +935,9 @@ fn a_list_style_in_a_style_s_graphic_properties_comes_back_where_the_schema_take
         assert_eq!(kids.iter().filter(|k| *k == "graphic-properties").count(), 1, "{what}");
         if let Ok(rng) = std::env::var("ODF_SCHEMA_RNG") {
             let file = dir.path("styles.xml");
-            let mut root = diacraft_container::xml::parse(styles.as_bytes()).unwrap();
+            let mut root = rdrawcraft_container::xml::parse(styles.as_bytes()).unwrap();
             strip_extensions(&mut root);
-            std::fs::write(&file, diacraft_container::xml::to_bytes(&root, b"", b"\n", true).unwrap()).unwrap();
+            std::fs::write(&file, rdrawcraft_container::xml::to_bytes(&root, b"", b"\n", true).unwrap()).unwrap();
             let run = std::process::Command::new("xmllint").arg("--noout").arg("--relaxng").arg(&rng).arg(&file).output().unwrap();
             assert!(run.status.success(), "{what}: {}", String::from_utf8_lossy(&run.stderr));
         }
@@ -1028,7 +1028,7 @@ fn older_vectors() -> Vec<(&'static str, Vec<u8>, bool)> {
 
 /// The `Size` of each `Character` row of the first shape a read of `bytes` gives.
 fn shape_sizes(bytes: &[u8]) -> Vec<Option<String>> {
-    let (doc, _) = diacraft_odg::read(bytes, &diacraft_odg::Limits::default()).unwrap();
+    let (doc, _) = rdrawcraft_odg::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     let shape = doc.pages.get(0).and_then(|p| p.shapes.iter().next().cloned()).expect("a shape");
     shape
         .sheet
@@ -1040,8 +1040,8 @@ fn shape_sizes(bytes: &[u8]) -> Vec<Option<String>> {
 }
 
 /// What a read of `bytes` gives of the style `Plain`: its unmapped properties, its kept children and its `Character` row's `Size`.
-fn plain_style(bytes: &[u8]) -> (Vec<(String, String)>, diacraft_doc::Passthrough, Option<String>) {
-    let (doc, _) = diacraft_odg::read(bytes, &diacraft_odg::Limits::default()).unwrap();
+fn plain_style(bytes: &[u8]) -> (Vec<(String, String)>, rdrawcraft_doc::Passthrough, Option<String>) {
+    let (doc, _) = rdrawcraft_odg::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     let style = doc.styles.iter().find(|s| s.ext.get().and_then(|d| d.odf.name.as_deref()) == Some("Plain")).expect("the style Plain").clone();
     let odf = style.ext.get().unwrap().odf.clone();
     let mut unmapped: Vec<(String, String)> = odf.unmapped.iter().map(|(k, v)| (k.to_owned(), v.to_owned())).collect();
@@ -1056,16 +1056,16 @@ fn plain_style(bytes: &[u8]) -> (Vec<(String, String)>, diacraft_doc::Passthroug
     (unmapped, odf.kept.kept, size)
 }
 
-/// **The `.odg` writer writes ODF 1.4-valid markup, and a DiaCraft read gives the source's forms back.** A style of a file labelled 1.1 may hold what the 1.1 schema takes and
+/// **The `.odg` writer writes ODF 1.4-valid markup, and a RDrawCraft read gives the source's forms back.** A style of a file labelled 1.1 may hold what the 1.1 schema takes and
 /// 1.4's refuses (`text:enable-numbering`, a list style with no name, a negative label width, a font size of 0); the model writer labels the file 1.4 and, writes the style natively,
 /// so the visit made a valid file invalid (5 sample files, about 130 with these forms). Now each is written in 1.4's form (left out, named, at 0, a tenth of a point) and the source's rides in the
-/// style's entry of DiaCraft's document file. Red on main: `text:enable-numbering`, the list style with no name, the `-0.4cm` and the `0pt` are in the file written.
+/// style's entry of RDrawCraft's document file. Red on main: `text:enable-numbering`, the list style with no name, the `-0.4cm` and the `0pt` are in the file written.
 #[test]
 fn an_earlier_versions_style_forms_are_written_in_1_4_s_and_read_back_as_they_were() {
     for (what, source, older) in older_vectors() {
         let dir = Dir::new();
         dir.write("a.odg", &source);
-        let results = trip(&dir, &["a.odg", "b.diacraft", "c.odg"]).unwrap_or_else(|e| panic!("{what}: {e}"));
+        let results = trip(&dir, &["a.odg", "b.rdrawcraft", "c.odg"]).unwrap_or_else(|e| panic!("{what}: {e}"));
         let back = dir.read("c.odg");
         let styles = crate::odg_build::part_of(&back, "styles.xml");
         let content = crate::odg_build::part_of(&back, "content.xml");
@@ -1085,18 +1085,18 @@ fn an_earlier_versions_style_forms_are_written_in_1_4_s_and_read_back_as_they_we
         );
         assert!(!styles.contains("min-label-width=\"-"), "{what}: no negative label width: {styles}");
         assert!(!styles.contains("fo:font-size=\"0pt\"") && !styles.contains("fo:font-size=\"0in\""), "{what}: no font size of 0: {styles}");
-        // And a DiaCraft read gives the source's forms back.
+        // And a RDrawCraft read gives the source's forms back.
         assert_eq!(plain_style(&back), plain_style(&source), "{what}: the style as the source had it");
         assert_eq!(shape_sizes(&back), shape_sizes(&source), "{what}: the shape's text as the source had it");
         let docfile = crate::odg_build::part_bytes(&back, "DiaCraft/document.xml").map(|b| String::from_utf8(b).unwrap()).unwrap_or_default();
         assert_eq!(docfile.contains("diacraft:older"), older && !what.starts_with("zerofs"), "{what}: the source's forms ride: {docfile}");
-        // Both parts validate against the ODF 1.4 schema, DiaCraft's own extensions taken out (`ODF_SCHEMA_RNG`: the OASIS RelaxNG file; the check is skipped where it is not set).
+        // Both parts validate against the ODF 1.4 schema, RDrawCraft's own extensions taken out (`ODF_SCHEMA_RNG`: the OASIS RelaxNG file; the check is skipped where it is not set).
         if let Ok(rng) = std::env::var("ODF_SCHEMA_RNG") {
             for (part, text) in [("styles.xml", &styles), ("content.xml", &content)] {
                 let file = dir.path(part);
-                let mut root = diacraft_container::xml::parse(text.as_bytes()).unwrap();
+                let mut root = rdrawcraft_container::xml::parse(text.as_bytes()).unwrap();
                 strip_extensions(&mut root);
-                std::fs::write(&file, diacraft_container::xml::to_bytes(&root, b"", b"\n", true).unwrap()).unwrap();
+                std::fs::write(&file, rdrawcraft_container::xml::to_bytes(&root, b"", b"\n", true).unwrap()).unwrap();
                 let run = std::process::Command::new("xmllint").arg("--noout").arg("--relaxng").arg(&rng).arg(&file).output().unwrap();
                 assert!(run.status.success(), "{what}: {part}: {}", String::from_utf8_lossy(&run.stderr));
             }
@@ -1105,13 +1105,13 @@ fn an_earlier_versions_style_forms_are_written_in_1_4_s_and_read_back_as_they_we
 }
 
 /// **The control is written as it was**: a style of a file labelled 1.1 that holds none of the forms 1.4 refuses gives the file it gave before the forms were brought into 1.4's (the parts of the
-/// visit are the bytes of `CONTROL_PARTS`, hashed when this round began, on `5ce74a6e`), and nothing rides for it in DiaCraft's document file.
+/// visit are the bytes of `CONTROL_PARTS`, hashed when this round began, on `5ce74a6e`), and nothing rides for it in RDrawCraft's document file.
 #[test]
 fn a_style_of_an_earlier_version_with_no_form_1_4_refuses_is_written_as_before() {
     let (_, source, _) = older_vectors().pop().unwrap();
     let dir = Dir::new();
     dir.write("a.odg", &source);
-    trip(&dir, &["a.odg", "b.diacraft", "c.odg"]).unwrap();
+    trip(&dir, &["a.odg", "b.rdrawcraft", "c.odg"]).unwrap();
     let back = dir.read("c.odg");
     let hash = |part: &str| crate::odg_build::part_bytes(&back, part).map(|b| format!("{:016x}", fnv(&b)));
     let found: Vec<(&str, Option<String>)> = CONTROL_PARTS.iter().map(|(part, _)| (*part, hash(part))).collect();
@@ -1129,7 +1129,7 @@ fn fnv(bytes: &[u8]) -> u64 {
 const CONTROL_PARTS: [(&str, Option<&str>); 3] =
     [("styles.xml", Some("df64c943396ab4fa")), ("content.xml", Some("5bdea246fc9f3396")), ("DiaCraft/document.xml", None)];
 
-/// The files of the LibreOffice check of round 2 (run by hand): `SAFEF2_LO_DIR` gets each vector visited through `.diacraft`.
+/// The files of the LibreOffice check of round 2 (run by hand): `SAFEF2_LO_DIR` gets each vector visited through `.rdrawcraft`.
 #[test]
 #[ignore]
 fn lo_files_of_round_2() {
@@ -1137,7 +1137,7 @@ fn lo_files_of_round_2() {
     for (k, (what, source, _)) in older_vectors().into_iter().enumerate() {
         let dir = Dir::new();
         dir.write("a.odg", &source);
-        trip(&dir, &["a.odg", "b.diacraft", "c.odg"]).unwrap_or_else(|e| panic!("{what}: {e}"));
+        trip(&dir, &["a.odg", "b.rdrawcraft", "c.odg"]).unwrap_or_else(|e| panic!("{what}: {e}"));
         std::fs::write(std::path::Path::new(&out).join(format!("older{k}.odg")), dir.read("c.odg")).unwrap();
     }
     // And the files of a folder `SAFEF2_VECTORS` names (built by hand), each visited the same way.
@@ -1148,7 +1148,7 @@ fn lo_files_of_round_2() {
     for file in files {
         let dir = Dir::new();
         dir.write("a.odg", &std::fs::read(&file).unwrap());
-        trip(&dir, &["a.odg", "b.diacraft", "c.odg"]).unwrap_or_else(|e| panic!("{}: {e}", file.display()));
+        trip(&dir, &["a.odg", "b.rdrawcraft", "c.odg"]).unwrap_or_else(|e| panic!("{}: {e}", file.display()));
         let (source, back) = (std::fs::read(&file).unwrap(), dir.read("c.odg"));
         assert_eq!(plain_style(&back), plain_style(&source), "{}: the style as the source had it", file.display());
         std::fs::write(std::path::Path::new(&out).join(file.file_name().unwrap()), back).unwrap();

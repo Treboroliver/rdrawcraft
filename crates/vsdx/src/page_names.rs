@@ -1,12 +1,12 @@
 //! The page names a VSDX file is written with.
 //!
 //! **A page name the program that opens a VSDX file would rename is never written.** That program renames a page called "page" and digits (`page1`: the name an `.odg` gives its pages) and
-//! a page whose name another page has, and gives the renamed page's `Name` and `NameU` different numbers. A drawing can hold such names (one read from an `.odg`, a `.diacraft` file or a
+//! a page whose name another page has, and gives the renamed page's `Name` and `NameU` different numbers. A drawing can hold such names (one read from an `.odg`, a `.rdrawcraft` file or a
 //! file of another program, or one made by a build before this check), so every writer that makes a page row gives the page the default form instead, **`Page-N` for the lowest N that no
 //! page has**, the same in `Name` and in `NameU`, and says so in the save's warnings. The three writers (a drawing never saved, the model writer and a save into a file) all ask
 //! [`keep_page_names`] for the drawing they write.
 //!
-//! * **Names are compared without regard to case** ([`diacraft_doc::page_name_key`]): no specification says how the program compares them, so a repeat in another case is a repeat.
+//! * **Names are compared without regard to case** ([`rdrawcraft_doc::page_name_key`]): no specification says how the program compares them, so a repeat in another case is a repeat.
 //! * **A page keeps its name when the name stands.** The first page of a name keeps it, and a later one with the same name is renamed. A renamed page never takes a name that a page
 //!   of the list keeps, whatever the order, so a page called `Page-1` after one called `page1` is not renamed for it.
 //! * **A name a file already holds is left as it is** by a save into that file: the splice writes only what an edit changed, and a page whose names are those of the file's own model (the
@@ -16,7 +16,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Page, is_page_and_digits, page_name_key};
+use rdrawcraft_doc::{Document, Page, is_page_and_digits, page_name_key};
 
 use crate::page_follow::follow_renames;
 use crate::page_hrefs::follow_hrefs;

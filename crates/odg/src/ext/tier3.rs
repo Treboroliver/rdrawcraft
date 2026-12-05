@@ -11,7 +11,7 @@
 //! one carried): the reader gives the pin the markup's edge plus the carried place, so that a move in LibreOffice is kept and the pin stays where it was in the shape, and
 //! the pin's position, which the markup cannot say beside the frame, is never carried by a new shape. A carried size, or end of a line, that is not the markup's is stale
 //! (the shape was resized): it is taken out, so that the native frame stands. This needs no fingerprint (the frame cells compare with the native frame directly, within
-//! LibreOffice's grid of 0.01 mm, 0.0008 inch), so it works for a file DiaCraft wrote before tier 3 as well, and a save of the shape by DiaCraft, which writes the cells
+//! LibreOffice's grid of 0.01 mm, 0.0008 inch), so it works for a file RDrawCraft wrote before tier 3 as well, and a save of the shape by RDrawCraft, which writes the cells
 //! and the frame together, keeps them as they were.
 //!
 //! **The work.** Each fingerprint is one look, and the native fingerprints are made once for a shape and only for the keys the shape's fingerprints name
@@ -20,7 +20,7 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, Cells, Section, SectionKey, Sheet, Value};
+use rdrawcraft_doc::{Cell, Cells, Section, SectionKey, Sheet, Value};
 
 use super::fingerprint::{
     Fp, Key, OutlineFp, OutlineKind, cell_fp, is_custom_end, is_fingerprinted_cell, join_outline, name_fp, picture_fp, plain_of, text_fp, vsdx_fp,
@@ -159,7 +159,7 @@ impl<'a> Held<'a> {
             }
         }
         let mut cells: HashSet<&str> = HashSet::new();
-        for name in self.cells.keys().map(diacraft_doc::CellName::as_str).chain(self.cells_removed.iter().copied()) {
+        for name in self.cells.keys().map(rdrawcraft_doc::CellName::as_str).chain(self.cells_removed.iter().copied()) {
             if is_fingerprinted_cell(name) && cells.insert(name) {
                 keys.push(Key::Cell(name.to_owned()));
             }
@@ -361,7 +361,7 @@ fn segment_draws(t: &Tier2) -> Option<SegmentDraws> {
     let mut sheet = Sheet::default();
     for name in crate::write::own::POSE_CELLS {
         if let Some(cell) = t.cells.get(name) {
-            sheet.cells.insert(diacraft_doc::CellName::new(name), cell.clone());
+            sheet.cells.insert(rdrawcraft_doc::CellName::new(name), cell.clone());
         }
     }
     let mut found = t.sections.iter().filter(|s| s.name.as_str() == OUTLINE_SECTION);
@@ -496,7 +496,7 @@ pub(crate) fn derive_pins(t: &mut Tier2, native: &Sheet) {
         if let Some(value) = derived.filter(|d| d.is_finite()).and_then(Value::from_number) {
             let mut cell = Cell::constant(value);
             cell.unit = native.cells.get(pin).and_then(|c| c.unit.clone());
-            t.cells.insert(diacraft_doc::CellName::new(pin), cell);
+            t.cells.insert(rdrawcraft_doc::CellName::new(pin), cell);
         }
     }
 }
@@ -540,7 +540,7 @@ fn derive_turned(t: &mut Tier2, native: &Sheet) {
         if let Some(value) = Some(value).filter(|v| v.is_finite()).and_then(Value::from_number) {
             let mut cell = Cell::constant(value);
             cell.unit = native.cells.get(name).and_then(|c| c.unit.clone());
-            t.cells.insert(diacraft_doc::CellName::new(name), cell);
+            t.cells.insert(rdrawcraft_doc::CellName::new(name), cell);
         }
     }
 }
@@ -739,7 +739,7 @@ pub(crate) const INHERITED_SECTIONS: [&str; 2] = [crate::sections::PROPERTY, cra
 /// Puts the model's own copies of the inherited sections into the tier 2 a style will carry, whole (each over the section of its key): the link to the master was stale
 /// and is not written, and **the copies the reader made of what the master gave the shape are in no markup**, so that without this the data would be gone after the
 /// save that took the link out.
-pub(crate) fn keep_inherited(t: &mut Tier2, model: &diacraft_doc::Shape) {
+pub(crate) fn keep_inherited(t: &mut Tier2, model: &rdrawcraft_doc::Shape) {
     for name in INHERITED_SECTIONS {
         let Some(own) = model.sheet.sections.iter().find(|s| s.name.as_str() == name) else { continue };
         match t.sections.iter().position(|s| s.name.as_str() == name && s.ix.is_none()) {
@@ -778,7 +778,7 @@ pub(crate) enum OutlineNow {
 ///
 /// A fingerprint says what the native output was when the item was written, so that an edit of the output in another program is told. **A fingerprint is therefore
 /// taken out only where the save rewrites its output**, and is the output's own wherever the save leaves it as the file has it, whether the item changed or not (a
-/// name given in DiaCraft is carried, `draw:name` is not rewritten, so the fingerprint is the file's own `draw:name`'s: a rename in another program then differs). Per
+/// name given in RDrawCraft is carried, `draw:name` is not rewritten, so the fingerprint is the file's own `draw:name`'s: a rename in another program then differs). Per
 /// item: the **text** is made again from the characters the save writes (the model's) where the item changed, and is the file's own where it did not; the **name** is
 /// the file's own `draw:name` (no save of a shape of a file rewrites it); the **link to a master** and the **`Geometry` sections** are the file's outline where the save
 /// does not write it, the outline made again from the path the save wrote and the file's other parts where it writes a custom shape's path, and are taken out where it
@@ -842,7 +842,7 @@ pub(crate) fn restamp(t: &mut Tier2, was: &Tier2, natives: Option<&Natives>, out
 mod tests {
     use std::sync::Arc;
 
-    use diacraft_doc::{Cell, CellName, Section, Text, TextPart, Value};
+    use rdrawcraft_doc::{Cell, CellName, Section, Text, TextPart, Value};
 
     use super::super::fingerprint::{cell_fp, name_fp, text_fp};
     use super::*;
@@ -1159,12 +1159,12 @@ mod tests {
     }
 
     /// The file's natives: a fingerprint is the output's own wherever the save leaves the output as the file has it, and a missing one is stamped (the review's
-    ///). A name given in DiaCraft is carried while `draw:name` is not rewritten, so the fingerprint is the file's own `draw:name`'s whether the name changed or
+    ///). A name given in RDrawCraft is carried while `draw:name` is not rewritten, so the fingerprint is the file's own `draw:name`'s whether the name changed or
     /// not; the outline is the file's own unless the save writes it; a cell that did not change is the file's own and one that did is taken out.
     #[test]
     fn a_missing_fingerprint_is_stamped_from_the_files_own_outputs_and_an_unwritten_output_keeps_its_own() {
         let (with_fps, natives) = full();
-        // Nothing carries a fingerprint (a file, or an item a DiaCraft edit added): every item that rests on an output is stamped from the file's own.
+        // Nothing carries a fingerprint (a file, or an item a RDrawCraft edit added): every item that rests on an output is stamped from the file's own.
         let mut was = with_fps.clone();
         was.fps.clear();
         let mut t = was.clone();
@@ -1204,7 +1204,7 @@ mod tests {
     }
 
     /// A save that writes a custom shape's path and nothing else of the outline makes the outline's fingerprint again from the new path and the file's other parts
-    /// (the probe of the review: an outline edit in DiaCraft, then the path edited in LibreOffice); any other write of the outline, or another kind of element,
+    /// (the probe of the review: an outline edit in RDrawCraft, then the path edited in LibreOffice); any other write of the outline, or another kind of element,
     /// takes it out.
     #[test]
     fn a_path_written_gives_the_outline_again_from_the_new_path_and_the_parts_left() {
@@ -1238,9 +1238,9 @@ mod tests {
     #[test]
     fn the_inherited_sections_are_the_models_names_and_not_the_words_a_formula_uses() {
         assert_eq!(INHERITED_SECTIONS, [crate::sections::PROPERTY, crate::sections::USER]);
-        assert!(INHERITED_SECTIONS.iter().all(|name| diacraft_doc::SECTION_NAMES.contains(name)), "{INHERITED_SECTIONS:?}");
+        assert!(INHERITED_SECTIONS.iter().all(|name| rdrawcraft_doc::SECTION_NAMES.contains(name)), "{INHERITED_SECTIONS:?}");
         // A model as the VSDX reader builds it: the shape data of `Property` and a user row. Each is kept; a section of the formula's word is no shape data.
-        let mut model = diacraft_doc::Shape::new(1);
+        let mut model = rdrawcraft_doc::Shape::new(1);
         let sheet = Arc::make_mut(&mut model.sheet);
         for name in ["Property", "Prop", "User"] {
             sheet.sections.push(Arc::new(Section::new(name, None)));
@@ -1254,7 +1254,7 @@ mod tests {
     /// A link that went stale leaves the shape its own copies of the sections it inherited, whole, over a section of the name the style carries and added otherwise.
     #[test]
     fn the_copies_a_stale_link_keeps_replace_the_sections_of_their_names() {
-        let mut model = diacraft_doc::Shape::new(1);
+        let mut model = rdrawcraft_doc::Shape::new(1);
         let sheet = Arc::make_mut(&mut model.sheet);
         for name in ["Property", "User", "Other"] {
             let mut section = Section::new(name, None);
@@ -1273,7 +1273,7 @@ mod tests {
         assert_eq!(t.gone, vec![Gone::Section(SectionKey::new("Other", None))], "the removal of an inherited section no longer holds");
         // A model with neither adds nothing.
         let mut t = Tier2::default();
-        keep_inherited(&mut t, &diacraft_doc::Shape::new(2));
+        keep_inherited(&mut t, &rdrawcraft_doc::Shape::new(2));
         assert!(t.sections.is_empty());
     }
 
@@ -1756,7 +1756,7 @@ mod tests {
         let mut section = Section::new("Geometry", Some(0));
         section.cells.insert(CellName::new("NoFill"), cell(1.0));
         for (i, (kind, x, y)) in [("MoveTo", 0.0, 0.0), ("LineTo", 0.75, 0.1), ("LineTo", 1.5, 0.0)].into_iter().enumerate() {
-            let mut row = diacraft_doc::Row { row_type: Some(Arc::from(kind)), ix: u32::try_from(i + 1).ok(), ..diacraft_doc::Row::default() };
+            let mut row = rdrawcraft_doc::Row { row_type: Some(Arc::from(kind)), ix: u32::try_from(i + 1).ok(), ..rdrawcraft_doc::Row::default() };
             row.cells.insert(CellName::new("X"), cell(x));
             row.cells.insert(CellName::new("Y"), cell(y));
             section.rows.push(Arc::new(row));
@@ -1778,7 +1778,7 @@ mod tests {
         let mut sheet = sheet_of(&[("PinX", 4.0 + by), ("PinY", 3.05), ("LocPinX", 0.75), ("LocPinY", 0.05), ("Width", 1.5), ("Height", 0.1)]);
         let mut section = Section::new("Geometry", Some(0));
         for (i, (kind, x, y)) in [("RelMoveTo", 0.0, 0.0), ("RelLineTo", 0.5, 1.0), ("RelLineTo", 1.0, 0.0)].into_iter().enumerate() {
-            let mut row = diacraft_doc::Row { row_type: Some(Arc::from(kind)), ix: u32::try_from(i + 1).ok(), ..diacraft_doc::Row::default() };
+            let mut row = rdrawcraft_doc::Row { row_type: Some(Arc::from(kind)), ix: u32::try_from(i + 1).ok(), ..rdrawcraft_doc::Row::default() };
             row.cells.insert(CellName::new("X"), cell(x));
             row.cells.insert(CellName::new("Y"), cell(y));
             section.rows.push(Arc::new(row));
@@ -1806,7 +1806,7 @@ mod tests {
         turned.cells.insert(CellName::new("Angle"), cell(0.5));
         let mut flipped = polyline_box(0.0);
         flipped.cells.insert(CellName::new("FlipY"), cell(1.0));
-        let edited = |change: &dyn Fn(&mut Vec<Arc<diacraft_doc::Row>>)| {
+        let edited = |change: &dyn Fn(&mut Vec<Arc<rdrawcraft_doc::Row>>)| {
             let mut sheet = polyline_box(0.0);
             let mut section = (*sheet.sections[0]).clone();
             change(&mut section.rows);

@@ -1,14 +1,14 @@
-//! Item 3 (the report, concern 5): **the writer of DiaCraft's document file refuses, in words, a file its own reader would refuse** for its items, its
+//! Item 3 (the report, concern 5): **the writer of RDrawCraft's document file refuses, in words, a file its own reader would refuse** for its items, its
 //! counts, its depth or its bytes, and writes nothing. A model of masters that passed the writer's node check was a file the reader refused for its items, so a save could write what
-//! DiaCraft could not open again.
+//! RDrawCraft could not open again.
 //!
 //! Each boundary is tested both ways, through the real reader: the file that the reader has just enough room for is saved and read back, and the same model one step over it is refused
 //! by the save in words, and the file that the save made one step earlier is refused by the reader at the same step. The two cannot differ.
 
 use std::sync::Arc;
 
-use diacraft_doc::{ColorEntry, Document, MAX_COLOR_ENTRIES, MAX_MASTERS, Master};
-use diacraft_odg::{Limits, OriginalPackage, WriteError, WriteOptions, WriteWork, read, write_counted};
+use rdrawcraft_doc::{ColorEntry, Document, MAX_COLOR_ENTRIES, MAX_MASTERS, Master};
+use rdrawcraft_odg::{Limits, OriginalPackage, WriteError, WriteOptions, WriteWork, read, write_counted};
 
 use crate::docfile::{a_master, base};
 use crate::write_core::{Open, part_bytes};
@@ -38,7 +38,7 @@ fn refused(saved: Result<Vec<u8>, WriteError>, words: &str) -> WriteError {
     }
 }
 
-/// The document's own items, as the reader counts them: what a read of the file costs (`items`), and the part of it that DiaCraft's document file cost.
+/// The document's own items, as the reader counts them: what a read of the file costs (`items`), and the part of it that RDrawCraft's document file cost.
 fn items_of(bytes: &[u8], limits: &Limits) -> (u64, u64) {
     let (_, report) = read(bytes, limits).unwrap_or_else(|e| panic!("the file does not read: {} ({e})", e.class()));
     (report.work.items, report.work.docfile_items)
@@ -51,7 +51,7 @@ fn items_of(bytes: &[u8], limits: &Limits) -> (u64, u64) {
 fn a_document_file_the_reader_has_no_items_for_is_refused_in_words_and_one_it_has_items_for_is_written() {
     let mut o = base();
     let (plain, none) = items_of(&o.bytes, &Limits::default());
-    assert_eq!(none, 0, "a file with no document file of DiaCraft's costs the reader none of it");
+    assert_eq!(none, 0, "a file with no document file of RDrawCraft's costs the reader none of it");
     for id in 1..=30 {
         o.doc.masters.push(Arc::new(a_master(id)));
     }
@@ -69,7 +69,7 @@ fn a_document_file_the_reader_has_no_items_for_is_refused_in_words_and_one_it_ha
     assert_eq!(error.class(), "too_many_items", "{error}");
     // The save: refused at the items that are too few, in words, and written at the items that hold the file and the row's allowance, and the file it makes reads at them.
     let (saved, _) = save(&o.doc, &o, Limits { max_items: needs - 1, ..Limits::default() });
-    let error = refused(saved, "items to read DiaCraft's document file with");
+    let error = refused(saved, "items to read RDrawCraft's document file with");
     assert_eq!(error.class(), "write_limit");
     let (saved, work) = save(&o.doc, &o, Limits { max_items: needs + 64, ..Limits::default() });
     let made = saved.unwrap_or_else(|e| panic!("a file the reader has the items for was refused: {e}"));
@@ -103,7 +103,7 @@ fn what_the_old_document_file_cost_is_not_counted_against_the_new_one() {
     let (saved, _) = save(&doc, &again, Limits { max_items: at, ..Limits::default() });
     assert!(saved.is_ok(), "{:?}", saved.err().map(|e| e.to_string()));
     let (saved, _) = save(&doc, &again, Limits { max_items: at - 1, ..Limits::default() });
-    refused(saved, "items to read DiaCraft's document file with");
+    refused(saved, "items to read RDrawCraft's document file with");
 }
 
 /// **The masters.** The reader reads at most `MAX_MASTERS` of them and refuses a file of more: the save refuses a model of more in words, before any tree of the file is made. A model of
@@ -121,7 +121,7 @@ fn the_most_masters_the_reader_reads_are_written_and_one_more_is_refused_before_
     assert_eq!(back.masters.len(), MAX_MASTERS);
     o.doc.masters.push(bare);
     let (saved, work) = save(&o.doc, &o, Limits::default());
-    refused(saved, "masters in DiaCraft's document file");
+    refused(saved, "masters in RDrawCraft's document file");
     assert_eq!(work.docfile_trees, 0, "no tree of a master was made");
 }
 
@@ -139,7 +139,7 @@ fn the_most_colours_the_reader_reads_are_written_and_one_more_is_refused() {
     assert_eq!(back.colors.len(), MAX_COLOR_ENTRIES);
     o.doc.colors = colours(MAX_COLOR_ENTRIES + 1);
     let (saved, _) = save(&o.doc, &o, Limits::default());
-    refused(saved, "colours in DiaCraft's document file");
+    refused(saved, "colours in RDrawCraft's document file");
 }
 
 /// **The bytes.** A caller that lowers the container's cap of a part has a reader that refuses a document file of more: the save refuses it too, and one of exactly the cap is saved and
@@ -164,6 +164,6 @@ fn a_document_file_of_the_most_bytes_a_part_may_be_is_written_and_one_byte_more_
     // One byte less: the reader refuses the file, and the save refuses to make it.
     assert!(read(&bytes, &capped(len - 1)).is_err(), "the reader refuses a part of one byte more than the cap");
     let (saved, _) = save(&o.doc, &o, capped(len - 1));
-    let error = refused(saved, "bytes in DiaCraft's document file");
+    let error = refused(saved, "bytes in RDrawCraft's document file");
     assert_eq!(error.class(), "write_limit");
 }

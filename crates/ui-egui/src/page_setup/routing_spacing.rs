@@ -12,7 +12,7 @@ use egui::{Context, Id, Key, Modifiers, RichText, Ui};
 
 use super::routing::{GROUP_KEYS, GROUP_NAMES, GROUPS, Routing, Seen, Shown, length_words};
 use super::{field, heading, label};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::{self, Tokens, size};
 
 /// The dialog while it is open.
@@ -114,7 +114,7 @@ fn content(ui: &mut Ui, t: &Tokens, state: &mut Spacing, shown: Shown, max_heigh
     (defaults, pressed)
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The Spacing dialog over the Page Setup dialog, while the tab holds it open. It is drawn after the Page Setup dialog's own modal, so it is the one on top, and it takes Escape and
     /// Enter (the Page Setup dialog leaves them while this is open).
     pub(super) fn routing_spacing_dialog(&mut self, ctx: &Context, t: Tokens) {

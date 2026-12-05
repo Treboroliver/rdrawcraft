@@ -7,8 +7,8 @@
 //! none outside it**.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use diacraft_doc::{CellAddr, Document, Owner, Resolver, SheetRef};
-use diacraft_render::{Rendered, Renderer, View};
+use rdrawcraft_doc::{CellAddr, Document, Owner, Resolver, SheetRef};
+use rdrawcraft_render::{Rendered, Renderer, View};
 use serde_json::{Value, json};
 
 use crate::stencil::{MasterSpec, builtin_stencil};
@@ -144,7 +144,7 @@ fn number(doc: &Document, page: u32, id: u32, cell: &str) -> Option<f64> {
 /// The number a `User` row of a shape holds.
 fn user_value(doc: &Document, page: u32, id: u32, row: &str) -> Option<f64> {
     let at = doc.find_shape(Owner::Page(page), id)?;
-    let found = Resolver::new(doc).resolve(&SheetRef::Shape(at), &CellAddr::in_row("User", None, diacraft_doc::RowKey::name(row), "Value"))?;
+    let found = Resolver::new(doc).resolve(&SheetRef::Shape(at), &CellAddr::in_row("User", None, rdrawcraft_doc::RowKey::name(row), "Value"))?;
     found.value.cell.and_then(|c| c.value.as_ref()).and_then(|v| v.number())
 }
 
@@ -165,7 +165,7 @@ fn render_window(doc: &Document, page: u32, window: Box4) -> Rendered {
     view.width = ((x1 - x0) * PPI).ceil() as u32;
     view.height = ((window.3 - window.1) * PPI).ceil() as u32;
     let mut renderer = Renderer::new();
-    renderer.set_paper(Some(diacraft_color::Rgba::WHITE));
+    renderer.set_paper(Some(rdrawcraft_color::Rgba::WHITE));
     let frame = renderer.render(doc, page, &view);
     assert!(frame.skipped.is_empty(), "everything was drawn: {:?}", frame.skipped);
     frame
@@ -291,7 +291,7 @@ fn property_rows(spec: &MasterSpec) -> Vec<(String, String, String, String)> {
     let id = crate::stencil::ensure_master(&mut doc, spec).unwrap();
     let shape = doc.master(id).unwrap().shapes.get(0).unwrap().clone();
     let Some(section) = shape.sheet.sections.iter().find(|s| s.name.as_str() == "Property") else { return Vec::new() };
-    let text = |row: &diacraft_doc::Row, cell: &str| {
+    let text = |row: &rdrawcraft_doc::Row, cell: &str| {
         row.cells.iter().find(|(n, _)| n.as_str() == cell).and_then(|(_, c)| c.value.as_ref()).map(|v| v.text().to_owned()).unwrap_or_default()
     };
     section.rows.iter().map(|r| (r.name.as_deref().unwrap_or("").to_owned(), text(r, "Type"), text(r, "Format"), text(r, "Value"))).collect()
@@ -849,7 +849,7 @@ fn a_pool_dropped_on_a_page_is_a_structure_with_one_lane_and_its_name_strip_on_t
     );
     // The name strip is the frame's heading on its left, one strip wide: the lane starts after it and keeps the lane's own strip.
     let doc = s.document().unwrap();
-    assert_eq!(user_value(doc, 1, frame, "DiaCraftContainerHeading"), Some(3.0), "the heading is on the left");
+    assert_eq!(user_value(doc, 1, frame, "RDrawCraftContainerHeading"), Some(3.0), "the heading is on the left");
     let lane = st["lanes"][0].clone();
     let lane_rect: Vec<f64> = lane["rect"].as_array().unwrap().iter().map(|v| v.as_f64().unwrap()).collect();
     assert!(
@@ -917,8 +917,8 @@ fn a_lane_dropped_on_a_page_with_no_pool_is_a_shape() {
 }
 
 #[test]
-fn a_pool_survives_a_save_and_a_reopen_in_vsdx_and_diacraft_and_an_odg_takes_it() {
-    for ext in ["vsdx", "diacraft", "odg"] {
+fn a_pool_survives_a_save_and_a_reopen_in_vsdx_and_rdrawcraft_and_an_odg_takes_it() {
+    for ext in ["vsdx", "rdrawcraft", "odg"] {
         let mut s = session();
         run(&mut s, "shape.drop", json!({ "master": "bpmn.pool", "stencil": "bpmn", "page": 1, "x": 5.5, "y": 4.25 }));
         run(&mut s, "shape.drop", json!({ "master": "bpmn.lane", "stencil": "bpmn", "page": 1, "x": 5.5, "y": 3.5 }));
@@ -1099,7 +1099,7 @@ fn the_group_is_a_dash_dot_container_with_no_fill_and_a_call_activity_begins_thi
     let doc = s.document().unwrap();
     assert_eq!(number(doc, 1, group, "LinePattern"), Some(4.0), "dash-dot");
     assert_eq!(number(doc, 1, group, "FillPattern"), Some(0.0), "no fill");
-    assert_eq!(user_value(doc, 1, group, "DiaCraftContainerHeading"), Some(0.0), "the category name is at the top");
+    assert_eq!(user_value(doc, 1, group, "RDrawCraftContainerHeading"), Some(0.0), "the category name is at the top");
     let (call, _) = one("bpmn.call-activity");
     let (sub, _) = one("bpmn.sub-process");
     assert!(

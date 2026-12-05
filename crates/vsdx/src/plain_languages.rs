@@ -13,7 +13,7 @@
 //! * **A cell the file holds is not rewritten.** A save into a file (`baseline` is the drawing the file was read as) leaves a cell that the file holds in this very form as it is, so a save with
 //!   no edit writes what it read, and an edit of another cell does not touch it. A cell the edit wrote, or one the file does not hold there, is written as the tag alone, and the patch takes the
 //!   formula and the unit that the file's cell had out of the file.
-//! * **A number is a tag's twin and is kept.** A cell that holds `1036` is no string formula: it is read as the language `fr-FR` (`diacraft_doc::lang`) and written back as the file had it.
+//! * **A number is a tag's twin and is kept.** A cell that holds `1036` is no string formula: it is read as the language `fr-FR` (`rdrawcraft_doc::lang`) and written back as the file had it.
 //!
 //! **The cost is a walk of the sheets and a write for each cell that needs one**, never a recalculation or a lookup that grows with the drawing: a sheet that is the very allocation the baseline
 //! holds at its place is not looked at (the model shares what an edit did not copy), and a cell is written in place, so a drawing with nothing to do is not copied.
@@ -23,9 +23,9 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::alt_text::STRING_UNIT;
-use diacraft_doc::{Cell, CellAddr, Document, FormulaSlot, Lookup, MAX_SHAPE_DEPTH, SectionKey, Shape, ShapeList, Sheet, Value};
-use diacraft_formula::Expr;
+use rdrawcraft_doc::alt_text::STRING_UNIT;
+use rdrawcraft_doc::{Cell, CellAddr, Document, FormulaSlot, Lookup, MAX_SHAPE_DEPTH, SectionKey, Shape, ShapeList, Sheet, Value};
+use rdrawcraft_formula::Expr;
 
 use crate::page_follow::{each_shape, each_shape_under};
 

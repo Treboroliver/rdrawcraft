@@ -3,14 +3,14 @@
 //!
 //! - **A new connector that crosses another** has line jumps in the session (an `ArcTo` hop), which the writer refused ("a new connector whose route is not a path the writer
 //!   writes"): connectors glued to a flipped triangle cross often, so 10 of 12 such drawings were refused. The file's path has no place for a hop, and LibreOffice draws
-//!   none: the path is now the route's corners, and the session's rows come back from DiaCraft's own data.
+//!   none: the path is now the route's corners, and the session's rows come back from RDrawCraft's own data.
 //! - **Its end** names the glue point LibreOffice puts where the session has the end: beside exactly one flip LibreOffice's points 1 and 3 are the frame's right and left
 //!   as drawn, which are the model's rows 1 and 3, not 3 and 1.
 //! - **The text of a new shape with `FlipY`** is written with its own half turn (`draw:text-rotate-angle="180"`), which LibreOffice adds to the half turn it gives the
 //!   text of a vertically mirrored shape, so it reads as the session's.
 
-use diacraft_doc::{Document, Shape};
-use diacraft_engine::Session;
+use rdrawcraft_doc::{Document, Shape};
+use rdrawcraft_engine::Session;
 use serde_json::json;
 
 use crate::odg_build::{Dir, Drawing, content_of, open_drawing};
@@ -188,7 +188,7 @@ fn flipglue_new_connectors_glued_to_a_new_flipped_triangle_save_and_end_where_li
                     "{what}: connector {k} ends at {end:?} in the session, and LibreOffice ends it at point {id}, {lo:?} ({off:.3} inch off)"
                 );
             }
-            // The routes come back as the session had them (the hops from DiaCraft's own data), and saving again is no edit.
+            // The routes come back as the session had them (the hops from RDrawCraft's own data), and saving again is no edit.
             let mut again = Session::new();
             run(&mut again, "file.open", json!({ "path": dir.path("a.odg") }));
             for c in &connectors {

@@ -1,13 +1,13 @@
 //! Tier 2 written (the proposal).
 //!
 //! A new shape the model holds is written natively as it looks, and what the reader would not rebuild from that markup (a user cell, a layer, a master's
-//! link, a formula, a colour in capitals, a section the writer does not write) goes on the shape's own automatic style, as attributes of DiaCraft's
+//! link, a formula, a colour in capitals, a section the writer does not write) goes on the shape's own automatic style, as attributes of RDrawCraft's
 //! extension. Every case reads the saved bytes back and compares the shape with the model's, cell by cell.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Row, RowKey, Section, SectionKey, Shape, Sheet, Value};
-use diacraft_odg::{Limits, read};
+use rdrawcraft_doc::{Cell, CellName, Document, Row, RowKey, Section, SectionKey, Shape, Sheet, Value};
+use rdrawcraft_odg::{Limits, read};
 
 use crate::drawing::Drawing;
 use crate::write_core::{open, open_bytes, part, real};
@@ -43,7 +43,7 @@ pub fn same_cells(a: &Sheet, b: &Sheet) -> Result<(), String> {
             _ => false,
         }
     }
-    let cells = |label: &str, p: &diacraft_doc::Cells, q: &diacraft_doc::Cells| -> Result<(), String> {
+    let cells = |label: &str, p: &rdrawcraft_doc::Cells, q: &rdrawcraft_doc::Cells| -> Result<(), String> {
         let names: std::collections::BTreeSet<&CellName> = p.keys().chain(q.keys()).collect();
         for n in names {
             // A gradient that is not enabled is 0 by default: the reader gives the cell to a solid fill, and a model may have none.
@@ -95,10 +95,10 @@ fn round_trip(shape: Shape) -> (Shape, Shape, Vec<u8>) {
 fn tier2_written_only_where_cells_differ_from_reader_defaults() {
     let o = base();
     let id = o.index.next_id(0).unwrap();
-    // DiaCraft's rectangle as the engine makes it is tier 1: not one attribute of the extension is written.
+    // RDrawCraft's rectangle as the engine makes it is tier 1: not one attribute of the extension is written.
     let (model, read_back, bytes) = round_trip(rectangle(id, "R", (2.0, 3.0, 4.0, 2.0)));
     let content = part(&bytes, "content.xml");
-    assert!(!content.contains(" diacraft:"), "a basic shape carries no tier 2: {content}");
+    assert!(!content.contains(" rdrawcraft:"), "a basic shape carries no tier 2: {content}");
     same_cells(&model.sheet, &read_back.sheet).expect("the cells of a tier-1 shape read back");
     // Each cell the rebuild would not give is written, and no other: a user cell, a layer, a pin that is not the centre, a colour in capitals.
     let mut shape = rectangle(id, "R", (2.0, 3.0, 4.0, 2.0));
@@ -159,13 +159,13 @@ fn the_links_to_a_master_the_names_and_the_text_of_a_dropped_shape_read_back() {
     shape.name = Some(Arc::from("Process"));
     shape.master = Some(3);
     shape.master_shape = Some(7);
-    shape.text = Some(Arc::new(diacraft_doc::Text {
+    shape.text = Some(Arc::new(rdrawcraft_doc::Text {
         parts: vec![
-            diacraft_doc::TextPart::Cp(0),
-            diacraft_doc::TextPart::Chars(Arc::from("Hello")),
-            diacraft_doc::TextPart::Pp(1),
-            diacraft_doc::TextPart::Chars(Arc::from("\nWorld")),
-            diacraft_doc::TextPart::Fld { ix: 0, text: Arc::from("7") },
+            rdrawcraft_doc::TextPart::Cp(0),
+            rdrawcraft_doc::TextPart::Chars(Arc::from("Hello")),
+            rdrawcraft_doc::TextPart::Pp(1),
+            rdrawcraft_doc::TextPart::Chars(Arc::from("\nWorld")),
+            rdrawcraft_doc::TextPart::Fld { ix: 0, text: Arc::from("7") },
         ],
         ..Default::default()
     }));
@@ -186,21 +186,21 @@ fn runs_of_characters_that_follow_each_other_in_a_carried_text_are_one_run_when_
     let o = base();
     let id = o.index.next_id(0).unwrap();
     let mut shape = rectangle(id, "R", (2.0, 3.0, 4.0, 2.0));
-    shape.text = Some(Arc::new(diacraft_doc::Text {
+    shape.text = Some(Arc::new(rdrawcraft_doc::Text {
         parts: vec![
-            diacraft_doc::TextPart::Cp(3),
-            diacraft_doc::TextPart::Chars(Arc::from("xy")),
-            diacraft_doc::TextPart::Chars(Arc::from("\n")),
-            diacraft_doc::TextPart::Chars(Arc::from("")),
-            diacraft_doc::TextPart::Pp(1),
-            diacraft_doc::TextPart::Chars(Arc::from("z")),
+            rdrawcraft_doc::TextPart::Cp(3),
+            rdrawcraft_doc::TextPart::Chars(Arc::from("xy")),
+            rdrawcraft_doc::TextPart::Chars(Arc::from("\n")),
+            rdrawcraft_doc::TextPart::Chars(Arc::from("")),
+            rdrawcraft_doc::TextPart::Pp(1),
+            rdrawcraft_doc::TextPart::Chars(Arc::from("z")),
         ],
         ..Default::default()
     }));
     let (_, read_back, _) = round_trip(shape);
     let parts = &read_back.text.as_ref().unwrap().parts;
     assert!(
-        matches!(parts.as_slice(), [diacraft_doc::TextPart::Cp(3), diacraft_doc::TextPart::Chars(a), diacraft_doc::TextPart::Pp(1), diacraft_doc::TextPart::Chars(b)] if &**a == "xy\n" && &**b == "z"),
+        matches!(parts.as_slice(), [rdrawcraft_doc::TextPart::Cp(3), rdrawcraft_doc::TextPart::Chars(a), rdrawcraft_doc::TextPart::Pp(1), rdrawcraft_doc::TextPart::Chars(b)] if &**a == "xy\n" && &**b == "z"),
         "{parts:?}"
     );
 }

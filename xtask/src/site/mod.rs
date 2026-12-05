@@ -152,14 +152,14 @@ fn workspace_licences(root: &Path) -> Result<Vec<String>, String> {
     Ok(files.into_iter().map(str::to_owned).collect())
 }
 
-/// What a build for a preview names as the app's address when `--app-url` is not given: `DIACRAFT_APP_URL`.
-const APP_URL_ENV: &str = "DIACRAFT_APP_URL";
+/// What a build for a preview names as the app's address when `--app-url` is not given: `RDRAWCRAFT_APP_URL`.
+const APP_URL_ENV: &str = "RDRAWCRAFT_APP_URL";
 
 pub(super) fn run(dir: &Path, args: &[&str]) -> Result<(), String> {
     run_with(dir, args, std::env::var(APP_URL_ENV).ok().as_deref())
 }
 
-/// [`run`], with the value of `DIACRAFT_APP_URL` given (the tests give their own).
+/// [`run`], with the value of `RDRAWCRAFT_APP_URL` given (the tests give their own).
 fn run_with(dir: &Path, args: &[&str], env_app_url: Option<&str>) -> Result<(), String> {
     let mode = parse(args)?;
     // The pages hold no app: it is a site of its own, made by `--web` into a folder of its own.
@@ -175,7 +175,7 @@ fn run_with(dir: &Path, args: &[&str], env_app_url: Option<&str>) -> Result<(), 
     let root = dir.parent().ok_or_else(|| format!("{}: the site folder has no parent", dir.display()))?;
     let mut settings = settings::load(dir, &workspace_version(root)?)?;
     settings.licences = workspace_licences(root)?;
-    // The feature comparison page is made from the data in the docs: read where the folder has the page, and said in a line, for the DiaCraft column is computed.
+    // The feature comparison page is made from the data in the docs: read where the folder has the page, and said in a line, for the RDrawCraft column is computed.
     if dir.join(compare::PAGE).is_file() {
         let comparison = compare::load(root)?;
         println!("{}", comparison.line());

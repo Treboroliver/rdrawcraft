@@ -1,4 +1,4 @@
-//! CPDOUBLE.ODG: doubled and halved connection points and their marker, written to `.odg` and read back as written, and the same in VSDX and `.diacraft` (design §11; the spec's).
+//! CPDOUBLE.ODG: doubled and halved connection points and their marker, written to `.odg` and read back as written, and the same in VSDX and `.rdrawcraft` (design §11; the spec's).
 //! Each case saves, reopens and holds §11.4's invariants: every `Connect` row's part names a row that exists, every
 //! `Connections` reference names a row that exists, the section is numbered from 0 with no gap, the marker names the same points with the same generations, the points of the edges that
 //! were not changed are where they were, every glued end is on its point, and **a halving after the reopen removes exactly the points it would have removed before the save**.
@@ -6,8 +6,8 @@
 //! The `.odg` of a drawing no file holds (`file.save_as`) is written by the model writer, which writes every shape as a new one; the `.odg` of a drawing that was opened from one is
 //! saved in place by the splice writer, which edits the shape's element in the file. A shape of the first kind, read back, is a shape of the file for the second.
 
-use diacraft_doc::{Cell, CellAddr, RowKey, Value as CellValue};
-use diacraft_engine::Session;
+use rdrawcraft_doc::{Cell, CellAddr, RowKey, Value as CellValue};
+use rdrawcraft_engine::Session;
 use serde_json::json;
 
 use crate::conn_points::{
@@ -266,11 +266,11 @@ fn a_halving_after_an_odg_reopen_removes_the_same_points_and_the_file_it_is_save
 }
 
 #[test]
-fn the_file_with_diacraft_s_attributes_stripped_from_its_styles_reopens_with_originals_only_and_nothing_to_halve() {
+fn the_file_with_rdrawcraft_s_attributes_stripped_from_its_styles_reopens_with_originals_only_and_nothing_to_halve() {
     let (mut s, a) = doubled_rectangle();
     let dir = Dir::new();
     let bytes = save_as(&mut s, &dir, "doubled.odg");
-    // A program that drops attributes it does not know leaves the glue points of the geometry, and none of DiaCraft's: the standard four, then the six listed.
+    // A program that drops attributes it does not know leaves the glue points of the geometry, and none of RDrawCraft's: the standard four, then the six listed.
     let stripped = crate::conn_points_files::without_extension_attributes(&bytes);
     let path = dir.write("stripped.odg", &stripped);
     let mut again = opened(&path);
@@ -282,12 +282,12 @@ fn the_file_with_diacraft_s_attributes_stripped_from_its_styles_reopens_with_ori
     let _ = a;
 }
 
-/// `bytes` of an `.odg` with every attribute of DiaCraft's namespace taken out of `content.xml` (what a program that drops attributes it does not know writes).
+/// `bytes` of an `.odg` with every attribute of RDrawCraft's namespace taken out of `content.xml` (what a program that drops attributes it does not know writes).
 pub(crate) fn without_extension_attributes(bytes: &[u8]) -> Vec<u8> {
     let content = content_of(bytes);
     let mut out = String::with_capacity(content.len());
     let mut rest = content.as_str();
-    while let Some(at) = rest.find(" diacraft:") {
+    while let Some(at) = rest.find(" rdrawcraft:") {
         out.push_str(&rest[..at]);
         let after = &rest[at + 1..];
         let eq = after.find("=\"").map_or(after.len(), |e| e + 2);
@@ -300,8 +300,8 @@ pub(crate) fn without_extension_attributes(bytes: &[u8]) -> Vec<u8> {
 
 /// The package `bytes` with its `content.xml` replaced by `content`.
 pub(crate) fn with_content(bytes: &[u8], content: &str) -> Vec<u8> {
-    use diacraft_container::zip::{ArchiveWriter, Method};
-    let package = diacraft_odg::Package::read(bytes, &diacraft_odg::Limits::default()).expect("a package");
+    use rdrawcraft_container::zip::{ArchiveWriter, Method};
+    let package = rdrawcraft_odg::Package::read(bytes, &rdrawcraft_odg::Limits::default()).expect("a package");
     let mut writer = ArchiveWriter::new();
     // The media type first and stored, as the standard asks.
     let mut names: Vec<&str> = package.parts().collect();
@@ -445,7 +445,7 @@ fn a_file_shape_of_another_program_gets_a_glue_point_for_each_new_row_and_loses_
     let (x5, y5) = (elements[1].1.trim_end_matches("cm").parse::<f64>().unwrap(), elements[1].2.trim_end_matches("cm").parse::<f64>().unwrap());
     assert!((x5 - 2.5).abs() < 1e-6 && (y5 + 5.0).abs() < 1e-6, "{elements:?}");
     assert_eq!(elements[1].3, "up");
-    // Read without DiaCraft's data, the file gives the same places: the reader's own reading of the elements.
+    // Read without RDrawCraft's data, the file gives the same places: the reader's own reading of the elements.
     let stripped = without_extension_attributes(&dir.read("a.odg"));
     let plain = opened(&dir.write("plain.odg", &stripped));
     let p = the_shape(&plain);
@@ -491,7 +491,7 @@ fn a_turned_shape_of_the_file_whose_rows_are_not_its_own_gets_its_glue_points_in
 // ----: a Save As written by the model writer, and a shape that is turned or flipped ------------------------------------------------------
 
 /// How a drawing read from an `.odg` reaches its Save As to another `.odg`: **`splice`**, the session as it was opened (its Save As splices into a copy of the file), or **`model`**, the same
-/// drawing saved as a `.diacraft` file and opened again, which has no `.odg` to splice into, so that its Save As to an `.odg` is written by the model writer, every shape as the shape it
+/// drawing saved as a `.rdrawcraft` file and opened again, which has no `.odg` to splice into, so that its Save As to an `.odg` is written by the model writer, every shape as the shape it
 /// was read as (the geometry it held and the glue point elements it held kept as they were).
 const ROUTES: [&str; 2] = ["splice", "model"];
 
@@ -500,8 +500,8 @@ fn by_route(route: &str, dir: &Dir, (mut s, id): (Session, u32)) -> (Session, u3
     if route != "model" {
         return (s, id);
     }
-    run(&mut s, "file.save_as", json!({"path": dir.path("through.diacraft")}));
-    let again = opened(&dir.path("through.diacraft"));
+    run(&mut s, "file.save_as", json!({"path": dir.path("through.rdrawcraft")}));
+    let again = opened(&dir.path("through.rdrawcraft"));
     let shape = the_shape(&again);
     (again, shape)
 }
@@ -516,7 +516,7 @@ fn element_ids(content: &str) -> Vec<String> {
     glue_elements(content).into_iter().map(|e| e.0).collect()
 }
 
-/// A copy of `bytes` read by the reader alone, without the rows DiaCraft's data carries: what a program that drops DiaCraft's attributes, and the reader's mapping of each glue point
+/// A copy of `bytes` read by the reader alone, without the rows RDrawCraft's data carries: what a program that drops RDrawCraft's attributes, and the reader's mapping of each glue point
 /// element, make of the file.
 fn read_without_data(dir: &Dir, name: &str, bytes: &[u8]) -> (Session, u32) {
     let plain = opened(&dir.write(name, &without_extension_attributes(bytes)));
@@ -524,7 +524,7 @@ fn read_without_data(dir: &Dir, name: &str, bytes: &[u8]) -> (Session, u32) {
     (plain, id)
 }
 
-/// Holds the places the reader gives the rows of a file read without DiaCraft's data to the places the session has: the elements are where the reader's mapping, which is LibreOffice's, takes
+/// Holds the places the reader gives the rows of a file read without RDrawCraft's data to the places the session has: the elements are where the reader's mapping, which is LibreOffice's, takes
 /// them back to the rows.
 #[track_caller]
 fn same_places(what: &str, plain: &Session, p: u32, s: &Session, id: u32) {
@@ -559,7 +559,7 @@ fn a_rectangle_of_an_odg_file_doubled_and_saved_as_another_file_has_a_glue_point
         }
         let (plain, p) = read_without_data(&dir, "plain.odg", &bytes);
         same_places(route, &plain, p, &s, a);
-        // With DiaCraft's data the file is the session's.
+        // With RDrawCraft's data the file is the session's.
         let again = opened(&dir.path("copy.odg"));
         let b = the_shape(&again);
         assert_eq!(rows(&again, b), rows(&s, a), "{route}");
@@ -632,7 +632,7 @@ fn a_halving_saved_as_another_file_takes_the_element_of_each_row_it_took_and_kee
         act(&mut s, a, "double", json!({"edge": 0}));
         assert_eq!(rows(&s, a).len(), 8);
         save_as(&mut s, &dir, "first.odg");
-        // The file the first Save As wrote, opened and saved as `.diacraft` and opened again for the model route: its rows 4 to 7 are the elements of the file.
+        // The file the first Save As wrote, opened and saved as `.rdrawcraft` and opened again for the model route: its rows 4 to 7 are the elements of the file.
         let (mut t, b) = by_route(route, &dir, {
             let t = opened(&dir.path("first.odg"));
             let id = the_shape(&t);
@@ -681,7 +681,7 @@ fn a_turned_or_flipped_shape_of_the_file_saved_with_new_glue_points_has_each_whe
         for posed in ["in the file", "in the session"] {
             for save in ["in place", "as another file"] {
                 for (degrees, flip) in POSES {
-                    // A save into the file does not write a flip of a shape of the file, and a save as a `.diacraft` file and then as an `.odg` is no save into it. **The model writer writes the
+                    // A save into the file does not write a flip of a shape of the file, and a save as a `.rdrawcraft` file and then as an `.odg` is no save into it. **The model writer writes the
                     // geometry its file held as it was, mirrors and all, so a flip the session gave such a shape is not in the file it writes** (a defect of its own, found by this matrix and
                     // told in the report): the pose of a flip is tested in the file, where both routes write it.
                     if (save == "in place" && route == "model") || (posed == "in the session" && flip.is_some()) {
@@ -710,7 +710,7 @@ fn a_turned_or_flipped_shape_of_the_file_saved_with_new_glue_points_has_each_whe
                     let (plain, p) = read_without_data(&dir, "plain.odg", &bytes);
                     same_places(&what, &plain, p, &s, a);
                     let again = opened(&dir.path(if save == "in place" { "file.odg" } else { "copy.odg" }));
-                    assert_eq!(rows(&again, the_shape(&again)), rows(&s, a), "{what}: with DiaCraft's data the rows are the session's");
+                    assert_eq!(rows(&again, the_shape(&again)), rows(&s, a), "{what}: with RDrawCraft's data the rows are the session's");
                 }
             }
         }
@@ -753,7 +753,7 @@ fn an_ellipse_of_another_program_turned_and_doubled_gets_its_new_points_on_the_b
         let (plain, p) = read_without_data(&dir, "plain.odg", &bytes);
         same_places(route, &plain, p, &s, e);
         let again = opened(&dir.path("copy.odg"));
-        assert_eq!(rows(&again, the_shape(&again)), rows(&s, e), "{route}: with DiaCraft's data the rows are the session's");
+        assert_eq!(rows(&again, the_shape(&again)), rows(&s, e), "{route}: with RDrawCraft's data the rows are the session's");
     }
 }
 
@@ -810,7 +810,7 @@ fn put_row_form(s: &mut Session, id: u32) {
 
 #[test]
 fn a_row_in_row_form_reopens_with_its_formula_in_a_new_shape_and_in_a_shape_of_the_file() {
-    // A shape the save writes: the point is a glue point from its value and its formula rides in DiaCraft's data.
+    // A shape the save writes: the point is a glue point from its value and its formula rides in RDrawCraft's data.
     let mut s = pinned();
     let a = rect(&mut s, 2.0, 1.0);
     act(&mut s, a, "double", json!({"edge": 2}));
@@ -824,7 +824,7 @@ fn a_row_in_row_form_reopens_with_its_formula_in_a_new_shape_and_in_a_shape_of_t
     let b = the_shape(&again);
     assert_eq!(rows(&again, b)[4].x_formula.as_deref(), Some(ROW_FORM), "the formula comes back");
     assert_eq!(rows(&again, b), rows(&s, a));
-    // A shape of the file, saved in place: the new row is a glue point element at its value, and the formula comes back from DiaCraft's data.
+    // A shape of the file, saved in place: the new row is a glue point element at its value, and the formula comes back from RDrawCraft's data.
     let dir = Dir::new();
     let (mut f, a) = opened_rectangle_file(&dir);
     act(&mut f, a, "double", json!({"edge": 2}));
@@ -904,7 +904,7 @@ fn sequence_halved() -> (Session, u32) {
 
 #[test]
 fn each_format_reads_back_the_points_the_marker_and_the_glue_and_a_halving_after_the_reopen_takes_the_same_points() {
-    for (ext, tolerance) in [("diacraft", 1.0e-9), ("vsdx", 1.0e-9), ("odg", 1.0e-3)] {
+    for (ext, tolerance) in [("rdrawcraft", 1.0e-9), ("vsdx", 1.0e-9), ("odg", 1.0e-3)] {
         // The top halved first: rows 10 to 13 go and rows 14 and 15 become 10 and 11, and the connector's end follows its row.
         let (mut s, a) = sequence_halved();
         let dir = Dir::new();
@@ -941,14 +941,14 @@ fn each_format_reads_back_the_points_the_marker_and_the_glue_and_a_halving_after
 fn a_vsdx_instance_whose_points_were_changed_reopens_with_its_own_rows_its_deleted_rows_and_its_marker() {
     // An instance of a master whose top was doubled (rows 0 to 5, the marker naming 4 and 5), halved: rows 0 to 3 of its own and `Del` rows for 4 and 5, and no marker.
     let mut s = instance_page(6, |m| {
-        m.set(user_cell("DiaCraftAddedPoints"), Cell::with_formula("0*(1*Connections.X5+1*Connections.X6)", Some(CellValue::from_text("0"))))
+        m.set(user_cell("RDrawCraftAddedPoints"), Cell::with_formula("0*(1*Connections.X5+1*Connections.X6)", Some(CellValue::from_text("0"))))
     });
     act(&mut s, 5, "halve", json!({"edge": 2}));
     let dir = Dir::new();
     let bytes = save_as(&mut s, &dir, "instance.vsdx");
     let page = first_page(&bytes);
     assert_eq!(page.matches("Del=\"1\"").count(), 2, "the two rows the instance dropped are written as deleted rows: {page}");
-    assert!(!page.contains("DiaCraftAddedPoints"), "no marker is left on the instance");
+    assert!(!page.contains("RDrawCraftAddedPoints"), "no marker is left on the instance");
     let again = opened(&dir.path("instance.vsdx"));
     assert_eq!(own_connection_rows(&again, 5), own_connection_rows(&s, 5), "the rows of its own and the deleted rows");
     assert_eq!(rows(&again, 5), rows(&s, 5), "the same effective rows");
@@ -961,12 +961,12 @@ fn a_vsdx_instance_whose_points_were_changed_reopens_with_its_own_rows_its_delet
     assert_eq!(rows(&again, 5), rows(&t, 5));
     assert_eq!(own_connection_rows(&again, 5), own_connection_rows(&t, 5));
     assert_eq!(marker_text(&again, 5), marker_text(&t, 5));
-    assert!(first_page(&bytes).contains("DiaCraftAddedPoints"));
+    assert!(first_page(&bytes).contains("RDrawCraftAddedPoints"));
 }
 
 /// The part of a VSDX file whose name ends with `suffix`, as text.
 fn vsdx_part(bytes: &[u8], suffix: &str) -> String {
-    let package = diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).expect("a package");
+    let package = rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).expect("a package");
     let name = package.parts().find(|p| p.ends_with(suffix)).unwrap_or_else(|| panic!("no part ends with {suffix}")).to_owned();
     String::from_utf8(package.part(&name).expect("the part").to_vec()).expect("text")
 }
@@ -1052,14 +1052,14 @@ fn a_vsdx_saved_in_place_differs_from_the_file_only_in_the_changed_shapes_sectio
     invariants(&again, a, 1.0e-9, "the file saved in place");
 }
 
-// ---- .diacraft ----------------------------------------------------------------------------------------------------------------------------
+// ---- .rdrawcraft ----------------------------------------------------------------------------------------------------------------------------
 
 #[test]
-fn a_diacraft_file_reopens_as_the_model_that_was_saved() {
+fn a_rdrawcraft_file_reopens_as_the_model_that_was_saved() {
     let (mut s, a) = sequence_halved();
     let dir = Dir::new();
-    save_as(&mut s, &dir, "model.diacraft");
-    let again = opened(&dir.path("model.diacraft"));
+    save_as(&mut s, &dir, "model.rdrawcraft");
+    let again = opened(&dir.path("model.rdrawcraft"));
     let (made, read) = (doc(&s).pages.get(0).expect("a page"), doc(&again).pages.get(0).expect("a page"));
     assert_eq!(made.shapes.len(), read.shapes.len());
     for (m, r) in made.shapes.iter().zip(read.shapes.iter()) {
@@ -1067,7 +1067,7 @@ fn a_diacraft_file_reopens_as_the_model_that_was_saved() {
         assert_eq!(m.sheet, r.sheet, "shape {}: every section, row and cell as it was saved", m.id);
     }
     assert_eq!(made.connects, read.connects, "and the Connect rows");
-    invariants(&again, the_shape(&again), 1.0e-9, "the .diacraft file");
+    invariants(&again, the_shape(&again), 1.0e-9, "the .rdrawcraft file");
     let _ = a;
 }
 
@@ -1101,7 +1101,7 @@ fn ends_in_cm(s: &Session) -> Vec<(String, [f64; 4])> {
 
 /// Makes the files LibreOffice is asked to open (the check is a script outside the repository: `lo_check.py` and `lo_compare.py` in the run folder of CPDOUBLE.ODG): each case is a
 /// drawing saved as an `.odg`, with the ends its connectors have in the session. Run with `CPDOUBLE_LO_DIR` set to an empty folder:
-/// `cargo test -p diacraft-engine --test it write_the_files_for_libreoffice -- --ignored`.
+/// `cargo test -p rdrawcraft-engine --test it write_the_files_for_libreoffice -- --ignored`.
 #[test]
 #[ignore = "writes files for a check by another program"]
 fn write_the_files_for_libreoffice() {
@@ -1156,7 +1156,7 @@ fn write_the_files_for_libreoffice() {
 /// of an `.odg` file, doubled and saved by each route (in place, and as another file by the model writer), in each pose (turned by 30, 90 and 180 degrees, flipped each way, a turn
 /// beside a flip, and no pose), a connector glued to each new point and to row 2, and the ends its connectors have in the session. And a `draw:rect` of another program, and a shape with
 /// its own glue points, doubled and saved as another file. Run with `CPODG2_LO_DIR` set to an empty folder:
-/// `cargo test -p diacraft-engine --test it write_the_files_for_libreoffice_fix -- --ignored`.
+/// `cargo test -p rdrawcraft-engine --test it write_the_files_for_libreoffice_fix -- --ignored`.
 #[test]
 #[ignore = "writes files for a check by another program"]
 fn write_the_files_for_libreoffice_fix() {

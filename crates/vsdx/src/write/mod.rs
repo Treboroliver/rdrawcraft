@@ -23,11 +23,11 @@
 //!
 //! **Background pages come first in the pages index**: the writers that make the index from the model, a drawing never saved and a model written
 //! from the model alone, list every background page before every foreground page, as all 70 files of the corpus that hold both kinds do, with each page's `ID`, name, `BackPage` and content
-//! unchanged and the pages of each kind in the order the model has ([`diacraft_doc::Document::pages_background_first`]). **A save into a file keeps the order the file has**, whatever it is: the
+//! unchanged and the pages of each kind in the order the model has ([`rdrawcraft_doc::Document::pages_background_first`]). **A save into a file keeps the order the file has**, whatever it is: the
 //! splice changes only what an edit changed, and a page the model moved to another place is written to that place.
 //!
 //! **A model that holds anything of a VSDX package is written from the model alone** (`held.rs` is its plan and `model.rs` its trees and package): a document that was read from a package
-//! ([`diacraft_doc::Document::vsdx`]), one that holds a part of its own, or one with unknown elements of its document, has no file to splice into when it comes from a `.diacraft` file, and its parts, rows, names and
+//! ([`rdrawcraft_doc::Document::vsdx`]), one that holds a part of its own, or one with unknown elements of its document, has no file to splice into when it comes from a `.rdrawcraft` file, and its parts, rows, names and
 //! slots are the model's. `write_with(doc, None, options)` writes all of it, and [`WriteOptions::content_unchanged`] says whether the bookkeeping of the file is kept or written as an edited save writes it. A save into a
 //! file (`original` given) also writes a change to the document properties and to the unknown elements of the document, which it refused before.
 //!
@@ -45,7 +45,7 @@
 //! returned too: it is what the file holds, and the baseline for the next save.
 //!
 //! **What a save does beyond the model** (all of it in the report as assumed about the reference app unless a spec settles it): `Application` of
-//! `docProps/app.xml` is `DiaCraft`; the thumbnail is removed when there are edits; `modified` is set when there are
+//! `docProps/app.xml` is `RDrawCraft`; the thumbnail is removed when there are edits; `modified` is set when there are
 //! edits and a time is given; the page names in `app.xml` follow the pages; `RecalcDocument` is added on request. A
 //! property part that is not usable XML is kept as it was, and the save says so (the reader opens such a file, so the save must not refuse it). A
 //! property part is found by the package relationships and by its content type, so that an extended properties part under another properties
@@ -65,7 +65,7 @@
 
 mod build;
 mod comments;
-mod diacraft;
+mod rdrawcraft;
 mod held;
 mod model;
 mod objects;
@@ -84,10 +84,10 @@ mod types;
 use std::collections::{BTreeSet, HashMap};
 use std::fmt;
 
-use diacraft_doc::{Connects, Document, Ext, Format, Master, Page, Shape, ShapeList};
-use diacraft_opc::name::{fold, is_rels_part, rels_source, resolve};
-use diacraft_opc::xml::{El, Node};
-use diacraft_opc::{Package, PackageWriter};
+use rdrawcraft_doc::{Connects, Document, Ext, Format, Master, Page, Shape, ShapeList};
+use rdrawcraft_opc::name::{fold, is_rels_part, rels_source, resolve};
+use rdrawcraft_opc::xml::{El, Node};
+use rdrawcraft_opc::{Package, PackageWriter};
 
 use self::build::{master_attrs, page_attrs, rest_of};
 /// For the Kani harnesses of the crate (`crate::kani_proofs`).
@@ -152,13 +152,13 @@ pub struct WriteOptions {
     /// **The content of the drawing is as it was when it was read** (the content stamp of the native format, design section 4.4): a save from the model alone has no file to
     /// compare with, so the caller says whether the model is the one it read. With `true` the writer keeps the bookkeeping as the file had it: the thumbnail and its
     /// relationship, `Application` of `docProps/app.xml`, and `modified` of `docProps/core.xml`. With `false` (the default) it writes the bookkeeping of an edited save: the
-    /// thumbnail part and its relationship are left out (the `Default` row for its extension stays), `Application` is `DiaCraft`, and `modified` is the save's `now`. **Only the
+    /// thumbnail part and its relationship are left out (the `Default` row for its extension stays), `Application` is `RDrawCraft`, and `modified` is the save's `now`. **Only the
     /// model writer reads it**: a save into a file (`original` given) judges for itself, by comparing the model with the file's.
     pub content_unchanged: bool,
     /// **A Save with no edit since the caller last wrote this very file** (an unedited Save after a Save As is no edit and writes the same bytes). A save into a file
-    /// (`original` given) that finds no edit then leaves `Application` of `docProps/app.xml` as the file has it, where every other save names DiaCraft there: a
+    /// (`original` given) that finds no edit then leaves `Application` of `docProps/app.xml` as the file has it, where every other save names RDrawCraft there: a
     /// file the model writer wrote with the bookkeeping it read (`content_unchanged`, the unedited visit) names the program it was read from, and the Save after it
-    /// named DiaCraft, other bytes with no edit. The caller gives `false` for a file it read from the disk, which is saved as before; an edit is stamped as before. The model writer does not read it.
+    /// named RDrawCraft, other bytes with no edit. The caller gives `false` for a file it read from the disk, which is saved as before; an edit is stamped as before. The model writer does not read it.
     pub resave_unedited: bool,
 }
 
@@ -186,17 +186,17 @@ pub struct Written {
     /// **The parts of the other format that this save wrote as real VSDX**: the files of the objects it wrote as embeddings, by the name the model has them (`Object 1`), in the model's
     /// order. The file holds each object once, as an embedding, and the model the caller saved still holds the part it was written from. A caller that saves into this file again gives the writer the
     /// model without these parts: the writer judges what rides by comparing the model with the file, and would find a part riding that the file does not carry, and write the object a second time
-    /// in DiaCraft's own part. Empty when no object was written as an embedding.
+    /// in RDrawCraft's own part. Empty when no object was written as an embedding.
     pub natively: Vec<std::sync::Arc<str>>,
 }
 
-/// What a save wrote into the file of the data of the other format that a VSDX file has no place for (`carry.rs`): how many items of DiaCraft's solution part and parts of DiaCraft's own, and whether a macro
+/// What a save wrote into the file of the data of the other format that a VSDX file has no place for (`carry.rs`): how many items of RDrawCraft's solution part and parts of RDrawCraft's own, and whether a macro
 /// project or embedded objects of the other format are among the parts. The classes of the data are the engine's to say (it knows the model); this says that something rides, and that macros and objects do.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Carried {
     /// The items written, one for the document's data and one for each page, master, style and shape that holds some.
     pub items: usize,
-    /// The parts of DiaCraft's own (`/diacraft/blob<n>.<ext>`): the bytes of the other format's parts and pictures.
+    /// The parts of RDrawCraft's own (`/rdrawcraft/blob<n>.<ext>`): the bytes of the other format's parts and pictures.
     pub parts: usize,
     /// A macro project of the other format rides.
     pub macros: bool,
@@ -226,9 +226,9 @@ pub enum WriteError {
     /// The original bytes could not be read again.
     Original(VsdxError),
     /// The container refused: a name, a type, a size.
-    Package(diacraft_opc::WriteError),
+    Package(rdrawcraft_opc::WriteError),
     /// A tree that XML cannot hold: a character, a name.
-    Xml { part: String, error: diacraft_opc::xml::XmlWriteError },
+    Xml { part: String, error: rdrawcraft_opc::xml::XmlWriteError },
     /// An edit to something the model keeps and the writer does not write yet. Nothing was written.
     Unsupported(&'static str),
     /// The original is not the file the model was read from. Nothing was written.
@@ -285,7 +285,7 @@ impl fmt::Display for WriteError {
                     && part.len() <= 80
                     && part.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'/' | b'.' | b'_' | b'-' | b' '));
                 let named = if plain { format!("the part {part}") } else { "a part".to_owned() };
-                write!(f, "{named} of the data DiaCraft carries from another format cannot be written into the file: {why}")
+                write!(f, "{named} of the data RDrawCraft carries from another format cannot be written into the file: {why}")
             }
             WriteError::SelfCheck(why) => write!(f, "the file just made does not read back, so it was not kept: {why}"),
             WriteError::Worker(what) => write!(f, "a worker thread of the save stopped while it {what}, so nothing was saved"),
@@ -302,7 +302,7 @@ type R<T> = Result<T, WriteError>;
 pub(super) fn read_back_failed(e: VsdxError) -> WriteError {
     match e {
         // The reader's budget, and the memory of the process running out while a part of the file is inflated (the container's `try_reserve`): both are a check the memory left does not hold.
-        VsdxError::Limit { kind: crate::error::LimitKind::Memory, .. } | VsdxError::Package(diacraft_opc::OpcError::OutOfMemory { .. }) => {
+        VsdxError::Limit { kind: crate::error::LimitKind::Memory, .. } | VsdxError::Package(rdrawcraft_opc::OpcError::OutOfMemory { .. }) => {
             WriteError::Limit(
                 "there is not enough memory left to check the file just made (it is as large as the parts and pictures it holds), so it was not kept",
             )
@@ -322,7 +322,7 @@ pub fn write_with(doc: &Document, original: Option<&OriginalBytes<'_>>, options:
 }
 
 /// [`write_with`] **on up to `threads` threads**: the parts of the pages and masters that an edit touched are patched on workers, one part to a thread and no more at once than the
-/// memory of their trees allows, and the parts of the package are compressed on workers (`diacraft_opc::PackageWriter::add_all`); the results are put back in the order the parts have. **The bytes
+/// memory of their trees allows, and the parts of the package are compressed on workers (`rdrawcraft_opc::PackageWriter::add_all`); the results are put back in the order the parts have. **The bytes
 /// are the bytes of one thread, at any number of threads**, and so is every error, which is the first of the sequence. 1 is the single-threaded path, which makes no thread.
 pub fn write_with_threads(
     doc: &Document,
@@ -345,8 +345,8 @@ fn write_new(doc: &Document, options: &WriteOptions, threads: usize) -> R<Writte
     // with, so every cell is looked at; the engine asks for the same drawing before it writes one from the model, and the check after the save finds the file as it was written.
     let plain = crate::plain_languages::plain_languages(doc, None);
     let doc = plain.as_ref().unwrap_or(doc);
-    // **The text of a `User` or `Field` row says `STR`** (`string_units.rs`): the `Value` of every such row that holds a text is given the unit, whatever made it (a `.diacraft` file of an
-    // earlier build holds the text of a container's `User` rows with none), **in a drawing whose units are DiaCraft's to state**: one that came from no VSDX package or from one that names DiaCraft. The
+    // **The text of a `User` or `Field` row says `STR`** (`string_units.rs`): the `Value` of every such row that holds a text is given the unit, whatever made it (a `.rdrawcraft` file of an
+    // earlier build holds the text of a container's `User` rows with none), **in a drawing whose units are RDrawCraft's to state**: one that came from no VSDX package or from one that names RDrawCraft. The
     // cells of the package of another program are written as they were read. The engine asks for the same drawing before it writes one from the model.
     let strung = crate::string_units::string_units(doc);
     let doc = strung.as_ref().map_or(doc, |fitted| &fitted.doc);
@@ -415,9 +415,9 @@ fn run(doc: &Document, bytes: &[u8], baseline: Option<&Document>, options: &Writ
     // **A language cell is written as the files hold one** (`plain_languages.rs`): a cell the file holds as it is stands, and one the edit wrote is the tag alone.
     let plain = crate::plain_languages::plain_languages(doc, Some(base));
     let doc = plain.as_ref().map_or(doc, |p| p);
-    // **The text of a `User` or `Field` row of a file DiaCraft wrote says `STR`** (`string_units.rs`): the cells an earlier build wrote with no unit (the cached text of a field row, which a save keeps
+    // **The text of a `User` or `Field` row of a file RDrawCraft wrote says `STR`** (`string_units.rs`): the cells an earlier build wrote with no unit (the cached text of a field row, which a save keeps
     // as the file had it) are given it, and a file another program wrote is kept as that program wrote it. A drawing never saved was given the unit by `write_new`.
-    let strung = (!new_file && props::names_diacraft(&pkg)).then(|| crate::string_units::string_units_in_file(doc)).flatten();
+    let strung = (!new_file && props::names_rdrawcraft(&pkg)).then(|| crate::string_units::string_units_in_file(doc)).flatten();
     let doc = strung.as_ref().map_or(doc, |fitted| &fitted.doc);
     // The themes of a drawing that was never saved are added to the skeleton like any other (`themes.rs`).
     let mut plan = Plan::new(pkg, base, doc, options, new_file)?;
@@ -433,9 +433,9 @@ fn run(doc: &Document, bytes: &[u8], baseline: Option<&Document>, options: &Writ
     plan.masters()?;
     plan.parts_for_pages()?;
     plan.pages()?;
-    plan.diacraft()?;
+    plan.rdrawcraft()?;
     plan.properties()?;
-    // After every step that may have edited the file, so that it knows whether the save writes the file again (`diacraft.rs`).
+    // After every step that may have edited the file, so that it knows whether the save writes the file again (`rdrawcraft.rs`).
     plan.drop_old_declaration()?;
     plan.finish(&limits)
 }
@@ -444,7 +444,7 @@ fn run(doc: &Document, bytes: &[u8], baseline: Option<&Document>, options: &Writ
 
 enum Body {
     New(Vec<u8>),
-    /// A part written from bytes the model holds (a part of DiaCraft's own): shared with the model, not copied.
+    /// A part written from bytes the model holds (a part of RDrawCraft's own): shared with the model, not copied.
     Shared(std::sync::Arc<[u8]>),
     Gone,
 }
@@ -531,9 +531,9 @@ struct Plan<'a> {
     carried_report: Carried,
     /// The parts of the other format this save wrote as embeddings (`Written::natively`).
     natively_parts: Vec<std::sync::Arc<str>>,
-    /// This save wrote the model's DiaCraft data into the file (or took it out): the baseline it returns is then the model's.
-    diacraft_written: bool,
-    /// The parts of DiaCraft's own that this save wrote from bytes of the model, by name: the check of the file made shares them with the model.
+    /// This save wrote the model's RDrawCraft data into the file (or took it out): the baseline it returns is then the model's.
+    rdrawcraft_written: bool,
+    /// The parts of RDrawCraft's own that this save wrote from bytes of the model, by name: the check of the file made shares them with the model.
     carried_blobs: Vec<(String, std::sync::Arc<[u8]>)>,
     /// The Snap & Glue words were left as the file has them (the model and the writer would not have meant the same element): the baseline the save returns
     /// holds the file's words, so that the next save tries again and says so again.
@@ -546,20 +546,20 @@ struct Plan<'a> {
     new_rows: page_rows::SpliceRows,
 }
 
-fn rows_of(rels: &diacraft_opc::Rels) -> Vec<RelRow> {
+fn rows_of(rels: &rdrawcraft_opc::Rels) -> Vec<RelRow> {
     rels.items
         .iter()
         .map(|r| RelRow {
             id: r.id.clone(),
             ty: r.ty.clone(),
             target: r.target.clone().unwrap_or_else(|| r.target_raw.clone()),
-            external: r.mode == diacraft_opc::TargetMode::External,
+            external: r.mode == rdrawcraft_opc::TargetMode::External,
         })
         .collect()
 }
 
 /// The first internal relationship of `ty`: its target part.
-fn first_target(rels: &diacraft_opc::Rels, ty: &str) -> Option<String> {
+fn first_target(rels: &rdrawcraft_opc::Rels, ty: &str) -> Option<String> {
     rels.items.iter().find(|r| r.ty == ty && r.target.is_some()).and_then(|r| r.target.clone())
 }
 
@@ -602,7 +602,7 @@ impl<'a> Plan<'a> {
             macros_dropped: Vec::new(),
             carried_report: Carried::default(),
             natively_parts: Vec::new(),
-            diacraft_written: false,
+            rdrawcraft_written: false,
             carried_blobs: Vec::new(),
             words_left: false,
             threads: 1,
@@ -884,7 +884,7 @@ impl<'a> Plan<'a> {
             // A relationships part that does not read is not found out here: the project goes with it, and a signature part is found by its
             // content type below. (The save of a file that kept the project would never have read it.)
             let Ok(rels) = self.pkg.rels(&project) else { continue };
-            for row in rels.items.iter().filter(|r| r.mode != diacraft_opc::TargetMode::External && r.ty.contains("/vbaProjectSignature")) {
+            for row in rels.items.iter().filter(|r| r.mode != rdrawcraft_opc::TargetMode::External && r.ty.contains("/vbaProjectSignature")) {
                 if let Some(part) = row.target.clone().filter(|p| self.alive(p)) {
                     found.add(part);
                 }
@@ -979,7 +979,7 @@ impl<'a> Plan<'a> {
         self.set_part(&index, out, None);
         for (place, _, part) in made {
             let content =
-                new_content("PageContents", &ShapeList::default(), &Connects::default(), &diacraft_doc::Ext::<diacraft_doc::Kept>::default())?;
+                new_content("PageContents", &ShapeList::default(), &Connects::default(), &rdrawcraft_doc::Ext::<rdrawcraft_doc::Kept>::default())?;
             self.set_part(&part, content.bytes(&part)?, Some(CT_PAGE));
             if let Some(slot) = self.base_page_parts.get_mut(place) {
                 *slot = Some(part.clone());
@@ -1264,7 +1264,7 @@ impl<'a> Plan<'a> {
         Ok(())
     }
 
-    /// Every part a relationship **of another part than `except`** reaches now, by folded name: what a part of DiaCraft's own may not be, if it is to be taken out.
+    /// Every part a relationship **of another part than `except`** reaches now, by folded name: what a part of RDrawCraft's own may not be, if it is to be taken out.
     fn targets_elsewhere(&mut self, except: &str) -> R<std::collections::HashSet<String>> {
         let own = fold(except);
         let names: Vec<String> = self.order.iter().filter(|n| self.alive(n) && is_rels_part(n)).cloned().collect();
@@ -1533,7 +1533,7 @@ impl<'a> Plan<'a> {
 
     /// The windows part. A `Window` row that names a page or a master since taken out is dropped, and **the window settings the model holds
     /// are written into it**: each flag of the model's drawing window that the file's does not hold already is set where the file holds it,
-    /// and nothing else of the part changes ([`diacraft_doc::WindowFlags::written`]; a part whose drawing window was dropped gains one, so the settings stay, and a part that held
+    /// and nothing else of the part changes ([`rdrawcraft_doc::WindowFlags::written`]; a part whose drawing window was dropped gains one, so the settings stay, and a part that held
     /// none, and so no settings, gains the model's drawing window). A drawing whose
     /// settings are those it was read with, and that was not cut, writes the part as it was: nothing is parsed. A model that holds no windows part sets nothing. A file
     /// with no windows part is given one, the model's, when the model holds one. A part that is not a `Windows` the writer can read keeps its bytes, and the save says so.
@@ -1577,13 +1577,13 @@ impl<'a> Plan<'a> {
                 self.warnings
                     .push("the window's settings (grid, rulers, guides, connection points) were not saved: the file's windows part has another root than Windows".to_owned());
             } else {
-                let mut root = diacraft_sheetxml::passthrough::raw_element(&tree.root);
+                let mut root = rdrawcraft_sheetxml::passthrough::raw_element(&tree.root);
                 // **A part that holds no drawing window** (it held no settings) is given the model's, the window of a new drawing's part that `window.settings.set` put in
                 // So that the file holds the window the model holds; but not one that names a page or a master taken out: its flags go into a window of their own.
                 let model = self.doc.vsdx.as_ref().and_then(|v| v.windows.as_deref());
                 let given = model
-                    .and_then(|model| diacraft_doc::with_drawing_window(&root, model))
-                    .filter(|given| !diacraft_sheetxml::passthrough::to_tree(given).children.iter().any(|n| matches!(n, Node::El(w) if cut(w))));
+                    .and_then(|model| rdrawcraft_doc::with_drawing_window(&root, model))
+                    .filter(|given| !rdrawcraft_sheetxml::passthrough::to_tree(given).children.iter().any(|n| matches!(n, Node::El(w) if cut(w))));
                 let gained = given.is_some();
                 if let Some(given) = given {
                     root = given;
@@ -1594,7 +1594,7 @@ impl<'a> Plan<'a> {
                     root = made;
                 }
                 if gained || set {
-                    tree.root = diacraft_sheetxml::passthrough::to_tree(&root);
+                    tree.root = rdrawcraft_sheetxml::passthrough::to_tree(&root);
                     changed = true;
                     self.edited = true;
                 }
@@ -1620,7 +1620,7 @@ impl<'a> Plan<'a> {
             self.fresh_names(folder, "windows", ".xml", 1).pop().ok_or(WriteError::Limit("no part name was left for the windows part"))?
         };
         self.reserved.insert(fold(&name));
-        let bytes = Tree::new(diacraft_sheetxml::passthrough::to_tree(held)).bytes(&name)?;
+        let bytes = Tree::new(rdrawcraft_sheetxml::passthrough::to_tree(held)).bytes(&name)?;
         self.set_part(&name, bytes, Some(held::CT_WINDOWS));
         let document = self.document_part.clone();
         let target = relative_target(&document, &name);
@@ -1741,7 +1741,7 @@ impl<'a> Plan<'a> {
         }
         // The custom properties are written when the model lists some that are not the file's. A model with none is **not** a change: the model of a drawing that was never saved holds none, where
         // the file the first save made holds the build number and the unit system a new drawing has, and neither is an edit (so a list taken down to nothing is not written: no command does it).
-        // **The part holds the VSDX custom properties, and only they are compared** (the vector): the user-defined fields of an `.odg` ride in DiaCraft's part, which compares
+        // **The part holds the VSDX custom properties, and only they are compared** (the vector): the user-defined fields of an `.odg` ride in RDrawCraft's part, which compares
         // them. A drawing made from an `.otg` that has some held them alone, so its list was not empty and not the file's, and an unedited Save wrote the part again from the VSDX ones, none: the
         // build number and the unit system the first save wrote were taken out.
         if !self.new_file && vsdx_custom(&doc.props).next().is_some() && !vsdx_custom(&base.props).eq(vsdx_custom(&doc.props)) {
@@ -1773,7 +1773,7 @@ impl<'a> Plan<'a> {
     /// The custom properties of the model, written as the part's list: the part is made again from them, or made when the file has none (a part the model holds as bytes is not a list, and its
     /// list is empty on both sides, so it is not here).
     fn write_custom_list(&mut self) -> R<()> {
-        let list: Vec<&diacraft_doc::CustomProp> = self.doc.props.custom.iter().filter(|c| c.format == Format::Vsdx).collect();
+        let list: Vec<&rdrawcraft_doc::CustomProp> = self.doc.props.custom.iter().filter(|c| c.format == Format::Vsdx).collect();
         let tree = {
             let _room = build::PartRoom::enter(0, 0);
             props::model_custom(&list, false, self.opts.recalc_document)?
@@ -1902,13 +1902,13 @@ impl<'a> Plan<'a> {
         // The package relationships come second.
         let first = names.iter().find(|n| fold(n) == "/_rels/.rels");
         let mut parts: Vec<(&str, &[u8])> = Vec::new();
-        parts.try_reserve_exact(names.len()).map_err(|_| WriteError::Package(diacraft_opc::WriteError::OutOfMemory))?;
+        parts.try_reserve_exact(names.len()).map_err(|_| WriteError::Package(rdrawcraft_opc::WriteError::OutOfMemory))?;
         for name in first.into_iter().chain(names.iter().filter(|n| fold(n) != "/_rels/.rels")) {
             let bytes = self.bytes_of(name).ok_or(WriteError::Mismatch("a part that should be written is not there"))?;
             parts.push((name, bytes));
         }
         // The compression of the parts is made on workers when the save has them: the package is the same bytes at any number of threads.
-        writer.add_all(&parts, diacraft_container::zip::Workers::new(self.threads)).map_err(WriteError::Package)?;
+        writer.add_all(&parts, rdrawcraft_container::zip::Workers::new(self.threads)).map_err(WriteError::Package)?;
         drop(parts);
         let out = writer.finish().map_err(WriteError::Package)?;
 
@@ -1933,16 +1933,16 @@ impl<'a> Plan<'a> {
             document.set_snap_words(&file_words);
         }
         document.fonts = self.doc.fonts.clone();
-        // DiaCraft's own data: when this save wrote the model's data and the file now has a part that reads, the file says what the model says, and the
+        // RDrawCraft's own data: when this save wrote the model's data and the file now has a part that reads, the file says what the model says, and the
         // baseline is the model's (a re-read of the same elements may differ in nothing the model keeps). When the save did not write it (the writer
         // refused, and said so in a warning), the baseline is what the file gives, so that the next save sees the same difference and refuses again.
         // A part this save wrote that does not read back is a warning, never a failed save.
-        if self.diacraft_written && self.doc.diacraft.is_some() {
-            if matches!(read_back.diacraft, Some(crate::DiacraftPart::Loaded { .. })) {
-                document.diacraft = self.doc.diacraft.clone();
+        if self.rdrawcraft_written && self.doc.rdrawcraft.is_some() {
+            if matches!(read_back.rdrawcraft, Some(crate::RdrawcraftPart::Loaded { .. })) {
+                document.rdrawcraft = self.doc.rdrawcraft.clone();
             } else {
                 self.warnings.push(
-                    "DiaCraft's own settings (the Snap and Glue options with no flag in the file) were not saved: the part just written does not read back"
+                    "RDrawCraft's own settings (the Snap and Glue options with no flag in the file) were not saved: the part just written does not read back"
                         .to_owned(),
                 );
             }
@@ -1974,14 +1974,14 @@ impl<'a> Plan<'a> {
 
 // ------------------------------------------------------------------------------------------------------------------------ helpers
 
-/// The custom properties of the model that `docProps/custom.xml` holds: the VSDX ones (the other formats' ride in DiaCraft's part).
-fn vsdx_custom(p: &diacraft_doc::DocProps) -> impl Iterator<Item = &diacraft_doc::CustomProp> {
+/// The custom properties of the model that `docProps/custom.xml` holds: the VSDX ones (the other formats' ride in RDrawCraft's part).
+fn vsdx_custom(p: &rdrawcraft_doc::DocProps) -> impl Iterator<Item = &rdrawcraft_doc::CustomProp> {
     p.custom.iter().filter(|c| c.format == Format::Vsdx)
 }
 
 /// Whether the fields of the properties that the file's property parts say differ: all but the two times (a save stamps them) and the custom properties (their own list).
-fn props_fields_differ(a: &diacraft_doc::DocProps, b: &diacraft_doc::DocProps) -> bool {
-    let fields = |p: &diacraft_doc::DocProps| diacraft_doc::DocProps { created: None, modified: None, custom: Vec::new(), ..p.clone() };
+fn props_fields_differ(a: &rdrawcraft_doc::DocProps, b: &rdrawcraft_doc::DocProps) -> bool {
+    let fields = |p: &rdrawcraft_doc::DocProps| rdrawcraft_doc::DocProps { created: None, modified: None, custom: Vec::new(), ..p.clone() };
     fields(a) != fields(b)
 }
 
@@ -2011,7 +2011,7 @@ fn replace_unknown(root: &mut El, sc: &Scope, doc: &Document) -> R<()> {
             typed.push(node);
         }
     }
-    root.children = diacraft_sheetxml::build::weave(typed, &[&doc.passthrough]);
+    root.children = rdrawcraft_sheetxml::build::weave(typed, &[&doc.passthrough]);
     Ok(())
 }
 
@@ -2107,7 +2107,7 @@ mod read_back_words {
         assert!(!words.to_string().contains("does not read back"), "{words}");
         // The memory of the process running out while the check inflates a part is the same, and not a file that does not read back ("out of memory while reading").
         let inflate =
-            read_back_failed(VsdxError::Package(diacraft_opc::OpcError::OutOfMemory { what: "/visio/embeddings/oleObject3.bin".to_owned() }));
+            read_back_failed(VsdxError::Package(rdrawcraft_opc::OpcError::OutOfMemory { what: "/visio/embeddings/oleObject3.bin".to_owned() }));
         assert!(matches!(&inflate, WriteError::Limit(what) if what.contains("not enough memory left to check the file just made")), "{inflate}");
         assert!(!inflate.to_string().contains("does not read back"), "{inflate}");
         // Any other failure of the check is a file that does not read back.

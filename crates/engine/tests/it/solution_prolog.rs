@@ -1,12 +1,12 @@
-//! A Save As to a VSDX type writes DiaCraft's solution part with **no XML declaration**, whatever format the drawing came from, and the data in it comes back through the file and through a
-//! `.diacraft` file and an `.odg` (the check of the files in the VSDX application: it logs an invalid parameter for a part that starts with a declaration, and drops it when it saves).
+//! A Save As to a VSDX type writes RDrawCraft's solution part with **no XML declaration**, whatever format the drawing came from, and the data in it comes back through the file and through a
+//! `.rdrawcraft` file and an `.odg` (the check of the files in the VSDX application: it logs an invalid parameter for a part that starts with a declaration, and drops it when it saves).
 //!
-//! The writers' own bytes are tested in `crates/vsdx/tests/it/solution_prolog.rs`; these go through a session, as a person saves: Save As from a drawing made new, from a `.diacraft` file, from an
+//! The writers' own bytes are tested in `crates/vsdx/tests/it/solution_prolog.rs`; these go through a session, as a person saves: Save As from a drawing made new, from a `.rdrawcraft` file, from an
 //! `.odg`, and a save into a file written by a build before 0.2.4, whose part has the declaration. Every file is built in code.
 
-use diacraft_engine::Session;
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder};
+use rdrawcraft_engine::Session;
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder};
 use serde_json::{Value, json};
 
 use crate::native_common::{Dir, pinned};
@@ -36,12 +36,12 @@ fn save_as(s: &mut Session, dir: &Dir, name: &str) {
     run(s, "file.save_as", json!({ "path": dir.path(name) }));
 }
 
-/// The strengths and switches a session holds, which a file keeps in DiaCraft's data.
+/// The strengths and switches a session holds, which a file keeps in RDrawCraft's data.
 fn settings(s: &mut Session) -> Value {
     run(s, "snap.settings", json!({}))
 }
 
-/// Settings that are not the defaults, so that every format has data of DiaCraft's own to write.
+/// Settings that are not the defaults, so that every format has data of RDrawCraft's own to write.
 fn change_settings(s: &mut Session) -> Value {
     run(s, "snap.set", json!({"strength_grid": 9, "strength_extensions": 100, "grid": false}));
     settings(s)
@@ -58,20 +58,20 @@ fn a_save_as_from_a_new_drawing_writes_the_part_with_no_declaration() {
 }
 
 #[test]
-fn a_save_as_from_a_diacraft_file_writes_the_part_with_no_declaration_and_the_data_comes_back() {
+fn a_save_as_from_a_rdrawcraft_file_writes_the_part_with_no_declaration_and_the_data_comes_back() {
     let dir = Dir::new();
     let mut s = pinned();
     let want = change_settings(&mut s);
-    save_as(&mut s, &dir, "a.diacraft");
-    let mut t = open(&dir, "a.diacraft");
+    save_as(&mut s, &dir, "a.rdrawcraft");
+    let mut t = open(&dir, "a.rdrawcraft");
     assert_eq!(settings(&mut t), want, "the native file kept the data");
     save_as(&mut t, &dir, "b.vsdx");
-    assert_starts_at_the_root(&solution(&dir.read("b.vsdx")), "from a .diacraft file");
+    assert_starts_at_the_root(&solution(&dir.read("b.vsdx")), "from a .rdrawcraft file");
     let mut u = open(&dir, "b.vsdx");
     assert_eq!(settings(&mut u), want, "the VSDX file kept it");
-    // And back again, through a `.diacraft` file once more.
-    save_as(&mut u, &dir, "c.diacraft");
-    let mut v = open(&dir, "c.diacraft");
+    // And back again, through a `.rdrawcraft` file once more.
+    save_as(&mut u, &dir, "c.rdrawcraft");
+    let mut v = open(&dir, "c.rdrawcraft");
     save_as(&mut v, &dir, "d.vsdx");
     assert_starts_at_the_root(&solution(&dir.read("d.vsdx")), "a second trip");
     assert_eq!(settings(&mut open(&dir, "d.vsdx")), want);
@@ -100,12 +100,12 @@ fn a_save_as_from_an_odg_writes_the_part_with_no_declaration_and_the_data_comes_
 /// The part of a build before this one: the declaration, and one setting that is not a default.
 const OLD_PART: &str = concat!(
     "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n",
-    r#"<SolutionXML Name="DiaCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"><dc:snap strength_grid="40"/></dc:Data></SolutionXML>"#
+    r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.rdrawcraft:extension" dc:version="1"><dc:snap strength_grid="40"/></dc:Data></SolutionXML>"#
 );
 
 /// A file of a build before this one: its part has the declaration.
 fn old_file(dir: &Dir, name: &str) {
-    dir.write(name, &VsdxBuilder::new().page(PageSpec::new(1, "A")).solution("DiaCraft", OLD_PART).build());
+    dir.write(name, &VsdxBuilder::new().page(PageSpec::new(1, "A")).solution("RDrawCraft", OLD_PART).build());
 }
 
 #[test]
@@ -114,7 +114,7 @@ fn a_save_after_an_edit_of_something_else_takes_the_declaration_out_of_the_part_
     old_file(&dir, "old.vsdx");
     let mut s = open(&dir, "old.vsdx");
     assert_eq!(settings(&mut s)["strength_grid"], json!(40), "a part with the declaration is read");
-    // The edit is of the page's name, and DiaCraft's data is as it was.
+    // The edit is of the page's name, and RDrawCraft's data is as it was.
     run(&mut s, "page.rename", json!({"id": 1, "name": "Renamed"}));
     run(&mut s, "file.save", json!({}));
     let part = solution(&dir.read("old.vsdx"));

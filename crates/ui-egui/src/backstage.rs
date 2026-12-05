@@ -15,7 +15,7 @@
 
 use egui::{Align2, CornerRadius, Frame, Key, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::icons::{self, Badge, Base, Icon};
 use crate::state::BackstagePage;
 use crate::theme::{self, Tokens, size};
@@ -75,7 +75,7 @@ const BOTTOM: [Entry; 3] = [
     Entry { label: "Options", icon: Icon::of(Base::Gear), page: None, act: Act::Options },
 ];
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     pub(crate) fn backstage(&mut self, ui: &mut Ui, t: Tokens, open: BackstagePage) {
         let frame = Frame::new().fill(t.backstage_fill);
         // Escape closes an open drop-down box and not the File view under it: whether one is open is asked before the page draws, which closes it.
@@ -261,7 +261,7 @@ impl DiacraftApp {
         }
     }
 
-    /// In a browser, where the page is in a tab: how to open DiaCraft in a window of its own, which is where the browser passes Ctrl+N, Ctrl+W and the other keys it keeps for itself to the page
+    /// In a browser, where the page is in a tab: how to open RDrawCraft in a window of its own, which is where the browser passes Ctrl+N, Ctrl+W and the other keys it keeps for itself to the page
     /// (`page_host.rs`). **Where it stands** (ours; no specification has a browser's window): the Home page, beside the tile that makes a drawing, because the keys are for starting and closing
     /// drawings and a person who looks for them looks here, and the reference application's File view has no place for a setting of the window (its Account and Options pages are the program's, not the
     /// window's). The block is not there on the desktop, nor in a window of its own.
@@ -276,7 +276,7 @@ impl DiacraftApp {
         let os = ui.ctx().os();
         let key = |id: &str| crate::shortcuts::shortcut_of(os, id, true).map_or_else(String::new, |s| ui.ctx().format_shortcut(&s));
         let words = format!(
-            "A browser tab keeps keys such as {} and {} for itself. In a window of its own, DiaCraft takes them: {} starts a new drawing, and {} closes the window after it asks about changes that are not saved. \
+            "A browser tab keeps keys such as {} and {} for itself. In a window of its own, RDrawCraft takes them: {} starts a new drawing, and {} closes the window after it asks about changes that are not saved. \
              Full Screen, on the View tab, gives it the keys as well: hold Esc to leave it.",
             key("file.new"),
             key("app.closeWindow"),

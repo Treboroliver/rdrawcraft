@@ -138,19 +138,19 @@ impl NamespaceUse {
     }
 }
 
-/// What the DiaCraft solution part (`SolutionXML Name="DiaCraft"`, URN `urn:app.diacraft:extension`) held.
+/// What the RDrawCraft solution part (`SolutionXML Name="RDrawCraft"`, URN `urn:app.rdrawcraft:extension`) held.
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub enum DiacraftPart {
-    /// No solution named `DiaCraft`.
+pub enum RdrawcraftPart {
+    /// No solution named `RDrawCraft`.
     Absent,
     /// Read: the `dc:version` it states (cut to 32 characters), and how many elements its payload holds.
     Loaded { version: String, children: usize },
-    /// A solution named `DiaCraft` that is not in the shape of R27, or is too large: kept, and not loaded
+    /// A solution named `RDrawCraft` that is not in the shape of R27, or is too large: kept, and not loaded
     /// The word says why.
     Unreadable(&'static str),
 }
 
-/// What the judge did with the items of the other format's data that DiaCraft's solution part carries (`carry.rs`): how many it met, kept and dropped, and why.
+/// What the judge did with the items of the other format's data that RDrawCraft's solution part carries (`carry.rs`): how many it met, kept and dropped, and why.
 /// A part it left out for what it names (a part the package lacks, two records naming one) is also a warning, in words.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct CarryReport {
@@ -164,7 +164,7 @@ pub struct CarryReport {
     pub gone: u64,
     /// The items left out for being damaged or for what the memory a read may hold could not pay, each also a warning.
     pub left_out: u64,
-    /// The parts of DiaCraft's the package held, and the parts of the other format that came into the model from them.
+    /// The parts of RDrawCraft's the package held, and the parts of the other format that came into the model from them.
     pub parts_seen: u64,
     pub parts_kept: u64,
 }
@@ -271,8 +271,8 @@ pub struct ReadReport {
     pub stats: Stats,
     /// Where the reader was when it refused the file (`read_partial`); `None` for a file that was read.
     pub refused_at: Option<RefusedAt>,
-    pub diacraft: Option<DiacraftPart>,
-    /// What the judge did with the items DiaCraft's part carries.
+    pub rdrawcraft: Option<RdrawcraftPart>,
+    /// What the judge did with the items RDrawCraft's part carries.
     pub carry: CarryReport,
     /// Formulas that did not parse, by `ParseErrorKind::name`, and the ones the budget could not afford (`too_many_nodes`).
     pub formula_errors: BTreeMap<&'static str, u64>,
@@ -312,7 +312,7 @@ impl Notes {
 }
 
 /// What the sheet codec says goes in the report like everything else the reader says: the warnings in one list, in the order they were made.
-impl diacraft_sheetxml::Diagnostics for Notes {
+impl rdrawcraft_sheetxml::Diagnostics for Notes {
     fn warn(&mut self, class: &'static str, message: impl FnOnce() -> String) {
         Notes::warn(self, class, message);
     }

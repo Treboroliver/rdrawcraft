@@ -3,13 +3,13 @@
 //!
 //! **What is written.** The fill (`FillPattern` 0 and 1, `FillForegnd`, `FillForegndTrans`), the line (`LinePattern` 0 to 23, `LineWeight`,
 //! `LineColor`, `LineColorTrans`, `LineCap`), and the text block's vertical alignment and four margins. A line pattern of 2 to 23 is `draw:stroke="dash"` and a
-//! `draw:stroke-dash` of DiaCraft's own that the save puts in `office:styles` ([`super::dash`]). **What is refused, in words:** a fill pattern
+//! `draw:stroke-dash` of RDrawCraft's own that the save puts in `office:styles` ([`super::dash`]). **What is refused, in words:** a fill pattern
 //! of 2 or more (a hatch is written as a solid fill with the pattern number as tier 2), a line pattern past 23, a custom one (254) and a fraction (the table has no row for
 //! them), a gradient, a colour that is not `#rrggbb` (a palette index is written as its RGB, which needs the palette), a cell
 //! that holds a formula (the formula is tier 2), and every cell not named here: a shadow, a line end, a run's or a paragraph's cells. A
 //! change is never dropped.
 
-use diacraft_doc::{Cell, FormulaSlot};
+use rdrawcraft_doc::{Cell, FormulaSlot};
 
 use crate::read::names::Ns;
 
@@ -33,9 +33,9 @@ impl CellVal {
         CellVal { text: "4".to_owned(), number: Some(4.0), unit: None }
     }
 
-    /// **The value a cell with a formula of its own was last worked out to**: what a new shape's style says of a cell whose formula DiaCraft's data carries beside it, so
-    /// that another program draws the shape with the value and DiaCraft reads the formula back (a VSDX shape's `RGB(255,0,0)` fill, a `GUARD` of its weight). `None` for a cell with no formula of its
-    /// own, no value, or data of its own beside them (the cell is carried whole, as before). **An inherited cell (`F="Inh"`) is written with its value too**: DiaCraft's data
+    /// **The value a cell with a formula of its own was last worked out to**: what a new shape's style says of a cell whose formula RDrawCraft's data carries beside it, so
+    /// that another program draws the shape with the value and RDrawCraft reads the formula back (a VSDX shape's `RGB(255,0,0)` fill, a `GUARD` of its weight). `None` for a cell with no formula of its
+    /// own, no value, or data of its own beside them (the cell is carried whole, as before). **An inherited cell (`F="Inh"`) is written with its value too**: RDrawCraft's data
     /// says what the shape holds of it ([`crate::ext::native::restore_inherited`]).
     pub(crate) fn cached(cell: &Cell) -> Option<CellVal> {
         if !matches!(cell.formula, FormulaSlot::Local(_) | FormulaSlot::Inherit) || cell.extra.is_some() || !cell.raw.is_empty() {
@@ -64,7 +64,7 @@ pub(crate) struct StyleEdit {
     /// line end are worked out from (the width is the mark's spread times `S`, which is the size class's base plus the weight). Set by
     /// [`crate::write::own::decide_line_end`] for an edit that changes a line-end cell.
     pub line: Vec<(&'static str, f64)>,
-    /// The line-end cells (`BeginArrow`, `EndArrow`) of the model whose end is DiaCraft's filled diamond (a custom end that names the master `Filled Diamond`): the writer draws
+    /// The line-end cells (`BeginArrow`, `EndArrow`) of the model whose end is RDrawCraft's filled diamond (a custom end that names the master `Filled Diamond`): the writer draws
     /// the marker of its own for each ([`super::markers::DIAMOND`]) and not number 4's, the cell carried all the same. Set with `line` by [`crate::write::own::decide_line_end`].
     pub diamonds: Vec<&'static str>,
     /// The four margin cells' values in the model, for the paddings that are written together.
@@ -77,10 +77,10 @@ pub(crate) struct StyleEdit {
     /// Whether the model's shadow is visible (`ShdwPattern` 1): the reader gives `ShapeShdwType` 1 with a visible shadow and none with a hidden one, so a type of 1 is written by the
     /// visible shadow alone, and only then (`ops_for`). `None` when the edit does not know, and a type is then carried.
     pub shadow_visible: Option<bool>,
-    /// The fill the edit writes as a display form (a gradient or a hatch of DiaCraft's own, `fx::fill_of`): its attributes are put after the cells' own ([`StyleEdit::fx_ops`]),
+    /// The fill the edit writes as a display form (a gradient or a hatch of RDrawCraft's own, `fx::fill_of`): its attributes are put after the cells' own ([`StyleEdit::fx_ops`]),
     /// and the cells that stand for it are written or carried as it says (`ops_for`).
     pub fx: Option<super::fx::Fill>,
-    /// The fill kind the style must say again (`solid` or `none`) because the shape had a gradient of DiaCraft's own written as a display form and has none now: `draw:fill` then says
+    /// The fill kind the style must say again (`solid` or `none`) because the shape had a gradient of RDrawCraft's own written as a display form and has none now: `draw:fill` then says
     /// `gradient` still, and a program that draws the style would draw the gradient the model no longer has.
     pub fx_off: Option<&'static str>,
     /// The style sheet the shape's three links name now, when they named another: written as the `style:parent-style-name` of its automatic style
@@ -296,7 +296,7 @@ pub(crate) fn ops_for(cell: &'static str, new: Option<&CellVal>, edit: &StyleEdi
         },
         ("FillPattern", None) => vec![op(Ns::Draw, "fill", Val::Remove)],
         ("FillGradientEnabled", Some(v)) if v.number == Some(0.0) => fill_once(cell, edit),
-        // Turned on beside a gradient of DiaCraft's own, which the display form says and the reader reads as `FillGradientEnabled` 1.
+        // Turned on beside a gradient of RDrawCraft's own, which the display form says and the reader reads as `FillGradientEnabled` 1.
         ("FillGradientEnabled", Some(v)) if v.number == Some(1.0) && edit.fx.is_some_and(|f| f.is_gradient()) => Vec::new(),
         ("FillGradientEnabled", _) => return Err("a gradient fill (its mapping is not settled yet)"),
         // The marks of a hatch are the hatch's colour, and `draw:fill-color` is its ground: the cell is carried (`fx::display_of` tells the rebuild).
@@ -349,7 +349,7 @@ pub(crate) fn ops_for(cell: &'static str, new: Option<&CellVal>, edit: &StyleEdi
         ("LinePattern", Some(v)) => match v.number {
             Some(0.0) => vec![op(Ns::Draw, "stroke", Val::Text("none".into()))],
             Some(1.0) => vec![op(Ns::Draw, "stroke", Val::Text("solid".into()))],
-            // A pattern of the table is a dash of DiaCraft's own, in the form the line's cap draws; its definition is the save's to put in `office:styles`.
+            // A pattern of the table is a dash of RDrawCraft's own, in the form the line's cap draws; its definition is the save's to put in `office:styles`.
             Some(n) => match super::dash::DashKey::of_pattern(n, edit.cap_is_flat()) {
                 Some(dash) => vec![op(Ns::Draw, "stroke", Val::Text("dash".into())), op(Ns::Draw, "stroke-dash", Val::Text(dash.name()))],
                 None => {
@@ -411,7 +411,7 @@ pub(crate) fn ops_for(cell: &'static str, new: Option<&CellVal>, edit: &StyleEdi
     })
 }
 
-/// The attributes of a line end: `draw:marker-start` or `-end` naming DiaCraft's own marker for the number, its width and whether it is
+/// The attributes of a line end: `draw:marker-start` or `-end` naming RDrawCraft's own marker for the number, its width and whether it is
 /// centred on the vertex; written once for the end, by the first of its two cells that changed. A number of 0 writes the empty name (the style then draws no
 /// end, whatever its parent's does) and takes the width and the centre out; a cell that is gone takes all three out. The marker's `draw:marker` element is
 /// the save's to add to `office:styles` (`markers.rs`, and the editor notes which).
@@ -469,7 +469,7 @@ fn line_end_ops(cell: &'static str, new: Option<&CellVal>, edit: &StyleEdit) -> 
 
 #[cfg(test)]
 mod tests {
-    use diacraft_doc::Value;
+    use rdrawcraft_doc::Value;
 
     use super::*;
 
@@ -485,10 +485,10 @@ mod tests {
         };
         let dash = |name: &str| Ok(Some(Val::Text(name.to_owned())));
         for n in 2..=23u32 {
-            assert_eq!(named(&n.to_string(), None), dash(&format!("DiaCraft_20_dash_20_{n}")), "no cap known is the round form");
-            assert_eq!(named(&n.to_string(), Some(0.0)), dash(&format!("DiaCraft_20_dash_20_{n}")), "round");
-            assert_eq!(named(&n.to_string(), Some(2.0)), dash(&format!("DiaCraft_20_dash_20_{n}")), "a projecting cap draws the round form too");
-            assert_eq!(named(&n.to_string(), Some(1.0)), dash(&format!("DiaCraft_20_dash_20_{n}_20_flat")), "flat");
+            assert_eq!(named(&n.to_string(), None), dash(&format!("RDrawCraft_20_dash_20_{n}")), "no cap known is the round form");
+            assert_eq!(named(&n.to_string(), Some(0.0)), dash(&format!("RDrawCraft_20_dash_20_{n}")), "round");
+            assert_eq!(named(&n.to_string(), Some(2.0)), dash(&format!("RDrawCraft_20_dash_20_{n}")), "a projecting cap draws the round form too");
+            assert_eq!(named(&n.to_string(), Some(1.0)), dash(&format!("RDrawCraft_20_dash_20_{n}_20_flat")), "flat");
         }
         // 0 and 1 are the line's own (no dash), and a number the table has no row for is refused in words, and so is a cell that holds no number.
         assert_eq!(named("0", None), Ok(None));
@@ -513,8 +513,8 @@ mod tests {
         assert_eq!(got("LinePattern", Some("1")).unwrap(), [(Draw, "stroke", text("solid"))]);
         assert_eq!(
             got("LinePattern", Some("2")).unwrap(),
-            [(Draw, "stroke", text("dash")), (Draw, "stroke-dash", text("DiaCraft_20_dash_20_2"))],
-            "a pattern of the table is a dash of DiaCraft's own"
+            [(Draw, "stroke", text("dash")), (Draw, "stroke-dash", text("RDrawCraft_20_dash_20_2"))],
+            "a pattern of the table is a dash of RDrawCraft's own"
         );
         assert_eq!(got("LinePattern", None).unwrap(), [(Draw, "stroke", Val::Remove)]);
         assert_eq!(got("LineWeight", Some("0.01")).unwrap(), [(Svg, "stroke-width", Val::Length(0.01))]);
@@ -632,8 +632,8 @@ mod tests {
         assert_eq!(one("LinePattern", "0"), Ok(vec![("stroke", Val::Text("none".into()))]));
         assert_eq!(
             one("LinePattern", "7"),
-            Ok(vec![("stroke", Val::Text("dash".into())), ("stroke-dash", Val::Text("DiaCraft_20_dash_20_7".into()))]),
-            "a pattern of the table is a dash of DiaCraft's own"
+            Ok(vec![("stroke", Val::Text("dash".into())), ("stroke-dash", Val::Text("RDrawCraft_20_dash_20_7".into()))]),
+            "a pattern of the table is a dash of RDrawCraft's own"
         );
         assert!(one("LinePattern", "24").is_err(), "a pattern past the table has no dash");
         assert_eq!(one("LineWeight", "0.0118"), Ok(vec![("stroke-width", Val::Length(0.0118))]));
@@ -806,7 +806,7 @@ mod tests {
         // 254 is the custom end: written as number 4's marker at the same class and weight, the cell being the caller's to carry.
         let custom = run("254", 2.0).expect("the custom end is drawn as number 4");
         assert_eq!(custom, run("4", 2.0).unwrap(), "the same marker, width and centre as number 4's");
-        assert!(custom.iter().any(|o| o.local == "marker-end" && o.val == Val::Text("DiaCraft_20_end_20_4".to_owned())), "{custom:?}");
+        assert!(custom.iter().any(|o| o.local == "marker-end" && o.val == Val::Text("RDrawCraft_20_end_20_4".to_owned())), "{custom:?}");
         assert!(custom.iter().any(|o| o.local == "marker-end-width" && o.val == Val::Text("6.54pt".to_owned())), "{custom:?}");
         // A size past 6 beside it is still refused, as for any number.
         assert!(run("254", 7.0).unwrap_err().contains("size"));

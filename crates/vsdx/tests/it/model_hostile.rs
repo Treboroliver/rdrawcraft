@@ -1,7 +1,7 @@
 //! The crafted inputs of (the plan's done criteria): what it costs the model writer to write the models that make it dear, **counted in the units its loops walk**
 //! and, behind `#[ignore]`, timed beside a yardstick; and the memory a save of large parts takes, in a child process under `ulimit -v 3000000`.
 //!
-//! **What is counted** (`diacraft_vsdx::work`, which the crate's own tests turn on): the parts the writer looked at to plan and to write them, the relationship rows it made a row of or looked at, the
+//! **What is counted** (`rdrawcraft_vsdx::work`, which the crate's own tests turn on): the parts the writer looked at to plan and to write them, the relationship rows it made a row of or looked at, the
 //! bytes of held parts it handed to the package (written from the model's own bytes), the rows of types it decided, the names it tried for a new part and the ids it tried for a new row. A count does not move
 //! with the load on the machine; each bound below is the measured figure with a little room, and a loop that walked all the parts for each part, or all the rows for each row, is far past it.
 //!
@@ -13,10 +13,10 @@ use std::process::Command;
 use std::sync::Arc;
 use std::time::Instant;
 
-use diacraft_doc::{Document, Format, Part, PartRole, Rel, Shape, ShapeList, ShapeType, VsdxHeld};
-use diacraft_opc::{Limits as OpcLimits, Package, PackageWriter};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, cell, shape};
-use diacraft_vsdx::{OriginalBytes, WriteError, WriteOptions, work, write_with};
+use rdrawcraft_doc::{Document, Format, Part, PartRole, Rel, Shape, ShapeList, ShapeType, VsdxHeld};
+use rdrawcraft_opc::{Limits as OpcLimits, Package, PackageWriter};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, cell, shape};
+use rdrawcraft_vsdx::{OriginalBytes, WriteError, WriteOptions, work, write_with};
 
 use crate::read_ok;
 
@@ -26,7 +26,7 @@ fn options() -> WriteOptions {
     WriteOptions { now: Some(NOW), content_unchanged: true, ..WriteOptions::default() }
 }
 
-fn try_write(doc: &Document) -> Result<diacraft_vsdx::Written, WriteError> {
+fn try_write(doc: &Document) -> Result<rdrawcraft_vsdx::Written, WriteError> {
     write_with(doc, None, &options())
 }
 
@@ -37,7 +37,7 @@ fn part(name: &str, bytes: &[u8], rels: Vec<Rel>) -> Arc<Part> {
         name: Arc::from(name),
         media_type: Arc::from("application/octet-stream"),
         role: PartRole::Other,
-        manifest: diacraft_doc::RawAttrs::new(),
+        manifest: rdrawcraft_doc::RawAttrs::new(),
         rels: Arc::new(rels),
         bytes: Arc::from(bytes),
     })
@@ -235,16 +235,16 @@ fn a_thousand_pages_that_name_one_part_write_one_part() {
 
 /// One picture shown by every one of `n` shapes of a page: the shape's `Foreign` data names its row, and holds the one picture.
 fn picture_page(n: usize) -> Document {
-    let media = Arc::new(diacraft_doc::Media {
+    let media = Arc::new(rdrawcraft_doc::Media {
         part: Arc::from("/visio/media/one.png"),
         content_type: Arc::from("image/png"),
         bytes: Arc::from(&[0x89u8, b'P', b'N', b'G', 1, 2][..]),
     });
-    let foreign = Arc::new(diacraft_doc::ForeignData {
-        attrs: diacraft_doc::RawAttrs::from_pairs([("ForeignType", "Bitmap"), ("CompressionType", "PNG")]),
+    let foreign = Arc::new(rdrawcraft_doc::ForeignData {
+        attrs: rdrawcraft_doc::RawAttrs::from_pairs([("ForeignType", "Bitmap"), ("CompressionType", "PNG")]),
         rel_id: Some(Arc::from("rId1")),
         picture: Some(media),
-        ..diacraft_doc::ForeignData::default()
+        ..rdrawcraft_doc::ForeignData::default()
     });
     let mut doc = Document::new_blank();
     doc.vsdx = Some(Arc::new(VsdxHeld::default()));
@@ -288,7 +288,7 @@ fn nested_groups_that_each_hold_a_slot_are_written_at_the_depth_the_reader_reads
     work::reset();
     let written = try_write(&doc).unwrap_or_else(|e| panic!("{e}"));
     eprintln!("[model] 90 nested groups with a slot each: {} parts, {} rows", work::model_parts_planned(), work::model_rows_walked());
-    let d = diacraft_vsdx::compare_content(&chain_package(90), &written.bytes, &diacraft_vsdx::Limits::default()).unwrap();
+    let d = rdrawcraft_vsdx::compare_content(&chain_package(90), &written.bytes, &rdrawcraft_vsdx::Limits::default()).unwrap();
     assert!(d.same(), "{:?}", d.shown);
     // A model nested past the depth the reader reads is refused in words, and not written.
     let mut shape = Shape::new(1);
@@ -366,7 +366,7 @@ fn timed_a_thousand_pages_beside_the_splice_save() {
     let shape = Arc::make_mut(page.shapes.get_mut(0).unwrap());
     Arc::make_mut(&mut shape.sheet)
         .cells
-        .insert(diacraft_doc::CellName::new("PinX"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("9")));
+        .insert(rdrawcraft_doc::CellName::new("PinX"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("9")));
     let yard = best_of(3, || {
         write_with(&edited, Some(&OriginalBytes { bytes: &bytes, baseline: Some(&doc) }), &options()).unwrap();
     });
@@ -376,7 +376,7 @@ fn timed_a_thousand_pages_beside_the_splice_save() {
 
 // ------------------------------------------------------------------------------------------------------ memory: a child under the limit
 
-const SCENARIO: &str = "DIACRAFT_VSDXOUT_SCENARIO";
+const SCENARIO: &str = "RDRAWCRAFT_VSDXOUT_SCENARIO";
 #[cfg(target_os = "linux")]
 const LIMIT_KIB: u64 = 3_000_000;
 
@@ -454,7 +454,7 @@ fn child() {
     let doc = match kind {
         "parts" => big_parts(a, b),
         _ => {
-            // A drawing of `a` shapes over three pages with three held parts of a mebibyte: the model of a file that came through `.diacraft`.
+            // A drawing of `a` shapes over three pages with three held parts of a mebibyte: the model of a file that came through `.rdrawcraft`.
             let bytes = diagram(a);
             let (mut doc, _) = read_ok(&bytes);
             drop(bytes);

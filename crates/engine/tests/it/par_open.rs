@@ -1,14 +1,14 @@
 //! What the threads of an open cost and buy, and that an open is the same at any count of them. **The timings are `#[ignore]`d**: run by hand, alone, in a release build, one process for each thread count (the count is the engine's, from
-//! `DIACRAFT_THREADS`, read once for a process),
-//! `PAR_FORMAT=vsdx PAR_SHAPES=12000 DIACRAFT_THREADS=4 cargo test --release -p diacraft-engine --test it -- --ignored par_open_times --nocapture --test-threads=1`.
-//! `PAR_FORMAT` is `vsdx`, `odg`, `diacraft` (the same drawing as `vsdx` saved as `.diacraft`) or `pictures` (a drawing that holds large pictures, as `.vsdx`); `PAR_SHAPES` the shapes,
+//! `RDRAWCRAFT_THREADS`, read once for a process),
+//! `PAR_FORMAT=vsdx PAR_SHAPES=12000 RDRAWCRAFT_THREADS=4 cargo test --release -p rdrawcraft-engine --test it -- --ignored par_open_times --nocapture --test-threads=1`.
+//! `PAR_FORMAT` is `vsdx`, `odg`, `rdrawcraft` (the same drawing as `vsdx` saved as `.rdrawcraft`) or `pictures` (a drawing that holds large pictures, as `.vsdx`); `PAR_SHAPES` the shapes,
 //! in `PAR_PAGES` pages (three), and `PAR_RUNS` the runs (five). It prints the least of the runs of `file.open`, the machine's load before and after, and the size of the file.
 
 use std::process::Command;
 use std::time::Instant;
 
-use diacraft_engine::Session;
-use diacraft_testkit::package::{PageSpec, Pkg, VsdxBuilder, typical_shape};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::{PageSpec, Pkg, VsdxBuilder, typical_shape};
 use serde_json::json;
 
 use crate::native_common::Dir;
@@ -76,7 +76,7 @@ fn status_kib(key: &str) -> u64 {
 fn scenario_file(dir: &Dir, format: &str, shapes: u32, pages: u32) -> String {
     let extension = match format {
         "odg" | "odg-pictures" => "odg",
-        "diacraft" | "diacraft-pictures" => "diacraft",
+        "rdrawcraft" | "rdrawcraft-pictures" => "rdrawcraft",
         _ => "vsdx",
     };
     let kept = std::env::var("PAR_KEEP").ok().map(|folder| {
@@ -90,7 +90,7 @@ fn scenario_file(dir: &Dir, format: &str, shapes: u32, pages: u32) -> String {
         "vsdx" => dir.write("a.vsdx", &vsdx_with(shapes, pages, 0, 0)),
         "pictures" => dir.write("a.vsdx", &vsdx_with(shapes / 10, pages, 8, 16 << 20)),
         "odg" => dir.write("a.odg", &odg_with(shapes as usize, pages as usize)),
-        // The same drawing with large pictures, as an `.odg` (the pictures are files of the package, kept in the model) and as a `.diacraft` (the pictures are blobs).
+        // The same drawing with large pictures, as an `.odg` (the pictures are files of the package, kept in the model) and as a `.rdrawcraft` (the pictures are blobs).
         "odg-pictures" => {
             let mut drawing = odg_build::Drawing::new();
             for page in 0..pages as usize {
@@ -108,15 +108,15 @@ fn scenario_file(dir: &Dir, format: &str, shapes: u32, pages: u32) -> String {
             }
             dir.write("a.odg", &drawing.bytes())
         }
-        "diacraft" | "diacraft-pictures" => {
-            let source = if format == "diacraft" {
+        "rdrawcraft" | "rdrawcraft-pictures" => {
+            let source = if format == "rdrawcraft" {
                 dir.write("a.vsdx", &vsdx_with(shapes, pages, 0, 0))
             } else {
                 dir.write("a.vsdx", &vsdx_with(shapes, pages, 8, 16 << 20))
             };
             let mut s = Session::new();
             s.execute("file.open", &json!({ "path": source })).unwrap_or_else(|e| panic!("open: {e}"));
-            let out = dir.path("a.diacraft");
+            let out = dir.path("a.rdrawcraft");
             s.execute("file.save_as", &json!({ "path": out })).unwrap_or_else(|e| panic!("save: {e}"));
             out
         }
@@ -155,7 +155,7 @@ fn par_open_times() {
     let least = times.iter().copied().fold(f64::INFINITY, f64::min);
     println!(
         "PAR_TIME format={format} shapes={shapes} pages={pages} threads={} best_ms={least:.0} all={:?} load_before={before:.1} load_after={:.1} bytes={size} vm_peak_mib={} rss_peak_mib={}",
-        std::env::var("DIACRAFT_THREADS").unwrap_or_else(|_| "default".to_owned()),
+        std::env::var("RDRAWCRAFT_THREADS").unwrap_or_else(|_| "default".to_owned()),
         times.iter().map(|t| t.round() as u64).collect::<Vec<_>>(),
         load(),
         status_kib("VmPeak") >> 10,
@@ -172,17 +172,17 @@ fn par_open_stages() {
     let dir = Dir::new();
     let path = scenario_file(&dir, &env("PAR_FORMAT", "vsdx"), shapes, pages);
     let bytes = std::fs::read(&path).unwrap();
-    let limits = diacraft_vsdx::Limits::default();
+    let limits = rdrawcraft_vsdx::Limits::default();
     for _ in 0..3 {
         let t = Instant::now();
-        let package = diacraft_opc::Package::read(&bytes, &limits.opc).unwrap();
+        let package = rdrawcraft_opc::Package::read(&bytes, &limits.opc).unwrap();
         let package_ms = t.elapsed().as_secs_f64() * 1000.0;
         drop(package);
         let t = Instant::now();
-        let (doc, _) = diacraft_vsdx::read(&bytes, &limits).unwrap();
+        let (doc, _) = rdrawcraft_vsdx::read(&bytes, &limits).unwrap();
         let read_ms = t.elapsed().as_secs_f64() * 1000.0;
         let t = Instant::now();
-        let held = diacraft_sheetxml::model::held_bytes(&doc);
+        let held = rdrawcraft_sheetxml::model::held_bytes(&doc);
         let held_ms = t.elapsed().as_secs_f64() * 1000.0;
         let t = Instant::now();
         drop(doc);
@@ -195,7 +195,7 @@ fn par_open_stages() {
 
 const CHILD: &str = "PAR_OPEN_CHILD";
 
-/// The child of the test below: opens the file named in `PAR_OPEN_CHILD` through the engine (`DIACRAFT_THREADS` is the count) and prints what the open said and a hash of the document it made.
+/// The child of the test below: opens the file named in `PAR_OPEN_CHILD` through the engine (`RDRAWCRAFT_THREADS` is the count) and prints what the open said and a hash of the document it made.
 #[test]
 #[ignore = "run by the test below in a process of its own"]
 fn par_open_child() {
@@ -219,7 +219,7 @@ fn opened_at(path: &str, threads: usize) -> String {
     let out = Command::new(exe)
         .args(["--exact", "par_open::par_open_child", "--ignored", "--nocapture", "--test-threads=1"])
         .env(CHILD, path)
-        .env("DIACRAFT_THREADS", threads.to_string())
+        .env("RDRAWCRAFT_THREADS", threads.to_string())
         .output()
         .expect("run the test binary");
     let text = String::from_utf8_lossy(&out.stdout).into_owned();
@@ -229,16 +229,16 @@ fn opened_at(path: &str, threads: usize) -> String {
 
 #[test]
 fn a_file_opened_by_the_engine_is_the_same_document_and_the_same_words_at_any_number_of_threads() {
-    // A drawing of each format, and a file the open refuses, opened in a process for each count of threads (`DIACRAFT_THREADS`, read once for a process): the result of `file.open` and the document
+    // A drawing of each format, and a file the open refuses, opened in a process for each count of threads (`RDRAWCRAFT_THREADS`, read once for a process): the result of `file.open` and the document
     // are the same at 1, 2, 7 and 31.
     let dir = Dir::new();
     let vsdx = dir.write("a.vsdx", &vsdx_with(600, 12, 0, 0));
     let odg = dir.write("a.odg", &odg_with(600, 6));
     let pictures = dir.write("b.vsdx", &vsdx_with(60, 6, 6, 200_000));
-    let diacraft = {
+    let rdrawcraft = {
         let mut s = Session::new();
         s.execute("file.open", &json!({ "path": pictures })).unwrap_or_else(|e| panic!("open: {e}"));
-        let out = dir.path("a.diacraft");
+        let out = dir.path("a.rdrawcraft");
         s.execute("file.save_as", &json!({ "path": out })).unwrap_or_else(|e| panic!("save: {e}"));
         out
     };
@@ -248,7 +248,7 @@ fn a_file_opened_by_the_engine_is_the_same_document_and_the_same_words_at_any_nu
         bytes[at] ^= 0xFF;
         dir.write("broken.vsdx", &bytes)
     };
-    for (what, path) in [("vsdx", &vsdx), ("odg", &odg), ("vsdx with pictures", &pictures), ("diacraft", &diacraft), ("a damaged vsdx", &broken)] {
+    for (what, path) in [("vsdx", &vsdx), ("odg", &odg), ("vsdx with pictures", &pictures), ("rdrawcraft", &rdrawcraft), ("a damaged vsdx", &broken)] {
         let one = opened_at(path, 1);
         for threads in [2, 7, 31] {
             assert_eq!(opened_at(path, threads), one, "{what} at {threads} threads");

@@ -6,11 +6,11 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellName, Connect, CustomProp, DefFamily, Definition, Document, FaceName, ForeignData, Format, Media, Page, Part, PartRole, RawAttrs,
     RawElement, RowKey, Shape, ShapeList, ShapeType, SharedVec, TextPart, Value,
 };
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 
 use super::*;
 
@@ -227,7 +227,7 @@ fn drop_section(shape: &mut Shape, name: &str) {
 
 fn set_row_cell(shape: &mut Shape, section: &str, row: RowKey, name: &str, value: &str) {
     let sheet = Arc::make_mut(&mut shape.sheet);
-    let key = diacraft_doc::SectionKey::new(section, if section == "Geometry" { Some(0) } else { None });
+    let key = rdrawcraft_doc::SectionKey::new(section, if section == "Geometry" { Some(0) } else { None });
     sheet.row_mut(&key, &row).unwrap().cells.insert(CellName::new(name), Cell::constant(Value::from_text(value)));
 }
 
@@ -236,7 +236,7 @@ fn set_text_chars(shape: &mut Shape, text: &str) {
     if let Some(TextPart::Chars(chars)) = parts.iter_mut().find(|p| matches!(p, TextPart::Chars(_))) {
         *chars = Arc::from(text);
     }
-    shape.text = Some(Arc::new(diacraft_doc::Text { parts, ..Default::default() }));
+    shape.text = Some(Arc::new(rdrawcraft_doc::Text { parts, ..Default::default() }));
 }
 
 /// The document without its parts of this role.
@@ -246,7 +246,7 @@ fn drop_parts(doc: &mut Document, role: PartRole) {
 }
 
 fn set_text_parts(shape: &mut Shape, parts: Vec<TextPart>) {
-    shape.text = Some(Arc::new(diacraft_doc::Text { parts, ..Default::default() }));
+    shape.text = Some(Arc::new(rdrawcraft_doc::Text { parts, ..Default::default() }));
 }
 
 // ----------------------------------------------------------------------------------------------------------------------------- a clean trip
@@ -314,14 +314,14 @@ fn a_value_the_file_gives_a_cell_the_drawing_held_nothing_for_is_a_difference() 
 }
 
 /// A section of `name` (with no `IX`) holding one row of `key` with the cell `cell` of `value`.
-fn section_of(name: &str, key: RowKey, cell: &str, value: &str) -> Arc<diacraft_doc::Section> {
-    let mut row = diacraft_doc::Row::default();
+fn section_of(name: &str, key: RowKey, cell: &str, value: &str) -> Arc<rdrawcraft_doc::Section> {
+    let mut row = rdrawcraft_doc::Row::default();
     match &key {
         RowKey::Ix(ix) => row.ix = Some(*ix),
         RowKey::Name(n) => row.name = Some(Arc::clone(n)),
     }
     row.cells.insert(CellName::new(cell), Cell::constant(Value::from_text(value)));
-    let mut section = diacraft_doc::Section::new(name, None);
+    let mut section = rdrawcraft_doc::Section::new(name, None);
     section.rows.push(Arc::new(row));
     Arc::new(section)
 }
@@ -332,7 +332,7 @@ fn section_of(name: &str, key: RowKey, cell: &str, value: &str) -> Arc<diacraft_
 #[test]
 fn rows_and_sections_the_file_adds_are_differences_in_their_class() {
     let before = base();
-    let add_section = |id: u32, section: Arc<diacraft_doc::Section>| {
+    let add_section = |id: u32, section: Arc<rdrawcraft_doc::Section>| {
         let before = &before;
         damaged(before, move |doc| Arc::make_mut(&mut shape_mut(doc, id).sheet).sections.push(section))
     };
@@ -345,7 +345,7 @@ fn rows_and_sections_the_file_adds_are_differences_in_their_class() {
     let after = damaged(&before, |doc| {
         let sheet = Arc::make_mut(&mut shape_mut(doc, 1).sheet);
         let section = sheet.sections.iter_mut().find(|s| s.name.as_str() == "Hyperlink").unwrap();
-        let mut row = diacraft_doc::Row { name: Some(Arc::from("Link2")), ..Default::default() };
+        let mut row = rdrawcraft_doc::Row { name: Some(Arc::from("Link2")), ..Default::default() };
         row.cells.insert(CellName::new("Address"), Cell::constant(Value::from_text("http://other/")));
         Arc::make_mut(section).rows.push(Arc::new(row));
     });
@@ -391,7 +391,7 @@ fn a_route_the_file_writes_on_a_connector_is_the_route_the_drawing_draws_it_in()
     assert_eq!(said(&before, &damaged(&before, |doc| set_cell_anywhere(shape_mut(doc, 1), "ExtraCell", "5"))).0, vec![(Class::ShapeAttributes, 1)]);
 }
 
-/// **A cell a style gives through `THEMEVAL()` has no value of its own to differ from** (issue 10 of the demo video: a drawing made in DiaCraft, saved as an `.odg`, was told "6 line ends
+/// **A cell a style gives through `THEMEVAL()` has no value of its own to differ from** (issue 10 of the demo video: a drawing made in RDrawCraft, saved as an `.odg`, was told "6 line ends
 /// differ" and "13 items differ"): the engine's `Theme` style holds `THEMEVAL()` in the cells a theme gives (a line end's size, a connector's rounding) with the placeholder `Themed` as their value, and a
 /// file writes the value the cell draws with, as a number. The placeholder is no number, so what the file writes is the same content, as values; the same cells holding real values are judged as before.
 #[test]
@@ -564,7 +564,7 @@ fn an_object_that_is_not_an_object_in_the_file_is_an_object() {
     assert_eq!(
         classes(|doc| {
             drop_parts(doc, PartRole::Embedding);
-            doc.parts.push(part("/diacraft/blob1.bin", PartRole::Other, b"object bytes"));
+            doc.parts.push(part("/rdrawcraft/blob1.bin", PartRole::Other, b"object bytes"));
         }),
         vec![(Class::Objects, 1)]
     );
@@ -628,7 +628,7 @@ fn a_face_that_is_its_name_alone_is_looked_for_only_where_a_cell_names_it() {
             "a style sheet",
             Box::new(|doc: &mut Document| {
                 let style = Arc::make_mut(doc.styles.get_mut(1).unwrap());
-                let key = diacraft_doc::SectionKey::new("Character", None);
+                let key = rdrawcraft_doc::SectionKey::new("Character", None);
                 let row = Arc::make_mut(&mut style.sheet).row_mut(&key, &RowKey::Ix(0)).unwrap();
                 row.cells.insert(CellName::new("Font"), Cell::constant(Value::from_text("Mono")));
             }),
@@ -809,7 +809,7 @@ fn the_same_content_in_the_forms_a_format_holds_is_named_once_and_never_counted(
             "a formula form",
             Box::new(|doc| {
                 let sheet = Arc::make_mut(&mut shape_mut(doc, 1).sheet);
-                let key = diacraft_doc::SectionKey::new("Geometry", Some(0));
+                let key = rdrawcraft_doc::SectionKey::new("Geometry", Some(0));
                 sheet
                     .row_mut(&key, &RowKey::Ix(2))
                     .unwrap()
@@ -817,7 +817,7 @@ fn the_same_content_in_the_forms_a_format_holds_is_named_once_and_never_counted(
                     .insert(CellName::new("X"), Cell::with_formula("Width", Some(Value::from_text("2"))));
             }),
         ),
-        ("a style link", Box::new(|doc| Arc::make_mut(&mut shape_mut(doc, 1).sheet).links = diacraft_doc::Links::default())),
+        ("a style link", Box::new(|doc| Arc::make_mut(&mut shape_mut(doc, 1).sheet).links = rdrawcraft_doc::Links::default())),
     ];
     for (what, damage) in forms {
         let after = damaged(&before, |doc| damage(doc));
@@ -854,7 +854,7 @@ fn the_outcome_is_the_field_a_program_reads_and_the_words_a_person_reads() {
     let before = base();
     let after = damaged(&before, |doc| {
         drop(page_mut(doc, 0).shapes.remove(2));
-        Arc::make_mut(&mut shape_mut(doc, 1).sheet).links = diacraft_doc::Links::default();
+        Arc::make_mut(&mut shape_mut(doc, 1).sheet).links = rdrawcraft_doc::Links::default();
         set_cell(shape_mut(doc, 6), "PinX", "9");
     });
     let outcome = compare(&before, &after, false);
@@ -871,7 +871,7 @@ fn the_outcome_is_the_field_a_program_reads_and_the_words_a_person_reads() {
     assert_eq!(Outcome::from_json(&json), Some(outcome.clone()), "the field reads back as the outcome");
     let said = words(&outcome);
     assert_eq!(said.len(), 4, "{said:?}");
-    assert!(said[0].starts_with("DiaCraft read the file back and compared it with the drawing, and the file differs in 2 ways."), "{}", said[0]);
+    assert!(said[0].starts_with("RDrawCraft read the file back and compared it with the drawing, and the file differs in 2 ways."), "{}", said[0]);
     assert_eq!(said[1], "shapes: 1 shape is missing, added or of another kind");
     assert_eq!(said[2], "geometry: 1 shape differs in position, size or outline");
     assert!(said[3].starts_with("Written as values the file format holds:"), "{}", said[3]);
@@ -880,7 +880,7 @@ fn the_outcome_is_the_field_a_program_reads_and_the_words_a_person_reads() {
 #[test]
 fn a_check_that_cannot_finish_says_so_with_the_reason() {
     let outcome = Outcome::Unchecked("the file does not read back (zip_bad)".to_owned());
-    assert_eq!(words(&outcome), vec!["The file was written; DiaCraft could not check it: the file does not read back (zip_bad)".to_owned()]);
+    assert_eq!(words(&outcome), vec!["The file was written; RDrawCraft could not check it: the file does not read back (zip_bad)".to_owned()]);
     let json = outcome.to_json();
     assert_eq!((json["done"].as_bool(), json["reason"].as_str()), (Some(false), Some("the file does not read back (zip_bad)")));
     assert_eq!(Outcome::from_json(&json), Some(outcome));
@@ -1056,7 +1056,7 @@ fn a_hundred_thousand_custom_properties_are_matched_in_linear_steps() {
 /// **Finding 3, the themes.** Themes are matched by their bytes in a set.
 #[test]
 fn themes_are_matched_by_their_bytes_in_one_pass() {
-    let theme = |at: usize| diacraft_doc::Theme {
+    let theme = |at: usize| rdrawcraft_doc::Theme {
         part: Arc::from(format!("/t{at}.xml")),
         bytes: Arc::from(at.to_le_bytes().as_slice()),
         ..Default::default()
@@ -1241,7 +1241,7 @@ fn colour_cells_that_name_colours_by_index(colours: usize, shapes: usize) -> (Do
         let mut doc = DocBuilder::new().page(1, page).build();
         doc.colors = Arc::new(
             (0..colours)
-                .map(|at| diacraft_doc::ColorEntry { ix: u32::try_from(24 + at).unwrap(), rgb: Arc::from(format!("#{:06x}", at + 1)) })
+                .map(|at| rdrawcraft_doc::ColorEntry { ix: u32::try_from(24 + at).unwrap(), rgb: Arc::from(format!("#{:06x}", at + 1)) })
                 .collect(),
         );
         doc
@@ -1311,8 +1311,8 @@ fn the_largest_tables_the_readers_allow_are_compared_in_seconds() {
 #[test]
 fn nodes_matched_one_by_one_are_charged_over_all_the_shapes_and_the_budget_stops_them() {
     let nodes = |order: &mut dyn Iterator<Item = usize>| {
-        diacraft_doc::Passthrough::from_nodes(
-            order.map(|at| diacraft_doc::Placed { after: 0, node: diacraft_doc::RawNode::Text(Arc::from(format!("node {at}"))) }).collect(),
+        rdrawcraft_doc::Passthrough::from_nodes(
+            order.map(|at| rdrawcraft_doc::Placed { after: 0, node: rdrawcraft_doc::RawNode::Text(Arc::from(format!("node {at}"))) }).collect(),
         )
     };
     let (mut before, mut after) = (PageBuilder::new().name("P"), PageBuilder::new().name("P"));
@@ -1541,7 +1541,7 @@ fn stamped(shapes: usize, cells: u32) -> (Document, Document) {
     }
     let before = DocBuilder::new().page(1, PageBuilder::new().name("P").shape(shape)).build();
     let one = Arc::clone(before.pages.get(0).unwrap().shapes.get(0).unwrap());
-    let bare = Arc::new(Shape { sheet: Arc::new(diacraft_doc::Sheet::default()), ..Shape::clone(&one) });
+    let bare = Arc::new(Shape { sheet: Arc::new(rdrawcraft_doc::Sheet::default()), ..Shape::clone(&one) });
     let page_of = |shape: &Arc<Shape>| {
         let mut doc = before.clone();
         let page = page_mut(&mut doc, 0);
@@ -1582,12 +1582,12 @@ fn a_large_drawing_is_compared_within_a_budget_that_follows_its_size() {
 #[test]
 fn a_picture_or_a_mark_a_text_holds_where_it_stands_is_told_when_it_is_not_in_the_file() {
     let image = RawElement { name: Arc::from("draw:image"), attrs: RawAttrs::from_pairs([("xlink:href", "Pictures/a.png")]), children: Vec::new() };
-    let frame = diacraft_doc::RawNode::Element(RawElement {
+    let frame = rdrawcraft_doc::RawNode::Element(RawElement {
         name: Arc::from("draw:frame"),
         attrs: RawAttrs::new(),
-        children: vec![diacraft_doc::RawNode::Element(image)],
+        children: vec![rdrawcraft_doc::RawNode::Element(image)],
     });
-    let mark = diacraft_doc::RawNode::Element(RawElement {
+    let mark = rdrawcraft_doc::RawNode::Element(RawElement {
         name: Arc::from("text:bookmark"),
         attrs: RawAttrs::from_pairs([("text:name", "b")]),
         children: Vec::new(),
@@ -1607,13 +1607,13 @@ fn a_picture_or_a_mark_a_text_holds_where_it_stands_is_told_when_it_is_not_in_th
 }
 
 /// A tree of kept markup `depth` elements deep, each holding `wide` leaves beside the next level, the deepest leaf's text `last`: about `depth * (wide + 1)` nodes.
-fn kept_tree(depth: usize, wide: usize, last: &str) -> diacraft_doc::RawNode {
-    let leaf = |text: &str| diacraft_doc::RawNode::Text(Arc::from(text));
-    let mut node = diacraft_doc::RawNode::Element(RawElement { name: Arc::from("draw:frame"), attrs: RawAttrs::new(), children: vec![leaf(last)] });
+fn kept_tree(depth: usize, wide: usize, last: &str) -> rdrawcraft_doc::RawNode {
+    let leaf = |text: &str| rdrawcraft_doc::RawNode::Text(Arc::from(text));
+    let mut node = rdrawcraft_doc::RawNode::Element(RawElement { name: Arc::from("draw:frame"), attrs: RawAttrs::new(), children: vec![leaf(last)] });
     for _ in 0..depth {
-        let mut children: Vec<diacraft_doc::RawNode> = (0..wide).map(|_| leaf("x")).collect();
+        let mut children: Vec<rdrawcraft_doc::RawNode> = (0..wide).map(|_| leaf("x")).collect();
         children.push(node);
-        node = diacraft_doc::RawNode::Element(RawElement { name: Arc::from("draw:g"), attrs: RawAttrs::new(), children });
+        node = rdrawcraft_doc::RawNode::Element(RawElement { name: Arc::from("draw:g"), attrs: RawAttrs::new(), children });
     }
     node
 }
@@ -1649,17 +1649,17 @@ fn marks_that_differ_in_a_large_comment_or_instruction_are_charged_by_their_byte
         text.push(last);
         Arc::from(text)
     };
-    let mark_with = |node: diacraft_doc::RawNode| {
-        diacraft_doc::RawNode::Element(RawElement { name: Arc::from("text:bookmark"), attrs: RawAttrs::new(), children: vec![node] })
+    let mark_with = |node: rdrawcraft_doc::RawNode| {
+        rdrawcraft_doc::RawNode::Element(RawElement { name: Arc::from("text:bookmark"), attrs: RawAttrs::new(), children: vec![node] })
     };
-    type Make = Box<dyn Fn(Arc<str>) -> diacraft_doc::RawNode>;
+    type Make = Box<dyn Fn(Arc<str>) -> rdrawcraft_doc::RawNode>;
     let kinds: [(&str, Make); 2] = [
-        ("comment", Box::new(diacraft_doc::RawNode::Comment)),
-        ("instruction", Box::new(|data: Arc<str>| diacraft_doc::RawNode::Pi { target: Arc::from("t"), data })),
+        ("comment", Box::new(rdrawcraft_doc::RawNode::Comment)),
+        ("instruction", Box::new(|data: Arc<str>| rdrawcraft_doc::RawNode::Pi { target: Arc::from("t"), data })),
     ];
     for (kind, make) in kinds {
         let (one, other) = (mark_with(make(long('a'))), mark_with(make(long('b'))));
-        let text_of = |mark: &diacraft_doc::RawNode| (0..MARKS).map(|_| TextPart::OdfRaw(Box::new(mark.clone()))).collect::<Vec<_>>();
+        let text_of = |mark: &rdrawcraft_doc::RawNode| (0..MARKS).map(|_| TextPart::OdfRaw(Box::new(mark.clone()))).collect::<Vec<_>>();
         let before = damaged(&base(), |doc| set_text_parts(shape_mut(doc, 3), text_of(&one)));
         let after = damaged(&base(), |doc| set_text_parts(shape_mut(doc, 3), text_of(&other)));
         let (done, steps, counted) = run_within(&before, &after, u64::MAX);
@@ -1682,7 +1682,7 @@ fn commented() -> Document {
     let mut doc = base();
     let ada = doc.comments.author_for("Ada", "AL").unwrap();
     let bob = doc.comments.author_for("Bob", "BO").unwrap();
-    let new = |parent, page, shape, author, text: &str, date: &str| diacraft_doc::NewComment {
+    let new = |parent, page, shape, author, text: &str, date: &str| rdrawcraft_doc::NewComment {
         parent,
         page,
         shape,
@@ -1697,14 +1697,14 @@ fn commented() -> Document {
 }
 
 /// The comments of a drawing changed by `edit`, made again through the door a file enters by.
-fn with_comments(doc: &mut Document, edit: impl FnOnce(&mut Vec<diacraft_doc::Comment>, &mut Vec<diacraft_doc::CommentAuthor>)) {
-    let mut list: Vec<diacraft_doc::Comment> = doc.comments.iter().map(|c| (**c).clone()).collect();
-    let mut authors: Vec<diacraft_doc::CommentAuthor> = doc.comments.authors().map(|a| (**a).clone()).collect();
+fn with_comments(doc: &mut Document, edit: impl FnOnce(&mut Vec<rdrawcraft_doc::Comment>, &mut Vec<rdrawcraft_doc::CommentAuthor>)) {
+    let mut list: Vec<rdrawcraft_doc::Comment> = doc.comments.iter().map(|c| (**c).clone()).collect();
+    let mut authors: Vec<rdrawcraft_doc::CommentAuthor> = doc.comments.authors().map(|a| (**a).clone()).collect();
     edit(&mut list, &mut authors);
-    doc.comments = diacraft_doc::Comments::from_parts(doc.comments.show_tags, RawAttrs::new(), authors, list).unwrap();
+    doc.comments = rdrawcraft_doc::Comments::from_parts(doc.comments.show_tags, RawAttrs::new(), authors, list).unwrap();
 }
 
-fn comment_classes(damage: impl FnOnce(&mut Vec<diacraft_doc::Comment>, &mut Vec<diacraft_doc::CommentAuthor>)) -> Vec<(Class, u64)> {
+fn comment_classes(damage: impl FnOnce(&mut Vec<rdrawcraft_doc::Comment>, &mut Vec<rdrawcraft_doc::CommentAuthor>)) -> Vec<(Class, u64)> {
     let before = commented();
     let mut after = before.clone();
     with_comments(&mut after, damage);
@@ -1727,7 +1727,7 @@ fn comments_that_come_back_as_they_were_are_no_difference() {
 
 #[test]
 fn each_part_of_a_comment_that_does_not_come_back_is_told_in_the_class_comments() {
-    let one = |what: &str, damage: &dyn Fn(&mut Vec<diacraft_doc::Comment>, &mut Vec<diacraft_doc::CommentAuthor>)| {
+    let one = |what: &str, damage: &dyn Fn(&mut Vec<rdrawcraft_doc::Comment>, &mut Vec<rdrawcraft_doc::CommentAuthor>)| {
         let found = comment_classes(|l, a| damage(l, a));
         assert_eq!(found, vec![(Class::Comments, 1)], "{what}");
     };
@@ -1798,7 +1798,7 @@ fn the_comparison_of_comments_is_charged_in_steps_and_stops_when_they_are_gone()
     let ada = many.comments.author_for("Ada", "AL").unwrap();
     for k in 0..10_000 {
         many.comments
-            .add(diacraft_doc::NewComment { parent: None, page: 1, shape: Some(1 + k % 6), author: ada, text: Arc::from("x"), date: Arc::from("d") })
+            .add(rdrawcraft_doc::NewComment { parent: None, page: 1, shape: Some(1 + k % 6), author: ada, text: Arc::from("x"), date: Arc::from("d") })
             .unwrap();
     }
     let same = many.clone();
@@ -1813,13 +1813,13 @@ fn the_comparison_of_comments_is_charged_in_steps_and_stops_when_they_are_gone()
 // ---------------------------------------------------------------------------------------------------------------- the runs of a paragraph
 
 /// A plain `text:span` of the characters `from` to `to`, naming the style `T1`.
-fn plain_run(from: u32, to: u32) -> diacraft_doc::OdfRun {
-    diacraft_doc::OdfRun { from, to, style: diacraft_doc::OdfTextStyle { name: Some(Arc::from("T1")), ..Default::default() }, element: None }
+fn plain_run(from: u32, to: u32) -> rdrawcraft_doc::OdfRun {
+    rdrawcraft_doc::OdfRun { from, to, style: rdrawcraft_doc::OdfTextStyle { name: Some(Arc::from("T1")), ..Default::default() }, element: None }
 }
 
 /// A hyperlink round the characters `from` to `to`.
-fn link_run(from: u32, to: u32) -> diacraft_doc::OdfRun {
-    diacraft_doc::OdfRun {
+fn link_run(from: u32, to: u32) -> rdrawcraft_doc::OdfRun {
+    rdrawcraft_doc::OdfRun {
         from,
         to,
         style: Default::default(),
@@ -1828,27 +1828,27 @@ fn link_run(from: u32, to: u32) -> diacraft_doc::OdfRun {
 }
 
 /// A plain span of the characters `from` to `to` that holds the value `value` of a style no cell says.
-fn held_run(from: u32, to: u32, value: &str) -> diacraft_doc::OdfRun {
-    let held = diacraft_doc::HeldStyleValue {
-        group: diacraft_doc::TextGroup::Style,
+fn held_run(from: u32, to: u32, value: &str) -> rdrawcraft_doc::OdfRun {
+    let held = rdrawcraft_doc::HeldStyleValue {
+        group: rdrawcraft_doc::TextGroup::Style,
         stamp: None,
         attrs: RawAttrs::from_pairs([("fo:font-weight", value)]),
-        kept: diacraft_doc::Passthrough::new(),
+        kept: rdrawcraft_doc::Passthrough::new(),
     };
-    diacraft_doc::OdfRun { style: diacraft_doc::OdfTextStyle { held: vec![held], ..Default::default() }, ..plain_run(from, to) }
+    rdrawcraft_doc::OdfRun { style: rdrawcraft_doc::OdfTextStyle { held: vec![held], ..Default::default() }, ..plain_run(from, to) }
 }
 
 /// The base drawing with `runs` as the runs of the one paragraph the file held for the text of shape 3.
-fn with_runs(runs: Vec<diacraft_doc::OdfRun>) -> Document {
+fn with_runs(runs: Vec<rdrawcraft_doc::OdfRun>) -> Document {
     let mut doc = base();
     let shape = shape_mut(&mut doc, 3);
     let mut text = (**shape.text.as_ref().unwrap()).clone();
-    text.ext.make_mut().odf.paragraphs = vec![diacraft_doc::OdfParagraph { runs, ..Default::default() }];
+    text.ext.make_mut().odf.paragraphs = vec![rdrawcraft_doc::OdfParagraph { runs, ..Default::default() }];
     shape.text = Some(Arc::new(text));
     doc
 }
 
-fn runs_said(before: Vec<diacraft_doc::OdfRun>, after: Vec<diacraft_doc::OdfRun>) -> Vec<(Class, u64)> {
+fn runs_said(before: Vec<rdrawcraft_doc::OdfRun>, after: Vec<rdrawcraft_doc::OdfRun>) -> Vec<(Class, u64)> {
     said(&with_runs(before), &with_runs(after)).0
 }
 
@@ -1908,16 +1908,16 @@ fn the_comparison_of_a_paragraphs_runs_is_charged_in_steps() {
 }
 
 /// A plain span of the characters `from` to `to` that holds `n` values of a style no cell says, each with an attribute of its own named by `tag` (a value of one side matches none of the other's).
-fn run_with_many_values(from: u32, to: u32, n: usize, tag: &str) -> diacraft_doc::OdfRun {
+fn run_with_many_values(from: u32, to: u32, n: usize, tag: &str) -> rdrawcraft_doc::OdfRun {
     let held = (0..n)
-        .map(|k| diacraft_doc::HeldStyleValue {
-            group: diacraft_doc::TextGroup::Style,
+        .map(|k| rdrawcraft_doc::HeldStyleValue {
+            group: rdrawcraft_doc::TextGroup::Style,
             stamp: None,
             attrs: RawAttrs::from_pairs([("fo:font-weight", format!("{tag}{k}").as_str())]),
-            kept: diacraft_doc::Passthrough::new(),
+            kept: rdrawcraft_doc::Passthrough::new(),
         })
         .collect();
-    diacraft_doc::OdfRun { style: diacraft_doc::OdfTextStyle { held, ..Default::default() }, ..plain_run(from, to) }
+    rdrawcraft_doc::OdfRun { style: rdrawcraft_doc::OdfTextStyle { held, ..Default::default() }, ..plain_run(from, to) }
 }
 
 /// **The comparison of the held values of a paragraph's runs is charged before it is made** (the security scan's finding on the first commit): each stretch compared every value the

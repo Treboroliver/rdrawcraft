@@ -5,8 +5,8 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use diacraft_ui_egui::canvas::picture::REST_AFTER;
-use diacraft_ui_egui::render_worker::bundled_drawer;
+use rdrawcraft_ui_egui::canvas::picture::REST_AFTER;
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
 use serde_json::json;
 
 use crate::editing::edit_window;
@@ -22,7 +22,7 @@ fn rough(w: &Window) -> bool {
 }
 
 /// Opens `path` as the window does and steps until it is in place.
-fn open_file(w: &mut Window, tx: &std::sync::mpsc::Sender<diacraft_ui_egui::ControlRequest>, path: &Path) {
+fn open_file(w: &mut Window, tx: &std::sync::mpsc::Sender<rdrawcraft_ui_egui::ControlRequest>, path: &Path) {
     let answer = send(tx, "engine.execute", json!({"command": "file.open", "params": {"path": path.to_str().unwrap()}}));
     for _ in 0..4_000 {
         w.step();

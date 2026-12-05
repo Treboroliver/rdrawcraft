@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Connects, Value};
-use diacraft_odg::{Limits, OriginalPackage, SaveNote, WriteError, WriteOptions, read, write_with};
+use rdrawcraft_doc::{Cell, CellName, Connects, Value};
+use rdrawcraft_odg::{Limits, OriginalPackage, SaveNote, WriteError, WriteOptions, read, write_with};
 
 use crate::build::{DRAWING, write};
 use crate::drawing::{Drawing, NS, close, cm};
@@ -191,7 +191,7 @@ fn a_page_with_shapes_that_lack_z_index_keeps_its_order_after_a_delete_and_a_reo
         r#"<draw:rect draw:name="c" draw:z-index="5" svg:width="1cm" svg:height="1cm"/>"#
     );
     let o = open(&Drawing::a4().page(body));
-    let names = |d: &diacraft_doc::Document| -> Vec<String> {
+    let names = |d: &rdrawcraft_doc::Document| -> Vec<String> {
         d.pages.get(0).unwrap().shapes.iter().map(|s| s.name.as_deref().unwrap().to_owned()).collect()
     };
     assert_eq!(names(&o.doc), ["a", "b", "c"]);
@@ -213,7 +213,7 @@ pub fn connector_drawing() -> Drawing {
 
 #[test]
 fn a_connector_keeps_its_path_in_a_save_that_does_not_reroute_it() {
-    // Every connector read is marked as a route DiaCraft may route again, and an edit of another shape leaves its `svg:d` as the file has it.
+    // Every connector read is marked as a route RDrawCraft may route again, and an edit of another shape leaves its `svg:d` as the file has it.
     let d = Drawing::a4().page(&format!("{CONNECTOR_BODY}{}", rect("other", 12.0, 12.0, 1.0, 1.0)));
     let mut o = open(&d);
     move_by(&mut o.doc, 0, 3, 1.0, 0.0);
@@ -226,7 +226,7 @@ fn a_connector_keeps_its_path_in_a_save_that_does_not_reroute_it() {
 }
 
 /// Edits the `X` of the `LineTo` row of a connector's route.
-pub fn set_route_end(connector: &mut diacraft_doc::Shape, x: f64) {
+pub fn set_route_end(connector: &mut rdrawcraft_doc::Shape, x: f64) {
     let sheet = Arc::make_mut(&mut connector.sheet);
     let section = sheet.sections.iter_mut().find(|s| s.name.as_str() == "Geometry" && s.ix == Some(0)).unwrap();
     let section = Arc::make_mut(section);
@@ -268,7 +268,7 @@ fn a_connector_whose_shape_was_deleted_loses_that_end_s_glue() {
         let sheet = Arc::make_mut(&mut c.sheet);
         for name in ["BeginX", "BeginY"] {
             let cell = sheet.cells.get_mut(name).unwrap();
-            cell.formula = diacraft_doc::FormulaSlot::Absent;
+            cell.formula = rdrawcraft_doc::FormulaSlot::Absent;
         }
     }
     let saved = real(&o.doc, &o.bytes, &o.index).unwrap();
@@ -283,7 +283,7 @@ fn a_connector_whose_shape_was_deleted_loses_that_end_s_glue() {
     // A glue made anew is written: the free end glued to the whole of A names A and no glue point, and the file reads back with it.
     let mut o = open(&connector_drawing());
     let page = Arc::make_mut(o.doc.pages.get_mut(0).unwrap());
-    page.connects.push(diacraft_doc::Connect {
+    page.connects.push(rdrawcraft_doc::Connect {
         from_sheet: 2,
         from_cell: Some(Arc::from("EndX")),
         from_part: Some(12),
@@ -373,7 +373,7 @@ fn the_thumbnail_is_written_on_an_edited_save_and_kept_otherwise() {
     assert_eq!(part_bytes(&real(&o.doc, &o.bytes, &o.index).unwrap().bytes, "Thumbnails/thumbnail.png"), [0x89, b'P', b'N', b'G', 9, 9]);
     move_by(&mut o.doc, 0, 1, 1.0, 0.0);
     let saved = real(&o.doc, &o.bytes, &o.index).unwrap();
-    assert_eq!(diacraft_odg::package::Package::read(&saved.bytes, &Limits::default()).unwrap().part("Thumbnails/thumbnail.png"), Some(&PNG[..]));
+    assert_eq!(rdrawcraft_odg::package::Package::read(&saved.bytes, &Limits::default()).unwrap().part("Thumbnails/thumbnail.png"), Some(&PNG[..]));
     assert_eq!(compare(&o.bytes, &saved.bytes).bytes_only, ["Thumbnails/thumbnail.png"]);
     // Passed none, an edited save keeps the old one.
     let kept = write_with(&o.doc, Some(&OriginalPackage { bytes: &o.bytes, index: &o.index }), &WriteOptions::default()).unwrap();
@@ -447,11 +447,11 @@ fn an_edited_save_writes_mimetype_as_the_standard_asks() {
     let manifest = crate::build::manifest(DRAWING, &[("content.xml", "text/xml"), ("styles.xml", "text/xml")]);
     entries.push(("META-INF/manifest.xml".to_owned(), manifest.into_bytes()));
     let bytes = {
-        let mut w = diacraft_container::zip::ArchiveWriter::new();
-        w.add("content.xml", &entries[0].1, diacraft_container::zip::Method::Deflated).unwrap();
-        w.add("mimetype", DRAWING.as_bytes(), diacraft_container::zip::Method::Stored).unwrap();
-        w.add("styles.xml", &entries[1].1, diacraft_container::zip::Method::Deflated).unwrap();
-        w.add("META-INF/manifest.xml", &entries[2].1, diacraft_container::zip::Method::Deflated).unwrap();
+        let mut w = rdrawcraft_container::zip::ArchiveWriter::new();
+        w.add("content.xml", &entries[0].1, rdrawcraft_container::zip::Method::Deflated).unwrap();
+        w.add("mimetype", DRAWING.as_bytes(), rdrawcraft_container::zip::Method::Stored).unwrap();
+        w.add("styles.xml", &entries[1].1, rdrawcraft_container::zip::Method::Deflated).unwrap();
+        w.add("META-INF/manifest.xml", &entries[2].1, rdrawcraft_container::zip::Method::Deflated).unwrap();
         w.finish().unwrap()
     };
     let mut o = open_bytes(bytes);
@@ -461,14 +461,14 @@ fn an_edited_save_writes_mimetype_as_the_standard_asks() {
     let saved = real(&o.doc, &o.bytes, &o.index).unwrap();
     assert_eq!(&saved.bytes[30..38], b"mimetype");
     assert_eq!(&saved.bytes[38..38 + DRAWING.len()], DRAWING.as_bytes());
-    assert!(diacraft_odg::package::Package::read(&saved.bytes, &Limits::default()).unwrap().mimetype_regular());
-    assert_eq!(diacraft_odg::sniff(&saved.bytes), Some(diacraft_odg::Variant::Drawing));
+    assert!(rdrawcraft_odg::package::Package::read(&saved.bytes, &Limits::default()).unwrap().mimetype_regular());
+    assert_eq!(rdrawcraft_odg::sniff(&saved.bytes), Some(rdrawcraft_odg::Variant::Drawing));
 }
 
 #[test]
 fn what_the_writer_does_not_write_yet_is_refused_and_nothing_is_written() {
     let base = open(&drawing_of(2));
-    let refused = |doc: &diacraft_doc::Document, words: &str| match real(doc, &base.bytes, &base.index) {
+    let refused = |doc: &rdrawcraft_doc::Document, words: &str| match real(doc, &base.bytes, &base.index) {
         Err(WriteError::Unsupported(what)) => assert!(what.contains(words), "{what}"),
         other => panic!("expected a refusal of {words}: {other:?}"),
     };
@@ -481,8 +481,8 @@ fn what_the_writer_does_not_write_yet_is_refused_and_nothing_is_written() {
     assert!(back.doc.pages.get(0).unwrap().shapes.get(0).unwrap().sheet.cell("Comment").is_some());
     let mut doc = base.doc.clone();
     // A text with a tab stop marker is not written (a paragraph added is, `write_runs.rs`).
-    shape_mut(&mut doc, 0, 1).text = Some(Arc::new(diacraft_doc::Text {
-        parts: vec![diacraft_doc::TextPart::Tp(0), diacraft_doc::TextPart::Chars(Arc::from("new"))],
+    shape_mut(&mut doc, 0, 1).text = Some(Arc::new(rdrawcraft_doc::Text {
+        parts: vec![rdrawcraft_doc::TextPart::Tp(0), rdrawcraft_doc::TextPart::Chars(Arc::from("new"))],
         ..Default::default()
     }));
     refused(&doc, "tab stop");
@@ -497,7 +497,7 @@ fn what_the_writer_does_not_write_yet_is_refused_and_nothing_is_written() {
     }
     refused(&doc, "flip");
     let mut doc = base.doc.clone();
-    Arc::make_mut(doc.pages.get_mut(0).unwrap()).shapes.push(Arc::new(diacraft_doc::Shape::new(99)));
+    Arc::make_mut(doc.pages.get_mut(0).unwrap()).shapes.push(Arc::new(rdrawcraft_doc::Shape::new(99)));
     // A new shape with an empty sheet is written: what the reader would rebuild of it that the model lacks is said gone, and it reads back empty.
     let saved = real(&doc, &base.bytes, &base.index).unwrap_or_else(|e| panic!("a new shape with an empty sheet: {e}"));
     assert!(saved.edited);
@@ -514,7 +514,7 @@ fn what_the_writer_does_not_write_yet_is_refused_and_nothing_is_written() {
     refused(&doc, "document");
     // A drawing of no page is no drawing: the words say a drawing keeps one.
     let mut doc = base.doc.clone();
-    doc.pages = diacraft_doc::SharedVec::new();
+    doc.pages = rdrawcraft_doc::SharedVec::new();
     refused(&doc, "no page");
 }
 
@@ -526,7 +526,7 @@ fn an_original_that_is_not_the_file_the_model_came_from_is_refused_or_written_as
     let a = open(&Drawing::a4().page(&(1..=3).map(|k| custom(&format!("a{k}"), &format!("{k}cm"))).collect::<String>()));
     let b = open(&drawing_of(5).page(&custom("only", "1cm")));
     // The model of one file, the bytes and the index of another.
-    let against = |doc: &diacraft_doc::Document, o: &crate::write_core::Open| real(doc, &o.bytes, &o.index);
+    let against = |doc: &rdrawcraft_doc::Document, o: &crate::write_core::Open| real(doc, &o.bytes, &o.index);
     for (doc, o) in [(&a.doc, &b), (&b.doc, &a)] {
         if let Ok(saved) = against(doc, o) {
             assert_eq!(open_bytes(saved.bytes).doc.pages.len(), doc.pages.len(), "a save is the model's pages");
@@ -535,7 +535,7 @@ fn an_original_that_is_not_the_file_the_model_came_from_is_refused_or_written_as
     // The right file and the index of another.
     assert!(real(&a.doc, &a.bytes, &b.index).is_err());
     // No index for the pages at all.
-    assert!(matches!(real(&a.doc, &a.bytes, &diacraft_odg::ShapeIndex::default()), Err(WriteError::Mismatch(_) | WriteError::Unsupported(_))));
+    assert!(matches!(real(&a.doc, &a.bytes, &rdrawcraft_odg::ShapeIndex::default()), Err(WriteError::Mismatch(_) | WriteError::Unsupported(_))));
     // Bytes that are no package; a package that is not a drawing.
     assert!(matches!(real(&a.doc, b"not a zip", &a.index), Err(WriteError::Original(_))));
     // A drawing that was never saved has no original, and is written from the model (`model_write.rs`).
@@ -553,7 +553,7 @@ fn an_index_that_does_not_hold_the_files_pages_is_refused_whichever_of_the_three
     let (one, two, three) = (pages(1), pages(2), pages(3));
     // The index is of the file or it is nothing: one that holds other pages than the file has is refused, whatever the model holds, from the page counts and before the
     // file is read for more (what it would read is held to the index's cost, and an index that disagrees is not to be trusted for one).
-    let mismatch = |saved: Result<diacraft_odg::Written, WriteError>, what: &str| match saved {
+    let mismatch = |saved: Result<rdrawcraft_odg::Written, WriteError>, what: &str| match saved {
         Err(e @ WriteError::Mismatch(_)) => assert_eq!(e.class(), "write_mismatch", "{what}"),
         other => panic!("{what}: {other:?}"),
     };
@@ -565,7 +565,7 @@ fn an_index_that_does_not_hold_the_files_pages_is_refused_whichever_of_the_three
     // file's two with the second taken away, the model of three the file's two with one added.
     assert!(real(&one.doc, &two.bytes, &two.index).is_ok_and(|w| w.index.pages() == 1), "a page taken away");
     let mut added = two.doc.clone();
-    let mut page = diacraft_doc::Page::new(2, "Page-3");
+    let mut page = rdrawcraft_doc::Page::new(2, "Page-3");
     page.sheet = Arc::clone(&added.pages.get(0).unwrap().sheet);
     added.pages.push(Arc::new(page));
     assert!(real(&added, &two.bytes, &two.index).is_ok_and(|w| w.index.pages() == 3), "a page added");
@@ -710,7 +710,7 @@ fn a_shape_whose_own_attributes_read_alike_is_saved_and_only_the_names_the_save_
 fn a_second_save_after_a_reorder_or_a_delete_past_a_kept_node_is_no_edit() {
     // A kept node is placed `after` the modelled shapes before it; a reorder or a delete of those moves it in the file, and the model the caller
     // still holds carries the old number. That is no change of the kept node: the second save through the new index finds nothing to write.
-    type Edit = (&'static str, fn(&mut diacraft_doc::Document));
+    type Edit = (&'static str, fn(&mut rdrawcraft_doc::Document));
     let edits: [Edit; 4] = [
         ("a page reorder past the note", |doc| {
             let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
@@ -751,17 +751,17 @@ fn a_kept_node_that_the_model_lost_or_changed_is_still_refused() {
     // Only the number of shapes before a kept node is let go: the node itself is compared.
     let o = open(&Drawing::a4().page(WITH_NOTES));
     let mut doc = o.doc.clone();
-    Arc::make_mut(doc.pages.get_mut(0).unwrap()).ext.make_mut().odf.kept.kept = diacraft_doc::Passthrough::new();
+    Arc::make_mut(doc.pages.get_mut(0).unwrap()).ext.make_mut().odf.kept.kept = rdrawcraft_doc::Passthrough::new();
     assert!(matches!(real(&doc, &o.bytes, &o.index), Err(WriteError::Unsupported(_))), "the page's kept node is gone from the model");
     let mut doc = o.doc.clone();
     let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
-    Arc::make_mut(page.shapes.get_mut(3).unwrap()).ext.make_mut().odf.kept.kept = diacraft_doc::Passthrough::new();
+    Arc::make_mut(page.shapes.get_mut(3).unwrap()).ext.make_mut().odf.kept.kept = rdrawcraft_doc::Passthrough::new();
     assert!(matches!(real(&doc, &o.bytes, &o.index), Err(WriteError::Unsupported(_))), "the group's kept node is gone from the model");
 }
 
 /// The names of a package's entries, in the order they lie in the file.
 fn entry_names(bytes: &[u8]) -> Vec<String> {
-    diacraft_container::zip::Archive::read(bytes, &diacraft_container::Limits::default()).unwrap().entries().iter().map(|e| e.name.clone()).collect()
+    rdrawcraft_container::zip::Archive::read(bytes, &rdrawcraft_container::Limits::default()).unwrap().entries().iter().map(|e| e.name.clone()).collect()
 }
 
 #[test]
@@ -844,7 +844,7 @@ fn a_connector_loses_the_glue_of_an_end_whose_shape_was_deleted_and_the_next_sav
         let c = Arc::make_mut(page.shapes.get_mut(1).unwrap());
         let sheet = Arc::make_mut(&mut c.sheet);
         for name in ["EndX", "EndY"] {
-            sheet.cells.get_mut(name).unwrap().formula = diacraft_doc::FormulaSlot::Absent;
+            sheet.cells.get_mut(name).unwrap().formula = rdrawcraft_doc::FormulaSlot::Absent;
         }
     }
     let first = real(&o.doc, &o.bytes, &o.index).unwrap();
@@ -868,7 +868,7 @@ fn a_connector_loses_the_glue_of_an_end_whose_shape_was_deleted_and_the_next_sav
         let c = Arc::make_mut(page.shapes.get_mut(1).unwrap());
         let sheet = Arc::make_mut(&mut c.sheet);
         for name in ["BeginX", "BeginY"] {
-            sheet.cells.get_mut(name).unwrap().formula = diacraft_doc::FormulaSlot::Absent;
+            sheet.cells.get_mut(name).unwrap().formula = rdrawcraft_doc::FormulaSlot::Absent;
         }
     }
     let first = real(&o.doc, &o.bytes, &o.index).unwrap();
@@ -922,7 +922,7 @@ fn a_deleted_group_takes_its_members_and_every_group_in_them_and_the_next_save_f
         rect("z", 9.0, 1.0, 1.0, 1.0)
     );
     let mut o = open(&Drawing::a4().page(&body));
-    let names = |d: &diacraft_doc::Document| -> Vec<String> {
+    let names = |d: &rdrawcraft_doc::Document| -> Vec<String> {
         d.pages.get(0).unwrap().shapes.iter().map(|s| s.name.as_deref().unwrap_or("?").to_owned()).collect()
     };
     assert_eq!(names(&o.doc), ["a", "g", "z"]);
@@ -941,7 +941,7 @@ fn a_deleted_group_takes_its_members_and_every_group_in_them_and_the_next_save_f
 #[test]
 fn an_element_the_reader_keeps_unmodelled_is_renumbered_with_the_rest_and_goes_with_the_group_that_held_it() {
     let wrapped = format!("<draw:a xlink:href=\"http://example.org\">{}</draw:a>", rect("b", 3.0, 1.0, 1.0, 1.0));
-    let id_of = |d: &diacraft_doc::Document, name: &str| -> u32 {
+    let id_of = |d: &rdrawcraft_doc::Document, name: &str| -> u32 {
         d.pages.get(0).unwrap().shapes.iter().find(|s| s.name.as_deref() == Some(name)).map(|s| s.id).unwrap_or_else(|| panic!("no shape {name}"))
     };
     // Elements in document order: `a` 1, the wrapper 2 and the shape in it 3 (both kept, the reader models neither), `c` 4. Deleting `a` numbers
@@ -1164,27 +1164,27 @@ fn a_new_thumbnail_is_deflated_and_a_replaced_one_keeps_its_method() {
     // An entry a save adds is deflated, and one it changes keeps the method it had. The test's builder stores a `.png`, so a thumbnail the
     // package has is stored, and stays so when it is replaced.
     let method = |bytes: &[u8]| {
-        let archive = diacraft_container::zip::Archive::read(bytes, &diacraft_container::Limits::default()).unwrap();
+        let archive = rdrawcraft_container::zip::Archive::read(bytes, &rdrawcraft_container::Limits::default()).unwrap();
         archive.entries().iter().find(|e| e.name == "Thumbnails/thumbnail.png").and_then(|e| e.compression())
     };
     let mut o = open(&drawing_of(2));
     move_by(&mut o.doc, 0, 1, 1.0, 0.0);
     let added = real(&o.doc, &o.bytes, &o.index).unwrap();
-    assert_eq!(method(&added.bytes), Some(diacraft_container::zip::Method::Deflated), "a new thumbnail");
+    assert_eq!(method(&added.bytes), Some(rdrawcraft_container::zip::Method::Deflated), "a new thumbnail");
     assert_eq!(part_bytes(&added.bytes, "Thumbnails/thumbnail.png"), PNG.to_vec());
     let mut d = drawing_of(2);
     d.files.push(("Thumbnails/thumbnail.png".to_owned(), vec![0x89, b'P', b'N', b'G', 9, 9]));
     let mut o = open(&d);
-    assert_eq!(method(&o.bytes), Some(diacraft_container::zip::Method::Stored));
+    assert_eq!(method(&o.bytes), Some(rdrawcraft_container::zip::Method::Stored));
     move_by(&mut o.doc, 0, 1, 1.0, 0.0);
     let replaced = real(&o.doc, &o.bytes, &o.index).unwrap();
-    assert_eq!(method(&replaced.bytes), Some(diacraft_container::zip::Method::Stored), "a replaced thumbnail keeps its method");
+    assert_eq!(method(&replaced.bytes), Some(rdrawcraft_container::zip::Method::Stored), "a replaced thumbnail keeps its method");
     assert_eq!(part_bytes(&replaced.bytes, "Thumbnails/thumbnail.png"), PNG.to_vec());
 }
 
 #[test]
 fn a_meta_part_past_the_readers_cap_gets_the_generator_too() {
-    // Another producer's generator must not stay in a file DiaCraft saved, however large `meta.xml` is. The reader leaves a `meta.xml` over 4 MB
+    // Another producer's generator must not stay in a file RDrawCraft saved, however large `meta.xml` is. The reader leaves a `meta.xml` over 4 MB
     // unread; the writer scans it (linear, and charged to the bytes a save may scan) and writes its own generator.
     let mut d = drawing_of(2);
     let padding = "<meta:keyword>k</meta:keyword>".repeat(150_000);
@@ -1196,7 +1196,7 @@ fn a_meta_part_past_the_readers_cap_gets_the_generator_too() {
     assert!(saved.notes.is_empty(), "{:?}", saved.notes);
     let meta = part(&saved.bytes, "meta.xml");
     assert!(
-        meta.contains(&format!("<meta:generator>DiaCraft/{}</meta:generator>", env!("CARGO_PKG_VERSION"))),
+        meta.contains(&format!("<meta:generator>RDrawCraft/{}</meta:generator>", env!("CARGO_PKG_VERSION"))),
         "{}",
         &meta[meta.len().saturating_sub(300)..]
     );
@@ -1242,11 +1242,11 @@ fn a_read_leaves_its_cost_on_the_index_and_a_save_carries_it_on() {
     let first = real(&o.doc, &o.bytes, &o.index).unwrap();
     // The file read again costs what the file did; the figures are those of the model saved (a move changed the text of two numbers).
     let carried = *first.index.read_cost();
-    assert_eq!(diacraft_odg::ReadCost { figures: cost.figures, ..carried }, cost);
+    assert_eq!(rdrawcraft_odg::ReadCost { figures: cost.figures, ..carried }, cost);
     assert_eq!((carried.figures.shapes, carried.figures.cells), (cost.figures.shapes, cost.figures.cells));
     assert!(carried.figures.text_bytes.abs_diff(cost.figures.text_bytes) < 20, "{carried:?} against {cost:?}");
     // An index nothing read has no cost, and a save does not read the file to find one: it is held to the reader's own caps.
-    assert_eq!(diacraft_odg::ShapeIndex::default().read_cost(), &diacraft_odg::ReadCost::default());
+    assert_eq!(rdrawcraft_odg::ShapeIndex::default().read_cost(), &rdrawcraft_odg::ReadCost::default());
 }
 
 #[test]
@@ -1255,9 +1255,9 @@ fn a_save_that_would_hold_more_memory_than_it_may_is_refused_before_the_file_is_
     move_by(&mut o.doc, 0, 1, 1.0, 0.0);
     let need = o.index.read_cost().save_bytes();
     let save = |memory: u64| {
-        let mut work = diacraft_odg::WriteWork::default();
+        let mut work = rdrawcraft_odg::WriteWork::default();
         let options = WriteOptions { limits: Limits { max_write_memory: memory, ..Limits::default() }, ..WriteOptions::default() };
-        let saved = diacraft_odg::write_counted(&o.doc, Some(&OriginalPackage { bytes: &o.bytes, index: &o.index }), &options, &mut work);
+        let saved = rdrawcraft_odg::write_counted(&o.doc, Some(&OriginalPackage { bytes: &o.bytes, index: &o.index }), &options, &mut work);
         (saved, work)
     };
     // The least cap at which the save is let be (found by halving: a refusal for the memory read nothing, and the estimate does not go down as

@@ -4,17 +4,17 @@
 
 use std::collections::BTreeMap;
 
-use diacraft_doc::{CellAddr, Document, Owner, Resolver, RowKey, SheetRef};
-use diacraft_engine::Session;
+use rdrawcraft_doc::{CellAddr, Document, Owner, Resolver, RowKey, SheetRef};
+use rdrawcraft_engine::Session;
 use serde_json::{Value as Json, json};
 
 use crate::container::{assert_box, boxed, info, members, ties};
 use crate::edit::{doc, drop_shape, id_of, num};
 use crate::{bad_params_msg, blank_session, check_session, run, snapshot};
 
-/// The role a swimlane shape holds in its own `User` row (`DiaCraftSwimlane`).
+/// The role a swimlane shape holds in its own `User` row (`RDrawCraftSwimlane`).
 pub(crate) fn role(d: &Document, id: u32) -> String {
-    user_text(d, id, "DiaCraftSwimlane")
+    user_text(d, id, "RDrawCraftSwimlane")
 }
 
 pub(crate) fn user_text(d: &Document, id: u32, row: &str) -> String {
@@ -466,15 +466,15 @@ fn a_phase_takes_no_shape_by_a_drop_so_a_shape_over_it_goes_to_the_lane() {
 
 /// What the formula `formula` gives on shape `id`, put in a cell of a copy of the document.
 fn evaluate(d: &Document, id: u32, formula: &str) -> f64 {
-    use diacraft_calc::{Budget, CellAddress, EvalCtx, Value as Calc};
+    use rdrawcraft_calc::{Budget, CellAddress, EvalCtx, Value as Calc};
     let mut d = d.clone();
     let at = d.find_shape(Owner::Page(1), id).unwrap();
     let addr = CellAddr::in_row("User", None, RowKey::name("Probe"), "Value");
     let page = std::sync::Arc::make_mut(d.pages.get_mut(0).unwrap());
     let shape = std::sync::Arc::make_mut(page.shapes.get_mut(usize::try_from(at.path[0]).unwrap()).unwrap());
-    std::sync::Arc::make_mut(&mut shape.sheet).set_cell(&addr, diacraft_doc::Cell::with_formula(formula, None)).unwrap();
-    let mut ctx = EvalCtx::new(diacraft_calc::EvalOptions::default(), Budget::default());
-    match diacraft_calc::evaluate(&d, &CellAddress::new(SheetRef::Shape(at), addr), &mut ctx) {
+    std::sync::Arc::make_mut(&mut shape.sheet).set_cell(&addr, rdrawcraft_doc::Cell::with_formula(formula, None)).unwrap();
+    let mut ctx = EvalCtx::new(rdrawcraft_calc::EvalOptions::default(), Budget::default());
+    match rdrawcraft_calc::evaluate(&d, &CellAddress::new(SheetRef::Shape(at), addr), &mut ctx) {
         Calc::Number(q) => q.stored,
         other => panic!("{formula} gave {other:?}"),
     }

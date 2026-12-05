@@ -1,31 +1,31 @@
 //! The model writer: an `.odg` written from the model alone (the native-format design's §3.4, §4.1, §4.4 and §4.5).
 //!
-//! [`super::write_with`] with **no original** is this: a drawing that has no file (one made new, or read from a `.diacraft`, or from a file in the other format) is written without
+//! [`super::write_with`] with **no original** is this: a drawing that has no file (one made new, or read from a `.rdrawcraft`, or from a file in the other format) is written without
 //! one. It is **the splice writer run on a package made for the occasion**, in three steps:
 //!
 //! 1. **The plan** ([`plan::of`]): what the model asks of the package, and what it cannot say. The first page that is not a background gives the size the package is made for, the kind
-//!    (a drawing or a template) is the one asked for or the model's own, and the parts the model holds are put in order. **What an `.odg` cannot say and carries in DiaCraft's own folder
-//!    (not written yet) is refused in words and never left out**: a part of a VSDX file other than its thumbnail, a part of a newer DiaCraft, a document property ODF has no field for,
+//!    (a drawing or a template) is the one asked for or the model's own, and the parts the model holds are put in order. **What an `.odg` cannot say and carries in RDrawCraft's own folder
+//!    (not written yet) is refused in words and never left out**: a part of a VSDX file other than its thumbnail, a part of a newer RDrawCraft, a document property ODF has no field for,
 //!    and the document markup of a VSDX file.
 //! 2. **The package** ([`package::build`]): [`crate::base::parts`] gives `content.xml` and `styles.xml` of one page and the layers; `meta.xml` ([`meta`]), `settings.xml` and the manifest
 //!    ([`manifest`]) are written from what the model holds in their place; the model's own package entries (`Basic/`, `Scripts/`, the folders of embedded objects and their replacement
 //!    pictures, `Configurations2/`, embedded fonts, signatures, `manifest.rdf`, the thumbnail, any other) are put in as they are, each with its row. This is the package **at document and package
 //!    level**: what a splice would call the file as it was read.
 //! 3. **The splice**: the package is read, as a file the drawing was opened from is, and [`super::write_counted`] is given it as the original. Every page of the model but the one the package was
-//!    made for is a new page, every shape a new shape, and what the model holds of the document that the package lacks is DiaCraft's document file's, as for any save. **A shape the splice
+//!    made for is a new page, every shape a new shape, and what the model holds of the document that the package lacks is RDrawCraft's document file's, as for any save. **A shape the splice
 //!    writer cannot write as a new one is refused in its words** ([`SaveNote::NewShapeUnwritten`](crate::SaveNote::NewShapeUnwritten) says what a new shape held that was not written):
 //!    closed those, shapes and text (a shape's text is written from the model by `write/text/model.rs`).
 //!
 //! **Content stamp** ([`WriteOptions::content_unchanged`](crate::WriteOptions::content_unchanged), design 4.4): with it, `meta.xml`'s generator and the thumbnail are written as the model holds
-//! them (the splice writes neither); without it, the generator is DiaCraft's and the thumbnail is the one passed, as an edited save writes them. A package with a signature gets the stale-signature
+//! them (the splice writes neither); without it, the generator is RDrawCraft's and the thumbnail is the one passed, as an edited save writes them. A package with a signature gets the stale-signature
 //! note every time: the parts a signature covers always differ after a trip (4.4).
 //!
-//! **Determinism** (§1.6): the same model and options give the same bytes. Nothing here reads a clock or iterates a hash; the entries are in one order, and [`diacraft_container`]'s writer
+//! **Determinism** (§1.6): the same model and options give the same bytes. Nothing here reads a clock or iterates a hash; the entries are in one order, and [`rdrawcraft_container`]'s writer
 //! writes a fixed time.
 //!
 //! **Cost and memory.** A part's bytes are the model's (`Arc`), and the package made holds them once more, the read of it a third time, and the package the splice makes a fourth: the plan refuses a
 //! model whose parts would pass [`Limits::max_write_memory`] that way **before anything is made** (from the lengths the parts state), in the splice's own words
-//! ([`WriteError::Limit`], "bytes of memory a save holds"), and every buffer the package takes is made by `try_reserve` ([`diacraft_container::zip::ArchiveWriter`]).
+//! ([`WriteError::Limit`], "bytes of memory a save holds"), and every buffer the package takes is made by `try_reserve` ([`rdrawcraft_container::zip::ArchiveWriter`]).
 
 mod containers;
 mod document;
@@ -48,7 +48,7 @@ pub(crate) use sheets::style_group_of_cells;
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use diacraft_doc::{Document, RawAttrs, RawElement, RawNode};
+use rdrawcraft_doc::{Document, RawAttrs, RawElement, RawNode};
 
 use super::{Form, OriginalPackage, SaveNote, WriteError, WriteOptions, WriteWork, Written, write_counted};
 use crate::{Limits, OdgError, read};
@@ -123,7 +123,7 @@ pub(crate) fn ensure_declarations(attrs: &mut Vec<(String, String)>, needed: &[(
 }
 
 /// The deepest tree the writer makes of kept markup: the depth the reader parses a native part at.
-pub(crate) const MAX_DEPTH: usize = diacraft_container::limits::XML_DEPTH_CEILING;
+pub(crate) const MAX_DEPTH: usize = rdrawcraft_container::limits::XML_DEPTH_CEILING;
 
 /// Whether the nodes come to at most `cap` bytes of markup, and nest no deeper than [`MAX_DEPTH`]: see [`walk`]. The nodes are collected first, so a list of more nodes than the cap is
 /// refused before it is.
@@ -253,10 +253,10 @@ fn made_error(e: OdgError) -> WriteError {
 /// draws** (PNG, JPEG, GIF, BMP and EMF, by their first bytes: [`super::picture::picture_type`]), on a page, in a group or not. A save of such a drawing as an `.odg` writes every picture as a new
 /// one and refuses it ([`super::picture::WORDS_NOT_DRAWN`], which `picture_text` says of the frame it is writing too). An evidence run found that the crossing finished where the plain visit refused, and
 /// lost what it could not say: a table, an embedded object (whose replacement picture LibreOffice writes in its own metafile format) or a picture of another format went through a VSDX file as a
-/// plain rectangle with its data in DiaCraft's, so the `.odg` written at the end of the trip had fewer frames, images, tables and objects, and lost the paragraphs of the tables' cells, with no word.
+/// plain rectangle with its data in RDrawCraft's, so the `.odg` written at the end of the trip had fewer frames, images, tables and objects, and lost the paragraphs of the tables' cells, with no word.
 /// → the words of the refusal, `None` when the drawing holds no such picture. The walk is one look at each shape of each page, with a stack of its own for the members of groups (no recursion).
 pub fn model_refusal(doc: &Document) -> Option<&'static str> {
-    let mut stack: Vec<&diacraft_doc::ShapeList> = doc.pages.iter().map(|page| &page.shapes).collect();
+    let mut stack: Vec<&rdrawcraft_doc::ShapeList> = doc.pages.iter().map(|page| &page.shapes).collect();
     while let Some(list) = stack.pop() {
         for shape in list.iter() {
             if !shape.children.is_empty() {
@@ -362,7 +362,7 @@ pub(super) fn write(doc: &Document, options: &WriteOptions, work: &mut WriteWork
     work.model_path = true;
     let first_work = work.clone();
     let mut spliced = write_counted(&model, Some(&OriginalPackage { bytes: &base, index: &index }), &splice, work);
-    // **A text carried in DiaCraft's data is stamped with the formatting its markup says**: what the first pass wrote is read as any file is, and the second pass writes the same file
+    // **A text carried in RDrawCraft's data is stamped with the formatting its markup says**: what the first pass wrote is read as any file is, and the second pass writes the same file
     // with each such shape's `diacraft:fp-format` made from what the read gave. A read that cannot be made (a file past what a save may hold beside the model, or a drawing the reader refuses) leaves the
     // first pass's file, which has no `fp-format`: the carried text is then judged by its characters alone, as it was.
     if let Ok(first) = &spliced
@@ -378,7 +378,7 @@ pub(super) fn write(doc: &Document, options: &WriteOptions, work: &mut WriteWork
     work.model_path = false;
     let mut written = spliced?;
     drop(base);
-    // **The next save is given the caller's drawing, not the copy spliced here**: the copy's pages lack what DiaCraft's document file carries of them, which a read of the file gives
+    // **The next save is given the caller's drawing, not the copy spliced here**: the copy's pages lack what RDrawCraft's document file carries of them, which a read of the file gives
     // back, so the index holds the caller's pages as the pages saved, and the caller's drawing saved again into the file is no edit.
     written.index.hold_pages_of(given);
     // What the model holds of the document that this save does not write: the pieces of the containers a part has no place for, the fill images, and the styles of the shapes' own families
@@ -418,7 +418,7 @@ pub(super) fn write(doc: &Document, options: &WriteOptions, work: &mut WriteWork
     Ok(written)
 }
 
-/// The fingerprint of the formatting of the text of each shape of the package `bytes` that carries its text in DiaCraft's data, as a read of it gives (`fingerprint::format_fp`), by the place of the
+/// The fingerprint of the formatting of the text of each shape of the package `bytes` that carries its text in RDrawCraft's data, as a read of it gives (`fingerprint::format_fp`), by the place of the
 /// shape's page in `model` and the shape's `ID`. `None` when the package is too large to read beside what a save holds, or does not read (the save keeps the file it has).
 fn formats_of(bytes: &[u8], model: &Document, limits: &Limits) -> Option<std::collections::HashMap<(usize, u32), crate::ext::fingerprint::Fp>> {
     // The read holds the file's model beside the save's: the figure the plan's gate holds a package to.
@@ -438,26 +438,26 @@ fn formats_of(bytes: &[u8], model: &Document, limits: &Limits) -> Option<std::co
     Some(out)
 }
 
-/// The model with what the document file and the `DiaCraft/` entries carry of the VSDX data taken out of the document, its pages and its styles: the elements and attributes no ODF
+/// The model with what the document file and the `RDrawCraft/` entries carry of the VSDX data taken out of the document, its pages and its styles: the elements and attributes no ODF
 /// markup says, the slots' `vsdx` and `native` sides, the relationship and the part of each page. **The shapes keep theirs**: their own styles carry them (tier 2).
 fn strip_carried(mut doc: Document) -> Document {
     // Only the Snap & Glue words of the document's unknown nodes stay: they are `settings.xml`'s.
     let words = doc.snap_words();
-    doc.passthrough = diacraft_doc::Passthrough::new();
+    doc.passthrough = rdrawcraft_doc::Passthrough::new();
     doc.set_snap_words(&words);
-    fn slot<T: Default + Clone + PartialEq>(ext: &mut diacraft_doc::Ext<T>) {
+    fn slot<T: Default + Clone + PartialEq>(ext: &mut rdrawcraft_doc::Ext<T>) {
         if !ext.is_empty() {
             let side = ext.make_mut();
-            side.vsdx = diacraft_doc::VsdxRest::default();
-            side.native = diacraft_doc::Kept::default();
+            side.vsdx = rdrawcraft_doc::VsdxRest::default();
+            side.native = rdrawcraft_doc::Kept::default();
             ext.tidy();
         }
     }
-    fn sheet(sheet: &mut Arc<diacraft_doc::Sheet>) {
+    fn sheet(sheet: &mut Arc<rdrawcraft_doc::Sheet>) {
         if !sheet.raw.is_empty() || !sheet.passthrough.is_empty() || !sheet.ext.is_empty() {
             let s = Arc::make_mut(sheet);
             s.raw = RawAttrs::new();
-            s.passthrough = diacraft_doc::Passthrough::new();
+            s.passthrough = rdrawcraft_doc::Passthrough::new();
             slot(&mut s.ext);
         }
     }
@@ -478,7 +478,7 @@ fn strip_carried(mut doc: Document) -> Document {
         }
         if let Some(page) = doc.pages.get_mut(at).map(Arc::make_mut) {
             page.raw = RawAttrs::new();
-            page.passthrough = diacraft_doc::Passthrough::new();
+            page.passthrough = rdrawcraft_doc::Passthrough::new();
             page.rel_id = None;
             page.part_name = None;
             slot(&mut page.ext);
@@ -498,7 +498,7 @@ fn strip_carried(mut doc: Document) -> Document {
         }
         if let Some(style) = doc.styles.get_mut(at).map(Arc::make_mut) {
             style.raw = RawAttrs::new();
-            style.passthrough = diacraft_doc::Passthrough::new();
+            style.passthrough = rdrawcraft_doc::Passthrough::new();
             slot(&mut style.ext);
             sheet(&mut style.sheet);
         }
@@ -650,7 +650,7 @@ mod tests {
         for name in ["mimetype", "content.xml", "styles.xml", "META-INF/manifest.xml", "DiaCraft/document.xml"] {
             assert!(reserved(name), "{name}");
         }
-        for name in ["meta.xml", "settings.xml", "Basic/", "content.XML", "DiaCraft/other.xml"] {
+        for name in ["meta.xml", "settings.xml", "Basic/", "content.XML", "RDrawCraft/other.xml"] {
             assert!(!reserved(name), "{name}");
         }
         assert!(repeated(["a", "b", "a"].into_iter()) && !repeated(["a", "b", "A"].into_iter()) && !repeated(std::iter::empty()));

@@ -6,13 +6,13 @@
 
 use std::sync::Arc;
 
-use diacraft_calc::{
+use rdrawcraft_calc::{
     Budget, Calculator, CellAddress, CellEval, CellKind, EvalOptions, Evaluator, OperandMode, RealSalt, SaltClass, SaltPolicy, Value, recalc_all,
     recalc_all_salted,
 };
-use diacraft_doc::{Cell, CellAddr, Document, Owner, RowKey, ShapeRef, SheetRef, Value as DocValue};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
-use diacraft_testkit::theme::ThemeXml;
+use rdrawcraft_doc::{Cell, CellAddr, Document, Owner, RowKey, ShapeRef, SheetRef, Value as DocValue};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_testkit::theme::ThemeXml;
 
 use crate::{E, mismatch};
 
@@ -60,7 +60,7 @@ fn with_root(root: &[(&str, &str)], schemes: &str, formula: &str) -> Value {
     );
     let doc = DocBuilder::new().root(|r| root.iter().fold(r, |r, (n, v)| r.cell(n, v))).page(1, PageBuilder::new().shape(shape)).build();
     let at = CellAddress::new(SheetRef::Shape(ShapeRef::top(Owner::Page(1), 0)), crate::probe_addr());
-    Evaluator::new(&doc, &mut diacraft_calc::EvalCtx::default()).evaluate(&at)
+    Evaluator::new(&doc, &mut rdrawcraft_calc::EvalCtx::default()).evaluate(&at)
 }
 
 // ---- item 1: the connector names read the root style's cell they map to -------------------------------------------------------------
@@ -112,7 +112,7 @@ fn the_other_names_of_the_table_read_their_mapped_cell_and_the_plain_ones_as_bef
     // A name that is the cell's own is the same as before, and a name the table lacks is still an error.
     expect("LineWeight", with_root(&root, "0", r#"THEMEVAL("LineWeight")"#), E::Any(0.0104));
     expect("FillPattern", with_root(&root, "0", r#"THEMEVAL("FillPattern")"#), E::N(1.0));
-    expect("no such name", with_root(&root, "0", r#"THEMEVAL("ConnectorSize")"#), E::Err(diacraft_calc::CellError::Value));
+    expect("no such name", with_root(&root, "0", r#"THEMEVAL("ConnectorSize")"#), E::Err(rdrawcraft_calc::CellError::Value));
     // A default replaces the root, as it always did.
     expect("default", with_root(&root, "0", r#"THEMEVAL("ConnectorBeginSize",9)"#), E::N(9.0));
 }
@@ -141,7 +141,7 @@ fn a_variant_colour_with_no_theme_is_the_tables_accent_colour() {
     // The seventh is the table's `Dark`, black (settled: 39 cells in files with no theme part hold it).
     expect("seventh", with_root(&[], "0", r#"THEMEVAL("VariantColor7")"#), c("000000"));
     // An eighth is no name at all.
-    expect("eighth", with_root(&[], "0", r#"THEMEVAL("VariantColor8")"#), E::Err(diacraft_calc::CellError::Value));
+    expect("eighth", with_root(&[], "0", r#"THEMEVAL("VariantColor8")"#), E::Err(rdrawcraft_calc::CellError::Value));
 }
 
 // ---- item 4: THEMEVAL() in a cell the table does not cover ----------------------------------------------------------------------------
@@ -160,7 +160,7 @@ fn bare_value(root: Option<&str>, shape: ShapeBuilder) -> Value {
         .page(1, PageBuilder::new().shape(shape))
         .build();
     let at = CellAddress::new(SheetRef::Shape(ShapeRef::top(Owner::Page(1), 0)), CellAddr::in_row("Character", None, RowKey::Ix(0), "ColorTrans"));
-    Evaluator::new(&doc, &mut diacraft_calc::EvalCtx::default()).evaluate(&at)
+    Evaluator::new(&doc, &mut rdrawcraft_calc::EvalCtx::default()).evaluate(&at)
 }
 
 #[test]
@@ -174,7 +174,7 @@ fn a_bare_call_with_no_theme_in_a_cell_the_table_does_not_cover_is_not_an_error(
     let direct = on_schemes(ShapeBuilder::new(1), "0").formula("ShdwBkgnd", "THEMEVAL()", "Themed");
     let doc = doc_of(direct);
     let at = CellAddress::new(SheetRef::Shape(ShapeRef::top(Owner::Page(1), 0)), CellAddr::direct("ShdwBkgnd"));
-    expect("direct", Evaluator::new(&doc, &mut diacraft_calc::EvalCtx::default()).evaluate(&at), E::N(0.0));
+    expect("direct", Evaluator::new(&doc, &mut rdrawcraft_calc::EvalCtx::default()).evaluate(&at), E::N(0.0));
 }
 
 #[test]
@@ -185,7 +185,7 @@ fn a_bare_call_in_an_uncovered_cell_under_a_theme_is_the_root_styles_cell_too() 
     let mut doc = DocBuilder::new().page(1, PageBuilder::new().shape(shape)).build();
     doc.themes.push(ThemeXml::default().part());
     let at = CellAddress::new(SheetRef::Shape(ShapeRef::top(Owner::Page(1), 0)), CellAddr::in_row("Character", None, RowKey::Ix(0), "ColorTrans"));
-    expect("theme", Evaluator::new(&doc, &mut diacraft_calc::EvalCtx::default()).evaluate(&at), E::N(0.0));
+    expect("theme", Evaluator::new(&doc, &mut rdrawcraft_calc::EvalCtx::default()).evaluate(&at), E::N(0.0));
 }
 
 // ---- item 7: a number against a saved colour is an exact index ------------------------------------------------------------------------
@@ -219,7 +219,7 @@ fn a_computed_number_agrees_with_a_saved_colour_only_as_an_exact_palette_index()
 
 // ---- item 5: THEMEPROP on a sheet that reads no theme ----------------------------------------------------------------------------------
 
-fn scored_with(shape: ShapeBuilder, themes: usize) -> diacraft_calc::RecalcReport {
+fn scored_with(shape: ShapeBuilder, themes: usize) -> rdrawcraft_calc::RecalcReport {
     let mut doc = doc_of(shape);
     for _ in 0..themes {
         doc.themes.push(ThemeXml::default().part());
@@ -320,7 +320,7 @@ fn every_kind() -> Document {
     )
 }
 
-pub(crate) fn salted(doc: &Document, calc: &mut dyn Calculator, policy: SaltPolicy) -> diacraft_calc::RecalcReport {
+pub(crate) fn salted(doc: &Document, calc: &mut dyn Calculator, policy: SaltPolicy) -> rdrawcraft_calc::RecalcReport {
     recalc_all_salted(doc, &Budget::default(), EvalOptions { operands: OperandMode::Cached, ..EvalOptions::default() }, calc, Some(policy))
 }
 
@@ -345,7 +345,7 @@ impl Calculator for Echo {
 #[test]
 fn the_real_salt_catches_every_kind_of_value_in_a_file_and_the_evaluator_passes_it() {
     let doc = every_kind();
-    let r = salted(&doc, &mut diacraft_calc::Native, SaltPolicy::STANDARD);
+    let r = salted(&doc, &mut rdrawcraft_calc::Native, SaltPolicy::STANDARD);
     let s: &RealSalt = &r.real_salt;
     assert_eq!(r.agreed, 11, "{r:?}");
     // The first agreed cell of each kind is salted: number, date, bool, text, colour, currency, point, constructor, and an error.
@@ -378,7 +378,7 @@ fn an_echo_calculator_fails_the_real_salt_on_a_real_file() {
         assert!(s.by_class.get(&class).is_some_and(|t| t.salted >= 1 && t.caught == 0), "{class:?}: {s:?}");
     }
     // The first misses are kept, by place and kind, to say where.
-    assert!(!s.misses.is_empty() && s.misses.len() <= diacraft_calc::MAX_MISSES_KEPT, "{s:?}");
+    assert!(!s.misses.is_empty() && s.misses.len() <= rdrawcraft_calc::MAX_MISSES_KEPT, "{s:?}");
 }
 
 #[test]
@@ -387,12 +387,12 @@ fn the_real_salt_of_a_boolean_is_a_flip_that_cannot_agree() {
     // the formula gave and from the number that stands for it.
     for (formula, saved) in [("2>1", "1"), ("2<1", "0"), ("1", "1"), ("0", "0")] {
         let doc = doc_of(ShapeBuilder::new(1).set(user("B"), cell(formula, saved, Some("BOOL"), None)));
-        let r = salted(&doc, &mut diacraft_calc::Native, SaltPolicy::STANDARD);
+        let r = salted(&doc, &mut rdrawcraft_calc::Native, SaltPolicy::STANDARD);
         assert_eq!((r.real_salt.salted, r.real_salt.caught), (1, 1), "{formula}: {:?}", r.real_salt);
     }
     // A saved number of a Boolean formula (a file that holds `1` with no unit) is salted as a number, away from both 0 and 1.
     let doc = doc_of(ShapeBuilder::new(1).set(user("B"), cell("2>1", "1", None, None)));
-    let r = salted(&doc, &mut diacraft_calc::Native, SaltPolicy::STANDARD);
+    let r = salted(&doc, &mut rdrawcraft_calc::Native, SaltPolicy::STANDARD);
     assert_eq!((r.real_salt.salted, r.real_salt.caught, r.real_salt.missed), (1, 1, 0), "{:?}", r.real_salt);
 }
 
@@ -400,7 +400,7 @@ fn the_real_salt_of_a_boolean_is_a_flip_that_cannot_agree() {
 fn the_real_salt_of_a_number_against_a_colour_index_is_no_index() {
     // A cell that gave the colour white and saved the index 1: the salted index is a half further, which names no palette entry.
     let doc = doc_of(ShapeBuilder::new(1).set(user("C"), cell("RGB(255,255,255)", "1", None, None)));
-    let r = salted(&doc, &mut diacraft_calc::Native, SaltPolicy::STANDARD);
+    let r = salted(&doc, &mut rdrawcraft_calc::Native, SaltPolicy::STANDARD);
     assert_eq!((r.agreed, r.real_salt.salted, r.real_salt.caught), (1, 1, 1), "{r:?}");
 }
 
@@ -408,13 +408,13 @@ fn the_real_salt_of_a_number_against_a_colour_index_is_no_index() {
 fn atan2_s_zero_length_rule_is_counted_as_an_allowance_and_not_as_a_miss() {
     // Both operands under 1E-6 and any saved value agrees. A wrong value agrees there by design.
     let doc = doc_of(ShapeBuilder::new(1).set(user("A"), cell("ATAN2(3E-8,-2E-8)", "0.4", None, None)));
-    let r = salted(&doc, &mut diacraft_calc::Native, SaltPolicy::STANDARD);
+    let r = salted(&doc, &mut rdrawcraft_calc::Native, SaltPolicy::STANDARD);
     let s = &r.real_salt;
     assert_eq!((r.agreed, s.salted, s.caught, s.by_allowance, s.missed), (1, 1, 0, 1, 0), "{r:?}");
     assert!(s.passed());
     // A call with real lengths has no allowance, and the same salt is caught.
     let doc = doc_of(ShapeBuilder::new(1).set(user("A"), cell("ATAN2(1,1)", "0.7853981633974483", None, None)));
-    let r = salted(&doc, &mut diacraft_calc::Native, SaltPolicy::STANDARD);
+    let r = salted(&doc, &mut rdrawcraft_calc::Native, SaltPolicy::STANDARD);
     assert_eq!((r.real_salt.salted, r.real_salt.caught, r.real_salt.by_allowance), (1, 1, 0), "{:?}", r.real_salt);
 }
 
@@ -427,20 +427,20 @@ fn the_real_salt_is_a_fixed_small_sample_with_at_least_one_cell() {
         shape = shape.set(user(&format!("N{i}")), cell(&format!("{i}+1"), &(i + 1).to_string(), None, None));
     }
     let doc = doc_of(shape);
-    let a = salted(&doc, &mut diacraft_calc::Native, SaltPolicy::STANDARD);
-    let b = salted(&doc, &mut diacraft_calc::Native, SaltPolicy::STANDARD);
+    let a = salted(&doc, &mut rdrawcraft_calc::Native, SaltPolicy::STANDARD);
+    let b = salted(&doc, &mut rdrawcraft_calc::Native, SaltPolicy::STANDARD);
     assert_eq!(a.real_salt, b.real_salt, "a second run salts the same cells");
     let n = a.real_salt.salted;
     assert!((1..=12).contains(&n), "{n} of 3,000 salted");
     assert_eq!((a.real_salt.caught, a.agreed), (n, 3_000));
     // One in 1: every cell is salted. A seed that picks none still salts the first.
-    let all = salted(&doc, &mut diacraft_calc::Native, SaltPolicy { seed: 1, one_in: 1 });
+    let all = salted(&doc, &mut rdrawcraft_calc::Native, SaltPolicy { seed: 1, one_in: 1 });
     assert_eq!((all.real_salt.salted, all.real_salt.caught), (3_000, 3_000));
     // And an echo is caught on the sample, as on all.
     let echo = salted(&doc, &mut Echo, SaltPolicy::STANDARD);
     assert_eq!((echo.real_salt.missed, echo.real_salt.caught), (n, 0));
     // A document with no agreeing cell has nothing to salt.
-    let none = salted(&doc_of(ShapeBuilder::new(1).set(user("W"), cell("1+1", "3", None, None))), &mut diacraft_calc::Native, SaltPolicy::STANDARD);
+    let none = salted(&doc_of(ShapeBuilder::new(1).set(user("W"), cell("1+1", "3", None, None))), &mut rdrawcraft_calc::Native, SaltPolicy::STANDARD);
     assert_eq!((none.agreed, none.real_salt.salted), (0, 0));
 }
 
@@ -449,7 +449,7 @@ fn the_real_salt_does_not_read_its_wrong_value_into_the_cells_that_read_the_cell
     // The cell under test alone has the wrong value; a cell that reads it as an operand reads what the file saved. Here `B` reads `A`, and `A`
     // is salted: `B` is scored (and agrees) from the real `A` in the walk, and the salt only changes `A`'s own comparison.
     let doc = doc_of(ShapeBuilder::new(1).set(user("A"), cell("1+1", "2", None, None)).set(user("B"), cell("User.A+1", "3", None, None)));
-    let r = salted(&doc, &mut diacraft_calc::Native, SaltPolicy { seed: 7, one_in: 1 });
+    let r = salted(&doc, &mut rdrawcraft_calc::Native, SaltPolicy { seed: 7, one_in: 1 });
     assert_eq!((r.agreed, r.real_salt.salted, r.real_salt.caught, r.real_salt.missed), (2, 2, 2, 0), "{r:?}");
 }
 
@@ -458,7 +458,7 @@ fn the_real_salt_works_on_the_live_operand_mode_too() {
     // `Live` remembers cells it worked out; the cell under salt is worked out afresh and the memo is not poisoned by it.
     let doc = every_kind();
     let options = EvalOptions { operands: OperandMode::Live, ..EvalOptions::default() };
-    let r = recalc_all_salted(&doc, &Budget::default(), options.clone(), &mut diacraft_calc::Native, Some(SaltPolicy { seed: 3, one_in: 1 }));
+    let r = recalc_all_salted(&doc, &Budget::default(), options.clone(), &mut rdrawcraft_calc::Native, Some(SaltPolicy { seed: 3, one_in: 1 }));
     assert_eq!(r.agreed, 11, "{r:?}");
     assert_eq!((r.real_salt.salted, r.real_salt.caught), (11, 11), "{:?}", r.real_salt);
     let echo = recalc_all_salted(&doc, &Budget::default(), options, &mut Echo, Some(SaltPolicy { seed: 3, one_in: 1 }));
@@ -475,7 +475,7 @@ fn a_walk_that_spent_its_budget_salts_nothing_and_is_not_marked_by_the_salt() {
         &doc,
         &tight,
         EvalOptions { operands: OperandMode::Cached, ..EvalOptions::default() },
-        &mut diacraft_calc::Native,
+        &mut rdrawcraft_calc::Native,
         Some(SaltPolicy::STANDARD),
     );
     // The walk fitted its budget exactly; the salt had nothing left, and says so. The report does not call the budget spent.
@@ -487,14 +487,14 @@ fn a_walk_that_spent_its_budget_salts_nothing_and_is_not_marked_by_the_salt() {
 
 #[test]
 fn a_report_merged_sums_the_real_salt_of_both() {
-    let mut a = salted(&every_kind(), &mut diacraft_calc::Native, SaltPolicy::STANDARD);
+    let mut a = salted(&every_kind(), &mut rdrawcraft_calc::Native, SaltPolicy::STANDARD);
     let b = salted(&every_kind(), &mut Echo, SaltPolicy::STANDARD);
     let (sa, sb) = (a.real_salt.clone(), b.real_salt.clone());
     a.merge(b);
     assert_eq!(a.real_salt.salted, sa.salted + sb.salted);
     assert_eq!((a.real_salt.caught, a.real_salt.missed), (sa.caught + sb.caught, sa.missed + sb.missed));
     assert!(!a.real_salt.passed());
-    assert!(a.real_salt.misses.len() <= diacraft_calc::MAX_MISSES_KEPT);
+    assert!(a.real_salt.misses.len() <= rdrawcraft_calc::MAX_MISSES_KEPT);
     let t = a.real_salt.by_class[&SaltClass::Number];
     assert_eq!(t.salted, sa.by_class[&SaltClass::Number].salted + sb.by_class[&SaltClass::Number].salted);
 }

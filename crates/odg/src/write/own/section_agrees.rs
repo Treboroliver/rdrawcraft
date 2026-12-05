@@ -1,10 +1,10 @@
-//! The stamp of a section (`diacraft_doc::stamp_sections`) compares exactly what [`section_same`] compares (and plan
+//! The stamp of a section (`rdrawcraft_doc::stamp_sections`) compares exactly what [`section_same`] compares (and plan
 //! The model path keeps and drops a held value on the edits on which the splice writer keeps and drops the attribute), and the stamp of one section by
 //! its `IX` (`stamp_section`) what [`route_same`] compares of a connector's route (`Geometry` section 0). `section_same` is a section's name, place, flag, **`raw` attributes and kept nodes**, and each row's key,
 //! **local name**, type, flag, **`raw` attributes and kept nodes** and cells (each as `cell_same` compares it), row by row in order; the stamp of the first version left
 //! out the five in bold, so a held geometry stayed good beside a section that gained an attribute or a kept node.
 
-use diacraft_doc::{Cell, CellName, Passthrough, RawAttrs, RawNode, Row, Section, Sheet, Value, stamp_section, stamp_sections};
+use rdrawcraft_doc::{Cell, CellName, Passthrough, RawAttrs, RawNode, Row, Section, Sheet, Value, stamp_section, stamp_sections};
 
 use super::{route_same, section_same};
 
@@ -46,7 +46,7 @@ fn edits() -> Vec<Edit> {
         std::sync::Arc::make_mut(&mut s.rows[at])
     }
     vec![
-        ("name", Box::new(|s| s.name = diacraft_doc::SectionName::new("Scratch"))),
+        ("name", Box::new(|s| s.name = rdrawcraft_doc::SectionName::new("Scratch"))),
         ("ix", Box::new(|s| s.ix = Some(1))),
         ("no ix", Box::new(|s| s.ix = None)),
         ("del", Box::new(|s| s.del = true)),
@@ -86,7 +86,7 @@ fn edits() -> Vec<Edit> {
     ]
 }
 
-fn stamped(section: &Section, names: &[&str]) -> diacraft_doc::Stamp {
+fn stamped(section: &Section, names: &[&str]) -> rdrawcraft_doc::Stamp {
     stamp_sections(&sheet_of(vec![section.clone()]), names)
 }
 
@@ -134,7 +134,7 @@ fn a_section_that_gains_an_attribute_or_a_kept_node_is_a_different_section_to_th
 }
 
 /// The route of a sheet as the splice writer reads it, against the stamp of the section by `IX` 0.
-fn route_stamp(sheet: &Sheet) -> diacraft_doc::Stamp {
+fn route_stamp(sheet: &Sheet) -> rdrawcraft_doc::Stamp {
     stamp_section(sheet, "Geometry", Some(0))
 }
 

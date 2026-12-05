@@ -6,7 +6,7 @@
 //! target listed that rule and still asked every pair for symmetry. Without the rule the same pair counts 1 either way round; the law now asks for symmetry without it,
 //! for the same count with it wherever nothing of its namespace is declared, and for the orientation itself where it is planted.
 
-use diacraft_container::canon::{ContentDiff, Found, Rules};
+use rdrawcraft_container::canon::{ContentDiff, Found, Rules};
 use proptest::prelude::*;
 
 #[path = "../../fuzz/src/lib.rs"]

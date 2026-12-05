@@ -1,13 +1,13 @@
-//! The public specification's vectors (`docs/diacraft-format.md`, section 8), copied by hand: each package is built from the text the spec shows, read, and held to the model the
+//! The public specification's vectors (`docs/rdrawcraft-format.md`, section 8), copied by hand: each package is built from the text the spec shows, read, and held to the model the
 //! spec says it decodes to, to the content stamp the spec states (8.4), and written back to the bytes of the canonical form. The refusals of 8.3 are here too.
 //!
 //! The vectors' manifests say `format="1.0"` and the manifest this build writes says its own version (`1.1`, the spec's 2.4 and 5.1): the vectors compare the document, page and
 //! state parts byte for byte, and the manifest by what it lists.
 use std::sync::Arc;
 
-use diacraft_doc::{Document, ShapeType};
-use diacraft_native::{FORMAT, NativeError, ReadNote, WriteOptions, read, write};
-use diacraft_sheetxml::model::{Budget, Digest, content_stamp, stamp_of_bytes};
+use rdrawcraft_doc::{Document, ShapeType};
+use rdrawcraft_native::{FORMAT, NativeError, ReadNote, WriteOptions, read, write};
+use rdrawcraft_sheetxml::model::{Budget, Digest, content_stamp, stamp_of_bytes};
 
 use crate::util::*;
 use crate::zipbuild::Item;
@@ -16,7 +16,7 @@ fn stamp(doc: &Document) -> String {
     content_stamp(doc, &mut Budget::new(64_000_000, 640 << 20, 384 << 20)).unwrap().text()
 }
 
-fn cell(sheet: &diacraft_doc::Sheet, name: &str) -> (Option<String>, Option<String>, Option<String>) {
+fn cell(sheet: &rdrawcraft_doc::Sheet, name: &str) -> (Option<String>, Option<String>, Option<String>) {
     let cell = sheet.cell(name).unwrap_or_else(|| panic!("no cell {name}"));
     (cell.value.as_ref().map(|v| v.text().to_owned()), cell.formula.text().map(str::to_owned), cell.unit.as_ref().map(|u| u.to_string()))
 }
@@ -26,7 +26,7 @@ fn text(v: Option<&str>, f: Option<&str>, u: Option<&str>) -> (Option<String>, O
 }
 
 /// What a write gives back of the parts that the spec says come back in the canonical bytes.
-fn written_parts(doc: &Document, opened: &diacraft_native::Opened) -> Vec<u8> {
+fn written_parts(doc: &Document, opened: &rdrawcraft_native::Opened) -> Vec<u8> {
     write(doc, &opened.state, None, &WriteOptions::default()).unwrap().bytes
 }
 
@@ -67,8 +67,8 @@ fn vector_1_a_blank_drawing() {
     assert_vector_1_model(&doc);
     assert!(doc.pages.get(0).unwrap().shapes.is_empty());
     // The state has no content stamp and no ledger entry; the content stamp (3.17) of the model is the spec's.
-    assert_eq!(opened.state, diacraft_native::State::default());
-    assert_eq!(opened.kind, diacraft_native::Kind::Drawing);
+    assert_eq!(opened.state, rdrawcraft_native::State::default());
+    assert_eq!(opened.kind, rdrawcraft_native::Kind::Drawing);
     assert_eq!(opened.format, (1, 0));
     assert!(opened.notes.is_empty());
     assert_eq!(stamp(&doc), "00ebc460d282d097");
@@ -192,7 +192,7 @@ fn vector_5_a_picture_shown_by_two_shapes_stored_once() {
         assert_eq!(entry(&written, name), entry(&bytes, name), "{name}");
     }
     // It is stored, because it begins with a PNG signature.
-    assert!(methods(&written).iter().any(|(n, m)| n == "blobs/0.png" && *m == Some(diacraft_container::zip::Method::Stored)));
+    assert!(methods(&written).iter().any(|(n, m)| n == "blobs/0.png" && *m == Some(rdrawcraft_container::zip::Method::Stored)));
     let manifest = String::from_utf8(entry(&written, "manifest.xml")).unwrap();
     assert!(manifest.contains("<diacraft:part path=\"blobs/0.png\" role=\"blob\" media-type=\"image/png\"/>"), "{manifest}");
 }
@@ -287,9 +287,9 @@ fn the_refusals_of_8_3_about_the_package() {
         );
         package(&items)
     };
-    assert_eq!(refused(&format("2.0")).to_string(), "made by a newer DiaCraft (format 2.0)");
+    assert_eq!(refused(&format("2.0")).to_string(), "made by a newer RDrawCraft (format 2.0)");
     assert_vector_1_model(&open_ok(&format("1.7")).0);
-    // `mimetype` deflated, or not the first entry: not a `.diacraft` file, whatever its extension.
+    // `mimetype` deflated, or not the first entry: not a `.rdrawcraft` file, whatever its extension.
     let mut items = vector_1();
     items[0] = Item::deflated("mimetype", MEDIA_DRAWING.as_bytes());
     assert_eq!(refused(&package(&items)), NativeError::NotNative);
@@ -373,7 +373,7 @@ fn width_of(doc: &Document, shape: usize) -> Option<String> {
     shape.sheet.cell("Width").and_then(|c| c.value.as_ref().map(|v| v.text().to_owned()))
 }
 
-fn unknown(opened: &diacraft_native::Opened) -> u64 {
+fn unknown(opened: &rdrawcraft_native::Opened) -> u64 {
     opened.notes.iter().map(|n| if let ReadNote::Unknown { count } = n { *count } else { 0 }).sum()
 }
 

@@ -18,7 +18,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use craft_snap as cs;
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 use kurbo::{BezPath, Point, Rect as KRect, Vec2};
 
 use super::Nudge;
@@ -1881,7 +1881,7 @@ mod direction_tests {
 mod policy_tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-    use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+    use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
     use super::*;
 

@@ -2,8 +2,8 @@
 //! whole with the declarations a prefix needs that an element above it made on its own start tag, and the model writer writes it where the prefix then means what it did, or says in words
 //! that it could not. Every read-back goes through the real reader, and the inputs are written by hand from the OASIS ODF standard (Part 3) and XML Namespaces 1.0.
 
-use diacraft_doc::{Document, OdfRun, RawElement, RawNode, Shape};
-use diacraft_odg::{Limits, OdgError, SaveNote, WriteOptions, read, write_with};
+use rdrawcraft_doc::{Document, OdfRun, RawElement, RawNode, Shape};
+use rdrawcraft_odg::{Limits, OdgError, SaveNote, WriteOptions, read, write_with};
 
 use crate::build::{DRAWING, package};
 use crate::drawing::Drawing;
@@ -31,7 +31,7 @@ fn save(doc: &Document) -> (Vec<u8>, Vec<SaveNote>) {
 }
 
 fn content(bytes: &[u8]) -> String {
-    let package = diacraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
+    let package = rdrawcraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
     String::from_utf8(package.part("content.xml").unwrap().to_vec()).unwrap()
 }
 
@@ -264,7 +264,7 @@ fn a_graphic_style_namespace_is_charged_only_when_used() {
     let required = items(&used);
     assert_eq!(required, items(&unused) + 3);
     let tight = Limits { max_items: required - 1, ..Limits::default() };
-    assert!(matches!(read(&used, &tight), Err(OdgError::Limit { kind: diacraft_odg::LimitKind::Items, .. })));
+    assert!(matches!(read(&used, &tight), Err(OdgError::Limit { kind: rdrawcraft_odg::LimitKind::Items, .. })));
     assert!(read(&unused, &tight).is_ok());
     assert!(read(&used, &Limits { max_items: required, ..tight }).is_ok());
 }
@@ -288,7 +288,7 @@ fn a_graphic_style_namespace_survives_on_its_attribute_and_child() {
 
         let (bytes, notes) = save(&crate::visit_styles::through_codec(&opened.doc));
         let xml = content(&bytes);
-        let root = diacraft_container::xml::parse(xml.as_bytes()).unwrap();
+        let root = rdrawcraft_container::xml::parse(xml.as_bytes()).unwrap();
         let automatic = root.child("automatic-styles").unwrap();
         let style = automatic.elements().find(|e| e.attr("style:name") == Some("gr1")).unwrap();
         assert_eq!(style.attr("x:flag"), Some("on"), "{scope}: {style:?}, {notes:?}");
@@ -356,7 +356,7 @@ fn the_properties_of_a_kept_style_carry_the_declaration_of_their_attribute() {
 
 // ---------------------------------------------------------------------------------------------------------------- an earlier version's attribute
 
-const DIA: &str = "urn:app.diacraft:extension";
+const DIA: &str = "urn:app.rdrawcraft:extension";
 
 /// The properties of the kept automatic paragraph style `P7` of the drawing whose automatic styles are `styles`, as the reader keeps them (`None` when it keeps none).
 fn kept_paragraph_properties(styles: &str) -> Option<RawElement> {
@@ -366,7 +366,7 @@ fn kept_paragraph_properties(styles: &str) -> Option<RawElement> {
     kept.element.children.iter().find_map(|c| if let RawNode::Element(e) = c { Some(e.clone()) } else { None })
 }
 
-/// **An attribute of an earlier version that the model writer carried in an attribute of DiaCraft's is read back as the attribute it stood for**, so that the style the second read gives is the
+/// **An attribute of an earlier version that the model writer carried in an attribute of RDrawCraft's is read back as the attribute it stood for**, so that the style the second read gives is the
 /// one the first gave; the model writer then carries it again, and nothing but the carrier is written (the file is the same bytes).
 #[test]
 fn a_carried_attribute_is_read_back_as_the_attribute_it_stood_for_and_carried_again() {
@@ -389,7 +389,7 @@ fn a_carried_attribute_is_read_back_as_the_attribute_it_stood_for_and_carried_ag
 /// **What is no carrier is no carrier**: the same attribute on text properties, another name, and a `text` prefix that is bound to another namespace are not read as `text:enable-numbering`; and the
 /// attribute written as it is in the file, beside a carrier of the same name, is one attribute.
 #[test]
-fn an_attribute_of_diacraft_that_is_no_carrier_is_not_read_as_one() {
+fn an_attribute_of_rdrawcraft_that_is_no_carrier_is_not_read_as_one() {
     let styles = format!(
         r#"<style:style style:name="P7" style:family="paragraph"><style:paragraph-properties xmlns:diacraft="{DIA}" diacraft:older-other="1" diacraft:older-enable-numbering-not="2"/><style:text-properties diacraft:older-enable-numbering="3" xmlns:diacraft="{DIA}"/></style:style>"#
     );

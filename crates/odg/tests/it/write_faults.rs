@@ -5,9 +5,9 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::Document;
-use diacraft_doc::{Cell, CellName, Shape, Text, TextPart, Value};
-use diacraft_odg::WriteError;
+use rdrawcraft_doc::Document;
+use rdrawcraft_doc::{Cell, CellName, Shape, Text, TextPart, Value};
+use rdrawcraft_odg::WriteError;
 
 use crate::build::{DRAWING, package};
 use crate::drawing::{Drawing, close};
@@ -43,7 +43,7 @@ fn has(tag: &str, name: &str) -> bool {
 
 /// A second save of the model as the save left it is no edit.
 #[track_caller]
-fn saves_again_as_no_edit(o: &Open, saved: &diacraft_odg::Written) {
+fn saves_again_as_no_edit(o: &Open, saved: &rdrawcraft_odg::Written) {
     let again = real(&o.doc, &saved.bytes, &saved.index).unwrap();
     assert!(!again.edited && again.bytes == saved.bytes, "the same model saved again is no edit");
 }
@@ -150,7 +150,7 @@ fn a_connector_routed_again_in_a_part_of_odf_1_0_or_1_1_gets_no_svg_d_and_loses_
         if version == "1.2" {
             assert!(saved.notes.is_empty(), "{what}: {:?}", saved.notes);
         } else {
-            assert_eq!(saved.notes, vec![diacraft_odg::SaveNote::RouteDroppedForVersion { page: 0, shape: 2 }], "{what}");
+            assert_eq!(saved.notes, vec![rdrawcraft_odg::SaveNote::RouteDroppedForVersion { page: 0, shape: 2 }], "{what}");
         }
         assert!(after.contains(&format!("office:version=\"{version}\"")), "{what}");
         let back = open_bytes(saved.bytes.clone());
@@ -179,7 +179,7 @@ fn a_text_set_on_a_picture_or_an_object_frame_is_refused_in_words_and_on_a_text_
         d.files.push(("Pictures/p.png".to_owned(), PNG.to_vec()));
         d.files.push(("Object 1/content.xml".to_owned(), b"<office:document-content/>".to_vec()));
         let mut o = open(&d);
-        assert_eq!(o.doc.pages.get(0).unwrap().shapes.get(0).unwrap().kind, diacraft_doc::ShapeType::Foreign, "{frame}");
+        assert_eq!(o.doc.pages.get(0).unwrap().shapes.get(0).unwrap().kind, rdrawcraft_doc::ShapeType::Foreign, "{frame}");
         shape_mut(&mut o.doc, 0, 1).text = text_of("Ab");
         match real(&o.doc, &o.bytes, &o.index) {
             Err(WriteError::Unsupported(words)) => assert!(words.contains("a text on a picture or an object frame"), "{words}"),

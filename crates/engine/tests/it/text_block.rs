@@ -5,11 +5,11 @@
 //! text block as a file writes them, and angles that are the radians a file holds (a quarter turn is `1.5707963267949`). The boxes the Text tool makes are
 //! an inch by a quarter of an inch.
 
-use diacraft_doc::{CellAddr, Document, Lookup, Owner};
-use diacraft_engine::draw::shape_corners;
-use diacraft_engine::{EngineError, Session};
-use diacraft_render::{Rendered, Renderer, View};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape, shape_with};
+use rdrawcraft_doc::{CellAddr, Document, Lookup, Owner};
+use rdrawcraft_engine::draw::shape_corners;
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_render::{Rendered, Renderer, View};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape, shape_with};
 use serde_json::{Value as Json, json};
 
 use crate::edit::{doc, id_of, route};
@@ -356,7 +356,7 @@ fn a_guarded_cell_is_not_moved_and_nothing_changes() {
 
 #[test]
 fn the_page_scale_is_applied_to_a_block_move() {
-    use diacraft_doc::{CellEdit, SheetRef, Value, WriteOrigin};
+    use rdrawcraft_doc::{CellEdit, SheetRef, Value, WriteOrigin};
     let mut s = blank_session();
     s.edit("scale", |d| {
         d.write_cell(&SheetRef::Page(1), &CellAddr::direct("DrawingScale"), CellEdit::Value(Value::from_text("2")), WriteOrigin::Drawing)
@@ -699,7 +699,7 @@ fn what_each_text_command_costs_on_a_page_of_500_shapes_and_300_connectors() {
         ("turn a block", (0..7).map(|i| ("text.block_rotate", json!({"id": one, "by": 15 + i}))).collect()),
         ("turn the label of a connector", (0..7).map(|i| ("text.block_rotate", json!({"id": connector, "by": 15 + i}))).collect()),
     ];
-    // Counted, not timed (`diacraft_calc::work`): the commits each command makes and the steps they take, against the steps of the recalculation of
+    // Counted, not timed (`rdrawcraft_calc::work`): the commits each command makes and the steps they take, against the steps of the recalculation of
     // the whole page, which is what each would cost if it were not a recalculation of what changed.
     let whole = steps_of_the_whole_page(&s);
     for (what, steps) in cases {

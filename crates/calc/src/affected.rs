@@ -59,7 +59,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     CellAddr, CellName, Document, Formula, FormulaSlot, Keying, Owner, Rebind, RowKey, SectionKey, ShapeRef, Sheet, SheetRef, keying,
 };
 
@@ -674,11 +674,11 @@ fn master_cross_of(ev: &mut Evaluator<'_, '_>, memo: &mut MasterCross, shape: &S
 
 /// The `ID` a reference names when it is a plain `Sheet.<id>` of the part its formula is in (`Sheet.12!Width`, no other qualifier, not found on a master): the one
 /// spelling whose answer a shape taken out from the page decides by its `ID` alone. `None` for any other.
-pub(crate) fn plain_sheet_id(r: &diacraft_formula::CellRef, env: &Env) -> Option<u32> {
+pub(crate) fn plain_sheet_id(r: &rdrawcraft_formula::CellRef, env: &Env) -> Option<u32> {
     if env.rebind.is_some() {
         return None;
     }
-    let [diacraft_formula::Qualifier::Path(segments)] = r.qualifiers.as_slice() else { return None };
+    let [rdrawcraft_formula::Qualifier::Path(segments)] = r.qualifiers.as_slice() else { return None };
     let [word, id] = segments.as_slice() else { return None };
     if !word.name.eq_ignore_ascii_case("Sheet") || word.index.is_some() || id.index.is_some() {
         return None;

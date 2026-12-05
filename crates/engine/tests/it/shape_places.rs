@@ -2,15 +2,15 @@
 //!
 //! The model keeps an unknown node of a `Shapes` element (a foreign element, a comment between the shapes) as the count of shapes that stood before it, and a model writer puts it back
 //! after that many (`sheet_places.rs` has the same for the rows and the sections of a sheet). A command that takes a shape out, puts one in or moves one has to move the count with
-//! it, or the node stands one place off in the file a model writer makes (a `.diacraft` file saved as a VSDX file): **a node goes on following the shape it followed, a node whose shape
+//! it, or the node stands one place off in the file a model writer makes (a `.rdrawcraft` file saved as a VSDX file): **a node goes on following the shape it followed, a node whose shape
 //! is deleted goes with the shape before it, a new shape goes ahead of a node that stood after the shape before it, and a node before the first shape stays before it.**
 //!
 //! An outline lists the children of a `Shapes` element in order: a shape as `s<ID>` (with its own members in braces when it holds a `Shapes` element), an unknown element as
 //! `?Name` and a comment as `#text`.
 
-use diacraft_container::xml::{El, Node};
-use diacraft_engine::Session;
-use diacraft_testkit::package::{PageSpec, VsdxBuilder};
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder};
 use serde_json::{Value, json};
 
 use crate::odg_build::Dir;
@@ -86,7 +86,7 @@ fn list(el: &El) -> Vec<String> {
 fn outline(package: &[u8]) -> Vec<String> {
     let parts = parts_of(package);
     let bytes = parts.iter().find(|(name, _)| name.ends_with("/pages/page1.xml")).map(|(_, bytes)| bytes).expect("the package has no first page");
-    let root = diacraft_opc::xml::parse(bytes).unwrap();
+    let root = rdrawcraft_opc::xml::parse(bytes).unwrap();
     root.elements().filter(|e| e.is("Shapes")).flat_map(list).collect()
 }
 
@@ -204,7 +204,7 @@ fn the_drawing_stands_as_its_outline_says_in_the_file_and_in_what_a_model_writer
     let vsdx = dir.write("a.vsdx", &package());
     assert_eq!(outline(&package()), before());
     let mut s = open(&vsdx);
-    let native = dir.path("a.diacraft");
+    let native = dir.path("a.rdrawcraft");
     save_as(&mut s, &native);
     let mut s = open(&native);
     let out = dir.path("b.vsdx");
@@ -212,34 +212,34 @@ fn the_drawing_stands_as_its_outline_says_in_the_file_and_in_what_a_model_writer
     assert_eq!(outline(&dir.read("b.vsdx")), before());
 }
 
-/// A `.diacraft` file, opened, changed, and saved as a VSDX file: the node stands after the shape it followed.
+/// A `.rdrawcraft` file, opened, changed, and saved as a VSDX file: the node stands after the shape it followed.
 #[test]
-fn a_model_writer_puts_each_unknown_node_after_the_shape_it_followed_in_a_diacraft_file_saved_as_vsdx() {
+fn a_model_writer_puts_each_unknown_node_after_the_shape_it_followed_in_a_rdrawcraft_file_saved_as_vsdx() {
     let mut failures = Vec::new();
     let cases = cases();
     for case in &cases {
         let dir = Dir::new();
         let vsdx = dir.write("a.vsdx", &package());
-        let native = dir.path("a.diacraft");
+        let native = dir.path("a.rdrawcraft");
         save_as(&mut open(&vsdx), &native);
         let mut s = open(&native);
         (case.run)(&mut s);
         let out = dir.path("b.vsdx");
         save_as(&mut s, &out);
-        check(case, &case.expect, &dir.read("b.vsdx"), ".diacraft to .vsdx", &mut failures);
+        check(case, &case.expect, &dir.read("b.vsdx"), ".rdrawcraft to .vsdx", &mut failures);
     }
     report(failures, cases.len());
 }
 
-/// The same edit saved in the `.diacraft` file, which is then opened and saved as a VSDX file.
+/// The same edit saved in the `.rdrawcraft` file, which is then opened and saved as a VSDX file.
 #[test]
-fn a_diacraft_file_keeps_the_place_of_each_node_among_the_shapes_through_a_save_and_a_reopen() {
+fn a_rdrawcraft_file_keeps_the_place_of_each_node_among_the_shapes_through_a_save_and_a_reopen() {
     let mut failures = Vec::new();
     let cases = cases();
     for case in &cases {
         let dir = Dir::new();
         let vsdx = dir.write("a.vsdx", &package());
-        let native = dir.path("a.diacraft");
+        let native = dir.path("a.rdrawcraft");
         save_as(&mut open(&vsdx), &native);
         let mut s = open(&native);
         (case.run)(&mut s);
@@ -247,12 +247,12 @@ fn a_diacraft_file_keeps_the_place_of_each_node_among_the_shapes_through_a_save_
         let mut again = open(&native);
         let out = dir.path("b.vsdx");
         save_as(&mut again, &out);
-        check(case, &case.expect, &dir.read("b.vsdx"), ".diacraft saved, opened, saved as .vsdx", &mut failures);
+        check(case, &case.expect, &dir.read("b.vsdx"), ".rdrawcraft saved, opened, saved as .vsdx", &mut failures);
     }
     report(failures, cases.len());
 }
 
-/// A VSDX drawing changed and saved as a `.diacraft` file, which is opened and saved as a VSDX file: a Save As across the formats and back.
+/// A VSDX drawing changed and saved as a `.rdrawcraft` file, which is opened and saved as a VSDX file: a Save As across the formats and back.
 #[test]
 fn a_save_as_across_the_formats_keeps_the_place_of_each_node_among_the_shapes() {
     let mut failures = Vec::new();
@@ -262,12 +262,12 @@ fn a_save_as_across_the_formats_keeps_the_place_of_each_node_among_the_shapes() 
         let vsdx = dir.write("a.vsdx", &package());
         let mut s = open(&vsdx);
         (case.run)(&mut s);
-        let native = dir.path("b.diacraft");
+        let native = dir.path("b.rdrawcraft");
         save_as(&mut s, &native);
         let mut again = open(&native);
         let out = dir.path("c.vsdx");
         save_as(&mut again, &out);
-        check(case, &case.expect, &dir.read("c.vsdx"), ".vsdx to .diacraft to .vsdx", &mut failures);
+        check(case, &case.expect, &dir.read("c.vsdx"), ".vsdx to .rdrawcraft to .vsdx", &mut failures);
     }
     report(failures, cases.len());
 }
@@ -280,7 +280,7 @@ fn an_undo_puts_each_node_among_the_shapes_back_where_it_stood() {
     for case in &cases {
         let dir = Dir::new();
         let vsdx = dir.write("a.vsdx", &package());
-        let native = dir.path("a.diacraft");
+        let native = dir.path("a.rdrawcraft");
         save_as(&mut open(&vsdx), &native);
         let mut s = open(&native);
         (case.run)(&mut s);
@@ -306,20 +306,20 @@ fn a_command_that_changes_a_page_of_thousands_of_shapes_reads_the_nodes_and_the_
     let dir = Dir::new();
     let mut s = open(&dir.write("many.vsdx", &bytes));
     // A delete: the nodes once, no key.
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     call(&mut s, "shape.delete", json!({"ids": [10]}));
-    let (keys, nodes) = (diacraft_doc::work::follow_keys(), diacraft_doc::work::places_read());
+    let (keys, nodes) = (rdrawcraft_doc::work::follow_keys(), rdrawcraft_doc::work::places_read());
     assert_eq!(keys, 0, "a delete reads no key");
     assert!(nodes <= 2 * u64::from(SHAPES), "the nodes of the list were read {nodes} times for one delete: once for the shape taken out");
     // A shape drawn: the same.
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     call(&mut s, "shape.draw", json!({"page": 1, "tool": "rectangle", "points": [[1.0, 1.0], [2.0, 2.0]]}));
-    assert_eq!(diacraft_doc::work::follow_keys(), 0, "a drawn shape reads no key");
-    assert!(diacraft_doc::work::places_read() <= 2 * u64::from(SHAPES));
+    assert_eq!(rdrawcraft_doc::work::follow_keys(), 0, "a drawn shape reads no key");
+    assert!(rdrawcraft_doc::work::places_read() <= 2 * u64::from(SHAPES));
     // A change of the drawing order rebuilds the list: the keys of the old and the new list once each, and the nodes once.
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     call(&mut s, "shape.order", json!({"ids": [20], "to": "front"}));
-    let keys = diacraft_doc::work::follow_keys();
+    let keys = rdrawcraft_doc::work::follow_keys();
     assert!(keys <= 2 * u64::from(SHAPES) + 2, "the keys were read {keys} times for one change of the order of {SHAPES} shapes");
-    assert!(diacraft_doc::work::places_read() <= 2 * u64::from(SHAPES));
+    assert!(rdrawcraft_doc::work::places_read() <= 2 * u64::from(SHAPES));
 }

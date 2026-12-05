@@ -67,8 +67,8 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_calc::{Budget, Changes};
-use diacraft_doc::{
+use rdrawcraft_calc::{Budget, Changes};
+use rdrawcraft_doc::{
     Cell, CellAddr, CellEdit, CellWrite, Document, FormulaSlot, MAX_SHAPE_DEPTH, Owner, Page, Shape, ShapeList, ShapeRef, Sheet, SheetRef, Value,
     WriteOrigin,
 };
@@ -81,7 +81,7 @@ use super::read::{Pose, Reader};
 use super::route::P;
 use super::settle::{Rerouted, Routing, route_after_within, settle_kept_within};
 use super::{MAX_COORD, Problem, write_length};
-use diacraft_units::{Quantity, Unit};
+use rdrawcraft_units::{Quantity, Unit};
 
 /// How near the frame a group had must be to the box of its members for it to be that box: a millionth of an inch, which is more than the nine places a
 /// cell holds and less than anything a person sees.
@@ -537,7 +537,7 @@ fn carry_own_points(doc: &mut Document, group: &SheetRef, by: P) -> Result<Vec<(
     OWN_POINTS.with(|c| c.set(c.get().saturating_add(wanted.len())));
     let mut written = Vec::with_capacity(wanted.len());
     for (addr, value) in wanted {
-        diacraft_calc::write_value(doc, group, &addr, &Quantity::new(value, Unit::Inch), WriteOrigin::Drawing)?;
+        rdrawcraft_calc::write_value(doc, group, &addr, &Quantity::new(value, Unit::Inch), WriteOrigin::Drawing)?;
         written.push((group.clone(), addr));
     }
     Ok(written)
@@ -804,8 +804,8 @@ fn refit_within(before: &Document, doc: &mut Document, mut steps: u64) -> Result
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-    use diacraft_doc::{Cell, CellEdit, CellWrite, Connect, Shape, Value, WriteOrigin};
-    use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+    use rdrawcraft_doc::{Cell, CellEdit, CellWrite, Connect, Shape, Value, WriteOrigin};
+    use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
     use super::*;
     use crate::draw::{drop_shape, group_shapes, move_shapes, page_mut};
@@ -838,8 +838,8 @@ mod tests {
 
     /// A shape with `ID` `id` whose `PinX` is `x`: another `x` is a shape that can have moved the box of its group.
     fn pinned(id: u32, x: &str) -> Arc<Shape> {
-        let mut sheet = diacraft_doc::Sheet::default();
-        sheet.cells.insert(diacraft_doc::CellName::new("PinX"), Cell::constant(Value::from_text(x)));
+        let mut sheet = rdrawcraft_doc::Sheet::default();
+        sheet.cells.insert(rdrawcraft_doc::CellName::new("PinX"), Cell::constant(Value::from_text(x)));
         Arc::new(Shape { sheet: Arc::new(sheet), ..Shape::new(id) })
     }
 
@@ -1188,7 +1188,7 @@ mod tests {
         let base = pinned(1, "1");
         let with = |name: &str, v: &str| {
             let mut sheet = (*base.sheet).clone();
-            sheet.cells.insert(diacraft_doc::CellName::new(name), constant(v));
+            sheet.cells.insert(rdrawcraft_doc::CellName::new(name), constant(v));
             Shape { sheet: Arc::new(sheet), ..Shape::clone(&base) }
         };
         assert!(!might_move(&base, &Shape::clone(&base)), "the same sheet");
@@ -1203,11 +1203,11 @@ mod tests {
         assert!(might_move(&base, &Shape { master_shape: Some(3), ..Shape::clone(&base) }));
         // The rows of a geometry section give a line's box: another section, or one that holds another cell.
         let section = |x: &str| {
-            let mut section = diacraft_doc::Section::new("Geometry", Some(0));
-            section.cells.insert(diacraft_doc::CellName::new("NoFill"), constant(x));
+            let mut section = rdrawcraft_doc::Section::new("Geometry", Some(0));
+            section.cells.insert(rdrawcraft_doc::CellName::new("NoFill"), constant(x));
             Arc::new(section)
         };
-        let shaped = |sections: Vec<Arc<diacraft_doc::Section>>| {
+        let shaped = |sections: Vec<Arc<rdrawcraft_doc::Section>>| {
             let mut sheet = (*base.sheet).clone();
             sheet.sections = sections;
             Shape { sheet: Arc::new(sheet), ..Shape::clone(&base) }
@@ -1216,12 +1216,12 @@ mod tests {
         assert!(might_move(&shaped(vec![section("0")]), &shaped(vec![section("1")])));
         assert!(might_move(&shaped(vec![section("0")]), &shaped(vec![])), "a section taken away");
         let other = {
-            let mut section = diacraft_doc::Section::new("Fill", None);
-            section.cells.insert(diacraft_doc::CellName::new("NoFill"), constant("1"));
+            let mut section = rdrawcraft_doc::Section::new("Fill", None);
+            section.cells.insert(rdrawcraft_doc::CellName::new("NoFill"), constant("1"));
             Arc::new(section)
         };
         assert!(
-            !might_move(&shaped(vec![other.clone()]), &shaped(vec![Arc::new(diacraft_doc::Section::new("Fill", None))])),
+            !might_move(&shaped(vec![other.clone()]), &shaped(vec![Arc::new(rdrawcraft_doc::Section::new("Fill", None))])),
             "a section that is no geometry is no box"
         );
     }
@@ -1303,7 +1303,7 @@ mod tests {
             let mut doc = DocBuilder::new().page(1, page).build();
             if glued_begin {
                 let row = Connect { from_sheet: 30, from_cell: Some(Arc::from("BeginX")), to_sheet: 21, ..Connect::default() };
-                page_mut(&mut doc, 1).unwrap().connects = diacraft_doc::Connects::from_vec(vec![row]);
+                page_mut(&mut doc, 1).unwrap().connects = rdrawcraft_doc::Connects::from_vec(vec![row]);
             }
             doc
         };
@@ -1337,7 +1337,7 @@ mod tests {
     fn the_glued_ends_of_a_page_are_the_begin_and_end_cells_of_its_connect_rows_counted_once() {
         let mut doc = Document::new_blank();
         let row = |from: u32, cell: Option<&str>| Connect { from_sheet: from, from_cell: cell.map(Arc::from), to_sheet: 1, ..Connect::default() };
-        page_mut(&mut doc, 1).unwrap().connects = diacraft_doc::Connects::from_vec(vec![
+        page_mut(&mut doc, 1).unwrap().connects = rdrawcraft_doc::Connects::from_vec(vec![
             row(5, Some("BeginX")),
             row(5, Some("BeginY")),
             row(6, Some("EndY")),
@@ -1357,8 +1357,8 @@ mod tests {
 mod cost {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-    use diacraft_doc::{Connect, Connects, Document, Owner, SheetRef};
-    use diacraft_testkit::build::{DocBuilder, PageBuilder};
+    use rdrawcraft_doc::{Connect, Connects, Document, Owner, SheetRef};
+    use rdrawcraft_testkit::build::{DocBuilder, PageBuilder};
 
     use super::tests::{group, leaf, refit_in, refit_n, wire};
     use super::*;
@@ -1713,8 +1713,8 @@ mod cost {
 mod findings {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-    use diacraft_doc::{Connect, Connects, Row, RowKey, Section, Value};
-    use diacraft_testkit::build::{DocBuilder, PageBuilder};
+    use rdrawcraft_doc::{Connect, Connects, Row, RowKey, Section, Value};
+    use rdrawcraft_testkit::build::{DocBuilder, PageBuilder};
 
     use super::cost::{crowded, leaves_moved_out, sibling_leaf};
     use super::tests::{group, leaf, refit_n};
@@ -1827,9 +1827,9 @@ mod findings {
     fn rows_section(rows: usize, row_type: &str) -> Section {
         let mut section = Section::new("Geometry", Some(0));
         for k in 0..rows {
-            let mut cells = diacraft_doc::Cells::new();
-            cells.insert(diacraft_doc::CellName::new("X"), Cell::constant(Value::from_text("1")));
-            cells.insert(diacraft_doc::CellName::new("Y"), Cell::constant(Value::from_text("1")));
+            let mut cells = rdrawcraft_doc::Cells::new();
+            cells.insert(rdrawcraft_doc::CellName::new("X"), Cell::constant(Value::from_text("1")));
+            cells.insert(rdrawcraft_doc::CellName::new("Y"), Cell::constant(Value::from_text("1")));
             section.rows.push(Arc::new(Row { ix: Some(u32::try_from(k).unwrap()), row_type: Some(Arc::from(row_type)), cells, ..Row::default() }));
         }
         section
@@ -2005,7 +2005,7 @@ mod findings {
         if broken {
             let mut cell = Cell::constant(Value::from_text("0"));
             cell.error = Some(Arc::from("#REF!"));
-            Arc::make_mut(&mut original.sheet).cells.insert(diacraft_doc::CellName::new("Angle"), cell);
+            Arc::make_mut(&mut original.sheet).cells.insert(rdrawcraft_doc::CellName::new("Angle"), cell);
         }
         let rows: Vec<Connect> = doc.page(page).unwrap().connects.iter().filter(|c| c.from_sheet == made.id).cloned().collect();
         let list = page_mut(doc, page).unwrap();
@@ -2134,7 +2134,7 @@ mod findings {
         for at in 0..list.shapes.len() {
             let shape = list.shapes.get_mut(at).map(Arc::make_mut).unwrap();
             if shape.id != 20 {
-                Arc::make_mut(&mut shape.sheet).cells.insert(diacraft_doc::CellName::new("ConFixedCode"), Cell::constant(Value::from_text("3")));
+                Arc::make_mut(&mut shape.sheet).cells.insert(rdrawcraft_doc::CellName::new("ConFixedCode"), Cell::constant(Value::from_text("3")));
             }
         }
         let mut after = leaf_moved_out_on(&before, &[1]);
@@ -2201,13 +2201,13 @@ mod findings {
             let cell = Cell::with_formula(formula, None);
             let sheet = Arc::make_mut(&mut shape.sheet);
             if in_row {
-                let mut cells = diacraft_doc::Cells::new();
-                cells.insert(diacraft_doc::CellName::new("X"), cell);
+                let mut cells = rdrawcraft_doc::Cells::new();
+                cells.insert(rdrawcraft_doc::CellName::new("X"), cell);
                 let mut section = Section::new("Geometry", Some(0));
                 section.rows.push(Arc::new(Row { ix: Some(0), cells, ..Row::default() }));
                 sheet.sections.push(Arc::new(section));
             } else {
-                sheet.cells.insert(diacraft_doc::CellName::new("PinX"), cell);
+                sheet.cells.insert(rdrawcraft_doc::CellName::new("PinX"), cell);
             }
             has_frame_formula(&shape.sheet)
         };

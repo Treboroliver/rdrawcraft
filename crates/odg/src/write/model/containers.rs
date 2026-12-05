@@ -18,8 +18,8 @@
 
 use std::collections::HashMap;
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{Document, Placed, RawElement, RawNode};
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{Document, Placed, RawElement, RawNode};
 
 use super::document::Left;
 use super::{WORDS_KEPT, WORDS_NAMES, bounded, ensure_declarations, set_version};
@@ -35,7 +35,7 @@ const DRAW_URI: &str = "urn:oasis:names:tc:opendocument:xmlns:drawing:1.0";
 const FO_URI: &str = "urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0";
 const SVG_URI: &str = "urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0";
 
-/// What the document's containers hold that a part can be given back, at most, in bytes of markup: the reader reads no more of a part (and a `.diacraft` file holds no more).
+/// What the document's containers hold that a part can be given back, at most, in bytes of markup: the reader reads no more of a part (and a `.rdrawcraft` file holds no more).
 const MOST_KEPT: usize = 16 * 1024 * 1024;
 
 /// The local name of an element or attribute name as written.
@@ -143,7 +143,7 @@ pub(super) fn dress(
     if !bounded(entries.iter().map(|p| &p.node), MOST_KEPT) {
         return Err(WriteError::Unsupported(WORDS_KEPT));
     }
-    let mut root = diacraft_container::xml::parse(text.as_bytes()).map_err(|e| WriteError::SelfCheck(format!("the package made is not XML: {e}")))?;
+    let mut root = rdrawcraft_container::xml::parse(text.as_bytes()).map_err(|e| WriteError::SelfCheck(format!("the package made is not XML: {e}")))?;
     let mut unplaced = 0usize;
     if let Some((_, attrs)) = own_root {
         // The package is written as an ODF 1.4 one (every part says so), whatever the file the model was read from was: the two prefixes of the pre-standard W3C namespaces (`fo` and
@@ -215,7 +215,7 @@ pub(super) fn dress(
             continue;
         }
         let place = usize::try_from(entry.after).unwrap_or(usize::MAX);
-        let node = diacraft_sheetxml::passthrough::node_to_tree(chain.node);
+        let node = rdrawcraft_sheetxml::passthrough::node_to_tree(chain.node);
         match by_path.get(&key) {
             Some(&at) => {
                 if let Some((_, list)) = groups.get_mut(at) {
@@ -252,7 +252,7 @@ pub(super) fn dress(
         container.children = merged;
     }
     let left = super::document::put(part, &mut root, doc, limits, work, pictures)?.plus(Left { containers: unplaced, ..Left::default() });
-    let bytes = diacraft_container::xml::to_bytes(&root, b"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n", b"\n", true)
+    let bytes = rdrawcraft_container::xml::to_bytes(&root, b"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n", b"\n", true)
         .map_err(|_| WriteError::Unsupported(WORDS_NAMES))?;
     work.charge_copy(bytes.len(), limits)?;
     Ok(Dressed { bytes, left })
@@ -267,7 +267,7 @@ mod tests {
     use super::*;
 
     fn el(name: &str, children: Vec<RawNode>) -> RawNode {
-        RawNode::Element(RawElement { name: Arc::from(name), attrs: diacraft_doc::RawAttrs::new(), children })
+        RawNode::Element(RawElement { name: Arc::from(name), attrs: rdrawcraft_doc::RawAttrs::new(), children })
     }
 
     fn chain(node: &RawNode) -> Option<(Vec<&str>, String)> {

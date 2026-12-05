@@ -2,7 +2,7 @@
 //!
 //! The model keeps an unknown node (a foreign element, a comment) as the count of typed children that stood before it (`Placed::after`), and a model writer puts it back
 //! after that many. A command that puts a row, a section or a cell before the node, or takes one out, has to move the count with it, or the node is written one place off:
-//! a comment that stood after row 2 stands after row 1 (or row 3) in the file a model writer makes (a `.diacraft` file saved as a VSDX file, a Save As across the formats).
+//! a comment that stood after row 2 stands after row 1 (or row 3) in the file a model writer makes (a `.rdrawcraft` file saved as a VSDX file, a Save As across the formats).
 //!
 //! The drawing is [`PACKAGE`]: a shape whose `Scratch` section has an unknown element before its first row, one after its second and one after its last, a `User` section of named
 //! rows with one between them, a comment between the two sections, an unknown element after the last section, and an instance of a master whose section holds the same kind of nodes.
@@ -12,9 +12,9 @@
 //! An outline lists the children of the shape that are not cells, in order: a section as `Name[its rows and its unknown nodes]`, a row by its `K` or its name (`new` for a row
 //! the command made), an unknown element as `?Name` and a comment as `#text`.
 
-use diacraft_container::xml::{El, Node};
-use diacraft_engine::Session;
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder};
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder};
 use serde_json::{Value, json};
 
 use crate::odg_build::Dir;
@@ -99,7 +99,7 @@ fn section_outline(section: &El) -> String {
 fn outline(package: &[u8], id: &str) -> Vec<String> {
     let parts = parts_of(package);
     let part = parts.iter().find(|(name, _)| name.ends_with(PAGE_PART_TAIL)).map(|(_, bytes)| bytes).expect("the package has no first page");
-    let root = diacraft_opc::xml::parse(part).unwrap();
+    let root = rdrawcraft_opc::xml::parse(part).unwrap();
     let shape = root
         .elements()
         .filter(|e| e.is("Shapes"))
@@ -369,7 +369,7 @@ fn the_drawing_stands_as_its_outline_says_in_the_file_and_in_what_a_model_writer
     assert_eq!(outline(&package(), "1"), shape_1());
     assert_eq!(outline(&package(), "2"), shape_2());
     let mut s = open(&vsdx);
-    let native = dir.path("a.diacraft");
+    let native = dir.path("a.rdrawcraft");
     save_as(&mut s, &native);
     let mut s = open(&native);
     let out = dir.path("b.vsdx");
@@ -378,34 +378,34 @@ fn the_drawing_stands_as_its_outline_says_in_the_file_and_in_what_a_model_writer
     assert_eq!(outline(&dir.read("b.vsdx"), "2"), shape_2());
 }
 
-/// A `.diacraft` file, opened, changed, and saved as a VSDX file: the node stands after the row it followed.
+/// A `.rdrawcraft` file, opened, changed, and saved as a VSDX file: the node stands after the row it followed.
 #[test]
-fn a_model_writer_puts_each_unknown_node_after_the_row_it_followed_in_a_diacraft_file_saved_as_vsdx() {
+fn a_model_writer_puts_each_unknown_node_after_the_row_it_followed_in_a_rdrawcraft_file_saved_as_vsdx() {
     let mut failures = Vec::new();
     let cases = cases();
     for case in &cases {
         let dir = Dir::new();
         let vsdx = dir.write("a.vsdx", &package());
-        let native = dir.path("a.diacraft");
+        let native = dir.path("a.rdrawcraft");
         save_as(&mut open(&vsdx), &native);
         let mut s = open(&native);
         (case.run)(&mut s);
         let out = dir.path("b.vsdx");
         save_as(&mut s, &out);
-        check(case, &case.expect, &dir.read("b.vsdx"), ".diacraft to .vsdx", &mut failures);
+        check(case, &case.expect, &dir.read("b.vsdx"), ".rdrawcraft to .vsdx", &mut failures);
     }
     report(failures, cases.len());
 }
 
-/// The same edit saved in the `.diacraft` file, which is then opened and saved as a VSDX file: the file holds the place as the session had it.
+/// The same edit saved in the `.rdrawcraft` file, which is then opened and saved as a VSDX file: the file holds the place as the session had it.
 #[test]
-fn a_diacraft_file_keeps_the_place_of_each_unknown_node_through_a_save_and_a_reopen() {
+fn a_rdrawcraft_file_keeps_the_place_of_each_unknown_node_through_a_save_and_a_reopen() {
     let mut failures = Vec::new();
     let cases = cases();
     for case in &cases {
         let dir = Dir::new();
         let vsdx = dir.write("a.vsdx", &package());
-        let native = dir.path("a.diacraft");
+        let native = dir.path("a.rdrawcraft");
         save_as(&mut open(&vsdx), &native);
         let mut s = open(&native);
         (case.run)(&mut s);
@@ -413,12 +413,12 @@ fn a_diacraft_file_keeps_the_place_of_each_unknown_node_through_a_save_and_a_reo
         let mut again = open(&native);
         let out = dir.path("b.vsdx");
         save_as(&mut again, &out);
-        check(case, &case.expect, &dir.read("b.vsdx"), ".diacraft saved, opened, saved as .vsdx", &mut failures);
+        check(case, &case.expect, &dir.read("b.vsdx"), ".rdrawcraft saved, opened, saved as .vsdx", &mut failures);
     }
     report(failures, cases.len());
 }
 
-/// A VSDX drawing changed and saved as a `.diacraft` file, which is opened and saved as a VSDX file: a Save As across the formats and back.
+/// A VSDX drawing changed and saved as a `.rdrawcraft` file, which is opened and saved as a VSDX file: a Save As across the formats and back.
 #[test]
 fn a_save_as_across_the_formats_keeps_the_place_of_each_unknown_node() {
     let mut failures = Vec::new();
@@ -428,12 +428,12 @@ fn a_save_as_across_the_formats_keeps_the_place_of_each_unknown_node() {
         let vsdx = dir.write("a.vsdx", &package());
         let mut s = open(&vsdx);
         (case.run)(&mut s);
-        let native = dir.path("b.diacraft");
+        let native = dir.path("b.rdrawcraft");
         save_as(&mut s, &native);
         let mut again = open(&native);
         let out = dir.path("c.vsdx");
         save_as(&mut again, &out);
-        check(case, &case.expect, &dir.read("c.vsdx"), ".vsdx to .diacraft to .vsdx", &mut failures);
+        check(case, &case.expect, &dir.read("c.vsdx"), ".vsdx to .rdrawcraft to .vsdx", &mut failures);
     }
     report(failures, cases.len());
 }
@@ -463,7 +463,7 @@ fn an_undo_puts_each_unknown_node_back_where_it_stood() {
     for case in &cases {
         let dir = Dir::new();
         let vsdx = dir.write("a.vsdx", &package());
-        let native = dir.path("a.diacraft");
+        let native = dir.path("a.rdrawcraft");
         save_as(&mut open(&vsdx), &native);
         let mut s = open(&native);
         (case.run)(&mut s);
@@ -486,7 +486,7 @@ fn a_redo_puts_each_unknown_node_where_the_commands_put_it() {
     for case in &cases {
         let dir = Dir::new();
         let vsdx = dir.write("a.vsdx", &package());
-        let native = dir.path("a.diacraft");
+        let native = dir.path("a.rdrawcraft");
         save_as(&mut open(&vsdx), &native);
         let mut s = open(&native);
         (case.run)(&mut s);
@@ -530,9 +530,9 @@ fn a_copy_of_thousands_of_rows_into_an_instance_moves_the_nodes_of_its_section_i
     let dir = Dir::new();
     let mut s = open(&dir.write("big.vsdx", &bytes));
     assert_eq!(places_in(&s, 2, "Scratch"), [1, 2], "the nodes stand after the first row and after the second");
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     call(&mut s, "sheet.add_row", SHAPE_2, json!({"section": "Scratch", "after": 1}));
-    let read = diacraft_doc::work::places_read();
+    let read = rdrawcraft_doc::work::places_read();
     assert!(read <= 4 * 2, "the places of two nodes were read {read} times: a few passes over them, and not one for each of {ROWS} rows");
     // After the copy the first node follows the row `a` ahead of the rows put in after it (right before `b`, which is at 2500), and the second follows the last row; then the row
     // put in at the front moves both by one.
@@ -553,13 +553,13 @@ fn a_command_reads_the_nodes_of_a_section_in_one_pass_whatever_number_of_rows_it
     let mut s = open(&dir.write("many.vsdx", &bytes));
     assert_eq!(places_in(&s, 1, "Scratch").len(), ROWS);
     // A row before the first numbers every row again.
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     call(&mut s, "sheet.add_row", SHAPE_1, json!({"section": "Scratch", "before": 1}));
-    assert!(diacraft_doc::work::places_read() <= 2 * ROWS as u64, "one pass over the {ROWS} nodes for the row put in");
+    assert!(rdrawcraft_doc::work::places_read() <= 2 * ROWS as u64, "one pass over the {ROWS} nodes for the row put in");
     // A row taken out from the front numbers them all again.
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     call(&mut s, "sheet.delete_row", SHAPE_1, json!({"section": "Scratch", "row": 1}));
-    assert!(diacraft_doc::work::places_read() <= 2 * ROWS as u64, "one pass over the {ROWS} nodes for the row taken out");
+    assert!(rdrawcraft_doc::work::places_read() <= 2 * ROWS as u64, "one pass over the {ROWS} nodes for the row taken out");
     // The two together are no change to a node: each stands after the row it followed.
     assert_eq!(places_in(&s, 1, "Scratch"), (1..=ROWS as u32).collect::<Vec<_>>());
 }

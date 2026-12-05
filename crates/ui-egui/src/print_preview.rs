@@ -1,6 +1,6 @@
 //! The picture of a sheet in the Print view: what is asked of the render worker, and what is shown meanwhile.
 //!
-//! The preview shows **a sheet of the print as the printer would be given it**: the same plan (`diacraft_render::print`) and the same walk as the
+//! The preview shows **a sheet of the print as the printer would be given it**: the same plan (`rdrawcraft_render::print`) and the same walk as the
 //! PDF, drawn as pixels (`Renderer::render_sheet`), in the colours chosen: black and white draws it in greys, and choosing it asks for the sheet
 //! again at once (the colours are part of what a picture is of). The window asks for the sheet it shows at a resolution that serves its size on the screen, and a
 //! worker thread draws it: **a frame never waits for a sheet**. The sheet that was last drawn stays on the screen, scaled to where the sheet is now,
@@ -11,9 +11,9 @@
 
 use std::sync::Arc;
 
-use diacraft_engine::doc::Document;
-use diacraft_render::print::{PrintColor, Sheet};
-use diacraft_render::{Limits, SkipKind, View};
+use rdrawcraft_engine::doc::Document;
+use rdrawcraft_render::print::{PrintColor, Sheet};
+use rdrawcraft_render::{Limits, SkipKind, View};
 use egui::{Context, TextureHandle, TextureOptions};
 use kurbo::Affine;
 
@@ -71,7 +71,7 @@ impl Preview {
         Preview::with_mode(Mode::Thread(Some(system_drawer())))
     }
 
-    /// Sheets drawn on a thread of their own by `make`'s drawer: over the database the application shares (`DiacraftApp::with_fonts`).
+    /// Sheets drawn on a thread of their own by `make`'s drawer: over the database the application shares (`RdrawcraftApp::with_fonts`).
     pub(crate) fn threaded_with(make: MakeDrawer) -> Preview {
         Preview::with_mode(Mode::Thread(Some(make)))
     }
@@ -209,7 +209,7 @@ impl Preview {
 
 /// What the preview says when a sheet could not be drawn.
 pub const LOST_SHEET: &str =
-    "This sheet could not be drawn. DiaCraft met an internal problem while drawing it. Your drawing is not changed. Please report this bug.";
+    "This sheet could not be drawn. RDrawCraft met an internal problem while drawing it. Your drawing is not changed. Please report this bug.";
 
 /// The resolution to draw a sheet at, in pixels to the inch: it shows `inches_wide` across `points` screen points of `pixels_per_point` pixels each,
 /// and the least resolution of [`RESOLUTIONS`] that serves that is chosen, held to [`MAX_SIDE_PX`] on the sheet's longer side (and to `max_side`, what

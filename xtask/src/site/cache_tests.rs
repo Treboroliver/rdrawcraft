@@ -165,7 +165,7 @@ fn cache_control_is_read_for_what_a_browser_does_with_it() {
 
 #[test]
 fn a_hashed_name_has_sixteen_digits_before_the_extension_or_twelve_between_two_dots() {
-    assert_eq!(cache::name_hash("app/parts/diacraft-web-1-886391bcd94eb6f7.wasm"), Some("886391bcd94eb6f7"));
+    assert_eq!(cache::name_hash("app/parts/rdrawcraft-web-1-886391bcd94eb6f7.wasm"), Some("886391bcd94eb6f7"));
     assert_eq!(cache::name_hash("app/page-288c9feaa511726b.css"), Some("288c9feaa511726b"));
     assert_eq!(cache::name_hash("assets/hashed/cover.51d9795704f7.webp"), Some("51d9795704f7"));
     assert_eq!(cache::name_hash("a-0123456789abcdef.js"), Some("0123456789abcdef"));
@@ -178,7 +178,7 @@ fn a_hashed_name_has_sixteen_digits_before_the_extension_or_twelve_between_two_d
         "app/index.html",
         "app/start.js",
         "app/manifest.json",
-        "app/diacraft.webmanifest",
+        "app/rdrawcraft.webmanifest",
         "app/snippets/eframe-d31a8450ea12dfc1/inline0.js",
         "app/page-288c9feaa511726b",
         "app/page-288c9feaa511726b.css.map",
@@ -263,19 +263,19 @@ fn app() -> Folder {
         .with("index.html", b"app")
         .with("start.js", b"loader")
         .with("manifest.json", b"{}")
-        .with("diacraft.webmanifest", b"{}")
+        .with("rdrawcraft.webmanifest", b"{}")
         .with("icon-192.png", b"i192")
         .with("snippets/eframe-d31a8450ea12dfc1/inline0.js", b"export {}")
         .with("_headers", b"not served");
-    folder.hashed("parts/", "diacraft-web-1", "wasm", b"module part");
-    folder.hashed("assets/", "diacraft-cover", "png", b"cover");
-    folder.hashed("", "diacraft-web", "js", b"glue");
+    folder.hashed("parts/", "rdrawcraft-web-1", "wasm", b"module part");
+    folder.hashed("assets/", "rdrawcraft-cover", "png", b"cover");
+    folder.hashed("", "rdrawcraft-web", "js", b"glue");
     folder.hashed("", "page", "css", b"style");
-    folder.hashed("", "diacraft-icon-256", "png", b"icon");
+    folder.hashed("", "rdrawcraft-icon-256", "png", b"icon");
     folder
 }
 
-const RULES: [&str; 5] = ["/parts/*", "/assets/*", "/diacraft-web-*.js", "/page-*.css", "/diacraft-icon-256-*.png"];
+const RULES: [&str; 5] = ["/parts/*", "/assets/*", "/rdrawcraft-web-*.js", "/page-*.css", "/rdrawcraft-icon-256-*.png"];
 
 fn app_rules() -> String {
     headers(APP_POLICY, &RULES)
@@ -303,7 +303,7 @@ fn a_file_with_no_hash_of_its_own_bytes_gets_no_long_cache() {
     // The rule that reaches too far: `/*` caches the page, the loader and the manifests, and a release would stay in browsers for a year.
     let error = app().check(&headers(APP_POLICY, &["/*", "/parts/*"])).unwrap_err();
     assert!(error.contains("is not named by a hash of its own bytes") || error.contains("2 Cache-Control values"), "{error}");
-    for name in ["index.html", "start.js", "manifest.json", "diacraft.webmanifest", "icon-192.png"] {
+    for name in ["index.html", "start.js", "manifest.json", "rdrawcraft.webmanifest", "icon-192.png"] {
         let error = app().check(&format!("{}\n/{name}\n{KEEP}", app_rules())).unwrap_err();
         assert!(error.contains(name) && error.contains("is not named by a hash of its own bytes"), "{name}: {error}");
     }
@@ -340,20 +340,20 @@ fn a_name_that_carries_a_hash_that_is_not_its_own_bytes_is_not_kept_for_good() {
         "{error}"
     );
     // The same name with no long cache is only a name.
-    folder.check(&headers(APP_POLICY, &["/parts/*", "/assets/*", "/diacraft-web-*.js", "/diacraft-icon-256-*.png"])).unwrap();
+    folder.check(&headers(APP_POLICY, &["/parts/*", "/assets/*", "/rdrawcraft-web-*.js", "/rdrawcraft-icon-256-*.png"])).unwrap();
 }
 
 #[test]
 fn a_file_named_by_its_own_hash_must_be_kept_for_a_year_and_marked_immutable() {
     // No rule for the three files at the app's root: each is asked about on every visit.
     let error = app().check(&headers(APP_POLICY, &["/parts/*", "/assets/*"])).unwrap_err();
-    assert!(error.contains("is named by the hash of its own bytes") && error.contains("diacraft-icon-256-"), "{error}");
+    assert!(error.contains("is named by the hash of its own bytes") && error.contains("rdrawcraft-icon-256-"), "{error}");
     for (missing, file) in [
-        ("/parts/*", "parts/diacraft-web-1-"),
-        ("/assets/*", "assets/diacraft-cover-"),
-        ("/diacraft-web-*.js", "diacraft-web-"),
+        ("/parts/*", "parts/rdrawcraft-web-1-"),
+        ("/assets/*", "assets/rdrawcraft-cover-"),
+        ("/rdrawcraft-web-*.js", "rdrawcraft-web-"),
         ("/page-*.css", "page-"),
-        ("/diacraft-icon-256-*.png", "diacraft-icon-256-"),
+        ("/rdrawcraft-icon-256-*.png", "rdrawcraft-icon-256-"),
     ] {
         let rules: Vec<&str> = RULES.iter().copied().filter(|r| *r != missing).collect();
         let error = app().check(&headers(APP_POLICY, &rules)).unwrap_err();
@@ -367,14 +367,14 @@ fn a_file_named_by_its_own_hash_must_be_kept_for_a_year_and_marked_immutable() {
         let text =
             app_rules().replace("/parts/*\n  Cache-Control: public, max-age=31536000, immutable", &format!("/parts/*\n  Cache-Control: {weak}"));
         let error = app().check(&text).unwrap_err();
-        assert!(error.contains("parts/diacraft-web-1-") && error.contains("is named by the hash of its own bytes"), "{weak}: {error}");
+        assert!(error.contains("parts/rdrawcraft-web-1-") && error.contains("is named by the hash of its own bytes"), "{weak}: {error}");
     }
 }
 
 #[test]
 fn two_cache_headers_for_one_address_are_refused_because_pages_joins_them() {
     // The app's parts are matched by `/parts/*` and by a second rule that sets a cache header there: it would be sent as `a, b`.
-    let text = format!("{}\n/parts/diacraft-web-*\n  Cache-Control: public, max-age=0, must-revalidate\n", app_rules());
+    let text = format!("{}\n/parts/rdrawcraft-web-*\n  Cache-Control: public, max-age=0, must-revalidate\n", app_rules());
     let error = app().check(&text).unwrap_err();
     assert!(
         error.contains("2 Cache-Control values") && error.contains("public, max-age=31536000, immutable, public, max-age=0, must-revalidate"),

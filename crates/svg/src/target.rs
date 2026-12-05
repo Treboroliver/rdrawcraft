@@ -9,9 +9,9 @@
 use std::fmt::Write as _;
 use std::sync::Arc;
 
-use diacraft_color::Rgba;
-use diacraft_render::export::{ExportError, MAX_EXPORT_BYTES, TextMode, pixmap_png};
-use diacraft_render::{Gradient, GradientKind, Paint, Pixmap, ShapeLabel, Target};
+use rdrawcraft_color::Rgba;
+use rdrawcraft_render::export::{ExportError, MAX_EXPORT_BYTES, TextMode, pixmap_png};
+use rdrawcraft_render::{Gradient, GradientKind, Paint, Pixmap, ShapeLabel, Target};
 use kurbo::{Affine, BezPath, Cap, Join, PathEl, Rect, Stroke};
 
 use crate::num::{base64, coord, escape, hex, matrix, num, opacity};
@@ -444,7 +444,7 @@ impl Target for SvgTarget {
         self.text == TextMode::AsText
     }
 
-    fn text_run(&mut self, run: &diacraft_render::TextRun<'_>) -> bool {
+    fn text_run(&mut self, run: &rdrawcraft_render::TextRun<'_>) -> bool {
         crate::text::write_run(self, run)
     }
 }

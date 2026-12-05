@@ -19,8 +19,8 @@
 use std::sync::{Arc, Mutex, OnceLock, RwLock};
 use std::thread::JoinHandle;
 
-use diacraft_calc::{EvalOptions, Fonts};
-use diacraft_fonts::FontDb;
+use rdrawcraft_calc::{EvalOptions, Fonts};
+use rdrawcraft_fonts::FontDb;
 
 /// The faces text is set in: a database, or the scan on its thread that is finding it. A clone is another holder of the same faces, and every
 /// holder that asks gets the same `Arc<FontDb>`.
@@ -150,7 +150,7 @@ pub fn start_system_fonts() -> SharedFonts {
 
 /// As [`start_system_fonts`], with `scan` for the work on the thread: for a test that holds the scan back, or has it fail.
 pub fn scan_fonts_with(scan: impl FnOnce() -> FontDb + Send + 'static) -> SharedFonts {
-    let spawned = std::thread::Builder::new().name("diacraft-fonts".into()).spawn(move || found(scan));
+    let spawned = std::thread::Builder::new().name("rdrawcraft-fonts".into()).spawn(move || found(scan));
     let fonts = match spawned {
         Ok(handle) => SharedFonts(Arc::new(Found { ready: OnceLock::new(), scan: Mutex::new(Some(handle)) })),
         Err(e) => {
@@ -171,7 +171,7 @@ pub fn use_system_fonts() -> Arc<FontDb> {
 }
 
 /// The bundled faces alone, shared as [`use_system_fonts`] shares the machine's: nothing is read from the machine, so a run measures and draws
-/// the same on every machine (`diacraft-cli --bundled-fonts`).
+/// the same on every machine (`rdrawcraft-cli --bundled-fonts`).
 pub fn use_bundled_fonts() -> Arc<FontDb> {
     let fonts = fallback();
     set_measure_fonts(Some(Arc::clone(&fonts)));

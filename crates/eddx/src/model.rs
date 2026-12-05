@@ -1,9 +1,9 @@
-//! Converts a [`ParsedDoc`] into a [`diacraft_doc::Document`].
+//! Converts a [`ParsedDoc`] into a [`rdrawcraft_doc::Document`].
 
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellName, Cells, Connect, Connects, Document, Links, Page, Row, Section, SharedVec, Shape, ShapeList, ShapeType, Sheet, Text,
     TextPart, Value,
 };

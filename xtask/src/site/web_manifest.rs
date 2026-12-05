@@ -1,7 +1,7 @@
 //! The web app manifest of the app: what lets Chrome and Edge open the app in a window of its own, where the keys a tab keeps for the browser (Ctrl+N, Ctrl+W) go to the page. The app is
 //! the root of a site of its own, so its start page, scope and id are `/`.
 //!
-//! The file is `diacraft.webmanifest`, and not `manifest.json`, which is the module's list of parts. **Chrome installs a page with a manifest and no service worker**
+//! The file is `rdrawcraft.webmanifest`, and not `manifest.json`, which is the module's list of parts. **Chrome installs a page with a manifest and no service worker**
 //! (measured with `Page.getInstallabilityErrors` on Chrome 158: no error, and `beforeinstallprompt` is sent), so the app has none and the check holds it to that: nothing here
 //! asks for a worker, a file handler, a share target or any other power. What the check holds: the file is JSON, its keys are the ones below and no others, the app's name and its start
 //! page and scope are `/`, the display is `standalone` (a window with no tabs), the colours are `#rrggbb`, and the icons are PNG files of the folder, of the sizes they say, with
@@ -12,7 +12,7 @@ use std::path::Path;
 use serde_json::Value;
 
 /// The manifest's file name in the app's folder.
-pub(super) const FILE: &str = "diacraft.webmanifest";
+pub(super) const FILE: &str = "rdrawcraft.webmanifest";
 
 /// What the app's start page, scope and id are, as the browser reads them: the root of the app's site.
 const APP_PATH: &str = "/";

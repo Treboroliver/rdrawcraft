@@ -1,5 +1,5 @@
 //! The package entries that go with a deleted frame (delete; the design's "Objects
-//! DiaCraft can't draw"): the entries under its object folder (`draw:object`), the file of its `draw:object-ole`, the replacement image its frame
+//! RDrawCraft can't draw"): the entries under its object folder (`draw:object`), the file of its `draw:object-ole`, the replacement image its frame
 //! shows, each when no other element of the drawing names it, and the manifest rows of each, and nothing else.
 //!
 //! **A reference is an `href` attribute** the scan noted (`scan::HrefAt`), and two spell one name when they are the same after percent-decoding

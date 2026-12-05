@@ -7,10 +7,10 @@
 
 use std::time::{Duration, Instant};
 
-use diacraft_calc::rules::{MAX_SETF_ROUNDS, MAX_SETF_WRITES};
-use diacraft_calc::{Budget, CommitReport, EvalOptions, Scope, SetfMode, Value, changes_between, commit, commit_changed, commit_in};
-use diacraft_doc::{Cell, CellAddr, CellEdit, Document, FormulaSlot, Lookup, Owner, RowKey, ShapeRef, SheetRef, Value as DocValue, WriteOrigin};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_calc::rules::{MAX_SETF_ROUNDS, MAX_SETF_WRITES};
+use rdrawcraft_calc::{Budget, CommitReport, EvalOptions, Scope, SetfMode, Value, changes_between, commit, commit_changed, commit_in};
+use rdrawcraft_doc::{Cell, CellAddr, CellEdit, Document, FormulaSlot, Lookup, Owner, RowKey, ShapeRef, SheetRef, Value as DocValue, WriteOrigin};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
 /// A bound a sound run is far inside: a hang is what it is there for.
 const BOUND: Duration = Duration::from_secs(60);
@@ -254,13 +254,13 @@ fn the_dry_run_of_a_text_writes_nothing() {
     let doc = one(ShapeBuilder::new(1).cell("Width", "3").row_cell("Scratch", None, RowKey::Ix(0), "C", "5"));
     let sheet = shape_sheet(1);
     let at = user("Probe");
-    let run = |text: &str, options: &EvalOptions| diacraft_calc::evaluate_text_with(&doc, &sheet, Some(&at), text, options, &Budget::default());
-    for (text, expected) in [("SETF(GetRef(Width),9)", Value::num(0.0)), ("SETF(Scratch.C1,2)", Value::Error(diacraft_calc::CellError::Value))] {
+    let run = |text: &str, options: &EvalOptions| rdrawcraft_calc::evaluate_text_with(&doc, &sheet, Some(&at), text, options, &Budget::default());
+    for (text, expected) in [("SETF(GetRef(Width),9)", Value::num(0.0)), ("SETF(Scratch.C1,2)", Value::Error(rdrawcraft_calc::CellError::Value))] {
         let done = run(text, &EvalOptions::default());
-        assert_eq!(done.result, diacraft_calc::EvalResult::Value(expected), "{text}");
+        assert_eq!(done.result, rdrawcraft_calc::EvalResult::Value(expected), "{text}");
     }
     let done = run("SETF(Scratch.C1,2)", &inert());
-    assert_eq!(done.result, diacraft_calc::EvalResult::Value(Value::num(0.0)), "the old reading does not look at the target");
+    assert_eq!(done.result, rdrawcraft_calc::EvalResult::Value(Value::num(0.0)), "the old reading does not look at the target");
     assert_eq!(value(&doc, 1, &CellAddr::direct("Width")).as_deref(), Some("3"));
 }
 

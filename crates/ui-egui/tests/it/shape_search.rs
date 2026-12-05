@@ -4,8 +4,8 @@
 //! stencil's matches under its name. The Quick Shapes of each stencil stand above a thin divider, the Quick Shapes stencil gathers them, a master is added or taken away with its
 //! right-click menu or by dragging it across the divider, and the AutoConnect flyout offers them.
 
-use diacraft_ui_egui::edit::autoconnect::{ARROWS_DELAY, FLYOUT_DELAY};
-use diacraft_ui_egui::theme::Tokens;
+use rdrawcraft_ui_egui::edit::autoconnect::{ARROWS_DELAY, FLYOUT_DELAY};
+use rdrawcraft_ui_egui::theme::Tokens;
 use egui::epaint::{ClippedPrimitive, Primitive, Vertex};
 use egui::{Event, Key, Modifiers, MouseWheelSource, MouseWheelUnit, PointerButton, Pos2, Rect, Shape, TouchPhase, vec2};
 use serde_json::{Value, json};
@@ -205,7 +205,7 @@ fn the_results_follow_the_stencils_the_session_has_open() {
     // (A stencil of the second batch that ships holds matches too: its words come after, in the order of the stencils.)
     let first_two = ["Basic Flowchart".to_owned(), "Gane-Sarson".to_owned()];
     assert!(headings(&w).starts_with(&first_two), "{:?} {:?}", headings(&w), tile_names(&w));
-    // A template that closes the flowchart still finds it: a stencil DiaCraft ships is searched whether or not it is open.
+    // A template that closes the flowchart still finds it: a stencil RDrawCraft ships is searched whether or not it is open.
     run_command(&mut w, "file.new", json!({"template": "basic_diagram"}));
     run_command(&mut w, "shapes.search", json!({"text": "process"}));
     assert!(headings(&w).starts_with(&first_two), "{:?}", headings(&w));

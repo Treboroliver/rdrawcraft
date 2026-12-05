@@ -2,8 +2,8 @@
 //! What is drawn and saved is in `flowchart_tests.rs`.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use diacraft_calc::{Budget, EvalOptions, commit};
-use diacraft_doc::{CellAddr, CellName, Document, FormulaSlot, Owner, Resolver, RowKey, SectionKey, ShapeRef, SheetRef};
+use rdrawcraft_calc::{Budget, EvalOptions, commit};
+use rdrawcraft_doc::{CellAddr, CellName, Document, FormulaSlot, Owner, Resolver, RowKey, SectionKey, ShapeRef, SheetRef};
 
 use super::{
     FLOWCHART_ID, FLOWCHART_NAME, MASTER_SHAPE_ID, MasterSpec, STENCIL_ID, STENCIL_NAME, all_masters, ensure_master, find_master, list, masters,
@@ -144,7 +144,7 @@ fn every_formula_of_a_master_parses() {
         let shape = master.shapes.get(0).unwrap();
         assert_eq!(shape.id, MASTER_SHAPE_ID);
         let mut formulas = 0;
-        let mut check = |cell: &diacraft_doc::Cell| {
+        let mut check = |cell: &rdrawcraft_doc::Cell| {
             if let FormulaSlot::Local(f) = &cell.formula {
                 formulas += 1;
                 assert!(f.ast.is_ok(), "{}: `{}` does not parse", spec.name, f.source);
@@ -181,7 +181,7 @@ fn a_master_is_copied_in_once_and_found_again() {
     );
     // Ids follow the highest one in use.
     let mut other = Document::new_blank();
-    other.add_master(diacraft_doc::Master { id: 41, ..diacraft_doc::Master::default() }).unwrap();
+    other.add_master(rdrawcraft_doc::Master { id: 41, ..rdrawcraft_doc::Master::default() }).unwrap();
     assert_eq!(ensure_master(&mut other, rect).unwrap(), 42);
 }
 

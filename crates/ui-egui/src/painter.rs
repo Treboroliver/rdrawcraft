@@ -19,10 +19,10 @@
 //!
 //! The window command is `format.painter` (`commands.rs`); the button, the key (Ctrl+Shift+P) and the control channel all reach it.
 
-use diacraft_engine::{EngineError, Result};
+use rdrawcraft_engine::{EngineError, Result};
 use serde_json::{Map, Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::edit::{Cx, HIT_REACH};
 
 /// What `shape.formatting` answers for a shape and `shape.format` takes: the fill and line, the weight and the pattern of the line, its two ends and their sizes, the corners, the
@@ -142,7 +142,7 @@ fn bad(msg: impl Into<String>) -> EngineError {
     EngineError::BadParams { cmd: "format.painter".to_owned(), msg: msg.into() }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Whether the Format Painter is on.
     pub fn format_painter_on(&self) -> bool {
         self.ui.edit.painter.is_some()

@@ -4,9 +4,9 @@
 //!
 //! **Before this task, every one of them was refused** (`write_no_original`: "a drawing that was never saved cannot be written as an .odg yet"). The table below is what is left to close; it is
 //! pinned by kind (a case that is refused today and is written tomorrow fails this test, which is then updated: the ratchet), and printed by the ignored `measure`
-//! (`cargo test -p diacraft-odg --test it -- --ignored --nocapture model_measure::measure`).
+//! (`cargo test -p rdrawcraft-odg --test it -- --ignored --nocapture model_measure::measure`).
 
-use diacraft_odg::{Limits, WriteOptions, read, write_with};
+use rdrawcraft_odg::{Limits, WriteOptions, read, write_with};
 
 use crate::build::package;
 use crate::drawing::Drawing;
@@ -126,7 +126,7 @@ fn outcome(drawing: &Drawing) -> String {
     let (doc, _) = read(&bytes, &Limits::default()).unwrap_or_else(|e| panic!("the case does not read: {} ({e})", e.class()));
     match write_with(&doc, None, &WriteOptions::default()) {
         Ok(written) => {
-            let mut said: Vec<&'static str> = written.notes.iter().map(diacraft_odg::SaveNote::class).collect();
+            let mut said: Vec<&'static str> = written.notes.iter().map(rdrawcraft_odg::SaveNote::class).collect();
             said.sort_unstable();
             said.dedup();
             if said.is_empty() { "written".to_owned() } else { format!("written, said: {}", said.join(", ")) }

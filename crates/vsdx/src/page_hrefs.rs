@@ -1,7 +1,7 @@
 //! The links of an `.odg` to a page by its name, when the writer renames the page (`page_names.rs`, `page_follow.rs`).
 //!
-//! **An `.odg` page link is markup the model keeps**, and a VSDX file carries it in DiaCraft's own part: a `text:a` round some text (a run of the text's ODF data) and a `draw:a` round a shape (a node of
-//! the page's kept markup), each with an `xlink:href` of the form `#<page>` ("links to a page by its name"). A page the writer renames is named by DiaCraft and not by the person, so the
+//! **An `.odg` page link is markup the model keeps**, and a VSDX file carries it in RDrawCraft's own part: a `text:a` round some text (a run of the text's ODF data) and a `draw:a` round a shape (a node of
+//! the page's kept markup), each with an `xlink:href` of the form `#<page>` ("links to a page by its name"). A page the writer renames is named by RDrawCraft and not by the person, so the
 //! link is written to name the new name, and the drawing read from the file (and an `.odg` made from it again) has a link that still finds its page. Only an `xlink:href` whose whole text is `#` and the name
 //! of a page that was renamed is changed (a link to a page that has no such name, to the web, to a file, and the text of any other attribute are left as they are), wherever the model keeps the markup of a page
 //! or of a shape: the page's and the shape's kept nodes, the kept nodes of a text, the elements of its runs and paragraphs, and the markers in its parts.
@@ -12,7 +12,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Document, Kept, MAX_SHAPE_DEPTH, OdfParagraph, OdfRun, Passthrough, Placed, RawAttrs, RawElement, RawNode, Shape, ShapeList, Text, TextPart,
 };
 
@@ -209,15 +209,15 @@ pub(crate) fn follow_hrefs(now: &mut Document, was: &Document) -> usize {
     let mut count = 0usize;
     for at in 0..now.pages.len() {
         let Some(page) = now.pages.get(at) else { continue };
-        let mut own: Option<diacraft_doc::Page> = None;
+        let mut own: Option<rdrawcraft_doc::Page> = None;
         if let Some(new) = passthrough(&page.passthrough, &names, &mut count) {
-            own.get_or_insert_with(|| diacraft_doc::Page::clone(page)).passthrough = new;
+            own.get_or_insert_with(|| rdrawcraft_doc::Page::clone(page)).passthrough = new;
         }
         if let Some(new) = page.ext.get().and_then(|data| kept(&data.odf.kept, &names, &mut count)) {
-            own.get_or_insert_with(|| diacraft_doc::Page::clone(page)).ext.make_mut().odf.kept = new;
+            own.get_or_insert_with(|| rdrawcraft_doc::Page::clone(page)).ext.make_mut().odf.kept = new;
         }
         if let Some(shapes) = list(&page.shapes, &names, &mut count, 0) {
-            own.get_or_insert_with(|| diacraft_doc::Page::clone(page)).shapes = shapes;
+            own.get_or_insert_with(|| rdrawcraft_doc::Page::clone(page)).shapes = shapes;
         }
         if let Some(own) = own {
             // (`at` is a place in the list.)
@@ -227,7 +227,7 @@ pub(crate) fn follow_hrefs(now: &mut Document, was: &Document) -> usize {
     for at in 0..now.masters.len() {
         let Some(master) = now.masters.get(at) else { continue };
         if let Some(shapes) = list(&master.shapes, &names, &mut count, 0) {
-            let mut own = diacraft_doc::Master::clone(master);
+            let mut own = rdrawcraft_doc::Master::clone(master);
             own.shapes = shapes;
             let _ = now.masters.set(at, Arc::new(own));
         }

@@ -23,7 +23,7 @@
 use std::f64::consts::PI;
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, CellEdit, CellName, CellWrite, Document, FormulaSlot, ShapeRef, SheetRef, Value, WriteOrigin, WriteOutcome};
+use rdrawcraft_doc::{Cell, CellAddr, CellEdit, CellName, CellWrite, Document, FormulaSlot, ShapeRef, SheetRef, Value, WriteOrigin, WriteOutcome};
 
 use super::Problem;
 use super::arrange::same_angle;
@@ -406,7 +406,7 @@ mod tests {
     fn grouped_pair() -> (Document, u32, Vec<ShapeRef>) {
         let (mut doc, ids) = rectangles(2);
         let group = group_shapes(&mut doc, 1, &ids, 0).unwrap().id;
-        let at = doc.find_shape(diacraft_doc::Owner::Page(1), group).unwrap();
+        let at = doc.find_shape(rdrawcraft_doc::Owner::Page(1), group).unwrap();
         let members = vec![at.child(0), at.child(1)];
         (doc, group, members)
     }
@@ -495,16 +495,16 @@ mod tests {
     #[test]
     fn a_cell_held_as_a_value_keeps_the_attributes_and_the_extra_of_the_cell_it_was_and_takes_none_from_the_one_found() {
         let mut local = Cell::with_formula("Sheet.3!Width*0.5", Some(Value::from_text("4")));
-        local.raw = diacraft_doc::RawAttrs::from_pairs([("Local", "kept")]);
-        local.extra = Some(Arc::new(diacraft_doc::CellExtra { text: Some(Arc::from("a note")), ..Default::default() }));
+        local.raw = rdrawcraft_doc::RawAttrs::from_pairs([("Local", "kept")]);
+        local.extra = Some(Arc::new(rdrawcraft_doc::CellExtra { text: Some(Arc::from("a note")), ..Default::default() }));
         let mut found = Cell::constant(Value::from_text("2")).with_unit("MM");
-        found.raw = diacraft_doc::RawAttrs::from_pairs([("Found", "not kept")]);
-        found.extra = Some(Arc::new(diacraft_doc::CellExtra { text: Some(Arc::from("not kept")), ..Default::default() }));
+        found.raw = rdrawcraft_doc::RawAttrs::from_pairs([("Found", "not kept")]);
+        found.extra = Some(Arc::new(rdrawcraft_doc::CellExtra { text: Some(Arc::from("not kept")), ..Default::default() }));
         let held = held_cell(Some(&local), Some(&found)).unwrap();
         assert_eq!(held.raw, local.raw, "the cell's own attributes");
         assert_eq!(held.extra, local.extra, "the cell's own text");
         // With no cell of its own there is nothing to keep: what the one found holds is not copied down.
         let held = held_cell(None, Some(&found)).unwrap();
-        assert_eq!((held.raw, held.extra), (diacraft_doc::RawAttrs::new(), None));
+        assert_eq!((held.raw, held.extra), (rdrawcraft_doc::RawAttrs::new(), None));
     }
 }

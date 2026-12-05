@@ -10,9 +10,9 @@
 
 use std::fmt;
 
-use diacraft_container::ContainerError;
+use rdrawcraft_container::ContainerError;
 /// Why an XML part could not be read: the container crate's, under the name it always had here.
-pub use diacraft_container::XmlError;
+pub use rdrawcraft_container::XmlError;
 
 /// Why a package, or one of its relationship parts, could not be read.
 #[derive(Debug, Clone, PartialEq, Eq)]

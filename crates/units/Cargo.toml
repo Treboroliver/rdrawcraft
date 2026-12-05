@@ -1,10 +1,10 @@
 [package]
-name = "diacraft-units"
+name = "rdrawcraft-units"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "DiaCraft units of measure: the unit names of the formula language and values stored in internal units"
+description = "RDrawCraft units of measure: the unit names of the formula language and values stored in internal units"
 publish = false
 
 [lints]

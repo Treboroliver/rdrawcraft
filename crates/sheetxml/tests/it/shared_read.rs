@@ -1,10 +1,10 @@
-//! Item 3: **a reader that shares gives equal sections and sheets one allocation**, as the decoder of `.diacraft` does, and gives back what the copies it
+//! Item 3: **a reader that shares gives equal sections and sheets one allocation**, as the decoder of `.rdrawcraft` does, and gives back what the copies it
 //! drops were charged, so that the bytes it has charged are the bytes the model holds. It is a choice of the reader (`with_sharing`): a reader that does not choose it builds every
 //! unit as it always did. What is equal is decided by `==` and never by a hash.
 use std::sync::Arc;
 
-use diacraft_doc::Sheet;
-use diacraft_sheetxml::{Cx, Scope, SheetReader, SheetTally, Warnings};
+use rdrawcraft_doc::Sheet;
+use rdrawcraft_sheetxml::{Cx, Scope, SheetReader, SheetTally, Warnings};
 
 use super::{BIG, Main, parse};
 
@@ -124,9 +124,9 @@ fn walk_of_distinct_shapes_child() {
     drop(shapes);
     let start = cpu_ticks();
     let mut seen = 0usize;
-    let touch = |name: &str, cell: &diacraft_doc::Cell, seen: &mut usize| {
+    let touch = |name: &str, cell: &rdrawcraft_doc::Cell, seen: &mut usize| {
         *seen = seen.wrapping_add(name.len()).wrapping_add(usize::from(cell.value.is_some()));
-        if let diacraft_doc::FormulaSlot::Local(formula) = &cell.formula {
+        if let rdrawcraft_doc::FormulaSlot::Local(formula) = &cell.formula {
             *seen = seen.wrapping_add(formula.node_count());
         }
     };
@@ -153,7 +153,7 @@ fn walk_of_distinct_shapes_child() {
 /// **A read that shares costs the model nothing in speed**: a drawing of distinct shapes, read with a table that finds nothing equal, is walked as fast as the same drawing read
 /// without one. The table's entries were small allocations between the shapes' own, and the holes they left when the table was dropped made the walk (and the edits and the
 /// calculation of a drawing the `.vsdx` reader had read) half as slow again. Each reader is run in a process of its own, three times, and the least of the three is compared.
-/// `cargo test -p diacraft-sheetxml --test it -- --ignored distinct_shapes_are_walked`
+/// `cargo test -p rdrawcraft-sheetxml --test it -- --ignored distinct_shapes_are_walked`
 #[test]
 #[ignore = "a timing: it reads and walks 12,000 shapes six times, two hundred passes each"]
 fn distinct_shapes_are_walked_as_fast_after_a_read_that_shares_as_after_one_that_does_not() {
@@ -237,8 +237,8 @@ fn a_key_that_agrees_proves_nothing_to_the_reader_of_sheets_and_has_room_for_fou
 
 #[test]
 fn a_shared_section_keeps_its_place_in_its_sheets_list_charged_and_nothing_else_of_it() {
-    use diacraft_sheetxml::model::cost::push_bytes;
-    use diacraft_sheetxml::price::{POINTER_BYTES, with_margin};
+    use rdrawcraft_sheetxml::model::cost::push_bytes;
+    use rdrawcraft_sheetxml::price::{POINTER_BYTES, with_margin};
     // Shapes of a pin each (so no sheet is shared) that hold nine sections, which are the same nine in every shape: what the third shape costs the reader, against what it costs
     // with no section at all, is the places of the nine sections in its list and nothing more, to the rounding of the margin.
     let k = 9u32;

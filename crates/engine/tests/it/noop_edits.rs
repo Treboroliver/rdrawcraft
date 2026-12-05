@@ -1,7 +1,7 @@
 //! An edit that leaves the drawing as it was is no change: no step of the history, no revision, no unsaved mark, whichever command made it, and a batch whose edits left the drawing
 //! as it was is the same. The sweep of every command's sample is in `command_sweep.rs`; here are the cases it does not spell out.
 
-use diacraft_engine::Session;
+use rdrawcraft_engine::Session;
 use serde_json::{Value, json};
 
 use crate::edit::{doc, drop_shape, id_of};
@@ -84,7 +84,7 @@ fn a_batch_that_leaves_the_drawing_as_it_was_is_no_step_no_revision_and_not_unsa
     drop_shape(&mut s, "rectangle", 3.0, 4.0);
     // Saved: the drawing is not unsaved, so that a batch that left a mark would show.
     let held = marks(&s);
-    let before = doc(&s) as *const diacraft_doc::Document;
+    let before = doc(&s) as *const rdrawcraft_doc::Document;
     let name = doc(&s).page(1).unwrap().name.to_string();
     let rename = |to: &str| json!({"command": "page.rename", "params": {"id": 1, "name": to}});
     // A name given and given back: two edits that net nothing.
@@ -124,8 +124,8 @@ fn a_batch_of_calls_that_each_change_nothing_is_no_step() {
 #[test]
 #[ignore = "timed: prints what the comparison of an edit's copy with the document costs on a page of 20,000 shapes"]
 fn timed_the_comparison_of_an_edit_with_the_drawing_on_a_page_of_twenty_thousand_shapes() {
-    use diacraft_doc::{Cell, CellName, Value as Held};
-    use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+    use rdrawcraft_doc::{Cell, CellName, Value as Held};
+    use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
     use std::sync::Arc;
     let mut page = PageBuilder::new().name("Page-1");
     for id in 1..=20_000_u32 {

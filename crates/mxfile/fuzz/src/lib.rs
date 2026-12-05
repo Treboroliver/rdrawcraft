@@ -15,9 +15,9 @@
 #[path = "read.rs"]
 pub mod read;
 
-use diacraft_mxfile::decode::{self, Fail};
-use diacraft_mxfile::limits::MAX_PAGE_TEXT;
-use diacraft_mxfile::{Limits, ReadWork, Reading, read_counted};
+use rdrawcraft_mxfile::decode::{self, Fail};
+use rdrawcraft_mxfile::limits::MAX_PAGE_TEXT;
+use rdrawcraft_mxfile::{Limits, ReadWork, Reading, read_counted};
 
 /// The most bytes of the floor of the ratio (1 MiB) that an encoded page of the round trip may come to, so that no ratio refuses it: URI encoding makes a byte at most three.
 const ROUND_TRIP_MAX: usize = (1 << 20) / 3;

@@ -1,9 +1,9 @@
 //! What Task 8 reads off `Laid`, pinned where a mutation run found it loose: the source range of each glyph, how marks move with
 //! `FontScale`, which size a script's letters draw at, where a soft hyphen is drawn, and the direction of a cluster that holds two.
 
-use diacraft_fonts::FontDb;
-use diacraft_fonts::synth::SynthFont;
-use diacraft_text::{BlockFormat, CharFormat, Laid, PlacedGlyph, lay_out};
+use rdrawcraft_fonts::FontDb;
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_text::{BlockFormat, CharFormat, Laid, PlacedGlyph, lay_out};
 
 use crate::{cf, close, db, em_db, glyph_count, lay_text, left, run};
 

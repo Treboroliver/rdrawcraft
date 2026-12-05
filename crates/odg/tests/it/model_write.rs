@@ -2,13 +2,13 @@
 //! A drawing that has no file is written from the model alone: its package, `meta.xml`, `settings.xml` and manifest are written from what the
 //! model holds, its `Basic/`, `Scripts/` and object entries as they are, and its pages and shapes by the splice writer's new-shape path.
 //!
-//! Every read-back goes through the real reader (`diacraft_odg::read`), never through the writer's own tokenizer.
+//! Every read-back goes through the real reader (`rdrawcraft_odg::read`), never through the writer's own tokenizer.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, CustomProp, DocProps, Document, Format, Part, PartRole, Passthrough, RawAttrs, RawElement, RawNode, Value};
-use diacraft_odg::package::Package;
-use diacraft_odg::{Limits, SaveNote, Variant, WriteError, WriteOptions, Written, compare_content, read, sniff, write_with};
+use rdrawcraft_doc::{Cell, CellName, CustomProp, DocProps, Document, Format, Part, PartRole, Passthrough, RawAttrs, RawElement, RawNode, Value};
+use rdrawcraft_odg::package::Package;
+use rdrawcraft_odg::{Limits, SaveNote, Variant, WriteError, WriteOptions, Written, compare_content, read, sniff, write_with};
 
 use crate::write_core::PNG;
 use crate::write_new::{push_shape, rectangle};
@@ -163,7 +163,7 @@ fn full() -> Document {
     doc
 }
 
-fn read_back(bytes: &[u8]) -> (Document, diacraft_odg::ReadReport) {
+fn read_back(bytes: &[u8]) -> (Document, rdrawcraft_odg::ReadReport) {
     read(bytes, &Limits::default()).unwrap_or_else(|e| panic!("the file did not read back: {} ({e})", e.class()))
 }
 
@@ -242,7 +242,7 @@ fn a_full_model_written_read_again_and_written_again_is_the_same_content() {
 /// The model writer has no file to compare with: what it writes of the bookkeeping is the edited save's unless the caller says the content is as it was read.
 #[test]
 fn the_flat_form_is_refused_in_words_for_a_drawing_with_no_file() {
-    let refused = save(&blank(1), &WriteOptions { form: Some(diacraft_odg::Form::Flat), ..WriteOptions::default() }).unwrap_err();
+    let refused = save(&blank(1), &WriteOptions { form: Some(rdrawcraft_odg::Form::Flat), ..WriteOptions::default() }).unwrap_err();
     assert!(matches!(&refused, WriteError::Unsupported(w) if w.contains("flat")), "{refused}");
 }
 
@@ -305,9 +305,9 @@ fn the_manifest_meta_and_settings_are_written_from_the_model_and_read_back_equal
 }
 
 /// The generator (design 4.4): with the content as it was read, the generator the model holds is written as it was, and the model's other fields with it; otherwise it is
-/// DiaCraft's, in the place of the model's, and never written twice. A model that holds none is given DiaCraft's.
+/// RDrawCraft's, in the place of the model's, and never written twice. A model that holds none is given RDrawCraft's.
 #[test]
-fn the_generator_is_the_models_while_the_content_stamp_holds_and_diacraft_s_otherwise() {
+fn the_generator_is_the_models_while_the_content_stamp_holds_and_rdrawcraft_s_otherwise() {
     let doc = full();
     let generator = |bytes: &[u8]| -> Vec<String> {
         let meta = text("meta.xml", bytes);
@@ -317,14 +317,14 @@ fn the_generator_is_the_models_while_the_content_stamp_holds_and_diacraft_s_othe
     assert_eq!(generator(&kept.bytes), ["LibreOffice/7.3$Linux"]);
     assert!(!kept.edited, "the content is as it was read");
     let edited = save(&doc, &WriteOptions::default()).unwrap();
-    let own = format!("DiaCraft/{}", env!("CARGO_PKG_VERSION"));
-    assert_eq!(generator(&edited.bytes), std::slice::from_ref(&own), "DiaCraft's, once, in the place of the model's");
+    let own = format!("RDrawCraft/{}", env!("CARGO_PKG_VERSION"));
+    assert_eq!(generator(&edited.bytes), std::slice::from_ref(&own), "RDrawCraft's, once, in the place of the model's");
     assert!(edited.edited);
     // The other fields are the same either way.
     let (a, _) = read_back(&kept.bytes);
     let (b, _) = read_back(&edited.bytes);
     assert_eq!((a.title, a.props), (b.title, b.props));
-    // No generator held: DiaCraft's, whatever the stamp says.
+    // No generator held: RDrawCraft's, whatever the stamp says.
     let bare = blank(1);
     for unchanged in [true, false] {
         let written = save(&bare, &WriteOptions { content_unchanged: unchanged, ..WriteOptions::default() }).unwrap();
@@ -483,7 +483,7 @@ fn a_signature_is_kept_and_the_save_says_it_no_longer_matches() {
 
 // ---------------------------------------------------------------------------------------------------------------------------------------------------------- refusals, in words
 
-/// What an `.odg` cannot say rides in DiaCraft's own folder and document file: a part of a VSDX file or of a newer DiaCraft, a property ODF has no field for and the markup of a VSDX document
+/// What an `.odg` cannot say rides in RDrawCraft's own folder and document file: a part of a VSDX file or of a newer RDrawCraft, a property ODF has no field for and the markup of a VSDX document
 /// come back; the refusals that remain are in words, and nothing is left out.
 #[test]
 fn what_an_odg_cannot_say_rides_and_the_refusals_that_remain_are_in_words_and_never_left_out() {
@@ -491,12 +491,12 @@ fn what_an_odg_cannot_say_rides_and_the_refusals_that_remain_are_in_words_and_ne
         Err(WriteError::Unsupported(w)) => w.to_owned(),
         other => panic!("expected a refusal in words, got {other:?}"),
     };
-    // A VSDX part (a macro project), and a part of a newer DiaCraft, ride as bytes and come back.
+    // A VSDX part (a macro project), and a part of a newer RDrawCraft, ride as bytes and come back.
     for format in [Format::Vsdx, Format::Native] {
         let mut doc = blank(1);
         doc.parts.push(Arc::new(Part {
             format,
-            // A part of a VSDX package is named as that package names one, with its slash; a part of a `.diacraft` is a name of its ZIP, with none.
+            // A part of a VSDX package is named as that package names one, with its slash; a part of a `.rdrawcraft` is a name of its ZIP, with none.
             name: Arc::from(if format == Format::Vsdx { "/vbaProject.bin" } else { "vbaProject.bin" }),
             media_type: Arc::from("application/vnd.ms-office.vbaProject"),
             role: PartRole::MacroProject,
@@ -588,7 +588,7 @@ fn odf_data_of_the_document_that_is_not_written_yet_is_said_in_a_note() {
         attrs: RawAttrs::from_pairs([("draw:name", "extra")]),
         children: Vec::new(),
     }));
-    odf.styles.push(diacraft_doc::KeptStyle {
+    odf.styles.push(rdrawcraft_doc::KeptStyle {
         family: Arc::from("common:text"),
         name: Arc::from("Strong"),
         element: Arc::new(RawElement {
@@ -709,7 +709,7 @@ fn the_package_is_what_the_package_rules_ask_of_a_new_drawing() {
     for entry in package.entries().filter(|e| e.name != "mimetype" && !e.name.starts_with("META-INF/")) {
         assert!(listed.contains(&entry.name), "{} is listed", entry.name);
     }
-    // A folder's row lists a folder whose entries the package has (`DiaCraft/`, whenever an entry of DiaCraft's rides).
+    // A folder's row lists a folder whose entries the package has (`RDrawCraft/`, whenever an entry of RDrawCraft's rides).
     let present = |p: &String| package.entries().any(|e| e.name == *p || (p.ends_with('/') && e.name.starts_with(p.as_str())));
     assert!(listed.iter().all(|p| p == "/" || present(p)), "no row for a missing entry: {listed:?}");
     assert_eq!(&listed[..5], ["/", "content.xml", "styles.xml", "meta.xml", "settings.xml"]);

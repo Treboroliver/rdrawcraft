@@ -5,9 +5,9 @@
 
 use std::sync::Arc;
 
-use diacraft_calc::{Budget, EvalOptions, changes_between, commit_changed};
-use diacraft_doc::{CellAddr, CellEdit, Document, Lookup, Owner, Row, RowKey, SectionKey, ShapeRef, SheetRef, Value as DocValue, WriteOrigin};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_calc::{Budget, EvalOptions, changes_between, commit_changed};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, Lookup, Owner, Row, RowKey, SectionKey, ShapeRef, SheetRef, Value as DocValue, WriteOrigin};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
 
 fn user(name: &str) -> CellAddr {
     CellAddr::in_row("User", None, RowKey::name(name), "Value")
@@ -54,7 +54,7 @@ fn twins() -> Vec<ShapeBuilder> {
     vec![with(ShapeBuilder::new(7).deleted(), "Stale", "1+1", "9"), with(ShapeBuilder::new(7), "Stale", "3+3", "9")]
 }
 
-fn commit(doc: &mut Document, before: &Document) -> diacraft_calc::CommitReport {
+fn commit(doc: &mut Document, before: &Document) -> rdrawcraft_calc::CommitReport {
     let changes = changes_between(before, doc, 1);
     commit_changed(doc, &Budget::default(), EvalOptions::default(), 1, &changes)
 }
@@ -90,7 +90,7 @@ fn the_control_a_page_with_no_repeated_id_was_and_is_worked_out_the_same() {
     // above must not see.
     let mut whole = before.clone();
     set_at(&mut whole, 0, &CellAddr::direct("PinX"), "5");
-    let report = diacraft_calc::commit_in(&mut whole, &Budget::default(), EvalOptions::default(), diacraft_calc::Scope::Page(1));
+    let report = rdrawcraft_calc::commit_in(&mut whole, &Budget::default(), EvalOptions::default(), rdrawcraft_calc::Scope::Page(1));
     assert!(report.added >= 1, "{report:?}");
     assert_eq!(saved_at(&whole, 1, "Half").as_deref(), Some("2"));
 }
@@ -144,7 +144,7 @@ fn taking_out_one_of_two_shapes_of_one_id_still_says_its_id() {
 /// Pushes into the shape at `place` a `User` row with no `N` (and no `IX`), holding one cell `Value`.
 fn push_keyless(doc: &mut Document, place: u32, value: &str) {
     let mut row = Row::default();
-    row.cells.insert(diacraft_doc::CellName::new("Value"), diacraft_doc::Cell::constant(DocValue::from_text(value)));
+    row.cells.insert(rdrawcraft_doc::CellName::new("Value"), rdrawcraft_doc::Cell::constant(DocValue::from_text(value)));
     let page = Arc::make_mut(doc.pages.get_mut(0).expect("a page"));
     let shape = Arc::make_mut(page.shapes.get_mut(usize::try_from(place).expect("a place")).expect("a shape"));
     let sheet = Arc::make_mut(&mut shape.sheet);
@@ -181,7 +181,7 @@ fn a_row_of_no_key_in_a_section_an_edit_changes_leaves_its_shape_a_shape_with_it
         let section = Arc::make_mut(sheet.sections.iter_mut().find(|s| s.name.as_str() == "User").expect("User"));
         let last = section.rows.len() - 1;
         let mut row = Row::default();
-        row.cells.insert(diacraft_doc::CellName::new("Value"), diacraft_doc::Cell::constant(DocValue::from_text("4")));
+        row.cells.insert(rdrawcraft_doc::CellName::new("Value"), rdrawcraft_doc::Cell::constant(DocValue::from_text("4")));
         section.rows.truncate(last);
         section.rows.push(Arc::new(row));
     }
@@ -197,9 +197,9 @@ fn a_row_of_no_key_in_the_page_sheet_does_not_make_the_page_one_to_work_out_whol
     {
         let page = Arc::make_mut(before.pages.get_mut(0).expect("a page"));
         let sheet = Arc::make_mut(&mut page.sheet);
-        let mut section = diacraft_doc::Section::new("User", None);
+        let mut section = rdrawcraft_doc::Section::new("User", None);
         let mut row = Row::default();
-        row.cells.insert(diacraft_doc::CellName::new("Value"), diacraft_doc::Cell::constant(DocValue::from_text("1")));
+        row.cells.insert(rdrawcraft_doc::CellName::new("Value"), rdrawcraft_doc::Cell::constant(DocValue::from_text("1")));
         section.rows.push(Arc::new(row));
         sheet.sections.push(Arc::new(section));
     }

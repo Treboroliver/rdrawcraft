@@ -1,13 +1,13 @@
 //! What the Size & Position commands cost: counted, not timed, as `edit_cost.rs` counts a move. A time moves with the load on the
-//! machine; the commits an edit makes and the steps they take do not (`diacraft_calc::work`).
+//! machine; the commits an edit makes and the steps they take do not (`rdrawcraft_calc::work`).
 //!
 //! The recalculation of the whole page is what an edit cost before it worked out only what it changed, so its steps are the number each command is
 //! set against: a command works out the cells it wrote and what reads them, and nothing else. The finding of the shapes (one walk of the
 //! page, no search for each) is counted by the unit tests of `draw/placement.rs`, which read the walk counters of the crate.
 
-use diacraft_engine::draw::drop_shape;
-use diacraft_engine::stencil::find_master;
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_engine::draw::drop_shape;
+use rdrawcraft_engine::stencil::find_master;
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::json;
 
 use crate::edit_cost::{big_page, recalculation_of, steps_of_the_whole_page};
@@ -100,9 +100,9 @@ fn the_most_ids_one_command_takes_on_a_page_of_that_many_shapes_is_one_commit_an
         "{rest} steps for 4,035 shapes where {wanted:.0} are expected from one and 64: the work grows faster than the shapes"
     );
     // The read of them is a query: it works out nothing.
-    diacraft_calc::work::reset();
+    rdrawcraft_calc::work::reset();
     let r = run(&mut s, "shape.placement", json!({"ids": ids}));
     assert_eq!(r["shapes"].as_array().unwrap().len(), 4_096);
-    assert_eq!((diacraft_calc::work::commits(), diacraft_calc::work::steps()), (0, 0), "a query recalculates nothing");
+    assert_eq!((rdrawcraft_calc::work::commits(), rdrawcraft_calc::work::steps()), (0, 0), "a query recalculates nothing");
     assert_eq!(check_session(&s), Ok(()));
 }

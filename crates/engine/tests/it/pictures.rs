@@ -6,8 +6,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use diacraft_doc::{Document, Media, Owner, Shape, ShapeType};
-use diacraft_engine::Session;
+use rdrawcraft_doc::{Document, Media, Owner, Shape, ShapeType};
+use rdrawcraft_engine::Session;
 use serde_json::{Value as Json, json};
 
 use crate::edit::doc;
@@ -19,7 +19,7 @@ struct Scratch(PathBuf);
 impl Scratch {
     fn new() -> Scratch {
         static NEXT: AtomicU32 = AtomicU32::new(0);
-        let dir = std::env::temp_dir().join(format!("diacraft-engine-pictures-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-engine-pictures-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&dir).unwrap();
         Scratch(dir)
     }
@@ -142,7 +142,7 @@ fn insert(s: &mut Session, path: &str) -> Json {
 fn refused(s: &mut Session, params: Json) -> String {
     let e = s.execute("insert.picture", &params).expect_err("the call is refused");
     match &e {
-        diacraft_engine::EngineError::BadParams { msg, .. } | diacraft_engine::EngineError::Failed { msg, .. } => msg.clone(),
+        rdrawcraft_engine::EngineError::BadParams { msg, .. } | rdrawcraft_engine::EngineError::Failed { msg, .. } => msg.clone(),
         other => panic!("expected a refusal in words, got {other:?}"),
     }
 }
@@ -187,7 +187,7 @@ fn a_png_becomes_a_foreign_shape_with_the_cells_a_picture_has_at_its_own_size_in
     assert_eq!((cell_number(&pic, "ImgOffsetX"), cell_number(&pic, "ImgOffsetY")), (0.0, 0.0));
     assert!((cell_number(&pic, "Width") - 1.0).abs() < 1e-9 && (cell_number(&pic, "Height") - 0.5).abs() < 1e-9);
     // The middle of the page.
-    let setup = diacraft_engine::draw::read_setup(d, 1).unwrap();
+    let setup = rdrawcraft_engine::draw::read_setup(d, 1).unwrap();
     assert!((cell_number(&pic, "PinX") - setup.width / 2.0).abs() < 1e-9 && (cell_number(&pic, "PinY") - setup.height / 2.0).abs() < 1e-9);
     // One undo step; undo takes it away.
     assert_eq!(s.history().unwrap().undo_len(), steps + 1);
@@ -211,7 +211,7 @@ fn where_and_how_big_the_caller_says_and_a_picture_too_big_for_the_page_is_made_
     // 4,800 by 2,400 pixels is 50 by 25 inches: it is made to fit within the page, keeping its proportions.
     let big = dir.file("big.png", &png_header(4_800, 2_400, 100));
     let fit = insert(&mut s, &big);
-    let setup = diacraft_engine::draw::read_setup(doc(&s), 1).unwrap();
+    let setup = rdrawcraft_engine::draw::read_setup(doc(&s), 1).unwrap();
     let (w, h) = (fit["width"].as_f64().unwrap(), fit["height"].as_f64().unwrap());
     assert!(w <= setup.width * 0.8 + 1e-9 && h <= setup.height * 0.8 + 1e-9 && ((w / h) - 2.0).abs() < 1e-9, "{fit}");
     // A box that is not more than 0, or past the page, or a place that is not a number: refused.
@@ -355,7 +355,7 @@ fn the_pictures_of_a_drawing_are_held_to_what_a_file_may_hold_and_the_words_say_
         let page = Arc::make_mut(d.pages.get_mut(0).unwrap());
         for n in 0..8u32 {
             let media = Arc::new(Media { part: Arc::from(format!("big{n}")), content_type: Arc::from("image/png"), bytes: Arc::clone(&bytes) });
-            let foreign = diacraft_doc::ForeignData { picture: Some(media), ..Default::default() };
+            let foreign = rdrawcraft_doc::ForeignData { picture: Some(media), ..Default::default() };
             let shape = Shape { kind: ShapeType::Foreign, foreign: Some(Arc::new(foreign)), ..Shape::new(100 + n) };
             page.shapes.push(Arc::new(shape));
         }
@@ -387,7 +387,7 @@ fn junk_parameters_are_refused_in_words() {
         json!({"path": "x", "nope": 1}),
     ] {
         let e = s.execute("insert.picture", &params).expect_err("refused");
-        assert!(!matches!(e, diacraft_engine::EngineError::Internal { .. }), "{params}: {e:?}");
+        assert!(!matches!(e, rdrawcraft_engine::EngineError::Internal { .. }), "{params}: {e:?}");
     }
     assert_eq!(snapshot(&s), before);
 }
@@ -404,7 +404,7 @@ fn a_picture_goes_on_the_page_named_and_joins_the_active_layers() {
     let at = doc(&s).find_shape(Owner::Page(second as u32), made["id"].as_u64().unwrap() as u32);
     assert!(at.is_some(), "on the second page");
     let on_first = run(&mut s, "insert.picture", json!({"path": path, "page": 1}));
-    let members = diacraft_engine::draw::layers::shape_layers(&shape(doc(&s), on_first["id"].as_u64().unwrap() as u32));
+    let members = rdrawcraft_engine::draw::layers::shape_layers(&shape(doc(&s), on_first["id"].as_u64().unwrap() as u32));
     assert_eq!(members, [0], "a new shape joins the active layer");
 }
 
@@ -478,7 +478,7 @@ fn pictures_up_to_the_drawings_budget_are_inserted_and_the_next_is_refused_in_wo
 
 #[test]
 fn a_header_of_any_bytes_is_read_or_refused_and_never_panics() {
-    use diacraft_engine::draw::pictures::inspect;
+    use rdrawcraft_engine::draw::pictures::inspect;
     // Every signature, cut at every length, and followed by every byte value where a size is read: the answer is a size or a refusal.
     let heads: Vec<Vec<u8>> = vec![
         real_png(5, 5),

@@ -4,9 +4,9 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, ShapeType, Value};
-use diacraft_engine::Session;
-use diacraft_engine::draw::{Op, check_shape_ops};
+use rdrawcraft_doc::{Cell, CellName, Document, ShapeType, Value};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::{Op, check_shape_ops};
 use kurbo::{ParamCurve, Point};
 use serde_json::json;
 
@@ -44,7 +44,7 @@ fn value_of(d: &Document, id: u32, name: &str) -> Option<String> {
 /// The X cell of the rows of section `ix` as (formula, value).
 fn x_cells(d: &Document, id: u32, ix: u32) -> Vec<(Option<String>, Option<String>)> {
     let shape = d.shape(&at(d, id)).unwrap();
-    let section = shape.sheet.section(&diacraft_doc::SectionKey::new("Geometry", Some(ix))).unwrap();
+    let section = shape.sheet.section(&rdrawcraft_doc::SectionKey::new("Geometry", Some(ix))).unwrap();
     section
         .rows
         .iter()
@@ -255,8 +255,8 @@ fn a_turned_operand_takes_part_through_its_turn_and_the_result_is_unturned() {
 }
 
 /// A row of constants in inches.
-fn plain_row(ix: u32, kind: &str, x: f64, y: f64) -> diacraft_doc::Row {
-    let mut row = diacraft_doc::Row { ix: Some(ix), row_type: Some(Arc::from(kind)), ..diacraft_doc::Row::default() };
+fn plain_row(ix: u32, kind: &str, x: f64, y: f64) -> rdrawcraft_doc::Row {
+    let mut row = rdrawcraft_doc::Row { ix: Some(ix), row_type: Some(Arc::from(kind)), ..rdrawcraft_doc::Row::default() };
     row.cells.insert(CellName::new("X"), Cell::constant(Value::from_text(&format!("{x}"))).with_unit("IN"));
     row.cells.insert(CellName::new("Y"), Cell::constant(Value::from_text(&format!("{y}"))).with_unit("IN"));
     row
@@ -264,7 +264,7 @@ fn plain_row(ix: u32, kind: &str, x: f64, y: f64) -> diacraft_doc::Row {
 
 /// An open shape of one clamped cubic from `from` to `to`, whose control points are the two between, in the page's own coordinates (no turn), with its box the
 /// control polygon's: a `NURBSTo` row whose control points are shares of the box, as the engine writes them.
-pub(crate) fn cubic_shape(id: u32, from: Pt, c1: Pt, c2: Pt, to: Pt) -> diacraft_doc::Shape {
+pub(crate) fn cubic_shape(id: u32, from: Pt, c1: Pt, c2: Pt, to: Pt) -> rdrawcraft_doc::Shape {
     let (x0, x1) = (from.0.min(c1.0).min(c2.0).min(to.0), from.0.max(c1.0).max(c2.0).max(to.0));
     let (y0, y1) = (from.1.min(c1.1).min(c2.1).min(to.1), from.1.max(c1.1).max(c2.1).max(to.1));
     let (w, h) = (x1 - x0, y1 - y0);
@@ -358,7 +358,7 @@ fn a_shape_on_a_locked_layer_refuses_join_and_trim() {
         let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
         let mut page_sheet = (*page.sheet).clone();
         page_sheet
-            .set_cell(&diacraft_doc::CellAddr::in_row("Layer", None, diacraft_doc::RowKey::Ix(0), "Lock"), Cell::constant(Value::from_text("1")))
+            .set_cell(&rdrawcraft_doc::CellAddr::in_row("Layer", None, rdrawcraft_doc::RowKey::Ix(0), "Lock"), Cell::constant(Value::from_text("1")))
             .unwrap();
         page.sheet = Arc::new(page_sheet);
         Ok(())
@@ -410,7 +410,7 @@ fn a_connector_glued_to_an_original_keeps_its_end_unglued_and_undo_brings_everyt
     assert_near("EndX", num(after, connector, "EndX"), end_before.0);
     assert_near("EndY", num(after, connector, "EndY"), end_before.1);
     assert!(
-        after.shape(&at(after, produced)).unwrap().sheet.section(&diacraft_doc::SectionKey::new("Connection", None)).is_none(),
+        after.shape(&at(after, produced)).unwrap().sheet.section(&rdrawcraft_doc::SectionKey::new("Connection", None)).is_none(),
         "the produced shape has no connection points"
     );
     run(&mut s, "edit.undo", json!({}));

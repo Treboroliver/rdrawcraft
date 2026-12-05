@@ -6,8 +6,8 @@
 use std::process::Command;
 use std::sync::Arc;
 
-use diacraft_doc::{DefFamily, HeldGroup, MAX_DEFINITIONS};
-use diacraft_odg::{Limits, read, read_partial};
+use rdrawcraft_doc::{DefFamily, HeldGroup, MAX_DEFINITIONS};
+use rdrawcraft_odg::{Limits, read, read_partial};
 
 use crate::drawing::Drawing;
 
@@ -112,8 +112,8 @@ fn shapes_that_each_hold_all_the_groups_cost_the_same_each_and_share_their_style
         .get(0)
         .unwrap()
         .sheet
-        .section(&diacraft_doc::SectionKey::new("Connection", None))
-        .and_then(|s| s.row(&diacraft_doc::RowKey::Ix(4)))
+        .section(&rdrawcraft_doc::SectionKey::new("Connection", None))
+        .and_then(|s| s.row(&rdrawcraft_doc::RowKey::Ix(4)))
         .cloned();
     assert!(row.is_some_and(|r| r.ext.get().is_some_and(|d| d.odf.held.as_ref().is_some_and(|h| h.group == HeldGroup::Glue))));
     // The attributes of the style's values are one list for the three shapes: the pointer is the same.

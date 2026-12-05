@@ -8,7 +8,7 @@ use egui::{Event, Key, Modifiers, MouseWheelSource, MouseWheelUnit, Order, Pos2,
 use egui_kittest::kittest::Queryable;
 use serde_json::json;
 
-use diacraft_ui_egui::ribbon::spec::{Body, Ctl, Kind, TabContext, visible_tabs};
+use rdrawcraft_ui_egui::ribbon::spec::{Body, Ctl, Kind, TabContext, visible_tabs};
 
 use crate::editing::key;
 use crate::submenu_sides::{click_row, rect_of, window_with_a_shape};

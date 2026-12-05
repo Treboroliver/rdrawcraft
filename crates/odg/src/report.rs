@@ -18,7 +18,7 @@ pub(crate) const MOST_SHOWN: usize = 256;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct ReadWork {
     /// The package's own read: the archive, the manifest and the two trees (the container's counts).
-    pub package: diacraft_container::Work,
+    pub package: rdrawcraft_container::Work,
     /// Elements of the trees the reader visited.
     pub elements: u64,
     /// Attributes the reader resolved, each once.
@@ -78,7 +78,7 @@ pub struct ReadWork {
     pub formula_nodes: u64,
     /// Bytes of pictures the model holds: each part once, however many frames name it, and each inline picture as decoded.
     pub media_bytes: u64,
-    /// The items of [`ReadWork::items`] that DiaCraft's document file cost: its bytes, the entries it holds for groups (read ahead of the pages) and the rest of it, read over the
+    /// The items of [`ReadWork::items`] that RDrawCraft's document file cost: its bytes, the entries it holds for groups (read ahead of the pages) and the rest of it, read over the
     /// document. A save asks for it: what the rest of the file costs is `items` less this, and what is left of the reader's items for a document file the save writes.
     pub docfile_items: u64,
 }
@@ -117,7 +117,7 @@ pub struct Stats {
     pub max_shapes_in_a_page: usize,
 }
 
-/// What a read of the items DiaCraft's document file carries of the VSDX file's data did: how many it found and what became of each. Every item is judged against the file it
+/// What a read of the items RDrawCraft's document file carries of the VSDX file's data did: how many it found and what became of each. Every item is judged against the file it
 /// now sits in; an item whose object is gone is dropped silently, and its count is here.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct CarryReport {
@@ -154,7 +154,7 @@ pub struct ReadReport {
     /// Pictures a flat drawing links and does not hold: a `draw:image` with an `xlink:href` and no inline data, never opened, drawn as a
     /// placeholder, its href kept as written. Always 0 for a package.
     pub linked_pictures: u64,
-    /// Objects DiaCraft cannot draw and has no picture of, each given a label for the placeholder the renderer draws. **Not in
+    /// Objects RDrawCraft cannot draw and has no picture of, each given a label for the placeholder the renderer draws. **Not in
     /// [`ReadReport::kept`]**: each is already kept there under its own kind (`frame_object`, `measure`, ...), and a second entry would count it twice.
     pub object_placeholders: u64,
     /// Custom shapes of a kind this reader does not know (a type and no path, or no geometry at all) that are drawn as their frame's box:
@@ -165,8 +165,8 @@ pub struct ReadReport {
     pub signed: bool,
     /// Whether the package holds macros or scripts. Nothing is run.
     pub macros: bool,
-    /// **What the drawing does not hold, by class**: markup the read neither keeps in the model nor carries in DiaCraft's data, so that a copy saved from the
-    /// drawing (a `.diacraft` file, or a file of another format) is without it, while a save into this file keeps its bytes. Counted as the read meets each, never by a walk of its own:
+    /// **What the drawing does not hold, by class**: markup the read neither keeps in the model nor carries in RDrawCraft's data, so that a copy saved from the
+    /// drawing (a `.rdrawcraft` file, or a file of another format) is without it, while a save into this file keeps its bytes. Counted as the read meets each, never by a walk of its own:
     /// `element_kind` (a shape of a kind the model keeps only as a placeholder, which a copy writes as another element), `font_declaration` (a font declaration the one font table of the
     /// model cannot hold apart: a repeat within one part, or a name the two parts declare differently), `shape_order` (a shape element kept unmodelled, a hyperlink wrapper, with a
     /// modelled shape after it: a copy writes it after them), `style_property` (a property a cell reads and no copy writes: a default tab
@@ -179,9 +179,9 @@ pub struct ReadReport {
     pub warnings: Vec<String>,
     pub stats: Stats,
     pub work: ReadWork,
-    /// What the read of the items of DiaCraft's document file did.
+    /// What the read of the items of RDrawCraft's document file did.
     pub carry: CarryReport,
-    /// What the document's native markup alone gives, before DiaCraft's document file was put over it: what a save compares the model with to
+    /// What the document's native markup alone gives, before RDrawCraft's document file was put over it: what a save compares the model with to
     /// say what the file holds. Bookkeeping: two reports are equal whatever it holds.
     pub(crate) native: crate::ext::docfile::Native,
 }
@@ -213,20 +213,20 @@ impl ReadReport {
 pub(crate) const NOT_KEPT_WARNING: &str = "not_kept";
 
 /// The first line of the note: what the lines after it mean, for a drawing that has the file and for a new one a template made.
-pub const NOT_KEPT_HEAD: &str = "What DiaCraft does not hold of this file: a save into the file keeps it, and a copy saved as another file (.diacraft or another format), or a new drawing \
+pub const NOT_KEPT_HEAD: &str = "What RDrawCraft does not hold of this file: a save into the file keeps it, and a copy saved as another file (.rdrawcraft or another format), or a new drawing \
                                  made from it, is without it";
 
 /// What each class of [`ReadReport::not_kept`] is, for one and for many, in the order the note names them.
 const NOT_KEPT_CLASSES: [(&str, &str, &str); 5] = [
     (
         "element_kind",
-        "shape of a kind DiaCraft keeps only as a placeholder (a dimension line, a callout, a form control or a 3-D scene), which a copy writes as a plain shape",
-        "shapes of kinds DiaCraft keeps only as placeholders (dimension lines, callouts, form controls or 3-D scenes), which a copy writes as plain shapes",
+        "shape of a kind RDrawCraft keeps only as a placeholder (a dimension line, a callout, a form control or a 3-D scene), which a copy writes as a plain shape",
+        "shapes of kinds RDrawCraft keeps only as placeholders (dimension lines, callouts, form controls or 3-D scenes), which a copy writes as plain shapes",
     ),
     (
         "font_declaration",
-        "font declaration that repeats a name, which DiaCraft's one table of fonts holds once",
-        "font declarations that repeat a name, which DiaCraft's one table of fonts holds once",
+        "font declaration that repeats a name, which RDrawCraft's one table of fonts holds once",
+        "font declarations that repeat a name, which RDrawCraft's one table of fonts holds once",
     ),
     (
         "shape_order",
@@ -241,7 +241,7 @@ const NOT_KEPT_CLASSES: [(&str, &str, &str); 5] = [
     ),
 ];
 
-/// The lines of the note for `counts` (class to count): [`NOT_KEPT_HEAD`], then a line for each class whose count is not 0, in a fixed order ("3 shapes of kinds DiaCraft keeps only as
+/// The lines of the note for `counts` (class to count): [`NOT_KEPT_HEAD`], then a line for each class whose count is not 0, in a fixed order ("3 shapes of kinds RDrawCraft keeps only as
 /// placeholders ..."); nothing when every count is 0. Each line is at most [`NOT_KEPT_LINE_CHARS`] characters whatever the count, so that the window shows it whole. A class this build
 /// has no words for is named by its word, so that no count is left out.
 pub(crate) fn not_kept_lines(counts: &BTreeMap<&'static str, u64>) -> Vec<String> {
@@ -286,8 +286,8 @@ mod tests {
             not_kept_lines(&counts),
             [
                 NOT_KEPT_HEAD,
-                "1 shape of a kind DiaCraft keeps only as a placeholder (a dimension line, a callout, a form control or a 3-D scene), which a copy writes as a plain shape",
-                "100000 font declarations that repeat a name, which DiaCraft's one table of fonts holds once",
+                "1 shape of a kind RDrawCraft keeps only as a placeholder (a dimension line, a callout, a form control or a 3-D scene), which a copy writes as a plain shape",
+                "100000 font declarations that repeat a name, which RDrawCraft's one table of fonts holds once",
             ]
         );
     }

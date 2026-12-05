@@ -1,20 +1,20 @@
-//! The `UniqueID` DiaCraft gives a master it makes: the reference app keeps only the first three groups of it, so those must tell every master apart.
+//! The `UniqueID` RDrawCraft gives a master it makes: the reference app keeps only the first three groups of it, so those must tell every master apart.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Master};
+use rdrawcraft_doc::{Document, Master};
 
 use super::{guid_text, prefix_key, repair_old_ids};
 use crate::stencil::{self, MasterSpec, Outline, SIDES, bring, ensure_master, find_master, line_ends};
 
-/// Every master DiaCraft can make: the shipped ones and the hidden line ends.
+/// Every master RDrawCraft can make: the shipped ones and the hidden line ends.
 fn every_master() -> Vec<&'static MasterSpec> {
     stencil::all_masters().chain(line_ends::MASTERS.iter()).collect()
 }
 
-/// A text that is a GUID as DiaCraft writes one: braces, five groups, upper-case hexadecimal digits, version 4, variant 8 to B.
+/// A text that is a GUID as RDrawCraft writes one: braces, five groups, upper-case hexadecimal digits, version 4, variant 8 to B.
 fn assert_v4_form(text: &str) {
     assert_eq!(text.len(), 38, "{text}");
     for (i, c) in text.char_indices() {
@@ -209,12 +209,12 @@ fn a_master_that_only_looks_like_one_of_ours_is_left_as_it_is() {
     kept.push(master(1, &text, "{BA5E0001-1111-4222-8333-444444444444}"));
     // The text as `UniqueID`, and no `BaseID`.
     let mut bare = master(2, &text, "{x}");
-    bare.raw = diacraft_doc::RawAttrs::new();
+    bare.raw = rdrawcraft_doc::RawAttrs::new();
     kept.push(bare);
     // The `UniqueID` of a master that went through the application that opens the file (its last two groups are its own), and one of our series that no master has.
     kept.push(master(3, "{D1AC0001-0000-4000-8E40-00608CF305B2}", "{D1AC0001-0000-4000-8E40-00608CF305B2}"));
     kept.push(master(4, "{D1AC0001-0000-4000-8000-0000000000FF}", "{D1AC0001-0000-4000-8000-0000000000FF}"));
-    // The text in lower case, with white space round it, and without braces: not the text DiaCraft wrote.
+    // The text in lower case, with white space round it, and without braces: not the text RDrawCraft wrote.
     kept.push(master(5, &text.to_ascii_lowercase(), &text.to_ascii_lowercase()));
     kept.push(master(6, &format!(" {text}"), &format!(" {text}")));
     kept.push(master(7, text.trim_matches(['{', '}']), text.trim_matches(['{', '}'])));

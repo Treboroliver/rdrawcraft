@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Shape};
+use rdrawcraft_doc::{Document, Shape};
 
 use super::build::{boxed, glue_both, line, ours, page, placeable};
 use super::plenty;

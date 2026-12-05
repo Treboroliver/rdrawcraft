@@ -12,9 +12,9 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use diacraft_doc::{Cell, CellName, Document, Format, Part, PartRole, Passthrough, RawAttrs, RawElement, RawNode, Value};
-use diacraft_odg::package::Package;
-use diacraft_odg::{Limits, WriteError, WriteOptions, WriteWork, read, write_counted};
+use rdrawcraft_doc::{Cell, CellName, Document, Format, Part, PartRole, Passthrough, RawAttrs, RawElement, RawNode, Value};
+use rdrawcraft_odg::package::Package;
+use rdrawcraft_odg::{Limits, WriteError, WriteOptions, WriteWork, read, write_counted};
 
 use crate::model_write::blank;
 
@@ -35,7 +35,7 @@ fn part(name: &str, bytes: &[u8]) -> Arc<Part> {
 }
 
 /// The save of `doc` from nothing, with its work counted.
-fn save(doc: &Document) -> (Result<diacraft_odg::Written, WriteError>, WriteWork) {
+fn save(doc: &Document) -> (Result<rdrawcraft_odg::Written, WriteError>, WriteWork) {
     let mut work = WriteWork::default();
     let saved = write_counted(doc, None, &WriteOptions::default(), &mut work);
     (saved, work)
@@ -179,7 +179,7 @@ fn a_part_that_would_deflate_past_the_ratio_is_stored_and_the_file_reads_back() 
 #[test]
 fn more_parts_than_a_package_holds_are_refused_in_words() {
     let mut doc = blank(1);
-    for k in 0..diacraft_doc::MAX_PARTS + 1 {
+    for k in 0..rdrawcraft_doc::MAX_PARTS + 1 {
         doc.parts.push(part(&format!("p{k}"), b""));
     }
     let (refused, work) = save(&doc);
@@ -287,7 +287,7 @@ fn names_that_are_not_entry_names_are_refused_in_words() {
 fn what_xml_cannot_hold_is_refused_in_words() {
     let mut doc = blank(1);
     let mut p = (*doc.props).clone();
-    p.custom.push(diacraft_doc::CustomProp {
+    p.custom.push(rdrawcraft_doc::CustomProp {
         format: Format::Odf,
         name: Arc::from("n"),
         value_type: Arc::from("string"),

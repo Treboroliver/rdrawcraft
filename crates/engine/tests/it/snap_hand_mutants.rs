@@ -1,9 +1,9 @@
 //! Of the review: three hand mutants of the engine that survived every test, each killed by a case that only it
 //! gets wrong. The settings are the spec's "Settings for vectors"; paper inches, y up, 96 screen points to an inch, on a 20 by 20 inch page.
 
-use diacraft_doc::RowKey;
-use diacraft_engine::snap::{Extras, OwnFrame, Query, SnapPage, Subject, Target, Use, bounds_of, frame_of_shapes, own_points, snap_ext};
-use diacraft_testkit::build::ShapeBuilder;
+use rdrawcraft_doc::RowKey;
+use rdrawcraft_engine::snap::{Extras, OwnFrame, Query, SnapPage, Subject, Target, Use, bounds_of, frame_of_shapes, own_points, snap_ext};
+use rdrawcraft_testkit::build::ShapeBuilder;
 use serde_json::json;
 
 use super::snap_library_settings::{at, corners, guide_at, page_of_shapes, rect, session_of, turned};

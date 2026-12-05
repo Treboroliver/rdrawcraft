@@ -336,7 +336,7 @@ pub(crate) fn touches(a: &Rect, b: &Rect) -> bool {
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-    use diacraft_color::Rgba;
+    use rdrawcraft_color::Rgba;
     use kurbo::{Circle, Shape as _};
 
     use super::*;

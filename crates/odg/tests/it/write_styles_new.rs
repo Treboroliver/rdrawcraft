@@ -1,14 +1,14 @@
 //! Item 1: a style sheet the model has that the file lacks, and the shapes that name it.
 //!
-//! A new style sheet is an empty common `graphic` style at the end of `office:styles` and a `style` child of DiaCraft's document file that holds its whole sheet; a shape whose
+//! A new style sheet is an empty common `graphic` style at the end of `office:styles` and a `style` child of RDrawCraft's document file that holds its whole sheet; a shape whose
 //! three links name another style sheet has that style as the parent of its automatic style. Every case saves a model, reads the bytes back with the reader and compares what came
 //! back with what went in, and saves again, which must be no edit.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Links, Row, Section, Sheet, Style, Value};
-use diacraft_odg::package::Package;
-use diacraft_odg::{Limits, WriteError, read};
+use rdrawcraft_doc::{Cell, CellName, Links, Row, Section, Sheet, Style, Value};
+use rdrawcraft_odg::package::Package;
+use rdrawcraft_odg::{Limits, WriteError, read};
 
 use crate::drawing::Drawing;
 use crate::write_core::{Open, custom, open, open_bytes, part, real};
@@ -68,10 +68,10 @@ fn a_style_sheet_added_last_is_an_empty_common_style_and_its_sheet_is_in_the_doc
     assert_eq!(report.warnings, Vec::<String>::new());
     assert_eq!(back.styles.len(), o.doc.styles.len());
     // The style as read holds the `.odg` data of its slot, which the model's does not: the rest is the same.
-    let bare = |s: &diacraft_doc::Style| diacraft_doc::Style { ext: Default::default(), ..s.clone() };
+    let bare = |s: &rdrawcraft_doc::Style| rdrawcraft_doc::Style { ext: Default::default(), ..s.clone() };
     assert_eq!(bare(back.styles.get(n as usize).unwrap()), bare(o.doc.styles.get(n as usize).unwrap()), "the style sheet comes back whole");
     // The part no page changed is copied as it was (a style sheet is `styles.xml`, the document file and the manifest's business).
-    let diff = diacraft_odg::diff_packages(&o.bytes, &saved.bytes, &Limits::default()).unwrap();
+    let diff = rdrawcraft_odg::diff_packages(&o.bytes, &saved.bytes, &Limits::default()).unwrap();
     let changed: Vec<&str> = diff.parts.iter().map(|p| p.part.as_str()).chain(diff.bytes_only.iter().map(String::as_str)).collect();
     assert!(!changed.contains(&"content.xml"), "content.xml is as it was: {changed:?}");
     assert!(changed.contains(&"styles.xml"), "{changed:?}");
@@ -103,7 +103,7 @@ fn a_name_with_a_space_is_written_by_and_comes_back_as_it_was_and_a_parent_is_na
     assert_eq!(report.warnings, Vec::<String>::new());
     for at in [n as usize, n as usize + 1] {
         // The style as read holds the `.odg` data of its slot, which the model's does not: the rest is the same.
-        let bare = |s: &diacraft_doc::Style| diacraft_doc::Style { ext: Default::default(), ..s.clone() };
+        let bare = |s: &rdrawcraft_doc::Style| rdrawcraft_doc::Style { ext: Default::default(), ..s.clone() };
         assert_eq!(bare(back.styles.get(at).unwrap()), bare(o.doc.styles.get(at).unwrap()), "style {at}");
     }
     assert!(!real(&o.doc, &saved.bytes, &saved.index).unwrap().edited);
@@ -162,7 +162,7 @@ fn file_with(entries: &str) -> Vec<u8> {
     drawing.files.push((
         PATH.to_owned(),
         format!(
-            r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><diacraft:document xmlns:diacraft="urn:app.diacraft:extension" version="2">{entries}</diacraft:document>"#
+            r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><diacraft:document xmlns:diacraft="urn:app.rdrawcraft:extension" version="2">{entries}</diacraft:document>"#
         )
         .into_bytes(),
     ));
@@ -173,7 +173,7 @@ fn file_with(entries: &str) -> Vec<u8> {
 /// sheet's, a `gone` token takes one the markup gave out, `name-u` gives the `NameU` back); an entry for no style, or for the root, is a warning and nothing else.
 #[test]
 fn the_entries_of_the_document_file_for_styles_are_put_over_the_style_of_that_name() {
-    let base_of = |doc: &diacraft_doc::Document| doc.styles.iter().find(|s| s.name.as_deref() == Some("Base")).expect("the common style").clone();
+    let base_of = |doc: &rdrawcraft_doc::Document| doc.styles.iter().find(|s| s.name.as_deref() == Some("Base")).expect("the common style").clone();
     // The markup alone: the fill the style's properties give.
     let (doc, _) = read(&file_with(""), &Limits::default()).unwrap();
     assert!(base_of(&doc).sheet.cell("FillForegnd").is_some());
@@ -188,6 +188,6 @@ fn the_entries_of_the_document_file_for_styles_are_put_over_the_style_of_that_na
     // No style of that name, and the root: a warning each, and the root is as it was.
     let nothing = r#"<diacraft:style name="Nothing"/><diacraft:style name="No Style"><diacraft:sheet><diacraft:Cell N="Tag" V="t"/></diacraft:sheet></diacraft:style>"#;
     let (doc, report) = read(&file_with(nothing), &Limits::default()).unwrap();
-    assert_eq!(report.warning_counts.get("diacraft_style_unknown"), Some(&2), "{:?}", report.warning_counts);
+    assert_eq!(report.warning_counts.get("rdrawcraft_style_unknown"), Some(&2), "{:?}", report.warning_counts);
     assert!(doc.styles.get(0).unwrap().sheet.cell("Tag").is_none(), "the root is as it was");
 }

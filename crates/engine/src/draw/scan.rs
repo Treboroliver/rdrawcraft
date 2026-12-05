@@ -8,7 +8,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use diacraft_doc::{Document, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE, Owner, ShapeList, ShapeRef};
+use rdrawcraft_doc::{Document, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE, Owner, ShapeList, ShapeRef};
 
 use super::Problem;
 
@@ -205,7 +205,7 @@ mod tests {
 
     use std::sync::Arc;
 
-    use diacraft_doc::{Page, Shape};
+    use rdrawcraft_doc::{Page, Shape};
 
     use super::*;
 
@@ -312,10 +312,10 @@ mod tests {
         big.pages.push(Arc::new(page));
         let ids: Vec<u32> = (0..4_096).map(|k| 1 + k * 7).collect();
         NODES_WALKED.with(|c| c.set(0));
-        diacraft_doc::work::reset();
+        rdrawcraft_doc::work::reset();
         assert_eq!(page_holding(&big, None, &ids), Some(1));
         assert!(NODES_WALKED.with(std::cell::Cell::get) <= 30_000, "one walk of the page");
-        assert_eq!(diacraft_doc::work::finds_visited(), 0);
+        assert_eq!(rdrawcraft_doc::work::finds_visited(), 0);
     }
 
     #[test]

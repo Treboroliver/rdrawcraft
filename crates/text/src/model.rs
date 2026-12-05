@@ -12,7 +12,7 @@
 
 use std::sync::Arc;
 
-pub use diacraft_color::Rgba;
+pub use rdrawcraft_color::Rgba;
 
 /// `Style` bits: one switch each, tested with AND and never by equality.
 pub mod style {

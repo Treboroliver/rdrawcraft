@@ -1,6 +1,6 @@
 //! Strings, colours, the absence of an error literal, and the GUID token: .
 
-use diacraft_formula::{Expr, ParseErrorKind, parse};
+use rdrawcraft_formula::{Expr, ParseErrorKind, parse};
 
 use crate::{err, ok, shape};
 

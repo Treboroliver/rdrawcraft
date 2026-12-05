@@ -4,9 +4,9 @@
 //!
 //! The drawing is written by hand; the model is the reader's; the recalculation is calc's; the save is the writer's.
 
-use diacraft_calc::{Budget, CellAddress, Changes, EvalCtx, EvalOptions, Value as Calc, commit_changed, evaluate};
-use diacraft_doc::{Cell, CellAddr, CellEdit, Document, Lookup, Owner, RowKey, SectionKey, ShapeRef, SheetRef, Value, WriteOrigin};
-use diacraft_odg::{Limits, OriginalPackage, WriteOptions, read, write_with};
+use rdrawcraft_calc::{Budget, CellAddress, Changes, EvalCtx, EvalOptions, Value as Calc, commit_changed, evaluate};
+use rdrawcraft_doc::{Cell, CellAddr, CellEdit, Document, Lookup, Owner, RowKey, SectionKey, ShapeRef, SheetRef, Value, WriteOrigin};
+use rdrawcraft_odg::{Limits, OriginalPackage, WriteOptions, read, write_with};
 
 use crate::odg_build::{Drawing, content_of};
 
@@ -48,7 +48,7 @@ fn worked_out(doc: &Document, addr: &CellAddr) -> f64 {
 }
 
 /// The save of `doc` over `bytes`, which `report`'s index stands for.
-fn saved(doc: &Document, bytes: &[u8], index: &diacraft_odg::ShapeIndex) -> diacraft_odg::Written {
+fn saved(doc: &Document, bytes: &[u8], index: &rdrawcraft_odg::ShapeIndex) -> rdrawcraft_odg::Written {
     write_with(doc, Some(&OriginalPackage { bytes, index }), &WriteOptions::default()).unwrap_or_else(|e| panic!("not saved: {e}"))
 }
 
@@ -59,7 +59,7 @@ fn the_reader_names_the_handles_section_as_the_model_does() {
     let shape = doc.pages.get(0).unwrap().shapes.get(0).unwrap().clone();
     assert!(shape.sheet.section(&SectionKey::new("Control", None)).is_some_and(|s| s.rows.len() == 1), "the handle's row is in `Control`");
     assert!(shape.sheet.section(&SectionKey::new("Controls", None)).is_none(), "no section is named by the formula's word");
-    assert!(diacraft_doc::SECTION_NAMES.contains(&"Control"));
+    assert!(rdrawcraft_doc::SECTION_NAMES.contains(&"Control"));
     let formula = held(&doc, &modifier()).and_then(|c| c.formula.text().map(str::to_owned));
     assert_eq!(formula.as_deref(), Some("Controls.Row_1.X/Width*21600"), "the formula spells the section the way a reference does");
 }

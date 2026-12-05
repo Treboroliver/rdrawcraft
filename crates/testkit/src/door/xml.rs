@@ -25,7 +25,7 @@ pub struct Profile {
 }
 
 /// A chain of items that are each linked to the next: the element they are put into (as its last children), the text of item `k` of `n`, and how long a chain is (the sizes
-/// every sweep picks from, and the heavy ones that only `DIACRAFT_DOOR_BIG` adds: an item is a shape or two, and what a shape costs to read and write differs by format).
+/// every sweep picks from, and the heavy ones that only `RDRAWCRAFT_DOOR_BIG` adds: an item is a shape or two, and what a shape costs to read and write differs by format).
 #[derive(Clone, Copy, Debug)]
 pub struct Chain {
     pub into: &'static str,

@@ -1,6 +1,6 @@
 //! The line jump settings of a page and of a connector, and the command that writes them (in `jumps.rs`).
 
-use diacraft_doc::{CellAddr, CellEdit, Document, SheetRef, Value};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, SheetRef, Value};
 
 use super::Problem;
 use super::jumps::{DEFAULT_FACTOR, Settings, refresh};

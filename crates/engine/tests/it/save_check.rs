@@ -1,6 +1,6 @@
 //! The check after a save that goes through a model writer (2026-11-22).
 //!
-//! After a save by the VSDX writer, the `.odg` writer or the `.diacraft` writer (from a drawing of another format), the engine reads the file back and compares it with the drawing, class by
+//! After a save by the VSDX writer, the `.odg` writer or the `.rdrawcraft` writer (from a drawing of another format), the engine reads the file back and compares it with the drawing, class by
 //! class, and the save result's `checked` field says what differs. **Every file here is made by code** (the VSDX files by the testkit's builder, the `.odg` files by `odg_build`), and every
 //! read-back goes through the real readers.
 //!
@@ -11,10 +11,10 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, DefFamily, Document, PartRole, RawAttrs, Shape, ShapeList, SharedVec, TextPart, Value};
-use diacraft_engine::Session;
-use diacraft_engine::check::{self, Class, Outcome, words};
-use diacraft_testkit::package::{MasterSpec, OD, PageSpec, Pkg, VsdxBuilder};
+use rdrawcraft_doc::{Cell, CellName, DefFamily, Document, PartRole, RawAttrs, Shape, ShapeList, SharedVec, TextPart, Value};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::check::{self, Class, Outcome, words};
+use rdrawcraft_testkit::package::{MasterSpec, OD, PageSpec, Pkg, VsdxBuilder};
 use serde_json::{Value as Json, json};
 
 use crate::native_common::{Dir, pinned};
@@ -87,11 +87,11 @@ fn vsdx_drawing() -> Vec<u8> {
         .build()
 }
 
-/// A session that opened the drawing and saved it as `.diacraft`: from here, a save as a VSDX type or an `.odg` is written from the model alone.
-fn from_diacraft(dir: &Dir) -> Session {
+/// A session that opened the drawing and saved it as `.rdrawcraft`: from here, a save as a VSDX type or an `.odg` is written from the model alone.
+fn from_rdrawcraft(dir: &Dir) -> Session {
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.write("a.vsdx", &vsdx_drawing()) }));
-    run(&mut s, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
     s
 }
 
@@ -187,19 +187,19 @@ fn a_drawing_the_app_made_from_the_network_template_saved_as_an_odg_is_told_no_l
 
 // ------------------------------------------------------------------------------------------------------------------------------- clean
 
-/// **A clean trip names nothing**: a drawing made here, a VSDX drawing through `.diacraft`, and an `.odg` through `.diacraft` and back lose nothing, and the saves say so by saying nothing.
+/// **A clean trip names nothing**: a drawing made here, a VSDX drawing through `.rdrawcraft`, and an `.odg` through `.rdrawcraft` and back lose nothing, and the saves say so by saying nothing.
 #[test]
 fn a_trip_that_loses_nothing_names_nothing() {
     let dir = Dir::new();
-    let mut s = from_diacraft(&dir);
+    let mut s = from_rdrawcraft(&dir);
     let saved = save_as(&mut s, &dir, "b.vsdx");
     assert!(outcome(&saved).is_clean(), "{saved}");
     assert!(words(&outcome(&saved)).is_empty(), "nothing to say, so no card");
-    // An `.odg` that came from another program, through `.diacraft` and out again.
+    // An `.odg` that came from another program, through `.rdrawcraft` and out again.
     let odg = Drawing::new().page(&rect_on("gr1", "A", (2.0, 2.0, 4.0, 2.0), "hello")).bytes();
     let mut o = pinned();
     run(&mut o, "file.open", json!({ "path": dir.write("o.odg", &odg) }));
-    let to_native = save_as(&mut o, &dir, "o.diacraft");
+    let to_native = save_as(&mut o, &dir, "o.rdrawcraft");
     assert!(outcome(&to_native).is_clean(), "{to_native}");
     let back = save_as(&mut o, &dir, "p.odg");
     assert!(outcome(&back).is_clean(), "{back}");
@@ -233,7 +233,7 @@ fn the_forms_an_odg_holds_are_named_once_as_values_and_never_counted() {
     assert!(said[0].starts_with("Written as values the file format holds: units"), "{}", said[0]);
 }
 
-/// **A splice save is not checked in 0.2**: the answer is `null`, not an empty outcome, for a save into the file the drawing stands on, and for a `.diacraft` written from a `.diacraft` drawing or a new one.
+/// **A splice save is not checked in 0.2**: the answer is `null`, not an empty outcome, for a save into the file the drawing stands on, and for a `.rdrawcraft` written from a `.rdrawcraft` drawing or a new one.
 #[test]
 fn a_save_that_is_not_through_a_model_writer_is_not_checked() {
     let dir = Dir::new();
@@ -243,15 +243,15 @@ fn a_save_that_is_not_through_a_model_writer_is_not_checked() {
     assert_eq!(run(&mut s, "file.save", json!({}))["checked"], Json::Null, "a save in place");
     let mut n = pinned();
     run(&mut n, "file.new", json!({}));
-    assert_eq!(save_as(&mut n, &dir, "n.diacraft")["checked"], Json::Null, "a new drawing as .diacraft");
-    assert_eq!(save_as(&mut n, &dir, "n2.diacraft")["checked"], Json::Null, "a .diacraft drawing as .diacraft");
+    assert_eq!(save_as(&mut n, &dir, "n.rdrawcraft")["checked"], Json::Null, "a new drawing as .rdrawcraft");
+    assert_eq!(save_as(&mut n, &dir, "n2.rdrawcraft")["checked"], Json::Null, "a .rdrawcraft drawing as .rdrawcraft");
     let odg = Drawing::new().page(&rect_on("gr1", "A", (2.0, 2.0, 4.0, 2.0), "")).bytes();
     let mut o = pinned();
     run(&mut o, "file.open", json!({ "path": dir.write("o.odg", &odg) }));
     assert_eq!(save_as(&mut o, &dir, "p.odg")["checked"], Json::Null, "an .odg into an .odg");
     // And a save that is through a model writer has the field, whether or not it found anything.
-    let across = save_as(&mut s, &dir, "c.diacraft");
-    assert_eq!(outcome(&across), Outcome::Checked(Default::default()), "a VSDX drawing as .diacraft: it holds the whole model");
+    let across = save_as(&mut s, &dir, "c.rdrawcraft");
+    assert_eq!(outcome(&across), Outcome::Checked(Default::default()), "a VSDX drawing as .rdrawcraft: it holds the whole model");
 }
 
 // ------------------------------------------------------------------------------------------------------------------------------- planted losses
@@ -304,7 +304,7 @@ fn drop_parts(doc: &mut Document, role: PartRole) {
 /// Saves the drawing as `name` with `plant` changing the file read back, and answers what the save named.
 fn planted(plant: fn(&mut Document), name: &str) -> (Vec<(Class, u64)>, Json) {
     let dir = Dir::new();
-    let mut s = from_diacraft(&dir);
+    let mut s = from_rdrawcraft(&dir);
     let saved = check::with_tamper(plant, || save_as(&mut s, &dir, name));
     let (classes, _) = named(&saved);
     (classes, saved)
@@ -316,7 +316,7 @@ fn planted(plant: fn(&mut Document), name: &str) -> (Vec<(Class, u64)>, Json) {
 fn a_vsdx_save_names_each_class_planted_in_what_it_read_back() {
     // The drawing without a plant: nothing to say.
     let dir = Dir::new();
-    let mut s = from_diacraft(&dir);
+    let mut s = from_rdrawcraft(&dir);
     let plain = save_as(&mut s, &dir, "clean.vsdx");
     assert!(outcome(&plain).is_clean(), "{plain}");
     let table: Vec<Planted> = vec![
@@ -347,7 +347,7 @@ fn a_vsdx_save_names_each_class_planted_in_what_it_read_back() {
             |doc| {
                 each_shape(doc, &mut |s| {
                     if s.id == 3 {
-                        s.text = Some(Arc::new(diacraft_doc::Text { parts: vec![TextPart::Chars(Arc::from("changed"))], ..Default::default() }));
+                        s.text = Some(Arc::new(rdrawcraft_doc::Text { parts: vec![TextPart::Chars(Arc::from("changed"))], ..Default::default() }));
                     }
                 });
             },
@@ -412,7 +412,7 @@ fn a_vsdx_save_names_each_class_planted_in_what_it_read_back() {
 #[test]
 fn a_macro_project_that_is_lost_is_named_and_one_left_out_by_choice_is_not() {
     let bytes = VsdxBuilder::new()
-        .document_type(diacraft_vsdx::Variant::from_extension("vsdm").unwrap().content_type())
+        .document_type(rdrawcraft_vsdx::Variant::from_extension("vsdm").unwrap().content_type())
         .page(
             PageSpec::new(1, "Page-1")
                 .sheet(r#"<Cell N="PageWidth" V="8.5"/><Cell N="PageHeight" V="11"/>"#)
@@ -426,11 +426,11 @@ fn a_macro_project_that_is_lost_is_named_and_one_left_out_by_choice_is_not() {
         )
         .build();
     let dir = Dir::new();
-    // A session that holds the drawing as a `.diacraft` file: each save from it is written from the model (a save as a VSDX type makes the VSDX file the drawing's own, and the next is a splice).
+    // A session that holds the drawing as a `.rdrawcraft` file: each save from it is written from the model (a save as a VSDX type makes the VSDX file the drawing's own, and the next is a splice).
     let session = |dir: &Dir| {
         let mut s = pinned();
         run(&mut s, "file.open", json!({ "path": dir.write("a.vsdm", &bytes) }));
-        run(&mut s, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
+        run(&mut s, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
         s
     };
     let kept = save_as(&mut session(&dir), &dir, "b.vsdm");
@@ -480,10 +480,10 @@ fn an_odg_save_names_each_class_planted_in_what_it_read_back() {
     let session = |dir: &Dir| {
         let mut s = pinned();
         run(&mut s, "file.open", json!({ "path": dir.write("a.odg", &bytes) }));
-        run(&mut s, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
+        run(&mut s, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
         s
     };
-    // Nothing planted: the `.odg` goes through `.diacraft` and out as it was.
+    // Nothing planted: the `.odg` goes through `.rdrawcraft` and out as it was.
     let mut s = session(&dir);
     let plain = save_as(&mut s, &dir, "clean.odg");
     assert!(outcome(&plain).is_clean(), "{plain}");
@@ -499,7 +499,7 @@ fn an_odg_save_names_each_class_planted_in_what_it_read_back() {
                             .kept
                             .kept
                             .nodes_mut()
-                            .retain(|p| !matches!(&p.node, diacraft_doc::RawNode::Element(e) if &*e.name == "draw:object-ole"));
+                            .retain(|p| !matches!(&p.node, rdrawcraft_doc::RawNode::Element(e) if &*e.name == "draw:object-ole"));
                     }
                 })
             },
@@ -537,9 +537,9 @@ fn an_odg_save_names_each_class_planted_in_what_it_read_back() {
     }
 }
 
-/// A `.diacraft` file written from a drawing of another format is checked too: the file is read back as an Open reads it, and what differs is named.
+/// A `.rdrawcraft` file written from a drawing of another format is checked too: the file is read back as an Open reads it, and what differs is named.
 #[test]
-fn a_diacraft_save_of_a_drawing_of_another_format_names_what_is_planted_in_what_it_read_back() {
+fn a_rdrawcraft_save_of_a_drawing_of_another_format_names_what_is_planted_in_what_it_read_back() {
     let dir = Dir::new();
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.write("a.vsdx", &vsdx_drawing()) }));
@@ -551,11 +551,11 @@ fn a_diacraft_save_of_a_drawing_of_another_format_names_what_is_planted_in_what_
                 }
             })
         },
-        || save_as(&mut s, &dir, "b.diacraft"),
+        || save_as(&mut s, &dir, "b.rdrawcraft"),
     );
     assert_eq!(named(&saved).0, vec![(Class::Text, 1)], "{saved}");
-    let again = save_as(&mut s, &dir, "c.diacraft");
-    assert_eq!(again["checked"], Json::Null, "a `.diacraft` drawing saved as `.diacraft` is copied, and is not checked");
+    let again = save_as(&mut s, &dir, "c.rdrawcraft");
+    assert_eq!(again["checked"], Json::Null, "a `.rdrawcraft` drawing saved as `.rdrawcraft` is copied, and is not checked");
 }
 
 /// **The drawing keeps what it holds when the check found a difference**: a save across to VSDX makes the drawing the model the file reads as only when that holds everything the drawing did.
@@ -607,7 +607,7 @@ fn the_words_for_a_save_are_the_classes_with_their_counts_and_the_values_group()
     assert_eq!(
         said,
         vec![
-            "DiaCraft read the file back and compared it with the drawing, and the file differs in 1 way. The drawing in DiaCraft is as it was."
+            "RDrawCraft read the file back and compared it with the drawing, and the file differs in 1 way. The drawing in RDrawCraft is as it was."
                 .to_owned(),
             "hyperlinks: 1 hyperlink differs".to_owned(),
         ]

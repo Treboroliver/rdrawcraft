@@ -1,4 +1,4 @@
-# Contributing to DiaCraft
+# Contributing to RDrawCraft
 
 Thank you for helping. [`AGENTS.md`](AGENTS.md) holds the rules every change follows, whether a person or a coding agent makes it:
 where code and behaviour may come from, assets, the never-crash rules, the architecture and the tests. Read it first.
@@ -8,7 +8,7 @@ where code and behaviour may come from, assets, the never-crash rules, the archi
 - Rust 1.95 or newer (CI uses 1.100.1), with `rustup target add wasm32-unknown-unknown` for the web build's checks.
 - On Linux, the window-system and font development packages: `pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev
   libxcursor-dev libxrandr-dev libxi-dev libfontconfig1-dev libfreetype-dev` (and a Vulkan or OpenGL driver to run the window).
-- `cargo build --workspace` builds everything; `cargo run --release -p diacraft` runs the app, and `cargo run -p diacraft-cli -- --help`
+- `cargo build --workspace` builds everything; `cargo run --release -p rdrawcraft` runs the app, and `cargo run -p rdrawcraft-cli -- --help`
   the command line. Fonts are an optional input (`CRAFT_FONTS_DIR`): everything builds, tests and runs without them.
 
 ## Test and check
@@ -30,6 +30,6 @@ where code and behaviour may come from, assets, the never-crash rules, the archi
 
 ## Licence
 
-DiaCraft is offered under the MIT licence or the Apache License 2.0, at your option ([`LICENSE-MIT`](LICENSE-MIT),
+RDrawCraft is offered under the MIT licence or the Apache License 2.0, at your option ([`LICENSE-MIT`](LICENSE-MIT),
 [`LICENSE-APACHE`](LICENSE-APACHE)). Unless you say otherwise, a contribution you submit is offered under the same two licences, with
 no additional terms.

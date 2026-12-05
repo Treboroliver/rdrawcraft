@@ -5,8 +5,8 @@
 //!
 //! Each test has a **masking control**: a difference planted after the insertion or the drop, deep inside a later sibling, is counted and found at its own place.
 
-use diacraft_container::canon::{ContentDiff, Found};
-use diacraft_odg::{Limits, compare_content};
+use rdrawcraft_container::canon::{ContentDiff, Found};
+use rdrawcraft_odg::{Limits, compare_content};
 
 use crate::build::{DRAWING, replace, with_manifest, write};
 use crate::canon::{at, diff, graphic, shape_with};

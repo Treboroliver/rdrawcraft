@@ -1,4 +1,4 @@
-//! Found by the gate of 0.2.3, a side effect: after an `.odg` has gone through `.diacraft` and come back, a paragraph whose shape's graphic style already gives every
+//! Found by the gate of 0.2.3, a side effect: after an `.odg` has gone through `.rdrawcraft` and come back, a paragraph whose shape's graphic style already gives every
 //! property the paragraph style it names states is written with that style or with none, **and never with a new automatic paragraph style whose properties element has no attribute**.
 //!
 //! The vector is made by code from the ODF 1.4 Part 3 vocabulary (the paragraph properties §16.30, the graphic styles §16.2, the connector §10.4.13): an ODF 1.2 package and its flat drawing, a
@@ -77,12 +77,12 @@ fn sources(align: &str) -> Vec<(String, &'static str, Vec<u8>)> {
     ]
 }
 
-/// The plain visit: `source` as `name`, saved as `a.diacraft`, which a session of its own opens and saves as `b.odg`. Gives `b.odg`.
+/// The plain visit: `source` as `name`, saved as `a.rdrawcraft`, which a session of its own opens and saves as `b.odg`. Gives `b.odg`.
 fn visit(dir: &Dir, name: &str, source: &[u8]) -> Vec<u8> {
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.write(name, source) }));
-    run(&mut s, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
-    let mut t = opened(&dir.path("a.diacraft"));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
+    let mut t = opened(&dir.path("a.rdrawcraft"));
     run(&mut t, "file.save_as", json!({ "path": dir.path("b.odg") }));
     dir.read("b.odg")
 }

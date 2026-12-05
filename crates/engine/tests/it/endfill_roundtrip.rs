@@ -2,9 +2,9 @@
 //! format. No cell is new: `FillForegnd`, `FillBkgnd`, `FillPattern`, the transparency and the gradient cells are the ones a 1-D shape already has. The files are saved by the model
 //! writers (a new drawing), opened in a session of their own, and **drawn**: the picture of the file read again is the picture of the session that saved it.
 
-use diacraft_engine::Session;
-use diacraft_engine::formatting::{Rgb, look_of};
-use diacraft_render::{Rendered, Renderer, View};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::formatting::{Rgb, look_of};
+use rdrawcraft_render::{Rendered, Renderer, View};
 use serde_json::json;
 
 use crate::odg_build::Dir;
@@ -41,7 +41,7 @@ fn connected(fill: &str) -> Session {
 pub fn end_of(s: &Session) -> (f64, f64) {
     let doc = s.document().expect("a document");
     let page = doc.pages.get(0).expect("a page").id;
-    let at = diacraft_engine::draw::connector_path(doc, page, 3).expect("a connector").points;
+    let at = rdrawcraft_engine::draw::connector_path(doc, page, 3).expect("a connector").points;
     let last = at.last().copied().expect("a vertex");
     (last.0, last.1)
 }
@@ -68,7 +68,7 @@ fn a_connector_with_a_hollow_end_shows_its_fill_inside_it() {
 
 #[test]
 fn a_connector_given_its_styles_fill_back_by_use_default_is_white_inside_its_hollow_end() {
-    // A connector DiaCraft makes has No Fill (`connector_default_fill.rs`). The style's own fill, solid white (the root style's `FillPattern` 1 and `FillForegnd` 1), is what Use Default
+    // A connector RDrawCraft makes has No Fill (`connector_default_fill.rs`). The style's own fill, solid white (the root style's `FillPattern` 1 and `FillForegnd` 1), is what Use Default
     // gives it back, and then the inside of its hollow end is white, over what lies behind it (the owner's rule: the fill shows). The end 21 is centred on the vertex, which lies on the edge of the box
     // the connector ends on: the white inside covers the box's outline there.
     let mut s = blank_session();
@@ -94,17 +94,17 @@ pub fn reopened(dir: &Dir, name: &str) -> Session {
 }
 
 #[test]
-fn the_look_of_a_filled_hollow_end_is_kept_through_diacraft_vsdx_and_odg_files() {
+fn the_look_of_a_filled_hollow_end_is_kept_through_rdrawcraft_vsdx_and_odg_files() {
     for (name, fill) in
-        [("a.diacraft", "#FF0000"), ("a.vsdx", "#FF0000"), ("a.odg", "#FF0000"), ("b.diacraft", "none"), ("b.vsdx", "none"), ("b.odg", "none")]
+        [("a.rdrawcraft", "#FF0000"), ("a.vsdx", "#FF0000"), ("a.odg", "#FF0000"), ("b.rdrawcraft", "none"), ("b.vsdx", "none"), ("b.odg", "none")]
     {
         let dir = Dir::new();
         let mut s = connected(fill);
         run(&mut s, "file.save_as", json!({ "path": dir.path(name) }));
         let again = reopened(&dir, name);
         let (a, b) = (s.document().unwrap(), again.document().unwrap());
-        let page = |d: &diacraft_engine::doc::Document| d.pages.get(0).unwrap().id;
-        let ids = |d: &diacraft_engine::doc::Document| d.pages.get(0).unwrap().shapes.iter().map(|s| s.id).collect::<Vec<_>>();
+        let page = |d: &rdrawcraft_engine::doc::Document| d.pages.get(0).unwrap().id;
+        let ids = |d: &rdrawcraft_engine::doc::Document| d.pages.get(0).unwrap().shapes.iter().map(|s| s.id).collect::<Vec<_>>();
         let connector = *ids(b).iter().find(|id| **id == 3).unwrap_or_else(|| panic!("{name}: the connector is in the file: {:?}", ids(b)));
         let (la, lb) = (look_of(a, page(a), &[3]).unwrap().remove(0), look_of(b, page(b), &[connector]).unwrap().remove(0));
         assert_eq!(la.fill, lb.fill, "{name}: the fill is the same after a round trip");
@@ -137,7 +137,7 @@ fn classes_of(s: &mut Session, dir: &Dir, name: &str) -> Vec<(String, u64)> {
 fn an_odg_save_of_a_connector_with_a_fill_of_its_own_loses_nothing() {
     // The save is read back and compared with the drawing, class by class. A fill that did not come back would be a class of its own (`style-content`: it was one before the fill of a
     // 1-D shape was written). The colours `shape.format` sets are written as a formula, `RGB(r,g,b)`, which ODF holds as a colour: the formula of the line's and of the fill's came back as a value
-    // only, and the check named them (`formulas`: two for a fill and a line, one for a line) until a later change, which has a drawing's own formulas ride in DiaCraft's data beside the colour.
+    // only, and the check named them (`formulas`: two for a fill and a line, one for a line) until a later change, which has a drawing's own formulas ride in RDrawCraft's data beside the colour.
     let dir = Dir::new();
     for fill in ["#FF0000", "none"] {
         let mut s = connected(fill);

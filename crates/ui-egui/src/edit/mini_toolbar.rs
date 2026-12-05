@@ -5,13 +5,13 @@ use serde_json::json;
 
 use super::Cx;
 use super::scene::Item;
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::{self, Tokens, size};
 
 const TOOLBAR_GAP: f32 = 22.0;
 const EDGE_PAD: f32 = 6.0;
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Draws the floating mini-toolbar above the current selection when idle (not dragging or editing text).
     pub(crate) fn paint_mini_toolbar(&mut self, ui: &mut Ui, t: &Tokens, cx: &Cx) {
         if self.ui.edit.selection().is_empty()

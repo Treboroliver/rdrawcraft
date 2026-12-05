@@ -41,7 +41,7 @@ fn the_release_workflow_installs_the_wasm_bindgen_the_lock_holds() {
 #[test]
 fn the_release_workflow_installs_the_binaryen_that_trunk_toml_names() {
     let workflow = read(".github/workflows/release.yml");
-    let trunk: toml::Table = read("apps/diacraft-web/Trunk.toml").parse().unwrap();
+    let trunk: toml::Table = read("apps/rdrawcraft-web/Trunk.toml").parse().unwrap();
     assert_eq!(trunk["tools"]["wasm_opt"].as_str(), Some(workflow_value(&workflow, "BINARYEN_VERSION").as_str()));
     // And the version of trunk, which the page's `data-` attributes and `[tools]` table are written for.
     assert_eq!(workflow_value(&workflow, "TRUNK_VERSION"), "0.22.2");
@@ -77,13 +77,13 @@ fn the_pages_and_the_app_have_a_headers_file_each_and_only_the_apps_has_the_wasm
     assert!(pages_rules.contains("script-src 'self';") && pages_rules.contains("connect-src 'self' https://api.github.com;"), "{pages_rules}");
     assert!(!pages_rules.contains("/app"), "the pages' file has no rule for the app: it is a site of its own\n{pages_rules}");
     assert!(!pages_rules.contains("! Content-Security-Policy"), "no policy of the pages is taken away");
-    let app = read("apps/diacraft-web/_headers");
+    let app = read("apps/rdrawcraft-web/_headers");
     let app_rules: String = app.lines().filter(|l| !l.trim_start().starts_with('#')).collect::<Vec<_>>().join("\n");
     assert!(app_rules.starts_with("/*\n  Content-Security-Policy:"), "the app's policy is for every path of its site: {app_rules}");
     assert!(app_rules.contains("script-src 'self' 'wasm-unsafe-eval'") && app_rules.contains("connect-src 'self'"), "{app_rules}");
     assert!(!app_rules.to_ascii_lowercase().contains("cross-origin"), "the app uses no threads and no shared memory");
     assert!(!app_rules.contains("! "), "nothing of the pages' policy is there to take away");
-    for route in ["/parts/*", "/assets/*", "/diacraft-web-*.js", "/page-*.css", "/diacraft-icon-256-*.png"] {
+    for route in ["/parts/*", "/assets/*", "/rdrawcraft-web-*.js", "/page-*.css", "/rdrawcraft-icon-256-*.png"] {
         assert!(app_rules.contains(&format!("\n{route}\n  Cache-Control: public, max-age=31536000, immutable")), "{route}");
     }
     // The pages' own settings: the two addresses are two sites.
@@ -100,7 +100,7 @@ fn the_page_asks_trunk_for_the_size_profile_the_workspace_defines() {
     assert_eq!(profile["inherits"].as_str(), Some("release"));
     assert_eq!(profile["opt-level"].as_str(), Some("z"));
     assert_eq!(profile["lto"].as_str(), Some("fat"));
-    let page = read("apps/diacraft-web/index.html");
+    let page = read("apps/rdrawcraft-web/index.html");
     assert!(
         page.contains("data-cargo-profile-release=\"web\"") && page.contains("data-wasm-opt=\"z\""),
         "index.html does not ask for the web profile and wasm-opt -Oz"
@@ -127,12 +127,12 @@ fn href(tag: &str) -> &str {
     tag.get(start..).and_then(|rest| rest.split('"').next()).unwrap_or("")
 }
 
-/// Every page that has "Open DiaCraft in your browser" (owner, 2026-11-23: "when I click it on the home page I want to get to the app immediately") links the app itself, at the address
+/// Every page that has "Open RDrawCraft in your browser" (owner, 2026-11-23: "when I click it on the home page I want to get to the app immediately") links the app itself, at the address
 /// of the site of its own (`app_url` of `site.json`: `https://diacraft.app/`), with the mark `data-app` that makes `cargo xtask site --write` keep it there, and never the page about
-/// it; the page with the details, `/browser.html`, is linked from the home page's Features section and from every page's footer; and a label that says "Open DiaCraft in your browser" is
+/// it; the page with the details, `/browser.html`, is linked from the home page's Features section and from every page's footer; and a label that says "Open RDrawCraft in your browser" is
 /// on a link to the app.
 #[test]
-fn open_diacraft_in_your_browser_goes_straight_to_the_app_and_the_details_page_is_linked_from_the_features_and_the_footer() {
+fn open_rdrawcraft_in_your_browser_goes_straight_to_the_app_and_the_details_page_is_linked_from_the_features_and_the_footer() {
     let pages = [
         "index.html",
         "browser.html",
@@ -157,8 +157,8 @@ fn open_diacraft_in_your_browser_goes_straight_to_the_app_and_the_details_page_i
     for page in pages {
         let html = read(&format!("site/{page}"));
         for (tag, text) in anchors(&html) {
-            if text.contains("Open DiaCraft in your browser") || tag.contains("aria-label=\"Open DiaCraft in your browser\"") {
-                assert_eq!(href(&tag), app, "{page}: a link that says Open DiaCraft in your browser goes to {}", href(&tag));
+            if text.contains("Open RDrawCraft in your browser") || tag.contains("aria-label=\"Open RDrawCraft in your browser\"") {
+                assert_eq!(href(&tag), app, "{page}: a link that says Open RDrawCraft in your browser goes to {}", href(&tag));
                 assert!(tag.starts_with("data-app=\"\" href=\""), "{page}: the link to the app is marked data-app, and href follows it: {tag}");
             }
             // No link to the app is without the mark, and none goes to a folder of the pages: the app is a site of its own.
@@ -174,19 +174,19 @@ fn open_diacraft_in_your_browser_goes_straight_to_the_app_and_the_details_page_i
     }
     let home = read("site/index.html");
     let open: Vec<String> =
-        anchors(&home).into_iter().filter(|(_, text)| text.contains("Open DiaCraft in your browser")).map(|(tag, _)| href(&tag).to_owned()).collect();
+        anchors(&home).into_iter().filter(|(_, text)| text.contains("Open RDrawCraft in your browser")).map(|(tag, _)| href(&tag).to_owned()).collect();
     assert_eq!(
         open,
         [app.as_str(), app.as_str(), app.as_str()],
         "the hero link, the card's button and the answer of the question about trying it each go to the app"
     );
-    assert!(home.matches("Open DiaCraft in your browser").count() >= 3, "the hero link, the card's heading label and its button");
+    assert!(home.matches("Open RDrawCraft in your browser").count() >= 3, "the hero link, the card's heading label and its button");
     // The Features section links the page with the details, and the page is the only thing that does so besides the footer, the answer's pointer and that section.
     let features =
         home.split("id=\"features\"").nth(1).and_then(|rest| rest.split("</section>").next()).expect("the home page has a Features section");
     assert!(anchors(features).iter().any(|(tag, _)| href(tag) == "/browser.html"), "the Features section does not link /browser.html");
     let page = read("site/browser.html");
-    assert!(page.contains(&format!("href=\"{app}\"")) && page.contains("Open DiaCraft in your browser"));
+    assert!(page.contains(&format!("href=\"{app}\"")) && page.contains("Open RDrawCraft in your browser"));
     // The address in the picture of the browser's window is the app's own host, which `--write` keeps.
     assert!(page.contains("data-app-host=\"\">diacraft.app</div>"), "the frame's address is the app's host");
     // What the web build lacks is said in plain words.
@@ -212,7 +212,7 @@ fn open_diacraft_in_your_browser_goes_straight_to_the_app_and_the_details_page_i
     for rel in ["site/privacy.html", "site/changelog.html"] {
         assert!(!read(rel).contains("data-app"), "{rel} links the app directly");
     }
-    assert!(read("site/privacy.html").contains("When you use DiaCraft in your browser"));
+    assert!(read("site/privacy.html").contains("When you use RDrawCraft in your browser"));
 }
 
 /// The owner's request (2026-11-25): the trademark paragraph of the footer runs the full width of the rule above it, on every page that has the footer, and not in a narrow column. Its small type
@@ -248,23 +248,23 @@ fn the_footers_trademark_paragraph_runs_the_full_width_of_the_rule_above_it_on_e
     }
 }
 
-/// The owner's ruling (2026-11-25): the official MCP Registry proves that the owner of `diacraft.app` publishes the server `app.diacraft/diacraft` by fetching
+/// The owner's ruling (2026-11-25): the official MCP Registry proves that the owner of `diacraft.app` publishes the server `app.rdrawcraft/rdrawcraft` by fetching
 /// `https://diacraft.app/.well-known/mcp-registry-auth`, and the web app answers every path that has no file with its page (a `200` of HTML, which the registry refuses). So the app's site
 /// has the file: the record (the public key only) is in the repository, `cargo xtask site --web` puts it at that path (the unit tests of `site/app.rs` build it and check it), the headers
 /// serve it as text, and both workflows that send the app's folder keep what is hidden in it (`.well-known` starts with a dot).
 #[test]
 fn the_app_serves_the_registrys_proof_of_the_domain_as_text_from_a_file_of_the_repository() {
-    let record = read("apps/diacraft-web/mcp-registry-auth");
+    let record = read("apps/rdrawcraft-web/mcp-registry-auth");
     assert_eq!(record.lines().count(), 1, "one record: {record:?}");
     let key = record.strip_prefix("v=MCPv1; k=ed25519; p=").and_then(|rest| rest.strip_suffix("=\n")).unwrap_or_else(|| panic!("{record:?}"));
     assert_eq!(key.len(), 43, "a 32-byte key is 44 characters of base64, the last of them `=`");
     assert!(key.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'+' || b == b'/'), "{key}");
-    let headers = read("apps/diacraft-web/_headers");
+    let headers = read("apps/rdrawcraft-web/_headers");
     assert!(headers.contains("\n/.well-known/mcp-registry-auth\n  Content-Type: text/plain; charset=utf-8\n"), "the proof is sent as text");
     // The server's name in the registry is the reverse of the domain the proof is on.
     let domain: serde_json::Value = serde_json::from_str(&read("site/site.json")).unwrap();
     assert_eq!(domain["app_url"], "https://diacraft.app");
-    assert!(xtask::mcp::REGISTRY_NAME.starts_with("app.diacraft/"));
+    assert!(xtask::mcp::REGISTRY_NAME.starts_with("app.rdrawcraft/"));
     // The artifact of the app's folder keeps the files whose names start with a dot, in the release workflow and in the workflow that deploys by hand: the action leaves them out otherwise.
     for workflow in [".github/workflows/release.yml", ".github/workflows/deploy-site.yml"] {
         let text = read(workflow);
@@ -444,26 +444,26 @@ fn the_changelog_starts_with_the_release_and_groups_the_overview_of_0_2_0() {
     assert!(!css.lines().any(|line| line.contains("h3::before") && line.contains("counter(")), "a theme heading is numbered");
 }
 
-/// The owner's rulings of 2026-11-29: the website names draw.io as the fourth app. The home page says, in the owner's words, that DiaCraft opens drawings from the reference
-/// product, draw.io, LibreOffice Draw and DiaCraft and saves editable files for all four; the picture of the flow takes `.vsdx`, `.drawio`, `.odg` and `.diacraft` in, in that order, while its Save as
-/// box shows the three types the Save dialog writes; the formats are "one drawing, four file types"; the editor's section shows the doubling of connection points, a DiaCraft extra, with
-/// its commands and keys; and no page says three files or lists LibreOffice Draw before draw.io (the order is the reference product, draw.io, LibreOffice Draw, DiaCraft).
+/// The owner's rulings of 2026-11-29: the website names draw.io as the fourth app. The home page says, in the owner's words, that RDrawCraft opens drawings from the reference
+/// product, draw.io, LibreOffice Draw and RDrawCraft and saves editable files for all four; the picture of the flow takes `.vsdx`, `.drawio`, `.odg` and `.rdrawcraft` in, in that order, while its Save as
+/// box shows the three types the Save dialog writes; the formats are "one drawing, four file types"; the editor's section shows the doubling of connection points, a RDrawCraft extra, with
+/// its commands and keys; and no page says three files or lists LibreOffice Draw before draw.io (the order is the reference product, draw.io, LibreOffice Draw, RDrawCraft).
 #[test]
 fn the_home_page_names_the_four_apps_and_their_files_in_the_owners_order() {
     let home = read("site/index.html");
     // The product's name is put together from pieces, as the brands tests do, so that the line needs no entry in the export's allowlist.
     let product = ["Vis", "io"].concat();
     let line = format!(
-        "Open drawings from {product}, draw.io, LibreOffice Draw and DiaCraft. Convert and save editable files you can use in all four apps."
+        "Open drawings from {product}, draw.io, LibreOffice Draw and RDrawCraft. Convert and save editable files you can use in all four apps."
     );
     assert!(home.contains(&line), "the hero says the owner's line");
     let codes = |html: &str| -> Vec<String> {
         html.split("<code>").skip(1).filter_map(|piece| piece.split_once("</code>")).map(|(code, _)| code.to_owned()).collect()
     };
     let inputs = home.split("<ul class=\"flow-in\"").nth(1).and_then(|rest| rest.split("</ul>").next()).expect("the flow's inputs");
-    assert_eq!(codes(inputs), [".vsdx", ".drawio", ".odg", ".diacraft"], "the four inputs, in the owner's order");
+    assert_eq!(codes(inputs), [".vsdx", ".drawio", ".odg", ".rdrawcraft"], "the four inputs, in the owner's order");
     let save_as = home.split("<span class=\"label\">Save as</span>").nth(1).and_then(|rest| rest.split("</span>").next()).expect("the Save as box");
-    assert_eq!(codes(save_as), [".diacraft", ".vsdx", ".odg"], "the Save as box shows what the Save dialog writes");
+    assert_eq!(codes(save_as), [".rdrawcraft", ".vsdx", ".odg"], "the Save as box shows what the Save dialog writes");
     assert!(home.contains("<h2 id=\"formats-title\">One drawing, <em>four file types.</em></h2>"), "the formats are one drawing in four file types");
     for words in ["Double the connection points", "Double Connection Points", "Halve Connection Points", "Ctrl+Alt+K", "Ctrl+Alt+Shift+K"] {
         assert!(home.contains(words), "the editor's section says `{words}`");
@@ -476,11 +476,11 @@ fn the_home_page_names_the_four_apps_and_their_files_in_the_owners_order() {
     }
 }
 
-/// The owner's standing order of 2026-11-29: wherever the site says what DiaCraft opens, edits or converts, draw.io comes right after the reference
+/// The owner's standing order of 2026-11-29: wherever the site says what RDrawCraft opens, edits or converts, draw.io comes right after the reference
 /// product. The home page's headline says so, the guides' route and the comparison's description follow the order, the product-file page lists `.drawio` after the VSDX types among
 /// what it opens, and no page keeps the old headline or route words that left draw.io out. What Save or Save As writes is another list and is not held here.
 #[test]
-fn draw_io_is_named_right_after_the_reference_product_where_the_site_says_what_diacraft_opens() {
+fn draw_io_is_named_right_after_the_reference_product_where_the_site_says_what_rdrawcraft_opens() {
     // The product's name is put together from pieces, as the brands tests do, so that these lines need no entry in the export's allowlist.
     let product = ["Vis", "io"].concat();
     let home = read("site/index.html");
@@ -497,7 +497,7 @@ fn draw_io_is_named_right_after_the_reference_product_where_the_site_says_what_d
     );
     let compare = read("site/feature-comparison.html");
     assert!(
-        compare.contains(&format!("Compare {product}, draw.io, LibreOffice® Draw and DiaCraft feature by feature.")),
+        compare.contains(&format!("Compare {product}, draw.io, LibreOffice® Draw and RDrawCraft feature by feature.")),
         "the comparison's description names the four in the owner's order"
     );
     for page in xtask::brands::SITE_PAGES {
@@ -505,7 +505,7 @@ fn draw_io_is_named_right_after_the_reference_product_where_the_site_says_what_d
         for gone in [
             format!("convert <em>{product} and OpenDocument drawings.</em>"),
             "Edit VSDX and OpenDocument files, import draw.io diagrams".to_owned(),
-            format!("Compare DiaCraft, {product}, draw.io"),
+            format!("Compare RDrawCraft, {product}, draw.io"),
         ] {
             assert!(!text.contains(&gone), "{page} still says `{gone}`");
         }

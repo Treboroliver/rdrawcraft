@@ -5,10 +5,10 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use diacraft_doc::{Document, SnapWords};
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, cell, shape};
-use diacraft_vsdx::{OriginalBytes, WriteError, WriteOptions, write_with};
+use rdrawcraft_doc::{Document, SnapWords};
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, cell, shape};
+use rdrawcraft_vsdx::{OriginalBytes, WriteError, WriteOptions, write_with};
 
 use crate::read_ok;
 
@@ -37,7 +37,7 @@ fn drawing(extra: &str) -> Vec<u8> {
     VsdxBuilder::new().page(PageSpec::new(1, "A").shapes(&shape(1, &cell("PinX", "1")))).document_extra(extra).build()
 }
 
-fn save(doc: &Document, original: &[u8], baseline: &Document) -> Result<diacraft_vsdx::Written, WriteError> {
+fn save(doc: &Document, original: &[u8], baseline: &Document) -> Result<rdrawcraft_vsdx::Written, WriteError> {
     write_with(doc, Some(&OriginalBytes { bytes: original, baseline: Some(baseline) }), &options())
 }
 
@@ -126,8 +126,8 @@ fn a_change_to_anything_else_the_settings_hold_is_written_as_the_model_has_it() 
     // An attribute of the element changes: not a word.
     let nodes = doc.passthrough.nodes_mut();
     for placed in nodes.iter_mut() {
-        if let diacraft_doc::RawNode::Element(el) = &mut placed.node {
-            el.attrs = diacraft_doc::RawAttrs::from_pairs([("TopPage", "7")]);
+        if let rdrawcraft_doc::RawNode::Element(el) = &mut placed.node {
+            el.attrs = rdrawcraft_doc::RawAttrs::from_pairs([("TopPage", "7")]);
         }
     }
     let written = save(&doc, &original, &baseline).unwrap_or_else(|e| panic!("{e}"));

@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{CHUNK, SharedVec};
+use rdrawcraft_doc::{CHUNK, SharedVec};
 
 fn list(n: usize) -> SharedVec<Arc<usize>> {
     (0..n).map(Arc::new).collect()

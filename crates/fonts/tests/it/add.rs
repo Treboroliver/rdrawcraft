@@ -1,8 +1,8 @@
 //! Faces a caller adds from memory: the way a browser shell or an embedded font reaches the database, and the way a damaged font
 //! must not.
 
-use diacraft_fonts::FontDb;
-use diacraft_fonts::synth::SynthFont;
+use rdrawcraft_fonts::FontDb;
+use rdrawcraft_fonts::synth::SynthFont;
 
 use crate::REGULAR;
 

@@ -6,7 +6,7 @@
 //! **While one of them is on the screen, the others are refused**: their buttons are greyed, their keys do nothing but say why, and a program that asks for one through a command is
 //! told which is open. `ui.inspect` names it (`fileDialog` in the window state).
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::file_host::Purpose;
 
 /// A file dialog of the window.
@@ -52,7 +52,7 @@ impl FileDialog {
     }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The file dialog that is on the screen now, or asked for and about to be shown: `None` when there is none. A dialog counts from the moment a command asks for it (the next frame
     /// shows it) until its answer has been taken, and a card of the window that names a file is a dialog as a system dialog is.
     pub fn file_dialog(&self) -> Option<FileDialog> {

@@ -9,8 +9,8 @@
 //! **Bounded.** At most [`MAX_SHAPES`] shapes (the instance and its members) and [`MAX_CELLS`] cells of each master shape are looked at, one evaluator with the default budget does the work, and a
 //! budget that runs out refuses the drop in words and leaves the document as it was (the edit is rolled back by the command).
 
-use diacraft_calc::{Budget, CellAddress, EvalCtx, Evaluator, Value as Calc};
-use diacraft_doc::{
+use rdrawcraft_calc::{Budget, CellAddress, EvalCtx, Evaluator, Value as Calc};
+use rdrawcraft_doc::{
     Cell, CellAddr, CellEdit, CellWrite, Document, FormulaSlot, MAX_SHAPE_DEPTH, Resolver, RowKey, Shape, ShapeRef, Sheet, SheetRef, Value,
     WriteOrigin,
 };
@@ -121,7 +121,7 @@ pub(super) fn settle(doc: &mut Document, page: u32, id: u32) -> Result<(), Probl
 mod tests {
     use std::sync::Arc;
 
-    use diacraft_doc::{Owner, ShapeList};
+    use rdrawcraft_doc::{Owner, ShapeList};
 
     use super::*;
     use crate::stencil::{ensure_master, find_master};
@@ -150,7 +150,7 @@ mod tests {
     fn a_shape_with_very_many_cells_that_read_the_theme_names_at_most_the_cap() {
         let mut sheet = Sheet::default();
         for k in 0..(3 * MAX_CELLS) {
-            sheet.cells.insert(diacraft_doc::CellName::new(&format!("User{k}")), Cell::with_formula("THEMEVAL(\"AccentColor\")", None));
+            sheet.cells.insert(rdrawcraft_doc::CellName::new(&format!("User{k}")), Cell::with_formula("THEMEVAL(\"AccentColor\")", None));
         }
         assert_eq!(cells_that_read_the_theme(&sheet).len(), MAX_CELLS);
     }

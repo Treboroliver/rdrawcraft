@@ -8,10 +8,10 @@
 //! the decisions the specification leaves, ours; each has a row in the check list.
 //! - **A built-in stencil with nothing set has the first four masters that are not connectors and not hidden** ([`DEFAULT_QUICK`]): the first four of the stencil are what the strip offers by
 //!   default, and AutoConnect's quick shapes offered the same. **A stencil file with nothing set has an empty group** (
-//!   the reference's window shows one for a file that sets none, and DiaCraft reads no such setting from a file). Where a person has set the group, it is as they set it, **empty if they took every
+//!   the reference's window shows one for a file that sets none, and RDrawCraft reads no such setting from a file). Where a person has set the group, it is as they set it, **empty if they took every
 //!   master away**. An empty group leaves the strip the stencil's first four masters it may offer, so that a stencil is never one the arrows cannot use.
-//! - **They are the drawing's** (like the AutoConnect box): the choice is kept in DiaCraft's own extension data of the drawing (a child called `quick_shapes`), so every format carries
-//!   it (`.diacraft`, VSDX and `.odg`) and no stencil file is written to. It is **no undo step** and makes the drawing unsaved (a setting, "Unsaved, not undo"), as the View
+//! - **They are the drawing's** (like the AutoConnect box): the choice is kept in RDrawCraft's own extension data of the drawing (a child called `quick_shapes`), so every format carries
+//!   it (`.rdrawcraft`, VSDX and `.odg`) and no stencil file is written to. It is **no undo step** and makes the drawing unsaved (a setting, "Unsaved, not undo"), as the View
 //!   boxes are, and undo and redo carry it across.
 //! - **A stencil is named by its id when it is built in, and a file by its name and its place** (never by the title a file states; a `file-1` is numbered again by each session), a master by its
 //!   id, so a drawing reopened with the stencil file opened again from the same place has the group it had, and two files of one name in two folders, or a renamed copy, have groups of their
@@ -35,13 +35,13 @@
 use std::borrow::Cow;
 use std::path::Path;
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 use serde_json::{Value, json};
 
 use super::opened::{MasterEntry, OpenedStencil, OpenedStencils};
 use super::{MasterSpec, StencilSpec, builtin_stencil, find_master_in, master_json};
 
-/// The child of DiaCraft's extension data that holds the choice, and its attribute.
+/// The child of RDrawCraft's extension data that holds the choice, and its attribute.
 pub const CHILD: &str = "quick_shapes";
 const ATTR: &str = "v";
 
@@ -155,7 +155,7 @@ fn place_key(name: &str, path: &Path) -> String {
 impl Held {
     /// What `doc` holds (nothing for no drawing). `Err` for data that is there and unreadable.
     pub fn of(doc: Option<&Document>) -> Result<Held, Problem> {
-        let Some(child) = doc.and_then(|d| d.diacraft_child(CHILD)) else { return Ok(Held::default()) };
+        let Some(child) = doc.and_then(|d| d.rdrawcraft_child(CHILD)) else { return Ok(Held::default()) };
         let Some(text) = child.attrs.get(ATTR) else { return Err(Problem::Unreadable) };
         Held::read(text)
     }
@@ -209,7 +209,7 @@ impl Held {
     /// Writes what is held into `doc`: the child is taken out when nothing is held. → whether `doc` changed; `Err` for extension data this build does not change, and for a text
     /// that would not read back as what is held (past [`MAX_DATA_BYTES`], say), which is not written.
     pub fn write(&self, doc: &mut Document) -> Result<bool, Problem> {
-        let have = doc.diacraft_child(CHILD).and_then(|c| c.attrs.get(ATTR)).map(str::to_owned);
+        let have = doc.rdrawcraft_child(CHILD).and_then(|c| c.attrs.get(ATTR)).map(str::to_owned);
         let want = self.text();
         if have == want {
             return Ok(false);
@@ -221,8 +221,8 @@ impl Held {
             return Err(Problem::Unwritable);
         }
         let kept = match &want {
-            Some(text) => doc.set_diacraft_child(CHILD, Some(&[(ATTR, text.as_str())])),
-            None => doc.set_diacraft_child(CHILD, None),
+            Some(text) => doc.set_rdrawcraft_child(CHILD, Some(&[(ATTR, text.as_str())])),
+            None => doc.set_rdrawcraft_child(CHILD, None),
         };
         if kept { Ok(true) } else { Err(Problem::NotKept) }
     }
@@ -491,8 +491,8 @@ pub fn reset(held: &mut Held, view: &View<'_>) -> bool {
 }
 
 /// The attributes of the child as they are held, for what undo and redo carry across: see `crate::view`.
-pub fn held_attrs(doc: &Document) -> Option<diacraft_doc::RawAttrs> {
-    doc.diacraft_child(CHILD).map(|c| c.attrs.clone())
+pub fn held_attrs(doc: &Document) -> Option<rdrawcraft_doc::RawAttrs> {
+    doc.rdrawcraft_child(CHILD).map(|c| c.attrs.clone())
 }
 
 #[cfg(test)]

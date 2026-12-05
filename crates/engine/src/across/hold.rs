@@ -1,6 +1,6 @@
 //! What a drawing holds of the two things a person may choose to leave out of a save across: its **macro project** and its **embedded objects** (harvested from the shelved the `across/hold.rs`;  the native-format design's Owner 9 and Call 17).
 //!
-//! **Looked for in the model.** An earlier change asked the package (`diacraft_vsdx::holds` read a file's bytes), because the model then held none of it. The model holds every part now (`Document::parts`, each
+//! **Looked for in the model.** An earlier change asked the package (`rdrawcraft_vsdx::holds` read a file's bytes), because the model then held none of it. The model holds every part now (`Document::parts`, each
 //! tagged with its format and role) and the shapes that show an object, so what a save would carry is what the model holds, and an object a person has deleted since the file was read no longer asks for
 //! anything. Nothing is parsed and nothing is run: a part is bytes, and a macro project or an object is named by its role and its name alone.
 //!
@@ -15,7 +15,7 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Document, Format, MAX_SHAPE_DEPTH, Page, Part, PartRole, Passthrough, Placed, RawAttrs, RawNode, Shape, ShapeList, SharedVec, VsdxHeld,
 };
 
@@ -244,7 +244,7 @@ pub(crate) fn rewrite_shapes(
         for at in 0..doc.masters.len() {
             let Some(master) = doc.masters.get(at) else { continue };
             if let Some(shapes) = rewrite_list(&master.shapes, change, steps, 0)? {
-                let mut copy = diacraft_doc::Master::clone(master);
+                let mut copy = rdrawcraft_doc::Master::clone(master);
                 copy.shapes = shapes;
                 let _ = out.get_or_insert_with(|| doc.clone()).masters.set(at, Arc::new(copy));
             }

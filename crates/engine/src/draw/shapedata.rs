@@ -42,11 +42,11 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_calc::{Value as Calc, decode, encode, field_text, format_number, iso_to_serial, parse_decimal, read_quantity};
-use diacraft_doc::{
+use rdrawcraft_calc::{Value as Calc, decode, encode, field_text, format_number, iso_to_serial, parse_decimal, read_quantity};
+use rdrawcraft_doc::{
     Cell, CellAddr, CellEdit, CellName, CellWrite, Document, Resolver, RowKey, SectionKey, ShapeRef, SheetRef, Value, WriteOrigin, WriteOutcome,
 };
-use diacraft_units::{Measure, Quantity, Unit, parse_unit};
+use rdrawcraft_units::{Measure, Quantity, Unit, parse_unit};
 
 use super::worked::{RowView, Worked};
 use super::{Problem, require_shape, shape_mut};
@@ -207,7 +207,7 @@ impl Kind {
             Kind::Duration => plain(&number[..3]),
             Kind::Currency => plain(&["0", "0.00"]),
             Kind::Date => {
-                super::fields::DATE_FORMATS.iter().map(|(code, label)| (diacraft_calc::field_picture(*code), (*label).to_owned())).collect()
+                super::fields::DATE_FORMATS.iter().map(|(code, label)| (rdrawcraft_calc::field_picture(*code), (*label).to_owned())).collect()
             }
             Kind::FixedList | Kind::VariableList | Kind::Boolean => Vec::new(),
         }
@@ -613,13 +613,13 @@ fn duration_of(text: &str) -> Option<Quantity> {
 }
 
 /// An amount and a currency: a leading symbol, thousands commas and a trailing three-letter code are read.
-fn currency_of(text: &str) -> Option<(f64, Option<&'static diacraft_formula::Currency>)> {
+fn currency_of(text: &str) -> Option<(f64, Option<&'static rdrawcraft_formula::Currency>)> {
     let mut t = text.trim();
     let mut currency = None;
     if t.chars().count() > 3 {
         let tail: String = t.chars().rev().take(3).collect::<Vec<_>>().into_iter().rev().collect();
         if tail.chars().all(|c| c.is_ascii_alphabetic()) {
-            currency = Some(diacraft_formula::currency_by_code(&tail.to_ascii_uppercase())?);
+            currency = Some(rdrawcraft_formula::currency_by_code(&tail.to_ascii_uppercase())?);
             t = t.get(..t.len() - tail.len())?.trim_end();
         }
     }

@@ -5,10 +5,10 @@
 
 use std::sync::Arc;
 
-use diacraft_calc::CellError::{Na, Value as Bad};
-use diacraft_calc::{EvalCtx, Evaluator};
-use diacraft_doc::{RowKey, TextPart};
-use diacraft_testkit::build::ShapeBuilder;
+use rdrawcraft_calc::CellError::{Na, Value as Bad};
+use rdrawcraft_calc::{EvalCtx, Evaluator};
+use rdrawcraft_doc::{RowKey, TextPart};
+use rdrawcraft_testkit::build::ShapeBuilder;
 
 use crate::{E, check_table, check_table_on, eval, eval_on, mismatch, probe};
 
@@ -27,7 +27,7 @@ fn check_formats(rows: &[(&str, &str, &str, &str)]) {
         let f = fmt(value, picture);
         let v = eval(&f);
         match &v {
-            diacraft_calc::Value::Text(t) if &**t == *want => {}
+            rdrawcraft_calc::Value::Text(t) if &**t == *want => {}
             other => failures.push(format!("{id}: `{f}`: got {other:?}, expected {want:?}")),
         }
     }
@@ -53,12 +53,12 @@ fn all_the_locale_of_marks() {
         let mut ctx = EvalCtx::default();
         Evaluator::new(&doc, &mut ctx).evaluate(&at)
     };
-    assert_eq!(with_language("en-US", "FORMAT(1.5,\"0.00\")"), diacraft_calc::Value::text("1.50"));
-    assert_eq!(with_language("de-DE", "FORMAT(1.5,\"0.00\")"), diacraft_calc::Value::text("1,50"));
-    assert_eq!(with_language("de-DE", "DECIMALSEP()"), diacraft_calc::Value::text(","));
-    assert_eq!(with_language("en-US", "DECIMALSEP()"), diacraft_calc::Value::text("."));
+    assert_eq!(with_language("en-US", "FORMAT(1.5,\"0.00\")"), rdrawcraft_calc::Value::text("1.50"));
+    assert_eq!(with_language("de-DE", "FORMAT(1.5,\"0.00\")"), rdrawcraft_calc::Value::text("1,50"));
+    assert_eq!(with_language("de-DE", "DECIMALSEP()"), rdrawcraft_calc::Value::text(","));
+    assert_eq!(with_language("en-US", "DECIMALSEP()"), rdrawcraft_calc::Value::text("."));
     // The grouping mark follows the decimal mark's locale.
-    assert_eq!(with_language("de-DE", "FORMAT(1234.5,\"#,##0.0\")"), diacraft_calc::Value::text("1.234,5"));
+    assert_eq!(with_language("de-DE", "FORMAT(1234.5,\"#,##0.0\")"), rdrawcraft_calc::Value::text("1.234,5"));
     check_table(&[("ALL", r#"FORMATEX(1.5,"0.00",,,1031,0)"#, E::T("1,50")), ("DECIMALSEP", "DECIMALSEP()", E::T("."))]);
 }
 
@@ -386,8 +386,8 @@ fn editing_strings() {
 #[test]
 fn a_formula_built_with_listsep_parses() {
     let v = eval(r#""MAX(1"&LISTSEP()&"2)""#);
-    let diacraft_calc::Value::Text(t) = v else { panic!("{v:?}") };
-    assert!(diacraft_formula::parse(&t).ast.is_ok(), "{t}");
+    let rdrawcraft_calc::Value::Text(t) = v else { panic!("{v:?}") };
+    assert!(rdrawcraft_formula::parse(&t).ast.is_ok(), "{t}");
 }
 
 #[test]
@@ -424,20 +424,20 @@ fn a_field_in_the_text_is_unsupported_unless_fields_are_left_out() {
             .row_cell("Field", None, RowKey::Ix(0), "Format", "@+")
     };
     let v = eval_on(with_field, "SHAPETEXT(TheText)");
-    assert!(matches!(&v, diacraft_calc::Value::Unsupported(n) if &**n == "SHAPETEXT"), "{v:?}");
+    assert!(matches!(&v, rdrawcraft_calc::Value::Unsupported(n) if &**n == "SHAPETEXT"), "{v:?}");
     check_table_on(with_field, &[("SHAPETEXT", "SHAPETEXT(TheText,2)", E::T("ab"))]);
     let v = eval_on(with_field, "EVALTEXT(TheText)");
-    assert!(matches!(&v, diacraft_calc::Value::Unsupported(n) if &**n == "EVALTEXT"), "{v:?}");
+    assert!(matches!(&v, rdrawcraft_calc::Value::Unsupported(n) if &**n == "EVALTEXT"), "{v:?}");
     // The same for a call inside another function: the unknown is not turned into a value.
     let v = eval_on(with_field, "LEN(SHAPETEXT(TheText))");
-    assert!(matches!(v, diacraft_calc::Value::Unsupported(_)), "{v:?}");
+    assert!(matches!(v, rdrawcraft_calc::Value::Unsupported(_)), "{v:?}");
 }
 
 #[test]
 fn a_format_over_a_length_in_the_default_unit_is_unsupported() {
     // A width with no `U` prints in the document's unit, which this crate does not look up; it once printed inches.
     let v = eval_on(|s| s.cell("Width", "2"), r#"FORMAT(Width,"0.00 u")"#);
-    assert!(matches!(&v, diacraft_calc::Value::Unsupported(n) if &**n == "FORMAT"), "{v:?}");
+    assert!(matches!(&v, rdrawcraft_calc::Value::Unsupported(n) if &**n == "FORMAT"), "{v:?}");
     // A cast names the unit, so it is worked.
     let v = eval_on(|s| s.cell("Width", "2"), r#"FORMATEX(Width,"0.00 u",,"in")"#);
     assert_eq!(mismatch(&v, &E::T("2.00 in.")), None, "{v:?}");
@@ -450,5 +450,5 @@ fn text_measures() {
     check_table(&[("TEXTHEIGHT", "TEXTHEIGHT(Width,4 in)", E::Err(Bad)), ("TEXTWIDTH", "TEXTWIDTH(Height)", E::Err(Bad))]);
     // A measure of real text is a number, in the faces the evaluator is given or the bundled ones (`text_measure.rs` holds the numbers).
     let v = eval_on(|s| s.text("Oak"), "TEXTWIDTH(TheText)");
-    assert!(matches!(v, diacraft_calc::Value::Number(_)), "{v:?}");
+    assert!(matches!(v, rdrawcraft_calc::Value::Number(_)), "{v:?}");
 }

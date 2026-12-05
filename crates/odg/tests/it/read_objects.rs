@@ -1,7 +1,7 @@
-//! The objects DiaCraft cannot draw, read as `Foreign` shapes
+//! The objects RDrawCraft cannot draw, read as `Foreign` shapes
 //! on their frames with the replacement image when there is one, and counted by kind; and the three tests the plan names for this task.
 
-use diacraft_doc::ShapeType;
+use rdrawcraft_doc::ShapeType;
 
 use crate::drawing::{Drawing, cell, close, cm, formula, num, odf, only, page, row_cell, rows, shape};
 
@@ -98,7 +98,7 @@ fn odg_shapes_extrusion_and_fontwork_are_objects_and_a_measure_is_a_1_d_object()
 }
 
 #[test]
-fn odg_shapes_an_object_frame_whose_image_is_not_one_diacraft_draws_still_shows_it() {
+fn odg_shapes_an_object_frame_whose_image_is_not_one_rdrawcraft_draws_still_shows_it() {
     // An SVG replacement: the shape holds its bytes as the picture (the renderer judges the format), and the format is counted.
     let mut d = Drawing::a4().page(
         r#"<draw:frame svg:width="2cm" svg:height="2cm"><draw:object-ole xlink:href="./Object 2"/><draw:image xlink:href="Pictures/o.svg"/></draw:frame>"#,

@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, CellName, Document, Owner, RowKey, Value};
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_doc::{Cell, CellAddr, CellName, Document, Owner, RowKey, Value};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::json;
 
 use crate::container::{add_container, assert_box, boxed, info, members, near, ties, two_in_a_container};
@@ -188,7 +188,7 @@ fn rotate_heading_goes_clockwise_round_the_sides_and_the_container_makes_room_fo
 }
 
 /// A rectangle typed a container, as a file holds one: no setting of ours and no heading.
-fn a_files_container(id: u32, at: (f64, f64, f64, f64)) -> diacraft_doc::Shape {
+fn a_files_container(id: u32, at: (f64, f64, f64, f64)) -> rdrawcraft_doc::Shape {
     let mut shape = rect(id, at).build();
     Arc::make_mut(&mut shape.sheet)
         .set_cell(&CellAddr::in_row("User", None, RowKey::name("msvStructureType"), "Value"), Cell::constant(Value::from_text("Container")))
@@ -353,10 +353,10 @@ fn guarded_member() -> (Session, u32, u32, u32) {
     s.edit("guard", |d| {
         let at = d.find_shape(Owner::Page(1), line).unwrap();
         d.write_cell(
-            &diacraft_doc::SheetRef::Shape(at),
+            &rdrawcraft_doc::SheetRef::Shape(at),
             &CellAddr::direct("BeginX"),
-            diacraft_doc::CellEdit::Cell(Cell::with_formula("GUARD(4.5)", Some(Value::from_text("4.5")))),
-            diacraft_doc::WriteOrigin::Automation,
+            rdrawcraft_doc::CellEdit::Cell(Cell::with_formula("GUARD(4.5)", Some(Value::from_text("4.5")))),
+            rdrawcraft_doc::WriteOrigin::Automation,
         )
         .map(|_| ())
         .map_err(|e| EngineError::Failed { cmd: "test".into(), msg: e.to_string() })

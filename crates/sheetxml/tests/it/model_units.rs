@@ -2,11 +2,11 @@
 //! and what a decode counts as unknown.
 use std::sync::Arc;
 
-use diacraft_container::Limits;
-use diacraft_container::xml::{El, parse_with};
-use diacraft_doc::{DocError, Document, ForeignData, Held, HeldGroup, Master, Media, Page, Passthrough, RawAttrs, Shape, ShapeList, Stamp};
-use diacraft_sheetxml::model::escape::{ATTR_MAX_BYTES, base64_decode, f64_text, parse_f64};
-use diacraft_sheetxml::model::{
+use rdrawcraft_container::Limits;
+use rdrawcraft_container::xml::{El, parse_with};
+use rdrawcraft_doc::{DocError, Document, ForeignData, Held, HeldGroup, Master, Media, Page, Passthrough, RawAttrs, Shape, ShapeList, Stamp};
+use rdrawcraft_sheetxml::model::escape::{ATTR_MAX_BYTES, base64_decode, f64_text, parse_f64};
+use rdrawcraft_sheetxml::model::{
     BlobId, BlobSink, BlobSource, Budget, CodecError, DecodeNote, MemBlobs, URN, blob_extension, blob_path, decode, decode_held, decode_master,
     decode_page, encode, encode_held, encode_master, encode_page,
 };
@@ -79,7 +79,7 @@ fn an_error_has_a_class_and_says_what_it_is() {
     let bad = CodecError::Malformed { part: "page".to_owned(), why: "a number that is not one" };
     assert_eq!(bad.class(), "model_malformed");
     assert_eq!(bad.to_string(), "the page part is damaged: a number that is not one");
-    let xml = CodecError::from(diacraft_container::xml::XmlWriteError::NotXmlChar { what: "text", ch: 1 });
+    let xml = CodecError::from(rdrawcraft_container::xml::XmlWriteError::NotXmlChar { what: "text", ch: 1 });
     assert_eq!(xml.class(), "model_xml");
     assert!(xml.to_string().starts_with("a part cannot be written: "), "{xml}");
 }
@@ -91,7 +91,7 @@ fn a_model_error_becomes_the_codecs_error_it_is() {
         other => panic!("{other:?}"),
     }
     match CodecError::from(DocError::TooManyPages) {
-        CodecError::Limit { what, max } => assert_eq!((what, max), ("pages", diacraft_doc::MAX_PAGES as u64)),
+        CodecError::Limit { what, max } => assert_eq!((what, max), ("pages", rdrawcraft_doc::MAX_PAGES as u64)),
         other => panic!("{other:?}"),
     }
     match CodecError::from(DocError::BadName("a style name")) {
@@ -181,7 +181,7 @@ fn an_unknown_element_takes_the_declarations_its_names_use_and_no_others() {
     );
     let page = decode_page(&parse_with(xml.as_bytes(), &native_limits()).unwrap(), &MemBlobs::new(), &mut open(), &mut Vec::new()).unwrap();
     let native = &page.shapes.get(0).unwrap().ext.get().unwrap().native;
-    let Some(diacraft_doc::RawNode::Element(e)) = native.kept.iter().next().map(|p| &p.node) else { panic!("an unknown element") };
+    let Some(rdrawcraft_doc::RawNode::Element(e)) = native.kept.iter().next().map(|p| &p.node) else { panic!("an unknown element") };
     let attrs: Vec<(&str, &str)> = e.attrs.iter().collect();
     // The prefixes its name and its attributes use, in order, then its own attributes as written: not the one nothing uses, and not `xml`.
     assert_eq!(attrs, [("xmlns:d", URN), ("xmlns:x", "urn:x"), ("x:a", "1"), ("xml:lang", "en"), ("plain", "p")]);
@@ -192,7 +192,7 @@ fn a_solution_keeps_its_first_element_and_counts_the_others_as_unknown() {
     let xml = format!("<d:document xmlns:d=\"{URN}\"><d:solution><d:el name=\"a\"/><d:el name=\"b\"/></d:solution></d:document>");
     let mut notes = Vec::new();
     let doc = decode(&parse_with(xml.as_bytes(), &native_limits()).unwrap(), &[], &[], &MemBlobs::new(), &mut open(), &mut notes).unwrap();
-    assert_eq!(&*doc.diacraft.as_ref().unwrap().name, "a");
+    assert_eq!(&*doc.rdrawcraft.as_ref().unwrap().name, "a");
     assert_eq!(notes, [DecodeNote::Unknown { count: 1 }]);
 }
 
@@ -202,7 +202,7 @@ fn a_long_field_inside_a_text_is_no_part_of_it() {
     let mut notes = Vec::new();
     let page = decode_page(&page, &MemBlobs::new(), &mut open(), &mut notes).unwrap();
     let parts = &page.shapes.get(0).unwrap().text.as_ref().unwrap().parts;
-    assert!(parts.iter().all(|p| matches!(p, diacraft_doc::TextPart::Chars(_))), "{parts:?}");
+    assert!(parts.iter().all(|p| matches!(p, rdrawcraft_doc::TextPart::Chars(_))), "{parts:?}");
     // It is read as a field of the text, which has none of that name: one unknown thing, as a field no build knows is.
     assert_eq!(notes, [DecodeNote::Unknown { count: 1 }]);
 }
@@ -223,7 +223,7 @@ fn a_formula_the_budget_can_afford_to_the_last_node_is_read() {
     };
     let exact_bytes = spent("1+1+1+1+1");
     // The text's bytes at nine eighths (text is charged at nine eighths of its length, rounded up).
-    let text = diacraft_sheetxml::model::cost::text_bytes;
+    let text = rdrawcraft_sheetxml::model::cost::text_bytes;
     assert_eq!(exact_bytes - spent("1"), 8 * 128 + text(9) - text(1));
     let page = page_with_formula("1+1+1+1+1");
     let mut exact = Budget::new(HUGE, exact_bytes, HUGE).without_sharing();
@@ -238,12 +238,12 @@ fn a_formula_the_budget_can_afford_to_the_last_node_is_read() {
 fn a_formula_past_the_formula_crates_own_cap_is_kept_as_text_and_a_tight_budget_refuses_it() {
     // A flat call of one more argument than the crate allows nodes: the crate refuses it as too many nodes, and not as too deep. A budget that could pay for
     // more than the crate allows reads it as text with no tree (the crate's cap is the crate's); one that could not is the budget's refusal.
-    let text = format!("SUM({}1)", "1,".repeat(diacraft_formula::MAX_NODES));
+    let text = format!("SUM({}1)", "1,".repeat(rdrawcraft_formula::MAX_NODES));
     let page = page_with_formula(&text);
     let mut roomy = Budget::new(HUGE, HUGE, HUGE);
     let out = decode_page(&page, &MemBlobs::new(), &mut roomy, &mut Vec::new());
     assert!(out.is_ok(), "{:?}", out.err());
-    let mut tight = Budget::new(HUGE, (diacraft_formula::MAX_NODES as u64 - 1) * 128, HUGE);
+    let mut tight = Budget::new(HUGE, (rdrawcraft_formula::MAX_NODES as u64 - 1) * 128, HUGE);
     assert!(matches!(decode_page(&page, &MemBlobs::new(), &mut tight, &mut Vec::new()), Err(CodecError::Limit { .. })));
 }
 
@@ -261,7 +261,7 @@ fn a_formula_the_budget_cannot_afford_is_not_parsed_past_what_it_could_pay_for()
             .fold(f64::MAX, f64::min)
     };
     let whole = best(&|| {
-        let _ = diacraft_formula::parse_with_budget(&text, usize::MAX);
+        let _ = rdrawcraft_formula::parse_with_budget(&text, usize::MAX);
     });
     let page = page_with_formula(&text);
     let refused = best(&|| {
@@ -271,9 +271,9 @@ fn a_formula_the_budget_cannot_afford_is_not_parsed_past_what_it_could_pay_for()
     assert!(refused * 5.0 < whole, "refusing took {refused:.6} s against {whole:.6} s for the whole parse");
 }
 
-fn lists_of(inner: &str) -> Result<diacraft_sheetxml::model::PartLists, CodecError> {
+fn lists_of(inner: &str) -> Result<rdrawcraft_sheetxml::model::PartLists, CodecError> {
     let xml = format!("<d:document xmlns:d=\"{URN}\" xmlns:x=\"urn:other\">{inner}</d:document>");
-    diacraft_sheetxml::model::part_lists(&parse_with(xml.as_bytes(), &native_limits()).unwrap())
+    rdrawcraft_sheetxml::model::part_lists(&parse_with(xml.as_bytes(), &native_limits()).unwrap())
 }
 
 #[test]
@@ -472,7 +472,7 @@ fn a_lost_part_takes_back_only_its_own_unknown_content() {
             d.native
                 .kept
                 .iter()
-                .filter_map(|p| if let diacraft_doc::RawNode::Element(e) = &p.node { Some(e.name.to_string()) } else { None })
+                .filter_map(|p| if let rdrawcraft_doc::RawNode::Element(e) = &p.node { Some(e.name.to_string()) } else { None })
                 .collect()
         })
         .unwrap_or_default();
@@ -514,7 +514,7 @@ fn a_kept_wrapper_holding_an_element_this_build_does_not_know_keeps_nothing_of_i
 
 #[test]
 fn definitions_of_all_families_are_read_up_to_six_times_the_per_family_cap_and_no_more() {
-    let per_family = diacraft_doc::MAX_DEFINITIONS;
+    let per_family = rdrawcraft_doc::MAX_DEFINITIONS;
     let mut inner = String::from("<d:ext><d:odf>");
     for family in ["marker", "gradient", "opacity", "hatch", "stroke-dash", "fill-image"] {
         for i in 0..per_family {

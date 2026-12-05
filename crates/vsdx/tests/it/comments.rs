@@ -3,9 +3,9 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Comment, CommentAuthor, Comments, Document, NewComment, PartRole, RawAttrs};
-use diacraft_testkit::package::{NS_2012, NS_R, PageSpec, Pkg, VIS, VsdxBuilder};
-use diacraft_vsdx::{OriginalBytes, WriteOptions, read, work, write_with};
+use rdrawcraft_doc::{Comment, CommentAuthor, Comments, Document, NewComment, PartRole, RawAttrs};
+use rdrawcraft_testkit::package::{NS_2012, NS_R, PageSpec, Pkg, VIS, VsdxBuilder};
+use rdrawcraft_vsdx::{OriginalBytes, WriteOptions, read, work, write_with};
 
 use crate::read_ok;
 
@@ -31,7 +31,7 @@ fn package(comments: Option<&str>) -> Vec<u8> {
 }
 
 fn part(bytes: &[u8], name: &str) -> Option<Vec<u8>> {
-    let pkg = diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).unwrap();
+    let pkg = rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     pkg.part(name).map(<[u8]>::to_vec)
 }
 
@@ -94,11 +94,11 @@ fn a_comment_added_is_written_into_the_files_part_and_read_back() {
     let original = package(Some(&comments_xml(TWO)));
     let (base, _) = read_ok(&original);
     let mut doc = base.clone();
-    let id = doc.comments.add(new_comment(&doc, "added <in> DiaCraft & saved")).unwrap();
+    let id = doc.comments.add(new_comment(&doc, "added <in> RDrawCraft & saved")).unwrap();
     let saved = save(&doc, &original, &base);
     let (back, _) = read_ok(&saved);
     assert_eq!(back.comments.len(), 3);
-    assert_eq!(&*back.comments.get(id).unwrap().text, "added <in> DiaCraft & saved");
+    assert_eq!(&*back.comments.get(id).unwrap().text, "added <in> RDrawCraft & saved");
     assert_eq!(back.comments.show_tags, Some(false));
     // What was there is there: its author's other attributes, its done mark, its lines.
     assert_eq!(back.comments.author(1).unwrap().raw.get("SMTP"), Some("ada@example.org"));
@@ -123,7 +123,7 @@ fn a_file_with_no_comments_part_gets_one_when_a_comment_is_added() {
     assert_eq!(back.comments.len(), 1);
     assert_eq!(&*back.comments.get(1).unwrap().text, "the first");
     // The content type and the relationship are the format's.
-    let pkg = diacraft_opc::Package::read(&saved, &diacraft_opc::Limits::default()).unwrap();
+    let pkg = rdrawcraft_opc::Package::read(&saved, &rdrawcraft_opc::Limits::default()).unwrap();
     assert_eq!(pkg.content_type("/visio/comments.xml"), Some(CT));
 }
 
@@ -183,14 +183,14 @@ fn thread() -> Document {
 }
 
 #[test]
-fn a_reply_is_written_as_a_comment_of_the_same_place_and_its_thread_rides_in_diacraft_s_part() {
+fn a_reply_is_written_as_a_comment_of_the_same_place_and_its_thread_rides_in_rdrawcraft_s_part() {
     let doc = thread();
     let written = write_with(&doc, None, &WriteOptions::default()).unwrap_or_else(|e| panic!("{e}"));
     let (back, report) = read_ok(&written.bytes);
     assert_eq!(back.comments.len(), 2);
     let reply = back.comments.get(2).unwrap();
     assert_eq!((reply.page, reply.shape), (1, Some(4)), "it sits where its comment sits");
-    assert_eq!(reply.parent, Some(1), "DiaCraft's part says whose answer it is, so a DiaCraft read has the thread");
+    assert_eq!(reply.parent, Some(1), "RDrawCraft's part says whose answer it is, so a RDrawCraft read has the thread");
     assert_eq!(back.comments.get(1).unwrap().parent, None);
     assert_eq!(report.carry.kept, 1, "{:?}", report.carry);
     // Another program reads the comments part, which holds two comments and no thread.
@@ -222,7 +222,7 @@ fn the_splice_writer_carries_the_thread_too_and_a_file_with_no_reply_carries_no_
 }
 
 fn items_of(bytes: &[u8]) -> Vec<(String, Vec<u8>)> {
-    let pkg = diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).unwrap();
+    let pkg = rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     let mut out = vec![("[Content_Types].xml".to_owned(), pkg.content_types_bytes().to_vec())];
     out.extend(pkg.parts().map(|p| (p.trim_start_matches('/').to_owned(), pkg.part(p).unwrap().to_vec())));
     out
@@ -236,12 +236,12 @@ fn edit_part(bytes: &[u8], name: &str, f: impl FnOnce(&str) -> String) -> Vec<u8
     let after = f(&before);
     assert_ne!(before, after, "the edit of {name} changed nothing");
     slot.1 = after.into_bytes();
-    diacraft_testkit::package::zip(&items.iter().map(|(n, b)| diacraft_testkit::package::ZipItem::deflated(n, b)).collect::<Vec<_>>())
+    rdrawcraft_testkit::package::zip(&items.iter().map(|(n, b)| rdrawcraft_testkit::package::ZipItem::deflated(n, b)).collect::<Vec<_>>())
 }
 
 const SOLUTION: &str = "/visio/solutions/solution1.xml";
 
-/// Two threads of DiaCraft's on one anchor: comment 3 answers comment 2.
+/// Two threads of RDrawCraft's on one anchor: comment 3 answers comment 2.
 fn two_threads() -> Document {
     let mut doc = Document::new_blank();
     let author = doc.comments.author_for("Ada", "A").unwrap();
@@ -276,11 +276,11 @@ fn legacy_comments_file(links: &str) -> Vec<u8> {
     let xml = comments_xml(&format!(r#"<AuthorList><AuthorEntry ID="1" Name="Ada" Initials="A"/></AuthorList><CommentList>{entries}</CommentList>"#));
     let extra = Pkg::new().part(COMMENTS, CT, xml).rel(DOC, "rId91", &format!("{VIS}comments"), "comments.xml");
     let solution = format!(
-        r#"<SolutionXML Name="DiaCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"><dc:item kind="comments" fp="e75b79f248618163"><comments>{links}</comments></dc:item></dc:Data></SolutionXML>"#
+        r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.rdrawcraft:extension" dc:version="1"><dc:item kind="comments" fp="e75b79f248618163"><comments>{links}</comments></dc:item></dc:Data></SolutionXML>"#
     );
     VsdxBuilder::new()
-        .page(PageSpec::new(1, "P").shapes(&diacraft_testkit::package::shape(5, "")))
-        .solution("DiaCraft", &solution)
+        .page(PageSpec::new(1, "P").shapes(&rdrawcraft_testkit::package::shape(5, "")))
+        .solution("RDrawCraft", &solution)
         .with(extra)
         .build()
 }
@@ -363,7 +363,7 @@ fn legacy_comments_with_a_bad_later_link_discard_the_whole_record() {
         "</comments><comments>",
     ] {
         let (doc, report) = read_ok(&legacy_comments_file(&format!("{V32_LINK}{invalid}")));
-        assert_eq!(report.warning_count("diacraft_item_damaged"), 1, "{invalid}: {:?}", report.carry);
+        assert_eq!(report.warning_count("rdrawcraft_item_damaged"), 1, "{invalid}: {:?}", report.carry);
         assert_eq!((report.carry.kept, report.carry.stale, report.carry.left_out), (0, 0, 1));
         assert_eq!(parents(&doc), V33_THREADS);
         for (id, date, text) in V32_ENTRIES {
@@ -376,7 +376,7 @@ fn legacy_comments_with_a_bad_later_link_discard_the_whole_record() {
 #[test]
 fn legacy_comments_without_a_readable_unique_record_use_the_standard_threads() {
     let original = legacy_comments_file(V32_LINK);
-    let absent = edit_part(&original, SOLUTION, |_| r#"<SolutionXML Name="DiaCraft"/>"#.to_owned());
+    let absent = edit_part(&original, SOLUTION, |_| r#"<SolutionXML Name="RDrawCraft"/>"#.to_owned());
     let unreadable = edit_part(&original, SOLUTION, |_| "<SolutionXML".to_owned());
     let ambiguous = edit_part(&original, SOLUTION, |xml| {
         let start = xml.find("<dc:item ").unwrap();
@@ -384,7 +384,7 @@ fn legacy_comments_without_a_readable_unique_record_use_the_standard_threads() {
         xml.replace("</dc:Data>", &format!("{}</dc:Data>", &xml[start..end]))
     });
     let (_, report) = read_ok(&ambiguous);
-    assert_eq!(report.warning_count("diacraft_item_ambiguous"), 1);
+    assert_eq!(report.warning_count("rdrawcraft_item_ambiguous"), 1);
     for bytes in [absent, unreadable, ambiguous] {
         let (doc, report) = read_ok(&bytes);
         assert_eq!(parents(&doc), V33_THREADS);
@@ -398,11 +398,11 @@ fn legacy_comments_retry_only_with_budget_for_the_second_stamp_and_link() {
     // Four entries and their count cost five steps per stamp. Applying the record costs one more for its link.
     for (budget, stamped, kept) in [(5, 5, false), (10, 10, false), (11, 10, true)] {
         work::reset();
-        let (doc, report) = read(&original, &diacraft_vsdx::Limits { max_carry_steps: budget, ..Default::default() }).unwrap();
+        let (doc, report) = read(&original, &rdrawcraft_vsdx::Limits { max_carry_steps: budget, ..Default::default() }).unwrap();
         assert_eq!(work::carry_items_stamped(), stamped, "{budget}");
         assert_eq!(doc.comments.get(4).unwrap().parent, Some(if kept { 12 } else { 9 }));
         assert_eq!(report.carry.stale, 0, "{budget}");
-        assert_eq!(report.warning_count("diacraft_items_not_read"), u64::from(!kept), "{budget}");
+        assert_eq!(report.warning_count("rdrawcraft_items_not_read"), u64::from(!kept), "{budget}");
     }
 }
 
@@ -415,7 +415,7 @@ fn a_canonical_comments_stamp_still_fits_reordered_entries_on_the_first_pass() {
         let reversed: String = entry_texts(xml).into_iter().rev().map(|entry| format!("<CommentEntry {entry}</CommentEntry>")).collect();
         format!("{}{reversed}{}", &xml[..first], &xml[end..])
     });
-    let limits = diacraft_vsdx::Limits { max_carry_steps: 5, ..Default::default() };
+    let limits = rdrawcraft_vsdx::Limits { max_carry_steps: 5, ..Default::default() };
     work::reset();
     let (doc, report) = read(&reordered, &limits).unwrap();
     assert_eq!(work::carry_items_stamped(), 4);
@@ -507,7 +507,7 @@ fn a_modern_comments_part_and_its_relationship_are_kept_when_a_comment_goes() {
     for name in [MODERN, PERSONS] {
         assert_eq!(part(&saved, name), part(&original, name), "{name}");
     }
-    let pkg = diacraft_opc::Package::read(&saved, &diacraft_opc::Limits::default()).unwrap();
+    let pkg = rdrawcraft_opc::Package::read(&saved, &rdrawcraft_opc::Limits::default()).unwrap();
     assert_eq!(pkg.content_type(MODERN), Some("application/xml"));
     let rels = pkg.rels(DOC).unwrap();
     for ty in ["urn:example:moderncomments", "urn:example:persons"] {
@@ -531,7 +531,7 @@ fn a_damaged_comments_record_uses_the_threads_of_the_classic_entries() {
         let edited = edit_part(&written.bytes, SOLUTION, |text| text.replacen(link, invalid, 1));
         let (back, report) = read_ok(&edited);
         assert_eq!(parents(&back), [(1, None), (2, Some(1))], "{what}");
-        assert_eq!(report.warning_count("diacraft_item_damaged"), 1, "{what}: {:?}", report.carry);
+        assert_eq!(report.warning_count("rdrawcraft_item_damaged"), 1, "{what}: {:?}", report.carry);
     }
 }
 
@@ -566,7 +566,7 @@ fn twenty_thousand_comments_with_a_reply_for_each_second_one_keep_their_threads_
 
 // ------------------------------------------------------------------------------------------------------------------------------- hostile
 
-fn held_as_bytes(xml: &str) -> (Document, diacraft_vsdx::ReadReport) {
+fn held_as_bytes(xml: &str) -> (Document, rdrawcraft_vsdx::ReadReport) {
     let (doc, report) = read_ok(&package(Some(xml)));
     assert!(doc.comments.is_empty());
     assert!(doc.parts.iter().any(|p| &*p.name == "/visio/comments.xml"), "the part stays as the bytes it is");
@@ -599,7 +599,7 @@ fn a_part_the_model_cannot_hold_exactly_is_kept_as_bytes_and_the_read_says_so() 
 
 #[test]
 fn a_comment_of_more_than_the_cap_of_text_is_kept_as_bytes() {
-    let long = "x".repeat(diacraft_doc::MAX_COMMENT_TEXT_BYTES + 1);
+    let long = "x".repeat(rdrawcraft_doc::MAX_COMMENT_TEXT_BYTES + 1);
     let body = format!(r#"<CommentList><CommentEntry AuthorID="1" PageID="1" Date="d" CommentID="1">{long}</CommentEntry></CommentList>"#);
     let (_, report) = held_as_bytes(&comments_xml(&body));
     assert_eq!(report.warning_count("comments_unreadable"), 1);
@@ -666,9 +666,9 @@ fn from_parts_keeps_what_a_reader_gives_it() {
         raw: RawAttrs::new(),
     };
     let comments = Comments::from_parts(None, RawAttrs::new(), vec![a], vec![c]).unwrap();
-    let xml = diacraft_vsdx::comments::root(&comments);
+    let xml = rdrawcraft_vsdx::comments::root(&comments);
     assert_eq!(xml.name, "Comments");
-    assert!(read(&package(None), &diacraft_vsdx::Limits::default()).is_ok());
+    assert!(read(&package(None), &rdrawcraft_vsdx::Limits::default()).is_ok());
 }
 
 // ------------------------------------------------------------------------------------------------------- the part a save writes (security scan)
@@ -717,7 +717,7 @@ fn the_part_a_read_took_is_the_one_a_save_rewrites() {
     let mut doc = base.clone();
     doc.comments.add(new_comment(&doc, "one more")).unwrap();
     let saved = save(&doc, &original, &base);
-    let pkg = diacraft_opc::Package::read(&saved, &diacraft_opc::Limits::default()).unwrap();
+    let pkg = rdrawcraft_opc::Package::read(&saved, &rdrawcraft_opc::Limits::default()).unwrap();
     assert_eq!(pkg.parts().filter(|p| p.to_ascii_lowercase().contains("comments")).count(), 1, "one comments part");
 }
 

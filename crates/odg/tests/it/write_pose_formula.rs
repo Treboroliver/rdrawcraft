@@ -7,8 +7,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, Shape};
-use diacraft_odg::WriteError;
+use rdrawcraft_doc::{Cell, Shape};
+use rdrawcraft_odg::WriteError;
 
 use crate::drawing::Drawing;
 use crate::write_core::{custom, open, open_bytes, part, real, shape_mut};
@@ -32,7 +32,7 @@ fn a_formula_set_on_a_pose_cell_with_the_value_the_same_is_carried_and_reads_bac
         let id = o.doc.pages.get(0).unwrap().shapes.get(0).unwrap().id;
         let old = o.doc.pages.get(0).unwrap().shapes.get(0).unwrap().sheet.cell(cell).cloned().unwrap_or_else(|| panic!("no {cell}"));
         let formula = format!("{}+0", old.value.as_ref().map(|v| v.text()).unwrap_or("0"));
-        Arc::make_mut(&mut shape_mut(&mut o.doc, 0, id).sheet).cells.insert(diacraft_doc::CellName::new(cell), with_formula(&old, &formula));
+        Arc::make_mut(&mut shape_mut(&mut o.doc, 0, id).sheet).cells.insert(rdrawcraft_doc::CellName::new(cell), with_formula(&old, &formula));
         let saved = real(&o.doc, &o.bytes, &o.index).unwrap_or_else(|e| panic!("{cell}: not saved: {e}"));
         assert!(saved.edited, "{cell}: a formula set on a pose cell is an edit, and the save said none");
         let (before, after) = (part(&o.bytes, "content.xml"), part(&saved.bytes, "content.xml"));
@@ -66,7 +66,7 @@ fn a_formula_set_on_the_end_of_a_line_is_carried() {
     let mut o = open(&Drawing::a4().page(body));
     let id = o.doc.pages.get(0).unwrap().shapes.get(0).unwrap().id;
     let old = o.doc.pages.get(0).unwrap().shapes.get(0).unwrap().sheet.cell("EndX").cloned().expect("a line has an EndX");
-    Arc::make_mut(&mut shape_mut(&mut o.doc, 0, id).sheet).cells.insert(diacraft_doc::CellName::new("EndX"), with_formula(&old, "BeginX+3 cm"));
+    Arc::make_mut(&mut shape_mut(&mut o.doc, 0, id).sheet).cells.insert(rdrawcraft_doc::CellName::new("EndX"), with_formula(&old, "BeginX+3 cm"));
     let saved = real(&o.doc, &o.bytes, &o.index).unwrap_or_else(|e| panic!("not saved: {e}"));
     assert!(saved.edited);
     let back = open_bytes(saved.bytes);
@@ -83,7 +83,7 @@ fn a_formula_set_on_the_end_of_a_connector_with_its_glue_as_it_was_is_refused_in
     assert!(o.doc.pages.get(0).unwrap().shapes.get(0).unwrap().sheet.cell("ShapeRouteStyle").is_some(), "the model reads a connector");
     let old = o.doc.pages.get(0).unwrap().shapes.get(0).unwrap().sheet.cell("EndX").cloned().unwrap();
     let mut edited = o.doc.clone();
-    Arc::make_mut(&mut shape_mut(&mut edited, 0, id).sheet).cells.insert(diacraft_doc::CellName::new("EndX"), with_formula(&old, "BeginX+5 cm"));
+    Arc::make_mut(&mut shape_mut(&mut edited, 0, id).sheet).cells.insert(rdrawcraft_doc::CellName::new("EndX"), with_formula(&old, "BeginX+5 cm"));
     match real(&edited, &o.bytes, &o.index) {
         Err(WriteError::Unsupported(words)) => assert!(words.contains("end of a connector whose glue is as it was"), "{words}"),
         other => panic!("a formula on the end of a connector: {:?}", other.map(|w| (w.edited, w.bytes.len()))),
@@ -91,7 +91,7 @@ fn a_formula_set_on_the_end_of_a_connector_with_its_glue_as_it_was_is_refused_in
     // The pin's own cells carry theirs.
     let pin = o.doc.pages.get(0).unwrap().shapes.get(0).unwrap().sheet.cell("PinX").cloned().unwrap();
     let formula = format!("{}+0", pin.value.as_ref().map(|v| v.text()).unwrap_or("0"));
-    Arc::make_mut(&mut shape_mut(&mut o.doc, 0, id).sheet).cells.insert(diacraft_doc::CellName::new("PinX"), with_formula(&pin, &formula));
+    Arc::make_mut(&mut shape_mut(&mut o.doc, 0, id).sheet).cells.insert(rdrawcraft_doc::CellName::new("PinX"), with_formula(&pin, &formula));
     let saved = real(&o.doc, &o.bytes, &o.index).unwrap_or_else(|e| panic!("not saved: {e}"));
     assert!(saved.edited);
 }
@@ -115,10 +115,10 @@ fn the_end_formulas_that_go_with_a_glue_are_the_connections_and_carry_nothing() 
         let page = Arc::make_mut(o.doc.pages.get_mut(0).unwrap());
         page.shapes.remove(1);
         let kept: Vec<_> = page.connects.iter().filter(|c| c.to_sheet != 2).cloned().collect();
-        page.connects = diacraft_doc::Connects::from_vec(kept);
+        page.connects = rdrawcraft_doc::Connects::from_vec(kept);
         let sheet = Arc::make_mut(&mut Arc::make_mut(page.shapes.get_mut(1).unwrap()).sheet);
         for name in ["EndX", "EndY"] {
-            sheet.cells.get_mut(name).unwrap().formula = diacraft_doc::FormulaSlot::Absent;
+            sheet.cells.get_mut(name).unwrap().formula = rdrawcraft_doc::FormulaSlot::Absent;
         }
     }
     let saved = real(&o.doc, &o.bytes, &o.index).unwrap_or_else(|e| panic!("an unglued end is saved: {e}"));
@@ -136,12 +136,12 @@ fn the_end_formulas_that_go_with_a_glue_are_the_connections_and_carry_nothing() 
 #[test]
 fn a_constant_pin_place_with_the_pin_compensating_and_the_frame_as_it_was_is_carried_and_reads_back() {
     let num = |s: &Shape, name: &str| s.sheet.cell(name).and_then(|c| c.value.as_ref()?.number()).unwrap_or(f64::NAN);
-    let first = |doc: &diacraft_doc::Document| doc.pages.get(0).unwrap().shapes.get(0).unwrap().clone();
+    let first = |doc: &rdrawcraft_doc::Document| doc.pages.get(0).unwrap().shapes.get(0).unwrap().clone();
     // Sets the place and the pin to `place` and `pin` as constants, in inches.
-    let set = |doc: &mut diacraft_doc::Document, id: u32, place: (&str, f64), pin: (&str, f64)| {
+    let set = |doc: &mut rdrawcraft_doc::Document, id: u32, place: (&str, f64), pin: (&str, f64)| {
         let sheet = Arc::make_mut(&mut shape_mut(doc, 0, id).sheet);
         for (name, v) in [place, pin] {
-            sheet.cells.insert(diacraft_doc::CellName::new(name), Cell::read(None, Some(&v.to_string()), Some("IN"), None, &mut 1_000));
+            sheet.cells.insert(rdrawcraft_doc::CellName::new(name), Cell::read(None, Some(&v.to_string()), Some("IN"), None, &mut 1_000));
         }
     };
     let frame = |c: &str| {
@@ -189,14 +189,14 @@ fn a_constant_pin_place_with_the_pin_compensating_and_the_frame_as_it_was_is_car
 #[test]
 fn a_constant_pin_place_edited_alone_moves_the_frame_and_is_carried() {
     let num = |s: &Shape, name: &str| s.sheet.cell(name).and_then(|c| c.value.as_ref()?.number()).unwrap_or(f64::NAN);
-    let first = |doc: &diacraft_doc::Document| doc.pages.get(0).unwrap().shapes.get(0).unwrap().clone();
+    let first = |doc: &rdrawcraft_doc::Document| doc.pages.get(0).unwrap().shapes.get(0).unwrap().clone();
     let constant = |v: f64| Cell::read(None, Some(&v.to_string()), Some("IN"), None, &mut 1_000);
     for (place, pin) in [("LocPinX", "PinX"), ("LocPinY", "PinY")] {
         let o = open(&Drawing::a4().page(&custom("s1", "1cm")));
         let id = first(&o.doc).id;
         let (old_place, old_pin) = (num(&first(&o.doc), place), num(&first(&o.doc), pin));
         let mut edited = o.doc.clone();
-        Arc::make_mut(&mut shape_mut(&mut edited, 0, id).sheet).cells.insert(diacraft_doc::CellName::new(place), constant(old_place - 0.25));
+        Arc::make_mut(&mut shape_mut(&mut edited, 0, id).sheet).cells.insert(rdrawcraft_doc::CellName::new(place), constant(old_place - 0.25));
         let saved = real(&edited, &o.bytes, &o.index).unwrap_or_else(|e| panic!("{place}: not saved: {e}"));
         assert!(saved.edited, "{place}");
         let after = part(&saved.bytes, "content.xml");

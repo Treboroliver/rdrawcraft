@@ -4,8 +4,8 @@
 //! The table's check against the text of the spec itself is in a test file of its own, which reads the spec by a path from the crate's
 //! folder.
 
-use diacraft_formula::{CURRENCIES, Currency, Expr, Number, ParseErrorKind, currency_by_code, currency_by_id, parse, print};
-use diacraft_units::{Unit, parse_unit};
+use rdrawcraft_formula::{CURRENCIES, Currency, Expr, Number, ParseErrorKind, currency_by_code, currency_by_id, parse, print};
+use rdrawcraft_units::{Unit, parse_unit};
 
 use crate::{err, ok, shape};
 

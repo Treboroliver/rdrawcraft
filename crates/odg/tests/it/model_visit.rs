@@ -1,9 +1,9 @@
-//! An `.odg` visit through DiaCraft: a drawing read from an `.odg`, written from the model alone, has the same content as the file (`compare_content`).
-use diacraft_odg::{Limits, WriteOptions, compare_content, read, write_with};
+//! An `.odg` visit through RDrawCraft: a drawing read from an `.odg`, written from the model alone, has the same content as the file (`compare_content`).
+use rdrawcraft_odg::{Limits, WriteOptions, compare_content, read, write_with};
 
 use crate::build::package;
 
-/// The parts a visit is judged by: what the drawing says. The package's own bookkeeping (the manifest, `meta.xml`, DiaCraft's document file) is the document level's, which the tests judge.
+/// The parts a visit is judged by: what the drawing says. The package's own bookkeeping (the manifest, `meta.xml`, RDrawCraft's document file) is the document level's, which the tests judge.
 const DRAWING_PARTS: [&str; 2] = ["content.xml", "styles.xml"];
 
 /// The visit of one case: the number of differences from the file in the parts of the drawing, and the first of them.
@@ -55,7 +55,7 @@ fn dump() {
         let bytes = package(crate::build::DRAWING, drawing.files());
         let (doc, _) = read(&bytes, &Limits::default()).unwrap();
         let written = write_with(&doc, None, &WriteOptions { content_unchanged: true, ..WriteOptions::default() }).unwrap();
-        let pkg = diacraft_odg::package::Package::read(&written.bytes, &Limits::default()).unwrap();
+        let pkg = rdrawcraft_odg::package::Package::read(&written.bytes, &Limits::default()).unwrap();
         for part in ["content.xml", "styles.xml", "DiaCraft/document.xml"] {
             println!("==== {part}\n{}", pkg.part(part).map_or("<none>".to_owned(), |b| String::from_utf8_lossy(b).into_owned()));
         }
@@ -140,16 +140,16 @@ fn lo_model_shapes() {
     // check has teeth).
     let (doc, _) = read(&package(crate::build::DRAWING, crate::model_measure::cases().remove(0).1.files()), &Limits::default()).unwrap();
     let good = write_with(&doc, None, &WriteOptions::default()).unwrap().bytes;
-    let package = diacraft_odg::package::Package::read(&good, &Limits::default()).unwrap();
-    let mut writer = diacraft_container::zip::ArchiveWriter::new();
-    writer.add("mimetype", diacraft_odg::Variant::Drawing.media_type().as_bytes(), diacraft_container::zip::Method::Stored).unwrap();
+    let package = rdrawcraft_odg::package::Package::read(&good, &Limits::default()).unwrap();
+    let mut writer = rdrawcraft_container::zip::ArchiveWriter::new();
+    writer.add("mimetype", rdrawcraft_odg::Variant::Drawing.media_type().as_bytes(), rdrawcraft_container::zip::Method::Stored).unwrap();
     for name in ["content.xml", "styles.xml", "meta.xml", "settings.xml"] {
-        writer.add(name, package.part(name).unwrap(), diacraft_container::zip::Method::Deflated).unwrap();
+        writer.add(name, package.part(name).unwrap(), rdrawcraft_container::zip::Method::Deflated).unwrap();
     }
     let manifest = String::from_utf8(package.part("META-INF/manifest.xml").unwrap().to_vec()).unwrap();
     let wrong = manifest.replacen("manifest:full-path=\"/\" manifest:version=\"1.4\"", "manifest:full-path=\"/\" manifest:version=\"1.3\"", 1);
     assert_ne!(wrong, manifest, "the root row said 1.4");
-    writer.add("META-INF/manifest.xml", wrong.as_bytes(), diacraft_container::zip::Method::Deflated).unwrap();
+    writer.add("META-INF/manifest.xml", wrong.as_bytes(), rdrawcraft_container::zip::Method::Deflated).unwrap();
     std::fs::write(dir.join("control_version_mismatch.odg"), writer.finish().unwrap()).unwrap();
 }
 
@@ -188,7 +188,7 @@ fn dump_units() {
     let bytes = package(crate::build::DRAWING, drawing.files());
     let (doc, _) = read(&bytes, &Limits::default()).unwrap();
     let written = write_with(&doc, None, &WriteOptions { content_unchanged: true, ..WriteOptions::default() }).unwrap();
-    let pkg = diacraft_odg::package::Package::read(&written.bytes, &Limits::default()).unwrap();
+    let pkg = rdrawcraft_odg::package::Package::read(&written.bytes, &Limits::default()).unwrap();
     println!("{}", String::from_utf8_lossy(pkg.part("content.xml").unwrap()));
     println!("NOTES {:?}", written.notes);
 }
@@ -210,8 +210,8 @@ fn second_save_entries() {
         let (again, _) = read(&first.bytes, &Limits::default()).unwrap();
         let second = write_with(&again, None, &options).unwrap();
         let (a, b) = (
-            diacraft_odg::package::Package::read(&first.bytes, &Limits::default()).unwrap(),
-            diacraft_odg::package::Package::read(&second.bytes, &Limits::default()).unwrap(),
+            rdrawcraft_odg::package::Package::read(&first.bytes, &Limits::default()).unwrap(),
+            rdrawcraft_odg::package::Package::read(&second.bytes, &Limits::default()).unwrap(),
         );
         let names: Vec<String> = a.parts().chain(b.parts()).map(str::to_owned).collect();
         for n in names {

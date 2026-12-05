@@ -9,8 +9,8 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use diacraft_doc::{CellAddr, Owner, RowKey, ShapeType, SheetRef};
-use diacraft_units::Unit;
+use rdrawcraft_doc::{CellAddr, Owner, RowKey, ShapeType, SheetRef};
+use rdrawcraft_units::Unit;
 
 use crate::eval::{Evaluator, Site};
 use crate::registry::{FnDef, eager};
@@ -38,7 +38,7 @@ fn bad() -> Value {
 enum Where {
     Page(u32),
     Master(u32),
-    Shape(diacraft_doc::ShapeRef),
+    Shape(rdrawcraft_doc::ShapeRef),
     Document,
     Style(u32),
 }
@@ -256,7 +256,7 @@ fn version(ev: &mut Evaluator<'_, '_>, _: &Site<'_>, _: Slots<'_>) -> Value {
     Value::num(n)
 }
 
-fn prop(ev: &Evaluator<'_, '_>, f: fn(&diacraft_doc::DocProps) -> Option<&Arc<str>>) -> Value {
+fn prop(ev: &Evaluator<'_, '_>, f: fn(&rdrawcraft_doc::DocProps) -> Option<&Arc<str>>) -> Value {
     f(&ev.doc.props).map_or_else(|| text(""), shared)
 }
 
@@ -310,7 +310,7 @@ fn directory(ev: &mut Evaluator<'_, '_>, _: &Site<'_>, _: Slots<'_>) -> Value {
 /// `DATA1`, `DATA2` and `DATA3`: the shape's text of that name, the master shape's when the instance has none, else empty.
 fn data(ev: &mut Evaluator<'_, '_>, site: &Site<'_>, which: usize) -> Value {
     let SheetRef::Shape(at) = &site.target.sheet else { return text("") };
-    let pick_of = |s: &diacraft_doc::Shape| -> Option<Arc<str>> {
+    let pick_of = |s: &rdrawcraft_doc::Shape| -> Option<Arc<str>> {
         match which {
             1 => s.data1.clone(),
             2 => s.data2.clone(),
@@ -377,7 +377,7 @@ fn language(ev: &mut Evaluator<'_, '_>, site: &Site<'_>, slots: Slots<'_>) -> Va
         Value::Text(t) if t.eq_ignore_ascii_case("es-es") => Value::num(3082.0),
         Value::Text(_) => Value::Error(CellError::Value),
         other => match ev.read_double(other, site.env) {
-            Ok(q) => Value::Number(diacraft_units::Quantity::new(q.stored, Unit::Unitless)),
+            Ok(q) => Value::Number(rdrawcraft_units::Quantity::new(q.stored, Unit::Unitless)),
             Err(e) => e,
         },
     }

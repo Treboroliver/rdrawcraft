@@ -1,10 +1,10 @@
 //! At the writer's level: a one-dimensional shape of a geometry of its own that the model adds to a page is written as the polyline it draws (a path when a row is a
-//! curve), with its frame and its glue in DiaCraft's data, and the file reads back as the same segment; a polyline whose carried data is hostile is read as the polyline it is.
+//! curve), with its frame and its glue in RDrawCraft's data, and the file reads back as the same segment; a polyline whose carried data is hostile is read as the polyline it is.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Connect, Connects, Document, Row, Section, Shape, Value};
-use diacraft_odg::{Limits, read};
+use rdrawcraft_doc::{Cell, CellName, Connect, Connects, Document, Row, Section, Shape, Value};
+use rdrawcraft_odg::{Limits, read};
 
 use crate::drawing::Drawing;
 use crate::write_core::{Open, open_bytes, part, real};
@@ -138,7 +138,7 @@ fn rows_of(shape: &Shape) -> Vec<(f64, f64)> {
 /// A segment of a geometry of its own that is **glued** (to a shape that is new in the save or to one the file holds, at both ends or at one) is a `draw:connector` glued to its shapes by
 /// `draw:start-shape` and `draw:end-shape` (a polyline has no glue another program keeps, so a Comm-link glued to two rectangles stayed where it was when one of them was
 /// moved in LibreOffice). Its type is `line`: LibreOffice routes a connector by its type and keeps no path of the file's (`svg:d`), so it draws the straight line between the glue points, the line
-/// the zigzag runs along. DiaCraft's data carries the zigzag, so a read gives the model's own rows back, exactly; and the polyline's glue attribute is not written.
+/// the zigzag runs along. RDrawCraft's data carries the zigzag, so a read gives the model's own rows back, exactly; and the polyline's glue attribute is not written.
 #[test]
 fn a_glued_segment_is_a_connector_of_the_type_line_glued_to_its_shapes_and_reads_back_with_its_own_rows() {
     // (the ends glued, the shapes glued to are new in the save, the route cells are the fixed geometry's: a Comm-link's)
@@ -179,7 +179,7 @@ fn a_glued_segment_is_a_connector_of_the_type_line_glued_to_its_shapes_and_reads
             content.contains("<draw:connector ") && !content.contains("<draw:polyline ") && !content.contains("<draw:line "),
             "{what}: {content}"
         );
-        assert!(!content.contains("diacraft:connects="), "{what}: the glue is the element's, not DiaCraft's data: {content}");
+        assert!(!content.contains("diacraft:connects="), "{what}: the glue is the element's, not RDrawCraft's data: {content}");
         assert_eq!(attr(&content, "<draw:connector ", "draw:type").as_deref(), Some("line"), "{what}");
         assert_eq!(attr(&content, "<draw:connector ", "draw:start-shape").is_some(), ends[0], "{what}: the begin's shape");
         assert_eq!(attr(&content, "<draw:connector ", "draw:end-shape").is_some(), ends[1], "{what}: the end's shape");
@@ -276,7 +276,7 @@ fn flatten(shape: &mut Shape) {
     }
 }
 
-/// A polyline whose DiaCraft data carries glue is read as what it can be, with no panic and a note: glue that names a shape the page lacks is left out, a token of glue that is none is left
+/// A polyline whose RDrawCraft data carries glue is read as what it can be, with no panic and a note: glue that names a shape the page lacks is left out, a token of glue that is none is left
 /// out, more than two are not read, and a frame no box comes of makes the polyline the markup says. **The writer no longer writes this glue** (a glued segment is a connector),
 /// but a file an earlier build wrote holds it, so the reader still takes it, and the test puts it into the style of an unglued polyline by hand.
 #[test]
@@ -486,7 +486,7 @@ fn the_fuzz_targets_crash_vector_is_a_path_in_a_part_of_odf_1_1_with_no_svg_d_on
 }
 
 /// A glued segment in a part of ODF 1.1 is still a `draw:connector` of the type `line` glued to its shapes, and has neither `svg:d` nor `svg:viewBox` there (the
-/// route is its ends, and the schemas of ODF 1.0 and 1.1 have neither on that element); the zigzag, and the curve, ride in DiaCraft's data, so a read gives the model's rows back exactly.
+/// route is its ends, and the schemas of ODF 1.0 and 1.1 have neither on that element); the zigzag, and the curve, ride in RDrawCraft's data, so a read gives the model's rows back exactly.
 #[test]
 fn a_glued_segment_in_a_part_of_odf_1_1_is_a_connector_with_no_route_and_reads_back_with_its_own_rows() {
     for curved in [false, true] {
@@ -562,12 +562,12 @@ fn a_sweep_of_the_fuzz_targets_segments_in_a_part_of_odf_1_0_or_1_1_gains_no_xml
     assert!(paths > 200 && connectors > 200, "the sweep reaches paths ({paths}) and connectors ({connectors})");
 }
 
-/// The attribute DiaCraft's data carries the glue of a polyline's ends in (an earlier build wrote it; the reader still takes it).
+/// The attribute RDrawCraft's data carries the glue of a polyline's ends in (an earlier build wrote it; the reader still takes it).
 const GLUE: &str = "diacraft:connects";
 
 /// The files of `bytes` with `content.xml` replaced by `content`: what a package of the same parts with another body is made of.
 fn rebuilt_files(bytes: &[u8], content: &str) -> Vec<(String, Vec<u8>)> {
-    let package = diacraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
+    let package = rdrawcraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
     let mut files: Vec<(String, Vec<u8>)> = Vec::new();
     for name in package.parts().filter(|n| *n != "mimetype" && *n != "META-INF/manifest.xml") {
         let data = if name == "content.xml" { content.as_bytes().to_vec() } else { package.part(name).unwrap().to_vec() };

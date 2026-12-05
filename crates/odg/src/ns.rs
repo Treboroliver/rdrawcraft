@@ -2,7 +2,7 @@
 //! prefix to its URI as XML Namespaces 1.0 does (a prefix is bound by the nearest `xmlns:p` on the element or above it, an unprefixed
 //! element by the nearest `xmlns`, and an unprefixed attribute is in no namespace).
 //!
-//! The container's tree keeps names as written and resolves nothing (`diacraft_container::xml`). ODF names are matched by namespace and not
+//! The container's tree keeps names as written and resolves nothing (`rdrawcraft_container::xml`). ODF names are matched by namespace and not
 //! by prefix (a producer may bind any prefix), so the manifest and the macro scan resolve them here.
 //!
 //! **What it costs**: one visit for each element, and for each attribute one look in a map, so a tree that declares many prefixes on one
@@ -11,7 +11,7 @@
 
 use std::collections::HashMap;
 
-use diacraft_container::xml::{El, Node};
+use rdrawcraft_container::xml::{El, Node};
 
 /// The manifest's namespace (ODF 1.4 Part 2, the manifest schema).
 pub(crate) const MANIFEST: &str = "urn:oasis:names:tc:opendocument:xmlns:manifest:1.0";

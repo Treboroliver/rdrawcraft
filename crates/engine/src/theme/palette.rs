@@ -20,8 +20,8 @@
 //! a `Dark` form. Background is no column, though a command may still name it (`theme:background`). Each swatch is **worked out by the evaluator**, on a copy of the
 //! drawing with the formula in a scratch cell of the page, so a swatch shows the colour the cell will hold: what the palette shows and what a pick writes cannot differ.
 
-use diacraft_calc::{Budget, CellAddress, EvalCtx, EvalOptions, Evaluator, OperandMode, Value as Calc};
-use diacraft_doc::{Cell, CellAddr, CellEdit, CellWrite, Document, SheetRef, WriteOrigin};
+use rdrawcraft_calc::{Budget, CellAddress, EvalCtx, EvalOptions, Evaluator, OperandMode, Value as Calc};
+use rdrawcraft_doc::{Cell, CellAddr, CellEdit, CellWrite, Document, SheetRef, WriteOrigin};
 
 use super::apply::selection_of;
 use crate::draw::Problem;

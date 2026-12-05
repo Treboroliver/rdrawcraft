@@ -10,9 +10,9 @@
 //! which is under the 120 seconds nextest allows a test. A case that passes it ends the sweep (its thread
 //! cannot be stopped and would go on using the machine), and so does a run of an unmutated seed that does not end in the eighty seconds it is given: the report is failed at once. The work a reader does is held to its own counted budgets, as before: the sweeps run each reader with its limits as they ship.
 //!
-//! **Environment.** `DIACRAFT_DOOR_CASES=n` makes n cases for each format (the default is a few hundred); `DIACRAFT_DOOR_SEED=n` changes the stream, to look further than the
-//! committed sweep does; `DIACRAFT_DOOR_BIG=1` adds the heavy sizes (nests of 100,000 levels, chains of 20,000 items, floods of 60,000 attributes, bombs of 16 MiB) to the ones a sweep picks from; `DIACRAFT_DOOR_CASE=i` runs case `i` alone (with `DIACRAFT_DOOR_DUMP` its file is kept whatever happens to it, and a step it was refused is given in full; to replay a failure that a sweep named); `DIACRAFT_DOOR_BUDGET=secs` gives each case that many seconds (to let a case that was called a hang run to its end); `DIACRAFT_DOOR_DUMP=name` writes each distinct failure's file and a
-//! note to `$TMPDIR/diacraft-door/name` (with `1` for the folder itself; never under `/tmp`, which is memory on some machines).
+//! **Environment.** `RDRAWCRAFT_DOOR_CASES=n` makes n cases for each format (the default is a few hundred); `RDRAWCRAFT_DOOR_SEED=n` changes the stream, to look further than the
+//! committed sweep does; `RDRAWCRAFT_DOOR_BIG=1` adds the heavy sizes (nests of 100,000 levels, chains of 20,000 items, floods of 60,000 attributes, bombs of 16 MiB) to the ones a sweep picks from; `RDRAWCRAFT_DOOR_CASE=i` runs case `i` alone (with `RDRAWCRAFT_DOOR_DUMP` its file is kept whatever happens to it, and a step it was refused is given in full; to replay a failure that a sweep named); `RDRAWCRAFT_DOOR_BUDGET=secs` gives each case that many seconds (to let a case that was called a hang run to its end); `RDRAWCRAFT_DOOR_DUMP=name` writes each distinct failure's file and a
+//! note to `$TMPDIR/rdrawcraft-door/name` (with `1` for the folder itself; never under `/tmp`, which is memory on some machines).
 
 // `assert_clean` fails the test with the failures' words, as an assertion does; the shipped-code ban on panicking (AGENTS.md, Never crash) is for code that runs for users.
 #![allow(clippy::panic)]
@@ -39,7 +39,7 @@ const BUDGET_CEILING: Duration = Duration::from_secs(80);
 const BUDGET_FACTOR: u32 = 200;
 /// The size of a mutant that the yardstick stands for: a seed is a few kilobytes, and the time of a case is mostly what it costs to open, draw and save at all.
 const BUDGET_UNIT: usize = 64 << 10;
-/// The stream a sweep uses unless `DIACRAFT_DOOR_SEED` says another.
+/// The stream a sweep uses unless `RDRAWCRAFT_DOOR_SEED` says another.
 const DEFAULT_SEED: u64 = 0x00D0_0DCA_FE26_1126;
 
 /// What a mutant is put through: the file's bytes, the extension the file would have, and the number of the case.
@@ -58,10 +58,10 @@ pub struct Config {
     pub cases: usize,
     pub seed: u64,
     pub only: Option<usize>,
-    /// The heavy sizes as well (`DIACRAFT_DOOR_BIG=1`): nests, chains, floods, copies and bombs of the sizes that take seconds to read in a sound reader.
+    /// The heavy sizes as well (`RDRAWCRAFT_DOOR_BIG=1`): nests, chains, floods, copies and bombs of the sizes that take seconds to read in a sound reader.
     pub big: bool,
     pub dump: Option<PathBuf>,
-    /// A budget for a case in seconds in place of the one the machine's speed gives (`DIACRAFT_DOOR_BUDGET`): to let a case that was called a hang run to its end, with its times.
+    /// A budget for a case in seconds in place of the one the machine's speed gives (`RDRAWCRAFT_DOOR_BUDGET`): to let a case that was called a hang run to its end, with its times.
     pub budget_secs: Option<u64>,
 }
 
@@ -69,17 +69,17 @@ fn env_number(name: &str) -> Option<u64> {
     std::env::var(name).ok()?.trim().parse().ok()
 }
 
-/// The folder a dump goes to: `$TMPDIR/diacraft-door[/name]`, where `name` is plain letters, digits, dots, dashes and underscores. `None` when the machine's temporary files are `/tmp`.
+/// The folder a dump goes to: `$TMPDIR/rdrawcraft-door[/name]`, where `name` is plain letters, digits, dots, dashes and underscores. `None` when the machine's temporary files are `/tmp`.
 fn dump_folder(asked: &str) -> Option<PathBuf> {
     let base = std::env::var_os("TMPDIR").map(PathBuf::from)?;
     if base.starts_with("/tmp") {
-        eprintln!("DIACRAFT_DOOR_DUMP: TMPDIR is under /tmp, which is memory on some machines: set TMPDIR to a folder on a disk");
+        eprintln!("RDRAWCRAFT_DOOR_DUMP: TMPDIR is under /tmp, which is memory on some machines: set TMPDIR to a folder on a disk");
         return None;
     }
-    let mut folder = base.join("diacraft-door");
+    let mut folder = base.join("rdrawcraft-door");
     if asked != "1" {
         if asked.is_empty() || asked.starts_with('.') || !asked.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_')) {
-            eprintln!("DIACRAFT_DOOR_DUMP: `{asked}` is no folder name (letters, digits, dots, dashes and underscores)");
+            eprintln!("RDRAWCRAFT_DOOR_DUMP: `{asked}` is no folder name (letters, digits, dots, dashes and underscores)");
             return None;
         }
         folder = folder.join(asked);
@@ -87,21 +87,21 @@ fn dump_folder(asked: &str) -> Option<PathBuf> {
     Some(folder)
 }
 
-/// The folder a dump goes to when `DIACRAFT_DOOR_DUMP` asks for one.
+/// The folder a dump goes to when `RDRAWCRAFT_DOOR_DUMP` asks for one.
 pub fn dump_folder_from_env() -> Option<PathBuf> {
-    std::env::var("DIACRAFT_DOOR_DUMP").ok().and_then(|asked| dump_folder(&asked))
+    std::env::var("RDRAWCRAFT_DOOR_DUMP").ok().and_then(|asked| dump_folder(&asked))
 }
 
 impl Config {
     /// The sweep the environment asks for, with `default_cases` cases for each format when it says nothing.
     pub fn from_env(default_cases: usize) -> Config {
         Config {
-            cases: env_number("DIACRAFT_DOOR_CASES").and_then(|n| usize::try_from(n).ok()).unwrap_or(default_cases),
-            seed: env_number("DIACRAFT_DOOR_SEED").unwrap_or(DEFAULT_SEED),
-            only: env_number("DIACRAFT_DOOR_CASE").and_then(|n| usize::try_from(n).ok()),
-            big: env_number("DIACRAFT_DOOR_BIG").is_some_and(|n| n != 0),
+            cases: env_number("RDRAWCRAFT_DOOR_CASES").and_then(|n| usize::try_from(n).ok()).unwrap_or(default_cases),
+            seed: env_number("RDRAWCRAFT_DOOR_SEED").unwrap_or(DEFAULT_SEED),
+            only: env_number("RDRAWCRAFT_DOOR_CASE").and_then(|n| usize::try_from(n).ok()),
+            big: env_number("RDRAWCRAFT_DOOR_BIG").is_some_and(|n| n != 0),
             dump: dump_folder_from_env(),
-            budget_secs: env_number("DIACRAFT_DOOR_BUDGET"),
+            budget_secs: env_number("RDRAWCRAFT_DOOR_BUDGET"),
         }
     }
 }
@@ -218,7 +218,7 @@ impl Report {
         for (key, all) in &distinct {
             let Some(first) = all.first() else { continue };
             text.push_str(&format!(
-                "- {} x {key}\n    first: case {} (seed `{}`, class {}): {}\n    what was done: {}\n    replay: DIACRAFT_DOOR_CASE={} DIACRAFT_DOOR_SEED={} (and DIACRAFT_DOOR_DUMP=1 to keep the file)\n",
+                "- {} x {key}\n    first: case {} (seed `{}`, class {}): {}\n    what was done: {}\n    replay: RDRAWCRAFT_DOOR_CASE={} RDRAWCRAFT_DOOR_SEED={} (and RDRAWCRAFT_DOOR_DUMP=1 to keep the file)\n",
                 all.len(),
                 first.case,
                 first.seed,
@@ -289,7 +289,7 @@ fn run_one(pipeline: &Pipeline, extension: &str, bytes: Vec<u8>, case: usize, bu
     let spawned = std::thread::Builder::new().name(format!("door-case-{case}")).stack_size(CASE_STACK).spawn(move || {
         let result = catch_unwind(AssertUnwindSafe(|| pipeline(&bytes, &extension, case)));
         // The receiver is gone only after a timeout, which has ended the sweep already.
-        let _ = tx.send(result.map_err(|payload| diacraft_engine::guard::panic_message(payload.as_ref())));
+        let _ = tx.send(result.map_err(|payload| rdrawcraft_engine::guard::panic_message(payload.as_ref())));
     });
     if let Err(e) = spawned {
         return Err(Trouble::Panic(format!("the sweep could not start a thread: {e}")));
@@ -363,7 +363,7 @@ fn dump(config: &Config, name: &str, failure: &Failure, dumped: &mut std::collec
     }
     let stem = format!("{name}-case{}-{}", failure.case, failure.class.name());
     let note = format!(
-        "format: {name}\ncase: {}\nseed: {}\nstream: {}\nclass: {}\nwhat was done: {}\nwhat happened: {}\nreplay: DIACRAFT_DOOR_CASE={} DIACRAFT_DOOR_SEED={}\n",
+        "format: {name}\ncase: {}\nseed: {}\nstream: {}\nclass: {}\nwhat was done: {}\nwhat happened: {}\nreplay: RDRAWCRAFT_DOOR_CASE={} RDRAWCRAFT_DOOR_SEED={}\n",
         failure.case,
         failure.seed,
         config.seed,
@@ -377,8 +377,8 @@ fn dump(config: &Config, name: &str, failure: &Failure, dumped: &mut std::collec
         .and_then(|()| std::fs::write(folder.join(format!("{stem}.bin")), &failure.bytes))
         .and_then(|()| std::fs::write(folder.join(format!("{stem}.txt")), note));
     match written {
-        Ok(()) => eprintln!("DIACRAFT_DOOR_DUMP: wrote {}", folder.join(&stem).display()),
-        Err(e) => eprintln!("DIACRAFT_DOOR_DUMP: could not write {}: {e}", folder.display()),
+        Ok(()) => eprintln!("RDRAWCRAFT_DOOR_DUMP: wrote {}", folder.join(&stem).display()),
+        Err(e) => eprintln!("RDRAWCRAFT_DOOR_DUMP: could not write {}: {e}", folder.display()),
     }
 }
 
@@ -699,7 +699,7 @@ mod tests {
     fn dump_folders_are_under_the_temporary_folder_and_named_with_plain_characters() {
         assert!(dump_folder("../x").is_none() && dump_folder(".hidden").is_none() && dump_folder("a/b").is_none() && dump_folder("").is_none());
         if let Some(folder) = dump_folder("name-1.2_x") {
-            assert!(folder.ends_with("diacraft-door/name-1.2_x") && !folder.starts_with("/tmp"));
+            assert!(folder.ends_with("rdrawcraft-door/name-1.2_x") && !folder.starts_with("/tmp"));
         }
     }
 }

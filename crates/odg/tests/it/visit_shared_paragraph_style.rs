@@ -1,4 +1,4 @@
-//! GATEDE7D-HELD-PSTYLE, a regression of the guard for held paragraph face names: two paragraphs of one automatic paragraph style come back from a visit through `.diacraft` each
+//! GATEDE7D-HELD-PSTYLE, a regression of the guard for held paragraph face names: two paragraphs of one automatic paragraph style come back from a visit through `.rdrawcraft` each
 //! with a paragraph style that carries the text properties the file's style stated (`style:font-name`, `fo:font-size`), **whether the paragraph's text is in a span or bare**. The text properties
 //! of a paragraph style are the style's, and a paragraph that names it is drawn with them: a paragraph whose style lost them is drawn in the default style's face and size.
 //!
@@ -7,8 +7,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::FaceName;
-use diacraft_odg::{Limits, WriteOptions, read, write_with};
+use rdrawcraft_doc::FaceName;
+use rdrawcraft_odg::{Limits, WriteOptions, read, write_with};
 
 use crate::drawing::Drawing;
 use crate::flat::Flat;

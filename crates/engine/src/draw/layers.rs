@@ -40,7 +40,7 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellAddr, CellEdit, CellName, Document, EffectiveRow, FormulaSlot, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE, Owner, Resolver, RowKey,
     SectionKey, Shape, ShapeList, ShapeRef, SheetRef, Value,
 };
@@ -1132,8 +1132,8 @@ mod tests {
         let p = page_mut(&mut doc, page).unwrap();
         for id in 1..=n {
             let mut shape = Shape::new(id);
-            let mut sheet = diacraft_doc::Sheet::default();
-            sheet.cells.insert(CellName::new("LayerMember"), diacraft_doc::Cell::constant(Value::from_text("0;1")));
+            let mut sheet = rdrawcraft_doc::Sheet::default();
+            sheet.cells.insert(CellName::new("LayerMember"), rdrawcraft_doc::Cell::constant(Value::from_text("0;1")));
             shape.sheet = Arc::new(sheet);
             p.shapes.push(Arc::new(shape));
         }
@@ -1150,7 +1150,7 @@ mod tests {
 
     #[test]
     fn requested_layer_lists_share_the_byte_budget_in_assign_to_layer() {
-        use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+        use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
         let page = PageBuilder::new()
             .shape(ShapeBuilder::new(1).cell("LayerMember", "0;1"))
@@ -1243,8 +1243,8 @@ mod tests {
         let p = page_mut(&mut doc, page).unwrap();
         for id in 1..=76_000u32 {
             let mut shape = Shape::new(id);
-            let mut sheet = diacraft_doc::Sheet::default();
-            sheet.cells.insert(CellName::new("LayerMember"), diacraft_doc::Cell::constant(value.clone()));
+            let mut sheet = rdrawcraft_doc::Sheet::default();
+            sheet.cells.insert(CellName::new("LayerMember"), rdrawcraft_doc::Cell::constant(value.clone()));
             shape.sheet = Arc::new(sheet);
             p.shapes.push(Arc::new(shape));
         }
@@ -1270,17 +1270,17 @@ mod tests {
         {
             let p = page_mut(&mut doc, page).unwrap();
             let sheet = Arc::make_mut(&mut p.sheet);
-            let mut section = diacraft_doc::Section::new("Layer", None);
+            let mut section = rdrawcraft_doc::Section::new("Layer", None);
             for k in 0..10_000u32 {
-                let mut row = diacraft_doc::Row { ix: Some(k), ..diacraft_doc::Row::default() };
-                row.cells.insert(CellName::new("Name"), diacraft_doc::Cell::constant(Value::from_text(&format!("L{k}"))));
+                let mut row = rdrawcraft_doc::Row { ix: Some(k), ..rdrawcraft_doc::Row::default() };
+                row.cells.insert(CellName::new("Name"), rdrawcraft_doc::Cell::constant(Value::from_text(&format!("L{k}"))));
                 section.rows.push(Arc::new(row));
             }
             sheet.sections.push(Arc::new(section));
             for id in 1..=76_000u32 {
                 let mut shape = Shape::new(id);
-                let mut cells = diacraft_doc::Sheet::default();
-                cells.cells.insert(CellName::new("LayerMember"), diacraft_doc::Cell::constant(Value::from_text("0;5000")));
+                let mut cells = rdrawcraft_doc::Sheet::default();
+                cells.cells.insert(CellName::new("LayerMember"), rdrawcraft_doc::Cell::constant(Value::from_text("0;5000")));
                 shape.sheet = Arc::new(cells);
                 p.shapes.push(Arc::new(shape));
             }
@@ -1314,8 +1314,8 @@ mod tests {
             let value = Value::from_text("1;3;5;1000;2001;2002;3000;4000;4001;4095");
             for id in 1..=shapes {
                 let mut shape = Shape::new(id);
-                let mut cells = diacraft_doc::Sheet::default();
-                cells.cells.insert(CellName::new("LayerMember"), diacraft_doc::Cell::constant(value.clone()));
+                let mut cells = rdrawcraft_doc::Sheet::default();
+                cells.cells.insert(CellName::new("LayerMember"), rdrawcraft_doc::Cell::constant(value.clone()));
                 shape.sheet = Arc::new(cells);
                 p.shapes.push(Arc::new(shape));
             }

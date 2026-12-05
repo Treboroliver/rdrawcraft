@@ -1,11 +1,11 @@
 //! Which elements are the sheet's own: the vocabulary says which namespaces are read, and an element of any other is kept and never read as a
 //! cell, a section or a row, whatever its local name.
 
-use diacraft_sheetxml::{Scope, UNBOUND};
+use rdrawcraft_sheetxml::{Scope, UNBOUND};
 
 use super::{BIG, EXT, Ext, MAIN, Main, parse, read_in, read_with};
 
-fn keys(sheet: &diacraft_doc::Sheet) -> Vec<&str> {
+fn keys(sheet: &rdrawcraft_doc::Sheet) -> Vec<&str> {
     sheet.cells.keys().map(|k| k.as_str()).collect()
 }
 

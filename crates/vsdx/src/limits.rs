@@ -1,6 +1,6 @@
 //! What the reader accepts. [`Limits`] holds `opc`'s limits for the container and the XML, and the caps of this crate for what it builds.
 //!
-//! **Two kinds of cap, kept apart.** The document model's own (`diacraft_doc::MAX_PAGES`, `MAX_STYLES`, `MAX_MASTERS`,
+//! **Two kinds of cap, kept apart.** The document model's own (`rdrawcraft_doc::MAX_PAGES`, `MAX_STYLES`, `MAX_MASTERS`,
 //! `MAX_SHAPES_PER_PAGE`, `MAX_SHAPE_DEPTH`, and the limits of a sheet) are, and **a field here can only lower them**:
 //! the model is the ceiling, so a document this reader builds always passes `Document::check_limits`. The rest are this crate's, labelled
 //! choices that no spec states, and the report of every file carries the real maxima so that the sample-file run can confirm or move each one
@@ -9,13 +9,13 @@
 //! Every cap is checked **before** what it counts is stored: a page, style or master is counted before it is built, a shape before its
 //! sheet is read, a cell before it is put in its sheet. A file past one is refused (`VsdxError::Limit`); nothing is truncated.
 
-use diacraft_doc::{MAX_MASTERS, MAX_PAGES, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE, MAX_STYLES};
+use rdrawcraft_doc::{MAX_MASTERS, MAX_PAGES, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE, MAX_STYLES};
 
 // # The most a file can cost
 //
 // **One budget holds everything a read holds at once** ([`MAX_MEMORY`], 2.6 GB). The file the caller holds, the package inflated (at
 // most 1 GiB), the XML tree of each part while it is read, the model built from the trees and the pictures copied into it are charged to it, **each by the
-// real bytes it holds and before it is made** (`cost.rs`, and `diacraft_sheetxml::price` for the cells, rows, sections and kept markup of a sheet): a read that would pass
+// real bytes it holds and before it is made** (`cost.rs`, and `rdrawcraft_sheetxml::price` for the cells, rows, sections and kept markup of a sheet): a read that would pass
 // it is refused whole, in words, as `too_much_memory` ([`crate::LimitKind::Memory`]) where it is counted. What is left of it when the file, the package and the 64
 // MiB a growing list needs beside itself ([`crate::cost::GROWTH_BYTES`]) are counted is the **pool** the trees and the model are charged to. **A parse is bounded before its tree is
 // made**: by the items the pool can hold at the dearest a tree can be (368 bytes an item, which `unheld.rs` holds every kind of tree to: a chain of nested
@@ -25,7 +25,7 @@ use diacraft_doc::{MAX_MASTERS, MAX_PAGES, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE,
 // `unheld::tree_bytes`) and is held in the pool while its part is read and given back with it. The model is priced from the sizes of its types and the allocator's rounding, a map
 // of cells at its worst, with a margin of an eighth; a picture is charged its bytes as they are, and one the pool cannot hold is left out and counted (`media_over_budget`), as one past
 // [`MAX_MEDIA_BYTES`] is. **Each read is given its share of the process's budget** (the process's, not a session's): the engine reads a file with [`MAX_MEMORY`] less what the process
-// holds (`diacraft_engine::memory`: a `Hold` for the file and the model of each open drawing and for the model of each open stencil, in whatever session, and for a model a caller
+// holds (`rdrawcraft_engine::memory`: a `Hold` for the file and the model of each open drawing and for the model of each open stencil, in whatever session, and for a model a caller
 // keeps beside a session), and a refusal says what is held; a drawing of 80,000 shapes held and a second file read, by the same session or by the window's reading thread or its
 // `Scratch` session, was a process of 3.3 GB and aborted under the limit (`crates/engine/tests/it/vsdx_memory.rs`, `file_open` of the window, `roundtrip` of the command line). What a
 // drawing has grown by since it was read is not counted, and the `.odg` reader takes no memory limit, so it is not given what is left.
@@ -73,7 +73,7 @@ use diacraft_doc::{MAX_MASTERS, MAX_PAGES, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE,
 // counts, each at a count one more than a power of two, and holds the charge of the units and of the whole file to the bytes the model keeps and 24 for each allocation it is in.
 // The prices were glibc's chunk to the byte (glibc's own count of the bytes in use, read beside it, gave the same figures), which is 16 bytes an allocation under that, and eight
 // kinds of small strings fell short (a connect 234 charged against 240, a kept element of an attribute and a child 558 against 616, a face 377 against 432, whose attributes were
-// priced as a list made whole where they are pushed into): a string and a buffer are priced at the law's figure now (`diacraft_sheetxml::price::block`), and every kind is charged
+// priced as a list made whole where they are pushed into): a string and a buffer are priced at the law's figure now (`rdrawcraft_sheetxml::price::block`), and every kind is charged
 // 1.09 to 4.5 times what it needs, and 1.20 times glibc's own count at the least. The figures of the tables above were measured before; the shapes of a diagram below were read
 // again.
 //
@@ -156,11 +156,11 @@ pub const MAX_THEMES: usize = 256;
 pub const MAX_THEME_BYTES: u64 = 4 * 1024 * 1024;
 
 /// Bytes of a property part (`docProps/core.xml`, `app.xml`) or of the solutions index that are read. A larger part is left unread
-/// and reported, not truncated. Labelled choice: real ones are under a few kilobytes. **The DiaCraft solution part has a cap of its own**,
+/// and reported, not truncated. Labelled choice: real ones are under a few kilobytes. **The RDrawCraft solution part has a cap of its own**,
 /// [`MAX_SOLUTION_PART_BYTES`], since it carries the data of the other format.
 pub const MAX_SMALL_PART_BYTES: u64 = 4 * 1024 * 1024;
 
-/// Bytes of the DiaCraft solution part that are read: 64 MiB, the same as the `.odg` document file's. The part carries DiaCraft's own settings **and the items of the other format's
+/// Bytes of the RDrawCraft solution part that are read: 64 MiB, the same as the `.odg` document file's. The part carries RDrawCraft's own settings **and the items of the other format's
 /// data** (one for the document, each page, master, style and shape that holds some: `carry.rs`), which grow with the drawing; a part larger than this is left unread and reported, not
 /// truncated, and a save that would write a larger one is refused in words (the data is never cut). The bytes of what rides, an `.odg`'s macro project or objects, are not in the
 /// part: they go in parts of their own, each held to the package's per-part cap. Labelled choice (the native format's design, 5.2).
@@ -169,7 +169,7 @@ pub const MAX_SOLUTION_PART_BYTES: u64 = 64 * 1024 * 1024;
 /// Steps the judge of the carrier's items may take in one read: a step is a node, cell, row or section hashed to stamp an object, a shape looked at to place an item, or a sheet's cell copied
 /// where an item puts data on a shared sheet (`carry/read.rs`). **The model a file can make is bounded by the caps above, but the work a crafted list of items makes of it is not**: an item for
 /// each of a million shapes of a page, or the same page named by a thousand pages, each costs a walk of what it names. A read that passes this leaves the items it has not judged out, and says so
-/// (`diacraft_items_not_read`). 48 million: four times the items a read may keep ([`MAX_ITEMS`]), which is what a drawing at the cap and an item for each of its parts cost, a few seconds.
+/// (`rdrawcraft_items_not_read`). 48 million: four times the items a read may keep ([`MAX_ITEMS`]), which is what a drawing at the cap and an item for each of its parts cost, a few seconds.
 /// Labelled choice.
 pub const MAX_CARRY_STEPS: u64 = 4 * MAX_ITEMS as u64;
 
@@ -197,7 +197,7 @@ pub const WEB_MAX_MEMORY: u64 = 1 << 30;
 #[derive(Debug, Clone)]
 pub struct Limits {
     /// The container and the XML: `opc`'s own, applied to every part this reader parses too (`opc::xml::parse_with` takes `opc.xml`).
-    pub opc: diacraft_opc::Limits,
+    pub opc: rdrawcraft_opc::Limits,
     /// [`MAX_FORMULA_NODES`].
     pub max_formula_nodes: usize,
     /// [`MAX_CELLS`].
@@ -236,14 +236,14 @@ pub struct Limits {
     pub max_memory: u64,
     /// **The threads a read may use**, its own counted: 1, the default, is the single-threaded read and makes no thread. More inflates the package on threads and parses the parts of the
     /// pages and the masters ahead of the read's turn for them, on threads, with their trees held in the memory the budget has left and no more; **the document, the report and every refusal
-    /// are the ones the single-threaded read gives, at any count** (`ahead.rs`). The caller chooses it (`diacraft_container::par::default_threads` is the app's default).
+    /// are the ones the single-threaded read gives, at any count** (`ahead.rs`). The caller chooses it (`rdrawcraft_container::par::default_threads` is the app's default).
     pub threads: usize,
 }
 
 impl Default for Limits {
     fn default() -> Self {
         Limits {
-            opc: diacraft_opc::Limits::default(),
+            opc: rdrawcraft_opc::Limits::default(),
             max_formula_nodes: MAX_FORMULA_NODES,
             max_cells: MAX_CELLS,
             max_shapes: MAX_SHAPES,
@@ -290,8 +290,8 @@ impl Caps {
         }
     }
 
-    /// The budgets the sheet codec takes: the cells, the items and the formula nodes of the document (`diacraft-sheetxml` charges them).
-    pub(crate) fn sheets(limits: &Limits) -> diacraft_sheetxml::Caps {
-        diacraft_sheetxml::Caps { cells: limits.max_cells, items: limits.max_items, formula_nodes: limits.max_formula_nodes }
+    /// The budgets the sheet codec takes: the cells, the items and the formula nodes of the document (`rdrawcraft-sheetxml` charges them).
+    pub(crate) fn sheets(limits: &Limits) -> rdrawcraft_sheetxml::Caps {
+        rdrawcraft_sheetxml::Caps { cells: limits.max_cells, items: limits.max_items, formula_nodes: limits.max_formula_nodes }
     }
 }

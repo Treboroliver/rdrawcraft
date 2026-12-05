@@ -1,9 +1,9 @@
 //! Hostile sheets: every cap is checked before what it counts is stored, a refusal names its cap by a class word, and what costs a file much
 //! costs the budgets much. Trees are built in code: a file that is past a cap of the model would be past the XML limits first.
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{MAX_CELLS_PER_CONTAINER, MAX_NAME_BYTES, MAX_ROWS_PER_SECTION, MAX_SECTIONS_PER_SHEET};
-use diacraft_sheetxml::{Caps, LimitError, LimitKind};
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{MAX_CELLS_PER_CONTAINER, MAX_NAME_BYTES, MAX_ROWS_PER_SECTION, MAX_SECTIONS_PER_SHEET};
+use rdrawcraft_sheetxml::{Caps, LimitError, LimitKind};
 
 use super::{BIG, Main, read, read_el, read_with};
 
@@ -110,7 +110,7 @@ fn the_class_words_and_the_wording_of_every_cap_are_fixed() {
 
 #[test]
 fn a_cell_paid_for_again_takes_nothing_when_the_budget_cannot_pay_for_all_of_it() {
-    let mut reader = diacraft_sheetxml::SheetReader::new(Caps { cells: 10, ..BIG });
+    let mut reader = rdrawcraft_sheetxml::SheetReader::new(Caps { cells: 10, ..BIG });
     reader.charge_cells_again(6).unwrap();
     assert_eq!((reader.cells_left(), reader.stats().cells), (4, 6));
     let e = reader.charge_cells_again(5).unwrap_err();

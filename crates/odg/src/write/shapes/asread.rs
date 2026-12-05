@@ -19,7 +19,7 @@
 
 use std::collections::HashSet;
 
-use diacraft_doc::{Document, Held, HeldGroup, RawAttrs, RawElement, RawNode, Shape, Sheet};
+use rdrawcraft_doc::{Document, Held, HeldGroup, RawAttrs, RawElement, RawNode, Shape, Sheet};
 
 use super::{Editor, Element, Kind, NewShape, NewWrote, TierCtx, WriteError, native, rebuilt_connection, refuse, static_name, turn_and_flips};
 use crate::read::names::Ns;
@@ -265,7 +265,7 @@ pub(crate) fn held_graphic_names(doc: &Document, work: &mut crate::write::WriteW
     let mut names: HashSet<String> = HashSet::new();
     let mut out: Vec<(Fam, String)> = Vec::new();
     for page in doc.pages.iter() {
-        let mut stack: Vec<&diacraft_doc::Shape> = page.shapes.iter().map(|s| &**s).collect();
+        let mut stack: Vec<&rdrawcraft_doc::Shape> = page.shapes.iter().map(|s| &**s).collect();
         while let Some(shape) = stack.pop() {
             work.charge_steps(1)?;
             if let Some(odf) = shape.ext.get().map(|d| &d.odf) {
@@ -560,7 +560,7 @@ impl Editor<'_, '_> {
             (pfx.fo.as_str(), crate::write::scan::FO_URI),
             (pfx.style.as_str(), crate::write::scan::STYLE_URI),
             (pfx.text.as_str(), crate::write::scan::TEXT_URI),
-            (crate::ext::names::PREFIX, crate::write::scan::DIACRAFT_URI),
+            (crate::ext::names::PREFIX, crate::write::scan::RDRAWCRAFT_URI),
         ];
         match uri {
             // A prefix the writer has for another namespace on this element cannot be declared again.
@@ -1015,7 +1015,7 @@ impl Editor<'_, '_> {
             outline: None,
             format: self.format_written(diff, n, &plain, text_native),
             picture_bytes: None,
-            expected: diacraft_doc::ShapeType::Shape,
+            expected: rdrawcraft_doc::ShapeType::Shape,
         };
         let (tier2, dia) = self.extension_of(n, &native, tc)?;
         let graphic = self.graphic_style((Some(read), &n.shape), ops, &dia, parent.as_deref())?;
@@ -1115,7 +1115,7 @@ impl Editor<'_, '_> {
 
 /// What reading a shape's held values walks and clones, in steps (see [`Editor::as_read_kind`]): the units, and for each held value one, its attributes, its kept nodes and the attributes and the
 /// children of each element it keeps.
-fn walked(odf: &diacraft_doc::OdfShape) -> usize {
+fn walked(odf: &rdrawcraft_doc::OdfShape) -> usize {
     let mut steps = 1usize.saturating_add(odf.units.len());
     for h in &odf.held {
         steps = steps.saturating_add(1).saturating_add(h.attrs.len()).saturating_add(h.kept.len());
@@ -1141,7 +1141,7 @@ pub(crate) fn entry_name_ok(name: &str) -> bool {
         && name.split('/').all(|segment| !segment.is_empty() && segment != "." && segment != "..")
         && !matches!(name, "mimetype" | "content.xml" | "styles.xml" | "meta.xml" | "settings.xml")
         && !name.starts_with("META-INF/")
-        && !name.starts_with("DiaCraft/")
+        && !name.starts_with("RDrawCraft/")
 }
 
 /// The attributes the `draw:image` of a picture of a file had (its link type, its MIME type), as written, for the element written back: those under the `xlink` prefix as they are (the

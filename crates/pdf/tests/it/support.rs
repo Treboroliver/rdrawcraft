@@ -1,10 +1,10 @@
 //! Building documents for the PDF tests, and exporting and reading back.
 
-use diacraft_doc::{Document, RowKey};
-use diacraft_pdf::{PdfOptions, export_page};
-use diacraft_render::Renderer;
-use diacraft_render::export::Exported;
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Document, RowKey};
+use rdrawcraft_pdf::{PdfOptions, export_page};
+use rdrawcraft_render::Renderer;
+use rdrawcraft_render::export::Exported;
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
 use crate::readback::{Seen, read};
 

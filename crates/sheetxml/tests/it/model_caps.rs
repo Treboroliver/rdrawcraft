@@ -3,12 +3,12 @@
 //! file the codec writes is never one it refuses to read, and a file it reads never holds more than the model allows.
 use std::sync::Arc;
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{
     Cell, CellName, ColorEntry, Document, MAX_CELLS_PER_CONTAINER, MAX_COLOR_ENTRIES, MAX_MASTERS, MAX_NAME_BYTES, MAX_PAGES, MAX_ROWS_PER_SECTION,
     MAX_SECTIONS_PER_SHEET, MAX_SHAPES_PER_PAGE, MAX_STYLES, Master, Page, Row, Section, Shape, ShapeList, Sheet, Style,
 };
-use diacraft_sheetxml::model::{BlobSink, Budget, CodecError, MemBlobs, URN, decode, decode_page, decode_sheet, encode, encode_sheet, part_lists};
+use rdrawcraft_sheetxml::model::{BlobSink, Budget, CodecError, MemBlobs, URN, decode, decode_page, decode_sheet, encode, encode_sheet, part_lists};
 
 const HUGE: u64 = 1 << 40;
 
@@ -17,7 +17,7 @@ fn budget() -> Budget {
 }
 
 fn el(local: &str, attrs: &[(&str, &str)], children: Vec<Node>) -> El {
-    El { name: format!("diacraft:{local}"), attrs: attrs.iter().map(|(k, v)| ((*k).to_owned(), (*v).to_owned())).collect(), children }
+    El { name: format!("rdrawcraft:{local}"), attrs: attrs.iter().map(|(k, v)| ((*k).to_owned(), (*v).to_owned())).collect(), children }
 }
 
 fn root(local: &str, attrs: &[(&str, &str)], children: Vec<Node>) -> El {
@@ -52,7 +52,7 @@ fn run(p: &Probe) {
     }
 }
 
-fn many_cells(n: usize) -> diacraft_doc::Cells {
+fn many_cells(n: usize) -> rdrawcraft_doc::Cells {
     (0..n).map(|i| (CellName::new(&format!("C{i}")), Cell::default())).collect()
 }
 
@@ -187,7 +187,7 @@ fn the_cap_on_colours_and_on_styles_stops_the_read_at_the_entry_that_passes_it()
 
 #[test]
 fn the_cap_on_parts_stops_the_read_at_the_part_that_passes_it() {
-    use diacraft_doc::{Format, MAX_PARTS, Part, PartRole, RawAttrs};
+    use rdrawcraft_doc::{Format, MAX_PARTS, Part, PartRole, RawAttrs};
     // One honest part, written by the codec, and the document part with that element cloned.
     let mut d = Document::empty();
     d.parts.push(Arc::new(Part {
@@ -297,7 +297,7 @@ fn masters_and_styles_of_a_document() {
 
 #[test]
 fn blobs_of_a_package() {
-    let max = diacraft_container::limits::MAX_PARTS;
+    let max = rdrawcraft_container::limits::MAX_PARTS;
     run(&Probe {
         what: "blobs",
         max,

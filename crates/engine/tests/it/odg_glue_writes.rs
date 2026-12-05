@@ -1,5 +1,5 @@
 //! What the `.odg` writer writes of glue points and transforms, against what LibreOffice 26.8.2.2 draws of the file (a black box: hand-written flat drawings
-//! and DiaCraft's own saves converted to SVG with its own profile; the reader's rules are in the odg crate's `read_glue_points.rs`).
+//! and RDrawCraft's own saves converted to SVG with its own profile; the reader's rules are in the odg crate's `read_glue_points.rs`).
 //!
 //! - **A new shape whose connection points are not the four side middles** (a right triangle: a corner, the middle of the left side, the middle of the bottom and the middle
 //!   of the slope) has them written as its geometry's own glue points (`draw:glue-points`), its style says its rows start at 0 with the first of them
@@ -7,8 +7,8 @@
 //!   shape (on main the writer wrote none and named a standard point: 24 of 32 connectors ended 0.75 inch from the session's ends).
 //! - **A move of a shape whose transform's translation has no unit** (hundredths of a millimetre, as LibreOffice reads it) writes the translation in the same form.
 
-use diacraft_doc::{Document, Shape};
-use diacraft_engine::Session;
+use rdrawcraft_doc::{Document, Shape};
+use rdrawcraft_engine::Session;
 use serde_json::json;
 
 use crate::odg_build::{Dir, Drawing, content_of, open_drawing, read_back};
@@ -237,7 +237,7 @@ fn gluef2_a_turn_of_a_file_shape_glued_at_a_point_libreoffice_places_on_its_box_
         let result = s.execute("file.save", &json!({}));
         if refused {
             let msg = match result {
-                Err(diacraft_engine::EngineError::Failed { msg, .. }) => msg,
+                Err(rdrawcraft_engine::EngineError::Failed { msg, .. }) => msg,
                 other => panic!("{what}: the save was not refused: {other:?}"),
             };
             assert!(

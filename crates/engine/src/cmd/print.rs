@@ -6,8 +6,8 @@
 
 use std::path::Path;
 
-use diacraft_pdf::PrintOptions;
-use diacraft_render::Renderer;
+use rdrawcraft_pdf::PrintOptions;
+use rdrawcraft_render::Renderer;
 use serde_json::{Value, json};
 
 use super::file::is_the_open_drawing;

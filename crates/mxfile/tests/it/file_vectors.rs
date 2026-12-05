@@ -3,15 +3,15 @@
 //! "" down, those the file, the pages and the cells answer (the last two parts, and rule by rule). Each test is named
 //! after its vector or its rule.
 
-use diacraft_container::inflate::{self, Limits as InflateLimits};
-use diacraft_container::xml::El;
-use diacraft_container::{Work, XmlLimits};
-use diacraft_mxfile::cells::{Cell, Graph, Link, Role};
-use diacraft_mxfile::decode::{self, Fail, Step};
-use diacraft_mxfile::file::{self, Mxfile, PageSource};
-use diacraft_mxfile::geom::{self, Geometry, Pt, Rect};
-use diacraft_mxfile::{DrawioError, ErrorKind, Form, Limits, ReadWork, Reading, Report, read};
-use diacraft_testkit::mxfile as enc;
+use rdrawcraft_container::inflate::{self, Limits as InflateLimits};
+use rdrawcraft_container::xml::El;
+use rdrawcraft_container::{Work, XmlLimits};
+use rdrawcraft_mxfile::cells::{Cell, Graph, Link, Role};
+use rdrawcraft_mxfile::decode::{self, Fail, Step};
+use rdrawcraft_mxfile::file::{self, Mxfile, PageSource};
+use rdrawcraft_mxfile::geom::{self, Geometry, Pt, Rect};
+use rdrawcraft_mxfile::{DrawioError, ErrorKind, Form, Limits, ReadWork, Reading, Report, read};
+use rdrawcraft_testkit::mxfile as enc;
 
 use crate::{limits, name0};
 
@@ -50,12 +50,12 @@ fn file_with(text: &str) -> Vec<u8> {
 }
 
 /// The refusal reading `bytes` gives.
-fn refused(bytes: &[u8]) -> diacraft_mxfile::DrawioError {
+fn refused(bytes: &[u8]) -> rdrawcraft_mxfile::DrawioError {
     read(bytes, limits()).expect_err("the file is refused")
 }
 
 /// The count and the cases of a warning class in a report.
-fn noted(report: &diacraft_mxfile::Report, class: &str) -> (u64, Vec<String>) {
+fn noted(report: &rdrawcraft_mxfile::Report, class: &str) -> (u64, Vec<String>) {
     report.warnings.get(class).map_or((0, Vec::new()), |n| (n.count, n.cases.clone()))
 }
 
@@ -90,7 +90,7 @@ fn v1_a_compressed_page_decodes_to_one_root_and_one_layer() {
     assert_eq!((cells[0].attr("id"), cells[0].attr("parent")), (Some("0"), None));
     assert_eq!((cells[1].attr("id"), cells[1].attr("parent")), (Some("1"), Some("0")));
     // Fails if the URI step is skipped: the parse would see `%3C`.
-    assert!(diacraft_container::xml::parse_with(V1_URI.as_bytes(), &XmlLimits::default()).is_err());
+    assert!(rdrawcraft_container::xml::parse_with(V1_URI.as_bytes(), &XmlLimits::default()).is_err());
 }
 
 #[test]
@@ -260,7 +260,7 @@ fn v7_a_bomb_stops_at_its_ratio_with_no_page_opened_and_a_page_over_the_cap_is_t
 #[test]
 fn v17_a_doctype_with_an_entity_is_refused_before_anything_is_expanded() {
     let doc = b"<!DOCTYPE mxfile [<!ENTITY a \"aaaa\">]><mxfile><diagram name=\"&a;\"/></mxfile>";
-    assert_eq!(diacraft_mxfile::sniff(doc), Some(diacraft_mxfile::Kind::Document), "the file is claimed, and then refused in words");
+    assert_eq!(rdrawcraft_mxfile::sniff(doc), Some(rdrawcraft_mxfile::Kind::Document), "the file is claimed, and then refused in words");
     let e = refused(doc);
     assert_eq!((e.kind, e.class), (ErrorKind::Refused, "drawio_entity_refused"));
     assert!(e.words.contains("entity"), "{}", e.words);
@@ -400,9 +400,9 @@ fn more_pages_than_the_model_holds_are_refused_at_the_page_that_passes_the_cap()
     assert_eq!((e.kind, e.class), (ErrorKind::TooBig, "drawio_too_complex"));
     assert!(e.words.contains('3'), "{}", e.words);
     // The model's own cap is the default.
-    assert_eq!(Limits::default().max_pages, diacraft_doc::MAX_PAGES);
-    assert_eq!(read(doc(diacraft_doc::MAX_PAGES).as_bytes(), limits()).unwrap().doc.pages.len(), diacraft_doc::MAX_PAGES);
-    assert_eq!(read(doc(diacraft_doc::MAX_PAGES + 1).as_bytes(), limits()).err().map(|e| e.class), Some("drawio_too_complex"));
+    assert_eq!(Limits::default().max_pages, rdrawcraft_doc::MAX_PAGES);
+    assert_eq!(read(doc(rdrawcraft_doc::MAX_PAGES).as_bytes(), limits()).unwrap().doc.pages.len(), rdrawcraft_doc::MAX_PAGES);
+    assert_eq!(read(doc(rdrawcraft_doc::MAX_PAGES + 1).as_bytes(), limits()).err().map(|e| e.class), Some("drawio_too_complex"));
 }
 
 #[test]

@@ -6,8 +6,8 @@
 
 use std::time::{Duration, Instant};
 
-use diacraft_engine::Session;
-use diacraft_testkit::package::{MasterSpec, VsdxBuilder, shape, shape_with};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::{MasterSpec, VsdxBuilder, shape, shape_with};
 use serde_json::{Value, json};
 
 use crate::stencil_open::{CT_STENCIL, Dir, base64, box_cells, ids, open};
@@ -170,7 +170,7 @@ fn a_master_whose_every_shape_needs_a_style_or_colour_rewritten_copies_in_time()
     let target = VsdxBuilder::new()
         .colors(r##"<ColorEntry IX="25" RGB="#112233"/>"##)
         .more_styles(r#"<StyleSheet ID="3" NameU="Mine" LineStyle="0" FillStyle="0" TextStyle="0"><Cell N="LineWeight" V="0.05"/></StyleSheet>"#)
-        .page(diacraft_testkit::package::PageSpec::new(1, "Page-1"))
+        .page(rdrawcraft_testkit::package::PageSpec::new(1, "Page-1"))
         .build();
     let mut s = Session::new();
     run(&mut s, "file.open", json!({"path": dir.write("plan.vsdx", &target)}));
@@ -186,7 +186,7 @@ fn a_master_whose_every_shape_needs_a_style_or_colour_rewritten_copies_in_time()
     assert_eq!(member.sheet.links.line, Some(flow.id));
     assert_ne!(flow.id, 3);
     let colour = member.sheet.cells.get("FillForegnd").and_then(|c| c.value.as_ref()?.number()).unwrap();
-    assert!(d.color(colour as i64) == diacraft_color::Rgba::from_hex("#3366CC"), "the member's colour is the stencil's, now at another number");
+    assert!(d.color(colour as i64) == rdrawcraft_color::Rgba::from_hex("#3366CC"), "the member's colour is the stencil's, now at another number");
     // The stencil's own master is as it was: the copy did not write through a shared shape.
     let again = run(&mut s, "shape.drop", json!({"master": "Heavy", "stencil": "file-1", "page": 1, "x": 6, "y": 3}));
     assert_eq!(again["master_added"], false);
@@ -231,8 +231,8 @@ fn masters_that_name_each_other_and_shapes_that_name_themselves_do_not_loop() {
     assert!(notes.iter().any(|n| n.contains("USE")), "the dropped master says its formulas name other masters: {notes:?}");
     assert_eq!(check_session(&s), Ok(()));
     // The drop of each is rendered: nothing in it loops.
-    let view = diacraft_render::View::fit_page(d, 1, 50.0).unwrap();
-    let (_, _) = timed("render", || diacraft_render::Renderer::new().render(d, 1, &view));
+    let view = rdrawcraft_render::View::fit_page(d, 1, 50.0).unwrap();
+    let (_, _) = timed("render", || rdrawcraft_render::Renderer::new().render(d, 1, &view));
 }
 
 #[test]
@@ -279,7 +279,7 @@ fn a_chain_of_alike_named_styles_dropped_into_a_drawing_of_as_many_costs_a_hash_
         .collect();
     let master = MasterSpec::new(1, "Deep").shapes(&shape_with(5, r#" LineStyle="1" FillStyle="1" TextStyle="1""#, &box_cells(1.0, 1.0)));
     let stencil = VsdxBuilder::new().document_type(CT_STENCIL).more_styles(&chain).master(master).build();
-    let target = VsdxBuilder::new().more_styles(&others).page(diacraft_testkit::package::PageSpec::new(1, "Page-1")).build();
+    let target = VsdxBuilder::new().more_styles(&others).page(rdrawcraft_testkit::package::PageSpec::new(1, "Page-1")).build();
     let mut s = Session::new();
     run(&mut s, "file.open", json!({"path": dir.write("plan.vsdx", &target)}));
     open(&mut s, &dir.write("same.vssx", &stencil));

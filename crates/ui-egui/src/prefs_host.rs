@@ -1,7 +1,7 @@
 //! The window's settings: its type of `config.toml`, and how the window holds, saves and tells of the profile.
 //!
 //! **One store, behind the engine's [`Profile`].** The window holds a `Profile<WindowPrefs>`: on the desktop craft-settings keeps `config.toml` in the platform's config
-//! folder, in the browser the same text is a `localStorage` key behind a [`PrefsHost`] (`apps/diacraft-web/src/web_prefs.rs`), and in a test it is in memory (`Profile::in_memory`);
+//! folder, in the browser the same text is a `localStorage` key behind a [`PrefsHost`] (`apps/rdrawcraft-web/src/web_prefs.rs`), and in a test it is in memory (`Profile::in_memory`);
 //! the rest of the window is the same code on all three. The window saves what changed after a quiet period (the engine's `tick`, once a frame, which also asks for the frame
 //! that saves an idle window) and when it closes. A program that drives the window changes the same settings through the engine's commands and the profile's `update`,
 //! each change named.
@@ -12,15 +12,15 @@
 //! `tip_keys`, `collapse_search`, `recent_search`, `last_seen_version`) each add their fields there, with `#[serde(default)]` and a default, and change nothing in the
 //! store. A key a build does not know stays in the file.
 
-use diacraft_engine::draw::conn_points::{DEFAULT_MIN_GAP, MAX_MIN_GAP, MIN_MIN_GAP};
-pub use diacraft_engine::prefs::{
+use rdrawcraft_engine::draw::conn_points::{DEFAULT_MIN_GAP, MAX_MIN_GAP, MIN_MIN_GAP};
+pub use rdrawcraft_engine::prefs::{
     Change, Edit, FileHost, FileKind, FileName, LocaleSource, MemoryHost, PrefsError, PrefsHost, Profile, ProfileChange, Report, Tick, changes_json,
 };
-use diacraft_engine::prefs::{EnginePrefs, Prefs, SCHEMA_VERSION, Settings};
-use diacraft_units::Unit;
+use rdrawcraft_engine::prefs::{EnginePrefs, Prefs, SCHEMA_VERSION, Settings};
+use rdrawcraft_units::Unit;
 use serde::{Deserialize, Serialize};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::measure::length_text;
 
 /// What the window keeps in `config.toml`: the engine's sections and its own.
@@ -95,11 +95,11 @@ impl Prefs for WindowPrefs {
     }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Gives the window its settings: it saves what changes, and when it closes. The program that opens the profile tells the person what its [`Report`] says
     /// (`with_notice`), once.
     #[must_use]
-    pub fn with_prefs(mut self, profile: Profile<WindowPrefs>) -> DiacraftApp {
+    pub fn with_prefs(mut self, profile: Profile<WindowPrefs>) -> RdrawcraftApp {
         self.prefs = Some(profile);
         self
     }
@@ -124,7 +124,7 @@ impl DiacraftApp {
         }
         let mut notes = profile.take_notes();
         if let Some(failed) = tick.failed {
-            notes.push(format!("DiaCraft could not save its settings: {failed}"));
+            notes.push(format!("RDrawCraft could not save its settings: {failed}"));
         }
         if !notes.is_empty() {
             self.set_notice(&notes.join("; "));

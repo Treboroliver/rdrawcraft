@@ -1,13 +1,13 @@
 //! The window settings a drawing holds: whether its window shows the rulers, the grid, the guides and the connection points (the View
 //! tab's Ruler, Grid and Guides, and its Visual Aids' Connection Points).
 //!
-//! **They live in the model**, as the VSDX windows part holds them: the flags of the drawing `Window` in [`diacraft_doc::VsdxHeld::windows`] ([`WindowFlags`]). The command
+//! **They live in the model**, as the VSDX windows part holds them: the flags of the drawing `Window` in [`rdrawcraft_doc::VsdxHeld::windows`] ([`WindowFlags`]). The command
 //! `window.settings.set` writes them there (`cmd/window.rs`), the window shows what [`view_settings`] reads and writes through the command when a box is turned, and so
-//! every save writes them: a VSDX file's windows part (spliced in, `vsdx`'s `sync_windows`), a `.diacraft` file's model, an `.odg` file's DiaCraft document file
-//! (`odg`'s `ext::docfile`, DiaCraft's own data: no item of `settings.xml` is read for them yet).
+//! every save writes them: a VSDX file's windows part (spliced in, `vsdx`'s `sync_windows`), a `.rdrawcraft` file's model, an `.odg` file's RDrawCraft document file
+//! (`odg`'s `ext::docfile`, RDrawCraft's own data: no item of `settings.xml` is read for them yet).
 //!
 //! **What a drawing shows** ([`view_settings`]):
-//! - a drawing that holds **no windows part** (a new one, one from an `.odg` or a `.diacraft` file that never had one, a VSDX file without one) shows what a new drawing
+//! - a drawing that holds **no windows part** (a new one, one from an `.odg` or a `.rdrawcraft` file that never had one, a VSDX file without one) shows what a new drawing
 //!   shows, [`NEW_DRAWING`]: the grid, the rulers and the guides on, the connection points off; so does one whose part **holds no drawing window** (an
 //!   empty `Windows`, or a stencil's window alone), which holds no settings;
 //! - one whose part holds a drawing window shows each flag that window holds, and **where it holds none** ([`NO_VALUE`]): the grid and the rulers off (a project rule),
@@ -20,17 +20,17 @@
 //! settings were not turned writes its windows part as it read it.
 //!
 //! **The document settings of View > Visual Aids follow the same rule**: the **AutoConnect box** (`autoconnect.set`, the `autoconnect`
-//! child of DiaCraft's data) and **the Snap & Glue options** (`snap.set`: the switches and the strengths in the `snap` child, and the options in the words of `DocumentSettings`,
+//! child of RDrawCraft's data) and **the Snap & Glue options** (`snap.set`: the switches and the strengths in the `snap` child, and the options in the words of `DocumentSettings`,
 //! Dynamic Grid among them) are no undo step and make the drawing unsaved. Undo and redo carry them across too ([`carry_settings`], what the drawing holds being [`HeldSettings`]).
 //! What stays an undo step is the shapes' own edits, the guides (a guide is a page shape) and the Reroute settings (a connector's own cells).
 //!
 //! **The Page Breaks box** (View, Show, Page Breaks; as built it) is a fifth setting of the drawing window, `ShowPageBreaks`
-//! ([`page_breaks_held`], [`set_page_breaks`]): it goes there where the drawing has a VSDX place for it, and into DiaCraft's own data where it has none, as it did in
+//! ([`page_breaks_held`], [`set_page_breaks`]): it goes there where the drawing has a VSDX place for it, and into RDrawCraft's own data where it has none, as it did in
 //! every format before. It is no undo step either, and is carried across one as the rest are.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, PAGE_BREAKS_CHILD, RawAttrs, RawElement, SnapWords, VsdxHeld, WindowFlags};
+use rdrawcraft_doc::{Document, PAGE_BREAKS_CHILD, RawAttrs, RawElement, SnapWords, VsdxHeld, WindowFlags};
 
 /// What the four View settings show.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -112,13 +112,13 @@ pub(crate) fn carry_windows_part(target: Arc<Document>, windows: Option<Arc<RawE
 pub(crate) struct HeldSettings {
     /// The windows part (the grid, the rulers, the guides and the connection points).
     windows: Option<Arc<RawElement>>,
-    /// The attributes of the `autoconnect` child of DiaCraft's data: `on="0"` for a box turned off.
+    /// The attributes of the `autoconnect` child of RDrawCraft's data: `on="0"` for a box turned off.
     autoconnect: Option<RawAttrs>,
-    /// The attributes of the `page_breaks` child of DiaCraft's data: `on="1"` for a box turned on.
+    /// The attributes of the `page_breaks` child of RDrawCraft's data: `on="1"` for a box turned on.
     page_breaks: Option<RawAttrs>,
-    /// The attributes of the `snap` child of DiaCraft's data: the Snap and Glue switches and the snap strengths that are not the defaults.
+    /// The attributes of the `snap` child of RDrawCraft's data: the Snap and Glue switches and the snap strengths that are not the defaults.
     snap_part: Option<RawAttrs>,
-    /// The attributes of the `quick_shapes` child of DiaCraft's data: the Quick Shapes the drawing set (`stencil/quick.rs`).
+    /// The attributes of the `quick_shapes` child of RDrawCraft's data: the Quick Shapes the drawing set (`stencil/quick.rs`).
     quick: Option<RawAttrs>,
     /// The words of `DocumentSettings` that hold the options of Snap & Glue (`SnapSettings`, `GlueSettings`, `SnapExtensions` and `DynamicGridEnabled`).
     words: SnapWords,
@@ -129,24 +129,24 @@ impl HeldSettings {
     pub(crate) fn of(doc: &Document) -> HeldSettings {
         HeldSettings {
             windows: windows_part(doc).cloned(),
-            autoconnect: doc.diacraft_child(AUTOCONNECT_CHILD).map(|child| child.attrs.clone()),
-            page_breaks: doc.diacraft_child(PAGE_BREAKS_CHILD).map(|child| child.attrs.clone()),
-            snap_part: doc.diacraft_child(crate::snap::settings::PART_CHILD).map(|child| child.attrs.clone()),
+            autoconnect: doc.rdrawcraft_child(AUTOCONNECT_CHILD).map(|child| child.attrs.clone()),
+            page_breaks: doc.rdrawcraft_child(PAGE_BREAKS_CHILD).map(|child| child.attrs.clone()),
+            snap_part: doc.rdrawcraft_child(crate::snap::settings::PART_CHILD).map(|child| child.attrs.clone()),
             quick: crate::stencil::quick::held_attrs(doc),
             words: doc.snap_words(),
         }
     }
 }
 
-/// Makes the child of DiaCraft's data called `name` hold the attributes `attrs` in `doc` (`None` takes it out). It is the child as the settings write it: attributes and nothing in it.
+/// Makes the child of RDrawCraft's data called `name` hold the attributes `attrs` in `doc` (`None` takes it out). It is the child as the settings write it: attributes and nothing in it.
 fn put_child(doc: &mut Document, name: &str, attrs: Option<&RawAttrs>) {
     // `false` is data of a version this build does not change, which holds none of these children to begin with: there is nothing to carry into it.
     let _ = match attrs {
         Some(attrs) => {
             let pairs: Vec<(&str, &str)> = attrs.iter().collect();
-            doc.set_diacraft_child(name, Some(&pairs))
+            doc.set_rdrawcraft_child(name, Some(&pairs))
         }
-        None => doc.set_diacraft_child(name, None),
+        None => doc.set_rdrawcraft_child(name, None),
     };
 }
 
@@ -157,7 +157,7 @@ fn put_child(doc: &mut Document, name: &str, attrs: Option<&RawAttrs>) {
 /// saved one, so the drawing is unsaved, its settings not being the ones the file holds.
 pub(crate) fn carry_settings(target: Arc<Document>, held: &HeldSettings) -> Arc<Document> {
     let target = carry_windows_part(target, held.windows.clone());
-    let child = |doc: &Document, name: &str| doc.diacraft_child(name).map(|child| child.attrs.clone());
+    let child = |doc: &Document, name: &str| doc.rdrawcraft_child(name).map(|child| child.attrs.clone());
     let same = child(&target, AUTOCONNECT_CHILD) == held.autoconnect
         && child(&target, PAGE_BREAKS_CHILD) == held.page_breaks
         && child(&target, crate::snap::settings::PART_CHILD) == held.snap_part
@@ -175,13 +175,13 @@ pub(crate) fn carry_settings(target: Arc<Document>, held: &HeldSettings) -> Arc<
     Arc::new(doc)
 }
 
-/// The words a save of a flat OpenDocument drawing (`.fodg`) adds when the drawing's window settings were set: a flat file has no document file of DiaCraft's, which is where an
+/// The words a save of a flat OpenDocument drawing (`.fodg`) adds when the drawing's window settings were set: a flat file has no document file of RDrawCraft's, which is where an
 /// `.odg` keeps them, so the file opens again as a new drawing shows.
 pub(crate) const NOT_IN_A_FLAT_FILE: &str = "the window's settings (grid, rulers, guides, connection points, and page breaks the window holds) are not kept in a flat drawing (.fodg): it opens again with the grid, the rulers and the guides on and the connection points off";
 
-/// The words of a drawing whose file holds a windows part DiaCraft does not read (not XML, or another root): it is kept as the bytes it is, and the settings have no place.
+/// The words of a drawing whose file holds a windows part RDrawCraft does not read (not XML, or another root): it is kept as the bytes it is, and the settings have no place.
 pub(crate) const HELD_AS_BYTES: &str =
-    "this drawing's file holds a windows part that DiaCraft does not read (it is kept as it is), so the window's settings cannot be kept in it";
+    "this drawing's file holds a windows part that RDrawCraft does not read (it is kept as it is), so the window's settings cannot be kept in it";
 
 /// Whether `doc` came from a VSDX file whose windows part the reader kept as bytes: the package's document has a relationship to a windows part, and the model holds no tree of it.
 fn windows_held_as_bytes(doc: &Document) -> bool {
@@ -213,8 +213,8 @@ pub(crate) fn change_from(wanted: &WindowFlags, shown: ViewSettings) -> WindowFl
 }
 
 /// Sets in `doc` each flag `wanted` holds that differs from what `doc` shows (see the module documentation): → whether `doc` changed. A drawing with no windows part is given
-/// a new drawing's ([`diacraft_vsdx::new_windows_part`], which shows [`NEW_DRAWING`]) before the flags are set in it, and **a part that holds no drawing window** (which holds no
-/// settings, and shows [`NEW_DRAWING`] too) is given that part's drawing window, after its own windows ([`diacraft_doc::with_drawing_window`]), so that what the drawing
+/// a new drawing's ([`rdrawcraft_vsdx::new_windows_part`], which shows [`NEW_DRAWING`]) before the flags are set in it, and **a part that holds no drawing window** (which holds no
+/// settings, and shows [`NEW_DRAWING`] too) is given that part's drawing window, after its own windows ([`rdrawcraft_doc::with_drawing_window`]), so that what the drawing
 /// shows changes only where a flag was set. `Err` (in words) for a drawing whose file's windows part is held as bytes, which has no place for them.
 pub(crate) fn set(doc: &mut Document, wanted: &WindowFlags) -> Result<bool, &'static str> {
     let shown = view_settings(doc);
@@ -234,10 +234,10 @@ pub(crate) fn set(doc: &mut Document, wanted: &WindowFlags) -> Result<bool, &'st
 fn put_in_window(doc: &mut Document, mut change: WindowFlags, shown: ViewSettings) -> Result<bool, &'static str> {
     let mut current = match doc.vsdx.as_deref().and_then(|held| held.windows.clone()) {
         Some(windows) => windows,
-        None => Arc::new(diacraft_vsdx::new_windows_part(doc)),
+        None => Arc::new(rdrawcraft_vsdx::new_windows_part(doc)),
     };
     if WindowFlags::held_by(&current).is_none() {
-        if let Some(made) = diacraft_doc::with_drawing_window(&current, &diacraft_vsdx::new_windows_part(doc)) {
+        if let Some(made) = rdrawcraft_doc::with_drawing_window(&current, &rdrawcraft_vsdx::new_windows_part(doc)) {
             current = Arc::new(made);
         }
         // A drawing with no page has no new drawing's window to take: the window made holds every flag as it is shown, the ones set over them.
@@ -261,7 +261,7 @@ pub(crate) const AUTOCONNECT_NOT_KEPT: &str =
 /// What `doc` holds for the AutoConnect box (View, Visual Aids, AutoConnect): `Some(false)` when it was turned off, `Some(true)` when the data says on, `None` when it
 /// holds nothing.
 pub fn autoconnect_held(doc: &Document) -> Option<bool> {
-    let child = doc.diacraft_child(AUTOCONNECT_CHILD)?;
+    let child = doc.rdrawcraft_child(AUTOCONNECT_CHILD)?;
     match child.attrs.get("on")?.trim() {
         "0" | "false" => Some(false),
         "1" | "true" => Some(true),
@@ -283,7 +283,7 @@ pub(crate) fn set_autoconnect(doc: &mut Document, on: bool) -> Result<bool, &'st
     if autoconnect_on(doc) == on {
         return Ok(false);
     }
-    let kept = if on { doc.set_diacraft_child(AUTOCONNECT_CHILD, None) } else { doc.set_diacraft_child(AUTOCONNECT_CHILD, Some(&[("on", "0")])) };
+    let kept = if on { doc.set_rdrawcraft_child(AUTOCONNECT_CHILD, None) } else { doc.set_rdrawcraft_child(AUTOCONNECT_CHILD, Some(&[("on", "0")])) };
     if kept { Ok(true) } else { Err(AUTOCONNECT_NOT_KEPT) }
 }
 
@@ -292,7 +292,7 @@ pub(crate) const PAGE_BREAKS_NOT_KEPT: &str =
     "this drawing holds extension data of a version this build does not change (it is kept as it is), so the Page Breaks box cannot be kept in it";
 
 /// What `doc` holds for the Page Breaks box (View, Show, Page Breaks): **the drawing window's `ShowPageBreaks`** where it holds one (a VSDX file's own value, or
-/// one DiaCraft wrote there), else what DiaCraft's own data says ([`diacraft_doc::PAGE_BREAKS_CHILD`], where kept the box in every format, and where a drawing
+/// one RDrawCraft wrote there), else what RDrawCraft's own data says ([`rdrawcraft_doc::PAGE_BREAKS_CHILD`], where kept the box in every format, and where a drawing
 /// with no VSDX place for it keeps it still), else `None`.
 pub fn page_breaks_held(doc: &Document) -> Option<bool> {
     doc.window_flags().and_then(|flags| flags.page_breaks).or_else(|| doc.page_breaks_in_data())
@@ -301,8 +301,8 @@ pub fn page_breaks_held(doc: &Document) -> Option<bool> {
 /// Whether the Page Breaks box of `doc` goes into its drawing window: **the drawing came from a VSDX file** (its model holds the package's own rows, not a
 /// windows part alone), whose window is the box's place in that format, or **its drawing window holds a value for the box already** (a part a VSDX
 /// file gave a drawing saved since as another format, or one a new drawing's VSDX save wrote), which is read first and so is the one to change. Not for a drawing whose
-/// file's windows part is held as bytes, which has no place for it. Every other drawing (a new one, an `.odg`, a flat `.fodg`, a `.diacraft` of no VSDX file) keeps the
-/// box in DiaCraft's own data, as built it: a flat drawing keeps that data and not a windows part.
+/// file's windows part is held as bytes, which has no place for it. Every other drawing (a new one, an `.odg`, a flat `.fodg`, a `.rdrawcraft` of no VSDX file) keeps the
+/// box in RDrawCraft's own data, as built it: a flat drawing keeps that data and not a windows part.
 fn page_breaks_in_window(doc: &Document) -> bool {
     let Some(held) = doc.vsdx.as_deref() else { return false };
     !windows_held_as_bytes(doc) && (!held.holds_windows_alone() || doc.window_flags().is_some_and(|flags| flags.page_breaks.is_some()))
@@ -315,9 +315,9 @@ pub fn page_breaks_on(doc: &Document) -> bool {
 }
 
 /// Sets the Page Breaks box of `doc`. **Where the drawing has a VSDX place for it** ([`page_breaks_in_window`]) it is the drawing window's `ShowPageBreaks`, set
-/// where the window holds it or put in at its place in the order (a part or a drawing window made as [`set`] makes them), and DiaCraft's own child of it is taken out, so that
-/// the box has one place and a VSDX file's DiaCraft data holds nothing the format can say; a file whose settings were not turned keeps its windows part byte for byte. **Elsewhere**
-/// it is written into DiaCraft's own extension data, a namespaced one that every format carries, as the AutoConnect box is: on is written, off takes the data out again, so a
+/// where the window holds it or put in at its place in the order (a part or a drawing window made as [`set`] makes them), and RDrawCraft's own child of it is taken out, so that
+/// the box has one place and a VSDX file's RDrawCraft data holds nothing the format can say; a file whose settings were not turned keeps its windows part byte for byte. **Elsewhere**
+/// it is written into RDrawCraft's own extension data, a namespaced one that every format carries, as the AutoConnect box is: on is written, off takes the data out again, so a
 /// drawing whose box is off holds nothing of it. -> whether `doc` changed; `Err` (in words) for a drawing whose extension data is of a version this build does not change and that
 /// has no window to hold the box.
 pub(crate) fn set_page_breaks(doc: &mut Document, on: bool) -> Result<bool, &'static str> {
@@ -326,21 +326,21 @@ pub(crate) fn set_page_breaks(doc: &mut Document, on: bool) -> Result<bool, &'st
     }
     if page_breaks_in_window(doc) {
         let change = WindowFlags { page_breaks: Some(on), ..WindowFlags::default() };
-        // A part that is no `Windows` takes nothing (and nothing of `doc` changed): the box goes into DiaCraft's data below.
+        // A part that is no `Windows` takes nothing (and nothing of `doc` changed): the box goes into RDrawCraft's data below.
         let shown = view_settings(doc);
         if put_in_window(doc, change, shown).is_ok() {
             // `false`: data of a version this build does not change, kept as it is; the window's value is the one read.
-            let _ = doc.set_diacraft_child(PAGE_BREAKS_CHILD, None);
+            let _ = doc.set_rdrawcraft_child(PAGE_BREAKS_CHILD, None);
             return Ok(true);
         }
     }
-    let kept = if on { doc.set_diacraft_child(PAGE_BREAKS_CHILD, Some(&[("on", "1")])) } else { doc.set_diacraft_child(PAGE_BREAKS_CHILD, None) };
+    let kept = if on { doc.set_rdrawcraft_child(PAGE_BREAKS_CHILD, Some(&[("on", "1")])) } else { doc.set_rdrawcraft_child(PAGE_BREAKS_CHILD, None) };
     if kept { Ok(true) } else { Err(PAGE_BREAKS_NOT_KEPT) }
 }
 
 #[cfg(test)]
 mod tests {
-    use diacraft_doc::{RawAttrs, RawElement, RawNode, Rel, VsdxHeld};
+    use rdrawcraft_doc::{RawAttrs, RawElement, RawNode, Rel, VsdxHeld};
 
     use super::*;
 
@@ -372,7 +372,7 @@ mod tests {
     #[test]
     fn a_new_drawings_part_shows_what_no_part_shows() {
         let doc = Document::new_blank();
-        let made = holding(Arc::new(diacraft_vsdx::new_windows_part(&doc)));
+        let made = holding(Arc::new(rdrawcraft_vsdx::new_windows_part(&doc)));
         assert_eq!(view_settings(&made), NEW_DRAWING);
     }
 
@@ -504,8 +504,8 @@ mod tests {
     /// A drawing that holds the AutoConnect box turned off, a Snap switch turned off, a strength and the words of `DocumentSettings`.
     fn holding_settings() -> Document {
         let mut doc = Document::new_blank();
-        assert!(doc.set_diacraft_child("autoconnect", Some(&[("on", "0")])));
-        assert!(doc.set_diacraft_child("snap", Some(&[("snap", "0"), ("glue", "0"), ("strength_grid", "20")])));
+        assert!(doc.set_rdrawcraft_child("autoconnect", Some(&[("on", "0")])));
+        assert!(doc.set_rdrawcraft_child("snap", Some(&[("snap", "0"), ("glue", "0"), ("strength_grid", "20")])));
         doc.set_snap_words(&SnapWords {
             glue: Some(Arc::from("9")),
             snap: Some(Arc::from("65845")),
@@ -522,14 +522,14 @@ mod tests {
         assert!(Arc::ptr_eq(&carry_settings(Arc::clone(&target), &held), &target), "the same settings");
         // A document of its own that says the same (another prefix on its children, another allocation) is the same too: an undo back to the saved drawing is that drawing.
         let mut other = holding_settings();
-        let mut data = other.diacraft.as_deref().cloned().unwrap();
+        let mut data = other.rdrawcraft.as_deref().cloned().unwrap();
         for child in &mut data.children {
             if let RawNode::Element(el) = child {
                 let local = el.name.rsplit_once(':').map_or(&*el.name, |(_, local)| local).to_owned();
                 el.name = Arc::from(format!("y:{local}"));
             }
         }
-        other.diacraft = Some(Arc::new(data));
+        other.rdrawcraft = Some(Arc::new(data));
         let other = Arc::new(other);
         assert!(Arc::ptr_eq(&carry_settings(Arc::clone(&other), &held), &other), "settings are compared by what they say");
         let none = Arc::new(Document::new_blank());
@@ -542,26 +542,26 @@ mod tests {
         let plain = Arc::new(Document::new_blank());
         let carried = carry_settings(Arc::clone(&plain), &held);
         assert!(!Arc::ptr_eq(&carried, &plain));
-        assert_eq!(carried.diacraft_child("autoconnect").and_then(|c| c.attrs.get("on")), Some("0"));
-        assert_eq!(carried.diacraft_child("snap").and_then(|c| c.attrs.get("strength_grid")), Some("20"));
+        assert_eq!(carried.rdrawcraft_child("autoconnect").and_then(|c| c.attrs.get("on")), Some("0"));
+        assert_eq!(carried.rdrawcraft_child("snap").and_then(|c| c.attrs.get("strength_grid")), Some("20"));
         assert_eq!(carried.snap_words(), holding_settings().snap_words());
-        // The settings go the other way too: a target that holds them is given none, and holds no data of DiaCraft's and no words when nothing else is held.
+        // The settings go the other way too: a target that holds them is given none, and holds no data of RDrawCraft's and no words when nothing else is held.
         let target = Arc::new(holding_settings());
         let carried = carry_settings(Arc::clone(&target), &HeldSettings::of(&plain));
-        assert!(carried.diacraft.is_none(), "every child is taken out, and the data with them");
+        assert!(carried.rdrawcraft.is_none(), "every child is taken out, and the data with them");
         assert_eq!(carried.snap_words(), SnapWords::default());
         let mut back = Document::clone(&carried);
-        back.diacraft = target.diacraft.clone();
+        back.rdrawcraft = target.rdrawcraft.clone();
         back.passthrough = target.passthrough.clone();
         assert_eq!(&back, &*target, "only the settings differ");
         // A child of the data that is not a setting stays where it is.
         let mut other = holding_settings();
-        assert!(other.set_diacraft_child("elsewhere", Some(&[("k", "v")])));
+        assert!(other.set_rdrawcraft_child("elsewhere", Some(&[("k", "v")])));
         let carried = carry_settings(Arc::new(other), &HeldSettings::of(&plain));
         assert!(
-            carried.diacraft_child("elsewhere").is_some()
-                && carried.diacraft_child("snap").is_none()
-                && carried.diacraft_child("autoconnect").is_none()
+            carried.rdrawcraft_child("elsewhere").is_some()
+                && carried.rdrawcraft_child("snap").is_none()
+                && carried.rdrawcraft_child("autoconnect").is_none()
         );
     }
 
@@ -573,7 +573,7 @@ mod tests {
         let target = Arc::new(holding(old));
         let carried = carry_settings(target, &HeldSettings::of(&now));
         assert!(Arc::ptr_eq(windows_part(&carried).unwrap(), &new), "the part");
-        assert_eq!(carried.diacraft_child("autoconnect").and_then(|c| c.attrs.get("on")), Some("0"), "and the box");
+        assert_eq!(carried.rdrawcraft_child("autoconnect").and_then(|c| c.attrs.get("on")), Some("0"), "and the box");
     }
 
     #[test]
@@ -583,7 +583,7 @@ mod tests {
         assert!(carried.vsdx.is_none(), "a part alone, taken away, leaves the drawing that came from no VSDX file");
         assert_eq!(view_settings(&carried), NEW_DRAWING);
         let mut held = VsdxHeld { windows: Some(windows(&[])), ..VsdxHeld::default() };
-        held.props_rest.push((Arc::from("Company"), diacraft_doc::Kept::default()));
+        held.props_rest.push((Arc::from("Company"), rdrawcraft_doc::Kept::default()));
         let mut package = Document::new_blank();
         package.vsdx = Some(Arc::new(held));
         let carried = carry_windows_part(Arc::new(package), None);
@@ -613,39 +613,39 @@ mod tests {
         doc.window_flags().and_then(|f| f.page_breaks)
     }
 
-    /// A drawing from a VSDX file keeps the box in its drawing window's `ShowPageBreaks` (read, set in place, put in at its place), never in DiaCraft's data; a drawing with no
-    /// VSDX place keeps it in DiaCraft's data as before; the window's value is read before the data's.
+    /// A drawing from a VSDX file keeps the box in its drawing window's `ShowPageBreaks` (read, set in place, put in at its place), never in RDrawCraft's data; a drawing with no
+    /// VSDX place keeps it in RDrawCraft's data as before; the window's value is read before the data's.
     #[test]
-    fn the_page_breaks_box_is_the_vsdx_windows_where_there_is_one_and_diacrafts_data_elsewhere() {
+    fn the_page_breaks_box_is_the_vsdx_windows_where_there_is_one_and_rdrawcrafts_data_elsewhere() {
         // A VSDX file whose window says the page breaks show.
         let mut doc = from_a_package(Some(windows(&[("ShowGrid", "1"), ("ShowPageBreaks", "1")])));
         assert!(page_breaks_on(&doc) && page_breaks_held(&doc) == Some(true), "the file's own value is read");
         assert_eq!(set_page_breaks(&mut doc, true), Ok(false), "shown already: nothing is written");
         assert_eq!(set_page_breaks(&mut doc, false), Ok(true));
         assert_eq!(breaks_in_window(&doc), Some(false), "set where the window holds it");
-        assert!(doc.diacraft.is_none(), "and nothing in DiaCraft's data");
+        assert!(doc.rdrawcraft.is_none(), "and nothing in RDrawCraft's data");
         // A VSDX file whose window holds no value: the flag goes in, and the grid is left as it was.
         let mut doc = from_a_package(Some(windows(&[("ShowGrid", "0")])));
         assert!(!page_breaks_on(&doc));
         assert_eq!(set_page_breaks(&mut doc, true), Ok(true));
         assert_eq!(breaks_in_window(&doc), Some(true));
         assert_eq!(view_settings(&doc), ViewSettings { grid: false, ..NO_VALUE });
-        assert!(doc.diacraft.is_none());
+        assert!(doc.rdrawcraft.is_none());
         // A VSDX file with no windows part is given one, as a turned grid gives one.
         let mut doc = from_a_package(None);
         assert_eq!(set_page_breaks(&mut doc, true), Ok(true));
         assert_eq!(breaks_in_window(&doc), Some(true));
         assert_eq!(view_settings(&doc), NEW_DRAWING, "the other settings show what they showed");
-        // A file saved by the build that kept the box in DiaCraft's data: read from there, and moved into the window at the first turn.
+        // A file saved by the build that kept the box in RDrawCraft's data: read from there, and moved into the window at the first turn.
         let mut doc = from_a_package(Some(windows(&[("ShowGrid", "1")])));
-        assert!(doc.set_diacraft_child(PAGE_BREAKS_CHILD, Some(&[("on", "1")])));
+        assert!(doc.set_rdrawcraft_child(PAGE_BREAKS_CHILD, Some(&[("on", "1")])));
         assert!(page_breaks_on(&doc), "the data is read where the window holds no value");
         assert_eq!(set_page_breaks(&mut doc, false), Ok(true));
         assert_eq!((breaks_in_window(&doc), doc.page_breaks_in_data()), (Some(false), None), "one place: the window");
         // The window's value is read before the data's.
-        assert!(doc.set_diacraft_child(PAGE_BREAKS_CHILD, Some(&[("on", "1")])));
+        assert!(doc.set_rdrawcraft_child(PAGE_BREAKS_CHILD, Some(&[("on", "1")])));
         assert!(!page_breaks_on(&doc), "the window says off");
-        // A new drawing, and one whose grid was turned (its windows part alone): DiaCraft's data, as before.
+        // A new drawing, and one whose grid was turned (its windows part alone): RDrawCraft's data, as before.
         let mut doc = Document::new_blank();
         assert_eq!(set_page_breaks(&mut doc, true), Ok(true));
         assert_eq!((doc.vsdx.is_none(), doc.page_breaks_in_data()), (true, Some(true)), "no windows part is made for it");
@@ -657,7 +657,7 @@ mod tests {
         let mut doc = holding(windows(&[("ShowPageBreaks", "1")]));
         assert_eq!(set_page_breaks(&mut doc, false), Ok(true));
         assert_eq!((breaks_in_window(&doc), doc.page_breaks_in_data()), (Some(false), None));
-        // A file whose windows part is held as bytes has no window for it: DiaCraft's data.
+        // A file whose windows part is held as bytes has no window for it: RDrawCraft's data.
         let mut doc = from_a_package(None);
         let held = Arc::make_mut(doc.vsdx.as_mut().unwrap());
         held.rels[0].kind = Arc::from("http://schemas.microsoft.com/visio/2010/relationships/windows");

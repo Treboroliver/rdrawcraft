@@ -42,8 +42,8 @@
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_calc::Changes;
-use diacraft_doc::{
+use rdrawcraft_calc::Changes;
+use rdrawcraft_doc::{
     Cell, CellAddr, CellName, Document, Links, MAX_CELLS_PER_CONTAINER, MAX_SECTIONS_PER_SHEET, MAX_SHAPE_DEPTH, Origin, Owner, Passthrough,
     Resolved, Resolver, Row, RowKey, Section, SectionKey, Shape, ShapeRef, ShapeType, Sheet, SheetRef, Source, Value, owner_places_after_where,
 };
@@ -145,7 +145,7 @@ struct NewMaster {
     replace_locked: bool,
     /// The master's one shape, and the cells its `ReplaceCopyCells` names (`change_copy.rs`). A master of several shapes has neither.
     sheet: Option<SheetRef>,
-    copy: Vec<diacraft_formula::CellRef>,
+    copy: Vec<rdrawcraft_formula::CellRef>,
     /// The style links of the master's one shape, which an instance with none of its own follows ([`own_links`]). A master of several shapes has none to give.
     links: Option<Links>,
 }
@@ -210,7 +210,7 @@ fn master_facts(doc: &Document, mid: u32) -> Result<NewMaster, Problem> {
 }
 
 /// The style links a changed shape keeps as its own: those of `links` that name another style than the new master's one shape links for the family, no link counting as
-/// the root's, which is what a shape with none reads. A link that is the master's says nothing the master does not (DiaCraft follows the master shape's link when the instance has none,
+/// the root's, which is what a shape with none reads. A link that is the master's says nothing the master does not (RDrawCraft follows the master shape's link when the instance has none,
 /// step 3), and the VSDX application reads an instance's own link before the master's cells of that family, so it would hide the master's line ends, pattern and fill
 /// there: the connector tool's links to the root, on a connector changed to a connector master, are dropped. `master` is `None` for a master of several shapes: every link is kept.
 fn own_links(links: Links, master: Option<Links>) -> Links {
@@ -394,7 +394,7 @@ fn gather(doc: &Document, at: &ShapeRef, id: u32) -> Result<Old, Problem> {
 
 /// Whether a cell directly under a shape is formatting of the line, fill or text (the cells a style family reaches).
 fn is_format(name: &str) -> bool {
-    diacraft_doc::cell_info(None, name).class.family().is_some()
+    rdrawcraft_doc::cell_info(None, name).class.family().is_some()
 }
 
 /// A name for an instance from its master's: no control characters, and no more than a name may be.
@@ -505,7 +505,7 @@ fn merged_sheet(
         base.map(|b| b.links).unwrap_or_default()
     } else {
         let from = base.map(|b| b.links).unwrap_or_default();
-        diacraft_doc::Links { line: held.links.line.or(from.line), fill: held.links.fill.or(from.fill), text: held.links.text.or(from.text) }
+        rdrawcraft_doc::Links { line: held.links.line.or(from.line), fill: held.links.fill.or(from.fill), text: held.links.text.or(from.text) }
     };
     let mut sheet = Sheet { links, cells, sections, raw: held.raw.clone(), passthrough: Passthrough::new(), ext: held.ext.clone() };
     // The sheet is made again from the shape's: each unknown node of the sheet stays after the cell or the section it followed (the sections the new master gives are new, whatever the
@@ -518,7 +518,7 @@ fn merged_sheet(
 /// The `User` section of a two-dimensional shape without the marker of the points a doubling made: `None` when the section holds no such row (or is
 /// not a `User` section, or the shape is one-dimensional and keeps its points), `Some(None)` when nothing else is in it and it goes, else the section without the row.
 fn marker_free(section: &Section, one_d: bool) -> Option<Option<Section>> {
-    let is_marker = |row: &diacraft_doc::Row| row.name.as_deref() == Some(super::conn_marker::MARKER_ROW);
+    let is_marker = |row: &rdrawcraft_doc::Row| row.name.as_deref() == Some(super::conn_marker::MARKER_ROW);
     if one_d || section.name.as_str() != "User" || !section.rows.iter().any(|row| is_marker(row)) {
         return None;
     }
@@ -626,7 +626,7 @@ fn drop_instance(doc: &mut Document, page: u32, to: &Replacement<'_>, above: u32
 /// How many shapes are below `shape`, counted no further than `cap + 1`: iterative, and no deeper than the model allows.
 fn members_below(shape: &Shape, cap: usize) -> usize {
     let mut count = 0_usize;
-    let mut work: Vec<(&diacraft_doc::ShapeList, usize)> = vec![(&shape.children, 1)];
+    let mut work: Vec<(&rdrawcraft_doc::ShapeList, usize)> = vec![(&shape.children, 1)];
     while let Some((list, depth)) = work.pop() {
         count = count.saturating_add(list.len());
         if count > cap {
@@ -673,7 +673,7 @@ fn write_data(doc: &mut Document, page: u32, at: &ShapeRef, rows: &[OwnedRow], l
             let mut cells: BTreeMap<CellName, Cell> = BTreeMap::new();
             for (name, cell) in &row.cells {
                 let same = present.is_some_and(|p| {
-                    cell.formula == diacraft_doc::FormulaSlot::Absent
+                    cell.formula == rdrawcraft_doc::FormulaSlot::Absent
                         && p.cells.iter().any(|(n, found)| {
                             n == name
                                 && found.value.cell.is_some_and(|c| {
@@ -764,12 +764,12 @@ fn recentre(doc: &mut Document, done: &Done) -> Result<bool, Problem> {
     Ok(true)
 }
 
-pub(crate) fn glue_index(c: &diacraft_doc::Connect) -> Option<u32> {
+pub(crate) fn glue_index(c: &rdrawcraft_doc::Connect) -> Option<u32> {
     c.to_part?.checked_sub(TO_PART_BASE)
 }
 
 /// The end of a connector that a `Connect` row is for, as a `Connect` row says it (the X cell).
-fn which_of(c: &diacraft_doc::Connect) -> Option<Which> {
+fn which_of(c: &rdrawcraft_doc::Connect) -> Option<Which> {
     match c.from_cell.as_deref() {
         Some("BeginX") => Some(Which::Begin),
         Some("EndX") => Some(Which::End),
@@ -955,7 +955,7 @@ pub fn change_shapes(doc: &mut Document, page: u32, ids: &[u32], to: &Replacemen
 #[cfg(test)]
 mod tests {
     use super::*;
-    use diacraft_doc::{MAX_CELLS_PER_CONTAINER, MAX_SECTIONS_PER_SHEET};
+    use rdrawcraft_doc::{MAX_CELLS_PER_CONTAINER, MAX_SECTIONS_PER_SHEET};
 
     fn sections(prefix: &str, n: usize) -> Vec<Arc<Section>> {
         (0..n).map(|i| Arc::new(Section::new(&format!("{prefix}{i}"), None))).collect()

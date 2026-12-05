@@ -3,7 +3,7 @@
 //! reversed run of many, and a chain whose every level changed. Each bound is set at or near what the input needs, so that a walk that
 //! goes back over what it has seen fails it; most cases are read at two sizes, and the work must grow as the input does and no faster.
 
-use diacraft_odg::{DiffCounts, DiffWork, Limits, PackageDiff, diff_packages_counted};
+use rdrawcraft_odg::{DiffCounts, DiffWork, Limits, PackageDiff, diff_packages_counted};
 
 use crate::build::{drawing, page, shape};
 
@@ -119,7 +119,7 @@ fn a_chain_whose_every_level_changed_writes_each_path_once() {
     assert_eq!(part.counts.changed, depth);
     let written: u64 = part.changed.iter().map(|c| (c.path.len() + c.label.len()) as u64).sum();
     assert_eq!(work.path_bytes, written);
-    assert!(part.changed.iter().all(|c| c.path.len() <= diacraft_odg::limits::MAX_PATH_BYTES + 4));
+    assert!(part.changed.iter().all(|c| c.path.len() <= rdrawcraft_odg::limits::MAX_PATH_BYTES + 4));
     assert_eq!(work.pairs, depth as u64 + 4);
 }
 
@@ -132,9 +132,9 @@ fn a_comparison_parses_the_manifests_and_the_parts_that_differ_and_nothing_else(
     edited[1] = edited[1].replace(r#"svg:x="2cm""#, r#"svg:x="2.5cm""#);
     let b = drawing(&page("p1", &edited.concat()));
     let events = |bytes: &[u8], name: &str| {
-        let package = diacraft_odg::Package::read(bytes, &Limits::default()).unwrap();
-        let mut work = diacraft_odg::Work::default();
-        diacraft_container::xml::parse_counted(package.part(name).unwrap(), &diacraft_container::XmlLimits::default(), &mut work).unwrap();
+        let package = rdrawcraft_odg::Package::read(bytes, &Limits::default()).unwrap();
+        let mut work = rdrawcraft_odg::Work::default();
+        rdrawcraft_container::xml::parse_counted(package.part(name).unwrap(), &rdrawcraft_container::XmlLimits::default(), &mut work).unwrap();
         work.xml_events
     };
     let want = events(&a, "META-INF/manifest.xml") + events(&b, "META-INF/manifest.xml") + events(&a, "content.xml") + events(&b, "content.xml");
@@ -167,9 +167,9 @@ fn empty_records(folders: usize, records: usize) -> Vec<u8> {
 fn the_copy_and_its_account_count_the_records_of_the_extra_fields_they_walk() {
     let walked = |folders: usize| {
         let bytes = empty_records(folders, 500);
-        let (mut copy, mut account) = (diacraft_container::Work::default(), diacraft_container::Work::default());
-        diacraft_odg::copy_unchanged_counted(&bytes, &Limits::default(), &mut copy).unwrap();
-        diacraft_odg::copy_account_counted(&bytes, &Limits::default(), &mut account).unwrap();
+        let (mut copy, mut account) = (rdrawcraft_container::Work::default(), rdrawcraft_container::Work::default());
+        rdrawcraft_odg::copy_unchanged_counted(&bytes, &Limits::default(), &mut copy).unwrap();
+        rdrawcraft_odg::copy_account_counted(&bytes, &Limits::default(), &mut account).unwrap();
         (copy.local_extra_records, account.local_extra_records)
     };
     let (small, big) = (walked(100), walked(400));
@@ -179,6 +179,6 @@ fn the_copy_and_its_account_count_the_records_of_the_extra_fields_they_walk() {
 
 #[test]
 fn what_a_copy_leaves_out_has_six_reasons_each_a_fixed_word() {
-    let words: Vec<&str> = diacraft_odg::Dropped::default().reasons().iter().map(|(word, _)| *word).collect();
+    let words: Vec<&str> = rdrawcraft_odg::Dropped::default().reasons().iter().map(|(word, _)| *word).collect();
     assert_eq!(words, ["unannounced", "descriptor_form", "directory_tail", "zip64_end_records", "archive_comment", "after_end_record"]);
 }

@@ -1,10 +1,10 @@
-//! The themes DiaCraft ships. **They are originals** (`docs/provenance.md`): the names are coined here and none is a name of another
+//! The themes RDrawCraft ships. **They are originals** (`docs/provenance.md`): the names are coined here and none is a name of another
 //! application's theme; the colours were picked by hand for these palettes and no colour of another application's theme was looked up or
 //! copied (each palette is six accents and the dark, light and link colours that go with them, chosen together by hand and checked only against
-//! the rule that the dark colours read on the light ones); the typefaces are open families (Liberation, DejaVu) that DiaCraft may name, since a face is named in a drawing and never embedded;
+//! the rule that the dark colours read on the light ones); the typefaces are open families (Liberation, DejaVu) that RDrawCraft may name, since a face is named in a drawing and never embedded;
 //! and the lists of formats (`kit.rs`) are plain numbers of our own.
 //!
-//! **What a theme is** here: a [`ThemeDef`] (`diacraft_vsdx::ThemeDef`), written into the drawing as a theme part when it is first used. The
+//! **What a theme is** here: a [`ThemeDef`] (`rdrawcraft_vsdx::ThemeDef`), written into the drawing as a theme part when it is first used. The
 //! five components of a theme carry one number (`scheme`), as the pages of real files hold one number in all five cells:
 //! 1001 to 1005 for these, far from the 33 to 60 the samples' parts carry, so that a drawing that
 //! holds both never selects the wrong part by the number. **Four variants** each: four colour variants (the accents in
@@ -13,9 +13,9 @@
 
 use std::sync::{Arc, OnceLock};
 
-use diacraft_color::Rgba;
-use diacraft_doc::{SchemeId, Theme};
-use diacraft_vsdx::{ThemeDef, read_theme_part, theme_part_bytes};
+use rdrawcraft_color::Rgba;
+use rdrawcraft_doc::{SchemeId, Theme};
+use rdrawcraft_vsdx::{ThemeDef, read_theme_part, theme_part_bytes};
 
 use super::kit::{Look, background_fills, connector_background_fills, entries};
 

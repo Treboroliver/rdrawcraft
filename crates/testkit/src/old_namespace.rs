@@ -1,7 +1,7 @@
 //! Files written with the namespace that builds made before the id moved to the domain `diacraft.app` wrote (APPID): `urn:io.github.one_bit.diacraft:extension`.
 //!
-//! **They are made by a build of `main` at 3f696318 and not by hand.** `fixtures/old-namespace.json` holds the parts of five files that its `diacraft-cli` wrote (`made_by` and `recipe`
-//! in the file say how): a drawing as `.diacraft`, that drawing written as a VSDX file and as an `.odg` from the model, the VSDX file written as an `.odg` and that `.odg` written as
+//! **They are made by a build of `main` at 3f696318 and not by hand.** `fixtures/old-namespace.json` holds the parts of five files that its `rdrawcraft-cli` wrote (`made_by` and `recipe`
+//! in the file say how): a drawing as `.rdrawcraft`, that drawing written as a VSDX file and as an `.odg` from the model, the VSDX file written as an `.odg` and that `.odg` written as
 //! a VSDX file (each of the last two carries what the other format cannot say, in the namespace). Each part is the text or the bytes the CLI wrote; the archives are put together again
 //! here, the `mimetype` first and stored, and the rest deflated. The names of the format's own URIs and folders are spelled with a token in the file (`⟦m⟧`, `⟦V⟧` and `⟦v⟧`), as
 //! the tree's rules for names ask, and are put back when the part is read.
@@ -22,19 +22,19 @@ const FIXTURES: &str = include_str!("../fixtures/old-namespace.json");
 /// The namespace the files were written with, spelled out here and not through the constant of the model, which is the current one.
 pub const OLD_NAMESPACE: &str = "urn:io.github.one_bit.diacraft:extension";
 
-/// A drawing of two pages and two shapes, saved as `.diacraft`: every part is in the old namespace.
-pub const DRAWING_DIACRAFT: &str = "old-drawing.diacraft";
-/// That drawing written as a VSDX file from the model: the DiaCraft solution part holds the Snap and Glue options the window has no flag for.
-pub const DRAWING_VSDX: &str = "old-from-diacraft.vsdx";
+/// A drawing of two pages and two shapes, saved as `.rdrawcraft`: every part is in the old namespace.
+pub const DRAWING_RDRAWCRAFT: &str = "old-drawing.rdrawcraft";
+/// That drawing written as a VSDX file from the model: the RDrawCraft solution part holds the Snap and Glue options the window has no flag for.
+pub const DRAWING_VSDX: &str = "old-from-rdrawcraft.vsdx";
 /// That drawing written as an `.odg` from the model: the carrier `DiaCraft/document.xml` and the attributes of the namespace.
-pub const DRAWING_ODG: &str = "old-from-diacraft.odg";
+pub const DRAWING_ODG: &str = "old-from-rdrawcraft.odg";
 /// The VSDX file written as an `.odg`: the carrier holds what the VSDX file held and OpenDocument cannot say.
 pub const VSDX_AS_ODG: &str = "old-vsdx-as.odg";
-/// The `.odg` written as a VSDX file: the solution part holds items, and a relationship of the old type leads to a part of DiaCraft's own.
+/// The `.odg` written as a VSDX file: the solution part holds items, and a relationship of the old type leads to a part of RDrawCraft's own.
 pub const ODG_AS_VSDX: &str = "old-odg-as.vsdx";
 
 /// The five files, by name.
-pub const NAMES: [&str; 5] = [DRAWING_DIACRAFT, DRAWING_VSDX, DRAWING_ODG, VSDX_AS_ODG, ODG_AS_VSDX];
+pub const NAMES: [&str; 5] = [DRAWING_RDRAWCRAFT, DRAWING_VSDX, DRAWING_ODG, VSDX_AS_ODG, ODG_AS_VSDX];
 
 /// Puts the names back that the file spells with a token.
 fn untoken(text: &str) -> String {
@@ -112,7 +112,7 @@ mod tests {
             let holding: usize = all.iter().filter(|(_, bytes)| String::from_utf8_lossy(bytes).contains(OLD_NAMESPACE)).count();
             assert!(holding >= 1, "{name} holds the old namespace in no part");
             assert!(
-                all.iter().all(|(_, bytes)| !String::from_utf8_lossy(bytes).contains("urn:app.diacraft")),
+                all.iter().all(|(_, bytes)| !String::from_utf8_lossy(bytes).contains("urn:app.rdrawcraft")),
                 "{name} holds the current namespace: it was not written by a build before the move"
             );
             let bytes = file(name);

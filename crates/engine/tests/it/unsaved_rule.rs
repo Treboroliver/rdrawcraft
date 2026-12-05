@@ -2,12 +2,12 @@
 //! to; when the formula gives no value (an error, a function the evaluator lacks, steps that ran out) the picture read the root style's value for a shape's cell that the root style
 //! holds, and the readers of the edit commands (`Worked`) read it as saved, which is no value. A cell could be drawn one way and picked, moved or reported another.
 //!
-//! These tests hold the two to each other: for every kind of failure, the number the commands' reader gives is the number the renderer reads (`diacraft_render::read_cell`).
+//! These tests hold the two to each other: for every kind of failure, the number the commands' reader gives is the number the renderer reads (`rdrawcraft_render::read_cell`).
 
-use diacraft_doc::{Cell, CellAddr, Document, Owner, Resolver, ShapeRef, SheetRef};
-use diacraft_engine::draw::worked::{Answer, Worked, WorkedBudget};
-use diacraft_render::{CellValue, read_cell, read_cell_within};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Cell, CellAddr, Document, Owner, Resolver, ShapeRef, SheetRef};
+use rdrawcraft_engine::draw::worked::{Answer, Worked, WorkedBudget};
+use rdrawcraft_render::{CellValue, read_cell, read_cell_within};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
 const WEIGHT: &str = "LineWeight";
 const ROOT_WEIGHT: f64 = 0.0625;

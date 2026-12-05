@@ -1,10 +1,10 @@
-//! Opening `.eddx` files: `file.open` reads a file by its bytes, after the `.diacraft`, `.odg` and `.drawio` readers
-//! and before the VSDX reader (`cmd/file.rs`), with the reader of the `diacraft-eddx` crate.
+//! Opening `.eddx` files: `file.open` reads a file by its bytes, after the `.rdrawcraft`, `.odg` and `.drawio` readers
+//! and before the VSDX reader (`cmd/file.rs`), with the reader of the `rdrawcraft-eddx` crate.
 
 use std::path::Path;
 use std::sync::Arc;
 
-use diacraft_eddx::{EddxError, ErrorKind, Limits, Read};
+use rdrawcraft_eddx::{EddxError, ErrorKind, Limits, Read};
 
 use crate::error::{OpenProblem, Result, cannot_open};
 use crate::memory::Reservation;
@@ -27,7 +27,7 @@ pub(crate) struct Done {
 pub(crate) fn open(s: &mut Session, cmd: &str, path: &str, bytes: Vec<u8>, reservation: &Reservation) -> Result<Outcome> {
     let size = bytes.len();
     let limits = limits_of(reservation, size);
-    let read = match diacraft_eddx::read(&bytes, &limits) {
+    let read = match rdrawcraft_eddx::read(&bytes, &limits) {
         Ok(read) => read,
         Err(e) if e.kind == ErrorKind::NotMine => return Ok(Outcome::NotMine(bytes)),
         Err(e) => return Err(cannot_open(cmd, problem(&e), e.words)),
@@ -35,9 +35,9 @@ pub(crate) fn open(s: &mut Session, cmd: &str, path: &str, bytes: Vec<u8>, reser
     drop(bytes);
     let Read { mut doc, pages, kind } = read;
     let page_ids: Vec<u32> = doc.pages.iter().map(|p| p.id).collect();
-    let budget = diacraft_calc::Budget::default();
+    let budget = rdrawcraft_calc::Budget::default();
     for id in page_ids {
-        let _ = diacraft_calc::commit_in(&mut doc, &budget, crate::measure::eval_options(), diacraft_calc::Scope::Page(id));
+        let _ = rdrawcraft_calc::commit_in(&mut doc, &budget, crate::measure::eval_options(), rdrawcraft_calc::Scope::Page(id));
     }
     let file_name = Path::new(path).file_name().and_then(|n| n.to_str()).unwrap_or_default();
     let stem = stem_of(file_name);
@@ -46,18 +46,18 @@ pub(crate) fn open(s: &mut Session, cmd: &str, path: &str, bytes: Vec<u8>, reser
     }
     s.replace_document(cmd, doc)?;
     let form = match kind {
-        diacraft_eddx::Kind::Package => "package",
-        diacraft_eddx::Kind::PlainXml => "plain",
+        rdrawcraft_eddx::Kind::Package => "package",
+        rdrawcraft_eddx::Kind::PlainXml => "plain",
     };
     Ok(Outcome::Done(Done { form, pages, bytes: size }))
 }
 
 /// Reads an `.eddx` file without a session, for CLI `export` / `convert`.
-pub fn read_unattended(bytes: &[u8]) -> std::result::Result<Option<diacraft_doc::Document>, String> {
-    if diacraft_eddx::sniff(bytes).is_none() {
+pub fn read_unattended(bytes: &[u8]) -> std::result::Result<Option<rdrawcraft_doc::Document>, String> {
+    if rdrawcraft_eddx::sniff(bytes).is_none() {
         return Ok(None);
     }
-    match diacraft_eddx::read(bytes, &Limits::default()) {
+    match rdrawcraft_eddx::read(bytes, &Limits::default()) {
         Ok(read) => Ok(Some(read.doc)),
         Err(e) if e.kind == ErrorKind::NotMine => Ok(None),
         Err(e) => Err(e.words),

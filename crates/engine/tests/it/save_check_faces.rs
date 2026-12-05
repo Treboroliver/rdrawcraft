@@ -1,15 +1,15 @@
-//! DiaCraft's own drawings said "1 font is missing" after a Save As `.odg`. The face was `Arial`, the one row the VSDX writer puts in the font table of a drawing whose table is empty
-//! (MS-VSDX asks for a row, and nothing names it): a drawing made from a built-in template holds it (the template is made as the bytes of a `.vstx` and read back), and so does every VSDX file DiaCraft
-//! writes from a new drawing. An `.odg` declares the faces its texts use, and DiaCraft's document file inside it carries the faces that hold more than a name, so the face was in no part of the file,
+//! RDrawCraft's own drawings said "1 font is missing" after a Save As `.odg`. The face was `Arial`, the one row the VSDX writer puts in the font table of a drawing whose table is empty
+//! (MS-VSDX asks for a row, and nothing names it): a drawing made from a built-in template holds it (the template is made as the bytes of a `.vstx` and read back), and so does every VSDX file RDrawCraft
+//! writes from a new drawing. An `.odg` declares the faces its texts use, and RDrawCraft's document file inside it carries the faces that hold more than a name, so the face was in no part of the file,
 //! and the check after the save counted it. **A face that is its name and nothing more is looked for in the file only where a cell names it** (the check's rule since this task): such a row says
 //! nothing a cell does not, and a face a text uses, or one that holds more than its name, is still a missing font when the file lacks it.
 //!
-//! Red on `d2605d1c`: each built-in template saved as `.odg`, a VSDX file DiaCraft wrote reopened and saved as `.odg`, and a drawing with a text in a font of its own, said "1 font is missing".
+//! Red on `d2605d1c`: each built-in template saved as `.odg`, a VSDX file RDrawCraft wrote reopened and saved as `.odg`, and a drawing with a text in a font of its own, said "1 font is missing".
 
 use std::sync::Arc;
 
-use diacraft_engine::check;
-use diacraft_testkit::package::{PageSpec, VsdxBuilder};
+use rdrawcraft_engine::check;
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder};
 use serde_json::{Value, json};
 
 use crate::native_common::{Dir, opened, pinned};
@@ -29,7 +29,7 @@ fn names_fonts(said: &Value) -> bool {
 }
 
 /// A session with a drawing started from `template` (`None`: a blank drawing), as File > New makes it.
-fn started(template: Option<&str>) -> diacraft_engine::Session {
+fn started(template: Option<&str>) -> rdrawcraft_engine::Session {
     let mut s = pinned();
     if let Some(id) = template {
         run(&mut s, "file.new", json!({ "template": id }));
@@ -37,17 +37,17 @@ fn started(template: Option<&str>) -> diacraft_engine::Session {
     s
 }
 
-/// **No drawing made new, blank or from a built-in template, names a font after a save in any format**: `.odg`, a VSDX type and `.diacraft`. Each failure is collected before the test asserts, so
+/// **No drawing made new, blank or from a built-in template, names a font after a save in any format**: `.odg`, a VSDX type and `.rdrawcraft`. Each failure is collected before the test asserts, so
 /// the message lists every template and format that named one.
 #[test]
 fn a_new_drawing_from_any_built_in_template_saved_in_any_format_names_no_font() {
     let dir = Dir::new();
     let mut ids: Vec<Option<&str>> = vec![None];
-    ids.extend(diacraft_engine::template::templates().iter().map(|t| Some(t.id)));
+    ids.extend(rdrawcraft_engine::template::templates().iter().map(|t| Some(t.id)));
     assert!(ids.len() >= 14, "the blank drawing and the shipped templates: {ids:?}");
     let mut failures = Vec::new();
     for id in &ids {
-        for ext in ["odg", "vsdx", "diacraft"] {
+        for ext in ["odg", "vsdx", "rdrawcraft"] {
             let mut s = started(*id);
             let name = format!("{}.{ext}", id.unwrap_or("blank"));
             let said = run(&mut s, "file.save_as", json!({ "path": dir.path(&name) }));
@@ -59,17 +59,17 @@ fn a_new_drawing_from_any_built_in_template_saved_in_any_format_names_no_font() 
     assert!(failures.is_empty(), "these saves name a font: {failures:#?}");
 }
 
-/// **A VSDX file DiaCraft wrote, opened and saved as `.odg`, names no font** (the demo's `office-network.vsdx`, made from Basic Network, converted to `.odg`): its table holds the one row of a new
+/// **A VSDX file RDrawCraft wrote, opened and saved as `.odg`, names no font** (the demo's `office-network.vsdx`, made from Basic Network, converted to `.odg`): its table holds the one row of a new
 /// drawing, which nothing names.
 #[test]
-fn a_vsdx_file_diacraft_wrote_names_no_font_when_saved_as_an_odg() {
+fn a_vsdx_file_rdrawcraft_wrote_names_no_font_when_saved_as_an_odg() {
     let dir = Dir::new();
     for (template, name) in [(None, "blank"), (Some("basic_network"), "network")] {
         let mut s = started(template);
         run(&mut s, "file.save_as", json!({ "path": dir.path(&format!("{name}.vsdx")) }));
         let mut reopened = opened(&dir.path(&format!("{name}.vsdx")));
         let faces: Vec<String> = reopened.document().unwrap().fonts.iter().map(|f| f.name_u.to_string()).collect();
-        assert_eq!(faces, ["Arial"], "{name}: the table of a VSDX file DiaCraft wrote from a new drawing");
+        assert_eq!(faces, ["Arial"], "{name}: the table of a VSDX file RDrawCraft wrote from a new drawing");
         let said = run(&mut reopened, "file.save_as", json!({ "path": dir.path(&format!("{name}.odg")) }));
         assert_eq!(said["checked"]["done"], json!(true), "{name}: {said}");
         assert!(!names_fonts(&said), "{name}: {}", classes(&said));
@@ -77,7 +77,7 @@ fn a_vsdx_file_diacraft_wrote_names_no_font_when_saved_as_an_odg() {
 }
 
 /// A drawing started from Basic Flowchart with a Process shape whose text is in `face`.
-fn with_a_text_in(face: &str) -> diacraft_engine::Session {
+fn with_a_text_in(face: &str) -> rdrawcraft_engine::Session {
     let mut s = started(Some("basic_flowchart"));
     run(&mut s, "shape.drop", json!({ "master": "process", "page": 1, "x": 3.0, "y": 4.0 }));
     run(&mut s, "shape.set_text", json!({ "id": 1, "text": "Hello" }));
@@ -108,7 +108,7 @@ fn the_face_a_text_uses_comes_back_and_the_row_nothing_names_is_no_loss() {
 fn a_face_a_text_uses_that_the_file_lacks_is_still_a_missing_font() {
     let dir = Dir::new();
     let mut s = with_a_text_in("Liberation Serif");
-    let lose = |doc: &mut diacraft_doc::Document| Arc::make_mut(&mut doc.fonts).retain(|f| &*f.name_u != "Liberation Serif");
+    let lose = |doc: &mut rdrawcraft_doc::Document| Arc::make_mut(&mut doc.fonts).retain(|f| &*f.name_u != "Liberation Serif");
     let said = check::with_tamper(lose, || run(&mut s, "file.save_as", json!({ "path": dir.path("lost.odg") })));
     assert_eq!(said["checked"]["classes"], json!([{ "class": "fonts", "words": "1 font is missing", "count": 1 }]), "{said}");
 }
@@ -128,7 +128,7 @@ fn a_face_with_attributes_that_the_file_lacks_is_a_missing_font_though_nothing_n
     assert_eq!(said["checked"]["done"], json!(true), "{said}");
     assert!(!names_fonts(&said), "the face rides and comes back: {}", classes(&said));
     let mut s = opened(&path);
-    let lose = |doc: &mut diacraft_doc::Document| Arc::make_mut(&mut doc.fonts).clear();
+    let lose = |doc: &mut rdrawcraft_doc::Document| Arc::make_mut(&mut doc.fonts).clear();
     let said = check::with_tamper(lose, || run(&mut s, "file.save_as", json!({ "path": dir.path("lost.odg") })));
     assert_eq!(said["checked"]["classes"], json!([{ "class": "fonts", "words": "1 font is missing", "count": 1 }]), "{said}");
 }

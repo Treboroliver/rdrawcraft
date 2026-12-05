@@ -19,7 +19,7 @@
 use std::collections::hash_map::Entry;
 use std::collections::{BTreeSet, HashMap, HashSet};
 
-use diacraft_doc::{CellAddr, Document, ShapeType};
+use rdrawcraft_doc::{CellAddr, Document, ShapeType};
 
 use super::page::{Page, Unique};
 use crate::draw::ties::{IN_CONTAINER, IN_LIST, LIST_MEMBERS, MAX_TIE_MARKS, MEMBERS, ON_EDGE, Ties};
@@ -223,7 +223,7 @@ impl Graph {
             // A call that a shape left empty goes, but a container's list of members stays, empty: it says the shape is a container.
             t.drop_emptied(&[MEMBERS]);
             let source = t.print();
-            if t.named() > MAX_TIE_MARKS || (source != "SUM()" && !diacraft_formula::parse(&source).is_parsed()) {
+            if t.named() > MAX_TIE_MARKS || (source != "SUM()" && !rdrawcraft_formula::parse(&source).is_parsed()) {
                 return Err(Problem::failed(format!(
                     "shape {id} would name more shapes than a formula can hold ({MAX_TIE_MARKS} at most): it holds too many containers or members"
                 )));
@@ -239,7 +239,7 @@ impl Graph {
             if source == "SUM()" {
                 counted.remove_cell(&CellAddr::direct("Relationships"));
             } else {
-                let mut cell = diacraft_doc::Cell::with_formula(&source, Some(diacraft_doc::Value::from_text("0")));
+                let mut cell = rdrawcraft_doc::Cell::with_formula(&source, Some(rdrawcraft_doc::Value::from_text("0")));
                 cell.unit = old.and_then(|c| c.unit);
                 counted.set_cell(&CellAddr::direct("Relationships"), cell).map_err(|e| Problem::failed(e.to_string()))?;
             }
@@ -315,7 +315,7 @@ pub(super) fn arrive(page: &Page<'_>, graph: &mut Graph, ids: &[u32]) -> Result<
         if !page.has(*id) || !is_candidate(page, *id) || !page.usable(*id)? {
             continue;
         }
-        // A member of a list DiaCraft lays out is in its place by the list: it is not made a member of the frame that holds the list (`lists::after_move`).
+        // A member of a list RDrawCraft lays out is in its place by the list: it is not made a member of the frame that holds the list (`lists::after_move`).
         if super::lists::is_laid(page, *id)? {
             continue;
         }

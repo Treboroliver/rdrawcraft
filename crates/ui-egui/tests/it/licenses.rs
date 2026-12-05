@@ -1,10 +1,10 @@
 //! The Third-party licences window: `app.licenses` shows `THIRD-PARTY-LICENSES.txt` (built into the window) in a list that scrolls, and the
 //! About panel's Third-party licences link runs that command. Driven frame by frame with kittest, so nothing here needs a display.
 
-use diacraft_engine::Session;
-use diacraft_ui_egui::DiacraftApp;
-use diacraft_ui_egui::licenses::{self, TEXT};
-use diacraft_ui_egui::splash::{LICENSES_HINT, SplashKind};
+use rdrawcraft_engine::Session;
+use rdrawcraft_ui_egui::RdrawcraftApp;
+use rdrawcraft_ui_egui::licenses::{self, TEXT};
+use rdrawcraft_ui_egui::splash::{LICENSES_HINT, SplashKind};
 use egui::{Key, Modifiers, Pos2, Rect, vec2};
 use egui_kittest::kittest::Queryable;
 use serde_json::json;
@@ -12,11 +12,11 @@ use serde_json::json;
 use crate::editing::{at, key, shape_ids};
 use crate::support::{Rest, Window, click, run_command, window};
 
-fn app() -> DiacraftApp {
+fn app() -> RdrawcraftApp {
     let mut session = Session::new();
     session.execute("file.new", &json!({})).unwrap();
     session.execute("shape.drop", &json!({"master": "Rectangle", "page": 1, "x": 1.0, "y": 8.0})).unwrap();
-    DiacraftApp::new(session, None)
+    RdrawcraftApp::new(session, None)
 }
 
 fn licenses_window(size: [f32; 2]) -> Window {
@@ -36,7 +36,7 @@ fn rect_of(w: &Window, name: &str) -> Rect {
 fn the_text_in_the_window_is_the_file_of_the_repository() {
     let file = std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../THIRD-PARTY-LICENSES.txt")).unwrap();
     assert_eq!(TEXT, file);
-    assert!(TEXT.contains("libmimalloc-sys") && TEXT.contains("diacraft-cli"));
+    assert!(TEXT.contains("libmimalloc-sys") && TEXT.contains("rdrawcraft-cli"));
 }
 
 /// The words over the list name the file it is: the desktop's comes in the download, the web build's is the one the website links (the web build is no
@@ -47,18 +47,18 @@ fn the_words_over_the_list_name_the_file_of_the_build() {
     assert_eq!(licenses::INTRO.contains("comes in the download"), !cfg!(target_arch = "wasm32"));
     assert!(licenses::INTRO.contains("THIRD-PARTY-LICENSES"), "{}", licenses::INTRO);
     // The text it shows begins with the title of the file it names.
-    assert!(TEXT.starts_with("DiaCraft: third-party licences"));
+    assert!(TEXT.starts_with("RDrawCraft: third-party licences"));
 }
 
-/// The web build shows its own list, the file of the repository that holds the crates of `diacraft-web`: not the desktop programs' (it has no
+/// The web build shows its own list, the file of the repository that holds the crates of `rdrawcraft-web`: not the desktop programs' (it has no
 /// C library and no window system), and the same file the website links beside the app. **It does not carry the file**: the page fetches it, and the
 /// tests of that are in `assets.rs`; this holds the file itself.
 #[test]
 fn the_web_builds_list_is_the_web_file_of_the_repository_and_not_the_desktops() {
     let web = std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../THIRD-PARTY-LICENSES-WEB.txt")).unwrap();
-    assert!(web.starts_with("DiaCraft: third-party licences (the web build)\n"), "{}", &web[..60]);
-    assert!(web.contains("diacraft-web") && web.contains("wasm-bindgen"), "the web build's crates are named");
-    assert!(!web.contains("libmimalloc-sys 0") && !web.contains("diacraft-cli"), "no program of the downloads, no C allocator");
+    assert!(web.starts_with("RDrawCraft: third-party licences (the web build)\n"), "{}", &web[..60]);
+    assert!(web.contains("rdrawcraft-web") && web.contains("wasm-bindgen"), "the web build's crates are named");
+    assert!(!web.contains("libmimalloc-sys 0") && !web.contains("rdrawcraft-cli"), "no program of the downloads, no C allocator");
     assert_ne!(web, TEXT);
 }
 
@@ -80,7 +80,7 @@ fn the_command_opens_the_window_with_the_list_and_a_close_button() {
     w.get_by_label("Third-party licences");
     w.get_by_label("Close");
     // The first rows of the file are in view, and not the end of it.
-    w.get_by_label("DiaCraft: third-party licences");
+    w.get_by_label("RDrawCraft: third-party licences");
     assert!(w.query_by_label("End of the third-party licences.").is_none(), "only the rows in view are laid out");
     assert!(w.state().is_modal_open(), "nothing under it takes the keys or the pointer");
     assert_eq!(w.state().ui_panics(), 0);
@@ -89,7 +89,7 @@ fn the_command_opens_the_window_with_the_list_and_a_close_button() {
 /// One that is open stays as it is, and a window with no drawing can open it too (About is in the File view of a window with none).
 #[test]
 fn it_needs_no_drawing_and_a_second_open_changes_nothing() {
-    let mut w = window(DiacraftApp::new(Session::new(), None), [1280.0, 800.0]);
+    let mut w = window(RdrawcraftApp::new(Session::new(), None), [1280.0, 800.0]);
     run_command(&mut w, "app.licenses", json!({}));
     assert!(open(&w));
     w.state_mut().execute("app.licenses", &json!({})).unwrap();
@@ -167,11 +167,11 @@ fn the_keys_scroll_the_list() {
     key(&mut w, Key::End, Modifiers::NONE);
     w.rest();
     w.get_by_label("End of the third-party licences.");
-    assert!(w.query_by_label("DiaCraft: third-party licences").is_none(), "the first row is out of view at the end");
+    assert!(w.query_by_label("RDrawCraft: third-party licences").is_none(), "the first row is out of view at the end");
     key(&mut w, Key::Home, Modifiers::NONE);
     w.rest();
     assert_eq!(offset(&w), 0.0);
-    w.get_by_label("DiaCraft: third-party licences");
+    w.get_by_label("RDrawCraft: third-party licences");
 }
 
 /// It fits every window size: the card stays inside the window, with the list and the Close button on it.
@@ -194,10 +194,10 @@ fn the_window_fits_every_window_size() {
 #[test]
 fn it_is_a_window_command_that_takes_close_and_nothing_else() {
     let w = licenses_window([900.0, 600.0]);
-    let command = diacraft_ui_egui::commands::find_ui_command("app.licenses").expect("the window has an app.licenses");
+    let command = rdrawcraft_ui_egui::commands::find_ui_command("app.licenses").expect("the window has an app.licenses");
     assert_eq!(command.label, "Third-Party Licences");
     assert!(command.params.contains("close: true") && command.params.contains("THIRD-PARTY-LICENSES.txt"), "{}", command.params);
-    assert!(diacraft_ui_egui::commands::known("app.licenses"));
+    assert!(rdrawcraft_ui_egui::commands::known("app.licenses"));
     assert_eq!(w.state().command_enabled("app.licenses"), Ok(()));
     let mut w = w;
     let refused = w.state_mut().execute("app.licenses", &json!({"wrong": 1})).unwrap_err().to_string();

@@ -10,10 +10,10 @@
 
 use std::collections::BTreeMap;
 
-use diacraft_doc::{CellAddr, Document, Member, Owner, Resolved, Resolver, RowKey, ShapeRef, SheetRef};
-use diacraft_engine::Session;
-use diacraft_engine::stencil::all_masters;
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder};
+use rdrawcraft_doc::{CellAddr, Document, Member, Owner, Resolved, Resolver, RowKey, ShapeRef, SheetRef};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::stencil::all_masters;
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder};
 use serde_json::{Value, json};
 
 use crate::edit::{doc, id_of};
@@ -129,7 +129,7 @@ fn reopened(s: &mut Session, dir: &Dir, file: &str) -> Session {
 /// The shape made wider by half of its width: a resize works its formulas out again, which is when a formula that names the wrong shape shows. `false` when the command refuses.
 fn resize_wider(s: &mut Session, id: u32, k: f64) -> bool {
     let page = first_page(doc(s));
-    let Some(f) = diacraft_engine::draw::shape_frame(doc(s), page, id) else { return false };
+    let Some(f) = rdrawcraft_engine::draw::shape_frame(doc(s), page, id) else { return false };
     let params = json!({"id": id, "page": page, "x": f.x / k, "y": f.y / k, "width": f.width * 1.5 / k, "height": f.height / k});
     s.execute("shape.resize", &params).is_ok()
 }
@@ -270,7 +270,7 @@ fn every_master_is_dropped_at_the_scales_round_the_edge_of_the_range() {
 /// A pool dropped at 1:8 is a pool: a lane can be added to it and it survives a trip through each file type, as it does at 1:1.
 #[test]
 fn a_pool_dropped_at_the_edge_of_the_range_is_worked_on_as_any_other() {
-    for file in ["pool.diacraft", "pool.vsdx", "pool.odg"] {
+    for file in ["pool.rdrawcraft", "pool.vsdx", "pool.odg"] {
         let dir = Dir::new();
         let mut s = page_at(8.0);
         run(&mut s, "shape.drop", json!({"master": "bpmn.pool", "stencil": "bpmn", "page": 1, "x": 5.5, "y": 4.25}));
@@ -444,10 +444,10 @@ fn named_ids(source: &str) -> Vec<u32> {
 }
 
 /// Every formula a shape of the tree holds in a cell of its own, with where it is, and the `ID` of each shape of the tree.
-fn formulas_of(shape: &diacraft_doc::Shape, ids: &mut Vec<u32>, out: &mut Vec<(u32, String, String)>) {
+fn formulas_of(shape: &rdrawcraft_doc::Shape, ids: &mut Vec<u32>, out: &mut Vec<(u32, String, String)>) {
     ids.push(shape.id);
-    let mut note = |place: String, cell: &diacraft_doc::Cell| {
-        if let diacraft_doc::FormulaSlot::Local(f) = &cell.formula {
+    let mut note = |place: String, cell: &rdrawcraft_doc::Cell| {
+        if let rdrawcraft_doc::FormulaSlot::Local(f) = &cell.formula {
             out.push((shape.id, place, f.source.to_string()));
         }
     };
@@ -516,7 +516,7 @@ fn a_master_formula_that_names_a_shape_the_instance_lacks_is_the_constant_of_its
     let member = top.children.get(0).unwrap().id;
     let at = doc(&t).find_shape(Owner::Page(first_page(doc(&t))), member).unwrap();
     let res = Resolver::new(doc(&t));
-    let rows = res.effective_rows(&SheetRef::Shape(at), &diacraft_doc::SectionKey::new("Geometry", Some(0))).unwrap();
+    let rows = res.effective_rows(&SheetRef::Shape(at), &rdrawcraft_doc::SectionKey::new("Geometry", Some(0))).unwrap();
     let x = rows.get(1).and_then(|row| row.cells.iter().find(|(n, _)| n.as_str() == "X")).and_then(|(_, found)| val_of(found));
     assert!(matches!(x, Some(Val::N(n)) if near(n, 1.0)), "the outline's second point keeps the value the master gave it: {x:?}");
     let _ = &mut t;
@@ -641,7 +641,7 @@ fn member_frames(d: &Document, id: u32) -> Vec<FrameCell> {
 /// The instance `id` made twice as wide, its lower-left corner where it was (`shape.resize`).
 fn twice_as_wide(s: &mut Session, id: u32) {
     let page = first_page(doc(s));
-    let f = diacraft_engine::draw::shape_frame(doc(s), page, id).unwrap();
+    let f = rdrawcraft_engine::draw::shape_frame(doc(s), page, id).unwrap();
     run(s, "shape.resize", json!({"id": id, "page": page, "x": f.x, "y": f.y, "width": f.width * 2.0, "height": f.height}));
 }
 
@@ -665,7 +665,7 @@ fn frames_differ(a: &[FrameCell], b: &[FrameCell]) -> Vec<String> {
 /// **The case the limit named**. A BPMN task's type marker is 0.2 inch square, 0.07 inch in from the top left corner, by
 /// formulas of its master (`GUARD(0.2*IF(Sheet.5!DropOnPageScale>0,...))`, `GUARD(Sheet.5!Height-0.17*...)`), and its name's block is 0.1 inch narrower than the task. Dropped in a new drawing and made
 /// twice as wide, the marker keeps its size and place and the name's block follows the width. Saved as `.odg`, read again and made twice as wide by the same resize, the drawing read from the file
-/// stretched the marker to 0.4 inch, as a plain shape is stretched, since a member's frame was a value in the file; a `.diacraft` file kept the formulas. Now the frame of every member comes back
+/// stretched the marker to 0.4 inch, as a plain shape is stretched, since a member's frame was a value in the file; a `.rdrawcraft` file kept the formulas. Now the frame of every member comes back
 /// from an `.odg` with the formulas of its master, each naming the shapes of the instance, and the two drawings are the same after the resize.
 #[test]
 fn a_bpmn_task_read_from_an_odg_keeps_its_markers_size_when_it_is_made_twice_as_wide() {
@@ -675,28 +675,28 @@ fn a_bpmn_task_read_from_an_odg_keeps_its_markers_size_when_it_is_made_twice_as_
         let id = id_of(&drop_on(&mut s, "bpmn.task"));
         (s, id)
     };
-    // The drawing never saved, and two drops the same, one saved as `.odg` and one as `.diacraft`, each read again.
+    // The drawing never saved, and two drops the same, one saved as `.odg` and one as `.rdrawcraft`, each read again.
     let (mut s, id) = task();
     let before = member_frames(doc(&s), id);
     // The type marker is the second member, the name's block the last.
     let marker = cell_of(&before, "m1.Width");
     assert!(marker.value.is_some_and(|w| near(w, 0.2)), "the marker is 0.2 inch wide: {marker:?}");
     let mut from_odg = reopened(&mut task().0, &dir, "task.odg");
-    let mut from_diacraft = reopened(&mut task().0, &dir, "task.diacraft");
-    let (odg_id, diacraft_id) = (first_shape(&from_odg), first_shape(&from_diacraft));
+    let mut from_rdrawcraft = reopened(&mut task().0, &dir, "task.rdrawcraft");
+    let (odg_id, rdrawcraft_id) = (first_shape(&from_odg), first_shape(&from_rdrawcraft));
     let read = member_frames(doc(&from_odg), odg_id);
     assert!(frames_differ(&before, &read).is_empty(), "the frames read from the .odg: {:#?}", frames_differ(&before, &read));
     twice_as_wide(&mut s, id);
     twice_as_wide(&mut from_odg, odg_id);
-    twice_as_wide(&mut from_diacraft, diacraft_id);
-    let (never, odg, native) = (member_frames(doc(&s), id), member_frames(doc(&from_odg), odg_id), member_frames(doc(&from_diacraft), diacraft_id));
+    twice_as_wide(&mut from_rdrawcraft, rdrawcraft_id);
+    let (never, odg, native) = (member_frames(doc(&s), id), member_frames(doc(&from_odg), odg_id), member_frames(doc(&from_rdrawcraft), rdrawcraft_id));
     // The drawing never saved: the marker keeps its size and its place from the top left corner, and the name's block is the new width less 0.1 inch.
     for (key, want) in [("m1.Width", 0.2), ("m1.Height", 0.2), ("m1.PinX", 0.17), ("m1.PinY", 0.9 - 0.17), ("m5.Width", 2.8 - 0.1), ("m0.Width", 2.8)]
     {
         let got = cell_of(&never, key);
         assert!(got.value.is_some_and(|v| near(v, want)), "never saved, after the resize: {key} is {want}: {got:?}");
     }
-    assert!(frames_differ(&never, &native).is_empty(), "read from a .diacraft file and resized: {:#?}", frames_differ(&never, &native));
+    assert!(frames_differ(&never, &native).is_empty(), "read from a .rdrawcraft file and resized: {:#?}", frames_differ(&never, &native));
     assert!(
         frames_differ(&never, &odg).is_empty(),
         "read from an .odg and resized, against the drawing never saved: {:#?}",
@@ -743,9 +743,9 @@ fn a_uml_class_read_from_an_odg_holds_its_size_and_its_compartments_stay_inside_
     assert!(grew.value.is_some_and(|h| h > 0.6), "never saved: six lines make the compartment taller than its least: {grew:?}");
     assert!(frames_differ(&before, &odg).is_empty(), "read from an .odg: the compartments keep their frames: {:#?}", frames_differ(&before, &odg));
     let page = first_page(doc(&t));
-    let group = diacraft_engine::draw::shape_frame(doc(&t), page, read).unwrap();
+    let group = rdrawcraft_engine::draw::shape_frame(doc(&t), page, read).unwrap();
     for k in 0..3 {
-        let m = diacraft_engine::draw::shape_frame(doc(&t), page, member_id(doc(&t), read, k)).unwrap();
+        let m = rdrawcraft_engine::draw::shape_frame(doc(&t), page, member_id(doc(&t), read, k)).unwrap();
         let (bottom, top) = (m.pin_y - m.height / 2.0, m.pin_y + m.height / 2.0);
         assert!(bottom >= -1e-9 && top <= group.height + 1e-9, "member {k} stands inside the class: {m:?} in {group:?}");
     }
@@ -770,7 +770,7 @@ fn every_group_master_read_from_an_odg_and_made_twice_as_wide_has_the_member_fra
         let mut t = reopened(&mut saved, &dir, "sweep.odg");
         let read = first_shape(&t);
         let page = first_page(doc(&s));
-        let f = diacraft_engine::draw::shape_frame(doc(&s), page, id).unwrap();
+        let f = rdrawcraft_engine::draw::shape_frame(doc(&s), page, id).unwrap();
         let params = json!({"id": id, "page": page, "x": f.x, "y": f.y, "width": f.width * 2.0, "height": f.height});
         let mut t_params = params.clone();
         t_params["id"] = json!(read);

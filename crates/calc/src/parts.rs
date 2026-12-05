@@ -14,9 +14,9 @@ use std::mem::{size_of, size_of_val};
 use std::ops::{ControlFlow, Range};
 use std::sync::Arc;
 
-use diacraft_doc::{CellAddr, Document, FormulaSlot, Lookup, Owner, Sheet, SheetRef, Source};
-use diacraft_formula::{Call, Expr, Formula, Index, Number, Qualifier};
-use diacraft_units::Unit;
+use rdrawcraft_doc::{CellAddr, Document, FormulaSlot, Lookup, Owner, Sheet, SheetRef, Source};
+use rdrawcraft_formula::{Call, Expr, Formula, Index, Number, Qualifier};
+use rdrawcraft_units::Unit;
 
 use crate::affected::Reader;
 use crate::changes::{SectionFormulas, each_formula};
@@ -140,7 +140,7 @@ impl PartNames {
     }
 
     /// What `after` gave another reading than `before`: nothing for two documents whose masters and styles are the same ones with the same names, which costs a comparison by pointer of
-    /// each (an edit of a master's or a style's cells keeps its names). At most [`diacraft_doc::MAX_MASTERS`] masters and the styles of each are looked at.
+    /// each (an edit of a master's or a style's cells keeps its names). At most [`rdrawcraft_doc::MAX_MASTERS`] masters and the styles of each are looked at.
     pub fn between(before: &Document, after: &Document) -> PartNames {
         let mut out = PartNames::default();
         let same_masters = before.masters.is_same_list_as(&after.masters)
@@ -541,7 +541,7 @@ fn about_a_renamed_part(ev: &mut Evaluator<'_, '_>, names: &PartNames, sheet: &S
                     return false;
                 }
                 (1..=at.path.len()).any(|k| {
-                    let above = at.path.get(..k).map(|path| diacraft_doc::ShapeRef { owner: at.owner, path: path.to_vec() });
+                    let above = at.path.get(..k).map(|path| rdrawcraft_doc::ShapeRef { owner: at.owner, path: path.to_vec() });
                     above
                         .and_then(|above| ev.res.shape(&above))
                         .and_then(|shape| shape.master)

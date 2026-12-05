@@ -1,10 +1,10 @@
 //! Quick Shapes, the masters above a stencil's divider, and the shapes the AutoConnect flyout offers from them.
-//! The choice is the drawing's: no undo step, and kept by every save in DiaCraft's own data.
+//! The choice is the drawing's: no undo step, and kept by every save in RDrawCraft's own data.
 
-use diacraft_doc::Document;
-use diacraft_engine::Session;
-use diacraft_testkit::package::{MasterSpec, VsdxBuilder, shape};
-use diacraft_vsdx::{WriteOptions, write_with};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::{MasterSpec, VsdxBuilder, shape};
+use rdrawcraft_vsdx::{WriteOptions, write_with};
 use serde_json::{Value, json};
 
 use crate::native_common::{Dir, PINNED};
@@ -116,7 +116,7 @@ fn a_master_is_added_to_the_quick_shapes_moved_and_taken_away() {
     assert_eq!(names(&v), ["Rectangle", "Square", "Ellipse", "Circle"]);
     assert_eq!((v["customized"].as_bool(), v["changed"].as_bool()), (Some(false), Some(true)));
     assert_eq!(run(&mut s, "stencil.reset", json!({ "stencil": "basic" }))["changed"], false, "nothing was set");
-    assert!(s.document().unwrap().diacraft.is_none(), "a drawing whose groups are all its stencils' own holds nothing of them");
+    assert!(s.document().unwrap().rdrawcraft.is_none(), "a drawing whose groups are all its stencils' own holds nothing of them");
 }
 
 #[test]
@@ -164,7 +164,7 @@ fn a_stencil_file_with_nothing_set_has_an_empty_group() {
     assert_eq!(names(&v), ["Echo"], "{v}");
     let v = run(&mut s, "stencil.reset", json!({ "stencil": id }));
     assert!(names(&v).is_empty() && v["customized"] == false && v["changed"] == true, "{v}");
-    assert!(s.document().unwrap().diacraft.is_none());
+    assert!(s.document().unwrap().rdrawcraft.is_none());
 }
 
 #[test]
@@ -214,13 +214,13 @@ fn a_stencil_files_group_is_kept_by_its_place() {
     run(&mut s, "stencil.add_quick", json!({ "stencil": c, "master": "Echo" }));
     let expected = [vec!["Alpha".to_owned()], vec!["Bravo".to_owned()], vec!["Echo".to_owned()]];
     assert_eq!(all(&mut s, [&a, &b, &c]), expected);
-    let data = s.document().unwrap().diacraft_child("quick_shapes").unwrap().attrs.get("v").unwrap().to_owned();
+    let data = s.document().unwrap().rdrawcraft_child("quick_shapes").unwrap().attrs.get("v").unwrap().to_owned();
     for folder in [one.path(""), two.path("")] {
         let last = std::path::Path::new(&folder).file_name().unwrap().to_string_lossy().into_owned();
         assert!(!data.contains(&last), "no folder of the person's is written into the drawing: {data}");
     }
     let dir = Dir::new();
-    let path = dir.path("placed.diacraft");
+    let path = dir.path("placed.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": path }));
     let mut back = opened(&path);
     let a = flowchart_file(&mut back, &one);
@@ -234,7 +234,7 @@ fn a_stencil_files_group_is_kept_by_its_place() {
 #[test]
 fn a_group_held_by_name_alone_is_read_until_the_file_has_one_of_its_own() {
     let mut doc = Document::new_blank();
-    assert!(doc.set_diacraft_child("quick_shapes", Some(&[("v", r#"[["f","nato",["2","3"]]]"#)])));
+    assert!(doc.set_rdrawcraft_child("quick_shapes", Some(&[("v", r#"[["f","nato",["2","3"]]]"#)])));
     let dir = Dir::new();
     let path = dir.path("old.vsdx");
     std::fs::write(&path, write_with(&doc, None, &WriteOptions::default()).unwrap().bytes).unwrap();
@@ -325,18 +325,18 @@ fn the_set_up_groups(s: &mut Session) {
     assert_eq!(group(s, "arrows")["customized"], false, "a stencil nobody set is the stencil's own");
 }
 
-/// Kept by `.diacraft`, by VSDX (the model writer and a save into the file itself) and by `.odg`: the choice is DiaCraft's own data, which every format carries.
+/// Kept by `.rdrawcraft`, by VSDX (the model writer and a save into the file itself) and by `.odg`: the choice is RDrawCraft's own data, which every format carries.
 #[test]
 fn the_choice_survives_a_save_and_a_reopen_in_each_format() {
     let dir = Dir::new();
     let mut s = set_up();
-    for name in ["q.diacraft", "q.vsdx", "q.odg"] {
+    for name in ["q.rdrawcraft", "q.vsdx", "q.odg"] {
         let path = dir.path(name);
         run(&mut s, "file.save_as", json!({ "path": path }));
         let mut back = opened(&path);
         the_set_up_groups(&mut back);
         // Saved on from the reopened drawing, to another format, it is still there.
-        let on = dir.path(&format!("on-{name}.diacraft"));
+        let on = dir.path(&format!("on-{name}.rdrawcraft"));
         run(&mut back, "file.save_as", json!({ "path": on }));
         the_set_up_groups(&mut opened(&on));
     }
@@ -397,7 +397,7 @@ fn a_save_and_a_reopen_keep_every_group_the_window_shows_whatever_the_stencils_a
     assert_eq!(names(&file_groups[1]), ["Foxtrot", "Bravo", "Charlie", "Delta"]);
     assert!(file_groups.iter().all(|g| g["customized"] == true));
     let dir = Dir::new();
-    for name in ["named.diacraft", "named.vsdx", "named.odg"] {
+    for name in ["named.rdrawcraft", "named.vsdx", "named.odg"] {
         let path = dir.path(name);
         run(&mut s, "file.save_as", json!({ "path": path }));
         let mut back = opened(&path);
@@ -413,12 +413,12 @@ fn reset_takes_the_data_out_and_the_next_save_holds_none() {
     let mut s = set_up();
     run(&mut s, "stencil.reset", json!({ "stencil": "flowchart" }));
     run(&mut s, "stencil.reset", json!({ "stencil": "basic" }));
-    assert!(s.document().unwrap().diacraft.is_none());
-    let path = dir.path("none.diacraft");
+    assert!(s.document().unwrap().rdrawcraft.is_none());
+    let path = dir.path("none.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": path }));
     let mut back = opened(&path);
     assert_eq!(group(&mut back, "basic")["customized"], false);
-    assert!(back.document().unwrap().diacraft.is_none());
+    assert!(back.document().unwrap().rdrawcraft.is_none());
 }
 
 /// A drawing whose data is not one this build can read shows each stencil's own and refuses to change it, and the data stays as it was.
@@ -433,7 +433,7 @@ fn data_that_cannot_be_read_is_kept_and_the_choice_is_refused_in_words() {
         ("many.vsdx", too_many),
     ] {
         let mut doc = Document::new_blank();
-        assert!(doc.set_diacraft_child("quick_shapes", Some(&[("v", text.as_str())])));
+        assert!(doc.set_rdrawcraft_child("quick_shapes", Some(&[("v", text.as_str())])));
         let path = dir.path(name);
         std::fs::write(&path, write_with(&doc, None, &WriteOptions::default()).unwrap().bytes).unwrap();
         let mut s = opened(&path);
@@ -451,7 +451,7 @@ fn data_that_cannot_be_read_is_kept_and_the_choice_is_refused_in_words() {
         }
         assert_eq!(snapshot(&s), before);
         assert_eq!(
-            s.document().unwrap().diacraft_child("quick_shapes").unwrap().attrs.get("v"),
+            s.document().unwrap().rdrawcraft_child("quick_shapes").unwrap().attrs.get("v"),
             Some(text.as_str()),
             "{name}: the data is as it was"
         );

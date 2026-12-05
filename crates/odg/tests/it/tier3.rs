@@ -1,15 +1,15 @@
 //! Tier 3, LibreOffice edits win ( the design's "Tier 3"; the proposal of for the names).
 //!
-//! A drawing DiaCraft saved is edited in LibreOffice (the edits are made here by hand in the bytes, as the probe's rules say LibreOffice writes them, since no
+//! A drawing RDrawCraft saved is edited in LibreOffice (the edits are made here by hand in the bytes, as the probe's rules say LibreOffice writes them, since no
 //! file of another program is committed) and read again. An item of tier 2 is stale only when the **native outputs** it determined changed (a path, a text, a
 //! name, a line end), and a stale item is left out so that the markup's own reading stands; an edit of what it took as **input** (a move, a resize) leaves it as
 //! it was, and so does every rewrite a LibreOffice save makes with no edit.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Master, Row, Section, SectionKey, Shape, ShapeList, ShapeType, Text, TextPart, Value};
+use rdrawcraft_doc::{Cell, CellName, Master, Row, Section, SectionKey, Shape, ShapeList, ShapeType, Text, TextPart, Value};
 
-use diacraft_odg::{Limits, ReadReport, read};
+use rdrawcraft_odg::{Limits, ReadReport, read};
 
 use crate::docfile::rebuild;
 use crate::drawing::Drawing;
@@ -111,7 +111,7 @@ fn like_libreoffice(content: String) -> String {
         .replace("<style:graphic-properties ", "<style:graphic-properties fo:min-height=\"0cm\" fo:min-width=\"0cm\" ")
 }
 
-/// The package without DiaCraft's document file and its manifest row, as every LibreOffice save leaves it.
+/// The package without RDrawCraft's document file and its manifest row, as every LibreOffice save leaves it.
 fn without_the_document_file(bytes: &[u8]) -> Vec<u8> {
     rebuild(
         bytes,
@@ -142,7 +142,7 @@ fn read_full(bytes: &[u8]) -> (Shape, ReadReport) {
 }
 
 fn stale_count(report: &ReadReport) -> u64 {
-    report.warning_counts.get("diacraft_stale").copied().unwrap_or(0)
+    report.warning_counts.get("rdrawcraft_stale").copied().unwrap_or(0)
 }
 
 fn chars_of(shape: &Shape) -> String {
@@ -199,7 +199,7 @@ fn the_writer_puts_a_fingerprint_beside_each_item_that_rests_on_native_outputs()
     assert_eq!(fp_of(&content, "master"), fp_of(&content, "s-Geometry-0"));
 }
 
-/// A drawing as DiaCraft saved it reads every item and judges none stale; a second save is no edit.
+/// A drawing as RDrawCraft saved it reads every item and judges none stale; a second save is no edit.
 #[test]
 fn a_drawing_as_it_was_saved_reads_every_item_and_judges_none_stale() {
     let bytes = saved();
@@ -209,7 +209,7 @@ fn a_drawing_as_it_was_saved_reads_every_item_and_judges_none_stale() {
     assert_eq!(report.index.page(0).unwrap().stale_shapes(), 0);
     // Nothing is said of a fingerprint that is none, nor of one that is stale, not even a line of words with a count of 0.
     assert!(
-        !report.warning_counts.contains_key("diacraft_fingerprint_unreadable") && !report.warning_counts.contains_key("diacraft_stale"),
+        !report.warning_counts.contains_key("rdrawcraft_fingerprint_unreadable") && !report.warning_counts.contains_key("rdrawcraft_stale"),
         "{:?}",
         report.warning_counts
     );
@@ -255,7 +255,7 @@ fn libreoffice_moved_shape_keeps_tier2() {
     assert!((pin(&moved) - pin(&before) - 5.5 / 2.54).abs() < 1e-9, "{} against {}", pin(&moved), pin(&before));
 }
 
-/// `libreoffice_edited_path_drops_stale_geometry` (the plan's test; an output change): LibreOffice edits the path of the shape, so the geometry DiaCraft carried is
+/// `libreoffice_edited_path_drops_stale_geometry` (the plan's test; an output change): LibreOffice edits the path of the shape, so the geometry RDrawCraft carried is
 /// stale and the path the markup says is read. What the shape's link to its master rested on is the same outline, so that goes too, and what rests on no output
 /// (a user row, a cell) and what rests on outputs that did not change (the text, the name, the colour) stays.
 #[test]
@@ -300,7 +300,7 @@ fn a_shape_renamed_in_libreoffice_has_the_name_it_was_given() {
     assert_eq!(chars_of(&shape), "Hello\nWorld");
 }
 
-/// A colour set in LibreOffice (`.uno:FillColor` writes `draw:fill-color` on the shape's own style) wins over the colour DiaCraft carried as a cell.
+/// A colour set in LibreOffice (`.uno:FillColor` writes `draw:fill-color` on the shape's own style) wins over the colour RDrawCraft carried as a cell.
 #[test]
 fn a_colour_set_in_libreoffice_wins_over_the_carried_colour() {
     let (shape, report) = read_full(&edited(&saved(), |c| c.replace("draw:fill=\"solid\" ", "draw:fill=\"solid\" draw:fill-color=\"#00ff00\" ")));
@@ -362,14 +362,14 @@ fn odg_styles_a_line_end_another_program_re_marked_drops_the_254() {
         if name == "styles.xml" {
             text.replacen("<office:styles>", &format!("<office:styles>{marker}"), 1)
         } else {
-            text.replace("draw:marker-end=\"DiaCraft_20_end_20_4\"", "draw:marker-end=\"Arrow\"")
+            text.replace("draw:marker-end=\"RDrawCraft_20_end_20_4\"", "draw:marker-end=\"Arrow\"")
         }
     });
     let after = cell_of(&re_marked, id, "EndArrow").expect("the end reads");
-    assert_eq!(after.value.as_ref().and_then(Value::number), Some(4.0), "the stand-in for a marker DiaCraft does not know");
+    assert_eq!(after.value.as_ref().and_then(Value::number), Some(4.0), "the stand-in for a marker RDrawCraft does not know");
     assert_eq!(after.formula.text(), None, "the 254 and its formula are dropped");
     let (_, report) = read(&re_marked, &Limits::default()).unwrap();
-    assert_eq!(report.warning_counts.get("diacraft_stale").copied(), Some(1));
+    assert_eq!(report.warning_counts.get("rdrawcraft_stale").copied(), Some(1));
 }
 
 /// A line end with no marker at all (another program took the end off) is a change of the output too: the 254 goes.
@@ -395,7 +395,7 @@ fn a_line_end_another_program_took_off_drops_the_254() {
 
 /// `stale_master_link_keeps_shape_data` (the plan's test): the outline LibreOffice edited was the master's, so the link is stale; the shape keeps its own copies of
 /// what it inherited, the shape data (`Property`) and the user rows (`User`) the master gives and the shape does not hold itself, and its own rows are as they are.
-/// Another program that keeps DiaCraft's document file (LibreOffice drops it) is the case: the master's body is there.
+/// Another program that keeps RDrawCraft's document file (LibreOffice drops it) is the case: the master's body is there.
 #[test]
 fn stale_master_link_keeps_shape_data() {
     let path = "draw:enhanced-path=\"M 0 0 L 21600 0 21600 21600 0 21600 Z N\"";
@@ -413,8 +413,8 @@ fn stale_master_link_keeps_shape_data() {
     assert_eq!(value(user, "Owner").as_deref(), Some("the master"), "an inherited user row is copied");
     assert_eq!(value(user, "Key").as_deref(), Some("kept"), "the shape's own row is not replaced by the master's");
     assert_eq!(user.rows.len(), 2);
-    assert_eq!(report.warning_counts.get("diacraft_stale_link_without_master"), None);
-    // A save by DiaCraft that edits the shape writes the link out and the copies in: they are the shape's own, in its style, and the file no longer says anything stale
+    assert_eq!(report.warning_counts.get("rdrawcraft_stale_link_without_master"), None);
+    // A save by RDrawCraft that edits the shape writes the link out and the copies in: they are the shape's own, in its style, and the file no longer says anything stale
     // (an unedited save is the file's own bytes, which still hold the stale items and the master's body that the copies are made from again at each read).
     let mut o = open_bytes(bytes.clone());
     crate::write_core::move_by(&mut o.doc, 0, shape_id(), 1.0, 0.0);
@@ -436,7 +436,7 @@ fn stale_master_link_keeps_shape_data() {
         );
         assert_eq!(value(back.sheet.section(&SectionKey::new("User", None)).unwrap(), "Owner").as_deref(), Some("the master"));
         assert_eq!(value(back.sheet.section(&SectionKey::new("User", None)).unwrap(), "Key").as_deref(), Some("kept"));
-        assert_eq!(report.warning_counts.get("diacraft_stale"), None, "{:?}", report.warning_counts);
+        assert_eq!(report.warning_counts.get("rdrawcraft_stale"), None, "{:?}", report.warning_counts);
     }
 }
 
@@ -454,20 +454,20 @@ fn a_stale_master_link_after_a_libreoffice_save_has_no_master_to_copy_from() {
     assert_eq!(shape.master, None);
     assert!(shape.sheet.section(&SectionKey::new("Property", None)).is_none());
     assert!(shape.sheet.section(&SectionKey::new("User", None)).is_some_and(|u| u.rows.len() == 1), "its own row stays");
-    assert_eq!(report.warning_counts.get("diacraft_stale_link_without_master"), Some(&1));
+    assert_eq!(report.warning_counts.get("rdrawcraft_stale_link_without_master"), Some(&1));
 }
 
-// ------------------------------------------------------------------------------------------------------------------ what a DiaCraft edit does of it
+// ------------------------------------------------------------------------------------------------------------------ what a RDrawCraft edit does of it
 
 /// The page's shape `id` of the model.
 fn model_shape(o: &crate::write_core::Open, id: u32) -> Shape {
     o.doc.pages.get(0).unwrap().shapes.iter().find(|s| s.id == id).map(|s| (**s).clone()).unwrap()
 }
 
-/// **A stale item does not come back.** LibreOffice edits the path; DiaCraft opens the file (the geometry and the link are left out), the user moves the shape and
+/// **A stale item does not come back.** LibreOffice edits the path; RDrawCraft opens the file (the geometry and the link are left out), the user moves the shape and
 /// saves; the style no longer carries the stale geometry, its fingerprint or the link, and the file read again has the path LibreOffice made, with nothing stale.
 #[test]
-fn an_edit_in_diacraft_of_a_shape_whose_items_went_stale_does_not_write_them_again() {
+fn an_edit_in_rdrawcraft_of_a_shape_whose_items_went_stale_does_not_write_them_again() {
     let path = "draw:enhanced-path=\"M 0 0 L 21600 0 21600 21600 0 21600 Z N\"";
     let bytes = edited(&saved(), |c| c.replace(path, "draw:enhanced-path=\"M 0 21600 L 10800 0 21600 21600 Z N\""));
     let mut o = open_bytes(bytes.clone());
@@ -485,7 +485,7 @@ fn an_edit_in_diacraft_of_a_shape_whose_items_went_stale_does_not_write_them_aga
     );
     assert!(content.contains("M 0 21600 L 10800 0 21600 21600 Z N"), "LibreOffice's path is the file's");
     let (shape, report) = read_full(&saved_by_us.bytes);
-    assert_eq!(report.warning_counts.get("diacraft_stale"), None, "{:?}", report.warning_counts);
+    assert_eq!(report.warning_counts.get("rdrawcraft_stale"), None, "{:?}", report.warning_counts);
     assert!(!geometry_of(&shape).unwrap().cells.contains_key("NoFill"));
     assert_eq!(shape.master, None);
     assert_eq!(chars_of(&shape), "Hello\nWorld");
@@ -497,10 +497,10 @@ fn an_edit_in_diacraft_of_a_shape_whose_items_went_stale_does_not_write_them_aga
     let _ = model_shape(&o, id);
 }
 
-/// DiaCraft retypes a carried text: the native characters and the fingerprint are written together, so that the file read again has the new text with its
+/// RDrawCraft retypes a carried text: the native characters and the fingerprint are written together, so that the file read again has the new text with its
 /// markers and nothing stale.
 #[test]
-fn a_retext_in_diacraft_of_a_carried_text_keeps_the_fingerprint_current() {
+fn a_retext_in_rdrawcraft_of_a_carried_text_keeps_the_fingerprint_current() {
     let bytes = saved();
     let mut o = open_bytes(bytes.clone());
     let id = shape_id();
@@ -515,15 +515,15 @@ fn a_retext_in_diacraft_of_a_carried_text_keeps_the_fingerprint_current() {
     let (shape, report) = read_full(&done.bytes);
     assert_eq!(chars_of(&shape), "Bye\nnow");
     assert!(matches!(shape.text.as_ref().unwrap().parts.first(), Some(TextPart::Cp(0))), "the markers are carried");
-    assert_eq!(report.warning_counts.get("diacraft_stale"), None);
+    assert_eq!(report.warning_counts.get("rdrawcraft_stale"), None);
     assert_ne!(fp_of(&part(&done.bytes, "content.xml"), "text"), fp_of(&part(&bytes, "content.xml"), "text"), "the fingerprint follows the text");
     assert_eq!(fp_of(&part(&done.bytes, "content.xml"), "master"), fp_of(&part(&bytes, "content.xml"), "master"), "the outline's is as it was");
 }
 
-/// DiaCraft renames a shape that carries a name: the name's fingerprint is taken out with the change (the item is then not judged, as it was before tier 3), and
+/// RDrawCraft renames a shape that carries a name: the name's fingerprint is taken out with the change (the item is then not judged, as it was before tier 3), and
 /// the file read again has the new name, with nothing stale.
 #[test]
-fn a_rename_in_diacraft_of_a_carried_name_is_not_taken_for_stale() {
+fn a_rename_in_rdrawcraft_of_a_carried_name_is_not_taken_for_stale() {
     let bytes = saved();
     let mut o = open_bytes(bytes.clone());
     let id = shape_id();
@@ -536,14 +536,14 @@ fn a_rename_in_diacraft_of_a_carried_name_is_not_taken_for_stale() {
     let done = real(&o.doc, &bytes, &o.index).unwrap_or_else(|e| panic!("not saved: {e}"));
     let (shape, report) = read_full(&done.bytes);
     assert_eq!(shape.name.as_deref(), Some("Shown now"));
-    assert_eq!(report.warning_counts.get("diacraft_stale"), None);
+    assert_eq!(report.warning_counts.get("rdrawcraft_stale"), None);
     assert_eq!(chars_of(&shape), "Hello\nWorld");
 }
 
-/// DiaCraft edits the outline of a shape whose only tier 2 is the link to its master (the path is written natively, so the geometry is tier 1): the fingerprint of the
+/// RDrawCraft edits the outline of a shape whose only tier 2 is the link to its master (the path is written natively, so the geometry is tier 1): the fingerprint of the
 /// outline goes with the edit, so that the file read again is not taken for one that LibreOffice edited, and the link is still there.
 #[test]
-fn an_outline_edit_in_diacraft_of_a_shape_with_a_link_to_its_master_does_not_make_the_link_stale() {
+fn an_outline_edit_in_rdrawcraft_of_a_shape_with_a_link_to_its_master_does_not_make_the_link_stale() {
     let mut o = open(&Drawing::a4().page(&crate::write_core::custom("s1", "1cm")));
     let id = shape_id();
     let mut shape = rectangle(id, "rect.1", (2.0, 3.0, 4.0, 2.0));
@@ -568,8 +568,8 @@ fn an_outline_edit_in_diacraft_of_a_shape_with_a_link_to_its_master_does_not_mak
     assert!(done.edited);
     let (back, report) = read(&done.bytes, &Limits::default()).unwrap();
     let back = back.pages.get(0).unwrap().shapes.iter().find(|s| s.id == id).map(|s| (**s).clone()).unwrap();
-    assert_eq!(back.master, Some(2), "the link stands: the outline was edited by DiaCraft, which writes the fingerprint of what it wrote");
-    assert_eq!(report.warning_counts.get("diacraft_stale"), None, "{:?}", report.warning_counts);
+    assert_eq!(back.master, Some(2), "the link stands: the outline was edited by RDrawCraft, which writes the fingerprint of what it wrote");
+    assert_eq!(report.warning_counts.get("rdrawcraft_stale"), None, "{:?}", report.warning_counts);
     assert_ne!(part(&done.bytes, "content.xml"), part(&first, "content.xml"));
 }
 
@@ -583,12 +583,12 @@ fn shape_named(bytes: &[u8], name: &str) -> (Shape, ReadReport) {
     (found.unwrap_or_else(|| panic!("no shape named {name}")), report)
 }
 
-/// **Probe E of the review.** A plain shape of a file (a custom shape LibreOffice made, `draw:name="s1"`) is given the name `Display` in DiaCraft and saved:
+/// **Probe E of the review.** A plain shape of a file (a custom shape LibreOffice made, `draw:name="s1"`) is given the name `Display` in RDrawCraft and saved:
 /// the name is tier 2 (`draw:name` is not rewritten), and **the save stamps the fingerprint of the file's own `draw:name`**, so that a rename in LibreOffice is told. Before,
-/// no fingerprint was written for an item an edit added to a shape of a file, tier 3 never applied in the flow open, edit in DiaCraft, edit in LibreOffice, and the rename
+/// no fingerprint was written for an item an edit added to a shape of a file, tier 3 never applied in the flow open, edit in RDrawCraft, edit in LibreOffice, and the rename
 /// was lost (`Name` `Display`, `NameU` `s1`).
 #[test]
-fn a_name_given_in_diacraft_to_a_shape_of_a_file_is_judged_by_the_files_own_name_so_a_libreoffice_rename_wins() {
+fn a_name_given_in_rdrawcraft_to_a_shape_of_a_file_is_judged_by_the_files_own_name_so_a_libreoffice_rename_wins() {
     let bytes = Drawing::a4().page(&crate::write_core::custom("s1", "1cm")).bytes();
     let mut o = open_bytes(bytes.clone());
     {
@@ -601,7 +601,7 @@ fn a_name_given_in_diacraft_to_a_shape_of_a_file_is_judged_by_the_files_own_name
     assert!(fp_of(&content, "name").is_some(), "the save stamps the fingerprint of the file's own name: {content}");
     let (shape, report) = shape_named(&done.bytes, "Display");
     assert_eq!((shape.name.as_deref(), shape.name_u.as_deref()), (Some("Display"), Some("s1")));
-    assert_eq!(stale_count(&report), 0, "the file as DiaCraft saved it: nothing is stale");
+    assert_eq!(stale_count(&report), 0, "the file as RDrawCraft saved it: nothing is stale");
     // LibreOffice renames the shape: the carried name is stale, and both names are the one it gave.
     let renamed = edited(&done.bytes, |c| c.replace("draw:name=\"s1\"", "draw:name=\"Renamed\""));
     assert_ne!(renamed, done.bytes);
@@ -610,11 +610,11 @@ fn a_name_given_in_diacraft_to_a_shape_of_a_file_is_judged_by_the_files_own_name
     assert_eq!(stale_count(&report), 1);
 }
 
-/// **Probe C of the review.** A shape that carries a name (`Display`, its `draw:name` `rect.1`) is renamed in DiaCraft, and then in LibreOffice: the fingerprint
-/// is the file's own `draw:name`'s, which the DiaCraft rename does not rewrite, so it stays and the LibreOffice rename is told. Before, the DiaCraft rename took the
+/// **Probe C of the review.** A shape that carries a name (`Display`, its `draw:name` `rect.1`) is renamed in RDrawCraft, and then in LibreOffice: the fingerprint
+/// is the file's own `draw:name`'s, which the RDrawCraft rename does not rewrite, so it stays and the LibreOffice rename is told. Before, the RDrawCraft rename took the
 /// fingerprint out and the file read back with `Name` `Shown now` and `NameU` `Renamed`.
 #[test]
-fn a_carried_name_renamed_in_diacraft_then_in_libreoffice_has_the_name_libreoffice_gave() {
+fn a_carried_name_renamed_in_rdrawcraft_then_in_libreoffice_has_the_name_libreoffice_gave() {
     let bytes = saved();
     let mut o = open_bytes(bytes.clone());
     let id = shape_id();
@@ -636,11 +636,11 @@ fn a_carried_name_renamed_in_diacraft_then_in_libreoffice_has_the_name_libreoffi
     assert_eq!(chars_of(&shape), "Hello\nWorld", "the rest of what the shape carries stays");
 }
 
-/// **Probe B of the review.** DiaCraft edits the outline of a shape that carries the link to its master, and then LibreOffice edits the path: the save made the
+/// **Probe B of the review.** RDrawCraft edits the outline of a shape that carries the link to its master, and then LibreOffice edits the path: the save made the
 /// fingerprint of the outline again from the path it wrote (and the file's other parts), so the link is told stale. Before, the outline edit took the fingerprint out, the
 /// path edit was not told, and the link stood with no stale count.
 #[test]
-fn an_outline_edited_in_diacraft_and_then_the_path_in_libreoffice_drops_the_link_to_the_master() {
+fn an_outline_edited_in_rdrawcraft_and_then_the_path_in_libreoffice_drops_the_link_to_the_master() {
     let mut o = open(&Drawing::a4().page(&crate::write_core::custom("s1", "1cm")));
     let id = shape_id();
     let mut shape = rectangle(id, "rect.1", (2.0, 3.0, 4.0, 2.0));
@@ -665,7 +665,7 @@ fn an_outline_edited_in_diacraft_and_then_the_path_in_libreoffice_drops_the_link
     assert!(fp_of(&content, "master").is_some(), "the fingerprint of the outline written is stamped: {content}");
     let (back, report) = read(&done.bytes, &Limits::default()).unwrap();
     let back = back.pages.get(0).unwrap().shapes.iter().find(|s| s.id == id).map(|s| (**s).clone()).unwrap();
-    assert_eq!(back.master, Some(2), "the file as DiaCraft saved it: the link stands");
+    assert_eq!(back.master, Some(2), "the file as RDrawCraft saved it: the link stands");
     assert_eq!(stale_count(&report), 0, "{:?}", report.warning_counts);
     // LibreOffice moves a vertex: the path is another.
     let path = content.split("draw:enhanced-path=\"").nth(1).and_then(|r| r.split('"').next()).expect("the path").to_owned();
@@ -745,7 +745,7 @@ fn a_carried_text_that_is_not_the_files_own_is_stamped_from_the_files_own_and_th
 }
 
 /// **Probe D of the review.** A turned shape of a file whose `Angle` is a formula (`30 deg`: any formula turn is carried) and whose pin is at its left: the pin
-/// is derived all the same (the carried turn is the markup's), so DiaCraft's own save reads the pin where the session had it, and a move in LibreOffice moves the pin
+/// is derived all the same (the carried turn is the markup's), so RDrawCraft's own save reads the pin where the session had it, and a move in LibreOffice moves the pin
 /// with it, also when LibreOffice writes the angle on its own grid (0.5236 as 0.52364). Before, a carried `Angle` made the reader leave the pin alone and it read at
 /// the centre. A carried turn that says another turn than the markup's is left alone.
 #[test]
@@ -801,7 +801,7 @@ fn a_fingerprint_of_the_wrong_length_is_read_as_none_and_the_item_stays() {
             "{:?}: the carried text stays",
             &bad[..bad.len().min(20)]
         );
-        assert_eq!(report.warning_counts.get("diacraft_fingerprint_unreadable"), Some(&1), "{:?}", &bad[..bad.len().min(20)]);
+        assert_eq!(report.warning_counts.get("rdrawcraft_fingerprint_unreadable"), Some(&1), "{:?}", &bad[..bad.len().min(20)]);
         assert_eq!(stale_count(&report), 0);
         // A retyped text with a fingerprint that is none is not judged either: the carried text stays.
         let retyped = edited(&wrong, |c| c.replace("<text:p>Hello</text:p>", "<text:p>Hallo</text:p>"));
@@ -886,7 +886,7 @@ fn many_stale_items_are_dropped_and_cost_work_in_proportion_to_their_number() {
         let page = doc.pages.get(0).unwrap();
         assert_eq!(page.shapes.len(), n);
         assert!(page.shapes.iter().all(|s| chars_of(s) == "native"), "every carried text is stale, and the markup's text stands");
-        assert_eq!(report.warning_counts.get("diacraft_stale"), Some(&(n as u64)), "every item is counted");
+        assert_eq!(report.warning_counts.get("rdrawcraft_stale"), Some(&(n as u64)), "every item is counted");
         assert_eq!(report.warnings.iter().filter(|w| w.contains("left out where what it was written for changed")).count(), 1, "and named once");
         (report.work.items, report.work.name_bytes)
     };
@@ -924,7 +924,7 @@ fn items_with_no_fingerprint_cost_natives_in_proportion_to_their_number_and_are_
                 .all(|s| chars_of(s) == "carried" && s.master == Some(2) && s.name.as_deref().is_some_and(|name| name.starts_with('N')))
         );
         assert_eq!(stale_count(&report), 0);
-        assert_eq!(report.warning_counts.get("diacraft_fingerprint_unreadable"), None);
+        assert_eq!(report.warning_counts.get("rdrawcraft_fingerprint_unreadable"), None);
         report.work.items
     };
     let (small, big) = (cost(500), cost(2_000));
@@ -947,7 +947,7 @@ fn thousands_of_stale_geometry_sections_of_one_shape_cost_work_in_proportion_to_
         let (doc, report) = read(&Drawing::a4().auto(&style).page(shape).bytes(), &Limits::default()).unwrap();
         let sections = doc.pages.get(0).unwrap().shapes.get(0).unwrap().sheet.sections.iter().filter(|s| s.name.as_str() == "Geometry").count();
         assert_eq!(sections, 1, "the sections the markup says, and none of the {n} carried");
-        assert_eq!(report.warning_counts.get("diacraft_stale"), Some(&(n as u64)));
+        assert_eq!(report.warning_counts.get("rdrawcraft_stale"), Some(&(n as u64)));
         report.work.items
     };
     let (small, big) = (cost(500), cost(2_000));
@@ -957,7 +957,7 @@ fn thousands_of_stale_geometry_sections_of_one_shape_cost_work_in_proportion_to_
 
 // ------------------------------------------------------------------------------------------------------------------ V9, and a flat drawing
 
-/// The second sentence, as far as the code of today goes: a shape whose style no longer carries any attribute of DiaCraft's (LibreOffice cleared
+/// The second sentence, as far as the code of today goes: a shape whose style no longer carries any attribute of RDrawCraft's (LibreOffice cleared
 /// the formatting, R42 (a)) is read from its native markup alone, and the document file's data for it is judged by tier 3. The document file holds per-shape data of
 /// groups only (writes them), so a shape of this kind has nothing in it to judge: the file's own masters stand, and the shape is the markup's, with no item
 /// stale and no warning.
@@ -971,7 +971,7 @@ fn odg_ownership_a_shape_whose_style_lost_its_attributes_is_read_from_its_markup
         t.replace_range(at..at + end, "");
         t
     });
-    assert!(!part(&cleared, "content.xml").contains(" diacraft:"), "no attribute of the extension is left");
+    assert!(!part(&cleared, "content.xml").contains(" rdrawcraft:"), "no attribute of the extension is left");
     let (doc, report) = read(&cleared, &Limits::default()).unwrap();
     let shape =
         doc.pages.get(0).unwrap().shapes.iter().find(|s| s.name.as_deref() == Some("rect.1")).map(|s| (**s).clone()).expect("read by its draw:name");
@@ -1061,7 +1061,7 @@ fn libreoffice_moved_shape_with_a_carried_pin_stays_where_it_was_put() {
     let (_, place) = number_of(&moved, "LocPinX");
     assert_eq!(place.as_deref(), Some("Width*0"), "the pin's place is carried still");
     let (_, report) = read(&moved, &Limits::default()).unwrap();
-    assert_eq!(report.warning_counts.get("diacraft_stale"), None, "{:?}", report.warning_counts);
+    assert_eq!(report.warning_counts.get("rdrawcraft_stale"), None, "{:?}", report.warning_counts);
     // A move below the grid LibreOffice keeps (0.01 mm) is none.
     let nudged = edited(&bytes, |c| c.replace("svg:x=\"2cm\"", "svg:x=\"2.0001cm\""));
     assert!((pin(&nudged) - 2.0001).abs() < 1e-6);
@@ -1091,7 +1091,7 @@ fn a_size_carried_as_a_formula_is_stale_when_libreoffice_resizes_the_shape() {
     let (w, f) = number_of(&resized, "Width");
     assert!((w.unwrap() * 2.54 - 7.0).abs() < 1e-9 && f.is_none(), "the markup's width, with no formula: {w:?} {f:?}");
     let (_, report) = read(&resized, &Limits::default()).unwrap();
-    assert_eq!(report.warning_counts.get("diacraft_stale"), Some(&1));
+    assert_eq!(report.warning_counts.get("rdrawcraft_stale"), Some(&1));
 }
 
 /// A rectangle of the file: 6 cm by 2 cm, **turned** 30 degrees (radians, positive counterclockwise) about its frame's origin and then put at (10.5 cm, 7.5 cm) of the page
@@ -1142,7 +1142,7 @@ fn a_pin_put_at_the_left_of_a_turned_shape_of_the_file_reads_back_where_the_sess
     assert_eq!(place.as_deref(), Some("Width*0"));
     assert!((mx - px - 5.0 / 2.54).abs() < 1e-6 && (my - py).abs() < 1e-6, "the pin is 5 cm further and as high: ({mx}, {my}) from ({px}, {py})");
     let (_, report) = read(&moved, &Limits::default()).unwrap();
-    assert_eq!(report.warning_counts.get("diacraft_stale"), None, "{:?}", report.warning_counts);
+    assert_eq!(report.warning_counts.get("rdrawcraft_stale"), None, "{:?}", report.warning_counts);
 }
 
 /// A custom shape of 6 by 2 centimetres with the mirrors `h` and `v`, turned 30 degrees and put at (10.5 cm, 7.5 cm); the name is `t`.
@@ -1233,32 +1233,32 @@ fn a_pin_put_at_the_left_of_a_shape_of_the_file_reads_back_where_the_session_had
     );
 }
 
-/// DiaCraft moves a shape with a carried pin place: the place and the frame are written together, so the file read again has the pin at the left edge where DiaCraft put
+/// RDrawCraft moves a shape with a carried pin place: the place and the frame are written together, so the file read again has the pin at the left edge where RDrawCraft put
 /// the shape, and nothing is stale. The loop that follows: LibreOffice then moves it, and the pin follows the move.
 #[test]
-fn a_move_in_diacraft_of_a_shape_with_a_carried_pin_keeps_the_pin_and_a_later_libreoffice_move_still_wins() {
+fn a_move_in_rdrawcraft_of_a_shape_with_a_carried_pin_keeps_the_pin_and_a_later_libreoffice_move_still_wins() {
     let bytes = saved_pinned();
     let mut o = open_bytes(bytes.clone());
     crate::write_core::move_by(&mut o.doc, 0, shape_id(), 3.0, 0.0);
     let done = real(&o.doc, &bytes, &o.index).unwrap_or_else(|e| panic!("not saved: {e}"));
     let (x, f) = number_of(&done.bytes, "LocPinX");
-    assert_eq!((x, f.as_deref()), (Some(0.0), Some("Width*0")), "the carried pin place stands after DiaCraft's own move");
+    assert_eq!((x, f.as_deref()), (Some(0.0), Some("Width*0")), "the carried pin place stands after RDrawCraft's own move");
     assert!((number_of(&done.bytes, "PinX").0.unwrap() * 2.54 - 5.0).abs() < 1e-9, "at 5 cm");
     let (_, report) = read(&done.bytes, &Limits::default()).unwrap();
-    assert_eq!(report.warning_counts.get("diacraft_stale"), None, "{:?}", report.warning_counts);
-    // The second save is no edit, and a LibreOffice move of what DiaCraft saved is the markup's, with the pin at the left edge.
+    assert_eq!(report.warning_counts.get("rdrawcraft_stale"), None, "{:?}", report.warning_counts);
+    // The second save is no edit, and a LibreOffice move of what RDrawCraft saved is the markup's, with the pin at the left edge.
     let again = open_bytes(done.bytes.clone());
     assert!(!real(&again.doc, &done.bytes, &again.index).unwrap().edited);
     let moved = edited(&done.bytes, |c| c.replace("svg:x=\"5cm\"", "svg:x=\"12cm\""));
     assert!((number_of(&moved, "PinX").0.unwrap() * 2.54 - 12.0).abs() < 1e-9, "the shape is at 12 cm and its pin is at its left edge");
     let (_, report) = read(&moved, &Limits::default()).unwrap();
-    assert_eq!(report.warning_counts.get("diacraft_stale"), None);
+    assert_eq!(report.warning_counts.get("rdrawcraft_stale"), None);
 }
 
-/// LibreOffice moved a shape that carries its pin's place; DiaCraft then moves it: the file read again has the shape where DiaCraft put it with its pin at the left edge,
+/// LibreOffice moved a shape that carries its pin's place; RDrawCraft then moves it: the file read again has the shape where RDrawCraft put it with its pin at the left edge,
 /// the pin's position is not carried (it is the markup's edge plus the place), and a second save is no edit.
 #[test]
-fn a_move_in_diacraft_after_a_libreoffice_move_keeps_the_pin_at_the_edge() {
+fn a_move_in_rdrawcraft_after_a_libreoffice_move_keeps_the_pin_at_the_edge() {
     let bytes = edited(&saved_pinned(), |c| c.replace("svg:x=\"2cm\"", "svg:x=\"9cm\""));
     let mut o = open_bytes(bytes.clone());
     crate::write_core::move_by(&mut o.doc, 0, shape_id(), 1.0, 0.0);
@@ -1274,7 +1274,7 @@ fn a_move_in_diacraft_after_a_libreoffice_move_keeps_the_pin_at_the_edge() {
     let num = |c: &str| shape.sheet.cell(c).and_then(|c| c.value.as_ref()?.number()).unwrap();
     assert!(((num("PinX") - num("LocPinX")) * 2.54 - 10.0).abs() < 1e-9, "the left edge is at 9 + 1 cm");
     assert!((num("LocPinX")).abs() < 1e-12, "the pin is at the left edge");
-    assert_eq!(report.warning_counts.get("diacraft_stale"), None, "{:?}", report.warning_counts);
+    assert_eq!(report.warning_counts.get("rdrawcraft_stale"), None, "{:?}", report.warning_counts);
     let again = open_bytes(done.bytes.clone());
     assert!(!real(&again.doc, &done.bytes, &again.index).unwrap().edited);
 }
@@ -1298,10 +1298,10 @@ fn a_new_connector_whose_width_is_not_the_distance_of_its_ends_is_saved_and_read
         (shape.sheet.cell("Width").and_then(|c| c.value.as_ref()?.number()).unwrap() - (width + 50.0 / 7.0)).abs() < 1e-9,
         "the carried Width stands"
     );
-    assert_eq!(report.warning_counts.get("diacraft_stale"), None, "{:?}", report.warning_counts);
+    assert_eq!(report.warning_counts.get("rdrawcraft_stale"), None, "{:?}", report.warning_counts);
 }
 
-/// **The second save of a session does not lose what the first knew.** LibreOffice edited the path of a shape; DiaCraft opens it, edits another shape and saves; with
+/// **The second save of a session does not lose what the first knew.** LibreOffice edited the path of a shape; RDrawCraft opens it, edits another shape and saves; with
 /// the bytes and the index that save gave, the stale shape is moved and saved again: its style no longer carries the stale geometry, its fingerprints or its link.
 #[test]
 fn a_second_save_in_one_session_does_not_write_the_stale_items_back() {
@@ -1330,7 +1330,7 @@ fn a_second_save_in_one_session_does_not_write_the_stale_items_back() {
     );
     assert!(content.contains("diacraft:fp-text="), "the items that were not stale stay");
     let (_, report) = read_full(&second.bytes);
-    assert_eq!(report.warning_counts.get("diacraft_stale"), None);
+    assert_eq!(report.warning_counts.get("rdrawcraft_stale"), None);
 }
 
 /// Each fingerprint a style carries is charged to the read's items twice: once when the style's attributes are decoded and once when the shape's items are judged. A style
@@ -1368,7 +1368,7 @@ fn the_fingerprints_of_a_style_are_charged_to_the_items_of_the_read_when_they_ar
 /// By hand, not part of the suite (a measure, not a test: **tests never assert time**): 100,000 shapes whose carried texts are all stale, read beside a yardstick file
 /// of the same shapes with no tier 2 on their styles, and the same for one shape that carries 8,192 stale sections. The times and the items are printed.
 #[test]
-#[ignore = "a timed measure run by hand: cargo test -p diacraft-odg --test it timing_of_a_hundred_thousand_stale_items -- --ignored --nocapture"]
+#[ignore = "a timed measure run by hand: cargo test -p rdrawcraft-odg --test it timing_of_a_hundred_thousand_stale_items -- --ignored --nocapture"]
 fn timing_of_a_hundred_thousand_stale_items() {
     let n = 100_000usize;
     let stale = stale_texts(n);
@@ -1452,8 +1452,8 @@ fn lo_tier3_write() {
     push_shape(&mut o.doc, shape);
     o.doc.masters.push(Arc::new(master(2)));
     std::fs::write(dir.join("spacey.odg"), real(&o.doc, &o.bytes, &o.index).unwrap().bytes).unwrap();
-    // The review's probes, as the files DiaCraft saves after an edit of a shape of a file: a name given to a plain shape (E), a turned shape whose pin is at its left and
-    // whose angle is a formula (D), and a linked shape whose outline DiaCraft edited (B).
+    // The review's probes, as the files RDrawCraft saves after an edit of a shape of a file: a name given to a plain shape (E), a turned shape whose pin is at its left and
+    // whose angle is a formula (D), and a linked shape whose outline RDrawCraft edited (B).
     let bytes = Drawing::a4().page(&crate::write_core::custom("s1", "1cm")).bytes();
     let mut o = open_bytes(bytes.clone());
     {
@@ -1507,7 +1507,7 @@ fn lo_tier3_read() {
         let (doc, report) = read(&bytes, &Limits::default()).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
         let page = doc.pages.get(0).unwrap();
         let mut line =
-            format!("{}: stale {} ", path.file_name().unwrap().to_string_lossy(), report.warning_counts.get("diacraft_stale").copied().unwrap_or(0));
+            format!("{}: stale {} ", path.file_name().unwrap().to_string_lossy(), report.warning_counts.get("rdrawcraft_stale").copied().unwrap_or(0));
         for (at, shape) in page.shapes.iter().enumerate() {
             let geometry = shape.sheet.section(&SectionKey::new("Geometry", Some(0)));
             line.push_str(&format!(
@@ -1537,7 +1537,7 @@ fn lo_tier3_read() {
             "path" => 2,
             other => panic!("a file this check does not know: {other}"),
         };
-        assert_eq!(report.warning_counts.get("diacraft_stale").copied().unwrap_or(0), want, "{stem}");
+        assert_eq!(report.warning_counts.get("rdrawcraft_stale").copied().unwrap_or(0), want, "{stem}");
         // The pin follows the shape a move puts elsewhere: its left edge is where LibreOffice put it (9 cm) and its place in the shape is the carried one.
         if stem == "pin_move" {
             let shape = page.shapes.get(1).unwrap();
@@ -1545,14 +1545,14 @@ fn lo_tier3_read() {
             assert!((pin - 9.0).abs() < 0.001, "the pin is at {pin} cm, the left edge of the moved shape");
             assert_eq!(shape.sheet.cell("LocPinX").and_then(|c| c.formula.text()), Some("Width*0"));
         }
-        // Probe E on LibreOffice's own output: a name DiaCraft gave a plain shape stands until LibreOffice renames the shape, and then both names are the new one.
+        // Probe E on LibreOffice's own output: a name RDrawCraft gave a plain shape stands until LibreOffice renames the shape, and then both names are the new one.
         let first = page.shapes.get(0);
         let shown = first.and_then(|s| s.name.as_deref()).map(str::to_owned);
         let own = first.and_then(|s| s.name_u.as_deref()).map(str::to_owned);
         match stem.as_str() {
             "named_noop" => assert_eq!((shown.as_deref(), own.as_deref()), (Some("Display"), Some("s1"))),
             "named_rename" => assert_eq!((shown.as_deref(), own.as_deref()), (Some("Renamed"), Some("Renamed"))),
-            // Probe B: the link DiaCraft's outline edit saved is told stale by LibreOffice's path edit and stands otherwise.
+            // Probe B: the link RDrawCraft's outline edit saved is told stale by LibreOffice's path edit and stands otherwise.
             "outline_noop" => assert_eq!(page.shapes.get(1).and_then(|s| s.master), Some(2)),
             "outline_path" => assert_eq!(page.shapes.get(1).and_then(|s| s.master), None),
             // Probe D: the pin of the turned shape follows a move of 5 cm.
@@ -1586,7 +1586,7 @@ fn member_pin(bytes: &[u8], name: &str) -> (f64, Option<String>) {
 fn a_member_moved_in_markup_releases_only_the_position_formula_for_the_moved_axis() {
     let legacy = group_with_position_formulas().bytes();
     let model = open_bytes(legacy.clone());
-    let marked = diacraft_odg::write_with(&model.doc, None, &Default::default()).unwrap().bytes;
+    let marked = rdrawcraft_odg::write_with(&model.doc, None, &Default::default()).unwrap().bytes;
     assert!(part(&marked, "content.xml").contains("member-extra-data"));
     let moved = |bytes: &[u8]| {
         edited(bytes, |s| {
@@ -1605,7 +1605,7 @@ fn a_member_moved_in_markup_releases_only_the_position_formula_for_the_moved_axi
     assert!((y - 0.5).abs() < 1e-9);
     assert_eq!(formula.as_deref(), Some("Height*0.5"));
     let (changed, report) = read(&changed, &Limits::default()).unwrap();
-    assert_eq!(report.warned("diacraft_stale"), 1);
+    assert_eq!(report.warned("rdrawcraft_stale"), 1);
     let member = changed.pages.get(0).unwrap().shapes.get(0).unwrap().children.get(1).unwrap();
     assert_eq!(member.sheet.cell("Comment").and_then(|c| c.value.as_ref()).map(Value::text), Some("keep"));
 
@@ -1630,7 +1630,7 @@ fn a_member_moved_in_markup_releases_only_the_position_formula_for_the_moved_axi
 #[test]
 fn saving_a_changed_group_marks_the_relative_place_its_unchanged_member_actually_gets() {
     let legacy = open_bytes(group_with_position_formulas().bytes());
-    let first = diacraft_odg::write_with(&legacy.doc, None, &Default::default()).unwrap().bytes;
+    let first = rdrawcraft_odg::write_with(&legacy.doc, None, &Default::default()).unwrap().bytes;
     let mut drawing = open_bytes(first);
     let page = Arc::make_mut(drawing.doc.pages.get_mut(0).unwrap());
     let group = Arc::make_mut(page.shapes.get_mut(0).unwrap());
@@ -1638,9 +1638,9 @@ fn saving_a_changed_group_marks_the_relative_place_its_unchanged_member_actually
     crate::write_core::set_num(anchor, "PinX", 0.75);
     // The group's native left edge moves right by a quarter inch even though this other member did not move on the page.
     let saved = real(&drawing.doc, &drawing.bytes, &drawing.index).unwrap();
-    assert!(saved.notes.iter().any(|n| matches!(n, diacraft_odg::SaveNote::GroupFrameNotKept { .. })));
+    assert!(saved.notes.iter().any(|n| matches!(n, rdrawcraft_odg::SaveNote::GroupFrameNotKept { .. })));
     assert_eq!(member_pin(&saved.bytes, "PinX"), (2.25, Some("Width*2.5".to_owned())));
-    assert_eq!(read(&saved.bytes, &Limits::default()).unwrap().1.warned("diacraft_stale"), 0);
+    assert_eq!(read(&saved.bytes, &Limits::default()).unwrap().1.warned("rdrawcraft_stale"), 0);
 }
 
 #[test]
@@ -1648,7 +1648,7 @@ fn a_grouped_lines_changed_native_end_releases_only_its_own_formula() {
     let style = r#"<style:style style:name="seg" style:family="graphic"><style:graphic-properties diacraft:version="1" diacraft:id="7" diacraft:cells="&lt;Sheet>&lt;Cell N=&quot;BeginX&quot; F=&quot;GUARD(2 in)&quot; V=&quot;4&quot; U=&quot;IN&quot;/>&lt;Cell N=&quot;EndX&quot; F=&quot;GUARD(3 in)&quot; V=&quot;5&quot; U=&quot;IN&quot;/>&lt;/Sheet>"/></style:style>"#;
     let shapes = r#"<draw:g><draw:rect svg:x="2in" svg:y="2in" svg:width="1in" svg:height="1in"/><draw:line draw:style-name="seg" svg:x1="4in" svg:y1="2.5in" svg:x2="5in" svg:y2="2.5in"/></draw:g>"#;
     let doc = Drawing::a4().auto(style).page(shapes).read().0;
-    let marked = diacraft_odg::write_with(&doc, None, &Default::default()).unwrap().bytes;
+    let marked = rdrawcraft_odg::write_with(&doc, None, &Default::default()).unwrap().bytes;
     let changed = edited(&marked, |s| {
         assert!(s.contains(r#"svg:x1="4in""#), "{s}");
         s.replace(r#"svg:x1="4in""#, r#"svg:x1="4.25in""#)
@@ -1678,7 +1678,7 @@ fn an_edited_formula_on_a_flat_group_member_records_its_written_position() {
 #[test]
 fn repeated_saves_use_the_group_marks_of_the_current_bytes() {
     let legacy = open_bytes(group_with_position_formulas().bytes());
-    let marked = diacraft_odg::write_with(&legacy.doc, None, &Default::default()).unwrap().bytes;
+    let marked = rdrawcraft_odg::write_with(&legacy.doc, None, &Default::default()).unwrap().bytes;
     let mut drawing = open_bytes(marked);
     for (anchor, want) in [(0.75, 2.25), (1.0, 2.0)] {
         let page = Arc::make_mut(drawing.doc.pages.get_mut(0).unwrap());
@@ -1687,7 +1687,7 @@ fn repeated_saves_use_the_group_marks_of_the_current_bytes() {
         crate::write_core::set_num(moved, "PinX", anchor);
         let saved = real(&drawing.doc, &drawing.bytes, &drawing.index).unwrap();
         assert_eq!(member_pin(&saved.bytes, "PinX"), (want, Some("Width*2.5".into())));
-        assert_eq!(read(&saved.bytes, &Limits::default()).unwrap().1.warned("diacraft_stale"), 0);
+        assert_eq!(read(&saved.bytes, &Limits::default()).unwrap().1.warned("rdrawcraft_stale"), 0);
         drawing.bytes = saved.bytes;
         drawing.index = saved.index;
     }
@@ -1724,7 +1724,7 @@ fn refreshing_a_shared_position_style_preserves_its_unselected_owner() {
             let content = part(&saved.bytes, "content.xml");
             assert_eq!(content.matches(r#"q:untouched="style payload""#).count(), 2, "the private copy and its original keep the unknown attribute");
             let (reopened, report) = read(&saved.bytes, &Limits::default()).unwrap();
-            assert_eq!(report.warned("diacraft_stale"), 0);
+            assert_eq!(report.warned("rdrawcraft_stale"), 0);
             let styles: Vec<_> = reopened
                 .pages
                 .iter()
@@ -1753,7 +1753,7 @@ fn refreshing_a_shared_position_style_preserves_its_unselected_owner() {
                 format!(r#"{p1}<draw:page draw:name="page2"{p2}"#)
             });
             let (outside, report) = read(&edited, &Limits::default()).unwrap();
-            assert_eq!(report.warned("diacraft_stale"), 2);
+            assert_eq!(report.warned("rdrawcraft_stale"), 2);
             for (p, fx, fy) in [(0, None, Some("Height*0.5")), (1, Some("Width*2.5"), None)] {
                 let member = outside.pages.get(p).unwrap().shapes.get(0).unwrap().children.get(1).unwrap();
                 assert_eq!(member.sheet.cell("PinX").unwrap().formula.text(), fx);

@@ -1,9 +1,9 @@
 //! The words of a refusal by a cap: what a person reads and what a harness compares. The six caps the sheets raise are written in
-//! `diacraft-sheetxml` and converted to this crate's, so each is pinned here with the cap it becomes.
+//! `rdrawcraft-sheetxml` and converted to this crate's, so each is pinned here with the cap it becomes.
 
-use diacraft_opc::ErrorKind;
-use diacraft_sheetxml::{LimitError, LimitKind as Codec};
-use diacraft_vsdx::{LimitKind, VsdxError};
+use rdrawcraft_opc::ErrorKind;
+use rdrawcraft_sheetxml::{LimitError, LimitKind as Codec};
+use rdrawcraft_vsdx::{LimitKind, VsdxError};
 
 #[test]
 fn every_cap_has_its_class_word_and_its_words_and_the_message_holds_the_number() {

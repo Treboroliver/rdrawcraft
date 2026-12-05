@@ -10,13 +10,13 @@
 //! The name is the document's, or the theme's, as it is written: Calibri stays Calibri where Carlito draws it. Which face a name is drawn with is the
 //! font database's (`FontDb::resolve`: the name, then its stand-in, then the default), and not read here.
 
-use diacraft_doc::{CellAddr, Document, RowKey, SectionKey, SheetRef};
+use rdrawcraft_doc::{CellAddr, Document, RowKey, SectionKey, SheetRef};
 
 use crate::read::{Cx, eval_ctx};
 
 /// A cell of a row of a section.
 pub(crate) fn row_cell(section: &str, ix: u32, name: &str) -> CellAddr {
-    CellAddr { section: Some(SectionKey::new(section, None)), row: Some(RowKey::Ix(ix)), cell: diacraft_doc::CellName::new(name) }
+    CellAddr { section: Some(SectionKey::new(section, None)), row: Some(RowKey::Ix(ix)), cell: rdrawcraft_doc::CellName::new(name) }
 }
 
 /// A face name cell: `0` and empty say none is specified.
@@ -46,7 +46,7 @@ impl FaceReader<'_, '_, '_> {
     /// The face the cells of the `Character` row `run` of `shape` name for its text, as the renderer reads them (the module's rule): `None` when no
     /// cell names one, and the renderer then draws the font database's default (`FontDb::default_family` names it). A shape that is not in the
     /// document reads as one with no cells, and names none.
-    pub fn named_font(&self, shape: &diacraft_doc::ShapeRef, run: u32) -> Option<String> {
+    pub fn named_font(&self, shape: &rdrawcraft_doc::ShapeRef, run: u32) -> Option<String> {
         let name = run_font(self.cx, &SheetRef::Shape(shape.clone()), run);
         (!name.is_empty()).then_some(name)
     }

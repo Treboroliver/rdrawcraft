@@ -8,9 +8,9 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use diacraft_doc::{CustomProp, DefFamily, Definition, Document, Format, Part, PartRole, RawAttrs, RawElement, Shape, ShapeList};
-use diacraft_engine::check::{self, Outcome};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{CustomProp, DefFamily, Definition, Document, Format, Part, PartRole, RawAttrs, RawElement, Shape, ShapeList};
+use rdrawcraft_engine::check::{self, Outcome};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
 const HOSTILE: usize = 100_000;
 
@@ -67,7 +67,7 @@ fn page_of(shapes: usize, id: impl Fn(usize) -> u32) -> Document {
 }
 
 #[test]
-#[ignore = "a timed run, by hand: cargo test -p diacraft-engine --test it save_check_cost -- --ignored --nocapture"]
+#[ignore = "a timed run, by hand: cargo test -p rdrawcraft-engine --test it save_check_cost -- --ignored --nocapture"]
 fn timed_a_hundred_thousand_shapes_of_one_id() {
     let before = page_of(HOSTILE, |_| 1);
     let after = page_of(HOSTILE, |at| if at == HOSTILE - 1 { 2 } else { 1 });
@@ -76,7 +76,7 @@ fn timed_a_hundred_thousand_shapes_of_one_id() {
 }
 
 #[test]
-#[ignore = "a timed run, by hand: cargo test -p diacraft-engine --test it save_check_cost -- --ignored --nocapture"]
+#[ignore = "a timed run, by hand: cargo test -p rdrawcraft-engine --test it save_check_cost -- --ignored --nocapture"]
 fn timed_a_hundred_thousand_custom_properties() {
     let prop = |at: usize| CustomProp {
         format: Format::Vsdx,
@@ -94,7 +94,7 @@ fn timed_a_hundred_thousand_custom_properties() {
 }
 
 #[test]
-#[ignore = "a timed run, by hand: cargo test -p diacraft-engine --test it save_check_cost -- --ignored --nocapture"]
+#[ignore = "a timed run, by hand: cargo test -p rdrawcraft-engine --test it save_check_cost -- --ignored --nocapture"]
 fn timed_a_hundred_thousand_parts_of_the_same_bytes() {
     let mut before = Document::new_blank();
     before.parts = (0..HOSTILE).map(|at| part(format!("/p{at}.bin"), PartRole::Other, b"the same bytes")).collect();
@@ -105,7 +105,7 @@ fn timed_a_hundred_thousand_parts_of_the_same_bytes() {
 }
 
 #[test]
-#[ignore = "a timed run, by hand: cargo test -p diacraft-engine --test it save_check_cost -- --ignored --nocapture"]
+#[ignore = "a timed run, by hand: cargo test -p rdrawcraft-engine --test it save_check_cost -- --ignored --nocapture"]
 fn timed_a_hundred_thousand_definitions_of_one_name() {
     let defined = |count: usize, attrs: &dyn Fn(usize) -> Arc<RawElement>| {
         let mut doc = Document::new_blank();
@@ -126,14 +126,14 @@ fn timed_a_hundred_thousand_definitions_of_one_name() {
 }
 
 #[test]
-#[ignore = "a timed run, by hand: cargo test -p diacraft-engine --test it save_check_cost -- --ignored --nocapture"]
+#[ignore = "a timed run, by hand: cargo test -p rdrawcraft-engine --test it save_check_cost -- --ignored --nocapture"]
 fn timed_two_hundred_shapes_that_kept_two_thousand_nodes_in_another_order() {
     let nodes = |reversed: bool| {
         let order: Vec<usize> = if reversed { (0..2_000).rev().collect() } else { (0..2_000).collect() };
-        diacraft_doc::Passthrough::from_nodes(
+        rdrawcraft_doc::Passthrough::from_nodes(
             order
                 .into_iter()
-                .map(|at| diacraft_doc::Placed { after: 0, node: diacraft_doc::RawNode::Text(Arc::from(format!("node {at}"))) })
+                .map(|at| rdrawcraft_doc::Placed { after: 0, node: rdrawcraft_doc::RawNode::Text(Arc::from(format!("node {at}"))) })
                 .collect(),
         )
     };
@@ -156,7 +156,7 @@ fn timed_two_hundred_shapes_that_kept_two_thousand_nodes_in_another_order() {
 
 /// A VSDX file of `shapes` shapes of the kind the readers' own measures use (14 cells, formulas over the shape's own size, an outline of five rows, a text), on `pages` pages.
 fn big_vsdx(shapes: usize, pages: usize, text: &str) -> Vec<u8> {
-    use diacraft_testkit::package::{PageSpec, VsdxBuilder};
+    use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder};
     let mut builder = VsdxBuilder::new();
     let per_page = shapes / pages.max(1);
     for page in 0..pages {
@@ -195,7 +195,7 @@ fn measured_save(what: &str, bytes: &[u8], target: &str) {
     let dir = crate::native_common::Dir::new();
     let mut s = crate::native_common::pinned();
     s.execute("file.open", &serde_json::json!({ "path": dir.write("a.vsdx", bytes) })).unwrap();
-    s.execute("file.save_as", &serde_json::json!({ "path": dir.path("a.diacraft") })).unwrap();
+    s.execute("file.save_as", &serde_json::json!({ "path": dir.path("a.rdrawcraft") })).unwrap();
     let before = s.document().unwrap().clone();
     let start = Instant::now();
     let saved = match s.execute("file.save_as", &serde_json::json!({ "path": dir.path(target) })) {
@@ -211,9 +211,9 @@ fn measured_save(what: &str, bytes: &[u8], target: &str) {
     // The check alone, on the drawing and the file read back as an Open reads it; and the read alone, which is the yardstick that matters (a check reads the file once and walks two drawings once).
     let start = Instant::now();
     let after = if target.ends_with("odg") {
-        diacraft_odg::read(&read, &diacraft_odg::Limits::default()).unwrap().0
+        rdrawcraft_odg::read(&read, &rdrawcraft_odg::Limits::default()).unwrap().0
     } else {
-        diacraft_vsdx::read(&read, &diacraft_vsdx::Limits::default()).unwrap().0
+        rdrawcraft_vsdx::read(&read, &rdrawcraft_vsdx::Limits::default()).unwrap().0
     };
     let reading = start.elapsed();
     let start = Instant::now();
@@ -235,7 +235,7 @@ fn measured_save(what: &str, bytes: &[u8], target: &str) {
 }
 
 #[test]
-#[ignore = "a timed run, by hand: cargo test -p diacraft-engine --test it save_check_cost -- --ignored --nocapture"]
+#[ignore = "a timed run, by hand: cargo test -p rdrawcraft-engine --test it save_check_cost -- --ignored --nocapture"]
 fn timed_the_check_against_the_save_on_big_drawings() {
     for (what, shapes, pages) in
         [("5,000 shapes on 1 page", 5_000, 1), ("20,000 shapes on 4 pages", 20_000, 4), ("60,000 shapes on 3 pages", 60_000, 3)]
@@ -247,7 +247,7 @@ fn timed_the_check_against_the_save_on_big_drawings() {
 }
 
 #[test]
-#[ignore = "a timed run, by hand: cargo test -p diacraft-engine --test it save_check_cost -- --ignored --nocapture"]
+#[ignore = "a timed run, by hand: cargo test -p rdrawcraft-engine --test it save_check_cost -- --ignored --nocapture"]
 fn timed_the_check_on_a_hostile_drawing_of_many_shapes_long_texts_and_many_styles() {
     // Many shapes with a long text each, and many style sheets: the check is linear in what the drawing holds.
     let long = "word ".repeat(2_000);
@@ -266,10 +266,10 @@ fn timed_the_check_on_a_hostile_drawing_of_many_shapes_long_texts_and_many_style
             )
         })
         .collect::<String>();
-    let bytes = diacraft_testkit::package::VsdxBuilder::new()
+    let bytes = rdrawcraft_testkit::package::VsdxBuilder::new()
         .styles(&styles)
         .page(
-            diacraft_testkit::package::PageSpec::new(1, "Page-1")
+            rdrawcraft_testkit::package::PageSpec::new(1, "Page-1")
                 .sheet(r#"<Cell N="PageWidth" V="300"/><Cell N="PageHeight" V="300"/>"#)
                 .shapes(&shapes),
         )

@@ -20,8 +20,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::lang::{self, Effective, MAX_TAG_BYTES, TagError};
-use diacraft_doc::{Cell, CellAddr, Document, Value};
+use rdrawcraft_doc::lang::{self, Effective, MAX_TAG_BYTES, TagError};
+use rdrawcraft_doc::{Cell, CellAddr, Document, Value};
 use libfuzzer_sys::fuzz_target;
 
 fuzz_target!(|data: &[u8]| {

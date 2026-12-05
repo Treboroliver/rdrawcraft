@@ -6,7 +6,7 @@
 //! style sheet or a master gives the shape is the same value as the shape holding it. These are told once as a group, `as_values`, and never as a loss. **A formula that does not come
 //! back is a loss, even when its value does**, and is counted.
 
-use diacraft_doc::{Cell, CellClass, Document, Family, FormulaSlot, ValueKind, cell_info};
+use rdrawcraft_doc::{Cell, CellClass, Document, Family, FormulaSlot, ValueKind, cell_info};
 
 use super::class::Class;
 
@@ -46,7 +46,7 @@ fn number_of(text: &str) -> Option<f64> {
     if text.eq_ignore_ascii_case("false") {
         return Some(0.0);
     }
-    diacraft_doc::Value::from_text(text).number()
+    rdrawcraft_doc::Value::from_text(text).number()
 }
 
 /// Whether two numbers are one value.
@@ -56,7 +56,7 @@ pub(crate) fn close(a: f64, b: f64) -> bool {
 
 /// The index of the colour table a text names (a colour of the fixed palette, 0 to 23, or an `IX` of the document's table): a whole number from 0 to 100,000, or `None`.
 fn colour_index(text: &str) -> Option<i64> {
-    let index = diacraft_doc::Value::from_text(text.trim()).number()?;
+    let index = rdrawcraft_doc::Value::from_text(text.trim()).number()?;
     if index.fract() != 0.0 || !(0.0..=100_000.0).contains(&index) {
         return None;
     }
@@ -67,17 +67,17 @@ fn colour_index(text: &str) -> Option<i64> {
 fn colour_of(table: Option<&ColourTable<'_>>, text: &str) -> Option<[u8; 4]> {
     let text = text.trim();
     if text.starts_with('#') {
-        return diacraft_color::Rgba::from_hex(text).map(|c| [c.r, c.g, c.b, c.a]);
+        return rdrawcraft_color::Rgba::from_hex(text).map(|c| [c.r, c.g, c.b, c.a]);
     }
     let index = colour_index(text)?;
-    let colour = diacraft_color::fixed_color(index).or_else(|| table.and_then(|t| t.colour(index)))?;
+    let colour = rdrawcraft_color::fixed_color(index).or_else(|| table.and_then(|t| t.colour(index)))?;
     Some([colour.r, colour.g, colour.b, colour.a])
 }
 
-/// The colours of a document's table by their `IX`, made in one pass for a walk that looks many cells up: [`diacraft_doc::Document::color`]'s answer in one probe a cell, where it walks the whole table
+/// The colours of a document's table by their `IX`, made in one pass for a walk that looks many cells up: [`rdrawcraft_doc::Document::color`]'s answer in one probe a cell, where it walks the whole table
 /// for each (the neighbour of the security scan's finding on for the faces). The caller pays for the pass, a step for each colour.
 pub(crate) struct ColourTable<'d> {
-    /// The `RGB` of the first entry of each `IX`, the one [`diacraft_doc::Document::color`] finds.
+    /// The `RGB` of the first entry of each `IX`, the one [`rdrawcraft_doc::Document::color`] finds.
     by_ix: std::collections::HashMap<u32, &'d str>,
 }
 
@@ -92,18 +92,18 @@ impl<'d> ColourTable<'d> {
         ColourTable { by_ix }
     }
 
-    /// What [`diacraft_doc::Document::color`] answers for an index past the fixed palette.
-    fn colour(&self, index: i64) -> Option<diacraft_color::Rgba> {
+    /// What [`rdrawcraft_doc::Document::color`] answers for an index past the fixed palette.
+    fn colour(&self, index: i64) -> Option<rdrawcraft_color::Rgba> {
         #[cfg(test)]
         probed_colours(1);
         let ix = u32::try_from(index).ok()?;
-        self.by_ix.get(&ix).and_then(|rgb| diacraft_color::Rgba::from_hex(rgb))
+        self.by_ix.get(&ix).and_then(|rgb| rdrawcraft_color::Rgba::from_hex(rgb))
     }
 }
 
 /// The number a `Font` cell's value names a face by: a whole number from 0 to 1,000,000, or `None`.
 pub(crate) fn face_number(text: &str) -> Option<u64> {
-    let n = diacraft_doc::Value::from_text(text.trim()).number()?;
+    let n = rdrawcraft_doc::Value::from_text(text.trim()).number()?;
     if n.fract() != 0.0 || !(0.0..=1_000_000.0).contains(&n) {
         return None;
     }
@@ -178,7 +178,7 @@ pub(crate) fn is_default(kind: ValueKind, text: &str) -> bool {
     }
 }
 
-/// The formula a cell directly under a sheet reads when no sheet holds it (`diacraft_doc::CellInfo::default_formula`: the cells of the text block, and
+/// The formula a cell directly under a sheet reads when no sheet holds it (`rdrawcraft_doc::CellInfo::default_formula`: the cells of the text block, and
 /// a picture's size), or `None`: a file that holds no such cell gives the shape what a drawing that holds that formula gives it.
 pub(crate) fn default_formula(section: Option<&str>, name: &str) -> Option<&'static str> {
     section.is_none().then(|| cell_info(None, name).default_formula).flatten()
@@ -229,7 +229,7 @@ pub(crate) fn needs(kind: ValueKind, vb: &str, va: &str) -> Needs {
         return Needs::default();
     }
     let past_palette =
-        |text: &str| !text.trim().starts_with('#') && colour_index(text).is_some_and(|index| diacraft_color::fixed_color(index).is_none());
+        |text: &str| !text.trim().starts_with('#') && colour_index(text).is_some_and(|index| rdrawcraft_color::fixed_color(index).is_none());
     match kind {
         ValueKind::Font => Needs { faces: (face_number(vb).is_some(), face_number(va).is_some()), ..Needs::default() },
         ValueKind::Color => Needs { colours: (past_palette(vb), past_palette(va)), ..Needs::default() },
@@ -411,14 +411,14 @@ mod tests {
     fn tabled() -> Document {
         let mut doc = Document::new_blank();
         doc.colors = std::sync::Arc::new(vec![
-            diacraft_doc::ColorEntry { ix: 30, rgb: "#102030".into() },
-            diacraft_doc::ColorEntry { ix: 30, rgb: "#ffffff".into() },
-            diacraft_doc::ColorEntry { ix: 31, rgb: "not a colour".into() },
-            diacraft_doc::ColorEntry { ix: 32, rgb: "#405060".into() },
+            rdrawcraft_doc::ColorEntry { ix: 30, rgb: "#102030".into() },
+            rdrawcraft_doc::ColorEntry { ix: 30, rgb: "#ffffff".into() },
+            rdrawcraft_doc::ColorEntry { ix: 31, rgb: "not a colour".into() },
+            rdrawcraft_doc::ColorEntry { ix: 32, rgb: "#405060".into() },
         ]);
-        let face = |name: &str, id: Option<&str>| diacraft_doc::FaceName {
+        let face = |name: &str, id: Option<&str>| rdrawcraft_doc::FaceName {
             name_u: name.into(),
-            raw: id.map_or_else(diacraft_doc::RawAttrs::new, |id| diacraft_doc::RawAttrs::from_pairs([("ID", id)])),
+            raw: id.map_or_else(rdrawcraft_doc::RawAttrs::new, |id| rdrawcraft_doc::RawAttrs::from_pairs([("ID", id)])),
             ext: Default::default(),
         };
         std::sync::Arc::make_mut(&mut doc.fonts).extend([face("Arial", Some("5")), face("Noto Sans", Some("5")), face("Mono", None)]);
@@ -431,7 +431,7 @@ mod tests {
         let table = ColourTable::of(&doc);
         for index in [-1_i64, 0, 2, 23, 24, 29, 30, 31, 32, 33, 253, 100_000, 5_000_000_000] {
             let want = doc.color(index).map(|c| [c.r, c.g, c.b, c.a]);
-            let got = diacraft_color::fixed_color(index).or_else(|| table.colour(index)).map(|c| [c.r, c.g, c.b, c.a]);
+            let got = rdrawcraft_color::fixed_color(index).or_else(|| table.colour(index)).map(|c| [c.r, c.g, c.b, c.a]);
             assert_eq!(got, want, "index {index}");
         }
         assert_eq!(colour_of(Some(&table), " 30 "), Some([0x10, 0x20, 0x30, 0xff]), "the first entry of an IX is the colour");

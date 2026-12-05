@@ -7,9 +7,9 @@
 
 use crate::docfile_cost::{file_of, items};
 use crate::drawing::Drawing;
-use diacraft_odg::{Limits, read};
+use rdrawcraft_odg::{Limits, read};
 
-const NS: &str = "urn:app.diacraft:extension";
+const NS: &str = "urn:app.rdrawcraft:extension";
 
 /// The items of a document file read with the drawing of `pages` pages (the default of one).
 fn items_with_pages(file: &str, pages: usize) -> u64 {

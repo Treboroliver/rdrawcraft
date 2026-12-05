@@ -1,13 +1,13 @@
-//! DiaCraft's document-level file (design decisions 6 and 7; the proposal): the one file in the package, listed in the
+//! RDrawCraft's document-level file (design decisions 6 and 7; the proposal): the one file in the package, listed in the
 //! manifest and in no other slot, that holds what is on no single shape: the document's own cells, the page cells the file's markup cannot say, the
-//! masters with their bodies, the themes, the colour table, the Snap & Glue words of `DocumentSettings` and DiaCraft's own data (the Snap & Glue switches, the stencil
+//! masters with their bodies, the themes, the colour table, the Snap & Glue words of `DocumentSettings` and RDrawCraft's own data (the Snap & Glue switches, the stencil
 //! list).
 //!
 //! **Where it is.** `DiaCraft/document.xml`, media type `application/vnd.diacraft.document+xml`. A LibreOffice save drops it with its manifest row
 //! So a reader that finds none, or one that is stale or does not read, reads the drawing from its native markup and says nothing is
 //! wrong (tier 3 is).
 //!
-//! **What is in it.** One root, `diacraft:document` with `version="2"` ([`VERSION`]), and children, each in DiaCraft's namespace: `data` (the element of DiaCraft's own data
+//! **What is in it.** One root, `diacraft:document` with `version="2"` ([`VERSION`]), and children, each in RDrawCraft's namespace: `data` (the element of RDrawCraft's own data
 //! the model keeps, as it was), `windows` (the windows part the model holds the window settings in, the grid, the rulers, the guides and the connection points,
 //! whole, as a VSDX file's `windows.xml` holds them; a drawing whose settings were never set holds none, and opens as a new drawing shows), `words` (the four Snap & Glue words of `DocumentSettings`, as attributes `glue`, `snap`, `extensions` and
 //! `dynamic-grid`, each present when the document has the word), `docsheet` and `page` (**only what differs from what the reader rebuilds**: cells and whole sections, and the names of what the
@@ -17,9 +17,9 @@
 //!
 //! **Versions**. Version 1 wrote the masters in the vocabulary of the `body.rs` before the codec (a `shapes` wrapper, a picture as base64 in its own
 //! element, a kept element as literal XML) and the sheets of the entries in the sheet codec's own. No release wrote one. A file of version 1, or of any lower number, is **kept and not
-//! read**: the drawing reads from its markup with one note (`diacraft_file_old`), an unedited save gives the file back byte for byte, and a save that has something to write
+//! read**: the drawing reads from its markup with one note (`rdrawcraft_file_old`), an unedited save gives the file back byte for byte, and a save that has something to write
 //! writes a new file of this version, which holds only what the model holds (what the old file held was never read). A file of a higher version has the names this build knows read,
-//! with one note (`diacraft_version`), as it was.
+//! with one note (`rdrawcraft_version`), as it was.
 //!
 //! **Pages are found by name.** A `page` holds the page's `draw:name` and is put on the page of that name: a page a user renamed in another program loses
 //! what the file says of it (and is read from its markup), and no page is given what another's file entry says.
@@ -33,13 +33,13 @@
 
 use std::sync::Arc;
 
-use diacraft_container::XmlLimits;
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{ColorEntry, Document, Page, SharedVec, Sheet, SnapWords, Style, Theme};
-use diacraft_sheetxml::model::BlobId;
-use diacraft_sheetxml::model::MemBlobs;
-use diacraft_sheetxml::passthrough::canonical_u32;
-use diacraft_sheetxml::sheet_delta;
+use rdrawcraft_container::XmlLimits;
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{ColorEntry, Document, Page, SharedVec, Sheet, SnapWords, Style, Theme};
+use rdrawcraft_sheetxml::model::BlobId;
+use rdrawcraft_sheetxml::model::MemBlobs;
+use rdrawcraft_sheetxml::passthrough::canonical_u32;
+use rdrawcraft_sheetxml::sheet_delta;
 
 use super::body::{self, Sc};
 use super::names::{self, Gone};
@@ -88,7 +88,7 @@ impl Age {
 /// container's default of 200 refuses: the file is read at the container's ceiling, the deepest it reads at all, and never below what the caller allows.
 pub(crate) fn parse_limits(limits: &crate::Limits) -> XmlLimits {
     let mut xml = limits.container.xml.clone();
-    xml.max_depth = xml.max_depth.max(diacraft_container::limits::XML_DEPTH_CEILING);
+    xml.max_depth = xml.max_depth.max(rdrawcraft_container::limits::XML_DEPTH_CEILING);
     xml
 }
 
@@ -98,7 +98,7 @@ pub(crate) const MAX_THEMES: usize = 256;
 
 /// The most tokens of a `gone` list of a page or the document that are read: four for each attribute a sheet may hold sections' worth of (the figure; tier 3 widened
 /// a style's own cap for the fingerprints, not this one).
-const MOST_GONE_TOKENS: usize = 4 * (diacraft_doc::MAX_SECTIONS_PER_SHEET + 16);
+const MOST_GONE_TOKENS: usize = 4 * (rdrawcraft_doc::MAX_SECTIONS_PER_SHEET + 16);
 
 /// The children of the root this build writes.
 const KNOWN: [&str; 12] = ["data", "windows", "words", "docsheet", "page", "group", "style", "blob", "master", "theme", "colors", super::items::ITEM];
@@ -128,7 +128,7 @@ pub(crate) struct Native {
     pub styles: Vec<NativeStyle>,
     /// The `Layer` section a page that has no layer set of its own reads: the document's (`None` when it holds no row a page reads). A page the writer adds is written with no
     /// layer set, so this is the section its markup gives it, whatever the pages the file has read.
-    pub new_page_layers: Option<Arc<diacraft_doc::Section>>,
+    pub new_page_layers: Option<Arc<rdrawcraft_doc::Section>>,
 }
 
 // A read report is compared as a value in tests; this bookkeeping is no part of what the read found.
@@ -165,10 +165,10 @@ impl Native {
                 // A page the save adds has no layer set of its own: its markup gives it the rows of the document's, and not those the first page of the file reads (which
                 // are its own when it has a layer set of its own).
                 if st.matched.get(at).copied().flatten().is_none() {
-                    let key = diacraft_doc::SectionKey::new("Layer", None);
+                    let key = rdrawcraft_doc::SectionKey::new("Layer", None);
                     if sheet.section(&key) != self.new_page_layers.as_ref() {
                         let s = Arc::make_mut(&mut sheet);
-                        s.sections.retain(|sec| !(sec.name == diacraft_doc::SectionName::new("Layer") && sec.ix.is_none()));
+                        s.sections.retain(|sec| !(sec.name == rdrawcraft_doc::SectionName::new("Layer") && sec.ix.is_none()));
                         if let Some(rows) = &self.new_page_layers {
                             s.sections.push(Arc::clone(rows));
                         }
@@ -180,7 +180,7 @@ impl Native {
                         let s = Arc::make_mut(&mut sheet);
                         match now {
                             Some(c) => {
-                                s.cells.insert(diacraft_doc::CellName::new(name), c.clone());
+                                s.cells.insert(rdrawcraft_doc::CellName::new(name), c.clone());
                             }
                             None => {
                                 s.cells.remove(name);
@@ -228,7 +228,7 @@ pub(crate) fn parse(r: &mut Reader<'_>, package: &Package) -> Result<Option<El>,
     counted(r, |r| parse_part(r, package))
 }
 
-/// Runs `read`, and counts what it charged the reader as what DiaCraft's document file cost it ([`crate::report::ReadWork::docfile_items`]): the writer asks for it, to know what
+/// Runs `read`, and counts what it charged the reader as what RDrawCraft's document file cost it ([`crate::report::ReadWork::docfile_items`]): the writer asks for it, to know what
 /// the rest of the file leaves of the reader's items for a document file it is about to write.
 fn counted<T>(r: &mut Reader<'_>, read: impl FnOnce(&mut Reader<'_>) -> T) -> T {
     let before = r.report.work.items;
@@ -244,29 +244,29 @@ fn parse_part(r: &mut Reader<'_>, package: &Package) -> Result<Option<El>, OdgEr
     r.take_model_bytes(bytes.len())?;
     let mut limits = parse_limits(r.limits);
     limits.max_nodes = limits.max_nodes.min(r.limits.max_read_xml_nodes);
-    let mut work = diacraft_container::Work::default();
-    let parsed = diacraft_container::xml::parse_counted(bytes, &limits, &mut work);
+    let mut work = rdrawcraft_container::Work::default();
+    let parsed = rdrawcraft_container::xml::parse_counted(bytes, &limits, &mut work);
     r.report.work.package.xml_events = r.report.work.package.xml_events.saturating_add(work.xml_events);
     let Ok(root) = parsed else {
-        r.warn("diacraft_file_unreadable", || "DiaCraft's document file is not XML, and is left unread".to_owned());
+        r.warn("rdrawcraft_file_unreadable", || "RDrawCraft's document file is not XML, and is left unread".to_owned());
         return Ok(None);
     };
     let sc = Sc::empty().enter(&root);
     if !sc.is(&root, "document") {
-        r.warn("diacraft_file_unreadable", || "DiaCraft's document file is not a document of DiaCraft's namespace, and is left unread".to_owned());
+        r.warn("rdrawcraft_file_unreadable", || "RDrawCraft's document file is not a document of RDrawCraft's namespace, and is left unread".to_owned());
         return Ok(None);
     }
     match Age::of(&root) {
         Age::Current => {}
         // A vocabulary this build no longer reads: the file is kept as it is, and the drawing reads from its markup.
         Age::Old(n) => {
-            r.warn("diacraft_file_old", || {
-                format!("DiaCraft's document file is of version {n}, older than version {VERSION}, the one this build reads: it is kept as it is and left unread")
+            r.warn("rdrawcraft_file_old", || {
+                format!("RDrawCraft's document file is of version {n}, older than version {VERSION}, the one this build reads: it is kept as it is and left unread")
             });
             return Ok(None);
         }
-        Age::Other => r.warn_once("diacraft_version", || {
-            "DiaCraft's document file is of a version this build does not read: the names it knows are read".to_owned()
+        Age::Other => r.warn_once("rdrawcraft_version", || {
+            "RDrawCraft's document file is of a version this build does not read: the names it knows are read".to_owned()
         }),
     }
     Ok(Some(root))
@@ -278,8 +278,8 @@ pub(crate) struct GroupEntry {
     pub id: Option<u32>,
     pub master: Option<u32>,
     pub master_shape: Option<u32>,
-    pub cells: diacraft_doc::Cells,
-    pub sections: Vec<Arc<diacraft_doc::Section>>,
+    pub cells: rdrawcraft_doc::Cells,
+    pub sections: Vec<Arc<rdrawcraft_doc::Section>>,
     pub gone: Vec<Gone>,
     /// The VSDX data the group carries: its shell and the stamp it is judged by.
     pub item: Option<super::items::GroupItem>,
@@ -399,12 +399,12 @@ fn read_group_entries(r: &mut Reader<'_>, root: &El) -> Result<Groups, OdgError>
         r.take_items(1 + child.attrs.len())?;
         let (page, name) = (child.attr("page").unwrap_or_default(), child.attr("name").unwrap_or_default());
         r.take_bytes(page.len().saturating_add(name.len()))?;
-        let number = |attr: &str| child.attr(attr).and_then(diacraft_sheetxml::passthrough::canonical_u32).unwrap_or(1).max(1);
+        let number = |attr: &str| child.attr(attr).and_then(rdrawcraft_sheetxml::passthrough::canonical_u32).unwrap_or(1).max(1);
         // An entry with no `nth` is keyed by the name alone (the writer saw it unique); one with an `nth` that is no number is the first of its name, as it always was.
         let nth = child.attr("nth").map(|_| number("nth"));
         let (page_key, key) = ((page.to_owned(), number("page-nth")), (name.to_owned(), nth));
         let (cells, sections, gone) = delta_of(r, child, &csc)?;
-        let number_of = |attr: &str| child.attr(attr).and_then(diacraft_sheetxml::passthrough::canonical_u32);
+        let number_of = |attr: &str| child.attr(attr).and_then(rdrawcraft_sheetxml::passthrough::canonical_u32);
         let entry = GroupEntry {
             id: number_of("id"),
             master: number_of("master"),
@@ -423,7 +423,7 @@ fn read_group_entries(r: &mut Reader<'_>, root: &El) -> Result<Groups, OdgError>
         }
     }
     if repeated {
-        r.warn_once("diacraft_group_repeated", || "DiaCraft's document file holds two entries for one group: the first is read".to_owned());
+        r.warn_once("rdrawcraft_group_repeated", || "RDrawCraft's document file holds two entries for one group: the first is read".to_owned());
     }
     // The items of the groups: the VSDX data of a group, found by the same key as its entry; an item for a key with no entry makes an entry that holds nothing else.
     for child in root.elements() {
@@ -435,7 +435,7 @@ fn read_group_entries(r: &mut Reader<'_>, root: &El) -> Result<Groups, OdgError>
         r.take_items(1 + child.attrs.len())?;
         let (page, name) = (child.attr("page").unwrap_or_default(), child.attr("name").unwrap_or_default());
         r.take_bytes(page.len().saturating_add(name.len()))?;
-        let number = |attr: &str| child.attr(attr).and_then(diacraft_sheetxml::passthrough::canonical_u32).unwrap_or(1).max(1);
+        let number = |attr: &str| child.attr(attr).and_then(rdrawcraft_sheetxml::passthrough::canonical_u32).unwrap_or(1).max(1);
         let nth = child.attr("nth").map(|_| number("nth"));
         let (page_key, key) = ((page.to_owned(), number("page-nth")), (name.to_owned(), nth));
         let Some(item) = super::items::read_group_item(r, child)? else { continue };
@@ -443,7 +443,7 @@ fn read_group_entries(r: &mut Reader<'_>, root: &El) -> Result<Groups, OdgError>
             id: None,
             master: None,
             master_shape: None,
-            cells: diacraft_doc::Cells::new(),
+            cells: rdrawcraft_doc::Cells::new(),
             sections: Vec::new(),
             gone: Vec::new(),
             item: None,
@@ -453,7 +453,7 @@ fn read_group_entries(r: &mut Reader<'_>, root: &El) -> Result<Groups, OdgError>
             entry.item = Some(item);
         } else {
             r.report.carry.left_out = r.report.carry.left_out.saturating_add(1);
-            r.warn_once("diacraft_item_ambiguous", || "DiaCraft's document file has two items for one group: the first is read".to_owned());
+            r.warn_once("rdrawcraft_item_ambiguous", || "RDrawCraft's document file has two items for one group: the first is read".to_owned());
         }
     }
     Ok(groups)
@@ -467,7 +467,7 @@ pub(crate) fn apply(r: &mut Reader<'_>, doc: &mut Document, root: Option<&mut El
 
 /// What a `style` entry says of the style sheet's identity besides its cells: the `NameU` (`name-u`), the shown name of the root (`display`) and the links the markup does not give (a style whose
 /// three links name different style sheets: `line-style`, `fill-style` and `text-style`, `-` for none, else the number of the style). Each string is charged before it is kept.
-fn put_style_identity(r: &mut Reader<'_>, style: &mut diacraft_doc::Style, child: &El) -> Result<(), OdgError> {
+fn put_style_identity(r: &mut Reader<'_>, style: &mut rdrawcraft_doc::Style, child: &El) -> Result<(), OdgError> {
     if let Some(name_u) = child.attr("name-u") {
         r.take_bytes(name_u.len())?;
         style.name_u = Some(Arc::from(name_u));
@@ -478,12 +478,12 @@ fn put_style_identity(r: &mut Reader<'_>, style: &mut diacraft_doc::Style, child
     }
     let link = |key: &str, now: Option<u32>| match child.attr(key) {
         Some("-") => None,
-        Some(text) => diacraft_sheetxml::passthrough::canonical_u32(text).or(now),
+        Some(text) => rdrawcraft_sheetxml::passthrough::canonical_u32(text).or(now),
         None => now,
     };
     let links = style.sheet.links;
     let wanted =
-        diacraft_doc::Links { line: link("line-style", links.line), fill: link("fill-style", links.fill), text: link("text-style", links.text) };
+        rdrawcraft_doc::Links { line: link("line-style", links.line), fill: link("fill-style", links.fill), text: link("text-style", links.text) };
     if wanted != links {
         Arc::make_mut(&mut style.sheet).links = wanted;
     }
@@ -526,19 +526,19 @@ fn apply_to(r: &mut Reader<'_>, doc: &mut Document, root: Option<&mut El>, packa
         if csc.is(child, "data") {
             if let Some(inner) = child.elements().next() {
                 // The nodes of the subtree, and the bytes of the names, values and texts in it, before it is copied.
-                r.take_items(diacraft_sheetxml::passthrough::element_cost(inner))?;
-                r.take_bytes(diacraft_sheetxml::passthrough::element_bytes(inner))?;
-                let mut data = diacraft_sheetxml::passthrough::raw_element(inner);
+                r.take_items(rdrawcraft_sheetxml::passthrough::element_cost(inner))?;
+                r.take_bytes(rdrawcraft_sheetxml::passthrough::element_bytes(inner))?;
+                let mut data = rdrawcraft_sheetxml::passthrough::raw_element(inner);
                 // Data a build made before the id moved to `diacraft.app` wrote is held as the data this build writes (APPID): the namespace it declares is the current one.
-                diacraft_doc::use_current_namespace(&mut data);
-                doc.diacraft = Some(Arc::new(data));
+                rdrawcraft_doc::use_current_namespace(&mut data);
+                doc.rdrawcraft = Some(Arc::new(data));
             }
         } else if csc.is(child, "windows") {
             // The window settings: the windows part, whole, charged as `data` is before it is copied, and held where the model keeps it.
             if let Some(inner) = child.elements().next() {
-                r.take_items(diacraft_sheetxml::passthrough::element_cost(inner))?;
-                r.take_bytes(diacraft_sheetxml::passthrough::element_bytes(inner))?;
-                let windows = Arc::new(diacraft_sheetxml::passthrough::raw_element(inner));
+                r.take_items(rdrawcraft_sheetxml::passthrough::element_cost(inner))?;
+                r.take_bytes(rdrawcraft_sheetxml::passthrough::element_bytes(inner))?;
+                let windows = Arc::new(rdrawcraft_sheetxml::passthrough::raw_element(inner));
                 Arc::make_mut(doc.vsdx.get_or_insert_with(Default::default)).windows = Some(windows);
             }
         } else if csc.is(child, "words") {
@@ -577,13 +577,13 @@ fn apply_to(r: &mut Reader<'_>, doc: &mut Document, root: Option<&mut El>, packa
                 }
                 by_name
             });
-            let nth = child.attr("nth").and_then(diacraft_sheetxml::passthrough::canonical_u32).unwrap_or(1);
+            let nth = child.attr("nth").and_then(rdrawcraft_sheetxml::passthrough::canonical_u32).unwrap_or(1);
             let at = index.get(name).and_then(|places| places.get((nth as usize).saturating_sub(1))).copied();
             let (cells, sections, gone) = delta_of(r, child, &csc)?;
             match at {
                 Some(at) => {
                     if let Some(page) = doc.pages.get_mut(at).map(Arc::make_mut) {
-                        if let Some(id) = child.attr("id").and_then(diacraft_sheetxml::passthrough::canonical_u32) {
+                        if let Some(id) = child.attr("id").and_then(rdrawcraft_sheetxml::passthrough::canonical_u32) {
                             page.id = id;
                         }
                         if let Some(name_u) = child.attr("name-u") {
@@ -595,8 +595,8 @@ fn apply_to(r: &mut Reader<'_>, doc: &mut Document, root: Option<&mut El>, packa
                         super::payload::overlay(sheet, cells, sections, &gone)?;
                     }
                 }
-                None => r.warn("diacraft_page_unknown", || {
-                    "DiaCraft's document file holds data for a page the drawing no longer has by that name".to_owned()
+                None => r.warn("rdrawcraft_page_unknown", || {
+                    "RDrawCraft's document file holds data for a page the drawing no longer has by that name".to_owned()
                 }),
             }
         } else if csc.is(child, "style") {
@@ -626,13 +626,13 @@ fn apply_to(r: &mut Reader<'_>, doc: &mut Document, root: Option<&mut El>, packa
                     charge_overlay(r, sheet, &sections, &gone)?;
                     super::payload::overlay(sheet, cells, sections, &gone)?;
                 }
-                None => r.warn("diacraft_style_unknown", || {
-                    "DiaCraft's document file holds data for a style sheet the drawing no longer has by that name".to_owned()
+                None => r.warn("rdrawcraft_style_unknown", || {
+                    "RDrawCraft's document file holds data for a style sheet the drawing no longer has by that name".to_owned()
                 }),
             }
         } else if csc.is(child, "master") {
-            if masters >= diacraft_doc::MAX_MASTERS {
-                return Err(OdgError::TooComplex { what: "masters", max: diacraft_doc::MAX_MASTERS as u64 });
+            if masters >= rdrawcraft_doc::MAX_MASTERS {
+                return Err(OdgError::TooComplex { what: "masters", max: rdrawcraft_doc::MAX_MASTERS as u64 });
             }
             if let Some(master) = body::read_master(r, child, &pictures)? {
                 masters += 1;
@@ -652,14 +652,14 @@ fn apply_to(r: &mut Reader<'_>, doc: &mut Document, root: Option<&mut El>, packa
                     r.take_bytes(part.len())?;
                     doc.themes.push(Arc::new(Theme { part: Arc::from(part), bytes: Arc::from(bytes), ..Theme::default() }));
                 }
-                None => r.warn("diacraft_file_unreadable", || "a theme in DiaCraft's document file is not base64, and is left out".to_owned()),
+                None => r.warn("rdrawcraft_file_unreadable", || "a theme in RDrawCraft's document file is not base64, and is left out".to_owned()),
             }
         } else if csc.is(child, "colors") {
             let mut colors: Vec<ColorEntry> = Vec::new();
             for c in child.elements() {
-                if let (Some(ix), Some(rgb)) = (c.attr("ix").and_then(diacraft_sheetxml::passthrough::canonical_u32), c.attr("rgb")) {
-                    if colors.len() >= diacraft_doc::MAX_COLOR_ENTRIES {
-                        return Err(OdgError::TooComplex { what: "colours", max: diacraft_doc::MAX_COLOR_ENTRIES as u64 });
+                if let (Some(ix), Some(rgb)) = (c.attr("ix").and_then(rdrawcraft_sheetxml::passthrough::canonical_u32), c.attr("rgb")) {
+                    if colors.len() >= rdrawcraft_doc::MAX_COLOR_ENTRIES {
+                        return Err(OdgError::TooComplex { what: "colours", max: rdrawcraft_doc::MAX_COLOR_ENTRIES as u64 });
                     }
                     r.take_items(2)?;
                     r.take_bytes(rgb.len())?;
@@ -700,13 +700,13 @@ fn renumber_back_pages(r: &mut Reader<'_>, doc: &mut Document, native: &Native) 
 /// sheet's sections, and the sections that are put are found by an index of the sheet's keys made in another, so each pass is one item for each section the sheet
 /// holds. What an entry puts is charged as it is read, and a page that many entries name is walked once for each: without this charge a file inside every cap
 /// made work in the square of what it counted.
-pub(crate) fn charge_overlay(r: &mut Reader<'_>, sheet: &Sheet, sections: &[Arc<diacraft_doc::Section>], gone: &[Gone]) -> Result<(), OdgError> {
+pub(crate) fn charge_overlay(r: &mut Reader<'_>, sheet: &Sheet, sections: &[Arc<rdrawcraft_doc::Section>], gone: &[Gone]) -> Result<(), OdgError> {
     let passes = usize::from(gone.iter().any(|g| matches!(g, Gone::Section(_)))) + usize::from(!sections.is_empty());
     r.take_items(sheet.sections.len().saturating_mul(passes))
 }
 
 /// What an element of the document file holds of a sheet: its cells, its sections whole, and what is gone.
-type Held = (diacraft_doc::Cells, Vec<Arc<diacraft_doc::Section>>, Vec<Gone>);
+type Held = (rdrawcraft_doc::Cells, Vec<Arc<rdrawcraft_doc::Section>>, Vec<Gone>);
 
 /// The cells, sections and removals an element holds: its `sheet` child and its `gone` attribute. **A page cell is none of them**:
 /// `PageWidth` and the rest of the page's layout are what the file's markup says (a save writes them into the layout, from the model), so an entry of the document
@@ -740,7 +740,7 @@ fn delta_of(r: &mut Reader<'_>, el: &El, sc: &Sc) -> Result<Held, OdgError> {
 // ------------------------------------------------------------------------------------------------------------------ writing
 
 /// The words of the refusal of a save that would hold more memory than it may for the trees of the document file.
-const WORDS_MEMORY: &str = "bytes of memory a save holds (the trees of DiaCraft's document file, counted from the models before they are made)";
+const WORDS_MEMORY: &str = "bytes of memory a save holds (the trees of RDrawCraft's document file, counted from the models before they are made)";
 
 /// The memory a save holds for the trees the document file's writer makes: each tree's is taken from the save's room ([`WriteWork::hold`]) **before** the tree is made, and
 /// all of it is given back together once the file's bytes are made. A comparison of two models by the elements they would make holds nothing, since it saves nothing
@@ -828,8 +828,8 @@ fn delta_el(name: &str, mut attrs: Vec<(String, String)>, model: &Sheet, native:
     gone.extend(d.removed_sections.iter().cloned().map(Gone::Section));
     gone.sort_by_cached_key(Gone::token);
     gone.dedup();
-    let cells: diacraft_doc::Cells = d.cells.changed.iter().map(|(n, c)| ((*n).clone(), (*c).clone())).collect();
-    let mut sections: Vec<Arc<diacraft_doc::Section>> = d.sections.iter().map(|s| Arc::new(s.section.clone())).collect();
+    let cells: rdrawcraft_doc::Cells = d.cells.changed.iter().map(|(n, c)| ((*n).clone(), (*c).clone())).collect();
+    let mut sections: Vec<Arc<rdrawcraft_doc::Section>> = d.sections.iter().map(|s| Arc::new(s.section.clone())).collect();
     if gate.by_name {
         // (A stable sort: two sections of one key keep the order they have, which is how they are told apart.)
         sections.sort_by(|a, b| a.name.as_str().cmp(b.name.as_str()).then(a.ix.cmp(&b.ix)));
@@ -854,29 +854,29 @@ fn delta_el(name: &str, mut attrs: Vec<(String, String)>, model: &Sheet, native:
 /// cannot hold, in words. **The memory of each tree is held before the tree is made** ([`Gate`]): the masters' from the figures of their models, a sheet's from its own.
 fn children(doc: &Document, native: &Native, steps: &mut Steps, gate: &mut Gate<'_>) -> Result<Vec<El>, WriteError> {
     if doc.themes.len() > MAX_THEMES {
-        return Err(WriteError::Unsupported("more themes than DiaCraft's document file holds (256, the most the VSDX reader keeps)"));
+        return Err(WriteError::Unsupported("more themes than RDrawCraft's document file holds (256, the most the VSDX reader keeps)"));
     }
     // The counts the reader refuses a file for (`apply`), said before a tree of the file is made: a model of more masters or colours than a drawing holds is no file.
-    if doc.masters.len() > diacraft_doc::MAX_MASTERS {
+    if doc.masters.len() > rdrawcraft_doc::MAX_MASTERS {
         return Err(WriteError::Limit {
-            what: "masters in DiaCraft's document file (the most a drawing holds, and the most the reader reads)",
-            max: diacraft_doc::MAX_MASTERS as u64,
+            what: "masters in RDrawCraft's document file (the most a drawing holds, and the most the reader reads)",
+            max: rdrawcraft_doc::MAX_MASTERS as u64,
         });
     }
-    if doc.colors.len() > diacraft_doc::MAX_COLOR_ENTRIES {
+    if doc.colors.len() > rdrawcraft_doc::MAX_COLOR_ENTRIES {
         return Err(WriteError::Limit {
-            what: "colours in DiaCraft's document file (the most a drawing holds, and the most the reader reads)",
-            max: diacraft_doc::MAX_COLOR_ENTRIES as u64,
+            what: "colours in RDrawCraft's document file (the most a drawing holds, and the most the reader reads)",
+            max: rdrawcraft_doc::MAX_COLOR_ENTRIES as u64,
         });
     }
     let mut out: Vec<El> = Vec::new();
-    if let Some(data) = &doc.diacraft {
-        out.push(el("data", Vec::new(), vec![Node::El(diacraft_sheetxml::passthrough::to_tree(data))]));
+    if let Some(data) = &doc.rdrawcraft {
+        out.push(el("data", Vec::new(), vec![Node::El(rdrawcraft_sheetxml::passthrough::to_tree(data))]));
     }
-    // The window settings: the windows part the model holds them in, whole, as `data` holds DiaCraft's own data. No item of `settings.xml` is read for
+    // The window settings: the windows part the model holds them in, whole, as `data` holds RDrawCraft's own data. No item of `settings.xml` is read for
     // them yet (leaves `GridIsVisible` to a later task), so this file is their place in an `.odg`.
     if let Some(windows) = doc.vsdx.as_ref().and_then(|held| held.windows.as_deref()) {
-        out.push(el("windows", Vec::new(), vec![Node::El(diacraft_sheetxml::passthrough::to_tree(windows))]));
+        out.push(el("windows", Vec::new(), vec![Node::El(rdrawcraft_sheetxml::passthrough::to_tree(windows))]));
     }
     out.extend(words_el(&doc.snap_words()));
     out.extend(small(doc, native, steps, gate)?);
@@ -1034,7 +1034,7 @@ fn older_els(older: &super::odf14::Older) -> Vec<El> {
 /// word). `done` holds the places of the styles put back so far.
 fn put_older(
     r: &mut Reader<'_>,
-    style: &mut diacraft_doc::Style,
+    style: &mut rdrawcraft_doc::Style,
     child: &El,
     sc: &Sc,
     at: usize,
@@ -1047,8 +1047,8 @@ fn put_older(
     if done.insert(at) {
         super::odf14::restore(&mut style.ext.make_mut().odf, &index, |n| r.take_items(n))
     } else {
-        r.warn_once("diacraft_older_twice", || {
-            "DiaCraft's document file holds two entries of an earlier ODF version's forms for one style; the first is read".to_owned()
+        r.warn_once("rdrawcraft_older_twice", || {
+            "RDrawCraft's document file holds two entries of an earlier ODF version's forms for one style; the first is read".to_owned()
         });
         Ok(())
     }
@@ -1065,8 +1065,8 @@ fn read_older(r: &mut Reader<'_>, entry: &El, sc: &Sc) -> Result<super::odf14::I
             continue;
         }
         if records >= super::odf14::MOST_RECORDS {
-            r.warn_once("diacraft_older_too_many", || {
-                "a style's entry in DiaCraft's document file holds more records of an earlier ODF version's forms than DiaCraft writes; the rest are left out".to_owned()
+            r.warn_once("rdrawcraft_older_too_many", || {
+                "a style's entry in RDrawCraft's document file holds more records of an earlier ODF version's forms than RDrawCraft writes; the rest are left out".to_owned()
             });
             break;
         }
@@ -1134,7 +1134,7 @@ fn small(doc: &Document, native: &Native, steps: &mut Steps, gate: &mut Gate<'_>
 const GROUP_FRAME: [&str; 9] = ["PinX", "PinY", "Width", "Height", "LocPinX", "LocPinY", "Angle", "FlipX", "FlipY"];
 
 /// Whether `rows` are the four side-middle rows the reader gives every shape it reads, by the formulas of each row's place.
-fn standard_four(rows: &[Arc<diacraft_doc::Row>]) -> bool {
+fn standard_four(rows: &[Arc<rdrawcraft_doc::Row>]) -> bool {
     const PLACES: [(Option<&str>, Option<&str>); 4] =
         [(Some("Width*0.5"), Some("Height")), (None, Some("Height*0.5")), (Some("Width*0.5"), None), (Some("Width"), Some("Height*0.5"))];
     rows.len() == PLACES.len()
@@ -1148,19 +1148,19 @@ fn standard_four(rows: &[Arc<diacraft_doc::Row>]) -> bool {
 /// Whether a `Connection` section is the four side-middle rows the reader gives every shape it reads, by the formulas of each row's
 /// place: the rows a group read from a file holds, which are no data. (A group that holds none, as a group a person makes and a VSDX file's group do, says so in its
 /// entry: [`group_native`].)
-fn is_standard_connection(section: &diacraft_doc::Section) -> bool {
+fn is_standard_connection(section: &rdrawcraft_doc::Section) -> bool {
     standard_four(&section.rows)
 }
 
 /// Whether every row of `rows` is one a `draw:glue-point` of the markup made and that is unchanged since: the element held beside the row (`HeldGroup::Glue`) has the row's stamp
-/// (the row whole, [`diacraft_doc::stamp_row`]), so that the model writer writes the element back as it was read and the reader reads the same row again with the same element held.
-pub(crate) fn held_glue_rows(rows: &[Arc<diacraft_doc::Row>]) -> bool {
+/// (the row whole, [`rdrawcraft_doc::stamp_row`]), so that the model writer writes the element back as it was read and the reader reads the same row again with the same element held.
+pub(crate) fn held_glue_rows(rows: &[Arc<rdrawcraft_doc::Row>]) -> bool {
     !rows.is_empty()
         && rows.iter().all(|row| {
             row.ext
                 .get()
                 .and_then(|e| e.odf.held.as_ref())
-                .is_some_and(|h| h.group == diacraft_doc::HeldGroup::Glue && h.stamp == Some(diacraft_doc::stamp_row(row)))
+                .is_some_and(|h| h.group == rdrawcraft_doc::HeldGroup::Glue && h.stamp == Some(rdrawcraft_doc::stamp_row(row)))
         })
 }
 
@@ -1168,7 +1168,7 @@ pub(crate) fn held_glue_rows(rows: &[Arc<diacraft_doc::Row>]) -> bool {
 /// `draw:glue-point` elements that are unchanged since they were read ([`held_glue_rows`]). The model writer writes those elements with the group and the reader reads the same
 /// rows again with the same elements held, so the group's entry would carry them twice; and an entry of a group with no key of its own is refused (it would be found by a place another
 /// program can change), so a group read from a file, with glue points of its own, that stands among the members of a group a save does not rename, was refused.
-fn is_rebuilt_connection(section: &diacraft_doc::Section) -> bool {
+fn is_rebuilt_connection(section: &rdrawcraft_doc::Section) -> bool {
     let (standard, held) = section.rows.split_at(section.rows.len().min(4));
     standard_four(standard) && held_glue_rows(held)
 }
@@ -1186,7 +1186,7 @@ fn group_native(sheet: &Sheet, keyed: bool, model_path: bool) -> Sheet {
     let mut native = Sheet::default();
     for name in GROUP_FRAME {
         if let Some(cell) = sheet.cells.get(name) {
-            native.cells.insert(diacraft_doc::CellName::new(name), cell.clone());
+            native.cells.insert(rdrawcraft_doc::CellName::new(name), cell.clone());
         }
     }
     let mut connection = false;
@@ -1200,14 +1200,14 @@ fn group_native(sheet: &Sheet, keyed: bool, model_path: bool) -> Sheet {
     }
     // The section the reader would give the group, which only its key stands for here: the comparison finds it gone from the group's sheet.
     if !connection && keyed {
-        native.sections.push(Arc::new(diacraft_doc::Section::new("Connection", None)));
+        native.sections.push(Arc::new(rdrawcraft_doc::Section::new("Connection", None)));
     }
     native
 }
 
 /// [`group_native`] of a group `shape` of the model path, with the cells of the group's own automatic style (the model writer writes a style for a group the file read with one, and
 /// the reader reads the same cells back from it, so they are the markup's and need no entry).
-fn group_native_of(shape: &diacraft_doc::Shape, keyed: bool, model_path: bool) -> Sheet {
+fn group_native_of(shape: &rdrawcraft_doc::Shape, keyed: bool, model_path: bool) -> Sheet {
     let mut native = group_native(&shape.sheet, keyed, model_path);
     // **On the model path** a group with no key of its own has no entry to carry its title and description (an entry is found by the group's name): the model writer writes them as `svg:title` and
     // `svg:desc` from the rows, and the reader makes the rows again, so they are the markup's (the gate's GATEBAE6-GROUP-ALTTEXT: read them as rows of the group,
@@ -1222,7 +1222,7 @@ fn group_native_of(shape: &diacraft_doc::Shape, keyed: bool, model_path: bool) -
     if model_path {
         for name in crate::write::groups::style_cells(shape) {
             if let Some(cell) = shape.sheet.cells.get(name) {
-                native.cells.insert(diacraft_doc::CellName::new(name), cell.clone());
+                native.cells.insert(rdrawcraft_doc::CellName::new(name), cell.clone());
             }
         }
     }
@@ -1238,11 +1238,11 @@ fn group_native_of(shape: &diacraft_doc::Shape, keyed: bool, model_path: bool) -
 
 /// The `User` section of `sheet` when it holds nothing but the group's title and description, each as the row the files hold (`alt_text::standard_text`) and with a text, in the order the
 /// reader makes them: the section `svg:title` and `svg:desc` give, which is no data of the group.
-fn alt_text_section(sheet: &Sheet) -> Option<Arc<diacraft_doc::Section>> {
-    use diacraft_doc::alt_text::{DESCRIPTION_ROW, SECTION, TITLE_ROW, standard_row, standard_text};
+fn alt_text_section(sheet: &Sheet) -> Option<Arc<rdrawcraft_doc::Section>> {
+    use rdrawcraft_doc::alt_text::{DESCRIPTION_ROW, SECTION, TITLE_ROW, standard_row, standard_text};
     let section = sheet.sections.iter().find(|s| s.name.as_str() == SECTION)?;
     let text_of = |name: &str| section.rows.iter().find(|r| r.name.as_deref() == Some(name)).and_then(|r| standard_text(r)).filter(|t| !t.is_empty());
-    let mut said = diacraft_doc::Section::new(SECTION, None);
+    let mut said = rdrawcraft_doc::Section::new(SECTION, None);
     said.rows = [TITLE_ROW, DESCRIPTION_ROW].into_iter().filter_map(|name| text_of(name).map(|t| Arc::new(standard_row(name, t)))).collect();
     (!said.rows.is_empty() && **section == said).then(|| Arc::clone(section))
 }
@@ -1326,10 +1326,10 @@ fn collect_named(text: &str, groups: &std::collections::HashSet<u32>, named: &mu
 /// the file (an id is written when another shape names the shape); one that is not takes the number the reader gives it. **Only the `ID`s of groups
 /// are kept**, so the set is no bigger than the page's groups whatever the formulas name; every shape, cell, row and `Connect` row is a step, each formula adds a step for
 /// each 64 bytes of its text (the scan of it), all charged before the work.
-fn named_ids(page: &diacraft_doc::Page, steps: &mut Steps) -> std::collections::HashSet<u32> {
+fn named_ids(page: &rdrawcraft_doc::Page, steps: &mut Steps) -> std::collections::HashSet<u32> {
     let mut groups: std::collections::HashSet<u32> = std::collections::HashSet::new();
     let mut named: std::collections::HashSet<u32> = std::collections::HashSet::new();
-    let mut stack: Vec<&Arc<diacraft_doc::Shape>> = page.shapes.iter().collect();
+    let mut stack: Vec<&Arc<rdrawcraft_doc::Shape>> = page.shapes.iter().collect();
     while let Some(shape) = stack.pop() {
         if !steps.take(1) {
             return named;
@@ -1347,7 +1347,7 @@ fn named_ids(page: &diacraft_doc::Page, steps: &mut Steps) -> std::collections::
             named.insert(c.to_sheet);
         }
     }
-    let mut stack: Vec<&Arc<diacraft_doc::Shape>> = page.shapes.iter().collect();
+    let mut stack: Vec<&Arc<rdrawcraft_doc::Shape>> = page.shapes.iter().collect();
     while let Some(shape) = stack.pop() {
         if !charge_sheet(steps, &shape.sheet) {
             return named;
@@ -1368,9 +1368,9 @@ fn named_ids(page: &diacraft_doc::Page, steps: &mut Steps) -> std::collections::
 }
 
 /// How many groups of the page have each name (the empty one is a group with none), in one walk of the page, each group a step.
-fn group_name_counts<'a>(page: &'a diacraft_doc::Page, steps: &mut Steps) -> std::collections::HashMap<&'a str, u32> {
+fn group_name_counts<'a>(page: &'a rdrawcraft_doc::Page, steps: &mut Steps) -> std::collections::HashMap<&'a str, u32> {
     let mut counts: std::collections::HashMap<&str, u32> = std::collections::HashMap::new();
-    let mut stack: Vec<&Arc<diacraft_doc::Shape>> = page.shapes.iter().collect();
+    let mut stack: Vec<&Arc<rdrawcraft_doc::Shape>> = page.shapes.iter().collect();
     while let Some(shape) = stack.pop() {
         if !steps.take(1) {
             break;
@@ -1399,12 +1399,12 @@ fn group_name_counts<'a>(page: &'a diacraft_doc::Page, steps: &mut Steps) -> std
 /// **Where to change the rule** if an entry should be made for every group: the test for `named` below. **Cost**: every shape of a page that holds a group is a step; a
 /// group's own sheet is charged by its cells, sections, rows and the cells of its rows, twice (the frame is taken out of it, and what is left is compared), before either
 /// is walked; all in `steps`, which stops at the save's step cap.
-fn group_entries(page: &diacraft_doc::Page, nth: u32, steps: &mut Steps, gate: &mut Gate<'_>) -> Result<Vec<El>, WriteError> {
+fn group_entries(page: &rdrawcraft_doc::Page, nth: u32, steps: &mut Steps, gate: &mut Gate<'_>) -> Result<Vec<El>, WriteError> {
     Ok(group_entries_of(page, nth, steps, gate)?.into_iter().map(|(_, entry)| entry).collect())
 }
 
 /// [`group_entries`], each with the `ID` of the group it is for: the item of the group's VSDX data and then its `group` entry, either or both.
-fn group_entries_of(page: &diacraft_doc::Page, nth: u32, steps: &mut Steps, gate: &mut Gate<'_>) -> Result<Vec<(u32, El)>, WriteError> {
+fn group_entries_of(page: &rdrawcraft_doc::Page, nth: u32, steps: &mut Steps, gate: &mut Gate<'_>) -> Result<Vec<(u32, El)>, WriteError> {
     // A group is a shape with members: nested only inside another, so a page whose top level has none holds none.
     if page.shapes.iter().all(|s| s.children.is_empty()) {
         return Ok(Vec::new());
@@ -1414,7 +1414,7 @@ fn group_entries_of(page: &diacraft_doc::Page, nth: u32, steps: &mut Steps, gate
     let mut out: Vec<(u32, El)> = Vec::new();
     let mut by_name: std::collections::HashMap<&str, u32> = std::collections::HashMap::new();
     // The shapes still to look at, the last first, so that the pre-order of the file is the order of the groups.
-    let mut stack: Vec<&Arc<diacraft_doc::Shape>> = page.shapes.iter().rev().collect();
+    let mut stack: Vec<&Arc<rdrawcraft_doc::Shape>> = page.shapes.iter().rev().collect();
     while let Some(shape) = stack.pop() {
         if !steps.take(1) {
             return Ok(out);
@@ -1451,7 +1451,7 @@ fn group_entries_of(page: &diacraft_doc::Page, nth: u32, steps: &mut Steps, gate
             attrs.push(("master-shape".to_owned(), master_shape.to_string()));
         }
         // The VSDX data of the group, keyed as its entry is and stamped by its members' names. The item is paired with the group's `ID`, as the group's entry is.
-        if let Some(shell) = super::shell::shape_shell(shape, &diacraft_doc::ShapeType::Group) {
+        if let Some(shell) = super::shell::shape_shell(shape, &rdrawcraft_doc::ShapeType::Group) {
             let keys: Vec<(String, String)> =
                 attrs.iter().filter(|(k, _)| matches!(k.as_str(), "page" | "page-nth" | "name" | "nth")).cloned().collect();
             let members = shape.children.iter().map(|c| c.name_u.as_deref().map(str::to_owned));
@@ -1472,7 +1472,7 @@ fn group_entries_of(page: &diacraft_doc::Page, nth: u32, steps: &mut Steps, gate
     Ok(out)
 }
 
-/// Which groups of a page DiaCraft's document file carries data for ([`groups_needing_a_key`]).
+/// Which groups of a page RDrawCraft's document file carries data for ([`groups_needing_a_key`]).
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct GroupKeys {
     /// The `ID`s of the groups that [`group_entries_of`] makes an entry for, or the item of their VSDX data: **a group with data of its own** (a cell or a section the file's markup does not give
@@ -1484,18 +1484,18 @@ pub struct GroupKeys {
     pub over: bool,
 }
 
-/// The groups of `page` that DiaCraft's document file carries data for, and so need a key of their own, a name no other group of the page has. **The
+/// The groups of `page` that RDrawCraft's document file carries data for, and so need a key of their own, a name no other group of the page has. **The
 /// rule is the one [`group_entries_of`] makes an entry by** (the test of its `wanted`, for a group that is named): the engine names a new group only when it needs one, so that a group that
 /// holds no data (a `draw:g` the file had with no name, which only its members fill, and that holds the four connection points the reader gives every shape) stays as the file had it. **A
-/// group that holds no connection points is data**: the reader gives it the four, and its entry says it has none (a group of a VSDX drawing, a group made in DiaCraft). Every shape, cell,
+/// group that holds no connection points is data**: the reader gives it the four, and its entry says it has none (a group of a VSDX drawing, a group made in RDrawCraft). Every shape, cell,
 /// row and formula of the page is a step, charged before the work, within `room`.
-pub fn groups_needing_a_key(page: &diacraft_doc::Page, room: u64) -> GroupKeys {
+pub fn groups_needing_a_key(page: &rdrawcraft_doc::Page, room: u64) -> GroupKeys {
     let mut steps = Steps::new(room);
     let mut ids: std::collections::HashSet<u32> = std::collections::HashSet::new();
     // A page whose top level holds no group holds none.
     if !page.shapes.iter().all(|s| s.children.is_empty()) {
         let named = named_ids(page, &mut steps);
-        let mut stack: Vec<&Arc<diacraft_doc::Shape>> = page.shapes.iter().rev().collect();
+        let mut stack: Vec<&Arc<rdrawcraft_doc::Shape>> = page.shapes.iter().rev().collect();
         while let Some(shape) = stack.pop() {
             if !steps.take(1) {
                 break;
@@ -1508,7 +1508,7 @@ pub fn groups_needing_a_key(page: &diacraft_doc::Page, room: u64) -> GroupKeys {
                 break;
             }
             let linked = shape.master.is_some() || shape.master_shape.is_some();
-            let carried = super::shell::shape_shell(shape, &diacraft_doc::ShapeType::Group).is_some();
+            let carried = super::shell::shape_shell(shape, &rdrawcraft_doc::ShapeType::Group).is_some();
             // As the group will be keyed once it is named: a group with no `Connection` section is given the standard one by the reader, and its entry says it has none.
             let data = !sheet_delta(&shape.sheet, &group_native_of(shape, true, true)).is_empty();
             if linked || carried || data || named.contains(&shape.id) {
@@ -1630,10 +1630,10 @@ impl<'a> Elements<'a> {
 
 /// The entries with no key of their own (`nth`) that `doc` makes for groups whose data is **what the file's markup gives them**: the drawing as it was read
 /// (`base`) has the group on the page that is the model's, in the same element of the page ([`Elements`]), the entry `base` makes for it carries what this one does (its attributes but the key, `page`, `page-nth`,
-/// `name` and `nth`, and its children), and no entry of the file as it is (`old`) has the group's name, so none gave it data on the read. Such data is no data of DiaCraft's: the
+/// `name` and `nth`, and its children), and no entry of the file as it is (`old`) has the group's name, so none gave it data on the read. Such data is no data of RDrawCraft's: the
 /// graphic style of a group's `draw:style-name` and the glue points of its own `draw:glue-point`s, which are no frame and no standard `Connection` row ([`group_native`]). The reader
 /// builds it again from the markup, so the group needs no entry, and [`tree`] leaves its entry out where it would refuse a new entry with no key: a save that rewrites the file for
-/// something else (a window setting turned) is no refusal. A group whose data was changed in DiaCraft is none of these, and its entry is refused as before.
+/// something else (a window setting turned) is no refusal. A group whose data was changed in RDrawCraft is none of these, and its entry is refused as before.
 ///
 /// **Only `group` entries are looked at**: the item of a group's VSDX data, paired with the group's `ID` as its entry is, holds what no markup
 /// says, and is never one of these, so a save never leaves it out.
@@ -1647,7 +1647,7 @@ fn from_markup(
 ) -> Result<Vec<El>, WriteError> {
     const KEY: [&str; 4] = ["page", "page-nth", "name", "nth"];
     // The `group` entries of a page's groups: the items beside them are left alone.
-    let entries_of = |page: &diacraft_doc::Page, nth: u32, steps: &mut Steps, gate: &mut Gate<'_>| -> Result<Vec<(u32, El)>, WriteError> {
+    let entries_of = |page: &rdrawcraft_doc::Page, nth: u32, steps: &mut Steps, gate: &mut Gate<'_>| -> Result<Vec<(u32, El)>, WriteError> {
         let mut entries = group_entries_of(page, nth, steps, gate)?;
         entries.retain(|(_, entry)| is_group_entry(entry));
         Ok(entries)
@@ -1699,12 +1699,12 @@ fn from_markup(
 }
 
 /// Whether the entry of a group says something a flat drawing cannot keep: a cell or a section the group holds beyond what the reader makes of its markup, or one it lacks that
-/// the markup gives. **The standard `Connection` section gone is not one**: the reader gives every `draw:g` the four standard rows, and a group made in DiaCraft holds none, so
+/// the markup gives. **The standard `Connection` section gone is not one**: the reader gives every `draw:g` the four standard rows, and a group made in RDrawCraft holds none, so
 /// the entry of every such group says the section is gone and the flat file reads back with the four, as it always has; that is a difference of what a new group starts with, and no data a person gave.
 /// The attributes of the entry (`id`, the links to a master) are no data here: an `ID` is written as the group's `draw:id` when another shape names it, and a master link is the document's, whose
 /// change a flat save refuses in its own words.
 fn flat_cannot_keep(entry: &El) -> bool {
-    let connection = names::Gone::Section(diacraft_doc::SectionKey::new("Connection", None));
+    let connection = names::Gone::Section(rdrawcraft_doc::SectionKey::new("Connection", None));
     !entry.children.is_empty()
         || entry.attr("gone").is_some_and(|tokens| tokens.split(' ').filter_map(names::Gone::parse).any(|gone| gone != connection))
 }
@@ -1773,7 +1773,7 @@ fn flat_group_data(
 }
 
 /// Refuses in words the save of a flat drawing in which a group holds data of its own that the markup does not give it, and that a flat file has no place for: a package keeps a
-/// group's data in the document file's `group` entries, and a flat drawing has no document file (DiaCraft's own data is one element, and no more). The save wrote none of it and
+/// group's data in the document file's `group` entries, and a flat drawing has no document file (RDrawCraft's own data is one element, and no more). The save wrote none of it and
 /// said no edit was made, so the change was lost without a word. The cost is counted in the save's steps, and only a drawing with a group pays it ([`flat_group_data`]).
 pub(crate) fn refuse_flat_group_data(doc: &Document, base: &Document, elements: &Elements<'_>, work: &mut WriteWork) -> Result<(), WriteError> {
     // A drawing with no group has no entry to look at.
@@ -1832,7 +1832,7 @@ fn tree(old: Option<&El>, doc: &Document, native: &Native, markup: &[El], steps:
                     continue;
                 }
                 // The refusal names the group, so that a person can find it and name it.
-                let number = |attr: &str| entry.attr(attr).and_then(diacraft_sheetxml::passthrough::canonical_u32).unwrap_or(1);
+                let number = |attr: &str| entry.attr(attr).and_then(rdrawcraft_sheetxml::passthrough::canonical_u32).unwrap_or(1);
                 return Err(WriteError::Group {
                     page: entry.attr("page").unwrap_or_default().to_owned(),
                     page_nth: number("page-nth"),
@@ -1851,9 +1851,9 @@ fn tree(old: Option<&El>, doc: &Document, native: &Native, markup: &[El], steps:
             for (k, v) in &mut root.attrs {
                 if k == "version" {
                     VERSION.clone_into(v);
-                } else if (k == "xmlns" || k.starts_with("xmlns:")) && v == diacraft_doc::DIACRAFT_URN_LEGACY {
+                } else if (k == "xmlns" || k.starts_with("xmlns:")) && v == rdrawcraft_doc::RDRAWCRAFT_URN_LEGACY {
                     // The file was written by a build before the id moved to `diacraft.app` (APPID): what is written now is in the namespace this build writes, whose declaration the root makes.
-                    diacraft_doc::DIACRAFT_URN.clone_into(v);
+                    rdrawcraft_doc::RDRAWCRAFT_URN.clone_into(v);
                 }
             }
             root
@@ -1901,7 +1901,7 @@ fn el_bytes(root: &El) -> u64 {
 }
 
 /// The words of the refusal of the data of a group that has no name of its own on its page.
-const WORDS_UNKEYED_ENTRY: &str = "a group with no name that is unique among the page's groups is given data of its own or a link to a master (its entry in DiaCraft's document file is found by its name, and another program can change the order of unnamed groups: name the group, or put the data on a shape beside it)";
+const WORDS_UNKEYED_ENTRY: &str = "a group with no name that is unique among the page's groups is given data of its own or a link to a master (its entry in RDrawCraft's document file is found by its name, and another program can change the order of unnamed groups: name the group, or put the data on a shape beside it)";
 
 /// The words of the refusal of a save past the step cap in the check of the entries of unnamed groups.
 const WORDS_STEPS: &str = "more steps than a save may take, in the entries for the groups of the drawing";
@@ -1921,7 +1921,7 @@ fn same(doc: &Document, base: &Document, native: &Native, after: &Native, drop_m
     let themes = |d: &Document| -> Vec<(Arc<str>, Arc<[u8]>)> { d.themes.iter().map(|t| (Arc::clone(&t.part), Arc::clone(&t.bytes))).collect() };
     doc.masters == base.masters
         && doc.colors == base.colors
-        && doc.diacraft == base.diacraft
+        && doc.rdrawcraft == base.rdrawcraft
         && windows_of(doc) == windows_of(base)
         && doc.snap_words() == base.snap_words()
         && crate::write::newstyles::styles_same(doc, base)
@@ -1937,7 +1937,7 @@ fn holds_older(doc: &Document, work: &crate::write::WriteWork) -> bool {
 }
 
 /// The windows part a model holds, which the file carries whole.
-fn windows_of(doc: &Document) -> Option<&diacraft_doc::RawElement> {
+fn windows_of(doc: &Document) -> Option<&rdrawcraft_doc::RawElement> {
     doc.vsdx.as_ref().and_then(|held| held.windows.as_deref())
 }
 
@@ -1979,8 +1979,8 @@ pub(crate) fn plan(
         work.charge_copy(bytes.len(), limits)?;
     }
     let old_tree = old.and_then(|bytes| {
-        let mut scan = diacraft_container::Work::default();
-        let parsed = diacraft_container::xml::parse_counted(bytes, &parse_limits(limits), &mut scan).ok()?;
+        let mut scan = rdrawcraft_container::Work::default();
+        let parsed = rdrawcraft_container::xml::parse_counted(bytes, &parse_limits(limits), &mut scan).ok()?;
         let sc = Sc::empty().enter(&parsed);
         // A file of an older version is not written over child by child: what it holds was never read, and under this version's name it would be read as another thing. A
         // save that has something to write makes a new file, and one that has none takes the old one out; either way what the old file held is gone, and the save says so.
@@ -2033,17 +2033,17 @@ fn written(mut root: El, limits: &crate::Limits, check: &ReadCheck<'_>) -> Resul
     if nodes > limits.max_read_xml_nodes.min(limits.container.xml.max_nodes) {
         return Err(words("a document file with more elements than the reader holds"));
     }
-    if depth > parse_limits(limits).max_depth.min(diacraft_container::limits::XML_DEPTH_CEILING) {
+    if depth > parse_limits(limits).max_depth.min(rdrawcraft_container::limits::XML_DEPTH_CEILING) {
         return Err(words("a document file nested deeper than the reader parses it"));
     }
-    let bytes = diacraft_container::xml::to_bytes(&root, &[], &[], true).map_err(|_| words("a document file with a character XML cannot hold"))?;
+    let bytes = rdrawcraft_container::xml::to_bytes(&root, &[], &[], true).map_err(|_| words("a document file with a character XML cannot hold"))?;
     if bytes.len() > MOST_BYTES {
         return Err(words(WORDS_MORE_THAN_THE_FILE_HOLDS));
     }
     // The package the reader reads holds no part of more bytes than the container's cap, which a caller may lower.
     if bytes.len() as u64 > limits.container.max_part_bytes {
         return Err(WriteError::Limit {
-            what: "bytes in DiaCraft's document file (the most a part of the package may be)",
+            what: "bytes in RDrawCraft's document file (the most a part of the package may be)",
             max: limits.container.max_part_bytes,
         });
     }
@@ -2052,7 +2052,7 @@ fn written(mut root: El, limits: &crate::Limits, check: &ReadCheck<'_>) -> Resul
 }
 
 /// What the reader says to the file a save is about to write, asked before it is written (the report, concern 5: a model of masters that passed the writer's
-/// node check was a file the reader refused for its items, so a save could write what DiaCraft could not open again).
+/// node check was a file the reader refused for its items, so a save could write what RDrawCraft could not open again).
 ///
 /// **The reader's own functions read it**: the bytes are charged, the entries for groups are read, and the rest is read over a document of the pages and styles the file's markup gives
 /// ([`Native::after`]), by [`apply_to`] without keeping the masters, so that a master is read, charged and let go, one at a time, and the file is refused where the reader would
@@ -2073,7 +2073,7 @@ const MANIFEST_ROW_ITEMS: u64 = 64;
 
 /// The words of the refusal of a file that costs the reader more items than it has.
 const WORDS_READER_ITEMS: &str =
-    "items to read DiaCraft's document file with (the reader's items for a drawing, less what the rest of the file takes)";
+    "items to read RDrawCraft's document file with (the reader's items for a drawing, less what the rest of the file takes)";
 /// The words of the refusal of a file the reader refuses for another cap.
 const WORDS_READER_REFUSES: &str = "a document file that the reader would refuse";
 
@@ -2166,7 +2166,7 @@ mod codec_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use diacraft_doc::{Cell, CellName, Page, Value};
+    use rdrawcraft_doc::{Cell, CellName, Page, Value};
 
     /// The entries of a page's groups, made with no memory held (a test of the entries is no save).
     fn groups_of(page: &Page, nth: u32, steps: &mut Steps) -> Vec<El> {
@@ -2214,16 +2214,16 @@ mod tests {
     fn the_native_markup_after_a_save_has_the_style_sheets_added_last_as_empty_common_styles() {
         let style = |id: u32, name: &str, link: u32| {
             let sheet = Sheet {
-                links: diacraft_doc::Links { line: Some(link), fill: Some(link), text: Some(link) },
+                links: rdrawcraft_doc::Links { line: Some(link), fill: Some(link), text: Some(link) },
                 cells: [(CellName::new("ThemeIndex"), constant("65534"))].into_iter().collect(),
                 ..Sheet::default()
             };
-            Arc::new(diacraft_doc::Style {
+            Arc::new(rdrawcraft_doc::Style {
                 id,
                 name: Some(Arc::from(name)),
                 name_u: Some(Arc::from(name)),
                 sheet: Arc::new(sheet),
-                ..diacraft_doc::Style::default()
+                ..rdrawcraft_doc::Style::default()
             })
         };
         let native = Native {
@@ -2233,7 +2233,7 @@ mod tests {
             ..Native::default()
         };
         let mut doc = Document::empty();
-        doc.styles = diacraft_doc::SharedVec::from_vec(vec![style(0, "No Style", 0), style(1, "My Theme", 0), style(2, "Next", 1)]);
+        doc.styles = rdrawcraft_doc::SharedVec::from_vec(vec![style(0, "No Style", 0), style(1, "My Theme", 0), style(2, "Next", 1)]);
         let after = native.after(&doc, &Structure::identity(doc.pages.len()));
         assert_eq!(after.styles.len(), 3);
         assert_eq!(after.styles[0].name_u.as_deref(), Some("No Style"), "the file's own is as it was");
@@ -2242,7 +2242,7 @@ mod tests {
         assert_eq!(after.styles[1].sheet.links, doc.styles.get(1).unwrap().sheet.links);
         assert_eq!(
             after.styles[2].sheet.links,
-            diacraft_doc::Links { line: Some(1), fill: Some(1), text: Some(1) },
+            rdrawcraft_doc::Links { line: Some(1), fill: Some(1), text: Some(1) },
             "the links of an empty common style with a parent"
         );
         assert!(after.styles[1].sheet.cells.is_empty() && after.styles[2].sheet.cells.is_empty(), "and no cell: the document file carries them");
@@ -2290,11 +2290,11 @@ mod tests {
     #[test]
     fn a_page_added_is_read_with_the_documents_layer_rows_and_the_other_sections_of_the_first_page() {
         let section = |name: &str, del: bool| {
-            let mut s = diacraft_doc::Section::new(name, None);
+            let mut s = rdrawcraft_doc::Section::new(name, None);
             s.del = del;
             Arc::new(s)
         };
-        let key = |name: &str| diacraft_doc::SectionKey::new(name, None);
+        let key = |name: &str| rdrawcraft_doc::SectionKey::new(name, None);
         // The first page: a section of another name, and layer rows of its own (`del` stands for which rows they are).
         let first = Arc::new(Sheet { sections: vec![section("User", false), section("Layer", false)], ..Sheet::default() });
         let mut native = Native { pages: vec![native_page(0, first)], ..Native::default() };
@@ -2346,7 +2346,7 @@ mod tests {
     /// A document that holds one master called `name`, against one that holds nothing: a save has a file to write.
     fn with_master(name: &str) -> Document {
         let mut doc = Document::empty();
-        doc.masters.push(Arc::new(diacraft_doc::Master { id: 1, name: Some(Arc::from(name)), ..diacraft_doc::Master::default() }));
+        doc.masters.push(Arc::new(rdrawcraft_doc::Master { id: 1, name: Some(Arc::from(name)), ..rdrawcraft_doc::Master::default() }));
         doc
     }
 
@@ -2364,7 +2364,7 @@ mod tests {
             .enumerate()
             .map(|(at, page)| {
                 let mut ordinals = std::collections::HashMap::new();
-                let mut stack: Vec<&Arc<diacraft_doc::Shape>> = page.shapes.iter().collect();
+                let mut stack: Vec<&Arc<rdrawcraft_doc::Shape>> = page.shapes.iter().collect();
                 while let Some(shape) = stack.pop() {
                     ordinals.insert(shape.id, shape.id);
                     stack.extend(shape.children.iter());
@@ -2452,10 +2452,10 @@ mod tests {
 
     /// Whether the reader's parser takes the file made of `root` at `limits`: the limits `parse` reads the document file at.
     fn reader_parses(root: &El, limits: &crate::Limits) -> bool {
-        let bytes = diacraft_container::xml::to_bytes(root, &[], &[], true).unwrap();
+        let bytes = rdrawcraft_container::xml::to_bytes(root, &[], &[], true).unwrap();
         let mut parse_at = parse_limits(limits);
         parse_at.max_nodes = parse_at.max_nodes.min(limits.max_read_xml_nodes);
-        diacraft_container::xml::parse_counted(&bytes, &parse_at, &mut diacraft_container::Work::default()).is_ok()
+        rdrawcraft_container::xml::parse_counted(&bytes, &parse_at, &mut rdrawcraft_container::Work::default()).is_ok()
     }
 
     /// Whether the writer makes a file of the tree `root` at `limits`.
@@ -2481,7 +2481,7 @@ mod tests {
             tree
         };
         let limits = crate::Limits::default();
-        let ceiling = diacraft_container::limits::XML_DEPTH_CEILING;
+        let ceiling = rdrawcraft_container::limits::XML_DEPTH_CEILING;
         for depth in [ceiling - 1, ceiling, ceiling + 1, ceiling + 2] {
             let (writes, parses) = (writer_writes(chain(depth), &limits), reader_parses(&chain(depth), &limits));
             assert_eq!(writes, parses, "depth {depth}: the writer says {writes}, the reader's parser {parses}");
@@ -2520,7 +2520,7 @@ mod tests {
         let r = planned(&themes(MAX_THEMES), None, &limits);
         assert!(matches!(r, Ok(Some(Change::Write(_)))), "{:?}", r.map(|c| c.map(|_| ())));
         let r = planned(&themes(MAX_THEMES + 1), None, &limits);
-        assert!(refused_for(&r, "more themes than DiaCraft's document file holds"), "{:?}", r.map(|c| c.map(|_| ())));
+        assert!(refused_for(&r, "more themes than RDrawCraft's document file holds"), "{:?}", r.map(|c| c.map(|_| ())));
     }
 
     /// The file made is no more than 64 MiB: one of exactly that many bytes is written and one byte more is refused. The size is made by a theme of many bytes and a
@@ -2552,8 +2552,8 @@ mod tests {
     }
 
     /// A row of a `Connection` section whose `X` and `Y` have the formulas `x` and `y` (none for a constant), numbered `ix`.
-    fn glue_row(ix: Option<u32>, x: Option<&str>, y: Option<&str>) -> Arc<diacraft_doc::Row> {
-        let mut row = diacraft_doc::Row { ix, ..diacraft_doc::Row::default() };
+    fn glue_row(ix: Option<u32>, x: Option<&str>, y: Option<&str>) -> Arc<rdrawcraft_doc::Row> {
+        let mut row = rdrawcraft_doc::Row { ix, ..rdrawcraft_doc::Row::default() };
         for (name, formula) in [("X", x), ("Y", y)] {
             let cell = match formula {
                 Some(f) => Cell::with_formula(f, Some(Value::from_text("1"))),
@@ -2565,8 +2565,8 @@ mod tests {
     }
 
     /// The four rows the reader gives every shape, numbered 0 to 3, in a section named `name`.
-    fn four_rows(name: &str) -> diacraft_doc::Section {
-        let mut section = diacraft_doc::Section::new(name, None);
+    fn four_rows(name: &str) -> rdrawcraft_doc::Section {
+        let mut section = rdrawcraft_doc::Section::new(name, None);
         for (ix, (x, y)) in
             [(Some("Width*0.5"), Some("Height")), (None, Some("Height*0.5")), (Some("Width*0.5"), None), (Some("Width"), Some("Height*0.5"))]
                 .into_iter()
@@ -2636,14 +2636,14 @@ mod tests {
     }
 
     /// A glue point row a `draw:glue-point` of the markup made: a row at `ix` whose element is held with the stamp of the row when it is `valid`, and with another when it is not.
-    fn held_glue_row(ix: u32, valid: bool) -> Arc<diacraft_doc::Row> {
+    fn held_glue_row(ix: u32, valid: bool) -> Arc<rdrawcraft_doc::Row> {
         let mut row = Arc::unwrap_or_clone(glue_row(Some(ix), Some("Width*0.25"), Some("Height*0.75")));
-        let stamp = diacraft_doc::stamp_row(&row);
-        let held = diacraft_doc::Held {
-            group: diacraft_doc::HeldGroup::Glue,
-            stamp: Some(if valid { stamp } else { diacraft_doc::stamp_row(&diacraft_doc::Row::default()) }),
-            attrs: diacraft_doc::RawAttrs::from_pairs([("draw:id", ix.to_string().as_str())]),
-            kept: diacraft_doc::Passthrough::new(),
+        let stamp = rdrawcraft_doc::stamp_row(&row);
+        let held = rdrawcraft_doc::Held {
+            group: rdrawcraft_doc::HeldGroup::Glue,
+            stamp: Some(if valid { stamp } else { rdrawcraft_doc::stamp_row(&rdrawcraft_doc::Row::default()) }),
+            attrs: rdrawcraft_doc::RawAttrs::from_pairs([("draw:id", ix.to_string().as_str())]),
+            kept: rdrawcraft_doc::Passthrough::new(),
         };
         row.ext.make_mut().odf.held = Some(held);
         Arc::new(row)
@@ -2654,7 +2654,7 @@ mod tests {
     /// a section that is not the standard rows then held ones, is the group's data as before. Off the model path the rows are data, as they were.
     #[test]
     fn a_groups_own_glue_points_are_what_the_markup_gives_on_the_model_path_only() {
-        let sheet_of = |rows: &[Arc<diacraft_doc::Row>]| {
+        let sheet_of = |rows: &[Arc<rdrawcraft_doc::Row>]| {
             let mut section = four_rows("Connection");
             section.rows.extend(rows.iter().cloned());
             let mut sheet = Sheet::default();
@@ -2689,15 +2689,15 @@ mod tests {
     /// came back with four connection points it did not have. A group with no key of its own is given none for that alone.
     #[test]
     fn a_group_whose_connection_rows_are_the_standard_ones_has_no_entry_and_one_whose_are_not_has() {
-        let page_of = |section: Option<diacraft_doc::Section>| {
-            let mut group = diacraft_doc::Shape::new(1);
-            group.children = diacraft_doc::ShapeList::from_vec(vec![Arc::new(diacraft_doc::Shape::new(2))]);
-            group.kind = diacraft_doc::ShapeType::Group;
+        let page_of = |section: Option<rdrawcraft_doc::Section>| {
+            let mut group = rdrawcraft_doc::Shape::new(1);
+            group.children = rdrawcraft_doc::ShapeList::from_vec(vec![Arc::new(rdrawcraft_doc::Shape::new(2))]);
+            group.kind = rdrawcraft_doc::ShapeType::Group;
             if let Some(section) = section {
                 Arc::make_mut(&mut group.sheet).sections.push(Arc::new(section));
             }
             let mut page = Page::new(1, "P");
-            page.shapes = diacraft_doc::ShapeList::from_vec(vec![Arc::new(group)]);
+            page.shapes = rdrawcraft_doc::ShapeList::from_vec(vec![Arc::new(group)]);
             page
         };
         let entries = |section| groups_of(&page_of(section), 1, &mut Steps::new(u64::MAX)).len();
@@ -2717,30 +2717,30 @@ mod tests {
 
     /// A page of one group (`1`, one member `2`) that holds the cell `Cost`, so that it has an entry; with the `Connect` rows `connects` (each names the shape `to`).
     fn page_with_a_group(connects: &[u32]) -> Page {
-        let mut group = diacraft_doc::Shape::new(1);
-        group.children = diacraft_doc::ShapeList::from_vec(vec![Arc::new(diacraft_doc::Shape::new(2))]);
-        group.kind = diacraft_doc::ShapeType::Group;
+        let mut group = rdrawcraft_doc::Shape::new(1);
+        group.children = rdrawcraft_doc::ShapeList::from_vec(vec![Arc::new(rdrawcraft_doc::Shape::new(2))]);
+        group.kind = rdrawcraft_doc::ShapeType::Group;
         Arc::make_mut(&mut group.sheet).cells.insert(CellName::new("Cost"), constant("3"));
         let mut page = Page::new(1, "P");
-        page.shapes = diacraft_doc::ShapeList::from_vec(vec![Arc::new(group)]);
-        let rows: Vec<diacraft_doc::Connect> =
-            connects.iter().map(|to| diacraft_doc::Connect { from_sheet: 2, to_sheet: *to, ..diacraft_doc::Connect::default() }).collect();
-        page.connects = diacraft_doc::Connects::from_vec(rows);
+        page.shapes = rdrawcraft_doc::ShapeList::from_vec(vec![Arc::new(group)]);
+        let rows: Vec<rdrawcraft_doc::Connect> =
+            connects.iter().map(|to| rdrawcraft_doc::Connect { from_sheet: 2, to_sheet: *to, ..rdrawcraft_doc::Connect::default() }).collect();
+        page.connects = rdrawcraft_doc::Connects::from_vec(rows);
         page
     }
 
     /// A page of groups, one for each of `names` (a group of id 10, 20, ... holding a shape of the next id), each with the cell `Cost` when `cost` says so.
     fn page_of_groups(names: &[Option<&str>], cost: Option<&str>) -> Page {
-        let groups: Vec<Arc<diacraft_doc::Shape>> = names
+        let groups: Vec<Arc<rdrawcraft_doc::Shape>> = names
             .iter()
             .enumerate()
             .map(|(k, name)| {
                 let id = 10 * (u32::try_from(k).unwrap() + 1);
-                let mut g = diacraft_doc::Shape::new(id);
+                let mut g = rdrawcraft_doc::Shape::new(id);
                 g.name_u = name.map(Arc::from);
                 g.name = g.name_u.clone();
-                g.children = diacraft_doc::ShapeList::from_vec(vec![Arc::new(diacraft_doc::Shape::new(id + 1))]);
-                g.kind = diacraft_doc::ShapeType::Group;
+                g.children = rdrawcraft_doc::ShapeList::from_vec(vec![Arc::new(rdrawcraft_doc::Shape::new(id + 1))]);
+                g.kind = rdrawcraft_doc::ShapeType::Group;
                 if let Some(c) = cost {
                     Arc::make_mut(&mut g.sheet).cells.insert(CellName::new("Cost"), constant(c));
                 }
@@ -2748,7 +2748,7 @@ mod tests {
             })
             .collect();
         let mut page = Page::new(1, "P");
-        page.shapes = diacraft_doc::ShapeList::from_vec(groups);
+        page.shapes = rdrawcraft_doc::ShapeList::from_vec(groups);
         page
     }
 
@@ -2773,8 +2773,8 @@ mod tests {
         let mut page = page_of_groups(&[Some("A"), Some("B")], Some("1"));
         let inner = Arc::make_mut(Arc::make_mut(page.shapes.get_mut(0).unwrap()).children.get_mut(0).unwrap());
         inner.name_u = Some(Arc::from("B"));
-        inner.children = diacraft_doc::ShapeList::from_vec(vec![Arc::new(diacraft_doc::Shape::new(99))]);
-        inner.kind = diacraft_doc::ShapeType::Group;
+        inner.children = rdrawcraft_doc::ShapeList::from_vec(vec![Arc::new(rdrawcraft_doc::Shape::new(99))]);
+        inner.kind = rdrawcraft_doc::ShapeType::Group;
         Arc::make_mut(&mut inner.sheet).cells.insert(CellName::new("Cost"), constant("1"));
         let nested: Vec<(String, Option<String>)> = groups_of(&page, 1, &mut Steps::new(u64::MAX))
             .iter()
@@ -2816,7 +2816,7 @@ mod tests {
         assert_eq!(ids(&linked), [20], "a link to a master's shape");
         let mut named = as_read(&[None, None], None);
         named.connects =
-            diacraft_doc::Connects::from_vec(vec![diacraft_doc::Connect { from_sheet: 11, to_sheet: 10, ..diacraft_doc::Connect::default() }]);
+            rdrawcraft_doc::Connects::from_vec(vec![rdrawcraft_doc::Connect { from_sheet: 11, to_sheet: 10, ..rdrawcraft_doc::Connect::default() }]);
         assert_eq!(ids(&named), [10], "an `ID` a connection names");
         // A page that holds no group costs nothing but the look at its top level, and a walk past its room stops and says so.
         let plain = Page::new(1, "P");
@@ -2831,10 +2831,10 @@ mod tests {
     /// for a link to a master then.
     #[test]
     fn an_id_alone_is_kept_for_a_keyed_group_and_not_for_one_with_no_key() {
-        let connect = |to: u32| diacraft_doc::Connect { from_sheet: 11, to_sheet: to, ..diacraft_doc::Connect::default() };
+        let connect = |to: u32| rdrawcraft_doc::Connect { from_sheet: 11, to_sheet: to, ..rdrawcraft_doc::Connect::default() };
         let with_connect = |names: &[Option<&str>]| {
             let mut page = page_of_groups(names, None);
-            page.connects = diacraft_doc::Connects::from_vec(vec![connect(10)]);
+            page.connects = rdrawcraft_doc::Connects::from_vec(vec![connect(10)]);
             groups_of(&page, 1, &mut Steps::new(u64::MAX))
         };
         let keyed = with_connect(&[Some("A")]);
@@ -2843,7 +2843,7 @@ mod tests {
         assert!(with_connect(&[Some("T"), Some("T")]).is_empty(), "nor does one whose name another group has");
         // With data, or a link to a master, the unkeyed group has an entry that says so, and the `ID` is in it when a row names it.
         let mut page = page_of_groups(&[None], Some("1"));
-        page.connects = diacraft_doc::Connects::from_vec(vec![connect(10)]);
+        page.connects = rdrawcraft_doc::Connects::from_vec(vec![connect(10)]);
         let held = groups_of(&page, 1, &mut Steps::new(u64::MAX));
         assert_eq!((held.len(), held[0].attr("id"), held[0].attr("nth")), (1, Some("10"), Some("1")));
         let mut linked = page_of_groups(&[None], None);
@@ -2862,7 +2862,7 @@ mod tests {
         };
         let doc_of = |page: Page| {
             let mut doc = Document::empty();
-            doc.pages = diacraft_doc::SharedVec::from_vec(vec![Arc::new(page)]);
+            doc.pages = rdrawcraft_doc::SharedVec::from_vec(vec![Arc::new(page)]);
             doc
         };
         let tree_of = |old: Option<&El>, doc: &Document| tree(old, doc, &native(doc), &[], &mut Steps::new(u64::MAX), &mut Gate::none());
@@ -2899,9 +2899,9 @@ mod tests {
     #[test]
     fn the_item_of_an_unnamed_group_is_paired_with_its_id_and_never_left_out_as_the_markups() {
         let mut page = page_of_groups(&[None], Some("1"));
-        Arc::make_mut(page.shapes.get_mut(0).unwrap()).raw = diacraft_doc::RawAttrs::from_pairs([("UniqueID", "{G}")]);
+        Arc::make_mut(page.shapes.get_mut(0).unwrap()).raw = rdrawcraft_doc::RawAttrs::from_pairs([("UniqueID", "{G}")]);
         let mut doc = Document::empty();
-        doc.pages = diacraft_doc::SharedVec::from_vec(vec![Arc::new(page)]);
+        doc.pages = rdrawcraft_doc::SharedVec::from_vec(vec![Arc::new(page)]);
         let made = group_entries_of(doc.pages.get(0).unwrap(), 1, &mut Steps::new(u64::MAX), &mut Gate::none()).unwrap();
         let kinds: Vec<(u32, &str, Option<&str>, Option<&str>)> =
             made.iter().map(|(id, e)| (*id, e.name.rsplit(':').next().unwrap_or_default(), e.attr("of"), e.attr("nth"))).collect();
@@ -2983,18 +2983,18 @@ mod tests {
         for name in ["A", "B"] {
             sheet.cells.insert(CellName::new(name), constant("1"));
         }
-        let mut user = diacraft_doc::Section::new("User", None);
+        let mut user = rdrawcraft_doc::Section::new("User", None);
         for name in ["X", "Y", "Z"] {
             user.cells.insert(CellName::new(name), constant("1"));
         }
-        let mut four = diacraft_doc::Row { name: Some(Arc::from("r1")), ..diacraft_doc::Row::default() };
+        let mut four = rdrawcraft_doc::Row { name: Some(Arc::from("r1")), ..rdrawcraft_doc::Row::default() };
         for name in ["C0", "C1", "C2", "C3"] {
             four.cells.insert(CellName::new(name), constant("1"));
         }
         user.rows.push(Arc::new(four));
-        user.rows.push(Arc::new(diacraft_doc::Row { name: Some(Arc::from("r2")), ..diacraft_doc::Row::default() }));
+        user.rows.push(Arc::new(rdrawcraft_doc::Row { name: Some(Arc::from("r2")), ..rdrawcraft_doc::Row::default() }));
         sheet.sections.push(Arc::new(user));
-        sheet.sections.push(Arc::new(diacraft_doc::Section::new("Prop", None)));
+        sheet.sections.push(Arc::new(rdrawcraft_doc::Section::new("Prop", None)));
         // The sheet: 1 + 2 cells + 2 sections; the first section: 1 + 3 cells + 2 rows, and 4 and 0 cells of its rows; the empty one: 1.
         let cost = 1 + 2 + 2 + (1 + 3 + 2) + 4 + 1;
         let mut all = Steps::new(u64::MAX);
@@ -3018,19 +3018,19 @@ mod tests {
     /// a row and a formula that name a group do; a formula that reads an `ID` of no shape does not (the filters to groups were not pinned).
     #[test]
     fn the_ids_a_page_names_are_those_of_its_groups_and_no_other_shape() {
-        let mut group = diacraft_doc::Shape::new(10);
-        group.children = diacraft_doc::ShapeList::from_vec(vec![Arc::new(diacraft_doc::Shape::new(11))]);
-        group.kind = diacraft_doc::ShapeType::Group;
-        let mut reader = diacraft_doc::Shape::new(30);
+        let mut group = rdrawcraft_doc::Shape::new(10);
+        group.children = rdrawcraft_doc::ShapeList::from_vec(vec![Arc::new(rdrawcraft_doc::Shape::new(11))]);
+        group.kind = rdrawcraft_doc::ShapeType::Group;
+        let mut reader = rdrawcraft_doc::Shape::new(30);
         Arc::make_mut(&mut reader.sheet)
             .cells
             .insert(CellName::new("Cost"), Cell::with_formula("Sheet.30!X+Sheet.20!X+Sheet.77!X", Some(Value::from_text("1"))));
-        let plain = diacraft_doc::Shape::new(20);
+        let plain = rdrawcraft_doc::Shape::new(20);
         let mut page = Page::new(1, "P");
-        page.shapes = diacraft_doc::ShapeList::from_vec(vec![Arc::new(group), Arc::new(plain), Arc::new(reader)]);
-        page.connects = diacraft_doc::Connects::from_vec(vec![
-            diacraft_doc::Connect { from_sheet: 30, to_sheet: 20, ..diacraft_doc::Connect::default() },
-            diacraft_doc::Connect { from_sheet: 30, to_sheet: 11, ..diacraft_doc::Connect::default() },
+        page.shapes = rdrawcraft_doc::ShapeList::from_vec(vec![Arc::new(group), Arc::new(plain), Arc::new(reader)]);
+        page.connects = rdrawcraft_doc::Connects::from_vec(vec![
+            rdrawcraft_doc::Connect { from_sheet: 30, to_sheet: 20, ..rdrawcraft_doc::Connect::default() },
+            rdrawcraft_doc::Connect { from_sheet: 30, to_sheet: 11, ..rdrawcraft_doc::Connect::default() },
         ]);
         let named = |p: &Page| -> Vec<u32> {
             let mut ids: Vec<u32> = named_ids(p, &mut Steps::new(u64::MAX)).into_iter().collect();
@@ -3040,7 +3040,7 @@ mod tests {
         assert!(named(&page).is_empty(), "rows and formulas that name shapes that are no group name none");
         let mut by_row = page.clone();
         by_row.connects =
-            diacraft_doc::Connects::from_vec(vec![diacraft_doc::Connect { from_sheet: 30, to_sheet: 10, ..diacraft_doc::Connect::default() }]);
+            rdrawcraft_doc::Connects::from_vec(vec![rdrawcraft_doc::Connect { from_sheet: 30, to_sheet: 10, ..rdrawcraft_doc::Connect::default() }]);
         assert_eq!(named(&by_row), [10], "a row that names the group");
         let mut by_formula = page.clone();
         let reader = Arc::make_mut(by_formula.shapes.get_mut(2).unwrap());
@@ -3056,7 +3056,7 @@ mod tests {
     fn the_check_of_the_entries_with_no_key_costs_a_step_for_each_with_the_entries_the_file_holds() {
         let doc = {
             let mut doc = Document::empty();
-            doc.pages = diacraft_doc::SharedVec::from_vec(vec![Arc::new(page_of_groups(&[None, None], Some("1")))]);
+            doc.pages = rdrawcraft_doc::SharedVec::from_vec(vec![Arc::new(page_of_groups(&[None, None], Some("1")))]);
             doc
         };
         let native = Native { sheet: Arc::default(), pages: vec![native_page(1, Arc::default())], styles: Vec::new(), ..Native::default() }

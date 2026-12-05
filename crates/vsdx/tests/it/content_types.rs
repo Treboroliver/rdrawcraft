@@ -11,12 +11,12 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{CellAddr, CellEdit, Document, Master, Owner, ShapeRef, SheetRef, Value, WriteOrigin};
-use diacraft_opc::name::is_rels_part;
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
-use diacraft_testkit::package::{CT_DRAWING, CT_PAGE, CT_RELS, MasterSpec, OD, PK, PageSpec, Pkg, VsdxBuilder, cell, shape};
-use diacraft_vsdx::{OriginalBytes, Variant, WriteOptions, Written, write_with};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, Master, Owner, ShapeRef, SheetRef, Value, WriteOrigin};
+use rdrawcraft_opc::name::is_rels_part;
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_testkit::package::{CT_DRAWING, CT_PAGE, CT_RELS, MasterSpec, OD, PK, PageSpec, Pkg, VsdxBuilder, cell, shape};
+use rdrawcraft_vsdx::{OriginalBytes, Variant, WriteOptions, Written, write_with};
 
 use crate::read_ok;
 use crate::round_trip::{flat, zipped};
@@ -258,7 +258,7 @@ fn the_app_part_is_found_by_its_content_type_under_a_core_properties_relationshi
     let written = save(&original, &doc, &options());
     let (before, after) = (parts(&original), parts(&written.bytes));
     // The writer's name is ours and every other element is the file's.
-    assert_eq!(text_of(&after, "/docProps/app.xml"), text_of(&before, "/docProps/app.xml").replace("Another Drawing App", "DiaCraft"));
+    assert_eq!(text_of(&after, "/docProps/app.xml"), text_of(&before, "/docProps/app.xml").replace("Another Drawing App", "RDrawCraft"));
     assert_eq!(after.get("/docProps/core.xml"), before.get("/docProps/core.xml"), "the core part is the one the core relationship also names");
     assert!(written.warnings.iter().all(|w| !w.contains("kept as it was")), "{:?}", written.warnings);
 }
@@ -271,7 +271,7 @@ fn an_edit_updates_the_app_part_found_that_way_and_the_core_part_found_the_ordin
     let written = save(&original, &doc, &options());
     let after = parts(&written.bytes);
     let app = text_of(&after, "/docProps/app.xml");
-    assert!(app.contains("<Application>DiaCraft</Application>"), "{app}");
+    assert!(app.contains("<Application>RDrawCraft</Application>"), "{app}");
     assert!(
         app.contains("<vt:lpstr>Third</vt:lpstr>") && app.contains("<vt:i4>3</vt:i4>") && app.contains("size=\"3\""),
         "the page list follows: {app}"
@@ -295,7 +295,7 @@ fn a_core_properties_relationship_to_the_app_part_alone_is_not_taken_for_the_cor
     move_first_shape(&mut doc);
     let written = save(&original, &doc, &options());
     let (before, after) = (parts(&original), parts(&written.bytes));
-    assert!(text_of(&after, "/docProps/app.xml").contains("<Application>DiaCraft</Application>"));
+    assert!(text_of(&after, "/docProps/app.xml").contains("<Application>RDrawCraft</Application>"));
     assert_eq!(after.get("/docProps/core.xml"), before.get("/docProps/core.xml"), "no relationship reaches it: it is an unknown part");
     assert!(written.warnings.iter().all(|w| !w.contains("kept as it was")), "{:?}", written.warnings);
 }
@@ -306,7 +306,7 @@ fn the_app_part_is_found_under_a_relationship_of_any_type_and_with_no_content_ty
     let odd = with_package_rels(&app_xml("Another Drawing App"), |t| t.replace(&format!("{OD}extended-properties"), "urn:example:something-else"));
     let (doc, _) = read_ok(&odd);
     let written = save(&odd, &doc, &options());
-    assert!(text_of(&parts(&written.bytes), "/docProps/app.xml").contains("<Application>DiaCraft</Application>"));
+    assert!(text_of(&parts(&written.bytes), "/docProps/app.xml").contains("<Application>RDrawCraft</Application>"));
     // The ordinary relationship to a part with no `Override`, typed by the `Default` of `xml`: the relationship says what it is (as before).
     let items = items();
     let mut types = rows(&zipped(&items));
@@ -315,7 +315,7 @@ fn the_app_part_is_found_under_a_relationship_of_any_type_and_with_no_content_ty
     let (doc, _) = read_ok(&untyped);
     let written = save(&untyped, &doc, &options());
     let after = parts(&written.bytes);
-    assert!(text_of(&after, "/docProps/app.xml").contains("<Application>DiaCraft</Application>"), "{:?}", text_of(&after, "/docProps/app.xml"));
+    assert!(text_of(&after, "/docProps/app.xml").contains("<Application>RDrawCraft</Application>"), "{:?}", text_of(&after, "/docProps/app.xml"));
     assert_eq!(stream(&written.bytes), stream(&untyped), "and no row is added for it: the Default of xml gives it a type");
 }
 
@@ -480,16 +480,16 @@ fn six_hundred_new_pages_among_four_hundred_name_and_id_their_parts_in_work_line
     let rows_there = types.0.len() + types.1.len();
     // Counted, not timed: the names tried for the new parts, the rows looked at to find a free `rId`, and the rows of the content types looked at
     // to find the `Override` of a part. A control that makes no part does none of it.
-    diacraft_vsdx::work::reset();
+    rdrawcraft_vsdx::work::reset();
     save(&original, &read_ok(&original).0, &options());
     assert_eq!(
-        (diacraft_vsdx::work::name_probes(), diacraft_vsdx::work::id_scans(), diacraft_vsdx::work::type_scans()),
+        (rdrawcraft_vsdx::work::name_probes(), rdrawcraft_vsdx::work::id_scans(), rdrawcraft_vsdx::work::type_scans()),
         (0, 0, 0),
         "a save that makes no part looks for no name, no id and no type"
     );
-    diacraft_vsdx::work::reset();
+    rdrawcraft_vsdx::work::reset();
     let written = save(&original, &doc, &options());
-    let (probes, scans, type_rows) = (diacraft_vsdx::work::name_probes(), diacraft_vsdx::work::id_scans(), diacraft_vsdx::work::type_scans());
+    let (probes, scans, type_rows) = (rdrawcraft_vsdx::work::name_probes(), rdrawcraft_vsdx::work::id_scans(), rdrawcraft_vsdx::work::type_scans());
     eprintln!(
         "[work] {new} pages added to {had}: {probes} names tried, {scans} relationship rows and {type_rows} content type rows looked at ({rows_there} rows there)"
     );
@@ -524,9 +524,9 @@ fn three_thousand_new_masters_among_five_hundred_name_and_id_their_parts_in_work
     }
     let types = rows(&original);
     let rows_there = types.0.len() + types.1.len();
-    diacraft_vsdx::work::reset();
+    rdrawcraft_vsdx::work::reset();
     let written = save(&original, &doc, &options());
-    let (probes, scans, type_rows) = (diacraft_vsdx::work::name_probes(), diacraft_vsdx::work::id_scans(), diacraft_vsdx::work::type_scans());
+    let (probes, scans, type_rows) = (rdrawcraft_vsdx::work::name_probes(), rdrawcraft_vsdx::work::id_scans(), rdrawcraft_vsdx::work::type_scans());
     eprintln!(
         "[work] {new} masters added to {had}: {probes} names tried, {scans} relationship rows and {type_rows} content type rows looked at ({rows_there} rows there)"
     );
@@ -587,7 +587,7 @@ proptest::proptest! {
         types.1.retain(|_| g.below(3) != 0);
         let layout = LAYOUTS[g.below(LAYOUTS.len())];
         let original = with_stream(&items, &laid_out(&types, layout));
-        let Ok((mut doc, _)) = diacraft_vsdx::read(&original, &diacraft_vsdx::Limits::default()) else { return Ok(()) };
+        let Ok((mut doc, _)) = rdrawcraft_vsdx::read(&original, &rdrawcraft_vsdx::Limits::default()) else { return Ok(()) };
         let before = Package::read(&original, &Limits::default()).unwrap();
         let untyped: Vec<String> = before.parts().filter(|p| before.content_type(p).is_none()).map(str::to_owned).collect();
         for edit in [false, true] {
@@ -749,8 +749,8 @@ fn a_new_row_whose_part_name_holds_quotes_and_ampersands_is_written_in_the_files
 
 // ------------------------------------------------------------------------------------------------------------ themes
 
-fn theme_part(name: &str, bytes: &str) -> Arc<diacraft_doc::Theme> {
-    Arc::new(diacraft_doc::Theme { part: Arc::from(name), bytes: Arc::from(bytes.as_bytes()), ..diacraft_doc::Theme::default() })
+fn theme_part(name: &str, bytes: &str) -> Arc<rdrawcraft_doc::Theme> {
+    Arc::new(rdrawcraft_doc::Theme { part: Arc::from(name), bytes: Arc::from(bytes.as_bytes()), ..rdrawcraft_doc::Theme::default() })
 }
 
 const THEME_A: &str = "<a:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"A\"/>";
@@ -915,9 +915,9 @@ fn many_comments_after_the_last_row_cost_one_pass_and_not_a_pass_for_each_row_ad
     let (doc, _) = read_ok(&original);
     // Counted, not timed: the children of the stream looked at to find where the new rows go and to index the rows, which is a pass each, and not a
     // pass past the comments for each of the rows (a hundred thousand children for each of 3,000 rows).
-    diacraft_vsdx::work::reset();
+    rdrawcraft_vsdx::work::reset();
     let written = save(&original, &doc, &options());
-    let scans = diacraft_vsdx::work::type_scans();
+    let scans = rdrawcraft_vsdx::work::type_scans();
     eprintln!("[work] {n} rows added before {comments} comments: {scans} children looked at");
     let children = u64::try_from(comments + 64).unwrap();
     assert!(scans >= children - 64, "the stream was looked at: {scans}");
@@ -1026,10 +1026,10 @@ fn a_thousand_pages_with_pictures_mostly_taken_out_cost_a_pass_over_each_list_an
     }
     let types = rows(&original);
     let rows_there = types.0.len() + types.1.len();
-    diacraft_vsdx::work::reset();
+    rdrawcraft_vsdx::work::reset();
     let written = save(&original, &doc, &options());
     let (rels, parts_named, overrides) =
-        (diacraft_vsdx::work::rels_visited(), diacraft_vsdx::work::parts_visited(), diacraft_vsdx::work::overrides_visited());
+        (rdrawcraft_vsdx::work::rels_visited(), rdrawcraft_vsdx::work::parts_visited(), rdrawcraft_vsdx::work::overrides_visited());
     eprintln!(
         "[work] {} pages with pictures taken out of {n}: {rels} relationship rows, {parts_named} parts and {overrides} content type rows visited",
         n - keep

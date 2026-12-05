@@ -6,9 +6,9 @@
 //! close the gap, gives a [`RowMap`], which says for each old row what became of it, and these functions bring every reference along:
 //!
 //! * [`renumber_page`] walks every cell of every shape of the page (members of groups too) and the page's own sheet **once for the call**, and rewrites the number or
-//!   name of each reference to a row of the shape in the formula text, character for character elsewhere (`diacraft_calc::row_refs`). It does not touch a
+//!   name of each reference to a row of the shape in the formula text, character for character elsewhere (`rdrawcraft_calc::row_refs`). It does not touch a
 //!   trigger (`_XFTRIGGER(Sheet.5!EventXFMod)` names the shape, no row), skips a formula with no `Connections` in it after one byte scan, and is not made at all for a
-//!   map that moves nothing (a doubling only appends rows). The shape's marker `User.DiaCraftAddedPoints` is a list and not a reference to follow: its terms of
+//!   map that moves nothing (a doubling only appends rows). The shape's marker `User.RDrawCraftAddedPoints` is a list and not a reference to follow: its terms of
 //!   moved rows are renumbered and its terms of removed rows dropped, never mapped to a successor (`conn_marker`).
 //! * [`renumber_connects`] renumbers the `Connect` rows, the part and the cell together.
 //!
@@ -24,8 +24,8 @@ use std::cell::Cell as Flag;
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_calc::row_refs::{self, CONNECTIONS, RowName, RowRefError, RowTarget};
-use diacraft_doc::{Cell, CellAddr, CellName, Connect, Connects, Document, FormulaSlot, MAX_SHAPE_DEPTH, Row, Section, ShapeList, ShapeRef, Sheet};
+use rdrawcraft_calc::row_refs::{self, CONNECTIONS, RowName, RowRefError, RowTarget};
+use rdrawcraft_doc::{Cell, CellAddr, CellName, Connect, Connects, Document, FormulaSlot, MAX_SHAPE_DEPTH, Row, Section, ShapeList, ShapeRef, Sheet};
 
 use super::conn_marker::{self, Found, MARKER_ROW};
 use super::connectors::TO_PART_BASE;
@@ -422,7 +422,7 @@ struct At<'a> {
 }
 
 impl At<'_> {
-    /// Whether this is the cell `User.DiaCraftAddedPoints.Value`.
+    /// Whether this is the cell `User.RDrawCraftAddedPoints.Value`.
     fn is_marker(&self, name: &CellName) -> bool {
         name.as_str() == "Value"
             && self.section.is_some_and(|s| s.name.as_str() == "User")
@@ -523,7 +523,7 @@ impl Walk<'_> {
         let target = RowTarget { sheet: self.target, unqualified: own };
         let rewritten = renumber_text(self.map, self.work, text, target, end);
         let of = || {
-            let reference = diacraft_calc::reference_name(&at.address(name)).unwrap_or_else(|| name.to_string());
+            let reference = rdrawcraft_calc::reference_name(&at.address(name)).unwrap_or_else(|| name.to_string());
             let reference = match (&at.section, reference.strip_suffix(".Value")) {
                 (Some(section), Some(short)) if section.name.as_str() == "User" => short.to_owned(),
                 _ => reference,

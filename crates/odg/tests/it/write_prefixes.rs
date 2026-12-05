@@ -1,6 +1,6 @@
 //! A prefix the writer declares on a start tag is declared once, and a part with a tag that names an attribute twice is never saved (found by the hostile-file sweeps).
 //!
-//! **The bug.** A name the writer adds in ODF's `svg`, `draw`, `fo`, `style` or `text` namespace, or in DiaCraft's, is written under the prefix the place binds to that namespace, and under a
+//! **The bug.** A name the writer adds in ODF's `svg`, `draw`, `fo`, `style` or `text` namespace, or in RDrawCraft's, is written under the prefix the place binds to that namespace, and under a
 //! prefix of its own (`svg1`, `draw1`, ...), declared on the tag, where the place binds none (a file that binds `svg` to another namespace, or to the W3C's). The editor made one `TagEdit` for each
 //! edit of a shape and each kept the declarations it had made in itself, so a connector whose ends and then whose path were written (two edits) had `xmlns:svg1` written twice on its tag, which
 //! is not XML: the engine would not open the file, and `file.save` said it had saved it. The page tag of a page added with comments held the declarations twice too (the page's own and its comments').
@@ -12,10 +12,10 @@
 
 use std::sync::Arc;
 
-use diacraft_container::xml;
-use diacraft_doc::{Cell, CellName, Shape, ShapeList, Value};
-use diacraft_testkit::door::seeds::{self, Seed};
-use diacraft_testkit::door::{Outcome, engine_door, engine_move_and_save};
+use rdrawcraft_container::xml;
+use rdrawcraft_doc::{Cell, CellName, Shape, ShapeList, Value};
+use rdrawcraft_testkit::door::seeds::{self, Seed};
+use rdrawcraft_testkit::door::{Outcome, engine_door, engine_move_and_save};
 
 use crate::drawing::Drawing;
 use crate::flat::Flat;
@@ -200,7 +200,7 @@ fn page_with_a_comment(d: &Drawing) -> Vec<u8> {
     let author = o.doc.comments.author_for("Ada", "Ad").expect("an author");
     o.doc
         .comments
-        .add(diacraft_doc::NewComment {
+        .add(rdrawcraft_doc::NewComment {
             parent: None,
             page: 1,
             shape: None,

@@ -3,7 +3,7 @@
 //! egui's `default_fonts` feature would also register `egui-icons`, a subset of emoji-icon-font whose glyphs
 //! are the Windows, Apple, Android and GitHub logos and the word `git`, and it compiles those bytes into the
 //! binary whether or not the app installs them. The window draws none of them, and a logo of another vendor's
-//! platform is not something DiaCraft shows, so that feature is off and the two typefaces are taken from
+//! platform is not something RDrawCraft shows, so that feature is off and the two typefaces are taken from
 //! `epaint_default_fonts` by name. The constant for the icon font is never referenced, so its bytes are not
 //! in the binary. A test in xtask reads Cargo.lock and fails if `epaint` depends on `epaint_default_fonts`,
 //! which is what the feature adds on any member and target; `NOTICE` lists what is in the binary.
@@ -18,7 +18,7 @@ mod script_faces;
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
-use diacraft_fonts::{Face, FontDb, FontStyle, MatchKind, Outline};
+use rdrawcraft_fonts::{Face, FontDb, FontStyle, MatchKind, Outline};
 use egui::{FontData, FontDefinitions, FontFamily};
 
 /// The monospace typeface.
@@ -29,7 +29,7 @@ const UBUNTU_LIGHT: &str = "Ubuntu-Light";
 
 /// A real bold face when available, otherwise the same fallback chain as ordinary text.
 pub fn strong_family() -> FontFamily {
-    FontFamily::Name("Diacraft-Strong".into())
+    FontFamily::Name("Rdrawcraft-Strong".into())
 }
 
 /// Optional interface families, in preference order. No document-name substitutions are used.
@@ -163,8 +163,8 @@ impl Preparation {
             return None;
         }
         let (send, ready) = channel();
-        match std::thread::Builder::new().name("diacraft-ui-fonts".to_owned()).spawn(move || {
-            let result = diacraft_engine::guard::catch_panic(make);
+        match std::thread::Builder::new().name("rdrawcraft-ui-fonts".to_owned()).spawn(move || {
+            let result = rdrawcraft_engine::guard::catch_panic(make);
             // Closing the window while fonts are loading makes the result unnecessary.
             let _ = send.send(result);
         }) {

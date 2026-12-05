@@ -11,7 +11,7 @@ use super::{CommandSpec, has_document};
 use crate::Session;
 use crate::error::{Result, bad, failed};
 use crate::view::{ViewSettings, set as set_flags, view_settings};
-use diacraft_doc::WindowFlags;
+use rdrawcraft_doc::WindowFlags;
 
 pub(super) fn specs() -> Vec<CommandSpec> {
     vec![

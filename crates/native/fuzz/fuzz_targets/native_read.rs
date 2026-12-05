@@ -1,10 +1,10 @@
-//! `cargo fuzz run native_read`: the `.diacraft` reader on any bytes. A read gives an error, in words and with a class, or a document that **holds the model's caps**
+//! `cargo fuzz run native_read`: the `.rdrawcraft` reader on any bytes. A read gives an error, in words and with a class, or a document that **holds the model's caps**
 //! (`check_limits`), that **writes** (a refusal for a limit is in words and is not a failure; any other refusal is a crash), and that **reads back equal** to the model it was
 //! written from; and the write of what was read back is a fixed point: its bytes are the bytes of the write after it. Anything else, a panic, a hang or a model the format cannot
 //! give back, is a crash the fuzzer reports. **A read on threads is the read on one**. The limits are those of a small machine, so that an input stays quick: a package of 2 MiB, a tree of 200,000 items, 256 MiB of memory.
 #![no_main]
 
-use diacraft_native::{Limits, WriteOptions, read, sniff, write};
+use rdrawcraft_native::{Limits, WriteOptions, read, sniff, write};
 use libfuzzer_sys::fuzz_target;
 
 fn small() -> Limits {

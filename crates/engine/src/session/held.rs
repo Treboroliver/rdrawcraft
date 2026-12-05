@@ -3,7 +3,7 @@
 //! the texts hold. A drawing is held with its history, and the count that guards an edit is of both.
 //!
 //! **The count is kept, not made.** Counting the documents whole is a walk of the drawing, and an edit of one shape of a hundred thousand must not cost one. So the session keeps a
-//! [`Held`]: the count at the least, from which each edit gives and takes only what it changed: it **adds** what the edit made ([`grown`](diacraft_sheetxml::model::grown):
+//! [`Held`]: the count at the least, from which each edit gives and takes only what it changed: it **adds** what the edit made ([`grown`](rdrawcraft_sheetxml::model::grown):
 //! the allocations of the new document that are not the ones the old holds in the same places, found by pointer, so that the walk is of what the edit copied) and **takes
 //! away** what the documents let go of ([`Released`]: a document that is dropped frees the allocations that no other document holds, and nothing else). An undo or a redo moves a document from
 //! the history to the drawing and back, and the documents the session holds are the same, so it leaves the count as it is. Every allocation is charged the same price on
@@ -16,8 +16,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::Document;
-use diacraft_sheetxml::model::{Added, Released, grown, held_bytes_of};
+use rdrawcraft_doc::Document;
+use rdrawcraft_sheetxml::model::{Added, Released, grown, held_bytes_of};
 
 use crate::error::{Result, failed, shown};
 use crate::history::History;

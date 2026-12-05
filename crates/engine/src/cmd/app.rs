@@ -13,5 +13,5 @@ pub(super) fn specs() -> Vec<CommandSpec> {
 /// commit. The last two are what the application handed the engine at its start (`build_info`); until it does, `unknown` and `2026`.
 fn version(_: &mut Session, _: &Value) -> Result<Value> {
     let build = crate::build_info::get();
-    Ok(json!({ "app": "diacraft", "version": env!("CARGO_PKG_VERSION"), "git": build.git, "year": build.year }))
+    Ok(json!({ "app": "rdrawcraft", "version": env!("CARGO_PKG_VERSION"), "git": build.git, "year": build.year }))
 }

@@ -1,13 +1,13 @@
-//! The document part and what hangs from it: tables, styles, the document sheet, themes, the DiaCraft solution and the unknown children.
+//! The document part and what hangs from it: tables, styles, the document sheet, themes, the RDrawCraft solution and the unknown children.
 
-use diacraft_color::Rgba;
-use diacraft_doc::{FormulaSlot, RawNode};
-use diacraft_testkit::package::{VsdxBuilder, shape};
-use diacraft_vsdx::DiacraftPart;
+use rdrawcraft_color::Rgba;
+use rdrawcraft_doc::{FormulaSlot, RawNode};
+use rdrawcraft_testkit::package::{VsdxBuilder, shape};
+use rdrawcraft_vsdx::RdrawcraftPart;
 
 use crate::read_ok;
 
-fn doc(b: VsdxBuilder) -> (diacraft_doc::Document, diacraft_vsdx::ReadReport) {
+fn doc(b: VsdxBuilder) -> (rdrawcraft_doc::Document, rdrawcraft_vsdx::ReadReport) {
     read_ok(&b.build())
 }
 
@@ -155,10 +155,10 @@ fn a_foreign_element_in_the_document_stays_where_it_was_and_the_known_ones_are_n
 #[test]
 fn the_color_and_font_tables_may_come_in_any_order_and_a_second_one_is_kept_as_an_element() {
     let xml = r##"<VisioDocument xmlns="http://schemas.microsoft.com/office/visio/2012/main"><StyleSheets><StyleSheet ID="0"/></StyleSheets><Colors><ColorEntry IX="24" RGB="#010203"/></Colors><Colors/><FaceNames/><DocumentSheet/></VisioDocument>"##;
-    let pkg = diacraft_testkit::package::Pkg::new().part("/visio/document.xml", diacraft_testkit::package::CT_DRAWING, xml).rel(
+    let pkg = rdrawcraft_testkit::package::Pkg::new().part("/visio/document.xml", rdrawcraft_testkit::package::CT_DRAWING, xml).rel(
         "/",
         "rId1",
-        &format!("{}document", diacraft_testkit::package::VIS),
+        &format!("{}document", rdrawcraft_testkit::package::VIS),
         "visio/document.xml",
     );
     let (d, _) = read_ok(&pkg.build());
@@ -217,10 +217,10 @@ fn a_theme_part_that_is_not_xml_is_kept_and_warned_of() {
 fn several_theme_parts_are_all_read_in_order_and_one_part_named_twice_is_one_theme() {
     let (d, _) = doc(VsdxBuilder::new().theme(THEME.as_bytes()).theme(b"<a:theme xmlns:a=\"urn:x\"/>"));
     assert_eq!(d.themes.len(), 2);
-    let twice = diacraft_testkit::package::Pkg::new().rel(
+    let twice = rdrawcraft_testkit::package::Pkg::new().rel(
         "/visio/document.xml",
         "rId88",
-        &format!("{}theme", diacraft_testkit::package::OD),
+        &format!("{}theme", rdrawcraft_testkit::package::OD),
         "theme/theme1.xml",
     );
     let (d, _) = doc(VsdxBuilder::new().theme(THEME.as_bytes()).with(twice));
@@ -229,69 +229,69 @@ fn several_theme_parts_are_all_read_in_order_and_one_part_named_twice_is_one_the
 
 #[test]
 fn themes_past_the_count_or_the_byte_budget_are_left_out_and_warned_of() {
-    let limits = diacraft_vsdx::Limits { max_themes: 1, ..diacraft_vsdx::Limits::default() };
+    let limits = rdrawcraft_vsdx::Limits { max_themes: 1, ..rdrawcraft_vsdx::Limits::default() };
     let bytes = VsdxBuilder::new().theme(THEME.as_bytes()).theme(THEME.as_bytes()).build();
     let (d, report) = crate::read_with(&bytes, &limits);
     assert_eq!(d.themes.len(), 1);
     assert_eq!(report.warning_count("themes_over_budget"), 1);
-    let limits = diacraft_vsdx::Limits { max_theme_bytes: 100, ..diacraft_vsdx::Limits::default() };
+    let limits = rdrawcraft_vsdx::Limits { max_theme_bytes: 100, ..rdrawcraft_vsdx::Limits::default() };
     let (d, report) = crate::read_with(&bytes, &limits);
     assert_eq!(d.themes.len(), 0);
     assert_eq!(report.warning_count("themes_over_budget"), 2);
 }
 
-// ------------------------------------------------------------------------------------------------------ the DiaCraft solution
+// ------------------------------------------------------------------------------------------------------ the RDrawCraft solution
 
-const DIACRAFT: &str =
-    r#"<SolutionXML Name="DiaCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"><dc:Item/><dc:Item/></dc:Data></SolutionXML>"#;
+const RDRAWCRAFT: &str =
+    r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.rdrawcraft:extension" dc:version="1"><dc:Item/><dc:Item/></dc:Data></SolutionXML>"#;
 
 #[test]
-fn the_diacraft_solution_is_read_when_present() {
-    let (_, report) = doc(VsdxBuilder::new().solution("DiaCraft", DIACRAFT));
-    assert_eq!(report.diacraft, Some(DiacraftPart::Loaded { version: "1".into(), children: 2 }));
+fn the_rdrawcraft_solution_is_read_when_present() {
+    let (_, report) = doc(VsdxBuilder::new().solution("RDrawCraft", RDRAWCRAFT));
+    assert_eq!(report.rdrawcraft, Some(RdrawcraftPart::Loaded { version: "1".into(), children: 2 }));
 }
 
 #[test]
-fn a_file_with_no_solutions_has_no_diacraft_data() {
+fn a_file_with_no_solutions_has_no_rdrawcraft_data() {
     let (_, report) = doc(VsdxBuilder::new());
-    assert_eq!(report.diacraft, Some(DiacraftPart::Absent));
+    assert_eq!(report.rdrawcraft, Some(RdrawcraftPart::Absent));
 }
 
 #[test]
-fn another_writers_solution_is_not_diacraft_s_and_the_name_is_case_sensitive() {
-    for name in ["Acme", "diacraft", "DIACRAFT", "DiaCraft "] {
-        let (_, report) = doc(VsdxBuilder::new().solution(name, DIACRAFT));
-        assert_eq!(report.diacraft, Some(DiacraftPart::Absent), "{name}");
+fn another_writers_solution_is_not_rdrawcraft_s_and_the_name_is_case_sensitive() {
+    for name in ["Acme", "rdrawcraft", "RDRAWCRAFT", "RDrawCraft "] {
+        let (_, report) = doc(VsdxBuilder::new().solution(name, RDRAWCRAFT));
+        assert_eq!(report.rdrawcraft, Some(RdrawcraftPart::Absent), "{name}");
     }
 }
 
 #[test]
-fn a_solution_named_diacraft_that_is_not_ours_is_kept_unread_and_the_file_reads() {
+fn a_solution_named_rdrawcraft_that_is_not_ours_is_kept_unread_and_the_file_reads() {
     for (xml, why) in [
-        ("<SolutionXML Name=\"Other\"/>", "solution part is not SolutionXML named DiaCraft"),
-        ("<Nope Name=\"DiaCraft\"/>", "solution part is not SolutionXML named DiaCraft"),
-        ("<SolutionXML Name=\"DiaCraft\"><Data xmlns=\"urn:wrong\"/></SolutionXML>", "no Data in the DiaCraft namespace"),
-        ("<SolutionXML Name=\"DiaCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\"/></SolutionXML>", "no version"),
-        ("<SolutionXML Name=\"DiaCraft\">", "solution part not XML"),
+        ("<SolutionXML Name=\"Other\"/>", "solution part is not SolutionXML named RDrawCraft"),
+        ("<Nope Name=\"RDrawCraft\"/>", "solution part is not SolutionXML named RDrawCraft"),
+        ("<SolutionXML Name=\"RDrawCraft\"><Data xmlns=\"urn:wrong\"/></SolutionXML>", "no Data in the RDrawCraft namespace"),
+        ("<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.rdrawcraft:extension\"/></SolutionXML>", "no version"),
+        ("<SolutionXML Name=\"RDrawCraft\">", "solution part not XML"),
     ] {
         let (d, report) =
-            doc(VsdxBuilder::new().solution("DiaCraft", xml).page(diacraft_testkit::package::PageSpec::new(1, "P").shapes(&shape(1, ""))));
-        assert_eq!(report.diacraft, Some(DiacraftPart::Unreadable(why)), "{xml}");
+            doc(VsdxBuilder::new().solution("RDrawCraft", xml).page(rdrawcraft_testkit::package::PageSpec::new(1, "P").shapes(&shape(1, ""))));
+        assert_eq!(report.rdrawcraft, Some(RdrawcraftPart::Unreadable(why)), "{xml}");
         assert_eq!(d.pages.len(), 1);
     }
 }
 
 #[test]
-fn the_diacraft_part_is_unreadable_not_truncated_when_it_is_over_the_budget() {
+fn the_rdrawcraft_part_is_unreadable_not_truncated_when_it_is_over_the_budget() {
     let big = format!(
-        "<SolutionXML Name=\"DiaCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\" dc:version=\"1\">{}</dc:Data></SolutionXML>",
+        "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.rdrawcraft:extension\" dc:version=\"1\">{}</dc:Data></SolutionXML>",
         "<dc:Item/>".repeat(100)
     );
     // The index is a few hundred bytes and the part a thousand and more: a budget between them reads the one and not the other. The part has a cap of its own
     // (the solution part carries the data of the other format), and the index keeps the small part's.
-    let limits = diacraft_vsdx::Limits { max_solution_part_bytes: 700, ..diacraft_vsdx::Limits::default() };
-    let (_, report) = crate::read_with(&VsdxBuilder::new().solution("DiaCraft", &big).build(), &limits);
-    assert_eq!(report.diacraft, Some(DiacraftPart::Unreadable("solution part too large")));
+    let limits = rdrawcraft_vsdx::Limits { max_solution_part_bytes: 700, ..rdrawcraft_vsdx::Limits::default() };
+    let (_, report) = crate::read_with(&VsdxBuilder::new().solution("RDrawCraft", &big).build(), &limits);
+    assert_eq!(report.rdrawcraft, Some(RdrawcraftPart::Unreadable("solution part too large")));
 }
 
 #[test]

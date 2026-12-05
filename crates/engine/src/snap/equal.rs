@@ -42,8 +42,8 @@
 
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use diacraft_doc::Document;
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::Document;
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
 use super::adapter::{Policy, snap_with};
 use super::guides::add_guide;
@@ -1388,8 +1388,8 @@ fn measure_the_whole_read_of_a_page_of_many_shapes() {
     let started = Instant::now();
     let mut sum = 0.0;
     for i in 0..page_ref.shapes.len() {
-        let at = diacraft_doc::ShapeRef { owner: diacraft_doc::Owner::Page(1), path: vec![u32::try_from(i).unwrap()] };
-        sum += reader.number(&diacraft_doc::SheetRef::Shape(at), "Width");
+        let at = rdrawcraft_doc::ShapeRef { owner: rdrawcraft_doc::Owner::Page(1), path: vec![u32::try_from(i).unwrap()] };
+        sum += reader.number(&rdrawcraft_doc::SheetRef::Shape(at), "Width");
     }
     let one_cell = started.elapsed();
     let started = Instant::now();
@@ -1446,7 +1446,7 @@ fn measure_the_read_of_all_frames_of_a_hundred_thousand_shapes() {
     let started = std::time::Instant::now();
     let mut read = 0usize;
     for (i, shape) in page_ref.shapes.iter().enumerate() {
-        let at = diacraft_doc::ShapeRef { owner: diacraft_doc::Owner::Page(1), path: vec![i as u32] };
+        let at = rdrawcraft_doc::ShapeRef { owner: rdrawcraft_doc::Owner::Page(1), path: vec![i as u32] };
         if reader.corners(&at).iter().all(|p| p.0.is_finite()) && !shape.del {
             read += 1;
         }

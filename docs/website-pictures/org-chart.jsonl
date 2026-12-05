@@ -27,4 +27,4 @@
 {"command":"orgchart.layout","params":{"layout":"top_to_bottom","spacing":0.25}}
 {"command":"orgchart.arrange","params":{"id":2,"arrangement":"vertical_right"}}
 {"command":"orgchart.arrange","params":{"id":3,"arrangement":"vertical_right"}}
-{"command":"file.save_as","params":{"path":"org-chart.diacraft"}}
+{"command":"file.save_as","params":{"path":"org-chart.rdrawcraft"}}

@@ -4,11 +4,11 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, CellName, Document, Owner, RowKey, Value};
-use diacraft_engine::Session;
-use diacraft_ui_egui::DiacraftApp;
-use diacraft_ui_egui::render_worker::bundled_drawer;
-use diacraft_ui_egui::theme::Tokens;
+use rdrawcraft_doc::{Cell, CellAddr, CellName, Document, Owner, RowKey, Value};
+use rdrawcraft_engine::Session;
+use rdrawcraft_ui_egui::RdrawcraftApp;
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
+use rdrawcraft_ui_egui::theme::Tokens;
 use egui::{Key, Modifiers, Shape};
 use serde_json::{Value as Json, json};
 
@@ -368,7 +368,7 @@ fn typed_window() -> (Window, Vec<u32>) {
             Ok(())
         })
         .unwrap();
-    let mut w = fast_window(DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [1600.0, 900.0]);
+    let mut w = fast_window(RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [1600.0, 900.0]);
     w.rest();
     run_command(&mut w, "view.zoom", json!({"percent": 100}));
     (w, vec![a, b, c])
@@ -471,7 +471,7 @@ fn the_dialog_fits_a_narrow_window_and_a_wide_one() {
     for size in [[420.0f32, 640.0], [1600.0, 900.0]] {
         let mut session = Session::new();
         session.execute("file.new", &json!({})).unwrap();
-        let mut w = fast_window(DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()), size);
+        let mut w = fast_window(RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()), size);
         w.rest();
         run_command(&mut w, "window.selectByType", json!({}));
         let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(size[0], size[1]));
@@ -510,7 +510,7 @@ fn the_dialog_asks_about_the_page_on_view() {
 fn a_narrow_options_dialog_reaches_both_working_pages() {
     let mut session = Session::new();
     session.execute("file.new", &json!({})).unwrap();
-    let mut w = fast_window(DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [420.0, 640.0]);
+    let mut w = fast_window(RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [420.0, 640.0]);
     w.rest();
     run_command(&mut w, "window.options", json!({"tab": "Advanced"}));
     let screen = egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(420.0, 640.0));

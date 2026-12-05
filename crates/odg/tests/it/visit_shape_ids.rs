@@ -12,9 +12,9 @@
 //! `ODF_SCHEMA_RNG` names it (`model_safe::schema_errors`), and the tests also assert the attributes themselves, so that they are red without the schema. Every input is built in code from
 //! the ODF 1.4 Part 3 vocabulary.
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::Document;
-use diacraft_odg::{Limits, OriginalPackage, WriteOptions, read, write_with};
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::Document;
+use rdrawcraft_odg::{Limits, OriginalPackage, WriteOptions, read, write_with};
 
 use crate::drawing::Drawing;
 use crate::flat::Flat;
@@ -46,7 +46,7 @@ fn collect(el: &El, out: &mut Vec<Held>) {
 
 /// The ids the content of `bytes` holds.
 fn ids(bytes: &[u8]) -> Vec<Held> {
-    let root = diacraft_container::xml::parse(part(bytes, "content.xml").as_bytes()).unwrap();
+    let root = rdrawcraft_container::xml::parse(part(bytes, "content.xml").as_bytes()).unwrap();
     let mut out = Vec::new();
     collect(&root, &mut out);
     out
@@ -344,7 +344,7 @@ fn the_content_check_still_finds_an_xml_id_that_was_lost_or_changed() {
         d.bytes()
     };
     let found = |a: &[u8], b: &[u8]| {
-        diacraft_odg::compare_content(a, b, &Limits::default()).unwrap().shown.iter().filter(|d| d.part == "content.xml").count()
+        rdrawcraft_odg::compare_content(a, b, &Limits::default()).unwrap().shown.iter().filter(|d| d.part == "content.xml").count()
     };
     assert_eq!(found(&alone, &pair), 0, "the twin the written file gained");
     assert_eq!(found(&pair, &pair), 0);
@@ -359,7 +359,7 @@ fn a_draw_id_that_is_no_name_is_said_in_the_notes_of_the_save() {
     let (doc, _) = read(&source(&format!("{}{}", rect("a b", 2), rect("n2", 9))), &Limits::default()).unwrap();
     let written = write_with(&through_codec(&doc), None, &WriteOptions { content_unchanged: true, ..WriteOptions::default() }).unwrap();
     let said: Vec<String> =
-        written.notes.iter().filter(|n| matches!(n, diacraft_odg::SaveNote::NewShapeUnwritten { .. })).map(ToString::to_string).collect();
+        written.notes.iter().filter(|n| matches!(n, rdrawcraft_odg::SaveNote::NewShapeUnwritten { .. })).map(ToString::to_string).collect();
     assert_eq!(said.len(), 1, "{said:?}");
     assert!(said[0].contains("1 attribute"), "{said:?}");
 }
@@ -391,7 +391,7 @@ fn the_package_a_visit_wrote_is_saved_as_a_flat_document_with_its_ids_as_pairs()
     let flat = write_with(
         &doc,
         Some(&OriginalPackage { bytes: &once, index: &report.index }),
-        &WriteOptions { form: Some(diacraft_odg::Form::Flat), ..WriteOptions::default() },
+        &WriteOptions { form: Some(rdrawcraft_odg::Form::Flat), ..WriteOptions::default() },
     )
     .unwrap();
     let text = String::from_utf8(flat.bytes).unwrap();
@@ -401,7 +401,7 @@ fn the_package_a_visit_wrote_is_saved_as_a_flat_document_with_its_ids_as_pairs()
 
 // ------------------------------------------------------------------------------------------------------------------------------------------------ the splice: a part keeps the version it declares
 
-fn moved(source: &[u8]) -> (Document, diacraft_odg::ShapeIndex) {
+fn moved(source: &[u8]) -> (Document, rdrawcraft_odg::ShapeIndex) {
     let (mut doc, report) = read(source, &Limits::default()).unwrap();
     crate::write_core::move_by(&mut doc, 0, 1, 1.0, 0.0);
     (doc, report.index)

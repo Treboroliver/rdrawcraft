@@ -1,10 +1,10 @@
 //! Shapes that inherit: from a master, from a style, and members a master supplies.
 
-use diacraft_calc::{Budget, EvalOptions, Scope, commit_in};
-use diacraft_color::Rgba;
-use diacraft_doc::{Cell, CellAddr, CellEdit, Document, Owner, RowKey, ShapeRef, SheetRef, Value, WriteOrigin};
-use diacraft_render::{CellValue, Paint, Renderer, read_cell};
-use diacraft_testkit::build::{MasterBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_calc::{Budget, EvalOptions, Scope, commit_in};
+use rdrawcraft_color::Rgba;
+use rdrawcraft_doc::{Cell, CellAddr, CellEdit, Document, Owner, RowKey, ShapeRef, SheetRef, Value, WriteOrigin};
+use rdrawcraft_render::{CellValue, Paint, Renderer, read_cell};
+use rdrawcraft_testkit::build::{MasterBuilder, ShapeBuilder, StyleBuilder};
 
 use crate::export::{Op, Recorder};
 use crate::support::*;
@@ -21,7 +21,7 @@ fn an_instance_draws_its_masters_geometry_and_takes_a_local_cell_over_the_master
     );
     // The instances hold their own place and size and nothing else; the master supplies geometry and fill.
     let at = |id: u32, x: f64| {
-        diacraft_testkit::build::ShapeBuilder::new(id)
+        rdrawcraft_testkit::build::ShapeBuilder::new(id)
             .master(1)
             .cell("PinX", &x.to_string())
             .cell("PinY", "1.5")
@@ -42,7 +42,7 @@ fn a_shape_with_no_link_of_its_own_reads_the_style_its_master_shape_links() {
     let master = MasterBuilder::new().shape(
         rect(5, 0.0, 0.0, 1.0, 1.0).links(None, Some(3), None).cell("PinX", "0.5").cell("PinY", "0.5").cell("LocPinX", "0.5").cell("LocPinY", "0.5"),
     );
-    let inst = diacraft_testkit::build::ShapeBuilder::new(10)
+    let inst = rdrawcraft_testkit::build::ShapeBuilder::new(10)
         .master(1)
         .cell("PinX", "2")
         .cell("PinY", "2")
@@ -67,8 +67,8 @@ fn a_member_the_instance_leaves_out_is_drawn_from_the_master_in_its_masters_plac
     let group = shape_at(10, 2.0, 2.0, 4.0, 4.0).cell("LocPinX", "2").cell("LocPinY", "2").group();
     let group = group.child(square(11, 0.0, "#FF0000")).child(square(12, 1.0, "#00FF00")).child(square(13, 2.0, "#0000FF"));
     let master = MasterBuilder::new().shape(group);
-    let member = |id: u32, of: u32| diacraft_testkit::build::ShapeBuilder::new(id).master_shape(of);
-    let inst = diacraft_testkit::build::ShapeBuilder::new(100)
+    let member = |id: u32, of: u32| rdrawcraft_testkit::build::ShapeBuilder::new(id).master_shape(of);
+    let inst = rdrawcraft_testkit::build::ShapeBuilder::new(100)
         .master(1)
         .cell("PinX", "2")
         .cell("PinY", "2")

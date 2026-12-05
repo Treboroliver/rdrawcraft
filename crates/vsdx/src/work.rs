@@ -202,20 +202,20 @@ mod on {
         CARRY_JUDGED.with(Cell::get)
     }
 
-    /// The bytes of parts of DiaCraft's that the reader copied into the model: the bytes of the parts it kept, once each.
+    /// The bytes of parts of RDrawCraft's that the reader copied into the model: the bytes of the parts it kept, once each.
     #[must_use]
     pub fn carry_bytes_copied() -> u64 {
         CARRY_BLOB_BYTES.with(Cell::get)
     }
 
-    /// The parts of DiaCraft's the reader looked at to read: once each.
+    /// The parts of RDrawCraft's the reader looked at to read: once each.
     #[must_use]
     pub fn carry_parts_read() -> u64 {
         CARRY_PARTS.with(Cell::get)
     }
 
-    /// The events the XML parser read in the parts of the document the reader parses (the document, the indexes, the pages and masters, the themes, the properties and the DiaCraft part).
-    /// A part the reader does not parse (a macro project, an embedded object, a part of DiaCraft's) adds none.
+    /// The events the XML parser read in the parts of the document the reader parses (the document, the indexes, the pages and masters, the themes, the properties and the RDrawCraft part).
+    /// A part the reader does not parse (a macro project, an embedded object, a part of RDrawCraft's) adds none.
     #[must_use]
     pub fn xml_events_read() -> u64 {
         XML_EVENTS.with(Cell::get)
@@ -495,10 +495,10 @@ pub(crate) fn carry_part_read(_: usize) {}
 pub(crate) fn xml_events(_: u64) {}
 
 /// Parses `bytes` as XML within `limits` and counts the events the parser read ([`xml_events_read`]): **the reader parses a part of the document through this**, so that a part it does
-/// not parse (a macro project, an object, a part of DiaCraft's) is seen to cost none.
-pub(crate) fn parse(bytes: &[u8], limits: &diacraft_container::XmlLimits) -> Result<diacraft_container::xml::El, diacraft_container::XmlError> {
-    let mut work = diacraft_container::Work::default();
-    let out = diacraft_container::xml::parse_counted(bytes, limits, &mut work);
+/// not parse (a macro project, an object, a part of RDrawCraft's) is seen to cost none.
+pub(crate) fn parse(bytes: &[u8], limits: &rdrawcraft_container::XmlLimits) -> Result<rdrawcraft_container::xml::El, rdrawcraft_container::XmlError> {
+    let mut work = rdrawcraft_container::Work::default();
+    let out = rdrawcraft_container::xml::parse_counted(bytes, limits, &mut work);
     xml_events(work.xml_events);
     out
 }

@@ -3,10 +3,10 @@
 
 use std::sync::Arc;
 
-use diacraft_formula::{
+use rdrawcraft_formula::{
     BinaryOp, CURRENCIES, Call, CellRef, Expr, ImplicitMeasure, Index, MAX_DEPTH, MAX_NODES, Number, Qualifier, Segment, UnaryOp, parse, print,
 };
-use diacraft_units::{Measure, Unit};
+use rdrawcraft_units::{Measure, Unit};
 use proptest::prelude::*;
 
 /// The units a literal can be written with, one spelling each: not the percent (it is the postfix operator), the compounds, the
@@ -382,9 +382,9 @@ fn measure(e: &Expr) -> (usize, usize) {
     }
 }
 
-/// How many cases each property tries: 400, or what `DIACRAFT_PROPTEST_CASES` says, for a longer hunt.
+/// How many cases each property tries: 400, or what `RDRAWCRAFT_PROPTEST_CASES` says, for a longer hunt.
 fn cases() -> u32 {
-    std::env::var("DIACRAFT_PROPTEST_CASES").ok().and_then(|v| v.parse().ok()).unwrap_or(400)
+    std::env::var("RDRAWCRAFT_PROPTEST_CASES").ok().and_then(|v| v.parse().ok()).unwrap_or(400)
 }
 
 proptest! {
@@ -528,7 +528,7 @@ proptest! {
             1 => format!("{}1{}", "F(".repeat(levels), ")".repeat(levels)),
             _ => format!("{}1", "-".repeat(levels)),
         };
-        for (text, within) in [(chain, terms <= MAX_DEPTH), (nest, levels <= diacraft_formula::MAX_NESTING)] {
+        for (text, within) in [(chain, terms <= MAX_DEPTH), (nest, levels <= rdrawcraft_formula::MAX_NESTING)] {
             match parse(&text).ast {
                 Ok(tree) => {
                     prop_assert!(within, "{} bytes read past a limit", text.len());
@@ -537,7 +537,7 @@ proptest! {
                 }
                 Err(e) => {
                     prop_assert!(!within, "{} bytes refused inside the limits: {e}", text.len());
-                    prop_assert_eq!(e.kind, diacraft_formula::ParseErrorKind::TooDeep);
+                    prop_assert_eq!(e.kind, rdrawcraft_formula::ParseErrorKind::TooDeep);
                 }
             }
         }

@@ -11,8 +11,8 @@
 
 use std::collections::HashMap;
 
-use diacraft_doc::{Cell, CellAddr, Document, FormulaSlot, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE, ShapeList, SheetRef, Value};
-use diacraft_formula::Expr;
+use rdrawcraft_doc::{Cell, CellAddr, Document, FormulaSlot, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE, ShapeList, SheetRef, Value};
+use rdrawcraft_formula::Expr;
 
 use crate::draw::remap::rewrite_refs;
 use crate::draw::{Problem, Reader, shape_mut};
@@ -66,7 +66,7 @@ pub(super) fn carried(reader: &Reader<'_>, sheet: &SheetRef) -> Option<Cell> {
     let kept: Vec<String> = calls(reader, sheet)
         .into_iter()
         .filter(|(code, _)| matches!(*code, IN_CONTAINER | IN_LIST))
-        .map(|(_, call)| diacraft_formula::print(&call))
+        .map(|(_, call)| rdrawcraft_formula::print(&call))
         .collect();
     if kept.is_empty() {
         return None;

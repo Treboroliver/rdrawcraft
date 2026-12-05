@@ -6,7 +6,7 @@
 //! shown is met in its text block.** These tests hold that for the Text tool's box, for shapes of every no-paint kind, for the label of every group the engine has and for a connector's text.
 #![allow(clippy::unwrap_used)]
 
-use diacraft_engine::Session;
+use rdrawcraft_engine::Session;
 use serde_json::json;
 
 use super::*;
@@ -106,8 +106,8 @@ fn a_shape_with_no_text_is_passed_over_when_its_geometry_is_hidden_and_met_when_
 }
 
 /// The ids of the shapes under `id` (itself too) that show text, at every depth, as the document holds them.
-fn text_holders(doc: &diacraft_engine::doc::Document, page: u32, id: u32) -> Vec<u32> {
-    fn walk(doc: &diacraft_engine::doc::Document, page: u32, shape: &diacraft_engine::doc::Shape, out: &mut Vec<u32>) {
+fn text_holders(doc: &rdrawcraft_engine::doc::Document, page: u32, id: u32) -> Vec<u32> {
+    fn walk(doc: &rdrawcraft_engine::doc::Document, page: u32, shape: &rdrawcraft_engine::doc::Shape, out: &mut Vec<u32>) {
         if !plain_text(doc, page, shape.id).is_empty() {
             out.push(shape.id);
         }
@@ -308,9 +308,9 @@ fn reading_the_text_blocks_of_two_hundred_labelled_shapes_builds_no_lookup_for_e
         let id = dropped(&mut s, page, "rectangle", 1.0 + 0.04 * f64::from(k), 4.0);
         s.execute("shape.set_text", &json!({"id": id, "page": page, "text": "x"})).unwrap();
     }
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let scene = scene_of(&s, page);
-    let lookups = diacraft_doc::work::resolver_builds();
+    let lookups = rdrawcraft_doc::work::resolver_builds();
     assert_eq!(scene.items.len(), 200);
     assert!(scene.items.iter().all(|item| item.text_blocks.len() == 1));
     assert!(lookups <= 64, "{lookups} lookups built to read 200 shapes with their text blocks");

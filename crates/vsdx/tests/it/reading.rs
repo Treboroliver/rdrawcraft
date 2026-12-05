@@ -1,12 +1,12 @@
 //! What the reader makes of the forms the first review and the sample-file run found it did not handle: rows with no name, an `ID` used twice, a
-//! relationship of the wrong type, a picture of a format no viewer draws, a theme read slot by slot, the DiaCraft version's own namespace,
+//! relationship of the wrong type, a picture of a format no viewer draws, a theme read slot by slot, the RDrawCraft version's own namespace,
 //! the dates in the core properties, the sizes a report carries, and what a refused file still reports.
 
 use std::sync::Arc;
 
-use diacraft_doc::{MAX_COLOR_ENTRIES, MAX_ROWS_PER_SECTION, MAX_SECTIONS_PER_SHEET, SchemeId};
-use diacraft_testkit::package::{CT_PAGE, CT_PAGES, MasterSpec, NS_2012, NS_R, OD, PageSpec, Pkg, VIS, VsdxBuilder, shape};
-use diacraft_vsdx::{LimitKind, Limits, VsdxError, read, read_partial};
+use rdrawcraft_doc::{MAX_COLOR_ENTRIES, MAX_ROWS_PER_SECTION, MAX_SECTIONS_PER_SHEET, SchemeId};
+use rdrawcraft_testkit::package::{CT_PAGE, CT_PAGES, MasterSpec, NS_2012, NS_R, OD, PageSpec, Pkg, VIS, VsdxBuilder, shape};
+use rdrawcraft_vsdx::{LimitKind, Limits, VsdxError, read, read_partial};
 
 use crate::{doc_of, first_shape, read_err, read_ok, read_with};
 
@@ -53,7 +53,7 @@ fn a_shape_id_used_twice_in_a_part_is_warned_of_and_a_reference_finds_the_first(
     assert_eq!(report.warning_count("duplicate_shape_id"), 2);
     assert_eq!(report.warning_count("duplicate_shape_id_deleted"), 0);
     // The document's own lookup is the first in document order: the model keeps all three.
-    let found = doc.find_shape(diacraft_doc::Owner::Page(1), 7).unwrap();
+    let found = doc.find_shape(rdrawcraft_doc::Owner::Page(1), 7).unwrap();
     assert_eq!(doc.shape(&found).unwrap().name.as_deref(), Some("first"));
 }
 
@@ -103,9 +103,9 @@ fn a_master_row_reads_its_part_only_through_a_relationship_of_the_master_type() 
     let part = format!("<MasterContents xmlns=\"{NS_2012}\"><Shapes><Shape ID=\"5\"/></Shapes></MasterContents>");
     let build = |ty: &str| {
         let pkg = Pkg::new()
-            .part("/visio/masters/masters.xml", diacraft_testkit::package::CT_MASTERS, masters.clone())
+            .part("/visio/masters/masters.xml", rdrawcraft_testkit::package::CT_MASTERS, masters.clone())
             .rel("/visio/document.xml", "rId60", &format!("{VIS}masters"), "masters/masters.xml")
-            .part("/visio/masters/master1.xml", diacraft_testkit::package::CT_MASTER, part.clone())
+            .part("/visio/masters/master1.xml", rdrawcraft_testkit::package::CT_MASTER, part.clone())
             .rel("/visio/masters/masters.xml", "rId1", ty, "master1.xml");
         VsdxBuilder::new().without_masters_part().with(pkg).build()
     };
@@ -173,7 +173,7 @@ fn an_alternate_content_element_under_a_shape_is_kept_whole_with_its_fallback_in
     let (doc, _) = doc_of(xml);
     let s = first_shape(&doc);
     assert!(s.sheet.cell("PinX").is_none(), "the fallback's cell is not the shape's cell");
-    let diacraft_doc::RawNode::Element(e) = &s.passthrough.iter().next().unwrap().node else { panic!("an element") };
+    let rdrawcraft_doc::RawNode::Element(e) = &s.passthrough.iter().next().unwrap().node else { panic!("an element") };
     assert_eq!(&*e.name, "mc:AlternateContent");
     assert_eq!(e.children.len(), 2);
 }
@@ -279,7 +279,7 @@ fn theme_xml(clr: &str, extra_elements: &str) -> String {
     format!("{THEME_HEAD}<a:themeElements>{clr}{extra_elements}</a:themeElements></a:theme>")
 }
 
-fn read_theme_of(xml: &str) -> Arc<diacraft_doc::Theme> {
+fn read_theme_of(xml: &str) -> Arc<rdrawcraft_doc::Theme> {
     let (doc, _) = read_ok(&VsdxBuilder::new().theme(xml.as_bytes()).build());
     Arc::clone(doc.themes.get(0).unwrap())
 }
@@ -289,15 +289,15 @@ fn each_of_the_twelve_slots_of_a_colour_scheme_is_read_into_its_own_place() {
     let slots: Vec<String> = COLOURS.iter().map(|c| rgb(c)).collect();
     let theme = read_theme_of(&theme_xml(&scheme(std::array::from_fn(|i| slots[i].as_str())), ""));
     for (i, hex) in COLOURS.iter().enumerate() {
-        assert_eq!(theme.slots[i], diacraft_color::Rgba::from_hex(hex), "slot {i}");
+        assert_eq!(theme.slots[i], rdrawcraft_color::Rgba::from_hex(hex), "slot {i}");
     }
     let colors = theme.colors.as_ref().unwrap();
     assert_eq!(colors.name, "S");
     // `dk2` is the third and `lt2` the fourth, not the other way about, and `hlink` and `folHlink` are the last two.
-    assert_eq!(colors.colors[2], diacraft_color::Rgba::from_hex("000003").unwrap());
-    assert_eq!(colors.colors[3], diacraft_color::Rgba::from_hex("000004").unwrap());
-    assert_eq!(colors.colors[10], diacraft_color::Rgba::from_hex("00000B").unwrap());
-    assert_eq!(colors.colors[11], diacraft_color::Rgba::from_hex("00000C").unwrap());
+    assert_eq!(colors.colors[2], rdrawcraft_color::Rgba::from_hex("000003").unwrap());
+    assert_eq!(colors.colors[3], rdrawcraft_color::Rgba::from_hex("000004").unwrap());
+    assert_eq!(colors.colors[10], rdrawcraft_color::Rgba::from_hex("00000B").unwrap());
+    assert_eq!(colors.colors[11], rdrawcraft_color::Rgba::from_hex("00000C").unwrap());
 }
 
 #[test]
@@ -333,7 +333,7 @@ fn a_system_colour_is_its_last_colour_else_one_of_the_two_system_names() {
         "",
     ];
     let theme = read_theme_of(&theme_xml(&scheme(slots), ""));
-    let want = |hex: &str| diacraft_color::Rgba::from_hex(hex);
+    let want = |hex: &str| rdrawcraft_color::Rgba::from_hex(hex);
     assert_eq!(theme.slots[0], want("123456"), "lastClr wins over val");
     assert_eq!(theme.slots[1], want("FFFFFF"), "window is white");
     assert_eq!(theme.slots[2], want("000000"), "windowText is black");
@@ -420,25 +420,25 @@ fn a_themed_cell_with_no_theme_part_reads_and_keeps_its_value_and_formula() {
     assert_eq!(c.formula.text(), Some("THEMEVAL()"));
 }
 
-// ---------------------------------------------------------------------------------------------- the DiaCraft part, the properties
+// ---------------------------------------------------------------------------------------------- the RDrawCraft part, the properties
 
 #[test]
-fn the_diacraft_version_is_the_version_of_the_diacraft_namespace_and_no_other_vocabularys() {
+fn the_rdrawcraft_version_is_the_version_of_the_rdrawcraft_namespace_and_no_other_vocabularys() {
     let data = |attrs: &str| {
         format!(
-            "<SolutionXML Name=\"DiaCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\" xmlns:q=\"urn:other\" {attrs}><dc:Item/></dc:Data></SolutionXML>"
+            "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.rdrawcraft:extension\" xmlns:q=\"urn:other\" {attrs}><dc:Item/></dc:Data></SolutionXML>"
         )
     };
-    let (_, report) = read_ok(&VsdxBuilder::new().solution("DiaCraft", &data(r#"dc:version="7""#)).build());
-    assert_eq!(report.diacraft, Some(diacraft_vsdx::DiacraftPart::Loaded { version: "7".to_owned(), children: 1 }));
-    // `q:version`, in another namespace, is not DiaCraft's version; neither is `version` with no prefix.
+    let (_, report) = read_ok(&VsdxBuilder::new().solution("RDrawCraft", &data(r#"dc:version="7""#)).build());
+    assert_eq!(report.rdrawcraft, Some(rdrawcraft_vsdx::RdrawcraftPart::Loaded { version: "7".to_owned(), children: 1 }));
+    // `q:version`, in another namespace, is not RDrawCraft's version; neither is `version` with no prefix.
     for attrs in [r#"q:version="7""#, r#"version="7""#, ""] {
-        let (_, report) = read_ok(&VsdxBuilder::new().solution("DiaCraft", &data(attrs)).build());
-        assert_eq!(report.diacraft, Some(diacraft_vsdx::DiacraftPart::Unreadable("no version")), "{attrs:?}");
+        let (_, report) = read_ok(&VsdxBuilder::new().solution("RDrawCraft", &data(attrs)).build());
+        assert_eq!(report.rdrawcraft, Some(rdrawcraft_vsdx::RdrawcraftPart::Unreadable("no version")), "{attrs:?}");
     }
     // And the first of two is the one when both are there.
-    let (_, report) = read_ok(&VsdxBuilder::new().solution("DiaCraft", &data(r#"q:version="1" dc:version="2""#)).build());
-    assert_eq!(report.diacraft, Some(diacraft_vsdx::DiacraftPart::Loaded { version: "2".to_owned(), children: 1 }));
+    let (_, report) = read_ok(&VsdxBuilder::new().solution("RDrawCraft", &data(r#"q:version="1" dc:version="2""#)).build());
+    assert_eq!(report.rdrawcraft, Some(rdrawcraft_vsdx::RdrawcraftPart::Loaded { version: "2".to_owned(), children: 1 }));
 }
 
 #[test]
@@ -468,7 +468,7 @@ fn the_colour_table_is_capped_and_an_entry_with_a_number_that_is_not_plain_is_co
     assert_eq!(e.class(), "too_many_colors");
     // `IX="024"` is the number 24 and its text is not given back: the row stays, and the attribute is held under the entry.
     let (doc, report) = read_ok(&VsdxBuilder::new().colors(r##"<ColorEntry IX="024" RGB="#123456"/>"##).build());
-    assert_eq!(doc.color(24), diacraft_color::Rgba::from_hex("123456"));
+    assert_eq!(doc.color(24), rdrawcraft_color::Rgba::from_hex("123456"));
     assert_eq!(report.skipped_counts.len(), 0);
     assert_eq!(crate::held::dump(crate::held::rest(&doc.ext.get().expect("the document's slot").vsdx, "ColorEntry/24")[0]), " IX=\"024\"");
 }
@@ -538,7 +538,7 @@ fn a_report_carries_the_sizes_that_confirm_the_container_caps_and_the_xml_limits
     let (_, report) = read_ok(&bytes);
     let s = &report.stats;
     assert_eq!(s.file_bytes, bytes.len() as u64);
-    let package = diacraft_opc::Package::read(&bytes, &diacraft_opc::Limits::default()).unwrap();
+    let package = rdrawcraft_opc::Package::read(&bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     assert_eq!(s.zip_rows, package.rows());
     assert_eq!(s.parts, package.parts().count());
     assert_eq!(s.max_part_name_bytes, package.parts().map(str::len).max().unwrap());
@@ -695,7 +695,7 @@ fn a_package_with_bytes_after_its_end_record_reads_and_counts_them_under_a_class
 fn a_dot_folder_row_reads_and_is_counted_with_the_directory_items() {
     // Two real files from one source have a folder called `./`.
     let mut pkg = VsdxBuilder::new().page(PageSpec::new(1, "P").shapes(&shape(1, ""))).pkg();
-    pkg = pkg.item(diacraft_testkit::package::ZipItem::stored("./", b""));
+    pkg = pkg.item(rdrawcraft_testkit::package::ZipItem::stored("./", b""));
     let (doc, report) = read_ok(&pkg.build());
     assert_eq!(doc.pages.len(), 1);
     assert_eq!(report.warning_count("opc_directory_item"), 1);

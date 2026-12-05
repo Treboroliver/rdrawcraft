@@ -1,14 +1,14 @@
 //! What the model asks of the package, and what it cannot say (the first step of the model writer; see the [module documentation](super)).
 //!
-//! **What an `.odg` cannot say rides in DiaCraft's own folder and document file** (`ext::items`): the parts of a VSDX file other than its thumbnail (a macro project, an embedded object,
-//! custom XML, any other) and of a newer DiaCraft are entries of that folder, and a document property ODF has no field for (category, company, manager, the base of hyperlinks), the markup of a VSDX
+//! **What an `.odg` cannot say rides in RDrawCraft's own folder and document file** (`ext::items`): the parts of a VSDX file other than its thumbnail (a macro project, an embedded object,
+//! custom XML, any other) and of a newer RDrawCraft are entries of that folder, and a document property ODF has no field for (category, company, manager, the base of hyperlinks), the markup of a VSDX
 //! document that no field reads and the package data of a VSDX file are items of the document file. **The refusals that remain are in words and none leaves anything out**: a part whose name no package of
 //! its format can hold, one past the cap of an entry, and more than a file may carry. **The thumbnail of a VSDX file is no loss**: the `.odg` gets its own, made again from the drawing (design 4.4), and so
 //! is the application version a VSDX file names, which is the producer's bookkeeping as the generator is.
 
 use std::sync::Arc;
 
-use diacraft_doc::{DocProps, Document, Format, MAX_PARTS, Part, PartRole};
+use rdrawcraft_doc::{DocProps, Document, Format, MAX_PARTS, Part, PartRole};
 
 use super::{repeated, reserved};
 use crate::Variant;
@@ -19,7 +19,7 @@ use crate::write::{WriteError, WriteOptions};
 const NO_PAGE: &str = "a drawing with no page that is not a background (a package holds a page to put the drawing's pages by)";
 
 /// The words of a refusal of parts named as the entries the writer makes, or twice.
-pub(crate) const WORDS_PART_NAMES: &str = "a package part named as an entry the writer makes itself (mimetype, content.xml, styles.xml, the manifest or DiaCraft's document file), or two parts of one name";
+pub(crate) const WORDS_PART_NAMES: &str = "a package part named as an entry the writer makes itself (mimetype, content.xml, styles.xml, the manifest or RDrawCraft's document file), or two parts of one name";
 
 /// What the model asks of the package.
 pub(super) struct Plan<'a> {
@@ -51,12 +51,12 @@ impl Plan<'_> {
 }
 
 /// The first page that is not a background, which the package is made for.
-fn first_page(doc: &Document) -> Result<&diacraft_doc::Page, WriteError> {
+fn first_page(doc: &Document) -> Result<&rdrawcraft_doc::Page, WriteError> {
     doc.pages.iter().find(|p| !p.background).map(|p| &**p).ok_or(WriteError::Unsupported(NO_PAGE))
 }
 
 /// The layout of the page: its size in inches, and the way the paper is held when the page says it (`PrintPageOrientation`: 1 portrait, 2 landscape).
-fn layout_of(page: &diacraft_doc::Page, variant: Variant) -> Result<BaseLayout, WriteError> {
+fn layout_of(page: &rdrawcraft_doc::Page, variant: Variant) -> Result<BaseLayout, WriteError> {
     let number = |name: &str| page.sheet.cell(name).and_then(|c| c.value.as_ref()?.number());
     let (Some(width), Some(height)) = (number("PageWidth"), number("PageHeight")) else {
         return Err(WriteError::Unsupported(NO_SIZE));
@@ -83,7 +83,7 @@ pub(super) fn of<'a>(
         return Err(crate::write::structure::too_many(limits));
     }
     // More style sheets than the reader reads are no file: refused before a package is made of them.
-    let most_styles = limits.max_styles.min(diacraft_doc::MAX_STYLES);
+    let most_styles = limits.max_styles.min(rdrawcraft_doc::MAX_STYLES);
     if doc.styles.len() > most_styles {
         return Err(WriteError::Limit { what: "style sheets in the drawing", max: most_styles as u64 });
     }
@@ -96,7 +96,7 @@ pub(super) fn of<'a>(
         .unwrap_or(Variant::Drawing);
     let first = first_page(doc)?;
     let layout = layout_of(first, variant)?;
-    // The properties ODF has no field for (category, company, manager and the base of hyperlinks) ride in DiaCraft's document file, and so does everything the VSDX file held that no ODF markup says
+    // The properties ODF has no field for (category, company, manager and the base of hyperlinks) ride in RDrawCraft's document file, and so does everything the VSDX file held that no ODF markup says
     // The application version is the producer's, as the generator is.
     let _ = carried;
     let mut props = super::meta::odf_props(&doc.props);
@@ -121,7 +121,7 @@ pub(super) fn of<'a>(
     for part in doc.parts.iter() {
         match part.format {
             Format::Odf => {}
-            // The parts of a VSDX package and of a newer `.diacraft` ride in the entries of DiaCraft's own folder, named by the items of its document file (`ext::items`); the thumbnail of a VSDX file is
+            // The parts of a VSDX package and of a newer `.rdrawcraft` ride in the entries of RDrawCraft's own folder, named by the items of its document file (`ext::items`); the thumbnail of a VSDX file is
             // no loss, the `.odg` gets its own, made again from the drawing.
             Format::Vsdx | Format::Native => {
                 let len = part.bytes.len() as u64;

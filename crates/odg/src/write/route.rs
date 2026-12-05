@@ -3,7 +3,7 @@
 //!
 //! **The writer does not route.** It writes the route the model has, as a path, when the model's route differs from the file's (a command of the
 //! engine rerouted the connector, because the connector or a shape it is glued to moved). A save that no such command preceded keeps `svg:d`
-//! as the file has it, whatever the route's marker says: the marker (`User.DiaCraftRoute`) says the engine may route
+//! as the file has it, whatever the route's marker says: the marker (`User.RDrawCraftRoute`) says the engine may route
 //! the connector again, and this crate never does.
 //!
 //! **The form** is LibreOffice's: an absolute `M` at the start in hundredths of a millimetre from the page's top left, then relative
@@ -17,7 +17,7 @@
 //! its end); the points are taken to the page through the map of the group around it. A route of any other row, or of a second `MoveTo`, is
 //! [`Route::Unreadable`], and the writer keeps the file's path and says so.
 
-use diacraft_doc::Sheet;
+use rdrawcraft_doc::Sheet;
 
 use crate::read::Affine;
 use crate::read::geometry::Tokens;
@@ -43,9 +43,9 @@ fn number(sheet: &Sheet, name: &str) -> Option<f64> {
 }
 
 /// The two control points of a cubic `NURBSTo` row's `E` cell, in the form the reader writes (`NURBS(1,3,1,1,x1,y1,0,1,x2,y2,0,1)`).
-pub(crate) fn control_points(row: &diacraft_doc::Row) -> Option<[f64; 4]> {
+pub(crate) fn control_points(row: &rdrawcraft_doc::Row) -> Option<[f64; 4]> {
     let cell = row.cells.get("E")?;
-    let text = cell.formula.text().or_else(|| cell.value.as_ref().map(diacraft_doc::Value::text))?;
+    let text = cell.formula.text().or_else(|| cell.value.as_ref().map(rdrawcraft_doc::Value::text))?;
     let inside = text.trim().strip_prefix("NURBS(")?.strip_suffix(')')?;
     let numbers: Vec<f64> = inside.split(',').map(|n| n.trim().parse::<f64>().ok().filter(|v| v.is_finite())).collect::<Option<_>>()?;
     match numbers.as_slice() {
@@ -123,9 +123,9 @@ const MOST_CONTROLS: usize = 4096;
 /// The control points a quadratic `NURBSTo` row lists in its `E` cell as the engine writes a curved connector's route (`NURBS(k,2,1,1,x,y,k,1,...)`: the control points
 /// between the pen and the row's end, each with its knot and a weight of 1, and the last knot first), or `None` for a row that is not that form: a knot out of the clamped
 /// uniform list (`0, 0, 0, 1, 2, ..., n-2, n-2, n-2` for `n` control points counting the pen and the end), a weight other than 1, or another degree.
-fn quadratic_controls(row: &diacraft_doc::Row) -> Option<Vec<(f64, f64)>> {
+fn quadratic_controls(row: &rdrawcraft_doc::Row) -> Option<Vec<(f64, f64)>> {
     let cell = row.cells.get("E")?;
-    let text = cell.formula.text().or_else(|| cell.value.as_ref().map(diacraft_doc::Value::text))?;
+    let text = cell.formula.text().or_else(|| cell.value.as_ref().map(rdrawcraft_doc::Value::text))?;
     let inside = text.trim().strip_prefix("NURBS(")?.strip_suffix(')')?;
     let numbers: Vec<f64> = inside.split(',').map(|n| n.trim().parse::<f64>().ok().filter(|v| v.is_finite())).collect::<Option<_>>()?;
     let [last, degree, x_type, y_type, rest @ ..] = numbers.as_slice() else { return None };
@@ -505,7 +505,7 @@ pub(crate) fn text(route: &[Seg], height: f64) -> Option<(String, String)> {
 
 #[cfg(test)]
 mod tests {
-    use diacraft_doc::{Cell, CellName, Section, Value};
+    use rdrawcraft_doc::{Cell, CellName, Section, Value};
 
     use super::*;
     use crate::read::geometry;
@@ -525,8 +525,8 @@ mod tests {
     }
 
     /// A row of a route: its type and the numbers of its `X` and `Y` cells, and `extra` cells by name.
-    fn row(kind: &str, x: f64, y: f64, extra: &[(&str, Cell)]) -> std::sync::Arc<diacraft_doc::Row> {
-        let mut row = diacraft_doc::Row { row_type: Some(std::sync::Arc::from(kind)), ..diacraft_doc::Row::default() };
+    fn row(kind: &str, x: f64, y: f64, extra: &[(&str, Cell)]) -> std::sync::Arc<rdrawcraft_doc::Row> {
+        let mut row = rdrawcraft_doc::Row { row_type: Some(std::sync::Arc::from(kind)), ..rdrawcraft_doc::Row::default() };
         for (name, v) in [("X", x), ("Y", y)] {
             row.cells.insert(CellName::new(name), Cell::constant(Value::from_number(v).unwrap_or_else(|| Value::from_text("0"))));
         }
@@ -537,7 +537,7 @@ mod tests {
     }
 
     /// A connector's sheet from (1, 2) to (1, 4), straight up, holding these `Geometry` sections.
-    fn connector(sections: Vec<(Option<u32>, Vec<std::sync::Arc<diacraft_doc::Row>>)>) -> Sheet {
+    fn connector(sections: Vec<(Option<u32>, Vec<std::sync::Arc<rdrawcraft_doc::Row>>)>) -> Sheet {
         let mut sheet = Sheet::default();
         for (name, v) in [("BeginX", 1.0), ("BeginY", 2.0), ("EndX", 1.0), ("EndY", 4.0)] {
             sheet.cells.insert(CellName::new(name), Cell::constant(Value::from_number(v).unwrap_or_else(|| Value::from_text("0"))));
@@ -610,14 +610,14 @@ mod tests {
     fn what_is_not_a_route_the_writer_writes_is_none() {
         let two = || vec![row("MoveTo", 0.0, 0.0, &[]), row("LineTo", 2.0, 0.0, &[])];
         assert!(of(&connector(vec![(Some(0), two())]), &Affine::IDENTITY).is_some());
-        let none = |rows: Vec<std::sync::Arc<diacraft_doc::Row>>| of(&connector(vec![(Some(0), rows)]), &Affine::IDENTITY);
+        let none = |rows: Vec<std::sync::Arc<rdrawcraft_doc::Row>>| of(&connector(vec![(Some(0), rows)]), &Affine::IDENTITY);
         assert!(none(vec![row("MoveTo", 0.0, 0.0, &[])]).is_none(), "a route is two rows at least");
         assert!(none(vec![]).is_none());
         assert!(none(vec![row("LineTo", 0.0, 0.0, &[]), row("LineTo", 1.0, 0.0, &[])]).is_none(), "the first row is a move");
         assert!(none(vec![row("MoveTo", 0.0, 0.0, &[]), row("MoveTo", 1.0, 0.0, &[])]).is_none(), "a move only first");
         assert!(none(vec![row("MoveTo", 0.0, 0.0, &[]), row("ArcTo", 1.0, 0.0, &[])]).is_none(), "a row of another type");
         assert!(none(vec![row("MoveTo", 0.0, 0.0, &[]), row("NURBSTo", 1.0, 0.0, &[])]).is_none(), "a curve with no control points");
-        let mut deleted = diacraft_doc::Row { del: true, ..diacraft_doc::Row::default() };
+        let mut deleted = rdrawcraft_doc::Row { del: true, ..rdrawcraft_doc::Row::default() };
         deleted.row_type = Some(std::sync::Arc::from("LineTo"));
         assert!(none(vec![row("MoveTo", 0.0, 0.0, &[]), std::sync::Arc::new(deleted)]).is_none(), "a row deleted here");
         let mut no_x = (*row("LineTo", 1.0, 0.0, &[])).clone();
@@ -659,7 +659,7 @@ mod tests {
         ] {
             assert_eq!(points(nurbs(wrong)), None, "{wrong}");
         }
-        assert_eq!(control_points(&diacraft_doc::Row::default()), None, "no E cell");
+        assert_eq!(control_points(&rdrawcraft_doc::Row::default()), None, "no E cell");
     }
 
     #[test]
@@ -700,7 +700,7 @@ mod tests {
     }
 
     /// The corners of the `Geometry` section 0 rows of the test connector (from (1, 2) to (1, 4): its (u, v) is the page's (1 - v, 2 + u)), and the steps it took.
-    fn corners_of(rows: Vec<std::sync::Arc<diacraft_doc::Row>>) -> (Option<Vec<(f64, f64)>>, u64) {
+    fn corners_of(rows: Vec<std::sync::Arc<rdrawcraft_doc::Row>>) -> (Option<Vec<(f64, f64)>>, u64) {
         let mut steps = 0;
         let found = corners(&connector(vec![(Some(0), rows)]), &Affine::IDENTITY, &mut steps);
         (found, steps)
@@ -791,7 +791,7 @@ mod tests {
     fn a_route_that_is_not_lines_has_no_corners() {
         let two = || vec![row("MoveTo", 0.0, 0.0, &[]), row("LineTo", 2.0, 0.0, &[])];
         assert!(corners_of(two()).0.is_some());
-        let none = |rows: Vec<std::sync::Arc<diacraft_doc::Row>>| corners_of(rows).0;
+        let none = |rows: Vec<std::sync::Arc<rdrawcraft_doc::Row>>| corners_of(rows).0;
         assert!(none(vec![row("MoveTo", 0.0, 0.0, &[]), row("NURBSTo", 2.0, 0.0, &[("E", nurbs(CUBIC))])]).is_none(), "a curve");
         assert!(none(vec![row("LineTo", 0.0, 0.0, &[]), row("LineTo", 2.0, 0.0, &[])]).is_none(), "the first row is a move");
         assert!(
@@ -1372,7 +1372,7 @@ mod tests {
     }
 
     /// The cost of a shift against the reader's own pass over the same path (`shifted` was about five times the reader, with two allocations for each
-    /// number that moved). A timing, so it is no part of the suite: run by hand (`cargo test -p diacraft-odg --release -- --ignored --nocapture the_shift_costs`) and read.
+    /// number that moved). A timing, so it is no part of the suite: run by hand (`cargo test -p rdrawcraft-odg --release -- --ignored --nocapture the_shift_costs`) and read.
     #[test]
     #[ignore = "a timing, read by hand"]
     fn the_shift_costs_about_what_the_reader_does() {

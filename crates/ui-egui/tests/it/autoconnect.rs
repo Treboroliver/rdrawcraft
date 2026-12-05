@@ -7,9 +7,9 @@
 
 use std::time::Duration;
 
-use diacraft_ui_egui::edit::Tool;
-use diacraft_ui_egui::edit::autoconnect::{ARROWS_DELAY, FLYOUT_DELAY, FLYOUT_GRACE, MAX_FLYOUT};
-use diacraft_ui_egui::theme::Tokens;
+use rdrawcraft_ui_egui::edit::Tool;
+use rdrawcraft_ui_egui::edit::autoconnect::{ARROWS_DELAY, FLYOUT_DELAY, FLYOUT_GRACE, MAX_FLYOUT};
+use rdrawcraft_ui_egui::theme::Tokens;
 use egui::{Color32, Key, Modifiers, Pos2, Rect, vec2};
 use egui_kittest::kittest::{NodeT, Queryable};
 use serde_json::json;
@@ -388,9 +388,9 @@ fn the_pointer_on_a_tile_previews_the_shape_on_the_page_where_the_engine_would_p
     let master = stencils[0].masters.iter().find(|m| m.name == names[1]).unwrap().clone();
     let page = page_id(&w);
     let doc = w.state().session().document().unwrap();
-    let k = diacraft_engine::draw::units_per_inch(doc, page);
+    let k = rdrawcraft_engine::draw::units_per_inch(doc, page);
     let centre =
-        diacraft_engine::draw::autoconnect_centre(doc, page, a, diacraft_engine::draw::route::Dir::Right, (master.width, master.height)).unwrap();
+        rdrawcraft_engine::draw::autoconnect_centre(doc, page, a, rdrawcraft_engine::draw::route::Dir::Right, (master.width, master.height)).unwrap();
     assert!((ghost.0 - centre.0 / k).abs() < 1e-6 && (ghost.1 - centre.1 / k).abs() < 1e-6, "{ghost:?} for {centre:?}");
     // The preview leaves with the pointer.
     glide(&mut w, tile.center(), tile.center() + vec2(0.0, 300.0));
@@ -624,17 +624,17 @@ fn a_shape_with_no_connection_point_gets_arrows_like_any_other() {
     // The boxes of this file have no `Connection` section: the engine glues a connector to the whole of such a shape, so a click on an arrow is not refused.
     let dir = crate::support::TempDir::new("auto-no-points");
     let path = crate::fixture::write(dir.path(), "plain.vsdx", &crate::fixture::crowded_vsdx(50));
-    let mut session = diacraft_engine::Session::new();
+    let mut session = rdrawcraft_engine::Session::new();
     session.execute("file.open", &json!({"path": path.to_str().unwrap()})).unwrap();
     let mut w = crate::support::fast_window(
-        diacraft_ui_egui::DiacraftApp::new(session, None).with_inline_pictures(diacraft_ui_egui::render_worker::bundled_drawer()),
+        rdrawcraft_ui_egui::RdrawcraftApp::new(session, None).with_inline_pictures(rdrawcraft_ui_egui::render_worker::bundled_drawer()),
         [1280.0, 900.0],
     );
     w.rest();
     run_command(&mut w, "view.fitPage", json!({}));
     let page = page_id(&w);
     let doc = w.state().session().document().unwrap();
-    assert!(diacraft_engine::draw::connection_points(doc, page, 1).is_empty(), "the fixture's boxes have no connection point");
+    assert!(rdrawcraft_engine::draw::connection_points(doc, page, 1).is_empty(), "the fixture's boxes have no connection point");
     // Shape 1 is the square at (0.2, 0.2).
     let on = at(&w, 0.24, 0.24);
     show_arrows(&mut w, on);
@@ -647,10 +647,10 @@ fn plain_boxes_window(dir: &crate::support::TempDir) -> Window {
         [crate::fixture::boxed(1, 2.0, 4.0, 2.0, 1.0), crate::fixture::boxed(2, 6.0, 4.0, 2.0, 1.0), crate::fixture::boxed(3, 6.0, 7.0, 2.0, 1.0)]
             .concat();
     let path = crate::fixture::write(dir.path(), "plain-boxes.vsdx", &crate::fixture::page_with(&shapes));
-    let mut session = diacraft_engine::Session::new();
+    let mut session = rdrawcraft_engine::Session::new();
     session.execute("file.open", &json!({"path": path.to_str().unwrap()})).unwrap();
     let mut w = crate::support::fast_window(
-        diacraft_ui_egui::DiacraftApp::new(session, None).with_inline_pictures(diacraft_ui_egui::render_worker::bundled_drawer()),
+        rdrawcraft_ui_egui::RdrawcraftApp::new(session, None).with_inline_pictures(rdrawcraft_ui_egui::render_worker::bundled_drawer()),
         [1280.0, 900.0],
     );
     w.rest();
@@ -716,10 +716,10 @@ fn the_arrows_survive_the_least_and_the_most_zoom() {
 fn resting_on_a_shape_of_a_crowded_page_looks_its_points_up_once_and_a_frame_that_changes_nothing_looks_up_nothing() {
     let dir = crate::support::TempDir::new("auto-crowded");
     let path = crate::fixture::write(dir.path(), "crowded.vsdx", &crate::fixture::crowded_vsdx(5_000));
-    let mut session = diacraft_engine::Session::new();
+    let mut session = rdrawcraft_engine::Session::new();
     session.execute("file.open", &json!({"path": path.to_str().unwrap()})).unwrap();
     let mut w = crate::support::fast_window(
-        diacraft_ui_egui::DiacraftApp::new(session, None).with_inline_pictures(diacraft_ui_egui::render_worker::bundled_drawer()),
+        rdrawcraft_ui_egui::RdrawcraftApp::new(session, None).with_inline_pictures(rdrawcraft_ui_egui::render_worker::bundled_drawer()),
         [1280.0, 900.0],
     );
     w.rest();
@@ -727,18 +727,18 @@ fn resting_on_a_shape_of_a_crowded_page_looks_its_points_up_once_and_a_frame_tha
     // Shape 4054 is the 0.08 inch square with its lower left at (5.5, 4.2).
     let on = at(&w, 5.54, 4.24);
     rest_at(&mut w, on);
-    diacraft_ui_egui::work::reset();
-    diacraft_doc::work::reset();
+    rdrawcraft_ui_egui::work::reset();
+    rdrawcraft_doc::work::reset();
     w.advance(ARROWS_DELAY);
     w.step();
     // Whether the arrows are up depends on the fixture's boxes having a connection point, which this test does not ask: what it counts is the looking up.
-    let first = diacraft_doc::work::finds_visited();
+    let first = rdrawcraft_doc::work::finds_visited();
     assert!(first <= 5_000 + 64, "one walk of the page for the shape's points, no more: {first}");
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     for _ in 0..10 {
         w.step();
     }
-    assert_eq!(diacraft_doc::work::finds_visited(), 0, "ten frames of the same shape look nothing up");
+    assert_eq!(rdrawcraft_doc::work::finds_visited(), 0, "ten frames of the same shape look nothing up");
 }
 
 #[test]

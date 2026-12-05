@@ -1,6 +1,6 @@
 //! Snap & Glue and guides: `snap.settings`, `snap.set`, `snap.at`, and `guide.add`, `guide.move`, `guide.delete`, `guide.list`.
 //!
-//! The settings are the document's (`diacraft_engine::snap::settings`: the words of `DocumentSettings`), and `snap.set` changes them and **is no undo step** (the
+//! The settings are the document's (`rdrawcraft_engine::snap::settings`: the words of `DocumentSettings`), and `snap.set` changes them and **is no undo step** (the
 //! Which extends the owner's of 2026-11-22, "Unsaved, not undo"): the drawing is unsaved, so a save keeps them, and Ctrl+Z goes on undoing the drawing's
 //! edits and leaves them as they are set ([`Session::edit_snap_setting`]). A guide is a page shape (`snap::guides`), and its commands are undo steps. Lengths are paper inches, as
 //! the other editing commands have them.
@@ -118,7 +118,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
 const MAX_WORD_SHOWN: usize = 64;
 
 /// The settings as JSON, and the words they are held in.
-fn settings_json(s: &SnapSettings, words: &diacraft_doc::SnapWords) -> Value {
+fn settings_json(s: &SnapSettings, words: &rdrawcraft_doc::SnapWords) -> Value {
     // A word is whatever a file holds, up to a megabyte: it is escaped and cut as other text from a file is (`shown`), so that a hostile one costs little to read.
     let word = |w: &Option<std::sync::Arc<str>>| w.as_deref().map_or(Value::Null, |t| json!(crate::shown(t, MAX_WORD_SHOWN)));
     let mut out = serde_json::Map::new();
@@ -138,7 +138,7 @@ fn settings_json(s: &SnapSettings, words: &diacraft_doc::SnapWords) -> Value {
 /// → the document's Snap & Glue settings, each option a boolean, the six snap strengths (`strength_ruler`, `strength_grid`, `strength_guides`, `strength_points`,
 /// `strength_geometry` and `strength_extensions`: whole screen pixels from 0 to 999), and `words`: the text of `SnapSettings`, `GlueSettings`, `SnapExtensions` and
 /// `DynamicGridEnabled` as the document holds them (`null` for one it lacks). The options are the flags of those words; only the
-/// two switches, `snap` and `glue`, and the strengths are DiaCraft's own, kept in its part of the file.
+/// two switches, `snap` and `glue`, and the strengths are RDrawCraft's own, kept in its part of the file.
 fn settings(s: &mut Session, _: &Value) -> Result<Value> {
     let doc = s.document().ok_or_else(|| failed("snap.settings", "no document open"))?;
     Ok(settings_json(&SnapSettings::of(doc), &doc.snap_words()))
@@ -194,7 +194,7 @@ fn set(s: &mut Session, p: &Value) -> Result<Value> {
         if changed && !now.apply(doc) {
             return Err(failed(
                 ID,
-                "a word of the file's DocumentSettings is text that is not a whole number or a boolean, or the file's DiaCraft data is of a version this build does not change, so these options cannot be changed here",
+                "a word of the file's DocumentSettings is text that is not a whole number or a boolean, or the file's RDrawCraft data is of a version this build does not change, so these options cannot be changed here",
             ));
         }
         Ok((settings_json(&now, &doc.snap_words()), changed))

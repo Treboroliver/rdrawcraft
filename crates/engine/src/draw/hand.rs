@@ -20,7 +20,7 @@
 //! [`reset_connectors`] is Reset Connector: `ConFixedCode` goes back to 0 (locally written, so that a master's 3 is overridden) and the
 //! connector is routed again by its style now, whether or not it had been edited.
 
-use diacraft_doc::{CellAddr, CellEdit, Document, SheetRef, Value};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, SheetRef, Value};
 
 use super::connectors::{Routed, inherited_rows, write_route};
 use super::read::{Pose, Reader};
@@ -50,7 +50,7 @@ const EPS: f64 = 1.0e-9;
 /// dropped (so the two sides of a line jump are one leg). `None` for a connector whose rows are not `MoveTo`, `LineTo`, `ArcTo` and `PolylineTo`
 /// (a curve, an ellipse) or are fewer than two points.
 pub(crate) fn base_route(reader: &Reader<'_>, sheet: &SheetRef, pose: &Pose) -> Option<Vec<P>> {
-    let rows = reader.resolver().effective_rows(sheet, &diacraft_doc::SectionKey::new("Geometry", Some(0)))?;
+    let rows = reader.resolver().effective_rows(sheet, &rdrawcraft_doc::SectionKey::new("Geometry", Some(0)))?;
     if rows.len() > MAX_ROWS {
         return None;
     }
@@ -61,7 +61,7 @@ pub(crate) fn base_route(reader: &Reader<'_>, sheet: &SheetRef, pose: &Pose) -> 
 /// merged: `Err` with the count when it has more, and then no row is merged or read (the crossing test of a fixed route, is asked of
 /// every connector an edit moves, and a file's route of thousands of rows must not cost thousands each time).
 pub(crate) fn base_route_within(reader: &Reader<'_>, sheet: &SheetRef, pose: &Pose, max_rows: usize) -> Result<Option<Vec<P>>, usize> {
-    match reader.resolver().effective_rows_within(sheet, &diacraft_doc::SectionKey::new("Geometry", Some(0)), max_rows.min(MAX_ROWS)) {
+    match reader.resolver().effective_rows_within(sheet, &rdrawcraft_doc::SectionKey::new("Geometry", Some(0)), max_rows.min(MAX_ROWS)) {
         None => Ok(None),
         Some(Err(rows)) => Err(rows),
         Some(Ok(rows)) => Ok(route_of_rows(reader, sheet, &rows, pose)),
@@ -70,9 +70,9 @@ pub(crate) fn base_route_within(reader: &Reader<'_>, sheet: &SheetRef, pose: &Po
 
 /// The points of a route's rows, as [`base_route`] gives them, from the first [`MAX_ROWS`] (its callers have refused more). A row's `X` and `Y` that hold a formula and no saved value are
 /// what the formula works out to, as the picture draws them: a route a file leaves the values out of is a route, and not a connector with no path to edit.
-pub(crate) fn route_of_rows<'a>(reader: &Reader<'a>, sheet: &SheetRef, rows: &[diacraft_doc::EffectiveRow<'a>], pose: &Pose) -> Option<Vec<P>> {
+pub(crate) fn route_of_rows<'a>(reader: &Reader<'a>, sheet: &SheetRef, rows: &[rdrawcraft_doc::EffectiveRow<'a>], pose: &Pose) -> Option<Vec<P>> {
     let mut points: Vec<P> = Vec::with_capacity(rows.len().min(MAX_ROWS));
-    let section = diacraft_doc::SectionKey::new("Geometry", Some(0));
+    let section = rdrawcraft_doc::SectionKey::new("Geometry", Some(0));
     for (i, effective) in rows.iter().take(MAX_ROWS).enumerate() {
         let row = reader.worked().row(sheet, &section, effective);
         // A `MoveTo` after the first row is the gap of a line jump: a point on the leg, which the collinear points dropped below take away.
@@ -204,7 +204,7 @@ pub(crate) struct Followed {
 /// * an end leg that was **slanted** keeps its corner where it is: only the end moves.
 ///
 /// `None` for fewer than two points, a number that is not one, and a route of more than [`MAX_HAND_POINTS`] points, which is not followed (its rows stay in the connector's frame:
-/// the test of a fold is quadratic in the points, and no route a person or DiaCraft draws has so many).
+/// the test of a fold is quadratic in the points, and no route a person or RDrawCraft draws has so many).
 pub(crate) fn follow_ends(old: &[P], begin: P, end: P) -> Option<Followed> {
     let (&first, &last) = (old.first()?, old.last()?);
     let finite = |p: &P| p.0.is_finite() && p.1.is_finite();

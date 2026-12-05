@@ -3,7 +3,7 @@
 //! (`stencil/catalogue_tests.rs`) and the five per-stencil checks (`tests/it/stencils2_uml_sequence.rs`) run on every master beside these.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use diacraft_doc::{CellAddr, Document, FormulaSlot, Owner, Resolver, SectionKey, SheetRef, TextPart};
+use rdrawcraft_doc::{CellAddr, Document, FormulaSlot, Owner, Resolver, SectionKey, SheetRef, TextPart};
 use serde_json::{Value, json};
 
 use crate::stencil::{MasterSpec, Role, builtin_stencil, find_master, stencils};

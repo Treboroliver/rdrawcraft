@@ -6,11 +6,11 @@
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_doc::{Document, Owner, RowKey, SectionKey, TextPart};
-use diacraft_engine::Session;
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, cell, cell_f, cell_u, shape_with};
-use diacraft_testkit::theme::ThemeXml;
+use rdrawcraft_doc::{Document, Owner, RowKey, SectionKey, TextPart};
+use rdrawcraft_engine::Session;
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, cell, cell_f, cell_u, shape_with};
+use rdrawcraft_testkit::theme::ThemeXml;
 use serde_json::json;
 
 use crate::format::{close, count, fv, local, number, px, render};
@@ -105,7 +105,7 @@ struct Dir(std::path::PathBuf);
 impl Dir {
     fn new() -> Dir {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let dir = std::env::temp_dir().join(format!("diacraft-engine-format-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-engine-format-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&dir).unwrap();
         Dir(dir)
     }
@@ -355,12 +355,12 @@ fn the_formatting_of_a_blank_page_shape_and_of_a_missing_one() {
     assert!(s.execute("shape.formatting", &json!({"ids": [99]})).is_err());
 }
 
-/// Writes formatted drawings to the folder in `DIACRAFT_FORMAT_DIR`, for opening them in another reader (`soffice --headless --convert-to pdf`).
+/// Writes formatted drawings to the folder in `RDRAWCRAFT_FORMAT_DIR`, for opening them in another reader (`soffice --headless --convert-to pdf`).
 /// Not a test unless asked for.
 #[test]
-#[ignore = "writes formatted drawings to the folder in DIACRAFT_FORMAT_DIR, for another reader to convert"]
+#[ignore = "writes formatted drawings to the folder in RDRAWCRAFT_FORMAT_DIR, for another reader to convert"]
 fn write_formatted_drawings() {
-    let dir = std::path::PathBuf::from(std::env::var("DIACRAFT_FORMAT_DIR").expect("DIACRAFT_FORMAT_DIR names the folder to write to"));
+    let dir = std::path::PathBuf::from(std::env::var("RDRAWCRAFT_FORMAT_DIR").expect("RDRAWCRAFT_FORMAT_DIR names the folder to write to"));
     std::fs::create_dir_all(&dir).unwrap();
     let scratch = Dir::new();
     // The themed box and the label, formatted and saved.
@@ -407,7 +407,7 @@ fn write_formatted_drawings() {
 
 // ---- the size of an arrowhead survives a save in each format --------------------------------------------------
 
-/// A connector given an arrowhead of each end and a size for each, saved as `.diacraft`, `.vsdx` and `.odg` and opened again: the sizes are the ones written (the cells are the
+/// A connector given an arrowhead of each end and a size for each, saved as `.rdrawcraft`, `.vsdx` and `.odg` and opened again: the sizes are the ones written (the cells are the
 /// file's own, `BeginArrowSize` and `EndArrowSize`).
 #[test]
 fn the_size_of_an_arrowhead_is_kept_by_a_save_and_a_read_in_each_format() {
@@ -417,7 +417,7 @@ fn the_size_of_an_arrowhead_is_kept_by_a_save_and_a_read_in_each_format() {
     let b = crate::edit::drop_shape(&mut s, "rectangle", 6.0, 5.0);
     let c = crate::edit::id_of(&run(&mut s, "connector.add", json!({"from": {"id": a}, "to": {"id": b}})));
     run(&mut s, "shape.format", json!({"ids": [c], "begin_arrow": 4, "end_arrow": 13, "begin_arrow_size": 4, "end_arrow_size": 3}));
-    for name in ["sizes.diacraft", "sizes.vsdx", "sizes.odg"] {
+    for name in ["sizes.rdrawcraft", "sizes.vsdx", "sizes.odg"] {
         let path = dir.path(name);
         run(&mut s, "file.save_as", json!({"path": path}));
         let mut again = Session::new();

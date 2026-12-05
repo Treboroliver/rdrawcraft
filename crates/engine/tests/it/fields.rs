@@ -5,9 +5,9 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, Document, Owner, Row, RowKey, Section, SectionKey, Shape, Value};
-use diacraft_engine::Session;
-use diacraft_engine::draw::text_view;
+use rdrawcraft_doc::{Cell, Document, Owner, Row, RowKey, Section, SectionKey, Shape, Value};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::text_view;
 use serde_json::{Value as Json, json};
 
 use crate::edit::{doc, drop_shape};
@@ -20,7 +20,7 @@ const NEW_YEAR: i64 = 1_767_225_600;
 fn refused(s: &mut Session, command: &str, params: Json) -> String {
     let e = s.execute(command, &params).expect_err("the call is refused");
     match &e {
-        diacraft_engine::EngineError::BadParams { msg, .. } | diacraft_engine::EngineError::Failed { msg, .. } => msg.clone(),
+        rdrawcraft_engine::EngineError::BadParams { msg, .. } | rdrawcraft_engine::EngineError::Failed { msg, .. } => msg.clone(),
         other => panic!("expected a refusal in words, got {other:?}"),
     }
 }
@@ -51,8 +51,8 @@ fn shown(s: &Session, id: u32) -> String {
             t.parts
                 .iter()
                 .map(|p| match p {
-                    diacraft_doc::TextPart::Chars(c) => c.to_string(),
-                    diacraft_doc::TextPart::Fld { text, .. } => text.to_string(),
+                    rdrawcraft_doc::TextPart::Chars(c) => c.to_string(),
+                    rdrawcraft_doc::TextPart::Fld { text, .. } => text.to_string(),
                     _ => String::new(),
                 })
                 .collect()
@@ -315,7 +315,7 @@ fn what_the_dialog_may_ask_is_checked_in_words() {
     ] {
         let e = s.execute("text.insert_field", &params).expect_err("refused");
         let words = match &e {
-            diacraft_engine::EngineError::BadParams { msg, .. } | diacraft_engine::EngineError::Failed { msg, .. } => msg.clone(),
+            rdrawcraft_engine::EngineError::BadParams { msg, .. } | rdrawcraft_engine::EngineError::Failed { msg, .. } => msg.clone(),
             other => panic!("{params}: {other:?}"),
         };
         assert!(words.contains(words_have), "{params}: {words}");
@@ -330,15 +330,15 @@ fn a_shape_holds_at_most_a_thousand_fields() {
     let id = labelled(&mut s, "x");
     // 1,024 fields are put in the model itself (a command makes one at a time, and each is a step of the history).
     edit_shape(&mut s, id, |shape| {
-        let mut parts = vec![diacraft_doc::TextPart::Chars(Arc::from("x"))];
+        let mut parts = vec![rdrawcraft_doc::TextPart::Chars(Arc::from("x"))];
         let mut section = Section::new("Field", None);
         for n in 0..1_024u32 {
-            parts.push(diacraft_doc::TextPart::Fld { ix: n, text: Arc::from("1") });
+            parts.push(rdrawcraft_doc::TextPart::Fld { ix: n, text: Arc::from("1") });
             let mut row = Row { ix: Some(n), ..Row::default() };
             row.cells.insert("Value".into(), Cell::with_formula("1", Some(Value::from_text("1"))));
             section.rows.push(Arc::new(row));
         }
-        shape.text = Some(Arc::new(diacraft_doc::Text { parts, ..Default::default() }));
+        shape.text = Some(Arc::new(rdrawcraft_doc::Text { parts, ..Default::default() }));
         Arc::make_mut(&mut shape.sheet).sections.push(Arc::new(section));
     });
     let words = refused(&mut s, "text.insert_field", json!({"id": id, "category": "custom", "formula": "2"}));
@@ -475,11 +475,11 @@ fn text_insert_is_refused_in_words_and_changes_nothing() {
 /// given (none when it is empty).
 fn field_shape(id: u32, count: u32, stale: &str, rows: Option<(&str, &str)>) -> Shape {
     let shown: Arc<str> = Arc::from(stale);
-    let mut parts = vec![diacraft_doc::TextPart::Chars(Arc::from("x"))];
-    let mut sheet = diacraft_doc::Sheet::default();
+    let mut parts = vec![rdrawcraft_doc::TextPart::Chars(Arc::from("x"))];
+    let mut sheet = rdrawcraft_doc::Sheet::default();
     let mut section = Section::new("Field", None);
     for n in 0..count {
-        parts.push(diacraft_doc::TextPart::Fld { ix: n, text: Arc::clone(&shown) });
+        parts.push(rdrawcraft_doc::TextPart::Fld { ix: n, text: Arc::clone(&shown) });
         if let Some((formula, picture)) = rows {
             let mut row = Row { ix: Some(n), ..Row::default() };
             row.cells.insert("Value".into(), Cell::with_formula(formula, Some(Value::from_text("1"))));
@@ -492,7 +492,7 @@ fn field_shape(id: u32, count: u32, stale: &str, rows: Option<(&str, &str)>) -> 
     if rows.is_some() {
         sheet.sections.push(Arc::new(section));
     }
-    Shape { sheet: Arc::new(sheet), text: Some(Arc::new(diacraft_doc::Text { parts, ..Default::default() })), ..Shape::new(id) }
+    Shape { sheet: Arc::new(sheet), text: Some(Arc::new(rdrawcraft_doc::Text { parts, ..Default::default() })), ..Shape::new(id) }
 }
 
 fn put_shapes(s: &mut Session, shapes: Vec<Shape>) {
@@ -508,7 +508,7 @@ fn put_shapes(s: &mut Session, shapes: Vec<Shape>) {
 
 /// The work the model and the calculation did since the counts were last reset, as (sections looked at, rows merged, tables of rows built, steps of the evaluator).
 fn work_done() -> (u64, u64, u64, u64) {
-    (diacraft_doc::work::sections_examined(), diacraft_doc::work::rows_merged(), diacraft_doc::work::row_tables_built(), diacraft_calc::work::steps())
+    (rdrawcraft_doc::work::sections_examined(), rdrawcraft_doc::work::rows_merged(), rdrawcraft_doc::work::row_tables_built(), rdrawcraft_calc::work::steps())
 }
 
 #[test]
@@ -518,8 +518,8 @@ fn one_shape_of_a_hundred_thousand_date_fields_is_skipped_and_counted_and_costs_
     let mut twin = field_shape(6, 100_000, "0", Some(("NOW()", "yyyy")));
     twin.text = None;
     put_shapes(&mut s, vec![field_shape(5, 100_000, "0", Some(("NOW()", "yyyy"))), twin]);
-    diacraft_doc::work::reset();
-    diacraft_calc::work::reset();
+    rdrawcraft_doc::work::reset();
+    rdrawcraft_calc::work::reset();
     let done = run(&mut s, "text.update_fields", json!({"id": 5}));
     assert_eq!((done["updated"].clone(), done["examined"].clone(), done["skipped"].clone()), (json!(0), json!(0), json!(100_000)), "{done}");
     let (sections, merged, tables, steps) = work_done();
@@ -529,12 +529,12 @@ fn one_shape_of_a_hundred_thousand_date_fields_is_skipped_and_counted_and_costs_
         (sections, merged, tables, steps)
     );
     // An edit that changes the shape works none of them out either: it costs what it costs the twin, to within a few thousand.
-    diacraft_doc::work::reset();
-    diacraft_calc::work::reset();
+    rdrawcraft_doc::work::reset();
+    rdrawcraft_calc::work::reset();
     run(&mut s, "shape.move", json!({"ids": [6], "dx": 1.0, "dy": 0.0}));
     let twin_work = work_done();
-    diacraft_doc::work::reset();
-    diacraft_calc::work::reset();
+    rdrawcraft_doc::work::reset();
+    rdrawcraft_calc::work::reset();
     run(&mut s, "shape.move", json!({"ids": [5], "dx": 1.0, "dy": 0.0}));
     let work = work_done();
     assert!(
@@ -548,15 +548,15 @@ fn one_shape_of_a_hundred_thousand_date_fields_is_skipped_and_counted_and_costs_
 fn ten_thousand_shapes_of_a_hundred_fields_are_refused_in_words_by_an_update_and_a_page_edit_works_a_bounded_share_out() {
     let mut s = blank_session();
     put_shapes(&mut s, (0..10_000u32).map(|n| field_shape(100 + n, 100, "0", None)).collect());
-    diacraft_doc::work::reset();
-    diacraft_calc::work::reset();
+    rdrawcraft_doc::work::reset();
+    rdrawcraft_calc::work::reset();
     let words = refused(&mut s, "text.update_fields", json!({}));
     assert!(words.contains("100000") && words.contains("fields"), "{words}");
     let (sections, merged, tables, steps) = work_done();
     assert!(sections + merged + tables + steps < 10_000, "the refusal is made from the count: {:?}", (sections, merged, tables, steps));
     // A page edit works out the fields of the first shapes only, within the cap an edit has, and leaves the rest as they were.
-    diacraft_doc::work::reset();
-    diacraft_calc::work::reset();
+    rdrawcraft_doc::work::reset();
+    rdrawcraft_calc::work::reset();
     run(&mut s, "page.rename", json!({"id": 1, "name": "Renamed"}));
     let (sections, merged, _, steps) = work_done();
     assert!(sections + merged < 200_000 && steps < 1_000_000, "{:?}", (sections, merged, steps));
@@ -567,8 +567,8 @@ fn ten_thousand_shapes_of_a_hundred_fields_are_refused_in_words_by_an_update_and
 fn a_thousand_shapes_of_a_hundred_fields_are_all_worked_out_in_work_that_follows_their_number() {
     let mut s = blank_session();
     put_shapes(&mut s, (0..1_000u32).map(|n| field_shape(100 + n, 100, "0", Some(("1", "")))).collect());
-    diacraft_doc::work::reset();
-    diacraft_calc::work::reset();
+    rdrawcraft_doc::work::reset();
+    rdrawcraft_calc::work::reset();
     let done = run(&mut s, "text.update_fields", json!({}));
     assert_eq!((done["updated"].clone(), done["examined"].clone(), done["skipped"].clone()), (json!(100_000), json!(100_000), json!(0)), "{done}");
     let (sections, merged, tables, steps) = work_done();

@@ -1,8 +1,8 @@
-//! A master body in DiaCraft's document file, and the sheets of the file's entries: written and read by the whole-model codec (`diacraft_sheetxml::model`; the
+//! A master body in RDrawCraft's document file, and the sheets of the file's entries: written and read by the whole-model codec (`rdrawcraft_sheetxml::model`; the
 //! native-format design's 2.1). The shape layer this module held (a master, its shapes with their sheets, text, shape data, foreign data, children and kept
 //! data) is the codec's now, and so are the sheets of the entries (`docsheet`, `page`, `group`, `style`): one codec, one set of tests.
 //!
-//! **What an element is.** A `master` of the file is the codec's own master element (`encode_master`): it declares DiaCraft's namespace itself, as a part of a `.diacraft`
+//! **What an element is.** A `master` of the file is the codec's own master element (`encode_master`): it declares RDrawCraft's namespace itself, as a part of a `.rdrawcraft`
 //! does, holds its shapes directly (a group's members directly in the group, no `shapes` wrapper), and writes a kept element as data (an `el` element holding its name,
 //! never literal XML), so that nothing a master or a shape holds is left out: the slots an `.odg` and a newer build fill come back too. A `sheet` of an entry is the codec's
 //! sheet element (`encode_sheet`). The elements of the file's own (`words`, `page`, `colors`, ...) are elements of the same namespace, as they were.
@@ -20,14 +20,14 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{Master, Sheet};
-use diacraft_sheetxml::Scope;
-use diacraft_sheetxml::model::cost::TREE_ITEM_BYTES;
-use diacraft_sheetxml::model::{
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{Master, Sheet};
+use rdrawcraft_sheetxml::Scope;
+use rdrawcraft_sheetxml::model::cost::TREE_ITEM_BYTES;
+use rdrawcraft_sheetxml::model::{
     BlobId, BlobSink, BlobSource, Budget, CodecError, DecodeNote, MemBlobs, decode_master, decode_sheet, encode_master, encode_sheet,
 };
-use diacraft_sheetxml::passthrough::canonical_u32;
+use rdrawcraft_sheetxml::passthrough::canonical_u32;
 
 use crate::error::{LimitKind, OdgError};
 use crate::figures::Figures;
@@ -35,7 +35,7 @@ use crate::read::{ITEM_BYTES, Reader};
 use crate::write::WriteError;
 
 /// The prefix the document file's elements are written under.
-pub(crate) const P: &str = "diacraft";
+pub(crate) const P: &str = "rdrawcraft";
 
 // ------------------------------------------------------------------------------------------------------------------ base64
 
@@ -176,13 +176,13 @@ pub(crate) fn tree_bytes(figures: &Figures, masters: u64) -> u64 {
 
 // ------------------------------------------------------------------------------------------------------------------ reading
 
-/// The vocabulary of the document file: elements of DiaCraft's namespace.
+/// The vocabulary of the document file: elements of RDrawCraft's namespace.
 #[derive(Clone, Copy, Debug, Default)]
 pub(crate) struct Ours;
 
-impl diacraft_sheetxml::Vocabulary for Ours {
+impl rdrawcraft_sheetxml::Vocabulary for Ours {
     fn reads(self, uri: Option<&str>) -> bool {
-        uri.is_some_and(diacraft_doc::is_diacraft_urn)
+        uri.is_some_and(rdrawcraft_doc::is_rdrawcraft_urn)
     }
 }
 
@@ -290,7 +290,7 @@ fn decode_in<T>(
     kind: &'static str,
     run: impl FnOnce(&mut Budget, &mut Vec<DecodeNote>) -> Result<T, CodecError>,
 ) -> Result<Option<T>, OdgError> {
-    decode_in_at(r, &format!("a {kind} in DiaCraft's document file"), run)
+    decode_in_at(r, &format!("a {kind} in RDrawCraft's document file"), run)
 }
 
 /// [`decode_in`] for a fragment that is not an element of the document file (a shape's data on its own style): `what` says what it is, in the words of the note.
@@ -310,7 +310,7 @@ pub(crate) fn decode_in_at<T>(
         Err(e) => {
             spent?;
             let why = refusal(r, e)?;
-            r.warn("diacraft_file_unreadable", || format!("{what} is damaged ({why}), and is left out"));
+            r.warn("rdrawcraft_file_unreadable", || format!("{what} is damaged ({why}), and is left out"));
             return Ok(None);
         }
     };
@@ -318,10 +318,10 @@ pub(crate) fn decode_in_at<T>(
     for note in notes {
         match note {
             DecodeNote::PictureLost { .. } => {
-                r.warn("diacraft_picture_lost", || "a picture of a master in DiaCraft's document file has no bytes, and is not shown".to_owned());
+                r.warn("rdrawcraft_picture_lost", || "a picture of a master in RDrawCraft's document file has no bytes, and is not shown".to_owned());
             }
-            DecodeNote::Unknown { .. } => r.warn_once("diacraft_version", || {
-                "DiaCraft's document file holds names this build does not know: they are left out where no slot keeps them".to_owned()
+            DecodeNote::Unknown { .. } => r.warn_once("rdrawcraft_version", || {
+                "RDrawCraft's document file holds names this build does not know: they are left out where no slot keeps them".to_owned()
             }),
             DecodeNote::ThemeLost { .. } | DecodeNote::PartLost { .. } => {}
         }
@@ -342,7 +342,7 @@ pub(crate) fn read_master(r: &mut Reader<'_>, el: &mut El, pictures: &Pictures) 
     Ok(Some(master))
 }
 
-/// The attribute that declares DiaCraft's namespace on `master` under the prefix it is written with, when it has none: `None` when it declares it (the codec's own master
+/// The attribute that declares RDrawCraft's namespace on `master` under the prefix it is written with, when it has none: `None` when it declares it (the codec's own master
 /// element does).
 pub(crate) fn missing_declaration(master: &El) -> Option<String> {
     let declaration = match master.name.split_once(':') {
@@ -352,7 +352,7 @@ pub(crate) fn missing_declaration(master: &El) -> Option<String> {
     (!master.attrs.iter().any(|(k, _)| *k == declaration)).then_some(declaration)
 }
 
-/// Gives `master` the declaration of DiaCraft's namespace when it has none, **in place and charged first**. A master reads as the root of a part of the codec, which declares the
+/// Gives `master` the declaration of RDrawCraft's namespace when it has none, **in place and charged first**. A master reads as the root of a part of the codec, which declares the
 /// namespace itself; a file whose root declares it for its children (the way a hand-made file does) reads the same. This is done for the master being read and for no other,
 /// when it is reached (a pass over every master of the file, made before any was charged, took 8.4 seconds and 1.6 GB for 3.9 million empty ones), and
 /// with no copy of the master's subtree (a copy of it was a second tree that no charge paid for): it is one attribute, an item for its pair and the bytes of its two strings.
@@ -375,9 +375,9 @@ pub(crate) fn read_sheet(r: &mut Reader<'_>, el: &El) -> Result<Option<Sheet>, O
 mod tests {
     use super::*;
     use crate::limits::Limits;
-    use diacraft_doc::{Cell, CellName, ForeignData, Media, RawAttrs, Shape, ShapeList, ShapeType, Value};
+    use rdrawcraft_doc::{Cell, CellName, ForeignData, Media, RawAttrs, Shape, ShapeList, ShapeType, Value};
 
-    /// A root that declares DiaCraft's namespace and holds `children`.
+    /// A root that declares RDrawCraft's namespace and holds `children`.
     fn root(children: Vec<Node>) -> El {
         El { name: format!("{P}:document"), attrs: vec![(format!("xmlns:{P}"), super::super::names::URN.to_owned())], children }
     }
@@ -440,7 +440,7 @@ mod tests {
             );
         }
         assert_eq!(refusal(&r, CodecError::Malformed { part: "master".to_owned(), why: "why" }).ok(), Some("why"));
-        assert!(refusal(&r, CodecError::Xml(diacraft_container::xml::XmlWriteError::BadNode("x"))).is_ok());
+        assert!(refusal(&r, CodecError::Xml(rdrawcraft_container::xml::XmlWriteError::BadNode("x"))).is_ok());
     }
 
     /// The write side's words: a cap is a limit with its figure, and a damaged tree is the writer's own words.
@@ -504,7 +504,7 @@ mod tests {
             }
             Master { id: 1, shapes: ShapeList::from_vec(vec![Arc::new(s)]), ..Master::default() }
         };
-        let most = u32::try_from(diacraft_doc::MAX_SHAPE_DEPTH).unwrap();
+        let most = u32::try_from(rdrawcraft_doc::MAX_SHAPE_DEPTH).unwrap();
         assert!(master_el(&chain(most), &mut MemBlobs::new()).is_ok(), "{most} levels");
         match master_el(&chain(most + 1), &mut MemBlobs::new()) {
             Err(WriteError::Limit { what, max }) => assert_eq!((what, max), ("levels of nested shapes", u64::from(most))),

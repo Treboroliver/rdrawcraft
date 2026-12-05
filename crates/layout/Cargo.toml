@@ -1,10 +1,10 @@
 [package]
-name = "diacraft-layout"
+name = "rdrawcraft-layout"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "DiaCraft graph layout: a diagram's shapes and connectors placed as a flowchart, a hierarchy, a compact tree, a radial tree or a circle, within a budget"
+description = "RDrawCraft graph layout: a diagram's shapes and connectors placed as a flowchart, a hierarchy, a compact tree, a radial tree or a circle, within a budget"
 publish = false
 
 [lints]

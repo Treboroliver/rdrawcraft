@@ -1,4 +1,4 @@
-# DiaCraft feature comparison matrix: the data of the comparison page of the website.
+# RDrawCraft feature comparison matrix: the data of the comparison page of the website.
 # How to read it, the rules and the sources are in docs/parity-matrix.md. Cells come from public documentation;
 # LibreOffice was also run as a black box to read its file filters, Gallery themes and shape handles.
 
@@ -7,10 +7,10 @@ checklist = "docs/parity-checklist.md"
 values = ["Full", "Partial", "Not yet", "unknown"]
 
 [rules]
-diacraft = "checklist: Full if every checklist row named is D, Not yet if every one is M, otherwise Partial; manual: the value given, re-read from its doc at each release"
+rdrawcraft = "checklist: Full if every checklist row named is D, Not yet if every one is M, otherwise Partial; manual: the value given, re-read from its doc at each release"
 reference = "Full for a row of checklist rows (they are the reference app's desktop features); edition from the vendor's comparison of its plans; other rows say why"
 others = "from the product's public documentation; unknown where no source settles it; the page shows unknown as ?"
-only = "an item is listed as DiaCraft only when every published column lacks it (lacks = \"yes\")"
+only = "an item is listed as RDrawCraft only when every published column lacks it (lacks = \"yes\")"
 
 [sources]
 inventory = "the checklist rows: features of the reference app's desktop edition, each from the vendor's public support pages, read 2026-10-31"
@@ -90,7 +90,7 @@ checklist = [
   "Clear the selection",
   "Keyboard focus and selection",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -128,7 +128,7 @@ checklist = [
   "Units and arithmetic in Size & Position",
   "Pin position",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "Move Shapes by distance is an add-on the vendor's page names up to the 2019 release" }
 [row.libreoffice]
 value = "Partial"
@@ -159,7 +159,7 @@ checklist = [
   "Rotate 90 and flip",
   "Rotate or flip a whole diagram",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -192,7 +192,7 @@ checklist = [
   "Paste as hyperlink",
   "Paste Special",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -221,7 +221,7 @@ feature = "Multi-level undo and redo"
 checklist = [
   "Multi-level undo and redo",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Full"
@@ -254,7 +254,7 @@ checklist = [
   "Distribute with guides",
   "Array shapes",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -285,7 +285,7 @@ checklist = [
   "Bring to front and send to back",
   "Bring forward and send backward",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Full"
@@ -318,7 +318,7 @@ checklist = [
   "Select a shape inside a group",
   "Group behaviour settings",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -352,7 +352,7 @@ checklist = [
   "Close a path into a filled shape",
   "1-D and 2-D shape behaviour",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Full"
@@ -387,7 +387,7 @@ checklist = [
   "Corner rounding",
   "Update Alignment Box",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -421,7 +421,7 @@ checklist = [
   "Intersect",
   "Subtract",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -454,7 +454,7 @@ checklist = [
   "Trim",
   "Offset",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -482,7 +482,7 @@ checklist = [
   "Measure tool shapes",
   "Dimension shapes",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -516,7 +516,7 @@ checklist = [
   "Ruler subdivisions",
   "Ruler zero point",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "mixed", source = "inventory, compare-plans", note = "gridlines are marked for Plan 1 and Plan 2, the ruler for Plan 2 only" }
 [row.libreoffice]
 value = "Partial"
@@ -547,7 +547,7 @@ checklist = [
   "Guide points",
   "Glue shapes to guides",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -581,7 +581,7 @@ checklist = [
   "Shape extension lines",
   "Isometric angle lines",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan1", source = "inventory, compare-plans", note = "gridlines and snap to grid are marked for Plan 1 and Plan 2" }
 [row.libreoffice]
 value = "Partial"
@@ -617,7 +617,7 @@ checklist = [
   "Zoom and pan by Ctrl+Shift",
   "Pan & Zoom window",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -650,7 +650,7 @@ checklist = [
   "Arrange, cascade and switch windows",
   "Drawing Explorer window",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "the compare page marks the Drawing Explorer for Plan 2 only" }
 [row.libreoffice]
 value = "Partial"
@@ -681,7 +681,7 @@ checklist = [
   "Mini toolbar on right-click",
   "Live preview from galleries",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -710,7 +710,7 @@ checklist = [
   "Touch tap sequence",
   "Touch to add shapes",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "unknown"
@@ -745,7 +745,7 @@ checklist = [
   "Quick Shapes",
   "My Shapes folder and Favorites",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -779,7 +779,7 @@ checklist = [
   "Online shape search and download",
   "Stock images, icons and online pictures",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "mixed", source = "inventory, compare-plans", note = "online shapes (over 250,000) are marked for Plan 2 only" }
 [row.libreoffice]
 value = "unknown"
@@ -811,7 +811,7 @@ checklist = [
   "Edit a master's icon",
   "Share a stencil file",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -843,7 +843,7 @@ checklist = [
   "Master Explorer",
   "Drop shape resizes to the drawing scale",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "the compare page marks the Document Stencil for Plan 2 only" }
 [row.libreoffice]
 value = "Not yet"
@@ -869,7 +869,7 @@ feature = "Replace a shape and keep its connections"
 checklist = [
   "Change Shape",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -895,7 +895,7 @@ feature = "Smart shapes with control handles"
 checklist = [
   "Control handles",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Full"
@@ -925,7 +925,7 @@ checklist = [
   "Lock from selection",
   "Protect Document",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -958,7 +958,7 @@ checklist = [
   "ScreenTip on a shape",
   "Double-click action",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -989,7 +989,7 @@ checklist = [
   "Insert a picture from file",
   "Move, resize and format a picture",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Full"
@@ -1020,7 +1020,7 @@ checklist = [
   "Picture AutoBalance",
   "Compress pictures",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -1050,7 +1050,7 @@ checklist = [
   "Tables from shapes",
   "Embed an object from another program",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Full"
@@ -1084,7 +1084,7 @@ checklist = [
   "Connector control on the Insert tab",
   "Save a custom connector",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -1115,7 +1115,7 @@ checklist = [
   "AutoConnect toggle at two levels",
   "Which shapes the AutoConnect flyout offers",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -1152,7 +1152,7 @@ checklist = [
   "Which side a shape-glued 1-D shape takes",
   "Connector to connector",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -1183,7 +1183,7 @@ checklist = [
   "Add, move and delete connection points",
   "Inward, outward and both point types",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -1215,7 +1215,7 @@ checklist = [
   "Default connector type for a page",
   "Routing style per page and connector",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -1246,7 +1246,7 @@ checklist = [
   "Page spacing for routing",
   "Move shapes away on drop",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -1275,7 +1275,7 @@ checklist = [
   "Reset Connector",
   "Reverse Ends",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -1305,7 +1305,7 @@ checklist = [
   "Healing a connector when a shape is deleted",
   "Delete connectors with their shape",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -1336,7 +1336,7 @@ checklist = [
   "Line jump size",
   "Line jump direction on a connector",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -1364,7 +1364,7 @@ checklist = [
   "Text on a connector",
   "Move connector text along the line",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -1394,7 +1394,7 @@ checklist = [
   "Exclude a shape from layout",
   "Avoid Page Breaks option",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -1424,7 +1424,7 @@ checklist = [
   "Auto zoom while editing small text",
   "Enter key in shape text",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -1456,7 +1456,7 @@ checklist = [
   "Text Block tool",
   "Rotate text",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -1489,7 +1489,7 @@ checklist = [
   "Strikethrough",
   "Case changes",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Full"
@@ -1520,7 +1520,7 @@ checklist = [
   "Font width scale",
   "Overline",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Full"
@@ -1553,7 +1553,7 @@ checklist = [
   "Text ruler",
   "Tab stops",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -1582,7 +1582,7 @@ feature = "Bulleted lists"
 checklist = [
   "Bulleted lists",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Full"
@@ -1610,7 +1610,7 @@ checklist = [
   "Insert symbol",
   "Equation Editor object",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -1640,7 +1640,7 @@ checklist = [
   "Find text",
   "Replace text",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Full"
@@ -1669,7 +1669,7 @@ checklist = [
   "Horizontal in vertical text",
   "Reconvert East Asian text",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -1699,7 +1699,7 @@ checklist = [
   "Settings for the spelling check",
   "Check spelling as you type",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Full"
@@ -1733,7 +1733,7 @@ checklist = [
   "Language preferences",
   "Regional text options",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -1766,7 +1766,7 @@ checklist = [
   "Sheet stays on the object it opened with",
   "Open each sheet in the same window",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -1802,7 +1802,7 @@ checklist = [
   "Drawing and sheet update together",
   "Selecting a vertex cell marks it on the drawing",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -1838,7 +1838,7 @@ checklist = [
   "Insert a function from a list",
   "Insert a cell name from a list",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -1872,7 +1872,7 @@ checklist = [
   "Expand a row",
   "Row commands for shape data, hyperlinks and actions",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -1904,7 +1904,7 @@ checklist = [
   "Go to a traced cell",
   "Trace back and forward",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -1937,7 +1937,7 @@ checklist = [
   "Turn action tags on or off",
   "Show a shape's ID",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -1968,7 +1968,7 @@ checklist = [
   "Active layers",
   "Layers come with shapes",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "the compare page marks layers for Plan 2 only" }
 [row.libreoffice]
 value = "Partial"
@@ -2005,7 +2005,7 @@ checklist = [
   "Layer colour and transparency",
   "Remove unreferenced layers",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "the compare page marks layers for Plan 2 only" }
 [row.libreoffice]
 value = "Partial"
@@ -2044,7 +2044,7 @@ checklist = [
   "Disband a container",
   "List shapes",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -2074,7 +2074,7 @@ checklist = [
   "Callout follows its shape",
   "Callout shapes from stencils",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -2105,7 +2105,7 @@ checklist = [
   "Stop a theme reaching a shape",
   "Standard colours stay put",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "unknown"
@@ -2138,7 +2138,7 @@ checklist = [
   "Text stays visible against a dark background",
   "Theme background colour",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "unknown"
@@ -2167,7 +2167,7 @@ checklist = [
   "Apply a named style",
   "Define a named style",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -2199,7 +2199,7 @@ checklist = [
   "Fill transparency",
   "Color Palette dialog",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Full"
@@ -2230,7 +2230,7 @@ checklist = [
   "Pattern fill",
   "Custom fill, line and line-end patterns",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -2264,7 +2264,7 @@ checklist = [
   "Arrowheads on lines",
   "Line transparency",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Full"
@@ -2294,7 +2294,7 @@ checklist = [
   "Compound line",
   "Gradient line",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -2322,7 +2322,7 @@ checklist = [
   "Drop shadow",
   "Page shadow offset",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -2354,7 +2354,7 @@ checklist = [
   "3-D rotation",
   "Hand-drawn themes and sketch effect",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -2389,7 +2389,7 @@ checklist = [
   "Duplicate a page",
   "Move between pages",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Full"
@@ -2421,7 +2421,7 @@ checklist = [
   "Drag shapes to another page tab",
   "Copy shapes between pages and files",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -2452,7 +2452,7 @@ checklist = [
   "New page shares the latest background",
   "Shared background takes the largest page size",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -2482,7 +2482,7 @@ checklist = [
   "Watermark on a background page",
   "Theme on a border page reaches its drawing page",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -2513,7 +2513,7 @@ checklist = [
   "Page rotation by handle",
   "View as Horizontal and View as Vertical",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -2543,7 +2543,7 @@ checklist = [
   "Resize the page by dragging its edge",
   "Center the drawing on the page",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -2571,7 +2571,7 @@ checklist = [
   "Drawing scale presets and custom ratio",
   "Measurement units per page",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -2605,7 +2605,7 @@ checklist = [
   "Save a drawing as a custom template",
   "Start a drawing from a custom template",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -2637,7 +2637,7 @@ checklist = [
   "Sample diagrams for the common kinds",
   "Partner-created templates and diagrams",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "mixed", source = "inventory, compare-plans", note = "partner-created diagrams are marked for Plan 2 only" }
 [row.libreoffice]
 value = "Partial"
@@ -2667,7 +2667,7 @@ checklist = [
   "Number Shapes",
   "Work Flow Diagram template",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -2702,7 +2702,7 @@ checklist = [
   "Swimlane label text and direction",
   "Phase separators",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan1", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -2734,7 +2734,7 @@ checklist = [
   "BPMN refuses non-standard styling",
   "BPMN workflow starter templates",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -2773,7 +2773,7 @@ checklist = [
   "IDEF0 arrow join, fork, branch and tunnel",
   "IDEF0 node trees",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "the vendor says the process method templates are in the Professional edition and Plan 2" }
 [row.libreoffice]
 value = "Not yet"
@@ -2814,7 +2814,7 @@ checklist = [
   "Issues saved with the drawing",
   "Write custom validation rules",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -2844,7 +2844,7 @@ checklist = [
   "Subprocess page keeps swimlanes",
   "Link a shape to an existing subprocess",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -2878,7 +2878,7 @@ checklist = [
   "Import a cloud flow as a BPMN diagram",
   "Microsoft SharePoint Workflow template",  # brand-ok
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "workflow export to the vendor's automation service and SharePoint workflows are marked for Plan 2 only" }
 [row.libreoffice]
 value = "Not yet"
@@ -2912,7 +2912,7 @@ checklist = [
   "Calendar day markers and text",
   "Thumbnail month shape",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -2965,7 +2965,7 @@ checklist = [
   "PERT Chart template",
   "PERT hierarchical summary shape",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -3012,7 +3012,7 @@ checklist = [
   "Hyperlink a person across pages",
   "Synchronized copies of a person",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan1", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -3046,7 +3046,7 @@ checklist = [
   "Compare two versions of an org chart",
   "Export org chart data",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -3082,7 +3082,7 @@ checklist = [
   "Move a topic to a new page",
   "Association line between topics",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -3123,7 +3123,7 @@ checklist = [
   "Pyramid and triangle shapes",
   "Venn diagram shape",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -3165,7 +3165,7 @@ checklist = [
   "Infographic, sticky note and icon stencils",
   "Three-dimensional stencils and templates",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -3203,7 +3203,7 @@ checklist = [
   "Refresh a PivotDiagram",
   "PivotDiagram from an analysis cube",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -3243,7 +3243,7 @@ checklist = [
   "Tournament Fixtures template",
   "Trigonometry template",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -3283,7 +3283,7 @@ checklist = [
   "LDAP Directory template",
   "Active Directory template",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "mixed", source = "inventory, compare-plans", note = "network and cloud shapes are marked for Plan 1 and Plan 2, LDAP and rack diagrams for Plan 2 only" }
 [row.libreoffice]
 value = "Partial"
@@ -3322,7 +3322,7 @@ checklist = [
   "Office Layout template",
   "Social-distancing floor plans",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -3369,7 +3369,7 @@ checklist = [
   "Directional Map 3D template",
   "Crime Scene Investigation template",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -3405,7 +3405,7 @@ checklist = [
   "Feature control frames",
   "Welding symbols",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -3438,7 +3438,7 @@ checklist = [
   "Component tag numbers",
   "Renumber process components",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -3472,7 +3472,7 @@ checklist = [
   "UML Deployment template",
   "UML Database Notation template",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan1", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -3509,7 +3509,7 @@ checklist = [
   "UML State Machine template",
   "UML Communication template",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan1", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -3545,7 +3545,7 @@ checklist = [
   "Chen's Database Notation template",
   "IDEF1X Database Notation template",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan1", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -3587,7 +3587,7 @@ checklist = [
   "Reverse engineer a database",
   "Import a modelling tool's file",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -3619,7 +3619,7 @@ checklist = [
   "Enterprise Application template",
   "Program Structure template",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -3655,7 +3655,7 @@ checklist = [
   "Wireframe containers fill from their items",
   "Wireframe control states",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -3695,7 +3695,7 @@ checklist = [
   "Shape data sets",
   "Apply a data set to shapes",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -3739,7 +3739,7 @@ checklist = [
   "Reorder data columns",
   "Hide a data column",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -3773,7 +3773,7 @@ checklist = [
   "Find the shape or row at the other end of a link",
   "Unlink rows and shapes",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -3805,7 +3805,7 @@ checklist = [
   "Resolve a deleted-row conflict",
   "Resolve a duplicate-key conflict",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -3846,7 +3846,7 @@ checklist = [
   "Apply a graphic after linking",
   "SmartSpace on the Data tab",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -3888,7 +3888,7 @@ checklist = [
   "Export a template package",
   "Install a template package",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -3929,7 +3929,7 @@ checklist = [
   "ODBC retry and monitor settings",
   "Link a shape to a database",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -3964,7 +3964,7 @@ checklist = [
   "Default working folders",
   "Save workspace with the file",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Full"
@@ -3998,7 +3998,7 @@ checklist = [
   "Start screen",
   "Fix-it hub on the Open view",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -4028,7 +4028,7 @@ checklist = [
   "Keep the last version when closing unsaved",
   "Reopen after a crash",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Full"
@@ -4063,7 +4063,7 @@ checklist = [
   "Warnings about bad XML in files",
   "Protected view and security bars",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -4091,7 +4091,7 @@ area = "files"
 id = "format-vsdx"
 feature = "VSDX drawings, stencils and templates (.vsdx, .vssx, .vstx and their macro-enabled types)"
 checklist = []
-diacraft = { rule = "manual", value = "Full", source = "docs/file-format-parity.md", note = "the VSDX row: the six VSDX types are read and written" }
+rdrawcraft = { rule = "manual", value = "Full", source = "docs/file-format-parity.md", note = "the VSDX row: the six VSDX types are read and written" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "its own formats, which the Open and Save rows of the checklist cover" }
 [row.libreoffice]
 value = "Partial"
@@ -4124,7 +4124,7 @@ checklist = [
   "Save in the older format",
   "Compatibility Checker",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "mixed", source = "inventory, compare-plans", note = "viewing .vsd files is in every plan, editing them in Plan 2 only" }
 [row.libreoffice]
 value = "Partial"
@@ -4149,7 +4149,7 @@ area = "files"
 id = "format-odg"
 feature = "OpenDocument drawings (.odg, .otg, .fodg)"
 checklist = []
-diacraft = { rule = "manual", value = "Partial", source = "docs/file-format-parity.md", note = "the OpenDocument Graphics row: read and written in their own format, with dashes, glue and connection points written for other programs, and what is not held named" }
+rdrawcraft = { rule = "manual", value = "Partial", source = "docs/file-format-parity.md", note = "the OpenDocument Graphics row: read and written in their own format, with dashes, glue and connection points written for other programs, and what is not held named" }
 reference = { value = "Not yet", edition = "none", source = "absent", note = "no vendor page read lists OpenDocument drawings among the formats it opens or saves" }
 [row.libreoffice]
 value = "Full"
@@ -4173,7 +4173,7 @@ area = "files"
 id = "format-drawio"
 feature = "draw.io diagrams (.drawio)"
 checklist = []
-diacraft = { rule = "manual", value = "Partial", source = "docs/file-format-parity.md", note = "the Common diagram formats row: .drawio and .dio files, plain or compressed, open as new drawings with their pages, layers, shapes, connectors, text and data, and DiaCraft says what it drew plainly or left out; it routes the connectors that have no waypoints itself, and draw.io's own library shapes become rectangles; pictures, page colours, inline stencils and the drawings inside .drawio.svg and .drawio.png images are not read yet; an opened diagram is saved as a .diacraft, VSDX or OpenDocument drawing, and DiaCraft never writes a draw.io file" }
+rdrawcraft = { rule = "manual", value = "Partial", source = "docs/file-format-parity.md", note = "the Common diagram formats row: .drawio and .dio files, plain or compressed, open as new drawings with their pages, layers, shapes, connectors, text and data, and RDrawCraft says what it drew plainly or left out; it routes the connectors that have no waypoints itself, and draw.io's own library shapes become rectangles; pictures, page colours, inline stencils and the drawings inside .drawio.svg and .drawio.png images are not read yet; an opened diagram is saved as a .rdrawcraft, VSDX or OpenDocument drawing, and RDrawCraft never writes a draw.io file" }
 reference = { value = "Not yet", edition = "none", source = "absent", note = "no vendor page read lists draw.io files among the formats it opens or saves" }
 [row.libreoffice]
 value = "Not yet"
@@ -4210,7 +4210,7 @@ checklist = [
   "Save as DWG or DXF",
   "Insert a CAD drawing",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -4236,7 +4236,7 @@ feature = "Open a picture or vector file as a drawing"
 checklist = [
   "Open a picture as a new drawing",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Full"
@@ -4267,7 +4267,7 @@ checklist = [
   "Background printing",
   "Print preview",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -4298,7 +4298,7 @@ checklist = [
   "Printer paper size and orientation",
   "Print margins and centring",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -4330,7 +4330,7 @@ checklist = [
   "Page breaks shown on the page",
   "Move off Page Breaks",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -4360,7 +4360,7 @@ checklist = [
   "PDF page range and options",
   "Export to XPS",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -4396,7 +4396,7 @@ checklist = [
   "Raster export rotation and flip",
   "Raster export settings last for the session",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -4428,7 +4428,7 @@ checklist = [
   "Include or leave out the drawing's data in SVG",
   "Export to EMF or WMF",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "mixed", source = "inventory, compare-plans", note = "SVG export with or without the drawing's data is marked for Plan 2 only" }
 [row.libreoffice]
 value = "Partial"
@@ -4456,7 +4456,7 @@ checklist = [
   "Web page navigation controls",
   "Web page output format",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -4488,7 +4488,7 @@ checklist = [
   "Slide snippets for PowerPoint",
   "Export snippets to a slide deck",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -4516,7 +4516,7 @@ checklist = [
   "Link a drawing into another document",
   "Edit links to other files",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Full"
@@ -4554,7 +4554,7 @@ checklist = [
   "Step through comments",
   "Comments are not printed",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -4588,7 +4588,7 @@ checklist = [
   "Step through markup",
   "Delete markup",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -4624,7 +4624,7 @@ checklist = [
   "Convert ink to text",
   "Format ink",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -4654,7 +4654,7 @@ checklist = [
   "Page menu while presenting",
   "Legacy Mode",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Not yet"
@@ -4685,7 +4685,7 @@ checklist = [
   "Alt text on pages",
   "Tagged PDF output",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -4714,7 +4714,7 @@ checklist = [
   "Move between pages with a reader",
   "High contrast support",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -4749,7 +4749,7 @@ checklist = [
   "Check a drawing out and in",
   "Server file states and cached copies",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "web", source = "inventory, compare-plans", note = "the vendor's cloud storage" }
 [row.libreoffice]
 value = "Partial"
@@ -4783,7 +4783,7 @@ checklist = [
   "Send a drawing by email",
   "Restrict access with Information Rights Management",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "web", source = "inventory, compare-plans", note = "co-authoring needs files in the vendor's cloud storage" }
 [row.libreoffice]
 value = "Not yet"
@@ -4817,7 +4817,7 @@ checklist = [
   "Team document discovery through Delve",
   "Publish to a web viewer",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "web", source = "inventory, compare-plans", note = "web app and online-service features (Teams, Power BI, embedding, a JavaScript API); the vendor says its separate viewer has been retired" }
 [row.libreoffice]
 value = "Not yet"
@@ -4850,7 +4850,7 @@ checklist = [
   "Run a VBA project",
   "Visual Basic editor",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -4879,7 +4879,7 @@ checklist = [
   "Keep a VBA project on save",
   "Remove a VBA project from a drawing",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -4912,7 +4912,7 @@ checklist = [
   "Add-in trust settings",
   "External app link settings",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -4947,7 +4947,7 @@ checklist = [
   "Embed the drawing surface in another program",
   "Enable Automation Events",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -4985,7 +4985,7 @@ checklist = [
   "Developer Reference",
   "Master shortcut on a stencil",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "plan2", source = "inventory, compare-plans", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -5011,7 +5011,7 @@ area = "platforms"
 id = "platform-windows"
 feature = "Desktop app for Windows"
 checklist = []
-diacraft = { rule = "manual", value = "Partial", source = "docs/hardware-parity.md", note = "Windows downloads ship and the programs ran with no window; the window has not been tried on Windows" }
+rdrawcraft = { rule = "manual", value = "Partial", source = "docs/hardware-parity.md", note = "Windows downloads ship and the programs ran with no window; the window has not been tried on Windows" }
 reference = { value = "Full", edition = "plan2", source = "compare-plans", note = "the desktop app is for Windows PCs, in Plan 2 and the perpetual editions" }
 [row.libreoffice]
 value = "Full"
@@ -5035,7 +5035,7 @@ area = "platforms"
 id = "platform-macos"
 feature = "Desktop app for macOS"
 checklist = []
-diacraft = { rule = "manual", value = "Full", source = "docs/hardware-parity.md", note = "downloads for Apple silicon and Intel; ran on both" }
+rdrawcraft = { rule = "manual", value = "Full", source = "docs/hardware-parity.md", note = "downloads for Apple silicon and Intel; ran on both" }
 reference = { value = "Not yet", edition = "none", source = "compare-plans", note = "the desktop app is for Windows PCs only; the web app runs in a browser on a Mac" }
 [row.libreoffice]
 value = "Full"
@@ -5059,7 +5059,7 @@ area = "platforms"
 id = "platform-linux"
 feature = "Desktop app for Linux"
 checklist = []
-diacraft = { rule = "manual", value = "Full", source = "docs/hardware-parity.md", note = "an AppImage, a .deb, an .rpm and a .tar.gz for x86_64 and ARM64" }
+rdrawcraft = { rule = "manual", value = "Full", source = "docs/hardware-parity.md", note = "an AppImage, a .deb, an .rpm and a .tar.gz for x86_64 and ARM64" }
 reference = { value = "Not yet", edition = "none", source = "compare-plans", note = "the desktop app is for Windows PCs only; the web app runs in a browser on Linux" }
 [row.libreoffice]
 value = "Full"
@@ -5083,7 +5083,7 @@ area = "platforms"
 id = "platform-web"
 feature = "Runs in a web browser"
 checklist = []
-diacraft = { rule = "manual", value = "Full", source = "docs/hardware-parity.md", note = "the web app runs in the browser; it has no printer and two built-in typefaces" }
+rdrawcraft = { rule = "manual", value = "Full", source = "docs/hardware-parity.md", note = "the web app runs in the browser; it has no printer and two built-in typefaces" }
 reference = { value = "Partial", edition = "web", source = "compare-plans", note = "the web app in every plan, with fewer features than the desktop app" }
 [row.libreoffice]
 value = "unknown"
@@ -5117,7 +5117,7 @@ checklist = [
   "Quick Access Toolbar",
   "Search for a command",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "mixed", source = "inventory, compare-plans", note = "command search (Tell Me) is marked for Plan 2 only" }
 [row.libreoffice]
 value = "Partial"
@@ -5156,7 +5156,7 @@ checklist = [
   "Status bar",
   "High DPI display support",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -5191,7 +5191,7 @@ checklist = [
   "Training and what's new links",
   "Privacy settings",
 ]
-diacraft = { rule = "checklist" }
+rdrawcraft = { rule = "checklist" }
 reference = { value = "Full", edition = "desktop", source = "inventory", note = "" }
 [row.libreoffice]
 value = "Partial"
@@ -5215,7 +5215,7 @@ note = "help and support from the Help menu"
 id = "only-vsdx-and-odg"
 feature = "Opens and saves both VSDX drawings (.vsdx) and OpenDocument drawings (.odg) in their own formats, and Save As converts between them, saying what the target cannot hold"
 ships = true
-diacraft_sources = ["docs/file-format-parity.md", "docs/cli.md#convert", "docs/diacraft-format.md"]
+rdrawcraft_sources = ["docs/file-format-parity.md", "docs/cli.md#convert", "docs/rdrawcraft-format.md"]
 [only.reference]
 lacks = "yes"
 basis = "absent"
@@ -5237,9 +5237,9 @@ note = "its import page says OpenDocument drawings are not supported"
 
 [[only]]
 id = "only-native-superset"
-feature = "Its own .diacraft format, which has a public specification and keeps the details of a VSDX file or an OpenDocument drawing it was made from, with no copy of the original file"
+feature = "Its own .rdrawcraft format, which has a public specification and keeps the details of a VSDX file or an OpenDocument drawing it was made from, with no copy of the original file"
 ships = true
-diacraft_sources = ["docs/diacraft-format.md"]
+rdrawcraft_sources = ["docs/rdrawcraft-format.md"]
 [only.reference]
 lacks = "yes"
 basis = "absent"
@@ -5263,7 +5263,7 @@ note = "its own format is documented; VSDX import lists differences and OpenDocu
 id = "only-offline-browser"
 feature = "A browser version that works with no connection once it has loaded (it asks for two files of its own the first time they are shown), PDF and picture export included, and keeps files on the device"
 ships = true
-diacraft_sources = ["docs/hardware-parity.md", "docs/website.md"]
+rdrawcraft_sources = ["docs/hardware-parity.md", "docs/website.md"]
 [only.reference]
 lacks = "yes"
 basis = "documented"
@@ -5287,7 +5287,7 @@ note = "the offline web app cannot convert diagrams to PDF or image files withou
 id = "only-mcp-cli"
 feature = "An MCP server and a command line that run the same command registry as the window"
 ships = true
-diacraft_sources = ["docs/mcp.md", "docs/cli.md"]
+rdrawcraft_sources = ["docs/mcp.md", "docs/cli.md"]
 [only.reference]
 lacks = "no"
 basis = "documented"
@@ -5311,7 +5311,7 @@ note = "publishes an official MCP server"
 id = "only-control-channel"
 feature = "A control channel that agents use to drive the running window and take screenshots"
 ships = true
-diacraft_sources = ["docs/control-protocol.md"]
+rdrawcraft_sources = ["docs/control-protocol.md"]
 [only.reference]
 lacks = "no"
 basis = "documented"

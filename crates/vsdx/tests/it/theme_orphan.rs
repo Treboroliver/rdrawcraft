@@ -5,11 +5,11 @@
 //! A save keeps the file's own way where it changes no theme (the part, its content type and the document's relationships are the original's),
 //! and writes a relationship where it must (a model writer, or a theme added beside the orphan), so that a saved file reads themed again.
 
-use diacraft_doc::{Document, SharedVec};
-use diacraft_opc::{Limits as OpcLimits, Package};
-use diacraft_testkit::package::{DIR, PageSpec, Pkg, VsdxBuilder};
-use diacraft_testkit::theme::ThemeXml;
-use diacraft_vsdx::{Limits, OriginalBytes, WriteOptions, Written, read, work, write, write_with};
+use rdrawcraft_doc::{Document, SharedVec};
+use rdrawcraft_opc::{Limits as OpcLimits, Package};
+use rdrawcraft_testkit::package::{DIR, PageSpec, Pkg, VsdxBuilder};
+use rdrawcraft_testkit::theme::ThemeXml;
+use rdrawcraft_vsdx::{Limits, OriginalBytes, WriteOptions, Written, read, work, write, write_with};
 
 use crate::read_ok;
 
@@ -190,7 +190,7 @@ fn a_theme_added_beside_the_orphan_takes_a_relationship_and_so_does_the_orphan()
     let baseline = doc.clone();
     let added = ThemeXml { scheme: 41, ..ThemeXml::default() }.xml().into_bytes();
     let mut themes: Vec<_> = doc.themes.iter().cloned().collect();
-    themes.push(std::sync::Arc::new(diacraft_vsdx::read_theme_part(&at("theme/theme9.xml"), &added)));
+    themes.push(std::sync::Arc::new(rdrawcraft_vsdx::read_theme_part(&at("theme/theme9.xml"), &added)));
     doc.themes = SharedVec::from_vec(themes);
     let written = save(&doc, &original, &baseline);
     assert_eq!(written.added, [at("theme/theme2.xml")], "{written:?}");
@@ -214,7 +214,7 @@ fn an_edit_of_the_orphan_s_bytes_is_written_into_its_own_part_with_no_relationsh
     let baseline = doc.clone();
     let edited = ThemeXml { scheme: SCHEME, background: "123456", ..ThemeXml::default() }.xml().into_bytes();
     let part = doc.themes.get(0).unwrap().part.clone();
-    doc.themes.set(0, std::sync::Arc::new(diacraft_vsdx::read_theme_part(&part, &edited))).unwrap();
+    doc.themes.set(0, std::sync::Arc::new(rdrawcraft_vsdx::read_theme_part(&part, &edited))).unwrap();
     let written = save(&doc, &original, &baseline);
     assert_eq!(package(&written.bytes).part(&at("theme/theme1.xml")).unwrap(), edited.as_slice());
     assert!(theme_targets(&written.bytes).is_empty(), "the file's own way");
@@ -266,7 +266,7 @@ fn parts_that_only_say_they_are_themes_are_parsed_to_the_budget_of_theme_bytes_a
     assert!(doc.themes.is_empty(), "no part of them is a theme");
     assert_eq!(report.warning_count("themes_over_budget"), 4, "the four parts past the budget are named: {:?}", report.warnings);
     let added = events_of(&hostile) - plain;
-    let allowed = diacraft_vsdx::MAX_THEME_BYTES / 4 + 64;
+    let allowed = rdrawcraft_vsdx::MAX_THEME_BYTES / 4 + 64;
     assert!(added <= allowed, "{added} events were parsed of the parts, a budget of {allowed}");
     assert!(added >= allowed / 2, "{added} events: the budget is spent on the parts and not on nothing");
 }
@@ -293,10 +293,10 @@ fn only_so_many_parts_that_may_be_themes_are_looked_at() {
 fn a_hostile_theme_part_found_by_its_content_type_is_read_within_the_pool_or_refused_in_words() {
     // The charge of the part is given back when it is no theme: a read in a small pool ends as a read or a refusal for memory in words.
     let bytes = VsdxBuilder::new().page(PageSpec::new(1, "P")).with(Pkg::new().part(&at("theme/theme1.xml"), CT_THEME, junk_theme(50_000))).build();
-    let (_, first) = diacraft_vsdx::read_partial(&bytes, &Limits::default());
-    let room = first.stats.file_bytes + first.stats.uncompressed_bytes + diacraft_vsdx::cost::GROWTH_BYTES;
+    let (_, first) = rdrawcraft_vsdx::read_partial(&bytes, &Limits::default());
+    let room = first.stats.file_bytes + first.stats.uncompressed_bytes + rdrawcraft_vsdx::cost::GROWTH_BYTES;
     for pool in [0u64, 1_000, 100_000, 600_000] {
-        let (result, report) = diacraft_vsdx::read_partial(&bytes, &Limits { max_memory: room + pool, ..Limits::default() });
+        let (result, report) = rdrawcraft_vsdx::read_partial(&bytes, &Limits { max_memory: room + pool, ..Limits::default() });
         assert!(report.stats.memory_peak <= room + pool, "pool {pool}: {:?}", report.stats);
         if let Err(e) = result {
             assert!(!e.to_string().chars().any(char::is_control), "{e:?}");

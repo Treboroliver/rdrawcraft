@@ -2,10 +2,10 @@
 //! calls it. Lengths are paper inches on pages of the default scale; the boxes are about an inch by a quarter of an inch with 12 point text, as a
 //! text box is.
 
-use diacraft_doc::{CellAddr, Document, Links, Lookup, Owner};
-use diacraft_engine::draw::{connection_points, shape_corners, text_view};
-use diacraft_engine::{EngineError, Session};
-use diacraft_render::{Rendered, Renderer, View};
+use rdrawcraft_doc::{CellAddr, Document, Links, Lookup, Owner};
+use rdrawcraft_engine::draw::{connection_points, shape_corners, text_view};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_render::{Rendered, Renderer, View};
 use serde_json::{Value as Json, json};
 
 use crate::edit::{doc, geometry, id_of, route};
@@ -59,7 +59,7 @@ fn local(d: &Document, id: u32, cell: &str) -> Option<(Option<String>, Option<St
     }
 }
 
-fn shape_of(d: &Document, id: u32) -> &diacraft_doc::Shape {
+fn shape_of(d: &Document, id: u32) -> &rdrawcraft_doc::Shape {
     d.shape(&d.find_shape(Owner::Page(1), id).unwrap()).unwrap()
 }
 
@@ -194,7 +194,7 @@ fn a_text_box_that_cannot_be_made_is_refused_in_words_and_changes_nothing() {
 
 #[test]
 fn lengths_are_paper_inches_whatever_the_pages_scale() {
-    use diacraft_doc::{CellEdit, SheetRef, Value, WriteOrigin};
+    use rdrawcraft_doc::{CellEdit, SheetRef, Value, WriteOrigin};
     let mut s = blank_session();
     // Two drawing units to a paper inch.
     s.edit("scale", |d| {

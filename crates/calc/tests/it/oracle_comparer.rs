@@ -4,12 +4,12 @@
 
 use std::sync::Arc;
 
-use diacraft_calc::{
+use rdrawcraft_calc::{
     Budget, Calculator, CellAddress, CellEval, CellKind, DifferenceKind, Evaluator, Native, RecalcReport, SheetPlace, ValueClass, recalc_all,
     recalc_all_using,
 };
-use diacraft_doc::{Cell, CellAddr, Document, FormulaSlot, Owner, RowKey, ShapeList, ShapeRef, Sheet, SheetRef, Value as DocValue};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_doc::{Cell, CellAddr, Document, FormulaSlot, Owner, RowKey, ShapeList, ShapeRef, Sheet, SheetRef, Value as DocValue};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 
 fn user(name: &str) -> CellAddr {
     CellAddr::in_row("User", None, RowKey::name(name), "Value")
@@ -62,7 +62,7 @@ impl Calculator for Echo {
 
 fn run_recorded(doc: &Document) -> (RecalcReport, Vec<CellAddress>) {
     let mut recorder = Recorder::default();
-    let report = recalc_all_using(doc, &Budget::default(), diacraft_calc::EvalOptions::default(), &mut recorder);
+    let report = recalc_all_using(doc, &Budget::default(), rdrawcraft_calc::EvalOptions::default(), &mut recorder);
     (report, recorder.asked)
 }
 
@@ -353,7 +353,7 @@ fn every_oracle_rule_of_the_specs_is_a_reason_the_report_gives() {
     }
     // A colour made by MSOTINT, saved one step off in red: agreed, and counted as agreeing through an allowance.
     let computed = match crate::eval("MSOTINT(RGB(100,150,200),30)") {
-        diacraft_calc::Value::Color(c) => c,
+        rdrawcraft_calc::Value::Color(c) => c,
         other => panic!("{other:?}"),
     };
     let one_off = format!("#{:02x}{:02x}{:02x}", computed.r.wrapping_add(1), computed.g, computed.b);
@@ -364,7 +364,7 @@ fn every_oracle_rule_of_the_specs_is_a_reason_the_report_gives() {
         // The saved colour is the file's first theme part's `lt1`, and not the table's `Light` (the narrowed rule leaves out that kind only).
         .set(user("Stale"), cell(r#"THEMEVAL("Light")"#, "#112233", None, None));
     let mut doc = doc_of(shape);
-    let mut part = diacraft_testkit::theme::ThemeXml::default();
+    let mut part = rdrawcraft_testkit::theme::ThemeXml::default();
     part.colours[1] = "112233";
     doc.themes.push(part.part());
     let r = recalc_all(&doc, &Budget::default());
@@ -390,9 +390,9 @@ fn a_calculator_that_echoes_the_saved_values_agrees_with_every_cell_and_the_repo
         .set(user("B"), cell("1/0", "1", None, None))
         .set(user("C"), cell("1+1", "2", None, Some("#N/A")));
     let doc = doc_of(shape);
-    let native = recalc_all_using(&doc, &Budget::default(), diacraft_calc::EvalOptions::default(), &mut Native);
+    let native = recalc_all_using(&doc, &Budget::default(), rdrawcraft_calc::EvalOptions::default(), &mut Native);
     assert_eq!((native.agreed, native.differed.len()), (0, 3), "{native:?}");
-    let echo = recalc_all_using(&doc, &Budget::default(), diacraft_calc::EvalOptions::default(), &mut Echo);
+    let echo = recalc_all_using(&doc, &Budget::default(), rdrawcraft_calc::EvalOptions::default(), &mut Echo);
     assert_eq!((echo.agreed, echo.differed.len()), (3, 0), "an echo scores 1.0: only a control document with wrong values can tell: {echo:?}");
 }
 

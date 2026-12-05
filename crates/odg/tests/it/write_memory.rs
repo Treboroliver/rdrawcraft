@@ -5,7 +5,7 @@
 //! **What was claimed, and was false.** The first version of this file said that a save over the address space is an error and not an abort. It is
 //! not by itself: a save holds the caller's model while it reads the file again to compare the model with, so it holds two models; a file near
 //! the reader's caps (the reader's own `memory_every_budget_at_once`, plus one rectangle that moves) read in 2.0 GB (1.98 GB: with 720 MB of parts that were never read, see below) and
-//! aborted the save at 2.93 GB. A save now estimates what it will hold from the cost the read left on the index ([`diacraft_odg::ReadCost`]) and is refused as
+//! aborted the save at 2.93 GB. A save now estimates what it will hold from the cost the read left on the index ([`rdrawcraft_odg::ReadCost`]) and is refused as
 //! `write_limit` before it reads, when that is more than `Limits::max_write_memory` (2.9 GB by default); a file the estimate admits saves.
 //!
 //! **What went weak, and was put right (2026-11-19).** The every-budget file of this module (`every_budget_input`) was built as the reader's
@@ -24,7 +24,7 @@
 //! The measurement of the largest part of the census is an ignored test, run by hand:
 //!
 //! ```text
-//! (ulimit -v 3000000; cargo test -p diacraft-odg --test it write_memory -- --ignored --nocapture --test-threads=1 a_save_of_a_23_mb_part)
+//! (ulimit -v 3000000; cargo test -p rdrawcraft-odg --test it write_memory -- --ignored --nocapture --test-threads=1 a_save_of_a_23_mb_part)
 //! ```
 //!
 //! It builds a package whose `content.xml` is about 23 MB (230,000 `draw:rect`s, the size of the largest drawing of the census), reads it, and
@@ -37,8 +37,8 @@
 use std::process::Command;
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Value};
-use diacraft_odg::{Limits, OriginalPackage, ReadCost, ShapeIndex, WriteOptions, WriteWork, read_partial, write_counted, write_with};
+use rdrawcraft_doc::{Cell, CellName, Value};
+use rdrawcraft_odg::{Limits, OriginalPackage, ReadCost, ShapeIndex, WriteOptions, WriteWork, read_partial, write_counted, write_with};
 
 use crate::drawing::Drawing;
 use crate::read_hostile::{SHAPES_AT_ONCE, part_by_part, picture, unshared_rects};
@@ -109,18 +109,18 @@ fn every_budget_input() -> Vec<u8> {
     let named: String = (0..4_000)
         .map(|k| format!(r#"<style:style style:name="P{k}" style:family="paragraph"><style:text-properties style:font-name="F"/></style:style>"#))
         .collect();
-    // **The filler is held ** (a child of `office:master-styles` and of `office:drawing` that nothing reads is kept for the `.diacraft` copy), at 13 items for each
+    // **The filler is held ** (a child of `office:master-styles` and of `office:drawing` that nothing reads is kept for the `.rdrawcraft` copy), at 13 items for each
     // child that stands alone and 3 for each inside one that holds them all (`unread.rs`): the filler is **one element that holds the nodes**, so that the tree is near its cap with
     // the items still the path points' (the case was 154,999 corners in each of two polygons with the filler uncharged; it is 49,000, since the filler now takes 11.3 million items).
     d.common = named;
-    d.masters.push_str(&format!("<x:w>{}</x:w>", "<x:i/>".repeat(diacraft_odg::limits::MAX_READ_XML_NODES / 2 - 20_000)));
+    d.masters.push_str(&format!("<x:w>{}</x:w>", "<x:i/>".repeat(rdrawcraft_odg::limits::MAX_READ_XML_NODES / 2 - 20_000)));
     let mover = r#"<draw:rect draw:name="mover" svg:x="1cm" svg:y="1cm" svg:width="1cm" svg:height="1cm"/>"#;
     // The big picture shown by four frames, and each of the three others by one.
     let frames = frame.repeat(4) + &["b", "c", "d"].iter().map(|n| frame.replace("big", n)).collect::<String>();
     d.pages = format!(
         r#"<draw:page draw:name="p" draw:master-page-name="Default">{mover}{frames}{polygon}{polygon}{spaces}{}</draw:page><x:w>{}</x:w>"#,
         unshared_rects(SHAPES_AT_ONCE),
-        "<x:i/>".repeat(diacraft_odg::limits::MAX_READ_XML_NODES / 2 - 60_000)
+        "<x:i/>".repeat(rdrawcraft_odg::limits::MAX_READ_XML_NODES / 2 - 60_000)
     );
     let extra = ["Pictures/big.png", "Pictures/b.png", "Pictures/c.png", "Pictures/d.png"];
     part_by_part(d, &extra, &|name| picture(if name.ends_with("big.png") { 250_000_000 } else { 240_000_000 }))
@@ -271,13 +271,13 @@ fn child() {
                 let parts = parts
                     .into_iter()
                     .map(|p| match p {
-                        diacraft_doc::TextPart::Chars(c) if c.ends_with('b') => {
-                            diacraft_doc::TextPart::Chars(Arc::from(format!("{}c", &c[..c.len() - 1])))
+                        rdrawcraft_doc::TextPart::Chars(c) if c.ends_with('b') => {
+                            rdrawcraft_doc::TextPart::Chars(Arc::from(format!("{}c", &c[..c.len() - 1])))
                         }
                         other => other,
                     })
                     .collect();
-                s.text = Some(Arc::new(diacraft_doc::Text { parts, ..Default::default() }));
+                s.text = Some(Arc::new(rdrawcraft_doc::Text { parts, ..Default::default() }));
             };
             let mut o = open_bytes(Drawing::a4().page(&shape(1_000)).bytes());
             assert!(o.doc.pages.get(0).unwrap().shapes.get(0).unwrap().text.is_some(), "the reader read the paragraph");
@@ -292,8 +292,8 @@ fn child() {
             let saved = write_with(&o.doc, Some(&OriginalPackage { bytes: &o.bytes, index: &o.index }), &WriteOptions::default())
                 .expect("a paragraph of five saves");
             let back = open_bytes(saved.bytes);
-            let text = |d: &diacraft_doc::Document| match d.pages.get(0).unwrap().shapes.get(0).unwrap().text.as_ref().unwrap().parts.first() {
-                Some(diacraft_doc::TextPart::Chars(c)) => c.to_string(),
+            let text = |d: &rdrawcraft_doc::Document| match d.pages.get(0).unwrap().shapes.get(0).unwrap().text.as_ref().unwrap().parts.first() {
+                Some(rdrawcraft_doc::TextPart::Chars(c)) => c.to_string(),
                 _ => String::new(),
             };
             assert!(text(&back.doc).ends_with('c') && text(&back.doc).chars().count() == 2 + 5 * 65_536, "{}", text(&back.doc).chars().count());
@@ -310,7 +310,7 @@ fn child() {
             let mut o = open_bytes(Drawing::a4().page(&body).bytes());
             drop(body);
             let s = crate::write_core::shape_mut(&mut o.doc, 0, 1);
-            s.text = Some(Arc::new(diacraft_doc::Text { parts: vec![diacraft_doc::TextPart::Chars(Arc::from("a c"))], ..Default::default() }));
+            s.text = Some(Arc::new(rdrawcraft_doc::Text { parts: vec![rdrawcraft_doc::TextPart::Chars(Arc::from("a c"))], ..Default::default() }));
             let saved = write_with(&o.doc, Some(&OriginalPackage { bytes: &o.bytes, index: &o.index }), &WriteOptions::default());
             let class = saved.as_ref().err().map_or("saved", |e| e.class());
             println!("\nRESULT retext_huge_white_space class={class} VmHWM={}KiB", status_kib("VmHWM"));
@@ -359,9 +359,9 @@ fn child() {
             {
                 let page = Arc::make_mut(o.doc.pages.get_mut(0).expect("a page"));
                 let shape = Arc::make_mut(page.shapes.get_mut(5).expect("a shape"));
-                let mut user = diacraft_doc::Section::new("User", None);
+                let mut user = rdrawcraft_doc::Section::new("User", None);
                 for k in 0..1_200 {
-                    user.rows.push(Arc::new(diacraft_doc::Row { name: Some(Arc::from(format!("{name}{k}"))), ..diacraft_doc::Row::default() }));
+                    user.rows.push(Arc::new(rdrawcraft_doc::Row { name: Some(Arc::from(format!("{name}{k}"))), ..rdrawcraft_doc::Row::default() }));
                 }
                 Arc::make_mut(&mut shape.sheet).sections.push(Arc::new(user));
             }

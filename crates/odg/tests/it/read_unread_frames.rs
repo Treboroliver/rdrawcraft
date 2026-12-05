@@ -6,7 +6,7 @@
 //! text, and the save wrote it back; the check of the bytes made then refused it ("the reader does not read what the save wrote as y2"), so a drawing that opened could not be saved as an
 //! `.odg`. The text the reader does not read is no longer held: what is saved is what the cells say, and the report says that an attribute was read as absent.
 
-use diacraft_odg::{Limits, WriteOptions, read, write_with};
+use rdrawcraft_odg::{Limits, WriteOptions, read, write_with};
 
 use crate::drawing::{Drawing, close, cm};
 
@@ -28,7 +28,7 @@ fn circle(r: &str) -> Drawing {
 }
 
 /// The drawing read, and what the report says of attributes read as absent.
-fn read_with_notes(d: &Drawing) -> (diacraft_doc::Document, u64, Vec<String>) {
+fn read_with_notes(d: &Drawing) -> (rdrawcraft_doc::Document, u64, Vec<String>) {
     let (doc, report) = read(&d.bytes(), &Limits::default()).unwrap_or_else(|e| panic!("the drawing did not read: {} ({e})", e.class()));
     let count = report.warning_counts.get("frame_attribute_unread").copied().unwrap_or(0);
     let words = report.warnings.iter().filter(|w| w.contains("read as absent")).cloned().collect();
@@ -38,7 +38,7 @@ fn read_with_notes(d: &Drawing) -> (diacraft_doc::Document, u64, Vec<String>) {
 /// The drawing written from the model alone (what `file.save_as` an `.odg` of a drawing from another file does): it must be made, read again, and hold no attribute valued `unread` (the text
 /// it was not read from; `None` for none to look for).
 #[track_caller]
-fn saved_from_the_model(what: &str, doc: &diacraft_doc::Document, unread: Option<&str>) -> Vec<u8> {
+fn saved_from_the_model(what: &str, doc: &rdrawcraft_doc::Document, unread: Option<&str>) -> Vec<u8> {
     let written = write_with(doc, None, &WriteOptions::default()).unwrap_or_else(|e| panic!("{what}: the save was refused: {e}"));
     let text = String::from_utf8_lossy(&crate::write_core::part_bytes(&written.bytes, "content.xml")).into_owned();
     if let Some(unread) = unread {

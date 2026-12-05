@@ -16,13 +16,13 @@
 //! cell would draw nothing right).
 //!
 //! **What it costs.** The list is read once for a change, from a formula the model already holds; each old shape locates the references with the evaluator's own reading
-//! ([`diacraft_calc::Locator`]) within a budget of [`LOCATE_STEPS`], and writes at most [`MAX_COPY_CELLS`] cells.
+//! ([`rdrawcraft_calc::Locator`]) within a budget of [`LOCATE_STEPS`], and writes at most [`MAX_COPY_CELLS`] cells.
 
 use std::sync::Arc;
 
-use diacraft_calc::{Budget, EvalCtx, EvalOptions, Locator};
-use diacraft_doc::{Cell, CellAddr, Document, FormulaSlot, Resolver, ShapeRef, SheetRef};
-use diacraft_formula::{CellRef, Expr};
+use rdrawcraft_calc::{Budget, EvalCtx, EvalOptions, Locator};
+use rdrawcraft_doc::{Cell, CellAddr, Document, FormulaSlot, Resolver, ShapeRef, SheetRef};
+use rdrawcraft_formula::{CellRef, Expr};
 
 use super::change::kept_cell;
 use super::{Problem, shape_mut};

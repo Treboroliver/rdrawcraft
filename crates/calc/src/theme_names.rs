@@ -4,7 +4,7 @@
 //! (`ConnectorBegin`, `LineTransparency`, `ShadowStyle`). A `Connector...` and a `Line...` name read the same property: which list answers,
 //! the connector scheme's or the effect scheme's, is the shape's kind, not the name's.
 
-use diacraft_doc::{CellAddr, RowKey};
+use rdrawcraft_doc::{CellAddr, RowKey};
 
 /// What a stop cell of a theme gradient is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

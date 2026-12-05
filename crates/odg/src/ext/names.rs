@@ -1,5 +1,5 @@
-//! The names of DiaCraft's extension in a drawing (the proposal): every one is an `NCName` in
-//! the namespace `urn:app.diacraft:extension`.
+//! The names of RDrawCraft's extension in a drawing (the proposal): every one is an `NCName` in
+//! the namespace `urn:app.rdrawcraft:extension`.
 //!
 //! **A tier-2 attribute's name is one of these** (the local name, on the `style:graphic-properties` of a shape's own automatic style):
 //!
@@ -23,17 +23,17 @@
 //! and two upper-case hexadecimal digits (so `_` itself is `_5F`, a `.` is `_2E`), which makes every escaped name a run of letters, digits and
 //! `_`, and leaves `-` and `.` free to separate.
 
-use diacraft_doc::SectionKey;
+use rdrawcraft_doc::SectionKey;
 
-/// The namespace (`diacraft_doc::DIACRAFT_URN`).
-pub(crate) const URN: &str = diacraft_doc::DIACRAFT_URN;
+/// The namespace (`rdrawcraft_doc::RDRAWCRAFT_URN`).
+pub(crate) const URN: &str = rdrawcraft_doc::RDRAWCRAFT_URN;
 
-/// The prefix DiaCraft writes for the namespace.
-pub(crate) const PREFIX: &str = "diacraft";
+/// The prefix RDrawCraft writes for the namespace.
+pub(crate) const PREFIX: &str = "rdrawcraft";
 
 /// The version of the extension this build writes and reads: a reader that meets a higher one reads the names it knows, keeps the rest and warns
 /// once.
-pub(crate) const VERSION: &str = diacraft_doc::DIACRAFT_VERSION;
+pub(crate) const VERSION: &str = rdrawcraft_doc::RDRAWCRAFT_VERSION;
 
 /// The attribute names of one tier-2 shape that are not sections.
 pub(crate) const ID: &str = "id";

@@ -2,8 +2,8 @@
 //! to count the paragraphs of the shapes whose paragraphs changed, and not when only the characters of a paragraph changed; and a text that holds many lists, or
 //! many items put in one list, costs in proportion to them, at n and 4n.
 
-use diacraft_doc::TextPart;
-use diacraft_odg::{OriginalPackage, WriteOptions, WriteWork, write_counted};
+use rdrawcraft_doc::TextPart;
+use rdrawcraft_odg::{OriginalPackage, WriteOptions, WriteWork, write_counted};
 
 use crate::drawing::Drawing;
 use crate::write_core::{Open, open};
@@ -116,7 +116,7 @@ fn the_characters_of_an_inserted_paragraph_are_charged_as_copied() {
 /// Each marker the save writes is four attributes, charged: a file that holds the markers of the ends it names has four attributes fewer for each (the review of
 #[test]
 fn each_marker_written_is_four_attributes_charged() {
-    use diacraft_doc::{Cell, CellName, Value};
+    use rdrawcraft_doc::{Cell, CellName, Value};
     let connector_with = |o: &mut Open, numbers: &[f64]| {
         let id = o.index.next_id(0).unwrap();
         let mut c = crate::write_new::connector(id, (1.0, 10.0, 8.0, 12.0));
@@ -129,7 +129,7 @@ fn each_marker_written_is_four_attributes_charged() {
         crate::write_new::push_shape(&mut o.doc, c);
     };
     let marker = |n: u32, d: &str| {
-        format!(r#"<draw:marker draw:name="DiaCraft_20_end_20_{n}" draw:display-name="DiaCraft end {n}" svg:viewBox="0 0 10 10" svg:d="{d}"/>"#)
+        format!(r#"<draw:marker draw:name="RDrawCraft_20_end_20_{n}" draw:display-name="RDrawCraft end {n}" svg:viewBox="0 0 10 10" svg:d="{d}"/>"#)
     };
     let attributes = |held: bool| {
         let held_markers = if held { format!("{}{}", marker(4, "M 0 0"), marker(10, "M 0 0")) } else { String::new() };
@@ -156,7 +156,7 @@ fn faces_named_alike(n: usize) -> (WriteWork, usize) {
 
 /// The file holds `n` faces named `F`, `F 2` to `F n`, and a run of the one text asks for the family `F`.
 fn taken_names(n: usize) -> Open {
-    use diacraft_doc::{Cell, CellName, Row, Section, Value};
+    use rdrawcraft_doc::{Cell, CellName, Row, Section, Value};
     let mut d = drawing_of("<text:p>plain</text:p>");
     let mut fonts = String::from(r#"<style:font-face style:name="F" svg:font-family="Other 1"/>"#);
     for k in 2..=n {
@@ -183,7 +183,7 @@ fn taken_names(n: usize) -> Open {
 fn the_numbers_tried_for_a_face_name_stop_at_the_step_cap() {
     let o = taken_names(3_000);
     let mut work = WriteWork::default();
-    let options = WriteOptions { limits: diacraft_odg::Limits { max_write_steps: 1_000, ..Default::default() }, ..Default::default() };
+    let options = WriteOptions { limits: rdrawcraft_odg::Limits { max_write_steps: 1_000, ..Default::default() }, ..Default::default() };
     let refused = write_counted(&o.doc, Some(&OriginalPackage { bytes: &o.bytes, index: &o.index }), &options, &mut work).err().map(|e| e.class());
     assert_eq!(refused, Some("write_limit"));
     assert!(work.steps_used() <= 1_010, "{} steps taken for a cap of 1,000", work.steps_used());

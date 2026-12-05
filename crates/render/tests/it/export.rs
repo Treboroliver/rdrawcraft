@@ -3,10 +3,10 @@
 
 use std::sync::Arc;
 
-use diacraft_color::Rgba;
-use diacraft_render::export::{ExportError, PageLayout, export_png};
-use diacraft_render::{Paint, Pixmap, Renderer, SkipKind, Target, TextRun};
-use diacraft_testkit::build::ShapeBuilder;
+use rdrawcraft_color::Rgba;
+use rdrawcraft_render::export::{ExportError, PageLayout, export_png};
+use rdrawcraft_render::{Paint, Pixmap, Renderer, SkipKind, Target, TextRun};
+use rdrawcraft_testkit::build::ShapeBuilder;
 use kurbo::{Affine, BezPath, Shape as _, Stroke};
 
 use crate::support::*;
@@ -93,7 +93,7 @@ fn red_box() -> ShapeBuilder {
 }
 
 fn label(text: &str) -> ShapeBuilder {
-    use diacraft_doc::RowKey;
+    use rdrawcraft_doc::RowKey;
     rect(2, 0.5, 2.5, 3.0, 1.0)
         .cell("FillPattern", "0")
         .cell("LinePattern", "0")
@@ -157,9 +157,9 @@ fn letters_go_to_a_target_that_wants_text_with_the_characters_they_stand_for_and
 /// space at the break drew `Order`, `received and` and `payment`.
 #[test]
 fn a_block_between_a_lines_width_and_its_width_with_the_trailing_space_draws_the_last_word_on_that_line() {
-    use diacraft_doc::RowKey;
-    let db = diacraft_fonts::FontDb::bundled();
-    let family = db.pick("Ubuntu Light", diacraft_fonts::FontStyle::default()).family().to_owned();
+    use rdrawcraft_doc::RowKey;
+    let db = rdrawcraft_fonts::FontDb::bundled();
+    let family = db.pick("Ubuntu Light", rdrawcraft_fonts::FontStyle::default()).family().to_owned();
     let m = 8.0 / 72.0;
     let width = m + 6659.0 / 6000.0 + 228.0 / 6000.0 / 2.0;
     let mut sb = rect(2, 0.5, 2.0, width, 1.0)
@@ -277,8 +277,8 @@ fn a_page_layout_puts_the_top_left_corner_of_the_page_at_the_origin_and_refuses_
 #[test]
 fn an_export_may_spend_a_minute_and_half_a_minute_each_on_text_and_on_labels() {
     use std::time::Duration;
-    let limits = diacraft_render::export::export_limits();
-    let window = diacraft_render::Limits::default();
+    let limits = rdrawcraft_render::export::export_limits();
+    let window = rdrawcraft_render::Limits::default();
     assert_eq!(
         (limits.frame_time, limits.text_time, limits.label_time),
         (Some(Duration::from_secs(60)), Some(Duration::from_secs(30)), Some(Duration::from_secs(30)))
@@ -295,6 +295,6 @@ fn an_export_may_spend_a_minute_and_half_a_minute_each_on_text_and_on_labels() {
     );
     assert_eq!(window.max_label_chars, 100_000);
     // And no time at all for an export that is to draw everything.
-    let free = diacraft_render::Limits::unlimited_time();
+    let free = rdrawcraft_render::Limits::unlimited_time();
     assert_eq!((free.frame_time, free.text_time, free.label_time), (None, None, None));
 }

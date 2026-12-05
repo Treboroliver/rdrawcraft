@@ -1,4 +1,4 @@
-//! A regression found by the 0.2.4 gate: a span of a text style that a second shape shares comes back from a visit through `.diacraft` with **every property its style stated**, and not
+//! A regression found by the 0.2.4 gate: a span of a text style that a second shape shares comes back from a visit through `.rdrawcraft` with **every property its style stated**, and not
 //! with a new automatic style that lost the Asian and complex sizes and the Asian weight and states the defaults (`font-style` normal, `font-variant` normal, `text-underline-style` none) it never had.
 //!
 //! The cause: the first span of a shape's text is on row 0 of its `Character` section, which holds the cells that differ from the shape's own, and a later one is on a row that holds every cell its chain
@@ -11,7 +11,7 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use diacraft_container::xml::{self, El};
+use rdrawcraft_container::xml::{self, El};
 use proptest::prelude::*;
 
 use crate::drawing::Drawing;
@@ -228,7 +228,7 @@ fn paragraphs_of(bytes: &[u8]) -> Vec<String> {
 }
 
 /// What is wrong with the way `written` writes `source`: both shapes and every paragraph's text are there as they were, and each of the two texts is on a span whose own style (the standard's
-/// attributes, read apart from DiaCraft's data) states the Western language and country and the Asian `zxx`.
+/// attributes, read apart from RDrawCraft's data) states the Western language and country and the Asian `zxx`.
 fn mixed_problems(what: &str, kind: &str, source: &[u8], written: &[u8]) -> Vec<String> {
     let spans = spans_of(written);
     let mut found = Vec::new();

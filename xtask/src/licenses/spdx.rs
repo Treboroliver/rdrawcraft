@@ -1,8 +1,8 @@
 //! SPDX licence expressions, as crates write them in `Cargo.toml` (`MIT OR Apache-2.0`, `(MIT OR Apache-2.0) AND Unicode-3.0`, the old
-//! `MIT/Apache-2.0`): parsing them, and choosing which licence DiaCraft uses a crate under.
+//! `MIT/Apache-2.0`): parsing them, and choosing which licence RDrawCraft uses a crate under.
 //!
-//! **The choice.** An `OR` offers alternatives and DiaCraft takes one of the licences its own policy allows (`deny.toml`). It takes
-//! the best-ranked: MIT where it is offered (DiaCraft's own licence), then Apache-2.0, then the other permissive ones ([`rank`]). An `AND` asks
+//! **The choice.** An `OR` offers alternatives and RDrawCraft takes one of the licences its own policy allows (`deny.toml`). It takes
+//! the best-ranked: MIT where it is offered (RDrawCraft's own licence), then Apache-2.0, then the other permissive ones ([`rank`]). An `AND` asks
 //! for all its parts. A licence outside the allowed list is never chosen: an expression that offers no allowed way is an error.
 
 use std::collections::BTreeSet;
@@ -112,7 +112,7 @@ fn parse_atom(tokens: &[String], at: &mut usize, depth: usize) -> Result<Expr, S
     Ok(Expr::Id(token.clone()))
 }
 
-/// How much DiaCraft prefers a licence when a crate offers several: lower is better. MIT is DiaCraft's own, then Apache-2.0.
+/// How much RDrawCraft prefers a licence when a crate offers several: lower is better. MIT is RDrawCraft's own, then Apache-2.0.
 pub fn rank(id: &str) -> u32 {
     match base_id(id) {
         "MIT" => 0,
@@ -152,7 +152,7 @@ fn collect(expr: &Expr, out: &mut BTreeSet<String>) {
     }
 }
 
-/// The licences DiaCraft uses the expression's crate under, in the order the expression names them, or the licences that stand in the way
+/// The licences RDrawCraft uses the expression's crate under, in the order the expression names them, or the licences that stand in the way
 /// (the ones `allowed` refuses, in every alternative that was tried).
 pub fn choose(expr: &Expr, allowed: &dyn Fn(&str) -> bool) -> Result<Vec<String>, Vec<String>> {
     match expr {

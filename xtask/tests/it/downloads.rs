@@ -13,12 +13,12 @@ fn assets() -> Vec<(String, String)> {
     settings["assets"].as_object().expect("site.json has assets").iter().map(|(id, name)| (id.clone(), name.as_str().unwrap().to_owned())).collect()
 }
 
-/// The list the release workflow's last job checks the release against: the `"diacraft-$VERSION-...` words of its `expected=$(printf` command, with `{version}` for the version.
+/// The list the release workflow's last job checks the release against: the `"rdrawcraft-$VERSION-...` words of its `expected=$(printf` command, with `{version}` for the version.
 fn listed_files() -> Vec<String> {
     let workflow = read(".github/workflows/release.yml");
     let start = workflow.find("expected=$(printf").expect("the checksums job has a list of the files");
     let list = &workflow[start..workflow[start..].find("| sort").map(|i| start + i).expect("the list is sorted")];
-    list.split('"').filter(|word| word.starts_with("diacraft-$VERSION-")).map(|word| word.replace("$VERSION", "{version}")).collect()
+    list.split('"').filter(|word| word.starts_with("rdrawcraft-$VERSION-")).map(|word| word.replace("$VERSION", "{version}")).collect()
 }
 
 #[test]
@@ -55,33 +55,33 @@ fn the_names_follow_one_pattern_system_cpu_and_kind() {
             _ => cpu,
         };
         let portable = if (system, kind) == ("windows", "zip") { "-portable" } else { "" };
-        assert_eq!(name, format!("diacraft-{{version}}-{system}-{in_name}{portable}.{extension}"), "{id}");
+        assert_eq!(name, format!("rdrawcraft-{{version}}-{system}-{in_name}{portable}.{extension}"), "{id}");
         // There is no build for both CPUs at once (the owner, 2026-11-25: no universal macOS download): each download is for one CPU.
         assert!(["x86_64", "arm64"].contains(&cpu), "{id}");
     }
 }
 
-/// The names the launchers read, `diacraft-<version>-<system>-<cpu>[-portable].<extension>` with a version that starts with a digit, for one release of the example version 0.2.1:
+/// The names the launchers read, `rdrawcraft-<version>-<system>-<cpu>[-portable].<extension>` with a version that starts with a digit, for one release of the example version 0.2.1:
 /// the sixteen files, written out, as the release workflow lists them. The git tag stays `v0.2.1`, and so does the folder of its release; no file name has the `v`.
 #[test]
 fn the_sixteen_files_of_a_release_are_named_as_the_launchers_read_them() {
     let wanted = [
-        "diacraft-0.2.1-linux-x86_64.AppImage",
-        "diacraft-0.2.1-linux-x86_64.deb",
-        "diacraft-0.2.1-linux-x86_64.rpm",
-        "diacraft-0.2.1-linux-x86_64.tar.gz",
-        "diacraft-0.2.1-linux-aarch64.AppImage",
-        "diacraft-0.2.1-linux-aarch64.deb",
-        "diacraft-0.2.1-linux-aarch64.rpm",
-        "diacraft-0.2.1-linux-aarch64.tar.gz",
-        "diacraft-0.2.1-windows-x64.msi",
-        "diacraft-0.2.1-windows-x64-portable.zip",
-        "diacraft-0.2.1-windows-arm64.msi",
-        "diacraft-0.2.1-windows-arm64-portable.zip",
-        "diacraft-0.2.1-macos-arm64.dmg",
-        "diacraft-0.2.1-macos-arm64.zip",
-        "diacraft-0.2.1-macos-x86_64.dmg",
-        "diacraft-0.2.1-macos-x86_64.zip",
+        "rdrawcraft-0.2.1-linux-x86_64.AppImage",
+        "rdrawcraft-0.2.1-linux-x86_64.deb",
+        "rdrawcraft-0.2.1-linux-x86_64.rpm",
+        "rdrawcraft-0.2.1-linux-x86_64.tar.gz",
+        "rdrawcraft-0.2.1-linux-aarch64.AppImage",
+        "rdrawcraft-0.2.1-linux-aarch64.deb",
+        "rdrawcraft-0.2.1-linux-aarch64.rpm",
+        "rdrawcraft-0.2.1-linux-aarch64.tar.gz",
+        "rdrawcraft-0.2.1-windows-x64.msi",
+        "rdrawcraft-0.2.1-windows-x64-portable.zip",
+        "rdrawcraft-0.2.1-windows-arm64.msi",
+        "rdrawcraft-0.2.1-windows-arm64-portable.zip",
+        "rdrawcraft-0.2.1-macos-arm64.dmg",
+        "rdrawcraft-0.2.1-macos-arm64.zip",
+        "rdrawcraft-0.2.1-macos-x86_64.dmg",
+        "rdrawcraft-0.2.1-macos-x86_64.zip",
     ];
     let named = |names: Vec<String>| -> BTreeSet<String> { names.iter().map(|name| name.replace("{version}", "0.2.1")).collect() };
     let in_workflow = named(listed_files());
@@ -90,7 +90,7 @@ fn the_sixteen_files_of_a_release_are_named_as_the_launchers_read_them() {
     assert_eq!(in_workflow, wanted, "the workflow's list");
     assert_eq!(in_site, wanted, "site.json's names");
     for name in &wanted {
-        let rest = name.strip_prefix("diacraft-").expect(name);
+        let rest = name.strip_prefix("rdrawcraft-").expect(name);
         let (version, rest) = rest.split_once('-').expect(name);
         assert!(version.starts_with(|c: char| c.is_ascii_digit()), "{name}: the version starts with a digit");
         let (system, rest) = rest.split_once('-').expect(name);
@@ -121,7 +121,7 @@ fn the_workflow_names_every_file_by_the_version_and_the_checksums_file_sha256sum
     let workflow = read(".github/workflows/release.yml");
     let live: Vec<&str> = workflow.lines().filter(|l| !l.trim_start().starts_with('#')).collect();
     for line in &live {
-        assert!(!line.contains("diacraft-$NAME-") && !line.contains("diacraft-$TAG-"), "a file named by the tag: {line}");
+        assert!(!line.contains("rdrawcraft-$NAME-") && !line.contains("rdrawcraft-$TAG-"), "a file named by the tag: {line}");
         assert!(
             !line.contains("windows-$ARCH") && !line.contains("linux-$ARCH"),
             "a file named by the CPU of the matrix, which is not the CPU of the name: {line}"
@@ -238,7 +238,7 @@ fn the_home_page_lists_each_download_once_in_the_cpu_rows_and_the_main_button_of
         assert!(in_the_release.contains(&file), "{id}: {file} is not one of the files the release workflow lists");
         // A reader hears what it is, and which CPU; a link that says only `.zip` has the whole sentence in its label.
         let label = attribute(tag, "aria-label");
-        assert!(label.starts_with("Download DiaCraft for "), "{id}: {label}");
+        assert!(label.starts_with("Download RDrawCraft for "), "{id}: {label}");
         let (system, cpu) = (id.split('-').next().unwrap(), id.split('-').nth(1).unwrap());
         let said = match (system, cpu) {
             ("macos", "x86_64") => "Intel (x64)",
@@ -457,9 +457,9 @@ fn the_macos_job_makes_checks_and_uploads_a_download_for_each_cpu_and_no_univers
         assert!(mac.contains(call), "the check of a download is not run: {call}");
     }
     for needed in [
-        "ditto -x -k \"dist/diacraft-$VERSION-macos-$cpu.zip\"",
+        "ditto -x -k \"dist/rdrawcraft-$VERSION-macos-$cpu.zip\"",
         "hdiutil attach -nobrowse -readonly -noverify",
-        "dist/diacraft-$VERSION-macos-$cpu.dmg",
+        "dist/rdrawcraft-$VERSION-macos-$cpu.dmg",
         "lipo -archs",
         "packaging/smoke.sh --licences",
         "codesign --verify --strict",
@@ -468,13 +468,13 @@ fn the_macos_job_makes_checks_and_uploads_a_download_for_each_cpu_and_no_univers
     }
     // The Intel programs run under Rosetta where it is there, and the step says which it did.
     assert!(mac.contains("arch -x86_64 /usr/bin/true"), "Rosetta is looked for before the Intel programs are run");
-    assert!(mac.contains("arch -x86_64 \"$dir/diacraft-cli\" --version") && mac.contains("arch -x86_64 \"$app/Contents/MacOS/DiaCraft\" --version"));
+    assert!(mac.contains("arch -x86_64 \"$dir/rdrawcraft-cli\" --version") && mac.contains("arch -x86_64 \"$app/Contents/MacOS/RDrawCraft\" --version"));
     assert!(mac.contains("were run under Rosetta") && mac.contains("were not run, and their headers (lipo) were checked"), "it says which it did");
     // The six files are uploaded.
     let upload = mac.split("gh release upload").nth(1).expect("the upload");
     for cpu in ["arm64", "x86_64"] {
         for kind in ["dmg", "zip"] {
-            assert!(upload.contains(&format!("dist/diacraft-$VERSION-macos-{cpu}.{kind}")), "{cpu} {kind} is not uploaded");
+            assert!(upload.contains(&format!("dist/rdrawcraft-$VERSION-macos-{cpu}.{kind}")), "{cpu} {kind} is not uploaded");
         }
     }
 }
@@ -523,12 +523,12 @@ fn there_is_no_universal_macos_download_in_the_release_the_site_or_the_packaging
 
 // ------------------------------------------------------------------------------------------------------------------------- the MCP bundles
 
-/// The bundles the release workflow's checksums job expects: the words of its list that start with `diacraft-mcp-$VERSION-`, with `{version}` for the version.
+/// The bundles the release workflow's checksums job expects: the words of its list that start with `rdrawcraft-mcp-$VERSION-`, with `{version}` for the version.
 fn listed_bundles() -> Vec<String> {
     let workflow = read(".github/workflows/release.yml");
     let start = workflow.find("expected=$(printf").expect("the checksums job has a list of the files");
     let list = &workflow[start..workflow[start..].find("| sort").map(|i| start + i).expect("the list is sorted")];
-    list.split('"').filter(|word| word.starts_with("diacraft-mcp-$VERSION-")).map(|word| word.replace("$VERSION", "{version}")).collect()
+    list.split('"').filter(|word| word.starts_with("rdrawcraft-mcp-$VERSION-")).map(|word| word.replace("$VERSION", "{version}")).collect()
 }
 
 /// The owner's ruling (2026-11-25): the release also holds the MCP bundles, one for each system and CPU the downloads are built for (`xtask::mcp::BUNDLES`: the registry's entry
@@ -557,26 +557,26 @@ fn the_checksums_job_lists_the_six_bundles_beside_the_sixteen_downloads_and_coun
 fn each_build_job_makes_checks_and_uploads_the_bundles_of_its_cpu() {
     let linux = job("linux");
     assert!(linux.contains("bash packaging/mcp-bundle.sh linux \"$VERSION\" dist \"target/$TARGET/release\""));
-    assert!(linux.contains("bash packaging/mcp-bundle-check.sh \"dist/diacraft-mcp-$VERSION-linux-$FILE_ARCH.mcpb\" $expected"));
+    assert!(linux.contains("bash packaging/mcp-bundle-check.sh \"dist/rdrawcraft-mcp-$VERSION-linux-$FILE_ARCH.mcpb\" $expected"));
     assert!(
-        linux.split("gh release upload").nth(1).unwrap().contains("\"dist/diacraft-mcp-$VERSION-linux-$FILE_ARCH.mcpb\""),
+        linux.split("gh release upload").nth(1).unwrap().contains("\"dist/rdrawcraft-mcp-$VERSION-linux-$FILE_ARCH.mcpb\""),
         "the Linux bundle is uploaded"
     );
     let windows = job("windows");
     assert!(windows.contains("bash packaging/mcp-bundle.sh windows \"$VERSION\" dist \"target/$TARGET/release\""));
-    assert!(windows.contains("bash packaging/mcp-bundle-check.sh \"dist/diacraft-mcp-$VERSION-windows-$FILE_ARCH.mcpb\" $expected"));
-    assert!(windows.split("gh release upload").nth(1).unwrap().contains("\"dist/diacraft-mcp-$VERSION-windows-$FILE_ARCH.mcpb\""));
+    assert!(windows.contains("bash packaging/mcp-bundle-check.sh \"dist/rdrawcraft-mcp-$VERSION-windows-$FILE_ARCH.mcpb\" $expected"));
+    assert!(windows.split("gh release upload").nth(1).unwrap().contains("\"dist/rdrawcraft-mcp-$VERSION-windows-$FILE_ARCH.mcpb\""));
     let mac = job("macos");
     for cpu_folder in ["aarch64-apple-darwin", "x86_64-apple-darwin"] {
         assert!(mac.contains(&format!("bash packaging/mcp-bundle.sh macos \"$VERSION\" dist target/{cpu_folder}/release")), "{cpu_folder}");
     }
     // The Apple silicon bundle runs here; the Intel one under Rosetta where it is there, and its files are looked at where it is not, and the step says which.
-    assert!(mac.contains("bash packaging/mcp-bundle-check.sh \"dist/diacraft-mcp-$VERSION-macos-arm64.mcpb\" $expected"));
-    assert!(mac.contains("RUN_WITH=\"arch -x86_64\" bash packaging/mcp-bundle-check.sh \"dist/diacraft-mcp-$VERSION-macos-x86_64.mcpb\" $expected"));
-    assert!(mac.contains("bash packaging/mcp-bundle-check.sh --no-run \"dist/diacraft-mcp-$VERSION-macos-x86_64.mcpb\" $expected"));
+    assert!(mac.contains("bash packaging/mcp-bundle-check.sh \"dist/rdrawcraft-mcp-$VERSION-macos-arm64.mcpb\" $expected"));
+    assert!(mac.contains("RUN_WITH=\"arch -x86_64\" bash packaging/mcp-bundle-check.sh \"dist/rdrawcraft-mcp-$VERSION-macos-x86_64.mcpb\" $expected"));
+    assert!(mac.contains("bash packaging/mcp-bundle-check.sh --no-run \"dist/rdrawcraft-mcp-$VERSION-macos-x86_64.mcpb\" $expected"));
     let upload = mac.split("gh release upload").nth(1).unwrap();
     for cpu in ["arm64", "x86_64"] {
-        assert!(upload.contains(&format!("\"dist/diacraft-mcp-$VERSION-macos-{cpu}.mcpb\"")), "{cpu}");
+        assert!(upload.contains(&format!("\"dist/rdrawcraft-mcp-$VERSION-macos-{cpu}.mcpb\"")), "{cpu}");
     }
     // The bundle's program is the one of the download: it is made from the same folder of programs, after the signing hooks (a signed program is bundled signed).
     for (name, text) in [("linux", &linux), ("windows", &windows), ("macos", &mac)] {
@@ -606,12 +606,12 @@ fn the_linux_job_makes_installs_checks_and_uploads_an_rpm_for_each_cpu_in_a_fedo
     let make =
         linux.find("bash packaging/linux/rpm-in-fedora.sh make \"$VERSION\" dist \"target/$TARGET/release\"").expect("the job makes the package");
     let check = linux
-        .find("bash packaging/linux/rpm-in-fedora.sh check \"dist/diacraft-$VERSION-linux-$FILE_ARCH.rpm\" $expected")
+        .find("bash packaging/linux/rpm-in-fedora.sh check \"dist/rdrawcraft-$VERSION-linux-$FILE_ARCH.rpm\" $expected")
         .expect("the job installs the package it made and checks what it did");
     let deb = linux.find("packaging/linux/make-deb.sh").expect("the .deb is made");
     let upload = linux.find("gh release upload").expect("the files are uploaded");
     assert!(deb < make && make < check && check < upload, "the .rpm is made after the .deb, checked before it is uploaded");
-    assert!(linux[upload..].contains("\"dist/diacraft-$VERSION-linux-$FILE_ARCH.rpm\""), "the .rpm is uploaded with the other files of its CPU");
+    assert!(linux[upload..].contains("\"dist/rdrawcraft-$VERSION-linux-$FILE_ARCH.rpm\""), "the .rpm is uploaded with the other files of its CPU");
     // The tag is expected only for a release: a run by hand on a branch makes up its own.
     let step = &linux[linux.find("- name: Smoke test the .rpm").expect("the step")..];
     assert!(step.contains("if [ \"$PUBLISH\" = true ]; then expected=$NAME; else expected=\"\"; fi"), "the check is given the tag of a release only");
@@ -620,8 +620,8 @@ fn the_linux_job_makes_installs_checks_and_uploads_an_rpm_for_each_cpu_in_a_fedo
     // The sums job expects both, and the notes name them.
     let sums = job("checksums");
     for cpu in ["x86_64", "aarch64"] {
-        assert!(sums.contains(&format!("\"diacraft-$VERSION-linux-{cpu}.rpm\"")), "the checksums job does not list the {cpu} .rpm");
-        assert!(job("draft").contains(&format!("diacraft-$VERSION-linux-{cpu}.rpm (Fedora)")), "the notes do not name the {cpu} .rpm");
+        assert!(sums.contains(&format!("\"rdrawcraft-$VERSION-linux-{cpu}.rpm\"")), "the checksums job does not list the {cpu} .rpm");
+        assert!(job("draft").contains(&format!("rdrawcraft-$VERSION-linux-{cpu}.rpm (Fedora)")), "the notes do not name the {cpu} .rpm");
     }
 }
 
@@ -630,7 +630,7 @@ fn the_linux_job_makes_installs_checks_and_uploads_an_rpm_for_each_cpu_in_a_fedo
 fn the_draft_notes_name_the_six_bundles_and_say_what_they_are_for() {
     let workflow = read(".github/workflows/release.yml");
     for bundle in &xtask::mcp::BUNDLES {
-        let name = format!("diacraft-mcp-$VERSION-{}-{}.mcpb", bundle.os, bundle.cpu);
+        let name = format!("rdrawcraft-mcp-$VERSION-{}-{}.mcpb", bundle.os, bundle.cpu);
         assert!(workflow.contains(&name), "{name}");
     }
     let draft = job("draft");

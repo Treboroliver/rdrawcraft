@@ -8,8 +8,8 @@
 //! 1. the root: `office:document` by namespace, whatever its prefix, with its `office:mimetype` and `office:version`; another kind of document
 //!    is `not_a_drawing`, a media type of no kind this crate knows (or none) is read as a drawing with the warning `mimetype_irregular`;
 //! 2. the children, each by its name wherever it stands: **the first of each is used** and the rest are kept as bytes, with one warning
-//!    `flat_order_irregular` for a child out of the order or repeated; the first child in DiaCraft's namespace is DiaCraft's extension (R35,
-//!    [`Document::diacraft`]), a second one is one warning `extension_repeated`, and any other foreign child is kept and counted;
+//!    `flat_order_irregular` for a child out of the order or repeated; the first child in RDrawCraft's namespace is RDrawCraft's extension (R35,
+//!    [`Document::rdrawcraft`]), a second one is one warning `extension_repeated`, and any other foreign child is kept and counted;
 //! 3. the generator and the scale from `office:meta` and `office:settings`, the styles from the four styles children (**one container** of automatic
 //!    styles, searched before `office:styles`, with `style_name_repeated` for a name the container holds twice), then the master pages' shapes and the
 //!    pages, as for a package.
@@ -21,9 +21,9 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_container::xml::{self, El, Node};
-use diacraft_container::{ContainerError, Work};
-use diacraft_doc::Document;
+use rdrawcraft_container::xml::{self, El, Node};
+use rdrawcraft_container::{ContainerError, Work};
+use rdrawcraft_doc::Document;
 
 use super::names::{Names, Ns};
 use super::{Reader, pages, shapes, sheets, styles, texts};
@@ -144,7 +144,7 @@ impl Reader<'_> {
                         self.not_kept("container_markup", 1);
                     }
                 },
-                Ns::Diacraft => {
+                Ns::Rdrawcraft => {
                     if extension.is_none() {
                         extension = Some(child);
                     } else {
@@ -164,7 +164,7 @@ impl Reader<'_> {
             });
         }
         if repeated {
-            self.warn("extension_repeated", || "the document holds DiaCraft's extension more than once: the first is read".to_owned());
+            self.warn("extension_repeated", || "the document holds RDrawCraft's extension more than once: the first is read".to_owned());
         }
         let taken = Taken { first };
         let one = |c: Child| taken.first.get(c.rank()).copied().flatten();
@@ -227,18 +227,18 @@ impl Reader<'_> {
         };
         // The automatic styles of the one container that no shape, paragraph or run named.
         set.hold_unused(self, &mut names, &tree, styles::File::Content, one(Child::AutomaticStyles))?;
-        // DiaCraft's extension, kept whole as the model's own data; charged before it is copied.
-        let diacraft = match extension {
+        // RDrawCraft's extension, kept whole as the model's own data; charged before it is copied.
+        let rdrawcraft = match extension {
             Some(el) => {
                 let (items, bytes) = raw_cost(el);
                 self.take_items(items)?;
                 self.take_bytes(bytes)?;
                 let mut data = shapes::raw_element(el);
                 // The extension of a file that a build made before the id moved to `diacraft.app` wrote is held as the one this build writes (APPID).
-                diacraft_doc::use_current_namespace(&mut data);
+                rdrawcraft_doc::use_current_namespace(&mut data);
                 // A prefix the extension takes from the root's declaration of the old namespace is declared by the extension itself, in the current one: the model's data stands alone, and a save
                 // that writes it writes the current namespace, whatever the root of the file binds.
-                diacraft_doc::declare_inherited_namespace(&mut data, tree.attrs.iter().map(|(k, v)| (k.as_str(), v.as_str())));
+                rdrawcraft_doc::declare_inherited_namespace(&mut data, tree.attrs.iter().map(|(k, v)| (k.as_str(), v.as_str())));
                 Some(Arc::new(data))
             }
             None => None,
@@ -249,12 +249,12 @@ impl Reader<'_> {
         pages::assemble(self, &mut doc, &mut index, pages, out)?;
         // The pages' annotations are the document's comments: a flat drawing has no document file that gives a page another `ID`.
         super::comments::finish(self, &mut doc)?;
-        doc.styles = diacraft_doc::SharedVec::from_vec(sheets.into_styles());
+        doc.styles = rdrawcraft_doc::SharedVec::from_vec(sheets.into_styles());
         // A flat drawing has no package entries, so there is none to leave out of the model's parts.
         let _no_entries = super::odfdoc::finish(self, &mut doc, std::mem::take(&mut set.doc), None)?;
-        doc.diacraft = diacraft;
+        doc.rdrawcraft = rdrawcraft;
         // The document's own data: `office:meta` is `meta.xml`'s and `office:settings` is `settings.xml`'s, held in the model as a package's are, so that a drawing saved as a
-        // package or as a `.diacraft` file keeps its title, its properties, its generator and its settings. A flat drawing has no package, so its font faces and these are
+        // package or as a `.rdrawcraft` file keeps its title, its properties, its generator and its settings. A flat drawing has no package, so its font faces and these are
         // all it gives of the document's own data. An `office:meta` that has attributes of its own is not read into fields, as a `meta.xml` of that shape is not: it stays in the
         // file's own bytes, and one note says so.
         let mut held = super::keep::Held::default();

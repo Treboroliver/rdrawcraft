@@ -17,7 +17,7 @@ use serde_json::json;
 
 use std::sync::Arc;
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::edit::geom::P;
 use crate::icon_image;
 use crate::icons;
@@ -107,7 +107,7 @@ fn paint_chevron(ui: &Ui, c: egui::Pos2, left: bool, colour: egui::Color32) {
     ui.painter().line_segment([b, z], Stroke::new(1.5, colour));
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The Shapes window as it stands: the strip, the floating window or the docked pane.
     pub(crate) fn shapes_window(&mut self, ui: &mut Ui, t: Tokens) {
         let pane = &mut self.ui.stencils.pane;
@@ -639,7 +639,7 @@ impl DiacraftApp {
         if count == 0 {
             return Err("no master is selected in the Shapes window".to_owned());
         }
-        let limit = diacraft_engine::MAX_BATCH_STEPS;
+        let limit = rdrawcraft_engine::MAX_BATCH_STEPS;
         if count > limit {
             return Err(format!("{count} masters are selected. Select at most {limit} masters to insert at once."));
         }
@@ -647,10 +647,10 @@ impl DiacraftApp {
     }
 
     /// The `shapes.insertSelected` command (Ctrl+Enter): the selected masters are put on the page, in one undo step.
-    pub(crate) fn command_insert_selected(&mut self) -> diacraft_engine::Result<()> {
+    pub(crate) fn command_insert_selected(&mut self) -> rdrawcraft_engine::Result<()> {
         let masters = self.selected_masters();
         if masters.is_empty() {
-            return Err(diacraft_engine::EngineError::Disabled {
+            return Err(rdrawcraft_engine::EngineError::Disabled {
                 cmd: "shapes.insertSelected".to_owned(),
                 reason: "no master is selected in the Shapes window".to_owned(),
             });
@@ -661,12 +661,12 @@ impl DiacraftApp {
 
     /// The `shapes.moveStencil` command: the stencil `id` takes the place `to` among the stencils of the title list, or moves
     /// `by` places (negative: up).
-    pub(crate) fn command_move_stencil(&mut self, id: &str, to: Option<i64>, by: Option<i64>) -> diacraft_engine::Result<()> {
-        let refused = |msg: String| diacraft_engine::EngineError::BadParams { cmd: "shapes.moveStencil".to_owned(), msg };
+    pub(crate) fn command_move_stencil(&mut self, id: &str, to: Option<i64>, by: Option<i64>) -> rdrawcraft_engine::Result<()> {
+        let refused = |msg: String| rdrawcraft_engine::EngineError::BadParams { cmd: "shapes.moveStencil".to_owned(), msg };
         let list = self.stencil_list();
         let order = stack::movable(&list);
         let Some(at) = order.iter().position(|o| o == id) else {
-            return Err(refused(format!("no stencil `{}` can be moved in the title list", diacraft_engine::shown(id, 32))));
+            return Err(refused(format!("no stencil `{}` can be moved in the title list", rdrawcraft_engine::shown(id, 32))));
         };
         let target = match (to, by) {
             (Some(to), None) => to,
@@ -825,10 +825,10 @@ pub(crate) fn paint_art(painter: &egui::Painter, rect: Rect, art: &Art, t: &Toke
     }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Gives the Shapes window the stencils in `list` (an answer of `stencil.list`) instead of the engine's own: for an app whose engine
     /// has others, and for a test.
-    pub fn with_stencil_list(mut self, list: &serde_json::Value) -> DiacraftApp {
+    pub fn with_stencil_list(mut self, list: &serde_json::Value) -> RdrawcraftApp {
         self.ui.stencils.list = Some(Arc::new(stencils::parse(list)));
         self.ui.stencils.fixed = true;
         self
@@ -924,15 +924,15 @@ impl DiacraftApp {
     /// The `shapes.search` command: searches every stencil for the words of `text` (`stencil.search`) and shows the results as the stencil `search`, each stencil's matches under its
     /// name. Blank text clears the search (and the stencil shown before it is shown again). `mode` (`all` or `any`) sets whether a master needs every word or one (Options, Advanced,
     /// Shape search: AND is the default) and, alone, searches the words of the last search again. A refusal is the engine's, in words, and the results stay as they were.
-    pub(crate) fn command_search(&mut self, text: Option<&str>, mode: Option<&str>) -> diacraft_engine::Result<()> {
+    pub(crate) fn command_search(&mut self, text: Option<&str>, mode: Option<&str>) -> rdrawcraft_engine::Result<()> {
         if let Some(mode) = mode {
             self.ui.stencils.search_any = match mode.trim() {
                 "all" => false,
                 "any" => true,
                 other => {
-                    return Err(diacraft_engine::EngineError::BadParams {
+                    return Err(rdrawcraft_engine::EngineError::BadParams {
                         cmd: "shapes.search".to_owned(),
-                        msg: format!("`mode` must be `all` or `any`, not `{}`", diacraft_engine::shown(other, 16)),
+                        msg: format!("`mode` must be `all` or `any`, not `{}`", rdrawcraft_engine::shown(other, 16)),
                     });
                 }
             };
@@ -948,7 +948,7 @@ impl DiacraftApp {
         let any = self.ui.stencils.search_any;
         let answer = self.execute("stencil.search", &json!({"text": words, "mode": if any { "any" } else { "all" }}))?;
         let Some(found) = stencils::parse_search(&answer) else {
-            return Err(diacraft_engine::EngineError::Internal { cmd: "shapes.search".to_owned(), msg: "the search answered no results".to_owned() });
+            return Err(rdrawcraft_engine::EngineError::Internal { cmd: "shapes.search".to_owned(), msg: "the search answered no results".to_owned() });
         };
         if self.ui.stencils.search.is_none() {
             self.ui.stencils.before_search = self.current_stencil();
@@ -1163,12 +1163,12 @@ impl DiacraftApp {
 
     /// The figure of a master from its own outline: a built-in master on a scratch drawing, a master of a stencil file in the session of its own that has
     /// the file open ([`Figured::CannotBe`] when the window does not know the file, or it cannot be opened again). **A stencil that could not be read because a file is being read**
-    /// (the open thread holds the memory a read may use, and the stencil is past the room it is given beside it: `diacraft_engine::memory`) is [`Figured::Later`]: it is not remembered
+    /// (the open thread holds the memory a read may use, and the stencil is past the room it is given beside it: `rdrawcraft_engine::memory`) is [`Figured::Later`]: it is not remembered
     /// as one that cannot be read, **and it is not asked for again while a read holds the budget**: the file is loaded and parsed on the window's thread each time it
     /// is asked for, until the room refuses it, and a frame asks for every tile of it. It is asked for once more when no read holds the budget.
     fn figure_of_master(&mut self, master: &MasterInfo) -> Figured {
         let Some(id) = &master.stencil else { return stencils::figure_of(master).map_or(Figured::CannotBe, Figured::Made) };
-        let reading = diacraft_engine::memory::reserved() > 0;
+        let reading = rdrawcraft_engine::memory::reserved() > 0;
         if !reading {
             self.ui.stencils.deferred.clear();
         }
@@ -1179,7 +1179,7 @@ impl DiacraftApp {
             let path = self.ui.stencils.files.iter().find(|(known, ..)| known == id).map(|(_, path, scope)| (path.clone(), scope.clone()));
             self.ui.stencils.scratch_opens = self.ui.stencils.scratch_opens.saturating_add(1);
             let opened = path.and_then(|(p, scope)| Scratch::open(&p, &scope));
-            if opened.is_none() && diacraft_engine::memory::reserved() > 0 {
+            if opened.is_none() && rdrawcraft_engine::memory::reserved() > 0 {
                 self.ui.stencils.deferred.insert(id.clone());
                 return Figured::Later;
             }

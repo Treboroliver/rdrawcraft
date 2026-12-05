@@ -11,8 +11,8 @@
 use std::process::Command;
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Format, Part, PartRole, RawAttrs, RawElement, RawNode};
-use diacraft_odg::{WriteOptions, WriteWork, write_counted};
+use rdrawcraft_doc::{Document, Format, Part, PartRole, RawAttrs, RawElement, RawNode};
+use rdrawcraft_odg::{WriteOptions, WriteWork, write_counted};
 
 use crate::model_write::blank;
 

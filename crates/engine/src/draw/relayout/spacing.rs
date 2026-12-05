@@ -16,7 +16,7 @@
 //!
 //! **Spacing Options** ([`set_spacing`]) writes `AvenueSizeX` and `AvenueSizeY`. They are lengths in the page's drawing units, as the cells are.
 
-use diacraft_doc::{CellAddr, CellEdit, Document, SheetRef, Value};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, SheetRef, Value};
 
 use super::breaks::{BREAK_MARGIN_INCHES, Breaks, delta_off, has_breaks, page_breaks};
 use super::scope::{self, Piece};

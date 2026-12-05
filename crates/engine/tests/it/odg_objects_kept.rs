@@ -8,8 +8,8 @@
 //! **C2.** A new EMF picture is typed `image/emf` ([RFC 7903](https://www.rfc-editor.org/rfc/rfc7903.html), read 2026-11-17), and a row of a file that says `image/x-emf`
 //! is kept as the file has it.
 
-use diacraft_container::zip::{ArchiveWriter, Method};
-use diacraft_doc::{Document, RawNode, Shape};
+use rdrawcraft_container::zip::{ArchiveWriter, Method};
+use rdrawcraft_doc::{Document, RawNode, Shape};
 use serde_json::json;
 
 use crate::odg_build::{DRAWING, Dir, Drawing, id_of, open_bytes_in, part_bytes, part_of, rect};
@@ -129,7 +129,7 @@ fn last(doc: &Document) -> &Shape {
 
 /// The names of the entries of a package.
 fn entries(bytes: &[u8]) -> Vec<String> {
-    diacraft_odg::Package::read(bytes, &diacraft_odg::Limits::default()).unwrap().entries().map(|e| e.name.clone()).collect()
+    rdrawcraft_odg::Package::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap().entries().map(|e| e.name.clone()).collect()
 }
 
 /// The manifest rows of the package that name `needle`, as written.
@@ -193,7 +193,7 @@ fn an_object_with_a_replacement_picture_that_a_save_deleted_and_an_undo_brought_
     save(&mut s);
 }
 
-/// B1: an object whose replacement picture is in a format DiaCraft does not draw (an SVG: the reader gives it the picture, no `ForeignType` and no marker) is refused as an
+/// B1: an object whose replacement picture is in a format RDrawCraft does not draw (an SVG: the reader gives it the picture, no `ForeignType` and no marker) is refused as an
 /// object too, and not by the words of a picture the writer cannot type. And an object that is a table, with a picture of its own.
 #[test]
 fn a_copy_of_an_object_whose_picture_is_not_one_that_is_drawn_or_that_is_a_table_is_refused_as_an_object() {

@@ -4,14 +4,14 @@
 //! each one stands and how many there are. A **trip** opens a file, saves it as an `.odg`, opens that and saves it as a VSDX file. The second conversion is the same trip of the
 //! file the first one made, and also an `.odg` saved as an `.odg` again.
 //!
-//! The shapes: one whose rows no `.odg` markup says (they ride in DiaCraft's data), one whose rows are exactly what the reader makes of the markup (nothing rode, so the section
+//! The shapes: one whose rows no `.odg` markup says (they ride in RDrawCraft's data), one whose rows are exactly what the reader makes of the markup (nothing rode, so the section
 //! was made again without its nodes), an instance that overrides one row of each section of its master, a line, and a group with a member.
 
 use std::collections::BTreeMap;
 
-use diacraft_container::xml::{El, Node};
-use diacraft_engine::Session;
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape_with};
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape_with};
 use serde_json::{Value, json};
 
 use crate::odg_build::{Dir, content_of};
@@ -52,7 +52,7 @@ fn frame(px: &str, py: &str) -> String {
     .concat()
 }
 
-/// A shape whose rows are absolute and hold formulas: no `.odg` markup says them, so the whole section rides in DiaCraft's data.
+/// A shape whose rows are absolute and hold formulas: no `.odg` markup says them, so the whole section rides in RDrawCraft's data.
 fn formula_shape() -> String {
     let geometry = format!(
         r#"<Section N="Geometry" IX="0">{}{}{}{}{}{}{}{}</Section>"#,
@@ -256,7 +256,7 @@ fn page_part(parts: &BTreeMap<String, Vec<u8>>) -> &[u8] {
 /// The section of a shape of the first page of a VSDX package, as a list of its children; `None` when the shape has none.
 fn outline(package: &[u8], shape: &str, section: &str) -> Option<Vec<String>> {
     let parts = parts_of(package);
-    let root = diacraft_opc::xml::parse(page_part(&parts)).unwrap();
+    let root = rdrawcraft_opc::xml::parse(page_part(&parts)).unwrap();
     let mut chain = Vec::new();
     let found = find(&mut chain, &root, shape).unwrap_or_else(|| panic!("no shape {shape} in the page"));
     chain.push(found);
@@ -267,7 +267,7 @@ fn outline(package: &[u8], shape: &str, section: &str) -> Option<Vec<String>> {
 /// The attribute `attr` of the cell `name` of the row `ix` of a section of a shape.
 fn written(package: &[u8], shape: &str, section: &str, ix: &str, name: &str, attr: &str) -> Option<String> {
     let parts = parts_of(package);
-    let root = diacraft_opc::xml::parse(page_part(&parts)).unwrap();
+    let root = rdrawcraft_opc::xml::parse(page_part(&parts)).unwrap();
     let found = find(&mut Vec::new(), &root, shape)?;
     let held = found.elements().find(|e| e.is("Section") && e.attr("N") == Some(section))?;
     let row = held.elements().find(|e| e.is("Row") && e.attr("IX") == Some(ix))?;
@@ -289,7 +289,7 @@ fn census(package: &[u8]) -> BTreeMap<String, usize> {
     let mut out = BTreeMap::new();
     for (name, bytes) in parts_of(package) {
         if name.ends_with(".xml") {
-            walk(&diacraft_opc::xml::parse(&bytes).unwrap(), &mut out);
+            walk(&rdrawcraft_opc::xml::parse(&bytes).unwrap(), &mut out);
         }
     }
     out
@@ -386,7 +386,7 @@ fn a_geometry_and_a_connection_section_keep_their_unknown_nodes_through_a_first_
     for (_, _, children) in expected() {
         for name in children.iter().filter_map(|c| c.strip_prefix('?')) {
             let held = content.matches(&format!("x:{name} ")).count();
-            // A group's data is in DiaCraft's document file and not in the page's content.
+            // A group's data is in RDrawCraft's document file and not in the page's content.
             if held != 1 && !name.starts_with("GCon") {
                 failures.push(format!("[first .odg] content.xml holds {name} {held} times"));
             }
@@ -409,7 +409,7 @@ fn a_geometry_and_a_connection_section_keep_their_unknown_nodes_through_a_first_
 
 /// The names of the elements a shape of the first page of an open drawing keeps in a section.
 fn held(s: &Session, shape: &str, section: &str) -> Vec<String> {
-    fn find<'a>(shapes: impl Iterator<Item = &'a std::sync::Arc<diacraft_doc::Shape>>, name: &str) -> Option<&'a diacraft_doc::Shape> {
+    fn find<'a>(shapes: impl Iterator<Item = &'a std::sync::Arc<rdrawcraft_doc::Shape>>, name: &str) -> Option<&'a rdrawcraft_doc::Shape> {
         for shape in shapes {
             if shape.name_u.as_deref() == Some(name) {
                 return Some(shape);
@@ -430,7 +430,7 @@ fn held(s: &Session, shape: &str, section: &str) -> Vec<String> {
         .filter(|s| s.name.as_str() == section)
         .flat_map(|s| s.passthrough.iter())
         .filter_map(|placed| match &placed.node {
-            diacraft_doc::RawNode::Element(el) => Some(format!("?{}", el.name.rsplit(':').next().unwrap_or(""))),
+            rdrawcraft_doc::RawNode::Element(el) => Some(format!("?{}", el.name.rsplit(':').next().unwrap_or(""))),
             _ => None,
         })
         .collect()
@@ -561,7 +561,7 @@ fn guide_package(angle: bool) -> Vec<u8> {
 /// The children of the shape of a name of the first page of a package.
 fn shape_children(package: &[u8], shape: &str) -> Vec<String> {
     let parts = parts_of(package);
-    let root = diacraft_opc::xml::parse(page_part(&parts)).unwrap();
+    let root = rdrawcraft_opc::xml::parse(page_part(&parts)).unwrap();
     let mut chain = Vec::new();
     let found = find(&mut chain, &root, shape).unwrap_or_else(|| panic!("no shape {shape} in the page"));
     children(&mut chain, found)
@@ -572,7 +572,7 @@ fn own_constant(s: &Session, shape: &str, cell: &str) -> Option<f64> {
     let id = id_of(s, shape);
     let found = s.document()?.pages.get(0)?.shapes.iter().find(|x| x.id == id)?;
     let held = found.sheet.cells.get(cell)?;
-    assert!(matches!(held.formula, diacraft_doc::FormulaSlot::Absent), "{cell} holds no formula");
+    assert!(matches!(held.formula, rdrawcraft_doc::FormulaSlot::Absent), "{cell} holds no formula");
     held.value.as_ref()?.number()
 }
 
@@ -603,13 +603,13 @@ fn a_guide_keeps_its_angle_of_zero_through_a_first_and_a_second_odg() {
     guide_trips(true, &["?GLead", "c:Angle", "c:FillPattern", "c:LinePattern", "?GAfterAngle", "c:PinX", "?GAfterPinX", "c:PinY", "?GAfterPinY"]);
 }
 
-/// The `.odg` writes a guide as a shape with a placeholder outline, which DiaCraft's data takes away: a read must not keep that outline's element as the guide's own.
+/// The `.odg` writes a guide as a shape with a placeholder outline, which RDrawCraft's data takes away: a read must not keep that outline's element as the guide's own.
 #[test]
 fn a_guide_with_no_angle_cell_gains_none_and_keeps_its_elements_through_a_second_odg() {
     guide_trips(false, &["?GLead", "?GAfterAngle", "c:FillPattern", "c:LinePattern", "c:PinX", "?GAfterPinX", "c:PinY", "?GAfterPinY"]);
 }
 
-/// The same for a guide that DiaCraft adds, along the page and across it, in a drawing saved as an `.odg`, saved again with no edit, and moved.
+/// The same for a guide that RDrawCraft adds, along the page and across it, in a drawing saved as an `.odg`, saved again with no edit, and moved.
 #[test]
 fn an_added_guide_keeps_its_angle_in_an_odg() {
     let dir = Dir::new();
@@ -686,7 +686,7 @@ fn kept_package() -> Vec<u8> {
 /// The `kept` attributes of a section of a shape and of its rows, as `section` or `r<IX>` and the value, and the elements its rows hold.
 fn kept_of(package: &[u8], shape: &str, section: &str) -> Vec<String> {
     let parts = parts_of(package);
-    let root = diacraft_opc::xml::parse(page_part(&parts)).unwrap();
+    let root = rdrawcraft_opc::xml::parse(page_part(&parts)).unwrap();
     let mut chain = Vec::new();
     let found = find(&mut chain, &root, shape).unwrap_or_else(|| panic!("no shape {shape} in the page"));
     chain.push(found);

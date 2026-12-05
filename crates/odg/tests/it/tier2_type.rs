@@ -2,7 +2,7 @@
 //! shape of no size, and `diacraft:type="Guide"` on its own automatic style says what it is, so that the file reads back with the kind it had. The attribute is the extension's
 //! (the name is proposed in the report), read and written like the others of tier 2.
 
-use diacraft_doc::ShapeType;
+use rdrawcraft_doc::ShapeType;
 
 use crate::drawing::{Drawing, only};
 use crate::write_core::{open, part, real};
@@ -25,7 +25,7 @@ fn a_style_that_says_guide_gives_the_shape_that_kind() {
     let (doc, report) = Drawing::a4().auto(&style(attrs)).page(&rect("")).read();
     let s = only(&doc);
     assert_eq!((s.kind.clone(), s.id), (ShapeType::Guide, 4));
-    assert_eq!(report.warning_counts.get("diacraft_tier2_unreadable"), None);
+    assert_eq!(report.warning_counts.get("rdrawcraft_tier2_unreadable"), None);
     assert!(s.sheet.cell("PinX").is_some(), "the frame is still the markup's");
 }
 
@@ -36,7 +36,7 @@ fn any_other_kind_is_left_out_with_a_warning() {
         let attrs = format!(r#"diacraft:version="1" diacraft:id="4" diacraft:type="{value}""#);
         let (doc, report) = Drawing::a4().auto(&style(&attrs)).page(&rect("")).read();
         assert_eq!(only(&doc).kind, ShapeType::Shape, "type {value:?}");
-        assert_eq!(report.warning_counts.get("diacraft_tier2_unreadable"), Some(&1), "type {value:?}");
+        assert_eq!(report.warning_counts.get("rdrawcraft_tier2_unreadable"), Some(&1), "type {value:?}");
     }
 }
 
@@ -54,7 +54,7 @@ fn a_new_guide_is_written_with_its_kind_and_reads_back_as_one() {
     let saved = real(&o.doc, &o.bytes, &o.index).unwrap_or_else(|e| panic!("saved: {e}"));
     let content = part(&saved.bytes, "content.xml");
     assert_eq!(content.matches("diacraft:type=\"Guide\"").count(), 1, "the guide says what it is and the other shape does not: {content}");
-    let (back, report) = diacraft_odg::read(&saved.bytes, &diacraft_odg::Limits::default()).unwrap();
+    let (back, report) = rdrawcraft_odg::read(&saved.bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     assert_eq!(report.warnings, Vec::<String>::new());
     let kinds: Vec<ShapeType> = back.pages.get(0).unwrap().shapes.iter().map(|s| s.kind.clone()).collect();
     assert_eq!(kinds[1..], [ShapeType::Guide, ShapeType::Shape], "{kinds:?}");

@@ -1,8 +1,8 @@
 //! `shape.place`: the Size & Position window's X and Y, an absolute place for the pins of many shapes at once,
 //! through `Session::execute` as the control channel calls it. Lengths are paper inches. The place is where `shape.placement` shows the pin on the page.
 
-use diacraft_engine::EngineError;
-use diacraft_testkit::package::shape;
+use rdrawcraft_engine::EngineError;
+use rdrawcraft_testkit::package::shape;
 use serde_json::json;
 
 use crate::edit::{doc, drop_shape, id_of, num, route};
@@ -10,7 +10,7 @@ use crate::panels::{P, assert_unchanged, ends, error_of, file_line, group_with_m
 use crate::{blank_session, check_session, run, snapshot};
 
 /// Where `shape.placement` says the pin of each shape is, `(x, y)` in inches.
-fn places(s: &mut diacraft_engine::Session, ids: &[u32]) -> Vec<P> {
+fn places(s: &mut rdrawcraft_engine::Session, ids: &[u32]) -> Vec<P> {
     let r = placement(s, ids);
     ids.iter()
         .map(|id| {
@@ -21,7 +21,7 @@ fn places(s: &mut diacraft_engine::Session, ids: &[u32]) -> Vec<P> {
 }
 
 /// Six rectangles at different places.
-fn six(s: &mut diacraft_engine::Session) -> Vec<u32> {
+fn six(s: &mut rdrawcraft_engine::Session) -> Vec<u32> {
     [(2.0, 1.0), (3.5, 2.5), (4.0, 4.0), (5.25, 5.5), (6.0, 7.0), (7.5, 2.0)].iter().map(|(x, y)| drop_shape(s, "rectangle", *x, *y)).collect()
 }
 
@@ -83,11 +83,11 @@ fn y_alone_moves_y_alone_and_x_and_y_together_put_every_shape_at_one_point() {
         "",
     );
     run(&mut f, "shape.place", json!({"ids": [1], "y": 5.0}));
-    let formula_of = |s: &diacraft_engine::Session| {
+    let formula_of = |s: &rdrawcraft_engine::Session| {
         let d = doc(s);
-        let shape = d.shape(&d.find_shape(diacraft_doc::Owner::Page(1), 1).unwrap()).unwrap();
-        match shape.sheet.lookup(&diacraft_doc::CellAddr::direct("PinX")) {
-            diacraft_doc::Lookup::Found(c) => c.formula.text().map(str::to_owned),
+        let shape = d.shape(&d.find_shape(rdrawcraft_doc::Owner::Page(1), 1).unwrap()).unwrap();
+        match shape.sheet.lookup(&rdrawcraft_doc::CellAddr::direct("PinX")) {
+            rdrawcraft_doc::Lookup::Found(c) => c.formula.text().map(str::to_owned),
             _ => None,
         }
     };
@@ -146,7 +146,7 @@ fn connectors_glued_to_a_placed_shape_follow_it_are_routed_again_and_stay_glued(
     let d = doc(&s);
     let begin = (num(d, c, "BeginX"), num(d, c, "BeginY"));
     assert!(near(begin.0 - begin_was.0, 1.0) && near(begin.1 - begin_was.1, 3.0), "the begin followed the shape: {begin_was:?} to {begin:?}");
-    let points = diacraft_engine::draw::connection_points(d, 1, a);
+    let points = rdrawcraft_engine::draw::connection_points(d, 1, a);
     let at = points.iter().find(|p| p.index == 3).unwrap();
     assert!(near_p(begin, (at.x, at.y)), "and is at the shape's connection point {:?}", (at.x, at.y));
     assert!(route(d, c).len() > 2 && route(d, c).iter().all(|p| p.0.is_finite() && p.1.is_finite()), "the route was made again: {:?}", route(d, c));
@@ -172,13 +172,13 @@ fn a_connector_glued_to_a_member_of_a_group_follows_the_group_that_is_placed() {
     let other = drop_shape(&mut s, "rectangle", 2.0, 4.0);
     let c = id_of(&run(&mut s, "connector.add", json!({"from": {"id": a, "point": 3}, "to": {"id": b, "point": 1}})));
     let g = id_of(&run(&mut s, "shape.group", json!({"ids": [a, other]})));
-    let point_of_a = |s: &diacraft_engine::Session| {
-        let points = diacraft_engine::draw::connection_points(doc(s), 1, a);
+    let point_of_a = |s: &rdrawcraft_engine::Session| {
+        let points = rdrawcraft_engine::draw::connection_points(doc(s), 1, a);
         let p = points.iter().find(|p| p.index == 3).unwrap();
         (p.x, p.y)
     };
     let was = point_of_a(&s);
-    let begin = |s: &diacraft_engine::Session| (num(doc(s), c, "BeginX"), num(doc(s), c, "BeginY"));
+    let begin = |s: &rdrawcraft_engine::Session| (num(doc(s), c, "BeginX"), num(doc(s), c, "BeginY"));
     assert!(near_p(begin(&s), was));
     let at = places(&mut s, &[g])[0];
     let r = run(&mut s, "shape.place", json!({"ids": [g], "x": at.0 + 1.5, "y": at.1 + 2.0}));
@@ -262,7 +262,7 @@ fn a_member_named_with_its_group_ends_at_the_place_as_the_group_does_and_is_not_
     );
     // A member that has moved makes the group the box of its members again, so the group's pin is the middle of that box and no longer the
     // place it was put at before the member went there (a group and a member cannot both have a pin at one place and the group be its members' box).
-    let corners = |id: u32| diacraft_engine::draw::shape_corners(doc(&s), 1, id).unwrap();
+    let corners = |id: u32| rdrawcraft_engine::draw::shape_corners(doc(&s), 1, id).unwrap();
     let (g_box, members) = (corners(g), [corners(a), corners(b)].concat());
     let low = members.iter().fold((f64::MAX, f64::MAX), |m, c| (m.0.min(c.0), m.1.min(c.1)));
     let high = members.iter().fold((f64::MIN, f64::MIN), |m, c| (m.0.max(c.0), m.1.max(c.1)));
@@ -312,8 +312,8 @@ fn a_shape_that_has_no_place_is_left_and_the_answer_says_so_and_the_others_are_p
     // Group 20 and group 21 in it have pins and local pins of 1.7e308, each a number a cell holds, so the place of member 22 on the page overflows.
     let huge = r#"<Cell N="PinX" V="1.7e308"/><Cell N="PinY" V="0"/><Cell N="Width" V="1"/><Cell N="Height" V="1"/><Cell N="LocPinX" V="-1.7e308"/><Cell N="LocPinY" V="0"/>"#;
     let member = shape(22, r#"<Cell N="PinX" V="1"/><Cell N="PinY" V="1"/><Cell N="Width" V="1"/><Cell N="Height" V="1"/>"#);
-    let inner = diacraft_testkit::package::shape_with(21, r#" Type="Group""#, &format!("{huge}<Shapes>{member}</Shapes>"));
-    let outer = diacraft_testkit::package::shape_with(20, r#" Type="Group""#, &format!("{huge}<Shapes>{inner}</Shapes>"));
+    let inner = rdrawcraft_testkit::package::shape_with(21, r#" Type="Group""#, &format!("{huge}<Shapes>{member}</Shapes>"));
+    let outer = rdrawcraft_testkit::package::shape_with(20, r#" Type="Group""#, &format!("{huge}<Shapes>{inner}</Shapes>"));
     let (mut s, _dir) = open_page(&format!("{}{outer}", crate::panels::file_box(1, 3.0, 2.0, "")), "");
     let before = snapshot(&s);
     let r = run(&mut s, "shape.place", json!({"ids": [1, 22], "x": 5.0}));
@@ -396,7 +396,7 @@ fn a_place_on_a_page_with_a_drawing_scale_is_in_paper_inches_and_held_in_drawing
 fn a_place_past_the_edge_grows_a_page_with_auto_size_in_the_one_undo_step() {
     let mut s = blank_session();
     let a = drop_shape(&mut s, "rectangle", 3.0, 3.0);
-    let width = |s: &mut diacraft_engine::Session| run(s, "page.setup", json!({}))["width"].as_f64().unwrap();
+    let width = |s: &mut rdrawcraft_engine::Session| run(s, "page.setup", json!({}))["width"].as_f64().unwrap();
     run(&mut s, "page.auto_size", json!({"on": true}));
     let (steps, was) = (s.history().unwrap().undo_len(), width(&mut s));
     run(&mut s, "shape.place", json!({"ids": [a], "x": was + 6.0}));
@@ -440,7 +440,7 @@ fn a_place_is_snapped_only_when_asked_and_the_pull_is_one_for_every_shape() {
 // ---- the cost, counted ---------------------------------------------------------------------------------------------------------------
 
 /// A page of `n` plain boxes, the `ID`s 1 to `n`, at nine places across and seven down, as a file holds them.
-fn boxes(n: u32) -> (diacraft_engine::Session, crate::edit_foreign::Dir) {
+fn boxes(n: u32) -> (rdrawcraft_engine::Session, crate::edit_foreign::Dir) {
     let shapes: String = (1..=n)
         .map(|id| {
             shape(
@@ -458,7 +458,7 @@ fn boxes(n: u32) -> (diacraft_engine::Session, crate::edit_foreign::Dir) {
 
 #[test]
 fn four_thousand_ninety_six_shapes_are_placed_by_one_command_in_one_recalculation_and_one_undo_step() {
-    // Counted (`diacraft_calc::work`), not timed: the commits of the recalculation are those of the call, however many shapes, and its steps grow with the
+    // Counted (`rdrawcraft_calc::work`), not timed: the commits of the recalculation are those of the call, however many shapes, and its steps grow with the
     // shapes and not with their square: four times the shapes take about four times the steps.
     let steps_of = |n: u32| {
         let (mut s, _dir) = boxes(n);
@@ -466,12 +466,12 @@ fn four_thousand_ninety_six_shapes_are_placed_by_one_command_in_one_recalculatio
         let undo = s.history().unwrap().undo_len();
         // The shapes whose pin is at (5, 4) already are not moved: `id % 9` is 4 and `id % 7` is 3.
         let at_place = ids.iter().filter(|id| *id % 9 == 4 && *id % 7 == 3).count() as u64;
-        diacraft_calc::work::reset();
+        rdrawcraft_calc::work::reset();
         let r = run(&mut s, "shape.place", json!({"ids": ids, "x": 5.0, "y": 4.0}));
         assert_eq!(r["moved"].as_u64(), Some(u64::from(n) - at_place), "the shapes there already are not counted");
         assert_eq!(s.history().unwrap().undo_len(), undo + 1, "one undo step for {n} shapes");
         assert!(places(&mut s, &ids).iter().all(|p| near_p(*p, (5.0, 4.0))));
-        (diacraft_calc::work::commits(), diacraft_calc::work::steps())
+        (rdrawcraft_calc::work::commits(), rdrawcraft_calc::work::steps())
     };
     let (small, large) = (steps_of(1_024), steps_of(4_096));
     eprintln!("calculation of a place: 1,024 shapes {small:?}, 4,096 shapes {large:?} (commits, steps)");

@@ -17,7 +17,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Links, Section, Shape, ShapeType, Sheet};
+use rdrawcraft_doc::{Links, Section, Shape, ShapeType, Sheet};
 
 use super::{length, length_formula, plain, put, text_box};
 

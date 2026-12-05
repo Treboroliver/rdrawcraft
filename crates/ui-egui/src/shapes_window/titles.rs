@@ -10,7 +10,7 @@ use serde_json::json;
 use super::keys::Part;
 use super::menus::TitleChoice;
 use super::scrollbar::{self, Shown};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::stencils::metrics::Metrics;
 use crate::stencils::{Kind, StencilInfo, stack};
 use crate::theme::{self, Tokens, size};
@@ -33,7 +33,7 @@ fn drop_place(others: &[f32], at: f32) -> usize {
     others.iter().filter(|middle| **middle < at).count()
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The title list.
     pub(super) fn title_list(&mut self, ui: &mut Ui, t: &Tokens, m: &Metrics, stencils: &[StencilInfo]) {
         let wanted = self.ui.stencils.pane.titles_height.unwrap_or(m.titles);

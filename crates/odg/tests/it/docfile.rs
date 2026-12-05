@@ -1,16 +1,16 @@
-//! DiaCraft's document-level file (design decisions 6 and 7; the proposal).
+//! RDrawCraft's document-level file (design decisions 6 and 7; the proposal).
 //!
 //! The file is one part of the package, `DiaCraft/document.xml`, listed in the manifest. Every case saves a model with document-level data, reads the bytes
 //! back and compares what came back with what went in.
 
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellName, Connect, Connects, Document, ForeignData, Master, Media, RawAttrs, RawElement, RawNode, Row, RowKey, Section, SectionKey, Shape,
     ShapeList, ShapeType, Text, TextPart, Value,
 };
-use diacraft_odg::package::Package;
-use diacraft_odg::{Limits, read};
+use rdrawcraft_odg::package::Package;
+use rdrawcraft_odg::{Limits, read};
 
 use crate::drawing::Drawing;
 use crate::write_core::{open, open_bytes, part, real};
@@ -143,13 +143,13 @@ fn the_document_s_cells_its_data_themes_colours_and_page_cells_read_back() {
         user.rows.push(Arc::new(row));
         sheet.sections.push(Arc::new(user));
     }
-    assert!(o.doc.set_diacraft_child("snap", Some(&[("flags", "6")])));
-    o.doc.themes.push(Arc::new(diacraft_doc::Theme {
+    assert!(o.doc.set_rdrawcraft_child("snap", Some(&[("flags", "6")])));
+    o.doc.themes.push(Arc::new(rdrawcraft_doc::Theme {
         part: Arc::from("theme/theme1.xml"),
         bytes: Arc::from(b"<a:theme/>".to_vec()),
-        ..diacraft_doc::Theme::default()
+        ..rdrawcraft_doc::Theme::default()
     }));
-    Arc::make_mut(&mut o.doc.colors).push(diacraft_doc::ColorEntry { ix: 24, rgb: Arc::from("#112233") });
+    Arc::make_mut(&mut o.doc.colors).push(rdrawcraft_doc::ColorEntry { ix: 24, rgb: Arc::from("#112233") });
     {
         let page = Arc::make_mut(o.doc.pages.get_mut(0).unwrap());
         Arc::make_mut(&mut page.sheet).cells.insert(CellName::new("DrawingScaleType"), cell(None, "0"));
@@ -164,7 +164,7 @@ fn the_document_s_cells_its_data_themes_colours_and_page_cells_read_back() {
     let back = open_bytes(saved.bytes.clone());
     assert_eq!(back.doc.sheet.cell("DocLangID").and_then(|c| c.value.as_ref()).map(Value::text), Some("1033"));
     assert!(back.doc.sheet.section(&SectionKey::new("User", None)).is_some());
-    assert_eq!(back.doc.diacraft_child("snap").and_then(|e| e.attrs.get("flags").map(str::to_owned)), Some("6".to_owned()));
+    assert_eq!(back.doc.rdrawcraft_child("snap").and_then(|e| e.attrs.get("flags").map(str::to_owned)), Some("6".to_owned()));
     assert_eq!(back.doc.themes.len(), 1);
     let theme = back.doc.themes.get(0).unwrap();
     assert_eq!((&*theme.part, &*theme.bytes), ("theme/theme1.xml", b"<a:theme/>".as_slice()));
@@ -191,16 +191,16 @@ fn a_file_that_is_missing_stale_or_unreadable_is_never_an_error() {
         &saved.bytes,
         |name, bytes| (name != PATH).then(|| bytes.to_vec()),
         // (The folder's row goes with it: a program that drops the folder's entries drops its row.)
-        |manifest| manifest.lines().filter(|l| !l.contains(PATH) && !l.contains("\"DiaCraft/\"")).collect::<Vec<_>>().join("\n"),
+        |manifest| manifest.lines().filter(|l| !l.contains(PATH) && !l.contains("\"RDrawCraft/\"")).collect::<Vec<_>>().join("\n"),
     );
     let (doc, report) = read(&dropped, &Limits::default()).unwrap();
     assert!(doc.masters.is_empty());
     assert!(report.warning_counts.is_empty(), "{:?}", report.warning_counts);
     // The file is there and is not XML, is XML of no document of ours, or is a document of a version that is not this one's: read as far as it can be.
     for (bytes, class) in [
-        (b"not xml".to_vec(), Some("diacraft_file_unreadable")),
-        (b"<other/>".to_vec(), Some("diacraft_file_unreadable")),
-        (b"<d:document xmlns:d=\"urn:app.diacraft:extension\" version=\"9\"><d:future/></d:document>".to_vec(), Some("diacraft_version")),
+        (b"not xml".to_vec(), Some("rdrawcraft_file_unreadable")),
+        (b"<other/>".to_vec(), Some("rdrawcraft_file_unreadable")),
+        (b"<d:document xmlns:d=\"urn:app.rdrawcraft:extension\" version=\"9\"><d:future/></d:document>".to_vec(), Some("rdrawcraft_version")),
     ] {
         let mutated = rebuild(&saved.bytes, |name, b| Some(if name == PATH { bytes.clone() } else { b.to_vec() }), |m| m.to_owned());
         let (doc, report) = read(&mutated, &Limits::default()).unwrap_or_else(|e| panic!("{class:?}: {e}"));
@@ -221,12 +221,12 @@ pub fn rebuild(bytes: &[u8], part: impl Fn(&str, &[u8]) -> Option<Vec<u8>>, mani
         }
     }
     let manifest_text = String::from_utf8(p.part("META-INF/manifest.xml").unwrap().to_vec()).unwrap();
-    let mut w = diacraft_container::zip::ArchiveWriter::new();
-    w.add("mimetype", crate::build::DRAWING.as_bytes(), diacraft_container::zip::Method::Stored).unwrap();
+    let mut w = rdrawcraft_container::zip::ArchiveWriter::new();
+    w.add("mimetype", crate::build::DRAWING.as_bytes(), rdrawcraft_container::zip::Method::Stored).unwrap();
     for (name, b) in &files {
-        w.add(name, b, diacraft_container::zip::Method::Deflated).unwrap();
+        w.add(name, b, rdrawcraft_container::zip::Method::Deflated).unwrap();
     }
-    w.add("META-INF/manifest.xml", manifest(&manifest_text).as_bytes(), diacraft_container::zip::Method::Deflated).unwrap();
+    w.add("META-INF/manifest.xml", manifest(&manifest_text).as_bytes(), rdrawcraft_container::zip::Method::Deflated).unwrap();
     w.finish().unwrap()
 }
 
@@ -255,7 +255,7 @@ fn a_model_that_holds_nothing_the_file_carried_takes_the_file_and_its_row_out() 
     o.doc.masters.push(Arc::new(a_master(7)));
     let first = real(&o.doc, &o.bytes, &o.index).unwrap();
     let mut again = open_bytes(first.bytes.clone());
-    again.doc.masters = diacraft_doc::SharedVec::new();
+    again.doc.masters = rdrawcraft_doc::SharedVec::new();
     let saved = real(&again.doc, &again.bytes, &again.index).unwrap();
     assert!(saved.edited);
     let package = Package::read(&saved.bytes, &Limits::default()).unwrap();
@@ -302,10 +302,10 @@ fn the_file_is_charged_for_each_child_and_attribute_and_each_token_of_gone_up_to
     o.doc.masters.push(Arc::new(a_master(7)));
     let saved = real(&o.doc, &o.bytes, &o.index).unwrap();
     let page = o.doc.pages.get(0).unwrap().name.to_string();
-    // The version of the document file, which is no tier 2's (`diacraft_doc::DIACRAFT_VERSION`, 1).
+    // The version of the document file, which is no tier 2's (`rdrawcraft_doc::RDRAWCRAFT_VERSION`, 1).
     let version = "2";
     let read_with = |body: &str| {
-        let xml = format!(r#"<d:document xmlns:d="urn:app.diacraft:extension" version="{version}">{body}</d:document>"#);
+        let xml = format!(r#"<d:document xmlns:d="urn:app.rdrawcraft:extension" version="{version}">{body}</d:document>"#);
         let bytes = rebuild(&saved.bytes, |name, b| Some(if name == PATH { xml.clone().into_bytes() } else { b.to_vec() }), |m| m.to_owned());
         let (doc, report) = read(&bytes, &Limits::default()).unwrap_or_else(|e| panic!("{e}"));
         assert!(report.warning_counts.is_empty(), "{:?}", report.warning_counts);
@@ -318,7 +318,7 @@ fn the_file_is_charged_for_each_child_and_attribute_and_each_token_of_gone_up_to
         assert_eq!(read_with(body).1 - none, items, "{body}: an item for the child and one for each of its attributes");
     }
     // Tokens of `gone`: the most the reader parses is four for each attribute a sheet may hold sections' worth of.
-    let most = 4 * (diacraft_doc::MAX_SECTIONS_PER_SHEET + 16);
+    let most = 4 * (rdrawcraft_doc::MAX_SECTIONS_PER_SHEET + 16);
     let entry = |tokens: &str| format!(r#"<d:page name="{page}" gone="{tokens}"/>"#);
     let (before, none) = read_with(&entry(""));
     assert!(before.pages.get(0).unwrap().sheet.cell("DrawingScale").is_some() && before.pages.get(0).unwrap().sheet.cell("PageScale").is_some());

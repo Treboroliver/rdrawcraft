@@ -1,5 +1,5 @@
 //! No position drops silently (and the first review, I9). The reader keeps in the model what the model has slots for and counts
-//! what it has not, and the file is the session's to keep (`diacraft_engine::file::OpenFile`). So whatever is *in* a part must end up in one of
+//! what it has not, and the file is the session's to keep (`rdrawcraft_engine::file::OpenFile`). So whatever is *in* a part must end up in one of
 //! two places after the read: in the model, where a re-emission shows it, or in the report's `skipped` count. **There is one place: the
 //! model** (the report's skipped count is empty, and its slots hold what the model has no field for). This test makes the claim checkable.
 //!
@@ -11,10 +11,10 @@
 //!
 //! The first review found 122 of 252 injected positions absent from the model and 77 of those counted nowhere.
 
-use diacraft_opc::Package;
-use diacraft_opc::xml::{self, El, Node};
-use diacraft_testkit::package::{MasterSpec, NS_2012, NS_R, OD, PageSpec, Pkg, VsdxBuilder};
-use diacraft_vsdx::{Limits, read};
+use rdrawcraft_opc::Package;
+use rdrawcraft_opc::xml::{self, El, Node};
+use rdrawcraft_testkit::package::{MasterSpec, NS_2012, NS_R, OD, PageSpec, Pkg, VsdxBuilder};
+use rdrawcraft_vsdx::{Limits, read};
 
 use crate::emit::{everything, to_xml};
 use crate::preservation::RICH_SHAPES;
@@ -125,7 +125,7 @@ fn name_at(el: &El, next: &mut usize, target: usize) -> Option<String> {
     el.children.iter().find_map(|c| if let Node::El(c) = c { name_at(c, next, target) } else { None })
 }
 
-fn skipped_total(report: &diacraft_vsdx::ReadReport) -> u64 {
+fn skipped_total(report: &rdrawcraft_vsdx::ReadReport) -> u64 {
     report.skipped_counts.values().sum()
 }
 
@@ -138,7 +138,7 @@ fn no_position_drops_silently() {
     let baseline_total = skipped_total(&baseline);
     let held = everything(&baseline_doc);
     assert!(held.contains("Panose"), "the emission holds the face names: {held:.200}");
-    let package = Package::read(&original, &diacraft_opc::Limits::default()).unwrap();
+    let package = Package::read(&original, &rdrawcraft_opc::Limits::default()).unwrap();
     let mut silent: Vec<String> = Vec::new();
     let mut positions = 0usize;
     for part in PARTS {

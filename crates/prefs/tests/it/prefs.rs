@@ -9,7 +9,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 use std::time::Duration;
 
 use craft_settings::Settings;
-use diacraft_prefs::{
+use rdrawcraft_prefs::{
     AutoCorrectExceptions, AutoCorrectPrefs, Change, DictionaryEntry, EnginePrefs, FileKind, FileName, LanguagePrefs, LocaleSource, Location,
     MAX_CONFIG_BYTES, MAX_DICTIONARIES, MAX_EDITING_LANGUAGES, MAX_EXCEPTIONS, MemoryHost, OpenOptions, Prefs, PrefsError, Probe, Profile,
     ProfileChange, ProofingPrefs, Report, SCHEMA_VERSION, diff, location_for,
@@ -22,7 +22,7 @@ impl TempDir {
     fn new() -> TempDir {
         static NEXT: AtomicU32 = AtomicU32::new(0);
         let n = NEXT.fetch_add(1, Ordering::SeqCst);
-        let dir = std::env::temp_dir().join(format!("diacraft-prefs-test-{}-{n}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-prefs-test-{}-{n}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         TempDir(dir)
@@ -129,7 +129,7 @@ fn the_defaults_are_the_designs() {
     );
     assert!(d.language.editing.is_empty(), "the first editing language comes from the system when a profile is opened");
     assert_eq!(d.language.preferred(), "en-US", "and en-US when nothing says");
-    assert_eq!(EnginePrefs::APP_ID, "diacraft");
+    assert_eq!(EnginePrefs::APP_ID, "rdrawcraft");
     assert_eq!(EnginePrefs::SCHEMA_VERSION, SCHEMA_VERSION);
 }
 
@@ -170,7 +170,7 @@ struct Interface {
 }
 
 impl Settings for Window {
-    const APP_ID: &'static str = "diacraft";
+    const APP_ID: &'static str = "rdrawcraft";
     const SCHEMA_VERSION: u32 = SCHEMA_VERSION;
 }
 
@@ -217,12 +217,12 @@ fn unknown_keys_and_comments_survive_a_save_by_a_type_that_does_not_know_them() 
 
 #[test]
 fn no_prefs_and_an_empty_config_dir_read_and_write_nothing() {
-    const NO_PREFS: &[(&str, &str)] = &[("DIACRAFT_NO_PREFS", "1")];
-    const NO_PREFS_EMPTY: &[(&str, &str)] = &[("DIACRAFT_NO_PREFS", "")];
-    const EMPTY_DIR: &[(&str, &str)] = &[("DIACRAFT_CONFIG_DIR", "")];
+    const NO_PREFS: &[(&str, &str)] = &[("RDRAWCRAFT_NO_PREFS", "1")];
+    const NO_PREFS_EMPTY: &[(&str, &str)] = &[("RDRAWCRAFT_NO_PREFS", "")];
+    const EMPTY_DIR: &[(&str, &str)] = &[("RDRAWCRAFT_CONFIG_DIR", "")];
     for pairs in [NO_PREFS, NO_PREFS_EMPTY, EMPTY_DIR] {
         let tmp = TempDir::new();
-        let place = tmp.path().join("diacraft");
+        let place = tmp.path().join("rdrawcraft");
         std::fs::create_dir_all(&place).unwrap();
         let existing = "schema_version = 1\n[proofing]\nignore_uppercase = false\n";
         std::fs::write(place.join("config.toml"), existing).unwrap();
@@ -240,7 +240,7 @@ fn no_prefs_and_an_empty_config_dir_read_and_write_nothing() {
         p.flush().unwrap();
         assert_eq!(std::fs::read_to_string(place.join("config.toml")).unwrap(), existing, "{pairs:?}: the file is as it was");
         assert!(!place.join("proofing").exists(), "{pairs:?}: no word file");
-        assert_eq!(tmp.names(), vec!["diacraft".to_owned()], "{pairs:?}: nothing else made");
+        assert_eq!(tmp.names(), vec!["rdrawcraft".to_owned()], "{pairs:?}: nothing else made");
     }
 }
 
@@ -248,15 +248,15 @@ fn no_prefs_and_an_empty_config_dir_read_and_write_nothing() {
 fn the_environment_decides_where_the_profile_is() {
     let nowhere: &[(&str, &str)] = &[];
     assert_eq!(location_for(&env_of(nowhere)), Location::Auto, "the folder rules of craft-settings decide");
-    assert_eq!(location_for(&env_of(&[("DIACRAFT_NO_PREFS", "1")])), Location::Memory);
-    assert_eq!(location_for(&env_of(&[("DIACRAFT_NO_PREFS", "")])), Location::Memory, "set at all, whatever it holds");
-    assert_eq!(location_for(&env_of(&[("DIACRAFT_CONFIG_DIR", "/elsewhere")])), Location::Auto, "craft-settings reads its own variable");
+    assert_eq!(location_for(&env_of(&[("RDRAWCRAFT_NO_PREFS", "1")])), Location::Memory);
+    assert_eq!(location_for(&env_of(&[("RDRAWCRAFT_NO_PREFS", "")])), Location::Memory, "set at all, whatever it holds");
+    assert_eq!(location_for(&env_of(&[("RDRAWCRAFT_CONFIG_DIR", "/elsewhere")])), Location::Auto, "craft-settings reads its own variable");
     // The variable moves the folder.
     let tmp = TempDir::new();
     let elsewhere = tmp.path().join("elsewhere");
     let env = {
         let elsewhere = elsewhere.clone();
-        move |key: &str| (key == "DIACRAFT_CONFIG_DIR").then(|| elsewhere.clone().into_os_string())
+        move |key: &str| (key == "RDRAWCRAFT_CONFIG_DIR").then(|| elsewhere.clone().into_os_string())
     };
     let probe = Probe { env: Box::new(env.clone()), exe_dir: None, platform_config_dir: None };
     let (mut p, report) = Profile::<EnginePrefs>::open_with(OpenOptions::new(location_for(&env)).probe(probe).locale(fixed("en")));
@@ -341,7 +341,7 @@ fn a_newer_file_is_read_only_and_never_overwritten() {
     let (mut p, report) = open(tmp.path());
     assert!(report.read_only.is_some() && p.read_only().is_some());
     let note = report.notes.join("; ");
-    assert!(note.contains("newer DiaCraft") && note.contains("99") && note.contains("left as it is"), "{note}");
+    assert!(note.contains("newer RDrawCraft") && note.contains("99") && note.contains("left as it is"), "{note}");
     assert!(!p.get().proofing.ignore_uppercase, "its values are shown");
     // A change lives for the session and is not saved.
     p.update(|e| e.proofing.hide_errors = true);
@@ -636,7 +636,7 @@ fn programs_change_settings_as_the_window_does_and_each_change_is_named() {
         ]
     );
     // A change of a list is one change, and a new section or key is named by its path.
-    let json = diacraft_prefs::changes_json(&two);
+    let json = rdrawcraft_prefs::changes_json(&two);
     assert_eq!(json[0]["setting"], "autocorrect.smart_quotes");
     assert_eq!(json[0]["from"], "true");
     assert_eq!(json[0]["to"], "false");

@@ -5,7 +5,7 @@ use egui::{Event, Key, Modifiers, PointerButton, Pos2};
 use egui_kittest::kittest::Queryable;
 use serde_json::{Value, json};
 
-use diacraft_ui_egui::work;
+use rdrawcraft_ui_egui::work;
 
 use crate::editing::{at, drag_tile_to, edit_window, key, shape_ids, type_text};
 use crate::saving::ctrl;
@@ -428,7 +428,7 @@ fn the_dialog_holds_no_more_fields_than_the_engine_does() {
 /// A window on a shape whose `Property` rows hold forms a file holds and the dialog must keep: `Odd` a `Type` of 8, `Lang` a `LangID` of 1033
 /// and `Due` a date never set, a plain 0 with no unit, with the calendar 0. The shape is selected.
 fn window_with_file_forms() -> (Window, u32) {
-    let mut session = diacraft_engine::Session::new();
+    let mut session = rdrawcraft_engine::Session::new();
     session.execute("file.new", &json!({})).unwrap();
     let id = session.execute("shape.drop", &json!({"master": "rectangle", "page": 1, "x": 4.0, "y": 5.0})).unwrap()["id"].as_u64().unwrap() as u32;
     let rows: [(&str, &[(&str, &str)]); 3] = [
@@ -438,14 +438,14 @@ fn window_with_file_forms() -> (Window, u32) {
     ];
     session
         .edit("rows as a file holds them", |d| {
-            let at = d.find_shape(diacraft_doc::Owner::Page(1), id).unwrap();
+            let at = d.find_shape(rdrawcraft_doc::Owner::Page(1), id).unwrap();
             let page = std::sync::Arc::make_mut(d.pages.get_mut(0).unwrap());
             let shape = std::sync::Arc::make_mut(page.shapes.get_mut(at.path[0] as usize).unwrap());
-            let mut section = diacraft_doc::Section::new("Property", None);
+            let mut section = rdrawcraft_doc::Section::new("Property", None);
             for (name, cells) in rows {
-                let mut row = diacraft_doc::Row { name: Some(std::sync::Arc::from(name)), ..diacraft_doc::Row::default() };
+                let mut row = rdrawcraft_doc::Row { name: Some(std::sync::Arc::from(name)), ..rdrawcraft_doc::Row::default() };
                 for (cell, text) in cells {
-                    row.cells.insert((*cell).into(), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text(text)));
+                    row.cells.insert((*cell).into(), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text(text)));
                 }
                 section.rows.push(std::sync::Arc::new(row));
             }
@@ -454,7 +454,7 @@ fn window_with_file_forms() -> (Window, u32) {
         })
         .unwrap();
     let mut w = crate::support::fast_window(
-        diacraft_ui_egui::DiacraftApp::new(session, None).with_inline_pictures(diacraft_ui_egui::render_worker::bundled_drawer()),
+        rdrawcraft_ui_egui::RdrawcraftApp::new(session, None).with_inline_pictures(rdrawcraft_ui_egui::render_worker::bundled_drawer()),
         [1280.0, 900.0],
     );
     w.rest();

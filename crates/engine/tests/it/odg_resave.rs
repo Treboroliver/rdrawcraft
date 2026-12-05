@@ -2,13 +2,13 @@
 //!
 //! Found that a VSDX drawing saved as an `.odg` was refused on the next `file.save` ("a change of the document's own fields (a property)"), plain boxes too. A save
 //! with no edit is never refused and never counts as a change: whatever the first save wrote, the second takes as the file it is. These tests run that chain from every
-//! kind of drawing (a VSDX file, a new drawing, one made from a built-in template, an `.odg`) into every format a Save As writes (`.odg`, VSDX, `.diacraft`), and show that
+//! kind of drawing (a VSDX file, a new drawing, one made from a built-in template, an `.odg`) into every format a Save As writes (`.odg`, VSDX, `.rdrawcraft`), and show that
 //! an edit made after the Save As is still saved.
 //!
 //! **Every file is made by code**: the VSDX files by the testkit's builder (the shapes' XML written by hand from the specifications), the `.odg` files by `odg_build`.
 
-use diacraft_engine::Session;
-use diacraft_testkit::package::{PageSpec, VsdxBuilder};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder};
 use serde_json::{Value, json};
 
 use crate::edit::drop_shape;
@@ -158,7 +158,7 @@ fn save_as_then_save(s: &mut Session, dir: &Dir, name: &str) -> Result<(), Strin
     Ok(())
 }
 
-/// **The bug, and its neighbours.** From each drawing, a Save As to `.odg`, then a Save: no refusal, no edit, the same bytes. The same chain into VSDX and `.diacraft`. Every
+/// **The bug, and its neighbours.** From each drawing, a Save As to `.odg`, then a Save: no refusal, no edit, the same bytes. The same chain into VSDX and `.rdrawcraft`. Every
 /// pair is run before anything is asserted, so that one failure does not hide another.
 #[test]
 fn a_save_after_a_save_as_with_no_edit_between_is_no_edit_in_every_format() {
@@ -166,7 +166,7 @@ fn a_save_after_a_save_as_with_no_edit_between_is_no_edit_in_every_format() {
     let mut failures = Vec::new();
     let mut chains = 0;
     for (at, (what, start)) in starts(&dir).into_iter().enumerate() {
-        for target in ["odg", "vsdx", "diacraft"] {
+        for target in ["odg", "vsdx", "rdrawcraft"] {
             chains += 1;
             let mut s = start();
             if let Err(why) = save_as_then_save(&mut s, &dir, &format!("out{at}.{target}")) {
@@ -196,7 +196,7 @@ fn an_edit_after_a_save_as_odg_is_saved_and_the_save_after_it_is_no_edit() {
         let pin = |s: &Session| {
             let doc = s.document().unwrap();
             let page = doc.pages.get(0).unwrap().id;
-            let f = diacraft_engine::draw::shape_frame(doc, page, id).unwrap();
+            let f = rdrawcraft_engine::draw::shape_frame(doc, page, id).unwrap();
             (f.pin_x, f.pin_y)
         };
         let mut back = pinned();
@@ -226,10 +226,10 @@ fn vsdx_with_object(dir: &Dir) -> Vec<u8> {
     dir.read("object.vsdm")
 }
 
-/// Whether the package holds an entry of DiaCraft's own folder whose bytes are `bytes`: a part of the other format the `.odg` carries.
+/// Whether the package holds an entry of RDrawCraft's own folder whose bytes are `bytes`: a part of the other format the `.odg` carries.
 fn carries(package: &[u8], bytes: &[u8]) -> bool {
-    let read = diacraft_odg::package::Package::read(package, &diacraft_odg::Limits::default()).unwrap();
-    let names: Vec<String> = read.entries().filter(|e| e.name.starts_with("DiaCraft/")).map(|e| e.name.clone()).collect();
+    let read = rdrawcraft_odg::package::Package::read(package, &rdrawcraft_odg::Limits::default()).unwrap();
+    let names: Vec<String> = read.entries().filter(|e| e.name.starts_with("RDrawCraft/")).map(|e| e.name.clone()).collect();
     names.iter().any(|name| read.part(name).is_some_and(|b| b == bytes))
 }
 

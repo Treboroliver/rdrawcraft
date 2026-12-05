@@ -78,7 +78,7 @@ fn on_a_mac_fit_to_window_is_command_0_and_command_shift_w_is_not_taken() {
 
 /// On a Mac, Command+Plus zooms the drawing in, beside Command+=. A German, Portuguese or Nordic Mac layout types `=` with Shift and the window
 /// takes it as `0` there (the layout's Command table), while `+` is a key of its own; before, Command+Plus was egui's own key and scaled the whole window
-/// instead. Elsewhere Ctrl+Plus is not a key of DiaCraft's (the shortcut list gives Ctrl+Plus to the web app only).
+/// instead. Elsewhere Ctrl+Plus is not a key of RDrawCraft's (the shortcut list gives Ctrl+Plus to the web app only).
 #[test]
 fn on_a_mac_command_plus_zooms_the_drawing_in() {
     let mut w = drawing_window([1280.0, 720.0]);
@@ -95,7 +95,7 @@ fn on_a_mac_command_plus_zooms_the_drawing_in() {
     w.ctx.set_os(OperatingSystem::Windows);
     let before = zoom_percent(&w);
     key(&mut w, Key::Plus, Modifiers { ctrl: true, command: true, ..Modifiers::NONE });
-    assert_eq!(zoom_percent(&w), before, "Ctrl+Plus is not DiaCraft's on Windows");
+    assert_eq!(zoom_percent(&w), before, "Ctrl+Plus is not RDrawCraft's on Windows");
 }
 
 // ---- distributed alignment ---------------------------------------------------------------------------------------------------------------
@@ -264,7 +264,7 @@ fn more_shapes_files_every_built_in_stencil_by_category_checks_the_open_ones_and
         checked.extend(drawn_names(&w, "shapes.open."));
         close_menus(&mut w);
     }
-    let mut all: Vec<&str> = diacraft_engine::stencil::stencils().iter().map(|s| s.name).collect();
+    let mut all: Vec<&str> = rdrawcraft_engine::stencil::stencils().iter().map(|s| s.name).collect();
     all.sort_unstable();
     assert!(all.len() >= 9 && all.contains(&"Network Devices"), "the shipped stencils: {all:?}");
     rows.sort();

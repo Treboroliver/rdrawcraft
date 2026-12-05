@@ -7,14 +7,14 @@
 
 use std::time::Instant;
 
-use diacraft_calc::{
+use rdrawcraft_calc::{
     Budget, CellError, EvalCtx, EvalOptions, EvalResult, Evaluated, Evaluator, MAX_REFERENCE_BYTES, RefError, Value, cell_address, evaluate_text,
     reference_name,
 };
-use diacraft_doc::{CellAddr, Document, Owner, RowKey, ShapeRef, SheetRef, listed_cells};
-use diacraft_formula::{ParseError, ParseErrorKind};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
-use diacraft_units::{Quantity, Unit};
+use rdrawcraft_doc::{CellAddr, Document, Owner, RowKey, ShapeRef, SheetRef, listed_cells};
+use rdrawcraft_formula::{ParseError, ParseErrorKind};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_units::{Quantity, Unit};
 use proptest::prelude::*;
 
 // --- cell_address ---
@@ -301,7 +301,7 @@ fn name_strategy() -> impl Strategy<Value = String> {
 
 fn section_strategy() -> impl Strategy<Value = String> {
     prop_oneof![
-        proptest::sample::select(diacraft_doc::SECTION_NAMES.to_vec()).prop_map(str::to_owned),
+        proptest::sample::select(rdrawcraft_doc::SECTION_NAMES.to_vec()).prop_map(str::to_owned),
         Just("Prop".to_owned()),
         Just("Char".to_owned()),
         Just("Geometry5".to_owned()),
@@ -319,7 +319,7 @@ fn addr_strategy() -> impl Strategy<Value = CellAddr> {
     ];
     let geometry = prop_oneof![Just(None), Just(Some(0)), Just(Some(3)), Just(Some(u32::MAX))];
     (proptest::option::of(section_strategy()), geometry, row, name_strategy()).prop_map(|(section, geometry, row, cell)| CellAddr {
-        section: section.map(|s| diacraft_doc::SectionKey::new(&s, geometry)),
+        section: section.map(|s| rdrawcraft_doc::SectionKey::new(&s, geometry)),
         row,
         cell: cell.as_str().into(),
     })
@@ -435,7 +435,7 @@ fn a_sweep_of_cells_is_spelled_or_refused_and_never_spelled_wrong() {
         for row in &rows {
             for cell in cells {
                 let addr =
-                    CellAddr { section: section.map(|(name, ix)| diacraft_doc::SectionKey::new(name, ix)), row: row.clone(), cell: cell.into() };
+                    CellAddr { section: section.map(|(name, ix)| rdrawcraft_doc::SectionKey::new(name, ix)), row: row.clone(), cell: cell.into() };
                 match reference_name(&addr) {
                     Some(text) => {
                         spelled += 1;
@@ -644,7 +644,7 @@ fn an_action_cell_is_parsed_and_never_worked_out() {
     let action = named("Actions", "Row_1", "Action");
     let e = evaluate(&doc, &sheet, Some(&action), "SETF(GetRef(Width),9)");
     assert_eq!(e.result, EvalResult::ActionCell);
-    assert_eq!(e.nodes, diacraft_formula::parse("SETF(GetRef(Width),9)").node_count(), "it was parsed");
+    assert_eq!(e.nodes, rdrawcraft_formula::parse("SETF(GetRef(Width),9)").node_count(), "it was parsed");
     assert!(e.nodes > 0);
     // A text that does not parse is refused there as anywhere.
     let e = evaluate(&doc, &sheet, Some(&action), "SETF(");
@@ -823,9 +823,9 @@ fn an_evaluation_with_the_options_of_a_session_reads_its_clock() {
     let (doc, sheet) = shape_doc();
     let clock = crate::fixed_clock("2026-11-25T10:20:30", 0);
     let options = EvalOptions { clock, ..EvalOptions::default() };
-    let none = diacraft_calc::evaluate_text_with(&doc, &sheet, None, "YEAR(NOW())", &EvalOptions::default(), &Budget::default());
+    let none = rdrawcraft_calc::evaluate_text_with(&doc, &sheet, None, "YEAR(NOW())", &EvalOptions::default(), &Budget::default());
     assert_eq!(value_of(&none), &Value::unsupported("NOW"), "no clock, no NOW");
-    let some = diacraft_calc::evaluate_text_with(&doc, &sheet, None, "YEAR(NOW())", &options, &Budget::default());
+    let some = rdrawcraft_calc::evaluate_text_with(&doc, &sheet, None, "YEAR(NOW())", &options, &Budget::default());
     assert_eq!(value_of(&some), &Value::num(2026.0));
 }
 

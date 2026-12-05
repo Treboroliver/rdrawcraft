@@ -1,8 +1,8 @@
-//! The label of an object with no picture, and the word for a shape of a kind DiaCraft does not know:
+//! The label of an object with no picture, and the word for a shape of a kind RDrawCraft does not know:
 //! the reader says what an object is in a `User` row for the renderer's placeholder, and says once for the document how many
 //! shapes it drew as boxes for want of a kind it knows.
 
-use diacraft_doc::{CellAddr, RowKey, Shape, ShapeType};
+use rdrawcraft_doc::{CellAddr, RowKey, Shape, ShapeType};
 
 use crate::drawing::{Drawing, cell_at, only, rows, shape};
 
@@ -85,14 +85,14 @@ fn odg_shapes_the_markers_of_many_objects_are_counted_and_charged() {
     // rows gained a slot for their extension data), which a charge of the marker by another rule (one that multiplied the section by the row, or
     // left it out) would change.
     // And the slot of the shape's `odf` data, for the attributes its element keeps: an allocation of its own, charged.
-    let slot = (16 + std::mem::size_of::<diacraft_doc::ExtData<diacraft_doc::OdfShape>>()).div_ceil(64) as u64;
+    let slot = (16 + std::mem::size_of::<rdrawcraft_doc::ExtData<rdrawcraft_doc::OdfShape>>()).div_ceil(64) as u64;
     // And the value that says the element the frame was read from: a record of its own.
-    let element = (std::mem::size_of::<diacraft_doc::Held>() as u64).div_ceil(64);
+    let element = (std::mem::size_of::<rdrawcraft_doc::Held>() as u64).div_ceil(64);
     assert_eq!(per_object, 84 + slot + element, "items for each table");
     assert_eq!(items_many - items_one, per_object * 999, "linear: every table costs the same");
 }
 
-/// A shape of a kind DiaCraft does not know is drawn as its frame's box, and the read says so **once for the document**, in words and with the
+/// A shape of a kind RDrawCraft does not know is drawn as its frame's box, and the read says so **once for the document**, in words and with the
 /// count: a person is told the box stands in for something. A type it draws (an `ooxml-` preset, a shape with a path) is not one of these.
 #[test]
 fn odg_shapes_shapes_of_an_unknown_kind_are_said_once_with_their_number() {
@@ -110,11 +110,11 @@ fn odg_shapes_shapes_of_an_unknown_kind_are_said_once_with_their_number() {
     assert_eq!((one.warned("unknown_shape_type"), one.kept("shape_type"), one.boxed_shapes), (1, 1, 1));
     let words: Vec<&String> = one.warnings.iter().filter(|w| w.contains("does not know")).collect();
     assert_eq!(words.len(), 1);
-    assert!(words[0].starts_with("1 custom shape is of a kind DiaCraft does not know and is drawn as a box"), "{}", words[0]);
+    assert!(words[0].starts_with("1 custom shape is of a kind RDrawCraft does not know and is drawn as a box"), "{}", words[0]);
     let (_, three) = Drawing::a4().page(&format!("{unknown}{known}{unknown}{none}")).read();
     assert_eq!((three.warned("unknown_shape_type"), three.kept("shape_type"), three.boxed_shapes), (1, 3, 3), "one warning for the document");
     let words: Vec<&String> = three.warnings.iter().filter(|w| w.contains("does not know")).collect();
-    assert!(words.len() == 1 && words[0].starts_with("3 custom shapes are of a kind DiaCraft does not know and are drawn as boxes"), "{words:?}");
+    assert!(words.len() == 1 && words[0].starts_with("3 custom shapes are of a kind RDrawCraft does not know and are drawn as boxes"), "{words:?}");
     // Two pages: the count is the document's, and the warning is one.
     let (_, pages) = Drawing::a4().page(unknown).page(unknown).read();
     assert_eq!((pages.warned("unknown_shape_type"), pages.kept("shape_type"), pages.boxed_shapes), (1, 2, 2));
@@ -131,7 +131,7 @@ fn odg_shapes_the_placeholders_and_boxes_add_nothing_to_what_was_kept() {
     let unknown = r#"<draw:custom-shape svg:width="3cm" svg:height="2cm"><draw:enhanced-geometry draw:type="mso-spt100"/></draw:custom-shape>"#;
     let no_geometry = r#"<draw:custom-shape svg:width="3cm" svg:height="2cm"/>"#;
     let rectangle = r#"<draw:custom-shape svg:width="3cm" svg:height="2cm"><draw:enhanced-geometry draw:type="rectangle"/></draw:custom-shape>"#;
-    let kinds = |report: &diacraft_odg::ReadReport| report.kept.iter().map(|(k, n)| format!("{k}={n}")).collect::<Vec<_>>().join(" ");
+    let kinds = |report: &rdrawcraft_odg::ReadReport| report.kept.iter().map(|(k, n)| format!("{k}={n}")).collect::<Vec<_>>().join(" ");
     // Each of these is kept under its own kinds, exactly as before this task, and under none of the two names of the new counts.
     let cases = [
         ("a table", table, "attribute=0 frame_object=1 shape_child=1"),
@@ -152,12 +152,12 @@ fn odg_shapes_the_placeholders_and_boxes_add_nothing_to_what_was_kept() {
     assert_eq!((all.object_placeholders, all.boxed_shapes), (4, 2), "the objects are four and the stand-in boxes two: the rectangle is no stand-in");
 }
 
-/// The file the screenshots of the placeholders are taken from (run by hand: `DIACRAFT_14C_OUT=/absolute/folder cargo test -- --ignored`): one A4 page with
+/// The file the screenshots of the placeholders are taken from (run by hand: `RDRAWCRAFT_14C_OUT=/absolute/folder cargo test -- --ignored`): one A4 page with
 /// every kind of object, an object with a replacement picture beside them, a shape of an unknown kind and an ordinary rectangle.
 #[test]
 #[ignore = "writes a file for a screenshot"]
 fn write_the_drawing_the_placeholders_are_photographed_from() {
-    let Some(dir) = std::env::var_os("DIACRAFT_14C_OUT") else { return };
+    let Some(dir) = std::env::var_os("RDRAWCRAFT_14C_OUT") else { return };
     let frame = |x: u32, y: u32, w: u32, h: u32, inside: &str| {
         format!(r#"<draw:frame svg:x="{x}cm" svg:y="{y}cm" svg:width="{w}cm" svg:height="{h}cm">{inside}</draw:frame>"#)
     };

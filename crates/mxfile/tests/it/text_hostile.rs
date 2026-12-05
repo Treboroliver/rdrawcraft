@@ -3,11 +3,11 @@
 //! counter that re-walked another's numbers). **A loop that depends on the input is charged to a unit, and the charge is linear in what the input holds**: the placeholders of a
 //! label and the ancestors each one looks through, the properties of a wrapper, the runs and paragraphs of a label, the links and page counts that wait for the last page. Nothing here
 //! asserts a time. Run the timed twins by hand on a quiet machine with
-//! `cargo test -p diacraft-mxfile --test it text_hostile::timed_text_and_data_twins -- --exact --ignored --nocapture`.
+//! `cargo test -p rdrawcraft-mxfile --test it text_hostile::timed_text_and_data_twins -- --exact --ignored --nocapture`.
 
 use std::time::Instant;
 
-use diacraft_mxfile::{DrawioError, Limits, Read, ReadWork, read_counted};
+use rdrawcraft_mxfile::{DrawioError, Limits, Read, ReadWork, read_counted};
 
 use crate::mapping_vectors::shapes_model::model;
 use crate::text_vectors::{labelled, object, pages};
@@ -31,12 +31,12 @@ fn within(a: u64, b: u64, share: f64) -> bool {
 }
 
 /// The only layer's shapes, in order.
-fn shapes(read: &Read) -> Vec<std::sync::Arc<diacraft_doc::Shape>> {
+fn shapes(read: &Read) -> Vec<std::sync::Arc<rdrawcraft_doc::Shape>> {
     read.doc.pages.get(0).map(|p| p.shapes.iter().cloned().collect()).unwrap_or_default()
 }
 
 /// Every shape of the first page, depth first.
-fn all(read: &Read) -> Vec<std::sync::Arc<diacraft_doc::Shape>> {
+fn all(read: &Read) -> Vec<std::sync::Arc<rdrawcraft_doc::Shape>> {
     let mut out = Vec::new();
     let mut stack: Vec<_> = shapes(read).into_iter().rev().collect();
     while let Some(shape) = stack.pop() {
@@ -46,7 +46,7 @@ fn all(read: &Read) -> Vec<std::sync::Arc<diacraft_doc::Shape>> {
     out
 }
 
-fn section_rows(shape: &diacraft_doc::Shape, name: &str) -> usize {
+fn section_rows(shape: &rdrawcraft_doc::Shape, name: &str) -> usize {
     shape.sheet.sections.iter().filter(|s| s.name.as_str() == name).map(|s| s.rows.len()).sum()
 }
 
@@ -88,8 +88,8 @@ fn text_the_placeholders_of_a_label_are_capped_at_a_thousand_and_the_rest_are_le
         .parts
         .iter()
         .map(|p| match p {
-            diacraft_doc::TextPart::Chars(s) => s.to_string(),
-            diacraft_doc::TextPart::Fld { text, .. } => text.to_string(),
+            rdrawcraft_doc::TextPart::Chars(s) => s.to_string(),
+            rdrawcraft_doc::TextPart::Fld { text, .. } => text.to_string(),
             _ => String::new(),
         })
         .collect();
@@ -188,7 +188,7 @@ fn text_a_label_of_a_million_percent_signs_and_one_of_a_million_names_cost_their
     let text_len: usize = shapes(&read)[0]
         .text
         .as_ref()
-        .map_or(0, |t| t.parts.iter().map(|p| if let diacraft_doc::TextPart::Chars(s) = p { s.len() } else { 0 }).sum());
+        .map_or(0, |t| t.parts.iter().map(|p| if let rdrawcraft_doc::TextPart::Chars(s) = p { s.len() } else { 0 }).sum());
     assert_eq!(text_len, 1 << 19, "every pair of percent signs is one");
     assert!(work.label_steps <= 40 * (1 << 20), "{} steps for a label of {} bytes", work.label_steps, 1 << 20);
     let names = "%a%".repeat(350_000);
@@ -214,8 +214,8 @@ fn text_a_property_value_a_megabyte_long_is_copied_into_a_label_up_to_the_room_o
         .parts
         .iter()
         .map(|p| match p {
-            diacraft_doc::TextPart::Chars(s) => s.len(),
-            diacraft_doc::TextPart::Fld { text, .. } => text.len(),
+            rdrawcraft_doc::TextPart::Chars(s) => s.len(),
+            rdrawcraft_doc::TextPart::Fld { text, .. } => text.len(),
             _ => 0,
         })
         .sum();
@@ -316,7 +316,7 @@ fn text_a_label_of_thirty_thousand_paragraphs_has_the_paragraph_rows_of_its_alig
     let read = result.unwrap();
     let shape = shapes(&read).remove(0);
     assert_eq!(section_rows(&shape, "Paragraph"), 3, "left, right and the cell's own centre");
-    let pp = shape.text.as_ref().unwrap().parts.iter().filter(|p| matches!(p, diacraft_doc::TextPart::Pp(_))).count();
+    let pp = shape.text.as_ref().unwrap().parts.iter().filter(|p| matches!(p, rdrawcraft_doc::TextPart::Pp(_))).count();
     assert_eq!(pp, 30_000, "a marker for each paragraph, since each differs from the one before");
 }
 
@@ -343,8 +343,8 @@ fn text_formats_past_the_rows_a_text_names_take_the_row_before_and_are_counted()
     let mut boundary = Vec::new();
     for part in &shape.text.as_ref().unwrap().parts {
         match part {
-            diacraft_doc::TextPart::Cp(ix) => active = *ix,
-            diacraft_doc::TextPart::Chars(s) => boundary.extend(s.chars().filter(|c| matches!(c, 'a' | 'b')).map(|c| (c, active))),
+            rdrawcraft_doc::TextPart::Cp(ix) => active = *ix,
+            rdrawcraft_doc::TextPart::Chars(s) => boundary.extend(s.chars().filter(|c| matches!(c, 'a' | 'b')).map(|c| (c, active))),
             _ => {}
         }
     }
@@ -387,7 +387,7 @@ fn data_the_links_and_page_counts_that_wait_for_the_last_page_are_made_once_each
             .unwrap()
             .parts
             .iter()
-            .filter_map(|p| if let diacraft_doc::TextPart::Fld { text, .. } = p { Some(text.to_string()) } else { None })
+            .filter_map(|p| if let rdrawcraft_doc::TextPart::Fld { text, .. } = p { Some(text.to_string()) } else { None })
             .collect();
         assert_eq!(shown, pages.to_string(), "the page count, patched when the last page was read");
         assert!(!read.report.warnings.contains_key("drawio_link_dropped"));
@@ -573,7 +573,7 @@ fn data_links_that_wait_for_a_later_page_are_found_in_one_walk_and_each_in_a_loo
     let (b, wb) = counted(&links_to_a_later_page(12_000), &Limits::default());
     for read in [a.unwrap(), b.unwrap()] {
         let shapes = shapes(&read);
-        let name = |s: &diacraft_doc::Shape| {
+        let name = |s: &rdrawcraft_doc::Shape| {
             s.sheet
                 .sections
                 .iter()
@@ -617,7 +617,7 @@ fn text_a_thousand_page_counts_in_one_text_are_patched_in_one_pass_over_its_part
         .unwrap()
         .parts
         .iter()
-        .filter_map(|p| if let diacraft_doc::TextPart::Fld { text, .. } = p { Some(text.to_string()) } else { None })
+        .filter_map(|p| if let rdrawcraft_doc::TextPart::Fld { text, .. } = p { Some(text.to_string()) } else { None })
         .collect();
     assert_eq!(shown.len(), 1_000);
     assert!(shown.iter().all(|t| t == "2"), "every one of the thousand shows the count of the last page");
@@ -656,7 +656,7 @@ fn text_names_that_are_alike_in_all_but_their_last_bytes_are_found_by_name_and_c
         .unwrap()
         .parts
         .iter()
-        .map(|p| if let diacraft_doc::TextPart::Chars(c) = p { c.to_string() } else { String::new() })
+        .map(|p| if let rdrawcraft_doc::TextPart::Chars(c) = p { c.to_string() } else { String::new() })
         .collect();
     assert_eq!(text.matches("%p").count(), 100, "the hundred that are not there stay as written: {}", text.len());
     assert_eq!(text.matches('v').count(), 100, "and the hundred that are there are their values");

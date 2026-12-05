@@ -1,4 +1,4 @@
-//! `cargo xtask mcp-server-json`: the entry of DiaCraft's MCP server in the official MCP Registry, the `server.json` that `mcp-publisher publish` sends.
+//! `cargo xtask mcp-server-json`: the entry of RDrawCraft's MCP server in the official MCP Registry, the `server.json` that `mcp-publisher publish` sends.
 //!
 //! **Why a command and not a file in the repository.** An entry that offers a bundle to install names the file by its address and its SHA-256, and the hash exists only once the
 //! release has built the file. So the file is made from the release's `SHA256SUMS.txt`, after the release is published (docs/releasing.md, "Publish the MCP server to the
@@ -9,7 +9,7 @@
 //! bundle is for (`compatibility.platforms`) and has no word for a CPU, so each is a file of its own, told apart by its name; the registry's entry has no field for a system or a
 //! CPU either, and holds the six side by side.
 //!
-//! **The name** `app.diacraft/diacraft` is the reverse of the domain `diacraft.app`, which the file `/.well-known/mcp-registry-auth` of that site proves (docs/website.md, "The
+//! **The name** `app.rdrawcraft/rdrawcraft` is the reverse of the domain `diacraft.app`, which the file `/.well-known/mcp-registry-auth` of that site proves (docs/website.md, "The
 //! registry's proof of the domain").
 
 use std::fs;
@@ -22,10 +22,10 @@ use serde_json::json;
 pub const SCHEMA: &str = "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json";
 
 /// The name of the server in the registry: the reverse of the domain `diacraft.app`, then the server's own name.
-pub const REGISTRY_NAME: &str = "app.diacraft/diacraft";
+pub const REGISTRY_NAME: &str = "app.rdrawcraft/rdrawcraft";
 
 /// What the registry lists first. At most 100 characters (the registry's limit).
-pub const DESCRIPTION: &str = "Draw and edit diagrams, and open and save VSDX, ODG and DiaCraft files, from an AI agent.";
+pub const DESCRIPTION: &str = "Draw and edit diagrams, and open and save VSDX, ODG and RDrawCraft files, from an AI agent.";
 
 /// The site of the project, which the entry links.
 pub const WEBSITE: &str = "https://diacraft.dev";
@@ -61,9 +61,9 @@ pub const BUNDLES: [Bundle; 6] = [
 ];
 
 /// The words every bundle's file name starts with: the registry wants "mcp" in the address of a bundle.
-pub const PREFIX: &str = "diacraft-mcp-";
+pub const PREFIX: &str = "rdrawcraft-mcp-";
 
-/// The name of the file of `bundle` in the release of `version` (the tag without its `v`): `diacraft-mcp-<version>-<system>-<cpu>.mcpb`.
+/// The name of the file of `bundle` in the release of `version` (the tag without its `v`): `rdrawcraft-mcp-<version>-<system>-<cpu>.mcpb`.
 pub fn bundle_name(version: &str, bundle: &Bundle) -> String {
     format!("{PREFIX}{version}-{}-{}.mcpb", bundle.os, bundle.cpu)
 }
@@ -159,7 +159,7 @@ pub fn server_json(sums: &str, version: &str, repository: &str) -> Result<String
     let entry = json!({
         "$schema": SCHEMA,
         "name": REGISTRY_NAME,
-        "title": "DiaCraft",
+        "title": "RDrawCraft",
         "description": DESCRIPTION,
         "version": version,
         "websiteUrl": WEBSITE,

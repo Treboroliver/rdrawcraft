@@ -1,9 +1,9 @@
-//! The package data of DiaCraft's own skeleton, which an `.odg` does not carry.
+//! The package data of RDrawCraft's own skeleton, which an `.odg` does not carry.
 //!
 //! **A new drawing started from a built-in template holds data of a VSDX package** (`template::build` writes the template as the bytes of a `.vstx` and reads them back, so that one path
 //! starts a drawing from a built-in template and from a template file: the model holds the package's own rows, the properties' elements, the solutions part, the attributes of the
-//! document's root elements and of its settings, and the relationship, part name and attributes of its page, tagged VSDX). None of it is a person's: it is what DiaCraft's skeleton gives
-//! every document it writes. The `.odg` model writer, which refuses in words the package data of a VSDX file it cannot say (an `.odg` carries it in DiaCraft's own folder,
+//! document's root elements and of its settings, and the relationship, part name and attributes of its page, tagged VSDX). None of it is a person's: it is what RDrawCraft's skeleton gives
+//! every document it writes. The `.odg` model writer, which refuses in words the package data of a VSDX file it cannot say (an `.odg` carries it in RDrawCraft's own folder,
 //! which is not built), would refuse every drawing started from a template.
 //!
 //! So a drawing whose VSDX package data **is exactly what a built-in template holds** (its rows, its parts, the elements it has no slot for: the window settings and the Snap & Glue
@@ -13,7 +13,7 @@
 
 use std::sync::{Arc, OnceLock};
 
-use diacraft_doc::{Document, Passthrough, RawAttrs, RawElement, VsdxHeld, VsdxRest};
+use rdrawcraft_doc::{Document, Passthrough, RawAttrs, RawElement, VsdxHeld, VsdxRest};
 
 use crate::template;
 
@@ -28,11 +28,11 @@ struct PageData {
 
 /// What a built-in template's model holds of a VSDX package: its rows, its parts and the elements of the document it has no slot for.
 struct Skeleton {
-    rels: Vec<diacraft_doc::Rel>,
-    content_types: Vec<diacraft_doc::ContentTypeRow>,
-    props_rest: Vec<(Arc<str>, diacraft_doc::Kept)>,
+    rels: Vec<rdrawcraft_doc::Rel>,
+    content_types: Vec<rdrawcraft_doc::ContentTypeRow>,
+    props_rest: Vec<(Arc<str>, rdrawcraft_doc::Kept)>,
     windows: Option<Arc<RawElement>>,
-    parts: Vec<Arc<diacraft_doc::Part>>,
+    parts: Vec<Arc<rdrawcraft_doc::Part>>,
     rest: VsdxRest,
     /// The document's unknown elements but the Snap & Glue words (`DocumentSettings` holds the skeleton's own attributes beside them).
     unknown: Passthrough,
@@ -107,7 +107,7 @@ pub(crate) fn without_skeleton(doc: &Document) -> Option<Document> {
     let words = doc.snap_words();
     copy.passthrough = Passthrough::default();
     copy.set_snap_words(&words);
-    copy.parts = diacraft_doc::SharedVec::from_vec(Vec::new());
+    copy.parts = rdrawcraft_doc::SharedVec::from_vec(Vec::new());
     let turned = own.windows.filter(|windows| skeleton.windows.as_ref() != Some(windows));
     copy.vsdx = turned.map(|windows| Arc::new(VsdxHeld { windows: Some(windows), ..VsdxHeld::default() }));
     if copy.ext.get().is_some() {
@@ -192,8 +192,8 @@ mod tests {
         assert!(without_skeleton(&extra_row).is_none(), "one row more");
         let mut extra_part = doc.clone();
         let mut parts: Vec<_> = doc.parts.iter().cloned().collect();
-        parts.push(Arc::new(diacraft_doc::Part { name: Arc::from("/foo/bar.bin"), ..(**parts.first().unwrap()).clone() }));
-        extra_part.parts = diacraft_doc::SharedVec::from_vec(parts);
+        parts.push(Arc::new(rdrawcraft_doc::Part { name: Arc::from("/foo/bar.bin"), ..(**parts.first().unwrap()).clone() }));
+        extra_part.parts = rdrawcraft_doc::SharedVec::from_vec(parts);
         assert!(without_skeleton(&extra_part).is_none(), "one part more");
         let mut fewer = doc.clone();
         let mut less = held;

@@ -10,7 +10,7 @@ use egui::{Align2, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 use serde_json::json;
 
 use super::controls::{Cx, chosen};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::shapes_window::paint_art;
 use crate::stencils::MasterInfo;
 use crate::theme::{self, size};
@@ -36,7 +36,7 @@ fn fits(master: &MasterInfo, connectors: bool, others: bool) -> bool {
 }
 
 /// The gallery, drawn in the menu of the Change Shape control.
-pub(crate) fn gallery_menu(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx) {
+pub(crate) fn gallery_menu(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx) {
     let (connectors, others) = app.selection_kinds();
     let enabled = app.command_enabled("arrange.changeShape").is_ok();
     let list = app.stencil_list();
@@ -70,7 +70,7 @@ pub(crate) fn gallery_menu(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx) {
 }
 
 /// One tile: the master's figure, its name on hover, and a press that changes the selection to it.
-fn tile(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, rect: Rect, master: &MasterInfo, enabled: bool) {
+fn tile(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx, rect: Rect, master: &MasterInfo, enabled: bool) {
     let art = if rect.intersects(ui.clip_rect()) { app.art_of(ui.ctx(), master) } else { crate::stencils::Art::Box(master.width, master.height) };
     let resp = ui.interact(rect, ui.scope_id().with(("change_shape_tile", master.key())), if enabled { Sense::click() } else { Sense::hover() });
     widgets::name_button(&resp, enabled, &master.name);

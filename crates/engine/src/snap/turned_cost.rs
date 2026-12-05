@@ -5,8 +5,8 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
 use craft_snap as cs;
-use diacraft_doc::Document;
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::Document;
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
 use super::adapter::LAST;
 use super::{Extras, OwnFrame, Query, Rect, SnapPage, SnapSettings, Snapped, Subject, Use, snap_ext};

@@ -17,7 +17,7 @@ struct Tree {
 impl Tree {
     fn new() -> Tree {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let base = std::env::temp_dir().join(format!("diacraft-file-access-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let base = std::env::temp_dir().join(format!("rdrawcraft-file-access-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         let _ = std::fs::remove_dir_all(&base);
         for dir in ["in/sub", "out", "outside", "in2"] {
             std::fs::create_dir_all(base.join(dir)).unwrap();

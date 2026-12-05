@@ -1,16 +1,16 @@
 //! What the theme functions need from a theme part: the variants, the lists of both
 //! schemes and the VSDX extensions, read as a view of the bytes, with an unreadable slot left unread and warned of, and every list capped.
 //!
-//! The part is the composed one of `diacraft_testkit::theme` (the THEMEVAL vectors' theme), with a value at each position that no
+//! The part is the composed one of `rdrawcraft_testkit::theme` (the THEMEVAL vectors' theme), with a value at each position that no
 //! neighbour holds, so a reader one entry off shows.
 
 use std::time::{Duration, Instant};
 
-use diacraft_color::{ColorTransform, Rgba, SchemeSlot};
-use diacraft_doc::{FillEntry, GradientKind, MAX_THEME_ENTRIES, MAX_THEME_MODIFIERS, MAX_THEME_STOPS, ThemeBase};
-use diacraft_testkit::package::VsdxBuilder;
-use diacraft_testkit::theme::{ThemeXml, colour_variant, solid, srgb_clr};
-use diacraft_vsdx::Limits;
+use rdrawcraft_color::{ColorTransform, Rgba, SchemeSlot};
+use rdrawcraft_doc::{FillEntry, GradientKind, MAX_THEME_ENTRIES, MAX_THEME_MODIFIERS, MAX_THEME_STOPS, ThemeBase};
+use rdrawcraft_testkit::package::VsdxBuilder;
+use rdrawcraft_testkit::theme::{ThemeXml, colour_variant, solid, srgb_clr};
+use rdrawcraft_vsdx::Limits;
 
 use crate::{read_ok, read_with};
 
@@ -150,7 +150,7 @@ fn a_list_past_its_cap_is_cut_and_warned_of() {
     // Stops and modifiers have caps of their own.
     let stops: Vec<_> = (0..MAX_THEME_STOPS + 3).map(|i| (i as u32, srgb_clr("102030", &[]))).collect();
     let mods: Vec<_> = (0..MAX_THEME_MODIFIERS + 3).map(|_| ("lumMod", 90000)).collect();
-    let x = ThemeXml { fills: vec![diacraft_testkit::theme::gradient(&stops, 0), solid(&srgb_clr("102030", &mods))], ..ThemeXml::default() };
+    let x = ThemeXml { fills: vec![rdrawcraft_testkit::theme::gradient(&stops, 0), solid(&srgb_clr("102030", &mods))], ..ThemeXml::default() };
     let theme = x.part();
     let Some(FillEntry::Gradient(g)) = &theme.entries.effect.fills[0] else { panic!() };
     assert_eq!(g.stops.len(), MAX_THEME_STOPS);
@@ -203,11 +203,11 @@ fn a_theme_part_with_every_list_huge_is_read_to_the_caps_in_time() {
     let mods: Vec<_> = (0..50_000).map(|_| ("lumMod", 99000)).collect();
     let stops: Vec<_> = (0..8_000).map(|i| (i, srgb_clr("102030", &[]))).collect();
     x.fills =
-        std::iter::once(diacraft_testkit::theme::gradient(&stops, 0)).chain((0..4_000).map(|_| solid(&srgb_clr("102030", &mods[..4])))).collect();
-    x.lines = (0..3_000).map(|_| diacraft_testkit::theme::ln(9525, "flat", &solid(&srgb_clr("102030", &mods[..8])), "solid")).collect();
-    x.effects = (0..4_000).map(|_| diacraft_testkit::theme::effect(None)).collect();
-    x.line_styles = (0..3_000).map(|_| diacraft_testkit::theme::line_style(0, 0, 2, 0, 2, 1)).collect();
-    x.fonts = (0..3_000).map(|_| diacraft_testkit::theme::font_props(0, &srgb_clr("102030", &[]))).collect();
+        std::iter::once(rdrawcraft_testkit::theme::gradient(&stops, 0)).chain((0..4_000).map(|_| solid(&srgb_clr("102030", &mods[..4])))).collect();
+    x.lines = (0..3_000).map(|_| rdrawcraft_testkit::theme::ln(9525, "flat", &solid(&srgb_clr("102030", &mods[..8])), "solid")).collect();
+    x.effects = (0..4_000).map(|_| rdrawcraft_testkit::theme::effect(None)).collect();
+    x.line_styles = (0..3_000).map(|_| rdrawcraft_testkit::theme::line_style(0, 0, 2, 0, 2, 1)).collect();
+    x.fonts = (0..3_000).map(|_| rdrawcraft_testkit::theme::font_props(0, &srgb_clr("102030", &[]))).collect();
     let mut xml = x.xml();
     // 4,000 further extensions on `a:themeElements`, none of them the reference app's.
     let junk: String = (0..4_000).map(|i| format!("<a:ext uri=\"{{{i}}}\"><x:y xmlns:x=\"urn:z\"/></a:ext>")).collect();

@@ -1,8 +1,8 @@
 //! The templates and the list of stencils they open: the catalogue is consistent, each template is made into a package that reads back as
 //! itself with nothing odd, and the list a template gives is read the same way whatever it holds.
 
-use diacraft_doc::{Document, Reading};
-use diacraft_vsdx::{Kind, Limits, Variant, read};
+use rdrawcraft_doc::{Document, Reading};
+use rdrawcraft_vsdx::{Kind, Limits, Variant, read};
 
 use super::names::{MAX_NAMES, parse};
 use super::*;
@@ -333,7 +333,7 @@ fn any_text_gives_a_list_of_distinct_built_in_ids_and_a_count_within_the_bound()
 fn a_document_with_no_list_names_nothing_one_with_an_empty_list_names_none_and_the_default_stencils_are_no_list() {
     let mut doc = Document::new_blank();
     assert_eq!(stencil_names(&doc), None);
-    assert!(doc.diacraft.is_none());
+    assert!(doc.rdrawcraft.is_none());
     assert!(set_stencil_names(&mut doc, &[]));
     assert_eq!(stencil_names(&doc), Some(StencilNames::default()), "an empty list is a template that wants none");
     assert!(set_stencil_names(&mut doc, &["flowchart", "nope", "basic"]));
@@ -341,38 +341,38 @@ fn a_document_with_no_list_names_nothing_one_with_an_empty_list_names_none_and_t
     // The stencils a new drawing has say nothing: the child goes, and the part with it when nothing else is in it.
     assert!(set_stencil_names(&mut doc, &["basic", "flowchart", "decorative", "arrows", "gane-sarson", "cross-functional", "orgchart"]));
     assert_eq!(stencil_names(&doc), None);
-    assert!(doc.diacraft.is_none(), "a part with nothing in it is no part");
+    assert!(doc.rdrawcraft.is_none(), "a part with nothing in it is no part");
     // Beside the Snap & Glue options: the list goes and they stay.
-    assert!(doc.set_diacraft_child("snap", Some(&[("glue", "0")])));
+    assert!(doc.set_rdrawcraft_child("snap", Some(&[("glue", "0")])));
     assert!(set_stencil_names(&mut doc, &["basic"]));
     assert!(set_stencil_names(&mut doc, &["basic", "flowchart", "decorative", "arrows", "gane-sarson", "cross-functional", "orgchart"]));
     assert_eq!(stencil_names(&doc), None);
-    assert!(doc.diacraft_child("snap").is_some(), "the other child is as it was");
+    assert!(doc.rdrawcraft_child("snap").is_some(), "the other child is as it was");
 }
 
 #[test]
 fn data_of_a_version_this_build_does_not_read_is_not_interpreted_and_not_changed() {
-    use diacraft_doc::{DIACRAFT_URN, RawAttrs, RawElement, RawNode};
+    use rdrawcraft_doc::{RDRAWCRAFT_URN, RawAttrs, RawElement, RawNode};
     let child =
         RawElement { name: "dc:stencils".into(), attrs: RawAttrs::from_pairs([("open".to_owned(), "flowchart".to_owned())]), children: Vec::new() };
     let data = RawElement {
         name: "dc:Data".into(),
-        attrs: RawAttrs::from_pairs([("xmlns:dc".to_owned(), DIACRAFT_URN.to_owned()), ("dc:version".to_owned(), "99".to_owned())]),
+        attrs: RawAttrs::from_pairs([("xmlns:dc".to_owned(), RDRAWCRAFT_URN.to_owned()), ("dc:version".to_owned(), "99".to_owned())]),
         children: vec![RawNode::Element(child)],
     };
     let mut doc = Document::new_blank();
-    doc.diacraft = Some(std::sync::Arc::new(data));
-    let before = doc.diacraft.clone();
+    doc.rdrawcraft = Some(std::sync::Arc::new(data));
+    let before = doc.rdrawcraft.clone();
     assert_eq!(stencil_names(&doc), None, "a later build's list is not read");
     assert_eq!(stencils_opened_by(&doc), ["basic", "flowchart", "decorative", "arrows", "gane-sarson", "cross-functional", "orgchart"]);
     assert!(!set_stencil_names(&mut doc, &["basic"]), "and not written over");
-    assert_eq!(doc.diacraft, before);
+    assert_eq!(doc.rdrawcraft, before);
 }
 
 #[test]
 fn a_child_without_an_open_attribute_is_no_list() {
     let mut doc = Document::new_blank();
-    assert!(doc.set_diacraft_child(STENCILS_CHILD, Some(&[("something_else", "basic")])));
+    assert!(doc.set_rdrawcraft_child(STENCILS_CHILD, Some(&[("something_else", "basic")])));
     assert_eq!(stencil_names(&doc), None);
     assert_eq!(stencils_opened_by(&doc), ["basic", "flowchart", "decorative", "arrows", "gane-sarson", "cross-functional", "orgchart"]);
 }
@@ -440,7 +440,7 @@ fn the_stencils_the_masters_of_a_drawing_came_from_are_found_by_their_fixed_ids_
     assert_eq!(stencils_of_masters(&doc), ["flowchart", "network", "computers"]);
     // A master of the drawing's own, or of a stencil file, names none; so does one whose ids are not a built-in master's.
     let mut doc = Document::new_blank();
-    let mut own = diacraft_doc::Master { id: 1, name: Some("Mine".into()), ..diacraft_doc::Master::default() };
+    let mut own = rdrawcraft_doc::Master { id: 1, name: Some("Mine".into()), ..rdrawcraft_doc::Master::default() };
     own.unique_id = Some(std::sync::Arc::from("{00000000-0000-4000-8000-000000000001}"));
     own.raw.push("BaseID", &"x".repeat(10_000));
     doc.add_master(own).unwrap();
@@ -451,14 +451,14 @@ fn the_stencils_the_masters_of_a_drawing_came_from_are_found_by_their_fixed_ids_
 fn a_master_is_known_by_its_unique_id_when_its_base_id_is_not_there_and_never_by_a_name() {
     let mut doc = drawing_with_masters_of(&["network.router"]);
     let mut named_only =
-        diacraft_doc::Master { id: 90, name: Some("Router".into()), name_u: Some("Router".into()), ..diacraft_doc::Master::default() };
+        rdrawcraft_doc::Master { id: 90, name: Some("Router".into()), name_u: Some("Router".into()), ..rdrawcraft_doc::Master::default() };
     named_only.unique_id = None;
     doc.add_master(named_only).unwrap();
     assert_eq!(stencils_of_masters(&doc), ["network"], "the master that holds the ids says it, the one with a name only says nothing");
     let mut by_unique = Document::new_blank();
     let guid = stencil::find_master("computers.server").map(|m| m.guid());
     let Some(guid) = guid else { return };
-    let mut m = diacraft_doc::Master { id: 1, ..diacraft_doc::Master::default() };
+    let mut m = rdrawcraft_doc::Master { id: 1, ..rdrawcraft_doc::Master::default() };
     m.unique_id = Some(std::sync::Arc::from(guid.to_ascii_lowercase().as_str()));
     by_unique.add_master(m).unwrap();
     assert_eq!(stencils_of_masters(&by_unique), ["computers"], "a `UniqueID` alone says it, in any case");
@@ -481,10 +481,10 @@ fn a_drawing_opens_the_stencils_its_list_names_or_with_none_the_defaults_and_tho
     let found = stencils_of_drawing(&doc);
     assert_eq!((found.ids, found.listed), (vec!["flowchart", "basic"], true));
     // An empty list opens none, as a template's does.
-    assert!(doc.set_diacraft_child(STENCILS_CHILD, Some(&[("open", "")])));
+    assert!(doc.set_rdrawcraft_child(STENCILS_CHILD, Some(&[("open", "")])));
     assert_eq!(stencils_of_drawing(&doc).ids, Vec::<&str>::new());
     // A list of names that cannot be opened is no list: the defaults and the masters', and the names are counted.
-    assert!(doc.set_diacraft_child(STENCILS_CHILD, Some(&[("open", "/etc/passwd;file-1")])));
+    assert!(doc.set_rdrawcraft_child(STENCILS_CHILD, Some(&[("open", "/etc/passwd;file-1")])));
     let found = stencils_of_drawing(&doc);
     assert_eq!((found.ids, found.ignored, found.listed), (with_network, 2, false));
 }

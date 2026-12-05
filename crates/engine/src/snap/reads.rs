@@ -25,7 +25,7 @@
 //! pure counts (`each_price_of_a_set_of_targets_is_pinned_and_they_add_up` and its fellows), which do not depend on the allocator. What a page really holds is measured by four
 //! tests that are **ignored** because a process's resident memory is the allocator's (the charge over the memory held of turned stock shapes is 1.26 here, and 1.05 with
 //! `GLIBC_TUNABLES=glibc.malloc.hugetlb=1`): from the repository, with the engine's lib tests under nextest,
-//! `cargo nextest run -p diacraft-engine --lib --run-ignored only --no-capture -E 'test(/snap::reads::tests::(measure_|a_page_of_.*in_memory)/)'` runs all four. The two named
+//! `cargo nextest run -p rdrawcraft-engine --lib --run-ignored only --no-capture -E 'test(/snap::reads::tests::(measure_|a_page_of_.*in_memory)/)'` runs all four. The two named
 //! `measure_...` print the bytes a shape (`SNAP_MEASURE_KIND` 0 to 3 chooses the kind of page and `SNAP_MEASURE_N` the number of shapes; the kinds are in `measured_doc`) and the
 //! two named `a_page_of_..._in_memory` assert that the charge of a page is over what it holds. Set the prices from the first, and see the second two pass.
 //!
@@ -35,7 +35,7 @@
 use std::cell::Cell;
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 
 use super::{DEFAULT_ZOOM, Edges, Extras, OwnFrame, Query, Rect, SnapPage, SnapSettings, Subject, Turn, Use, snap_ext, snap_turn};
 
@@ -230,11 +230,11 @@ fn trim(kept: &mut Kept, cap: usize) {
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-    use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+    use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
     use super::*;
 
-    fn doc(shapes: u32) -> diacraft_doc::Document {
+    fn doc(shapes: u32) -> rdrawcraft_doc::Document {
         let mut page = PageBuilder::new().cell("PageWidth", "20").cell("PageHeight", "20");
         for i in 0..shapes {
             page = page.shape(
@@ -250,7 +250,7 @@ mod tests {
         DocBuilder::new().page(1, page).build()
     }
 
-    fn read_of(doc: &diacraft_doc::Document) -> Arc<SnapPage> {
+    fn read_of(doc: &rdrawcraft_doc::Document) -> Arc<SnapPage> {
         Arc::new(SnapPage::read(doc, 1).unwrap())
     }
 
@@ -372,7 +372,7 @@ mod tests {
     #[test]
     fn a_read_is_charged_for_each_of_its_guides_its_index_and_its_targets() {
         use crate::snap::{GuideLine, SlantedGuide};
-        use diacraft_doc::ShapeType;
+        use rdrawcraft_doc::ShapeType;
         let guide = |id: u32, degrees: f64| {
             ShapeBuilder::new(id)
                 .kind(ShapeType::Guide)
@@ -570,9 +570,9 @@ mod tests {
     }
 
     /// `pages` pages of `n` shapes each, of the kind `kind`: 0 upright 1 by 1 boxes, 1 the same turned (no paths), 2 stock shapes turned, 3 stock shapes upright.
-    fn measured_doc(pages: u32, n: u32, kind: u32) -> diacraft_doc::Document {
+    fn measured_doc(pages: u32, n: u32, kind: u32) -> rdrawcraft_doc::Document {
         let masters: Vec<_> = crate::stencil::all_masters().filter(|m| !m.is_connector()).collect();
-        let mut doc = diacraft_testkit::fixtures::blank_document();
+        let mut doc = rdrawcraft_testkit::fixtures::blank_document();
         let held: Vec<u32> = masters.iter().map(|m| crate::draw::drop_shape(&mut doc, 1, m, 0.0, 0.0).unwrap().master).collect();
         let mut built = DocBuilder::new();
         for p in 1..=pages {

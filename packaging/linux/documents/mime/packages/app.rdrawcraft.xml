@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-rdrawcraft">
+    <comment>RDrawCraft drawing</comment>
+    <icon name="app.rdrawcraft-rdrawcraft"/>
+    <glob pattern="*.rdrawcraft"/>
+  </mime-type>
+  <mime-type type="application/vnd.ms-visio.drawing.main+xml"> <!-- brand-ok: shared MIME database identifier -->
+    <comment>VSDX drawing</comment>
+    <icon name="app.rdrawcraft-vsdx"/>
+    <sub-class-of type="application/vnd.visio"/> <!-- brand-ok: shared MIME database parent type -->
+    <glob pattern="*.vsdx"/>
+  </mime-type>
+  <mime-type type="application/vnd.ms-visio.stencil.main+xml"> <!-- brand-ok: shared MIME database identifier -->
+    <comment>VSSX stencil</comment>
+    <icon name="app.rdrawcraft-vssx"/>
+    <sub-class-of type="application/vnd.visio"/> <!-- brand-ok: shared MIME database parent type -->
+    <glob pattern="*.vssx"/>
+  </mime-type>
+  <mime-type type="application/vnd.ms-visio.template.main+xml"> <!-- brand-ok: shared MIME database identifier -->
+    <comment>VSTX template</comment>
+    <icon name="app.rdrawcraft-vstx"/>
+    <sub-class-of type="application/vnd.visio"/> <!-- brand-ok: shared MIME database parent type -->
+    <glob pattern="*.vstx"/>
+  </mime-type>
+  <mime-type type="application/vnd.oasis.opendocument.graphics">
+    <comment>OpenDocument drawing</comment>
+    <icon name="app.rdrawcraft-odg"/>
+    <glob pattern="*.odg"/>
+  </mime-type>
+</mime-info>

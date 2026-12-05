@@ -1,7 +1,7 @@
 //! The Alt Text tab of the Format Shape pane: a **Title** and a **Description** for the shapes selected,
 //! the texts a screen reader speaks in place of the picture (`docs/editing-commands.md`, "Alt text and the accessibility check").
 //!
-//! **What it shows.** The boxes read the document through the engine's own lookup (`diacraft_engine::draw::alt_text`, the one `shape.alt_text` and the check use), once for each revision of
+//! **What it shows.** The boxes read the document through the engine's own lookup (`rdrawcraft_engine::draw::alt_text`, the one `shape.alt_text` and the check use), once for each revision of
 //! the drawing, page and selection. A text a shape **inherits from its master** is shown as ghost text in the empty box, with a line that says where it comes from; typing replaces
 //! it in the shape's own row, and **Use master's text** takes the own row away again (the cell's formula is cleared, so the shape inherits again: `sheet.set_cell` with an empty formula).
 //! A text a **formula** makes is shown as the formula's text, and typing replaces it with the text typed. With **several shapes** a box shows the text they share, or "(multiple values)"
@@ -17,15 +17,15 @@
 
 use std::sync::Arc;
 
-use diacraft_engine::doc::alt_text::{AltText, Where};
-use diacraft_engine::doc::{Document, Resolver, SheetRef};
-use diacraft_engine::draw::alt_text::{self as engine, Located, Part, Read, Target as Sheet};
-use diacraft_engine::draw::layers;
+use rdrawcraft_engine::doc::alt_text::{AltText, Where};
+use rdrawcraft_engine::doc::{Document, Resolver, SheetRef};
+use rdrawcraft_engine::draw::alt_text::{self as engine, Located, Part, Read, Target as Sheet};
+use rdrawcraft_engine::draw::layers;
 use egui::{RichText, Ui};
 use serde_json::{Value, json};
 
 use super::fields::{BoxLook, Field, Target, Typed};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::comments_ui::text_button;
 use crate::theme::{self, Tokens, size};
 
@@ -61,8 +61,8 @@ impl Which {
     /// The `User` row that holds the text.
     const fn row(self) -> &'static str {
         match self {
-            Which::Title => diacraft_engine::doc::alt_text::TITLE_ROW,
-            Which::Description => diacraft_engine::doc::alt_text::DESCRIPTION_ROW,
+            Which::Title => rdrawcraft_engine::doc::alt_text::TITLE_ROW,
+            Which::Description => rdrawcraft_engine::doc::alt_text::DESCRIPTION_ROW,
         }
     }
 
@@ -174,7 +174,7 @@ pub(crate) fn first_chars(text: &str, most: usize) -> String {
 }
 
 /// What a refusal says, without the name of the command or of the batch step that gave it: the words a person reads under a box.
-pub(crate) fn alt_words(error: &diacraft_engine::EngineError) -> String {
+pub(crate) fn alt_words(error: &rdrawcraft_engine::EngineError) -> String {
     let said = crate::shape_data::words(error);
     let said = said.split_once(" failed: ").map_or(said.as_str(), |(_, rest)| rest);
     let said = said.strip_prefix("invalid parameters for `").and_then(|rest| rest.split_once("`: ")).map_or(said, |(_, rest)| rest);
@@ -253,8 +253,8 @@ impl AltTextOwned {
 fn master_of(doc: &Document, res: &Resolver<'_>, at: &Located) -> Option<(Option<String>, AltTextOwned)> {
     let SheetRef::Shape(shape) = &at.sheet else { return None };
     let step = res.master_step(shape).ok()??;
-    let found = diacraft_engine::doc::alt_text::read(res, &SheetRef::Shape(step.shape.clone()));
-    let name = doc.master(step.master).and_then(|m| m.name.as_deref()).map(|n| diacraft_engine::shown(n, 40));
+    let found = rdrawcraft_engine::doc::alt_text::read(res, &SheetRef::Shape(step.shape.clone()));
+    let name = doc.master(step.master).and_then(|m| m.name.as_deref()).map(|n| rdrawcraft_engine::shown(n, 40));
     Some((name, AltTextOwned { title: Which::Title.master_text(&found).to_owned(), description: Which::Description.master_text(&found).to_owned() }))
 }
 
@@ -317,7 +317,7 @@ fn read_view(doc: &Document, page: u32, ids: &[u32]) -> AltView {
     view
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The reading of the shapes `ids` of page `page`, made again only when the drawing, the page or the selection is not the last one's.
     fn alt_view(&mut self, page: u32, ids: &[u32]) -> Arc<AltView> {
         let key = (self.ui.generation, self.session.revision(), page);
@@ -335,9 +335,9 @@ impl DiacraftApp {
 
     /// `window.altText`: **Edit Alt Text** (the shape's menu, a finding's Add Alt Text). For a shape (`of` `shape`, the default): the shape `id` on its page, or the shapes selected when no `id`
     /// is given, are shown and selected and the Format Shape pane opens at its Alt Text section with the Title box ready for typing. For a page (`of` `page`): Page Setup opens on its Alt Text tab.
-    pub(crate) fn alt_text_command(&mut self, of: Option<&str>, id: Option<u32>, page: Option<u32>) -> diacraft_engine::Result<()> {
+    pub(crate) fn alt_text_command(&mut self, of: Option<&str>, id: Option<u32>, page: Option<u32>) -> rdrawcraft_engine::Result<()> {
         const ID: &str = "window.altText";
-        let bad = |msg: String| diacraft_engine::EngineError::BadParams { cmd: ID.to_owned(), msg };
+        let bad = |msg: String| rdrawcraft_engine::EngineError::BadParams { cmd: ID.to_owned(), msg };
         match of.unwrap_or("shape") {
             "page" => {
                 self.open_page_setup(crate::page_setup::DialogTab::AltText, page)?;
@@ -348,8 +348,8 @@ impl DiacraftApp {
                 match id {
                     Some(id) => {
                         let doc = self.session.document().ok_or_else(|| bad("no document open".to_owned()))?;
-                        let holder = diacraft_engine::draw::page_holding(doc, page, &[id]);
-                        let found = holder.filter(|p| doc.find_shape(diacraft_engine::doc::Owner::Page(*p), id).is_some());
+                        let holder = rdrawcraft_engine::draw::page_holding(doc, page, &[id]);
+                        let found = holder.filter(|p| doc.find_shape(rdrawcraft_engine::doc::Owner::Page(*p), id).is_some());
                         let page = found.ok_or_else(|| bad(format!("no shape has id {id}")))?;
                         if self.current_page() != Some(page) {
                             self.execute("page.select", &json!({"id": page}))?;
@@ -366,7 +366,7 @@ impl DiacraftApp {
                 self.ui.panes.fields.focus_next = Some(TITLE_FIELD.to_owned());
                 Ok(())
             }
-            other => Err(bad(format!("`of` is `shape` or `page`, not `{}`", diacraft_engine::shown(other, 32)))),
+            other => Err(bad(format!("`of` is `shape` or `page`, not `{}`", rdrawcraft_engine::shown(other, 32)))),
         }
     }
 
@@ -519,7 +519,7 @@ fn note_line(ui: &mut Ui, words: &str, colour: egui::Color32) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use diacraft_engine::EngineError;
+    use rdrawcraft_engine::EngineError;
 
     #[test]
     fn a_title_is_one_line_and_a_description_keeps_its_line_feeds() {

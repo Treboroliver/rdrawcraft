@@ -1,5 +1,5 @@
 //! Kani proof harnesses for the container's integer code of the threads of a read, a save and a frame (`spare::fit`, the one rule, and `spare::beside`, a
-//! read's; `par::from_setting`, the count `DIACRAFT_THREADS` and the cores give), and for a value of the canonical form (`canon::Val`, its order, its equality and its hash);
+//! read's; `par::from_setting`, the count `RDRAWCRAFT_THREADS` and the cores give), and for a value of the canonical form (`canon::Val`, its order, its equality and its hash);
 //! and, a model of a lane's protocol on its own worker counts (`par::Workers`). Run with `cargo xtask kani` (`docs/development.md`, Proofs).
 //!
 //! **Not proved:** a signature's writers and the interner of `canon::names` (`Sig::put`, `Sig::num`, `Interner::intern`: a signature holds a `&mut` of a hash
@@ -81,7 +81,7 @@ fn a_read_is_given_the_threads_that_fit_and_never_more_than_eight() {
     kani::cover!((got == READ_THREADS_MOST) & (wanted > READ_THREADS_MOST), "a read asked for more than eight");
 }
 
-/// The characters a setting of `DIACRAFT_THREADS` is drawn from: digits (the two ends and one between), a sign of each kind, two blanks and a letter.
+/// The characters a setting of `RDRAWCRAFT_THREADS` is drawn from: digits (the two ends and one between), a sign of each kind, two blanks and a letter.
 const SETTING_KINDS: &[u8; 8] = b"079+- \tx";
 
 /// `par::from_setting` of every text of `N` characters of [`SETTING_KINDS`] and every count of cores: the setting when it is a whole number (blanks around it aside, a
@@ -125,7 +125,7 @@ setting_law! {
     a_setting_of_four_characters_is_a_number_or_the_cores_count: 4,
 }
 
-/// The count with no setting, or one that is no text of `DIACRAFT_THREADS`, for **every** count of cores: the cores less one (a core is left to the window), held to 1 to 64.
+/// The count with no setting, or one that is no text of `RDRAWCRAFT_THREADS`, for **every** count of cores: the cores less one (a core is left to the window), held to 1 to 64.
 #[kani::proof]
 fn with_no_setting_the_threads_are_the_cores_less_one_held_to_one_to_sixty_four() {
     let cores: usize = kani::any();

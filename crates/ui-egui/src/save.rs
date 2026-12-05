@@ -11,9 +11,9 @@
 //! the control channel is a program's, and is not asked about.
 //!
 //! **A label being typed is part of the drawing when any of this asks** (of the M3 review): Save, Save As, New, Open and the close
-//! send the open text box first (`DiacraftApp::commit_pending_text`), so the question is about the drawing as the person sees it.
+//! send the open text box first (`RdrawcraftApp::commit_pending_text`), so the question is about the drawing as the person sees it.
 //!
-//! **The kinds the Save dialog offers** (`save_kinds.rs`): the drawing's own type first (`.diacraft` for a new drawing, the default from 0.2), then the others that the
+//! **The kinds the Save dialog offers** (`save_kinds.rs`): the drawing's own type first (`.rdrawcraft` for a new drawing, the default from 0.2), then the others that the
 //! engine says it writes for this drawing, in the design's order. **The dialog keeps the name's extension in step with the kind chosen** (`dialogs.rs`): the name it starts with
 //! has the first kind's extension, and choosing another kind gives the name that kind's. A name the dialog still returns with no type (one that does not set it, such as the zenity fallback
 //! on Linux) gets the drawing's own type from the window.
@@ -34,19 +34,19 @@
 use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, channel};
 
-use diacraft_engine::file_access::ScopeHandle;
-use diacraft_engine::{EngineError, guard, shown};
+use rdrawcraft_engine::file_access::ScopeHandle;
+use rdrawcraft_engine::{EngineError, guard, shown};
 use egui::Context;
 use serde_json::{Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::ask::{Card, Replacing, SaveAgain, SaveWithout, is_there};
 use crate::save_kinds::{SavePicker, SaveRequest, macro_twin, save_kinds};
 use crate::theme::Tokens;
 
-/// The extension a name chosen without one gets, when the drawing has no file of a type to take it from: a new drawing is a `.diacraft` drawing, DiaCraft's own format and its
-/// default from 0.2. A drawing that was opened from a file, or saved to one, is saved as the type it has ([`DiacraftApp::own_extension`]).
-pub const DEFAULT_EXTENSION: &str = "diacraft";
+/// The extension a name chosen without one gets, when the drawing has no file of a type to take it from: a new drawing is a `.rdrawcraft` drawing, RDrawCraft's own format and its
+/// default from 0.2. A drawing that was opened from a file, or saved to one, is saved as the type it has ([`RdrawcraftApp::own_extension`]).
+pub const DEFAULT_EXTENSION: &str = "rdrawcraft";
 
 /// What the window does once the question about unsaved changes is answered.
 #[derive(Clone, Debug, PartialEq)]
@@ -73,7 +73,7 @@ pub(crate) struct Saving {
     pub(crate) after: Option<Then>,
     /// The question about a file that is there, when a name the window gave a file type to names one (M2).
     pub(crate) replacing: Option<Replacing>,
-    /// The automation roots in force when each card was raised (`diacraft_engine::file_access`), **one for each card**, so that a card raised later (the person's, with no roots) cannot
+    /// The automation roots in force when each card was raised (`rdrawcraft_engine::file_access`), **one for each card**, so that a card raised later (the person's, with no roots) cannot
     /// loosen the roots a request's card is waiting under: a card a request raised is answered under the request's roots, whoever answers it, and one the person raised and the
     /// control channel answers is answered under the roots of the frame that answers it. Taken again when that card is raised again.
     pub(crate) asking_scope: ScopeHandle,
@@ -94,14 +94,14 @@ pub(crate) struct Saving {
     pub(crate) notes_made: u64,
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Gives the window a native Save dialog. Without one, a drawing with no file yet cannot be saved from the window.
-    pub fn with_save_picker(mut self, picker: SavePicker) -> DiacraftApp {
+    pub fn with_save_picker(mut self, picker: SavePicker) -> RdrawcraftApp {
         self.saving.picker = Some(picker);
         self
     }
 
-    /// Whether the drawing has changes that are not saved. The engine's answer ([`diacraft_engine::Session::is_dirty`]).
+    /// Whether the drawing has changes that are not saved. The engine's answer ([`rdrawcraft_engine::Session::is_dirty`]).
     pub fn is_dirty(&self) -> bool {
         self.session.is_dirty()
     }
@@ -122,7 +122,7 @@ impl DiacraftApp {
         self.command_enabled("file.save").is_ok() && !self.save_dialog_open() && (self.session.path().is_some() || self.file_dialog().is_none())
     }
 
-    /// Whether Save As can be used now: as [`DiacraftApp::can_save`], and the app has a dialog to ask for the name.
+    /// Whether Save As can be used now: as [`RdrawcraftApp::can_save`], and the app has a dialog to ask for the name.
     pub fn can_save_as(&self) -> bool {
         self.command_enabled("file.save_as").is_ok()
             && (self.saving.picker.is_some() || self.has_file_host())
@@ -170,7 +170,7 @@ impl DiacraftApp {
         let request = self.save_request();
         let (tx, rx) = channel();
         let wake = ctx.clone();
-        let spawned = std::thread::Builder::new().name("diacraft-save-dialog".into()).spawn(move || {
+        let spawned = std::thread::Builder::new().name("rdrawcraft-save-dialog".into()).spawn(move || {
             // A dialog that panics is no file chosen.
             let chosen = guard::catch_panic(|| picker(request)).ok().flatten();
             let _ = tx.send(chosen);
@@ -184,12 +184,12 @@ impl DiacraftApp {
 
     /// The extension of the type the drawing is saved as: **the type it was read as, or last saved as** (what the package is, which the engine sniffed), and not what the
     /// file is called, which may be anything (an `.odg` called `a.vsdx`, a VSDX file called `v.odg`: the engine refuses to save either as the type its name says). A drawing
-    /// with no file of a type (a new one, and one made from a template: the bytes it has are the template's, and are no file) is saved as [`DEFAULT_EXTENSION`], `.diacraft`.
+    /// with no file of a type (a new one, and one made from a template: the bytes it has are the template's, and are no file) is saved as [`DEFAULT_EXTENSION`], `.rdrawcraft`.
     fn own_extension(&self) -> &'static str {
         self.session.source().filter(|f| f.format().is_some()).and_then(|f| f.extension()).unwrap_or(DEFAULT_EXTENSION)
     }
 
-    /// What the Save dialog is asked: [the name it starts with](DiacraftApp::suggested_file_name), and the kinds of file it offers, **the drawing's own first**: the dialog
+    /// What the Save dialog is asked: [the name it starts with](RdrawcraftApp::suggested_file_name), and the kinds of file it offers, **the drawing's own first**: the dialog
     /// selects its first kind. Which kinds are offered is the engine's answer (`Session::save_as_allows`, [`save_kinds`]), and their order the design's.
     pub(crate) fn save_request(&self) -> SaveRequest {
         let stencil = self.session.source().is_some_and(|f| f.is_stencil());
@@ -202,7 +202,7 @@ impl DiacraftApp {
     }
 
     /// The name the Save dialog starts with: the drawing's own file name **with the extension of the type it is saved as** (`a.vsdx` of an `.odg` is `a.odg`), or, for a
-    /// drawing with no file, its name with `.diacraft` when it has no extension.
+    /// drawing with no file, its name with `.rdrawcraft` when it has no extension.
     fn suggested_file_name(&self) -> String {
         let name = self.display_name();
         let has_file = self.session.source().is_some_and(|f| f.is_named());
@@ -224,12 +224,12 @@ impl DiacraftApp {
         }
     }
 
-    /// Writes the drawing to the file the Save dialog returned. **A name with no file type gets the drawing's own type here** (`.diacraft` for a new drawing, `.vsdx` for one
+    /// Writes the drawing to the file the Save dialog returned. **A name with no file type gets the drawing's own type here** (`.rdrawcraft` for a new drawing, `.vsdx` for one
     /// opened from a VSDX file, `.odg` for a drawing that came from an `.odg`): the fallback for a dialog that did not set the extension of the kind chosen (see the module
     /// docs). It comes after the dialog's own check of the name it was given, so when that file is there the person is asked before it is replaced (M2).
     pub(crate) fn save_to(&mut self, ctx: &Context, path: PathBuf) {
         let Some(text) = path.to_str() else {
-            self.opening.banner = Some("That file name is not text DiaCraft can use, so the drawing was not saved.".to_owned());
+            self.opening.banner = Some("That file name is not text RDrawCraft can use, so the drawing was not saved.".to_owned());
             self.saving.after = None;
             return;
         };
@@ -391,7 +391,7 @@ impl DiacraftApp {
     ///
     /// **A label being typed is sent first** (M1): a close from the desktop's frame or Alt+F4 finds the drawing changed, and asks. **A close while
     /// another question is on the screen is held back** (the person answers that one), and not asked about on top of it: any card of the saving flow
-    /// ([`DiacraftApp::a_card_waits`]), the question about unsaved changes too, since a card keeps the place, and the roots, it was raised with (a close
+    /// ([`RdrawcraftApp::a_card_waits`]), the question about unsaved changes too, since a card keeps the place, and the roots, it was raised with (a close
     /// card that took its place would take the roots of the frame the person closed in).
     pub(crate) fn watch_close(&mut self, ctx: &Context) {
         let close_asked = ctx.input(|i| i.viewport().close_requested());
@@ -478,7 +478,7 @@ impl DiacraftApp {
         let words = match then {
             Then::New | Then::Template(_) => "A new drawing replaces this one.",
             Then::Open(_) => "The file you chose replaces this drawing.",
-            Then::Close => "DiaCraft is closing.",
+            Then::Close => "RDrawCraft is closing.",
         };
         let heading = format!("Do you want to save changes to {name}?");
         let detail = format!("{words} Changes that are not saved will be lost.");
@@ -519,7 +519,7 @@ pub fn save_failure_text(name: &str, error: &EngineError) -> String {
             format!("{name} was not saved. {} The drawing is as it was, and the file on the disk was not changed.", sentence(&shown(msg, 300)))
         }
         EngineError::Internal { .. } => {
-            format!("DiaCraft met an internal problem while saving {name}, so it was not saved. The drawing is as it was. Please report this bug.")
+            format!("RDrawCraft met an internal problem while saving {name}, so it was not saved. The drawing is as it was. Please report this bug.")
         }
         other => format!("{name} was not saved: {}.", shown(&other.to_string(), 300)),
     }
@@ -561,7 +561,7 @@ mod tests {
     #[test]
     fn a_question_is_not_raised_over_another() {
         let ctx = Context::default();
-        let mut app = DiacraftApp::new(diacraft_engine::Session::new(), None);
+        let mut app = RdrawcraftApp::new(rdrawcraft_engine::Session::new(), None);
         app.execute("file.new", &json!({})).expect("a drawing");
         app.execute("page.add", &json!({})).expect("an edit, so that the drawing has unsaved changes");
         assert!(app.is_dirty());
@@ -575,7 +575,7 @@ mod tests {
             |s: &mut Saving| s.replacing = Some(Replacing::Save("a.vsdx".to_owned())),
             |s: &mut Saving| s.asking = Some(Then::Close),
         ] {
-            let mut app = DiacraftApp::new(diacraft_engine::Session::new(), None);
+            let mut app = RdrawcraftApp::new(rdrawcraft_engine::Session::new(), None);
             app.execute("file.new", &json!({})).expect("a drawing");
             app.execute("page.add", &json!({})).expect("an edit");
             raise(&mut app.saving);
@@ -591,7 +591,7 @@ mod tests {
     }
 
     /// The window runs `watch_close` for a close the desktop asked for, in a frame of its own.
-    fn close_asked(app: &mut DiacraftApp, ctx: &Context) {
+    fn close_asked(app: &mut RdrawcraftApp, ctx: &Context) {
         let mut input = egui::RawInput::default();
         input.viewports.entry(egui::ViewportId::ROOT).or_default().events.push(egui::ViewportEvent::Close);
         let mut output = ctx.run_ui(input, |ui| app.watch_close(ui.ctx()));
@@ -604,17 +604,17 @@ mod tests {
     /// replaced by a close card that takes the roots of the frame the person closed in.
     #[test]
     fn a_close_is_not_raised_over_the_question_about_unsaved_changes_and_keeps_the_roots_it_was_raised_under() {
-        use diacraft_engine::file_access::{AutomationRoots, confine, current};
-        let dir = std::env::temp_dir().join(format!("diacraft-save-close-{}", std::process::id()));
+        use rdrawcraft_engine::file_access::{AutomationRoots, confine, current};
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-save-close-{}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("a folder for the root");
         let roots = AutomationRoots::new(&[], &[dir.as_path()]).expect("a root").expect("roots");
         let ctx = Context::default();
-        let mut app = DiacraftApp::new(diacraft_engine::Session::new(), None);
+        let mut app = RdrawcraftApp::new(rdrawcraft_engine::Session::new(), None);
         app.execute("file.new", &json!({})).expect("a drawing");
         app.execute("page.add", &json!({})).expect("an edit, so that the drawing has unsaved changes");
         // A request asks (File > New, by a key it sent), under its roots.
         confine(Some(&roots), || app.ask_then(&ctx, Then::New));
-        let under_roots = |app: &DiacraftApp| app.saving.asking_scope.clone().run(|| current().is_some());
+        let under_roots = |app: &RdrawcraftApp| app.saving.asking_scope.clone().run(|| current().is_some());
         assert_eq!(app.saving.asking, Some(Then::New));
         assert!(under_roots(&app), "the question was raised under the request's roots");
         // The person closes the window, in a frame that has no roots.
@@ -630,7 +630,7 @@ mod tests {
     fn a_close_with_no_card_up_asks_and_one_with_a_card_up_does_not() {
         let ctx = Context::default();
         let dirty = || {
-            let mut app = DiacraftApp::new(diacraft_engine::Session::new(), None);
+            let mut app = RdrawcraftApp::new(rdrawcraft_engine::Session::new(), None);
             app.execute("file.new", &json!({})).expect("a drawing");
             app.execute("page.add", &json!({})).expect("an edit");
             app
@@ -646,7 +646,7 @@ mod tests {
             close_asked(&mut app, &ctx);
             assert_eq!(app.saving.asking, None, "a card was up: the close is held back");
         }
-        let mut clean = DiacraftApp::new(diacraft_engine::Session::new(), None);
+        let mut clean = RdrawcraftApp::new(rdrawcraft_engine::Session::new(), None);
         clean.execute("file.new", &json!({})).expect("a drawing");
         close_asked(&mut clean, &ctx);
         assert_eq!(clean.saving.asking, None, "nothing to save: nothing is asked");

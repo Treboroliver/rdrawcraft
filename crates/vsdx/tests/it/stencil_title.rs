@@ -2,11 +2,11 @@
 //! from the model alone with an empty title has no element in `docProps/core.xml`, and a save into a file that takes a stencil's title away takes it out; a drawing keeps its empty element,
 //! and a save that changes no title leaves the file's element as it was, a Save As into a stencil type too.
 
-use diacraft_container::xml;
-use diacraft_doc::Document;
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, cell, shape};
-use diacraft_vsdx::{OriginalBytes, Variant, WriteOptions, write_with};
+use rdrawcraft_container::xml;
+use rdrawcraft_doc::Document;
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, cell, shape};
+use rdrawcraft_vsdx::{OriginalBytes, Variant, WriteOptions, write_with};
 
 use crate::read_ok;
 
@@ -134,9 +134,9 @@ fn reading_renaming_and_rebuilding_select_the_same_core_title() {
         let (mut doc, report) = read_ok(&source);
         assert_eq!(doc.title.as_ref(), original, "{first}{selected}{last}");
         if selected == qualified && first == foreign {
-            let limits = diacraft_vsdx::Limits { max_items: report.stats.items, ..Default::default() };
-            assert!(diacraft_vsdx::read(&source, &limits).is_ok());
-            assert_eq!(crate::read_err(&source, &diacraft_vsdx::Limits { max_items: limits.max_items - 1, ..limits }).class(), "too_many_items");
+            let limits = rdrawcraft_vsdx::Limits { max_items: report.stats.items, ..Default::default() };
+            assert!(rdrawcraft_vsdx::read(&source, &limits).is_ok());
+            assert_eq!(crate::read_err(&source, &rdrawcraft_vsdx::Limits { max_items: limits.max_items - 1, ..limits }).class(), "too_many_items");
         }
         doc.title = "Renamed".into();
         let expected = xml::parse(core(&renamed).as_bytes()).unwrap();

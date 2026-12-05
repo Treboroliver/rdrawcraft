@@ -5,8 +5,8 @@
 //! (`picture::decode_work`). Run with `cargo xtask kani` (`docs/development.md`, Proofs).
 //!
 //! **Not proved here:** `split_rows`, the bands of rows a frame is cut into (the walk goes on until the rows run out, and the solver must show from the division that sizes a band that it
-//! ends within the count of threads: past 300 s for every height and a count of 0 to 4, and for a fixed count of 2 and of 3 too); `threads_from` (it is `diacraft_container::par::from_setting`, proved in that crate); `Parallel::usable_threads` (it reads the process's limits from `/proc`,
-//! through `diacraft_container::spare::threads_fit`, whose rule `fit` is proved there); `text::Caches::one_of` (a cache of two hash maps, whose caps are private to it: the hash-map
+//! ends within the count of threads: past 300 s for every height and a count of 0 to 4, and for a fixed count of 2 and of 3 too); `threads_from` (it is `rdrawcraft_container::par::from_setting`, proved in that crate); `Parallel::usable_threads` (it reads the process's limits from `/proc`,
+//! through `rdrawcraft_container::spare::threads_fit`, whose rule `fit` is proved there); `text::Caches::one_of` (a cache of two hash maps, whose caps are private to it: the hash-map
 //! trap); `layer_pixels` and the recorder's boxes (many floats). Their unit tests hold them.
 //!
 //! **Not proved:** `Clock::stepping`'s readings: each reading is `Duration::from_nanos` of the count, a division of 64 bits by a billion, and three readings

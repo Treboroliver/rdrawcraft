@@ -6,7 +6,7 @@
 //!
 //! * **The gallery** has the headings Flowchart (four tiles: top to bottom, bottom to top, left to right, right to left), Hierarchy (four), Compact Tree (four of the eight: the
 //!   others are in the dialog) , Radial and Circular, then More Layout Options. **Each tile is a picture of the layout it makes**, drawn from the engine's own layout of a small
-//!   sample diagram (`diacraft_layout`), so a tile cannot show a placement the command does not make. There is **no live preview** while the pointer is over a tile: a preview on the
+//!   sample diagram (`rdrawcraft_layout`), so a tile cannot show a placement the command does not make. There is **no live preview** while the pointer is over a tile: a preview on the
 //!   page would be an edit and an undo step, as the Themes gallery's would (`ribbon/design.rs`); the tile's tooltip is its name.
 //! * **The Configure Layout dialog** has Style, Direction (for a flowchart, a hierarchy and a compact tree), Alignment (for a hierarchy), Spacing in inches, the connectors'
 //!   Style and Appearance, the boxes **Apply routing style to connectors** and **Enlarge page to fit drawing**, **Apply settings to** Selection (greyed when nothing is selected) or
@@ -14,12 +14,12 @@
 //! * **Spacing Options** is a small dialog of two boxes, the horizontal and the vertical space between shapes in inches (the page's `AvenueSizeX` and `AvenueSizeY`).
 //! * **Page Breaks** is a box of the View tab: dashed lines across the page where it passes the printer paper (`canvas.rs`), from the engine's `page.breaks`.
 
-use diacraft_engine::draw::relayout::{Current, current, page_breaks};
-use diacraft_layout::{Graph, Node, Settings, Style, layout};
+use rdrawcraft_engine::draw::relayout::{Current, current, page_breaks};
+use rdrawcraft_layout::{Graph, Node, Settings, Style, layout};
 use egui::{Context, CornerRadius, Id, Key, Modifiers, Painter, Pos2, Rect, RichText, Sense, Stroke, StrokeKind, Ui, vec2};
 use serde_json::{Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::format::OnView;
 use crate::ribbon::controls::{Cx, chosen};
 use crate::theme::{self, Tokens, size};
@@ -73,9 +73,9 @@ const TILE: egui::Vec2 = egui::vec2(56.0, 44.0);
 /// The width the menu has for its tiles, in points.
 pub(crate) const WIDTH: f32 = COLUMNS as f32 * TILE.x + (COLUMNS as f32 - 1.0) * 5.0 + 16.0;
 
-/// The style of the words a command takes: a style, a direction and an alignment as `diacraft_engine::draw::relayout::choose` reads them.
+/// The style of the words a command takes: a style, a direction and an alignment as `rdrawcraft_engine::draw::relayout::choose` reads them.
 fn style_of(kind: &str, direction: Option<&str>, alignment: Option<&str>) -> Option<Style> {
-    diacraft_engine::draw::relayout::choose(Some(kind), direction, alignment, Style::Radial).ok()
+    rdrawcraft_engine::draw::relayout::choose(Some(kind), direction, alignment, Style::Radial).ok()
 }
 
 // ---- pictures ---------------------------------------------------------------------------------------------------------------------
@@ -117,7 +117,7 @@ pub(crate) fn paint_style(painter: &Painter, rect: Rect, style: Style, t: &Token
 // ---- the gallery ------------------------------------------------------------------------------------------------------------------
 
 /// The inside of the Re-Layout Page menu: the headings and tiles of the gallery.
-pub(crate) fn gallery_menu(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx) {
+pub(crate) fn gallery_menu(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx) {
     let enabled = app.command_enabled("window.relayout").is_ok();
     for (heading, tiles) in GALLERY {
         ui.label(RichText::new(heading).font(theme::font(size::LABEL)).color(cx.t.text_dim));
@@ -162,7 +162,7 @@ fn tile_key(tile: &Tile) -> String {
 
 // ---- what the window works on --------------------------------------------------------------------------------------------------
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The page on view and the shapes selected on it: the shapes a command lays out, or `None` for the whole page. An empty selection, and one that is of another page, is the page.
     fn window_scope(&mut self) -> Option<(u32, Option<Vec<u32>>)> {
         match self.selection_on_view() {
@@ -178,10 +178,10 @@ impl DiacraftApp {
     }
 
     /// `window.relayout`: `page.relayout` of the selection, or of the page when nothing is selected, with the params the window command was given (a style, a direction...).
-    pub(crate) fn window_relayout(&mut self, given: &serde_json::Map<String, Value>) -> diacraft_engine::Result<()> {
+    pub(crate) fn window_relayout(&mut self, given: &serde_json::Map<String, Value>) -> rdrawcraft_engine::Result<()> {
         let (page, ids) = self
             .window_scope()
-            .ok_or_else(|| diacraft_engine::EngineError::BadParams { cmd: "window.relayout".to_owned(), msg: "no document open".to_owned() })?;
+            .ok_or_else(|| rdrawcraft_engine::EngineError::BadParams { cmd: "window.relayout".to_owned(), msg: "no document open".to_owned() })?;
         let mut params = given.clone();
         params.insert("page".to_owned(), json!(page));
         if let Some(ids) = &ids {
@@ -198,10 +198,10 @@ impl DiacraftApp {
     }
 
     /// `window.autoSpace`: `shape.autospace` of the selection or of the page.
-    pub(crate) fn window_autospace(&mut self) -> diacraft_engine::Result<()> {
+    pub(crate) fn window_autospace(&mut self) -> rdrawcraft_engine::Result<()> {
         let (page, ids) = self
             .window_scope()
-            .ok_or_else(|| diacraft_engine::EngineError::BadParams { cmd: "window.autoSpace".to_owned(), msg: "no document open".to_owned() })?;
+            .ok_or_else(|| rdrawcraft_engine::EngineError::BadParams { cmd: "window.autoSpace".to_owned(), msg: "no document open".to_owned() })?;
         let mut params = json!({"page": page});
         if let (Some(map), Some(ids)) = (params.as_object_mut(), &ids) {
             map.insert("ids".to_owned(), json!(ids));
@@ -217,8 +217,8 @@ impl DiacraftApp {
     }
 
     /// `arrange.moveOffPageBreaks`: `shape.move_off_page_breaks` of the selection or of the page.
-    pub(crate) fn window_move_off_breaks(&mut self) -> diacraft_engine::Result<()> {
-        let (page, ids) = self.window_scope().ok_or_else(|| diacraft_engine::EngineError::BadParams {
+    pub(crate) fn window_move_off_breaks(&mut self) -> rdrawcraft_engine::Result<()> {
+        let (page, ids) = self.window_scope().ok_or_else(|| rdrawcraft_engine::EngineError::BadParams {
             cmd: "arrange.moveOffPageBreaks".to_owned(),
             msg: "no document open".to_owned(),
         })?;
@@ -233,8 +233,8 @@ impl DiacraftApp {
     }
 
     /// `arrange.avoidPageBreaks`: the page's box, turned (or set to `on`).
-    pub(crate) fn window_avoid_breaks(&mut self, on: Option<bool>) -> diacraft_engine::Result<()> {
-        let page = self.current_page().ok_or_else(|| diacraft_engine::EngineError::BadParams {
+    pub(crate) fn window_avoid_breaks(&mut self, on: Option<bool>) -> rdrawcraft_engine::Result<()> {
+        let page = self.current_page().ok_or_else(|| rdrawcraft_engine::EngineError::BadParams {
             cmd: "arrange.avoidPageBreaks".to_owned(),
             msg: "no document open".to_owned(),
         })?;
@@ -243,14 +243,14 @@ impl DiacraftApp {
     }
 
     /// `view.pageBreaks`: the drawing's Page Breaks box, turned (or set to `on`): `page_breaks.set`, which is no undo step.
-    pub(crate) fn window_page_breaks(&mut self, on: Option<bool>) -> diacraft_engine::Result<()> {
+    pub(crate) fn window_page_breaks(&mut self, on: Option<bool>) -> rdrawcraft_engine::Result<()> {
         let on = on.unwrap_or(!self.page_breaks_box());
         self.execute("page_breaks.set", &json!({"on": on})).map(|_| ())
     }
 
     /// Whether the drawing shows its page breaks.
     pub(crate) fn page_breaks_box(&self) -> bool {
-        self.session().document().is_some_and(diacraft_engine::view::page_breaks_on)
+        self.session().document().is_some_and(rdrawcraft_engine::view::page_breaks_on)
     }
 
     /// Whether the page on view has Avoid Page Breaks on.
@@ -295,7 +295,7 @@ impl DiacraftApp {
             return lines.clone();
         }
         let lines = self.session().document().and_then(|doc| {
-            let k = diacraft_engine::draw::units_per_inch(doc, page);
+            let k = rdrawcraft_engine::draw::units_per_inch(doc, page);
             let b = page_breaks(doc, page).ok()?;
             Some((b.x.iter().map(|v| v / k).collect(), b.y.iter().map(|v| v / k).collect()))
         });
@@ -363,7 +363,7 @@ const OUTLINES: [(&str, &str); 8] = [
 ];
 const ALIGNS: [(&str, &str); 3] = [("start", "Left or top"), ("center", "Center or middle"), ("end", "Right or bottom")];
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The style the Configure Layout dialog has now (`None`: it is closed). For the window state, tests and agents.
     pub fn relayout_dialog_style(&self) -> Option<String> {
         self.ui.relayout.dialog.as_ref().map(|d| d.style.clone())
@@ -375,11 +375,11 @@ impl DiacraftApp {
     }
 
     /// Opens the Configure Layout dialog with what the page's cells say (`page.layout`); one that is open stays as it is.
-    pub(crate) fn open_relayout_dialog(&mut self) -> diacraft_engine::Result<()> {
+    pub(crate) fn open_relayout_dialog(&mut self) -> rdrawcraft_engine::Result<()> {
         if self.ui.relayout.dialog.is_some() {
             return Ok(());
         }
-        let page = self.current_page().ok_or_else(|| diacraft_engine::EngineError::BadParams {
+        let page = self.current_page().ok_or_else(|| rdrawcraft_engine::EngineError::BadParams {
             cmd: "window.relayoutOptions".to_owned(),
             msg: "no document open".to_owned(),
         })?;
@@ -409,13 +409,13 @@ impl DiacraftApp {
     }
 
     /// Opens the Spacing Options dialog with the page's two spaces (`page.layout`).
-    pub(crate) fn open_spacing_dialog(&mut self) -> diacraft_engine::Result<()> {
+    pub(crate) fn open_spacing_dialog(&mut self) -> rdrawcraft_engine::Result<()> {
         if self.ui.relayout.spacing.is_some() {
             return Ok(());
         }
         let page = self
             .current_page()
-            .ok_or_else(|| diacraft_engine::EngineError::BadParams { cmd: "window.spacingOptions".to_owned(), msg: "no document open".to_owned() })?;
+            .ok_or_else(|| rdrawcraft_engine::EngineError::BadParams { cmd: "window.spacingOptions".to_owned(), msg: "no document open".to_owned() })?;
         let now = self.execute("page.layout", &json!({"page": page}))?;
         let show = |v: f64| {
             let t = format!("{v:.3}");

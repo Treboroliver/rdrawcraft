@@ -3,8 +3,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Connect, Document, Row, Section, Shape, ShapeType};
-use diacraft_odg::WriteError;
+use rdrawcraft_doc::{Cell, CellName, Connect, Document, Row, Section, Shape, ShapeType};
+use rdrawcraft_odg::WriteError;
 
 use crate::drawing::{Drawing, cm};
 use crate::write_core::{Saver, compare, content_changes, custom, open, open_bytes, part, real};
@@ -27,7 +27,7 @@ fn at<'a>(x: Option<&'a str>, xv: f64, y: Option<&'a str>, yv: f64) -> [(&'stati
     [("X", x, xv), ("Y", y, yv)]
 }
 
-/// DiaCraft's rectangle as the engine makes it: the rows, the four side-middle connection rows, and a fill and a line.
+/// RDrawCraft's rectangle as the engine makes it: the rows, the four side-middle connection rows, and a fill and a line.
 pub fn rectangle(id: u32, name: &str, (x, y, w, h): (f64, f64, f64, f64)) -> Shape {
     let (w_in, h_in) = (cm(w), cm(h));
     let mut shape = Shape::new(id);
@@ -45,7 +45,7 @@ pub fn rectangle(id: u32, name: &str, (x, y, w, h): (f64, f64, f64, f64)) -> Sha
     put("PinX", cell(None, cm(x + w / 2.0), Some("IN")));
     put("PinY", cell(None, cm(PAGE_HEIGHT_CM - y - h / 2.0), Some("IN")));
     put("FillPattern", cell(None, 1.0, None));
-    put("FillForegnd", Cell::constant(diacraft_doc::Value::from_text("#336699")));
+    put("FillForegnd", Cell::constant(rdrawcraft_doc::Value::from_text("#336699")));
     put("LinePattern", cell(None, 1.0, None));
     let mut geometry = Section::new("Geometry", Some(0));
     for (i, (kind, xf, xv, yf, yv)) in [
@@ -118,7 +118,7 @@ pub fn connector(id: u32, (x1, y1, x2, y2): (f64, f64, f64, f64)) -> Shape {
     sheet.sections.push(Arc::new(geometry));
     let mut user = Section::new("User", None);
     user.rows.push({
-        let mut r = Row { name: Some(Arc::from("DiaCraftRoute")), ..Row::default() };
+        let mut r = Row { name: Some(Arc::from("RDrawCraftRoute")), ..Row::default() };
         r.cells.insert(CellName::new("Value"), cell(None, 1.0, None));
         Arc::new(r)
     });
@@ -147,7 +147,7 @@ pub fn glue_part(doc: &mut Document, from: u32, begin: bool, to: u32, part: u32)
         to_part: Some(part),
         ..Connect::default()
     });
-    page.connects = diacraft_doc::Connects::from_vec(rows);
+    page.connects = rdrawcraft_doc::Connects::from_vec(rows);
 }
 
 fn text_of(content: &str, tag: &str) -> String {
@@ -175,14 +175,14 @@ fn new_rectangle_case(save: &Saver) {
     }
     assert!(!graphic.contains("auto-grow-height"), "a shape with no text needs none");
     assert!(after.contains(r#"<style:style style:name="P1" style:family="paragraph"/>"#), "{after}");
-    // Nothing else of the part changed but the two styles and the shape, and no DiaCraft attribute is written.
+    // Nothing else of the part changed but the two styles and the shape, and no RDrawCraft attribute is written.
     let rest = after.replacen(new, "", 1);
     assert_eq!(
         rest.replace(r#"<style:style style:name="P1" style:family="paragraph"/>"#, "")
             .replace(&format!("<style:style style:name=\"gr1\"{graphic}</style:style>"), ""),
         before
     );
-    assert!(!after.contains(" diacraft:"), "tier 1: no attribute of DiaCraft's namespace is written");
+    assert!(!after.contains(" rdrawcraft:"), "tier 1: no attribute of RDrawCraft's namespace is written");
     let diff = compare(&o.bytes, &saved.bytes);
     let (changed, added, removed) = content_changes(&diff);
     assert_eq!((changed.len(), added, removed), (0, 3, 0), "the shape and its two styles: {diff:?}");
@@ -292,8 +292,8 @@ fn a_new_shape_that_cannot_be_written_is_refused_in_words_and_nothing_is_written
     );
     refused(
         &|s| {
-            s.text = Some(Arc::new(diacraft_doc::Text {
-                parts: vec![diacraft_doc::TextPart::Chars(Arc::from("x".repeat((16 << 20) + 1)))],
+            s.text = Some(Arc::new(rdrawcraft_doc::Text {
+                parts: vec![rdrawcraft_doc::TextPart::Chars(Arc::from("x".repeat((16 << 20) + 1)))],
                 ..Default::default()
             }));
         },
@@ -304,7 +304,7 @@ fn a_new_shape_that_cannot_be_written_is_refused_in_words_and_nothing_is_written
     refused(
         &|s| {
             s.children.push(Arc::new(Shape::new(99)));
-            s.text = Some(Arc::new(diacraft_doc::Text { parts: vec![diacraft_doc::TextPart::Chars(Arc::from("x"))], ..Default::default() }));
+            s.text = Some(Arc::new(rdrawcraft_doc::Text { parts: vec![rdrawcraft_doc::TextPart::Chars(Arc::from("x"))], ..Default::default() }));
         },
         "group",
     );
@@ -341,15 +341,15 @@ fn a_new_shape_that_is_not_tier_1_carries_the_difference_as_tier_2() {
     );
     carried(
         &|s| {
-            s.text = Some(Arc::new(diacraft_doc::Text { parts: vec![diacraft_doc::TextPart::Cp(1)], ..Default::default() }));
+            s.text = Some(Arc::new(rdrawcraft_doc::Text { parts: vec![rdrawcraft_doc::TextPart::Cp(1)], ..Default::default() }));
         },
-        &|r| assert_eq!(r.text.as_ref().map(|t| t.parts.clone()), Some(vec![diacraft_doc::TextPart::Cp(1)])),
+        &|r| assert_eq!(r.text.as_ref().map(|t| t.parts.clone()), Some(vec![rdrawcraft_doc::TextPart::Cp(1)])),
     );
     carried(
         &|s| {
             Arc::make_mut(&mut s.sheet).sections.retain(|x| x.name.as_str() != "Connection");
         },
-        &|r| assert!(r.sheet.section(&diacraft_doc::SectionKey::new("Connection", None)).is_none()),
+        &|r| assert!(r.sheet.section(&rdrawcraft_doc::SectionKey::new("Connection", None)).is_none()),
     );
     carried(&|s| s.master = Some(1), &|r| assert_eq!(r.master, Some(1)));
     carried(&|s| s.master_shape = Some(1), &|r| assert_eq!(r.master_shape, Some(1)));
@@ -363,14 +363,14 @@ fn a_new_shape_that_is_not_tier_1_carries_the_difference_as_tier_2() {
                 Arc::make_mut(first).cells.insert(CellName::new(cell_name), cell(Some(formula), 0.0, Some("IN")));
             },
             &|r| {
-                let section = r.sheet.section(&diacraft_doc::SectionKey::new("Connection", None)).unwrap();
+                let section = r.sheet.section(&rdrawcraft_doc::SectionKey::new("Connection", None)).unwrap();
                 let first = section.rows.iter().next().unwrap();
                 assert_eq!(first.cells.get(cell_name).and_then(|c| c.formula.text()), Some(formula));
             },
         );
     }
     carried(&|s| Arc::make_mut(&mut s.sheet).sections.push(Arc::new(Section::new("User", None))), &|r| {
-        assert!(r.sheet.section(&diacraft_doc::SectionKey::new("User", None)).is_some())
+        assert!(r.sheet.section(&rdrawcraft_doc::SectionKey::new("User", None)).is_some())
     });
     // A page whose shapes carry `draw:z-index` takes a new shape now, written with the attribute (`write_order.rs`).
 }
@@ -437,7 +437,7 @@ fn a_new_shape_with_the_longest_text_is_written_and_one_byte_more_is_refused() {
         let mut doc = o.doc.clone();
         let mut shape = rectangle(id, "R", (2.0, 3.0, 4.0, 2.0));
         shape.text =
-            Some(Arc::new(diacraft_doc::Text { parts: vec![diacraft_doc::TextPart::Chars(Arc::from("x".repeat(bytes)))], ..Default::default() }));
+            Some(Arc::new(rdrawcraft_doc::Text { parts: vec![rdrawcraft_doc::TextPart::Chars(Arc::from("x".repeat(bytes)))], ..Default::default() }));
         push_shape(&mut doc, shape);
         real(&doc, &o.bytes, &o.index)
     };
@@ -457,10 +457,10 @@ fn the_shown_text_of_a_field_counts_toward_the_longest_text_of_a_new_shape() {
         let mut doc = o.doc.clone();
         let mut shape = rectangle(id, "R", (2.0, 3.0, 4.0, 2.0));
         let parts = vec![
-            diacraft_doc::TextPart::Chars(Arc::from("x".repeat(chars))),
-            diacraft_doc::TextPart::Fld { ix: 0, text: Arc::from("y".repeat(field)) },
+            rdrawcraft_doc::TextPart::Chars(Arc::from("x".repeat(chars))),
+            rdrawcraft_doc::TextPart::Fld { ix: 0, text: Arc::from("y".repeat(field)) },
         ];
-        shape.text = Some(Arc::new(diacraft_doc::Text { parts, ..Default::default() }));
+        shape.text = Some(Arc::new(rdrawcraft_doc::Text { parts, ..Default::default() }));
         push_shape(&mut doc, shape);
         real(&doc, &o.bytes, &o.index)
     };
@@ -477,7 +477,7 @@ fn a_new_shape_with_text_has_a_paragraph_for_each_line_and_its_white_space_as_el
     let id = o.index.next_id(0).unwrap();
     let mut shape = rectangle(id, "R", (2.0, 3.0, 4.0, 2.0));
     shape.text =
-        Some(Arc::new(diacraft_doc::Text { parts: vec![diacraft_doc::TextPart::Chars(Arc::from("a\n\nb  c\td & <e>"))], ..Default::default() }));
+        Some(Arc::new(rdrawcraft_doc::Text { parts: vec![rdrawcraft_doc::TextPart::Chars(Arc::from("a\n\nb  c\td & <e>"))], ..Default::default() }));
     push_shape(&mut o.doc, shape);
     let saved = real(&o.doc, &o.bytes, &o.index).unwrap();
     let after = part(&saved.bytes, "content.xml");
@@ -488,7 +488,7 @@ fn a_new_shape_with_text_has_a_paragraph_for_each_line_and_its_white_space_as_el
     let back = open_bytes(saved.bytes);
     let read = back.doc.pages.get(0).unwrap().shapes.get(1).unwrap();
     let chars: String =
-        read.text.as_ref().unwrap().parts.iter().filter_map(|p| if let diacraft_doc::TextPart::Chars(c) = p { Some(&**c) } else { None }).collect();
+        read.text.as_ref().unwrap().parts.iter().filter_map(|p| if let rdrawcraft_doc::TextPart::Chars(c) = p { Some(&**c) } else { None }).collect();
     assert_eq!(chars, "a\n\nb  c\td & <e>");
 }
 
@@ -528,9 +528,9 @@ fn a_new_connector_that_cannot_be_written_is_refused_in_words_and_nothing_is_wri
         &|r| assert!(r.sheet.cell("LayerMember").is_some()),
     );
     carried(&|s| s.master = Some(1), &|r| assert_eq!(r.master, Some(1)));
-    // A text is the file's own (`text:p` in the `draw:connector`), so it needs no DiaCraft attribute and is read back all the same.
+    // A text is the file's own (`text:p` in the `draw:connector`), so it needs no RDrawCraft attribute and is read back all the same.
     let words = |s: &mut Shape| {
-        s.text = Some(Arc::new(diacraft_doc::Text { parts: vec![diacraft_doc::TextPart::Chars(Arc::from("x"))], ..Default::default() }))
+        s.text = Some(Arc::new(rdrawcraft_doc::Text { parts: vec![rdrawcraft_doc::TextPart::Chars(Arc::from("x"))], ..Default::default() }))
     };
     let saved = attempt(&words).unwrap_or_else(|e| panic!("not saved: {e}"));
     assert!(part(&saved.bytes, "content.xml").contains("<text:p>x</text:p>"));
@@ -540,7 +540,7 @@ fn a_new_connector_that_cannot_be_written_is_refused_in_words_and_nothing_is_wri
         &|s| {
             Arc::make_mut(&mut s.sheet).sections.push(Arc::new(Section::new("Control", None)));
         },
-        &|r| assert!(r.sheet.section(&diacraft_doc::SectionKey::new("Control", None)).is_some()),
+        &|r| assert!(r.sheet.section(&rdrawcraft_doc::SectionKey::new("Control", None)).is_some()),
     );
     carried(
         &|s| {
@@ -551,7 +551,7 @@ fn a_new_connector_that_cannot_be_written_is_refused_in_words_and_nothing_is_wri
             Arc::make_mut(user).rows.push(Arc::new(other));
         },
         &|r| {
-            let user = r.sheet.section(&diacraft_doc::SectionKey::new("User", None)).unwrap();
+            let user = r.sheet.section(&rdrawcraft_doc::SectionKey::new("User", None)).unwrap();
             assert!(user.rows.iter().any(|row| row.name.as_deref() == Some("Other")));
         },
     );
@@ -598,7 +598,7 @@ fn a_new_connector_that_cannot_be_written_is_refused_in_words_and_nothing_is_wri
 }
 
 /// An end glued to a whole shape names it and no glue point; a part that is neither the whole shape nor a connection row is refused; a connection
-/// row is a glue id by DiaCraft's order of the four sides (rows 0 to 3 are glue ids 0, 3, 2 and 1).
+/// row is a glue id by RDrawCraft's order of the four sides (rows 0 to 3 are glue ids 0, 3, 2 and 1).
 #[test]
 fn a_new_connector_glued_to_a_whole_shape_has_no_glue_point_and_the_rows_map_to_glue_ids() {
     let o = open(&Drawing::a4().page(&custom("s1", "1cm")));
@@ -700,7 +700,7 @@ fn a_new_line_that_holds_what_a_draw_line_made_here_cannot_is_refused_each_by_it
         push_shape(&mut o.doc, line);
         real(&o.doc, &o.bytes, &o.index)
     };
-    let refused = |what: &str, words: &str, saved: Result<diacraft_odg::Written, WriteError>| match saved {
+    let refused = |what: &str, words: &str, saved: Result<rdrawcraft_odg::Written, WriteError>| match saved {
         Err(e @ WriteError::Unsupported(found)) => {
             assert_eq!(e.class(), "write_unsupported", "{what}");
             assert!(found.contains(words), "{what}: {found}");
@@ -718,7 +718,7 @@ fn a_new_line_that_holds_what_a_draw_line_made_here_cannot_is_refused_each_by_it
         "a new group",
         try_line(&|s| {
             s.children.push(Arc::new(rectangle(9, "R", (1.0, 1.0, 1.0, 1.0))));
-            s.text = Some(Arc::new(diacraft_doc::Text { parts: vec![diacraft_doc::TextPart::Chars(Arc::from("x"))], ..Default::default() }));
+            s.text = Some(Arc::new(rdrawcraft_doc::Text { parts: vec![rdrawcraft_doc::TextPart::Chars(Arc::from("x"))], ..Default::default() }));
         }),
     );
     // A layer, a master, a text and another section are tier 2: the line is saved and each is read back.
@@ -739,17 +739,17 @@ fn a_new_line_that_holds_what_a_draw_line_made_here_cannot_is_refused_each_by_it
     carried("a master", &|s| s.master = Some(3), &|r| assert_eq!(r.master, Some(3)));
     carried(
         "a text",
-        &|s| s.text = Some(Arc::new(diacraft_doc::Text { parts: vec![diacraft_doc::TextPart::Chars(Arc::from("x"))], ..Default::default() })),
+        &|s| s.text = Some(Arc::new(rdrawcraft_doc::Text { parts: vec![rdrawcraft_doc::TextPart::Chars(Arc::from("x"))], ..Default::default() })),
         &|r| assert_eq!(r.text.as_ref().map(|t| t.parts.len()), Some(1)),
     );
     carried("a section", &|s| Arc::make_mut(&mut s.sheet).sections.push(Arc::new(Section::new("User", None))), &|r| {
-        assert!(r.sheet.section(&diacraft_doc::SectionKey::new("User", None)).is_some())
+        assert!(r.sheet.section(&rdrawcraft_doc::SectionKey::new("User", None)).is_some())
     });
     refused(
         "ends",
         "ends are not numbers",
         try_line(&|s| {
-            Arc::make_mut(&mut s.sheet).cells.insert(CellName::new("BeginX"), Cell::constant(diacraft_doc::Value::from_text("x")));
+            Arc::make_mut(&mut s.sheet).cells.insert(CellName::new("BeginX"), Cell::constant(rdrawcraft_doc::Value::from_text("x")));
         }),
     );
     // No style sheet (a link of 0) and nothing else is written as the line it is.
@@ -840,7 +840,7 @@ fn a_new_line_and_a_new_connector_that_carry_tier_2_are_read_back_and_those_that
             sheet.sections.push(Arc::new(geometry));
         }
         if user_cell {
-            Arc::make_mut(&mut shape.sheet).cells.insert(CellName::new("Comment"), Cell::constant(diacraft_doc::Value::from_text("mine")));
+            Arc::make_mut(&mut shape.sheet).cells.insert(CellName::new("Comment"), Cell::constant(rdrawcraft_doc::Value::from_text("mine")));
         }
         if points {
             shape = with_side_middles(shape);
@@ -922,7 +922,7 @@ fn a_new_line_carries_a_connection_section_it_holds_and_has_it_gone_when_it_hold
 /// which a new shape of this writer can write as markup. They ride in the shape's own style, the save says nothing is left out, and a read gives them back.
 #[test]
 fn a_new_shape_that_holds_what_a_new_shape_cannot_write_carries_it_and_says_nothing_left_out() {
-    use diacraft_doc::{ForeignData, Passthrough, Placed, RawAttrs, RawElement, RawNode};
+    use rdrawcraft_doc::{ForeignData, Passthrough, Placed, RawAttrs, RawElement, RawNode};
     let element = |name: &str| RawNode::Element(RawElement { name: Arc::from(name), attrs: RawAttrs::new(), children: Vec::new() });
     let held = |attrs: &[(&str, &str)], nodes: Vec<RawNode>| {
         let mut shape = rectangle(1, "R", (2.0, 3.0, 4.0, 2.0));
@@ -943,7 +943,7 @@ fn a_new_shape_that_holds_what_a_new_shape_cannot_write_carries_it_and_says_noth
     shape.foreign = Some(Arc::new(ForeignData::default()));
     let (o, saved, id) = save_of(shape);
     assert!(saved.notes.iter().all(|n| n.class() != "new_shape_unwritten"), "{:?}", saved.notes);
-    let (back, _) = diacraft_odg::read(&saved.bytes, &diacraft_odg::Limits::default()).unwrap();
+    let (back, _) = rdrawcraft_odg::read(&saved.bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     let wanted = o.doc.pages.get(0).unwrap().shapes.iter().find(|s| s.id == id).unwrap();
     let got = back.pages.get(0).unwrap().shapes.iter().find(|s| s.name_u.as_deref() == Some("R")).unwrap();
     assert_eq!(got.raw, wanted.raw);
@@ -1046,7 +1046,7 @@ fn a_new_shape_in_a_part_whose_automatic_styles_is_an_empty_element_is_written()
 fn one_new_style_in_an_empty_automatic_styles_element_opens_and_closes_it() {
     let mut o = open_bytes(with_empty_auto_styles("<office:automatic-styles/>"));
     let shape = crate::write_core::shape_mut(&mut o.doc, 0, 1);
-    Arc::make_mut(&mut shape.sheet).cells.insert(CellName::new("FillForegnd"), Cell::constant(diacraft_doc::Value::from_text("#336699")));
+    Arc::make_mut(&mut shape.sheet).cells.insert(CellName::new("FillForegnd"), Cell::constant(rdrawcraft_doc::Value::from_text("#336699")));
     let saved = real(&o.doc, &o.bytes, &o.index).unwrap_or_else(|e| panic!("{e}"));
     let after = part(&saved.bytes, "content.xml");
     let (open, close) = (after.find("<office:automatic-styles").unwrap(), after.find("</office:automatic-styles>").unwrap());
@@ -1068,10 +1068,10 @@ fn a_new_shape_in_a_flat_drawing_whose_automatic_styles_is_an_empty_element_is_w
     let mut o = open_bytes(bytes);
     let id = o.index.next_id(0).unwrap();
     push_shape(&mut o.doc, rectangle(id, "Rectangle.1", (2.0, 3.0, 4.0, 2.0)));
-    let saved = diacraft_odg::write_with(
+    let saved = rdrawcraft_odg::write_with(
         &o.doc,
-        Some(&diacraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }),
-        &diacraft_odg::WriteOptions::default(),
+        Some(&rdrawcraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }),
+        &rdrawcraft_odg::WriteOptions::default(),
     )
     .unwrap();
     let after = String::from_utf8(saved.bytes.clone()).unwrap();
@@ -1081,10 +1081,10 @@ fn a_new_shape_in_a_flat_drawing_whose_automatic_styles_is_an_empty_element_is_w
             && after.contains("<style:style style:name=\"P1\" style:family=\"paragraph\"/></office:automatic-styles>"),
         "{after}"
     );
-    let again = diacraft_odg::write_with(
+    let again = rdrawcraft_odg::write_with(
         &o.doc,
-        Some(&diacraft_odg::OriginalPackage { bytes: &saved.bytes, index: &saved.index }),
-        &diacraft_odg::WriteOptions::default(),
+        Some(&rdrawcraft_odg::OriginalPackage { bytes: &saved.bytes, index: &saved.index }),
+        &rdrawcraft_odg::WriteOptions::default(),
     )
     .unwrap();
     assert!(!again.edited && again.bytes == saved.bytes, "a second save is no edit");

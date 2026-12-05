@@ -1,7 +1,7 @@
 //! The XML tree: what it keeps (order, prefixes, declarations, whitespace, comments, instructions), what
 //! it normalises (XML 1.0's own rules), and what it refuses as not well-formed.
 
-use diacraft_opc::xml::{El, Node, parse};
+use rdrawcraft_opc::xml::{El, Node, parse};
 
 fn root(text: &str) -> El {
     parse(text.as_bytes()).unwrap_or_else(|e| panic!("{text:?}: {e}"))

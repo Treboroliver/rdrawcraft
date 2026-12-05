@@ -378,11 +378,11 @@ mod vsdx_text_units;
 mod wholeglue_group;
 mod window_settings;
 
-use diacraft_doc::Document;
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value, json};
 
-pub use diacraft_testkit::fixtures::{blank_document, blank_session};
+pub use rdrawcraft_testkit::fixtures::{blank_document, blank_session};
 
 /// Everything a command may change, taken before and after to compare: a command that fails must
 /// leave all of it as it was.
@@ -445,16 +445,16 @@ pub fn check_session(s: &Session) -> Result<(), String> {
     } else if s.document().is_some() {
         return Err("a document without a history".into());
     }
-    if s.journal().len() > diacraft_engine::JOURNAL_LIMIT {
+    if s.journal().len() > rdrawcraft_engine::JOURNAL_LIMIT {
         return Err(format!("the journal shows {} entries", s.journal().len()));
     }
     // What the journal actually holds in memory, not only what `journal()` shows of it.
     let log = s.journal_log();
-    if log.held_len() > diacraft_engine::JOURNAL_LIMIT + diacraft_engine::JOURNAL_SLACK {
+    if log.held_len() > rdrawcraft_engine::JOURNAL_LIMIT + rdrawcraft_engine::JOURNAL_SLACK {
         return Err(format!("the journal holds {} entries in memory", log.held_len()));
     }
     // Over the byte budget only as a lone newest entry, which is always kept.
-    if log.held_bytes() > diacraft_engine::JOURNAL_MAX_BYTES && log.held_len() > 1 {
+    if log.held_bytes() > rdrawcraft_engine::JOURNAL_MAX_BYTES && log.held_len() > 1 {
         return Err(format!("the journal holds {} bytes in {} entries", log.held_bytes(), log.held_len()));
     }
     Ok(())
