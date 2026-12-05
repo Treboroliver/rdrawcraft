@@ -177,7 +177,7 @@ pub fn refusal_text(name: &str, problem: OpenProblem) -> String {
         OpenProblem::Unreadable => format!("{name} could not be read from the disk."),
         OpenProblem::NotAPackage => {
             format!(
-                "{name} is not a drawing file DiaCraft can open. It opens .diacraft, .diacraft-stencil and .diacraft-template files, .vsdx, .vsdm, .vssx, .vssm, .vstx and .vstm files, OpenDocument drawings and templates (.odg, .otg and .fodg), and .drawio and .dio files."
+                "{name} is not a drawing file DiaCraft can open. It opens .diacraft, .diacraft-stencil and .diacraft-template files, .vsdx, .vsdm, .vssx, .vssm, .vstx and .vstm files, OpenDocument drawings and templates (.odg, .otg and .fodg), .drawio and .dio files, and .eddx and .edx files."
             )
         }
         OpenProblem::TooBig => format!("{name} is too big to open safely: it holds more than DiaCraft will read."),

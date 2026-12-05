@@ -24,6 +24,7 @@ pub mod check;
 pub mod cmd;
 pub mod draw;
 pub mod drawiofile;
+pub mod eddxfile;
 pub mod error;
 pub mod file;
 pub mod file_access;

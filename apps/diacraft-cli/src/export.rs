@@ -60,6 +60,8 @@ pub fn make(args: &ExportArgs) -> Result<(Value, Option<&'static str>), Failure>
         (doc, Some("odg"))
     } else if let Some((doc, _imported)) = diacraft_engine::drawiofile::read_unattended(&bytes, name).map_err(|e| cannot(&e))? {
         (doc, Some("drawio"))
+    } else if let Some(doc) = diacraft_engine::eddxfile::read_unattended(&bytes).map_err(|e| cannot(&e))? {
+        (doc, Some("eddx"))
     } else {
         let (doc, report) = diacraft_vsdx::read(&bytes, &limits).map_err(|e| cannot(&e))?;
         (doc, report.variant.map(|variant| variant.extension()))

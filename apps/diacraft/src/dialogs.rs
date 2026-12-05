@@ -21,15 +21,14 @@ const OTHER_EXTENSIONS: [&str; 9] = ["vsdx", "vsdm", "vssx", "vssm", "vstx", "vs
 /// The extensions of a draw.io diagram: `.drawio` and `.dio` only, as the owner ruled on 2026-11-26. `file.open` reads a diagram by its bytes whatever it is called, a `.xml`
 /// that draw.io's export writes among them, so the dialog does not list that name (it would list every XML file there is), and "All files" shows it.
 const DRAWIO_EXTENSIONS: [&str; 2] = ["drawio", "dio"];
+const EDDX_EXTENSIONS: [&str; 2] = ["eddx", "edx"];
 
-/// The filters of the Open dialog, in the order it lists them, the first the one it selects: DiaCraft's own files, then the other formats as they were before 0.2 (named by
-/// the product of the VSDX types, as the Save dialog's labels are: owner, 2026-11-23), then draw.io diagrams (the label is the owner's, 2026-11-26, once the terms of the name were read),
-/// then every file so a file with another name can be tried (the window says plainly if it is not a drawing).
-fn open_filters() -> [(&'static str, &'static [&'static str]); 4] {
+fn open_filters() -> [(&'static str, &'static [&'static str]); 5] {
     [
         ("DiaCraft drawings", &DIACRAFT_EXTENSIONS),
         ("Visio and OpenDocument drawings, stencils and templates", &OTHER_EXTENSIONS),
         ("draw.io diagrams (*.drawio, *.dio)", &DRAWIO_EXTENSIONS),
+        ("Edraw diagrams (*.eddx, *.edx)", &EDDX_EXTENSIONS),
         ("All files", &["*"]),
     ]
 }

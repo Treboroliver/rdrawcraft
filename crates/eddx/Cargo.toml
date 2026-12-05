@@ -1,0 +1,18 @@
+[package]
+name = "diacraft-eddx"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "DiaCraft reader of .eddx diagram files: reads ZIP/XML pages, shapes, text and connectors into the ShapeSheet model within budgets"
+publish = false
+
+[lints]
+workspace = true
+
+[dependencies]
+diacraft-container = { workspace = true }
+diacraft-doc = { workspace = true }
+
+[dev-dependencies]
+diacraft-calc = { workspace = true }

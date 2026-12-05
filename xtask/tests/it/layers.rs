@@ -347,7 +347,7 @@ fn the_table_registers_every_crate_of_design_section_6() {
         (2, &["calc", "text", "pathops", "layout", "route", "plugins", "sheetxml"]),
         // `odg` is a file format like the rest of this layer, though design section 6 predates it; so is `native`, DiaCraft's own, and so is `mxfile`, the
         // reader of draw.io files.
-        (3, &["render", "vsdx", "odg", "native", "mxfile", "vsd", "vdx", "svg", "pdf", "pptx", "emf", "cadimport", "interchange"]),
+        (3, &["render", "vsdx", "odg", "native", "mxfile", "eddx", "vsd", "vdx", "svg", "pdf", "pptx", "emf", "cadimport", "interchange"]),
         (4, &["tools"]),
         (5, &["engine"]),
     ];

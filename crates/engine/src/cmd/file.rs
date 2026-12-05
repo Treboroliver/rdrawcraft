@@ -1557,6 +1557,12 @@ fn open(s: &mut Session, p: &Value) -> Result<Value> {
             crate::drawiofile::Outcome::NotMine(given_back) => bytes = given_back,
         }
     }
+    if diacraft_eddx::sniff(&bytes).is_some() {
+        match crate::eddxfile::open(s, cmd, path, bytes, &reservation)? {
+            crate::eddxfile::Outcome::Done(done) => return open_eddx_result(cmd, s, &done),
+            crate::eddxfile::Outcome::NotMine(given_back) => bytes = given_back,
+        }
+    }
     // The read holds the memory it may use while it runs, and the session's file makes its own hold: the reservation is kept until it has (`_reading`, dropped when this ends).
     let (doc, report, as_read) = read_package_as_read(s, cmd, &bytes, &reservation)?;
     let size = bytes.len();
@@ -1632,6 +1638,23 @@ fn open(s: &mut Session, p: &Value) -> Result<Value> {
 /// "page", new_from_import: true, bytes, pages, warnings: [..first 20..], warning_count, skipped_count: 0, diacraft: {state: "absent"}}`, and **`imported`**: `{name, notes: [{class, count, cases:
 /// [..up to 5..]}], routed, left_unrouted}`, which the window turns into the card's words (`import::words`). The `warnings` are the sentences of what the import changed, the lines of the card
 /// after its first: what was left out, drawn plainly or not understood, and the connectors the engine routed. An import is a new drawing: no file, no bytes, nothing to undo.
+fn open_eddx_result(cmd: &str, s: &Session, done: &crate::eddxfile::Done) -> Result<Value> {
+    let mut result = describe(cmd, s)?;
+    result["file"] = json!({
+        "variant": "eddx",
+        "kind": "drawing",
+        "form": done.form,
+        "new_from_import": true,
+        "bytes": done.bytes,
+        "pages": done.pages,
+        "warnings": [],
+        "warning_count": 0,
+        "skipped_count": 0,
+        "diacraft": { "state": "absent" },
+    });
+    Ok(result)
+}
+
 fn open_drawio_result(cmd: &str, s: &Session, done: &crate::drawiofile::Done) -> Result<Value> {
     let mut result = describe(cmd, s)?;
     let sentences = crate::import::what_changed(&done.imported);

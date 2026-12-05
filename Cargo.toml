@@ -20,6 +20,7 @@ diacraft-calc = { path = "crates/calc" }
 diacraft-color = { path = "crates/color" }
 diacraft-container = { path = "crates/container" }
 diacraft-doc = { path = "crates/doc" }
+diacraft-eddx = { path = "crates/eddx" }
 diacraft-engine = { path = "crates/engine" }
 diacraft-fonts = { path = "crates/fonts" }
 diacraft-formula = { path = "crates/formula" }

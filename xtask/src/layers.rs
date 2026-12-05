@@ -77,6 +77,7 @@ pub const TABLE: &[(&str, Class)] = &[
     // (layer 1) through the container (layer 0, standalone: the bounded XML tree and the bounded inflate), and never uses `vsdx`, `odg` or `native`, crates of its own layer: no chain
     // inside the layer. Import only: the engine opens these files, and nothing writes them.
     ("mxfile", Class::Layer(3)),
+    ("eddx", Class::Layer(3)),
     ("vsd", Class::Layer(3)),
     ("vdx", Class::Layer(3)),
     ("svg", Class::Layer(3)),
