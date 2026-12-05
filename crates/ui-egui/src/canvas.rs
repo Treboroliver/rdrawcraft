@@ -13,6 +13,7 @@ use crate::app::DiacraftApp;
 use crate::state::CanvasReport;
 use crate::theme::{self, Tokens, size};
 
+pub mod color_bar;
 pub mod grid;
 mod magnifier;
 pub mod page_drawing;
@@ -48,7 +49,12 @@ impl DiacraftApp {
             };
             let settings = self.page_settings_now(page).unwrap_or_default();
             let rulers = if self.ui.show_rulers { grid::RULER_THICKNESS } else { 0.0 };
-            let area = Rect::from_min_max(bounds.min + vec2(rulers, rulers), bounds.max);
+            let bar_h = if bounds.height() >= color_bar::COLOR_BAR_HEIGHT + 32.0 && bounds.width() >= 120.0 {
+                color_bar::COLOR_BAR_HEIGHT
+            } else {
+                0.0
+            };
+            let area = Rect::from_min_max(bounds.min + vec2(rulers, rulers), bounds.max - vec2(0.0, bar_h));
             let area =
                 if area.width() < MIN_AREA || area.height() < MIN_AREA { Rect::from_min_size(area.min, vec2(MIN_AREA, MIN_AREA)) } else { area };
             self.ui.canvas_rect = Some(area);
@@ -77,6 +83,8 @@ impl DiacraftApp {
             }
             magnifier::cursor(ui, &response);
             self.paint_canvas(ui, &t, Where { bounds, area, page }, &view, &settings);
+            self.paint_mini_toolbar(ui, &t, &cx);
+            self.paint_color_bar(ui, &t, bounds);
         });
     }
 

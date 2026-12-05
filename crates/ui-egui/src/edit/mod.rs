@@ -26,6 +26,7 @@ mod group_text;
 mod guides;
 mod keys;
 mod legs;
+mod mini_toolbar;
 mod paint;
 mod region;
 pub mod scene;
