@@ -475,6 +475,7 @@ impl DiacraftApp {
         }
         if self.ui.colors_dialog.is_some() {
             self.colors_dialog(ctx, t);
+            self.text_to_diagram_dialog(ctx, t);
         }
         self.relayout_dialogs(ctx, t);
         self.layers_dialogs(ctx, t);

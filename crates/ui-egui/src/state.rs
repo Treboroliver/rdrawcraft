@@ -149,6 +149,8 @@ pub struct UiState {
     pub panes: crate::panes::PanesState,
     /// The Text dialog, while it is open (`text_dialog.rs`).
     pub text_dialog: Option<crate::text_dialog::TextDialog>,
+    /// The Text-to-Diagram modal dialog, while open (`text_to_diagram.rs`).
+    pub text_to_diagram: Option<crate::text_to_diagram::TextToDiagramDialog>,
     /// The Layer Properties and Assign to Layer dialogs, while they are open (`layers_dialog.rs`).
     pub layers: crate::layers_dialog::LayersState,
     /// The Define Shape Data dialog and the question a drop asks, while they are open (`shape_data.rs`).
@@ -374,6 +376,7 @@ impl Default for UiState {
             tabs: crate::page_tabs::TabsState::default(),
             panes: crate::panes::PanesState::default(),
             text_dialog: None,
+            text_to_diagram: None,
             layers: Default::default(),
             shape_data: Default::default(),
             sheet: Default::default(),

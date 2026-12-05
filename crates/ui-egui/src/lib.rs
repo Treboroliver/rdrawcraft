@@ -97,6 +97,7 @@ pub mod stencil_files;
 pub mod stencils;
 mod swimlane_ui;
 mod text_dialog;
+mod text_to_diagram;
 pub mod theme;
 mod theme_preview;
 pub mod tile_ends;

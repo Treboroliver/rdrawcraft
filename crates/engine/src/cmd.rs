@@ -58,6 +58,7 @@ mod connector;
 mod container;
 mod draw_tools;
 mod edit;
+mod textgen;
 mod effects;
 mod file;
 mod find;
@@ -212,6 +213,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
         specs.extend(connector::specs());
         specs.extend(conn_points::specs());
         specs.extend(autoconnect::specs());
+        specs.extend(textgen::specs());
         specs.extend(path::specs());
         specs.extend(arrange::specs());
         specs.extend(placement::specs());
