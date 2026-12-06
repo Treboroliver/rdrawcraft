@@ -54,7 +54,7 @@ pub(super) fn specs() -> Vec<CommandSpec> {
             "Open",
             ["File"],
             Some("Cmd+O"),
-            "path: the drawing, stencil or template file to open (.rdrawcraft, .rdrawcraft-stencil or .rdrawcraft-template, RDrawCraft's own, or .vsdx, .vsdm, .vssx, .vssm, .vstx or .vstm), \
+            "path: the drawing, stencil or template file to open (.rdrawcraft, .rdrawcraft-stencil or .rdrawcraft-template, RDrawCraft's own, or legacy .diacraft, .diacraft-stencil or .diacraft-template, or .vsdx, .vsdm, .vssx, .vssm, .vstx or .vstm), \
              or an OpenDocument drawing (.odg) or drawing template (.otg): the file's own type decides, not its extension, and a flat drawing .fodg is read, saved back as a flat file by file.save, and saved by file.save_as as a .rdrawcraft file, an .odg or a VSDX type, as any drawing is, but never as a .fodg, \
              or a draw.io diagram (.drawio or .dio, and any file whose bytes are one, a .xml among them, since the bytes decide and the window's Open dialog lists only .drawio and .dio), \
              or an Edraw diagram (.eddx or .edx): it opens as a new drawing that has no file, \

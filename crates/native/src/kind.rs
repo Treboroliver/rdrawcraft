@@ -43,6 +43,15 @@ impl Kind {
         }
     }
 
+    /// The legacy file extension of the kind, with its dot: `.diacraft`, `.diacraft-stencil` or `.diacraft-template` (accepted when opening).
+    pub const fn legacy_extension(self) -> &'static str {
+        match self {
+            Kind::Drawing => ".diacraft",
+            Kind::Stencil => ".diacraft-stencil",
+            Kind::Template => ".diacraft-template",
+        }
+    }
+
     /// The word the manifest's `kind` attribute holds: `drawing`, `stencil` or `template`.
     pub const fn word(self) -> &'static str {
         match self {

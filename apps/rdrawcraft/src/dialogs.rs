@@ -10,8 +10,8 @@ use rdrawcraft_ui_egui::ExportPicker;
 use rdrawcraft_ui_egui::FilePicker;
 use rdrawcraft_ui_egui::{SavePicker, SaveRequest};
 
-/// The extensions of RDrawCraft's own files: a drawing, a template and a stencil. The Open dialog lists them first, as "RDrawCraft drawings".
-const RDRAWCRAFT_EXTENSIONS: [&str; 3] = ["rdrawcraft", "rdrawcraft-template", "rdrawcraft-stencil"];
+/// The extensions of RDrawCraft's own files: a drawing, a template and a stencil (plus legacy `.diacraft*` extensions when opening). The Open dialog lists them first, as "RDrawCraft drawings".
+const RDRAWCRAFT_EXTENSIONS: [&str; 6] = ["rdrawcraft", "rdrawcraft-template", "rdrawcraft-stencil", "diacraft", "diacraft-template", "diacraft-stencil"];
 
 /// The extensions of the other formats `file.open` takes: VSDX drawings, stencils and templates, with and without macros, and OpenDocument drawings (`.odg`
 /// part 2: opened and saved as they are, and not yet the type a new drawing is saved as; `.fodg`: a flat drawing, one XML document, which Save writes
@@ -45,7 +45,7 @@ pub fn open_picker() -> FilePicker {
 }
 
 /// The extensions of the stencil files `stencil.open` takes.
-const STENCIL_EXTENSIONS: [&str; 3] = ["rdrawcraft-stencil", "vssx", "vssm"];
+const STENCIL_EXTENSIONS: [&str; 4] = ["rdrawcraft-stencil", "diacraft-stencil", "vssx", "vssm"];
 
 /// The chooser for More Shapes, Open Stencil: the stencil kinds as the filter, RDrawCraft's own first, and every file as a second so that a file with another name can be tried
 /// (the engine says plainly if it is not a stencil).
@@ -159,7 +159,10 @@ mod tests {
     fn the_open_filter_lists_rdrawcraft_drawings_first() {
         let filters = open_filters();
         assert_eq!(filters.len(), 5, "RDrawCraft's own, the other formats, draw.io diagrams, Edraw diagrams, and every file");
-        assert_eq!(filters[0], ("RDrawCraft drawings", &["rdrawcraft", "rdrawcraft-template", "rdrawcraft-stencil"][..]));
+        assert_eq!(
+            filters[0],
+            ("RDrawCraft drawings", &["rdrawcraft", "rdrawcraft-template", "rdrawcraft-stencil", "diacraft", "diacraft-template", "diacraft-stencil"][..])
+        );
         assert_eq!(
             filters[1].1,
             ["vsdx", "vsdm", "vssx", "vssm", "vstx", "vstm", "odg", "otg", "fodg"],
@@ -176,7 +179,7 @@ mod tests {
         listed.sort_unstable();
         listed.dedup();
         assert_eq!(listed.len(), count, "no type is in two filters");
-        assert_eq!(count, 16, "the three of RDrawCraft's own, the nine of the other formats, the two of draw.io and the two of Edraw");
+        assert_eq!(count, 19, "the six of RDrawCraft's own (including legacy), the nine of the other formats, the two of draw.io and the two of Edraw");
     }
 
     /// The Open Stencil dialog takes RDrawCraft's stencil beside the VSDX ones, and these are exactly the types `stencil.open` takes.

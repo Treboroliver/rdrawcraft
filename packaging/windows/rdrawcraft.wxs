@@ -142,6 +142,12 @@
         <RegistryValue Root="HKCU" Key="Software\Classes\RDrawCraft.rdrawcraft\DefaultIcon" Type="string" Value="&quot;[#DocIcon_rdrawcraft]&quot;,0" />
         <RegistryValue Root="HKCU" Key="Software\Classes\RDrawCraft.rdrawcraft\shell\open\command" Type="string" Value="&quot;[INSTALLFOLDER]rdrawcraft.exe&quot; &quot;%1&quot;" />
       </Component>
+      <Component Id="OpenWithDiacraft">
+        <RegistryValue Root="HKCU" Key="Software\Classes\.diacraft\OpenWithProgids" Name="RDrawCraft.diacraft" Type="string" Value="" />
+        <RegistryValue Root="HKCU" Key="Software\Classes\RDrawCraft.diacraft" Type="string" Value="RDrawCraft drawing" KeyPath="yes" />
+        <RegistryValue Root="HKCU" Key="Software\Classes\RDrawCraft.diacraft\DefaultIcon" Type="string" Value="&quot;[#DocIcon_rdrawcraft]&quot;,0" />
+        <RegistryValue Root="HKCU" Key="Software\Classes\RDrawCraft.diacraft\shell\open\command" Type="string" Value="&quot;[INSTALLFOLDER]rdrawcraft.exe&quot; &quot;%1&quot;" />
+      </Component>
       <Component Id="OpenWithVsdx">
         <RegistryValue Root="HKCU" Key="Software\Classes\.vsdx\OpenWithProgids" Name="RDrawCraft.vsdx" Type="string" Value="" />
         <RegistryValue Root="HKCU" Key="Software\Classes\RDrawCraft.vsdx" Type="string" Value="VSDX drawing" KeyPath="yes" />
@@ -170,6 +176,11 @@
         <RegistryValue Root="HKCU" Key="Software\Classes\Applications\rdrawcraft.exe" Name="FriendlyAppName" Type="string" Value="RDrawCraft" KeyPath="yes" />
         <RegistryValue Root="HKCU" Key="Software\Classes\Applications\rdrawcraft.exe\shell\open\command" Type="string" Value="&quot;[INSTALLFOLDER]rdrawcraft.exe&quot; &quot;%1&quot;" />
         <RegistryValue Root="HKCU" Key="Software\Classes\Applications\rdrawcraft.exe\SupportedTypes" Name=".rdrawcraft" Type="string" Value="" />
+        <RegistryValue Root="HKCU" Key="Software\Classes\Applications\rdrawcraft.exe\SupportedTypes" Name=".rdrawcraft-stencil" Type="string" Value="" />
+        <RegistryValue Root="HKCU" Key="Software\Classes\Applications\rdrawcraft.exe\SupportedTypes" Name=".rdrawcraft-template" Type="string" Value="" />
+        <RegistryValue Root="HKCU" Key="Software\Classes\Applications\rdrawcraft.exe\SupportedTypes" Name=".diacraft" Type="string" Value="" />
+        <RegistryValue Root="HKCU" Key="Software\Classes\Applications\rdrawcraft.exe\SupportedTypes" Name=".diacraft-stencil" Type="string" Value="" />
+        <RegistryValue Root="HKCU" Key="Software\Classes\Applications\rdrawcraft.exe\SupportedTypes" Name=".diacraft-template" Type="string" Value="" />
         <RegistryValue Root="HKCU" Key="Software\Classes\Applications\rdrawcraft.exe\SupportedTypes" Name=".vsdx" Type="string" Value="" />
         <RegistryValue Root="HKCU" Key="Software\Classes\Applications\rdrawcraft.exe\SupportedTypes" Name=".vssx" Type="string" Value="" />
         <RegistryValue Root="HKCU" Key="Software\Classes\Applications\rdrawcraft.exe\SupportedTypes" Name=".vstx" Type="string" Value="" />

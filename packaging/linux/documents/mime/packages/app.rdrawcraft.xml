@@ -4,6 +4,11 @@
     <comment>RDrawCraft drawing</comment>
     <icon name="app.rdrawcraft-rdrawcraft"/>
     <glob pattern="*.rdrawcraft"/>
+    <glob pattern="*.rdrawcraft-stencil"/>
+    <glob pattern="*.rdrawcraft-template"/>
+    <glob pattern="*.diacraft"/>
+    <glob pattern="*.diacraft-stencil"/>
+    <glob pattern="*.diacraft-template"/>
   </mime-type>
   <mime-type type="application/vnd.ms-visio.drawing.main+xml"> <!-- brand-ok: shared MIME database identifier -->
     <comment>VSDX drawing</comment>

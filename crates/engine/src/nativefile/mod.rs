@@ -81,9 +81,9 @@ pub fn kind_of_extension(extension: &str) -> Option<Kind> {
     Kind::ALL.into_iter().find(|kind| variant_word(*kind).eq_ignore_ascii_case(extension))
 }
 
-/// What a person is told when a `.rdrawcraft` file is called by another type's name: the bytes decide, and the name is wrong. `None` when the name is the kind's.
+/// What a person is told when a `.rdrawcraft` file is called by another type's name: the bytes decide, and the name is wrong. `None` when the name is the kind's (or its legacy `.diacraft*` name).
 pub fn extension_note(kind: Kind, extension: &str) -> Option<String> {
-    if kind_of_extension(extension) == Some(kind) {
+    if kind_of_extension(extension) == Some(kind) || kind.legacy_extension().trim_start_matches('.').eq_ignore_ascii_case(extension) {
         return None;
     }
     Some(format!(
@@ -171,6 +171,9 @@ mod tests {
     fn a_name_that_is_the_kinds_says_nothing_and_another_is_told() {
         assert_eq!(extension_note(Kind::Drawing, "rdrawcraft"), None);
         assert_eq!(extension_note(Kind::Stencil, "RDRAWCRAFT-STENCIL"), None);
+        assert_eq!(extension_note(Kind::Drawing, "diacraft"), None);
+        assert_eq!(extension_note(Kind::Stencil, "DIACRAFT-STENCIL"), None);
+        assert_eq!(extension_note(Kind::Template, "diacraft-template"), None);
         let note = extension_note(Kind::Drawing, "vsdx").unwrap();
         assert!(note.contains(".vsdx") && note.contains("RDrawCraft drawing") && note.contains(".rdrawcraft"), "{note}");
         // A stencil called a drawing's name is a stencil, which a name that is another kind's does not change.

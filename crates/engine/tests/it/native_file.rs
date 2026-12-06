@@ -1093,3 +1093,32 @@ fn a_template_opened_as_a_new_drawing_keeps_the_ledger_of_the_template() {
     run(&mut c, "file.open", json!({ "path": dir.path("t.rdrawcraft-template"), "edit_template": true }));
     assert_eq!(drop_shape(&mut c, "rectangle", 9.0, 2.0), 5);
 }
+
+#[test]
+fn legacy_diacraft_extensions_open_as_rdrawcraft_files() {
+    let dir = Dir::new();
+    let mut s = blank_session();
+    drop_shape(&mut s, "rectangle", 2.0, 3.0);
+
+    for (modern, legacy, kind) in [
+        ("d.rdrawcraft", "d.diacraft", "drawing"),
+        ("t.rdrawcraft-template", "t.diacraft-template", "template"),
+        ("s.rdrawcraft-stencil", "s.diacraft-stencil", "stencil"),
+    ] {
+        run(&mut s, "file.save_as", json!({ "path": dir.path(modern) }));
+        std::fs::copy(dir.path(modern), dir.path(legacy)).unwrap();
+
+        let mut opened_doc = Session::new();
+        let res = run(&mut opened_doc, "file.open", json!({ "path": dir.path(legacy) }));
+        assert_eq!(res["file"]["kind"], kind, "{legacy}: {res}");
+        assert_eq!(res["file"]["warning_count"], 0, "{legacy} should open with no extension warning: {res}");
+    }
+
+    let mut from_tpl = Session::new();
+    run(&mut from_tpl, "file.new", json!({ "template": dir.path("t.diacraft-template") }));
+    assert_eq!(from_tpl.document().unwrap().pages.get(0).unwrap().shapes.len(), 1);
+
+    let mut with_stencil = blank_session();
+    let opened_stencil = run(&mut with_stencil, "stencil.open", json!({ "path": dir.path("s.diacraft-stencil") }));
+    assert!(opened_stencil["id"].as_str().is_some(), "{opened_stencil}");
+}

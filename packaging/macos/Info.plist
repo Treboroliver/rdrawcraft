@@ -39,7 +39,7 @@
             <key>UTTypeIconFile</key><string>Document-rdrawcraft.icns</string>
             <key>UTTypeTagSpecification</key>
             <dict>
-                <key>public.filename-extension</key><array><string>rdrawcraft</string></array>
+                <key>public.filename-extension</key><array><string>rdrawcraft</string><string>rdrawcraft-stencil</string><string>rdrawcraft-template</string><string>diacraft</string><string>diacraft-stencil</string><string>diacraft-template</string></array>
                 <key>public.mime-type</key><string>application/x-rdrawcraft</string>
             </dict>
         </dict>
@@ -51,7 +51,7 @@
             <key>CFBundleTypeRole</key><string>Editor</string>
             <key>LSHandlerRank</key><string>Owner</string>
             <key>CFBundleTypeIconFile</key><string>Document-rdrawcraft.icns</string>
-            <key>CFBundleTypeExtensions</key><array><string>rdrawcraft</string></array>
+            <key>CFBundleTypeExtensions</key><array><string>rdrawcraft</string><string>rdrawcraft-stencil</string><string>rdrawcraft-template</string><string>diacraft</string><string>diacraft-stencil</string><string>diacraft-template</string></array>
             <key>LSItemContentTypes</key><array><string>app.rdrawcraft.drawing</string></array>
         </dict>
         <dict>
