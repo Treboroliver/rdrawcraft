@@ -674,7 +674,7 @@ fn a_style_without_an_id_a_page_without_an_id_and_a_master_shortcut_are_held_in_
 
 /// The length and the CRC-32 of the bytes an unedited splice save of [`everything_package`] writes, as the save wrote them before the reader held anything
 /// The pinned figures are of the last commit before it. The one part it rewrites is `docProps/app.xml`, which names RDrawCraft as the writer.
-const UNEDITED_SAVE: (usize, u32) = (9203, 2449210538);
+const UNEDITED_SAVE: (usize, u32) = (9206, 1190547197);
 
 #[test]
 fn an_unedited_splice_save_is_byte_identical_as_before() {

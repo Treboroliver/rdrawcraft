@@ -1,5 +1,5 @@
 //! The names of RDrawCraft's extension in a drawing (the proposal): every one is an `NCName` in
-//! the namespace `urn:app.rdrawcraft:extension`.
+//! the namespace `urn:app.diacraft:extension`.
 //!
 //! **A tier-2 attribute's name is one of these** (the local name, on the `style:graphic-properties` of a shape's own automatic style):
 //!
@@ -29,7 +29,7 @@ use rdrawcraft_doc::SectionKey;
 pub(crate) const URN: &str = rdrawcraft_doc::RDRAWCRAFT_URN;
 
 /// The prefix RDrawCraft writes for the namespace.
-pub(crate) const PREFIX: &str = "rdrawcraft";
+pub(crate) const PREFIX: &str = "diacraft";
 
 /// The version of the extension this build writes and reads: a reader that meets a higher one reads the names it knows, keeps the rest and warns
 /// once.

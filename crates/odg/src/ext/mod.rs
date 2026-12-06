@@ -1,6 +1,6 @@
 //! RDrawCraft's own data in a drawing: tier 2 on a shape's own automatic style, and the one document-level file (the design's decisions 5, 6 and 7; P9).
 //!
-//! * [`names`]: every name RDrawCraft's extension uses, each an `NCName` in `urn:app.rdrawcraft:extension`, and the escaping of a cell's or
+//! * [`names`]: every name RDrawCraft's extension uses, each an `NCName` in `urn:app.diacraft:extension`, and the escaping of a cell's or
 //!   a section's name into one.
 //! * [`payload`]: what a shape's style carries as a value ([`payload::Tier2`]), its encoding in attributes (cells, sections and text as XML fragments
 //!   written by the codec of the ShapeSheet), the reader of them and how they are put over what the reader rebuilt from the native markup.

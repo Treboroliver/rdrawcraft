@@ -283,6 +283,9 @@ fn mutated_packages_are_refused_in_words_or_read_and_never_panic() {
     for round in 0..1_500 {
         let mut bytes = seeds[round % seeds.len()].clone();
         for _ in 0..1 + rng.below(3) {
+            if bytes.is_empty() {
+                break;
+            }
             let at = rng.below(bytes.len());
             match rng.below(5) {
                 0 => bytes[at] ^= 1 << rng.below(8),

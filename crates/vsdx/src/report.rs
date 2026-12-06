@@ -138,7 +138,7 @@ impl NamespaceUse {
     }
 }
 
-/// What the RDrawCraft solution part (`SolutionXML Name="RDrawCraft"`, URN `urn:app.rdrawcraft:extension`) held.
+/// What the RDrawCraft solution part (`SolutionXML Name="RDrawCraft"`, URN `urn:app.diacraft:extension`) held.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum RdrawcraftPart {
     /// No solution named `RDrawCraft`.

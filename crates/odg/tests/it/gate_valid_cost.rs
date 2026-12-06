@@ -21,7 +21,7 @@ use crate::visit_styles::{GR1, part, rect, through_codec};
 
 const TEXT: &str = "urn:oasis:names:tc:opendocument:xmlns:text:1.0";
 const FO: &str = "urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0";
-const DIA: &str = "urn:app.rdrawcraft:extension";
+const DIA: &str = "urn:app.diacraft:extension";
 
 /// How many attributes the hostile elements hold: far past what an honest file holds, inside what the reader takes.
 const N: usize = 20_000;

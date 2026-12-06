@@ -157,7 +157,7 @@ fn a_timed_repaint_is_asked_for_only_where_it_is_known_what_it_wakes_up() {
     let mut found = Vec::new();
     for (path, text) in source_files() {
         if text.lines().any(|l| l.split("//").next().unwrap_or_default().contains("request_repaint_after("))
-            && !known.iter().any(|(f, _)| path.ends_with(f))
+            && !known.iter().any(|(f, _)| path.replace('\\', "/").ends_with(f))
         {
             found.push(path);
         }

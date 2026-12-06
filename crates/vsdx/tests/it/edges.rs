@@ -432,7 +432,7 @@ fn a_part_that_pages_share_is_charged_its_cells_for_each_use() {
 fn the_version_the_rdrawcraft_part_states_is_cut_to_thirty_two_characters() {
     let version = "v".repeat(40);
     let xml = format!(
-        "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.rdrawcraft:extension\" dc:version=\"{version}\"><dc:Item/></dc:Data></SolutionXML>"
+        "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\" dc:version=\"{version}\"><dc:Item/></dc:Data></SolutionXML>"
     );
     let (_, report) = read_ok(&VsdxBuilder::new().solution("RDrawCraft", &xml).build());
     assert_eq!(report.rdrawcraft, Some(rdrawcraft_vsdx::RdrawcraftPart::Loaded { version: "v".repeat(32), children: 1 }));

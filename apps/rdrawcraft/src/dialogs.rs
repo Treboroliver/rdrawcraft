@@ -158,7 +158,7 @@ mod tests {
     #[test]
     fn the_open_filter_lists_rdrawcraft_drawings_first() {
         let filters = open_filters();
-        assert_eq!(filters.len(), 4, "RDrawCraft's own, the other formats, draw.io diagrams, and every file");
+        assert_eq!(filters.len(), 5, "RDrawCraft's own, the other formats, draw.io diagrams, Edraw diagrams, and every file");
         assert_eq!(filters[0], ("RDrawCraft drawings", &["rdrawcraft", "rdrawcraft-template", "rdrawcraft-stencil"][..]));
         assert_eq!(
             filters[1].1,
@@ -169,13 +169,14 @@ mod tests {
         assert_eq!(filters[1].0, "Visio and OpenDocument drawings, stencils and templates");
         // The owner, 2026-11-26 (done, Q1 settled): the label and its two types, between the other formats and "All files".
         assert_eq!(filters.get(2), Some(&("draw.io diagrams (*.drawio, *.dio)", &["drawio", "dio"][..])), "draw.io diagrams: those two types only");
-        assert_eq!(filters.get(3), Some(&("All files", &["*"][..])), "and every file last");
-        let mut listed: Vec<&str> = filters.iter().take(3).flat_map(|(_, extensions)| extensions.iter().copied()).collect();
+        assert_eq!(filters.get(3), Some(&("Edraw diagrams (*.eddx, *.edx)", &["eddx", "edx"][..])), "Edraw diagrams");
+        assert_eq!(filters.get(4), Some(&("All files", &["*"][..])), "and every file last");
+        let mut listed: Vec<&str> = filters.iter().take(4).flat_map(|(_, extensions)| extensions.iter().copied()).collect();
         let count = listed.len();
         listed.sort_unstable();
         listed.dedup();
         assert_eq!(listed.len(), count, "no type is in two filters");
-        assert_eq!(count, 14, "the three of RDrawCraft's own, the nine of the other formats and the two of draw.io");
+        assert_eq!(count, 16, "the three of RDrawCraft's own, the nine of the other formats, the two of draw.io and the two of Edraw");
     }
 
     /// The Open Stencil dialog takes RDrawCraft's stencil beside the VSDX ones, and these are exactly the types `stencil.open` takes.

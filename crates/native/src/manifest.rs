@@ -15,7 +15,7 @@ use crate::names::role;
 use crate::xmlns::{Declarations, attr, is_ours, is_plain_attr};
 
 /// The prefix a writer gives the namespace.
-const PREFIX: &str = "rdrawcraft";
+const PREFIX: &str = "diacraft";
 
 /// The most bytes of a path, a role word or a media type in a row: an entry's name is at most 1,024 bytes, and the rest are words.
 pub(crate) const WORD_MAX: usize = 1_024;

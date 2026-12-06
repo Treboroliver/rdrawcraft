@@ -196,7 +196,7 @@ pub struct Written {
 pub struct Carried {
     /// The items written, one for the document's data and one for each page, master, style and shape that holds some.
     pub items: usize,
-    /// The parts of RDrawCraft's own (`/rdrawcraft/blob<n>.<ext>`): the bytes of the other format's parts and pictures.
+    /// The parts of RDrawCraft's own (`/diacraft/blob<n>.<ext>`): the bytes of the other format's parts and pictures.
     pub parts: usize,
     /// A macro project of the other format rides.
     pub macros: bool,

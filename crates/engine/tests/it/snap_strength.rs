@@ -529,7 +529,7 @@ fn a_file_with_odd_strength_attributes_reads_the_defaults_for_them() {
     let dir = Dir::new();
     let path = dir.path("odd.vsdx");
     let solution = concat!(
-        r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.rdrawcraft:extension" dc:version="1"><dc:snap "#,
+        r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"><dc:snap "#,
         r#"strength_grid="1000" strength_ruler="-4" strength_guides="ten" strength_points="7.5" strength_geometry="" strength_extensions="21" "#,
         r#"strength_unknown="5"/></dc:Data></SolutionXML>"#
     );
@@ -559,7 +559,7 @@ fn a_file_with_odd_strength_attributes_reads_the_defaults_for_them() {
 fn data_of_another_version_refuses_a_change_of_strength_in_words() {
     let dir = Dir::new();
     let path = dir.path("later.vsdx");
-    let solution = r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.rdrawcraft:extension" dc:version="9"><dc:snap strength_grid="40"/></dc:Data></SolutionXML>"#;
+    let solution = r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="9"><dc:snap strength_grid="40"/></dc:Data></SolutionXML>"#;
     let bytes =
         rdrawcraft_testkit::package::VsdxBuilder::new().page(rdrawcraft_testkit::package::PageSpec::new(1, "A")).solution("RDrawCraft", solution).build();
     std::fs::write(&path, bytes).unwrap();

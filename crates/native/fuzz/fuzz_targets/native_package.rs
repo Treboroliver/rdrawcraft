@@ -54,7 +54,7 @@ fn seed() -> Vec<u8> {
 
 /// The namespace the builds before the id moved to `diacraft.app` wrote, and the one now (APPID).
 const BEFORE: &str = "urn:io.github.one_bit.diacraft:extension";
-const NOW: &str = "urn:app.rdrawcraft:extension";
+const NOW: &str = "urn:app.diacraft:extension";
 
 fn small() -> Limits {
     let mut limits = Limits { max_file_bytes: 4 << 20, max_memory: 256 << 20, ..Limits::default() };

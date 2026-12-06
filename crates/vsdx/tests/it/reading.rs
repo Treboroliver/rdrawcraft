@@ -426,7 +426,7 @@ fn a_themed_cell_with_no_theme_part_reads_and_keeps_its_value_and_formula() {
 fn the_rdrawcraft_version_is_the_version_of_the_rdrawcraft_namespace_and_no_other_vocabularys() {
     let data = |attrs: &str| {
         format!(
-            "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.rdrawcraft:extension\" xmlns:q=\"urn:other\" {attrs}><dc:Item/></dc:Data></SolutionXML>"
+            "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\" xmlns:q=\"urn:other\" {attrs}><dc:Item/></dc:Data></SolutionXML>"
         )
     };
     let (_, report) = read_ok(&VsdxBuilder::new().solution("RDrawCraft", &data(r#"dc:version="7""#)).build());

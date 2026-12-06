@@ -43,9 +43,9 @@ fn a_row_is_padded_to_its_column() {
     // A label that just fits leaves one space; the column is where the words begin, not a number of spaces.
     let page = [row("t.fonts", 8, "--bundled-fonts", 24, "the bundled faces")];
     assert_eq!(render(&page, look(None, false)), "        --bundled-fonts the bundled faces\n");
-    // One row of the page has always been a space short of its column (`--via rdrawcraft`, whose words begin at 23).
+    // `--via rdrawcraft` is past column 23, so its words wrap onto the next line.
     let page = [row("t.via", 8, "--via rdrawcraft", 23, "the trip")];
-    assert_eq!(render(&page, look(None, false)), "        --via rdrawcraft the trip\n");
+    assert_eq!(render(&page, look(None, false)), "        --via rdrawcraft\n                       the trip\n");
 }
 
 #[test]

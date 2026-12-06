@@ -10,7 +10,7 @@ use rdrawcraft_native::{Limits, Opened, State, WriteOptions, read, write};
 
 use crate::zipbuild::{Item, build};
 
-pub const NS: &str = "urn:app.rdrawcraft:extension";
+pub const NS: &str = "urn:app.diacraft:extension";
 
 /// The bytes of a part from the text a vector shows it as: the declaration line, a carriage return and a line feed, and then the element with every line break and the
 /// spaces after it removed (the spec's 8.1).

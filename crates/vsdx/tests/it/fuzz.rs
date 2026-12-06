@@ -34,7 +34,7 @@ pub(crate) fn seed_builder() -> VsdxBuilder {
         .document_sheet(r#"<Cell N="DocLangID" V="1033"/>"#)
         .document_extra("<DocumentSettings TopPage=\"0\"/><x:y xmlns:x=\"urn:q\"/>")
         .theme(theme.as_bytes())
-        .solution("RDrawCraft", "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.rdrawcraft:extension\" dc:version=\"1\"/></SolutionXML>")
+        .solution("RDrawCraft", "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\" dc:version=\"1\"/></SolutionXML>")
         .master(MasterSpec::new(1, "M").shapes(r#"<Shape ID="4"><Cell N="PinX" V="1" F="Width/2"/></Shape>"#).icon("AAAB"))
         .page(
             PageSpec::new(1, "P")

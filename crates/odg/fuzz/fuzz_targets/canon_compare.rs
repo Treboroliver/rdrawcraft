@@ -35,13 +35,13 @@ use rdrawcraft_odg::{Form, Limits, compare_content};
 use libfuzzer_sys::fuzz_target;
 
 /// RDrawCraft's namespace, as [`NS`] binds it: the markup the check is oriented by.
-const RDRAWCRAFT: &str = "urn:app.rdrawcraft:extension";
+const RDRAWCRAFT: &str = "urn:app.diacraft:extension";
 
 const NS: &str = concat!(
     r#"xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" "#,
     r#"xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" "#,
     r#"xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" "#,
-    r#"xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:diacraft="urn:app.rdrawcraft:extension""#
+    r#"xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:diacraft="urn:app.diacraft:extension""#
 );
 const MEDIA: &str = "application/vnd.oasis.opendocument.graphics";
 const PNG: [u8; 20] = [0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];

@@ -17,7 +17,7 @@
 //!   does not replace what it did not read). The options the model holds are then not saved.
 //!
 //! **The data of the other format rides here too** (`carry.rs`): the items of the model's data that VSDX cannot say are written into the `Data` beside RDrawCraft's own settings, and the
-//! bytes that go with them into parts of RDrawCraft's own (`/rdrawcraft/blob<n>.<ext>`, each linked by a relationship from the solution part). **They are written when the part holds nothing but
+//! bytes that go with them into parts of RDrawCraft's own (`/diacraft/blob<n>.<ext>`, each linked by a relationship from the solution part). **They are written when the part holds nothing but
 //! the `Data` and the relationships to those parts** (the part is RDrawCraft's then, and is made again as a whole whenever what it carries differs from what the file carried); a part that holds
 //! anything else (another program's content beside the `Data`) is patched as before, gets no items, and the save says so. A save that has no data of either kind left takes the part, its parts
 //! and its row out.
@@ -167,7 +167,7 @@ impl Plan<'_> {
         if !sc.is(&tree.root, "Solutions") {
             return Held::Unusable("the file's solutions index has another root than Solutions");
         }
-        let row = tree.root.elements().find(|e| sc.enter(e).is(e, "Solution") && e.attr("Name") == Some("RDrawCraft"));
+        let row = tree.root.elements().find(|e| sc.enter(e).is(e, "Solution") && matches!(e.attr("Name"), Some("RDrawCraft" | "DiaCraft")));
         let rel_id = row.and_then(|row| {
             let rsc = sc.enter(row);
             row.elements().find_map(|e| rsc.enter(e).rel_id(e)).map(str::to_owned)
@@ -188,7 +188,7 @@ impl Plan<'_> {
         }
     }
 
-    /// The names a fresh part of RDrawCraft's own may take: `/rdrawcraft/blob<n>.<ext>` for the least `n` after `walk` that no part has and none has reserved.
+    /// The names a fresh part of RDrawCraft's own may take: `/diacraft/blob<n>.<ext>` for the least `n` after `walk` that no part has and none has reserved.
     fn blob_name(&mut self, walk: &mut u32, ext: &str) -> R<String> {
         loop {
             *walk = walk.checked_add(1).ok_or(WriteError::Limit("no part name was left"))?;
@@ -244,7 +244,7 @@ impl Plan<'_> {
             return Ok(());
         };
         let sc = Scope::empty().enter(&tree.root);
-        if !sc.is(&tree.root, "SolutionXML") || tree.root.attr("Name") != Some("RDrawCraft") {
+        if !sc.is(&tree.root, "SolutionXML") || !matches!(tree.root.attr("Name"), Some("RDrawCraft" | "DiaCraft")) {
             if wanted {
                 self.not_saved("the file's solution named RDrawCraft is not a SolutionXML named RDrawCraft");
             }

@@ -276,7 +276,7 @@ fn legacy_comments_file(links: &str) -> Vec<u8> {
     let xml = comments_xml(&format!(r#"<AuthorList><AuthorEntry ID="1" Name="Ada" Initials="A"/></AuthorList><CommentList>{entries}</CommentList>"#));
     let extra = Pkg::new().part(COMMENTS, CT, xml).rel(DOC, "rId91", &format!("{VIS}comments"), "comments.xml");
     let solution = format!(
-        r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.rdrawcraft:extension" dc:version="1"><dc:item kind="comments" fp="e75b79f248618163"><comments>{links}</comments></dc:item></dc:Data></SolutionXML>"#
+        r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"><dc:item kind="comments" fp="e75b79f248618163"><comments>{links}</comments></dc:item></dc:Data></SolutionXML>"#
     );
     VsdxBuilder::new()
         .page(PageSpec::new(1, "P").shapes(&rdrawcraft_testkit::package::shape(5, "")))

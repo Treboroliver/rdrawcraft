@@ -18,7 +18,7 @@ use crate::docfile_cost::{file_of, package_with};
 use crate::write_core::{open_bytes, part_bytes, real};
 
 const PATH: &str = "DiaCraft/document.xml";
-const NS: &str = "urn:app.rdrawcraft:extension";
+const NS: &str = "urn:app.diacraft:extension";
 
 /// The document file of a saved package, parsed at the depth the reader parses it at.
 fn tree(bytes: &[u8]) -> El {

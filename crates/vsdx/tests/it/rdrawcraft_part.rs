@@ -27,7 +27,7 @@ fn save(doc: &Document, original: &[u8], baseline: &Document) -> Written {
     write_with(doc, Some(&OriginalBytes { bytes: original, baseline: Some(baseline) }), &options()).unwrap_or_else(|e| panic!("{e}"))
 }
 
-const RDRAWCRAFT_SOLUTION: &str = r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.rdrawcraft:extension" dc:version="1"><dc:snap alignment_box="1"/><dc:later keep="me"/></dc:Data><Note>another reader's</Note></SolutionXML>"#;
+const RDRAWCRAFT_SOLUTION: &str = r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"><dc:snap alignment_box="1"/><dc:later keep="me"/></dc:Data><Note>another reader's</Note></SolutionXML>"#;
 
 fn drawing() -> Vec<u8> {
     VsdxBuilder::new().page(PageSpec::new(1, "A").shapes(&shape(1, &cell("PinX", "1")))).build()
@@ -179,7 +179,7 @@ fn a_solution_named_rdrawcraft_that_is_not_ours_is_kept_and_the_save_says_the_da
 #[test]
 fn data_of_another_version_is_read_whole_and_a_save_of_something_else_leaves_it() {
     let solution =
-        r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.rdrawcraft:extension" dc:version="9"><dc:snap grid="0"/></dc:Data></SolutionXML>"#;
+        r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="9"><dc:snap grid="0"/></dc:Data></SolutionXML>"#;
     let original = VsdxBuilder::new().page(PageSpec::new(1, "A").shapes(&shape(1, &cell("PinX", "1")))).solution("RDrawCraft", solution).build();
     let (mut doc, _) = read_ok(&original);
     assert!(doc.rdrawcraft.is_some());
@@ -195,12 +195,12 @@ fn data_of_another_version_is_read_whole_and_a_save_of_something_else_leaves_it(
 fn hostile_solution_parts_read_and_save_without_a_panic() {
     let big = "x".repeat(1 << 16);
     let cases = [
-        r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.rdrawcraft:extension"/></SolutionXML>"#.to_owned(),
+        r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension"/></SolutionXML>"#.to_owned(),
         format!(
-            r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.rdrawcraft:extension" dc:version="1"><dc:snap a="{big}"/></dc:Data></SolutionXML>"#
+            r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"><dc:snap a="{big}"/></dc:Data></SolutionXML>"#
         ),
         r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:other" dc:version="1"/></SolutionXML>"#.to_owned(),
-        r#"<SolutionXML Name="rdrawcraft"><dc:Data xmlns:dc="urn:app.rdrawcraft:extension" dc:version="1"/></SolutionXML>"#.to_owned(),
+        r#"<SolutionXML Name="rdrawcraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"/></SolutionXML>"#.to_owned(),
         "not xml".to_owned(),
     ];
     for solution in cases {
@@ -214,7 +214,7 @@ fn hostile_solution_parts_read_and_save_without_a_panic() {
 
 #[test]
 fn data_taken_out_of_the_model_takes_the_data_element_out_of_the_part_and_nothing_else() {
-    let solution = r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.rdrawcraft:extension" dc:version="1"><dc:snap glue="0"/></dc:Data><Note>another reader's</Note></SolutionXML>"#;
+    let solution = r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"><dc:snap glue="0"/></dc:Data><Note>another reader's</Note></SolutionXML>"#;
     let original = VsdxBuilder::new().page(PageSpec::new(1, "A").shapes(&shape(1, &cell("PinX", "1")))).solution("RDrawCraft", solution).build();
     let (mut doc, _) = read_ok(&original);
     let baseline = doc.clone();
@@ -232,7 +232,7 @@ fn data_taken_out_of_the_model_takes_the_data_element_out_of_the_part_and_nothin
 // ----------------------------------------------------------------------------------------------------: M1, M2, L1, L3
 
 const OURS: &str =
-    r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.rdrawcraft:extension" dc:version="1"><dc:snap glue="0"/></dc:Data></SolutionXML>"#;
+    r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"><dc:snap glue="0"/></dc:Data></SolutionXML>"#;
 
 fn base() -> VsdxBuilder {
     VsdxBuilder::new().page(PageSpec::new(1, "A").shapes(&shape(1, &cell("PinX", "1"))))
@@ -287,7 +287,7 @@ fn solutions_untouched(before: &[u8], after: &[u8]) {
 fn data_the_reader_did_not_read_is_left_as_it_is_and_the_save_says_so() {
     // Data with no version, and a part over the size the reader reads, are not in the model; a model that gained data of
     // its own must not replace them.
-    let unversioned = r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.rdrawcraft:extension"><dc:snap grid="0"/></dc:Data></SolutionXML>"#;
+    let unversioned = r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension"><dc:snap grid="0"/></dc:Data></SolutionXML>"#;
     // The cap of the part is 64 MiB (the part carries the data of the other format); the padding is text that does not compress to a ratio the container refuses.
     let pad: String = {
         let mut x = 99u32;
@@ -299,7 +299,7 @@ fn data_the_reader_did_not_read_is_left_as_it_is_and_the_save_says_so() {
             .collect()
     };
     let oversized = format!(
-        r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.rdrawcraft:extension" dc:version="1"><dc:snap grid="0"/></dc:Data><Pad>{pad}</Pad></SolutionXML>"#
+        r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"><dc:snap grid="0"/></dc:Data><Pad>{pad}</Pad></SolutionXML>"#
     );
     drop(pad);
     for (what, xml) in [("no version", unversioned.to_owned()), ("over the size read", oversized)] {
@@ -324,7 +324,7 @@ fn data_with_more_items_than_the_document_can_keep_is_reported_and_not_replaced(
     // The reader's item budget: Data that does not fit is not in the model (M1), the read says so, and the writer leaves it.
     let children = "<dc:snap a=\"1\"/>".repeat(400);
     let xml =
-        format!(r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.rdrawcraft:extension" dc:version="1">{children}</dc:Data></SolutionXML>"#);
+        format!(r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1">{children}</dc:Data></SolutionXML>"#);
     let without = read_ok(&base().build()).1.stats.items;
     let limits = rdrawcraft_vsdx::Limits { max_items: without + 100, ..rdrawcraft_vsdx::Limits::default() };
     let original = base().solution("RDrawCraft", &xml).build();

@@ -24,7 +24,7 @@ const SOLUTION: &str = "/visio/solutions/solution1.xml";
 const INDEX: &str = "/visio/solutions/solutions.xml";
 /// What the builds before this one wrote at the start of the part.
 const OLD_DECLARATION: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n";
-const DATA: &str = r#"<dc:Data xmlns:dc="urn:app.rdrawcraft:extension" dc:version="1"><dc:snap alignment_box="1"/></dc:Data>"#;
+const DATA: &str = r#"<dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"><dc:snap alignment_box="1"/></dc:Data>"#;
 
 fn options() -> WriteOptions {
     WriteOptions { now: Some(1_700_000_000), ..WriteOptions::default() }

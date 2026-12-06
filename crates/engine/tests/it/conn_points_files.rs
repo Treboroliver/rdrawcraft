@@ -287,7 +287,7 @@ pub(crate) fn without_extension_attributes(bytes: &[u8]) -> Vec<u8> {
     let content = content_of(bytes);
     let mut out = String::with_capacity(content.len());
     let mut rest = content.as_str();
-    while let Some(at) = rest.find(" rdrawcraft:") {
+    while let Some(at) = rest.find(" diacraft:") {
         out.push_str(&rest[..at]);
         let after = &rest[at + 1..];
         let eq = after.find("=\"").map_or(after.len(), |e| e + 2);

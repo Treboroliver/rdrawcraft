@@ -432,7 +432,7 @@ fn odf_parts_of(doc: &Document) -> Vec<OdfPart> {
 /// The parts of RDrawCraft's own in a file: `/rdrawcraft/...`.
 fn blob_parts(bytes: &[u8]) -> Vec<String> {
     let pkg = package(bytes);
-    let mut names: Vec<String> = pkg.parts().filter(|n| n.starts_with("/rdrawcraft/")).map(str::to_owned).collect();
+    let mut names: Vec<String> = pkg.parts().filter(|n| n.starts_with("/diacraft/")).map(str::to_owned).collect();
     names.sort();
     names
 }
@@ -588,7 +588,7 @@ fn an_object_that_cannot_go_natively_rides_and_comes_back_byte_for_byte() {
         let blobs: Vec<String> = blob_parts(&written.bytes).into_iter().filter(|n| !n.contains("_rels")).collect();
         assert!(!blobs.is_empty(), "{case}");
         for name in &blobs {
-            let ok = name.strip_prefix("/rdrawcraft/blob").is_some_and(|rest| rest.contains('.') && !rest.contains(' ') && !rest.contains('/'));
+            let ok = name.strip_prefix("/diacraft/blob").is_some_and(|rest| rest.contains('.') && !rest.contains(' ') && !rest.contains('/'));
             assert!(ok, "{case}: {name} is no part name of RDrawCraft's");
         }
         assert!(!blobs.iter().any(|n| part_bytes(&written.bytes, n) == PNG), "{case}: the replacement is not held a second time");

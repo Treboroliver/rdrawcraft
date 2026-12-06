@@ -243,7 +243,7 @@ fn themes_past_the_count_or_the_byte_budget_are_left_out_and_warned_of() {
 // ------------------------------------------------------------------------------------------------------ the RDrawCraft solution
 
 const RDRAWCRAFT: &str =
-    r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.rdrawcraft:extension" dc:version="1"><dc:Item/><dc:Item/></dc:Data></SolutionXML>"#;
+    r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"><dc:Item/><dc:Item/></dc:Data></SolutionXML>"#;
 
 #[test]
 fn the_rdrawcraft_solution_is_read_when_present() {
@@ -271,7 +271,7 @@ fn a_solution_named_rdrawcraft_that_is_not_ours_is_kept_unread_and_the_file_read
         ("<SolutionXML Name=\"Other\"/>", "solution part is not SolutionXML named RDrawCraft"),
         ("<Nope Name=\"RDrawCraft\"/>", "solution part is not SolutionXML named RDrawCraft"),
         ("<SolutionXML Name=\"RDrawCraft\"><Data xmlns=\"urn:wrong\"/></SolutionXML>", "no Data in the RDrawCraft namespace"),
-        ("<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.rdrawcraft:extension\"/></SolutionXML>", "no version"),
+        ("<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\"/></SolutionXML>", "no version"),
         ("<SolutionXML Name=\"RDrawCraft\">", "solution part not XML"),
     ] {
         let (d, report) =
@@ -284,7 +284,7 @@ fn a_solution_named_rdrawcraft_that_is_not_ours_is_kept_unread_and_the_file_read
 #[test]
 fn the_rdrawcraft_part_is_unreadable_not_truncated_when_it_is_over_the_budget() {
     let big = format!(
-        "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.rdrawcraft:extension\" dc:version=\"1\">{}</dc:Data></SolutionXML>",
+        "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\" dc:version=\"1\">{}</dc:Data></SolutionXML>",
         "<dc:Item/>".repeat(100)
     );
     // The index is a few hundred bytes and the part a thousand and more: a budget between them reads the one and not the other. The part has a cap of its own

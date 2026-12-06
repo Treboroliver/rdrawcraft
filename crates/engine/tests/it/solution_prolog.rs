@@ -100,7 +100,7 @@ fn a_save_as_from_an_odg_writes_the_part_with_no_declaration_and_the_data_comes_
 /// The part of a build before this one: the declaration, and one setting that is not a default.
 const OLD_PART: &str = concat!(
     "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n",
-    r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.rdrawcraft:extension" dc:version="1"><dc:snap strength_grid="40"/></dc:Data></SolutionXML>"#
+    r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"><dc:snap strength_grid="40"/></dc:Data></SolutionXML>"#
 );
 
 /// A file of a build before this one: its part has the declaration.

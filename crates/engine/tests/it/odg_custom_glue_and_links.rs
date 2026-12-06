@@ -58,7 +58,7 @@ impl Vector<'_> {
         let mut drawing = Drawing::new();
         // A style that says the rows start at 0 with the first listed glue point (the marker of ODF's `diacraft:glue="own"`, declared where it is used).
         drawing.auto.push_str(
-            r#"<style:style style:name="gr3" style:family="graphic"><style:graphic-properties xmlns:diacraft="urn:app.rdrawcraft:extension" diacraft:glue="own"/></style:style>"#,
+            r#"<style:style style:name="gr3" style:family="graphic"><style:graphic-properties xmlns:diacraft="urn:app.diacraft:extension" diacraft:glue="own"/></style:style>"#,
         );
         drawing.page(&shapes)
     }

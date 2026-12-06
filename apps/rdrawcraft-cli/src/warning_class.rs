@@ -292,7 +292,7 @@ mod tests {
     #[test]
     fn every_class_word_the_odg_writer_gives_its_notes_is_a_class_here() {
         // The writer's own `class()` is an exhaustive `match`, so a variant added there has a word; this holds that each word of it is a row of the table, whether or not a test here made a sample.
-        let source = include_str!("../../../crates/odg/src/write/mod.rs");
+        let source = include_str!("../../../crates/odg/src/write/mod.rs").replace("\r\n", "\n");
         let start = source.find("pub fn class(&self) -> &'static str").expect("the writer's `class`");
         let body = &source[start..source[start..].find("\n    }\n}").map_or(source.len(), |end| start + end)];
         let words: Vec<&str> = body.split("=> \"").skip(1).filter_map(|part| part.split('"').next()).collect();

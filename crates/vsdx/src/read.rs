@@ -1497,7 +1497,7 @@ impl<'p> Reader<'p> {
     /// The RDrawCraft solution named by the row of `root`, the tree of the solutions index, and its `Data` in `kept` ([`Reader::rdrawcraft_in`]).
     fn rdrawcraft_solution(&mut self, index: &str, root: &El, doc: &mut Document) -> RdrawcraftPart {
         let sc = Scope::empty().enter(root);
-        let Some(row) = root.elements().find(|e| sc.enter(e).is(e, "Solution") && e.attr("Name") == Some("RDrawCraft")) else {
+        let Some(row) = root.elements().find(|e| sc.enter(e).is(e, "Solution") && matches!(e.attr("Name"), Some("RDrawCraft" | "DiaCraft"))) else {
             return RdrawcraftPart::Absent;
         };
         let rsc = sc.enter(row);
@@ -1516,7 +1516,7 @@ impl<'p> Reader<'p> {
         let Ok(xml) = self.xml_limits(bytes) else { return RdrawcraftPart::Unreadable("solution part not read: the memory is spent") };
         let Ok(solution) = crate::work::parse(bytes, &xml) else { return RdrawcraftPart::Unreadable("solution part not XML") };
 
-        if !solution.is("SolutionXML") || solution.attr("Name") != Some("RDrawCraft") {
+        if !solution.is("SolutionXML") || !matches!(solution.attr("Name"), Some("RDrawCraft" | "DiaCraft")) {
             return RdrawcraftPart::Unreadable("solution part is not SolutionXML named RDrawCraft");
         }
         let ssc = Scope::empty().enter(&solution);
@@ -1556,7 +1556,7 @@ impl<'p> Reader<'p> {
                 .iter()
                 .all(|n| matches!(n, Node::El(_)) || matches!(n, Node::Text(t) | Node::CData(t) if crate::passthrough::is_blank(t)));
         let only_data = solution.elements().count() == 1
-            && solution.attrs.iter().all(|(k, v)| (k == "Name" && v == "RDrawCraft") || crate::unheld::is_standard_declaration(k, v))
+            && solution.attrs.iter().all(|(k, v)| (k == "Name" && (v == "RDrawCraft" || v == "DiaCraft")) || crate::unheld::is_standard_declaration(k, v))
             && solution
                 .children
                 .iter()

@@ -414,7 +414,7 @@ fn a_rdrawcraft_drawing_goes_to_an_odg_and_an_otg_and_back() {
     // A template (an `.otg`) is converted as the file itself, to `.odg` too.
     let from_template = converted(&dir.path("n.otg"), &dir.path("t.odg"), &[]);
     assert_eq!((from_template["in"].clone(), from_template["format"].clone()), (json!("otg"), json!("odg")), "{from_template}");
-    assert_eq!(files_in(&dir), ["again.odg", "b.rdrawcraft", "n.rdrawcraft", "n.otg", "old.odg", "t.odg"]);
+    assert_eq!(files_in(&dir), ["again.odg", "b.rdrawcraft", "n.otg", "n.rdrawcraft", "old.odg", "t.odg"]);
 }
 
 #[test]

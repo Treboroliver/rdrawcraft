@@ -55,7 +55,7 @@ fn preservation_another_writers_solution_is_not_rdrawcrafts_and_the_name_is_case
     let acme = r#"<SolutionXML Name="Acme"><Data/></SolutionXML>"#;
     let (_, report) = read_ok(&VsdxBuilder::new().solution("Acme", acme).build());
     assert_eq!(report.rdrawcraft, Some(RdrawcraftPart::Absent));
-    let lower = r#"<SolutionXML Name="rdrawcraft"><dc:Data xmlns:dc="urn:app.rdrawcraft:extension" dc:version="1"/></SolutionXML>"#;
+    let lower = r#"<SolutionXML Name="rdrawcraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"/></SolutionXML>"#;
     let (_, report) = read_ok(&VsdxBuilder::new().solution("rdrawcraft", lower).build());
     assert_eq!(report.rdrawcraft, Some(RdrawcraftPart::Absent), "the API treats the name as case-sensitive");
 }

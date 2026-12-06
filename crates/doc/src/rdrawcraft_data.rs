@@ -14,7 +14,7 @@ use crate::raw::{RawAttrs, RawElement, RawNode};
 
 /// The namespace of the payload of the RDrawCraft part, and of RDrawCraft's own markup in every format: the one every writer writes.
 /// It must not vary once a release has written it. (APPID: it is based on the domain `diacraft.app`, as the application's id `app.rdrawcraft` is.)
-pub const RDRAWCRAFT_URN: &str = "urn:app.rdrawcraft:extension";
+pub const RDRAWCRAFT_URN: &str = "urn:app.diacraft:extension";
 
 /// The namespace that builds made before the id moved to the domain `diacraft.app` wrote (APPID, owner 2026-11-23). **It is read as RDrawCraft's own and never written**:
 /// a reader asks [`is_rdrawcraft_urn`] and not `==` [`RDRAWCRAFT_URN`], so that a file made before opens as it did.

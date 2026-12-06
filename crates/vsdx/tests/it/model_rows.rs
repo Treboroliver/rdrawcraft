@@ -432,7 +432,7 @@ fn two_solutions(rdrawcraft: &str) -> Vec<u8> {
     VsdxBuilder::new().page(PageSpec::new(1, "P")).with(extra).build()
 }
 
-const RDRAWCRAFT_DATA: &str = r#"<dc:Data xmlns:dc="urn:app.rdrawcraft:extension" dc:version="1"><dc:snap alignment_box="1"/></dc:Data>"#;
+const RDRAWCRAFT_DATA: &str = r#"<dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"><dc:snap alignment_box="1"/></dc:Data>"#;
 
 fn solution_edit_is_written(rdrawcraft_part: &str, whole: bool) {
     let original = two_solutions(rdrawcraft_part);

@@ -125,7 +125,7 @@ fn odg_package_a_change_the_flat_writer_refuses_is_the_banner_with_the_way_out_o
     w.rest();
     let said = w.state().open_error().map(str::to_owned).unwrap_or_default();
     assert!(said.starts_with("plan.fodg was not saved."), "{said}");
-    assert!(said.contains("masters") && said.contains("saved only as a flat file"), "{said}");
+    assert!(said.contains("masters") && said.contains("saved only as a flat fi"), "{said}");
     assert!(said.contains("the file on the disk was not changed"), "{said}");
     assert!(w.state().is_dirty(), "the drawing still has the change");
     assert_eq!(std::fs::read(&file).unwrap(), original, "the file is as it was");

@@ -369,7 +369,7 @@ fn a_file_from_m323_with_only_rdrawcraft_s_part_reads_its_values_and_a_change_mo
     // Kept every option but the ruler and the grid in the part, and made no other word. Its values are read where the word is absent.
     let dir = Dir::new();
     let path = dir.path("m323.vsdx");
-    let solution = r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.rdrawcraft:extension" dc:version="1"><dc:snap snap="0" glue="1" alignment_box="1" intersections="0" guides="0" glue_geometry="1" glue_handles="0" glue_vertices="1" glue_connection_points="0" glue_guides="0" dynamic_grid="0"/></dc:Data></SolutionXML>"#;
+    let solution = r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"><dc:snap snap="0" glue="1" alignment_box="1" intersections="0" guides="0" glue_geometry="1" glue_handles="0" glue_vertices="1" glue_connection_points="0" glue_guides="0" dynamic_grid="0"/></dc:Data></SolutionXML>"#;
     let bytes =
         rdrawcraft_testkit::package::VsdxBuilder::new().page(rdrawcraft_testkit::package::PageSpec::new(1, "A")).solution("RDrawCraft", solution).build();
     std::fs::write(&path, bytes).unwrap();
@@ -421,7 +421,7 @@ fn a_file_with_both_the_part_and_the_words_reads_the_words_where_they_disagree()
     let dir = Dir::new();
     let path = dir.path("both.vsdx");
     // The part says the opposite of every flag the words hold (SnapSettings 773, GlueSettings 9, boolean true); the switch is only the part's.
-    let solution = r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.rdrawcraft:extension" dc:version="1"><dc:snap snap="0" glue="0" guides="0" alignment_box="0" intersections="1" glue_geometry="1" glue_guides="0" dynamic_grid="0"/></dc:Data></SolutionXML>"#;
+    let solution = r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"><dc:snap snap="0" glue="0" guides="0" alignment_box="0" intersections="1" glue_geometry="1" glue_guides="0" dynamic_grid="0"/></dc:Data></SolutionXML>"#;
     let settings = concat!(
         r#"<DocumentSettings TopPage="0"><GlueSettings>9</GlueSettings><SnapSettings>773</SnapSettings><SnapExtensions>34</SnapExtensions>"#,
         r#"<SnapAngles/><DynamicGridEnabled>true</DynamicGridEnabled></DocumentSettings>"#
@@ -503,7 +503,7 @@ fn data_of_another_version_in_the_file_reads_as_the_defaults_and_refuses_a_chang
     let dir = Dir::new();
     let path = dir.path("later.vsdx");
     let solution =
-        r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.rdrawcraft:extension" dc:version="9"><dc:snap snap="0"/></dc:Data></SolutionXML>"#;
+        r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="9"><dc:snap snap="0"/></dc:Data></SolutionXML>"#;
     let bytes =
         rdrawcraft_testkit::package::VsdxBuilder::new().page(rdrawcraft_testkit::package::PageSpec::new(1, "A")).solution("RDrawCraft", solution).build();
     std::fs::write(&path, bytes).unwrap();

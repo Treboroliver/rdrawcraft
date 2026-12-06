@@ -272,7 +272,7 @@ fn solution(bytes: &[u8]) -> String {
 
 /// The names of the parts of RDrawCraft's own.
 fn blob_parts(bytes: &[u8]) -> Vec<String> {
-    Package::read(bytes, &OpcLimits::default()).unwrap().parts().filter(|p| p.starts_with("/rdrawcraft/")).map(str::to_owned).collect()
+    Package::read(bytes, &OpcLimits::default()).unwrap().parts().filter(|p| p.starts_with("/diacraft/")).map(str::to_owned).collect()
 }
 
 /// The two lists of data are the same, or the entries only one of them has (cut), for a message.
@@ -338,7 +338,7 @@ fn odf_data_rides_and_comes_back() {
         assert_eq!(x, y, "the {name} part differs after the trip");
     }
     // The parts of RDrawCraft's own are not parts of the package the model holds: they are the model's parts of the other format.
-    assert!(back.parts.iter().all(|p| p.format != Format::Vsdx || !p.name.starts_with("/rdrawcraft/")));
+    assert!(back.parts.iter().all(|p| p.format != Format::Vsdx || !p.name.starts_with("/diacraft/")));
     assert!(back.vsdx.as_ref().is_none_or(|v| v.rels.iter().all(|r| !r.source.starts_with("/visio/solutions/"))));
     // A second save of the model read is the same data again, and no part is new.
     let again = write(&back, true);
@@ -488,7 +488,7 @@ fn noise_text(len: usize) -> String {
 fn without_the_part_that_holds(bytes: &[u8], what: &[u8]) -> Vec<u8> {
     let mut items = items_of(bytes);
     let before = items.len();
-    items.retain(|(n, b)| !(n.starts_with("rdrawcraft/") && b == what));
+    items.retain(|(n, b)| !(n.starts_with("diacraft/") && b == what));
     assert_eq!(items.len(), before - 1);
     // The content types keep their row, which names no part now.
     pack(&items)
@@ -506,7 +506,7 @@ fn an_item_naming_a_missing_part_is_dropped_with_a_note() {
     // What the missing part's item held besides is read: only the part is left out.
     assert!(data_of(&back).iter().any(|d| d.starts_with("page 0 shape 2:")));
     // The part was not held as a part of the package either: it is not anywhere.
-    assert!(back.parts.iter().all(|p| !p.name.starts_with("/rdrawcraft/")));
+    assert!(back.parts.iter().all(|p| !p.name.starts_with("/diacraft/")));
 }
 
 #[test]
@@ -868,7 +868,7 @@ fn a_save_into_a_file_with_no_solution_makes_the_part_the_parts_and_their_relati
     // A part that holds more than RDrawCraft's data is patched as it was and gets no items, in words.
     let other = VsdxBuilder::new()
         .page(PageSpec::new(1, "A").shapes(&shape(1, &cell("PinX", "1"))))
-        .solution("RDrawCraft", "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.rdrawcraft:extension\" dc:version=\"1\"/><Note>another reader's</Note></SolutionXML>")
+        .solution("RDrawCraft", "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\" dc:version=\"1\"/><Note>another reader's</Note></SolutionXML>")
         .build();
     let (base, _) = read_ok(&other);
     let (mut with_data, _) = read_ok(&other);
@@ -971,7 +971,7 @@ fn a_part_of_rdrawcraft_that_another_relationship_names_is_not_read_as_ours_and_
     });
     let (doc, report) = read_back(&crafted);
     assert_eq!(report.carry.items, 0, "a part that another part names is not RDrawCraft's alone: {:?}", report.carry);
-    assert_eq!(doc.parts.iter().filter(|p| p.name.starts_with("/rdrawcraft/")).count(), 5, "the parts are held as the parts of the package they are");
+    assert_eq!(doc.parts.iter().filter(|p| p.name.starts_with("/diacraft/")).count(), 5, "the parts are held as the parts of the package they are");
     // A save that changes RDrawCraft's data takes none of them out.
     let mut edited = doc.clone();
     assert!(edited.set_rdrawcraft_child("snap", Some(&[("alignment_box", "1")])));

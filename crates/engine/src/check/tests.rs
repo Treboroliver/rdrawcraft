@@ -564,7 +564,7 @@ fn an_object_that_is_not_an_object_in_the_file_is_an_object() {
     assert_eq!(
         classes(|doc| {
             drop_parts(doc, PartRole::Embedding);
-            doc.parts.push(part("/rdrawcraft/blob1.bin", PartRole::Other, b"object bytes"));
+            doc.parts.push(part("/diacraft/blob1.bin", PartRole::Other, b"object bytes"));
         }),
         vec![(Class::Objects, 1)]
     );

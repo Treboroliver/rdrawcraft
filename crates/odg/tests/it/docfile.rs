@@ -200,7 +200,7 @@ fn a_file_that_is_missing_stale_or_unreadable_is_never_an_error() {
     for (bytes, class) in [
         (b"not xml".to_vec(), Some("rdrawcraft_file_unreadable")),
         (b"<other/>".to_vec(), Some("rdrawcraft_file_unreadable")),
-        (b"<d:document xmlns:d=\"urn:app.rdrawcraft:extension\" version=\"9\"><d:future/></d:document>".to_vec(), Some("rdrawcraft_version")),
+        (b"<d:document xmlns:d=\"urn:app.diacraft:extension\" version=\"9\"><d:future/></d:document>".to_vec(), Some("rdrawcraft_version")),
     ] {
         let mutated = rebuild(&saved.bytes, |name, b| Some(if name == PATH { bytes.clone() } else { b.to_vec() }), |m| m.to_owned());
         let (doc, report) = read(&mutated, &Limits::default()).unwrap_or_else(|e| panic!("{class:?}: {e}"));
@@ -305,7 +305,7 @@ fn the_file_is_charged_for_each_child_and_attribute_and_each_token_of_gone_up_to
     // The version of the document file, which is no tier 2's (`rdrawcraft_doc::RDRAWCRAFT_VERSION`, 1).
     let version = "2";
     let read_with = |body: &str| {
-        let xml = format!(r#"<d:document xmlns:d="urn:app.rdrawcraft:extension" version="{version}">{body}</d:document>"#);
+        let xml = format!(r#"<d:document xmlns:d="urn:app.diacraft:extension" version="{version}">{body}</d:document>"#);
         let bytes = rebuild(&saved.bytes, |name, b| Some(if name == PATH { xml.clone().into_bytes() } else { b.to_vec() }), |m| m.to_owned());
         let (doc, report) = read(&bytes, &Limits::default()).unwrap_or_else(|e| panic!("{e}"));
         assert!(report.warning_counts.is_empty(), "{:?}", report.warning_counts);

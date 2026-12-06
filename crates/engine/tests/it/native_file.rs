@@ -60,7 +60,7 @@ fn state_xml(rows: &[(u32, u32)], stamp: Option<&str>) -> String {
     let stamp = stamp.map(|s| format!(" content-stamp=\"{s}\"")).unwrap_or_default();
     let rows: String = rows.iter().map(|(p, m)| format!("<diacraft:ledger page=\"{p}\" mark=\"{m}\"/>")).collect();
     format!(
-        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n<diacraft:state xmlns:diacraft=\"urn:app.rdrawcraft:extension\"{stamp}>{rows}</diacraft:state>"
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n<diacraft:state xmlns:diacraft=\"urn:app.diacraft:extension\"{stamp}>{rows}</diacraft:state>"
     )
 }
 

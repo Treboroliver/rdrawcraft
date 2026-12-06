@@ -351,11 +351,11 @@ fn crafted(kind: &str, n: usize) -> Vec<u8> {
         let one = |k: usize| {
             match kind {
             // Items for one page, which more than one item names: none is read, with a note.
-            "same_page" => "<diacraft:vsdx of=\"page\" name=\"Page-1\"><diacraft:page xmlns:diacraft=\"urn:app.rdrawcraft:extension\" id=\"1\"/></diacraft:vsdx>".to_owned(),
+            "same_page" => "<diacraft:vsdx of=\"page\" name=\"Page-1\"><diacraft:page xmlns:diacraft=\"urn:app.diacraft:extension\" id=\"1\"/></diacraft:vsdx>".to_owned(),
             // Items for pages the drawing does not have: dropped without a word.
-            "gone_page" => format!("<diacraft:vsdx of=\"page\" name=\"Gone{k}\"><diacraft:page xmlns:diacraft=\"urn:app.rdrawcraft:extension\" id=\"1\"/></diacraft:vsdx>"),
+            "gone_page" => format!("<diacraft:vsdx of=\"page\" name=\"Gone{k}\"><diacraft:page xmlns:diacraft=\"urn:app.diacraft:extension\" id=\"1\"/></diacraft:vsdx>"),
             // Items for groups the page does not have, each with a stamp that cannot match.
-            "gone_group" => format!("<diacraft:vsdx of=\"group\" page=\"Page-1\" name=\"Gone{k}\" fp=\"0000000000000001\"><diacraft:shape xmlns:diacraft=\"urn:app.rdrawcraft:extension\" id=\"{k}\" type=\"Group\"/></diacraft:vsdx>"),
+            "gone_group" => format!("<diacraft:vsdx of=\"group\" page=\"Page-1\" name=\"Gone{k}\" fp=\"0000000000000001\"><diacraft:shape xmlns:diacraft=\"urn:app.diacraft:extension\" id=\"{k}\" type=\"Group\"/></diacraft:vsdx>"),
             // Records of a `parts` list that name entries the package does not have.
             "missing_entry" => format!("<diacraft:blob id=\"{k}\" path=\"RDrawCraft/none{k}.bin\" media-type=\"application/octet-stream\" size=\"4\" stamp=\"0000000000000001\"/>"),
             _ => String::new(),
@@ -408,7 +408,7 @@ fn timed_crafted_lists_beside_a_yardstick() {
     let yardstick = |n: usize| {
         let base = written(&crate::carry_model::vsdx_model());
         crate::carry::repack(&base, "DiaCraft/document.xml", |text| {
-            let more: String = (0..n).map(|k| format!("<diacraft:unknown{k} xmlns:diacraft=\"urn:app.rdrawcraft:extension\" id=\"{k}\"/>")).collect();
+            let more: String = (0..n).map(|k| format!("<diacraft:unknown{k} xmlns:diacraft=\"urn:app.diacraft:extension\" id=\"{k}\"/>")).collect();
             let at = text.rfind("</diacraft:document>").expect("the root's end");
             format!("{}{more}{}", &text[..at], &text[at..])
         })

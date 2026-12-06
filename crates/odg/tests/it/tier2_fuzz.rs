@@ -241,7 +241,7 @@ proptest! {
     #[test]
     fn any_children_of_the_document_files_root_read_and_save_or_are_refused_in_words(pieces in prop::collection::vec(file_piece(), 0..8)) {
         let file = format!(
-            r#"<diacraft:document xmlns:diacraft="urn:app.rdrawcraft:extension" version="2">{}</diacraft:document>"#,
+            r#"<diacraft:document xmlns:diacraft="urn:app.diacraft:extension" version="2">{}</diacraft:document>"#,
             pieces.concat()
         );
         check(&with_file(&file));

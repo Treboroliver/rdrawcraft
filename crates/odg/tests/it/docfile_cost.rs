@@ -13,7 +13,7 @@ use crate::drawing::Drawing;
 use crate::write_core::custom;
 
 const PATH: &str = "DiaCraft/document.xml";
-const NS: &str = "urn:app.rdrawcraft:extension";
+const NS: &str = "urn:app.diacraft:extension";
 /// The sections of the first entry: the most a sheet holds is `MAX_SECTIONS_PER_SHEET` (8,192).
 const SECTIONS: usize = 8_192;
 

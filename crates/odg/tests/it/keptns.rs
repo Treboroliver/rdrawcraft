@@ -356,7 +356,7 @@ fn the_properties_of_a_kept_style_carry_the_declaration_of_their_attribute() {
 
 // ---------------------------------------------------------------------------------------------------------------- an earlier version's attribute
 
-const DIA: &str = "urn:app.rdrawcraft:extension";
+const DIA: &str = "urn:app.diacraft:extension";
 
 /// The properties of the kept automatic paragraph style `P7` of the drawing whose automatic styles are `styles`, as the reader keeps them (`None` when it keeps none).
 fn kept_paragraph_properties(styles: &str) -> Option<RawElement> {

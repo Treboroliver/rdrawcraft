@@ -61,4 +61,4 @@ fn a_small_drawing_that_keeps_unknown_xml_is_written_to_the_bytes_the_writer_wit
 /// drawing that came from no file the cells a reader would take as another value** (`write::root`), so a drawing with the cells out is written with some of them put back. The encoder is held
 /// as it was by the model's stamp and the `.rdrawcraft` bytes, which no writer of a package touches (`sheetxml`'s `content_stamp_of_the_blank_drawing_is_pinned` and `native`'s
 /// `determinism`), and what the cells moved here is said by `root_style.rs`.
-const EXPECTED: u64 = 0x406c_5fdc_f3cb_3951;
+const EXPECTED: u64 = 0xc25d_9c48_8f9f_c439;

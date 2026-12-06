@@ -1141,7 +1141,7 @@ pub(crate) fn entry_name_ok(name: &str) -> bool {
         && name.split('/').all(|segment| !segment.is_empty() && segment != "." && segment != "..")
         && !matches!(name, "mimetype" | "content.xml" | "styles.xml" | "meta.xml" | "settings.xml")
         && !name.starts_with("META-INF/")
-        && !name.starts_with("RDrawCraft/")
+        && !name.starts_with("DiaCraft/")
 }
 
 /// The attributes the `draw:image` of a picture of a file had (its link type, its MIME type), as written, for the element written back: those under the `xlink` prefix as they are (the

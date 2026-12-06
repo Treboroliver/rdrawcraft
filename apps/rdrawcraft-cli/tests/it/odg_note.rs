@@ -11,7 +11,7 @@ const NS: &str = concat!(
     r#"xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" "#,
     r#"xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" "#,
     r#"xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" "#,
-    r#"xmlns:diacraft="urn:app.rdrawcraft:extension""#
+    r#"xmlns:diacraft="urn:app.diacraft:extension""#
 );
 
 /// A one-page drawing of two rectangles, A and B, each on a style of its own. With `formula`, A's style carries RDrawCraft's data: a cell `Cost` whose formula reads B

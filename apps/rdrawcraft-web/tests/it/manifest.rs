@@ -98,7 +98,7 @@ fn the_app_has_no_service_worker() {
 /// The browser sends its install offer once, early, before the program has started: the loader keeps it for the window, and lets it go when the app is installed.
 #[test]
 fn the_loader_keeps_the_browsers_install_offer_for_the_program() {
-    let loader = read("loader.js");
+    let loader = read("loader.js").replace("\r\n", "\n");
     assert!(loader.contains("window.addEventListener('beforeinstallprompt', (event) => {"));
     assert!(loader.contains("event.preventDefault();\n  window.rdrawcraftInstallOffer = event;"));
     assert!(loader.contains("window.addEventListener('appinstalled', () => {\n  window.rdrawcraftInstallOffer = null;"));

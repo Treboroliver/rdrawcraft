@@ -179,7 +179,7 @@ fn vsdx_rich() -> Vec<u8> {
         .more_styles(r#"<StyleSheet ID="1" LineStyle="0"><Cell N="LineWeight" V="1" F="THEMEVAL()"/></StyleSheet>"#)
         .document_sheet(r#"<Cell N="DocLangID" V="1033"/>"#)
         .theme(theme.as_bytes())
-        .solution("RDrawCraft", "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.rdrawcraft:extension\" dc:version=\"1\"/></SolutionXML>")
+        .solution("RDrawCraft", "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\" dc:version=\"1\"/></SolutionXML>")
         .master(MasterSpec::new(1, "M").shapes(r#"<Shape ID="4"><Cell N="PinX" V="1" F="Width/2"/></Shape>"#).icon("AAAB"))
         .page(
             sized_page(1, "P")

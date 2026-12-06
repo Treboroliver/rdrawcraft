@@ -261,7 +261,7 @@ impl<'a> Book<'a> {
         self.make_blobs(&part)
     }
 
-    /// The parts of RDrawCraft's own that the solution part `part` names: one for each byte string the items carry, `/rdrawcraft/blob<n>.<ext>` (the least `n` after the last walk that nothing
+    /// The parts of RDrawCraft's own that the solution part `part` names: one for each byte string the items carry, `/diacraft/blob<n>.<ext>` (the least `n` after the last walk that nothing
     /// has taken, compared ASCII case-insensitively), typed by the media type of its bytes, with a relationship of its type from the solution part, whose `Id` the document item names it by.
     fn make_blobs(&mut self, part: &str) -> R<()> {
         let Some(mut built) = self.carried.take() else { return Ok(()) };
@@ -321,7 +321,7 @@ impl<'a> Book<'a> {
             self.items_not_carried("the file's solutions index has another root than Solutions");
             return Ok(());
         }
-        let row = tree.root.elements().find(|e| sc.enter(e).is(e, "Solution") && e.attr("Name") == Some("RDrawCraft"));
+        let row = tree.root.elements().find(|e| sc.enter(e).is(e, "Solution") && matches!(e.attr("Name"), Some("RDrawCraft" | "DiaCraft")));
         let rel_id = row.and_then(|row| {
             let rsc = sc.enter(row);
             row.elements().find_map(|e| rsc.enter(e).rel_id(e)).map(str::to_owned)
@@ -377,7 +377,7 @@ impl<'a> Book<'a> {
             return Ok(());
         };
         let sc = Scope::empty().enter(&tree.root);
-        if !sc.is(&tree.root, "SolutionXML") || tree.root.attr("Name") != Some("RDrawCraft") {
+        if !sc.is(&tree.root, "SolutionXML") || !matches!(tree.root.attr("Name"), Some("RDrawCraft" | "DiaCraft")) {
             self.data_not_saved("the file's solution named RDrawCraft is not a SolutionXML named RDrawCraft");
             return Ok(());
         }

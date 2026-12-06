@@ -494,7 +494,7 @@ fn a_geometry_element_that_cannot_be_written_is_said() {
 
 // ---------------------------------------------------------------------------------------------------------------- an earlier version's attribute
 
-const DIA: &str = "urn:app.rdrawcraft:extension";
+const DIA: &str = "urn:app.diacraft:extension";
 const FO: &str = "urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0";
 const DRAW: &str = "urn:oasis:names:tc:opendocument:xmlns:drawing:1.0";
 

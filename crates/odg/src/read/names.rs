@@ -36,7 +36,7 @@ pub(crate) enum Ns {
     Dr3d,
     /// The prefix `xml`, bound without a declaration (XML Namespaces 1.0, section 3).
     Xml,
-    /// RDrawCraft's own extension, `urn:app.rdrawcraft:extension`, **and the namespace that builds made before the id moved to `diacraft.app` wrote**
+    /// RDrawCraft's own extension, `urn:app.diacraft:extension`, **and the namespace that builds made before the id moved to `diacraft.app` wrote**
     /// (`urn:io.github.one_bit.diacraft:extension`, APPID): both are RDrawCraft's own, read alike. A writer writes the first only.
     Rdrawcraft,
     /// LibreOffice's pre-standard office namespace, `http://openoffice.org/2009/office`: a drawing it saves holds a page's comments as `officeooo:annotation`.

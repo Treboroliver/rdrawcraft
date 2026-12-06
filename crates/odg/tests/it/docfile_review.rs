@@ -67,7 +67,7 @@ fn the_readers_items_still_refuse_the_drawing() {
 
 // ------------------------------------------------------------------------------------------------------------------ the version a save writes
 
-const URN: &str = "urn:app.rdrawcraft:extension";
+const URN: &str = "urn:app.diacraft:extension";
 
 fn old_file(version: &str) -> String {
     format!(

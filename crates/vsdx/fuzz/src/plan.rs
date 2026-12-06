@@ -37,7 +37,7 @@ pub const TOKEN: &str = "ZQX";
 pub const OUTSIDE: &[u8] = b"OUT";
 
 /// The type of a relationship that leads to a part of RDrawCraft's own.
-const BLOB_REL_TYPE: &str = "urn:app.rdrawcraft:extension:blob";
+const BLOB_REL_TYPE: &str = "urn:app.diacraft:extension:blob";
 
 /// Entry names of the other format, the hard ones first. A macro project, a name that reaches outside a package, a name that differs only by case, the names a package makes itself.
 pub const NAMES: &[&str] = &[
@@ -98,7 +98,7 @@ const NUMBERS: &[&str] = &[
 ];
 
 /// Where a planted part may be, with its slash: a part of RDrawCraft's own in several spellings, and a part that is not.
-const DIRS: &[&str] = &["/rdrawcraft/", "/RDrawCraft/", "/rdrawcraft/sub/", "/rdrawcraftx/", "/outside/", "/docProps/", "/", "/other/rdrawcraft/"];
+const DIRS: &[&str] = &["/diacraft/", "/RDrawCraft/", "/diacraft/sub/", "/rdrawcraftx/", "/outside/", "/docProps/", "/", "/other/rdrawcraft/"];
 const EXTS: &[(&str, &str)] = &[("bin", "application/octet-stream"), ("xml", "text/xml"), ("png", "image/png"), ("dat", "application/octet-stream")];
 
 /// Targets for a relationship of the solution part, relative to the part (`/<folder>/solutions/solution1.xml`): a part of the drawing, a name that escapes or spells the folder another way, a
@@ -113,12 +113,12 @@ const TARGETS: &[&str] = &[
     "http://example.com/x",
     "",
     "#fragment",
-    "../../rdrawcraft/blob1.bin#x",
+    "../../diacraft/blob1.bin#x",
     "../../rdrawcraft//blob1.bin",
-    "../../rdrawcraft/blob1.bin/",
+    "../../diacraft/blob1.bin/",
     "..\\..\\rdrawcraft\\blob1.bin",
     "../../rdrawcraft/%62lob1.bin",
-    "../../rdrawcraft/blob2.xml",
+    "../../diacraft/blob2.xml",
     "solution1.xml",
     "../solutions/solution1.xml",
 ];
@@ -345,7 +345,7 @@ impl Plan {
             let dir = DIRS.get(usize::from(p.dir) % DIRS.len()).copied().unwrap_or("/outside/");
             let name = format!("{dir}{}{j}.{ext}", ["a", "b", "m", "n"][usize::from(p.name) % 4]);
             let folded = name.to_ascii_lowercase();
-            let inside = folded.starts_with("/rdrawcraft/");
+            let inside = folded.starts_with("/diacraft/");
             let mut bytes = p.bytes.clone();
             if inside
                 && bytes.starts_with(OUTSIDE)

@@ -22,7 +22,7 @@ use libfuzzer_sys::fuzz_target;
 /// The package with the namespace of RDrawCraft's own markup spelled as builds made before the id moved to `diacraft.app` spelled it (APPID), in every part that holds it. The readers read
 /// both spellings as one, so that every law of this target holds of the one as of the other. `None` for bytes that are no package.
 fn spelled_as_before(bytes: &[u8]) -> Option<Vec<u8>> {
-    const CURRENT: &str = "urn:app.rdrawcraft:extension";
+    const CURRENT: &str = "urn:app.diacraft:extension";
     const BEFORE: &str = "urn:io.github.one_bit.diacraft:extension";
     let mut archive = Archive::read(bytes, &rdrawcraft_container::Limits::default()).ok()?;
     let names: Vec<String> = archive.entries().iter().map(|e| e.name.clone()).collect();
@@ -262,7 +262,7 @@ fn annotated(rest: &[u8]) -> Option<Vec<u8>> {
         r#"xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:meta="urn:oasis:names:tc:opendocument:xmlns:meta:1.0" "#,
         r#"xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" "#,
         r#"xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" "#,
-        r#"xmlns:officeooo="http://openoffice.org/2009/office" xmlns:diacraft="urn:app.rdrawcraft:extension""#
+        r#"xmlns:officeooo="http://openoffice.org/2009/office" xmlns:diacraft="urn:app.diacraft:extension""#
     );
     let (first, body) = rest.split_first()?;
     let body = std::str::from_utf8(body).ok()?;

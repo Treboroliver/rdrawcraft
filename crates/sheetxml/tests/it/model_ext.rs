@@ -209,7 +209,7 @@ fn unknown_content_on_a_part_record_comes_back_on_that_part() {
     let text = |e: &El| String::from_utf8(bytes_of_el(e)).unwrap();
     let out = text(&again.document);
     // The unknown element comes back with the declaration its name uses, which it carries itself.
-    assert!(out.contains("future=\"1\"") && out.contains("<diacraft:newkid xmlns:diacraft=\"urn:app.rdrawcraft:extension\" k=\"v\"/>"), "{out}");
+    assert!(out.contains("future=\"1\"") && out.contains("<diacraft:newkid xmlns:diacraft=\"urn:app.diacraft:extension\" k=\"v\"/>"), "{out}");
     assert!(out.contains("relfuture=\"r\"") && out.contains("colorfuture=\"c\""), "{out}");
     assert!(!out.contains("part[") && !out.contains("color["), "a keyed entry is never written as an element: {out}");
     // And read again, the same document.

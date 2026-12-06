@@ -35,7 +35,7 @@ use crate::read::{ITEM_BYTES, Reader};
 use crate::write::WriteError;
 
 /// The prefix the document file's elements are written under.
-pub(crate) const P: &str = "rdrawcraft";
+pub(crate) const P: &str = "diacraft";
 
 // ------------------------------------------------------------------------------------------------------------------ base64
 

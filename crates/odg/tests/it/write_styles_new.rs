@@ -162,7 +162,7 @@ fn file_with(entries: &str) -> Vec<u8> {
     drawing.files.push((
         PATH.to_owned(),
         format!(
-            r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><diacraft:document xmlns:diacraft="urn:app.rdrawcraft:extension" version="2">{entries}</diacraft:document>"#
+            r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><diacraft:document xmlns:diacraft="urn:app.diacraft:extension" version="2">{entries}</diacraft:document>"#
         )
         .into_bytes(),
     ));

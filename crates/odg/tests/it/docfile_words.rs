@@ -45,7 +45,7 @@ fn the_snap_and_glue_words_are_carried_by_the_document_file_and_read_back() {
         part(&saved.bytes, PATH),
         concat!(
             "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n",
-            r#"<diacraft:document xmlns:diacraft="urn:app.rdrawcraft:extension" version="2">"#,
+            r#"<diacraft:document xmlns:diacraft="urn:app.diacraft:extension" version="2">"#,
             r#"<diacraft:words glue="9" snap="65845" extensions="34" dynamic-grid="1"/></diacraft:document>"#
         )
     );

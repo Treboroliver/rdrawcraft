@@ -650,7 +650,7 @@ mod tests {
         for name in ["mimetype", "content.xml", "styles.xml", "META-INF/manifest.xml", "DiaCraft/document.xml"] {
             assert!(reserved(name), "{name}");
         }
-        for name in ["meta.xml", "settings.xml", "Basic/", "content.XML", "RDrawCraft/other.xml"] {
+        for name in ["meta.xml", "settings.xml", "Basic/", "content.XML", "DiaCraft/other.xml"] {
             assert!(!reserved(name), "{name}");
         }
         assert!(repeated(["a", "b", "a"].into_iter()) && !repeated(["a", "b", "A"].into_iter()) && !repeated(std::iter::empty()));

@@ -471,7 +471,7 @@ fn the_themes_and_the_rdrawcraft_part_are_read_within_what_the_pool_has_left() {
     // Two thousand elements in the part: its tree and its copy cost a thousand times what the bytes of the part do, which is what the pool is short of below, and the part
     // left out is held as the bytes it is in what is left.
     let data = format!(
-        "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.rdrawcraft:extension\" dc:version=\"1\">{}</dc:Data></SolutionXML>",
+        "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\" dc:version=\"1\">{}</dc:Data></SolutionXML>",
         "<a/>".repeat(2_000)
     );
     let bytes = VsdxBuilder::new().theme(theme.as_bytes()).solution("RDrawCraft", &data).page(PageSpec::new(1, "P").shapes(&shape(1, ""))).build();
@@ -830,7 +830,7 @@ fn a_theme_part_whose_text_the_pool_cannot_hold_beside_its_charge_is_left_out_an
 fn the_tree_of_the_solutions_index_is_held_in_the_pool_while_the_solution_is_read_beside_it() {
     // An index of 20,000 rows before the RDrawCraft one: a tree of some 3 MB that is alive while the solution's part is read, and was held by nothing (the part's own tree and
     // its copy were counted). The pool holds it now, and gives it back: the peak has it and the end has not.
-    let data = "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.rdrawcraft:extension\" dc:version=\"1\"><a/></dc:Data></SolutionXML>";
+    let data = "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\" dc:version=\"1\"><a/></dc:Data></SolutionXML>";
     let pad: String = (0..20_000).map(|i| format!("<Solution Name=\"Pad{i}\"/>")).collect();
     let bytes = VsdxBuilder::new()
         .solution("RDrawCraft", data)
@@ -860,7 +860,7 @@ fn the_tree_of_the_solutions_index_is_held_in_the_pool_while_the_solution_is_rea
 fn what_was_charged_for_the_rdrawcraft_part_and_was_not_kept_is_given_back() {
     // The part's tree is charged, and its copy, and then its items; a document that has no items left for the part leaves it out, in words, and the tree and the copy are
     // given back (they stayed charged to the end of the read). The part is the last thing the read keeps, so the items it needs are the last of the total.
-    let data = "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.rdrawcraft:extension\" dc:version=\"1\"><a/><b/></dc:Data></SolutionXML>";
+    let data = "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\" dc:version=\"1\"><a/><b/></dc:Data></SolutionXML>";
     let bytes = VsdxBuilder::new().solution("RDrawCraft", data).page(PageSpec::new(1, "P").shapes(&shape(1, ""))).build();
     let (doc, report) = read_ok(&bytes);
     assert!(doc.rdrawcraft.is_some(), "{:?}", report.rdrawcraft);

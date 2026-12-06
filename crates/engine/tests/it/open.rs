@@ -251,7 +251,7 @@ fn the_reply_counts_the_extension_warning_and_says_what_the_rdrawcraft_part_held
     assert_eq!(result["file"]["rdrawcraft"], json!({ "state": "absent" }));
     // RDrawCraft's own part: loaded, with the version and the number of its elements; a part named so that is not readable says why.
     let data =
-        r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.rdrawcraft:extension" dc:version="3"><dc:Item/><dc:Item/></dc:Data></SolutionXML>"#;
+        r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="3"><dc:Item/><dc:Item/></dc:Data></SolutionXML>"#;
     let with = VsdxBuilder::new().solution("RDrawCraft", data).build();
     let result = run(&mut s, "file.open", json!({ "path": dir.write("b.vsdx", &with) }));
     assert_eq!(result["file"]["rdrawcraft"], json!({ "state": "loaded", "version": "3", "children": 2 }));

@@ -84,6 +84,7 @@ const EMPTY_PARAMS: &[(&str, WithEmptyParams)] = &[
     ("connector.line_jumps", WithEmptyParams::NeedsParams),
     // The connector is named: the empty call is refused in words.
     ("connector.path", WithEmptyParams::NeedsParams),
+    ("diagram.from_text", WithEmptyParams::NeedsParams),
     ("shape.rotate", WithEmptyParams::NeedsParams),
     ("shape.flip", WithEmptyParams::NeedsParams),
     ("shape.order", WithEmptyParams::NeedsParams),
@@ -439,6 +440,7 @@ pub(crate) fn undoable_samples() -> Vec<(&'static str, Value)> {
             ], "label": "Three edits"}),
         ),
         ("shape.drop", json!({"master": "hexagon", "page": 1, "x": 4, "y": 4})),
+        ("diagram.from_text", json!({"text": "flowchart TD\nA --> B"})),
         ("shape.move", json!({"ids": [1], "dx": 1, "dy": 1})),
         ("shape.resize", json!({"id": 1, "x": 1, "y": 1, "width": 3, "height": 2})),
         ("shape.delete", json!({"ids": [2]})),
@@ -810,6 +812,7 @@ fn every_command_has_unique_id_and_doc() {
             "container.select_contents",
             "container.style",
             "container.styles",
+            "diagram.from_text",
             "document.inspect",
             "edit.copy",
             "edit.cut",

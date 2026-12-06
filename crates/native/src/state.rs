@@ -29,7 +29,7 @@ use rdrawcraft_sheetxml::model::{Stamp, URN};
 use crate::error::NativeError;
 use crate::xmlns::{Declarations, attr, is_ours};
 
-const PREFIX: &str = "rdrawcraft";
+const PREFIX: &str = "diacraft";
 
 /// The identifier ledger: for each page `id`, the highest shape `id` ever given to a shape of that page (a `u32`; a page with no mark is not in it).
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

@@ -3430,7 +3430,7 @@ mod tests {
             r#"xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" "#,
             r#"xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" "#,
             r#"xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" "#,
-            r#"xmlns:diacraft="urn:app.rdrawcraft:extension""#
+            r#"xmlns:diacraft="urn:app.diacraft:extension""#
         );
         let package = |second_id: u32| {
             let style = |name: &str, id: u32| {

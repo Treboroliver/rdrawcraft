@@ -22,7 +22,7 @@
 //! The stamp is the item's `fp` attribute (`stamp.rs`): what the file says of the object **as VSDX says it**, at the time the item was written.
 //!
 //! **Bytes** (a macro project, an object, a fill image: anything the document's parts and definitions hold as bytes) are not in the part. Each distinct byte string is a package part of
-//! RDrawCraft's own, `/rdrawcraft/blob<n>.<ext>`, with the media type for its content type, and a relationship of type [`BLOB_REL_TYPE`] from the solution part to it. The document item's
+//! RDrawCraft's own, `/diacraft/blob<n>.<ext>`, with the media type for its content type, and a relationship of type [`BLOB_REL_TYPE`] from the solution part to it. The document item's
 //! `blob` records (the codec's list: number, media type, size, stamp of the bytes) name the part by the **relationship's `Id`** in their `path`.
 //!
 //! **The judge** (`read.rs`; the design's 5.4, tier 3). A read keeps an item only while it is good:
@@ -55,7 +55,7 @@ pub(crate) use self::write::too_large;
 pub(crate) use self::write::{Built, build, data_element, data_version, same};
 
 /// The relationship type from the solution part to a part of RDrawCraft's. A URI, as every relationship type is: RDrawCraft's namespace and `:blob` (`rdrawcraft_doc::RDRAWCRAFT_URN`).
-pub const BLOB_REL_TYPE: &str = "urn:app.rdrawcraft:extension:blob";
+pub const BLOB_REL_TYPE: &str = "urn:app.diacraft:extension:blob";
 
 /// The type that builds made before the id moved to `diacraft.app` wrote (`rdrawcraft_doc::RDRAWCRAFT_URN_LEGACY` and `:blob`; APPID). **A reader reads it as [`BLOB_REL_TYPE`]
 /// ([`is_blob_rel_type`]), and a writer never writes it.**
@@ -67,10 +67,10 @@ pub fn is_blob_rel_type(ty: &str) -> bool {
 }
 
 /// The folder RDrawCraft's parts are named in, with its slash.
-pub(crate) const BLOB_DIR: &str = "/rdrawcraft/";
+pub(crate) const BLOB_DIR: &str = "/diacraft/";
 
 /// The most parts of RDrawCraft's own one file carries: **a relationships part is at most 4 MiB** (the package's cap for a part of its own kind), and a row of the solution part's, to a part named
-/// `/rdrawcraft/blob<n>.<ext>`, is about 130 bytes, so 30,000 rows are 3.9 MB. More is refused at the save, in words (`write.rs`), and a reader that finds more refuses the relationships part as any.
+/// `/diacraft/blob<n>.<ext>`, is about 130 bytes, so 30,000 rows are 3.9 MB. More is refused at the save, in words (`write.rs`), and a reader that finds more refuses the relationships part as any.
 pub(crate) const MAX_CARRIED_PARTS: usize = 30_000;
 
 /// Whether a part, by the name the package gives it (absolute, with its slash), may be one of RDrawCraft's own: **under `/rdrawcraft/`** (compared ASCII case-insensitively), not a folder and not a
@@ -78,7 +78,14 @@ pub(crate) const MAX_CARRIED_PARTS: usize = 30_000;
 /// reader never reads such a part as bytes the data names, and **a save never takes it out** (it is another part's, and is kept as the file has it).
 pub(crate) fn is_blob_target(name: &str) -> bool {
     let folded = name.to_ascii_lowercase();
-    folded.starts_with(BLOB_DIR) && folded.len() > BLOB_DIR.len() && !folded.ends_with('/') && !rdrawcraft_opc::name::is_rels_part(&folded)
+    let prefix_len = if folded.starts_with(BLOB_DIR) {
+        BLOB_DIR.len()
+    } else if folded.starts_with("/rdrawcraft/") {
+        "/rdrawcraft/".len()
+    } else {
+        return false;
+    };
+    folded.len() > prefix_len && !folded.ends_with('/') && !rdrawcraft_opc::name::is_rels_part(&folded)
 }
 
 /// What a save wrote as real VSDX, and the carrier therefore leaves out (`write/objects.rs`): **the parts of the other format that went natively** as embeddings (their bytes are the
@@ -175,7 +182,7 @@ const MAX_ENTRY_NAME_BYTES: usize = rdrawcraft_container::limits::MAX_PART_NAME_
 /// The entries an `.odg` package makes itself and a model never holds as parts, which a carried part may not take the name of (compared ASCII case-insensitively), and the folder of
 /// RDrawCraft's own entries there.
 const ODF_RESERVED: [&str; 4] = ["mimetype", "content.xml", "styles.xml", "meta-inf/manifest.xml"];
-const ODF_OWN_FOLDER: &str = "rdrawcraft/";
+const ODF_OWN_FOLDER: &str = "diacraft/";
 
 /// The entries an `.odg` package makes itself from the model's fields **or takes whole from a part of the model of that name** (the `.odg` reader holds a `meta.xml` that is not
 /// of the shape the fields hold, and a `settings.xml` past the cap of a small part, as parts of bytes, and the `.odg` model writer writes such a part in the place of the one it would make).
@@ -208,6 +215,7 @@ pub(crate) fn odf_entry_name_ok(name: &str) -> bool {
     !(ODF_RESERVED.contains(&folded.as_str())
         || ODF_STAND_INS.contains(&folded.as_str())
         || folded.starts_with(ODF_OWN_FOLDER)
+        || folded == "diacraft"
         || folded == "rdrawcraft")
 }
 
@@ -350,8 +358,8 @@ mod tests {
             "mimetype",
             "Content.XML",
             "META-INF/manifest.xml",
-            "rdrawcraft/x",
-            "RDrawCraft/",
+            "diacraft/x",
+            "DiaCraft/",
             "RDRAWCRAFT",
             // The two parts a package takes from the model are names only as the package spells them.
             "Meta.xml",
@@ -417,18 +425,18 @@ mod tests {
 
     #[test]
     fn only_a_part_under_the_folder_of_rdrawcraft_is_one_of_its_own() {
-        for name in ["/rdrawcraft/blob1.bin", "/RDrawCraft/Blob2.XML", "/rdrawcraft/sub/x.png"] {
+        for name in ["/diacraft/blob1.bin", "/DiaCraft/Blob2.XML", "/diacraft/sub/x.png"] {
             assert!(is_blob_target(name), "{name}");
         }
         for name in [
             "/visio/pages/page1.xml",
             "/visio/document.xml",
-            "/rdrawcraft/",
-            "/rdrawcraft",
-            "/rdrawcraft/_rels/blob1.bin.rels",
-            "/rdrawcraftx/blob1.bin",
-            "rdrawcraft/blob1.bin",
-            "/x/rdrawcraft/blob1.bin",
+            "/diacraft/",
+            "/diacraft",
+            "/diacraft/_rels/blob1.bin.rels",
+            "/diacraftx/blob1.bin",
+            "diacraft/blob1.bin",
+            "/x/diacraft/blob1.bin",
             "",
         ] {
             assert!(!is_blob_target(name), "{name}");

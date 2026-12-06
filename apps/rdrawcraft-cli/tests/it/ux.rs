@@ -413,7 +413,7 @@ fn zsh_and_the_other_scripts_hold_the_file_types_too() {
     // zsh is read for what it must hold, as no test here can ask it to complete: where a drawing is read its action lists the types (`_files -g PATTERN`, in which the case of a
     // letter is any), and where a picture is written the pictures.
     let zsh = script("zsh");
-    assert!(zsh.contains("'*::file -- the drawing to read:_files -g \"*.([dD][iI][aA][cC][rR][aA][fF][tT]|"), "{zsh}");
+    assert!(zsh.contains("'*::file -- the drawing to read:_files -g \"*.([rR][dD][rR][aA][wW][cC][rR][aA][fF][tT]|"), "{zsh}");
     assert!(zsh.contains("[vV][sS][dD][xX]") && zsh.contains("[oO][dD][gG]"), "{zsh}");
     assert!(zsh.contains("'--out=[where to write (replaced if it is there; never the drawing itself)]:PATH:_files -g \"*.([pP][nN][gG]|[sS][vV][gG]|[pP][dD][fF])\"'"), "{zsh}");
     // Where any file will do (the steps of `run`) it is `_files` alone.

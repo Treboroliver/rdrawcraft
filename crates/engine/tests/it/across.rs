@@ -427,7 +427,7 @@ fn a_vba_project_to_a_macro_free_vsdx_type_is_refused_without_drop_macros_and_ri
         rdrawcraft_odg::package::Package::read(&dir.read("d.odg"), &rdrawcraft_odg::Limits::default())
             .unwrap()
             .entries()
-            .any(|e| e.name.starts_with("RDrawCraft/"))
+            .any(|e| e.name.starts_with("DiaCraft/"))
     );
     let mut again = open_file(&dir, "e.vsdm", &vsdm_with_vba());
     let left_out = run(&mut again, "file.save_as", json!({ "path": dir.path("f.odg"), "drop_macros": true }));

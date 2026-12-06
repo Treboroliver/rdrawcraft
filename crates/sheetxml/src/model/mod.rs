@@ -8,7 +8,7 @@
 //! numbers it and stores it once, and the element names the [`BlobId`] (the design's 1.5).
 //!
 //! **The vocabulary** is [`vocab`]: one table of every element and attribute, with the default the decoder assumes when it is absent. Elements are
-//! in `urn:app.rdrawcraft:extension` under the prefix `rdrawcraft`; a reader matches the namespace and never the prefix.
+//! in `urn:app.diacraft:extension` under the prefix `rdrawcraft`; a reader matches the namespace and never the prefix.
 //!
 //! **Exact.** What the codec reads back is what it was given, by value. The rules that make it so:
 //!

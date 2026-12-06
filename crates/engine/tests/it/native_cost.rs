@@ -277,7 +277,7 @@ fn a_ledger_of_a_hundred_thousand_rows_seeds_only_the_pages_the_drawing_has() {
     run(&mut s, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
     let rows: String = (2..100_002u32).map(|p| format!("<diacraft:ledger page=\"{p}\" mark=\"{p}\"/>")).collect();
     let state = format!(
-        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n<diacraft:state xmlns:diacraft=\"urn:app.rdrawcraft:extension\"><diacraft:ledger page=\"1\" mark=\"3\"/>{rows}</diacraft:state>"
+        "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n<diacraft:state xmlns:diacraft=\"urn:app.diacraft:extension\"><diacraft:ledger page=\"1\" mark=\"3\"/>{rows}</diacraft:state>"
     );
     let bytes = dir.read("a.rdrawcraft");
     let mut archive = Archive::read(&bytes, &rdrawcraft_container::Limits::default()).unwrap();

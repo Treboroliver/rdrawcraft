@@ -30,7 +30,7 @@ const SHAPES: &str = "<diacraft:shape id=\"1\"><diacraft:sheet><diacraft:Cell N=
 
 #[test]
 fn the_current_namespace_is_the_domain_s_and_the_earlier_one_is_the_one_before_it() {
-    assert_eq!(URN, "urn:app.rdrawcraft:extension");
+    assert_eq!(URN, "urn:app.diacraft:extension");
     assert_ne!(URN, OLD);
 }
 

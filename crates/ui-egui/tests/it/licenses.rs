@@ -55,7 +55,7 @@ fn the_words_over_the_list_name_the_file_of_the_build() {
 /// tests of that are in `assets.rs`; this holds the file itself.
 #[test]
 fn the_web_builds_list_is_the_web_file_of_the_repository_and_not_the_desktops() {
-    let web = std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../THIRD-PARTY-LICENSES-WEB.txt")).unwrap();
+    let web = std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../THIRD-PARTY-LICENSES-WEB.txt")).unwrap().replace("\r\n", "\n");
     assert!(web.starts_with("RDrawCraft: third-party licences (the web build)\n"), "{}", &web[..60]);
     assert!(web.contains("rdrawcraft-web") && web.contains("wasm-bindgen"), "the web build's crates are named");
     assert!(!web.contains("libmimalloc-sys 0") && !web.contains("rdrawcraft-cli"), "no program of the downloads, no C allocator");

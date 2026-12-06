@@ -231,7 +231,7 @@ fn the_types_convert_writes_are_the_types_its_out_completes() {
 
 /// The options in the help text of the app's parser (`apps/rdrawcraft/src/args.rs`): the first word of each row, `--` aside.
 fn app_usage_options() -> BTreeSet<String> {
-    let source = include_str!("../../../rdrawcraft/src/args.rs");
+    let source = include_str!("../../../rdrawcraft/src/args.rs").replace("\r\n", "\n");
     let start = source.find("pub const USAGE: &str = \"\\").expect("the app's usage text");
     let usage = &source[start..start + source[start..].find("\";\n").expect("its end")];
     usage

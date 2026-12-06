@@ -3,7 +3,7 @@
 //! **Frozen from the switch**: after it the names and defaults here do not change; later work may only add names that are
 //! optional. The public spec, `docs/rdrawcraft-format.md`, copies [`ELEMENTS`], and tests that the two agree.
 //!
-//! **How to read it.** Every element is in `urn:app.rdrawcraft:extension`; the names below are local names. An attribute with a
+//! **How to read it.** Every element is in `urn:app.diacraft:extension`; the names below are local names. An attribute with a
 //! `default` is not written when the field holds it and is read as it when absent; one with none is optional, and absent means the field is
 //! `None`; one that is **required** (`AttrDef::required`) has no default, is always written, and an element without it is refused (the table
 //! said otherwise of twelve of them, and a test now holds the decoder to it for every attribute). These hold for every text attribute `x`:

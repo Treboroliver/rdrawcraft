@@ -44,7 +44,7 @@ use crate::read::Reader;
 use crate::write::WriteError;
 
 /// The folder of RDrawCraft's entries, with its slash.
-pub(crate) const FOLDER: &str = "RDrawCraft/";
+pub(crate) const FOLDER: &str = "DiaCraft/";
 
 /// The media type the manifest's row of the folder `RDrawCraft/` has: **it must not be empty**, or a program that edits the drawing drops every entry of the folder when it saves it
 /// It is RDrawCraft's own, never an OpenDocument media type.

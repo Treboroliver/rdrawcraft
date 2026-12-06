@@ -25,7 +25,7 @@ pub const NS: &str = concat!(
     r#"xmlns:dr3d="urn:oasis:names:tc:opendocument:xmlns:dr3d:1.0" "#,
     r#"xmlns:presentation="urn:oasis:names:tc:opendocument:xmlns:presentation:1.0" "#,
     r#"xmlns:script="urn:oasis:names:tc:opendocument:xmlns:script:1.0" "#,
-    r#"xmlns:diacraft="urn:app.rdrawcraft:extension""#
+    r#"xmlns:diacraft="urn:app.diacraft:extension""#
 );
 
 /// LibreOffice's five layers, by name, then any the test adds.

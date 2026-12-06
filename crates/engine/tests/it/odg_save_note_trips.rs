@@ -475,17 +475,17 @@ fn the_manifest_lists_rdrawcraft_s_folder_when_only_the_document_file_rides() {
     let written = dir.read("b.odg");
     let package = rdrawcraft_odg::Package::read(&written, &rdrawcraft_odg::Limits::default()).unwrap();
     assert!(package.part("DiaCraft/document.xml").is_some(), "the document file rides");
-    assert!(package.parts().all(|p| !p.starts_with("RDrawCraft/blob")), "and no part does: the case of the measure");
+    assert!(package.parts().all(|p| !p.starts_with("DiaCraft/blob")), "and no part does: the case of the measure");
     let folder = package
         .manifest()
-        .entry("RDrawCraft/")
+        .entry("DiaCraft/")
         .unwrap_or_else(|| panic!("a row for the folder: {}", crate::odg_build::part_of(&written, "META-INF/manifest.xml")));
     assert_eq!(folder.media_type.as_deref(), Some("application/vnd.diacraft.parts"));
     // A second save of the file, with no edit, writes the same manifest (no row twice).
     let mut s = opened(&dir.path("b.odg"));
     s.execute("file.save_as", &json!({ "path": dir.path("c.odg") })).unwrap();
     let again = crate::odg_build::part_of(&dir.read("c.odg"), "META-INF/manifest.xml");
-    assert_eq!(again.matches("manifest:full-path=\"RDrawCraft/\"").count(), 1, "{again}");
+    assert_eq!(again.matches("manifest:full-path=\"DiaCraft/\"").count(), 1, "{again}");
 }
 
 // ------------------------------------------------------------------------------------------------------------------ item 1: what `carried` names comes back

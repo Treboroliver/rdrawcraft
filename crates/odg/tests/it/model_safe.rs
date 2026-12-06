@@ -143,7 +143,7 @@ pub(crate) fn visit(bytes: &[u8]) -> rdrawcraft_odg::Written {
 
 /// The foreign namespaces whose markup is taken out before a part is held to the schema (a document must be valid once foreign markup is taken out): RDrawCraft's, and
 /// the extension of a drawing program that the vectors write as such files hold it (`loext`).
-const FOREIGN_NS: [&str; 2] = ["urn:app.rdrawcraft:extension", "urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0"];
+const FOREIGN_NS: [&str; 2] = ["urn:app.diacraft:extension", "urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0"];
 
 /// `el` with the foreign elements, attributes and declarations taken out, at any depth.
 fn strip(el: &mut rdrawcraft_container::xml::El, bound: &[String]) {

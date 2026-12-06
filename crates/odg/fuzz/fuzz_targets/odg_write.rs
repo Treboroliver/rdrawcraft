@@ -217,9 +217,9 @@ fn flat(body: &[u8], flags: Flags, kind: Kind) -> Option<Vec<u8>> {
             r##"<style:style style:name="P1" style:family="paragraph"><style:paragraph-properties fo:text-align="center"/></style:style>"##,
             r##"<style:style style:name="T1" style:family="text"><style:text-properties fo:font-weight="bold"/></style:style>"##,
             r##"<style:style style:name="P2" style:family="paragraph"><style:paragraph-properties fo:text-align="center" text:enable-numbering="false" text:number-lines="true" draw:fill-color="#00ff00"/></style:style>"##,
-            r##"<style:style style:name="P3" style:family="paragraph"><style:paragraph-properties fo:text-align="right" xmlns:diacraft="urn:app.rdrawcraft:extension" diacraft:older-enable-numbering="true"/></style:style>"##,
+            r##"<style:style style:name="P3" style:family="paragraph"><style:paragraph-properties fo:text-align="right" xmlns:diacraft="urn:app.diacraft:extension" diacraft:older-enable-numbering="true"/></style:style>"##,
             r##"<style:style style:name="T2" style:family="text"><style:text-properties fo:font-weight="bold" text:display="none" text:enable-numbering="true" draw:fill-color="#00ff00"/></style:style>"##,
-            r##"<style:style style:name="T3" style:family="text"><style:text-properties fo:font-weight="250" fo:font-style="slanted" xmlns:diacraft="urn:app.rdrawcraft:extension" diacraft:older-font-weight="300"/></style:style>"##,
+            r##"<style:style style:name="T3" style:family="text"><style:text-properties fo:font-weight="250" fo:font-style="slanted" xmlns:diacraft="urn:app.diacraft:extension" diacraft:older-font-weight="300"/></style:style>"##,
             r##"<style:style style:name="P4" style:family="paragraph"><style:paragraph-properties text:enable-numbering="false" fo:text-align="left"/></style:style>"##
         )
     };
@@ -255,8 +255,8 @@ const SHEETS: &str = concat!(
     r#"<style:style style:name="Pictured" style:family="graphic"><style:graphic-properties draw:fill="bitmap" draw:fill-image-name="Img1" style:repeat="stretch"/></style:style>"#,
     // A style sheet whose weight no list of ODF 1.4 has (written as the nearest, the weight carried), one carried already, and one whose carrier is outdated.
     r#"<style:style style:name="Light" style:family="graphic"><style:text-properties fo:font-weight="250" style:font-weight-complex="650" fo:font-style="slanted"/></style:style>"#,
-    r#"<style:style style:name="Carried" style:family="graphic"><style:text-properties fo:font-weight="200" xmlns:diacraft="urn:app.rdrawcraft:extension" diacraft:older-font-weight="250"/></style:style>"#,
-    r#"<style:style style:name="Stale" style:family="graphic"><style:text-properties fo:font-weight="bold" xmlns:diacraft="urn:app.rdrawcraft:extension" diacraft:older-font-weight="250"/></style:style>"#
+    r#"<style:style style:name="Carried" style:family="graphic"><style:text-properties fo:font-weight="200" xmlns:diacraft="urn:app.diacraft:extension" diacraft:older-font-weight="250"/></style:style>"#,
+    r#"<style:style style:name="Stale" style:family="graphic"><style:text-properties fo:font-weight="bold" xmlns:diacraft="urn:app.diacraft:extension" diacraft:older-font-weight="250"/></style:style>"#
 );
 
 /// A PNG's signature and a little more: a picture the reader holds the bytes of.
@@ -290,13 +290,13 @@ fn package(body: &[u8], flags: Flags, kind: Kind) -> Option<Vec<u8>> {
             // GATE.b94e.F1: an attribute of an earlier ODF version on a paragraph's properties (`text:enable-numbering`, which 1.2 and 1.4 have no place for: the model writer carries it in an attribute of
             // RDrawCraft's), the carrier itself, and attributes of the standard's namespaces that a properties element may and may not take (`text:number-lines`, `text:display`, `draw:fill-color`).
             r##"<style:style style:name="P2" style:family="paragraph"><style:paragraph-properties fo:text-align="center" text:enable-numbering="false" text:number-lines="true" draw:fill-color="#00ff00"/></style:style>"##,
-            r##"<style:style style:name="P3" style:family="paragraph"><style:paragraph-properties fo:text-align="right" xmlns:diacraft="urn:app.rdrawcraft:extension" diacraft:older-enable-numbering="true"/></style:style>"##,
+            r##"<style:style style:name="P3" style:family="paragraph"><style:paragraph-properties fo:text-align="right" xmlns:diacraft="urn:app.diacraft:extension" diacraft:older-enable-numbering="true"/></style:style>"##,
             r##"<style:style style:name="T2" style:family="text"><style:text-properties fo:font-weight="bold" text:display="none" text:enable-numbering="true" draw:fill-color="#00ff00"/></style:style>"##,
             // Styles that nothing names, written whole, with the forms of an earlier version ODF 1.4 has no place for: a weight and a slant no list has, with a carrier of RDrawCraft's
             // that is outdated, the paragraph properties with `text:enable-numbering` and the carrier of it in its place, and a weight carried as the writer carries it.
-            r##"<style:style style:name="T3" style:family="text"><style:text-properties fo:font-weight="250" fo:font-style="slanted" xmlns:diacraft="urn:app.rdrawcraft:extension" diacraft:older-font-weight="300"/></style:style>"##,
-            r##"<style:style style:name="P4" style:family="paragraph"><style:paragraph-properties text:enable-numbering="false" fo:text-align="left"/><style:text-properties fo:font-weight="200" xmlns:diacraft="urn:app.rdrawcraft:extension" diacraft:older-font-weight="250"/></style:style>"##,
-            r##"<style:style style:name="P5" style:family="paragraph"><style:paragraph-properties xmlns:diacraft="urn:app.rdrawcraft:extension" diacraft:older-enable-numbering="true" fo:text-align="right"/></style:style>"##,
+            r##"<style:style style:name="T3" style:family="text"><style:text-properties fo:font-weight="250" fo:font-style="slanted" xmlns:diacraft="urn:app.diacraft:extension" diacraft:older-font-weight="300"/></style:style>"##,
+            r##"<style:style style:name="P4" style:family="paragraph"><style:paragraph-properties text:enable-numbering="false" fo:text-align="left"/><style:text-properties fo:font-weight="200" xmlns:diacraft="urn:app.diacraft:extension" diacraft:older-font-weight="250"/></style:style>"##,
+            r##"<style:style style:name="P5" style:family="paragraph"><style:paragraph-properties xmlns:diacraft="urn:app.diacraft:extension" diacraft:older-enable-numbering="true" fo:text-align="right"/></style:style>"##,
             // An automatic style that nothing names, one with no name, the second of a name, and one of attributes no field reads.
             r##"<style:style style:name="gr5" style:family="graphic"><style:graphic-properties draw:fill="solid" draw:fill-color="#00ff00"/></style:style>"##,
             r##"<style:style style:family="graphic"><style:graphic-properties draw:fill="solid"/></style:style>"##,

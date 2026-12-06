@@ -743,7 +743,7 @@ fn the_line_has_one_shape_whatever_ended_the_trip() {
     let bad = dir.write("bad.vsdx", b"nope");
     let output = dir.path("out.vsdx");
     let keys = |value: &Value| -> Vec<String> { value.as_object().unwrap().keys().cloned().collect() };
-    let top = ["content", "rdrawcraft", "edit", "format", "input", "model", "opened", "output", "refusal", "variant", "via"];
+    let top = ["content", "edit", "format", "input", "model", "opened", "output", "rdrawcraft", "refusal", "variant", "via"];
     let mut refusals = 0;
     for (input, extra) in [(&bad, &[][..]), (&empty, &["--edit", "move"]), (&good, &[]), (&good, &["--edit", "add"]), (&good, &["--move", "1,1"])] {
         let (report, out) = visit(input, &output, extra);

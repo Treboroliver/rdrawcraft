@@ -94,7 +94,7 @@ fn a_held_part_has_the_role_its_relationship_gives_it_else_the_one_its_content_t
 
 // ------------------------------------------------------------------------------------------------- RDrawCraft's solution: rebuilt or held
 
-const DATA: &str = r#"<dc:Data xmlns:dc="urn:app.rdrawcraft:extension" dc:version="1"><dc:snap alignment_box="1"/></dc:Data>"#;
+const DATA: &str = r#"<dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"><dc:snap alignment_box="1"/></dc:Data>"#;
 
 struct Case {
     name: &'static str,

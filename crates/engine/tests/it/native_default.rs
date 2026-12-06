@@ -326,7 +326,7 @@ fn save_as_rdrawcraft_of_an_odg_opened_drawing_is_saved_and_reopens_the_same() {
     assert_eq!(status(&mut t)["format"], "rdrawcraft");
     assert!(s.document() == t.document(), "the model read back is the model of the `.odg` drawing");
     // The `.odg` file is as it was, and the drawing goes on in its new file.
-    assert_eq!(dir.files(), ["a.rdrawcraft", "a.odg"]);
+    assert_eq!(dir.files(), ["a.odg", "a.rdrawcraft"]);
     run(&mut t, "page.add", json!({"name": "Again"}));
     assert_eq!(run(&mut t, "file.save", json!({}))["variant"], "rdrawcraft");
 }

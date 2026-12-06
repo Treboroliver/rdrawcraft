@@ -49,12 +49,7 @@ impl RdrawcraftApp {
             };
             let settings = self.page_settings_now(page).unwrap_or_default();
             let rulers = if self.ui.show_rulers { grid::RULER_THICKNESS } else { 0.0 };
-            let bar_h = if bounds.height() >= color_bar::COLOR_BAR_HEIGHT + 32.0 && bounds.width() >= 120.0 {
-                color_bar::COLOR_BAR_HEIGHT
-            } else {
-                0.0
-            };
-            let area = Rect::from_min_max(bounds.min + vec2(rulers, rulers), bounds.max - vec2(0.0, bar_h));
+            let area = Rect::from_min_max(bounds.min + vec2(rulers, rulers), bounds.max);
             let area =
                 if area.width() < MIN_AREA || area.height() < MIN_AREA { Rect::from_min_size(area.min, vec2(MIN_AREA, MIN_AREA)) } else { area };
             self.ui.canvas_rect = Some(area);

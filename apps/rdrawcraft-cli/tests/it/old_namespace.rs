@@ -12,7 +12,7 @@ use serde_json::Value;
 
 use crate::{TempDir, cli, json_lines, s, text};
 
-const CURRENT: &str = "urn:app.rdrawcraft:extension";
+const CURRENT: &str = "urn:app.diacraft:extension";
 
 /// The file `name` with the old namespace put in the current form in every part that holds it, written by the container's writer.
 fn current(name: &str) -> Vec<u8> {

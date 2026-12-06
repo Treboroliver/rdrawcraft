@@ -149,13 +149,13 @@ const OLD: &str = "urn:io.github.one_bit.diacraft:extension";
 
 #[test]
 fn the_namespace_is_the_domain_s_and_the_earlier_one_is_read_as_the_same() {
-    assert_eq!(RDRAWCRAFT_URN, "urn:app.rdrawcraft:extension");
+    assert_eq!(RDRAWCRAFT_URN, "urn:app.diacraft:extension");
     assert_eq!(rdrawcraft_doc::RDRAWCRAFT_URN_LEGACY, OLD);
     assert!(rdrawcraft_doc::is_rdrawcraft_urn(RDRAWCRAFT_URN) && rdrawcraft_doc::is_rdrawcraft_urn(OLD));
     for other in [
         "",
-        "urn:app.rdrawcraft:extension:blob",
-        "urn:app.rdrawcraft:extension ",
+        "urn:app.diacraft:extension:blob",
+        "urn:app.diacraft:extension ",
         "URN:APP.RDRAWCRAFT:EXTENSION",
         "urn:io.github.one_bit.diacraft:extension:blob",
         "urn:app.rdrawcraft",

@@ -35,8 +35,8 @@ pub fn bytes_of_rdrawcraft_parts(package: &Package) -> HashSet<Vec<u8>> {
         .parts()
         .filter(|name| {
             let folded = name.to_ascii_lowercase();
-            folded.starts_with("/rdrawcraft/")
-                && folded.len() > "/rdrawcraft/".len()
+            folded.starts_with("/diacraft/")
+                && folded.len() > "/diacraft/".len()
                 && !folded.ends_with('/')
                 && !rdrawcraft_opc::name::is_rels_part(&folded)
         })
@@ -316,7 +316,7 @@ pub fn is_drawing_part(name: &str) -> bool {
 pub fn kept_what_is_not_rdrawcraft_s(before: &[u8], after: &[u8], ours: bool) {
     let (Some(before), Some(after)) = (parts_of(before), parts_of(after)) else { panic!("a package that read does not open again") };
     for (name, bytes) in &before {
-        let mine = name.starts_with("/rdrawcraft/")
+        let mine = name.starts_with("/diacraft/")
             || name.starts_with("/docprops/")
             || rdrawcraft_opc::name::is_rels_part(name)
             || name.contains("/solutions/")

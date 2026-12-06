@@ -807,7 +807,7 @@ fn the_counts_of_small_flat_comparisons_are_pinned() {
 /// XML Namespaces 1.0 (a part that does is bytes): a step for it and for each of its attributes, on each side.)
 ///
 /// **APPID moved the byte counts** (the steps and the items did not): the documents of these rows name RDrawCraft's namespace, which is 14 bytes shorter than the one before
-/// (`urn:app.rdrawcraft:extension` for `urn:io.github.one_bit.diacraft:extension`), once in each flat file and in the parts of each package, so that a count fell by 14 for each
+/// (`urn:app.diacraft:extension` for `urn:io.github.one_bit.diacraft:extension`), once in each flat file and in the parts of each package, so that a count fell by 14 for each
 /// time the namespace stands in what it reads (14, 14, 42, 56, 14, 42 and 14: once, three times and four times).
 const PINNED: [(u64, u64, u64); 7] =
     [(932, 10504, 301), (1042, 14042, 327), (219, 8841, 148), (134, 7131, 112), (948, 10550, 307), (243, 9540, 160), (1041, 11267, 322)];

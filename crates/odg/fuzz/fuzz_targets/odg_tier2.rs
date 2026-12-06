@@ -20,7 +20,7 @@ use libfuzzer_sys::fuzz_target;
 /// The package with the namespace of RDrawCraft's own markup spelled as builds made before the id moved to `diacraft.app` spelled it (APPID), in every part that holds it. The readers read
 /// both spellings as one, so that every law of this target holds of the one as of the other. `None` for bytes that are no package.
 fn spelled_as_before(bytes: &[u8]) -> Option<Vec<u8>> {
-    const CURRENT: &str = "urn:app.rdrawcraft:extension";
+    const CURRENT: &str = "urn:app.diacraft:extension";
     const BEFORE: &str = "urn:io.github.one_bit.diacraft:extension";
     let mut archive = Archive::read(bytes, &rdrawcraft_container::Limits::default()).ok()?;
     let names: Vec<String> = archive.entries().iter().map(|e| e.name.clone()).collect();
@@ -46,7 +46,7 @@ const NS: &str = concat!(
     r#"xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" "#,
     r#"xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0" "#,
     r#"xmlns:svg="urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0" xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" "#,
-    r#"xmlns:diacraft="urn:app.rdrawcraft:extension""#
+    r#"xmlns:diacraft="urn:app.diacraft:extension""#
 );
 const STYLES: &str = concat!(
     r#"<office:document-styles "#,
@@ -140,7 +140,7 @@ fn escape(value: &str) -> String {
 }
 
 /// A root with masters that hold what the fuzzer puts, and an element of its own.
-const FILE_HEAD: &str = "<diacraft:document xmlns:diacraft=\"urn:app.rdrawcraft:extension\" version=\"2\">";
+const FILE_HEAD: &str = "<diacraft:document xmlns:diacraft=\"urn:app.diacraft:extension\" version=\"2\">";
 
 /// What an unedited save of `bytes` is, by the account of its copy: **the file byte for byte when the account is exact**, and
 /// otherwise the copy of it, which is the same entries under headers and a directory the rows give, is not the file, is itself exact, and holds every entry
@@ -258,8 +258,8 @@ fuzz_target!(|data: &[u8]| {
             // A text item to stamp, and a fragment of each carried kind the fuzzer may replace; the other attributes are honest.
             let honest = concat!(
                 "diacraft:version=\"1\" diacraft:id=\"7\" diacraft:text=\"&lt;Text&gt;&lt;cp IX=&quot;0&quot;/&gt;hi&lt;/Text&gt;\" ",
-                "diacraft:vsdx=\"&lt;diacraft:shape xmlns:diacraft=&quot;urn:app.rdrawcraft:extension&quot; id=&quot;7&quot; type=&quot;Shape&quot;&gt;&lt;diacraft:attr name=&quot;A&quot; value=&quot;b&quot;/&gt;&lt;/diacraft:shape&gt;\" ",
-                "diacraft:foreign=\"&lt;diacraft:shape xmlns:diacraft=&quot;urn:app.rdrawcraft:extension&quot;&gt;&lt;diacraft:foreign rel-id=&quot;rId2&quot;&gt;&lt;diacraft:attr name=&quot;ForeignType&quot; value=&quot;Object&quot;/&gt;&lt;/diacraft:foreign&gt;&lt;/diacraft:shape&gt;\""
+                "diacraft:vsdx=\"&lt;diacraft:shape xmlns:diacraft=&quot;urn:app.diacraft:extension&quot; id=&quot;7&quot; type=&quot;Shape&quot;&gt;&lt;diacraft:attr name=&quot;A&quot; value=&quot;b&quot;/&gt;&lt;/diacraft:shape&gt;\" ",
+                "diacraft:foreign=\"&lt;diacraft:shape xmlns:diacraft=&quot;urn:app.diacraft:extension&quot;&gt;&lt;diacraft:foreign rel-id=&quot;rId2&quot;&gt;&lt;diacraft:attr name=&quot;ForeignType&quot; value=&quot;Object&quot;/&gt;&lt;/diacraft:foreign&gt;&lt;/diacraft:shape&gt;\""
             );
             let attrs = if key == "vsdx" || key == "foreign" {
                 format!("diacraft:version=\"1\" diacraft:id=\"7\" rdrawcraft:{key}=\"{}\"", escape(&String::from_utf8_lossy(value)))
@@ -273,7 +273,7 @@ fuzz_target!(|data: &[u8]| {
         }
         Some((5, rest)) => {
             let file = format!(
-                "{FILE_HEAD}<diacraft:vsdx of=\"parts\"><diacraft:document xmlns:diacraft=\"urn:app.rdrawcraft:extension\">{}</diacraft:document></diacraft:vsdx></diacraft:document>",
+                "{FILE_HEAD}<diacraft:vsdx of=\"parts\"><diacraft:document xmlns:diacraft=\"urn:app.diacraft:extension\">{}</diacraft:document></diacraft:vsdx></diacraft:document>",
                 String::from_utf8_lossy(rest)
             );
             let blobs: [(&str, &[u8]); 3] =
