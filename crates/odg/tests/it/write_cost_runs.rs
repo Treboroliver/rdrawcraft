@@ -344,9 +344,10 @@ fn runs_edited(n: usize) -> WriteWork {
     let section = sheet.sections.iter_mut().find(|s| s.name.as_str() == "Character").expect("the runs have rows");
     let section = Arc::make_mut(section);
     let row = section.rows.iter_mut().find(|r| r.ix == Some(1)).expect("row 1");
-    Arc::make_mut(row)
-        .cells
-        .insert(rdrawcraft_doc::CellName::new("Size"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_number(20.0 / 72.0).expect("a number")));
+    Arc::make_mut(row).cells.insert(
+        rdrawcraft_doc::CellName::new("Size"),
+        rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_number(20.0 / 72.0).expect("a number")),
+    );
     counted(&o)
 }
 

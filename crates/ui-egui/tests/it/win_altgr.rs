@@ -16,9 +16,9 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use rdrawcraft_testkit::build::ShapeBuilder;
 use egui::os::OperatingSystem;
 use egui::{Event, Key, Modifiers};
+use rdrawcraft_testkit::build::ShapeBuilder;
 use serde_json::{Value, json};
 
 use crate::editing::{edit_window, edit_window_with, key, shape_ids, three_shapes, type_text};

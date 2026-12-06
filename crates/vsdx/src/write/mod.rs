@@ -65,7 +65,6 @@
 
 mod build;
 mod comments;
-mod rdrawcraft;
 mod held;
 mod model;
 mod objects;
@@ -74,6 +73,7 @@ mod par;
 mod parts;
 mod patch;
 mod props;
+mod rdrawcraft;
 mod root;
 mod settings;
 mod skeleton;

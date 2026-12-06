@@ -404,7 +404,8 @@ mod tests {
         use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
         let mut shape = ShapeBuilder::new(1);
         for i in 0..n {
-            shape = shape.set(CellAddr::in_row("User", None, RowKey::name(&format!("R{i}")), "Value"), rdrawcraft_doc::Cell::with_formula("2+3", None));
+            shape =
+                shape.set(CellAddr::in_row("User", None, RowKey::name(&format!("R{i}")), "Value"), rdrawcraft_doc::Cell::with_formula("2+3", None));
         }
         let doc = DocBuilder::new().page(1, PageBuilder::new().shape(shape)).build();
         (doc, SheetRef::Shape(rdrawcraft_doc::ShapeRef::top(rdrawcraft_doc::Owner::Page(1), 0)))

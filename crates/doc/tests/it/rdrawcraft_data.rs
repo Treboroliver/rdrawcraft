@@ -4,10 +4,14 @@
 
 use std::sync::Arc;
 
-use rdrawcraft_doc::{RDRAWCRAFT_URN, RDRAWCRAFT_VERSION, Document, RawAttrs, RawElement, RawNode};
+use rdrawcraft_doc::{Document, RDRAWCRAFT_URN, RDRAWCRAFT_VERSION, RawAttrs, RawElement, RawNode};
 
 fn data(version: &str, children: Vec<RawNode>) -> Arc<RawElement> {
-    Arc::new(RawElement { name: Arc::from("dc:Data"), attrs: RawAttrs::from_pairs([("xmlns:dc", RDRAWCRAFT_URN), ("dc:version", version)]), children })
+    Arc::new(RawElement {
+        name: Arc::from("dc:Data"),
+        attrs: RawAttrs::from_pairs([("xmlns:dc", RDRAWCRAFT_URN), ("dc:version", version)]),
+        children,
+    })
 }
 
 fn child(name: &str, attrs: &[(&str, &str)]) -> RawNode {
@@ -54,7 +58,8 @@ fn a_child_set_makes_the_data_element_in_the_urn_with_the_version() {
 #[test]
 fn a_child_is_replaced_where_it_is_and_the_others_are_not_touched() {
     let mut doc = Document::new_blank();
-    doc.rdrawcraft = Some(data("1", vec![child("dc:other", &[("a", "1")]), child("dc:snap", &[("old", "1")]), RawNode::Comment(Arc::from(" kept "))]));
+    doc.rdrawcraft =
+        Some(data("1", vec![child("dc:other", &[("a", "1")]), child("dc:snap", &[("old", "1")]), RawNode::Comment(Arc::from(" kept "))]));
     assert!(doc.set_rdrawcraft_child("snap", Some(&[("new", "2")])));
     assert_eq!(names(&doc), ["dc:other", "dc:snap"]);
     assert_eq!(doc.rdrawcraft_child("snap").unwrap().attrs.get("new"), Some("2"));
@@ -246,9 +251,11 @@ fn a_prefix_the_element_takes_from_a_declaration_of_the_earlier_namespace_outsid
 #[test]
 fn an_element_that_declares_the_prefix_itself_or_stands_in_the_current_namespace_is_not_changed() {
     let own = element("dc:Data", &[("xmlns:dc", "urn:other"), ("dc:version", "1")], Vec::new());
-    for (what, outer) in
-        [("a prefix it declares itself", vec![("xmlns:dc", OLD)]), ("the current namespace", vec![("xmlns:dc", RDRAWCRAFT_URN)]), ("none", Vec::new())]
-    {
+    for (what, outer) in [
+        ("a prefix it declares itself", vec![("xmlns:dc", OLD)]),
+        ("the current namespace", vec![("xmlns:dc", RDRAWCRAFT_URN)]),
+        ("none", Vec::new()),
+    ] {
         let mut data = own.clone();
         rdrawcraft_doc::declare_inherited_namespace(&mut data, outer);
         assert!(data == own, "{what}");

@@ -85,7 +85,9 @@ fn rect(name: &str, x: f64) -> String {
 fn visit(source: &[u8]) -> (Vec<u8>, Value) {
     let dir = Dir::new();
     dir.write("a.odg", source);
-    opened(&dir.path("a.odg")).execute("file.save_as", &json!({ "path": dir.path("b.rdrawcraft") })).unwrap_or_else(|e| panic!("to .rdrawcraft: {e}"));
+    opened(&dir.path("a.odg"))
+        .execute("file.save_as", &json!({ "path": dir.path("b.rdrawcraft") }))
+        .unwrap_or_else(|e| panic!("to .rdrawcraft: {e}"));
     let said = opened(&dir.path("b.rdrawcraft"))
         .execute("file.save_as", &json!({ "path": dir.path("c.odg") }))
         .unwrap_or_else(|e| panic!("back to .odg: {e}"));

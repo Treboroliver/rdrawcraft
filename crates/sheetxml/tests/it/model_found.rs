@@ -67,7 +67,10 @@ fn a_place_after_a_known_child_that_is_not_written_again_is_closed_up_and_stays(
 
 /// A document part holding `records` after the declaration, decoded and written and read back.
 fn document_of(records: &str) -> (Document, Document) {
-    decoded_and_back(&format!("<diacraft:document xmlns:diacraft=\"{}\" version=\"4\">{records}</diacraft:document>", rdrawcraft_sheetxml::model::URN))
+    decoded_and_back(&format!(
+        "<diacraft:document xmlns:diacraft=\"{}\" version=\"4\">{records}</diacraft:document>",
+        rdrawcraft_sheetxml::model::URN
+    ))
 }
 
 /// The names of the entries the document keeps for its records' unknown content.

@@ -103,7 +103,10 @@ mod tests {
     fn the_own_type_comes_first_and_the_rest_follow_in_the_designs_order() {
         let all = |_: &str| true;
         assert_eq!(extensions(&save_kinds("vsdx", false, all)), ["vsdx", "rdrawcraft", "rdrawcraft-template", "odg", "otg", "vsdm", "vssx", "vstx"]);
-        assert_eq!(extensions(&save_kinds("rdrawcraft", false, all)), ["rdrawcraft", "rdrawcraft-template", "odg", "otg", "vsdx", "vsdm", "vssx", "vstx"]);
+        assert_eq!(
+            extensions(&save_kinds("rdrawcraft", false, all)),
+            ["rdrawcraft", "rdrawcraft-template", "odg", "otg", "vsdx", "vsdm", "vssx", "vstx"]
+        );
         assert_eq!(extensions(&save_kinds("odg", false, all)), ["odg", "rdrawcraft", "rdrawcraft-template", "otg", "vsdx", "vsdm", "vssx", "vstx"]);
         assert_eq!(extensions(&save_kinds("otg", false, all)), ["otg", "rdrawcraft", "rdrawcraft-template", "odg", "vsdx", "vsdm", "vssx", "vstx"]);
         assert_eq!(
@@ -124,12 +127,22 @@ mod tests {
     #[test]
     fn a_kind_the_engine_does_not_allow_is_left_out() {
         let no_odg = |e: &str| e != "odg";
-        assert_eq!(extensions(&save_kinds("rdrawcraft", false, no_odg)), ["rdrawcraft", "rdrawcraft-template", "otg", "vsdx", "vsdm", "vssx", "vstx"]);
+        assert_eq!(
+            extensions(&save_kinds("rdrawcraft", false, no_odg)),
+            ["rdrawcraft", "rdrawcraft-template", "otg", "vsdx", "vsdm", "vssx", "vstx"]
+        );
         let no_otg = |e: &str| e != "otg";
-        assert_eq!(extensions(&save_kinds("rdrawcraft", false, no_otg)), ["rdrawcraft", "rdrawcraft-template", "odg", "vsdx", "vsdm", "vssx", "vstx"]);
+        assert_eq!(
+            extensions(&save_kinds("rdrawcraft", false, no_otg)),
+            ["rdrawcraft", "rdrawcraft-template", "odg", "vsdx", "vsdm", "vssx", "vstx"]
+        );
         let only_odg_and_native = |e: &str| e.starts_with("rdrawcraft") || e == "odg";
         assert_eq!(extensions(&save_kinds("odg", false, only_odg_and_native)), ["odg", "rdrawcraft", "rdrawcraft-template"]);
-        assert_eq!(extensions(&save_kinds("rdrawcraft", false, |_| false)), Vec::<&str>::new(), "a drawing nothing is allowed for is offered nothing");
+        assert_eq!(
+            extensions(&save_kinds("rdrawcraft", false, |_| false)),
+            Vec::<&str>::new(),
+            "a drawing nothing is allowed for is offered nothing"
+        );
     }
 
     /// `.fodg` is never a kind, whatever the drawing and whatever the engine says; nor is a type that is not one of ours.

@@ -5,12 +5,12 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use kurbo::{Affine, BezPath, ParamCurve, ParamCurveNearest, Point, Vec2};
 use rdrawcraft_doc::{
     Cell, CellAddr, CellName, Document, Owner, Resolver, Row, RowKey, SectionKey, Shape, ShapeRef, ShapeType, SheetRef, Style, Value,
 };
 use rdrawcraft_engine::Session;
 use rdrawcraft_render::{Rendered, Renderer, View};
-use kurbo::{Affine, BezPath, ParamCurve, ParamCurveNearest, Point, Vec2};
 use serde_json::{Value as Json, json};
 
 use crate::shapeops::{
@@ -51,11 +51,9 @@ fn formatting(s: &mut Session, id: u32) -> Json {
 }
 
 pub(crate) fn text_of(d: &Document, id: u32) -> Option<String> {
-    d.shape(&at(d, id))
-        .unwrap()
-        .text
-        .as_ref()
-        .map(|t| t.parts.iter().filter_map(|p| if let rdrawcraft_doc::TextPart::Chars(c) = p { Some(c.to_string()) } else { None }).collect::<String>())
+    d.shape(&at(d, id)).unwrap().text.as_ref().map(|t| {
+        t.parts.iter().filter_map(|p| if let rdrawcraft_doc::TextPart::Chars(c) = p { Some(c.to_string()) } else { None }).collect::<String>()
+    })
 }
 
 fn is_bold(s: &mut Session, id: u32) -> bool {

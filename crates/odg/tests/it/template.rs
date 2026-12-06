@@ -7,13 +7,13 @@
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
+use proptest::prelude::*;
 use rdrawcraft_doc::Document;
 use rdrawcraft_odg::package::{MANIFEST_PATH, Package};
 use rdrawcraft_odg::{
     Limits, MimetypeFault, OriginalPackage, SaveNote, ShapeIndex, Variant, Warning, WriteError, WriteOptions, WriteWork, Written, copy_account,
     diff_packages, read, sniff, write_counted, write_with,
 };
-use proptest::prelude::*;
 
 use crate::build::{DRAWING, TEMPLATE, package, with_manifest, write};
 use crate::drawing::{Drawing, close, cm, settings, without_package};

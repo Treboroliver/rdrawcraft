@@ -9,7 +9,9 @@ use std::f64::consts::{FRAC_PI_2, PI};
 use std::sync::Arc;
 
 use rdrawcraft_calc::CellError::{Ref, Value as Bad};
-use rdrawcraft_calc::{Budget, Calculator, CellAddress, CellKind, EvalCtx, EvalOptions, Evaluator, OperandMode, SaltPolicy, Value, recalc_all_salted};
+use rdrawcraft_calc::{
+    Budget, Calculator, CellAddress, CellKind, EvalCtx, EvalOptions, Evaluator, OperandMode, SaltPolicy, Value, recalc_all_salted,
+};
 use rdrawcraft_doc::{Cell, CellAddr, Document, Owner, RowKey, ShapeRef, SheetRef, Value as DocValue};
 use rdrawcraft_geom::kurbo::{ParamCurve, PathSeg};
 use rdrawcraft_geom::{GeomRow, build_paths};

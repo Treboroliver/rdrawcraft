@@ -4,9 +4,9 @@
 
 use std::sync::Arc;
 
+use proptest::prelude::*;
 use rdrawcraft_doc::{Cell, CellName, Row, Section, Shape};
 use rdrawcraft_odg::{Limits, read};
-use proptest::prelude::*;
 
 use crate::flat_write::small_png;
 use crate::write_new::push_shape;

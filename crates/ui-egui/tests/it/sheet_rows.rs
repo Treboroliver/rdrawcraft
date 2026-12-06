@@ -6,9 +6,9 @@
 //! deletes rows and sections only through the engine's `sheet.add_row`, `sheet.delete_row`, `sheet.add_section` and `sheet.delete_section`; what a test asks of the engine's own
 //! rules is what `crates/engine/tests/it/sheet_rows.rs` holds, and these tests hold what the window sends, greys, shows and says.
 
+use egui::{Event, Key, Modifiers, Rect};
 use rdrawcraft_doc::{DISPLAY_ORDER, RowKey};
 use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
-use egui::{Event, Key, Modifiers, Rect};
 use serde_json::{Value, json};
 
 use crate::sheet_window::{geometry_shape, is_drawn, one_page, open_shape, overlaps, rect_of, right_click, sheet, window_on};

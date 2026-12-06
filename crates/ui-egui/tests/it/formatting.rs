@@ -7,6 +7,8 @@ use std::sync::mpsc::channel;
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+use egui::{Key, Modifiers};
+use egui_kittest::kittest::Queryable;
 use rdrawcraft_engine::Session;
 use rdrawcraft_engine::doc::TextPart;
 use rdrawcraft_engine::draw::{shape_corners, shape_frame};
@@ -20,8 +22,6 @@ use rdrawcraft_ui_egui::font_list::Scan;
 use rdrawcraft_ui_egui::format::{Mix, Pressed};
 use rdrawcraft_ui_egui::render_worker::bundled_drawer;
 use rdrawcraft_ui_egui::ribbon::spec::Press;
-use egui::{Key, Modifiers};
-use egui_kittest::kittest::Queryable;
 use serde_json::json;
 
 use crate::editing::{click_at, click_with, drag_with, edit_window, edit_window_with, frame_of, key, shape_ids, three_shapes, type_text};

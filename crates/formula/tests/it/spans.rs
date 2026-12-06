@@ -133,8 +133,8 @@ fn a_formula_of_thousands_of_references_is_read_once() {
 }
 
 mod props {
-    use rdrawcraft_formula::{Expr, parse, reference_spans};
     use proptest::prelude::*;
+    use rdrawcraft_formula::{Expr, parse, reference_spans};
 
     /// A text of the pieces a reference is made of and the bytes that break one: names, dots, brackets, bangs, quotes, brackets of calls, digits, blanks, operators and
     /// a character that is more than a byte.

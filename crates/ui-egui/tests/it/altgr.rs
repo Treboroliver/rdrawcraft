@@ -7,11 +7,11 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use egui::os::OperatingSystem;
+use egui::{Event, Key, KeyboardShortcut, Modifiers};
 use rdrawcraft_engine::formatting::{Case, ShapeLook, look_of};
 use rdrawcraft_testkit::build::ShapeBuilder;
 use rdrawcraft_ui_egui::shortcuts::{KeyTaker, bound_keys, parse, press_matches, types_text};
-use egui::os::OperatingSystem;
-use egui::{Event, Key, KeyboardShortcut, Modifiers};
 use serde_json::{Value, json};
 
 use crate::editing::{edit_window, edit_window_with, hold, key, shape_ids, three_shapes, type_text};

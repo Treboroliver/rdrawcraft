@@ -22,8 +22,8 @@
 //! `layer.add` for each layer made, then `layer.assign` (`mode: add`) for the boxes turned on and (`mode: remove`) for those turned off, so a mixed box left alone changes
 //! nothing. A locked layer's box is greyed out: a locked layer takes no new shapes.
 
-use rdrawcraft_engine::draw::layers::{Layer, MAX_NAME_CHARS, lists_of, page_layers};
 use egui::{Context, CornerRadius, Id, Key, Modifiers, RichText, Sense, Stroke, StrokeKind, Ui, vec2};
+use rdrawcraft_engine::draw::layers::{Layer, MAX_NAME_CHARS, lists_of, page_layers};
 use serde_json::{Map, Value, json};
 
 use crate::app::RdrawcraftApp;

@@ -3,6 +3,7 @@
 use std::borrow::Cow;
 use std::sync::Arc;
 
+use proptest::prelude::*;
 use rdrawcraft_container::Limits;
 use rdrawcraft_container::xml::{El, parse_with, to_bytes};
 use rdrawcraft_doc::{Cell, CellAddr, Document, Master, Page, RawNode, Row, Section, Shape, ShapeList, Value};
@@ -11,7 +12,6 @@ use rdrawcraft_sheetxml::model::{
     save_parts_bytes,
 };
 use rdrawcraft_testkit::model::{ModelSize, any_document};
-use proptest::prelude::*;
 
 use super::model_diff::first_difference;
 use super::model_util::native_limits;

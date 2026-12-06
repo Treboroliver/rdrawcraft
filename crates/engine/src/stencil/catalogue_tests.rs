@@ -957,8 +957,9 @@ fn a_dress_writes_its_shape_data_fields_user_rows_and_locks_into_the_master() {
     // Character formats: size in inches, style bits, a colour formula that is settled.
     let chars = shape.sheet.sections.iter().find(|s| s.name.as_str() == "Character").expect("Character section");
     assert_eq!(chars.rows.len(), 2);
-    let num =
-        |r: &std::sync::Arc<rdrawcraft_doc::Row>, n: &str| r.cells[&rdrawcraft_doc::CellName::new(n)].value.as_ref().and_then(|v| v.number()).unwrap();
+    let num = |r: &std::sync::Arc<rdrawcraft_doc::Row>, n: &str| {
+        r.cells[&rdrawcraft_doc::CellName::new(n)].value.as_ref().and_then(|v| v.number()).unwrap()
+    };
     assert!((num(&chars.rows[0], "Size") - 11.0 / 72.0).abs() < 1e-9 && num(&chars.rows[0], "Style") == 1.0);
     assert!((num(&chars.rows[1], "Size") - 8.0 / 72.0).abs() < 1e-9);
     assert!(chars.rows[1].cells[&rdrawcraft_doc::CellName::new("Color")].value.is_some(), "the colour formula is settled");

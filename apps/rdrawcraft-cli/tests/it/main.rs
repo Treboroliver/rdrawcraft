@@ -22,8 +22,8 @@ mod prefs;
 #[cfg(unix)]
 mod pty;
 mod roundtrip;
-mod roundtrip_rdrawcraft;
 mod roundtrip_odg;
+mod roundtrip_rdrawcraft;
 mod run;
 mod ux;
 

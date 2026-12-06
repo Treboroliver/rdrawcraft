@@ -4,11 +4,11 @@
 //! out too, and says the frames are the same **and** that the many-thread frames were drawn on many threads (`Renderer::par_stats`): a test
 //! that drew on one thread every time would pass for ever.
 
+use kurbo::Affine;
 use rdrawcraft_doc::{Document, RowKey};
 use rdrawcraft_render::print::{PrintColor, plan_job};
 use rdrawcraft_render::{Cancel, Limits, ParStats, Parallel, Rendered, Renderer, SkipKind, View};
 use rdrawcraft_testkit::build::{PageBuilder, ShapeBuilder};
-use kurbo::Affine;
 
 use crate::frame_time::{diagram, diagram_on};
 use crate::pictures::{foreign, png_of};

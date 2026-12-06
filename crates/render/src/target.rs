@@ -20,10 +20,10 @@
 use std::cmp::Ordering;
 use std::sync::Arc;
 
+use kurbo::{Affine, BezPath, Point, Rect, Stroke};
 use rdrawcraft_color::Rgba;
 use rdrawcraft_fonts::Face;
 use rdrawcraft_text::PlacedGlyph;
-use kurbo::{Affine, BezPath, Point, Rect, Stroke};
 use vello_cpu::Pixmap;
 
 use crate::limits::{CLIP_MARGIN_PX, COORD_LIMIT_PX};

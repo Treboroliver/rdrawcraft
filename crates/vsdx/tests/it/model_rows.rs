@@ -14,7 +14,9 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use rdrawcraft_doc::{Document, Shape};
-use rdrawcraft_testkit::package::{CT_SOLUTION, CT_SOLUTIONS, MasterSpec, NS_2012, NS_R, OD, PageSpec, Pkg, VIS, VsdxBuilder, cell, shape, shape_with};
+use rdrawcraft_testkit::package::{
+    CT_SOLUTION, CT_SOLUTIONS, MasterSpec, NS_2012, NS_R, OD, PageSpec, Pkg, VIS, VsdxBuilder, cell, shape, shape_with,
+};
 use rdrawcraft_vsdx::{OriginalBytes, WriteOptions, write_with};
 
 use crate::model_writer::{CT_OLE, DOC, model_write, new_picture_shape, package, parts, picture, text_of};

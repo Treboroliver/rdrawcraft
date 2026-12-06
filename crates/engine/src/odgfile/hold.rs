@@ -441,7 +441,8 @@ impl Unshared {
             }
         }
         if !Arc::ptr_eq(&old.colors, &new.colors) {
-            let rows = old.colors.iter().fold(0_u64, |sum, c| sum.saturating_add(size_of::<rdrawcraft_doc::ColorEntry>() as u64 + c.rgb.len() as u64));
+            let rows =
+                old.colors.iter().fold(0_u64, |sum, c| sum.saturating_add(size_of::<rdrawcraft_doc::ColorEntry>() as u64 + c.rgb.len() as u64));
             self.add(ARC.saturating_add(rows));
         }
         if !Arc::ptr_eq(&old.fonts, &new.fonts) {
@@ -1150,7 +1151,11 @@ mod unshared_tests {
         assert_eq!(unshared_bytes(&before, &after), CHUNK_BYTES + ARC + size_of::<Master>() as u64 + sheet);
         // The connects of a master: not charged when the new one shares the list, charged when it holds another, and when the master is gone.
         let mut before = page_of(2);
-        before.masters.push(Arc::new(Master { id: 8, connects: rdrawcraft_doc::Connects::from_vec(vec![Connect::default(); 5]), ..Master::default() }));
+        before.masters.push(Arc::new(Master {
+            id: 8,
+            connects: rdrawcraft_doc::Connects::from_vec(vec![Connect::default(); 5]),
+            ..Master::default()
+        }));
         let own = CHUNK_BYTES + ARC + size_of::<Master>() as u64;
         let mut renamed = before.clone();
         Arc::make_mut(renamed.masters.get_mut(0).unwrap()).name = Some(Arc::from("Other"));

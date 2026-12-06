@@ -107,7 +107,7 @@ pub mod window_settings;
 pub mod work;
 mod zoom_dialog;
 
-pub use app::{RdrawcraftApp, Element, Probe, Stage, WindowButton, WindowButtons};
+pub use app::{Element, Probe, RdrawcraftApp, Stage, WindowButton, WindowButtons};
 pub use asset_host::{Asset, AssetHost, Bytes, Fetch};
 pub use control::{ControlInbox, ControlReply, ControlRequest, Ticket};
 #[cfg(not(target_arch = "wasm32"))]

@@ -25,8 +25,8 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use rdrawcraft_engine::draw::route::Dir;
 use egui::{Context, CornerRadius, Key, Modifiers, Painter, Pos2, Rect, Sense, Shape, Stroke, StrokeKind, Ui, pos2, vec2};
+use rdrawcraft_engine::draw::route::Dir;
 use serde_json::{Value, json};
 
 use super::geom::P;

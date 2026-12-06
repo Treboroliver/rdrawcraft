@@ -11,8 +11,8 @@
 
 use std::collections::{BTreeMap, HashMap};
 
-use rdrawcraft_container::xml::{self, El};
 use proptest::prelude::*;
+use rdrawcraft_container::xml::{self, El};
 
 use crate::drawing::Drawing;
 use crate::flat::Flat;

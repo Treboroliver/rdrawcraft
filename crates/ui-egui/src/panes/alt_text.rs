@@ -17,11 +17,11 @@
 
 use std::sync::Arc;
 
+use egui::{RichText, Ui};
 use rdrawcraft_engine::doc::alt_text::{AltText, Where};
 use rdrawcraft_engine::doc::{Document, Resolver, SheetRef};
 use rdrawcraft_engine::draw::alt_text::{self as engine, Located, Part, Read, Target as Sheet};
 use rdrawcraft_engine::draw::layers;
-use egui::{RichText, Ui};
 use serde_json::{Value, json};
 
 use super::fields::{BoxLook, Field, Target, Typed};

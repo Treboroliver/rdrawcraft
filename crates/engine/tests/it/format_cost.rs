@@ -65,8 +65,12 @@ fn the_format_commands_on_a_page_of_500_shapes_and_300_connectors() {
 
     // What a format used to cost if it had worked out the page: every formula of the page, in steps, on the same page.
     let mut copy = s.document().unwrap().clone();
-    let report =
-        rdrawcraft_calc::commit_in(&mut copy, &rdrawcraft_calc::Budget::default(), rdrawcraft_calc::EvalOptions::default(), rdrawcraft_calc::Scope::Page(1));
+    let report = rdrawcraft_calc::commit_in(
+        &mut copy,
+        &rdrawcraft_calc::Budget::default(),
+        rdrawcraft_calc::EvalOptions::default(),
+        rdrawcraft_calc::Scope::Page(1),
+    );
     let whole = report.stats.steps;
 
     // The worst of the rounds of each command: (commits, steps).
@@ -143,10 +147,14 @@ fn the_most_shapes_one_command_names_are_formatted_in_a_bounded_time() {
     })
     .unwrap();
     let mut copy = s.document().unwrap().clone();
-    let whole =
-        rdrawcraft_calc::commit_in(&mut copy, &rdrawcraft_calc::Budget::default(), rdrawcraft_calc::EvalOptions::default(), rdrawcraft_calc::Scope::Page(1))
-            .stats
-            .steps;
+    let whole = rdrawcraft_calc::commit_in(
+        &mut copy,
+        &rdrawcraft_calc::Budget::default(),
+        rdrawcraft_calc::EvalOptions::default(),
+        rdrawcraft_calc::Scope::Page(1),
+    )
+    .stats
+    .steps;
     let ids: Vec<u32> = (1..=4_096).collect();
     for (what, command, params) in [
         ("formatting 4,096 shapes", "shape.format", json!({"ids": ids, "fill": "#3C78D8", "line": "#7F6000", "weight": 1.5})),

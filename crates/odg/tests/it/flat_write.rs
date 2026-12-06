@@ -352,8 +352,9 @@ fn odg_package_what_the_model_grew_by_and_the_marker_of_a_line_end_go_to_the_doc
     crate::write_core::shape_mut(&mut o.doc, 0, shape).text =
         Some(Arc::new(rdrawcraft_doc::Text { parts: vec![rdrawcraft_doc::TextPart::Chars(Arc::from(text.as_str()))], ..Default::default() }));
     let mut work = rdrawcraft_odg::WriteWork::default();
-    let saved = rdrawcraft_odg::write_counted(&o.doc, Some(&OriginalPackage { bytes: &o.bytes, index: &o.index }), &WriteOptions::default(), &mut work)
-        .unwrap();
+    let saved =
+        rdrawcraft_odg::write_counted(&o.doc, Some(&OriginalPackage { bytes: &o.bytes, index: &o.index }), &WriteOptions::default(), &mut work)
+            .unwrap();
     assert!(work.grown_bytes >= text.len() as u64, "the model grew by its text: {}", work.grown_bytes);
     assert_eq!(saved.index.read_cost().items, o.index.read_cost().items + work.grown_bytes / 64);
     // A line end: the marker is in `office:styles` (made by the second pass from what the first named), and the style names it.

@@ -92,8 +92,10 @@ fn hostile_packages_are_refused_within_caps() {
     let (class, work) = counted(&build(&items_after(vec![Item::stored("mimetype", DRAWING.as_bytes()), claim])), &limits);
     assert_eq!((class, work.inflated), ("zip_ratio_exceeded", 0));
     // An entry whose header says 1 KiB and which inflates to 8 MiB, under a part cap of 1 MiB: it costs the cap and a byte, and is refused.
-    let small =
-        Limits { container: rdrawcraft_container::Limits { max_part_bytes: 1 << 20, ..rdrawcraft_container::Limits::default() }, ..Limits::default() };
+    let small = Limits {
+        container: rdrawcraft_container::Limits { max_part_bytes: 1 << 20, ..rdrawcraft_container::Limits::default() },
+        ..Limits::default()
+    };
     let lie = Item { size: 1024, ..Item::deflated("Pictures/lie.png", &vec![7u8; 8 << 20]) };
     let (class, work) = counted(&build(&items_after(vec![Item::stored("mimetype", DRAWING.as_bytes()), lie])), &small);
     assert_eq!(class, "part_too_large");

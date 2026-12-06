@@ -17,7 +17,9 @@
 
 use std::collections::HashSet;
 
-use rdrawcraft_doc::{DISPLAY_ORDER, DisplaySection, Resolver, RowKey, SectionKey, SectionKind, SheetKind, SheetRef, display_group, section_spelling};
+use rdrawcraft_doc::{
+    DISPLAY_ORDER, DisplaySection, Resolver, RowKey, SectionKey, SectionKind, SheetKind, SheetRef, display_group, section_spelling,
+};
 
 use super::MAX_OUTLINE_LINES;
 use super::show::{Facts, group_shown};

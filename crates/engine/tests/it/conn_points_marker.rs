@@ -5,11 +5,11 @@
 //! The tests go through the command, on the Rectangle doubled on its top (rows 4 and 5 added, the top's points being rows 4, 0 and 5 in the order along it), once with its
 //! rows numbered and once with them named (`Row_1` to `Row_6`, a number naming a row by its place there).
 
+use proptest::prelude::*;
 use rdrawcraft_calc::row_refs::RowName;
 use rdrawcraft_doc::{Cell, CellAddr, RowKey, Value as CellValue};
 use rdrawcraft_engine::Session;
 use rdrawcraft_engine::draw::conn_marker;
-use proptest::prelude::*;
 use serde_json::json;
 
 use crate::blank_session;

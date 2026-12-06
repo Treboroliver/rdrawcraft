@@ -16,9 +16,9 @@
 
 use std::sync::Arc;
 
+use egui::{CursorIcon, Id, LayerId, Order, Pos2, Rect, Response, Shape, Stroke, Ui, pos2, vec2};
 use rdrawcraft_engine::draw::units_per_inch;
 use rdrawcraft_engine::snap::{DropMaster, DropPreview, Extras, Rect as SnapRect, drop_preview, size_on_paper};
-use egui::{CursorIcon, Id, LayerId, Order, Pos2, Rect, Response, Shape, Stroke, Ui, pos2, vec2};
 use serde_json::{Value, json};
 
 use super::geom::{self, P};

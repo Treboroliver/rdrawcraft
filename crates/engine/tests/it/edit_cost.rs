@@ -50,8 +50,12 @@ pub(crate) fn big_page() -> Session {
 /// what it changed: the cost that holds on any machine at any load, and the figure the cost of an edit is set against.
 pub(crate) fn steps_of_the_whole_page(s: &Session) -> u64 {
     let mut copy = s.document().unwrap().clone();
-    let report =
-        rdrawcraft_calc::commit_in(&mut copy, &rdrawcraft_calc::Budget::default(), rdrawcraft_calc::EvalOptions::default(), rdrawcraft_calc::Scope::Page(1));
+    let report = rdrawcraft_calc::commit_in(
+        &mut copy,
+        &rdrawcraft_calc::Budget::default(),
+        rdrawcraft_calc::EvalOptions::default(),
+        rdrawcraft_calc::Scope::Page(1),
+    );
     assert!(!report.budget_exhausted, "{report:?}");
     report.stats.steps
 }

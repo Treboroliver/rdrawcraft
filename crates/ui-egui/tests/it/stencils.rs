@@ -1,10 +1,10 @@
 //! The compact chooser lists the engine's stencils and the gallery filters actual masters by name.
 //! Imported catalogues, placement identity, keyboard ownership and preview work stay bounded.
 
+use egui::{Event, Key, Modifiers, PointerButton, Pos2, Rect, Shape, pos2, vec2};
 use rdrawcraft_engine::Session;
 use rdrawcraft_ui_egui::RdrawcraftApp;
 use rdrawcraft_ui_egui::render_worker::bundled_drawer;
-use egui::{Event, Key, Modifiers, PointerButton, Pos2, Rect, Shape, pos2, vec2};
 use serde_json::{Value, json};
 
 use crate::editing::{at, drag_tile_to, drag_with, edit_window_with, frame_of, key, shape_ids};
@@ -1768,8 +1768,8 @@ fn inserted_masters_ask_for_each_shape_in_selection_order() {
 /// A master's prompt is the tile's accessible description, and never a line of its tip: a list's prompt, and a stencil file's `Prompt`.
 #[test]
 fn a_masters_prompt_is_its_tiles_accessible_description() {
-    use rdrawcraft_testkit::package::{MasterSpec, VsdxBuilder, shape};
     use egui_kittest::kittest::{NodeT, Queryable};
+    use rdrawcraft_testkit::package::{MasterSpec, VsdxBuilder, shape};
     let list = json!({"stencils": [{"id": "tips", "name": "Tips", "masters": [
         {"id": "rectangle", "name": "Quincunx", "prompt": "Step of work"}, {"id": "circle", "name": "Plain"}
     ]}]});

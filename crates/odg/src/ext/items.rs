@@ -702,8 +702,9 @@ fn pages_items(r: &mut Reader<'_>, doc: &mut Document, list: &[&El]) -> Result<(
             damaged(r, "a page");
             continue;
         };
-        let Some(shell) =
-            body::decode_in_at(r, "an item of RDrawCraft's document file for a page", |budget, notes| decode_page(fragment, &NoBlobs, budget, notes))?
+        let Some(shell) = body::decode_in_at(r, "an item of RDrawCraft's document file for a page", |budget, notes| {
+            decode_page(fragment, &NoBlobs, budget, notes)
+        })?
         else {
             continue;
         };

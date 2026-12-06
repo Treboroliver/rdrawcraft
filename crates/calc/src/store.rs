@@ -4,10 +4,10 @@
 //! A reading is total: any text reads as something, and a text
 //! that is not what its unit says is kept as text.
 
-use rdrawcraft_formula::{Currency, currency_by_code};
-use rdrawcraft_units::{Measure, Quantity, Unit, parse_unit};
 use jiff::Span;
 use jiff::civil::{Date, DateTime, Time};
+use rdrawcraft_formula::{Currency, currency_by_code};
+use rdrawcraft_units::{Measure, Quantity, Unit, parse_unit};
 
 use crate::strnum::{parse_decimal, read_quantity};
 use crate::value::{Constructor, ConstructorKind, Point, Rgb, Value};

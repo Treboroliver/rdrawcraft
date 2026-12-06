@@ -367,7 +367,8 @@ fn odg_styles_a_line_of_the_file_set_to_the_custom_end_is_written_as_number_4_s_
         let saved = real(&o.doc, &o.bytes, &o.index).unwrap_or_else(|e| panic!("{formula:?}: {e}"));
         let content = part(&saved.bytes, "content.xml");
         assert!(
-            content.contains(r#"draw:marker-end="RDrawCraft_20_end_20_4" draw:marker-end-width="6.54pt""#) || content.contains("RDrawCraft_20_end_20_4"),
+            content.contains(r#"draw:marker-end="RDrawCraft_20_end_20_4" draw:marker-end-width="6.54pt""#)
+                || content.contains("RDrawCraft_20_end_20_4"),
             "{formula:?}: {content}"
         );
         let names = marker_names(&saved.bytes);

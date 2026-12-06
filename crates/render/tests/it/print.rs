@@ -2,13 +2,13 @@
 //! and what a sheet draws.
 //! Every plan is checked at the values the cells give; every drawing at pixels.
 
+use kurbo::Point;
 use rdrawcraft_doc::RowKey;
 use rdrawcraft_render::print::{
     MAX_SHEETS_PER_JOB, MAX_SHEETS_PER_PAGE, Orientation, PrintError, PrintSetup, Sheet, plan_job, plan_page, printable_pages,
 };
 use rdrawcraft_render::{Rendered, Renderer};
 use rdrawcraft_testkit::build::PageBuilder;
-use kurbo::Point;
 
 use crate::support::*;
 

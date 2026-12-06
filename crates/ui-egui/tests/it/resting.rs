@@ -9,9 +9,9 @@ use std::sync::mpsc::channel;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use egui::Key;
 use rdrawcraft_ui_egui::font_list::Scan;
 use rdrawcraft_ui_egui::{SavePicker, Stage};
-use egui::Key;
 use serde_json::json;
 
 use crate::editing::{drag_tile_to, edit_window_with, key};

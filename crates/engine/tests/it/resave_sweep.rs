@@ -21,12 +21,12 @@
 
 use std::collections::BTreeMap;
 
-use rdrawcraft_doc::{Document, Shape, TextPart};
-use rdrawcraft_engine::{EngineError, Session};
-use rdrawcraft_testkit::package::{OD, PageSpec, Pkg, VsdxBuilder, shape};
 use proptest::prelude::*;
 use proptest::strategy::ValueTree;
 use proptest::test_runner::{Config, RngAlgorithm, TestCaseError, TestRng, TestRunner};
+use rdrawcraft_doc::{Document, Shape, TextPart};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_testkit::package::{OD, PageSpec, Pkg, VsdxBuilder, shape};
 use serde_json::{Value, json};
 
 use crate::native_common::{Dir, pinned};

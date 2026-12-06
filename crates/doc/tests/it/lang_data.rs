@@ -5,12 +5,12 @@
 
 use std::sync::Arc;
 
+use proptest::prelude::*;
 use rdrawcraft_doc::lang::{
     self, Effective, Quotes, ScriptKind, Tag, document_language, effective, english_name, from_lcid, known, parse, quotes, script_of_language,
     to_lcid,
 };
 use rdrawcraft_doc::{Cell, CellAddr, Document, Value};
-use proptest::prelude::*;
 
 fn tag(text: &str) -> Tag {
     parse(text).unwrap_or_else(|e| panic!("`{text}` should be a well-formed tag: {e}"))

@@ -10,10 +10,10 @@
 //! The vectors are made by code from the ODF vocabulary. The oracle is a resolver of its own: it reads the markup that comes out, walks each shape's style chain as ODF says and gives the stroke
 //! and the dash (name and definition) the shape is drawn with, to be compared with the source's.
 
-use rdrawcraft_container::xml::{El, parse};
-use rdrawcraft_engine::Session;
 use proptest::prelude::*;
 use proptest::test_runner::{Config, RngAlgorithm, TestCaseError, TestRng, TestRunner};
+use rdrawcraft_container::xml::{El, parse};
+use rdrawcraft_engine::Session;
 use serde_json::json;
 
 use crate::native_common::{Dir, opened, pinned};

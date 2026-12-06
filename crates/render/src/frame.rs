@@ -14,11 +14,11 @@ use std::collections::HashMap;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::time::Duration;
 
+use kurbo::{Affine, BezPath, ParamCurveArclen, Rect, Shape as _};
 use rdrawcraft_color::Rgba;
 use rdrawcraft_doc::{Member, Owner, ShapeRef, ShapeType, SheetRef};
 use rdrawcraft_fonts::FontDb;
 use rdrawcraft_geom::{combined_fill, kurbo::Size};
-use kurbo::{Affine, BezPath, ParamCurveArclen, Rect, Shape as _};
 
 use crate::clock::Clock;
 use crate::corners;

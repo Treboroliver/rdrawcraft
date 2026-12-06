@@ -1117,7 +1117,8 @@ fn a_section_of_31273_rows_numbered_again_is_saved_and_read_back() {
     let shape = format!(
         r#"<Shape ID="11" Type="Shape"><Cell N="Width" V="3"/><Section N="Geometry" IX="0"><Cell N="NoFill" V="0"/>{rows}</Section><Section N="Scratch"><Row IX="0"><Cell N="A" V="1"/></Row></Section></Shape>"#
     );
-    let original = rdrawcraft_testkit::package::VsdxBuilder::new().page(rdrawcraft_testkit::package::PageSpec::new(1, "Page-1").shapes(&shape)).build();
+    let original =
+        rdrawcraft_testkit::package::VsdxBuilder::new().page(rdrawcraft_testkit::package::PageSpec::new(1, "Page-1").shapes(&shape)).build();
     let dir = Dir::new();
     let path = dir.write("big.vsdx", &original);
     let mut s = open(&path, "vsdx").unwrap();

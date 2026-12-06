@@ -12,9 +12,9 @@
 //!
 //! The window command is `window.colorsDialog {target, close?}`; `target` is the palette's key (`fill`, `line`, `color`, `stop_color`, `line_stop_color`, `fill_background`, `shadow_color`).
 
+use egui::{Context, CornerRadius, Id, Key, Modifiers, Rect, RichText, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 use rdrawcraft_engine::formatting::Rgb;
 use rdrawcraft_engine::{EngineError, Result};
-use egui::{Context, CornerRadius, Id, Key, Modifiers, Rect, RichText, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 use serde_json::{Value, json};
 
 use crate::app::RdrawcraftApp;

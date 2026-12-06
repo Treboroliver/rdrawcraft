@@ -34,40 +34,32 @@ impl RdrawcraftApp {
         let mut keep_open = true;
         let mut generate = false;
 
-        let modal = egui::Modal::new(Id::unique("text_to_diagram_dialog"))
-            .backdrop_color(t.scrim)
-            .frame(Self::card_frame(&t))
-            .show(ctx, |ui| {
-                ui.set_min_width(420.0);
-                ui.set_max_width(520.0);
-                ui.label(egui::RichText::new("Text to Diagram (Mermaid / Outline)").font(theme::font(size::TAB)).color(t.text));
+        let modal = egui::Modal::new(Id::unique("text_to_diagram_dialog")).backdrop_color(t.scrim).frame(Self::card_frame(&t)).show(ctx, |ui| {
+            ui.set_min_width(420.0);
+            ui.set_max_width(520.0);
+            ui.label(egui::RichText::new("Text to Diagram (Mermaid / Outline)").font(theme::font(size::TAB)).color(t.text));
+            ui.add_space(4.0);
+            ui.label(
+                egui::RichText::new("Paste a Mermaid flowchart (flowchart TD / graph LR) or an indented list (-, *, #):")
+                    .font(theme::font(size::LABEL))
+                    .color(t.text_dim),
+            );
+            ui.add_space(6.0);
+            ui.add(TextEdit::multiline(&mut dialog.text).desired_rows(10).desired_width(f32::INFINITY).font(egui::TextStyle::Monospace));
+            if let Some(err) = &dialog.error {
                 ui.add_space(4.0);
-                ui.label(
-                    egui::RichText::new("Paste a Mermaid flowchart (flowchart TD / graph LR) or an indented list (-, *, #):")
-                        .font(theme::font(size::LABEL))
-                        .color(t.text_dim),
-                );
-                ui.add_space(6.0);
-                ui.add(
-                    TextEdit::multiline(&mut dialog.text)
-                        .desired_rows(10)
-                        .desired_width(f32::INFINITY)
-                        .font(egui::TextStyle::Monospace),
-                );
-                if let Some(err) = &dialog.error {
-                    ui.add_space(4.0);
-                    ui.label(egui::RichText::new(err).font(theme::font(size::LABEL)).color(t.close_hover_fill));
+                ui.label(egui::RichText::new(err).font(theme::font(size::LABEL)).color(t.close_hover_fill));
+            }
+            ui.add_space(8.0);
+            ui.horizontal(|ui| {
+                if ui.add(egui::Button::new("Generate").min_size(vec2(84.0, 26.0))).clicked() {
+                    generate = true;
                 }
-                ui.add_space(8.0);
-                ui.horizontal(|ui| {
-                    if ui.add(egui::Button::new("Generate").min_size(vec2(84.0, 26.0))).clicked() {
-                        generate = true;
-                    }
-                    if ui.add(egui::Button::new("Cancel").min_size(vec2(72.0, 26.0))).clicked() {
-                        keep_open = false;
-                    }
-                });
+                if ui.add(egui::Button::new("Cancel").min_size(vec2(72.0, 26.0))).clicked() {
+                    keep_open = false;
+                }
             });
+        });
 
         if modal.should_close() {
             keep_open = false;

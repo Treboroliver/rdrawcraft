@@ -14,8 +14,8 @@
 
 use std::sync::Arc;
 
-use rdrawcraft_engine::formatting::Rgb;
 use egui::{Align2, CornerRadius, Painter, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
+use rdrawcraft_engine::formatting::Rgb;
 use serde_json::{Value, json};
 
 use super::controls::{Cx, chosen};

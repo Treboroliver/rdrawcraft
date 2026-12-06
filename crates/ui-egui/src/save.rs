@@ -34,9 +34,9 @@
 use std::path::PathBuf;
 use std::sync::mpsc::{Receiver, channel};
 
+use egui::Context;
 use rdrawcraft_engine::file_access::ScopeHandle;
 use rdrawcraft_engine::{EngineError, guard, shown};
-use egui::Context;
 use serde_json::{Value, json};
 
 use crate::app::RdrawcraftApp;

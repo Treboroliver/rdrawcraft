@@ -10,10 +10,10 @@
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
+use proptest::prelude::*;
 use rdrawcraft_opc::{Limits, Package};
 use rdrawcraft_testkit::package::{Pkg, ZipItem, zip};
 use rdrawcraft_vsdx::{OriginalBytes, Variant, WriteOptions, read, write_with};
-use proptest::prelude::*;
 
 use crate::fuzz::{Gen, mutate, seed_builder};
 

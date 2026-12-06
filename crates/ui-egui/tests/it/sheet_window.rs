@@ -5,13 +5,13 @@
 //! test asks of the sheet's content is what the engine's own tests (`crates/engine/tests/it/sheet_read.rs`) already hold; these tests hold what the window does with it.
 //! A cost is held to a count of the work (`rdrawcraft_ui_egui::work`) and never to a time.
 
+use egui::{Event, Modifiers, MouseWheelSource, MouseWheelUnit, PointerButton, Pos2, Rect, TouchPhase, Vec2};
+use egui_kittest::kittest::{NodeT, Queryable};
 use rdrawcraft_doc::{Cell, CellAddr, Document, RowKey, Value as Held};
 use rdrawcraft_engine::Session;
 use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 use rdrawcraft_ui_egui::RdrawcraftApp;
 use rdrawcraft_ui_egui::render_worker::bundled_drawer;
-use egui::{Event, Modifiers, MouseWheelSource, MouseWheelUnit, PointerButton, Pos2, Rect, TouchPhase, Vec2};
-use egui_kittest::kittest::{NodeT, Queryable};
 use serde_json::{Value, json};
 
 use crate::fixture;

@@ -192,7 +192,8 @@ pub const CELLS_LEAF_BYTES: u64 =
     chunk(((11 * (std::mem::size_of::<rdrawcraft_doc::CellName>() + std::mem::size_of::<rdrawcraft_doc::Cell>()) + 12).div_ceil(8)) * 8) as u64;
 /// An inner node of that map: a leaf and twelve edges.
 pub const CELLS_INNER_BYTES: u64 =
-    chunk(((11 * (std::mem::size_of::<rdrawcraft_doc::CellName>() + std::mem::size_of::<rdrawcraft_doc::Cell>()) + 12).div_ceil(8)) * 8 + 12 * 8) as u64;
+    chunk(((11 * (std::mem::size_of::<rdrawcraft_doc::CellName>() + std::mem::size_of::<rdrawcraft_doc::Cell>()) + 12).div_ceil(8)) * 8 + 12 * 8)
+        as u64;
 
 /// What the law of the memory tests holds an allocation of `n` bytes to (`tests/it/model_memory.rs`): the bytes, an eighth of them for the
 /// size classes of the allocator the app ships with (mimalloc), and the most glibc adds to one (24), rounded up to 16. It is what [`chunk`] is to glibc alone.

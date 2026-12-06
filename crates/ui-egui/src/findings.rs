@@ -122,7 +122,9 @@ fn describe(kind: SkipKind, n: usize) -> Option<(Group, String)> {
         SkipKind::ViewRefused => (NotShown, "The picture was too large to draw at this zoom".to_owned()),
         SkipKind::NoSuchPage => (NotShown, "The page is not in the drawing".to_owned()),
         SkipKind::Recovered => (NotShown, "The page met an internal problem while drawing and may be incomplete".to_owned()),
-        SkipKind::ShapeFailed => (NotShown, format!("{} left out because RDrawCraft met an internal problem drawing it", count(n, "shape", "shapes"))),
+        SkipKind::ShapeFailed => {
+            (NotShown, format!("{} left out because RDrawCraft met an internal problem drawing it", count(n, "shape", "shapes")))
+        }
         SkipKind::GeometryRow => {
             (Approximate, format!("{} skipped or drawn by a fallback rule", count(n, "piece of an outline", "pieces of outlines")))
         }

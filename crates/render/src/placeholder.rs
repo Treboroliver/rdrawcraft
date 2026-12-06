@@ -17,10 +17,10 @@
 
 use std::sync::Arc;
 
+use kurbo::{Affine, Rect, Shape as _};
 use rdrawcraft_color::Rgba;
 use rdrawcraft_doc::{CellAddr, RowKey, ShapeType};
 use rdrawcraft_text::{BlockFormat, CharFormat, ParaFormat, Run};
-use kurbo::{Affine, Rect, Shape as _};
 
 use crate::frame::{Flips, Frame, ShapeCtx};
 use crate::picture::{PLACEHOLDER_FILL, foreign_of};

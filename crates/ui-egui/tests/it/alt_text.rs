@@ -4,13 +4,13 @@
 
 use std::sync::Arc;
 
+use egui::accesskit::Role;
+use egui::{Event, Key, Modifiers, Pos2, Rect};
+use egui_kittest::kittest::{By, NodeT, Queryable};
 use rdrawcraft_engine::Session;
 use rdrawcraft_engine::doc::{Master, Section, Shape, ShapeList, Sheet, alt_text};
 use rdrawcraft_ui_egui::RdrawcraftApp;
 use rdrawcraft_ui_egui::render_worker::bundled_drawer;
-use egui::accesskit::Role;
-use egui::{Event, Key, Modifiers, Pos2, Rect};
-use egui_kittest::kittest::{By, NodeT, Queryable};
 use serde_json::{Value, json};
 
 use crate::editing::{at, drag_tile_to, edit_window, key, shape_ids, type_text};

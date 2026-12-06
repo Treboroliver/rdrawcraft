@@ -10,12 +10,12 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::mpsc::channel;
 
+use egui::{Key, Modifiers, ViewportCommand, ViewportEvent, ViewportId};
+use egui_kittest::kittest::Queryable;
 use rdrawcraft_engine::{EngineError, Session};
 use rdrawcraft_testkit::package::{PageSpec, Pkg, VsdxBuilder, shape};
 use rdrawcraft_ui_egui::render_worker::bundled_drawer;
 use rdrawcraft_ui_egui::{RdrawcraftApp, SavePicker};
-use egui::{Key, Modifiers, ViewportCommand, ViewportEvent, ViewportId};
-use egui_kittest::kittest::Queryable;
 use serde_json::json;
 
 use crate::editing::key;

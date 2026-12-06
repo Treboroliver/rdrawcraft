@@ -140,7 +140,11 @@ fn the_appdir_holds_both_programs_the_entry_the_icon_the_licences_and_an_apprun_
     assert_eq!(start(Some("./x.AppImage"), &["--cli", "--version"]), "rdrawcraft-cli --version\n");
     assert_eq!(start(Some("rdrawcraft-cli"), &["convert", "a"]), "rdrawcraft-cli convert a\n");
     assert_eq!(start(Some("/usr/local/bin/rdrawcraft-cli"), &["--version"]), "rdrawcraft-cli --version\n");
-    assert_eq!(start(Some("not-rdrawcraft-cli-at-all"), &["--version"]), "rdrawcraft --version\n", "only the name rdrawcraft-cli starts the command line");
+    assert_eq!(
+        start(Some("not-rdrawcraft-cli-at-all"), &["--version"]),
+        "rdrawcraft --version\n",
+        "only the name rdrawcraft-cli starts the command line"
+    );
 }
 
 #[test]

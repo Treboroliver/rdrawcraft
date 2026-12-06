@@ -188,7 +188,8 @@ fn a_part_of_a_known_role_written_by_a_hand_built_model_is_not_written_as_an_ext
         ("", "x"),
     ];
     for (path, role) in cases {
-        let changed = rdrawcraft_doc::Part { name: Arc::from(path), manifest: rdrawcraft_doc::RawAttrs::from_pairs([("role", role)]), ..(*part).clone() };
+        let changed =
+            rdrawcraft_doc::Part { name: Arc::from(path), manifest: rdrawcraft_doc::RawAttrs::from_pairs([("role", role)]), ..(*part).clone() };
         doc.parts = rdrawcraft_doc::SharedVec::from_vec(vec![Arc::new(changed)]);
         let error = write(&doc, &opened.state, None, &WriteOptions::default()).unwrap_err();
         assert_eq!(error.class(), "unwritable", "{path} {role}: {error}");

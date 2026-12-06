@@ -8,10 +8,10 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
+use kurbo::{Affine, BezPath, Point, Rect, Shape as _, Vec2};
 use rdrawcraft_doc::{
     Cell, CellName, Document, MAX_SECTIONS_PER_SHEET, MAX_SHAPES_PER_PAGE, Owner, Section, Shape, ShapeRef, ShapeType, Sheet, SheetRef,
 };
-use kurbo::{Affine, BezPath, Point, Rect, Shape as _, Vec2};
 
 use super::operand::{self, Operand, Picked, pose_map};
 use super::rows::{self, Flags, Frame};

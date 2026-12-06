@@ -253,7 +253,9 @@ fn parse_part(r: &mut Reader<'_>, package: &Package) -> Result<Option<El>, OdgEr
     };
     let sc = Sc::empty().enter(&root);
     if !sc.is(&root, "document") {
-        r.warn("rdrawcraft_file_unreadable", || "RDrawCraft's document file is not a document of RDrawCraft's namespace, and is left unread".to_owned());
+        r.warn("rdrawcraft_file_unreadable", || {
+            "RDrawCraft's document file is not a document of RDrawCraft's namespace, and is left unread".to_owned()
+        });
         return Ok(None);
     }
     match Age::of(&root) {

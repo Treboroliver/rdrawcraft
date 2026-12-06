@@ -27,8 +27,8 @@
 //! **The captions are ours**, from the words of the specification's tables (no source read gives the dialog's own); the boxes' accessible names say which list a box is
 //! in ("Snap to guides", "Glue to guides").
 
-use rdrawcraft_engine::snap::{OPTIONS, STRENGTH_MAX, STRENGTHS, SnapSettings, StrengthDef, strength_pixels};
 use egui::{Context, CornerRadius, Id, Key, Modifiers, RichText, Sense, Stroke, StrokeKind, Ui, vec2};
+use rdrawcraft_engine::snap::{OPTIONS, STRENGTH_MAX, STRENGTHS, SnapSettings, StrengthDef, strength_pixels};
 use serde_json::{Map, Value, json};
 
 use crate::app::RdrawcraftApp;

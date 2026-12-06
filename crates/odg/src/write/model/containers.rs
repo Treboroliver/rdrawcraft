@@ -143,7 +143,8 @@ pub(super) fn dress(
     if !bounded(entries.iter().map(|p| &p.node), MOST_KEPT) {
         return Err(WriteError::Unsupported(WORDS_KEPT));
     }
-    let mut root = rdrawcraft_container::xml::parse(text.as_bytes()).map_err(|e| WriteError::SelfCheck(format!("the package made is not XML: {e}")))?;
+    let mut root =
+        rdrawcraft_container::xml::parse(text.as_bytes()).map_err(|e| WriteError::SelfCheck(format!("the package made is not XML: {e}")))?;
     let mut unplaced = 0usize;
     if let Some((_, attrs)) = own_root {
         // The package is written as an ODF 1.4 one (every part says so), whatever the file the model was read from was: the two prefixes of the pre-standard W3C namespaces (`fo` and

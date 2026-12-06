@@ -33,11 +33,9 @@ impl RdrawcraftApp {
         let y = area.top() + 4.0;
 
         let anchor = pos2(x, y);
-        egui::Area::new(ui.scope_id().with("selection_mini_toolbar"))
-            .order(egui::Order::Middle)
-            .fixed_pos(anchor)
-            .constrain_to(area)
-            .show(ui.ctx(), |ui| {
+        egui::Area::new(ui.scope_id().with("selection_mini_toolbar")).order(egui::Order::Middle).fixed_pos(anchor).constrain_to(area).show(
+            ui.ctx(),
+            |ui| {
                 Frame::new()
                     .fill(t.panel_fill)
                     .stroke(Stroke::new(1.0, t.panel_header_fill))
@@ -84,7 +82,8 @@ impl RdrawcraftApp {
                             }
                         });
                     });
-            });
+            },
+        );
     }
 
     fn selection_screen_rect(&self, cx: &Cx) -> Option<Rect> {

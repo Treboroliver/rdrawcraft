@@ -437,7 +437,8 @@ fn version_and_help_print_on_stdout_and_win_over_everything() {
         let out = cli(args, None);
         assert!(out.status.success(), "{args:?}");
         let help = text(&out.stdout);
-        for word in ["Usage:", "rdrawcraft-cli mcp", "rdrawcraft-cli run", "rdrawcraft-cli commands", "--headless", "--connect", "--commands", "7997"] {
+        for word in ["Usage:", "rdrawcraft-cli mcp", "rdrawcraft-cli run", "rdrawcraft-cli commands", "--headless", "--connect", "--commands", "7997"]
+        {
             assert!(help.contains(word), "{args:?}: no {word:?} in\n{help}");
         }
     }

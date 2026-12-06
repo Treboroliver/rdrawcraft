@@ -4,12 +4,12 @@
 
 use std::sync::{Arc, Mutex};
 
+use egui::{Key, Modifiers};
 use rdrawcraft_engine::Session;
 use rdrawcraft_engine::formatting::{Rgb, ShapeLook, look_of};
 use rdrawcraft_render::{Rendered, Renderer};
 use rdrawcraft_ui_egui::RdrawcraftApp;
 use rdrawcraft_ui_egui::render_worker::{Drawer, Job, MakeDrawer, bundled_drawer};
-use egui::{Key, Modifiers};
 use serde_json::{Value, json};
 
 use crate::editing::{click_at, edit_window, key, three_shapes, type_text};

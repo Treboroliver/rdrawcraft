@@ -2,10 +2,10 @@
 //! cheapest route costs** (`oracle.rs`): a Dijkstra over the whole Hanan grid at the clearance the outcome names, and none at the clearances before it; a scene the router
 //! calls `NoWay` has no route at any of the three. Scenes of whole numbers with no clearance are also held to a search over the unit lattice.
 
+use proptest::prelude::*;
 use rdrawcraft_route::{
     Clearance, Dir, DirSet, End, Obstacle, Obstacles, Outcome, Overlap, Point, Rect, Request, Separate, Settings, Wire, Wires, Work, route,
 };
-use proptest::prelude::*;
 
 use crate::oracle::{Case, best, cost_of, lattice};
 

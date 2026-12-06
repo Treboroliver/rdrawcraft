@@ -16,14 +16,14 @@
 
 use std::sync::Arc;
 
-use rdrawcraft_engine::doc::{DISPLAY_ORDER, SheetKind};
-use rdrawcraft_engine::sheetview::Place;
-use rdrawcraft_engine::{Result, shown};
 use egui::text::LayoutJob;
 use egui::{
     Align2, Color32, Context, CornerRadius, FontId, Galley, Id, Key, Modifiers, Rect, RichText, Role, Sense, Stroke, StrokeKind, TextBuffer,
     TextEdit, TextFormat, Ui, WidgetInfo, pos2, vec2,
 };
+use rdrawcraft_engine::doc::{DISPLAY_ORDER, SheetKind};
+use rdrawcraft_engine::sheetview::Place;
+use rdrawcraft_engine::{Result, shown};
 use serde_json::{Map, Value, json};
 
 use super::edit::{Begin, MAX_EDIT_CHARS, Then, edit_id, refusal_words};

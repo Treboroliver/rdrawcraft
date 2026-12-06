@@ -19,8 +19,8 @@ use std::sync::mpsc::{Receiver, Sender, TryRecvError, channel};
 use std::sync::{Arc, Weak};
 use std::time::Duration;
 
-use rdrawcraft_engine::{EngineError, OpenProblem, Session, guard, shown};
 use egui::{Align2, Context, CornerRadius, Frame, Margin, Order, Rect, Sense, Stroke, Ui, vec2};
+use rdrawcraft_engine::{EngineError, OpenProblem, Session, guard, shown};
 use serde_json::{Value, json};
 
 use crate::app::RdrawcraftApp;

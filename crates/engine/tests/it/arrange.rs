@@ -1293,10 +1293,14 @@ fn what_each_arrange_command_costs_on_a_page_of_500_shapes_and_300_connectors() 
     // Counted, not timed (`rdrawcraft_calc::work`): the commits each command makes and the steps they take, against the steps of the recalculation of
     // the whole page, which is what each would cost if it were not a recalculation of what changed.
     let mut copy = doc(&s).clone();
-    let whole =
-        rdrawcraft_calc::commit_in(&mut copy, &rdrawcraft_calc::Budget::default(), rdrawcraft_calc::EvalOptions::default(), rdrawcraft_calc::Scope::Page(1))
-            .stats
-            .steps;
+    let whole = rdrawcraft_calc::commit_in(
+        &mut copy,
+        &rdrawcraft_calc::Budget::default(),
+        rdrawcraft_calc::EvalOptions::default(),
+        rdrawcraft_calc::Scope::Page(1),
+    )
+    .stats
+    .steps;
     for (what, steps) in cases {
         let mut worst = (0, 0);
         for (counted, command, params) in steps {
@@ -1331,10 +1335,14 @@ fn the_most_ids_one_arrange_command_takes_on_a_page_of_that_many_shapes_is_bound
     })
     .unwrap();
     let mut copy = doc(&s).clone();
-    let whole =
-        rdrawcraft_calc::commit_in(&mut copy, &rdrawcraft_calc::Budget::default(), rdrawcraft_calc::EvalOptions::default(), rdrawcraft_calc::Scope::Page(1))
-            .stats
-            .steps;
+    let whole = rdrawcraft_calc::commit_in(
+        &mut copy,
+        &rdrawcraft_calc::Budget::default(),
+        rdrawcraft_calc::EvalOptions::default(),
+        rdrawcraft_calc::Scope::Page(1),
+    )
+    .stats
+    .steps;
     let ids: Vec<u32> = (1..=4_096).collect();
     // Counted, not timed: one commit for each command, of no more steps than the page has (a commit for each id would be 4,096 of them).
     for (what, command, params) in [

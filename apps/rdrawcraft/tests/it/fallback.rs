@@ -3,10 +3,10 @@
 
 use std::sync::Arc;
 
-use rdrawcraft_desktop::fallback::{Climb, Rung, Step, climb, configure_rung, ladder, step_of};
-use rdrawcraft_desktop::graphics::{Candidate, GraphicsEnv, Memory, Rules, Setup, System, choose, rung_order, selector_with};
 use eframe::egui_wgpu::{WgpuConfiguration, WgpuError, WgpuSetup, WgpuSetupCreateNew};
 use eframe::wgpu::{self, Backend, Backends, DeviceType, InstanceFlags, PowerPreference};
+use rdrawcraft_desktop::fallback::{Climb, Rung, Step, climb, configure_rung, ladder, step_of};
+use rdrawcraft_desktop::graphics::{Candidate, GraphicsEnv, Memory, Rules, Setup, System, choose, rung_order, selector_with};
 
 fn gpu(name: &str, backend: Backend, device_type: DeviceType) -> Candidate {
     Candidate { name: name.to_owned(), backend, device_type, presents: true }

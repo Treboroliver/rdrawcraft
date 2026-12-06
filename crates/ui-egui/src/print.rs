@@ -30,12 +30,12 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::sync::{Arc, Mutex};
 
+use egui::Context;
 use rdrawcraft_engine::doc::Document;
 use rdrawcraft_engine::print::{JobPlan, Pages, PrintColor, PrintOptions, TextMode, failure_words};
 use rdrawcraft_engine::{EngineError, Session, guard, shown};
 use rdrawcraft_fonts::FontDb;
 use rdrawcraft_render::Renderer;
-use egui::Context;
 use serde_json::{Map, Value, json};
 
 use crate::app::RdrawcraftApp;
@@ -983,8 +983,8 @@ fn send_to_printer(
         if cancel.is_cancelled() {
             return Err("the print was cancelled before anything was sent to the printer".to_owned());
         }
-        let printed =
-            rdrawcraft_engine::print::pdf(&mut renderer, document, &plan, run.first..run.first + run.count, &options).map_err(|e| failure_words(&e))?;
+        let printed = rdrawcraft_engine::print::pdf(&mut renderer, document, &plan, run.first..run.first + run.count, &options)
+            .map_err(|e| failure_words(&e))?;
         for s in &printed.skipped {
             if s.kind != rdrawcraft_render::SkipKind::Guide && !kinds.contains(&s.kind) {
                 kinds.push(s.kind);

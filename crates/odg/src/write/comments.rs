@@ -31,7 +31,7 @@ use super::frame::Editor;
 use super::lengths;
 use super::own;
 use super::scan::ScanPage;
-use super::scan::{RDRAWCRAFT_URI, OFFICE_URI};
+use super::scan::{OFFICE_URI, RDRAWCRAFT_URI};
 use super::splice::{WORDS_CARRIAGE_RETURN, WORDS_XML_CHAR, escape_value, has_bad_char};
 use super::text::escape_text;
 use super::{WriteError, WriteWork};

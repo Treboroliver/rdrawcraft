@@ -11,7 +11,7 @@ use std::sync::Arc;
 use rdrawcraft_calc::{Budget, Calculator, EvalOptions, OperandMode, RecalcReport, SaltPolicy, recalc_all_salted};
 use rdrawcraft_doc::{Cell, Document, FormulaSlot, RawNode, Reading, Row, Section, Shape, ShapeList, Sheet, Value};
 use rdrawcraft_formula::{BinaryOp, Expr, PERCENT_FUNCTION, Qualifier};
-use rdrawcraft_vsdx::{RdrawcraftPart, Limits, ReadReport, VsdxError, read_partial};
+use rdrawcraft_vsdx::{Limits, RdrawcraftPart, ReadReport, VsdxError, read_partial};
 use serde_json::{Value as Json, json};
 
 use super::control::Control;

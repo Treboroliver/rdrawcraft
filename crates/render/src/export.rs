@@ -14,9 +14,9 @@
 use std::fmt;
 use std::time::Duration;
 
+use kurbo::Affine;
 use rdrawcraft_color::Rgba;
 use rdrawcraft_doc::Document;
-use kurbo::Affine;
 use vello_cpu::Pixmap;
 
 use crate::limits::MAX_VIEW_PIXELS;

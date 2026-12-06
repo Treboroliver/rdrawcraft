@@ -66,7 +66,10 @@ fn dictionary(name: &str) -> FileName {
 #[test]
 fn the_keys_and_the_budget_are_the_documented_ones() {
     assert_eq!(WEB_PREFS_BYTES, 1 << 20, "1 MiB for all of RDrawCraft's keys");
-    assert_eq!((KEY_PREFIX, CONFIG_KEY, BROKEN_KEY, FILE_PREFIX), ("rdrawcraft.", "rdrawcraft.config", "rdrawcraft.config.broken", "rdrawcraft.proofing."));
+    assert_eq!(
+        (KEY_PREFIX, CONFIG_KEY, BROKEN_KEY, FILE_PREFIX),
+        ("rdrawcraft.", "rdrawcraft.config", "rdrawcraft.config.broken", "rdrawcraft.proofing.")
+    );
     assert_eq!(file_key(&dictionary("Custom.dic")), "rdrawcraft.proofing.dictionaries/Custom.dic");
     assert_eq!(file_key(&FileName::new(FileKind::AutoCorrect, "en.tsv").unwrap()), "rdrawcraft.proofing.autocorrect/en.tsv");
 }

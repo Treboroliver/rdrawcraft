@@ -146,7 +146,8 @@ mod tests {
     fn a_bad_path_is_reported_in_order_and_never_reinterpreted_as_a_local_name() {
         let opens = DocumentOpens::default();
         let root = std::env::current_dir().unwrap();
-        for path in [PathBuf::new(), PathBuf::from("https://example.org/a.rdrawcraft"), root.join("bad\0name"), root.join("x".repeat(MAX_PATH_BYTES))] {
+        for path in [PathBuf::new(), PathBuf::from("https://example.org/a.rdrawcraft"), root.join("bad\0name"), root.join("x".repeat(MAX_PATH_BYTES))]
+        {
             opens.push(&path);
             assert!(matches!(opens.next(), Some(Request::Refused(_))));
         }

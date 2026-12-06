@@ -1556,7 +1556,10 @@ impl<'p> Reader<'p> {
                 .iter()
                 .all(|n| matches!(n, Node::El(_)) || matches!(n, Node::Text(t) | Node::CData(t) if crate::passthrough::is_blank(t)));
         let only_data = solution.elements().count() == 1
-            && solution.attrs.iter().all(|(k, v)| (k == "Name" && (v == "RDrawCraft" || v == "DiaCraft")) || crate::unheld::is_standard_declaration(k, v))
+            && solution
+                .attrs
+                .iter()
+                .all(|(k, v)| (k == "Name" && (v == "RDrawCraft" || v == "DiaCraft")) || crate::unheld::is_standard_declaration(k, v))
             && solution
                 .children
                 .iter()

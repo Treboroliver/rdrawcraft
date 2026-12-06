@@ -3,11 +3,11 @@
 
 use std::sync::Arc;
 
+use kurbo::{Affine, BezPath, Shape as _, Stroke};
 use rdrawcraft_color::Rgba;
 use rdrawcraft_render::export::{ExportError, PageLayout, export_png};
 use rdrawcraft_render::{Paint, Pixmap, Renderer, SkipKind, Target, TextRun};
 use rdrawcraft_testkit::build::ShapeBuilder;
-use kurbo::{Affine, BezPath, Shape as _, Stroke};
 
 use crate::support::*;
 

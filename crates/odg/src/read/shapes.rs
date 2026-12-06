@@ -2794,9 +2794,9 @@ fn shape_style(r: &mut Reader, cx: &mut Cx<'_>, graphic: Option<usize>, paragrap
             Some([l, f, t]) => {
                 (line, fill, text_link) = (Some(l), Some(f), Some(t));
             }
-            None => {
-                r.warn("rdrawcraft_links_unknown", || "a shape's RDrawCraft links name a style the drawing does not have; its parent is used".to_owned())
-            }
+            None => r.warn("rdrawcraft_links_unknown", || {
+                "a shape's RDrawCraft links name a style the drawing does not have; its parent is used".to_owned()
+            }),
         }
     }
     let links = Links { line: Some(sheet_of(line)), fill: Some(sheet_of(fill)), text: Some(sheet_of(text_link)) };

@@ -3,8 +3,8 @@
 //! (`tests/it/stencils2_network.rs`, `stencils2_computers.rs`) run on every master beside these.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use rdrawcraft_doc::{Document, Owner, Resolver, SectionKey, SheetRef};
 use kurbo::Shape;
+use rdrawcraft_doc::{Document, Owner, Resolver, SectionKey, SheetRef};
 use serde_json::{Value, json};
 
 use super::glyphs;
@@ -138,8 +138,9 @@ fn the_two_lines_are_a_fixed_zigzag_that_glues_and_a_right_angle_connector_with_
     // A drop of the link has the route style 1 (right angle) and the zigzag keeps its marker-less drop.
     let (doc, page, id) = dropped(link);
     let sheet = SheetRef::Shape(doc.find_shape(Owner::Page(page), id).unwrap());
-    let route =
-        Resolver::new(&doc).resolve(&sheet, &rdrawcraft_doc::CellAddr::direct("ShapeRouteStyle")).and_then(|f| f.value.cell?.value.as_ref()?.number());
+    let route = Resolver::new(&doc)
+        .resolve(&sheet, &rdrawcraft_doc::CellAddr::direct("ShapeRouteStyle"))
+        .and_then(|f| f.value.cell?.value.as_ref()?.number());
     assert_eq!(route, Some(1.0));
     for line in [zigzag, link] {
         assert!(line.dress().is_none(), "{}: a line holds no device data", line.id);

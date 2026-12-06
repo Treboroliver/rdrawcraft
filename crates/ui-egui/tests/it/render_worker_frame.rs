@@ -8,11 +8,11 @@
 use std::sync::Arc;
 use std::time::Duration;
 
+use kurbo::Affine;
 use rdrawcraft_doc::{Document, RowKey};
 use rdrawcraft_render::{Limits, View};
 use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 use rdrawcraft_ui_egui::render_worker::{Job, RenderWorker, bundled_drawer};
-use kurbo::Affine;
 
 /// `columns` by `rows` boxes of 1.2 by 0.6 inch, each with a label, and a connector from each to its right neighbour, on a page of `w` by `h` inches.
 fn diagram(columns: u32, rows: u32, w: f64, h: f64) -> Document {

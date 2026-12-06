@@ -5,11 +5,11 @@
 
 use std::time::{Duration, Instant};
 
+use egui::Modifiers;
 use rdrawcraft_engine::Session;
 use rdrawcraft_ui_egui::RdrawcraftApp;
 use rdrawcraft_ui_egui::edit::scene::{Kind, MAX_GROUP_DEPTH, MAX_MEMBERS, Scene};
 use rdrawcraft_ui_egui::render_worker::bundled_drawer;
-use egui::Modifiers;
 use serde_json::json;
 
 use crate::editing::{click_at, drag_with, frame_of};

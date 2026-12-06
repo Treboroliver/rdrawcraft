@@ -17,10 +17,10 @@
 //! `LineToNodeX` of 0.125 drawing inch at a scale of 10 is 0.0125 inch), while the Spacing dialog's Defaults are the root's values *on paper*: the two differ there, and the
 //! window shows both as they are.
 
+use egui::{Align, Layout, RichText, Ui, vec2};
 use rdrawcraft_engine::draw::RouteStyle;
 use rdrawcraft_engine::draw::length_unit;
 use rdrawcraft_units::Unit;
-use egui::{Align, Layout, RichText, Ui, vec2};
 use serde_json::{Map, Value, json};
 
 use super::routing_preview::{Inputs, Look, Preview, paint};

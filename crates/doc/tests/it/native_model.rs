@@ -11,7 +11,9 @@ use rdrawcraft_doc::odf::{
     OdfStyle, OdfText, OdfTextStyle, TextGroup,
 };
 use rdrawcraft_doc::package::{ContentTypeRow, CustomProp, Ext, ExtData, Format, Kept, MAX_PARTS, Part, PartRole, Rel, VsdxHeld, VsdxRest};
-use rdrawcraft_doc::stamp::{Digest, Stamp, stamp_cells, stamp_row, stamp_rows_named, stamp_section, stamp_sections, stamp_text_group, stamp_text_row};
+use rdrawcraft_doc::stamp::{
+    Digest, Stamp, stamp_cells, stamp_row, stamp_rows_named, stamp_section, stamp_sections, stamp_text_group, stamp_text_row,
+};
 use rdrawcraft_doc::{
     Cell, CellExtra, CellName, Connect, DocError, DocProps, Document, FaceName, ForeignData, Master, Page, Passthrough, RawAttrs, RawElement,
     RawNode, Row, Section, Shape, Sheet, Style, TextPart, Value, listed_cells,
@@ -574,7 +576,8 @@ fn a_text_rows_stamp_is_the_hash_of_the_splice_writers_key() {
     row.cells.insert(CellName::new("Color"), Cell::inherited(Some(Value::from_text("5"))));
     assert_eq!(stamp_text_row(&row), text_row_hash("Case=?;Color=?;Pos=?;Size=0.20|IN;Style=1|;"));
     // A `No Formula` constant is its value; a row with no cell is the domain alone, and every row with none is the same.
-    row.cells.insert(CellName::new("Pos"), Cell { formula: rdrawcraft_doc::FormulaSlot::NoFormula, value: Some(Value::from_text("2")), ..Cell::new() });
+    row.cells
+        .insert(CellName::new("Pos"), Cell { formula: rdrawcraft_doc::FormulaSlot::NoFormula, value: Some(Value::from_text("2")), ..Cell::new() });
     assert_eq!(stamp_text_row(&row), text_row_hash("Case=?;Color=?;Pos=2|;Size=0.20|IN;Style=1|;"));
     assert_eq!(stamp_text_row(&Row::default()), text_row_hash(""));
     assert_eq!(stamp_text_row(&Row { ix: Some(4), name: Some(text("n")), del: true, ..Row::default() }), text_row_hash(""));

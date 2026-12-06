@@ -6,11 +6,11 @@ use std::path::Path;
 use std::sync::mpsc::Sender;
 use std::time::{Duration, Instant};
 
-use rdrawcraft_ui_egui::snap_dialog::boxed_options;
-use rdrawcraft_ui_egui::{ControlRequest, work};
 use egui::accesskit::Toggled;
 use egui::{Key, Modifiers, Pos2, Rect, vec2};
 use egui_kittest::kittest::{NodeT, Queryable};
+use rdrawcraft_ui_egui::snap_dialog::boxed_options;
+use rdrawcraft_ui_egui::{ControlRequest, work};
 use serde_json::{Value, json};
 
 use crate::editing::{at, drag_tile_to, drag_with, edit_window, hold, key, shape_ids, three_shapes};

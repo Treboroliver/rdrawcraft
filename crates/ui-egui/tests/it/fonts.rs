@@ -5,12 +5,12 @@
 use std::sync::{Arc, Mutex, mpsc::channel};
 use std::time::{Duration, Instant};
 
+use egui::{FontDefinitions, FontFamily, FontId};
 use rdrawcraft_engine::Session;
 use rdrawcraft_engine::measure::{SharedFonts, scan_fonts_with, set_measure_fonts};
 use rdrawcraft_fonts::{FontDb, synth::SynthFont};
 use rdrawcraft_ui_egui::RdrawcraftApp;
 use rdrawcraft_ui_egui::fonts::{font_definitions, font_definitions_with, strong_family};
-use egui::{FontDefinitions, FontFamily, FontId};
 
 use crate::support::window;
 

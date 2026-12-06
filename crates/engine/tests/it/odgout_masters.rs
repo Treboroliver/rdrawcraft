@@ -252,7 +252,11 @@ fn picture_master() -> Vec<u8> {
     let picture = r#"<Shape ID="5" Type="Foreign"><Cell N="PinX" V="1"/><Cell N="PinY" V="0.5"/><Cell N="Width" V="2"/><Cell N="Height" V="1"/><Cell N="LocPinX" V="1" F="Width*0.5"/><Cell N="LocPinY" V="0.5" F="Height*0.5"/><ForeignData ForeignType="Bitmap" CompressionType="PNG"><Rel r:id="rId1"/></ForeignData></Shape>"#;
     let page = shape_with(10, r#" Master="1" Type="Foreign""#, r#"<Cell N="PinX" V="3"/><Cell N="PinY" V="4"/>"#);
     base()
-        .master(MasterSpec::new(1, "Picture").shapes(picture).rel("rId1", &format!("{}image", rdrawcraft_testkit::package::OD), "../media/image1.png"))
+        .master(MasterSpec::new(1, "Picture").shapes(picture).rel(
+            "rId1",
+            &format!("{}image", rdrawcraft_testkit::package::OD),
+            "../media/image1.png",
+        ))
         .page(PageSpec::new(1, "Page-1").sheet(page_sheet()).shapes(&page))
         .with(rdrawcraft_testkit::package::Pkg::new().part("/visio/media/image1.png", "image/png", out))
         .build()

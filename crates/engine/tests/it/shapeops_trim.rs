@@ -7,8 +7,8 @@
 
 use std::sync::Arc;
 
-use rdrawcraft_doc::{Cell, CellName, Document, Row, Value};
 use kurbo::Shape as _;
+use rdrawcraft_doc::{Cell, CellName, Document, Row, Value};
 use serde_json::json;
 
 use crate::shapeops::{

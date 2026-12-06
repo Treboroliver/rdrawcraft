@@ -1,9 +1,9 @@
 //! Hostile input: rows of any numbers, in any order, give a path or an error, never a panic, a hang or a NaN (AGENTS.md, Never crash).
 
-use rdrawcraft_geom::kurbo::{Line, PathEl, Point, Rect};
-use rdrawcraft_geom::{GeomError, GeomRow, InfiniteLine, MAX_ROWS, Nurbs, NurbsPoint, Polyline, WarningKind, build_paths};
 use proptest::prelude::*;
 use proptest::test_runner::TestCaseError;
+use rdrawcraft_geom::kurbo::{Line, PathEl, Point, Rect};
+use rdrawcraft_geom::{GeomError, GeomRow, InfiniteLine, MAX_ROWS, Nurbs, NurbsPoint, Polyline, WarningKind, build_paths};
 
 use crate::{ln, mv, size};
 

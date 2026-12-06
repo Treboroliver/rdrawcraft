@@ -7,10 +7,10 @@ use std::sync::Arc;
 use std::sync::mpsc::Sender;
 use std::time::{Duration, Instant};
 
+use egui::{Color32, ColorImage, ViewportCommand};
 use rdrawcraft_engine::Session;
 use rdrawcraft_engine::file_access::AutomationRoots;
 use rdrawcraft_ui_egui::{ControlRequest, RdrawcraftApp};
-use egui::{Color32, ColorImage, ViewportCommand};
 use serde_json::{Value, json};
 
 use crate::stencil_files::write_stencil;
@@ -401,7 +401,11 @@ fn a_save_shortcut_sent_through_the_channel_is_kept_to_the_write_roots() {
     let pos = centre_of(&window, "qat.Save");
     crate::support::click(&mut window, pos);
     frames(&mut window, 10);
-    assert_ne!(std::fs::read(world.dir.file("outside").join("drawing.rdrawcraft")).unwrap(), before, "the person's own Save is not kept to the roots");
+    assert_ne!(
+        std::fs::read(world.dir.file("outside").join("drawing.rdrawcraft")).unwrap(),
+        before,
+        "the person's own Save is not kept to the roots"
+    );
 }
 
 /// A question the person raised and a program answers: the answer is the program's, and is kept.

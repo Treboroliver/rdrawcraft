@@ -129,7 +129,12 @@ fn saved_after(source: &[u8], make: impl FnOnce(&mut Session)) -> Saved {
 
 impl Saved {
     fn each(&self) -> [(&'static str, &Document); 4] {
-        [("the session", &self.session), ("the splice save", &self.splice), ("the .rdrawcraft file", &self.rdrawcraft), ("the model save", &self.model)]
+        [
+            ("the session", &self.session),
+            ("the splice save", &self.splice),
+            ("the .rdrawcraft file", &self.rdrawcraft),
+            ("the model save", &self.model),
+        ]
     }
 }
 

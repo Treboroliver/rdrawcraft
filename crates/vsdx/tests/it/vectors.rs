@@ -3,7 +3,7 @@
 //! here: `docs/file-format-parity.md` lists them by owner.
 
 use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape};
-use rdrawcraft_vsdx::{RdrawcraftPart, Limits, Variant};
+use rdrawcraft_vsdx::{Limits, RdrawcraftPart, Variant};
 
 use crate::{read_ok, read_with};
 

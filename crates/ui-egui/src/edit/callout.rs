@@ -11,8 +11,8 @@
 //! A drag that ends where it began sends nothing. The drag is drawn as the line from the callout to the pointer, green over a shape it would tie to, with the handle at the pointer; Escape drops it.
 //! The handle's colour is the theme's token `callout_handle`.
 
-use rdrawcraft_engine::draw::callouts;
 use egui::{Painter, Pos2, Shape, Stroke, vec2};
+use rdrawcraft_engine::draw::callouts;
 
 use super::geom::{self, P};
 use super::gesture::{Gesture, Mode, Target};

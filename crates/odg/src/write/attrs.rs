@@ -258,7 +258,8 @@ impl<'a> TagEdit<'a> {
         text: &str,
     ) -> Result<(), WriteError> {
         let (conventional_prefix, uri) = conventional(ns).ok_or(WriteError::Mismatch("a namespace the writer does not write attributes of"))?;
-        let table_owns = if ns == Ns::Rdrawcraft { crate::ext::names::owned(local) } else { owns(&format!("{conventional_prefix}:{local}")).is_some() };
+        let table_owns =
+            if ns == Ns::Rdrawcraft { crate::ext::names::owned(local) } else { owns(&format!("{conventional_prefix}:{local}")).is_some() };
         if !table_owns {
             return Err(WriteError::Mismatch("an attribute the ownership table does not own"));
         }

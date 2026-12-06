@@ -1506,8 +1506,11 @@ fn lo_tier3_read() {
         let bytes = std::fs::read(&path).unwrap();
         let (doc, report) = read(&bytes, &Limits::default()).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
         let page = doc.pages.get(0).unwrap();
-        let mut line =
-            format!("{}: stale {} ", path.file_name().unwrap().to_string_lossy(), report.warning_counts.get("rdrawcraft_stale").copied().unwrap_or(0));
+        let mut line = format!(
+            "{}: stale {} ",
+            path.file_name().unwrap().to_string_lossy(),
+            report.warning_counts.get("rdrawcraft_stale").copied().unwrap_or(0)
+        );
         for (at, shape) in page.shapes.iter().enumerate() {
             let geometry = shape.sheet.section(&SectionKey::new("Geometry", Some(0)));
             line.push_str(&format!(

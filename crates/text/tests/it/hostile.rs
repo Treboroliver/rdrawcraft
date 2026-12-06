@@ -8,10 +8,10 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
+use proptest::prelude::*;
 use rdrawcraft_fonts::FontDb;
 use rdrawcraft_fonts::synth::SynthFont;
 use rdrawcraft_text::{BlockFormat, CharFormat, Laid, Note, ParaFormat, Run, lay_out, limits, work};
-use proptest::prelude::*;
 
 use crate::{cf, db, left, pt, run};
 

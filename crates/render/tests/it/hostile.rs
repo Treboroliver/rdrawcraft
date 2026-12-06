@@ -6,10 +6,10 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
+use kurbo::Affine;
 use rdrawcraft_doc::Document;
 use rdrawcraft_render::{Cancel, Limits, Renderer, SkipKind, View};
 use rdrawcraft_testkit::build::ShapeBuilder;
-use kurbo::Affine;
 
 use crate::support::*;
 

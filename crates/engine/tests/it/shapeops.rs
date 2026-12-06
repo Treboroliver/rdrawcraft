@@ -9,12 +9,12 @@
 use std::sync::Arc;
 
 use craft_pathops::FillRule;
+use kurbo::{Affine, BezPath, PathEl, Point, Size, Vec2};
 use rdrawcraft_doc::{
     Cell, CellAddr, CellName, Document, Links, Owner, Resolver, Row, Section, SectionKey, Shape, ShapeRef, ShapeType, Sheet, SheetRef, Value,
 };
 use rdrawcraft_engine::{EngineError, Session};
 use rdrawcraft_geom::{SectionFlags, build_paths, combined_fill, even_odd_contains};
-use kurbo::{Affine, BezPath, PathEl, Point, Size, Vec2};
 use serde_json::{Value as Json, json};
 
 use crate::{Snapshot, blank_session, run, snapshot};
@@ -82,7 +82,8 @@ impl Build {
     }
 
     pub(crate) fn text(mut self, text: &str) -> Build {
-        self.shape.text = Some(Arc::new(rdrawcraft_doc::Text { parts: vec![rdrawcraft_doc::TextPart::Chars(Arc::from(text))], ..Default::default() }));
+        self.shape.text =
+            Some(Arc::new(rdrawcraft_doc::Text { parts: vec![rdrawcraft_doc::TextPart::Chars(Arc::from(text))], ..Default::default() }));
         self
     }
 

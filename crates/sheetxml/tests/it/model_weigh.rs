@@ -3,9 +3,9 @@
 //! count of the others is less than the count of all.
 use std::sync::Arc;
 
+use proptest::prelude::*;
 use rdrawcraft_doc::{Cell, CellName, Connect, Document, Page, RawElement, RawNode, Row, Section, Shape, ShapeList, Sheet, Text, TextPart, Value};
 use rdrawcraft_sheetxml::model::{Added, Released, allocations_walked, grown, held_bytes_of, whole_walks};
-use proptest::prelude::*;
 
 fn v(text: &str) -> Cell {
     Cell::constant(Value::from_text(text))

@@ -772,7 +772,9 @@ fn shapes_that_share_a_big_sheet_stamp_it_once() {
     let sheet = Arc::new({
         let mut sheet = rdrawcraft_doc::Sheet::default();
         for i in 0..400 {
-            sheet.cells.insert(rdrawcraft_doc::CellName::new(&format!("C{i}")), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("1")));
+            sheet
+                .cells
+                .insert(rdrawcraft_doc::CellName::new(&format!("C{i}")), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("1")));
         }
         sheet
     });

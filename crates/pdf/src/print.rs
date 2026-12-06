@@ -19,10 +19,10 @@
 use std::time::Duration;
 
 use craft_pdf::write::{self, Metadata, Writer};
+use kurbo::Affine;
 use rdrawcraft_doc::Document;
 use rdrawcraft_render::print::{PrintColor, Sheet, draw_sheet};
 use rdrawcraft_render::{Renderer, SkipKind, Skipped};
-use kurbo::Affine;
 use web_time::Instant;
 
 use crate::target::PdfTarget;

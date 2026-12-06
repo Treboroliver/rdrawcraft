@@ -2,8 +2,8 @@
 //! checked is the drawing's own text, the undo history and the window's state: the dialog is a floating window that does not shade the drawing area, Find Next selects the
 //! shape of a match and shows its page, and Replace and Replace All are the engine's `edit.replace`.
 
-use rdrawcraft_ui_egui::RdrawcraftApp;
 use egui::{Key, Modifiers, vec2};
+use rdrawcraft_ui_egui::RdrawcraftApp;
 use serde_json::{Value, json};
 
 use crate::editing::{edit_window, key, type_text};

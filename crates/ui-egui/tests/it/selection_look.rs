@@ -4,9 +4,9 @@
 //! ends. What is checked is what the last frame painted (the shapes egui was given), found by the colours of the theme's tokens; the sizes are points and do not
 //! change with the zoom.
 
-use rdrawcraft_ui_egui::theme::{Tokens, select};
 use egui::epaint::ColorMode;
 use egui::{Color32, Modifiers, Pos2, Rect, Shape, pos2};
+use rdrawcraft_ui_egui::theme::{Tokens, select};
 use serde_json::json;
 
 use crate::editing::{at, edit_window, frame_of, shape_ids, three_shapes};

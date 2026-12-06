@@ -539,7 +539,10 @@ fn a_style_sheet_whose_line_pattern_was_edited_is_a_dash_with_its_definition_in_
     let path = dir.path("b.odg");
     run(&mut reopened(&native), "file.save_as", json!({ "path": path }));
     let (content, styles) = parts(&path);
-    assert!(styles.contains("draw:stroke-dash=\"RDrawCraft_20_dash_20_6\""), "the common style names the dash another program draws it with: {styles}");
+    assert!(
+        styles.contains("draw:stroke-dash=\"RDrawCraft_20_dash_20_6\""),
+        "the common style names the dash another program draws it with: {styles}"
+    );
     check_definitions(&styles, &ROUND, "", &[6]);
     assert!(!content.contains("RDrawCraft_20_dash"), "the shape follows the style and names no dash of its own: {content}");
     assert_eq!(lines(&mut reopened(&path))[0].1, 6, "and the pattern comes back through the style");

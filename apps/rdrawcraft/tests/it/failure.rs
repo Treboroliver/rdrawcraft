@@ -67,7 +67,10 @@ fn a_back_end_the_person_asked_for_is_named_and_the_box_says_it_was_not_swapped(
     f.forced_backend = Some("metal".to_owned());
     let text = f.message();
     assert!(text.contains(r#"WGPU_BACKEND is set to "metal""#), "{text}");
-    assert!(text.contains("only that") && text.contains("Remove it"), "RDrawCraft tried only what was asked, and the way out is to remove it: {text}");
+    assert!(
+        text.contains("only that") && text.contains("Remove it"),
+        "RDrawCraft tried only what was asked, and the way out is to remove it: {text}"
+    );
     let plain = failure(System::Windows, window(&["x"])).message();
     assert!(!plain.contains("is set to"), "nothing is said about a variable that is not set: {plain}");
 }

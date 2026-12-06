@@ -4,10 +4,10 @@
 //! These run under `proptest` with a fixed budget of cases; a failure prints the input that made it. Random bytes find crashes and
 //! not hangs: the shapes that cost the most are built by hand in `cost.rs` and counted.
 
+use proptest::prelude::*;
 use rdrawcraft_container::xml::{Node, Tree, parse, parse_with, to_bytes};
 use rdrawcraft_container::zip::{Archive, ArchiveWriter, Copied, Method, copy_account};
 use rdrawcraft_container::{Limits, Work, XmlLimits};
-use proptest::prelude::*;
 
 use crate::stream;
 use crate::zipbuild::{Item, Opts, build_with, extra_record};

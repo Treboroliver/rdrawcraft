@@ -9,6 +9,7 @@ use std::path::Path;
 use std::sync::mpsc::Sender;
 use std::time::{Duration, Instant};
 
+use egui::{Key, Modifiers};
 use rdrawcraft_engine::Session;
 use rdrawcraft_engine::formatting::{Rgb, look_of};
 use rdrawcraft_testkit::package::{cell, shape};
@@ -16,7 +17,6 @@ use rdrawcraft_ui_egui::render_worker::bundled_drawer;
 use rdrawcraft_ui_egui::ribbon::spec::{self, Kind};
 use rdrawcraft_ui_egui::work;
 use rdrawcraft_ui_egui::{ControlRequest, RdrawcraftApp};
-use egui::{Key, Modifiers};
 use serde_json::json;
 
 use crate::editing::{click_at, click_with, drag_with, frame_of, key, shape_ids, type_text};

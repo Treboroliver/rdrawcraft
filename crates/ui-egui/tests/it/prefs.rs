@@ -3,11 +3,11 @@
 
 use std::sync::Arc;
 
+use eframe::App;
 use rdrawcraft_engine::Session;
 use rdrawcraft_engine::prefs::SCHEMA_VERSION;
 use rdrawcraft_ui_egui::RdrawcraftApp;
 use rdrawcraft_ui_egui::prefs_host::{LocaleSource, MemoryHost, Profile, WindowPrefs};
-use eframe::App;
 use serde_json::json;
 
 use crate::support::{run_command, window};

@@ -7,11 +7,11 @@
 
 use std::path::PathBuf;
 
+use egui::epaint::{ClippedPrimitive, Primitive};
+use egui::{Pos2, Rect, pos2, vec2};
 use rdrawcraft_testkit::package::{MasterSpec, VsdxBuilder, shape, shape_with};
 use rdrawcraft_ui_egui::theme::Tokens;
 use rdrawcraft_ui_egui::tile_ends::UNIT;
-use egui::epaint::{ClippedPrimitive, Primitive};
-use egui::{Pos2, Rect, pos2, vec2};
 use serde_json::{Value, json};
 
 use crate::editing::edit_window_with;

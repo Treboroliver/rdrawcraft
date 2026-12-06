@@ -15,8 +15,8 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
-use rdrawcraft_engine::{EngineError, Session, guard, shown};
 use egui::Context;
+use rdrawcraft_engine::{EngineError, Session, guard, shown};
 use serde_json::{Value, json};
 
 use crate::app::RdrawcraftApp;

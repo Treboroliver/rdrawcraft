@@ -2,9 +2,9 @@
 //! headers agree; only stored and deflated entries; legal names. And the tree writer (`xml_out.rs`):
 //! a tree written and read again is the tree.
 
+use proptest::prelude::*;
 use rdrawcraft_opc::xml::{El, Node, SpanKind, XmlWriteError, child_spans, parse, split_document, to_bytes};
 use rdrawcraft_opc::{Limits, Package, PackageWriter, WriteError};
-use proptest::prelude::*;
 
 use crate::content_types_xml;
 

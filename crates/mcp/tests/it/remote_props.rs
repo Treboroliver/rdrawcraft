@@ -14,8 +14,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use rdrawcraft_mcp::{Backend, ClientConfig, ControlClient};
 use proptest::prelude::*;
+use rdrawcraft_mcp::{Backend, ClientConfig, ControlClient};
 use serde_json::{Value, json};
 
 /// The longest reply the client reads in these tests: a line of `HUGE` bytes is over it.

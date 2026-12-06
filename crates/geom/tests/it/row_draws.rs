@@ -2,7 +2,9 @@
 //! The steps must be the stroke path `build_paths` makes, row by row.
 
 use rdrawcraft_geom::kurbo::PathEl;
-use rdrawcraft_geom::{Bound, DrawStep, GeomError, GeomRow, MAX_PATH_ELEMENTS, MAX_ROWS, Polyline, build_paths, build_paths_bounded, build_row_draws};
+use rdrawcraft_geom::{
+    Bound, DrawStep, GeomError, GeomRow, MAX_PATH_ELEMENTS, MAX_ROWS, Polyline, build_paths, build_paths_bounded, build_row_draws,
+};
 
 use crate::{arc_to, build_plain, ln, mv, p, size};
 

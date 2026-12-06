@@ -76,7 +76,8 @@ fn a_new_group_on_a_page_that_carries_z_index_has_a_value_and_its_members_have_n
         push_shape(&mut o.doc, pair(first, 10.0));
         let mut work = rdrawcraft_odg::WriteWork::default();
         let options = rdrawcraft_odg::WriteOptions::default();
-        rdrawcraft_odg::write_counted(&o.doc, Some(&rdrawcraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }), &options, &mut work).unwrap();
+        rdrawcraft_odg::write_counted(&o.doc, Some(&rdrawcraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }), &options, &mut work)
+            .unwrap();
         work.checked_attributes
     };
     let plain = |name: &str, x: u32| {

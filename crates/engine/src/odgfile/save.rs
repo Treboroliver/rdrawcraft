@@ -304,7 +304,8 @@ pub(crate) fn save_model(cmd: &str, s: &Session, doc: &Arc<Document>, variant: V
     options.limits.max_write_memory = max.saturating_sub(held);
     let written = write_with(to_write, None, &options).map_err(|e| model_refusal(cmd, &e, held, max))?;
     // What the file carries is the save result's `carried` field, never a warning (the design's 5.6; ODF decision 8): the writer's notes of it, and of the signatures, are the field's.
-    let is_carried = |note: &&rdrawcraft_odg::SaveNote| matches!(note, rdrawcraft_odg::SaveNote::Carried { .. } | rdrawcraft_odg::SaveNote::SignatureStale);
+    let is_carried =
+        |note: &&rdrawcraft_odg::SaveNote| matches!(note, rdrawcraft_odg::SaveNote::Carried { .. } | rdrawcraft_odg::SaveNote::SignatureStale);
     warnings.extend(written.notes.iter().filter(|note| !is_carried(note)).map(ToString::to_string));
     let signatures = if written.notes.contains(&rdrawcraft_odg::SaveNote::SignatureStale) {
         across::classes::signatures_of(to_write, rdrawcraft_doc::Format::Odf)
@@ -737,7 +738,8 @@ mod tests {
         );
         for words in [WAY_OUT, WAY_OUT_REDO, WAY_OUT_REDO_STYLE, FLAT_WAY_OUT, FLAT_WAY_OUT_REDO, FLAT_WAY_OUT_REDO_STYLE] {
             assert!(
-                !words.contains("until saving in other formats is written") && words.contains("use Save As to save the drawing as a .rdrawcraft file"),
+                !words.contains("until saving in other formats is written")
+                    && words.contains("use Save As to save the drawing as a .rdrawcraft file"),
                 "{words}"
             );
         }

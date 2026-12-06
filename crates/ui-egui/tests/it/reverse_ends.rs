@@ -2,10 +2,10 @@
 //! Rotate Shapes under Position on Home, Arrange; **Ctrl+Alt+R**; all of them sending `connector.reverse_ends` for the connectors and lines among the shapes selected, greyed when there are none.
 //! What a test checks is the document the command changed, one undo step, and what the window says of the rows and the key.
 
-use rdrawcraft_doc::{Document, Owner, Resolver, SheetRef};
 use egui::os::OperatingSystem;
 use egui::{Key, Modifiers};
 use egui_kittest::kittest::Queryable;
+use rdrawcraft_doc::{Document, Owner, Resolver, SheetRef};
 use serde_json::json;
 
 use crate::editing::{at, click_at, edit_window, key};

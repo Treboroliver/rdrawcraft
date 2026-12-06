@@ -26,8 +26,8 @@ use crate::snap::{PageReads, SnapPage, SnapSettings};
 use crate::stencil::OpenedStencils;
 
 mod held;
-use rdrawcraft_sheetxml::model::{EDIT_MODEL_BYTES, held_bytes_of};
 use held::{Edit, Held};
+use rdrawcraft_sheetxml::model::{EDIT_MODEL_BYTES, held_bytes_of};
 
 /// Most levels of commands running commands. The registry's own commands never run each other more
 /// than a level or two deep; the cap turns a runaway recursion into an error instead of a stack overflow.

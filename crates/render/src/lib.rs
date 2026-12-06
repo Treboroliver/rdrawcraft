@@ -102,18 +102,18 @@ mod kani_proofs;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;
 
+use kurbo::Affine;
 use rdrawcraft_color::Rgba;
 use rdrawcraft_doc::{Document, SheetRef};
 use rdrawcraft_fonts::FontDb;
-use kurbo::Affine;
 
 pub use clock::Clock;
-pub use rdrawcraft_fonts::Face;
-pub use rdrawcraft_text::{GlyphRun, Laid, Line, PlacedGlyph};
 pub use face::{FaceReader, with_face_reader};
 pub use geometry::{geom_rows, geom_rows_worked};
 pub use limits::{Cancel, Limits};
 pub use par::{MAX_THREADS, ParStats, Parallel, default_threads, threads_from};
+pub use rdrawcraft_fonts::Face;
+pub use rdrawcraft_text::{GlyphRun, Laid, Line, PlacedGlyph};
 pub use read::{UNSAVED_STEPS, Val as CellValue, read_cell, read_cell_within};
 pub use shape_text::ShapeText;
 pub use skips::{SkipKind, Skipped};

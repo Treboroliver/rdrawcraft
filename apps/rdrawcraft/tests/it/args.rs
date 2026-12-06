@@ -267,7 +267,8 @@ fn a_file_named_like_a_root_flag_after_two_dashes_is_a_file() {
 
 #[test]
 fn the_help_says_what_the_roots_are_and_how_to_give_them() {
-    for word in ["--automation-read-root", "--automation-write-root", "RDRAWCRAFT_AUTOMATION_READ_ROOT", "RDRAWCRAFT_AUTOMATION_WRITE_ROOT", "folder"] {
+    for word in ["--automation-read-root", "--automation-write-root", "RDRAWCRAFT_AUTOMATION_READ_ROOT", "RDRAWCRAFT_AUTOMATION_WRITE_ROOT", "folder"]
+    {
         assert!(USAGE.contains(word), "the help does not say {word}");
     }
 }

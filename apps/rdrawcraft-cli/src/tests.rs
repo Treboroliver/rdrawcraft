@@ -373,7 +373,10 @@ fn roundtrip_takes_via_and_the_salted_edits_and_nothing_else() {
         edit,
     };
     assert_eq!(parse(&["roundtrip", "d.vsdx", "--out", "e.vsdx"]), Ok(Action::Roundtrip(make(None, None, None))), "the options are all optional");
-    assert_eq!(parse(&["roundtrip", "d.vsdx", "--out", "e.vsdx", "--via", "rdrawcraft"]), Ok(Action::Roundtrip(make(Some(Via::Rdrawcraft), None, None))));
+    assert_eq!(
+        parse(&["roundtrip", "d.vsdx", "--out", "e.vsdx", "--via", "rdrawcraft"]),
+        Ok(Action::Roundtrip(make(Some(Via::Rdrawcraft), None, None)))
+    );
     assert_eq!(
         parse(&["roundtrip", "--via=rdrawcraft", "d.vsdx", "--out=e.vsdx"]),
         Ok(Action::Roundtrip(make(Some(Via::Rdrawcraft), None, None))),

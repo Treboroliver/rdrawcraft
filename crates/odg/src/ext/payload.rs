@@ -457,9 +457,9 @@ pub(crate) fn decode(r: &mut Reader<'_>, pairs: &[(String, String)]) -> Result<T
                 for token in value.split_ascii_whitespace().take(MOST_ATTRIBUTES * 4) {
                     match Gone::parse(token) {
                         Some(g) => t.gone.push(g),
-                        None => {
-                            r.warn("rdrawcraft_tier2_unreadable", || "a token of a shape's RDrawCraft removals names nothing, and is left out".to_owned())
-                        }
+                        None => r.warn("rdrawcraft_tier2_unreadable", || {
+                            "a token of a shape's RDrawCraft removals names nothing, and is left out".to_owned()
+                        }),
                     }
                 }
             }
@@ -472,9 +472,9 @@ pub(crate) fn decode(r: &mut Reader<'_>, pairs: &[(String, String)]) -> Result<T
                 Some(key) => match read_sheet_fragment(r, value)? {
                     Some(sheet) => match sheet.sections.into_iter().find(|s| s.name == key.name && s.ix == key.ix) {
                         Some(section) => t.sections.push(section),
-                        None => {
-                            r.warn("rdrawcraft_tier2_unreadable", || "a shape's RDrawCraft section holds another section than its name says".to_owned())
-                        }
+                        None => r.warn("rdrawcraft_tier2_unreadable", || {
+                            "a shape's RDrawCraft section holds another section than its name says".to_owned()
+                        }),
                     },
                     None => r.warn("rdrawcraft_tier2_unreadable", || "a shape's RDrawCraft section does not read, and is left out".to_owned()),
                 },

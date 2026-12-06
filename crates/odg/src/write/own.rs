@@ -1368,8 +1368,10 @@ mod tests {
             .map(|k| {
                 let mut s = rdrawcraft_doc::Section::new(&format!("S{k}"), None);
                 let mut row = rdrawcraft_doc::Row { name: Some(std::sync::Arc::from("r")), ..rdrawcraft_doc::Row::default() };
-                row.cells
-                    .insert(rdrawcraft_doc::CellName::new("Value"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_number(value).unwrap()));
+                row.cells.insert(
+                    rdrawcraft_doc::CellName::new("Value"),
+                    rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_number(value).unwrap()),
+                );
                 s.rows.push(std::sync::Arc::new(row));
                 std::sync::Arc::new(s)
             })
@@ -2193,7 +2195,8 @@ mod tests {
         if let Some(style) = style {
             let mut section = rdrawcraft_doc::Section::new("Character", None);
             let mut row = rdrawcraft_doc::Row { ix: Some(0), ..rdrawcraft_doc::Row::default() };
-            row.cells.insert(rdrawcraft_doc::CellName::new("Style"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_number(style).unwrap()));
+            row.cells
+                .insert(rdrawcraft_doc::CellName::new("Style"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_number(style).unwrap()));
             section.rows.push(std::sync::Arc::new(row));
             s.sections.push(std::sync::Arc::new(section));
         }

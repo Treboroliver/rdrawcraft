@@ -7,6 +7,9 @@
 
 use std::time::Duration;
 
+use egui::{Key, Modifiers, OutputCommand, Pos2, Rect, Shape, TextureId, ViewportId, pos2, vec2};
+use egui_kittest::Harness;
+use egui_kittest::kittest::Queryable;
 use rdrawcraft_engine::Session;
 use rdrawcraft_engine::build_info::BuildInfo;
 use rdrawcraft_ui_egui::RdrawcraftApp;
@@ -15,9 +18,6 @@ use rdrawcraft_ui_egui::render_worker::bundled_drawer;
 use rdrawcraft_ui_egui::snap_reader::SnapReader;
 use rdrawcraft_ui_egui::splash::{APACHE_URL, ART_SIZE, LEGAL_ZONE, MIT_URL, SHOWN_FOR, SplashKind, TEXT_ZONE, TRADEMARK};
 use rdrawcraft_ui_egui::theme::Tokens;
-use egui::{Key, Modifiers, OutputCommand, Pos2, Rect, Shape, TextureId, ViewportId, pos2, vec2};
-use egui_kittest::Harness;
-use egui_kittest::kittest::Queryable;
 use serde_json::json;
 
 use crate::editing::{at, key, shape_ids};
@@ -742,8 +742,8 @@ fn the_notice_stays_in_the_clear_corner_at_all_six_sizes() {
 /// the title: it is laid out smaller. The test makes sure the notice would not have fitted at its usual size in that face, so that it is the fit that keeps it in.
 #[test]
 fn a_wider_face_makes_the_notice_smaller_and_not_longer_than_its_corner() {
-    use rdrawcraft_fonts::synth::SynthFont;
     use egui::{FontData, FontFamily, FontId};
+    use rdrawcraft_fonts::synth::SynthFont;
     let picture = picture();
     // The window's own faces, with the wide one before them in the two text families: the characters it lacks (the © of the version panel) come from the bundled face.
     let mut wide = rdrawcraft_ui_egui::fonts::font_definitions();

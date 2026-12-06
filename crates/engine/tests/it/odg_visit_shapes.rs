@@ -179,9 +179,10 @@ fn a_connector_whose_route_style_is_the_pages_own_is_saved_as_an_odg_and_the_che
         let at = page.shapes.iter().position(|x| u64::from(x.id) == c).unwrap();
         let shape = std::sync::Arc::make_mut(page.shapes.get_mut(at).unwrap());
         let sheet = std::sync::Arc::make_mut(&mut shape.sheet);
-        sheet
-            .cells
-            .insert(rdrawcraft_doc::CellName::new("ShapeRouteStyle"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_number(0.0).unwrap()));
+        sheet.cells.insert(
+            rdrawcraft_doc::CellName::new("ShapeRouteStyle"),
+            rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_number(0.0).unwrap()),
+        );
         sheet.cells.remove("ConLineRouteExt");
         Ok(())
     })

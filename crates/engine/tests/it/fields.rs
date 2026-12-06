@@ -508,7 +508,12 @@ fn put_shapes(s: &mut Session, shapes: Vec<Shape>) {
 
 /// The work the model and the calculation did since the counts were last reset, as (sections looked at, rows merged, tables of rows built, steps of the evaluator).
 fn work_done() -> (u64, u64, u64, u64) {
-    (rdrawcraft_doc::work::sections_examined(), rdrawcraft_doc::work::rows_merged(), rdrawcraft_doc::work::row_tables_built(), rdrawcraft_calc::work::steps())
+    (
+        rdrawcraft_doc::work::sections_examined(),
+        rdrawcraft_doc::work::rows_merged(),
+        rdrawcraft_doc::work::row_tables_built(),
+        rdrawcraft_calc::work::steps(),
+    )
 }
 
 #[test]

@@ -689,7 +689,8 @@ fn a_bpmn_task_read_from_an_odg_keeps_its_markers_size_when_it_is_made_twice_as_
     twice_as_wide(&mut s, id);
     twice_as_wide(&mut from_odg, odg_id);
     twice_as_wide(&mut from_rdrawcraft, rdrawcraft_id);
-    let (never, odg, native) = (member_frames(doc(&s), id), member_frames(doc(&from_odg), odg_id), member_frames(doc(&from_rdrawcraft), rdrawcraft_id));
+    let (never, odg, native) =
+        (member_frames(doc(&s), id), member_frames(doc(&from_odg), odg_id), member_frames(doc(&from_rdrawcraft), rdrawcraft_id));
     // The drawing never saved: the marker keeps its size and its place from the top left corner, and the name's block is the new width less 0.1 inch.
     for (key, want) in [("m1.Width", 0.2), ("m1.Height", 0.2), ("m1.PinX", 0.17), ("m1.PinY", 0.9 - 0.17), ("m5.Width", 2.8 - 0.1), ("m0.Width", 2.8)]
     {

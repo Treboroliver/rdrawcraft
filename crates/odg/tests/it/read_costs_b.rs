@@ -67,8 +67,11 @@ fn equation_cycle_is_an_error_not_a_hang() {
     assert!(report.work.equation_steps <= 4 * n as u64, "a ring is looked at once: {}", report.work.equation_steps);
     let s = only(&doc);
     let err = |i: usize| {
-        crate::drawing::cell_at(&s.sheet, &rdrawcraft_doc::CellAddr::in_row("User", None, rdrawcraft_doc::RowKey::name(&format!("ODFEq{i}")), "Value"))
-            .and_then(|c| c.error.clone())
+        crate::drawing::cell_at(
+            &s.sheet,
+            &rdrawcraft_doc::CellAddr::in_row("User", None, rdrawcraft_doc::RowKey::name(&format!("ODFEq{i}")), "Value"),
+        )
+        .and_then(|c| c.error.clone())
     };
     assert!(err(0).as_deref() == Some("#REF!") && err(n - 1).as_deref() == Some("#REF!") && err(n / 2).as_deref() == Some("#REF!"));
     assert_eq!(row_cell(s, "Geometry", Some(0), 2, "X").and_then(|c| c.error.as_deref()), Some("#REF!"));
@@ -361,7 +364,8 @@ fn many_shapes_of_the_costliest_presets_are_ended_by_the_item_cap_in_bounded_tim
 /// The items a row costs, from the sizes of the model's types (the reader's rule): the row behind an `Arc`, and the node of eleven cells.
 fn row_items() -> u64 {
     use std::mem::size_of;
-    ((16 + size_of::<rdrawcraft_doc::Row>() + 16 + 11 * (size_of::<rdrawcraft_doc::CellName>() + size_of::<rdrawcraft_doc::Cell>())) as u64).div_ceil(64)
+    ((16 + size_of::<rdrawcraft_doc::Row>() + 16 + 11 * (size_of::<rdrawcraft_doc::CellName>() + size_of::<rdrawcraft_doc::Cell>())) as u64)
+        .div_ceil(64)
 }
 
 /// The items a section costs, from the size of its type.

@@ -3,12 +3,12 @@
 
 use std::sync::Arc;
 
+use proptest::prelude::*;
 use rdrawcraft_doc::{
     Cell, CellAddr, CellEdit, Document, Master, Owner, Page, Resolver, Row, RowKey, Section, SectionKey, Shape, ShapeList, ShapeRef, SheetRef,
     Source, Value, WriteOrigin,
 };
 use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
-use proptest::prelude::*;
 
 /// A chain of `depth` nested shapes, built from the inside out with no recursion (a recursive builder would be the stack overflow
 /// this test is about).

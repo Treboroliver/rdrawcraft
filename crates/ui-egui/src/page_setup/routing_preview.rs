@@ -15,9 +15,9 @@
 //!
 //! The scene is computed again only when something it shows changes ([`Preview::scene`]), and counted (`computed`, in the window's state) so that a test can tell.
 
+use egui::{CornerRadius, Painter, Pos2, Stroke, StrokeKind, pos2};
 use rdrawcraft_engine::draw::{Flow, RouteStyle};
 use rdrawcraft_route::{Dir, DirSet, End, Obstacle, Obstacles, Outcome, Point, Rect, Request, Settings, Wires, Work, route};
-use egui::{CornerRadius, Painter, Pos2, Stroke, StrokeKind, pos2};
 use serde_json::{Value, json};
 
 use crate::theme::Tokens;

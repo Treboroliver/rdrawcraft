@@ -981,7 +981,8 @@ fn the_manifest_says_who_wrote_the_file_and_a_stencil_has_no_preview() {
     let manifest = entry_text(&dir.read("a.rdrawcraft"), "manifest.xml");
     assert!(manifest.contains(&format!("written-by=\"RDrawCraft {}\"", env!("CARGO_PKG_VERSION"))), "{manifest}");
     assert!(manifest.contains("format=\"1.1\""), "{manifest}");
-    let has_preview = |name: &str| Archive::read(&dir.read(name), &rdrawcraft_container::Limits::default()).unwrap().position("preview.png").is_some();
+    let has_preview =
+        |name: &str| Archive::read(&dir.read(name), &rdrawcraft_container::Limits::default()).unwrap().position("preview.png").is_some();
     assert!(has_preview("a.rdrawcraft"), "a drawing has the picture of its first page");
     // A stencil has no page to show: none is made, and no word is said of it, whatever the pages it has.
     let saved = run(&mut s, "file.save_as", json!({ "path": dir.path("s.rdrawcraft-stencil") }));

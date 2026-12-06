@@ -10,10 +10,10 @@
 //! **What was mended.** The proportional faces ended at Ubuntu Light, which has no arrows, so a notice that said "1 → 3" shows a box for the arrow where no machine face fills
 //! in. Hack, which the window carries already for its monospace text and has the arrows, the box-drawing and the block characters, now stands behind it in every proportional chain.
 
+use egui::{FontFamily, FontId, Key, MissingGlyphPolicy, Modifiers};
 use rdrawcraft_engine::Session;
 use rdrawcraft_ui_egui::RdrawcraftApp;
 use rdrawcraft_ui_egui::fonts::{font_definitions, strong_family};
-use egui::{FontFamily, FontId, Key, MissingGlyphPolicy, Modifiers};
 use serde_json::json;
 
 use crate::support::{Rest, Window, as_shipped, shipped_window, window};

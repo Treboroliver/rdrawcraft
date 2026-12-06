@@ -3,9 +3,9 @@
 
 use std::sync::Arc;
 
-use rdrawcraft_engine::snap::{Axis, Target as SnapTarget};
 use egui::epaint::PathShape;
 use egui::{Painter, Pos2, Shape, Stroke, Vec2, pos2, vec2};
+use rdrawcraft_engine::snap::{Axis, Target as SnapTarget};
 
 use super::geom::{self, P};
 use super::gesture::{Gesture, Mode, Target, Which};

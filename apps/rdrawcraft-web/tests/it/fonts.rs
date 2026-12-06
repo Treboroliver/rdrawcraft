@@ -4,9 +4,9 @@
 //! `the_lockfile_does_not_link_epaint_to_the_icon_font` in xtask reads Cargo.lock to keep it so on every member
 //! and target, this one included.
 
-use rdrawcraft_browser::page::new_app;
 use egui::{FontDefinitions, FontFamily};
 use egui_kittest::Harness;
+use rdrawcraft_browser::page::new_app;
 
 #[test]
 fn the_window_the_shell_makes_installs_the_desktops_two_typefaces_and_no_icon_font() {

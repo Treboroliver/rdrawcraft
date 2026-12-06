@@ -6,13 +6,13 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use rdrawcraft_engine::Session;
-use rdrawcraft_ui_egui::clock::Clock;
-use rdrawcraft_ui_egui::splash::{ART_SIZE, SHOWN_FOR, SplashKind};
-use rdrawcraft_ui_egui::{Asset, AssetHost, Bytes, RdrawcraftApp, Fetch};
 use egui::{Context, Key, Modifiers};
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
+use rdrawcraft_engine::Session;
+use rdrawcraft_ui_egui::clock::Clock;
+use rdrawcraft_ui_egui::splash::{ART_SIZE, SHOWN_FOR, SplashKind};
+use rdrawcraft_ui_egui::{Asset, AssetHost, Bytes, Fetch, RdrawcraftApp};
 use serde_json::json;
 
 use crate::editing::key;

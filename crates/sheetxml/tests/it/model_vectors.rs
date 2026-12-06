@@ -901,7 +901,8 @@ fn a_kept_tree_in_its_data_form_is_read_to_the_depth_the_model_allows_and_no_dee
 #[test]
 fn an_error_in_a_style_or_a_sheet_fragment_names_the_document_part() {
     let twice = "<d:Cell N=\"PinX\" V=\"1\"/><d:Cell N=\"PinX\" V=\"2\"/>";
-    let sheet = parse_with(format!("<d:sheet xmlns:d=\"{}\">{twice}</d:sheet>", rdrawcraft_sheetxml::model::URN).as_bytes(), &native_limits()).unwrap();
+    let sheet =
+        parse_with(format!("<d:sheet xmlns:d=\"{}\">{twice}</d:sheet>", rdrawcraft_sheetxml::model::URN).as_bytes(), &native_limits()).unwrap();
     let style = parse_with(
         format!("<d:style xmlns:d=\"{}\"><d:sheet>{twice}</d:sheet></d:style>", rdrawcraft_sheetxml::model::URN).as_bytes(),
         &native_limits(),

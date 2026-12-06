@@ -7,9 +7,9 @@
 //!
 //! **No live preview.** Pointing at a tile names the callout in a tooltip and nothing more: a preview on the page would be an edit and an undo step (as the Themes gallery's, `design.rs`).
 
+use egui::{ColorImage, CornerRadius, Sense, Stroke, StrokeKind, TextureHandle, TextureOptions, Ui};
 use rdrawcraft_engine::draw::callout_preview::preview;
 use rdrawcraft_engine::stencil::CALLOUT_STYLES;
-use egui::{ColorImage, CornerRadius, Sense, Stroke, StrokeKind, TextureHandle, TextureOptions, Ui};
 use serde_json::json;
 
 use super::controls::{Cx, chosen};

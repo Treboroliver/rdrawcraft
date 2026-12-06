@@ -7,6 +7,7 @@ use std::process::Command;
 use std::sync::Arc;
 use std::time::Instant;
 
+use proptest::prelude::*;
 use rdrawcraft_container::xml::{El, parse_with};
 use rdrawcraft_doc::{Document, RawNode};
 use rdrawcraft_sheetxml::model::cost::{
@@ -14,7 +15,6 @@ use rdrawcraft_sheetxml::model::cost::{
 };
 use rdrawcraft_sheetxml::model::{BlobId, BlobSource, Budget, CodecError, DecodeNote, MemBlobs, URN, decode_page, decode_shape};
 use rdrawcraft_testkit::model::{ModelSize, any_document};
-use proptest::prelude::*;
 
 use super::model_cost::{page_of_rectangles, rectangle, tree_items};
 use super::model_util::*;
@@ -386,7 +386,8 @@ fn time<T>(f: impl FnOnce() -> T) -> (T, f64) {
 fn plain_page_of_items(items: u64) -> String {
     let one = {
         let mut blobs = MemBlobs::new();
-        let page = rdrawcraft_doc::Page { shapes: rdrawcraft_doc::ShapeList::from_vec(vec![Arc::new(rectangle(1))]), ..rdrawcraft_doc::Page::new(1, "P") };
+        let page =
+            rdrawcraft_doc::Page { shapes: rdrawcraft_doc::ShapeList::from_vec(vec![Arc::new(rectangle(1))]), ..rdrawcraft_doc::Page::new(1, "P") };
         let el = rdrawcraft_sheetxml::model::encode_page(&page, &mut blobs).unwrap();
         String::from_utf8(bytes_of_el(&el)).unwrap()
     };

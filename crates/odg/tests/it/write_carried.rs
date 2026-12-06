@@ -92,7 +92,9 @@ fn what_a_model_has_grown_by_since_the_read_is_counted_from_the_model_itself() {
     {
         let shape = shape_mut(&mut doc, 0, 2);
         let sheet = std::sync::Arc::make_mut(&mut shape.sheet);
-        sheet.cells.insert(rdrawcraft_doc::CellName::new("Comment"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text(&"c".repeat(1_000))));
+        sheet
+            .cells
+            .insert(rdrawcraft_doc::CellName::new("Comment"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text(&"c".repeat(1_000))));
     }
     let mut work = rdrawcraft_odg::WriteWork::default();
     let _ = rdrawcraft_odg::write_counted(&doc, Some(&rdrawcraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }), &options, &mut work);

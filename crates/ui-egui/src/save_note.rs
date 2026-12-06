@@ -25,10 +25,10 @@
 //! away. A frame draws the card that is there and adds none. The ODF decision-8 note (what a LibreOffice save would drop, once in a session, in the banner: `save.rs`) is the engine's `notes`
 //! and stays as it was; the card is drawn under the banner when both are up.
 
+use egui::{Align2, Color32, Context, CornerRadius, FontId, Frame, Id, Margin, Order, Rect, ScrollArea, Sense, Stroke, Ui, vec2};
 use rdrawcraft_engine::across::{Carried, Target, words};
 use rdrawcraft_engine::check::Outcome;
 use rdrawcraft_engine::file::FileFormat;
-use egui::{Align2, Color32, Context, CornerRadius, FontId, Frame, Id, Margin, Order, Rect, ScrollArea, Sense, Stroke, Ui, vec2};
 use serde_json::{Value, json};
 
 use crate::app::RdrawcraftApp;

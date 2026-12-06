@@ -62,11 +62,7 @@ impl TextGraph {
         if self.nodes.len() >= MAX_NODES {
             return Err(bad("diagram.from_text", format!("too many nodes (max {MAX_NODES})")));
         }
-        self.nodes.push(GNode {
-            key: key.to_owned(),
-            label: label.unwrap_or_else(|| key.to_owned()),
-            shape: shape.unwrap_or("process").to_owned(),
-        });
+        self.nodes.push(GNode { key: key.to_owned(), label: label.unwrap_or_else(|| key.to_owned()), shape: shape.unwrap_or("process").to_owned() });
         Ok(self.nodes.len().saturating_sub(1))
     }
 }
@@ -210,11 +206,7 @@ fn layout_graph(g: &TextGraph, pw: f64, ph: f64) -> Vec<(f64, f64)> {
 }
 
 fn is_mermaid(text: &str) -> bool {
-    let first = text
-        .lines()
-        .map(str::trim)
-        .find(|l| !l.is_empty() && !l.starts_with("%%"))
-        .unwrap_or("");
+    let first = text.lines().map(str::trim).find(|l| !l.is_empty() && !l.starts_with("%%")).unwrap_or("");
     let lower = first.to_ascii_lowercase();
     lower.starts_with("flowchart") || lower.starts_with("graph") || text.contains("-->")
 }
@@ -264,10 +256,7 @@ fn parse_outline(text: &str) -> Result<TextGraph> {
             let hashes = 1 + rest.chars().take_while(|&c| c == '#').count();
             (hashes.saturating_sub(1), rest.trim_start_matches('#').trim())
         } else {
-            let stripped = trimmed
-                .strip_prefix("- ")
-                .or_else(|| trimmed.strip_prefix("* "))
-                .unwrap_or(trimmed);
+            let stripped = trimmed.strip_prefix("- ").or_else(|| trimmed.strip_prefix("* ")).unwrap_or(trimmed);
             (indent / 2, stripped.trim())
         };
         if label.is_empty() {
@@ -349,13 +338,8 @@ fn parse_node(cur: &mut Cursor, g: &mut TextGraph) -> Result<usize> {
         return Err(bad("diagram.from_text", format!("expected a node near \"{}\"", cur.slice(start, cur.c.len()))));
     }
     let key = cur.slice(start, cur.i);
-    const SHAPES: &[(&str, &str, &str)] = &[
-        ("([", "])", "terminator"),
-        ("((", "))", "circle"),
-        ("[", "]", "process"),
-        ("(", ")", "roundRect"),
-        ("{", "}", "decision"),
-    ];
+    const SHAPES: &[(&str, &str, &str)] =
+        &[("([", "])", "terminator"), ("((", "))", "circle"), ("[", "]", "process"), ("(", ")", "roundRect"), ("{", "}", "decision")];
     for &(open, close, shape) in SHAPES {
         if cur.starts(open) {
             let from = cur.i + open.chars().count();
@@ -385,10 +369,7 @@ fn parse_edge(cur: &mut Cursor) -> Option<String> {
     let op = cur.slice(start, cur.i);
     let mut label = String::new();
     if !op.contains('>') && (op == "--" || op == "==" || op == "-.") {
-        let close = ["-->", "==>", ".->", "---", "==="]
-            .iter()
-            .filter_map(|p| cur.find_from(p, cur.i).map(|k| (k, *p)))
-            .min_by_key(|(k, _)| *k);
+        let close = ["-->", "==>", ".->", "---", "==="].iter().filter_map(|p| cur.find_from(p, cur.i).map(|k| (k, *p))).min_by_key(|(k, _)| *k);
         if let Some((k, _)) = close {
             label = clean_label(&cur.slice(cur.i, k));
             cur.i = k;

@@ -9,7 +9,7 @@ use rdrawcraft_container::zip::Archive;
 use rdrawcraft_container::{Limits, Work};
 use rdrawcraft_doc::RDRAWCRAFT_URN;
 use rdrawcraft_engine::Session;
-use rdrawcraft_testkit::old_namespace::{DRAWING_RDRAWCRAFT, DRAWING_ODG, DRAWING_VSDX, NAMES, ODG_AS_VSDX, OLD_NAMESPACE, VSDX_AS_ODG, file, parts};
+use rdrawcraft_testkit::old_namespace::{DRAWING_ODG, DRAWING_RDRAWCRAFT, DRAWING_VSDX, NAMES, ODG_AS_VSDX, OLD_NAMESPACE, VSDX_AS_ODG, file, parts};
 use serde_json::{Value, json};
 
 use crate::native_common::{Dir, opened};
@@ -285,7 +285,8 @@ fn an_old_file_with_a_preview(dir: &Dir, name: &str) -> String {
         } else {
             rdrawcraft_container::zip::Method::Deflated
         };
-        let bytes = if entry.ends_with(".xml") { String::from_utf8(bytes).unwrap().replace(RDRAWCRAFT_URN, OLD_NAMESPACE).into_bytes() } else { bytes };
+        let bytes =
+            if entry.ends_with(".xml") { String::from_utf8(bytes).unwrap().replace(RDRAWCRAFT_URN, OLD_NAMESPACE).into_bytes() } else { bytes };
         archive.add(&entry, &bytes, method).unwrap();
     }
     dir.write(name, &archive.finish().unwrap())

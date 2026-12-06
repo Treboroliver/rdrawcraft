@@ -712,7 +712,11 @@ fn the_index_says_which_page_of_the_model_each_entry_is_and_is_read_back_in_the_
         (0..3).map(|k| (saved.index.page(k).unwrap().page_id(), saved.index.page(k).unwrap().source)).collect();
     assert_eq!(
         held,
-        [(Some(2), rdrawcraft_odg::PageSource::Page(0)), (Some(0), rdrawcraft_odg::PageSource::Page(1)), (Some(1), rdrawcraft_odg::PageSource::Page(2))]
+        [
+            (Some(2), rdrawcraft_odg::PageSource::Page(0)),
+            (Some(0), rdrawcraft_odg::PageSource::Page(1)),
+            (Some(1), rdrawcraft_odg::PageSource::Page(2))
+        ]
     );
     // An index aligned to the model's pages: the entries in the model's order, an entry with no shapes for a page the index lacks, and nothing when they stand so already.
     assert!(o.index.aligned_to(&[0, 1, 2]).is_none(), "the entries stand as the IDs say");

@@ -1551,7 +1551,11 @@ fn the_model_beside_a_copy_and_the_members_of_a_kept_group_are_priced() {
     let beside = held_beside(&copy, &doc, None, &[], &[], u64::MAX, &mut steps);
     let mut sizer = Sizer::default();
     let shapes: u64 = doc.pages.get(0).unwrap().shapes.iter().map(|x| sizer.shape(x)).sum();
-    assert_eq!(beside, 16 + std::mem::size_of::<rdrawcraft_doc::Page>() as u64 + 16 + 8 * 64 + 8 + shapes, "the model, which the copy shares none of");
+    assert_eq!(
+        beside,
+        16 + std::mem::size_of::<rdrawcraft_doc::Page>() as u64 + 16 + 8 * 64 + 8 + shapes,
+        "the model, which the copy shares none of"
+    );
     assert_eq!(held_beside(&doc, &doc, None, &[], &[], u64::MAX, &mut steps), 0, "the model given is held by the writer and by nothing else");
     // A shape the state keeps that is a group: its members are held with it.
     let members: Vec<Arc<Shape>> = (0..100).map(|k| Arc::new(Shape::new(5_000 + k))).collect();
@@ -1964,7 +1968,8 @@ fn the_look_for_an_object_is_charged_to_the_flattening_by_what_each_new_picture_
 #[test]
 fn nine_copies_of_a_picture_frame_that_keeps_seven_hundred_thousand_children_cross_the_production_cap_in_the_caps_words() {
     let kept = 700_000u64;
-    let shape = keeping(shape_of(rdrawcraft_doc::ShapeType::Foreign, vec![user_rows(&["a", "b"])]), &vec!["svg:title"; usize::try_from(kept).unwrap()]);
+    let shape =
+        keeping(shape_of(rdrawcraft_doc::ShapeType::Foreign, vec![user_rows(&["a", "b"])]), &vec!["svg:title"; usize::try_from(kept).unwrap()]);
     let (refused, steps) = new_shapes_flattened((0..9).map(|_| shape.clone()).collect(), MAX_STEPS);
     let refused = refused.expect_err("the cap is crossed");
     assert!(refused.contains("too many to write") && refused.contains("6000000"), "{refused}");
@@ -2330,9 +2335,10 @@ fn the_copy_of_a_dropped_rectangle_holds_no_gradient_cell() {
             let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
             let last = page.shapes.len() - 1;
             let shape = Arc::make_mut(page.shapes.get_mut(last).unwrap());
-            Arc::make_mut(&mut shape.sheet)
-                .cells
-                .insert(rdrawcraft_doc::CellName::new("FillGradientEnabled"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text(value)));
+            Arc::make_mut(&mut shape.sheet).cells.insert(
+                rdrawcraft_doc::CellName::new("FillGradientEnabled"),
+                rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text(value)),
+            );
             Ok(())
         })
         .unwrap();

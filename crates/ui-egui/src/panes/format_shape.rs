@@ -13,8 +13,8 @@
 //! **A weight or a rounding typed in a box goes to the shapes the box showed when it took the focus**, in one `shape.format` with their ids, whatever is
 //! selected when it lets go of the focus (`fields.rs`); with more shapes than one command takes (4,096) it is refused in words.
 
-use rdrawcraft_units::Unit;
 use egui::{Align2, CornerRadius, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
+use rdrawcraft_units::Unit;
 use serde_json::json;
 
 use crate::app::RdrawcraftApp;

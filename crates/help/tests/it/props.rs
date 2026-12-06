@@ -1,5 +1,6 @@
 //! Properties over arbitrary input: nothing panics, every cap holds, and what the parser calls a segment reads back as itself.
 
+use proptest::prelude::*;
 use rdrawcraft_help::catalog::{Catalog, pack, translate, unpack};
 use rdrawcraft_help::chord::Chord;
 use rdrawcraft_help::fold::{Casing, cut_query, fold, query_words};
@@ -12,7 +13,6 @@ use rdrawcraft_help::url::{allowed, encode_body};
 use rdrawcraft_help::{
     Block, MAX_BLOCKS, MAX_HISTORY, MAX_PROBLEMS, MAX_QUERY_CHARS, MAX_SPANS, MAX_TABLE_COLUMNS, MAX_TABLE_ROWS, Span, Topic, host, parse,
 };
-use proptest::prelude::*;
 
 use crate::HEAD;
 

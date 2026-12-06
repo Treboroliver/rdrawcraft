@@ -248,7 +248,8 @@ fn a_file_opened_by_the_engine_is_the_same_document_and_the_same_words_at_any_nu
         bytes[at] ^= 0xFF;
         dir.write("broken.vsdx", &bytes)
     };
-    for (what, path) in [("vsdx", &vsdx), ("odg", &odg), ("vsdx with pictures", &pictures), ("rdrawcraft", &rdrawcraft), ("a damaged vsdx", &broken)] {
+    for (what, path) in [("vsdx", &vsdx), ("odg", &odg), ("vsdx with pictures", &pictures), ("rdrawcraft", &rdrawcraft), ("a damaged vsdx", &broken)]
+    {
         let one = opened_at(path, 1);
         for threads in [2, 7, 31] {
             assert_eq!(opened_at(path, threads), one, "{what} at {threads} threads");

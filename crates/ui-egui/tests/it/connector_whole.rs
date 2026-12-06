@@ -34,7 +34,10 @@ fn rows(w: &Window) -> Vec<(u32, String, u32, u32)> {
 fn the_connector_tool_joins_two_shapes_with_no_connection_point_glued_to_the_whole_of_each() {
     let dir = TempDir::new("whole-tool");
     let mut w = plain_boxes_window(&dir);
-    assert!(rdrawcraft_engine::draw::connection_points(w.state().session().document().unwrap(), 1, 1).is_empty(), "the boxes have no connection point");
+    assert!(
+        rdrawcraft_engine::draw::connection_points(w.state().session().document().unwrap(), 1, 1).is_empty(),
+        "the boxes have no connection point"
+    );
     run_command(&mut w, "tool.connector", json!({}));
     w.rest();
     drag_with(&mut w, (3.0, 6.5), (8.0, 6.5), egui::Modifiers::NONE);

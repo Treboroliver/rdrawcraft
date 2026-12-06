@@ -3,10 +3,10 @@
 
 use std::time::Instant;
 
+use kurbo::Affine;
 use rdrawcraft_doc::RowKey;
 use rdrawcraft_render::{Renderer, View};
 use rdrawcraft_testkit::build::{MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
-use kurbo::Affine;
 
 use crate::support::*;
 

@@ -4,9 +4,9 @@
 //! Windows and Linux, Command on the Mac), the last word is the key. A shortcut runs its command only if the
 //! command can run now, and a key the window used is consumed so that nothing else sees it.
 
-use rdrawcraft_engine::command_specs;
 use egui::os::OperatingSystem;
 use egui::{Event, InputState, Key, KeyboardShortcut, Modifiers};
+use rdrawcraft_engine::command_specs;
 use serde_json::{Value, json};
 
 use crate::app::RdrawcraftApp;

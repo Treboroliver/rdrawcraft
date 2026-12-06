@@ -8,7 +8,7 @@ use rdrawcraft_doc::Document;
 use rdrawcraft_render::export::{ExportError, Exported, TextMode, export_png};
 use rdrawcraft_render::{Parallel, Renderer, default_threads};
 use rdrawcraft_vsdx::{
-    RdrawcraftPart, ErrorKind, Kind, LimitKind, OriginalBytes, ReadReport, Variant, VsdxError, WriteError, WriteOptions, check_extension,
+    ErrorKind, Kind, LimitKind, OriginalBytes, RdrawcraftPart, ReadReport, Variant, VsdxError, WriteError, WriteOptions, check_extension,
     write_with_threads,
 };
 use serde_json::{Value, json};
@@ -632,7 +632,8 @@ fn make_save(s: &Session, cmd: &str, path: &Path, by_extension: bool, force: boo
     };
     let to_write = if let Some(stencil) = dressed {
         // A master Prompt filled for the file leaves the drawing and its preview as read. A changed title or omitted Quick Shapes changes document data.
-        write_options.content_unchanged = write_options.content_unchanged && stencil.title == to_write.title && stencil.rdrawcraft == to_write.rdrawcraft;
+        write_options.content_unchanged =
+            write_options.content_unchanged && stencil.title == to_write.title && stencil.rdrawcraft == to_write.rdrawcraft;
         std::borrow::Cow::Owned(stencil)
     } else {
         to_write
@@ -1139,7 +1140,14 @@ fn make_odg(
 /// `edited` is whether the content is not what a file it was read from held (a drawing made new has no such file, and is edited).
 ///
 /// This is the making of it ([`make_save`]): the file in memory, which writes no file and changes no session.
-fn make_odg_model(s: &Session, cmd: &str, path: &Path, target: std::path::PathBuf, variant: rdrawcraft_odg::Variant, options: Options) -> Result<Made> {
+fn make_odg_model(
+    s: &Session,
+    cmd: &str,
+    path: &Path,
+    target: std::path::PathBuf,
+    variant: rdrawcraft_odg::Variant,
+    options: Options,
+) -> Result<Made> {
     let crate::session::SaveInputs { doc, source, .. } = s.save_inputs().ok_or_else(|| failed(cmd, "no document open"))?;
     // A drawing that stands on an `.odg` (a Save As of it to another `.odg` that leaves something out) takes the package data of that file as it is now, as every save from the model of one does, and
     // what the file was written without stays out of the file written.
@@ -2338,7 +2346,7 @@ mod tests {
     /// The table of the design's 4.1 and of the plan, row by row: what a save does for each working file and each name.
     #[test]
     fn the_save_path_table() {
-        use FileFormat::{Rdrawcraft, Odg, Vsdx};
+        use FileFormat::{Odg, Rdrawcraft, Vsdx};
         let own = |kind| Target::Rdrawcraft(kind);
         // A `.rdrawcraft` drawing is saved as `.rdrawcraft` of any kind, as a VSDX type by the model writer, and as an `.odg` or `.otg` by the `.odg` model writer
         // (which lifted Call 18's refusal).
@@ -2412,7 +2420,7 @@ mod tests {
     /// says to use Save As, and **each says `.rdrawcraft` where it is a way out**.
     #[test]
     fn every_refusal_has_words_that_name_the_way_out() {
-        use FileFormat::{Rdrawcraft, Odg, Vsdx};
+        use FileFormat::{Odg, Rdrawcraft, Vsdx};
         let whys = [Why::StencilToOdg, Why::NoType(None), Why::NoType(Some(Rdrawcraft)), Why::NoType(Some(Vsdx)), Why::NoType(Some(Odg))];
         for why in whys {
             let (as_param, as_failure) = save_words(why);

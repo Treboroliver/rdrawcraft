@@ -1,10 +1,10 @@
 //! The window: its name, its status bar, its layout at narrow and wide sizes, and the buttons it draws
 //! when the app owns the frame.
 
-use rdrawcraft_engine::Session;
-use rdrawcraft_ui_egui::{RdrawcraftApp, WindowButton, WindowButtons};
 use egui::{Rect, Vec2, ViewportCommand};
 use egui_kittest::kittest::Queryable;
+use rdrawcraft_engine::Session;
+use rdrawcraft_ui_egui::{RdrawcraftApp, WindowButton, WindowButtons};
 use serde_json::json;
 
 use crate::support::{Rest, commands, window};

@@ -9,10 +9,10 @@
 use std::fmt::Write as _;
 use std::sync::Arc;
 
+use kurbo::{Affine, BezPath, Cap, Join, PathEl, Rect, Stroke};
 use rdrawcraft_color::Rgba;
 use rdrawcraft_render::export::{ExportError, MAX_EXPORT_BYTES, TextMode, pixmap_png};
 use rdrawcraft_render::{Gradient, GradientKind, Paint, Pixmap, ShapeLabel, Target};
-use kurbo::{Affine, BezPath, Cap, Join, PathEl, Rect, Stroke};
 
 use crate::num::{base64, coord, escape, hex, matrix, num, opacity};
 

@@ -256,7 +256,11 @@ fn a_snapped_end_on_a_connection_point_of_a_shape_whose_layers_allow_no_glue_is_
 fn autoconnect_offers_no_shape_whose_layers_allow_no_glue() {
     let (mut s, [a, bare, none]) = glue_row();
     let d = s.document().unwrap();
-    assert_eq!(rdrawcraft_engine::draw::neighbour(d, 1, a, rdrawcraft_engine::draw::route::Dir::Right), Some(none), "the no-glue shape is passed over");
+    assert_eq!(
+        rdrawcraft_engine::draw::neighbour(d, 1, a, rdrawcraft_engine::draw::route::Dir::Right),
+        Some(none),
+        "the no-glue shape is passed over"
+    );
     assert_eq!(run(&mut s, "connector.neighbour", json!({"from": a, "direction": "right"}))["neighbour"], json!(none));
     let before = snapshot(&s);
     for params in [

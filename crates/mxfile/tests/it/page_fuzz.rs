@@ -69,7 +69,8 @@ fn the_recipe_reaches_the_mapping_and_not_only_the_file() {
     let nested: Vec<u8> = (0..60u8).flat_map(|i| [i % 36, 4, i, 3, 2, 0]).collect();
     let read = rdrawcraft_mxfile::read(law::recipe_page(&nested).as_bytes(), &rdrawcraft_mxfile::Limits::default()).unwrap();
     let mut deepest = 0;
-    let mut stack: Vec<(std::sync::Arc<rdrawcraft_doc::Shape>, usize)> = read.doc.pages.get(0).unwrap().shapes.iter().map(|s| (s.clone(), 1)).collect();
+    let mut stack: Vec<(std::sync::Arc<rdrawcraft_doc::Shape>, usize)> =
+        read.doc.pages.get(0).unwrap().shapes.iter().map(|s| (s.clone(), 1)).collect();
     while let Some((shape, depth)) = stack.pop() {
         deepest = deepest.max(depth);
         stack.extend(shape.children.iter().map(|c| (c.clone(), depth + 1)));

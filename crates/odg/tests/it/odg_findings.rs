@@ -43,7 +43,8 @@ fn first_shape(doc: &Document) -> &Shape {
 /// The runs the file's first paragraph of the first shape's text held, and the number of characters the text has.
 fn runs_and_count(doc: &Document) -> (Vec<OdfRun>, usize) {
     let text = first_shape(doc).text.as_ref().unwrap();
-    let count: usize = text.parts.iter().filter_map(|p| if let rdrawcraft_doc::TextPart::Chars(c) = p { Some(c.chars().count()) } else { None }).sum();
+    let count: usize =
+        text.parts.iter().filter_map(|p| if let rdrawcraft_doc::TextPart::Chars(c) = p { Some(c.chars().count()) } else { None }).sum();
     (text.ext.get().unwrap().odf.paragraphs.first().unwrap().runs.clone(), count)
 }
 
@@ -203,7 +204,8 @@ fn a_carried_connection_row_that_is_still_its_glue_point_holds_the_element_again
         let sheet = std::sync::Arc::make_mut(&mut shape.sheet);
         let key = rdrawcraft_doc::SectionKey::new("Connection", None);
         let row = sheet.row_mut(&key, &rdrawcraft_doc::RowKey::Ix(8)).unwrap();
-        row.cells.insert(rdrawcraft_doc::CellName::new("X"), rdrawcraft_doc::Cell::with_formula("Width*0.9", Some(rdrawcraft_doc::Value::from_text("1"))));
+        row.cells
+            .insert(rdrawcraft_doc::CellName::new("X"), rdrawcraft_doc::Cell::with_formula("Width*0.9", Some(rdrawcraft_doc::Value::from_text("1"))));
     }
     let written = save(&moved);
     let after = read(&written, &Limits::default()).unwrap().0;

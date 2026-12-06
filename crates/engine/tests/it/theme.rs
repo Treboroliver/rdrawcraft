@@ -552,8 +552,11 @@ fn a_theme_added_to_a_drawing_that_came_from_a_file_is_added_to_the_file_and_the
 #[test]
 fn a_document_holds_at_most_the_themes_a_reader_keeps() {
     let (mut s, _) = session_with_rectangle();
-    let tiny =
-        Arc::new(rdrawcraft_doc::Theme { part: "/visio/theme/x.xml".into(), bytes: Arc::from(&b"<a:theme xmlns:a=\"x\"/>"[..]), ..Default::default() });
+    let tiny = Arc::new(rdrawcraft_doc::Theme {
+        part: "/visio/theme/x.xml".into(),
+        bytes: Arc::from(&b"<a:theme xmlns:a=\"x\"/>"[..]),
+        ..Default::default()
+    });
     s.edit("Test setup", |d| {
         for _ in 0..rdrawcraft_vsdx::MAX_THEMES {
             d.themes.push(tiny.clone());

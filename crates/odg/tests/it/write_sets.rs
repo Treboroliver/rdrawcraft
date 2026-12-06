@@ -5,9 +5,9 @@
 
 use std::sync::Arc;
 
+use proptest::prelude::*;
 use rdrawcraft_doc::{Cell, CellName, Row, Section, SectionKey, Shape, Value};
 use rdrawcraft_odg::{Limits, read};
-use proptest::prelude::*;
 
 use crate::drawing::{Drawing, cm};
 use crate::write_core::{custom, open, open_bytes, part, real};

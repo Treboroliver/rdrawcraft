@@ -4,12 +4,12 @@
 
 use std::sync::Arc;
 
+use kurbo::{Affine, BezPath, Stroke};
 use rdrawcraft_color::{Rgba, luma};
 use rdrawcraft_doc::{Document, RowKey};
 use rdrawcraft_render::print::{PrintColor, Sheet, draw_sheet, plan_job};
 use rdrawcraft_render::{Paint, Pixmap, Renderer, SkipKind, Target, TextRun};
 use rdrawcraft_testkit::build::ShapeBuilder;
-use kurbo::{Affine, BezPath, Stroke};
 
 use crate::pictures::{foreign, picture};
 use crate::support::*;

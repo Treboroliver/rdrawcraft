@@ -11,8 +11,8 @@
 //! sink, within the size and count budgets), and its bytes are capped before they are copied. A script no admitted face has is left out, and the box shows boxes for it
 //! as before. This runs where `font_definitions_with` runs, on the worker that prepares the interface fonts, never on the thread of the window.
 
-use rdrawcraft_fonts::{Face, FontDb, FontStyle, MatchKind};
 use egui::{FontDefinitions, FontFamily};
+use rdrawcraft_fonts::{Face, FontDb, FontStyle, MatchKind};
 
 use super::{LOGOS, MAX_UI_FACE_BYTES, insert_face, safe_interface_outlines, strong_family};
 

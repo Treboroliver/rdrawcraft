@@ -2,13 +2,13 @@
 
 use std::time::Duration;
 
+use egui::{Key, Modifiers, Rect, pos2};
+use egui_kittest::Harness;
 use rdrawcraft_engine::Session;
 use rdrawcraft_ui_egui::RdrawcraftApp;
 use rdrawcraft_ui_egui::clock::Clock;
 use rdrawcraft_ui_egui::render_worker::bundled_drawer;
 use rdrawcraft_ui_egui::snap_reader::SnapReader;
-use egui::{Key, Modifiers, Rect, pos2};
-use egui_kittest::Harness;
 use serde_json::json;
 
 use crate::editing::{at, key};

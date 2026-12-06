@@ -3,10 +3,10 @@
 
 use std::collections::BTreeMap;
 
-use rdrawcraft_doc::{RDRAWCRAFT_URN, Document};
+use rdrawcraft_doc::{Document, RDRAWCRAFT_URN};
 use rdrawcraft_opc::{Limits, Package};
 use rdrawcraft_testkit::package::{CT_SOLUTION, CT_SOLUTIONS, NS_2012, NS_R, PageSpec, Pkg, VIS, VsdxBuilder, ZipItem, cell, shape};
-use rdrawcraft_vsdx::{RdrawcraftPart, OriginalBytes, WriteOptions, Written, read, write_with};
+use rdrawcraft_vsdx::{OriginalBytes, RdrawcraftPart, WriteOptions, Written, read, write_with};
 
 use crate::{read_ok, read_with};
 
@@ -225,7 +225,11 @@ fn data_taken_out_of_the_model_takes_the_data_element_out_of_the_part_and_nothin
     assert!(!part.contains("dc:snap") && !part.contains("Data") && part.contains("<Note>another reader's</Note>"), "{part}");
     let (again, report) = read_ok(&written.bytes);
     assert!(again.rdrawcraft.is_none());
-    assert!(matches!(report.rdrawcraft, Some(RdrawcraftPart::Unreadable(..))), "a part with no Data is not one RDrawCraft reads: {:?}", report.rdrawcraft);
+    assert!(
+        matches!(report.rdrawcraft, Some(RdrawcraftPart::Unreadable(..))),
+        "a part with no Data is not one RDrawCraft reads: {:?}",
+        report.rdrawcraft
+    );
     assert!(written.document.rdrawcraft.is_none());
 }
 

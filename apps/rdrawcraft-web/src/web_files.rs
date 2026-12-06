@@ -12,9 +12,9 @@ use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, Sender, channel};
 
+use js_sys::{Array, Function, Object, Promise, Reflect, Uint8Array};
 use rdrawcraft_engine::memfs::{self, Keep};
 use rdrawcraft_ui_egui::{Delivered, FileHost, Want, place};
-use js_sys::{Array, Function, Object, Promise, Reflect, Uint8Array};
 use wasm_bindgen::closure::Closure;
 use wasm_bindgen::{JsCast as _, JsValue};
 use wasm_bindgen_futures::JsFuture;

@@ -5,11 +5,11 @@
 
 use std::time::{Duration, Instant};
 
+use proptest::prelude::*;
 use rdrawcraft_fonts::standin::key;
 use rdrawcraft_fonts::synth::SynthFont;
 use rdrawcraft_fonts::work;
 use rdrawcraft_fonts::{FontDb, ShapeParams};
-use proptest::prelude::*;
 
 use crate::{BOLD, REGULAR};
 

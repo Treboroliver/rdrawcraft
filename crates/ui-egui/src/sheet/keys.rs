@@ -13,9 +13,9 @@
 //! (`RdrawcraftApp::sheet_keys_held`); Ctrl+Z and Ctrl+Y are the drawing's undo and redo, whatever made the step. Moving is by **visual lines** (`pairs.rs`) and by what names a cell, so a
 //! fold or a change of the list's width keeps the selection where it was.
 
-use rdrawcraft_engine::doc::Document;
 use egui::os::OperatingSystem;
 use egui::{Context, Event, InputState, Key, Modifiers};
+use rdrawcraft_engine::doc::Document;
 use serde_json::{Value, json};
 
 use super::edit::{Begin, MAX_EDIT_BYTES, Then, edit_text_of};

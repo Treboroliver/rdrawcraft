@@ -10,11 +10,11 @@ use std::collections::HashSet;
 use std::ops::Range;
 use std::sync::Arc;
 
+use kurbo::{Affine, BezPath, PathEl, Rect, Shape as _, Stroke};
 use rdrawcraft_doc::Document;
 use rdrawcraft_render::export::{export_png, unpremultiply};
 use rdrawcraft_render::{Paint, Pixmap, Rendered, Renderer, Target, View};
 use rdrawcraft_testkit::build::ShapeBuilder;
-use kurbo::{Affine, BezPath, PathEl, Rect, Shape as _, Stroke};
 
 use crate::support::*;
 

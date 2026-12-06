@@ -12,12 +12,12 @@
 
 use std::sync::Arc;
 
-use rdrawcraft_engine::{EngineError, shown};
 use egui::text::LayoutJob;
 use egui::{
     Align, Align2, EventFilter, Frame, Galley, Id, Layout, Margin, Rect, Response, Role, Stroke, StrokeKind, TextBuffer, TextFormat, Ui, UiBuilder,
     WidgetInfo,
 };
+use rdrawcraft_engine::{EngineError, shown};
 use serde_json::{Value, json};
 
 use super::view::Sel;

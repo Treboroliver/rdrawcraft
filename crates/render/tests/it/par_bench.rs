@@ -3,8 +3,8 @@
 
 use std::time::{Duration, Instant};
 
-use rdrawcraft_render::{Parallel, Renderer, View};
 use kurbo::Affine;
+use rdrawcraft_render::{Parallel, Renderer, View};
 
 use crate::frame_time::diagram_on;
 

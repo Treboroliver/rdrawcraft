@@ -678,8 +678,9 @@ fn route_of(doc: &Document, id: u32) -> String {
 fn give_a_connection_point(s: &mut Session, group: u32) {
     let width = frame_in(s, group).width;
     change_group(s, group, |shape| {
-        let cell =
-            |formula: &str, v: f64| rdrawcraft_doc::Cell::with_formula(formula, Some(rdrawcraft_doc::Value::from_text(&format!("{v}")))).with_unit("IN");
+        let cell = |formula: &str, v: f64| {
+            rdrawcraft_doc::Cell::with_formula(formula, Some(rdrawcraft_doc::Value::from_text(&format!("{v}")))).with_unit("IN")
+        };
         let mut cells = rdrawcraft_doc::Cells::new();
         cells.insert(rdrawcraft_doc::CellName::new("X"), cell("Width*0.5", width / 2.0));
         cells.insert(rdrawcraft_doc::CellName::new("Y"), cell("Height*0", 0.0));

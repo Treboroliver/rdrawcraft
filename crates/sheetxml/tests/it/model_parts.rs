@@ -5,6 +5,7 @@ use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
 
+use proptest::prelude::*;
 use rdrawcraft_container::Limits;
 use rdrawcraft_container::xml::{El, XmlLimits, parse_with, to_bytes};
 use rdrawcraft_doc::{Document, Master, Page, Shape, ShapeList};
@@ -12,7 +13,6 @@ use rdrawcraft_sheetxml::model::{
     Budget, CodecError, MemBlobs, PartRole, PartSource, URN, check_decodes_from, decode, decode_from, encode_for_save, open_limits, save_parts,
 };
 use rdrawcraft_testkit::model::{ModelSize, any_document};
-use proptest::prelude::*;
 
 const HUGE: u64 = 1 << 40;
 

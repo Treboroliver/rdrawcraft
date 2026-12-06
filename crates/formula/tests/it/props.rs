@@ -3,11 +3,11 @@
 
 use std::sync::Arc;
 
+use proptest::prelude::*;
 use rdrawcraft_formula::{
     BinaryOp, CURRENCIES, Call, CellRef, Expr, ImplicitMeasure, Index, MAX_DEPTH, MAX_NODES, Number, Qualifier, Segment, UnaryOp, parse, print,
 };
 use rdrawcraft_units::{Measure, Unit};
-use proptest::prelude::*;
 
 /// The units a literal can be written with, one spelling each: not the percent (it is the postfix operator), the compounds, the
 /// date and the ruler variants, which no text gives.

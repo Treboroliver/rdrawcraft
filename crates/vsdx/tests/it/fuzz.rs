@@ -8,10 +8,10 @@
 
 use std::time::{Duration, Instant};
 
+use proptest::prelude::*;
 use rdrawcraft_opc::Package;
 use rdrawcraft_testkit::package::{DIR, MasterSpec, OD, PageSpec, Pkg, VsdxBuilder};
 use rdrawcraft_vsdx::{Limits, ReadReport, read, read_partial};
-use proptest::prelude::*;
 
 /// A package that has a little of everything the reader reads.
 pub(crate) fn seed_package() -> Pkg {

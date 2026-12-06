@@ -1,6 +1,7 @@
 //! Findings 5 and 6: **no file is written that an open refuses.** The save's pre-flight ([`encode_for_save`]) makes the check an open will
 //! make, with the limits and the budget it will have, before anything is written: two pages of 50,000 shapes were written by the encoder and refused by the
 //! budget of the open, and a model of a namespace of 300 KB on a thousand kept elements was 0.9 MB of input and a part of 295 MiB.
+use proptest::prelude::*;
 use rdrawcraft_container::Limits;
 use rdrawcraft_container::xml::{El, Node, parse_with, to_bytes};
 use rdrawcraft_doc::{Document, Passthrough, Placed, RawAttrs, RawElement, RawNode, Shape, ShapeList};
@@ -9,7 +10,6 @@ use rdrawcraft_sheetxml::model::{
     written_len,
 };
 use rdrawcraft_testkit::model::{ModelSize, any_document};
-use proptest::prelude::*;
 use std::sync::Arc;
 
 use super::model_util::native_limits;

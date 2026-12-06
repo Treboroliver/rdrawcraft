@@ -65,8 +65,6 @@ mod kani_proofs;
 
 pub use base::{BaseLayout, compose_base};
 pub use canon::{CANON_RULES, compare_content, compare_content_counted};
-pub use rdrawcraft_container::Work;
-pub use rdrawcraft_container::zip::{CopyAccount, Dropped};
 pub use diff::{
     DiffCounts, DiffWork, ElementChange, ElementPath, HeaderChange, Moved, PackageDiff, PartDiff, Unparsed, diff_packages, diff_packages_counted,
 };
@@ -78,6 +76,8 @@ pub use index::{OriginalPackage, PageShapes, PageSource, ReadCost, ShapeIndex};
 pub use limits::Limits;
 pub use package::{Manifest, ManifestEntry, Package, copy_unchanged, copy_unchanged_counted, part_label};
 pub use package_data::{PackageData, read_package_data};
+pub use rdrawcraft_container::Work;
+pub use rdrawcraft_container::zip::{CopyAccount, Dropped};
 pub use read::{TEXT_OBJECT_ROW, read, read_partial};
 pub use report::{CarryReport, NOT_KEPT_HEAD, NOT_KEPT_LINE_CHARS, ReadReport, ReadWork, Stats};
 pub use write::{

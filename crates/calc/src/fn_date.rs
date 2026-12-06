@@ -6,9 +6,9 @@
 //! are inputs ([`crate::Clock`]): nothing here reads the machine, so the web build compiles it, and `NOW` and the document dates are
 //! unsupported where there is none.
 
-use rdrawcraft_formula::{currency_by_code, currency_by_id};
 use jiff::civil::{Date, DateTime, Time};
 use jiff::{SignedDuration, Span};
+use rdrawcraft_formula::{currency_by_code, currency_by_id};
 
 use crate::convert::{signed_int, signed_long};
 use crate::eval::{Evaluator, Site};

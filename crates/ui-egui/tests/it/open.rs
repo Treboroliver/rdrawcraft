@@ -7,10 +7,10 @@ use std::sync::mpsc::{Sender, channel};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
+use egui_kittest::kittest::Queryable;
 use rdrawcraft_engine::Session;
 use rdrawcraft_ui_egui::render_worker::{Drawer, Job, MakeDrawer, bundled_drawer};
-use rdrawcraft_ui_egui::{ControlRequest, RdrawcraftApp, FilePicker};
-use egui_kittest::kittest::Queryable;
+use rdrawcraft_ui_egui::{ControlRequest, FilePicker, RdrawcraftApp};
 use serde_json::{Value, json};
 
 use crate::fixture;

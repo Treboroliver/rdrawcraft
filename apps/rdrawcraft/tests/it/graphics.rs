@@ -4,6 +4,8 @@
 use std::cell::RefCell;
 use std::time::Duration;
 
+use eframe::egui_wgpu::{WgpuConfiguration, WgpuSetup};
+use eframe::wgpu::{self, Backend, DeviceType, InstanceFlags, PowerPreference};
 use rdrawcraft_desktop::graphics::{
     Candidate, FAULT_ENV, Fault, GraphicsEnv, Memory, PROBE_COLOUR, PROBE_GIVE_UP, PROBE_TIMEOUT, PROBE_WIDTH, Pick, Ran, Rules, Setup, System,
     adapter_order, choose, configure, default_power, fault_for, instance_flags, pick, probe, probe_verdict, run_within, selector, selector_with,
@@ -11,8 +13,6 @@ use rdrawcraft_desktop::graphics::{
 #[cfg(unix)]
 use rdrawcraft_desktop::marker;
 use rdrawcraft_desktop::marker::Store;
-use eframe::egui_wgpu::{WgpuConfiguration, WgpuSetup};
-use eframe::wgpu::{self, Backend, DeviceType, InstanceFlags, PowerPreference};
 
 fn gpu(name: &str, backend: Backend, device_type: DeviceType) -> Candidate {
     Candidate { name: name.to_owned(), backend, device_type, presents: true }

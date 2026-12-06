@@ -256,9 +256,13 @@ fn the_filled_diamond_is_written_as_a_draw_marker_and_reads_back() {
         "and is a definition of RDrawCraft's own, which upkeep takes out when no style names it"
     );
     // No band, no centre, and no other spelling is the diamond: a band class on it is no marker of RDrawCraft's.
-    for bad in
-        ["RDrawCraft_20_end_20_254_20_t23", "RDrawCraft_20_end_20_0254", "RDrawCraft_20_end_20_253", "RDrawCraft_20_end_20_255", "RDrawCraft_20_end_20_+254"]
-    {
+    for bad in [
+        "RDrawCraft_20_end_20_254_20_t23",
+        "RDrawCraft_20_end_20_0254",
+        "RDrawCraft_20_end_20_253",
+        "RDrawCraft_20_end_20_255",
+        "RDrawCraft_20_end_20_+254",
+    ] {
         assert_eq!(key_of(bad), None, "{bad}");
     }
     let close = |a: f64, b: f64| assert!((a - b).abs() < 1e-9, "{a} against {b}");

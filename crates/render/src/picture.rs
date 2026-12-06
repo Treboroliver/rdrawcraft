@@ -22,9 +22,9 @@ use std::io::Cursor;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;
 
+use kurbo::{Affine, BezPath, Rect, Shape as _};
 use rdrawcraft_color::Rgba;
 use rdrawcraft_doc::{ForeignData, Media, ShapeType};
-use kurbo::{Affine, BezPath, Rect, Shape as _};
 use vello_cpu::Pixmap;
 use vello_cpu::color::PremulRgba8;
 

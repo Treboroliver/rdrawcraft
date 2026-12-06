@@ -2,11 +2,11 @@
 //! a drag (Shift, Alt, Ctrl); the zoom it is sent with; connectors' free ends; a selection past what `snap` takes; and a guide and shapes never selected
 //! together. Every window has the manual clock; what is checked is the document the commands changed, and that the preview is the release.
 
+use egui::{Key, Modifiers, Pos2, vec2};
 use rdrawcraft_engine::Session;
 use rdrawcraft_ui_egui::RdrawcraftApp;
 use rdrawcraft_ui_egui::render_worker::bundled_drawer;
 use rdrawcraft_ui_egui::work;
-use egui::{Key, Modifiers, Pos2, vec2};
 use serde_json::json;
 
 use crate::editing::{at, click_at, edit_window, hold, key, shape_ids};

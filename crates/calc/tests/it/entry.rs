@@ -7,6 +7,7 @@
 
 use std::time::Instant;
 
+use proptest::prelude::*;
 use rdrawcraft_calc::{
     Budget, CellError, EvalCtx, EvalOptions, EvalResult, Evaluated, Evaluator, MAX_REFERENCE_BYTES, RefError, Value, cell_address, evaluate_text,
     reference_name,
@@ -15,7 +16,6 @@ use rdrawcraft_doc::{CellAddr, Document, Owner, RowKey, ShapeRef, SheetRef, list
 use rdrawcraft_formula::{ParseError, ParseErrorKind};
 use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
 use rdrawcraft_units::{Quantity, Unit};
-use proptest::prelude::*;
 
 // --- cell_address ---
 

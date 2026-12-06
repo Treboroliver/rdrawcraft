@@ -20,8 +20,8 @@
 //! preview paints and the release sends, with `snap` so that the command snaps it the same way and holds a box pulled to a guide to it. A press on a
 //! **guide** (`guides.rs`) selects it, and its drag is `guide.move`.
 
-use rdrawcraft_engine::snap::{Axis, BoxAt, Extras, OwnFrame, Rect, Use, is_square, rotation_step, snaps_in_its_own_axes};
 use egui::{Context, CursorIcon, Modifiers, Pos2};
+use rdrawcraft_engine::snap::{Axis, BoxAt, Extras, OwnFrame, Rect, Use, is_square, rotation_step, snaps_in_its_own_axes};
 use serde_json::{Value, json};
 
 use super::autoconnect::Side;

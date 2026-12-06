@@ -118,7 +118,8 @@ mod tests {
         fn new(workflow: &str) -> Self {
             use std::sync::atomic::{AtomicUsize, Ordering};
             static NEXT: AtomicUsize = AtomicUsize::new(0);
-            let path = std::env::temp_dir().join(format!("rdrawcraft-site-downloads-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+            let path =
+                std::env::temp_dir().join(format!("rdrawcraft-site-downloads-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
             fs::create_dir_all(path.join(".github/workflows")).unwrap();
             fs::create_dir_all(path.join("site")).unwrap();
             fs::write(path.join(".github/workflows/release.yml"), workflow).unwrap();

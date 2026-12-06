@@ -536,9 +536,10 @@ mod tests {
                 sheet
                     .cells
                     .insert(rdrawcraft_doc::CellName::new("LocPinX"), Cell::with_formula("Width*0.5", Some(Value::from_text("1"))).with_unit("IN"));
-                sheet
-                    .cells
-                    .insert(rdrawcraft_doc::CellName::new("LocPinY"), Cell::with_formula("Height*0.5", Some(Value::from_text("0.5"))).with_unit("IN"));
+                sheet.cells.insert(
+                    rdrawcraft_doc::CellName::new("LocPinY"),
+                    Cell::with_formula("Height*0.5", Some(Value::from_text("0.5"))).with_unit("IN"),
+                );
                 let mut shape = Shape::new(id);
                 shape.sheet = Arc::new(sheet);
                 shapes.push(Arc::new(shape));

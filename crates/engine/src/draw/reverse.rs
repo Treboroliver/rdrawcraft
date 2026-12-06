@@ -33,13 +33,13 @@
 use std::collections::{BTreeSet, HashSet};
 use std::sync::Arc;
 
+use kurbo::{Affine, Point};
 use rdrawcraft_calc::Changes;
 use rdrawcraft_doc::{
     Cell, CellAddr, CellEdit, CellName, CellWrite, Connect, Connects, Document, EffectiveRow, FormulaSlot, Row, RowKey, SectionKey, Shape, ShapeRef,
     SheetRef, Value, WriteOrigin, WriteOutcome,
 };
 use rdrawcraft_geom::GeomRow;
-use kurbo::{Affine, Point};
 
 use super::connectors::write_section;
 use super::read::{Pose, Reader};

@@ -10,9 +10,6 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use craft_pdf::write::backend as krilla;
-use rdrawcraft_color::Rgba;
-use rdrawcraft_render::export::{ExportError, TextMode, pixmap_png};
-use rdrawcraft_render::{Face, Gradient, GradientKind, Paint, Pixmap, Target, TextRun};
 use krilla::color::rgb;
 use krilla::geom::{Path, PathBuilder, Size, Transform};
 use krilla::image::Image;
@@ -21,6 +18,9 @@ use krilla::paint::{Fill, FillRule, LineCap, LineJoin, LinearGradient, RadialGra
 use krilla::surface::Surface;
 use krilla::text::Font;
 use kurbo::{Affine, BezPath, Cap, Join, PathEl, Rect};
+use rdrawcraft_color::Rgba;
+use rdrawcraft_render::export::{ExportError, TextMode, pixmap_png};
+use rdrawcraft_render::{Face, Gradient, GradientKind, Paint, Pixmap, Target, TextRun};
 
 /// The largest magnitude a coordinate or a matrix entry may have in a content stream. A PDF/A file may hold only integers up to
 /// 2,147,483,647, and the writer panics on a whole number at the end of the range; art past this is left out.
@@ -477,8 +477,8 @@ mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
     use craft_pdf::write::{Metadata, Writer};
-    use rdrawcraft_color::Rgba;
     use kurbo::Shape as _;
+    use rdrawcraft_color::Rgba;
 
     use super::*;
 

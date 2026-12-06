@@ -1,8 +1,8 @@
 //! The drawing tools in the window: Home, Tools, Drawing Tools. The pointer and the keyboard are given to egui as a person's would be, and what is checked is the
 //! document they changed through `shape.draw`, which is one undo step each.
 
-use rdrawcraft_doc::{CellAddr, Owner, Resolver, SectionKey, SheetRef};
 use egui::{Key, Modifiers};
+use rdrawcraft_doc::{CellAddr, Owner, Resolver, SectionKey, SheetRef};
 use serde_json::{Value, json};
 
 use crate::editing::{at, drag_with, edit_window, frame_of, hold, key, shape_ids};

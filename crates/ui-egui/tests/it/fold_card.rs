@@ -5,9 +5,9 @@
 //! give the window pointer and keys as a person's would be, at narrow widths where the groups named are folded (each test says so first, so a layout that
 //! moves fails loudly and does not pass by testing the unfolded group), and check the drawing the commands changed and which controls the window drew.
 
-use rdrawcraft_ui_egui::ribbon::spec::{Kind, TabContext, visible_tabs};
 use egui::{Key, Modifiers};
 use egui_kittest::kittest::Queryable;
+use rdrawcraft_ui_egui::ribbon::spec::{Kind, TabContext, visible_tabs};
 use serde_json::json;
 
 use crate::editing::{frame_of, key, shape_ids, type_text};

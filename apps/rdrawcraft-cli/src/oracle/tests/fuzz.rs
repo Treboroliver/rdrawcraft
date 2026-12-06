@@ -9,10 +9,10 @@
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
+use proptest::prelude::*;
 use rdrawcraft_calc::Native;
 use rdrawcraft_testkit::package::{MasterSpec, OD, PageSpec, Pkg, VsdxBuilder};
 use rdrawcraft_vsdx::Limits;
-use proptest::prelude::*;
 use serde_json::Value;
 
 use super::super::control::Control;

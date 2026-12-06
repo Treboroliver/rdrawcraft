@@ -18,8 +18,8 @@
 //! snap: one `connector.edit_path`, one undo step. **Assumed** (the specifications give no leg): of the legs with a handle that the key moves, the one nearest the middle of the
 //! route. A connector with a free end is nudged as a shape, as before (`Legs::nudge_target`, `RdrawcraftApp::nudge_leg`).
 
-use rdrawcraft_engine::draw::{connector_path, connector_reroute, leg_subject, moved_route};
 use egui::{Painter, Pos2, Rect, Shape, Stroke, vec2};
+use rdrawcraft_engine::draw::{connector_path, connector_reroute, leg_subject, moved_route};
 use serde_json::{Value, json};
 
 use super::geom::{self, P};

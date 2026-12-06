@@ -468,7 +468,9 @@ fn the_macos_job_makes_checks_and_uploads_a_download_for_each_cpu_and_no_univers
     }
     // The Intel programs run under Rosetta where it is there, and the step says which it did.
     assert!(mac.contains("arch -x86_64 /usr/bin/true"), "Rosetta is looked for before the Intel programs are run");
-    assert!(mac.contains("arch -x86_64 \"$dir/rdrawcraft-cli\" --version") && mac.contains("arch -x86_64 \"$app/Contents/MacOS/RDrawCraft\" --version"));
+    assert!(
+        mac.contains("arch -x86_64 \"$dir/rdrawcraft-cli\" --version") && mac.contains("arch -x86_64 \"$app/Contents/MacOS/RDrawCraft\" --version")
+    );
     assert!(mac.contains("were run under Rosetta") && mac.contains("were not run, and their headers (lipo) were checked"), "it says which it did");
     // The six files are uploaded.
     let upload = mac.split("gh release upload").nth(1).expect("the upload");
@@ -572,7 +574,9 @@ fn each_build_job_makes_checks_and_uploads_the_bundles_of_its_cpu() {
     }
     // The Apple silicon bundle runs here; the Intel one under Rosetta where it is there, and its files are looked at where it is not, and the step says which.
     assert!(mac.contains("bash packaging/mcp-bundle-check.sh \"dist/rdrawcraft-mcp-$VERSION-macos-arm64.mcpb\" $expected"));
-    assert!(mac.contains("RUN_WITH=\"arch -x86_64\" bash packaging/mcp-bundle-check.sh \"dist/rdrawcraft-mcp-$VERSION-macos-x86_64.mcpb\" $expected"));
+    assert!(
+        mac.contains("RUN_WITH=\"arch -x86_64\" bash packaging/mcp-bundle-check.sh \"dist/rdrawcraft-mcp-$VERSION-macos-x86_64.mcpb\" $expected")
+    );
     assert!(mac.contains("bash packaging/mcp-bundle-check.sh --no-run \"dist/rdrawcraft-mcp-$VERSION-macos-x86_64.mcpb\" $expected"));
     let upload = mac.split("gh release upload").nth(1).unwrap();
     for cpu in ["arm64", "x86_64"] {

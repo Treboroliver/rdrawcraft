@@ -21,9 +21,9 @@
 //! **Cost.** One pass over the glyphs after the layout across, and one more over the source characters, each once: a glyph is copied once, however the
 //! way up changes along the line (`work::glyph_copies` counts it).
 
+use kurbo::{Rect, Size};
 use rdrawcraft_fonts::script::slot_of;
 use rdrawcraft_fonts::{Face, FontDb, FontSlot};
-use kurbo::{Rect, Size};
 
 use crate::laid::{Background, Decoration, GlyphRun, Laid, Line, PlacedGlyph};
 use crate::layout::lay_out_across;

@@ -8,7 +8,9 @@
 //! out of the charge. The model's own figures of what it holds (`rdrawcraft_odg::figures`) are made the same way.
 
 use rdrawcraft_doc::package::{ExtData, VsdxRest};
-use rdrawcraft_doc::{Ext, Held, HeldStyleValue, Kept, OdfListLevel, OdfPage, OdfParagraph, OdfRow, OdfRun, OdfShape, OdfStyle, OdfText, OdfTextStyle};
+use rdrawcraft_doc::{
+    Ext, Held, HeldStyleValue, Kept, OdfListLevel, OdfPage, OdfParagraph, OdfRow, OdfRun, OdfShape, OdfStyle, OdfText, OdfTextStyle,
+};
 
 /// The elements a copy of a value makes: the value and each element of each list it holds, counted down through the lists those hold.
 pub(crate) trait Weigh {

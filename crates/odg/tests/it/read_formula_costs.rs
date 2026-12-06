@@ -282,8 +282,9 @@ fn an_equation_whose_translation_nests_past_the_limit_is_unreadable_and_one_with
     assert!(eq.error.is_none());
     assert_eq!(report.warned("equation_unreadable"), 0);
     let (doc, report) = read_ok(&custom(at_limit, &equation(&ifs_in_conditions(51))));
-    let eq = crate::drawing::cell_at(&only(&doc).sheet, &rdrawcraft_doc::CellAddr::in_row("User", None, rdrawcraft_doc::RowKey::name("ODFEq0"), "Value"))
-        .expect("the row");
+    let eq =
+        crate::drawing::cell_at(&only(&doc).sheet, &rdrawcraft_doc::CellAddr::in_row("User", None, rdrawcraft_doc::RowKey::name("ODFEq0"), "Value"))
+            .expect("the row");
     assert_eq!(eq.error.as_deref(), Some("#NAME?"));
     assert_eq!(report.warned("equation_unreadable"), 1);
 }

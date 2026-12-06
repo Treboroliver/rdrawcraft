@@ -5,13 +5,13 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::{Duration, Instant};
 
+use egui::{Vec2, ViewportCommand, ViewportId};
+use egui_kittest::Harness;
 use rdrawcraft_engine::Session;
 use rdrawcraft_ui_egui::clock::Clock;
 use rdrawcraft_ui_egui::render_worker::bundled_drawer;
 use rdrawcraft_ui_egui::snap_reader::SnapReader;
 use rdrawcraft_ui_egui::{ControlRequest, RdrawcraftApp};
-use egui::{Vec2, ViewportCommand, ViewportId};
-use egui_kittest::Harness;
 use serde_json::Value;
 
 pub type Window = Harness<'static, RdrawcraftApp>;

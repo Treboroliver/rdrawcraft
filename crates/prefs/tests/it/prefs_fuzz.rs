@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
+use proptest::prelude::*;
 use rdrawcraft_prefs::{
     EnginePrefs, LocaleSource, MAX_CONFIG_BYTES, MAX_DICTIONARIES, MAX_EDITING_LANGUAGES, MAX_EXCEPTIONS, MAX_TOP_KEYS, MemoryHost, Profile,
 };
-use proptest::prelude::*;
 
 #[allow(dead_code)]
 #[path = "../../fuzz/src/lib.rs"]

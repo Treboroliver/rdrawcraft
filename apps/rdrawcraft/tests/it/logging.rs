@@ -4,11 +4,11 @@ use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+use log::{Level, LevelFilter, Log};
 use rdrawcraft_desktop::logging::{
     AppLogger, DEFAULT_FILTER, Filter, KEEP, LOG_FILE, MAX_FILE_BYTES, MAX_PENDING, Sink, format_line, log_dir_with, prefs_enabled_with, rotate,
     timestamp,
 };
-use log::{Level, LevelFilter, Log};
 
 struct TempDir(PathBuf);
 

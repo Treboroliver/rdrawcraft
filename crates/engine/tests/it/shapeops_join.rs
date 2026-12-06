@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
+use kurbo::{ParamCurve, Point};
 use rdrawcraft_doc::{Cell, CellName, Document, ShapeType, Value};
 use rdrawcraft_engine::Session;
 use rdrawcraft_engine::draw::{Op, check_shape_ops};
-use kurbo::{ParamCurve, Point};
 use serde_json::json;
 
 use crate::shapeops::{

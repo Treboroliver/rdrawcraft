@@ -1,11 +1,11 @@
 //! What a splicing writer builds on: where the tags of an XML part lie in its bytes (`xml_scan`), an entry replaced under its own
 //! headers (`ArchiveWriter::replace`), and the extra fields a copy walks, counted.
 
+use proptest::prelude::*;
 use rdrawcraft_container::xml::{self, Node};
 use rdrawcraft_container::xml_scan::{AttrSpan, ScanError, TagKind, TagParts, is_blank, is_utf16, scan_tags, tag_attributes};
 use rdrawcraft_container::zip::{Archive, ArchiveWriter, Copied, Method, copy_account_counted};
 use rdrawcraft_container::{Limits, Work, XmlError, XmlLimits};
-use proptest::prelude::*;
 
 use crate::read_all;
 use crate::zipbuild::{Item, build, extra_record};

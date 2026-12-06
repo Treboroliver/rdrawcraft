@@ -13,8 +13,8 @@
 //! `operations.fitCurve {tolerance, flags}`, which send the engine's `shape.offset` and `shape.fit_curve` on the shapes selected. **A refusal stays in the dialog, in the engine's
 //! words, and the dialog stays open**; Cancel and Escape change nothing, and Enter is OK while no box has the keyboard.
 
-use rdrawcraft_units::Unit;
 use egui::{Context, Id, Key, Modifiers, RichText, vec2};
+use rdrawcraft_units::Unit;
 use serde_json::json;
 
 use crate::app::RdrawcraftApp;

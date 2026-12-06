@@ -385,7 +385,8 @@ fn odg_package_limits_doctype_and_utf16() {
     assert_eq!(report.work.package.xml_events, 0, "refused before it is parsed");
     // At the cap exactly it is parsed (with a lowered cap, so that the test does not hold a quarter of a gigabyte).
     let small = Flat::of(&Drawing::a4().page("")).bytes();
-    let limits = |n: usize| Limits { container: rdrawcraft_container::Limits { max_part_bytes: n as u64, ..Default::default() }, ..Limits::default() };
+    let limits =
+        |n: usize| Limits { container: rdrawcraft_container::Limits { max_part_bytes: n as u64, ..Default::default() }, ..Limits::default() };
     assert_eq!(read(&small, &limits(small.len())).err().map(|e| e.class()), None);
     assert_eq!(read(&small, &limits(small.len() - 1)).err().map(|e| e.class()), Some("part_too_large"));
     // The reader's cap on a tree: one item past it is `xml_too_complex`, one within it reads.
@@ -598,8 +599,10 @@ fn odg_package_the_extension_is_charged_by_its_items_and_bytes() {
     with.tail = ext.clone();
     let (a, b) = (base.read().1.work, with.read().1.work);
     // Two elements, three attributes and one text are six items; the bytes of the names and values, in lines of 64 for an item each.
-    let bytes =
-        ["dc:Data", "xmlns:dc", rdrawcraft_doc::RDRAWCRAFT_URN, "dc:version", "1", "dc:snap", "n", "1", "text"].iter().map(|s| s.len()).sum::<usize>();
+    let bytes = ["dc:Data", "xmlns:dc", rdrawcraft_doc::RDRAWCRAFT_URN, "dc:version", "1", "dc:snap", "n", "1", "text"]
+        .iter()
+        .map(|s| s.len())
+        .sum::<usize>();
     // The element's own start-up cost is in the document either way: what the extension adds is it, the line break before it, and its charge.
     let charged = 6 + bytes.div_ceil(64);
     assert!(b.items >= a.items + charged as u64, "{} over {}", b.items, a.items);

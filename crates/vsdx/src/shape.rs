@@ -521,7 +521,9 @@ impl Reader<'_> {
                     self.take_bytes(
                         cost::connect_bytes(list.len())
                             .saturating_add(child.attrs.iter().fold(0u64, |sum, (k, v)| match k.as_str() {
-                                "FromSheet" | "ToSheet" | "FromPart" | "ToPart" if rdrawcraft_sheetxml::passthrough::canonical_u32(v).is_some() => sum,
+                                "FromSheet" | "ToSheet" | "FromPart" | "ToPart" if rdrawcraft_sheetxml::passthrough::canonical_u32(v).is_some() => {
+                                    sum
+                                }
                                 "FromCell" | "ToCell" => sum,
                                 _ => sum.saturating_add(price::raw_attr_bytes(0, k.len(), v.len())),
                             }))

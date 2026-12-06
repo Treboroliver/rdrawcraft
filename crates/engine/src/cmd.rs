@@ -58,7 +58,6 @@ mod connector;
 mod container;
 mod draw_tools;
 mod edit;
-mod textgen;
 mod effects;
 mod file;
 mod find;
@@ -88,6 +87,7 @@ mod stencils;
 mod swimlane;
 mod template;
 mod text_box;
+mod textgen;
 mod theme;
 mod window;
 

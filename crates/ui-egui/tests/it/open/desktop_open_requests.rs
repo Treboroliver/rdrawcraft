@@ -7,7 +7,7 @@ use rdrawcraft_engine::Session;
 use rdrawcraft_ui_egui::clock::Clock;
 use rdrawcraft_ui_egui::render_worker::bundled_drawer;
 use rdrawcraft_ui_egui::snap_reader::SnapReader;
-use rdrawcraft_ui_egui::{RdrawcraftApp, DocumentOpens};
+use rdrawcraft_ui_egui::{DocumentOpens, RdrawcraftApp};
 use serde_json::json;
 
 use super::{page_names, step_until};

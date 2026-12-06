@@ -3,7 +3,9 @@
 
 use std::sync::Arc;
 
-use rdrawcraft_doc::{Cell, CellExtra, ForeignData, FormulaSlot, Passthrough, Placed, RawAttrs, RawElement, RawNode, Shape, ShapeType, Text, TextPart};
+use rdrawcraft_doc::{
+    Cell, CellExtra, ForeignData, FormulaSlot, Passthrough, Placed, RawAttrs, RawElement, RawNode, Shape, ShapeType, Text, TextPart,
+};
 
 #[test]
 fn attributes_keep_their_order_their_duplicates_and_their_case() {

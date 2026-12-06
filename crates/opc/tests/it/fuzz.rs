@@ -3,10 +3,10 @@
 //!
 //! These run under `proptest` with a fixed budget of cases; a failure prints the input that made it.
 
+use proptest::prelude::*;
 use rdrawcraft_opc::name::{fold, rels_part_name, resolve};
 use rdrawcraft_opc::xml::{El, Node, parse, parse_with};
 use rdrawcraft_opc::{Limits, Package, Warning, XmlLimits};
-use proptest::prelude::*;
 
 use crate::zipbuild::{Item, Local, Opts, build, build_with, extra_record};
 use crate::{base_items, class_of, content_types_xml, rels_xml};

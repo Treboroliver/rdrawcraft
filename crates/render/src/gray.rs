@@ -136,8 +136,8 @@ impl<T: Target> Target for Grayed<'_, T> {
 
 #[cfg(test)]
 mod tests {
-    use rdrawcraft_color::Rgba;
     use kurbo::Point;
+    use rdrawcraft_color::Rgba;
 
     use super::*;
     use crate::target::GradientKind;

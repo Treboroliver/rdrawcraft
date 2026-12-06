@@ -19,11 +19,11 @@ use std::collections::VecDeque;
 use std::sync::Arc;
 use std::time::Duration;
 
+use egui::{Context, Rect, TextureHandle, TextureOptions, pos2, vec2};
+use kurbo::Affine;
 use rdrawcraft_engine::Session;
 use rdrawcraft_engine::doc::Document;
 use rdrawcraft_render::{Limits, Rendered, SkipKind, Skipped, View};
-use egui::{Context, Rect, TextureHandle, TextureOptions, pos2, vec2};
-use kurbo::Affine;
 
 use crate::render_worker::{Done, Job, MakeDrawer, RenderWorker, bundled_drawer, system_drawer};
 

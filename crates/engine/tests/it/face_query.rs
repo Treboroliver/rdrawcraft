@@ -7,13 +7,13 @@
 
 use std::sync::Arc;
 
+use kurbo::{Affine, BezPath, Stroke};
 use rdrawcraft_doc::{Document, FaceName, RowKey, SectionKey, TextPart};
 use rdrawcraft_engine::formatting::{look_of_in, look_of_range_in};
 use rdrawcraft_fonts::synth::SynthFont;
 use rdrawcraft_fonts::{FontDb, FontStyle};
 use rdrawcraft_render::{Paint, Pixmap, Renderer, SkipKind, Target, TextRun};
 use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
-use kurbo::{Affine, BezPath, Stroke};
 use serde_json::json;
 
 use crate::{blank_session, run};

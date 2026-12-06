@@ -743,8 +743,10 @@ fn the_bytes_of_a_held_part_are_the_packages_and_are_counted_once() {
     // The move makes one copy of a part at a time (the model's bytes are an `Arc<[u8]>`, which cannot take over a `Vec`), and the pool is asked for it before any part moves:
     // a pool that holds the drawing and no room for a megabyte more is refused in words, and one with the room reads the file.
     let room = with.len() as u64 + r1.stats.uncompressed_bytes + rdrawcraft_vsdx::cost::GROWTH_BYTES;
-    let (result, _) =
-        rdrawcraft_vsdx::read_partial(&with, &rdrawcraft_vsdx::Limits { max_memory: room + r1.stats.memory_peak, ..rdrawcraft_vsdx::Limits::default() });
+    let (result, _) = rdrawcraft_vsdx::read_partial(
+        &with,
+        &rdrawcraft_vsdx::Limits { max_memory: room + r1.stats.memory_peak, ..rdrawcraft_vsdx::Limits::default() },
+    );
     let error = result.expect_err("the copy of the part does not fit");
     assert_eq!(error.class(), "too_much_memory", "{error}");
     assert!(error.to_string().contains("bytes of memory"), "{error}");

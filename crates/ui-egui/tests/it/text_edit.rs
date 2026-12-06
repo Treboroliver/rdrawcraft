@@ -7,14 +7,14 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
+use egui::{Event, Key, Modifiers, PointerButton, Pos2, Rect, Shape, ViewportCommand, ViewportEvent, ViewportId};
+use egui_kittest::kittest::Queryable;
 use rdrawcraft_engine::Session;
 use rdrawcraft_engine::draw::text_view;
 use rdrawcraft_render::Rendered;
 use rdrawcraft_ui_egui::render_worker::{Drawer, Job, MakeDrawer, bundled_drawer};
 use rdrawcraft_ui_egui::theme::Tokens;
-use rdrawcraft_ui_egui::{RdrawcraftApp, FilePicker, SavePicker};
-use egui::{Event, Key, Modifiers, PointerButton, Pos2, Rect, Shape, ViewportCommand, ViewportEvent, ViewportId};
-use egui_kittest::kittest::Queryable;
+use rdrawcraft_ui_egui::{FilePicker, RdrawcraftApp, SavePicker};
 use serde_json::json;
 
 use crate::editing::{click_at, frame_of, key, key_without_waiting, shape_ids, type_text};

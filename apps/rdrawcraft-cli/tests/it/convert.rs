@@ -19,7 +19,8 @@ const MACRO_DRAWING: &str = "application/vnd.ms-visio.drawing.macroEnabled.main+
 const VBA_REL: &str = "http://schemas.microsoft.com/office/2006/relationships/vbaProject";
 
 /// Every type `convert` writes, as the help names it.
-const DRAWING_TYPES: [&str; 11] = ["rdrawcraft", "rdrawcraft-stencil", "rdrawcraft-template", "vsdx", "vsdm", "vssx", "vssm", "vstx", "vstm", "odg", "otg"];
+const DRAWING_TYPES: [&str; 11] =
+    ["rdrawcraft", "rdrawcraft-stencil", "rdrawcraft-template", "vsdx", "vsdm", "vssx", "vssm", "vstx", "vstm", "odg", "otg"];
 const PICTURE_TYPES: [&str; 3] = ["png", "svg", "pdf"];
 
 /// A drawing of one page of three shapes (a box with geometry, a text and formula cells each: `typical_shape`) and a master. The names a person made up are `Secret`.

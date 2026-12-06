@@ -173,8 +173,11 @@ fn open_rdrawcraft_in_your_browser_goes_straight_to_the_app_and_the_details_page
         );
     }
     let home = read("site/index.html");
-    let open: Vec<String> =
-        anchors(&home).into_iter().filter(|(_, text)| text.contains("Open RDrawCraft in your browser")).map(|(tag, _)| href(&tag).to_owned()).collect();
+    let open: Vec<String> = anchors(&home)
+        .into_iter()
+        .filter(|(_, text)| text.contains("Open RDrawCraft in your browser"))
+        .map(|(tag, _)| href(&tag).to_owned())
+        .collect();
     assert_eq!(
         open,
         [app.as_str(), app.as_str(), app.as_str()],

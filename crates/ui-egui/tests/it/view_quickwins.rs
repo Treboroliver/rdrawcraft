@@ -1,10 +1,10 @@
 //! The View tab's visible Snap controls, the Zoom dialog, and the status bar's Snap mark. Nothing here is the engine's: every control is a press on what the
 //! window drew, and what is checked is the document's own `snap.settings` (or the window's `zoomPercent`), the journal, and where the controls stand.
 
-use rdrawcraft_ui_egui::RdrawcraftApp;
 use egui::accesskit::{Role, Toggled};
 use egui::{Key, Modifiers, Rect, vec2};
 use egui_kittest::kittest::{NodeT, Queryable};
+use rdrawcraft_ui_egui::RdrawcraftApp;
 use serde_json::{Value, json};
 
 use crate::editing::{edit_window, key, type_text};

@@ -278,7 +278,8 @@ fn kept_master_pages_are_written_in_linear_steps() {
         let (doc, _) = read_ok(&many_masters(n));
         let written = rdrawcraft_odg::write_with(&doc, None, &rdrawcraft_odg::WriteOptions::default()).unwrap_or_else(|e| panic!("{e}"));
         let styles =
-            String::from_utf8(rdrawcraft_odg::Package::read(&written.bytes, &Limits::default()).unwrap().part("styles.xml").unwrap().to_vec()).unwrap();
+            String::from_utf8(rdrawcraft_odg::Package::read(&written.bytes, &Limits::default()).unwrap().part("styles.xml").unwrap().to_vec())
+                .unwrap();
         assert_eq!(styles.matches("<style:master-page ").count(), 2 * n, "every master page is written");
         assert_eq!(styles.matches("<presentation:notes/>").count(), n, "with its child");
         written.work.steps_used()

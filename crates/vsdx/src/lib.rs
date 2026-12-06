@@ -74,7 +74,6 @@ pub mod work;
 mod write;
 
 pub use canon::{CANON_RULES, compare_content, compare_content_counted};
-pub use rdrawcraft_opc::ErrorKind;
 pub use error::{LimitKind, VsdxError};
 pub use holds::{Holds, HoldsWork, holds, holds_counted, holds_of};
 pub use limits::{
@@ -84,8 +83,9 @@ pub use limits::{
 pub use ns::Ns;
 pub use page_names::{KeptNames, Renamed, keep_page_names};
 pub use plain_languages::plain_languages;
+pub use rdrawcraft_opc::ErrorKind;
 pub use read::{read, read_partial};
-pub use report::{CarryReport, RdrawcraftPart, Kind, NamespaceUse, ReadReport, RefusedAt, Skipped, Stats, Variant, check_extension};
+pub use report::{CarryReport, Kind, NamespaceUse, RdrawcraftPart, ReadReport, RefusedAt, Skipped, Stats, Variant, check_extension};
 pub use string_units::{Fitted, string_units, string_units_in_file};
 pub use theme::{ThemeRead, read_theme_part, read_theme_part_reported};
 pub use theme_write::{ThemeDef, ThemeWriteError, theme_part_bytes};

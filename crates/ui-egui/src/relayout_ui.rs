@@ -14,9 +14,9 @@
 //! * **Spacing Options** is a small dialog of two boxes, the horizontal and the vertical space between shapes in inches (the page's `AvenueSizeX` and `AvenueSizeY`).
 //! * **Page Breaks** is a box of the View tab: dashed lines across the page where it passes the printer paper (`canvas.rs`), from the engine's `page.breaks`.
 
+use egui::{Context, CornerRadius, Id, Key, Modifiers, Painter, Pos2, Rect, RichText, Sense, Stroke, StrokeKind, Ui, vec2};
 use rdrawcraft_engine::draw::relayout::{Current, current, page_breaks};
 use rdrawcraft_layout::{Graph, Node, Settings, Style, layout};
-use egui::{Context, CornerRadius, Id, Key, Modifiers, Painter, Pos2, Rect, RichText, Sense, Stroke, StrokeKind, Ui, vec2};
 use serde_json::{Value, json};
 
 use crate::app::RdrawcraftApp;
@@ -413,9 +413,10 @@ impl RdrawcraftApp {
         if self.ui.relayout.spacing.is_some() {
             return Ok(());
         }
-        let page = self
-            .current_page()
-            .ok_or_else(|| rdrawcraft_engine::EngineError::BadParams { cmd: "window.spacingOptions".to_owned(), msg: "no document open".to_owned() })?;
+        let page = self.current_page().ok_or_else(|| rdrawcraft_engine::EngineError::BadParams {
+            cmd: "window.spacingOptions".to_owned(),
+            msg: "no document open".to_owned(),
+        })?;
         let now = self.execute("page.layout", &json!({"page": page}))?;
         let show = |v: f64| {
             let t = format!("{v:.3}");

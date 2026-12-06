@@ -2,10 +2,10 @@
 //! drawing area; the window's drags sent with the engine's `snap`, glued to guides, previewed where they land. The pointer and the keys are given
 //! to egui as a person's would be, every window has the manual clock, and what is checked is the document the commands changed.
 
+use egui::{Key, Modifiers, Pos2, vec2};
 use rdrawcraft_engine::snap::Axis;
 use rdrawcraft_engine::snap::box_of;
 use rdrawcraft_engine::snap::guides::{GuideInfo, list_guides};
-use egui::{Key, Modifiers, Pos2, vec2};
 use serde_json::json;
 
 use crate::editing::{at, click_at, drag_tile_to, drag_with, edit_window, key, shape_ids};

@@ -11,10 +11,10 @@
 //! gives; the ruler's ticks lie at whole multiples of a pitch **counted from the ruler's zero** ([`ruler_ticks`]), so its numbers are whole round
 //! numbers of the page's unit, whatever the origin and the scale. Neither overlay is page content, so `render` and exports draw neither.
 
-use rdrawcraft_engine::snap::{GridLook, Marks};
-use rdrawcraft_units::Unit;
 use egui::epaint::Mesh;
 use egui::{Align2, Color32, Painter, Pos2, Rect, Shape, Stroke, pos2};
+use rdrawcraft_engine::snap::{GridLook, Marks};
+use rdrawcraft_units::Unit;
 
 use super::page_drawing::{PageFrame, PageSettings};
 use super::view::View;

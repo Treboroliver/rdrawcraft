@@ -10,12 +10,12 @@ use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
+use egui::{Event, Key, Modifiers, Rect, vec2};
+use egui_kittest::kittest::Queryable;
 use rdrawcraft_engine::Session;
 use rdrawcraft_engine::import::{Imported, words};
 use rdrawcraft_testkit::mxfile::{mxfile, plain_page};
 use rdrawcraft_ui_egui::{FilePicker, SavePicker, SaveRequest};
-use egui::{Event, Key, Modifiers, Rect, vec2};
-use egui_kittest::kittest::Queryable;
 use serde_json::{Value, json};
 
 use crate::editing::{edit_window_with, key, key_without_waiting};

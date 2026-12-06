@@ -7,11 +7,11 @@
 
 use std::time::Duration;
 
+use egui::{Color32, Key, Modifiers, Pos2, Rect, vec2};
+use egui_kittest::kittest::{NodeT, Queryable};
 use rdrawcraft_ui_egui::edit::Tool;
 use rdrawcraft_ui_egui::edit::autoconnect::{ARROWS_DELAY, FLYOUT_DELAY, FLYOUT_GRACE, MAX_FLYOUT};
 use rdrawcraft_ui_egui::theme::Tokens;
-use egui::{Color32, Key, Modifiers, Pos2, Rect, vec2};
-use egui_kittest::kittest::{NodeT, Queryable};
 use serde_json::json;
 
 use crate::editing::{at, edit_window, frame_of, key, shape_ids};

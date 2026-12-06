@@ -4,12 +4,12 @@
 use std::sync::Arc;
 use std::time::Instant;
 
+use proptest::prelude::*;
 use rdrawcraft_doc::{CellAddr, CellEdit, Document, Owner, ShapeRef, SheetRef, Value, WriteOrigin};
 use rdrawcraft_opc::{Limits, Package};
 use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 use rdrawcraft_testkit::package::{Namespace, PageSpec, Pkg, VsdxBuilder, cell, shape};
 use rdrawcraft_vsdx::{OriginalBytes, WriteError, WriteOptions, Written, read, write_with};
-use proptest::prelude::*;
 
 use crate::read_ok;
 

@@ -12,8 +12,8 @@
 //! **What the controls send is what the commands take**: the pattern swatches are drawn here (our own artwork: lines, grids and dots, never a Microsoft bitmap) and the
 //! words of the lists are ours where says the lists are not described.
 
-use rdrawcraft_engine::formatting::{GradientKind, GradientLook, GradientTarget, SHADOW_PRESETS};
 use egui::{Align2, CornerRadius, Mesh, Painter, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
+use rdrawcraft_engine::formatting::{GradientKind, GradientLook, GradientTarget, SHADOW_PRESETS};
 use serde_json::{Value, json};
 
 use crate::app::RdrawcraftApp;

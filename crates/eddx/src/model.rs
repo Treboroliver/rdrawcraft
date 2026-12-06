@@ -4,8 +4,8 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use rdrawcraft_doc::{
-    Cell, CellName, Cells, Connect, Connects, Document, Links, Page, Row, Section, SharedVec, Shape, ShapeList, ShapeType, Sheet, Text,
-    TextPart, Value,
+    Cell, CellName, Cells, Connect, Connects, Document, Links, Page, Row, Section, Shape, ShapeList, ShapeType, SharedVec, Sheet, Text, TextPart,
+    Value,
 };
 
 use crate::error::{EddxError, Limits};
@@ -29,8 +29,7 @@ pub fn build_document(parsed: &ParsedDoc, limits: &Limits) -> Result<Document, E
         pages.push(Arc::new(build_page(p, page_id, limits)?));
     }
     doc.pages = SharedVec::from_vec(pages);
-    doc.check_limits()
-        .map_err(|e| EddxError::too_big("eddx_model_limit", format!("the drawing is past a limit of the model: {e}")))?;
+    doc.check_limits().map_err(|e| EddxError::too_big("eddx_model_limit", format!("the drawing is past a limit of the model: {e}")))?;
     Ok(doc)
 }
 
@@ -238,11 +237,7 @@ fn build_shape(ps: &ParsedShape, next_id: &mut u32, id_map: &mut HashMap<String,
     sheet.fit_string_units();
 
     let children: Vec<Arc<Shape>> = ps.children.iter().map(|c| build_shape(c, next_id, id_map)).collect();
-    let kind = if !children.is_empty() || ps.kind == ShapeKind::Group {
-        ShapeType::Group
-    } else {
-        ShapeType::Shape
-    };
+    let kind = if !children.is_empty() || ps.kind == ShapeKind::Group { ShapeType::Group } else { ShapeType::Shape };
 
     let mut shape = Shape::new(id);
     shape.kind = kind;
@@ -279,25 +274,11 @@ fn build_geometry_section(ps: &ParsedShape, w: f64, h: f64) -> Section {
                 GeomSeg::LineTo { x, y } => push_row("LineTo", vec![("X", length(x)), ("Y", length(y))]),
                 GeomSeg::CurveTo { x1, y1, x2, y2, x, y } => push_row(
                     "NURBSTo",
-                    vec![
-                        ("X", length(x)),
-                        ("Y", length(y)),
-                        ("A", length(x1)),
-                        ("B", length(y1)),
-                        ("C", length(x2)),
-                        ("D", length(y2)),
-                    ],
+                    vec![("X", length(x)), ("Y", length(y)), ("A", length(x1)), ("B", length(y1)), ("C", length(x2)), ("D", length(y2))],
                 ),
                 GeomSeg::Ellipse { cx, cy, rx, ry } => push_row(
                     "Ellipse",
-                    vec![
-                        ("X", length(cx)),
-                        ("Y", length(cy)),
-                        ("A", length(cx + rx)),
-                        ("B", length(cy)),
-                        ("C", length(cx)),
-                        ("D", length(cy + ry)),
-                    ],
+                    vec![("X", length(cx)), ("Y", length(cy)), ("A", length(cx + rx)), ("B", length(cy)), ("C", length(cx)), ("D", length(cy + ry))],
                 ),
                 GeomSeg::Close => {}
             }

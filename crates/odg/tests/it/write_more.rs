@@ -761,7 +761,12 @@ fn a_kept_node_that_the_model_lost_or_changed_is_still_refused() {
 
 /// The names of a package's entries, in the order they lie in the file.
 fn entry_names(bytes: &[u8]) -> Vec<String> {
-    rdrawcraft_container::zip::Archive::read(bytes, &rdrawcraft_container::Limits::default()).unwrap().entries().iter().map(|e| e.name.clone()).collect()
+    rdrawcraft_container::zip::Archive::read(bytes, &rdrawcraft_container::Limits::default())
+        .unwrap()
+        .entries()
+        .iter()
+        .map(|e| e.name.clone())
+        .collect()
 }
 
 #[test]

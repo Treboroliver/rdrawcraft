@@ -55,13 +55,13 @@ pub mod view;
 mod kani_proofs;
 
 pub use cmd::{CommandInfo, CommandSpec, Enabled, MAX_BATCH_STEPS, Run, command_specs, find_command, param_keys};
+pub use error::{EngineError, OpenProblem, Result};
+pub use history::History;
+pub use journal::{JOURNAL_LIMIT, JOURNAL_MAX_BYTES, JOURNAL_SLACK, Journal};
 pub use rdrawcraft_doc as doc;
 /// The person's settings: `config.toml`, the dictionaries and the AutoCorrect lists, one [`Profile`](rdrawcraft_prefs::Profile) for the window, the command line and
 /// the MCP server (the crate `rdrawcraft-prefs`, below the engine, so that its hostile-input parts are fuzzed on their own).
 pub use rdrawcraft_prefs as prefs;
-pub use error::{EngineError, OpenProblem, Result};
-pub use history::History;
-pub use journal::{JOURNAL_LIMIT, JOURNAL_MAX_BYTES, JOURNAL_SLACK, Journal};
 pub use session::{HeldMemory, Session};
 pub use setf_note::dropped_words as setf_dropped_words;
 pub use text::shown;

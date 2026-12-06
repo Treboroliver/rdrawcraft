@@ -3,10 +3,10 @@
 //! `PROPTEST_RNG_SEED` each round, under plain `cargo test` (an explicit `cases:` beats `PROPTEST_CASES`).
 use super::model_diff::first_difference;
 use super::model_util::*;
+use proptest::prelude::*;
 use rdrawcraft_doc::{Document, Passthrough, Placed};
 use rdrawcraft_sheetxml::model::vocab;
 use rdrawcraft_testkit::model::{ModelSize, any_document};
-use proptest::prelude::*;
 
 fn cases_from_env(name: &str, default: u32) -> u32 {
     std::env::var(name).ok().and_then(|v| v.parse().ok()).unwrap_or(default)

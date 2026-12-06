@@ -19,9 +19,9 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{TryRecvError, channel};
 use std::time::Duration;
 
+use egui::Context;
 use rdrawcraft_engine::file_access::ScopeHandle;
 use rdrawcraft_engine::{EngineError, Result, Session, guard};
-use egui::Context;
 use serde_json::{Value, json};
 
 use crate::app::RdrawcraftApp;

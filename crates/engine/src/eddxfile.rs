@@ -66,11 +66,7 @@ pub fn read_unattended(bytes: &[u8]) -> std::result::Result<Option<rdrawcraft_do
 
 fn stem_of(name: &str) -> &str {
     let lower = name.to_ascii_lowercase();
-    NAME_ENDS
-        .iter()
-        .find(|end| lower.ends_with(*end))
-        .and_then(|end| name.get(..name.len().saturating_sub(end.len())))
-        .unwrap_or(name)
+    NAME_ENDS.iter().find(|end| lower.ends_with(*end)).and_then(|end| name.get(..name.len().saturating_sub(end.len()))).unwrap_or(name)
 }
 
 fn limits_of(reservation: &Reservation, file_bytes: usize) -> Limits {

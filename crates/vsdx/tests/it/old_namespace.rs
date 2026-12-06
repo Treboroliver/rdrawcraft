@@ -5,11 +5,11 @@
 
 use std::collections::BTreeMap;
 
-use rdrawcraft_doc::{RDRAWCRAFT_URN, Document};
+use rdrawcraft_doc::{Document, RDRAWCRAFT_URN};
 use rdrawcraft_opc::{Limits as OpcLimits, Package};
 use rdrawcraft_testkit::old_namespace::{DRAWING_VSDX, ODG_AS_VSDX, OLD_NAMESPACE, file, parts as fixture_parts};
 use rdrawcraft_testkit::package::{DIR, PageSpec, VsdxBuilder, ZipItem, cell, shape, zip};
-use rdrawcraft_vsdx::{RdrawcraftPart, Limits, OriginalBytes, WriteOptions, Written, compare_content, write_with};
+use rdrawcraft_vsdx::{Limits, OriginalBytes, RdrawcraftPart, WriteOptions, Written, compare_content, write_with};
 
 use crate::read_ok;
 

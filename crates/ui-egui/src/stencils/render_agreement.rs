@@ -13,8 +13,8 @@
 //! The letters of a shape are left out of both: a tile has none, and the renderer is held to no text.
 #![allow(clippy::unwrap_used)]
 
-use rdrawcraft_render::{Limits, Paint, Renderer, SkipKind, Target};
 use kurbo::{Affine, BezPath, PathEl, Point, Stroke};
+use rdrawcraft_render::{Limits, Paint, Renderer, SkipKind, Target};
 
 use super::*;
 

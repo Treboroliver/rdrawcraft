@@ -23,8 +23,8 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 
-use rdrawcraft_doc::{Document, Owner};
 use kurbo::Affine;
+use rdrawcraft_doc::{Document, Owner};
 
 use crate::frame::{Counts, Frame};
 use crate::limits::{Cancel, Limits, MAX_BACKGROUNDS, MAX_BLUR_PIXELS_PER_FRAME, MAX_BLURS_PER_FRAME};

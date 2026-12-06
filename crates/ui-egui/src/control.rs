@@ -33,9 +33,9 @@ use std::sync::mpsc::{Receiver, Sender, TryRecvError, channel};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
+use egui::ColorImage;
 use rdrawcraft_engine::file_access::{self, Access, ScopeHandle};
 use rdrawcraft_engine::{guard, shown};
-use egui::ColorImage;
 use serde_json::{Map, Value, json};
 
 use crate::app::{RdrawcraftApp, Stage};

@@ -49,8 +49,34 @@ pub const MAX_LINK_TEXT: usize = 4_096;
 
 /// The extensions of the file-name rule: the picture, vector, document and drawing formats a name may end in.
 pub const EXTENSIONS: [&str; 28] = [
-    "png", "jpg", "jpeg", "jpe", "jfif", "gif", "bmp", "dib", "tif", "tiff", "svg", "svgz", "emf", "wmf", "webp", "ico", "heic", "pdf", "vsd",
-    "vsdx", "vsdm", "vss", "vssx", "vst", "vstx", "odg", "fodg", "rdrawcraft",
+    "png",
+    "jpg",
+    "jpeg",
+    "jpe",
+    "jfif",
+    "gif",
+    "bmp",
+    "dib",
+    "tif",
+    "tiff",
+    "svg",
+    "svgz",
+    "emf",
+    "wmf",
+    "webp",
+    "ico",
+    "heic",
+    "pdf",
+    "vsd",
+    "vsdx",
+    "vsdm",
+    "vss",
+    "vssx",
+    "vst",
+    "vstx",
+    "odg",
+    "fodg",
+    "rdrawcraft",
 ];
 /// The schemes (and `www.`) that begin a web address for the rule.
 const ADDRESS_STARTS: [&str; 5] = ["http://", "https://", "ftp://", "file:", "www."];

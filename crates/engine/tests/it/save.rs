@@ -421,7 +421,10 @@ mod links {
             let before = snapshot(&s);
             let error = s.execute("file.save_as", &json!({"path": link})).unwrap_err();
             assert!(matches!(error, EngineError::Failed { .. }) && error.to_string().contains("link"), "{error}");
-            assert!(!error.to_string().contains("bashrc") && !error.to_string().contains("rdrawcraft-engine-save"), "no path in the message: {error}");
+            assert!(
+                !error.to_string().contains("bashrc") && !error.to_string().contains("rdrawcraft-engine-save"),
+                "no path in the message: {error}"
+            );
             assert_eq!(snapshot(&s), before);
             assert!(s.is_dirty());
         }

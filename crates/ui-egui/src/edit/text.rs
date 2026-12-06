@@ -29,16 +29,16 @@
 
 use std::sync::Arc;
 
-use rdrawcraft_engine::doc::{Document, Owner, TextPart};
-use rdrawcraft_engine::draw::double_click::{DoubleClick, NO_GROUP_WINDOWS, on_double_click};
-use rdrawcraft_engine::draw::{MAX_TEXT_CHARS, TextField, shown_text_view};
-use rdrawcraft_engine::formatting::editor_paragraphs;
-use rdrawcraft_engine::shown;
 use egui::text::{CCursor, CCursorRange, LayoutJob};
 use egui::{
     Context, CornerRadius, Event, FontId, Frame, Galley, Id, Key, Margin, Modifiers, Order, PointerButton, Pos2, Rect, RichText, Sense, Stroke,
     TextBuffer, TextEdit, Ui, vec2,
 };
+use rdrawcraft_engine::doc::{Document, Owner, TextPart};
+use rdrawcraft_engine::draw::double_click::{DoubleClick, NO_GROUP_WINDOWS, on_double_click};
+use rdrawcraft_engine::draw::{MAX_TEXT_CHARS, TextField, shown_text_view};
+use rdrawcraft_engine::formatting::editor_paragraphs;
+use rdrawcraft_engine::shown;
 use serde_json::json;
 
 use super::bidi_text::{self, EditorLook};

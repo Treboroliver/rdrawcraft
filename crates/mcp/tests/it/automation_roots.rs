@@ -113,7 +113,11 @@ fn a_file_is_read_through_the_tools_only_inside_a_read_root() {
         rule(&world, &words, "--automation-read-root");
     }
     assert!(server.run("file.new", json!({"template": world.p("read/template.rdrawcraft-template")})).is_ok());
-    rule(&world, &server.run("file.new", json!({"template": world.p("outside/template.rdrawcraft-template")})).unwrap_err(), "--automation-read-root");
+    rule(
+        &world,
+        &server.run("file.new", json!({"template": world.p("outside/template.rdrawcraft-template")})).unwrap_err(),
+        "--automation-read-root",
+    );
     server.run("file.new", json!({})).unwrap();
     assert!(server.run("stencil.open", json!({"path": world.p("read/stencil.rdrawcraft-stencil")})).is_ok());
     rule(&world, &server.run("stencil.open", json!({"path": world.p("outside/stencil.rdrawcraft-stencil")})).unwrap_err(), "--automation-read-root");
@@ -233,8 +237,10 @@ fn the_server_tells_the_client_where_it_may_read_and_write() {
 fn with_no_roots_in_force_nothing_changes() {
     let world = World::new();
     let mut backend = Backend::Headless(Box::new(Session::new()));
-    let replies =
-        talk_on(&mut backend, &lines(&[call(2, "command_run", json!({"id": "file.open", "params": {"path": world.p("outside/drawing.rdrawcraft")}}))]));
+    let replies = talk_on(
+        &mut backend,
+        &lines(&[call(2, "command_run", json!({"id": "file.open", "params": {"path": world.p("outside/drawing.rdrawcraft")}}))]),
+    );
     assert_eq!(replies[0]["result"]["isError"], false, "{}", replies[0]);
 }
 

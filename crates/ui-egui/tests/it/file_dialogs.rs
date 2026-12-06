@@ -12,8 +12,8 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
 
-use rdrawcraft_ui_egui::{Delivered, FileHost, Want};
 use egui::{Context, Key};
+use rdrawcraft_ui_egui::{Delivered, FileHost, Want};
 use serde_json::json;
 
 use crate::editing::{edit_window_with, key_without_waiting};

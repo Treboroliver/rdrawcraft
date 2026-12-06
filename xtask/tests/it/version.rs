@@ -156,7 +156,11 @@ fn the_features_page_says_the_workspace_version() {
     let said = said_versions(&page);
     assert!(!said.is_empty(), "the features page names its release in its words (\"RDrawCraft {version}\")");
     assert!(said.iter().all(|v| *v == version), "site/features.html says RDrawCraft {said:?}, the workspace says {version}");
-    assert_eq!(said_versions("RDrawCraft 0.1.0 and RDrawCraft 0.2 and RDrawCraft. And RDrawCraft 1.2.3."), ["0.1.0", "1.2.3"], "the check sees a version");
+    assert_eq!(
+        said_versions("RDrawCraft 0.1.0 and RDrawCraft 0.2 and RDrawCraft. And RDrawCraft 1.2.3."),
+        ["0.1.0", "1.2.3"],
+        "the check sees a version"
+    );
 }
 
 /// The versions `x.y.z` that follow "RDrawCraft " in `text`.

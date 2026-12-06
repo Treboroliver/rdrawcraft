@@ -5,8 +5,8 @@
 //! moved is saved, or refused in words, and what was saved reads again. These run under `proptest` with a fixed budget of cases; the long run is the cargo-fuzz
 //! target `odg_tier2` (`crates/odg/fuzz`).
 
-use rdrawcraft_odg::{Limits, OriginalPackage, WriteOptions, read_partial, write_with};
 use proptest::prelude::*;
+use rdrawcraft_odg::{Limits, OriginalPackage, WriteOptions, read_partial, write_with};
 
 use crate::drawing::Drawing;
 

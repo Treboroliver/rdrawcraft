@@ -1,9 +1,9 @@
 //! `index.html` and `page.css`: the one page the app lives on. `brands` scans string literals, manifest descriptions, `docs/` and
 //! `packaging/`, and not these files or `Trunk.toml`, so what must not be in them is checked here.
 
+use egui::Color32;
 use rdrawcraft_browser::page::{CANVAS_ID, LOADING_ID};
 use rdrawcraft_ui_egui::theme::Tokens;
-use egui::Color32;
 
 use crate::read;
 

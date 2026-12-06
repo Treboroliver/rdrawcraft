@@ -1303,13 +1303,12 @@ fn turned_glue(doc: &Page, pair: &Pair<'_>, glued: &mut Option<HashMap<u32, Vec<
         map
     });
     let rows = map.get(&pair.doc.id)?;
-    let held = |row: u32| {
-        b.sections
-            .iter()
-            .filter(|s| s.name.as_str() == "Connection")
-            .flat_map(|s| s.rows.iter())
-            .any(|r| r.ix == Some(row) && r.ext.get().and_then(|e| e.odf.held.as_ref()).is_some_and(|h| h.group == rdrawcraft_doc::HeldGroup::Glue))
-    };
+    let held =
+        |row: u32| {
+            b.sections.iter().filter(|s| s.name.as_str() == "Connection").flat_map(|s| s.rows.iter()).any(|r| {
+                r.ix == Some(row) && r.ext.get().and_then(|e| e.odf.held.as_ref()).is_some_and(|h| h.group == rdrawcraft_doc::HeldGroup::Glue)
+            })
+        };
     work.order_steps = work.order_steps.saturating_add(rows.len() as u64);
     let glue = TurnedGlue { elements: rows.iter().any(|r| held(*r)), standard: rows.iter().any(|r| *r < 4) };
     (glue != TurnedGlue::default()).then_some(glue)

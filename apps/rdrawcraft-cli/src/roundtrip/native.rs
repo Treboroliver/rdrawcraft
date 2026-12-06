@@ -607,7 +607,9 @@ mod tests {
     #[test]
     fn the_type_of_the_rdrawcraft_file_follows_what_the_input_is() {
         let folder = Scratch::new().ok().unwrap();
-        for (name, extension) in [("a.vsdx", "rdrawcraft"), ("a.vsdm", "rdrawcraft"), ("a.vssx", "rdrawcraft-stencil"), ("a.vstx", "rdrawcraft-template")] {
+        for (name, extension) in
+            [("a.vsdx", "rdrawcraft"), ("a.vsdm", "rdrawcraft"), ("a.vssx", "rdrawcraft-stencil"), ("a.vstx", "rdrawcraft-template")]
+        {
             let path = made(&folder, name);
             let mut session = Session::new();
             session.execute("file.open", &json!({ "path": path, "edit_template": true })).unwrap();

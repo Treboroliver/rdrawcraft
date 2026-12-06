@@ -4,11 +4,11 @@
 //! The notice stands left of the zoom controls, in the room the page count and the marks leave it. A sentence longer than that room was cut hard at the room's edge, in
 //! the middle of a word ("Connection points doubled on 4 ec"), with nothing to say that more was said.
 
+use egui::Rect;
+use egui_kittest::kittest::Queryable;
 use rdrawcraft_engine::Session;
 use rdrawcraft_ui_egui::RdrawcraftApp;
 use rdrawcraft_ui_egui::render_worker::bundled_drawer;
-use egui::Rect;
-use egui_kittest::kittest::Queryable;
 use serde_json::json;
 
 use crate::support::{Rest, Window, call, controlled_with, move_to, window};

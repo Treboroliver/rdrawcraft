@@ -15,9 +15,9 @@
 
 use std::collections::{HashMap, HashSet};
 
+use egui::{Align2, CursorIcon, Id, Pos2, Rect, Role, Sense, Stroke, Ui, WidgetInfo, pos2, vec2};
 use rdrawcraft_engine::doc::Document;
 use rdrawcraft_engine::sheetview::{CellView, Line, LineKind, SectionInfo, Slot};
-use egui::{Align2, CursorIcon, Id, Pos2, Rect, Role, Sense, Stroke, Ui, WidgetInfo, pos2, vec2};
 
 use super::cell::{self, CELL_PAD, Ink, Look, Painted};
 use super::edit::{self, EditState};

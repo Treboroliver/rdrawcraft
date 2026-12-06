@@ -19,9 +19,9 @@
 
 use std::collections::HashSet;
 
+use kurbo::{Affine, BezPath, PathEl, Point, Size, Vec2};
 use rdrawcraft_doc::{CellAddr, Document, RowKey, Shape, ShapeRef, ShapeType, SheetRef};
 use rdrawcraft_geom::{Bound, GeomRow, SectionFlags, rules};
-use kurbo::{Affine, BezPath, PathEl, Point, Size, Vec2};
 
 use super::{Budget, MAX_SECTIONS_PER_SHAPE, MERGE, Op, ops};
 use crate::draw::layers::{MemberBudget, shape_layers_worked};

@@ -17,11 +17,11 @@ use std::sync::Arc;
 use std::sync::mpsc::Sender;
 use std::time::{Duration, Instant};
 
+use egui::Key;
 use rdrawcraft_container::zip::Archive;
 use rdrawcraft_fonts::FontDb;
 use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape};
 use rdrawcraft_ui_egui::{ControlRequest, SavePicker};
-use egui::Key;
 use serde_json::json;
 
 use crate::editing::key;

@@ -937,8 +937,9 @@ mod tests {
             let mut model = read.clone();
             let mut style = (**model.styles.get(at).unwrap()).clone();
             change(&mut style);
-            model.styles =
-                rdrawcraft_doc::SharedVec::from_vec(model.styles.iter().take(at).cloned().chain(std::iter::once(std::sync::Arc::new(style))).collect());
+            model.styles = rdrawcraft_doc::SharedVec::from_vec(
+                model.styles.iter().take(at).cloned().chain(std::iter::once(std::sync::Arc::new(style))).collect(),
+            );
             check(&model, &new).0
         };
         let words = |done: Result<(), WriteError>| match done {

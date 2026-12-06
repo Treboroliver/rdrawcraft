@@ -8,9 +8,9 @@ use std::cell::RefCell;
 use std::sync::Arc;
 use std::time::Duration;
 
+use egui::{CursorIcon, Margin, Pos2, Rect, ResizeDirection, Role, Sense, Stroke, Ui, Vec2, ViewportCommand, WidgetInfo};
 use rdrawcraft_engine::file_access::{self, AutomationRoots};
 use rdrawcraft_engine::{EngineError, Session, guard, shown};
-use egui::{CursorIcon, Margin, Pos2, Rect, ResizeDirection, Role, Sense, Stroke, Ui, Vec2, ViewportCommand, WidgetInfo};
 use serde_json::Value;
 
 use crate::control::{ControlInbox, DEFAULT_SCREENSHOT_TIMEOUT, Shot};

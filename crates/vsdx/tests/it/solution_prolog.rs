@@ -15,7 +15,7 @@ use std::collections::BTreeMap;
 use rdrawcraft_doc::Document;
 use rdrawcraft_opc::{Limits as OpcLimits, Package};
 use rdrawcraft_testkit::package::{CT_SOLUTION, CT_SOLUTIONS, NS_2012, NS_R, PageSpec, Pkg, VIS, VsdxBuilder, ZipItem, cell, shape, zip};
-use rdrawcraft_vsdx::{RdrawcraftPart, Kind, OriginalBytes, Variant, WriteOptions, Written, write_with};
+use rdrawcraft_vsdx::{Kind, OriginalBytes, RdrawcraftPart, Variant, WriteOptions, Written, write_with};
 
 use crate::model_writer::{DOC, macro_drawing, model_write, model_write_as, page_cell, parts};
 use crate::read_ok;

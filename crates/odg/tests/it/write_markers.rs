@@ -174,14 +174,16 @@ fn reuse_from_the_file_case(save: &Saver) {
         let saved = save(&o.doc, &o.bytes, &o.index).unwrap_or_else(|e| panic!("{held}: {e}"));
         assert_eq!(part(&saved.bytes, "styles.xml"), part(&o.bytes, "styles.xml"), "{held}: nothing was added to `office:styles`");
         let after = part(&saved.bytes, "content.xml");
-        assert!(after.contains("draw:marker-end=\"RDrawCraft_20_end_20_4\"") && after.contains("draw:marker-end-width=\"6.54pt\""), "{held}: {after}");
+        assert!(
+            after.contains("draw:marker-end=\"RDrawCraft_20_end_20_4\"") && after.contains("draw:marker-end-width=\"6.54pt\""),
+            "{held}: {after}"
+        );
     }
 }
 
 /// The two markers as LibreOffice writes them back after it saves our file: our names and display names, the path rewritten (`M100 0l100 200h-200z`) and the
 /// disc's curves rounded to whole numbers.
-const LO_4: &str =
-    r#"<draw:marker draw:name="RDrawCraft_20_end_20_4" draw:display-name="RDrawCraft end 4" svg:viewBox="0 0 200 200" svg:d="M100 0l100 200h-200z"/>"#;
+const LO_4: &str = r#"<draw:marker draw:name="RDrawCraft_20_end_20_4" draw:display-name="RDrawCraft end 4" svg:viewBox="0 0 200 200" svg:d="M100 0l100 200h-200z"/>"#;
 const LO_10: &str = r#"<draw:marker draw:name="RDrawCraft_20_end_20_10" draw:display-name="RDrawCraft end 10" svg:viewBox="0 0 150 150" svg:d="M75 0c41 0 75 34 75 75s-34 75-75 75-75-34-75-75 34-75 75-75z"/>"#;
 
 /// A file that LibreOffice saved holds our markers in its own form; a line end of number 4 or 10 added to it, or changed on a connector of it, is written, and

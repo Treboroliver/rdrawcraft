@@ -345,7 +345,9 @@ fn a_drawing_made_from_a_template_file_is_checked_when_saved_as_rdrawcraft() {
     dir.write("t.vstx", &vstx);
     let otg = Drawing::new().page(&crate::odg_build::rect("R", (2.0, 2.0, 3.0, 2.0), "hi")).bytes_of_type(crate::odg_build::TEMPLATE);
     dir.write("t.otg", &otg);
-    for (template, to) in [("t.vstx", "a.rdrawcraft"), ("t.otg", "b.rdrawcraft"), ("t.vstx", "c.rdrawcraft-template"), ("t.otg", "d.rdrawcraft-template")] {
+    for (template, to) in
+        [("t.vstx", "a.rdrawcraft"), ("t.otg", "b.rdrawcraft"), ("t.vstx", "c.rdrawcraft-template"), ("t.otg", "d.rdrawcraft-template")]
+    {
         let mut s = opened(&dir.path(template));
         assert!(s.source().is_none(), "{template} opens as a new drawing made from it");
         let said = s.execute("file.save_as", &json!({ "path": dir.path(to) })).unwrap();

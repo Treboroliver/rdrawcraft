@@ -141,7 +141,10 @@ fn held_of(doc: &Document) -> Vec<HeldValues> {
     let graphic = |g: rdrawcraft_doc::HeldGroup| {
         matches!(
             g,
-            rdrawcraft_doc::HeldGroup::Fill | rdrawcraft_doc::HeldGroup::Line | rdrawcraft_doc::HeldGroup::LineEnds | rdrawcraft_doc::HeldGroup::Shadow
+            rdrawcraft_doc::HeldGroup::Fill
+                | rdrawcraft_doc::HeldGroup::Line
+                | rdrawcraft_doc::HeldGroup::LineEnds
+                | rdrawcraft_doc::HeldGroup::Shadow
         )
     };
     doc.pages
@@ -206,7 +209,8 @@ fn an_odg_visit_through_rdrawcraft_has_the_same_content() {
         let written = write_with(&before, None, &options).unwrap_or_else(|e| panic!("{name}: refused: {e}"));
         let (after, _) = read(&written.bytes, &Limits::default()).unwrap();
         let (b, a) = (odf_of(&before), odf_of(&after));
-        let definitions = |o: &rdrawcraft_doc::OdfDoc| o.definitions.iter().map(|d| (d.family, d.name.clone(), d.element.clone())).collect::<Vec<_>>();
+        let definitions =
+            |o: &rdrawcraft_doc::OdfDoc| o.definitions.iter().map(|d| (d.family, d.name.clone(), d.element.clone())).collect::<Vec<_>>();
         assert_eq!(definitions(&b), definitions(&a), "{name}: the definitions");
         assert_eq!(b.layers, a.layers, "{name}: the layer set");
         let common = |o: &rdrawcraft_doc::OdfDoc| o.styles.iter().filter(|s| s.family.starts_with("common:")).cloned().collect::<Vec<_>>();

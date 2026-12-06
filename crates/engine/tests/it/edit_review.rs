@@ -18,8 +18,11 @@ struct Scratch(PathBuf);
 impl Scratch {
     fn new(extension: &str, bytes: &[u8]) -> Scratch {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let path =
-            std::env::temp_dir().join(format!("rdrawcraft-engine-review-{}-{}.{extension}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let path = std::env::temp_dir().join(format!(
+            "rdrawcraft-engine-review-{}-{}.{extension}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
         std::fs::write(&path, bytes).unwrap();
         Scratch(path)
     }

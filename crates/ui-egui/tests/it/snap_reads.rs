@@ -8,12 +8,12 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
+use egui::{Key, Modifiers, Pos2, vec2};
 use rdrawcraft_engine::Session;
 use rdrawcraft_ui_egui::RdrawcraftApp;
 use rdrawcraft_ui_egui::render_worker::bundled_drawer;
 use rdrawcraft_ui_egui::snap_reader::{Hook, SnapReader};
 use rdrawcraft_ui_egui::work;
-use egui::{Key, Modifiers, Pos2, vec2};
 use serde_json::json;
 
 use crate::editing::{at, click_at, edit_window_with, key_without_waiting, shape_ids};

@@ -2,10 +2,10 @@
 
 use std::time::Duration;
 
+use egui::{Key, Modifiers, Rect};
 use rdrawcraft_engine::Session;
 use rdrawcraft_ui_egui::RdrawcraftApp;
 use rdrawcraft_ui_egui::render_worker::bundled_drawer;
-use egui::{Key, Modifiers, Rect};
 use serde_json::json;
 
 use crate::editing::{at, key, type_text};

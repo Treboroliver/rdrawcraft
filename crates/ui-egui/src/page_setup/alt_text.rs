@@ -7,9 +7,9 @@
 //! formula makes is shown as the formula's text and typing replaces it with the text typed; a text a `GUARD` protects, or a file made longer than the box takes, is shown and takes no typing.
 //! A page has no master to inherit from.
 
+use egui::{RichText, Ui};
 use rdrawcraft_engine::doc::Document;
 use rdrawcraft_engine::draw::alt_text::{self as engine, Part, Target};
-use egui::{RichText, Ui};
 use serde_json::{Value, json};
 
 use super::Dialog;

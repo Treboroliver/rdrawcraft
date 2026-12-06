@@ -1067,7 +1067,8 @@ mod tests {
         assert_eq!(own_marker("RDrawCraft_20_end_20_13"), Some(13));
         assert_eq!(own_marker("RDrawCraft_20_end_20_1"), Some(1));
         assert_eq!(own_marker("RDrawCraft_20_end_20_45"), Some(45));
-        for other in ["RDrawCraft_20_end_20_013", "RDrawCraft_20_end_20_+5", "RDrawCraft_20_end_20_0", "RDrawCraft_20_end_20_46", "RDrawCraft_end_13", "Arrow"]
+        for other in
+            ["RDrawCraft_20_end_20_013", "RDrawCraft_20_end_20_+5", "RDrawCraft_20_end_20_0", "RDrawCraft_20_end_20_46", "RDrawCraft_end_13", "Arrow"]
         {
             assert_eq!(own_marker(other), None, "{other}");
         }

@@ -1514,7 +1514,11 @@ impl Editor<'_, '_> {
     /// The held geometry element `el` with the mirrors and the turn of its text that `shape` has now ([`super::mirrors::mirrored`]), `None` when it says them already. The
     /// copy is charged by the nodes it holds. A shape whose flips are not numbers is refused as every new shape of the model path is, and **so is what the file cannot give back of an object
     /// geometry the reader does not draw** (a 3-D extrusion, a fontwork): a flip, since it keeps no mirror for it, and a text, since it reads none from the shape.
-    fn mirrors_made(&mut self, el: &rdrawcraft_doc::RawElement, shape: &rdrawcraft_doc::Shape) -> Result<Option<rdrawcraft_doc::RawElement>, WriteError> {
+    fn mirrors_made(
+        &mut self,
+        el: &rdrawcraft_doc::RawElement,
+        shape: &rdrawcraft_doc::Shape,
+    ) -> Result<Option<rdrawcraft_doc::RawElement>, WriteError> {
         let sheet = &*shape.sheet;
         let flips = own::flips_of(sheet).ok_or(WriteError::Unsupported("a new shape whose frame is not numbers"))?;
         // A turn that is no number (or no finite one) cannot be said as an attribute.

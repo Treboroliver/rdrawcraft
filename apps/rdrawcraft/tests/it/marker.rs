@@ -3,9 +3,9 @@
 
 use std::path::{Path, PathBuf};
 
+use eframe::wgpu::Backend;
 use rdrawcraft_desktop::graphics::{Key, key_of};
 use rdrawcraft_desktop::marker::{HEADER, LEFT_OUT_FILE, MARKER_PREFIX, MARKER_SUFFIX, MOST_LEFT_OUT, Store, describe, format_file, parse_file};
-use eframe::wgpu::Backend;
 
 struct TempDir(PathBuf);
 
@@ -338,10 +338,10 @@ fn an_adapter_left_out_in_this_start_is_in_the_file_for_the_next_one() {
 // ---- hostile files (AGENTS.md: a file is hostile) ----
 
 mod hostile {
-    use rdrawcraft_desktop::graphics::key_of;
-    use rdrawcraft_desktop::marker::{MOST_LEFT_OUT, format_file, parse_file};
     use eframe::wgpu::Backend;
     use proptest::prelude::*;
+    use rdrawcraft_desktop::graphics::key_of;
+    use rdrawcraft_desktop::marker::{MOST_LEFT_OUT, format_file, parse_file};
 
     fn backend() -> impl Strategy<Value = Backend> {
         prop::sample::select(Backend::ALL.to_vec())

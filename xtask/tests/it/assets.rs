@@ -167,6 +167,9 @@ fn every_typeface_the_window_installs_has_a_row_naming_the_desktop_app_and_the_w
     for constant in constants {
         let row = rows.iter().find(|row| row.split('|').nth(1).is_some_and(|first| normal(first).contains(&normal(constant))));
         let row = row.unwrap_or_else(|| panic!("fonts.rs installs {constant}, and ATTRIBUTION.md has no row for it"));
-        assert!(row.contains("`apps/rdrawcraft`") && row.contains("`apps/rdrawcraft-web`"), "the row for {constant} does not name both builds: {row}");
+        assert!(
+            row.contains("`apps/rdrawcraft`") && row.contains("`apps/rdrawcraft-web`"),
+            "the row for {constant} does not name both builds: {row}"
+        );
     }
 }

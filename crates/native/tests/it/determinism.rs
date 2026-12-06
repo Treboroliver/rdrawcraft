@@ -4,11 +4,11 @@
 use std::process::Command;
 use std::sync::Arc;
 
+use proptest::strategy::{Strategy, ValueTree};
+use proptest::test_runner::{Config, TestRunner};
 use rdrawcraft_doc::{Document, Page, Shape, ShapeList};
 use rdrawcraft_native::{Previous, State, WriteOptions, write};
 use rdrawcraft_testkit::model::{ModelSize, any_document};
-use proptest::strategy::{Strategy, ValueTree};
-use proptest::test_runner::{Config, TestRunner};
 
 use crate::util::*;
 

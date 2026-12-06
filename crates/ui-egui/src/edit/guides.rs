@@ -14,8 +14,8 @@
 //! that runs across it; a guide is hidden, and cannot be taken hold of, while the Guides box is off; a drag out of a ruler with the box off shows the
 //! guides again, so that the guide made is seen; the new guide is selected.
 
-use rdrawcraft_engine::snap::{Axis, GuideLine, SlantedGuide};
 use egui::{CornerRadius, CursorIcon, Painter, Pos2, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
+use rdrawcraft_engine::snap::{Axis, GuideLine, SlantedGuide};
 use serde_json::json;
 
 use super::geom::P;

@@ -189,8 +189,9 @@ impl<'p> Reader<'p> {
                 [one] => self.judge_document(doc, one, &mut parts, &mut state),
                 many => {
                     self.notes.report.carry.left_out = self.notes.report.carry.left_out.saturating_add(many.len() as u64);
-                    self.notes
-                        .warn("rdrawcraft_item_ambiguous", || "RDrawCraft's part has more than one item for the document, and none is read".to_owned());
+                    self.notes.warn("rdrawcraft_item_ambiguous", || {
+                        "RDrawCraft's part has more than one item for the document, and none is read".to_owned()
+                    });
                 }
             }
         }
@@ -566,7 +567,8 @@ impl<'p> Reader<'p> {
             [_] => {}
             many => {
                 self.notes.report.carry.left_out = self.notes.report.carry.left_out.saturating_add(many.len() as u64);
-                self.notes.warn("rdrawcraft_item_ambiguous", || "RDrawCraft's part has more than one item for the comments, and none is read".to_owned());
+                self.notes
+                    .warn("rdrawcraft_item_ambiguous", || "RDrawCraft's part has more than one item for the comments, and none is read".to_owned());
                 return;
             }
         }

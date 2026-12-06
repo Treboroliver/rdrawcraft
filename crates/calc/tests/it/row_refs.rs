@@ -4,8 +4,8 @@
 //! any case) or a bare `Connections.X` (row 1); text in a string or a quoted name is no reference; a reference after another qualifier
 //! is left; a number past 4,294,967,295 is an error in words and never a wrap; and every loop is charged to a budget by the bytes it passes over.
 
-use rdrawcraft_calc::row_refs::{CONNECTIONS, RowName, RowRef, RowRefError, RowTarget, find, mentions, renumber};
 use proptest::prelude::*;
+use rdrawcraft_calc::row_refs::{CONNECTIONS, RowName, RowRef, RowRefError, RowTarget, find, mentions, renumber};
 
 fn found(text: &str) -> Vec<RowRef> {
     let mut budget = 10_000_000;

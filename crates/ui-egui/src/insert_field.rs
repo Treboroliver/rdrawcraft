@@ -10,8 +10,8 @@
 //! is kept, the field goes where the caret was, and the box opens again after it; with one shape selected and no box, at the end of its text. Field is greyed out with neither. The dialog is the
 //! window command `window.field {close?}`.
 
-use rdrawcraft_engine::{EngineError, Result};
 use egui::{Context, Id, Key, Modifiers, RichText, TextEdit, vec2};
+use rdrawcraft_engine::{EngineError, Result};
 use serde_json::{Map, Value, json};
 
 use crate::app::RdrawcraftApp;

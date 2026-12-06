@@ -145,7 +145,10 @@ fn the_manifest_names_the_glue_the_parts_and_the_assets_with_their_sizes_and_has
         assert_eq!(file, format!("assets/{stem}-{}.{extension}", &parts::sha256(&on_disk)[..16]));
     }
     assert_eq!(fs::read(out.path().join(assets["splash"]["file"].as_str().unwrap())).unwrap(), b"splash picture");
-    assert_eq!(fs::read(out.path().join(assets["licenses"]["file"].as_str().unwrap())).unwrap(), b"RDrawCraft: third-party licences (the web build)\n");
+    assert_eq!(
+        fs::read(out.path().join(assets["licenses"]["file"].as_str().unwrap())).unwrap(),
+        b"RDrawCraft: third-party licences (the web build)\n"
+    );
 }
 
 /// A module that is a header and one custom section of `payload` zero bytes: nothing but data, of the size a test needs.

@@ -8,8 +8,8 @@
 //! what was typed, formats the range and opens the box again with the same selection. What a control shows is what the selection has (a style that some
 //! of the shapes or characters have is half pressed, a value they differ in is blank), read when the dialog opens.
 
-use rdrawcraft_engine::formatting::Rgb;
 use egui::{Context, Id, Key, Modifiers, RichText, Sense, Stroke, StrokeKind, Ui, vec2};
+use rdrawcraft_engine::formatting::Rgb;
 use serde_json::{Map, Value, json};
 
 use crate::app::RdrawcraftApp;

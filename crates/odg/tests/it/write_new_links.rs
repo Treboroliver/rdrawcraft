@@ -181,9 +181,10 @@ fn a_marker_and_a_style_sheet_added_to_office_styles_are_one_edit_in_the_order_t
                 let cell = |v: &str| rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text(v));
                 cells.cells.insert(rdrawcraft_doc::CellName::new("EndArrow"), cell("4"));
                 cells.cells.insert(rdrawcraft_doc::CellName::new("EndArrowSize"), cell("2"));
-                cells
-                    .cells
-                    .insert(rdrawcraft_doc::CellName::new("LineWeight"), rdrawcraft_doc::Cell::read(None, Some("0.0104167"), Some("IN"), None, &mut 8));
+                cells.cells.insert(
+                    rdrawcraft_doc::CellName::new("LineWeight"),
+                    rdrawcraft_doc::Cell::read(None, Some("0.0104167"), Some("IN"), None, &mut 8),
+                );
                 push_shape(&mut o.doc, line);
             }
             let why = format!("empty {empty}, marker {marker}, style sheet {sheet}");

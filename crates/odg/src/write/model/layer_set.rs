@@ -147,7 +147,8 @@ pub(super) fn declare(dressed: Dressed, doc: &Document, limits: &Limits, work: &
     if wanted.is_empty() {
         return Ok(dressed);
     }
-    let mut root = rdrawcraft_container::xml::parse(&dressed.bytes).map_err(|e| WriteError::SelfCheck(format!("the package made is not XML: {e}")))?;
+    let mut root =
+        rdrawcraft_container::xml::parse(&dressed.bytes).map_err(|e| WriteError::SelfCheck(format!("the package made is not XML: {e}")))?;
     let Some(masters) = root.children.iter_mut().find_map(|n| match n {
         Node::El(el) if local(&el.name) == "master-styles" => Some(el),
         _ => None,

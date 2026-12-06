@@ -528,7 +528,8 @@ fn a_labeled_data_flow_is_saved_with_its_direction_and_text_and_an_unused_master
     let doc = again.document().unwrap();
     let flow = doc.pages.get(0).unwrap().shapes.get(0).unwrap();
     let at = doc.find_shape(rdrawcraft_doc::Owner::Page(doc.pages.get(0).unwrap().id), flow.id).unwrap();
-    let found = rdrawcraft_doc::Resolver::new(doc).resolve(&rdrawcraft_doc::SheetRef::Shape(at), &rdrawcraft_doc::CellAddr::direct("EndArrow")).unwrap();
+    let found =
+        rdrawcraft_doc::Resolver::new(doc).resolve(&rdrawcraft_doc::SheetRef::Shape(at), &rdrawcraft_doc::CellAddr::direct("EndArrow")).unwrap();
     let arrow = found.value.cell.and_then(|c| c.value.as_ref().and_then(rdrawcraft_doc::Value::number));
     assert_eq!(arrow, Some(4.0), "the direction: an arrowhead at the end");
     assert!(flow.sheet.cell("EndArrow").is_none(), "taken from the master");

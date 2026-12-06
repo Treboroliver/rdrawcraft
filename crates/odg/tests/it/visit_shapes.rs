@@ -429,7 +429,8 @@ fn an_edited_glue_point_row_of_a_plain_shape_is_written_from_the_row() {
         let at = sheet.sections.iter().position(|s| s.name.as_str() == "Connection").unwrap();
         let section = std::sync::Arc::make_mut(sheet.sections.get_mut(at).unwrap());
         let row = std::sync::Arc::make_mut(section.rows.iter_mut().find(|r| r.ix == Some(5)).unwrap());
-        row.cells.insert(rdrawcraft_doc::CellName::new("X"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_number(before + 0.5).unwrap()));
+        row.cells
+            .insert(rdrawcraft_doc::CellName::new("X"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_number(before + 0.5).unwrap()));
         let written = write_with(&doc, None, &WriteOptions::default()).unwrap_or_else(|e| panic!("{what}: {e}"));
         let (back, _) = read(&written.bytes, &Limits::default()).unwrap();
         let moved = row_x(&back, 5).unwrap_or_else(|| panic!("{what}: the row comes back"));

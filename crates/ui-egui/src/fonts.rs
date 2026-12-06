@@ -18,8 +18,8 @@ mod script_faces;
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
-use rdrawcraft_fonts::{Face, FontDb, FontStyle, MatchKind, Outline};
 use egui::{FontData, FontDefinitions, FontFamily};
+use rdrawcraft_fonts::{Face, FontDb, FontStyle, MatchKind, Outline};
 
 /// The monospace typeface.
 const HACK: &str = "Hack";

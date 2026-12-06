@@ -615,8 +615,12 @@ fn instances_of_a_listing_master(count: u32, list: &str, locked: &[u32]) -> Sess
     let mut master_shape = Build::new(1, 1.0, 1.0).cell("LayerMember", text_cell(list)).build();
     master_shape.master = None;
     s.edit("a master", |doc| {
-        doc.add_master(rdrawcraft_doc::Master { id: 5, shapes: ShapeList::from_vec(vec![Arc::new(master_shape)]), ..rdrawcraft_doc::Master::default() })
-            .unwrap();
+        doc.add_master(rdrawcraft_doc::Master {
+            id: 5,
+            shapes: ShapeList::from_vec(vec![Arc::new(master_shape)]),
+            ..rdrawcraft_doc::Master::default()
+        })
+        .unwrap();
         Ok(())
     })
     .unwrap();

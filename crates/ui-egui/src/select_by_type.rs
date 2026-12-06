@@ -10,9 +10,9 @@
 //!
 //! The lists stand side by side when the dialog is wide enough and one under the other when it is not, inside a scrolling area, so that no row is clipped or lies over another.
 
+use egui::{Context, CornerRadius, Id, Key, Modifiers, RichText, Sense, Stroke, StrokeKind, Ui, vec2};
 use rdrawcraft_engine::draw::{SelectKind, SelectRole};
 use rdrawcraft_engine::{EngineError, Result};
-use egui::{Context, CornerRadius, Id, Key, Modifiers, RichText, Sense, Stroke, StrokeKind, Ui, vec2};
 use serde_json::{Map, Value, json};
 
 use crate::app::RdrawcraftApp;

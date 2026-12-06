@@ -1061,7 +1061,11 @@ mod tests {
         assert_eq!(crate::draw::move_shapes(&mut doc, 1, &[1], 1.0, 0.0).unwrap(), 1);
         let walked = crate::draw::NODES_WALKED.with(std::cell::Cell::get);
         assert!(walked <= 4 * n as usize, "one walk for the first round and one index for the rest, not one for each of {n} levels: {walked}");
-        assert!(rdrawcraft_doc::work::finds_visited() <= 2, "the shape named is looked for, the rest are not: {}", rdrawcraft_doc::work::finds_visited());
+        assert!(
+            rdrawcraft_doc::work::finds_visited() <= 2,
+            "the shape named is looked for, the rest are not: {}",
+            rdrawcraft_doc::work::finds_visited()
+        );
         assert!((1..=n).all(|id| (pin_x(&doc, id) - (f64::from(id % 50) + 1.0)).abs() < 1e-9), "every level went the distance once");
         // A formula with anything else in it is not read as a container's list: its members stay.
         let mut odd = doc_of(vec![boxed(1, 0.0, 0.0), boxed(2, 1.0, 0.0)]);

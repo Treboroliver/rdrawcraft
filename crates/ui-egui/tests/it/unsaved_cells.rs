@@ -4,12 +4,12 @@
 //! shape and where text typed on a group goes (`IsTextEditTarget`) were read from the saved value alone, which is no value: the shape was picked, moved and shown as if it sat
 //! at the origin. The drawings are packages built in code (`tests/it/fixture.rs`): a cell is `F` and no `V`, as a file may leave it.
 
+use egui::{Key, Modifiers};
 use rdrawcraft_engine::Session;
 use rdrawcraft_testkit::package::{cell, shape, shape_with};
 use rdrawcraft_ui_egui::RdrawcraftApp;
 use rdrawcraft_ui_egui::edit::scene::{Kind, Scene};
 use rdrawcraft_ui_egui::render_worker::bundled_drawer;
-use egui::{Key, Modifiers};
 use serde_json::json;
 
 use crate::editing::{click_at, drag_with, frame_of, key, type_text};

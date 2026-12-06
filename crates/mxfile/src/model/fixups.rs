@@ -308,7 +308,8 @@ mod tests {
             .filter_map(|p| if let TextPart::Fld { text, .. } = p { Some(text.to_string()) } else { None })
             .collect();
         assert_eq!(shown, ["1", "7", "1", "1", "7", "1"]);
-        let value = |r: &Arc<rdrawcraft_doc::Row>| r.cells.get("Value").and_then(|c| c.value.as_ref()).and_then(rdrawcraft_doc::Value::number).unwrap();
+        let value =
+            |r: &Arc<rdrawcraft_doc::Row>| r.cells.get("Value").and_then(|c| c.value.as_ref()).and_then(rdrawcraft_doc::Value::number).unwrap();
         let values: Vec<f64> = shape.sheet.sections[0].rows.iter().map(value).collect();
         assert_eq!(values, [1.0, 7.0, 1.0, 1.0, 7.0, 1.0]);
         assert_eq!(reading.report.work.model_items, 12 + 6, "the parts and the rows are each walked once");

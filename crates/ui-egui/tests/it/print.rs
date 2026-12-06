@@ -13,11 +13,11 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
 
+use egui::{Key, Modifiers, Rect};
 use rdrawcraft_engine::Session;
 use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder};
 use rdrawcraft_ui_egui::render_worker::bundled_drawer;
-use rdrawcraft_ui_egui::{RdrawcraftApp, Duplex, ExportPicker, PrintCancel, PrintJob, PrintService, PrinterInfo};
-use egui::{Key, Modifiers, Rect};
+use rdrawcraft_ui_egui::{Duplex, ExportPicker, PrintCancel, PrintJob, PrintService, PrinterInfo, RdrawcraftApp};
 use serde_json::{Value, json};
 
 use crate::editing::key;

@@ -399,7 +399,8 @@ fn a_replacement_is_at_most_a_texts_longest() {
     let too_long = "x".repeat(rdrawcraft_engine::draw::MAX_TEXT_CHARS + 1);
     let error = s.execute("edit.replace", &json!({"what": "word", "with": too_long, "scope": "all"})).unwrap_err();
     assert!(matches!(error, EngineError::BadParams { .. }) && error.to_string().contains("at most 100000 characters"), "{error}");
-    let ok = s.execute("edit.replace", &json!({"what": "word", "with": "x".repeat(rdrawcraft_engine::draw::MAX_TEXT_CHARS), "scope": "all"})).unwrap();
+    let ok =
+        s.execute("edit.replace", &json!({"what": "word", "with": "x".repeat(rdrawcraft_engine::draw::MAX_TEXT_CHARS), "scope": "all"})).unwrap();
     assert_eq!(ok["replaced"], 2);
 }
 

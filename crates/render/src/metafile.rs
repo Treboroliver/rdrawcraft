@@ -16,10 +16,10 @@ use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
 use std::time::Duration;
 
+use kurbo::{Affine, BezPath, Point, Rect, Stroke};
 use rdrawcraft_color::Rgba;
 use rdrawcraft_fonts::{Cover, Face, FontStyle};
 use rdrawcraft_metafile as mf;
-use kurbo::{Affine, BezPath, Point, Rect, Stroke};
 use vello_cpu::Pixmap;
 
 use crate::frame::{Frame, ShapeCtx};

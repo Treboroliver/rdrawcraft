@@ -3,10 +3,10 @@
 //! however damaged, panics. The planted reformatting is spacing, attribute order, prefixes, comments, CDATA, number spelling and the order
 //! of keyed siblings; the planted differences are a changed attribute, a changed text, a dropped child and a swapped pair.
 
+use proptest::prelude::*;
 use rdrawcraft_container::canon::test_support::with_hash_mask;
 use rdrawcraft_container::canon::{Entry, KeyFold, Keyed, Name, ODF_TEXT_NAMESPACE, Rules, compare_entries};
 use rdrawcraft_container::{Work, XmlLimits};
-use proptest::prelude::*;
 
 const T: &str = ODF_TEXT_NAMESPACE;
 const KEY: &[Name] = &[Name { ns: "", local: "n" }];

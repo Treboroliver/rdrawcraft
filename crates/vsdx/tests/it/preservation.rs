@@ -2,10 +2,10 @@
 //! The re-emitter is `emit.rs`, which builds a tree from the model alone: what
 //! it cannot give back, the model has lost.
 
+use proptest::prelude::*;
 use rdrawcraft_opc::xml::{self, El};
 use rdrawcraft_opc::{Limits as OpcLimits, Package};
 use rdrawcraft_testkit::package::{MasterSpec, OD, PageSpec, Pkg, VsdxBuilder};
-use proptest::prelude::*;
 
 use crate::emit::{connects, shape, shapes, sheet_only, signature, style};
 use crate::read_ok;

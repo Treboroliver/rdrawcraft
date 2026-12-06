@@ -8,6 +8,7 @@ use std::sync::mpsc::channel;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+use egui::{Key, Modifiers, Pos2, vec2};
 use rdrawcraft_engine::Session;
 use rdrawcraft_engine::draw::{shape_corners, shape_frame};
 use rdrawcraft_engine::snap::Axis;
@@ -16,7 +17,6 @@ use rdrawcraft_ui_egui::edit::snapping::Mark;
 use rdrawcraft_ui_egui::render_worker::bundled_drawer;
 use rdrawcraft_ui_egui::snap_reader::SnapReader;
 use rdrawcraft_ui_egui::work;
-use egui::{Key, Modifiers, Pos2, vec2};
 use serde_json::json;
 
 use crate::editing::{at, click_at, edit_window, hold, key, type_text};

@@ -12,7 +12,7 @@ use rdrawcraft_sheetxml::model::cost::push_bytes;
 use rdrawcraft_sheetxml::price::{self, PLACED_BYTES, POINTER_BYTES, arc_str, cell_node_bytes, heap, raw_attr_bytes};
 use rdrawcraft_testkit::package::{MasterSpec, OD, PageSpec, Pkg, VsdxBuilder, cell, shape, shape_with};
 use rdrawcraft_vsdx::cost::{self, MEDIA_BYTES, SHAPE_BYTES};
-use rdrawcraft_vsdx::{RdrawcraftPart, Limits, ReadReport, read_partial};
+use rdrawcraft_vsdx::{Limits, RdrawcraftPart, ReadReport, read_partial};
 
 use crate::{read_ok, read_with};
 

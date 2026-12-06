@@ -5,8 +5,8 @@
 //!
 //! **Nothing here is a document colour that came from a theme token**: the colours of a bar are the person's data, painted as they are. Every other colour is a token.
 
-use rdrawcraft_engine::formatting::Rgb;
 use egui::{Align2, CornerRadius, Painter, Rect, Sense, Stroke, StrokeKind, TextEdit, Ui, pos2, vec2};
+use rdrawcraft_engine::formatting::Rgb;
 use serde_json::json;
 
 use super::controls::{Cx, chosen};

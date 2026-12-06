@@ -25,7 +25,8 @@ fn all_text(runs: &[rdrawcraft_text::Run]) -> String {
 fn run_markers_overlap_so_a_paragraph_can_hold_several_character_rows() {
     // `<cp 0/><pp 0/>ab<cp 1/>cd` LF `<pp 1/><cp 2/>ef` LF: two paragraphs, `abcd` on paragraph row 0 and `ef` on row 1, and `ab`,
     // `cd`, `ef` on character rows 0, 1 and 2.
-    let (c0, c1, c2) = (tenth("Em"), rdrawcraft_text::CharFormat { style: 1, ..tenth("Em") }, rdrawcraft_text::CharFormat { style: 2, ..tenth("Em") });
+    let (c0, c1, c2) =
+        (tenth("Em"), rdrawcraft_text::CharFormat { style: 1, ..tenth("Em") }, rdrawcraft_text::CharFormat { style: 2, ..tenth("Em") });
     let (p0, p1) = (ParaFormat { halign: 0, ..ParaFormat::default() }, ParaFormat { halign: 2, ..ParaFormat::default() });
     let runs = [run("ab", &c0, &p0), run("cd\n", &c1, &p0), run("ef\n", &c2, &p1)];
     let laid = lay(&runs);

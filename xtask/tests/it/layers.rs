@@ -293,7 +293,10 @@ fn unregistered_crate_is_a_violation() {
 #[test]
 fn standalone_with_workspace_dep_is_a_violation() {
     let v = check(&[c("rdrawcraft-opc", &[("rdrawcraft-units", Normal, true)])]);
-    assert!(matches!(&v[..], [Violation::StandaloneHasWorkspaceDep { krate, dep }] if krate == "rdrawcraft-opc" && dep == "rdrawcraft-units"), "{v:?}");
+    assert!(
+        matches!(&v[..], [Violation::StandaloneHasWorkspaceDep { krate, dep }] if krate == "rdrawcraft-opc" && dep == "rdrawcraft-units"),
+        "{v:?}"
+    );
     // A standalone crate may use outside crates, and even its own dev-dependency features.
     assert!(check(&[c("rdrawcraft-opc", &[("zip", Normal, false), ("rdrawcraft-opc", Dev, true)])]).is_empty());
 }

@@ -2,8 +2,8 @@
 //! go to the page. The build tool (`cargo xtask site --web`, `xtask/src/site/web_manifest.rs`) holds the built folder to the same; these tests hold the sources, so that a change that the
 //! tool would refuse is seen without a build.
 
-use rdrawcraft_ui_egui::theme::Tokens;
 use egui::Color32;
+use rdrawcraft_ui_egui::theme::Tokens;
 use serde_json::Value;
 
 use crate::{app_path, read};

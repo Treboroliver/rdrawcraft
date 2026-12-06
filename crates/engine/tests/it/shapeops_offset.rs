@@ -6,9 +6,9 @@
 
 use std::sync::Arc;
 
+use kurbo::{BezPath, ParamCurve, ParamCurveNearest, PathEl, Point};
 use rdrawcraft_doc::{Cell, CellName, Document, Row, Section, Shape, Value};
 use rdrawcraft_engine::Session;
-use kurbo::{BezPath, ParamCurve, ParamCurveNearest, PathEl, Point};
 use serde_json::{Value as Json, json};
 
 use crate::shapeops::{
@@ -102,11 +102,9 @@ fn page_path(d: &Document, id: u32, section: usize) -> BezPath {
 }
 
 fn text_of(d: &Document, id: u32) -> Option<String> {
-    d.shape(&at(d, id))
-        .unwrap()
-        .text
-        .as_ref()
-        .map(|t| t.parts.iter().filter_map(|p| if let rdrawcraft_doc::TextPart::Chars(c) = p { Some(c.to_string()) } else { None }).collect::<String>())
+    d.shape(&at(d, id)).unwrap().text.as_ref().map(|t| {
+        t.parts.iter().filter_map(|p| if let rdrawcraft_doc::TextPart::Chars(c) = p { Some(c.to_string()) } else { None }).collect::<String>()
+    })
 }
 
 fn formatting(s: &mut Session, id: u32) -> Json {

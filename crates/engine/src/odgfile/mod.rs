@@ -200,7 +200,10 @@ pub(crate) fn read_themes(doc: &mut rdrawcraft_doc::Document) -> Vec<ThemeNote> 
 /// Reads an `.odg` as `file.open` does, **the one way an `.odg` is opened** (the command line's export read one with no theme parsed, so
 /// its colours were not what the window's): the `odg` crate's read, then the themes the document file carries read ([`read_themes`]), with a warning of the report for each
 /// theme that could not be read whole, worded as the VSDX reader words them.
-pub fn read_odg(bytes: &[u8], limits: &rdrawcraft_odg::Limits) -> Result<(rdrawcraft_doc::Document, rdrawcraft_odg::ReadReport), rdrawcraft_odg::OdgError> {
+pub fn read_odg(
+    bytes: &[u8],
+    limits: &rdrawcraft_odg::Limits,
+) -> Result<(rdrawcraft_doc::Document, rdrawcraft_odg::ReadReport), rdrawcraft_odg::OdgError> {
     let (mut doc, mut report) = rdrawcraft_odg::read(bytes, limits)?;
     for note in read_themes(&mut doc) {
         for (class, words) in theme_note_words(&note) {

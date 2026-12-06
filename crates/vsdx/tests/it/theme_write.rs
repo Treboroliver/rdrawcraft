@@ -274,7 +274,8 @@ fn a_hostile_definition_costs_a_pass_over_its_lists_and_no_more() {
     // The longest lists the reader keeps, every colour with the most modifiers: the part is a pass over the lists, so its size is bounded by them (the
     // 256 fills of 16 modifiers and five copies of the name), and it is read back whole.
     let mut def = composed("Big", 9);
-    let many = ThemeColour { base: ThemeBase::Slot(SchemeSlot::PhClr), modifiers: vec![ColorTransform::Tint(1); rdrawcraft_doc::MAX_THEME_MODIFIERS] };
+    let many =
+        ThemeColour { base: ThemeBase::Slot(SchemeSlot::PhClr), modifiers: vec![ColorTransform::Tint(1); rdrawcraft_doc::MAX_THEME_MODIFIERS] };
     def.entries.effect.fills = vec![Some(FillEntry::Solid(many)); MAX_THEME_ENTRIES];
     def.name = "x".repeat(100_000);
     let bytes = theme_part_bytes(&def).unwrap();

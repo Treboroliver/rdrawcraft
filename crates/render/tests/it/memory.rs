@@ -17,8 +17,8 @@ use std::collections::HashMap;
 use std::process::Command;
 use std::time::Instant;
 
-use rdrawcraft_render::{Parallel, Renderer, SkipKind, View};
 use kurbo::Affine;
+use rdrawcraft_render::{Parallel, Renderer, SkipKind, View};
 
 use crate::support::*;
 

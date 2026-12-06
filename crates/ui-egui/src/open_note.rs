@@ -14,9 +14,9 @@
 
 use std::path::{Path, PathBuf};
 
+use egui::{Align2, Color32, Context, CornerRadius, FontId, Frame, Id, Margin, Order, Rect, ScrollArea, Sense, Stroke, Ui, vec2};
 use rdrawcraft_engine::import::{Imported, MAX_NOTES, what_changed, words};
 use rdrawcraft_engine::shown;
-use egui::{Align2, Color32, Context, CornerRadius, FontId, Frame, Id, Margin, Order, Rect, ScrollArea, Sense, Stroke, Ui, vec2};
 use serde_json::{Value, json};
 
 use crate::app::RdrawcraftApp;

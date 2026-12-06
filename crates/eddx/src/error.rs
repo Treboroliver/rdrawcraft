@@ -54,11 +54,6 @@ pub struct Limits {
 
 impl Default for Limits {
     fn default() -> Self {
-        Self {
-            container: rdrawcraft_container::Limits::default(),
-            max_pages: 256,
-            max_shapes_per_page: 50_000,
-            max_model_bytes: 256 << 20,
-        }
+        Self { container: rdrawcraft_container::Limits::default(), max_pages: 256, max_shapes_per_page: 50_000, max_model_bytes: 256 << 20 }
     }
 }

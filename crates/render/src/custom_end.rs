@@ -20,10 +20,10 @@
 
 use std::sync::Arc;
 
+use kurbo::{Affine, BezPath, Shape as _};
 use rdrawcraft_doc::{CellAddr, Document, FormulaSlot, Master, Owner, ShapeRef, SheetRef};
 use rdrawcraft_formula::Expr;
 use rdrawcraft_geom::{combined_fill, kurbo::Size};
-use kurbo::{Affine, BezPath, Shape as _};
 
 use crate::ends::CustomEnd;
 use crate::frame::local_transform;

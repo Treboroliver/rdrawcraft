@@ -12,8 +12,8 @@ use std::net::{Shutdown, SocketAddr, TcpStream};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use rdrawcraft_desktop::control_server::{Limits, Server};
 use proptest::prelude::*;
+use rdrawcraft_desktop::control_server::{Limits, Server};
 use serde_json::{Map, Value, json};
 
 /// How long a read waits for the server. It only ends a case whose server never answers or closes.

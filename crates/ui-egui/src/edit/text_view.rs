@@ -19,14 +19,14 @@ use std::ops::RangeInclusive;
 use std::sync::Arc;
 use std::time::Duration;
 
+use egui::text::{LayoutJob, TextFormat};
+use egui::{Color32, ColorImage, Context, Galley, Painter, Pos2, Rect, Shape, Stroke, TextureHandle, TextureOptions, Ui, pos2, vec2};
+use kurbo::{Affine, Point, Rect as PaperRect};
 use rdrawcraft_engine::Session;
 use rdrawcraft_engine::doc::Document;
 use rdrawcraft_engine::draw::{set_text_range, shown_text_view};
 use rdrawcraft_engine::measure::SharedFonts;
 use rdrawcraft_render::{Laid, Limits, Renderer, ShapeText, View};
-use egui::text::{LayoutJob, TextFormat};
-use egui::{Color32, ColorImage, Context, Galley, Painter, Pos2, Rect, Shape, Stroke, TextureHandle, TextureOptions, Ui, pos2, vec2};
-use kurbo::{Affine, Point, Rect as PaperRect};
 
 use super::Cx;
 use super::bidi_text::{self, EditorLook};

@@ -35,8 +35,8 @@ use rdrawcraft_native::Decoded;
 use rdrawcraft_sheetxml::model::cost::{BASE_BYTES, TREE_ITEM_BYTES};
 use rdrawcraft_sheetxml::model::{ADDRESS_SPACE_BYTES, Budget, SECTION_STREAM_BYTES, StampCost, content_stamp_counted, open_limits};
 
-pub use rdrawcraft_native::{Kind, Limits, sniff};
 pub use open::{Read, read_native};
+pub use rdrawcraft_native::{Kind, Limits, sniff};
 
 /// What the engine keeps of a drawing read from a `.rdrawcraft` file or saved as one: its kind, and what a later write copies from the package. Cloning it copies a pointer.
 #[derive(Clone, Debug)]

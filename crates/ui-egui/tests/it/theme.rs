@@ -2,8 +2,8 @@
 
 use std::path::Path;
 
-use rdrawcraft_ui_egui::theme::Tokens;
 use egui::Color32;
+use rdrawcraft_ui_egui::theme::Tokens;
 
 /// Every `.rs` file under `dir`, with its text.
 fn sources(dir: &Path, found: &mut Vec<(String, String)>) {

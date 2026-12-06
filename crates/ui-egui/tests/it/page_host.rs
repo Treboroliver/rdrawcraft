@@ -3,12 +3,12 @@
 
 use std::sync::{Arc, Mutex};
 
-use rdrawcraft_engine::Session;
-use rdrawcraft_ui_egui::shortcuts::{BROWSER_KEPT, KeyTaker, kept_by_browser, keys_to_take, shortcut_of};
-use rdrawcraft_ui_egui::{Browser, RdrawcraftApp, Offer, PageHost};
 use egui::Key;
 use egui::os::OperatingSystem;
 use egui_kittest::kittest::Queryable;
+use rdrawcraft_engine::Session;
+use rdrawcraft_ui_egui::shortcuts::{BROWSER_KEPT, KeyTaker, kept_by_browser, keys_to_take, shortcut_of};
+use rdrawcraft_ui_egui::{Browser, Offer, PageHost, RdrawcraftApp};
 use serde_json::json;
 
 use crate::editing::{drag_tile_to, edit_window_with, key};

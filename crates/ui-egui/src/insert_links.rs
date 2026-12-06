@@ -13,8 +13,8 @@
 //! the window does on its next frame. Only those are followed: `hyperlink.follow` refuses a file or another program in words and the refusal is the notice. The window command
 //! is `window.followLink {id}`.
 
-use rdrawcraft_engine::{EngineError, Result};
 use egui::{Context, CornerRadius, Id, Key, Modifiers, RichText, Sense, Stroke, StrokeKind, TextEdit, Ui, vec2};
+use rdrawcraft_engine::{EngineError, Result};
 use serde_json::{Map, Value, json};
 
 use crate::app::RdrawcraftApp;

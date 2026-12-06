@@ -101,7 +101,9 @@ fn many_shapes_vsdx(count: u32) -> Vec<u8> {
         })
         .collect();
     rdrawcraft_testkit::package::VsdxBuilder::new()
-        .page(rdrawcraft_testkit::package::PageSpec::new(1, "P").sheet(r#"<Cell N="PageWidth" V="11"/><Cell N="PageHeight" V="8.5"/>"#).shapes(&shapes))
+        .page(
+            rdrawcraft_testkit::package::PageSpec::new(1, "P").sheet(r#"<Cell N="PageWidth" V="11"/><Cell N="PageHeight" V="8.5"/>"#).shapes(&shapes),
+        )
         .build()
 }
 

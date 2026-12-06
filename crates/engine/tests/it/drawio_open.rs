@@ -289,8 +289,11 @@ fn another_format_is_never_read_as_a_drawing_and_a_png_and_a_library_are_refused
     let mut native = crate::blank_session();
     let made = dir.path("made.rdrawcraft");
     run(&mut native, "file.save_as", json!({ "path": made }));
-    let files =
-        [("a.odg", odg, "odg"), ("a.vsdx", crate::native_common::vsdx_drawing(), "vsdx"), ("a.rdrawcraft", dir.read("made.rdrawcraft"), "rdrawcraft")];
+    let files = [
+        ("a.odg", odg, "odg"),
+        ("a.vsdx", crate::native_common::vsdx_drawing(), "vsdx"),
+        ("a.rdrawcraft", dir.read("made.rdrawcraft"), "rdrawcraft"),
+    ];
     for (name, bytes, variant) in files {
         let mut s = Session::new();
         let result = open_as(&mut s, &dir, name, &bytes);
@@ -1070,7 +1073,10 @@ fn the_sentences_are_in_the_order_of_m_warn_and_say_what_was_routed_and_what_was
         "a class with no sentence is still said: {said:#?}"
     );
     assert!(said.contains(&"40 right-angle connectors were routed by RDrawCraft, so the bends may differ from the file's.".to_owned()), "{said:#?}");
-    assert!(said.contains(&"2 right-angle connectors could not be routed by RDrawCraft and keep a first guess of the route.".to_owned()), "{said:#?}");
+    assert!(
+        said.contains(&"2 right-angle connectors could not be routed by RDrawCraft and keep a first guess of the route.".to_owned()),
+        "{said:#?}"
+    );
     // One of each: the singular.
     let one = words(&imported_with(vec![note("drawio_shape_approximated", 1, &["x 1"]), note("drawio_container_expanded", 1, &[])], 1, 1));
     assert!(one.contains(&"1 shape from shape libraries RDrawCraft does not have is shown as rectangles (x 1).".to_owned()), "{one:#?}");
@@ -1158,8 +1164,14 @@ fn heavy_10_001_connectors_route_10_000_and_say_one() {
     assert_eq!(result["imported"]["routed"], 10_000, "at most the most an edit routes (MAX_ROUTED_PER_EDIT)");
     assert_eq!(result["imported"]["left_unrouted"], 1);
     let said = words(&Imported::from_json(&result["imported"]).unwrap());
-    assert!(said.contains(&"10000 right-angle connectors were routed by RDrawCraft, so the bends may differ from the file's.".to_owned()), "{said:#?}");
-    assert!(said.contains(&"1 right-angle connector could not be routed by RDrawCraft and keeps a first guess of the route.".to_owned()), "{said:#?}");
+    assert!(
+        said.contains(&"10000 right-angle connectors were routed by RDrawCraft, so the bends may differ from the file's.".to_owned()),
+        "{said:#?}"
+    );
+    assert!(
+        said.contains(&"1 right-angle connector could not be routed by RDrawCraft and keeps a first guess of the route.".to_owned()),
+        "{said:#?}"
+    );
     assert_eq!(connectors(s.document().unwrap()).len(), 10_001);
     // The one left keeps the route the reader gave it, which is the last of them in the file's order.
     assert_eq!(check_session(&s), Ok(()));

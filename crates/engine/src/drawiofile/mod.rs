@@ -120,7 +120,11 @@ fn read_unattended_with(
 
 /// The reader's own model cap applies during decoding. During the finish, the session's measure of the live model and the simultaneous
 /// evaluator charges share the reservation that remains. The caller retains the old session until the finished drawing is admitted.
-fn finish_reserved(doc: &mut rdrawcraft_doc::Document, report: &rdrawcraft_mxfile::Report, live_room: u64) -> std::result::Result<Finished, DrawioError> {
+fn finish_reserved(
+    doc: &mut rdrawcraft_doc::Document,
+    report: &rdrawcraft_mxfile::Report,
+    live_room: u64,
+) -> std::result::Result<Finished, DrawioError> {
     let short = || DrawioError {
         kind: ErrorKind::TooBig,
         class: class::OUT_OF_MEMORY,

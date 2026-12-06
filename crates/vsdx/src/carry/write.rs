@@ -14,7 +14,9 @@ use std::sync::Arc;
 
 use rdrawcraft_doc::{Document, Format, MAX_SHAPE_DEPTH, Part, RawElement, RawNode, Shape, ShapeList};
 use rdrawcraft_opc::xml::{El, Node};
-use rdrawcraft_sheetxml::model::{BlobId, BlobSink, CodecError, MemBlobs, encode, encode_master, encode_page, encode_shape, encode_style, written_len};
+use rdrawcraft_sheetxml::model::{
+    BlobId, BlobSink, CodecError, MemBlobs, encode, encode_master, encode_page, encode_shape, encode_style, written_len,
+};
 
 use super::shell::{self, Sheets};
 use super::stamp::{self, SheetStamps};

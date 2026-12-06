@@ -8,8 +8,8 @@
 //! **No live preview.** Pointing at a tile names it in a tooltip and nothing more: a preview on the page would be an edit and an undo step (as the Themes gallery's,
 //! `design.rs`). **A page with no theme has no styles**: the control is quiet and its tooltip says to apply a theme (`Design`, `Themes`), and the menu says so too.
 
-use rdrawcraft_engine::formatting::{GradientLook, QuickTile, Rgb};
 use egui::{CornerRadius, Mesh, Painter, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
+use rdrawcraft_engine::formatting::{GradientLook, QuickTile, Rgb};
 use serde_json::json;
 
 use super::controls::{Cx, chosen};

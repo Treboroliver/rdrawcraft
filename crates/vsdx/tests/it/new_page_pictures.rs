@@ -387,7 +387,12 @@ fn gone_doc(bytes: &[u8], k: u32, m: u32, named: bool) -> (Document, u32) {
             let attrs = rdrawcraft_doc::RawAttrs::from_pairs([("ForeignType", "Object")]);
             let rel_id = named.then(|| Arc::from("rId1"));
             let foreign = rdrawcraft_doc::ForeignData { attrs, rel_id, picture: Some(media), ..rdrawcraft_doc::ForeignData::default() };
-            page.shapes.push(Arc::new(Shape { id: j, kind: rdrawcraft_doc::ShapeType::Foreign, foreign: Some(Arc::new(foreign)), ..Shape::default() }));
+            page.shapes.push(Arc::new(Shape {
+                id: j,
+                kind: rdrawcraft_doc::ShapeType::Foreign,
+                foreign: Some(Arc::new(foreign)),
+                ..Shape::default()
+            }));
         }
     }
     for p in 1..=k {

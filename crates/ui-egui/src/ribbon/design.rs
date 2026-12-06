@@ -19,10 +19,10 @@
 
 use std::sync::Arc;
 
+use egui::{Align2, CornerRadius, Painter, Rect, Response, RichText, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 use rdrawcraft_engine::draw::{StyleChoice, line_jump_settings, page_style, placements};
 use rdrawcraft_engine::formatting::Rgb;
 use rdrawcraft_engine::theme::PreviewRequest;
-use egui::{Align2, CornerRadius, Painter, Rect, Response, RichText, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 use serde_json::{Value, json};
 
 use super::controls::{Cx, chosen};

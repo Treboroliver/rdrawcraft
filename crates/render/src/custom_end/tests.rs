@@ -3,9 +3,9 @@
 
 use std::sync::Arc;
 
+use kurbo::{PathEl, Point};
 use rdrawcraft_doc::{Cell, CellAddr, Document, RowKey, Value};
 use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
-use kurbo::{PathEl, Point};
 
 use super::*;
 use crate::ends::{self, Request};

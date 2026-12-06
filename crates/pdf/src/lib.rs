@@ -27,12 +27,12 @@ mod target;
 mod text;
 
 use craft_pdf::write::{self, Metadata, Writer, backend as krilla};
+use krilla::geom::Size;
+use krilla::page::PageSettings;
 use rdrawcraft_color::Rgba;
 use rdrawcraft_doc::Document;
 use rdrawcraft_render::Renderer;
 use rdrawcraft_render::export::{PageLayout, draw_page};
-use krilla::geom::Size;
-use krilla::page::PageSettings;
 
 use crate::target::PdfTarget;
 

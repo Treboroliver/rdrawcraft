@@ -19,9 +19,9 @@
 
 use std::cell::RefCell;
 
+use js_sys::{Object, Reflect};
 use rdrawcraft_ui_egui::shortcuts::KeyTaker;
 use rdrawcraft_ui_egui::{Browser, PageHost, browser_of};
-use js_sys::{Object, Reflect};
 use wasm_bindgen::closure::Closure;
 use wasm_bindgen::{JsCast as _, JsValue};
 use web_sys::{BeforeUnloadEvent, Event, KeyboardEvent};

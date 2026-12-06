@@ -22,12 +22,12 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::Duration;
 
+use egui::ColorImage;
 use rdrawcraft_engine::doc::Document;
 use rdrawcraft_engine::guard;
 use rdrawcraft_engine::measure::SharedFonts;
 use rdrawcraft_fonts::FontDb;
 use rdrawcraft_render::{Cancel, Limits, Parallel, Rendered, Renderer, View, WorkedCache, default_threads};
-use egui::ColorImage;
 use web_time::Instant;
 
 /// One picture to draw.
@@ -312,8 +312,8 @@ mod tests {
     use std::sync::Mutex;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
-    use rdrawcraft_testkit::build::{DocBuilder, PageBuilder};
     use kurbo::Affine;
+    use rdrawcraft_testkit::build::{DocBuilder, PageBuilder};
 
     use super::*;
 

@@ -283,7 +283,10 @@ fn the_root_style_of_a_blank_document_holds_a_basic_line_fill_and_text_look() {
     assert_eq!(text("Color", Some(0)).as_deref(), Some("0"));
     // A shape linked to the root by the three links reads them, in its family.
     let linked = rdrawcraft_testkit::build::DocBuilder::new()
-        .page(1, rdrawcraft_testkit::build::PageBuilder::new().shape(rdrawcraft_testkit::build::ShapeBuilder::new(10).links(Some(0), Some(0), Some(0))))
+        .page(
+            1,
+            rdrawcraft_testkit::build::PageBuilder::new().shape(rdrawcraft_testkit::build::ShapeBuilder::new(10).links(Some(0), Some(0), Some(0))),
+        )
         .root(|r| r.cell("LineWeight", "0.02"))
         .build();
     let at = SheetRef::Shape(rdrawcraft_doc::ShapeRef { owner: rdrawcraft_doc::Owner::Page(1), path: vec![0] });

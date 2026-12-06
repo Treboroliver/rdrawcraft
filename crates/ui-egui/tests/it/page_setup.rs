@@ -2,10 +2,10 @@
 //! Pages dialog, and Auto Size growing the page under a view that follows the drawing. The pointer and the keyboard are given to egui as a person's
 //! would be, and what is checked is the document they changed through commands.
 
-use rdrawcraft_engine::draw::paper::SIZES;
 use egui::accesskit::Toggled;
 use egui::{Event, Key, Modifiers, MouseWheelSource, MouseWheelUnit, PointerButton, Pos2, Rect, TouchPhase, vec2};
 use egui_kittest::kittest::{NodeT, Queryable};
+use rdrawcraft_engine::draw::paper::SIZES;
 use serde_json::{Value, json};
 
 use crate::editing::{at, click_at, drag_tile_to, edit_window, key, shape_ids, type_text};

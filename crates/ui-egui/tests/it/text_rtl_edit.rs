@@ -10,11 +10,11 @@
 
 use std::sync::Arc;
 
+use egui::{Event, FontData, FontFamily, FontId, Key, Modifiers, Pos2, Rect};
 use rdrawcraft_engine::measure::SharedFonts;
 use rdrawcraft_fonts::FontDb;
 use rdrawcraft_fonts::synth::SynthFont;
 use rdrawcraft_ui_egui::fonts::{font_definitions, strong_family};
-use egui::{Event, FontData, FontFamily, FontId, Key, Modifiers, Pos2, Rect};
 use serde_json::json;
 
 use crate::editing::{click_at, edit_window, edit_window_with, key};

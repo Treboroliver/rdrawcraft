@@ -1,11 +1,11 @@
 //! Drawing in the window: tiles dropped on the page, selecting, moving, resizing, joining, text in place, Delete and undo. The pointer and
 //! the keyboard are given to egui as a person's would be, and what is checked is the document they changed through commands.
 
+use egui::{Event, Key, Modifiers, Pos2, vec2};
 use rdrawcraft_engine::Session;
 use rdrawcraft_engine::draw::shape_frame;
 use rdrawcraft_ui_egui::RdrawcraftApp;
 use rdrawcraft_ui_egui::render_worker::bundled_drawer;
-use egui::{Event, Key, Modifiers, Pos2, vec2};
 use serde_json::json;
 
 use crate::support::{Rest, Window, button, click, drag, fast_window, move_to, run_command};

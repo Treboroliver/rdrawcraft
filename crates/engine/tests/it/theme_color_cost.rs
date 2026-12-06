@@ -141,7 +141,9 @@ fn a_page_whose_recalculation_passes_the_previews_steps_is_refused_in_the_words_
         for shape in shapes.iter_mut() {
             let sheet = Arc::make_mut(&mut Arc::make_mut(shape).sheet);
             for k in 0..400 {
-                sheet.cells.insert(rdrawcraft_doc::CellName::new(&format!("Prop.Heavy{k}")), rdrawcraft_doc::Cell::with_formula("Width*Height+1", None));
+                sheet
+                    .cells
+                    .insert(rdrawcraft_doc::CellName::new(&format!("Prop.Heavy{k}")), rdrawcraft_doc::Cell::with_formula("Width*Height+1", None));
             }
         }
         page.shapes = rdrawcraft_doc::ShapeList::from_vec(shapes);

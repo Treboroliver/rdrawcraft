@@ -231,10 +231,10 @@ fn two_held_style_values_of_one_group_in_a_style_each_keep_what_a_newer_build_wr
 
 #[test]
 fn the_generator_makes_two_values_of_one_group_that_each_keep_unknown_content() {
-    use rdrawcraft_doc::RawNode;
-    use rdrawcraft_testkit::model::{ModelSize, any_document};
     use proptest::strategy::{Strategy, ValueTree};
     use proptest::test_runner::{Config, RngAlgorithm, TestRng, TestRunner};
+    use rdrawcraft_doc::RawNode;
+    use rdrawcraft_testkit::model::{ModelSize, any_document};
     fn entries(shapes: &ShapeList, held: &mut u32, style: &mut u32) {
         for s in shapes.iter() {
             if let Some(data) = s.ext.get() {
@@ -539,10 +539,10 @@ fn timed_distinct_prefixes_under_a_chain_of_declaring_elements_cost_what_one_pre
 
 #[test]
 fn the_generator_makes_our_own_prefix_on_an_unknown_attribute_and_a_native_part_that_is_no_element() {
-    use rdrawcraft_doc::{RawNode, TextPart};
-    use rdrawcraft_testkit::model::{ModelSize, any_document};
     use proptest::strategy::{Strategy, ValueTree};
     use proptest::test_runner::{Config, RngAlgorithm, TestRng, TestRunner};
+    use rdrawcraft_doc::{RawNode, TextPart};
+    use rdrawcraft_testkit::model::{ModelSize, any_document};
     fn walk(shapes: &ShapeList, non_element: &mut u32) {
         for s in shapes.iter() {
             if let Some(text) = &s.text {

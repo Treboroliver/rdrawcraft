@@ -1,11 +1,11 @@
 //! The package: the entries, their order and names, what is listed, and what a save copies as it is (the public spec's section 2, the plan's NP4 and Review Focus 1).
 use std::sync::Arc;
 
+use proptest::prelude::*;
 use rdrawcraft_container::xml::{Node, parse};
 use rdrawcraft_doc::{Document, Page, Shape, ShapeList};
 use rdrawcraft_native::{FORMAT, Kind, Previous, State, WriteOptions, read, write};
 use rdrawcraft_testkit::model::{ModelSize, any_document, fixture_documents, without_derived_theme_data};
-use proptest::prelude::*;
 
 use crate::util::*;
 use crate::zipbuild::Item;

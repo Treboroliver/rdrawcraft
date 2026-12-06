@@ -16,9 +16,9 @@
 //! carry on** (`pen::continuable`), a press within reach of its end vertex goes on from it, and a stroke let go within reach of its first vertex closes it and it takes the fill. A
 //! new shape is selected when it is drawn, so the next stroke from its end joins it. The two ends of such a path are marked while one of these tools is on.
 
-use rdrawcraft_engine::draw::pen::{self, Settings, Tool as PenTool, Vertices};
 use egui::epaint::PathShape;
 use egui::{Painter, Pos2, Shape, Stroke};
+use rdrawcraft_engine::draw::pen::{self, Settings, Tool as PenTool, Vertices};
 use serde_json::{Value, json};
 
 use super::geom::{self, P};

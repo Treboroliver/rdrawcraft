@@ -14,8 +14,8 @@
 
 use std::sync::Arc;
 
-use rdrawcraft_doc::{Cell, CellName, Row, Section, Value};
 use kurbo::{BezPath, PathEl, Point, Rect, Shape as _};
+use rdrawcraft_doc::{Cell, CellName, Row, Section, Value};
 
 use super::runs::{Run, Seg};
 use super::{MERGE, MIN_AREA};

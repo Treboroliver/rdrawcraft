@@ -1,7 +1,7 @@
 //! A desktop or control Open, with the test host holding the actual read until a later frame.
 
 use rdrawcraft_engine::Session;
-use rdrawcraft_ui_egui::{ControlReply, RdrawcraftApp, DocumentOpens};
+use rdrawcraft_ui_egui::{ControlReply, DocumentOpens, RdrawcraftApp};
 use serde_json::Value;
 
 use super::*;

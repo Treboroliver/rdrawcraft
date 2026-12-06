@@ -18,8 +18,8 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use craft_snap as cs;
-use rdrawcraft_doc::Document;
 use kurbo::{BezPath, Point, Rect as KRect, Vec2};
+use rdrawcraft_doc::Document;
 
 use super::Nudge;
 use super::geometry::{self, outline};

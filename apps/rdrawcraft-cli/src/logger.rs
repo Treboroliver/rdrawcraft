@@ -4,8 +4,8 @@ use std::io::Write;
 use std::str::FromStr;
 use std::sync::OnceLock;
 
-use rdrawcraft_engine::shown;
 use log::{LevelFilter, Log, Metadata, Record};
+use rdrawcraft_engine::shown;
 
 /// The most characters of a record's message one line holds.
 const MOST_CHARS: usize = 2000;

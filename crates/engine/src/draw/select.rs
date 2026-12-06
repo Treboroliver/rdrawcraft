@@ -22,8 +22,8 @@
 
 use std::collections::{HashMap, HashSet};
 
-use rdrawcraft_doc::{CellAddr, Document, Owner, RowKey, ShapeRef, ShapeType, SheetRef};
 use kurbo::{BezPath, PathEl, Shape as _};
+use rdrawcraft_doc::{CellAddr, Document, Owner, RowKey, ShapeRef, ShapeType, SheetRef};
 
 use super::layers::{Layer, MemberBudget, read_layers, shape_layers_worked, standing_of};
 use super::{Problem, Reader, require_page, units_per_inch};

@@ -26,14 +26,14 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use jiff::Timestamp;
+use jiff::civil::DateTime;
+use jiff::tz::Offset;
 use rdrawcraft_doc::{
     Comment, CommentAuthor, Comments, Document, MAX_COMMENT_AUTHORS, MAX_COMMENT_TEXT_BYTES, MAX_COMMENTS, MAX_COMMENTS_TEXT_BYTES, RawAttrs,
 };
 use rdrawcraft_opc::xml::{El, Node};
 use rdrawcraft_sheetxml::price::{arc_str, raw_attr_bytes};
-use jiff::Timestamp;
-use jiff::civil::DateTime;
-use jiff::tz::Offset;
 
 use crate::error::VsdxError;
 use crate::ns::{NS_2012, NS_REL, Scope, ScopeExt};

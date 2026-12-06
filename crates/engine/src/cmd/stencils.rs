@@ -243,7 +243,10 @@ fn read_native_stencil(s: &Session, bytes: &[u8], path: &Path, reading: &Reserva
     if kind != rdrawcraft_native::Kind::Stencil {
         return Err(failed(
             ID,
-            format!("this is a RDrawCraft {}, not a stencil: open it with file.open, or choose a .rdrawcraft-stencil, .vssx or .vssm file", kind.word()),
+            format!(
+                "this is a RDrawCraft {}, not a stencil: open it with file.open, or choose a .rdrawcraft-stencil, .vssx or .vssm file",
+                kind.word()
+            ),
         ));
     }
     let cost = ModelCost { xml_bytes: read.opened.work.inflated, items: read.opened.work.xml_events, media_bytes: 0, memory_bytes: read.model_bytes };

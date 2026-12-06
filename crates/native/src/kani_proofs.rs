@@ -7,7 +7,9 @@
 //! blanks, quote and digits, did not finish in 300 s. The unit tests of `decoded.rs` hold it to what a tree names.
 
 use rdrawcraft_sheetxml::model::cost::TREE_ITEM_BYTES;
-use rdrawcraft_sheetxml::model::{OPEN_DOCUMENT_FREE_ITEMS, OPEN_PART_BYTES, OPEN_TREE_ITEMS, SECTION_STREAM_BYTES, save_child_items, save_tree_items};
+use rdrawcraft_sheetxml::model::{
+    OPEN_DOCUMENT_FREE_ITEMS, OPEN_PART_BYTES, OPEN_TREE_ITEMS, SECTION_STREAM_BYTES, save_child_items, save_tree_items,
+};
 
 use crate::limits::{directory_bytes, pools};
 use crate::{Limits, MAX_MEMORY, NativeError};

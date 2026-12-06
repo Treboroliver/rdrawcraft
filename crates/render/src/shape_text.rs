@@ -10,9 +10,9 @@
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;
 
+use kurbo::Affine;
 use rdrawcraft_doc::{Document, Owner, ShapeRef, SheetRef};
 use rdrawcraft_text::Laid;
-use kurbo::Affine;
 
 use crate::canvas::Canvas;
 use crate::frame::{Flips, Frame, local_transform};

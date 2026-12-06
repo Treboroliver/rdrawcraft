@@ -7,12 +7,12 @@
 //! The drop order is the document order: the first rectangle dropped is the first member and the last is the one on top of the stack, so the
 //! rectangle that holds "Name", dropped last, is the member the group's text goes to.
 
+use egui::{Key, Modifiers};
 use rdrawcraft_engine::Session;
 use rdrawcraft_engine::doc::{Cell, CellAddr, CellEdit, Owner, SheetRef, Value as Held, WriteOrigin};
 use rdrawcraft_engine::draw::text_view;
 use rdrawcraft_ui_egui::RdrawcraftApp;
 use rdrawcraft_ui_egui::render_worker::bundled_drawer;
-use egui::{Key, Modifiers};
 use serde_json::{Value, json};
 
 use crate::editing::{at, click_at, edit_window, key, type_text};

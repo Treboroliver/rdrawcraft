@@ -27,8 +27,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock, PoisonError};
 use std::time::SystemTime;
 
-use rdrawcraft_engine::shown;
 use log::LevelFilter;
+use rdrawcraft_engine::shown;
 
 /// The most characters of a record's message one line holds, as in the CLI's logger.
 const MOST_CHARS: usize = 2000;

@@ -14,8 +14,8 @@
 
 use std::sync::Arc;
 
-use rdrawcraft_engine::print::JobPlan;
 use egui::{Align2, CornerRadius, Rect, Response, Sense, Shape, Stroke, StrokeKind, Ui, UiBuilder, pos2, vec2};
+use rdrawcraft_engine::print::JobPlan;
 
 use crate::app::RdrawcraftApp;
 use crate::print::{Destination, Duplex, MAX_COPIES, MAX_ZOOM, MIN_ZOOM, PageRange};

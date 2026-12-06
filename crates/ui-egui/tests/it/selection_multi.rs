@@ -2,8 +2,8 @@
 //! stretches them in one axis, the rotation handle turns them about the middle of their joint box, and a group is resized and turned as one shape with its members following.
 //! The pointer is given to egui as a person's would be; what is checked is the document the drag's one command changed, the preview while it goes and the pointer.
 
-use rdrawcraft_engine::draw::shape_corners;
 use egui::{CursorIcon, Pos2, Vec2, vec2};
+use rdrawcraft_engine::draw::shape_corners;
 use serde_json::json;
 
 use crate::editing::{at, click_at, frame_of};

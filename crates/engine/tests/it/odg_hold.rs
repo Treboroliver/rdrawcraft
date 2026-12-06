@@ -64,9 +64,10 @@ fn edit_members(s: &mut Session, round: usize) {
             let member = Arc::make_mut(group.children.get_mut(k).unwrap());
             let sheet = Arc::make_mut(&mut member.sheet);
             let value = format!("{}", 1.0 + round as f64 * 0.01);
-            sheet
-                .cells
-                .insert(rdrawcraft_doc::CellName::new("PinX"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text(&value)).with_unit("CM"));
+            sheet.cells.insert(
+                rdrawcraft_doc::CellName::new("PinX"),
+                rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text(&value)).with_unit("CM"),
+            );
         }
         Ok(())
     })

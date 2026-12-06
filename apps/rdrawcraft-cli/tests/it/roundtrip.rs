@@ -2,10 +2,10 @@
 
 use std::collections::BTreeSet;
 
+use proptest::prelude::*;
 use rdrawcraft_opc::{Limits, Package};
 use rdrawcraft_testkit::package::{MasterSpec, PageSpec, Pkg, VsdxBuilder, ZipItem, cell, esc, shape, zip};
 use rdrawcraft_vsdx::part_label;
-use proptest::prelude::*;
 use serde_json::{Value, json};
 
 use crate::{TempDir, cli, json_lines, s, text};

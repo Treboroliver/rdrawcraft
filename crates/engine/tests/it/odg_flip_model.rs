@@ -6,8 +6,8 @@
 //! another format), makes the edit through the commands, saves it as an `.odg`, opens that, and holds what the session had: the pose, the turn and both flips, **read from the file's own
 //! markup as well as with RDrawCraft's data**. A save that cannot keep an edit says so in words; nothing is dropped without being said.
 
-use rdrawcraft_engine::{EngineError, Session};
 use proptest::prelude::*;
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::json;
 
 use crate::conn_points_files::without_extension_attributes;
@@ -466,9 +466,10 @@ fn the_glue_points_a_shape_of_a_file_held_are_written_where_the_page_reads_them_
                         if route == "splice" && may_refuse(route, (kind, "glued"), what).is_some_and(|part| words.contains(part)) => {}
                     Saved::Refused(words) => misses.push(format!("{case}: refused: {words}")),
                     Saved::File(again, bytes) => {
-                        for (read, how) in
-                            [(row_places(&again), "with RDrawCraft's data"), (row_places(&read_without_data(&dir, "plain.odg", &bytes)), "without it")]
-                        {
+                        for (read, how) in [
+                            (row_places(&again), "with RDrawCraft's data"),
+                            (row_places(&read_without_data(&dir, "plain.odg", &bytes)), "without it"),
+                        ] {
                             // A shape written as a custom shape that lists its rows as its own glue points reads, without the marker that says so, as the four standard rows and then those.
                             let read = if read.len() == want.len() + 4 { read[4..].to_vec() } else { read };
                             if read.len() != want.len() || read.iter().zip(&want).any(|(p, q)| (p.0 - q.0).abs() > 1e-6 || (p.1 - q.1).abs() > 1e-6) {

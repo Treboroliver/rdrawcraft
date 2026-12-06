@@ -41,8 +41,8 @@
 use std::fmt;
 use std::sync::Arc;
 
-use rdrawcraft_doc::{Document, SheetRef};
 use kurbo::{Affine, BezPath, Rect, Shape as _};
+use rdrawcraft_doc::{Document, SheetRef};
 
 use crate::export::{ExportError, export_limits};
 use crate::gray::Grayed;

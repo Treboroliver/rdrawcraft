@@ -13,9 +13,9 @@
 
 use std::sync::Arc;
 
-use rdrawcraft_engine::sheetview::{CellValue, CellView, FromView, Origin};
 use egui::text::LayoutJob;
 use egui::{Color32, FontId, Galley, Painter, Pos2, Rect, Stroke, StrokeKind, Ui, pos2};
+use rdrawcraft_engine::sheetview::{CellValue, CellView, FromView, Origin};
 
 use crate::theme::{self, Tokens, size};
 use crate::widgets::text_width;

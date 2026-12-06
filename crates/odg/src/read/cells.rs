@@ -68,7 +68,9 @@ impl Forms {
             return Arc::clone(found);
         }
         let made = Arc::new(rdrawcraft_formula::parse_with_budget(source, self.nodes_left));
-        if self.nodes_left < rdrawcraft_formula::MAX_NODES && matches!(&made.ast, Err(e) if e.kind == rdrawcraft_formula::ParseErrorKind::TooManyNodes) {
+        if self.nodes_left < rdrawcraft_formula::MAX_NODES
+            && matches!(&made.ast, Err(e) if e.kind == rdrawcraft_formula::ParseErrorKind::TooManyNodes)
+        {
             self.over_budget = true;
         }
         let nodes = made.node_count();

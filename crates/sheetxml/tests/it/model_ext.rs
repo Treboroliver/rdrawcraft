@@ -355,9 +355,9 @@ fn text_parts_of_every_new_kind_come_back() {
 
 #[test]
 fn the_generator_makes_every_kind_of_slot() {
-    use rdrawcraft_testkit::model::{ModelSize, any_document};
     use proptest::strategy::{Strategy, ValueTree};
     use proptest::test_runner::{Config, RngAlgorithm, TestRng, TestRunner};
+    use rdrawcraft_testkit::model::{ModelSize, any_document};
     let mut runner = TestRunner::new_with_rng(Config::default(), TestRng::from_seed(RngAlgorithm::ChaCha, &[5u8; 32]));
     let strategy = any_document(ModelSize::Small);
     let mut seen = [0u32; 8];
@@ -388,9 +388,9 @@ fn the_generator_makes_every_kind_of_slot() {
 
 #[test]
 fn the_generator_makes_every_kind_of_text_slot() {
-    use rdrawcraft_testkit::model::{ModelSize, any_document};
     use proptest::strategy::{Strategy, ValueTree};
     use proptest::test_runner::{Config, RngAlgorithm, TestRng, TestRunner};
+    use rdrawcraft_testkit::model::{ModelSize, any_document};
     fn walk(shapes: &ShapeList, seen: &mut [u32; 9], groups: &mut std::collections::HashSet<&'static str>) {
         for s in shapes.iter() {
             if let Some(data) = s.text.as_ref().and_then(|t| t.ext.get()) {

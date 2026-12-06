@@ -113,8 +113,10 @@ fn a_package_whose_manifest_or_entries_are_refused_is_refused_alike() {
     let file = package(DRAWING, parts);
     let (result, _) = assert_alike(&file, &Limits::default(), "a content part that is not XML");
     assert!(result.is_err());
-    let small =
-        Limits { container: rdrawcraft_container::Limits { max_package_bytes: 700_000, ..rdrawcraft_container::Limits::default() }, ..Limits::default() };
+    let small = Limits {
+        container: rdrawcraft_container::Limits { max_package_bytes: 700_000, ..rdrawcraft_container::Limits::default() },
+        ..Limits::default()
+    };
     let (result, _) = assert_alike(&package(DRAWING, drawing(&SIZES)), &small, "a package past the limit");
     assert!(result.is_err());
 }

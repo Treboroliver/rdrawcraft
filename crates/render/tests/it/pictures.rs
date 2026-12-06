@@ -315,7 +315,10 @@ fn a_clipping_path_cuts_the_picture_instead_of_the_frame() {
         );
     }
     let sb = sb
-        .set(rdrawcraft_doc::CellAddr::in_section("Geometry", Some(1), "NoShow"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("1")))
+        .set(
+            rdrawcraft_doc::CellAddr::in_section("Geometry", Some(1), "NoShow"),
+            rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("1")),
+        )
         .cell("ClippingPath", "Geometry2.Path");
     let pic = draw(&one_page(vec![sb]));
     assert!(pic.is(1.3, 1.3, (0, 0, 255), 12), "inside the triangle: the lower left half of the frame shows the picture");

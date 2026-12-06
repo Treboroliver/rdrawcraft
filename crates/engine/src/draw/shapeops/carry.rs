@@ -18,9 +18,9 @@
 
 use std::sync::Arc;
 
+use kurbo::{Affine, Point};
 use rdrawcraft_doc::{Cell, Row, Section, Value};
 use rdrawcraft_geom::{GeomRow, Nurbs, Polyline};
-use kurbo::{Affine, Point};
 
 use super::operand::Sect;
 use super::rows::{Frame, flagged, length, plain, share_text};

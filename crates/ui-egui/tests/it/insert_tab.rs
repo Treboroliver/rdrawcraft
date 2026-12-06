@@ -4,8 +4,8 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use rdrawcraft_ui_egui::FilePicker;
 use egui::{Key, Modifiers};
+use rdrawcraft_ui_egui::FilePicker;
 use serde_json::{Value as Json, json};
 
 use crate::editing::{click_with, edit_window, edit_window_with, key, shape_ids, type_text};

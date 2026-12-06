@@ -7,9 +7,9 @@
 //! The menu a right click opens has the six rows, each wired to the command that does it; a row that cannot run now is quiet and says why in its
 //! tooltip. The Insert tab's Pages group (`run_pages_control`) works on the page in view.
 
-use rdrawcraft_engine::shown;
 use egui::text::CCursorRange;
 use egui::{Align2, CornerRadius, Frame, Id, Key, Rect, Sense, Stroke, TextEdit, Ui, UiBuilder, pos2, vec2};
+use rdrawcraft_engine::shown;
 use serde_json::json;
 
 use crate::app::RdrawcraftApp;

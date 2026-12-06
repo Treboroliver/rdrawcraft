@@ -8,6 +8,7 @@
 
 use std::sync::Arc;
 
+use proptest::prelude::*;
 use rdrawcraft_calc::row_refs::RowName;
 use rdrawcraft_doc::{Cell, CellAddr, CellEdit, Connect, Connects, Document, Owner, Resolver, RowKey, Shape, ShapeRef, SheetRef, Value, WriteOrigin};
 use rdrawcraft_engine::Session;
@@ -16,7 +17,6 @@ use rdrawcraft_engine::draw::conn_refs::{
     Connected, EndMoved, Fate, MAX_SCAN_BYTES, MAX_SCAN_CELLS, Place, Renumbered, RowEntry, RowMap, ScanWork, renumber_connects, renumber_page,
 };
 use rdrawcraft_engine::draw::{Problem, Which};
-use proptest::prelude::*;
 use serde_json::json;
 
 use crate::edit::{drop_shape, id_of};

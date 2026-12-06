@@ -24,9 +24,9 @@
 
 use std::sync::Arc;
 
+use egui::{Context, Id, Key, Modifiers, RichText, TextEdit, Ui, vec2};
 use rdrawcraft_engine::draw::shapedata::MAX_FIELDS;
 use rdrawcraft_engine::{EngineError, Result};
-use egui::{Context, Id, Key, Modifiers, RichText, TextEdit, Ui, vec2};
 use serde_json::{Value, json};
 
 use crate::app::RdrawcraftApp;

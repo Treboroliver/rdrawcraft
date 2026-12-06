@@ -4,6 +4,7 @@
 use std::borrow::Cow;
 use std::sync::Arc;
 
+use proptest::prelude::*;
 use rdrawcraft_container::xml::{El, parse_with};
 use rdrawcraft_doc::{Cell, CellAddr, Document, Master, Page, Shape, ShapeList, Value};
 use rdrawcraft_sheetxml::model::{
@@ -11,7 +12,6 @@ use rdrawcraft_sheetxml::model::{
     written_len,
 };
 use rdrawcraft_testkit::model::{ModelSize, any_document};
-use proptest::prelude::*;
 
 use super::model_diff::first_difference;
 use super::model_util::{Packed, native_limits, pack};

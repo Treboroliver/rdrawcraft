@@ -1,9 +1,9 @@
 //! Tests written for the mutants the first mutation report called equivalent. Each is tried against the real behaviour: where a
 //! mutant is still not caught, the test says why no input can tell it apart (an exhaustive check, or the way the code is built).
 
+use proptest::prelude::*;
 use rdrawcraft_fonts::synth::SynthFont;
 use rdrawcraft_text::{BlockFormat, CharFormat, Laid, Note, ParaFormat, lay_out};
-use proptest::prelude::*;
 
 use crate::{cf, db, em_db, lay_text, left, line_text, run};
 

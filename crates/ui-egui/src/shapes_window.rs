@@ -948,7 +948,10 @@ impl RdrawcraftApp {
         let any = self.ui.stencils.search_any;
         let answer = self.execute("stencil.search", &json!({"text": words, "mode": if any { "any" } else { "all" }}))?;
         let Some(found) = stencils::parse_search(&answer) else {
-            return Err(rdrawcraft_engine::EngineError::Internal { cmd: "shapes.search".to_owned(), msg: "the search answered no results".to_owned() });
+            return Err(rdrawcraft_engine::EngineError::Internal {
+                cmd: "shapes.search".to_owned(),
+                msg: "the search answered no results".to_owned(),
+            });
         };
         if self.ui.stencils.search.is_none() {
             self.ui.stencils.before_search = self.current_stencil();

@@ -96,7 +96,10 @@ fn child() {
             // (reading never fails the drawing for what the document file holds, the design's 7.3), or the reader's items are spent first.
             assert!(matches!(class, "read" | "too_many_items"), "{scenario}: {class}");
             if let Ok(doc) = &read {
-                assert!(doc.masters.is_empty() && report.warned("rdrawcraft_file_unreadable") == 1, "{scenario}: the master is left out with one word");
+                assert!(
+                    doc.masters.is_empty() && report.warned("rdrawcraft_file_unreadable") == 1,
+                    "{scenario}: the master is left out with one word"
+                );
             }
         }
         "masters_of_60_shapes_to_the_budget" => {

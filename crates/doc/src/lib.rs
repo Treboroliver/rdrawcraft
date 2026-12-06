@@ -42,7 +42,6 @@ pub mod alt_text;
 mod catalogue;
 mod cell;
 mod comments;
-mod rdrawcraft_data;
 mod document;
 pub mod lang;
 mod name;
@@ -52,6 +51,7 @@ mod page_names;
 mod part;
 mod places;
 mod raw;
+mod rdrawcraft_data;
 mod resolve;
 pub mod root_text;
 mod shape;
@@ -80,22 +80,24 @@ pub use cell::{Cell, CellExtra, FormulaSlot, INHERIT_MARKER, NO_FORMULA_MARKER, 
 pub use comments::{
     Comment, CommentAuthor, CommentError, Comments, MAX_COMMENT_AUTHORS, MAX_COMMENT_TEXT_BYTES, MAX_COMMENTS, MAX_COMMENTS_TEXT_BYTES, NewComment,
 };
-pub use rdrawcraft_data::{
-    RDRAWCRAFT_URN, RDRAWCRAFT_URN_LEGACY, RDRAWCRAFT_VERSION, PAGE_BREAKS_CHILD, current_namespace, declare_inherited_namespace, is_rdrawcraft_urn,
-    use_current_namespace,
-};
-pub use rdrawcraft_formula::Formula;
 pub use document::{ColorEntry, DocProps, Document, FaceName};
 pub use name::{CellName, SectionName};
 pub use odf::{
     DefFamily, Definition, Held, HeldGroup, HeldStyleValue, KeptStyle, MAX_DEFINITIONS, MAX_LIST_LEVELS, OdfDoc, OdfListLevel, OdfPage, OdfParagraph,
     OdfRow, OdfRun, OdfShape, OdfStyle, OdfText, OdfTextStyle, TextGroup,
 };
-pub use package::{ContentTypeRow, CustomProp, RDRAWCRAFT_APPLICATION, Ext, ExtData, Format, Kept, MAX_PARTS, Part, PartRole, Rel, VsdxHeld, VsdxRest};
+pub use package::{
+    ContentTypeRow, CustomProp, Ext, ExtData, Format, Kept, MAX_PARTS, Part, PartRole, RDRAWCRAFT_APPLICATION, Rel, VsdxHeld, VsdxRest,
+};
 pub use page_names::{is_page_and_digits, page_name_key};
 pub use part::{Connect, Connects, Master, Page, SchemeId, Style, Theme};
 pub use places::{Counted, cell_names, cells_changed, owner_places_after, owner_places_after_where};
 pub use raw::{Passthrough, Placed, RawAttrs, RawElement, RawNode};
+pub use rdrawcraft_data::{
+    PAGE_BREAKS_CHILD, RDRAWCRAFT_URN, RDRAWCRAFT_URN_LEGACY, RDRAWCRAFT_VERSION, current_namespace, declare_inherited_namespace, is_rdrawcraft_urn,
+    use_current_namespace,
+};
+pub use rdrawcraft_formula::Formula;
 pub use resolve::{
     DefaultSpec, EffectiveRow, Located, MAX_STYLE_STEPS, MasterStep, Member, Rebind, Resolved, Resolver, ResolverStats, RowShape, Source, Warnings,
     resolve,

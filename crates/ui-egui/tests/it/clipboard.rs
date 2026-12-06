@@ -4,6 +4,7 @@
 
 use std::sync::Arc;
 
+use egui::{Event, Key, Modifiers, PointerButton, Pos2};
 use rdrawcraft_engine::Session;
 use rdrawcraft_engine::doc::{Document, Owner, TextPart};
 use rdrawcraft_engine::draw::shape_frame;
@@ -11,7 +12,6 @@ use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBui
 use rdrawcraft_ui_egui::RdrawcraftApp;
 use rdrawcraft_ui_egui::clipboard::labels_of;
 use rdrawcraft_ui_egui::render_worker::bundled_drawer;
-use egui::{Event, Key, Modifiers, PointerButton, Pos2};
 use serde_json::json;
 
 use crate::editing::{click_at, click_with, drag_with, edit_window, edit_window_with, frame_of, hold, key, shape_ids, three_shapes, type_text};

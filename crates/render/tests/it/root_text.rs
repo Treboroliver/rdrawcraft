@@ -159,7 +159,8 @@ fn the_cells_a_writer_adds_for_the_reading_change_no_pixel_either() {
     let root = bare.style(0).expect("a root").clone();
     let reading = complete(&root, Scope::Reading).expect("cells are missing");
     assert!(
-        rdrawcraft_doc::root_text::missing(&reading, Scope::Reading).is_empty() && !rdrawcraft_doc::root_text::missing(&reading, Scope::Whole).is_empty(),
+        rdrawcraft_doc::root_text::missing(&reading, Scope::Reading).is_empty()
+            && !rdrawcraft_doc::root_text::missing(&reading, Scope::Whole).is_empty(),
         "only the cells of the reading are added"
     );
     assert!(pixels(&bare).0 == pixels(&drawing(Some(&Arc::new(reading)))).0);

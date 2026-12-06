@@ -15,10 +15,10 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use rdrawcraft_doc::{Document, Shape};
-use rdrawcraft_route::Work;
 use proptest::prelude::*;
 use proptest::test_runner::{Config, RngAlgorithm, TestCaseError, TestRng, TestRunner};
+use rdrawcraft_doc::{Document, Shape};
+use rdrawcraft_route::Work;
 use serde_json::{Value, json};
 
 use super::build::{group, made, placeable};
@@ -329,9 +329,10 @@ impl World {
                     let mut master = (*master).clone();
                     if let Some(top) = master.shapes.get(0).cloned() {
                         let mut top = (*top).clone();
-                        std::sync::Arc::make_mut(&mut top.sheet)
-                            .cells
-                            .insert(rdrawcraft_doc::CellName::new("ObjType"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text(objtype)));
+                        std::sync::Arc::make_mut(&mut top.sheet).cells.insert(
+                            rdrawcraft_doc::CellName::new("ObjType"),
+                            rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text(objtype)),
+                        );
                         master.shapes = std::iter::once(std::sync::Arc::new(top)).collect();
                     }
                     let at = usize::from(value) / 4 % doc.masters.len().max(1);

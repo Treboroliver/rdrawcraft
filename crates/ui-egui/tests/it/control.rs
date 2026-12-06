@@ -4,9 +4,9 @@
 use std::sync::Arc;
 use std::time::Duration;
 
+use egui::{Color32, ColorImage, ViewportCommand};
 use rdrawcraft_ui_egui::control::{MAX_REQUESTS_PER_FRAME, METHODS, QUIT_DELAY};
 use rdrawcraft_ui_egui::{ControlRequest, Stage};
-use egui::{Color32, ColorImage, ViewportCommand};
 use serde_json::{Value, json};
 
 use crate::support::{Rest, TempDir, call, commands, controlled, controlled_with, send};

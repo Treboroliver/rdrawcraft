@@ -2,10 +2,10 @@
 //! its title bar moves the window and its buttons work, and its edges resize it. With the desktop's own frame
 //! none of this is drawn.
 
-use rdrawcraft_engine::Session;
-use rdrawcraft_ui_egui::{RdrawcraftApp, WindowButtons};
 use egui::{CursorIcon, ResizeDirection, ViewportCommand, pos2, vec2};
 use egui_kittest::kittest::Queryable;
+use rdrawcraft_engine::Session;
+use rdrawcraft_ui_egui::{RdrawcraftApp, WindowButtons};
 
 use crate::support::{Window, button, click, drag, fast_window, fast_window_at, move_to, window};
 

@@ -9,11 +9,11 @@
 //! The test harness is stricter than the browser: it turns on the policy that panics (`egui_kittest`), so these windows are built `allow_missing_glyphs`, which is what the
 //! browser runs.
 
+use egui::{FontFamily, FontId, MissingGlyphPolicy};
+use egui_kittest::Harness;
 use rdrawcraft_browser::page::new_app;
 use rdrawcraft_ui_egui::RdrawcraftApp;
 use rdrawcraft_ui_egui::fonts::{font_definitions, strong_family};
-use egui::{FontFamily, FontId, MissingGlyphPolicy};
-use egui_kittest::Harness;
 use serde_json::json;
 
 /// One of each kind of text the bundled faces cannot draw, or that is hard for the text code under them.

@@ -1,8 +1,8 @@
 //! The org chart layout: a tree in which each manager says how its reports are set out, side by side under it or in a column to one side.
 //! The rules are ours, so a vector is a property of the result.
 
-use rdrawcraft_layout::{Direction, Error, Node, OrgSettings, Spread, Work, org_chart, org_chart_with};
 use proptest::prelude::*;
+use rdrawcraft_layout::{Direction, Error, Node, OrgSettings, Spread, Work, org_chart, org_chart_with};
 
 use crate::support::{near, node, overlapping, top_left};
 

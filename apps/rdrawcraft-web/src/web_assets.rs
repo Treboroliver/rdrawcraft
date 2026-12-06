@@ -13,8 +13,8 @@
 use std::cell::RefCell;
 use std::sync::Arc;
 
-use rdrawcraft_ui_egui::{Asset, AssetHost, Bytes, Fetch};
 use js_sys::{Array, Reflect, Uint8Array};
+use rdrawcraft_ui_egui::{Asset, AssetHost, Bytes, Fetch};
 use wasm_bindgen::{JsCast as _, JsValue};
 use wasm_bindgen_futures::JsFuture;
 

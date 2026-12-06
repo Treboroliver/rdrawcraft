@@ -10,8 +10,8 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::time::Duration;
 
-use rdrawcraft_engine::{EngineError, Result, guard};
 use egui::Context;
+use rdrawcraft_engine::{EngineError, Result, guard};
 use serde_json::{Value, json};
 
 use crate::app::RdrawcraftApp;

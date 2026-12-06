@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use rdrawcraft_doc::{RDRAWCRAFT_URN, Document, Owner, RawAttrs, RawElement, RawNode};
+use rdrawcraft_doc::{Document, Owner, RDRAWCRAFT_URN, RawAttrs, RawElement, RawNode};
 use rdrawcraft_engine::template::{self, STENCILS_CHILD};
 use rdrawcraft_engine::{EngineError, OpenProblem, Session};
 use rdrawcraft_opc::{Limits, Package};

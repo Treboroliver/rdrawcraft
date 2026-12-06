@@ -4,9 +4,9 @@
 //!
 //! These run under `proptest` with a fixed budget of cases; a failure prints the input that made it.
 
+use proptest::prelude::*;
 use rdrawcraft_metafile::limits::{MAX_CLIP_PARTS, MAX_CLIP_POINTS};
 use rdrawcraft_metafile::{Drawn, Paint, Picture, Placement, Seg, parse};
-use proptest::prelude::*;
 
 use crate::build::*;
 

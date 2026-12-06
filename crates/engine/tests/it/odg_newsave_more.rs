@@ -140,7 +140,10 @@ fn a_theme_part_is_named_theme_n_and_a_second_theme_takes_the_next_number() {
     // The bytes of each are the catalogue's, whatever the name.
     let (doc, _) = read_back(&file_of(&again));
     let bytes: Vec<&[u8]> = doc.themes.iter().map(|t| &t.bytes[..]).collect();
-    assert_eq!(bytes, [&rdrawcraft_engine::theme::find("fernwood").unwrap().bytes[..], &rdrawcraft_engine::theme::find("tidepool").unwrap().bytes[..]]);
+    assert_eq!(
+        bytes,
+        [&rdrawcraft_engine::theme::find("fernwood").unwrap().bytes[..], &rdrawcraft_engine::theme::find("tidepool").unwrap().bytes[..]]
+    );
 }
 
 fn parts_of(doc: &Document) -> Vec<String> {

@@ -17,9 +17,9 @@
 //! built path may have and the spline work (`rdrawcraft_geom::Bound`). A section the budget cannot pay for is left out, as one of too many rows is, and the query
 //! says so (`too_big`, which makes the answer `truncated`).
 
+use kurbo::{Affine, BezPath, Size};
 use rdrawcraft_doc::{CellAddr, EffectiveRow, ShapeRef, SheetRef};
 use rdrawcraft_geom::{Bound, build_paths_bounded, rules};
-use kurbo::{Affine, BezPath, Size};
 
 use crate::draw::Reader;
 
@@ -281,8 +281,8 @@ pub(crate) enum PathBox {
 /// budget is charged before each section is built**; [`PathBox::Cut`] when it could not pay for one (the shape keeps the box round its corners, and the page counts it) or
 /// when the tree holds more than [`MAX_BOX_MEMBERS`] shapes, and [`PathBox::Nothing`] when nothing is drawn. A picture or other embedded object keeps the box round its corners.
 pub(crate) fn path_box(reader: &Reader<'_>, doc: &rdrawcraft_doc::Document, at: &ShapeRef, k: f64, budget: &mut Budget) -> PathBox {
-    use rdrawcraft_doc::ShapeType;
     use kurbo::Shape as _;
+    use rdrawcraft_doc::ShapeType;
     let mut stack = vec![at.clone()];
     let mut seen = 0usize;
     let mut rect: Option<kurbo::Rect> = None;

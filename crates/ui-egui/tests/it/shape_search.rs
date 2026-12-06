@@ -4,10 +4,10 @@
 //! stencil's matches under its name. The Quick Shapes of each stencil stand above a thin divider, the Quick Shapes stencil gathers them, a master is added or taken away with its
 //! right-click menu or by dragging it across the divider, and the AutoConnect flyout offers them.
 
-use rdrawcraft_ui_egui::edit::autoconnect::{ARROWS_DELAY, FLYOUT_DELAY};
-use rdrawcraft_ui_egui::theme::Tokens;
 use egui::epaint::{ClippedPrimitive, Primitive, Vertex};
 use egui::{Event, Key, Modifiers, MouseWheelSource, MouseWheelUnit, PointerButton, Pos2, Rect, Shape, TouchPhase, vec2};
+use rdrawcraft_ui_egui::edit::autoconnect::{ARROWS_DELAY, FLYOUT_DELAY};
+use rdrawcraft_ui_egui::theme::Tokens;
 use serde_json::{Value, json};
 
 use crate::editing::{drag_tile_to, edit_window, key, type_text};

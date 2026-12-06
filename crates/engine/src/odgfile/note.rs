@@ -524,7 +524,9 @@ mod tests {
             let shape = std::sync::Arc::make_mut(page.shapes.get_mut(0).unwrap());
             // A cell of its own that reads another shape, and one section with no row: the header of the section is the last step.
             let sheet = std::sync::Arc::make_mut(&mut shape.sheet);
-            sheet.cells.insert(rdrawcraft_doc::CellName::new("Cost"), Cell::with_formula("Sheet.99!Width", Some(rdrawcraft_doc::Value::from_text("1"))));
+            sheet
+                .cells
+                .insert(rdrawcraft_doc::CellName::new("Cost"), Cell::with_formula("Sheet.99!Width", Some(rdrawcraft_doc::Value::from_text("1"))));
             let mut empty = rdrawcraft_doc::Section::new("Other", None);
             empty.rows.clear();
             sheet.sections.clear();

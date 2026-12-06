@@ -323,7 +323,9 @@ fn a_rdrawcraft_open_and_save_cost_no_more_than_two_and_a_half_times_a_vsdx_open
         })
         .collect();
     let vsdx = rdrawcraft_testkit::package::VsdxBuilder::new()
-        .page(rdrawcraft_testkit::package::PageSpec::new(1, "P").sheet(r#"<Cell N="PageWidth" V="11"/><Cell N="PageHeight" V="8.5"/>"#).shapes(&shapes))
+        .page(
+            rdrawcraft_testkit::package::PageSpec::new(1, "P").sheet(r#"<Cell N="PageWidth" V="11"/><Cell N="PageHeight" V="8.5"/>"#).shapes(&shapes),
+        )
         .build();
     let dir = Dir::new();
     let (v, d) = (dir.write("a.vsdx", &vsdx), dir.path("a.rdrawcraft"));

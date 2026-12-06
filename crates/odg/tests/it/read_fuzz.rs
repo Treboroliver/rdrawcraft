@@ -4,8 +4,8 @@
 //! run is the cargo-fuzz target `odg_read` (`crates/odg/fuzz`). Random input finds crashes and not hangs: the shapes that cost the most
 //! are built by hand and counted in `read_hostile.rs`.
 
-use rdrawcraft_odg::{Limits, read_partial};
 use proptest::prelude::*;
+use rdrawcraft_odg::{Limits, read_partial};
 
 use crate::drawing::Drawing;
 

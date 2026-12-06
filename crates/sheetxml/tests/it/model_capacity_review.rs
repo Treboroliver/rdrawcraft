@@ -4,12 +4,12 @@
 use std::process::Command;
 use std::sync::Arc;
 
+use proptest::prelude::*;
 use rdrawcraft_doc::{Cell, CellName, Document, FormulaSlot, Page, Section, Shape, ShapeList, Sheet, Text, TextPart, Value};
 use rdrawcraft_sheetxml::model::{
     CodecError, MemBlobs, OPEN_MODEL_BYTES, OPEN_PART_BYTES, OPEN_POOL_BYTES, PartRole, decode, encode, encode_for_save, grown_bytes_until,
     held_bytes, held_bytes_until, open_limits, save_parts,
 };
-use proptest::prelude::*;
 
 const SCENARIO: &str = "SHEETXML_CAPACITY2_SCENARIO";
 

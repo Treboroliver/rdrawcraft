@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use rdrawcraft_doc::{RDRAWCRAFT_URN, Document, RawAttrs, RawElement, RawNode};
+use rdrawcraft_doc::{Document, RDRAWCRAFT_URN, RawAttrs, RawElement, RawNode};
 use rdrawcraft_engine::Session;
 use rdrawcraft_engine::template::{self, STENCILS_CHILD};
 use rdrawcraft_vsdx::{Kind, Variant, WriteOptions, write_with};

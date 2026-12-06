@@ -1237,8 +1237,12 @@ fn turned_stock_place(i: usize) -> (f64, f64, f64) {
 /// of instances by a builder, linear in `n` (a second or two for 10,000). [`turned_stock_page_one_at_a_time`] is the slow way, which a test holds this to.
 pub fn turned_stock_page(n: usize) -> Document {
     // The stock shapes: the masters of the seven stencils of the first batches (a page of the second batch's figures holds many more rows each).
-    let masters: Vec<_> =
-        rdrawcraft_engine::stencil::stencils().iter().filter(|st| st.default_open).flat_map(|st| st.masters()).filter(|m| !m.is_connector()).collect();
+    let masters: Vec<_> = rdrawcraft_engine::stencil::stencils()
+        .iter()
+        .filter(|st| st.default_open)
+        .flat_map(|st| st.masters())
+        .filter(|m| !m.is_connector())
+        .collect();
     let mut doc = page_of(&[]);
     let held: Vec<u32> = masters.iter().map(|m| drop_shape(&mut doc, 1, m, 0.0, 0.0).unwrap().master).collect();
     let mut page = PageBuilder::new().cell("PageWidth", "20").cell("PageHeight", "20");
@@ -1259,8 +1263,12 @@ pub fn turned_stock_page(n: usize) -> Document {
 /// [`turned_stock_page`] as the commands make it: each shape dropped and then turned in the document, quadratic in `n`. Small pages only.
 fn turned_stock_page_one_at_a_time(n: usize) -> Document {
     // The stock shapes: the masters of the seven stencils of the first batches (a page of the second batch's figures holds many more rows each).
-    let masters: Vec<_> =
-        rdrawcraft_engine::stencil::stencils().iter().filter(|st| st.default_open).flat_map(|st| st.masters()).filter(|m| !m.is_connector()).collect();
+    let masters: Vec<_> = rdrawcraft_engine::stencil::stencils()
+        .iter()
+        .filter(|st| st.default_open)
+        .flat_map(|st| st.masters())
+        .filter(|m| !m.is_connector())
+        .collect();
     let mut doc = page_of(&[]);
     for i in 0..n {
         let (x, y, angle) = turned_stock_place(i);
@@ -1302,7 +1310,10 @@ fn a_page_of_five_thousand_stock_shapes_turned_is_paid_for_in_full_with_room_to_
     assert_eq!((index.bounds_by_paths, index.bounds_by_corners), (5_000, 0), "{c:?}");
     assert!((39_000..=47_000).contains(&c.points) && (54_000..=67_000).contains(&c.elements), "{c:?}");
     assert_eq!((c.bytes, c.curve_work, c.left_out), (0, 0, 0), "{c:?}");
-    assert!(c.points * 3 / 2 <= rdrawcraft_engine::snap::PAGE_BUILD_POINTS && c.elements * 2 <= rdrawcraft_engine::snap::PAGE_BUILD_ELEMENTS, "{c:?}");
+    assert!(
+        c.points * 3 / 2 <= rdrawcraft_engine::snap::PAGE_BUILD_POINTS && c.elements * 2 <= rdrawcraft_engine::snap::PAGE_BUILD_ELEMENTS,
+        "{c:?}"
+    );
 }
 
 #[test]

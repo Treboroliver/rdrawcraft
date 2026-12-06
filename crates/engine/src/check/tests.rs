@@ -1798,7 +1798,14 @@ fn the_comparison_of_comments_is_charged_in_steps_and_stops_when_they_are_gone()
     let ada = many.comments.author_for("Ada", "AL").unwrap();
     for k in 0..10_000 {
         many.comments
-            .add(rdrawcraft_doc::NewComment { parent: None, page: 1, shape: Some(1 + k % 6), author: ada, text: Arc::from("x"), date: Arc::from("d") })
+            .add(rdrawcraft_doc::NewComment {
+                parent: None,
+                page: 1,
+                shape: Some(1 + k % 6),
+                author: ada,
+                text: Arc::from("x"),
+                date: Arc::from("d"),
+            })
             .unwrap();
     }
     let same = many.clone();

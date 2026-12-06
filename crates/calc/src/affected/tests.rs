@@ -17,13 +17,13 @@ use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
+use proptest::prelude::*;
 use rdrawcraft_doc::{
     CellAddr, CellEdit, Connect, Connects, Document, Lookup, Owner, Row, RowKey, SectionKey, Shape, ShapeList, ShapeRef, SheetRef, Value as DocValue,
     WriteOrigin,
 };
 use rdrawcraft_formula::parse;
 use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
-use proptest::prelude::*;
 
 use super::{Affected, Reader, oracle};
 use crate::changes::{Changes, changes_between, changes_between_with, each_cell};

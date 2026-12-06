@@ -138,7 +138,8 @@ pub(crate) fn part(bytes: &[u8], name: &str) -> Option<String> {
 /// A drawing read and written from the model alone (`write_with(doc, None, ..)`), the content as it was read: the written bytes and the notes.
 pub(crate) fn visit(bytes: &[u8]) -> rdrawcraft_odg::Written {
     let (doc, _) = rdrawcraft_odg::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap();
-    rdrawcraft_odg::write_with(&doc, None, &rdrawcraft_odg::WriteOptions { content_unchanged: true, ..rdrawcraft_odg::WriteOptions::default() }).unwrap()
+    rdrawcraft_odg::write_with(&doc, None, &rdrawcraft_odg::WriteOptions { content_unchanged: true, ..rdrawcraft_odg::WriteOptions::default() })
+        .unwrap()
 }
 
 /// The foreign namespaces whose markup is taken out before a part is held to the schema (a document must be valid once foreign markup is taken out): RDrawCraft's, and

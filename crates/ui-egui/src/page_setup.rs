@@ -17,12 +17,12 @@
 //! the Page Size tab swaps the two typed sizes; Insert in the page tab's menu makes the page first and opens the dialog on it (the reference app opens the dialog
 //! first, which needs a page that does not exist yet).
 
+use egui::{Context, Id, Key, Modifiers, RichText, Ui};
 use rdrawcraft_engine::draw::paper::{Orientation, PAPERS, SCALES, SIZES};
 use rdrawcraft_engine::draw::{PageSetup, length_unit, read_setup};
 use rdrawcraft_engine::{EngineError, Result, shown};
 use rdrawcraft_render::print::PrintSetup;
 use rdrawcraft_units::Unit;
-use egui::{Context, Id, Key, Modifiers, RichText, Ui};
 use serde_json::{Value, json};
 
 use crate::app::RdrawcraftApp;

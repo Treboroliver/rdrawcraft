@@ -12,6 +12,7 @@
 use std::sync::Arc;
 
 use crate::package::{MasterSpec, PageSpec, Pkg, VsdxBuilder};
+use proptest::prelude::*;
 use rdrawcraft_doc::{
     Cell, CellExtra, ColorEntry, Connect, Connects, ContentTypeRow, CustomProp, DefFamily, Definition, DocProps, Document, Ext, FaceName,
     ForeignData, Format, FormulaSlot, Held, HeldGroup, HeldStyleValue, Kept, KeptStyle, Links, MAX_SHAPE_DEPTH, Master, Media, OdfDoc, OdfListLevel,
@@ -19,7 +20,6 @@ use rdrawcraft_doc::{
     RawElement, RawNode, Rel, Row, Rows, Section, SectionName, Shape, ShapeList, ShapeType, Sheet, Stamp, Style, Text, TextGroup, TextPart, Theme,
     Value, VsdxHeld, VsdxRest,
 };
-use proptest::prelude::*;
 
 /// How big a model the strategy makes.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

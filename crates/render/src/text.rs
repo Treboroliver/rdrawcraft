@@ -20,12 +20,12 @@ use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::Arc;
 
+use kurbo::{Affine, BezPath, Rect, Shape as _};
 use rdrawcraft_color::Rgba;
 use rdrawcraft_doc::lang;
 use rdrawcraft_doc::{CellAddr, RowKey, SectionKey, SheetRef, Text, TextPart};
 use rdrawcraft_fonts::Face;
 use rdrawcraft_text::{BlockFormat, CharFormat, GlyphRun, Laid, Note, ParaFormat, Run, TabStop, lay_out};
-use kurbo::{Affine, BezPath, Rect, Shape as _};
 
 use crate::face::{face_name, row_cell, run_font};
 use crate::frame::{Flips, Frame};

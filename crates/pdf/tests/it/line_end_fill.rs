@@ -9,15 +9,18 @@ use crate::support::*;
 /// size class 6 (the unit `S` is 0.27 inch).
 fn connector(number: i64) -> ShapeBuilder {
     let line = geometry_of(shape_at(1, 0.5, 2.0, 3.0, 0.0), vec![("MoveTo", vec![("X", 0.0), ("Y", 0.0)]), ("LineTo", vec![("X", 3.0), ("Y", 0.0)])]);
-    line.set(rdrawcraft_doc::CellAddr::in_section("Geometry", Some(0), "NoFill"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("1")))
-        .cell("FillPattern", "1")
-        .cell("FillForegnd", "#FF0000")
-        .cell("LineWeight", "0.02")
-        .cell("LinePattern", "1")
-        .cell("LineCap", "1")
-        .cell("LineColor", "#000000")
-        .cell("EndArrow", &number.to_string())
-        .cell("EndArrowSize", "6")
+    line.set(
+        rdrawcraft_doc::CellAddr::in_section("Geometry", Some(0), "NoFill"),
+        rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("1")),
+    )
+    .cell("FillPattern", "1")
+    .cell("FillForegnd", "#FF0000")
+    .cell("LineWeight", "0.02")
+    .cell("LinePattern", "1")
+    .cell("LineCap", "1")
+    .cell("LineColor", "#000000")
+    .cell("EndArrow", &number.to_string())
+    .cell("EndArrowSize", "6")
 }
 
 #[test]

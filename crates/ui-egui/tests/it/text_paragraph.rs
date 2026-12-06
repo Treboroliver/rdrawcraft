@@ -1,10 +1,10 @@
 //! Bullets, Decrease and Increase Indent, Change Case and the text direction buttons from the window: each is one `text.format` of the
 //! selection, or of the characters selected in the text box that is open, and each shows the state of what it acts on.
 
+use egui::{Key, Modifiers};
 use rdrawcraft_engine::formatting::{Case, Direction, ShapeLook, look_of};
 use rdrawcraft_ui_egui::format::{Mix, Pressed};
 use rdrawcraft_ui_egui::ribbon::spec::Press;
-use egui::{Key, Modifiers};
 use serde_json::json;
 
 use crate::editing::{click_at, edit_window, key, three_shapes};
