@@ -8,8 +8,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Value};
-use diacraft_odg::SaveNote;
+use rdrawcraft_doc::{Cell, CellName, Value};
+use rdrawcraft_odg::SaveNote;
 
 use crate::docfile::rebuild;
 use crate::drawing::Drawing;

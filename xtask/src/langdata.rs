@@ -1,4 +1,4 @@
-//! `cargo xtask langdata`: the tables of `diacraft_doc::lang`, generated from two public sources and committed with this generator.
+//! `cargo xtask langdata`: the tables of `rdrawcraft_doc::lang`, generated from two public sources and committed with this generator.
 //!
 //! Two sources, both data under the Unicode License V3 (SPDX `Unicode-3.0`), at pinned releases ([`PINS`]):
 //!
@@ -7,7 +7,7 @@
 //!   (`uprv_convertToPosix` and `uprv_convertToLCID`), and writes `lcid.rs`.
 //! * **Unicode CLDR's JSON** (`cldr-localenames-full`, `cldr-misc-full`, `cldr-core`) gives the English names of languages, scripts and regions (`names.rs`), each
 //!   language's quotation marks (`quotes.rs`) and its likely script (`scripts.rs`). The release is the one craft-i18n's data was generated from
-//!   (`crates/i18n/data/source.txt` of the craft-libs revision DiaCraft pins; `--i18n-source` checks it), so that the two never disagree.
+//!   (`crates/i18n/data/source.txt` of the craft-libs revision RDrawCraft pins; `--i18n-source` checks it), so that the two never disagree.
 //!
 //! The generator fetches nothing: `--cldr` and `--icu` name folders the person made (docs/development.md), and each is checked before it is read: the CLDR version and
 //! licence from `cldr-core/package.json`, the ICU licence from its `LICENSE`, and `locmap.cpp` by its SHA-256. The output is deterministic (sorted maps, no hash order,
@@ -112,7 +112,7 @@ fn parse_args(args: &[&str]) -> Result<Options, String> {
     Ok(Options { cldr, icu, i18n_source, check })
 }
 
-/// `cargo xtask langdata`: writes the four tables of `diacraft_doc::lang` under `root`, or with `--check` says whether they are what the sources give.
+/// `cargo xtask langdata`: writes the four tables of `rdrawcraft_doc::lang` under `root`, or with `--check` says whether they are what the sources give.
 pub fn run(root: &Path, args: &[&str]) -> Result<(), String> {
     run_with(root, args, &PINS)
 }

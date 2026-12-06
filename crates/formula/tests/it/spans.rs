@@ -3,7 +3,7 @@
 //!
 //! A span is held to the one rule that makes it safe to rewrite by: the text it covers, read alone, is the reference the parser made of it.
 
-use diacraft_formula::{CellRef, Expr, Index, Qualifier, parse, reference_spans};
+use rdrawcraft_formula::{CellRef, Expr, Index, Qualifier, parse, reference_spans};
 
 use crate::ok;
 
@@ -133,7 +133,7 @@ fn a_formula_of_thousands_of_references_is_read_once() {
 }
 
 mod props {
-    use diacraft_formula::{Expr, parse, reference_spans};
+    use rdrawcraft_formula::{Expr, parse, reference_spans};
     use proptest::prelude::*;
 
     /// A text of the pieces a reference is made of and the bytes that break one: names, dots, brackets, bangs, quotes, brackets of calls, digits, blanks, operators and

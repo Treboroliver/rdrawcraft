@@ -9,7 +9,7 @@ mod catalogue;
 mod cell;
 mod comments;
 mod crafted;
-mod diacraft_data;
+mod rdrawcraft_data;
 mod display;
 mod document;
 mod hostile;

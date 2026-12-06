@@ -1,12 +1,12 @@
-//! In the `.odg` content check (second round): **DiaCraft's own carrier counts as nothing when it is extra** (the entries under `DiaCraft/`,
-//! their manifest rows, and the attributes and elements of DiaCraft's namespace, in the written file), **automatic styles are matched by distinct content** (copies of one style count as
+//! In the `.odg` content check (second round): **RDrawCraft's own carrier counts as nothing when it is extra** (the entries under `RDrawCraft/`,
+//! their manifest rows, and the attributes and elements of RDrawCraft's namespace, in the written file), **automatic styles are matched by distinct content** (copies of one style count as
 //! one, a shape follows the content it resolves to), and **a reference from one automatic style to another is resolved**, bounded, a circle or a chain too deep compared as written. The
 //! reference table follows the ODF 1.4 schema as checked it (the notes page and the handout master ask a drawing-page style; the references of a hyperlink, a
 //! conditional paragraph, a section, a ruby, a list level, a data style and a list of class names). The check is **oriented** for the carrier: the first file is the one the drawing came
 //! from, and what it holds must be in the second. Every package is written here by hand from the ODF standard.
 
-use diacraft_container::canon::{ContentDiff, Found};
-use diacraft_odg::{Limits, compare_content};
+use rdrawcraft_container::canon::{ContentDiff, Found};
+use rdrawcraft_odg::{Limits, compare_content};
 
 use crate::build::{DRAWING, manifest, write};
 use crate::canon::{at, diff, differs, graphic, only, paragraph, same, shape_with};
@@ -26,7 +26,7 @@ fn nothing(source: &[u8], written: &[u8]) {
 
 // ------------------------------------------------------------------------------------------------------------------------ the carrier's entries
 
-/// `d` with the entries `extra` (name, bytes, media type) and their rows, and the row of the folder `DiaCraft/` typed `folder` when there is one.
+/// `d` with the entries `extra` (name, bytes, media type) and their rows, and the row of the folder `RDrawCraft/` typed `folder` when there is one.
 fn carrying(d: &Drawing, extra: &[(&str, &[u8], &str)], folder: Option<&str>) -> Vec<u8> {
     let mut files = d.files();
     let mut rows = rows_of(d);
@@ -35,7 +35,7 @@ fn carrying(d: &Drawing, extra: &[(&str, &[u8], &str)], folder: Option<&str>) ->
         rows.push(row(name, media));
     }
     if let Some(media) = folder {
-        rows.push(row("DiaCraft/", media));
+        rows.push(row("RDrawCraft/", media));
     }
     let rows = pairs(&rows);
     let mut entries = files;
@@ -45,20 +45,20 @@ fn carrying(d: &Drawing, extra: &[(&str, &[u8], &str)], folder: Option<&str>) ->
 
 const DOCUMENT: (&str, &[u8], &str) =
     ("DiaCraft/document.xml", b"<document xmlns=\"urn:d\" version=\"2\"/>", "application/vnd.diacraft.document+xml");
-const BLOB: (&str, &[u8], &str) = ("DiaCraft/blob0.bin", b"abc", "application/octet-stream");
+const BLOB: (&str, &[u8], &str) = ("RDrawCraft/blob0.bin", b"abc", "application/octet-stream");
 
 #[test]
 fn a_carrier_the_written_file_adds_is_no_difference() {
     let d = with_picture();
     let plain = listing(&d, &rows_of(&d));
-    // The entries, the folder's row (typed as DiaCraft types it or as anything), and the rows of the entries: nothing.
+    // The entries, the folder's row (typed as RDrawCraft types it or as anything), and the rows of the entries: nothing.
     nothing(&plain, &carrying(&d, &[DOCUMENT, BLOB], Some("application/vnd.diacraft.parts")));
     nothing(&plain, &carrying(&d, &[DOCUMENT], Some("application/x-other")));
     nothing(&plain, &carrying(&d, &[BLOB], None));
     // Another case, as the reader reads the folder's name.
-    nothing(&plain, &carrying(&d, &[("diacraft/y.bin", b"x", "application/octet-stream"), ("DIACRAFT/z.xml", b"<a/>", "text/xml")], None));
-    // The carrier is DiaCraft's and no other entry is: a folder of another name that is extra is a difference.
-    let other = check(&plain, &carrying(&d, &[("DiaCraft2/y.bin", b"x", "application/octet-stream")], None));
+    nothing(&plain, &carrying(&d, &[("rdrawcraft/y.bin", b"x", "application/octet-stream"), ("RDRAWCRAFT/z.xml", b"<a/>", "text/xml")], None));
+    // The carrier is RDrawCraft's and no other entry is: a folder of another name that is extra is a difference.
+    let other = check(&plain, &carrying(&d, &[("RDrawCraft2/y.bin", b"x", "application/octet-stream")], None));
     only(&other, Found::ExtraPart);
 }
 
@@ -70,7 +70,7 @@ fn what_the_source_held_of_the_carrier_is_compared_as_written() {
     // The source's entries must be in the written file.
     let lost = check(&both, &plain);
     assert!(lost.shown.iter().any(|x| x.found == Found::MissingPart && x.part == "DiaCraft/document.xml"), "{:?}", lost.shown);
-    assert!(lost.shown.iter().any(|x| x.found == Found::MissingPart && x.part == "DiaCraft/blob0.bin"), "{:?}", lost.shown);
+    assert!(lost.shown.iter().any(|x| x.found == Found::MissingPart && x.part == "RDrawCraft/blob0.bin"), "{:?}", lost.shown);
     // One of two lost, and one changed.
     let one = carrying(&d, &[DOCUMENT], Some("application/vnd.diacraft.parts"));
     assert!(!check(&both, &one).same());
@@ -82,7 +82,7 @@ fn what_the_source_held_of_the_carrier_is_compared_as_written() {
         Some("application/vnd.diacraft.parts"),
     );
     assert!(!check(&both, &changed).same(), "an entry the source held, written otherwise");
-    let bytes = carrying(&d, &[DOCUMENT, ("DiaCraft/blob0.bin", b"abd", BLOB.2)], Some("application/vnd.diacraft.parts"));
+    let bytes = carrying(&d, &[DOCUMENT, ("RDrawCraft/blob0.bin", b"abd", BLOB.2)], Some("application/vnd.diacraft.parts"));
     assert!(!check(&both, &bytes).same());
 }
 
@@ -192,7 +192,7 @@ fn copies_of_one_style_are_one_style_and_a_shape_follows_the_content() {
 
 #[test]
 fn the_copies_the_writer_marks_are_the_style_it_copied() {
-    // The second page's shape names a copy that carries DiaCraft's attributes, which the source's one style lacks.
+    // The second page's shape names a copy that carries RDrawCraft's attributes, which the source's one style lacks.
     let source = pages(&graphic("gr1", "#ff0000"), &["gr1", "gr1"]);
     let written = pages(&format!("{}{}", graphic("gr1", "#ff0000"), marked("gr3", "#ff0000", "2")), &["gr1", "gr3"]);
     nothing(&source, &written);

@@ -1,27 +1,27 @@
 [package]
-name = "diacraft-render"
+name = "rdrawcraft-render"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "DiaCraft renderer: a page of a document to premultiplied RGBA pixels (vello_cpu backend), with a budget per frame and a report of what was left out"
+description = "RDrawCraft renderer: a page of a document to premultiplied RGBA pixels (vello_cpu backend), with a budget per frame and a report of what was left out"
 publish = false
 
 [lints]
 workspace = true
 
 [dependencies]
-diacraft-calc = { workspace = true }
-diacraft-color = { workspace = true }
-# The count of the threads of a frame and how many the address space has room for (`diacraft_container::par`, `spare`): the ones a save and an open take.
-diacraft-container = { workspace = true }
-diacraft-doc = { workspace = true }
-diacraft-fonts = { workspace = true }
+rdrawcraft-calc = { workspace = true }
+rdrawcraft-color = { workspace = true }
+# The count of the threads of a frame and how many the address space has room for (`rdrawcraft_container::par`, `spare`): the ones a save and an open take.
+rdrawcraft-container = { workspace = true }
+rdrawcraft-doc = { workspace = true }
+rdrawcraft-fonts = { workspace = true }
 # The `USE` of a custom line end is read from the parsed formula (`custom_end.rs`).
-diacraft-formula = { workspace = true }
-diacraft-geom = { workspace = true }
-diacraft-metafile = { workspace = true }
-diacraft-text = { workspace = true }
+rdrawcraft-formula = { workspace = true }
+rdrawcraft-geom = { workspace = true }
+rdrawcraft-metafile = { workspace = true }
+rdrawcraft-text = { workspace = true }
 kurbo = { workspace = true }
 png = { workspace = true }
 vello_cpu = { workspace = true }
@@ -30,5 +30,5 @@ zune-core = { workspace = true }
 zune-jpeg = { workspace = true }
 
 [dev-dependencies]
-diacraft-fonts = { workspace = true, features = ["test-support"] }
-diacraft-testkit = { workspace = true }
+rdrawcraft-fonts = { workspace = true, features = ["test-support"] }
+rdrawcraft-testkit = { workspace = true }

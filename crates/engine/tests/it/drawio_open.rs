@@ -1,4 +1,4 @@
-//! The engine opens draw.io files (`crates/engine/src/drawiofile/`, the design's section 5). Every file here is built in code by `diacraft_testkit::mxfile` (the forward steps and
+//! The engine opens draw.io files (`crates/engine/src/drawiofile/`, the design's section 5). Every file here is built in code by `rdrawcraft_testkit::mxfile` (the forward steps and
 //! the pages around them), written to a scratch folder and opened through `file.open`, as the window, the command line and MCP open one.
 //!
 //! * **The open**: the sniff order, an import as a new drawing (no file, clean, named after the stem, nothing to undo, Save refused in today's words, Save As writing three formats), a refusal
@@ -11,14 +11,14 @@
 
 use std::sync::Arc;
 
-use diacraft_calc::{Budget, EvalOptions, commit, recalc_all_with};
-use diacraft_doc::{Cell, CellAddr, Document, Owner, Resolver, RowKey, Section, Shape, Sheet, SheetRef, TextPart, root_text};
-use diacraft_engine::check::{self, Outcome};
-use diacraft_engine::draw::Pose;
-use diacraft_engine::import::{Imported, words};
-use diacraft_engine::{EngineError, OpenProblem, Session};
-use diacraft_mxfile::error::class;
-use diacraft_testkit::mxfile::{bare_model, compressed_page, mxfile, plain_page};
+use rdrawcraft_calc::{Budget, EvalOptions, commit, recalc_all_with};
+use rdrawcraft_doc::{Cell, CellAddr, Document, Owner, Resolver, RowKey, Section, Shape, Sheet, SheetRef, TextPart, root_text};
+use rdrawcraft_engine::check::{self, Outcome};
+use rdrawcraft_engine::draw::Pose;
+use rdrawcraft_engine::import::{Imported, words};
+use rdrawcraft_engine::{EngineError, OpenProblem, Session};
+use rdrawcraft_mxfile::error::class;
+use rdrawcraft_testkit::mxfile::{bare_model, compressed_page, mxfile, plain_page};
 use serde_json::{Value, json};
 
 use crate::native_common::Dir;
@@ -142,13 +142,13 @@ fn number(shape: &Shape, cell: &str) -> f64 {
         .cells
         .get(cell)
         .and_then(|c| c.value.as_ref())
-        .and_then(diacraft_doc::Value::number)
+        .and_then(rdrawcraft_doc::Value::number)
         .unwrap_or_else(|| panic!("shape {} holds no number in {cell}", shape.id))
 }
 
 /// The number a cell holds, if it holds one.
 fn number_if(shape: &Shape, cell: &str) -> Option<f64> {
-    shape.sheet.cells.get(cell).and_then(|c| c.value.as_ref()).and_then(diacraft_doc::Value::number)
+    shape.sheet.cells.get(cell).and_then(|c| c.value.as_ref()).and_then(rdrawcraft_doc::Value::number)
 }
 
 /// The formula of a cell, if it has one.
@@ -167,8 +167,8 @@ fn pose_of(shape: &Shape) -> Pose {
         pin: (number(shape, "PinX"), number(shape, "PinY")),
         loc: (number(shape, "LocPinX"), number(shape, "LocPinY")),
         angle: number(shape, "Angle"),
-        flip_x: shape.sheet.cells.get("FlipX").and_then(|c| c.value.as_ref()).and_then(diacraft_doc::Value::number).is_some_and(|v| v != 0.0),
-        flip_y: shape.sheet.cells.get("FlipY").and_then(|c| c.value.as_ref()).and_then(diacraft_doc::Value::number).is_some_and(|v| v != 0.0),
+        flip_x: shape.sheet.cells.get("FlipX").and_then(|c| c.value.as_ref()).and_then(rdrawcraft_doc::Value::number).is_some_and(|v| v != 0.0),
+        flip_y: shape.sheet.cells.get("FlipY").and_then(|c| c.value.as_ref()).and_then(rdrawcraft_doc::Value::number).is_some_and(|v| v != 0.0),
     }
 }
 
@@ -181,7 +181,7 @@ fn route_of(shape: &Shape) -> Vec<(f64, f64)> {
         .iter()
         .filter(|row| matches!(row.row_type.as_deref(), Some("MoveTo" | "LineTo")))
         .map(|row| {
-            let cell = |name: &str| row.cells.get(name).and_then(|c| c.value.as_ref()).and_then(diacraft_doc::Value::number).unwrap_or(f64::NAN);
+            let cell = |name: &str| row.cells.get(name).and_then(|c| c.value.as_ref()).and_then(rdrawcraft_doc::Value::number).unwrap_or(f64::NAN);
             pose.up((cell("X"), cell("Y")))
         })
         .collect()
@@ -194,7 +194,7 @@ fn rows_of(shape: &Shape) -> Vec<(String, f64, f64)> {
         .rows
         .iter()
         .map(|row| {
-            let cell = |name: &str| row.cells.get(name).and_then(|c| c.value.as_ref()).and_then(diacraft_doc::Value::number).unwrap_or(f64::NAN);
+            let cell = |name: &str| row.cells.get(name).and_then(|c| c.value.as_ref()).and_then(rdrawcraft_doc::Value::number).unwrap_or(f64::NAN);
             (row.row_type.as_deref().unwrap_or("").to_owned(), cell("X"), cell("Y"))
         })
         .collect()
@@ -225,7 +225,7 @@ fn assert_the_evaluators_but_for(doc: &Document, kept: &[&str], what: &str) {
 }
 
 /// The classes the check says an import read back from an `.odg` differs in: `TextFormatting`, one for each connector that has a text (the margins and the vertical alignment of its text
-/// block, which the model writer writes for a shape and not for a connector, and a connector DiaCraft makes has none of them). **Its formulas** (the pins of labels tied to routes) **and a
+/// block, which the model writer writes for a shape and not for a connector, and a connector RDrawCraft makes has none of them). **Its formulas** (the pins of labels tied to routes) **and a
 /// connector's No Fill are kept.** Nothing else may differ.
 fn assert_the_odg_differs_only_where_it_must(classes: &[String], texts: u64, what: &str) {
     assert_eq!(classes, [format!("TextFormatting {texts}")], "{what}: the `.odg` reads back with what its writer cannot say, and nothing else");
@@ -284,13 +284,13 @@ fn error_of(result: Result<Value, EngineError>) -> (OpenProblem, String) {
 #[test]
 fn another_format_is_never_read_as_a_drawing_and_a_png_and_a_library_are_refused_in_words() {
     let dir = Dir::new();
-    // An OpenDocument drawing, a VSDX package and a `.diacraft` file open as what they are: no `imported` field, and a variant of their own.
+    // An OpenDocument drawing, a VSDX package and a `.rdrawcraft` file open as what they are: no `imported` field, and a variant of their own.
     let odg = crate::odg_build::Drawing::new().page(&crate::odg_build::rect("A", (2.0, 3.0, 4.0, 2.0), "hello")).bytes();
     let mut native = crate::blank_session();
-    let made = dir.path("made.diacraft");
+    let made = dir.path("made.rdrawcraft");
     run(&mut native, "file.save_as", json!({ "path": made }));
     let files =
-        [("a.odg", odg, "odg"), ("a.vsdx", crate::native_common::vsdx_drawing(), "vsdx"), ("a.diacraft", dir.read("made.diacraft"), "diacraft")];
+        [("a.odg", odg, "odg"), ("a.vsdx", crate::native_common::vsdx_drawing(), "vsdx"), ("a.rdrawcraft", dir.read("made.rdrawcraft"), "rdrawcraft")];
     for (name, bytes, variant) in files {
         let mut s = Session::new();
         let result = open_as(&mut s, &dir, name, &bytes);
@@ -323,15 +323,15 @@ fn an_import_is_a_new_drawing() {
         assert_eq!(result["file"]["variant"], "drawio");
         assert_eq!(result["file"]["form"], "plain");
         assert_eq!(result["file"]["new_from_import"], true);
-        assert_eq!(result["file"]["diacraft"], json!({ "state": "absent" }));
+        assert_eq!(result["file"]["rdrawcraft"], json!({ "state": "absent" }));
         assert_eq!(result["file"]["skipped_count"], 0);
-        // Save is refused as it is for any drawing with no file, in today's words; Save As writes a `.diacraft` file.
+        // Save is refused as it is for any drawing with no file, in today's words; Save As writes a `.rdrawcraft` file.
         match s.execute("file.save", &json!({})) {
             Err(EngineError::Failed { msg, .. }) => assert_eq!(msg, "this drawing has no file yet: use file.save_as to give it one"),
             other => panic!("{other:?}"),
         }
-        let saved = run(&mut s, "file.save_as", json!({ "path": dir.path("out.diacraft") }));
-        assert_eq!(saved["variant"], "diacraft");
+        let saved = run(&mut s, "file.save_as", json!({ "path": dir.path("out.rdrawcraft") }));
+        assert_eq!(saved["variant"], "rdrawcraft");
         assert_eq!(check_session(&s), Ok(()));
     }
 }
@@ -369,7 +369,7 @@ fn a_refusal_of_each_class_leaves_the_open_drawing_as_it_was_and_says_the_class(
     let pages = (0..1_001).map(|_| "<diagram/>").collect::<String>();
     let ratio = format!(
         "<mxfile><diagram id=\"d\">{}</diagram></mxfile>",
-        diacraft_testkit::mxfile::base64(&diacraft_testkit::mxfile::bomb(b'a', 100 << 20))
+        rdrawcraft_testkit::mxfile::base64(&rdrawcraft_testkit::mxfile::bomb(b'a', 100 << 20))
     );
     let cases: Vec<(&str, Vec<u8>, &str, OpenProblem)> = vec![
         (
@@ -406,7 +406,7 @@ fn a_refusal_of_each_class_leaves_the_open_drawing_as_it_was_and_says_the_class(
 #[test]
 fn every_cached_value_is_the_evaluators_with_no_cell_left_out() {
     // What the reader alone gives is not the evaluator's: the text widths it cannot measure are 0, and its provisional routes are not the engine's. The finish is what puts that right.
-    let read = diacraft_mxfile::read(&file_of(&rich_cells()), &diacraft_mxfile::Limits::default()).unwrap();
+    let read = rdrawcraft_mxfile::read(&file_of(&rich_cells()), &rdrawcraft_mxfile::Limits::default()).unwrap();
     // The oracle compares the cells that are not measured text: the tied labels on a bent route (the default rounding walks it shorter than its polyline). A recalculation writes those and the
     // text widths, which the oracle leaves out, and has no cell to write after the open.
     let (differed, _) = oracle(&read.doc);
@@ -536,7 +536,7 @@ fn a_text_wider_than_its_box_has_the_width_the_evaluator_measures_and_a_narrow_o
                     t.parts
                         .iter()
                         .map(|p| match p {
-                            diacraft_doc::TextPart::Chars(c) => c.to_string(),
+                            rdrawcraft_doc::TextPart::Chars(c) => c.to_string(),
                             _ => String::new(),
                         })
                         .collect::<String>()
@@ -562,7 +562,7 @@ fn fields_of(doc: &Document, wanted: &str) -> Vec<(String, String, String)> {
         .find(|s| {
             s.text.as_ref().is_some_and(|t| {
                 t.parts.iter().any(|p| match p {
-                    diacraft_doc::TextPart::Chars(c) | diacraft_doc::TextPart::Fld { text: c, .. } => c.contains(wanted),
+                    rdrawcraft_doc::TextPart::Chars(c) | rdrawcraft_doc::TextPart::Fld { text: c, .. } => c.contains(wanted),
                     _ => false,
                 })
             })
@@ -572,7 +572,7 @@ fn fields_of(doc: &Document, wanted: &str) -> Vec<(String, String, String)> {
         .text
         .iter()
         .flat_map(|t| t.parts.iter())
-        .filter_map(|p| if let diacraft_doc::TextPart::Fld { ix, text } = p { Some((*ix, text.to_string())) } else { None })
+        .filter_map(|p| if let rdrawcraft_doc::TextPart::Fld { ix, text } = p { Some((*ix, text.to_string())) } else { None })
         .collect();
     let section = shape.sheet.sections.iter().find(|s| s.name.as_str() == "Field").expect("a Field section");
     section
@@ -617,11 +617,11 @@ fn the_file_name_field_is_empty_until_the_drawing_is_saved_and_shows_the_name_af
     let count = fields.iter().find(|(f, _, _)| f.starts_with("PAGECOUNT")).expect("the page count field");
     assert_eq!((count.1.as_str(), count.2.as_str()), ("2", "2"), "{count:?}");
     assert_nothing_left_out(doc, "before the save");
-    run(&mut s, "file.save_as", json!({ "path": dir.path("named.diacraft") }));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("named.rdrawcraft") }));
     run(&mut s, "text.update_fields", json!({}));
     let fields = fields_of(s.document().unwrap(), "Ann");
     let name = fields.iter().find(|(f, _, _)| f.starts_with("FILENAME")).expect("the file name field");
-    assert_eq!(name.2, "named.diacraft", "the refresh shows the file the drawing has now: {name:?}");
+    assert_eq!(name.2, "named.rdrawcraft", "the refresh shows the file the drawing has now: {name:?}");
     // The drawing has a file now, which a recalculation with none in hand does not know: it writes the one cell, the field that reads the file's name, back to nothing.
     assert_the_evaluators(s.document().unwrap(), "after the save");
     assert_eq!(recalculation_writes(s.document().unwrap()), (1, 0, 0), "the cell that reads the file's name, and no other");
@@ -648,7 +648,7 @@ fn a_shape_with_more_than_512_properties_is_held_whole_and_the_shape_data_window
 fn an_import_with_text_and_data_saved_in_three_formats_reads_back_the_same() {
     let (mut s, dir, _) = imported("text.drawio", &two_pages(&text_cells(), &text_page_two()));
     let model = s.document().unwrap().clone();
-    for (file, variant) in [("out.diacraft", "diacraft"), ("out.odg", "odg"), ("out.vsdx", "vsdx")] {
+    for (file, variant) in [("out.rdrawcraft", "rdrawcraft"), ("out.odg", "odg"), ("out.vsdx", "vsdx")] {
         let saved = run(&mut s, "file.save_as", json!({ "path": dir.path(file) }));
         assert_eq!(saved["variant"], variant, "{file}");
         let written = written_by_the_save(&s, &model, file);
@@ -697,7 +697,7 @@ fn paragraphs_of(doc: &Document) -> Vec<Paragraphs> {
                         .cells
                         .iter()
                         .map(|(name, c)| {
-                            let value = c.value.as_ref().map(diacraft_doc::Value::text);
+                            let value = c.value.as_ref().map(rdrawcraft_doc::Value::text);
                             format!("{} {value:?} {:?} {:?}", name.as_str(), c.formula.text(), c.unit.as_deref())
                         })
                         .collect();
@@ -718,9 +718,9 @@ fn paragraphs_of(doc: &Document) -> Vec<Paragraphs> {
 }
 
 /// S-R40 and V78 on the open drawing: cells left to right, right to left and left to right, aligned alike, then a right-to-left cell whose middle paragraph is aligned otherwise, and a
-/// right-to-left connector. Each keeps its own paragraph rows through a full recalculation, a save as `.diacraft` and a reopen.
+/// right-to-left connector. Each keeps its own paragraph rows through a full recalculation, a save as `.rdrawcraft` and a reopen.
 #[test]
-fn paragraphs_of_both_directions_keep_their_cells_through_a_recalculation_and_a_diacraft_round_trip() {
+fn paragraphs_of_both_directions_keep_their_cells_through_a_recalculation_and_a_rdrawcraft_round_trip() {
     let two = |letter: &str| format!("&lt;div&gt;{letter}1&lt;/div&gt;&lt;div&gt;{letter}2&lt;/div&gt;");
     let mixed = "&lt;div&gt;d1&lt;/div&gt;&lt;div style=&quot;text-align:right&quot;&gt;d2&lt;/div&gt;&lt;div&gt;d3&lt;/div&gt;";
     let cells = [
@@ -739,9 +739,9 @@ fn paragraphs_of_both_directions_keep_their_cells_through_a_recalculation_and_a_
     assert_eq!(read, [vec![ltr], vec![rtl], vec![ltr], vec![rtl, rtl], vec![rtl]], "the shapes in the file's order: {opened:#?}");
     assert_eq!(opened[3].parts.len(), 6, "a marker and a stretch of characters for each of the three paragraphs: {:?}", opened[3].parts);
     assert_nothing_left_out(&doc, "after the open of both directions");
-    run(&mut s, "file.save_as", json!({ "path": dir.path("direction.diacraft") }));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("direction.rdrawcraft") }));
     let mut reader = Session::new();
-    run(&mut reader, "file.open", json!({ "path": dir.path("direction.diacraft") }));
+    run(&mut reader, "file.open", json!({ "path": dir.path("direction.rdrawcraft") }));
     let back = reader.document().unwrap();
     assert_eq!(paragraphs_of(back), opened, "the file reads back with the text, the rows and every cell of them");
     assert_nothing_left_out(back, "after the reopen");
@@ -761,7 +761,7 @@ fn right_angle_connectors_without_waypoints_are_routed_and_those_with_waypoints_
     ]
     .concat();
     let bytes = file_of(&cells);
-    let read = diacraft_mxfile::read(&bytes, &diacraft_mxfile::Limits::default()).unwrap();
+    let read = rdrawcraft_mxfile::read(&bytes, &rdrawcraft_mxfile::Limits::default()).unwrap();
     assert_eq!(read.report.to_route.len(), 1, "the reader lists the one connector with no waypoint");
     let (s, _dir, result) = imported("routes.drawio", &bytes);
     assert_eq!(result["imported"]["routed"], 1);
@@ -866,10 +866,10 @@ fn a_tied_label_follows_its_connector_when_a_shape_moves_and_stays_where_it_was_
 #[test]
 fn the_finish_does_nothing_the_reader_did_not_ask_of_a_drawing_with_nothing_to_route() {
     let cells = vsdx_free_cells();
-    let read = diacraft_mxfile::read(&file_of(&cells), &diacraft_mxfile::Limits::default()).unwrap();
+    let read = rdrawcraft_mxfile::read(&file_of(&cells), &rdrawcraft_mxfile::Limits::default()).unwrap();
     assert!(read.report.to_route.is_empty());
     let mut doc = read.doc.clone();
-    let finished = diacraft_engine::drawiofile::finish(&mut doc, &read.report);
+    let finished = rdrawcraft_engine::drawiofile::finish(&mut doc, &read.report);
     assert_eq!((finished.routed, finished.left_unrouted, finished.values_left), (0, 0, 0));
     // The reader's drawing and the finished one hold the same shapes with the same values: a reader that was right has nothing to be corrected.
     let (before, after) = (all_shapes(&read.doc), all_shapes(&doc));
@@ -887,7 +887,7 @@ fn an_import_saved_in_three_formats_reads_back_the_same() {
     let (mut s, dir, _) = imported("rich.drawio", &file_of(&rich_cells()));
     let model = s.document().unwrap().clone();
     assert!(tied(&model).len() >= 2, "the drawing has labels tied to routes");
-    for (file, variant) in [("out.diacraft", "diacraft"), ("out.odg", "odg"), ("out.vsdx", "vsdx")] {
+    for (file, variant) in [("out.rdrawcraft", "rdrawcraft"), ("out.odg", "odg"), ("out.vsdx", "vsdx")] {
         let saved = run(&mut s, "file.save_as", json!({ "path": dir.path(file) }));
         assert_eq!(saved["variant"], variant, "{file}");
         let written = written_by_the_save(&s, &model, file);
@@ -1056,27 +1056,27 @@ fn the_sentences_are_in_the_order_of_m_warn_and_say_what_was_routed_and_what_was
         2,
     ));
     // `from_json` keeps the order it is given: the order of the sentences is the order the reader's report is made in (`from_report` sorts), so the words follow the notes.
-    assert_eq!(said[0], "flow.drawio was opened as a new drawing. Saving it writes a DiaCraft file; flow.drawio is not changed.");
+    assert_eq!(said[0], "flow.drawio was opened as a new drawing. Saving it writes a RDrawCraft file; flow.drawio is not changed.");
     assert!(
         said.contains(
-            &"12 shapes from shape libraries DiaCraft does not have are shown as rectangles (aws4.resourceIcon 8, kubernetes.icon 4).".to_owned()
+            &"12 shapes from shape libraries RDrawCraft does not have are shown as rectangles (aws4.resourceIcon 8, kubernetes.icon 4).".to_owned()
         ),
         "{said:#?}"
     );
     assert!(said.contains(&"3 pictures named by a web address are not shown; each address is kept as the shape's link.".to_owned()), "{said:#?}");
     assert!(said.contains(&"2 labels hold mathematics, which is shown as text.".to_owned()), "{said:#?}");
     assert!(
-        said.contains(&"4 notes of a kind this DiaCraft has no words for (drawio_made_up_by_a_later_task).".to_owned()),
+        said.contains(&"4 notes of a kind this RDrawCraft has no words for (drawio_made_up_by_a_later_task).".to_owned()),
         "a class with no sentence is still said: {said:#?}"
     );
-    assert!(said.contains(&"40 right-angle connectors were routed by DiaCraft, so the bends may differ from the file's.".to_owned()), "{said:#?}");
-    assert!(said.contains(&"2 right-angle connectors could not be routed by DiaCraft and keep a first guess of the route.".to_owned()), "{said:#?}");
+    assert!(said.contains(&"40 right-angle connectors were routed by RDrawCraft, so the bends may differ from the file's.".to_owned()), "{said:#?}");
+    assert!(said.contains(&"2 right-angle connectors could not be routed by RDrawCraft and keep a first guess of the route.".to_owned()), "{said:#?}");
     // One of each: the singular.
     let one = words(&imported_with(vec![note("drawio_shape_approximated", 1, &["x 1"]), note("drawio_container_expanded", 1, &[])], 1, 1));
-    assert!(one.contains(&"1 shape from shape libraries DiaCraft does not have is shown as rectangles (x 1).".to_owned()), "{one:#?}");
+    assert!(one.contains(&"1 shape from shape libraries RDrawCraft does not have is shown as rectangles (x 1).".to_owned()), "{one:#?}");
     assert!(one.contains(&"1 collapsed container is shown open.".to_owned()), "{one:#?}");
-    assert!(one.contains(&"1 right-angle connector was routed by DiaCraft, so the bends may differ from the file's.".to_owned()), "{one:#?}");
-    assert!(one.contains(&"1 right-angle connector could not be routed by DiaCraft and keeps a first guess of the route.".to_owned()), "{one:#?}");
+    assert!(one.contains(&"1 right-angle connector was routed by RDrawCraft, so the bends may differ from the file's.".to_owned()), "{one:#?}");
+    assert!(one.contains(&"1 right-angle connector could not be routed by RDrawCraft and keeps a first guess of the route.".to_owned()), "{one:#?}");
 }
 
 #[test]
@@ -1101,7 +1101,7 @@ fn the_imported_field_of_an_open_is_the_readers_report_in_the_order_of_the_sente
         (classes.iter().position(|c| *c == "drawio_shape_approximated").unwrap(), classes.iter().position(|c| *c == "drawio_jump_dropped").unwrap());
     assert!(approximated < jumps, "M-WARN's order: {classes:?}");
     let said = words(&back);
-    assert!(said.iter().any(|w| w.starts_with("1 shape from shape libraries DiaCraft does not have is shown as rectangles (")), "{said:#?}");
+    assert!(said.iter().any(|w| w.starts_with("1 shape from shape libraries RDrawCraft does not have is shown as rectangles (")), "{said:#?}");
     // The result's warnings are the sentences of what changed, at most twenty, and say nothing the card does not.
     let warnings: Vec<String> = result["file"]["warnings"].as_array().unwrap().iter().map(|w| w.as_str().unwrap().to_owned()).collect();
     assert_eq!(warnings, said[1..].to_vec());
@@ -1114,8 +1114,8 @@ fn the_imported_field_read_from_a_result_is_bounded_whatever_it_holds() {
     assert!(Imported::from_json(&json!({"name": "x", "notes": [{"class": 1}], "routed": 0, "left_unrouted": 0})).is_none());
     let many: Vec<Value> = (0..10_000).map(|i| note(&format!("c{i}"), 1, &["a", "b", "c", "d", "e", "f", "g"])).collect();
     let read = imported_with(many, 0, 0);
-    assert_eq!(read.notes.len(), diacraft_engine::import::MAX_NOTES);
-    assert!(read.notes.iter().all(|n| n.cases.len() <= diacraft_engine::import::CASES_KEPT));
+    assert_eq!(read.notes.len(), rdrawcraft_engine::import::MAX_NOTES);
+    assert!(read.notes.iter().all(|n| n.cases.len() <= rdrawcraft_engine::import::CASES_KEPT));
     let long = "x".repeat(100_000);
     let read = Imported::from_json(&json!({"name": long, "notes": [note(&long, 1, &[&long])], "routed": 0, "left_unrouted": 0})).unwrap();
     assert!(read.name.chars().count() <= 70 && read.notes[0].class.chars().count() <= 70 && read.notes[0].cases[0].chars().count() <= 130);
@@ -1126,13 +1126,13 @@ fn the_imported_field_read_from_a_result_is_bounded_whatever_it_holds() {
 #[test]
 fn the_imported_field_examines_at_most_the_case_entries_it_keeps() {
     // A producer writes only texts, and at most `CASES_KEPT` of them: such a list reads back whole.
-    let kept: Vec<Value> = (0..diacraft_engine::import::CASES_KEPT).map(|i| json!(format!("case {i}"))).collect();
+    let kept: Vec<Value> = (0..rdrawcraft_engine::import::CASES_KEPT).map(|i| json!(format!("case {i}"))).collect();
     let read = imported_with(vec![json!({ "class": "drawio_shape_approximated", "count": 1, "cases": kept })], 0, 0);
-    let expected: Vec<String> = (0..diacraft_engine::import::CASES_KEPT).map(|i| format!("case {i}")).collect();
+    let expected: Vec<String> = (0..rdrawcraft_engine::import::CASES_KEPT).map(|i| format!("case {i}")).collect();
     assert_eq!(read.notes[0].cases, expected);
 
     // A hostile list is examined to the cap and no further: the entries past it, valid or not, are not read.
-    let mut cases = vec![Value::Null; diacraft_engine::import::CASES_KEPT];
+    let mut cases = vec![Value::Null; rdrawcraft_engine::import::CASES_KEPT];
     cases.push(json!("past the cap"));
     let read = imported_with(vec![json!({ "class": "drawio_shape_approximated", "count": 1, "cases": cases })], 0, 0);
     assert!(read.notes[0].cases.is_empty(), "the entry past the cap is not examined: {:?}", read.notes[0].cases);
@@ -1158,8 +1158,8 @@ fn heavy_10_001_connectors_route_10_000_and_say_one() {
     assert_eq!(result["imported"]["routed"], 10_000, "at most the most an edit routes (MAX_ROUTED_PER_EDIT)");
     assert_eq!(result["imported"]["left_unrouted"], 1);
     let said = words(&Imported::from_json(&result["imported"]).unwrap());
-    assert!(said.contains(&"10000 right-angle connectors were routed by DiaCraft, so the bends may differ from the file's.".to_owned()), "{said:#?}");
-    assert!(said.contains(&"1 right-angle connector could not be routed by DiaCraft and keeps a first guess of the route.".to_owned()), "{said:#?}");
+    assert!(said.contains(&"10000 right-angle connectors were routed by RDrawCraft, so the bends may differ from the file's.".to_owned()), "{said:#?}");
+    assert!(said.contains(&"1 right-angle connector could not be routed by RDrawCraft and keeps a first guess of the route.".to_owned()), "{said:#?}");
     assert_eq!(connectors(s.document().unwrap()).len(), 10_001);
     // The one left keeps the route the reader gave it, which is the last of them in the file's order.
     assert_eq!(check_session(&s), Ok(()));
@@ -1188,10 +1188,10 @@ fn connectors_with_labels(count: usize) -> Vec<u8> {
 }
 
 /// The steps the finish takes of a file, and what it did.
-fn finish_steps(bytes: &[u8]) -> (u64, diacraft_engine::drawiofile::Finished) {
-    let read = diacraft_mxfile::read(bytes, &diacraft_mxfile::Limits::default()).unwrap();
+fn finish_steps(bytes: &[u8]) -> (u64, rdrawcraft_engine::drawiofile::Finished) {
+    let read = rdrawcraft_mxfile::read(bytes, &rdrawcraft_mxfile::Limits::default()).unwrap();
     let mut doc = read.doc;
-    let finished = diacraft_engine::drawiofile::finish(&mut doc, &read.report);
+    let finished = rdrawcraft_engine::drawiofile::finish(&mut doc, &read.report);
     (finished.steps, finished)
 }
 
@@ -1217,12 +1217,12 @@ fn the_work_of_the_finish_grows_with_the_pages_and_with_the_connectors_and_no_fa
 fn a_budget_spent_leaves_the_readers_values_on_the_pages_it_did_not_reach_and_says_so() {
     let pages = 5usize;
     let bytes = pages_of_routes(pages);
-    let read = diacraft_mxfile::read(&bytes, &diacraft_mxfile::Limits::default()).unwrap();
+    let read = rdrawcraft_mxfile::read(&bytes, &rdrawcraft_mxfile::Limits::default()).unwrap();
     let listed = read.report.to_route.len() as u64;
     assert_eq!(listed, pages as u64);
     // No steps at all: nothing is worked out and nothing is routed, and every page is said not to be worked out.
     let mut doc = read.doc.clone();
-    let none = diacraft_engine::drawiofile::finish_within(&mut doc, &read.report, 0);
+    let none = rdrawcraft_engine::drawiofile::finish_within(&mut doc, &read.report, 0);
     assert_eq!((none.routed, none.left_unrouted, none.values_left), (0, listed, pages as u32));
     assert_eq!(none.steps, 0, "{none:?}");
     assert_eq!(doc, read.doc, "the drawing is as the reader made it");
@@ -1233,7 +1233,7 @@ fn a_budget_spent_leaves_the_readers_values_on_the_pages_it_did_not_reach_and_sa
     while low + 1 < high {
         let mid = low + (high - low) / 2;
         let mut probe = read.doc.clone();
-        if diacraft_engine::drawiofile::finish_within(&mut probe, &read.report, mid).values_left < pages as u32 {
+        if rdrawcraft_engine::drawiofile::finish_within(&mut probe, &read.report, mid).values_left < pages as u32 {
             high = mid;
         } else {
             low = mid;
@@ -1242,7 +1242,7 @@ fn a_budget_spent_leaves_the_readers_values_on_the_pages_it_did_not_reach_and_sa
     let page_steps = high;
     assert!(page_steps > 0, "the first page's commit takes steps");
     let mut doc = read.doc.clone();
-    let some = diacraft_engine::drawiofile::finish_within(&mut doc, &read.report, page_steps + 1);
+    let some = rdrawcraft_engine::drawiofile::finish_within(&mut doc, &read.report, page_steps + 1);
     assert!(some.values_left >= 1 && some.values_left < pages as u32, "{some:?}");
     assert_eq!((some.routed, some.left_unrouted), (0, listed), "a commit was not finished, so nothing was routed: {some:?}");
     assert!(some.steps > 0 && some.steps <= page_steps + 1, "{some:?}");
@@ -1251,7 +1251,7 @@ fn a_budget_spent_leaves_the_readers_values_on_the_pages_it_did_not_reach_and_sa
     let mut committed = read.doc.clone();
     let mut unrouted = read.report.clone();
     unrouted.to_route.clear();
-    let done = diacraft_engine::drawiofile::finish_within(&mut committed, &unrouted, Budget::DEFAULT_STEPS);
+    let done = rdrawcraft_engine::drawiofile::finish_within(&mut committed, &unrouted, Budget::DEFAULT_STEPS);
     assert_eq!(done.values_left, 0, "{done:?}");
     let reached = pages - some.values_left as usize;
     assert!(reached >= 1, "the first page is committed: {some:?}");
@@ -1287,18 +1287,18 @@ fn pages_of_tied_labels(pages: usize, labels: usize) -> Vec<u8> {
 #[test]
 fn a_budget_the_routing_of_the_finish_runs_out_of_is_spent_once_and_not_again_on_each_page() {
     let bytes = pages_of_tied_labels(5, 100);
-    let read = diacraft_mxfile::read(&bytes, &diacraft_mxfile::Limits::default()).unwrap();
+    let read = rdrawcraft_mxfile::read(&bytes, &rdrawcraft_mxfile::Limits::default()).unwrap();
     // The steps of the commits of the pages, with nothing to route; and of the whole finish.
     let mut unrouted = read.report.clone();
     unrouted.to_route.clear();
-    let commits = diacraft_engine::drawiofile::finish_within(&mut read.doc.clone(), &unrouted, Budget::DEFAULT_STEPS).steps;
+    let commits = rdrawcraft_engine::drawiofile::finish_within(&mut read.doc.clone(), &unrouted, Budget::DEFAULT_STEPS).steps;
     let (all, done) = finish_steps(&bytes);
     assert_eq!(done.routed, 5);
     // The pages, and three tenths of the routing: it runs out on the second page, whose label is the first not worked out.
     let budget = commits + (all - commits) * 3 / 10;
-    diacraft_calc::work::reset();
-    let some = diacraft_engine::drawiofile::finish_within(&mut read.doc.clone(), &read.report, budget);
-    let worked = diacraft_calc::work::steps();
+    rdrawcraft_calc::work::reset();
+    let some = rdrawcraft_engine::drawiofile::finish_within(&mut read.doc.clone(), &read.report, budget);
+    let worked = rdrawcraft_calc::work::steps();
     eprintln!("the pages take {commits} steps, the whole finish {all}; of {budget} the finish took {worked} and says {}", some.steps);
     assert_eq!((some.routed, some.values_left), (5, 0), "every route is written, though what reads the later ones is not worked out");
     assert!(worked <= budget, "the finish worked out {worked} steps of a budget of {budget}");
@@ -1334,7 +1334,7 @@ fn child() {
         // A compressed bomb: a hundred megabytes of one character.
         "bomb" => format!(
             "<mxfile><diagram id=\"d\">{}</diagram></mxfile>",
-            diacraft_testkit::mxfile::base64(&diacraft_testkit::mxfile::bomb(b'a', 100 << 20))
+            rdrawcraft_testkit::mxfile::base64(&rdrawcraft_testkit::mxfile::bomb(b'a', 100 << 20))
         )
         .into_bytes(),
         other => panic!("no scenario {other}"),
@@ -1363,7 +1363,7 @@ fn run_child(scenario: &str, limit_kib: u64) -> (bool, String) {
         .arg(script)
         .arg(exe)
         .env(SCENARIO, scenario)
-        .env("DIACRAFT_NO_PREFS", "1")
+        .env("RDRAWCRAFT_NO_PREFS", "1")
         .output()
         .expect("run /bin/sh");
     let (stdout, stderr) = (String::from_utf8_lossy(&out.stdout).into_owned(), String::from_utf8_lossy(&out.stderr).into_owned());
@@ -1466,7 +1466,7 @@ fn timed_the_opens_of_large_files() {
     ] {
         // Where the time goes: the reader alone, then the whole open (the rest is the finish, the session and the file).
         let read_alone = std::time::Instant::now();
-        let read = diacraft_mxfile::read(&bytes, &diacraft_mxfile::Limits::default());
+        let read = rdrawcraft_mxfile::read(&bytes, &rdrawcraft_mxfile::Limits::default());
         let read_seconds = read_alone.elapsed().as_secs_f64();
         drop(read);
         let (seconds, result) = timed_open(&bytes, 1);
@@ -1615,7 +1615,7 @@ fn shown_fields(shape: &Shape) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// The cells every connector DiaCraft makes holds: routable, dynamic glue allowed, no fill.
+/// The cells every connector RDrawCraft makes holds: routable, dynamic glue allowed, no fill.
 fn assert_connector_defaults(doc: &Document, page: usize) {
     for connector in connectors_on(doc, page) {
         let of = format!("connector {}", connector.id);
@@ -1722,7 +1722,7 @@ fn a_plain_and_a_compressed_page_keep_their_names_fields_string_units_style_zero
 /// What a person does after an import: Save As once, then Save. The second save of a drawing nobody edited writes the file Save As wrote, in each format, with its package data.
 #[test]
 fn a_save_after_save_as_of_an_import_changes_no_byte_in_any_format() {
-    for file in ["again.diacraft", "again.vsdx", "again.odg"] {
+    for file in ["again.rdrawcraft", "again.vsdx", "again.odg"] {
         let (mut session, dir, _) = imported("again.drawio", &release_file());
         run(&mut session, "file.save_as", json!({ "path": dir.path(file) }));
         let first = dir.read(file);

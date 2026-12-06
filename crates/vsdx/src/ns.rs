@@ -8,13 +8,13 @@
 //! default namespace is read as VSDX's, which is more than the specs ask (a labelled choice: a hand-written part is read, and the
 //! report counts such parts).
 //!
-//! **The scope is `diacraft-sheetxml`'s**: the walk of the frames and its cost bound (a prefix is answered from the nearest frame up,
+//! **The scope is `rdrawcraft-sheetxml`'s**: the walk of the frames and its cost bound (a prefix is answered from the nearest frame up,
 //! and the answer kept in the frame the question was asked of) are written there, since the sheet codec asks the same question of every cell
 //! and section. What is this crate's is the [`VsdxVocabulary`], which says which namespaces are VSDX's, and [`ScopeExt`], which names the
 //! namespace of an element as an [`Ns`] and finds a relationship id.
 
-use diacraft_opc::xml::El;
-use diacraft_sheetxml::Vocabulary;
+use rdrawcraft_opc::xml::El;
+use rdrawcraft_sheetxml::Vocabulary;
 
 /// The namespace every sample uses.
 pub(crate) const NS_2012: &str = "http://schemas.microsoft.com/office/visio/2012/main"; // brand-ok: a namespace the format defines
@@ -71,7 +71,7 @@ impl Vocabulary for VsdxVocabulary {
 }
 
 /// The namespaces in force at an element, and the vocabulary they are read in.
-pub(crate) type Scope = diacraft_sheetxml::Scope<VsdxVocabulary>;
+pub(crate) type Scope = rdrawcraft_sheetxml::Scope<VsdxVocabulary>;
 
 /// What a [`Scope`] says in this crate's words.
 pub(crate) trait ScopeExt {

@@ -1,10 +1,10 @@
 //! Every vector of the batch, as data.
 
-use diacraft_calc::CellError::{Dim, DivZero, Na, Num, Value};
-use diacraft_calc::{CellAddress, EvalCtx, EvalOptions, Evaluator};
-use diacraft_doc::{Owner, RowKey, ShapeRef, SheetRef};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
-use diacraft_units::Unit::{Centimetre, Degree, DrawingDefault, Foot, Inch, Millimetre};
+use rdrawcraft_calc::CellError::{Dim, DivZero, Na, Num, Value};
+use rdrawcraft_calc::{CellAddress, EvalCtx, EvalOptions, Evaluator};
+use rdrawcraft_doc::{Owner, RowKey, ShapeRef, SheetRef};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_units::Unit::{Centimetre, Degree, DrawingDefault, Foot, Inch, Millimetre};
 
 use crate::{E, check_table, check_table_on, eval, eval_on, mismatch, probe_addr};
 
@@ -84,7 +84,7 @@ fn bound_of_an_angle_is_brought_into_a_turn() {
 /// The number a formula gives, exactly: its stored value and nothing else.
 fn stored_of(formula: &str) -> f64 {
     match eval(formula) {
-        diacraft_calc::Value::Number(q) => q.stored,
+        rdrawcraft_calc::Value::Number(q) => q.stored,
         other => panic!("{formula}: {other:?}"),
     }
 }
@@ -224,13 +224,13 @@ fn magnitude_max_min() {
         ("MAGNITUDE", "MAGNITUDE(1, 3 in, 1, 4 in)", E::N(5.0)),
         ("MAGNITUDE", "MAGNITUDE(1, 2 in^2, 1, 1)", E::Err(Dim)),
         ("MAGNITUDE", "MAGNITUDE(1, 1, 1, 2 in^2)", E::Err(Dim)),
-        ("MAX", "MAX(2 ft, 30 in, 1 yd)", E::U(36.0, diacraft_units::Unit::Yard)),
+        ("MAX", "MAX(2 ft, 30 in, 1 yd)", E::U(36.0, rdrawcraft_units::Unit::Yard)),
         ("MAX", "MAX(-3, -8)", E::N(-3.0)),
         ("MAX", "MAX(12 in, 1 ft)", E::U(12.0, Inch)),
         ("MAX", "MAX(7)", E::N(7.0)),
-        ("MIN", "MIN(2 ft, 30 in, 1 yd)", E::U(24.0, diacraft_units::Unit::Foot)),
+        ("MIN", "MIN(2 ft, 30 in, 1 yd)", E::U(24.0, rdrawcraft_units::Unit::Foot)),
         ("MIN", "MIN(-3, -8)", E::N(-8.0)),
-        ("MIN", "MIN(1 ft, 12 in)", E::U(12.0, diacraft_units::Unit::Foot)),
+        ("MIN", "MIN(1 ft, 12 in)", E::U(12.0, rdrawcraft_units::Unit::Foot)),
         ("MIN", "MIN(7)", E::N(7.0)),
     ]);
 }
@@ -265,7 +265,7 @@ fn modulus_pi_pow() {
         ("POW", "POW(3 in, 2)", E::D(9.0, Inch, 2)),
         ("POW", "POW(2 in, 1)", E::U(2.0, Inch)),
         ("POW", "POW(2 in, 0)", E::N(1.0)),
-        ("POW", "POW(50%, 2)", E::U(0.25, diacraft_units::Unit::Percent)),
+        ("POW", "POW(50%, 2)", E::U(0.25, rdrawcraft_units::Unit::Percent)),
         ("POW", "POW(2 in, 1.5)", E::Err(Dim)),
         ("POW", "POW(2 in, 128)", E::Err(Dim)),
         ("formula-language V6", "-3^2", E::N(9.0)),
@@ -282,13 +282,13 @@ fn rand_is_in_range_and_not_constant() {
     // 1000 evaluations, each at least 0 and below 1, and at least two different values.
     let mut seen = std::collections::BTreeSet::new();
     let (doc, at) = crate::probe(|s| s, "RAND()");
-    let mut ctx = diacraft_calc::EvalCtx::default();
-    let mut ev = diacraft_calc::Evaluator::new(&doc, &mut ctx);
+    let mut ctx = rdrawcraft_calc::EvalCtx::default();
+    let mut ev = rdrawcraft_calc::Evaluator::new(&doc, &mut ctx);
     for _ in 0..1000 {
         // A new evaluation each time: the memo of a live evaluation would give the same cell back.
         ev.invalidate_memo();
         let v = ev.evaluate(&at);
-        let diacraft_calc::Value::Number(q) = v else { panic!("{v:?}") };
+        let rdrawcraft_calc::Value::Number(q) = v else { panic!("{v:?}") };
         assert!((0.0..1.0).contains(&q.stored), "{}", q.stored);
         seen.insert(q.stored.to_bits());
     }
@@ -333,7 +333,7 @@ fn round_sign_sqrt_sum_trunc() {
         ("SQRT", "SQRT(16 in^4)", E::D(4.0, Inch, 2)),
         ("SUM", "SUM(4, 8, 15)", E::N(27.0)),
         ("SUM", "SUM(2.5)", E::N(2.5)),
-        ("SUM", "SUM(1 ft, 12 in)", E::U(24.0, diacraft_units::Unit::Foot)),
+        ("SUM", "SUM(1 ft, 12 in)", E::U(24.0, rdrawcraft_units::Unit::Foot)),
         ("SUM", "SUM(12 in, 1 ft)", E::U(24.0, Inch)),
         ("TRUNC", "TRUNC(8.769, 2)", E::N(8.76)),
         ("TRUNC", "TRUNC(8.769, 0)", E::N(8.0)),
@@ -365,11 +365,11 @@ fn a_result_beyond_a_double_keeps_infinity_or_is_an_error_and_never_nan() {
     // No NaN enters a value. Infinity stays for an operator (a file writes `1.#INF`).
     let v = eval("1E308*10");
     match v {
-        diacraft_calc::Value::Number(q) => assert!(q.stored.is_infinite()),
+        rdrawcraft_calc::Value::Number(q) => assert!(q.stored.is_infinite()),
         other => panic!("{other:?}"),
     }
     let v = eval("POW(10, 400)");
-    assert!(matches!(v, diacraft_calc::Value::Number(q) if q.stored.is_infinite()), "{v:?}");
+    assert!(matches!(v, rdrawcraft_calc::Value::Number(q) if q.stored.is_infinite()), "{v:?}");
     let v = eval("0*POW(10, 400)");
     assert_eq!(mismatch(&v, &E::Err(Num)), None, "inf times 0 is not a number: {v:?}");
 }
@@ -423,7 +423,7 @@ fn modulus_is_the_exact_remainder_taking_the_divisors_sign() {
 /// the stored reading kept 18 inches and read 1.5 ft. One vector per function at a unit that is not the inch, and the inch where both readings agree.
 #[test]
 fn the_non_linear_functions_work_on_the_number_shown_in_its_unit() {
-    use diacraft_units::Unit::Percent;
+    use rdrawcraft_units::Unit::Percent;
     check_table(&[
         ("ALL", "INT(1.5 ft)", E::U(12.0, Foot)),
         ("ALL", "INT(-1.5 ft)", E::U(-24.0, Foot)),

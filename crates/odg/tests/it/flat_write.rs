@@ -1,10 +1,10 @@
 //! Saving flat drawings, `.fodg`: the unedited save is the input; an edited one splices
-//! into the one document, as the package writer splices `content.xml` and `styles.xml`, with DiaCraft's generator in `office:meta` and its extension last.
+//! into the one document, as the package writer splices `content.xml` and `styles.xml`, with RDrawCraft's generator in `office:meta` and its extension last.
 
 use std::sync::Arc;
 
-use diacraft_doc::{RawAttrs, RawElement, RawNode};
-use diacraft_odg::{Limits, OriginalPackage, ShapeIndex, Variant, WriteError, WriteOptions, Written, read, sniff, write_with};
+use rdrawcraft_doc::{RawAttrs, RawElement, RawNode};
+use rdrawcraft_odg::{Limits, OriginalPackage, ShapeIndex, Variant, WriteError, WriteOptions, Written, read, sniff, write_with};
 
 use crate::drawing::Drawing;
 use crate::flat::{Flat, MIME, utf16le};
@@ -12,7 +12,7 @@ use crate::write_core::{Open, custom, drawing_of, full_meta, move_by, open_bytes
 use crate::write_new::{push_shape, rectangle};
 
 /// The writer with its default options.
-pub fn save(doc: &diacraft_doc::Document, bytes: &[u8], index: &ShapeIndex) -> Result<Written, WriteError> {
+pub fn save(doc: &rdrawcraft_doc::Document, bytes: &[u8], index: &ShapeIndex) -> Result<Written, WriteError> {
     write_with(doc, Some(&OriginalPackage { bytes, index }), &WriteOptions::default())
 }
 
@@ -34,17 +34,17 @@ pub fn generator(text: &str) -> &str {
     &text[from..to]
 }
 
-/// An extension element as `Document::set_diacraft_child` makes it: `dc:Data` declaring its own prefix.
+/// An extension element as `Document::set_rdrawcraft_child` makes it: `dc:Data` declaring its own prefix.
 fn extension(n: &str) -> RawElement {
     RawElement {
         name: Arc::from("dc:Data"),
-        attrs: RawAttrs::from_pairs([("xmlns:dc", diacraft_doc::DIACRAFT_URN), ("dc:version", "1")]),
+        attrs: RawAttrs::from_pairs([("xmlns:dc", rdrawcraft_doc::RDRAWCRAFT_URN), ("dc:version", "1")]),
         children: vec![RawNode::Element(RawElement { name: Arc::from("dc:snap"), attrs: RawAttrs::from_pairs([("n", n)]), children: Vec::new() })],
     }
 }
 
 /// A second save of the model the save gave back, through the index it gave, is no edit and the same bytes.
-pub fn second_save_is_no_edit(doc: &diacraft_doc::Document, saved: &Written) {
+pub fn second_save_is_no_edit(doc: &rdrawcraft_doc::Document, saved: &Written) {
     let again = save(doc, &saved.bytes, &saved.index).expect("the second save");
     assert!(!again.edited, "a second save is no edit");
     assert_eq!(again.bytes, saved.bytes, "and the same bytes");
@@ -64,7 +64,7 @@ fn odg_package_an_unedited_save_of_a_flat_drawing_is_the_input() {
     let mut crlf = regular.clone();
     crlf.gap = "\r\n  ".to_owned();
     let mut extension_first = regular.clone();
-    extension_first.meta = format!("<dc:Data xmlns:dc=\"{}\" dc:version=\"1\"/>{}", diacraft_doc::DIACRAFT_URN, extension_first.meta);
+    extension_first.meta = format!("<dc:Data xmlns:dc=\"{}\" dc:version=\"1\"/>{}", rdrawcraft_doc::RDRAWCRAFT_URN, extension_first.meta);
     let files: Vec<(&str, Vec<u8>)> = vec![
         ("regular", regular.bytes()),
         ("compact", compact.bytes()),
@@ -94,7 +94,7 @@ fn odg_package_a_move_changes_the_shape_and_the_generator_and_nothing_else() {
     let (before, after) = (text_of(&o.bytes), text_of(&saved.bytes));
     assert!(after.starts_with("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<office:document "), "one XML document, no package");
     assert_eq!(generator(&before), "TestWriter/9$Linux");
-    assert!(generator(&after).starts_with("DiaCraft/"), "{}", generator(&after));
+    assert!(generator(&after).starts_with("RDrawCraft/"), "{}", generator(&after));
     let expected =
         before.replacen("draw:name=\"s2\" svg:x=\"2cm\"", "draw:name=\"s2\" svg:x=\"3cm\"", 1).replacen("TestWriter/9$Linux", generator(&after), 1);
     assert_ne!(expected, before);
@@ -118,7 +118,7 @@ fn odg_package_a_missing_office_meta_is_written_as_the_first_child() {
     let saved = save(&o.doc, &o.bytes, &o.index).unwrap();
     let (before, after) = (text_of(&o.bytes), text_of(&saved.bytes));
     let version = generator(&after).to_owned();
-    assert!(version.starts_with("DiaCraft/"));
+    assert!(version.starts_with("RDrawCraft/"));
     let added = format!("<office:meta><meta:generator>{version}</meta:generator></office:meta>");
     let root_end = before.find("office:mimetype=\"").and_then(|i| before[i..].find('>').map(|j| i + j + 1)).expect("the root's end");
     assert_eq!(&after[root_end..root_end + added.len()], added, "the root's first child, with the prefix the root binds");
@@ -141,7 +141,7 @@ fn odg_package_a_missing_office_meta_is_written_as_the_first_child() {
     );
     let (doc, report) = read(&saved.bytes, &Limits::default()).unwrap();
     assert_eq!(doc.pages.len(), 1);
-    assert!(report.generator.as_deref().is_some_and(|g| g.starts_with("DiaCraft/")), "{:?}", report.generator);
+    assert!(report.generator.as_deref().is_some_and(|g| g.starts_with("RDrawCraft/")), "{:?}", report.generator);
 }
 
 /// A new automatic style is numbered over the one container (`gr5` after `gr1` to `gr4`) and goes last in it; a document with no
@@ -201,25 +201,25 @@ fn odg_package_new_styles_go_into_the_one_container_at_its_place() {
     assert!(after.find("<office:automatic-styles>").unwrap() < after.find("<office:body>").unwrap());
 }
 
-/// The writer's side: DiaCraft's extension is the last child of the root, after `office:body`, with no text content; one the document has is
+/// The writer's side: RDrawCraft's extension is the last child of the root, after `office:body`, with no text content; one the document has is
 /// replaced where it stands; a model with none takes it out; the prefix it needs is bound on the root.
 #[test]
-fn odg_package_diacraft_extension_is_written_last_and_replaced_where_it_stands() {
+fn odg_package_rdrawcraft_extension_is_written_last_and_replaced_where_it_stands() {
     let flat = three();
     let mut o = open_bytes(flat.bytes());
-    o.doc.diacraft = Some(Arc::new(extension("1")));
+    o.doc.rdrawcraft = Some(Arc::new(extension("1")));
     let saved = save(&o.doc, &o.bytes, &o.index).unwrap();
     assert!(saved.edited);
     let after = text_of(&saved.bytes);
-    let element = format!("<dc:Data xmlns:dc=\"{}\" dc:version=\"1\"><dc:snap n=\"1\"/></dc:Data>", diacraft_doc::DIACRAFT_URN);
+    let element = format!("<dc:Data xmlns:dc=\"{}\" dc:version=\"1\"><dc:snap n=\"1\"/></dc:Data>", rdrawcraft_doc::RDRAWCRAFT_URN);
     assert!(after.ends_with(&format!("</office:body>\n {element}\n</office:document>\n")), "the last child, after the body: {after}");
     assert!(!element.contains("> <") && !element.contains(">\n"), "no text content");
     let (doc, _) = read(&saved.bytes, &Limits::default()).unwrap();
-    assert_eq!(doc.diacraft, o.doc.diacraft, "what is written is what is read");
+    assert_eq!(doc.rdrawcraft, o.doc.rdrawcraft, "what is written is what is read");
     second_save_is_no_edit(&o.doc, &saved);
     // The model changes it: replaced where it is; the rest is the same bytes.
     let mut again = Open { bytes: saved.bytes.clone(), doc: doc.clone(), index: saved.index.clone() };
-    again.doc.diacraft = Some(Arc::new(extension("2")));
+    again.doc.rdrawcraft = Some(Arc::new(extension("2")));
     let second = save(&again.doc, &again.bytes, &again.index).unwrap();
     assert_eq!(
         text_of(&second.bytes).replacen("snap n=\"2\"", "snap n=\"1\"", 1).replacen(
@@ -231,25 +231,25 @@ fn odg_package_diacraft_extension_is_written_last_and_replaced_where_it_stands()
     );
     // Taken out when the model has none.
     let mut none = Open { bytes: second.bytes.clone(), doc: again.doc.clone(), index: second.index.clone() };
-    none.doc.diacraft = None;
+    none.doc.rdrawcraft = None;
     let third = save(&none.doc, &none.bytes, &none.index).unwrap();
     assert!(!text_of(&third.bytes).contains("dc:Data"), "{}", text_of(&third.bytes));
-    assert!(read(&third.bytes, &Limits::default()).unwrap().0.diacraft.is_none());
+    assert!(read(&third.bytes, &Limits::default()).unwrap().0.rdrawcraft.is_none());
     // It goes with the line break and the indent in front of it, the white space that was its own, and leaves the child before it as it was.
     assert!(text_of(&third.bytes).ends_with("</office:body>\n</office:document>\n"), "{}", text_of(&third.bytes));
     // Text that is no white space before it is not its own: it stays.
     let mut with_text = flat.clone();
-    with_text.tail = format!("kept text<dc:Data xmlns:dc=\"{}\" dc:version=\"1\"/>", diacraft_doc::DIACRAFT_URN);
+    with_text.tail = format!("kept text<dc:Data xmlns:dc=\"{}\" dc:version=\"1\"/>", rdrawcraft_doc::RDRAWCRAFT_URN);
     let mut o = open_bytes(with_text.bytes());
-    assert!(o.doc.diacraft.is_some());
-    o.doc.diacraft = None;
+    assert!(o.doc.rdrawcraft.is_some());
+    o.doc.rdrawcraft = None;
     let taken = text_of(&save(&o.doc, &o.bytes, &o.index).unwrap().bytes);
     assert!(!taken.contains("dc:Data") && taken.contains("\n kept text\n</office:document>"), "{taken}");
     // As the first child: replaced there, and not moved.
     let mut first = flat.clone();
-    first.meta = format!("<dc:Data xmlns:dc=\"{}\" dc:version=\"1\"><dc:snap n=\"0\"/></dc:Data>{}", diacraft_doc::DIACRAFT_URN, first.meta);
+    first.meta = format!("<dc:Data xmlns:dc=\"{}\" dc:version=\"1\"><dc:snap n=\"0\"/></dc:Data>{}", rdrawcraft_doc::RDRAWCRAFT_URN, first.meta);
     let mut o = open_bytes(first.bytes());
-    o.doc.diacraft = Some(Arc::new(extension("9")));
+    o.doc.rdrawcraft = Some(Arc::new(extension("9")));
     let saved = save(&o.doc, &o.bytes, &o.index).unwrap();
     let after = text_of(&saved.bytes);
     assert!(after.contains("dc:snap n=\"9\"") && !after.contains("dc:snap n=\"0\""), "{after}");
@@ -260,21 +260,21 @@ fn odg_package_diacraft_extension_is_written_last_and_replaced_where_it_stands()
     let mut el = extension("3");
     el.attrs = RawAttrs::from_pairs([("zz:version", "1")]);
     el.name = Arc::from("zz:Data");
-    o.doc.diacraft = Some(Arc::new(el));
+    o.doc.rdrawcraft = Some(Arc::new(el));
     let saved = save(&o.doc, &o.bytes, &o.index).unwrap();
     let after = text_of(&saved.bytes);
-    assert!(after.contains(&format!("xmlns:zz=\"{}\"", diacraft_doc::DIACRAFT_URN)), "{after}");
+    assert!(after.contains(&format!("xmlns:zz=\"{}\"", rdrawcraft_doc::RDRAWCRAFT_URN)), "{after}");
     let (doc, _) = read(&saved.bytes, &Limits::default()).unwrap();
-    assert!(doc.diacraft.is_some(), "the prefix is bound: the element is DiaCraft's");
+    assert!(doc.rdrawcraft.is_some(), "the prefix is bound: the element is RDrawCraft's");
     // An unedited file with the extension saves as it is, and the model alone, unchanged, writes nothing.
     let mut with = flat.clone();
-    with.tail = format!("<dc:Data xmlns:dc=\"{}\" dc:version=\"1\"/>", diacraft_doc::DIACRAFT_URN);
+    with.tail = format!("<dc:Data xmlns:dc=\"{}\" dc:version=\"1\"/>", rdrawcraft_doc::RDRAWCRAFT_URN);
     let o = open_bytes(with.bytes());
     let saved = save(&o.doc, &o.bytes, &o.index).unwrap();
     assert!(!saved.edited && saved.bytes == o.bytes);
 }
 
-/// The prefix an extension is written under must be bound where it is written: by the element itself (the root is then left as it is), by the root to DiaCraft's
+/// The prefix an extension is written under must be bound where it is written: by the element itself (the root is then left as it is), by the root to RDrawCraft's
 /// namespace (nothing is added), by neither (the root gets the declaration), or by the root to another namespace (refused in words).
 #[test]
 fn odg_package_the_prefix_of_the_extension_is_bound_where_it_is_written() {
@@ -282,10 +282,10 @@ fn odg_package_the_prefix_of_the_extension_is_bound_where_it_is_written() {
         let mut flat = three();
         flat.root = flat.root.replacen("<office:document ", &format!("<office:document {root_extra} "), 1);
         let mut o = open_bytes(flat.bytes());
-        o.doc.diacraft = Some(Arc::new(element));
+        o.doc.rdrawcraft = Some(Arc::new(element));
         save(&o.doc, &o.bytes, &o.index).map(|w| text_of(&w.bytes))
     };
-    let urn = diacraft_doc::DIACRAFT_URN;
+    let urn = rdrawcraft_doc::RDRAWCRAFT_URN;
     let bare = |prefix: &str| RawElement {
         name: Arc::from(format!("{prefix}:Data")),
         attrs: RawAttrs::from_pairs([(format!("{prefix}:version"), "1".to_owned())]),
@@ -300,7 +300,7 @@ fn odg_package_the_prefix_of_the_extension_is_bound_where_it_is_written() {
     let own = RawElement { name: Arc::from("ee:Data"), attrs: RawAttrs::from_pairs([("xmlns:ee", urn), ("ee:version", "1")]), children: Vec::new() };
     let text = with("", own).unwrap();
     assert!(!root_of(&text).contains("xmlns:ee"), "{}", root_of(&text));
-    // A prefix the root binds to DiaCraft's namespace: nothing is added.
+    // A prefix the root binds to RDrawCraft's namespace: nothing is added.
     let text = with(&format!("xmlns:zz=\"{urn}\""), bare("zz")).unwrap();
     assert_eq!(root_of(&text).matches("xmlns:zz").count(), 1, "{}", root_of(&text));
     // A prefix the root binds to another namespace: refused in words.
@@ -331,7 +331,7 @@ fn odg_package_an_index_goes_with_the_bytes_it_was_made_for() {
     let package = crate::build::package(crate::build::DRAWING, drawing_of(3).files());
     let mut p = open_bytes(package);
     move_by(&mut p.doc, 0, 2, 1.0, 0.0);
-    let flat_options = WriteOptions { form: Some(diacraft_odg::Form::Flat), ..WriteOptions::default() };
+    let flat_options = WriteOptions { form: Some(rdrawcraft_odg::Form::Flat), ..WriteOptions::default() };
     let first = write_with(&p.doc, Some(&OriginalPackage { bytes: &p.bytes, index: &p.index }), &flat_options).unwrap();
     assert!(first.edited);
     // A package saved as a package gives an index that goes with that package; the first package with it is another's.
@@ -350,9 +350,9 @@ fn odg_package_what_the_model_grew_by_and_the_marker_of_a_line_end_go_to_the_doc
     let text = "a long text ".repeat(2_000);
     let shape = o.doc.pages.get(0).unwrap().shapes.get(0).map(|s| s.id).unwrap();
     crate::write_core::shape_mut(&mut o.doc, 0, shape).text =
-        Some(Arc::new(diacraft_doc::Text { parts: vec![diacraft_doc::TextPart::Chars(Arc::from(text.as_str()))], ..Default::default() }));
-    let mut work = diacraft_odg::WriteWork::default();
-    let saved = diacraft_odg::write_counted(&o.doc, Some(&OriginalPackage { bytes: &o.bytes, index: &o.index }), &WriteOptions::default(), &mut work)
+        Some(Arc::new(rdrawcraft_doc::Text { parts: vec![rdrawcraft_doc::TextPart::Chars(Arc::from(text.as_str()))], ..Default::default() }));
+    let mut work = rdrawcraft_odg::WriteWork::default();
+    let saved = rdrawcraft_odg::write_counted(&o.doc, Some(&OriginalPackage { bytes: &o.bytes, index: &o.index }), &WriteOptions::default(), &mut work)
         .unwrap();
     assert!(work.grown_bytes >= text.len() as u64, "the model grew by its text: {}", work.grown_bytes);
     assert_eq!(saved.index.read_cost().items, o.index.read_cost().items + work.grown_bytes / 64);
@@ -367,8 +367,8 @@ fn odg_package_what_the_model_grew_by_and_the_marker_of_a_line_end_go_to_the_doc
     let text = text_of(&save(&o.doc, &o.bytes, &o.index).unwrap().bytes);
     let styles =
         text.split("<office:styles>").nth(1).and_then(|r| r.split("</office:styles>").next()).unwrap_or_else(|| panic!("no office:styles in {text}"));
-    assert!(styles.contains("<draw:marker draw:name=\"DiaCraft_20_end_20_13\""), "{styles}");
-    assert!(text.contains("draw:marker-end=\"DiaCraft_20_end_20_13\""), "the automatic style names it");
+    assert!(styles.contains("<draw:marker draw:name=\"RDrawCraft_20_end_20_13\""), "{styles}");
+    assert!(text.contains("draw:marker-end=\"RDrawCraft_20_end_20_13\""), "the automatic style names it");
     // The document had no `office:styles`: it is made once, at its place in the order, before the automatic styles.
     assert_eq!(text.matches("<office:styles").count(), 1);
     assert!(text.find("<office:styles>").unwrap() < text.find("<office:automatic-styles>").unwrap());
@@ -383,9 +383,9 @@ fn odg_package_a_flat_save_that_would_hold_more_memory_than_it_may_is_refused_be
     move_by(&mut o.doc, 0, 2, 1.0, 0.0);
     let need = o.index.read_cost().save_bytes();
     let save_at = |memory: u64| {
-        let mut work = diacraft_odg::WriteWork::default();
+        let mut work = rdrawcraft_odg::WriteWork::default();
         let options = WriteOptions { limits: Limits { max_write_memory: memory, ..Limits::default() }, ..WriteOptions::default() };
-        let saved = diacraft_odg::write_counted(&o.doc, Some(&OriginalPackage { bytes: &o.bytes, index: &o.index }), &options, &mut work);
+        let saved = rdrawcraft_odg::write_counted(&o.doc, Some(&OriginalPackage { bytes: &o.bytes, index: &o.index }), &options, &mut work);
         (saved, work)
     };
     let before_read = |memory: u64| {
@@ -422,7 +422,7 @@ fn odg_package_a_move_needs_no_container_of_styles_where_none_can_be_made() {
     assert!(saved.edited && !text_of(&saved.bytes).contains("automatic-styles"));
     let mut o = open_bytes(flat.bytes());
     let sheet = Arc::make_mut(&mut crate::write_core::shape_mut(&mut o.doc, 0, 2).sheet);
-    sheet.cells.insert(diacraft_doc::CellName::new("FillForegnd"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("#336699")));
+    sheet.cells.insert(rdrawcraft_doc::CellName::new("FillForegnd"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("#336699")));
     let err = save(&o.doc, &o.bytes, &o.index).expect_err("a restyle needs a container of styles, and none can be made before this body");
     assert_eq!(err.class(), "write_unsupported", "{err}");
     assert!(err.to_string().contains("declares a namespace of its own"), "{err}");
@@ -432,7 +432,7 @@ fn odg_package_a_move_needs_no_container_of_styles_where_none_can_be_made() {
 /// empty element), and made at its place, before the first of the children R30 puts after it, when it is not.
 #[test]
 fn odg_package_a_font_the_document_does_not_declare_is_declared_at_the_place_of_the_element() {
-    use diacraft_doc::{Cell, CellName, Row, Section, TextPart, Value};
+    use rdrawcraft_doc::{Cell, CellName, Row, Section, TextPart, Value};
     let declared = "<style:font-face style:name=\"Nowhere\" svg:font-family=\"'Nowhere'\"/>";
     let saved_with = |flat: &Flat| {
         let mut o = open_bytes(flat.bytes());
@@ -446,7 +446,7 @@ fn odg_package_a_font_the_document_does_not_declare_is_declared_at_the_place_of_
             sheet.sections.push(Arc::new(section));
         }
         crate::write_runs::set_parts(&mut o, vec![TextPart::Cp(1), crate::write_runs::chars("face")]);
-        Arc::make_mut(&mut o.doc.fonts).push(diacraft_doc::FaceName {
+        Arc::make_mut(&mut o.doc.fonts).push(rdrawcraft_doc::FaceName {
             name_u: Arc::from("Nowhere"),
             raw: Default::default(),
             ext: Default::default(),
@@ -559,7 +559,7 @@ fn odg_package_a_utf16_document_is_refused_an_edit_in_words() {
 }
 
 /// The writer asked for a kind.
-fn save_as(doc: &diacraft_doc::Document, bytes: &[u8], index: &ShapeIndex, variant: Variant) -> Result<Written, WriteError> {
+fn save_as(doc: &rdrawcraft_doc::Document, bytes: &[u8], index: &ShapeIndex, variant: Variant) -> Result<Written, WriteError> {
     write_with(doc, Some(&OriginalPackage { bytes, index }), &WriteOptions { variant: Some(variant), ..WriteOptions::default() })
 }
 
@@ -655,7 +655,7 @@ fn odg_package_a_flat_template_is_saved_as_a_template_or_as_a_drawing() {
 }
 
 /// A second save through the index the first gave, asking the same kind, is no edit and the same bytes.
-fn second_save_is_no_edit_as(doc: &diacraft_doc::Document, saved: &Written, variant: Variant) {
+fn second_save_is_no_edit_as(doc: &rdrawcraft_doc::Document, saved: &Written, variant: Variant) {
     let again = save_as(doc, &saved.bytes, &saved.index, variant).expect("the second save");
     assert!(!again.edited);
     assert_eq!(again.bytes, saved.bytes);
@@ -672,19 +672,19 @@ fn odg_package_a_root_that_cannot_be_told_cannot_state_a_kind() {
     assert_eq!(save(&o.doc, &o.bytes, &o.index).unwrap().bytes, o.bytes);
 }
 
-/// A new picture shape as the engine hands one to the writer: DiaCraft's rectangle, a foreign shape holding `bytes`.
-pub fn picture_shape(id: u32, name: &str, frame: (f64, f64, f64, f64), bytes: &[u8]) -> diacraft_doc::Shape {
+/// A new picture shape as the engine hands one to the writer: RDrawCraft's rectangle, a foreign shape holding `bytes`.
+pub fn picture_shape(id: u32, name: &str, frame: (f64, f64, f64, f64), bytes: &[u8]) -> rdrawcraft_doc::Shape {
     let mut shape = rectangle(id, name, frame);
-    shape.kind = diacraft_doc::ShapeType::Foreign;
-    shape.foreign = Some(Arc::new(diacraft_doc::ForeignData {
+    shape.kind = rdrawcraft_doc::ShapeType::Foreign;
+    shape.foreign = Some(Arc::new(rdrawcraft_doc::ForeignData {
         attrs: RawAttrs::from_pairs([("ForeignType", "Bitmap")]),
-        picture: Some(Arc::new(diacraft_doc::Media { part: Arc::from("pic.png"), content_type: Arc::from("image/png"), bytes: Arc::from(bytes) })),
-        ..diacraft_doc::ForeignData::default()
+        picture: Some(Arc::new(rdrawcraft_doc::Media { part: Arc::from("pic.png"), content_type: Arc::from("image/png"), bytes: Arc::from(bytes) })),
+        ..rdrawcraft_doc::ForeignData::default()
     }));
     shape
 }
 
-/// The writer's side: a 2 by 2 PNG added in DiaCraft is a `draw:image` with `draw:mime-type` and no `xlink:href`, holding `office:binary-data` whose
+/// The writer's side: a 2 by 2 PNG added in RDrawCraft is a `draw:image` with `draw:mime-type` and no `xlink:href`, holding `office:binary-data` whose
 /// lines, separated by line feeds, are 72 characters long but the last; the shape reads back as the picture; a second save is no edit.
 #[test]
 fn odg_package_a_new_picture_is_written_inline() {
@@ -732,7 +732,7 @@ fn odg_package_a_new_picture_is_written_inline() {
 }
 
 /// The text a flat save writes for one new picture shape made by `make` (with a new connector glued to it when `glued`), or the error that refuses it.
-fn picture_saved(version: Option<&str>, glued: bool, make: &dyn Fn(&mut diacraft_doc::Shape)) -> Result<(String, Written), WriteError> {
+fn picture_saved(version: Option<&str>, glued: bool, make: &dyn Fn(&mut rdrawcraft_doc::Shape)) -> Result<(String, Written), WriteError> {
     let mut d = drawing_of(3);
     if let Some(v) = version {
         d.version = v.to_owned();
@@ -811,7 +811,7 @@ fn odg_package_a_new_picture_is_typed_by_its_bytes_and_placed_by_its_frame() {
 /// told as left out (the foreign data beyond its type), each by itself.
 #[test]
 fn odg_package_a_new_picture_that_holds_more_than_a_frame_is_refused_or_told() {
-    use diacraft_doc::{Cell, CellName, Section, Shape, SharedVec, Text, TextPart, Value};
+    use rdrawcraft_doc::{Cell, CellName, Section, Shape, SharedVec, Text, TextPart, Value};
     let refused = |what: &str, words: &str, make: &dyn Fn(&mut Shape)| {
         let err = picture_saved(None, false, make).expect_err(what);
         assert_eq!(err.class(), "write_unsupported", "{what}: {err}");
@@ -852,7 +852,7 @@ fn odg_package_a_new_picture_that_holds_more_than_a_frame_is_refused_or_told() {
     }
     // What the foreign data holds beyond the picture's type is not written, and told, one part at a time.
     type Edit = Box<dyn Fn(&mut Shape)>;
-    let foreign = |change: fn(&mut diacraft_doc::ForeignData)| -> Edit {
+    let foreign = |change: fn(&mut rdrawcraft_doc::ForeignData)| -> Edit {
         Box::new(move |s: &mut Shape| {
             let mut data = (**s.foreign.as_ref().expect("foreign data")).clone();
             change(&mut data);
@@ -862,14 +862,14 @@ fn odg_package_a_new_picture_that_holds_more_than_a_frame_is_refused_or_told() {
     let extras: [(&str, Edit); 4] = [
         ("an attribute", foreign(|f| f.attrs.push("ObjectType", "OLE"))),
         ("text", foreign(|f| f.text = Some(Arc::from("t")))),
-        ("a kept node", foreign(|f| f.passthrough.push(0, diacraft_doc::RawNode::Text(Arc::from("kept"))))),
+        ("a kept node", foreign(|f| f.passthrough.push(0, rdrawcraft_doc::RawNode::Text(Arc::from("kept"))))),
         ("a relationship", foreign(|f| f.rel_id = Some(Arc::from("rId1")))),
     ];
     for (what, make) in &extras {
         let (_, saved) = picture_saved(None, false, make.as_ref()).unwrap_or_else(|e| panic!("{what}: {e}"));
         // The foreign data beyond the picture's type rides on the frame's own style, so nothing is left out and nothing is told.
         assert!(
-            !saved.notes.iter().any(|n| matches!(n, diacraft_odg::SaveNote::NewShapeUnwritten { foreign: true, .. })),
+            !saved.notes.iter().any(|n| matches!(n, rdrawcraft_odg::SaveNote::NewShapeUnwritten { foreign: true, .. })),
             "{what} is no longer told as left out: {:?}",
             saved.notes
         );
@@ -909,11 +909,11 @@ pub fn small_png() -> Vec<u8> {
     png
 }
 
-/// `DIACRAFT_FLAT_DIR`: where the files are written (run with `--run-ignored only`).
+/// `RDRAWCRAFT_FLAT_DIR`: where the files are written (run with `--run-ignored only`).
 #[test]
 #[ignore = "writes the files the LibreOffice check opens"]
 fn write_flat_files_for_libreoffice() {
-    let dir = std::path::PathBuf::from(std::env::var("DIACRAFT_FLAT_DIR").expect("DIACRAFT_FLAT_DIR"));
+    let dir = std::path::PathBuf::from(std::env::var("RDRAWCRAFT_FLAT_DIR").expect("RDRAWCRAFT_FLAT_DIR"));
     std::fs::create_dir_all(&dir).unwrap();
     let put = |name: &str, bytes: &[u8]| std::fs::write(dir.join(name), bytes).unwrap();
     let text_shape = |name: &str, x: &str, word: &str| custom(name, x).replace("<text:p/>", &format!("<text:p>{word}</text:p>"));
@@ -928,7 +928,7 @@ fn write_flat_files_for_libreoffice() {
     let flat = write_with(
         &o.doc,
         Some(&OriginalPackage { bytes: &o.bytes, index: &o.index }),
-        &WriteOptions { form: Some(diacraft_odg::Form::Flat), ..WriteOptions::default() },
+        &WriteOptions { form: Some(rdrawcraft_odg::Form::Flat), ..WriteOptions::default() },
     )
     .unwrap();
     put("a-package-saved-flat.fodg", &flat.bytes);
@@ -948,9 +948,9 @@ fn write_flat_files_for_libreoffice() {
     put("e-no-media.fodg", text.replace(&format!(" office:mimetype=\"{MIME}\""), "").as_bytes());
     put("f-template.fodg", text.replace(MIME, &format!("{MIME}-template")).as_bytes());
     put("g-text-media.fodg", text.replace(MIME, "application/vnd.oasis.opendocument.text").as_bytes());
-    // DiaCraft's extension, last.
+    // RDrawCraft's extension, last.
     let mut with = Open { bytes: more.bytes.clone(), doc: b.doc.clone(), index: more.index.clone() };
-    with.doc.diacraft = Some(Arc::new(extension("1")));
+    with.doc.rdrawcraft = Some(Arc::new(extension("1")));
     put("h-extension.fodg", &save(&with.doc, &with.bytes, &with.index).unwrap().bytes);
     // No office:meta, then a move.
     let mut bare = three();
@@ -960,11 +960,11 @@ fn write_flat_files_for_libreoffice() {
     put("i-no-meta.fodg", &save(&o.doc, &o.bytes, &o.index).unwrap().bytes);
 }
 
-/// `DIACRAFT_FLAT_DIR`: reads each `.odg` in `out/` that LibreOffice converted from those files, and prints what it holds.
+/// `RDRAWCRAFT_FLAT_DIR`: reads each `.odg` in `out/` that LibreOffice converted from those files, and prints what it holds.
 #[test]
 #[ignore = "reads the files LibreOffice converted"]
 fn read_back_libreoffice_conversions() {
-    let dir = std::path::PathBuf::from(std::env::var("DIACRAFT_FLAT_DIR").expect("DIACRAFT_FLAT_DIR")).join("out");
+    let dir = std::path::PathBuf::from(std::env::var("RDRAWCRAFT_FLAT_DIR").expect("RDRAWCRAFT_FLAT_DIR")).join("out");
     let mut names: Vec<_> = std::fs::read_dir(&dir).unwrap().filter_map(|e| e.ok()).map(|e| e.path()).collect();
     names.sort();
     for path in names {
@@ -990,12 +990,12 @@ fn read_back_libreoffice_conversions() {
     }
 }
 
-/// `DIACRAFT_FLAT_DIR`: LibreOffice's own flat saves (`outflat/`, made by the check above from our files): each is read, saved unedited (its bytes), and saved
+/// `RDRAWCRAFT_FLAT_DIR`: LibreOffice's own flat saves (`outflat/`, made by the check above from our files): each is read, saved unedited (its bytes), and saved
 /// after a move of its first shape, and the result is read again; what each held is printed.
 #[test]
 #[ignore = "reads the flat files LibreOffice wrote"]
 fn save_libreoffice_flat_output() {
-    let dir = std::path::PathBuf::from(std::env::var("DIACRAFT_FLAT_DIR").expect("DIACRAFT_FLAT_DIR")).join("outflat");
+    let dir = std::path::PathBuf::from(std::env::var("RDRAWCRAFT_FLAT_DIR").expect("RDRAWCRAFT_FLAT_DIR")).join("outflat");
     let mut names: Vec<_> =
         std::fs::read_dir(&dir).unwrap().filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.extension().is_some_and(|e| e == "fodg")).collect();
     names.sort();

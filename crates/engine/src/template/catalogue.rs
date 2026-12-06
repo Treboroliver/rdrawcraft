@@ -1,4 +1,4 @@
-//! The templates DiaCraft ships: Basic Diagram and Basic Flowchart, Cross-Functional Flowchart and Organization Chart, and the fourteen of the second stencil
+//! The templates RDrawCraft ships: Basic Diagram and Basic Flowchart, Cross-Functional Flowchart and Organization Chart, and the fourteen of the second stencil
 //! batch (STENCIL2: UML, BPMN, C4, network, cloud, crow's foot, Chen and Gane-Sarson). Originals: the names are the kinds the Diagram kinds inventory lists,
 //! the descriptions are ours, and a template holds only a page size, an orientation, a theme of our catalogue and the built-in stencils it opens
 //! (see `docs/provenance.md`). Nothing is taken from another application's templates.
@@ -54,7 +54,7 @@ const fn blank(
     TemplateSpec { id, name, category, description, size: "letter", orientation: Orientation::Landscape, theme: None, stencils, seed: None }
 }
 
-/// **Every template DiaCraft registers**, in the order File > New lists them. A template is listed when each stencil it names is shipped.
+/// **Every template RDrawCraft registers**, in the order File > New lists them. A template is listed when each stencil it names is shipped.
 static TEMPLATES: [TemplateSpec; 18] = [
     TemplateSpec {
         id: "basic_diagram",
@@ -163,7 +163,7 @@ static TEMPLATES: [TemplateSpec; 18] = [
         "c4_diagram",
         "C4 Model Diagram",
         SOFTWARE,
-        "A blank landscape page for software architecture diagrams, based on the C4 model: people, software systems, containers and components with their technology and description, boundaries, deployment nodes, relationships, a diagram title and a key. One template serves the context, container, component and deployment diagrams, and the C4 model's notation leaves the shapes and colours to the author, so these are DiaCraft's own.",
+        "A blank landscape page for software architecture diagrams, based on the C4 model: people, software systems, containers and components with their technology and description, boundaries, deployment nodes, relationships, a diagram title and a key. One template serves the context, container, component and deployment diagrams, and the C4 model's notation leaves the shapes and colours to the author, so these are RDrawCraft's own.",
         &["c4", "basic"],
     ),
     blank(
@@ -177,7 +177,7 @@ static TEMPLATES: [TemplateSpec; 18] = [
         "cloud_architecture",
         "Cloud Architecture Diagram",
         "Network",
-        "A blank landscape page for cloud architecture diagrams, based on the usual cloud architecture symbols, with generic cloud services (virtual machines, containers, functions, storage, queues, databases, gateways) open beside the network devices and the computers and devices. The services are DiaCraft's own neutral figures and carry no vendor's marks.",
+        "A blank landscape page for cloud architecture diagrams, based on the usual cloud architecture symbols, with generic cloud services (virtual machines, containers, functions, storage, queues, databases, gateways) open beside the network devices and the computers and devices. The services are RDrawCraft's own neutral figures and carry no vendor's marks.",
         &["cloud", "network", "computers"],
     ),
     blank(

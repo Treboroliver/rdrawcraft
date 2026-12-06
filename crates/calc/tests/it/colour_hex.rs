@@ -1,9 +1,9 @@
 //! The three hex codecs, over every 8-bit colour (2^24), where the domain is finite, so a test that runs every input is a
 //! complete proof:
 //!
-//! - `diacraft_color::Rgba::hex` and `Rgba::from_hex` (`RRGGBB`, upper case, with or without `#` on the way in);
-//! - `diacraft_calc::Rgb::hex` and `Rgb::from_hex` (`#rrggbb`, lower case on the way out; either case and a `#` on the way in);
-//! - the formula parser's colour literal and the printer's form of it, `diacraft_formula::parse` and `print` (`#RRGGBB`, either case on the
+//! - `rdrawcraft_color::Rgba::hex` and `Rgba::from_hex` (`RRGGBB`, upper case, with or without `#` on the way in);
+//! - `rdrawcraft_calc::Rgb::hex` and `Rgb::from_hex` (`#rrggbb`, lower case on the way out; either case and a `#` on the way in);
+//! - the formula parser's colour literal and the printer's form of it, `rdrawcraft_formula::parse` and `print` (`#RRGGBB`, either case on the
 //!   way in, upper case out).
 //!
 //! **The laws.** For every colour: each codec's print then parse is the identity; each parses in upper, lower and mixed case alike where the
@@ -16,12 +16,12 @@
 //! each, so that check has a strided sample in the normal suite (0.2 seconds) and a full run marked `#[ignore]` (329 seconds of cores: 14.6 seconds on 32 threads; under a quota of 8 cores it and the six sweeps of `colour_exhaustive.rs` take 89 seconds together):
 //!
 //! ```text
-//! cargo test -p diacraft-calc --test it colour_hex -- --ignored --test-threads=1
+//! cargo test -p rdrawcraft-calc --test it colour_hex -- --ignored --test-threads=1
 //! ```
 
-use diacraft_calc::{Rgb, Value};
-use diacraft_color::Rgba;
-use diacraft_formula::{Expr, parse, print};
+use rdrawcraft_calc::{Rgb, Value};
+use rdrawcraft_color::Rgba;
+use rdrawcraft_formula::{Expr, parse, print};
 
 use crate::colour_exhaustive::{ALL, SAMPLE_STRIDE, Tally, colour_extras, drive, eval_batch, rgb_at};
 
@@ -144,7 +144,7 @@ fn a_colour_literal_evaluates_to_the_colour_on_a_sample() {
 
 /// The same over every colour.
 #[test]
-#[ignore = "full sweep: with the 6 of colour_exhaustive, 89 s together on 8 cores: cargo test -p diacraft-calc --test it colour_hex -- --ignored --test-threads=1"]
+#[ignore = "full sweep: with the 6 of colour_exhaustive, 89 s together on 8 cores: cargo test -p rdrawcraft-calc --test it colour_hex -- --ignored --test-threads=1"]
 fn a_colour_literal_evaluates_to_the_colour_for_every_colour() {
     let t = literal_sweep(ALL);
     assert!(t.checked > 1 << 24);

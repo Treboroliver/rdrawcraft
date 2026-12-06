@@ -8,12 +8,12 @@ use std::sync::mpsc::channel;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use diacraft_doc::{Cell, CellAddr, Document, Lookup, RowKey, Value};
-use diacraft_engine::draw::set_text;
-use diacraft_engine::measure::{measure_fonts, scan_fonts_with, set_measure_fonts};
-use diacraft_fonts::FontDb;
-use diacraft_fonts::synth::SynthFont;
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Cell, CellAddr, Document, Lookup, RowKey, Value};
+use rdrawcraft_engine::draw::set_text;
+use rdrawcraft_engine::measure::{measure_fonts, scan_fonts_with, set_measure_fonts};
+use rdrawcraft_fonts::FontDb;
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
 /// The setting is the process's: the tests of this file take turns (nextest gives each a process of its own; a plain `cargo test` does not).
 static SETTING: Mutex<()> = Mutex::new(());
@@ -43,7 +43,7 @@ fn doc() -> Document {
 }
 
 fn width(doc: &Document) -> f64 {
-    let at = doc.find_shape(diacraft_doc::Owner::Page(1), 1).unwrap();
+    let at = doc.find_shape(rdrawcraft_doc::Owner::Page(1), 1).unwrap();
     match doc.shape(&at).unwrap().sheet.lookup(&CellAddr::in_row("User", None, RowKey::name("W"), "Value")) {
         Lookup::Found(c) => c.value.as_ref().unwrap().text().parse().unwrap(),
         other => panic!("{other:?}"),
@@ -111,7 +111,7 @@ fn typing_works_text_out_in_the_faces_that_were_shared() {
 /// window's frame never waits for the scan that is finding it: while the scan goes the bundled faces name it, and when it has finished the machine's do.
 #[test]
 fn the_default_face_the_query_names_is_in_the_shared_database_and_the_query_never_waits_for_the_scan() {
-    use diacraft_engine::formatting::look_of;
+    use rdrawcraft_engine::formatting::look_of;
     let _only = SETTING.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
     let unnamed = DocBuilder::new().page(1, PageBuilder::new().shape(ShapeBuilder::new(1).text("a"))).build();
     let said = |doc: &Document| look_of(doc, 1, &[1]).unwrap().remove(0).font;

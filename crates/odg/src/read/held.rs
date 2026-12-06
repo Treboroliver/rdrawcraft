@@ -3,7 +3,7 @@
 //!
 //! # Which value is which
 //!
-//! [`Value`] names each value R22 lists, with its group ([`diacraft_doc::HeldGroup`], which only groups them), its source and **its stamp, by the list for that value and not by
+//! [`Value`] names each value R22 lists, with its group ([`rdrawcraft_doc::HeldGroup`], which only groups them), its source and **its stamp, by the list for that value and not by
 //! the group's**: [`Value::stamp`] is the one place the lists are, for the reader now and for the writer that checks a value later. A group may hold several values on a
 //! shape (a fill has its style and its opacity name, a text its three).
 //!
@@ -11,10 +11,10 @@
 //! |---|---|---|
 //! | [`Value::FillStyle`], [`Value::HatchFill`] | the shape's own automatic style's `draw:fill` (when it is `gradient`, `hatch` or `bitmap`) with its `draw:fill-gradient-name`, `-hatch-name`, `-hatch-solid`, `-image-name` and the other `draw:fill-image-*` | `FillPattern`, `FillGradientEnabled`, `FillGradientDir` and the rows of `FillGradient`; `FillGradientAngle` for a fill (the stand-in's angle); and `FillForegnd` for a hatch |
 //! | [`Value::FillOpacity`] | `draw:opacity-name` | `FillForegndTrans` |
-//! | [`Value::Dash`] | `draw:stroke-dash`, a dash DiaCraft did not write | none |
+//! | [`Value::Dash`] | `draw:stroke-dash`, a dash RDrawCraft did not write | none |
 //! | [`Value::LineJoin`] | `draw:stroke-linejoin` | `LineCap` |
-//! | [`Value::ForeignMarker`] | `draw:marker-start` or `-end` naming a marker DiaCraft did not write, with its `-width` and `-center` | that end's arrow and size cells |
-//! | [`Value::OwnMarkerWidth`] | the `-width` (and `-center`) of a marker DiaCraft wrote, or of an end that names no marker (an empty name) (R22 holds the widths no size class matches; **this reader holds every such width**, which is exactly good while the stamp is) | that end's arrow and size cells and `LineWeight` |
+//! | [`Value::ForeignMarker`] | `draw:marker-start` or `-end` naming a marker RDrawCraft did not write, with its `-width` and `-center` | that end's arrow and size cells |
+//! | [`Value::OwnMarkerWidth`] | the `-width` (and `-center`) of a marker RDrawCraft wrote, or of an end that names no marker (an empty name) (R22 holds the widths no size class matches; **this reader holds every such width**, which is exactly good while the stamp is) | that end's arrow and size cells and `LineWeight` |
 //! | [`Value::Shadow`] | every `shadow` attribute of the style (`draw:shadow`, `-color`, `-opacity`, `-offset-x`, `-offset-y`, `-blur`, `loext:shadow-*`) | `ShdwPattern`, `ShapeShdwType` |
 //! | [`Value::TextJustify`], [`Value::TextPadding`], [`Value::TextWriting`] | `draw:textarea-vertical-align="justify"`; `fo:padding` as one attribute; the graphic style's `style:writing-mode` | `VerticalAlign`; the four margins; `TextDirection` |
 //! | [`Value::TabStops`] | the graphic style's `style:tab-stop-distance` and its `style:tab-stops` element | none |
@@ -26,7 +26,7 @@
 //! | [`Value::PlainOutline`] | an element holding the plain shape's own element name and the attributes that give its outline (`draw:kind`, the angles; `draw:corners`, `draw:concave`, `draw:sharpness`) | the `Geometry` sections |
 //! | [`Value::ViewBox`], [`Value::PathData`] | a polyline's or polygon's `svg:viewBox`; a path's `svg:d` and `svg:viewBox` | none; the `Geometry` sections |
 //!
-//! The glue points are held on the rows ([`crate::read::connectors`]), stamped by [`diacraft_doc::stamp_row`].
+//! The glue points are held on the rows ([`crate::read::connectors`]), stamped by [`rdrawcraft_doc::stamp_row`].
 //!
 //! **Copied, not lifted** (R22 says the reader lifts `draw:line-skew`, the corner radii and the glue elements out of the shape's kept markup): they are copied into the value, and the kept
 //! markup is as it was, since the splice writer reads them there and an unedited save is the file's bytes. **The values of a common style** are not held here: a style sheet holds what
@@ -41,8 +41,8 @@
 
 use std::sync::Arc;
 
-use diacraft_container::xml::El;
-use diacraft_doc::{
+use rdrawcraft_container::xml::El;
+use rdrawcraft_doc::{
     Held, HeldGroup, HeldStyleValue, OdfParagraph, OdfRun, OdfShape, OdfText, OdfTextStyle, Passthrough, RawAttrs, RawElement, RawNode, Row, RowKey,
     SectionKey, Sheet, Stamp, TextGroup, stamp_all, stamp_cells, stamp_rows_named, stamp_sections, stamp_text_group, stamp_text_row,
 };
@@ -278,7 +278,7 @@ pub(crate) fn style_templates<'t>(
             let (marker, width, centre) = (format!("marker-{word}"), format!("marker-{word}-width"), format!("marker-{word}-center"));
             let ends = pick(&|a: &Attr<'_>| a.ns == Ns::Draw && (a.local == marker || a.local == width || a.local == centre));
             if !ends.is_empty() {
-                // Which of the two values it is (a foreign marker's, or the width of one of DiaCraft's own) is known when the style's marker names are looked up: both are kept.
+                // Which of the two values it is (a foreign marker's, or the width of one of RDrawCraft's own) is known when the style's marker names are looked up: both are kept.
                 found.push((Value::ForeignMarker(end), ends, None));
             }
         }
@@ -322,31 +322,31 @@ pub(crate) fn style_templates<'t>(
     Ok(out)
 }
 
-/// Whether cells with the `LinePattern` `pattern` and the `LineCap` `cap` write the dash of DiaCraft's own that `own` (the pattern and the flat form its name says) names: the pattern is the name's, and the
+/// Whether cells with the `LinePattern` `pattern` and the `LineCap` `cap` write the dash of RDrawCraft's own that `own` (the pattern and the flat form its name says) names: the pattern is the name's, and the
 /// cap is the flat one (`LineCap` 1) exactly when the name says the flat form (the writer names a dash for the form its own cap draws). A cell that is not there, or not a number, gives none.
 pub(crate) fn cells_give_dash(own: (u8, bool), pattern: Option<f64>, cap: Option<f64>) -> bool {
     pattern == Some(f64::from(own.0)) && own.1 == (cap == Some(1.0))
 }
 
-/// The values a shape gets from the templates of its own automatic graphic style `graphic`: the foreign dash, the foreign markers and the widths of DiaCraft's own, and the
+/// The values a shape gets from the templates of its own automatic graphic style `graphic`: the foreign dash, the foreign markers and the widths of RDrawCraft's own, and the
 /// others as they are. Each is charged ([`super::cost::HELD`]) before it is made; its stamp is that of `sheet`, the shape's sheet as read.
 pub(crate) fn from_style(r: &mut Reader, set: &StyleSet, graphic: Option<usize>, sheet: &Sheet, out: &mut Vec<Held>) -> Result<(), OdgError> {
     let Some(style) = graphic.and_then(|g| set.get(g)) else { return Ok(()) };
-    // Whether the style itself names a dash DiaCraft wrote **and the cells give the same name back**: the pattern the dash's name says is the `LinePattern` the reader made of it (its lengths are the
+    // Whether the style itself names a dash RDrawCraft wrote **and the cells give the same name back**: the pattern the dash's name says is the `LinePattern` the reader made of it (its lengths are the
     // table's), and the form its name says is the form the style's own cap draws (`LineCap` 1 is flat). That dash is regenerated from the cells, as for a new shape; any other
     // (another make's, one the drawing does not hold, and one of ours whose cells say another name: a style that names a dash and says no stroke has no pattern, a cap that is another style's)
     // is held as written.
     let regenerated = || {
         let Some(Typed::Dash(Name::Found(index))) = style.own_prop(Kind::Graphic, P::StrokeDash).map(|p| &p.typed) else { return false };
         let Some((pattern, flat)) = set.dash(*index).and_then(|d| d.own) else { return false };
-        let number = |cell: &str| sheet.cell(cell).and_then(|c| c.value.as_ref()).and_then(diacraft_doc::Value::number);
+        let number = |cell: &str| sheet.cell(cell).and_then(|c| c.value.as_ref()).and_then(rdrawcraft_doc::Value::number);
         cells_give_dash((pattern, flat), number("LinePattern"), number("LineCap"))
     };
     for template in &style.templates {
         let value = match template.value {
             Value::Dash if regenerated() => continue,
             // The stroke of a style whose dash the cells regenerate is held no more than that dash is: the cells say both. The stroke of a style that names none, or one the
-            // cells cannot say, is held, and the writer then names no dash of DiaCraft's own beside it (`write::held`).
+            // cells cannot say, is held, and the writer then names no dash of RDrawCraft's own beside it (`write::held`).
             Value::DashStroke if regenerated() => continue,
             Value::ForeignMarker(end) => match marker_of(style, end) {
                 // No line end (an empty name), or no marker name of its own (a width alone): the width is held under the width's value, and the name is the cells' to write. (an
@@ -357,7 +357,7 @@ pub(crate) fn from_style(r: &mut Reader, set: &StyleSet, graphic: Option<usize>,
             other => other,
         };
         let attrs = if let Value::OwnMarkerWidth(_) = value {
-            // Only the width and the centre flag, never the name (DiaCraft's own markers are written from the cells).
+            // Only the width and the centre flag, never the name (RDrawCraft's own markers are written from the cells).
             let kept: Vec<(&str, &str)> = template.attrs.iter().filter(|(name, _)| name.ends_with("-width") || name.ends_with("-center")).collect();
             if kept.is_empty() {
                 continue;
@@ -456,7 +456,7 @@ pub(crate) struct Source<'a, 't> {
     pub frame_text: bool,
     /// The shape's text is empty and its element held a bare `text:p` (no attribute, no content), which the model keeps no text of.
     pub bare_text: bool,
-    /// DiaCraft's data carried the shape's `Geometry` sections (tier 2), which are then not what the element's outline gives: **no value that stands beside them is held**.
+    /// RDrawCraft's data carried the shape's `Geometry` sections (tier 2), which are then not what the element's outline gives: **no value that stands beside them is held**.
     pub geometry_carried: bool,
 }
 
@@ -620,7 +620,7 @@ pub(crate) fn units_of(r: &mut Reader, attrs: &Attrs<'_>, sheet: &Sheet, pairs: 
 
 /// The slot of a shape's `.odg` data: its kept markup, the automatic style it named, its held values and its units. A shape that holds none of it has no slot; the slot is charged
 /// before it is made (what it holds was charged where it was made). Each field is set on its own: what another step put in the slot is left.
-pub(crate) fn keep(r: &mut Reader, shape: &mut diacraft_doc::Shape, data: OdfShape) -> Result<(), OdgError> {
+pub(crate) fn keep(r: &mut Reader, shape: &mut rdrawcraft_doc::Shape, data: OdfShape) -> Result<(), OdgError> {
     if data == OdfShape::default() {
         return Ok(());
     }
@@ -761,7 +761,7 @@ pub(crate) fn found_text<'t>(names: &mut Names<'t>, paragraph: Option<&'t El>, t
 /// The values a **common** style of a style sheet gives that its cells only approximate, held in the style's own slot as a shape holds the values its own
 /// automatic style gives it: the style's [`Template`]s as [`Held`] values stamped by the cells of the style sheet (`sheet`, as the reader set them), and its text templates as
 /// [`HeldStyleValue`]s stamped by row 0 of the sheet's `Paragraph` or `Character` section. Each is charged ([`super::cost::HELD`]) before it is made.
-pub(crate) fn for_sheet(r: &mut Reader, set: &StyleSet, at: usize, sheet: &Sheet, odf: &mut diacraft_doc::OdfStyle) -> Result<(), OdgError> {
+pub(crate) fn for_sheet(r: &mut Reader, set: &StyleSet, at: usize, sheet: &Sheet, odf: &mut rdrawcraft_doc::OdfStyle) -> Result<(), OdgError> {
     let Some(style) = set.get(at) else { return Ok(()) };
     from_style(r, set, Some(at), sheet, &mut odf.held)?;
     let row_of = |section: &str| -> Row {
@@ -875,7 +875,7 @@ pub(crate) fn text_odf(r: &mut Reader, set: &StyleSet, sheet: &Sheet, paras: &[P
             levels: para.levels.clone(),
         });
     }
-    Ok(Some(OdfText { kept: diacraft_doc::Kept::default(), paragraphs }))
+    Ok(Some(OdfText { kept: rdrawcraft_doc::Kept::default(), paragraphs }))
 }
 
 /// How many held values the style at `style` gives a paragraph or a run by its templates (the values of what it stated that the cells say otherwise are charged where they are made,
@@ -897,14 +897,14 @@ pub(crate) struct Facts<'a, 't> {
     /// The automatic style the shape named, as written.
     pub style_name: Option<Arc<str>>,
     /// The attributes and children of the element that no field reads.
-    pub kept: diacraft_doc::Kept,
+    pub kept: rdrawcraft_doc::Kept,
     /// What each paragraph of the shape's text named.
     pub paragraphs: Vec<ParaOdf>,
     /// The element is a frame that shows a text box.
     pub frame_text: bool,
     /// The text is empty and its element held a bare `text:p`.
     pub bare_text: bool,
-    /// DiaCraft's data carried the shape's `Geometry` sections.
+    /// RDrawCraft's data carried the shape's `Geometry` sections.
     pub geometry_carried: bool,
 }
 
@@ -915,7 +915,7 @@ pub(crate) fn shape_data<'t>(
     names: &mut Names<'t>,
     set: &StyleSet,
     shared: &mut Shared,
-    shape: &mut diacraft_doc::Shape,
+    shape: &mut rdrawcraft_doc::Shape,
     sheet: &Sheet,
     facts: Facts<'_, 't>,
 ) -> Result<(), OdgError> {
@@ -953,7 +953,7 @@ mod tests {
     use super::cells_give_dash;
 
     #[test]
-    fn the_cells_give_a_dash_of_diacraft_when_the_pattern_and_the_form_of_the_cap_are_its_names() {
+    fn the_cells_give_a_dash_of_rdrawcraft_when_the_pattern_and_the_form_of_the_cap_are_its_names() {
         // The round form: the pattern is the name's and the cap is not the flat one (round, square, or none stated).
         for cap in [None, Some(0.0), Some(2.0), Some(f64::NAN)] {
             assert!(cells_give_dash((4, false), Some(4.0), cap), "{cap:?}");

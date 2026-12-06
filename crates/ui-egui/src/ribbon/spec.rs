@@ -2,7 +2,7 @@
 //!
 //! A control's `id` is the
 //! name the map gives it. Its caption is a label the map confirms ([`Ctl::l`]) or, where the map has none, a caption of
-//! DiaCraft's own that stands in until a source confirms one ([`Ctl::g`]; the map says not to derive a label from an id,
+//! RDrawCraft's own that stands in until a source confirms one ([`Ctl::g`]; the map says not to derive a label from an id,
 //! so none is derived: each is written out by hand and [`unconfirmed_captions`] lists them). A control works only when it
 //! names a [`Ctl::command`] that exists; every other control is drawn disabled.
 //!
@@ -761,7 +761,7 @@ const SWIMLANE_ORIENTATION_ITEMS: &[Ctl] = &[
         .mark(Mark::SwimlaneOrientation("vertical")),
 ];
 
-/// The rows of the menu of Home, Tools, Connection Point. **Their ids are ours**, and so are the words: a DiaCraft extra beyond the reference app. They act
+/// The rows of the menu of Home, Tools, Connection Point. **Their ids are ours**, and so are the words: a RDrawCraft extra beyond the reference app. They act
 /// on every edge of the shapes selected, and are greyed when that would change nothing (`edit/conn_edges.rs`). The control has no command of its own, since the Connection Point tool is not built;
 /// when it is, the control becomes a split button, the tool on its face and these rows on its arrow.
 const CONNECTION_POINT_ITEMS: &[Ctl] = &[
@@ -1159,7 +1159,7 @@ static DRAW: Tab = Tab {
             i(Base::TextA),
             &[Slot::Big(c("DrawConvertInkToText", i(Base::TextA).with(Badge::Arrow)).g("Ink to Text"))],
         ),
-        // **A DiaCraft extra beyond the map** (owner, 2026-11-25): the shape operations are hard to find under Developer, Shape Design, so the Draw tab has a
+        // **A RDrawCraft extra beyond the map** (owner, 2026-11-25): the shape operations are hard to find under Developer, Shape Design, so the Draw tab has a
         // menu of the same items ([`DRAW_OPERATIONS`]: the Developer menu's and Fit Curve), in a group of its own after Convert: it is the last group, so the row gives it up first when the
         // window is narrow. The control has an id of its own (`DrawShapeOperations`); Developer keeps `OperationsMenu`, as the map has it.
         g(
@@ -1572,7 +1572,7 @@ static VIEW: Tab = Tab {
         // Dynamic Grid is the document's `dynamic_grid` (`snap.set`; a press sends the option the other way from how the document has it, so
         // the `true` here only names the option); AutoConnect is the drawing's box (`autoconnect.set`: the arrows on a shape the pointer rests on); Connection Points is
         // the window's own (`view.connectionPoints`, read from the file's drawing window); the launcher opens the Snap & Glue dialog.
-        // The second column is **DiaCraft's own addition, beside the dialog** (the desktop reference application has no Snap box on its View tab, only its
+        // The second column is **RDrawCraft's own addition, beside the dialog** (the desktop reference application has no Snap box on its View tab, only its
         // web application does): Snap is the dialog's Snap switch and Snap to Grid its Snap to > Grid box, each the document's own option
         // (`snap`, `grid`) read and sent the same way Dynamic Grid is. The ids are the map's names of the commands that are off its ribbon (`SnapToggle`,
         // `SnapToGrid`); the captions are ours.
@@ -1645,7 +1645,7 @@ const OPERATIONS: &[Ctl] = &[
 ];
 
 /// The Draw tab's Shape Operations menu (ours): the items of [`OPERATIONS`] and **Fit Curve** (`FitCurveDialog`, the command's id, which opens
-/// the dialog, `operations.fitCurveDialog`), a DiaCraft extra beyond the reference app's ribbon, which lists it among the commands that are not on it. Both menus run the same
+/// the dialog, `operations.fitCurveDialog`), a RDrawCraft extra beyond the reference app's ribbon, which lists it among the commands that are not on it. Both menus run the same
 /// commands and are enabled alike.
 const DRAW_OPERATIONS: &[Ctl] = &[
     c("ShapesObjectUnion", i(Base::Rect)).g("Union").cmd("operations.union"),

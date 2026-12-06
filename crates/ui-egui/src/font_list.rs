@@ -18,16 +18,16 @@ const MAX_FAMILIES: usize = 10_000;
 fn system_scan() -> Scan {
     Arc::new(|| {
         if cfg!(target_arch = "wasm32") {
-            diacraft_fonts::FontDb::bundled().families()
+            rdrawcraft_fonts::FontDb::bundled().families()
         } else {
-            diacraft_fonts::FontDb::system_and_bundled().families()
+            rdrawcraft_fonts::FontDb::system_and_bundled().families()
         }
     })
 }
 
-/// The scan that lists the families of the faces the application found once and shares (`DiacraftApp::with_fonts`): no folder is read again.
+/// The scan that lists the families of the faces the application found once and shares (`RdrawcraftApp::with_fonts`): no folder is read again.
 /// It runs on the Font box's own thread, which waits there for the faces if they are still being read.
-pub fn shared_scan(fonts: diacraft_engine::measure::SharedFonts) -> Scan {
+pub fn shared_scan(fonts: rdrawcraft_engine::measure::SharedFonts) -> Scan {
     Arc::new(move || fonts.get().families())
 }
 
@@ -64,9 +64,9 @@ impl FontList {
         }
         let (tx, rx) = channel();
         let wake = ctx.clone();
-        let spawned = std::thread::Builder::new().name("diacraft-fonts".into()).spawn(move || {
+        let spawned = std::thread::Builder::new().name("rdrawcraft-fonts".into()).spawn(move || {
             // A scan that panics is a list with nothing in it: the box then offers only the face the shape has.
-            let found = diacraft_engine::guard::catch_panic(|| scan()).unwrap_or_default();
+            let found = rdrawcraft_engine::guard::catch_panic(|| scan()).unwrap_or_default();
             // A send that fails means the window is gone (the list was dropped with it): there is nobody to tell.
             let _ = tx.send(found);
             wake.request_repaint();

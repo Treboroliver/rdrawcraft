@@ -2,7 +2,7 @@
 //! toolchain the gate uses.
 //!
 //! The fuzz crates (`crates/*/fuzz/`) are workspaces of their own: cargo-fuzz wants nightly and sanitizer flags, so they
-//! stay out of the DiaCraft workspace, and nothing else the gate runs compiles them. A target whose raw string was closed
+//! stay out of the RDrawCraft workspace, and nothing else the gate runs compiles them. A target whose raw string was closed
 //! early went unnoticed that way until someone built it by hand. This step runs `cargo check --all-targets --all-features` on
 //! each fuzz crate's own manifest, with `--cfg fuzzing` as a libFuzzer build has it: no nightly, no sanitizer and no linking,
 //! which is all that a compile error needs.

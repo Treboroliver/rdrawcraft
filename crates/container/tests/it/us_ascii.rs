@@ -1,8 +1,8 @@
 //! `ParseOptions::allow_us_ascii`: a document that declares `US-ASCII` is read as UTF-8 when it asks for it and
 //! every byte of it is below 0x80, and is refused, as every encoding but UTF-8 and UTF-16 always was, in every other case. Off unless asked for.
 
-use diacraft_container::xml::{ParseOptions, PullLimits, XmlError, XmlText, parse_with_options};
-use diacraft_container::{Work, XmlLimits};
+use rdrawcraft_container::xml::{ParseOptions, PullLimits, XmlError, XmlText, parse_with_options};
+use rdrawcraft_container::{Work, XmlLimits};
 
 fn asked() -> ParseOptions {
     ParseOptions { allow_us_ascii: true, ..ParseOptions::default() }

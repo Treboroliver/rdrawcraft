@@ -2,11 +2,11 @@
 //!). Every assertion is about where ink is, in paper inches, with the bundled faces and one face built in code: the places are the pixels the
 //! renderer paints, and not the numbers the layout gave it.
 
-use diacraft_doc::RowKey;
-use diacraft_fonts::FontDb;
-use diacraft_fonts::synth::SynthFont;
-use diacraft_render::Renderer;
-use diacraft_testkit::build::ShapeBuilder;
+use rdrawcraft_doc::RowKey;
+use rdrawcraft_fonts::FontDb;
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_render::Renderer;
+use rdrawcraft_testkit::build::ShapeBuilder;
 
 use crate::support::*;
 

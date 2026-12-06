@@ -6,9 +6,9 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, Document, Owner, Resolver, RowKey, SheetRef, Value as Held};
-use diacraft_engine::{EngineError, Session};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_doc::{Cell, CellAddr, Document, Owner, Resolver, RowKey, SheetRef, Value as Held};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 use serde_json::{Value, json};
 
 use crate::edit::{doc, drop_shape, id_of, route};
@@ -798,7 +798,7 @@ fn hostile_params_are_refused_without_a_panic_and_change_nothing() {
 /// Where connector 3's rows put its ends on the page, against where the connection points it is glued to are: a connector routed again after the shapes moved ends on both.
 fn ends_on_their_points(s: &Session) -> bool {
     let d = doc(s);
-    let points = |id: u32| diacraft_engine::draw::connection_points(d, 1, id);
+    let points = |id: u32| rdrawcraft_engine::draw::connection_points(d, 1, id);
     let anchor = |from_cell: &str| {
         let c = d.page(1).unwrap().connects.iter().find(|c| c.from_sheet == 3 && c.from_cell.as_deref() == Some(from_cell)).unwrap();
         let p = points(c.to_sheet).into_iter().find(|p| p.index == c.to_part.unwrap() - 100).unwrap();
@@ -971,8 +971,8 @@ fn master_literal_reaches_only_members_of_the_edited_master_shape() {
     }
     let drawing = doc(&s);
     let member = drawing.shape(&drawing.find_shape(Owner::Page(1), 11).unwrap()).unwrap();
-    let diacraft_doc::Lookup::Found(held) = member.sheet.lookup(&addr) else { panic!("missing inherited cell") };
-    assert_eq!(held.formula, diacraft_doc::FormulaSlot::Inherit);
+    let rdrawcraft_doc::Lookup::Found(held) = member.sheet.lookup(&addr) else { panic!("missing inherited cell") };
+    assert_eq!(held.formula, rdrawcraft_doc::FormulaSlot::Inherit);
     assert_eq!((held.error.as_deref(), held.unit.as_deref()), (None, None));
     assert_eq!(held.raw.get("probe"), Some("member"));
 }
@@ -992,23 +992,23 @@ fn a_batch_works_out_each_page_it_touched_once_and_a_masters_cell_only_the_pages
     let mut s = session_of(doc);
     // Fifty writes to each of two pages: two commits.
     let writes: Vec<Value> = (0..100).map(|k| json!({"page": 1 + (k % 2), "id": 10, "cell": "Width", "formula": format!("{}", 3 + k)})).collect();
-    diacraft_calc::work::reset();
+    rdrawcraft_calc::work::reset();
     run(&mut s, "sheet.set_cells", json!({"writes": writes}));
-    assert_eq!(diacraft_calc::work::commits(), 2, "one commit for each page touched");
+    assert_eq!(rdrawcraft_calc::work::commits(), 2, "one commit for each page touched");
     // A master's cell: the two pages that hold an instance, and not the third.
-    diacraft_calc::work::reset();
+    rdrawcraft_calc::work::reset();
     run(&mut s, "sheet.set_cell", json!({"master": 1, "id": 5, "cell": "Width", "formula": "4"}));
-    assert_eq!(diacraft_calc::work::commits(), 2, "the pages with an instance of the master");
+    assert_eq!(rdrawcraft_calc::work::commits(), 2, "the pages with an instance of the master");
     // The document's cell: every page.
-    diacraft_calc::work::reset();
+    rdrawcraft_calc::work::reset();
     let mut d = doc_of(&s).clone();
     Arc::make_mut(&mut d.sheet)
         .set_cell(&CellAddr::in_row("User", None, RowKey::name("Rate"), "Value"), Cell::constant(Held::from_text("3")))
         .unwrap();
     let mut s = session_of(d);
-    diacraft_calc::work::reset();
+    rdrawcraft_calc::work::reset();
     run(&mut s, "sheet.set_cell", json!({"document": true, "cell": "User.Rate.Value", "formula": "5"}));
-    assert_eq!(diacraft_calc::work::commits(), 3, "every page, as a whole page");
+    assert_eq!(rdrawcraft_calc::work::commits(), 3, "every page, as a whole page");
     assert_eq!(check_session(&s), Ok(()));
 }
 
@@ -1046,7 +1046,7 @@ fn a_chain_on(s: &mut Session, label: &str, keys: &Value) {
         (json!(9.0), json!(18.0)),
         "{label}: the cells that read the written one follow it"
     );
-    let report = diacraft_calc::recalc_all(doc(s), &diacraft_calc::Budget::default());
+    let report = rdrawcraft_calc::recalc_all(doc(s), &rdrawcraft_calc::Budget::default());
     assert!(report.differed.is_empty(), "{label}: a full recalculation differs from the drawing: {:?}", report.differed);
     run(s, "edit.undo", json!({}));
     assert_eq!((read(s, "User.B.Value"), read(s, "User.C.Value")), (json!(6.0), json!(12.0)), "{label}: undo");

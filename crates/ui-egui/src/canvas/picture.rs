@@ -19,9 +19,9 @@ use std::collections::VecDeque;
 use std::sync::Arc;
 use std::time::Duration;
 
-use diacraft_engine::Session;
-use diacraft_engine::doc::Document;
-use diacraft_render::{Limits, Rendered, SkipKind, Skipped, View};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::doc::Document;
+use rdrawcraft_render::{Limits, Rendered, SkipKind, Skipped, View};
 use egui::{Context, Rect, TextureHandle, TextureOptions, pos2, vec2};
 use kurbo::Affine;
 
@@ -60,7 +60,7 @@ const FAILURE_BACKOFF: Duration = Duration::from_secs(1);
 const MAX_PENDING: usize = 8;
 
 /// What the page says when the drawing of it failed and no picture came: the renderer met a bug and the frame is lost.
-pub const LOST_FRAME: &str = "This page could not be drawn. DiaCraft met an internal problem while drawing it. \
+pub const LOST_FRAME: &str = "This page could not be drawn. RDrawCraft met an internal problem while drawing it. \
     Your drawing is not changed. Please report this bug.";
 
 /// A part of a page, in inches from its lower left corner, y up.
@@ -585,7 +585,7 @@ impl Pictures {
         } else if shapes > 0 && lit == 0 {
             let which = if shapes == 1 { "the shape on it" } else { "any of its shapes" };
             let words = format!(
-                "This page could not be drawn: DiaCraft could not draw {which}, because of an internal problem. \
+                "This page could not be drawn: RDrawCraft could not draw {which}, because of an internal problem. \
                  Your drawing is not changed. Please report this bug."
             );
             self.lost = Some((page, generation, words));

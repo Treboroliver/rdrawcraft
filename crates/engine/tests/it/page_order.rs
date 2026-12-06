@@ -1,11 +1,11 @@
 //! **Background pages come first in the pages index** of a VSDX file, as in all 70 files of the corpus that hold both
 //! kinds. A drawing a session makes keeps its background pages before its foreground ones, so a new drawing is saved in that order. A drawing opened from a file that has
 //! another order keeps the file's order in a plain save, which changes only what was edited; a **Save As** to a VSDX type, and a drawing written from the model alone, write the background
-//! pages first, and the drawing in the session becomes what the file holds (no undo step), so the next save compares the same order. `.diacraft` keeps the model's page order, as it keeps
+//! pages first, and the drawing in the session becomes what the file holds (no undo step), so the next save compares the same order. `.rdrawcraft` keeps the model's page order, as it keeps
 //! the whole model.
 
-use diacraft_engine::Session;
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, cell, shape};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, cell, shape};
 use serde_json::json;
 
 use crate::edit::doc;
@@ -119,8 +119,8 @@ fn a_save_as_of_a_drawing_already_in_order_changes_no_page_of_the_session() {
 fn a_drawing_written_from_the_model_alone_has_its_background_pages_first_and_the_check_names_nothing() {
     let dir = Dir::new();
     let (mut s, _) = opened(&dir);
-    // The drawing as a `.diacraft` file keeps the model's order, as it keeps the whole model.
-    let native = dir.path("copy.diacraft");
+    // The drawing as a `.rdrawcraft` file keeps the model's order, as it keeps the whole model.
+    let native = dir.path("copy.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": native }));
     let held = reopened(&native);
     assert_eq!(page_names(&held), ["Front", "Back", "Last"], "the native file is the model, in the model's order");
@@ -154,13 +154,13 @@ fn a_vsdx_file_read_after_a_native_visit_holds_the_same_content_in_either_order(
 /// The page the drawing window of a saved VSDX file opens and the `TopPage` of its document settings, as the file says them.
 fn start_page(path: &str) -> (Option<String>, Option<String>) {
     let bytes = std::fs::read(path).unwrap();
-    let package = diacraft_opc::Package::read(&bytes, &diacraft_opc::Limits::default()).unwrap();
+    let package = rdrawcraft_opc::Package::read(&bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     let top = package.rels("/").unwrap();
     let document = top.items.iter().find(|r| r.ty.ends_with("/document")).unwrap().target.clone().unwrap();
     let windows = package.rels(&document).unwrap().items.iter().find(|r| r.ty.ends_with("/windows")).unwrap().target.clone().unwrap();
-    let windows = diacraft_opc::xml::parse(package.part(&windows).unwrap()).unwrap();
+    let windows = rdrawcraft_opc::xml::parse(package.part(&windows).unwrap()).unwrap();
     let page = windows.children_named("Window").find(|w| w.attr("WindowType") == Some("Drawing")).and_then(|w| w.attr("Page")).map(str::to_owned);
-    let settings = diacraft_opc::xml::parse(package.part(&document).unwrap()).unwrap();
+    let settings = rdrawcraft_opc::xml::parse(package.part(&document).unwrap()).unwrap();
     let top_page = settings.child("DocumentSettings").and_then(|s| s.attr("TopPage")).map(str::to_owned);
     (page, top_page)
 }

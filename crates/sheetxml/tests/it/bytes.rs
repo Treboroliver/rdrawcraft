@@ -1,9 +1,9 @@
 //! The byte budget of a reader: what `with_bytes`, `take_bytes`, `take_exact` and `give_bytes` do, what the reader charges for a sheet, and what it
 //! does when the budget is spent. The prices themselves are `price.rs`'s; these hold each charge of the reader to them, counted.
 
-use diacraft_sheetxml::model::cost::push_bytes;
-use diacraft_sheetxml::price::{self, FORMULA_BYTES, FORMULA_NODE_BYTES, PLACED_BYTES, arc_str, cell_node_bytes};
-use diacraft_sheetxml::{LimitKind, SheetReader};
+use rdrawcraft_sheetxml::model::cost::push_bytes;
+use rdrawcraft_sheetxml::price::{self, FORMULA_BYTES, FORMULA_NODE_BYTES, PLACED_BYTES, arc_str, cell_node_bytes};
+use rdrawcraft_sheetxml::{LimitKind, SheetReader};
 
 use super::{BIG, Main, parse, read, read_el, read_with};
 
@@ -55,7 +55,7 @@ fn a_charge_given_back_is_available_again_and_more_than_was_taken_is_not_given()
 
 #[test]
 fn the_class_word_of_the_byte_budget_is_too_much_memory_and_the_error_says_what_it_was() {
-    let e = diacraft_sheetxml::LimitError { kind: LimitKind::Bytes, max: 7 };
+    let e = rdrawcraft_sheetxml::LimitError { kind: LimitKind::Bytes, max: 7 };
     assert_eq!((e.kind.class(), e.kind.what()), ("too_much_memory", "bytes of memory to read the file"));
     assert_eq!(e.to_string(), "the file holds more than 7 bytes of memory to read the file");
 }
@@ -66,10 +66,10 @@ fn a_sheet_that_does_not_fit_the_byte_budget_is_refused_whole_and_one_that_does_
     let needed = read_with::<Main>(xml, BIG).unwrap().reader.stats().bytes;
     let at = |bytes: u64| {
         let el = parse(xml);
-        let sc = diacraft_sheetxml::Scope::<Main>::empty().enter(&el);
+        let sc = rdrawcraft_sheetxml::Scope::<Main>::empty().enter(&el);
         let mut reader = SheetReader::new(BIG).with_bytes(bytes);
-        let mut warnings = diacraft_sheetxml::Warnings::new(5);
-        let mut cx = diacraft_sheetxml::Cx::new(&mut warnings, "/p.xml");
+        let mut warnings = rdrawcraft_sheetxml::Warnings::new(5);
+        let mut cx = rdrawcraft_sheetxml::Cx::new(&mut warnings, "/p.xml");
         reader.read_sheet_only(&mut cx, &el, &sc).map(|_| reader.stats().bytes)
     };
     assert_eq!(at(needed), Ok(needed));
@@ -102,11 +102,11 @@ fn a_formula_the_byte_budget_cannot_afford_is_kept_as_text_and_the_sheet_is_read
     // A budget with room for the cell and four nodes: the parser is given four nodes to make, cannot make nine, and the formula is kept as its text.
     let budget = cell_only + taken(4 * FORMULA_NODE_BYTES);
     let el = parse(xml);
-    let sc = diacraft_sheetxml::Scope::<Main>::empty().enter(&el);
+    let sc = rdrawcraft_sheetxml::Scope::<Main>::empty().enter(&el);
     let mut reader = SheetReader::new(BIG).with_bytes(budget);
-    let mut warnings = diacraft_sheetxml::Warnings::new(5);
+    let mut warnings = rdrawcraft_sheetxml::Warnings::new(5);
     let sheet = {
-        let mut cx = diacraft_sheetxml::Cx::new(&mut warnings, "/p.xml");
+        let mut cx = rdrawcraft_sheetxml::Cx::new(&mut warnings, "/p.xml");
         reader.read_sheet_only(&mut cx, &el, &sc).unwrap()
     };
     assert_eq!(sheet.cell("Qz").unwrap().formula.text(), Some("1+2+3+4+5+6+7+8+9"));
@@ -124,9 +124,9 @@ fn the_price_of_a_reader_that_reads_the_same_tree_twice_is_twice_the_price() {
     // A second sheet read through the same reader holds the words of the first (the unit, the row type): they cost nothing the second time, and the rest does.
     let mut reader = SheetReader::new(BIG);
     for _ in 0..2 {
-        let sc = diacraft_sheetxml::Scope::<Main>::empty().enter(&el);
-        let mut warnings = diacraft_sheetxml::Warnings::new(5);
-        let mut cx = diacraft_sheetxml::Cx::new(&mut warnings, "/p.xml");
+        let sc = rdrawcraft_sheetxml::Scope::<Main>::empty().enter(&el);
+        let mut warnings = rdrawcraft_sheetxml::Warnings::new(5);
+        let mut cx = rdrawcraft_sheetxml::Cx::new(&mut warnings, "/p.xml");
         reader.read_sheet_only(&mut cx, &el, &sc).unwrap();
     }
     let words = taken(price::INTERN_ENTRY_BYTES + arc_str(2) + price::INTERN_ENTRY_BYTES + arc_str(6));
@@ -137,9 +137,9 @@ fn the_price_of_a_reader_that_reads_the_same_tree_twice_is_twice_the_price() {
 /// Reads `xml` as a sheet through `reader`.
 fn read_through(reader: &mut SheetReader, xml: &str) {
     let el = parse(xml);
-    let sc = diacraft_sheetxml::Scope::<Main>::empty().enter(&el);
-    let mut warnings = diacraft_sheetxml::Warnings::new(5);
-    let mut cx = diacraft_sheetxml::Cx::new(&mut warnings, "/p.xml");
+    let sc = rdrawcraft_sheetxml::Scope::<Main>::empty().enter(&el);
+    let mut warnings = rdrawcraft_sheetxml::Warnings::new(5);
+    let mut cx = rdrawcraft_sheetxml::Cx::new(&mut warnings, "/p.xml");
     reader.read_sheet_only(&mut cx, &el, &sc).unwrap();
 }
 

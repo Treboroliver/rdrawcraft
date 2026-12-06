@@ -1,12 +1,12 @@
-//! The plan's tests of the carrier, in this format (CARRYVSDX's list, with the `.odg`'s own: the entries of DiaCraft's folder, the manifest, and the judge of the items). Each
+//! The plan's tests of the carrier, in this format (CARRYVSDX's list, with the `.odg`'s own: the entries of RDrawCraft's folder, the manifest, and the judge of the items). Each
 //! file is the real writer's and each read-back the real reader's; a file another program changed is the written one changed by hand at the text of one part and packed again.
 
 use std::sync::Arc;
 
-use diacraft_container::zip::{ArchiveWriter, Method};
-use diacraft_doc::{Document, Format, PartRole};
-use diacraft_odg::package::Package;
-use diacraft_odg::{Limits, SaveNote, WriteError, WriteOptions, read, write_with};
+use rdrawcraft_container::zip::{ArchiveWriter, Method};
+use rdrawcraft_doc::{Document, Format, PartRole};
+use rdrawcraft_odg::package::Package;
+use rdrawcraft_odg::{Limits, SaveNote, WriteError, WriteOptions, read, write_with};
 
 use crate::carry::{repack, written};
 use crate::carry_model::{vsdx_data_of, vsdx_model, vsdx_part};
@@ -35,33 +35,33 @@ fn text_of(bytes: &[u8], name: &str) -> String {
     String::from_utf8(package.part(name).unwrap_or_else(|| panic!("no entry {name}")).to_vec()).unwrap()
 }
 
-/// The names of the entries of DiaCraft's own folder, but the document file.
+/// The names of the entries of RDrawCraft's own folder, but the document file.
 fn carried_entries(bytes: &[u8]) -> Vec<String> {
     Package::read(bytes, &Limits::default())
         .unwrap()
         .entries()
         .map(|e| e.name.clone())
-        .filter(|n| n.starts_with("DiaCraft/") && n != "DiaCraft/document.xml")
+        .filter(|n| n.starts_with("RDrawCraft/") && n != "DiaCraft/document.xml")
         .collect()
 }
 
-/// The package with every `diacraft:` attribute taken off `content.xml` and DiaCraft's folder and its manifest rows taken out: what a program that knows nothing of DiaCraft's data is left with.
+/// The package with every `rdrawcraft:` attribute taken off `content.xml` and RDrawCraft's folder and its manifest rows taken out: what a program that knows nothing of RDrawCraft's data is left with.
 fn without_the_data(bytes: &[u8]) -> Vec<u8> {
     rebuild(bytes, |name, data| {
-        if name.starts_with("DiaCraft/") {
+        if name.starts_with("RDrawCraft/") {
             return None;
         }
         let mut text = String::from_utf8_lossy(&data).into_owned();
         match name {
             "content.xml" => {
-                while let Some(at) = text.find(" diacraft:") {
+                while let Some(at) = text.find(" rdrawcraft:") {
                     let open = text[at..].find('"').unwrap() + at;
                     let close = text[open + 1..].find('"').unwrap() + open + 1;
                     text.replace_range(at..=close, "");
                 }
             }
             "META-INF/manifest.xml" => {
-                text = text.lines().filter(|l| !l.contains("DiaCraft/")).collect::<Vec<_>>().join("\n");
+                text = text.lines().filter(|l| !l.contains("RDrawCraft/")).collect::<Vec<_>>().join("\n");
             }
             _ => return Some(data),
         }
@@ -69,7 +69,7 @@ fn without_the_data(bytes: &[u8]) -> Vec<u8> {
     })
 }
 
-fn doc_with_parts(parts: Vec<Arc<diacraft_doc::Part>>) -> Document {
+fn doc_with_parts(parts: Vec<Arc<rdrawcraft_doc::Part>>) -> Document {
     let mut doc = crate::model_write::blank(1);
     for part in parts {
         doc.parts.push(part);
@@ -78,11 +78,11 @@ fn doc_with_parts(parts: Vec<Arc<diacraft_doc::Part>>) -> Document {
 }
 
 /// The warnings of the carrier's own: a stale item, an item or a record left out, a part refused (a warning about the cells of a group's entry is the document file's older ones).
-fn carrier_warnings(report: &diacraft_odg::ReadReport) -> u64 {
+fn carrier_warnings(report: &rdrawcraft_odg::ReadReport) -> u64 {
     report
         .warning_counts
         .iter()
-        .filter(|(class, _)| class.starts_with("diacraft_item") || class.starts_with("diacraft_part") || **class == "diacraft_stale")
+        .filter(|(class, _)| class.starts_with("rdrawcraft_item") || class.starts_with("rdrawcraft_part") || **class == "rdrawcraft_stale")
         .map(|(_, n)| *n)
         .sum()
 }
@@ -99,20 +99,20 @@ fn the_manifest_lists_every_entry_and_the_folder_with_a_media_type() {
         let row = package.manifest().entry(name).unwrap_or_else(|| panic!("{name} has no row in the manifest"));
         assert!(row.media_type.as_deref().is_some_and(|m| !m.is_empty()), "{name}: {row:?}");
     }
-    let folder = package.manifest().entry("DiaCraft/").expect("a row for the folder DiaCraft/");
+    let folder = package.manifest().entry("RDrawCraft/").expect("a row for the folder RDrawCraft/");
     assert_eq!(folder.media_type.as_deref(), Some("application/vnd.diacraft.parts"), "{folder:?}");
-    assert!(package.entry("DiaCraft/").is_none(), "no ZIP entry is written for the folder");
+    assert!(package.entry("RDrawCraft/").is_none(), "no ZIP entry is written for the folder");
     let (back, report) = read(&bytes, &Limits::default()).unwrap();
     assert_eq!(report.carry.left_out, 0, "{:?}", report.warnings);
     assert!(
-        back.parts.iter().all(|p| p.format != Format::Odf || !p.name.starts_with("DiaCraft/")),
-        "DiaCraft's entries are no part of the OpenDocument package"
+        back.parts.iter().all(|p| p.format != Format::Odf || !p.name.starts_with("RDrawCraft/")),
+        "RDrawCraft's entries are no part of the OpenDocument package"
     );
 }
 
 #[test]
 fn the_file_draws_the_same_without_the_entries() {
-    // The file with all of DiaCraft's data taken out says the same markup as the file of the same drawing that carries none: nothing of the VSDX data is a cell, a style attribute or a place that
+    // The file with all of RDrawCraft's data taken out says the same markup as the file of the same drawing that carries none: nothing of the VSDX data is a cell, a style attribute or a place that
     // the file's own markup says.
     let with = written(&vsdx_model());
     let stripped = without_the_data(&with);
@@ -127,8 +127,8 @@ fn the_file_draws_the_same_without_the_entries() {
         let page = Arc::make_mut(bare.pages.get_mut(0).unwrap());
         for at in 0..page.shapes.len() {
             let shape = Arc::make_mut(page.shapes.get_mut(at).unwrap());
-            shape.raw = diacraft_doc::RawAttrs::new();
-            shape.passthrough = diacraft_doc::Passthrough::new();
+            shape.raw = rdrawcraft_doc::RawAttrs::new();
+            shape.passthrough = rdrawcraft_doc::Passthrough::new();
             shape.data1 = None;
             shape.data2 = None;
             shape.data3 = None;
@@ -185,7 +185,7 @@ fn a_macro_part_is_never_parsed() {
 
 #[test]
 fn a_carried_entry_one_byte_over_the_cap_is_refused_in_words() {
-    let cap = usize::try_from(diacraft_container::limits::MAX_PART_BYTES).unwrap();
+    let cap = usize::try_from(rdrawcraft_container::limits::MAX_PART_BYTES).unwrap();
     let doc = doc_with_parts(vec![vsdx_part(
         "/visio/embeddings/big.bin",
         "application/octet-stream",
@@ -229,7 +229,7 @@ fn a_crafted_vsdx_part_name_never_reaches_outside_a_vsdx() {
     for bad in ["/visio/../outside.bin", "/..", "visio/relative.bin", "C:/drive.bin", "/visio//empty.bin", "/visio/x\\y.bin"] {
         let edited = repack(&bytes, "DiaCraft/document.xml", |t| t.replacen("name=\"/visio/a.bin\"", &format!("name=\"{bad}\""), 1));
         let (back, report) = read(&edited, &Limits::default()).unwrap();
-        assert_eq!(report.warned("diacraft_part_name_refused"), 1, "{bad:?}: {:?}", report.warnings);
+        assert_eq!(report.warned("rdrawcraft_part_name_refused"), 1, "{bad:?}: {:?}", report.warnings);
         assert!(back.parts.iter().all(|p| !p.name.contains("..") && &*p.name != bad), "{bad:?}");
         assert!(back.parts.iter().any(|p| &*p.name == "/visio/b.bin"), "the part that is fine is read");
     }
@@ -247,7 +247,7 @@ fn a_crafted_vsdx_part_name_never_reaches_outside_a_vsdx() {
     );
     let edited = repack(&written(&good), "DiaCraft/document.xml", |t| t.replacen("name=\"/visio/b.bin\"", "name=\"/VISIO/A.BIN\"", 1));
     let (back, report) = read(&edited, &Limits::default()).unwrap();
-    assert_eq!(report.warned("diacraft_part_name_refused"), 1, "{:?}", report.warnings);
+    assert_eq!(report.warned("rdrawcraft_part_name_refused"), 1, "{:?}", report.warnings);
     assert_eq!(back.parts.iter().filter(|p| p.format == Format::Vsdx).count(), 1);
 }
 
@@ -258,7 +258,7 @@ fn an_item_naming_a_missing_entry_is_dropped_with_a_note() {
     let first = entries.first().expect("an entry").clone();
     let without = rebuild(&bytes, |name, data| (name != first).then_some(data));
     let (back, report) = read(&without, &Limits::default()).unwrap();
-    assert_eq!(report.warned("diacraft_item_entry"), 1, "{:?}", report.warnings);
+    assert_eq!(report.warned("rdrawcraft_item_entry"), 1, "{:?}", report.warnings);
     assert!(report.carry.left_out >= 1);
     let total = vsdx_model().parts.iter().filter(|p| p.role != PartRole::Thumbnail && p.format == Format::Vsdx).count();
     assert!(back.parts.iter().filter(|p| p.format == Format::Vsdx).count() < total, "the part whose entry is gone is left out");
@@ -272,7 +272,7 @@ fn two_items_naming_one_entry_are_dropped_with_a_note() {
     assert!(entries.len() >= 2);
     let edited = repack(&bytes, "DiaCraft/document.xml", |t| t.replacen(&format!("path=\"{}\"", entries[1]), &format!("path=\"{}\"", entries[0]), 1));
     let (_, report) = read(&edited, &Limits::default()).unwrap();
-    assert!(report.warned("diacraft_item_entry") >= 1, "{:?}", report.warnings);
+    assert!(report.warned("rdrawcraft_item_entry") >= 1, "{:?}", report.warnings);
     assert!(report.carry.left_out >= 1);
 }
 
@@ -289,7 +289,7 @@ fn a_stale_item_is_dropped_when_its_native_output_changed() {
     );
     assert!(data.iter().any(|d| d.starts_with("page 1 shape 2 raw")), "the shapes that were not changed keep theirs");
     assert!(data.iter().any(|d| d.starts_with("page 1 raw")), "and so does the page");
-    assert_eq!(report.warned("diacraft_stale"), 1, "{:?}", report.warnings);
+    assert_eq!(report.warned("rdrawcraft_stale"), 1, "{:?}", report.warnings);
     // The document's item sits beside its title: another program retitles the drawing.
     let retitled = repack(&bytes, "meta.xml", |t| t.replacen("<dc:title>Untitled</dc:title>", "<dc:title>Another</dc:title>", 1));
     let (back, report) = read(&retitled, &Limits::default()).unwrap();
@@ -338,7 +338,7 @@ fn lo_files() {
     let no_folder_row = rebuild(&with, |name, data| {
         if name == "META-INF/manifest.xml" {
             let text = String::from_utf8(data).unwrap();
-            return Some(text.lines().filter(|l| !l.contains("full-path=\"DiaCraft/\"")).collect::<Vec<_>>().join("\n").into_bytes());
+            return Some(text.lines().filter(|l| !l.contains("full-path=\"RDrawCraft/\"")).collect::<Vec<_>>().join("\n").into_bytes());
         }
         Some(data)
     });
@@ -364,8 +364,8 @@ fn an_unedited_save_of_a_file_that_carries_data_is_no_edit_and_an_edit_keeps_the
     let bytes = written(&vsdx_model());
     let (doc, report) = read(&bytes, &Limits::default()).unwrap();
     let before = vsdx_data_of(&doc);
-    let save = |doc: &Document, bytes: &[u8], index: &diacraft_odg::ShapeIndex| {
-        write_with(doc, Some(&diacraft_odg::OriginalPackage { bytes, index }), &WriteOptions::default())
+    let save = |doc: &Document, bytes: &[u8], index: &rdrawcraft_odg::ShapeIndex| {
+        write_with(doc, Some(&rdrawcraft_odg::OriginalPackage { bytes, index }), &WriteOptions::default())
             .unwrap_or_else(|e| panic!("the save was refused: {e} ({})", e.class()))
     };
     let same = save(&doc, &bytes, &report.index);
@@ -377,7 +377,7 @@ fn an_unedited_save_of_a_file_that_carries_data_is_no_edit_and_an_edit_keeps_the
         let shape = Arc::make_mut(page.shapes.get_mut(0).unwrap());
         let sheet = Arc::make_mut(&mut shape.sheet);
         let cell = sheet.cells.get_mut("PinX").unwrap();
-        cell.value = Some(diacraft_doc::Value::from_number(4.5).unwrap());
+        cell.value = Some(rdrawcraft_doc::Value::from_number(4.5).unwrap());
     }
     let edited = save(&moved, &bytes, &report.index);
     assert!(edited.edited);
@@ -400,7 +400,7 @@ fn the_attributes_of_a_vsdx_objects_foreign_data_come_back_in_the_foreign_data()
         let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
         let shape = Arc::make_mut(page.shapes.get_mut(0).unwrap());
         let mut foreign = (**shape.foreign.as_ref().unwrap()).clone();
-        foreign.attrs = diacraft_doc::RawAttrs::from_pairs(attrs);
+        foreign.attrs = rdrawcraft_doc::RawAttrs::from_pairs(attrs);
         shape.foreign = Some(Arc::new(foreign));
     }
     let bytes = written(&doc);
@@ -414,14 +414,14 @@ fn the_attributes_of_a_vsdx_objects_foreign_data_come_back_in_the_foreign_data()
     assert!(foreign.picture.is_some(), "the replacement picture is the markup's");
 }
 
-/// For a shape written into a file: its text is written as plain characters, the formatting is DiaCraft's data, and the stamp covers that formatting too (the plain text's): a formatting
+/// For a shape written into a file: its text is written as plain characters, the formatting is RDrawCraft's data, and the stamp covers that formatting too (the plain text's): a formatting
 /// edit made in another program changes the markup and not the characters, and the file wins.
 #[test]
 fn a_formatting_edit_of_a_text_put_into_a_file_wins_over_what_was_carried() {
     use crate::drawing::Drawing;
     use crate::model_text::{chars, row, section};
     use crate::write_core::{custom, open, real};
-    use diacraft_doc::{Text, TextPart};
+    use rdrawcraft_doc::{Text, TextPart};
     let mut o = open(&Drawing::a4().page(&custom("s1", "1cm")));
     let id = o.index.next_id(0).unwrap();
     let mut shape = crate::write_new::rectangle(id, "Typed", (2.0, 8.0, 3.0, 1.0));
@@ -434,9 +434,9 @@ fn a_formatting_edit_of_a_text_put_into_a_file_wins_over_what_was_carried() {
     assert!(xml.contains("diacraft:fp-format="), "the carried text is stamped with its formatting: {xml}");
     // Unedited, the carried text is the model's (italic).
     let (back, report) = read(&saved.bytes, &Limits::default()).unwrap();
-    assert_eq!(report.warned("diacraft_stale"), 0, "{:?}", report.warnings);
+    assert_eq!(report.warned("rdrawcraft_stale"), 0, "{:?}", report.warnings);
     let typed = |d: &Document| d.pages.get(0).unwrap().shapes.iter().find(|s| s.name_u.as_deref() == Some("Typed")).cloned().unwrap();
-    let style_of_it = |shape: &diacraft_doc::Shape| {
+    let style_of_it = |shape: &rdrawcraft_doc::Shape| {
         let text = shape.text.as_ref().unwrap();
         let mut row_ix = None;
         for part in &text.parts {
@@ -463,9 +463,9 @@ fn a_formatting_edit_of_a_text_put_into_a_file_wins_over_what_was_carried() {
         t.replacen("<text:p>plain it end</text:p>", "<text:p><text:span text:style-name=\"TB\">plain it end</text:span></text:p>", 1)
     });
     let (back, report) = read(&edited, &Limits::default()).unwrap();
-    assert_eq!(report.warned("diacraft_stale"), 1, "{:?}", report.warnings);
+    assert_eq!(report.warned("rdrawcraft_stale"), 1, "{:?}", report.warnings);
     assert_eq!(style_of_it(&typed(&back)), Some(1.0), "the file's bold wins over the carried italic");
-    // A file an older DiaCraft wrote stamps the characters only (`fp-text`, no `fp-format`): there the carried formatting is kept as it was kept before the ruling, and the characters still judge the item.
+    // A file an older RDrawCraft wrote stamps the characters only (`fp-text`, no `fp-format`): there the carried formatting is kept as it was kept before the ruling, and the characters still judge the item.
     let legacy = repack(&saved.bytes, "content.xml", |t| {
         let at = t.find(" diacraft:fp-format=\"").expect("the stamp");
         let end = at + 1 + t[at + 1..].find('"').unwrap() + 1;
@@ -474,7 +474,7 @@ fn a_formatting_edit_of_a_text_put_into_a_file_wins_over_what_was_carried() {
     });
     assert!(!text_of(&legacy, "content.xml").contains("fp-format"));
     let (back, report) = read(&legacy, &Limits::default()).unwrap();
-    assert_eq!(report.warned("diacraft_stale"), 0, "{:?}", report.warnings);
+    assert_eq!(report.warned("rdrawcraft_stale"), 0, "{:?}", report.warnings);
     assert_eq!(style_of_it(&typed(&back)), Some(2.0), "a legacy stamp covers the characters, and the item's formatting stands");
 }
 
@@ -483,7 +483,7 @@ fn a_formatting_edit_of_a_text_put_into_a_file_wins_over_what_was_carried() {
 #[test]
 fn the_formatting_of_each_pages_carried_text_is_stamped_by_its_page() {
     use crate::model_text::{chars, row, section};
-    use diacraft_doc::{Text, TextPart};
+    use rdrawcraft_doc::{Text, TextPart};
     let mut doc = crate::model_write::blank(0);
     doc.add_page(Some("Second")).unwrap();
     for at in 0..2 {
@@ -497,7 +497,7 @@ fn the_formatting_of_each_pages_carried_text_is_stamped_by_its_page() {
     }
     let bytes = written(&doc);
     let (back, report) = read(&bytes, &Limits::default()).unwrap();
-    assert_eq!(report.warned("diacraft_stale"), 0, "{:?}", report.warnings);
+    assert_eq!(report.warned("rdrawcraft_stale"), 0, "{:?}", report.warnings);
     assert_eq!(back.pages.len(), 2);
     // The second page's text is set in a larger size in the markup.
     let edited = repack(&bytes, "content.xml", |t| {
@@ -505,18 +505,18 @@ fn the_formatting_of_each_pages_carried_text_is_stamped_by_its_page() {
         t.replacen("fo:font-size=\"14pt\"", "fo:font-size=\"16pt\"", 1)
     });
     let (_, report) = read(&edited, &Limits::default()).unwrap();
-    assert_eq!(report.warned("diacraft_stale"), 1, "only the page whose markup changed: {:?}", report.warnings);
+    assert_eq!(report.warned("rdrawcraft_stale"), 1, "only the page whose markup changed: {:?}", report.warnings);
 }
 
-/// The note of a save that carried data says what LibreOffice does with it, as measured (26.8.2.2): it keeps what DiaCraft put on shapes, and DiaCraft's folder with the document file
+/// The note of a save that carried data says what LibreOffice does with it, as measured (26.8.2.2): it keeps what RDrawCraft put on shapes, and RDrawCraft's folder with the document file
 /// because the manifest lists the folder with a media type; **the plan expected it to drop the document data, and it does not** (a program that does not list the folder does). The words say this and no more.
 #[test]
 fn the_note_says_what_libreoffice_keeps_of_the_data() {
     let saved = write_with(&vsdx_model(), None, &WriteOptions::default()).unwrap();
     let note = saved.notes.iter().find(|n| matches!(n, SaveNote::Carried { .. })).expect("a note of what was carried").to_string();
     assert!(note.contains("keeps it inside the file and reads it back"), "{note}");
-    assert!(note.contains("another program that saves the file may keep this data or leave it out, and what that program changes in the drawing wins where DiaCraft can tell"), "{note}");
-    assert!(note.contains("DiaCraft reads each piece of its own folder of document data back only while it still matches the drawing"), "{note}");
+    assert!(note.contains("another program that saves the file may keep this data or leave it out, and what that program changes in the drawing wins where RDrawCraft can tell"), "{note}");
+    assert!(note.contains("RDrawCraft reads each piece of its own folder of document data back only while it still matches the drawing"), "{note}");
     assert!(note.contains("never run or opened"), "{note}");
     // A drawing whose data is all on shapes does not speak of the folder, and says nothing of the macro project it does not hold.
     let only_shapes = SaveNote::Carried { classes: vec!["raw cells"], document_level: false, macros: false, objects: false }.to_string();

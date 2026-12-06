@@ -7,8 +7,8 @@
 
 use std::fmt;
 
-use diacraft_opc::{ErrorKind, OpcError, XmlError};
-use diacraft_sheetxml::{LimitError, LimitKind as SheetKind};
+use rdrawcraft_opc::{ErrorKind, OpcError, XmlError};
+use rdrawcraft_sheetxml::{LimitError, LimitKind as SheetKind};
 
 /// A cap this reader applies to what it builds. Each has a class word and the number that was passed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -115,7 +115,7 @@ pub enum VsdxError {
     Limit { kind: LimitKind, max: u64 },
     /// The document the reader built fails the model's own check of its caps (`Document::check_limits`). The reader keeps every cap as it
     /// builds, so this is a bug in the reader and not a property of the file; it is refused and not handed out.
-    Model(diacraft_doc::DocError),
+    Model(rdrawcraft_doc::DocError),
     /// A thread that was working for the read stopped (a panic in it), so the file was not read: a bug, and never a property of the file.
     Worker(&'static str),
 }

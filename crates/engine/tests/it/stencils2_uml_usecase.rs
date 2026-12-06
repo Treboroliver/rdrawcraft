@@ -16,7 +16,7 @@ fn every_master_of_uml_usecase_draws_with_nothing_skipped_and_its_ink_inside_its
 }
 
 #[test]
-fn every_master_of_uml_usecase_round_trips_through_vsdx_odg_and_diacraft_and_saves_again_as_no_edit() {
+fn every_master_of_uml_usecase_round_trips_through_vsdx_odg_and_rdrawcraft_and_saves_again_as_no_edit() {
     // The masters an `.odg` shows other programs as a rectangle are the family's to report (writes most outlines as they are drawn).
     let approximated = support::round_trips("uml-usecase");
     eprintln!("uml-usecase: written as a rectangle for other programs in an .odg: {approximated:?}");

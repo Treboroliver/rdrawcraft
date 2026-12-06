@@ -23,8 +23,8 @@
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 
-use diacraft_container::Work;
-use diacraft_container::xml_scan::{AttrSpan, Tag, TagKind, scan_tags, tag_attributes};
+use rdrawcraft_container::Work;
+use rdrawcraft_container::xml_scan::{AttrSpan, Tag, TagKind, scan_tags, tag_attributes};
 
 use super::scan::{Ask, Fam, PartKind, scan_part_asking};
 use super::splice::{Splicer, escape_value};
@@ -273,8 +273,8 @@ fn look(bytes: &[u8], limits: &Limits, work: &mut WriteWork) -> Result<Look, Wri
     work.elements_walked = work.elements_walked.saturating_add(container.xml_events);
     match result {
         Ok(()) => Ok(found),
-        Err(diacraft_container::xml_scan::ScanError::Visit(e)) => Err(e),
-        Err(diacraft_container::xml_scan::ScanError::Xml(e)) => {
+        Err(rdrawcraft_container::xml_scan::ScanError::Visit(e)) => Err(e),
+        Err(rdrawcraft_container::xml_scan::ScanError::Xml(e)) => {
             Err(WriteError::Original(crate::OdgError::Xml { part: "a part of the package".to_owned(), error: e }))
         }
     }
@@ -301,7 +301,7 @@ pub(crate) fn flatten(opened: &mut Opened<'_>, limits: &Limits, work: &mut Write
     let meta = part(opened, "meta.xml", work)?;
     let settings = part(opened, "settings.xml", work)?;
     for bytes in [Some(&content), styles.as_ref(), meta.as_ref(), settings.as_ref()].into_iter().flatten() {
-        if diacraft_container::xml_scan::is_utf16(bytes) {
+        if rdrawcraft_container::xml_scan::is_utf16(bytes) {
             return refuse("a package part written in UTF-16 saved as a flat document");
         }
     }

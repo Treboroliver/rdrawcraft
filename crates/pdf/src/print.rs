@@ -1,7 +1,7 @@
 //! A print as a PDF: one PDF page for each sheet of paper, as large as the paper, with the page's part for that sheet drawn on it.
 //!
 //! This is what a printer is given, and what a test or a person can open to see what would be printed: [`export_sheets`] takes sheets planned by
-//! `diacraft_render::print` and draws each one through the same walk as [`crate::export_page`], onto a PDF page of the sheet's size (72 points to
+//! `rdrawcraft_render::print` and draws each one through the same walk as [`crate::export_page`], onto a PDF page of the sheet's size (72 points to
 //! the inch, the sheet's top left corner at the page's), clipped to the sheet's printable part, with non-printing shapes and unprinted layers left
 //! off and no paper drawn (the printer's is the paper). A printer takes the PDF at its own resolution: every fill and outline is a vector.
 //!
@@ -19,9 +19,9 @@
 use std::time::Duration;
 
 use craft_pdf::write::{self, Metadata, Writer};
-use diacraft_doc::Document;
-use diacraft_render::print::{PrintColor, Sheet, draw_sheet};
-use diacraft_render::{Renderer, SkipKind, Skipped};
+use rdrawcraft_doc::Document;
+use rdrawcraft_render::print::{PrintColor, Sheet, draw_sheet};
+use rdrawcraft_render::{Renderer, SkipKind, Skipped};
 use kurbo::Affine;
 use web_time::Instant;
 
@@ -93,8 +93,8 @@ pub fn export_sheets(renderer: &mut Renderer, doc: &Document, sheets: &[Sheet], 
     let written = write::guard(|| -> Result<_, Failure> {
         let settings = krilla::SerializeSettings { compress_content_streams: options.compress, ..Default::default() };
         let metadata = Metadata {
-            creator: "DiaCraft".to_owned(),
-            producer: "DiaCraft".to_owned(),
+            creator: "RDrawCraft".to_owned(),
+            producer: "RDrawCraft".to_owned(),
             title: options.title.clone().filter(|t| !t.trim().is_empty()),
             ..Metadata::default()
         };

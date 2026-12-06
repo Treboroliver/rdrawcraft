@@ -3,7 +3,7 @@
 //! in hundreds of shapes, one big picture that decodes to 64 million pixels shown by a page of shapes, twenty distinct big pictures, and a metafile of fifty
 //! thousand items shown by a page of shapes. Each preview is cut by its work (or a metafile's cap of items), and never by a time.
 //!
-//! Timed, so it is `#[ignore]`d: run by hand, alone, on a quiet machine (`cargo test -p diacraft-engine --lib odgfile::preview_cost -- --ignored --nocapture
+//! Timed, so it is `#[ignore]`d: run by hand, alone, on a quiet machine (`cargo test -p rdrawcraft-engine --lib odgfile::preview_cost -- --ignored --nocapture
 //! --test-threads=1`). It prints the machine's load beside its figures. **It holds each save to [`MOST_TIMES`] the yardstick's save, and each preview to
 //! [`MOST_TIMES`] the yardstick's preview, in the CPU time of the process** (all its threads).
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::print_stdout)]
@@ -11,9 +11,9 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use diacraft_odg::Variant;
-use diacraft_render::limits::PREVIEW_MAX_WORK;
-use diacraft_render::{Clock, Limits, SkipKind};
+use rdrawcraft_odg::Variant;
+use rdrawcraft_render::limits::PREVIEW_MAX_WORK;
+use rdrawcraft_render::{Clock, Limits, SkipKind};
 use serde_json::json;
 
 use super::save::{render_thumbnail, save_model};
@@ -104,7 +104,7 @@ fn copies(count: usize, make: impl FnOnce(&mut Session, u32) -> u32) -> Session 
         let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
         let template = page.shapes.iter().find(|x| x.id == id).unwrap().clone();
         for k in 1..count {
-            page.shapes.push(Arc::new(diacraft_doc::Shape { id: id + u32::try_from(k).unwrap(), ..(*template).clone() }));
+            page.shapes.push(Arc::new(rdrawcraft_doc::Shape { id: id + u32::try_from(k).unwrap(), ..(*template).clone() }));
         }
         Ok(())
     })
@@ -118,7 +118,7 @@ fn id_of(made: &serde_json::Value) -> u32 {
 
 /// A picture of `bytes` from a file, `width` inches wide.
 fn picture(s: &mut Session, page: u32, name: &str, bytes: &[u8], width: f64) -> u32 {
-    let dir = std::env::temp_dir().join(format!("diacraft-thumbdet-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("rdrawcraft-thumbdet-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join(name);
     std::fs::write(&path, bytes).unwrap();

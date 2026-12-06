@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stages one platform's DiaCraft download and archives it. The release workflow and the Windows and macOS jobs of the CI workflow
+# Stages one platform's RDrawCraft download and archives it. The release workflow and the Windows and macOS jobs of the CI workflow
 # run this one script, so a package that the release would make is made on every push too.
 #
 #   packaging/package.sh PLATFORM NAME OUT_DIR BIN_DIR...
@@ -8,21 +8,21 @@
 #   NAME      what goes in the file name: the release's version (0.2.0), or a label for a test build. Letters, digits, `.`, `_` and `-` only. A tag (v0.2.0) is
 #             named as its version: a launcher wants the version to start with a digit, so no file name has the tag's `v`.
 #   OUT_DIR   where the archive is written; created when it is not there.
-#   BIN_DIR   a folder holding the release binaries `diacraft` and `diacraft-cli` (with `.exe` on Windows): one folder, of one architecture. There is no
+#   BIN_DIR   a folder holding the release binaries `rdrawcraft` and `rdrawcraft-cli` (with `.exe` on Windows): one folder, of one architecture. There is no
 #             universal macOS download (the owner, 2026-11-25): each architecture's programs are packaged on their own.
 #
 # Writes (the last line printed is the archive's path; macOS also writes a disk image, and prints its path before it):
-#   Linux    diacraft-NAME-linux-CPU.tar.gz      a folder holding both programs, the launcher entry, the icon, an install script, the licences (LICENSE-MIT,
+#   Linux    rdrawcraft-NAME-linux-CPU.tar.gz      a folder holding both programs, the launcher entry, the icon, an install script, the licences (LICENSE-MIT,
 #                                                LICENSE-APACHE), NOTICE, ATTRIBUTION.md, THIRD-PARTY-LICENSES.txt, a README
-#   Windows  diacraft-NAME-windows-CPU-portable.zip   a folder holding both .exe files, the same licence files, a README (the folder is diacraft-NAME-windows-CPU)
-#   macOS    diacraft-NAME-macos-CPU.zip         a folder holding DiaCraft.app (with its icon, and the licence files in its Resources), diacraft-cli, the licence
+#   Windows  rdrawcraft-NAME-windows-CPU-portable.zip   a folder holding both .exe files, the same licence files, a README (the folder is rdrawcraft-NAME-windows-CPU)
+#   macOS    rdrawcraft-NAME-macos-CPU.zip         a folder holding RDrawCraft.app (with its icon, and the licence files in its Resources), rdrawcraft-cli, the licence
 #                                                files, a README
-#            diacraft-NAME-macos-CPU.dmg         a disk image of that same folder, with a link to Applications beside the app
+#            rdrawcraft-NAME-macos-CPU.dmg         a disk image of that same folder, with a link to Applications beside the app
 #            CPU is read from the header of the program (never from the machine the script runs on, which may be a cross build's), and written as a file name has it
 #            (common.sh, `file_arch`): Linux x86_64 or aarch64, Windows x64 or arm64, macOS x86_64 or arm64.
 #
 # Environment (all optional):
-#   DIACRAFT_REPOSITORY  owner/name of the GitHub repository, for the link in the README.
+#   RDRAWCRAFT_REPOSITORY  owner/name of the GitHub repository, for the link in the README.
 #   MACOS_SIGN_IDENTITY  a Developer ID Application identity to sign with, hardened runtime and timestamp. Without it the app and the CLI are
 #                        signed ad hoc, which is what an arm64 Mac needs to run them at all, and macOS still asks the person to confirm the first
 #                        opening (docs/releasing.md, "Signing").
@@ -54,7 +54,7 @@ for d in "$@"; do
     bin_dirs+=("$(cd "$d" && pwd)")
 done
 
-stage=$(mktemp -d "${TMPDIR:-/tmp}/diacraft-package.XXXXXX")
+stage=$(mktemp -d "${TMPDIR:-/tmp}/rdrawcraft-package.XXXXXX")
 trap 'rm -rf "$stage"' EXIT
 
 # The README of the platform, with the release's name and the repository's address filled in, and what it says of the CPU its download is for: @ARCH@ (x86_64 or
@@ -93,21 +93,21 @@ linux)
     arch=$(programs_arch linux "${bin_dirs[0]}")
     file_cpu=$(file_arch linux "$arch")
     linux_cpu_words "$arch"
-    base="diacraft-$name-linux-$file_cpu"
+    base="rdrawcraft-$name-linux-$file_cpu"
     dir=$stage/$base
     mkdir -p "$dir"
-    for b in diacraft diacraft-cli; do
+    for b in rdrawcraft rdrawcraft-cli; do
         cp "$(find_bin "$b")" "$dir/$b"
         chmod 755 "$dir/$b"
     done
-    cp "$root/packaging/linux/app.diacraft.desktop" "$dir/"
-    cp "$root/assets/branding/diacraft-icon-256.png" "$dir/app.diacraft.png"
+    cp "$root/packaging/linux/app.rdrawcraft.desktop" "$dir/"
+    cp "$root/assets/branding/rdrawcraft-icon-256.png" "$dir/app.rdrawcraft.png"
     stage_documents "$dir/documents"
     cp "$root/packaging/linux/install.sh" "$dir/install.sh"
     chmod 755 "$dir/install.sh"
     render_readme "$root/packaging/linux/README.txt" "$dir/README.txt"
     add_licences "$dir"
-    need "$dir/diacraft" "$dir/diacraft-cli" "$dir/app.diacraft.desktop" "$dir/app.diacraft.png" "$dir/install.sh" \
+    need "$dir/rdrawcraft" "$dir/rdrawcraft-cli" "$dir/app.rdrawcraft.desktop" "$dir/app.rdrawcraft.png" "$dir/install.sh" \
         "$dir/README.txt"
     need_licences "$dir"
     archive=$out/$base.tar.gz
@@ -123,15 +123,15 @@ windows)
     x86_64) cpu="Intel or AMD" ;;
     *) cpu="ARM" ;;
     esac
-    base="diacraft-$name-windows-$file_cpu"
+    base="rdrawcraft-$name-windows-$file_cpu"
     dir=$stage/$base
     mkdir -p "$dir"
-    for b in diacraft diacraft-cli; do
+    for b in rdrawcraft rdrawcraft-cli; do
         cp "$(find_bin "$b")" "$dir/$b.exe"
     done
     render_readme "$root/packaging/windows/README.txt" "$dir/README.txt"
     add_licences "$dir"
-    need "$dir/diacraft.exe" "$dir/diacraft-cli.exe" "$dir/README.txt"
+    need "$dir/rdrawcraft.exe" "$dir/rdrawcraft-cli.exe" "$dir/README.txt"
     need_licences "$dir"
     # The zip holds the whole program in a folder, and needs no installer, so its name says `portable` (the installer, the .msi, has the name without it).
     archive=$out/$base-portable.zip
@@ -147,7 +147,7 @@ windows)
 
 macos)
     [ ${#bin_dirs[@]} -eq 1 ] || die "macos takes one BIN_DIR: a download is for one architecture"
-    base_bins=$(find_bin diacraft)
+    base_bins=$(find_bin rdrawcraft)
     arch=$(lipo -archs "$base_bins")
     case $arch in
     arm64 | x86_64) ;;
@@ -165,9 +165,9 @@ macos)
         ;;
     esac
     file_cpu=$(file_arch macos "$arch")
-    base="diacraft-$name-macos-$file_cpu"
+    base="rdrawcraft-$name-macos-$file_cpu"
     dir=$stage/$base
-    app=$dir/DiaCraft.app
+    app=$dir/RDrawCraft.app
     mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 
     # The program as it is, one architecture.
@@ -175,26 +175,26 @@ macos)
         cp "$(find_bin "$1")" "$2"
         chmod 755 "$2"
     }
-    # The program in the app is named as the app, DiaCraft, the CFBundleExecutable of Info.plist: the app menu names its items after the
-    # program's file name ("About DiaCraft", "Hide DiaCraft", "Quit DiaCraft"). The command line keeps its name.
-    join_bin diacraft "$app/Contents/MacOS/DiaCraft"
-    join_bin diacraft-cli "$dir/diacraft-cli"
+    # The program in the app is named as the app, RDrawCraft, the CFBundleExecutable of Info.plist: the app menu names its items after the
+    # program's file name ("About RDrawCraft", "Hide RDrawCraft", "Quit RDrawCraft"). The command line keeps its name.
+    join_bin rdrawcraft "$app/Contents/MacOS/RDrawCraft"
+    join_bin rdrawcraft-cli "$dir/rdrawcraft-cli"
 
     sed -e "s|@VERSION@|$version|g" "$root/packaging/macos/Info.plist" >"$app/Contents/Info.plist"
 
     # The icon: an .icns made from the original 1254-pixel icon, with the tools macOS has. Not kept in the repository (an icon file is an asset).
-    iconset=$stage/DiaCraft.iconset
+    iconset=$stage/RDrawCraft.iconset
     mkdir -p "$iconset"
-    master=$root/assets/branding/diacraft-icon-master.png
+    master=$root/assets/branding/rdrawcraft-icon-master.png
     [ -f "$master" ] || die "missing $master"
     for spec in 16:icon_16x16 32:icon_16x16@2x 32:icon_32x32 64:icon_32x32@2x 128:icon_128x128 256:icon_128x128@2x \
         256:icon_256x256 512:icon_256x256@2x 512:icon_512x512 1024:icon_512x512@2x; do
         sips -z "${spec%%:*}" "${spec%%:*}" "$master" --out "$iconset/${spec#*:}.png" >/dev/null
     done
-    iconutil -c icns "$iconset" -o "$app/Contents/Resources/DiaCraft.icns"
+    iconutil -c icns "$iconset" -o "$app/Contents/Resources/RDrawCraft.icns"
 
-    # Copy these before signing. Prefix document names so they cannot collide with DiaCraft.icns on a case-insensitive volume.
-    for type in diacraft vsdx vssx vstx odg; do
+    # Copy these before signing. Prefix document names so they cannot collide with RDrawCraft.icns on a case-insensitive volume.
+    for type in rdrawcraft vsdx vssx vstx odg; do
         cp "$root/packaging/macos/icons/$type.icns" "$app/Contents/Resources/Document-$type.icns"
     done
 
@@ -214,13 +214,13 @@ macos)
     # The licences go inside the app too, in its Resources, so that they stay with the program when the app is dragged to the Applications folder alone.
     # They are put there before the app is signed: the signature covers the resources.
     add_licences "$app/Contents/Resources"
-    sign "$dir/diacraft-cli"
-    sign "$app/Contents/MacOS/DiaCraft"
+    sign "$dir/rdrawcraft-cli"
+    sign "$app/Contents/MacOS/RDrawCraft"
     sign "$app"
 
     render_readme "$root/packaging/macos/README.txt" "$dir/README.txt"
     add_licences "$dir"
-    need "$app/Contents/MacOS/DiaCraft" "$app/Contents/Info.plist" "$app/Contents/Resources/DiaCraft.icns" "$dir/diacraft-cli" "$dir/README.txt"
+    need "$app/Contents/MacOS/RDrawCraft" "$app/Contents/Info.plist" "$app/Contents/Resources/RDrawCraft.icns" "$dir/rdrawcraft-cli" "$dir/README.txt"
     need_licences "$dir"
     need_licences "$app/Contents/Resources"
     archive=$out/$base.zip

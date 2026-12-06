@@ -4,9 +4,9 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_engine::print::{Pages, plan};
-use diacraft_engine::{EngineError, Session};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder};
+use rdrawcraft_engine::print::{Pages, plan};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder};
 use serde_json::{Value, json};
 
 use crate::{blank_session, check_session, run, snapshot};
@@ -17,7 +17,7 @@ struct Dir(PathBuf);
 impl Dir {
     fn new() -> Dir {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let dir = std::env::temp_dir().join(format!("diacraft-engine-print-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-engine-print-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&dir).unwrap();
         Dir(dir)
     }
@@ -58,7 +58,7 @@ fn drawing(dir: &Dir, name: &str, pages: &[(&str, &[(&str, &str)])]) -> Session 
 }
 
 /// What a print must leave as it was: the document, its history, its revision, and whether it is unsaved. (A command that ran is in the journal.)
-fn untouched(s: &Session) -> (Option<diacraft_doc::Document>, usize, usize, u64, bool, Option<PathBuf>) {
+fn untouched(s: &Session) -> (Option<rdrawcraft_doc::Document>, usize, usize, u64, bool, Option<PathBuf>) {
     let snap = snapshot(s);
     (snap.document, snap.undo_steps, snap.redo_steps, snap.revision, s.is_dirty(), s.path().map(PathBuf::from))
 }
@@ -270,7 +270,7 @@ fn the_plan_the_window_asks_for_is_the_one_the_command_answers() {
     let mut s = drawing(&dir, "d.vsdx", &[("Wide", &[("PageWidth", "17"), ("PageHeight", "11"), ("PrintPageOrientation", "1")])]);
     let direct = plan(s.document().unwrap(), Pages::All).unwrap();
     let answer = run(&mut s, "file.print_preview", json!({}));
-    assert_eq!(answer, diacraft_engine::print::describe(&direct));
+    assert_eq!(answer, rdrawcraft_engine::print::describe(&direct));
     assert_eq!(direct.sheet_count(), 6);
     assert_eq!(plan(s.document().unwrap(), Pages::One(1)).unwrap(), direct);
     assert!(plan(s.document().unwrap(), Pages::One(7)).is_err());

@@ -9,11 +9,11 @@
 //! * The page cells (`PageWidth` and the rest the page's layout says): the file's markup says them, and an entry of the document file that names one is ignored, so
 //!   that an untouched save is no edit and the page size is the layout's.
 
-use diacraft_odg::{Limits, read, read_partial};
+use rdrawcraft_odg::{Limits, read, read_partial};
 
 use crate::docfile_cost::{file_of, package_with};
 
-const MAX_MASTERS: usize = diacraft_doc::MAX_MASTERS;
+const MAX_MASTERS: usize = rdrawcraft_doc::MAX_MASTERS;
 /// The most themes a document file holds (the VSDX reader keeps the same number).
 const MAX_THEMES: usize = 256;
 

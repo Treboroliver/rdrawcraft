@@ -5,9 +5,9 @@
 //!
 //! The generator is a fixed-seed xorshift, so a failure repeats.
 
-use diacraft_doc::{CellAddr, Document, Owner, Resolver, SectionKey, SheetRef};
-use diacraft_engine::draw::{Pose, connection_points, shape_corners};
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_doc::{CellAddr, Document, Owner, Resolver, SectionKey, SheetRef};
+use rdrawcraft_engine::draw::{Pose, connection_points, shape_corners};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value, json};
 
 use crate::{blank_session, check_session};
@@ -171,7 +171,7 @@ fn to_page(doc: &Document, res: &Resolver<'_>, sheet: &SheetRef, p: (f64, f64)) 
     let SheetRef::Shape(at) = sheet else { return p };
     let _ = doc;
     (1..at.path.len()).rev().fold(p, |p, k| {
-        let group = SheetRef::Shape(diacraft_doc::ShapeRef { owner: at.owner, path: at.path[..k].to_vec() });
+        let group = SheetRef::Shape(rdrawcraft_doc::ShapeRef { owner: at.owner, path: at.path[..k].to_vec() });
         let n = |name: &str| number(res, &group, name);
         Pose {
             pin: (n("PinX"), n("PinY")),
@@ -216,11 +216,11 @@ fn consistent(doc: &Document) -> Result<(), String> {
             return Err(format!("{x_cell} of {} is ({x}, {y}) and its point is ({}, {})", c.from_sheet, point.x, point.y));
         }
     }
-    // Every connector DiaCraft routes runs from its begin to its end in legs along the axes.
+    // Every connector RDrawCraft routes runs from its begin to its end in legs along the axes.
     let mut stack: Vec<_> = page.shapes.iter().collect();
     while let Some(shape) = stack.pop() {
         let sheet = SheetRef::Shape(doc.find_shape(Owner::Page(1), shape.id).ok_or("gone")?);
-        let marker = CellAddr::in_row("User", None, diacraft_doc::RowKey::name("DiaCraftRoute"), "Value");
+        let marker = CellAddr::in_row("User", None, rdrawcraft_doc::RowKey::name("RDrawCraftRoute"), "Value");
         if res.resolve(&sheet, &marker).is_some_and(|f| f.value.cell.is_some()) {
             let points = route(&res, &sheet);
             let (first, last) = (points.first().ok_or("a route with no rows")?, points.last().ok_or("a route with no rows")?);

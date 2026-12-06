@@ -32,7 +32,7 @@
 
 use std::collections::HashSet;
 
-use diacraft_doc::{CellAddr, CellEdit, Document, SheetRef, Source, Value};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, SheetRef, Source, Value};
 
 use super::jump_settings::{LineJumpSettings, line_jump_settings};
 use super::layers::Locks;
@@ -384,7 +384,7 @@ pub fn set_page_routing_routed(doc: &mut Document, page: u32, change: &RoutingCh
     Ok(RoutingDone { changed: true, routed })
 }
 
-/// The connectors of the page a new page style asks to route again, by `ID`: one a command could route (made by DiaCraft, or glued at an end), whose own
+/// The connectors of the page a new page style asks to route again, by `ID`: one a command could route (made by RDrawCraft, or glued at an end), whose own
 /// `ShapeRouteStyle` is 0, set to reroute freely and not on a locked layer. One walk of the page.
 fn followers(doc: &Document, page: u32) -> Result<Vec<u32>, Problem> {
     let Some(p) = doc.page(page) else { return Ok(Vec::new()) };
@@ -396,7 +396,7 @@ fn followers(doc: &Document, page: u32) -> Result<Vec<u32>, Problem> {
     let mut ids: Vec<u32> = Vec::new();
     for (id, at) in &found {
         let Some(shape) = doc.shape(at) else { continue };
-        // A connector is glued at an end or made by DiaCraft (a `User` row): the cheap test before any cell is looked up.
+        // A connector is glued at an end or made by RDrawCraft (a `User` row): the cheap test before any cell is looked up.
         if !glued.contains(id) && !shape.sheet.sections.iter().any(|s| s.name.as_str() == "User") {
             continue;
         }

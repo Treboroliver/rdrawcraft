@@ -9,7 +9,7 @@
 //! limits' `max_json_depth` levels, and the bytes charged to the read's work before the pass. Text that is not JSON of the shape wanted is no value and one warning
 //! (`drawio_attribute_unreadable`); nothing in it is ever fetched.
 
-use diacraft_container::xml::{El, Node};
+use rdrawcraft_container::xml::{El, Node};
 
 use crate::cells::{self, Graph, PageReading, warn};
 use crate::decode::{self, Page, warn as file_warn};
@@ -94,7 +94,7 @@ pub fn read_sources(
     let len = u64::try_from(bytes.len()).unwrap_or(u64::MAX);
     if len > limits.max_file_bytes {
         return Err(DrawioError::too_large(format!(
-            "The file is {len} bytes, more than the {} that DiaCraft reads.",
+            "The file is {len} bytes, more than the {} that RDrawCraft reads.",
             size_words(limits.max_file_bytes)
         )));
     }
@@ -106,7 +106,7 @@ pub fn read_sources(
             return Err(DrawioError::new(
                 ErrorKind::Refused,
                 class::LIBRARY_NOT_DRAWING,
-                "This file is a library of shapes, not a drawing, and DiaCraft does not open shape libraries yet.",
+                "This file is a library of shapes, not a drawing, and RDrawCraft does not open shape libraries yet.",
             ));
         }
         // An image that may hold a drawing: reads it. Until it does, it is not a drawing of this reader's.
@@ -117,7 +117,7 @@ pub fn read_sources(
             ErrorKind::Refused,
             class::ENCODING_UNSUPPORTED,
             format!(
-                "The file declares the text encoding \"{}\", which DiaCraft does not read (it reads UTF-8, UTF-16 and US-ASCII).",
+                "The file declares the text encoding \"{}\", which RDrawCraft does not read (it reads UTF-8, UTF-16 and US-ASCII).",
                 error::shown(&declared, 32)
             ),
         ));
@@ -192,7 +192,7 @@ fn count_elements(model: &El, pr: &mut PageReading<'_, '_>) -> Result<(), Drawio
         let kids = || el.children.iter().filter_map(|n| if let Node::El(child) = n { Some(child) } else { None });
         // Every element on the stack is counted when it is taken, so the page is past the cap as soon as these and the ones before them are: the stack is never longer than the cap.
         if count.saturating_add(stack.len()).saturating_add(kids().count()) > max {
-            return Err(DrawioError::too_complex(format!("{} has more than {max} elements, more than DiaCraft reads.", the_page(&pr.label))));
+            return Err(DrawioError::too_complex(format!("{} has more than {max} elements, more than RDrawCraft reads.", the_page(&pr.label))));
         }
         stack.extend(kids());
     }

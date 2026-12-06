@@ -12,9 +12,9 @@
 //! **Limits of the reading.** Which cells hold an index or a code (a fill pattern) is not in the catalogue, which gives them all the kind `scalar`: a whole number with no unit
 //! is shown whole, so a real number that happens to be whole (`Transparency` 0) is shown `0` and not `0.0000`.
 
-use diacraft_calc::Value as Calc;
-use diacraft_doc::{Reading, Value as Held, ValueKind};
-use diacraft_units::{Measure, Quantity, Unit, parse_unit};
+use rdrawcraft_calc::Value as Calc;
+use rdrawcraft_doc::{Reading, Value as Held, ValueKind};
+use rdrawcraft_units::{Measure, Quantity, Unit, parse_unit};
 use serde_json::{Number, Value};
 
 /// A value of a cell, typed: what a program reads in the `value` of a cell.
@@ -67,7 +67,7 @@ impl Typed {
     }
 
     fn colour(hex: &str) -> Typed {
-        let shown = diacraft_calc::Rgb::from_hex(hex).map_or_else(|| hex.to_owned(), |c| format!("RGB({}, {}, {})", c.r, c.g, c.b));
+        let shown = rdrawcraft_calc::Rgb::from_hex(hex).map_or_else(|| hex.to_owned(), |c| format!("RGB({}, {}, {})", c.r, c.g, c.b));
         Typed { value: CellValue::Text(hex.to_owned()), unit: None, shown, literal: hex.to_owned() }
     }
 }
@@ -175,7 +175,7 @@ pub(crate) fn typed(v: &str, unit: Option<&str>, kind: ValueKind) -> Typed {
 }
 
 fn looks_like_colour(v: &str) -> bool {
-    diacraft_calc::Rgb::from_hex(v).is_some()
+    rdrawcraft_calc::Rgb::from_hex(v).is_some()
 }
 
 /// A stored number, shown in `unit`, or in the implicit unit of its kind.
@@ -219,8 +219,8 @@ pub(crate) fn typed_calc(v: &Calc) -> Typed {
         }
         Calc::Constructor(c) => {
             let word = match c.kind {
-                diacraft_calc::ConstructorKind::Nurbs => "NURBS",
-                diacraft_calc::ConstructorKind::Polyline => "POLYLINE",
+                rdrawcraft_calc::ConstructorKind::Nurbs => "NURBS",
+                rdrawcraft_calc::ConstructorKind::Polyline => "POLYLINE",
             };
             Typed { value: CellValue::None, unit: None, shown: word.to_owned(), literal: word.to_owned() }
         }

@@ -7,8 +7,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Row, Section, TextPart, Value};
-use diacraft_odg::WriteError;
+use rdrawcraft_doc::{Cell, CellName, Row, Section, TextPart, Value};
+use rdrawcraft_odg::WriteError;
 
 use crate::drawing::Drawing;
 use crate::write_core::{open, open_bytes, part, real, shape_mut};
@@ -343,7 +343,7 @@ fn a_format_on_a_shape_with_no_character_is_refused_and_rows_numbered_anew_are_n
         }
         let parts: Vec<TextPart> =
             shape.text.as_ref().unwrap().parts.iter().map(|p| if *p == TextPart::Cp(1) { TextPart::Cp(5) } else { p.clone() }).collect();
-        shape.text = Some(Arc::new(diacraft_doc::Text { parts, ..Default::default() }));
+        shape.text = Some(Arc::new(rdrawcraft_doc::Text { parts, ..Default::default() }));
     }
     let saved = real(&o.doc, &o.bytes, &o.index).unwrap_or_else(|e| panic!("{e}"));
     assert!(!saved.edited, "the rows were numbered anew and are the same: {}", part(&saved.bytes, "content.xml"));

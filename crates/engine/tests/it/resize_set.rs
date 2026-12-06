@@ -4,9 +4,9 @@
 //! Numbers are paper inches on pages of the default scale. The expected places are worked out from the shapes' own corners on the page, before the command, by the rule the
 //! module documentation of `draw/scale.rs` gives: every place goes through the stretch that takes the old joint box to the new one.
 
-use diacraft_doc::{CellAddr, CellEdit, Document, Owner, SheetRef, Value, WriteOrigin};
-use diacraft_engine::draw::{connection_points, shape_corners};
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, Owner, SheetRef, Value, WriteOrigin};
+use rdrawcraft_engine::draw::{connection_points, shape_corners};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value as Json, json};
 
 use crate::edit::{doc, drop_shape, id_of, num};
@@ -245,7 +245,7 @@ fn a_group_resized_is_one_shape_and_its_members_follow_by_their_own_formulas() {
             .unwrap()
             .sheet
             .cells
-            .get(&diacraft_doc::CellName::new("Width"))
+            .get(&rdrawcraft_doc::CellName::new("Width"))
             .and_then(|c| c.formula.text().map(str::to_owned));
         assert!(
             formula.is_some_and(|f| f.starts_with(&format!("Sheet.{g}!Width"))),

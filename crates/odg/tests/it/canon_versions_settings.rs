@@ -1,6 +1,6 @@
 //! In the `.odg` content check: **`office:version` attributes count as nothing, and an empty `settings.xml` or `meta.xml` counts
 //! as absent.** Every vector is a package (or a flat document) written here by hand from the ODF standard, with a control beside each rule that it still catches a difference.
-use diacraft_odg::{Limits, compare_content};
+use rdrawcraft_odg::{Limits, compare_content};
 
 use crate::build::{DRAWING, NS, content, package, page, shape};
 
@@ -96,7 +96,7 @@ fn only_the_office_namespace_s_version_counts_as_nothing() {
     assert!(!same(&other("1"), &other("2")), "a version of another namespace is content");
     // The manifest's own version counts as nothing, on the root and on the root row, and a version in the manifest's namespace under any other name does not.
     let a = drawing("1.4", Some(TITLE), None);
-    let manifest = diacraft_odg::package::Package::read(&a, &Limits::default()).unwrap();
+    let manifest = rdrawcraft_odg::package::Package::read(&a, &Limits::default()).unwrap();
     let text = String::from_utf8(manifest.part("META-INF/manifest.xml").unwrap().to_vec()).unwrap();
     let files: Vec<(String, Vec<u8>)> = manifest
         .entries()

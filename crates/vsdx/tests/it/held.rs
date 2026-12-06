@@ -4,15 +4,15 @@
 //!
 //! **What is held, and what is not.** A part is held unless the model rebuilds it from its own fields: the document part, the two indexes, the page and master
 //! parts that were read as such, the themes, the property parts that were read, `windows.xml` (held whole in `VsdxHeld::windows`), the pictures that were
-//! loaded, and DiaCraft's solution when nothing else is in the solutions index. A relationship row is held unless a field of the model says the whole of it: the
+//! loaded, and RDrawCraft's solution when nothing else is in the solutions index. A relationship row is held unless a field of the model says the whole of it: the
 //! rows of the indexes that name the parts of pages and masters, and the rows of a page's or master's part that a picture was loaded through.
 
 use std::collections::BTreeSet;
 
-use diacraft_doc::{Document, Format, Kept, Part, PartRole, VsdxRest};
-use diacraft_opc::Package;
-use diacraft_testkit::package::{NS_2012, NS_R, OD, PK, PageSpec, Pkg, VIS, VsdxBuilder};
-use diacraft_vsdx::{OriginalBytes, WriteOptions, read, write_with};
+use rdrawcraft_doc::{Document, Format, Kept, Part, PartRole, VsdxRest};
+use rdrawcraft_opc::Package;
+use rdrawcraft_testkit::package::{NS_2012, NS_R, OD, PK, PageSpec, Pkg, VIS, VsdxBuilder};
+use rdrawcraft_vsdx::{OriginalBytes, WriteOptions, read, write_with};
 
 use crate::drops::Kind;
 use crate::emit::{el, to_xml};
@@ -39,7 +39,7 @@ pub(crate) fn dump(kept: &Kept) -> String {
         out.push_str(&format!(" {k}=\"{v}\""));
     }
     for placed in kept.kept.iter() {
-        let tree = el("n", vec![], vec![diacraft_vsdx::passthrough::node_to_tree(&placed.node)]);
+        let tree = el("n", vec![], vec![rdrawcraft_vsdx::passthrough::node_to_tree(&placed.node)]);
         out.push_str(&format!(" [after {}] {}", placed.after, to_xml(&tree)));
     }
     out
@@ -177,7 +177,7 @@ fn every_unmodelled_part_is_held_with_its_rels_and_bytes() {
         assert!(held(&doc, part).is_none(), "{part} is the model's, and is not held");
     }
     // The package's bytes, exactly, and the content type and role of each.
-    let pkg = Package::read(&bytes, &diacraft_opc::Limits::default()).unwrap();
+    let pkg = Package::read(&bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     for part in doc.parts.iter() {
         assert_eq!(part.format, Format::Vsdx);
         assert_eq!(&*part.bytes, pkg.part(&part.name).unwrap(), "{}", part.name);
@@ -375,7 +375,7 @@ fn windows_xml_is_held_whole() {
         attrs.contains(&("ClientWidth", "1280")) && attrs.contains(&("ClientHeight", "720")) && attrs.contains(&("xml:space", "preserve")),
         "{attrs:?}"
     );
-    let text = to_xml(&diacraft_vsdx::passthrough::to_tree(w));
+    let text = to_xml(&rdrawcraft_vsdx::passthrough::to_tree(w));
     assert!(text.contains("<Window ID=\"0\" WindowType=\"Drawing\" WindowState=\"1073741824\" ViewScale=\"-1\"><ShowGrid>1</ShowGrid><!--kept--><Page ID=\"2\"/></Window>"), "{text}");
     assert!(text.contains("<x:y xmlns:x=\"urn:x\"/>"), "{text}");
     // The row of the document that names it is held, with the id it had.
@@ -407,16 +407,16 @@ fn part_names_rel_ids_and_content_type_rows_are_held() {
     let masters = format!("<Masters xmlns=\"{NS_2012}\" xmlns:r=\"{NS_R}\"><Master ID=\"3\" NameU=\"M\"><Rel r:id=\"rId9\"/></Master></Masters>");
     let mcontents = format!("<MasterContents xmlns=\"{NS_2012}\"><Shapes><Shape ID=\"4\"/></Shapes></MasterContents>");
     let pkg = Pkg::new()
-        .part("/visio/pages/pages.xml", diacraft_testkit::package::CT_PAGES, pages)
+        .part("/visio/pages/pages.xml", rdrawcraft_testkit::package::CT_PAGES, pages)
         .rel(DOC, "rId50", &format!("{VIS}pages"), "pages/pages.xml")
-        .part("/visio/pages/Page2.XML", diacraft_testkit::package::CT_PAGE, &contents)
-        .part("/visio/other/zz.xml", diacraft_testkit::package::CT_PAGE, &contents)
+        .part("/visio/pages/Page2.XML", rdrawcraft_testkit::package::CT_PAGE, &contents)
+        .part("/visio/other/zz.xml", rdrawcraft_testkit::package::CT_PAGE, &contents)
         // One row spells its target as an absolute name, which the row of a page does not say of itself.
         .rel("/visio/pages/pages.xml", "rId7", &format!("{VIS}page"), "Page2.XML")
         .rel("/visio/pages/pages.xml", "rId8", &format!("{VIS}page"), "/visio/other/zz.xml")
-        .part("/visio/masters/masters.xml", diacraft_testkit::package::CT_MASTERS, masters)
+        .part("/visio/masters/masters.xml", rdrawcraft_testkit::package::CT_MASTERS, masters)
         .rel(DOC, "rId51", &format!("{VIS}masters"), "masters/masters.xml")
-        .part("/visio/masters/m-three.xml", diacraft_testkit::package::CT_MASTER, mcontents)
+        .part("/visio/masters/m-three.xml", rdrawcraft_testkit::package::CT_MASTER, mcontents)
         .rel("/visio/masters/masters.xml", "rId9", &format!("{VIS}master"), "m-three.xml")
         // Rows of the content types that no part needs.
         .default_type("zzz", "application/x-unused")
@@ -443,8 +443,8 @@ fn part_names_rel_ids_and_content_type_rows_are_held() {
         .content_types
         .iter()
         .map(|r| match r {
-            diacraft_doc::ContentTypeRow::Default { extension, content_type } => format!("D {extension} {content_type}"),
-            diacraft_doc::ContentTypeRow::Override { part, content_type } => format!("O {part} {content_type}"),
+            rdrawcraft_doc::ContentTypeRow::Default { extension, content_type } => format!("D {extension} {content_type}"),
+            rdrawcraft_doc::ContentTypeRow::Override { part, content_type } => format!("O {part} {content_type}"),
         })
         .collect();
     assert_eq!(rows, ["D zzz application/x-unused", "O /visio/gone.xml application/x-gone"]);
@@ -454,10 +454,10 @@ fn part_names_rel_ids_and_content_type_rows_are_held() {
 fn a_page_whose_part_was_not_read_as_a_page_keeps_no_part_name_and_its_part_is_held() {
     let pages = format!("<Pages xmlns=\"{NS_2012}\" xmlns:r=\"{NS_R}\"><Page ID=\"1\" Name=\"A\"><Rel r:id=\"rId1\"/></Page></Pages>");
     let pkg = Pkg::new()
-        .part("/visio/pages/pages.xml", diacraft_testkit::package::CT_PAGES, pages)
+        .part("/visio/pages/pages.xml", rdrawcraft_testkit::package::CT_PAGES, pages)
         .rel(DOC, "rId50", &format!("{VIS}pages"), "pages/pages.xml")
         // Its root is not `PageContents`: read as unknown, kept, warned of.
-        .part("/visio/pages/page1.xml", diacraft_testkit::package::CT_PAGE, "<Other><x/></Other>")
+        .part("/visio/pages/page1.xml", rdrawcraft_testkit::package::CT_PAGE, "<Other><x/></Other>")
         .rel("/visio/pages/pages.xml", "rId1", &format!("{VIS}page"), "page1.xml");
     let (doc, report) = read_ok(&VsdxBuilder::new().without_pages_part().with(pkg).build());
     assert_eq!(doc.pages.get(0).unwrap().part_name, None);
@@ -510,7 +510,7 @@ pub(crate) fn places_builder() -> VsdxBuilder {
     VsdxBuilder::new()
         .colors(r##"<ColorEntry IX="24" RGB="#123456"/>"##)
         .face_names(r#"<FaceName NameU="Arial"/>"#)
-        .master(diacraft_testkit::package::MasterSpec::new(3, "M").shapes(r#"<Shape ID="4"/>"#))
+        .master(rdrawcraft_testkit::package::MasterSpec::new(3, "M").shapes(r#"<Shape ID="4"/>"#))
         .page(PageSpec::new(1, "P").shapes(shapes).connects(r#"<Connect FromSheet="1" FromCell="BeginX" ToSheet="2" ToCell="PinX"/>"#).rel(
             "rId1",
             &format!("{OD}image"),
@@ -554,7 +554,7 @@ pub(crate) const PLACES: &[Place] = &[
 
 /// Injects `kind` into the first element named `name` (or the root) of the part, and reads the package.
 pub(crate) fn inject(builder: &VsdxBuilder, part: &str, name: &str, kind: Kind, nth: usize) -> Vec<u8> {
-    use diacraft_opc::xml::{self, El, Node};
+    use rdrawcraft_opc::xml::{self, El, Node};
     fn find<'a>(e: &'a mut El, name: &str, nth: &mut usize) -> Option<&'a mut El> {
         let local = e.name.rsplit(':').next().unwrap_or("").to_owned();
         if local == name {
@@ -656,7 +656,7 @@ fn a_style_without_an_id_a_page_without_an_id_and_a_master_shortcut_are_held_in_
     let masters = format!(
         "<Masters xmlns=\"{NS_2012}\" xmlns:r=\"{NS_R}\"><Master ID=\"1\" NameU=\"M\"/><MasterShortcut ID=\"9\" ShortcutURL=\"u\"/><Master NameU=\"no id\"/></Masters>"
     );
-    let pkg = Pkg::new().part("/visio/masters/masters.xml", diacraft_testkit::package::CT_MASTERS, masters).rel(
+    let pkg = Pkg::new().part("/visio/masters/masters.xml", rdrawcraft_testkit::package::CT_MASTERS, masters).rel(
         DOC,
         "rId51",
         &format!("{VIS}masters"),
@@ -673,8 +673,8 @@ fn a_style_without_an_id_a_page_without_an_id_and_a_master_shortcut_are_held_in_
 // ------------------------------------------------------------------------------------------------------- what a save does with it
 
 /// The length and the CRC-32 of the bytes an unedited splice save of [`everything_package`] writes, as the save wrote them before the reader held anything
-/// The pinned figures are of the last commit before it. The one part it rewrites is `docProps/app.xml`, which names DiaCraft as the writer.
-const UNEDITED_SAVE: (usize, u32) = (9203, 2449210538);
+/// The pinned figures are of the last commit before it. The one part it rewrites is `docProps/app.xml`, which names RDrawCraft as the writer.
+const UNEDITED_SAVE: (usize, u32) = (9206, 1190547197);
 
 #[test]
 fn an_unedited_splice_save_is_byte_identical_as_before() {
@@ -687,8 +687,8 @@ fn an_unedited_splice_save_is_byte_identical_as_before() {
     eprintln!("[held] unedited save: {} bytes, crc {crc}", written.bytes.len());
     assert_eq!((written.bytes.len(), crc), UNEDITED_SAVE);
     // Every other part is the file's, byte for byte.
-    let before = Package::read(&bytes, &diacraft_opc::Limits::default()).unwrap();
-    let after = Package::read(&written.bytes, &diacraft_opc::Limits::default()).unwrap();
+    let before = Package::read(&bytes, &rdrawcraft_opc::Limits::default()).unwrap();
+    let after = Package::read(&written.bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     for name in before.parts().filter(|n| !n.eq_ignore_ascii_case("/docProps/app.xml")) {
         assert_eq!(before.part(name), after.part(name), "{name}");
     }
@@ -707,7 +707,7 @@ fn the_same_file_reads_to_the_same_held_model_twice() {
     assert_eq!(a, b);
     assert_eq!((ra.held_parts, ra.held_bytes), (rb.held_parts, rb.held_bytes));
     // `read` and `read_partial` give the same document.
-    let (c, _) = read(&bytes, &diacraft_vsdx::Limits::default()).unwrap();
+    let (c, _) = read(&bytes, &rdrawcraft_vsdx::Limits::default()).unwrap();
     assert_eq!(a, c);
 }
 
@@ -742,15 +742,15 @@ fn the_bytes_of_a_held_part_are_the_packages_and_are_counted_once() {
     assert!(r1.stats.memory_peak + 900_000 < r1.stats.memory_bytes, "{:?}", r1.stats);
     // The move makes one copy of a part at a time (the model's bytes are an `Arc<[u8]>`, which cannot take over a `Vec`), and the pool is asked for it before any part moves:
     // a pool that holds the drawing and no room for a megabyte more is refused in words, and one with the room reads the file.
-    let room = with.len() as u64 + r1.stats.uncompressed_bytes + diacraft_vsdx::cost::GROWTH_BYTES;
+    let room = with.len() as u64 + r1.stats.uncompressed_bytes + rdrawcraft_vsdx::cost::GROWTH_BYTES;
     let (result, _) =
-        diacraft_vsdx::read_partial(&with, &diacraft_vsdx::Limits { max_memory: room + r1.stats.memory_peak, ..diacraft_vsdx::Limits::default() });
+        rdrawcraft_vsdx::read_partial(&with, &rdrawcraft_vsdx::Limits { max_memory: room + r1.stats.memory_peak, ..rdrawcraft_vsdx::Limits::default() });
     let error = result.expect_err("the copy of the part does not fit");
     assert_eq!(error.class(), "too_much_memory", "{error}");
     assert!(error.to_string().contains("bytes of memory"), "{error}");
-    let (result, report) = diacraft_vsdx::read_partial(
+    let (result, report) = rdrawcraft_vsdx::read_partial(
         &with,
-        &diacraft_vsdx::Limits { max_memory: room + r1.stats.memory_peak + 1_100_000, ..diacraft_vsdx::Limits::default() },
+        &rdrawcraft_vsdx::Limits { max_memory: room + r1.stats.memory_peak + 1_100_000, ..rdrawcraft_vsdx::Limits::default() },
     );
     let doc = result.expect("a pool with room for the copy reads the file");
     assert_eq!((doc.parts.len(), report.held_bytes), (1, 1_000_000));
@@ -764,10 +764,10 @@ fn the_bytes_of_a_held_part_are_the_packages_and_are_counted_once() {
         ))
         .build();
     let (_, r2) = read_ok(&two);
-    let room = two.len() as u64 + r2.stats.uncompressed_bytes + diacraft_vsdx::cost::GROWTH_BYTES;
-    let (result, _) = diacraft_vsdx::read_partial(
+    let room = two.len() as u64 + r2.stats.uncompressed_bytes + rdrawcraft_vsdx::cost::GROWTH_BYTES;
+    let (result, _) = rdrawcraft_vsdx::read_partial(
         &two,
-        &diacraft_vsdx::Limits { max_memory: room + r2.stats.memory_peak + 600_000, ..diacraft_vsdx::Limits::default() },
+        &rdrawcraft_vsdx::Limits { max_memory: room + r2.stats.memory_peak + 600_000, ..rdrawcraft_vsdx::Limits::default() },
     );
     assert_eq!(result.expect("one copy at a time").parts.len(), 2);
 }
@@ -778,8 +778,8 @@ fn a_relationships_part_that_cannot_be_parsed_is_held_as_the_bytes_it_is_whoever
     let broken = b"<Relationships><not closed";
     let extra = Pkg::new()
         .part("/visio/embeddings/o.bin", CT_OLE, [1u8])
-        .item(diacraft_testkit::package::ZipItem::deflated("visio/embeddings/_rels/o.bin.rels", broken))
-        .item(diacraft_testkit::package::ZipItem::deflated("visio/pages/_rels/page1.xml.rels", broken));
+        .item(rdrawcraft_testkit::package::ZipItem::deflated("visio/embeddings/_rels/o.bin.rels", broken))
+        .item(rdrawcraft_testkit::package::ZipItem::deflated("visio/pages/_rels/page1.xml.rels", broken));
     let (doc, report) = read_ok(&VsdxBuilder::new().page(PageSpec::new(1, "P").shapes(r#"<Shape ID="1"/>"#)).with(extra).build());
     assert_eq!(report.warning_count("rels_unreadable"), 2);
     let names = held_names(&doc);
@@ -792,7 +792,7 @@ fn a_relationships_part_that_cannot_be_parsed_is_held_as_the_bytes_it_is_whoever
 #[test]
 fn a_relationships_part_whose_source_is_not_in_the_package_is_held_as_bytes() {
     let rels = b"<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"/>";
-    let extra = Pkg::new().item(diacraft_testkit::package::ZipItem::deflated("visio/_rels/gone.xml.rels", rels));
+    let extra = Pkg::new().item(rdrawcraft_testkit::package::ZipItem::deflated("visio/_rels/gone.xml.rels", rels));
     let (doc, report) = read_ok(&VsdxBuilder::new().page(PageSpec::new(1, "P")).with(extra).build());
     assert_eq!(report.warning_count("opc_orphan_relationships"), 1);
     let part = held(&doc, "/visio/_rels/gone.xml.rels").expect("an orphan is kept as the part it is");

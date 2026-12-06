@@ -4,11 +4,11 @@
 //! So `Char.Size[2]` is a path of two names, the second with an index, and the section and the row `IX` it names are
 //! not here.
 
-use diacraft_formula::{Expr, Index, ParseErrorKind, Qualifier, Segment, parse};
+use rdrawcraft_formula::{Expr, Index, ParseErrorKind, Qualifier, Segment, parse};
 
 use crate::{err, ok, shape};
 
-fn cell_ref(src: &str) -> diacraft_formula::CellRef {
+fn cell_ref(src: &str) -> rdrawcraft_formula::CellRef {
     match ok(src) {
         Expr::Ref(r) => *r,
         other => panic!("{src}: {other:?}"),

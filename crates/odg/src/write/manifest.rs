@@ -9,9 +9,9 @@
 
 use std::collections::{HashMap, HashSet};
 
-use diacraft_container::Work;
-use diacraft_container::xml::ParseOptions;
-use diacraft_container::xml_scan::{AttrSpan, Tag, TagKind, is_blank, scan_tags_with, tag_attributes};
+use rdrawcraft_container::Work;
+use rdrawcraft_container::xml::ParseOptions;
+use rdrawcraft_container::xml_scan::{AttrSpan, Tag, TagKind, is_blank, scan_tags_with, tag_attributes};
 
 use super::splice::{Splicer, escape_value};
 use super::{WriteError, WriteWork};
@@ -211,10 +211,10 @@ impl<'a> Manifest<'a> {
             Ok(())
         })
         .map_err(|e| match e {
-            diacraft_container::xml_scan::ScanError::Xml(error) => {
+            rdrawcraft_container::xml_scan::ScanError::Xml(error) => {
                 WriteError::Original(crate::OdgError::Xml { part: crate::package::MANIFEST_PATH.to_owned(), error })
             }
-            diacraft_container::xml_scan::ScanError::Visit(()) => WriteError::Mismatch("a manifest scan refused itself"),
+            rdrawcraft_container::xml_scan::ScanError::Visit(()) => WriteError::Mismatch("a manifest scan refused itself"),
         })?;
         work.elements_walked = work.elements_walked.saturating_add(walked);
         work.package.scan_events = work.package.scan_events.saturating_add(container.xml_events);

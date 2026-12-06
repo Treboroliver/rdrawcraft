@@ -1,7 +1,7 @@
 //! Which web addresses a help link may open, and the address of a feedback page.
 
-use diacraft_help::url::{allowed, allowed_by, encode_body, feedback_url, feedback_url_for};
-use diacraft_help::{MAX_FEEDBACK_BODY_BYTES, host};
+use rdrawcraft_help::url::{allowed, allowed_by, encode_body, feedback_url, feedback_url_for};
+use rdrawcraft_help::{MAX_FEEDBACK_BODY_BYTES, host};
 
 #[test]
 fn the_three_sites_are_allowed_whole_or_followed_by_a_path_a_query_or_a_fragment() {
@@ -14,9 +14,9 @@ fn the_three_sites_are_allowed_whole_or_followed_by_a_path_a_query_or_a_fragment
         "https://diacraft.dev#top",
         "https://diacraft.app/",
         "https://diacraft.app/?open=1",
-        "https://github.com/intergrado/diacraft",
-        "https://github.com/intergrado/diacraft/",
-        "https://github.com/intergrado/diacraft/issues/new?body=a%20b",
+        "https://github.com/Treboroliver/rdrawcraft",
+        "https://github.com/Treboroliver/rdrawcraft/",
+        "https://github.com/Treboroliver/rdrawcraft/issues/new?body=a%20b",
     ] {
         assert!(allowed(ok), "{ok}");
     }
@@ -31,15 +31,15 @@ fn a_look_alike_host_a_user_name_a_port_another_scheme_or_another_repository_is_
         "https://x@diacraft.dev/",
         "https://diacraft.dev@evil.com/",
         "https://diacraft.dev:8080/",
-        "https://diacraft.devx/",
-        "https://evil-diacraft.dev/",
+        "https://rdrawcraft.devx/",
+        "https://evil-rdrawcraft.dev/",
         "https://sub.diacraft.dev/",
         "http://diacraft.dev/",
         "HTTPS://diacraft.dev/",
-        "https://DIACRAFT.DEV/",
+        "https://RDRAWCRAFT.DEV/",
         "//diacraft.dev/",
         "https:diacraft.dev",
-        "https://github.com/intergrado/diacraftx",
+        "https://github.com/Treboroliver/rdrawcraftx",
         "https://github.com/intergrado/other",
         "https://github.com/intergrado",
         "https://github.com/",
@@ -94,9 +94,9 @@ fn a_dot_segment_in_the_path_is_refused_in_every_spelling() {
         "https://diacraft.dev/guides/..;/evil",
         "https://diacraft.dev/guides/..%3Bx/evil",
         "https://diacraft.dev/guides/%2e%2e%2fevil",
-        "https://github.com/intergrado/diacraft/../other",
-        "https://github.com/intergrado/diacraft/%2e%2e/other",
-        "https://github.com/intergrado/diacraft/issues/../../../other",
+        "https://github.com/Treboroliver/rdrawcraft/../other",
+        "https://github.com/Treboroliver/rdrawcraft/%2e%2e/other",
+        "https://github.com/Treboroliver/rdrawcraft/issues/../../../other",
         "https://diacraft.app/../",
         "https://diacraft.app/a/%2e%2E/",
     ] {
@@ -129,7 +129,7 @@ fn an_encoded_separator_a_control_character_or_a_broken_escape_in_the_path_is_re
 
 #[test]
 fn a_port_is_refused_even_the_default_one() {
-    for bad in ["https://diacraft.dev:443/", "https://diacraft.dev:/", "https://diacraft.dev:0/", "https://github.com:443/intergrado/diacraft"] {
+    for bad in ["https://diacraft.dev:443/", "https://diacraft.dev:/", "https://diacraft.dev:0/", "https://github.com:443/Treboroliver/rdrawcraft"] {
         assert!(!allowed(bad), "{bad}");
     }
 }
@@ -152,7 +152,7 @@ fn what_only_looks_like_a_dot_segment_is_a_path() {
         "https://diacraft.dev/?next=/../..",
         "https://diacraft.dev/#/../x",
         "https://diacraft.dev?x=%2e%2e",
-        "https://github.com/intergrado/diacraft/issues/new?body=a%0Ab%20c",
+        "https://github.com/Treboroliver/rdrawcraft/issues/new?body=a%0Ab%20c",
     ] {
         assert!(allowed(ok), "{ok}");
     }
@@ -193,7 +193,7 @@ fn a_body_is_percent_encoded_by_bytes_and_keeps_only_the_unreserved_characters()
     assert_eq!(encode_body("a b", 100), "a%20b");
     assert_eq!(encode_body("a\nb", 100), "a%0Ab");
     assert_eq!(encode_body("é", 100), "%C3%A9");
-    assert_eq!(encode_body("DiaCraft 0.2.3, Linux (en)", 100), "DiaCraft%200.2.3%2C%20Linux%20%28en%29");
+    assert_eq!(encode_body("RDrawCraft 0.2.3, Linux (en)", 100), "RDrawCraft%200.2.3%2C%20Linux%20%28en%29");
     assert_eq!(encode_body("&=?#/%", 100), "%26%3D%3F%23%2F%25");
     assert_eq!(encode_body("🙂", 100), "%F0%9F%99%82");
     assert_eq!(encode_body("", 100), "");
@@ -217,8 +217,8 @@ fn a_body_is_cut_at_a_character_and_never_past_the_most() {
 
 #[test]
 fn the_feedback_address_names_the_new_issue_page_with_the_body_filled_in() {
-    let url = feedback_url("DiaCraft 0.2.3 (abc123), Linux, en\n\n## What happened\n");
-    assert!(url.starts_with("https://github.com/intergrado/diacraft/issues/new?body="), "{url}");
+    let url = feedback_url("RDrawCraft 0.2.3 (abc123), Linux, en\n\n## What happened\n");
+    assert!(url.starts_with("https://github.com/Treboroliver/rdrawcraft/issues/new?body="), "{url}");
     assert!(url.ends_with("%23%23%20What%20happened%0A"), "{url}");
     assert!(allowed(&url), "{url}");
     assert!(!url.contains(' ') && !url.contains('\n'));

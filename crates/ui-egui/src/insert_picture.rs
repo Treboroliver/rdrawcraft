@@ -1,6 +1,6 @@
 //! Insert, Illustrations, Pictures: a picture from a file, through the desktop's own file chooser, as a Foreign shape (`insert.picture`).
 //!
-//! **Pictures...** shows the chooser (the desktop app's native dialog on a thread of its own, given with [`DiacraftApp::with_picture_picker`]; this crate depends on no dialog library; in the browser the page's host chooses the file, `file_host.rs`), and the file chosen goes to the engine's `insert.picture`, which reads it within the readers' budgets and refuses in words what is no picture, is too big or would make the
+//! **Pictures...** shows the chooser (the desktop app's native dialog on a thread of its own, given with [`RdrawcraftApp::with_picture_picker`]; this crate depends on no dialog library; in the browser the page's host chooses the file, `file_host.rs`), and the file chosen goes to the engine's `insert.picture`, which reads it within the readers' budgets and refuses in words what is no picture, is too big or would make the
 //! drawing hold more pictures than a file may. The new picture is the selection. A GIF and a TIFF are kept and drawn as a placeholder, and the engine's note says so in the status bar. The window
 //! command is `window.insertPicture {path?}`: no `path` is the chooser, a `path` the file, with no dialog (a program's way).
 //!
@@ -10,11 +10,11 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::time::Duration;
 
-use diacraft_engine::{EngineError, Result, guard};
+use rdrawcraft_engine::{EngineError, Result, guard};
 use egui::Context;
 use serde_json::{Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::file_open::FilePicker;
 
 /// How often the window looks again at the chooser's thread if the thread has not woken it.
@@ -46,9 +46,9 @@ pub struct InsertState {
     pub note: Option<String>,
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Gives the window a native chooser for picture files. Without one, Pictures stays quiet.
-    pub fn with_picture_picker(mut self, picker: FilePicker) -> DiacraftApp {
+    pub fn with_picture_picker(mut self, picker: FilePicker) -> RdrawcraftApp {
         self.ui.insert.picker = Some(picker);
         self
     }
@@ -82,7 +82,7 @@ impl DiacraftApp {
         }
         let (tx, rx) = channel();
         let wake = ctx.clone();
-        let spawned = std::thread::Builder::new().name("diacraft-picture-dialog".into()).spawn(move || {
+        let spawned = std::thread::Builder::new().name("rdrawcraft-picture-dialog".into()).spawn(move || {
             // A dialog that panics is no file chosen.
             let chosen = guard::catch_panic(|| picker()).ok().flatten();
             // A chooser whose window was closed has nobody to answer: the send fails and nothing is lost.
@@ -159,7 +159,7 @@ impl DiacraftApp {
         self.command_insert_picture_for(None, path)
     }
 
-    /// [`DiacraftApp::command_insert_picture`] for the picture of a position of the org chart (`target`), or for a picture of its own on the page (`None`).
+    /// [`RdrawcraftApp::command_insert_picture`] for the picture of a position of the org chart (`target`), or for a picture of its own on the page (`None`).
     pub(crate) fn command_insert_picture_for(&mut self, target: Option<u32>, path: Option<&str>) -> Result<Value> {
         if let Some(path) = path {
             return match target {

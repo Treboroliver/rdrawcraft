@@ -2,8 +2,8 @@
 //! and the contract between the two that the `opc` crate's reading rests on (which name an error shows,
 //! what a dropped row still counts for, when the whole list is judged).
 
-use diacraft_container::zip::{Archive, Entry, Judge, Method, Verdict};
-use diacraft_container::{ContainerError, Limits, Work};
+use rdrawcraft_container::zip::{Archive, Entry, Judge, Method, Verdict};
+use rdrawcraft_container::{ContainerError, Limits, Work};
 
 use crate::zipbuild::{Item, build, extra_record};
 use crate::{class, class_with, read_all};
@@ -502,7 +502,7 @@ fn holds_refuses_an_entry_whose_data_is_not_what_its_row_states_and_counts_it_on
 fn directory_rows_is_the_count_the_read_makes_and_a_second_end_record_in_the_comment_does_not_change_it() {
     // A count that a budget of memory is sized by is the count the archive is read by. A file of 3 rows and a comment that holds a signature of an end record
     // (which does not end the file, so the read does not take it) has 3 rows; a comment that holds one that does end the file is the record that is read, as the read reads it.
-    use diacraft_container::zip::{ArchiveWriter, directory_rows};
+    use rdrawcraft_container::zip::{ArchiveWriter, directory_rows};
     let mut w = ArchiveWriter::new();
     for i in 0..3 {
         w.add(&format!("e{i}"), b"x", Method::Stored).unwrap();

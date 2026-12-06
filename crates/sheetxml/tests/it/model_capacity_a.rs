@@ -5,11 +5,11 @@
 //! * **A processing instruction no writer can write.** The reader takes `<??>` and `<?1a d?>`; the decoder kept it, and the save could not write it.
 use std::sync::Arc;
 
-use diacraft_container::limits::XML_DEPTH_CEILING;
-use diacraft_container::xml::{El, Node, XmlLimits, parse_with, to_bytes};
-use diacraft_container::{Limits, xml};
-use diacraft_doc::{Document, Page};
-use diacraft_sheetxml::model::{
+use rdrawcraft_container::limits::XML_DEPTH_CEILING;
+use rdrawcraft_container::xml::{El, Node, XmlLimits, parse_with, to_bytes};
+use rdrawcraft_container::{Limits, xml};
+use rdrawcraft_doc::{Document, Page};
+use rdrawcraft_sheetxml::model::{
     Budget, CodecError, DecodeNote, MemBlobs, URN, check_decodes, decode, decode_page, encode_for_save, open_limits, part_lists, preflight,
 };
 
@@ -80,7 +80,7 @@ const CELL: &str = "<sheet><Section N=\"U\"><Row N=\"r\"><Cell N=\"c\"/></Row></
 fn the_open_limits_read_the_depth_the_codec_writes() {
     // A part of the codec is as deep as 200 nested shapes and a kept element at its own cap of 200 levels, and the container's ceiling is what holds it.
     assert_eq!(open_limits().xml.max_depth, XML_DEPTH_CEILING);
-    const { assert!(XML_DEPTH_CEILING >= 2 * diacraft_doc::MAX_SHAPE_DEPTH + 8) };
+    const { assert!(XML_DEPTH_CEILING >= 2 * rdrawcraft_doc::MAX_SHAPE_DEPTH + 8) };
 }
 
 #[test]
@@ -162,7 +162,7 @@ fn a_limit_deeper_than_the_containers_ceiling_is_the_ceiling() {
     };
     let document = El { name: "diacraft:document".to_owned(), attrs: vec![("xmlns:diacraft".to_owned(), URN.to_owned())], children: Vec::new() };
     let encoded =
-        |levels: usize| diacraft_sheetxml::model::Encoded { document: document.clone(), pages: vec![(1, deep(levels))], masters: Vec::new() };
+        |levels: usize| rdrawcraft_sheetxml::model::Encoded { document: document.clone(), pages: vec![(1, deep(levels))], masters: Vec::new() };
     let ceiling = XML_DEPTH_CEILING;
     let max = u64::try_from(ceiling).unwrap();
     let blobs = MemBlobs::new();
@@ -177,7 +177,7 @@ fn a_limit_deeper_than_the_containers_ceiling_is_the_ceiling() {
 fn the_depth_of_a_master_and_of_the_document_part_is_held_to_the_limit_too() {
     let mut doc = Document::empty();
     let (page, _) = page_of(&chain("<shape>", "</shape>", 9, "")).unwrap();
-    doc.masters.push(Arc::new(diacraft_doc::Master { id: 5, shapes: page.shapes.clone(), ..diacraft_doc::Master::default() }));
+    doc.masters.push(Arc::new(rdrawcraft_doc::Master { id: 5, shapes: page.shapes.clone(), ..rdrawcraft_doc::Master::default() }));
     let encoded = encode_for_save(&doc, &mut MemBlobs::new(), &open_limits()).unwrap();
     assert_eq!(depth_of(&encoded.masters[0].1), 10);
     assert!(encode_for_save(&doc, &mut MemBlobs::new(), &with_depth(10)).is_ok());
@@ -246,12 +246,12 @@ fn a_comment_the_writer_cannot_write_is_not_one_the_reader_takes() {
 }
 
 /// A page whose unknown element holds, in its model, the node `make` gives (built by other means than this decoder), and what a save makes of it.
-fn save_of_unknown_node(make: impl Fn() -> diacraft_doc::RawNode) -> Result<(), CodecError> {
+fn save_of_unknown_node(make: impl Fn() -> rdrawcraft_doc::RawNode) -> Result<(), CodecError> {
     let (mut page, _) = page_of("<shape><zz><?t d?></zz></shape>").unwrap();
     let shape = Arc::make_mut(page.shapes.get_mut(0).expect("the shape"));
     let mut changed = 0;
     for placed in shape.ext.make_mut().native.kept.nodes_mut() {
-        if let diacraft_doc::RawNode::Element(e) = &mut placed.node {
+        if let rdrawcraft_doc::RawNode::Element(e) = &mut placed.node {
             for child in &mut e.children {
                 *child = make();
                 changed += 1;
@@ -264,7 +264,7 @@ fn save_of_unknown_node(make: impl Fn() -> diacraft_doc::RawNode) -> Result<(), 
 
 #[test]
 fn the_encoder_refuses_in_words_an_instruction_it_cannot_write_and_takes_one_it_can() {
-    use diacraft_doc::RawNode;
+    use rdrawcraft_doc::RawNode;
     let pi = |target: &'static str, data: &'static str| move || RawNode::Pi { target: Arc::from(target), data: Arc::from(data) };
     // A model that holds one is refused where it is written, in words, and not as a node the writer refuses: a target that is no name, `xml` in any case, data that
     // ends the instruction, and a character XML forbids.
@@ -326,7 +326,7 @@ fn kept_attr_charge(k: usize) -> u64 {
 
 #[test]
 fn each_attribute_of_a_kept_element_in_its_data_form_is_charged_the_growth_of_the_list_it_is_pushed_onto() {
-    use diacraft_sheetxml::model::cost::{ATTR_PAIR_BYTES, RAW_NODE_BYTES, push_bytes, vec_bytes};
+    use rdrawcraft_sheetxml::model::cost::{ATTR_PAIR_BYTES, RAW_NODE_BYTES, push_bytes, vec_bytes};
     // The room of the element's children is charged where the element opens, for each child element it has, the `attr` elements included.
     let room = |have: usize| vec_bytes(have + 1, RAW_NODE_BYTES) - vec_bytes(have, RAW_NODE_BYTES);
     // The cost of one attribute besides its push: the second is the first's equal, the list having room for four from the first push.
@@ -363,9 +363,9 @@ fn an_unknown_comment_that_xml_cannot_write_is_dropped_and_counted_as_lost_and_a
     // Two are dropped (the one that holds `--`, the one that ends in a dash), the empty comment and the plain one are kept.
     assert_eq!(notes, vec![DecodeNote::Unknown { count: 2 }]);
     let shape = page.shapes.get(0).unwrap();
-    let kept: Vec<&diacraft_doc::Placed> = shape.ext.get().unwrap().native.kept.iter().collect();
-    let diacraft_doc::RawNode::Element(zz) = &kept[0].node else { panic!("an element") };
-    assert_eq!(zz.children, vec![diacraft_doc::RawNode::Comment(Arc::from(" fine ")), diacraft_doc::RawNode::Comment(Arc::from(""))]);
+    let kept: Vec<&rdrawcraft_doc::Placed> = shape.ext.get().unwrap().native.kept.iter().collect();
+    let rdrawcraft_doc::RawNode::Element(zz) = &kept[0].node else { panic!("an element") };
+    assert_eq!(zz.children, vec![rdrawcraft_doc::RawNode::Comment(Arc::from(" fine ")), rdrawcraft_doc::RawNode::Comment(Arc::from(""))]);
 }
 
 #[test]
@@ -376,15 +376,15 @@ fn the_characters_of_an_unknown_element_that_a_dropped_node_leaves_side_by_side_
     let (page, notes) = page_of(inner).unwrap();
     assert_eq!(notes, vec![DecodeNote::Unknown { count: 1 }]);
     let shape = page.shapes.get(0).unwrap();
-    let kept: Vec<&diacraft_doc::Placed> = shape.ext.get().unwrap().native.kept.iter().collect();
+    let kept: Vec<&rdrawcraft_doc::Placed> = shape.ext.get().unwrap().native.kept.iter().collect();
     assert_eq!(kept.len(), 1);
-    let diacraft_doc::RawNode::Element(zz) = &kept[0].node else { panic!("an element") };
+    let rdrawcraft_doc::RawNode::Element(zz) = &kept[0].node else { panic!("an element") };
     assert_eq!(
         zz.children,
         vec![
-            diacraft_doc::RawNode::Text(Arc::from("paddedx")),
-            diacraft_doc::RawNode::Comment(Arc::from(" c ")),
-            diacraft_doc::RawNode::Text(Arc::from("yz")),
+            rdrawcraft_doc::RawNode::Text(Arc::from("paddedx")),
+            rdrawcraft_doc::RawNode::Comment(Arc::from(" c ")),
+            rdrawcraft_doc::RawNode::Text(Arc::from("yz")),
         ]
     );
     // And it is the document that the package gives back, and every later one.

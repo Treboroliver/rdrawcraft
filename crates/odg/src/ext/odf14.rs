@@ -2,14 +2,14 @@
 //!
 //! The model writer labels every part it writes 1.4 (a package that states two versions is one LibreOffice refuses to load), and it writes the style sheets an
 //! `.odg` reader made natively, with what their properties hold that no cell reads and the children they kept. A file labelled 1.0 or 1.1 may hold there what those versions' schemas
-//! take (they accept any attribute and child of a properties element) and the 1.4 schema refuses. Each such form is written in its 1.4 form, and **the source's form rides in DiaCraft's
-//! document file** (the style's entry, `older` children: `ext::docfile`), so that a DiaCraft read gives the style back as it was read:
+//! take (they accept any attribute and child of a properties element) and the 1.4 schema refuses. Each such form is written in its 1.4 form, and **the source's form rides in RDrawCraft's
+//! document file** (the style's entry, `older` children: `ext::docfile`), so that a RDrawCraft read gives the style back as it was read:
 //!
 //! * `text:enable-numbering` on a style's paragraph properties (no attribute of 1.4) is left out;
-//! * a `text:list-style` with no `style:name` (which 1.4 asks for) is given one, `DiaCraft_20_list_20_<n>`, the least `n` from 1 that no list style of the style holds;
+//! * a `text:list-style` with no `style:name` (which 1.4 asks for) is given one, `RDrawCraft_20_list_20_<n>`, the least `n` from 1 that no list style of the style holds;
 //! * a negative `text:min-label-width` on a list level's properties (a non-negative length in 1.4) is written as 0 in the same unit.
 //!
-//! **Two forms ride in an attribute of DiaCraft's own on the same properties element**, the way `text:enable-numbering` of an automatic style a
+//! **Two forms ride in an attribute of RDrawCraft's own on the same properties element**, the way `text:enable-numbering` of an automatic style a
 //! paragraph names does (`write/text/model.rs`), because a style that holds them is not one the document file carries an entry for (a style no shape or paragraph names is kept whole, and
 //! written whole):
 //!
@@ -31,7 +31,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{Document, OdfStyle, Passthrough, Placed, RawAttrs, RawElement, RawNode};
+use rdrawcraft_doc::{Document, OdfStyle, Passthrough, Placed, RawAttrs, RawElement, RawNode};
 
 use crate::write::{WriteError, WriteWork};
 
@@ -52,8 +52,8 @@ const TAKEN_ON_PROPERTIES: [(&str, &str, &str); 5] = [
 /// The namespace of the standard's text vocabulary.
 const TEXT_URI: &str = "urn:oasis:names:tc:opendocument:xmlns:text:1.0";
 
-/// The attributes of an earlier version that no later version has a place for on a properties element of an **automatic** text or paragraph style, and the attribute of DiaCraft's own that
-/// each rides in on the same element, so that a read of the file gives it back: the element's local name, the namespace and local name of the attribute, the DiaCraft attribute's local
+/// The attributes of an earlier version that no later version has a place for on a properties element of an **automatic** text or paragraph style, and the attribute of RDrawCraft's own that
+/// each rides in on the same element, so that a read of the file gives it back: the element's local name, the namespace and local name of the attribute, the RDrawCraft attribute's local
 /// name and the qualified name the read gives back (`text` is the prefix the standard's text namespace has in every file this writer makes). (A common style's are the document file's:
 /// [`NOT_IN_1_4`].)
 const CARRIED_ON_PROPERTIES: [(&str, &str, &str, &str, &str); 1] =
@@ -94,7 +94,7 @@ pub(crate) enum Listed {
 }
 
 /// The five attributes of the group `Style` that a style's text properties may spell in a form 1.4 lists no value for (the schemas of 1.0 and 1.1 take any text there): the vocabulary, the
-/// local name, what 1.4 lists, and the local name of the attribute of DiaCraft's own that the value it had rides in on the same element.
+/// local name, what 1.4 lists, and the local name of the attribute of RDrawCraft's own that the value it had rides in on the same element.
 const LISTED: [(Space, &str, Listed, &str); 5] = [
     (Space::Fo, "font-weight", Listed::Weight, "older-font-weight"),
     (Space::Fo, "font-style", Listed::Slant, "older-font-style"),
@@ -103,17 +103,17 @@ const LISTED: [(Space, &str, Listed, &str); 5] = [
     (Space::Style, "font-style-complex", Listed::Slant, "older-font-style-complex"),
 ];
 
-/// What the attribute `local` of `space` on a style's **text properties** lists, and the local name of the attribute of DiaCraft's own its exact value rides in: `None` for any other attribute.
+/// What the attribute `local` of `space` on a style's **text properties** lists, and the local name of the attribute of RDrawCraft's own its exact value rides in: `None` for any other attribute.
 pub(crate) fn listed(space: Space, local: &str) -> Option<(Listed, &'static str)> {
     LISTED.iter().find(|(s, l, _, _)| *s == space && *l == local).map(|(_, _, kind, carrier)| (*kind, *carrier))
 }
 
-/// Whether `local` is the local name of a carrier of [`listed`]: an attribute of DiaCraft's own that stands for the value of another attribute and is no attribute of the style.
+/// Whether `local` is the local name of a carrier of [`listed`]: an attribute of RDrawCraft's own that stands for the value of another attribute and is no attribute of the style.
 pub(crate) fn is_value_carrier(local: &str) -> bool {
     LISTED.iter().any(|(_, _, _, carrier)| *carrier == local)
 }
 
-/// Whether `local` is the local name of a carrier of [`CARRIED_ON_PROPERTIES`]: an attribute of DiaCraft's own that stands in the place of an attribute the schemas have no place for.
+/// Whether `local` is the local name of a carrier of [`CARRIED_ON_PROPERTIES`]: an attribute of RDrawCraft's own that stands in the place of an attribute the schemas have no place for.
 pub(crate) fn is_move_carrier(local: &str) -> bool {
     CARRIED_ON_PROPERTIES.iter().any(|(_, _, _, carrier, _)| *carrier == local)
 }
@@ -204,13 +204,13 @@ pub(crate) fn refused_on_properties(holder: &str, uri: &str, local: &str) -> boo
     is_standards_namespace(uri) && !TAKEN_ON_PROPERTIES.iter().any(|(h, u, l)| *h == holder && *u == uri && *l == local)
 }
 
-/// The attribute of DiaCraft's own (its local name) that carries the attribute `local` of the namespace `uri` that [`refused_on_properties`] refuses on `holder`, when there is one: the
+/// The attribute of RDrawCraft's own (its local name) that carries the attribute `local` of the namespace `uri` that [`refused_on_properties`] refuses on `holder`, when there is one: the
 /// source's form rides there (the style sheets' ride in the document file).
 pub(crate) fn carrier_on_properties(holder: &str, uri: &str, local: &str) -> Option<&'static str> {
     CARRIED_ON_PROPERTIES.iter().find(|(h, u, l, _, _)| *h == holder && *u == uri && *l == local).map(|(_, _, _, carrier, _)| *carrier)
 }
 
-/// The attribute that the DiaCraft attribute `carrier` on the properties element `holder` carries, as its qualified name and the namespace that name is read in: the form the file
+/// The attribute that the RDrawCraft attribute `carrier` on the properties element `holder` carries, as its qualified name and the namespace that name is read in: the form the file
 /// was in, which a read gives back.
 pub(crate) fn carried_on_properties(holder: &str, carrier: &str) -> Option<(&'static str, &'static str)> {
     CARRIED_ON_PROPERTIES.iter().find(|(h, _, _, c, _)| *h == holder && *c == carrier).map(|(_, uri, _, _, qname)| (*qname, *uri))
@@ -220,7 +220,7 @@ pub(crate) fn carried_on_properties(holder: &str, carrier: &str) -> Option<(&'st
 pub(crate) const MOST_RECORDS: usize = 4_096;
 
 /// The words of the refusal of a style of more than [`MOST_RECORDS`] records.
-const WORDS_TOO_MANY: &str = "a style sheet with more than 4,096 list styles with no name, label widths below 0 or properties of an earlier ODF version (ODF 1.4 takes none of them, and DiaCraft carries each)";
+const WORDS_TOO_MANY: &str = "a style sheet with more than 4,096 list styles with no name, label widths below 0 or properties of an earlier ODF version (ODF 1.4 takes none of them, and RDrawCraft carries each)";
 
 /// The local name of a name as written.
 fn local(name: &str) -> &str {
@@ -338,7 +338,7 @@ struct Namer<'a> {
 impl Namer<'_> {
     fn give(&mut self) -> String {
         loop {
-            let candidate = format!("DiaCraft_20_list_20_{}", self.next);
+            let candidate = format!("RDrawCraft_20_list_20_{}", self.next);
             self.next = self.next.saturating_add(1);
             if self.taken.insert(candidate.clone()) {
                 return candidate;
@@ -395,7 +395,7 @@ pub(crate) fn prepare(doc: &Document, work: &mut WriteWork) -> Result<(), WriteE
         any |= form.is_some() || crate::write::runs::holds_zero_size(&style.sheet);
         forms.push(form);
     }
-    let mut stack: Vec<&diacraft_doc::ShapeList> = doc.pages.iter().map(|page| &page.shapes).collect();
+    let mut stack: Vec<&rdrawcraft_doc::ShapeList> = doc.pages.iter().map(|page| &page.shapes).collect();
     while !any && let Some(list) = stack.pop() {
         for shape in list.iter() {
             work.charge_steps(1)?;
@@ -557,7 +557,7 @@ mod tests {
     }
 
     fn style(kept: Passthrough) -> OdfStyle {
-        OdfStyle { kept: diacraft_doc::Kept { raw: RawAttrs::new(), kept }, ..OdfStyle::default() }
+        OdfStyle { kept: rdrawcraft_doc::Kept { raw: RawAttrs::new(), kept }, ..OdfStyle::default() }
     }
 
     fn index_of(older: &Older) -> Index {
@@ -581,10 +581,10 @@ mod tests {
         odf.unmapped.push("style:paragraph-properties/fo:hyphenate", "true");
         let form = of(&odf, &mut work).unwrap();
         let (written, older) = (form.kept.unwrap(), form.older);
-        assert_eq!(written, kept(Some("DiaCraft_20_list_20_1"), ["0cm", "0.4cm"]), "named, and the negative width at 0 in its unit");
+        assert_eq!(written, kept(Some("RDrawCraft_20_list_20_1"), ["0cm", "0.4cm"]), "named, and the negative width at 0 in its unit");
         assert_eq!(older.dropped, vec![("style:paragraph-properties/text:enable-numbering".to_owned(), "false".to_owned())], "only what 1.4 refuses");
-        assert_eq!(older.named, vec!["DiaCraft_20_list_20_1".to_owned()]);
-        assert_eq!(older.labels, vec![("DiaCraft_20_list_20_1".to_owned(), "1".to_owned(), "-0.4cm".to_owned())]);
+        assert_eq!(older.named, vec!["RDrawCraft_20_list_20_1".to_owned()]);
+        assert_eq!(older.labels, vec![("RDrawCraft_20_list_20_1".to_owned(), "1".to_owned(), "-0.4cm".to_owned())]);
         // A read of what was written, with the record put over it, is the source again.
         let mut read = style(written);
         read.unmapped.push("style:paragraph-properties/fo:hyphenate", "true");
@@ -595,9 +595,9 @@ mod tests {
         let form = of(&style(kept(Some("Tally"), ["0.4cm", "0.5cm"])), &mut work).unwrap();
         assert!(form.kept.is_none() && form.older.is_empty());
         // A name given is no name the style's list styles hold.
-        let both = kept_of(vec![list(Some("DiaCraft_20_list_20_1"), ["0cm", "0cm"]), list(None, ["0cm", "0cm"])]);
+        let both = kept_of(vec![list(Some("RDrawCraft_20_list_20_1"), ["0cm", "0cm"]), list(None, ["0cm", "0cm"])]);
         let form = of(&style(both), &mut work).unwrap();
-        assert_eq!(form.older.named, vec!["DiaCraft_20_list_20_2".to_owned()]);
+        assert_eq!(form.older.named, vec!["RDrawCraft_20_list_20_2".to_owned()]);
         assert!(negative("-0.4cm") && negative(" -.5in") && !negative("0.4cm") && !negative("-"));
         assert_eq!((zero_of("-0.4cm"), zero_of("-5")), ("0cm".to_owned(), "0".to_owned()));
     }

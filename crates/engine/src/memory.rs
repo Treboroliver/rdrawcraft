@@ -1,6 +1,6 @@
 //! The memory the process holds that a read of a file must leave room for (for the reads in flight).
 //!
-//! **The budget of a read is the process's, not a session's.** `diacraft_vsdx::Limits::max_memory` is what one read may use at the most, 2.6 GB of the 3.07 GB that an address-space limit
+//! **The budget of a read is the process's, not a session's.** `rdrawcraft_vsdx::Limits::max_memory` is what one read may use at the most, 2.6 GB of the 3.07 GB that an address-space limit
 //! of `ulimit -v 3000000` leaves. A drawing that is open, a stencil that is open, and a second drawing read beside them are in one process, whatever session holds each: the window
 //! reads a file in a session of its own while its own session holds the drawing, the window draws the tiles of a stencil from a session it keeps for the purpose, and the command
 //! line reads a file three times. So **what is held is counted in one place for the process**, and every read is given what is left of the budget.
@@ -40,7 +40,7 @@ use std::time::Duration;
 use web_time::Instant;
 
 /// How long a read that finds the budget held by a read that is running waits for it, unless the caller sets another ([`set_read_wait`]): the longest a parse is let to run
-/// (`diacraft_vsdx::timing`'s cases end in seconds), and more than the window's own progress card is willing to show.
+/// (`rdrawcraft_vsdx::timing`'s cases end in seconds), and more than the window's own progress card is willing to show.
 pub const READ_WAIT: Duration = Duration::from_secs(30);
 
 /// [`read_wait`], in milliseconds.
@@ -61,8 +61,8 @@ pub fn set_read_wait(wait: Duration) {
 const POLL: Duration = Duration::from_millis(20);
 
 /// The room a read that must not wait is given beside a read that holds the budget ([`reserve_read_brief`]): what the reader keeps back from its pool for a list that grows
-/// ([`diacraft_vsdx::cost::GROWTH_BYTES`], 64 MiB) and 128 MiB for the file, the package and the model.
-pub const SLICE_BYTES: u64 = diacraft_vsdx::cost::GROWTH_BYTES + (128 << 20);
+/// ([`rdrawcraft_vsdx::cost::GROWTH_BYTES`], 64 MiB) and 128 MiB for the file, the package and the model.
+pub const SLICE_BYTES: u64 = rdrawcraft_vsdx::cost::GROWTH_BYTES + (128 << 20);
 
 /// A total of held bytes: the process has one ([`PROCESS`]), and a test makes its own so that what it counts is its own.
 #[derive(Debug)]
@@ -274,19 +274,19 @@ pub fn reserved() -> u64 {
     PROCESS.reserved()
 }
 
-/// The limits of a read made now: the reader's own, with the memory it may use [`diacraft_vsdx::MAX_MEMORY`] less what the process holds and what the reads that are running have reserved.
+/// The limits of a read made now: the reader's own, with the memory it may use [`rdrawcraft_vsdx::MAX_MEMORY`] less what the process holds and what the reads that are running have reserved.
 /// **A read made with these holds nothing while it runs**, so another read that is running at the same moment is given the same room: a read takes a [`reserve_read`] and is given its
 /// [`Reservation::limits`].
 #[must_use]
-pub fn read_limits() -> diacraft_vsdx::Limits {
+pub fn read_limits() -> rdrawcraft_vsdx::Limits {
     limits_beside(PROCESS.total())
 }
 
 /// The limits of a read made beside `held` bytes: the reader's own, with `max_memory` what is left of the budget (nothing, when `held` is all of it or more).
 #[must_use]
-pub fn limits_beside(held: u64) -> diacraft_vsdx::Limits {
-    let defaults = diacraft_vsdx::Limits::default();
-    diacraft_vsdx::Limits { max_memory: defaults.max_memory.saturating_sub(held), ..defaults }
+pub fn limits_beside(held: u64) -> rdrawcraft_vsdx::Limits {
+    let defaults = rdrawcraft_vsdx::Limits::default();
+    rdrawcraft_vsdx::Limits { max_memory: defaults.max_memory.saturating_sub(held), ..defaults }
 }
 
 /// Bytes held for a read to leave room for, for as long as the `Hold` lives. See the [module](self).
@@ -360,7 +360,7 @@ pub struct Reservation {
 /// another read has reserved it: the reservation is then of nothing, and the reader refuses the file in words.
 #[must_use]
 pub fn reserve_read() -> Reservation {
-    Reservation::waiting(&PROCESS, diacraft_vsdx::MAX_MEMORY, Duration::ZERO)
+    Reservation::waiting(&PROCESS, rdrawcraft_vsdx::MAX_MEMORY, Duration::ZERO)
 }
 
 /// [`reserve_read`] that **waits up to `wait` for a read that is running to end** when it holds the room: the read that is made after it (the window's next Open after a Cancel, while the
@@ -368,14 +368,14 @@ pub fn reserve_read() -> Reservation {
 /// while a read holds the budget.
 #[must_use]
 pub fn reserve_read_waiting(wait: Duration) -> Reservation {
-    Reservation::waiting(&PROCESS, diacraft_vsdx::MAX_MEMORY, wait)
+    Reservation::waiting(&PROCESS, rdrawcraft_vsdx::MAX_MEMORY, wait)
 }
 
 /// [`reserve_read`] for a read that **must not wait** (a stencil, read on the window's own thread): where a read holds the budget and less than a slice is free, it is given a slice
 /// ([`SLICE_BYTES`]) beside the budget, one at a time, so that it is read beside the read that runs when it is small, as it was before reads held the budget.
 #[must_use]
 pub fn reserve_read_brief() -> Reservation {
-    Reservation::brief(&PROCESS, diacraft_vsdx::MAX_MEMORY)
+    Reservation::brief(&PROCESS, rdrawcraft_vsdx::MAX_MEMORY)
 }
 
 impl Reservation {
@@ -417,8 +417,8 @@ impl Reservation {
 
     /// The limits of the read: the reader's own, with the memory it may use what was reserved.
     #[must_use]
-    pub fn limits(&self) -> diacraft_vsdx::Limits {
-        diacraft_vsdx::Limits { max_memory: self.bytes(), ..diacraft_vsdx::Limits::default() }
+    pub fn limits(&self) -> rdrawcraft_vsdx::Limits {
+        rdrawcraft_vsdx::Limits { max_memory: self.bytes(), ..rdrawcraft_vsdx::Limits::default() }
     }
 }
 
@@ -526,13 +526,13 @@ mod tests {
 
     #[test]
     fn limits_beside_what_is_held_are_the_budget_less_it_and_never_under_nothing() {
-        let budget = diacraft_vsdx::MAX_MEMORY;
+        let budget = rdrawcraft_vsdx::MAX_MEMORY;
         assert_eq!(limits_beside(0).max_memory, budget);
         assert_eq!(limits_beside(1_234).max_memory, budget - 1_234);
         assert_eq!(limits_beside(budget).max_memory, 0);
         assert_eq!(limits_beside(u64::MAX).max_memory, 0);
         // Every other limit is the reader's own.
-        assert_eq!(limits_beside(1_000).max_items, diacraft_vsdx::Limits::default().max_items);
+        assert_eq!(limits_beside(1_000).max_items, rdrawcraft_vsdx::Limits::default().max_items);
     }
 
     // ---------------------------------------------------------------------------------------------------------------------------------- the reservation of a read in flight
@@ -580,11 +580,11 @@ mod tests {
     fn the_limits_of_a_reservation_are_the_readers_own_with_the_memory_it_took() {
         static LEDGER: Ledger = Ledger::new();
         let _drawing = Hold::on(&LEDGER, 1_234_567);
-        let reservation = Reservation::on(&LEDGER, diacraft_vsdx::MAX_MEMORY);
+        let reservation = Reservation::on(&LEDGER, rdrawcraft_vsdx::MAX_MEMORY);
         let limits = reservation.limits();
-        assert_eq!(limits.max_memory, diacraft_vsdx::MAX_MEMORY - 1_234_567);
+        assert_eq!(limits.max_memory, rdrawcraft_vsdx::MAX_MEMORY - 1_234_567);
         assert_eq!(limits.max_memory, reservation.bytes());
-        let own = diacraft_vsdx::Limits::default();
+        let own = rdrawcraft_vsdx::Limits::default();
         assert_eq!((limits.max_items, limits.max_xml_bytes), (own.max_items, own.max_xml_bytes), "every other limit is the reader's own");
     }
 
@@ -814,9 +814,9 @@ mod tests {
         assert_eq!((held(), reserved(), waiting_reads()), (0, 0, 0));
         let drawing = Hold::new(5_000);
         assert_eq!((held(), reserved()), (5_000, 0));
-        assert_eq!(read_limits().max_memory, diacraft_vsdx::MAX_MEMORY - 5_000, "a read made now is given the budget less what is held");
+        assert_eq!(read_limits().max_memory, rdrawcraft_vsdx::MAX_MEMORY - 5_000, "a read made now is given the budget less what is held");
         let running = reserve_read();
-        assert_eq!(running.bytes(), diacraft_vsdx::MAX_MEMORY - 5_000);
+        assert_eq!(running.bytes(), rdrawcraft_vsdx::MAX_MEMORY - 5_000);
         assert_eq!((held(), reserved()), (5_000, running.bytes()), "the reservation is not held, and is reserved");
         assert_eq!(read_limits().max_memory, 0, "and a read made now is given nothing");
         let waiter = std::thread::spawn(|| reserve_read_waiting(Duration::from_secs(600)));
@@ -826,7 +826,7 @@ mod tests {
         assert_eq!(waiting_reads(), 1);
         drop(running);
         let got = waiter.join().unwrap();
-        assert_eq!((got.bytes(), waiting_reads(), reserved()), (diacraft_vsdx::MAX_MEMORY - 5_000, 0, got.bytes()));
+        assert_eq!((got.bytes(), waiting_reads(), reserved()), (rdrawcraft_vsdx::MAX_MEMORY - 5_000, 0, got.bytes()));
         drop((got, drawing));
         assert_eq!((held(), reserved(), waiting_reads()), (0, 0, 0));
     }

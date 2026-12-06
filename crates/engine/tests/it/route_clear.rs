@@ -5,8 +5,8 @@
 //! connector was glued to from one side of the shape to the other, and the route's fixed detour ("above or to the right") carried the line across
 //! the shape. These tests use the built-in masters, the flips and turns the commands make, and the connection points' own directions.
 
-use diacraft_doc::Document;
-use diacraft_engine::draw::{connection_points, shape_corners};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::draw::{connection_points, shape_corners};
 use serde_json::json;
 
 use crate::edit::{doc, drop_shape, id_of, route};
@@ -70,7 +70,7 @@ fn point_of(d: &Document, id: u32, index: u32) -> (P, P) {
 }
 
 /// Two rectangles, A at (`a`) and B at (`b`), joined from A's point `p` to B's point `q`.
-fn joined(a: P, b: P, p: u32, q: u32) -> (diacraft_engine::Session, u32, u32, u32) {
+fn joined(a: P, b: P, p: u32, q: u32) -> (rdrawcraft_engine::Session, u32, u32, u32) {
     let mut s = blank_session();
     let ia = drop_shape(&mut s, "rectangle", a.0, a.1);
     let ib = drop_shape(&mut s, "rectangle", b.0, b.1);

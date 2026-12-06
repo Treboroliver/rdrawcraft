@@ -1,8 +1,8 @@
-//! A group's own data in DiaCraft's document file (the proposal of Spec question 1), read before the pages and put on the group as it
+//! A group's own data in RDrawCraft's document file (the proposal of Spec question 1), read before the pages and put on the group as it
 //! is built. Every input is built by hand, as a crafted file is.
 
-use diacraft_doc::SectionKey;
-use diacraft_odg::{Limits, read};
+use rdrawcraft_doc::SectionKey;
+use rdrawcraft_odg::{Limits, read};
 
 use crate::docfile_cost::{file_of, package_with};
 use crate::drawing::{Drawing, cell, num, shape};
@@ -34,7 +34,7 @@ fn cost(v: &str) -> String {
 }
 
 /// The drawing of one page holding `shapes`, with the document file `file`.
-fn read_with(shapes: &str, file: &str) -> (diacraft_doc::Document, diacraft_odg::ReadReport) {
+fn read_with(shapes: &str, file: &str) -> (rdrawcraft_doc::Document, rdrawcraft_odg::ReadReport) {
     let mut drawing = Drawing::a4().page(shapes);
     drawing.files.push((PATH.to_owned(), file.as_bytes().to_vec()));
     drawing.read()
@@ -100,7 +100,7 @@ fn an_id_that_a_group_entry_and_a_members_style_both_carry_is_the_groups_and_the
     let g = shape(&doc, 0, 0);
     assert_eq!(g.id, 5);
     assert_ne!(g.children.get(0).unwrap().id, 5, "the member is no longer 5");
-    assert_eq!(report.warning_counts.get("diacraft_id_repeated"), Some(&1), "{:?}", report.warnings);
+    assert_eq!(report.warning_counts.get("rdrawcraft_id_repeated"), Some(&1), "{:?}", report.warnings);
     assert!(report.index.page(0).unwrap().copies().contains(&g.children.get(0).unwrap().id));
 }
 
@@ -122,8 +122,8 @@ fn groups_of_one_name_are_told_apart_by_their_number_and_a_second_entry_or_an_en
     let inner = outer.children.iter().find(|c| !c.children.is_empty()).unwrap();
     let last = shape(&doc, 0, 1);
     assert_eq!((num(cell(outer, "Cost")), num(cell(inner, "Cost")), num(cell(last, "Cost"))), (1.0, 2.0, 3.0));
-    assert_eq!(report.warning_counts.get("diacraft_group_repeated"), Some(&1), "{:?}", report.warnings);
-    assert_eq!(report.warning_counts.get("diacraft_group_unknown"), Some(&1), "{:?}", report.warnings);
+    assert_eq!(report.warning_counts.get("rdrawcraft_group_repeated"), Some(&1), "{:?}", report.warnings);
+    assert_eq!(report.warning_counts.get("rdrawcraft_group_unknown"), Some(&1), "{:?}", report.warnings);
 }
 
 /// A group nested eight deep is found by the number it has through the nesting.
@@ -176,14 +176,14 @@ fn an_entry_no_group_of_its_page_takes_is_warned_of_and_one_that_is_taken_is_not
     let file = file_of(&format!("{}{}", entry("Box", 1, Some(7), &cost("4")), entry("Renamed", 1, Some(8), &cost("5"))));
     let (doc, report) = read_with(&group(Some("Box"), &rect(1)), &file);
     assert_eq!(shape(&doc, 0, 0).id, 7, "the group that has its entry reads it");
-    assert_eq!(report.warning_counts.get("diacraft_group_unclaimed"), Some(&1), "{:?}", report.warnings);
+    assert_eq!(report.warning_counts.get("rdrawcraft_group_unclaimed"), Some(&1), "{:?}", report.warnings);
     assert!(report.warnings.iter().any(|w| w.contains("renamed or taken away in another program")), "{:?}", report.warnings);
     // Every entry taken: nothing is said.
     let (_, quiet) = read_with(&group(Some("Box"), &rect(1)), &file_of(&entry("Box", 1, Some(7), &cost("4"))));
-    assert_eq!(quiet.warning_counts.get("diacraft_group_unclaimed"), None, "{:?}", quiet.warnings);
+    assert_eq!(quiet.warning_counts.get("rdrawcraft_group_unclaimed"), None, "{:?}", quiet.warnings);
     // The second group of a name that has one only: its entry (the second of the name) is left over.
     let (_, second) = read_with(&group(Some("Box"), &rect(1)), &file_of(&entry("Box", 2, None, &cost("4"))));
-    assert_eq!(second.warning_counts.get("diacraft_group_unclaimed"), Some(&1), "{:?}", second.warnings);
+    assert_eq!(second.warning_counts.get("rdrawcraft_group_unclaimed"), Some(&1), "{:?}", second.warnings);
 }
 
 /// A crafted file of ten thousand entries for a page's groups, none of which the page has, is read in work that follows the entries and ends as a warning.
@@ -192,8 +192,8 @@ fn ten_thousand_entries_that_name_no_group_cost_in_proportion_to_their_number() 
     let entries = |n: usize| -> u64 {
         let body: String = (0..n).map(|k| entry(&format!("Nobody{k}"), 1, None, &cost("1"))).collect();
         let (_, report) = read(&package_with(&file_of(&body)), &Limits::default()).unwrap();
-        assert_eq!(report.warning_counts.get("diacraft_group_unknown"), None, "the entries are for a page that exists: no warning of a page");
-        assert_eq!(report.warning_counts.get("diacraft_group_unclaimed"), Some(&1), "but no group takes them: one warning, whatever their number");
+        assert_eq!(report.warning_counts.get("rdrawcraft_group_unknown"), None, "the entries are for a page that exists: no warning of a page");
+        assert_eq!(report.warning_counts.get("rdrawcraft_group_unclaimed"), Some(&1), "but no group takes them: one warning, whatever their number");
         report.work.items
     };
     let (small, big) = (entries(2_500), entries(10_000));
@@ -224,13 +224,13 @@ fn an_entry_numbered_zero_is_the_first_and_an_overlay_that_takes_a_section_out_i
         file_of(r#"<diacraft:group page="page1" name="T" nth="0"><diacraft:sheet><diacraft:Cell N="Cost" V="4"/></diacraft:sheet></diacraft:group>"#);
     let (doc, report) = read_with(&group(Some("T"), &rect(1)), &file);
     assert_eq!(num(cell(shape(&doc, 0, 0), "Cost")), 4.0, "nth 0 is the first");
-    assert_eq!(report.warning_counts.get("diacraft_group_unclaimed"), None, "{:?}", report.warnings);
+    assert_eq!(report.warning_counts.get("rdrawcraft_group_unclaimed"), None, "{:?}", report.warnings);
     let paged = file_of(
         r#"<diacraft:group page="page1" page-nth="0" name="T"><diacraft:sheet><diacraft:Cell N="Cost" V="5"/></diacraft:sheet></diacraft:group>"#,
     );
     let (doc, report) = read_with(&group(Some("T"), &rect(1)), &paged);
     assert_eq!(num(cell(shape(&doc, 0, 0), "Cost")), 5.0, "page-nth 0 is the first page of its name");
-    assert_eq!(report.warning_counts.get("diacraft_group_unknown"), None, "{:?}", report.warnings);
+    assert_eq!(report.warning_counts.get("rdrawcraft_group_unknown"), None, "{:?}", report.warnings);
     // The overlay: a section said gone is one pass over the group's sections; a cell said gone is none.
     let per_group = |gone: &str| -> u64 {
         let shapes: String = (0..1_000).map(|k| group(Some(&format!("G{k}")), &rect(1))).collect();
@@ -286,8 +286,8 @@ fn an_entry_with_no_nth_binds_to_none_of_the_groups_once_the_name_is_shared_and_
             assert!(cell(g, "Cost").is_none(), "no group of the shared name takes the entry: {shapes}");
             assert_ne!(g.id, 1, "and none is numbered the `ID` the entry holds: {shapes}");
         }
-        assert_eq!(report.warning_counts.get("diacraft_group_name_shared"), Some(&1), "{:?}", report.warnings);
-        assert_eq!(report.warning_counts.get("diacraft_group_unclaimed"), None, "said once and in its own words: {:?}", report.warnings);
+        assert_eq!(report.warning_counts.get("rdrawcraft_group_name_shared"), Some(&1), "{:?}", report.warnings);
+        assert_eq!(report.warning_counts.get("rdrawcraft_group_unclaimed"), None, "said once and in its own words: {:?}", report.warnings);
         assert!(report.warnings.iter().any(|w| w.contains("several groups of a page have")), "{:?}", report.warnings);
     }
 }
@@ -301,13 +301,13 @@ fn an_entry_with_an_nth_still_binds_by_number_beside_one_with_none_for_the_share
     let (doc, report) = read_with(&shapes, &file);
     assert!(cell(shape(&doc, 0, 0), "Cost").is_none(), "the first takes neither the entry of the shared name nor the second's");
     assert_eq!(num(cell(shape(&doc, 0, 1), "Cost")), 2.0, "the second takes the entry that has its number");
-    assert_eq!(report.warning_counts.get("diacraft_group_name_shared"), Some(&1), "{:?}", report.warnings);
+    assert_eq!(report.warning_counts.get("rdrawcraft_group_name_shared"), Some(&1), "{:?}", report.warnings);
     // The name held by one group, with both entries: the one that has the number takes it, and the other is left over (warned of, as an entry no group takes).
     let (doc, report) =
         read_with(&group(Some("T"), &rect(1)), &file_of(&format!("{}{}", entry("T", 0, None, &cost("9")), entry("T", 1, None, &cost("1")))));
     assert_eq!(num(cell(shape(&doc, 0, 0), "Cost")), 1.0);
-    assert_eq!(report.warning_counts.get("diacraft_group_unclaimed"), Some(&1), "{:?}", report.warnings);
-    assert_eq!(report.warning_counts.get("diacraft_group_name_shared"), None, "{:?}", report.warnings);
+    assert_eq!(report.warning_counts.get("rdrawcraft_group_unclaimed"), Some(&1), "{:?}", report.warnings);
+    assert_eq!(report.warning_counts.get("rdrawcraft_group_name_shared"), None, "{:?}", report.warnings);
 }
 
 /// The reservation of an unclaimed entry's `ID` is no more than that: an entry for a group that is not there holds its `ID` too (no other group is numbered it), and an

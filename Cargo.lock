@@ -1350,473 +1350,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "diacraft"
-version = "0.2.5"
-dependencies = [
- "craft-print",
- "craft-window",
- "diacraft-engine",
- "diacraft-fonts",
- "diacraft-ui-egui",
- "eframe",
- "egui",
- "jiff",
- "log",
- "mimalloc",
- "objc2-foundation 0.3.2",
- "png",
- "pollster",
- "proptest",
- "rfd",
- "serde_json",
- "thiserror 2.0.21",
- "winit",
-]
-
-[[package]]
-name = "diacraft-calc"
-version = "0.2.5"
-dependencies = [
- "diacraft-calc",
- "diacraft-color",
- "diacraft-doc",
- "diacraft-fonts",
- "diacraft-formula",
- "diacraft-geom",
- "diacraft-testkit",
- "diacraft-text",
- "diacraft-units",
- "jiff",
- "proptest",
-]
-
-[[package]]
-name = "diacraft-cli"
-version = "0.2.5"
-dependencies = [
- "anstream",
- "anstyle",
- "clap",
- "clap_complete",
- "clap_mangen",
- "craft-atomic",
- "diacraft-calc",
- "diacraft-color",
- "diacraft-container",
- "diacraft-doc",
- "diacraft-engine",
- "diacraft-fonts",
- "diacraft-formula",
- "diacraft-mcp",
- "diacraft-odg",
- "diacraft-opc",
- "diacraft-pdf",
- "diacraft-render",
- "diacraft-svg",
- "diacraft-testkit",
- "diacraft-vsdx",
- "jiff",
- "log",
- "mimalloc",
- "proptest",
- "rustix 1.1.6",
- "serde_json",
- "terminal_size",
- "unicode-width",
-]
-
-[[package]]
-name = "diacraft-color"
-version = "0.2.5"
-dependencies = [
- "serde",
-]
-
-[[package]]
-name = "diacraft-container"
-version = "0.2.5"
-dependencies = [
- "crc32fast",
- "diacraft-container",
- "flate2",
- "proptest",
- "quick-xml 0.42.0",
-]
-
-[[package]]
-name = "diacraft-doc"
-version = "0.2.5"
-dependencies = [
- "diacraft-color",
- "diacraft-doc",
- "diacraft-formula",
- "diacraft-testkit",
- "diacraft-units",
- "proptest",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "diacraft-eddx"
-version = "0.2.5"
-dependencies = [
- "diacraft-calc",
- "diacraft-container",
- "diacraft-doc",
-]
-
-[[package]]
-name = "diacraft-engine"
-version = "0.2.5"
-dependencies = [
- "craft-atomic",
- "craft-pathops",
- "craft-snap",
- "diacraft-calc",
- "diacraft-color",
- "diacraft-container",
- "diacraft-doc",
- "diacraft-eddx",
- "diacraft-fonts",
- "diacraft-formula",
- "diacraft-geom",
- "diacraft-layout",
- "diacraft-mxfile",
- "diacraft-native",
- "diacraft-odg",
- "diacraft-opc",
- "diacraft-pdf",
- "diacraft-prefs",
- "diacraft-render",
- "diacraft-route",
- "diacraft-sheetxml",
- "diacraft-svg",
- "diacraft-testkit",
- "diacraft-units",
- "diacraft-vsdx",
- "kurbo",
- "libc",
- "log",
- "png",
- "proptest",
- "same-file",
- "serde",
- "serde_json",
- "thiserror 2.0.21",
- "web-time",
-]
-
-[[package]]
-name = "diacraft-fonts"
-version = "0.2.5"
-dependencies = [
- "diacraft-fonts",
- "epaint_default_fonts",
- "harfrust 0.16.2",
- "kurbo",
- "log",
- "proptest",
- "skrifa 0.50.0",
-]
-
-[[package]]
-name = "diacraft-formula"
-version = "0.2.5"
-dependencies = [
- "diacraft-units",
- "proptest",
-]
-
-[[package]]
-name = "diacraft-geom"
-version = "0.2.5"
-dependencies = [
- "kurbo",
- "proptest",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "diacraft-help"
-version = "0.2.5"
-dependencies = [
- "proptest",
- "unicode-normalization",
-]
-
-[[package]]
-name = "diacraft-layout"
-version = "0.2.5"
-dependencies = [
- "proptest",
-]
-
-[[package]]
-name = "diacraft-mcp"
-version = "0.2.5"
-dependencies = [
- "diacraft-engine",
- "diacraft-testkit",
- "log",
- "png",
- "proptest",
- "serde_json",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "diacraft-metafile"
-version = "0.2.5"
-dependencies = [
- "diacraft-metafile",
- "proptest",
-]
-
-[[package]]
-name = "diacraft-mxfile"
-version = "0.2.5"
-dependencies = [
- "diacraft-calc",
- "diacraft-container",
- "diacraft-doc",
- "diacraft-testkit",
- "flate2",
- "proptest",
- "serde_json",
-]
-
-[[package]]
-name = "diacraft-native"
-version = "0.2.5"
-dependencies = [
- "crc32fast",
- "diacraft-container",
- "diacraft-doc",
- "diacraft-opc",
- "diacraft-sheetxml",
- "diacraft-testkit",
- "flate2",
- "proptest",
-]
-
-[[package]]
-name = "diacraft-odg"
-version = "0.2.5"
-dependencies = [
- "crc32fast",
- "diacraft-container",
- "diacraft-doc",
- "diacraft-fonts",
- "diacraft-formula",
- "diacraft-sheetxml",
- "diacraft-testkit",
- "flate2",
- "jiff",
- "kurbo",
- "proptest",
- "stats_alloc",
-]
-
-[[package]]
-name = "diacraft-opc"
-version = "0.2.5"
-dependencies = [
- "crc32fast",
- "diacraft-container",
- "diacraft-opc",
- "flate2",
- "proptest",
-]
-
-[[package]]
-name = "diacraft-pdf"
-version = "0.2.5"
-dependencies = [
- "craft-pdf",
- "diacraft-color",
- "diacraft-doc",
- "diacraft-fonts",
- "diacraft-render",
- "diacraft-testkit",
- "kurbo",
- "png",
- "web-time",
-]
-
-[[package]]
-name = "diacraft-prefs"
-version = "0.2.5"
-dependencies = [
- "craft-atomic",
- "craft-settings",
- "proptest",
- "serde",
- "serde_json",
- "sys-locale",
- "thiserror 2.0.21",
- "toml_edit",
- "web-time",
-]
-
-[[package]]
-name = "diacraft-render"
-version = "0.2.5"
-dependencies = [
- "diacraft-calc",
- "diacraft-color",
- "diacraft-container",
- "diacraft-doc",
- "diacraft-fonts",
- "diacraft-formula",
- "diacraft-geom",
- "diacraft-metafile",
- "diacraft-testkit",
- "diacraft-text",
- "kurbo",
- "png",
- "vello_cpu 0.4.0",
- "web-time",
- "zune-core",
- "zune-jpeg",
-]
-
-[[package]]
-name = "diacraft-route"
-version = "0.2.5"
-dependencies = [
- "proptest",
-]
-
-[[package]]
-name = "diacraft-sheetxml"
-version = "0.2.5"
-dependencies = [
- "diacraft-container",
- "diacraft-doc",
- "diacraft-formula",
- "diacraft-testkit",
- "proptest",
- "stats_alloc",
-]
-
-[[package]]
-name = "diacraft-svg"
-version = "0.2.5"
-dependencies = [
- "diacraft-color",
- "diacraft-doc",
- "diacraft-opc",
- "diacraft-render",
- "diacraft-testkit",
- "kurbo",
- "png",
-]
-
-[[package]]
-name = "diacraft-testkit"
-version = "0.2.5"
-dependencies = [
- "crc32fast",
- "diacraft-container",
- "diacraft-doc",
- "diacraft-engine",
- "diacraft-native",
- "diacraft-vsdx",
- "flate2",
- "proptest",
- "serde_json",
-]
-
-[[package]]
-name = "diacraft-text"
-version = "0.2.5"
-dependencies = [
- "diacraft-color",
- "diacraft-fonts",
- "diacraft-text",
- "kurbo",
- "proptest",
- "unicode-bidi",
- "unicode-linebreak",
- "unicode-segmentation",
-]
-
-[[package]]
-name = "diacraft-ui-egui"
-version = "0.2.5"
-dependencies = [
- "craft-atomic",
- "diacraft-calc",
- "diacraft-container",
- "diacraft-doc",
- "diacraft-engine",
- "diacraft-fonts",
- "diacraft-geom",
- "diacraft-layout",
- "diacraft-opc",
- "diacraft-render",
- "diacraft-route",
- "diacraft-testkit",
- "diacraft-units",
- "eframe",
- "egui",
- "egui_kittest",
- "epaint_default_fonts",
- "kurbo",
- "log",
- "png",
- "serde",
- "serde_json",
- "web-time",
-]
-
-[[package]]
-name = "diacraft-units"
-version = "0.2.5"
-
-[[package]]
-name = "diacraft-vsdx"
-version = "0.2.5"
-dependencies = [
- "crc32fast",
- "diacraft-color",
- "diacraft-container",
- "diacraft-doc",
- "diacraft-formula",
- "diacraft-opc",
- "diacraft-sheetxml",
- "diacraft-testkit",
- "diacraft-vsdx",
- "flate2",
- "jiff",
- "proptest",
- "stats_alloc",
-]
-
-[[package]]
-name = "diacraft-web"
-version = "0.2.5"
-dependencies = [
- "diacraft-container",
- "diacraft-engine",
- "diacraft-formula",
- "diacraft-testkit",
- "diacraft-ui-egui",
- "eframe",
- "egui",
- "egui_kittest",
- "jiff",
- "js-sys",
- "log",
- "serde_json",
- "sys-locale",
- "toml",
- "wasm-bindgen",
- "wasm-bindgen-futures",
- "web-sys",
-]
-
-[[package]]
 name = "digest"
 version = "0.10.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4724,6 +4257,473 @@ dependencies = [
 ]
 
 [[package]]
+name = "rdrawcraft"
+version = "0.2.5"
+dependencies = [
+ "craft-print",
+ "craft-window",
+ "eframe",
+ "egui",
+ "jiff",
+ "log",
+ "mimalloc",
+ "objc2-foundation 0.3.2",
+ "png",
+ "pollster",
+ "proptest",
+ "rdrawcraft-engine",
+ "rdrawcraft-fonts",
+ "rdrawcraft-ui-egui",
+ "rfd",
+ "serde_json",
+ "thiserror 2.0.21",
+ "winit",
+]
+
+[[package]]
+name = "rdrawcraft-calc"
+version = "0.2.5"
+dependencies = [
+ "jiff",
+ "proptest",
+ "rdrawcraft-calc",
+ "rdrawcraft-color",
+ "rdrawcraft-doc",
+ "rdrawcraft-fonts",
+ "rdrawcraft-formula",
+ "rdrawcraft-geom",
+ "rdrawcraft-testkit",
+ "rdrawcraft-text",
+ "rdrawcraft-units",
+]
+
+[[package]]
+name = "rdrawcraft-cli"
+version = "0.2.5"
+dependencies = [
+ "anstream",
+ "anstyle",
+ "clap",
+ "clap_complete",
+ "clap_mangen",
+ "craft-atomic",
+ "jiff",
+ "log",
+ "mimalloc",
+ "proptest",
+ "rdrawcraft-calc",
+ "rdrawcraft-color",
+ "rdrawcraft-container",
+ "rdrawcraft-doc",
+ "rdrawcraft-engine",
+ "rdrawcraft-fonts",
+ "rdrawcraft-formula",
+ "rdrawcraft-mcp",
+ "rdrawcraft-odg",
+ "rdrawcraft-opc",
+ "rdrawcraft-pdf",
+ "rdrawcraft-render",
+ "rdrawcraft-svg",
+ "rdrawcraft-testkit",
+ "rdrawcraft-vsdx",
+ "rustix 1.1.6",
+ "serde_json",
+ "terminal_size",
+ "unicode-width",
+]
+
+[[package]]
+name = "rdrawcraft-color"
+version = "0.2.5"
+dependencies = [
+ "serde",
+]
+
+[[package]]
+name = "rdrawcraft-container"
+version = "0.2.5"
+dependencies = [
+ "crc32fast",
+ "flate2",
+ "proptest",
+ "quick-xml 0.42.0",
+ "rdrawcraft-container",
+]
+
+[[package]]
+name = "rdrawcraft-doc"
+version = "0.2.5"
+dependencies = [
+ "proptest",
+ "rdrawcraft-color",
+ "rdrawcraft-doc",
+ "rdrawcraft-formula",
+ "rdrawcraft-testkit",
+ "rdrawcraft-units",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "rdrawcraft-eddx"
+version = "0.2.5"
+dependencies = [
+ "rdrawcraft-calc",
+ "rdrawcraft-container",
+ "rdrawcraft-doc",
+]
+
+[[package]]
+name = "rdrawcraft-engine"
+version = "0.2.5"
+dependencies = [
+ "craft-atomic",
+ "craft-pathops",
+ "craft-snap",
+ "kurbo",
+ "libc",
+ "log",
+ "png",
+ "proptest",
+ "rdrawcraft-calc",
+ "rdrawcraft-color",
+ "rdrawcraft-container",
+ "rdrawcraft-doc",
+ "rdrawcraft-eddx",
+ "rdrawcraft-fonts",
+ "rdrawcraft-formula",
+ "rdrawcraft-geom",
+ "rdrawcraft-layout",
+ "rdrawcraft-mxfile",
+ "rdrawcraft-native",
+ "rdrawcraft-odg",
+ "rdrawcraft-opc",
+ "rdrawcraft-pdf",
+ "rdrawcraft-prefs",
+ "rdrawcraft-render",
+ "rdrawcraft-route",
+ "rdrawcraft-sheetxml",
+ "rdrawcraft-svg",
+ "rdrawcraft-testkit",
+ "rdrawcraft-units",
+ "rdrawcraft-vsdx",
+ "same-file",
+ "serde",
+ "serde_json",
+ "thiserror 2.0.21",
+ "web-time",
+]
+
+[[package]]
+name = "rdrawcraft-fonts"
+version = "0.2.5"
+dependencies = [
+ "epaint_default_fonts",
+ "harfrust 0.16.2",
+ "kurbo",
+ "log",
+ "proptest",
+ "rdrawcraft-fonts",
+ "skrifa 0.50.0",
+]
+
+[[package]]
+name = "rdrawcraft-formula"
+version = "0.2.5"
+dependencies = [
+ "proptest",
+ "rdrawcraft-units",
+]
+
+[[package]]
+name = "rdrawcraft-geom"
+version = "0.2.5"
+dependencies = [
+ "kurbo",
+ "proptest",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "rdrawcraft-help"
+version = "0.2.5"
+dependencies = [
+ "proptest",
+ "unicode-normalization",
+]
+
+[[package]]
+name = "rdrawcraft-layout"
+version = "0.2.5"
+dependencies = [
+ "proptest",
+]
+
+[[package]]
+name = "rdrawcraft-mcp"
+version = "0.2.5"
+dependencies = [
+ "log",
+ "png",
+ "proptest",
+ "rdrawcraft-engine",
+ "rdrawcraft-testkit",
+ "serde_json",
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "rdrawcraft-metafile"
+version = "0.2.5"
+dependencies = [
+ "proptest",
+ "rdrawcraft-metafile",
+]
+
+[[package]]
+name = "rdrawcraft-mxfile"
+version = "0.2.5"
+dependencies = [
+ "flate2",
+ "proptest",
+ "rdrawcraft-calc",
+ "rdrawcraft-container",
+ "rdrawcraft-doc",
+ "rdrawcraft-testkit",
+ "serde_json",
+]
+
+[[package]]
+name = "rdrawcraft-native"
+version = "0.2.5"
+dependencies = [
+ "crc32fast",
+ "flate2",
+ "proptest",
+ "rdrawcraft-container",
+ "rdrawcraft-doc",
+ "rdrawcraft-opc",
+ "rdrawcraft-sheetxml",
+ "rdrawcraft-testkit",
+]
+
+[[package]]
+name = "rdrawcraft-odg"
+version = "0.2.5"
+dependencies = [
+ "crc32fast",
+ "flate2",
+ "jiff",
+ "kurbo",
+ "proptest",
+ "rdrawcraft-container",
+ "rdrawcraft-doc",
+ "rdrawcraft-fonts",
+ "rdrawcraft-formula",
+ "rdrawcraft-sheetxml",
+ "rdrawcraft-testkit",
+ "stats_alloc",
+]
+
+[[package]]
+name = "rdrawcraft-opc"
+version = "0.2.5"
+dependencies = [
+ "crc32fast",
+ "flate2",
+ "proptest",
+ "rdrawcraft-container",
+ "rdrawcraft-opc",
+]
+
+[[package]]
+name = "rdrawcraft-pdf"
+version = "0.2.5"
+dependencies = [
+ "craft-pdf",
+ "kurbo",
+ "png",
+ "rdrawcraft-color",
+ "rdrawcraft-doc",
+ "rdrawcraft-fonts",
+ "rdrawcraft-render",
+ "rdrawcraft-testkit",
+ "web-time",
+]
+
+[[package]]
+name = "rdrawcraft-prefs"
+version = "0.2.5"
+dependencies = [
+ "craft-atomic",
+ "craft-settings",
+ "proptest",
+ "serde",
+ "serde_json",
+ "sys-locale",
+ "thiserror 2.0.21",
+ "toml_edit",
+ "web-time",
+]
+
+[[package]]
+name = "rdrawcraft-render"
+version = "0.2.5"
+dependencies = [
+ "kurbo",
+ "png",
+ "rdrawcraft-calc",
+ "rdrawcraft-color",
+ "rdrawcraft-container",
+ "rdrawcraft-doc",
+ "rdrawcraft-fonts",
+ "rdrawcraft-formula",
+ "rdrawcraft-geom",
+ "rdrawcraft-metafile",
+ "rdrawcraft-testkit",
+ "rdrawcraft-text",
+ "vello_cpu 0.4.0",
+ "web-time",
+ "zune-core",
+ "zune-jpeg",
+]
+
+[[package]]
+name = "rdrawcraft-route"
+version = "0.2.5"
+dependencies = [
+ "proptest",
+]
+
+[[package]]
+name = "rdrawcraft-sheetxml"
+version = "0.2.5"
+dependencies = [
+ "proptest",
+ "rdrawcraft-container",
+ "rdrawcraft-doc",
+ "rdrawcraft-formula",
+ "rdrawcraft-testkit",
+ "stats_alloc",
+]
+
+[[package]]
+name = "rdrawcraft-svg"
+version = "0.2.5"
+dependencies = [
+ "kurbo",
+ "png",
+ "rdrawcraft-color",
+ "rdrawcraft-doc",
+ "rdrawcraft-opc",
+ "rdrawcraft-render",
+ "rdrawcraft-testkit",
+]
+
+[[package]]
+name = "rdrawcraft-testkit"
+version = "0.2.5"
+dependencies = [
+ "crc32fast",
+ "flate2",
+ "proptest",
+ "rdrawcraft-container",
+ "rdrawcraft-doc",
+ "rdrawcraft-engine",
+ "rdrawcraft-native",
+ "rdrawcraft-vsdx",
+ "serde_json",
+]
+
+[[package]]
+name = "rdrawcraft-text"
+version = "0.2.5"
+dependencies = [
+ "kurbo",
+ "proptest",
+ "rdrawcraft-color",
+ "rdrawcraft-fonts",
+ "rdrawcraft-text",
+ "unicode-bidi",
+ "unicode-linebreak",
+ "unicode-segmentation",
+]
+
+[[package]]
+name = "rdrawcraft-ui-egui"
+version = "0.2.5"
+dependencies = [
+ "craft-atomic",
+ "eframe",
+ "egui",
+ "egui_kittest",
+ "epaint_default_fonts",
+ "kurbo",
+ "log",
+ "png",
+ "rdrawcraft-calc",
+ "rdrawcraft-container",
+ "rdrawcraft-doc",
+ "rdrawcraft-engine",
+ "rdrawcraft-fonts",
+ "rdrawcraft-geom",
+ "rdrawcraft-layout",
+ "rdrawcraft-opc",
+ "rdrawcraft-render",
+ "rdrawcraft-route",
+ "rdrawcraft-testkit",
+ "rdrawcraft-units",
+ "serde",
+ "serde_json",
+ "web-time",
+]
+
+[[package]]
+name = "rdrawcraft-units"
+version = "0.2.5"
+
+[[package]]
+name = "rdrawcraft-vsdx"
+version = "0.2.5"
+dependencies = [
+ "crc32fast",
+ "flate2",
+ "jiff",
+ "proptest",
+ "rdrawcraft-color",
+ "rdrawcraft-container",
+ "rdrawcraft-doc",
+ "rdrawcraft-formula",
+ "rdrawcraft-opc",
+ "rdrawcraft-sheetxml",
+ "rdrawcraft-testkit",
+ "rdrawcraft-vsdx",
+ "stats_alloc",
+]
+
+[[package]]
+name = "rdrawcraft-web"
+version = "0.2.5"
+dependencies = [
+ "eframe",
+ "egui",
+ "egui_kittest",
+ "jiff",
+ "js-sys",
+ "log",
+ "rdrawcraft-container",
+ "rdrawcraft-engine",
+ "rdrawcraft-formula",
+ "rdrawcraft-testkit",
+ "rdrawcraft-ui-egui",
+ "serde_json",
+ "sys-locale",
+ "toml",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
+ "web-sys",
+]
+
+[[package]]
 name = "read-fonts"
 version = "0.39.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -7279,8 +7279,8 @@ checksum = "9440ea3e5aeabb0ac63af70daf835274065238cdd0cec83418f417eae38bacee"
 name = "xtask"
 version = "0.2.5"
 dependencies = [
- "diacraft-help",
  "jiff",
+ "rdrawcraft-help",
  "roxmltree",
  "serde_json",
  "sha2 0.11.2",

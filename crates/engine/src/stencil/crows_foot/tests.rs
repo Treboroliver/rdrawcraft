@@ -3,7 +3,7 @@
 //! The catalogue's invariants (`stencil/catalogue_tests.rs`) and the five per-stencil checks (`tests/it/stencils2_crows_foot.rs`) run on every master beside these.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use diacraft_doc::{CellAddr, Document, FormulaSlot, Owner, Resolver, SheetRef};
+use rdrawcraft_doc::{CellAddr, Document, FormulaSlot, Owner, Resolver, SheetRef};
 use serde_json::{Value, json};
 
 use super::{MASTERS, end_number};
@@ -173,8 +173,8 @@ fn a_cardinality_that_matches_no_word_draws_no_end_and_a_huge_one_is_bounded() {
         assert_eq!(ends_of(&s, line).1, 0.0, "a text that only holds a word is no word");
     }
     let doc = s.document().unwrap();
-    let view = diacraft_render::View::fit_page(doc, 1, 50.0).unwrap();
-    let mut renderer = diacraft_render::Renderer::new();
+    let view = rdrawcraft_render::View::fit_page(doc, 1, 50.0).unwrap();
+    let mut renderer = rdrawcraft_render::Renderer::new();
     renderer.set_paper(None);
     let frame = renderer.render(doc, 1, &view);
     assert!(frame.skipped.is_empty(), "{:?}", frame.skipped);
@@ -277,7 +277,7 @@ fn the_masters_hold_their_ends_as_formulas_of_the_shape_data_and_the_instance_ho
 #[test]
 fn a_changed_cardinality_survives_a_save_and_reopen_in_each_format() {
     // The words are Shape Data and the numbers are the cells a recalculation wrote for the instance: both come back, and the line is drawn with the same ends.
-    for ext in ["vsdx", "diacraft"] {
+    for ext in ["vsdx", "rdrawcraft"] {
         let dir = crate::stencil::flowchart_tests::Dir::new();
         let mut s = session();
         let line = put(&mut s, "crows-foot.relationship", (5.0, 5.0));
@@ -311,7 +311,7 @@ fn placeholder(doc: &Document, id: u32, place: usize) -> String {
     member
         .text
         .as_ref()
-        .map(|t| t.parts.iter().filter_map(|p| if let diacraft_doc::TextPart::Chars(c) = p { Some(c.to_string()) } else { None }).collect())
+        .map(|t| t.parts.iter().filter_map(|p| if let rdrawcraft_doc::TextPart::Chars(c) = p { Some(c.to_string()) } else { None }).collect())
         .unwrap_or_default()
 }
 
@@ -420,7 +420,7 @@ fn the_headers_band_is_the_accent_tint_and_follows_the_theme_and_has_its_default
             assert!(is_colour(&under), "{id}: under {theme}: `{under}`");
             moved |= under != default;
             let mut doc = s.document().unwrap().clone();
-            let report = diacraft_calc::commit(&mut doc, &diacraft_calc::Budget::default(), diacraft_calc::EvalOptions::default());
+            let report = rdrawcraft_calc::commit(&mut doc, &rdrawcraft_calc::Budget::default(), rdrawcraft_calc::EvalOptions::default());
             assert_eq!((report.written, report.refused), (0, 0), "{id}: under {theme} the cached values are what the formulas give");
         }
         assert!(moved, "{id}: a theme's accent changes the band");
@@ -511,16 +511,16 @@ fn no_master_or_search_word_is_a_vendors_or_a_products_name() {
 
 const PPI: f64 = 200.0;
 
-fn render(s: &Session) -> diacraft_render::Rendered {
+fn render(s: &Session) -> rdrawcraft_render::Rendered {
     let doc = s.document().unwrap();
-    let view = diacraft_render::View::fit_page(doc, 1, PPI).unwrap();
-    let mut renderer = diacraft_render::Renderer::new();
+    let view = rdrawcraft_render::View::fit_page(doc, 1, PPI).unwrap();
+    let mut renderer = rdrawcraft_render::Renderer::new();
     renderer.set_paper(None);
     renderer.render(doc, 1, &view)
 }
 
 /// The pixels of the frame within `x0..x1` inches from the page's left edge, all rows: the part of the picture a mark at one end of the line is in.
-fn columns(r: &diacraft_render::Rendered, x0: f64, x1: f64) -> Vec<u8> {
+fn columns(r: &rdrawcraft_render::Rendered, x0: f64, x1: f64) -> Vec<u8> {
     let (c0, c1) = ((x0 * PPI) as usize, (x1 * PPI) as usize);
     let width = r.width as usize;
     let mut out = Vec::new();
@@ -539,7 +539,7 @@ fn the_ends_are_drawn_and_a_changed_word_changes_the_drawing_at_its_end_only() {
     let before = render(&s);
     assert!(before.skipped.is_empty(), "{:?}", before.skipped);
     // The line runs from 3.25 to 4.75 inches. A mark is ink beyond the line's own weight, beside the line, within a third of an inch of its end.
-    let beside = |r: &diacraft_render::Rendered, x: f64| {
+    let beside = |r: &rdrawcraft_render::Rendered, x: f64| {
         let height = f64::from(r.height) / PPI;
         (3..=14).any(|k| {
             let dy = f64::from(k) / 100.0;

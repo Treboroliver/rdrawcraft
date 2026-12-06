@@ -47,7 +47,7 @@ mod walk;
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_doc::{Document, ForeignData, FormulaSlot, Sheet, Text};
+use rdrawcraft_doc::{Document, ForeignData, FormulaSlot, Sheet, Text};
 
 pub(crate) use pages::{Names, page_name};
 
@@ -279,8 +279,8 @@ impl Builder {
         reading.charge(crate::report::Unit::ModelItems, u64::try_from(items).unwrap_or(u64::MAX))?;
         self.tally.charge(bytes)?;
         page.sheet = Arc::new(sheet);
-        page.shapes = diacraft_doc::ShapeList::from_vec(top);
-        page.connects = diacraft_doc::Connects::from_vec(connects);
+        page.shapes = rdrawcraft_doc::ShapeList::from_vec(top);
+        page.connects = rdrawcraft_doc::Connects::from_vec(connects);
         Ok(())
     }
 
@@ -292,9 +292,9 @@ impl Builder {
         walk: &walk::Walk,
         facts: &mut PageFacts<'_>,
         settings: &PageSettings,
-    ) -> Result<(Vec<Arc<diacraft_doc::Shape>>, Vec<diacraft_doc::Connect>), DrawioError> {
-        let mut built: Vec<Option<Arc<diacraft_doc::Shape>>> = walk::filled(graph.len(), None)?;
-        let mut spliced: HashMap<usize, Vec<Arc<diacraft_doc::Shape>>> = HashMap::new();
+    ) -> Result<(Vec<Arc<rdrawcraft_doc::Shape>>, Vec<rdrawcraft_doc::Connect>), DrawioError> {
+        let mut built: Vec<Option<Arc<rdrawcraft_doc::Shape>>> = walk::filled(graph.len(), None)?;
+        let mut spliced: HashMap<usize, Vec<Arc<rdrawcraft_doc::Shape>>> = HashMap::new();
         let mut edges = edges::Page::new(walk.bounds);
         // The connectors first: the rows they add to the connection points of a shape are there when the shape is made.
         self.make_edges(reading, graph, walk, facts, (&mut built, &mut spliced), &mut edges)?;
@@ -389,9 +389,9 @@ impl Builder {
 fn take_members(
     graph: &Graph,
     id: crate::cells::CellId,
-    built: &mut [Option<Arc<diacraft_doc::Shape>>],
-    spliced: &mut HashMap<usize, Vec<Arc<diacraft_doc::Shape>>>,
-) -> Vec<Arc<diacraft_doc::Shape>> {
+    built: &mut [Option<Arc<rdrawcraft_doc::Shape>>],
+    spliced: &mut HashMap<usize, Vec<Arc<rdrawcraft_doc::Shape>>>,
+) -> Vec<Arc<rdrawcraft_doc::Shape>> {
     let mut out = Vec::new();
     for child in graph.children(id) {
         let Some(cell) = graph.cell(*child) else { continue };

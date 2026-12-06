@@ -5,7 +5,7 @@
 //! and `theme.variant` run, on a copy, under a budget of shapes and steps, `theme/preview.rs`), so nothing in the session changes: no undo step, no new revision, no unsaved mark, and the redo
 //! stack is kept (a theme applied for real would clear it). The window draws the copy on a render worker of its own, in place of the page's picture, at the view the page has.
 //!
-//! **How a frame goes.** Each tile under the pointer *asks* while the ribbon is drawn ([`DiacraftApp::ask_theme_preview`]); the drawing area, drawn after it, takes the ask: the copy is made
+//! **How a frame goes.** Each tile under the pointer *asks* while the ribbon is drawn ([`RdrawcraftApp::ask_theme_preview`]); the drawing area, drawn after it, takes the ask: the copy is made
 //! when it is not the one it already holds (the same drawing, revision, page and tile), and its picture is asked of the worker. **Moving to another tile asks for another picture and stops the
 //! one being drawn** (the renderer reads its cancel between shapes: `render_worker.rs`), and the picture of the tile before stays on the page until the next one arrives, so that the page does not
 //! flicker between them. **A frame with no ask ends the preview**: the copy and its pictures are let go, and the page's own picture, which was never touched, is what shows.
@@ -14,12 +14,12 @@
 
 use std::sync::Arc;
 
-use diacraft_engine::doc::Document;
-use diacraft_engine::theme::PreviewRequest;
+use rdrawcraft_engine::doc::Document;
+use rdrawcraft_engine::theme::PreviewRequest;
 use egui::Context;
 use serde_json::{Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::canvas::picture::{Pictures, Want};
 
 /// What a preview is of: the drawing's generation and revision, the page, and the tile.
@@ -72,7 +72,7 @@ impl Default for ThemePreview {
     }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// A tile under the pointer asks for its theme to be shown on the page, in this frame.
     pub(crate) fn ask_theme_preview(&mut self, request: PreviewRequest) {
         self.ui.theme_preview.asked = Some(request);

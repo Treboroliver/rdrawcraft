@@ -1,6 +1,6 @@
 //! The blocks of Help Markdown (design section 2.3): each one parsed, and each refusal with its line.
 
-use diacraft_help::{Block, Code, CodeLang, List, Span, Text};
+use rdrawcraft_help::{Block, Code, CodeLang, List, Span, Text};
 
 use crate::{problems, read};
 
@@ -173,7 +173,7 @@ fn a_note_in_a_note_or_with_an_empty_line_is_refused() {
 
 #[test]
 fn a_code_block_is_verbatim_and_never_read_as_markup() {
-    let src = "```sh\ndiacraft-cli run --cmd file.new\n\n  *not em* <b> # not a heading\n- not a list\n```\n\n```\nplain\n```\n\n```json\n{\"a\": 1}\n```\n";
+    let src = "```sh\nrdrawcraft-cli run --cmd file.new\n\n  *not em* <b> # not a heading\n- not a list\n```\n\n```\nplain\n```\n\n```json\n{\"a\": 1}\n```\n";
     let got = blocks(src);
     let langs: Vec<CodeLang> = got
         .iter()
@@ -184,7 +184,7 @@ fn a_code_block_is_verbatim_and_never_read_as_markup() {
         .collect();
     assert_eq!(langs, [CodeLang::Sh, CodeLang::Text, CodeLang::Json]);
     match &got[0] {
-        Block::Code { text, .. } => assert_eq!(text, "diacraft-cli run --cmd file.new\n\n  *not em* <b> # not a heading\n- not a list"),
+        Block::Code { text, .. } => assert_eq!(text, "rdrawcraft-cli run --cmd file.new\n\n  *not em* <b> # not a heading\n- not a list"),
         other => panic!("{other:?}"),
     }
 }

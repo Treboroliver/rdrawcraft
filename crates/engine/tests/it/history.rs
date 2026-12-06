@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-use diacraft_engine::cmd::always;
-use diacraft_engine::{CommandSpec, EngineError, History, JOURNAL_LIMIT, Result, Run, Session};
+use rdrawcraft_engine::cmd::always;
+use rdrawcraft_engine::{CommandSpec, EngineError, History, JOURNAL_LIMIT, Result, Run, Session};
 use serde_json::{Value, json};
 
 use crate::{bad_params_msg, blank_session, check_session, page_names, run, session_with_history, snapshot};
@@ -112,14 +112,14 @@ fn edit_keeps_the_label_and_the_value_and_counts_a_revision() {
 #[test]
 fn edit_does_not_audit_the_whole_document() {
     let mut s = session_with_history();
-    type Break = fn(&mut diacraft_doc::Document);
+    type Break = fn(&mut rdrawcraft_doc::Document);
     // What a model built in memory can hold, where a door would refuse it: a repeated page id, a blank page name, more pages than a write
     // may make. (A file never gets this far: the reader runs `Document::check_limits`, which refuses the last. A blank name and a repeated
     // `ID` are what `validate` reports, which a test or an import report may run and an edit may not.)
     let built_by_hand: [(&str, Break); 3] = [
-        ("duplicate page id", |d| d.pages.push(Arc::new(diacraft_doc::Page::new(1, "Twin")))),
-        ("blank page name", |d| d.pages.push(Arc::new(diacraft_doc::Page::new(9, "  ")))),
-        ("too many pages", |d| d.pages = (1..=1001).map(|id| Arc::new(diacraft_doc::Page::new(id, "p"))).collect()),
+        ("duplicate page id", |d| d.pages.push(Arc::new(rdrawcraft_doc::Page::new(1, "Twin")))),
+        ("blank page name", |d| d.pages.push(Arc::new(rdrawcraft_doc::Page::new(9, "  ")))),
+        ("too many pages", |d| d.pages = (1..=1001).map(|id| Arc::new(rdrawcraft_doc::Page::new(id, "p"))).collect()),
     ];
     for (what, make_it) in built_by_hand {
         let mut s = session_with_history();
@@ -151,7 +151,7 @@ fn edit_does_not_audit_the_whole_document() {
 fn a_page_cannot_be_added_past_the_limit_or_without_an_id() {
     // The limits that `validate` used to catch after the fact are now met by the write that would pass them.
     let mut s = blank_session();
-    while s.document().map(|d| d.pages.len()) < Some(diacraft_doc::MAX_PAGES) {
+    while s.document().map(|d| d.pages.len()) < Some(rdrawcraft_doc::MAX_PAGES) {
         run(&mut s, "page.add", json!({}));
     }
     let before = snapshot(&s);
@@ -407,7 +407,7 @@ fn a_panic_inside_an_edit_leaves_the_session_untouched() {
     let mut s = session_with_history();
     let before = snapshot(&s);
 
-    let caught = diacraft_engine::guard::catch_panic(|| {
+    let caught = rdrawcraft_engine::guard::catch_panic(|| {
         s.edit::<()>("Doomed", |d| {
             d.title = "half edited".into();
             panic!("boom in an edit")

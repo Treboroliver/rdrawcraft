@@ -5,7 +5,7 @@
 //! leaves the file's bytes alone. The model writer has no file to leave alone, so here:
 //!
 //! * **A carriage return** is a paragraph break (`CR LF` is one): a file reads a carriage return as white space and has no character for it, and the exact text, with its carriage returns,
-//!   is carried in DiaCraft's extension ([`ModelText::carriage_returns`]).
+//!   is carried in RDrawCraft's extension ([`ModelText::carriage_returns`]).
 //! * **A row's cell the file cannot say** (a cell with no attribute, a value its attribute cannot hold, a formula, a font that is a number the document's table has no name for) is **left
 //!   out of the style and said** ([`ModelRows::props`]'s second figure): the cached value of a formula is written, the formula is carried. A row that left a cell out is no row a file
 //!   can say whole, and the text is carried too ([`crate::ext::native::Native::text_native`] is false).
@@ -18,9 +18,9 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Digest, FormulaSlot, RawNode, Row, Sheet, Stamp, Text, TextPart, Value};
+use rdrawcraft_doc::{Cell, CellName, Digest, FormulaSlot, RawNode, Row, Sheet, Stamp, Text, TextPart, Value};
 
-use diacraft_fonts::script::FontSlot;
+use rdrawcraft_fonts::script::FontSlot;
 
 use super::{MOST_PARAGRAPHS, Props, WORDS_PARAGRAPHS, row_props, row_props_in, slot_number};
 
@@ -84,7 +84,7 @@ pub(crate) struct ModelText<'t> {
     pub paras: Vec<ModelPara<'t>>,
     /// The text holds a carriage return (written as a paragraph break; the exact text is carried).
     pub carriage_returns: bool,
-    /// The text holds a part a file has no place for: a tab stop marker, VSDX markup, markup a newer DiaCraft kept (the text is carried).
+    /// The text holds a part a file has no place for: a tab stop marker, VSDX markup, markup a newer RDrawCraft kept (the text is carried).
     pub unsaid_parts: bool,
     /// How many fields hold characters the field's element cannot show as the reader reads them back (white space or a line break in them): they are written as plain text.
     pub fields_as_text: usize,
@@ -373,14 +373,14 @@ impl<'a> ModelRows<'a> {
         ModelRows { rows, paragraph, palette, fonts, done: HashMap::new(), kept: HashMap::new(), stamps: HashMap::new() }
     }
 
-    /// The stamp of row `ix` as [`diacraft_doc::stamp_text_row`] makes it (a row the sheet lacks stamps as one with no cell), **made once for each row**.
+    /// The stamp of row `ix` as [`rdrawcraft_doc::stamp_text_row`] makes it (a row the sheet lacks stamps as one with no cell), **made once for each row**.
     pub(crate) fn stamp(&mut self, ix: u32) -> Stamp {
         if let Some(stamp) = self.stamps.get(&ix) {
             return *stamp;
         }
         let stamp = match self.rows.get(&ix) {
-            Some(row) => diacraft_doc::stamp_text_row(row),
-            None => diacraft_doc::stamp_text_row(&Row::default()),
+            Some(row) => rdrawcraft_doc::stamp_text_row(row),
+            None => rdrawcraft_doc::stamp_text_row(&Row::default()),
         };
         self.stamps.insert(ix, stamp);
         stamp

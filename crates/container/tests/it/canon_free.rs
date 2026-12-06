@@ -2,11 +2,11 @@
 //! document gives its own things and the references to them are compared by what the definition says, and not by the name the document chose. Each rule that lets two documents pass
 //! is paired with the planted differences it must not hide. The lists are this file's own: the ODF lists are tested in `crates/odg/tests/it/canon_free_names.rs`.
 
-use diacraft_container::canon::{
+use rdrawcraft_container::canon::{
     ContentDiff, Definition, EmptyPart, Entry, Found, FreeNames, IgnoredUnder, KeyFold, Keyed, Name, Reference, Rules, Takes, Unordered,
     compare_entries, part_holds_nothing,
 };
-use diacraft_container::{Work, XmlLimits};
+use rdrawcraft_container::{Work, XmlLimits};
 
 const S: &str = "urn:s";
 const fn n(local: &'static str) -> Name {

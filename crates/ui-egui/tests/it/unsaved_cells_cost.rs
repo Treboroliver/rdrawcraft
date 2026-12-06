@@ -2,13 +2,13 @@
 //! revision, in one evaluator, and a click, a rubber band or a frame of a drag works none out; a page whose steps run out is read as saved from there on and is still a scene; a
 //! chain of cells too long for a part of the steps is given up on, never waited for.
 //!
-//! The counts are those of `diacraft_engine::draw::worked`, kept for the thread that builds the scene: a count does not move with the load on the machine, as a time does.
+//! The counts are those of `rdrawcraft_engine::draw::worked`, kept for the thread that builds the scene: a count does not move with the load on the machine, as a time does.
 
-use diacraft_doc::{Cell, CellAddr, Document, RowKey};
-use diacraft_engine::Session;
-use diacraft_engine::draw::worked::{CHUNK, Counts, counts, reset_counts};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
-use diacraft_ui_egui::edit::scene::{MAX_ITEMS, Scene};
+use rdrawcraft_doc::{Cell, CellAddr, Document, RowKey};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::worked::{CHUNK, Counts, counts, reset_counts};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_ui_egui::edit::scene::{MAX_ITEMS, Scene};
 use serde_json::json;
 
 fn session_with(built: Document) -> Session {

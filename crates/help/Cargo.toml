@@ -1,5 +1,5 @@
 [package]
-name = "diacraft-help"
+name = "rdrawcraft-help"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

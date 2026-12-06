@@ -103,9 +103,9 @@ pub(crate) fn strike(cx: &Cx<'_, '_>, shape: u32, at: At) {
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-    use diacraft_color::Rgba;
-    use diacraft_doc::{Document, RowKey};
-    use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+    use rdrawcraft_color::Rgba;
+    use rdrawcraft_doc::{Document, RowKey};
+    use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
     use kurbo::{Affine, BezPath, Rect, Shape as _};
 
     use super::{At, Holding, arm, arm_band, arm_share, disarm, disarm_band, disarm_share};

@@ -5,10 +5,10 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_engine::{EngineError, Session};
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::package::{MasterSpec, PageSpec, Pkg, VsdxBuilder, cell, shape};
-use diacraft_vsdx::Variant;
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, Pkg, VsdxBuilder, cell, shape};
+use rdrawcraft_vsdx::Variant;
 use serde_json::json;
 
 use crate::run;
@@ -23,7 +23,7 @@ struct Dir(PathBuf);
 impl Dir {
     fn new() -> Dir {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let dir = std::env::temp_dir().join(format!("diacraft-engine-formats-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-engine-formats-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&dir).unwrap();
         Dir(dir)
     }
@@ -65,7 +65,7 @@ fn variant(ext: &str) -> Variant {
 fn package(ext: &str) -> Vec<u8> {
     let v = variant(ext);
     let mut builder = VsdxBuilder::new().document_type(v.content_type()).master(MasterSpec::new(1, "Box").shapes(&shape(4, &cell("Width", "1"))));
-    builder = if v.kind == diacraft_vsdx::Kind::Stencil {
+    builder = if v.kind == rdrawcraft_vsdx::Kind::Stencil {
         builder.page(PageSpec::new(0, "Page-1").without_part())
     } else {
         builder.page(PageSpec::new(1, "First").shapes(&shape(5, &cell("PinX", "1"))))
@@ -233,7 +233,7 @@ fn a_macro_project_is_kept_as_bytes_by_every_save_that_keeps_a_macro_type() {
         let path = dir.write(&format!("m.{from}"), &package(from));
         let mut s = Session::new();
         open(&mut s, &path);
-        if variant(from).kind != diacraft_vsdx::Kind::Stencil {
+        if variant(from).kind != rdrawcraft_vsdx::Kind::Stencil {
             run(&mut s, "shape.move", json!({"ids": [5], "dx": 1.0, "dy": 0.0}));
         }
         let out = dir.path(&format!("out.{to}"));

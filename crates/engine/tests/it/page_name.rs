@@ -2,7 +2,7 @@
 //! and its vector V5). `page.rename` and every command that names a new page (`page.add`, with or without `background`, and the
 //! copy `page.duplicate` makes) refuse a longer name in words and change nothing; **a name a file holds stays as it is, however long**, up to the model's own 255 characters.
 
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value, json};
 
 use crate::edit::doc;
@@ -124,7 +124,7 @@ fn a_name_from_a_file_stays_as_it_is_and_is_not_asked_again_until_it_is_renamed(
 
 #[test]
 fn a_long_name_a_file_holds_is_saved_and_opened_again_as_it_is_in_each_format() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let mut s = with_a_long_name_from_a_file();
         let name = "n".repeat(40);
         let dir = Dir::new();
@@ -145,7 +145,7 @@ fn a_long_name_a_file_holds_is_saved_and_opened_again_as_it_is_in_each_format() 
 
 #[test]
 fn the_commands_params_say_the_limit() {
-    let spec = |id: &str| diacraft_engine::command_specs().iter().find(|c| c.id == id).map_or("", |c| c.params);
+    let spec = |id: &str| rdrawcraft_engine::command_specs().iter().find(|c| c.id == id).map_or("", |c| c.params);
     for id in ["page.add", "page.rename"] {
         assert!(spec(id).contains("at most 31 characters"), "{id}: {}", spec(id));
     }

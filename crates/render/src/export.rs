@@ -1,7 +1,7 @@
 //! Exporting a page: the parts every output shares, and the PNG.
 //!
 //! An export draws the same page the window does, through the same walk (`frame.rs`), onto another [`Target`]: this crate gives the raster
-//! one and the PNG made of it; `diacraft-svg` and `diacraft-pdf` give the vector ones. Everything they have in common is here: what a page
+//! one and the PNG made of it; `rdrawcraft-svg` and `rdrawcraft-pdf` give the vector ones. Everything they have in common is here: what a page
 //! maps to ([`PageLayout`]), what an export may spend ([`export_limits`]), what it gives back ([`Exported`]) and why it fails
 //! ([`ExportError`]).
 //!
@@ -14,8 +14,8 @@
 use std::fmt;
 use std::time::Duration;
 
-use diacraft_color::Rgba;
-use diacraft_doc::Document;
+use rdrawcraft_color::Rgba;
+use rdrawcraft_doc::Document;
 use kurbo::Affine;
 use vello_cpu::Pixmap;
 

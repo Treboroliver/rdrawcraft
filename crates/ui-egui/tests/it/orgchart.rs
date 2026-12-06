@@ -20,7 +20,7 @@ fn info(w: &mut Window, ids: &[u32]) -> Json {
 }
 
 fn tabs(w: &Window) -> Vec<String> {
-    diacraft_ui_egui::ribbon::spec::tab_names(w.state().tab_context()).iter().map(|s| (*s).to_owned()).collect()
+    rdrawcraft_ui_egui::ribbon::spec::tab_names(w.state().tab_context()).iter().map(|s| (*s).to_owned()).collect()
 }
 
 fn enabled(w: &Window, name: &str) -> bool {
@@ -89,7 +89,7 @@ fn the_layout_menu_lays_the_whole_chart_out_and_marks_the_one_the_page_holds() {
     let (b, a) = {
         let doc = w.state().session().document().unwrap();
         let at = |id: u32| {
-            let c = diacraft_engine::draw::shape_corners(doc, 1, id).unwrap();
+            let c = rdrawcraft_engine::draw::shape_corners(doc, 1, id).unwrap();
             (c.iter().map(|p| p.0).sum::<f64>() / 4.0, c.iter().map(|p| p.1).sum::<f64>() / 4.0)
         };
         (at(boss), (at(m1), at(m2)))
@@ -113,8 +113,8 @@ fn re_layout_puts_a_report_that_was_pulled_out_of_line_back() {
     press(&mut w, "ribbon.Org Chart.OrgChartRelayout");
     w.rest();
     let doc = w.state().session().document().unwrap();
-    let c = diacraft_engine::draw::shape_corners(doc, 1, m2).unwrap();
-    let c1 = diacraft_engine::draw::shape_corners(doc, 1, m1).unwrap();
+    let c = rdrawcraft_engine::draw::shape_corners(doc, 1, m2).unwrap();
+    let c1 = rdrawcraft_engine::draw::shape_corners(doc, 1, m1).unwrap();
     let y = |c: &[(f64, f64); 4]| c.iter().map(|p| p.1).sum::<f64>() / 4.0;
     assert!((y(&c) - y(&c1)).abs() < 1.0e-6, "the two managers are in one row again");
     assert_eq!(before["links"], info(&mut w, &[])["links"]);
@@ -137,7 +137,7 @@ fn arrange_subordinates_hangs_the_reports_of_the_position_selected_and_marks_its
     w.rest();
     let doc = w.state().session().document().unwrap();
     let at = |id: u32| {
-        let c = diacraft_engine::draw::shape_corners(doc, 1, id).unwrap();
+        let c = rdrawcraft_engine::draw::shape_corners(doc, 1, id).unwrap();
         (c.iter().map(|p| p.0).sum::<f64>() / 4.0, c.iter().map(|p| p.1).sum::<f64>() / 4.0)
     };
     assert!((at(kids[0]).0 - at(kids[1]).0).abs() < 1.0e-6 && at(kids[0]).1 > at(kids[1]).1, "a column: {:?} {:?}", at(kids[0]), at(kids[1]));
@@ -161,7 +161,7 @@ fn the_picture_group_puts_a_picture_on_the_position_selected_hides_it_and_delete
     encoder.set_color(png::ColorType::Rgba);
     encoder.set_depth(png::BitDepth::Eight);
     encoder.write_header().unwrap().write_image_data(&[150u8; 12 * 12 * 4]).unwrap();
-    let dir = std::env::temp_dir().join(format!("diacraft-orgchart-ui-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("rdrawcraft-orgchart-ui-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let file = dir.join("face.png");
     std::fs::write(&file, &out).unwrap();

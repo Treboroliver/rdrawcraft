@@ -3,8 +3,8 @@
 
 use std::f64::consts::{FRAC_PI_2, FRAC_PI_4, PI, TAU};
 
-use diacraft_calc::CellError::{DivZero, Na, Num, Value};
-use diacraft_units::Unit::{AngleDefault, Degree, Radian};
+use rdrawcraft_calc::CellError::{DivZero, Na, Num, Value};
+use rdrawcraft_units::Unit::{AngleDefault, Degree, Radian};
 
 use crate::{E, check_table, eval, mismatch};
 
@@ -28,7 +28,7 @@ fn special_angles_are_not_snapped() {
     // Within 1E-20 of what a double gives, which no snap to 0 meets; and the tangent of 90 degrees is a huge finite number.
     let near = |f: &str, want: f64, within: f64| {
         let v = eval(f);
-        let diacraft_calc::Value::Number(q) = v else { panic!("{f}: {v:?}") };
+        let rdrawcraft_calc::Value::Number(q) = v else { panic!("{f}: {v:?}") };
         assert!((q.stored - want).abs() <= within, "{f}: {} vs {want}", q.stored);
         assert!(q.stored != 0.0 || want == 0.0, "{f} snapped to zero");
     };
@@ -67,7 +67,7 @@ fn inverse_functions() {
     ]);
     // The printed number: 0.5070985 stored, and 29.0546 degrees shown.
     let v = eval("ATAN2(1.25,2.25)");
-    let diacraft_calc::Value::Number(q) = v else { panic!() };
+    let rdrawcraft_calc::Value::Number(q) = v else { panic!() };
     assert!((q.stored - 0.5070985).abs() < 1e-7, "{}", q.stored);
     assert!((q.shown().to_degrees() - 29.0546).abs() < 1e-4);
 }
@@ -117,7 +117,7 @@ fn the_sine_family() {
     ]);
     // The spec's printed values, to the digits it prints.
     let printed = |f: &str, want: f64| {
-        let diacraft_calc::Value::Number(q) = eval(f) else { panic!("{f}") };
+        let rdrawcraft_calc::Value::Number(q) = eval(f) else { panic!("{f}") };
         assert!((q.stored - want).abs() < 5e-5, "{f}: {} vs {want}", q.stored);
     };
     printed("COS(45 deg)", std::f64::consts::FRAC_1_SQRT_2);
@@ -130,7 +130,7 @@ fn the_sine_family() {
 #[test]
 fn tan_at_a_quarter_turn_is_finite_and_huge() {
     let v = eval("TAN(90 deg)");
-    let diacraft_calc::Value::Number(q) = v else { panic!("{v:?}") };
+    let rdrawcraft_calc::Value::Number(q) = v else { panic!("{v:?}") };
     assert!(q.stored.is_finite() && q.stored > 1e15);
 }
 

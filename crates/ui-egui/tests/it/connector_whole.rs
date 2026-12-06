@@ -13,10 +13,10 @@ fn plain_boxes_window(dir: &TempDir) -> Window {
         [crate::fixture::boxed(1, 2.0, 6.0, 2.0, 1.0), crate::fixture::boxed(2, 7.0, 6.0, 2.0, 1.0), crate::fixture::boxed(3, 7.0, 2.0, 2.0, 1.0)]
             .concat();
     let path = crate::fixture::write(dir.path(), "plain-boxes.vsdx", &crate::fixture::page_with(&shapes));
-    let mut session = diacraft_engine::Session::new();
+    let mut session = rdrawcraft_engine::Session::new();
     session.execute("file.open", &json!({"path": path.to_str().unwrap()})).unwrap();
     let mut w = crate::support::fast_window(
-        diacraft_ui_egui::DiacraftApp::new(session, None).with_inline_pictures(diacraft_ui_egui::render_worker::bundled_drawer()),
+        rdrawcraft_ui_egui::RdrawcraftApp::new(session, None).with_inline_pictures(rdrawcraft_ui_egui::render_worker::bundled_drawer()),
         [1280.0, 900.0],
     );
     w.rest();
@@ -34,7 +34,7 @@ fn rows(w: &Window) -> Vec<(u32, String, u32, u32)> {
 fn the_connector_tool_joins_two_shapes_with_no_connection_point_glued_to_the_whole_of_each() {
     let dir = TempDir::new("whole-tool");
     let mut w = plain_boxes_window(&dir);
-    assert!(diacraft_engine::draw::connection_points(w.state().session().document().unwrap(), 1, 1).is_empty(), "the boxes have no connection point");
+    assert!(rdrawcraft_engine::draw::connection_points(w.state().session().document().unwrap(), 1, 1).is_empty(), "the boxes have no connection point");
     run_command(&mut w, "tool.connector", json!({}));
     w.rest();
     drag_with(&mut w, (3.0, 6.5), (8.0, 6.5), egui::Modifiers::NONE);

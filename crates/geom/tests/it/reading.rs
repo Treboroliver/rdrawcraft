@@ -1,6 +1,6 @@
 //! The readings in `rules`: row numbers of references, and the constants a render may flip.
 
-use diacraft_geom::rules;
+use rdrawcraft_geom::rules;
 
 /// Given sections `IX` 0 and `IX` 1, the second with rows `IX` 1 to 4, `Geometry2.X4` is section `IX` 1, row
 /// `IX` 4. Adding one to the row gives row `IX` 3, and not adding one to the section gives section `IX` 2, which does not exist.

@@ -1,4 +1,4 @@
-//! `cargo xtask langdata`: the tables of `diacraft_doc::lang` that Unicode CLDR's JSON and ICU4C's `locmap.cpp` give.
+//! `cargo xtask langdata`: the tables of `rdrawcraft_doc::lang` that Unicode CLDR's JSON and ICU4C's `locmap.cpp` give.
 //!
 //! The generator is tested on a miniature of each source written here, in scratch folders: what it reads, what it leaves out, what it refuses, and that two runs give
 //! the same bytes. The committed tables are held to the pinned sources by their headers; the regeneration against the real downloads is an ignored test
@@ -657,7 +657,7 @@ fn a_locale_that_is_no_tag_is_refused() {
 
 #[test]
 fn craft_i18ns_record_must_name_the_same_cldr_release() {
-    // `crates/i18n/data/source.txt` of the craft-libs revision DiaCraft pins: the tables and craft-i18n's own data are one CLDR release.
+    // `crates/i18n/data/source.txt` of the craft-libs revision RDrawCraft pins: the tables and craft-i18n's own data are one CLDR release.
     let pins = Pins { icu_release: "release-79.1", locmap_sha256: "x", cldr_release: "49.0.0" };
     assert!(check_i18n_source("icu4x-datagen 2.4.0\ncldr 49.0.0\n", &pins).is_ok());
     let error = check_i18n_source("icu4x-datagen 2.3.0\ncldr 48.2.1\n", &pins).unwrap_err();

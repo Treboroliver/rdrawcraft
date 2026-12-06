@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Sheet, Value};
+use rdrawcraft_doc::{Cell, CellName, Document, Sheet, Value};
 
 use super::*;
 use crate::stencil::opened::ModelCost;
@@ -116,8 +116,8 @@ fn adding_moving_and_removing_keep_the_order_and_the_limit() {
     assert_eq!(full.entries[0].masters.len(), MAX_QUICK_PER_STENCIL);
 }
 
-fn file_master(id: u32, name: &str, one_d: bool) -> Arc<diacraft_doc::Master> {
-    let mut shape = diacraft_doc::Shape::new(1);
+fn file_master(id: u32, name: &str, one_d: bool) -> Arc<rdrawcraft_doc::Master> {
+    let mut shape = rdrawcraft_doc::Shape::new(1);
     let mut sheet = Sheet::default();
     let cell = |n: f64| Cell::constant(Value::from_text(&n.to_string()));
     if one_d {
@@ -126,19 +126,19 @@ fn file_master(id: u32, name: &str, one_d: bool) -> Arc<diacraft_doc::Master> {
         }
     }
     shape.sheet = Arc::new(sheet);
-    Arc::new(diacraft_doc::Master {
+    Arc::new(rdrawcraft_doc::Master {
         id,
         name: Some(Arc::from(name)),
         shapes: std::iter::once(Arc::new(shape)).collect(),
-        ..diacraft_doc::Master::default()
+        ..rdrawcraft_doc::Master::default()
     })
 }
 
-fn file_stencil(masters: Vec<Arc<diacraft_doc::Master>>) -> OpenedStencils {
+fn file_stencil(masters: Vec<Arc<rdrawcraft_doc::Master>>) -> OpenedStencils {
     named_stencil("Many", masters)
 }
 
-fn named_stencil(name: &str, masters: Vec<Arc<diacraft_doc::Master>>) -> OpenedStencils {
+fn named_stencil(name: &str, masters: Vec<Arc<rdrawcraft_doc::Master>>) -> OpenedStencils {
     let mut doc = Document::new_blank();
     for m in masters {
         doc.masters.push(m);
@@ -149,7 +149,7 @@ fn named_stencil(name: &str, masters: Vec<Arc<diacraft_doc::Master>>) -> OpenedS
     opened
 }
 
-fn six_boxes() -> Vec<Arc<diacraft_doc::Master>> {
+fn six_boxes() -> Vec<Arc<rdrawcraft_doc::Master>> {
     (1..=6).map(|i| file_master(i, &format!("Box {i}"), false)).collect()
 }
 
@@ -271,8 +271,8 @@ fn a_stencil_that_begins_with_thousands_of_connectors_has_its_group_after_them()
 /// A group names masters by their `ID`s, each found by one lookup: a name that no master has, a hidden master and an `ID` that is gone are passed over.
 #[test]
 fn a_file_group_reads_its_masters_by_id_and_passes_over_those_that_are_gone() {
-    let mut hidden = diacraft_doc::Master::clone(&file_master(3, "Hidden", false));
-    hidden.raw = diacraft_doc::RawAttrs::from_pairs([("Hidden", "1")]);
+    let mut hidden = rdrawcraft_doc::Master::clone(&file_master(3, "Hidden", false));
+    hidden.raw = rdrawcraft_doc::RawAttrs::from_pairs([("Hidden", "1")]);
     let opened = file_stencil(vec![file_master(1, "One", false), file_master(2, "Two", false), Arc::new(hidden), file_master(4, "Four", false)]);
     let view = View::find(&opened, "file-1").unwrap();
     let held = Held {

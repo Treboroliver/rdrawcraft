@@ -1,7 +1,7 @@
 //! The `.odg` model writer never loses data silently (the owner's "ship safe" for 0.2).
 use std::io::Write;
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 
 use crate::drawing::Drawing;
 
@@ -131,22 +131,22 @@ pub(crate) fn model_same(a: &Document, b: &Document) -> Result<(), Vec<String>> 
 
 /// The part `name` of a package, as text.
 pub(crate) fn part(bytes: &[u8], name: &str) -> Option<String> {
-    let pkg = diacraft_odg::package::Package::read(bytes, &diacraft_odg::Limits::default()).ok()?;
+    let pkg = rdrawcraft_odg::package::Package::read(bytes, &rdrawcraft_odg::Limits::default()).ok()?;
     pkg.part(name).map(|b| String::from_utf8_lossy(b).into_owned())
 }
 
 /// A drawing read and written from the model alone (`write_with(doc, None, ..)`), the content as it was read: the written bytes and the notes.
-pub(crate) fn visit(bytes: &[u8]) -> diacraft_odg::Written {
-    let (doc, _) = diacraft_odg::read(bytes, &diacraft_odg::Limits::default()).unwrap();
-    diacraft_odg::write_with(&doc, None, &diacraft_odg::WriteOptions { content_unchanged: true, ..diacraft_odg::WriteOptions::default() }).unwrap()
+pub(crate) fn visit(bytes: &[u8]) -> rdrawcraft_odg::Written {
+    let (doc, _) = rdrawcraft_odg::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap();
+    rdrawcraft_odg::write_with(&doc, None, &rdrawcraft_odg::WriteOptions { content_unchanged: true, ..rdrawcraft_odg::WriteOptions::default() }).unwrap()
 }
 
-/// The foreign namespaces whose markup is taken out before a part is held to the schema (a document must be valid once foreign markup is taken out): DiaCraft's, and
+/// The foreign namespaces whose markup is taken out before a part is held to the schema (a document must be valid once foreign markup is taken out): RDrawCraft's, and
 /// the extension of a drawing program that the vectors write as such files hold it (`loext`).
 const FOREIGN_NS: [&str; 2] = ["urn:app.diacraft:extension", "urn:org:documentfoundation:names:experimental:office:xmlns:loext:1.0"];
 
 /// `el` with the foreign elements, attributes and declarations taken out, at any depth.
-fn strip(el: &mut diacraft_container::xml::El, bound: &[String]) {
+fn strip(el: &mut rdrawcraft_container::xml::El, bound: &[String]) {
     let mut mine: Vec<String> = bound.to_vec();
     for (k, v) in &el.attrs {
         if FOREIGN_NS.contains(&v.as_str())
@@ -157,15 +157,15 @@ fn strip(el: &mut diacraft_container::xml::El, bound: &[String]) {
     }
     let ours = |name: &str| name.split_once(':').is_some_and(|(p, _)| mine.iter().any(|m| m == p));
     el.attrs.retain(|(k, v)| !(FOREIGN_NS.contains(&v.as_str()) && k.starts_with("xmlns")) && !ours(k));
-    el.children.retain(|n| !matches!(n, diacraft_container::xml::Node::El(e) if ours(&e.name)));
+    el.children.retain(|n| !matches!(n, rdrawcraft_container::xml::Node::El(e) if ours(&e.name)));
     for n in &mut el.children {
-        if let diacraft_container::xml::Node::El(e) = n {
+        if let rdrawcraft_container::xml::Node::El(e) = n {
             strip(e, &mine);
         }
     }
 }
 
-/// Each XML part of the package `bytes` that the ODF 1.4 schema is asked about (`content.xml`, `styles.xml`, `meta.xml`, `settings.xml`), DiaCraft's markup taken out, held to the schema
+/// Each XML part of the package `bytes` that the ODF 1.4 schema is asked about (`content.xml`, `styles.xml`, `meta.xml`, `settings.xml`), RDrawCraft's markup taken out, held to the schema
 /// at `ODF_SCHEMA_RNG` (OASIS's `OpenDocument-v1.4-schema.rng`, <https://docs.oasis-open.org/office/OpenDocument/v1.4/os/schemas/OpenDocument-v1.4-schema.rng>) by `xmllint --relaxng`:
 /// `Ok` when every part is valid, else the parts that are not with what xmllint said. `None` when no schema is given (the check is run by hand).
 pub(crate) fn schema_errors(bytes: &[u8], what: &str) -> Option<Result<(), String>> {
@@ -175,9 +175,9 @@ pub(crate) fn schema_errors(bytes: &[u8], what: &str) -> Option<Result<(), Strin
     let mut failed = Vec::new();
     for name in ["content.xml", "styles.xml", "meta.xml", "settings.xml"] {
         let Some(text) = part(bytes, name) else { continue };
-        let mut root = diacraft_container::xml::parse(text.as_bytes()).unwrap();
+        let mut root = rdrawcraft_container::xml::parse(text.as_bytes()).unwrap();
         strip(&mut root, &[]);
-        let out = diacraft_container::xml::to_bytes(&root, b"", b"\n", true).unwrap();
+        let out = rdrawcraft_container::xml::to_bytes(&root, b"", b"\n", true).unwrap();
         let file = dir.join(format!("{}__{name}", what.replace([' ', '/'], "_")));
         std::fs::write(&file, out).unwrap();
         let run = std::process::Command::new("xmllint").arg("--noout").arg("--relaxng").arg(&rng).arg(&file).output().unwrap();
@@ -200,13 +200,13 @@ fn a_drawing_with_no_settings_gets_a_settings_part_that_holds_nothing() {
     assert!(!settings.contains("office:settings"), "no empty office:settings: {settings}");
     assert!(settings.contains("<office:document-settings") && settings.trim_end().ends_with("/>"), "{settings}");
     assert!(part(&written.bytes, "META-INF/manifest.xml").unwrap().contains("manifest:full-path=\"settings.xml\""));
-    let diff = diacraft_odg::compare_content(&bytes, &written.bytes, &diacraft_odg::Limits::default()).unwrap();
+    let diff = rdrawcraft_odg::compare_content(&bytes, &written.bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     assert!(diff.shown.iter().all(|d| d.part != "settings.xml"), "the part counts as none: {:?}", diff.shown);
     let again = visit(&written.bytes);
     assert_eq!(part(&again.bytes, "settings.xml"), Some(settings), "a second save writes the same part");
     // A new drawing, which holds no settings either.
-    let blank = diacraft_doc::Document::new_blank();
-    let made = diacraft_odg::write_with(&blank, None, &diacraft_odg::WriteOptions::default()).unwrap();
+    let blank = rdrawcraft_doc::Document::new_blank();
+    let made = rdrawcraft_odg::write_with(&blank, None, &rdrawcraft_odg::WriteOptions::default()).unwrap();
     assert!(!part(&made.bytes, "settings.xml").unwrap().contains("office:settings"));
     if let Some(checked) = schema_errors(&written.bytes, "no settings") {
         checked.unwrap();
@@ -215,7 +215,7 @@ fn a_drawing_with_no_settings_gets_a_settings_part_that_holds_nothing() {
 
 /// The bytes of the entry `name` of a package.
 pub(crate) fn entry(bytes: &[u8], name: &str) -> Option<Vec<u8>> {
-    let pkg = diacraft_odg::package::Package::read(bytes, &diacraft_odg::Limits::default()).ok()?;
+    let pkg = rdrawcraft_odg::package::Package::read(bytes, &rdrawcraft_odg::Limits::default()).ok()?;
     pkg.part(name).map(<[u8]>::to_vec)
 }
 
@@ -227,7 +227,7 @@ fn vector(name: &str) -> Vec<u8> {
 /// The differences the content check finds in the drawing's own parts and its pictures: what a visit must not change (the package's bookkeeping, the manifest's version and `meta.xml`'s
 /// generator, is the document level's).
 fn drawing_differences(source: &[u8], written: &[u8]) -> Vec<String> {
-    let diff = diacraft_odg::compare_content(source, written, &diacraft_odg::Limits::default()).unwrap();
+    let diff = rdrawcraft_odg::compare_content(source, written, &rdrawcraft_odg::Limits::default()).unwrap();
     diff.shown
         .iter()
         .filter(|d| d.part == "content.xml" || d.part == "styles.xml" || d.part.starts_with("Pictures/"))
@@ -253,8 +253,8 @@ fn a_bitmap_fill_is_written_with_its_picture_and_its_row() {
             "{name}: one row: {manifest}"
         );
         assert_eq!(drawing_differences(&source, &written.bytes), Vec::<String>::new(), "{name}");
-        let (before, _) = diacraft_odg::read(&source, &diacraft_odg::Limits::default()).unwrap();
-        let (after, _) = diacraft_odg::read(&written.bytes, &diacraft_odg::Limits::default()).unwrap();
+        let (before, _) = rdrawcraft_odg::read(&source, &rdrawcraft_odg::Limits::default()).unwrap();
+        let (after, _) = rdrawcraft_odg::read(&written.bytes, &rdrawcraft_odg::Limits::default()).unwrap();
         assert_eq!(model_same(&before, &after), Ok(()), "{name}");
         // A second save is the same bytes.
         assert_eq!(visit(&written.bytes).bytes, visit(&written.bytes).bytes, "{name}");
@@ -267,12 +267,12 @@ fn a_bitmap_fill_is_written_with_its_picture_and_its_row() {
     let content = part(&written.bytes, "content.xml").unwrap();
     assert_eq!(content.matches("draw:fill-image-name=\"Img1\"").count(), 2, "{content}");
     assert!(content.contains("style:repeat=\"stretch\""), "{content}");
-    let pictures = diacraft_odg::package::Package::read(&written.bytes, &diacraft_odg::Limits::default()).unwrap();
+    let pictures = rdrawcraft_odg::package::Package::read(&written.bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     assert_eq!(pictures.entries().filter(|e| e.name.starts_with("Pictures/")).count(), 1);
 }
 
 /// A style sheet with a bitmap fill is written with it: the common style it was says the fill natively, so that another program shows it on a shape that names the style, and
-/// DiaCraft's document file carries nothing for it.
+/// RDrawCraft's document file carries nothing for it.
 #[test]
 fn a_style_sheet_with_a_bitmap_fill_says_it_natively() {
     let written = visit(&vector("a style sheet with a bitmap fill"));
@@ -285,7 +285,7 @@ fn a_style_sheet_with_a_bitmap_fill_says_it_natively() {
 }
 
 /// The style sheets a drawing program writes are written as the common styles they were (found the common styles of 703 of 719 visits written empty, their cells
-/// in DiaCraft's data alone, so another program drew every shape that named one without the fill, the line and the font it gave): the graphic properties, the paragraph and text properties of
+/// in RDrawCraft's data alone, so another program drew every shape that named one without the fill, the line and the font it gave): the graphic properties, the paragraph and text properties of
 /// the cells, the values no cell reads, the children, the display name and the parent, and the model read back is the one written. **The `Style` cell of a bold style wrote every attribute of
 /// its group** (the font's style, variant and the complex script's weight and style as `normal`), where the file stated the weight alone; holds the spelling of the group, so
 /// nothing is left that differs.
@@ -313,8 +313,8 @@ fn style_sheets_are_written_as_the_common_styles_they_were() {
     }
     let left = drawing_differences(&source, &written.bytes);
     assert!(left.is_empty(), "the bold style says the weight alone, as the file did: {left:?}");
-    let (before, _) = diacraft_odg::read(&source, &diacraft_odg::Limits::default()).unwrap();
-    let (after, _) = diacraft_odg::read(&written.bytes, &diacraft_odg::Limits::default()).unwrap();
+    let (before, _) = rdrawcraft_odg::read(&source, &rdrawcraft_odg::Limits::default()).unwrap();
+    let (after, _) = rdrawcraft_odg::read(&written.bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     assert_eq!(model_same(&before, &after), Ok(()));
     assert_eq!(part(&written.bytes, "DiaCraft/document.xml"), None, "nothing to carry");
     assert_eq!(visit(&written.bytes).bytes, visit(&written.bytes).bytes, "a second save is the same bytes");
@@ -323,27 +323,27 @@ fn style_sheets_are_written_as_the_common_styles_they_were() {
     }
 }
 
-/// A style sheet whose cells the markup cannot all say is written natively for what it can, and DiaCraft's document file carries the rest (the difference between the sheet the markup
-/// gives and the model's): a cell edited in DiaCraft is written as the new value, a formula rides in the document file, and the drawing reads back as the model was.
+/// A style sheet whose cells the markup cannot all say is written natively for what it can, and RDrawCraft's document file carries the rest (the difference between the sheet the markup
+/// gives and the model's): a cell edited in RDrawCraft is written as the new value, a formula rides in the document file, and the drawing reads back as the model was.
 #[test]
-fn a_style_sheet_edited_in_diacraft_is_written_and_what_the_markup_cannot_say_is_carried() {
-    let (mut doc, _) = diacraft_odg::read(&style_sheets().bytes(), &diacraft_odg::Limits::default()).unwrap();
+fn a_style_sheet_edited_in_rdrawcraft_is_written_and_what_the_markup_cannot_say_is_carried() {
+    let (mut doc, _) = rdrawcraft_odg::read(&style_sheets().bytes(), &rdrawcraft_odg::Limits::default()).unwrap();
     let at = doc.styles.iter().position(|s| s.name_u.as_deref() == Some("Filled")).unwrap();
     {
         let style = std::sync::Arc::make_mut(doc.styles.get_mut(at).unwrap());
         let sheet = std::sync::Arc::make_mut(&mut style.sheet);
         sheet
-            .set_cell(&diacraft_doc::CellAddr::direct("FillForegnd"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("#0000FF")))
+            .set_cell(&rdrawcraft_doc::CellAddr::direct("FillForegnd"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("#0000FF")))
             .unwrap();
-        let formula = diacraft_doc::Cell::with_formula("0.01*2", diacraft_doc::Value::from_number(0.02));
-        sheet.set_cell(&diacraft_doc::CellAddr::direct("LineWeight"), formula).unwrap();
+        let formula = rdrawcraft_doc::Cell::with_formula("0.01*2", rdrawcraft_doc::Value::from_number(0.02));
+        sheet.set_cell(&rdrawcraft_doc::CellAddr::direct("LineWeight"), formula).unwrap();
     }
-    let written = diacraft_odg::write_with(&doc, None, &diacraft_odg::WriteOptions::default()).unwrap();
+    let written = rdrawcraft_odg::write_with(&doc, None, &rdrawcraft_odg::WriteOptions::default()).unwrap();
     let styles = part(&written.bytes, "styles.xml").unwrap();
     assert!(styles.contains(r##"<style:style style:name="Filled" style:family="graphic" style:parent-style-name="standard"><style:graphic-properties draw:fill-color="#0000ff""##), "{styles}");
     let docfile = part(&written.bytes, "DiaCraft/document.xml").expect("the formula is carried");
     assert!(docfile.contains("diacraft:style name=\"Filled\"") && docfile.contains("LineWeight"), "{docfile}");
-    let (back, _) = diacraft_odg::read(&written.bytes, &diacraft_odg::Limits::default()).unwrap();
+    let (back, _) = rdrawcraft_odg::read(&written.bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     let style = back.styles.iter().find(|s| s.name_u.as_deref() == Some("Filled")).unwrap();
     assert_eq!(style.sheet, doc.styles.get(at).unwrap().sheet, "the sheet reads back as the model has it");
 }
@@ -473,7 +473,7 @@ fn groups_swapped(bytes: &[u8]) -> Vec<u8> {
         &content[first..first_end],
         &content[second_end..]
     );
-    let pkg = diacraft_odg::package::Package::read(bytes, &diacraft_odg::Limits::default()).unwrap();
+    let pkg = rdrawcraft_odg::package::Package::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     let files: Vec<(String, Vec<u8>)> = pkg
         .entries()
         .filter(|e| e.name != "mimetype")
@@ -501,20 +501,20 @@ fn unique_ids(doc: &Document) -> Vec<Option<String>> {
 fn the_data_of_a_group_with_no_name_that_another_such_group_shares_a_stamp_with_is_left_out_with_a_note() {
     let carried = |groups: [(&str, &str); 2]| {
         let drawing = Drawing::a4().page(&format!("{}{}", unnamed_group(groups[0].0, groups[0].1, 1), unnamed_group(groups[1].0, groups[1].1, 10)));
-        let (mut doc, _) = diacraft_odg::read(&drawing.bytes(), &diacraft_odg::Limits::default()).unwrap();
+        let (mut doc, _) = rdrawcraft_odg::read(&drawing.bytes(), &rdrawcraft_odg::Limits::default()).unwrap();
         let page = std::sync::Arc::make_mut(doc.pages.get_mut(0).unwrap());
         for (at, id) in ["{FIRST}", "{SECOND}"].iter().enumerate() {
             let group = std::sync::Arc::make_mut(page.shapes.get_mut(at).unwrap());
-            group.raw = diacraft_doc::RawAttrs::from_pairs([("UniqueID", *id)]);
+            group.raw = rdrawcraft_doc::RawAttrs::from_pairs([("UniqueID", *id)]);
         }
-        let written = diacraft_odg::write_with(&doc, None, &diacraft_odg::WriteOptions::default()).unwrap();
+        let written = rdrawcraft_odg::write_with(&doc, None, &rdrawcraft_odg::WriteOptions::default()).unwrap();
         assert!(part(&written.bytes, "DiaCraft/document.xml").unwrap().contains("{FIRST}"));
         written.bytes
     };
     // Members of the same names: neither group keeps data another program may have moved, reordered or not, and the read says so for each.
     let same = carried([("A", "B"), ("A", "B")]);
     for (what, bytes) in [("as written", same.clone()), ("reordered", groups_swapped(&same))] {
-        let (doc, report) = diacraft_odg::read(&bytes, &diacraft_odg::Limits::default()).unwrap();
+        let (doc, report) = rdrawcraft_odg::read(&bytes, &rdrawcraft_odg::Limits::default()).unwrap();
         assert_eq!(unique_ids(&doc), vec![None, None], "{what}: no group gets the other's data");
         assert_eq!(
             report.warnings.iter().filter(|w| w.contains("which group it was written for cannot be told")).count(),
@@ -526,9 +526,9 @@ fn the_data_of_a_group_with_no_name_that_another_such_group_shares_a_stamp_with_
     }
     // Members of other names: each keeps its own in place, and through the reorder neither takes the other's.
     let other = carried([("A", "B"), ("C", "D")]);
-    let (doc, report) = diacraft_odg::read(&other, &diacraft_odg::Limits::default()).unwrap();
+    let (doc, report) = rdrawcraft_odg::read(&other, &rdrawcraft_odg::Limits::default()).unwrap();
     assert_eq!(unique_ids(&doc), vec![Some("{FIRST}".to_owned()), Some("{SECOND}".to_owned())], "{:?}", report.warnings);
-    let (doc, _) = diacraft_odg::read(&groups_swapped(&other), &diacraft_odg::Limits::default()).unwrap();
+    let (doc, _) = rdrawcraft_odg::read(&groups_swapped(&other), &rdrawcraft_odg::Limits::default()).unwrap();
     let ids = unique_ids(&doc);
     assert!(
         ids.iter().all(|id| id.is_none()) || ids == vec![Some("{SECOND}".to_owned()), Some("{FIRST}".to_owned())],
@@ -537,29 +537,29 @@ fn the_data_of_a_group_with_no_name_that_another_such_group_shares_a_stamp_with_
 }
 
 /// The concern 3, as closed it: **a group with no name whose own markup gives it a style or glue points is written** with them, from the model alone
-/// (the style as the file named it, the points as elements, both read again as the cells the group has), so that no entry of DiaCraft's document file is made for what the markup says. **A
-/// group with no name that holds data of DiaCraft's own** (here a cell the markup gives no group) **still cannot be written**: its entry would be found by its place, and the refusal is in
+/// (the style as the file named it, the points as elements, both read again as the cells the group has), so that no entry of RDrawCraft's document file is made for what the markup says. **A
+/// group with no name that holds data of RDrawCraft's own** (here a cell the markup gives no group) **still cannot be written**: its entry would be found by its place, and the refusal is in
 /// words and names the group (its number among the groups with no name of its page, and the page), so that a person can name it, and nothing is written. The way out holds: the same drawing
 /// with the group named is written.
 #[test]
 fn a_group_with_no_name_whose_markup_gives_it_data_is_written_and_one_with_data_of_its_own_is_refused_in_words_that_name_it() {
     for (name, drawing) in group_vectors() {
-        let (doc, _) = diacraft_odg::read(&drawing.bytes(), &diacraft_odg::Limits::default()).unwrap();
-        let written = diacraft_odg::write_with(&doc, None, &diacraft_odg::WriteOptions::default()).unwrap_or_else(|e| panic!("{name}: {e}"));
+        let (doc, _) = rdrawcraft_odg::read(&drawing.bytes(), &rdrawcraft_odg::Limits::default()).unwrap();
+        let written = rdrawcraft_odg::write_with(&doc, None, &rdrawcraft_odg::WriteOptions::default()).unwrap_or_else(|e| panic!("{name}: {e}"));
         let content = part(&written.bytes, "content.xml").unwrap();
         let (styled, points) = (name.contains("style"), name.contains("glue point"));
         assert_eq!(content.contains("draw:style-name=\"gr1\""), styled, "{name}: the group's style is written with it: {content}");
         assert_eq!(content.matches("<draw:glue-point ").count(), usize::from(points), "{name}: the point is written with the group: {content}");
-        // A cell of its own on each group: DiaCraft's data, which has no key to be found by.
+        // A cell of its own on each group: RDrawCraft's data, which has no key to be found by.
         let mut own = doc.clone();
         let page = std::sync::Arc::make_mut(own.pages.get_mut(0).unwrap());
         for at in 0..page.shapes.len() {
             let shape = std::sync::Arc::make_mut(page.shapes.get_mut(at).unwrap());
             std::sync::Arc::make_mut(&mut shape.sheet)
                 .cells
-                .insert(diacraft_doc::CellName::new("Cost"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("1")));
+                .insert(rdrawcraft_doc::CellName::new("Cost"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("1")));
         }
-        let refused = diacraft_odg::write_with(&own, None, &diacraft_odg::WriteOptions::default()).unwrap_err();
+        let refused = rdrawcraft_odg::write_with(&own, None, &rdrawcraft_odg::WriteOptions::default()).unwrap_err();
         let words = refused.to_string();
         assert!(words.contains("a group with no name") && words.contains("name the group"), "{name}: {words}");
         assert!(words.contains("it is the group with no name numbered 1 on the page \"page1\""), "{name}: the group is named: {words}");
@@ -571,7 +571,7 @@ fn a_group_with_no_name_whose_markup_gives_it_data_is_written_and_one_with_data_
             shape.name_u = Some(std::sync::Arc::from(format!("Group {at}").as_str()));
             shape.name = shape.name_u.clone();
         }
-        assert!(diacraft_odg::write_with(&own, None, &diacraft_odg::WriteOptions::default()).is_ok(), "{name}: named, the groups are written");
+        assert!(rdrawcraft_odg::write_with(&own, None, &rdrawcraft_odg::WriteOptions::default()).is_ok(), "{name}: named, the groups are written");
     }
 }
 
@@ -620,8 +620,8 @@ fn a_picture_on_a_style_sheet_is_written_with_the_style_sheet_as_its_parent() {
     let content = part(&written.bytes, "content.xml").unwrap();
     assert!(content.contains(r#"<style:style style:name="gr9" style:family="graphic" style:parent-style-name="Pictures"/>"#), "{content}");
     assert_eq!(entry(&written.bytes, "Pictures/a.png"), Some(png_2x2()));
-    let (before, _) = diacraft_odg::read(&source, &diacraft_odg::Limits::default()).unwrap();
-    let (after, _) = diacraft_odg::read(&written.bytes, &diacraft_odg::Limits::default()).unwrap();
+    let (before, _) = rdrawcraft_odg::read(&source, &rdrawcraft_odg::Limits::default()).unwrap();
+    let (after, _) = rdrawcraft_odg::read(&written.bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     assert_eq!(model_same(&before, &after), Ok(()));
     assert_eq!(drawing_differences(&source, &written.bytes), Vec::<String>::new());
 }
@@ -635,7 +635,7 @@ fn a_paragraph_style_keeps_what_no_cell_reads() {
     let p3 = &content[content.find(r#"<style:style style:name="P3""#).unwrap()..];
     let p3 = &p3[..p3.find("</style:style>").unwrap()];
     assert!(p3.contains(r#"style:font-size-asian="20pt""#) && p3.contains(r#"style:font-size-complex="22pt""#), "{p3}");
-    let (back, _) = diacraft_odg::read(&written.bytes, &diacraft_odg::Limits::default()).unwrap();
+    let (back, _) = rdrawcraft_odg::read(&written.bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     let kept = back.ext.get().unwrap().odf.styles.iter().find(|k| &*k.name == "P3").map(|k| format!("{:?}", k.element)).unwrap();
     assert!(kept.contains("font-size-asian") && kept.contains("20pt"), "{kept}");
 }
@@ -663,8 +663,8 @@ fn a_kept_text_style_holding_an_attribute_twice_is_written_with_one_copy() {
     let p4 = &p4[..p4.find(":style>").unwrap()];
     assert_eq!(p4.matches("font-size-asian=").count(), 1, "one copy: {p4}");
     assert_eq!(p4.matches("font-size-complex=").count(), 1, "one copy under one prefix: {p4}");
-    diacraft_container::xml::parse(content.as_bytes()).expect("the part is well formed");
-    assert!(diacraft_odg::read(&written.bytes, &diacraft_odg::Limits::default()).is_ok(), "the file reads again");
+    rdrawcraft_container::xml::parse(content.as_bytes()).expect("the part is well formed");
+    assert!(rdrawcraft_odg::read(&written.bytes, &rdrawcraft_odg::Limits::default()).is_ok(), "the file reads again");
 }
 
 /// A drawing whose one paragraph holds `n` runs, each naming a text style of its own; `kept` says whether each style holds a property no cell reads (a kept remainder).
@@ -708,9 +708,9 @@ fn fifty_thousand_kept_text_styles_timed() {
     const N: usize = 50_000;
     let time = |d: &Drawing| {
         let bytes = d.bytes();
-        let (doc, _) = diacraft_odg::read(&bytes, &diacraft_odg::Limits::default()).unwrap();
+        let (doc, _) = rdrawcraft_odg::read(&bytes, &rdrawcraft_odg::Limits::default()).unwrap();
         let start = std::time::Instant::now();
-        diacraft_odg::write_with(&doc, None, &diacraft_odg::WriteOptions { content_unchanged: true, ..diacraft_odg::WriteOptions::default() })
+        rdrawcraft_odg::write_with(&doc, None, &rdrawcraft_odg::WriteOptions { content_unchanged: true, ..rdrawcraft_odg::WriteOptions::default() })
             .unwrap();
         start.elapsed().as_secs_f64()
     };
@@ -726,7 +726,7 @@ fn fifty_thousand_kept_text_styles_timed() {
 #[test]
 fn the_classes_written_differently_lose_nothing() {
     let entries = |bytes: &[u8]| -> Vec<(String, Vec<u8>)> {
-        let pkg = diacraft_odg::package::Package::read(bytes, &diacraft_odg::Limits::default()).unwrap();
+        let pkg = rdrawcraft_odg::package::Package::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap();
         pkg.entries().filter(|e| !e.name.ends_with('/')).map(|e| (e.name.clone(), pkg.part(&e.name).unwrap_or_default().to_vec())).collect()
     };
     // meta.xml: every field, the order the only difference.
@@ -745,7 +745,7 @@ fn the_classes_written_differently_lose_nothing() {
     ] {
         assert!(meta.contains(field), "{field}: {meta}");
     }
-    let diff = diacraft_odg::compare_content(&source, &written.bytes, &diacraft_odg::Limits::default()).unwrap();
+    let diff = rdrawcraft_odg::compare_content(&source, &written.bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     let meta_diffs: Vec<String> = diff.shown.iter().filter(|d| d.part == "meta.xml").map(|d| format!("{} {:?}", d.path, d.found)).collect();
     // The order of the fields (and the generator) is no content so the part is the same: before it, the one difference was `/document-meta[0]/meta[0] Order`.
     assert!(meta_diffs.is_empty(), "the order of the fields is no content: {meta_diffs:?}");
@@ -753,8 +753,8 @@ fn the_classes_written_differently_lose_nothing() {
     let source = class_vector("a master page with no layer set");
     let written = visit(&source);
     assert!(part(&written.bytes, "styles.xml").unwrap().contains("<draw:layer-set>"), "the layer set the package is made with");
-    let (before, _) = diacraft_odg::read(&source, &diacraft_odg::Limits::default()).unwrap();
-    let (after, _) = diacraft_odg::read(&written.bytes, &diacraft_odg::Limits::default()).unwrap();
+    let (before, _) = rdrawcraft_odg::read(&source, &rdrawcraft_odg::Limits::default()).unwrap();
+    let (after, _) = rdrawcraft_odg::read(&written.bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     assert_eq!(model_same(&before, &after), Err(vec!["ext".to_owned()]), "only the document's layers differ");
     assert_eq!(after.ext.get().unwrap().odf.layers.len(), 5);
     assert_eq!(before.pages, after.pages, "the pages and their shapes are the same");
@@ -771,6 +771,6 @@ fn the_classes_written_differently_lose_nothing() {
         }
         assert!(kept.iter().any(|(n, b)| *n == name && *b == bytes), "{name} comes back with its bytes");
     }
-    let diff = diacraft_odg::compare_content(&source, &written.bytes, &diacraft_odg::Limits::default()).unwrap();
-    assert!(diff.shown.iter().all(|d| !matches!(d.found, diacraft_container::canon::Found::MissingPart)), "no part is missing: {:?}", diff.shown);
+    let diff = rdrawcraft_odg::compare_content(&source, &written.bytes, &rdrawcraft_odg::Limits::default()).unwrap();
+    assert!(diff.shown.iter().all(|d| !matches!(d.found, rdrawcraft_container::canon::Found::MissingPart)), "no part is missing: {:?}", diff.shown);
 }

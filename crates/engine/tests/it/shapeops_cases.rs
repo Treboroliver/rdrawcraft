@@ -5,11 +5,11 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellAddr, CellName, Document, Owner, Resolver, Row, RowKey, SectionKey, Shape, ShapeRef, ShapeType, SheetRef, Style, Value,
 };
-use diacraft_engine::Session;
-use diacraft_render::{Rendered, Renderer, View};
+use rdrawcraft_engine::Session;
+use rdrawcraft_render::{Rendered, Renderer, View};
 use kurbo::{Affine, BezPath, ParamCurve, ParamCurveNearest, Point, Vec2};
 use serde_json::{Value as Json, json};
 
@@ -55,7 +55,7 @@ pub(crate) fn text_of(d: &Document, id: u32) -> Option<String> {
         .unwrap()
         .text
         .as_ref()
-        .map(|t| t.parts.iter().filter_map(|p| if let diacraft_doc::TextPart::Chars(c) = p { Some(c.to_string()) } else { None }).collect::<String>())
+        .map(|t| t.parts.iter().filter_map(|p| if let rdrawcraft_doc::TextPart::Chars(c) = p { Some(c.to_string()) } else { None }).collect::<String>())
 }
 
 fn is_bold(s: &mut Session, id: u32) -> bool {
@@ -70,7 +70,7 @@ fn session_1() -> Session {
     let mut s = blank_session();
     s.edit("a style", |doc| {
         // The style sets a line pattern, and a line colour by a formula that a shape's own cell inherits (as the cells of a theme are held).
-        let mut sheet = diacraft_doc::Sheet::default();
+        let mut sheet = rdrawcraft_doc::Sheet::default();
         sheet.cells.insert(CellName::new("LinePattern"), Cell::constant(Value::from_text("2")));
         sheet.cells.insert(CellName::new("LineColor"), Cell::with_formula("RGB(10,20,30)", Some(Value::from_text("#0a141e"))));
         doc.add_style(Style { id: 7, name: Some(Arc::from("Dashed")), sheet: Arc::new(sheet), ..Style::default() }).unwrap();
@@ -134,7 +134,7 @@ fn an_instance_that_shows_its_masters_text_gives_that_text_to_the_produced_shape
         let master = Arc::make_mut(doc.masters.get_mut(index).unwrap());
         let shape = Arc::make_mut(master.shapes.get_mut(0).unwrap());
         shape.text =
-            Some(Arc::new(diacraft_doc::Text { parts: vec![diacraft_doc::TextPart::Chars(Arc::from("from the master"))], ..Default::default() }));
+            Some(Arc::new(rdrawcraft_doc::Text { parts: vec![rdrawcraft_doc::TextPart::Chars(Arc::from("from the master"))], ..Default::default() }));
         Ok(())
     })
     .unwrap();
@@ -154,8 +154,8 @@ fn when_the_first_shape_has_no_text_the_produced_shape_has_none() {
 fn a_field_becomes_the_text_it_shows_and_a_formula_naming_something_missing_becomes_its_value() {
     let mut s = session_with(vec![rect(1, (1.0, 1.0, 3.0, 3.0)).build(), rect(2, (2.0, 2.0, 4.0, 4.0)).build()]);
     edit_shape(&mut s, 1, |shape| {
-        shape.text = Some(Arc::new(diacraft_doc::Text {
-            parts: vec![diacraft_doc::TextPart::Chars(Arc::from("Page ")), diacraft_doc::TextPart::Fld { ix: 0, text: Arc::from("3") }],
+        shape.text = Some(Arc::new(rdrawcraft_doc::Text {
+            parts: vec![rdrawcraft_doc::TextPart::Chars(Arc::from("Page ")), rdrawcraft_doc::TextPart::Fld { ix: 0, text: Arc::from("3") }],
             ..Default::default()
         }));
         let sheet = Arc::make_mut(&mut shape.sheet);
@@ -283,7 +283,7 @@ fn a_result_inside_a_turned_group_draws_where_the_originals_did() {
     );
     let probe = Point::new(1.5, 1.5);
     let moved = page_map(&before, 1) * probe;
-    assert!(diacraft_geom::even_odd_contains(&result, moved), "a point inside both originals is inside the result");
+    assert!(rdrawcraft_geom::even_odd_contains(&result, moved), "a point inside both originals is inside the result");
     assert!(near(num(after, produced, "Angle"), 0.0), "the produced shape is unturned in its group's frame");
 }
 
@@ -355,11 +355,11 @@ fn the_needs_of_each_command_are_refused_in_words_and_change_nothing() {
 
 #[test]
 fn check_says_what_a_command_would_refuse_without_running_it() {
-    use diacraft_engine::draw::Op;
+    use rdrawcraft_engine::draw::Op;
     let s = session_with(vec![rect(1, (1.0, 1.0, 3.0, 3.0)).build(), rect(2, (2.0, 2.0, 4.0, 4.0)).build(), line(3, (0.0, 0.0), (4.0, 4.0)).build()]);
     let d = doc(&s);
     let before = d.clone();
-    let check = diacraft_engine::draw::check_shape_ops;
+    let check = rdrawcraft_engine::draw::check_shape_ops;
     for op in [Op::Union, Op::Combine, Op::Fragment, Op::Intersect, Op::Subtract] {
         assert_eq!(check(d, 1, op, &[1, 2]), Ok(()), "{}", op.id());
     }
@@ -430,7 +430,7 @@ fn the_vertices_lock_of_a_shape_that_is_not_the_first_refuses_no_command() {
 
 #[test]
 fn a_one_dimensional_shape_with_a_glued_end_is_a_connector_of_a_file_and_one_without_is_a_line() {
-    // A connector as a file holds it: the four end cells and a `Connect` row, and none of DiaCraft's own marker of a route.
+    // A connector as a file holds it: the four end cells and a `Connect` row, and none of RDrawCraft's own marker of a route.
     let one_d = |id: u32| {
         let length = |n: &str| Cell::constant(Value::from_text(n)).with_unit("IN");
         Build::new(id, 2.0, 0.0)
@@ -445,16 +445,16 @@ fn a_one_dimensional_shape_with_a_glued_end_is_a_connector_of_a_file_and_one_wit
     let mut s = session_with(vec![rect(1, (1.0, 1.0, 3.0, 3.0)).build(), rect(2, (6.0, 4.0, 7.0, 6.0)).build(), one_d(3), one_d(4)]);
     s.edit("glue the begin of 3 to shape 2", |doc| {
         let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
-        let connect = diacraft_doc::Connect {
+        let connect = rdrawcraft_doc::Connect {
             from_sheet: 3,
             from_cell: Some(Arc::from("BeginX")),
             from_part: Some(9),
             to_sheet: 2,
             to_cell: Some(Arc::from("Connections.X1")),
             to_part: Some(100),
-            ..diacraft_doc::Connect::default()
+            ..rdrawcraft_doc::Connect::default()
         };
-        page.connects = diacraft_doc::Connects::from_vec(vec![connect]);
+        page.connects = rdrawcraft_doc::Connects::from_vec(vec![connect]);
         Ok(())
     })
     .unwrap();
@@ -477,7 +477,7 @@ fn a_guide_a_picture_a_connector_a_container_a_text_only_shape_and_a_locked_laye
     let free = id_of(&run(&mut s, "connector.add", json!({"from": {"x": 9, "y": 6}, "to": {"x": 10, "y": 7}})));
     // A shape that holds members and is not typed a group, and a group with none, are groups for this.
     let mut holds = rect(95, (0.0, 0.0, 1.0, 1.0)).build();
-    holds.children = diacraft_doc::ShapeList::from_vec(vec![Arc::new(rect(96, (0.0, 0.0, 1.0, 1.0)).build())]);
+    holds.children = rdrawcraft_doc::ShapeList::from_vec(vec![Arc::new(rect(96, (0.0, 0.0, 1.0, 1.0)).build())]);
     let mut empty_group = rect(97, (0.0, 0.0, 1.0, 1.0)).build();
     empty_group.kind = ShapeType::Group;
     // A shape whose one section is a single move draws nothing.
@@ -670,8 +670,8 @@ fn row(ix: u32, kind: &str, cells: &[(&str, f64)], text: &[(&str, &str, &str)]) 
     Arc::new(row)
 }
 
-fn section(ix: u32, rows: Vec<Arc<Row>>) -> Arc<diacraft_doc::Section> {
-    let mut section = diacraft_doc::Section::new("Geometry", Some(ix));
+fn section(ix: u32, rows: Vec<Arc<Row>>) -> Arc<rdrawcraft_doc::Section> {
+    let mut section = rdrawcraft_doc::Section::new("Geometry", Some(ix));
     for flag in ["NoFill", "NoLine", "NoShow", "NoSnap", "NoQuickDrag"] {
         section.cells.insert(CellName::new(flag), Cell::constant(Value::from_text("0")));
     }
@@ -680,7 +680,7 @@ fn section(ix: u32, rows: Vec<Arc<Row>>) -> Arc<diacraft_doc::Section> {
 }
 
 /// The row kinds, each as a closed section of a 4 by 2 shape.
-fn row_kinds() -> Vec<(&'static str, Arc<diacraft_doc::Section>)> {
+fn row_kinds() -> Vec<(&'static str, Arc<rdrawcraft_doc::Section>)> {
     let m = |ix, x: f64, y: f64| row(ix, "MoveTo", &[("X", x), ("Y", y)], &[]);
     let l = |ix, x: f64, y: f64| row(ix, "LineTo", &[("X", x), ("Y", y)], &[]);
     vec![
@@ -817,7 +817,7 @@ fn combine_carries_each_row_type_exactly_through_every_turn_and_flip() {
                 craft_pathops::area(&original.1, craft_pathops::FillRule::EvenOdd),
             );
             // The kinds stay: the carried section holds the rows of the same types, the relative moves, lines and elliptical arcs apart, which are written as `MoveTo`, `LineTo` and `EllipticalArcTo` with their shares as formulas.
-            let kinds = |sec: &diacraft_doc::Section| {
+            let kinds = |sec: &rdrawcraft_doc::Section| {
                 sec.rows
                     .iter()
                     .map(|r| {
@@ -1145,7 +1145,7 @@ pub(crate) struct Dir(PathBuf);
 impl Dir {
     pub(crate) fn new() -> Dir {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let dir = std::env::temp_dir().join(format!("diacraft-engine-shapeops-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-engine-shapeops-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&dir).unwrap();
         Dir(dir)
     }

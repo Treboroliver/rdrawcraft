@@ -1,8 +1,8 @@
 //! A later save wrote again the route of a connector no edit had touched, and a new connector glued to a shape whose id another shape holds named
 //! the wrong shape (the milestone-1 rerun's two saves that read back different from what was asked, with no word).
 //!
-//! **W1** rests on the Connectors rows (`svg:d` and `svg:viewBox`: "regenerate both ... when DiaCraft routes the connector anew", the route
-//! kept "until then"; `draw:line-skew`: "remove when DiaCraft routes the connector anew", kept until then) and R9 (an edit touches the connectors glued to the
+//! **W1** rests on the Connectors rows (`svg:d` and `svg:viewBox`: "regenerate both ... when RDrawCraft routes the connector anew", the route
+//! kept "until then"; `draw:line-skew`: "remove when RDrawCraft routes the connector anew", kept until then) and R9 (an edit touches the connectors glued to the
 //! shapes it changed, and nothing else), and on the engine's rule `docs/editing-commands.md`: a connector no command routed keeps its bytes, and a
 //! hop, which the `.odg` has no place for, is said ("the route could not be written") and the file's own path kept. **W2** rests: a
 //! connector's reference resolves against `xml:id`, else `draw:id`, and a reference that names the wrong shape is never written.
@@ -11,8 +11,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Row, Shape, Value};
-use diacraft_odg::{Limits, OriginalPackage, SaveNote, ShapeIndex, WriteOptions, Written, write_with};
+use rdrawcraft_doc::{Cell, CellName, Document, Row, Shape, Value};
+use rdrawcraft_odg::{Limits, OriginalPackage, SaveNote, ShapeIndex, WriteOptions, Written, write_with};
 
 use crate::drawing::{Drawing, cm};
 use crate::write_core::{Open, num_of, open, open_bytes, part, real, set_num, shape_mut};
@@ -220,7 +220,7 @@ fn with_connector_to(o: &Open, to: u32) -> Document {
 
 /// What a connector of the page reads back as glued to, by the glued shapes' names (a member of a group is found too): `(begin, end)`.
 fn glued_to(bytes: &[u8]) -> (Option<String>, Option<String>) {
-    fn find(shapes: &diacraft_doc::ShapeList, id: u32) -> Option<String> {
+    fn find(shapes: &rdrawcraft_doc::ShapeList, id: u32) -> Option<String> {
         shapes.iter().find_map(|s| if s.id == id { s.name.as_deref().map(str::to_owned) } else { find(&s.children, id) })
     }
     let back = open_bytes(bytes.to_vec()).doc;
@@ -551,7 +551,7 @@ fn w2_a_target_whose_id_holds_white_space_is_written_by_the_name_the_reader_give
         let content = part(&saved.bytes, "content.xml");
         assert!(content.contains(written), "{case}: {content}");
         assert_eq!(glued_to(&saved.bytes), (Some("A".to_owned()), Some("C".to_owned())), "{case}: the reader finds the shape");
-        let back = diacraft_odg::read(&saved.bytes, &diacraft_odg::Limits::default()).unwrap().1;
+        let back = rdrawcraft_odg::read(&saved.bytes, &rdrawcraft_odg::Limits::default()).unwrap().1;
         assert!(back.warnings.is_empty(), "{case}: the reader says nothing: {:?}", back.warnings);
     }
 }

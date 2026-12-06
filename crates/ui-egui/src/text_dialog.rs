@@ -8,11 +8,11 @@
 //! what was typed, formats the range and opens the box again with the same selection. What a control shows is what the selection has (a style that some
 //! of the shapes or characters have is half pressed, a value they differ in is blank), read when the dialog opens.
 
-use diacraft_engine::formatting::Rgb;
+use rdrawcraft_engine::formatting::Rgb;
 use egui::{Context, Id, Key, Modifiers, RichText, Sense, Stroke, StrokeKind, Ui, vec2};
 use serde_json::{Map, Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::format::{Mix, Pressed};
 use crate::measure::number_text;
 use crate::ribbon::pickers::palette_colours;
@@ -85,20 +85,20 @@ fn next(state: Pressed) -> bool {
     state != Pressed::On
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Whether the Text dialog is open, and on which tab.
     pub fn text_dialog_tab(&self) -> Option<&'static str> {
         self.ui.text_dialog.as_ref().map(|d| d.tab.name())
     }
 
     /// Opens the Text dialog on `tab`; one that is open changes tab.
-    pub(crate) fn open_text_dialog(&mut self, tab: TextTab) -> diacraft_engine::Result<()> {
+    pub(crate) fn open_text_dialog(&mut self, tab: TextTab) -> rdrawcraft_engine::Result<()> {
         if let Some(dialog) = self.ui.text_dialog.as_mut() {
             dialog.tab = tab;
             return Ok(());
         }
         self.command_enabled("format.text")
-            .map_err(|reason| diacraft_engine::EngineError::Disabled { cmd: "window.textDialog".to_owned(), reason })?;
+            .map_err(|reason| rdrawcraft_engine::EngineError::Disabled { cmd: "window.textDialog".to_owned(), reason })?;
         self.refresh_format_view();
         let rgb = match self.text_colour_mix() {
             Mix::One(c) => Some(c),
@@ -156,7 +156,7 @@ impl DiacraftApp {
         }
         if let Some(text) = &d.size {
             let points: f64 = text.trim().parse().map_err(|_| "A size is a number of points, from more than 0 to 1000.".to_owned())?;
-            if !(points.is_finite() && points > 0.0 && points <= diacraft_engine::formatting::MAX_SIZE_POINTS) {
+            if !(points.is_finite() && points > 0.0 && points <= rdrawcraft_engine::formatting::MAX_SIZE_POINTS) {
                 return Err("A size is a number of points, from more than 0 to 1000.".to_owned());
             }
             p.insert("size".to_owned(), json!(points));

@@ -26,7 +26,7 @@
 //!    drawing** ([`WriteOptions::first_save`]) gives a package that has no thumbnail the one it is passed, with its manifest row ([`first`]).
 //! 3. **An edited save** scans only the parts a change reaches (`content.xml`, and `styles.xml` for a master page's shapes), finds each changed
 //!    element ([`scan`]), makes the edits in the bytes ([`frame`], [`plan`], [`splice`]: one sweep, each byte copied once, counted) and writes
-//!    those parts under their own headers; it writes DiaCraft's `meta:generator` and the thumbnail the caller passes ([`meta`]), takes out the
+//!    those parts under their own headers; it writes RDrawCraft's `meta:generator` and the thumbnail the caller passes ([`meta`]), takes out the
 //!    object entries and manifest rows that go with a deleted frame ([`objects`], [`manifest`]), adds the rows a manifest lacked, and copies every
 //!    other entry as it is ([`archive`]). `office:version` is never written, so a file's own is kept.
 //! 4. **The new index.** The file's elements are numbered anew by the reader's rule; the index of the save maps the model's `ID`s to them, and the
@@ -48,7 +48,7 @@
 //! the other kind is refused before the file is read ([`WriteError::MediaType`]).
 //!
 //! **What it writes** besides a move, a resize, a turn, a delete and a reorder: a restyle ([`styles`], [`stylemap`]: a shared automatic style is
-//! cloned, one shape names is edited, a common style or none gets a new one, orphans go; a line end is a marker of DiaCraft's own in `office:styles`
+//! cloned, one shape names is edited, a common style or none gets a new one, orphans go; a line end is a marker of RDrawCraft's own in `office:styles`
 //! ([`markers`])), a retext ([`text`], [`runs`]: the paragraphs that differ, by their characters and the cells of their rows, written as runs of automatic text
 //! styles, a paragraph added or taken out, a new list item beside one with its row; the others keep their bytes), an edit of an
 //! outline ([`geometry`], [`outline`]: `draw:points`, `svg:d`, a custom shape's `draw:enhanced-path` and `draw:modifiers`), a resized page ([`pages`]: the
@@ -143,10 +143,10 @@ use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::sync::Arc;
 
-use diacraft_container::xml_scan::{AttrSpan, tag_attributes};
-use diacraft_container::zip::Method;
-use diacraft_container::{ContainerError, Work};
-use diacraft_doc::Document;
+use rdrawcraft_container::xml_scan::{AttrSpan, tag_attributes};
+use rdrawcraft_container::zip::Method;
+use rdrawcraft_container::{ContainerError, Work};
+use rdrawcraft_doc::Document;
 
 use self::archive::Changes;
 use self::compare::{Diff, PageDiff};
@@ -166,7 +166,7 @@ use crate::read::names::Ns;
 use crate::read::units::LenUnit;
 use crate::{Form, LimitKind, OdgError, ReadWork, Variant, read};
 
-/// The cells of a page that a save writes into its layout: native, and so never in DiaCraft's document file.
+/// The cells of a page that a save writes into its layout: native, and so never in RDrawCraft's document file.
 pub(crate) const PAGE_CELL_NAMES: [&str; 7] = stylemap::PAGE_CELLS;
 
 /// What a save may be asked.
@@ -177,13 +177,13 @@ pub struct WriteOptions {
     /// unedited one always does, unless it is a first save ([`WriteOptions::first_save`]). A flat drawing has no thumbnail: the picture is checked and
     /// not written.
     pub thumbnail: Option<Vec<u8>>,
-    /// The save is the first of a new drawing, which has no file yet and was made from a package of DiaCraft's own or from a template:
+    /// The save is the first of a new drawing, which has no file yet and was made from a package of RDrawCraft's own or from a template:
     /// **a package with no thumbnail gains the one passed even when the model is not edited**, with its manifest row and nothing else changed
     /// ([`first`]), and a package that has one keeps it. Only the caller knows that a drawing has not been saved before, so it says so; it is false for a
     /// drawing opened from a file, whose unedited save is the file's own bytes. An edited save, and a flat drawing, are as they are without it.
     pub first_save: bool,
     /// Saving to another format leaves macros out only when the caller says so. An `.odg` save keeps the file's own (ODF) macro project whatever this says; the macro project of another format that
-    /// DiaCraft's document file carries is left out when this says so, by the model writer and by a save into a file (the engine says so for a file a model save made with it). Used.
+    /// RDrawCraft's document file carries is left out when this says so, by the model writer and by a save into a file (the engine says so for a file a model save made with it). Used.
     pub drop_macros: bool,
     /// Likewise for embedded objects: an `.odg` save keeps them. Used.
     pub drop_objects: bool,
@@ -200,7 +200,7 @@ pub struct WriteOptions {
     pub form: Option<Form>,
     /// **The content of the drawing is as it was when it was read** (the content stamp of the native format, design section 4.4): a save from the model alone has no file to
     /// compare with, so the caller says whether the model is the one it read. With `true` the model writer writes the bookkeeping as the file had it: `meta.xml`'s generator
-    /// (and, as the model holds them, its dates) and the thumbnail. With `false` (the default) it writes the bookkeeping of an edited save: DiaCraft's generator and the thumbnail
+    /// (and, as the model holds them, its dates) and the thumbnail. With `false` (the default) it writes the bookkeeping of an edited save: RDrawCraft's generator and the thumbnail
     /// passed. **Only the model writer reads it** (`write_with` with no original): a save into a file judges for itself, by comparing the model with the file's.
     pub content_unchanged: bool,
     /// The caps of the read of the original and of the writer's own.
@@ -228,10 +228,10 @@ pub enum SaveNote {
     /// attributes and the elements it writes itself (the style, the layer, the ends, the geometry) and the ids it never copies are not among them.
     NewShapeUnwritten { page: usize, shape: u32, attributes: usize, elements: usize, data: bool, foreign: bool },
     /// A new shape's outline is not one the writer writes as a path: the file holds a rectangle on its frame as the native outline, and the shape's own
-    /// outline as tier 2, which DiaCraft reads and another program does not.
+    /// outline as tier 2, which RDrawCraft reads and another program does not.
     OutlineApproximated { page: usize, shape: u32 },
-    /// Shapes of a page whose own style carries a DiaCraft id that an earlier shape carries too, which is what a LibreOffice copy and paste, or a
-    /// conversion to curves, makes: they are read from their native markup alone and hold none of DiaCraft's data.
+    /// Shapes of a page whose own style carries a RDrawCraft id that an earlier shape carries too, which is what a LibreOffice copy and paste, or a
+    /// conversion to curves, makes: they are read from their native markup alone and hold none of RDrawCraft's data.
     DuplicateIds { page: usize, shapes: Vec<u32>, count: usize },
     /// A text field of a paragraph written whole had its characters changed, so the paragraph holds them as plain text and the field's element is not in the file
     /// (item 4). `element` is the field's name in the text namespace, as the standard names it (`author-name`). **One note for each kind of
@@ -244,7 +244,7 @@ pub enum SaveNote {
     /// has held to a size), in the order the page holds them. `glued` are the connectors glued to the group itself (the first [`MOST_GLUED_NAMED`], in the order of their
     /// `ID`s) and `glued_total` how many there are: a connection point of the group moves to the box, and a connector's end stays where it was in the file.
     GroupFrameNotKept { page: usize, shape: u32, glued: Vec<u32>, glued_total: usize },
-    /// DiaCraft's document file in the package was of an older version than this build reads, and so was never read: the save replaced it with a file of this build's
+    /// RDrawCraft's document file in the package was of an older version than this build reads, and so was never read: the save replaced it with a file of this build's
     /// version (or took it out), and what the old one held (masters, the sheets of its entries) is not carried (the design's 7.3; no release wrote a file of that version).
     DocumentFileReplaced,
     /// The model holds ODF data of the document that a save from the model alone does not write yet: fill images (a package entry the definition's bytes make, which has no manifest row here),
@@ -253,11 +253,11 @@ pub enum SaveNote {
     /// The model keeps what is not written, and a save says it and never leaves it out without a word.
     DocumentDataUnwritten { definitions: usize, layers: usize, styles: usize, containers: usize },
     /// A field of a shape's text that the `.odg` has no element for the reader would read back as a field (a page name, a shape data field, a field that shows a cell's value, a date or time
-    /// the document calculates): the save wrote **the characters it shows now, as plain text**. The field itself rides in DiaCraft's extension, which DiaCraft
+    /// the document calculates): the save wrote **the characters it shows now, as plain text**. The field itself rides in RDrawCraft's extension, which RDrawCraft
     /// reads and another program does not. One note for each shape that has any, with how many.
     FieldAsText { page: usize, shape: u32, fields: usize },
     /// Elements round the runs of a shape's text that the file held (a link, a span with an attribute of its own) were **not written**: each crosses another element of its
-    /// paragraph (a file's elements nest), or is nested deeper than the files DiaCraft reads allow, or is in a paragraph with more runs than is matched. Their characters are written, with the
+    /// paragraph (a file's elements nest), or is nested deeper than the files RDrawCraft reads allow, or is in a paragraph with more runs than is matched. Their characters are written, with the
     /// runs' formatting, and the elements are in the model only. One note for each shape that has any, with how many.
     TextElementsNotWritten { page: usize, shape: u32, elements: usize },
     /// Elements of the text of a shape that the file held (a link, a field, a span or paragraph with an attribute of its own, a mark) use a namespace prefix that nothing binds where they are
@@ -270,7 +270,7 @@ pub enum SaveNote {
     /// qualified name, a value XML cannot hold, a prefix nothing binds, or one the writer has for another namespace. The rest of what such a style kept is written, each attribute where it was.
     /// One note for the save, with how many.
     StyleAttributesNotWritten { attributes: usize },
-    /// The drawing holds data of the VSDX format that an `.odg` has no place for, and the file carries it (the design's 5.1, 5.3 and 5.6): on the shapes' own styles, in DiaCraft's document
+    /// The drawing holds data of the VSDX format that an `.odg` has no place for, and the file carries it (the design's 5.1, 5.3 and 5.6): on the shapes' own styles, in RDrawCraft's document
     /// file and in the entries of its own folder. `classes` are the kinds of it, in plain words; `document_level` says that some of it is in the document file and the folder, which a program that
     /// edits the drawing may keep or drop **whole** (the manifest's row of the folder keeps it through a LibreOffice save, but what is kept is judged against the drawing it now sits in, and an item
     /// that no longer matches is dropped); `macros` and `objects` say that a macro project or embedded objects ride as bytes.
@@ -326,7 +326,7 @@ impl fmt::Display for SaveNote {
             SaveNote::MetaNotUpdated => write!(f, "the document's meta part could not be changed, and keeps its generator"),
             SaveNote::DocumentFileReplaced => write!(
                 f,
-                "DiaCraft's document file in the package was of an older version than this build reads, so it was never read: the save replaced it, and what it held is not carried"
+                "RDrawCraft's document file in the package was of an older version than this build reads, so it was never read: the save replaced it, and what it held is not carried"
             ),
             SaveNote::DocumentDataUnwritten { definitions, layers, styles, containers } => {
                 let held: Vec<String> = [
@@ -343,14 +343,14 @@ impl fmt::Display for SaveNote {
             }
             SaveNote::OutlineApproximated { page, shape } => write!(
                 f,
-                "new shape {shape} on page {page} has an outline that is written as a rectangle for programs other than DiaCraft, which read its own outline from the data kept with it"
+                "new shape {shape} on page {page} has an outline that is written as a rectangle for programs other than RDrawCraft, which read its own outline from the data kept with it"
             ),
             SaveNote::DuplicateIds { page, shapes, count } => {
                 let named: Vec<String> = shapes.iter().map(u32::to_string).collect();
                 let more = count.saturating_sub(shapes.len());
                 write!(
                     f,
-                    "{count} shape{} on page {page} (shapes {}{}) hold{} a DiaCraft id that an earlier shape holds, as a copy made by another program does, and are read without DiaCraft's data",
+                    "{count} shape{} on page {page} (shapes {}{}) hold{} a RDrawCraft id that an earlier shape holds, as a copy made by another program does, and are read without RDrawCraft's data",
                     if *count == 1 { "" } else { "s" },
                     named.join(", "),
                     if more > 0 { format!(" and {more} more") } else { String::new() },
@@ -407,17 +407,17 @@ impl fmt::Display for SaveNote {
             SaveNote::Carried { classes, document_level, macros, objects } => {
                 write!(
                     f,
-                    "this drawing has data an OpenDocument drawing has no place for ({}): DiaCraft keeps it inside the file and reads it back",
+                    "this drawing has data an OpenDocument drawing has no place for ({}): RDrawCraft keeps it inside the file and reads it back",
                     classes.join(", ")
                 )?;
-                // What a LibreOffice save does with it was measured (26.8.2.2): it kept the data on shapes, and DiaCraft's folder and document file byte for
-                // byte in 129 of 145 null saves, because the manifest lists the folder with a media type; another program may keep it or not. What that program changes wins where DiaCraft can tell.
+                // What a LibreOffice save does with it was measured (26.8.2.2): it kept the data on shapes, and RDrawCraft's folder and document file byte for
+                // byte in 129 of 145 null saves, because the manifest lists the folder with a media type; another program may keep it or not. What that program changes wins where RDrawCraft can tell.
                 write!(
                     f,
-                    "; another program that saves the file may keep this data or leave it out, and what that program changes in the drawing wins where DiaCraft can tell"
+                    "; another program that saves the file may keep this data or leave it out, and what that program changes in the drawing wins where RDrawCraft can tell"
                 )?;
                 if *document_level {
-                    write!(f, " (DiaCraft reads each piece of its own folder of document data back only while it still matches the drawing)")?;
+                    write!(f, " (RDrawCraft reads each piece of its own folder of document data back only while it still matches the drawing)")?;
                 }
                 if *macros || *objects {
                     write!(f, "; the macro project and the embedded objects are kept as bytes and are never run or opened")?;
@@ -433,7 +433,7 @@ impl fmt::Display for SaveNote {
             }
             SaveNote::TextElementsNotWritten { page, shape, elements } => write!(
                 f,
-                "{elements} element{} round runs of the text of shape {shape} on page {page} {} not written: each crosses another element of its paragraph, is nested deeper than the files DiaCraft reads allow, or is in a paragraph with too many runs to match, so the save wrote the characters with the runs' formatting and left {} out",
+                "{elements} element{} round runs of the text of shape {shape} on page {page} {} not written: each crosses another element of its paragraph, is nested deeper than the files RDrawCraft reads allow, or is in a paragraph with too many runs to match, so the save wrote the characters with the runs' formatting and left {} out",
                 if *elements == 1 { "" } else { "s" },
                 if *elements == 1 { "was" } else { "were" },
                 if *elements == 1 { "it" } else { "them" }
@@ -455,7 +455,7 @@ impl fmt::Display for SaveNote {
             ),
             SaveNote::FieldAsText { page, shape, fields } => write!(
                 f,
-                "{fields} field{} of shape {shape} on page {page} {} no element in an .odg that is read back as a field, so the save wrote the characters {} shows now as plain text: the field itself is in DiaCraft's data, which another program does not read",
+                "{fields} field{} of shape {shape} on page {page} {} no element in an .odg that is read back as a field, so the save wrote the characters {} shows now as plain text: the field itself is in RDrawCraft's data, which another program does not read",
                 if *fields == 1 { "" } else { "s" },
                 if *fields == 1 { "has" } else { "have" },
                 if *fields == 1 { "it" } else { "they" }
@@ -518,13 +518,13 @@ pub enum WriteError {
     /// root entry with no media type to change.
     MediaType(&'static str),
     /// A part of the other formats that the drawing carries cannot be carried in the file: its name is not one a package of its format can hold, or it is past the cap of an entry, or the
-    /// carried parts are past the file's. `part` names it (empty when it is all of them). Nothing is cut: leave the part out, or save a `.diacraft` file.
+    /// carried parts are past the file's. `part` names it (empty when it is all of them). Nothing is cut: leave the part out, or save a `.rdrawcraft` file.
     Carried { part: String, why: &'static str },
     /// A group of a page that the save cannot write as it is: `why` in words, and the group named by the page it is on (its name, and `page_nth` among the pages of that name) and
     /// its number among the groups with no name of that page (`nth`), so that a person can find it and name it.
     Group { page: String, page_nth: u32, nth: u32, why: &'static str },
     /// A group of a flat drawing that holds data of its own: a cell beyond what its markup gives it, a section, or a title and description it was given or changed. A package keeps that data in
-    /// DiaCraft's document file, **a flat file has no such file**, and the flat save wrote none of it and called the change no edit; it is refused in words instead, with nothing written. The group is named
+    /// RDrawCraft's document file, **a flat file has no such file**, and the flat save wrote none of it and called the change no edit; it is refused in words instead, with nothing written. The group is named
     /// by the page it is on (its name, and `page_nth` among the pages of that name) and by its own `name` (empty for a group with none) and its number `nth` among the groups of that name.
     FlatGroup { page: String, page_nth: u32, name: String, nth: u32 },
 }
@@ -578,7 +578,7 @@ impl fmt::Display for WriteError {
                 };
                 write!(
                     f,
-                    "{group} on the page \"{}\"{page_place} has data of its own, and a flat file keeps none of it: put the data on a shape beside the group, or save the drawing as a .diacraft file, which holds it",
+                    "{group} on the page \"{}\"{page_place} has data of its own, and a flat file keeps none of it: put the data on a shape beside the group, or save the drawing as a .rdrawcraft file, which holds it",
                     shown(page)
                 )
             }
@@ -695,11 +695,11 @@ pub struct WriteWork {
     /// What the file's own markup gives each style sheet of the baseline (the name it holds it by, and the sheet before the document file was put over it): what the
     /// writer names a style by and judges a change of a style sheet against (`newstyles.rs`). Empty for a model no read made.
     pub(crate) file_styles: Vec<crate::ext::docfile::NativeStyle>,
-    /// The `Layer` section each page of the file reads from the file's own markup (the layer set of the page, else the document's), before DiaCraft's document file puts
+    /// The `Layer` section each page of the file reads from the file's own markup (the layer set of the page, else the document's), before RDrawCraft's document file puts
     /// its rows over it, by the page's place in the file; and the section a page the save adds reads (the document's set). A new shape's `draw:layer` is resolved by the
     /// reader against these and not against the model's rows ([`layers`]).
-    pub(crate) file_layers: Vec<Option<std::sync::Arc<diacraft_doc::Section>>>,
-    pub(crate) new_page_layers: Option<std::sync::Arc<diacraft_doc::Section>>,
+    pub(crate) file_layers: Vec<Option<std::sync::Arc<rdrawcraft_doc::Section>>>,
+    pub(crate) new_page_layers: Option<std::sync::Arc<rdrawcraft_doc::Section>>,
     /// What the trees the reader reads may still grow by: the lesser of [`Limits::max_read_xml_nodes`] and `container.xml.max_nodes` (what the reader caps a tree at) less what the read of the file counted ([`ReadCost::tree_nodes`], which
     /// is at least the items of either tree). What a save adds to a part that is more than a few items (a style copied whole) is charged against it
     /// before it is made, so that a save never writes a file the reader refuses ([`WriteWork::charge_tree_items`]).
@@ -709,7 +709,7 @@ pub struct WriteWork {
     /// The bytes of the styles this save copied, and of the keys it holds to find them again: each is charged to [`WriteWork::bytes_copied`] too, before the copy is put in.
     pub style_copy_bytes: u64,
     pub style_key_bytes: u64,
-    /// The most bytes of memory a save held at once for the trees of DiaCraft's document file, each taken from the room of [`WriteWork::memory_room`] **before** the tree was
+    /// The most bytes of memory a save held at once for the trees of RDrawCraft's document file, each taken from the room of [`WriteWork::memory_room`] **before** the tree was
     /// made, from the figures of the models: the masters' trees, and the sheets of the entries.
     pub docfile_held: u64,
     /// The trees of masters the save made for the document file. A save refused for its memory before the first tree is made counts none.
@@ -720,7 +720,7 @@ pub struct WriteWork {
     /// save says so (`SaveNote::DocumentFileReplaced`).
     pub docfile_old_dropped: bool,
     /// The model writer asks the splice to leave `meta.xml`'s generator as the package it made holds it, because the content is as it was read (`WriteOptions::content_unchanged`,
-    /// design 4.4): an edited save writes DiaCraft's generator otherwise. Set and cleared by the model writer; false for every save into a file.
+    /// design 4.4): an edited save writes RDrawCraft's generator otherwise. Set and cleared by the model writer; false for every save into a file.
     pub(crate) keep_meta: bool,
     /// The save is the model writer's (`write_with` with no original): every shape is new, and a new shape **writes the markup of the file it was read from** that it keeps in its `odf`
     /// slot. Set and cleared by the model writer; false for every save into a file, which says what a new shape held that it did not write instead.
@@ -728,10 +728,10 @@ pub struct WriteWork {
     /// The automatic paragraph and text styles the model writer wrote **under the names the file's paragraphs and runs gave them**: `(is a text style, name)`. The styles of the
     /// file the model holds that are not among them are still unwritten, and the note says so.
     pub(crate) text_names_written: std::collections::HashSet<(bool, String)>,
-    /// The fingerprint of the formatting of the text the model writer's first pass wrote for each new shape that carries its text in DiaCraft's data, as a read of the file that pass made gives
+    /// The fingerprint of the formatting of the text the model writer's first pass wrote for each new shape that carries its text in RDrawCraft's data, as a read of the file that pass made gives
     /// it, by the page's place in the model and the shape's `ID`: the second pass stamps `diacraft:fp-format` with them. Empty in the first pass.
     pub(crate) formats: std::collections::HashMap<(usize, u32), crate::ext::fingerprint::Fp>,
-    /// How many new shapes carried their text in DiaCraft's data: the model writer makes its second pass only when there are some.
+    /// How many new shapes carried their text in RDrawCraft's data: the model writer makes its second pass only when there are some.
     pub(crate) carried_texts: u64,
     /// A grouped member carries a formula for a native position, or the input already marks one.
     pub(crate) member_positions: bool,
@@ -741,13 +741,13 @@ pub struct WriteWork {
     pub(crate) odf14: std::sync::Arc<Vec<Option<std::sync::Arc<crate::ext::odf14::Form14>>>>,
     /// **The model writer wrote some of the drawing in the form ODF 1.4 takes where the drawing held an earlier version's**: a style's property 1.4 has no place for, a list style with
     /// no name, a negative label width, a font size of 0, and a weight, a slant or a variant 1.4 lists no value for, and the `text:enable-numbering` of a style kept whole.
-    /// DiaCraft's data carries the source's form, so a DiaCraft read gives it back; the engine's card says it in the group of what is written as values the file format holds.
+    /// RDrawCraft's data carries the source's form, so a RDrawCraft read gives it back; the engine's card says it in the group of what is written as values the file format holds.
     pub forms_1_4: bool,
     /// How many new shapes and groups carried VSDX data on their own style or in an item of the document file (the note says it).
     pub(crate) carried_shapes: u64,
     /// The caller chose to leave out the macro projects of the other formats (`WriteOptions::drop_macros`), which the document file's writer asks.
     pub(crate) drop_macros: bool,
-    /// The entries of DiaCraft's own that the document file's items name, for the save to put in the package.
+    /// The entries of RDrawCraft's own that the document file's items name, for the save to put in the package.
     pub(crate) carried: Vec<crate::ext::items::Blob>,
     /// The classes of data the save carried, for the note: see `ext::items::Built::classes`.
     pub(crate) carried_classes: Vec<&'static str>,
@@ -961,7 +961,7 @@ impl WriteWork {
                 Ok(())
             }
             None => Err(WriteError::Limit {
-                what: "items in a part, counting the styles this save copies for the runs and paragraphs whose formatting changed (the most DiaCraft reads in one part)",
+                what: "items in a part, counting the styles this save copies for the runs and paragraphs whose formatting changed (the most RDrawCraft reads in one part)",
                 max: Self::tree_cap(limits),
             }),
         }
@@ -989,7 +989,7 @@ impl WriteWork {
 
     /// Takes from what the read found the layers the file's own markup gives each of its pages and a page the save adds (see [`WriteWork::file_layers`]).
     pub(crate) fn take_markup_layers(&mut self, native: &crate::ext::docfile::Native) {
-        let key = diacraft_doc::SectionKey::new("Layer", None);
+        let key = rdrawcraft_doc::SectionKey::new("Layer", None);
         self.file_layers = native.pages.iter().map(|p| p.sheet.section(&key).cloned()).collect();
         self.new_page_layers.clone_from(&native.new_page_layers);
     }
@@ -1041,7 +1041,7 @@ pub fn write_counted(
     work.member_group_edits.clear();
     work.step_cap = limits.max_write_steps;
     work.byte_cap = limits.max_write_bytes;
-    // A save into a file whose macro project of the other format the caller chose to leave out leaves it out of DiaCraft's document file (the file a model save made with
+    // A save into a file whose macro project of the other format the caller chose to leave out leaves it out of RDrawCraft's document file (the file a model save made with
     // `drop_macros`, saved into again, is as that save made it).
     work.drop_macros = options.drop_macros;
     if let Some(thumbnail) = &options.thumbnail {
@@ -1087,7 +1087,7 @@ pub fn write_counted(
     work.set_tree_room(&cost, limits);
     work.baseline_read = report.work;
     let mut diff = compare::compare(doc, &baseline, original.index, &report.index, limits, work)?;
-    // DiaCraft's document file: what the model holds of the document that the file lacks, or lacks now.
+    // RDrawCraft's document file: what the model holds of the document that the file lacks, or lacks now.
     let old_file = match opened.archive.position(crate::ext::docfile::PATH) {
         Some(at) => Some(opened.archive.inflate(at, &mut work.package).map_err(WriteError::Package)?),
         None => None,
@@ -1109,7 +1109,7 @@ pub fn write_counted(
     // The style sheets the file lacks: each is an empty common style of `styles.xml` (`newstyles.rs`), and the document file carries its sheet.
     diff.styles = newstyles::plan(doc, &baseline, &work.file_styles, &mut work.cells_compared, work.model_path).map_err(WriteError::Unsupported)?;
     // The names a shape's parent is written with: for a shape of the file whose links changed, and for a new shape whose links name a style sheet.
-    let named = |sheet: &diacraft_doc::Sheet| [sheet.links.line, sheet.links.fill, sheet.links.text].iter().any(|l| l.is_some_and(|id| id != 0));
+    let named = |sheet: &rdrawcraft_doc::Sheet| [sheet.links.line, sheet.links.fill, sheet.links.text].iter().any(|l| l.is_some_and(|id| id != 0));
     if diff
         .pages
         .iter()
@@ -1120,7 +1120,7 @@ pub fn write_counted(
         diff.styles.names = names;
     }
     drop(baseline);
-    // The shapes read as copies of another (their style carries a DiaCraft id an earlier shape carries): said on every save, edited or not.
+    // The shapes read as copies of another (their style carries a RDrawCraft id an earlier shape carries): said on every save, edited or not.
     let copies = duplicate_notes(&report.index);
     if !diff.any() {
         // The file copied, and the two statements of the media type changed when the other kind was asked for: the model is not edited either way. The first
@@ -1171,8 +1171,8 @@ pub(crate) fn media_for_blob(media_type: &str) -> String {
     }
 }
 
-/// Whether an entry's name is one of DiaCraft's carried entries, `DiaCraft/blob<n>.<ext>` (`ext::items`): the entries that a document file names by number, and nothing else of the folder (the
-/// document file itself, or an entry a later version of DiaCraft put there, which is kept as any unknown entry is).
+/// Whether an entry's name is one of RDrawCraft's carried entries, `RDrawCraft/blob<n>.<ext>` (`ext::items`): the entries that a document file names by number, and nothing else of the folder (the
+/// document file itself, or an entry a later version of RDrawCraft put there, which is kept as any unknown entry is).
 fn is_carried_entry(name: &str) -> bool {
     name.strip_prefix(crate::ext::items::FOLDER).and_then(|rest| rest.strip_prefix("blob")).is_some_and(|rest| {
         let digits = rest.bytes().take_while(u8::is_ascii_digit).count();
@@ -1180,7 +1180,7 @@ fn is_carried_entry(name: &str) -> bool {
     })
 }
 
-/// **The entries of DiaCraft's own are what the document file names**. `carried` are the entries the document file this save made names, each `blob<n>` by its place
+/// **The entries of RDrawCraft's own are what the document file names**. `carried` are the entries the document file this save made names, each `blob<n>` by its place
 /// among the byte strings the parts hold, and the place of a byte string moves when the parts that ride change (an object whose frame was deleted rides from then on). A save that **writes the document
 /// file** writes each entry that the package does not hold with the bytes the file names (an entry of that name that holds other bytes is written anew), and **takes out the carried entries it no
 /// longer names**: before, an entry of that name was taken for the one named, so the document file named the VBA project's bytes in an entry that held the object's, and the project went into the next
@@ -1403,7 +1403,7 @@ struct PartOut {
     markers: std::collections::BTreeSet<markers::Def>,
     /// In `styles.xml`, the markers among them that this save put there (the others the file held): the check of the bytes made looks at the form of these.
     markers_written: std::collections::BTreeSet<markers::Def>,
-    /// In `styles.xml`, the markers of DiaCraft's name that this save took out because no style names them after it: the check of the bytes made
+    /// In `styles.xml`, the markers of RDrawCraft's name that this save took out because no style names them after it: the check of the bytes made
     /// looks that they are gone. In `content.xml`, the markers its styles named before the save, when it looked (the splice of `styles.xml` is asked about those no
     /// style names after it).
     markers_removed: std::collections::BTreeSet<markers::Def>,
@@ -1469,7 +1469,7 @@ fn edited(opened: &mut Opened<'_>, original: &OriginalPackage<'_>, saving: Savin
     let pages_plan = pages::plan(&mut Source::Package(opened), diff, doc, limits, work)?;
     let plans = &pages_plan.plans;
     let mut needs: std::collections::BTreeSet<markers::Def> = std::collections::BTreeSet::new();
-    // The markers of DiaCraft's name that a style of `content.xml` named before the save and none names after it: `styles.xml` is asked to take them out.
+    // The markers of RDrawCraft's name that a style of `content.xml` named before the save and none names after it: `styles.xml` is asked to take them out.
     let mut orphans: std::collections::BTreeSet<markers::Def> = std::collections::BTreeSet::new();
     // The new pictures of the save, named once over both parts (`picture.rs`); a save that makes none never builds the book.
     let wants_pictures = diff.pages.iter().any(|p| p.new.iter().any(|n| shapes::is_new_picture(&n.shape)));
@@ -1545,12 +1545,12 @@ fn edited(opened: &mut Opened<'_>, original: &OriginalPackage<'_>, saving: Savin
         }
         None => {}
     }
-    // The entries of DiaCraft's own that the document file's items name, shared with the model and added before every other, and the manifest's row of their folder, which keeps them through a
+    // The entries of RDrawCraft's own that the document file's items name, shared with the model and added before every other, and the manifest's row of their folder, which keeps them through a
     // save by another program.
     let carried = std::mem::take(&mut work.carried);
     let docfile_written = matches!(&diff.docfile, Some(crate::ext::docfile::Change::Write(_)));
     carry_entries(opened, &carried, docfile_written, &mut changes, &mut rows_new, &mut rows_gone, work)?;
-    // **The folder's row is there whenever an entry of DiaCraft's is**: the document file alone is such an entry, and LibreOffice 26.8.2.2 dropped it on a save of a file whose manifest
+    // **The folder's row is there whenever an entry of RDrawCraft's is**: the document file alone is such an entry, and LibreOffice 26.8.2.2 dropped it on a save of a file whose manifest
     // listed it and not its folder (measured: a VSDX drawing of three texts saved as an `.odg`, whose data is the document file and no part), so the items on the document, its pages and its faces were
     // lost; with the folder's row every entry came through.
     // (A save that leaves the document file as the file has it leaves the manifest as it is too.) **A save that takes the last of them out takes the folder's row out with it**: a row for a folder the
@@ -1821,7 +1821,7 @@ struct PartCtx<'c> {
     taken: &'c [(Fam, String)],
     /// The markers the styles the save made in `content.xml` name: `styles.xml` gets the elements.
     markers: &'c std::collections::BTreeSet<markers::Def>,
-    /// The markers of DiaCraft's name that the styles of `content.xml` named before the save and name no longer: `styles.xml` takes them out, those that none of
+    /// The markers of RDrawCraft's name that the styles of `content.xml` named before the save and name no longer: `styles.xml` takes them out, those that none of
     /// its own styles names.
     orphans: &'c std::collections::BTreeSet<markers::Def>,
     /// The style sheets the save adds and takes out (`styles.xml` gets them as common styles, or loses them) and the names the file holds each by, which the parent of a
@@ -1876,7 +1876,7 @@ fn splice_part(
 ) -> Result<(Vec<u8>, PartOut), WriteError> {
     let part = source.part(name, work)?.ok_or(WriteError::Mismatch("the part a change reaches is not in the package"))?;
     let bytes: &[u8] = &part;
-    if diacraft_container::xml_scan::is_utf16(bytes) {
+    if rdrawcraft_container::xml_scan::is_utf16(bytes) {
         return Err(WriteError::Unsupported("a change to a part written in UTF-16"));
     }
     // The styles of the part are looked at when a shape is restyled, and when a shape is taken out: its styles may be left with no one to name them.
@@ -2029,7 +2029,7 @@ fn splice_part(
         common_text: String::new(),
         kept: shapes::KeptMarkup::default(),
         doc: part_ctx.doc,
-        resolver: diacraft_doc::Resolver::new(part_ctx.doc),
+        resolver: rdrawcraft_doc::Resolver::new(part_ctx.doc),
         commons: common_names.iter().cloned().collect(),
         rich: None,
         part_names: None,
@@ -2139,7 +2139,7 @@ fn splice_part(
     ))
 }
 
-/// The markers of DiaCraft's name that the styles of the part the save made (`content.xml`) name no more, of those they named before (`before`, found when the
+/// The markers of RDrawCraft's name that the styles of the part the save made (`content.xml`) name no more, of those they named before (`before`, found when the
 /// part was scanned for its styles): what `styles.xml` is asked to take out. A part that named none of them is not looked at again.
 fn orphaned_markers(
     part: &[u8],
@@ -2171,7 +2171,7 @@ fn other_names(source: &mut Source<'_, '_>, kind: PartKind, limits: &Limits, wor
         return Ok((Vec::new(), Vec::new()));
     }
     let Some(bytes) = source.part(name, work)? else { return Ok((Vec::new(), Vec::new())) };
-    if diacraft_container::xml_scan::is_utf16(&bytes) {
+    if rdrawcraft_container::xml_scan::is_utf16(&bytes) {
         return Ok((Vec::new(), Vec::new()));
     }
     let ask = Ask { styles: true, ..Ask::default() };
@@ -2225,7 +2225,7 @@ fn doomed_entries(
             None => {
                 let Some(at) = opened.archive.position(name) else { continue };
                 let bytes = opened.archive.inflate(at, &mut work.package).map_err(WriteError::Package)?;
-                if diacraft_container::xml_scan::is_utf16(&bytes) {
+                if rdrawcraft_container::xml_scan::is_utf16(&bytes) {
                     continue;
                 }
                 scanned.push((scan_part(&bytes, kind, limits, work)?.hrefs, HashMap::new()));
@@ -2736,7 +2736,7 @@ fn check_read_back(bytes: &[u8], outs: &[(PartKind, PartOut)], limits: &Limits, 
     let pages: std::collections::BTreeSet<usize> = wanted.keys().map(|(page, _)| *page).collect();
     // Each page asked about is walked **once** for its shapes by `ID`: a search of the page from the top for each shape checked
     // (`Document::find_shape`) was a pass over the page for each of them, quadratic in the shapes whose text was written, and uncounted.
-    let mut by_page: HashMap<usize, HashMap<u32, &diacraft_doc::Shape>> = HashMap::new();
+    let mut by_page: HashMap<usize, HashMap<u32, &rdrawcraft_doc::Shape>> = HashMap::new();
     for page in pages {
         let shapes = report.index.page(page).ok_or_else(|| failed("a page whose text was written is not read again"))?;
         let held = shapes.ordinal_map().len();
@@ -2763,7 +2763,7 @@ fn check_read_back(bytes: &[u8], outs: &[(PartKind, PartOut)], limits: &Limits, 
                 .text
                 .iter()
                 .flat_map(|t| t.parts.iter())
-                .filter_map(|p| if let diacraft_doc::TextPart::Chars(c) = p { Some(c.as_ref()) } else { None })
+                .filter_map(|p| if let rdrawcraft_doc::TextPart::Chars(c) = p { Some(c.as_ref()) } else { None })
                 .collect();
             // One for the shape, and one for each paragraph of it that is compared.
             work.order_steps = work.order_steps.saturating_add(1).saturating_add(rb.written.len() as u64);
@@ -2787,21 +2787,21 @@ fn check_read_back(bytes: &[u8], outs: &[(PartKind, PartOut)], limits: &Limits, 
 /// as `Document::find_shape` finds one (a page may hold an `ID` twice), down to the depth it searches. One pass over the page, iterative; `held` is the number of elements
 /// the file's page has, which the map is made room for, and the shapes visited are counted as steps.
 fn shapes_by_id<'a>(
-    page: &'a diacraft_doc::Page,
+    page: &'a rdrawcraft_doc::Page,
     held: usize,
     work: &mut WriteWork,
     limits: &Limits,
-) -> Result<HashMap<u32, &'a diacraft_doc::Shape>, WriteError> {
-    let mut by_id: HashMap<u32, &diacraft_doc::Shape> = HashMap::new();
+) -> Result<HashMap<u32, &'a rdrawcraft_doc::Shape>, WriteError> {
+    let mut by_id: HashMap<u32, &rdrawcraft_doc::Shape> = HashMap::new();
     by_id.try_reserve(held).map_err(|_| too_much_memory(limits))?;
     // The shapes still to visit, with the level each is on, the next one to visit last.
-    let mut stack: Vec<(&Arc<diacraft_doc::Shape>, usize)> = page.shapes.iter().map(|shape| (shape, 1)).collect();
+    let mut stack: Vec<(&Arc<rdrawcraft_doc::Shape>, usize)> = page.shapes.iter().map(|shape| (shape, 1)).collect();
     stack.reverse();
     let mut visited = 0u64;
     while let Some((shape, level)) = stack.pop() {
         visited = visited.saturating_add(1);
         by_id.entry(shape.id).or_insert(&**shape);
-        if level < diacraft_doc::MAX_SHAPE_DEPTH {
+        if level < rdrawcraft_doc::MAX_SHAPE_DEPTH {
             let at = stack.len();
             stack.extend(shape.children.iter().map(|child| (child, level + 1)));
             if let Some(added) = stack.get_mut(at..) {
@@ -2828,7 +2828,7 @@ fn check_tier2(bytes: &[u8], outs: &[(PartKind, PartOut)], limits: &Limits, work
     let (doc, report) = crate::read::read(bytes, limits).map_err(|e| WriteError::SelfCheck(format!("the file made does not read again: {e}")))?;
     // Each page read again is indexed once: the `ID` of each element ordinal, and each shape by its `ID`, members of a group included (the security review: a
     // search of the page for each shape that carries tier 2 was a pass over the page for each of them, counted and not held to a cap).
-    type PageIndex<'a> = (HashMap<u32, u32>, HashMap<u32, &'a diacraft_doc::Shape>);
+    type PageIndex<'a> = (HashMap<u32, u32>, HashMap<u32, &'a rdrawcraft_doc::Shape>);
     let mut pages: HashMap<usize, PageIndex<'_>> = HashMap::new();
     // The `Connect` rows of a page, by what a glued end of a segment held as a polyline is carried as: made once for a page that has such a shape.
     type GlueKey<'a> = (u32, bool, u32, Option<u32>, Option<u32>, &'a str);
@@ -2843,8 +2843,8 @@ fn check_tier2(bytes: &[u8], outs: &[(PartKind, PartOut)], limits: &Limits, work
                 work.order_steps = work.order_steps.saturating_add(held as u64);
                 work.charge_steps(held.saturating_mul(2))?;
                 let ids: HashMap<u32, u32> = shapes.ordinal_map().iter().map(|(id, o)| (*o, *id)).collect();
-                let mut by_id: HashMap<u32, &diacraft_doc::Shape> = HashMap::new();
-                let mut stack: Vec<&Arc<diacraft_doc::Shape>> = page.shapes.iter().collect();
+                let mut by_id: HashMap<u32, &rdrawcraft_doc::Shape> = HashMap::new();
+                let mut stack: Vec<&Arc<rdrawcraft_doc::Shape>> = page.shapes.iter().collect();
                 while let Some(shape) = stack.pop() {
                     by_id.entry(shape.id).or_insert(&**shape);
                     stack.extend(shape.children.iter());
@@ -3003,7 +3003,7 @@ mod tests {
 
     /// A package of the two parts as given.
     fn package_of(content: &str, styles: &str) -> Vec<u8> {
-        use diacraft_container::zip::ArchiveWriter;
+        use rdrawcraft_container::zip::ArchiveWriter;
         let manifest = concat!(
             r#"<manifest:manifest xmlns:manifest="urn:oasis:names:tc:opendocument:xmlns:manifest:1.0" manifest:version="1.3">"#,
             r#"<manifest:file-entry manifest:full-path="/" manifest:media-type="application/vnd.oasis.opendocument.graphics"/>"#,
@@ -3025,7 +3025,7 @@ mod tests {
 
     /// A package of `pages` pages, page `i` on master page `M{i}` of layout `L{i}`, and `extra` more master pages and layouts no page names.
     fn pages_package(pages: usize, extra: usize) -> Vec<u8> {
-        use diacraft_container::zip::ArchiveWriter;
+        use rdrawcraft_container::zip::ArchiveWriter;
         let root = concat!(
             r#"xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" "#,
             r#"xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" xmlns:fo="urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0""#
@@ -3623,7 +3623,7 @@ mod tests {
 
     /// As [`package_with`], with the prefix `svg` bound to `svg_uri`.
     fn package_bound(body: &str, styles_part: bool, svg_uri: &str) -> Vec<u8> {
-        use diacraft_container::zip::ArchiveWriter;
+        use rdrawcraft_container::zip::ArchiveWriter;
         let root = format!(
             concat!(
                 r#"xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" "#,
@@ -3783,7 +3783,7 @@ mod tests {
     fn an_edit_that_writes_a_value_the_reader_refuses_or_a_name_twice_is_not_kept() {
         // The injected faults of `attrs::fault`: the same save is made without one, and with each it is refused by the check of the bytes made, in
         // words that say which (and not by the scan of tags, which sees neither).
-        use diacraft_doc::Value;
+        use rdrawcraft_doc::Value;
         let limits = Limits::default();
         let bytes = package(
             r#"<draw:rect draw:name="a" svg:x="1cm" svg:y="1cm" svg:width="1cm" svg:height="1cm"/><draw:rect svg:x="3cm" svg:y="3cm" svg:width="1cm" svg:height="1cm"/>"#,
@@ -3815,7 +3815,7 @@ mod tests {
     /// (the injected fault), the save is refused in words and no file is made.
     #[test]
     fn a_tag_that_declares_a_prefix_twice_is_not_kept_though_it_scans() {
-        use diacraft_doc::Value;
+        use rdrawcraft_doc::Value;
         let limits = Limits::default();
         let bytes = package_bound(r#"<draw:rect draw:name="a" svg:width="1cm" svg:height="1cm"/>"#, true, "http://www.w3.org/2000/svg");
         let Ok((mut doc, report)) = read(&bytes, &limits) else { panic!("the package did not read") };
@@ -3847,7 +3847,7 @@ mod tests {
     /// The same for a flat document: the document made is looked through for a tag that declares a prefix twice, and the refusal says "the document".
     #[test]
     fn a_flat_document_with_a_tag_that_declares_a_prefix_twice_is_not_kept_though_it_scans() {
-        use diacraft_doc::Value;
+        use rdrawcraft_doc::Value;
         let limits = Limits::default();
         let bytes = concat!(
             r#"<?xml version="1.0"?><office:document xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" "#,
@@ -3936,7 +3936,7 @@ mod tests {
         assert!(check_index(&doc, &report.index, &limits).is_ok());
         assert!(matches!(check_index(&doc, &ShapeIndex::default(), &limits), Err(WriteError::Mismatch(_))), "no cost: no read made it");
         let mut other = doc.clone();
-        other.pages = diacraft_doc::SharedVec::new();
+        other.pages = rdrawcraft_doc::SharedVec::new();
         // Other pages than the index's are pages added, taken away or moved, which a save writes (`structure`): the gate does not refuse them, and does refuse more than a drawing
         // may hold, before the file is read.
         assert!(check_index(&other, &report.index, &limits).is_ok(), "other pages than the index's");
@@ -3948,7 +3948,7 @@ mod tests {
             "more pages than a drawing may hold"
         );
         if let Some(page) = doc.pages.get_mut(0) {
-            Arc::make_mut(page).shapes.push(Arc::new(diacraft_doc::Shape::new(99)));
+            Arc::make_mut(page).shapes.push(Arc::new(rdrawcraft_doc::Shape::new(99)));
         }
         assert!(
             check_index(&doc, &report.index, &limits).is_ok(),
@@ -3979,7 +3979,7 @@ mod tests {
 
     #[test]
     fn what_a_save_holds_beside_the_models_is_taken_from_the_sizes_the_archive_states() {
-        use diacraft_container::zip::ArchiveWriter;
+        use rdrawcraft_container::zip::ArchiveWriter;
         // A package whose biggest entry is a picture, which is not a part a save inflates, and whose biggest part is `styles.xml`.
         let root =
             r#"xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0""#;
@@ -4293,10 +4293,10 @@ mod tests {
     }
 
     /// A shape with `id`, and the members `children` (each a group's member).
-    fn shape_with(id: u32, name: &str, children: Vec<Arc<diacraft_doc::Shape>>) -> Arc<diacraft_doc::Shape> {
-        let mut shape = diacraft_doc::Shape::new(id);
+    fn shape_with(id: u32, name: &str, children: Vec<Arc<rdrawcraft_doc::Shape>>) -> Arc<rdrawcraft_doc::Shape> {
+        let mut shape = rdrawcraft_doc::Shape::new(id);
         shape.name = Some(Arc::from(name));
-        shape.children = diacraft_doc::ShapeList::from_vec(children);
+        shape.children = rdrawcraft_doc::ShapeList::from_vec(children);
         Arc::new(shape)
     }
 
@@ -4304,11 +4304,11 @@ mod tests {
     /// members after the group and before the next shape), and none deeper than it searches; and each shape visited is a step.
     #[test]
     fn the_shapes_of_a_page_by_id_are_the_first_of_each_id_in_document_order_down_to_the_depth_searched() {
-        let name_of = |page: &diacraft_doc::Page, id: u32| {
+        let name_of = |page: &rdrawcraft_doc::Page, id: u32| {
             let held = shapes_by_id(page, 0, &mut WriteWork::default(), &Limits::default()).expect("made");
             held.get(&id).and_then(|s| s.name.as_deref().map(str::to_owned))
         };
-        let mut page = diacraft_doc::Page::new(1, "p");
+        let mut page = rdrawcraft_doc::Page::new(1, "p");
         // `a` holds `c` (ID 3), `d` and another with ID 3; then `b`; then another shape with ID 3 and another with ID 1; `e` is inside `d`.
         let e = shape_with(5, "e", Vec::new());
         let d = shape_with(4, "d", vec![e]);
@@ -4328,27 +4328,27 @@ mod tests {
         let mut work = WriteWork::default();
         let held = shapes_by_id(&page, 8, &mut work, &Limits::default()).expect("made");
         assert_eq!((work.order_steps, held.len()), (8, 5));
-        let mut doc = diacraft_doc::Document::empty();
+        let mut doc = rdrawcraft_doc::Document::empty();
         doc.pages.push(Arc::new(page.clone()));
         for id in 1..=6 {
-            let owner = diacraft_doc::Owner::Page(doc.pages.get(0).map_or(0, |p| p.id));
+            let owner = rdrawcraft_doc::Owner::Page(doc.pages.get(0).map_or(0, |p| p.id));
             let found = doc.find_shape(owner, id).and_then(|at| doc.shape(&at)).map(|s| s.name.clone());
             assert_eq!(held.get(&id).map(|s| s.name.clone()), found, "ID {id}");
         }
         // The depth: a chain of MAX_SHAPE_DEPTH shapes is searched to its last, one more is not (the model's search stops where this does).
         let mut deep = shape_with(1_000, "bottom", Vec::new());
-        let mut page = diacraft_doc::Page::new(1, "deep");
-        for level in (1..=diacraft_doc::MAX_SHAPE_DEPTH).rev() {
+        let mut page = rdrawcraft_doc::Page::new(1, "deep");
+        for level in (1..=rdrawcraft_doc::MAX_SHAPE_DEPTH).rev() {
             let id = u32::try_from(level).unwrap_or(1);
             deep = shape_with(id, "link", vec![deep]);
         }
         page.shapes.push(deep);
         let held = shapes_by_id(&page, 0, &mut WriteWork::default(), &Limits::default()).expect("made");
-        assert!(held.contains_key(&u32::try_from(diacraft_doc::MAX_SHAPE_DEPTH).unwrap_or(0)), "the last level searched is there");
+        assert!(held.contains_key(&u32::try_from(rdrawcraft_doc::MAX_SHAPE_DEPTH).unwrap_or(0)), "the last level searched is there");
         assert!(!held.contains_key(&1_000), "the shape one level deeper is not");
-        let mut doc = diacraft_doc::Document::empty();
+        let mut doc = rdrawcraft_doc::Document::empty();
         doc.pages.push(Arc::new(page));
-        let owner = diacraft_doc::Owner::Page(doc.pages.get(0).map_or(0, |p| p.id));
+        let owner = rdrawcraft_doc::Owner::Page(doc.pages.get(0).map_or(0, |p| p.id));
         assert!(doc.find_shape(owner, 1_000).is_none(), "and the model's own search agrees");
     }
 }

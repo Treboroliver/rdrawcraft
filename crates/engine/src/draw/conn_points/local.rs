@@ -11,7 +11,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellName, Document, FormulaSlot, Owner, Resolved, Row, RowKey, Rows, Section, SectionKey, ShapeRef, SheetRef, Source, section_class,
 };
 
@@ -131,7 +131,7 @@ pub(super) fn write_own(doc: &mut Document, at: &ShapeRef, mut rows: Vec<Row>, i
         let Some(names) = row.key(ELEMENT).and_then(|k| inherited.masks.get(&k)) else { continue };
         for name in names {
             if !row.cells.contains_key(name) {
-                row.put_cell(name, Cell::constant(diacraft_doc::Value::from_text("0"))).map_err(|error| Problem::failed(error.to_string()))?;
+                row.put_cell(name, Cell::constant(rdrawcraft_doc::Value::from_text("0"))).map_err(|error| Problem::failed(error.to_string()))?;
             }
         }
     }

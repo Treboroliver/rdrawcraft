@@ -4,9 +4,9 @@
 //!
 //! Every input is built in code.
 
-use diacraft_doc::{CellAddr, CellEdit, Document, Owner, ShapeRef, SheetRef, Value, WriteOrigin};
-use diacraft_testkit::package::{MasterSpec, PageSpec, Pkg, VsdxBuilder, shape, typical_shape};
-use diacraft_vsdx::{OriginalBytes, WriteError, WriteOptions, Written, write_with, write_with_threads};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, Owner, ShapeRef, SheetRef, Value, WriteOrigin};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, Pkg, VsdxBuilder, shape, typical_shape};
+use rdrawcraft_vsdx::{OriginalBytes, WriteError, WriteOptions, Written, write_with, write_with_threads};
 
 use crate::read_ok;
 
@@ -94,7 +94,7 @@ fn a_save_into_a_file_is_the_same_bytes_and_the_same_report_at_any_number_of_thr
 
 #[test]
 fn a_save_of_a_drawing_made_new_is_the_same_bytes_at_any_number_of_threads() {
-    use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+    use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
     let doc = DocBuilder::new()
         .page(1, PageBuilder::new().shape(ShapeBuilder::new(1).cell("PinX", "1")))
         .page(2, PageBuilder::new().shape(ShapeBuilder::new(1).cell("PinX", "2")))

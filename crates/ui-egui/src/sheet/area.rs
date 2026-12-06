@@ -14,7 +14,7 @@ use super::grid::{self, GridIn, Note};
 use super::tabs::{self, TAB_H, TabAct, TabsIn};
 use super::view::Sel;
 use super::{Dock, gone_words};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::{self, Tokens, size};
 use crate::widgets::{self, paint_button_bg};
 
@@ -64,13 +64,13 @@ pub fn beside_sizes(band: f32) -> (f32, f32) {
     ((band * SHARE).clamp(320.0, most), most)
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The page the drawing area shows, by its name: the drawing's tab in Fill.
     fn sheet_drawing_name(&mut self) -> String {
         let page = self.current_page();
         self.session()
             .document()
-            .and_then(|d| page.and_then(|p| d.page(p)).map(|p| diacraft_engine::shown(&p.name, 40)))
+            .and_then(|d| page.and_then(|p| d.page(p)).map(|p| rdrawcraft_engine::shown(&p.name, 40)))
             .unwrap_or_else(|| "Drawing".to_owned())
     }
 

@@ -2,9 +2,9 @@
 //! place, size, text, local formatting, shape data and glue. A one-dimensional shape is swapped only for a one-dimensional master and a two-dimensional shape
 //! only for a two-dimensional one. Numbers are paper inches on pages of the default scale.
 
-use diacraft_doc::{CellAddr, CellEdit, Document, Owner, Resolver, SheetRef, TextPart, Value, WriteOrigin};
-use diacraft_engine::draw::connection_points;
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, Owner, Resolver, SheetRef, TextPart, Value, WriteOrigin};
+use rdrawcraft_engine::draw::connection_points;
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value as Json, json};
 
 use crate::edit::{doc, drop_shape, geometry, id_of, num};
@@ -20,7 +20,7 @@ fn assert_near(what: &str, got: f64, want: f64) {
     assert!(near(got, want), "{what}: got {got}, want {want}");
 }
 
-fn shape_of(d: &Document, id: u32) -> &diacraft_doc::Shape {
+fn shape_of(d: &Document, id: u32) -> &rdrawcraft_doc::Shape {
     d.shape(&d.find_shape(Owner::Page(1), id).unwrap_or_else(|| panic!("no shape {id} on page 1"))).unwrap()
 }
 

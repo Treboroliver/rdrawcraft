@@ -10,7 +10,7 @@
 //!   flags, the time or the date, the attributes, the extra field of either header, or the row's comment), are in `headers_changed`, with
 //!   what changed, as an edited save must keep them. **One flag is the writer's own on an entry whose bytes differ**: the
 //!   data descriptor's bit (bit 3). A save that changes an entry writes it under headers that state its sizes and checksum, and no descriptor
-//!   (valid ZIP, the sizes are known: [`ArchiveWriter::replace`](diacraft_container::zip::ArchiveWriter::replace)), so a descriptor the file had
+//!   (valid ZIP, the sizes are known: [`ArchiveWriter::replace`](rdrawcraft_container::zip::ArchiveWriter::replace)), so a descriptor the file had
 //!   goes with the entry's old bytes and is no change of the header (census: 16 of 19 real templates carry one on their manifest). On
 //!   an entry whose bytes are the same the bit is compared like the rest, since a copy that gives it up has rewritten the header.
 //! * **XML parts** (a name that ends in `.xml` or `.rdf`) whose bytes differ are parsed, each side within the container's XML limits and
@@ -65,9 +65,9 @@ use std::collections::{HashMap, VecDeque};
 use std::fmt::Write as _;
 use std::hash::{Hash, Hasher};
 
-use diacraft_container::Work;
-use diacraft_container::xml::{self, El, Node};
-use diacraft_container::zip::Entry;
+use rdrawcraft_container::Work;
+use rdrawcraft_container::xml::{self, El, Node};
+use rdrawcraft_container::zip::Entry;
 
 use crate::error::{LimitKind, OdgError};
 use crate::limits::{Limits, MAX_PATH_BYTES, MAX_PATH_NAME_BYTES};

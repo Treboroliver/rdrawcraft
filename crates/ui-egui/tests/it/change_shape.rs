@@ -17,7 +17,7 @@ fn selection(w: &Window) -> Vec<u32> {
 fn master_of(w: &Window, id: u32) -> Option<String> {
     let doc = w.state().session().document()?;
     let page = doc.pages.get(0)?.id;
-    let at = doc.find_shape(diacraft_engine::doc::Owner::Page(page), id)?;
+    let at = doc.find_shape(rdrawcraft_engine::doc::Owner::Page(page), id)?;
     let master = doc.shape(&at)?.master?;
     doc.master(master)?.name.as_deref().map(str::to_owned)
 }

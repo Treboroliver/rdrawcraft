@@ -1,7 +1,7 @@
 //! What a mutant is put through once it is a file: the engine's open, one page drawn, an edit, the saves and the opens of what they wrote.
 //!
 //! A **door** is the reader: a mutant that the reader takes in has gone through it, and what follows is the rest of the program meeting a drawing that a hostile file made. Every file
-//! lives in the engine's files in memory ([`diacraft_engine::memfs`]), so a sweep touches no disk. The outcome of one mutant is one of three:
+//! lives in the engine's files in memory ([`rdrawcraft_engine::memfs`]), so a sweep touches no disk. The outcome of one mutant is one of three:
 //!
 //! * [`Outcome::Refused`]: the reader or a later step said no, in words that name the trouble and not the file's path or its text;
 //! * [`Outcome::Passed`]: the file opened, a page was drawn, and every save that was made reads again as the same kind of file;
@@ -11,9 +11,9 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use diacraft_doc::Document;
-use diacraft_engine::memfs::{self, Keep};
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::memfs::{self, Keep};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value, json};
 
 /// What became of one mutant.
@@ -158,7 +158,7 @@ fn reopen(bytes: &[u8], extension: &str, what: &str) -> Result<usize, String> {
     }
 }
 
-/// Keeps a file the engine wrote and will not read, in the dump folder when `DIACRAFT_DOOR_DUMP` names one, to look at.
+/// Keeps a file the engine wrote and will not read, in the dump folder when `RDRAWCRAFT_DOOR_DUMP` names one, to look at.
 fn keep_written(case: usize, label: &str, bytes: &[u8]) {
     let Some(folder) = super::run::dump_folder_from_env() else { return };
     let name: String = label.chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '-' }).collect();
@@ -188,7 +188,7 @@ fn save_and_reopen(session: &mut Session, passed: &mut Passed, label: &str, comm
     let again = reopen(&bytes, &extension, label).inspect_err(|_| keep_written(case, label, &bytes))?;
     passed.times.push((format!("reopen after {label}"), started.elapsed()));
     passed.reopened += 1;
-    if to == Some("diacraft") && again != pages {
+    if to == Some("rdrawcraft") && again != pages {
         return Err(format!("{label}: the drawing had {pages} page(s) and the file it saved opens with {again}"));
     }
     Ok(())
@@ -203,7 +203,7 @@ fn after_open(session: &mut Session, own: &str, round: usize, opened_in: Duratio
             step(&mut passed, "shape.move", || session.execute("shape.move", &json!({ "ids": [id], "dx": 0.25, "dy": -0.125 })))?;
         }
         save_and_reopen(session, &mut passed, "file.save", "file.save", None, round)?;
-        save_and_reopen(session, &mut passed, "file.save_as diacraft", "file.save_as", Some("diacraft"), round)?;
+        save_and_reopen(session, &mut passed, "file.save_as rdrawcraft", "file.save_as", Some("rdrawcraft"), round)?;
         let other = if own == "odg" || round.is_multiple_of(2) { "vsdx" } else { "odg" };
         save_and_reopen(session, &mut passed, &format!("file.save_as {other}"), "file.save_as", Some(other), round)
     })();
@@ -214,7 +214,7 @@ fn after_open(session: &mut Session, own: &str, round: usize, opened_in: Duratio
     }
 }
 
-/// The door of the formats the engine opens (`.vsdx`, `.odg`, `.fodg`, `.diacraft`): the file is opened by the engine, whatever its name, and put through the rest.
+/// The door of the formats the engine opens (`.vsdx`, `.odg`, `.fodg`, `.rdrawcraft`): the file is opened by the engine, whatever its name, and put through the rest.
 pub fn engine_door(bytes: &[u8], extension: &str, round: usize) -> Outcome {
     let _memory = Memory::on();
     let started = Instant::now();
@@ -236,18 +236,18 @@ pub fn engine_move_and_save(bytes: &[u8], extension: &str) -> Result<Vec<u8>, St
     memfs::take(&own).ok_or_else(|| "it said it wrote the file and no file is there".to_owned())
 }
 
-/// The door of a reader the engine does not open yet: `parse` is the reader; the drawing it makes is written as a `.diacraft` file and that goes through [`engine_door`].
+/// The door of a reader the engine does not open yet: `parse` is the reader; the drawing it makes is written as a `.rdrawcraft` file and that goes through [`engine_door`].
 pub fn document_door(parse: &dyn Fn(&[u8]) -> Result<Document, String>, bytes: &[u8], round: usize) -> Outcome {
     let doc = match parse(bytes) {
         Ok(doc) => doc,
         Err(words) if in_words(&words) => return Outcome::Refused(words),
         Err(words) => return Outcome::Failed(format!("the reader refused with no words: {words:?}")),
     };
-    let written = diacraft_native::write(&doc, &diacraft_native::State::default(), None, &diacraft_native::WriteOptions::default());
+    let written = rdrawcraft_native::write(&doc, &rdrawcraft_native::State::default(), None, &rdrawcraft_native::WriteOptions::default());
     match written {
         Err(e) if in_words(&e.to_string()) => Outcome::Refused(format!("saving what the reader made: {e}")),
         Err(e) => Outcome::Failed(format!("saving what the reader made was refused with no words: {e:?}")),
-        Ok(file) => match engine_door(&file.bytes, "diacraft", round) {
+        Ok(file) => match engine_door(&file.bytes, "rdrawcraft", round) {
             Outcome::Refused(words) => Outcome::Failed(format!("a drawing the reader made, saved, does not open: {words}")),
             other => other,
         },

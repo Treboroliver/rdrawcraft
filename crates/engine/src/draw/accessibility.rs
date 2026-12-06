@@ -12,12 +12,12 @@
 //!
 //! **What is looked at.** Every foreground page in page order (a background page is left out, with its shapes: they show on the pages that use it), and on each the page's own
 //! findings and then its **top-level shapes** in the page's drawing order. A top-level shape is skipped when it is deleted from its master, a guide, a connector (a one-dimensional shape whose
-//! effective `ObjType` has the routable flag and not the one that outranks it, **or one DiaCraft's own connector makes, which an earlier build made with no `ObjType`
-//! (gives a connector made now the routable flag): a one-dimensional shape with an end glued or a route DiaCraft wrote**, as the engine's routing takes a connector), or on layers that are all hidden. **A group answers for itself and
+//! effective `ObjType` has the routable flag and not the one that outranks it, **or one RDrawCraft's own connector makes, which an earlier build made with no `ObjType`
+//! (gives a connector made now the routable flag): a one-dimensional shape with an end glued or a route RDrawCraft wrote**, as the engine's routing takes a connector), or on layers that are all hidden. **A group answers for itself and
 //! its members are not looked at**, so a group with no alt text is one finding whatever its members hold, and a group with alt text is none; a shape with text and no alt text is still a finding. The
 //! rows of a master's page sheet and the masters themselves are not checked.
 //!
-//! **What a rule reads.** Alt text is [`diacraft_doc::alt_text::read`]: own or inherited, so an instance whose master has the text has it. The file-name rule splits each
+//! **What a rule reads.** Alt text is [`rdrawcraft_doc::alt_text::read`]: own or inherited, so an instance whose master has the text has it. The file-name rule splits each
 //! text at white space, strips the trailing marks `.,;:!?)]}"'` from each word, and flags a word that, compared without case, ends in a dot and one of [`EXTENSIONS`] with a character before the
 //! dot, or begins with a web scheme or `www.`; **one finding per sheet**, naming the box (title, description or both). "Duplicate text" is not checked (no source says what it compares).
 //! The default-name rule takes `Page-` and digits, with more `-` and digits after it, for the page's `Name`, and, for a default of another language, a page whose universal
@@ -30,8 +30,8 @@
 
 use std::collections::HashSet;
 
-use diacraft_doc::alt_text::{self, AltText};
-use diacraft_doc::{Document, Owner, Page, RowKey, SectionKey, Shape, ShapeRef, ShapeType, SheetRef};
+use rdrawcraft_doc::alt_text::{self, AltText};
+use rdrawcraft_doc::{Document, Owner, Page, RowKey, SectionKey, Shape, ShapeRef, ShapeType, SheetRef};
 
 use super::obstacle::{HiddenLayers, flags_of, obj_kind};
 use super::read::Reader;
@@ -40,7 +40,7 @@ use crate::error::shown;
 
 /// The most findings a check lists.
 pub const MAX_FINDINGS: usize = 10_000;
-/// The most top-level shapes a check walks, in all its pages: the most shapes a frame of an export draws (`diacraft_render::limits::MAX_SHAPES_PER_FRAME`).
+/// The most top-level shapes a check walks, in all its pages: the most shapes a frame of an export draws (`rdrawcraft_render::limits::MAX_SHAPES_PER_FRAME`).
 pub const MAX_SHAPES_WALKED: usize = 400_000;
 /// The most rows of a shape's `Hyperlink` section the check reads.
 pub const MAX_LINK_ROWS: usize = 4_096;
@@ -50,7 +50,7 @@ pub const MAX_LINK_TEXT: usize = 4_096;
 /// The extensions of the file-name rule: the picture, vector, document and drawing formats a name may end in.
 pub const EXTENSIONS: [&str; 28] = [
     "png", "jpg", "jpeg", "jpe", "jfif", "gif", "bmp", "dib", "tif", "tiff", "svg", "svgz", "emf", "wmf", "webp", "ico", "heic", "pdf", "vsd",
-    "vsdx", "vsdm", "vss", "vssx", "vst", "vstx", "odg", "fodg", "diacraft",
+    "vsdx", "vsdm", "vss", "vssx", "vst", "vstx", "odg", "fodg", "rdrawcraft",
 ];
 /// The schemes (and `www.`) that begin a web address for the rule.
 const ADDRESS_STARTS: [&str; 5] = ["http://", "https://", "ftp://", "file:", "www."];
@@ -116,7 +116,7 @@ impl Rule {
         }
     }
 
-    /// Why it matters and how to put it right, in DiaCraft's own words (the pane's Additional Information).
+    /// Why it matters and how to put it right, in RDrawCraft's own words (the pane's Additional Information).
     pub const fn advice(self) -> &'static str {
         match self {
             Rule::MissingShapeAltText => {
@@ -498,7 +498,7 @@ mod tests {
             "map.png too",
             "a.b.vsdx,",
             "FILE:/x",
-            "x.diacraft",
+            "x.rdrawcraft",
         ] {
             assert!(is_file_or_address(text), "{text}");
         }

@@ -11,7 +11,7 @@
 
 use egui::{Align2, CornerRadius, Frame, Rect, Sense, Stroke, Ui, UiBuilder, pos2, vec2};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::icons::{self, Badge, Base, Icon};
 use crate::state::BackstagePage;
 use crate::theme::{self, Tokens, size};
@@ -56,7 +56,7 @@ struct TabLook<'a> {
     active: bool,
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The panel with the tab row and, unless folded, the ribbon body.
     pub(crate) fn ribbon_panel(&mut self, ui: &mut Ui) {
         let t = Tokens::get(ui.ctx());

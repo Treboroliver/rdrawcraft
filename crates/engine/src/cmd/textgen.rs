@@ -147,10 +147,10 @@ fn apply_graph(s: &mut Session, page: u32, graph: &TextGraph, positions: &[(f64,
     }))
 }
 
-fn page_size_in(doc: &diacraft_doc::Document, page: u32) -> (f64, f64) {
+fn page_size_in(doc: &rdrawcraft_doc::Document, page: u32) -> (f64, f64) {
     if let Some(p) = doc.pages.iter().find(|p| p.id == page) {
-        let w = p.sheet.cells.get(&diacraft_doc::CellName::from("PageWidth")).and_then(|c| c.value.as_ref()?.number()).unwrap_or(8.5);
-        let h = p.sheet.cells.get(&diacraft_doc::CellName::from("PageHeight")).and_then(|c| c.value.as_ref()?.number()).unwrap_or(11.0);
+        let w = p.sheet.cells.get(&rdrawcraft_doc::CellName::from("PageWidth")).and_then(|c| c.value.as_ref()?.number()).unwrap_or(8.5);
+        let h = p.sheet.cells.get(&rdrawcraft_doc::CellName::from("PageHeight")).and_then(|c| c.value.as_ref()?.number()).unwrap_or(11.0);
         if w > 1.0 && h > 1.0 {
             return (w, h);
         }

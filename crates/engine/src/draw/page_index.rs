@@ -4,7 +4,7 @@
 //! page may be a container it falls into. Each was answered by a walk of the whole list, some by a read of each shape's cells too, so a drop cost more on every shape the page already
 //! held (0.9 ms at 2,000 shapes and 17 ms at 20,000).
 //!
-//! **What is kept.** For each chunk of a shape list ([`diacraft_doc::SharedVec`], 64 shapes) that was asked about: the lowest and highest `ID` and the count of the shapes in it and in
+//! **What is kept.** For each chunk of a shape list ([`rdrawcraft_doc::SharedVec`], 64 shapes) that was asked about: the lowest and highest `ID` and the count of the shapes in it and in
 //! their groups, the masters its shapes name, and whether a shape of it could be a container. Nothing here is a second truth: every figure is read off the chunk it is kept for, and a
 //! figure that is not kept is read again.
 //!
@@ -26,8 +26,8 @@ use std::cell::RefCell;
 use std::collections::{BTreeSet, HashMap};
 use std::sync::{Arc, Mutex, PoisonError, Weak};
 
-use diacraft_doc::{CHUNK, Document, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE, Owner, Shape, ShapeList, ShapeRef, Sheet};
-use diacraft_sheetxml::model::cost::law_bytes;
+use rdrawcraft_doc::{CHUNK, Document, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE, Owner, Shape, ShapeList, ShapeRef, Sheet};
+use rdrawcraft_sheetxml::model::cost::law_bytes;
 
 use crate::memory::Hold;
 
@@ -351,7 +351,7 @@ mod tests {
 
     use std::sync::Arc;
 
-    use diacraft_doc::{Document, Owner, Shape};
+    use rdrawcraft_doc::{Document, Owner, Shape};
 
     use super::*;
     use crate::draw::page_mut;
@@ -361,7 +361,7 @@ mod tests {
         use crate::{Session, memory};
 
         // The read reservation takes the available process budget. Give this case its own ledger under cargo test as well as nextest.
-        const CHILD: &str = "DIACRAFT_PAGE_INDEX_BUDGET_CHILD";
+        const CHILD: &str = "RDRAWCRAFT_PAGE_INDEX_BUDGET_CHILD";
         if std::env::var_os(CHILD).is_none() {
             let result = std::process::Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "draw::page_index::tests::a_read_reserves_only_what_the_retained_page_index_leaves", "--nocapture"])

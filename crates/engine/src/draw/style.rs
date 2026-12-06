@@ -12,7 +12,7 @@
 //! * **Curved** (`ConLineRouteExt` 2, and not straight): the route is a smooth curve, saved as `NURBSTo` rows.
 //! * **Right angle**, anything else: level and upright legs.
 //! * **Centre to centre** (16) is left as it is for a connector of a file (it aims along the line between the shapes' centres, which the
-//!   glue's places do not give); a command about the connector, and a connector DiaCraft made, route it straight.
+//!   glue's places do not give); a command about the connector, and a connector RDrawCraft made, route it straight.
 //!
 //! **What the Connectors menu writes** (our reading): Right-Angle writes `ShapeRouteStyle` 1 and `ConLineRouteExt` 1, Straight Lines writes 2
 //! and 1, Curved Lines writes 1 and 2, on each connector selected, and routes it again, a hand edit (`ConFixedCode` 3) being undone; with no connector
@@ -30,7 +30,7 @@
 //! "a router should prefer the direction and may leave it", which the router takes up later). The Connectors menu's three choices stay the three of [`StyleChoice`];
 //! `connector.style` takes the other words too, writing the style's code and straight legs (`ConLineRouteExt` 1).
 
-use diacraft_doc::{CellEdit, Document, SheetRef, Value};
+use rdrawcraft_doc::{CellEdit, Document, SheetRef, Value};
 
 use super::read::Reader;
 use super::route::Dir;
@@ -130,12 +130,12 @@ fn set_connector_cells(doc: &mut Document, page: u32, ids: &[u32], (style, appea
             let mut differs = false;
             for (name, wanted) in [("ShapeRouteStyle", style), ("ConLineRouteExt", appearance)] {
                 if !is(held(name), wanted) || held(name) == 0.0 {
-                    writes.push((sheet.clone(), diacraft_doc::CellAddr::direct(name), number(wanted)));
+                    writes.push((sheet.clone(), rdrawcraft_doc::CellAddr::direct(name), number(wanted)));
                     differs = true;
                 }
             }
             if is(held("ConFixedCode"), 3.0) {
-                writes.push((sheet.clone(), diacraft_doc::CellAddr::direct("ConFixedCode"), number(0.0)));
+                writes.push((sheet.clone(), rdrawcraft_doc::CellAddr::direct("ConFixedCode"), number(0.0)));
                 differs = true;
             }
             if differs {
@@ -172,7 +172,7 @@ fn set_page_cells(doc: &mut Document, page: u32, (style, appearance): (f64, f64)
         for (name, wanted) in [("RouteStyle", style), ("LineRouteExt", appearance)] {
             let held = reader.number(&sheet, name);
             if !is(held, wanted) || held == 0.0 {
-                writes.push((sheet.clone(), diacraft_doc::CellAddr::direct(name), number(wanted)));
+                writes.push((sheet.clone(), rdrawcraft_doc::CellAddr::direct(name), number(wanted)));
             }
         }
     }

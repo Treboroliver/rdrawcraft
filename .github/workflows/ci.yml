@@ -1,4 +1,4 @@
-# The gate of DiaCraft: `cargo xtask ci` on Linux, and the app and the command line built and smoke tested on Windows and macOS. The
+# The gate of RDrawCraft: `cargo xtask ci` on Linux, and the app and the command line built and smoke tested on Windows and macOS. The
 # gate job runs the gate itself, with no third-party action but checkout and the cargo cache, each pinned by commit.
 
 name: CI
@@ -128,7 +128,7 @@ jobs:
 
   # The other two platforms the release ships for: the same two programs built in release and run once, on every push and pull request, so
   # that a change that breaks them is found when it is made and not when a release is cut. These are not the gate (the tests run on Linux): each builds the
-  # app and the command line, runs packaging/smoke.sh on them (versions, and a drawing saved, converted to .diacraft and back, and drawn as PNG, SVG and
+  # app and the command line, runs packaging/smoke.sh on them (versions, and a drawing saved, converted to .rdrawcraft and back, and drawn as PNG, SVG and
   # PDF, with no window) and makes the download package the release would make (packaging/package.sh). No third-party actions: only checkout.
   #
   # The ARM64 builds (Linux on ubuntu-22.04-arm, Windows on windows-11-arm) are left to the release workflow, which a run by hand rehearses (Actions, Release, Run
@@ -168,7 +168,7 @@ jobs:
 
       # --target keeps the flags of .cargo/config.toml (static C runtime, 8 MiB main stack) off the build scripts, which Cargo builds for the host.
       - name: Build the app and the command line
-        run: cargo build --release --locked --target x86_64-pc-windows-msvc -p diacraft -p diacraft-cli
+        run: cargo build --release --locked --target x86_64-pc-windows-msvc -p rdrawcraft -p rdrawcraft-cli
 
       - name: Smoke test
         run: bash packaging/smoke.sh target/x86_64-pc-windows-msvc/release
@@ -207,7 +207,7 @@ jobs:
         run: |
           set -euo pipefail
           bash packaging/windows/make-msi.sh ci dist target/x86_64-pc-windows-msvc/release
-          bash packaging/windows/check-msi.sh dist/diacraft-ci-windows-x64.msi
+          bash packaging/windows/check-msi.sh dist/rdrawcraft-ci-windows-x64.msi
 
   macos:
     name: macOS build and smoke test
@@ -237,7 +237,7 @@ jobs:
 
       # No --target: the machine's own architecture (the release builds both and joins them).
       - name: Build the app and the command line
-        run: cargo build --release --locked -p diacraft -p diacraft-cli
+        run: cargo build --release --locked -p rdrawcraft -p rdrawcraft-cli
 
       - name: Smoke test
         run: bash packaging/smoke.sh target/release
@@ -249,18 +249,18 @@ jobs:
       - name: Try the disk image
         run: |
           set -euo pipefail
-          mount="$RUNNER_TEMP/diacraft-image"
+          mount="$RUNNER_TEMP/rdrawcraft-image"
           mkdir -p "$mount"
           trap 'hdiutil detach "$mount" -force >/dev/null 2>&1 || true' EXIT
-          hdiutil attach -nobrowse -readonly -noverify -mountpoint "$mount" dist/diacraft-ci-macos-*.dmg
-          test -d "$mount/DiaCraft.app"
+          hdiutil attach -nobrowse -readonly -noverify -mountpoint "$mount" dist/rdrawcraft-ci-macos-*.dmg
+          test -d "$mount/RDrawCraft.app"
           [ "$(readlink "$mount/Applications")" = /Applications ]
           bash packaging/smoke.sh --licences "$mount"
-          codesign --verify --strict "$mount/DiaCraft.app"
-          "$mount/diacraft-cli" --version
-          "$mount/DiaCraft.app/Contents/MacOS/DiaCraft" --version
+          codesign --verify --strict "$mount/RDrawCraft.app"
+          "$mount/rdrawcraft-cli" --version
+          "$mount/RDrawCraft.app/Contents/MacOS/RDrawCraft" --version
           for _ in 1 2 3; do
             hdiutil detach "$mount" && break
             sleep 3
           done
-          if [ -e "$mount/DiaCraft.app" ]; then echo "::error::the disk image is still attached"; exit 1; fi
+          if [ -e "$mount/RDrawCraft.app" ]; then echo "::error::the disk image is still attached"; exit 1; fi

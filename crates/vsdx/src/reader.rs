@@ -9,10 +9,10 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{Connects, Media, Passthrough, ShapeList};
-use diacraft_opc::xml::{El, Node, XmlLimits};
-use diacraft_opc::{OpcError, Package, Rel, Rels, XmlError};
-use diacraft_sheetxml::SheetReader;
+use rdrawcraft_doc::{Connects, Media, Passthrough, ShapeList};
+use rdrawcraft_opc::xml::{El, Node, XmlLimits};
+use rdrawcraft_opc::{OpcError, Package, Rel, Rels, XmlError};
+use rdrawcraft_sheetxml::SheetReader;
 
 use crate::cost::{GROWTH_BYTES, TREE_ITEM_BYTES, parse_fixed_bytes};
 use crate::error::{LimitKind, VsdxError};
@@ -53,7 +53,7 @@ pub(crate) struct Parsed {
     pub connects: Connects,
     /// What the part's root, its `Shapes` and its `Connects` hold that the model has no field for (`PageContents` or `MasterContents`, `Shapes`, `Connects`):
     /// the page or master that names the part holds a copy of the list, in its own slot.
-    pub ext: Vec<(Arc<str>, diacraft_doc::Kept)>,
+    pub ext: Vec<(Arc<str>, rdrawcraft_doc::Kept)>,
     /// Shapes in the part, nested ones counted.
     pub shape_count: usize,
     /// The items and the cells that reading the part took from the document's budgets, for charging them again when another row names it.
@@ -106,7 +106,7 @@ pub(crate) struct Reader<'p> {
     pub limits: &'p Limits,
     pub caps: Caps,
     pub notes: Notes,
-    /// The sheet codec, with the budgets of the document's cells, items and formula nodes, and the tallies of its sheets (`diacraft-sheetxml`).
+    /// The sheet codec, with the budgets of the document's cells, items and formula nodes, and the tallies of its sheets (`rdrawcraft-sheetxml`).
     pub sheets: SheetReader,
     pub xml_bytes_left: u64,
     pub shapes_left: usize,
@@ -213,7 +213,7 @@ impl<'p> Reader<'p> {
 
     fn xml_limits_at(&self, bytes: &[u8], left: u64) -> Result<XmlLimits, VsdxError> {
         let room = left
-            .checked_sub(parse_fixed_bytes(diacraft_opc::xml::parse_size(bytes)))
+            .checked_sub(parse_fixed_bytes(rdrawcraft_opc::xml::parse_size(bytes)))
             .ok_or(VsdxError::Limit { kind: LimitKind::Memory, max: self.limits.max_memory })?;
         let by_pool = usize::try_from(room / TREE_ITEM_BYTES).unwrap_or(usize::MAX);
         Ok(XmlLimits { max_nodes: self.limits.opc.xml.max_nodes.min(by_pool), ..self.limits.opc.xml.clone() })
@@ -249,7 +249,7 @@ impl<'p> Reader<'p> {
         match self.xml_limits(bytes) {
             Ok(limits) => Some(limits),
             Err(_) => {
-                self.give_bytes(diacraft_sheetxml::price::with_margin(kept));
+                self.give_bytes(rdrawcraft_sheetxml::price::with_margin(kept));
                 None
             }
         }

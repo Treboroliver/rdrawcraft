@@ -1,16 +1,16 @@
 //! Straight and curved connectors:
 //! `connector.style`.
 
-use diacraft_doc::{CellAddr, Document, Owner, Resolver, SectionKey, SheetRef};
-use diacraft_geom::kurbo::{PathEl, Size, flatten};
-use diacraft_geom::{GeomRow, Nurbs, build_paths};
+use rdrawcraft_doc::{CellAddr, Document, Owner, Resolver, SectionKey, SheetRef};
+use rdrawcraft_geom::kurbo::{PathEl, Size, flatten};
+use rdrawcraft_geom::{GeomRow, Nurbs, build_paths};
 use serde_json::json;
 
 use crate::edit::{doc, drop_shape, geometry, id_of, route};
 use crate::{Snapshot, blank_session, check_session, run, snapshot};
 
 /// A snapshot as the document and its history have it: a call that changes nothing still has its place in the journal.
-fn quiet(s: &diacraft_engine::Session) -> Snapshot {
+fn quiet(s: &rdrawcraft_engine::Session) -> Snapshot {
     Snapshot { journal: Vec::new(), ..snapshot(s) }
 }
 
@@ -35,7 +35,7 @@ fn near_point(a: P, b: P) -> bool {
 }
 
 /// Box A at (3, 4) and box B at (9, 6), joined from A's right point to B's left point: a Z of three legs.
-pub(crate) fn z_pair() -> (diacraft_engine::Session, u32, u32, u32) {
+pub(crate) fn z_pair() -> (rdrawcraft_engine::Session, u32, u32, u32) {
     let mut s = blank_session();
     let a = drop_shape(&mut s, "rectangle", 3.0, 4.0);
     let b = drop_shape(&mut s, "rectangle", 9.0, 6.0);
@@ -104,7 +104,7 @@ pub(crate) fn drawn(d: &Document, id: u32) -> Vec<P> {
     }
     let (width, height) = (cell(d, id, "Width").unwrap(), cell(d, id, "Height").unwrap());
     let built = build_paths(&geom, Size { width, height }).unwrap();
-    let pose = diacraft_engine::draw::Pose {
+    let pose = rdrawcraft_engine::draw::Pose {
         pin: (cell(d, id, "PinX").unwrap(), cell(d, id, "PinY").unwrap()),
         loc: (cell(d, id, "LocPinX").unwrap(), cell(d, id, "LocPinY").unwrap()),
         angle: cell(d, id, "Angle").unwrap(),
@@ -167,7 +167,7 @@ fn a_curve_of_a_route_with_a_detour_is_still_a_clamped_curve_through_its_ends() 
     let curve = drawn(d, c);
     assert!(near_point(curve[0], (3.75, 4.0)) && near_point(*curve.last().unwrap(), (9.75, 4.0)), "{:?} .. {:?}", curve[0], curve.last());
     // It rounds the corners of the hook round B, and does not cut into B (its top is 4.5).
-    let corners = diacraft_engine::draw::shape_corners(d, 1, b).unwrap();
+    let corners = rdrawcraft_engine::draw::shape_corners(d, 1, b).unwrap();
     let (x0, x1) = (corners.iter().map(|p| p.0).fold(f64::INFINITY, f64::min), corners.iter().map(|p| p.0).fold(f64::NEG_INFINITY, f64::max));
     let (y0, y1) = (corners.iter().map(|p| p.1).fold(f64::INFINITY, f64::min), corners.iter().map(|p| p.1).fold(f64::NEG_INFINITY, f64::max));
     assert!(curve.iter().all(|p| !(p.0 > x0 + 1e-3 && p.0 < x1 - 1e-3 && p.1 > y0 + 1e-3 && p.1 < y1 - 1e-3)), "the curve is outside B: {curve:?}");

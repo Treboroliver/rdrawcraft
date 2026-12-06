@@ -6,8 +6,8 @@
 //! deletes rows and sections only through the engine's `sheet.add_row`, `sheet.delete_row`, `sheet.add_section` and `sheet.delete_section`; what a test asks of the engine's own
 //! rules is what `crates/engine/tests/it/sheet_rows.rs` holds, and these tests hold what the window sends, greys, shows and says.
 
-use diacraft_doc::{DISPLAY_ORDER, RowKey};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{DISPLAY_ORDER, RowKey};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
 use egui::{Event, Key, Modifiers, Rect};
 use serde_json::{Value, json};
 
@@ -782,8 +782,8 @@ fn the_row_and_section_commands_refuse_in_words() {
         "window.sheetEditFormula",
         "window.sheetAddRow",
     ] {
-        let spec = diacraft_ui_egui::commands::find_ui_command(id).unwrap_or_else(|| panic!("{id} is a command of the window's registry"));
-        assert!(diacraft_engine::param_keys(spec.params).is_ok(), "{id}: the params doc is `name: description` entries");
+        let spec = rdrawcraft_ui_egui::commands::find_ui_command(id).unwrap_or_else(|| panic!("{id} is a command of the window's registry"));
+        assert!(rdrawcraft_engine::param_keys(spec.params).is_ok(), "{id}: the params doc is `name: description` entries");
     }
 }
 

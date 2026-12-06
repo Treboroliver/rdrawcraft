@@ -27,7 +27,7 @@ fn a_files_version_is_current_old_or_another() {
 /// The document file is parsed at the container's ceiling whatever the caller's default depth says, and a caller's own higher depth stays; no other limit moves.
 #[test]
 fn the_document_file_is_parsed_at_the_depth_the_codec_needs() {
-    let ceiling = diacraft_container::limits::XML_DEPTH_CEILING;
+    let ceiling = rdrawcraft_container::limits::XML_DEPTH_CEILING;
     let default = crate::Limits::default();
     assert!(default.container.xml.max_depth < ceiling, "the container's default depth is below what the codec's masters need");
     let at = parse_limits(&default);
@@ -42,7 +42,7 @@ fn element(name: &str, attrs: &[(&str, &str)]) -> Node {
     Node::El(El { name: name.to_owned(), attrs: attrs.iter().map(|(k, v)| ((*k).to_owned(), (*v).to_owned())).collect(), children: Vec::new() })
 }
 
-/// A master that does not declare DiaCraft's namespace is told so, with the attribute that declares it under the prefix it is written with (or the default one): not a master
+/// A master that does not declare RDrawCraft's namespace is told so, with the attribute that declares it under the prefix it is written with (or the default one): not a master
 /// that declares it under its own prefix, whatever it is bound to. **The declaration is put on the master being read and on no other** (the reader's `read_master`): a file of
 /// many masters is not walked once to give each one before any is charged.
 #[test]
@@ -101,7 +101,7 @@ fn nested(levels: usize) -> El {
 /// counted with the root as the first level.
 #[test]
 fn a_file_as_deep_as_the_reader_parses_is_written_and_one_level_more_is_refused() {
-    let ceiling = diacraft_container::limits::XML_DEPTH_CEILING;
+    let ceiling = rdrawcraft_container::limits::XML_DEPTH_CEILING;
     let limits = crate::Limits::default();
     assert_eq!(measure(&nested(1)).2, 1);
     assert_eq!(measure(&nested(7)).2, 7);

@@ -1,12 +1,12 @@
-//! The rule of empty containers in the content check (`docs/diacraft-format.md` 4.7, and the rows O9, O9d and O9e of 8.5): an empty
+//! The rule of empty containers in the content check (`docs/rdrawcraft-format.md` 4.7, and the rows O9, O9d and O9e of 8.5): an empty
 //! `office:meta`, `office:scripts`, `office:font-face-decls`, `office:styles`, `office:automatic-styles` or `office:master-styles` is the same as an absent
 //! one, and nothing else is, in a flat file, in a package and in a package against a flat file. Every file is built in code from the standard (`drawing.rs`).
 //!
 //! A container is *empty* when it has no attribute, no child element, no processing instruction and no text but white space. The controls are the
 //! containers that hold one thing each, and the elements that are not on the list, which must still differ from an absent one.
 
-use diacraft_container::canon::Found;
-use diacraft_odg::{CANON_RULES, Limits, Work, compare_content, compare_content_counted};
+use rdrawcraft_container::canon::Found;
+use rdrawcraft_odg::{CANON_RULES, Limits, Work, compare_content, compare_content_counted};
 
 use crate::build::{DRAWING, package};
 use crate::drawing::NS;
@@ -81,7 +81,7 @@ fn drawing(form: Form, home: Home, element: &str) -> Vec<u8> {
 
 /// The comparison, in both directions, and nothing else said about it: the count of both is the answer, or the test says which direction differs.
 #[track_caller]
-fn counts(what: &str, a: &[u8], b: &[u8]) -> (u64, u64, Vec<diacraft_container::canon::Difference>) {
+fn counts(what: &str, a: &[u8], b: &[u8]) -> (u64, u64, Vec<rdrawcraft_container::canon::Difference>) {
     let ab = compare_content(a, b, &Limits::default()).unwrap_or_else(|e| panic!("{what}: {e}"));
     let ba = compare_content(b, a, &Limits::default()).unwrap_or_else(|e| panic!("{what}: {e}"));
     (ab.count, ba.count, ab.shown)

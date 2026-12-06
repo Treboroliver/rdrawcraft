@@ -1,6 +1,6 @@
 //! Reading a cell: its saved value, its formula, and what the two make.
 //!
-//! **A cell is worked out on the inheritor.** [`diacraft_doc::Resolver::resolve`] finds the cell that holds the formula (a local one, or
+//! **A cell is worked out on the inheritor.** [`rdrawcraft_doc::Resolver::resolve`] finds the cell that holds the formula (a local one, or
 //! the master's, or a style's) and the sheet to run it on, and this module runs it there. The saved value
 //! is the nearest `V` on the way; a failing cell reads at its last good value, which is that `V`.
 //!
@@ -11,15 +11,15 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, FormulaSlot, Lookup, Resolved, SheetRef, Source};
-use diacraft_units::Unit;
+use rdrawcraft_doc::{Cell, CellAddr, FormulaSlot, Lookup, Resolved, SheetRef, Source};
+use rdrawcraft_units::Unit;
 
 use crate::eval::{CellAddress, Env, EvalCtx, Evaluator, OperandMode};
 use crate::rules::{CELL_HOP_DEPTH, KEY_BYTES, LOOP_ERROR, MEMO_ENTRY_BYTES};
 use crate::store::decode;
 use crate::value::{CellError, Point, Rgb, Value};
-use diacraft_doc::ValueKind;
-use diacraft_units::Quantity;
+use rdrawcraft_doc::ValueKind;
+use rdrawcraft_units::Quantity;
 
 /// A cell as a map key.
 pub(crate) type CellKey = (SheetRef, CellAddr);
@@ -75,7 +75,7 @@ pub struct CellEval {
     /// Whether the evaluation, or a cell it read, took the no-shadow branch of a theme.
     pub no_shadow: bool,
     /// The `V` the file holds, as the document keeps it (text, shared), and its `U`: what a commit keeps when a result agrees.
-    pub saved_value: Option<diacraft_doc::Value>,
+    pub saved_value: Option<rdrawcraft_doc::Value>,
     pub saved_unit: Option<Arc<str>>,
     /// Whether the formula that ran is the default one a cell's page prints, because nothing holds a formula for the cell.
     pub default_formula: bool,
@@ -143,7 +143,7 @@ pub(crate) fn is_action_cell(addr: &CellAddr) -> bool {
 }
 
 impl Evaluator<'_, '_> {
-    /// The saved value and error of what [`diacraft_doc::Resolver::resolve`] found. Decoding a `V` costs its length, charged first.
+    /// The saved value and error of what [`rdrawcraft_doc::Resolver::resolve`] found. Decoding a `V` costs its length, charged first.
     fn stored_parts(&mut self, res: &Resolved<'_>) -> (Option<Value>, Option<CellError>) {
         let vcell = res.value.cell;
         let fcell = res.formula.cell;
@@ -302,7 +302,7 @@ impl Evaluator<'_, '_> {
             Some(FormulaSlot::Local(f)) => Some(Arc::clone(f)),
             Some(_) => None,
             // Nothing found: a few cells read the formula their page prints (`Resolved::default`).
-            None => res.default.formula.map(|text| Arc::new(diacraft_formula::parse(text))),
+            None => res.default.formula.map(|text| Arc::new(rdrawcraft_formula::parse(text))),
         };
         let Some(formula) = formula else {
             let kind = match res.formula.cell.map(|c| &c.formula) {
@@ -400,9 +400,9 @@ impl Evaluator<'_, '_> {
         if q.unit != Unit::Unitless || q.dim() != 0 {
             return Value::Number(q);
         }
-        let held = res.value.cell.or(res.formula.cell).and_then(|c| c.unit.as_deref()).and_then(diacraft_units::parse_unit);
+        let held = res.value.cell.or(res.formula.cell).and_then(|c| c.unit.as_deref()).and_then(rdrawcraft_units::parse_unit);
         match held.or_else(|| default_unit(res.default.kind)) {
-            Some(unit) if unit.measure() != diacraft_units::Measure::None => Value::Number(Quantity::new(q.stored, unit)),
+            Some(unit) if unit.measure() != rdrawcraft_units::Measure::None => Value::Number(Quantity::new(q.stored, unit)),
             _ => Value::Number(q),
         }
     }

@@ -5,9 +5,9 @@
 #[cfg(target_os = "linux")]
 use std::process::Command;
 
-use diacraft_doc::{Cell, CellName, Cells};
-use diacraft_sheetxml::model::cost::{ATTR_BYTES, MODEL_CELLS_INNER_BYTES, MODEL_CELLS_LEAF_BYTES, cells_bytes, element_bytes};
-use diacraft_sheetxml::model::{Budget, MemBlobs, URN, decode_page};
+use rdrawcraft_doc::{Cell, CellName, Cells};
+use rdrawcraft_sheetxml::model::cost::{ATTR_BYTES, MODEL_CELLS_INNER_BYTES, MODEL_CELLS_LEAF_BYTES, cells_bytes, element_bytes};
+use rdrawcraft_sheetxml::model::{Budget, MemBlobs, URN, decode_page};
 
 use super::model_util::native_limits;
 
@@ -51,7 +51,7 @@ fn charged(inner: &str) -> u64 {
     let xml = format!(
         "<diacraft:page xmlns:diacraft=\"{URN}\"><diacraft:shape id=\"1\"><diacraft:sheet>{inner}</diacraft:sheet></diacraft:shape></diacraft:page>"
     );
-    let el = diacraft_container::xml::parse_with(xml.as_bytes(), &native_limits()).unwrap();
+    let el = rdrawcraft_container::xml::parse_with(xml.as_bytes(), &native_limits()).unwrap();
     // Each unit by its own price: what an entry in the table of shared units costs is its own test's.
     let mut budget = Budget::new(HUGE, HUGE, HUGE).without_sharing();
     decode_page(&el, &MemBlobs::new(), &mut budget, &mut Vec::new()).unwrap();
@@ -74,7 +74,7 @@ fn each_cell_of_a_place_is_charged_its_own_price_and_the_nodes_it_adds_to_the_ma
         for k in 0..=30 {
             let (before, after) = (charged(&place(&cells(k))), charged(&place(&cells(k + 1))));
             // The cell's own price, its attribute, the three bytes of its name (text, at nine eighths: text is charged at nine eighths of its length, rounded up), and the nodes of the map.
-            let expected = element_bytes("Cell") + ATTR_BYTES + diacraft_sheetxml::model::cost::text_bytes(3) + cells_bytes(k + 1) - cells_bytes(k);
+            let expected = element_bytes("Cell") + ATTR_BYTES + rdrawcraft_sheetxml::model::cost::text_bytes(3) + cells_bytes(k + 1) - cells_bytes(k);
             assert_eq!(after - before, expected, "the {}th cell of {name}", k + 1);
         }
     }
@@ -134,7 +134,7 @@ fn a_map_of_cells_built_the_way_the_decoder_builds_it_costs_no_more_than_it_is_c
 /// What a page of one shape with `inner` in it is charged.
 fn charged_shape(inner: &str) -> u64 {
     let xml = format!("<diacraft:page xmlns:diacraft=\"{URN}\"><diacraft:shape id=\"1\">{inner}</diacraft:shape></diacraft:page>");
-    let el = diacraft_container::xml::parse_with(xml.as_bytes(), &native_limits()).unwrap();
+    let el = rdrawcraft_container::xml::parse_with(xml.as_bytes(), &native_limits()).unwrap();
     let mut budget = Budget::new(HUGE, HUGE, HUGE).without_sharing();
     decode_page(&el, &MemBlobs::new(), &mut budget, &mut Vec::new()).unwrap();
     HUGE - budget.bytes
@@ -153,8 +153,8 @@ fn each_push_is_charged_the_growth_of_its_list(unit: impl Fn(usize) -> String, g
 
 #[test]
 fn each_kept_node_of_an_element_is_charged_the_room_it_makes_in_the_list_of_kept_nodes() {
-    use diacraft_sheetxml::model::cost::PLACED_BYTES;
-    use diacraft_sheetxml::model::cost::push_bytes;
+    use rdrawcraft_sheetxml::model::cost::PLACED_BYTES;
+    use rdrawcraft_sheetxml::model::cost::push_bytes;
     each_push_is_charged_the_growth_of_its_list(
         |i| format!("<diacraft:kept><diacraft:txt>{i:02}</diacraft:txt></diacraft:kept>"),
         |k| push_bytes(k, PLACED_BYTES),
@@ -164,8 +164,8 @@ fn each_kept_node_of_an_element_is_charged_the_room_it_makes_in_the_list_of_kept
 
 #[test]
 fn each_kept_attribute_of_an_element_is_charged_the_room_it_makes_in_the_list_of_attributes() {
-    use diacraft_sheetxml::model::cost::ATTR_PAIR_BYTES;
-    use diacraft_sheetxml::model::cost::push_bytes;
+    use rdrawcraft_sheetxml::model::cost::ATTR_PAIR_BYTES;
+    use rdrawcraft_sheetxml::model::cost::push_bytes;
     each_push_is_charged_the_growth_of_its_list(
         |i| format!("<diacraft:attr name=\"a{i:02}\" value=\"v\"/>"),
         |k| push_bytes(k, ATTR_PAIR_BYTES),
@@ -175,12 +175,12 @@ fn each_kept_attribute_of_an_element_is_charged_the_room_it_makes_in_the_list_of
 
 #[test]
 fn each_unknown_attribute_of_an_element_is_charged_the_room_it_makes_in_the_list_of_attributes() {
-    use diacraft_sheetxml::model::cost::ATTR_PAIR_BYTES;
-    use diacraft_sheetxml::model::cost::push_bytes;
+    use rdrawcraft_sheetxml::model::cost::ATTR_PAIR_BYTES;
+    use rdrawcraft_sheetxml::model::cost::push_bytes;
     let shape = |k: usize| {
         let attrs: String = (0..k).map(|i| format!(" fa{i:02}=\"v\"")).collect();
         let xml = format!("<diacraft:page xmlns:diacraft=\"{URN}\"><diacraft:shape id=\"1\"{attrs}/></diacraft:page>");
-        let el = diacraft_container::xml::parse_with(xml.as_bytes(), &native_limits()).unwrap();
+        let el = rdrawcraft_container::xml::parse_with(xml.as_bytes(), &native_limits()).unwrap();
         let mut budget = Budget::new(HUGE, HUGE, HUGE);
         decode_page(&el, &MemBlobs::new(), &mut budget, &mut Vec::new()).unwrap();
         HUGE - budget.bytes
@@ -193,8 +193,8 @@ fn each_unknown_attribute_of_an_element_is_charged_the_room_it_makes_in_the_list
 
 #[test]
 fn a_kept_element_is_charged_the_room_for_its_children_by_the_children_it_has() {
-    use diacraft_sheetxml::model::cost::RAW_NODE_BYTES;
-    use diacraft_sheetxml::model::cost::vec_bytes;
+    use rdrawcraft_sheetxml::model::cost::RAW_NODE_BYTES;
+    use rdrawcraft_sheetxml::model::cost::vec_bytes;
     let tree = |k: usize| {
         let children: String = (0..k).map(|i| format!("<diacraft:el name=\"c{i:02}\"/>")).collect();
         charged_shape(&format!("<diacraft:kept><diacraft:el name=\"p\">{children}</diacraft:el></diacraft:kept>"))
@@ -207,8 +207,8 @@ fn a_kept_element_is_charged_the_room_for_its_children_by_the_children_it_has() 
 
 #[test]
 fn an_unknown_element_is_charged_the_room_for_its_children_by_the_children_it_has() {
-    use diacraft_sheetxml::model::cost::RAW_NODE_BYTES;
-    use diacraft_sheetxml::model::cost::vec_bytes;
+    use rdrawcraft_sheetxml::model::cost::RAW_NODE_BYTES;
+    use rdrawcraft_sheetxml::model::cost::vec_bytes;
     let tree = |k: usize| {
         let children: String = (0..k).map(|i| format!("<c{i:02}/>")).collect();
         charged_shape(&format!("<zz>{children}</zz>"))
@@ -224,11 +224,11 @@ fn an_unknown_element_is_charged_the_room_for_its_children_by_the_children_it_ha
 /// The decode of `inner` in a shape, with `bytes` of model to spend: whether it was refused for them.
 fn refused_with(inner: &str, attrs: &str, bytes: u64) -> bool {
     let xml = format!("<diacraft:page xmlns:diacraft=\"{URN}\"><diacraft:shape id=\"1\"{attrs}>{inner}</diacraft:shape></diacraft:page>");
-    let el = diacraft_container::xml::parse_with(xml.as_bytes(), &native_limits()).unwrap();
+    let el = rdrawcraft_container::xml::parse_with(xml.as_bytes(), &native_limits()).unwrap();
     let out = decode_page(&el, &MemBlobs::new(), &mut Budget::new(HUGE, bytes, HUGE), &mut Vec::new());
     match out {
         Ok(_) => false,
-        Err(diacraft_sheetxml::model::CodecError::Limit { what: "bytes of the model in memory", .. }) => true,
+        Err(rdrawcraft_sheetxml::model::CodecError::Limit { what: "bytes of the model in memory", .. }) => true,
         Err(other) => panic!("a refusal that is not the model's bytes: {other}"),
     }
 }
@@ -238,7 +238,7 @@ fn refused_with(inner: &str, attrs: &str, bytes: u64) -> bool {
 fn is_refused_with_any_fewer_bytes_than_it_costs(inner: &str, attrs: &str, window: u64) {
     let needed = {
         let xml = format!("<diacraft:page xmlns:diacraft=\"{URN}\"><diacraft:shape id=\"1\"{attrs}>{inner}</diacraft:shape></diacraft:page>");
-        let el = diacraft_container::xml::parse_with(xml.as_bytes(), &native_limits()).unwrap();
+        let el = rdrawcraft_container::xml::parse_with(xml.as_bytes(), &native_limits()).unwrap();
         let mut budget = Budget::new(HUGE, HUGE, HUGE);
         decode_page(&el, &MemBlobs::new(), &mut budget, &mut Vec::new()).unwrap();
         HUGE - budget.bytes
@@ -275,8 +275,8 @@ fn a_kept_node_an_attribute_and_a_tree_that_the_budget_cannot_pay_for_are_refuse
 
 #[test]
 fn a_kept_element_inside_a_kept_element_is_charged_the_room_for_its_own_children_too() {
-    use diacraft_sheetxml::model::cost::RAW_NODE_BYTES;
-    use diacraft_sheetxml::model::cost::vec_bytes;
+    use rdrawcraft_sheetxml::model::cost::RAW_NODE_BYTES;
+    use rdrawcraft_sheetxml::model::cost::vec_bytes;
     // The middle element is opened by the loop and not by the call: its children are what this counts.
     let tree = |k: usize| {
         let children: String = (0..k).map(|i| format!("<diacraft:el name=\"g{i:02}\"/>")).collect();

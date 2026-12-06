@@ -64,7 +64,7 @@ pub(crate) fn apply_page(ed: &mut Editor<'_, '_>, scan: &ScanPage, diff: &PageDi
     ed.height = diff.height;
     ed.unit = diff.unit;
     let gone = closure(scan, &diff.deleted)?;
-    // **First**, before any shape is written (a segment whose end was glued anew has a geometry the outline may not be written from, and that is the lesser cause): an end of a segment the file holds as a polyline or a path cannot be glued anew: the element has no glue to write (its glue is DiaCraft's data, which an edit takes the end out of).
+    // **First**, before any shape is written (a segment whose end was glued anew has a geometry the outline may not be written from, and that is the lesser cause): an end of a segment the file holds as a polyline or a path cannot be glued anew: the element has no glue to write (its glue is RDrawCraft's data, which an edit takes the end out of).
     for edit in diff.glue.iter().filter(|e| e.to.is_some()) {
         if matches!(element(scan, edit.ord)?.kind, Kind::Polyline | Kind::Path) {
             return Err(WriteError::Unsupported(WORDS_POLY_GLUE));
@@ -77,7 +77,7 @@ pub(crate) fn apply_page(ed: &mut Editor<'_, '_>, scan: &ScanPage, diff: &PageDi
     for edit in diff.glue.iter().filter(|e| e.to.is_none()) {
         let (ord, start) = (edit.ord, edit.start);
         let shape = element(scan, ord)?;
-        // A segment the file holds as a polyline has no glue in its element: DiaCraft's data carries it, and the edit of that took the end out (`Tier2Edit::unglued`). An end that no edit of
+        // A segment the file holds as a polyline has no glue in its element: RDrawCraft's data carries it, and the edit of that took the end out (`Tier2Edit::unglued`). An end that no edit of
         // the shape's data took out would leave the glue in the file, and is refused in words.
         if matches!(shape.kind, Kind::Polyline | Kind::Path) {
             let taken = diff.shapes.iter().any(|c| c.ord == ord && c.tier2.as_ref().is_some_and(|t| t.unglued[usize::from(!start)]));
@@ -519,7 +519,7 @@ fn apply_shape(ed: &mut Editor<'_, '_>, scan: &ScanPage, diff: &PageDiff, change
     if gone.get(change.ord as usize).copied().unwrap_or(false) {
         return Err(WriteError::Mismatch("a shape of the model is inside an element the model deleted"));
     }
-    // **A segment the file holds as a polyline or a path** (a one-dimensional shape of a geometry of its own is written as the outline it draws, and its frame rides in DiaCraft's
+    // **A segment the file holds as a polyline or a path** (a one-dimensional shape of a geometry of its own is written as the outline it draws, and its frame rides in RDrawCraft's
     // data over the box of the outline) is a segment of the model and a 2-D element of the file.
     let poly1d = change.one_d && matches!(shape.kind, Kind::Polyline | Kind::Path);
     let kind_agrees = if poly1d {
@@ -564,7 +564,7 @@ fn apply_shape(ed: &mut Editor<'_, '_>, scan: &ScanPage, diff: &PageDiff, change
     }
     // A custom shape that holds text after a retext has `draw:auto-grow-height="false"` in its style (the retext row).
     let grow = shape.kind == Kind::Custom && change.text.as_ref().is_some_and(super::text::TextEdit::holds_text);
-    // The style, the frame's `draw:auto-grow-height`, and what DiaCraft's extension carries of the shape (a group's own style carries none).
+    // The style, the frame's `draw:auto-grow-height`, and what RDrawCraft's extension carries of the shape (a group's own style carries none).
     let tier2 = change.tier2.as_ref().filter(|_| !change.group);
     let segment_edit = tier2.zip(written_outline).map(|(t, fp)| segment_edit(t, fp));
     // A segment whose outline was not written (its ends did not move: an end lost its glue and kept its place) still carries its end cells.
@@ -683,7 +683,7 @@ fn whole_frame(t: &super::own::Tier2Edit) -> super::own::Tier2Edit {
     let mut out = t.clone();
     for name in std::mem::take(&mut out.rebuilt) {
         if let Some(cell) = t.model.sheet.cells.get(name) {
-            out.delta.cells.insert(diacraft_doc::CellName::new(name), cell.clone());
+            out.delta.cells.insert(rdrawcraft_doc::CellName::new(name), cell.clone());
         }
     }
     out
@@ -697,7 +697,7 @@ fn segment_edit(t: &super::own::Tier2Edit, whole: crate::ext::fingerprint::Fp) -
     let sheet = &t.model.sheet;
     for name in super::own::POSE_CELLS {
         if let Some(cell) = sheet.cells.get(name) {
-            out.delta.cells.insert(diacraft_doc::CellName::new(name), cell.clone());
+            out.delta.cells.insert(rdrawcraft_doc::CellName::new(name), cell.clone());
         }
     }
     for section in sheet.sections.iter().filter(|s| s.name.as_str() == "Geometry") {

@@ -25,7 +25,7 @@ use std::cell::Cell as Counter;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cells, Connects, Document, FormulaSlot, Passthrough, RawAttrs, RawNode, Section, Shape, ShapeList, SharedVec, Sheet, Text, TextPart,
 };
 
@@ -292,7 +292,7 @@ impl Weigh {
             self.add_chars(len(name.as_str()));
             let same = old.and_then(|o| o.get(name));
             if let Some(v) = &cell.value {
-                self.string(v.shared_text(), same.and_then(|o| o.value.as_ref()).map(diacraft_doc::Value::shared_text));
+                self.string(v.shared_text(), same.and_then(|o| o.value.as_ref()).map(rdrawcraft_doc::Value::shared_text));
             }
             if let Some(unit) = &cell.unit {
                 self.string(unit, same.and_then(|o| o.unit.as_ref()));

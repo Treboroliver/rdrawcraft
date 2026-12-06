@@ -318,7 +318,7 @@ fn the_count_of_entries_gone_over_counts_the_places_a_look_passes() {
 
 /// The two plans timed beside a plain pass over the same lists, by hand: the file's paragraphs distinct and in order, the model's reversed (so that the map of the file's
 /// paragraphs is made whole and almost no paragraph is kept) and one more; a shuffle; and one text repeated. At 100,000, 1,000,000 and 2,000,000 (the most a shape may hold).
-/// `cargo nextest run -p diacraft-odg --run-ignored only -E 'test(plans_timed)' --no-capture`.
+/// `cargo nextest run -p rdrawcraft-odg --run-ignored only -E 'test(plans_timed)' --no-capture`.
 #[test]
 #[ignore = "timing, by hand: 100,000 to 2,000,000 paragraphs, the plan with the map and the flat one beside a plain pass"]
 fn plans_timed_beside_a_plain_pass() {

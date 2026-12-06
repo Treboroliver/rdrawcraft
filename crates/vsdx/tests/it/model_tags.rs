@@ -5,10 +5,10 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{RawNode, TextPart};
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
-use diacraft_vsdx::{WriteOptions, write_with};
+use rdrawcraft_doc::{RawNode, TextPart};
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_vsdx::{WriteOptions, write_with};
 
 use crate::read_ok;
 
@@ -29,7 +29,7 @@ fn held_odf_and_native_markup_is_not_written_into_a_vsdx_text() {
     let doc = DocBuilder::new().page(1, PageBuilder::new().shape(ShapeBuilder::new(1).text_parts(parts))).build();
     let written = write_with(&doc, None, &WriteOptions { now: Some(1_700_000_000), ..WriteOptions::default() }).unwrap();
 
-    // No part that says what the drawing is holds either marker, and the VSDX one is there: the markup of the other format is not written into a text. It rides in DiaCraft's own parts
+    // No part that says what the drawing is holds either marker, and the VSDX one is there: the markup of the other format is not written into a text. It rides in RDrawCraft's own parts
     // Which a program that does not know them ignores.
     let package = Package::read(&written.bytes, &Limits::default()).unwrap();
     let holds = |part: &str, marker: &str| package.part(part).is_some_and(|bytes| bytes.windows(marker.len()).any(|w| w == marker.as_bytes()));
@@ -41,7 +41,7 @@ fn held_odf_and_native_markup_is_not_written_into_a_vsdx_text() {
     assert!(!in_the_drawing("zz-native-marker"), "a newer build's markup is not written into a VSDX file's text");
     assert!(
         holds("/visio/solutions/solution1.xml", "zz-odf-marker") && holds("/visio/solutions/solution1.xml", "zz-native-marker"),
-        "they ride in DiaCraft's solution part"
+        "they ride in RDrawCraft's solution part"
     );
 
     // Read back, the text is what the file says (the characters, the marker and VSDX's own node, in order) with the two that rode put back where they stood.

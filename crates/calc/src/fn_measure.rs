@@ -1,5 +1,5 @@
 //! `TEXTWIDTH` and `TEXTHEIGHT`: the size of a shape's text laid out
-//! by `diacraft_text` in the faces `diacraft_fonts` finds for the names its runs carry.
+//! by `rdrawcraft_text` in the faces `rdrawcraft_fonts` finds for the names its runs carry.
 //!
 //! **What is measured.** The shape's runs, with the character and paragraph formats the evaluator reads from their cells, are laid out in a
 //! block as wide as `maximumWidth` (or with no limit when it is left out), and the answer is the layout's, in drawing units:
@@ -21,7 +21,7 @@
 //! **`maximumWidth` (project rule).** It is a block width, as `TxtWidth` is: the margins are inside it, so
 //! `TEXTHEIGHT(TheText, TxtWidth)` wraps the text as the block draws it. Left out, the text is not wrapped.
 //!
-//! **A face the machine lacks.** The layout uses the stand-in `diacraft_fonts` picks. Where that is the open twin of the name
+//! **A face the machine lacks.** The layout uses the stand-in `rdrawcraft_fonts` picks. Where that is the open twin of the name
 //! (Carlito for Calibri, the Liberation faces for Arial, Times New Roman and Courier New) the widths are those the spec's counts were made with;
 //! where it is any other face the widths differ, by 6 to 11 percent for the bundled one. Such a measure is still given, because a text box
 //! that grows with its text needs a number, and the cell that made it (and any cell that reads that one) carries [`crate::CellEval::stand_in`],
@@ -30,7 +30,7 @@
 //! only when the text wrapped (the lines a text takes in a wider face are at least the lines it takes in the original's).
 //!
 //! **What is not measured.** A text with a field and no text of its own (the master's, shown with the instance's field values) and a text
-//! the layout would cut (past `diacraft_text::limits`) and a cell the evaluator cannot read are `Unsupported`, so the saved value stands.
+//! the layout would cut (past `rdrawcraft_text::limits`) and a cell the evaluator cannot read are `Unsupported`, so the saved value stands.
 //!
 //! **Vertical text** (`TextDirection` 1). It is measured as it runs across, in the shape's own axes: `TEXTWIDTH` is the
 //! widest line and the left and right margins, `TEXTHEIGHT` the stack of lines and the top and bottom margins, as for `TextDirection` 0, though the block draws
@@ -38,7 +38,7 @@
 //! width down was one line wide and nothing tall, where a measure of the turned layout gave the other way round.
 //!
 //! **The language of a run** is the one it is drawn in, so that a text box sized by its measure is as wide as the text it shows (`Case` turns `i` into the capital of
-//! the run's language, and a face has forms of its own for a language). The cell is found and read by `diacraft_doc::lang::saved_value` and what the layout is handed is
+//! the run's language, and a face has forms of its own for a language). The cell is found and read by `rdrawcraft_doc::lang::saved_value` and what the layout is handed is
 //! `lang::shaping_tag`, the two functions the renderer takes the language of a run from (design 5.1 of the language-proofing design): a run with no `LangID` anywhere is in
 //! the drawing's language (`lang::document_language`), an empty value, `x-none`, `zxx`, `none` and 0 are no language, and a number or a text that is no tag is the
 //! drawing's. The saved text of the cell is read and no formula is worked out, as the renderer reads it.
@@ -50,11 +50,11 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, OnceLock};
 
-use diacraft_doc::lang::{self, Tag};
-use diacraft_doc::{CellAddr, CellName, Owner, RowKey, SectionKey, ShapeRef, SheetRef, Text, TextPart};
-use diacraft_fonts::{FontDb, FontStyle, MatchKind, standin};
-use diacraft_text::{BlockFormat, CharFormat, Laid, Note, ParaFormat, Run, TabStop, lay_out, limits};
-use diacraft_units::{Quantity, Unit};
+use rdrawcraft_doc::lang::{self, Tag};
+use rdrawcraft_doc::{CellAddr, CellName, Owner, RowKey, SectionKey, ShapeRef, SheetRef, Text, TextPart};
+use rdrawcraft_fonts::{FontDb, FontStyle, MatchKind, standin};
+use rdrawcraft_text::{BlockFormat, CharFormat, Laid, Note, ParaFormat, Run, TabStop, lay_out, limits};
+use rdrawcraft_units::{Quantity, Unit};
 
 use crate::eval::Evaluator;
 use crate::rules::{BAD_ARGUMENT_ERROR, LOOP_ERROR, MAX_TEXT_BYTES, TEXT_MEASURE_TERM};
@@ -133,14 +133,14 @@ impl Measure {
     }
 }
 
-/// The most distinct `Character`, `Paragraph` and `Tabs` rows one text reads: `diacraft_text` reads 262,144 runs, and a row of formats is
+/// The most distinct `Character`, `Paragraph` and `Tabs` rows one text reads: `rdrawcraft_text` reads 262,144 runs, and a row of formats is
 /// about thirty cells, so a text naming more rows than a section holds (65,536) is not read.
 const MAX_FORMAT_ROWS: usize = 65_536;
 
 /// The most tab stops read from a `Tabs` row.
 const MAX_TAB_STOPS: usize = 64;
 
-/// The most bytes of a face name or a bullet string a format keeps (`diacraft_fonts::standin::key` reads no more of a name than a
+/// The most bytes of a face name or a bullet string a format keeps (`rdrawcraft_fonts::standin::key` reads no more of a name than a
 /// real one holds, and a bullet is a glyph or two): a cell may hold a megabyte, and a text names up to [`MAX_FORMAT_ROWS`] rows.
 const MAX_NAME_BYTES: usize = 256;
 
@@ -564,7 +564,7 @@ impl Evaluator<'_, '_> {
     /// The width of one space in the face and at the size a run is set, in paper inches: its advance over the face's units to the
     /// em, at the run's size, wider by `FontScale`, with the letter spacing a letter takes.
     fn space_width(&self, db: &FontDb, format: &CharFormat) -> f64 {
-        let style = FontStyle { bold: format.style & diacraft_text::style::BOLD != 0, italic: format.style & diacraft_text::style::ITALIC != 0 };
+        let style = FontStyle { bold: format.style & rdrawcraft_text::style::BOLD != 0, italic: format.style & rdrawcraft_text::style::ITALIC != 0 };
         let face = db.pick(&format.font, style);
         let upem = face.units_per_em();
         if face.is_null() || upem.is_nan() || upem <= 0.0 {
@@ -600,7 +600,7 @@ fn format_is_approximate(db: &FontDb, format: &CharFormat) -> bool {
     if key.is_empty() || key == "0" {
         return true;
     }
-    let style = FontStyle { bold: format.style & diacraft_text::style::BOLD != 0, italic: format.style & diacraft_text::style::ITALIC != 0 };
+    let style = FontStyle { bold: format.style & rdrawcraft_text::style::BOLD != 0, italic: format.style & rdrawcraft_text::style::ITALIC != 0 };
     let found = db.resolve(&format.font, style);
     if found.synthetic_bold || found.synthetic_italic {
         return true;

@@ -20,11 +20,11 @@
 
 use std::sync::Arc;
 
-use diacraft_engine::draw::MAX_COORD;
+use rdrawcraft_engine::draw::MAX_COORD;
 use egui::{Sense, Ui, pos2, vec2};
 use serde_json::{Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::canvas::page_drawing::PageSettings;
 use crate::edit::inch;
 use crate::edit::scene::Kind;
@@ -180,7 +180,7 @@ fn agree(values: impl Iterator<Item = f64>) -> Agree<f64> {
     if all.all(|v| (v - first).abs() <= SAME) { Agree::One(first) } else { Agree::Mixed }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The shapes `wanted` of `page`: what each can do, what `shape.placement` says of them, and the page's settings. `None` when the engine does not answer
     /// for them (a shape that has gone).
     fn selected_for(&mut self, page: u32, wanted: &[u32]) -> Option<Selected> {
@@ -244,7 +244,7 @@ impl DiacraftApp {
             _ => None,
         };
         match name {
-            Some(name) => format!("Size & Position - {}", diacraft_engine::shown(&name, 40)),
+            Some(name) => format!("Size & Position - {}", rdrawcraft_engine::shown(&name, 40)),
             None => "Size & Position".to_owned(),
         }
     }

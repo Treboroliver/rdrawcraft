@@ -9,9 +9,9 @@ use std::path::Path;
 use std::sync::Arc;
 use std::time::Duration;
 
-use diacraft_engine::prefs::{Location, OpenOptions};
-use diacraft_ui_egui::prefs_host::{LocaleSource, MemoryHost, Profile, WindowPrefs};
-use diacraft_ui_egui::work;
+use rdrawcraft_engine::prefs::{Location, OpenOptions};
+use rdrawcraft_ui_egui::prefs_host::{LocaleSource, MemoryHost, Profile, WindowPrefs};
+use rdrawcraft_ui_egui::work;
 use eframe::App;
 use egui::{Event, Key, Modifiers, PointerButton, Pos2};
 use egui_kittest::kittest::{NodeT, Queryable};
@@ -341,7 +341,7 @@ fn the_ribbon_menu_rows_act_on_every_edge() {
 fn the_connection_point_control_holds_the_two_rows_in_the_tools_group() {
     let (w, _id) = one_rectangle(WIDE);
     assert!(w.state().element("ribbon.Home.ConnectionPointTool").is_some() && w.state().element("ribbon.Home.ConnectorTool").is_some());
-    let tool = diacraft_ui_egui::ribbon::spec::tab_by_label("Home").unwrap().groups.iter().find(|g| g.label == "Tools").unwrap().top_level();
+    let tool = rdrawcraft_ui_egui::ribbon::spec::tab_by_label("Home").unwrap().groups.iter().find(|g| g.label == "Tools").unwrap().top_level();
     let control = tool.iter().find(|c| c.id == "ConnectionPointTool").unwrap();
     let ids: Vec<&str> = control.items.iter().map(|c| c.id).collect();
     assert_eq!(ids, ["ConnectionPointsDouble", "ConnectionPointsHalve"]);

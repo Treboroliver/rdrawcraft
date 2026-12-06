@@ -12,9 +12,9 @@
 //! * The same for the UML package (a tab on a body, one shape of two paths).
 //! * A control: a rectangle under the same theme is still rounded (the comparison sees rounding where there is some).
 
-use diacraft_doc::{CellAddr, Document, Owner, Resolver, SheetRef};
-use diacraft_engine::Session;
-use diacraft_render::{Renderer, View};
+use rdrawcraft_doc::{CellAddr, Document, Owner, Resolver, SheetRef};
+use rdrawcraft_engine::Session;
+use rdrawcraft_render::{Renderer, View};
 use serde_json::json;
 
 use crate::edit::doc;
@@ -88,7 +88,7 @@ fn picture(s: &Session) -> (u32, u32, Vec<u8>) {
     let d = doc(s);
     let view = View::fit_page(d, 1, 100.0).unwrap();
     let mut renderer = Renderer::new();
-    renderer.set_paper(Some(diacraft_color::Rgba::WHITE));
+    renderer.set_paper(Some(rdrawcraft_color::Rgba::WHITE));
     let frame = renderer.render(d, 1, &view);
     // A face the machine lacks is drawn in another (a stand-in), the same in both pictures of a pair: it is not what is compared.
     assert!(frame.skipped.iter().all(|s| format!("{:?}", s.kind) == "FaceStandIn"), "everything was drawn: {:?}", frame.skipped);

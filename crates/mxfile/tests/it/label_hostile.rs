@@ -1,12 +1,12 @@
 //! Hostile labels, counted: each cap of the reader of labels gets an input built in code that sits at it and one past it, and the work the read did is counted in
-//! steps ([`ReadWork::label_steps`](diacraft_mxfile::ReadWork)), because a fuzzer finds crashes and misses hangs. Nothing here asserts a time: the
-//! `#[ignore]`d twins at the end run the same inputs beside a yardstick, by hand, on a quiet machine (`cargo test -p diacraft-mxfile -- --ignored`).
+//! steps ([`ReadWork::label_steps`](rdrawcraft_mxfile::ReadWork)), because a fuzzer finds crashes and misses hangs. Nothing here asserts a time: the
+//! `#[ignore]`d twins at the end run the same inputs beside a yardstick, by hand, on a quiet machine (`cargo test -p rdrawcraft-mxfile -- --ignored`).
 
 use std::time::{Duration, Instant};
 
-use diacraft_mxfile::html::{LINE_BREAK, Options, read_html, read_plain, warn};
-use diacraft_mxfile::limits::{MAX_CASES, MAX_LABEL_BYTES};
-use diacraft_mxfile::{Limits, Reading};
+use rdrawcraft_mxfile::html::{LINE_BREAK, Options, read_html, read_plain, warn};
+use rdrawcraft_mxfile::limits::{MAX_CASES, MAX_LABEL_BYTES};
+use rdrawcraft_mxfile::{Limits, Reading};
 
 use crate::label_table::{BUILT, Got, cases, count, html, html_with, lines, plain};
 
@@ -205,7 +205,7 @@ fn text_made_of_what_a_decoder_leaves_behind_is_read() {
     for read in [html, plain] {
         let got = read(&noise);
         for run in got.label.paras.iter().flat_map(|p| p.runs.iter()) {
-            assert!(run.text.chars().all(diacraft_mxfile::decode::keep_char));
+            assert!(run.text.chars().all(rdrawcraft_mxfile::decode::keep_char));
         }
     }
 }

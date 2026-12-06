@@ -1,13 +1,13 @@
-//! The content check (`diacraft_container::canon`): every rule that lets two spellings pass is paired with a planted difference it still
+//! The content check (`rdrawcraft_container::canon`): every rule that lets two spellings pass is paired with a planted difference it still
 //! catches, and the check itself is proved by planted differences, planted reformatting and an echo control (design section 4.3, "The
 //! checker is itself proved"). The lists are this file's own; the formats' lists are tested in their crates.
 
-use diacraft_container::canon::test_support::with_hash_mask;
-use diacraft_container::canon::{
+use rdrawcraft_container::canon::test_support::with_hash_mask;
+use rdrawcraft_container::canon::{
     CanonError, ContentDiff, Difference, Entry, Found, KeyFold, Keyed, MAX_COMPARE_BYTES, MAX_COMPARE_ITEMS, MAX_QUALIFIED_BYTES, MAX_SHOWN, Name,
     ODF_TEXT_NAMESPACE, QKind, Qualified, Rules, compare_entries, same_length, same_number,
 };
-use diacraft_container::{Work, XmlLimits};
+use rdrawcraft_container::{Work, XmlLimits};
 
 const T: &str = ODF_TEXT_NAMESPACE;
 const NAME_N: &[Name] = &[Name { ns: "", local: "n" }];
@@ -54,7 +54,7 @@ fn diff_limited(a: &str, b: &str, rules: &Rules, limits: &XmlLimits, work: &mut 
 
 /// Limits that let a tree be as deep as the parser's ceiling.
 fn deep_limits() -> XmlLimits {
-    XmlLimits { max_depth: diacraft_container::limits::XML_DEPTH_CEILING, ..XmlLimits::default() }
+    XmlLimits { max_depth: rdrawcraft_container::limits::XML_DEPTH_CEILING, ..XmlLimits::default() }
 }
 
 fn diff(a: &str, b: &str) -> ContentDiff {

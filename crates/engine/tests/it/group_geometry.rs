@@ -6,10 +6,10 @@
 //! What every test holds to: **the drawing does not change**. The effective rows of a member (its master's put together with its own)
 //! are the same before and after, and so are the pixels of the page.
 
-use diacraft_doc::{CellAddr, CellEdit, Document, FormulaSlot, Lookup, Owner, Resolver, Section, ShapeRef, SheetRef, Value, WriteOrigin};
-use diacraft_engine::Session;
-use diacraft_render::{Rendered, Renderer, View};
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, FormulaSlot, Lookup, Owner, Resolver, Section, ShapeRef, SheetRef, Value, WriteOrigin};
+use rdrawcraft_engine::Session;
+use rdrawcraft_render::{Rendered, Renderer, View};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
 use serde_json::json;
 
 use crate::edit::{doc, drop_shape, id_of};
@@ -21,7 +21,7 @@ pub(crate) fn at(d: &Document, id: u32) -> ShapeRef {
     d.find_shape(Owner::Page(1), id).unwrap_or_else(|| panic!("no shape {id} on page 1"))
 }
 
-pub(crate) fn shape_of(d: &Document, id: u32) -> &diacraft_doc::Shape {
+pub(crate) fn shape_of(d: &Document, id: u32) -> &rdrawcraft_doc::Shape {
     d.shape(&at(d, id)).unwrap()
 }
 
@@ -31,7 +31,7 @@ pub(crate) fn local_sections(d: &Document, id: u32) -> Vec<&std::sync::Arc<Secti
 }
 
 /// A cell as the file holds it: formula text, value, unit and error.
-pub(crate) fn cell_text(c: &diacraft_doc::Cell) -> String {
+pub(crate) fn cell_text(c: &rdrawcraft_doc::Cell) -> String {
     format!("F={:?} V={:?} U={:?} E={:?}", c.formula.text(), c.value.as_ref().map(|v| v.text().to_owned()), c.unit.as_deref(), c.error.as_deref())
 }
 
@@ -235,7 +235,7 @@ fn a_cell_whose_master_has_a_formula_inherits_it_and_a_plain_value_is_a_constant
         for section in local_sections(d, id) {
             for row in &section.rows {
                 for (name, held) in &row.cells {
-                    let addr = CellAddr::in_row("Geometry", section.ix, diacraft_doc::RowKey::Ix(row.ix.unwrap()), name.as_str());
+                    let addr = CellAddr::in_row("Geometry", section.ix, rdrawcraft_doc::RowKey::Ix(row.ix.unwrap()), name.as_str());
                     let Lookup::Found(of_master) = master.lookup(&addr) else { panic!("shape {id}: the master has no {addr:?}") };
                     match &of_master.formula {
                         FormulaSlot::Local(_) => {
@@ -362,7 +362,7 @@ fn glue_to_a_member_and_its_connection_points_are_as_they_were_and_still_follow(
     let before = render(&s);
     let rows_before: Vec<(u32, String, u32)> =
         doc(&s).page(1).unwrap().connects.iter().map(|k| (k.from_sheet, k.to_cell.as_deref().unwrap_or("").to_owned(), k.to_sheet)).collect();
-    let points = |s: &Session, id: u32| diacraft_engine::draw::connection_points(doc(s), 1, id);
+    let points = |s: &Session, id: u32| rdrawcraft_engine::draw::connection_points(doc(s), 1, id);
     let (p1, p2) = (points(&s, 1), points(&s, 2));
     let g = group(&mut s, &[1, 2]);
     let d = doc(&s);
@@ -676,22 +676,22 @@ fn a_later_edit_of_the_masters_geometry_reaches_a_formula_cell_a_row_it_gains_an
     // A number the master holds in a cell with no formula changes: the member holds a constant of its own and keeps the old one. The instance left
     // alone (12) reads the master's new number.
     let mut edited = d.clone();
-    let addr = CellAddr::in_row("Geometry", Some(0), diacraft_doc::RowKey::Ix(1), "X");
+    let addr = CellAddr::in_row("Geometry", Some(0), rdrawcraft_doc::RowKey::Ix(1), "X");
     edited.write_cell(&SheetRef::Shape(step_shape.clone()), &addr, CellEdit::Value(Value::from_text("0.5")), WriteOrigin::Drawing).unwrap();
     assert_eq!(effective(&edited, 11), before, "a number the master changes does not reach the member");
     assert_eq!(effective(&edited, 13), before, "(the other member as well)");
     assert_ne!(effective(&edited, 12), effective(d, 12), "an instance that holds no copy of that row reads the master's new number");
     // A row the master gains does reach it: the member's section is merged with the master's by `IX`, and holds no row 9.
     let mut more = d.clone();
-    let addr = CellAddr::in_row("Geometry", Some(0), diacraft_doc::RowKey::Ix(9), "X");
+    let addr = CellAddr::in_row("Geometry", Some(0), rdrawcraft_doc::RowKey::Ix(9), "X");
     more.write_cell(&SheetRef::Shape(step_shape), &addr, CellEdit::Value(Value::from_text("1")), WriteOrigin::Drawing).unwrap();
     assert_eq!(effective(&more, 11).len(), before.len() + 1, "a row the master gains is merged in");
     // The formula the member's cell inherits is the master's own, found there, with the result held by the member.
     let res = Resolver::new(d);
-    let addr = CellAddr::in_row("Geometry", Some(0), diacraft_doc::RowKey::Ix(2), "X");
+    let addr = CellAddr::in_row("Geometry", Some(0), rdrawcraft_doc::RowKey::Ix(2), "X");
     let found = res.resolve(&SheetRef::Shape(at(d, 11)), &addr).unwrap();
-    assert!(matches!(found.formula.source, diacraft_doc::Source::Master(_)), "the formula is the master's, not a copy of its text");
-    assert!(matches!(found.value.source, diacraft_doc::Source::Local), "and the value is the member's own");
+    assert!(matches!(found.formula.source, rdrawcraft_doc::Source::Master(_)), "the formula is the master's, not a copy of its text");
+    assert!(matches!(found.value.source, rdrawcraft_doc::Source::Local), "and the value is the member's own");
 }
 
 // ---- the members of a dropped group master ---------------------------------------------------------------------------------------
@@ -715,13 +715,13 @@ fn the_members_of_a_dropped_group_master_hold_their_master_shapes_geometry_and_t
         assert!(shape_of(d, *id).sheet.cells.is_empty(), "member {id} holds no cell directly under it");
         let step = res.master_step(&at(d, *id)).unwrap().unwrap();
         let from_master = SheetRef::Shape(step.shape);
-        let key = diacraft_doc::SectionKey::new("Geometry", Some(0));
+        let key = rdrawcraft_doc::SectionKey::new("Geometry", Some(0));
         let master_rows = res.effective_rows(&from_master, &key).unwrap();
         let own = res.effective_rows(&SheetRef::Shape(at(d, *id)), &key).unwrap();
         assert_eq!(own.len(), master_rows.len(), "member {id}");
         for (a, b) in own.iter().zip(&master_rows) {
             assert_eq!(a.row_type, b.row_type);
-            let value = |r: &diacraft_doc::EffectiveRow<'_>| -> Vec<(String, Option<String>)> {
+            let value = |r: &rdrawcraft_doc::EffectiveRow<'_>| -> Vec<(String, Option<String>)> {
                 r.cells
                     .iter()
                     .map(|(n, x)| (n.as_str().to_owned(), x.value.cell.and_then(|c| c.value.as_ref()).map(|v| v.text().to_owned())))

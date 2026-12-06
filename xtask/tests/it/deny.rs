@@ -139,7 +139,7 @@ fn deny_toml_ignores_only_the_named_unmaintained_notices_each_with_a_dated_reaso
             "RUSTSEC-2026-0372",
             // `proc-macro-error`, through the print fork (Windows only).
             "RUSTSEC-2024-0370",
-            // `chrono`: DiaCraft's own code uses jiff; the one left in the lock is a build dependency of the print fork's winprint (Windows).
+            // `chrono`: RDrawCraft's own code uses jiff; the one left in the lock is a build dependency of the print fork's winprint (Windows).
             "RUSTSEC-2026-0543",
         ]
     );

@@ -1,21 +1,21 @@
 //! The seeds of the three targets: packages built in code, the ones the tests of `crates/vsdx` build (`tests/it/fuzz.rs`, `tests/it/carry.rs`). Nothing here is read from a file.
 //!
-//! * [`plain`]: a package with a little of everything the reader reads (a group, a master, a theme, a connect, a picture, a solution part of DiaCraft's with no items).
+//! * [`plain`]: a package with a little of everything the reader reads (a group, a master, a theme, a connect, a picture, a solution part of RDrawCraft's with no items).
 //! * [`carried`]: a package whose solution part carries the data of the other format in every place it rides, written by the model writer from a model that holds such data
-//!   (the items, their stamps and the parts of DiaCraft's own that hold the bytes are the writer's, so a read keeps them and the judge goes past the stamp).
+//!   (the items, their stamps and the parts of RDrawCraft's own that hold the bytes are the writer's, so a read keeps them and the judge goes past the stamp).
 //!
 //! Each is kept as its **items** (a part's name without its slash, and its bytes, the content types first), so that a target replaces or edits one and packs the rest again with right
 //! checksums: a change of the archive's own bytes is stopped by the container's checksums nearly always, which is the container's own fuzz.
 
 use std::sync::{Arc, OnceLock};
 
-use diacraft_doc::stamp::Stamp;
-use diacraft_doc::{
+use rdrawcraft_doc::stamp::Stamp;
+use rdrawcraft_doc::{
     CustomProp, DefFamily, Definition, Document, Format, Held, HeldGroup, Kept, OdfPage, OdfRow, OdfShape, OdfStyle, OdfText, Part, PartRole,
     Passthrough, RawAttrs, RawElement, RawNode, Shape, Text, TextPart,
 };
-use diacraft_opc::{Limits as OpcLimits, Package};
-use diacraft_vsdx::{Kind, Limits, Variant, WriteOptions, read, write_with};
+use rdrawcraft_opc::{Limits as OpcLimits, Package};
+use rdrawcraft_vsdx::{Kind, Limits, Variant, WriteOptions, read, write_with};
 
 use crate::package::{DIR, MasterSpec, NS_2012, OD, PageSpec, Pkg, VIS, VsdxBuilder, ZipItem, cell, shape, shape_with, zip};
 
@@ -44,9 +44,9 @@ const OD_APP: &str = "http://schemas.openxmlformats.org/officeDocument/2006/exte
 pub fn plain_package() -> Pkg {
     let shapes = r##"<Shape ID="1" Type="Group" Master="1" LineStyle="1"><Cell N="Width" V="2" F="Height*2" U="IN"/><Cell N="X" V="1" F="Inh"/><Section N="Geometry" IX="0"><Row T="MoveTo" IX="1"><Cell N="X" V="0"/></Row></Section><Section N="User"><Row N="a"><Cell N="Value" V="x" E="#N/A"/></Row></Section><Text><cp IX="0"/>ab<fld IX="0">3</fld></Text><Data1>d</Data1><Shapes><Shape ID="2" MasterShape="4"/><Shape ID="3" Type="Foreign"><ForeignData ForeignType="Bitmap"><Rel r:id="rId1"/></ForeignData></Shape></Shapes><Trigger N="RecalcColor"/><x:n xmlns:x="urn:z"/></Shape>"##;
     let theme = r#"<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="T"><a:themeElements><a:clrScheme name="C"><a:dk1><a:srgbClr val="000000"/></a:dk1></a:clrScheme><a:fontScheme name="F"><a:majorFont><a:latin typeface="X"/></a:majorFont></a:fontScheme></a:themeElements></a:theme>"#;
-    // A file DiaCraft wrote (its extended properties name it): a save into it gives the text of its `User` and `Field` rows the unit, which the seed's `User` row holds with none.
+    // A file RDrawCraft wrote (its extended properties name it): a save into it gives the text of its `User` and `Field` rows the unit, which the seed's `User` row holds with none.
     let app = format!(
-        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Properties xmlns="{OD_APP}"><Application>DiaCraft</Application></Properties>"#
+        r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Properties xmlns="{OD_APP}"><Application>RDrawCraft</Application></Properties>"#
     );
     VsdxBuilder::new()
         .app(&app)
@@ -56,7 +56,7 @@ pub fn plain_package() -> Pkg {
         .document_sheet(r#"<Cell N="DocLangID" V="1033"/>"#)
         .document_extra("<DocumentSettings TopPage=\"0\"/><x:y xmlns:x=\"urn:q\"/>")
         .theme(theme.as_bytes())
-        .solution("DiaCraft", "<SolutionXML Name=\"DiaCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\" dc:version=\"1\"/></SolutionXML>")
+        .solution("RDrawCraft", "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\" dc:version=\"1\"/></SolutionXML>")
         .master(MasterSpec::new(1, "M").shapes(r#"<Shape ID="4"><Cell N="PinX" V="1" F="Width/2"/></Shape>"#).icon("AAAB"))
         .page(
             PageSpec::new(1, "P")
@@ -204,7 +204,7 @@ pub fn carried_model() -> Option<Document> {
                 TextPart::Chars(Arc::from("cd")),
             ],
             ext: {
-                let mut ext = diacraft_doc::Ext::default();
+                let mut ext = rdrawcraft_doc::Ext::default();
                 ext.make_mut().odf = OdfText { kept: kept(&[("text:style-name", "P1")]), ..OdfText::default() };
                 ext
             },

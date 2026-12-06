@@ -2,7 +2,7 @@
 //! the corner `Rounding`.
 //!
 //! **The shapes are built in draw.io's own frame**, as shares of the box from its top-left corner with y down (the table of lists them so), and written in the model's: a share
-//! `x` of the width is the formula `Width*x` (the bare `Width` for 1, the constant 0 for 0) and a share `y` down is `Height*(1 - y)` up, so that a resize in DiaCraft keeps the shape. A
+//! `x` of the width is the formula `Width*x` (the bare `Width` for 1, the constant 0 for 0) and a share `y` down is `Height*(1 - y)` up, so that a resize in RDrawCraft keeps the shape. A
 //! `direction` of `south`, `west` or `north` turns the points a quarter, half or three quarters about the box's centre **after** the shape is built in a box of swapped sides when it
 //! is a quarter (`south` and `north` fill the box again, the text stays upright); a group's `flipH` and `flipV` mirror them. The `size` of a shape is a share of
 //! the side it runs along, or px with `fixedSize=1`, held to what keeps the outline inside its box.
@@ -11,7 +11,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, Section};
+use rdrawcraft_doc::{Cell, Section};
 
 use super::kit::{self, Forms, plain, put, row};
 use crate::error::DrawioError;
@@ -403,7 +403,7 @@ fn plus(base: &str, inches: f64) -> String {
 }
 
 /// The row of an ellipse: the centre and a point on the right and a point on top, as formulas of the box.
-fn ellipse_row(forms: &mut Forms<'_>, ix: u32, disc: Disc, b: Box2) -> Result<Arc<diacraft_doc::Row>, DrawioError> {
+fn ellipse_row(forms: &mut Forms<'_>, ix: u32, disc: Disc, b: Box2) -> Result<Arc<rdrawcraft_doc::Row>, DrawioError> {
     let (a, d) = match disc {
         Disc::Fill { inset } if inset <= 0.0 => (forms.share("Width", 1.0, b.w)?, forms.share("Height", 1.0, b.h)?),
         Disc::Fill { inset } => {
@@ -446,7 +446,7 @@ fn ratio(forms: &mut Forms<'_>, rx: f64, ry: f64, b: Box2) -> Result<Cell, Drawi
 }
 
 /// The row of one piece of a path.
-fn seg_row(forms: &mut Forms<'_>, ix: u32, seg: &Seg, b: Box2) -> Result<Arc<diacraft_doc::Row>, DrawioError> {
+fn seg_row(forms: &mut Forms<'_>, ix: u32, seg: &Seg, b: Box2) -> Result<Arc<rdrawcraft_doc::Row>, DrawioError> {
     // The model's y grows up: a share down is a share up from the bottom of what is left.
     let at = |forms: &mut Forms<'_>, (x, y): (f64, f64)| -> Result<_, DrawioError> {
         Ok((forms.share("Width", x, b.w)?, forms.share("Height", 1.0 - y, b.h)?))

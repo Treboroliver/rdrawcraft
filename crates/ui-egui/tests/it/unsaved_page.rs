@@ -3,14 +3,14 @@
 //!
 //! **A frame does not work a cell out again.** The settings are kept for a drawing and a revision, and the counts say so: a window at rest makes no evaluator.
 
-use diacraft_engine::Session;
-use diacraft_engine::doc::{Cell, CellAddr, Document, Owner, Value};
-use diacraft_engine::draw::worked::{Counts, counts, reset_counts};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
-use diacraft_ui_egui::DiacraftApp;
-use diacraft_ui_egui::canvas::page_drawing::{PageSettings, page_settings};
-use diacraft_ui_egui::render_worker::bundled_drawer;
-use diacraft_units::Unit;
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::doc::{Cell, CellAddr, Document, Owner, Value};
+use rdrawcraft_engine::draw::worked::{Counts, counts, reset_counts};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_ui_egui::RdrawcraftApp;
+use rdrawcraft_ui_egui::canvas::page_drawing::{PageSettings, page_settings};
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
+use rdrawcraft_units::Unit;
 use serde_json::json;
 
 use crate::support::{Rest, TempDir, Window, fast_window, run_command};
@@ -61,7 +61,7 @@ fn session_with(built: Document) -> Session {
 }
 
 fn window_on(session: Session) -> Window {
-    let mut w = fast_window(DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [1280.0, 900.0]);
+    let mut w = fast_window(RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [1280.0, 900.0]);
     w.rest();
     w
 }
@@ -136,7 +136,7 @@ fn the_settings_follow_an_edit_and_its_undo_and_another_drawing() {
 #[test]
 fn opening_a_drawing_at_the_same_page_id_and_revision_reads_its_own_settings() {
     let dir = TempDir::new("page-settings-open");
-    let path = dir.file("scaled.diacraft");
+    let path = dir.file("scaled.rdrawcraft");
     session_with(page(false)).execute("file.save_as", &json!({"path": path})).unwrap();
     let mut w = window_on(Session::new());
     run_command(&mut w, "file.new", json!({}));

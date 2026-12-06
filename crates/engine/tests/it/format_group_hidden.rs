@@ -7,10 +7,10 @@
 //!
 //! Each test says what it looks at by pixels, in paper inches on a 200 pixels to the inch picture, and by the cells the members hold.
 
-use diacraft_doc::{CellAddr, Document, Owner, Resolver, ShapeRef, SheetRef};
-use diacraft_engine::Session;
-use diacraft_engine::stencil::builtin_stencil;
-use diacraft_render::{Rendered, Renderer, View};
+use rdrawcraft_doc::{CellAddr, Document, Owner, Resolver, ShapeRef, SheetRef};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::stencil::builtin_stencil;
+use rdrawcraft_render::{Rendered, Renderer, View};
 use serde_json::{Value, json};
 
 use crate::run;
@@ -100,7 +100,7 @@ fn picture(s: &Session) -> Rendered {
     let d = doc(s);
     let view = View::fit_page(d, 1, PPI).unwrap();
     let mut renderer = Renderer::new();
-    renderer.set_paper(Some(diacraft_color::Rgba::WHITE));
+    renderer.set_paper(Some(rdrawcraft_color::Rgba::WHITE));
     // A hatch is drawn approximately and says so in `skipped`: what the pictures look at is where the ink is.
     renderer.render(d, 1, &view)
 }

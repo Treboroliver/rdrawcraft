@@ -5,7 +5,7 @@
 //!   turns and flips with the shape; the whole image is stretched to it, and its first row is along the upper edge.
 //! * **Clip.** The picture is cut to the frame, or to the section `ClippingPath` names.
 //! * **Zero.** A box or a frame of no size draws nothing and says nothing.
-//! * **Metafiles** (EMF, EMF+, WMF) are read by `diacraft-metafile` to a display list and drawn by `metafile.rs`; one whose header no reader
+//! * **Metafiles** (EMF, EMF+, WMF) are read by `rdrawcraft-metafile` to a display list and drawn by `metafile.rs`; one whose header no reader
 //!   takes is a placeholder and says so.
 //! * **Ink.** A shape marked as ink draws its fallback picture, or nothing with a warning.
 //! * **Hostile bytes.** Dimensions are read from the header and checked before any pixel is allocated; a picture past the limits is a
@@ -22,8 +22,8 @@ use std::io::Cursor;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;
 
-use diacraft_color::Rgba;
-use diacraft_doc::{ForeignData, Media, ShapeType};
+use rdrawcraft_color::Rgba;
+use rdrawcraft_doc::{ForeignData, Media, ShapeType};
 use kurbo::{Affine, BezPath, Rect, Shape as _};
 use vello_cpu::Pixmap;
 use vello_cpu::color::PremulRgba8;
@@ -243,7 +243,7 @@ fn decode(bytes: &[u8], room: &mut DecodeRoom) -> Decoded {
 /// An EMF or WMF, by the metafile crate's own reading of the bytes, kept with its bitmaps decoded. A header it refuses is
 /// the placeholder's; a bug in either is caught and is the placeholder too.
 fn decode_metafile(bytes: &[u8], room: &mut DecodeRoom) -> Decoded {
-    match catch_unwind(AssertUnwindSafe(|| diacraft_metafile::parse(bytes).map(|pic| crate::metafile::MetaPicture::new(pic, room)))) {
+    match catch_unwind(AssertUnwindSafe(|| rdrawcraft_metafile::parse(bytes).map(|pic| crate::metafile::MetaPicture::new(pic, room)))) {
         Ok(Ok(meta)) => Decoded::Meta(Arc::new(meta)),
         Ok(Err(_)) | Err(_) => Decoded::Metafile,
     }
@@ -586,7 +586,7 @@ impl<T: Target> Frame<'_, '_, '_, T> {
             self.out_of_work(who);
         }
         let frame_path = Rect::new(0.0, 0.0, w, h).to_path(0.1);
-        let clip_local = clipping_path(cx.text_at(&sc.sheet, &diacraft_doc::CellAddr::direct("ClippingPath")).as_deref(), geom)
+        let clip_local = clipping_path(cx.text_at(&sc.sheet, &rdrawcraft_doc::CellAddr::direct("ClippingPath")).as_deref(), geom)
             .unwrap_or_else(|| frame_path.clone());
         let clip = sc.to_paper * clip_local;
         match self.canvas.check(&clip, 0.0) {
@@ -654,7 +654,7 @@ fn clipping_path(name: Option<&str>, geom: &ShapeGeometry) -> Option<BezPath> {
     if !tail.eq_ignore_ascii_case(".path") {
         return None;
     }
-    let ix = diacraft_geom::rules::geometry_section_ix(digits.parse().ok()?)?;
+    let ix = rdrawcraft_geom::rules::geometry_section_ix(digits.parse().ok()?)?;
     geom.sections.iter().find(|s| s.ix == Some(ix)).map(|s| s.fill.clone()).filter(|p| !p.is_empty())
 }
 

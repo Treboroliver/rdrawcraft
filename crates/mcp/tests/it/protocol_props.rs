@@ -5,9 +5,9 @@
 //! "does not panic" alone would hold for a server that panics on every line. Each property checks for those
 //! replies, and for the engine's own count of panics it caught, which must stay at 0.
 
-use diacraft_engine::{Session, command_specs};
-use diacraft_mcp::Backend;
-use diacraft_testkit::strategies::junk_values;
+use rdrawcraft_engine::{Session, command_specs};
+use rdrawcraft_mcp::Backend;
+use rdrawcraft_testkit::strategies::junk_values;
 use proptest::prelude::*;
 use serde_json::{Value, json};
 

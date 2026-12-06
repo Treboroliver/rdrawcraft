@@ -5,7 +5,7 @@
 //! Lengths are paper inches on the page, as the other editing commands have them, and angles are degrees counterclockwise; the cells hold the page's
 //! drawing units and radians, and the command turns them at its edge.
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 use serde_json::{Value, json};
 
 use super::arrange::degrees;

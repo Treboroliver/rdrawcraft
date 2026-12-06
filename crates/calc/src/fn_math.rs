@@ -15,7 +15,7 @@
 //! (with its sign), and an angle gives 0. [`fold_modulo`] and [`fold_remainder`] are the steps after the remainder, which Kani proves for every remainder
 //! (`kani_proofs.rs`).
 
-use diacraft_units::{Quantity, Unit};
+use rdrawcraft_units::{Quantity, Unit};
 
 use crate::convert::{float_range, signed_int, unsigned_int};
 use crate::eval::{Evaluator, Site};
@@ -474,7 +474,7 @@ fn bound(ev: &mut Evaluator<'_, '_>, site: &Site<'_>, slots: Slots<'_>) -> Value
         _ => return bad(),
     };
     // An angle is brought into 0 up to 2 pi; an infinite one has no turn and is 0.
-    let bounded = if value.unit.measure() == diacraft_units::Measure::Angle {
+    let bounded = if value.unit.measure() == rdrawcraft_units::Measure::Angle {
         let turned = wrap_turn(bounded);
         if turned.is_nan() { 0.0 } else { turned }
     } else {

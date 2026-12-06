@@ -8,9 +8,9 @@
 //! than its members) is written by an edit of the session. None of it depends on the refit of a group's frame after an edit of its members: a group whose own cells were
 //! edited, or that holds `LockCalcWH`, is left as it is by that rule.
 
-use diacraft_doc::{CellAddr, CellEdit, Document, Owner, SheetRef, Value, WriteOrigin};
-use diacraft_engine::{EngineError, Session};
-use diacraft_render::{Renderer, View};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, Owner, SheetRef, Value, WriteOrigin};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_render::{Renderer, View};
 use serde_json::{Value as Json, json};
 
 use crate::odg_build::{Dir, Drawing, open_bytes_in, open_drawing, rect, same_frame};
@@ -22,7 +22,7 @@ fn drawn(doc: &Document) -> (u32, u32, Vec<u8>) {
     let page = doc.pages.get(0).unwrap().id;
     let view = View::fit_page(doc, page, 50.0).unwrap();
     let mut renderer = Renderer::new();
-    renderer.set_paper(Some(diacraft_color::Rgba::WHITE));
+    renderer.set_paper(Some(rdrawcraft_color::Rgba::WHITE));
     let frame = renderer.render(doc, page, &view);
     assert!(frame.skipped.is_empty(), "everything was drawn: {:?}", frame.skipped);
     (frame.width, frame.height, frame.rgba_premul)
@@ -69,7 +69,7 @@ fn group(s: &mut Session, ids: &[u32]) -> u32 {
 fn members_on_the_page(doc: &Document, at: usize) -> Vec<(u32, [(f64, f64); 4])> {
     let page = doc.pages.get(0).unwrap();
     let group = page.shapes.get(at).unwrap();
-    group.children.iter().map(|m| (m.id, diacraft_engine::draw::shape_corners(doc, page.id, m.id).unwrap())).collect()
+    group.children.iter().map(|m| (m.id, rdrawcraft_engine::draw::shape_corners(doc, page.id, m.id).unwrap())).collect()
 }
 
 /// The smallest upright box that holds the corners, as a frame `[PinX, PinY, Width, Height, Angle]` of the page.
@@ -156,7 +156,7 @@ fn a_new_group_in_a_new_group_of_turned_members_saves_and_reads_back_as_the_sess
         let frame_in = |doc: &Document| {
             let page = doc.pages.get(0).unwrap();
             let inside = page.shapes.get(4).unwrap().children.iter().find(|m| !m.children.is_empty()).unwrap().id;
-            let f = diacraft_engine::draw::shape_frame(doc, page.id, inside).unwrap();
+            let f = rdrawcraft_engine::draw::shape_frame(doc, page.id, inside).unwrap();
             [f.pin_x, f.pin_y, f.width, f.height, f.angle]
         };
         same_frame(frame_in(made), frame_in(read), &format!("the inner group, the members turned {angle} degrees"));
@@ -179,7 +179,7 @@ fn two_groups_of_turned_members_are_saved_together_and_a_second_is_saved_after_t
     same_frame(frame_at(s.document().unwrap(), 0, 5), frame_at(again.document().unwrap(), 0, 5), "the second group's frame");
 }
 
-/// A group that is itself turned is still refused in words (its angle is kept in DiaCraft's document file with its members written turned, which is not written yet),
+/// A group that is itself turned is still refused in words (its angle is kept in RDrawCraft's document file with its members written turned, which is not written yet),
 /// with nothing written and the undo as the way out, however its members are turned; and a turn of the members that is undone and made again saves.
 #[test]
 fn a_new_group_that_is_itself_turned_is_refused_in_words_and_the_members_turned_inside_it_do_not_change_that() {
@@ -325,13 +325,13 @@ fn nested_groups_that_are_not_the_box_of_their_members_have_a_note_each_and_read
     let again = reopened(&dir);
     let (made, read) = (s.document().unwrap(), again.document().unwrap());
     // The page's boxes of the members: the outer group is the box of all three leaves, the inner one the box of the two.
-    let leaf = |doc: &Document, id: u32| (id, diacraft_engine::draw::shape_corners(doc, 0, id).unwrap());
+    let leaf = |doc: &Document, id: u32| (id, rdrawcraft_engine::draw::shape_corners(doc, 0, id).unwrap());
     let all = box_frame(&[leaf(made, a), leaf(made, b), leaf(made, c)]);
     same_frame(frame_at(read, 0, 4), all, "the reopened outer group is the box of the three");
     let page = read.pages.get(0).unwrap();
     let outer_read = page.shapes.get(4).unwrap();
     let inner_read = outer_read.children.iter().find(|m| !m.children.is_empty()).unwrap();
-    let inner_frame = diacraft_engine::draw::shape_frame(read, page.id, inner_read.id).unwrap();
+    let inner_frame = rdrawcraft_engine::draw::shape_frame(read, page.id, inner_read.id).unwrap();
     let two = box_frame(&[leaf(made, a), leaf(made, b)]);
     // The inner group's frame is in the outer's: its page place is the outer's lower-left corner moved by its own pin less its local pin.
     let (ox, oy) = (all[0] - all[2] / 2.0, all[1] - all[3] / 2.0);
@@ -366,9 +366,9 @@ fn drawing_with_a_picture() -> Drawing {
 fn leaves_on_the_page(doc: &Document) -> Vec<(u32, [(f64, f64); 4])> {
     let page = doc.pages.get(0).unwrap();
     let mut out = Vec::new();
-    let mut stack: Vec<&std::sync::Arc<diacraft_doc::Shape>> = page.shapes.iter().rev().collect();
+    let mut stack: Vec<&std::sync::Arc<rdrawcraft_doc::Shape>> = page.shapes.iter().rev().collect();
     while let Some(shape) = stack.pop() {
-        out.push((shape.id, diacraft_engine::draw::shape_corners(doc, page.id, shape.id).unwrap()));
+        out.push((shape.id, rdrawcraft_engine::draw::shape_corners(doc, page.id, shape.id).unwrap()));
         stack.extend(shape.children.iter().rev());
     }
     out
@@ -419,12 +419,12 @@ fn give_a_connection_point(s: &mut Session, group: u32) {
         let page = doc.pages.get_mut(0).map(std::sync::Arc::make_mut).expect("a first page");
         let at = page.shapes.iter().position(|x| x.id == group).expect("the group is on the page");
         let shape = page.shapes.get_mut(at).map(std::sync::Arc::make_mut).expect("the shape");
-        let cell = |formula: &str, v: f64| diacraft_doc::Cell::with_formula(formula, Some(Value::from_text(&format!("{v}")))).with_unit("IN");
-        let mut cells = diacraft_doc::Cells::new();
-        cells.insert(diacraft_doc::CellName::new("X"), cell("Width*0.5", width / 2.0));
-        cells.insert(diacraft_doc::CellName::new("Y"), cell("Height*0", 0.0));
-        let mut section = diacraft_doc::Section::new("Connection", None);
-        section.rows.push(std::sync::Arc::new(diacraft_doc::Row { ix: Some(0), cells, ..diacraft_doc::Row::default() }));
+        let cell = |formula: &str, v: f64| rdrawcraft_doc::Cell::with_formula(formula, Some(Value::from_text(&format!("{v}")))).with_unit("IN");
+        let mut cells = rdrawcraft_doc::Cells::new();
+        cells.insert(rdrawcraft_doc::CellName::new("X"), cell("Width*0.5", width / 2.0));
+        cells.insert(rdrawcraft_doc::CellName::new("Y"), cell("Height*0", 0.0));
+        let mut section = rdrawcraft_doc::Section::new("Connection", None);
+        section.rows.push(std::sync::Arc::new(rdrawcraft_doc::Row { ix: Some(0), cells, ..rdrawcraft_doc::Row::default() }));
         std::sync::Arc::make_mut(&mut shape.sheet).sections.push(std::sync::Arc::new(section));
         Ok(())
     })

@@ -1,9 +1,9 @@
-//! The stamp of a paragraph's or a run's row (`diacraft_doc::stamp_text_row`, the `stamp` of an `OdfTextStyle`) follows the splice writer's
+//! The stamp of a paragraph's or a run's row (`rdrawcraft_doc::stamp_text_row`, the `stamp` of an `OdfTextStyle`) follows the splice writer's
 //! **key rule**, not `cell_same`'s: two rows are one to a save when their keys are, `name=text|unit;` for each cell in order, the value's text and the unit
 //! verbatim (`Props::key`, and `key_of` in `View::same`; "a row is compared by its cells, never by its `IX`"). So `0.2` and `0.20`, `1` and
 //! `1.0`, a unit and none are different rows, where `cell_same` takes each pair for one value.
 
-use diacraft_doc::{Cell, CellName, FormulaSlot, Row, Sheet, Value, stamp_text_row};
+use rdrawcraft_doc::{Cell, CellName, FormulaSlot, Row, Sheet, Value, stamp_text_row};
 
 use super::text_stamp_agrees::{paragraph_cells, rows_of, run_cells};
 use super::{no_palette, row_keys, row_props};
@@ -56,7 +56,7 @@ fn what_is_no_part_of_the_key_is_no_part_of_the_stamp() {
     other.name = Some("n".into());
     other.row_type = Some("t".into());
     other.del = true;
-    other.raw = diacraft_doc::RawAttrs::from_pairs([("a", "b")]);
+    other.raw = rdrawcraft_doc::RawAttrs::from_pairs([("a", "b")]);
     assert_eq!(key_of(&base, false), key_of(&other, false));
     assert_eq!(stamp_text_row(&base), stamp_text_row(&other));
     // A cell's formula slot of a constant (`No Formula`, none) is not either: the value is.
@@ -122,7 +122,7 @@ fn a_row_with_no_cell_has_the_key_of_none_and_a_row_the_writer_refuses_has_a_key
     }
     let key = |row: &Row| {
         let mut sheet = Sheet::default();
-        let mut section = diacraft_doc::Section::new("Character", None);
+        let mut section = rdrawcraft_doc::Section::new("Character", None);
         section.rows.push(std::sync::Arc::new(Row { ix: Some(0), ..row.clone() }));
         sheet.sections.push(std::sync::Arc::new(section));
         row_keys(&sheet, &mut 0).into_iter().next().map(|(_, key)| key)

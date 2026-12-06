@@ -1,6 +1,6 @@
 //! The twelve theme colour slots and the mapped aliases.
 
-use diacraft_color::{ColorScheme, Rgba, SchemeSlot};
+use rdrawcraft_color::{ColorScheme, Rgba, SchemeSlot};
 
 #[test]
 fn scheme_slots() {

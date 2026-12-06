@@ -3,7 +3,7 @@
 //! manifest that lists them. The names are those of (the master page `Default`, the layout `PM1`, the automatic styles `gr1` and
 //! `P1`, the five layers). No file made by another program is read.
 
-use diacraft_container::zip::{ArchiveWriter, Method};
+use rdrawcraft_container::zip::{ArchiveWriter, Method};
 
 pub const DRAWING: &str = "application/vnd.oasis.opendocument.graphics";
 pub const TEMPLATE: &str = "application/vnd.oasis.opendocument.graphics-template";
@@ -232,7 +232,7 @@ impl Dir {
     pub fn new() -> Dir {
         use std::sync::atomic::{AtomicUsize, Ordering};
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let dir = std::env::temp_dir().join(format!("diacraft-engine-odg-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-engine-odg-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&dir).unwrap();
         Dir(dir)
     }
@@ -266,13 +266,13 @@ impl Drop for Dir {
 
 /// The bytes of one part of a package, as text.
 pub fn part_of(bytes: &[u8], name: &str) -> String {
-    let package = diacraft_odg::Package::read(bytes, &diacraft_odg::Limits::default()).unwrap();
+    let package = rdrawcraft_odg::Package::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     String::from_utf8(package.part(name).unwrap_or_else(|| panic!("no part {name}")).to_vec()).unwrap()
 }
 
 /// The bytes of one part of a package, whatever they are, or `None`.
 pub fn part_bytes(bytes: &[u8], name: &str) -> Option<Vec<u8>> {
-    diacraft_odg::Package::read(bytes, &diacraft_odg::Limits::default()).unwrap().part(name).map(<[u8]>::to_vec)
+    rdrawcraft_odg::Package::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap().part(name).map(<[u8]>::to_vec)
 }
 
 /// `content.xml` of a package.
@@ -281,37 +281,37 @@ pub fn content_of(bytes: &[u8]) -> String {
 }
 
 /// A drawing read through the reader of the `odg` crate (never through the writer's own tokenizer).
-pub fn read_back(bytes: &[u8]) -> (diacraft_doc::Document, diacraft_odg::ReadReport) {
-    diacraft_odg::read(bytes, &diacraft_odg::Limits::default()).unwrap_or_else(|e| panic!("the file did not read: {} ({e})", e.class()))
+pub fn read_back(bytes: &[u8]) -> (rdrawcraft_doc::Document, rdrawcraft_odg::ReadReport) {
+    rdrawcraft_odg::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap_or_else(|e| panic!("the file did not read: {} ({e})", e.class()))
 }
 
 /// A session that has opened `drawing` as `a.odg` in `dir`.
-pub fn open_drawing(dir: &Dir, drawing: &Drawing) -> diacraft_engine::Session {
+pub fn open_drawing(dir: &Dir, drawing: &Drawing) -> rdrawcraft_engine::Session {
     open_bytes_in(dir, "a.odg", &drawing.bytes())
 }
 
 /// A session that has opened `bytes` as `name` in `dir`.
-pub fn open_bytes_in(dir: &Dir, name: &str, bytes: &[u8]) -> diacraft_engine::Session {
+pub fn open_bytes_in(dir: &Dir, name: &str, bytes: &[u8]) -> rdrawcraft_engine::Session {
     let path = dir.write(name, bytes);
-    let mut s = diacraft_engine::Session::new();
+    let mut s = rdrawcraft_engine::Session::new();
     crate::run(&mut s, "file.open", serde_json::json!({ "path": path }));
     s
 }
 
 /// The `ID` of the shape called `name` on the page at `page`, in the document `doc`.
-pub fn id_of(doc: &diacraft_doc::Document, page: usize, name: &str) -> u32 {
+pub fn id_of(doc: &rdrawcraft_doc::Document, page: usize, name: &str) -> u32 {
     doc.pages.get(page).unwrap().shapes.iter().find(|s| s.name_u.as_deref() == Some(name)).unwrap_or_else(|| panic!("no shape {name}")).id
 }
 
 /// The names of the top-level shapes of the page at `page`, in drawing order.
-pub fn names_of(doc: &diacraft_doc::Document, page: usize) -> Vec<String> {
+pub fn names_of(doc: &rdrawcraft_doc::Document, page: usize) -> Vec<String> {
     doc.pages.get(page).unwrap().shapes.iter().map(|s| s.name_u.as_deref().unwrap_or("").to_owned()).collect()
 }
 
 /// The frame (`PinX`, `PinY`, `Width`, `Height`, `Angle`) of the shape called `name`, as the engine reads it.
-pub fn frame_of(doc: &diacraft_doc::Document, page: usize, name: &str) -> [f64; 5] {
+pub fn frame_of(doc: &rdrawcraft_doc::Document, page: usize, name: &str) -> [f64; 5] {
     let page_id = doc.pages.get(page).unwrap().id;
-    let f = diacraft_engine::draw::shape_frame(doc, page_id, id_of(doc, page, name)).unwrap();
+    let f = rdrawcraft_engine::draw::shape_frame(doc, page_id, id_of(doc, page, name)).unwrap();
     [f.pin_x, f.pin_y, f.width, f.height, f.angle]
 }
 

@@ -14,7 +14,7 @@
 //! The model's side is worked out from its cells: a local point (y up) goes to the page by the flips about the local pin, the turn and the pin, and a block's
 //! text turns by `Angle` + `TxtAngle` with no flip or two and `Angle` − `TxtAngle` with one.
 
-use diacraft_doc::{Document, Shape};
+use rdrawcraft_doc::{Document, Shape};
 
 use crate::drawing::{Drawing, page};
 

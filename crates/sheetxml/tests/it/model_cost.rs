@@ -2,10 +2,10 @@
 //! timed is an `#[ignore]` test in `model_hostile.rs`, run beside its yardstick.
 use std::sync::Arc;
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{Cell, CellName, Document, Page, Passthrough, RawAttrs, RawElement, RawNode, Shape, ShapeList, Sheet, Text, TextPart, Value};
-use diacraft_sheetxml::model::cost;
-use diacraft_sheetxml::model::{Budget, CodecError, MemBlobs, StampCost, content_stamp_counted, decode_page, decode_shape};
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{Cell, CellName, Document, Page, Passthrough, RawAttrs, RawElement, RawNode, Shape, ShapeList, Sheet, Text, TextPart, Value};
+use rdrawcraft_sheetxml::model::cost;
+use rdrawcraft_sheetxml::model::{Budget, CodecError, MemBlobs, StampCost, content_stamp_counted, decode_page, decode_shape};
 
 /// A budget that is more than any test spends, so that what is left is what was spent.
 const HUGE: u64 = 1 << 40;
@@ -40,7 +40,7 @@ pub fn page_of_rectangles(n: u32) -> Page {
 /// What decoding the page part of `page` is charged: items, bytes and blob bytes.
 fn charged(page: &Page) -> (u64, u64, u64) {
     let mut blobs = MemBlobs::new();
-    let el = diacraft_sheetxml::model::encode_page(page, &mut blobs).unwrap();
+    let el = rdrawcraft_sheetxml::model::encode_page(page, &mut blobs).unwrap();
     let mut budget = big_budget();
     let mut notes = Vec::new();
     decode_page(&el, &blobs, &mut budget, &mut notes).unwrap();
@@ -55,7 +55,7 @@ fn decode_cost_is_linear_in_elements() {
     assert!((3.95..4.05).contains(&ratio), "{small} items for 10,000 shapes and {large} for 40,000 is {ratio}");
     // And it is what the XML reader counts for the same tree, one item for each element, attribute and text node.
     let mut blobs = MemBlobs::new();
-    let el = diacraft_sheetxml::model::encode_page(&page_of_rectangles(1_000), &mut blobs).unwrap();
+    let el = rdrawcraft_sheetxml::model::encode_page(&page_of_rectangles(1_000), &mut blobs).unwrap();
     assert_eq!(charged(&page_of_rectangles(1_000)).0, tree_items(&el), "the decode charges what the parse of the part counted");
 }
 
@@ -81,7 +81,7 @@ fn chain_el(n: usize) -> El {
     for _ in 1..n {
         inner = El { name: "diacraft:shape".to_owned(), attrs: vec![("id".to_owned(), "1".to_owned())], children: vec![Node::El(inner)] };
     }
-    inner.attrs.push(("xmlns:diacraft".to_owned(), diacraft_sheetxml::model::URN.to_owned()));
+    inner.attrs.push(("xmlns:diacraft".to_owned(), rdrawcraft_sheetxml::model::URN.to_owned()));
     inner
 }
 
@@ -108,7 +108,7 @@ fn a_long_value_is_charged_once_per_copy() {
         e = RawElement { name: Arc::from("x:l"), attrs: RawAttrs::new(), children: vec![RawNode::Element(e)] };
     }
     let mut s = Shape::new(1);
-    s.passthrough = Passthrough::from_nodes(vec![diacraft_doc::Placed { after: 0, node: RawNode::Element(e) }]);
+    s.passthrough = Passthrough::from_nodes(vec![rdrawcraft_doc::Placed { after: 0, node: RawNode::Element(e) }]);
     let mut p = Page::new(1, "P");
     p.shapes = ShapeList::from_vec(vec![Arc::new(s)]);
     let (_, bytes, _) = charged(&p);
@@ -132,13 +132,13 @@ fn a_blob_is_charged_once_however_many_shapes_name_it() {
         (0..300u32)
             .map(|i| {
                 let mut s = Shape::new(i);
-                s.foreign = Some(Arc::new(diacraft_doc::ForeignData {
-                    picture: Some(Arc::new(diacraft_doc::Media {
+                s.foreign = Some(Arc::new(rdrawcraft_doc::ForeignData {
+                    picture: Some(Arc::new(rdrawcraft_doc::Media {
                         part: Arc::from("p"),
                         content_type: Arc::from("image/png"),
                         bytes: Arc::clone(&bytes),
                     })),
-                    ..diacraft_doc::ForeignData::default()
+                    ..rdrawcraft_doc::ForeignData::default()
                 }));
                 Arc::new(s)
             })
@@ -167,7 +167,7 @@ fn content_stamp_encodes_one_part_at_a_time() {
     let mut budget = Budget::new(HUGE, HUGE, HUGE);
     let (stamp, cost): (_, StampCost) = content_stamp_counted(&d, &mut budget).unwrap();
     assert_eq!(cost.parts, 51, "the document and each page");
-    let one_page = tree_items(&diacraft_sheetxml::model::encode_page(d.pages.get(1).unwrap(), &mut MemBlobs::new()).unwrap());
+    let one_page = tree_items(&rdrawcraft_sheetxml::model::encode_page(d.pages.get(1).unwrap(), &mut MemBlobs::new()).unwrap());
     assert_eq!(cost.largest_part_items, one_page, "the largest tree held at one time is one page's");
     assert!(cost.items > 50 * one_page, "and the parts together are far more: {} against {one_page}", cost.items);
     assert_eq!(HUGE - budget.items, cost.items, "the budget paid for every tree");
@@ -192,14 +192,14 @@ proptest::proptest! {
     /// hold, counted here from the parsed bytes and not by the codec, is the least it takes (text and formulas cost more).
     #[test]
     fn a_decode_takes_at_least_an_item_for_each_element_and_attribute_of_every_part(
-        m in diacraft_testkit::model::any_document(diacraft_testkit::model::ModelSize::Small)
+        m in rdrawcraft_testkit::model::any_document(rdrawcraft_testkit::model::ModelSize::Small)
     ) {
         use super::model_util::{native_limits, pack, unpack_with};
         let packed = pack(&m);
         let counted: u64 = packed
             .all_bytes()
             .iter()
-            .map(|b| elements_and_attributes(&diacraft_container::xml::parse_with(b, &native_limits()).unwrap()))
+            .map(|b| elements_and_attributes(&rdrawcraft_container::xml::parse_with(b, &native_limits()).unwrap()))
             .sum();
         let mut budget = big_budget();
         unpack_with(&packed, &packed.blobs, &mut budget).unwrap();

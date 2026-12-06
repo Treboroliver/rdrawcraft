@@ -1,10 +1,10 @@
 //! The editing commands: drop, move, resize, delete, label and connect shapes, through `Session::execute` exactly as the control
 //! channel's `engine.execute` calls it. Numbers are paper inches on pages of the default scale, where they are the cells' own.
 
-use diacraft_doc::{CellAddr, CellEdit, Document, FormulaSlot, Lookup, Origin, Owner, Resolver, SectionKey, SheetRef, Value, WriteOrigin};
-use diacraft_engine::draw::{Pose, connection_points, shape_frame};
-use diacraft_engine::stencil;
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, FormulaSlot, Lookup, Origin, Owner, Resolver, SectionKey, SheetRef, Value, WriteOrigin};
+use rdrawcraft_engine::draw::{Pose, connection_points, shape_frame};
+use rdrawcraft_engine::stencil;
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value as Json, json};
 
 use crate::{bad_params_msg, blank_session, check_session, run, snapshot};
@@ -116,7 +116,7 @@ fn two_joined() -> Session {
 
 #[test]
 fn the_stencil_lists_its_twelve_masters_with_sizes() {
-    let mut s = diacraft_engine::Session::new();
+    let mut s = rdrawcraft_engine::Session::new();
     let r = run(&mut s, "stencil.list", json!({}));
     let masters = r["stencils"][0]["masters"].as_array().unwrap();
     assert_eq!(r["stencils"][0]["name"], "Basic Shapes");
@@ -244,7 +244,7 @@ fn lengths_are_paper_inches_whatever_the_pages_scale() {
     s.edit("scale", |d| {
         d.write_cell(&SheetRef::Page(1), &CellAddr::direct("DrawingScale"), CellEdit::Value(Value::from_text("2")), WriteOrigin::Drawing)
             .map(|_| ())
-            .map_err(|e| diacraft_engine::EngineError::Failed { cmd: "test".into(), msg: e.to_string() })
+            .map_err(|e| rdrawcraft_engine::EngineError::Failed { cmd: "test".into(), msg: e.to_string() })
     })
     .unwrap();
     let r = run(&mut s, "shape.drop", json!({"master": "rectangle", "page": 1, "x": 3, "y": 4}));
@@ -516,9 +516,9 @@ fn a_shapes_text_is_replaced_and_taken_away_and_undone() {
         d.shape(&d.find_shape(Owner::Page(1), 1).unwrap()).unwrap().text.clone()
     };
     let text = text_of(&s).unwrap();
-    assert_eq!(text.parts, [diacraft_doc::TextPart::Chars("Start\nhere".into())]);
+    assert_eq!(text.parts, [rdrawcraft_doc::TextPart::Chars("Start\nhere".into())]);
     run(&mut s, "shape.set_text", json!({"id": 1, "text": "Second"}));
-    assert_eq!(text_of(&s).unwrap().parts, [diacraft_doc::TextPart::Chars("Second".into())]);
+    assert_eq!(text_of(&s).unwrap().parts, [rdrawcraft_doc::TextPart::Chars("Second".into())]);
     run(&mut s, "shape.set_text", json!({"id": 1, "text": ""}));
     assert!(text_of(&s).is_none());
     for _ in 0..3 {
@@ -552,11 +552,11 @@ fn a_guarded_pin_is_not_moved_and_nothing_changes() {
         d.write_cell(
             &sheet,
             &CellAddr::direct("PinX"),
-            CellEdit::Cell(diacraft_doc::Cell::with_formula("GUARD(2)", Some(Value::from_text("2")))),
+            CellEdit::Cell(rdrawcraft_doc::Cell::with_formula("GUARD(2)", Some(Value::from_text("2")))),
             WriteOrigin::Automation,
         )
         .map(|_| ())
-        .map_err(|e| diacraft_engine::EngineError::Failed { cmd: "test".into(), msg: e.to_string() })
+        .map_err(|e| rdrawcraft_engine::EngineError::Failed { cmd: "test".into(), msg: e.to_string() })
     })
     .unwrap();
     let before = snapshot(&s);

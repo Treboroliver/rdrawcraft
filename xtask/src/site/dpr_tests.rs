@@ -126,7 +126,7 @@ fn the_scenarios_cover_the_ratios_of_the_report_a_phone_and_a_resize() {
 // ----------------------------------------------------------------------------------------------------------------- what it shares with the app
 
 fn app_source(rel: &str) -> String {
-    fs::read_to_string(xtask::root().join("apps/diacraft-web").join(rel)).unwrap_or_else(|e| panic!("{rel}: {e}"))
+    fs::read_to_string(xtask::root().join("apps/rdrawcraft-web").join(rel)).unwrap_or_else(|e| panic!("{rel}: {e}"))
 }
 
 /// The check lets go what the app's own guard lets go: a check stricter than the guard would fail a canvas the app accepts, and a laxer one would pass a canvas the guard corrects.
@@ -279,8 +279,8 @@ fn the_browser_starts_headless_with_a_profile_of_its_own_and_software_graphics()
 
 #[test]
 fn a_browser_that_is_named_and_does_not_run_is_an_error_that_names_it() {
-    let error = find_browser(Some("no-such-browser-for-diacraft")).unwrap_err();
-    assert!(error.contains("CHROME names `no-such-browser-for-diacraft`"), "{error}");
+    let error = find_browser(Some("no-such-browser-for-rdrawcraft")).unwrap_err();
+    assert!(error.contains("CHROME names `no-such-browser-for-rdrawcraft`"), "{error}");
     assert!(BROWSER_CANDIDATES.contains(&"google-chrome") && BROWSER_CANDIDATES.contains(&"chromium"));
 }
 
@@ -319,10 +319,10 @@ fn a_profile_name_is_long_random_and_not_made_from_the_process() {
     let names: std::collections::HashSet<String> = (0..200).map(|_| random_name()).collect();
     assert_eq!(names.len(), 200, "two names were the same");
     for name in &names {
-        let hex = name.strip_prefix("diacraft-web-dpr-").expect("the prefix");
+        let hex = name.strip_prefix("rdrawcraft-web-dpr-").expect("the prefix");
         assert_eq!(hex.len(), 32, "{name}");
         assert!(hex.chars().all(|c| c.is_ascii_hexdigit()), "{name}");
-        assert_ne!(*name, format!("diacraft-web-dpr-{}", std::process::id()), "a name another process can work out");
+        assert_ne!(*name, format!("rdrawcraft-web-dpr-{}", std::process::id()), "a name another process can work out");
     }
 }
 
@@ -375,14 +375,14 @@ fn names_that_are_all_taken_are_an_error() {
     assert!(error.contains("16 tries"), "{error}");
 }
 
-/// The case the security scan raised: a `DevToolsActivePort` that was on the machine before the browser started. The profile used to be `<temporary folder>/diacraft-web-dpr-<process number>`, made with `create_dir_all` (which
+/// The case the security scan raised: a `DevToolsActivePort` that was on the machine before the browser started. The profile used to be `<temporary folder>/rdrawcraft-web-dpr-<process number>`, made with `create_dir_all` (which
 /// takes a folder that is there), so a file planted at that path was read as the browser's and the check would have driven whatever listened on the port in it. A program that ends at once (`true`) writes no file of its own, so
 /// anything the start returns was not written by it.
 #[cfg(unix)]
 #[test]
 fn a_port_file_planted_where_the_old_name_was_is_not_taken_for_the_browsers() {
     let base = Folder::new("planted");
-    let planted = base.0.join(format!("diacraft-web-dpr-{}", std::process::id()));
+    let planted = base.0.join(format!("rdrawcraft-web-dpr-{}", std::process::id()));
     fs::create_dir_all(&planted).unwrap();
     fs::write(planted.join("DevToolsActivePort"), "9\n/devtools/browser/planted\n").unwrap();
     let error = Browser::start_in(&base.0, "true", "").err().expect("a program that ends at once is no browser");
@@ -396,7 +396,7 @@ fn a_port_file_planted_where_the_old_name_was_is_not_taken_for_the_browsers() {
 #[test]
 fn a_program_that_cannot_start_leaves_no_profile_behind() {
     let base = Folder::new("nostart");
-    let error = Browser::start_in(&base.0, "no-such-browser-for-diacraft", "").err().expect("no such program");
+    let error = Browser::start_in(&base.0, "no-such-browser-for-rdrawcraft", "").err().expect("no such program");
     assert!(error.contains("could not start"), "{error}");
     assert_eq!(fs::read_dir(&base.0).unwrap().count(), 0, "the profile folder is removed");
 }

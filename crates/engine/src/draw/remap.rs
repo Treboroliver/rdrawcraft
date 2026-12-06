@@ -13,7 +13,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, FormulaSlot, Sheet};
+use rdrawcraft_doc::{Cell, CellAddr, FormulaSlot, Sheet};
 
 /// The longest `ID` in digits (`u32::MAX` has ten).
 const MAX_DIGITS: usize = 10;
@@ -252,14 +252,14 @@ mod tests {
 
     #[test]
     fn a_reference_to_a_shape_not_copied_is_found_and_on_another_page_its_cell_becomes_its_cached_value() {
-        use diacraft_doc::CellName;
+        use rdrawcraft_doc::CellName;
         let map = map();
         assert!(refers_outside("Sheet.5!Width*0.5", &map));
         assert!(refers_outside("PAR(PNT(Sheet.4!Connections.X1,Sheet.9!Connections.Y1))", &map), "one of two is enough");
         assert!(!refers_outside("Sheet.4!Width", &map));
         assert!(!refers_outside("Width*2", &map) && !refers_outside("Pages[Site-2]!Sheet.5!EndY", &map) && !refers_outside("\"Sheet.5!\"", &map));
         let mut sheet = Sheet::default();
-        let value = |v: &str| Some(diacraft_doc::Value::from_text(v));
+        let value = |v: &str| Some(rdrawcraft_doc::Value::from_text(v));
         sheet.cells.insert(CellName::new("Width"), Cell::with_formula("Sheet.5!Width*0.5", value("2")));
         sheet.cells.insert(CellName::new("Height"), Cell::with_formula("Sheet.4!Height", value("3")));
         sheet.cells.insert(CellName::new("PinX"), Cell::with_formula("2*3", value("6")));
@@ -278,9 +278,9 @@ mod tests {
 
     #[test]
     fn a_cell_that_names_a_shape_that_is_going_is_its_cached_value() {
-        use diacraft_doc::CellName;
+        use rdrawcraft_doc::CellName;
         let mut sheet = Sheet::default();
-        let value = |v: &str| Some(diacraft_doc::Value::from_text(v));
+        let value = |v: &str| Some(rdrawcraft_doc::Value::from_text(v));
         sheet.cells.insert(CellName::new("Width"), Cell::with_formula("Sheet.3!Width*0.25", value("1")).with_unit("IN"));
         sheet.cells.insert(CellName::new("Height"), Cell::with_formula("Sheet.4!Height+Sheet.3!Height", value("5")));
         sheet.cells.insert(CellName::new("PinX"), Cell::with_formula("Sheet.4!PinX", value("2")));
@@ -296,13 +296,13 @@ mod tests {
 
     /// Three cells that name shape 5: one with a cached error, one with no cached value, one guarded.
     fn cells_that_freeze_three_ways() -> Arc<Sheet> {
-        use diacraft_doc::CellName;
+        use rdrawcraft_doc::CellName;
         let mut sheet = Sheet::default();
-        let mut with_error = Cell::with_formula("Sheet.5!Width*0.5", Some(diacraft_doc::Value::from_text("2"))).with_unit("IN");
+        let mut with_error = Cell::with_formula("Sheet.5!Width*0.5", Some(rdrawcraft_doc::Value::from_text("2"))).with_unit("IN");
         with_error.error = Some(Arc::from("#REF!"));
         sheet.cells.insert(CellName::new("Width"), with_error);
         sheet.cells.insert(CellName::new("Height"), Cell::with_formula("Sheet.5!Height", None));
-        sheet.cells.insert(CellName::new("LocPinX"), Cell::with_formula("GUARD(Sheet.5!Width*0.25)", Some(diacraft_doc::Value::from_text("1"))));
+        sheet.cells.insert(CellName::new("LocPinX"), Cell::with_formula("GUARD(Sheet.5!Width*0.25)", Some(rdrawcraft_doc::Value::from_text("1"))));
         Arc::new(sheet)
     }
 
@@ -345,16 +345,16 @@ mod tests {
 
     #[test]
     fn a_sheet_that_names_no_copy_is_the_same_sheet_and_one_that_does_is_a_new_one_with_the_same_cells_otherwise() {
-        use diacraft_doc::CellName;
+        use rdrawcraft_doc::CellName;
         let mut sheet = Sheet::default();
-        sheet.cells.insert(CellName::new("PinX"), Cell::constant(diacraft_doc::Value::from_text("2")));
+        sheet.cells.insert(CellName::new("PinX"), Cell::constant(rdrawcraft_doc::Value::from_text("2")));
         let sheet = Arc::new(sheet);
         assert!(Arc::ptr_eq(&remap_sheet(&sheet, &map(), false), &sheet));
         assert!(Arc::ptr_eq(&remap_sheet(&sheet, &map(), true), &sheet));
         let mut with = (*sheet).clone();
         with.cells.insert(
             CellName::new("BeginX"),
-            Cell::with_formula("PAR(PNT(Sheet.4!Connections.X1,Sheet.4!Connections.Y1))", Some(diacraft_doc::Value::from_text("3"))),
+            Cell::with_formula("PAR(PNT(Sheet.4!Connections.X1,Sheet.4!Connections.Y1))", Some(rdrawcraft_doc::Value::from_text("3"))),
         );
         let with = Arc::new(with);
         let next = remap_sheet(&with, &map(), false);

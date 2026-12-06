@@ -6,7 +6,7 @@
 //!   box by a power of ten, as the table says, is not written yet).
 //! * **`svg:d`** of a path: the sections as `M`, `L`, `C`, `Q` and `Z`, in the element's own view box, which stays. A section that ends where it began
 //!   closes with `Z`, so that the reader finds it closed again.
-//! * **`draw:enhanced-path`** of a custom shape: the rows of tier 1 (a `MoveTo` and `LineTo` outline in the forms DiaCraft's basic shapes use, a
+//! * **`draw:enhanced-path`** of a custom shape: the rows of tier 1 (a `MoveTo` and `LineTo` outline in the forms RDrawCraft's basic shapes use, a
 //!   lone `Ellipse` in the form of V50) as `M`, `L`, `Z` and `U`, in the 21600 view box, as give them. Any other row is refused in words:
 //!   its form is tier 2, which the tier-2 writer writes.
 //! * **`draw:enhanced-path` of a new custom shape** ([`new_outline`]): the sets of R30 (a section that is not filled, not stroked or not shown goes in a set with
@@ -16,22 +16,22 @@
 //!
 //! Every function gives the text or the words of why not; none guesses.
 
-use diacraft_doc::{Cell, FormulaSlot, Row, Section, Sheet};
-use diacraft_formula::Expr;
+use rdrawcraft_doc::{Cell, FormulaSlot, Row, Section, Sheet};
+use rdrawcraft_formula::Expr;
 
 use crate::read::geometry::ViewBox;
 use crate::read::names::Ns;
 
 /// Whether the kept standard markup draws the flipped shape's own outline. The save check uses this when the reader's plain rectangle or ellipse
-/// element record comes back as a custom shape. Read the actual path even when carried rows would give DiaCraft the original outline on reopening.
-pub fn matches_flipped_outline(sheet: &Sheet, children: &diacraft_doc::Passthrough) -> bool {
+/// element record comes back as a custom shape. Read the actual path even when carried rows would give RDrawCraft the original outline on reopening.
+pub fn matches_flipped_outline(sheet: &Sheet, children: &rdrawcraft_doc::Passthrough) -> bool {
     let Some((x, y)) = super::own::flips_of(sheet) else { return false };
     let (horizontal, vertical) = (x < 0.0, y < 0.0);
     if !horizontal && !vertical {
         return false;
     }
     let mut geometries = children.iter().filter_map(|p| match &p.node {
-        diacraft_doc::RawNode::Element(el) if el.name.as_ref() == "draw:enhanced-geometry" => Some(el),
+        rdrawcraft_doc::RawNode::Element(el) if el.name.as_ref() == "draw:enhanced-geometry" => Some(el),
         _ => None,
     });
     let Some(el) = geometries.next() else { return false };
@@ -184,7 +184,7 @@ pub(crate) fn path_text(sheet: &Sheet, vb: &ViewBox) -> Result<String, &'static 
 }
 
 /// What a cell's formula and value say as a share of the frame along one axis (`size` is the shape's `Width` or `Height`, `axis` the name `Width` or
-/// `Height`): the constant 0, the bare name, or the name times a number: the forms DiaCraft's basic shapes use. `None` for any other.
+/// `Height`): the constant 0, the bare name, or the name times a number: the forms RDrawCraft's basic shapes use. `None` for any other.
 fn share_of(cell: Option<&Cell>, axis: &str) -> Option<f64> {
     let cell = cell?;
     match cell.formula.text() {
@@ -194,7 +194,7 @@ fn share_of(cell: Option<&Cell>, axis: &str) -> Option<f64> {
     }
 }
 
-/// The text of `draw:enhanced-path` of a shape whose rows are the plain outline of DiaCraft's basic shapes, or the words of why it is not.
+/// The text of `draw:enhanced-path` of a shape whose rows are the plain outline of RDrawCraft's basic shapes, or the words of why it is not.
 pub(crate) fn enhanced_path(sheet: &Sheet) -> Result<String, &'static str> {
     let sections = geometry_sections(sheet);
     if sections.is_empty() {
@@ -254,7 +254,7 @@ pub(crate) fn enhanced_path(sheet: &Sheet) -> Result<String, &'static str> {
 const VIEW: f64 = 21_600.0;
 
 /// The most subpaths one outline writes: the reader makes a section of each and refuses a sheet at `MAX_SECTIONS_PER_SHEET - 4`, so a file with more is one it cannot read.
-const MOST_SUBPATHS: usize = diacraft_doc::MAX_SECTIONS_PER_SHEET - 8;
+const MOST_SUBPATHS: usize = rdrawcraft_doc::MAX_SECTIONS_PER_SHEET - 8;
 
 /// The most rows an outline is written from (the second form of R30 writes each twice, and the reader spends a command on each).
 const MOST_ROWS: usize = 100_000;
@@ -416,7 +416,7 @@ fn names_another(cell: &Cell, axis: &str) -> bool {
     false
 }
 
-/// A coordinate cell as a share of the frame along `axis`, and whether the reader gives back this very cell. A share in the forms DiaCraft's basic shapes use (the constant 0,
+/// A coordinate cell as a share of the frame along `axis`, and whether the reader gives back this very cell. A share in the forms RDrawCraft's basic shapes use (the constant 0,
 /// `Width`, `Width*k`) is itself, and plain when its formula is the text the reader writes for it; a formula that names another cell or calls a function is the share its value
 /// is at the size written (any other formula is written as its current value, and its cell is tier 2); any other cell is refused (R33 writes a length beside the size as an
 /// equation, which a later version does).
@@ -528,7 +528,7 @@ fn arc_piece(row: &Row, by_bow: bool, pen: (f64, f64), size: &Size) -> Result<(P
     Ok((Piece::Arc { ccw, bx, from: from_v, to: to_v }, end))
 }
 
-/// An `Ellipse` row with its axes along the frame's as the whole ellipse in the view box; whether it is DiaCraft's own form, which the reader gives back as the same row. A row
+/// An `Ellipse` row with its axes along the frame's as the whole ellipse in the view box; whether it is RDrawCraft's own form, which the reader gives back as the same row. A row
 /// whose axes are turned (the point on one axis is off the other's line), or that has no size, is refused.
 fn ellipse_body(row: &Row, size: &Size) -> Result<(Body, bool), &'static str> {
     let forms = [("X", "Width*0.5"), ("Y", "Height*0.5"), ("A", "Width"), ("B", "Height*0.5"), ("C", "Width*0.5"), ("D", "Height")];
@@ -785,7 +785,7 @@ pub(crate) fn new_outline(sheet: &Sheet) -> Result<NewOutline, &'static str> {
 
 /// A glue point's coordinate as a share of the frame: the share its formula says (`0`, `Width`, `Width*k`), or, for any other cell, **its value** over the shape's size along the axis (CPDOUBLE.ODG:
 /// a point a doubling put on a curve is `PNTX(POINTALONGPATH(...))`, a point on a straight edge of a shape whose corners are lengths is a length, and another program keeps such a point where
-/// it stands, not by the formula; the formula rides in DiaCraft's data and the value is where the glue point is). `None` when the value is no number or the size no length.
+/// it stands, not by the formula; the formula rides in RDrawCraft's data and the value is where the glue point is). `None` when the value is no number or the size no length.
 fn glue_share(cell: Option<&Cell>, axis: &str, size: Option<f64>) -> Option<f64> {
     share_of(cell, axis).or_else(|| {
         let value = cell?.value.as_ref()?.number().filter(|n| n.is_finite())?;
@@ -797,8 +797,8 @@ fn glue_share(cell: Option<&Cell>, axis: &str, size: Option<f64>) -> Option<f64>
 /// `draw:glue-points`, every row of the `Connection` section from row 0 in row order, in the view box `0 0 21600 21600` (a share *s* of the width is
 /// 21600 *s*, of the height 21600 (1 − *s*)), and `draw:glue-point-leaving-directions` from `DirX` and `DirY` (degrees clockwise as seen from the x axis, as the reader reads
 /// them) when every row has a way out. `None` when the rows are not `IX` 0, 1, 2, ... in order (the reader would not number them as the model does), or a coordinate is no
-/// number. A coordinate in the forms DiaCraft's basic shapes use (the constant 0, `Width`, `Width*k`, and the same of `Height`) is written as that share, which LibreOffice keeps
-/// when the frame is resized; any other is written from its value ([`glue_share`]), the share of the frame it stands at now, with its formula carried in DiaCraft's data.
+/// number. A coordinate in the forms RDrawCraft's basic shapes use (the constant 0, `Width`, `Width*k`, and the same of `Height`) is written as that share, which LibreOffice keeps
+/// when the frame is resized; any other is written from its value ([`glue_share`]), the share of the frame it stands at now, with its formula carried in RDrawCraft's data.
 pub(crate) fn glue_points_text(sheet: &Sheet) -> Option<(String, Option<String>)> {
     glue_points_listed(&glue_points_of(sheet)?)
 }
@@ -839,7 +839,7 @@ pub(crate) struct GluePoint {
     pub way: Option<(f64, f64)>,
 }
 
-/// The most rows of a `Connection` section a save writes as glue points of the file (the engine's doubling stops at 256, a snap reads 256): a longer section is carried in DiaCraft's data
+/// The most rows of a `Connection` section a save writes as glue points of the file (the engine's doubling stops at 256, a snap reads 256): a longer section is carried in RDrawCraft's data
 /// alone.
 pub(crate) const MOST_GLUE_POINTS: usize = 4096;
 
@@ -949,7 +949,7 @@ const WORDS_MODIFIER_TEXT: &str = "a modifier of the file that is not a number i
 mod tests {
     use std::sync::Arc;
 
-    use diacraft_doc::{CellName, Value};
+    use rdrawcraft_doc::{CellName, Value};
 
     use super::*;
 
@@ -1448,7 +1448,7 @@ mod tests {
         let (x, y, b) = (("X", "1", "Width*0.5"), ("Y", "0.5", "Height*0.5"), ("B", "0.5", "Height*0.5"));
         let whole = ellipse([x, y, ("A", "2", "Width"), b, ("C", "1", "Width*0.5"), ("D", "1", "Height")]).unwrap();
         assert_eq!(whole.path, "U 10800 10800 10800 10800 0 360 N");
-        assert!(whole.reader_form, "DiaCraft's own form comes back as the same row");
+        assert!(whole.reader_form, "RDrawCraft's own form comes back as the same row");
         let small = ellipse([x, y, ("A", "1.5", "Width*0.75"), b, ("C", "1", "Width*0.5"), ("D", "0.75", "Height*0.75")]).unwrap();
         assert_eq!(small.path, "U 10800 10800 5400 5400 0 360 N");
         assert!(!small.reader_form);
@@ -1482,7 +1482,7 @@ mod tests {
     }
 
     /// **A row that is not a share of the frame is written from its value** (CPDOUBLE.ODG): a point a doubling put on a curve (`PNTX(POINTALONGPATH(...))`) or a constant length is the
-    /// share of the frame it stands at, and a row in the forms DiaCraft's basic shapes use is the share its formula says.
+    /// share of the frame it stands at, and a row in the forms RDrawCraft's basic shapes use is the share its formula says.
     #[test]
     fn a_connection_row_that_is_no_share_is_listed_from_its_value() {
         let sheet = with_points(&[

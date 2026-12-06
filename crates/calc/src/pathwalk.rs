@@ -1,7 +1,7 @@
 //! Walking a path: the segments a section's rows draw, their lengths, the place a share of
 //! the length along, the direction there, and the place nearest a point.
 //!
-//! **What a walk is made of.** The rows of a `Geometry` section, drawn one row at a time by `diacraft_geom::build_row_draws`, become *pieces*:
+//! **What a walk is made of.** The rows of a `Geometry` section, drawn one row at a time by `rdrawcraft_geom::build_row_draws`, become *pieces*:
 //! each piece is a straight line, a quadratic or a cubic Bezier, and belongs to the **segment** (the drawn row, numbered from 1) that made it.
 //! A move, or a spline that does not start where the pen is, is a gap: it has no length and no place. Nothing closes a path.
 //!
@@ -14,10 +14,10 @@
 //! **Cost.** Building a walk and finding a nearest place are linear in the pieces; finding the place a length along is a binary search and one
 //! curve inversion. The caller charges the work before it asks (`fn_path.rs`).
 
-use diacraft_geom::kurbo::{
+use rdrawcraft_geom::kurbo::{
     CubicBez, Line, ParamCurve, ParamCurveArclen, ParamCurveDeriv, ParamCurveExtrema, ParamCurveNearest, PathSeg, Point, QuadBez, Rect, Vec2,
 };
-use diacraft_geom::{DrawStep, RowDraw};
+use rdrawcraft_geom::{DrawStep, RowDraw};
 
 /// A tangent shorter than this share of the path's extent has no direction (the derivative of a cubic that stops at an end).
 const NO_DIRECTION: f64 = 1e-12;
@@ -123,7 +123,7 @@ fn unit(seg: &PathSeg) -> Vec2 {
 
 /// Whether two points are one: the run's end and start, in the shape's frame (as `geom` closes a run).
 fn closed(start: Point, end: Point) -> bool {
-    diacraft_geom::is_closed(start, end)
+    rdrawcraft_geom::is_closed(start, end)
 }
 
 /// Cuts the corners of a run: the radius `r` is above 0.
@@ -391,7 +391,7 @@ impl Walk {
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-    use diacraft_geom::{Bound, GeomRow, build_row_draws, kurbo::Size};
+    use rdrawcraft_geom::{Bound, GeomRow, build_row_draws, kurbo::Size};
 
     use super::*;
 

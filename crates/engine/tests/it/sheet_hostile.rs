@@ -1,6 +1,6 @@
 //! Chained and hostile inputs for the ShapeSheet commands: the five cases of the design's section 11, "Chained and hostile", and the others the plan adds (long chains across
 //! pages, loops of `SETF`, renumber storms, formulas at the caps, pages that pass the budget), each held to a **count**: the steps the evaluator took and the commits it made
-//! (`diacraft_calc::work`), never a time. A twin of each that is timed is `#[ignore]`d and run by hand (`--ignored --nocapture`).
+//! (`rdrawcraft_calc::work`), never a time. A twin of each that is timed is `#[ignore]`d and run by hand (`--ignored --nocapture`).
 //!
 //! **The budget** (asked this task to settle it): the evaluator's steps are 20 million for the whole of a call, **shared by the pages it works out** (`calc_index::SharedSteps`):
 //! `sheet.set_cell` on the document's sheet or a style reaches every page, and a drawing of many pages each just under 20 million was worked out in as many budgets, which a file made for it
@@ -10,10 +10,10 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use diacraft_calc::{Budget, recalc_all, work};
-use diacraft_doc::{Cell, CellAddr, Document, RowKey, Value as Held};
-use diacraft_engine::Session;
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_calc::{Budget, recalc_all, work};
+use rdrawcraft_doc::{Cell, CellAddr, Document, RowKey, Value as Held};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 use serde_json::{Value, json};
 
 use crate::{blank_session, check_session, run, snapshot};
@@ -579,14 +579,14 @@ fn write_t(s: &mut Session, text: &str) -> (Result<Value, String>, Cost) {
 /// text one byte too long. The formulas that fit are worked out in steps that are their parts (about 1.5 a byte) and no more.
 fn formulas_at_the_caps() {
     let mut s = one_cell();
-    let max = diacraft_formula::MAX_NESTING;
+    let max = rdrawcraft_formula::MAX_NESTING;
     let (at, cost) = write_t(&mut s, &nested(max, 65_536));
     assert_eq!(at, Ok(json!(1.0)), "nested {max} deep, 65,536 bytes: {cost:?}");
     assert!(cost.steps <= 2 * 65_536, "{cost:?}");
     let (past, _) = write_t(&mut s, &nested(max + 1, 65_536));
     assert!(past.expect_err("one level too deep").contains("nested too deeply"));
     // A left-leaning chain at the depth of the tree.
-    let depth = diacraft_formula::MAX_DEPTH;
+    let depth = rdrawcraft_formula::MAX_DEPTH;
     let (at, _) = write_t(&mut s, &vec!["1"; depth].join("+"));
     assert_eq!(at, Ok(json!(depth as f64)));
     let (past, _) = write_t(&mut s, &vec!["1"; depth + 1].join("+"));

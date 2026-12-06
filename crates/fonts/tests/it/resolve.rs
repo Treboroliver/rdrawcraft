@@ -1,7 +1,7 @@
 //! Which face draws a name (the name, then its stand-in, then the default).
 
-use diacraft_fonts::synth::SynthFont;
-use diacraft_fonts::{FontDb, FontStyle, GenericClass, MatchKind, Origin};
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_fonts::{FontDb, FontStyle, GenericClass, MatchKind, Origin};
 
 use crate::{BOLD, ITALIC, REGULAR, bundled, only};
 

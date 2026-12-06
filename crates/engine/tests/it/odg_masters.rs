@@ -1,10 +1,10 @@
-//! The masters a stencil drop brings into an `.odg` drawing are carried in DiaCraft's document file like the file's own, and the shape
+//! The masters a stencil drop brings into an `.odg` drawing are carried in RDrawCraft's document file like the file's own, and the shape
 //! made from one keeps its link to it, so that a file read again has the shape linked to the master the file carries. A save that only returns Ok proves nothing
 //! about that: the file is opened again in a session of its own and the shape, its master and the sections the shape resolves are compared with the session's.
 
-use diacraft_doc::{Document, Owner, Resolver, ShapeRef, SheetRef};
-use diacraft_engine::Session;
-use diacraft_testkit::package::{MasterSpec, VsdxBuilder, shape};
+use rdrawcraft_doc::{Document, Owner, Resolver, ShapeRef, SheetRef};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::{MasterSpec, VsdxBuilder, shape};
 use serde_json::json;
 
 use crate::odg_build::{Dir, content_of, open_drawing, part_bytes};
@@ -46,7 +46,7 @@ pub fn assert_link_holds(made: &Document, read: &Document, at: usize, what: &str
         }
         // A group draws through its members and holds no geometry of its own: a group master's top-level shape.
         // The shape of the file is a group by its kind, or the session's shape or the file's has members.
-        let is_group = b.kind == diacraft_doc::ShapeType::Group || !a.children.is_empty() || !b.children.is_empty();
+        let is_group = b.kind == rdrawcraft_doc::ShapeType::Group || !a.children.is_empty() || !b.children.is_empty();
         assert!(name != "Geometry" || is_group || !own.is_empty(), "{what}: the shape of the file holds its geometry");
         assert_eq!(keys.len(), own.len(), "{what}: the {name} sections the shape resolves are its own");
         for key in keys {
@@ -71,7 +71,7 @@ fn a_shape_of_each_stencil_keeps_its_master_link_through_a_save_a_reopen_and_the
     let mut s = open_drawing(&dir, &four());
     let mut dropped = Vec::new();
     // The seven stencils of the first batches (the second batch's have their own checks, `stencils2_<stencil>.rs`).
-    for (n, stencil) in diacraft_engine::stencil::stencils().iter().filter(|st| st.default_open).enumerate() {
+    for (n, stencil) in rdrawcraft_engine::stencil::stencils().iter().filter(|st| st.default_open).enumerate() {
         let master = stencil.masters().first().unwrap();
         let made = run(&mut s, "shape.drop", json!({ "master": master.id, "stencil": stencil.id, "page": 0, "x": 1.0 + 2.0 * n as f64, "y": 5.0 }));
         dropped.push((format!("{}/{}", stencil.id, master.id), made["id"].as_u64().unwrap()));
@@ -140,9 +140,9 @@ fn a_group_dropped_from_a_master_of_several_shapes_keeps_its_links_and_its_membe
     run(&mut again, "file.open", json!({ "path": dir.path("a.odg") }));
     let read = again.document().unwrap().pages.get(0).unwrap().shapes.iter().find(|x| x.id == id).unwrap().clone();
     assert_eq!((read.master, read.master_shape), (in_session.master, in_session.master_shape), "the group's links");
-    let links = |shape: &diacraft_doc::Shape| -> Vec<(Option<u32>, usize)> {
+    let links = |shape: &rdrawcraft_doc::Shape| -> Vec<(Option<u32>, usize)> {
         let mut out = Vec::new();
-        let mut stack: Vec<&diacraft_doc::Shape> = shape.children.iter().map(|c| &**c).collect();
+        let mut stack: Vec<&rdrawcraft_doc::Shape> = shape.children.iter().map(|c| &**c).collect();
         stack.reverse();
         while let Some(m) = stack.pop() {
             out.push((m.master_shape, m.children.len()));
@@ -169,7 +169,7 @@ fn a_group_dropped_from_a_master_of_several_shapes_keeps_its_links_and_its_membe
 
 /// A stencil whose one master's part holds, in its `Shapes` and its `Connects`, nodes the model has no field for: an attribute of another namespace and a comment in each.
 fn kept_nodes_stencil() -> Vec<u8> {
-    let ns = diacraft_testkit::package::NS_2012;
+    let ns = rdrawcraft_testkit::package::NS_2012;
     let part = format!(
         "<MasterContents xmlns=\"{ns}\" xmlns:zz=\"urn:example:zz\"><Shapes zz:kept=\"1\"><!-- kept -->{}</Shapes><Connects zz:also=\"2\"><!-- kept too --></Connects></MasterContents>",
         shape(5, &format!("{LOOK}{}", box_cells(1.0, 1.0)))
@@ -178,14 +178,14 @@ fn kept_nodes_stencil() -> Vec<u8> {
 }
 
 /// The kept nodes of a master's `Shapes` and `Connects`, by key.
-fn kept_nodes(m: &diacraft_doc::Master) -> Vec<(String, diacraft_doc::Kept)> {
+fn kept_nodes(m: &rdrawcraft_doc::Master) -> Vec<(String, rdrawcraft_doc::Kept)> {
     m.ext
         .get()
         .map(|e| e.vsdx.0.iter().filter(|(k, _)| matches!(&**k, "Shapes" | "Connects")).map(|(k, v)| (k.to_string(), v.clone())).collect())
         .unwrap_or_default()
 }
 
-fn master_named<'d>(doc: &'d Document, name: &str) -> &'d diacraft_doc::Master {
+fn master_named<'d>(doc: &'d Document, name: &str) -> &'d rdrawcraft_doc::Master {
     doc.masters.iter().find(|m| m.name.as_deref() == Some(name)).unwrap_or_else(|| panic!("no master {name}"))
 }
 
@@ -196,7 +196,7 @@ fn master_named<'d>(doc: &'d Document, name: &str) -> &'d diacraft_doc::Master {
 #[test]
 fn a_master_whose_shapes_and_connects_hold_kept_nodes_saves_again_as_no_edit_in_an_odg() {
     let bytes = kept_nodes_stencil();
-    let (read, _) = diacraft_vsdx::read(&bytes, &diacraft_vsdx::Limits::default()).unwrap();
+    let (read, _) = rdrawcraft_vsdx::read(&bytes, &rdrawcraft_vsdx::Limits::default()).unwrap();
     let own = kept_nodes(read.masters.iter().next().unwrap());
     assert_eq!(
         own.iter().map(|(k, _)| k.as_str()).collect::<Vec<_>>(),
@@ -225,11 +225,11 @@ fn a_master_whose_shapes_and_connects_hold_kept_nodes_saves_again_as_no_edit_in_
 #[test]
 fn a_master_whose_shapes_and_connects_hold_kept_nodes_keeps_them_in_a_vsdx_through_a_save_and_a_reopen() {
     let bytes = kept_nodes_stencil();
-    let (read, _) = diacraft_vsdx::read(&bytes, &diacraft_vsdx::Limits::default()).unwrap();
+    let (read, _) = rdrawcraft_vsdx::read(&bytes, &rdrawcraft_vsdx::Limits::default()).unwrap();
     let own = kept_nodes(read.masters.iter().next().unwrap());
     let stencils = StencilDir::new();
     let dir = Dir::new();
-    let drawing = VsdxBuilder::new().page(diacraft_testkit::package::PageSpec::new(1, "P").shapes(&shape(1, &box_cells(1.0, 1.0)))).build();
+    let drawing = VsdxBuilder::new().page(rdrawcraft_testkit::package::PageSpec::new(1, "P").shapes(&shape(1, &box_cells(1.0, 1.0)))).build();
     let mut s = Session::new();
     run(&mut s, "file.open", json!({ "path": dir.write("a.vsdx", &drawing) }));
     let opened = open(&mut s, &stencils.write("kept.vssx", &bytes));
@@ -238,7 +238,7 @@ fn a_master_whose_shapes_and_connects_hold_kept_nodes_keeps_them_in_a_vsdx_throu
     let saved = run(&mut s, "file.save", json!({}));
     assert_eq!(saved["dirty"], false, "{saved}");
     let written = dir.read("a.vsdx");
-    let pkg = diacraft_opc::Package::read(&written, &diacraft_opc::Limits::default()).unwrap();
+    let pkg = rdrawcraft_opc::Package::read(&written, &rdrawcraft_opc::Limits::default()).unwrap();
     let masters: Vec<String> =
         pkg.parts().filter(|n| n.starts_with("/visio/masters/") && !n.ends_with("masters.xml") && !n.contains("_rels")).map(str::to_owned).collect();
     assert_eq!(masters.len(), 1, "{masters:?}");

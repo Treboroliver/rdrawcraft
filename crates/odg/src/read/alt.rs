@@ -3,19 +3,19 @@
 //!
 //! **What is read.** The first plain element of each kind among the shape's own children: character data and nothing else (no attribute, no element, comment or processing instruction in it), and
 //! at least one character. Its text is the row's `Value` as it is, with every space, line break and tab (a title of spaces is a row of spaces, which R13 counts as no alt text), in the
-//! form the files hold (`diacraft_doc::alt_text::standard_row`). **An element that is anything else stays kept markup** as it was before this mapping: an empty one, one with an attribute or a
+//! form the files hold (`rdrawcraft_doc::alt_text::standard_row`). **An element that is anything else stays kept markup** as it was before this mapping: an empty one, one with an attribute or a
 //! child, and the second of its kind. **An element that became a row is not kept**: the writer makes it again from the row, so a row and its element cannot disagree.
 //!
-//! **What DiaCraft's own data says over it.** A shape whose style carries a `User` section (DiaCraft's data: the rows the markup cannot say, as a formula in the title) is read with that section
-//! over the rows the markup gave. The elements are what another program edits, though, and LibreOffice keeps DiaCraft's attributes through an edit of a title: so where the carried section
+//! **What RDrawCraft's own data says over it.** A shape whose style carries a `User` section (RDrawCraft's data: the rows the markup cannot say, as a formula in the title) is read with that section
+//! over the rows the markup gave. The elements are what another program edits, though, and LibreOffice keeps RDrawCraft's attributes through an edit of a title: so where the carried section
 //! holds a row whose text is not the element's, **the element's text stands** ([`Alt::reconcile`]), as a row of the form the files hold, and an element another program took out empties the row.
-//! A carried section that holds no row for a text and an element that holds one is left to DiaCraft's data: it is how a shape whose text comes from its master is carried (`Gone`).
+//! A carried section that holds no row for a text and an element that holds one is left to RDrawCraft's data: it is how a shape whose text comes from its master is carried (`Gone`).
 
 use std::sync::Arc;
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::alt_text::{DESCRIPTION_ROW, SECTION, TITLE_ROW, standard_row};
-use diacraft_doc::{Section, SectionKey, Sheet};
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::alt_text::{DESCRIPTION_ROW, SECTION, TITLE_ROW, standard_row};
+use rdrawcraft_doc::{Section, SectionKey, Sheet};
 
 use super::Reader;
 use super::names::{Names, Ns};
@@ -101,9 +101,9 @@ impl Alt<'_> {
         Ok(())
     }
 
-    /// After DiaCraft's data was put over the rows: the element's text stands where the carried row holds another (see the module documentation). A carried section that has no row for
+    /// After RDrawCraft's data was put over the rows: the element's text stands where the carried row holds another (see the module documentation). A carried section that has no row for
     /// a text the element holds is given it (a title added to a shape in another program, or by a save into the file, after the section was carried); a carried row whose element is
-    /// gone is emptied; a row that says the element's text keeps the form it was carried in (a formula in a title). **No `User` section after DiaCraft's data is none to reconcile**: that
+    /// gone is emptied; a row that says the element's text keeps the form it was carried in (a formula in a title). **No `User` section after RDrawCraft's data is none to reconcile**: that
     /// is how a shape that takes its texts from its master is carried (`Gone`), and the elements it was written with are its master's.
     pub(crate) fn reconcile(&self, r: &mut Reader, sheet: &mut Sheet) -> Result<(), OdgError> {
         let key = SectionKey::new(SECTION, None);

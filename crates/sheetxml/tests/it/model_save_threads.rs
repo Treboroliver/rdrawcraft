@@ -5,8 +5,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, Document, ForeignData, Master, Media, Page, Shape, ShapeList, Value};
-use diacraft_sheetxml::model::{BlobId, CodecError, MemBlobs, PartRole, SaveThreads, SavedOwned, open_limits, save_parts_owned};
+use rdrawcraft_doc::{Cell, CellAddr, Document, ForeignData, Master, Media, Page, Shape, ShapeList, Value};
+use rdrawcraft_sheetxml::model::{BlobId, CodecError, MemBlobs, PartRole, SaveThreads, SavedOwned, open_limits, save_parts_owned};
 
 const MIB: u64 = 1 << 20;
 

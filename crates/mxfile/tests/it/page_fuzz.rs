@@ -58,7 +58,7 @@ fn the_seeds_hold_the_law() {
 #[test]
 fn the_recipe_reaches_the_mapping_and_not_only_the_file() {
     let every_shape: Vec<u8> = (0..36u8).flat_map(|s| [s, 0, s, 3, 2, 1]).collect();
-    let read = diacraft_mxfile::read(law::recipe_page(&every_shape).as_bytes(), &diacraft_mxfile::Limits::default()).unwrap();
+    let read = rdrawcraft_mxfile::read(law::recipe_page(&every_shape).as_bytes(), &rdrawcraft_mxfile::Limits::default()).unwrap();
     let shapes: usize = read.doc.pages.get(0).map_or(0, |p| p.shapes.len());
     assert!(shapes >= 20, "{shapes} shapes");
     for class in ["drawio_shape_approximated", "drawio_effect_dropped", "drawio_not_read_yet", "drawio_style_keys_ignored", "drawio_style_bad_value"]
@@ -67,9 +67,9 @@ fn the_recipe_reaches_the_mapping_and_not_only_the_file() {
     }
     assert!(read.doc.pages.get(0).is_some_and(|p| p.sheet.sections.iter().any(|s| s.name.as_str() == "Layer")), "the second layer's row");
     let nested: Vec<u8> = (0..60u8).flat_map(|i| [i % 36, 4, i, 3, 2, 0]).collect();
-    let read = diacraft_mxfile::read(law::recipe_page(&nested).as_bytes(), &diacraft_mxfile::Limits::default()).unwrap();
+    let read = rdrawcraft_mxfile::read(law::recipe_page(&nested).as_bytes(), &rdrawcraft_mxfile::Limits::default()).unwrap();
     let mut deepest = 0;
-    let mut stack: Vec<(std::sync::Arc<diacraft_doc::Shape>, usize)> = read.doc.pages.get(0).unwrap().shapes.iter().map(|s| (s.clone(), 1)).collect();
+    let mut stack: Vec<(std::sync::Arc<rdrawcraft_doc::Shape>, usize)> = read.doc.pages.get(0).unwrap().shapes.iter().map(|s| (s.clone(), 1)).collect();
     while let Some((shape, depth)) = stack.pop() {
         deepest = deepest.max(depth);
         stack.extend(shape.children.iter().map(|c| (c.clone(), depth + 1)));
@@ -85,10 +85,10 @@ fn the_recipe_reaches_the_connectors_and_their_glue() {
     let cells: Vec<u8> = (0..120u8)
         .flat_map(|i| if i % 3 == 0 { [28 + i % 8, 0, 4, 16, 0, 8] } else { [i % 28, if i % 5 == 0 { 4 } else { 0 }, 0, 3, 9, 0] })
         .collect();
-    let read = diacraft_mxfile::read(law::recipe_page(&cells).as_bytes(), &diacraft_mxfile::Limits::default()).unwrap();
+    let read = rdrawcraft_mxfile::read(law::recipe_page(&cells).as_bytes(), &rdrawcraft_mxfile::Limits::default()).unwrap();
     let page = read.doc.pages.get(0).unwrap();
     let mut connectors = 0;
-    let mut stack: Vec<std::sync::Arc<diacraft_doc::Shape>> = page.shapes.iter().cloned().collect();
+    let mut stack: Vec<std::sync::Arc<rdrawcraft_doc::Shape>> = page.shapes.iter().cloned().collect();
     while let Some(shape) = stack.pop() {
         connectors += usize::from(shape.sheet.cells.contains_key("BeginX"));
         stack.extend(shape.children.iter().cloned());
@@ -105,11 +105,11 @@ fn the_recipe_reaches_route_candidates_and_their_labels() {
     for (flags, should_route) in [(0, false), (14, true)] {
         // The connector's label byte selects "x" and the next cell as source; 16 selects the cell after that as target.
         let cells = [28, 0, 4, 16, flags, 11, 0, 0, 0, 3, 2, 0, 0, 0, 0, 3, 2, 0];
-        let read = diacraft_mxfile::read(law::recipe_page(&cells).as_bytes(), &diacraft_mxfile::Limits::default()).unwrap();
+        let read = rdrawcraft_mxfile::read(law::recipe_page(&cells).as_bytes(), &rdrawcraft_mxfile::Limits::default()).unwrap();
         let page = read.doc.pages.get(0).unwrap();
         let edge = page.shapes.iter().find(|s| s.sheet.cells.contains_key("BeginX")).unwrap();
         let text = edge.text.as_ref().expect("the connector label");
-        assert!(text.parts.iter().any(|p| matches!(p, diacraft_doc::TextPart::Chars(s) if s.as_ref() == "x")));
+        assert!(text.parts.iter().any(|p| matches!(p, rdrawcraft_doc::TextPart::Chars(s) if s.as_ref() == "x")));
         assert_eq!(read.report.to_route.len(), usize::from(should_route), "flags {flags}");
         if should_route {
             let routed = &read.report.to_route[0];

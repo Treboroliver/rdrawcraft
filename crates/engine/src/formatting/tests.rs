@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, Document, Owner, RowKey, SectionKey, Shape, ShapeList, Sheet, Text, TextPart, Value};
+use rdrawcraft_doc::{Cell, CellAddr, Document, Owner, RowKey, SectionKey, Shape, ShapeList, Sheet, Text, TextPart, Value};
 
 use super::counts;
 use super::quick::{QuickStyle, format_quick_style};
@@ -320,12 +320,12 @@ fn page_of(n: u32) -> Document {
 
 /// The counts of the walks of this thread: the shapes the walks of one pass visited, and the shapes `Document::find_shape` visited.
 fn walks() -> (usize, u64) {
-    (NODES_WALKED.with(std::cell::Cell::get), diacraft_doc::work::finds_visited())
+    (NODES_WALKED.with(std::cell::Cell::get), rdrawcraft_doc::work::finds_visited())
 }
 
 fn reset_walks() {
     NODES_WALKED.with(|c| c.set(0));
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
 }
 
 #[test]
@@ -415,7 +415,7 @@ fn a_quick_style_makes_the_shapes_follow_the_theme_in_one_pass_and_walks_the_pag
     // Take the style links off every shape, so that the style has something to make them follow.
     for index in 0..n as usize {
         let shape = Arc::make_mut(page_mut(&mut doc, 1).unwrap().shapes.get_mut(index).unwrap());
-        Arc::make_mut(&mut shape.sheet).links = diacraft_doc::Links::default();
+        Arc::make_mut(&mut shape.sheet).links = rdrawcraft_doc::Links::default();
     }
     let ids: Vec<u32> = (0..2_000).map(|k| 1 + k * 10).collect();
     reset_walks();

@@ -14,8 +14,8 @@
 //! * **Effects**: 1 and 2 none, 3 to 5 a soft, a deep and a tight shadow, 6 none. A look with no shadows has none.
 //! * **Fonts**: 1 to 3 the colour the shape's font colour picks, 4 to 6 white (`lt1`), 6 bold.
 
-use diacraft_color::{ColorTransform, Rgba, SchemeSlot};
-use diacraft_doc::{
+use rdrawcraft_color::{ColorTransform, Rgba, SchemeSlot};
+use rdrawcraft_doc::{
     ColourVariant, EffectEntry, FillEntry, FillProps, FontProps, GradientEntry, GradientKind, LineEntry, LineEx, ShadowEntry, StyleLists,
     StyleVariant, ThemeBase, ThemeColour, ThemeEntries, ThemeStop, VarStyle,
 };

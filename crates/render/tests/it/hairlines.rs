@@ -10,10 +10,10 @@ use std::collections::HashSet;
 use std::ops::Range;
 use std::sync::Arc;
 
-use diacraft_doc::Document;
-use diacraft_render::export::{export_png, unpremultiply};
-use diacraft_render::{Paint, Pixmap, Rendered, Renderer, Target, View};
-use diacraft_testkit::build::ShapeBuilder;
+use rdrawcraft_doc::Document;
+use rdrawcraft_render::export::{export_png, unpremultiply};
+use rdrawcraft_render::{Paint, Pixmap, Rendered, Renderer, Target, View};
+use rdrawcraft_testkit::build::ShapeBuilder;
 use kurbo::{Affine, BezPath, PathEl, Rect, Shape as _, Stroke};
 
 use crate::support::*;
@@ -214,7 +214,7 @@ fn png_centres_a_thin_stroke_on_its_paper_coordinate() {
         let view = View::fit_page(&doc, 1, f64::from(ppi)).unwrap();
         for threads in [1, 2] {
             let mut renderer = Renderer::new();
-            renderer.set_parallel(diacraft_render::Parallel::eager(threads));
+            renderer.set_parallel(rdrawcraft_render::Parallel::eager(threads));
             let pixels = png_pixels(&mut renderer, &doc, f64::from(ppi));
             assert_eq!(renderer.par_stats().walks_shared > 0, renderer.parallel().usable_threads() > 1);
             let column = ppi;
@@ -260,7 +260,7 @@ struct Probe {
     /// The paths of the strokes, in paper inches, in the same order.
     paths: Vec<BezPath>,
     fills: Vec<Rect>,
-    skipped: Vec<diacraft_render::Skipped>,
+    skipped: Vec<rdrawcraft_render::Skipped>,
 }
 
 impl Probe {
@@ -768,7 +768,7 @@ const AT_125: Screen = Screen { ppi: 120.0, offset: 0.0 };
 /// the page's whole inches on the middles of pixels (its projected corners, and lines that keep their row when moved up half a pixel).
 const AT_100: Screen = Screen { ppi: 95.0, offset: 0.5 };
 
-/// DiaCraft's own window at 100% zoom and a display scaling of 1 (egui's pixels per point): 96 points to the inch, the same phase.
+/// RDrawCraft's own window at 100% zoom and a display scaling of 1 (egui's pixels per point): 96 points to the inch, the same phase.
 const OWN_100: Screen = Screen { ppi: 96.0, offset: 0.5 };
 
 impl Screen {
@@ -887,7 +887,7 @@ fn check_sides(screen: Screen, table: &[Profile], at: &str) {
     }
 }
 
-/// Checks the corners on a screen against a table. `closing` is the grey DiaCraft holds the 125% screen's closing pixel to, where it
+/// Checks the corners on a screen against a table. `closing` is the grey RDrawCraft holds the 125% screen's closing pixel to, where it
 /// differs ([`at_125_percent_the_corners_...`]).
 fn check_corners(screen: Screen, table: &[Corners], closing: Option<u8>, at: &str) {
     for &(points, moved, corners) in table {
@@ -921,7 +921,7 @@ fn at_125_percent_the_corners_hold_the_sides_colour_and_a_1_point_corner_its_fri
     // corner holds both sides' fringes (grey 195 on the screen, where a side's is 223). At 1 point the corners are where the sides' halves meet,
     // and the darkest pixel of each is the screen's within `CORNER_GREYS`. Two kinds of pixel differ more: those outside a corner that only the
     // round join reaches (`SMALL_JOIN_GREYS`), and the pixel where the outline closes, the lower left, which the screen draws darker (20) than
-    // the side it lies on (43), as though the outline's two ends overlapped there. DiaCraft joins that corner as it joins the others,
+    // the side it lies on (43), as though the outline's two ends overlapped there. RDrawCraft joins that corner as it joins the others,
     // so that pixel is held to the side's 43.
     check_corners(AT_125, &R1_CORNERS_125, Some(43), "125%");
     for moved in [false, true] {
@@ -936,7 +936,7 @@ fn at_125_percent_the_corners_hold_the_sides_colour_and_a_1_point_corner_its_fri
 fn at_100_percent_every_measured_weight_sits_on_whole_pixels_and_1_point_with_its_own_fringes() {
     // The 100% screen keeps one darkest row at all three weights through the half-pixel move: 0.24 and 0.75 points (0.32 and 0.99 of its
     // pixel) a single near-black row, 1 point (1.32 pixels) a black row with grey 214 each side, its own weight's ink centred, at both places;
-    // all four corners reach black. Unlike 125%, where 1 point is 1.67 pixels and falls where it is. DiaCraft's own window at a display
+    // all four corners reach black. Unlike 125%, where 1 point is 1.67 pixels and falls where it is. RDrawCraft's own window at a display
     // scaling of 1 draws 96 pixels to the inch (0.32, 1.00 and 1.33 pixels) and sits on the same rows with fringes a byte or two apart.
     for screen in [AT_100, OWN_100] {
         let at = format!("{} pixels to the inch", screen.ppi);
@@ -1146,7 +1146,7 @@ fn r2_measured_100(cap: u32) -> Cadence {
 fn at_125_percent_a_dashed_rectangle_starts_on_its_first_vertex_runs_on_round_every_corner_and_cuts_its_last_gap() {
     // The 125% screen: 1.5 points is 2.5 pixels, so pattern 2 repeats every 30. Under both caps the first mark covers the first vertex, the
     // pattern runs on round all four corners, and the perimeter (744 pixels, 24 repeats and 24 pixels) ends in a cut gap: 5.89 pixels of path
-    // under `LineCap` 0, of which the left side's scan sees 4.22 white, the first horizontal mark covering the last 1.67 of it. DiaCraft reads
+    // under `LineCap` 0, of which the left side's scan sees 4.22 white, the first horizontal mark covering the last 1.67 of it. RDrawCraft reads
     // within one of the screen's pixels of every length, the screen's own accuracy, and repeats at exactly 30: it already drew this before the
     // thin-line change, which leaves a 2.5 pixel line alone. What is left is half a pixel along each side, one way on the sides drawn right
     // and down and the other on the sides drawn up and left, and a first round cap that reaches half a pixel less far on the screen.
@@ -1161,12 +1161,12 @@ fn at_125_percent_a_dashed_rectangle_starts_on_its_first_vertex_runs_on_round_ev
 fn at_100_percent_a_dashed_rectangle_starts_on_its_first_vertex_runs_on_round_every_corner_and_cuts_its_last_gap() {
     // The 100% screen, its view at 95 pixels to the inch: 1.5 points is 1.98 pixels, a repeat of 23.75 that meets the pixels at another place
     // each time, a perimeter of 589 (24 repeats and 19 pixels) and a cut gap of 4.80 pixels of path under `LineCap` 0 and 3.60 under 1, of
-    // which the left side's scan sees 3.30 and 2.11 white. DiaCraft reads within one of the screen's pixels of every length but these, each
+    // which the left side's scan sees 3.30 and 2.11 white. RDrawCraft reads within one of the screen's pixels of every length but these, each
     // where the screen's own readings depart from its pattern or from where the line specs put an end:
     // - the piece of mark before the upper right corner (8.81 and 8.09 on the screen, about 10.3 and 9.4 here): the screen's first marks put
     //   the start of that mark, the thirteenth, at 283.7 along the path and its corner reading puts it at 285.7, 2 pixels off its own repeat,
-    //   and DiaCraft's is where the repeat puts it; held to 2 pixels;
-    // - under `LineCap` 1, what the left side's scan reads at the closure (2.11 white and a foot of 1.49 on the screen): DiaCraft's first mark
+    //   and RDrawCraft's is where the repeat puts it; held to 2 pixels;
+    // - under `LineCap` 1, what the left side's scan reads at the closure (2.11 white and a foot of 1.49 on the screen): RDrawCraft's first mark
     //   starts on the vertex, so its flat end lies on the middle of the scan's pixel there and covers half of it, and the
     //   white and the foot are read off a half-grey; they are not compared, and that half is checked instead. The screen draws a flat cap's
     //   mark from half a pixel before the vertex (its lead of 0.50), so it covers the whole pixel.
@@ -1182,7 +1182,7 @@ fn at_100_percent_a_dashed_rectangle_starts_on_its_first_vertex_runs_on_round_ev
     let (x0, y0) = AT_100.origin();
     let half = ink(&r, Screen::pixel(x0), Screen::pixel(y0));
     assert!((half - 0.5).abs() < 0.02, "100%, cap 1: the first mark covers half of the left side's pixel at the vertex: {half}");
-    // DiaCraft's own window at a display scaling of 1 (96 pixels to the inch) draws the same dashes by the specs: 1.5 points is 2 pixels. At
+    // RDrawCraft's own window at a display scaling of 1 (96 pixels to the inch) draws the same dashes by the specs: 1.5 points is 2 pixels. At
     // the same phase a flat cap's first mark again covers half of the left side's pixel at the vertex.
     for cap in [0, 1] {
         let found = read_cadence(&r2(OWN_100, cap), OWN_100);

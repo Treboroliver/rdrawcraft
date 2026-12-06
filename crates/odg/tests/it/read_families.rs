@@ -2,7 +2,7 @@
 //! vector per family, each with the traits the census counts for it (names only: no sample's bytes), read to cells. Also the two tests the
 //! plan names beside the vectors: the shape index's numbering, and markup the reader does not model being kept or counted.
 
-use diacraft_odg::{Limits, read};
+use rdrawcraft_odg::{Limits, read};
 
 use crate::build::{DRAWING, manifest, write};
 use crate::drawing::{Drawing, NS, cell, close, cm, meta, num, odf, odf_page, only, page, settings, shape};
@@ -12,7 +12,7 @@ const BODY: &str = r#"<draw:rect draw:name="r" svg:x="2cm" svg:y="3cm" svg:width
 
 /// Reads `d` and checks the two shapes of [`BODY`].
 #[track_caller]
-fn reads_body(bytes: &[u8]) -> diacraft_odg::ReadReport {
+fn reads_body(bytes: &[u8]) -> rdrawcraft_odg::ReadReport {
     let (doc, report) = match read(bytes, &Limits::default()) {
         Ok(done) => done,
         Err(e) => panic!("{} ({e})", e.class()),
@@ -79,7 +79,7 @@ fn reads_every_generator_family_the_census_found() {
     let flat = format!(
         "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<office:document {NS} office:version=\"1.3\" office:mimetype=\"application/vnd.oasis.opendocument.graphics\"><office:body><office:drawing/></office:body></office:document>"
     );
-    assert_eq!(diacraft_odg::sniff(flat.as_bytes()), Some(diacraft_odg::Variant::Drawing));
+    assert_eq!(rdrawcraft_odg::sniff(flat.as_bytes()), Some(rdrawcraft_odg::Variant::Drawing));
     assert_eq!(read(flat.as_bytes(), &Limits::default()).map(|(doc, _)| doc.pages.len()).ok(), Some(0), "a flat drawing with no page reads");
     // 5 and 6: the OpenOffice.org line, 1.0 and 1.1 with the manifest's DOCTYPE, and 1.2 without.
     for (version, doctype) in [("1.0", true), ("1.1", true), ("1.2", false)] {
@@ -156,7 +156,7 @@ fn shape_index_numbers_document_order_per_page() {
     // Page 2 numbers from 1 again.
     assert_eq!(shape(&doc, 1, 0).id, 1);
     assert_eq!(index.ordinal(1, 1), Some(1));
-    assert_eq!(index.page(1).map(|p| p.source), Some(diacraft_odg::PageSource::Page(1)));
+    assert_eq!(index.page(1).map(|p| p.source), Some(rdrawcraft_odg::PageSource::Page(1)));
     assert_eq!(index.page(2), None);
 }
 
@@ -220,7 +220,7 @@ fn odg_package_the_reader_refuses_what_holds_no_drawing() {
     );
     // A template reads, and says so.
     let (_, report) = read(&crate::build::package(crate::build::TEMPLATE, d.files()), &Limits::default()).unwrap();
-    assert_eq!(report.variant, Some(diacraft_odg::Variant::Template));
+    assert_eq!(report.variant, Some(rdrawcraft_odg::Variant::Template));
 }
 
 #[test]

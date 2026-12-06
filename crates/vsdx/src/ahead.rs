@@ -33,9 +33,9 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard, PoisonError};
 
-use diacraft_container::Work;
-use diacraft_opc::xml::{El, Node, XmlLimits};
-use diacraft_sheetxml::LookaheadHook;
+use rdrawcraft_container::Work;
+use rdrawcraft_opc::xml::{El, Node, XmlLimits};
+use rdrawcraft_sheetxml::LookaheadHook;
 
 use crate::ns::{Scope, ScopeExt};
 use crate::reader::{Reader, RelMap};
@@ -301,7 +301,7 @@ impl Ahead {
         #[cfg(feature = "test-support")]
         injected_panic(bytes);
         let limits = XmlLimits { max_nodes: job.max_nodes.min(self.xml.max_nodes), ..self.xml.clone() };
-        let (tree, items) = diacraft_container::xml::parse_measured(bytes, &limits, &mut Work::default()).ok()?;
+        let (tree, items) = rdrawcraft_container::xml::parse_measured(bytes, &limits, &mut Work::default()).ok()?;
         let figures = TreeFigures::of(&tree);
         Some(Fetched { tree, items, figures })
     }
@@ -392,7 +392,7 @@ impl<'p> Lookahead<'p> {
 /// one item to six bytes** (a real page is one to nine) **makes more items than that and is not parsed ahead**: the read parses it when it comes to it.
 fn reservation(bytes: &[u8]) -> (u64, usize) {
     let items = bytes.len() / 6 + 64;
-    let fixed = crate::cost::parse_fixed_bytes(diacraft_opc::xml::parse_size(bytes));
+    let fixed = crate::cost::parse_fixed_bytes(rdrawcraft_opc::xml::parse_size(bytes));
     (fixed.saturating_add((items as u64).saturating_mul(crate::cost::TREE_ITEM_BYTES)), items)
 }
 

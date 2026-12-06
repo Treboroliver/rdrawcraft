@@ -2,7 +2,7 @@
 //! undo step. The window's Find and Replace dialog runs these (Find Next is `edit.find` from the place of the last match with a limit of one); a program calls them
 //! straight. Neither opens a dialog.
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 use serde_json::{Map, Value, json};
 
 use super::params::{optional_whole, page_for};

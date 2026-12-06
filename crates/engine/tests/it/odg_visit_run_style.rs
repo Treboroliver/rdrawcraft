@@ -1,6 +1,6 @@
-//! A regression found by the 0.2.4 gate: after an `.odg` has gone through `.diacraft` and come back, a span of an automatic text style that a second shape shares is written with the
+//! A regression found by the 0.2.4 gate: after an `.odg` has gone through `.rdrawcraft` and come back, a span of an automatic text style that a second shape shares is written with the
 //! style the file gave it, **with every property the file's style stated** (the sizes and weights of the Asian and complex scripts among them), and not with a new style made from the cells that lost
-//! them and says the defaults. The crate-level visit and the cause are in the odg crate's `visit_run_style.rs`; here are the ways the engine takes a file through `.diacraft`.
+//! them and says the defaults. The crate-level visit and the cause are in the odg crate's `visit_run_style.rs`; here are the ways the engine takes a file through `.rdrawcraft`.
 //!
 //! The vector is made by code from the ODF 1.4 Part 3 vocabulary (the default style §16.2, the text properties §16.29): an ODF 1.2 package whose graphic default style states the face of the complex
 //! script, the text styles `T1` (a size and a weight in the three scripts) and `T2` (the same, and a language and a country), shape A with a span of `T1` and then one of `T2` in its paragraph and shape
@@ -97,21 +97,21 @@ fn sources() -> Vec<(String, &'static str, Vec<u8>)> {
     out
 }
 
-/// The plain visit: `source` as `name`, saved as `a.diacraft`, which a session of its own opens and saves as `b.odg`. Gives `b.odg`.
+/// The plain visit: `source` as `name`, saved as `a.rdrawcraft`, which a session of its own opens and saves as `b.odg`. Gives `b.odg`.
 fn visit(dir: &Dir, name: &str, source: &[u8]) -> Vec<u8> {
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.write(name, source) }));
-    run(&mut s, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
-    let mut t = opened(&dir.path("a.diacraft"));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
+    let mut t = opened(&dir.path("a.rdrawcraft"));
     run(&mut t, "file.save_as", json!({ "path": dir.path("b.odg") }));
     dir.read("b.odg")
 }
 
-/// Save As `.diacraft` and then as `.odg` in one session. Gives `b.odg`.
+/// Save As `.rdrawcraft` and then as `.odg` in one session. Gives `b.odg`.
 fn save_as_both(dir: &Dir, name: &str, source: &[u8]) -> Vec<u8> {
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.write(name, source) }));
-    run(&mut s, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
     run(&mut s, "file.save_as", json!({ "path": dir.path("b.odg") }));
     dir.read("b.odg")
 }
@@ -178,7 +178,7 @@ fn problems(what: &str, file: &[u8]) -> Vec<String> {
     found
 }
 
-/// **The plain visit** (open, Save As `.diacraft`, reopen, Save As `.odg`: the command line's `roundtrip --via diacraft`): red on 898db0ef, where the span of shape B is written with a new style that lost the
+/// **The plain visit** (open, Save As `.rdrawcraft`, reopen, Save As `.odg`: the command line's `roundtrip --via rdrawcraft`): red on 898db0ef, where the span of shape B is written with a new style that lost the
 /// Asian and complex sizes and the Asian weight.
 #[test]
 fn the_plain_visit_gives_both_spans_every_property_of_their_style() {
@@ -186,9 +186,9 @@ fn the_plain_visit_gives_both_spans_every_property_of_their_style() {
     assert!(found.is_empty(), "{found:#?}");
 }
 
-/// **Save As `.diacraft` and then as `.odg` in one session** writes the same file.
+/// **Save As `.rdrawcraft` and then as `.odg` in one session** writes the same file.
 #[test]
-fn saving_as_diacraft_and_then_as_odg_gives_both_spans_every_property_of_their_style() {
+fn saving_as_rdrawcraft_and_then_as_odg_gives_both_spans_every_property_of_their_style() {
     let found: Vec<String> =
         sources().into_iter().flat_map(|(what, name, source)| problems(&what, &save_as_both(&Dir::new(), name, &source))).collect();
     assert!(found.is_empty(), "{found:#?}");
@@ -283,7 +283,7 @@ fn mixed_problems(what: &str, kind: &str, way: &str, file: &[u8]) -> Vec<String>
     found
 }
 
-/// Open, Save As `.diacraft`, reopen and Save As `.odg` keeps both languages, both shapes and every text of two spans of mixed scripts that share one style, as a package
+/// Open, Save As `.rdrawcraft`, reopen and Save As `.odg` keeps both languages, both shapes and every text of two spans of mixed scripts that share one style, as a package
 /// and as a flat drawing, on the first visit and the second. The class was closed; the crate-level twin is in the odg crate's `visit_run_style.rs`.
 #[test]
 fn a_visit_keeps_both_languages_of_mixed_script_spans_that_share_a_style() {

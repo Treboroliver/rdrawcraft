@@ -25,14 +25,14 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use diacraft_engine::draw::route::Dir;
+use rdrawcraft_engine::draw::route::Dir;
 use egui::{Context, CornerRadius, Key, Modifiers, Painter, Pos2, Rect, Sense, Shape, Stroke, StrokeKind, Ui, pos2, vec2};
 use serde_json::{Value, json};
 
 use super::geom::P;
 use super::scene::{Item, Kind};
 use super::{Cx, HIT_REACH, Tool};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::stencils::{Art, Figure, MasterInfo, StencilInfo};
 use crate::theme::Tokens;
 
@@ -282,10 +282,10 @@ impl AutoState {
     }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Whether the View > Visual Aids > AutoConnect box shows ticked: the drawing's box, with the program-wide setting over it (off, nothing is on).
     pub(crate) fn autoconnect_box(&self) -> bool {
-        self.ui.enable_autoconnect && self.session.document().is_none_or(diacraft_engine::view::autoconnect_on)
+        self.ui.enable_autoconnect && self.session.document().is_none_or(rdrawcraft_engine::view::autoconnect_on)
     }
 
     /// Whether AutoConnect works with what the window is doing: the box is on, the Pointer Tool is in use and no text box, Format Painter or other mode has the pointer.
@@ -309,7 +309,7 @@ impl DiacraftApp {
         let auto = &self.ui.edit.auto;
         json!({
             "program": self.ui.enable_autoconnect,
-            "drawing": self.session.document().is_none_or(diacraft_engine::view::autoconnect_on),
+            "drawing": self.session.document().is_none_or(rdrawcraft_engine::view::autoconnect_on),
             "arrows": auto.hover.filter(|h| h.shown).map(|h| h.id),
             "flyout": auto.flyout.as_ref().filter(|f| f.open).map(|f| json!({
                 "from": f.from,
@@ -350,7 +350,7 @@ impl DiacraftApp {
 
     /// The masters the flyout offers: **the Quick Shapes of the stencil the Shapes window shows** that the strip may offer, the first [`MAX_FLYOUT`] of them (the first four of the stencil that is selected, changed by what is in its Quick Shapes),
     /// the stencil's first ones when it has none
-    /// And the next stencil's where it feeds the strip nothing ([`DiacraftApp::autoconnect_offer`], which `stencil.quick`'s `offer` agrees with); and the
+    /// And the next stencil's where it feeds the strip nothing ([`RdrawcraftApp::autoconnect_offer`], which `stencil.quick`'s `offer` agrees with); and the
     /// figure each is drawn with.
     fn flyout_masters(&mut self, ctx: &Context) -> Offer {
         let masters = self.autoconnect_offer();
@@ -633,7 +633,7 @@ impl DiacraftApp {
         let doc = self.session.document()?;
         let per_inch = self.ui.edit.scene.as_ref().filter(|s| s.page == page)?.per_inch;
         let (w, h) = (master.width.max(0.0), master.height.max(0.0));
-        let centre = diacraft_engine::draw::autoconnect_centre(doc, page, from, side.dir(), (w, h))?;
+        let centre = rdrawcraft_engine::draw::autoconnect_centre(doc, page, from, side.dir(), (w, h))?;
         let ghost = Ghost { centre: (centre.0 / per_inch, centre.1 / per_inch), size: (w / per_inch, h / per_inch) };
         (ghost.centre.0.is_finite() && ghost.centre.1.is_finite()).then_some(ghost)
     }

@@ -1,6 +1,6 @@
-//! **The stand-in of a `draw:gradient`**: the cells DiaCraft draws another program's gradient with, made once, when the
+//! **The stand-in of a `draw:gradient`**: the cells RDrawCraft draws another program's gradient with, made once, when the
 //! definition is read, and shared by every style that names it. The definition itself is held as written (`odfdoc.rs`), and the fill that names it (`held.rs`), so nothing here is
-//! written back: this is what DiaCraft **draws**, as near as its own layouts let it to what LibreOffice draws.
+//! written back: this is what RDrawCraft **draws**, as near as its own layouts let it to what LibreOffice draws.
 //!
 //! **What LibreOffice 26.8.2.2 draws** (a black box, measured on our own hand-made files: the report, which add the border, the intensities, the
 //! sizes and the defaults). The colours run along a **ramp** of places 0 to 1: the `loext:gradient-stop` children (`svg:offset`, `loext:color-value`), sorted by place, or, when there are
@@ -15,16 +15,16 @@
 //! | `radial` | on the circle of radius *r* = (1 − *b*) − *o* (1 − *b*)² of half the box's diagonal, round (`draw:cx`, `draw:cy`): the start colour outside, the end colour at the centre, and a core of the end colour inside *r* = *b* (1 − *b*) | by the centre (below) | *r* / *k* |
 //! | `ellipsoid`, `square`, `rectangular` | on the contour *r* = (1 − *b*) (1 − *o*) of an ellipse through the corners, a square of the box's longer side, or the box, each round its centre (`draw:cx`, `draw:cy`) | by the centre (below) | *r* / *k* |
 //!
-//! A centre with no `draw:cx` or `draw:cy` is at 0 % (the top-left corner, measured), and every size is the centred one, whichever centre. **The centre** is taken to the nearest of DiaCraft's
-//! origins, each of `draw:cx` and `draw:cy` read as 0, 50 or 100 % by thirds: a corner or the centre, and the middle of the top or bottom edge as a radial layout (DiaCraft has no
-//! rectangular one there); the middle of the left or right edge, which DiaCraft has no layout from, as the centre. *k* is the writer's own ratio of the two programs' sizes from that origin
-//! (`write::fx::lo_scale_of`: 2 from a corner, 1.58 from an edge's middle, 1 from the centre), so that a gradient DiaCraft wrote reads back as near as the writer put it.
+//! A centre with no `draw:cx` or `draw:cy` is at 0 % (the top-left corner, measured), and every size is the centred one, whichever centre. **The centre** is taken to the nearest of RDrawCraft's
+//! origins, each of `draw:cx` and `draw:cy` read as 0, 50 or 100 % by thirds: a corner or the centre, and the middle of the top or bottom edge as a radial layout (RDrawCraft has no
+//! rectangular one there); the middle of the left or right edge, which RDrawCraft has no layout from, as the centre. *k* is the writer's own ratio of the two programs' sizes from that origin
+//! (`write::fx::lo_scale_of`: 2 from a corner, 1.58 from an edge's middle, 1 from the centre), so that a gradient RDrawCraft wrote reads back as near as the writer put it.
 //!
-//! **What DiaCraft cannot draw** (the difference measured stays): an ellipse, a square or a rectangle whose bands keep the gap between their sides (LibreOffice's inner contours are
-//! the outer one moved in, DiaCraft's are it scaled), a circle on a box that is not square, the turn of a layout that has a centre, and a centre between DiaCraft's origins. A gradient of more
+//! **What RDrawCraft cannot draw** (the difference measured stays): an ellipse, a square or a rectangle whose bands keep the gap between their sides (LibreOffice's inner contours are
+//! the outer one moved in, RDrawCraft's are it scaled), a circle on a box that is not square, the turn of a layout that has a centre, and a centre between RDrawCraft's origins. A gradient of more
 //! than ten rows is drawn from ten places evenly along it.
 
-use diacraft_container::xml::El;
+use rdrawcraft_container::xml::El;
 
 use super::Reader;
 use super::names::{LOEXT_URI, Names, Ns};
@@ -32,7 +32,7 @@ use super::units;
 use crate::error::OdgError;
 use crate::write::fx::lo_scale_of;
 
-/// The most rows of `FillGradient` DiaCraft draws (only the first ten count).
+/// The most rows of `FillGradient` RDrawCraft draws (only the first ten count).
 pub(crate) const MOST_ROWS: usize = 10;
 
 /// The most `loext:gradient-stop` children of one definition the reader reads; those after them are left in the definition, which is held whole, and counted as kept.
@@ -248,7 +248,7 @@ pub(crate) fn stand_in(d: &Definition) -> StandIn {
             (dir, None, ramp.iter().rev().map(|(o, c)| (r(*o) / k, *c)).collect())
         }
     };
-    // The rows run from DiaCraft's place 0 to 1, the colour of each end held to it (the start colour's border, the radial core).
+    // The rows run from RDrawCraft's place 0 to 1, the colour of each end held to it (the start colour's border, the radial core).
     if let Some(&(at, c)) = rows.first()
         && at > 0.0
     {
@@ -315,7 +315,7 @@ mod tests {
         assert_eq!((s.dir, s.angle), (0, Some(std::f64::consts::FRAC_PI_2)), "0 runs from the top down: the 90 degrees");
         assert_eq!(rows(&s), [row("#FF0000", 0.0), row("#0000FF", 1.0)]);
         let turned = stand_in(&Definition { angle: 90.0, ..def(Layout::Linear) });
-        assert_eq!(turned.angle, Some(0.0), "90 starts at the left: DiaCraft's 0");
+        assert_eq!(turned.angle, Some(0.0), "90 starts at the left: RDrawCraft's 0");
         let back = stand_in(&Definition { angle: -45.0, ..def(Layout::Linear) });
         assert!((back.angle.unwrap() - 135f64.to_radians()).abs() < 1e-12, "-45 starts at the top right: 135 degrees clockwise from the right");
         // A border of the start colour, as the spec's V25 has it.

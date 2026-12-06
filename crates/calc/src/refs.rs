@@ -14,11 +14,11 @@ use std::collections::HashSet;
 use std::rc::Rc;
 use std::sync::{Arc, OnceLock};
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     CellAddr, Keying, Lookup, MAX_NAME_BYTES, Owner, RowKey, SECTION_SPELLINGS, SectionKey, ShapeRef, SheetRef, cell_info, direct_cell_spelling,
     ix_to_row_number, keying, listed_cells, row_number_to_ix, section_spelling,
 };
-use diacraft_formula::{CellRef, Expr, Index, ParseError, ParseErrorKind, Qualifier, Segment};
+use rdrawcraft_formula::{CellRef, Expr, Index, ParseError, ParseErrorKind, Qualifier, Segment};
 
 use crate::eval::{Env, Evaluator};
 use crate::row_names::{RowNames, Spelled, fold};
@@ -131,7 +131,7 @@ fn read_path(path: &[Segment]) -> Result<CellAddr, RefError> {
                     Ok(CellAddr {
                         section: Some(SectionKey::new(&section_name, section_ix)),
                         row: Some(RowKey::name(&row.name)),
-                        cell: diacraft_doc::CellName::new(&cell.name),
+                        cell: rdrawcraft_doc::CellName::new(&cell.name),
                     })
                 }
                 _ => Err(RefError::TooManyParts),
@@ -217,7 +217,7 @@ pub fn cell_address(text: &str) -> Result<CellAddr, RefError> {
     if text.trim_start().starts_with('=') {
         return Err(RefError::LeadingEquals);
     }
-    let formula = diacraft_formula::parse_with_budget(text, MAX_REFERENCE_NODES);
+    let formula = rdrawcraft_formula::parse_with_budget(text, MAX_REFERENCE_NODES);
     match formula.ast {
         Ok(Expr::Ref(r)) if r.qualifiers.is_empty() => read_path(&r.path),
         Ok(Expr::Ref(_)) => Err(RefError::Qualified),
@@ -347,10 +347,10 @@ impl Evaluator<'_, '_> {
             match q {
                 Qualifier::Call { name, args } => {
                     // The arguments are copied to make the call, whether or not they are worked out: a node each.
-                    if !self.steps(args.iter().flatten().map(diacraft_formula::Expr::node_count).sum::<usize>()) {
+                    if !self.steps(args.iter().flatten().map(rdrawcraft_formula::Expr::node_count).sum::<usize>()) {
                         return Err(Value::Error(LOOP_ERROR));
                     }
-                    let call = diacraft_formula::Call { qualifiers: Vec::new(), name: Arc::clone(name), args: args.clone() };
+                    let call = rdrawcraft_formula::Call { qualifiers: Vec::new(), name: Arc::clone(name), args: args.clone() };
                     let context = match &here {
                         Some(s) => env.on(s.clone()),
                         None => return Err(Value::Error(CellError::Ref)),

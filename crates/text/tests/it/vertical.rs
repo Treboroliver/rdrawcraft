@@ -5,8 +5,8 @@
 //! written out from the rule, and not read back from the layout. A face of 1 em to a letter makes a letter 0.1 inch long at the size of 0.1
 //! inch, and a line box 0.12 inch wide (`SpLine` -1.2).
 
-use diacraft_fonts::synth::SynthFont;
-use diacraft_text::{BlockFormat, CharFormat, DecorationKind, Laid, Line, Note, ParaFormat, Rgba, lay_out, style};
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_text::{BlockFormat, CharFormat, DecorationKind, Laid, Line, Note, ParaFormat, Rgba, lay_out, style};
 
 use crate::{cf, close, db, em_db, lay_text, left, run};
 
@@ -261,7 +261,7 @@ fn a_long_text_costs_its_length_and_no_more() {
 
 /// `n` characters alternating a letter and a Han character, in a face that has both, laid out down a block with no height to wrap against: one
 /// column of one run, every glyph of it turned or standing by its own character.
-fn alternating(n: usize) -> (diacraft_fonts::FontDb, String, BlockFormat) {
+fn alternating(n: usize) -> (rdrawcraft_fonts::FontDb, String, BlockFormat) {
     let font = SynthFont::new("Em").ascii(1000).chars("\u{4E2D}", 1000);
     let text: String = (0..n).map(|i| if i % 2 == 0 { 'a' } else { '\u{4E2D}' }).collect();
     (db(&[font]), text, BlockFormat { text_direction: 1, height: None, vertical_align: 0, ..BlockFormat::default() })
@@ -274,9 +274,9 @@ fn text_that_alternates_the_way_up_copies_each_glyph_once() {
     // one copy for each glyph placed, and none for the runs made to hold them.
     let n = 20_000;
     let (db, text, block) = alternating(n);
-    diacraft_text::work::reset();
+    rdrawcraft_text::work::reset();
     let laid = lay_out(&[run(&text, &tenth(), &left())], &block, Some(1.0), &db);
-    let copies = diacraft_text::work::glyph_copies();
+    let copies = rdrawcraft_text::work::glyph_copies();
     assert_eq!(laid.lines.len(), 1);
     let line = &laid.lines[0];
     assert_eq!(line.runs.len(), n, "a run for every change of the way up");
@@ -285,11 +285,11 @@ fn text_that_alternates_the_way_up_copies_each_glyph_once() {
 }
 
 #[test]
-#[ignore = "a real-time check, to run by hand: cargo test -p diacraft-text --test it -- --ignored alternating"]
+#[ignore = "a real-time check, to run by hand: cargo test -p rdrawcraft-text --test it -- --ignored alternating"]
 fn alternating_text_of_the_most_characters_costs_about_what_all_letters_do() {
     // The yardstick is the same text all of letters, which makes one run: it is laid out and turned in a time that grows with the text. The
     // alternating text must take about the same, and not the square of it.
-    let n = diacraft_text::limits::MAX_CHARS;
+    let n = rdrawcraft_text::limits::MAX_CHARS;
     let (db, text, block) = alternating(n);
     let letters = "a".repeat(n);
     let time = |text: &str| {

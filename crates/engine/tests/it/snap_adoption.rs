@@ -3,16 +3,16 @@
 //! dynamic grid on, the grid and the ruler off, the options of a new drawing's Snap to list otherwise; every shape a plain rectangle with a visible line; paper
 //! inches, y up, 96 screen points to an inch, on a 20 by 20 inch page.
 
-use diacraft_doc::{Cell, CellAddr, Document, ForeignData, RowKey, ShapeType, Value};
-use diacraft_engine::Session;
-use diacraft_engine::draw::{Turn, connection_points, drop_shape, rotate_shapes};
-use diacraft_engine::snap::guides::add_guide;
-use diacraft_engine::snap::{
+use rdrawcraft_doc::{Cell, CellAddr, Document, ForeignData, RowKey, ShapeType, Value};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::{Turn, connection_points, drop_shape, rotate_shapes};
+use rdrawcraft_engine::snap::guides::add_guide;
+use rdrawcraft_engine::snap::{
     Axis, DEFAULT_ZOOM, Extras, Glue, Nudge, Query, Rect, SnapMark, SnapPage, SnapSettings, Snapped, Subject, Target, Turn as TurnOf, Use, bounds_of,
     box_of, rotation_step, snap, snap_ext, snap_resize, snap_resize_ext, snap_turn,
 };
-use diacraft_engine::stencil::find_master;
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_engine::stencil::find_master;
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
 use serde_json::json;
 
 use crate::{blank_session, run};
@@ -887,8 +887,8 @@ fn a_page_of_turned_shapes_with_big_paths_spends_the_page_budget_and_the_rest_ke
     eprintln!("page budget: by paths {} by corners {} cost {cost:?}", index.bounds_by_paths, index.bounds_by_corners);
     assert_eq!(index.bounds_by_paths + index.bounds_by_corners, 600, "every turned shape is counted once");
     assert_eq!(index.bounds_by_paths, 327, "131,072 points at 400 rows each: {cost:?}");
-    assert!(cost.points <= diacraft_engine::snap::PAGE_BUILD_POINTS && cost.elements <= diacraft_engine::snap::PAGE_BUILD_ELEMENTS, "{cost:?}");
-    assert!(cost.curve_work <= diacraft_engine::snap::PAGE_BUILD_WORK && cost.left_out == 273, "{cost:?}");
+    assert!(cost.points <= rdrawcraft_engine::snap::PAGE_BUILD_POINTS && cost.elements <= rdrawcraft_engine::snap::PAGE_BUILD_ELEMENTS, "{cost:?}");
+    assert!(cost.curve_work <= rdrawcraft_engine::snap::PAGE_BUILD_WORK && cost.left_out == 273, "{cost:?}");
     // The shapes after the budget are still targets, by their corners: the box is the box round them.
     let late = index.items().iter().rev().find(|i| i.path_box.is_none()).unwrap();
     assert!(late.bbox.width() > 1.0, "a turned 1 by 1 inch shape's corner box is wider than 1: {:?}", late.bbox);
@@ -1079,7 +1079,7 @@ fn a_turned_groups_box_is_round_its_members_paths_and_a_picture_in_it_counts_by_
 #[test]
 fn a_groups_box_is_made_of_paths_for_at_most_the_cap_of_shapes_with_the_group() {
     let many = |n: u32| turned_group((0..n).map(|i| member(2 + i, (2.0, 1.0), true)).collect());
-    let cap = u32::try_from(diacraft_engine::snap::MAX_BOX_MEMBERS).unwrap();
+    let cap = u32::try_from(rdrawcraft_engine::snap::MAX_BOX_MEMBERS).unwrap();
     // The group and 255 members are 256 shapes: the cap. One more member and the group keeps the box round its corners, and the page counts it.
     assert!(path_box_of(&page_of_builders(vec![many(cap - 1)]), 1).is_some());
     let doc = page_of_builders(vec![many(cap)]);
@@ -1238,7 +1238,7 @@ fn turned_stock_place(i: usize) -> (f64, f64, f64) {
 pub fn turned_stock_page(n: usize) -> Document {
     // The stock shapes: the masters of the seven stencils of the first batches (a page of the second batch's figures holds many more rows each).
     let masters: Vec<_> =
-        diacraft_engine::stencil::stencils().iter().filter(|st| st.default_open).flat_map(|st| st.masters()).filter(|m| !m.is_connector()).collect();
+        rdrawcraft_engine::stencil::stencils().iter().filter(|st| st.default_open).flat_map(|st| st.masters()).filter(|m| !m.is_connector()).collect();
     let mut doc = page_of(&[]);
     let held: Vec<u32> = masters.iter().map(|m| drop_shape(&mut doc, 1, m, 0.0, 0.0).unwrap().master).collect();
     let mut page = PageBuilder::new().cell("PageWidth", "20").cell("PageHeight", "20");
@@ -1260,7 +1260,7 @@ pub fn turned_stock_page(n: usize) -> Document {
 fn turned_stock_page_one_at_a_time(n: usize) -> Document {
     // The stock shapes: the masters of the seven stencils of the first batches (a page of the second batch's figures holds many more rows each).
     let masters: Vec<_> =
-        diacraft_engine::stencil::stencils().iter().filter(|st| st.default_open).flat_map(|st| st.masters()).filter(|m| !m.is_connector()).collect();
+        rdrawcraft_engine::stencil::stencils().iter().filter(|st| st.default_open).flat_map(|st| st.masters()).filter(|m| !m.is_connector()).collect();
     let mut doc = page_of(&[]);
     for i in 0..n {
         let (x, y, angle) = turned_stock_place(i);
@@ -1302,7 +1302,7 @@ fn a_page_of_five_thousand_stock_shapes_turned_is_paid_for_in_full_with_room_to_
     assert_eq!((index.bounds_by_paths, index.bounds_by_corners), (5_000, 0), "{c:?}");
     assert!((39_000..=47_000).contains(&c.points) && (54_000..=67_000).contains(&c.elements), "{c:?}");
     assert_eq!((c.bytes, c.curve_work, c.left_out), (0, 0, 0), "{c:?}");
-    assert!(c.points * 3 / 2 <= diacraft_engine::snap::PAGE_BUILD_POINTS && c.elements * 2 <= diacraft_engine::snap::PAGE_BUILD_ELEMENTS, "{c:?}");
+    assert!(c.points * 3 / 2 <= rdrawcraft_engine::snap::PAGE_BUILD_POINTS && c.elements * 2 <= rdrawcraft_engine::snap::PAGE_BUILD_ELEMENTS, "{c:?}");
 }
 
 #[test]
@@ -1310,7 +1310,7 @@ fn a_page_of_the_most_shapes_the_index_reads_all_turned_stock_shapes_is_paid_for
     // The page budget is 32 times a query's, taken with the index's 10,000 shapes: a page of 10,000 stock shapes, every one turned, spends about 86,100 points and
     // 121,000 elements of the 131,072 and 524,288, and no text or spline work, and every one has the box round its paths (16 times paid for 7,617 of them, and the 2,383 after
     // them kept their corners and said `truncated`).
-    let all = diacraft_engine::snap::index::MAX_INDEXED;
+    let all = rdrawcraft_engine::snap::index::MAX_INDEXED;
     assert_eq!(all, 10_000);
     let doc = turned_stock_page(all);
     let page = SnapPage::read(&doc, 1).unwrap();
@@ -1320,7 +1320,7 @@ fn a_page_of_the_most_shapes_the_index_reads_all_turned_stock_shapes_is_paid_for
     assert!((80_000..=92_000).contains(&c.points) && (110_000..=135_000).contains(&c.elements), "{c:?}");
     assert_eq!((c.bytes, c.curve_work, c.left_out), (0, 0, 0), "{c:?}");
     assert!(
-        c.points * 3 / 2 <= diacraft_engine::snap::PAGE_BUILD_POINTS && c.elements * 4 <= diacraft_engine::snap::PAGE_BUILD_ELEMENTS,
+        c.points * 3 / 2 <= rdrawcraft_engine::snap::PAGE_BUILD_POINTS && c.elements * 4 <= rdrawcraft_engine::snap::PAGE_BUILD_ELEMENTS,
         "room to spare: {c:?}"
     );
     // A snap that lines up by these boxes is not cut: nothing says `truncated` of a page that was paid for.
@@ -1333,15 +1333,15 @@ fn a_page_of_the_most_shapes_the_index_reads_all_turned_stock_shapes_is_paid_for
 fn a_page_of_the_most_shapes_the_index_reads_all_turned_with_more_points_than_the_budget_pays_for_keeps_the_last_ones_corners() {
     // 10,000 turned shapes of a master of 20 points spend 200,000, past the budget's 131,072, so the shapes the budget cannot pay for (the last of the page) keep the box round
     // their corners, are counted, and say `truncated`; it is never spent past.
-    let doc = turned_instances_of_a_big_master(u32::try_from(diacraft_engine::snap::index::MAX_INDEXED).unwrap(), 20);
+    let doc = turned_instances_of_a_big_master(u32::try_from(rdrawcraft_engine::snap::index::MAX_INDEXED).unwrap(), 20);
     let page = SnapPage::read(&doc, 1).unwrap();
     let index = page.shapes(&doc);
     let c = index.box_cost;
-    let all = diacraft_engine::snap::index::MAX_INDEXED;
+    let all = rdrawcraft_engine::snap::index::MAX_INDEXED;
     assert_eq!(index.bounds_by_paths + index.bounds_by_corners, all, "{c:?}");
     assert!(index.bounds_by_corners > 0 && index.bounds_by_corners * 10 < all * 4, "{} by corners of {all}: {c:?}", index.bounds_by_corners);
     assert!(
-        c.points <= diacraft_engine::snap::PAGE_BUILD_POINTS && c.elements <= diacraft_engine::snap::PAGE_BUILD_ELEMENTS,
+        c.points <= rdrawcraft_engine::snap::PAGE_BUILD_POINTS && c.elements <= rdrawcraft_engine::snap::PAGE_BUILD_ELEMENTS,
         "never past the budget: {c:?}"
     );
     assert!(c.left_out >= index.bounds_by_corners, "{c:?}");
@@ -1351,8 +1351,8 @@ fn a_page_of_the_most_shapes_the_index_reads_all_turned_with_more_points_than_th
 fn the_windows_a_call_reads_are_the_librarys_bound_for_a_query_times_the_queries_a_call_makes() {
     // `MAX_GATHERS` bounds every call's work in the tests that count it (`visited <= MAX_GATHERS * MAX_VISITS`): pin the number, so that a bound set too wide, or too
     // narrow for the library's, is seen.
-    assert_eq!(diacraft_engine::snap::MAX_LIBRARY_QUERIES, 3);
-    assert_eq!(diacraft_engine::snap::MAX_GATHERS, craft_snap::MAX_GATHERS as usize * diacraft_engine::snap::MAX_LIBRARY_QUERIES);
+    assert_eq!(rdrawcraft_engine::snap::MAX_LIBRARY_QUERIES, 3);
+    assert_eq!(rdrawcraft_engine::snap::MAX_GATHERS, craft_snap::MAX_GATHERS as usize * rdrawcraft_engine::snap::MAX_LIBRARY_QUERIES);
 }
 
 #[test]
@@ -1530,7 +1530,7 @@ fn a_connection_point_on_a_scaled_page_is_a_target_in_paper_inches() {
 
 #[test]
 fn a_shape_is_read_for_its_connection_points_up_to_the_cap_of_rows_and_a_call_up_to_the_cap_of_its_own() {
-    use diacraft_engine::snap::{MAX_CONNECTION_ROWS, MAX_CONNECTION_ROWS_PER_QUERY};
+    use rdrawcraft_engine::snap::{MAX_CONNECTION_ROWS, MAX_CONNECTION_ROWS_PER_QUERY};
     // The cap of a shape: exactly the most rows is read (a point of its first row is pulled to), one more is not, and the query says so.
     let rows = u32::try_from(MAX_CONNECTION_ROWS).unwrap();
     for (n, read) in [(rows, true), (rows + 1, false)] {
@@ -1686,7 +1686,7 @@ fn a_turn_asked_at_a_zoom_that_is_no_zoom_is_asked_at_the_default_and_a_page_of_
     // More shapes than the index reads: matching another shape's angle needs the index, and the result says it left shapes out; the step alone does not and does not.
     let mut crowded = PageBuilder::new().cell("PageWidth", "1000").cell("PageHeight", "1000");
     // One more than the index reads (10,000; it was 5,000).
-    for i in 0..(diacraft_engine::snap::index::MAX_INDEXED as u32 + 1) {
+    for i in 0..(rdrawcraft_engine::snap::index::MAX_INDEXED as u32 + 1) {
         crowded = crowded.shape(
             ShapeBuilder::new(i + 1)
                 .cell("PinX", &(f64::from(i % 300) * 1.5 + 1.0).to_string())
@@ -1775,7 +1775,7 @@ fn a_size_match_says_which_side_of_which_axis_it_moved() {
 
 #[test]
 fn the_page_budget_is_thirty_two_times_a_querys_in_each_of_its_four_units() {
-    use diacraft_engine::snap::{PAGE_BUILD_BYTES, PAGE_BUILD_ELEMENTS, PAGE_BUILD_POINTS, PAGE_BUILD_WORK};
+    use rdrawcraft_engine::snap::{PAGE_BUILD_BYTES, PAGE_BUILD_ELEMENTS, PAGE_BUILD_POINTS, PAGE_BUILD_WORK};
     assert_eq!((PAGE_BUILD_BYTES, PAGE_BUILD_POINTS, PAGE_BUILD_ELEMENTS, PAGE_BUILD_WORK), (4 * 1024 * 1024, 131_072, 524_288, 160_000_000));
 }
 
@@ -1820,7 +1820,7 @@ fn a_group_does_not_take_the_paths_of_a_deleted_member_or_of_a_guide_in_it() {
 fn a_group_nested_deeper_than_the_document_allows_is_not_walked_to_the_bottom() {
     // 205 groups one in another, a drawn rectangle at the bottom: the document holds 200 levels (`MAX_SHAPE_DEPTH`), the walk stops there, and the shape keeps the box
     // round its corners.
-    let levels = diacraft_doc::MAX_SHAPE_DEPTH + 5;
+    let levels = rdrawcraft_doc::MAX_SHAPE_DEPTH + 5;
     let mut inner = member(1000, (2.0, 1.0), true);
     for d in 0..levels {
         let id = u32::try_from(2 + d).unwrap();
@@ -1986,7 +1986,7 @@ fn a_label_is_in_the_drawing_units_of_the_page_and_two_chains_are_two_chains() {
 
 #[test]
 fn the_spline_work_and_the_constructor_bytes_of_the_page_budget_each_stop_a_page_that_spends_them() {
-    use diacraft_engine::snap::{PAGE_BUILD_BYTES, PAGE_BUILD_WORK};
+    use rdrawcraft_engine::snap::{PAGE_BUILD_BYTES, PAGE_BUILD_WORK};
     // Spline work: 100 turned instances of a NURBS of 700 tuples and degree 25. The work runs out inside a section, which then gives no box, and the budget is gone: the
     // shapes after it keep the box round their corners, counted.
     let doc = turned_instances_of_constructors(100, 700, 0, 25, 0);
@@ -1995,7 +1995,7 @@ fn the_spline_work_and_the_constructor_bytes_of_the_page_budget_each_stop_a_page
     assert_eq!(index.bounds_by_paths + index.bounds_by_corners, 100, "{c:?}");
     assert!(c.curve_work <= PAGE_BUILD_WORK && c.curve_work > PAGE_BUILD_WORK - PAGE_BUILD_WORK / 100, "the spline work is spent: {c:?}");
     assert!(
-        index.bounds_by_corners >= 97 && c.built < 100 && c.points <= diacraft_engine::snap::PAGE_BUILD_POINTS,
+        index.bounds_by_corners >= 97 && c.built < 100 && c.points <= rdrawcraft_engine::snap::PAGE_BUILD_POINTS,
         "{c:?} {}",
         index.bounds_by_corners
     );
@@ -2071,10 +2071,10 @@ fn turned_instances_of_constructors(n: u32, tuples: usize, points: usize, degree
 fn measure_what_the_page_budget_pays_for() {
     use std::time::Instant;
     // The built-in masters, each turned 30 degrees alone on a page: what the box round its paths costs.
-    let (mut worst, mut sum) = (diacraft_engine::snap::OutlineWork::default(), diacraft_engine::snap::OutlineWork::default());
+    let (mut worst, mut sum) = (rdrawcraft_engine::snap::OutlineWork::default(), rdrawcraft_engine::snap::OutlineWork::default());
     let mut masters = 0usize;
     let mut by_cost = Vec::new();
-    for spec in diacraft_engine::stencil::all_masters() {
+    for spec in rdrawcraft_engine::stencil::all_masters() {
         let mut doc = page_of(&[]);
         let Ok(info) = drop_shape(&mut doc, 1, spec, 5.0, 5.0) else { continue };
         rotate_shapes(&mut doc, 1, &[info.id], Turn::To(30.0_f64.to_radians())).unwrap();
@@ -2086,14 +2086,14 @@ fn measure_what_the_page_budget_pays_for() {
         let c = index.box_cost;
         masters += 1;
         by_cost.push((c.points, c.elements, c.curve_work, c.bytes, spec.id, index.bounds_by_paths, index.bounds_by_corners));
-        worst = diacraft_engine::snap::OutlineWork {
+        worst = rdrawcraft_engine::snap::OutlineWork {
             points: worst.points.max(c.points),
             elements: worst.elements.max(c.elements),
             curve_work: worst.curve_work.max(c.curve_work),
             bytes: worst.bytes.max(c.bytes),
             ..worst
         };
-        sum = diacraft_engine::snap::OutlineWork {
+        sum = rdrawcraft_engine::snap::OutlineWork {
             bytes: sum.bytes + c.bytes,
             points: sum.points + c.points,
             elements: sum.elements + c.elements,
@@ -2115,7 +2115,7 @@ fn measure_what_the_page_budget_pays_for() {
         sum.bytes as f64 / masters as f64
     );
     // A crowded page: 5,000 turned shapes, the masters in turn.
-    let specs: Vec<_> = diacraft_engine::stencil::all_masters().filter(|m| !m.is_connector()).collect();
+    let specs: Vec<_> = rdrawcraft_engine::stencil::all_masters().filter(|m| !m.is_connector()).collect();
     let mut doc = page_of(&[]);
     for i in 0..5_000usize {
         let (x, y) = ((i % 100) as f64 * 1.5 + 1.0, (i / 100) as f64 * 1.5 + 1.0);

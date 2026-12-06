@@ -6,4 +6,4 @@
 
 use libfuzzer_sys::fuzz_target;
 
-fuzz_target!(|data: &[u8]| diacraft_route_fuzz::check(data));
+fuzz_target!(|data: &[u8]| rdrawcraft_route_fuzz::check(data));

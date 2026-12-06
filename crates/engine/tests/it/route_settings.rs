@@ -4,11 +4,11 @@
 //! pair in one step, in drawing units), (a new page style asks a new
 //! route of the connectors that follow the page and are set to reroute freely). The window, the command line and MCP reach the same commands.
 
-use diacraft_doc::{CellAddr, CellEdit, Owner, SheetRef, Value, WriteOrigin};
-use diacraft_engine::draw::route::Dir as Way;
-use diacraft_engine::draw::{Flow, RouteStyle, connector_style, lean_of, route_style_of};
-use diacraft_engine::{EngineError, Session};
-use diacraft_testkit::package::{PageSpec, Pkg, VsdxBuilder, shape};
+use rdrawcraft_doc::{CellAddr, CellEdit, Owner, SheetRef, Value, WriteOrigin};
+use rdrawcraft_engine::draw::route::Dir as Way;
+use rdrawcraft_engine::draw::{Flow, RouteStyle, connector_style, lean_of, route_style_of};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_testkit::package::{PageSpec, Pkg, VsdxBuilder, shape};
 use serde_json::{Value as Json, json};
 
 use crate::connect_style::{cell, page_cell, z_pair};
@@ -205,7 +205,7 @@ fn set_routing_writes_each_cell_in_one_step_and_a_second_call_writes_nothing() {
     for (name, v) in want {
         assert_eq!(page_cell(d, name), Some(v), "{name}");
         // Each is a cell of the page itself, written locally.
-        let own = d.page(1).unwrap().sheet.cells.contains_key(&diacraft_doc::CellName::new(name));
+        let own = d.page(1).unwrap().sheet.cells.contains_key(&rdrawcraft_doc::CellName::new(name));
         assert!(own, "{name} is the page's own cell");
     }
     // The same call again is no change, no step and no journal entry beyond the call's own.
@@ -658,14 +658,14 @@ fn routed_drawing() -> Session {
 }
 
 #[test]
-fn the_settings_are_kept_by_a_diacraft_save() {
+fn the_settings_are_kept_by_a_rdrawcraft_save() {
     let dir = Dir::new();
     let mut s = routed_drawing();
     let want = facts(&mut s);
     assert_eq!(want["style"], "tree", "{want}");
-    let path = dir.path("routed.diacraft");
+    let path = dir.path("routed.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": path }));
-    assert_eq!(facts(&mut opened(&path)), want, ".diacraft");
+    assert_eq!(facts(&mut opened(&path)), want, ".rdrawcraft");
 }
 
 #[test]
@@ -714,9 +714,9 @@ fn and_by_an_odg_written_from_the_model_and_a_save_into_an_odg_file() {
 }
 
 #[test]
-fn a_directional_connector_is_kept_by_a_diacraft_save_and_a_vsdx_save() {
+fn a_directional_connector_is_kept_by_a_rdrawcraft_save_and_a_vsdx_save() {
     let dir = Dir::new();
-    for extension in ["diacraft", "vsdx"] {
+    for extension in ["rdrawcraft", "vsdx"] {
         let (mut s, _, _, c) = z_pair();
         s.pin_clock(Some(PINNED));
         run(&mut s, "connector.style", json!({"style": "flowchart", "direction": "left_to_right", "ids": [c]}));
@@ -733,8 +733,8 @@ fn a_directional_connector_is_kept_by_a_diacraft_save_and_a_vsdx_save() {
 #[test]
 fn an_odg_save_writes_a_directional_connector_made_here_and_its_style_comes_back() {
     // The `.odg` format has a connector type for a standard, a straight and a curved connector (`draw:type`), and no place for a flowchart's direction: the writer writes the connector
-    // with the default type and the cells that say its style ride in DiaCraft's data (flipped this test: the save used to refuse it, "a new connector of a route kind the
-    // writer does not write"). A reopened file holds the connector with the style it had; the page's own style is kept too (the page's cells ride in DiaCraft's own document file).
+    // with the default type and the cells that say its style ride in RDrawCraft's data (flipped this test: the save used to refuse it, "a new connector of a route kind the
+    // writer does not write"). A reopened file holds the connector with the style it had; the page's own style is kept too (the page's cells ride in RDrawCraft's own document file).
     let dir = Dir::new();
     let (mut s, _, _, c) = z_pair();
     run(&mut s, "connector.style", json!({"style": "flowchart", "direction": "left_to_right", "ids": [c]}));

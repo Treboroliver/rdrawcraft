@@ -2,16 +2,16 @@
 //! from the model, and the model's own package entries put in as they are.
 //!
 //! **The order of the entries** is: `mimetype` (first, stored, with no extra field), `content.xml`, `styles.xml`, `meta.xml`, `settings.xml`, the model's entries in the order it holds them,
-//! and the manifest last (the splice adds the pictures, the thumbnail and DiaCraft's document file before it). A folder is a folder entry with no data; an entry the model holds as bytes of
+//! and the manifest last (the splice adds the pictures, the thumbnail and RDrawCraft's document file before it). A folder is a folder entry with no data; an entry the model holds as bytes of
 //! `meta.xml` or `settings.xml` stands in the place of the part written from fields.
 //!
-//! **Compression.** An entry is deflated, or stored when deflate does not make it smaller ([`diacraft_container::zip::ArchiveWriter::add_smallest`]). An entry of [`TRIAL`] bytes or more is first deflated on
+//! **Compression.** An entry is deflated, or stored when deflate does not make it smaller ([`rdrawcraft_container::zip::ArchiveWriter::add_smallest`]). An entry of [`TRIAL`] bytes or more is first deflated on
 //! its own, and **stored instead when deflate would pass the container's ratio** (a package whose entry inflates a thousand times over is refused by the reader, and the model holds such bytes
 //! when the file it came from stored them): the bytes of a package this writer makes are always bytes the reader reads.
 
-use diacraft_container::limits::MAX_RATIO;
-use diacraft_container::zip::{ArchiveWriter, Method};
-use diacraft_doc::{Document, Part};
+use rdrawcraft_container::limits::MAX_RATIO;
+use rdrawcraft_container::zip::{ArchiveWriter, Method};
+use rdrawcraft_doc::{Document, Part};
 
 use super::plan::Plan;
 use super::{containers, manifest, meta, settings};

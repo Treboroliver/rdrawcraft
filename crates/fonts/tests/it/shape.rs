@@ -1,11 +1,11 @@
 //! Shaping: nominal advances by default, the shaper's kerning when asked.
 
-use diacraft_fonts::synth::SynthFont;
-use diacraft_fonts::{FontDb, ShapeParams};
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_fonts::{FontDb, ShapeParams};
 
 use crate::{REGULAR, only};
 
-fn sum(glyphs: &[diacraft_fonts::ShapedGlyph]) -> i32 {
+fn sum(glyphs: &[rdrawcraft_fonts::ShapedGlyph]) -> i32 {
     glyphs.iter().map(|g| g.x_advance).sum()
 }
 

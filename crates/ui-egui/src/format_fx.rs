@@ -12,11 +12,11 @@
 //! and makes the step again with the new value, so the picture is the live preview the Format Shape pane has in the reference and one Undo
 //! takes the whole drag back. It does that only while nothing else has changed the drawing since its own last step (the revision is the one it left).
 
-use diacraft_engine::formatting::{GradientLook, GradientTarget, QuickLook, ShadowLook, StopLook};
-use diacraft_engine::{EngineError, Result};
+use rdrawcraft_engine::formatting::{GradientLook, GradientTarget, QuickLook, ShadowLook, StopLook};
+use rdrawcraft_engine::{EngineError, Result};
 use serde_json::{Map, Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::format::Mix;
 
 /// What kind of fill or line a shape has, as the radio buttons of the Format Shape pane list them: the line has no pattern.
@@ -57,9 +57,9 @@ pub struct QuickState {
 }
 
 /// The most stops a gradient has (the engine's own cap).
-const MAX_STOPS: usize = diacraft_engine::formatting::MAX_GRADIENT_STOPS;
+const MAX_STOPS: usize = rdrawcraft_engine::formatting::MAX_GRADIENT_STOPS;
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The kind of fill the shapes selected have.
     pub(crate) fn fill_kind_mix(&self) -> Mix<PaintKind> {
         self.format_view().map_or(Mix::Nothing, |v| {
@@ -98,7 +98,7 @@ impl DiacraftApp {
         self.format_view().map_or(Mix::Nothing, |v| v.mix(|l| l.fx.fill_pattern))
     }
 
-    pub(crate) fn background_mix(&self) -> Mix<Option<diacraft_engine::formatting::Rgb>> {
+    pub(crate) fn background_mix(&self) -> Mix<Option<rdrawcraft_engine::formatting::Rgb>> {
         self.format_view().map_or(Mix::Nothing, |v| v.mix(|l| l.fx.fill_background))
     }
 
@@ -230,7 +230,7 @@ impl DiacraftApp {
         if self.ui.quick.key == Some(key) {
             return;
         }
-        let read = self.session.document().map(|doc| diacraft_engine::formatting::quick_tiles(doc, page, &[first]));
+        let read = self.session.document().map(|doc| rdrawcraft_engine::formatting::quick_tiles(doc, page, &[first]));
         self.ui.quick = match read {
             Some(Ok(look)) => QuickState { key: Some(key), look: Some(look), why: None },
             Some(Err(problem)) => QuickState { key: Some(key), look: None, why: Some(problem.message) },
@@ -242,7 +242,7 @@ impl DiacraftApp {
     pub(crate) fn quick_refusal(&self) -> Option<String> {
         let Some(doc) = self.session.document() else { return Some("no document open".to_owned()) };
         let page = self.page_on_view()?;
-        let themed = diacraft_engine::theme::selection_of(doc, page).is_some_and(|s| s.is_themed());
+        let themed = rdrawcraft_engine::theme::selection_of(doc, page).is_some_and(|s| s.is_themed());
         (!themed).then(|| "the page has no theme: apply one first (Design, Themes)".to_owned())
     }
 }
@@ -320,7 +320,7 @@ fn edit_stops(held: &[StopLook], at: usize, params: &Map<String, Value>) -> std:
         let (_, from, to, left, right) = best;
         let (left, right) = (left.unwrap_or(held[0]), right.unwrap_or(held[0]));
         let mix = |a: u8, b: u8| ((u16::from(a) + u16::from(b)) / 2) as u8;
-        let colour = diacraft_engine::formatting::Rgb(
+        let colour = rdrawcraft_engine::formatting::Rgb(
             mix(left.colour.0, right.colour.0),
             mix(left.colour.1, right.colour.1),
             mix(left.colour.2, right.colour.2),
@@ -329,7 +329,7 @@ fn edit_stops(held: &[StopLook], at: usize, params: &Map<String, Value>) -> std:
         list.push((StopLook { position: ((from + to) / 2.0 * 1000.0).round() / 1000.0, colour, transparency }, true));
     } else if let Some(entry) = list.get_mut(at) {
         if let Some(hex) = params.get("stop_color").and_then(Value::as_str) {
-            entry.0.colour = diacraft_engine::formatting::Rgb::parse(hex).ok_or_else(|| "`stop_color` must be a colour like #3C78D8".to_owned())?;
+            entry.0.colour = rdrawcraft_engine::formatting::Rgb::parse(hex).ok_or_else(|| "`stop_color` must be a colour like #3C78D8".to_owned())?;
         }
         if let Some(position) = number("stop_position", 0.0, 1.0)? {
             entry.0.position = position;
@@ -346,7 +346,7 @@ fn edit_stops(held: &[StopLook], at: usize, params: &Map<String, Value>) -> std:
 
 #[cfg(test)]
 mod tests {
-    use diacraft_engine::formatting::Rgb;
+    use rdrawcraft_engine::formatting::Rgb;
     use serde_json::json;
 
     use super::*;

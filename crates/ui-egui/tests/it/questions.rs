@@ -4,7 +4,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use diacraft_ui_egui::{ExportPicker, SavePicker};
+use rdrawcraft_ui_egui::{ExportPicker, SavePicker};
 use egui::{Key, Modifiers, ViewportCommand, ViewportEvent, ViewportId};
 use serde_json::json;
 
@@ -45,7 +45,7 @@ fn save_as_asks_before_it_replaces_a_file_whose_name_it_gave_a_type_to() {
     press(&mut w, "replace.cancel");
     assert!(!w.state().replace_prompt_open());
     assert_eq!(std::fs::read(&existing).unwrap(), PRECIOUS);
-    assert_eq!(w.state().window_title(), "labelled.vsdx - DiaCraft");
+    assert_eq!(w.state().window_title(), "labelled.vsdx - RDrawCraft");
     // Replace: the file is the drawing now.
     key(&mut w, Key::S, ctrl_shift());
     w.rest();
@@ -53,7 +53,7 @@ fn save_as_asks_before_it_replaces_a_file_whose_name_it_gave_a_type_to() {
     w.rest();
     assert!(!w.state().replace_prompt_open());
     assert!(page_xml(&existing).contains(fixture::LABEL_TEXT), "{}", page_xml(&existing));
-    assert_eq!(w.state().window_title(), "plan.vsdx - DiaCraft");
+    assert_eq!(w.state().window_title(), "plan.vsdx - RDrawCraft");
 }
 
 /// A name that had its type already was checked by the dialog, and a name nothing is at has nothing to replace: neither is asked about.
@@ -158,7 +158,7 @@ fn save_as_from_the_question_saves_elsewhere_and_leaves_the_changed_file() {
     assert!(!w.state().changed_prompt_open());
     assert!(elsewhere.exists(), "saved as the file the dialog gave");
     assert_eq!(std::fs::read(&path).unwrap(), CHANGED, "and the file that changed is as it was");
-    assert_eq!(w.state().window_title(), "elsewhere.vsdx - DiaCraft");
+    assert_eq!(w.state().window_title(), "elsewhere.vsdx - RDrawCraft");
     assert!(!w.state().is_dirty());
 }
 
@@ -216,7 +216,7 @@ fn cancelling_the_question_cancels_the_new_that_waited_for_the_save() {
     w.rest();
     press(&mut w, "changed.cancel");
     assert!(!w.state().changed_prompt_open() && !w.state().prompt_open());
-    assert_eq!(w.state().window_title(), "*labelled.vsdx - DiaCraft", "still the drawing, still unsaved");
+    assert_eq!(w.state().window_title(), "*labelled.vsdx - RDrawCraft", "still the drawing, still unsaved");
     assert_eq!(std::fs::read(&path).unwrap(), CHANGED);
 }
 

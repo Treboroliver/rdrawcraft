@@ -28,7 +28,7 @@
 //! `std::thread::scope`. Run the full sweeps one at a time, with plain `cargo test` and not nextest, which ends a test at 120 seconds:
 //!
 //! ```text
-//! cargo test -p diacraft-calc --test it colour_exhaustive -- --ignored --test-threads=1
+//! cargo test -p rdrawcraft-calc --test it colour_exhaustive -- --ignored --test-threads=1
 //! ```
 //!
 //! **Results** are in the `RESULT` lines of the doc comments of the tests; the bound of law 3 is [`ROUND_TRIP_MAX_ERROR`], which a test asserts.
@@ -36,10 +36,10 @@
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Mutex, OnceLock};
 
-use diacraft_calc::rules::BAD_ARGUMENT_ERROR;
-use diacraft_calc::{Budget, CellAddress, EvalCtx, EvalOptions, Evaluator, Rgb, Value};
-use diacraft_doc::{CellAddr, Owner, RowKey, ShapeRef, SheetRef};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_calc::rules::BAD_ARGUMENT_ERROR;
+use rdrawcraft_calc::{Budget, CellAddress, EvalCtx, EvalOptions, Evaluator, Rgb, Value};
+use rdrawcraft_doc::{CellAddr, Owner, RowKey, ShapeRef, SheetRef};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
 // `eval` is the formula evaluator of this test binary (a ShapeSheet formula worked out as a cell), not code execution.
 use crate::eval;
@@ -636,7 +636,7 @@ fn hue_lum_sat_match_conv_on_a_sample() {
 
 /// The same over all 2^24 colours.
 #[test]
-#[ignore = "full sweep: with the other 6 sweeps, 89 s together on 8 cores: cargo test -p diacraft-calc --test it colour_exhaustive -- --ignored --test-threads=1"]
+#[ignore = "full sweep: with the other 6 sweeps, 89 s together on 8 cores: cargo test -p rdrawcraft-calc --test it colour_exhaustive -- --ignored --test-threads=1"]
 fn hue_lum_sat_match_conv_on_every_colour() {
     let t = to_hls_sweep(ALL);
     assert_eq!(t.checked, (1 << 24) + colour_extras().len() as u64);
@@ -653,7 +653,7 @@ fn hsl_matches_conv_on_a_sample() {
 
 /// The same over all 256^3 argument triples, which holds the 241^3 in range.
 #[test]
-#[ignore = "full sweep: with the other 6 sweeps, 89 s together on 8 cores: cargo test -p diacraft-calc --test it colour_exhaustive -- --ignored --test-threads=1"]
+#[ignore = "full sweep: with the other 6 sweeps, 89 s together on 8 cores: cargo test -p rdrawcraft-calc --test it colour_exhaustive -- --ignored --test-threads=1"]
 fn hsl_matches_conv_on_every_triple() {
     let t = hsl_sweep(ALL);
     assert_eq!(t.checked, TRIPLES + triple_extras().len() as u64);
@@ -670,7 +670,7 @@ fn the_round_trip_through_the_product_is_the_models_on_a_sample() {
 
 /// The same over all 2^24 colours.
 #[test]
-#[ignore = "full sweep: with the other 6 sweeps, 89 s together on 8 cores: cargo test -p diacraft-calc --test it colour_exhaustive -- --ignored --test-threads=1"]
+#[ignore = "full sweep: with the other 6 sweeps, 89 s together on 8 cores: cargo test -p rdrawcraft-calc --test it colour_exhaustive -- --ignored --test-threads=1"]
 fn the_round_trip_through_the_product_is_the_models_on_every_colour() {
     let t = round_trip_sweep(ALL);
     t.assert_clean("HSL(HUE, SAT, LUM) against then");
@@ -687,7 +687,7 @@ fn tint_steps_l_by_step_on_a_sample() {
 
 /// `TINT` over all 241 * 65,536 pairs of an `L` and an amount.
 #[test]
-#[ignore = "full sweep: with the other 6 sweeps, 89 s together on 8 cores: cargo test -p diacraft-calc --test it colour_exhaustive -- --ignored --test-threads=1"]
+#[ignore = "full sweep: with the other 6 sweeps, 89 s together on 8 cores: cargo test -p rdrawcraft-calc --test it colour_exhaustive -- --ignored --test-threads=1"]
 fn tint_steps_l_by_step_for_every_value_and_amount() {
     let t = step_sweep(Kind::Tint, ALL);
     assert!(t.checked >= VALUES * AMOUNTS);
@@ -702,7 +702,7 @@ fn shade_steps_l_by_the_negative_amount_on_a_sample() {
 
 /// `SHADE` over all pairs: its amount of -32768 is a step of 32768, which `TINT` cannot reach.
 #[test]
-#[ignore = "full sweep: with the other 6 sweeps, 89 s together on 8 cores: cargo test -p diacraft-calc --test it colour_exhaustive -- --ignored --test-threads=1"]
+#[ignore = "full sweep: with the other 6 sweeps, 89 s together on 8 cores: cargo test -p rdrawcraft-calc --test it colour_exhaustive -- --ignored --test-threads=1"]
 fn shade_steps_l_by_the_negative_amount_for_every_value_and_amount() {
     step_sweep(Kind::Shade, ALL).assert_clean("SHADE against");
 }
@@ -715,7 +715,7 @@ fn tone_steps_s_by_the_negative_amount_on_a_sample() {
 
 /// `TONE` over every `S` a colour has and every amount.
 #[test]
-#[ignore = "full sweep: with the other 6 sweeps, 89 s together on 8 cores: cargo test -p diacraft-calc --test it colour_exhaustive -- --ignored --test-threads=1"]
+#[ignore = "full sweep: with the other 6 sweeps, 89 s together on 8 cores: cargo test -p rdrawcraft-calc --test it colour_exhaustive -- --ignored --test-threads=1"]
 fn tone_steps_s_by_the_negative_amount_for_every_value_and_amount() {
     step_sweep(Kind::Tone, ALL).assert_clean("TONE against");
 }

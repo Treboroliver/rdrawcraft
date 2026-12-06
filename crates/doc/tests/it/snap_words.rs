@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Passthrough, RawAttrs, RawElement, RawNode, SnapWords};
+use rdrawcraft_doc::{Document, Passthrough, RawAttrs, RawElement, RawNode, SnapWords};
 
 fn text(name: &str, value: &str) -> RawNode {
     RawNode::Element(RawElement { name: Arc::from(name), attrs: RawAttrs::new(), children: vec![RawNode::Text(Arc::from(value))] })

@@ -3,9 +3,9 @@
 //! to align the same box: with the box round the corners it shows the shape nowhere near where the release puts it. One case each of a move, a resize and a
 //! drop, with a shape that is turned and one that is not. The only snap targets are the other shape's alignment lines (the grid and the ruler are off).
 
-use diacraft_engine::draw::shape_corners;
-use diacraft_engine::snap::{Axis, Target};
-use diacraft_ui_egui::edit::snapping::Mark;
+use rdrawcraft_engine::draw::shape_corners;
+use rdrawcraft_engine::snap::{Axis, Target};
+use rdrawcraft_ui_egui::edit::snapping::Mark;
 use egui::Pos2;
 use serde_json::json;
 

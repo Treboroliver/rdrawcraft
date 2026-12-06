@@ -1,12 +1,12 @@
 //! The vectors of the mapping specification for connectors (mapping, file V13, style
 //!), each test named after the vector or the rule it holds the reader to. Every input is a page a test writes by hand from the specifications, on a page of US Letter whose
 //! first tile is the page (origin (0, 0), 11 inches high), so that a place in the model is a place of the file by `x * 100` and `(11 - y) * 100`; every drawing a read gives is held to
-//! `Document::check_limits`. The tests that need an evaluator read the drawing through `diacraft_calc`, and the one that needs the engine's own connector through a session of the testkit.
+//! `Document::check_limits`. The tests that need an evaluator read the drawing through `rdrawcraft_calc`, and the one that needs the engine's own connector through a session of the testkit.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Connect, Document, Shape, Value};
-use diacraft_mxfile::{Anchor, Read, ToRoute};
+use rdrawcraft_doc::{Connect, Document, Shape, Value};
+use rdrawcraft_mxfile::{Anchor, Read, ToRoute};
 
 use crate::mapping_vectors::shapes_model::{S, close, only, read_cells, read_with, top, vtx, warning};
 
@@ -183,7 +183,7 @@ fn num(c: &Shape, name: &str) -> Option<f64> {
 
 /// A full evaluation of the drawing against the values it holds: the formula cells whose value is not what the evaluator gives, and the functions it does not have.
 fn oracle(doc: &Document) -> (Vec<String>, Vec<String>) {
-    use diacraft_calc::{Budget, EvalOptions, OperandMode, recalc_all_with};
+    use rdrawcraft_calc::{Budget, EvalOptions, OperandMode, recalc_all_with};
     let report = recalc_all_with(doc, &Budget::default(), EvalOptions { operands: OperandMode::Live, ..EvalOptions::default() });
     // `TEXTWIDTH(TheText)` is the one formula the reader cannot work out: it is the width of a text it does not measure (the margins of an empty one, here), so its cached value is 0 and
     // the engine's finish works it out (design §1.9). The two cells that follow it are left out of the comparison.
@@ -647,7 +647,7 @@ fn m_edge_r3_a_right_angle_connector_with_no_waypoint_is_listed_to_route_with_a_
         diagram("One", &format!("{}{}", s_and_t(), edge("e", RIGHT_ANGLE, "a", "b", ""))),
         diagram("Two", &format!("{}{}", s_and_t(), edge("f", RIGHT_ANGLE, "a", "b", "")))
     );
-    let read = diacraft_mxfile::read(two.as_bytes(), &diacraft_mxfile::Limits::default()).unwrap();
+    let read = rdrawcraft_mxfile::read(two.as_bytes(), &rdrawcraft_mxfile::Limits::default()).unwrap();
     assert_eq!(read.report.to_route.iter().map(|t: &ToRoute| (t.page, t.id)).collect::<Vec<_>>(), [(0, 3), (1, 3)]);
 }
 
@@ -846,7 +846,7 @@ fn m_edge_r1_a_connector_has_the_frame_cells_and_marker_connector_add_writes() {
     );
     let read = read_cells(&cells);
     let ours = only_connector(&read);
-    let mut session = diacraft_testkit::fixtures::blank_session();
+    let mut session = rdrawcraft_testkit::fixtures::blank_session();
     let doc = read.doc.clone();
     session
         .edit("build", |d| {
@@ -866,8 +866,8 @@ fn m_edge_r1_a_connector_has_the_frame_cells_and_marker_connector_add_writes() {
             other => panic!("{name}: {other:?}"),
         }
     }
-    assert_eq!(mine.user().get("DiaCraftRoute"), engine.user().get("DiaCraftRoute"), "the marker");
-    assert_eq!(mine.user().get("DiaCraftRoute").map(String::as_str), Some("1"));
+    assert_eq!(mine.user().get("RDrawCraftRoute"), engine.user().get("RDrawCraftRoute"), "the marker");
+    assert_eq!(mine.user().get("RDrawCraftRoute").map(String::as_str), Some("1"));
     let page = after.pages.iter().find(|p| p.shapes.iter().any(|s| s.id == id)).unwrap();
     let key = |c: &Connect| (c.from_cell.clone(), c.from_part, c.to_sheet, c.to_cell.clone(), c.to_part);
     let engine_rows: Vec<_> = page.connects.iter().filter(|c| c.from_sheet == id).map(key).collect();
@@ -883,7 +883,7 @@ fn m_edge_r1_a_connector_has_the_frame_cells_and_marker_connector_add_writes() {
     }
 }
 
-/// The owner's ruling of 2026-11-26: a connector DiaCraft makes has No Fill (`FillPattern` 0), so that a hollow line end takes the fill of the shape it belongs to and is see-through until a fill is
+/// The owner's ruling of 2026-11-26: a connector RDrawCraft makes has No Fill (`FillPattern` 0), so that a hollow line end takes the fill of the shape it belongs to and is see-through until a fill is
 /// picked. A draw.io file gives a connector no fill, so every connector the reader makes has the cell, whatever its style says.
 #[test]
 fn an_imported_connector_has_no_fill_whatever_its_style_says_and_has_no_fill_colour() {
@@ -932,7 +932,7 @@ fn the_no_fill_of_an_imported_connector_is_the_one_connector_add_writes() {
     let cells =
         format!("{}{}{}", vtx("a", "1", "", 0.0, 0.0, 100.0, 50.0), vtx("b", "1", "", 300.0, 100.0, 100.0, 50.0), edge("e", "", "a", "b", ""));
     let read = read_cells(&cells);
-    let mut session = diacraft_testkit::fixtures::blank_session();
+    let mut session = rdrawcraft_testkit::fixtures::blank_session();
     let doc = read.doc.clone();
     session
         .edit("build", |d| {
@@ -961,7 +961,7 @@ fn live_shape(doc: &Document, id: u32) -> Arc<Shape> {
     panic!("no shape {id}");
 }
 
-/// The engine is the judge of what a connector is: an imported drawing is edited like one made in DiaCraft. Moving a shape moves the ends glued to it (point glue by the formula, whole-shape glue
+/// The engine is the judge of what a connector is: an imported drawing is edited like one made in RDrawCraft. Moving a shape moves the ends glued to it (point glue by the formula, whole-shape glue
 /// by the engine's own rule), and a label tied to a connector goes with it by its formula.
 #[test]
 fn an_imported_connector_follows_its_shape_in_the_engine_and_its_tied_label_follows_it() {
@@ -975,7 +975,7 @@ fn an_imported_connector_follows_its_shape_in_the_engine_and_its_tied_label_foll
         edge("w", "", "a", "b", "")
     );
     let read = read_cells(&cells);
-    let mut session = diacraft_testkit::fixtures::blank_session();
+    let mut session = rdrawcraft_testkit::fixtures::blank_session();
     let doc = read.doc.clone();
     session
         .edit("build", |d| {
@@ -1030,7 +1030,7 @@ fn every_kind_of_imported_connector_is_edited_by_the_engine_without_a_refusal() 
         label_cell("l2", "right", "two", 0.5, -4.0),
     );
     let read = read_cells(&cells);
-    let mut session = diacraft_testkit::fixtures::blank_session();
+    let mut session = rdrawcraft_testkit::fixtures::blank_session();
     let doc = read.doc.clone();
     session
         .edit("build", |d| {
@@ -1293,7 +1293,7 @@ fn m_edge_r7_labels_past_the_cap_of_a_page_are_loose_text_shapes_at_their_anchor
     );
     let read = read_cells(&cells);
     assert_eq!(warning(&read, "drawio_label_not_tied").0, 1);
-    let limits = diacraft_mxfile::Limits { max_tied_labels: 3, ..diacraft_mxfile::Limits::default() };
+    let limits = rdrawcraft_mxfile::Limits { max_tied_labels: 3, ..rdrawcraft_mxfile::Limits::default() };
     let xml = crate::mapping_vectors::shapes_model::model(
         "",
         &format!(
@@ -1302,7 +1302,7 @@ fn m_edge_r7_labels_past_the_cap_of_a_page_are_loose_text_shapes_at_their_anchor
             (0..5).map(|i| label_cell(&format!("l{i}"), "e", "x", 0.0, 5.0)).collect::<String>()
         ),
     );
-    let read = diacraft_mxfile::read(xml.as_bytes(), &limits).unwrap();
+    let read = rdrawcraft_mxfile::read(xml.as_bytes(), &limits).unwrap();
     assert_eq!(warning(&read, "drawio_label_not_tied").0, 2, "the cap is a limit of the read's");
 }
 
@@ -1318,7 +1318,7 @@ fn m_group_r4_a_connector_in_a_group_is_a_member_with_its_ends_in_the_groups_fra
     let shapes = top(&read);
     assert_eq!(shapes.len(), 2, "the group and the shape; the connector is inside the group");
     let g = &shapes[0];
-    assert_eq!(g.kind, diacraft_doc::ShapeType::Group, "a shape with a connector is a group");
+    assert_eq!(g.kind, rdrawcraft_doc::ShapeType::Group, "a shape with a connector is a group");
     let members = S(g).members();
     assert_eq!(members.len(), 1);
     let c = &members[0];
@@ -1466,7 +1466,7 @@ fn a_sole_hidden_layer_keeps_its_shapes_and_labels_hidden_without_a_layer_row() 
 #[test]
 fn a_tied_labels_page_offset_recalculates_in_its_rotated_group() {
     use crate::mapping_vectors::shapes_model::model;
-    use diacraft_mxfile::{Limits, read};
+    use rdrawcraft_mxfile::{Limits, read};
 
     for (rotation, pin) in [(0, (0.6, 0.5)), (90, (1.0, 0.1))] {
         let group = vtx("g", "1", &format!("rotation={rotation}"), 100.0, 100.0, 200.0, 100.0);
@@ -1490,7 +1490,7 @@ fn a_tied_labels_page_offset_recalculates_in_its_rotated_group() {
 #[test]
 fn page_tiles_include_the_position_and_box_of_connector_labels() {
     use crate::mapping_vectors::shapes_model::model;
-    use diacraft_mxfile::{Limits, read};
+    use rdrawcraft_mxfile::{Limits, read};
     let page_size = |drawing: &Read| {
         let page = drawing.doc.pages.get(0).unwrap();
         let n = |name: &str| page.sheet.cells.get(name).unwrap().value.as_ref().unwrap().number().unwrap();
@@ -1578,7 +1578,7 @@ fn an_edge_child_vertex_uses_its_upright_box_for_placement_and_page_tiles() {
 #[test]
 fn another_shaped_edge_child_keeps_the_box_and_the_tied_or_loose_edit_behavior() {
     use crate::mapping_vectors::shapes_model::model;
-    use diacraft_mxfile::{Limits, read};
+    use rdrawcraft_mxfile::{Limits, read};
     let xml = model(r#"pageWidth="600" pageHeight="400""#, &vertical_child("", 82.0, "ellipse", true));
     for cap in [0, 1] {
         let drawing = read(xml.as_bytes(), &Limits { max_tied_labels: cap, ..Limits::default() }).unwrap();

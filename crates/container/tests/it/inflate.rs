@@ -5,8 +5,8 @@
 
 use std::io::Write;
 
-use diacraft_container::Work;
-use diacraft_container::inflate::{self, CHUNK, InflateError, Limits, ratio_exceeded, zlib_header};
+use rdrawcraft_container::Work;
+use rdrawcraft_container::inflate::{self, CHUNK, InflateError, Limits, ratio_exceeded, zlib_header};
 use flate2::Compression;
 use flate2::write::{DeflateEncoder, ZlibEncoder};
 use proptest::prelude::*;

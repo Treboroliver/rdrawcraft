@@ -10,8 +10,8 @@
 use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 
-use diacraft_doc::{Cell, FormulaSlot, Value};
-use diacraft_formula::Formula;
+use rdrawcraft_doc::{Cell, FormulaSlot, Value};
+use rdrawcraft_formula::Formula;
 
 /// The longest text of a cell that is compared as it is, or written into a key as it is. A cell's text longer than this is a style's text (a
 /// font's family, a bullet's characters), made once for each distinct text and shared by every cell that shows it (`StyleTexts::value`), so
@@ -67,8 +67,8 @@ impl Forms {
         if let Some(found) = self.parsed.get(source) {
             return Arc::clone(found);
         }
-        let made = Arc::new(diacraft_formula::parse_with_budget(source, self.nodes_left));
-        if self.nodes_left < diacraft_formula::MAX_NODES && matches!(&made.ast, Err(e) if e.kind == diacraft_formula::ParseErrorKind::TooManyNodes) {
+        let made = Arc::new(rdrawcraft_formula::parse_with_budget(source, self.nodes_left));
+        if self.nodes_left < rdrawcraft_formula::MAX_NODES && matches!(&made.ast, Err(e) if e.kind == rdrawcraft_formula::ParseErrorKind::TooManyNodes) {
             self.over_budget = true;
         }
         let nodes = made.node_count();
@@ -163,7 +163,7 @@ pub(crate) fn angle(radians: f64) -> Cell {
     length(radians, Some("DEG"))
 }
 
-/// A share of `of` (`Width` or `Height`) as DiaCraft's basic shapes write one: the constant 0 for 0,
+/// A share of `of` (`Width` or `Height`) as RDrawCraft's basic shapes write one: the constant 0 for 0,
 /// the bare name for 1, and `Width*<k>` otherwise, `k` rounded to nine places, with its value at `size`.
 pub(crate) fn share(forms: &mut Forms, of: &str, k: f64, size: f64, unit: Option<&str>) -> Cell {
     share_exact(forms, of, round9(k), size, unit)
@@ -202,7 +202,7 @@ pub(crate) fn share_text(of: &str, k: f64) -> Option<String> {
     }
 }
 
-/// `n` rounded to nine decimal places (the precision DiaCraft writes shares in).
+/// `n` rounded to nine decimal places (the precision RDrawCraft writes shares in).
 pub(crate) fn round9(n: f64) -> f64 {
     let r = (n * 1.0e9).round() / 1.0e9;
     if r.is_finite() { r } else { 0.0 }
@@ -253,7 +253,7 @@ mod tests {
     fn a_parsed_formula_is_charged_by_its_nodes_and_its_text() {
         // Text is charged at nine eighths of its length, rounded up (`cost::text`).
         use crate::read::cost::text;
-        let nodes = |text: &str| diacraft_formula::parse(text).node_count();
+        let nodes = |text: &str| rdrawcraft_formula::parse(text).node_count();
         let mut forms = Forms::default();
         assert_eq!(forms.settle(), (0, 0));
         // A short text is kept for sharing: its text twice, and each node at the formula crate's bytes.
@@ -289,7 +289,7 @@ mod tests {
         forms.settle();
         // The last one that is kept: its text twice.
         forms.cell("a+1", 1.0, None);
-        let n = diacraft_formula::parse("a+1").node_count();
+        let n = rdrawcraft_formula::parse("a+1").node_count();
         assert_eq!(forms.settle(), (text(2 * 3) + n * FORMULA_NODE_BYTES, n as u64));
         // The next is not kept: its text once, and it is parsed again for the next cell that holds it.
         forms.cell("b+1", 1.0, None);
@@ -317,14 +317,14 @@ mod tests {
         let too_many = (0..17).fold("1".to_owned(), |s, _| format!("({s}+{s})"));
         let cell = roomy.cell(&too_many, 1.0, None);
         assert!(
-            matches!(&cell.formula, FormulaSlot::Local(f) if matches!(&f.ast, Err(e) if e.kind == diacraft_formula::ParseErrorKind::TooManyNodes))
+            matches!(&cell.formula, FormulaSlot::Local(f) if matches!(&f.ast, Err(e) if e.kind == rdrawcraft_formula::ParseErrorKind::TooManyNodes))
         );
         assert!(!roomy.over_budget());
         // A budget as large as the formula crate's own limit is that limit: its refusal is not the budget's.
-        let mut equal = Forms::with_budget(diacraft_formula::MAX_NODES);
+        let mut equal = Forms::with_budget(rdrawcraft_formula::MAX_NODES);
         equal.cell(&too_many, 1.0, None);
         assert!(!equal.over_budget());
-        let mut under = Forms::with_budget(diacraft_formula::MAX_NODES - 1);
+        let mut under = Forms::with_budget(rdrawcraft_formula::MAX_NODES - 1);
         under.cell(&too_many, 1.0, None);
         assert!(under.over_budget());
         // Nor is a budget that was not reached.

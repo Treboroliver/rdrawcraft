@@ -2,7 +2,7 @@
 //!
 //! A shape of a drawing that came from a VSDX file is a **carried object** when all four hold: its `ForeignType` is `Object`; its `Rel` names an internal `oleObject` relationship from the
 //! page's part; the target part is a compound file; and the relationship part beside it names exactly one internal picture, whose bytes (the shape's replacement picture, which the VSDX
-//! reader loaded) are one of the pictures DiaCraft tells by their bytes. It is then written as the frame R20 describes: **`draw:object-ole`** with `xlink:href="./Object N"`, the three link
+//! reader loaded) are one of the pictures RDrawCraft tells by their bytes. It is then written as the frame R20 describes: **`draw:object-ole`** with `xlink:href="./Object N"`, the three link
 //! attributes and `draw:class-id` (the compound file's class, bare, left out when null), then **`draw:image`** naming `./ObjectReplacements/Object N`; and the package gets the two entries
 //! of R21: `Object N`, the part's bytes unchanged, typed `application/vnd.sun.star.oleobject`, and `ObjectReplacements/Object N`, the replacement picture's bytes unchanged, typed by what
 //! the picture is. N is the lowest number above every `Object N` in use. Nothing is written for `ShowAsIcon` or a draw aspect: the attributes of the `ForeignData` other than the type
@@ -16,7 +16,7 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Format, MAX_SHAPE_DEPTH, Part, PartRole, RawAttrs, RawElement, RawNode, Shape, ShapeList, ShapeType};
+use rdrawcraft_doc::{Document, Format, MAX_SHAPE_DEPTH, Part, PartRole, RawAttrs, RawElement, RawNode, Shape, ShapeList, ShapeType};
 
 use crate::picturetype::picture_kind;
 use crate::write::{WriteError, WriteWork};
@@ -136,7 +136,7 @@ impl Walk<'_> {
         let name = resolve(page_part, &rel.target)?;
         let part = self.doc.parts.iter().find(|p| p.format == Format::Vsdx && p.name.eq_ignore_ascii_case(&name) && p.role == PartRole::Embedding)?;
         let class = compound_class(&part.bytes)?;
-        // The relationship part beside the object names exactly one internal picture, and the shape's replacement is a picture DiaCraft tells by its bytes.
+        // The relationship part beside the object names exactly one internal picture, and the shape's replacement is a picture RDrawCraft tells by its bytes.
         let mut images = part.rels.iter().filter(|r| r.kind.ends_with("/image"));
         let (Some(image), None) = (images.next(), images.next()) else { return None };
         if image.external {
@@ -259,21 +259,21 @@ pub(super) fn carry(doc: &Document, work: &mut WriteWork) -> Result<Option<Carri
         .try_reserve(walk.entries.len())
         .map_err(|_| WriteError::Limit { what: "memory for the package entries", max: walk.entries.len() as u64 })?;
     parts.extend(walk.entries.iter().cloned());
-    out.parts = diacraft_doc::SharedVec::from_vec(parts);
+    out.parts = rdrawcraft_doc::SharedVec::from_vec(parts);
     Ok(Some(Carried { doc: out, rels: walk.rels }))
 }
 
 /// **`doc` as the model writer's file holds it of the VSDX data that rides**: the VSDX parts [`carry`] takes out (a carried object's embedding is the file's own `Object N`, written as an
 /// object frame), and the relationships that named them, out of the drawing; its shapes and the entries of the frames are left as they are. The drawing a person has keeps the embedding, and a save
 /// into the file the model writer wrote must be given it the same way, or the splice finds a VSDX part riding that the file does not carry, counts it as an edit and writes the object a second time
-/// in DiaCraft's own folder. `None` when the drawing holds no carried object. The walk is [`carry`]'s, charged to `work`.
+/// in RDrawCraft's own folder. `None` when the drawing holds no carried object. The walk is [`carry`]'s, charged to `work`.
 pub(super) fn without_carried(doc: &Document, work: &mut WriteWork) -> Result<Option<Document>, WriteError> {
     let Some(carried) = carry(doc, work)? else { return Ok(None) };
     // The VSDX parts that are no longer in the model `carry` made are the ones it took.
     let kept: HashSet<&str> = carried.doc.parts.iter().filter(|p| p.format == Format::Vsdx).map(|p| &*p.name).collect();
     let mut out = doc.clone();
     out.parts =
-        diacraft_doc::SharedVec::from_vec(doc.parts.iter().filter(|p| p.format != Format::Vsdx || kept.contains(&*p.name)).cloned().collect());
+        rdrawcraft_doc::SharedVec::from_vec(doc.parts.iter().filter(|p| p.format != Format::Vsdx || kept.contains(&*p.name)).cloned().collect());
     if let Some(held) = out.vsdx.as_mut() {
         Arc::make_mut(held).rels.retain(|r| !carried.rels.contains(&(r.source.to_string(), r.id.to_string())));
     }

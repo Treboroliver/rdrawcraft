@@ -6,7 +6,7 @@ from ds_store import DSStore, DSStoreEntry
 from ds_store.store import ILocCodec, PlistCodec
 from mac_alias import Alias
 
-POSITIONS = {"DiaCraft.app": (160, 200), "Applications": (500, 200)}
+POSITIONS = {"RDrawCraft.app": (160, 200), "Applications": (500, 200)}
 BOUNDS = "{{120, 90}, {660, 488}}"
 
 

@@ -5,8 +5,8 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Shape};
-use diacraft_odg::{OriginalPackage, WriteError, WriteOptions, WriteWork, Written, write_counted};
+use rdrawcraft_doc::{Document, Shape};
+use rdrawcraft_odg::{OriginalPackage, WriteError, WriteOptions, WriteWork, Written, write_counted};
 
 use crate::drawing::Drawing;
 use crate::write_core::{Case, Open, Saver, compare, content_changes, custom, echo_control, open, open_bytes, part, real};
@@ -54,7 +54,7 @@ fn arranged(o: &Open, order: &[&str]) -> Document {
             }
         }
     }
-    page.shapes = diacraft_doc::ShapeList::from_vec(list);
+    page.shapes = rdrawcraft_doc::ShapeList::from_vec(list);
     doc
 }
 

@@ -7,11 +7,11 @@
 //!   measured by this task; the frames had their points before the text box or the picture, which LibreOffice drops), and the end is glued to its row, which a move
 //!   and a resize carry; a turn is refused at save in words, as for a custom shape.
 //! - **Whole-shape glue of an `.odg` connector**: the reader gives such an end plain values for the engine to place, and marks every connector
-//!   it reads as one DiaCraft may route again, which the engine took for a connector of its own, glued by formulas, and placed nothing: the end stayed where the file had it.
+//!   it reads as one RDrawCraft may route again, which the engine took for a connector of its own, glued by formulas, and placed nothing: the end stayed where the file had it.
 //!
 //! Each drawing is written by hand from the OASIS ODF standard (`odg_build.rs`); the oracle is the place of the glue point on the page, worked out here from the markup.
 
-use diacraft_engine::Session;
+use rdrawcraft_engine::Session;
 use serde_json::json;
 
 use crate::odg_build::{Dir, Drawing, content_of, id_of, open_bytes_in, open_drawing};
@@ -363,7 +363,7 @@ fn frameglue_the_model_writer_writes_the_glue_point_child_of_a_moved_shape_and_t
         let mut s = open_drawing(&dir, &drawing(kind));
         let id = id_of(s.document().unwrap(), 0, "S");
         run(&mut s, "shape.move", json!({ "ids": [id], "dx": 0.25, "dy": 0.0 }));
-        let written = diacraft_odg::write_with(s.document().unwrap(), None, &diacraft_odg::WriteOptions::default())
+        let written = rdrawcraft_odg::write_with(s.document().unwrap(), None, &rdrawcraft_odg::WriteOptions::default())
             .unwrap_or_else(|e| panic!("a {kind}: the model writer refuses: {e}"));
         let content = content_of(&written.bytes);
         near(stated_end(&content, "C"), (cm(AT.0) + 0.25, cm(AT.1)), &format!("a {kind} moved, written from the model: the stated end"));
@@ -393,11 +393,11 @@ fn frameglue_the_model_writer_refuses_a_connector_to_an_edited_glue_point_of_a_p
     let sheet = std::sync::Arc::make_mut(&mut shape.sheet);
     let section = sheet.sections.iter_mut().find(|x| x.name.as_str() == "Connection").map(std::sync::Arc::make_mut).expect("its points");
     let row = section.rows.iter_mut().find(|r| r.ix == Some(4)).map(std::sync::Arc::make_mut).expect("point 4");
-    row.cells.insert(diacraft_doc::CellName::new("X"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("0.1")).with_unit("IN"));
-    match diacraft_odg::write_with(&doc, None, &diacraft_odg::WriteOptions::default()) {
+    row.cells.insert(rdrawcraft_doc::CellName::new("X"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("0.1")).with_unit("IN"));
+    match rdrawcraft_odg::write_with(&doc, None, &rdrawcraft_odg::WriteOptions::default()) {
         Err(e) => assert!(e.to_string().contains("a new connector glued to a connection point of a new picture past the four"), "{e}"),
         Ok(_) => panic!("a connector to an edited point of a picture is written"),
     }
     // The same drawing unedited is written.
-    assert!(diacraft_odg::write_with(s.document().unwrap(), None, &diacraft_odg::WriteOptions::default()).is_ok());
+    assert!(rdrawcraft_odg::write_with(s.document().unwrap(), None, &rdrawcraft_odg::WriteOptions::default()).is_ok());
 }

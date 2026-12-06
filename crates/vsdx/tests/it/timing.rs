@@ -10,10 +10,10 @@
 
 use std::time::{Duration, Instant};
 
-use diacraft_testkit::package::{
+use rdrawcraft_testkit::package::{
     CT_MASTER, CT_MASTERS, CT_PAGE, CT_PAGES, MasterSpec, NS_2012, NS_R, OD, PageSpec, Pkg, VIS, VsdxBuilder, cell, nested_shapes, shape, shape_with,
 };
-use diacraft_vsdx::{Limits, VsdxError, read};
+use rdrawcraft_vsdx::{Limits, VsdxError, read};
 
 use crate::{read_err, read_ok, read_with};
 
@@ -39,11 +39,11 @@ fn reset_peak() {
 
 /// Reads `bytes`, prints the time and the memory the read added (the peak during it, less what was resident before: the input included in
 /// neither), and fails past the bound. The peak is the process's, so a test run alone (`--exact --test-threads=1`) gives the figure of the report.
-fn timed(label: &str, bytes: &[u8], limits: &Limits) -> Result<(diacraft_doc::Document, diacraft_vsdx::ReadReport), VsdxError> {
+fn timed(label: &str, bytes: &[u8], limits: &Limits) -> Result<(rdrawcraft_doc::Document, rdrawcraft_vsdx::ReadReport), VsdxError> {
     timed_measured(label, bytes, limits).0
 }
 
-type Read = Result<(diacraft_doc::Document, diacraft_vsdx::ReadReport), VsdxError>;
+type Read = Result<(rdrawcraft_doc::Document, rdrawcraft_vsdx::ReadReport), VsdxError>;
 
 /// As [`timed`], and the memory the read added in KiB too, for a test that asserts a peak. **The figure is the process's own peak**, so it is
 /// the read's when no other test is running a large read beside it: every timed read takes [`HEAVY`], and the CI runs each test in a process
@@ -315,7 +315,7 @@ fn half_a_million_shapes_that_name_a_master_and_a_style_that_are_not_there() {
         timed("500,000 dangling links", &VsdxBuilder::new().page(PageSpec::new(1, "P").shapes(&shapes)).build(), &Limits::default()).unwrap();
     assert_eq!(report.warning_count("master_not_found"), 500_000);
     assert_eq!(report.warning_count("style_not_found"), 500_000);
-    assert!(report.warnings.len() <= diacraft_vsdx::MAX_REPORT_ENTRIES);
+    assert!(report.warnings.len() <= rdrawcraft_vsdx::MAX_REPORT_ENTRIES);
 }
 
 #[test]
@@ -511,7 +511,7 @@ fn a_rows_section_of_the_most_rows_that_asks_for_each_of_them_by_key_is_linear()
     let s = doc.pages.get(0).unwrap().shapes.get(0).unwrap().clone();
     let started = Instant::now();
     for ix in (0..320_000u32).step_by(7) {
-        assert!(s.sheet.sections[0].row(&diacraft_doc::RowKey::Ix(ix)).is_some());
+        assert!(s.sheet.sections[0].row(&rdrawcraft_doc::RowKey::Ix(ix)).is_some());
     }
     assert!(started.elapsed() < BOUND, "{:?}", started.elapsed());
 }
@@ -540,7 +540,7 @@ fn eighty_pages_with_a_relationships_part_each_are_charged_to_the_xml_budget() {
     // A budget of 20 MB of XML is spent by about the eleventh page's relationships (each is about 1.9 MB): refused there, and the report says where.
     let limits = Limits { max_xml_bytes: 20_000_000, ..Limits::default() };
     let started = Instant::now();
-    let (result, report) = diacraft_vsdx::read_partial(&bytes, &limits);
+    let (result, report) = rdrawcraft_vsdx::read_partial(&bytes, &limits);
     let took = started.elapsed();
     eprintln!("[timing] 80 pages of 29,000 relationships each, a budget of 20 MB of XML: refused in {took:?} ({} bytes)", bytes.len());
     assert_eq!(result.unwrap_err().class(), "too_much_xml");
@@ -555,7 +555,7 @@ fn eighty_pages_with_a_relationships_part_each_are_charged_to_the_xml_budget() {
 }
 
 /// The name of the environment variable that tells the test binary, run as a child, which scenario to measure.
-const SCENARIO: &str = "DIACRAFT_VSDX_TIMING_SCENARIO";
+const SCENARIO: &str = "RDRAWCRAFT_VSDX_TIMING_SCENARIO";
 
 /// Runs `scenario` in a child of this test binary, so that its peak is not the peak of the other tests beside it, and gives what it printed.
 fn run_child(scenario: &str) -> String {

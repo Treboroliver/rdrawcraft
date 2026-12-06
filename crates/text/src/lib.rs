@@ -1,7 +1,7 @@
-//! DiaCraft text layout: a shape's runs, with the formats the caller resolved from its ShapeSheet, laid out as the specs say
+//! RDrawCraft text layout: a shape's runs, with the formats the caller resolved from its ShapeSheet, laid out as the specs say
 //! into lines of positioned glyphs.
 //!
-//! [`lay_out`] is the entry point. It takes the runs, the block's format, the block's width and a [`FontDb`](diacraft_fonts::FontDb),
+//! [`lay_out`] is the entry point. It takes the runs, the block's format, the block's width and a [`FontDb`](rdrawcraft_fonts::FontDb),
 //! and gives a [`Laid`] in the block's own frame. It draws nothing: the renderer draws what [`Laid`] holds.
 //!
 //! **What the layout does:** splits the text into paragraphs at line feeds and into lines at U+2028; reads each

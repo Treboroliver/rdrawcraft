@@ -1,7 +1,7 @@
 //! The compound literals of R29: feet and inches, degrees with minutes and seconds, ciceros and didots, picas and points.
 //! Their stored number is the sum, in the internal unit; the unit says how it is shown.
 
-use diacraft_units::{Quantity, Unit};
+use rdrawcraft_units::{Quantity, Unit};
 
 use crate::close;
 

@@ -1,5 +1,5 @@
 //! The two `.odg` losses of the gate on `29a46bbf`, each from the structure of its vector, by the OASIS ODF standard. Each test is the plain visit a person
-//! can make (`file.open`, then `file.save_as` to `.diacraft`, then from it to the file's own format, one leg a session).
+//! can make (`file.open`, then `file.save_as` to `.rdrawcraft`, then from it to the file's own format, one leg a session).
 //!
 //! - **A connector end's glue index grew by 4 on every visit** (a custom shape whose `draw:enhanced-geometry` lists glue points): the model writer wrote the geometry element the file held, which
 //!   keeps the file's glue ids, and numbered the connector as if it had written the shape's rows as its own (the second case: glue id *r* + 4).
@@ -85,15 +85,15 @@ fn says_own(bytes: &[u8]) -> bool {
     crate::odg_build::part_of(bytes, "content.xml").contains(r#"diacraft:glue="own""#)
 }
 
-/// `visits` plain visits of `source`, an `.odg` called `v0.odg`: each is a leg to `.diacraft` and a leg back, the next starting from the file the last made. Gives what each leg named, and
-/// the directory that holds `v0.odg`, `v1.odg`, ... and the `.diacraft` files between them.
+/// `visits` plain visits of `source`, an `.odg` called `v0.odg`: each is a leg to `.rdrawcraft` and a leg back, the next starting from the file the last made. Gives what each leg named, and
+/// the directory that holds `v0.odg`, `v1.odg`, ... and the `.rdrawcraft` files between them.
 fn visits(source: &[u8], visits: usize) -> (Vec<Vec<String>>, Dir) {
     let dir = Dir::new();
     dir.write("v0.odg", source);
     let mut legs = Vec::new();
     for k in 0..visits {
-        legs.push(named(&leg(&dir, &format!("v{k}.odg"), &format!("d{k}.diacraft"))));
-        legs.push(named(&leg(&dir, &format!("d{k}.diacraft"), &format!("v{}.odg", k + 1))));
+        legs.push(named(&leg(&dir, &format!("v{k}.odg"), &format!("d{k}.rdrawcraft"))));
+        legs.push(named(&leg(&dir, &format!("d{k}.rdrawcraft"), &format!("v{}.odg", k + 1))));
     }
     (legs, dir)
 }
@@ -171,7 +171,7 @@ fn the_controls_of_the_glue_index_keep_it() {
     assert!(!connections(&legs), "{legs:?}");
 }
 
-/// **A shape whose style says its rows start at 0 with its first listed glue point keeps the marker and the index** (DiaCraft's own form of a custom shape with connection points of its own).
+/// **A shape whose style says its rows start at 0 with its first listed glue point keeps the marker and the index** (RDrawCraft's own form of a custom shape with connection points of its own).
 /// The index is the same listed point whichever way it is numbered; the marker said how the reader numbers the shape's rows, and a visit that left it out gave the
 /// connector another row of the shape (named `connections`).
 #[test]
@@ -197,8 +197,8 @@ fn a_flat_drawing_keeps_the_geometry_of_a_shape_that_lists_glue_points_and_the_i
         let source = Vector { points: Some(LISTED), style: "gr1", end, own_point: false, connector_first: false }.flat();
         let dir = Dir::new();
         dir.write("a.fodg", &source);
-        let first = named(&leg(&dir, "a.fodg", "b.diacraft"));
-        let second = named(&leg(&dir, "b.diacraft", "c.odg"));
+        let first = named(&leg(&dir, "a.fodg", "b.rdrawcraft"));
+        let second = named(&leg(&dir, "b.rdrawcraft", "c.odg"));
         let written = dir.read("c.odg");
         assert_eq!(glue_ends(&written), vec![("1".to_owned(), end.to_string())], "the end {end}");
         assert!(crate::odg_build::part_of(&written, "content.xml").contains(r#"ext:note="kept""#), "the geometry the file held is written back");
@@ -249,8 +249,8 @@ fn a_flat_drawing_keeps_its_in_text_links_on_the_plain_visit() {
     assert_eq!(links(&source, true).len(), 2, "the vector holds two links");
     let dir = Dir::new();
     dir.write("a.fodg", &source);
-    let first = named(&leg(&dir, "a.fodg", "b.diacraft"));
-    let second = named(&leg(&dir, "b.diacraft", "c.odg"));
+    let first = named(&leg(&dir, "a.fodg", "b.rdrawcraft"));
+    let second = named(&leg(&dir, "b.rdrawcraft", "c.odg"));
     assert_eq!(links(&dir.read("c.odg"), false), links(&source, true), "both links come back with their addresses and words");
     assert_eq!((first, second), (Vec::<String>::new(), Vec::<String>::new()), "and the plain visit names nothing");
 }
@@ -267,10 +267,10 @@ fn a_flat_drawing_saved_as_an_odg_keeps_its_in_text_links_and_so_does_the_packag
     let package = linked_drawing(false);
     let dir = Dir::new();
     dir.write("a.odg", &package);
-    let said = named(&leg(&dir, "a.odg", "b.diacraft"));
+    let said = named(&leg(&dir, "a.odg", "b.rdrawcraft"));
     assert_eq!(links(&package, false).len(), 2);
     assert!(said.is_empty(), "{said:?}");
-    let said = named(&leg(&dir, "b.diacraft", "c.odg"));
+    let said = named(&leg(&dir, "b.rdrawcraft", "c.odg"));
     assert_eq!(links(&dir.read("c.odg"), false), links(&package, false));
     assert!(said.is_empty(), "{said:?}");
 }

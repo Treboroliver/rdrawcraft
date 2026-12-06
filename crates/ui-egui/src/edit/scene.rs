@@ -5,7 +5,7 @@
 //! inherits its geometry from a master is found where its instance is). Everything is in paper inches with y up, the unit of the
 //! window's view and of the editing commands: the page's drawing units are divided by `units_per_inch`.
 //!
-//! **A cell that holds a formula and no value saved anywhere on the way to it is read by what its formula works out to**, as the picture draws it (`diacraft_engine::draw::Worked`):
+//! **A cell that holds a formula and no value saved anywhere on the way to it is read by what its formula works out to**, as the picture draws it (`rdrawcraft_engine::draw::Worked`):
 //! a shape pinned at `=1+1` with no `V` is drawn at 2 inches, and is found there. The steps for that are the scene's own, one budget for all it reads and for the
 //! connection points it reads later ([`Scene::points`]), and the answers are kept in the reader the build makes, so the work is paid once for the revision the scene is built at and
 //! never again by a click, a rubber band or a frame of a drag; a page whose formulas run the steps out is read as saved from there on (no value, which reads 0), as it was before.
@@ -20,12 +20,12 @@
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 
-use diacraft_engine::doc::{CellAddr, Document, Owner, Resolver, SectionKey, Shape, ShapeRef, ShapeType, SheetRef, Value};
-use diacraft_engine::draw::layers::{Standing, page_standing};
-use diacraft_engine::draw::worked::{WORKED_STEPS, Worked, WorkedBudget};
-use diacraft_engine::draw::{Pose, connection_points_within, text_block_in_frame, units_per_inch};
-use diacraft_engine::snap::MAX_CONNECTION_ROWS;
-use diacraft_geom::SectionFlags;
+use rdrawcraft_engine::doc::{CellAddr, Document, Owner, Resolver, SectionKey, Shape, ShapeRef, ShapeType, SheetRef, Value};
+use rdrawcraft_engine::draw::layers::{Standing, page_standing};
+use rdrawcraft_engine::draw::worked::{WORKED_STEPS, Worked, WorkedBudget};
+use rdrawcraft_engine::draw::{Pose, connection_points_within, text_block_in_frame, units_per_inch};
+use rdrawcraft_engine::snap::MAX_CONNECTION_ROWS;
+use rdrawcraft_geom::SectionFlags;
 
 use super::geom::{self, Basis, P, bounds_of, box_inside, distance, inside_polygon, near_polyline};
 
@@ -99,7 +99,7 @@ pub struct Item {
     /// The paths of the shape's geometry that its sections show: closed outlines and open lines, as points. A section that is hidden (`NoShow`) is no part of it. Empty for a shape with none.
     pub outline: Vec<Vec<P>>,
     /// For each path of [`Item::outline`], whether the page paints anything of it (the same length). **A path is painted** when its section has a line that is drawn, or a fill that
-    /// is: `NoLine` and `NoFill` of the section, and the shape's `LinePattern` and `FillPattern`, as the renderer reads them (`diacraft_geom::SectionFlags::paint`), and the shape itself
+    /// is: `NoLine` and `NoFill` of the section, and the shape's `LinePattern` and `FillPattern`, as the renderer reads them (`rdrawcraft_geom::SectionFlags::paint`), and the shape itself
     /// is not drawn when its `DisplayMode` is 0. A text box of a group (a rectangle with no line and no fill) has an outline for the pointer to meet and paints nothing.
     pub painted: Vec<bool>,
     /// Whether every one of the shape's `Geometry` sections is hidden (`NoShow`), and the shape is not a group and shows no text: nothing of it is seen, and a click passes over it
@@ -250,7 +250,7 @@ fn inches(p: P, per_inch: f64) -> P {
     (p.0 / per_inch, p.1 / per_inch)
 }
 
-/// How the page paints the shape whose geometry is read (`diacraft_render`'s `Looks` and `Frame::enter`): what its `LinePattern`, `FillPattern` and `DisplayMode` say, the same cells read the
+/// How the page paints the shape whose geometry is read (`rdrawcraft_render`'s `Looks` and `Frame::enter`): what its `LinePattern`, `FillPattern` and `DisplayMode` say, the same cells read the
 /// same way.
 #[derive(Clone, Copy)]
 struct Look {
@@ -365,7 +365,7 @@ fn paths_of(res: &Resolver<'_>, worked: &Worked<'_>, sheet: &SheetRef, size: (f6
 
 /// The number the cell `name` of a geometry row holds: saved, or worked out for a cell with a formula and no saved value (on the row of the section `key`); 0 for a cell the row
 /// does not hold and for one that is not a finite number.
-fn row_number(worked: &Worked<'_>, sheet: &SheetRef, key: &SectionKey, row: &diacraft_engine::doc::EffectiveRow<'_>, name: &str) -> f64 {
+fn row_number(worked: &Worked<'_>, sheet: &SheetRef, key: &SectionKey, row: &rdrawcraft_engine::doc::EffectiveRow<'_>, name: &str) -> f64 {
     row.cells
         .iter()
         .find(|(n, _)| n.as_str() == name)
@@ -783,8 +783,8 @@ mod tests {
 
     use super::*;
 
-    fn session_with(masters: &[(&str, f64, f64)]) -> (diacraft_engine::Session, Vec<u32>) {
-        let mut s = diacraft_engine::Session::new();
+    fn session_with(masters: &[(&str, f64, f64)]) -> (rdrawcraft_engine::Session, Vec<u32>) {
+        let mut s = rdrawcraft_engine::Session::new();
         s.execute("file.new", &json!({})).unwrap();
         let page = s.document().unwrap().pages.get(0).unwrap().id;
         let ids = masters
@@ -807,7 +807,7 @@ mod tests {
         // A rectangle is 1.5 by 1 inch, centred at (4, 3).
         assert!((item.frame.0.0 - 3.25).abs() < 1e-9 && (item.frame.0.1 - 2.5).abs() < 1e-9, "{:?}", item.frame);
         assert!((item.frame.1.0 - 4.75).abs() < 1e-9 && (item.frame.1.1 - 3.5).abs() < 1e-9, "{:?}", item.frame);
-        let frame = diacraft_engine::draw::shape_frame(doc, page, ids[0]).unwrap();
+        let frame = rdrawcraft_engine::draw::shape_frame(doc, page, ids[0]).unwrap();
         assert!((frame.x - item.frame.0.0).abs() < 1e-9 && (frame.y - item.frame.0.1).abs() < 1e-9);
         assert!(!item.turned && item.kind == Kind::Shape);
         assert_eq!(scene.hit((4.0, 3.0), 0.05).map(|i| i.id), Some(ids[0]));
@@ -827,16 +827,16 @@ mod tests {
         let scene = Scene::build(doc, page, s.revision()).unwrap();
         let item = scene.get(group).unwrap();
         // The box of the two members on the page, from the engine's own corners for each.
-        let corners: Vec<(f64, f64)> = ids.iter().flat_map(|id| diacraft_engine::draw::shape_corners(doc, page, *id).unwrap()).collect();
+        let corners: Vec<(f64, f64)> = ids.iter().flat_map(|id| rdrawcraft_engine::draw::shape_corners(doc, page, *id).unwrap()).collect();
         let low = corners.iter().fold((f64::MAX, f64::MAX), |m, c| (m.0.min(c.0), m.1.min(c.1)));
         let high = corners.iter().fold((f64::MIN, f64::MIN), |m, c| (m.0.max(c.0), m.1.max(c.1)));
-        let per_inch = diacraft_engine::draw::units_per_inch(doc, page);
+        let per_inch = rdrawcraft_engine::draw::units_per_inch(doc, page);
         let near = |a: f64, b: f64| (a - b).abs() < 1e-7;
         assert!(near(item.frame.0.0, low.0 / per_inch) && near(item.frame.0.1, low.1 / per_inch), "{:?} against {low:?}", item.frame);
         assert!(near(item.frame.1.0, high.0 / per_inch) && near(item.frame.1.1, high.1 / per_inch), "{:?} against {high:?}", item.frame);
         assert!(near(item.bounds.0.0, item.frame.0.0) && near(item.bounds.1.1, item.frame.1.1), "the bounds a click is tested in are the frame");
         // The moved member is outside the frame the group had: a click on its middle is a click on the group.
-        let moved = diacraft_engine::draw::shape_frame(doc, page, ids[0]).unwrap();
+        let moved = rdrawcraft_engine::draw::shape_frame(doc, page, ids[0]).unwrap();
         let middle = ((moved.x + moved.width / 2.0) / per_inch, (moved.y + moved.height / 2.0) / per_inch);
         assert_eq!(scene.hit(middle, 0.02).map(|i| i.id), Some(group));
     }
@@ -903,7 +903,7 @@ mod tests {
     }
 
     /// Sets the cell `cell` of the shape `id` to `formula`, through the engine's command.
-    fn set_cell(s: &mut diacraft_engine::Session, page: u32, id: u32, cell: &str, formula: &str) {
+    fn set_cell(s: &mut rdrawcraft_engine::Session, page: u32, id: u32, cell: &str, formula: &str) {
         s.execute("sheet.set_cell", &json!({"id": id, "page": page, "cell": cell, "formula": formula})).unwrap();
     }
 
@@ -955,8 +955,8 @@ mod tests {
     /// no style is drawn, or not, as the drawing's root style says.
     #[test]
     fn a_shape_that_holds_no_line_or_fill_pattern_reads_the_root_styles_as_the_page_does() {
-        use diacraft_doc::RowKey;
-        use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+        use rdrawcraft_doc::RowKey;
+        use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
         let doc_with = |line: &str, fill: &str| {
             let mut shape = ShapeBuilder::new(1)
                 .cell("PinX", "1")
@@ -1018,17 +1018,17 @@ mod tests {
     }
 
     /// What reading a crowded page costs, once per edit and not per frame: 500 rectangles and 300 connectors. Counted, not timed (a hit test held
-    /// to 5 milliseconds failed under load): the lookups the model built for the read (`diacraft_doc::work`) and the shapes a hit test asks
+    /// to 5 milliseconds failed under load): the lookups the model built for the read (`rdrawcraft_doc::work`) and the shapes a hit test asks
     /// about. The only bound on time is a hang guard of a minute.
     #[test]
     fn reading_a_page_of_five_hundred_shapes_and_three_hundred_connectors_is_quick() {
-        use diacraft_engine::draw::{End, attach_connector, drop_shape, settle};
-        let mut s = diacraft_engine::Session::new();
+        use rdrawcraft_engine::draw::{End, attach_connector, drop_shape, settle};
+        let mut s = rdrawcraft_engine::Session::new();
         s.execute("file.new", &json!({})).unwrap();
         let page = s.document().unwrap().pages.get(0).unwrap().id;
-        let rectangle = diacraft_engine::stencil::find_master("rectangle").unwrap();
+        let rectangle = rdrawcraft_engine::stencil::find_master("rectangle").unwrap();
         s.edit("build", |doc| {
-            let fail = |p: diacraft_engine::draw::Problem| diacraft_engine::EngineError::Failed { cmd: "test".into(), msg: p.message };
+            let fail = |p: rdrawcraft_engine::draw::Problem| rdrawcraft_engine::EngineError::Failed { cmd: "test".into(), msg: p.message };
             let before = doc.clone();
             let mut ids = Vec::new();
             for r in 0..20 {
@@ -1052,9 +1052,9 @@ mod tests {
         .unwrap();
         let doc = s.document().unwrap();
         let started = std::time::Instant::now();
-        diacraft_doc::work::reset();
+        rdrawcraft_doc::work::reset();
         let scene = Scene::build(doc, page, s.revision()).unwrap();
-        let lookups = diacraft_doc::work::resolver_builds();
+        let lookups = rdrawcraft_doc::work::resolver_builds();
         assert!(started.elapsed() < std::time::Duration::from_secs(60), "the read of 800 shapes took {:?}: a hang", started.elapsed());
         assert_eq!(scene.items.len(), 800);
         // The read builds the model's lookups a few times for the page, not once for each of the 800 shapes.

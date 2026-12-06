@@ -1,10 +1,10 @@
 //! The saves: **a drawing is saved as a VSDX file with page names the program that opens the file keeps.** An `.odg` names its pages `page1`, `page2` (and a file of another
 //! program, or a build before this one, may give two pages one name); the program that opens a VSDX file renames such a page and gives its `Name` and `NameU` different numbers. So a save
 //! as a VSDX type gives the page the default form (`Page-N` for the lowest N no page has, in both names), says so in the save's warnings, and the drawing becomes what the file reads as.
-//! **The `.odg` and the `.diacraft` writers keep the names as they are.** Every input is made by the tests' own builders and by commands.
+//! **The `.odg` and the `.rdrawcraft` writers keep the names as they are.** Every input is made by the tests' own builders and by commands.
 
-use diacraft_doc::Document;
-use diacraft_engine::Session;
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::Session;
 use serde_json::json;
 
 use crate::odg_build::{Dir, Drawing, open_bytes_in, open_drawing, read_back, rect};
@@ -17,7 +17,7 @@ fn two_pages() -> Drawing {
 }
 
 fn read_vsdx(bytes: &[u8]) -> Document {
-    diacraft_vsdx::read(bytes, &diacraft_vsdx::Limits::default()).unwrap_or_else(|e| panic!("{e}")).0
+    rdrawcraft_vsdx::read(bytes, &rdrawcraft_vsdx::Limits::default()).unwrap_or_else(|e| panic!("{e}")).0
 }
 
 fn names_in(doc: &Document) -> Vec<(String, String)> {
@@ -37,7 +37,7 @@ fn with_a_repeated_name() -> Session {
     let mut s = blank_session();
     run(&mut s, "page.add", json!({"name": "Second"}));
     s.edit("a name another program gave", |d| {
-        d.rename_page(2, "Page-1").map_err(|e| diacraft_engine::EngineError::Internal { cmd: "test".into(), msg: e.to_string() })
+        d.rename_page(2, "Page-1").map_err(|e| rdrawcraft_engine::EngineError::Internal { cmd: "test".into(), msg: e.to_string() })
     })
     .unwrap();
     assert_eq!(page_names(&s), ["Page-1", "Page-1"]);
@@ -100,11 +100,11 @@ fn the_odg_writer_keeps_the_names_it_is_given() {
 }
 
 #[test]
-fn a_drawing_with_a_repeated_name_is_kept_as_it_is_in_a_diacraft_file_and_renamed_in_a_vsdx_file() {
+fn a_drawing_with_a_repeated_name_is_kept_as_it_is_in_a_rdrawcraft_file_and_renamed_in_a_vsdx_file() {
     let dir = Dir::new();
     let mut s = with_a_repeated_name();
-    run(&mut s, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
-    let mut native = open_bytes_in(&dir, "b.diacraft", &dir.read("a.diacraft"));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
+    let mut native = open_bytes_in(&dir, "b.rdrawcraft", &dir.read("a.rdrawcraft"));
     assert_eq!(page_names(&native), ["Page-1", "Page-1"], "the native format keeps what the drawing holds");
     let out = run(&mut native, "file.save_as", json!({ "path": dir.path("c.vsdx") }));
     assert_eq!(said(&out).len(), 1, "{out}");
@@ -183,12 +183,12 @@ fn many_odg_pages_saved_as_a_vsdx_file_are_each_named_by_their_place_and_a_save_
     }
 }
 
-/// Writes a VSDX file of an `.odg` of three pages to the folder `DIACRAFT_LO_OUT`, for opening in LibreOffice Draw by hand (`soffice --headless --convert-to odg`): its pages read as `Page-1`,
+/// Writes a VSDX file of an `.odg` of three pages to the folder `RDRAWCRAFT_LO_OUT`, for opening in LibreOffice Draw by hand (`soffice --headless --convert-to odg`): its pages read as `Page-1`,
 /// `Page-2` and `Page-3`.
 #[test]
 #[ignore = "writes a file for the LibreOffice check by hand"]
 fn lo_page_names_write() {
-    let Some(out) = std::env::var_os("DIACRAFT_LO_OUT") else { return };
+    let Some(out) = std::env::var_os("RDRAWCRAFT_LO_OUT") else { return };
     let dir = Dir::new();
     let drawing = Drawing::new().page(&rect("A", (2.0, 3.0, 4.0, 2.0), "one")).page(&rect("B", (2.0, 3.0, 4.0, 2.0), "two")).page(&rect(
         "C",

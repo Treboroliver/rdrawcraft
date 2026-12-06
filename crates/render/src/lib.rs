@@ -1,4 +1,4 @@
-//! DiaCraft rendering: a page of a document drawn to premultiplied RGBA pixels, on `vello_cpu`.
+//! RDrawCraft rendering: a page of a document drawn to premultiplied RGBA pixels, on `vello_cpu`.
 //!
 //! [`Renderer::render`] takes a document, a page and a [`View`] and returns a [`Rendered`]: the pixels, and a list of what the frame left
 //! out or drew by a stand-in ([`Skipped`]), counted and never dropped. It draws what the file saved: a shape's cells are read through the
@@ -14,7 +14,7 @@
 //! **What draws.** Pages and their background pages; shapes in document order with groups, masters and omitted members put together;
 //! layers (hidden and coloured); geometry rows of all 15 types with the page's arcs, splines and rounded corners; fills (solid, gradient in
 //! the four layouts, hatch and stipple), lines (patterns, caps and joins), shadows (simple and oblique), line ends, text (laid out by
-//! `text`, drawn as outlines), pictures (clipped to their frame; an EMF, EMF+ or WMF picture drawn from the display list `diacraft-metafile` reads it to).
+//! `text`, drawn as outlines), pictures (clipped to their frame; an EMF, EMF+ or WMF picture drawn from the display list `rdrawcraft-metafile` reads it to).
 //!
 //! **Thin lines (a project rule).** A stroke narrower than one device pixel comes out of a rasteriser as a grey as light
 //! as it is thin, and the pictures the target app itself publishes draw such lines a pixel wide. So a target that rasterises (the window and
@@ -35,10 +35,10 @@
 //! 0.24 point line at a pixel on a screen and at a fraction of a point on a printer. The one number: `MIN_STROKE_PX` in `canvas.rs`.
 //!
 //! **Targets and exports.** The walk draws onto a [`Target`], not onto pixels: the raster canvas is one, and the SVG and PDF writers
-//! (`diacraft-svg`, `diacraft-pdf`) implement the same trait, so a page is read, placed, dashed, shaded and laid out once, whatever it
+//! (`rdrawcraft-svg`, `rdrawcraft-pdf`) implement the same trait, so a page is read, placed, dashed, shaded and laid out once, whatever it
 //! becomes. [`Renderer::draw_onto`] draws a page onto any target; [`export`] holds what the outputs share (the page's layout, the limits of
 //! an export, the errors) and the PNG. A target that writes letters as text says so ([`Target::wants_text`]) and is offered each run; one
-//! that cannot write a run as text answers `false` and the walk draws its outlines, counted as [`SkipKind::TextAsOutlines`]. **A target that writes what a shape says of itself** ([`Target::wants_labels`]: its alt text, which `diacraft_doc::alt_text` finds, and its name) is told where each drawn shape begins and ends, its members' inside it ([`Target::begin_shape`], [`Target::end_shape`]); the SVG writer makes a group of each, and a raster or a recording is never asked.
+//! that cannot write a run as text answers `false` and the walk draws its outlines, counted as [`SkipKind::TextAsOutlines`]. **A target that writes what a shape says of itself** ([`Target::wants_labels`]: its alt text, which `rdrawcraft_doc::alt_text` finds, and its name) is told where each drawn shape begins and ends, its members' inside it ([`Target::begin_shape`], [`Target::end_shape`]); the SVG writer makes a group of each, and a raster or a recording is never asked.
 //!
 //! **Cost.** A frame has a budget ([`Limits`]): a time for the whole frame and one for text layout, and counts of shapes, rows and
 //! characters. A frame that reaches one stops drawing, and [`Rendered::skipped`] says how much it left out. The time is read from the renderer's
@@ -49,16 +49,16 @@
 //! blocks are kept between frames, so panning over the same text does not pay for it again.
 //!
 //! **Threads.** A [`Renderer`] is `Send` (a window moves it to a worker thread) but not `Sync`: a frame takes `&mut self`. A
-//! `diacraft_doc::Document` is shareable, and a frame borrows it for as long as it runs.
+//! `rdrawcraft_doc::Document` is shareable, and a frame borrows it for as long as it runs.
 //!
 //! **A frame on several threads.** [`Renderer::set_parallel`] says how many threads the frames drawn from then on may use
-//! ([`Parallel`]; [`default_threads`] is the machine's cores less one, or `DIACRAFT_THREADS`); one is the default, and **a frame is the same
+//! ([`Parallel`]; [`default_threads`] is the machine's cores less one, or `RDRAWCRAFT_THREADS`); one is the default, and **a frame is the same
 //! bytes at any count**. The walk of a page is cut into shares of neighbouring top shapes, walked at once onto recordings (`share.rs`,
 //! `record.rs`), and the pixels are drawn in bands of rows, each in a context in the frame's own coordinates (`par.rs`). A page with a
 //! picture, or one that reaches a budget a share could not see, is walked in order on one thread, and its pixels are still drawn in
 //! bands. What holds the threads to the memory of one frame: the shares stop together at a budget (a tally), a recording is capped and the
 //! walk goes on onto a canvas past the cap, the bands' contexts and blur layers are budgeted, and the threads are held by the rule an open
-//! and a save are held by (`diacraft_container::spare::threads_fit`: the threads whose cost fits in an eighth of what a limited process's
+//! and a save are held by (`rdrawcraft_container::spare::threads_fit`: the threads whose cost fits in an eighth of what a limited process's
 //! address space leaves). [`Renderer::par_stats`] counts what was done. The web build draws on one thread whatever is said.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![forbid(unsafe_code)]
@@ -102,14 +102,14 @@ mod kani_proofs;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;
 
-use diacraft_color::Rgba;
-use diacraft_doc::{Document, SheetRef};
-use diacraft_fonts::FontDb;
+use rdrawcraft_color::Rgba;
+use rdrawcraft_doc::{Document, SheetRef};
+use rdrawcraft_fonts::FontDb;
 use kurbo::Affine;
 
 pub use clock::Clock;
-pub use diacraft_fonts::Face;
-pub use diacraft_text::{GlyphRun, Laid, Line, PlacedGlyph};
+pub use rdrawcraft_fonts::Face;
+pub use rdrawcraft_text::{GlyphRun, Laid, Line, PlacedGlyph};
 pub use face::{FaceReader, with_face_reader};
 pub use geometry::{geom_rows, geom_rows_worked};
 pub use limits::{Cancel, Limits};

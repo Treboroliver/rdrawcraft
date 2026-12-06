@@ -1,7 +1,7 @@
 //! The test vectors, as data: each builds the bytes the spec composes and asserts what it expects.
 //! The assertions are on the display list in frame coordinates (device pixels from the frame's top-left corner).
 
-use diacraft_metafile::{Detail, Error, Format, Paint, Placement, parse, sniff};
+use rdrawcraft_metafile::{Detail, Error, Format, Paint, Placement, parse, sniff};
 
 use crate::build::*;
 use crate::inspect::*;
@@ -70,7 +70,7 @@ fn an_emf_plus_file_plays_the_emf_plus_half_even_when_it_is_dual() {
     assert_eq!(f.len(), 1, "{f:?}");
     assert!(bbox_is(f[0].0, [0.0, 0.0, 40.0, 40.0]) && f[0].1 == BLUE, "the left half is blue and the right half is empty: {f:?}");
     assert!(pic.report.is_empty(), "{:?}", pic.report);
-    assert_eq!(pic.kind, diacraft_metafile::Kind::EmfPlus);
+    assert_eq!(pic.kind, rdrawcraft_metafile::Kind::EmfPlus);
 }
 
 #[test]
@@ -126,7 +126,7 @@ fn a_type_no_reader_knows_makes_a_dual_file_play_its_emf_half() {
     assert_eq!(f.len(), 1, "the red half only, not both halves: {f:?}");
     assert!(bbox_is(f[0].0, [40.0, 0.0, 80.0, 40.0]) && f[0].1 == RED);
     assert_eq!(pic.report.first(), Some(Detail::GdiFallback));
-    assert_eq!(pic.kind, diacraft_metafile::Kind::Emf);
+    assert_eq!(pic.kind, rdrawcraft_metafile::Kind::Emf);
 }
 
 #[test]
@@ -313,13 +313,13 @@ fn text_with_an_advance_array_is_placed_by_the_file_and_not_by_the_font() {
         vec![font_record(1, -20, "Quillmono", 0, 0), r(37, &u32s(&[1])), r(22, &u32s(&[0x1E])), text_record([100, 50], "abc", &[10, 20, 30], 0)];
     let pic = parse(&emf(&recs)).unwrap();
     let t =
-        pic.items.iter().find_map(|i| if let diacraft_metafile::Drawn::Text(t) = &i.drawn { Some(t.clone()) } else { None }).expect("a text item");
+        pic.items.iter().find_map(|i| if let rdrawcraft_metafile::Drawn::Text(t) = &i.drawn { Some(t.clone()) } else { None }).expect("a text item");
     let Placement::Origins(o) = &t.placement else { panic!("placed by advances: {:?}", t.placement) };
     let xs: Vec<f64> = o.iter().map(|p| p[0]).collect();
     assert!(near(xs[0], 70.0) && near(xs[1], 80.0) && near(xs[2], 100.0), "{xs:?}");
     assert!(o.iter().all(|p| near(p[1], 50.0)), "baseline y = 50: {o:?}");
     assert_eq!(t.text, "abc");
-    assert_eq!(t.v_align, diacraft_metafile::VAlign::Baseline);
+    assert_eq!(t.v_align, rdrawcraft_metafile::VAlign::Baseline);
     assert!(&*t.font.family == "Quillmono" && !t.cell && near(t.size, 20.0));
 }
 
@@ -331,7 +331,7 @@ fn a_positive_height_is_the_cell_and_a_negative_one_the_em() {
         let t = pic
             .items
             .iter()
-            .find_map(|i| if let diacraft_metafile::Drawn::Text(t) = &i.drawn { Some(t.clone()) } else { None })
+            .find_map(|i| if let rdrawcraft_metafile::Drawn::Text(t) = &i.drawn { Some(t.clone()) } else { None })
             .expect("a text item");
         assert!(t.cell == cell && near(t.size, 24.0), "height {height}: cell {} size {}", t.cell, t.size);
     }
@@ -434,12 +434,12 @@ fn the_gradient_of_the_emf_plus_half_is_drawn_and_the_masks_of_the_gdi_half_are_
     let colour = stretch_dibits([0, 0, 80, 40], &dib_24(2, 2, &[[255, 0, 0], [0, 255, 0], [0, 0, 255], [255, 255, 255]]), 0x0088_00C6);
     let pic = parse(&emf(&[hp(), c(&[brush]), c(&[draw]), mask, colour, c(&[p(0x4002, 0, &[])])])).unwrap();
     let paint = pic.items.iter().find_map(|i| match &i.drawn {
-        diacraft_metafile::Drawn::Path(p) => p.fill.as_ref().map(|f| f.paint.clone()),
+        rdrawcraft_metafile::Drawn::Path(p) => p.fill.as_ref().map(|f| f.paint.clone()),
         _ => None,
     });
     assert!(matches!(paint, Some(Paint::Linear(_))), "{paint:?}");
     assert!(
-        pic.items.iter().all(|i| !matches!(i.drawn, diacraft_metafile::Drawn::Bitmap(_))),
+        pic.items.iter().all(|i| !matches!(i.drawn, rdrawcraft_metafile::Drawn::Bitmap(_))),
         "no bitmap: the EMF+ half is played, not the GDI half"
     );
     assert!(pic.report.is_empty(), "{:?}", pic.report);

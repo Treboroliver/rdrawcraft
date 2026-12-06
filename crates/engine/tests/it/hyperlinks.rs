@@ -2,8 +2,8 @@
 //! them. The rules are the specs': a link is a named row of the shape's `Hyperlink` section (`Address`, `SubAddress`, `Description`, `Default`, `NewWindow`,
 //! `Invisible`), and say how it is made and followed. The decisions the specs leave open are in `docs/editing-commands.md`, "Hyperlinks".
 
-use diacraft_doc::{Document, Owner, RowKey, SectionKey};
-use diacraft_engine::Session;
+use rdrawcraft_doc::{Document, Owner, RowKey, SectionKey};
+use rdrawcraft_engine::Session;
 use serde_json::{Value as Json, json};
 
 use crate::edit::{doc, drop_shape};
@@ -30,7 +30,7 @@ fn cell(d: &Document, id: u32, row: &str, name: &str) -> Option<String> {
 }
 
 /// Changes the top-level shape `id` of page 1 in the model itself, past the commands' checks, as a file can.
-pub(crate) fn edit_shape(s: &mut Session, id: u32, f: impl FnOnce(&mut diacraft_doc::Shape)) {
+pub(crate) fn edit_shape(s: &mut Session, id: u32, f: impl FnOnce(&mut rdrawcraft_doc::Shape)) {
     s.edit("test: edit a shape", |d| {
         let at = d.find_shape(Owner::Page(1), id).unwrap();
         let page = std::sync::Arc::make_mut(d.pages.get_mut(0).unwrap());
@@ -43,7 +43,7 @@ pub(crate) fn edit_shape(s: &mut Session, id: u32, f: impl FnOnce(&mut diacraft_
 
 /// Gives shape `id` one link whose address and sub-address are exactly these, as a file can hold them (no command's check was made).
 fn raw_link(s: &mut Session, id: u32, address: &str, sub_address: &str) {
-    use diacraft_doc::{Cell, Row, Section, Value};
+    use rdrawcraft_doc::{Cell, Row, Section, Value};
     use std::sync::Arc;
     edit_shape(s, id, |shape| {
         let sheet = Arc::make_mut(&mut shape.sheet);
@@ -64,7 +64,7 @@ fn links_of(s: &mut Session, id: u32) -> Vec<Json> {
 fn refused(s: &mut Session, command: &str, params: Json) -> String {
     let e = s.execute(command, &params).expect_err("the call is refused");
     match &e {
-        diacraft_engine::EngineError::BadParams { msg, .. } | diacraft_engine::EngineError::Failed { msg, .. } => msg.clone(),
+        rdrawcraft_engine::EngineError::BadParams { msg, .. } | rdrawcraft_engine::EngineError::Failed { msg, .. } => msg.clone(),
         other => panic!("expected a refusal in words, got {other:?}"),
     }
 }
@@ -292,7 +292,7 @@ fn a_web_or_mail_address_is_followed_as_the_address_and_nothing_else_is() {
 fn followed(s: &mut Session, id: u32, address: &str, sub_address: &str) -> Result<Json, String> {
     raw_link(s, id, address, sub_address);
     s.execute("hyperlink.follow", &json!({"id": id})).map_err(|e| match e {
-        diacraft_engine::EngineError::Failed { msg, .. } | diacraft_engine::EngineError::BadParams { msg, .. } => msg,
+        rdrawcraft_engine::EngineError::Failed { msg, .. } | rdrawcraft_engine::EngineError::BadParams { msg, .. } => msg,
         other => panic!("expected a refusal in words, got {other:?}"),
     })
 }
@@ -514,7 +514,7 @@ fn the_link_followed_is_the_default_one_else_the_first_that_is_not_hidden() {
 
 #[test]
 fn a_hostile_section_of_a_hundred_thousand_rows_is_read_to_a_cap_and_said() {
-    use diacraft_doc::{Cell, Row, Section, Value};
+    use rdrawcraft_doc::{Cell, Row, Section, Value};
     use std::sync::Arc;
     let mut s = blank_session();
     let id = drop_shape(&mut s, "rectangle", 3.0, 3.0);

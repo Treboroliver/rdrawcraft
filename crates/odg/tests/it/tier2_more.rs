@@ -3,8 +3,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Row, Section, Shape, Value};
-use diacraft_odg::{Limits, OriginalPackage, SaveNote, WriteOptions, WriteWork, read, write_counted};
+use rdrawcraft_doc::{Cell, CellName, Row, Section, Shape, Value};
+use rdrawcraft_odg::{Limits, OriginalPackage, SaveNote, WriteOptions, WriteWork, read, write_counted};
 
 use crate::docfile::rebuild;
 use crate::drawing::Drawing;
@@ -17,7 +17,7 @@ fn cell(formula: Option<&str>, value: &str) -> Cell {
 }
 
 /// A saved drawing whose new shape carries tier 2, and the shape's id.
-fn saved_with_tier2() -> (Vec<u8>, diacraft_odg::ShapeIndex, u32) {
+fn saved_with_tier2() -> (Vec<u8>, rdrawcraft_odg::ShapeIndex, u32) {
     let mut o = open(&Drawing::a4().page(&custom("s1", "1cm")));
     let id = o.index.next_id(0).unwrap();
     let mut shape = rectangle(id, "R", (2.0, 3.0, 4.0, 2.0));
@@ -55,7 +55,7 @@ fn libreoffice_copy_with_duplicate_ids_keeps_first_only() {
     let page = o.doc.pages.get(0).unwrap();
     assert_eq!(page.shapes.len(), 3, "the shape, its copy and the file's own");
     let (first, second) = (page.shapes.get(1).unwrap(), page.shapes.get(2).unwrap());
-    assert_eq!(first.id, id, "the first of the two keeps its DiaCraft id");
+    assert_eq!(first.id, id, "the first of the two keeps its RDrawCraft id");
     assert!(first.sheet.cell("Comment").is_some(), "and its tier 2");
     assert_ne!(second.id, id, "the copy takes the next number nothing holds");
     assert!(second.sheet.cell("Comment").is_none(), "and is read from its native markup alone");
@@ -64,7 +64,7 @@ fn libreoffice_copy_with_duplicate_ids_keeps_first_only() {
     let index_page = o.index.page(0).unwrap();
     assert_eq!(index_page.copies(), [second.id]);
     assert!(index_page.high_water() >= id.max(second.id));
-    // An unedited save is the file, and says which shape lost DiaCraft's data.
+    // An unedited save is the file, and says which shape lost RDrawCraft's data.
     let unedited = real(&o.doc, &copied, &o.index).unwrap();
     assert!(!unedited.edited && unedited.bytes == copied);
     let named = |notes: &[SaveNote]| -> Vec<(usize, Vec<u32>, usize)> {
@@ -109,7 +109,7 @@ fn the_tier_2_of_a_shape_is_kept_when_the_shape_is_moved_restyled_or_deleted_aro
     let mut o = open_bytes(bytes.clone());
     let first = o.doc.pages.get(0).unwrap().shapes.get(0).unwrap().id;
     Arc::make_mut(o.doc.pages.get_mut(0).unwrap()).shapes =
-        diacraft_doc::ShapeList::from_vec(vec![Arc::clone(o.doc.pages.get(0).unwrap().shapes.get(1).unwrap())]);
+        rdrawcraft_doc::ShapeList::from_vec(vec![Arc::clone(o.doc.pages.get(0).unwrap().shapes.get(1).unwrap())]);
     let _ = first;
     let saved = real(&o.doc, &bytes, &o.index).unwrap();
     let back = open_bytes(saved.bytes);
@@ -124,14 +124,14 @@ fn vsdx_shaped(id: u32, other: u32) -> Shape {
     s.name_u = Some(Arc::from("Process.12"));
     s.master = Some(4);
     s.master_shape = Some(9);
-    s.text = Some(Arc::new(diacraft_doc::Text {
+    s.text = Some(Arc::new(rdrawcraft_doc::Text {
         parts: vec![
-            diacraft_doc::TextPart::Cp(0),
-            diacraft_doc::TextPart::Chars(Arc::from("Order ")),
-            diacraft_doc::TextPart::Cp(1),
-            diacraft_doc::TextPart::Chars(Arc::from("received\n")),
-            diacraft_doc::TextPart::Pp(1),
-            diacraft_doc::TextPart::Fld { ix: 0, text: Arc::from("12") },
+            rdrawcraft_doc::TextPart::Cp(0),
+            rdrawcraft_doc::TextPart::Chars(Arc::from("Order ")),
+            rdrawcraft_doc::TextPart::Cp(1),
+            rdrawcraft_doc::TextPart::Chars(Arc::from("received\n")),
+            rdrawcraft_doc::TextPart::Pp(1),
+            rdrawcraft_doc::TextPart::Fld { ix: 0, text: Arc::from("12") },
         ],
         ..Default::default()
     }));
@@ -246,7 +246,7 @@ fn many_new_shapes_that_carry_tier_2_cost_work_in_proportion_to_their_number() {
 fn cost_of_masters(n: usize, shapes: usize) -> (usize, u64) {
     let mut o = open(&Drawing::a4().page(&custom("s1", "1cm")));
     for m in 0..n {
-        let mut master = diacraft_doc::Master { id: m as u32, name: Some(Arc::from(format!("M{m}"))), ..diacraft_doc::Master::default() };
+        let mut master = rdrawcraft_doc::Master { id: m as u32, name: Some(Arc::from(format!("M{m}"))), ..rdrawcraft_doc::Master::default() };
         let list: Vec<Arc<Shape>> = (0..shapes)
             .map(|k| {
                 let mut s = Shape::new(k as u32 + 1);
@@ -254,7 +254,7 @@ fn cost_of_masters(n: usize, shapes: usize) -> (usize, u64) {
                 Arc::new(s)
             })
             .collect();
-        master.shapes = diacraft_doc::ShapeList::from_vec(list);
+        master.shapes = rdrawcraft_doc::ShapeList::from_vec(list);
         o.doc.masters.push(Arc::new(master));
     }
     let mut work = WriteWork::default();

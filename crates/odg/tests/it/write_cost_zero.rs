@@ -1,11 +1,11 @@
 //! What a retext of paragraphs holding many zero-width elements costs: the elements of each paragraph the plan edits
 //! or takes out are listed once, carried over by the block's prefix and suffix, put in once, and read back once. Every scenario runs at n and 4n, and the work the
-//! save counts ([`diacraft_odg::WriteWork`]: the elements listed, carried and put in, the bytes tokenized and copied, the edits, the steps of the order) must grow with
+//! save counts ([`rdrawcraft_odg::WriteWork`]: the elements listed, carried and put in, the bytes tokenized and copied, the edits, the steps of the order) must grow with
 //! n and not with its square. The worst shapes for each loop are built by hand: many elements at one offset, many fields, many paragraphs that each hold one, many
 //! paragraphs taken out whose elements all go to one place, and many spans that each hold one.
 
-use diacraft_doc::TextPart;
-use diacraft_odg::{OriginalPackage, WriteOptions, WriteWork, write_counted};
+use rdrawcraft_doc::TextPart;
+use rdrawcraft_odg::{OriginalPackage, WriteOptions, WriteWork, write_counted};
 
 use crate::drawing::Drawing;
 use crate::write_core::{Open, open, open_bytes};
@@ -177,7 +177,7 @@ fn a_text_with_no_element_counts_no_element_work() {
     );
 }
 
-/// Crafted shapes timed beside a yardstick (run by hand: `cargo test -p diacraft-odg --release --test it -- --ignored --nocapture timed_zero_width`; nothing here
+/// Crafted shapes timed beside a yardstick (run by hand: `cargo test -p rdrawcraft-odg --release --test it -- --ignored --nocapture timed_zero_width`; nothing here
 /// asserts a time, which the loaded machines the suite runs on would fail): the same text edit of a paragraph of `n` words, with no element (the yardstick),
 /// with `n` marks between the words, with `n` marks at one offset, with `n` fields, and with `n` paragraphs that each hold a mark and are all taken out.
 #[test]

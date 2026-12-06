@@ -1,7 +1,7 @@
 //! The limits: the spec's numbers are the defaults, each holds at its boundary, and together they bound the whole package and
 //! not only each part.
 
-use diacraft_opc::{Limits, MAX_PACKAGE_BYTES, MAX_PART_BYTES, MAX_PARTS, MAX_RATIO, MAX_XML_DEPTH, Package, XmlLimits};
+use rdrawcraft_opc::{Limits, MAX_PACKAGE_BYTES, MAX_PART_BYTES, MAX_PARTS, MAX_RATIO, MAX_XML_DEPTH, Package, XmlLimits};
 
 use crate::zipbuild::{Item, build};
 use crate::{base_items, class_of, package_with};
@@ -33,7 +33,7 @@ fn the_xml_and_package_caps_the_sample_file_run_set_are_the_rulings_numbers() {
     assert_eq!(l.xml.max_attr_bytes, 1024 * 1024);
     assert_eq!(l.max_package_xml_bytes, 4 * 1024 * 1024);
     assert_eq!(
-        (diacraft_opc::MAX_XML_NODES, diacraft_opc::MAX_XML_ATTR_BYTES, diacraft_opc::MAX_PACKAGE_XML_BYTES),
+        (rdrawcraft_opc::MAX_XML_NODES, rdrawcraft_opc::MAX_XML_ATTR_BYTES, rdrawcraft_opc::MAX_PACKAGE_XML_BYTES),
         (6_000_000, 1024 * 1024, 4 * 1024 * 1024)
     );
 }

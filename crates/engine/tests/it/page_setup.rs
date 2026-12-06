@@ -3,9 +3,9 @@
 //! The pages are the ones real files hold: US Letter (8.5 by 11 inches) and A4 (210 by 297 mm) and their landscape forms, with drawing scales like
 //! 1:1, 1:100 and 1/4 in = 1 ft. A new drawing's page is Letter landscape, 11 by 8.5.
 
-use diacraft_doc::{Cell, CellAddr, CellEdit, Owner, SheetRef, Value, WriteOrigin};
-use diacraft_engine::draw::{connection_points, shape_frame};
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_doc::{Cell, CellAddr, CellEdit, Owner, SheetRef, Value, WriteOrigin};
+use rdrawcraft_engine::draw::{connection_points, shape_frame};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value as Json, json};
 
 use crate::{blank_session, check_session, page_names, run, snapshot};
@@ -647,8 +647,8 @@ fn a_page_with_too_many_shapes_to_carry_grows_only_where_nothing_is_carried() {
     s.edit("test: a full page", |doc| {
         let page = doc.pages.get_mut(0).map(std::sync::Arc::make_mut).unwrap();
         let mut id = 1000;
-        while page.shapes.len() <= diacraft_engine::draw::MAX_SHIFT_SHAPES {
-            page.shapes.push(std::sync::Arc::new(diacraft_doc::Shape::new(id)));
+        while page.shapes.len() <= rdrawcraft_engine::draw::MAX_SHIFT_SHAPES {
+            page.shapes.push(std::sync::Arc::new(rdrawcraft_doc::Shape::new(id)));
             id += 1;
         }
         Ok(())
@@ -719,7 +719,7 @@ fn the_last_page_stays_and_a_page_that_is_not_there_is_a_bad_call() {
     assert_eq!(snapshot(&s), before);
     // A background and one page: the page is the last that is not a background, and the background may go.
     s.edit("test: a background page", |doc| {
-        let mut back = diacraft_doc::Page::new(9, "Back");
+        let mut back = rdrawcraft_doc::Page::new(9, "Back");
         back.background = true;
         doc.pages.insert(0, std::sync::Arc::new(back)).map_err(|e| EngineError::Failed { cmd: "test".into(), msg: e.to_string() })?;
         Ok(())
@@ -742,7 +742,7 @@ fn pages_are_reordered_among_the_foreground_pages_and_a_background_stays_put() {
     run(&mut s, "page.add", json!({"name": "Three"}));
     // A background page, as a file lists it: first.
     s.edit("test: a background page", |doc| {
-        let mut back = diacraft_doc::Page::new(9, "Back");
+        let mut back = rdrawcraft_doc::Page::new(9, "Back");
         back.background = true;
         doc.pages.insert(0, std::sync::Arc::new(back)).map_err(|e| EngineError::Failed { cmd: "test".into(), msg: e.to_string() })?;
         Ok(())
@@ -788,7 +788,7 @@ fn reordering_can_renumber_the_default_names() {
 
 #[test]
 fn a_saved_drawing_keeps_the_setup_and_the_order_of_its_pages() {
-    let dir = std::env::temp_dir().join(format!("diacraft-engine-page-setup-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("rdrawcraft-engine-page-setup-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("pages.vsdx");
     let path_text = path.to_str().unwrap().to_owned();
@@ -865,7 +865,7 @@ fn the_setup_of_a_page_that_is_not_there_or_has_no_size_is_an_error() {
 fn on_the_page(s: &Session, id: u32) -> bool {
     let doc = s.document().unwrap();
     let (w, h) = (num(s, 1, "PageWidth"), num(s, 1, "PageHeight"));
-    diacraft_engine::draw::shape_corners(doc, 1, id).unwrap().iter().all(|&(x, y)| x > -1e-6 && x < w + 1e-6 && y > -1e-6 && y < h + 1e-6)
+    rdrawcraft_engine::draw::shape_corners(doc, 1, id).unwrap().iter().all(|&(x, y)| x > -1e-6 && x < w + 1e-6 && y > -1e-6 && y < h + 1e-6)
 }
 
 #[test]
@@ -929,11 +929,11 @@ fn a_shape_with_an_endless_size_does_not_grow_the_page_or_stop_the_command() {
     let mut s = blank_session();
     s.edit("test: a shape of no size", |doc| {
         let page = doc.pages.get_mut(0).map(std::sync::Arc::make_mut).unwrap();
-        let mut sheet = diacraft_doc::Sheet::default();
+        let mut sheet = rdrawcraft_doc::Sheet::default();
         for (name, value) in [("PinX", "1"), ("PinY", "1"), ("Width", "1e400"), ("Height", "1"), ("LocPinX", "0"), ("LocPinY", "0")] {
-            sheet.cells.insert(diacraft_doc::CellName::new(name), Cell::constant(Value::from_text(value)));
+            sheet.cells.insert(rdrawcraft_doc::CellName::new(name), Cell::constant(Value::from_text(value)));
         }
-        let mut shape = diacraft_doc::Shape::new(77);
+        let mut shape = rdrawcraft_doc::Shape::new(77);
         shape.sheet = std::sync::Arc::new(sheet);
         page.shapes.push(std::sync::Arc::new(shape));
         Ok(())

@@ -7,7 +7,7 @@
 //!
 //! The file is built by hand, as a hostile file is: the package of a saved drawing with the document file put by another of `crafted`.
 
-use diacraft_odg::{Limits, ReadReport, read};
+use rdrawcraft_odg::{Limits, ReadReport, read};
 
 use crate::drawing::Drawing;
 use crate::write_core::custom;
@@ -35,7 +35,7 @@ pub fn file_of(body: &str) -> String {
 fn entry(element: &str, sections: usize) -> String {
     let name = if element == "page" { r#" name="page1""# } else { "" };
     let inner: String = (0..sections).map(|k| format!(r#"<diacraft:Section N="S{k}"/>"#)).collect();
-    format!("<diacraft:{element}{name}><diacraft:sheet>{inner}</diacraft:sheet></diacraft:{element}>")
+    format!("<rdrawcraft:{element}{name}><diacraft:sheet>{inner}</diacraft:sheet></rdrawcraft:{element}>")
 }
 
 /// A file of the reviewer's shape: one entry of [`SECTIONS`] sections, then `tiny` entries of one section each (named `S0`, which the first holds).
@@ -47,7 +47,7 @@ fn shaped(element: &str, tiny: usize) -> String {
     file_of(&body)
 }
 
-pub fn read_items(file: &str, max_items: usize) -> Result<ReadReport, diacraft_odg::OdgError> {
+pub fn read_items(file: &str, max_items: usize) -> Result<ReadReport, rdrawcraft_odg::OdgError> {
     read(&package_with(file), &Limits { max_items, ..Limits::default() }).map(|(_, report)| report)
 }
 
@@ -89,7 +89,7 @@ fn many_entries_over_a_page_with_many_sections_are_refused_by_the_budget_of_item
 fn an_entry_that_names_a_gone_section_is_charged_the_sections_it_walks() {
     let gone = |element: &str| {
         let name = if element == "page" { r#" name="page1""# } else { "" };
-        format!(r#"<diacraft:{element}{name} gone="s.Zz._"/>"#)
+        format!(r#"<rdrawcraft:{element}{name} gone="s.Zz._"/>"#)
     };
     for element in ["page", "docsheet"] {
         let build = |n: usize| file_of(&format!("{}{}", entry(element, SECTIONS), gone(element).repeat(n)));

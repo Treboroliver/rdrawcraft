@@ -3,8 +3,8 @@
 //! of the default scale, where they are the cells' own. Each test names the row of
 //! it holds to.
 
-use diacraft_doc::{Document, Owner};
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_doc::{Document, Owner};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value as Json, json};
 
 use crate::edit::{doc, drop_shape, id_of, num};

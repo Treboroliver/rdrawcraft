@@ -7,7 +7,7 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value, json};
 
 use crate::{blank_session, check_session, run, snapshot};
@@ -28,7 +28,7 @@ struct Dir(PathBuf);
 impl Dir {
     fn new() -> Dir {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let dir = std::env::temp_dir().join(format!("diacraft-engine-strength-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-engine-strength-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&dir).unwrap();
         Dir(dir)
     }
@@ -381,7 +381,7 @@ fn each_kinds_strength_is_its_own() {
 /// The joint box of the shapes `ids` on page 1: (left, bottom, right, top), from their corners.
 fn joint_box(s: &Session, ids: &[u32]) -> (f64, f64, f64, f64) {
     let d = s.document().unwrap();
-    let points: Vec<(f64, f64)> = ids.iter().flat_map(|id| diacraft_engine::draw::shape_corners(d, 1, *id).unwrap()).collect();
+    let points: Vec<(f64, f64)> = ids.iter().flat_map(|id| rdrawcraft_engine::draw::shape_corners(d, 1, *id).unwrap()).collect();
     let xs = points.iter().map(|p| p.0);
     let ys = points.iter().map(|p| p.1);
     (
@@ -444,11 +444,11 @@ fn a_set_resize_pulls_its_moved_side_within_the_grids_strength_as_a_resize_of_on
 /// The text of a part of the package at `path`.
 fn part_text(path: &str, name: &str) -> String {
     let bytes = std::fs::read(path).unwrap();
-    let pkg = diacraft_opc::Package::read(&bytes, &diacraft_opc::Limits::default()).unwrap();
+    let pkg = rdrawcraft_opc::Package::read(&bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     String::from_utf8(pkg.part(name).unwrap_or_else(|| panic!("no part {name}")).to_vec()).unwrap()
 }
 
-/// **A saved VSDX keeps the strengths and a reopened one reads them back.** `DocumentSettings` has no element for them, so they are DiaCraft's own, attributes of the
+/// **A saved VSDX keeps the strengths and a reopened one reads them back.** `DocumentSettings` has no element for them, so they are RDrawCraft's own, attributes of the
 /// `snap` child of its solution part, written for the values that are not the defaults only; a second change, saved over the file, is patched, and the defaults again
 /// take the attributes (and the part) out.
 #[test]
@@ -494,7 +494,7 @@ fn a_saved_vsdx_keeps_the_strengths_and_reads_them_back() {
     run(&mut u, "snap.set", Value::Object(back));
     run(&mut u, "file.save", json!({}));
     let bytes = std::fs::read(&path).unwrap();
-    let pkg = diacraft_opc::Package::read(&bytes, &diacraft_opc::Limits::default()).unwrap();
+    let pkg = rdrawcraft_opc::Package::read(&bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     assert!(pkg.parts().all(|p| !p.contains("solution")), "the defaults need no part: {:?}", pkg.parts().collect::<Vec<_>>());
     let mut v = Session::new();
     run(&mut v, "file.open", json!({"path": path}));
@@ -503,12 +503,12 @@ fn a_saved_vsdx_keeps_the_strengths_and_reads_them_back() {
     }
 }
 
-/// The native format carries them too, as it carries the switches: a `.diacraft` saved from a drawing with strengths reopens with them. (An `.odg` keeps DiaCraft's part in
+/// The native format carries them too, as it carries the switches: a `.rdrawcraft` saved from a drawing with strengths reopens with them. (An `.odg` keeps RDrawCraft's part in
 /// its own data, as a VSDX does: the `docfile` tests of `crates/odg`.)
 #[test]
 fn the_native_format_keeps_the_strengths_too() {
     let dir = Dir::new();
-    let path = dir.path("strength.diacraft");
+    let path = dir.path("strength.rdrawcraft");
     let mut s = blank_session();
     run(&mut s, "snap.set", json!({"strength_grid": 17, "strength_points": 3, "grid": false}));
     run(&mut s, "file.save_as", json!({"path": path}));
@@ -523,18 +523,18 @@ fn the_native_format_keeps_the_strengths_too() {
 }
 
 /// Hostile data: an attribute of the part that is not a whole number from 0 to 999 is not read (the default stands), whatever else the child holds, and the next change
-/// of a strength drops it; a file whose DiaCraft data is of another version reads the defaults and refuses a change of strength in words, as it does for a switch.
+/// of a strength drops it; a file whose RDrawCraft data is of another version reads the defaults and refuses a change of strength in words, as it does for a switch.
 #[test]
 fn a_file_with_odd_strength_attributes_reads_the_defaults_for_them() {
     let dir = Dir::new();
     let path = dir.path("odd.vsdx");
     let solution = concat!(
-        r#"<SolutionXML Name="DiaCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"><dc:snap "#,
+        r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"><dc:snap "#,
         r#"strength_grid="1000" strength_ruler="-4" strength_guides="ten" strength_points="7.5" strength_geometry="" strength_extensions="21" "#,
         r#"strength_unknown="5"/></dc:Data></SolutionXML>"#
     );
     let bytes =
-        diacraft_testkit::package::VsdxBuilder::new().page(diacraft_testkit::package::PageSpec::new(1, "A")).solution("DiaCraft", solution).build();
+        rdrawcraft_testkit::package::VsdxBuilder::new().page(rdrawcraft_testkit::package::PageSpec::new(1, "A")).solution("RDrawCraft", solution).build();
     std::fs::write(&path, bytes).unwrap();
     let mut s = Session::new();
     run(&mut s, "file.open", json!({"path": path}));
@@ -559,15 +559,15 @@ fn a_file_with_odd_strength_attributes_reads_the_defaults_for_them() {
 fn data_of_another_version_refuses_a_change_of_strength_in_words() {
     let dir = Dir::new();
     let path = dir.path("later.vsdx");
-    let solution = r#"<SolutionXML Name="DiaCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="9"><dc:snap strength_grid="40"/></dc:Data></SolutionXML>"#;
+    let solution = r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="9"><dc:snap strength_grid="40"/></dc:Data></SolutionXML>"#;
     let bytes =
-        diacraft_testkit::package::VsdxBuilder::new().page(diacraft_testkit::package::PageSpec::new(1, "A")).solution("DiaCraft", solution).build();
+        rdrawcraft_testkit::package::VsdxBuilder::new().page(rdrawcraft_testkit::package::PageSpec::new(1, "A")).solution("RDrawCraft", solution).build();
     std::fs::write(&path, bytes).unwrap();
     let mut s = Session::new();
     run(&mut s, "file.open", json!({"path": path}));
     assert_eq!(run(&mut s, "snap.settings", json!({}))["strength_grid"], json!(5), "not interpreted");
     let before = snapshot(&s);
     let err = s.execute("snap.set", &json!({"strength_grid": 20})).unwrap_err();
-    assert!(matches!(err, EngineError::Failed { .. }) && err.to_string().contains("DiaCraft data is of a version"), "{err}");
+    assert!(matches!(err, EngineError::Failed { .. }) && err.to_string().contains("RDrawCraft data is of a version"), "{err}");
     assert_eq!(snapshot(&s).document, before.document, "nothing changed");
 }

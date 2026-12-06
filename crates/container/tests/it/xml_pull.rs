@@ -1,8 +1,8 @@
 //! The stream of an XML document: the children of the root one at a time, with what a tree would refuse refused, and the writer that makes a part
 //! the same bytes a tree writes. A part of the codec is the root and a very long list of shapes, and a tree of it is what bounded a page; a stream holds one child.
 
-use diacraft_container::XmlLimits;
-use diacraft_container::xml::{El, Node, ParseOptions, PullLimits, RootWriter, XmlError, XmlText, parse_with, to_bytes};
+use rdrawcraft_container::XmlLimits;
+use rdrawcraft_container::xml::{El, Node, ParseOptions, PullLimits, RootWriter, XmlError, XmlText, parse_with, to_bytes};
 
 fn limits() -> PullLimits {
     PullLimits { xml: XmlLimits::default(), max_document_nodes: usize::MAX }
@@ -200,8 +200,8 @@ fn a_writer_refuses_what_the_tree_writer_refuses() {
 #[test]
 fn what_a_stream_costs_in_events_is_what_a_tree_costs_and_a_refused_stream_has_counted_what_it_read() {
     let doc = DOCS[3];
-    let mut work = diacraft_container::Work::default();
-    diacraft_container::xml::parse_counted(doc.as_bytes(), &XmlLimits::default(), &mut work).unwrap();
+    let mut work = rdrawcraft_container::Work::default();
+    rdrawcraft_container::xml::parse_counted(doc.as_bytes(), &XmlLimits::default(), &mut work).unwrap();
     let text = XmlText::new(doc.as_bytes()).unwrap();
     let (mut pull, _) = text.pull(&limits(), ParseOptions::default()).unwrap();
     pull.finish().unwrap();

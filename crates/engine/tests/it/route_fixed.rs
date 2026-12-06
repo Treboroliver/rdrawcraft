@@ -8,9 +8,9 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{CellAddr, CellEdit, CellWrite, Document, Owner, Section, Shape, SheetRef, Value, WriteOrigin};
-use diacraft_engine::Session;
-use diacraft_engine::draw::{Reroute, connector_reroute};
+use rdrawcraft_doc::{CellAddr, CellEdit, CellWrite, Document, Owner, Section, Shape, SheetRef, Value, WriteOrigin};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::{Reroute, connector_reroute};
 use serde_json::json;
 
 use crate::connect_style::{cell, z_pair};
@@ -49,7 +49,7 @@ fn hand_pair() -> (Session, u32, u32, u32) {
     (s, a, b, c)
 }
 
-/// Takes the marker of ours (`User.DiaCraftRoute`) off connector `c`: it is then a connector of a file, which a command that is about it does not route again.
+/// Takes the marker of ours (`User.RDrawCraftRoute`) off connector `c`: it is then a connector of a file, which a command that is about it does not route again.
 fn as_a_files(s: &mut Session, c: u32) {
     s.edit("a connector of a file", |d| {
         let page = d.pages.get_mut(0).map(Arc::make_mut).unwrap();

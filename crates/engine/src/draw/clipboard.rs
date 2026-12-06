@@ -28,7 +28,7 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellAddr, Connect, Document, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE, Master, Owner, RawAttrs, Shape, ShapeList, ShapeRef, SheetRef,
 };
 
@@ -364,7 +364,7 @@ struct Ctx {
 }
 
 /// The sheet with the cells of the ends in `ends` made constants of the values they hold.
-fn unglued(sheet: &Arc<diacraft_doc::Sheet>, ends: (bool, bool)) -> Arc<diacraft_doc::Sheet> {
+fn unglued(sheet: &Arc<rdrawcraft_doc::Sheet>, ends: (bool, bool)) -> Arc<rdrawcraft_doc::Sheet> {
     let mut next = (**sheet).clone();
     for (end, x_cell, y_cell) in [(false, "BeginX", "BeginY"), (true, "EndX", "EndY")] {
         if !(if end { ends.1 } else { ends.0 }) {
@@ -372,7 +372,7 @@ fn unglued(sheet: &Arc<diacraft_doc::Sheet>, ends: (bool, bool)) -> Arc<diacraft
         }
         for name in [x_cell, y_cell] {
             let Some(held) = sheet.cell(name) else { continue };
-            let value = held.value.clone().unwrap_or_else(|| diacraft_doc::Value::from_text("0"));
+            let value = held.value.clone().unwrap_or_else(|| rdrawcraft_doc::Value::from_text("0"));
             let mut cell = Cell::constant(value);
             cell.unit = held.unit.clone().or_else(|| Some(Arc::from("IN")));
             // The cell is there, so the sheet has room for it.
@@ -545,7 +545,7 @@ pub fn paste_shapes(doc: &mut Document, page: u32, clip: &Clipboard, at: Placeme
             }
         }
     }
-    settle_kept(doc, page, &diacraft_calc::Changes { cells, ..diacraft_calc::Changes::default() })?;
+    settle_kept(doc, page, &rdrawcraft_calc::Changes { cells, ..rdrawcraft_calc::Changes::default() })?;
     // The copies of a container and its members have ties among themselves; a copy of a member alone has none to the container it was in, and joins the one it was put inside.
     let copies: HashSet<u32> = ctx.ids.values().copied().collect();
     // A loop among the copies is broken, and said.
@@ -651,14 +651,14 @@ mod tests {
             rel_id: Some(Arc::from("rId1")),
             ..Master::default()
         };
-        let kept = || diacraft_doc::Kept { raw: diacraft_doc::RawAttrs::from_pairs([("k", "v")]), ..Default::default() };
+        let kept = || rdrawcraft_doc::Kept { raw: rdrawcraft_doc::RawAttrs::from_pairs([("k", "v")]), ..Default::default() };
         master.ext.make_mut().vsdx.0.push((Arc::from("Rel"), kept()));
         // The root of its part held an attribute and a prefix: the prefix is kept for what is kept below it, the rest goes.
-        let root = diacraft_doc::Kept { raw: diacraft_doc::RawAttrs::from_pairs([("k", "v"), ("xmlns:zz", "urn:zz")]), ..Default::default() };
+        let root = rdrawcraft_doc::Kept { raw: rdrawcraft_doc::RawAttrs::from_pairs([("k", "v"), ("xmlns:zz", "urn:zz")]), ..Default::default() };
         master.ext.make_mut().vsdx.0.push((Arc::from("MasterContents"), root));
         master.ext.make_mut().vsdx.0.push((Arc::from("Shapes"), kept()));
         master.ext.make_mut().vsdx.0.push((Arc::from("Connects"), kept()));
-        master.ext.make_mut().vsdx.0.push((Arc::from("NoPageSheet"), diacraft_doc::Kept::default()));
+        master.ext.make_mut().vsdx.0.push((Arc::from("NoPageSheet"), rdrawcraft_doc::Kept::default()));
         let mut doc = Document::new_blank();
         let (map, left_out) = ensure_masters(&mut doc, &[Arc::new(master)]).unwrap();
         assert_eq!(left_out, 0, "nothing it keeps is a reference");
@@ -672,7 +672,7 @@ mod tests {
             "what is the master's own stays; the row's `Rel` and the root of its part go"
         );
         let root = copy.ext.get().and_then(|e| e.vsdx.0.iter().find(|(k, _)| &**k == "MasterContents").map(|(_, v)| v.clone())).unwrap();
-        assert_eq!(root.raw, diacraft_doc::RawAttrs::from_pairs([("xmlns:zz", "urn:zz")]), "the root keeps its prefixes and nothing else");
+        assert_eq!(root.raw, rdrawcraft_doc::RawAttrs::from_pairs([("xmlns:zz", "urn:zz")]), "the root keeps its prefixes and nothing else");
         assert!(root.kept.is_empty());
     }
 

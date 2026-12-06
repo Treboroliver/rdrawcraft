@@ -5,9 +5,9 @@
 //! Now the pass is given the document the edit started from: it works out the master cells the page's instances use that the edit changed, and an
 //! instance is given a cell only where the edit changed what the cell works out to on it and the result is not its master's.
 
-use diacraft_calc::{Budget, Changes, CommitReport, EvalOptions, Scope, changes_between, commit_changed, commit_in};
-use diacraft_doc::{CellAddr, CellEdit, Document, FormulaSlot, Lookup, Owner, RowKey, ShapeRef, SheetRef, WriteOrigin};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_calc::{Budget, Changes, CommitReport, EvalOptions, Scope, changes_between, commit_changed, commit_in};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, FormulaSlot, Lookup, Owner, RowKey, ShapeRef, SheetRef, WriteOrigin};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 
 const POINT: f64 = 1.0 / 72.0;
 
@@ -71,7 +71,7 @@ fn number(text: Option<String>) -> f64 {
 fn a_style_edited_works_out_the_cell_of_the_master_and_gives_no_instance_a_copy() {
     let before = drawing();
     let mut doc = before.clone();
-    let three = std::sync::Arc::new(diacraft_formula::parse("3 pt"));
+    let three = std::sync::Arc::new(rdrawcraft_formula::parse("3 pt"));
     doc.write_cell(&SheetRef::Style(3), &CellAddr::direct("LineWeight"), CellEdit::Formula { formula: three, value: None }, WriteOrigin::Drawing)
         .expect("a write");
     let (changes, report) = commit_edit(&mut doc, &before);
@@ -88,7 +88,7 @@ fn a_style_edited_works_out_the_cell_of_the_master_and_gives_no_instance_a_copy(
 fn a_master_formula_edited_gives_a_cell_only_to_the_instance_it_reaches_with_another_value() {
     let before = drawing();
     let mut doc = before.clone();
-    let thrice = std::sync::Arc::new(diacraft_formula::parse("Width*3"));
+    let thrice = std::sync::Arc::new(rdrawcraft_formula::parse("Width*3"));
     doc.write_cell(&master_sheet(), &user("Span"), CellEdit::Formula { formula: thrice, value: None }, WriteOrigin::Drawing).expect("a write");
     let (changes, report) = commit_edit(&mut doc, &before);
     assert!(changes.whole_page, "a master's cell is outside the page: {changes:?}");
@@ -121,7 +121,7 @@ fn a_pass_over_the_whole_page_with_no_document_before_adds_no_inherited_cell() {
 fn the_cells_worked_out_in_the_document_before_are_charged_to_the_commit() {
     let before = drawing();
     let mut doc = before.clone();
-    let thrice = std::sync::Arc::new(diacraft_formula::parse("Width*3"));
+    let thrice = std::sync::Arc::new(rdrawcraft_formula::parse("Width*3"));
     doc.write_cell(&master_sheet(), &user("Span"), CellEdit::Formula { formula: thrice, value: None }, WriteOrigin::Drawing).expect("a write");
     let edited = doc.clone();
     let (_, report) = commit_edit(&mut doc, &before);

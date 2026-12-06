@@ -219,7 +219,7 @@ fn autoconnect(s: &mut Session, p: &Value) -> Result<Value> {
     if join.is_none() {
         let own_list = matches!(making, Making::Copy)
             && doc
-                .find_shape(diacraft_doc::Owner::Page(page), from)
+                .find_shape(rdrawcraft_doc::Owner::Page(page), from)
                 .and_then(|at| doc.shape(&at))
                 .is_some_and(|shape| shape.sheet.cell("LayerMember").is_some());
         if let Some(layer) = crate::draw::layers::new_shape_glue_barred(doc, page).filter(|_| !own_list) {
@@ -242,14 +242,14 @@ fn autoconnect(s: &mut Session, p: &Value) -> Result<Value> {
             crate::draw::layers::join_active(doc, page, made.connector.id).map_err(|e| e.into_engine(ID))?;
             return Ok(made);
         }
-        let make = |doc: &mut diacraft_doc::Document, centre: (f64, f64)| -> std::result::Result<u32, Problem> {
+        let make = |doc: &mut rdrawcraft_doc::Document, centre: (f64, f64)| -> std::result::Result<u32, Problem> {
             match &making {
                 Making::Copy => {
                     let pasted = draw::duplicate_shapes(doc, page, &[from], (0.0, 0.0), above)?;
                     let id = pasted.ids.first().copied().ok_or_else(|| Problem::failed("the copy has no shape"))?;
                     // A new shape is made to be written in: the copy has the source's look and size and not its words.
                     let (has_text, is_group) = doc
-                        .find_shape(diacraft_doc::Owner::Page(page), id)
+                        .find_shape(rdrawcraft_doc::Owner::Page(page), id)
                         .and_then(|at| doc.shape(&at))
                         .map_or((false, false), |shape| (shape.text.is_some(), !shape.children.is_empty()));
                     if has_text && !is_group {

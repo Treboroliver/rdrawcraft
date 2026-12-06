@@ -46,7 +46,7 @@ impl std::error::Error for EddxError {}
 /// Memory and structural limits for reading an `.eddx` file.
 #[derive(Clone, Debug)]
 pub struct Limits {
-    pub container: diacraft_container::Limits,
+    pub container: rdrawcraft_container::Limits,
     pub max_pages: usize,
     pub max_shapes_per_page: usize,
     pub max_model_bytes: usize,
@@ -55,7 +55,7 @@ pub struct Limits {
 impl Default for Limits {
     fn default() -> Self {
         Self {
-            container: diacraft_container::Limits::default(),
+            container: rdrawcraft_container::Limits::default(),
             max_pages: 256,
             max_shapes_per_page: 50_000,
             max_model_bytes: 256 << 20,

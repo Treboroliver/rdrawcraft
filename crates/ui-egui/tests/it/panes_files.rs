@@ -7,11 +7,11 @@ use std::path::Path;
 use std::sync::mpsc::Sender;
 use std::time::{Duration, Instant};
 
-use diacraft_engine::formatting::Rgb;
-use diacraft_ui_egui::ControlRequest;
-use diacraft_ui_egui::format::Mix;
-use diacraft_ui_egui::render_worker::bundled_drawer;
-use diacraft_ui_egui::work;
+use rdrawcraft_engine::formatting::Rgb;
+use rdrawcraft_ui_egui::ControlRequest;
+use rdrawcraft_ui_egui::format::Mix;
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
+use rdrawcraft_ui_egui::work;
 use egui::{Key, Modifiers};
 use serde_json::json;
 

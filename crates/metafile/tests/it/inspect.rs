@@ -1,6 +1,6 @@
 //! Reading a display list back: what each path item is, where it lies, and what clips it.
 
-use diacraft_metafile::{Drawn, Item, Paint, Path, Picture, Seg};
+use rdrawcraft_metafile::{Drawn, Item, Paint, Path, Picture, Seg};
 
 /// A path item as the tests ask about it.
 #[derive(Clone, Debug)]

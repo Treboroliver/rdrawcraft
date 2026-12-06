@@ -3,9 +3,9 @@
 //! The calculator makes the writes (`crates/calc/tests/it/setf_effects.rs` holds the vectors and the caps); what these tests hold is the engine's part: the recalculation
 //! of an editing command is the commit that makes them, the answer of the dry run writes nothing, and undo takes the write back with the edit.
 
-use diacraft_doc::{Document, RowKey};
-use diacraft_engine::Session;
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Document, RowKey};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 use serde_json::{Value, json};
 
 use crate::{blank_session, check_session, run};

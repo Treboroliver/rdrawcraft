@@ -35,19 +35,19 @@ use super::settings::{self, Settings};
 pub(super) const SOCIAL_PATH: &str = "/assets/social.jpg";
 
 /// What that picture shows, as each page says it in `og:image:alt`, and its size in `og:image:width` and `og:image:height`: the web app's page says the same of its own copy.
-pub(super) const SOCIAL_ALT: &str = "DiaCraft diagramming software, illustrated with an octopus connecting shapes.";
+pub(super) const SOCIAL_ALT: &str = "RDrawCraft diagramming software, illustrated with an octopus connecting shapes.";
 pub(super) const SOCIAL_SIZE: (u32, u32) = (1200, 630);
 
 /// The name of the product, and of the site.
-const NAME: &str = "DiaCraft";
+const NAME: &str = "RDrawCraft";
 
 /// What follows the name of a page in its `<title>`.
-const TITLE_SUFFIX: &str = " · DiaCraft";
+const TITLE_SUFFIX: &str = " · RDrawCraft";
 
 /// The context of every block of data.
 const CONTEXT: &str = "https://schema.org";
 
-/// The systems the home page says DiaCraft runs on.
+/// The systems the home page says RDrawCraft runs on.
 const OPERATING_SYSTEMS: &str = "Windows, macOS, Linux, Web browser";
 
 /// The licence files of the repository, by the identifier of the licence in `Cargo.toml`'s `license`: what a page names as the licence of the code. A licence that is not here is an error
@@ -147,7 +147,7 @@ fn twitter(head: &Head) -> String {
     lines
 }
 
-/// What the page's name is when it is called by its `<title>`: the title without ` · DiaCraft` at its end.
+/// What the page's name is when it is called by its `<title>`: the title without ` · RDrawCraft` at its end.
 fn name_of(title: &str) -> &str {
     title.strip_suffix(TITLE_SUFFIX).filter(|name| !name.is_empty()).unwrap_or(title)
 }

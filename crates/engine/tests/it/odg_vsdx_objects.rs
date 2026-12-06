@@ -1,10 +1,10 @@
-//! Through the engine and the real readers: a drawing opened from an `.odg` that holds object frames is saved as `.diacraft` and opened again (what 0.2 lets a person do with it
-//! before a change), and saved as a VSDX type from there: the frames that calls carried back are written as embeddings, the others ride in DiaCraft's own parts,
+//! Through the engine and the real readers: a drawing opened from an `.odg` that holds object frames is saved as `.rdrawcraft` and opened again (what 0.2 lets a person do with it
+//! before a change), and saved as a VSDX type from there: the frames that calls carried back are written as embeddings, the others ride in RDrawCraft's own parts,
 //! and the file read again gives the objects back. The `.odg` is built in code from the standard, and **every model here is made by the real `.odg` reader**, so that what the writer judges is what a
 //! person's file gives it (the part of an object's own file has no role, a replacement the manifest types as XML is typed by its bytes, and so on).
 
-use diacraft_doc::{Document, Format, Shape};
-use diacraft_vsdx::{Limits, compare_content, read};
+use rdrawcraft_doc::{Document, Format, Shape};
+use rdrawcraft_vsdx::{Limits, compare_content, read};
 use serde_json::json;
 
 use crate::odg_build::{Dir, Drawing};
@@ -81,13 +81,13 @@ fn embedding_of(doc: &Document, shape: &Shape) -> Option<Vec<u8>> {
     let part = page.part_name.as_deref()?;
     let rel = shape.foreign.as_ref()?.rel_id.clone()?;
     let row = doc.vsdx.as_ref()?.rels.iter().find(|r| &*r.source == part && r.id.eq_ignore_ascii_case(&rel) && !r.external)?;
-    let target = diacraft_opc::name::resolve(part, &row.target)?;
+    let target = rdrawcraft_opc::name::resolve(part, &row.target)?;
     doc.parts.iter().find(|p| p.format == Format::Vsdx && p.name.eq_ignore_ascii_case(&target)).map(|p| p.bytes.to_vec())
 }
 
 #[test]
 fn the_odg_reader_gives_the_model_the_writer_judges_an_object_by() {
-    let (doc, _) = diacraft_odg::read(&odg(), &diacraft_odg::Limits::default()).unwrap();
+    let (doc, _) = rdrawcraft_odg::read(&odg(), &rdrawcraft_odg::Limits::default()).unwrap();
     let a = shape_named(&doc, "A");
     // A frame is a `Foreign` shape that shows its replacement, keeps the element of its object beside it, and the object's file is a part of the other format with no role of its own.
     assert_eq!(a.foreign.as_ref().and_then(|f| f.picture.as_ref()).map(|m| m.bytes.to_vec()), Some(png(10)));
@@ -98,19 +98,19 @@ fn the_odg_reader_gives_the_model_the_writer_judges_an_object_by() {
     assert!(doc.parts.iter().all(|p| !p.name.starts_with("ObjectReplacements/")), "a replacement a frame shows is a picture and no part");
 }
 
-/// The trip a person can make in 0.2: an `.odg` opened, saved as `.diacraft`, opened again and saved as a VSDX drawing, with and without macros allowed. Frame **A** is an embedding, **B** and **C** ride, and the file read
+/// The trip a person can make in 0.2: an `.odg` opened, saved as `.rdrawcraft`, opened again and saved as a VSDX drawing, with and without macros allowed. Frame **A** is an embedding, **B** and **C** ride, and the file read
 /// again gives the objects back, byte for byte, with the content check agreeing with the model writer's own second trip.
 #[test]
-fn an_odg_with_objects_goes_through_diacraft_to_vsdx_embeddings_and_comes_back() {
+fn an_odg_with_objects_goes_through_rdrawcraft_to_vsdx_embeddings_and_comes_back() {
     let dir = Dir::new();
-    let mut s = diacraft_engine::Session::new();
+    let mut s = rdrawcraft_engine::Session::new();
     run(&mut s, "file.open", json!({ "path": dir.write("a.odg", &odg()) }));
-    run(&mut s, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
     for ext in ["vsdx", "vsdm"] {
         // A session of its own for each type: a second Save As in the session that wrote the first is a save into that file, whose baseline holds the embedding where the session's model still holds the
         // `.odg` frame, and the splice writer refuses it in words ("a change to the picture of a shape": the concern of that is to close).
-        let mut s = diacraft_engine::Session::new();
-        run(&mut s, "file.open", json!({ "path": dir.path("a.diacraft") }));
+        let mut s = rdrawcraft_engine::Session::new();
+        run(&mut s, "file.open", json!({ "path": dir.path("a.rdrawcraft") }));
         let name = format!("out.{ext}");
         s.execute("file.save_as", &json!({ "path": dir.path(&name) })).unwrap_or_else(|e| panic!("{ext}: {e}"));
         let bytes = dir.read(&name);
@@ -151,10 +151,10 @@ fn an_odg_with_objects_goes_through_diacraft_to_vsdx_embeddings_and_comes_back()
             "{ext}: what rides, and not the object that was written as an embedding"
         );
         // The content check: the file the model that was read writes is the same content, but for what is said below.
-        let again = diacraft_vsdx::write_with(
+        let again = rdrawcraft_vsdx::write_with(
             &back,
             None,
-            &diacraft_vsdx::WriteOptions { content_unchanged: true, ..diacraft_vsdx::WriteOptions::default() },
+            &rdrawcraft_vsdx::WriteOptions { content_unchanged: true, ..rdrawcraft_vsdx::WriteOptions::default() },
         )
         .unwrap_or_else(|e| panic!("{ext}: {e}"));
         let diff = compare_content(&bytes, &again.bytes, &Limits::default()).unwrap();
@@ -173,15 +173,15 @@ fn an_odg_with_objects_goes_through_diacraft_to_vsdx_embeddings_and_comes_back()
 #[test]
 fn the_pages_own_item_is_stale_after_the_trip_with_no_object_in_the_drawing_too() {
     let dir = Dir::new();
-    let mut s = diacraft_engine::Session::new();
+    let mut s = rdrawcraft_engine::Session::new();
     run(
         &mut s,
         "file.open",
         json!({ "path": dir.write("a.odg", &Drawing::new().page(&crate::odg_build::rect("R", (2.0, 2.0, 4.0, 2.0), "")).bytes()) }),
     );
-    run(&mut s, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
-    let mut s = diacraft_engine::Session::new();
-    run(&mut s, "file.open", json!({ "path": dir.path("a.diacraft") }));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
+    let mut s = rdrawcraft_engine::Session::new();
+    run(&mut s, "file.open", json!({ "path": dir.path("a.rdrawcraft") }));
     s.execute("file.save_as", &json!({ "path": dir.path("out.vsdx") })).unwrap();
     let (_, report) = read(&dir.read("out.vsdx"), &Limits::default()).unwrap();
     eprintln!("{:?}", report.carry);
@@ -189,7 +189,7 @@ fn the_pages_own_item_is_stale_after_the_trip_with_no_object_in_the_drawing_too(
 }
 
 /// The marker of an object with no picture is a text, and a text says `STR` (`string_unit.rs`): the row `User.ODFObject` the `.odg` reader gives such an object, and the row
-/// `User.ODFTextObject` it gives a text that holds the frame of an object, must reach the VSDX page with `U="STR"` and their label intact, through the native `.diacraft`
+/// `User.ODFTextObject` it gives a text that holds the frame of an object, must reach the VSDX page with `U="STR"` and their label intact, through the native `.rdrawcraft`
 /// intermediate and a second save, while the cells an author did not give (`LocPinX`'s formula, the units of lengths, another shape's text) are left as they were.
 #[test]
 fn an_odg_object_marker_says_str_through_the_native_intermediate_and_two_vsdx_saves() {
@@ -210,9 +210,9 @@ fn an_odg_object_marker_says_str_through_the_native_intermediate_and_two_vsdx_sa
     assert_eq!(marker(&s, "T", "ODFTextObject"), Some(("Object in text".to_owned(), Some("STR".to_owned()))), "the sibling marker");
 
     // The native intermediate holds the marker as the reader made it.
-    run(&mut s, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
     let mut t = crate::native_common::pinned();
-    run(&mut t, "file.open", json!({ "path": dir.path("a.diacraft") }));
+    run(&mut t, "file.open", json!({ "path": dir.path("a.rdrawcraft") }));
     assert_eq!(marker(&t, "A", "ODFObject"), Some(("Embedded object".to_owned(), Some("STR".to_owned()))), "the native model");
     assert_eq!(marker(&t, "T", "ODFTextObject"), Some(("Object in text".to_owned(), Some("STR".to_owned()))), "the native sibling");
 
@@ -273,7 +273,7 @@ fn row_cell(shape: &str, row: &str, cell: &str) -> String {
 }
 
 /// The text and unit of the cell `Value` of the row `row` of the shape called `name`, in the session's model.
-fn marker(s: &diacraft_engine::Session, name: &str, row: &str) -> Option<(String, Option<String>)> {
+fn marker(s: &rdrawcraft_engine::Session, name: &str, row: &str) -> Option<(String, Option<String>)> {
     let doc = s.document()?;
     let shape = doc.pages.iter().flat_map(|p| p.shapes.iter()).find(|x| x.name_u.as_deref() == Some(name) || x.name.as_deref() == Some(name))?;
     let cell = shape

@@ -2,7 +2,7 @@
 //! gives its pages) and a name that another page has, so the commands that name a page (`page.add`, `page.rename`, the copy `page.duplicate` makes, the background page, and the renumbering
 //! `page.move` does) refuse such a name in words and change nothing. Names are compared without regard to case.
 
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value, json};
 
 use crate::{bad_params_msg, blank_session, check_session, page_names, run, snapshot};

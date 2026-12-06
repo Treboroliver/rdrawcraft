@@ -1,10 +1,10 @@
 [package]
-name = "diacraft-mxfile"
+name = "rdrawcraft-mxfile"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "DiaCraft reader of .drawio diagram files: finds a drawing in a file, decodes its pages (plain and compressed), and reads them into the ShapeSheet model within budgets"
+description = "RDrawCraft reader of .drawio diagram files: finds a drawing in a file, decodes its pages (plain and compressed), and reads them into the ShapeSheet model within budgets"
 publish = false
 
 [lints]
@@ -17,17 +17,17 @@ workspace = true
 unstable = ["stubbing"]
 
 [dependencies]
-diacraft-container = { workspace = true }
-diacraft-doc = { workspace = true }
+rdrawcraft-container = { workspace = true }
+rdrawcraft-doc = { workspace = true }
 
 [dev-dependencies]
 proptest = { workspace = true }
-# The tests of the connectors hold the cached values of a read to the evaluator's (`diacraft_calc::recalc_all_with`: a full evaluation of the drawing against what it holds), and
+# The tests of the connectors hold the cached values of a read to the evaluator's (`rdrawcraft_calc::recalc_all_with`: a full evaluation of the drawing against what it holds), and
 # the frame cells of a connector to the engine's own `connector.add` through a session of the testkit (which needs `serde_json` for the command's params).
-diacraft-calc = { workspace = true }
+rdrawcraft-calc = { workspace = true }
 serde_json = { workspace = true }
-# The tests' encoder (`diacraft_testkit::mxfile`) builds the files; the fuzz target's recipe (`fuzz/src/lib.rs`, which `tests/it/fuzz.rs` includes) deflates with the same crate the
+# The tests' encoder (`rdrawcraft_testkit::mxfile`) builds the files; the fuzz target's recipe (`fuzz/src/lib.rs`, which `tests/it/fuzz.rs` includes) deflates with the same crate the
 # container does. The testkit depends on the engine, which will depend on this crate; Cargo allows that cycle for a dev-dependency, and the tests that use it are integration tests
 # (`tests/it`), which link this crate once.
-diacraft-testkit = { workspace = true }
+rdrawcraft-testkit = { workspace = true }
 flate2 = { version = "1.1.11", default-features = false, features = ["rust_backend"] }

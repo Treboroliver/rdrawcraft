@@ -8,9 +8,9 @@
 //! of one rectangle that takes its fill and line from the `Theme` style, on a theme whose first accent is `#5b9bd5`. A drawing with no theme part is
 //! the control: it keeps the root style's colours, as the specification says.
 
-use diacraft_engine::Session;
-use diacraft_testkit::package::{DIR, PageSpec, Pkg, VsdxBuilder, cell, shape_with};
-use diacraft_testkit::theme::ThemeXml;
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::{DIR, PageSpec, Pkg, VsdxBuilder, cell, shape_with};
+use rdrawcraft_testkit::theme::ThemeXml;
 use serde_json::json;
 
 use crate::native_common::Dir;
@@ -175,7 +175,7 @@ fn a_drawing_with_no_theme_part_keeps_the_root_style_s_colours() {
 
 #[test]
 fn a_saved_file_reopens_themed_in_each_format() {
-    for ext in ["vsdx", "diacraft"] {
+    for ext in ["vsdx", "rdrawcraft"] {
         let dir = Dir::new();
         let mut s = opened(&dir, "in.vsdx", &drawing(true, false, false));
         let path = dir.path(&format!("out.{ext}"));
@@ -191,28 +191,28 @@ fn a_file_saved_and_saved_again_through_the_native_format_keeps_its_theme_and_re
     // The model writer makes the VSDX file from the model: the theme gets the relationship the original lacked, and the file reads themed.
     let dir = Dir::new();
     let mut s = opened(&dir, "in.vsdx", &drawing(true, false, false));
-    let native = dir.path("mid.diacraft");
+    let native = dir.path("mid.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": native }));
     let mut mid = reopened(&native);
     let out = dir.path("final.vsdx");
     run(&mut mid, "file.save_as", json!({ "path": out }));
     let mut back = reopened(&out);
     assert!(fills(&mut back, &dir, "a.svg").contains(&ACCENT1.to_owned()));
-    let package = diacraft_opc::Package::read(&dir.read("final.vsdx"), &diacraft_opc::Limits::default()).unwrap();
+    let package = rdrawcraft_opc::Package::read(&dir.read("final.vsdx"), &rdrawcraft_opc::Limits::default()).unwrap();
     let rels = String::from_utf8(package.part(&format!("{DIR}/_rels/document.xml.rels")).unwrap().to_vec()).unwrap();
     assert!(rels.contains("relationships/theme"), "a relationship leads to the theme: {rels}");
 }
 
 /// The theme parts a VSDX package holds, by name.
 fn theme_parts(bytes: &[u8]) -> Vec<String> {
-    let package = diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).unwrap();
+    let package = rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     package.parts().filter(|name| name.to_ascii_lowercase().contains("/theme/")).map(str::to_owned).collect()
 }
 
 #[test]
 fn an_orphan_theme_keeps_its_part_name_through_a_plain_save_as_and_the_native_format() {
     // A theme part no relationship reaches keeps the name it had, both when a Save As writes the file from its own source and when the drawing went
-    // through `.diacraft` and the model writer makes the VSDX file: the part is `theme1.xml` again, and the model the file reads back as is the model saved.
+    // through `.rdrawcraft` and the model writer makes the VSDX file: the part is `theme1.xml` again, and the model the file reads back as is the model saved.
     let dir = Dir::new();
     let mut s = opened(&dir, "in.vsdx", &drawing(true, false, false));
     let before = s.document().unwrap().themes.clone();
@@ -223,7 +223,7 @@ fn an_orphan_theme_keeps_its_part_name_through_a_plain_save_as_and_the_native_fo
     let plain_back = reopened(&plain);
     assert_eq!(plain_back.document().unwrap().themes, before, "the plain Save As's model check agrees");
 
-    let native = dir.path("mid.diacraft");
+    let native = dir.path("mid.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": native }));
     let mut mid = reopened(&native);
     assert_eq!(mid.document().unwrap().themes, before, "the native format keeps the part's name");
@@ -264,7 +264,7 @@ fn the_formatting_controls_show_the_colours_the_picture_draws() {
 
 /// The `Cell` elements of the style `Theme` of a saved VSDX file's document part that hold the call: each says whether a `V` stands in it.
 fn theme_style_values(bytes: &[u8]) -> Vec<bool> {
-    let package = diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).unwrap();
+    let package = rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     let xml = String::from_utf8(package.part(&format!("{DIR}/document.xml")).unwrap().to_vec()).unwrap();
     let start = xml.find("NameU=\"Theme\"").expect("the style Theme is in the document part");
     let style = &xml[start..xml[start..].find("</StyleSheet>").map_or(xml.len(), |end| start + end)];
@@ -294,7 +294,7 @@ fn a_save_writes_no_value_for_a_cell_the_file_had_none_for_after_the_drawing_was
         assert!(saved.iter().all(|v| !v), "edited {edited}: a value was written for a cell the file had none for: {saved:?}");
     }
     // In the model of a file that is read again, from the native format too.
-    let native = dir.path("out.diacraft");
+    let native = dir.path("out.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": native }));
     let back = reopened(&native);
     let doc = back.document().unwrap();

@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::Document;
-use diacraft_render::{Renderer, View};
+use rdrawcraft_doc::Document;
+use rdrawcraft_render::{Renderer, View};
 
 use crate::support::*;
 

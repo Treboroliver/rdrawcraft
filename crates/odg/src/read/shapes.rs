@@ -17,8 +17,8 @@ use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{
     Cell, CellName, ForeignData, Kept, Links, Media, Passthrough, RawAttrs, RawElement, RawNode, Row, RowKey, Section, Shape, ShapeType, Sheet,
 };
 
@@ -136,7 +136,7 @@ fn twin_of_draw_id<'t>(legacy: bool, attrs: &Attrs<'t>) -> Option<&'t str> {
     if !legacy || attrs.peek(Ns::Xml, "id").is_some() {
         return None;
     }
-    attrs.peek(Ns::Draw, "id").filter(|id| !id.contains(':') && diacraft_container::xml::is_name(id))
+    attrs.peek(Ns::Draw, "id").filter(|id| !id.contains(':') && rdrawcraft_container::xml::is_name(id))
 }
 
 /// What reading one page needs.
@@ -147,7 +147,7 @@ pub(crate) struct PageCx {
     pub layers: HashMap<String, u32>,
     /// What the page may still spend on path commands.
     pub budget: Budget,
-    /// What DiaCraft's document file says of the page's groups, by the group's `draw:name` and its number among the groups of that name on the page.
+    /// What RDrawCraft's document file says of the page's groups, by the group's `draw:name` and its number among the groups of that name on the page.
     pub groups: crate::ext::docfile::PageGroups,
     /// The stamps (the names of the members, [`crate::ext::items::group_fp`]) that more than one group with no name of the page has: an item of VSDX data an
     /// unnamed group's key finds, whose stamp is one of these, cannot be told to be that group's and not another's that another program put in its place, so it is left out with a note.
@@ -159,7 +159,7 @@ pub(crate) struct PageCx {
 /// What reading a page's shapes gives.
 pub(crate) struct PageShapesRead {
     /// The page's `Connect` rows: each attached end of each connector.
-    pub connects: Vec<diacraft_doc::Connect>,
+    pub connects: Vec<rdrawcraft_doc::Connect>,
     /// The modelled top-level shapes, in drawing order.
     pub shapes: Vec<Arc<Shape>>,
     /// The page's children kept unmodelled, each after as many modelled top-level shapes as came before it in document order.
@@ -199,7 +199,7 @@ pub(crate) enum Kindof {
     Connector,
     /// `draw:g`.
     Group,
-    /// An object DiaCraft cannot draw, read as a `Foreign` shape on its frame: `draw:measure`, `draw:caption`, `draw:control`,
+    /// An object RDrawCraft cannot draw, read as a `Foreign` shape on its frame: `draw:measure`, `draw:caption`, `draw:control`,
     /// `dr3d:scene`; the word it is counted under in the report.
     Object(&'static str),
     /// Numbered and kept unmodelled: the word it is counted under.
@@ -289,7 +289,7 @@ fn frame_object_label<'t>(names: &mut Names<'t>, el: &'t El) -> &'static str {
     "Embedded object"
 }
 
-/// Counts an object DiaCraft does not draw (`object`, the word it is counted under) among what is kept unmodelled, and, for one of the kinds kept only as a placeholder (`kind`), among
+/// Counts an object RDrawCraft does not draw (`object`, the word it is counted under) among what is kept unmodelled, and, for one of the kinds kept only as a placeholder (`kind`), among
 /// what the drawing does not hold: a copy written from the model writes its placeholder as a plain shape, so the open names it. A frame's object is a frame
 /// still, and comes back as one.
 fn count_object(r: &mut Reader, kind: Kindof, object: Option<&'static str>) {
@@ -372,7 +372,7 @@ impl<'t> FrameShows<'t> {
     }
 }
 
-/// The first child DiaCraft supports, a `draw:text-box` or a `draw:image` of a format it draws by its signature; failing
+/// The first child RDrawCraft supports, a `draw:text-box` or a `draw:image` of a format it draws by its signature; failing
 /// those, the first `draw:image` of another format, which draws as a placeholder. A frame holding an object is the object.
 fn frame_shows<'t>(names: &mut Names<'t>, package: Option<&Package>, el: &'t El) -> FrameShows<'t> {
     let mut first = None;
@@ -401,7 +401,7 @@ fn frame_shows<'t>(names: &mut Names<'t>, package: Option<&Package>, el: &'t El)
     }
 }
 
-/// Whether a `draw:image` holds a picture of a format DiaCraft draws, by the signature of its first bytes: the part's, or the first
+/// Whether a `draw:image` holds a picture of a format RDrawCraft draws, by the signature of its first bytes: the part's, or the first
 /// characters of its inline data decoded. A part that is not there is not supported.
 fn image_supported<'t>(names: &Names<'t>, package: Option<&Package>, image: &'t El) -> bool {
     /// The bytes a signature needs: an EMF's is at 40 to 44.
@@ -430,7 +430,7 @@ fn image_supported<'t>(names: &Names<'t>, package: Option<&Package>, image: &'t 
     }
 }
 
-/// The diacraft id the automatic style of a shape carries, and whether it says the shape's rows start at 0 with its first listed glue point
+/// The rdrawcraft id the automatic style of a shape carries, and whether it says the shape's rows start at 0 with its first listed glue point
 /// (`diacraft:glue="own"`).
 fn style_dia(r: &mut Reader, cx: &Cx<'_>, attrs: &super::names::Attrs<'_>) -> (Option<u32>, bool) {
     let Some(name) = attrs.peek(Ns::Draw, "style-name") else { return (None, false) };
@@ -438,8 +438,8 @@ fn style_dia(r: &mut Reader, cx: &Cx<'_>, attrs: &super::names::Attrs<'_>) -> (O
     cx.set.get(at).filter(|s| !s.common).map_or((None, false), |s| (s.dia.id, s.dia.glue_own))
 }
 
-/// What pass 1 gives an element: its ordinal in the page's document order, its `ID`, whether it is a copy (its DiaCraft id is held by an
-/// earlier shape, so it is read without DiaCraft's data), and whether the page models it (it is not a kept kind, and no ancestor is).
+/// What pass 1 gives an element: its ordinal in the page's document order, its `ID`, whether it is a copy (its RDrawCraft id is held by an
+/// earlier shape, so it is read without RDrawCraft's data), and whether the page models it (it is not a kept kind, and no ancestor is).
 #[derive(Clone, Copy, Debug)]
 struct Numbered {
     ordinal: u32,
@@ -447,13 +447,13 @@ struct Numbered {
     copy: bool,
     kind: Kindof,
     modelled: bool,
-    /// For a group: how it finds what DiaCraft's document file says of it: by its number among the groups of its `draw:name` on the page, by its name when
+    /// For a group: how it finds what RDrawCraft's document file says of it: by its number among the groups of its `draw:name` on the page, by its name when
     /// no other group of the page has it, or not at all.
     bound: Binding,
 }
 
 /// A shape element met in pass 1's walk: its address, the `ID` it asks for, its kind, whether the page models it and, for a group, its `draw:name` and its number among
-/// the groups of that name; and how it finds its entry in DiaCraft's document file, which is told when the walk is over.
+/// the groups of that name; and how it finds its entry in RDrawCraft's document file, which is told when the walk is over.
 struct Met<'t> {
     key: usize,
     id: Option<u32>,
@@ -534,7 +534,7 @@ fn ambiguous_stamps(r: &mut Reader, order: &[Met<'_>]) -> Result<HashSet<crate::
     Ok(seen.into_iter().filter(|(_, n)| *n > 1).map(|(fp, _)| fp).collect())
 }
 
-/// Pass 1: every drawing shape element of the page, in pre-order, with the `ID` it takes: its DiaCraft id when no earlier shape on the
+/// Pass 1: every drawing shape element of the page, in pre-order, with the `ID` it takes: its RDrawCraft id when no earlier shape on the
 /// page carries it, else the next number not taken. Keyed by the element's address, which the second pass looks up.
 fn number<'t>(
     r: &mut Reader,
@@ -563,7 +563,7 @@ fn number<'t>(
         kids
     };
     let mut stack: Vec<Step<'t>> = children(page, true, None);
-    let most = r.limits.max_shapes_per_page.min(diacraft_doc::MAX_SHAPES_PER_PAGE);
+    let most = r.limits.max_shapes_per_page.min(rdrawcraft_doc::MAX_SHAPES_PER_PAGE);
     while let Some(step) = stack.pop() {
         match step {
             Step::Leave(n) => names.leave(n),
@@ -587,7 +587,7 @@ fn number<'t>(
                         flipped.insert(key);
                     }
                 }
-                // A group's own style carries none of DiaCraft's data: its `ID` is what the document file says of it, when it says anything, and that is told once
+                // A group's own style carries none of RDrawCraft's data: its `ID` is what the document file says of it, when it says anything, and that is told once
                 // the walk has counted the groups of each name.
                 let (id, group) = if kind == Kindof::Group {
                     let name = attrs.peek(Ns::Draw, "name").unwrap_or_default();
@@ -635,8 +635,8 @@ fn number<'t>(
     let held = groups.len();
     groups.retain(|(name, nth), _| nth.is_some() || group_names.get(name.as_str()).is_none_or(|n| *n < 2));
     if groups.len() < held {
-        r.warn_once("diacraft_group_name_shared", || {
-            "DiaCraft's document file holds data for a group whose name several groups of a page have now (it was copied or renamed in another program): that data is not read".to_owned()
+        r.warn_once("rdrawcraft_group_name_shared", || {
+            "RDrawCraft's document file holds data for a group whose name several groups of a page have now (it was copied or renamed in another program): that data is not read".to_owned()
         });
     }
     let mut out = HashMap::with_capacity(order.len());
@@ -644,13 +644,13 @@ fn number<'t>(
     for (at, met) in order.iter().enumerate() {
         let ordinal = u32::try_from(at + 1).unwrap_or(u32::MAX);
         let own = met.id.filter(|id| owner.get(id) == Some(&at));
-        // A shape whose DiaCraft id an earlier shape holds is a copy: it is read from its native markup alone.
+        // A shape whose RDrawCraft id an earlier shape holds is a copy: it is read from its native markup alone.
         let copy = met.id.is_some() && own.is_none();
         let id = match own {
             Some(id) => id,
             None => {
                 if met.id.is_some() {
-                    r.warn("diacraft_id_repeated", || "a shape's DiaCraft id is held by an earlier shape too; it is read as a copy".to_owned());
+                    r.warn("rdrawcraft_id_repeated", || "a shape's RDrawCraft id is held by an earlier shape too; it is read as a copy".to_owned());
                 }
                 while taken.contains(&next) {
                     next = next.saturating_add(1);
@@ -723,7 +723,7 @@ struct MemberPositions {
     measured: bool,
     written: Option<Positions>,
     style_file: super::styles::File,
-    pins: [Option<diacraft_doc::FormulaSlot>; 2],
+    pins: [Option<rdrawcraft_doc::FormulaSlot>; 2],
 }
 
 /// Native positions measured during the writer's read of its actual output. A style is identified in its source part.
@@ -741,10 +741,10 @@ pub(crate) struct Scope<'a, 't> {
     numbers: &'a HashMap<usize, Numbered>,
     ids: connectors::Ids<'t>,
     index: PageShapes,
-    connects: Vec<diacraft_doc::Connect>,
-    /// The glue DiaCraft's data carries for segments the file holds as polylines or paths: put among `connects` once the page's shapes are numbered and read, those whose
+    connects: Vec<rdrawcraft_doc::Connect>,
+    /// The glue RDrawCraft's data carries for segments the file holds as polylines or paths: put among `connects` once the page's shapes are numbered and read, those whose
     /// target the page holds.
-    glued: Vec<diacraft_doc::Connect>,
+    glued: Vec<rdrawcraft_doc::Connect>,
     /// How deep in groups the shapes being read are.
     depth: usize,
     group_ordinal: Option<u32>,
@@ -782,7 +782,7 @@ pub(crate) fn read_page<'t>(
             if pass.flipped.contains(key) {
                 ids.flipped.insert(n.id);
             }
-            // A copy is read without DiaCraft's data, so its rows are the reader's: the standard four and the listed points from 4.
+            // A copy is read without RDrawCraft's data, so its rows are the reader's: the standard four and the listed points from 4.
             if pass.own.contains(key) && !n.copy {
                 ids.own.insert(n.id);
             }
@@ -791,7 +791,7 @@ pub(crate) fn read_page<'t>(
     let mut sc =
         Scope { numbers: &pass.numbers, ids, index: PageShapes::new(source), connects: Vec::new(), glued: Vec::new(), depth: 0, group_ordinal: None };
     let Level { mut shapes, passthrough } = read_level(r, names, cx, page, pcx, &mut sc, true)?;
-    // The glue DiaCraft's data carries is a `Connect` row of the page when the shape it names is on the page, and none when it is not (a shape of the file the data was made for is gone, or
+    // The glue RDrawCraft's data carries is a `Connect` row of the page when the shape it names is on the page, and none when it is not (a shape of the file the data was made for is gone, or
     // the data was written by hand): one look in a set of the page's modelled `ID`s for the page, made when there is any glue.
     if !sc.glued.is_empty() {
         let held: HashSet<u32> = pass.numbers.values().filter(|n| n.modelled).map(|n| n.id).collect();
@@ -804,8 +804,8 @@ pub(crate) fn read_page<'t>(
             }
         }
         if missing > 0 {
-            r.warn_counted("diacraft_glue_target_missing", missing, || {
-                "a segment's glue in DiaCraft's data names a shape the page does not hold, and is left out".to_owned()
+            r.warn_counted("rdrawcraft_glue_target_missing", missing, || {
+                "a segment's glue in RDrawCraft's data names a shape the page does not hold, and is left out".to_owned()
             });
         }
     }
@@ -1352,7 +1352,7 @@ pub(super) struct Units {
     pub height: Option<&'static str>,
 }
 
-/// The four standard connection rows, in the order and form of DiaCraft's basic shapes: top, left, bottom,
+/// The four standard connection rows, in the order and form of RDrawCraft's basic shapes: top, left, bottom,
 /// right, for ODF glue ids 0, 3, 2 and 1.
 fn connection(forms: &mut Forms, w: f64, h: f64, u: Units) -> Section {
     let mut section = Section::new("Connection", None);
@@ -1375,12 +1375,12 @@ fn connection(forms: &mut Forms, w: f64, h: f64, u: Units) -> Section {
 
 /// The `Geometry` sections of `specs`, `IX` from 0, rows from 1.
 fn geometry_sections(r: &mut Reader, specs: Vec<geometry::Section>, w: f64, h: f64, sheet: &mut Sheet) -> Result<(), OdgError> {
-    if specs.len() > diacraft_doc::MAX_SECTIONS_PER_SHEET.saturating_sub(4) {
-        return Err(OdgError::TooComplex { what: "subpaths in one shape", max: diacraft_doc::MAX_SECTIONS_PER_SHEET as u64 });
+    if specs.len() > rdrawcraft_doc::MAX_SECTIONS_PER_SHEET.saturating_sub(4) {
+        return Err(OdgError::TooComplex { what: "subpaths in one shape", max: rdrawcraft_doc::MAX_SECTIONS_PER_SHEET as u64 });
     }
     for (n, spec) in specs.into_iter().enumerate() {
-        if spec.rows.len() > diacraft_doc::MAX_ROWS_PER_SECTION {
-            return Err(OdgError::TooComplex { what: "rows in one subpath", max: diacraft_doc::MAX_ROWS_PER_SECTION as u64 });
+        if spec.rows.len() > rdrawcraft_doc::MAX_ROWS_PER_SECTION {
+            return Err(OdgError::TooComplex { what: "rows in one subpath", max: rdrawcraft_doc::MAX_ROWS_PER_SECTION as u64 });
         }
         let mut section = Section::new("Geometry", Some(u32::try_from(n).unwrap_or(u32::MAX)));
         if spec.no_fill {
@@ -1511,7 +1511,7 @@ fn read_shape<'t>(
         Kindof::Frame => Some(frame_shows(names, cx.package, el)),
         _ => None,
     };
-    // An object DiaCraft does not draw is a `Foreign` shape on its frame, counted by kind.
+    // An object RDrawCraft does not draw is a `Foreign` shape on its frame, counted by kind.
     let mut object: Option<&'static str> = match (kind, shows) {
         (Kindof::Object(word), _) => Some(word),
         (Kindof::Frame, Some(FrameShows::Object)) => Some("frame_object"),
@@ -1716,7 +1716,7 @@ fn read_shape<'t>(
     let mut positions = None;
     put_group_entry(r, pcx, (kind, bound), &mut shape, &mut sheet, &members)?;
     let (mut stale, mut stale_link, mut natives) = (Vec::new(), None, None);
-    // The outline DiaCraft's data carried: the cells' outline is then not the element's, and no value of the element's outline is held beside them.
+    // The outline RDrawCraft's data carried: the cells' outline is then not the element's, and no value of the element's outline is held beside them.
     let mut geometry_carried = false;
     if !copy && kind != Kindof::Group {
         let set = cx.set;
@@ -1725,7 +1725,7 @@ fn read_shape<'t>(
             positions = member_positions(r, sc, dia, &tier2, (id, ordinal), bounds, line)?;
             // A member's carried place is measured as the markup's is, before what tier 3 judges of it.
             keep_markup_places(sc.depth > 0, &sheet, &mut tier2.cells);
-            // Tier 3: an item whose native outputs changed since DiaCraft wrote it (LibreOffice edited the path, the text, the name or a line end) is left out, and what
+            // Tier 3: an item whose native outputs changed since RDrawCraft wrote it (LibreOffice edited the path, the text, the name or a line end) is left out, and what
             // the markup says stands.
             (stale, stale_link, natives) = judge_tier2(r, names, el, kind, (&shape, &sheet, &style.local.other_ends), &mut tier2)?;
             geometry_carried = carries_geometry(&tier2);
@@ -1744,7 +1744,7 @@ fn read_shape<'t>(
         }
     }
     if carries_tier2 {
-        // The elements are what another program edits, and DiaCraft's data may have been kept through an edit: where a carried row says another text, the element's stands.
+        // The elements are what another program edits, and RDrawCraft's data may have been kept through an edit: where a carried row says another text, the element's stands.
         alt.reconcile(r, &mut sheet)?;
     }
     let natives = with_name(kind, &shape, natives);
@@ -1766,7 +1766,7 @@ fn read_shape<'t>(
     };
     held::shape_data(r, names, cx.set, cx.shared, &mut shape, &sheet, facts)?;
     shape.sheet = Arc::new(sheet);
-    shape.children = diacraft_doc::SharedVec::from_vec(members.into_iter().map(|b| Arc::new(b.shape)).collect());
+    shape.children = rdrawcraft_doc::SharedVec::from_vec(members.into_iter().map(|b| Arc::new(b.shape)).collect());
     Ok(Some(Built { shape, z, bounds, tier2: carries_tier2, positions, stale, stale_link, natives }))
 }
 
@@ -1777,7 +1777,7 @@ fn shows_text(shows: Option<&FrameShows<'_>>) -> bool {
 
 /// Whether tier 2 carries a `Geometry` section, or takes one away: the cells' outline is then not the element's. A guide's takes away the section the
 /// placeholder outline of its element makes (the element was held as the guide's own, a VSDX file carried it, and the next `.odg` wrote it for the outline
-/// and gave the guide a rectangle, with DiaCraft's data of the shape judged stale against it).
+/// and gave the guide a rectangle, with RDrawCraft's data of the shape judged stale against it).
 fn carries_geometry(tier2: &crate::ext::payload::Tier2) -> bool {
     tier2.sections.iter().any(|s| s.name.as_str() == "Geometry")
         || tier2.gone.iter().any(|g| matches!(g, crate::ext::names::Gone::Section(key) if key.name.as_str() == "Geometry"))
@@ -1788,8 +1788,8 @@ fn keep_field_markup(
     r: &mut Reader,
     set: &StyleSet,
     sheet: &Sheet,
-    markup: Option<&diacraft_doc::Text>,
-    carried: Option<&mut diacraft_doc::Text>,
+    markup: Option<&rdrawcraft_doc::Text>,
+    carried: Option<&mut rdrawcraft_doc::Text>,
     paragraphs: &mut Vec<text::ParaOdf>,
 ) -> Result<(), OdgError> {
     let Some(carried) = carried else { return Ok(()) };
@@ -1857,19 +1857,19 @@ fn judge_tier2<'t>(
     let natives = super::outputs::natives(r, names, el, outline_kind(kind), (shape, sheet, other_ends), &needs)?;
     let verdict = tier3::judge(tier2, &natives, sheet);
     if verdict.unreadable > 0 {
-        r.warn_counted("diacraft_fingerprint_unreadable", verdict.unreadable as u64, || {
-            "a fingerprint of DiaCraft's data on a shape is not 16 lowercase hexadecimal digits; the data it was for is read as it is".to_owned()
+        r.warn_counted("rdrawcraft_fingerprint_unreadable", verdict.unreadable as u64, || {
+            "a fingerprint of RDrawCraft's data on a shape is not 16 lowercase hexadecimal digits; the data it was for is read as it is".to_owned()
         });
     }
     if !verdict.stale.is_empty() {
-        r.warn_counted("diacraft_stale", verdict.stale.len() as u64, || {
-            "DiaCraft's data on a shape is left out where what it was written for changed in another program (its path, text, name or a line end); the file's own markup is read".to_owned()
+        r.warn_counted("rdrawcraft_stale", verdict.stale.len() as u64, || {
+            "RDrawCraft's data on a shape is left out where what it was written for changed in another program (its path, text, name or a line end); the file's own markup is read".to_owned()
         });
     }
     Ok((verdict.stale, verdict.master_link, Some(natives)))
 }
 
-/// What DiaCraft's document file says of a group (the shape is one when `kind` says so) is put over the sheet the markup gave it: the entry
+/// What RDrawCraft's document file says of a group (the shape is one when `kind` says so) is put over the sheet the markup gave it: the entry
 /// the numbering pass found for it by the page and the group's name (the shape's `draw:name`) and its number among the groups of that name, or by its name alone
 /// when no other group of the page has it, its cells, sections and removals, charged by the sections the overlay walks, and the links to a master it holds go on the
 /// shape. (The group's `ID` was given by the numbering pass.)
@@ -1897,16 +1897,16 @@ fn put_group_entry(
             match item.fp {
                 Some(written) if written != now => {
                     r.report.carry.stale = r.report.carry.stale.saturating_add(1);
-                    r.warn_counted("diacraft_stale", 1, || {
-                        "DiaCraft's data on a shape is left out where what it was written for changed in another program (its path, text, name or a line end); the file's own markup is read".to_owned()
+                    r.warn_counted("rdrawcraft_stale", 1, || {
+                        "RDrawCraft's data on a shape is left out where what it was written for changed in another program (its path, text, name or a line end); the file's own markup is read".to_owned()
                     });
                 }
                 // The stamp of a group with no name that another such group of the page has too tells neither apart (another program may have put one in the other's
                 // place), so the data is no group's.
                 Some(written) if unnamed && pcx.ambiguous.contains(&written) => {
                     r.report.carry.left_out = r.report.carry.left_out.saturating_add(1);
-                    r.warn_counted("diacraft_group_item_ambiguous", 1, || {
-                        "DiaCraft's data of a group with no name is left out: another group of the page with no name has members of the same names, so which group it was written for cannot be told".to_owned()
+                    r.warn_counted("rdrawcraft_group_item_ambiguous", 1, || {
+                        "RDrawCraft's data of a group with no name is left out: another group of the page with no name has members of the same names, so which group it was written for cannot be told".to_owned()
                     });
                 }
                 _ => {
@@ -2001,14 +2001,14 @@ fn finish_member(r: &mut Reader, m: &mut Built, positions: &MemberPositions, bou
             }
             if crate::ext::member_positions::moved(was, now) {
                 r.take_model_bytes(super::cost::slot(size_of::<crate::ext::fingerprint::Key>()) + super::cost::held(axis.len()))?;
-                cell.formula = diacraft_doc::FormulaSlot::Absent;
+                cell.formula = rdrawcraft_doc::FormulaSlot::Absent;
                 cell.error = None;
                 m.stale.push(crate::ext::fingerprint::Key::Cell(axis.to_owned()));
                 dropped += 1;
             }
         }
         if dropped > 0 {
-            r.warn_counted("diacraft_stale", dropped, || {
+            r.warn_counted("rdrawcraft_stale", dropped, || {
                 "a group member's position changed in the drawing; its formula for that position was left out".to_owned()
             });
         }
@@ -2035,10 +2035,10 @@ fn finish_member(r: &mut Reader, m: &mut Built, positions: &MemberPositions, bou
 /// The cells of a member's place that the group round it measures from its own corner ([`translate`]).
 const PLACES: [&str; 6] = ["PinX", "PinY", "BeginX", "BeginY", "EndX", "EndY"];
 
-/// **A member's place is what the markup gives**: DiaCraft's data carries the formula of a member's pin (the frame its master gives it) with the value the model had, which is in
+/// **A member's place is what the markup gives**: RDrawCraft's data carries the formula of a member's pin (the frame its master gives it) with the value the model had, which is in
 /// the group's frame, and the group round the member measures what the markup gave on the page from its own corner ([`group_frame`]). So a carried cell of the place takes the value the markup
-/// gave it, and is measured with the rest: its formula and everything else it holds stay DiaCraft's. A shape of the page's top level (`member` false) keeps what is carried.
-fn keep_markup_places(member: bool, markup: &Sheet, carried: &mut diacraft_doc::Cells) {
+/// gave it, and is measured with the rest: its formula and everything else it holds stay RDrawCraft's. A shape of the page's top level (`member` false) keeps what is carried.
+fn keep_markup_places(member: bool, markup: &Sheet, carried: &mut rdrawcraft_doc::Cells) {
     if !member {
         return;
     }
@@ -2057,7 +2057,7 @@ fn translate(shape: &mut Shape, dx: f64, dy: f64) {
     for (names, d) in [(["PinX", "BeginX", "EndX"], dx), (["PinY", "BeginY", "EndY"], dy)] {
         for name in names {
             if let Some(cell) = sheet.cells.get_mut(name)
-                && let Some(v) = cell.value.as_ref().and_then(diacraft_doc::Value::number)
+                && let Some(v) = cell.value.as_ref().and_then(rdrawcraft_doc::Value::number)
             {
                 cell.value = Some(cells::number(v + d));
             }
@@ -2073,7 +2073,7 @@ fn outline_boxed(sheet: &Sheet, sections: &[geometry::Section], size: (f64, f64)
 }
 
 /// Whether a shape has the standard rows, and its rows past them: a custom shape whose style says its rows start at 0 with its first listed glue point
-/// (`diacraft:glue="own"`) has none, and glue id 4 + r is its row r. A copy is read without DiaCraft's data.
+/// (`diacraft:glue="own"`) has none, and glue id 4 + r is its row r. A copy is read without RDrawCraft's data.
 fn own_glue(cx: &Cx<'_>, (kind, copy, graphic): (Kindof, bool, Option<usize>), standard: bool, rows: Vec<Arc<Row>>) -> (bool, Vec<Arc<Row>>) {
     let own = kind == Kindof::Custom && !copy && graphic.and_then(|g| cx.set.get(g)).is_some_and(|s| !s.common && s.dia.glue_own);
     if own { (false, rows.into_iter().map(own_row).collect()) } else { (standard, rows) }
@@ -2225,7 +2225,7 @@ fn regular_polygon_geometry(
     }
 }
 
-/// A connector's geometry and route cells and the marker of a route DiaCraft may route again.
+/// A connector's geometry and route cells and the marker of a route RDrawCraft may route again.
 fn connector_geometry(
     r: &mut Reader,
     attrs: &mut super::names::Attrs<'_>,
@@ -2240,7 +2240,7 @@ fn connector_geometry(
     }
     match connectors::route(r, attrs, line, pcx.height, &mut pcx.budget)? {
         Some(section) => sheet.sections.push(Arc::new(section)),
-        // No path: the route DiaCraft's router makes is the engine's to make (it routes a connector marked below again); a straight segment
+        // No path: the route RDrawCraft's router makes is the engine's to make (it routes a connector marked below again); a straight segment
         // stands until then.
         None => line_geometry(r, sheet, w, u)?,
     }
@@ -2344,7 +2344,7 @@ fn custom_geometry<'t>(
 /// style sheet's, else the root's. The walk up the style sheets is at most [`Sheets::MOST_LINKS`] steps.
 fn pattern_on(cx: &Cx<'_>, links: Links, local: &Out, name: &str) -> bool {
     if let Some((_, cell)) = local.direct.iter().find(|(n, _)| *n == name) {
-        return cell.value.as_ref().and_then(diacraft_doc::Value::number).is_none_or(|v| v != 0.0);
+        return cell.value.as_ref().and_then(rdrawcraft_doc::Value::number).is_none_or(|v| v != 0.0);
     }
     let link = if name == "FillPattern" { links.fill } else { links.line };
     cx.sheets.number(link.unwrap_or(0), name).is_none_or(|v| v != 0.0)
@@ -2725,10 +2725,10 @@ fn keep_untaken<'t>(r: &mut Reader, names: &mut Names<'t>, text_box: &'t El, pas
 /// The rows the text needs: `Paragraph`, `Character` and `Field`, by `IX` from 0. A row the shape's style already holds at `IX` 0 (its
 /// local text cells) is merged, the text's own cells winning.
 fn rows_of_text(r: &mut Reader, sheet: &mut Sheet, t: &text::TextOut) -> Result<(), OdgError> {
-    let model = |e: diacraft_doc::DocError| OdgError::Model(e);
+    let model = |e: rdrawcraft_doc::DocError| OdgError::Model(e);
     for (section, rows) in [("Paragraph", &t.paragraphs), ("Character", &t.characters)] {
-        if rows.len() > diacraft_doc::MAX_ROWS_PER_SECTION {
-            return Err(OdgError::TooComplex { what: "text rows in one shape", max: diacraft_doc::MAX_ROWS_PER_SECTION as u64 });
+        if rows.len() > rdrawcraft_doc::MAX_ROWS_PER_SECTION {
+            return Err(OdgError::TooComplex { what: "text rows in one shape", max: rdrawcraft_doc::MAX_ROWS_PER_SECTION as u64 });
         }
         for (ix, cells) in rows.iter().enumerate() {
             // A row with no cells of its own is no row: its cells resolve as if it were absent.
@@ -2736,18 +2736,18 @@ fn rows_of_text(r: &mut Reader, sheet: &mut Sheet, t: &text::TextOut) -> Result<
                 continue;
             }
             let key = RowKey::Ix(u32::try_from(ix).unwrap_or(u32::MAX));
-            let row = sheet.row_mut(&diacraft_doc::SectionKey::new(section, None), &key).map_err(model)?;
+            let row = sheet.row_mut(&rdrawcraft_doc::SectionKey::new(section, None), &key).map_err(model)?;
             for (name, cell) in cells {
                 row.cells.insert(CellName::new(name), cell.clone());
             }
         }
     }
-    if t.fields.len() > diacraft_doc::MAX_ROWS_PER_SECTION {
-        return Err(OdgError::TooComplex { what: "fields in one shape", max: diacraft_doc::MAX_ROWS_PER_SECTION as u64 });
+    if t.fields.len() > rdrawcraft_doc::MAX_ROWS_PER_SECTION {
+        return Err(OdgError::TooComplex { what: "fields in one shape", max: rdrawcraft_doc::MAX_ROWS_PER_SECTION as u64 });
     }
     for (ix, cell) in t.fields.iter().enumerate() {
         let key = RowKey::Ix(u32::try_from(ix).unwrap_or(u32::MAX));
-        let row = sheet.row_mut(&diacraft_doc::SectionKey::new("Field", None), &key).map_err(model)?;
+        let row = sheet.row_mut(&rdrawcraft_doc::SectionKey::new("Field", None), &key).map_err(model)?;
         row.cells.insert(CellName::new("Value"), cell.clone());
     }
     let _ = r;
@@ -2773,7 +2773,7 @@ fn view_from<'a>(r: &mut Reader, cx: &mut Cx<'a>, styles: &[Option<usize>]) -> R
     Ok(View { set: cx.set, layers })
 }
 
-/// The links and local cells of a shape whose `draw:style-name` is `graphic` and `draw:text-style-name` is `paragraph`, with its DiaCraft
+/// The links and local cells of a shape whose `draw:style-name` is `graphic` and `draw:text-style-name` is `paragraph`, with its RDrawCraft
 /// data when `tier2` (a copy has none), worked out once for each such pair.
 fn shape_style(r: &mut Reader, cx: &mut Cx<'_>, graphic: Option<usize>, paragraph: Option<usize>, tier2: bool) -> Result<Rc<ShapeStyle>, OdgError> {
     if let Some(done) = cx.styles.get(&(graphic, paragraph, tier2)) {
@@ -2787,7 +2787,7 @@ fn shape_style(r: &mut Reader, cx: &mut Cx<'_>, graphic: Option<usize>, paragrap
     let link_p = paragraph.and_then(|p| cx.res.link(r, set, p));
     let (mut line, mut fill) = (link_g, link_g);
     let mut text_link = link_p.or(link_g);
-    // The three links DiaCraft wrote, when each names a common style.
+    // The three links RDrawCraft wrote, when each names a common style.
     // The names were looked up once, when the style was read (`StyleSet::resolve`); none is hashed again for each pair.
     if let Some(linked) = graphic.and_then(|g| set.get(g)).filter(|s| tier2 && !s.common).and_then(|s| s.dia.linked) {
         match linked {
@@ -2795,7 +2795,7 @@ fn shape_style(r: &mut Reader, cx: &mut Cx<'_>, graphic: Option<usize>, paragrap
                 (line, fill, text_link) = (Some(l), Some(f), Some(t));
             }
             None => {
-                r.warn("diacraft_links_unknown", || "a shape's DiaCraft links name a style the drawing does not have; its parent is used".to_owned())
+                r.warn("rdrawcraft_links_unknown", || "a shape's RDrawCraft links name a style the drawing does not have; its parent is used".to_owned())
             }
         }
     }
@@ -2823,7 +2823,7 @@ fn shape_style(r: &mut Reader, cx: &mut Cx<'_>, graphic: Option<usize>, paragrap
         };
         let fill_against = against_fill.as_ref().unwrap_or(&against_line);
         let (fill_cells, line_cells): (Vec<_>, Vec<_>) =
-            full.direct.into_iter().partition(|(name, _)| diacraft_doc::cell_info(None, name).class.family() == Some(diacraft_doc::Family::Fill));
+            full.direct.into_iter().partition(|(name, _)| rdrawcraft_doc::cell_info(None, name).class.family() == Some(rdrawcraft_doc::Family::Fill));
         let mut kept = sheets::differing(r, Out { direct: line_cells, ..Out::default() }, &against_line);
         let fill_kept =
             sheets::differing(r, Out { direct: fill_cells, stops: full.stops, stops_through: full.stops_through, ..Out::default() }, fill_against);

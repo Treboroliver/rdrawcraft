@@ -8,7 +8,7 @@
 
 use std::time::Instant;
 
-use diacraft_odg::{Limits, ReadReport, read, read_partial};
+use rdrawcraft_odg::{Limits, ReadReport, read, read_partial};
 
 use crate::build::{DRAWING, write};
 use crate::drawing::{Drawing, NS, as_text};
@@ -105,7 +105,7 @@ impl Crafted {
     }
 }
 
-fn report_of(bytes: &[u8]) -> (diacraft_doc::Document, ReadReport) {
+fn report_of(bytes: &[u8]) -> (rdrawcraft_doc::Document, ReadReport) {
     read(bytes, &Limits::default()).unwrap_or_else(|e| panic!("did not read: {} ({e})", e.class()))
 }
 
@@ -164,7 +164,7 @@ fn a_settings_tree_of_a_million_items_is_charged_by_its_items() {
         let (doc, report) = report_of(&bytes);
         let held = doc.ext.get().and_then(|d| d.odf.settings.clone()).expect("held");
         let settings =
-            held.children.iter().find_map(|c| if let diacraft_doc::RawNode::Element(e) = c { Some(e) } else { None }).expect("office:settings");
+            held.children.iter().find_map(|c| if let rdrawcraft_doc::RawNode::Element(e) = c { Some(e) } else { None }).expect("office:settings");
         (settings.children.len(), report.work.items, report.work.elements)
     };
     let (n0, i0, e0) = measure(0);

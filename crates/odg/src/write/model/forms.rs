@@ -7,19 +7,19 @@
 //! attribute rides in `diacraft:older-enable-numbering`), and this module gives it to the styles written whole, on their `style:paragraph-properties` and `style:text-properties`:
 //!
 //! * an attribute of the standard's own namespaces other than `fo` and `style` that the schemas of 1.2 and 1.4 have no place for ([`crate::ext::odf14::refused_on_properties`]) **moves into the
-//!   attribute of DiaCraft's own that carries it**, where it has one (`text:enable-numbering`), in the place it stood, and is **left out and counted** where it has none;
+//!   attribute of RDrawCraft's own that carries it**, where it has one (`text:enable-numbering`), in the place it stood, and is **left out and counted** where it has none;
 //! * a weight, a slant or a variant that 1.4 lists no value for ([`crate::ext::odf14::form_14`]) is written as the value it lists nearest, and **the value it had rides in an attribute of
-//!   DiaCraft's own at the end of the same element** (`diacraft:older-font-weight`, [`crate::ext::odf14::listed`]).
+//!   RDrawCraft's own at the end of the same element** (`diacraft:older-font-weight`, [`crate::ext::odf14::listed`]).
 //!
-//! The reader puts each back where it stood (`read::odfdoc`), so a model read from the file written is the one read from the file visited. The attribute of DiaCraft's own is declared on the
-//! properties element when nothing in force binds its prefix to DiaCraft's namespace.
+//! The reader puts each back where it stood (`read::odfdoc`), so a model read from the file written is the one read from the file visited. The attribute of RDrawCraft's own is declared on the
+//! properties element when nothing in force binds its prefix to RDrawCraft's namespace.
 //!
 //! **Cost.** One step for each child of the style and one for each attribute of each properties element, charged before the walk (the style was bounded and charged when it was copied,
 //! [`super::document`]'s `tree`); nothing is copied but the values of the attributes that change.
 
 use std::collections::HashSet;
 
-use diacraft_container::xml::{El, Node};
+use rdrawcraft_container::xml::{El, Node};
 
 use crate::ext::names::PREFIX;
 use crate::ext::odf14;
@@ -95,8 +95,8 @@ pub(super) fn in_1_4_form(style: &mut El, outer: &Bindings, work: &mut WriteWork
     Ok(left)
 }
 
-/// Whether `name` is an attribute of DiaCraft's own under the prefix [`PREFIX`].
-fn is_diacraft(name: &str) -> bool {
+/// Whether `name` is an attribute of RDrawCraft's own under the prefix [`PREFIX`].
+fn is_rdrawcraft(name: &str) -> bool {
     name.split_once(':').is_some_and(|(prefix, _)| prefix == PREFIX)
 }
 
@@ -108,10 +108,10 @@ fn properties_in_1_4_form(props: &mut El, holder: &str, style_own: &Bindings, ou
     if !props.attrs.iter().any(|(k, v)| change_of(k, v, holder, &scope).is_some()) {
         return 0;
     }
-    // The carriers are written with the prefix of DiaCraft's namespace: bound so where the element is, or declared on it, which is no change to any attribute of the element when none uses
+    // The carriers are written with the prefix of RDrawCraft's namespace: bound so where the element is, or declared on it, which is no change to any attribute of the element when none uses
     // the prefix for another namespace.
-    let bound_here = scope.uri(PREFIX) == Some(diacraft_doc::DIACRAFT_URN);
-    let can_carry = bound_here || scope.uri(PREFIX).is_none() || !props.attrs.iter().any(|(k, _)| is_diacraft(k));
+    let bound_here = scope.uri(PREFIX) == Some(rdrawcraft_doc::RDRAWCRAFT_URN);
+    let can_carry = bound_here || scope.uri(PREFIX).is_none() || !props.attrs.iter().any(|(k, _)| is_rdrawcraft(k));
     let carrier_name = |carrier: &str| format!("{PREFIX}:{carrier}");
     // The names the element holds, and then the carriers written: a set, so that each carrier is looked up in one step however many attributes the element holds.
     let mut taken: HashSet<String> = props.attrs.iter().map(|(k, _)| k.clone()).collect();
@@ -150,7 +150,7 @@ fn properties_in_1_4_form(props: &mut El, holder: &str, style_own: &Bindings, ou
     if carried && !bound_here {
         let declaration = format!("xmlns:{PREFIX}");
         out.retain(|(n, _)| *n != declaration);
-        out.insert(0, (declaration, diacraft_doc::DIACRAFT_URN.to_owned()));
+        out.insert(0, (declaration, rdrawcraft_doc::RDRAWCRAFT_URN.to_owned()));
     }
     props.attrs = out;
     if carried {
@@ -165,7 +165,7 @@ mod tests {
 
     use super::*;
 
-    const DIA: &str = diacraft_doc::DIACRAFT_URN;
+    const DIA: &str = rdrawcraft_doc::RDRAWCRAFT_URN;
 
     fn bindings(pairs: &[(&str, &str)]) -> Bindings {
         pairs.iter().map(|(p, u)| ((*p).to_owned(), (*u).to_owned())).collect()
@@ -217,15 +217,15 @@ mod tests {
             ]
         );
         assert!(work.forms_1_4);
-        // Where the prefix is DiaCraft's already, no declaration is made; where it is another namespace's and an attribute of the element needs it so, no carrier is written and the attribute is counted.
+        // Where the prefix is RDrawCraft's already, no declaration is made; where it is another namespace's and an attribute of the element needs it so, no carrier is written and the attribute is counted.
         let mut s = style("style:paragraph-properties", &[("text:enable-numbering", "true")]);
         let mut bound = standard();
-        bound.insert("diacraft".to_owned(), DIA.to_owned());
+        bound.insert("rdrawcraft".to_owned(), DIA.to_owned());
         assert_eq!(in_1_4_form(&mut s, &bound, &mut WriteWork::default()).unwrap(), 0);
         assert_eq!(attrs_of(&s), [pair("diacraft:older-enable-numbering", "true")]);
         let mut s = style("style:paragraph-properties", &[("text:enable-numbering", "true"), ("diacraft:other", "1")]);
         let mut other = standard();
-        other.insert("diacraft".to_owned(), "urn:example:other".to_owned());
+        other.insert("rdrawcraft".to_owned(), "urn:example:other".to_owned());
         let mut work = WriteWork::default();
         assert_eq!(in_1_4_form(&mut s, &other, &mut work).unwrap(), 1, "the carrier cannot be written: the prefix means another namespace");
         assert_eq!(attrs_of(&s), [pair("diacraft:other", "1")]);
@@ -302,7 +302,7 @@ mod tests {
     fn a_carrier_is_never_written_twice() {
         let mut s = style("style:text-properties", &[("fo:font-weight", "250"), ("diacraft:older-font-weight", "x")]);
         let mut bound = standard();
-        bound.insert("diacraft".to_owned(), DIA.to_owned());
+        bound.insert("rdrawcraft".to_owned(), DIA.to_owned());
         assert_eq!(in_1_4_form(&mut s, &bound, &mut WriteWork::default()).unwrap(), 1);
         assert_eq!(attrs_of(&s), [pair("fo:font-weight", "200"), pair("diacraft:older-font-weight", "x")]);
         let mut s = style("style:paragraph-properties", &[("text:enable-numbering", "false"), ("diacraft:older-enable-numbering", "true")]);

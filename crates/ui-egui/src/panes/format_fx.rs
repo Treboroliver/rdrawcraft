@@ -8,15 +8,15 @@
 //! **Effects** has the Shadow group: Presets, Color, Transparency, Size, Blur, Angle and Distance. Reflection, Glow, Soft Edges, Bevel and 3-D Rotation stay quiet.
 //!
 //! Every control sends one command (`format.shape`, `format.gradient`, `format.shadow`), and the page shows the change at once. **A slider shows its value on the page as
-//! it is dragged and is one undo step** (`DiacraftApp::live_send`). The fields of a number take it as typed on Enter, as the weight does (`fields.rs`).
+//! it is dragged and is one undo step** (`RdrawcraftApp::live_send`). The fields of a number take it as typed on Enter, as the weight does (`fields.rs`).
 //! **What the controls send is what the commands take**: the pattern swatches are drawn here (our own artwork: lines, grids and dots, never a Microsoft bitmap) and the
 //! words of the lists are ours where says the lists are not described.
 
-use diacraft_engine::formatting::{GradientKind, GradientLook, GradientTarget, SHADOW_PRESETS};
+use rdrawcraft_engine::formatting::{GradientKind, GradientLook, GradientTarget, SHADOW_PRESETS};
 use egui::{Align2, CornerRadius, Mesh, Painter, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 use serde_json::{Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::format::Mix;
 use crate::format_fx::PaintKind;
 use crate::measure::number_text;
@@ -107,7 +107,7 @@ fn percent_text(hundredths: i64) -> String {
     format!("{}%", number_text(hundredths as f64 / 100.0))
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// What is under the **Fill** radios for the kind the shapes have.
     pub(super) fn fill_details(&mut self, ui: &mut Ui, t: &Tokens, enabled: bool) {
         match self.fill_kind_mix() {
@@ -289,7 +289,7 @@ impl DiacraftApp {
             paint_button_bg(ui, rect, &resp, enabled, false, t, 3);
             let swatch = rect.shrink2(vec2(4.0, 4.0));
             match &current {
-                Mix::One(Some(diacraft_engine::formatting::Rgb(r, g, b))) => {
+                Mix::One(Some(rdrawcraft_engine::formatting::Rgb(r, g, b))) => {
                     ui.painter().rect_filled(swatch, CornerRadius::same(2), theme::document_colour(*r, *g, *b));
                     ui.painter().rect_stroke(swatch, CornerRadius::same(2), Stroke::new(1.0, t.input_border), StrokeKind::Inside);
                 }
@@ -415,7 +415,7 @@ impl DiacraftApp {
         self.gradient_bar(ui, t, target, &held, enabled);
         let selected = self.selected_stop(held.stops.len());
         // Add and remove.
-        let (add_on, remove_on) = (enabled && held.stops.len() < diacraft_engine::formatting::MAX_GRADIENT_STOPS, enabled && held.stops.len() > 2);
+        let (add_on, remove_on) = (enabled && held.stops.len() < rdrawcraft_engine::formatting::MAX_GRADIENT_STOPS, enabled && held.stops.len() > 2);
         ui.horizontal(|ui| {
             ui.add_space(LABEL_W + ui.spacing().item_spacing.x);
             for (label, tag, on, params) in [
@@ -517,11 +517,11 @@ impl DiacraftApp {
         };
         let fore = match self.fill_mix() {
             Mix::One(Some(rgb)) => rgb,
-            _ => diacraft_engine::formatting::Rgb(0, 0, 0),
+            _ => rdrawcraft_engine::formatting::Rgb(0, 0, 0),
         };
         let back = match self.background_mix() {
             Mix::One(Some(rgb)) => rgb,
-            _ => diacraft_engine::formatting::Rgb(255, 255, 255),
+            _ => rdrawcraft_engine::formatting::Rgb(255, 255, 255),
         };
         let columns = 6;
         let cell = 30.0;
@@ -583,7 +583,7 @@ impl DiacraftApp {
         };
         self.colour_swatch(ui, t, "Color", "pane.format.shadow.colour", enabled, ("FillColorGallery", "format.shadow", "shadow_color", None));
         let shapes = self.format_target();
-        let field = |app: &mut DiacraftApp, ui: &mut Ui, label: &str, name: &str, shown: Option<String>| {
+        let field = |app: &mut RdrawcraftApp, ui: &mut Ui, label: &str, name: &str, shown: Option<String>| {
             let target = shapes.as_ref().map(|(page, ids)| Target { page: *page, ids });
             app.pane_field(ui, t, Field { label, name, shown, enabled, why_not: Some("The shapes have no shadow: pick a preset"), target });
         };
@@ -598,11 +598,11 @@ impl DiacraftApp {
 }
 
 /// The name of the preset a shadow is, or `Custom`: the starting shadow in a direction (`shape.shadow`'s presets), whatever the person has not changed since.
-fn preset_name(s: &diacraft_engine::formatting::ShadowLook) -> &'static str {
-    let black = s.colour == diacraft_engine::formatting::Rgb(0, 0, 0);
+fn preset_name(s: &rdrawcraft_engine::formatting::ShadowLook) -> &'static str {
+    let black = s.colour == rdrawcraft_engine::formatting::Rgb(0, 0, 0);
     let plain = black && (s.transparency - 60.0).abs() < 0.01 && (s.size - 100.0).abs() < 0.01 && s.kind == 1;
     for (word, name) in SHADOW_PRESETS.iter().zip(PRESET_NAMES).skip(1) {
-        let Some(preset) = diacraft_engine::formatting::shadow_preset(word) else { continue };
+        let Some(preset) = rdrawcraft_engine::formatting::shadow_preset(word) else { continue };
         let (angle, distance, blur) = (preset.angle.unwrap_or(0.0), preset.distance.unwrap_or(0.0), preset.blur.unwrap_or(0.0));
         let same_angle = distance == 0.0 && s.distance < 0.01 || (s.angle - angle).abs() < 0.01 && (s.distance - distance).abs() < 0.01;
         if plain && same_angle && (s.blur - blur).abs() < 0.01 {
@@ -642,8 +642,8 @@ pub(crate) fn paint_pattern(
     painter: &Painter,
     rect: Rect,
     number: u8,
-    fore: diacraft_engine::formatting::Rgb,
-    back: diacraft_engine::formatting::Rgb,
+    fore: rdrawcraft_engine::formatting::Rgb,
+    back: rdrawcraft_engine::formatting::Rgb,
     t: &Tokens,
     enabled: bool,
 ) {

@@ -9,11 +9,11 @@
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Page, Shape};
-use diacraft_opc::TargetMode;
-use diacraft_opc::name::{fold, is_rels_part, rels_source};
-use diacraft_testkit::package::{MasterSpec, OD, PageSpec, Pkg, VIS, VsdxBuilder, cell, shape};
-use diacraft_vsdx::{OriginalBytes, WriteOptions, Written, write_with};
+use rdrawcraft_doc::{Document, Page, Shape};
+use rdrawcraft_opc::TargetMode;
+use rdrawcraft_opc::name::{fold, is_rels_part, rels_source};
+use rdrawcraft_testkit::package::{MasterSpec, OD, PageSpec, Pkg, VIS, VsdxBuilder, cell, shape};
+use rdrawcraft_vsdx::{OriginalBytes, WriteOptions, Written, write_with};
 
 use crate::model_writer::{CT_OLE, NOW, new_picture_shape, package, picture};
 use crate::read_ok;
@@ -331,13 +331,13 @@ fn a_copy_of_a_page_whose_n_objects_name_n_rows_looks_at_rows_in_proportion_to_n
     let bytes = objects_page(n);
     let (mut doc, _) = read_ok(&bytes);
     let copy = duplicate(&mut doc, 1);
-    diacraft_vsdx::work::reset();
+    rdrawcraft_vsdx::work::reset();
     let spliced = save(&doc, &bytes, None, Path::Splice);
-    let looked = diacraft_vsdx::work::rels_visited();
+    let looked = rdrawcraft_vsdx::work::rels_visited();
     eprintln!("[splice] a copy of {n} objects naming {n} rows: {looked} rows looked at");
-    diacraft_vsdx::work::reset();
+    rdrawcraft_vsdx::work::reset();
     let modelled = save(&doc, &bytes, None, Path::Model);
-    let walked = diacraft_vsdx::work::model_rows_walked();
+    let walked = rdrawcraft_vsdx::work::model_rows_walked();
     eprintln!("[model] a copy of {n} objects naming {n} rows: {walked} rows walked");
     assert!(looked <= 8 * u64::from(n), "splice: {looked} rows looked at for {n} shapes");
     assert!(walked <= 12 * u64::from(n), "model: {walked} rows walked for {n} shapes");
@@ -379,15 +379,15 @@ fn gone_doc(bytes: &[u8], k: u32, m: u32, named: bool) -> (Document, u32) {
     {
         let page = Arc::make_mut(doc.pages.get_mut(at).unwrap());
         for j in 1..=m {
-            let media = Arc::new(diacraft_doc::Media {
+            let media = Arc::new(rdrawcraft_doc::Media {
                 part: Arc::from(format!("/visio/media/other{j}.emf").as_str()),
                 content_type: Arc::from("image/x-emf"),
                 bytes: Arc::from(&[1u8, 0, 0, 0, 7, (j % 251) as u8, (j / 251) as u8][..]),
             });
-            let attrs = diacraft_doc::RawAttrs::from_pairs([("ForeignType", "Object")]);
+            let attrs = rdrawcraft_doc::RawAttrs::from_pairs([("ForeignType", "Object")]);
             let rel_id = named.then(|| Arc::from("rId1"));
-            let foreign = diacraft_doc::ForeignData { attrs, rel_id, picture: Some(media), ..diacraft_doc::ForeignData::default() };
-            page.shapes.push(Arc::new(Shape { id: j, kind: diacraft_doc::ShapeType::Foreign, foreign: Some(Arc::new(foreign)), ..Shape::default() }));
+            let foreign = rdrawcraft_doc::ForeignData { attrs, rel_id, picture: Some(media), ..rdrawcraft_doc::ForeignData::default() };
+            page.shapes.push(Arc::new(Shape { id: j, kind: rdrawcraft_doc::ShapeType::Foreign, foreign: Some(Arc::new(foreign)), ..Shape::default() }));
         }
     }
     for p in 1..=k {
@@ -401,9 +401,9 @@ fn shapes_whose_page_is_gone_are_matched_to_the_rows_of_gone_pages_in_work_that_
     let (k, r, m) = (200u32, 50u32, 300u32);
     let bytes = gone_pages(k, r);
     let (doc, id) = gone_doc(&bytes, k, m, true);
-    diacraft_vsdx::work::reset();
+    rdrawcraft_vsdx::work::reset();
     let written = save(&doc, &bytes, None, Path::Model);
-    let walked = diacraft_vsdx::work::model_rows_walked();
+    let walked = rdrawcraft_vsdx::work::model_rows_walked();
     let bound = 80 * u64::from(m) + 4 * u64::from(k) * u64::from(r);
     eprintln!("[model] {m} shapes, {k} gone rows of one id, {r} rows of each target: {walked} rows walked (bound {bound})");
     assert!(walked <= bound, "{walked} rows walked, against {bound}");

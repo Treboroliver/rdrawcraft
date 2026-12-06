@@ -3,14 +3,14 @@
 //! **A shell is a copy of an object with nothing in it but what an `.odg` cannot say**: the attributes and elements the VSDX reader kept (`raw`, `passthrough`), the text of `Data1` to `Data3`, a deleted
 //! flag, the kind of the shape when the markup gives another, the `vsdx` and `native` sides of the object's extension slots (the `odf` side is the `.odg`'s own and is written as the file says it), and the
 //! same of the shape's sheet and text. No cell with a value, a formula or a unit is in it: the cells are written natively, or carried as tier 2 does (`payload`). A shell is encoded by the codec of the
-//! model (`diacraft_sheetxml::model`, the fragment of one shape) and read back by it, so that whatever the codec can say, the carrier can carry; **foreign data beyond the picture is a shell of its own**
+//! model (`rdrawcraft_sheetxml::model`, the fragment of one shape) and read back by it, so that whatever the codec can say, the carrier can carry; **foreign data beyond the picture is a shell of its own**
 //! ([`foreign_shell`]), judged by the picture it sits beside.
 //!
 //! A shell is put back **over what the reader rebuilt from the markup** ([`apply`]): the fields it holds replace the rebuilt ones, and the slots take its `vsdx` and `native` sides.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Ext, ForeignData, Kept, Shape, ShapeType, Sheet, Text};
+use rdrawcraft_doc::{Ext, ForeignData, Kept, Shape, ShapeType, Sheet, Text};
 
 /// What of a slot rides: its `vsdx` and `native` sides, and nothing of its `odf` side (the `.odg`'s own).
 pub(crate) fn carried<T: Default + Clone + PartialEq>(slot: &Ext<T>) -> Ext<T> {
@@ -137,7 +137,7 @@ pub(crate) fn apply_foreign(shape: &mut Shape, shell: &ForeignData) {
         .map(str::to_owned)
         .filter(|_| shell.attrs.get("ForeignType").is_some_and(|t| matches!(t, "Bitmap" | "EnhMetaFile" | "MetaFile")));
     target.attrs = match by_bytes {
-        Some(kind) if shell.attrs.get("ForeignType").is_some() => diacraft_doc::RawAttrs::from_pairs(
+        Some(kind) if shell.attrs.get("ForeignType").is_some() => rdrawcraft_doc::RawAttrs::from_pairs(
             shell.attrs.iter().map(|(k, v)| (k.to_owned(), if k == "ForeignType" { kind.clone() } else { v.to_owned() })),
         ),
         _ => shell.attrs.clone(),
@@ -152,15 +152,15 @@ pub(crate) fn apply_foreign(shape: &mut Shape, shell: &ForeignData) {
 // ------------------------------------------------------------------------------------------------------------------ pages, styles, the document
 
 /// The shell of a page: the attributes and elements of its part and of its row of the pages index that no ODF markup says (`raw`, `passthrough`, the relationship and the part it was read from), its slot, and the
-/// same of its sheet. **A page's name, its size, its background and its shapes are what the file's markup and DiaCraft's document file say**; a page that has a background, which an `.odg` writes no page
+/// same of its sheet. **A page's name, its size, its background and its shapes are what the file's markup and RDrawCraft's document file say**; a page that has a background, which an `.odg` writes no page
 /// for, is refused by the writer, as it was. `None` when the page holds nothing that rides.
-pub(crate) fn page_shell(page: &diacraft_doc::Page) -> Option<diacraft_doc::Page> {
+pub(crate) fn page_shell(page: &rdrawcraft_doc::Page) -> Option<rdrawcraft_doc::Page> {
     let sheet = sheet_shell(&page.sheet);
     if page.raw.is_empty() && page.passthrough.is_empty() && page.rel_id.is_none() && page.part_name.is_none() && !rides(&page.ext) && sheet.is_none()
     {
         return None;
     }
-    let mut shell = diacraft_doc::Page::new(page.id, "");
+    let mut shell = rdrawcraft_doc::Page::new(page.id, "");
     shell.name_u = None;
     shell.raw = page.raw.clone();
     shell.passthrough = page.passthrough.clone();
@@ -172,7 +172,7 @@ pub(crate) fn page_shell(page: &diacraft_doc::Page) -> Option<diacraft_doc::Page
 }
 
 /// Puts a page's shell over the page the reader made.
-pub(crate) fn page_put(page: &mut diacraft_doc::Page, shell: &diacraft_doc::Page) {
+pub(crate) fn page_put(page: &mut rdrawcraft_doc::Page, shell: &rdrawcraft_doc::Page) {
     page.raw = shell.raw.clone();
     page.passthrough = shell.passthrough.clone();
     page.rel_id.clone_from(&shell.rel_id);
@@ -185,24 +185,24 @@ pub(crate) fn page_put(page: &mut diacraft_doc::Page, shell: &diacraft_doc::Page
 }
 
 /// The shell of a style sheet: its attributes and elements, its slot, and the same of its sheet. `None` when it holds nothing that rides.
-pub(crate) fn style_shell(style: &diacraft_doc::Style) -> Option<diacraft_doc::Style> {
+pub(crate) fn style_shell(style: &rdrawcraft_doc::Style) -> Option<rdrawcraft_doc::Style> {
     let sheet = sheet_shell(&style.sheet);
     if style.raw.is_empty() && style.passthrough.is_empty() && !rides(&style.ext) && sheet.is_none() {
         return None;
     }
-    Some(diacraft_doc::Style {
+    Some(rdrawcraft_doc::Style {
         id: style.id,
         name: style.name.clone(),
         raw: style.raw.clone(),
         passthrough: style.passthrough.clone(),
         ext: carried(&style.ext),
         sheet: Arc::new(sheet.unwrap_or_default()),
-        ..diacraft_doc::Style::default()
+        ..rdrawcraft_doc::Style::default()
     })
 }
 
 /// Puts a style's shell over the style the reader made.
-pub(crate) fn style_put(style: &mut diacraft_doc::Style, shell: &diacraft_doc::Style) {
+pub(crate) fn style_put(style: &mut rdrawcraft_doc::Style, shell: &rdrawcraft_doc::Style) {
     style.raw = shell.raw.clone();
     style.passthrough = shell.passthrough.clone();
     put(&mut style.ext, &shell.ext);
@@ -214,12 +214,12 @@ pub(crate) fn style_put(style: &mut diacraft_doc::Style, shell: &diacraft_doc::S
 
 /// The properties `meta.xml` has a field for, in one order: the subject, the creator, the last modifier, the keywords, the description, the times of creation, last save and last print, and the language.
 /// A field of `meta.xml` that holds no text is no field to the reader (it keeps the element as markup), so the writer writes none for an empty text and the reader gives `None` for it.
-pub(crate) fn typed_texts(p: &diacraft_doc::DocProps) -> [&Option<Arc<str>>; 9] {
+pub(crate) fn typed_texts(p: &rdrawcraft_doc::DocProps) -> [&Option<Arc<str>>; 9] {
     [&p.subject, &p.creator, &p.last_modified_by, &p.keywords, &p.description, &p.created, &p.modified, &p.last_printed, &p.language]
 }
 
 /// [`typed_texts`], to write to.
-pub(crate) fn typed_texts_mut(p: &mut diacraft_doc::DocProps) -> [&mut Option<Arc<str>>; 9] {
+pub(crate) fn typed_texts_mut(p: &mut rdrawcraft_doc::DocProps) -> [&mut Option<Arc<str>>; 9] {
     [
         &mut p.subject,
         &mut p.creator,
@@ -234,24 +234,24 @@ pub(crate) fn typed_texts_mut(p: &mut diacraft_doc::DocProps) -> [&mut Option<Ar
 }
 
 /// The shell of the document: its slot and elements, the faces that hold something (found again by their names), the properties an `.odg` has no field for, the package's relationships and rows and the
-/// rest of its properties parts (`windows.xml` is DiaCraft's document file's own), and its sheet's own data. `None` when it holds nothing that rides. **The parts and the custom properties are no part of it**: they
+/// rest of its properties parts (`windows.xml` is RDrawCraft's document file's own), and its sheet's own data. `None` when it holds nothing that rides. **The parts and the custom properties are no part of it**: they
 /// are an item of their own, with no stamp.
-pub(crate) fn document_shell(doc: &diacraft_doc::Document) -> Option<diacraft_doc::Document> {
+pub(crate) fn document_shell(doc: &rdrawcraft_doc::Document) -> Option<rdrawcraft_doc::Document> {
     // The faces a VSDX file declares (they hold attributes of their own: its face numbers among them), in their order: an `.odg` holds the faces its runs name, so a face the file lacks is put back in its
     // place ([`faces_put`]). A face that
     // is a name and nothing more is the engine's, made when a run is given a font, and the save declares it where it is used.
-    let fonts: Vec<diacraft_doc::FaceName> = doc
+    let fonts: Vec<rdrawcraft_doc::FaceName> = doc
         .fonts
         .iter()
         .filter(|f| !f.raw.is_empty() || rides(&f.ext))
-        .map(|f| diacraft_doc::FaceName { name_u: Arc::clone(&f.name_u), raw: f.raw.clone(), ext: carried(&f.ext) })
+        .map(|f| rdrawcraft_doc::FaceName { name_u: Arc::clone(&f.name_u), raw: f.raw.clone(), ext: carried(&f.ext) })
         .collect();
-    let mut props = diacraft_doc::DocProps {
+    let mut props = rdrawcraft_doc::DocProps {
         category: doc.props.category.clone(),
         company: doc.props.company.clone(),
         manager: doc.props.manager.clone(),
         hyperlink_base: doc.props.hyperlink_base.clone(),
-        ..diacraft_doc::DocProps::default()
+        ..rdrawcraft_doc::DocProps::default()
     };
     // A field `meta.xml` has that the drawing holds as an empty text (a VSDX file's empty element) is one the reader of `meta.xml` takes for no field: it rides here, as empty.
     for (shell, mine) in typed_texts_mut(&mut props).into_iter().zip(typed_texts(&doc.props)) {
@@ -259,18 +259,18 @@ pub(crate) fn document_shell(doc: &diacraft_doc::Document) -> Option<diacraft_do
             shell.clone_from(mine);
         }
     }
-    let has_props = props != diacraft_doc::DocProps::default();
+    let has_props = props != rdrawcraft_doc::DocProps::default();
     let held = doc.vsdx.as_ref().filter(|v| !v.rels.is_empty() || !v.content_types.is_empty() || !v.props_rest.is_empty()).map(|v| {
-        // The windows part is DiaCraft's document file's own (the window settings).
-        Arc::new(diacraft_doc::VsdxHeld { windows: None, ..(**v).clone() })
+        // The windows part is RDrawCraft's document file's own (the window settings).
+        Arc::new(rdrawcraft_doc::VsdxHeld { windows: None, ..(**v).clone() })
     });
     let sheet = sheet_shell(&doc.sheet);
-    // The Snap & Glue words of `DocumentSettings` are DiaCraft's document file's own (`words`).
+    // The Snap & Glue words of `DocumentSettings` are RDrawCraft's document file's own (`words`).
     let passthrough = doc.passthrough_but_snap_words();
     if !rides(&doc.ext) && passthrough.is_empty() && fonts.is_empty() && !has_props && held.is_none() && sheet.is_none() {
         return None;
     }
-    let mut shell = diacraft_doc::Document::empty();
+    let mut shell = rdrawcraft_doc::Document::empty();
     shell.ext = carried(&doc.ext);
     shell.passthrough = passthrough;
     shell.fonts = Arc::new(fonts);
@@ -285,14 +285,14 @@ pub(crate) fn document_shell(doc: &diacraft_doc::Document) -> Option<diacraft_do
 /// carried face, in the carried order, takes the first face of the file of its name that no earlier one took, with the carried attributes and slot over it; **two carried faces of one name are two faces**
 /// (one name was the one key, so the second took the first's place, and a face and its number were lost); a carried face the file has no declaration for (no run names it) is the table's own, in its
 /// place. The faces of the file that no carried face takes (another program declared them) follow, in the file's order. The work is a pass over each list and a map of the file's names.
-fn faces_put(file: &[diacraft_doc::FaceName], carried: &[diacraft_doc::FaceName]) -> Vec<diacraft_doc::FaceName> {
+fn faces_put(file: &[rdrawcraft_doc::FaceName], carried: &[rdrawcraft_doc::FaceName]) -> Vec<rdrawcraft_doc::FaceName> {
     use std::collections::{HashMap, VecDeque};
     let mut by_name: HashMap<&str, VecDeque<usize>> = HashMap::with_capacity(file.len());
     for (at, face) in file.iter().enumerate() {
         by_name.entry(face.name_u.as_ref()).or_default().push_back(at);
     }
     let mut taken = vec![false; file.len()];
-    let mut out: Vec<diacraft_doc::FaceName> = Vec::with_capacity(carried.len().saturating_add(file.len()));
+    let mut out: Vec<rdrawcraft_doc::FaceName> = Vec::with_capacity(carried.len().saturating_add(file.len()));
     for face in carried {
         let at = by_name.get_mut(face.name_u.as_ref()).and_then(VecDeque::pop_front);
         match at.and_then(|at| file.get(at).map(|f| (at, f))) {
@@ -313,7 +313,7 @@ fn faces_put(file: &[diacraft_doc::FaceName], carried: &[diacraft_doc::FaceName]
 }
 
 /// Puts the document's shell over the document the reader made. → how many faces the file does not have (their data is left out).
-pub(crate) fn document_put(doc: &mut diacraft_doc::Document, shell: &diacraft_doc::Document) -> usize {
+pub(crate) fn document_put(doc: &mut rdrawcraft_doc::Document, shell: &rdrawcraft_doc::Document) -> usize {
     put(&mut doc.ext, &shell.ext);
     if !shell.passthrough.is_empty() {
         let words = doc.snap_words();

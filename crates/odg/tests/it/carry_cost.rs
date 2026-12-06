@@ -5,8 +5,8 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use diacraft_doc::{Document, Format, PartRole, RawAttrs};
-use diacraft_odg::{Limits, WriteError, WriteOptions, read, write_with};
+use rdrawcraft_doc::{Document, Format, PartRole, RawAttrs};
+use rdrawcraft_odg::{Limits, WriteError, WriteOptions, read, write_with};
 
 use crate::carry_model::{raw_node, vsdx_part};
 
@@ -50,8 +50,8 @@ fn fifty_thousand_small_carried_entries_are_counted() {
     assert_eq!(back.parts.iter().filter(|p| p.format == Format::Vsdx).count(), 30_000);
     // Each entry is read once: the bytes the carried entries charged are the bytes they hold.
     assert_eq!(report.work.media_bytes, 300_000, "ten bytes each, once each");
-    let package = diacraft_odg::package::Package::read(&bytes, &Limits::default()).unwrap();
-    assert_eq!(package.entries().filter(|e| e.name.starts_with("DiaCraft/blob")).count(), 30_000);
+    let package = rdrawcraft_odg::package::Package::read(&bytes, &Limits::default()).unwrap();
+    assert_eq!(package.entries().filter(|e| e.name.starts_with("RDrawCraft/blob")).count(), 30_000);
     // Items the reader took are in proportion to the entries (a record and a part each), not to their square.
     eprintln!("MEASURED 30,000 entries: {} items, {} xml events", report.work.items, report.work.package.xml_events);
     assert!(report.work.items < 30_000 * 37, "{} items for 30,000 entries", report.work.items);
@@ -73,8 +73,8 @@ fn one_byte_string_named_by_five_thousand_parts_is_one_entry() {
         doc.parts.push(Arc::new(part));
     }
     let out = written(&doc);
-    let package = diacraft_odg::package::Package::read(&out, &Limits::default()).unwrap();
-    assert_eq!(package.entries().filter(|e| e.name.starts_with("DiaCraft/blob")).count(), 1);
+    let package = rdrawcraft_odg::package::Package::read(&out, &Limits::default()).unwrap();
+    assert_eq!(package.entries().filter(|e| e.name.starts_with("RDrawCraft/blob")).count(), 1);
     let (back, report) = read(&out, &Limits::default()).unwrap();
     assert_eq!(back.parts.iter().filter(|p| p.format == Format::Vsdx).count(), 5_000);
     assert_eq!(report.work.media_bytes, bytes.len() as u64, "the bytes are read once");
@@ -102,11 +102,11 @@ fn chain_of(depth: usize, with: bool) -> Document {
     let mut shape = crate::write_new::rectangle(1, "Leaf", (2.0, 2.0, 1.0, 1.0));
     for level in 0..depth {
         let mut group = crate::write_new::rectangle(2 + u32::try_from(level).unwrap(), &format!("G{level}"), (2.0, 2.0, 1.0, 1.0));
-        group.kind = diacraft_doc::ShapeType::Group;
+        group.kind = rdrawcraft_doc::ShapeType::Group;
         if with {
             group.raw = RawAttrs::from_pairs([("Level", level.to_string())]);
         }
-        group.children = diacraft_doc::SharedVec::from_vec(vec![Arc::new(shape)]);
+        group.children = rdrawcraft_doc::SharedVec::from_vec(vec![Arc::new(shape)]);
         shape = group;
     }
     let mut doc = crate::model_write::blank(0);
@@ -257,7 +257,7 @@ fn noise(len: usize, seed: u64) -> Vec<u8> {
     out
 }
 
-const SCENARIO: &str = "DIACRAFT_CARRYODG_SCENARIO";
+const SCENARIO: &str = "RDRAWCRAFT_CARRYODG_SCENARIO";
 
 #[test]
 #[ignore = "run by the tests below under `ulimit -v`; alone it needs a scenario in the environment"]
@@ -319,7 +319,7 @@ fn carried_parts_too_large_to_hold_are_refused_in_words_and_not_an_abort() {
     assert!(text.contains("bytes of memory a save holds"), "{text}");
 }
 
-/// Three parts of 180 MiB (540 MiB) are more than the 512 MiB DiaCraft's entries of one file may hold: refused by the carrier's own cap (reached here with the save's memory gate lifted, which counts five copies and
+/// Three parts of 180 MiB (540 MiB) are more than the 512 MiB RDrawCraft's entries of one file may hold: refused by the carrier's own cap (reached here with the save's memory gate lifted, which counts five copies and
 /// comes first by default), in words that name it, before a byte of the package is made.
 #[test]
 #[cfg(target_os = "linux")]
@@ -357,7 +357,7 @@ fn crafted(kind: &str, n: usize) -> Vec<u8> {
             // Items for groups the page does not have, each with a stamp that cannot match.
             "gone_group" => format!("<diacraft:vsdx of=\"group\" page=\"Page-1\" name=\"Gone{k}\" fp=\"0000000000000001\"><diacraft:shape xmlns:diacraft=\"urn:app.diacraft:extension\" id=\"{k}\" type=\"Group\"/></diacraft:vsdx>"),
             // Records of a `parts` list that name entries the package does not have.
-            "missing_entry" => format!("<diacraft:blob id=\"{k}\" path=\"DiaCraft/none{k}.bin\" media-type=\"application/octet-stream\" size=\"4\" stamp=\"0000000000000001\"/>"),
+            "missing_entry" => format!("<diacraft:blob id=\"{k}\" path=\"RDrawCraft/none{k}.bin\" media-type=\"application/octet-stream\" size=\"4\" stamp=\"0000000000000001\"/>"),
             _ => String::new(),
         }
         };

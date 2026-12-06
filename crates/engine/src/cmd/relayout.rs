@@ -5,7 +5,7 @@
 //! out, it is the first page that holds every shape named, else the first page that is not a background. A command that names `ids` works on those shapes, and one that does not
 //! works on every shape of the page.
 
-use diacraft_doc::{CellAddr, CellEdit, Document, SheetRef, Value as CellValue};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, SheetRef, Value as CellValue};
 use serde_json::{Value, json};
 
 use super::params::{optional_number, optional_whole, required_ids};

@@ -6,11 +6,11 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{ForeignData, Media, Page, RawAttrs, Shape, ShapeList, Style};
-use diacraft_opc::name::{fold, resolve};
-use diacraft_opc::xml::{El, Node};
-use diacraft_opc::{CONTENT_TYPES_ITEM, MAX_PACKAGE_XML_BYTES, MAX_RELATIONSHIPS, PackageWriter, item_name};
-use diacraft_sheetxml::build::sheet_only_el;
+use rdrawcraft_doc::{ForeignData, Media, Page, RawAttrs, Shape, ShapeList, Style};
+use rdrawcraft_opc::name::{fold, resolve};
+use rdrawcraft_opc::xml::{El, Node};
+use rdrawcraft_opc::{CONTENT_TYPES_ITEM, MAX_PACKAGE_XML_BYTES, MAX_RELATIONSHIPS, PackageWriter, item_name};
+use rdrawcraft_sheetxml::build::sheet_only_el;
 
 use super::build::{self, PartRoom, element, element_with_kept, master_row_el_with, page_row_el_with, rest_of};
 use super::held::{Body, Book, CT_SOLUTION, CT_SOLUTIONS, Entry, IMAGE, MediaPlan, RowSet};
@@ -19,10 +19,10 @@ use super::{R, WriteError, Written, masters_used};
 use crate::limits::Limits;
 use crate::ns::{NS_2012, NS_REL, Scope, ScopeExt};
 use crate::report::Kind;
-use diacraft_doc::{DocProps, Format, MAX_SHAPE_DEPTH, Part, RawNode};
+use rdrawcraft_doc::{DocProps, Format, MAX_SHAPE_DEPTH, Part, RawNode};
 
 /// The root of a part the writer makes: the standard declarations, **the namespace the part was in when it was in that of 2011** (its declaration is held in `kept`), and what the part held beside them.
-pub(super) fn root_el(name: &str, preserve: bool, typed: Vec<Node>, kept: Option<&diacraft_doc::Kept>) -> R<El> {
+pub(super) fn root_el(name: &str, preserve: bool, typed: Vec<Node>, kept: Option<&rdrawcraft_doc::Kept>) -> R<El> {
     let mut attrs = root_attrs(preserve);
     if let Some(ns) = kept.and_then(|k| k.raw.get("xmlns"))
         && let Some(declared) = attrs.iter_mut().find(|(n, _)| n == "xmlns")
@@ -52,13 +52,13 @@ fn root_attrs(preserve: bool) -> Vec<(String, String)> {
 /// element no field reads, kept as it was). MS-VSDX asks a `FaceNames` for one `FaceName` at least, so an empty one makes a valid file invalid: **no save writes one** (
 /// found the VSDX written after an `.odg` trip with an empty table in 10 files, the F1b). A file that had none (`NoFaceNames`) or an empty one is written with none while the model has
 /// no face, which the content check counts as the same (an empty container is an absent one); an empty table written back empty gives way to the schema.
-fn has_font_table(doc: &diacraft_doc::Document) -> bool {
+fn has_font_table(doc: &rdrawcraft_doc::Document) -> bool {
     !doc.fonts.is_empty() || rest_of(&doc.ext, "FaceNames").is_some_and(|rest| !rest.kept.is_empty())
 }
 
-/// Where [`weave`](diacraft_sheetxml::build::weave) puts the typed child `at` among the nodes it makes: after the `at` typed children before it and after every unknown node that followed `at`
+/// Where [`weave`](rdrawcraft_sheetxml::build::weave) puts the typed child `at` among the nodes it makes: after the `at` typed children before it and after every unknown node that followed `at`
 /// of them or fewer (weave puts a node that followed `n` typed children just before the typed child `n`, and one whose count does not fit last).
-pub(crate) fn typed_place(passthrough: &diacraft_doc::Passthrough, at: usize) -> usize {
+pub(crate) fn typed_place(passthrough: &rdrawcraft_doc::Passthrough, at: usize) -> usize {
     let before = passthrough.iter().filter(|p| usize::try_from(p.after).is_ok_and(|after| after <= at)).count();
     at.saturating_add(before)
 }
@@ -218,7 +218,7 @@ impl<'a> Book<'a> {
         Ok(())
     }
 
-    /// Makes the DiaCraft solution's parts when the model has data, or carries data of the other formats (`carry.rs`). When the file's solutions index is a held part (another program has
+    /// Makes the RDrawCraft solution's parts when the model has data, or carries data of the other formats (`carry.rs`). When the file's solutions index is a held part (another program has
     /// solutions in it), the data goes where the file has its part (`held_solutions`).
     pub(super) fn solutions(&mut self) -> R<()> {
         // What rides in the solution part, whatever that part is: the items, and the bytes that go in parts of their own.
@@ -227,10 +227,10 @@ impl<'a> Book<'a> {
         let mut built = crate::carry::build(self.doc, self.target.macro_enabled, self.opts.drop_macros, &natively)?;
         self.warnings.append(&mut built.warnings);
         self.macros_dropped.append(&mut built.macros_dropped);
-        let writable = self.doc.diacraft.as_deref().is_none_or(|data| crate::carry::data_version(data) == Some(diacraft_doc::DIACRAFT_VERSION));
+        let writable = self.doc.rdrawcraft.as_deref().is_none_or(|data| crate::carry::data_version(data) == Some(rdrawcraft_doc::RDRAWCRAFT_VERSION));
         if !built.items.is_empty() && !writable {
             self.warn(
-                "data of the other format that this drawing carries was not saved: the file's DiaCraft data is of a version this build does not read, and is kept as it is".to_owned(),
+                "data of the other format that this drawing carries was not saved: the file's RDrawCraft data is of a version this build does not read, and is kept as it is".to_owned(),
             );
             built = crate::carry::Built::default();
         }
@@ -245,7 +245,7 @@ impl<'a> Book<'a> {
         {
             return self.held_solutions(&target);
         }
-        if self.doc.diacraft.is_none() && self.carried.is_none() {
+        if self.doc.rdrawcraft.is_none() && self.carried.is_none() {
             return Ok(());
         }
         let (index, _) = self.structural(&ty, ("solutions/", "solutions", ".xml"))?;
@@ -261,13 +261,13 @@ impl<'a> Book<'a> {
         self.make_blobs(&part)
     }
 
-    /// The parts of DiaCraft's own that the solution part `part` names: one for each byte string the items carry, `/diacraft/blob<n>.<ext>` (the least `n` after the last walk that nothing
+    /// The parts of RDrawCraft's own that the solution part `part` names: one for each byte string the items carry, `/diacraft/blob<n>.<ext>` (the least `n` after the last walk that nothing
     /// has taken, compared ASCII case-insensitively), typed by the media type of its bytes, with a relationship of its type from the solution part, whose `Id` the document item names it by.
     fn make_blobs(&mut self, part: &str) -> R<()> {
         let Some(mut built) = self.carried.take() else { return Ok(()) };
         let mut rels: Vec<String> = Vec::with_capacity(built.blobs.len());
         for (i, blob) in built.blobs.iter().enumerate() {
-            let ext = diacraft_sheetxml::model::blob_extension(&blob.media_type);
+            let ext = rdrawcraft_sheetxml::model::blob_extension(&blob.media_type);
             let name = self.fresh_name(crate::carry::BLOB_DIR, "blob", &format!(".{ext}"), |w| &mut w.blob)?;
             let id = self
                 .rows_of(part)
@@ -282,9 +282,9 @@ impl<'a> Book<'a> {
         Ok(())
     }
 
-    /// Says in a warning that the model's DiaCraft data was not written, and why (as the splice writer does).
+    /// Says in a warning that the model's RDrawCraft data was not written, and why (as the splice writer does).
     fn data_not_saved(&mut self, why: &str) {
-        self.warn(format!("DiaCraft's own settings (the Snap and Glue options with no flag in the file) were not saved: {why}"));
+        self.warn(format!("RDrawCraft's own settings (the Snap and Glue options with no flag in the file) were not saved: {why}"));
     }
 
     /// Says in a warning that the data of the other format was not carried, and why.
@@ -294,20 +294,20 @@ impl<'a> Book<'a> {
         }
     }
 
-    /// **The DiaCraft data of the model, when the file's solutions index is a held part** (another program's solutions share it, and the index and the parts it names are held as the bytes they are):
-    /// the part the index's row for DiaCraft leads to takes the model's `Data` where the file has its own (the rest of the part is as it was; **a part that holds anything beside the `Data` gets no
-    /// items of the other format's data**, and the save says so), or is written from the model when the reader rebuilt it (it held nothing but the `Data`), and a file that has no row for DiaCraft is
+    /// **The RDrawCraft data of the model, when the file's solutions index is a held part** (another program's solutions share it, and the index and the parts it names are held as the bytes they are):
+    /// the part the index's row for RDrawCraft leads to takes the model's `Data` where the file has its own (the rest of the part is as it was; **a part that holds anything beside the `Data` gets no
+    /// items of the other format's data**, and the save says so), or is written from the model when the reader rebuilt it (it held nothing but the `Data`), and a file that has no row for RDrawCraft is
     /// given one, in a part of its own. **Another program's solutions are never read or changed.** A model with no data leaves the file's as it is. Nothing here fails: what cannot be written is left as
-    /// it is, and the save says so (`write/diacraft.rs` does the same on the splice path).
+    /// it is, and the save says so (`write/rdrawcraft.rs` does the same on the splice path).
     fn held_solutions(&mut self, index: &str) -> R<()> {
-        if self.doc.diacraft.is_none() && self.carried.is_none() {
+        if self.doc.rdrawcraft.is_none() && self.carried.is_none() {
             return Ok(());
         }
         let limit = Limits::default().max_small_part_bytes;
         let Some(held) = self.held_parts.iter().find(|p| fold(&p.name) == fold(index)).copied() else { return Ok(()) };
         if held.bytes.len() as u64 > limit {
-            self.data_not_saved("the file's solutions index is larger than DiaCraft reads");
-            self.items_not_carried("the file's solutions index is larger than DiaCraft reads");
+            self.data_not_saved("the file's solutions index is larger than RDrawCraft reads");
+            self.items_not_carried("the file's solutions index is larger than RDrawCraft reads");
             return Ok(());
         }
         let Ok(tree) = Tree::parse(index, &held.bytes) else {
@@ -321,7 +321,7 @@ impl<'a> Book<'a> {
             self.items_not_carried("the file's solutions index has another root than Solutions");
             return Ok(());
         }
-        let row = tree.root.elements().find(|e| sc.enter(e).is(e, "Solution") && e.attr("Name") == Some("DiaCraft"));
+        let row = tree.root.elements().find(|e| sc.enter(e).is(e, "Solution") && matches!(e.attr("Name"), Some("RDrawCraft" | "DiaCraft")));
         let rel_id = row.and_then(|row| {
             let rsc = sc.enter(row);
             row.elements().find_map(|e| rsc.enter(e).rel_id(e)).map(str::to_owned)
@@ -329,8 +329,8 @@ impl<'a> Book<'a> {
         match (row, rel_id) {
             (None, _) => self.add_held_solution(index, held, tree),
             (Some(_), None) => {
-                self.data_not_saved("the file's solution named DiaCraft has no relationship");
-                self.items_not_carried("the file's solution named DiaCraft has no relationship");
+                self.data_not_saved("the file's solution named RDrawCraft has no relationship");
+                self.items_not_carried("the file's solution named RDrawCraft has no relationship");
                 Ok(())
             }
             (Some(_), Some(id)) => {
@@ -341,10 +341,10 @@ impl<'a> Book<'a> {
                     .and_then(|r| resolve(index, &r.target))
                     .map(|n| self.as_held(n));
                 match leads.filter(|name| super::held::plausible(name)) {
-                    Some(name) => self.set_diacraft_part(&name),
+                    Some(name) => self.set_rdrawcraft_part(&name),
                     None => {
-                        self.data_not_saved("the file's solution named DiaCraft leads to no part");
-                        self.items_not_carried("the file's solution named DiaCraft leads to no part");
+                        self.data_not_saved("the file's solution named RDrawCraft leads to no part");
+                        self.items_not_carried("the file's solution named RDrawCraft leads to no part");
                         Ok(())
                     }
                 }
@@ -352,36 +352,36 @@ impl<'a> Book<'a> {
         }
     }
 
-    /// The part `name` that the file's row for DiaCraft leads to: its `Data` replaced by the model's when the file has the part as a held one (and then no items ride: the part holds more than
-    /// DiaCraft's data), else the part is made from the model's data and the data of the other format.
-    fn set_diacraft_part(&mut self, name: &str) -> R<()> {
+    /// The part `name` that the file's row for RDrawCraft leads to: its `Data` replaced by the model's when the file has the part as a held one (and then no items ride: the part holds more than
+    /// RDrawCraft's data), else the part is made from the model's data and the data of the other format.
+    fn set_rdrawcraft_part(&mut self, name: &str) -> R<()> {
         let limit = Limits::default().max_solution_part_bytes;
         let Some(held) = self.held_parts.iter().find(|p| fold(&p.name) == fold(name)).copied() else {
-            // The reader rebuilt the part: it held nothing but the `Data` and the relationships to the parts of DiaCraft's own.
+            // The reader rebuilt the part: it held nothing but the `Data` and the relationships to the parts of RDrawCraft's own.
             self.claim(name);
             self.entries.push(Entry { name: name.to_owned(), ct: CT_SOLUTION.to_owned(), body: Body::Solution });
             return self.make_blobs(name);
         };
-        self.items_not_carried("the file's DiaCraft part holds more than DiaCraft's data");
-        let Some(data) = self.doc.diacraft.clone() else { return Ok(()) };
+        self.items_not_carried("the file's RDrawCraft part holds more than RDrawCraft's data");
+        let Some(data) = self.doc.rdrawcraft.clone() else { return Ok(()) };
         if held.bytes.len() as u64 > limit {
-            self.data_not_saved("the file's DiaCraft part is larger than DiaCraft reads");
+            self.data_not_saved("the file's RDrawCraft part is larger than RDrawCraft reads");
             return Ok(());
         }
-        let data_el = match diacraft_sheetxml::passthrough::node_to_tree(&RawNode::Element((*data).clone())) {
+        let data_el = match rdrawcraft_sheetxml::passthrough::node_to_tree(&RawNode::Element((*data).clone())) {
             Node::El(el) => el,
-            _ => return Err(WriteError::Mismatch("the DiaCraft data is not an element")),
+            _ => return Err(WriteError::Mismatch("the RDrawCraft data is not an element")),
         };
         let Ok(mut tree) = Tree::parse(name, &held.bytes) else {
-            self.data_not_saved("the file's DiaCraft part is not XML");
+            self.data_not_saved("the file's RDrawCraft part is not XML");
             return Ok(());
         };
         let sc = Scope::empty().enter(&tree.root);
-        if !sc.is(&tree.root, "SolutionXML") || tree.root.attr("Name") != Some("DiaCraft") {
-            self.data_not_saved("the file's solution named DiaCraft is not a SolutionXML named DiaCraft");
+        if !sc.is(&tree.root, "SolutionXML") || !matches!(tree.root.attr("Name"), Some("RDrawCraft" | "DiaCraft")) {
+            self.data_not_saved("the file's solution named RDrawCraft is not a SolutionXML named RDrawCraft");
             return Ok(());
         }
-        let at = tree.root.children.iter().position(|n| super::diacraft::is_data(&sc, n));
+        let at = tree.root.children.iter().position(|n| super::rdrawcraft::is_data(&sc, n));
         match at {
             Some(at) => {
                 if let Some(slot) = tree.root.children.get_mut(at) {
@@ -394,14 +394,14 @@ impl<'a> Book<'a> {
         tree.drop_declaration();
         let out = tree.bytes(name)?;
         if out.len() as u64 > limit {
-            self.data_not_saved("the part would be larger than DiaCraft reads");
+            self.data_not_saved("the part would be larger than RDrawCraft reads");
             return Ok(());
         }
         self.patched.insert(fold(name), out);
         Ok(())
     }
 
-    /// A file whose held solutions index has no row for DiaCraft: the row and the relationship to a part of its own are added to the index, and the part is made from the model.
+    /// A file whose held solutions index has no row for RDrawCraft: the row and the relationship to a part of its own are added to the index, and the part is made from the model.
     fn add_held_solution(&mut self, index: &str, held: &'a Arc<Part>, mut tree: Tree) -> R<()> {
         let dir = super::parts::folder_of(index).to_owned();
         let name = self.fresh_name(&dir, "solution", ".xml", |w| &mut w.solution)?;
@@ -434,7 +434,7 @@ impl<'a> Book<'a> {
         };
         let prefix = tree.root.prefix().to_owned();
         let rel = element("Rel", vec![(attr, id)], Vec::new());
-        let mut row = element("Solution", vec![("Name".to_owned(), "DiaCraft".to_owned())], vec![Node::El(rel)]);
+        let mut row = element("Solution", vec![("Name".to_owned(), "RDrawCraft".to_owned())], vec![Node::El(rel)]);
         build::with_prefix(&mut row, &prefix);
         tree.root.children.push(Node::El(row));
         let out = tree.bytes(index)?;
@@ -460,7 +460,7 @@ impl<'a> Book<'a> {
         }
         if let Some(vsdx) = self.vsdx {
             for row in &vsdx.content_types {
-                if let diacraft_doc::ContentTypeRow::Override { part, content_type } = row {
+                if let rdrawcraft_doc::ContentTypeRow::Override { part, content_type } = row {
                     let attrs = vec![("PartName".to_owned(), part.to_string()), ("ContentType".to_owned(), content_type.to_string())];
                     rows.push(Node::El(element("Override", attrs, Vec::new())));
                 }
@@ -502,7 +502,7 @@ impl<'a> Book<'a> {
         let key = fold(&entry.name);
         match entry.body {
             Body::Held(part) => {
-                // The bytes the part is written as are its own, but for the DiaCraft solution a model edits (`held_solutions`).
+                // The bytes the part is written as are its own, but for the RDrawCraft solution a model edits (`held_solutions`).
                 let patched = self.patched.remove(&key);
                 let bytes: &[u8] = patched.as_deref().unwrap_or(&part.bytes);
                 out.put(&entry.name, bytes)?;
@@ -604,7 +604,7 @@ impl<'a> Book<'a> {
         typed.push(Node::El(build::styles_el_ext(&styles, &doc.ext)?));
         typed.push(Node::El(sheet_only_el("DocumentSheet", &doc.sheet)));
         build::take_kept(&[&doc.passthrough])?;
-        let mut children = diacraft_sheetxml::build::weave(typed, &[&doc.passthrough]);
+        let mut children = rdrawcraft_sheetxml::build::weave(typed, &[&doc.passthrough]);
         if let Some(table) = gained {
             children.insert(typed_place(&doc.passthrough, styles_at).min(children.len()), Node::El(table));
         }
@@ -647,7 +647,7 @@ impl<'a> Book<'a> {
         // The held element is made as a tree: what it makes is taken from the room of the part first.
         let _room = PartRoom::enter(0, 0);
         build::take_raw(raw)?;
-        let mut root = diacraft_sheetxml::passthrough::to_tree(raw);
+        let mut root = rdrawcraft_sheetxml::passthrough::to_tree(raw);
         // **A drawing as it was read has had nothing deleted since** (drops a row whose page or master was deleted since): every window is the file's
         // own, one that names a page or master the file did not have included, and stays. After an edit the model holds no record of which pages and
         // masters the file had, so a window that names one the model does not have goes, whether it went since or never was.
@@ -665,9 +665,9 @@ impl<'a> Book<'a> {
             self.warnings
                 .push("a page or master was removed; comments, published-page lists and data recordsets that name it are not edited".to_owned());
             // **The window settings stay**: a drawing window that went with its page leaves its flags to a drawing window of their own.
-            let flags = diacraft_doc::WindowFlags::of(raw);
-            if let Some(made) = flags.written(&diacraft_sheetxml::passthrough::raw_element(&root)) {
-                root = diacraft_sheetxml::passthrough::to_tree(&made);
+            let flags = rdrawcraft_doc::WindowFlags::of(raw);
+            if let Some(made) = flags.written(&rdrawcraft_sheetxml::passthrough::raw_element(&root)) {
+                root = rdrawcraft_sheetxml::passthrough::to_tree(&made);
             }
         }
         Ok(Tree::new(root))
@@ -683,7 +683,7 @@ impl<'a> Book<'a> {
         let created = if copy || (self.fresh && p.created.is_none()) { now } else { p.created.as_deref() };
         let modified = if (self.edited || copy) && now.is_some() { now } else { p.modified.as_deref() };
         let rest = self.vsdx.and_then(|v| v.props_rest.iter().find(|(k, _)| &**k == "coreProperties").map(|(_, kept)| kept));
-        let fields: &[(Arc<str>, diacraft_doc::Kept)] = self.vsdx.map_or(&[], |v| &v.props_rest);
+        let fields: &[(Arc<str>, rdrawcraft_doc::Kept)] = self.vsdx.map_or(&[], |v| &v.props_rest);
         let stencil = self.target.kind == Kind::Stencil;
         super::props::model_core(&super::props::CoreWrite { title: &self.doc.title, stencil, props: p, rest, fields, created, modified })
     }
@@ -692,7 +692,7 @@ impl<'a> Book<'a> {
         let _room = PartRoom::enter(0, 0);
         let rest = self.vsdx.and_then(|v| v.props_rest.iter().find(|(k, _)| &**k == "Properties").map(|(_, kept)| kept));
         // An edited save names its pages in the lists the part holds: the model's names, in the group that lists the pages.
-        let mut updated: Option<diacraft_doc::Kept> = None;
+        let mut updated: Option<rdrawcraft_doc::Kept> = None;
         // **A new document's lists are its own** (`WriteOptions::new_copy`): a drawing with no file yet, made from a template, names the template's pages in its lists, and where those
         // cannot be told from its masters' they are made anew from the model, as for a drawing that was never saved, and not left as the template had them with a warning for a person who
         // only made a drawing and saved it.
@@ -724,7 +724,7 @@ impl<'a> Book<'a> {
             let masters = self.doc.masters.iter().map(|m| m.name.as_deref().or(m.name_u.as_deref()).unwrap_or("").to_owned()).collect();
             (pages, masters)
         });
-        let fields: &[(Arc<str>, diacraft_doc::Kept)] = self.vsdx.map_or(&[], |v| &v.props_rest);
+        let fields: &[(Arc<str>, rdrawcraft_doc::Kept)] = self.vsdx.map_or(&[], |v| &v.props_rest);
         super::props::model_app(&super::props::AppWrite {
             props: &self.doc.props,
             rest,
@@ -737,7 +737,7 @@ impl<'a> Book<'a> {
     fn custom_tree(&self) -> R<Tree> {
         let _room = PartRoom::enter(0, 0);
         let p: &DocProps = &self.doc.props;
-        let list: Vec<&diacraft_doc::CustomProp> = p.custom.iter().filter(|c| c.format == Format::Vsdx).collect();
+        let list: Vec<&rdrawcraft_doc::CustomProp> = p.custom.iter().filter(|c| c.format == Format::Vsdx).collect();
         super::props::model_custom(&list, self.fresh, self.opts.recalc_document)
     }
 
@@ -747,24 +747,24 @@ impl<'a> Book<'a> {
         // The one row: the part is the solution's, named in the relationships of the index, and the row says which.
         let id = self.solution_rel.clone().unwrap_or_else(|| "rId1".to_owned());
         let rel = element("Rel", vec![("r:id".to_owned(), id)], Vec::new());
-        let row = element("Solution", vec![("Name".to_owned(), "DiaCraft".to_owned())], vec![Node::El(rel)]);
+        let row = element("Solution", vec![("Name".to_owned(), "RDrawCraft".to_owned())], vec![Node::El(rel)]);
         let attrs = vec![("xmlns".to_owned(), NS_2012.to_owned()), ("xmlns:r".to_owned(), NS_REL.to_owned())];
         Ok(Tree::new(element("Solutions", attrs, vec![Node::El(row)])))
     }
 
     fn solution_tree(&self) -> R<Tree> {
         let none = crate::carry::Built::default();
-        let (data, _) = crate::carry::data_element(self.doc.diacraft.as_deref(), self.carried.as_ref().unwrap_or(&none))?;
-        let Some(data_el) = data else { return Err(WriteError::Mismatch("the DiaCraft data went away")) };
+        let (data, _) = crate::carry::data_element(self.doc.rdrawcraft.as_deref(), self.carried.as_ref().unwrap_or(&none))?;
+        let Some(data_el) = data else { return Err(WriteError::Mismatch("the RDrawCraft data went away")) };
         let _room = PartRoom::enter(0, 0);
-        if let Some(raw) = &self.doc.diacraft {
+        if let Some(raw) = &self.doc.rdrawcraft {
             build::take_raw(raw)?;
         }
-        let root = element("SolutionXML", vec![("Name".to_owned(), "DiaCraft".to_owned())], vec![Node::El(data_el)]);
+        let root = element("SolutionXML", vec![("Name".to_owned(), "RDrawCraft".to_owned())], vec![Node::El(data_el)]);
         // No XML declaration: the solution parts of the files the VSDX application writes have none.
         let tree = Tree::bare(root);
-        if tree.bytes("the DiaCraft part")?.len() as u64 > Limits::default().max_solution_part_bytes {
-            return Err(WriteError::Limit("the DiaCraft data would make a part larger than DiaCraft reads"));
+        if tree.bytes("the RDrawCraft part")?.len() as u64 > Limits::default().max_solution_part_bytes {
+            return Err(WriteError::Limit("the RDrawCraft data would make a part larger than RDrawCraft reads"));
         }
         Ok(tree)
     }

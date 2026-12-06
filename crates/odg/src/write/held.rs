@@ -1,16 +1,16 @@
 //! The held graphic values of a new shape, written into its automatic style while their stamps still match the cells (the native-format design's §3.3 and §3.4).
 //!
 //! A shape the `.odg` reader made keeps, beside the stand-in cells, what the file said that the cells can only approximate: a hatch, a gradient or a picture for its fill (and the
-//! name of its opacity gradient), a dash or a join its line has, the markers and widths of its line ends that DiaCraft did not write, its shadow, and the alignment, padding and writing
+//! name of its opacity gradient), a dash or a join its line has, the markers and widths of its line ends that RDrawCraft did not write, its shadow, and the alignment, padding and writing
 //! mode of its text area. Each value is held **as the file wrote it, with the stamp of the cells it stands beside** (`read/held.rs`). **A value whose stamp still matches the shape's
 //! cells is written as held** (its attributes go on the new automatic graphic style, over what the cells would write for the same attribute: the cells' own `draw:fill` of a
-//! stand-in pattern, the marker DiaCraft draws for a stand-in end); **one whose cells changed is not**, and the style is written from the cells alone, as for a new shape. An edit
+//! stand-in pattern, the marker RDrawCraft draws for a stand-in end); **one whose cells changed is not**, and the style is written from the cells alone, as for a new shape. An edit
 //! does not drop the value, so an undo that puts the cells back makes it good again (§3.3).
 //!
 //! The attributes written are the ones the reader holds for a value; a name this module has no place for (a `loext:` attribute, a prefix other than the ones ODF's own namespaces
 //! are given) is left out, and the model keeps it.
 
-use diacraft_doc::{Held, HeldGroup, Shape};
+use rdrawcraft_doc::{Held, HeldGroup, Shape};
 
 use super::stylemap::{GRAPHIC, Op, Val};
 use crate::read::names::Ns;
@@ -86,7 +86,7 @@ fn value_of(held: &Held) -> Option<Value> {
                 // A value is one end's: an entry that holds both is not one this reader made.
                 _ => return None,
             };
-            // A marker DiaCraft did not write is named; the width of a marker it wrote is held with no name.
+            // A marker RDrawCraft did not write is named; the width of a marker it wrote is held with no name.
             let foreign = has("draw:marker-start") || has("draw:marker-end");
             Some(if foreign { Value::ForeignMarker(end_of) } else { Value::OwnMarkerWidth(end_of) })
         }
@@ -134,8 +134,8 @@ pub(crate) fn graphic_ops_said(shape: &Shape, ops: &mut Vec<Op>, said: &mut Vec<
 }
 
 /// [`graphic_ops_said`] for the held values `values` of a sheet's owner, a shape's or a style sheet's (a style sheet holds the same values, held in the same way, for a common
-/// style, `diacraft_doc::OdfStyle::held`).
-pub(crate) fn graphic_ops_of(sheet: &diacraft_doc::Sheet, values: &[Held], ops: &mut Vec<Op>, said: &mut Vec<&'static str>) {
+/// style, `rdrawcraft_doc::OdfStyle::held`).
+pub(crate) fn graphic_ops_of(sheet: &rdrawcraft_doc::Sheet, values: &[Held], ops: &mut Vec<Op>, said: &mut Vec<&'static str>) {
     let mut held: Vec<Op> = Vec::new();
     // The attributes a held value says whole: the cells' ops of any of them go, whether the value holds that attribute or not.
     let mut whole: Vec<(Ns, &'static str)> = Vec::new();
@@ -168,7 +168,7 @@ pub(crate) fn graphic_ops_of(sheet: &diacraft_doc::Sheet, values: &[Held], ops: 
     }
     // **A line held as `draw:stroke="dash"` whose style named no dash of its own takes its dash from the style's parent, and the dash is the file's to name** (the owner's ruling
     // "Keep the file's form"): the pattern the cells say beside it is a stand-in (2 for a dash whose lengths are none of the table's, or the table's row for lengths another make wrote) and
-    // names a dash of DiaCraft's own in the style's place, over the parent's or over none. The style says `dash` and no name, as it was read. (A style that named a dash of DiaCraft's own
+    // names a dash of RDrawCraft's own in the style's place, over the parent's or over none. The style says `dash` and no name, as it was read. (A style that named a dash of RDrawCraft's own
     // holds no such value: the reader regenerates that one from the cells, `read::held::from_style`. A pattern the person set after the read makes the stamp stale, and its dash is written.)
     if stroke_held && !dash_held {
         ops.retain(|o| !(o.prop == GRAPHIC && o.ns == Ns::Draw && o.local == "stroke-dash"));
@@ -191,14 +191,14 @@ pub(crate) fn graphic_ops_of(sheet: &diacraft_doc::Sheet, values: &[Held], ops: 
 /// still the cells' now. `None` for a shape that holds none, and for one whose outline was edited (a save then writes the outline again from the rows, as for a new shape). **The
 /// element is the first kept one that `is_geometry` says is in ODF's drawing namespace** (the caller knows the namespaces where the shape is written), never one
 /// that has the local name alone.
-pub(crate) fn enhanced_geometry(shape: &Shape, is_geometry: impl Fn(&diacraft_doc::RawElement) -> bool) -> Option<&diacraft_doc::RawElement> {
+pub(crate) fn enhanced_geometry(shape: &Shape, is_geometry: impl Fn(&rdrawcraft_doc::RawElement) -> bool) -> Option<&rdrawcraft_doc::RawElement> {
     let slot = shape.ext.get()?;
     let entry = slot.odf.held.iter().find(|h| h.group == HeldGroup::Geometry && h.attrs.is_empty() && h.kept.is_empty())?;
     if entry.stamp != Value::EnhancedGeometry.stamp(&shape.sheet) {
         return None;
     }
     slot.odf.kept.kept.iter().find_map(|p| match &p.node {
-        diacraft_doc::RawNode::Element(e) if is_geometry(e) => Some(e),
+        rdrawcraft_doc::RawNode::Element(e) if is_geometry(e) => Some(e),
         _ => None,
     })
 }

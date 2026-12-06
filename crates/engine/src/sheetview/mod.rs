@@ -7,7 +7,7 @@
 //!
 //! * [`Place`] names a sheet: the params of every `sheet.*` command, and the object a tab holds, by owner and `ID`.
 //! * [`Outline`] is the sheet's sections in the window's order with the keys of their rows and their lines, built with no cell resolved; `show.rs` decides which
-//!   display groups show, and the order is the catalogue's own (`diacraft_doc::DISPLAY_ORDER`).
+//!   display groups show, and the order is the catalogue's own (`rdrawcraft_doc::DISPLAY_ORDER`).
 //! * [`read_lines`] resolves the cells of a window of lines (a scroll resolves the new lines' cells and no others).
 //! * [`evaluate`](eval::evaluate) tries a text on a sheet and writes nothing.
 //!

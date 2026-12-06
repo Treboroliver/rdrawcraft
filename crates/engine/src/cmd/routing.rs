@@ -62,7 +62,7 @@ fn pair_json(pair: (f64, f64), k: f64) -> Value {
 }
 
 /// The answer of both commands: what the page says of its routing. `held` says for each setting whether the page holds it itself and not the root or the default.
-fn routing_json(doc: &diacraft_doc::Document, page: u32) -> Value {
+fn routing_json(doc: &rdrawcraft_doc::Document, page: u32) -> Value {
     let now = page_routing(doc, page);
     let k = units_per_inch(doc, page);
     let jumps = now.line_jumps;

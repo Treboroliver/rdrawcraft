@@ -7,8 +7,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Page, ShapeList};
-use diacraft_odg::{WriteError, Written};
+use rdrawcraft_doc::{Document, Page, ShapeList};
+use rdrawcraft_odg::{WriteError, Written};
 
 use crate::drawing::{Drawing, without_package};
 use crate::write_core::{Open, compare, custom, open, open_bytes, part, real};
@@ -36,7 +36,7 @@ pub fn page_mut(doc: &mut Document, at: usize) -> &mut Page {
 }
 
 /// The page of the model with the shapes `shapes` and the layout cells of the first page, under `id` and `name`, as the engine's `page.add` makes one.
-pub fn new_page(doc: &Document, id: u32, name: &str, shapes: Vec<diacraft_doc::Shape>) -> Page {
+pub fn new_page(doc: &Document, id: u32, name: &str, shapes: Vec<rdrawcraft_doc::Shape>) -> Page {
     let mut page = Page::new(id, name);
     page.sheet = Arc::clone(&doc.pages.get(0).expect("a page").sheet);
     page.shapes = ShapeList::new();
@@ -200,16 +200,16 @@ fn glued_page(doc: &Document, id: u32, name: &str) -> Page {
         crate::write_new::connector(3, (6.0, 22.7, 12.0, 22.7)),
     ];
     let mut page = new_page(doc, id, name, shapes);
-    let connect = |begin: bool, to: u32, row: u32| diacraft_doc::Connect {
+    let connect = |begin: bool, to: u32, row: u32| rdrawcraft_doc::Connect {
         from_sheet: 3,
         from_cell: Some(Arc::from(if begin { "BeginX" } else { "EndX" })),
         from_part: Some(if begin { 9 } else { 12 }),
         to_sheet: to,
         to_cell: Some(Arc::from("PinX")),
         to_part: Some(100 + row),
-        ..diacraft_doc::Connect::default()
+        ..rdrawcraft_doc::Connect::default()
     };
-    page.connects = diacraft_doc::Connects::from_vec(vec![connect(true, 1, 3), connect(false, 2, 1)]);
+    page.connects = rdrawcraft_doc::Connects::from_vec(vec![connect(true, 1, 3), connect(false, 2, 1)]);
     page
 }
 
@@ -239,7 +239,7 @@ fn the_ids_new_connectors_give_their_targets_are_one_series_across_the_pages_the
 fn set_page_cell(doc: &mut Document, page: usize, cell: &str, value: f64) {
     let p = page_mut(doc, page);
     let sheet = Arc::make_mut(&mut p.sheet);
-    sheet.cells.get_mut(cell).unwrap_or_else(|| panic!("no cell {cell}")).value = diacraft_doc::Value::from_number(value);
+    sheet.cells.get_mut(cell).unwrap_or_else(|| panic!("no cell {cell}")).value = rdrawcraft_doc::Value::from_number(value);
 }
 
 /// The page's number of a cell, in inches.
@@ -278,8 +278,8 @@ fn a_page_whose_size_the_file_has_names_the_master_page_of_that_size_and_one_tha
     let mut page = new_page(&o.doc, 2, "Wide", vec![rectangle(1, "Box", (3.0, 3.0, 4.0, 2.0))]);
     {
         let sheet = Arc::make_mut(&mut page.sheet);
-        sheet.cells.get_mut("PageWidth").unwrap().value = diacraft_doc::Value::from_number(crate::drawing::cm(29.7));
-        sheet.cells.get_mut("PageHeight").unwrap().value = diacraft_doc::Value::from_number(crate::drawing::cm(42.0));
+        sheet.cells.get_mut("PageWidth").unwrap().value = rdrawcraft_doc::Value::from_number(crate::drawing::cm(29.7));
+        sheet.cells.get_mut("PageHeight").unwrap().value = rdrawcraft_doc::Value::from_number(crate::drawing::cm(42.0));
     }
     o.doc.pages.push(Arc::new(page));
     let saved = save(&o);
@@ -315,8 +315,8 @@ fn new_pages_of_one_size_share_the_master_page_made_for_the_first_of_them() {
         let mut page = new_page(&o.doc, id, name, Vec::new());
         {
             let sheet = Arc::make_mut(&mut page.sheet);
-            sheet.cells.get_mut("PageWidth").unwrap().value = diacraft_doc::Value::from_number(crate::drawing::cm(29.7));
-            sheet.cells.get_mut("PageHeight").unwrap().value = diacraft_doc::Value::from_number(crate::drawing::cm(42.0));
+            sheet.cells.get_mut("PageWidth").unwrap().value = rdrawcraft_doc::Value::from_number(crate::drawing::cm(29.7));
+            sheet.cells.get_mut("PageHeight").unwrap().value = rdrawcraft_doc::Value::from_number(crate::drawing::cm(42.0));
         }
         o.doc.pages.push(Arc::new(page));
     }
@@ -454,7 +454,7 @@ fn a_page_renamed_to_the_name_another_page_has_is_refused_and_a_name_the_file_al
     assert_eq!(names(&reopen(&saved).doc), ["page1", "page1"]);
 }
 
-/// What a VSDX file held of a page (its attributes and elements, the relationship and the part it came from) is no reason to refuse it: it rides in DiaCraft's document file.
+/// What a VSDX file held of a page (its attributes and elements, the relationship and the part it came from) is no reason to refuse it: it rides in RDrawCraft's document file.
 #[test]
 fn a_new_page_that_holds_what_a_vsdx_page_holds_is_saved_and_the_data_is_read_back() {
     let mut o = open(&pages_of(1));
@@ -464,7 +464,7 @@ fn a_new_page_that_holds_what_a_vsdx_page_holds_is_saved_and_the_data_is_read_ba
     page.part_name = Some(Arc::from("/visio/pages/page2.xml"));
     o.doc.pages.push(Arc::new(page));
     let saved = save(&o);
-    let (back, _) = diacraft_odg::read(&saved.bytes, &diacraft_odg::Limits::default()).unwrap();
+    let (back, _) = rdrawcraft_odg::read(&saved.bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     let page = back.pages.iter().find(|p| &*p.name == "New").unwrap();
     assert_eq!(
         (page.rel_id.as_deref(), page.raw.get("ViewScale"), page.part_name.as_deref()),
@@ -592,7 +592,7 @@ fn a_page_carries_its_cells_the_markup_has_no_place_for_through_the_document_fil
     let mut page = new_page(&o.doc, 3, "Fourth", Vec::new());
     {
         let sheet = Arc::make_mut(&mut page.sheet);
-        sheet.cells.insert(diacraft_doc::CellName::new("Tag"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("on the new page")));
+        sheet.cells.insert(rdrawcraft_doc::CellName::new("Tag"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("on the new page")));
     }
     o.doc.pages.push(Arc::new(page));
     page_mut(&mut o.doc, 0).name = Arc::from("Renamed");
@@ -708,11 +708,11 @@ fn the_index_says_which_page_of_the_model_each_entry_is_and_is_read_back_in_the_
     let last = m.doc.pages.remove(2).unwrap();
     m.doc.pages.insert(0, last).unwrap();
     let saved = save(&m);
-    let held: Vec<(Option<u32>, diacraft_odg::PageSource)> =
+    let held: Vec<(Option<u32>, rdrawcraft_odg::PageSource)> =
         (0..3).map(|k| (saved.index.page(k).unwrap().page_id(), saved.index.page(k).unwrap().source)).collect();
     assert_eq!(
         held,
-        [(Some(2), diacraft_odg::PageSource::Page(0)), (Some(0), diacraft_odg::PageSource::Page(1)), (Some(1), diacraft_odg::PageSource::Page(2))]
+        [(Some(2), rdrawcraft_odg::PageSource::Page(0)), (Some(0), rdrawcraft_odg::PageSource::Page(1)), (Some(1), rdrawcraft_odg::PageSource::Page(2))]
     );
     // An index aligned to the model's pages: the entries in the model's order, an entry with no shapes for a page the index lacks, and nothing when they stand so already.
     assert!(o.index.aligned_to(&[0, 1, 2]).is_none(), "the entries stand as the IDs say");
@@ -731,13 +731,13 @@ fn a_shape_that_carries_tier_2_on_a_page_that_was_added_is_read_back_with_what_i
     let mut shape = rectangle(1, "Box", (3.0, 3.0, 4.0, 2.0));
     Arc::make_mut(&mut shape.sheet)
         .cells
-        .insert(diacraft_doc::CellName::new("Comment"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("on the new page")));
+        .insert(rdrawcraft_doc::CellName::new("Comment"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("on the new page")));
     let page = new_page(&o.doc, 1, "Notes", vec![shape]);
     o.doc.pages.push(Arc::new(page));
     let saved = save(&o);
     let back = reopen(&saved);
     let read = back.doc.pages.get(1).unwrap().shapes.get(0).unwrap().clone();
-    assert_eq!(read.sheet.cell("Comment").and_then(|c| c.value.as_ref()).map(diacraft_doc::Value::text), Some("on the new page"));
+    assert_eq!(read.sheet.cell("Comment").and_then(|c| c.value.as_ref()).map(rdrawcraft_doc::Value::text), Some("on the new page"));
     assert_second_save_is_no_edit(&o, &saved);
 }
 
@@ -883,7 +883,7 @@ fn a_drawing_of_several_pages_under_ids_and_names_of_its_own_is_saved_onto_a_pac
     for (id, name) in [(1, "Intro"), (2, "Page-2"), (7, "Notes & <drafts>")] {
         pages.push(Arc::new(new_page(&o.doc, id, name, vec![rectangle(1, &format!("Box{id}"), (3.0, 3.0, 4.0, 2.0))])));
     }
-    o.doc.pages = diacraft_doc::SharedVec::from_vec(pages);
+    o.doc.pages = rdrawcraft_doc::SharedVec::from_vec(pages);
     let saved = save(&o);
     let after = part(&saved.bytes, "content.xml");
     assert!(!after.contains("draw:name=\"Page-1\""), "the package's page is gone: {after}");
@@ -945,7 +945,7 @@ fn pages_added_with_shapes_of_their_own_number_are_each_read_back_at_their_own_p
         let mut shape = rectangle(id, name, (3.0, 3.0, 4.0, 2.0));
         Arc::make_mut(&mut shape.sheet)
             .cells
-            .insert(diacraft_doc::CellName::new("Comment"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text(name)));
+            .insert(rdrawcraft_doc::CellName::new("Comment"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text(name)));
         shape
     };
     let one = new_page(&o.doc, 2, "One", vec![with_cell(1, "a")]);
@@ -1294,7 +1294,7 @@ fn drawing_with_a_layer_set_on_a_page(document_set: bool, second_own: bool) -> D
 
 /// The names of the rows of a page's `Layer` section.
 fn layer_names(doc: &Document, at: usize) -> Vec<String> {
-    let Some(section) = doc.pages.get(at).and_then(|p| p.sheet.section(&diacraft_doc::SectionKey::new("Layer", None)).cloned()) else {
+    let Some(section) = doc.pages.get(at).and_then(|p| p.sheet.section(&rdrawcraft_doc::SectionKey::new("Layer", None)).cloned()) else {
         return Vec::new();
     };
     section.rows.iter().filter_map(|row| row.cells.get("Name").and_then(|c| c.value.as_ref()).map(|v| v.text().to_owned())).collect()
@@ -1332,7 +1332,7 @@ fn a_page_added_with_the_layer_rows_of_a_page_that_has_a_layer_set_of_its_own_ke
     // A page with no layer rows at all, added beside a document that has a layer set: it reads none (the document file says so).
     let mut o = open(&drawing_with_a_layer_set_on_a_page(true, false));
     let mut page = new_page(&o.doc, 2, "Bare", Vec::new());
-    Arc::make_mut(&mut page.sheet).sections.retain(|s| s.name != diacraft_doc::SectionName::new("Layer"));
+    Arc::make_mut(&mut page.sheet).sections.retain(|s| s.name != rdrawcraft_doc::SectionName::new("Layer"));
     o.doc.pages.push(Arc::new(page));
     let saved = save(&o);
     assert_eq!(layer_names(&reopen(&saved).doc, 2), Vec::<String>::new());

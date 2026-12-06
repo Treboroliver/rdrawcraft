@@ -7,8 +7,8 @@
 //! The recipe of a run by hand is in `docs/development.md` ("How a target is run by hand"); no corpus is committed.
 #![no_main]
 
-use diacraft_help::tables::{Map, Place, Sections, Tips};
-use diacraft_help::{MAX_DESCRIPTION_CHARS, MAX_KEYWORDS, MAX_MAP_ROWS, MAX_PROBLEMS, MAX_TIPS_ROWS, Parts, from_parts};
+use rdrawcraft_help::tables::{Map, Place, Sections, Tips};
+use rdrawcraft_help::{MAX_DESCRIPTION_CHARS, MAX_KEYWORDS, MAX_MAP_ROWS, MAX_PROBLEMS, MAX_TIPS_ROWS, Parts, from_parts};
 use libfuzzer_sys::fuzz_target;
 
 fuzz_target!(|data: &[u8]| {

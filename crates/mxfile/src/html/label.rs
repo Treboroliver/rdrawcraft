@@ -735,7 +735,7 @@ fn note_math(label: &Label, opts: &Options<'_>, reading: &mut Reading<'_>) -> Re
 }
 
 /// Reads an HTML label (the cell's style holds `html=1`) into paragraphs of runs (S-R25): by its own tokenizer, with the budgets of the reader, and with nothing in it run or
-/// fetched. A label past the cap of a label is cut and noted (`drawio_label_too_long`); an element that holds what DiaCraft does not show is dropped and counted
+/// fetched. A label past the cap of a label is cut and noted (`drawio_label_too_long`); an element that holds what RDrawCraft does not show is dropped and counted
 /// (`drawio_label_content_dropped`); a drawing with `math` on counts a label with text to typeset (`drawio_math_shown_as_text`).
 ///
 /// An error is a refusal of the read's work (`drawio_too_complex`): no label is refused for what it holds.

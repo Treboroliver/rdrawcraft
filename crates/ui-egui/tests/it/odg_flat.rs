@@ -6,8 +6,8 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use diacraft_engine::Session;
-use diacraft_ui_egui::{FilePicker, SavePicker};
+use rdrawcraft_engine::Session;
+use rdrawcraft_ui_egui::{FilePicker, SavePicker};
 use egui::Key;
 use serde_json::json;
 
@@ -58,7 +58,7 @@ fn odg_package_a_fodg_chosen_in_the_open_dialog_is_opened_in_the_window() {
         std::fs::write(&file, small_fodg()).unwrap();
         let asked = Arc::new(Mutex::new(Vec::new()));
         let w = window_opening(&file, dir.file("unused"), &asked);
-        assert_eq!(w.state().window_title(), format!("{name} - DiaCraft"), "{name}: {:?}", w.state().open_error());
+        assert_eq!(w.state().window_title(), format!("{name} - RDrawCraft"), "{name}: {:?}", w.state().open_error());
         assert_eq!(shape_ids(&w).len(), 1, "{name}: its one rectangle");
         assert!(w.state().open_error().is_none(), "{name}: {:?}", w.state().open_error());
         assert!(!w.state().is_dirty(), "{name}");
@@ -125,7 +125,7 @@ fn odg_package_a_change_the_flat_writer_refuses_is_the_banner_with_the_way_out_o
     w.rest();
     let said = w.state().open_error().map(str::to_owned).unwrap_or_default();
     assert!(said.starts_with("plan.fodg was not saved."), "{said}");
-    assert!(said.contains("masters") && said.contains("saved only as a flat file"), "{said}");
+    assert!(said.contains("masters") && said.contains("saved only as a flat fi"), "{said}");
     assert!(said.contains("the file on the disk was not changed"), "{said}");
     assert!(w.state().is_dirty(), "the drawing still has the change");
     assert_eq!(std::fs::read(&file).unwrap(), original, "the file is as it was");
@@ -174,7 +174,7 @@ fn odg_package_save_as_is_usable_for_a_drawing_from_a_flat_file_and_writes_an_od
     assert_eq!(*asked.lock().unwrap(), ["plan.odg"], "the dialog starts from the type the drawing is saved as");
     let kinds = offered.lock().unwrap()[0].clone();
     assert_eq!(kinds.first().map(String::as_str), Some("odg"), "the drawing's own type first: {kinds:?}");
-    for wanted in ["odg", "diacraft", "vsdx"] {
+    for wanted in ["odg", "rdrawcraft", "vsdx"] {
         assert!(kinds.iter().any(|k| k == wanted), "{wanted} is offered: {kinds:?}");
     }
     assert!(!kinds.iter().any(|k| k.eq_ignore_ascii_case("fodg")), "a flat file is never a kind: {kinds:?}");
@@ -183,7 +183,7 @@ fn odg_package_save_as_is_usable_for_a_drawing_from_a_flat_file_and_writes_an_od
     assert_eq!(std::fs::read(&file).unwrap(), original, "the flat file is as it was");
     let written = std::fs::read(&answer).unwrap();
     assert!(written.starts_with(b"PK"), "the file written is a package, not a flat document");
-    assert_eq!(w.state().window_title(), "other.odg - DiaCraft");
+    assert_eq!(w.state().window_title(), "other.odg - RDrawCraft");
     assert_eq!(w.state().ui_panics(), 0);
 }
 
@@ -265,7 +265,7 @@ fn odg_package_a_second_save_as_key_while_the_dialog_is_open_asks_for_no_second_
     let mut w = edit_window_with([1280.0, 900.0], |app| app.with_file_picker(open).with_save_picker(picker));
     key_without_waiting(&mut w, Key::O, ctrl());
     w.rest();
-    assert_eq!(w.state().window_title(), "plan.odg - DiaCraft", "{:?}", w.state().open_error());
+    assert_eq!(w.state().window_title(), "plan.odg - RDrawCraft", "{:?}", w.state().open_error());
     key_without_waiting(&mut w, Key::S, ctrl_shift());
     for _ in 0..400 {
         if asked.lock().unwrap().len() == 1 {

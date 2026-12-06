@@ -4,13 +4,13 @@
 use std::borrow::Cow;
 use std::sync::Arc;
 
-use diacraft_container::xml::{El, parse_with};
-use diacraft_doc::{Cell, CellAddr, Document, Master, Page, Shape, ShapeList, Value};
-use diacraft_sheetxml::model::{
+use rdrawcraft_container::xml::{El, parse_with};
+use rdrawcraft_doc::{Cell, CellAddr, Document, Master, Page, Shape, ShapeList, Value};
+use rdrawcraft_sheetxml::model::{
     Budget, CodecError, DecodeNote, OPEN_ELEMENT_ITEMS, OPEN_PART_BYTES, PartSource, check_decodes_from, decode, decode_from, open_limits,
     written_len,
 };
-use diacraft_testkit::model::{ModelSize, any_document};
+use rdrawcraft_testkit::model::{ModelSize, any_document};
 use proptest::prelude::*;
 
 use super::model_diff::first_difference;

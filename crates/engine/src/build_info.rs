@@ -1,23 +1,23 @@
 //! What the build says of itself: the build line and the year of the commit it was made from.
 //!
-//! The engine does not find these out. **Each application takes them at build time, in a `build.rs` of its own** (`apps/diacraft/build_info.rs`: `git describe` and the workspace
-//! version, which make the build line, the commit's date, or the variables `DIACRAFT_BUILD_GIT` and `DIACRAFT_BUILD_YEAR` for a tree with no `.git`), and hands them over once at its start
+//! The engine does not find these out. **Each application takes them at build time, in a `build.rs` of its own** (`apps/rdrawcraft/build_info.rs`: `git describe` and the workspace
+//! version, which make the build line, the commit's date, or the variables `RDRAWCRAFT_BUILD_GIT` and `RDRAWCRAFT_BUILD_YEAR` for a tree with no `.git`), and hands them over once at its start
 //! ([`set`]). So the engine, which is the layer under every application, is not recompiled when a commit changes (a commit would otherwise
 //! rebuild it and everything above it), and nothing here runs git or reads the clock.
 //!
-//! They are for people: the About panel and the start-up splash of the window (`diacraft-ui-egui`), which show the line under the version, and the answer of `app.version`, which the
+//! They are for people: the About panel and the start-up splash of the window (`rdrawcraft-ui-egui`), which show the line under the version, and the answer of `app.version`, which the
 //! command line and the MCP server pass on. **The build line follows the version** (the plain `0.2.0` for a build of the tag `v0.2.0`, `0.2.0-dev+aab1664d` for a build made before that
-//! tag exists, where `git describe` would say `v0.1.0-1555-gaab1664d`: `apps/diacraft/build_info.rs`, `identify`). Until an application sets them, the line reads `unknown` and the year
+//! tag exists, where `git describe` would say `v0.1.0-1555-gaab1664d`: `apps/rdrawcraft/build_info.rs`, `identify`). Until an application sets them, the line reads `unknown` and the year
 //! [`LAST_RESORT_YEAR`].
 
 use std::sync::OnceLock;
 
 use crate::text::shown;
 
-/// What the build line reads when no application has said: a tree built with no `.git` and no `DIACRAFT_BUILD_GIT`.
+/// What the build line reads when no application has said: a tree built with no `.git` and no `RDRAWCRAFT_BUILD_GIT`.
 pub const UNKNOWN_GIT: &str = "unknown";
 
-/// The year of last resort, when there is no commit date, no `DIACRAFT_BUILD_YEAR` and no `SOURCE_DATE_EPOCH`: the year of the first public work.
+/// The year of last resort, when there is no commit date, no `RDRAWCRAFT_BUILD_YEAR` and no `SOURCE_DATE_EPOCH`: the year of the first public work.
 pub const LAST_RESORT_YEAR: &str = "2026";
 
 /// The most characters of either text. A line such as `v0.1.0-766-g106427ea-dirty` is 26 and `0.2.0-dev+aab1664d.dirty` is 24; the build script refuses anything longer than 48.
@@ -27,7 +27,7 @@ const MAX_CHARS: usize = 64;
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct BuildInfo {
     /// The build line, made at build time from `git describe --tags --always --dirty` and the workspace version (`0.2.0` for a build of its tag, `0.2.0-dev+aab1664d` before the tag
-    /// exists, `0.2.0+12.aab1664d` twelve commits after it), or the text of `DIACRAFT_BUILD_GIT`, or `unknown`. The field keeps its first name, and so does the `git` of `app.version`.
+    /// exists, `0.2.0+12.aab1664d` twelve commits after it), or the text of `RDRAWCRAFT_BUILD_GIT`, or `unknown`. The field keeps its first name, and so does the `git` of `app.version`.
     pub git: String,
     /// The year the build's commit was made, as four digits.
     pub year: String,
@@ -97,6 +97,6 @@ mod tests {
         assert_eq!(get(), BuildInfo { git: "v9.8.7-12-gabc1234".to_owned(), year: "2031".to_owned() });
         let mut session = Session::new();
         let answer = session.execute("app.version", &json!({})).expect("app.version runs with no document");
-        assert_eq!(answer, json!({"app": "diacraft", "version": env!("CARGO_PKG_VERSION"), "git": "v9.8.7-12-gabc1234", "year": "2031"}));
+        assert_eq!(answer, json!({"app": "rdrawcraft", "version": env!("CARGO_PKG_VERSION"), "git": "v9.8.7-12-gabc1234", "year": "2031"}));
     }
 }

@@ -1,6 +1,6 @@
 //! A shape's text, written from the model (the native-format design's
 //! §3.3 and §3.4): **the model writer writes every paragraph, run, list, heading and field a new shape holds as the markup an `.odg` has for it**, and where the file can say all of the text,
-//! DiaCraft's extension carries none of it.
+//! RDrawCraft's extension carries none of it.
 //!
 //! * **Paragraphs and runs.** Each paragraph is a `text:p` (`text:h` when the file's own was one); each stretch of characters under one `Character` row that writes an attribute is a
 //!   `text:span` of an automatic text style, a paragraph whose `Paragraph` row writes one names an automatic paragraph style. White space is written as R24 has it (`text:s`, `text:tab`,
@@ -12,23 +12,23 @@
 //! * **Lists** are `text:list` and `text:list-item` as held (a numbered list, a nested list, a list's own attributes), or, for a paragraph whose row says a bullet and has no held lists, a list with
 //!   an automatic list style, the paragraphs of one row at one place being the items of one list.
 //! * **Fields.** `PAGENUMBER()`, `PAGECOUNT()`, `FILENAME()` and `NOW()` are `text:page-number`, `text:page-count`, `text:file-name` and `text:date` (`text:time` where the row's `Format` is a clock
-//!   and no date), as the reader reads them, **whatever else the row holds**. A VSDX file's field rows also hold a `Type` and a `Format`, so DiaCraft's extension carries the row.
+//!   and no date), as the reader reads them, **whatever else the row holds**. A VSDX file's field rows also hold a `Type` and a `Format`, so RDrawCraft's extension carries the row.
 //!   A `NOW()` row with a stated date writes `text:date-value` or `text:time-value` on its element, whatever text it shows. Any other field is its shown text, and the save says so
 //!   ([`SaveNote::FieldAsText`]).
 //! * **What the file cannot say is carried** ([`Rich::native`] false): a carriage return, a tab stop marker, a row with a cell no attribute holds or one that is a formula, a row **no held stamp
 //!   confirms** (the reader would number it and give it the cells of its chain, which are not the model's), a field the file cannot hold whole (a field row that holds more than its `Value`, or a
-//!   `Value` that neither its text nor its date attribute gives). DiaCraft's extension then carries the text and its rows as it always did, and the file shows the text all the same.
+//!   `Value` that neither its text nor its date attribute gives). RDrawCraft's extension then carries the text and its rows as it always did, and the file shows the text all the same.
 //!
-//! **Hostile input.** Every paragraph, run, list level and field is charged before it is made; a list is at most [`MAX_LIST_LEVELS`] and the depth of the files DiaCraft reads deep; the sweep that opens and
+//! **Hostile input.** Every paragraph, run, list level and field is charged before it is made; a list is at most [`MAX_LIST_LEVELS`] and the depth of the files RDrawCraft reads deep; the sweep that opens and
 //! closes the elements of a paragraph is linear in its runs, and keeps its stack on the heap.
 
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_fonts::script::FontSlot;
+use rdrawcraft_fonts::script::FontSlot;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Document, HeldStyleValue, MAX_LIST_LEVELS, OdfListLevel, OdfParagraph, OdfRun, OdfText, RawAttrs, RawElement, RawNode, Row, Shape, Sheet,
     TextGroup, stamp_text_group,
 };
@@ -53,8 +53,8 @@ fn refuse<T>(words: &'static str) -> Result<T, WriteError> {
 /// How many held paragraphs after the last matched one a paragraph of the model is looked for among: a paragraph typed or taken out between two the file had moves the match by one.
 const LOOKAHEAD: usize = 4;
 
-/// The words of a refusal of a list nested deeper than the files DiaCraft reads.
-const WORDS_LIST_DEPTH: &str = "a list nested deeper than the files DiaCraft reads allow (each level of a list is two levels of the part's markup)";
+/// The words of a refusal of a list nested deeper than the files RDrawCraft reads.
+const WORDS_LIST_DEPTH: &str = "a list nested deeper than the files RDrawCraft reads allow (each level of a list is two levels of the part's markup)";
 
 /// The words of a refusal of a text with more list levels than the model holds at most.
 const WORDS_LIST_LEVELS: &str = "a paragraph in more lists than a drawing holds (256)";
@@ -71,7 +71,7 @@ pub(crate) struct Rich {
     pub read: Vec<(usize, String)>,
     /// The plain characters the file reads as, the paragraphs joined by U+000A.
     pub plain: String,
-    /// The file says all of the text: DiaCraft's extension carries none of it, and none of its rows.
+    /// The file says all of the text: RDrawCraft's extension carries none of it, and none of its rows.
     pub native: bool,
 }
 
@@ -183,7 +183,7 @@ pub(crate) struct Tables {
     fonts: HashMap<i64, String>,
 }
 
-/// The most entries the font table of a document holds (`diacraft_doc::MAX_STYLES` is the nearest cap the model checks; a table past it is read as far as it goes).
+/// The most entries the font table of a document holds (`rdrawcraft_doc::MAX_STYLES` is the nearest cap the model checks; a table past it is read as far as it goes).
 const MOST_FACES: usize = 1 << 17;
 
 /// How the lists round a paragraph are written.
@@ -560,8 +560,8 @@ type RunsByRange<'a> = HashMap<(usize, usize), &'a OdfRun>;
 /// none because its own text is the text of an element inside it, over the same characters** (`<text:span><text:a>here</text:a></text:span>`: a span that has no characters of its own has no
 /// row of its own, and its stamp is the empty row's; the characters of the element read through the span's style, which is the model's row for them). `holds_element` says an element of the file
 /// lies over the same characters.
-fn stands_for_row(run: &OdfRun, row_stamp: diacraft_doc::Stamp, holds_element: bool) -> bool {
-    run.style.stamp == Some(row_stamp) || (holds_element && run.style.stamp == Some(diacraft_doc::stamp_text_row(&Row::default())))
+fn stands_for_row(run: &OdfRun, row_stamp: rdrawcraft_doc::Stamp, holds_element: bool) -> bool {
+    run.style.stamp == Some(row_stamp) || (holds_element && run.style.stamp == Some(rdrawcraft_doc::stamp_text_row(&Row::default())))
 }
 
 /// What the writer of one paragraph is given.
@@ -656,7 +656,7 @@ impl Editor<'_, '_> {
             }
         }
         // **The runs the file had inside a stretch of one row are written as they were**: the model holds three runs of one style as one stretch of one row, and one span
-        // over it was no span of the file's, so the row was "not confirmed" and the text rode in DiaCraft's data whole (a paragraph the reader then read back with the markup's runs
+        // over it was no span of the file's, so the row was "not confirmed" and the text rode in RDrawCraft's data whole (a paragraph the reader then read back with the markup's runs
         // forgotten: the hyperlinks among them, and a check that found one run where it had three).
         let stretches = self.split_at_held_runs(stretches, (&span_by, &elem_by), char_rows)?;
         // The row the paragraph's own text is on, when the file's paragraph says it (the text properties of its style): its stamp is the whole row's.
@@ -1032,12 +1032,12 @@ impl Editor<'_, '_> {
 
     /// The kept styles of the two families by name, and the namespaces the root of the part and the container of its automatic styles bound as read: found once for the save, charged by what
     /// they walk (the security scan's finding: each style looked for scanned every kept style).
-    fn index_text_styles(&mut self, odf: &diacraft_doc::OdfDoc) -> Result<(), WriteError> {
+    fn index_text_styles(&mut self, odf: &rdrawcraft_doc::OdfDoc) -> Result<(), WriteError> {
         use super::super::kept::{Bindings, declare_into};
         if !self.book.as_ref().is_some_and(|b| b.text_remainders.is_none()) {
             return Ok(());
         }
-        let held_roots: Vec<&diacraft_doc::RawAttrs> = ["content.xml", "content.xml/office:automatic-styles"]
+        let held_roots: Vec<&rdrawcraft_doc::RawAttrs> = ["content.xml", "content.xml/office:automatic-styles"]
             .iter()
             .filter_map(|key| odf.roots.iter().find(|(n, _)| &**n == *key).map(|(_, a)| a))
             .collect();
@@ -1081,7 +1081,7 @@ impl Editor<'_, '_> {
         let attrs = el.children.iter().fold(0usize, |sum, c| sum.saturating_add(if let RawNode::Element(e) = c { e.attrs.len() } else { 0 }));
         self.work.charge_steps(el.children.len().saturating_add(attrs).saturating_add(el.attrs.len()))?;
         // The namespace of a prefix where an attribute stands: the properties element's own declarations, then the style's, then the container's and the root's as read (never the prefix's spelling).
-        let declared = |attrs: &diacraft_doc::RawAttrs| -> HashMap<String, String> {
+        let declared = |attrs: &rdrawcraft_doc::RawAttrs| -> HashMap<String, String> {
             let mut own = Bindings::new();
             declare_into(&mut own, attrs.iter());
             own
@@ -1142,7 +1142,7 @@ impl Editor<'_, '_> {
                     (Some(ns), _) => {
                         if !written.contains(&(ns, local)) && seen.insert((ns, local.to_owned())) {
                             // **A weight, a slant or a variant that ODF 1.4 lists no value for** (a file of ODF 1.0 or 1.1 takes any text there) is written as the value it lists nearest, and the
-                            // value it had rides in DiaCraft's own attribute on the same element (`ext::odf14::form_14`), as `text:enable-numbering` does below; a read gives it back
+                            // value it had rides in RDrawCraft's own attribute on the same element (`ext::odf14::form_14`), as `text:enable-numbering` does below; a read gives it back
                             // while the attribute beside it is the one written. A part of ODF 1.0 or 1.1 takes any text and is written as it was.
                             let space = if ns == Ns::Fo { crate::ext::odf14::Space::Fo } else { crate::ext::odf14::Space::Style };
                             let form = (!self.legacy && local_name == "text-properties")
@@ -1150,12 +1150,12 @@ impl Editor<'_, '_> {
                                 .flatten()
                                 .and_then(|(kind, carrier)| crate::ext::odf14::form_14(kind, text).map(|form| (form, carrier)));
                             match form {
-                                Some((form, carrier)) if foreign_seen.insert((diacraft_doc::DIACRAFT_URN.to_owned(), carrier.to_owned())) => {
+                                Some((form, carrier)) if foreign_seen.insert((rdrawcraft_doc::RDRAWCRAFT_URN.to_owned(), carrier.to_owned())) => {
                                     self.work.forms_1_4 = true;
                                     target.push((ns, local.to_owned(), form.to_owned()));
                                     foreign_target.push(Foreign {
                                         prefix: crate::ext::names::PREFIX.to_owned(),
-                                        uri: diacraft_doc::DIACRAFT_URN.to_owned(),
+                                        uri: rdrawcraft_doc::RDRAWCRAFT_URN.to_owned(),
                                         local: carrier.to_owned(),
                                         value: text.to_owned(),
                                     });
@@ -1170,16 +1170,16 @@ impl Editor<'_, '_> {
                         }
                     }
                     // **An attribute of the standard's own that the schema of the version written has no place for there** (a file of ODF 1.0 or 1.1 takes any): not written as it stands. One that an earlier
-                    // version had and no later has rides in DiaCraft's own attribute on the same element (`diacraft:older-...`, as a style sheet's rides in the document file), and
+                    // version had and no later has rides in RDrawCraft's own attribute on the same element (`diacraft:older-...`, as a style sheet's rides in the document file), and
                     // is neither counted nor said; any other is left out and counted. (A part of ODF 1.0 or 1.1 takes any attribute there and would be written as it was; the model writer, the only writer
                     // of a style's remainder, labels every part 1.4, so the guard is the rule for a part nothing writes today.)
                     (None, Some(uri)) if !self.legacy && crate::ext::odf14::refused_on_properties(local_name, uri, local) => {
                         match crate::ext::odf14::carrier_on_properties(local_name, uri, local) {
                             Some(carrier) => {
-                                if foreign_seen.insert((diacraft_doc::DIACRAFT_URN.to_owned(), carrier.to_owned())) {
+                                if foreign_seen.insert((rdrawcraft_doc::RDRAWCRAFT_URN.to_owned(), carrier.to_owned())) {
                                     foreign_target.push(Foreign {
                                         prefix: crate::ext::names::PREFIX.to_owned(),
-                                        uri: diacraft_doc::DIACRAFT_URN.to_owned(),
+                                        uri: rdrawcraft_doc::RDRAWCRAFT_URN.to_owned(),
                                         local: carrier.to_owned(),
                                         value: text.to_owned(),
                                     });
@@ -1268,7 +1268,7 @@ impl Editor<'_, '_> {
                 self.work.forms_1_4 = true;
                 carriers.push(Foreign {
                     prefix: crate::ext::names::PREFIX.to_owned(),
-                    uri: diacraft_doc::DIACRAFT_URN.to_owned(),
+                    uri: rdrawcraft_doc::RDRAWCRAFT_URN.to_owned(),
                     local: carrier.to_owned(),
                     value: std::mem::take(text),
                 });
@@ -1403,7 +1403,7 @@ impl Editor<'_, '_> {
                 target.push((ns, local.to_owned(), text));
             }
         }
-        // **A weight, a slant or a variant that ODF 1.4 lists no value for** is written as the value it lists nearest, and the value it had rides in DiaCraft's own attribute beside it, as
+        // **A weight, a slant or a variant that ODF 1.4 lists no value for** is written as the value it lists nearest, and the value it had rides in RDrawCraft's own attribute beside it, as
         // the remainder's are: a statement a held value makes is the file's, and an earlier version of the standard took any text there.
         let (mut carriers, mut text_carriers) = (Vec::new(), Vec::new());
         if !self.legacy {
@@ -1670,7 +1670,7 @@ impl Editor<'_, '_> {
     }
 
     /// The automatic list style a bullet row asks for (the table's character or `BulletStr`, the face and the size of the bullet, and the label's margin and indent): **one the part
-    /// holds with this very content is that style** (a file DiaCraft wrote holds the list style it made as the document's data, and a save that made it again would add a second for each save),
+    /// holds with this very content is that style** (a file RDrawCraft wrote holds the list style it made as the document's data, and a save that made it again would add a second for each save),
     /// else a new one named by R27. A bullet of more than one character is cut to its first (a level holds one: the row is carried).
     fn list_style_of(&mut self, props: &Arc<Props>) -> Result<String, WriteError> {
         if let Some(done) = self.texts.lists.get(&props.key) {
@@ -1857,7 +1857,7 @@ impl Editor<'_, '_> {
 struct FieldKind {
     /// The local name of the element: `page-number`, `page-count`, `file-name`, `date` or `time`.
     local: &'static str,
-    /// The element reads back as the whole row: only its `Value`, from the text it shows or from its date attribute. DiaCraft's extension carries rows with more, such as a `Type` or a `Format`.
+    /// The element reads back as the whole row: only its `Value`, from the text it shows or from its date attribute. RDrawCraft's extension carries rows with more, such as a `Type` or a `Format`.
     whole: bool,
 }
 
@@ -1871,7 +1871,7 @@ fn field_kind(rows: &HashMap<u32, &Row>, ix: u32, shown: &str) -> Option<FieldKi
     let clock = element == "date" && row.cells.get("Format").and_then(|f| f.value.as_ref()).is_some_and(|f| picture_is_clock(f.text()));
     // The field element gives the row's value through its characters or through its date attribute.
     let only_value = row.cells.len() == 1 && value.extra.is_none() && value.raw.is_empty();
-    let same = value.value.as_ref().map(diacraft_doc::Value::text) == Some(shown);
+    let same = value.value.as_ref().map(rdrawcraft_doc::Value::text) == Some(shown);
     Some(FieldKind { local: if clock { "time" } else { element }, whole: only_value && (same || stated_date(row).is_some()) })
 }
 
@@ -1882,7 +1882,7 @@ fn stated_date(row: &Row) -> Option<&str> {
     if value.formula.text().and_then(field_element) != Some("date") || value.unit.as_deref() != Some("DATE") {
         return None;
     }
-    let held = value.value.as_ref().map(diacraft_doc::Value::text)?;
+    let held = value.value.as_ref().map(rdrawcraft_doc::Value::text)?;
     (date_time(held, false).as_deref() == Some(held)).then_some(held)
 }
 
@@ -1939,10 +1939,10 @@ fn stating<'e>(shell: &'e RawElement, date: &str, text_prefix: &str, scopes: &Sc
 fn list_signature(text: &str) -> Option<String> {
     use super::super::scan::{FO_URI, STYLE_URI, SVG_URI, TEXT_URI};
     let wrapped = format!("<w xmlns:text=\"{TEXT_URI}\" xmlns:style=\"{STYLE_URI}\" xmlns:fo=\"{FO_URI}\" xmlns:svg=\"{SVG_URI}\">{text}</w>");
-    let mut root = diacraft_container::xml::parse(wrapped.as_bytes()).ok()?;
+    let mut root = rdrawcraft_container::xml::parse(wrapped.as_bytes()).ok()?;
     let mut found = None;
     for child in &mut root.children {
-        if let diacraft_container::xml::Node::El(el) = child {
+        if let rdrawcraft_container::xml::Node::El(el) = child {
             el.attrs.retain(|(k, _)| k != "style:name" && !k.starts_with("xmlns"));
             found = Some(el.clone());
             break;
@@ -1950,7 +1950,7 @@ fn list_signature(text: &str) -> Option<String> {
     }
     let el = found?;
     let mut out: Vec<u8> = Vec::new();
-    diacraft_container::xml::write_element(&mut out, &el).ok()?;
+    rdrawcraft_container::xml::write_element(&mut out, &el).ok()?;
     String::from_utf8(out).ok()
 }
 
@@ -1958,7 +1958,7 @@ fn list_signature(text: &str) -> Option<String> {
 /// A file's own markup nests, but the model's runs are the rows' and need not nest in its elements; an element that crosses one is not written (its characters are, from the cells), where
 /// splitting it at every run it crosses would write it again and again.
 ///
-/// **A held cover that would be nested deeper than `max_depth` is not written either** (the part must stay as deep as the files DiaCraft reads allow, and the model's own runs go inside it):
+/// **A held cover that would be nested deeper than `max_depth` is not written either** (the part must stay as deep as the files RDrawCraft reads allow, and the model's own runs go inside it):
 /// the stack of the sweep is the nesting.
 fn drop_crossing(covers: &mut Vec<Cover>, max_depth: usize) -> usize {
     covers.sort_by(|a, b| a.from.cmp(&b.from).then(b.to.cmp(&a.to)));
@@ -2111,9 +2111,9 @@ mod tests {
 
     fn field_row(ix: u32, formula: &str, shown: &str, others: &[(&str, &str)]) -> Row {
         let mut row = Row { ix: Some(ix), ..Row::default() };
-        row.cells.insert(diacraft_doc::CellName::new("Value"), diacraft_doc::Cell::read(Some(formula), Some(shown), None, None, &mut 1_000));
+        row.cells.insert(rdrawcraft_doc::CellName::new("Value"), rdrawcraft_doc::Cell::read(Some(formula), Some(shown), None, None, &mut 1_000));
         for (name, value) in others {
-            row.cells.insert(diacraft_doc::CellName::new(name), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text(value)));
+            row.cells.insert(rdrawcraft_doc::CellName::new(name), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text(value)));
         }
         row
     }
@@ -2169,7 +2169,7 @@ mod tests {
         let row = |formula: &str, value: &str, unit: &str| {
             let mut row = Row { ix: Some(0), ..Row::default() };
             row.cells
-                .insert(diacraft_doc::CellName::new("Value"), diacraft_doc::Cell::read(Some(formula), Some(value), Some(unit), None, &mut 1_000));
+                .insert(rdrawcraft_doc::CellName::new("Value"), rdrawcraft_doc::Cell::read(Some(formula), Some(value), Some(unit), None, &mut 1_000));
             row
         };
         let dated = row("NOW()", "2026-03-04T00:00:00", "DATE");

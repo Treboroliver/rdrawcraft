@@ -3,11 +3,11 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellName, ContentTypeRow, Document, ForeignData, Format, Media, Part, PartRole, RawAttrs, Rel, Shape, ShapeType, Value, VsdxHeld,
 };
-use diacraft_odg::package::Package;
-use diacraft_odg::{Limits, WriteError, WriteOptions, read, write_with};
+use rdrawcraft_odg::package::Package;
+use rdrawcraft_odg::{Limits, WriteError, WriteOptions, read, write_with};
 
 use crate::model_write::blank;
 use crate::write_core::PNG;
@@ -65,7 +65,7 @@ pub(crate) fn drawing(bytes: Vec<u8>, picture: Vec<u8>, with_image_rel: bool) ->
         })),
         ..ForeignData::default()
     }));
-    page.shapes = diacraft_doc::SharedVec::from_vec(vec![Arc::new(shape)]);
+    page.shapes = rdrawcraft_doc::SharedVec::from_vec(vec![Arc::new(shape)]);
     let rel = |source: &str, id: &str, kind: &str, target: &str| Rel {
         source: Arc::from(source),
         id: Arc::from(id),
@@ -157,7 +157,7 @@ fn a_null_class_is_left_out_and_the_number_is_the_lowest_above_every_object_in_u
     assert!(!content.contains("draw:class-id"), "a null class is left out: {content}");
 }
 
-/// An object that cannot be written natively rides in the carrier: its bytes are an entry of DiaCraft's own folder and come back byte for byte, and the shape shows its replacement
+/// An object that cannot be written natively rides in the carrier: its bytes are an entry of RDrawCraft's own folder and come back byte for byte, and the shape shows its replacement
 /// picture where it has one.
 #[test]
 fn an_object_that_is_not_carried_natively_rides_in_the_carrier_and_comes_back_byte_for_byte() {
@@ -175,28 +175,28 @@ fn an_object_that_is_not_carried_natively_rides_in_the_carrier_and_comes_back_by
             .unwrap_or_else(|| panic!("{what}: the object does not come back"));
         assert_eq!(&part.bytes[..], &bytes[..], "{what}");
     }
-    // A replacement DiaCraft cannot draw is a picture frame the writer does not write: refused in words, as a new picture in that format is.
+    // A replacement RDrawCraft cannot draw is a picture frame the writer does not write: refused in words, as a new picture in that format is.
     let refused =
-        written(&drawing(compound(CLASS), b"<svg xmlns=\"x\"/>".to_vec(), true)).expect_err("a replacement that is no picture DiaCraft draws");
+        written(&drawing(compound(CLASS), b"<svg xmlns=\"x\"/>".to_vec(), true)).expect_err("a replacement that is no picture RDrawCraft draws");
     assert!(matches!(&refused, WriteError::Unsupported(w) if w.contains("does not draw")), "{refused}");
 }
 
 /// **The drawing as the file the model writer wrote holds it of what rides.** The model writer writes a carried object as an object frame and takes the VSDX embedding (and the
 /// relationship that named it) out of what rides; a drawing saved into that file with the embedding still riding was an edit with identical bytes, and an edit wrote the object a second time in
-/// DiaCraft's own folder. `without_carried_objects` gives the drawing as the file has it: no embedding, no relationship, the same shapes and pages; `None` where nothing was carried.
+/// RDrawCraft's own folder. `without_carried_objects` gives the drawing as the file has it: no embedding, no relationship, the same shapes and pages; `None` where nothing was carried.
 #[test]
 fn a_carried_objects_embedding_is_out_of_what_rides_in_the_drawing_a_save_into_the_file_is_given() {
     let doc = drawing(compound(CLASS), PNG.to_vec(), true);
-    let stripped = diacraft_odg::without_carried_objects(&doc).unwrap().expect("the object is carried");
+    let stripped = rdrawcraft_odg::without_carried_objects(&doc).unwrap().expect("the object is carried");
     assert!(!stripped.parts.iter().any(|p| p.role == PartRole::Embedding), "the embedding is the frame's own entry in the file");
     assert!(stripped.vsdx.as_ref().is_some_and(|held| held.rels.is_empty()), "and the relationship that named it is no held data");
     assert_eq!(stripped.pages.len(), doc.pages.len());
     assert!(stripped.pages.iter().zip(doc.pages.iter()).all(|(a, b)| Arc::ptr_eq(a, b)), "the pages are the drawing's own");
     assert_eq!(doc.parts.len(), 1, "the drawing a person has still holds it");
     // Nothing carried: an object that cannot go natively rides, and a drawing with no object has nothing to take out.
-    assert!(diacraft_odg::without_carried_objects(&drawing(compound(CLASS), PNG.to_vec(), false)).unwrap().is_none());
-    assert!(diacraft_odg::without_carried_objects(&drawing(b"PK\x03\x04 no compound file".to_vec(), PNG.to_vec(), true)).unwrap().is_none());
-    assert!(diacraft_odg::without_carried_objects(&blank(0)).unwrap().is_none());
+    assert!(rdrawcraft_odg::without_carried_objects(&drawing(compound(CLASS), PNG.to_vec(), false)).unwrap().is_none());
+    assert!(rdrawcraft_odg::without_carried_objects(&drawing(b"PK\x03\x04 no compound file".to_vec(), PNG.to_vec(), true)).unwrap().is_none());
+    assert!(rdrawcraft_odg::without_carried_objects(&blank(0)).unwrap().is_none());
 }
 
 /// The chain on the writer: the file the model writer wrote, saved into with the drawing as the file holds it, is no edit and the same bytes; with the embedding riding it is an edit,
@@ -205,8 +205,8 @@ fn a_carried_objects_embedding_is_out_of_what_rides_in_the_drawing_a_save_into_t
 fn a_save_into_the_file_the_model_writer_wrote_is_no_edit_with_the_embedding_out_of_what_rides() {
     let doc = drawing(compound(CLASS), PNG.to_vec(), true);
     let first = write_with(&doc, None, &WriteOptions::default()).unwrap();
-    let original = diacraft_odg::OriginalPackage { bytes: &first.bytes, index: &first.index };
-    let given = diacraft_odg::without_carried_objects(&doc).unwrap().unwrap();
+    let original = rdrawcraft_odg::OriginalPackage { bytes: &first.bytes, index: &first.index };
+    let given = rdrawcraft_odg::without_carried_objects(&doc).unwrap().unwrap();
     let again = write_with(&given, Some(&original), &WriteOptions::default()).unwrap();
     assert!(!again.edited, "the drawing as the file holds it is no edit");
     assert_eq!(again.bytes, first.bytes, "and the file is as it was");

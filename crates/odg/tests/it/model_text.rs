@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
-use diacraft_container::zip::{ArchiveWriter, Method};
-use diacraft_doc::{Cell, CellName, Document, OdfRun, RawNode, Row, Section, Shape, Text, TextPart, Value};
-use diacraft_odg::package::Package;
-use diacraft_odg::{Limits, SaveNote, WriteOptions, compare_content, read, write_with};
+use rdrawcraft_container::zip::{ArchiveWriter, Method};
+use rdrawcraft_doc::{Cell, CellName, Document, OdfRun, RawNode, Row, Section, Shape, Text, TextPart, Value};
+use rdrawcraft_odg::package::Package;
+use rdrawcraft_odg::{Limits, SaveNote, WriteOptions, compare_content, read, write_with};
 
 use crate::build::{DRAWING, package};
 use crate::drawing::Drawing;
@@ -72,7 +72,7 @@ fn round(doc: &Document) -> (Vec<u8>, Document, Vec<&'static str>) {
     (written.bytes, back, notes)
 }
 
-/// The package with DiaCraft's data taken off every element of `content.xml`: what a program that reads only the standard's markup is given.
+/// The package with RDrawCraft's data taken off every element of `content.xml`: what a program that reads only the standard's markup is given.
 fn without_extension(bytes: &[u8]) -> Vec<u8> {
     let package = Package::read(bytes, &Limits::default()).unwrap();
     let mut writer = ArchiveWriter::new();
@@ -83,7 +83,7 @@ fn without_extension(bytes: &[u8]) -> Vec<u8> {
         let mut data = package.part(&entry.name).unwrap().to_vec();
         if entry.name == "content.xml" {
             let mut text = String::from_utf8(data).unwrap();
-            while let Some(at) = text.find(" diacraft:") {
+            while let Some(at) = text.find(" rdrawcraft:") {
                 // `diacraft:name="value"`: the value has no quote in it (the writer escapes it).
                 let open = text[at..].find('"').unwrap() + at;
                 let close = text[open + 1..].find('"').unwrap() + open + 1;
@@ -259,7 +259,7 @@ fn a_text_with_a_carriage_return_survives_a_model_save() {
     // The file shows three paragraphs, a `CR LF` being one break.
     assert_eq!(xml.matches("<text:p>").count(), 3, "{xml}");
     assert!(xml.contains("<text:p>a</text:p><text:p>b</text:p><text:p>c</text:p>"), "{xml}");
-    // DiaCraft's data carries the exact text, carriage returns and all.
+    // RDrawCraft's data carries the exact text, carriage returns and all.
     assert_eq!(characters(first_shape(&back)), "a\r\nb\rc");
     // A program that reads only the standard's markup reads three paragraphs.
     let (plain, _) = read(&without_extension(&bytes), &Limits::default()).unwrap();
@@ -290,7 +290,7 @@ fn a_text_with_runs_survives_a_model_save() {
     );
     assert!(xml.contains("<style:style style:name=\"T1\" style:family=\"text\"><style:text-properties fo:font-weight=\"bold\""), "{xml}");
     assert!(xml.contains("fo:font-style=\"italic\"") && xml.contains("fo:font-size=\"14pt\""), "{xml}");
-    // DiaCraft reads its own rows back, the very cells.
+    // RDrawCraft reads its own rows back, the very cells.
     assert_eq!(seen(first_shape(&back)), seen(first_shape(&doc)));
     // A program that reads the standard's markup only sees the run bold.
     let (plain, _) = read(&without_extension(&bytes), &Limits::default()).unwrap();
@@ -384,7 +384,7 @@ fn a_numbered_list_survives_a_model_save() {
     assert!(xml.contains("<text:list text:style-name=\"L2\"><text:list-item><text:p>one</text:p></text:list-item><text:list-item><text:p>two</text:p></text:list-item></text:list>"), "{xml}");
     assert!(xml.contains("text:list-level-style-number"), "the held list style is written: {xml}");
     assert_eq!(characters(first_shape(&back)), "one\ntwo");
-    // The file says all of it: DiaCraft's data carries none of the text.
+    // The file says all of it: RDrawCraft's data carries none of the text.
     assert!(!xml.contains("diacraft:text"), "{xml}");
 }
 
@@ -501,7 +501,7 @@ fn a_field_with_no_element_is_written_as_its_shown_text_and_said() {
         let xml = content_of(&bytes);
         assert!(xml.contains(&format!("<text:p>p {shown} q</text:p>")), "{formula}: {xml}");
         assert!(notes.contains(&"field_as_text"), "{formula}: {notes:?}");
-        // The field rides in DiaCraft's data, which reads it back.
+        // The field rides in RDrawCraft's data, which reads it back.
         assert_eq!(fields_of(first_shape(&back)), [(formula.to_owned(), shown.to_owned())], "{formula}");
     }
 }
@@ -678,10 +678,10 @@ fn held_view(shape: &Shape) -> Vec<String> {
         .collect()
 }
 
-/// **An `.odg` visit through DiaCraft has the same content** for the text rows of the design's §3.4 (hand-built vectors): a drawing read, written from the model alone and read again holds the same paragraphs,
-/// the same cells in each paragraph's and run's row, the same fields, the same style names, lists, headings and elements, and **DiaCraft's data carries none of the text**.
+/// **An `.odg` visit through RDrawCraft has the same content** for the text rows of the design's §3.4 (hand-built vectors): a drawing read, written from the model alone and read again holds the same paragraphs,
+/// the same cells in each paragraph's and run's row, the same fields, the same style names, lists, headings and elements, and **RDrawCraft's data carries none of the text**.
 #[test]
-fn an_odg_visit_through_diacraft_has_the_same_content() {
+fn an_odg_visit_through_rdrawcraft_has_the_same_content() {
     for (name, drawing) in vectors() {
         let before = model_of(&drawing);
         let written = write_with(&before, None, &WriteOptions { content_unchanged: true, ..WriteOptions::default() })
@@ -777,9 +777,9 @@ fn a_text_with_a_tab_stop_marker_is_written_and_carried() {
 
 #[test]
 fn a_text_with_an_element_the_model_keeps_among_its_parts_is_written() {
-    let raw = diacraft_doc::RawElement {
+    let raw = rdrawcraft_doc::RawElement {
         name: Arc::from("text:bookmark"),
-        attrs: diacraft_doc::RawAttrs::from_pairs([("text:name", "kept")]),
+        attrs: rdrawcraft_doc::RawAttrs::from_pairs([("text:name", "kept")]),
         children: Vec::new(),
     };
     let doc = doc_with(vec![chars("a"), TextPart::OdfRaw(Box::new(RawNode::Element(raw))), chars("b")], Vec::new());
@@ -793,7 +793,7 @@ fn a_run_s_cell_that_has_no_attribute_of_a_text_style_here_is_carried() {
     let parts = vec![TextPart::Cp(1), chars("x")];
     let doc = doc_with(parts, vec![section("Character", vec![row(1, &[("Style", 1.0), ("Perpendicular", 1.0)])])]);
     let (bytes, back, _) = round(&doc);
-    // The bold is in the file, and the cell the file has no attribute for is in DiaCraft's data.
+    // The bold is in the file, and the cell the file has no attribute for is in RDrawCraft's data.
     assert!(content_of(&bytes).contains("fo:font-weight=\"bold\""), "{}", content_of(&bytes));
     assert_eq!(cells_of(first_shape(&back), "Character", 1), cells_of(first_shape(&doc), "Character", 1));
 }
@@ -875,7 +875,7 @@ fn a_text_format_set_on_a_shape_that_has_no_character_to_carry_it_is_carried() {
 // ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ hostile input
 
 #[test]
-fn a_list_nested_deeper_than_the_files_diacraft_reads_allow_is_refused_in_words() {
+fn a_list_nested_deeper_than_the_files_rdrawcraft_reads_allow_is_refused_in_words() {
     fn nested(depth: usize) -> Drawing {
         let open = r##"<text:list><text:list-item>"##.repeat(depth);
         let close = r##"</text:list-item></text:list>"##.repeat(depth);
@@ -904,7 +904,7 @@ fn a_list_nested_deeper_than_the_files_diacraft_reads_allow_is_refused_in_words(
 
 // ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ the measurement
 
-/// The text of every kind this task writes, as models, for the report: for each, whether the model writer refuses it, and whether DiaCraft's data carries any of its text. Run by hand.
+/// The text of every kind this task writes, as models, for the report: for each, whether the model writer refuses it, and whether RDrawCraft's data carries any of its text. Run by hand.
 #[test]
 #[ignore = "a measurement: run by hand with --nocapture"]
 fn measure_text() {
@@ -941,7 +941,7 @@ fn measure_text() {
                 }
                 println!(
                     "TEXT {name:<44} written, {} {:?}",
-                    if tier2 { "text carried in DiaCraft's data" } else { "text said by the file" },
+                    if tier2 { "text carried in RDrawCraft's data" } else { "text said by the file" },
                     w.notes.iter().map(SaveNote::class).collect::<Vec<_>>()
                 );
             }
@@ -954,7 +954,7 @@ fn measure_text() {
 }
 
 /// A black-box check against LibreOffice, run by hand (ignored): writes each vector as the file holds it (`orig_NN.odg`, the hand-built package) and as the model writer writes it after a visit
-/// (`new_NN.odg`), and the models DiaCraft makes (`made_NN.odg`), into `$ODG_OUT_DIR/in`. A script then converts each with
+/// (`new_NN.odg`), and the models RDrawCraft makes (`made_NN.odg`), into `$ODG_OUT_DIR/in`. A script then converts each with
 /// `soffice -env:UserInstallation=file://$ODG_OUT_DIR/profile --headless --convert-to fodg` and compares the text LibreOffice reads from the two.
 #[test]
 #[ignore = "a black-box check against LibreOffice, run by hand with ODG_OUT_DIR set to an empty folder"]

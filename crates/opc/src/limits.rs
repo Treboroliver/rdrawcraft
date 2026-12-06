@@ -7,12 +7,12 @@
 //!   saw (its column is quoted beside each constant).
 //! * **Labelled choices**: the spec states no number, so this crate picked one, said why, and made it a field of [`Limits`].
 //!
-//! The caps of the archive and of an XML tree are the container crate's (`diacraft_container::limits`, re-exported here under the names
+//! The caps of the archive and of an XML tree are the container crate's (`rdrawcraft_container::limits`, re-exported here under the names
 //! they always had), since an OpenDocument package has the same ones; the caps of the content types stream and of
 //! relationships are this crate's. A limit is checked *before* anything is allocated for the thing it bounds, and the archive's own claims
 //! about its entries (sizes, counts) are never trusted.
 
-pub use diacraft_container::limits::{
+pub use rdrawcraft_container::limits::{
     MAX_PACKAGE_BYTES, MAX_PART_BYTES, MAX_PART_NAME_BYTES, MAX_PARTS, MAX_RATIO, MAX_XML_ATTR_BYTES, MAX_XML_DEPTH, MAX_XML_NODES,
     XML_DEPTH_CEILING, XmlLimits,
 };
@@ -87,8 +87,8 @@ impl Limits {
     }
 
     /// The limits the archive is read with: the caps that are the container's, as they are here.
-    pub(crate) fn container(&self) -> diacraft_container::Limits {
-        diacraft_container::Limits {
+    pub(crate) fn container(&self) -> rdrawcraft_container::Limits {
+        rdrawcraft_container::Limits {
             max_parts: self.max_parts,
             max_package_bytes: self.max_package_bytes,
             max_part_bytes: self.max_part_bytes,

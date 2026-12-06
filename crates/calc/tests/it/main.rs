@@ -62,10 +62,10 @@ mod vectors_unnamed;
 mod whole_page;
 mod worked_out;
 
-use diacraft_calc::{CellAddress, CellError, Clock, EvalCtx, EvalOptions, Evaluator, OperandMode, Value};
-use diacraft_doc::{CellAddr, Document, Owner, RowKey, ShapeRef, SheetRef};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
-use diacraft_units::Unit;
+use rdrawcraft_calc::{CellAddress, CellError, Clock, EvalCtx, EvalOptions, Evaluator, OperandMode, Value};
+use rdrawcraft_doc::{CellAddr, Document, Owner, RowKey, ShapeRef, SheetRef};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_units::Unit;
 
 /// The comparison of the specs' vectors: "Compare numbers within 1E-9".
 pub fn close(a: f64, b: f64) -> bool {

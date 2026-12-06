@@ -1,8 +1,8 @@
 //! The edges of a shape's outline and the connection points on each (of the connection-point doubling design, §1 and §2).
 //!
 //! **The outline** is what the shape's `Geometry` sections draw, read as the renderer and the path functions read it: the effective rows of each section (inherited
-//! from the master), turned into `diacraft_geom` rows by `diacraft_render::geom_rows` and drawn one row at a time by
-//! `diacraft_geom::build_row_draws`, in the shape's own frame. A section whose `NoShow` is 1 draws nothing and gives no edge; `NoFill` and `NoLine` do not matter.
+//! from the master), turned into `rdrawcraft_geom` rows by `rdrawcraft_render::geom_rows` and drawn one row at a time by
+//! `rdrawcraft_geom::build_row_draws`, in the shape's own frame. A section whose `NoShow` is 1 draws nothing and gives no edge; `NoFill` and `NoLine` do not matter.
 //!
 //! **The edges** (§1.2): a straight step is an edge of its own; the curved steps of one row are one curved edge; a run of curved rows from one move that ends where it
 //! began and turns nowhere (every join within [`CORNER_TURN`] degrees, the closing one too) is one closed edge, and so is an `Ellipse` row. An edge shorter than
@@ -13,14 +13,14 @@
 //! as near. Every other row is kept and on no edge: a centre point, a point on a corner, an outward point, an extended row.
 //!
 //! **What it costs.** Everything is charged to the call's [`OutlineWork`] before it is done, by the units the loops walk: the rows of a section (counted over the
-//! shape, its master and the styles before any is merged), the steps drawn, the spline work of `diacraft_geom::Bound`, and the pieces a point is tried against or a
+//! shape, its master and the styles before any is merged), the steps drawn, the spline work of `rdrawcraft_geom::Bound`, and the pieces a point is tried against or a
 //! length is worked out for (arc calls). A call that spends one of them stops there: the shape that met the limit and every shape after it are refused in words.
 
 use std::sync::Arc;
 
-use diacraft_doc::{CellAddr, EffectiveRow, FormulaSlot, RowKey, SectionKey, ShapeRef, SheetRef};
-use diacraft_geom::kurbo::{ParamCurve, ParamCurveArclen, ParamCurveArea, ParamCurveDeriv, ParamCurveNearest, PathSeg, Point, Rect, Size, Vec2};
-use diacraft_geom::{Bound, DrawStep, GeomError, MAX_ROWS, RowDraw, build_row_draws, is_closed};
+use rdrawcraft_doc::{CellAddr, EffectiveRow, FormulaSlot, RowKey, SectionKey, ShapeRef, SheetRef};
+use rdrawcraft_geom::kurbo::{ParamCurve, ParamCurveArclen, ParamCurveArea, ParamCurveDeriv, ParamCurveNearest, PathSeg, Point, Rect, Size, Vec2};
+use rdrawcraft_geom::{Bound, DrawStep, GeomError, MAX_ROWS, RowDraw, build_row_draws, is_closed};
 
 use super::{MAX_CONNECTION_ROWS_READ, Skip};
 use crate::draw::Reader;
@@ -49,10 +49,10 @@ pub const MAX_OUTLINE_SECTIONS: usize = 64;
 /// and no step).
 pub const MAX_OUTLINE_ROWS: usize = 1_000_000;
 
-/// The most steps one call draws, over all its shapes (`diacraft_geom::Bound::path_elements`).
+/// The most steps one call draws, over all its shapes (`rdrawcraft_geom::Bound::path_elements`).
 pub const MAX_OUTLINE_STEPS: usize = 1_000_000;
 
-/// The most spline work, in multiplications, one call spends, over all its shapes (`diacraft_geom::Bound::curve_work`).
+/// The most spline work, in multiplications, one call spends, over all its shapes (`rdrawcraft_geom::Bound::curve_work`).
 pub const MAX_OUTLINE_WORK: u64 = 50_000_000;
 
 /// The most arc calls one call makes, over all its shapes: a length worked out, a place found by length and a piece tried against a point, each one.
@@ -421,7 +421,7 @@ enum Flow {
 }
 
 fn seg_of(pen: Point, step: &DrawStep) -> Option<(PathSeg, Point)> {
-    use diacraft_geom::kurbo::{CubicBez, Line, QuadBez};
+    use rdrawcraft_geom::kurbo::{CubicBez, Line, QuadBez};
     let (seg, end) = match *step {
         DrawStep::Jump(_) => return None,
         DrawStep::Line(e) => (PathSeg::Line(Line::new(pen, e)), e),
@@ -1079,7 +1079,7 @@ mod tests {
 
     #[test]
     fn a_tangent_falls_back_to_the_next_control_point_and_a_point_has_none() {
-        use diacraft_geom::kurbo::{CubicBez, QuadBez};
+        use rdrawcraft_geom::kurbo::{CubicBez, QuadBez};
         let c = PathSeg::Cubic(CubicBez::new(Point::new(0.0, 0.0), Point::new(0.0, 0.0), Point::new(0.0, 1.0), Point::new(1.0, 1.0)));
         let start = tangent(&c, true, 1e-12).unwrap();
         assert!((start.x).abs() < 1e-12 && (start.y - 1.0).abs() < 1e-12, "{start:?}");
@@ -1119,7 +1119,7 @@ mod tests {
 
     /// An edge of three pieces: the first two the segment 1 (lengths 1 and 1), then a piece of no length, then the segment 2 (length 2).
     fn three_pieces() -> Edge {
-        use diacraft_geom::kurbo::Line;
+        use rdrawcraft_geom::kurbo::Line;
         let piece = |from: f64, len: f64, segment: u32| Piece {
             seg: PathSeg::Line(Line::new(Point::new(from, 0.0), Point::new(from + len, 0.0))),
             start: from,
@@ -1167,7 +1167,7 @@ mod tests {
         assert!((t.x - 1.0).abs() < 1.0e-12 && t.y.abs() < 1.0e-12);
         assert_eq!(work.arc_calls, 0, "a straight piece costs no arc call");
         // A cubic's direction is its derivative's; one that stops at an end takes the direction of the control point after it.
-        use diacraft_geom::kurbo::CubicBez;
+        use rdrawcraft_geom::kurbo::CubicBez;
         let c = PathSeg::Cubic(CubicBez::new(Point::new(0.0, 0.0), Point::new(0.0, 0.0), Point::new(0.0, 1.0), Point::new(1.0, 1.0)));
         let start = tangent_at(&c, 0.0, 1.0e-12).unwrap();
         assert!(start.x.abs() < 1.0e-12 && (start.y - 1.0).abs() < 1.0e-12, "{start:?}");

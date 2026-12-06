@@ -24,8 +24,8 @@
 
 use std::collections::BTreeMap;
 
-use diacraft_doc::{CellAddr, SheetRef};
-use diacraft_units::{Quantity, Unit};
+use rdrawcraft_doc::{CellAddr, SheetRef};
+use rdrawcraft_units::{Quantity, Unit};
 
 use crate::cells::{CellEval, CellKey};
 use crate::recalc::SheetPlace;

@@ -3,8 +3,8 @@
 
 // Only the test of a link makes a session of its own, and links are Unix's.
 #[cfg(unix)]
-use diacraft_engine::Session;
-use diacraft_engine::{EngineError, OpenProblem};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::{EngineError, OpenProblem};
 use serde_json::{Value, json};
 
 use crate::odg_build::{DRAWING, Dir, TEMPLATE, id_of, open_bytes_in, open_drawing, package, part_bytes, part_of};
@@ -105,7 +105,7 @@ fn an_edited_save_gives_a_package_with_no_thumbnail_one() {
 /// writing nothing); an `.odg` is saved as an `.odg` and to no other type; a new drawing is saved as a VSDX file.
 #[test]
 fn save_as_vsdx_document_keeps_vsdx() {
-    use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape};
+    use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape};
     let dir = Dir::new();
     let vsdx = VsdxBuilder::new().page(PageSpec::new(1, "First").shapes(&shape(5, r#"<Cell N="Width" V="2.50"/>"#))).build();
     let mut s = open_bytes_in(&dir, "plan.vsdx", &vsdx);
@@ -132,7 +132,7 @@ fn save_as_vsdx_document_keeps_vsdx() {
     assert!(matches!(&e, EngineError::BadParams { .. }), "{e:?}");
     assert!(
         e.to_string().contains(
-            "the file name must end in .diacraft, .diacraft-stencil, .diacraft-template, .vsdx, .vsdm, .vssx, .vssm, .vstx, .vstm, .odg or .otg"
+            "the file name must end in .rdrawcraft, .rdrawcraft-stencil, .rdrawcraft-template, .vsdx, .vsdm, .vssx, .vssm, .vstx, .vstm, .odg or .otg"
         ),
         "{e}"
     );
@@ -173,7 +173,7 @@ fn an_odg_is_saved_as_an_odg_and_save_as_another_odg_makes_it_the_drawings_file(
     assert!(words.contains("file name must end in .odg"), "{words}");
     let e = s.execute("file.save_as", &json!({ "path": dir.path("noext") })).unwrap_err();
     assert!(
-        e.to_string().contains("must end in .diacraft") && e.to_string().contains(".odg or .otg") && !e.to_string().contains(&dir.path("noext")),
+        e.to_string().contains("must end in .rdrawcraft") && e.to_string().contains(".odg or .otg") && !e.to_string().contains(&dir.path("noext")),
         "{e}"
     );
 }
@@ -229,7 +229,7 @@ fn an_odg_that_cannot_be_opened_leaves_the_open_document_as_it_was() {
 /// open document as it was.
 #[test]
 fn an_encrypted_odg_and_one_past_a_limit_are_refused_by_their_kind_in_words() {
-    use diacraft_testkit::package::{ZipItem, zip};
+    use rdrawcraft_testkit::package::{ZipItem, zip};
     let dir = Dir::new();
     let mut s = open_drawing(&dir, &four());
     let before = snapshot(&s);

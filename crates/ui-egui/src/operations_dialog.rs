@@ -13,11 +13,11 @@
 //! `operations.fitCurve {tolerance, flags}`, which send the engine's `shape.offset` and `shape.fit_curve` on the shapes selected. **A refusal stays in the dialog, in the engine's
 //! words, and the dialog stays open**; Cancel and Escape change nothing, and Enter is OK while no box has the keyboard.
 
-use diacraft_units::Unit;
+use rdrawcraft_units::Unit;
 use egui::{Context, Id, Key, Modifiers, RichText, vec2};
 use serde_json::json;
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::canvas::page_drawing::PageSettings;
 use crate::measure::{length_text, parse_length};
 use crate::theme::{self, Tokens, size};
@@ -78,7 +78,7 @@ fn shown(inches: f64, unit: Unit) -> String {
     length_text(inches, unit)
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The settings of the page the shapes selected are on (the page's own defaults when there is none).
     fn selection_page_settings(&self) -> PageSettings {
         let page = self.ui.edit.selection_page().or(self.ui.page);

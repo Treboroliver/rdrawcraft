@@ -61,7 +61,7 @@ impl DrawioError {
 
     /// The bytes are not a drawing.
     pub(crate) fn not_a_drawing() -> DrawioError {
-        DrawioError::new(ErrorKind::NotMine, class::NOT_A_DRAWING, "This file is not a diagram file that DiaCraft reads.")
+        DrawioError::new(ErrorKind::NotMine, class::NOT_A_DRAWING, "This file is not a diagram file that RDrawCraft reads.")
     }
 
     /// A file, a page or a value over a cap, with the cap said in `what`.
@@ -79,7 +79,7 @@ impl DrawioError {
         DrawioError::new(
             ErrorKind::TooBig,
             class::OUT_OF_MEMORY,
-            format!("The drawing in this file needs more memory than DiaCraft has for it (more than {} for its shapes).", size_words(max)),
+            format!("The drawing in this file needs more memory than RDrawCraft has for it (more than {} for its shapes).", size_words(max)),
         )
     }
 

@@ -1,9 +1,9 @@
 //! Which face draws what,
 //! and what happens when a name isn't on the machine.
 
-use diacraft_fonts::FontDb;
-use diacraft_fonts::synth::SynthFont;
-use diacraft_text::{BlockFormat, CharFormat, Laid, Note, lay_out};
+use rdrawcraft_fonts::FontDb;
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_text::{BlockFormat, CharFormat, Laid, Note, lay_out};
 
 use crate::{cf, db, lay_text, left, run};
 

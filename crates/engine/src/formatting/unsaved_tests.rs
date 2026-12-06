@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, Document, Owner, RowKey, Shape, Sheet, Value};
+use rdrawcraft_doc::{Cell, CellAddr, Document, Owner, RowKey, Shape, Sheet, Value};
 
 use super::{Paint, QuickStyle, Rgb, ShapeFormat, TextFormat, format_quick_style, format_shapes, format_text};
 use crate::draw::page_mut;
@@ -157,13 +157,13 @@ fn a_run_whose_style_is_a_formula_with_no_saved_value_keeps_what_it_works_out_to
     let mut sheet = Sheet::default();
     sheet.set_cell(&CellAddr::in_row("Character", None, RowKey::Ix(0), "Style"), Cell::with_formula("2+2", None)).unwrap();
     shape.sheet = Arc::new(sheet);
-    shape.text = Some(Arc::new(diacraft_doc::Text {
-        parts: vec![diacraft_doc::TextPart::Cp(0), diacraft_doc::TextPart::Chars("abc".into())],
+    shape.text = Some(Arc::new(rdrawcraft_doc::Text {
+        parts: vec![rdrawcraft_doc::TextPart::Cp(0), rdrawcraft_doc::TextPart::Chars("abc".into())],
         ..Default::default()
     }));
     page_mut(&mut doc, 1).unwrap().shapes.push(Arc::new(shape));
     format_text(&mut doc, 1, &[1], None, &TextFormat { bold: Some(true), ..TextFormat::default() }).unwrap();
-    let style = shape_of(&doc).sheet.section(&diacraft_doc::SectionKey::new("Character", None)).and_then(|s| s.rows.first().cloned()).unwrap();
+    let style = shape_of(&doc).sheet.section(&rdrawcraft_doc::SectionKey::new("Character", None)).and_then(|s| s.rows.first().cloned()).unwrap();
     let cell = style.cells.get("Style").unwrap();
     assert_eq!(cell.value.as_ref().map(Value::text), Some("5"), "underline and bold: {cell:?}");
     assert!(formula_text(cell).is_none(), "a number, and not a formula over it");
@@ -179,13 +179,13 @@ fn a_run_cell_that_holds_a_formula_and_no_saved_value_is_no_plain_number_and_is_
     let mut sheet = Sheet::default();
     sheet.set_cell(&CellAddr::in_row("Character", None, RowKey::Ix(0), "Style"), Cell::with_formula("0+1", None)).unwrap();
     shape.sheet = Arc::new(sheet);
-    shape.text = Some(Arc::new(diacraft_doc::Text {
-        parts: vec![diacraft_doc::TextPart::Cp(0), diacraft_doc::TextPart::Chars("abc".into())],
+    shape.text = Some(Arc::new(rdrawcraft_doc::Text {
+        parts: vec![rdrawcraft_doc::TextPart::Cp(0), rdrawcraft_doc::TextPart::Chars("abc".into())],
         ..Default::default()
     }));
     page_mut(&mut doc, 1).unwrap().shapes.push(Arc::new(shape));
     format_text(&mut doc, 1, &[1], None, &TextFormat { bold: Some(true), ..TextFormat::default() }).unwrap();
-    let row = shape_of(&doc).sheet.section(&diacraft_doc::SectionKey::new("Character", None)).and_then(|s| s.rows.first().cloned()).unwrap();
+    let row = shape_of(&doc).sheet.section(&rdrawcraft_doc::SectionKey::new("Character", None)).and_then(|s| s.rows.first().cloned()).unwrap();
     let cell = row.cells.get("Style").unwrap();
     assert_eq!(cell.value.as_ref().map(Value::text), Some("1"), "{cell:?}");
     assert!(formula_text(cell).is_none(), "the formula is replaced by the number: {cell:?}");
@@ -197,9 +197,9 @@ fn the_look_reader_works_a_cell_with_no_saved_value_out_in_steps_of_its_own() {
     let mut doc = Document::new_blank();
     page_mut(&mut doc, 1).unwrap().shapes.push(Arc::new(Shape::new(1)));
     set(&mut doc, "FillForegnd", Cell::with_formula("RGB(1,2,3)", None));
-    let mut ctx = diacraft_calc::EvalCtx::new(diacraft_calc::EvalOptions::default(), diacraft_calc::Budget::with_steps(0));
+    let mut ctx = rdrawcraft_calc::EvalCtx::new(rdrawcraft_calc::EvalOptions::default(), rdrawcraft_calc::Budget::with_steps(0));
     let reader = super::look::Reader::new(&doc, &mut ctx);
-    let sheet = diacraft_doc::SheetRef::Shape(doc.find_shape(Owner::Page(1), 1).unwrap());
+    let sheet = rdrawcraft_doc::SheetRef::Shape(doc.find_shape(Owner::Page(1), 1).unwrap());
     assert_eq!(reader.colour(&sheet, &CellAddr::direct("FillForegnd")), Some(Rgb(1, 2, 3)));
 }
 

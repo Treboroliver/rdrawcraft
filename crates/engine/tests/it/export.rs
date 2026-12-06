@@ -5,8 +5,8 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_engine::{EngineError, Session};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder};
 use serde_json::{Value, json};
 
 use crate::{blank_session, check_session, run, snapshot};
@@ -17,7 +17,7 @@ struct Dir(PathBuf);
 impl Dir {
     fn new() -> Dir {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let dir = std::env::temp_dir().join(format!("diacraft-engine-export-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-engine-export-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&dir).unwrap();
         Dir(dir)
     }
@@ -52,7 +52,7 @@ fn be32(bytes: &[u8], at: usize) -> u32 {
 }
 
 /// What an export must leave as it was: the document, its history, its revision, and whether it is unsaved.
-fn untouched(s: &Session) -> (Option<diacraft_doc::Document>, usize, usize, u64, bool, Option<PathBuf>) {
+fn untouched(s: &Session) -> (Option<rdrawcraft_doc::Document>, usize, usize, u64, bool, Option<PathBuf>) {
     let snap = snapshot(s);
     (snap.document, snap.undo_steps, snap.redo_steps, snap.revision, s.is_dirty(), s.path().map(PathBuf::from))
 }
@@ -97,7 +97,7 @@ fn a_png_is_the_pages_size_at_the_resolution_asked_for() {
     let mut s = session_with_a_shape();
     let (w, h) = {
         let doc = s.document().unwrap();
-        diacraft_render::page_paper_size(doc, 1).unwrap()
+        rdrawcraft_render::page_paper_size(doc, 1).unwrap()
     };
     let path = dir.path("p.png");
     let result = run(&mut s, "file.export", json!({"path": path, "dpi": 50}));

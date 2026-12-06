@@ -4,9 +4,9 @@
 use egui::{Key, Modifiers, Rect};
 use serde_json::{Value, json};
 
-use diacraft_engine::Session;
-use diacraft_ui_egui::DiacraftApp;
-use diacraft_ui_egui::render_worker::bundled_drawer;
+use rdrawcraft_engine::Session;
+use rdrawcraft_ui_egui::RdrawcraftApp;
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
 
 use crate::editing::{click_at, drag_tile_to, drag_with, edit_window, frame_of, key, shape_ids, type_text};
 use crate::fixture;
@@ -218,12 +218,12 @@ fn x_y_and_angle_move_and_turn_the_shape() {
     assert!(near(px, 6.5) && near(py, 3.0), "({px}, {py})");
     type_in(&mut w, "pane.size.angle", "90");
     assert_eq!(shown_in(&w, "pane.size.angle"), "90 deg");
-    let f = diacraft_engine::draw::shape_frame(w.state().session().document().unwrap(), page_id(&w), id).unwrap();
+    let f = rdrawcraft_engine::draw::shape_frame(w.state().session().document().unwrap(), page_id(&w), id).unwrap();
     assert!(near(f.angle.to_degrees(), 90.0), "{}", f.angle);
     assert!(near(f.pin_x, 6.5) && near(f.pin_y, 3.0), "it turned about its pin");
     // A turned shape is resized along its own axes, about its pin.
     type_in(&mut w, "pane.size.width", "3");
-    let f = diacraft_engine::draw::shape_frame(w.state().session().document().unwrap(), page_id(&w), id).unwrap();
+    let f = rdrawcraft_engine::draw::shape_frame(w.state().session().document().unwrap(), page_id(&w), id).unwrap();
     assert!(near(f.width, 3.0) && near(f.pin_x, 6.5) && near(f.pin_y, 3.0), "{f:?}");
     undo(&mut w);
     undo(&mut w);
@@ -443,7 +443,7 @@ fn pan_and_zoom_shows_a_picture_of_the_page_and_the_part_of_it_in_view() {
     assert!(view.width() < thumb.width() * 0.8, "and smaller than it");
     assert!(is_enabled(&w, "pane.pan_zoom.slider") && is_enabled(&w, "pane.pan_zoom.thumb"));
     // The picture draws the outline of the shape (a rectangle's outline is five points: four corners and the first again).
-    let drawn = diacraft_ui_egui::work::work();
+    let drawn = rdrawcraft_ui_egui::work::work();
     assert!(drawn.thumb_builds >= 1 && drawn.thumb_points >= 5, "the lines of the picture were made from the shape's outline: {drawn:?}");
     assert!(drawn.thumb_painted >= 5, "and drawn: {drawn:?}");
     run_command(&mut w, "view.fitPage", json!({}));
@@ -526,7 +526,7 @@ fn demo_window(dir: &TempDir) -> Window {
     let path = fixture::write(dir.path(), "demo.vsdx", &fixture::demo_vsdx());
     let mut session = Session::new();
     session.execute("file.open", &json!({"path": path.to_str().unwrap()})).unwrap();
-    let mut w = fast_window(DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [1280.0, 900.0]);
+    let mut w = fast_window(RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [1280.0, 900.0]);
     w.rest();
     w
 }
@@ -571,9 +571,9 @@ fn explorer_branches_fold_by_command_and_refuse_a_name_that_is_none() {
     let (mut w, _) = window_with_a_shape();
     open(&mut w, "drawing_explorer");
     run_command(&mut w, "window.explorerBranch", json!({"branch": "styles", "open": true}));
-    assert!(w.state().explorer_branch_open(diacraft_ui_egui::Branch::Styles));
+    assert!(w.state().explorer_branch_open(rdrawcraft_ui_egui::Branch::Styles));
     run_command(&mut w, "window.explorerBranch", json!({"branch": "Styles"}));
-    assert!(!w.state().explorer_branch_open(diacraft_ui_egui::Branch::Styles), "no `open` toggles");
+    assert!(!w.state().explorer_branch_open(rdrawcraft_ui_egui::Branch::Styles), "no `open` toggles");
     let words = w.state_mut().execute("window.explorerBranch", &json!({"branch": "nothing"})).unwrap_err().to_string();
     assert!(words.contains("no branch") && words.contains("foreground_pages"), "{words}");
 }
@@ -998,7 +998,7 @@ fn window_of(dir: &TempDir, bytes: &[u8]) -> Window {
     let path = fixture::write(dir.path(), "drawing.vsdx", bytes);
     let mut session = Session::new();
     session.execute("file.open", &json!({"path": path.to_str().unwrap()})).unwrap();
-    let mut w = fast_window(DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [1280.0, 900.0]);
+    let mut w = fast_window(RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [1280.0, 900.0]);
     w.rest();
     w
 }

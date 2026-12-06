@@ -13,11 +13,11 @@
 //! **A weight or a rounding typed in a box goes to the shapes the box showed when it took the focus**, in one `shape.format` with their ids, whatever is
 //! selected when it lets go of the focus (`fields.rs`); with more shapes than one command takes (4,096) it is refused in words.
 
-use diacraft_units::Unit;
+use rdrawcraft_units::Unit;
 use egui::{Align2, CornerRadius, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 use serde_json::json;
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::format::Mix;
 use crate::format_fx::PaintKind;
 use crate::measure::{length_text, number_text, parse_length};
@@ -91,14 +91,14 @@ const WEIGHT_STEP: f64 = 0.25;
 /// The effects the Effects tab lists after the Shadow group: none has a command yet (their rows keep the place they had in the list of six).
 const EFFECTS: [&str; 5] = ["Reflection", "Glow", "Soft Edges", "Bevel", "3-D Rotation"];
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// `format.options`: opens the Format Shape pane on a tab (Fill & Line when none is named): what Fill Options, Line Options and More Arrows do.
-    pub(crate) fn format_options_command(&mut self, tab: Option<&str>) -> diacraft_engine::Result<()> {
+    pub(crate) fn format_options_command(&mut self, tab: Option<&str>) -> rdrawcraft_engine::Result<()> {
         let chosen = match tab {
             None => FormatTab::FillLine,
-            Some(name) => FormatTab::from_name(name).ok_or_else(|| diacraft_engine::EngineError::BadParams {
+            Some(name) => FormatTab::from_name(name).ok_or_else(|| rdrawcraft_engine::EngineError::BadParams {
                 cmd: "format.options".to_owned(),
-                msg: format!("no tab `{}`; the tabs are: Fill & Line, Effects, Alt Text", diacraft_engine::shown(name, 32)),
+                msg: format!("no tab `{}`; the tabs are: Fill & Line, Effects, Alt Text", rdrawcraft_engine::shown(name, 32)),
             })?,
         };
         self.ui.panes.format.tab = chosen;

@@ -24,12 +24,12 @@
 
 use std::sync::Arc;
 
-use diacraft_engine::draw::shapedata::MAX_FIELDS;
-use diacraft_engine::{EngineError, Result};
+use rdrawcraft_engine::draw::shapedata::MAX_FIELDS;
+use rdrawcraft_engine::{EngineError, Result};
 use egui::{Context, Id, Key, Modifiers, RichText, TextEdit, Ui, vec2};
 use serde_json::{Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::insert_links::{edit_row, heading, list_row};
 use crate::theme::{self, Tokens, size};
 
@@ -255,7 +255,7 @@ fn bad(cmd: &str, msg: impl Into<String>) -> EngineError {
     EngineError::BadParams { cmd: cmd.to_owned(), msg: msg.into() }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The dialogs' state for the window state and the tests: `null` when closed, else the shape, the fields and the one chosen.
     pub(crate) fn shape_data_state(&self) -> Value {
         let define = self.ui.shape_data.define.as_ref().map(|d| {
@@ -374,7 +374,7 @@ impl DiacraftApp {
             let title = if d.shape.is_empty() {
                 "Define Shape Data".to_owned()
             } else {
-                format!("Define Shape Data - {}", diacraft_engine::shown(&d.shape, 40))
+                format!("Define Shape Data - {}", rdrawcraft_engine::shown(&d.shape, 40))
             };
             ui.label(RichText::new(title).font(theme::font(size::TAB + 1.0)).color(t.text));
             ui.add_space(8.0);
@@ -575,7 +575,7 @@ impl DiacraftApp {
         let mut seen: Vec<(String, egui::Rect, bool)> = Vec::new();
         let modal = egui::Modal::new(Id::unique("ask_shape_data_dialog")).backdrop_color(t.scrim).frame(Self::card_frame(&t)).show(ctx, |ui| {
             ui.set_width(width);
-            let title = if d.shape.is_empty() { "Shape Data".to_owned() } else { format!("Shape Data - {}", diacraft_engine::shown(&d.shape, 40)) };
+            let title = if d.shape.is_empty() { "Shape Data".to_owned() } else { format!("Shape Data - {}", rdrawcraft_engine::shown(&d.shape, 40)) };
             ui.label(RichText::new(title).font(theme::font(size::TAB + 1.0)).color(t.text));
             ui.add_space(8.0);
             egui::ScrollArea::vertical().id_salt("ask_data_rows").max_height(280.0).auto_shrink([false, true]).show(ui, |ui| {

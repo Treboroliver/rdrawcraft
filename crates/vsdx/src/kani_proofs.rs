@@ -1,5 +1,5 @@
 //! Kani proof harnesses for the integer code of the VSDX writer: the place of a typed child among the unknown nodes the model writer weaves back
-//! (`write::model::typed_place`) and the cap of a part of DiaCraft's (`carry::write::too_large`); and the byte code of the objects a save writes
+//! (`write::model::typed_place`) and the cap of a part of RDrawCraft's (`carry::write::too_large`); and the byte code of the objects a save writes
 //! (`write::objects::is_compound`, `sextet`, `too_large`, and `write::model::picture_by_bytes`); and, the numbers of the
 //! comments part (`comments::number`). Run with `cargo xtask kani`
 //! (`docs/development.md`, Proofs).
@@ -22,22 +22,22 @@
 //! 1,024 bytes matched against a folder of ten, six reserved names and the rules of a part name, which a symbolic text of a few characters cannot reach; the unit tests
 //! of `carry.rs` and of the carrier's integration tests enumerate them).
 
-use diacraft_doc::{Passthrough, Placed, RawNode};
+use rdrawcraft_doc::{Passthrough, Placed, RawNode};
 
 use crate::carry::too_large;
 use crate::write::typed_place;
 
-/// `too_large`: a part of DiaCraft's of any length is past the package's cap exactly when it is longer than `MAX_PART_BYTES`; **one byte over is over**.
+/// `too_large`: a part of RDrawCraft's of any length is past the package's cap exactly when it is longer than `MAX_PART_BYTES`; **one byte over is over**.
 #[kani::proof]
 fn a_carried_part_is_too_large_exactly_when_it_is_past_the_packages_cap() {
     let len: usize = kani::any();
-    let cap = diacraft_container::limits::MAX_PART_BYTES;
+    let cap = rdrawcraft_container::limits::MAX_PART_BYTES;
     assert!(too_large(len) == (len as u64 > cap));
     assert!(!too_large(cap as usize) && too_large(cap as usize + 1));
 }
 
 /// `typed_place`, for three unknown nodes that followed **any** numbers of typed children and **any** typed child: its place is its own number and one more for
-/// each unknown node that followed no more typed children than it, which is where `diacraft_sheetxml::build::weave` puts it (its documentation; the tests hold the
+/// each unknown node that followed no more typed children than it, which is where `rdrawcraft_sheetxml::build::weave` puts it (its documentation; the tests hold the
 /// two to each other on real pages); so the places of two children are in their order and never one (each child is past the one before it, and no further than the unknown
 /// nodes that stand between), and nothing wraps, at the largest number too.
 ///
@@ -165,7 +165,7 @@ fn a_base64_character_is_its_place_in_the_alphabet_and_any_other_byte_is_refused
 fn an_object_is_too_large_exactly_when_it_is_past_the_cap_of_a_part() {
     use crate::write::object_too_large;
     let len: usize = kani::any();
-    let cap = diacraft_container::limits::MAX_PART_BYTES;
+    let cap = rdrawcraft_container::limits::MAX_PART_BYTES;
     assert!(object_too_large(len) == (len as u64 > cap));
     assert!(!object_too_large(cap as usize) && object_too_large(cap as usize + 1));
 }

@@ -1,9 +1,9 @@
-//! How a reply goes into a VSDX file and how a file with no record of DiaCraft's own is read (ruling
+//! How a reply goes into a VSDX file and how a file with no record of RDrawCraft's own is read (ruling
 //! Q7: one thread for each page-and-shape anchor, the earliest `Date` first, ties by `CommentID`). Every file is built by the engine itself or written here; every clock is pinned.
 
-use diacraft_engine::Session;
-use diacraft_opc::xml::El;
-use diacraft_testkit::package::{NS_2012, NS_R, PageSpec, Pkg, VIS, VsdxBuilder};
+use rdrawcraft_engine::Session;
+use rdrawcraft_opc::xml::El;
+use rdrawcraft_testkit::package::{NS_2012, NS_R, PageSpec, Pkg, VIS, VsdxBuilder};
 use serde_json::{Value as Json, json};
 
 use crate::edit::drop_shape;
@@ -54,8 +54,8 @@ fn threads(s: &mut Session) -> Vec<(u64, Option<u64>)> {
     run(s, "comment.list", json!({}))["comments"].as_array().unwrap().iter().map(|c| (c["id"].as_u64().unwrap(), c["parent"].as_u64())).collect()
 }
 
-fn package(bytes: &[u8]) -> diacraft_opc::Package {
-    diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).unwrap()
+fn package(bytes: &[u8]) -> rdrawcraft_opc::Package {
+    rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).unwrap()
 }
 
 /// Every part of the package with its bytes, and the content types stream.
@@ -70,7 +70,7 @@ fn items(bytes: &[u8]) -> Vec<(String, Vec<u8>)> {
 /// The `CommentEntry` elements of the saved file's comments part, in its order.
 fn entries(bytes: &[u8]) -> Vec<El> {
     let pkg = package(bytes);
-    let root = diacraft_opc::xml::parse(pkg.part(COMMENTS).expect("a comments part")).unwrap();
+    let root = rdrawcraft_opc::xml::parse(pkg.part(COMMENTS).expect("a comments part")).unwrap();
     let list = root.elements().find(|e| e.name == "CommentList").expect("a CommentList");
     list.elements().cloned().collect()
 }
@@ -200,7 +200,7 @@ fn comments_on_separate_shapes_and_pages_are_dated_by_their_own_thread() {
 }
 
 #[test]
-fn two_roots_diacraft_made_on_one_shape_stay_two_threads() {
+fn two_roots_rdrawcraft_made_on_one_shape_stay_two_threads() {
     let dir = Dir::new();
     let mut s = session();
     let rect = drop_shape(&mut s, "rectangle", 3.0, 3.0);
@@ -210,7 +210,7 @@ fn two_roots_diacraft_made_on_one_shape_stay_two_threads() {
     let first = dir.read("two.vsdx");
     assert_standard(&first);
     let mut back = open(&dir, "two.vsdx");
-    assert_eq!(threads(&mut back), [(a, None), (b, None)], "DiaCraft's record keeps them apart");
+    assert_eq!(threads(&mut back), [(a, None), (b, None)], "RDrawCraft's record keeps them apart");
     run(&mut back, "file.save", json!({}));
     assert_eq!(items(&dir.read("two.vsdx")), items(&first));
     // A reply to the second root, made in the same second, is after every comment of the anchor, which another program shows as one thread.
@@ -233,7 +233,7 @@ fn an_edit_made_in_the_second_of_the_comment_is_dated_after_it() {
     assert_eq!((e["date"].as_str(), e["edit_date"].as_str()), (Some("2031-03-07T10:00:00Z"), Some("2031-03-07T10:00:01Z")));
 }
 
-/// A file another program wrote, with no record of DiaCraft's own: whole seconds with no zone, a `Z`, an offset, comments out of date order and a tie.
+/// A file another program wrote, with no record of RDrawCraft's own: whole seconds with no zone, a `Z`, an offset, comments out of date order and a tie.
 fn other_programs_file() -> Vec<u8> {
     let entry = |id: u32, page: u32, shape: &str, date: &str| {
         format!(
@@ -283,7 +283,7 @@ fn a_file_with_no_record_is_one_thread_for_each_anchor_and_a_save_with_no_edit_c
     let mut again = open(&dir, "other.vsdx");
     run(&mut again, "file.save", json!({}));
     assert_eq!(items(&dir.read("other.vsdx")), items(&saved), "nor by a second save");
-    // An edit that is not of the comments leaves their part as it is, and DiaCraft keeps no record of threads it only read.
+    // An edit that is not of the comments leaves their part as it is, and RDrawCraft keeps no record of threads it only read.
     drop_shape(&mut again, "rectangle", 3.0, 3.0);
     run(&mut again, "file.save", json!({}));
     let edited = dir.read("other.vsdx");
@@ -301,7 +301,7 @@ fn a_reply_added_to_another_programs_file_follows_its_thread_and_keeps_every_id_
     let mut s = open(&dir, "other.vsdx");
     // The clock is before every date of the file: the reply is dated a second after the latest comment of the anchor (comments 1 and 3, 10:00:05).
     s.pin_clock(Some(EARLIER));
-    let made = reply(&mut s, 1, "from DiaCraft");
+    let made = reply(&mut s, 1, "from RDrawCraft");
     assert_eq!(
         (made["id"].as_u64(), made["parent"].as_u64(), made["shape"].as_u64(), made["date"].as_str()),
         (Some(7), Some(2), Some(5), Some("2031-01-01T10:00:06Z"))

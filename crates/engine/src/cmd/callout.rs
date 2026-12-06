@@ -183,7 +183,7 @@ fn detach(s: &mut Session, p: &Value) -> Result<Value> {
 }
 
 /// What a shape is to callouts → `{page, id, is_callout, callouts, target, style, tip}`: the callouts tied to it, the shape it points at, the gallery tile it was made from and where the end of its
-/// leader is on the page in inches (the last two for a callout DiaCraft made).
+/// leader is on the page in inches (the last two for a callout RDrawCraft made).
 fn list(s: &mut Session, p: &Value) -> Result<Value> {
     const ID: &str = "callout.list";
     let id = required_u32(p, "id", ID)?;

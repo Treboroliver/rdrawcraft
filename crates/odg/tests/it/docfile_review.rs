@@ -7,8 +7,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, ForeignData, Master, Media, Shape, ShapeList, ShapeType, Value};
-use diacraft_odg::{Limits, OriginalPackage, WriteError, WriteOptions, WriteWork, Written, read, write_counted};
+use rdrawcraft_doc::{Cell, CellName, ForeignData, Master, Media, Shape, ShapeList, ShapeType, Value};
+use rdrawcraft_odg::{Limits, OriginalPackage, WriteError, WriteOptions, WriteWork, Written, read, write_counted};
 
 use crate::docfile::base;
 use crate::docfile_codec::part_text;
@@ -16,7 +16,7 @@ use crate::docfile_cost::{file_of, package_with};
 use crate::write_core::{Open, open_bytes, real};
 
 /// A save of `doc` over `o`'s file, with the work it counted.
-fn save(doc: &diacraft_doc::Document, o: &Open, work: &mut WriteWork) -> Result<Written, WriteError> {
+fn save(doc: &rdrawcraft_doc::Document, o: &Open, work: &mut WriteWork) -> Result<Written, WriteError> {
     write_counted(doc, Some(&OriginalPackage { bytes: &o.bytes, index: &o.index }), &WriteOptions::default(), work)
 }
 
@@ -45,14 +45,14 @@ fn a_master_past_a_cap_of_the_model_is_left_out_with_a_word_and_the_drawing_is_r
         let (doc, report) =
             read(&package_with(&file), &Limits::default()).unwrap_or_else(|e| panic!("{what}: the drawing was refused: {} ({e})", e.class()));
         assert_eq!(doc.masters.iter().map(|m| m.id).collect::<Vec<_>>(), [2], "{what}: the master beside it is read, and it is left out");
-        assert_eq!(report.warned("diacraft_file_unreadable"), 1, "{what}: said once");
+        assert_eq!(report.warned("rdrawcraft_file_unreadable"), 1, "{what}: said once");
         assert!(report.warnings.iter().any(|w| w.contains("past a limit of the model")), "{what}: in words: {:?}", report.warnings);
     }
     // The depth the model holds is read: 200 levels of shapes.
     let shapes = format!("{}{}", "<diacraft:shape id=\"1\">".repeat(200), "</diacraft:shape>".repeat(200));
     let file = file_of(&format!("<diacraft:master id=\"1\">{shapes}</diacraft:master>"));
     let (doc, report) = read(&package_with(&file), &Limits::default()).unwrap();
-    assert_eq!((doc.masters.len(), report.warned("diacraft_file_unreadable")), (1, 0));
+    assert_eq!((doc.masters.len(), report.warned("rdrawcraft_file_unreadable")), (1, 0));
 }
 
 /// The reader's items are still a refusal of the drawing: a master that spends them is not a damaged one.
@@ -87,7 +87,7 @@ fn a_save_over_a_file_of_a_newer_version_says_the_version_it_wrote() {
     assert!(text.contains("future"), "what this build does not know is kept");
     let (back, report) = read(&saved.bytes, &Limits::default()).unwrap();
     assert_eq!(back.masters.len(), 1);
-    assert_eq!(report.warned("diacraft_version"), 0, "it is a file of this build's version now");
+    assert_eq!(report.warned("rdrawcraft_version"), 0, "it is a file of this build's version now");
 }
 
 /// A save over a file of an older version replaces it, and says so; a save that changes nothing about the file leaves it, and says nothing.
@@ -119,7 +119,7 @@ fn the_masters_trees_stop_being_made_when_the_file_is_past_its_cap() {
     let text: Arc<str> = Arc::from("m".repeat(1 << 20));
     for id in 1..=80 {
         let mut s = Shape::new(1);
-        s.text = Some(Arc::new(diacraft_doc::Text { parts: vec![diacraft_doc::TextPart::Chars(Arc::clone(&text))], ..Default::default() }));
+        s.text = Some(Arc::new(rdrawcraft_doc::Text { parts: vec![rdrawcraft_doc::TextPart::Chars(Arc::clone(&text))], ..Default::default() }));
         o.doc.masters.push(Arc::new(Master { id, shapes: ShapeList::from_vec(vec![Arc::new(s)]), ..Master::default() }));
     }
     let mut work = WriteWork::default();
@@ -142,15 +142,15 @@ fn the_save_counts_its_trees_items_steps_and_pictures() {
     assert_eq!(work.docfile_trees, 3);
     // The items of the file are the elements, attributes and text nodes of the tree that was written, which the part gives again.
     let part = part_text(&saved.bytes);
-    let tree = diacraft_container::xml::parse(part.as_bytes()).unwrap();
+    let tree = rdrawcraft_container::xml::parse(part.as_bytes()).unwrap();
     let mut items = 0u64;
     let mut stack = vec![&tree];
     while let Some(e) = stack.pop() {
         items += 1 + e.attrs.len() as u64;
         for n in &e.children {
             match n {
-                diacraft_container::xml::Node::El(c) => stack.push(c),
-                diacraft_container::xml::Node::Text(_) | diacraft_container::xml::Node::CData(_) => items += 1,
+                rdrawcraft_container::xml::Node::El(c) => stack.push(c),
+                rdrawcraft_container::xml::Node::Text(_) | rdrawcraft_container::xml::Node::CData(_) => items += 1,
                 _ => {}
             }
         }
@@ -169,7 +169,7 @@ fn the_save_counts_its_trees_items_steps_and_pictures() {
     s.kind = ShapeType::Foreign;
     s.foreign = Some(Arc::new(ForeignData { picture: Some(picture), ..ForeignData::default() }));
     doc.masters =
-        diacraft_doc::SharedVec::from_vec(vec![Arc::new(Master { id: 9, shapes: ShapeList::from_vec(vec![Arc::new(s)]), ..Master::default() })]);
+        rdrawcraft_doc::SharedVec::from_vec(vec![Arc::new(Master { id: 9, shapes: ShapeList::from_vec(vec![Arc::new(s)]), ..Master::default() })]);
     let mut work = WriteWork::default();
     save(&doc, &o, &mut work).unwrap();
     assert!(work.docfile_held >= 3 << 20, "{} bytes held for a picture of 1 MiB", work.docfile_held);
@@ -241,12 +241,12 @@ fn a_blob_is_charged_once_by_its_element_its_attribute_and_its_text() {
 fn a_lost_picture_and_unknown_names_are_each_said_in_their_own_class() {
     let master = r#"<diacraft:master id="1"><diacraft:shape id="1" type="Foreign"><diacraft:foreign><diacraft:picture part="p.png" type="image/png" blob="7"/></diacraft:foreign></diacraft:shape></diacraft:master>"#;
     let (_, report) = read(&package_with(&file_of(master)), &Limits::default()).unwrap();
-    assert_eq!(report.warned("diacraft_picture_lost"), 1, "{:?}", report.warning_counts);
+    assert_eq!(report.warned("rdrawcraft_picture_lost"), 1, "{:?}", report.warning_counts);
     assert!(report.warnings.iter().any(|w| w.contains("picture of a master")), "{:?}", report.warnings);
     // A second `sheet` in a shape is not read, and no slot keeps it: the codec counts it as a name it does not know.
     let unknown = r#"<diacraft:master id="1"><diacraft:shape id="1"><diacraft:sheet/><diacraft:sheet/></diacraft:shape><diacraft:shape id="2"><diacraft:sheet/><diacraft:sheet/></diacraft:shape></diacraft:master>"#;
     let (_, report) = read(&package_with(&file_of(unknown)), &Limits::default()).unwrap();
-    assert_eq!(report.warned("diacraft_version"), 1, "once, however many names: {:?}", report.warning_counts);
+    assert_eq!(report.warned("rdrawcraft_version"), 1, "once, however many names: {:?}", report.warning_counts);
 }
 
 /// The cells of an entry's sheet are counted against the document's cells, as the cells of a master are.
@@ -275,7 +275,7 @@ fn what_a_damaged_master_spent_is_charged_and_a_room_it_cannot_pay_refuses_the_r
     let package = package_with(&damaged);
     let reads_in = |max: usize| read(&package, &Limits { max_items: max, ..Limits::default() });
     let (_, report) = reads_in(Limits::default().max_items).unwrap();
-    assert_eq!(report.warned("diacraft_file_unreadable"), 1, "the master is damaged and left out");
+    assert_eq!(report.warned("rdrawcraft_file_unreadable"), 1, "the master is damaged and left out");
     // The least room that reads it, by bisection (a bigger room always reads it).
     let (mut no, mut yes) = (1usize, usize::try_from(report.work.items).unwrap_or(usize::MAX));
     assert!(reads_in(yes).is_ok());
@@ -289,5 +289,5 @@ fn what_a_damaged_master_spent_is_charged_and_a_room_it_cannot_pay_refuses_the_r
     }
     assert_eq!(reads_in(no).err().map(|e| e.class()), Some("too_many_items"), "one item less than the file costs refuses it");
     let ok = reads_in(yes).unwrap().1;
-    assert_eq!(ok.warned("diacraft_file_unreadable"), 1);
+    assert_eq!(ok.warned("rdrawcraft_file_unreadable"), 1);
 }

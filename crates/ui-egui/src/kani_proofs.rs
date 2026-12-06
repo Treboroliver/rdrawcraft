@@ -17,7 +17,7 @@
 //! **Not proved:** `Arrow::on_knob` and `grab_at` (a square root of a sum of two squares against a reach, which Kani's model of `sqrt` does not
 //! settle, and the order of two tests; took the circle handle and the two functions out while the batch ran); `edit::draw::push_point` and `region::push_point` (the bound is one comparison of a
 //! stroke's length, and a stroke of `MOST_POINTS` points is a vector of that many symbolic points); `edit::geom::box_inside` (comparisons, as the engine's `select::box_inside` proved
-//! there); the cleaners of the build's release and year (`apps/diacraft/build_info.rs`, a module of the build scripts, and `trim`, `parse` and `jiff`).
+//! there); the cleaners of the build's release and year (`apps/rdrawcraft/build_info.rs`, a module of the build scripts, and `trim`, `parse` and `jiff`).
 //!
 //! **Not proved here**: the grid of the template tiles (the columns a width holds, `new_page.rs`), which is worked inside the painting of the page and is no function of
 //! its own; `ribbon::design::strip_tiles`, a `const fn` of a flag and an enum of many variants with three answers, which its unit test enumerates.

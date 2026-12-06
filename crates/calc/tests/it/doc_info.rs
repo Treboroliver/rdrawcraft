@@ -7,10 +7,10 @@
 
 use std::sync::Arc;
 
-use diacraft_calc::CellError::{DivZero, Value as ValueError};
-use diacraft_calc::{CellAddress, EvalCtx, EvalOptions, Evaluator, FileInfo};
-use diacraft_doc::{CellEdit, DocProps, Document, Owner, RowKey, ShapeRef, ShapeType, SheetRef, WriteOrigin};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_calc::CellError::{DivZero, Value as ValueError};
+use rdrawcraft_calc::{CellAddress, EvalCtx, EvalOptions, Evaluator, FileInfo};
+use rdrawcraft_doc::{CellEdit, DocProps, Document, Owner, RowKey, ShapeRef, ShapeType, SheetRef, WriteOrigin};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
 
 use crate::{E, mismatch, probe_addr};
 
@@ -69,13 +69,13 @@ fn fixture() -> Document {
 }
 
 /// The probe formula worked out on `sheet` of the fixture.
-fn on(sheet: SheetRef, formula: &str) -> diacraft_calc::Value {
+fn on(sheet: SheetRef, formula: &str) -> rdrawcraft_calc::Value {
     on_with(&fixture(), sheet, formula, EvalOptions::default())
 }
 
-fn on_with(doc: &Document, sheet: SheetRef, formula: &str, options: EvalOptions) -> diacraft_calc::Value {
+fn on_with(doc: &Document, sheet: SheetRef, formula: &str, options: EvalOptions) -> rdrawcraft_calc::Value {
     let mut doc = doc.clone();
-    let edit = CellEdit::Formula { formula: Arc::new(diacraft_formula::parse(formula)), value: Some(diacraft_doc::Value::from_text("0")) };
+    let edit = CellEdit::Formula { formula: Arc::new(rdrawcraft_formula::parse(formula)), value: Some(rdrawcraft_doc::Value::from_text("0")) };
     doc.write_cell(&sheet, &probe_addr(), edit, WriteOrigin::AutomationForce).unwrap();
     let mut ctx = EvalCtx::new(options, Default::default());
     Evaluator::new(&doc, &mut ctx).evaluate(&CellAddress::new(sheet, probe_addr()))
@@ -128,7 +128,7 @@ fn the_page_functions() {
         ("PAGENAME", ground(), "Pages[Dach]!ThePage!PAGENAME()", E::T("Roof")),
         ("PAGENAME", valve_shape(), "PAGENAME()&\"!\"", E::T("Valve!")),
         ("PAGENAME", valve_shape(), "PAGENAME(750)&\"!\"", E::T("Schieber!")),
-        ("PAGENAME", ground(), "Pages[Nowhere]!ThePage!PAGENAME()", E::Err(diacraft_calc::CellError::Ref)),
+        ("PAGENAME", ground(), "Pages[Nowhere]!ThePage!PAGENAME()", E::Err(rdrawcraft_calc::CellError::Ref)),
         ("PAGENUMBER", ground(), "PAGENUMBER()+0", E::N(1.0)),
         ("PAGENUMBER", roof(0), "PAGENUMBER()+0", E::N(2.0)),
         ("PAGENUMBER", cellar(), "PAGENUMBER()+0", E::N(0.0)),
@@ -164,7 +164,7 @@ fn names_and_ids() {
         ("ID", roof(0), "ID()*1", E::N(41.0)),
         ("ID", member(), "ID()*1", E::N(45.0)),
         ("ID", roof(0), "Sheet.43!ID()", E::N(43.0)),
-        ("ID", roof(0), "Sheet.777777!ID()", E::Err(diacraft_calc::CellError::Ref)),
+        ("ID", roof(0), "Sheet.777777!ID()", E::Err(rdrawcraft_calc::CellError::Ref)),
     ]);
     // An error argument comes back.
     let v = on(roof(2), "NAME(7/0)");
@@ -176,12 +176,12 @@ fn a_formula_found_on_a_master_answers_for_the_instance() {
     // `ID()` on master shape 12 with `V` 12, and instance 41 with `F` `Inh`, is 41; `PAGENUMBER()` on the instance copy on `Roof` is 2.
     let mut doc = fixture();
     let valve = valve_shape();
-    let edit = CellEdit::Formula { formula: Arc::new(diacraft_formula::parse("ID()")), value: Some(diacraft_doc::Value::from_text("12")) };
-    doc.write_cell(&valve, &diacraft_doc::CellAddr::direct("Comment"), edit, WriteOrigin::AutomationForce).unwrap();
-    let inherit = CellEdit::Cell(diacraft_doc::Cell::inherited(Some(diacraft_doc::Value::from_text("12"))));
-    doc.write_cell(&roof(0), &diacraft_doc::CellAddr::direct("Comment"), inherit, WriteOrigin::AutomationForce).unwrap();
+    let edit = CellEdit::Formula { formula: Arc::new(rdrawcraft_formula::parse("ID()")), value: Some(rdrawcraft_doc::Value::from_text("12")) };
+    doc.write_cell(&valve, &rdrawcraft_doc::CellAddr::direct("Comment"), edit, WriteOrigin::AutomationForce).unwrap();
+    let inherit = CellEdit::Cell(rdrawcraft_doc::Cell::inherited(Some(rdrawcraft_doc::Value::from_text("12"))));
+    doc.write_cell(&roof(0), &rdrawcraft_doc::CellAddr::direct("Comment"), inherit, WriteOrigin::AutomationForce).unwrap();
     let mut ctx = EvalCtx::default();
-    let at = CellAddress::new(roof(0), diacraft_doc::CellAddr::direct("Comment"));
+    let at = CellAddress::new(roof(0), rdrawcraft_doc::CellAddr::direct("Comment"));
     let v = Evaluator::new(&doc, &mut ctx).evaluate(&at);
     assert_eq!(mismatch(&v, &E::N(41.0)), None, "the master's value would be 12: {v:?}");
 }
@@ -214,7 +214,7 @@ fn document_properties() {
         ("TYPE", SheetRef::Page(8), "TYPE()*1", E::N(70.0)),
         ("TYPE", SheetRef::Document, "TYPE()*1", E::N(79.0)),
         ("TYPE", SheetRef::Style(0), "TYPE()*1", E::N(74.0)),
-        ("IS1D", SheetRef::Page(8), "IS1D()", E::Err(diacraft_calc::CellError::Ref)),
+        ("IS1D", SheetRef::Page(8), "IS1D()", E::Err(rdrawcraft_calc::CellError::Ref)),
         ("IS1D", roof(0), "IS1D()", E::B(false)),
     ]);
     // An empty element, and a title with spaces kept.

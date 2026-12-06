@@ -10,7 +10,7 @@
 
 use serde_json::{Value, json};
 
-/// The class a shape's own carried data is in: it rides on the shape's own style. Every other class rides in DiaCraft's document data (`document_level`).
+/// The class a shape's own carried data is in: it rides on the shape's own style. Every other class rides in RDrawCraft's document data (`document_level`).
 pub const SHAPE_DATA: &str = "shape data";
 
 /// What a save carried (see the module documentation): the `carried` field of the save result.
@@ -18,7 +18,7 @@ pub const SHAPE_DATA: &str = "shape data";
 pub struct Carried {
     /// The classes of data the file carries, in plain words, in the order of the vocabulary. Empty when nothing is carried.
     pub classes: Vec<String>,
-    /// Some of it is in DiaCraft's document data (the document file and folder of an `.odg`, the solution part of a VSDX file) and not on shapes.
+    /// Some of it is in RDrawCraft's document data (the document file and folder of an `.odg`, the solution part of a VSDX file) and not on shapes.
     pub document_level: bool,
     /// A macro project rides as bytes. It is never parsed and never run.
     pub macros: bool,
@@ -80,13 +80,13 @@ pub fn words(target: Target, carried: &Carried) -> Vec<String> {
         let classes = carried.classes.join(", ");
         out.push(match target {
             Target::Vsdx => format!(
-                "This drawing has data a VSDX file has no place for ({classes}). DiaCraft keeps it inside the file and reads it back, but another program that saves the file may leave it out."
+                "This drawing has data a VSDX file has no place for ({classes}). RDrawCraft keeps it inside the file and reads it back, but another program that saves the file may leave it out."
             ),
-            // **What another program does with the data is said as it was measured**: a LibreOffice save kept DiaCraft's own entries byte for byte in 129 of 145 null saves
-            // Because the writer lists DiaCraft's folder in the manifest, so the note does not say it leaves them out; another program may keep them or not, and what it changes
-            // in the drawing wins where DiaCraft can tell (an item stands only while its stamp holds).
+            // **What another program does with the data is said as it was measured**: a LibreOffice save kept RDrawCraft's own entries byte for byte in 129 of 145 null saves
+            // Because the writer lists RDrawCraft's folder in the manifest, so the note does not say it leaves them out; another program may keep them or not, and what it changes
+            // in the drawing wins where RDrawCraft can tell (an item stands only while its stamp holds).
             Target::Odg => format!(
-                "This drawing has data an OpenDocument drawing has no place for ({classes}). DiaCraft keeps it inside the file and reads it back. Another program that saves the file may keep this data or leave it out, and what that program changes in the drawing wins where DiaCraft can tell."
+                "This drawing has data an OpenDocument drawing has no place for ({classes}). RDrawCraft keeps it inside the file and reads it back. Another program that saves the file may keep this data or leave it out, and what that program changes in the drawing wins where RDrawCraft can tell."
             ),
         });
     }
@@ -102,7 +102,7 @@ pub fn words(target: Target, carried: &Carried) -> Vec<String> {
             Target::Odg => "OpenDocument",
         };
         out.push(format!(
-            "This file carries {what} that {programs} programs may not show. DiaCraft keeps them so that they come back when the file is opened in DiaCraft. DiaCraft never runs macros."
+            "This file carries {what} that {programs} programs may not show. RDrawCraft keeps them so that they come back when the file is opened in RDrawCraft. RDrawCraft never runs macros."
         ));
     }
     if carried.signatures_stale > 0 {

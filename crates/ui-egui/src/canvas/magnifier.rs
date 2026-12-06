@@ -10,7 +10,7 @@
 use egui::{CornerRadius, CursorIcon, Key, PointerButton, Pos2, Rect, Stroke, StrokeKind, Ui};
 
 use super::view::{self, View};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::Tokens;
 
 /// How far the pointer may move from its press, in points, for the gesture still to be a click.
@@ -60,7 +60,7 @@ pub(super) fn cursor(ui: &Ui, response: &egui::Response) {
     }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     pub(crate) fn magnifier_active(ctx: &egui::Context) -> bool {
         ctx.data(|d| d.get_temp::<Gesture>(gesture_id()).is_some())
     }

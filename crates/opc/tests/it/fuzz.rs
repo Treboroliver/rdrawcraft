@@ -3,9 +3,9 @@
 //!
 //! These run under `proptest` with a fixed budget of cases; a failure prints the input that made it.
 
-use diacraft_opc::name::{fold, rels_part_name, resolve};
-use diacraft_opc::xml::{El, Node, parse, parse_with};
-use diacraft_opc::{Limits, Package, Warning, XmlLimits};
+use rdrawcraft_opc::name::{fold, rels_part_name, resolve};
+use rdrawcraft_opc::xml::{El, Node, parse, parse_with};
+use rdrawcraft_opc::{Limits, Package, Warning, XmlLimits};
 use proptest::prelude::*;
 
 use crate::zipbuild::{Item, Local, Opts, build, build_with, extra_record};
@@ -340,7 +340,7 @@ proptest! {
             prop_assert!(name.starts_with('/') && name.len() > 1);
             prop_assert!(!name.split('/').skip(1).any(|s| s.is_empty() || s == ".." || s == "." || s.ends_with('.')), "{:?}", name);
             prop_assert!(!name.contains('\\') && !name.chars().any(char::is_control), "{:?}", name);
-            prop_assert!(name.len() <= diacraft_opc::MAX_PART_NAME_BYTES);
+            prop_assert!(name.len() <= rdrawcraft_opc::MAX_PART_NAME_BYTES);
         }
         let rels = rels_part_name(&source);
         prop_assert!(rels.starts_with('/') && rels.ends_with(".rels"));
@@ -356,7 +356,7 @@ proptest! {
         items.push(Item::stored("_rels/a.xml.rels", &content));
         if let Ok(p) = Package::read(&build(&items), &Limits::default()) {
             match p.rels("/a.xml") {
-                Ok(r) => prop_assert!(r.items.len() <= diacraft_opc::MAX_RELATIONSHIPS),
+                Ok(r) => prop_assert!(r.items.len() <= rdrawcraft_opc::MAX_RELATIONSHIPS),
                 Err(e) => prop_assert!(CLASSES.contains(&e.class())),
             }
         }

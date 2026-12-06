@@ -1,8 +1,8 @@
 //! The pin of a dropped line is where `LocPinX` of the width puts it and not always the middle of its ends, and what reads the
 //! pin is worked out again. Packages are built in code.
 
-use diacraft_doc::FormulaSlot;
-use diacraft_testkit::package::{MasterSpec, VsdxBuilder, shape};
+use rdrawcraft_doc::FormulaSlot;
+use rdrawcraft_testkit::package::{MasterSpec, VsdxBuilder, shape};
 use serde_json::json;
 
 use crate::stencil_open::{CT_STENCIL, Dir, ids, num, open};
@@ -25,15 +25,15 @@ fn rail(loc: f64, pin_x: &str, begin_x: &str) -> Vec<u8> {
 }
 
 /// Whether the page shows ink at (`x`, `y`) inches, the page being 8.5 high and drawn at 100 pixels to the inch.
-fn ink_at(d: &diacraft_doc::Document, x: f64, y: f64) -> bool {
-    let view = diacraft_render::View::fit_page(d, 1, 100.0).unwrap();
-    let r = diacraft_render::Renderer::new().render(d, 1, &view);
+fn ink_at(d: &rdrawcraft_doc::Document, x: f64, y: f64) -> bool {
+    let view = rdrawcraft_render::View::fit_page(d, 1, 100.0).unwrap();
+    let r = rdrawcraft_render::Renderer::new().render(d, 1, &view);
     let (w, h) = (r.width as usize, r.height as usize);
     let at = ((((8.5 - y) * 100.0) as usize).min(h - 1) * w + ((x * 100.0) as usize).min(w - 1)) * 4;
     u32::from(r.rgba_premul[at]) + u32::from(r.rgba_premul[at + 1]) + u32::from(r.rgba_premul[at + 2]) < 200
 }
 
-fn drop_rail(bytes: &[u8]) -> diacraft_engine::Session {
+fn drop_rail(bytes: &[u8]) -> rdrawcraft_engine::Session {
     let dir = Dir::new();
     let mut s = blank_session();
     open(&mut s, &dir.write("rail.vssx", bytes));

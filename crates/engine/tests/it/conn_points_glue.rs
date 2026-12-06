@@ -2,8 +2,8 @@
 //! The vectors are V21 (d). A doubling moves nothing, so it changes no connector
 //! cell and no `Connect` row.
 
-use diacraft_doc::{Cell, CellAddr, Connect, Value as CellValue};
-use diacraft_engine::Session;
+use rdrawcraft_doc::{Cell, CellAddr, Connect, Value as CellValue};
+use rdrawcraft_engine::Session;
 use serde_json::json;
 
 use crate::conn_points::{
@@ -36,7 +36,7 @@ fn connect_from(s: &mut Session, shape: u32, point: u32, to: (f64, f64)) -> u32 
     id_of(&run(s, "connector.add", json!({"from": {"id": shape, "point": point}, "to": {"x": to.0, "y": to.1}})))
 }
 
-fn cells_of(s: &Session, id: u32) -> diacraft_doc::Shape {
+fn cells_of(s: &Session, id: u32) -> rdrawcraft_doc::Shape {
     doc(s).shape(&shape_at(s, id)).unwrap().as_ref().clone()
 }
 

@@ -5,8 +5,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Links, Shape};
-use diacraft_odg::{Limits, WriteError, read};
+use rdrawcraft_doc::{Links, Shape};
+use rdrawcraft_odg::{Limits, WriteError, read};
 
 use crate::drawing::Drawing;
 use crate::write_core::{Open, custom, open, open_bytes, part, real};
@@ -178,12 +178,12 @@ fn a_marker_and_a_style_sheet_added_to_office_styles_are_one_edit_in_the_order_t
                 // The connector is on the root: the additions to `office:styles` are what this case is about, with no help of a new shape on a style sheet.
                 let mut line = connector(first, (2.0, 20.0, 9.0, 21.0));
                 let cells = Arc::make_mut(&mut line.sheet);
-                let cell = |v: &str| diacraft_doc::Cell::constant(diacraft_doc::Value::from_text(v));
-                cells.cells.insert(diacraft_doc::CellName::new("EndArrow"), cell("4"));
-                cells.cells.insert(diacraft_doc::CellName::new("EndArrowSize"), cell("2"));
+                let cell = |v: &str| rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text(v));
+                cells.cells.insert(rdrawcraft_doc::CellName::new("EndArrow"), cell("4"));
+                cells.cells.insert(rdrawcraft_doc::CellName::new("EndArrowSize"), cell("2"));
                 cells
                     .cells
-                    .insert(diacraft_doc::CellName::new("LineWeight"), diacraft_doc::Cell::read(None, Some("0.0104167"), Some("IN"), None, &mut 8));
+                    .insert(rdrawcraft_doc::CellName::new("LineWeight"), rdrawcraft_doc::Cell::read(None, Some("0.0104167"), Some("IN"), None, &mut 8));
                 push_shape(&mut o.doc, line);
             }
             let why = format!("empty {empty}, marker {marker}, style sheet {sheet}");

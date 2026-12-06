@@ -22,7 +22,7 @@ use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, PoisonError, RwLock};
 
-use diacraft_doc::{CellAddr, Document, SheetRef};
+use rdrawcraft_doc::{CellAddr, Document, SheetRef};
 
 use crate::read::{UNSAVED_STEPS, Val};
 

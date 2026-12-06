@@ -11,8 +11,8 @@
 //! that a group of groups ends at a shape that holds text; a member group whose cell is TRUE takes the text itself. A member that is not drawn (deleted
 //! from its master, or a guide) is passed over: typing cannot be seen there.
 
-use diacraft_engine::doc::{CellAddr, Document, Owner, Resolver, ShapeRef, ShapeType, SheetRef};
-use diacraft_engine::draw::worked::Worked;
+use rdrawcraft_engine::doc::{CellAddr, Document, Owner, Resolver, ShapeRef, ShapeType, SheetRef};
+use rdrawcraft_engine::draw::worked::Worked;
 
 use super::scene::MAX_GROUP_DEPTH;
 
@@ -66,7 +66,7 @@ pub(super) fn text_target(doc: &Document, page: u32, id: u32) -> u32 {
 mod tests {
     #![allow(clippy::unwrap_used)]
 
-    use diacraft_engine::Session;
+    use rdrawcraft_engine::Session;
     use serde_json::{Value, json};
 
     use super::*;

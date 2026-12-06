@@ -13,13 +13,13 @@
 //! * the rule of empty containers: the drawing with its empty `office:font-face-decls`, `office:styles` and `office:automatic-styles` left out, and with
 //!   an empty `office:scripts` written in the package and not in the flat file, is the same content in each form and across them;
 //! * the count is symmetric: `count(a, b) == count(b, a)`, when neither is refused, for every pair of the four files, and in the raw modes for every pair where neither file
-//!   can hold what orients the check ([`may_carry`]): DiaCraft's markup (what only the second file holds of it counts as nothing), and, an `xml:id`
+//!   can hold what orients the check ([`may_carry`]): RDrawCraft's markup (what only the second file holds of it counts as nothing), and, an `xml:id`
 //!   (`Rules::twinned`: one that only the second file has, beside an equal `draw:id`, counts as nothing). A raw input may write either: a flat file whose root holds an attribute of
-//!   DiaCraft's counts one more against its own drawing than the other way round, and a shape with a pair of ids counts one less against the shape with `draw:id` alone;
+//!   RDrawCraft's counts one more against its own drawing than the other way round, and a shape with a pair of ids counts one less against the shape with `draw:id` alone;
 //! * a flat file can never spell a marker of a package's joined root: the flat file of a drawing's pieces with `part-root-attribute-0` or
 //!   `part-name-clash-0` written by hand on its root is not the same as the package that has the marker, and is the same as itself;
 //! * a drawing laid out another way (white space between the shapes, a comment after the root) is the same;
-//! * Second round: a drawing whose shapes the written file marks with DiaCraft's attributes is the same content as the drawing it was, in each form and across
+//! * Second round: a drawing whose shapes the written file marks with RDrawCraft's attributes is the same content as the drawing it was, in each form and across
 //!   them, **and not the other way round** (the check is oriented by the carrier: what the source holds must be in the written file); and a drawing with copies of its automatic styles
 //!   under other names, when no name is held by two styles of one family, is the same content as the one without them;
 //! * The drawing with its automatic styles under other names, and the shapes pointing to the names they were given (when no name is held by two styles
@@ -28,14 +28,14 @@
 //! * the only refusals are an error with a class (a limit, a part that does not parse): never a panic, a hang, or a list longer than 200 or than the count.
 #![no_main]
 
-use diacraft_container::XmlLimits;
-use diacraft_container::xml::{Node, parse_with};
-use diacraft_container::zip::{ArchiveWriter, Method};
-use diacraft_odg::{Form, Limits, compare_content};
+use rdrawcraft_container::XmlLimits;
+use rdrawcraft_container::xml::{Node, parse_with};
+use rdrawcraft_container::zip::{ArchiveWriter, Method};
+use rdrawcraft_odg::{Form, Limits, compare_content};
 use libfuzzer_sys::fuzz_target;
 
-/// DiaCraft's namespace, as [`NS`] binds it: the markup the check is oriented by.
-const DIACRAFT: &str = "urn:app.diacraft:extension";
+/// RDrawCraft's namespace, as [`NS`] binds it: the markup the check is oriented by.
+const RDRAWCRAFT: &str = "urn:app.diacraft:extension";
 
 const NS: &str = concat!(
     r#"xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" "#,
@@ -273,9 +273,9 @@ fn symmetric(a: &[u8], b: &[u8]) {
     }
 }
 
-/// Whether `file` can hold what orients the check, so that the count of a pair with it need not be symmetric: DiaCraft's markup or an `xml:id`, the attribute that counts as
+/// Whether `file` can hold what orients the check, so that the count of a pair with it need not be symmetric: RDrawCraft's markup or an `xml:id`, the attribute that counts as
 /// nothing when only the second file has it beside an equal `draw:id` (`Rules::twinned`). A package can: its entries are not
-/// looked into here (they may be compressed, and an entry under `DiaCraft/` is the carrier), and the structured modes hold packages to symmetry. So can a file that does not parse,
+/// looked into here (they may be compressed, and an entry under `RDrawCraft/` is the carrier), and the structured modes hold packages to symmetry. So can a file that does not parse,
 /// which the check refuses in any case. A flat file can when one of its names, an element's or an attribute's, has a prefix that a declaration of the file binds to the namespace
 /// (for an element with no prefix, the default namespace), wherever the two stand: wider than the scope, so that nothing the check reads as the markup is missed.
 fn may_carry(file: &[u8]) -> bool {
@@ -289,8 +289,8 @@ fn may_carry(file: &[u8]) -> bool {
         elements.push(el.name.as_str());
         for (key, value) in &el.attrs {
             match (key.as_str(), key.strip_prefix("xmlns:")) {
-                ("xmlns", _) if value == DIACRAFT => bound.push(""),
-                (_, Some(prefix)) if value == DIACRAFT => bound.push(prefix),
+                ("xmlns", _) if value == RDRAWCRAFT => bound.push(""),
+                (_, Some(prefix)) if value == RDRAWCRAFT => bound.push(prefix),
                 ("xmlns", _) | (_, Some(_)) => {}
                 (name, None) => attributes.push(name),
             }
@@ -393,7 +393,7 @@ fn meta_is_free(items: &[Item]) {
     symmetric(&one, &more);
 }
 
-/// `p` with every shape marked with an attribute of DiaCraft's namespace, as a writer of the model marks what it writes.
+/// `p` with every shape marked with an attribute of RDrawCraft's namespace, as a writer of the model marks what it writes.
 fn marked(p: &Pieces) -> Pieces {
     let mark = |text: &str| text.replace("<draw:custom-shape ", "<draw:custom-shape diacraft:id=\"7\" ");
     Pieces {
@@ -423,7 +423,7 @@ fn copied(p: &Pieces) -> Pieces {
     }
 }
 
-/// DiaCraft's attributes on the written file's shapes are no difference, in a package and in a flat file and across them; the source's must be there (the other way round,
+/// RDrawCraft's attributes on the written file's shapes are no difference, in a package and in a flat file and across them; the source's must be there (the other way round,
 /// when there is a shape, is a difference).
 fn carrier_is_free(items: &[Item]) {
     let p = pieces(items, "");
@@ -630,7 +630,7 @@ fn raw(mode: u8, data: &[u8]) {
     let Some(pkg) = package(&content_xml(&p, ""), &styles_xml(&p, ""), false) else { return };
     echo(&flat_bytes);
     echo(&pkg);
-    // The package holds what the flat file holds of the fuzzer's, the body, under the same declarations, and no carrier: the flat file tells whether either can hold DiaCraft's
+    // The package holds what the flat file holds of the fuzzer's, the body, under the same declarations, and no carrier: the flat file tells whether either can hold RDrawCraft's
     // markup.
     if !may_carry(&flat_bytes) {
         symmetric(&flat_bytes, &pkg);

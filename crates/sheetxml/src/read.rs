@@ -22,8 +22,8 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{
     Cell, CellExtra, CellName, Cells, FormulaSlot, INHERIT_MARKER, Keying, MAX_CELLS_PER_CONTAINER, MAX_NAME_BYTES, MAX_ROWS_PER_SECTION,
     MAX_SECTIONS_PER_SHEET, NO_FORMULA_MARKER, Passthrough, RawAttrs, RawNode, Row, RowKey, Section, Sheet, Value, keying,
 };
@@ -115,7 +115,7 @@ pub fn style_link(sheet: &mut Sheet, name: &str, value: &str) -> bool {
 /// A section's name when it is one of the 17 predefined, `<other section>` for any other: the name of a section a
 /// file defines is content.
 fn section_word(name: &str) -> &'static str {
-    diacraft_doc::SECTION_NAMES.iter().find(|n| **n == name).copied().unwrap_or("<other section>")
+    rdrawcraft_doc::SECTION_NAMES.iter().find(|n| **n == name).copied().unwrap_or("<other section>")
 }
 
 /// What reading the sheets of a document came to, for a report: the budgets spent and the largest figures met.

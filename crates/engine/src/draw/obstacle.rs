@@ -25,9 +25,9 @@
 
 use std::collections::{HashMap, HashSet};
 
-use diacraft_doc::{CellAddr, CellEdit, CellWrite, Document, Owner, Shape, ShapeRef, ShapeType, SheetRef, Value, WriteOrigin, WriteOutcome};
+use rdrawcraft_doc::{CellAddr, CellEdit, CellWrite, Document, Owner, Shape, ShapeRef, ShapeType, SheetRef, Value, WriteOrigin, WriteOutcome};
 
-use diacraft_route::{Step, Work};
+use rdrawcraft_route::{Step, Work};
 
 use super::layers::{self, Layer};
 use super::read::Reader;
@@ -427,7 +427,7 @@ mod tests {
 
     use std::sync::Arc;
 
-    use diacraft_doc::{Cell, CellName, Connect, Connects, ShapeList, Sheet};
+    use rdrawcraft_doc::{Cell, CellName, Connect, Connects, ShapeList, Sheet};
 
     use super::super::layers::{Settings, add_layer, set_layer};
     use super::super::page_mut;
@@ -839,13 +839,13 @@ mod tests {
         let mut doc = Document::new_blank();
         page_mut(&mut doc, 1).unwrap().shapes = ShapeList::from_vec((1..=10_000).map(|id| Arc::new(Shape::new(id))).collect());
         let targets: Vec<ShapeRef> = (0..10_000).map(at).collect();
-        diacraft_doc::work::reset();
+        rdrawcraft_doc::work::reset();
         assert_eq!(make_all_placeable(&mut doc, &targets).unwrap(), 10_000);
-        assert_eq!(diacraft_doc::work::finds_visited(), 0, "no search for a shape");
+        assert_eq!(rdrawcraft_doc::work::finds_visited(), 0, "no search for a shape");
         assert!(
-            diacraft_doc::work::resolver_builds() < 100,
+            rdrawcraft_doc::work::resolver_builds() < 100,
             "the lookups are built once for the batch, not for each shape: {}",
-            diacraft_doc::work::resolver_builds()
+            rdrawcraft_doc::work::resolver_builds()
         );
         // Written once: every shape reads 1 now, and a second call has nothing to write.
         assert_eq!(make_all_placeable(&mut doc, &targets).unwrap(), 0);

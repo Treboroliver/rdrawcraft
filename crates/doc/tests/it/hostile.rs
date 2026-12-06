@@ -3,11 +3,11 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellAddr, CellEdit, Document, Master, Owner, Page, Resolver, Row, RowKey, Section, SectionKey, Shape, ShapeList, ShapeRef, SheetRef,
     Source, Value, WriteOrigin,
 };
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 use proptest::prelude::*;
 
 /// A chain of `depth` nested shapes, built from the inside out with no recursion (a recursive builder would be the stack overflow
@@ -30,7 +30,7 @@ fn groups_nested_past_the_limit_are_walked_to_the_limit_and_no_further() {
     let mut doc = DocBuilder::new().page(1, PageBuilder::new()).build();
     let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
     page.shapes = nested(1_000);
-    let deepest_allowed = diacraft_doc::MAX_SHAPE_DEPTH;
+    let deepest_allowed = rdrawcraft_doc::MAX_SHAPE_DEPTH;
     // A shape at the limit is found by ID; one beyond it is not.
     assert!(doc.find_shape(Owner::Page(1), u32::try_from(deepest_allowed).unwrap() + 4 - 1).is_some());
     assert!(doc.find_shape(Owner::Page(1), 900).is_none(), "level 896 is past the walk's depth limit");
@@ -41,7 +41,7 @@ fn groups_nested_past_the_limit_are_walked_to_the_limit_and_no_further() {
     assert!(doc.shape_chain(&past).is_none());
     assert!(Resolver::new(&doc).resolve(&SheetRef::Shape(past.clone()), &CellAddr::direct("Width")).is_none());
     let write = doc.write_cell(&SheetRef::Shape(past), &CellAddr::direct("Width"), CellEdit::Value(Value::from_text("1")), WriteOrigin::Automation);
-    assert_eq!(write, Err(diacraft_doc::DocError::NoSuchSheet));
+    assert_eq!(write, Err(rdrawcraft_doc::DocError::NoSuchSheet));
     // At the limit a resolve goes through the whole chain of ancestors, and a write works.
     assert!(Resolver::new(&doc).resolve(&SheetRef::Shape(at_limit.clone()), &CellAddr::direct("Width")).is_some());
     assert!(
@@ -142,12 +142,12 @@ fn a_section_of_a_hundred_thousand_rows_is_read_without_a_scan_per_row() {
     let mut section = Section::new("Scratch", None);
     for i in 0..100_000_u32 {
         let mut row = Row { ix: Some(i), ..Row::default() };
-        row.cells.insert(diacraft_doc::CellName::new("X"), Cell::constant(Value::from_text("1")));
+        row.cells.insert(rdrawcraft_doc::CellName::new("X"), Cell::constant(Value::from_text("1")));
         section.rows.push(Arc::new(row));
     }
     // A repeated key later in the section is ignored, as in a scan.
     let mut dup = Row { ix: Some(7), ..Row::default() };
-    dup.cells.insert(diacraft_doc::CellName::new("X"), Cell::constant(Value::from_text("dup")));
+    dup.cells.insert(rdrawcraft_doc::CellName::new("X"), Cell::constant(Value::from_text("dup")));
     section.rows.push(Arc::new(dup));
     let mut doc = DocBuilder::new().page(1, PageBuilder::new().shape(ShapeBuilder::new(10))).build();
     let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
@@ -167,13 +167,13 @@ fn enormous_names_and_values_are_held_and_a_write_of_a_name_that_big_is_refused(
     // The model's own writes refuse a name this size, so a document that holds one came from somewhere else: put it in directly.
     let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
     let shape = Arc::make_mut(page.shapes.get_mut(0).unwrap());
-    Arc::make_mut(&mut shape.sheet).cells.insert(diacraft_doc::CellName::new(&big), Cell::constant(Value::from_text(&big)));
+    Arc::make_mut(&mut shape.sheet).cells.insert(rdrawcraft_doc::CellName::new(&big), Cell::constant(Value::from_text(&big)));
     let at = SheetRef::Shape(ShapeRef::top(Owner::Page(1), 0));
     // Reading is by name and costs the name, not a scan or an allocation.
     let r = Resolver::new(&doc).resolve(&at, &CellAddr::direct(&big)).unwrap();
     assert_eq!(r.value.cell.and_then(|c| c.value.as_ref()).map(|v| v.text().len()), Some(2 << 20));
     let e = doc.write_cell(&at, &CellAddr::direct(&big), CellEdit::Value(Value::from_text("1")), WriteOrigin::Automation);
-    assert!(matches!(e, Err(diacraft_doc::DocError::BadName(_))));
+    assert!(matches!(e, Err(rdrawcraft_doc::DocError::BadName(_))));
 }
 
 // ---- a fuzz of resolution --------------------------------------------------------------------------------------------------

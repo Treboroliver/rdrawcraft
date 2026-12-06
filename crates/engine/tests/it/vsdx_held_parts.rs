@@ -8,9 +8,9 @@
 #[cfg(target_os = "linux")]
 use std::process::Command;
 
-use diacraft_engine::Session;
+use rdrawcraft_engine::Session;
 #[cfg(target_os = "linux")]
-use diacraft_testkit::package::{PageSpec, Pkg, VsdxBuilder, cell, shape};
+use rdrawcraft_testkit::package::{PageSpec, Pkg, VsdxBuilder, cell, shape};
 
 use crate::odg_build::Dir;
 

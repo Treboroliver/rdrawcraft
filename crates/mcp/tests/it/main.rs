@@ -14,8 +14,8 @@ mod remote_props;
 
 use std::sync::{Mutex, Once};
 
-use diacraft_engine::Session;
-use diacraft_mcp::{Backend, serve_with};
+use rdrawcraft_engine::Session;
+use rdrawcraft_mcp::{Backend, serve_with};
 use serde_json::{Value, json};
 
 /// What the `log` crate was told since `capture_logs`, one `LEVEL message` string each. The tests of one binary share it

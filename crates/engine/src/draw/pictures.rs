@@ -20,16 +20,16 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Media, ShapeList};
+use rdrawcraft_doc::{Document, Media, ShapeList};
 
 use super::{Problem, checked, page_mut, require_page};
 
-pub use diacraft_render::limits::MAX_PICTURE_PIXELS;
+pub use rdrawcraft_render::limits::MAX_PICTURE_PIXELS;
 
 /// The most bytes of a picture file: the renderer decodes no more.
-pub const MAX_PICTURE_BYTES: u64 = diacraft_render::limits::MAX_PICTURE_BYTES as u64;
+pub const MAX_PICTURE_BYTES: u64 = rdrawcraft_render::limits::MAX_PICTURE_BYTES as u64;
 /// The most bytes of pictures one drawing holds: what the VSDX reader copies into a drawing.
-pub const MAX_DRAWING_MEDIA_BYTES: u64 = diacraft_vsdx::MAX_MEDIA_BYTES;
+pub const MAX_DRAWING_MEDIA_BYTES: u64 = rdrawcraft_vsdx::MAX_MEDIA_BYTES;
 /// The most segments of a JPEG that are looked through for its size.
 pub const MAX_SEGMENTS: usize = 4_096;
 /// The most entries of a TIFF's first directory that are looked through.
@@ -241,7 +241,7 @@ pub fn inspect(bytes: &[u8]) -> Result<Info, Problem> {
             )));
         }
         return Err(Problem::bad(format!(
-            "the file is not a picture DiaCraft holds: it takes {WORDS_FORMATS}, told by the bytes and not by the name"
+            "the file is not a picture RDrawCraft holds: it takes {WORDS_FORMATS}, told by the bytes and not by the name"
         )));
     };
     let pixels = |w: u32, h: u32| -> Result<Info, Problem> {
@@ -358,7 +358,7 @@ fn held(doc: &Document, bytes: &[u8]) -> Result<Held, Problem> {
                     out.same = Some(Arc::clone(media));
                 }
             }
-            if stack.len() < diacraft_doc::MAX_SHAPE_DEPTH {
+            if stack.len() < rdrawcraft_doc::MAX_SHAPE_DEPTH {
                 stack.push((&shape.children, 0));
             }
         }
@@ -433,8 +433,8 @@ pub fn insert_picture(doc: &mut Document, page: u32, info: &Info, bytes: Arc<[u8
     let (x, y) = (checked("x", x)?, checked("y", y)?);
     let (x, y, w, h) = (checked("x", x * k)?, checked("y", y * k)?, checked("width", width * k)?, checked("height", height * k)?);
     let (highest, count) = super::page_stats(doc, page).ok_or_else(|| Problem::bad(format!("there is no page {page}")))?;
-    if count >= diacraft_doc::MAX_SHAPES_PER_PAGE {
-        return Err(Problem::failed(format!("a page holds at most {} shapes", diacraft_doc::MAX_SHAPES_PER_PAGE)));
+    if count >= rdrawcraft_doc::MAX_SHAPES_PER_PAGE {
+        return Err(Problem::failed(format!("a page holds at most {} shapes", rdrawcraft_doc::MAX_SHAPES_PER_PAGE)));
     }
     let id = highest.max(above).checked_add(1).ok_or_else(|| Problem::failed("no shape ids are left on the page"))?;
     let (media, shared) = media_for(doc, info, bytes)?;

@@ -3,8 +3,8 @@
 //! picture box is 2 inches wide and 1 tall at (1, 1), so the 80 by 40 pixel frame has 40 pixels to the inch, and frame pixel (u, v) is at
 //! paper (1 + u / 40, 2 - v / 40).
 
-use diacraft_doc::Document;
-use diacraft_render::{Renderer, SkipKind};
+use rdrawcraft_doc::Document;
+use rdrawcraft_render::{Renderer, SkipKind};
 
 use crate::meta_build::*;
 use crate::pictures::{foreign, picture};
@@ -328,7 +328,7 @@ fn a_pen_under_a_device_pixel_is_drawn_one_pixel_wide_in_its_own_colour() {
     f.extend(i16s(&[5, 20, 75, 20]));
     recs.push(r(87, &f));
     let doc = doc_of(emf(&recs));
-    let view = diacraft_render::View::fit_page(&doc, 1, 20.0).expect("a size");
+    let view = rdrawcraft_render::View::fit_page(&doc, 1, 20.0).expect("a size");
     let rendered = Renderer::new().render(&doc, 1, &view);
     let width = rendered.width as usize;
     // The ink of the column through the middle of the line, in pixels of black.
@@ -385,9 +385,9 @@ fn a_metafile_is_kept_between_frames_and_drawn_again_without_reading_it_again() 
 /// A renderer whose database also holds faces built in code: box glyphs 0.45 of an em wide and 0.7 high from the origin, 600 units to the
 /// advance, `ascent` and `descent` as given.
 fn renderer_with(faces: &[(&str, i16, i16)]) -> Renderer {
-    let mut db = diacraft_fonts::FontDb::bundled();
+    let mut db = rdrawcraft_fonts::FontDb::bundled();
     for (name, ascent, descent) in faces {
-        let mut face = diacraft_fonts::synth::SynthFont::new(name).ascii(600);
+        let mut face = rdrawcraft_fonts::synth::SynthFont::new(name).ascii(600);
         face.ascent = *ascent;
         face.descent = *descent;
         db.add_font_data(face.build());
@@ -545,7 +545,7 @@ fn an_emf_plus_header_that_is_not_where_one_belongs_plays_the_file_as_plain_emf_
 #[test]
 fn a_page_with_a_metafile_exports_to_png_with_the_picture_in_it() {
     let doc = doc_of(emf(&dual_blue_left()));
-    let out = diacraft_render::export::export_png(&mut Renderer::new(), &doc, 1, 100.0).expect("exports");
+    let out = rdrawcraft_render::export::export_png(&mut Renderer::new(), &doc, 1, 100.0).expect("exports");
     assert!(out.skipped.is_empty(), "{:?}", out.skipped);
     let decoder = png::Decoder::new(std::io::Cursor::new(out.bytes));
     let mut reader = decoder.read_info().unwrap();
@@ -599,7 +599,7 @@ fn many_bitmaps_each_under_the_cap_are_decoded_only_while_the_pictures_total_is_
     let doc = doc_of(emf(&recs));
     // No limit on time: what is asked is the cap on pixels, which holds whatever the time (a loaded machine would cut the frame short).
     let mut renderer = Renderer::new();
-    renderer.set_limits(diacraft_render::Limits::unlimited_time());
+    renderer.set_limits(rdrawcraft_render::Limits::unlimited_time());
     let started = std::time::Instant::now();
     let pic = draw_with(&mut renderer, &doc);
     let took = started.elapsed();
@@ -621,7 +621,7 @@ fn a_million_items_are_read_and_drawn_inside_the_frames_time_and_the_picture_say
     recs.extend((0..1_200_000).map(|i| rect_record(i % 70, i % 30, i % 70 + 10, i % 30 + 10)));
     let bytes = emf(&recs);
     let started = std::time::Instant::now();
-    let items = diacraft_metafile::parse(&bytes).unwrap().items.len();
+    let items = rdrawcraft_metafile::parse(&bytes).unwrap().items.len();
     let read = started.elapsed();
     let started = std::time::Instant::now();
     let pic = draw_meta(bytes);
@@ -656,7 +656,7 @@ fn a_picture_whose_bitmaps_need_several_frames_time_finishes_within_a_bounded_nu
     recs.push(end_plus());
     let doc = doc_of(emf(&recs));
     let mut renderer = Renderer::new();
-    renderer.set_limits(diacraft_render::Limits { frame_time: Some(std::time::Duration::from_millis(20)), ..renderer.limits() });
+    renderer.set_limits(rdrawcraft_render::Limits { frame_time: Some(std::time::Duration::from_millis(20)), ..renderer.limits() });
     let mut whole = None;
     for frame in 1..=8 {
         let pic = draw_with(&mut renderer, &doc);
@@ -675,7 +675,7 @@ fn a_picture_whose_bitmaps_need_several_frames_time_finishes_within_a_bounded_nu
     // the frames above, a frame cut short before it reached a bitmap would leave the count alone and prove nothing). The one time check
     // left is a hang guard in seconds.
     assert_eq!(renderer.images_decoded(), 4, "each of the four bitmaps was decoded once to make the picture whole");
-    renderer.set_limits(diacraft_render::Limits::unlimited_time());
+    renderer.set_limits(rdrawcraft_render::Limits::unlimited_time());
     let started = std::time::Instant::now();
     let again = draw_with(&mut renderer, &doc);
     assert!(started.elapsed() < std::time::Duration::from_secs(60), "a frame that only draws kept bitmaps took {:?}", started.elapsed());
@@ -715,7 +715,7 @@ fn many_pictures_on_a_page_cost_the_frame_its_time_and_one_decode_and_not_one_de
     let doc = one_page(shapes);
     let mut renderer = Renderer::new();
     assert_eq!(renderer.images_decoded(), 0, "nothing is decoded before a frame asks");
-    renderer.set_limits(diacraft_render::Limits { frame_time: Some(std::time::Duration::from_millis(5)), ..renderer.limits() });
+    renderer.set_limits(rdrawcraft_render::Limits { frame_time: Some(std::time::Duration::from_millis(5)), ..renderer.limits() });
     // A frame that is cut short before it reaches the next picture decodes nothing, and the next one goes on: the number of frames is
     // capped by a count, not by a time, so that a picture that is never reached ends the test and not the run.
     let mut frames = 0u32;
@@ -744,7 +744,7 @@ fn many_pictures_on_a_page_cost_the_frame_its_time_and_one_decode_and_not_one_de
         draw_with(&mut renderer, &doc);
         assert_eq!(renderer.images_decoded(), PICTURES, "a picture kept is not decoded again");
     }
-    renderer.set_limits(diacraft_render::Limits::unlimited_time());
+    renderer.set_limits(rdrawcraft_render::Limits::unlimited_time());
     let last = draw_with(&mut renderer, &doc);
     assert_eq!(renderer.images_decoded(), PICTURES, "each picture was decoded once and no more");
     assert!(last.r.skipped.is_empty(), "a frame with all its time draws every picture and leaves out nothing: {:?}", last.r.skipped);

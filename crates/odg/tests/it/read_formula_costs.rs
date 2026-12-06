@@ -4,8 +4,8 @@
 
 use std::time::{Duration, Instant};
 
-use diacraft_doc::{Document, SectionKey};
-use diacraft_odg::{Limits, ReadReport, read_partial};
+use rdrawcraft_doc::{Document, SectionKey};
+use rdrawcraft_odg::{Limits, ReadReport, read_partial};
 
 use crate::drawing::{Drawing, formula, num, only, page, row_cell, shape};
 
@@ -29,7 +29,7 @@ fn equation(formula: &str) -> String {
     format!(r#"<draw:equation draw:name="f0" draw:formula="{formula}"/>"#)
 }
 
-fn read_with(shapes: &str, limits: &Limits) -> (Result<Document, diacraft_odg::OdgError>, ReadReport, Duration) {
+fn read_with(shapes: &str, limits: &Limits) -> (Result<Document, rdrawcraft_odg::OdgError>, ReadReport, Duration) {
     let bytes = Drawing::a4().page(shapes).bytes();
     let started = Instant::now();
     let (result, report) = read_partial(&bytes, limits);
@@ -41,7 +41,7 @@ fn read_ok(shapes: &str) -> (Document, ReadReport) {
 }
 
 /// The longest formula text in `Geometry` section `geo` of `s`.
-fn longest_formula(s: &diacraft_doc::Shape, geo: u32) -> usize {
+fn longest_formula(s: &rdrawcraft_doc::Shape, geo: u32) -> usize {
     let section = s.sheet.section(&SectionKey::new("Geometry", Some(geo))).expect("the section");
     section.rows.iter().flat_map(|r| r.cells.values()).filter_map(|c| c.formula.text()).map(str::len).max().unwrap_or(0)
 }
@@ -158,7 +158,7 @@ fn odg_shapes_a_handle_with_a_range_is_kept_and_makes_no_row() {
     // A plain handle is a row, so that the rest of this test says something.
     let (doc, report) = read_ok(&handle(""));
     assert!(
-        crate::drawing::cell_at(&only(&doc).sheet, &diacraft_doc::CellAddr::in_row("Control", None, diacraft_doc::RowKey::name("Row_1"), "X"))
+        crate::drawing::cell_at(&only(&doc).sheet, &rdrawcraft_doc::CellAddr::in_row("Control", None, rdrawcraft_doc::RowKey::name("Row_1"), "X"))
             .is_some()
     );
     assert_eq!(report.kept("handle"), 0);
@@ -275,14 +275,14 @@ fn an_equation_whose_translation_nests_past_the_limit_is_unreadable_and_one_with
     let at_limit = r#"draw:enhanced-path="M 0 0 L ?f0 0">"#;
     let (doc, report) = read_ok(&custom(at_limit, &equation(&ifs_in_conditions(50))));
     let s = only(&doc);
-    let eq = crate::drawing::cell_at(&s.sheet, &diacraft_doc::CellAddr::in_row("User", None, diacraft_doc::RowKey::name("ODFEq0"), "Value"))
+    let eq = crate::drawing::cell_at(&s.sheet, &rdrawcraft_doc::CellAddr::in_row("User", None, rdrawcraft_doc::RowKey::name("ODFEq0"), "Value"))
         .expect("the row");
     let text = eq.formula.text().expect("the translation is the cell's formula");
-    assert!(diacraft_formula::parse(text).is_parsed(), "a translation of 50 ifs parses");
+    assert!(rdrawcraft_formula::parse(text).is_parsed(), "a translation of 50 ifs parses");
     assert!(eq.error.is_none());
     assert_eq!(report.warned("equation_unreadable"), 0);
     let (doc, report) = read_ok(&custom(at_limit, &equation(&ifs_in_conditions(51))));
-    let eq = crate::drawing::cell_at(&only(&doc).sheet, &diacraft_doc::CellAddr::in_row("User", None, diacraft_doc::RowKey::name("ODFEq0"), "Value"))
+    let eq = crate::drawing::cell_at(&only(&doc).sheet, &rdrawcraft_doc::CellAddr::in_row("User", None, rdrawcraft_doc::RowKey::name("ODFEq0"), "Value"))
         .expect("the row");
     assert_eq!(eq.error.as_deref(), Some("#NAME?"));
     assert_eq!(report.warned("equation_unreadable"), 1);
@@ -299,12 +299,12 @@ fn a_path_parameter_that_nests_to_the_limit_is_a_formula_that_parses_or_a_value(
         let (doc, _) = read_ok(&custom(&format!(r#"draw:enhanced-path="M 0 0 L {} 0">"#, nested(depth)), ""));
         let c = row_cell(only(&doc), "Geometry", Some(0), 2, "X");
         let text = formula(c).expect("an x of 100 brackets keeps its formula");
-        assert!(diacraft_formula::parse(text).is_parsed(), "{depth}");
+        assert!(rdrawcraft_formula::parse(text).is_parsed(), "{depth}");
         crate::drawing::close(num(c), value);
     }
     let (doc, _) = read_ok(&custom(&format!(r#"draw:enhanced-path="M 0 0 L 0 {}">"#, nested(90)), ""));
     let text = formula(row_cell(only(&doc), "Geometry", Some(0), 2, "Y")).expect("a y of 90 brackets keeps its formula");
-    assert!(diacraft_formula::parse(text).is_parsed());
+    assert!(rdrawcraft_formula::parse(text).is_parsed());
     let (doc, _) = read_ok(&custom(&format!(r#"draw:enhanced-path="M 0 0 L 0 {}">"#, nested(100)), ""));
     let c = row_cell(only(&doc), "Geometry", Some(0), 2, "Y");
     assert_eq!(formula(c), None, "a y of 100 brackets is past the limit in its cell: the value alone");

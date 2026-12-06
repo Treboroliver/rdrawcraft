@@ -2,7 +2,7 @@
 //! and a shape's local cells hold for each property, and the text's runs, white space, lists and fields. The writer's sides (
 //! and the writing halves of the others) are.
 
-use diacraft_doc::{Document, Style, TextPart};
+use rdrawcraft_doc::{Document, Style, TextPart};
 
 use crate::drawing::{Drawing, cell, cell_at, close, cm, formula, num, only, page, row_cell, text, unit};
 
@@ -42,7 +42,7 @@ fn odg_styles_default_graphic_style_is_the_root() {
     close(num(weight), 0.011811023622047244);
     assert_eq!(unit(weight), Some("CM"));
     assert_eq!(text(r.sheet.cell("FillForegnd")), "#E0ECF8");
-    // The rest of the root is DiaCraft's new drawing's.
+    // The rest of the root is RDrawCraft's new drawing's.
     assert_eq!(text(r.sheet.cell("LinePattern")), "1");
 }
 
@@ -99,7 +99,7 @@ fn odg_styles_a_property_equal_to_the_parent_s_is_not_local() {
 }
 
 #[test]
-fn odg_styles_diacraft_links_read_back_and_a_changed_filled_property_is_local() {
+fn odg_styles_rdrawcraft_links_read_back_and_a_changed_filled_property_is_local() {
     let styles = |fill: &str| {
         Drawing::a4()
             .common(&graphic("Ln", None, r##"draw:fill-color="#ffffff""##))
@@ -112,7 +112,7 @@ fn odg_styles_diacraft_links_read_back_and_a_changed_filled_property_is_local() 
     };
     let (doc, report) = styles("#aa0000");
     // `diacraft:version` and `diacraft:links` are read; `diacraft:filled` is kept for the tier-3 check.
-    assert_eq!(report.kept("diacraft_attribute"), 1);
+    assert_eq!(report.kept("rdrawcraft_attribute"), 1);
     let s = only(&doc);
     let (ln, fl) = (sheet(&doc, "Ln").id, sheet(&doc, "Fl").id);
     assert_eq!((s.sheet.links.line, s.sheet.links.fill, s.sheet.links.text), (Some(ln), Some(fl), Some(ln)));
@@ -181,7 +181,7 @@ fn odg_styles_dashes_match_the_pattern_table_by_cap() {
 }
 
 #[test]
-fn odg_styles_line_ends_by_diacraft_s_marker_name_or_a_stand_in() {
+fn odg_styles_line_ends_by_rdrawcraft_s_marker_name_or_a_stand_in() {
     let d = |marker: &str, width: &str| {
         Drawing::a4()
             .common(&format!(r#"<draw:marker draw:name="{marker}" svg:viewBox="0 0 10 10" svg:d="M0 0L10 0 5 10Z"/>"#))
@@ -189,7 +189,7 @@ fn odg_styles_line_ends_by_diacraft_s_marker_name_or_a_stand_in() {
             .page(&rect("gr1", ""))
             .read()
     };
-    let (doc, _) = d("DiaCraft_20_end_20_13", "6.54pt");
+    let (doc, _) = d("RDrawCraft_20_end_20_13", "6.54pt");
     close(num(cell(only(&doc), "EndArrow")), 13.0);
     close(num(cell(only(&doc), "EndArrowSize")), 2.0);
     let (doc, report) = d("Arrow", "0.3cm");
@@ -286,7 +286,7 @@ fn odg_styles_runs_and_paragraphs_numbered_by_first_use() {
     assert_eq!(markers, ["pp0", "cp1", "cp0"], "one pp, and cp markers at cd and at ef");
     assert_eq!(sequence(parts), "<pp0>ab<cp1>cd\n<cp0>ef", "each marker where its row starts");
     close(num(row_cell(s, "Paragraph", None, 0, "HorzAlign")), 1.0);
-    assert!(s.sheet.section(&diacraft_doc::SectionKey::new("Paragraph", None)).is_some_and(|p| p.rows.len() == 1), "one Paragraph row");
+    assert!(s.sheet.section(&rdrawcraft_doc::SectionKey::new("Paragraph", None)).is_some_and(|p| p.rows.len() == 1), "one Paragraph row");
     close(num(row_cell(s, "Character", None, 1, "Style")), 1.0);
     assert!(row_cell(s, "Character", None, 0, "Style").is_none(), "row 0 holds no cells");
 }
@@ -339,12 +339,12 @@ fn odg_styles_nested_runs_trailing_space_marks_and_fields() {
 #[test]
 fn odg_styles_spans_and_links_nest_to_a_fixed_depth_when_the_tree_allows_more() {
     // The container's depth cap (200) keeps nesting shallower than the reader's own 256; a caller that raises it still gets the bound.
-    let mut limits = diacraft_odg::Limits::default();
+    let mut limits = rdrawcraft_odg::Limits::default();
     limits.container.xml.max_depth = 2_000;
     let nested = |open: &str, close: &str| {
         let body = format!("<text:p>{}{}</text:p>", open.repeat(300), close.repeat(300));
         let bytes = Drawing::a4().auto(r#"<style:style style:name="T" style:family="text"/>"#).page(&rect("none", &body)).bytes();
-        let (doc, report) = diacraft_odg::read(&bytes, &limits).expect("reads");
+        let (doc, report) = rdrawcraft_odg::read(&bytes, &limits).expect("reads");
         let parts = &only(&doc).text.as_ref().expect("text").parts;
         let read: usize = parts.iter().filter_map(|p| if let TextPart::Chars(c) = p { Some(c.chars().count()) } else { None }).sum();
         (read, report.kept("text_element"))
@@ -391,7 +391,7 @@ fn odg_styles_bullets_and_their_indents() {
 
 #[test]
 fn bullet_paragraphs_with_the_same_cells_keep_the_indents_each_style_declared() {
-    use diacraft_doc::TextGroup::{IndFirst, IndLeft};
+    use rdrawcraft_doc::TextGroup::{IndFirst, IndLeft};
 
     let styles = r#"<style:style style:name="Left" style:family="paragraph"><style:paragraph-properties fo:margin-left="0.6cm"/></style:style>
         <style:style style:name="First" style:family="paragraph"><style:paragraph-properties fo:text-indent="-0.6cm"/></style:style>
@@ -501,7 +501,7 @@ fn odg_styles_a_cycle_of_percentage_sizes_multiplies_each_style_once() {
     };
     let (doc, _) = Drawing::a4().common(&size("A")).common(&size("B")).page("").read();
     let a = sheet(&doc, "A");
-    let at = cell_at(&a.sheet, &diacraft_doc::CellAddr::in_row("Character", None, diacraft_doc::RowKey::Ix(0), "Size"));
+    let at = cell_at(&a.sheet, &rdrawcraft_doc::CellAddr::in_row("Character", None, rdrawcraft_doc::RowKey::Ix(0), "Size"));
     close(num(at), 0.1666667 * 2.25);
 }
 
@@ -533,11 +533,11 @@ fn odg_styles_a_paragraph_style_link_and_the_graphic_chain_s_text_properties() {
     // The size the paragraph chain leaves unset and the graphic chain sets is the shape's own; the colour the paragraph chain sets is not.
     close(num(row_cell(s, "Character", None, 0, "Size")), 18.0 / 72.0);
     assert!(row_cell(s, "Character", None, 0, "Color").is_none());
-    assert_eq!(text(cell_at(&body.sheet, &diacraft_doc::CellAddr::in_row("Character", None, diacraft_doc::RowKey::Ix(0), "Color"))), "#445566");
+    assert_eq!(text(cell_at(&body.sheet, &rdrawcraft_doc::CellAddr::in_row("Character", None, rdrawcraft_doc::RowKey::Ix(0), "Color"))), "#445566");
 }
 
 /// The cells a rectangle on an automatic style of `graphic` properties gets, and of a paragraph style of `para` and `text_props` on its text.
-fn styled(graphic_props: &str, para: &str, text_props: &str) -> (Document, diacraft_odg::ReadReport) {
+fn styled(graphic_props: &str, para: &str, text_props: &str) -> (Document, rdrawcraft_odg::ReadReport) {
     Drawing::a4()
         .common(r##"<draw:gradient draw:name="G1" draw:style="linear" draw:start-color="#ff0000" draw:end-color="#0000ff" draw:start-intensity="50%" draw:border="20%"/><draw:gradient draw:name="G2" draw:style="axial" draw:start-color="#ff0000" draw:end-color="#0000ff"/><draw:gradient draw:name="G3" draw:style="radial" draw:start-color="#ff0000" draw:end-color="#0000ff"/>"##)
         .auto(&graphic("gr1", None, graphic_props))
@@ -803,7 +803,7 @@ fn odg_styles_families_names_and_tab_stops() {
     assert_eq!(report.kept("style_other_family"), 1);
     assert_eq!(report.kept("style_without_name"), 1);
     assert_eq!(report.warned("style_name_repeated"), 1, "two graphic styles of one name; the paragraph one is another family");
-    let same: Vec<&diacraft_doc::Style> = doc.styles.iter().map(|s| s.as_ref()).filter(|s| s.name_u.as_deref() == Some("Same")).collect();
+    let same: Vec<&rdrawcraft_doc::Style> = doc.styles.iter().map(|s| s.as_ref()).filter(|s| s.name_u.as_deref() == Some("Same")).collect();
     assert_eq!(same.len(), 3, "each is a style sheet");
     // Only common graphic and paragraph styles are style sheets: not the table style, nor the shape's automatic one.
     assert!(doc.styles.iter().all(|s| !matches!(s.name_u.as_deref(), Some("T" | "gr1"))));
@@ -813,7 +813,7 @@ fn odg_styles_families_names_and_tab_stops() {
     assert_eq!(d.read().0.styles.len(), 1, "the root alone");
     assert_eq!(only(&doc).sheet.links.fill, Some(same[0].id), "the first of one name is the one found");
     let r = root(&doc);
-    let at = |name: &str| cell_at(&r.sheet, &diacraft_doc::CellAddr::in_row("Tabs", None, diacraft_doc::RowKey::Ix(0), name));
+    let at = |name: &str| cell_at(&r.sheet, &rdrawcraft_doc::CellAddr::in_row("Tabs", None, rdrawcraft_doc::RowKey::Ix(0), name));
     close(num(at("Position0")), cm(1.0));
     for (j, alignment) in [(0, 0.0), (1, 1.0), (2, 2.0), (3, 3.0)] {
         close(num(at(&format!("Alignment{j}"))), alignment);
@@ -823,7 +823,7 @@ fn odg_styles_families_names_and_tab_stops() {
     close(num(r.sheet.cell("DefaultTabStop")), cm(1.25));
     // Sizes as percentages multiply down the chain from the default's 10 pt: 150% then 200%, 30 pt.
     let bigger = sheet(&doc, "Bigger");
-    let size = cell_at(&bigger.sheet, &diacraft_doc::CellAddr::in_row("Character", None, diacraft_doc::RowKey::Ix(0), "Size"));
+    let size = cell_at(&bigger.sheet, &rdrawcraft_doc::CellAddr::in_row("Character", None, rdrawcraft_doc::RowKey::Ix(0), "Size"));
     close(num(size), 30.0 / 72.0);
 }
 
@@ -831,8 +831,8 @@ fn odg_styles_families_names_and_tab_stops() {
 fn odg_styles_a_child_that_sets_only_the_second_property_of_a_cell() {
     let parent = |props: &str| {
         Drawing::a4()
-            .common(r##"<draw:gradient draw:name="G1" draw:style="linear" draw:start-color="#ff0000" draw:end-color="#0000ff"/><draw:gradient draw:name="G3" draw:style="radial" draw:start-color="#ff0000" draw:end-color="#0000ff"/><draw:stroke-dash draw:name="D9" draw:dots1="1" draw:dots1-length="300%" draw:distance="300%"/><draw:marker draw:name="DiaCraft_20_end_20_4"/>"##)
-            .common(&graphic("P", None, r#"draw:fill="gradient" draw:fill-gradient-name="G1" draw:stroke="dash" svg:stroke-width="1pt" draw:marker-end="DiaCraft_20_end_20_4" draw:marker-end-width="7.04pt""#))
+            .common(r##"<draw:gradient draw:name="G1" draw:style="linear" draw:start-color="#ff0000" draw:end-color="#0000ff"/><draw:gradient draw:name="G3" draw:style="radial" draw:start-color="#ff0000" draw:end-color="#0000ff"/><draw:stroke-dash draw:name="D9" draw:dots1="1" draw:dots1-length="300%" draw:distance="300%"/><draw:marker draw:name="RDrawCraft_20_end_20_4"/>"##)
+            .common(&graphic("P", None, r#"draw:fill="gradient" draw:fill-gradient-name="G1" draw:stroke="dash" svg:stroke-width="1pt" draw:marker-end="RDrawCraft_20_end_20_4" draw:marker-end-width="7.04pt""#))
             .auto(&graphic("gr1", Some("P"), props))
             .page(&rect("gr1", ""))
             .read()
@@ -865,7 +865,7 @@ fn odg_styles_three_mark_dashes() {
 fn odg_styles_line_end_spreads_by_number() {
     // The spread for each number, at class 3 (base 3.24 pt) and a 0.75 pt line: the width is the spread times 3.99 pt.
     let d = |n: u32, width_pt: f64| {
-        let marker = format!("DiaCraft_20_end_20_{n}");
+        let marker = format!("RDrawCraft_20_end_20_{n}");
         Drawing::a4()
             .common(&format!(r#"<draw:marker draw:name="{marker}" svg:viewBox="0 0 10 10" svg:d="M0 0L10 0 5 10Z"/>"#))
             .auto(&graphic(
@@ -876,7 +876,7 @@ fn odg_styles_line_end_spreads_by_number() {
             .page(&rect("gr1", ""))
             .read()
     };
-    // The measured ones and the ones DiaCraft's rule gives a box: 8 and 19 are 4's box, 18 is 6's, 34 and 38 are 22's.
+    // The measured ones and the ones RDrawCraft's rule gives a box: 8 and 19 are 4's box, 18 is 6's, 34 and 38 are 22's.
     for (n, spread) in [
         (13, 2.0),
         (5, 1.99),
@@ -907,8 +907,8 @@ fn odg_styles_line_end_spreads_by_number() {
     assert_eq!(report.kept("marker_width"), 1);
     // The line's weight counts in points: at 2 pt, 2 times (3.24 + 2) is class 3 too.
     let (doc, _) = Drawing::a4()
-        .common(r#"<draw:marker draw:name="DiaCraft_20_end_20_13" svg:viewBox="0 0 10 10" svg:d="M0 0L10 0 5 10Z"/>"#)
-        .auto(&graphic("gr1", None, r#"svg:stroke-width="2pt" draw:marker-start="DiaCraft_20_end_20_13" draw:marker-start-width="10.48pt""#))
+        .common(r#"<draw:marker draw:name="RDrawCraft_20_end_20_13" svg:viewBox="0 0 10 10" svg:d="M0 0L10 0 5 10Z"/>"#)
+        .auto(&graphic("gr1", None, r#"svg:stroke-width="2pt" draw:marker-start="RDrawCraft_20_end_20_13" draw:marker-start-width="10.48pt""#))
         .page(&rect("gr1", ""))
         .read();
     close(num(cell(only(&doc), "BeginArrowSize")), 3.0);
@@ -966,8 +966,8 @@ fn odg_styles_a_line_end_on_a_line_of_no_stated_weight_takes_the_root_s() {
     // No style states a width, so the line is the root's 0.01 inch, 0.72 pt: number 13 spreads 2 S, and 2 times (1.44 + 0.72) is
     // class 0's 4.32 pt.
     let (doc, report) = Drawing::a4()
-        .common(r#"<draw:marker draw:name="DiaCraft_20_end_20_13" svg:viewBox="0 0 10 10" svg:d="M0 0L10 0 5 10Z"/>"#)
-        .auto(&graphic("gr1", None, r#"draw:marker-end="DiaCraft_20_end_20_13" draw:marker-end-width="4.32pt""#))
+        .common(r#"<draw:marker draw:name="RDrawCraft_20_end_20_13" svg:viewBox="0 0 10 10" svg:d="M0 0L10 0 5 10Z"/>"#)
+        .auto(&graphic("gr1", None, r#"draw:marker-end="RDrawCraft_20_end_20_13" draw:marker-end-width="4.32pt""#))
         .page(&rect("gr1", ""))
         .read();
     close(num(cell(only(&doc), "EndArrowSize")), 0.0);
@@ -977,7 +977,7 @@ fn odg_styles_a_line_end_on_a_line_of_no_stated_weight_takes_the_root_s() {
 /// The names of the cells of row `ix` of `section`, sorted.
 fn row_names(doc: &Document, section: &str, ix: u32) -> Vec<String> {
     let s = only(doc);
-    let Some(sec) = s.sheet.section(&diacraft_doc::SectionKey::new(section, None)) else { return Vec::new() };
+    let Some(sec) = s.sheet.section(&rdrawcraft_doc::SectionKey::new(section, None)) else { return Vec::new() };
     let mut names: Vec<String> =
         sec.rows.iter().find(|r| r.ix == Some(ix)).map(|r| r.cells.keys().map(|k| k.as_str().to_owned()).collect()).unwrap_or_default();
     names.sort();
@@ -1055,10 +1055,10 @@ fn odg_styles_tab_stops_past_a_row_s_cells_are_refused_before_they_are_stored() 
         let d = Drawing::a4()
             .auto(&style)
             .page(r#"<draw:rect draw:text-style-name="P1" svg:width="1cm" svg:height="1cm"><text:p>a</text:p></draw:rect>"#);
-        diacraft_odg::read(&d.bytes(), &diacraft_odg::Limits::default()).err().map(|e| e.class())
+        rdrawcraft_odg::read(&d.bytes(), &rdrawcraft_odg::Limits::default()).err().map(|e| e.class())
     };
-    assert_eq!(stops(diacraft_doc::MAX_CELLS_PER_CONTAINER / 2), None);
-    assert_eq!(stops(diacraft_doc::MAX_CELLS_PER_CONTAINER / 2 + 1), Some("xml_too_complex"));
+    assert_eq!(stops(rdrawcraft_doc::MAX_CELLS_PER_CONTAINER / 2), None);
+    assert_eq!(stops(rdrawcraft_doc::MAX_CELLS_PER_CONTAINER / 2 + 1), Some("xml_too_complex"));
 }
 
 #[test]

@@ -15,8 +15,8 @@ use std::path::PathBuf;
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use diacraft_doc::{Document, Shape};
-use diacraft_route::Work;
+use rdrawcraft_doc::{Document, Shape};
+use rdrawcraft_route::Work;
 use proptest::prelude::*;
 use proptest::test_runner::{Config, RngAlgorithm, TestCaseError, TestRng, TestRunner};
 use serde_json::{Value, json};
@@ -153,7 +153,7 @@ fn worked(id: &str) {
 /// The boxes the scene is settled on, by `ID`, worked out apart from the scene's own table: what a put right that is complete must report is the difference between these before and after it
 /// (the module's "What it reports": a candidate whose box or layers moved is settled on the box it has now, one that did not keeps the box it had, and one that is no longer there goes).
 #[derive(Default)]
-struct Settled(BTreeMap<u32, (Bounds, bool, Option<diacraft_route::Rect>)>);
+struct Settled(BTreeMap<u32, (Bounds, bool, Option<rdrawcraft_route::Rect>)>);
 
 impl Settled {
     /// Takes in what the scene now holds, and gives what a put right that made it so must have reported.
@@ -205,7 +205,7 @@ impl World {
     fn new() -> World {
         let mut s = Session::new();
         s.execute("file.new", &json!({})).unwrap();
-        let dir = std::env::temp_dir().join(format!("diacraft-route-scene-{}-{}", std::process::id(), CASES.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-route-scene-{}-{}", std::process::id(), CASES.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&dir).unwrap();
         let mut world = World { s, scene: Scene::new(1), settled: Settled::default(), dir };
         let mut ids = Vec::new();
@@ -315,7 +315,7 @@ impl World {
             Op::Undo => self.run("edit.undo", json!({})),
             Op::Redo => self.run("edit.redo", json!({})),
             Op::Reopen { format } => {
-                let name = ["a.vsdx", "a.odg", "a.diacraft"][usize::from(format) % 3];
+                let name = ["a.vsdx", "a.odg", "a.rdrawcraft"][usize::from(format) % 3];
                 let path = self.dir.join(name).to_string_lossy().into_owned();
                 if self.s.execute("file.save_as", &json!({"path": path})).is_ok() {
                     worked(&format!("file.save_as {name}"));
@@ -331,7 +331,7 @@ impl World {
                         let mut top = (*top).clone();
                         std::sync::Arc::make_mut(&mut top.sheet)
                             .cells
-                            .insert(diacraft_doc::CellName::new("ObjType"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text(objtype)));
+                            .insert(rdrawcraft_doc::CellName::new("ObjType"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text(objtype)));
                         master.shapes = std::iter::once(std::sync::Arc::new(top)).collect();
                     }
                     let at = usize::from(value) / 4 % doc.masters.len().max(1);
@@ -550,7 +550,7 @@ fn a_scene_put_right_equals_a_fresh_one() {
         ("file.open", 10),
         ("file.save_as a.vsdx", 3),
         ("file.save_as a.odg", 3),
-        ("file.save_as a.diacraft", 3),
+        ("file.save_as a.rdrawcraft", 3),
         ("sheet.set_cell", 100),
         ("echo", 50),
         ("put right that stopped", 100),

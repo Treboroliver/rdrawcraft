@@ -132,7 +132,7 @@
 //! the parser's own limit (6 million items) held 3.4 to 3.9 GB, and a comparison of two packages held both inflated, up to 2 GiB, besides.
 //! The parts of both sides together may hold 384 MiB (the largest real package is 173 MB), and a part may hold 2 million items on each side
 //! (the largest real part has 1,481,648); a comparison past either is refused in words, before anything is read, with the part's name for
-//! the items. A format's package reader is held to half of the bytes for each package (`diacraft-vsdx` does so). Measured at the budget, the
+//! the items. A format's package reader is held to half of the bytes for each package (`rdrawcraft-vsdx` does so). Measured at the budget, the
 //! test profile at opt-level 1 (`tests/it/canon_scale.rs`, and `crates/vsdx/tests/it/canon.rs` for two whole packages): a part of
 //! 1,999,999 items against its twin **1,023 MB** resident (the inputs are 28 MB), 14 steps for each element; 999,983 distinct keyed siblings
 //! in two quasi-random orders **1,366 MB**, 2.6 steps for each `n log2 n`; two paragraphs of 190 MiB of text 1,333 MB with their strings;
@@ -306,7 +306,7 @@ pub struct Rules {
     /// parent is the element it is.
     pub ignored_children: &'static [IgnoredUnder],
     /// Namespaces whose attributes and elements **count as nothing when they are only in the second document**, the one the first became: a program's own markup that it adds when it
-    /// writes a document (ODF's `diacraft:` extension). **The comparison is oriented by it**: what the first document holds of such a namespace must be in the second (an
+    /// writes a document (ODF's `rdrawcraft:` extension). **The comparison is oriented by it**: what the first document holds of such a namespace must be in the second (an
     /// attribute with its value, an element equal to one of it), and what only the second holds is no difference, so that the count of `compare(a, b)` is not that of `compare(b, a)` for
     /// a document that has such markup. A format that lists none is symmetric, as before. Such an attribute is left out of the hash that aligns children, so that a child that a program
     /// marked is still aligned with the child it was.
@@ -438,7 +438,7 @@ pub const MAX_NAMED_BYTES: u64 = 64 * 1024 * 1024;
 #[derive(Debug, Clone, Copy)]
 pub struct EmptyPart {
     /// Whether a part's name, as the entry gives it, is of the kind: the format's own rule for its name (OPC names a relationships part `_rels/<source>.rels`,
-    /// and a VSDX package gives `diacraft_opc::name::is_rels_part`). It must not panic on any name.
+    /// and a VSDX package gives `rdrawcraft_opc::name::is_rels_part`). It must not panic on any name.
     pub named: fn(&str) -> bool,
     /// The root such a part has, by the namespace its own declarations bind.
     pub root: Name,

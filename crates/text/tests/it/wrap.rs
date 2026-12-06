@@ -1,9 +1,9 @@
 //! Wrapping. Every character advances 0.1 inch, spaces included, blocks
 //! are 1.2 inches wide with margins 0.1, so the usable width `A` is 1.0.
 
-use diacraft_fonts::synth::SynthFont;
-use diacraft_fonts::{Face, FontDb, FontStyle, MatchKind, ShapeParams};
-use diacraft_text::{BlockFormat, CharFormat, Laid, ParaFormat, lay_out};
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_fonts::{Face, FontDb, FontStyle, MatchKind, ShapeParams};
+use rdrawcraft_text::{BlockFormat, CharFormat, Laid, ParaFormat, lay_out};
 
 use crate::{cf, close, db, em_db, glyph_count, lay_text, left, line_text, pt, run};
 

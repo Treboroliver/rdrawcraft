@@ -5,7 +5,7 @@
 //!   page or master that must be renamed carries its rows to the new name, their targets taken to where they lead.
 //! * **The rows between parts** (item 2): the rows of a page to the masters its shapes use and to its background page are made from the model, as the splice writer makes them (R22 of the masters
 //!   spec, R6 of the pages spec).
-//! * **DiaCraft's data next to another program's solutions** (item 3, and the reader's part of it): the data of the model is written where the file has its part, and the model handed back says what
+//! * **RDrawCraft's data next to another program's solutions** (item 3, and the reader's part of it): the data of the model is written where the file has its part, and the model handed back says what
 //!   the file now says.
 //!
 //! Every input is built in code. The tests here fail on the writer of 59838e66.
@@ -13,9 +13,9 @@
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Shape};
-use diacraft_testkit::package::{CT_SOLUTION, CT_SOLUTIONS, MasterSpec, NS_2012, NS_R, OD, PageSpec, Pkg, VIS, VsdxBuilder, cell, shape, shape_with};
-use diacraft_vsdx::{OriginalBytes, WriteOptions, write_with};
+use rdrawcraft_doc::{Document, Shape};
+use rdrawcraft_testkit::package::{CT_SOLUTION, CT_SOLUTIONS, MasterSpec, NS_2012, NS_R, OD, PageSpec, Pkg, VIS, VsdxBuilder, cell, shape, shape_with};
+use rdrawcraft_vsdx::{OriginalBytes, WriteOptions, write_with};
 
 use crate::model_writer::{CT_OLE, DOC, model_write, new_picture_shape, package, parts, picture, text_of};
 use crate::read_ok;
@@ -173,9 +173,9 @@ fn a_page_that_must_be_renamed_carries_its_rows_to_where_they_lead() {
         "<Pages xmlns=\"{NS_2012}\" xmlns:r=\"{NS_R}\"><Page ID=\"1\" Name=\"A\"><PageSheet/><Rel r:id=\"rId1\"/></Page><Page ID=\"2\" Name=\"B\"><PageSheet/><Rel r:id=\"rId2\"/></Page></Pages>"
     );
     let pkg = Pkg::new()
-        .part("/visio/pages/pages.xml", diacraft_testkit::package::CT_PAGES, pages)
+        .part("/visio/pages/pages.xml", rdrawcraft_testkit::package::CT_PAGES, pages)
         .rel(DOC, "rId50", &format!("{VIS}pages"), "pages/pages.xml")
-        .part("/visio/pages/deep/one.xml", diacraft_testkit::package::CT_PAGE, shared)
+        .part("/visio/pages/deep/one.xml", rdrawcraft_testkit::package::CT_PAGE, shared)
         .rel("/visio/pages/pages.xml", "rId1", &format!("{VIS}page"), "deep/one.xml")
         .rel("/visio/pages/pages.xml", "rId2", &format!("{VIS}page"), "deep/one.xml")
         .rel("/visio/pages/deep/one.xml", "rId1", &format!("{OD}oleObject"), "../../embeddings/o.bin")
@@ -415,29 +415,29 @@ fn a_row_of_the_master_or_page_kind_to_a_part_that_is_neither_is_the_files_own()
     }
 }
 
-// ----------------------------------------------------------------------------------- item 3: DiaCraft's data next to another's solution
+// ----------------------------------------------------------------------------------- item 3: RDrawCraft's data next to another's solution
 
-/// A solutions index of DiaCraft's solution and another program's, and the part of each.
-fn two_solutions(diacraft: &str) -> Vec<u8> {
+/// A solutions index of RDrawCraft's solution and another program's, and the part of each.
+fn two_solutions(rdrawcraft: &str) -> Vec<u8> {
     let index = format!(
-        "<Solutions xmlns=\"{NS_2012}\" xmlns:r=\"{NS_R}\"><Solution Name=\"DiaCraft\"><Rel r:id=\"rId1\"/></Solution><Solution Name=\"OtherApp\"><Rel r:id=\"rId2\"/></Solution></Solutions>"
+        "<Solutions xmlns=\"{NS_2012}\" xmlns:r=\"{NS_R}\"><Solution Name=\"RDrawCraft\"><Rel r:id=\"rId1\"/></Solution><Solution Name=\"OtherApp\"><Rel r:id=\"rId2\"/></Solution></Solutions>"
     );
     let extra = Pkg::new()
         .part("/visio/solutions/solutions.xml", CT_SOLUTIONS, index)
         .rel(DOC, "rId60", &format!("{VIS}solutions"), "solutions/solutions.xml")
-        .part("/visio/solutions/solution1.xml", CT_SOLUTION, diacraft)
+        .part("/visio/solutions/solution1.xml", CT_SOLUTION, rdrawcraft)
         .rel("/visio/solutions/solutions.xml", "rId1", &format!("{VIS}solution"), "solution1.xml")
         .part("/visio/solutions/solution2.xml", CT_SOLUTION, "<SolutionXML Name=\"OtherApp\"><Data x=\"1\"/></SolutionXML>")
         .rel("/visio/solutions/solutions.xml", "rId2", &format!("{VIS}solution"), "solution2.xml");
     VsdxBuilder::new().page(PageSpec::new(1, "P")).with(extra).build()
 }
 
-const DIACRAFT_DATA: &str = r#"<dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"><dc:snap alignment_box="1"/></dc:Data>"#;
+const RDRAWCRAFT_DATA: &str = r#"<dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"><dc:snap alignment_box="1"/></dc:Data>"#;
 
-fn solution_edit_is_written(diacraft_part: &str, whole: bool) {
-    let original = two_solutions(diacraft_part);
+fn solution_edit_is_written(rdrawcraft_part: &str, whole: bool) {
+    let original = two_solutions(rdrawcraft_part);
     let (mut doc, _) = read_ok(&original);
-    assert!(doc.set_diacraft_child("snap", Some(&[("alignment_box", "0"), ("guides", "0")])));
+    assert!(doc.set_rdrawcraft_child("snap", Some(&[("alignment_box", "0"), ("guides", "0")])));
     let written = model_write(&doc, false);
     let p = parts(&written.bytes);
     let ours = text_of(&written.bytes, "/visio/solutions/solution1.xml");
@@ -451,8 +451,8 @@ fn solution_edit_is_written(diacraft_part: &str, whole: bool) {
     assert_eq!(pkg.content_type("/visio/solutions/solution1.xml"), Some("application/vnd.ms-visio.solution+xml"));
     // The model handed back is what the file says, and a save into the file finds nothing to write.
     let (reread, _) = read_ok(&written.bytes);
-    assert_eq!(reread.diacraft, doc.diacraft);
-    assert_eq!(written.document.diacraft, reread.diacraft);
+    assert_eq!(reread.rdrawcraft, doc.rdrawcraft);
+    assert_eq!(written.document.rdrawcraft, reread.rdrawcraft);
     let again = write_with(
         &doc,
         Some(&OriginalBytes { bytes: &written.bytes, baseline: Some(&written.document) }),
@@ -465,13 +465,13 @@ fn solution_edit_is_written(diacraft_part: &str, whole: bool) {
 #[test]
 fn the_data_of_the_model_is_written_into_the_part_another_programs_solutions_leave_held() {
     // The part holds a note of another reader's beside the data: it is held as the bytes it is, and the data in it is replaced.
-    solution_edit_is_written(&format!("<SolutionXML Name=\"DiaCraft\">{DIACRAFT_DATA}<Note>another reader's</Note></SolutionXML>"), false);
+    solution_edit_is_written(&format!("<SolutionXML Name=\"RDrawCraft\">{RDRAWCRAFT_DATA}<Note>another reader's</Note></SolutionXML>"), false);
 }
 
 #[test]
 fn the_data_of_the_model_is_written_from_the_model_when_the_part_holds_nothing_else() {
     // The part holds nothing but the data: the model rebuilds it, and the part is not held beside the model's data.
-    let original = two_solutions(&format!("<SolutionXML Name=\"DiaCraft\">{DIACRAFT_DATA}</SolutionXML>"));
+    let original = two_solutions(&format!("<SolutionXML Name=\"RDrawCraft\">{RDRAWCRAFT_DATA}</SolutionXML>"));
     let (doc, _) = read_ok(&original);
     assert!(
         doc.parts.iter().all(|p| !p.name.ends_with("solution1.xml")),
@@ -479,7 +479,7 @@ fn the_data_of_the_model_is_written_from_the_model_when_the_part_holds_nothing_e
         doc.parts.iter().map(|p| &p.name).collect::<Vec<_>>()
     );
     assert!(doc.parts.iter().any(|p| p.name.ends_with("solution2.xml")), "another program's part is held");
-    solution_edit_is_written(&format!("<SolutionXML Name=\"DiaCraft\">{DIACRAFT_DATA}</SolutionXML>"), true);
+    solution_edit_is_written(&format!("<SolutionXML Name=\"RDrawCraft\">{RDRAWCRAFT_DATA}</SolutionXML>"), true);
 }
 
 #[test]
@@ -492,15 +492,15 @@ fn data_set_in_the_model_of_a_file_whose_solutions_are_another_programs_gets_a_r
         .rel("/visio/solutions/solutions.xml", "rId2", &format!("{VIS}solution"), "solution2.xml");
     let original = VsdxBuilder::new().page(PageSpec::new(1, "P")).with(extra).build();
     let (mut doc, _) = read_ok(&original);
-    assert!(doc.diacraft.is_none());
-    assert!(doc.set_diacraft_child("snap", Some(&[("alignment_box", "0")])));
+    assert!(doc.rdrawcraft.is_none());
+    assert!(doc.set_rdrawcraft_child("snap", Some(&[("alignment_box", "0")])));
     let written = model_write(&doc, false);
     let (reread, report) = read_ok(&written.bytes);
-    assert_eq!(reread.diacraft, doc.diacraft, "{:?}", report.diacraft);
+    assert_eq!(reread.rdrawcraft, doc.rdrawcraft, "{:?}", report.rdrawcraft);
     let p = parts(&written.bytes);
     assert_eq!(p.get("/visio/solutions/solution2.xml"), parts(&original).get("/visio/solutions/solution2.xml"));
     assert!(text_of(&written.bytes, "/visio/solutions/solutions.xml").contains("OtherApp"));
-    assert_eq!(written.document.diacraft, doc.diacraft);
+    assert_eq!(written.document.rdrawcraft, doc.rdrawcraft);
 }
 
 // ----------------------------------------------------------------------------------------------- any edits of the pages and masters
@@ -579,7 +579,7 @@ proptest::proptest! {
         let names: BTreeSet<String> = pkg.parts().map(str::to_owned).collect();
         let sources = std::iter::once("/".to_owned()).chain(names.iter().filter(|n| !n.ends_with(".rels")).cloned());
         for source in sources {
-            for row in pkg.rels(&source).unwrap().items.iter().filter(|r| r.mode != diacraft_opc::TargetMode::External) {
+            for row in pkg.rels(&source).unwrap().items.iter().filter(|r| r.mode != rdrawcraft_opc::TargetMode::External) {
                 let leads = row.target.clone().unwrap_or_default();
                 proptest::prop_assert!(names.contains(&leads), "{source} has a row {} to {leads}, which the package does not have; ops {ops:?}", row.id);
             }

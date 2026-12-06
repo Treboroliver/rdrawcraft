@@ -1,5 +1,5 @@
 //! What the connector commands of cost (AutoConnect, a style, a hand edit, Reset, line jumps), on the page of `edit_cost.rs` (500 rectangles of the
-//! built-in stencil and 300 connectors of ours), and what a crafted file can make them cost. Counted, not timed (`diacraft_calc::work`): the
+//! built-in stencil and 300 connectors of ours), and what a crafted file can make them cost. Counted, not timed (`rdrawcraft_calc::work`): the
 //! commits each command makes and the steps they take, against the steps of the recalculation of the whole page, which is what each would cost if it
 //! did not work out only what it changed. The pairs of legs the jump pass tests are counted by the unit tests of `draw/jumps.rs`. The one bound on
 //! time is a hang guard of a minute, no measure of cost.
@@ -7,9 +7,9 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use diacraft_doc::{Cell, CellName, Cells, Connect, Connects, Row, Rows, Section, Shape, Value};
-use diacraft_engine::Session;
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape};
+use rdrawcraft_doc::{Cell, CellName, Cells, Connect, Connects, Row, Rows, Section, Shape, Value};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape};
 use serde_json::json;
 
 use crate::connect_style::cell;
@@ -20,11 +20,11 @@ use crate::{blank_session, check_session, run};
 
 /// Runs `f`, which is one command, and counts the recalculation it made: the commits and their steps. A hang guard of a minute is the one time.
 fn counted<T>(what: &str, f: impl FnOnce() -> T) -> (T, u64, u64) {
-    diacraft_calc::work::reset();
+    rdrawcraft_calc::work::reset();
     let started = Instant::now();
     let out = f();
     let took = started.elapsed();
-    let (commits, steps) = (diacraft_calc::work::commits(), diacraft_calc::work::steps());
+    let (commits, steps) = (rdrawcraft_calc::work::commits(), rdrawcraft_calc::work::steps());
     eprintln!("{what}: {commits} commits of {steps} steps");
     assert!(took < Duration::from_secs(60), "{what} took {took:?}: a hang");
     (out, commits, steps)
@@ -100,7 +100,7 @@ fn zigzags(count: u32, legs: u32) -> Vec<u8> {
                 &format!(
                     r#"<Cell N="BeginX" V="1"/><Cell N="BeginY" V="1"/><Cell N="EndX" V="{ex}"/><Cell N="EndY" V="1"/>
 <Cell N="PinX" V="{px}"/><Cell N="PinY" V="1"/><Cell N="Width" V="{width}"/><Cell N="Height" V="0"/><Cell N="LocPinX" V="{lx}"/><Cell N="LocPinY" V="0"/><Cell N="Angle" V="0"/>
-<Section N="User"><Row N="DiaCraftRoute"><Cell N="Value" V="1"/></Row></Section>
+<Section N="User"><Row N="RDrawCraftRoute"><Cell N="Value" V="1"/></Row></Section>
 <Section N="Geometry" IX="0"><Cell N="NoFill" V="1"/>{rows}</Section>"#,
                     ex = 1.0 + width,
                     px = 1.0 + width / 2.0,
@@ -122,8 +122,8 @@ fn open_bytes(bytes: &[u8]) -> (Session, Dir) {
 }
 
 /// The shape with this `ID` as the document holds it.
-fn shape_of(d: &diacraft_doc::Document, id: u32) -> std::sync::Arc<diacraft_doc::Shape> {
-    d.shape(&d.find_shape(diacraft_doc::Owner::Page(1), id).unwrap()).unwrap().clone()
+fn shape_of(d: &rdrawcraft_doc::Document, id: u32) -> std::sync::Arc<rdrawcraft_doc::Shape> {
+    d.shape(&d.find_shape(rdrawcraft_doc::Owner::Page(1), id).unwrap()).unwrap().clone()
 }
 
 #[test]
@@ -250,13 +250,13 @@ fn crowded(n: u32, rows: u32, mode: &str) -> (Session, u32, Vec<u32>) {
 }
 
 /// What a move of A up half an inch costs on a crowded page: the rows the model merged to read sections and the shapes the searches of the page visited
-/// (`diacraft_doc::work`), and the time, with the hang guard of a minute.
+/// (`rdrawcraft_doc::work`), and the time, with the hang guard of a minute.
 fn move_cost(s: &mut Session, a: u32, what: &str) -> (u64, u64, Duration) {
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let started = Instant::now();
     run(s, "shape.move", json!({"ids": [a], "dx": 0.0, "dy": 0.5}));
     let took = started.elapsed();
-    let (rows, finds) = (diacraft_doc::work::rows_merged(), diacraft_doc::work::finds_visited());
+    let (rows, finds) = (rdrawcraft_doc::work::rows_merged(), rdrawcraft_doc::work::finds_visited());
     eprintln!("{what}: {rows} rows merged, {finds} shapes visited by searches, {took:?}");
     assert!(took < Duration::from_secs(60), "{what} took {took:?}: a hang");
     (rows, finds, took)
@@ -269,8 +269,8 @@ fn move_cost(s: &mut Session, a: u32, what: &str) -> (u64, u64, Duration) {
 /// [`MAX_CONNECTION_ROWS`]. Against the floor: the same page with the connectors set never to reroute, which nothing tests.
 #[test]
 fn a_move_of_the_shape_ten_thousand_connectors_on_crossover_are_glued_to_reads_each_route_within_a_hand_paths_rows_and_never_searches_the_page() {
-    use diacraft_engine::draw::MAX_HAND_POINTS;
-    use diacraft_engine::snap::MAX_CONNECTION_ROWS;
+    use rdrawcraft_engine::draw::MAX_HAND_POINTS;
+    use rdrawcraft_engine::snap::MAX_CONNECTION_ROWS;
     let cap = u64::try_from(16 * MAX_HAND_POINTS).unwrap();
     for rows in [4_000_u32, 6] {
         let (mut s, a, _) = crowded(CROWD, rows, "never");
@@ -296,7 +296,7 @@ fn a_move_of_the_shape_ten_thousand_connectors_on_crossover_are_glued_to_reads_e
 
 /// Timed: the same move against **a yardstick of plain connectors** (the same page with the connectors set to reroute freely, each routed again by the
 /// move: what routing them costs), and the floor (set never to reroute: nothing tested, nothing routed). The test of a fixed route costs no more than routing it would.
-/// A time moves with the load on the machine, so this is run by hand: `cargo test -p diacraft-engine --test it -- --ignored --nocapture connector_tests_timed`.
+/// A time moves with the load on the machine, so this is run by hand: `cargo test -p rdrawcraft-engine --test it -- --ignored --nocapture connector_tests_timed`.
 #[test]
 #[ignore = "a timing, run by hand"]
 fn connector_tests_timed_against_plain_connectors() {

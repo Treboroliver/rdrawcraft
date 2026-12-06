@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Value};
-use diacraft_odg::{OriginalPackage, WriteError, WriteOptions, WriteWork, write_counted};
+use rdrawcraft_doc::{Document, Value};
+use rdrawcraft_odg::{OriginalPackage, WriteError, WriteOptions, WriteWork, write_counted};
 
 use crate::drawing::{Drawing, cm};
 use crate::write_core::{custom, move_by, open, open_bytes, part, real, shape_mut};
@@ -18,7 +18,7 @@ fn set_page_cell(doc: &mut Document, page: usize, cell: &str, value: f64) {
 }
 
 #[track_caller]
-fn refused(saved: Result<diacraft_odg::Written, WriteError>, words: &str) {
+fn refused(saved: Result<rdrawcraft_odg::Written, WriteError>, words: &str) {
     match saved {
         Err(WriteError::Unsupported(what)) => assert!(what.contains(words), "{what}"),
         other => panic!("expected a refusal of {words}: {other:?}"),
@@ -44,7 +44,7 @@ fn a_new_shape_put_into_a_group_of_the_file_is_refused_and_not_dropped() {
     assert!(real(&o.doc, &o.bytes, &o.index).is_ok_and(|w| w.edited));
 }
 
-/// A cell of a page that is not its size, margins or orientation is not written into the file's markup (it is DiaCraft's document file's): the save
+/// A cell of a page that is not its size, margins or orientation is not written into the file's markup (it is RDrawCraft's document file's): the save
 /// is made and the file read again gives the cell as the model has it, with the page's size still the markup's.
 #[test]
 fn a_change_of_a_page_cell_that_is_no_size_is_carried_by_the_document_file_and_not_dropped() {
@@ -94,14 +94,14 @@ fn the_check_of_the_bytes_made_reads_back_each_kind_of_edit_and_counts_what_it_r
     let mut o = open(&d);
     let id = o.doc.pages.get(0).unwrap().shapes.get(0).unwrap().id;
     shape_mut(&mut o.doc, 0, id).text =
-        Some(Arc::new(diacraft_doc::Text { parts: vec![diacraft_doc::TextPart::Chars(Arc::from("ONE\nTWO"))], ..Default::default() }));
+        Some(Arc::new(rdrawcraft_doc::Text { parts: vec![rdrawcraft_doc::TextPart::Chars(Arc::from("ONE\nTWO"))], ..Default::default() }));
     let work = save(&o);
     assert_eq!((work.checked_paragraphs, work.checked_outlines), (2, 0), "the two paragraphs rewritten");
     // A new rectangle with a text of two paragraphs: its paragraphs, its geometry element and the attributes of its tag.
     let mut o = open(&Drawing::a4().page(&custom("s1", "1cm")));
     let id = o.index.next_id(0).unwrap();
     let mut r = rectangle(id, "R", (2.0, 3.0, 4.0, 2.0));
-    r.text = Some(Arc::new(diacraft_doc::Text { parts: vec![diacraft_doc::TextPart::Chars(Arc::from("a\nb"))], ..Default::default() }));
+    r.text = Some(Arc::new(rdrawcraft_doc::Text { parts: vec![rdrawcraft_doc::TextPart::Chars(Arc::from("a\nb"))], ..Default::default() }));
     push_shape(&mut o.doc, r);
     let work = save(&o);
     assert_eq!((work.checked_paragraphs, work.checked_outlines), (2, 1), "a new shape's paragraphs and its geometry element");

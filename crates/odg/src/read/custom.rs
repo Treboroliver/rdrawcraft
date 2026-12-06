@@ -22,8 +22,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::PI;
 use std::sync::Arc;
 
-use diacraft_container::xml::El;
-use diacraft_doc::{Cell, CellName, Row, Section};
+use rdrawcraft_container::xml::El;
+use rdrawcraft_doc::{Cell, CellName, Row, Section};
 
 use super::Reader;
 use super::cells::{self, round9};
@@ -382,8 +382,8 @@ fn tokens(path: &str) -> Vec<Tok<'_>> {
 impl Builder<'_, '_, '_> {
     fn new_section(&mut self, at: Pt) -> Result<(), PathFault> {
         self.close_section()?;
-        if self.done.len() + 1 > diacraft_doc::MAX_SECTIONS_PER_SHEET.saturating_sub(4) {
-            return Err(OdgError::TooComplex { what: "subpaths in one shape", max: diacraft_doc::MAX_SECTIONS_PER_SHEET as u64 }.into());
+        if self.done.len() + 1 > rdrawcraft_doc::MAX_SECTIONS_PER_SHEET.saturating_sub(4) {
+            return Err(OdgError::TooComplex { what: "subpaths in one shape", max: rdrawcraft_doc::MAX_SECTIONS_PER_SHEET as u64 }.into());
         }
         self.r.take_items(super::cost::SECTION)?;
         let mut sec = Sec { rows: Vec::new(), start: at.clone(), ellipse: None, no_fill: false, no_line: false };
@@ -417,8 +417,8 @@ impl Builder<'_, '_, '_> {
 
     /// Charges a row and its cells, then keeps it in `sec`.
     fn push_row_to(&mut self, sec: &mut Sec, ty: &'static str, cells: Vec<(&'static str, Cell)>) -> Result<(), PathFault> {
-        if sec.rows.len() >= diacraft_doc::MAX_ROWS_PER_SECTION {
-            return Err(OdgError::TooComplex { what: "rows in one subpath", max: diacraft_doc::MAX_ROWS_PER_SECTION as u64 }.into());
+        if sec.rows.len() >= rdrawcraft_doc::MAX_ROWS_PER_SECTION {
+            return Err(OdgError::TooComplex { what: "rows in one subpath", max: rdrawcraft_doc::MAX_ROWS_PER_SECTION as u64 }.into());
         }
         // The formulas the cells hold were parsed when the cells were made, and are charged by their nodes with these items.
         self.r.take_items(super::cost::ROW)?;
@@ -779,7 +779,7 @@ pub(crate) struct Custom {
     pub mirror_y: bool,
     /// The geometry draws as the frame's box: the caller gives it the rectangle.
     pub as_box: bool,
-    /// What the shape is, when it is an object DiaCraft cannot draw: `extrusion` or `fontwork`.
+    /// What the shape is, when it is an object RDrawCraft cannot draw: `extrusion` or `fontwork`.
     pub object: Option<&'static str>,
 }
 
@@ -828,8 +828,8 @@ pub(crate) fn preset_name(ty: &str) -> Option<&str> {
 fn preset_sections(r: &mut Reader, name: &str, space: Space, mods: &[f64]) -> Result<Option<Parts>, OdgError> {
     use kurbo::PathEl;
     let Some((geometry, dw, dh)) = super::preset::geometry_of(name, space.w, space.h, mods) else { return Ok(None) };
-    if geometry.paths.len() > diacraft_doc::MAX_SECTIONS_PER_SHEET.saturating_sub(4) {
-        return Err(OdgError::TooComplex { what: "subpaths in one shape", max: diacraft_doc::MAX_SECTIONS_PER_SHEET as u64 });
+    if geometry.paths.len() > rdrawcraft_doc::MAX_SECTIONS_PER_SHEET.saturating_sub(4) {
+        return Err(OdgError::TooComplex { what: "subpaths in one shape", max: rdrawcraft_doc::MAX_SECTIONS_PER_SHEET as u64 });
     }
     let share = |p: kurbo::Point| (round9(p.x / dw), round9(1.0 - p.y / dh));
     let mut out = Vec::with_capacity(geometry.paths.len());
@@ -877,8 +877,8 @@ fn preset_sections(r: &mut Reader, name: &str, space: Space, mods: &[f64]) -> Re
                 }),
             };
             if let Some((ty, cells_out)) = made {
-                if rows.len() >= diacraft_doc::MAX_ROWS_PER_SECTION {
-                    return Err(OdgError::TooComplex { what: "rows in one subpath", max: diacraft_doc::MAX_ROWS_PER_SECTION as u64 });
+                if rows.len() >= rdrawcraft_doc::MAX_ROWS_PER_SECTION {
+                    return Err(OdgError::TooComplex { what: "rows in one subpath", max: rdrawcraft_doc::MAX_ROWS_PER_SECTION as u64 });
                 }
                 r.take_items(super::cost::ROW)?;
                 r.take_cells(cells_out.len())?;
@@ -1010,8 +1010,8 @@ fn modifiers(r: &mut Reader, text: Option<&str>) -> Result<Vec<f64>, OdgError> {
     let Some(text) = text else { return Ok(Vec::new()) };
     let mut out = Vec::new();
     for item in text.split_ascii_whitespace() {
-        if out.len() >= diacraft_doc::MAX_ROWS_PER_SECTION {
-            return Err(OdgError::TooComplex { what: "modifiers in one shape", max: diacraft_doc::MAX_ROWS_PER_SECTION as u64 });
+        if out.len() >= rdrawcraft_doc::MAX_ROWS_PER_SECTION {
+            return Err(OdgError::TooComplex { what: "modifiers in one shape", max: rdrawcraft_doc::MAX_ROWS_PER_SECTION as u64 });
         }
         out.push(units::number_any(item).unwrap_or_else(|| {
             r.warn("modifier_unreadable", || "a modifier is not a number; it reads as 0".to_owned());
@@ -1149,8 +1149,8 @@ fn text_block(r: &mut Reader, ctx: &mut Ctx<'_>, space: Space, areas: Option<&st
 fn listed_glue(r: &mut Reader, ctx: &mut Ctx<'_>, space: Space, points: Option<&str>, directions: Option<&str>) -> Result<Vec<Arc<Row>>, OdgError> {
     let Some(points) = points else { return Ok(Vec::new()) };
     // Counted before they are collected: a list longer than a section holds rows is refused first.
-    if points.split_ascii_whitespace().count() / 2 > diacraft_doc::MAX_ROWS_PER_SECTION.saturating_sub(4) {
-        return Err(OdgError::TooComplex { what: "glue points in one shape", max: diacraft_doc::MAX_ROWS_PER_SECTION as u64 });
+    if points.split_ascii_whitespace().count() / 2 > rdrawcraft_doc::MAX_ROWS_PER_SECTION.saturating_sub(4) {
+        return Err(OdgError::TooComplex { what: "glue points in one shape", max: rdrawcraft_doc::MAX_ROWS_PER_SECTION as u64 });
     }
     let tokens: Vec<&str> = points.split_ascii_whitespace().collect();
     let angles: Vec<f64> = directions
@@ -1246,9 +1246,9 @@ fn handles<'t>(r: &mut Reader, names: &mut Names<'t>, eg: &'t El, ctx: &mut Ctx<
             let attrs = names.attrs(child);
             r.saw_attrs(attrs.len());
             k += 1;
-            if section.rows.len() >= diacraft_doc::MAX_ROWS_PER_SECTION {
+            if section.rows.len() >= rdrawcraft_doc::MAX_ROWS_PER_SECTION {
                 names.leave(mark);
-                return Err(OdgError::TooComplex { what: "handles in one shape", max: diacraft_doc::MAX_ROWS_PER_SECTION as u64 });
+                return Err(OdgError::TooComplex { what: "handles in one shape", max: rdrawcraft_doc::MAX_ROWS_PER_SECTION as u64 });
             }
             let editable = read_handle(r, &attrs, ctx, space, k, &mut driven)?;
             match editable {
@@ -1351,8 +1351,8 @@ fn user_section(r: &mut Reader, ctx: &mut Ctx<'_>, equations: Vec<Arc<Row>>, dri
     if rows == 0 {
         return Ok(None);
     }
-    if rows > diacraft_doc::MAX_ROWS_PER_SECTION {
-        return Err(OdgError::TooComplex { what: "modifiers and equations in one shape", max: diacraft_doc::MAX_ROWS_PER_SECTION as u64 });
+    if rows > rdrawcraft_doc::MAX_ROWS_PER_SECTION {
+        return Err(OdgError::TooComplex { what: "modifiers and equations in one shape", max: rdrawcraft_doc::MAX_ROWS_PER_SECTION as u64 });
     }
     r.take_items(super::cost::SECTION)?;
     let mut section = Section::new(crate::sections::USER, None);
@@ -1418,7 +1418,7 @@ mod tests {
         assert_eq!(at_limit.formula.text().map(str::len), Some(2 * equations::MOST_NESTING + 1));
         let past = formula_cell(&mut forms, &nested(equations::MOST_NESTING + 1), 5.0, Some("IN"));
         assert!(past.formula.text().is_none());
-        assert_eq!((past.value.as_ref().and_then(diacraft_doc::Value::number), past.unit.as_deref()), (Some(5.0), Some("IN")));
+        assert_eq!((past.value.as_ref().and_then(rdrawcraft_doc::Value::number), past.unit.as_deref()), (Some(5.0), Some("IN")));
         assert_eq!(past.value, at_limit.value);
     }
 

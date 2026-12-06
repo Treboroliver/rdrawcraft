@@ -12,7 +12,7 @@
 
 use std::fmt;
 
-use diacraft_container::{ContainerError, XmlError};
+use rdrawcraft_container::{ContainerError, XmlError};
 
 /// The longest piece of the file a message repeats, in characters.
 const MOST_SHOWN: usize = 64;
@@ -151,7 +151,7 @@ pub enum OdgError {
     /// The document the reader built is past a cap of the model: a write the model refused, or `Document::check_limits` afterwards. The
     /// reader checks each of the model's caps before it stores what the cap counts (sections, rows, cells in one place by way of tab stops,
     /// pages, styles, shapes), so this answer means a cap it missed. Class `model_limit`, the VSDX reader's word.
-    Model(diacraft_doc::DocError),
+    Model(rdrawcraft_doc::DocError),
 }
 
 impl OdgError {
@@ -239,7 +239,7 @@ impl fmt::Display for OdgError {
                 write!(f, "this XML file is not an OpenDocument drawing: its root is \"{}\", not office:document", shown(root).escape_debug())
             }
             OdgError::EncryptedPackage => {
-                write!(f, "the drawing is password-protected, and DiaCraft cannot open protected drawings yet")
+                write!(f, "the drawing is password-protected, and RDrawCraft cannot open protected drawings yet")
             }
             OdgError::Xml { part, error } => write!(f, "\"{}\": {error}", shown(part).escape_debug()),
             OdgError::Limit { kind, max } => write!(f, "the package holds more than {max} {}", kind.what()),

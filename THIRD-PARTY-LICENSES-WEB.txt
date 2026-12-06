@@ -1,12 +1,12 @@
-DiaCraft: third-party licences (the web build)
+RDrawCraft: third-party licences (the web build)
 ================================================================================
 
-DiaCraft is free software under the MIT License or the Apache License 2.0, at your option
-(LICENSE-MIT, LICENSE-APACHE, NOTICE). Its web build, `diacraft-web`, runs in a browser as
+RDrawCraft is free software under the MIT License or the Apache License 2.0, at your option
+(LICENSE-MIT, LICENSE-APACHE, NOTICE). Its web build, `rdrawcraft-web`, runs in a browser as
 WebAssembly and is built from the Rust crates listed below, and from the Rust standard library.
 Each crate has its own licence, and the licence asks that its notice and text go with the
 program. This file is that notice: it lists every crate the web build is built from, and gives
-each licence text once, with the crates that carry it. The two fonts and the pictures DiaCraft
+each licence text once, with the crates that carry it. The two fonts and the pictures RDrawCraft
 carries are in NOTICE and ATTRIBUTION.md. The desktop programs have a list of their own,
 THIRD-PARTY-LICENSES.txt, which every download carries.
 
@@ -17,10 +17,10 @@ This file is made by `cargo xtask licenses` from Cargo.lock and the crates' own 
 1. What is in it
 --------------------------------------------------------------------------------
 
-  Web                    191 crates (diacraft-web 191), 8 licences, 91 texts
+  Web                    191 crates (rdrawcraft-web 191), 8 licences, 91 texts
 
-The counts leave out DiaCraft's own 25 crates, which are under DiaCraft's licence. A crate that
-offers a choice of licences (MIT OR Apache-2.0) is listed under the one DiaCraft uses it under:
+The counts leave out RDrawCraft's own 25 crates, which are under RDrawCraft's licence. A crate that
+offers a choice of licences (MIT OR Apache-2.0) is listed under the one RDrawCraft uses it under:
 MIT where it is offered, then Apache-2.0. The web build also uses what the browser provides
 (WebAssembly, the canvas, WebGL and WebGPU), which is not part of the program.
 
@@ -62,767 +62,767 @@ SOFTWARE.
 accesskit 0.25.2
     licence MIT OR Apache-2.0, used under MIT; text 17
     https://github.com/AccessKit/accesskit
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 adler2 2.0.1
     licence 0BSD OR MIT OR Apache-2.0, used under MIT; text 18
     https://github.com/oyvindln/adler2
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 ahash 0.8.15
     licence MIT OR Apache-2.0, used under MIT; text 19
     https://github.com/tkaitchuck/ahash
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 arrayref 0.3.9
     licence BSD-2-Clause; text 6
     https://github.com/droundy/arrayref
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 arrayvec 0.7.9
     licence MIT OR Apache-2.0, used under MIT; text 20
     https://github.com/bluss/arrayvec
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 base64 0.22.1
     licence MIT OR Apache-2.0, used under MIT; text 21
     https://github.com/marshallpierce/rust-base64
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 bit-set 0.10.0
     licence Apache-2.0 OR MIT, used under MIT; text 22
     https://github.com/contain-rs/bit-set
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 bit-vec 0.9.1
     licence Apache-2.0 OR MIT, used under MIT; text 23
     https://github.com/contain-rs/bit-vec
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 bitflags 2.13.2
     licence MIT OR Apache-2.0, used under MIT; text 24
     https://github.com/bitflags/bitflags
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 bumpalo 3.20.4
     licence MIT OR Apache-2.0, used under MIT; text 25
     https://github.com/fitzgen/bumpalo
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 bytemuck 1.25.2
     licence Zlib OR Apache-2.0 OR MIT, used under MIT; text 26
     https://github.com/Lokathor/bytemuck
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 byteorder-lite 0.1.0
     licence Unlicense OR MIT, used under MIT; text 27
     https://github.com/image-rs/byteorder-lite
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 calendrical_calculations 0.2.4
     licence Apache-2.0; text 1
     https://github.com/unicode-org/icu4x
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 cfg-if 1.0.5
     licence MIT OR Apache-2.0, used under MIT; text 28
     https://github.com/rust-lang/cfg-if
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 chrono 0.4.45
     licence MIT OR Apache-2.0, used under MIT; text 29
     https://github.com/chronotope/chrono
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 cobs 0.3.0
     licence MIT OR Apache-2.0, used under MIT; text 30
     https://github.com/jamesmunns/cobs.rs
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 codespan-reporting 0.13.1
     licence Apache-2.0; text 2
     https://github.com/brendanzab/codespan
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 color 0.3.3
     licence Apache-2.0 OR MIT, used under MIT; text 31
     https://github.com/linebender/color
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 color_quant 1.1.0
     licence MIT; text 32
     https://github.com/image-rs/color_quant.git
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 core_maths 0.1.1
     licence MIT; text 33
     https://github.com/robertbastian/core_maths
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 craft-atomic 0.1.0
     licence MIT OR Apache-2.0, used under MIT; text 34
     https://github.com/storytold/craft-libs
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 craft-host 0.1.0
     licence MIT OR Apache-2.0, used under MIT; text 34
     https://github.com/storytold/craft-libs
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 craft-i18n 0.1.0
     licence MIT OR Apache-2.0, used under MIT; text 34
     https://github.com/storytold/craft-libs
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 craft-pathops 0.1.0
     licence MIT OR Apache-2.0, used under MIT; text 34
     https://github.com/storytold/craft-libs
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 craft-pdf 0.1.0
     licence MIT OR Apache-2.0, used under MIT; text 34
     https://github.com/storytold/craft-libs
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 craft-settings 0.1.0
     licence MIT OR Apache-2.0, used under MIT; text 34
     https://github.com/storytold/craft-libs
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 craft-snap 0.1.0
     licence MIT OR Apache-2.0, used under MIT; text 34
     https://github.com/storytold/craft-libs
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 crc32fast 1.5.6
     licence MIT OR Apache-2.0, used under MIT; text 35
     https://github.com/srijs/rust-crc32fast
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 ecolor 0.37.0
     licence MIT OR Apache-2.0, used under MIT; text 36
     https://github.com/emilk/egui
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 eframe 0.37.0
     licence MIT OR Apache-2.0, used under MIT; text 36
     https://github.com/emilk/egui/tree/main/crates/eframe
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 egui 0.37.0
     licence MIT OR Apache-2.0, used under MIT; text 36
     https://github.com/emilk/egui
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 egui-wgpu 0.37.0
     licence MIT OR Apache-2.0, used under MIT; text 36
     https://github.com/emilk/egui/tree/main/crates/egui-wgpu
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 either 1.19.0
     licence MIT OR Apache-2.0, used under MIT; text 37
     https://github.com/rayon-rs/either
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 emath 0.37.0
     licence MIT OR Apache-2.0, used under MIT; text 36
     https://github.com/emilk/egui/tree/main/crates/emath
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 epaint 0.37.0
     licence MIT OR Apache-2.0, used under MIT; text 36
     https://github.com/emilk/egui/tree/main/crates/epaint
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 epaint_default_fonts 0.37.0
     licence (MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0, used under MIT and OFL-1.1 and Ubuntu-font-1.0; text 36, 38, 85, 86
     https://github.com/emilk/egui/tree/main/crates/epaint_default_fonts
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 equivalent 1.0.3
     licence Apache-2.0 OR MIT, used under MIT; text 39
     https://github.com/indexmap-rs/equivalent
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 euclid 0.22.14
     licence MIT OR Apache-2.0, used under MIT; text 9, 40
     https://github.com/servo/euclid
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 fdeflate 0.3.7
     licence MIT OR Apache-2.0, used under MIT; text 31
     https://github.com/image-rs/fdeflate
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 fearless_simd 0.4.1
     licence Apache-2.0 OR MIT, used under MIT; text 41
     https://github.com/linebender/fearless_simd
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 fearless_simd 1.3.0
     licence Apache-2.0 OR MIT, used under MIT; text 41
     https://github.com/linebender/fearless_simd
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 fixed_decimal 0.7.3
     licence Unicode-3.0; text 87
     https://github.com/unicode-org/icu4x
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 flate2 1.1.11
     licence MIT OR Apache-2.0, used under MIT; text 42
     https://github.com/rust-lang/flate2-rs
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 float-cmp 0.9.0
     licence MIT; text 43
     https://github.com/mikedilger/float-cmp
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 foldhash 0.2.0
     licence Zlib; text 90
     https://github.com/orlp/foldhash
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 font-types 0.11.3
     licence MIT OR Apache-2.0, used under MIT; text 44
     https://github.com/googlefonts/fontations
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 font-types 0.12.7
     licence MIT OR Apache-2.0, used under MIT; text 45
     https://github.com/googlefonts/fontations
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 futures-core 0.3.34
     licence MIT OR Apache-2.0, used under MIT; text 46
     https://github.com/rust-lang/futures-rs
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 futures-task 0.3.34
     licence MIT OR Apache-2.0, used under MIT; text 46
     https://github.com/rust-lang/futures-rs
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 futures-util 0.3.34
     licence MIT OR Apache-2.0, used under MIT; text 46
     https://github.com/rust-lang/futures-rs
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 getrandom 0.4.3
     licence MIT OR Apache-2.0, used under MIT; text 47
     https://github.com/rust-random/getrandom
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 gif 0.14.2
     licence MIT OR Apache-2.0, used under MIT; text 48
     https://github.com/image-rs/image-gif
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 glow 0.17.0
     licence MIT OR Apache-2.0 OR Zlib, used under MIT; text 18
     https://github.com/grovesNL/glow
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 guillotiere 0.7.0
     licence MIT/Apache-2.0, used under MIT; text 10, 49
     https://github.com/nical/guillotiere
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 half 2.7.1
     licence MIT OR Apache-2.0, used under MIT; text 31
     https://github.com/VoidStarKat/half-rs
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 harfrust 0.12.0
     licence MIT; text 50
     https://github.com/harfbuzz/harfrust
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 harfrust 0.16.2
     licence MIT; text 50, 88
     https://github.com/harfbuzz/harfrust
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 hashbrown 0.17.2
     licence MIT OR Apache-2.0, used under MIT; text 51
     https://github.com/rust-lang/hashbrown
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 icu_calendar 2.3.0
     licence Unicode-3.0; text 87
     https://github.com/unicode-org/icu4x
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 icu_collections 2.3.0
     licence Unicode-3.0; text 87
     https://github.com/unicode-org/icu4x
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 icu_datetime 2.3.0
     licence Unicode-3.0; text 87
     https://github.com/unicode-org/icu4x
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 icu_decimal 2.3.0
     licence Unicode-3.0; text 87
     https://github.com/unicode-org/icu4x
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 icu_locale_core 2.3.0
     licence Unicode-3.0; text 87
     https://github.com/unicode-org/icu4x
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 icu_locale_fallback 2.3.0
     licence Unicode-3.0; text 87
     https://github.com/unicode-org/icu4x
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 icu_locale_fallback_data 2.3.0
     licence Unicode-3.0; text 87
     https://github.com/unicode-org/icu4x
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 icu_normalizer 2.3.0
     licence Unicode-3.0; text 87
     https://github.com/unicode-org/icu4x
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 icu_normalizer_data 2.3.0
     licence Unicode-3.0; text 87
     https://github.com/unicode-org/icu4x
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 icu_pattern 0.5.1
     licence Unicode-3.0; text 87
     https://github.com/unicode-org/icu4x
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 icu_plurals 2.3.0
     licence Unicode-3.0; text 87
     https://github.com/unicode-org/icu4x
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 icu_properties 2.3.0
     licence Unicode-3.0; text 87
     https://github.com/unicode-org/icu4x
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 icu_properties_data 2.3.0
     licence Unicode-3.0; text 87
     https://github.com/unicode-org/icu4x
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 icu_provider 2.3.1
     licence Unicode-3.0; text 87
     https://github.com/unicode-org/icu4x
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 icu_provider_adapters 2.3.0
     licence Unicode-3.0; text 87
     https://github.com/unicode-org/icu4x
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 icu_provider_blob 2.3.0
     licence Unicode-3.0; text 87
     https://github.com/unicode-org/icu4x
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 icu_time 2.3.0
     licence Unicode-3.0; text 87
     https://github.com/unicode-org/icu4x
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 image 0.25.10
     licence MIT OR Apache-2.0, used under MIT; text 31
     https://github.com/image-rs/image
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 image-webp 0.2.4
     licence MIT OR Apache-2.0, used under MIT; text 31
     https://github.com/image-rs/image-webp
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 imagesize 0.14.0
     licence MIT; text 52
     https://github.com/Roughsketch/imagesize
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 indexmap 2.14.2
     licence Apache-2.0 OR MIT, used under MIT; text 53
     https://github.com/indexmap-rs/indexmap
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 itertools 0.15.0
     licence MIT OR Apache-2.0, used under MIT; text 37
     https://github.com/rust-itertools/itertools
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 itoa 1.0.19
     licence MIT OR Apache-2.0, used under MIT; text 18
     https://github.com/dtolnay/itoa
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 jiff 1.0.3
     licence Unlicense OR MIT, used under MIT; text 11, 27
     https://github.com/BurntSushi/jiff
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 jiff-core 1.0.2
     licence Unlicense OR MIT, used under MIT; text 11, 27
     https://github.com/BurntSushi/jiff
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 js-sys 0.3.107
     licence MIT OR Apache-2.0, used under MIT; text 28
     https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/js-sys
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 krilla 0.8.2
     licence MIT OR Apache-2.0, used under MIT; text 8, 34
     https://github.com/LaurenzV/krilla
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 kurbo 0.13.1
     licence Apache-2.0 OR MIT, used under MIT; text 41
     https://github.com/linebender/kurbo
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 libm 0.2.16
     licence MIT; text 54
     https://github.com/rust-lang/compiler-builtins
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 linebender_resource_handle 0.1.1
     licence Apache-2.0 OR MIT, used under MIT; text 31
     https://github.com/linebender/raw_resource_handle
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 linesweeper 0.5.0
     licence MIT OR Apache-2.0, used under MIT; text 34, 41
     https://github.com/jneem/linesweeper
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 litemap 0.8.3
     licence Unicode-3.0; text 87
     https://github.com/unicode-org/icu4x
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 lock_api 0.4.14
     licence MIT OR Apache-2.0, used under MIT; text 55
     https://github.com/Amanieu/parking_lot
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 log 0.4.35
     licence MIT OR Apache-2.0, used under MIT; text 24
     https://github.com/rust-lang/log
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 memchr 2.8.3
     licence Unlicense OR MIT, used under MIT; text 11, 27
     https://github.com/BurntSushi/memchr
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 miniz_oxide 0.8.9
     licence MIT OR Zlib OR Apache-2.0, used under MIT; text 56
     https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 miniz_oxide 0.9.1
     licence MIT OR Zlib OR Apache-2.0, used under MIT; text 56
     https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 moxcms 0.8.1
     licence BSD-3-Clause OR Apache-2.0, used under Apache-2.0; text 3
     https://github.com/awxkee/moxcms.git
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 naga 30.0.2
     licence MIT OR Apache-2.0, used under MIT; text 57
     https://github.com/gfx-rs/wgpu
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 naga-types 30.0.2
     licence MIT OR Apache-2.0, used under MIT; text 57
     https://github.com/gfx-rs/wgpu
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 nohash-hasher 0.2.0
     licence Apache-2.0 OR MIT, used under MIT; text 58
     https://github.com/paritytech/nohash-hasher
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 num-traits 0.2.19
     licence MIT OR Apache-2.0, used under MIT; text 24
     https://github.com/rust-num/num-traits
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 once_cell 1.21.4
     licence MIT OR Apache-2.0, used under MIT; text 18
     https://github.com/matklad/once_cell
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 parking_lot 0.12.5
     licence MIT OR Apache-2.0, used under MIT; text 55
     https://github.com/Amanieu/parking_lot
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 parking_lot_core 0.9.12
     licence MIT OR Apache-2.0, used under MIT; text 55
     https://github.com/Amanieu/parking_lot
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 pdf-writer 0.15.0
     licence MIT OR Apache-2.0, used under MIT; text 31
     https://github.com/typst/pdf-writer
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 peniko 0.6.1
     licence Apache-2.0 OR MIT, used under MIT; text 41
     https://github.com/linebender/peniko
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 percent-encoding 2.3.2
     licence MIT OR Apache-2.0, used under MIT; text 59
     https://github.com/servo/rust-url/
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 pin-project-lite 0.2.18
     licence Apache-2.0 OR MIT, used under MIT; text 18
     https://github.com/taiki-e/pin-project-lite
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 png 0.18.1
     licence MIT OR Apache-2.0, used under MIT; text 60
     https://github.com/image-rs/image-png
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 polycool 0.4.0
     licence MIT OR Apache-2.0, used under MIT; text 41
     https://github.com/linebender/kurbo
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 postcard 1.2.0
     licence MIT OR Apache-2.0, used under MIT; text 61
     https://github.com/jamesmunns/postcard
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 potential_utf 0.1.6
     licence Unicode-3.0; text 87
     https://github.com/unicode-org/icu4x
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 profiling 1.0.18
     licence MIT OR Apache-2.0, used under MIT; text 62
     https://github.com/aclysma/profiling
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 pxfm 0.1.30
     licence BSD-3-Clause OR Apache-2.0, used under Apache-2.0; text 3
     https://github.com/awxkee/pxfm
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 quick-error 2.0.1
     licence MIT/Apache-2.0, used under MIT; text 63
     http://github.com/tailhook/quick-error
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 quick-xml 0.42.0
     licence MIT; text 64
     https://github.com/tafia/quick-xml
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 raw-window-handle 0.6.2
     licence MIT OR Apache-2.0 OR Zlib, used under MIT; text 65
     https://github.com/rust-windowing/raw-window-handle
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 read-fonts 0.39.2
     licence MIT OR Apache-2.0, used under MIT; text 44
     https://github.com/googlefonts/fontations
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 read-fonts 0.41.0
     licence MIT OR Apache-2.0, used under MIT; text 45
     https://github.com/googlefonts/fontations
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 read-fonts 0.47.0
     licence MIT OR Apache-2.0, used under MIT; text 45
     https://github.com/googlefonts/fontations
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 rustc-hash 1.1.0
     licence Apache-2.0/MIT, used under MIT; text 18
     https://github.com/rust-lang-nursery/rustc-hash
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 rustc-hash 2.1.3
     licence Apache-2.0 OR MIT, used under MIT; text 18
     https://github.com/rust-lang/rustc-hash
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 ryu 1.0.23
     licence Apache-2.0 OR BSL-1.0, used under Apache-2.0; text 4
     https://github.com/dtolnay/ryu
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 scopeguard 1.2.0
     licence MIT OR Apache-2.0, used under MIT; text 66
     https://github.com/bluss/scopeguard
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 self_cell 1.3.0
     licence Apache-2.0 OR GPL-2.0-only, used under Apache-2.0; text 2
     https://github.com/Voultapher/self_cell
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 send_wrapper 0.6.0
     licence MIT/Apache-2.0, used under MIT; text 18
     https://github.com/thk1/send_wrapper
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 serde 1.0.229
     licence MIT OR Apache-2.0, used under MIT; text 18
     https://github.com/serde-rs/serde
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 serde_core 1.0.229
     licence MIT OR Apache-2.0, used under MIT; text 18
     https://github.com/serde-rs/serde
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 serde_json 1.0.154
     licence MIT OR Apache-2.0, used under MIT; text 18
     https://github.com/serde-rs/json
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 serde_spanned 1.1.3
     licence MIT OR Apache-2.0, used under MIT; text 67
     https://github.com/toml-rs/toml
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 simd-adler32 0.3.10
     licence MIT; text 68
     https://github.com/mcountryman/simd-adler32
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 siphasher 1.0.4
     licence MIT OR Apache-2.0, used under MIT; text 12, 18
     https://github.com/jedisct1/rust-siphash
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 skrifa 0.42.1
     licence MIT OR Apache-2.0, used under MIT; text 44
     https://github.com/googlefonts/fontations
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 skrifa 0.44.0
     licence MIT OR Apache-2.0, used under MIT; text 45
     https://github.com/googlefonts/fontations
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 skrifa 0.50.0
     licence MIT OR Apache-2.0, used under MIT; text 45
     https://github.com/googlefonts/fontations
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 slab 0.4.12
     licence MIT; text 69
     https://github.com/tokio-rs/slab
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 slotmap 1.1.1
     licence Zlib; text 91
     https://github.com/orlp/slotmap
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 smallvec 1.16.6
     licence MIT OR Apache-2.0, used under MIT; text 70
     https://github.com/smallvec/smallvec
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 stable_deref_trait 1.2.1
     licence MIT OR Apache-2.0, used under MIT; text 71
     https://github.com/storyyeller/stable_deref_trait
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 static_assertions 1.1.0
     licence MIT OR Apache-2.0, used under MIT; text 72
     https://github.com/nvzqz/static-assertions-rs
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 strict-num 0.1.1
     licence MIT; text 73
     https://github.com/RazrFalcon/strict-num
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 subsetter 0.2.6
     licence MIT OR Apache-2.0, used under MIT; text 31, 84
     https://github.com/typst/subsetter
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 sys-locale 0.3.2
     licence MIT OR Apache-2.0, used under MIT; text 74
     https://github.com/1Password/sys-locale
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 thiserror 2.0.21
     licence MIT OR Apache-2.0, used under MIT; text 18
     https://github.com/dtolnay/thiserror
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 tiny-skia-path 0.12.0
     licence BSD-3-Clause; text 7
     https://github.com/linebender/tiny-skia/tree/master/path
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 tinystr 0.8.5
     licence Unicode-3.0; text 87
     https://github.com/unicode-org/icu4x
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 toml 1.2.3+spec-1.1.0
     licence MIT OR Apache-2.0, used under MIT; text 67
     https://github.com/toml-rs/toml
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 toml_datetime 1.1.3+spec-1.1.0
     licence MIT OR Apache-2.0, used under MIT; text 67
     https://github.com/toml-rs/toml
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 toml_edit 0.25.21+spec-1.1.0
     licence MIT OR Apache-2.0, used under MIT; text 67
     https://github.com/toml-rs/toml
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 toml_parser 1.1.7+spec-1.1.0
     licence MIT OR Apache-2.0, used under MIT; text 67
     https://github.com/toml-rs/toml
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 toml_writer 1.2.0+spec-1.1.0
     licence MIT OR Apache-2.0, used under MIT; text 67
     https://github.com/toml-rs/toml
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 type-map 0.5.1
     licence MIT/Apache-2.0, used under MIT; text 75
     https://github.com/kardeiz/type-map
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 unicode-bidi 0.3.18
     licence MIT OR Apache-2.0, used under MIT; text 13, 76
     https://github.com/servo/unicode-bidi
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 unicode-general-category 1.1.0
     licence Apache-2.0; text 5
     https://github.com/yeslogic/unicode-general-category
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 unicode-ident 1.0.27
     licence (MIT OR Apache-2.0) AND Unicode-3.0, used under MIT and Unicode-3.0; text 18, 89
     https://github.com/dtolnay/unicode-ident
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 unicode-linebreak 0.1.5
     licence Apache-2.0; text 2
     https://github.com/axelf4/unicode-linebreak
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 unicode-properties 0.1.5
     licence (MIT OR Apache-2.0) AND Unicode-3.0, used under MIT and Unicode-3.0; text 9, 76, 88
     https://github.com/unicode-rs/unicode-properties
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 unicode-segmentation 1.13.3
     licence MIT OR Apache-2.0, used under MIT; text 9, 76
     https://github.com/unicode-rs/unicode-segmentation
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 unicode-width 0.2.3
     licence MIT OR Apache-2.0, used under MIT; text 9, 76
     https://github.com/unicode-rs/unicode-width
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 utf16_iter 1.1.0
     licence Apache-2.0 OR MIT, used under MIT; text 14, 77
     https://github.com/hsivonen/utf16_iter
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 utf8_iter 1.1.0
     licence Apache-2.0 OR MIT, used under MIT; text 15, 77
     https://github.com/hsivonen/utf8_iter
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 utf_types 1.0.0
     licence Apache-2.0 OR MIT, used under MIT; text 16, 77
     https://github.com/hsivonen/utf_types
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 uuid 1.29.3
     licence Apache-2.0 OR MIT, used under MIT; text 78
     https://github.com/uuid-rs/uuid
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 vello_common 0.2.0
     licence Apache-2.0 OR MIT, used under MIT; text 79
     https://github.com/linebender/vello
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 vello_common 0.4.0
     licence Apache-2.0 OR MIT, used under MIT; text 79
     https://github.com/linebender/vello
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 vello_cpu 0.2.0
     licence Apache-2.0 OR MIT, used under MIT; text 79
     https://github.com/linebender/vello
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 vello_cpu 0.4.0
     licence Apache-2.0 OR MIT, used under MIT; text 79
     https://github.com/linebender/vello
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 wasm-bindgen 0.2.130
     licence MIT OR Apache-2.0, used under MIT; text 28
     https://github.com/wasm-bindgen/wasm-bindgen
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 wasm-bindgen-futures 0.4.80
     licence MIT OR Apache-2.0, used under MIT; text 28
     https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/futures
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 wasm-bindgen-shared 0.2.130
     licence MIT OR Apache-2.0, used under MIT; text 28
     https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/shared
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 web-sys 0.3.107
     licence MIT OR Apache-2.0, used under MIT; text 28
     https://github.com/wasm-bindgen/wasm-bindgen/tree/master/crates/web-sys
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 web-time 1.1.0
     licence MIT OR Apache-2.0, used under MIT; text 80
     https://github.com/daxpedda/web-time
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 weezl 0.1.12
     licence MIT OR Apache-2.0, used under MIT; text 81
     https://github.com/image-rs/weezl
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 wgpu 30.0.2
     licence MIT OR Apache-2.0, used under MIT; text 57
     https://github.com/gfx-rs/wgpu
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 wgpu-core 30.0.2
     licence MIT OR Apache-2.0, used under MIT; text 57
     https://github.com/gfx-rs/wgpu
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 wgpu-core-deps-wasm 30.0.2
     licence MIT OR Apache-2.0, used under MIT; text 57
     https://github.com/gfx-rs/wgpu
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 wgpu-hal 30.0.2
     licence MIT OR Apache-2.0, used under MIT; text 57
     https://github.com/gfx-rs/wgpu
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 wgpu-naga-bridge 30.0.2
     licence MIT OR Apache-2.0, used under MIT; text 57
     https://github.com/gfx-rs/wgpu
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 wgpu-types 30.0.2
     licence MIT OR Apache-2.0, used under MIT; text 57
     https://github.com/gfx-rs/wgpu
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 winnow 1.0.5
     licence MIT; text 18
     https://github.com/winnow-rs/winnow
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 write-fonts 0.48.1
     licence MIT OR Apache-2.0, used under MIT; text 44
     https://github.com/googlefonts/fontations
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 write16 1.0.0
     licence Apache-2.0 OR MIT, used under MIT; text 16, 77
     https://github.com/hsivonen/write16
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 writeable 0.6.4
     licence Unicode-3.0; text 87
     https://github.com/unicode-org/icu4x
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 xmp-writer 0.3.3
     licence MIT OR Apache-2.0, used under MIT; text 31
     https://github.com/typst/xmp-writer
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 yoke 0.8.4
     licence Unicode-3.0; text 87
     https://github.com/unicode-org/icu4x
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 zerocopy 0.8.66
     licence BSD-2-Clause OR Apache-2.0 OR MIT, used under MIT; text 82
     https://github.com/google/zerocopy
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 zerofrom 0.1.8
     licence Unicode-3.0; text 87
     https://github.com/unicode-org/icu4x
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 zerotrie 0.2.5
     licence Unicode-3.0; text 87
     https://github.com/unicode-org/icu4x
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 zerovec 0.11.9
     licence Unicode-3.0; text 87
     https://github.com/unicode-org/icu4x
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 zmij 1.0.23
     licence MIT; text 18
     https://github.com/dtolnay/zmij
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 zune-core 0.5.3
     licence MIT OR Apache-2.0 OR Zlib, used under MIT; text 83
     https://github.com/etemesi254/zune-image
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 zune-jpeg 0.5.15
     licence MIT OR Apache-2.0 OR Zlib, used under MIT; text 83
     https://github.com/etemesi254/zune-image/tree/dev/crates/zune-jpeg
-    built into diacraft-web: Web
+    built into rdrawcraft-web: Web
 
 --------------------------------------------------------------------------------
 4. The texts

@@ -30,7 +30,7 @@ fn layers(w: &mut Window) -> Vec<Value> {
 fn members(w: &Window, id: u32) -> Option<String> {
     let doc = w.state().session().document().unwrap();
     let page = doc.pages.get(0).unwrap().id;
-    let at = doc.find_shape(diacraft_engine::doc::Owner::Page(page), id)?;
+    let at = doc.find_shape(rdrawcraft_engine::doc::Owner::Page(page), id)?;
     doc.shape(&at)?.sheet.cell("LayerMember").and_then(|c| c.value.as_ref()).map(|v| v.text().to_owned())
 }
 

@@ -9,12 +9,12 @@
 mod style_strings {
     use std::sync::Arc;
 
-    use diacraft_mxfile::style::keys::{def_ref, parse_decimal, parse_flag, parse_number, stencil_payload};
-    use diacraft_mxfile::style::{
+    use rdrawcraft_mxfile::style::keys::{def_ref, parse_decimal, parse_flag, parse_number, stencil_payload};
+    use rdrawcraft_mxfile::style::{
         CellKind, Colour, Corners, Direction, FontStyle, HAlign, Key, Margins, Paints, Parent, Radius, Spec, Style, StyleCache, VAlign, Value,
         font_style_bits,
     };
-    use diacraft_mxfile::{Limits, Reading};
+    use rdrawcraft_mxfile::{Limits, Reading};
 
     use crate::limits;
 
@@ -471,8 +471,8 @@ mod style_strings {
         );
         assert_eq!(s.image_align(), HAlign::Left);
         // The shadow of S-R9.
-        assert_eq!(diacraft_mxfile::style::SHADOW_COLOUR, Colour::BLACK);
-        assert_eq!((diacraft_mxfile::style::SHADOW_OPACITY, diacraft_mxfile::style::SHADOW_OFFSET), (0.25, (2.0, 3.0)));
+        assert_eq!(rdrawcraft_mxfile::style::SHADOW_COLOUR, Colour::BLACK);
+        assert_eq!((rdrawcraft_mxfile::style::SHADOW_OPACITY, rdrawcraft_mxfile::style::SHADOW_OFFSET), (0.25, (2.0, 3.0)));
         // `startSize` is a header's 23 under the swimlane style and 40 without it, and a mark's 6 px on a connector.
         assert_eq!(run.shape("swimlane").header_size(), 23.0);
         assert_eq!(run.connector("startSize=10").marker_size(true), 10.0);
@@ -688,7 +688,7 @@ mod style_strings {
 
     #[test]
     fn s_r8_the_named_styles_are_sorted_each_pair_is_a_good_value_and_an_extended_style_extends_none() {
-        use diacraft_mxfile::style::named::{NAMED, find};
+        use rdrawcraft_mxfile::style::named::{NAMED, find};
         assert!(NAMED.windows(2).all(|w| w[0].name < w[1].name), "sorted, for the binary search");
         for named in NAMED {
             assert_eq!(find(named.name).map(|n| n.name), Some(named.name));
@@ -1137,9 +1137,9 @@ mod style_strings {
 
 /// S-R25 and S-R26. The cell's own style (`html=1`, `fontSize`) is the next stage's: a label here is read with the defaults of a cell.
 mod label {
-    use diacraft_container::xml::parse;
-    use diacraft_mxfile::html::{LINE_BREAK, Link, Rgb, Run, RunFmt, read_plain, warn};
-    use diacraft_mxfile::{Limits, Reading};
+    use rdrawcraft_container::xml::parse;
+    use rdrawcraft_mxfile::html::{LINE_BREAK, Link, Rgb, Run, RunFmt, read_plain, warn};
+    use rdrawcraft_mxfile::{Limits, Reading};
 
     use crate::label_table::{bold, count, fmt, html, italic, lines, plain, runs};
 

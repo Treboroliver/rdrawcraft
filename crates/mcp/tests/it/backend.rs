@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use diacraft_mcp::{Backend, ClientConfig, ConnectError, ControlClient, DEFAULT_ADDR, connect_or_headless};
+use rdrawcraft_mcp::{Backend, ClientConfig, ConnectError, ControlClient, DEFAULT_ADDR, connect_or_headless};
 use serde_json::{Value, json};
 
 use crate::{call, lines, talk_on, tool_json, tool_text};
@@ -32,7 +32,7 @@ enum Act {
     Trickle,
 }
 
-/// A fake DiaCraft control channel (or another app's) on a free port. It answers `ui.inspect` with the app it
+/// A fake RDrawCraft control channel (or another app's) on a free port. It answers `ui.inspect` with the app it
 /// pretends to be, and records every method it was asked, in order.
 struct FakeApp {
     addr: String,
@@ -201,27 +201,27 @@ fn the_default_limits_are_the_documented_ones() {
 fn connect_refuses_another_app() {
     let other = FakeApp::start("deckcraft");
     match connect(&other) {
-        Err(ConnectError::NotDiacraft { app }) => assert_eq!(app, "deckcraft"),
-        Err(other) => panic!("expected NotDiacraft, got {other:?}"),
+        Err(ConnectError::NotRdrawcraft { app }) => assert_eq!(app, "deckcraft"),
+        Err(other) => panic!("expected NotRdrawcraft, got {other:?}"),
         Ok(_) => panic!("connected to another app"),
     }
     // The question was asked and nothing else: no command was sent to it.
     assert_eq!(other.seen(), ["ui.inspect"]);
     // The same through the default constructor.
-    assert!(matches!(ControlClient::connect(&other.addr), Err(ConnectError::NotDiacraft { .. })));
+    assert!(matches!(ControlClient::connect(&other.addr), Err(ConnectError::NotRdrawcraft { .. })));
 }
 
 #[test]
 fn connect_refuses_an_answer_that_names_no_app() {
-    let named_badly = FakeApp::with("diacraft", |m, _| (m == "ui.inspect").then(|| Act::Result(json!({"app": 7}))));
-    let no_app = FakeApp::with("diacraft", |m, _| (m == "ui.inspect").then(|| Act::Result(json!({"frames": 1}))));
-    let an_error = FakeApp::with("diacraft", |m, _| (m == "ui.inspect").then(|| Act::Error("no such method".into())));
-    let nasty = FakeApp::with("diacraft", |m, _| (m == "ui.inspect").then(|| Act::Result(json!({"app": "evil\n\u{1b}[2J\u{202e}"}))));
+    let named_badly = FakeApp::with("rdrawcraft", |m, _| (m == "ui.inspect").then(|| Act::Result(json!({"app": 7}))));
+    let no_app = FakeApp::with("rdrawcraft", |m, _| (m == "ui.inspect").then(|| Act::Result(json!({"frames": 1}))));
+    let an_error = FakeApp::with("rdrawcraft", |m, _| (m == "ui.inspect").then(|| Act::Error("no such method".into())));
+    let nasty = FakeApp::with("rdrawcraft", |m, _| (m == "ui.inspect").then(|| Act::Result(json!({"app": "evil\n\u{1b}[2J\u{202e}"}))));
     for fake in [&named_badly, &no_app, &an_error] {
-        assert_eq!(connect(fake).err(), Some(ConnectError::NotDiacraft { app: "unknown".into() }));
+        assert_eq!(connect(fake).err(), Some(ConnectError::NotRdrawcraft { app: "unknown".into() }));
     }
     // What the other app calls itself does not reach a message as it is.
-    let Some(ConnectError::NotDiacraft { app }) = connect(&nasty).err() else { panic!("expected NotDiacraft") };
+    let Some(ConnectError::NotRdrawcraft { app }) = connect(&nasty).err() else { panic!("expected NotRdrawcraft") };
     assert!(!app.chars().any(|c| c.is_control() || c == '\u{202e}'), "{app:?}");
     assert!(app.contains("\\u{1b}"), "{app:?}");
 }
@@ -232,7 +232,7 @@ fn connect_refuses_an_answer_that_names_no_app() {
 #[test]
 fn a_refusal_at_the_probe_says_what_the_app_said() {
     let full =
-        FakeApp::with("diacraft", |m, _| (m == "ui.inspect").then(|| Act::RefusalThenClose("too many control connections (at most 16)".into())));
+        FakeApp::with("rdrawcraft", |m, _| (m == "ui.inspect").then(|| Act::RefusalThenClose("too many control connections (at most 16)".into())));
     let Err(ConnectError::Refused(why)) = connect(&full) else { panic!("expected the connection to be refused") };
     assert!(why.contains("too many control connections (at most 16)"), "the app's text is lost: {why}");
     assert!(why.contains("refused") && why.contains(&full.addr), "{why}");
@@ -244,20 +244,20 @@ fn a_refusal_at_the_probe_says_what_the_app_said() {
     assert!(!backend.has_app());
     assert!(why.is_some_and(|e| e.to_string().contains("too many control connections")));
     // The app's words are escaped like any other text from it.
-    let nasty = FakeApp::with("diacraft", |m, _| (m == "ui.inspect").then(|| Act::RefusalThenClose("full\n\u{1b}[2J\u{202e}".into())));
+    let nasty = FakeApp::with("rdrawcraft", |m, _| (m == "ui.inspect").then(|| Act::RefusalThenClose("full\n\u{1b}[2J\u{202e}".into())));
     let Err(ConnectError::Refused(why)) = connect(&nasty) else { panic!("expected the connection to be refused") };
     assert!(!why.chars().any(|c| c.is_control() || c == '\u{202e}') && why.contains("full\\n\\u{1b}[2J"), "{why:?}");
     // A reply with another id that says it did not work is still a reply to another request, and an id-less success is no
     // refusal: only `ok: false` without an id is the app turning the line away.
-    let confused = FakeApp::with("diacraft", |m, _| (m == "ui.inspect").then(|| Act::WrongId(json!({"app": "diacraft"}))));
+    let confused = FakeApp::with("rdrawcraft", |m, _| (m == "ui.inspect").then(|| Act::WrongId(json!({"app": "rdrawcraft"}))));
     let Err(ConnectError::Refused(why)) = connect(&confused) else { panic!("expected the connection to be refused") };
     assert!(why.contains("another request"), "{why}");
 }
 
 #[test]
-fn connect_accepts_diacraft_and_forwards_calls() {
-    let app = FakeApp::start("diacraft");
-    let mut client = connect(&app).expect("a fake DiaCraft is accepted");
+fn connect_accepts_rdrawcraft_and_forwards_calls() {
+    let app = FakeApp::start("rdrawcraft");
+    let mut client = connect(&app).expect("a fake RDrawCraft is accepted");
     let ran = client.call("engine.execute", &json!({"command": "app.version", "params": {}})).unwrap();
     assert_eq!(ran, json!({"ran": "app.version"}));
     assert_eq!(app.seen(), ["ui.inspect", "engine.execute"]);
@@ -270,7 +270,7 @@ fn connect_accepts_diacraft_and_forwards_calls() {
 
 #[test]
 fn errors_from_the_app_are_escaped() {
-    let app = FakeApp::with("diacraft", |m, _| (m == "engine.execute").then(|| Act::Error("bad\n\u{1b}[2J\u{202e} thing".into())));
+    let app = FakeApp::with("rdrawcraft", |m, _| (m == "engine.execute").then(|| Act::Error("bad\n\u{1b}[2J\u{202e} thing".into())));
     let mut client = connect(&app).unwrap();
     let error = client.call("engine.execute", &json!({"command": "x"})).unwrap_err();
     assert!(!error.chars().any(|c| c.is_control() || c == '\u{202e}'), "{error:?}");
@@ -281,7 +281,7 @@ fn default_mode_falls_back_to_headless_when_other_app_answers() {
     let other = FakeApp::start("deckcraft");
     let (mut backend, why) = connect_or_headless(&other.addr);
     assert!(matches!(backend, Backend::Headless(_)), "the backend is the app that answered");
-    assert_eq!(why, Some(ConnectError::NotDiacraft { app: "deckcraft".into() }));
+    assert_eq!(why, Some(ConnectError::NotRdrawcraft { app: "deckcraft".into() }));
 
     // Everything a client then does happens in this process's own session.
     let replies = talk_on(
@@ -296,8 +296,8 @@ fn default_mode_falls_back_to_headless_when_other_app_answers() {
 }
 
 #[test]
-fn default_mode_uses_the_app_when_it_is_diacraft() {
-    let app = FakeApp::start("diacraft");
+fn default_mode_uses_the_app_when_it_is_rdrawcraft() {
+    let app = FakeApp::start("rdrawcraft");
     let (mut backend, why) = connect_or_headless(&app.addr);
     assert!(matches!(backend, Backend::Remote(_)));
     assert_eq!(why, None);
@@ -319,7 +319,7 @@ fn default_mode_with_nothing_listening_is_headless() {
 
 #[test]
 fn the_tools_reach_the_app_by_the_methods_of_the_control_protocol() {
-    let app = FakeApp::start("diacraft");
+    let app = FakeApp::start("rdrawcraft");
     let mut backend = Backend::Remote(connect(&app).unwrap());
     let replies = talk_on(
         &mut backend,
@@ -350,7 +350,7 @@ fn connect_to_nothing_is_refused() {
 
 #[test]
 fn a_silent_peer_is_refused_in_time() {
-    let silent = FakeApp::with("diacraft", |_, _| Some(Act::Silent));
+    let silent = FakeApp::with("rdrawcraft", |_, _| Some(Act::Silent));
     let addr = silent.addr.clone();
     let start = Instant::now();
     let refused = within(20, move || ControlClient::connect_with(&addr, quick()).err());
@@ -362,7 +362,7 @@ fn a_silent_peer_is_refused_in_time() {
 #[test]
 fn a_peer_that_trickles_cannot_hold_the_client() {
     // A byte every 50 ms never lets a read time out, so only a limit on the whole wait stops this.
-    let slow = FakeApp::with("diacraft", |_, _| Some(Act::Trickle));
+    let slow = FakeApp::with("rdrawcraft", |_, _| Some(Act::Trickle));
     let addr = slow.addr.clone();
     let start = Instant::now();
     let refused = within(20, move || ControlClient::connect_with(&addr, quick()).err());
@@ -384,7 +384,7 @@ fn slow_reader_app() -> String {
                 if !matches!(reader.read_line(&mut question), Ok(n) if n > 0) {
                     return;
                 }
-                if writeln!(writer, "{}", json!({"id": 1, "ok": true, "result": {"app": "diacraft"}})).is_err() {
+                if writeln!(writer, "{}", json!({"id": 1, "ok": true, "result": {"app": "rdrawcraft"}})).is_err() {
                     return;
                 }
                 let mut chunk = [0_u8; 8192];
@@ -417,7 +417,7 @@ fn a_peer_that_reads_slowly_cannot_hold_the_client_while_it_sends() {
 fn a_batch_over_the_step_limit_is_refused_before_anything_is_built_or_sent() {
     // The engine, here and in the app, limits a batch to 256 steps. The tool refuses a longer one itself, before it builds a
     // command for each step (a line may hold a million) and before a request leaves: the app is not asked.
-    let app = FakeApp::start("diacraft");
+    let app = FakeApp::start("rdrawcraft");
     let mut backend = Backend::Remote(connect(&app).unwrap());
     let batch = |n: usize| call(1, "command_batch", json!({"steps": (0..n).map(|_| json!({"id": "page.add"})).collect::<Vec<_>>()}));
     let replies = talk_on(&mut backend, &lines(&[batch(257)]));
@@ -435,7 +435,7 @@ fn a_reconnect_is_logged_as_a_warning() {
     // A restarted app is a new document, and the next command is sent to it unannounced: the server says so in its log.
     crate::capture_logs();
     let first = Arc::new(AtomicBool::new(true));
-    let app = FakeApp::with("diacraft", {
+    let app = FakeApp::with("rdrawcraft", {
         let first = first.clone();
         move |m, _| (m == "engine.execute" && first.swap(false, Ordering::SeqCst)).then(|| Act::ResultThenClose(json!({"ran": "first"})))
     });
@@ -455,13 +455,13 @@ fn a_reconnect_is_logged_as_a_warning() {
 
 #[test]
 fn a_peer_that_does_not_speak_json_is_refused() {
-    let web = FakeApp::with("diacraft", |_, _| Some(Act::Raw(b"HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\n\r\n".to_vec())));
+    let web = FakeApp::with("rdrawcraft", |_, _| Some(Act::Raw(b"HTTP/1.1 400 Bad Request\r\nContent-Length: 0\r\n\r\n".to_vec())));
     assert!(matches!(connect(&web), Err(ConnectError::Refused(_))));
 }
 
 #[test]
 fn an_endless_reply_is_cut_off() {
-    let endless = FakeApp::with("diacraft", |_, _| Some(Act::Raw(vec![b'x'; 64 * 1024])));
+    let endless = FakeApp::with("rdrawcraft", |_, _| Some(Act::Raw(vec![b'x'; 64 * 1024])));
     let config = ClientConfig { max_reply: 1024, ..quick() };
     let start = Instant::now();
     let Err(ConnectError::Refused(why)) = ControlClient::connect_with(&endless.addr, config) else { panic!("expected a refusal") };
@@ -470,7 +470,7 @@ fn an_endless_reply_is_cut_off() {
     assert!(start.elapsed() < Duration::from_secs(30));
 
     // After the handshake, in a call: the call fails, and says it may have run.
-    let big = FakeApp::with("diacraft", |m, _| (m == "engine.execute").then(|| Act::Raw(vec![b'y'; 64 * 1024])));
+    let big = FakeApp::with("rdrawcraft", |m, _| (m == "engine.execute").then(|| Act::Raw(vec![b'y'; 64 * 1024])));
     let mut client = ControlClient::connect_with(&big.addr, ClientConfig { max_reply: 1024, ..quick() }).unwrap();
     let error = client.call("engine.execute", &json!({"command": "x"})).unwrap_err();
     assert!(error.contains("longer than") && error.contains("may have completed"), "{error}");
@@ -478,7 +478,7 @@ fn an_endless_reply_is_cut_off() {
 
 #[test]
 fn a_reply_that_never_comes_is_an_error_that_says_it_may_have_run() {
-    let slow = FakeApp::with("diacraft", |m, _| (m == "engine.execute").then_some(Act::Silent));
+    let slow = FakeApp::with("rdrawcraft", |m, _| (m == "engine.execute").then_some(Act::Silent));
     let mut client = connect(&slow).unwrap();
     let start = Instant::now();
     let error = within(20, move || client.call("engine.execute", &json!({"command": "x"})).unwrap_err());
@@ -489,7 +489,7 @@ fn a_reply_that_never_comes_is_an_error_that_says_it_may_have_run() {
 
 #[test]
 fn a_reply_to_another_request_drops_the_connection() {
-    let confused = FakeApp::with("diacraft", |m, _| (m == "engine.execute").then(|| Act::WrongId(json!({"ran": "wrong"}))));
+    let confused = FakeApp::with("rdrawcraft", |m, _| (m == "engine.execute").then(|| Act::WrongId(json!({"ran": "wrong"}))));
     let mut client = connect(&confused).unwrap();
     let error = client.call("engine.execute", &json!({"command": "x"})).unwrap_err();
     assert!(error.contains("id") && error.contains("may have completed"), "{error}");
@@ -501,7 +501,7 @@ fn a_reply_to_another_request_drops_the_connection() {
 
 #[test]
 fn a_refusal_without_an_id_means_nothing_ran() {
-    let full = FakeApp::with("diacraft", |m, _| (m == "engine.execute").then(|| Act::RefusalThenClose("too many control connections".into())));
+    let full = FakeApp::with("rdrawcraft", |m, _| (m == "engine.execute").then(|| Act::RefusalThenClose("too many control connections".into())));
     let mut client = connect(&full).unwrap();
     let error = client.call("engine.execute", &json!({"command": "x"})).unwrap_err();
     assert!(error.contains("refused") && error.contains("nothing was run") && error.contains("too many control connections"), "{error}");
@@ -509,7 +509,7 @@ fn a_refusal_without_an_id_means_nothing_ran() {
 
 #[test]
 fn a_request_the_app_would_refuse_for_its_size_is_not_sent() {
-    let app = FakeApp::start("diacraft");
+    let app = FakeApp::start("rdrawcraft");
     let mut client = connect(&app).unwrap();
     let huge = "x".repeat(5 * 1024 * 1024);
     let error = client.call("engine.execute", &json!({"command": "page.rename", "params": {"name": huge}})).unwrap_err();
@@ -526,7 +526,7 @@ fn a_request_the_app_would_refuse_for_its_size_is_not_sent() {
 fn a_connection_the_app_closed_is_opened_again_and_checked_again() {
     // The app closes a connection that has been idle for 5 minutes, without a word.
     let first = Arc::new(AtomicBool::new(true));
-    let app = FakeApp::with("diacraft", {
+    let app = FakeApp::with("rdrawcraft", {
         let first = first.clone();
         move |m, _| (m == "engine.execute" && first.swap(false, Ordering::SeqCst)).then(|| Act::ResultThenClose(json!({"ran": "first"})))
     });
@@ -541,7 +541,7 @@ fn a_connection_the_app_closed_is_opened_again_and_checked_again() {
 #[test]
 fn a_reconnect_to_another_app_sends_nothing() {
     let first = Arc::new(AtomicBool::new(true));
-    let app = FakeApp::with("diacraft", {
+    let app = FakeApp::with("rdrawcraft", {
         let first = first.clone();
         move |m, _| (m == "engine.execute" && first.swap(false, Ordering::SeqCst)).then(|| Act::ResultThenClose(json!({"ran": "first"})))
     });
@@ -558,7 +558,7 @@ fn a_reconnect_to_another_app_sends_nothing() {
 #[test]
 fn an_app_that_is_gone_is_an_error_that_says_nothing_was_sent() {
     let first = Arc::new(AtomicBool::new(true));
-    let app = FakeApp::with("diacraft", {
+    let app = FakeApp::with("rdrawcraft", {
         let first = first.clone();
         move |m, _| (m == "engine.execute" && first.swap(false, Ordering::SeqCst)).then(|| Act::ResultThenClose(json!({"ran": "first"})))
     });

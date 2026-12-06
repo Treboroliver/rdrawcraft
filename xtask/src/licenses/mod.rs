@@ -1,10 +1,10 @@
-//! `cargo xtask licenses`: the notices that go with DiaCraft's programs.
+//! `cargo xtask licenses`: the notices that go with RDrawCraft's programs.
 //!
 //! MIT, BSD, Apache-2.0, Zlib and the other permissive licences of the crates the programs are built from ask that their notices and licence texts travel with
-//! the programs. This command makes two files at the root of the repository. `THIRD-PARTY-LICENSES.txt` lists every crate that `diacraft` and `diacraft-cli`
-//! are built from, on Linux, Windows and macOS (two builds), with its licence, the licence DiaCraft uses it under, and every licence and notice text once; it is
+//! the programs. This command makes two files at the root of the repository. `THIRD-PARTY-LICENSES.txt` lists every crate that `rdrawcraft` and `rdrawcraft-cli`
+//! are built from, on Linux, Windows and macOS (two builds), with its licence, the licence RDrawCraft uses it under, and every licence and notice text once; it is
 //! kept in the repository, built into the desktop window's About panel, and put in every download (`packaging/package.sh`). `THIRD-PARTY-LICENSES-WEB.txt` is the
-//! same for the web build, `diacraft-web` on `wasm32-unknown-unknown`, which runs in the browser from the website: the web app's licences window shows it, and
+//! same for the web build, `rdrawcraft-web` on `wasm32-unknown-unknown`, which runs in the browser from the website: the web app's licences window shows it, and
 //! the app's page links it (`policy::OUTPUTS` says which platforms each file covers).
 //!
 //! * `cargo xtask licenses` writes both files.
@@ -73,7 +73,7 @@ fn summary(assembly: &Assembly, inputs: &Inputs, file: &str) {
         println!("licenses: {file}: {:<24} {} crates ({}), {} licences, {} texts", c.label, c.together, programs.join(", "), c.licences, c.texts);
     }
     println!(
-        "licenses: {file}: {} crates in all, {} texts, {} of DiaCraft's own crates left out",
+        "licenses: {file}: {} crates in all, {} texts, {} of RDrawCraft's own crates left out",
         assembly.entries.len(),
         assembly.texts.len(),
         assembly.own.len()

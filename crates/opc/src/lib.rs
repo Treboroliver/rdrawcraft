@@ -1,6 +1,6 @@
-//! DiaCraft OPC: a bounded, safe reader for the zip-based Open Packaging Conventions package that every `.vsdx` is.
+//! RDrawCraft OPC: a bounded, safe reader for the zip-based Open Packaging Conventions package that every `.vsdx` is.
 //!
-//! This is the front door for hostile files, and it is standalone (layer 0), with one workspace dependency: `diacraft-container`, which
+//! This is the front door for hostile files, and it is standalone (layer 0), with one workspace dependency: `rdrawcraft-container`, which
 //! reads and writes the ZIP archive and the XML trees for this crate and for the OpenDocument package alike.
 //! [`Package::read`] takes the bytes of a file and either gives every part of it, with its content type and relationships, or says why
 //! not ([`OpcError`], each with a [`class`](OpcError::class) word). It reads and checks, and
@@ -169,10 +169,10 @@ mod rels;
 pub mod work;
 mod write;
 
-/// The bounded XML tree of every part this crate parses, and its writer: the container crate's (`diacraft_container::xml`), under the
+/// The bounded XML tree of every part this crate parses, and its writer: the container crate's (`rdrawcraft_container::xml`), under the
 /// names it always had here.
 pub mod xml {
-    pub use diacraft_container::xml::{
+    pub use rdrawcraft_container::xml::{
         ChildSpans, El, Node, ParseSize, SpanKind, XmlLimits, XmlWriteError, child_spans, parse, parse_size, parse_with, split_document, to_bytes,
         write_element,
     };

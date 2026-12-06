@@ -4,8 +4,8 @@
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
-use diacraft_fonts::synth::SynthFont;
-use diacraft_fonts::{FontDb, MatchKind};
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_fonts::{FontDb, MatchKind};
 
 use crate::REGULAR;
 
@@ -13,7 +13,7 @@ struct Dir(PathBuf);
 
 impl Dir {
     fn new(name: &str) -> Dir {
-        let dir = std::env::temp_dir().join(format!("diacraft-fonts-sys-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-fonts-sys-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).expect("create dir");
         Dir(dir)
@@ -159,10 +159,10 @@ fn a_sparse_file_over_the_size_cap_is_neither_read_nor_listed() {
     let f = std::fs::File::create(d.0.join("huge.ttf")).expect("create");
     f.set_len(600 << 20).expect("sparse");
     d.write("ok.ttf", &font("Ok Beside Huge"));
-    diacraft_fonts::work::reset();
+    rdrawcraft_fonts::work::reset();
     let db = db(&d);
     // Counted, not timed: "not read" is bytes. The small font is read for its names, a few kilobytes; the 600 MiB are not touched.
-    let read = diacraft_fonts::work::file_bytes_read();
+    let read = rdrawcraft_fonts::work::file_bytes_read();
     assert!(read > 0 && read < 1 << 20, "{read} bytes read from a folder of a small font and a file of 600 MiB");
     assert!(db.has_family("Ok Beside Huge"));
     assert_eq!(db.face_count(), 3, "two bundled and the one font");
@@ -195,7 +195,7 @@ fn a_folder_link_that_loops_back_does_not_make_the_scan_loop() {
 
 #[test]
 fn a_folder_that_does_not_exist_is_nothing_to_catalogue() {
-    let db = FontDb::with_font_dirs(&[Path::new("/nonexistent-font-folder-for-diacraft").to_path_buf()]);
+    let db = FontDb::with_font_dirs(&[Path::new("/nonexistent-font-folder-for-rdrawcraft").to_path_buf()]);
     assert!(db.pick("x", REGULAR).covers('a'));
     assert_eq!(db.face_count(), 2, "the bundled faces only");
 }

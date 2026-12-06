@@ -3,7 +3,7 @@
 //! It covers the rules of the codec's exactness (the design's 2.3): strings that hold U+0001, U+001F, U+FFFE, U+FFFF, carriage return, tab and line
 //! feed, and the characters the XML writer escapes; text with leading and trailing blanks; `Some("")` beside `None`; a kept attribute named twice;
 //! connects in any order; every kind of text part; a picture shared by several shapes, and equal bytes held by different `Arc`s; groups nested to
-//! [`diacraft_doc::MAX_SHAPE_DEPTH`]; themes holding only their part name and bytes (the rest of a theme is derived from the bytes at open, and is
+//! [`rdrawcraft_doc::MAX_SHAPE_DEPTH`]; themes holding only their part name and bytes (the rest of a theme is derived from the bytes at open, and is
 //! never stored); and text longer than an attribute may be.
 //!
 //! What it never makes is a state no reader or command makes and the derived `PartialEq` would still count as different from the model it stands
@@ -12,7 +12,7 @@
 use std::sync::Arc;
 
 use crate::package::{MasterSpec, PageSpec, Pkg, VsdxBuilder};
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellExtra, ColorEntry, Connect, Connects, ContentTypeRow, CustomProp, DefFamily, Definition, DocProps, Document, Ext, FaceName,
     ForeignData, Format, FormulaSlot, Held, HeldGroup, HeldStyleValue, Kept, KeptStyle, Links, MAX_SHAPE_DEPTH, Master, Media, OdfDoc, OdfListLevel,
     OdfPage, OdfParagraph, OdfRow, OdfRun, OdfShape, OdfStyle, OdfText, OdfTextStyle, Page, Part, PartRole, Passthrough, Placed, RawAttrs,
@@ -97,7 +97,7 @@ fn name_text() -> BoxedStrategy<String> {
     prop_oneof![
         4 => prop::sample::select(vec!["PinX", "PinY", "Width", "Height", "LineWeight", "Geometry", "Character", "User", "Prop.Row_1"]).prop_map(str::to_owned),
         2 => "[A-Za-z][A-Za-z0-9_.]{0,10}",
-        1 => any_text().prop_filter("a name is not empty or long", |s| !s.is_empty() && s.len() <= diacraft_doc::MAX_NAME_BYTES),
+        1 => any_text().prop_filter("a name is not empty or long", |s| !s.is_empty() && s.len() <= rdrawcraft_doc::MAX_NAME_BYTES),
     ]
     .boxed()
 }
@@ -189,9 +189,9 @@ fn cell() -> BoxedStrategy<Cell> {
         .boxed()
 }
 
-fn cells() -> BoxedStrategy<diacraft_doc::Cells> {
+fn cells() -> BoxedStrategy<rdrawcraft_doc::Cells> {
     prop::collection::vec((name_text(), cell()), 0..4)
-        .prop_map(|v| v.into_iter().map(|(n, c)| (diacraft_doc::CellName::new(&n), c)).collect())
+        .prop_map(|v| v.into_iter().map(|(n, c)| (rdrawcraft_doc::CellName::new(&n), c)).collect())
         .boxed()
 }
 
@@ -253,7 +253,7 @@ fn section_pool() -> Vec<Arc<Section>> {
         let row = Row {
             ix: Some(u32::try_from(ix + 1).unwrap_or(0)),
             row_type: Some(Arc::from(*kind)),
-            cells: [("X", *x), ("Y", *y)].iter().map(|(n, v)| (diacraft_doc::CellName::new(n), Cell::constant(Value::from_text(v)))).collect(),
+            cells: [("X", *x), ("Y", *y)].iter().map(|(n, v)| (rdrawcraft_doc::CellName::new(n), Cell::constant(Value::from_text(v)))).collect(),
             ..Row::default()
         };
         geometry.rows.push(Arc::new(row));
@@ -263,7 +263,7 @@ fn section_pool() -> Vec<Arc<Section>> {
         name: Some(Arc::from("r")),
         cells: [("Value", Cell::with_formula("1+1", Some(Value::from_text("2"))))]
             .into_iter()
-            .map(|(n, c)| (diacraft_doc::CellName::new(n), c))
+            .map(|(n, c)| (rdrawcraft_doc::CellName::new(n), c))
             .collect(),
         ..Row::default()
     };
@@ -275,7 +275,7 @@ fn section_pool() -> Vec<Arc<Section>> {
 fn sheet_pool() -> Vec<Arc<Sheet>> {
     let sections = section_pool();
     let mut pinned = Sheet { links: Links { line: Some(1), fill: Some(2), text: None }, ..Sheet::default() };
-    pinned.cells.insert(diacraft_doc::CellName::new("PinX"), Cell::constant(Value::from_text("1.5")));
+    pinned.cells.insert(rdrawcraft_doc::CellName::new("PinX"), Cell::constant(Value::from_text("1.5")));
     pinned.sections = vec![Arc::clone(&sections[0]), Arc::clone(&sections[2])];
     let links_only = Sheet { links: Links { line: Some(3), fill: None, text: Some(4) }, ..Sheet::default() };
     vec![Arc::new(pinned.clone()), Arc::new(pinned), Arc::new(links_only)]
@@ -601,7 +601,7 @@ pub fn any_document(size: ModelSize) -> BoxedStrategy<Document> {
             |(
                 (version, title, props),
                 (pages, masters, styles, themes),
-                (colors, fonts, sheet, passthrough, diacraft),
+                (colors, fonts, sheet, passthrough, rdrawcraft),
                 (ext, parts, vsdx, picks),
             )| {
                 let mut doc = Document::empty();
@@ -616,7 +616,7 @@ pub fn any_document(size: ModelSize) -> BoxedStrategy<Document> {
                 doc.fonts = Arc::new(fonts);
                 doc.sheet = sheet;
                 doc.passthrough = passthrough;
-                doc.diacraft = diacraft;
+                doc.rdrawcraft = rdrawcraft;
                 doc.ext = ext;
                 doc.parts = parts.into_iter().map(Arc::new).collect();
                 doc.vsdx = vsdx;
@@ -1191,7 +1191,7 @@ const PICTURE_PART: &str = "/visio/media/image1.png"; // brand-ok: a part name t
 #[allow(clippy::expect_used)]
 fn rich_vsdx_document() -> Document {
     let bytes = rich_vsdx_original_pkg().build();
-    let (doc, _) = diacraft_vsdx::read(&bytes, &diacraft_vsdx::Limits::default()).expect("the rich package reads");
+    let (doc, _) = rdrawcraft_vsdx::read(&bytes, &rdrawcraft_vsdx::Limits::default()).expect("the rich package reads");
     doc
 }
 
@@ -1263,12 +1263,12 @@ pub fn rich_vsdx_pkg(partless_page: bool) -> VsdxBuilder {
 pub fn fixture_documents() -> Vec<(String, Document)> {
     let mut out: Vec<(String, Document)> = vec![("the blank drawing".to_owned(), Document::new_blank())];
     let mut all = Document::new_blank();
-    for spec in diacraft_engine::stencil::all_masters() {
-        diacraft_engine::stencil::ensure_master(&mut all, spec).expect("a built-in master is added to a document");
+    for spec in rdrawcraft_engine::stencil::all_masters() {
+        rdrawcraft_engine::stencil::ensure_master(&mut all, spec).expect("a built-in master is added to a document");
     }
     out.push(("every built-in master".to_owned(), all));
-    for spec in diacraft_engine::template::templates() {
-        let built = diacraft_engine::template::build("fixture", spec).expect("a template builds");
+    for spec in rdrawcraft_engine::template::templates() {
+        let built = rdrawcraft_engine::template::build("fixture", spec).expect("a template builds");
         out.push((format!("template {}", spec.id), built.document));
     }
     out.push(("the rich VSDX package".to_owned(), rich_vsdx_document()));

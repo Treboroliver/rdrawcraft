@@ -6,10 +6,10 @@
 //! Right one of -90, which is the engine's convention (a positive angle is leftward). **The first shape selected is the one the others align
 //! to**, which is the order the window keeps its selection in.
 
-use diacraft_engine::{EngineError, Result};
+use rdrawcraft_engine::{EngineError, Result};
 use serde_json::{Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 
 /// The most shapes one `connector.reverse_ends` call takes (its `ids`, as the other commands that take many).
 const REVERSE_CALL: usize = 4_096;
@@ -19,7 +19,7 @@ fn reverse_calls(ids: &[u32], page: u32) -> Vec<Value> {
     ids.chunks(REVERSE_CALL).map(|chunk| json!({"ids": chunk, "page": page})).collect()
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// `arrange.rotate`: turns the selection by `by` degrees counterclockwise (`shape.rotate`).
     pub(crate) fn arrange_rotate(&mut self, by: f64) -> Result<()> {
         let (page, ids) = self.selection_target("arrange.rotate")?;
@@ -92,7 +92,7 @@ impl DiacraftApp {
     }
 
     /// `arrange.changeShape`: `shape.change` of the selection to the master `master` (of the stencil `stencil`, if one is named). The shapes keep their `ID`s, so the selection
-    /// stays. A shape that could not be changed is said in the notice (put there once the command has ended, `DiacraftApp::execute`), with the reason the engine gave.
+    /// stays. A shape that could not be changed is said in the notice (put there once the command has ended, `RdrawcraftApp::execute`), with the reason the engine gave.
     pub(crate) fn arrange_change_shape(&mut self, master: &str, stencil: Option<&str>) -> Result<()> {
         let (page, ids) = self.selection_target("arrange.changeShape")?;
         let mut params = json!({"ids": ids, "master": master, "page": page});

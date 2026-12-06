@@ -12,9 +12,9 @@
 //! no attribute and holds plain text, and its result is read back and **must be the tree the words were patched into**; if anything differs, the tree is
 //! written as before (a word that is added, taken out or written with a reference).
 
-use diacraft_doc::SnapWords;
-use diacraft_doc::{is_other_namespace, namespace_attribute};
-use diacraft_opc::xml::{self, El, Node, SpanKind, XmlLimits};
+use rdrawcraft_doc::SnapWords;
+use rdrawcraft_doc::{is_other_namespace, namespace_attribute};
+use rdrawcraft_opc::xml::{self, El, Node, SpanKind, XmlLimits};
 
 use super::build::element;
 use super::{R, WriteError};
@@ -68,7 +68,7 @@ pub(super) fn words_el(words: &SnapWords) -> Vec<Node> {
 }
 
 /// Whether `e` is the element the **model** means by `local`: that local name, and not a namespace of another application declared on the element itself
-/// (`diacraft_doc::is_other_namespace`, the one rule).
+/// (`rdrawcraft_doc::is_other_namespace`, the one rule).
 fn model_means(e: &El, local: &str) -> bool {
     e.is(local) && !e.attr(&namespace_attribute(&e.name)).is_some_and(is_other_namespace)
 }
@@ -90,7 +90,7 @@ pub(super) enum Patched {
 }
 
 /// The warning for words left alone.
-const LEFT: &str = "DiaCraft's Snap and Glue options were not saved: the file's DocumentSettings holds an element named like one of them in a namespace this build does not read as the file's own, and the model and the writer would not agree on which element is the word, so the words were left as the file has them";
+const LEFT: &str = "RDrawCraft's Snap and Glue options were not saved: the file's DocumentSettings holds an element named like one of them in a namespace this build does not read as the file's own, and the model and the writer would not agree on which element is the word, so the words were left as the file has them";
 
 /// Where a child called `name` goes in `children`: after the last child that files write before it, else before the first they write after it, else
 /// at the end.

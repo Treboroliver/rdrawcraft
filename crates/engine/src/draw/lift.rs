@@ -13,7 +13,7 @@
 
 use std::collections::HashSet;
 
-use diacraft_doc::{CellAddr, CellEdit, CellWrite, Document, FormulaSlot, ShapeRef, Sheet, SheetRef, Value, WriteOrigin};
+use rdrawcraft_doc::{CellAddr, CellEdit, CellWrite, Document, FormulaSlot, ShapeRef, Sheet, SheetRef, Value, WriteOrigin};
 
 use super::Problem;
 use super::arrange::{Kind, SAME_PLACE, Write, apply, same_angle, tidy_angle};
@@ -281,14 +281,14 @@ mod tests {
 
     #[test]
     fn the_cells_that_carry_a_point_between_frames_are_found_by_their_formulas() {
-        use diacraft_doc::Cell;
+        use rdrawcraft_doc::Cell;
         let mut sheet = Sheet::default();
         sheet
             .cells
-            .insert(diacraft_doc::CellName::new("BeginX"), Cell::with_formula("PAR(PNT(Sheet.4!Connections.X1,Sheet.4!Connections.Y1))", None));
-        sheet.cells.insert(diacraft_doc::CellName::new("EndX"), Cell::with_formula("loctoloc(PNT(1,1),Sheet.2!Width,Width)", None));
-        sheet.cells.insert(diacraft_doc::CellName::new("Width"), Cell::with_formula("Height*2", None));
-        sheet.cells.insert(diacraft_doc::CellName::new("PinX"), Cell::with_formula("Sheet.4!PinX+1", None));
+            .insert(rdrawcraft_doc::CellName::new("BeginX"), Cell::with_formula("PAR(PNT(Sheet.4!Connections.X1,Sheet.4!Connections.Y1))", None));
+        sheet.cells.insert(rdrawcraft_doc::CellName::new("EndX"), Cell::with_formula("loctoloc(PNT(1,1),Sheet.2!Width,Width)", None));
+        sheet.cells.insert(rdrawcraft_doc::CellName::new("Width"), Cell::with_formula("Height*2", None));
+        sheet.cells.insert(rdrawcraft_doc::CellName::new("PinX"), Cell::with_formula("Sheet.4!PinX+1", None));
         let found: Vec<String> = frame_cells(&sheet).iter().map(|a| a.cell.as_str().to_owned()).collect();
         assert_eq!(found, ["BeginX", "EndX"]);
     }

@@ -13,10 +13,10 @@ Search the help for the words you would use: the keywords of a topic hold the wo
 
 ## Look at the public issues {#issues}
 
-DiaCraft's problems and requests are kept as issues on its public repository. Look through the [open issues](https://github.com/intergrado/diacraft/issues) for yours: someone may have met it, and the discussion there may hold an answer.
+RDrawCraft's problems and requests are kept as issues on its public repository. Look through the [open issues](https://github.com/Treboroliver/rdrawcraft/issues) for yours: someone may have met it, and the discussion there may hold an answer.
 
 ## Report a problem or a request {#report}
 
-If nobody has reported it, [open a new issue](https://github.com/intergrado/diacraft/issues/new). Say which version of DiaCraft you use, on which system, what you did, what you expected and what happened. A small file that shows the problem helps, and so does the text of any error message.
+If nobody has reported it, [open a new issue](https://github.com/Treboroliver/rdrawcraft/issues/new). Say which version of RDrawCraft you use, on which system, what you did, what you expected and what happened. A small file that shows the problem helps, and so does the text of any error message.
 
-> A security problem is not reported in a public issue. Use the private route that the [security policy](https://github.com/intergrado/diacraft/security/policy) describes.
+> A security problem is not reported in a public issue. Use the private route that the [security policy](https://github.com/Treboroliver/rdrawcraft/security/policy) describes.

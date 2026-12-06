@@ -6,8 +6,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, RawAttrs, RawElement, Shape, Value, VsdxHeld};
-use diacraft_odg::{Limits, WriteOptions, compare_content, read, write_with};
+use rdrawcraft_doc::{Cell, CellName, Document, RawAttrs, RawElement, Shape, Value, VsdxHeld};
+use rdrawcraft_odg::{Limits, WriteOptions, compare_content, read, write_with};
 
 use crate::build::{DRAWING, package};
 use crate::drawing::Drawing;
@@ -33,7 +33,7 @@ fn save(doc: &Document) -> Vec<u8> {
 }
 
 fn part(bytes: &[u8], name: &str) -> String {
-    let package = diacraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
+    let package = rdrawcraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
     String::from_utf8(package.part(name).unwrap().to_vec()).unwrap()
 }
 
@@ -46,7 +46,7 @@ fn a_model_save_draws_the_cached_inherited_padding_and_carries_the_cells() {
     let sheet = Arc::make_mut(&mut shape.sheet);
     for (name, value) in [("TopMargin", Some("0.5")), ("LeftMargin", None), ("RightMargin", Some("2"))] {
         let cell = sheet.cells.get_mut(name).unwrap();
-        cell.formula = diacraft_doc::FormulaSlot::Inherit;
+        cell.formula = rdrawcraft_doc::FormulaSlot::Inherit;
         cell.value = value.map(Value::from_text);
     }
     sheet.cells.get_mut("RightMargin").unwrap().raw.push("Custom", "keep");
@@ -219,7 +219,7 @@ fn a_connector_keeps_the_path_the_file_gave_it_while_its_ends_and_rows_are_as_re
     assert!(tag.contains("svg:d="), "a route is written: {tag}");
 }
 
-/// A shape made in DiaCraft, added to a drawing read from a file, is a new shape: its style takes a name no shape of the file holds.
+/// A shape made in RDrawCraft, added to a drawing read from a file, is a new shape: its style takes a name no shape of the file holds.
 #[test]
 fn a_new_shape_beside_shapes_of_a_file_takes_a_style_name_no_shape_of_the_file_holds() {
     let drawing = Drawing::a4()
@@ -417,7 +417,7 @@ fn the_attributes_a_style_kept_that_no_cell_reads_are_written_with_the_style() {
     assert!(content.contains("draw:textarea-horizontal-align=\"center\"") && content.contains("draw:auto-grow-height=\"false\""), "{content}");
     assert_eq!(differences(&original, &written.bytes), Vec::<String>::new());
     assert!(
-        !written.notes.iter().any(|n| matches!(n, diacraft_odg::SaveNote::DocumentDataUnwritten { styles, .. } if *styles > 0)),
+        !written.notes.iter().any(|n| matches!(n, rdrawcraft_odg::SaveNote::DocumentDataUnwritten { styles, .. } if *styles > 0)),
         "{:?}",
         written.notes
     );
@@ -441,7 +441,7 @@ fn vectors() -> Vec<(&'static str, Drawing)> {
 const NOT_YET: [(&str, &str); 0] = [];
 
 #[test]
-fn an_odg_visit_through_diacraft_has_the_same_content() {
+fn an_odg_visit_through_rdrawcraft_has_the_same_content() {
     let mut found: Vec<(String, Vec<String>)> = Vec::new();
     for (name, drawing) in vectors() {
         let (original, doc) = read_back(&drawing);
@@ -480,13 +480,13 @@ fn windows_part() -> RawElement {
     let window = RawElement {
         name: Arc::from("Window"),
         attrs: RawAttrs::from_pairs([("WindowType", "Drawing"), ("ID", "0")]),
-        children: vec![diacraft_doc::RawNode::Element(RawElement {
+        children: vec![rdrawcraft_doc::RawNode::Element(RawElement {
             name: Arc::from("ShowGrid"),
             attrs: RawAttrs::new(),
-            children: vec![diacraft_doc::RawNode::Text(Arc::from("0"))],
+            children: vec![rdrawcraft_doc::RawNode::Text(Arc::from("0"))],
         })],
     };
-    RawElement { name: Arc::from("Windows"), attrs: RawAttrs::new(), children: vec![diacraft_doc::RawNode::Element(window)] }
+    RawElement { name: Arc::from("Windows"), attrs: RawAttrs::new(), children: vec![rdrawcraft_doc::RawNode::Element(window)] }
 }
 
 #[test]
@@ -498,7 +498,7 @@ fn a_model_that_holds_window_settings_is_written_with_the_windows_child_and_not_
     let document_file = part_of(&written.bytes, "DiaCraft/document.xml");
     assert!(
         document_file.contains(":windows>") && document_file.contains("ShowGrid"),
-        "the settings ride in DiaCraft's document file: {document_file}"
+        "the settings ride in RDrawCraft's document file: {document_file}"
     );
     // Read again, the model holds the settings it held, and nothing else of a package.
     let (back, _) = read(&written.bytes, &Limits::default()).unwrap();
@@ -513,7 +513,7 @@ fn a_model_that_holds_window_settings_is_written_with_the_windows_child_and_not_
 
 /// The entry `name` of a package as text, empty when it has none.
 fn part_of(bytes: &[u8], name: &str) -> String {
-    let package = diacraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
+    let package = rdrawcraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
     package.part(name).map(|b| String::from_utf8_lossy(b).into_owned()).unwrap_or_default()
 }
 
@@ -528,7 +528,7 @@ fn assert_no_injection(doc: &Document, injected: &[&str], what: &str) {
     for text in injected {
         assert!(!content.contains(text), "{what}: {text} is in the markup: {content}");
     }
-    let counted = written.notes.iter().any(|note| matches!(note, diacraft_odg::SaveNote::NewShapeUnwritten { attributes, .. } if *attributes > 0));
+    let counted = written.notes.iter().any(|note| matches!(note, rdrawcraft_odg::SaveNote::NewShapeUnwritten { attributes, .. } if *attributes > 0));
     assert!(counted, "{what}: the note says what was not written: {:?}", written.notes);
 }
 
@@ -538,7 +538,7 @@ fn turned_rect() -> Drawing {
     with(turned)
 }
 
-fn first_held(doc: &mut Document, change: impl FnOnce(&mut diacraft_doc::OdfShape)) {
+fn first_held(doc: &mut Document, change: impl FnOnce(&mut rdrawcraft_doc::OdfShape)) {
     edit_shape(doc, 0, |s| change(&mut s.ext.make_mut().odf));
 }
 
@@ -547,7 +547,7 @@ fn a_held_attribute_name_that_holds_markup_is_never_written_into_a_start_tag() {
     // A name with a quote and a space in it: written as it is, it would be an attribute of its own.
     let (_, mut doc) = read_back(&turned_rect());
     first_held(&mut doc, |odf| {
-        for h in odf.held.iter_mut().filter(|h| h.group == diacraft_doc::HeldGroup::Frame) {
+        for h in odf.held.iter_mut().filter(|h| h.group == rdrawcraft_doc::HeldGroup::Frame) {
             h.attrs.push("svg:a=\"1\" b", "x");
         }
     });
@@ -555,7 +555,7 @@ fn a_held_attribute_name_that_holds_markup_is_never_written_into_a_start_tag() {
     // A name with `>` in it would end the tag.
     let (_, mut doc) = read_back(&turned_rect());
     first_held(&mut doc, |odf| {
-        for h in odf.held.iter_mut().filter(|h| h.group == diacraft_doc::HeldGroup::Frame) {
+        for h in odf.held.iter_mut().filter(|h| h.group == rdrawcraft_doc::HeldGroup::Frame) {
             h.attrs.push("svg:x><draw:evil", "x");
         }
     });
@@ -570,7 +570,7 @@ fn a_held_attribute_name_that_holds_markup_is_never_written_into_a_start_tag() {
 fn a_held_value_with_a_character_xml_does_not_allow_is_not_written() {
     let (_, mut doc) = read_back(&turned_rect());
     first_held(&mut doc, |odf| {
-        for h in odf.held.iter_mut().filter(|h| h.group == diacraft_doc::HeldGroup::Frame) {
+        for h in odf.held.iter_mut().filter(|h| h.group == rdrawcraft_doc::HeldGroup::Frame) {
             h.attrs.push("svg:y", "1cm\u{1}");
         }
     });
@@ -592,7 +592,7 @@ fn an_image_attribute_that_holds_markup_is_left_out_and_counted() {
     read(&written.bytes, &Limits::default()).unwrap_or_else(|e| panic!("the part written does not read again: {e}: {content}"));
     assert!(!content.contains("y=\"z\""), "{content}");
     assert!(content.contains("xlink:type=\"simple\""), "the attribute that is a name stays: {content}");
-    let counted = written.notes.iter().any(|note| matches!(note, diacraft_odg::SaveNote::NewShapeUnwritten { attributes, .. } if *attributes > 0));
+    let counted = written.notes.iter().any(|note| matches!(note, rdrawcraft_odg::SaveNote::NewShapeUnwritten { attributes, .. } if *attributes > 0));
     assert!(counted, "{:?}", written.notes);
 }
 
@@ -603,11 +603,11 @@ fn outline_of(doc: &Document) -> Vec<(String, String, String)> {
     let shape = doc.pages.get(0).and_then(|p| p.shapes.get(0)).expect("a shape");
     let section = shape.sheet.sections.iter().find(|s| s.name.as_str() == "Geometry").expect("a geometry section");
     let text =
-        |row: &diacraft_doc::Row, cell: &str| row.cells.get(cell).and_then(|c| c.value.as_ref()).map(|v| v.text().to_owned()).unwrap_or_default();
+        |row: &rdrawcraft_doc::Row, cell: &str| row.cells.get(cell).and_then(|c| c.value.as_ref()).map(|v| v.text().to_owned()).unwrap_or_default();
     section.rows.iter().map(|r| (r.row_type.as_deref().unwrap_or_default().to_owned(), text(r, "X"), text(r, "Y"))).collect()
 }
 
-/// **A second save keeps the outline the first carried** (the first save of a shape whose outline an edit changed writes a placeholder outline and carries the rows in DiaCraft's
+/// **A second save keeps the outline the first carried** (the first save of a shape whose outline an edit changed writes a placeholder outline and carries the rows in RDrawCraft's
 /// data; the second, which read the placeholder as the shape's own geometry, wrote none of it and lost the outline). The first and the second save are the same bytes.
 #[test]
 fn a_second_save_keeps_an_outline_the_first_save_carried() {
@@ -670,7 +670,7 @@ fn lo_asread() {
 // ---------------------------------------------------------------------------------------------------------------------------------------------------------- counted work
 
 /// The steps a model save counts (`work.cells_compared`) for the drawing of one turned rectangle, after `change` is made to its slot.
-fn steps_after(change: impl FnOnce(&mut diacraft_doc::OdfShape), limits: Limits) -> Result<u64, String> {
+fn steps_after(change: impl FnOnce(&mut rdrawcraft_doc::OdfShape), limits: Limits) -> Result<u64, String> {
     let (_, mut doc) = read_back(&turned_rect());
     first_held(&mut doc, change);
     let options = WriteOptions { limits, ..unedited() };
@@ -684,8 +684,8 @@ fn a_held_value_of_a_hundred_thousand_attributes_and_an_element_of_a_hundred_tho
     let plain = steps_after(|_| {}, Limits::default()).expect("the plain shape saves");
     assert!(plain < 2_000, "the yardstick is a small constant: {plain}");
     // One held value with 100,000 attributes: past a cap of 50,000 steps the save is refused in words, and under the default cap it costs what it holds.
-    let many_attrs = |odf: &mut diacraft_doc::OdfShape| {
-        for h in odf.held.iter_mut().filter(|h| h.group == diacraft_doc::HeldGroup::Frame) {
+    let many_attrs = |odf: &mut rdrawcraft_doc::OdfShape| {
+        for h in odf.held.iter_mut().filter(|h| h.group == rdrawcraft_doc::HeldGroup::Frame) {
             for k in 0..100_000 {
                 h.attrs.push(&format!("svg:a{k}"), "x");
             }
@@ -700,11 +700,11 @@ fn a_held_value_of_a_hundred_thousand_attributes_and_an_element_of_a_hundred_tho
         assert!(steps >= 100_000, "{steps} steps for 100,000 attributes");
     }
     // One element with 100,000 children.
-    let many_children = |odf: &mut diacraft_doc::OdfShape| {
-        for h in odf.held.iter_mut().filter(|h| h.group == diacraft_doc::HeldGroup::Geometry && h.attrs.is_empty()) {
-            let mut kept = diacraft_doc::Passthrough::new();
-            let children = (0..100_000).map(|_| diacraft_doc::RawNode::Text(Arc::from("x"))).collect();
-            kept.push(0, diacraft_doc::RawNode::Element(RawElement { name: Arc::from("draw:rect"), attrs: RawAttrs::new(), children }));
+    let many_children = |odf: &mut rdrawcraft_doc::OdfShape| {
+        for h in odf.held.iter_mut().filter(|h| h.group == rdrawcraft_doc::HeldGroup::Geometry && h.attrs.is_empty()) {
+            let mut kept = rdrawcraft_doc::Passthrough::new();
+            let children = (0..100_000).map(|_| rdrawcraft_doc::RawNode::Text(Arc::from("x"))).collect();
+            kept.push(0, rdrawcraft_doc::RawNode::Element(RawElement { name: Arc::from("draw:rect"), attrs: RawAttrs::new(), children }));
             h.kept = kept;
         }
     };

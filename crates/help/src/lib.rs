@@ -24,7 +24,7 @@
 //! linear in the bytes read (and, for ranking, in candidates times query words).
 //!
 //! ```
-//! use diacraft_help::{Block, Span, Target, parse};
+//! use rdrawcraft_help::{Block, Span, Target, parse};
 //!
 //! let src = "---\nid: demo\ntitle: Demo\nsummary: A demo.\nkeywords: demo\nsite: no\n---\n## Start\n\nSee [help](topic:use-help) and press [Back](key:Alt+Left).\n";
 //! let parsed = parse(src).unwrap();

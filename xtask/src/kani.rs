@@ -110,7 +110,7 @@ pub fn is_declared(lib_rs: &str) -> bool {
 }
 
 /// The crate roots that may declare the harness file: a library's `src/lib.rs`, and a binary's `src/main.rs` (a crate with no library, such as
-/// `apps/diacraft-cli`: `cargo kani` proves the harnesses of a binary target as it does a library's).
+/// `apps/rdrawcraft-cli`: `cargo kani` proves the harnesses of a binary target as it does a library's).
 pub const ROOTS: [&str; 2] = ["lib.rs", "main.rs"];
 
 /// The crates among `crates` (directories) where neither `src/lib.rs` nor `src/main.rs` declares their harness file: a file that nothing compiles.

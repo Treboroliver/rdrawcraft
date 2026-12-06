@@ -2,11 +2,11 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, MAX_CELLS_PER_CONTAINER, Owner, Value};
-use diacraft_engine::Session;
-use diacraft_engine::draw::MAX_GROUP_DEPTH;
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
-use diacraft_testkit::package::VsdxBuilder;
+use rdrawcraft_doc::{Cell, CellName, Document, MAX_CELLS_PER_CONTAINER, Owner, Value};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::MAX_GROUP_DEPTH;
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_testkit::package::VsdxBuilder;
 use serde_json::json;
 
 use crate::edit::{doc, drop_shape};
@@ -124,9 +124,9 @@ fn row_of_joined(n: u32) -> Session {
 fn counted_change(n: u32, m: u32) -> (u64, u64) {
     let mut s = row_of_joined(n);
     let ids: Vec<u32> = (1..=m).collect();
-    diacraft_calc::work::reset();
+    rdrawcraft_calc::work::reset();
     let r = run(&mut s, "shape.change", json!({"ids": ids, "master": "hexagon"}));
-    let (commits, steps) = (diacraft_calc::work::commits(), diacraft_calc::work::steps());
+    let (commits, steps) = (rdrawcraft_calc::work::commits(), rdrawcraft_calc::work::steps());
     assert_eq!(r["changed"].as_array().map(Vec::len), usize::try_from(m).ok(), "{r}");
     assert_eq!(check_session(&s), Ok(()));
     eprintln!("{m} of {n} shapes changed: {commits} commits of {steps} steps");

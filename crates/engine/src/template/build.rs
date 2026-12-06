@@ -2,15 +2,15 @@
 //!
 //! The document is a new drawing (`Document::new_blank`: the root style and one page, "Page-1") with the template's size and orientation written by the
 //! page-setup rules (`draw::set_size`, `draw::set_orientation`), its theme applied by the theme rules (`theme::apply`: the theme's part, the `Theme`
-//! style and the page's selector cells), and the list that names its stencils (a child of DiaCraft's part: [`super::names`]). Then the one writer (`diacraft_vsdx::write_with`)
+//! style and the page's selector cells), and the list that names its stencils (a child of RDrawCraft's part: [`super::names`]). Then the one writer (`rdrawcraft_vsdx::write_with`)
 //! makes the package, under the template content type, with no times (`now` is `None`: a template is the same bytes each time it is made, and the
 //! drawing made from it takes the time of its first save, `WriteOptions::new_copy`). The document returned is **read from those bytes by the
 //! reader**, as `file.open` reads a template file (and not the writer's own account of the baseline, which is massaged for the next save of a new
 //! drawing), so that a drawing started from a built-in template and one started from its file are made of the same thing. **The drawing made from it keeps the document and not the bytes**
 //! (NP10): the package is let go once the document is read, and the model holds everything it held.
 
-use diacraft_doc::Document;
-use diacraft_vsdx::{Kind, Limits, Variant, WriteOptions, read, write_with};
+use rdrawcraft_doc::Document;
+use rdrawcraft_vsdx::{Kind, Limits, Variant, WriteOptions, read, write_with};
 
 use super::catalogue::{Seed, TemplateSpec};
 use super::names::set_stencil_names;

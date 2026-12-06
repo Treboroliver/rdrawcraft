@@ -11,8 +11,8 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use diacraft_calc::{Budget, CellAddress, EvalCtx, Value as Calc};
-use diacraft_doc::{CellAddr, CellEdit, CellWrite, Document, FormulaSlot, ShapeRef, SheetRef, Value, WriteOrigin};
+use rdrawcraft_calc::{Budget, CellAddress, EvalCtx, Value as Calc};
+use rdrawcraft_doc::{CellAddr, CellEdit, CellWrite, Document, FormulaSlot, ShapeRef, SheetRef, Value, WriteOrigin};
 
 use super::Problem;
 use super::connectors::Which;
@@ -178,7 +178,7 @@ fn calc_cannot(doc: &Document, reader: &Reader<'_>, ctx: &mut EvalCtx, sheet: &S
     if no_formula {
         return true;
     }
-    matches!(diacraft_calc::evaluate(doc, &CellAddress::new(sheet.clone(), addr), ctx), Calc::Unsupported(_))
+    matches!(rdrawcraft_calc::evaluate(doc, &CellAddress::new(sheet.clone(), addr), ctx), Calc::Unsupported(_))
 }
 
 /// The ends of the connectors glued to a shape in `reach`, or inside a shape the command changed (`inside`: the members of what it named, and not the
@@ -212,8 +212,8 @@ fn unplaced_ends(
         }
         let Some(at) = paths.get(&c.from_sheet).cloned() else { continue };
         let sheet = SheetRef::Shape(at);
-        // A connector DiaCraft made is glued to a connection point by formulas calc works out, and to the whole of a shape by `_WALKGLUE` formulas, which it cannot (the
-        // end is placed here, as a file's is). A connector an `.odg` file holds carries the same marker (`User.DiaCraftRoute`: the reader lets DiaCraft route it again), and an end
+        // A connector RDrawCraft made is glued to a connection point by formulas calc works out, and to the whole of a shape by `_WALKGLUE` formulas, which it cannot (the
+        // end is placed here, as a file's is). A connector an `.odg` file holds carries the same marker (`User.RDrawCraftRoute`: the reader lets RDrawCraft route it again), and an end
         // of it glued to the whole of a shape holds plain values for the engine to place: it is placed as any file's is (it stayed
         // where the file had it).
         if (part == WHOLE_SHAPE || !reader.is_routed(&sheet)) && calc_cannot(doc, reader, &mut ctx, &sheet, which) {
@@ -232,7 +232,7 @@ fn unplaced_ends(
 /// The glue of each end of the connectors in `of`, from one walk of a page's `Connect` rows: by connector, and by end (0 the begin, 1 the end), the shape and the `ToPart` of
 /// the end's first row.
 fn glue_by_end<'c>(
-    connects: impl Iterator<Item = &'c diacraft_doc::Connect>,
+    connects: impl Iterator<Item = &'c rdrawcraft_doc::Connect>,
     of: &BTreeMap<u32, Vec<Unplaced>>,
 ) -> BTreeMap<u32, BTreeMap<u8, (u32, u32)>> {
     let mut out: BTreeMap<u32, BTreeMap<u8, (u32, u32)>> = BTreeMap::new();
@@ -260,7 +260,7 @@ fn odg_kind(reader: &Reader<'_>, at: &ShapeRef) -> super::odg_glue::Kind {
     }
     let lines =
         reader.doc().shape(at).and_then(|s| s.ext.get()).is_some_and(|ext| {
-            ext.odf.held.iter().any(|h| h.group == diacraft_doc::HeldGroup::Geometry && h.attrs.get("draw:type") == Some("lines"))
+            ext.odf.held.iter().any(|h| h.group == rdrawcraft_doc::HeldGroup::Geometry && h.attrs.get("draw:type") == Some("lines"))
         });
     if lines { Kind::Lines } else { Kind::Line }
 }
@@ -274,7 +274,7 @@ fn odg_target(reader: &Reader<'_>, cache: &mut GluedPoints, id: u32, at: &ShapeR
     let row = |ix: u32| points.iter().find(|p| p.index == ix).map(|p| (p.x, p.y));
     // A custom shape whose rows are its own glue points (`diacraft:glue="own"`) has no standard rows: rows 0 to 3 are its first four points, and the four
     // standard points LibreOffice puts a whole-shape end on are the middles of its frame's sides (CPDOUBLE.ODG).
-    let own = reader.doc().shape(at).is_some_and(|shape| diacraft_odg::rows_are_listed_glue(shape));
+    let own = reader.doc().shape(at).is_some_and(|shape| rdrawcraft_odg::rows_are_listed_glue(shape));
     let standard = match (own, row(0), row(1), row(2), row(3)) {
         (false, Some(a), Some(b), Some(c), Some(d)) => [a, b, c, d],
         _ => {
@@ -314,7 +314,7 @@ fn odg_way(
     super::odg_glue::axes_of((share(at.0 - cx, hw), share(at.1 - cy, hh)))[0]
 }
 
-/// The `.odg` glue rule for connector `at` of an `.odg` file (`User.DiaCraftRoute`, which the `.odg` reader gives every connector it reads): its ends glued to the whole of a shape go
+/// The `.odg` glue rule for connector `at` of an `.odg` file (`User.RDrawCraftRoute`, which the `.odg` reader gives every connector it reads): its ends glued to the whole of a shape go
 /// where LibreOffice puts them when it loads the file (`odg_glue.rs`), and not where the rule for an end glued to a shape would. `glue` is the glue of each of its ends. `None` when the
 /// rule has nothing to say (no end glued to the whole of a shape, both glued to one shape, a shape whose points cannot be read), and the ends are then placed as any file's.
 fn odg_place(

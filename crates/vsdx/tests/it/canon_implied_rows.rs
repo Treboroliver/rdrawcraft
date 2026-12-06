@@ -1,13 +1,13 @@
 //! What makes no content for VSDX packages (the classes F3, F4 and F7): a relationship row that implies and that one
 //! package lacks; a part's content type given where it had none, a property part's own type for the drawing's, and the standard `rels` `Default` for an `Override`
 //! of a relationships part; and a `Row` with no `IX` against one whose `IX` is the count of the rows before it. Each case the check now calls the same has controls
-//! beside it that a real difference in the same place still differs. Every package is built in code (`diacraft-testkit`).
+//! beside it that a real difference in the same place still differs. Every package is built in code (`rdrawcraft-testkit`).
 
-use diacraft_container::canon::{ContentDiff, Found};
-use diacraft_testkit::package::{
+use rdrawcraft_container::canon::{ContentDiff, Found};
+use rdrawcraft_testkit::package::{
     CT_APP, CT_CORE, CT_DRAWING, CT_PAGE, CT_RELS, MasterSpec, Namespace, OD, PK, PageSpec, VIS, VsdxBuilder, ZipItem, zip,
 };
-use diacraft_vsdx::{Limits, compare_content};
+use rdrawcraft_vsdx::{Limits, compare_content};
 
 const CONTENT_TYPES: &str = "http://schemas.openxmlformats.org/package/2006/content-types";
 const CT_CUSTOM: &str = "application/vnd.openxmlformats-officedocument.custom-properties+xml";
@@ -119,8 +119,8 @@ fn a_row_keyed_by_name_keeps_an_absent_ix_absent() {
 
 #[test]
 fn the_lists_of_sections_are_the_ones_the_reader_keys_rows_by() {
-    use diacraft_doc::{Keying, keying};
-    let placed = diacraft_vsdx::CANON_RULES.placed;
+    use rdrawcraft_doc::{Keying, keying};
+    let placed = rdrawcraft_vsdx::CANON_RULES.placed;
     assert_eq!(placed.len(), 3, "one entry for each namespace a part can be written in");
     for entry in placed {
         assert_eq!(
@@ -392,7 +392,7 @@ fn a_row_that_the_shapes_do_not_imply_is_still_a_difference() {
     let external = VsdxBuilder::new()
         .master(MasterSpec::new(2, "Box").shapes(MASTER_SHAPE))
         .page(PageSpec::new(1, "P").shapes(INSTANCE))
-        .with(diacraft_testkit::package::Pkg::new().rel_external(
+        .with(rdrawcraft_testkit::package::Pkg::new().rel_external(
             concat!("/vi", "sio", "/pages/page1.xml"),
             "rId5",
             &master_type(),
@@ -477,7 +477,7 @@ fn a_dropped_part_whose_root_is_an_empty_element_is_still_a_difference() {
     }
     // The same part, empty, in a full drawing: a part of the drawing's package that no list names.
     let drawing = VsdxBuilder::new().page(PageSpec::new(1, "P").shapes(r#"<Shape ID="1" Type="Shape"/>"#));
-    let with = drawing.clone().with(diacraft_testkit::package::Pkg::new().part("/extra/empty.xml", "application/xml", "<Empty/>")).build();
+    let with = drawing.clone().with(rdrawcraft_testkit::package::Pkg::new().part("/extra/empty.xml", "application/xml", "<Empty/>")).build();
     differs(&with, &drawing.build(), "an empty part of a drawing");
 }
 
@@ -507,11 +507,11 @@ fn many_pages(pages: u32, rows: bool) -> Vec<u8> {
 
 #[test]
 fn the_rows_of_many_pages_cost_a_few_steps_each() {
-    use diacraft_container::Work;
+    use rdrawcraft_container::Work;
     let steps = |pages: u32| {
         let (with, without) = (many_pages(pages, true), many_pages(pages, false));
         let mut work = Work::default();
-        let d = diacraft_vsdx::compare_content_counted(&with, &without, &Limits::default(), &mut work).unwrap();
+        let d = rdrawcraft_vsdx::compare_content_counted(&with, &without, &Limits::default(), &mut work).unwrap();
         assert!(d.same(), "{pages} pages: {:?}", d.shown);
         work.canon_steps
     };
@@ -535,7 +535,7 @@ fn a_relationships_part_past_a_mebibyte_is_compared_as_it_is() {
             .master(MasterSpec::new(2, "Box").shapes(MASTER_SHAPE))
             .master(MasterSpec::new(3, "Other").shapes(MASTER_SHAPE))
             .page(PageSpec::new(1, "P").shapes(INSTANCE))
-            .with(diacraft_testkit::package::Pkg::new().part_without_override(part, rows(pad)))
+            .with(rdrawcraft_testkit::package::Pkg::new().part_without_override(part, rows(pad)))
             .build()
     };
     let without = drawing(INSTANCE, &[]);
@@ -565,7 +565,7 @@ fn rich(rows: bool) -> Vec<u8> {
 
 /// `package` written again with right checksums, each of its parts (and the content types stream) given to `change`.
 fn repacked(package: &[u8], mut change: impl FnMut(&str, &mut Vec<u8>)) -> Vec<u8> {
-    let read = diacraft_opc::Package::read(package, &diacraft_opc::Limits::default()).unwrap();
+    let read = rdrawcraft_opc::Package::read(package, &rdrawcraft_opc::Limits::default()).unwrap();
     let mut types = read.content_types_bytes().to_vec();
     change("[Content_Types].xml", &mut types);
     let mut items = vec![ZipItem::stored("[Content_Types].xml", &types)];
@@ -586,7 +586,7 @@ proptest::proptest! {
     fn mutated_parts_the_rules_read_never_panic_or_hang_and_the_count_is_symmetric(seed in proptest::prelude::any::<u64>(), rows in proptest::prelude::any::<bool>()) {
         let mut g = crate::fuzz::Gen(seed | 1);
         let base = rich(true);
-        let names: Vec<String> = diacraft_opc::Package::read(&base, &diacraft_opc::Limits::default()).unwrap().parts().map(str::to_owned).collect();
+        let names: Vec<String> = rdrawcraft_opc::Package::read(&base, &rdrawcraft_opc::Limits::default()).unwrap().parts().map(str::to_owned).collect();
         let mut chosen = vec![names[g.below(names.len())].clone()];
         if g.below(2) == 0 {
             chosen.push("[Content_Types].xml".to_owned());

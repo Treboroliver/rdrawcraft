@@ -22,11 +22,11 @@
 //! `layer.add` for each layer made, then `layer.assign` (`mode: add`) for the boxes turned on and (`mode: remove`) for those turned off, so a mixed box left alone changes
 //! nothing. A locked layer's box is greyed out: a locked layer takes no new shapes.
 
-use diacraft_engine::draw::layers::{Layer, MAX_NAME_CHARS, lists_of, page_layers};
+use rdrawcraft_engine::draw::layers::{Layer, MAX_NAME_CHARS, lists_of, page_layers};
 use egui::{Context, CornerRadius, Id, Key, Modifiers, RichText, Sense, Stroke, StrokeKind, Ui, vec2};
 use serde_json::{Map, Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::{self, Tokens, size};
 
 /// The swatches the Layer color row offers: the document's colour table from 0 up, this many.
@@ -291,7 +291,7 @@ impl AssignDialog {
     }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Whether the Layer Properties dialog is open.
     pub fn layer_properties_open(&self) -> bool {
         self.ui.layers.properties.is_some()
@@ -323,40 +323,40 @@ impl DiacraftApp {
     }
 
     /// Opens Layer Properties on the page on view.
-    pub(crate) fn open_layer_properties(&mut self) -> diacraft_engine::Result<()> {
+    pub(crate) fn open_layer_properties(&mut self) -> rdrawcraft_engine::Result<()> {
         if self.ui.layers.properties.is_some() {
             return Ok(());
         }
         let Some(page) = self.current_page() else {
-            return Err(diacraft_engine::EngineError::Failed { cmd: "window.layerProperties".to_owned(), msg: "no document open".to_owned() });
+            return Err(rdrawcraft_engine::EngineError::Failed { cmd: "window.layerProperties".to_owned(), msg: "no document open".to_owned() });
         };
         let layers = self.layers_of(page)?;
         self.ui.layers.properties = Some(PropertiesDialog::new(page, &layers));
         Ok(())
     }
 
-    fn layers_of(&self, page: u32) -> diacraft_engine::Result<Vec<Layer>> {
+    fn layers_of(&self, page: u32) -> rdrawcraft_engine::Result<Vec<Layer>> {
         let doc = self
             .session()
             .document()
-            .ok_or_else(|| diacraft_engine::EngineError::Failed { cmd: "layer.list".to_owned(), msg: "no document open".to_owned() })?;
+            .ok_or_else(|| rdrawcraft_engine::EngineError::Failed { cmd: "layer.list".to_owned(), msg: "no document open".to_owned() })?;
         page_layers(doc, page).map_err(|p| p.into_engine("layer.list"))
     }
 
     /// Opens Assign to Layer for the shapes selected.
-    pub(crate) fn open_assign_layer(&mut self) -> diacraft_engine::Result<()> {
+    pub(crate) fn open_assign_layer(&mut self) -> rdrawcraft_engine::Result<()> {
         if self.ui.layers.assign.is_some() {
             return Ok(());
         }
         let Some(page) = self.current_page() else {
-            return Err(diacraft_engine::EngineError::Failed { cmd: "window.assignLayer".to_owned(), msg: "no document open".to_owned() });
+            return Err(rdrawcraft_engine::EngineError::Failed { cmd: "window.assignLayer".to_owned(), msg: "no document open".to_owned() });
         };
         let ids: Vec<u32> = self.ui.edit.selection().to_vec();
         let layers = self.layers_of(page)?;
         let doc = self
             .session()
             .document()
-            .ok_or_else(|| diacraft_engine::EngineError::Failed { cmd: "window.assignLayer".to_owned(), msg: "no document open".to_owned() })?;
+            .ok_or_else(|| rdrawcraft_engine::EngineError::Failed { cmd: "window.assignLayer".to_owned(), msg: "no document open".to_owned() })?;
         let lists = lists_of(doc, page, &ids).map_err(|p| p.into_engine("window.assignLayer"))?;
         let rows = layers
             .iter()

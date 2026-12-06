@@ -1,9 +1,9 @@
 //! The vocabulary table against the decoder: for every attribute of every element that has any, the decoder refuses an element
 //! without it **exactly when the table says it is required**, and reads an element with only the optional ones it is given. The public spec copies the table, so
 //! a table that calls an attribute optional or defaulted where the decoder refuses its absence is a misstatement of the format.
-use diacraft_container::xml::{El, parse_with};
-use diacraft_sheetxml::model::vocab::{AttrDef, ELEMENTS, Kind};
-use diacraft_sheetxml::model::{BlobId, BlobSource, Budget, CodecError, URN, decode, part_lists};
+use rdrawcraft_container::xml::{El, parse_with};
+use rdrawcraft_sheetxml::model::vocab::{AttrDef, ELEMENTS, Kind};
+use rdrawcraft_sheetxml::model::{BlobId, BlobSource, Budget, CodecError, URN, decode, part_lists};
 use std::sync::Arc;
 
 use super::model_util::native_limits;
@@ -39,7 +39,7 @@ pub(super) fn parse(xml: &str) -> El {
 fn blob_record() -> String {
     format!(
         "<QD:blob id=\"0\" path=\"blobs/0.bin\" media-type=\"a/b\" size=\"1\" stamp=\"{}\"/>",
-        diacraft_sheetxml::model::stamp_of_bytes(b"x").text()
+        rdrawcraft_sheetxml::model::stamp_of_bytes(b"x").text()
     )
 }
 
@@ -123,7 +123,7 @@ pub(super) fn sample(element: &str, a: &AttrDef) -> String {
         ("part", "role") => "thumbnail",
         ("definition", "family") => "marker",
         ("held", "group") => "fill",
-        ("held-style", "group") => diacraft_doc::TextGroup::ALL[0].id(),
+        ("held-style", "group") => rdrawcraft_doc::TextGroup::ALL[0].id(),
         ("shape", "type") => "Shape",
         // The ID the document's list gives a page or a master with no ID of its own.
         ("page" | "master", "id") => "0",
@@ -257,10 +257,10 @@ fn a_content_type_row_takes_exactly_one_of_an_extension_and_a_part() {
 fn every_element_that_ext_stands_in_says_in_its_holds_that_it_holds_one() {
     // The public spec copies the table, and the `holds` of an element that an `ext` stands in (a style, a font, a sheet, a connect, ...) left it out
     // where the encoder writes it. The elements the `ext` names as its places are the elements whose words must name it.
-    let ext = diacraft_sheetxml::model::vocab::element(diacraft_sheetxml::model::vocab::el::EXT).expect("the ext element");
+    let ext = rdrawcraft_sheetxml::model::vocab::element(rdrawcraft_sheetxml::model::vocab::el::EXT).expect("the ext element");
     assert!(ext.inside.len() >= 13, "{:?}", ext.inside);
     for owner in ext.inside {
-        let def = diacraft_sheetxml::model::vocab::element(owner).unwrap_or_else(|| panic!("{owner} is an element of the table"));
+        let def = rdrawcraft_sheetxml::model::vocab::element(owner).unwrap_or_else(|| panic!("{owner} is an element of the table"));
         let words: Vec<&str> = def.holds.split(|c: char| !c.is_alphanumeric()).collect();
         assert!(words.contains(&"ext"), "the words of {owner} do not name the ext it holds: {}", def.holds);
     }
@@ -269,7 +269,7 @@ fn every_element_that_ext_stands_in_says_in_its_holds_that_it_holds_one() {
 #[test]
 fn the_local_names_of_the_table_are_each_in_it_once() {
     let mut seen = std::collections::HashSet::new();
-    for def in diacraft_sheetxml::model::vocab::ELEMENTS {
+    for def in rdrawcraft_sheetxml::model::vocab::ELEMENTS {
         assert!(seen.insert(def.name), "{} is in the table twice", def.name);
     }
 }

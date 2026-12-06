@@ -1,12 +1,12 @@
 //! Containers on hostile drawings (the security scan's three findings): ties that name thousands of shapes, containers nested a thousand deep, thousands of
 //! containers that hold the same shapes. Each is built by hand (a file may hold anything) and held to a **count of work or a refusal in words**, never a long run: the
-//! costs are the steps the command charges (`diacraft_engine::draw::container::MAX_WORK` is the most one command may charge) and the number of containers one command
+//! costs are the steps the command charges (`rdrawcraft_engine::draw::container::MAX_WORK` is the most one command may charge) and the number of containers one command
 //! fits (`MAX_FITTED`). A time is measured only by the tests marked `#[ignore]`, against a plain pass over the same shapes (run them with `--ignored`).
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, RowKey, Shape, Value};
-use diacraft_engine::draw::container::MAX_FITTED;
+use rdrawcraft_doc::{Cell, CellAddr, RowKey, Shape, Value};
+use rdrawcraft_engine::draw::container::MAX_FITTED;
 use serde_json::json;
 
 use crate::edit::{doc, num};
@@ -34,7 +34,7 @@ fn tied(id: u32, at: (f64, f64, f64, f64), holds: &[u32], held_by: &[u32], conta
     if container {
         let text = |t: &str| Cell::constant(Value::from_text(t));
         sheet.set_cell(&CellAddr::in_row("User", None, RowKey::name("msvStructureType"), "Value"), text("Container")).unwrap();
-        sheet.set_cell(&CellAddr::in_row("User", None, RowKey::name("DiaCraftContainerResize"), "Value"), text(&resize.to_string())).unwrap();
+        sheet.set_cell(&CellAddr::in_row("User", None, RowKey::name("RDrawCraftContainerResize"), "Value"), text(&resize.to_string())).unwrap();
     }
     if holds.is_empty() && held_by.is_empty() {
         sheet.cells.remove("Relationships");
@@ -158,8 +158,8 @@ fn a_container_that_a_formula_cannot_name_all_the_members_of_is_refused_in_words
         format!("SUM(DEPENDSON(1,{}))", list.join(","))
     };
     // The most shapes a formula is read as naming (`MAX_TIE_MARKS`, below the parser's node budget), less a thousand.
-    let held = diacraft_engine::draw::callouts::MAX_TIE_MARKS as u32 - 1_000;
-    assert!(diacraft_formula::parse(&names(held)).is_parsed());
+    let held = rdrawcraft_engine::draw::callouts::MAX_TIE_MARKS as u32 - 1_000;
+    assert!(rdrawcraft_formula::parse(&names(held)).is_parsed());
     let outside: Vec<u32> = (1..=2_000).collect();
     let mut container =
         rect(5_000_000, (0.0, 0.0, 10.0, 10.0)).cell("Relationships", Cell::with_formula(&names(held), Some(Value::from_text("0")))).build();
@@ -205,7 +205,7 @@ fn a_move_of_thousands_of_members_among_thousands_of_containers_keeps_each_membe
     let d = doc(&s);
     for (c, members) in &members_of {
         for m in members {
-            let at = d.find_shape(diacraft_doc::Owner::Page(1), *m).unwrap();
+            let at = d.find_shape(rdrawcraft_doc::Owner::Page(1), *m).unwrap();
             let text = d
                 .shape(&at)
                 .and_then(|sh| sh.sheet.cell("Relationships").and_then(|cell| cell.formula.text().map(str::to_owned)))

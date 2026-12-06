@@ -1,5 +1,5 @@
 //! What the reader's own objects cost, in bytes: the shapes, text, pictures, styles, masters and pages it builds, and the XML trees it holds
-//! while it builds them. The cells, rows, sections and kept markup of a sheet are priced by `diacraft_sheetxml::price`, whose module documentation says what a
+//! while it builds them. The cells, rows, sections and kept markup of a sheet are priced by `rdrawcraft_sheetxml::price`, whose module documentation says what a
 //! price is; this file prices the rest the same way, from the sizes of the model's types and the allocator's rounding, and `tests/it/memory_price.rs` holds
 //! each figure against a process that made the object. `tests/it/memory_counted.rs` holds each kind's charge to what its model keeps, **counted** by the test binary's
 //! allocator, with 24 bytes for each allocation: a process's growth does not see a vector's room that nothing has touched.
@@ -14,10 +14,10 @@
 use std::mem::size_of;
 use std::sync::Arc;
 
-use diacraft_doc::{Connect, ContentTypeRow, CustomProp, ExtData, ForeignData, Kept, Master, Media, Page, Part, Rel, Shape, Style, Text, TextPart};
-use diacraft_opc::xml::ParseSize;
-use diacraft_sheetxml::model::cost::{chunk, push_bytes};
-use diacraft_sheetxml::price::{PAIR_BYTES, POINTER_BYTES, SHEET_BYTES, arc_str, block, heap, raw_attr_bytes};
+use rdrawcraft_doc::{Connect, ContentTypeRow, CustomProp, ExtData, ForeignData, Kept, Master, Media, Page, Part, Rel, Shape, Style, Text, TextPart};
+use rdrawcraft_opc::xml::ParseSize;
+use rdrawcraft_sheetxml::model::cost::{chunk, push_bytes};
+use rdrawcraft_sheetxml::price::{PAIR_BYTES, POINTER_BYTES, SHEET_BYTES, arc_str, block, heap, raw_attr_bytes};
 
 /// What a list that grows holds beside itself while it grows: the allocator makes the new list, copies the old into it and frees the old, so for a moment both are
 /// there, and the price of a push is the growth and not the two. The old list is at most the 32 MiB the allocator serves from its arenas (a larger one is moved by
@@ -136,7 +136,7 @@ pub fn picture_bytes(size: usize, part: usize, content_type: usize) -> u64 {
 
 /// Whether `value` is the text of a number a typed field gives back as it is (`read_u32`: no sign, no leading zeros).
 fn canonical(value: &str) -> bool {
-    diacraft_sheetxml::passthrough::canonical_u32(value).is_some()
+    rdrawcraft_sheetxml::passthrough::canonical_u32(value).is_some()
 }
 
 /// What the attributes of an element cost the model, besides `base`, the objects the element makes: **an attribute a typed field holds costs what `typed` says of it**
@@ -208,7 +208,7 @@ pub const fn ext_data_bytes<T>() -> u64 {
 }
 
 /// What one more entry costs a slot's list of the VSDX elements the model has no field for (`VsdxRest`), which holds `have`: the growth of the list, and the
-/// key, which is an `Arc<str>` of its own. What the entry holds is `diacraft_sheetxml::price`'s, charged as it is kept.
+/// key, which is an `Arc<str>` of its own. What the entry holds is `rdrawcraft_sheetxml::price`'s, charged as it is kept.
 #[must_use]
 pub fn rest_entry_bytes(have: usize, key: usize) -> u64 {
     push_bytes(have, size_of::<(Arc<str>, Kept)>()).saturating_add(arc_str(key))

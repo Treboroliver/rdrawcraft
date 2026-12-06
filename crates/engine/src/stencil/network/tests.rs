@@ -3,7 +3,7 @@
 //! (`tests/it/stencils2_network.rs`, `stencils2_computers.rs`) run on every master beside these.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use diacraft_doc::{Document, Owner, Resolver, SectionKey, SheetRef};
+use rdrawcraft_doc::{Document, Owner, Resolver, SectionKey, SheetRef};
 use kurbo::Shape;
 use serde_json::{Value, json};
 
@@ -139,7 +139,7 @@ fn the_two_lines_are_a_fixed_zigzag_that_glues_and_a_right_angle_connector_with_
     let (doc, page, id) = dropped(link);
     let sheet = SheetRef::Shape(doc.find_shape(Owner::Page(page), id).unwrap());
     let route =
-        Resolver::new(&doc).resolve(&sheet, &diacraft_doc::CellAddr::direct("ShapeRouteStyle")).and_then(|f| f.value.cell?.value.as_ref()?.number());
+        Resolver::new(&doc).resolve(&sheet, &rdrawcraft_doc::CellAddr::direct("ShapeRouteStyle")).and_then(|f| f.value.cell?.value.as_ref()?.number());
     assert_eq!(route, Some(1.0));
     for line in [zigzag, link] {
         assert!(line.dress().is_none(), "{}: a line holds no device data", line.id);
@@ -162,7 +162,7 @@ fn every_two_dimensional_master_holds_objtype_1_and_the_two_lines_hold_none() {
         let (doc, page, id) = dropped(m);
         let sheet = SheetRef::Shape(doc.find_shape(Owner::Page(page), id).unwrap());
         let found =
-            Resolver::new(&doc).resolve(&sheet, &diacraft_doc::CellAddr::direct("ObjType")).and_then(|f| f.value.cell?.value.as_ref()?.number());
+            Resolver::new(&doc).resolve(&sheet, &rdrawcraft_doc::CellAddr::direct("ObjType")).and_then(|f| f.value.cell?.value.as_ref()?.number());
         assert_eq!(found, Some(1.0), "{}: a shape people join", m.id);
     }
 }
@@ -245,7 +245,7 @@ fn zigzag_rows(doc: &Document, page: u32, id: u32) -> Vec<(String, f64, f64)> {
 fn number(doc: &Document, page: u32, id: u32, cell: &str) -> f64 {
     let sheet = SheetRef::Shape(doc.find_shape(Owner::Page(page), id).unwrap());
     Resolver::new(doc)
-        .resolve(&sheet, &diacraft_doc::CellAddr::direct(cell))
+        .resolve(&sheet, &rdrawcraft_doc::CellAddr::direct(cell))
         .and_then(|f| f.value.cell?.value.as_ref()?.number())
         .unwrap_or_else(|| panic!("no number in {cell}"))
 }
@@ -355,7 +355,7 @@ fn the_label_shows_the_host_name_over_the_address_and_follows_the_fields() {
         .filter(|sec| sec.name.as_str() == "Field")
         .flat_map(|sec| sec.rows.iter())
         .filter_map(|r| match &r.cells.get("Value")?.formula {
-            diacraft_doc::FormulaSlot::Local(f) => Some(f.source.to_string()),
+            rdrawcraft_doc::FormulaSlot::Local(f) => Some(f.source.to_string()),
             _ => None,
         })
         .collect();
@@ -380,8 +380,8 @@ fn every_devices_label_starts_as_its_kind_below_the_figure_and_flowing_down_from
         assert_eq!(number(&doc, page, id, "VerticalAlign"), 0.0, "{}: the label is top aligned", m.id);
         // Its place is a formula of the shape's own width and height, so it follows the figure.
         let sheet = SheetRef::Shape(doc.find_shape(Owner::Page(page), id).unwrap());
-        let found = Resolver::new(&doc).resolve(&sheet, &diacraft_doc::CellAddr::direct("TxtPinX")).unwrap();
-        assert!(matches!(found.value.cell.map(|c| &c.formula), Some(diacraft_doc::FormulaSlot::Local(_))), "{}: TxtPinX is a formula", m.id);
+        let found = Resolver::new(&doc).resolve(&sheet, &rdrawcraft_doc::CellAddr::direct("TxtPinX")).unwrap();
+        assert!(matches!(found.value.cell.map(|c| &c.formula), Some(rdrawcraft_doc::FormulaSlot::Local(_))), "{}: TxtPinX is a formula", m.id);
     }
 }
 
@@ -591,15 +591,15 @@ fn the_outer_crossing_of_two_circles_is_the_one_farther_from_the_cloud() {
 const PPI: f64 = 200.0;
 
 /// The page drawn at 200 pixels to the inch, on its own (no paper).
-fn render(doc: &Document, page: u32) -> diacraft_render::Rendered {
-    let view = diacraft_render::View::fit_page(doc, page, PPI).unwrap();
-    let mut renderer = diacraft_render::Renderer::new();
+fn render(doc: &Document, page: u32) -> rdrawcraft_render::Rendered {
+    let view = rdrawcraft_render::View::fit_page(doc, page, PPI).unwrap();
+    let mut renderer = rdrawcraft_render::Renderer::new();
     renderer.set_paper(None);
     renderer.render(doc, page, &view)
 }
 
 /// Whether there is ink within two pixels of a place on the page (inches from the left and bottom edges).
-fn ink_near(r: &diacraft_render::Rendered, height: f64, (x, y): (f64, f64)) -> bool {
+fn ink_near(r: &rdrawcraft_render::Rendered, height: f64, (x, y): (f64, f64)) -> bool {
     let (col, row) = ((x * PPI) as i64, ((height - y) * PPI) as i64);
     (-2..=2).any(|dy| {
         (-2..=2).any(|dx| {

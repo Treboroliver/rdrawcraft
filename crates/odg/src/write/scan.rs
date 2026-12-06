@@ -9,7 +9,7 @@
 //! children of `office:drawing` in `office:body`, and the pages of `styles.xml` the `style:master-page` children of `office:master-styles`,
 //! as `read::pages` finds them.
 //!
-//! **What a scan costs**: one pass of the part by the container's tag scan ([`diacraft_container::xml_scan`]), one look at the attributes of
+//! **What a scan costs**: one pass of the part by the container's tag scan ([`rdrawcraft_container::xml_scan`]), one look at the attributes of
 //! each start tag, and one entry of 40 to 60 bytes for each shape element: the work is linear in the part and counted
 //! ([`WriteWork::scan_bytes`], [`WriteWork::elements_walked`], [`WriteWork::attribute_bytes`]), and a part past a cap is refused before it is
 //! scanned or as the scan passes it. Namespace declarations are not kept as a chain a lookup walks (a shape that declares a prefix of its own
@@ -19,8 +19,8 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
-use diacraft_container::Work;
-use diacraft_container::xml_scan::{AttrSpan, Tag, TagKind, is_blank, scan_tags, tag_attributes};
+use rdrawcraft_container::Work;
+use rdrawcraft_container::xml_scan::{AttrSpan, Tag, TagKind, is_blank, scan_tags, tag_attributes};
 
 use super::{WriteError, WriteWork};
 use crate::limits::Limits;
@@ -38,10 +38,10 @@ pub(crate) const STYLE_URI: &str = "urn:oasis:names:tc:opendocument:xmlns:style:
 pub(crate) const TEXT_URI: &str = "urn:oasis:names:tc:opendocument:xmlns:text:1.0";
 /// The URI of ODF's `office` namespace (a shape's `office:event-listeners`).
 pub(crate) const OFFICE_URI: &str = "urn:oasis:names:tc:opendocument:xmlns:office:1.0";
-/// The URI of DiaCraft's extension: the scan keeps the least prefix bound to it, as it does for ODF's own, so that an attribute of
+/// The URI of RDrawCraft's extension: the scan keeps the least prefix bound to it, as it does for ODF's own, so that an attribute of
 /// the extension is written under the prefix the place already binds.
-pub(crate) const DIACRAFT_URI: &str = diacraft_doc::DIACRAFT_URN;
-/// How many namespaces the scan keeps the least prefix of: ODF's `draw`, `svg`, `fo`, `style` and `text`, and DiaCraft's.
+pub(crate) const RDRAWCRAFT_URI: &str = rdrawcraft_doc::RDRAWCRAFT_URN;
+/// How many namespaces the scan keeps the least prefix of: ODF's `draw`, `svg`, `fo`, `style` and `text`, and RDrawCraft's.
 pub(crate) const ODF_NAMESPACES: usize = 6;
 
 /// The most namespace declarations a scan keeps: a real part declares a few dozen. Past it the part is refused, so that no chain a prefix is
@@ -230,7 +230,7 @@ impl Scopes {
         if let Some(chosen) = self.fresh.get(base) {
             return chosen.clone();
         }
-        // The extension's own prefix is written as it is when the part declares no prefix of that name (a file DiaCraft wrote declares it at its root,
+        // The extension's own prefix is written as it is when the part declares no prefix of that name (a file RDrawCraft wrote declares it at its root,
         // and an attribute then takes the prefix the place binds, [`Scopes::prefix_for`]).
         if base == crate::ext::names::PREFIX && !self.declared.contains(base) {
             self.fresh.insert(base.to_owned(), base.to_owned());
@@ -455,7 +455,7 @@ const MOST_FACES: usize = 100_000;
 const MOST_MARKERS: usize = 100_000;
 
 /// The most `draw:layer` elements of the document's layer set the scan notes: as many as a page's `Layer` section holds rows (the reader refuses a set of more).
-const MOST_LAYERS: usize = diacraft_doc::MAX_ROWS_PER_SECTION;
+const MOST_LAYERS: usize = rdrawcraft_doc::MAX_ROWS_PER_SECTION;
 
 /// A `draw:layer` of the document's layer set that the reader makes a `Layer` row of (the first `draw:layer-set` of `office:master-styles` of `styles.xml`): its
 /// start tag, the scope it sees and its `draw:name` as the reader reads it. What a save that changes a layer's `Visible`, `Print` or `Lock` writes on.
@@ -466,7 +466,7 @@ pub(crate) struct LayerTag {
     pub name: String,
 }
 /// The most common styles a part's scan keeps: the most style sheets a drawing holds (the reader refuses a file of more).
-const MOST_COMMON_STYLES: usize = diacraft_doc::MAX_STYLES;
+const MOST_COMMON_STYLES: usize = rdrawcraft_doc::MAX_STYLES;
 
 /// A `style:page-layout` of `office:automatic-styles`.
 #[derive(Clone, Debug)]
@@ -612,7 +612,7 @@ pub(crate) struct Scan {
     pub markers: Vec<MarkerDef>,
     /// The common `style:style` elements of `office:styles`, in document order (`styles.xml`).
     pub common_styles: Vec<CommonStyleDef>,
-    /// The markers of DiaCraft's own name that a `draw:marker-start` or `draw:marker-end` of the part names, when the scan was asked for the styles (what a
+    /// The markers of RDrawCraft's own name that a `draw:marker-start` or `draw:marker-end` of the part names, when the scan was asked for the styles (what a
     /// save looks at to tell a marker that no style names from one that a style does). At most 45 times 100.
     pub marker_refs: BTreeSet<super::markers::Def>,
     /// The font faces the part declares, when the scan was asked for the styles.
@@ -714,7 +714,7 @@ fn odf_kind(uri: &str) -> Option<usize> {
         FO_URI => Some(2),
         STYLE_URI => Some(3),
         TEXT_URI => Some(4),
-        DIACRAFT_URI => Some(5),
+        RDRAWCRAFT_URI => Some(5),
         _ => None,
     }
 }
@@ -797,8 +797,8 @@ pub(crate) fn scan_part_asking(bytes: &[u8], part: PartKind, ask: &Ask, limits: 
     scanner.work.package.scan_events = scanner.work.package.scan_events.saturating_add(container.xml_events);
     match result {
         Ok(()) => Ok(scanner.scan),
-        Err(diacraft_container::xml_scan::ScanError::Visit(e)) => Err(e),
-        Err(diacraft_container::xml_scan::ScanError::Xml(e)) => {
+        Err(rdrawcraft_container::xml_scan::ScanError::Visit(e)) => Err(e),
+        Err(rdrawcraft_container::xml_scan::ScanError::Xml(e)) => {
             Err(WriteError::Original(crate::OdgError::Xml { part: part_name(part).to_owned(), error: e }))
         }
     }
@@ -1039,7 +1039,7 @@ impl Scanner<'_> {
             (PartKind::Content, Role::Page, Ns::Office | Ns::Officeooo, "annotation") => Role::Annotation,
             (_, Role::PageLayerSet, Ns::Draw, "layer") => Role::PageLayer,
             (PartKind::Styles, Role::Root, Ns::Office, "styles") => Role::Common,
-            // A line end's marker, and the gradients and hatches of `office:styles`: each is held by its name, to be told from the ones DiaCraft writes and to be taken out.
+            // A line end's marker, and the gradients and hatches of `office:styles`: each is held by its name, to be told from the ones RDrawCraft writes and to be taken out.
             (PartKind::Styles, Role::Common, Ns::Draw, "marker" | "gradient" | "hatch" | "stroke-dash") => Role::Marker,
             (PartKind::Styles, Role::Common, Ns::Style, "style") => Role::CommonStyle,
             (_, Role::Root, Ns::Office, "font-face-decls") if self.ask.styles => Role::FontFaces,
@@ -1254,10 +1254,10 @@ impl Scanner<'_> {
         keep(&mut self.scan.common_styles, CommonStyleDef { name, family, lead, end }, "memory for the common styles of a part")
     }
 
-    /// Notes the markers of DiaCraft's own name that the tag being scanned names, by `draw:marker-start` or `draw:marker-end`. The values are
+    /// Notes the markers of RDrawCraft's own name that the tag being scanned names, by `draw:marker-start` or `draw:marker-end`. The values are
     /// matched as the reader reads a name, references resolved; at most 45 times 100 are kept.
     fn note_marker_refs(&mut self) {
-        // The line ends, the gradient and the hatch a fill names, and the dash a line names: each of DiaCraft's own name is a definition a style may be the last to name.
+        // The line ends, the gradient and the hatch a fill names, and the dash a line names: each of RDrawCraft's own name is a definition a style may be the last to name.
         for local in ["marker-start", "marker-end", "fill-gradient-name", "fill-hatch-name", "stroke-dash"] {
             let Some((_, value)) = self.attr(Ns::Draw, local) else { continue };
             if let Some(key) = super::markers::Def::of_name(&value) {

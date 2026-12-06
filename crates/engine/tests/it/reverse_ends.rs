@@ -5,10 +5,10 @@
 //! curve); the format cells (the arrows) stay where they are, so the arrow ends up at the other end; a label stays where it is; many shapes are one undo step; and a shape
 //! that is no connector, a protected end, a locked layer and hostile pages are handled in words and in counted work.
 
-use diacraft_doc::{Document, Owner, Resolver, SectionKey, SheetRef};
-use diacraft_engine::Session;
-use diacraft_engine::draw::{Pose, connection_points, connector_path};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape};
+use rdrawcraft_doc::{Document, Owner, Resolver, SectionKey, SheetRef};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::{Pose, connection_points, connector_path};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape};
 use serde_json::json;
 
 use crate::connect_style::{cell, distance_to, drawn, z_pair};
@@ -74,14 +74,14 @@ fn glue_of(d: &Document, c: u32) -> Glue {
 /// The text of the formula the cell holds on the shape itself.
 fn formula(d: &Document, c: u32, name: &str) -> Option<String> {
     let at = d.find_shape(Owner::Page(1), c).unwrap();
-    let cell = d.shape(&at).unwrap().sheet.cells.get(&diacraft_doc::CellName::new(name))?;
+    let cell = d.shape(&at).unwrap().sheet.cells.get(&rdrawcraft_doc::CellName::new(name))?;
     cell.formula.text().map(str::to_owned)
 }
 
 /// The cached error a cell of the shape holds, if it has one.
 fn error_of(d: &Document, c: u32, name: &str) -> Option<String> {
     let at = d.find_shape(Owner::Page(1), c).unwrap();
-    d.shape(&at).unwrap().sheet.cells.get(&diacraft_doc::CellName::new(name))?.error.as_deref().map(str::to_owned)
+    d.shape(&at).unwrap().sheet.cells.get(&rdrawcraft_doc::CellName::new(name))?.error.as_deref().map(str::to_owned)
 }
 
 /// The pose of connector `c` as its cells hold it now.
@@ -375,7 +375,7 @@ fn the_parameters_are_checked_and_a_refusal_changes_nothing() {
     assert!(e.to_string().contains("has no shape 9999"), "{e}");
     // No document: the command is not enabled.
     let none = Session::new();
-    let info = diacraft_engine::find_command(ID).unwrap().info(&none);
+    let info = rdrawcraft_engine::find_command(ID).unwrap().info(&none);
     assert!(!info.enabled && info.disabled_reason.is_some(), "{info:?}");
     assert_eq!(info.shortcut.as_deref(), Some("Cmd+Alt+R"));
 }
@@ -461,7 +461,7 @@ fn connector_of(d: &Document) -> (u32, u32) {
 
 fn cell_on(d: &Document, page: u32, id: u32, name: &str) -> Option<f64> {
     let sheet = SheetRef::Shape(d.find_shape(Owner::Page(page), id)?);
-    Resolver::new(d).resolve(&sheet, &diacraft_doc::CellAddr::direct(name)).and_then(|f| f.value.cell?.value.as_ref()?.number())
+    Resolver::new(d).resolve(&sheet, &rdrawcraft_doc::CellAddr::direct(name)).and_then(|f| f.value.cell?.value.as_ref()?.number())
 }
 
 fn reopened(path: &str) -> Session {
@@ -472,7 +472,7 @@ fn reopened(path: &str) -> Session {
 
 #[test]
 fn the_glue_and_the_arrow_survive_a_save_and_a_reopen_in_each_format() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let (mut first, a, b, c) = z_pair();
         let begin = ends(doc(&first), c).0;
         let route_before = route(doc(&first), c);
@@ -509,7 +509,7 @@ fn the_glue_and_the_arrow_survive_a_save_and_a_reopen_in_each_format() {
 
 #[test]
 fn a_drawing_read_from_a_file_is_reversed_and_saved_in_place_in_its_own_format() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let (mut first, _, _, _) = z_pair();
         let dir = Dir::new();
         let path = dir.path(&format!("source.{ext}"));
@@ -542,7 +542,7 @@ fn near_loose(a: P, b: P) -> bool {
 // ------------------------------------------------------------------ hostile pages
 
 /// The cells of a connector as a file holds them: its ends at (`x`, `y`) and (`x` + `w`, `y`), the creation formulas of the frame, and a Z for a route; a master-less shape of ours
-/// (it holds the marker of the routes DiaCraft rewrites).
+/// (it holds the marker of the routes RDrawCraft rewrites).
 fn zigzag_connector(id: u32, x: f64, y: f64, w: f64, extra: &str, guard_begin: bool) -> String {
     let begin_x = if guard_begin { format!(r#"<Cell N="BeginX" V="{x}" F="GUARD({x})"/>"#) } else { format!(r#"<Cell N="BeginX" V="{x}"/>"#) };
     shape(
@@ -553,7 +553,7 @@ fn zigzag_connector(id: u32, x: f64, y: f64, w: f64, extra: &str, guard_begin: b
 <Cell N="Width" V="{d}" F="SQRT((EndX-BeginX)^2+(EndY-BeginY)^2)"/><Cell N="Height" V="0"/>
 <Cell N="LocPinX" V="{h}" F="Width*0.5"/><Cell N="LocPinY" V="0" F="Height*0.5"/><Cell N="Angle" V="{angle}" F="ATAN2(EndY-BeginY,EndX-BeginX)"/>
 <Cell N="EndArrow" V="4"/>{extra}
-<Section N="User"><Row N="DiaCraftRoute"><Cell N="Value" V="1"/></Row></Section>
+<Section N="User"><Row N="RDrawCraftRoute"><Cell N="Value" V="1"/></Row></Section>
 <Section N="Geometry" IX="0"><Cell N="NoFill" V="1"/>
 <Row T="MoveTo" IX="1"><Cell N="X" V="0"/><Cell N="Y" V="0"/></Row>
 <Row T="LineTo" IX="2"><Cell N="X" V="{q}"/><Cell N="Y" V="0"/></Row>
@@ -595,18 +595,18 @@ fn ten_thousand_connectors_reversed_in_one_call_are_one_edit_with_counted_work()
     // What the recalculation of the whole page takes, the figure the call is set against (it holds on any machine at any load).
     let whole = {
         let mut copy = d.clone();
-        let report = diacraft_calc::commit_in(
+        let report = rdrawcraft_calc::commit_in(
             &mut copy,
-            &diacraft_calc::Budget::default(),
-            diacraft_calc::EvalOptions::default(),
-            diacraft_calc::Scope::Page(1),
+            &rdrawcraft_calc::Budget::default(),
+            rdrawcraft_calc::EvalOptions::default(),
+            rdrawcraft_calc::Scope::Page(1),
         );
         assert!(!report.budget_exhausted, "{report:?}");
         report.stats.steps
     };
-    diacraft_calc::work::reset();
-    let done = diacraft_engine::draw::reverse_ends(&mut d, 1, &ids).unwrap();
-    let (commits, steps) = (diacraft_calc::work::commits(), diacraft_calc::work::steps());
+    rdrawcraft_calc::work::reset();
+    let done = rdrawcraft_engine::draw::reverse_ends(&mut d, 1, &ids).unwrap();
+    let (commits, steps) = (rdrawcraft_calc::work::commits(), rdrawcraft_calc::work::steps());
     eprintln!("10,000 connectors reversed: {commits} commit of {steps} steps; the whole page takes {whole}");
     assert_eq!(done.reversed.len(), 10_000);
     assert!(done.locked.is_empty() && done.skipped.is_empty() && done.geometry_kept.is_empty(), "{done:?}");

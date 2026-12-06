@@ -1,5 +1,5 @@
 //! The `.odg` findings of the gate on `76278d7e`, from its vectors. Each test is the plain visit a person can make (`file.open`, then `file.save_as` to
-//! `.diacraft`, then from it to the file's own format, one leg a session), on a file built here from the structure the vector's note gives, by the OASIS ODF standard.
+//! `.rdrawcraft`, then from it to the file's own format, one leg a session), on a file built here from the structure the vector's note gives, by the OASIS ODF standard.
 
 use crate::native_common::Dir;
 use crate::odg_build::Drawing;
@@ -21,12 +21,12 @@ fn on_standard(shapes: &str) -> Vec<u8> {
     d.page(shapes).bytes()
 }
 
-/// The plain visit of `source`, an `.odg`: what each leg named, and the directory that holds `a.odg`, `b.diacraft` and `c.odg`. A leg that is refused fails the test, with the refusal's words.
+/// The plain visit of `source`, an `.odg`: what each leg named, and the directory that holds `a.odg`, `b.rdrawcraft` and `c.odg`. A leg that is refused fails the test, with the refusal's words.
 fn visit(source: &[u8]) -> (Vec<String>, Vec<String>, Dir) {
     let dir = Dir::new();
     dir.write("a.odg", source);
-    let first = leg(&dir, "a.odg", "b.diacraft");
-    let second = leg(&dir, "b.diacraft", "c.odg");
+    let first = leg(&dir, "a.odg", "b.rdrawcraft");
+    let second = leg(&dir, "b.rdrawcraft", "c.odg");
     (named(&first), named(&second), dir)
 }
 

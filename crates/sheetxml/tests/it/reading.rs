@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{FormulaSlot, RawNode, RowKey, SectionKey};
-use diacraft_sheetxml::LimitKind;
+use rdrawcraft_doc::{FormulaSlot, RawNode, RowKey, SectionKey};
+use rdrawcraft_sheetxml::LimitKind;
 
 use super::{BIG, Ext, Main, parse, read, read_in, read_with};
 
@@ -216,7 +216,7 @@ fn a_formula_costs_nodes_from_its_own_budget_and_one_the_budget_cannot_afford_is
     let spent = r.reader.stats().formula_nodes;
     assert!(spent > 0 && r.reader.stats().formula_cells == 2);
     // With a budget a little short of that, the cells are still there with their text, and the budget was not passed.
-    let caps = diacraft_sheetxml::Caps { formula_nodes: spent - 1, ..BIG };
+    let caps = rdrawcraft_sheetxml::Caps { formula_nodes: spent - 1, ..BIG };
     let r = read_with::<Main>(xml, caps).unwrap();
     assert!(r.reader.stats().formula_nodes < spent);
     assert_eq!(r.sheet.cell("A").unwrap().formula.text(), Some("1+2+3+4+5+6+7+8+9"));
@@ -228,21 +228,21 @@ fn a_formula_costs_nodes_from_its_own_budget_and_one_the_budget_cannot_afford_is
 fn the_section_a_refusal_was_in_is_named_by_a_fixed_word_and_cleared_when_the_section_ends() {
     // A refusal inside a predefined section names it; inside a section a file named itself, `<other section>`: the name is content.
     let two_cells = |section: &str| format!(r#"<PageSheet><Section N="{section}"><Row N="a"><Cell N="X"/><Cell N="Y"/></Row></Section></PageSheet>"#);
-    let caps = diacraft_sheetxml::Caps { cells: 1, ..BIG };
+    let caps = rdrawcraft_sheetxml::Caps { cells: 1, ..BIG };
     let el = parse(&two_cells("User"));
-    let mut reader = diacraft_sheetxml::SheetReader::new(caps);
-    let mut warnings = diacraft_sheetxml::Warnings::new(5);
-    let sc = diacraft_sheetxml::Scope::<Main>::empty().enter(&el);
-    let mut cx = diacraft_sheetxml::Cx::new(&mut warnings, "/p.xml");
+    let mut reader = rdrawcraft_sheetxml::SheetReader::new(caps);
+    let mut warnings = rdrawcraft_sheetxml::Warnings::new(5);
+    let sc = rdrawcraft_sheetxml::Scope::<Main>::empty().enter(&el);
+    let mut cx = rdrawcraft_sheetxml::Cx::new(&mut warnings, "/p.xml");
     let e = reader.read_sheet_only(&mut cx, &el, &sc).unwrap_err();
     assert_eq!(e.kind, LimitKind::Cells);
     assert_eq!(e.max, 1);
     assert_eq!(reader.current_section(), "User");
 
     let el = parse(&two_cells("Made up by a person"));
-    let mut reader = diacraft_sheetxml::SheetReader::new(caps);
-    let sc = diacraft_sheetxml::Scope::<Main>::empty().enter(&el);
-    let mut cx = diacraft_sheetxml::Cx::new(&mut warnings, "/p.xml");
+    let mut reader = rdrawcraft_sheetxml::SheetReader::new(caps);
+    let sc = rdrawcraft_sheetxml::Scope::<Main>::empty().enter(&el);
+    let mut cx = rdrawcraft_sheetxml::Cx::new(&mut warnings, "/p.xml");
     assert!(reader.read_sheet_only(&mut cx, &el, &sc).is_err());
     assert_eq!(reader.current_section(), "<other section>");
 
@@ -266,19 +266,19 @@ fn a_child_of_an_element_that_holds_a_sheet_is_a_cell_a_section_a_trigger_or_not
     // What a shape does with each of its children: the sheet's own are taken (a cell, a section), a trigger is kept in the sheet's passthrough, and
     // the rest is for the caller, which reads its own elements; a cell or a section that cannot be one is kept whole.
     let root = parse(r#"<Shape><Cell N="A"/><Section N="User"/><Trigger N="t"/><Text/><Cell/><Section/></Shape>"#);
-    let sc = diacraft_sheetxml::Scope::<Main>::empty().enter(&root);
-    let mut reader = diacraft_sheetxml::SheetReader::new(BIG);
-    let mut warnings = diacraft_sheetxml::Warnings::new(5);
-    let mut sheet = diacraft_doc::Sheet::default();
-    let mut tally = diacraft_sheetxml::SheetTally::default();
+    let sc = rdrawcraft_sheetxml::Scope::<Main>::empty().enter(&root);
+    let mut reader = rdrawcraft_sheetxml::SheetReader::new(BIG);
+    let mut warnings = rdrawcraft_sheetxml::Warnings::new(5);
+    let mut sheet = rdrawcraft_doc::Sheet::default();
+    let mut tally = rdrawcraft_sheetxml::SheetTally::default();
     let mut took = Vec::new();
     for (typed, child) in root.elements().enumerate() {
         let csc = sc.enter(child);
-        let mut cx = diacraft_sheetxml::Cx::new(&mut warnings, "/p.xml");
+        let mut cx = rdrawcraft_sheetxml::Cx::new(&mut warnings, "/p.xml");
         took.push(match reader.sheet_child(&mut cx, &mut sheet, &mut tally, child, &csc, typed).unwrap() {
-            diacraft_sheetxml::Took::Typed => "typed",
-            diacraft_sheetxml::Took::Kept => "kept",
-            diacraft_sheetxml::Took::No => "no",
+            rdrawcraft_sheetxml::Took::Typed => "typed",
+            rdrawcraft_sheetxml::Took::Kept => "kept",
+            rdrawcraft_sheetxml::Took::No => "no",
         });
     }
     assert_eq!(took, ["typed", "typed", "kept", "no", "kept", "kept"]);
@@ -331,7 +331,7 @@ fn the_reader_never_makes_an_empty_extra() {
     assert_eq!(r.sheet.cells.len(), 7);
     for (name, cell) in &r.sheet.cells {
         if let Some(extra) = &cell.extra {
-            assert_ne!(**extra, diacraft_doc::CellExtra::default(), "{}: an empty extra", name.as_str());
+            assert_ne!(**extra, rdrawcraft_doc::CellExtra::default(), "{}: an empty extra", name.as_str());
         }
     }
     assert!(r.sheet.cell("A").unwrap().extra.is_none() && r.sheet.cell("B").unwrap().extra.is_none());

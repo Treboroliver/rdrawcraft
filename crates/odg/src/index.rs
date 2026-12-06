@@ -2,11 +2,11 @@
 //! shapes back to the elements of their page through it, and splices an edit into the element and nothing else.
 //!
 //! **Numbering.** The reader numbers each page's drawing shapes 1, 2, 3, ... in document order, a group before its members and members in
-//! order (pre-order), and a shape takes that ordinal as its `ID`, unless its own automatic style carries a DiaCraft id (`diacraft:id`) that no
+//! order (pre-order), and a shape takes that ordinal as its `ID`, unless its own automatic style carries a RDrawCraft id (`diacraft:id`) that no
 //! earlier shape on the page carries, in which case it takes that id and the numbering skips it. Every drawing
 //! shape element is numbered, those this reader keeps without modelling them (a hyperlink wrapper and what it holds) included, so the numbers
 //! of the others do not move when a later reader models more. A new shape takes an `ID` above the
-//! page's high-water mark ([`ShapeIndex::next_id`]), which counts every number and every DiaCraft id the page holds.
+//! page's high-water mark ([`ShapeIndex::next_id`]), which counts every number and every RDrawCraft id the page holds.
 //!
 //! **What the index holds**: for each page of the document, in the order of `Document::pages`, where it came from ([`PageSource`]), the
 //! ordinal of each modelled shape's element by `ID`, the ordinals of the elements kept unmodelled, and the high-water mark. An element kept
@@ -15,7 +15,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Page};
+use rdrawcraft_doc::{Document, Page};
 
 /// The element a page of the document came from.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -44,10 +44,10 @@ pub struct PageShapes {
     elements: u32,
     /// The largest `ID` the page holds or reserved.
     high_water: u32,
-    /// The `ID`s of the shapes the reader found to be copies: their own style carries a DiaCraft id an earlier shape of the page carries too, so they
+    /// The `ID`s of the shapes the reader found to be copies: their own style carries a RDrawCraft id an earlier shape of the page carries too, so they
     /// are read from their native markup alone, in document order. A save says so in a note.
     copies: Vec<u32>,
-    /// The `ID`s of the shapes that carry tier 2: their own style holds attributes of DiaCraft's extension that the reader put over the markup. A save
+    /// The `ID`s of the shapes that carry tier 2: their own style holds attributes of RDrawCraft's extension that the reader put over the markup. A save
     /// looks in the style of a shape it edits only for these, so that the edit of a shape with none costs what it did.
     tier2: std::collections::HashSet<u32>,
     /// The keys of the tier-2 items of each shape that tier 3 found stale (the native outputs they rested on changed) and the reader dropped, by the shape's `ID`
@@ -206,7 +206,7 @@ impl PageShapes {
         }
     }
 
-    /// Notes that the shape `id` is a copy: read without the DiaCraft data its style carries, because an earlier shape holds the same id.
+    /// Notes that the shape `id` is a copy: read without the RDrawCraft data its style carries, because an earlier shape holds the same id.
     pub(crate) fn note_copy(&mut self, id: u32) {
         self.copies.push(id);
     }
@@ -468,7 +468,7 @@ impl ShapeIndex {
     }
 
     /// **Holds the pages of `doc` as the pages the save was given**, in place of the ones the entries were made with: the model writer splices a copy of its caller's
-    /// drawing with what DiaCraft's document file carries taken out of its pages (a VSDX page's relationship, part name, attributes and elements), and its caller saves **its own** drawing next, which
+    /// drawing with what RDrawCraft's document file carries taken out of its pages (a VSDX page's relationship, part name, attributes and elements), and its caller saves **its own** drawing next, which
     /// a read of the file gives back whole. Held as the copy, every page of a VSDX drawing saved as an `.odg` was "not that page" to the next save, which wrote it again as a new page, with no edit made.
     /// Each entry that holds a page takes the page of `doc` at its place when that page has the entry's `ID`; any other entry is left as it is. One look at each entry, and no copy.
     pub(crate) fn hold_pages_of(&mut self, doc: &Document) {

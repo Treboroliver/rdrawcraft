@@ -1,13 +1,13 @@
 //! Regression vectors from the fuzzer: inputs that once decoded to a document that did not come back as the property asked.
 use std::sync::Arc;
 
-use diacraft_container::Limits;
-use diacraft_container::xml::{El, parse_with};
-use diacraft_doc::{
+use rdrawcraft_container::Limits;
+use rdrawcraft_container::xml::{El, parse_with};
+use rdrawcraft_doc::{
     Document, Held, HeldGroup, HeldStyleValue, Kept, MAX_LIST_LEVELS, OdfListLevel, OdfParagraph, OdfRun, OdfShape, OdfStyle, OdfText, Page,
     Passthrough, Placed, RawAttrs, RawElement, RawNode, Shape, ShapeList, Style, TextGroup,
 };
-use diacraft_sheetxml::model::{BlobId, BlobSource, Budget, decode, part_lists};
+use rdrawcraft_sheetxml::model::{BlobId, BlobSource, Budget, decode, part_lists};
 
 use super::model_util::*;
 
@@ -23,7 +23,7 @@ impl BlobSource for Blobs {
 fn page_part(id: u32) -> El {
     El {
         name: "d:page".to_owned(),
-        attrs: vec![("xmlns:d".to_owned(), diacraft_sheetxml::model::URN.to_owned()), ("id".to_owned(), id.to_string())],
+        attrs: vec![("xmlns:d".to_owned(), rdrawcraft_sheetxml::model::URN.to_owned()), ("id".to_owned(), id.to_string())],
         children: Vec::new(),
     }
 }
@@ -67,7 +67,7 @@ fn a_place_after_a_known_child_that_is_not_written_again_is_closed_up_and_stays(
 
 /// A document part holding `records` after the declaration, decoded and written and read back.
 fn document_of(records: &str) -> (Document, Document) {
-    decoded_and_back(&format!("<diacraft:document xmlns:diacraft=\"{}\" version=\"4\">{records}</diacraft:document>", diacraft_sheetxml::model::URN))
+    decoded_and_back(&format!("<diacraft:document xmlns:diacraft=\"{}\" version=\"4\">{records}</diacraft:document>", rdrawcraft_sheetxml::model::URN))
 }
 
 /// The names of the entries the document keeps for its records' unknown content.
@@ -109,7 +109,7 @@ fn the_unknown_content_of_a_second_record_of_a_key_is_counted_and_not_kept() {
 #[test]
 fn a_part_that_is_lost_leaves_no_unknown_content_behind() {
     // The bytes of the part are not in the package, so its record and its relationships' unknown content go, and a later part of the same name keeps its own.
-    let stamp = diacraft_sheetxml::model::stamp_of_bytes(&[0u8; 3]).text();
+    let stamp = rdrawcraft_sheetxml::model::stamp_of_bytes(&[0u8; 3]).text();
     let (doc, back) = document_of(&format!(
         "<diacraft:blob path=\"blobs/0.bin\" media-type=\"application/octet-stream\" size=\"3\" stamp=\"{stamp}\"/>\
          <diacraft:part format=\"vsdx\" name=\"/a\" media-type=\"x\" role=\"other\" blob=\"9\" lost=\"1\"><diacraft:rel source=\"/a\" id=\"r\" kind=\"k\" target=\"t\" relx=\"1\"/></diacraft:part>\
@@ -137,12 +137,12 @@ fn a_second_child_of_what_an_element_holds_one_of_is_not_read_and_the_first_stay
     let xml = format!(
         "<diacraft:page xmlns:diacraft=\"{}\" id=\"1\"><diacraft:shape id=\"1\"><diacraft:ext><diacraft:odf>{held}</diacraft:odf></diacraft:ext><diacraft:ext/>\
          <diacraft:sheet/><diacraft:sheet><diacraft:Cell N=\"A\" V=\"1\"/></diacraft:sheet></diacraft:shape></diacraft:page>",
-        diacraft_sheetxml::model::URN
+        rdrawcraft_sheetxml::model::URN
     );
     let el = parse_with(xml.as_bytes(), &native_limits()).unwrap();
     let mut notes = Vec::new();
-    let page = diacraft_sheetxml::model::decode_page(&el, &Blobs, &mut Budget::for_open(&Limits::default()), &mut notes).unwrap();
-    assert_eq!(notes, [diacraft_sheetxml::model::DecodeNote::Unknown { count: 2 }]);
+    let page = rdrawcraft_sheetxml::model::decode_page(&el, &Blobs, &mut Budget::for_open(&Limits::default()), &mut notes).unwrap();
+    assert_eq!(notes, [rdrawcraft_sheetxml::model::DecodeNote::Unknown { count: 2 }]);
     assert!(page.shapes.get(0).unwrap().sheet.cells.is_empty(), "the second sheet is not read");
     let mut doc = Document::empty();
     doc.pages.push(Arc::new(page));
@@ -211,7 +211,7 @@ fn the_held_values_of_a_style_and_what_a_newer_build_wrote_on_them_come_back() {
     let mut style = Style::default();
     let data = style.ext.make_mut();
     data.odf = OdfStyle {
-        held: vec![held(HeldGroup::Fill, Some(diacraft_doc::stamp::Stamp(7))), held(HeldGroup::Line, None), held(HeldGroup::Fill, None)],
+        held: vec![held(HeldGroup::Fill, Some(rdrawcraft_doc::stamp::Stamp(7))), held(HeldGroup::Line, None), held(HeldGroup::Fill, None)],
         text_held: vec![text_held(TextGroup::HorzAlign), text_held(TextGroup::SpLine), text_held(TextGroup::HorzAlign)],
         ..OdfStyle::default()
     };
@@ -245,7 +245,7 @@ fn the_element_of_a_paragraph_a_run_and_the_levels_round_it_come_back() {
         ],
         ..OdfParagraph::default()
     };
-    let mut text = diacraft_doc::Text::default();
+    let mut text = rdrawcraft_doc::Text::default();
     text.ext.make_mut().odf = OdfText { paragraphs: vec![paragraph, OdfParagraph::default()], ..OdfText::default() };
     shape.text = Some(Arc::new(text));
     let mut page = Page::new(1, "P");
@@ -262,13 +262,13 @@ fn a_paragraph_in_more_levels_of_lists_than_the_cap_is_refused() {
     let page_with = |levels: usize| {
         format!(
             "<diacraft:page xmlns:diacraft=\"{}\" id=\"1\"><diacraft:shape id=\"1\"><diacraft:text><diacraft:ext><diacraft:odf><diacraft:paragraph>{}</diacraft:paragraph></diacraft:odf></diacraft:ext></diacraft:text></diacraft:shape></diacraft:page>",
-            diacraft_sheetxml::model::URN,
+            rdrawcraft_sheetxml::model::URN,
             "<diacraft:level/>".repeat(levels)
         )
     };
     let read = |levels: usize| {
         let el = parse_with(page_with(levels).as_bytes(), &native_limits()).unwrap();
-        diacraft_sheetxml::model::decode_page(&el, &Blobs, &mut Budget::for_open(&Limits::default()), &mut Vec::new())
+        rdrawcraft_sheetxml::model::decode_page(&el, &Blobs, &mut Budget::for_open(&Limits::default()), &mut Vec::new())
     };
     let page = read(MAX_LIST_LEVELS).expect("at the cap");
     let text = page.shapes.get(0).unwrap().text.clone().unwrap();
@@ -287,12 +287,12 @@ const PI_EMPTY_TARGET: &str = r####"<?xml version="1.0" encoding="UTF-8" standal
 #[test]
 fn the_master_part_with_an_instruction_that_has_no_target_decodes_writes_and_comes_back() {
     let el =
-        parse_with(PI_EMPTY_TARGET.as_bytes(), &diacraft_container::xml::XmlLimits { max_depth: 512, max_nodes: 300_000, max_attr_bytes: 1 << 20 })
+        parse_with(PI_EMPTY_TARGET.as_bytes(), &rdrawcraft_container::xml::XmlLimits { max_depth: 512, max_nodes: 300_000, max_attr_bytes: 1 << 20 })
             .unwrap();
     let mut notes = Vec::new();
-    let master = diacraft_sheetxml::model::decode_master(&el, &Blobs, &mut Budget::new(4_000_000, 256 << 20, 64 << 20), &mut notes).unwrap();
+    let master = rdrawcraft_sheetxml::model::decode_master(&el, &Blobs, &mut Budget::new(4_000_000, 256 << 20, 64 << 20), &mut notes).unwrap();
     assert!(
-        notes.iter().any(|n| matches!(n, diacraft_sheetxml::model::DecodeNote::Unknown { count } if *count >= 1)),
+        notes.iter().any(|n| matches!(n, rdrawcraft_sheetxml::model::DecodeNote::Unknown { count } if *count >= 1)),
         "the instruction is counted: {notes:?}"
     );
     let mut doc = Document::empty();

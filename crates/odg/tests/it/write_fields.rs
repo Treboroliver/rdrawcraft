@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::TextPart;
-use diacraft_odg::SaveNote;
+use rdrawcraft_doc::TextPart;
+use rdrawcraft_odg::SaveNote;
 
 use crate::drawing::Drawing;
 use crate::write_core::{open, open_bytes, part, real, shape_mut};
@@ -31,7 +31,7 @@ fn retype(o: &mut crate::write_core::Open, from: &str, to: &str) {
             other => other.clone(),
         })
         .collect();
-    shape_mut(&mut o.doc, 0, id).text = Some(Arc::new(diacraft_doc::Text { parts, ..Default::default() }));
+    shape_mut(&mut o.doc, 0, id).text = Some(Arc::new(rdrawcraft_doc::Text { parts, ..Default::default() }));
 }
 
 #[test]
@@ -46,7 +46,7 @@ fn a_text_with_a_field_is_retyped_and_the_field_stays_where_the_file_has_it() {
     );
     // The file reads as the model: the same fields, and the new text.
     let back = open_bytes(saved.bytes.clone());
-    let fields = |d: &diacraft_doc::Document| -> Vec<String> {
+    let fields = |d: &rdrawcraft_doc::Document| -> Vec<String> {
         the_shape(d)
             .text
             .as_ref()
@@ -94,11 +94,11 @@ fn refreshed(o: &mut crate::write_core::Open, ix: u32, shown: &str) {
             other => other.clone(),
         })
         .collect();
-    shape_mut(&mut o.doc, 0, id).text = Some(Arc::new(diacraft_doc::Text { parts, ..Default::default() }));
+    shape_mut(&mut o.doc, 0, id).text = Some(Arc::new(rdrawcraft_doc::Text { parts, ..Default::default() }));
 }
 
 /// The `IX` of the fields of the shape, in order.
-fn field_rows(d: &diacraft_doc::Document) -> Vec<(u32, String)> {
+fn field_rows(d: &rdrawcraft_doc::Document) -> Vec<(u32, String)> {
     the_shape(d)
         .text
         .as_ref()

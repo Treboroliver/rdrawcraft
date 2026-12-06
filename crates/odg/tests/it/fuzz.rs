@@ -3,8 +3,8 @@
 //! rules. These run under `proptest` with a fixed budget of cases. Random bytes find crashes and not hangs: the shapes that cost the most
 //! are built by hand in `cost.rs` and `hostile.rs` and counted.
 
-use diacraft_odg::package::{MANIFEST_PATH, Package};
-use diacraft_odg::{Limits, Manifest, copy_account, copy_unchanged, diff_packages, sniff};
+use rdrawcraft_odg::package::{MANIFEST_PATH, Package};
+use rdrawcraft_odg::{Limits, Manifest, copy_account, copy_unchanged, diff_packages, sniff};
 use proptest::prelude::*;
 
 use crate::build::{DRAWING, content, drawing, files, page, shape, with_manifest, write};

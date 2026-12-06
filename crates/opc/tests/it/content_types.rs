@@ -1,6 +1,6 @@
 //! `[Content_Types].xml`: how a part's type is found, and what the reader keeps of the rows.
 
-use diacraft_opc::{Limits, Package, Warning};
+use rdrawcraft_opc::{Limits, Package, Warning};
 
 use crate::zipbuild::{Item, build};
 use crate::{class_of, content_types_xml};
@@ -204,7 +204,7 @@ fn the_item_limit_of_the_stream_holds_at_its_boundary_and_is_the_smaller_of_two(
     assert!(Package::read(&bytes, &Limits { max_package_xml_nodes: 4, ..Limits::default() }).is_ok());
     assert_eq!(class_of(&bytes, &Limits { max_package_xml_nodes: 3, ..Limits::default() }), "xml_too_complex");
     // The item limit of every XML tree holds too, when it is the smaller.
-    let both = Limits { xml: diacraft_opc::XmlLimits { max_nodes: 3, ..Default::default() }, ..Limits::default() };
+    let both = Limits { xml: rdrawcraft_opc::XmlLimits { max_nodes: 3, ..Default::default() }, ..Limits::default() };
     assert_eq!(class_of(&bytes, &both), "xml_too_complex");
 }
 

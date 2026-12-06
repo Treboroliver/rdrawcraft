@@ -2,9 +2,9 @@
 //! save and a style that many shapes name is decoded once, and the comparison of a shape's sections and the merge of what its style carries with what the
 //! model holds do work in proportion to what they hold, with every turn of their loops charged to the save's own count.
 //!
-//! Each input is a drawing written by hand: rectangles on automatic styles that carry DiaCraft's attributes in their `style:graphic-properties`.
+//! Each input is a drawing written by hand: rectangles on automatic styles that carry RDrawCraft's attributes in their `style:graphic-properties`.
 
-use diacraft_odg::{OriginalPackage, WriteOptions, WriteWork, write_counted};
+use rdrawcraft_odg::{OriginalPackage, WriteOptions, WriteWork, write_counted};
 
 use crate::drawing::Drawing;
 use crate::write_core::{move_by, open};
@@ -109,16 +109,16 @@ fn sections_cost(sections: usize, change: bool) -> (WriteWork, u64) {
             for row in section.rows.iter_mut() {
                 let row = std::sync::Arc::make_mut(row);
                 if let Some(cell) = row.cells.get_mut("Value") {
-                    cell.value = diacraft_doc::Value::from_number(4242.0);
+                    cell.value = rdrawcraft_doc::Value::from_number(4242.0);
                 }
             }
         }
     }
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let mut work = WriteWork::default();
     write_counted(&o.doc, Some(&OriginalPackage { bytes: &o.bytes, index: &o.index }), &WriteOptions::default(), &mut work)
         .unwrap_or_else(|e| panic!("{sections} sections: {e}"));
-    (work, diacraft_doc::work::sections_examined())
+    (work, rdrawcraft_doc::work::sections_examined())
 }
 
 /// The merge of what a style carries with the model's sections looked each section up with a scan of the model's: the scans are counted, and are in proportion to
@@ -158,7 +158,7 @@ fn what_an_edit_puts_back_is_taken_out_of_what_a_style_says_is_gone_in_one_pass(
         for k in 0..back {
             sheet
                 .cells
-                .insert(diacraft_doc::CellName::new(&format!("Gone{k}")), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("back")));
+                .insert(rdrawcraft_doc::CellName::new(&format!("Gone{k}")), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("back")));
         }
         let mut work = WriteWork::default();
         write_counted(&o.doc, Some(&OriginalPackage { bytes: &o.bytes, index: &o.index }), &WriteOptions::default(), &mut work)

@@ -1,18 +1,18 @@
 //! What each charge to the read's pool is, counted: a file with one more of a thing is charged the price of that thing more, with the margin
 //! (`taken`). The test of a price is the difference between two files that differ by one object, so that what the two share (the document, the page, the
-//! index) is not in it, and the figure is held to the function that makes the price (`diacraft_sheetxml::price`, `diacraft_vsdx::cost`) and, for the ones that
+//! index) is not in it, and the figure is held to the function that makes the price (`rdrawcraft_sheetxml::price`, `rdrawcraft_vsdx::cost`) and, for the ones that
 //! have a number a person can check, to the number. `memory_price.rs` holds the prices to the memory of a process; these hold each call that charges to its price,
 //! so a charge that is taken out, or taken twice, or for the wrong thing, is a failure here.
 //!
 //! Each call of the reader that charges is one charge, and the margin is on each call's sum, not on the parts of it: the expected figures are written the way
 //! the calls are (`taken(a + b)` for one call, `taken(a) + taken(b)` for two).
 
-use diacraft_sheetxml::SHARING_ENTRY_BYTES;
-use diacraft_sheetxml::model::cost::push_bytes;
-use diacraft_sheetxml::price::{self, PLACED_BYTES, POINTER_BYTES, arc_str, cell_node_bytes, heap, raw_attr_bytes};
-use diacraft_testkit::package::{MasterSpec, OD, PageSpec, Pkg, VsdxBuilder, cell, shape, shape_with};
-use diacraft_vsdx::cost::{self, MEDIA_BYTES, SHAPE_BYTES};
-use diacraft_vsdx::{DiacraftPart, Limits, ReadReport, read_partial};
+use rdrawcraft_sheetxml::SHARING_ENTRY_BYTES;
+use rdrawcraft_sheetxml::model::cost::push_bytes;
+use rdrawcraft_sheetxml::price::{self, PLACED_BYTES, POINTER_BYTES, arc_str, cell_node_bytes, heap, raw_attr_bytes};
+use rdrawcraft_testkit::package::{MasterSpec, OD, PageSpec, Pkg, VsdxBuilder, cell, shape, shape_with};
+use rdrawcraft_vsdx::cost::{self, MEDIA_BYTES, SHAPE_BYTES};
+use rdrawcraft_vsdx::{RdrawcraftPart, Limits, ReadReport, read_partial};
 
 use crate::{read_ok, read_with};
 
@@ -427,7 +427,7 @@ fn a_read_past_the_pool_is_refused_in_words_with_the_budget_and_no_document() {
     for max_memory in [0, room - 1, room, room + 1_000, room + stats.memory_peak / 4] {
         let (result, report) = read_partial(&bytes, &Limits { max_memory, ..Limits::default() });
         let e = result.unwrap_err();
-        assert_eq!((e.class(), e.kind()), ("too_much_memory", diacraft_vsdx::ErrorKind::TooBig), "{max_memory}");
+        assert_eq!((e.class(), e.kind()), ("too_much_memory", rdrawcraft_vsdx::ErrorKind::TooBig), "{max_memory}");
         assert_eq!(e.to_string(), format!("reading the file would take more than {max_memory} bytes of memory: it is too large to read here"));
         assert!(report.refused_at.is_some());
     }
@@ -466,27 +466,27 @@ fn a_picture_the_pool_cannot_hold_is_left_out_and_the_read_goes_on() {
 }
 
 #[test]
-fn the_themes_and_the_diacraft_part_are_read_within_what_the_pool_has_left() {
+fn the_themes_and_the_rdrawcraft_part_are_read_within_what_the_pool_has_left() {
     let theme = r#"<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="T"><a:themeElements/></a:theme>"#;
     // Two thousand elements in the part: its tree and its copy cost a thousand times what the bytes of the part do, which is what the pool is short of below, and the part
     // left out is held as the bytes it is in what is left.
     let data = format!(
-        "<SolutionXML Name=\"DiaCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\" dc:version=\"1\">{}</dc:Data></SolutionXML>",
+        "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\" dc:version=\"1\">{}</dc:Data></SolutionXML>",
         "<a/>".repeat(2_000)
     );
-    let bytes = VsdxBuilder::new().theme(theme.as_bytes()).solution("DiaCraft", &data).page(PageSpec::new(1, "P").shapes(&shape(1, ""))).build();
+    let bytes = VsdxBuilder::new().theme(theme.as_bytes()).solution("RDrawCraft", &data).page(PageSpec::new(1, "P").shapes(&shape(1, ""))).build();
     let (doc, report) = read_ok(&bytes);
     assert_eq!(doc.themes.len(), 1);
-    assert!(doc.diacraft.is_some());
+    assert!(doc.rdrawcraft.is_some());
     // The theme is charged three times its bytes and a few kilobytes, with the margin.
     let without = report_of(&VsdxBuilder::new().page(PageSpec::new(1, "P").shapes(&shape(1, ""))).build()).stats.memory_bytes;
     assert!(report.stats.memory_bytes - without >= taken(theme.len() as u64 * 3 + 4096), "{}", report.stats.memory_bytes - without);
-    // A pool that is spent when the DiaCraft part is reached reads the drawing and the theme, and leaves the part out.
+    // A pool that is spent when the RDrawCraft part is reached reads the drawing and the theme, and leaves the part out.
     let room = report.stats.file_bytes + report.stats.uncompressed_bytes + cost::GROWTH_BYTES;
     let (doc, report) = read_with(&bytes, &Limits { max_memory: room + report.stats.memory_peak - 1_000, ..Limits::default() });
     assert_eq!(doc.themes.len(), 1);
-    assert!(doc.diacraft.is_none());
-    assert!(matches!(report.diacraft, Some(DiacraftPart::Unreadable(_))), "{:?}", report.diacraft);
+    assert!(doc.rdrawcraft.is_none());
+    assert!(matches!(report.rdrawcraft, Some(RdrawcraftPart::Unreadable(_))), "{:?}", report.rdrawcraft);
 }
 
 #[test]
@@ -506,7 +506,7 @@ fn a_part_that_is_no_masters_index_or_pages_index_gives_its_tree_back_all_the_sa
     // The masters and pages parts are reached by their relationships and their roots are not `Masters` and `Pages`: read as unknown, kept in the bytes, warned of, and
     // their trees are given back, so that nothing of them is held to the end.
     let filler = "<z/>".repeat(20_000);
-    let wrong = |root: &str| format!("<{root} xmlns=\"{}\">{filler}</{root}>", diacraft_testkit::package::NS_2012);
+    let wrong = |root: &str| format!("<{root} xmlns=\"{}\">{filler}</{root}>", rdrawcraft_testkit::package::NS_2012);
     let base = VsdxBuilder::new().page(PageSpec::new(1, "P").shapes(&shape(1, ""))).master(MasterSpec::new(5, "M"));
     let plain = report_of(&base.build()).stats.memory_bytes;
     let pkg = |builder: &VsdxBuilder, part: &str, content_type: &str, xml: String| builder.pkg().part(part, content_type, xml);
@@ -551,7 +551,7 @@ fn a_part_whose_tree_would_fit_at_its_real_size_but_not_at_the_dearest_is_refuse
     // The parse is bounded by the items the pool can hold at 368 bytes each, less the room its text can take. A part of 40,000 elements that nothing keeps (children of the root that the reader skips)
     // has a tree of some 150 bytes an item and a model of nothing: a pool that holds the tree as it is, and not 40,000 items at 368 bytes, refuses it as the tree is
     // built, in words, and the tree is never made.
-    let part = format!("<PageContents xmlns=\"{}\">{}</PageContents>", diacraft_testkit::package::NS_2012, "<z/>".repeat(40_000));
+    let part = format!("<PageContents xmlns=\"{}\">{}</PageContents>", rdrawcraft_testkit::package::NS_2012, "<z/>".repeat(40_000));
     let bytes = VsdxBuilder::new().page(PageSpec::new(1, "P").part(&part)).build();
     let stats = report_of(&bytes).stats;
     let room = stats.file_bytes + stats.uncompressed_bytes + cost::GROWTH_BYTES;
@@ -579,7 +579,7 @@ fn what_a_small_file_is_charged_is_pinned_where_a_word_is_eight_bytes() {
         // 4,923 and 35,836 before a change. What the file holds beside the model now is in these: the package's three relationships and the document's two (the
         // rows no field says: 1.6 KB), the rest of the property parts (`Application`), the `xml:space` of the roots of the document and the two indexes (three slots), and
         // the `VsdxHeld` of the document; the seed adds a slot and a part name to each page and master, the rows of the shape and the master that have a relationship, and
-        // the solutions index and its part, which another program wrote, so they are held as parts. The seed's part of DiaCraft's is rebuilt by the model and not held beside
+        // the solutions index and its part, which another program wrote, so they are held as parts. The seed's part of RDrawCraft's is rebuilt by the model and not held beside
         // it, and a shape that holds kept nodes in its own element and in its sheet's holds the order they came in (`KeptOrder`: the key, the entry and the slot's record).
         // merged from main adds 540 to the seed: the reader's table of the sections and sheets it has met (4,923 and 36,376 on main).
         // Prices every string and buffer at the law of the counted memory tests, 24 bytes over what is asked and not glibc's 8 (`price::block`), and a
@@ -642,7 +642,7 @@ fn chains_bytes(n: usize) -> Vec<u8> {
     let chain = format!("{}{}", "<a>".repeat(190), "</a>".repeat(190));
     let part = format!(
         "<PageContents xmlns=\"{}\"><Shapes><Shape ID=\"1\">{}</Shape></Shapes></PageContents>",
-        diacraft_testkit::package::NS_2012,
+        rdrawcraft_testkit::package::NS_2012,
         chain.repeat(n)
     );
     VsdxBuilder::new().page(PageSpec::new(1, "P").part(&part)).build()
@@ -650,7 +650,7 @@ fn chains_bytes(n: usize) -> Vec<u8> {
 
 /// What the largest tree a read made is, and what the pool held at the most: **a tree that was made was charged**, which only a parse bounded before the tree is made
 /// can promise (a tree made and then found not to fit is the abort of a process that has no memory for it, and the check after is too late).
-fn assert_every_tree_made_was_held(stats: &diacraft_vsdx::Stats, what: &str) {
+fn assert_every_tree_made_was_held(stats: &rdrawcraft_vsdx::Stats, what: &str) {
     assert!(
         stats.max_tree_bytes <= stats.memory_peak,
         "{what}: a tree of {} bytes was made, and the pool held {} at the most: {stats:?}",
@@ -690,7 +690,7 @@ fn the_bound_of_a_parse_is_the_items_at_the_dearest_and_the_text_it_can_take_and
     let stats = report_of(&bytes).stats;
     let room = stats.file_bytes + stats.uncompressed_bytes + cost::GROWTH_BYTES;
     let page = bytes_of_page(&bytes);
-    let size = diacraft_opc::xml::parse_size(&page);
+    let size = rdrawcraft_opc::xml::parse_size(&page);
     let items = stats.max_xml_items as u64;
     let need = cost::tree_bound(items, size);
     assert_eq!(need, items * cost::TREE_ITEM_BYTES + 2 * page.len() as u64);
@@ -705,14 +705,14 @@ fn the_bound_of_a_parse_is_the_items_at_the_dearest_and_the_text_it_can_take_and
 
 /// The bytes of the part that holds the page's shapes, from the package.
 fn bytes_of_page(file: &[u8]) -> Vec<u8> {
-    let package = diacraft_opc::Package::read(file, &diacraft_opc::Limits::default()).expect("a package");
+    let package = rdrawcraft_opc::Package::read(file, &rdrawcraft_opc::Limits::default()).expect("a package");
     let name = package.parts().find(|p| p.ends_with("/pages/page1.xml")).expect("a page part").to_owned();
     package.part(&name).expect("the page").to_vec()
 }
 
 /// `count` characters of the CJK block as a page of the drawing in UTF-16 with a byte order mark, with one line break written as CR LF.
 fn utf16_page_bytes(count: usize) -> Vec<u8> {
-    let text = format!("<PageContents xmlns=\"{}\">{}\r\nend</PageContents>", diacraft_testkit::package::NS_2012, "\u{4E00}".repeat(count));
+    let text = format!("<PageContents xmlns=\"{}\">{}\r\nend</PageContents>", rdrawcraft_testkit::package::NS_2012, "\u{4E00}".repeat(count));
     let mut part = vec![0xFF, 0xFE];
     for unit in text.encode_utf16() {
         part.extend_from_slice(&unit.to_le_bytes());
@@ -737,7 +737,7 @@ fn a_part_in_utf16_holds_the_copy_it_is_decoded_into_and_the_room_its_text_takes
     let room = stats.file_bytes + stats.uncompressed_bytes + cost::GROWTH_BYTES;
     let page = bytes_of_page(&bytes);
     assert!(page.starts_with(&[0xFF, 0xFE]) && page.len() > 200_000, "{}", page.len());
-    let size = diacraft_opc::xml::parse_size(&page);
+    let size = rdrawcraft_opc::xml::parse_size(&page);
     assert_eq!((size.text_bytes, size.copy_bytes), ((page.len() as u64 - 2) * 3 / 2, (page.len() as u64 - 2) * 3 / 2));
     let fixed = cost::parse_fixed_bytes(size);
     assert_eq!(fixed, 3 * size.text_bytes);
@@ -828,12 +828,12 @@ fn a_theme_part_whose_text_the_pool_cannot_hold_beside_its_charge_is_left_out_an
 
 #[test]
 fn the_tree_of_the_solutions_index_is_held_in_the_pool_while_the_solution_is_read_beside_it() {
-    // An index of 20,000 rows before the DiaCraft one: a tree of some 3 MB that is alive while the solution's part is read, and was held by nothing (the part's own tree and
+    // An index of 20,000 rows before the RDrawCraft one: a tree of some 3 MB that is alive while the solution's part is read, and was held by nothing (the part's own tree and
     // its copy were counted). The pool holds it now, and gives it back: the peak has it and the end has not.
-    let data = "<SolutionXML Name=\"DiaCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\" dc:version=\"1\"><a/></dc:Data></SolutionXML>";
+    let data = "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\" dc:version=\"1\"><a/></dc:Data></SolutionXML>";
     let pad: String = (0..20_000).map(|i| format!("<Solution Name=\"Pad{i}\"/>")).collect();
     let bytes = VsdxBuilder::new()
-        .solution("DiaCraft", data)
+        .solution("RDrawCraft", data)
         .page(PageSpec::new(1, "P").shapes(&shape(1, "")))
         .pkg()
         .map_parts(|name, bytes| {
@@ -844,33 +844,33 @@ fn the_tree_of_the_solutions_index_is_held_in_the_pool_while_the_solution_is_rea
         })
         .build();
     let (doc, report) = read_ok(&bytes);
-    assert!(doc.diacraft.is_some(), "{:?}", report.diacraft);
+    assert!(doc.rdrawcraft.is_some(), "{:?}", report.rdrawcraft);
     let stats = report.stats;
     assert!(stats.memory_peak >= stats.memory_bytes + 20_000 * 100, "the index's tree is in the peak: {stats:?}");
     // And a pool that cannot hold it reads the drawing and leaves the part out, in words.
     let room = stats.file_bytes + stats.uncompressed_bytes + cost::GROWTH_BYTES;
     let (doc, report) = read_with(&bytes, &Limits { max_memory: room + stats.memory_peak - 1_000_000, ..Limits::default() });
-    assert!(doc.diacraft.is_none());
-    assert!(matches!(report.diacraft, Some(DiacraftPart::Unreadable(_))), "{:?}", report.diacraft);
+    assert!(doc.rdrawcraft.is_none());
+    assert!(matches!(report.rdrawcraft, Some(RdrawcraftPart::Unreadable(_))), "{:?}", report.rdrawcraft);
 }
 
 // -------------------------------------------------------------------------------------------------------------- a charge that is taken and not kept is given back
 
 #[test]
-fn what_was_charged_for_the_diacraft_part_and_was_not_kept_is_given_back() {
+fn what_was_charged_for_the_rdrawcraft_part_and_was_not_kept_is_given_back() {
     // The part's tree is charged, and its copy, and then its items; a document that has no items left for the part leaves it out, in words, and the tree and the copy are
     // given back (they stayed charged to the end of the read). The part is the last thing the read keeps, so the items it needs are the last of the total.
-    let data = "<SolutionXML Name=\"DiaCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\" dc:version=\"1\"><a/><b/></dc:Data></SolutionXML>";
-    let bytes = VsdxBuilder::new().solution("DiaCraft", data).page(PageSpec::new(1, "P").shapes(&shape(1, ""))).build();
+    let data = "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\" dc:version=\"1\"><a/><b/></dc:Data></SolutionXML>";
+    let bytes = VsdxBuilder::new().solution("RDrawCraft", data).page(PageSpec::new(1, "P").shapes(&shape(1, ""))).build();
     let (doc, report) = read_ok(&bytes);
-    assert!(doc.diacraft.is_some(), "{:?}", report.diacraft);
+    assert!(doc.rdrawcraft.is_some(), "{:?}", report.rdrawcraft);
     let full = report.stats;
-    let tree = diacraft_opc::xml::parse(data.as_bytes()).expect("the solution part");
-    let copy = taken(diacraft_sheetxml::price::kept_bytes(tree.child("Data").expect("the data")) + price::SEEN_ENTRY_BYTES);
+    let tree = rdrawcraft_opc::xml::parse(data.as_bytes()).expect("the solution part");
+    let copy = taken(rdrawcraft_sheetxml::price::kept_bytes(tree.child("Data").expect("the data")) + price::SEEN_ENTRY_BYTES);
     let (doc, report) = read_with(&bytes, &Limits { max_items: full.items - 1, ..Limits::default() });
-    assert!(doc.diacraft.is_none());
-    assert!(matches!(report.diacraft, Some(DiacraftPart::Unreadable("too many items to keep"))), "{:?}", report.diacraft);
-    assert_eq!(report.warning_count("diacraft_not_kept"), 1);
+    assert!(doc.rdrawcraft.is_none());
+    assert!(matches!(report.rdrawcraft, Some(RdrawcraftPart::Unreadable("too many items to keep"))), "{:?}", report.rdrawcraft);
+    assert_eq!(report.warning_count("rdrawcraft_not_kept"), 1);
     // What was charged for the part is given back, the tree and the copy; the index and the part are held as the bytes they are now, which the model does not rebuild
     // And are charged for that.
     assert_eq!(report.held_parts, 2);
@@ -953,11 +953,11 @@ fn a_relationships_part_past_the_packages_own_cap_is_too_complex_and_one_the_poo
     let stats = report_of(&bytes).stats;
     let room = stats.file_bytes + stats.uncompressed_bytes + cost::GROWTH_BYTES;
     let rels_len = {
-        let package = diacraft_opc::Package::read(&bytes, &diacraft_opc::Limits::default()).expect("a package");
+        let package = rdrawcraft_opc::Package::read(&bytes, &rdrawcraft_opc::Limits::default()).expect("a package");
         package.part("/_rels/.rels").expect("the root relationships").len() as u64
     };
     let class = |max_memory: u64, nodes: usize| {
-        let opc = diacraft_opc::Limits { max_package_xml_nodes: nodes, ..diacraft_opc::Limits::default() };
+        let opc = rdrawcraft_opc::Limits { max_package_xml_nodes: nodes, ..rdrawcraft_opc::Limits::default() };
         let (result, _) = read_partial(&bytes, &Limits { max_memory, opc, ..Limits::default() });
         result.expect_err("the part is past a cap").class()
     };

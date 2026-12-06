@@ -9,7 +9,7 @@
 use std::process::Command;
 use std::time::Instant;
 
-use diacraft_odg::{Limits, OdgError, WriteError, WriteOptions, read, write_with};
+use rdrawcraft_odg::{Limits, OdgError, WriteError, WriteOptions, read, write_with};
 
 use crate::drawing::Drawing;
 use crate::visit_styles::{GR1, source_of, through_codec};

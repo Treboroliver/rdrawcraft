@@ -8,11 +8,11 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellAddr, CellEdit, CellName, Cells, Counted, DocError, Document, Kept, Owner, Passthrough, Placed, RawNode, Row, RowKey, Rows, Section,
     SectionKey, Shape, ShapeRef, Sheet, SheetRef, Value, WriteOrigin, cell_names, cells_changed, owner_places_after, owner_places_after_where,
 };
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 
 /// Unknown nodes that stood after these counts of typed children, each a comment named by its place in the list.
 fn nodes(afters: &[u32]) -> Passthrough {
@@ -441,18 +441,18 @@ fn a_cell_a_command_writes_on_a_shape_that_holds_unknown_nodes_moves_them_and_th
 
 #[test]
 fn a_list_no_node_counts_is_not_read_by_any_writer() {
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let mut sheet = Sheet::default();
     for k in 0..200 {
         sheet.set_cell(&CellAddr::direct(&format!("C{k:03}")), Cell::default()).unwrap();
         sheet.row_mut(&key("Scratch"), &RowKey::Ix(k)).unwrap();
         sheet.set_cell(&CellAddr::in_row("User", None, RowKey::name(&format!("R{k}")), "Value"), Cell::default()).unwrap();
     }
-    assert_eq!(diacraft_doc::work::places_read(), 0);
+    assert_eq!(rdrawcraft_doc::work::places_read(), 0);
     let mut shape = Shape::new(1);
     shape.counted_sheet().set_cell(&CellAddr::direct("Angle"), Cell::default()).unwrap();
     shape.counted_sheet().section_mut(&key("User")).unwrap();
-    assert_eq!(diacraft_doc::work::places_read(), 0);
+    assert_eq!(rdrawcraft_doc::work::places_read(), 0);
 }
 
 #[test]
@@ -463,10 +463,10 @@ fn a_write_reads_the_nodes_of_each_list_it_moves_once() {
     }
     sheet.passthrough = nodes(&[0, 10, 20, 30, 40, 50]);
     let mut owner = nodes(&[5, 25, 45, 60]);
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let mut counted = Counted { sheet: &mut sheet, owner: Some(&mut owner) };
     counted.set_cell(&CellAddr::direct("C005b"), Cell::default()).unwrap();
-    assert_eq!(diacraft_doc::work::places_read(), 6 + 4, "each list once, for the cell put in");
+    assert_eq!(rdrawcraft_doc::work::places_read(), 6 + 4, "each list once, for the cell put in");
     assert_eq!(places(&sheet.passthrough), [0, 11, 21, 31, 41, 51]);
     assert_eq!(places(&owner), [5, 26, 46, 61]);
 }
@@ -474,8 +474,8 @@ fn a_write_reads_the_nodes_of_each_list_it_moves_once() {
 // --------------------------------------------------------------------------------------------------------------------- lists of shapes
 
 /// A page whose list of shapes `ids` holds unknown nodes after these counts, and the `Shapes` element's own place for them (the slot of the page).
-fn page_with(ids: &[u32], afters: &[u32]) -> diacraft_doc::Page {
-    let mut page = diacraft_doc::Page::new(1, "Page-1");
+fn page_with(ids: &[u32], afters: &[u32]) -> rdrawcraft_doc::Page {
+    let mut page = rdrawcraft_doc::Page::new(1, "Page-1");
     for id in ids {
         page.shapes.push(Arc::new(Shape::new(*id)));
     }
@@ -483,11 +483,11 @@ fn page_with(ids: &[u32], afters: &[u32]) -> diacraft_doc::Page {
     page
 }
 
-fn ids(page: &diacraft_doc::Page) -> Vec<u32> {
+fn ids(page: &rdrawcraft_doc::Page) -> Vec<u32> {
     page.shapes.iter().map(|s| s.id).collect()
 }
 
-fn kept(page: &diacraft_doc::Page) -> Vec<u32> {
+fn kept(page: &rdrawcraft_doc::Page) -> Vec<u32> {
     let held = page.ext.get().and_then(|data| data.vsdx.0.iter().find(|(key, _)| &**key == "Shapes")).map(|(_, kept)| places(&kept.kept));
     held.unwrap_or_default()
 }
@@ -560,7 +560,7 @@ fn the_members_of_a_group_and_the_shapes_of_a_master_are_kept_the_same_way() {
     assert_eq!(held(&group), [0, 2]);
     group.insert_member(0, Arc::new(Shape::new(5))).unwrap();
     assert_eq!(held(&group), [0, 3], "a new first shape goes behind a node that stood before the first");
-    let mut master = diacraft_doc::Master { id: 1, ..diacraft_doc::Master::default() };
+    let mut master = rdrawcraft_doc::Master { id: 1, ..rdrawcraft_doc::Master::default() };
     master.shapes.push(Arc::new(Shape::new(1)));
     master.ext.make_mut().vsdx.0.push((Arc::from("Shapes"), Kept { kept: nodes(&[1]), ..Kept::default() }));
     master.push_shape(Arc::new(Shape::new(2)));
@@ -571,25 +571,25 @@ fn the_members_of_a_group_and_the_shapes_of_a_master_are_kept_the_same_way() {
 
 #[test]
 fn a_list_of_shapes_with_no_node_is_not_read_and_one_with_nodes_costs_the_nodes_and_never_the_shapes_but_for_a_rebuilt_list() {
-    let mut plain = diacraft_doc::Page::new(1, "Plain");
+    let mut plain = rdrawcraft_doc::Page::new(1, "Plain");
     for id in 0..300 {
         plain.shapes.push(Arc::new(Shape::new(id)));
     }
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     plain.push_shape(Arc::new(Shape::new(1_000)));
     plain.remove_shape(5);
     plain.edit_shapes(|list| {
         list.remove(0);
     });
-    assert_eq!((diacraft_doc::work::follow_keys(), diacraft_doc::work::places_read()), (0, 0));
+    assert_eq!((rdrawcraft_doc::work::follow_keys(), rdrawcraft_doc::work::places_read()), (0, 0));
     // A shape put in, taken out or put in the middle reads the nodes once each, and no key.
     let mut page = page_with(&(0..300u32).collect::<Vec<_>>(), &[0, 100, 300]);
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     page.remove_shape(5);
     page.push_shape(Arc::new(Shape::new(1_000)));
     page.insert_shape(10, Arc::new(Shape::new(1_001))).unwrap();
     assert_eq!(
-        (diacraft_doc::work::follow_keys(), diacraft_doc::work::places_read()),
+        (rdrawcraft_doc::work::follow_keys(), rdrawcraft_doc::work::places_read()),
         (0, 9),
         "the nodes once each for each of the three, and not a shape"
     );
@@ -600,12 +600,12 @@ fn a_list_of_shapes_with_no_node_is_not_read_and_one_with_nodes_costs_the_nodes_
     );
     // A rebuilt list reads the keys of the old and the new list once each, and the nodes once.
     let mut page = page_with(&(0..300u32).collect::<Vec<_>>(), &[0, 100, 300]);
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     page.edit_shapes(|list| {
         list.remove(5);
     });
-    assert_eq!(diacraft_doc::work::follow_keys(), 300 + 299, "the old and the new list once, and not a pass for each node");
-    assert_eq!(diacraft_doc::work::places_read(), 3, "each node once");
+    assert_eq!(rdrawcraft_doc::work::follow_keys(), 300 + 299, "the old and the new list once, and not a pass for each node");
+    assert_eq!(rdrawcraft_doc::work::places_read(), 3, "each node once");
     assert_eq!(kept(&page), [0, 99, 299]);
 }
 
@@ -720,15 +720,15 @@ fn rows_put_in_place_of_the_rows_of_a_section_that_holds_cells_leave_the_nodes_a
 fn rows_put_in_place_of_the_rows_read_the_keys_once_each_and_only_when_a_node_is_held() {
     let ixs: Vec<u32> = (1..=200).collect();
     let mut plain = section_of_rows(&[], &ixs, &[]);
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     plain.replace_rows(rows_numbered(&(1..=250).collect::<Vec<_>>()));
-    assert_eq!((diacraft_doc::work::follow_keys(), diacraft_doc::work::places_read()), (0, 0), "a section with no node reads no key");
+    assert_eq!((rdrawcraft_doc::work::follow_keys(), rdrawcraft_doc::work::places_read()), (0, 0), "a section with no node reads no key");
     assert_eq!(plain.rows.len(), 250);
     let mut held = section_of_rows(&[], &ixs, &[0, 100, 200]);
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     held.replace_rows(rows_numbered(&(1..=250).collect::<Vec<_>>()));
-    assert_eq!(diacraft_doc::work::follow_keys(), 200 + 250, "the keys of the old and the new rows once each");
-    assert_eq!(diacraft_doc::work::places_read(), 3, "each node once");
+    assert_eq!(rdrawcraft_doc::work::follow_keys(), 200 + 250, "the keys of the old and the new rows once each");
+    assert_eq!(rdrawcraft_doc::work::places_read(), 3, "each node once");
     assert_eq!(places(&held.passthrough), [0, 100, 250]);
 }
 
@@ -801,18 +801,18 @@ fn nodes_moved_for_a_sheet_made_again_cost_the_keys_once_each_and_nothing_for_a_
     let names: Vec<&str> = sections.iter().map(String::as_str).collect();
     let old = sheet_of(&["A", "B"], &names, &[]);
     let mut new = sheet_of(&["A", "B", "C"], &names, &[]);
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     new.take_places_of(&old);
-    assert_eq!((diacraft_doc::work::follow_keys(), diacraft_doc::work::places_read()), (0, 0));
+    assert_eq!((rdrawcraft_doc::work::follow_keys(), rdrawcraft_doc::work::places_read()), (0, 0));
     let held = sheet_of(&["A", "B"], &names, &[0, 2, 122]);
     let mut new = sheet_of(&["A", "B", "C"], &names, &[]);
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     new.take_places_of(&held);
-    assert!(diacraft_doc::work::follow_keys() <= 2 * 120 + 2, "the section keys once each: {}", diacraft_doc::work::follow_keys());
+    assert!(rdrawcraft_doc::work::follow_keys() <= 2 * 120 + 2, "the section keys once each: {}", rdrawcraft_doc::work::follow_keys());
     assert!(
-        diacraft_doc::work::places_read() <= 3 * 4,
+        rdrawcraft_doc::work::places_read() <= 3 * 4,
         "the nodes a few times each, never a pass of the sheet for each: {}",
-        diacraft_doc::work::places_read()
+        rdrawcraft_doc::work::places_read()
     );
     assert_eq!(places(&new.passthrough), [0, 3, 123]);
 }

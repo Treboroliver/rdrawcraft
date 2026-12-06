@@ -1,15 +1,15 @@
-//! A new shape flipped on one axis and turned (30 degrees in the case found), saved to an `.odg` through the commands. DiaCraft read its own file as the session had
+//! A new shape flipped on one axis and turned (30 degrees in the case found), saved to an `.odg` through the commands. RDrawCraft read its own file as the session had
 //! it, but **LibreOffice drew the shape at another angle** (an overlap of 0.945 with the session's picture, where a shape with no flip, or both, scores 0.990): a single mirror
 //! (`draw:mirror-horizontal` or `draw:mirror-vertical`) beside `draw:transform="rotate (a)"` is drawn by LibreOffice 26.8.2.2 on the picture of the turned frame, which is the
 //! model's turn the other way round, so the file holds minus the model's turn beside one mirror and the reader reads it back (the odg crate's
-//! `write_flipturn.rs` holds the measurement). The same reading is why a shape LibreOffice itself wrote with one mirror and a turn was drawn wrongly by DiaCraft.
+//! `write_flipturn.rs` holds the measurement). The same reading is why a shape LibreOffice itself wrote with one mirror and a turn was drawn wrongly by RDrawCraft.
 //!
 //! The shapes are made by commands (`shape.drop`, `shape.resize`, `shape.format`, `shape.flip`, `shape.rotate`) and saved by `file.save`; the black-box check of the picture
 //! against LibreOffice is an ignored test, run by hand.
 
-use diacraft_doc::Document;
-use diacraft_engine::Session;
-use diacraft_render::{Renderer, View};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::Session;
+use rdrawcraft_render::{Renderer, View};
 use serde_json::json;
 
 use crate::odg_build::{Dir, Drawing, content_of, open_drawing, same_frame};
@@ -21,7 +21,7 @@ fn drawn(doc: &Document) -> (u32, u32, Vec<u8>) {
     let page = doc.pages.get(0).unwrap().id;
     let view = View::fit_page(doc, page, 50.0).unwrap();
     let mut renderer = Renderer::new();
-    renderer.set_paper(Some(diacraft_color::Rgba::WHITE));
+    renderer.set_paper(Some(rdrawcraft_color::Rgba::WHITE));
     let frame = renderer.render(doc, page, &view);
     assert!(frame.skipped.is_empty(), "everything was drawn: {:?}", frame.skipped);
     (frame.width, frame.height, frame.rgba_premul)
@@ -133,7 +133,7 @@ fn the_turn_written_beside_a_single_mirror_is_minus_the_sessions_and_the_same_be
     }
 }
 
-// The black-box check of the picture against LibreOffice, by hand: `ODG_FLIPTURN_DIR=<an empty folder> cargo test -p diacraft-engine --test it -- --ignored flipturn_lo`.
+// The black-box check of the picture against LibreOffice, by hand: `ODG_FLIPTURN_DIR=<an empty folder> cargo test -p rdrawcraft-engine --test it -- --ignored flipturn_lo`.
 
 /// The ink of a picture: a pixel that is not white, as a mask of its size.
 fn ink_of(png_bytes: &[u8]) -> (usize, usize, Vec<bool>) {
@@ -165,10 +165,10 @@ fn overlap(a: &(usize, usize, Vec<bool>), b: &(usize, usize, Vec<bool>), (x0, y0
 }
 
 /// **LibreOffice 26.8.2.2 draws the matrix as the session does.** Twenty right triangles on one page (the rows the four flips, the columns the five turns), saved to an `.odg`,
-/// converted by LibreOffice to a PDF (a black box: its own profile in the folder, only a missing output is a failure) and drawn at 100 pixels to the inch beside DiaCraft's own
+/// converted by LibreOffice to a PDF (a black box: its own profile in the folder, only a missing output is a failure) and drawn at 100 pixels to the inch beside RDrawCraft's own
 /// picture of the session. Each triangle's cell (the box 0.77 inch each side of its pin) is scored by the overlap of the ink; the **baseline** is the same turn with no flip (the
 /// strokes and the anti-aliasing of two programs make it about 0.98 or more), and a case must come within 0.02 of it. On the writer and the reader before a change a triangle flipped
-/// on one axis and turned scored 0.05 to 0.29 against LibreOffice; and DiaCraft's picture of a LibreOffice file made with the same mirrors and turns scored as low.
+/// on one axis and turned scored 0.05 to 0.29 against LibreOffice; and RDrawCraft's picture of a LibreOffice file made with the same mirrors and turns scored as low.
 #[test]
 #[ignore = "a black-box check against LibreOffice 26.8.2.2, run by hand with ODG_FLIPTURN_DIR set to an empty folder"]
 fn flipturn_lo_draws_the_matrix_as_the_session_does() {

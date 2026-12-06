@@ -7,7 +7,7 @@
 
 use std::sync::OnceLock;
 
-use diacraft_doc::{CellAddr, Document, Owner, ShapeRef, ShapeType, SheetRef};
+use rdrawcraft_doc::{CellAddr, Document, Owner, ShapeRef, ShapeType, SheetRef};
 
 use super::adapter::TargetsCache;
 use super::grid::{Axis, GridCells};
@@ -230,7 +230,7 @@ fn guide_line(reader: &Reader<'_>, at: &ShapeRef, k: f64) -> Option<Line> {
                 // A cell that holds a formula and no saved value is what the formula works out to.
                 let cell = |name: &str| {
                     row.cells.iter().find(|(n, _)| n.as_str() == name).and_then(|(n, f)| {
-                        let addr = diacraft_doc::CellAddr { section: Some(key.clone()), row: Some(row.key.clone()), cell: n.clone() };
+                        let addr = rdrawcraft_doc::CellAddr { section: Some(key.clone()), row: Some(row.key.clone()), cell: n.clone() };
                         reader.worked().number_of(&sheet, &addr, f)
                     })
                 };

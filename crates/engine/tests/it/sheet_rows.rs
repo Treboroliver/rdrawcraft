@@ -7,9 +7,9 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, Document, Owner, Resolver, RowKey, SectionKey, SheetRef, Value as Held};
-use diacraft_engine::{EngineError, Session};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_doc::{Cell, CellAddr, Document, Owner, Resolver, RowKey, SectionKey, SheetRef, Value as Held};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 use serde_json::{Value, json};
 
 use crate::edit::{doc, drop_shape, geometry, id_of};
@@ -1933,7 +1933,7 @@ fn a_formula_on_a_sheet_no_page_works_out_that_named_a_row_that_went_records_ref
         assert_eq!((a["formula"].clone(), a["error"].clone(), a["value"].clone()), (json!("REF()"), json!("#REF!"), json!(7.0)), "{label}: {a}");
         let b = cell(&mut s, "User.B.Value");
         assert_eq!((b["error"].clone(), b["value"].clone()), (NULL, json!(8.0)), "{label}: {b}");
-        let report = diacraft_calc::recalc_all(doc(&s), &diacraft_calc::Budget::default());
+        let report = rdrawcraft_calc::recalc_all(doc(&s), &rdrawcraft_calc::Budget::default());
         assert!(report.differed.is_empty(), "{label}: a full recalculation differs from the drawing: {:?}", report.differed);
         assert_eq!(check_session(&s), Ok(()));
     }

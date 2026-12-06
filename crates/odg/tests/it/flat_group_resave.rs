@@ -5,8 +5,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::Document;
-use diacraft_odg::{Form, Limits, OriginalPackage, WriteError, WriteOptions, Written, read, write_with};
+use rdrawcraft_doc::Document;
+use rdrawcraft_odg::{Form, Limits, OriginalPackage, WriteError, WriteOptions, Written, read, write_with};
 
 use crate::drawing::Drawing;
 use crate::flat::Flat;
@@ -60,7 +60,7 @@ fn move_group(doc: &mut Document) {
     set_num(shape_mut(doc, 0, id), "PinX", x + 12.0 / 7.0);
 }
 
-fn save(doc: &Document, from: (&[u8], &diacraft_odg::ShapeIndex), form: Option<Form>) -> Result<Written, WriteError> {
+fn save(doc: &Document, from: (&[u8], &rdrawcraft_odg::ShapeIndex), form: Option<Form>) -> Result<Written, WriteError> {
     write_with(doc, Some(&OriginalPackage { bytes: from.0, index: from.1 }), &WriteOptions { form, ..WriteOptions::default() })
 }
 
@@ -81,16 +81,16 @@ fn saved_three_times(doc: &Document, open: &Open, form: Option<Form>, what: &str
     assert_eq!(members(&back), members(doc), "{what}: the groups read back as the model has them");
 }
 
-/// What a person does after a Save As: a setting of the document is changed (DiaCraft's own data of the document, which a package keeps in its document file and a flat drawing in its one
+/// What a person does after a Save As: a setting of the document is changed (RDrawCraft's own data of the document, which a package keeps in its document file and a flat drawing in its one
 /// element) and the drawing is saved again. The save is written, and the group is as it was.
 fn saved_after_a_setting(doc: &Document, open: &Open, form: Option<Form>, what: &str) {
     let one = save(doc, (&open.bytes, &open.index), form).unwrap_or_else(|e| panic!("{what}: the first save: {e}"));
     let mut doc = doc.clone();
-    assert!(doc.set_diacraft_child("snap", Some(&[("flags", "6")])), "{what}: the data takes the setting");
+    assert!(doc.set_rdrawcraft_child("snap", Some(&[("flags", "6")])), "{what}: the data takes the setting");
     let two = save(&doc, (&one.bytes, &one.index), form).unwrap_or_else(|e| panic!("{what}: a save after a setting changed: {e}"));
     assert!(two.edited, "{what}: the setting is written");
     let (back, _) = read(&two.bytes, &Limits::default()).unwrap_or_else(|e| panic!("{what}: the saved file does not read: {e}"));
-    assert_eq!(back.diacraft, doc.diacraft, "{what}: the setting reads back");
+    assert_eq!(back.rdrawcraft, doc.rdrawcraft, "{what}: the setting reads back");
     assert_eq!(members(&back), members(&doc), "{what}: the groups read back as the model has them");
     let three = save(&doc, (&two.bytes, &two.index), form).unwrap_or_else(|e| panic!("{what}: a save again: {e}"));
     assert!(!three.edited && three.bytes == two.bytes, "{what}: a save with nothing changed is an edit");

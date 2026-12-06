@@ -13,8 +13,8 @@
 //! every number a cell holds is a number the model can hold; the sizes of the page are finite and above 0; no text a cell holds has a character that XML cannot; the model's bytes are
 //! within the budget and its work counted; and the groups nest within the model's depth.
 
-use diacraft_doc::{Document, Shape, Value};
-use diacraft_mxfile::{Limits, ReadWork, read_counted};
+use rdrawcraft_doc::{Document, Shape, Value};
+use rdrawcraft_mxfile::{Limits, ReadWork, read_counted};
 
 /// The styles a recipe picks from: the shapes of the table, the keys that change what they draw, and values that are not what their keys read.
 const STYLES: [&str; 36] = [
@@ -229,19 +229,19 @@ fn small() -> Limits {
 
 /// Whether a text holds nothing XML cannot write.
 fn writable(text: &str) -> bool {
-    text.chars().all(diacraft_mxfile::decode::keep_char)
+    text.chars().all(rdrawcraft_mxfile::decode::keep_char)
 }
 
 /// The numbers a shape's cells hold are numbers the model can hold, its ids are its own, and no text has a character XML cannot; the reason when one breaks.
 fn shape_holds(shape: &Shape, ids: &mut Vec<u32>, depth: usize) -> Result<(), String> {
-    if depth > diacraft_doc::MAX_SHAPE_DEPTH {
+    if depth > rdrawcraft_doc::MAX_SHAPE_DEPTH {
         return Err("groups nested past the model's depth".to_owned());
     }
     ids.push(shape.id);
     if shape.id == 0 {
         return Err("a shape with the id 0".to_owned());
     }
-    let mut cells: Vec<(&str, &diacraft_doc::Cell)> = shape.sheet.cells.iter().map(|(k, c)| (k.as_str(), c)).collect();
+    let mut cells: Vec<(&str, &rdrawcraft_doc::Cell)> = shape.sheet.cells.iter().map(|(k, c)| (k.as_str(), c)).collect();
     for section in &shape.sheet.sections {
         cells.extend(section.cells.iter().map(|(k, c)| (k.as_str(), c)));
         for row in &section.rows {
@@ -300,12 +300,12 @@ fn text_holds(shape: &Shape) -> Result<(), String> {
     if let Some(text) = shape.text.as_ref() {
         for part in &text.parts {
             match part {
-                diacraft_doc::TextPart::Chars(s) if !writable(s) || s.is_empty() => return Err(format!("a run of characters that is {s:?}")),
-                diacraft_doc::TextPart::Fld { ix, text } if !writable(text) || !fields.contains(ix) => {
+                rdrawcraft_doc::TextPart::Chars(s) if !writable(s) || s.is_empty() => return Err(format!("a run of characters that is {s:?}")),
+                rdrawcraft_doc::TextPart::Fld { ix, text } if !writable(text) || !fields.contains(ix) => {
                     return Err(format!("a field {ix} that is {text:?} with no row"));
                 }
-                diacraft_doc::TextPart::Cp(ix) if !characters.contains(ix) => return Err(format!("a `cp` of the row {ix}, which does not exist")),
-                diacraft_doc::TextPart::Pp(ix) if !paragraphs.contains(ix) => return Err(format!("a `pp` of the row {ix}, which does not exist")),
+                rdrawcraft_doc::TextPart::Cp(ix) if !characters.contains(ix) => return Err(format!("a `cp` of the row {ix}, which does not exist")),
+                rdrawcraft_doc::TextPart::Pp(ix) if !paragraphs.contains(ix) => return Err(format!("a `pp` of the row {ix}, which does not exist")),
                 _ => {}
             }
         }
@@ -325,7 +325,7 @@ fn text_holds(shape: &Shape) -> Result<(), String> {
 }
 
 /// Every shape of a page by its `ID`, members and all.
-fn shapes_by_id(page: &diacraft_doc::Page) -> std::collections::HashMap<u32, std::sync::Arc<Shape>> {
+fn shapes_by_id(page: &rdrawcraft_doc::Page) -> std::collections::HashMap<u32, std::sync::Arc<Shape>> {
     let mut found = std::collections::HashMap::new();
     let mut stack: Vec<std::sync::Arc<Shape>> = page.shapes.iter().cloned().collect();
     while let Some(shape) = stack.pop() {
@@ -337,7 +337,7 @@ fn shapes_by_id(page: &diacraft_doc::Page) -> std::collections::HashMap<u32, std
 
 /// The glue of a page is the glue of shapes the page has: every `Connect` row names a connector and a shape of the page, and a row that names a connection point names a row the shape has;
 /// and `Report::to_route` names connectors of the drawing.
-fn glue_holds(page: &diacraft_doc::Page) -> Result<(), String> {
+fn glue_holds(page: &rdrawcraft_doc::Page) -> Result<(), String> {
     let shapes = shapes_by_id(page);
     for c in page.connects.iter() {
         let (Some(from), Some(to)) = (shapes.get(&c.from_sheet), shapes.get(&c.to_sheet)) else {
@@ -380,7 +380,7 @@ fn drawing_holds(doc: &Document, limits: &Limits) -> Result<(), String> {
             let mut names = std::collections::HashSet::new();
             for row in &layers.rows {
                 let name = row.cells.get("Name").and_then(|c| c.value.as_ref()).map(Value::text).unwrap_or_default().to_owned();
-                if name.chars().count() > diacraft_doc::MAX_NAME_CHARS || !names.insert(name) {
+                if name.chars().count() > rdrawcraft_doc::MAX_NAME_CHARS || !names.insert(name) {
                     return Err("a layer name that is long or repeated".to_owned());
                 }
             }
@@ -443,9 +443,9 @@ pub fn recipe_page(bytes: &[u8]) -> String {
 /// Compare the two reads of one recipe.
 fn same_page(plain: &[u8], packed: &[u8], limits: &Limits) -> Result<(), String> {
     // The two encodings charge different amounts of XML, inflated text and work.
-    let drawing = |form, bytes: &[u8]| match diacraft_mxfile::read(bytes, limits) {
+    let drawing = |form, bytes: &[u8]| match rdrawcraft_mxfile::read(bytes, limits) {
         Ok(read) => Ok(Some(read.doc)),
-        Err(e) if e.kind == diacraft_mxfile::ErrorKind::TooBig => Ok(None),
+        Err(e) if e.kind == rdrawcraft_mxfile::ErrorKind::TooBig => Ok(None),
         Err(e) => Err(format!("the {form} recipe was refused as {}: {e}", e.class)),
     };
     if let (Some(a), Some(b)) = (drawing("plain", plain)?, drawing("compressed", packed)?)
@@ -494,7 +494,7 @@ mod tests {
         assert_eq!(same_page(plain.as_bytes(), packed.as_bytes(), &limits), Ok(()));
         // Stand in for a semantic refusal from either read, with a tiny malformed envelope.
         let malformed = b"<mxfile><diagram></mxfile>";
-        assert_eq!(diacraft_mxfile::read(malformed, &limits).unwrap_err().class, "xml_malformed");
+        assert_eq!(rdrawcraft_mxfile::read(malformed, &limits).unwrap_err().class, "xml_malformed");
         for (a, b) in [(plain.as_bytes(), malformed.as_slice()), (malformed.as_slice(), packed.as_bytes())] {
             assert!(same_page(a, b, &limits).unwrap_err().contains("xml_malformed"));
         }
@@ -503,7 +503,7 @@ mod tests {
     #[test]
     fn one_encoding_can_reach_its_own_resource_limit() {
         let (plain, packed) = recipe_forms(&[], 0);
-        let plain_work = diacraft_mxfile::read(plain.as_bytes(), &Limits::default()).unwrap().report.work.total();
+        let plain_work = rdrawcraft_mxfile::read(plain.as_bytes(), &Limits::default()).unwrap().report.work.total();
         for (limits, class) in [
             (Limits { max_page_text: plain.len() as u64, ..Limits::default() }, "drawio_too_large"),
             (Limits { max_read_work: plain_work, ..Limits::default() }, "drawio_too_complex"),

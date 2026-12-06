@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{CellName, Document, Master, Shape, ShapeList};
-use diacraft_engine::Session;
+use rdrawcraft_doc::{CellName, Document, Master, Shape, ShapeList};
+use rdrawcraft_engine::Session;
 use serde_json::json;
 
 use crate::odg_build::{Dir, id_of, names_of, open_bytes_in, open_drawing, part_bytes, part_of, read_back};
@@ -17,21 +17,21 @@ fn master(id: u32) -> Master {
     let mut m = Master { id, name: Some(Arc::from(format!("Carried {id}"))), name_u: Some(Arc::from(format!("Carried.{id}"))), ..Master::default() };
     let mut shape = Shape::new(id * 10 + 1);
     let sheet = Arc::make_mut(&mut shape.sheet);
-    sheet.cells.insert(CellName::new("Width"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text(&format!("{id}"))));
+    sheet.cells.insert(CellName::new("Width"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text(&format!("{id}"))));
     m.shapes = ShapeList::from_vec(vec![Arc::new(shape)]);
     m
 }
 
-/// The bytes of `four()` saved by the writer with `masters` masters in its model: an `.odg` that carries them in DiaCraft's document file.
+/// The bytes of `four()` saved by the writer with `masters` masters in its model: an `.odg` that carries them in RDrawCraft's document file.
 fn four_with_masters(masters: u32) -> Vec<u8> {
     let bytes = four().bytes();
-    let limits = diacraft_odg::Limits::default();
-    let (mut doc, report) = diacraft_odg::read(&bytes, &limits).expect("the package reads");
+    let limits = rdrawcraft_odg::Limits::default();
+    let (mut doc, report) = rdrawcraft_odg::read(&bytes, &limits).expect("the package reads");
     for id in 1..=masters {
         doc.masters.push(Arc::new(master(id)));
     }
-    let original = diacraft_odg::OriginalPackage { bytes: &bytes, index: &report.index };
-    let written = diacraft_odg::write_with(&doc, Some(&original), &diacraft_odg::WriteOptions::default()).expect("the writer saves the masters");
+    let original = rdrawcraft_odg::OriginalPackage { bytes: &bytes, index: &report.index };
+    let written = rdrawcraft_odg::write_with(&doc, Some(&original), &rdrawcraft_odg::WriteOptions::default()).expect("the writer saves the masters");
     written.bytes
 }
 
@@ -115,7 +115,7 @@ fn shape_drop_in_a_file_that_carries_no_master_gives_it_the_master() {
 }
 
 /// Item 2: `snap.set` changes the words of `DocumentSettings`, which the model keeps among the unknown nodes of the document, and a save of a package compared
-/// them as it compared the rest of those nodes: refused. DiaCraft's document file carries them now (`words`), so the change is saved, read back by a session of its
+/// them as it compared the rest of those nodes: refused. RDrawCraft's document file carries them now (`words`), so the change is saved, read back by a session of its
 /// own, and a second save is no edit.
 #[test]
 fn snap_set_is_saved_and_the_file_reads_back_the_same_options() {
@@ -130,7 +130,7 @@ fn snap_set_is_saved_and_the_file_reads_back_the_same_options() {
     let file = part_of(&dir.read("a.odg"), "DiaCraft/document.xml");
     assert!(
         file.contains("<diacraft:words ") && file.contains("snap=\"") && file.contains("glue=\""),
-        "the words are in DiaCraft's document file: {file}"
+        "the words are in RDrawCraft's document file: {file}"
     );
     let mut again = reopened(&dir, "a.odg");
     assert_eq!(run(&mut again, "snap.settings", json!({})), held, "a session of its own reads the options and the words as they were");
@@ -145,7 +145,7 @@ fn snap_set_is_saved_and_the_file_reads_back_the_same_options() {
     assert_eq!(run(&mut reopened(&dir, "a.odg"), "snap.settings", json!({})), second);
 }
 
-/// The switches (`snap`, `glue`) are DiaCraft's own data, which the document file carried before this task: they are saved with the words.
+/// The switches (`snap`, `glue`) are RDrawCraft's own data, which the document file carried before this task: they are saved with the words.
 #[test]
 fn snap_set_of_the_switches_is_saved() {
     let dir = Dir::new();
@@ -169,7 +169,7 @@ fn snap_set_is_kept_by_a_save_through_the_undo_of_an_edit_and_is_no_step_of_its_
     assert!(part_bytes(&dir.read("a.odg"), "DiaCraft/document.xml").is_some());
     assert!(s.execute("edit.undo", &json!({})).is_err(), "no undo step: nothing to undo");
     let words = s.document().map(|doc| doc.snap_words()).unwrap_or_default();
-    assert_ne!(words, diacraft_doc::SnapWords::default());
+    assert_ne!(words, rdrawcraft_doc::SnapWords::default());
     // An edit, and the edit's undo: the drawing the undo goes to was made before the options were turned, and keeps them.
     run(&mut s, "shape.drop", json!({ "master": "rectangle", "page": 0, "x": 4.0, "y": 2.0 }));
     run(&mut s, "edit.undo", json!({}));
@@ -186,7 +186,7 @@ fn guides(s: &mut Session) -> serde_json::Value {
 }
 
 fn guide_shapes(doc: &Document) -> Vec<Shape> {
-    doc.pages.get(0).unwrap().shapes.iter().filter(|s| s.kind == diacraft_doc::ShapeType::Guide).map(|s| (**s).clone()).collect()
+    doc.pages.get(0).unwrap().shapes.iter().filter(|s| s.kind == rdrawcraft_doc::ShapeType::Guide).map(|s| (**s).clone()).collect()
 }
 
 /// Item 3: `guide.add` was refused as "a new shape that is turned or flipped" (a vertical guide is turned a quarter turn). A guide is saved now, in the file as a shape of
@@ -235,22 +235,22 @@ fn guide_add_is_saved_and_read_back_as_a_guide() {
     assert_eq!(guide_shapes(last.document().unwrap()).len(), 1);
     assert_saves_again_as_no_edit(&dir, &mut last, "a.odg");
     // The four shapes of the page are where they were.
-    assert_eq!(last.document().unwrap().pages.get(0).unwrap().shapes.iter().filter(|s| s.kind != diacraft_doc::ShapeType::Guide).count(), 4);
+    assert_eq!(last.document().unwrap().pages.get(0).unwrap().shapes.iter().filter(|s| s.kind != rdrawcraft_doc::ShapeType::Guide).count(), 4);
 }
 
 /// The bytes of `four()` saved by the writer with the theme `id` of the catalogue in its model, as the bytes of a part and nothing parsed: what a document file
 /// holds of a theme, and what the `odg` crate reads it back as.
 fn four_with_theme(id: &str) -> Vec<u8> {
     let bytes = four().bytes();
-    let (mut doc, report) = diacraft_odg::read(&bytes, &diacraft_odg::Limits::default()).expect("the package reads");
-    let theme = diacraft_engine::theme::find(id).expect("a theme of the catalogue");
-    doc.themes.push(Arc::new(diacraft_doc::Theme {
+    let (mut doc, report) = rdrawcraft_odg::read(&bytes, &rdrawcraft_odg::Limits::default()).expect("the package reads");
+    let theme = rdrawcraft_engine::theme::find(id).expect("a theme of the catalogue");
+    doc.themes.push(Arc::new(rdrawcraft_doc::Theme {
         part: Arc::from("theme/theme1.xml"),
         bytes: Arc::clone(&theme.bytes),
-        ..diacraft_doc::Theme::default()
+        ..rdrawcraft_doc::Theme::default()
     }));
-    let original = diacraft_odg::OriginalPackage { bytes: &bytes, index: &report.index };
-    diacraft_odg::write_with(&doc, Some(&original), &diacraft_odg::WriteOptions::default()).expect("the writer saves the theme").bytes
+    let original = rdrawcraft_odg::OriginalPackage { bytes: &bytes, index: &report.index };
+    rdrawcraft_odg::write_with(&doc, Some(&original), &rdrawcraft_odg::WriteOptions::default()).expect("the writer saves the theme").bytes
 }
 
 /// A theme a document file carries is bytes and nothing more when the `odg` crate reads it (that crate is no reader of DrawingML), so a model read from an `.odg`
@@ -259,7 +259,7 @@ fn four_with_theme(id: &str) -> Vec<u8> {
 #[test]
 fn theme_list_and_theme_apply_find_the_theme_a_file_carries_once_it_is_opened() {
     let dir = Dir::new();
-    let fern = diacraft_engine::theme::find("fernwood").unwrap();
+    let fern = rdrawcraft_engine::theme::find("fernwood").unwrap();
     let mut s = open_bytes_in(&dir, "a.odg", &four_with_theme("fernwood"));
     let doc = s.document().unwrap();
     assert_eq!(doc.themes.len(), 1);
@@ -323,7 +323,7 @@ fn theme_apply_is_saved_and_the_drawing_a_session_of_its_own_opens_draws_it_the_
     assert_eq!(links_of(&mine), links_of(&theirs), "the links of the shapes");
     assert_eq!(mine.styles.len(), theirs.styles.len());
     // A style sheet as read holds the `.odg` data of its slot, which the model's has not: the rest is the same.
-    let bare = |s: &diacraft_doc::Style| diacraft_doc::Style { ext: Default::default(), ..s.clone() };
+    let bare = |s: &rdrawcraft_doc::Style| rdrawcraft_doc::Style { ext: Default::default(), ..s.clone() };
     for (a, b) in mine.styles.iter().zip(theirs.styles.iter()) {
         assert_eq!(bare(a), bare(b), "style sheet {}", a.id);
     }

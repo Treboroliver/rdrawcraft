@@ -55,8 +55,8 @@ fn a_page_of_three_hundred_classes_follows_one_text_in_counted_work() {
     }
     let attributes = members_of(s.document().unwrap(), first)[1];
     run(&mut s, "shape.set_text", json!({ "id": attributes, "text": "warm" }));
-    diacraft_calc::work::reset();
+    rdrawcraft_calc::work::reset();
     run(&mut s, "shape.set_text", json!({ "id": attributes, "text": "a\nb\nc" }));
-    let steps = diacraft_calc::work::steps();
+    let steps = rdrawcraft_calc::work::steps();
     assert!(steps > 0 && steps < 5_000, "one edit among 300 classes is a few steps of its own class: {steps}");
 }

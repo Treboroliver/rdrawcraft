@@ -1,17 +1,17 @@
 //! Row 3 of the design's change table: a turned shape lines up its own sides with the like sides of shapes turned the same way and with slanted guides, and a turned
 //! or flipped shape's resize maps its handles to its sides through its corners (spec). The settings are the spec's "Settings for vectors".
 
-use diacraft_doc::{RowKey, ShapeType};
-use diacraft_engine::draw::{shape_corners, shape_frame};
-use diacraft_engine::snap::guides::add_guide;
-use diacraft_engine::snap::{Axis, Extras, OwnFrame, Query, Rect, SnapPage, Subject, Use, bounds_of, frame_of_shapes, snap_ext};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{RowKey, ShapeType};
+use rdrawcraft_engine::draw::{shape_corners, shape_frame};
+use rdrawcraft_engine::snap::guides::add_guide;
+use rdrawcraft_engine::snap::{Axis, Extras, OwnFrame, Query, Rect, SnapPage, Subject, Use, bounds_of, frame_of_shapes, snap_ext};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 use serde_json::{Value, json};
 
 use super::snap_library_settings::{at, box_in, close, corners, guide_at, marks_of, middle, near2, page_of_shapes, rect, session_of, turned};
 use super::snap_review_fixes::vector_settings;
 use crate::run;
-use diacraft_engine::Session;
+use rdrawcraft_engine::Session;
 
 #[test]
 fn a_turned_shape_lines_up_its_own_sides_with_another_turned_the_same_way() {
@@ -268,7 +268,7 @@ fn the_own_frame_of_one_turned_shape_is_its_box_and_angle_and_of_anything_else_n
         turned(4, (5.0, 9.0), 2.0, 1.0, 45.0),
     ]));
     let doc = s.document().unwrap();
-    let f = diacraft_engine::snap::frame_of_shapes(doc, 1, &[1]).expect("a frame");
+    let f = rdrawcraft_engine::snap::frame_of_shapes(doc, 1, &[1]).expect("a frame");
     assert!(
         near2(f.centre, (3.0, 3.0), 1e-12)
             && close(f.width, 2.0, 1e-12)
@@ -277,13 +277,13 @@ fn the_own_frame_of_one_turned_shape_is_its_box_and_angle_and_of_anything_else_n
         "{f:?}"
     );
     // Not turned, turned by a quarter turn (its own sides are the page's), two shapes (the box of a selection is square to the page), no shape.
-    assert!(diacraft_engine::snap::frame_of_shapes(doc, 1, &[2]).is_none());
-    assert!(diacraft_engine::snap::frame_of_shapes(doc, 1, &[3]).is_none());
-    assert!(diacraft_engine::snap::frame_of_shapes(doc, 1, &[1, 4]).is_none());
-    assert!(diacraft_engine::snap::frame_of_shapes(doc, 1, &[9]).is_none());
-    assert!(diacraft_engine::snap::frame_of_shapes(doc, 1, &[]).is_none());
+    assert!(rdrawcraft_engine::snap::frame_of_shapes(doc, 1, &[2]).is_none());
+    assert!(rdrawcraft_engine::snap::frame_of_shapes(doc, 1, &[3]).is_none());
+    assert!(rdrawcraft_engine::snap::frame_of_shapes(doc, 1, &[1, 4]).is_none());
+    assert!(rdrawcraft_engine::snap::frame_of_shapes(doc, 1, &[9]).is_none());
+    assert!(rdrawcraft_engine::snap::frame_of_shapes(doc, 1, &[]).is_none());
     // The same shape named twice is one shape.
-    assert!(diacraft_engine::snap::frame_of_shapes(doc, 1, &[4, 4]).is_some());
+    assert!(rdrawcraft_engine::snap::frame_of_shapes(doc, 1, &[4, 4]).is_some());
     // Its box round its paths is the box `bounds_of` gives.
     assert!(bounds_of(doc, 1, &[1]).is_some());
 }
@@ -423,7 +423,7 @@ fn a_turned_shape_near_two_page_guides_farther_off_together_than_the_larger_reac
 }
 
 /// The box round a shape's corners as (x0, y0, x1, y1), before the shape moves.
-fn shape_bounds(doc: &diacraft_doc::Document, id: u32) -> (f64, f64, f64, f64) {
+fn shape_bounds(doc: &rdrawcraft_doc::Document, id: u32) -> (f64, f64, f64, f64) {
     let c = shape_corners(doc, 1, id).unwrap();
     let xs = c.iter().map(|p| p.0);
     let ys = c.iter().map(|p| p.1);
@@ -518,7 +518,7 @@ fn a_turned_resize_that_moves_one_side_leaves_the_other_where_it_is_and_snaps_on
 fn a_member_of_a_turned_group_is_not_snapped_in_its_own_axes_and_a_turned_or_flipped_shape_is() {
     // `snaps_in_its_own_axes` is the question `shape.resize` and the window's preview ask: a shape that is turned or flipped and in no group that is. The member of a turned group
     // is refused by the resize in any case, so its snap is the old one's (a box square to the page).
-    use diacraft_engine::snap::snaps_in_its_own_axes;
+    use rdrawcraft_engine::snap::snaps_in_its_own_axes;
     let s = session_of(page_of_shapes(vec![
         turned(1, (3.0, 3.0), 2.0, 1.0, 30.0),
         turned(2, (9.0, 3.0), 2.0, 1.0, 0.0).cell("FlipX", "1"),
@@ -1127,7 +1127,7 @@ fn two_angles_within_a_billionth_of_a_radian_are_one_direction_and_a_few_billion
 
 /// What a drag of the turned shape `id` by (`dx`, `dy`) snaps to, asked of the library as `shape.move` asks it (the commands refuse a pin more than a million inches out, so this is the
 /// function they call): where the shape lands, and the hits.
-fn dragged(doc: &diacraft_doc::Document, id: u32, (dx, dy): (f64, f64)) -> (f64, f64, Vec<diacraft_engine::snap::Hit>) {
+fn dragged(doc: &rdrawcraft_doc::Document, id: u32, (dx, dy): (f64, f64)) -> (f64, f64, Vec<rdrawcraft_engine::snap::Hit>) {
     let page = SnapPage::read(doc, 1).unwrap();
     let b = bounds_of(doc, 1, &[id]).unwrap().rect;
     let f = frame_of_shapes(doc, 1, &[id]).expect("a turned shape has a frame");
@@ -1165,7 +1165,7 @@ fn a_slanted_guide_far_from_the_origin_is_met_by_a_turned_shape_as_at_the_origin
         let want = at((off, off), 30.0, 5.0, 0.5);
         let tol = 1.0e-9 + 64.0 * f64::EPSILON * off;
         assert!(near2((9.0 + off + dx, 9.0 + off + dy), want, tol), "{off:e}: {:?} against {want:?}", (9.0 + off + dx, 9.0 + off + dy));
-        assert!(hits.iter().any(|h| h.target == diacraft_engine::snap::Target::Guide), "{off:e}: {hits:?}");
+        assert!(hits.iter().any(|h| h.target == rdrawcraft_engine::snap::Target::Guide), "{off:e}: {hits:?}");
     }
 }
 

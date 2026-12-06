@@ -1,8 +1,8 @@
 //! What T8 draws from and T6 reads: the sections, rows and members of a shape once its master and styles are put together, and the lookup
 //! of the master shape a shape inherits from.
 
-use diacraft_doc::{CellAddr, MasterStep, Member, Owner, Resolver, RowKey, SectionKey, ShapeRef, SheetRef, Source, ValueKind, Warnings};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_doc::{CellAddr, MasterStep, Member, Owner, Resolver, RowKey, SectionKey, ShapeRef, SheetRef, Source, ValueKind, Warnings};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 
 fn page_shape(path: &[u32]) -> ShapeRef {
     ShapeRef { owner: Owner::Page(1), path: path.to_vec() }
@@ -23,7 +23,7 @@ fn ix_keys(keys: Option<Vec<SectionKey>>) -> Vec<Option<u32>> {
 // ---- sections ---------------------------------------------------------------------------------------------------------------
 
 /// A master shape with `Geometry` 0 and 1, each with a row, and an instance with `Geometry` 1 (a counterpart) and 3 (new).
-fn geometry_pair() -> diacraft_doc::Document {
+fn geometry_pair() -> rdrawcraft_doc::Document {
     let master = MasterBuilder::new().shape(ShapeBuilder::new(5).row_cell("Geometry", Some(0), RowKey::Ix(1), "X", "0").row_cell(
         "Geometry",
         Some(1),
@@ -140,7 +140,7 @@ fn a_section_of_a_family_comes_from_the_style_chain_for_a_shape_and_for_a_style(
     // On a style: the chain.
     let rows = resolver.effective_rows(&SheetRef::Style(3), &SectionKey::new("Character", None)).unwrap();
     assert_eq!(rows.iter().map(|r| r.key.clone()).collect::<Vec<_>>(), [RowKey::Ix(0)]);
-    assert_eq!(rows[0].cells[0].1.formula.source, Source::Style { id: 4, family: Some(diacraft_doc::Family::Text) });
+    assert_eq!(rows[0].cells[0].1.formula.source, Source::Style { id: 4, family: Some(rdrawcraft_doc::Family::Text) });
     // On a shape: the same, and the root for an unlisted section.
     let shape_rows = resolver.effective_rows(&sheet(&[0]), &SectionKey::new("Character", None)).unwrap();
     assert_eq!(shape_rows.len(), 1);
@@ -212,7 +212,7 @@ fn the_master_shape_a_shape_inherits_from_is_a_public_lookup() {
 // ---- members ----------------------------------------------------------------------------------------------------------------
 
 /// A master holding a group (ID 5) of 6, 7 and 8, and an instance that lists only some of them.
-fn grouped(members: Vec<ShapeBuilder>) -> diacraft_doc::Document {
+fn grouped(members: Vec<ShapeBuilder>) -> rdrawcraft_doc::Document {
     let master =
         MasterBuilder::new().shape(ShapeBuilder::new(5).group().child(ShapeBuilder::new(6)).child(ShapeBuilder::new(7)).child(ShapeBuilder::new(8)));
     let mut instance = ShapeBuilder::new(40).master(1).group();
@@ -458,7 +458,7 @@ fn a_row_deleted_on_a_style_stops_the_styles_below_it() {
     assert!(resolver.resolve(&SheetRef::Style(1), &addr).is_none(), "on the deleting style itself");
     assert!(resolver.effective_rows(&sheet(&[0]), &SectionKey::new("Character", None)).unwrap().is_empty());
     let direct = resolver.resolve(&sheet(&[1]), &addr).unwrap();
-    assert_eq!(direct.formula.source, Source::Style { id: 2, family: Some(diacraft_doc::Family::Text) });
+    assert_eq!(direct.formula.source, Source::Style { id: 2, family: Some(rdrawcraft_doc::Family::Text) });
 }
 
 #[test]
@@ -528,9 +528,9 @@ fn a_cached_result_written_into_a_row_the_master_deleted_is_read_back() {
     let master = MasterBuilder::new().shape(ShapeBuilder::new(5).del_row("Geometry", Some(0), RowKey::Ix(1)));
     let mut doc = DocBuilder::new().master(1, master).page(1, PageBuilder::new().shape(ShapeBuilder::new(10).master(1))).build();
     let addr = CellAddr::in_row("Geometry", Some(0), RowKey::Ix(1), "X");
-    let edit = diacraft_doc::CellEdit::Cached { value: diacraft_doc::Value::from_text("4"), error: None, unit: None };
-    let out = doc.write_cell(&sheet(&[0]), &addr, edit, diacraft_doc::WriteOrigin::Evaluation);
-    assert_eq!(out, Ok(diacraft_doc::WriteOutcome::Written));
+    let edit = rdrawcraft_doc::CellEdit::Cached { value: rdrawcraft_doc::Value::from_text("4"), error: None, unit: None };
+    let out = doc.write_cell(&sheet(&[0]), &addr, edit, rdrawcraft_doc::WriteOrigin::Evaluation);
+    assert_eq!(out, Ok(rdrawcraft_doc::WriteOutcome::Written));
     let r = Resolver::new(&doc).resolve(&sheet(&[0]), &addr).expect("the value written is not lost");
     assert_eq!(r.value.cell.and_then(|c| c.value.as_ref()).map(|v| v.text().to_owned()), Some("4".to_owned()));
 }
@@ -554,7 +554,7 @@ fn a_sheet_with_many_sections_is_read_as_a_scan_would_read_it() {
     // wrong `IX` finds nothing, and the lists of sections and of names are the scan's.
     use std::sync::Arc;
 
-    use diacraft_doc::{Cell, CellName, Lookup, Row, Section, Value};
+    use rdrawcraft_doc::{Cell, CellName, Lookup, Row, Section, Value};
     let mut doc = DocBuilder::new().page(1, PageBuilder::new().shape(ShapeBuilder::new(10))).build();
     let mut sections: Vec<Arc<Section>> = Vec::new();
     let put = |section: &mut Section, value: &str| {
@@ -659,7 +659,7 @@ fn a_master_shape_with_del_is_not_an_omitted_member() {
 // ---- the rows of a section with no cell resolved ----------------------------------------------------------------
 
 /// A master with a `Scratch` section of rows 0 to 2 and an instance that adds a cell to row 1, a row 5 and deletes row 2.
-fn scratch_rows() -> diacraft_doc::Document {
+fn scratch_rows() -> rdrawcraft_doc::Document {
     let master = MasterBuilder::new().shape(
         ShapeBuilder::new(5)
             .row_cell("Scratch", None, RowKey::Ix(0), "X", "0")
@@ -716,7 +716,7 @@ fn a_row_that_is_deleted_or_not_there_and_a_sheet_that_is_not_there_have_no_cell
 
 #[test]
 fn the_sheets_a_cell_is_looked_for_on_are_listed_nearest_first_by_the_class_of_the_cell() {
-    use diacraft_doc::CellClass;
+    use rdrawcraft_doc::CellClass;
     let master = MasterBuilder::new().shape(ShapeBuilder::new(5).links(None, Some(2), None));
     let doc = DocBuilder::new()
         .style(2, StyleBuilder::new().links(None, Some(3), None))
@@ -726,7 +726,7 @@ fn the_sheets_a_cell_is_looked_for_on_are_listed_nearest_first_by_the_class_of_t
         .build();
     let resolver = Resolver::new(&doc);
     let sources = |class: CellClass| -> Vec<Source> { resolver.lookup_layers(&sheet(&[0]), class).unwrap().into_iter().map(|(s, _)| s).collect() };
-    let fill = diacraft_doc::Family::Fill;
+    let fill = rdrawcraft_doc::Family::Fill;
     // A fill cell: the shape, its master shape, then the chain of the fill style the master shape names, and no root.
     assert_eq!(
         sources(CellClass::FillFamily),

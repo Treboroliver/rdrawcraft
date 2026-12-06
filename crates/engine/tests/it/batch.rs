@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use diacraft_engine::{EngineError, MAX_BATCH_STEPS, Session};
+use rdrawcraft_engine::{EngineError, MAX_BATCH_STEPS, Session};
 use serde_json::{Value, json};
 
 use crate::{bad_params_msg, check_session, page_names, run, session_with_history, snapshot};
@@ -199,7 +199,7 @@ fn a_batch_of_queries_changes_and_records_nothing_but_its_journal_entry() {
     let mut s = session_with_history();
     let before = snapshot(&s);
     let result = run(&mut s, "command.batch", batch(vec![step("app.version", json!({})), step("document.inspect", json!({}))]));
-    assert_eq!(result["results"][0]["app"], "diacraft");
+    assert_eq!(result["results"][0]["app"], "rdrawcraft");
     assert_eq!(result["results"][1]["pages"].as_array().map(Vec::len), Some(2));
     let after = snapshot(&s);
     assert_eq!((after.document, after.undo_steps, after.revision), (before.document, before.undo_steps, before.revision));
@@ -226,7 +226,7 @@ fn a_batch_needs_a_document() {
 fn a_batch_that_fills_the_document_fails_whole() {
     let mut s = session_with_history();
     // One page short of the limit, so that the batch's first page fits and its second does not.
-    while s.document().map(|d| d.pages.len()) < Some(diacraft_doc::MAX_PAGES - 1) {
+    while s.document().map(|d| d.pages.len()) < Some(rdrawcraft_doc::MAX_PAGES - 1) {
         run(&mut s, "page.add", json!({}));
     }
     let e = failing(&mut s, &batch(vec![step("page.add", json!({"name": "Fits"})), step("page.add", json!({"name": "Too many"}))]));

@@ -1,7 +1,7 @@
 //! `MoveTo`, `RelMoveTo`, `LineTo`, `RelLineTo`, and the pen (MOVETO, LINETO).
 
-use diacraft_geom::kurbo::{ParamCurve, PathEl, PathSeg, Shape};
-use diacraft_geom::{GeomError, GeomRow, WarningKind, build_path, build_paths};
+use rdrawcraft_geom::kurbo::{ParamCurve, PathEl, PathSeg, Shape};
+use rdrawcraft_geom::{GeomError, GeomRow, WarningKind, build_path, build_paths};
 
 use crate::{EPS, assert_near, assert_pt, build, build_plain, extents, ln, mv, rel_ln, rel_mv, segments, size, vertices};
 

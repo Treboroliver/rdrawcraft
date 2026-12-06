@@ -17,12 +17,12 @@ fn digest(n: usize) -> String {
     format!("{:064x}", 0xabc0_0000_0000_u64 + n as u64)
 }
 
-/// The sums of a release of `version`: three of the downloads and the six bundles, in the order the shell sorts them (`sha256sum diacraft-*`).
+/// The sums of a release of `version`: three of the downloads and the six bundles, in the order the shell sorts them (`sha256sum rdrawcraft-*`).
 fn sums(version: &str) -> String {
     let mut names: Vec<String> = vec![
-        format!("diacraft-{version}-linux-x86_64.AppImage"),
-        format!("diacraft-{version}-macos-arm64.dmg"),
-        format!("diacraft-{version}-windows-x64.msi"),
+        format!("rdrawcraft-{version}-linux-x86_64.AppImage"),
+        format!("rdrawcraft-{version}-macos-arm64.dmg"),
+        format!("rdrawcraft-{version}-windows-x64.msi"),
     ];
     names.extend(BUNDLES.iter().map(|bundle| mcp::bundle_name(version, bundle)));
     names.sort();
@@ -33,7 +33,7 @@ fn hash_of(sums: &str, name: &str) -> String {
     sums.lines().find_map(|line| line.strip_suffix(&format!("  {name}")).map(str::to_owned)).unwrap()
 }
 
-const REPOSITORY: &str = "https://github.com/intergrado/diacraft";
+const REPOSITORY: &str = "https://github.com/Treboroliver/rdrawcraft";
 
 fn entry(sums: &str) -> Result<Value, String> {
     let version = workspace_version();
@@ -46,12 +46,12 @@ fn the_six_bundles_are_one_for_each_system_and_cpu_the_downloads_are_built_for()
     assert_eq!(
         names,
         [
-            "diacraft-mcp-0.2.2-linux-x86_64.mcpb",
-            "diacraft-mcp-0.2.2-linux-aarch64.mcpb",
-            "diacraft-mcp-0.2.2-windows-x64.mcpb",
-            "diacraft-mcp-0.2.2-windows-arm64.mcpb",
-            "diacraft-mcp-0.2.2-macos-arm64.mcpb",
-            "diacraft-mcp-0.2.2-macos-x86_64.mcpb",
+            "rdrawcraft-mcp-0.2.2-linux-x86_64.mcpb",
+            "rdrawcraft-mcp-0.2.2-linux-aarch64.mcpb",
+            "rdrawcraft-mcp-0.2.2-windows-x64.mcpb",
+            "rdrawcraft-mcp-0.2.2-windows-arm64.mcpb",
+            "rdrawcraft-mcp-0.2.2-macos-arm64.mcpb",
+            "rdrawcraft-mcp-0.2.2-macos-x86_64.mcpb",
         ]
     );
     // The registry wants "mcp" in the address of a bundle; the name has it twice over, as a word and as the extension's start.
@@ -68,8 +68,8 @@ fn the_entry_names_the_server_by_the_domain_and_each_bundle_by_its_address_and_h
     let entry = entry(&sums).unwrap();
     assert_eq!(entry["$schema"], "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json");
     // The reverse of diacraft.app, which the domain's file at /.well-known/mcp-registry-auth proves.
-    assert_eq!(entry["name"], "app.diacraft/diacraft");
-    assert_eq!(entry["title"], "DiaCraft");
+    assert_eq!(entry["name"], "app.rdrawcraft/rdrawcraft");
+    assert_eq!(entry["title"], "RDrawCraft");
     assert_eq!(entry["version"], version.as_str());
     assert_eq!(entry["websiteUrl"], "https://diacraft.dev");
     assert_eq!(entry["repository"], serde_json::json!({"url": REPOSITORY, "source": "github"}));
@@ -150,7 +150,7 @@ fn a_line_that_is_not_a_sum_a_repeated_name_and_a_bundle_nobody_listed_are_refus
     let hash = hash_of(&good, &first_bundle);
     for (bad, said) in [
         (format!("{good}{}  {first_bundle}\n", digest(99)), "twice"),
-        (format!("{good}{}  diacraft-mcp-{version}-other-x86_64.mcpb\n", digest(98)), "not one of the bundles"),
+        (format!("{good}{}  rdrawcraft-mcp-{version}-other-x86_64.mcpb\n", digest(98)), "not one of the bundles"),
         (good.replace(&hash, &hash.to_uppercase()), "not a SHA-256"),
         (good.replace(&hash, &hash[..63]), "not a SHA-256"),
         (good.replace(&format!("{hash}  "), &format!("{hash} ")), "not a line of sha256sum"),
@@ -168,7 +168,7 @@ fn a_sums_file_of_hostile_size_is_refused_before_it_is_read() {
     let error = entry(&huge).unwrap_err();
     assert!(error.contains("too large"), "{error}");
     // Under the size limit and over the limit of lines: 300 lines of some 80 bytes.
-    let many: String = (0..300).map(|n| format!("{}  diacraft-{n}.zip\n", digest(n))).collect();
+    let many: String = (0..300).map(|n| format!("{}  rdrawcraft-{n}.zip\n", digest(n))).collect();
     assert!(many.len() < mcp::MAX_SUMS);
     let error = entry(&many).unwrap_err();
     assert!(error.contains("lines"), "{error}");
@@ -183,13 +183,13 @@ fn a_sums_file_of_hostile_size_is_refused_before_it_is_read() {
 fn the_repository_must_be_an_address_of_github() {
     let version = workspace_version();
     for bad in
-        ["http://github.com/intergrado/diacraft", "https://example.invalid/a/b", "https://github.com/intergrado", "https://github.com/a/b/c", ""]
+        ["http://github.com/Treboroliver/rdrawcraft", "https://example.invalid/a/b", "https://github.com/intergrado", "https://github.com/a/b/c", ""]
     {
         let error = mcp::server_json(&sums(&version), &version, bad).unwrap_err();
         assert!(error.contains("repository"), "{bad}: {error}");
     }
     // The address may end in `.git` or a slash, as a manifest writes it; the entry has neither.
-    let text = mcp::server_json(&sums(&version), &version, "https://github.com/intergrado/diacraft.git").unwrap();
+    let text = mcp::server_json(&sums(&version), &version, "https://github.com/Treboroliver/rdrawcraft.git").unwrap();
     let entry: Value = serde_json::from_str(&text).unwrap();
     assert_eq!(entry["repository"]["url"], REPOSITORY);
 }
@@ -208,7 +208,7 @@ fn the_command_writes_the_file_it_is_asked_for_or_prints_it() {
     let said = xtask(&["mcp-server-json", sums_path.to_str().unwrap(), "--out", out.to_str().unwrap()]);
     assert!(said.status.success(), "{}", String::from_utf8_lossy(&said.stderr));
     let written: Value = serde_json::from_str(&std::fs::read_to_string(&out).unwrap()).unwrap();
-    assert_eq!(written["name"], "app.diacraft/diacraft");
+    assert_eq!(written["name"], "app.rdrawcraft/rdrawcraft");
     // With no `--out` the entry is on the standard output, and the same.
     let printed = xtask(&["mcp-server-json", sums_path.to_str().unwrap()]);
     assert!(printed.status.success());

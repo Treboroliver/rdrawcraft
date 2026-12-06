@@ -13,7 +13,7 @@ use crate::support::{Rest, Window, click, press, run_command};
 const WIDE: [f32; 2] = [1280.0, 900.0];
 /// The templates the engine lists: the four of the first batches, and the ones of the second stencil batch as their stencils ship (STENCIL2).
 fn templates() -> Vec<&'static str> {
-    diacraft_engine::template::templates().iter().map(|t| t.id).collect()
+    rdrawcraft_engine::template::templates().iter().map(|t| t.id).collect()
 }
 
 /// A press on a template's tile, which opens its detail, and a press on Create there ("picking a tile opens a dialog ... and a large Create button").
@@ -69,7 +69,7 @@ fn a_template_tile_makes_a_new_drawing_from_the_template() {
     create_from(&mut w, "basic_flowchart");
     w.rest();
     assert!(w.state().window_state()["backstage"].is_null(), "the File view closes behind the new drawing");
-    assert_eq!(w.state().window_title(), "Drawing2 - DiaCraft");
+    assert_eq!(w.state().window_title(), "Drawing2 - RDrawCraft");
     // Basic Flowchart: portrait, the theme Fernwood, the flowchart shapes first.
     let setup = w.state_mut().execute("page.setup", &json!({})).unwrap();
     assert_eq!(setup["orientation"], "portrait", "{setup}");
@@ -82,7 +82,7 @@ fn a_template_tile_makes_a_new_drawing_from_the_template() {
     create_from(&mut w, "basic_diagram");
     w.rest();
     assert!(!w.state().prompt_open());
-    assert_eq!(w.state().window_title(), "Drawing3 - DiaCraft");
+    assert_eq!(w.state().window_title(), "Drawing3 - RDrawCraft");
     let listed = w.state_mut().execute("theme.list", &json!({})).unwrap();
     assert_eq!(listed["page"]["theme"], "none");
     assert_eq!(w.state_mut().execute("page.setup", &json!({})).unwrap()["orientation"], "landscape");
@@ -102,12 +102,12 @@ fn a_template_tile_asks_about_unsaved_changes_first() {
     w.get_by_label("Cancel").click();
     w.rest();
     assert!(!w.state().prompt_open());
-    assert_eq!(w.state().window_title(), "*Drawing1 - DiaCraft", "still the same drawing, with its change");
+    assert_eq!(w.state().window_title(), "*Drawing1 - RDrawCraft", "still the same drawing, with its change");
     press(&mut w, "backstage.detail.create");
     w.get_by_label("Don't Save").click();
     w.rest();
     assert!(w.state().window_state()["backstage"].is_null());
-    assert_eq!(w.state().window_title(), "Drawing2 - DiaCraft");
+    assert_eq!(w.state().window_title(), "Drawing2 - RDrawCraft");
     assert_eq!(rows(&mut w), ["Basic Shapes", "Arrow Shapes"], "the template's own stencils");
 }
 

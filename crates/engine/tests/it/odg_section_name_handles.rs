@@ -8,10 +8,10 @@
 //!
 //! Each case opens a drawing written by hand, resizes the shape through the command a window uses, saves, and reads what the file says of the modifiers.
 
-use diacraft_calc::{Budget, Changes, EvalOptions, commit_changed};
-use diacraft_doc::{CellAddr, CellEdit, Document, Lookup, Owner, RowKey, ShapeRef, SheetRef, Value, WriteOrigin};
-use diacraft_engine::Session;
-use diacraft_odg::{Limits, OriginalPackage, WriteOptions, read, write_with};
+use rdrawcraft_calc::{Budget, Changes, EvalOptions, commit_changed};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, Lookup, Owner, RowKey, ShapeRef, SheetRef, Value, WriteOrigin};
+use rdrawcraft_engine::Session;
+use rdrawcraft_odg::{Limits, OriginalPackage, WriteOptions, read, write_with};
 use serde_json::json;
 
 use crate::odg_build::{Dir, Drawing, content_of, id_of, open_drawing};
@@ -140,7 +140,7 @@ fn a_resize_keeps_draw_modifiers_for_an_x_handle_a_y_handle_both_a_shifted_view_
 }
 
 /// The page's first shape's cell, as the model holds it.
-fn cell_of(doc: &Document, section: &str, row: &str, cell: &str) -> Option<diacraft_doc::Cell> {
+fn cell_of(doc: &Document, section: &str, row: &str, cell: &str) -> Option<rdrawcraft_doc::Cell> {
     let sheet = doc.sheet_of(&SheetRef::Shape(ShapeRef::top(Owner::Page(doc.pages.get(0).unwrap().id), 0)))?;
     match sheet.lookup(&CellAddr::in_row(section, None, RowKey::name(row), cell)) {
         Lookup::Found(c) => Some(c.clone()),
@@ -163,7 +163,7 @@ fn a_drag_still_changes_the_modifier_and_a_resize_after_it_keeps_the_new_one() {
         assert!(!done.budget_exhausted && !done.memory_exhausted);
     };
     // The drag: the handle goes to an eighth of the width.
-    let formula = std::sync::Arc::new(diacraft_formula::parse("Width*0.125"));
+    let formula = std::sync::Arc::new(rdrawcraft_formula::parse("Width*0.125"));
     doc.write_cell(&sheet, &handle, CellEdit::Formula { formula, value: None }, WriteOrigin::Drawing).unwrap();
     settle(&mut doc, &handle);
     assert!(close(modifier(&doc, 0), 2700.0), "the modifier follows the handle: {}", modifier(&doc, 0));

@@ -5,7 +5,7 @@
 //! three look: at the document (`doc_inspect`) and, with the app attached, at its window (`ui_inspect`,
 //! `ui_screenshot`).
 
-use diacraft_engine::{MAX_BATCH_STEPS, guard, shown};
+use rdrawcraft_engine::{MAX_BATCH_STEPS, guard, shown};
 use serde_json::{Map, Value, json};
 
 use crate::backend::Backend;
@@ -37,7 +37,7 @@ const TOOLS: &[Tool] = &[
         name: "command_list",
         title: "List commands",
         description: "List the commands: id, label, menu place, shortcut, parameter doc and whether each can run now (disabled_reason says why not). \
-                      Every action in DiaCraft is a command. Narrow the list with filter (a case-insensitive part of the id or label), enabled_only, \
+                      Every action in RDrawCraft is a command. Narrow the list with filter (a case-insensitive part of the id or label), enabled_only, \
                       and brief, which leaves out the parameter docs.",
         read_only: true,
         schema: command_list_schema,
@@ -74,8 +74,8 @@ const TOOLS: &[Tool] = &[
     Tool {
         name: "ui_inspect",
         title: "Inspect the window",
-        description: "The state of the DiaCraft window: frames drawn, size, status bar text, any notice, and how many panics the guards caught. \
-                      Needs the app (diacraft-cli mcp --connect, or the default mode with the app running).",
+        description: "The state of the RDrawCraft window: frames drawn, size, status bar text, any notice, and how many panics the guards caught. \
+                      Needs the app (rdrawcraft-cli mcp --connect, or the default mode with the app running).",
         read_only: true,
         schema: no_arguments_schema,
         run: ui_inspect,
@@ -281,8 +281,8 @@ fn need_app(backend: &Backend, tool: &str) -> Result<(), String> {
         return Ok(());
     }
     Err(format!(
-        "`{tool}` needs the app: this server runs a headless session, which has no window. Start DiaCraft with `diacraft --control 7997`, \
-         then `diacraft-cli mcp --connect 127.0.0.1:7997` (or `diacraft-cli mcp` with no flag, which looks for the app there)"
+        "`{tool}` needs the app: this server runs a headless session, which has no window. Start RDrawCraft with `rdrawcraft --control 7997`, \
+         then `rdrawcraft-cli mcp --connect 127.0.0.1:7997` (or `rdrawcraft-cli mcp` with no flag, which looks for the app there)"
     ))
 }
 

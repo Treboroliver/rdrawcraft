@@ -10,10 +10,10 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::mpsc::channel;
 
-use diacraft_engine::{EngineError, Session};
-use diacraft_testkit::package::{PageSpec, Pkg, VsdxBuilder, shape};
-use diacraft_ui_egui::render_worker::bundled_drawer;
-use diacraft_ui_egui::{DiacraftApp, SavePicker};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_testkit::package::{PageSpec, Pkg, VsdxBuilder, shape};
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
+use rdrawcraft_ui_egui::{RdrawcraftApp, SavePicker};
 use egui::{Key, Modifiers, ViewportCommand, ViewportEvent, ViewportId};
 use egui_kittest::kittest::Queryable;
 use serde_json::json;
@@ -57,7 +57,7 @@ fn window_choosing(dir: &TempDir, name: &str, bytes: &[u8], chooser: SavePicker)
     let path = fixture::write(dir.path(), name, bytes);
     let mut session = Session::new();
     session.execute("file.open", &json!({"path": path.to_str().unwrap()})).unwrap();
-    let app = DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()).with_save_picker(chooser);
+    let app = RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()).with_save_picker(chooser);
     let mut w = fast_window(app, [1280.0, 900.0]);
     w.rest();
     (w, path)
@@ -72,7 +72,7 @@ fn picker_answering(paths: Vec<PathBuf>) -> SavePicker {
 /// The names of the parts of the package at `path`.
 fn parts(path: &Path) -> Vec<String> {
     let bytes = std::fs::read(path).unwrap();
-    let package = diacraft_opc::Package::read(&bytes, &diacraft_opc::Limits::default()).unwrap();
+    let package = rdrawcraft_opc::Package::read(&bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     package.parts().map(str::to_owned).collect()
 }
 
@@ -143,7 +143,7 @@ fn cancel_leaves_the_document_and_its_path_as_they_were() {
         assert!(!out.exists(), "nothing was written (escape: {escape})");
         assert_eq!(std::fs::read(&path).unwrap(), bytes);
         assert_eq!(w.state().session().path(), Some(path.as_path()), "the drawing still has its own file");
-        assert_eq!(w.state().window_title(), "*plan.vsdm - DiaCraft", "still the drawing, still unsaved (escape: {escape})");
+        assert_eq!(w.state().window_title(), "*plan.vsdm - RDrawCraft", "still the drawing, still unsaved (escape: {escape})");
         assert_eq!(w.state().session().revision(), revision);
         assert!(w.state().open_error().is_none());
     }
@@ -164,7 +164,7 @@ fn save_without_writes_the_file_with_no_macro_project_and_says_so() {
     assert!(out.exists(), "the file was written");
     assert!(!parts(&out).iter().any(|p| p.to_ascii_lowercase().contains("vba")), "{:?}", parts(&out));
     assert_eq!(std::fs::read(&path).unwrap(), bytes, "the macro-enabled file is untouched");
-    assert_eq!(w.state().window_title(), "out.vsdx - DiaCraft", "the drawing is named for its new file");
+    assert_eq!(w.state().window_title(), "out.vsdx - RDrawCraft", "the drawing is named for its new file");
     assert!(!w.state().is_dirty());
     let notice = w.state().notice().unwrap_or_default().to_owned();
     assert!(notice.starts_with("Saved out.vsdx. The macro project was left out of the new file"), "a sentence after the full stop: {notice}");
@@ -285,7 +285,7 @@ fn what_waited_on_a_cancelled_save_does_not_come_back_with_a_later_one() {
     // Save As to a type that holds the macros: it works, and nothing else happens after it.
     save_as(&mut w);
     assert!(!w.state().macros_prompt_open() && dir.file("kept.vstm").exists());
-    assert_eq!(w.state().window_title(), "kept.vstm - DiaCraft", "the drawing was saved and not replaced by a new one");
+    assert_eq!(w.state().window_title(), "kept.vstm - RDrawCraft", "the drawing was saved and not replaced by a new one");
 }
 
 /// A close the desktop asks for while the card is up is held back and not asked about on top of it.
@@ -332,12 +332,12 @@ fn controlled_on_macros(
     dir: &TempDir,
     (name, content_type): (&str, &str),
     answers: Vec<PathBuf>,
-) -> (Window, std::sync::mpsc::Sender<diacraft_ui_egui::ControlRequest>, PathBuf) {
+) -> (Window, std::sync::mpsc::Sender<rdrawcraft_ui_egui::ControlRequest>, PathBuf) {
     let path = fixture::write(dir.path(), name, &with_macros(content_type));
     let mut session = Session::new();
     session.execute("file.open", &json!({"path": path.to_str().unwrap()})).unwrap();
     let (tx, rx) = channel();
-    let app = DiacraftApp::new(session, Some(rx)).with_inline_pictures(bundled_drawer()).with_save_picker(picker_answering(answers));
+    let app = RdrawcraftApp::new(session, Some(rx)).with_inline_pictures(bundled_drawer()).with_save_picker(picker_answering(answers));
     let mut w = window(app, [1280.0, 900.0]);
     w.rest();
     (w, tx, path)
@@ -376,7 +376,7 @@ fn a_file_opened_by_a_program_closes_the_card() {
     w.rest();
     answer.try_recv().expect("the file was read").unwrap();
     assert_no_macros_card(&mut w, &dir, "file.open");
-    assert_eq!(w.state().window_title(), "other.vsdx - DiaCraft");
+    assert_eq!(w.state().window_title(), "other.vsdx - RDrawCraft");
 }
 
 /// What waited on the save goes with the card: a later save that works does not bring back the New (or the close) the old question was asked for.
@@ -395,7 +395,7 @@ fn what_waited_on_the_save_goes_when_the_drawing_is_replaced_under_the_card() {
     // The new drawing is saved by the person, to a name the dialog gives: it is saved, and no other new drawing follows it.
     save_as(&mut w);
     assert!(dir.file("kept.vsdx").exists(), "the second answer of the dialog was used");
-    assert_eq!(w.state().window_title(), "kept.vsdx - DiaCraft", "saved, and not replaced by a New that waited for the old save (it was {title})");
+    assert_eq!(w.state().window_title(), "kept.vsdx - RDrawCraft", "saved, and not replaced by a New that waited for the old save (it was {title})");
 }
 
 /// A save that fails after the choice is told in the banner, and the card is not asked a second time.
@@ -415,7 +415,7 @@ fn a_save_that_fails_after_the_choice_is_told_in_the_banner_and_not_asked_again(
     let words = w.state().open_error().expect("the refusal is shown in the banner").to_owned();
     assert!(words.contains("not saved"), "{words}");
     assert!(!out.exists() && path.exists());
-    assert_eq!(w.state().window_title(), "plan.vsdm - DiaCraft");
+    assert_eq!(w.state().window_title(), "plan.vsdm - RDrawCraft");
 }
 
 /// A program's save is the engine's: the refusal is an error, and no card opens (a command never asks); with `drop_macros` it saves.
@@ -426,7 +426,7 @@ fn a_program_that_asks_for_the_save_gets_the_error_and_no_card() {
     let mut session = Session::new();
     session.execute("file.open", &json!({"path": path.to_str().unwrap()})).unwrap();
     let (tx, rx) = channel();
-    let mut w = window(DiacraftApp::new(session, Some(rx)).with_inline_pictures(bundled_drawer()), [900.0, 600.0]);
+    let mut w = window(RdrawcraftApp::new(session, Some(rx)).with_inline_pictures(bundled_drawer()), [900.0, 600.0]);
     let out = dir.file("out.vsdx");
     let asked = json!({"command": "file.save_as", "params": {"path": out.to_str().unwrap()}});
     let refused = call(&mut w, &tx, "engine.execute", asked).unwrap_err();
@@ -459,11 +459,11 @@ fn the_card_fits_a_narrow_window_and_a_wide_one() {
     }
 }
 
-/// Writes a drawing with a macro project where the run of the real window can open it: `DIACRAFT_DEMO_DIR` names the folder. Not a test unless asked for.
+/// Writes a drawing with a macro project where the run of the real window can open it: `RDRAWCRAFT_DEMO_DIR` names the folder. Not a test unless asked for.
 #[test]
-#[ignore = "writes plan.vsdm to the folder in DIACRAFT_DEMO_DIR, for opening it in the running window"]
+#[ignore = "writes plan.vsdm to the folder in RDRAWCRAFT_DEMO_DIR, for opening it in the running window"]
 fn write_the_drawing_with_macros() {
-    let dir = PathBuf::from(std::env::var("DIACRAFT_DEMO_DIR").expect("DIACRAFT_DEMO_DIR names the folder to write to"));
+    let dir = PathBuf::from(std::env::var("RDRAWCRAFT_DEMO_DIR").expect("RDRAWCRAFT_DEMO_DIR names the folder to write to"));
     std::fs::create_dir_all(&dir).unwrap();
     let bytes = fixture::demo_builder(None)
         .document_type(DRAWING_WITH_MACROS)
@@ -508,7 +508,7 @@ fn saving_as_the_macro_enabled_type_keeps_the_project_and_writes_no_macro_free_f
             parts(&dir.file(twin))
         );
         assert_eq!(std::fs::read(&path).unwrap(), bytes, "{name}: the file the drawing came from is untouched");
-        assert_eq!(w.state().window_title(), format!("{twin} - DiaCraft"), "{name}: the drawing is the file written");
+        assert_eq!(w.state().window_title(), format!("{twin} - RDrawCraft"), "{name}: the drawing is the file written");
         assert!(!w.state().is_dirty() && w.state().open_error().is_none(), "{name}: {:?}", w.state().open_error());
         assert!(w.state().notice().is_some_and(|n| n.starts_with(&format!("Saved {twin}."))), "{name}: {:?}", w.state().notice());
         assert!(w.state().save_note().is_none(), "{name}: a VSDX file saved as VSDX carries nothing across, so there is no note");
@@ -564,10 +564,10 @@ fn a_macro_enabled_name_that_is_there_is_asked_about_before_it_is_replaced() {
                 parts(&dir.file("out.vsdm")).iter().any(|p| p.to_ascii_lowercase().contains("vba")),
                 "the project is in the file that replaced the other"
             );
-            assert_eq!(w.state().window_title(), "out.vsdm - DiaCraft");
+            assert_eq!(w.state().window_title(), "out.vsdm - RDrawCraft");
         } else {
             assert_eq!(std::fs::read(dir.file("out.vsdm")).unwrap(), b"somebody else's file", "Cancel leaves it");
-            assert_eq!(w.state().window_title(), "*plan.vsdm - DiaCraft", "still the drawing, still unsaved");
+            assert_eq!(w.state().window_title(), "*plan.vsdm - RDrawCraft", "still the drawing, still unsaved");
             assert_eq!(w.state().session().path(), Some(path.as_path()));
         }
         assert!(!dir.file("out.vsdx").exists());

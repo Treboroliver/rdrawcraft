@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 
 use crate::write_core::{Open, open, real};
 use crate::write_new::rectangle;
@@ -17,8 +17,8 @@ fn write(name: &str, o: &Open) {
 }
 
 fn reverse(doc: &mut Document) {
-    let pages: Vec<Arc<diacraft_doc::Page>> = doc.pages.iter().rev().cloned().collect();
-    doc.pages = diacraft_doc::SharedVec::from_vec(pages);
+    let pages: Vec<Arc<rdrawcraft_doc::Page>> = doc.pages.iter().rev().cloned().collect();
+    doc.pages = rdrawcraft_doc::SharedVec::from_vec(pages);
 }
 
 #[test]
@@ -46,8 +46,8 @@ fn the_files_for_the_black_box_check_of_pages() {
     let mut wide = new_page(&o.doc, 2, "Wide", vec![rectangle(1, "Box", (3.0, 3.0, 4.0, 2.0))]);
     {
         let sheet = Arc::make_mut(&mut wide.sheet);
-        sheet.cells.get_mut("PageWidth").unwrap().value = diacraft_doc::Value::from_number(crate::drawing::cm(29.7));
-        sheet.cells.get_mut("PageHeight").unwrap().value = diacraft_doc::Value::from_number(crate::drawing::cm(42.0));
+        sheet.cells.get_mut("PageWidth").unwrap().value = rdrawcraft_doc::Value::from_number(crate::drawing::cm(29.7));
+        sheet.cells.get_mut("PageHeight").unwrap().value = rdrawcraft_doc::Value::from_number(crate::drawing::cm(42.0));
     }
     o.doc.pages.push(Arc::new(wide));
     let same = new_page(&o.doc, 3, "Same size", Vec::new());

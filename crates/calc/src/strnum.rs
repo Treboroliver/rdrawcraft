@@ -4,8 +4,8 @@
 //! **Project rule:** the invariant culture, so a document reads the same on every machine: a sign,
 //! digits, one point, an exponent, and blanks round them; no digit group separator. To flip, change `parse_decimal` and nothing else.
 
-use diacraft_formula::Expr;
-use diacraft_units::{Quantity, Unit, parse_unit};
+use rdrawcraft_formula::Expr;
+use rdrawcraft_units::{Quantity, Unit, parse_unit};
 
 /// A finite decimal number, as `Convert.ToDouble` reads it in the invariant culture: blanks, a sign, digits with at most one point, and
 /// an exponent. `None` for anything else, `inf`, `nan` and hexadecimal included, and for a number too large for a double.
@@ -122,7 +122,7 @@ fn read_unit_text(value: f64, text: &str) -> Option<Quantity> {
 /// `None` for a unit that cannot have a power (the base list leaves out acre, hectare, percent and the compound units) and for a
 /// power out of range (the caller makes `#DIM!` of it).
 pub fn multidimensional(value: f64, unit: Unit, power: i8) -> Option<Quantity> {
-    use diacraft_units::Measure;
+    use rdrawcraft_units::Measure;
     match unit.measure() {
         Measure::Length | Measure::Angle | Measure::Duration | Measure::Date => {}
         Measure::None | Measure::Area | Measure::Percent => return None,
@@ -216,18 +216,18 @@ fn scan_uint(t: &str) -> Option<(f64, &str)> {
 
 /// A literal the formula grammar reads: `8FT 4IN`, `10°15'30"`, `2C4`, `3P6`. `None` for text that is not one literal.
 fn read_as_literal(t: &str) -> Option<Quantity> {
-    let formula = diacraft_formula::parse(t);
+    let formula = rdrawcraft_formula::parse(t);
     let expr = formula.ast.ok()?;
     let (negative, expr) = match expr {
-        Expr::Unary(diacraft_formula::UnaryOp::Minus, inner) => (true, *inner),
-        Expr::Unary(diacraft_formula::UnaryOp::Plus, inner) => (false, *inner),
+        Expr::Unary(rdrawcraft_formula::UnaryOp::Minus, inner) => (true, *inner),
+        Expr::Unary(rdrawcraft_formula::UnaryOp::Plus, inner) => (false, *inner),
         other => (false, other),
     };
     let Expr::Number(n) = expr else { return None };
     let q = match n.quantity() {
         Some(q) => q,
         None => match n {
-            diacraft_formula::Number::Measured { value, unit, power: Some(p) } => multidimensional(value, unit, i8::try_from(p).ok()?)?,
+            rdrawcraft_formula::Number::Measured { value, unit, power: Some(p) } => multidimensional(value, unit, i8::try_from(p).ok()?)?,
             _ => return None,
         },
     };

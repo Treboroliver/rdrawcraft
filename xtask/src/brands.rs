@@ -1,6 +1,6 @@
 //! `cargo xtask brands`: no other vendor's product or company names in what users and agents read.
 //!
-//! DiaCraft names its own features; where a comparison is needed, text says "the reference app".
+//! RDrawCraft names its own features; where a comparison is needed, text says "the reference app".
 //! Scanned:
 //! * string literals in Rust sources (command labels and params docs, menus, panels, MCP tool
 //!   definitions…). Comments and test code (`tests*.rs`, `*_tests.rs`, `tests/` and `benches/`
@@ -21,13 +21,13 @@
 //! just above it.
 //!
 //! **The uses the owner allows** (2026-11-23, "Labels + site/docs format lists"): the file-type labels of the dialogs, the lists of the
-//! formats DiaCraft opens and saves in the site and the docs, and one trademark notice ([`TRADEMARK`]). Each is an exact text in the files it may be in
+//! formats RDrawCraft opens and saves in the site and the docs, and one trademark notice ([`TRADEMARK`]). Each is an exact text in the files it may be in
 //! ([`PRODUCT_USES`]); a name inside one of them is no hit, and a name anywhere else is one. An entry whose file is there and holds
 //! no line with its text is stale, and an error, so the list stays what the files say.
 //!
-//! A second scan is wider: the names of the suite DiaCraft follows ([`BANNED_NAMES`]: its brand, its link
+//! A second scan is wider: the names of the suite RDrawCraft follows ([`BANNED_NAMES`]: its brand, its link
 //! domains and its app id prefix) may not be in any file of the repository, in any kind of text and any case.
-//! The few lines that say DiaCraft is not that suite's product, or keep a copyright notice, are listed with
+//! The few lines that say RDrawCraft is not that suite's product, or keep a copyright notice, are listed with
 //! their text in [`NAME_EXCEPTIONS`].
 
 use std::path::Path;
@@ -38,12 +38,12 @@ use std::path::Path;
 pub const DENY: &[&str] = &["microsoft", "visio", "lucidchart", "lucid", "draw.io", "diagrams.net"];
 
 /// The names of [`DENY`] that a page of the website may hold anywhere and in any words (owner, 2026-11-25: "Yes use it for SEO with no restrictions", a ruling for the site's pages
-/// only): the product's name, and the name of the tool the feature comparison page sets DiaCraft beside (`draw.io`, which that page has named). In a page ([`is_site_page`])
+/// only): the product's name, and the name of the tool the feature comparison page sets RDrawCraft beside (`draw.io`, which that page has named). In a page ([`is_site_page`])
 /// they are no hit; the company's name and the other vendors' still are, outside the trademark notice. The names stay a hit in every other file (the site's style, script and data, the
 /// docs' text files, the program) and in a file's name.
 pub const SITE_PAGE_NAMES: [&str; 2] = ["visio", "draw.io"];
 
-/// The files that hold the comparison of the tools DiaCraft is set beside: the data of the feature comparison page and the program that makes the page. They name the tools
+/// The files that hold the comparison of the tools RDrawCraft is set beside: the data of the feature comparison page and the program that makes the page. They name the tools
 /// they compare, so the names of [`COMPARED_NAMES`] are no hit in them.
 pub const COMPARISON_FILES: [&str; 2] = ["docs/parity-matrix.toml", "xtask/src/site/compare.rs"];
 
@@ -68,23 +68,23 @@ const ALLOW: &str = "brand-ok";
 /// The notice, the same words wherever it is: NOTICE, the About box and the footer of the site's pages. Its first sentence is the trademark line it began with (an allowed use of the
 /// product's name); the sentences after it say that OpenDocument Format is an OASIS Standard, that LibreOffice and OpenOffice are registered trademarks of their owners (owner, 2026-11-23),
 /// whose marks ArchiMate (owner, 2026-11-25), UML and BPMN are (the architecture page names the three), that draw.io is a registered trademark of draw.io Ltd (0.2.4: the public text says
-/// the files DiaCraft writes are being tested by opening them in draw.io; wherever DiaCraft names draw.io its notice says whose mark it is and that its owner does not make or
-/// endorse DiaCraft), and that DiaCraft is not affiliated with or endorsed by the seven owners. Only the names of [`DENY`] are denied: they pass in this text, and
+/// the files RDrawCraft writes are being tested by opening them in draw.io; wherever RDrawCraft names draw.io its notice says whose mark it is and that its owner does not make or
+/// endorse RDrawCraft), and that RDrawCraft is not affiliated with or endorsed by the seven owners. Only the names of [`DENY`] are denied: they pass in this text, and
 /// the notice says whose they are. The whole of it is the allowed text, in one line of each file, so that the export's allowlist keeps it.
-pub const TRADEMARK: &str = "Visio is a trademark of the Microsoft group of companies. OpenDocument Format (ODF) is an OASIS Standard. LibreOffice is a registered trademark of The Document Foundation. OpenOffice and Apache OpenOffice are registered trademarks of The Apache Software Foundation. ArchiMate is a registered trademark of The Open Group. UML and BPMN are trademarks of the Object Management Group. draw.io is a registered trademark of draw.io Ltd. DiaCraft is not affiliated with or endorsed by Microsoft, OASIS, The Document Foundation, The Apache Software Foundation, The Open Group, the Object Management Group or draw.io Ltd.";
+pub const TRADEMARK: &str = "Visio is a trademark of the Microsoft group of companies. OpenDocument Format (ODF) is an OASIS Standard. LibreOffice is a registered trademark of The Document Foundation. OpenOffice and Apache OpenOffice are registered trademarks of The Apache Software Foundation. ArchiMate is a registered trademark of The Open Group. UML and BPMN are trademarks of the Object Management Group. draw.io is a registered trademark of draw.io Ltd. RDrawCraft is not affiliated with or endorsed by Microsoft, OASIS, The Document Foundation, The Apache Software Foundation, The Open Group, the Object Management Group or draw.io Ltd.";
 
-/// The notice of the feature comparison page, in one line of its body beside the footer's: the first sentence of the footer's, the marks of the two other tools compared, and that DiaCraft is
+/// The notice of the feature comparison page, in one line of its body beside the footer's: the first sentence of the footer's, the marks of the two other tools compared, and that RDrawCraft is
 /// not affiliated with or endorsed by their three owners. It is the one place the page names the company outside the footer, so it is an exact text of [`PRODUCT_USES`] for that page and no other.
-pub const COMPARE_NOTICE: &str = "Visio is a trademark of the Microsoft group of companies. draw.io is a registered trademark of draw.io Ltd. LibreOffice is a registered trademark of The Document Foundation. DiaCraft is not affiliated with or endorsed by Microsoft, draw.io Ltd or The Document Foundation.";
+pub const COMPARE_NOTICE: &str = "Visio is a trademark of the Microsoft group of companies. draw.io is a registered trademark of draw.io Ltd. LibreOffice is a registered trademark of The Document Foundation. RDrawCraft is not affiliated with or endorsed by Microsoft, draw.io Ltd or The Document Foundation.";
 
 /// The Save dialog's kinds (the desktop's own dialog, the browser's chooser and the window's name card take their labels from it).
 const SAVE_KINDS: &str = "crates/ui-egui/src/save_kinds.rs";
 /// The desktop app's Open dialog.
-const OPEN_DIALOG: &str = "apps/diacraft/src/dialogs.rs";
+const OPEN_DIALOG: &str = "apps/rdrawcraft/src/dialogs.rs";
 /// The engine's file commands (the params doc of `file.open`).
 const FILE_COMMANDS: &str = "crates/engine/src/cmd/file.rs";
 /// The command line's help.
-const CLI_HELP: &str = "apps/diacraft-cli/src/help/text.rs";
+const CLI_HELP: &str = "apps/rdrawcraft-cli/src/help/text.rs";
 /// The About box.
 const ABOUT: &str = "crates/ui-egui/src/splash.rs";
 
@@ -130,11 +130,11 @@ pub const PRODUCT_USES: &[(&str, &str)] = &[
     (SAVE_KINDS, "Visio Macro-Enabled Template (.vstm)"),
     (OPEN_DIALOG, "Visio and OpenDocument drawings, stencils and templates"),
     // The owner, 2026-11-26 (read, Q1 settled): the Open dialog's filter for draw.io diagrams, and the words of `file.open`'s params doc that say what it opens
-    // (the terms of the name: text that says truthfully that DiaCraft works with draw.io's files).
+    // (the terms of the name: text that says truthfully that RDrawCraft works with draw.io's files).
     (OPEN_DIALOG, "draw.io diagrams (*.drawio, *.dio)"),
     (FILE_COMMANDS, "a draw.io diagram (.drawio or .dio"),
     (CLI_HELP, "the Visio types .vsdx, .vsdm, .vssx, .vssm, .vstx and .vstm"),
-    // The lists of the formats DiaCraft opens and saves, in the docs. The site's pages need none since the owner's ruling of 2026-11-25
+    // The lists of the formats RDrawCraft opens and saves, in the docs. The site's pages need none since the owner's ruling of 2026-11-25
     // ([`SITE_PAGE_NAMES`]): a page may name the product anywhere, and the notice in its footer, which names the company too, is the one
     // entry a page has.
     ("README.md", "Visio drawings, stencils and templates (`.vsdx`, `.vsdm`, `.vssx`, `.vssm`, `.vstx`, `.vstm`)"),
@@ -159,7 +159,7 @@ pub const PRODUCT_USES: &[(&str, &str)] = &[
     (SITE_PAGES[14], TRADEMARK),
     (SITE_PAGES[15], TRADEMARK),
     (SITE_PAGES[16], TRADEMARK),
-    // The feature comparison page's own notice: the marks of the tools it compares, and that DiaCraft is not endorsed by their owners.
+    // The feature comparison page's own notice: the marks of the tools it compares, and that RDrawCraft is not endorsed by their owners.
     (COMPARE_PAGE, COMPARE_NOTICE),
 ];
 
@@ -205,14 +205,14 @@ pub const NAME_LISTS: [&str; 1] = ["xtask/src/export/allowlist.txt"];
 
 /// Packaging files whose comments take whole lines (a desktop entry has no end-of-line comments):
 /// in these, a `#` line marked `brand-ok` also covers the line just below it.
-pub const MARK_ABOVE: &[&str] = &["packaging/linux/app.diacraft.desktop"];
+pub const MARK_ABOVE: &[&str] = &["packaging/linux/app.rdrawcraft.desktop"];
 
-/// The names of the project DiaCraft follows and is not part of, lowercase and matched anywhere in a line, in any case:
+/// The names of the project RDrawCraft follows and is not part of, lowercase and matched anywhere in a line, in any case:
 /// its brand, the domain of its site, its chat invitation links and the prefix of its app ids (AGENTS.md: no brand, link
 /// or id anywhere). `getartcraft` holds `artcraft`; it is listed because the rule names a link to the site.
 pub const BANNED_NAMES: &[&str] = &["artcraft", "getartcraft", "ai.storyteller", "discord.gg"];
 
-/// The lines that may hold a banned name, as (file, text the line contains). Each is a statement that DiaCraft is not the
+/// The lines that may hold a banned name, as (file, text the line contains). Each is a statement that RDrawCraft is not the
 /// other project's product or may not use its marks, a deny list that checks for them, the notice of the copyright of
 /// code that was copied (the licence keeps it), or a line of the design and the plans, which record what was decided. A new
 /// line that holds a name is an error, not an entry here: change the line. An entry whose file is there and whose text is
@@ -226,7 +226,7 @@ pub const NAME_EXCEPTIONS: &[(&str, &str)] = &[
     ("THIRD-PARTY-LICENSES.txt", "ArtCraft Team and the craft-libs contributors"),
     ("THIRD-PARTY-LICENSES.txt", "ArtCraft Team and the PhotoCraft contributors"),
     ("THIRD-PARTY-LICENSES-WEB.txt", "ArtCraft Team and the craft-libs contributors"),
-    ("apps/diacraft-web/tests/it/html.rs", "const OTHER_NAMES"),
+    ("apps/rdrawcraft-web/tests/it/html.rs", "const OTHER_NAMES"),
 ];
 
 /// Most bytes of a file the scan of names reads: a larger file is an error, not a pass.
@@ -271,7 +271,7 @@ pub fn run(root: &Path) -> Result<(), String> {
     }
     if !names.hits.is_empty() {
         problems.push(format!(
-            "{} name(s) of another project (AGENTS.md: no brand, link or app id of it anywhere; change the line, or if it says DiaCraft is not that project's \
+            "{} name(s) of another project (AGENTS.md: no brand, link or app id of it anywhere; change the line, or if it says RDrawCraft is not that project's \
              product add it to NAME_EXCEPTIONS in xtask/src/brands.rs):\n  {}",
             names.hits.len(),
             list(&names.hits)

@@ -2,8 +2,8 @@
 //!
 //! **What a list is.** A shape typed `List` (`User.msvStructureType`) holds its members under code 2 of its `Relationships` cell, **in the order the
 //! formula names them** (a writer must not sort it; reads the place in that order), and each member names the list under code 5 (both sides). The lists
-//! DiaCraft makes say so with a row of ours, `User.DiaCraftListDirection` (0: the members lie one under the next, 1: side by side). **A list of lanes that another program wrote is laid out
-//! too** ([`FileParts`]): what each of its shapes is, and which way it runs, are read from the file's own cells and boxes, and no row of DiaCraft's is
+//! RDrawCraft makes say so with a row of ours, `User.RDrawCraftListDirection` (0: the members lie one under the next, 1: side by side). **A list of lanes that another program wrote is laid out
+//! too** ([`FileParts`]): what each of its shapes is, and which way it runs, are read from the file's own cells and boxes, and no row of RDrawCraft's is
 //! written into them. A list of anything else that a file holds (a legend's, say) is left as it is: its members move with it, and nothing lays it out.
 //!
 //! (ours: the specifications say a list arranges its members in sequence, and that a lane's width changes and the lanes after it
@@ -20,7 +20,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use diacraft_doc::{CellAddr, Document, RowKey};
+use rdrawcraft_doc::{CellAddr, Document, RowKey};
 
 use super::page::{Page, Rect, Unique, Work};
 use super::settings::Settings;
@@ -99,7 +99,7 @@ fn row(name: &str) -> CellAddr {
     CellAddr::in_row("User", None, RowKey::name(name), "Value")
 }
 
-/// The role a shape's own (or inherited) `User.DiaCraftSwimlane` row gives it: `None` for a shape with no such row, which may still be a part by the file's own cells ([`role`]). The read
+/// The role a shape's own (or inherited) `User.RDrawCraftSwimlane` row gives it: `None` for a shape with no such row, which may still be a part by the file's own cells ([`role`]). The read
 /// is charged.
 pub(super) fn own_role(page: &Page<'_>, id: u32) -> Result<Option<Role>, Problem> {
     page.work.charge(4)?;
@@ -109,7 +109,7 @@ pub(super) fn own_role(page: &Page<'_>, id: u32) -> Result<Option<Role>, Problem
     Ok(found.and_then(|f| page.reader.worked().text_of(&sheet, &row(ROLE_ROW), &f).map(|text| Role::from_word(text.trim()))))
 }
 
-/// The role of a shape: from its own `User.DiaCraftSwimlane`, and for a shape that has none, from the file's own cells ([`FileParts`]). The reads are charged.
+/// The role of a shape: from its own `User.RDrawCraftSwimlane`, and for a shape that has none, from the file's own cells ([`FileParts`]). The reads are charged.
 pub(super) fn role(page: &Page<'_>, id: u32) -> Result<Role, Problem> {
     match own_role(page, id)? {
         Some(role) => Ok(role),
@@ -117,7 +117,7 @@ pub(super) fn role(page: &Page<'_>, id: u32) -> Result<Role, Problem> {
     }
 }
 
-/// Whether the shape is the frame of a pool: its own `User.DiaCraftSwimlane` row says `pool`. A pool is a frame like any other, with the pool's name in a strip on the side of its heading
+/// Whether the shape is the frame of a pool: its own `User.RDrawCraftSwimlane` row says `pool`. A pool is a frame like any other, with the pool's name in a strip on the side of its heading
 /// (ours: a line separates a pool's label from what it holds, and the layout leaves room for it): the frame is the box of its lists and that strip. The read is charged.
 pub(super) fn is_pool(page: &Page<'_>, id: u32) -> Result<bool, Problem> {
     page.work.charge(4)?;
@@ -153,7 +153,7 @@ fn strip_across(page: &Page<'_>, frame: u32, dir: Dir) -> Result<f64, Problem> {
     Ok(if across { settings.band } else { 0.0 })
 }
 
-/// The direction of a list that DiaCraft lays out: its `User.DiaCraftListDirection`, and for a list of a file that has none, the way its lanes lie ([`file_direction`]); `None` for a shape
+/// The direction of a list that RDrawCraft lays out: its `User.RDrawCraftListDirection`, and for a list of a file that has none, the way its lanes lie ([`file_direction`]); `None` for a shape
 /// that is neither. The reads are charged.
 pub(super) fn direction(page: &Page<'_>, id: u32) -> Result<Option<Dir>, Problem> {
     page.work.charge(4)?;
@@ -201,7 +201,7 @@ enum Kind {
     Unknown,
 }
 
-/// What the file's own cells make of the swimlanes of a page, for the shapes that have no row of DiaCraft's (ours: the specifications give the cells of a list and of a
+/// What the file's own cells make of the swimlanes of a page, for the shapes that have no row of RDrawCraft's (ours: the specifications give the cells of a list and of a
 /// container, the structure, B1 and R5, and the masters' names, C2, and **no cell that says which way a list runs**):
 ///
 /// * **A list of lanes or of phases** is a shape typed `List` by `User.msvStructureType` that holds at least one member under code 2, at most [`MAX_LIST_MEMBERS`], each typed `Container`
@@ -246,7 +246,7 @@ fn named(page: &Page<'_>, id: u32) -> Result<Option<Named>, Problem> {
     Ok(page.file.borrow().names.as_ref().and_then(|n| n.get(&master).copied()))
 }
 
-/// Whether the shape `list` is a list of lanes or phases, and which by the names: `None` for one that is not (see [`FileParts`]). A list of DiaCraft's is what its row says.
+/// Whether the shape `list` is a list of lanes or phases, and which by the names: `None` for one that is not (see [`FileParts`]). A list of RDrawCraft's is what its row says.
 fn kind_of(page: &Page<'_>, list: u32) -> Result<Option<Kind>, Problem> {
     let known = page.file.borrow().lists.get(&list).copied();
     if let Some(known) = known {
@@ -340,7 +340,7 @@ fn find_frame_lists(page: &Page<'_>, frame: u32) -> Result<Option<(u32, Option<u
     })
 }
 
-/// The role a list with no row of DiaCraft's has: `Lanes`, `Phases` or `Other`.
+/// The role a list with no row of RDrawCraft's has: `Lanes`, `Phases` or `Other`.
 fn file_list_role(page: &Page<'_>, list: u32) -> Result<Role, Problem> {
     let known = page.file.borrow().roles.get(&list).copied();
     if let Some(known) = known {
@@ -375,7 +375,7 @@ fn list_role(page: &Page<'_>, list: u32) -> Result<Role, Problem> {
     }
 }
 
-/// The role a shape with no row of DiaCraft's has by the file's own cells. Bounded: it reads the shape's ties, the list it names ([`list_role`], which asks no container) and the lists it
+/// The role a shape with no row of RDrawCraft's has by the file's own cells. Bounded: it reads the shape's ties, the list it names ([`list_role`], which asks no container) and the lists it
 /// holds ([`frame_lists`], which asks no role), and none of them reads another shape's role by this function.
 fn file_role(page: &Page<'_>, id: u32) -> Result<Role, Problem> {
     match page.typed(id) {
@@ -400,7 +400,7 @@ fn file_role(page: &Page<'_>, id: u32) -> Result<Role, Problem> {
     }
 }
 
-/// The direction of a list of a file that has no row of DiaCraft's: of a list of lanes, the way its lanes lie ([`lie_of`]); of a list of phases, across the lanes of its structure.
+/// The direction of a list of a file that has no row of RDrawCraft's: of a list of lanes, the way its lanes lie ([`lie_of`]); of a list of phases, across the lanes of its structure.
 fn file_direction(page: &Page<'_>, list: u32) -> Result<Option<Dir>, Problem> {
     match file_list_role(page, list)? {
         Role::Lanes => {
@@ -548,7 +548,7 @@ fn of_list(page: &Page<'_>, list: u32) -> Result<Option<Structure>, Problem> {
     })
 }
 
-/// The structure a shape is a part of: a lane, a phase, a list or the frame; `None` for any other shape, or a part DiaCraft did not make.
+/// The structure a shape is a part of: a lane, a phase, a list or the frame; `None` for any other shape, or a part RDrawCraft did not make.
 pub(super) fn structure_of(page: &Page<'_>, id: u32) -> Result<Option<Structure>, Problem> {
     if !page.has(id) {
         return Ok(None);
@@ -612,7 +612,7 @@ impl Plan {
 }
 
 fn too_many(list: u32, n: usize) -> Problem {
-    Problem::failed(format!("the list {list} holds {n} members, more than the {MAX_LIST_MEMBERS} that DiaCraft lays out: take some away first"))
+    Problem::failed(format!("the list {list} holds {n} members, more than the {MAX_LIST_MEMBERS} that RDrawCraft lays out: take some away first"))
 }
 
 /// The outline a shape of the gallery has made again for a new size: where it is in the page's list, its style, the side of its heading and its strip.
@@ -639,7 +639,7 @@ fn turned(page: &Page<'_>, id: u32) -> bool {
     page.sheet(id).is_some_and(|s| page.reader.pose(&s).is_turned_or_flipped())
 }
 
-/// The layout of the structure `s` for what `trigger` says changed: one pass over its lanes and phases, everything planned in memory. `None` when there is nothing to lay out (a list DiaCraft
+/// The layout of the structure `s` for what `trigger` says changed: one pass over its lanes and phases, everything planned in memory. `None` when there is nothing to lay out (a list RDrawCraft
 /// did not make, no lane, a lane that has no box or is turned, a phase that has no box).
 pub(super) fn plan(page: &Page<'_>, s: &Structure, trigger: Trigger, anchor: Anchor) -> Result<Option<Plan>, Problem> {
     let k = page.k;
@@ -780,7 +780,7 @@ pub(super) fn plan(page: &Page<'_>, s: &Structure, trigger: Trigger, anchor: Anc
     if let Some(frame) = s.frame
         && let Some(now) = screen_of(page, frame)?
     {
-        // DiaCraft's frame is the box of its lists; a frame of a file keeps the room it had round them (a title, a margin), side by side.
+        // RDrawCraft's frame is the box of its lists; a frame of a file keeps the room it had round them (a title, a margin), side by side.
         let of_file = own_role(page, frame)?.is_none();
         let held = list_now.map(|lanes| phase_list_now.map_or(lanes, |p| lanes.union(p))).filter(|_| of_file);
         let to = match held {
@@ -860,7 +860,7 @@ pub(super) struct Order {
 }
 
 /// The members of the list `list` in the order their middles lie along the way the list runs (the order they have now settles a tie): where a lane was let go decides its place. `None` when
-/// the list is not one DiaCraft lays out, or a member has no box.
+/// the list is not one RDrawCraft lays out, or a member has no box.
 pub(super) fn order_by_place(page: &Page<'_>, list: u32) -> Result<Option<Order>, Problem> {
     let Some(dir) = direction(page, list)? else { return Ok(None) };
     let members = page.list_members_of(list)?;
@@ -877,7 +877,7 @@ pub(super) fn order_by_place(page: &Page<'_>, list: u32) -> Result<Option<Order>
     Ok(Some(Order { now: members, wanted: placed.into_iter().map(|(_, _, id)| id).collect() }))
 }
 
-/// The lists that the shapes `ids` are in, each once, among the lists DiaCraft lays out.
+/// The lists that the shapes `ids` are in, each once, among the lists RDrawCraft lays out.
 fn lists_of(page: &Page<'_>, ids: &[u32]) -> Result<Vec<u32>, Problem> {
     let mut out = Unique::new();
     for id in ids {
@@ -893,7 +893,7 @@ fn lists_of(page: &Page<'_>, ids: &[u32]) -> Result<Vec<u32>, Problem> {
     Ok(out.into_vec())
 }
 
-/// Whether the shape is a member of a list DiaCraft lays out: a membership step leaves it to the list (a lane is not made a member of the frame that holds its list).
+/// Whether the shape is a member of a list RDrawCraft lays out: a membership step leaves it to the list (a lane is not made a member of the frame that holds its list).
 pub(super) fn is_laid(page: &Page<'_>, id: u32) -> Result<bool, Problem> {
     match page.list_of(id)? {
         Some(list) => Ok(direction(page, list)?.is_some()),
@@ -976,7 +976,7 @@ pub(super) fn after_resize(doc: &mut Document, page: u32, ids: &[u32]) -> Result
     Ok(())
 }
 
-/// After shapes were taken out of lists (a delete): each list among `lists` that DiaCraft lays out is laid out again, so that the lanes after the one that went close the gap.
+/// After shapes were taken out of lists (a delete): each list among `lists` that RDrawCraft lays out is laid out again, so that the lanes after the one that went close the gap.
 pub(super) fn after_delete(doc: &mut Document, page: u32, lists: &[u32]) -> Result<(), Problem> {
     let found: Vec<Structure> = {
         let p = Page::read(doc, page)?;
@@ -1000,7 +1000,7 @@ pub(super) fn after_delete(doc: &mut Document, page: u32, lists: &[u32]) -> Resu
     Ok(())
 }
 
-/// The lists that hold the shapes `ids` and that DiaCraft lays out: what a delete lays out again after it.
+/// The lists that hold the shapes `ids` and that RDrawCraft lays out: what a delete lays out again after it.
 pub(super) fn holding_lists(page: &Page<'_>, ids: &[u32]) -> Result<Vec<u32>, Problem> {
     lists_of(page, ids)
 }

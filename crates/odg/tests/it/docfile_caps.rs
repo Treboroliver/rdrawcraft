@@ -7,11 +7,11 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     CellName, ColorEntry, Connect, Connects, Document, ForeignData, Master, Media, RawAttrs, RawElement, RawNode, Shape, ShapeList, ShapeType, Text,
     TextPart,
 };
-use diacraft_odg::{Limits, ReadReport, read};
+use rdrawcraft_odg::{Limits, ReadReport, read};
 
 use crate::drawing::{Drawing, as_text};
 use crate::write_core::{custom, open, real};
@@ -46,7 +46,7 @@ fn saved_in(drawing: &Drawing, edit: impl Fn(&mut Document)) -> Vec<u8> {
     real(&o.doc, &o.bytes, &o.index).unwrap_or_else(|e| panic!("not saved: {e}")).bytes
 }
 
-fn read_within(bytes: &[u8], max_items: usize) -> Result<(Document, ReadReport), diacraft_odg::OdgError> {
+fn read_within(bytes: &[u8], max_items: usize) -> Result<(Document, ReadReport), rdrawcraft_odg::OdgError> {
     read(bytes, &Limits { max_items, ..Limits::default() })
 }
 
@@ -249,8 +249,8 @@ fn element_of(text: usize, attrs: usize) -> RawElement {
 #[test]
 fn a_subtree_kept_whole_is_charged_by_the_bytes_of_its_names_values_and_texts() {
     // The document's own data.
-    charged("the data of the document", |doc| doc.diacraft = Some(Arc::new(element_of(BIG_TEXT, 0))));
-    charged("the data of the document, in attribute values", |doc| doc.diacraft = Some(Arc::new(element_of(1, 8))));
+    charged("the data of the document", |doc| doc.rdrawcraft = Some(Arc::new(element_of(BIG_TEXT, 0))));
+    charged("the data of the document, in attribute values", |doc| doc.rdrawcraft = Some(Arc::new(element_of(1, 8))));
     // An unknown element kept in a master's shape.
     charged("an element kept in a shape", with_shape(|s| s.passthrough.push(0, RawNode::Element(element_of(BIG_TEXT, 0)))));
     charged("an element kept in a shape, in attribute values", with_shape(|s| s.passthrough.push(0, RawNode::Element(element_of(1, 8)))));
@@ -271,7 +271,7 @@ fn the_items_a_kept_subtree_costs_are_linear_in_its_bytes() {
     const N: usize = 1 << 20;
     type Set = Box<dyn Fn(&mut Document, usize)>;
     let branches: Vec<(&str, Set)> = vec![
-        ("data", Box::new(|doc, n| doc.diacraft = Some(Arc::new(element_of(n, 0))))),
+        ("data", Box::new(|doc, n| doc.rdrawcraft = Some(Arc::new(element_of(n, 0))))),
         (
             "kept element",
             Box::new(|doc, n| {

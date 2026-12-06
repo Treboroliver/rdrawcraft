@@ -1,8 +1,8 @@
 //! Every vector of the batch, as data. The currency and date rows are in `date_time.rs`, which has `CY` and `DATE`.
 
-use diacraft_calc::CellError::{Dim, DivZero, Na, Value};
-use diacraft_doc::RowKey;
-use diacraft_units::Unit::{Acre, Centimetre, DrawingDefault, FeetInches, Foot, Inch, Percent};
+use rdrawcraft_calc::CellError::{Dim, DivZero, Na, Value};
+use rdrawcraft_doc::RowKey;
+use rdrawcraft_units::Unit::{Acre, Centimetre, DrawingDefault, FeetInches, Foot, Inch, Percent};
 
 use crate::{E, check_table, eval, eval_on, mismatch};
 
@@ -61,7 +61,7 @@ fn all_a_string_naming_cells_is_read_as_the_formula_it_spells() {
 #[test]
 fn all_a_reference_to_a_failing_cell_reads_its_last_good_value() {
     // `Scratch.A1` holds 2 and its formula now fails; `Scratch.A1*5` is 10 with no error.
-    let setup = |s: diacraft_testkit::build::ShapeBuilder| s.row_formula("Scratch", None, RowKey::Ix(0), "A", "1/0", "2");
+    let setup = |s: rdrawcraft_testkit::build::ShapeBuilder| s.row_formula("Scratch", None, RowKey::Ix(0), "A", "1/0", "2");
     let v = eval_on(setup, "Scratch.A1*5");
     assert_eq!(mismatch(&v, &E::N(10.0)), None, "{v:?}");
     // The cell itself holds the error, with its value kept.

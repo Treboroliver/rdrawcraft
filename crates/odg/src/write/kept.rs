@@ -13,8 +13,8 @@
 
 use std::collections::{BTreeSet, HashMap};
 
-use diacraft_container::xml::{El, Node, is_name};
-use diacraft_doc::{RawAttrs, RawElement, RawNode};
+use rdrawcraft_container::xml::{El, Node, is_name};
+use rdrawcraft_doc::{RawAttrs, RawElement, RawNode};
 
 /// The XML namespace, which the prefix `xml` is bound to without a declaration (XML Namespaces 1.0, section 3).
 pub(crate) const XML_URI: &str = "http://www.w3.org/XML/1998/namespace";
@@ -214,7 +214,7 @@ pub(crate) fn placeable(node: &RawNode, bindings: &Bindings) -> Option<(bool, us
 /// The text of the kept element `el` as it stands in a part, with `declare` (prefix and URI, `""` the default namespace) declared on its start tag before its own attributes: `None`
 /// when it holds what XML cannot (a name that is no XML name, a character XML 1.0 does not allow, an attribute twice).
 pub(crate) fn element_text(el: &RawElement, declare: &[(String, String)]) -> Option<String> {
-    let mut tree = diacraft_sheetxml::passthrough::to_tree(el);
+    let mut tree = rdrawcraft_sheetxml::passthrough::to_tree(el);
     if !declare.is_empty() {
         let mut attrs: Vec<(String, String)> =
             declare.iter().map(|(p, uri)| (if p.is_empty() { "xmlns".to_owned() } else { format!("xmlns:{p}") }, uri.clone())).collect();
@@ -222,7 +222,7 @@ pub(crate) fn element_text(el: &RawElement, declare: &[(String, String)]) -> Opt
         tree.attrs = attrs;
     }
     let mut out: Vec<u8> = Vec::new();
-    diacraft_container::xml::write_element(&mut out, &tree).ok()?;
+    rdrawcraft_container::xml::write_element(&mut out, &tree).ok()?;
     String::from_utf8(out).ok()
 }
 

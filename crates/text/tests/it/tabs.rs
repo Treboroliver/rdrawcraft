@@ -1,7 +1,7 @@
 //! Tab stops.
 //! Every letter is 0.1 inch wide and positions are measured from the text area's left edge.
 
-use diacraft_text::{BlockFormat, CharFormat, Laid, ParaFormat, TabStop, lay_out};
+use rdrawcraft_text::{BlockFormat, CharFormat, Laid, ParaFormat, TabStop, lay_out};
 
 use crate::{close, em_db, left, run};
 
@@ -130,9 +130,9 @@ fn a_thousand_tabs_in_a_line_are_laid_out_in_linear_time() {
     // reached), and a tab looks along the text after it up to the next tab, which is one letter here: about two looks for each cluster.
     // A tab that scanned to the end of the line, or the paragraph, would be 5,000 times 10,000.
     let text = "a\t".repeat(5000);
-    diacraft_text::work::reset();
+    rdrawcraft_text::work::reset();
     let laid = lay(&text, &tabs(&[(0.5, 1), (1.0, 3), (1.5, 2)]), 0.5, 0.0);
     assert!(!laid.lines.is_empty());
-    let looks = diacraft_text::work::cluster_steps();
+    let looks = rdrawcraft_text::work::cluster_steps();
     assert!((10_000..=30_000).contains(&looks), "{looks} looks at 10,000 clusters");
 }

@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Row, Section, Shape, Value};
-use diacraft_odg::{Limits, WriteOptions, read, write_with};
+use rdrawcraft_doc::{Cell, CellName, Document, Row, Section, Shape, Value};
+use rdrawcraft_odg::{Limits, WriteOptions, read, write_with};
 
 use crate::model_write::blank;
 use crate::write_new::{connector, glue, push_shape};
@@ -12,12 +12,12 @@ use crate::write_new::{connector, glue, push_shape};
 fn round(doc: &Document) -> (Document, Vec<u8>, Vec<&'static str>) {
     let written = write_with(doc, None, &WriteOptions::default()).unwrap_or_else(|e| panic!("the save is refused: {e}"));
     let (back, _) = read(&written.bytes, &Limits::default()).unwrap_or_else(|e| panic!("the file does not read: {e}"));
-    let notes = written.notes.iter().map(diacraft_odg::SaveNote::class).collect();
+    let notes = written.notes.iter().map(rdrawcraft_odg::SaveNote::class).collect();
     (back, written.bytes, notes)
 }
 
 fn content(bytes: &[u8]) -> String {
-    let package = diacraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
+    let package = rdrawcraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
     String::from_utf8(package.part("content.xml").unwrap().to_vec()).unwrap()
 }
 
@@ -96,7 +96,7 @@ fn curved() -> Document {
     doc
 }
 
-fn number_of(sheet: &diacraft_doc::Sheet, name: &str) -> f64 {
+fn number_of(sheet: &rdrawcraft_doc::Sheet, name: &str) -> f64 {
     sheet.cell(name).and_then(|c| c.value.as_ref()?.number()).unwrap_or(f64::NAN)
 }
 

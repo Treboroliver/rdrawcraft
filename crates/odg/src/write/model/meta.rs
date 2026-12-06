@@ -2,11 +2,11 @@
 //!
 //! **What it writes.** The document's title (`dc:title`), the fields of [`DocProps`] that both formats say (`dc:description`, `dc:subject`, `meta:keyword`,
 //! `meta:initial-creator` for the creator, `dc:creator` for the last modifier, `meta:creation-date`, `dc:date`, `meta:print-date`, `dc:language`), each user-defined property
-//! (`meta:user-defined`), and the fields the reader kept whole ([`diacraft_doc::OdfDoc::meta`]), every one at its place: the typed fields in the order of the schema, the kept nodes
+//! (`meta:user-defined`), and the fields the reader kept whole ([`rdrawcraft_doc::OdfDoc::meta`]), every one at its place: the typed fields in the order of the schema, the kept nodes
 //! after the number of typed fields they came after (`read/keep.rs`). **Only fields with a value are written**: the reader types a field only while it holds text.
 //!
 //! **The generator** (design 4.4): with [`super::WriteOptions::content_unchanged`](crate::WriteOptions::content_unchanged) true the generator the model holds is written as it was
-//! read; otherwise DiaCraft's own is (`DiaCraft/` and the version), in the place of every generator the model holds. A model that holds none is given DiaCraft's. **The dates are the model's**: no clock is
+//! read; otherwise RDrawCraft's own is (`RDrawCraft/` and the version), in the place of every generator the model holds. A model that holds none is given RDrawCraft's. **The dates are the model's**: no clock is
 //! read (the writer has none), so the modification date is renewed only by whoever sets it in the properties, as the splice writer leaves it.
 //!
 //! **A VSDX property** (a user-defined property that came from a VSDX file) is written as an ODF one by its name, its value and the nearest ODF type ([`odf_custom`]); the attributes VSDX
@@ -20,8 +20,8 @@
 
 use std::sync::Arc;
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{CustomProp, DocProps, Document, Format, Placed, RawNode};
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{CustomProp, DocProps, Document, Format, Placed, RawNode};
 
 use super::{Declared, WORDS_NAMES, WORDS_SMALL_PART, bounded, ensure_declarations, root_of, set_version};
 use crate::base::VERSION;
@@ -57,7 +57,7 @@ pub(crate) fn odf_custom(prop: &CustomProp) -> CustomProp {
             name: Arc::clone(&prop.name),
             value_type: Arc::from(odf_type(&prop.value_type)),
             value: Arc::clone(&prop.value),
-            raw: diacraft_doc::RawAttrs::new(),
+            raw: rdrawcraft_doc::RawAttrs::new(),
         },
     }
 }
@@ -135,7 +135,7 @@ pub(super) fn write(doc: &Document, keep_generator: bool, limits: &Limits, work:
     let holds_generator = kept.iter().any(|p| is_generator(&p.node, &prefixes));
     let own_generator = El { name: "meta:generator".to_owned(), attrs: Vec::new(), children: vec![Node::Text(GENERATOR.to_owned())] };
     let mut children: Vec<Node> = Vec::new();
-    // DiaCraft's generator comes first, where the schema puts it, unless the content is as it was read and the model holds one.
+    // RDrawCraft's generator comes first, where the schema puts it, unless the content is as it was read and the model holds one.
     let drop_held = !keep_generator;
     if drop_held || !holds_generator {
         children.push(Node::El(own_generator));
@@ -148,12 +148,12 @@ pub(super) fn write(doc: &Document, keep_generator: bool, limits: &Limits, work:
             children.push(Node::El(field));
             written += 1;
         }
-        children.push(diacraft_sheetxml::passthrough::node_to_tree(&placed.node));
+        children.push(rdrawcraft_sheetxml::passthrough::node_to_tree(&placed.node));
     }
     children.extend(typed.map(Node::El));
     let holder = El { name: "office:meta".to_owned(), attrs: Vec::new(), children };
     let root = El { name: "office:document-meta".to_owned(), attrs, children: vec![Node::El(holder)] };
-    let bytes = diacraft_container::xml::to_bytes(&root, b"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n", b"\n", true)
+    let bytes = rdrawcraft_container::xml::to_bytes(&root, b"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n", b"\n", true)
         .map_err(|_| WriteError::Unsupported(WORDS_NAMES))?;
     work.charge_copy(bytes.len(), limits)?;
     if bytes.len() as u64 > limits.max_small_part_bytes {
@@ -181,7 +181,7 @@ fn typed_fields_bytes(doc: &Document) -> usize {
     ];
     let mut total = fields.iter().fold(0usize, |sum, s| sum.saturating_add(s.map_or(0, |s| s.len())).saturating_add(FIELD));
     // The language `DocLangID` says when the model holds no core language.
-    total = total.saturating_add(diacraft_doc::lang::MAX_TAG_BYTES);
+    total = total.saturating_add(rdrawcraft_doc::lang::MAX_TAG_BYTES);
     for c in &p.custom {
         let raw: usize = c.raw.iter().fold(0usize, |sum, (k, v)| sum.saturating_add(k.len()).saturating_add(v.len()).saturating_add(4));
         total = total
@@ -228,7 +228,7 @@ mod tests {
             name: Arc::from("Count"),
             value_type: Arc::from("i4"),
             value: Arc::from("7"),
-            raw: diacraft_doc::RawAttrs::from_pairs([("fmtid", "{x}"), ("pid", "2")]),
+            raw: rdrawcraft_doc::RawAttrs::from_pairs([("fmtid", "{x}"), ("pid", "2")]),
         };
         let odf = CustomProp { format: Format::Odf, ..vsdx.clone() };
         assert_eq!(odf_custom(&odf), odf, "an ODF property is as it is");
@@ -245,7 +245,7 @@ mod tests {
     #[test]
     fn a_generator_is_told_by_the_prefix_the_root_binds() {
         let element = |name: &str| {
-            RawNode::Element(diacraft_doc::RawElement { name: Arc::from(name), attrs: diacraft_doc::RawAttrs::new(), children: Vec::new() })
+            RawNode::Element(rdrawcraft_doc::RawElement { name: Arc::from(name), attrs: rdrawcraft_doc::RawAttrs::new(), children: Vec::new() })
         };
         let generator = element("m:generator");
         assert!(is_generator(&generator, &["m"]));

@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Shape};
+use rdrawcraft_doc::{Document, Shape};
 
 use super::build::{add, glue, group, line, ours, page, placeable, remove, shift};
 use super::oracle::assert_matches;
@@ -20,7 +20,7 @@ fn copy_of(doc: &Document, id: u32, new: u32) -> Arc<Shape> {
 }
 
 /// A route of `rows` rows along y = `y`: `rows` points, every one on the line.
-fn long_route(id: u32, y: f64, rows: usize) -> diacraft_testkit::build::ShapeBuilder {
+fn long_route(id: u32, y: f64, rows: usize) -> rdrawcraft_testkit::build::ShapeBuilder {
     let points: Vec<(f64, f64)> = (0..rows).map(|k| (k as f64 * 0.001, y)).collect();
     ours(line(id, &points))
 }

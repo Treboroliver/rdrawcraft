@@ -6,8 +6,8 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use diacraft_doc::Document;
-use diacraft_odg::{Limits, OriginalPackage, WriteError, WriteOptions, WriteWork, Written, write_counted};
+use rdrawcraft_doc::Document;
+use rdrawcraft_odg::{Limits, OriginalPackage, WriteError, WriteOptions, WriteWork, Written, write_counted};
 
 use crate::build::{DRAWING, write};
 use crate::drawing::{Drawing, cm};
@@ -268,7 +268,7 @@ fn a_meta_part_of_many_declarations_and_elements_is_edited_with_a_few_looks_for_
     };
     let crowded = |generator: &str| {
         assert!(
-            generator.contains("<meta:generator>DiaCraft/") && generator.contains("<x:generator/>"),
+            generator.contains("<meta:generator>RDrawCraft/") && generator.contains("<x:generator/>"),
             "{}",
             &generator[generator.len().saturating_sub(200)..]
         );

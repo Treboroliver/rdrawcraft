@@ -8,10 +8,10 @@
 
 use std::sync::Arc;
 
-use diacraft_container::xml::{El, write_element};
-use diacraft_doc::{Row, Section, Sheet};
-use diacraft_sheetxml::PatchError;
-use diacraft_sheetxml::patch::patch_sheet_children;
+use rdrawcraft_container::xml::{El, write_element};
+use rdrawcraft_doc::{Row, Section, Sheet};
+use rdrawcraft_sheetxml::PatchError;
+use rdrawcraft_sheetxml::patch::patch_sheet_children;
 
 use super::{BIG, Main, parse, read_with};
 
@@ -31,7 +31,7 @@ fn patched(xml: &str, edit: impl FnOnce(&mut Sheet)) -> Result<(String, Sheet), 
     let mut now = base.clone();
     edit(&mut now);
     let mut el = parse(xml);
-    let sc = diacraft_sheetxml::Scope::<Main>::empty().enter(&el);
+    let sc = rdrawcraft_sheetxml::Scope::<Main>::empty().enter(&el);
     patch_sheet_children::<Main, PatchError>(&mut el, &sc, &base, &now)?;
     let text = text_of(&el);
     let back = read_sheet(&text);
@@ -61,7 +61,7 @@ fn insert_at(section: &mut Section, at: u32, a: &str) {
         }
     }
     let mut new = Row { ix: Some(at), ..Row::default() };
-    new.cells.insert("A".into(), diacraft_doc::Cell::read(None, Some(a), None, None, &mut 0));
+    new.cells.insert("A".into(), rdrawcraft_doc::Cell::read(None, Some(a), None, None, &mut 0));
     out.insert(at as usize, Arc::new(new));
     section.rows = out.into();
 }
@@ -92,7 +92,7 @@ fn a_row_numbered_again_whose_cells_changed_with_the_numbers_still_takes_its_unk
         let section = Arc::make_mut(&mut sheet.sections[0]);
         insert_at(section, 0, "9");
         let moved = Arc::make_mut(&mut section.rows[2]);
-        moved.cells.insert("A".into(), diacraft_doc::Cell::read(Some("Scratch.A2+1"), Some("2"), None, None, &mut 0));
+        moved.cells.insert("A".into(), rdrawcraft_doc::Cell::read(Some("Scratch.A2+1"), Some("2"), None, None, &mut 0));
     })
     .unwrap();
     assert!(text.contains(r#"<Row IX="2" Zip="kept"><Cell N="A" V="2" F="Scratch.A2+1"/><x:Mark xmlns:x="urn:z" a="1"/></Row>"#), "{text}");
@@ -148,7 +148,7 @@ fn the_unknown_nodes_of_a_section_are_the_same_nodes_when_only_the_count_before_
     let (text, back) = patched(xml, |sheet| {
         let section = Arc::make_mut(&mut sheet.sections[0]);
         let mut row = Row { name: Some("n".into()), ..Row::default() };
-        row.cells.insert("Value".into(), diacraft_doc::Cell::read(None, Some("0"), None, None, &mut 0));
+        row.cells.insert("Value".into(), rdrawcraft_doc::Cell::read(None, Some("0"), None, None, &mut 0));
         section.rows.insert(0, Arc::new(row));
         // The model the session holds says the nodes stand after one row (as read); the file the first save wrote has them after two, and is the baseline of the next save: the count is stale.
         for placed in section.passthrough.nodes_mut() {
@@ -171,7 +171,7 @@ fn a_row_that_took_the_number_of_a_row_that_went_is_a_new_row_and_the_one_that_w
         let section = Arc::make_mut(&mut sheet.sections[0]);
         section.rows.pop();
         let mut new = Row { ix: Some(2), ..Row::default() };
-        new.cells.insert("A".into(), diacraft_doc::Cell::read(None, Some("9"), None, None, &mut 0));
+        new.cells.insert("A".into(), rdrawcraft_doc::Cell::read(None, Some("9"), None, None, &mut 0));
         section.rows.push(Arc::new(new));
     })
     .unwrap();
@@ -226,7 +226,7 @@ struct Toy {
 
 /// What `match_items_with` asks of a list of toys: what it paired, and how many comparisons and fingerprints it made to do it.
 fn matched_toys(base: &[Toy], now: &[Toy], fingerprint_of: impl Fn(&Toy) -> u64) -> (Vec<Option<usize>>, usize, usize) {
-    use diacraft_sheetxml::patch::{Identity, match_items_with};
+    use rdrawcraft_sheetxml::patch::{Identity, match_items_with};
     let (compares, prints) = (std::cell::Cell::new(0usize), std::cell::Cell::new(0usize));
     let (b, n): (Vec<&Toy>, Vec<&Toy>) = (base.iter().collect(), now.iter().collect());
     let same = |a: &Toy, b: &Toy| {
@@ -262,7 +262,7 @@ fn a_section_of_31273_rows_numbered_again_costs_one_comparison_a_row_and_a_few_m
 /// Nothing is the same and every fingerprint is: the comparisons stop at the bound.
 #[test]
 fn rows_that_nothing_tells_apart_cost_no_more_than_the_bound() {
-    use diacraft_sheetxml::patch::MOVED_COMPARES_PER_ITEM;
+    use rdrawcraft_sheetxml::patch::MOVED_COMPARES_PER_ITEM;
     let n = 2_000u32;
     let base: Vec<Toy> = (0..n).map(|k| Toy { key: k, unknown: k }).collect();
     let now: Vec<Toy> = (0..n).map(|k| Toy { key: k, unknown: k + 100_000 }).collect();
@@ -274,7 +274,7 @@ fn rows_that_nothing_tells_apart_cost_no_more_than_the_bound() {
 /// An item the edit did not copy, the very allocation of the other model, is never compared.
 #[test]
 fn an_item_the_edit_did_not_copy_is_never_compared() {
-    use diacraft_sheetxml::patch::{Identity, match_items_with};
+    use rdrawcraft_sheetxml::patch::{Identity, match_items_with};
     let rows: Vec<Toy> = (0..500u32).map(|k| Toy { key: k, unknown: k }).collect();
     let all: Vec<&Toy> = rows.iter().collect();
     let compared = std::cell::Cell::new(0usize);

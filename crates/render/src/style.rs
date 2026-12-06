@@ -3,8 +3,8 @@
 //! Every value is the saved one, found by inheritance (`read.rs`). A cell the document does not hold anywhere reads the caller's default,
 //! which for the cells of a root style is the root's value in every real file.
 
-use diacraft_color::Rgba;
-use diacraft_doc::{CellAddr, SectionKey, SheetRef};
+use rdrawcraft_color::Rgba;
+use rdrawcraft_doc::{CellAddr, SectionKey, SheetRef};
 
 use crate::layers::LayerColour;
 use crate::limits::MAX_GRADIENT_STOPS;
@@ -281,7 +281,7 @@ fn gradient_stops(cx: &Cx<'_, '_>, at: &SheetRef, section: &str) -> Vec<Stop> {
     };
     let mut stops = Vec::new();
     for row in rows.iter().take(MAX_GRADIENT_STOPS) {
-        let cell = |name: &str| CellAddr { section: Some(key.clone()), row: Some(row.key.clone()), cell: diacraft_doc::CellName::new(name) };
+        let cell = |name: &str| CellAddr { section: Some(key.clone()), row: Some(row.key.clone()), cell: rdrawcraft_doc::CellName::new(name) };
         let Some(color) = cx.colour_at(at, &cell("GradientStopColor")) else {
             continue;
         };

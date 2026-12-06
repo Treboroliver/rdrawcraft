@@ -9,7 +9,7 @@
 //! # F4: what a content type says, per part (`[Content_Types].xml`)
 //!
 //! A part's content type is its `Override`, else the `Default` of its extension (ECMA-376 Part 2, 10.1.2.2). Each part both packages hold
-//! is looked at on both sides, by the rows that give it its type, and these are no difference (the lookup is [`diacraft_opc::Package::content_type`]'s: a row that does
+//! is looked at on both sides, by the rows that give it its type, and these are no difference (the lookup is [`rdrawcraft_opc::Package::content_type`]'s: a row that does
 //! not give the same answer is not read):
 //! * **A part that had none and is given one** (an untyped part is not legal OPC: has the writer give it one): the package that has the
 //!   type has a row that the other lacks. The row is taken out: an `Override` for the part, or a `Default` for its extension **when no `Default` for that extension
@@ -49,11 +49,11 @@
 
 use std::collections::{HashMap, HashSet};
 
-use diacraft_container::Work;
-use diacraft_container::limits::XML_DEPTH_CEILING;
-use diacraft_container::xml::{El, Node, XmlLimits, parse_counted, to_bytes};
-use diacraft_opc::Package;
-use diacraft_opc::name::{fold, is_rels_part, lenient_decode, rels_source, resolve};
+use rdrawcraft_container::Work;
+use rdrawcraft_container::limits::XML_DEPTH_CEILING;
+use rdrawcraft_container::xml::{El, Node, XmlLimits, parse_counted, to_bytes};
+use rdrawcraft_opc::Package;
+use rdrawcraft_opc::name::{fold, is_rels_part, lenient_decode, rels_source, resolve};
 
 use crate::ns::{Scope, ScopeExt};
 use crate::passthrough::read_u32;
@@ -306,7 +306,7 @@ struct Index {
 
 impl Index {
     fn read(package: &Package, limits: &XmlLimits, work: &mut Work) -> Option<Index> {
-        let target_of = |rels: &diacraft_opc::Rels, word: &str| -> Option<String> {
+        let target_of = |rels: &rdrawcraft_opc::Rels, word: &str| -> Option<String> {
             let ty = format!("{VIS}{word}");
             rels.of_type(&ty).find_map(|rel| rel.target.clone())
         };

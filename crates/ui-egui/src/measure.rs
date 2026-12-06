@@ -12,7 +12,7 @@
 //! over a length is a plain number. A quantity written `1 ft. 5 in.` (a number and a unit, then another number and a unit) is the sum of the two.
 //! Everything is held in **inches**; the pane turns that into the drawing's units and back (the page's scale).
 
-use diacraft_units::{Measure, Unit, parse_unit};
+use rdrawcraft_units::{Measure, Unit, parse_unit};
 
 /// What a field counts: a length, or an angle.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

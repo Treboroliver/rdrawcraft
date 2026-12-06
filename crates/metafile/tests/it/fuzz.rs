@@ -4,13 +4,13 @@
 //!
 //! These run under `proptest` with a fixed budget of cases; a failure prints the input that made it.
 
-use diacraft_metafile::limits::{MAX_CLIP_PARTS, MAX_CLIP_POINTS};
-use diacraft_metafile::{Drawn, Paint, Picture, Placement, Seg, parse};
+use rdrawcraft_metafile::limits::{MAX_CLIP_PARTS, MAX_CLIP_POINTS};
+use rdrawcraft_metafile::{Drawn, Paint, Picture, Placement, Seg, parse};
 use proptest::prelude::*;
 
 use crate::build::*;
 
-fn finite_path(path: &diacraft_metafile::Path) -> bool {
+fn finite_path(path: &rdrawcraft_metafile::Path) -> bool {
     path.segs.iter().all(|s| match *s {
         Seg::Move(a) | Seg::Line(a) => a.iter().all(|v| v.is_finite()),
         Seg::Cubic(a, b, c) => [a, b, c].iter().all(|p| p.iter().all(|v| v.is_finite())),
@@ -46,7 +46,7 @@ fn check(pic: &Picture) {
             }
             Drawn::Bitmap(b) => {
                 assert!(b.quad.iter().all(|p| p.iter().all(|v| v.is_finite())));
-                if let diacraft_metafile::Image::Rgba { width, height, data } = &b.image {
+                if let rdrawcraft_metafile::Image::Rgba { width, height, data } = &b.image {
                     assert_eq!(data.len() as u64, u64::from(*width) * u64::from(*height) * 4);
                 }
             }

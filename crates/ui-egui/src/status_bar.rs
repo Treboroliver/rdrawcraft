@@ -6,7 +6,7 @@
 //! the reference application's do, and `view.fitPage`), and the percentage opens the Zoom dialog (`window.zoomDialog`: Office-like apps do, and no page says so for the
 //! reference application).
 //!
-//! **The Snap mark is DiaCraft's own** (the reference application's status bar has none, the list): the magnet and "Snap on" or "Snap
+//! **The Snap mark is RDrawCraft's own** (the reference application's status bar has none, the list): the magnet and "Snap on" or "Snap
 //! off", read from the document's own Snap switch each frame, and a click is `snap.set` with the switch the other way, as the View tab's Snap box sends it.
 
 use std::sync::Arc;
@@ -15,7 +15,7 @@ use egui::text::{LayoutJob, TextWrapping};
 use egui::{Align2, Color32, CornerRadius, FontId, Frame, Galley, Margin, Rect, Sense, Stroke, Ui, pos2, vec2};
 use serde_json::json;
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::canvas::view;
 use crate::findings::{self, Finding};
 use crate::icons::{self, Base, Icon};
@@ -42,7 +42,7 @@ fn elided(ui: &Ui, text: &str, font: &FontId, colour: Color32, room: f32) -> Arc
     ui.fonts_mut(|f| f.layout_job(job))
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     pub(crate) fn status_bar(&mut self, ui: &mut Ui, t: Tokens) {
         let frame = Frame::new().fill(t.status_bar_fill).inner_margin(Margin::symmetric(8, 2));
         let panel = egui::Panel::bottom("status_bar").show_separator_line(false).frame(frame).show(ui, |ui| {
@@ -299,7 +299,7 @@ impl DiacraftApp {
     }
 
     /// The zoom slider's plus (`up`) and minus buttons: each runs `view.zoom` to the next zoom of the sequences the reference application was seen to step
-    /// through, from 10% to 400% (`view::button_step`; the rule between those sequences is DiaCraft's provisional one), about the
+    /// through, from 10% to 400% (`view::button_step`; the rule between those sequences is RDrawCraft's provisional one), about the
     /// middle of the drawing area. They are not the zoom keys, which step to presets over the whole range (`view.zoomIn`, `view.zoomOut`).
     fn zoom_button(&mut self, ui: &mut Ui, t: &Tokens, r: Rect, up: bool) {
         let (label, icon, name) = if up { ("Zoom In", Base::Plus, "status.zoom_in") } else { ("Zoom Out", Base::Minus, "status.zoom_out") };

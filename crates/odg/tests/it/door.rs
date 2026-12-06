@@ -2,7 +2,7 @@
 //! with a wall-clock budget.
 //!
 //! The packaged seeds are two drawings written by hand from the standard (a plain page; two pages with groups, a frame, an ellipse, a line and a connector glued to shapes, under styles
-//! that name their parents) and one the engine writes from a VSDX drawing (with DiaCraft's own data in it). The flat seeds are the two by hand as one XML document. Every class of
+//! that name their parents) and one the engine writes from a VSDX drawing (with RDrawCraft's own data in it). The flat seeds are the two by hand as one XML document. Every class of
 //! the testkit's catalogue is applied (for a flat file, those that need no package): see `vsdx`'s `door.rs` for the list and for what a mutant that the reader lets in goes through.
 //! Loops of styles (`style:parent-style-name`), of shapes a connector is glued to (`draw:start-shape`) and of master pages, a chain of glued connectors, and groups nested
 //! thousands deep are among the XML mutations.
@@ -11,12 +11,12 @@
 //! record of at most 65,536 places, no more rows than the file has room for, no more bytes of names than the file holds), and a read that is let in has stayed within the items and
 //! the bytes of text it is given.
 //!
-//! `DIACRAFT_DOOR_CASES=5000` looks further; `DIACRAFT_DOOR_CASE=17 DIACRAFT_DOOR_DUMP=1` replays one case and keeps its file. `docs/development.md`, "Hostile-file sweeps".
+//! `RDRAWCRAFT_DOOR_CASES=5000` looks further; `RDRAWCRAFT_DOOR_CASE=17 RDRAWCRAFT_DOOR_DUMP=1` replays one case and keeps its file. `docs/development.md`, "Hostile-file sweeps".
 
 use std::sync::Arc;
 
-use diacraft_odg::{Limits, read_partial};
-use diacraft_testkit::door::{Config, Door, Outcome, engine_door, seeds, sweep};
+use rdrawcraft_odg::{Limits, read_partial};
+use rdrawcraft_testkit::door::{Config, Door, Outcome, engine_door, seeds, sweep};
 
 /// The cases a run makes for each of the two forms when the environment says nothing.
 const CASES: usize = 300;
@@ -40,7 +40,7 @@ fn held_to_its_counts(bytes: &[u8]) {
     }
 }
 
-fn door(name: &'static str, seeds: Vec<diacraft_testkit::door::Seed>) -> Door {
+fn door(name: &'static str, seeds: Vec<rdrawcraft_testkit::door::Seed>) -> Door {
     let pipeline = |bytes: &[u8], extension: &str, case: usize| {
         held_to_its_counts(bytes);
         engine_door(bytes, extension, case)
@@ -75,7 +75,7 @@ const SVG: &str = "urn:oasis:names:tc:opendocument:xmlns:svg-compatible:1.0";
 /// shape, opens; after the shape is moved (the connector is routed again), `file.save` wrote a `content.xml` that was not well formed: the new attributes of the connector are written
 /// in the `svg` namespace under a prefix of the writer's own (`svg1`), and the declaration `xmlns:svg1` was written twice on the one element (a duplicate attribute), once by each of the
 /// two edits of the connector (its ends, then its path). The save said it had written the file, and the engine would not open the file it wrote. Found by case 192 of the flat sweep at
-/// `DIACRAFT_DOOR_SEED=11` (3 bits flipped in `fodg-plain`, one of them in this namespace); the vector is the seed with the namespace changed, flat or packaged. Another prefix for the
+/// `RDRAWCRAFT_DOOR_SEED=11` (3 bits flipped in `fodg-plain`, one of them in this namespace); the vector is the seed with the namespace changed, flat or packaged. Another prefix for the
 /// right namespace (`s:`) was saved right, and so was the drawing with no connector. `write_prefixes.rs` has the vectors of the file's text (the prefixes of each namespace, nested scopes,
 /// a page added with a comment), and the writer now refuses a part with a tag that names an attribute twice (`write/unique.rs`).
 #[test]

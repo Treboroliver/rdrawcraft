@@ -2,8 +2,8 @@
 //! `r:id` under it is refused, and so nothing reaches the drawing that its relationships do not resolve; a rebinding on the kept element itself,
 //! which the copy gives back with it, is copied and saved with its declaration. Packages are built in code.
 
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::package::{MasterSpec, NS_2012, NS_R, VsdxBuilder, shape_with};
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::package::{MasterSpec, NS_2012, NS_R, VsdxBuilder, shape_with};
 use serde_json::json;
 
 use crate::stencil_open::{CT_STENCIL, Dir, box_cells, ids, open, refusal};
@@ -74,7 +74,7 @@ fn a_master_whose_sheet_rebinds_r_and_keeps_an_r_id_under_it_is_refused_and_noth
             assert!(!xml.contains("Mystery"), "{place}: {name} holds the refused node");
         }
         assert_eq!(dangling(&out), Vec::<String>::new(), "{place}");
-        let mut t = diacraft_engine::Session::new();
+        let mut t = rdrawcraft_engine::Session::new();
         run(&mut t, "file.open", json!({"path": out}));
         assert_eq!(check_session(&t), Ok(()));
     }
@@ -101,7 +101,7 @@ fn a_rebinding_on_the_kept_element_itself_is_copied_and_saved_with_its_declarati
     }
     assert_eq!(seen, 1, "the kept element is in the saved master");
     assert_eq!(dangling(&out), Vec::<String>::new());
-    let mut t = diacraft_engine::Session::new();
+    let mut t = rdrawcraft_engine::Session::new();
     run(&mut t, "file.open", json!({"path": out}));
     assert_eq!(check_session(&t), Ok(()));
 }

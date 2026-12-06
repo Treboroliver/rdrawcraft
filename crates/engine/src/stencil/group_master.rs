@@ -32,7 +32,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, Links, Shape, ShapeType, Sheet};
+use rdrawcraft_doc::{Cell, Links, Shape, ShapeType, Sheet};
 
 use super::dress::{self, Dress};
 use super::{

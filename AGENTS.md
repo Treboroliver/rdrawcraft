@@ -1,6 +1,6 @@
 # AGENTS.md: rules for every contributor and coding agent
 
-DiaCraft is an open-source, pure-Rust diagramming application. It runs natively on macOS, Windows and Linux, and on the web
+RDrawCraft is an open-source, pure-Rust diagramming application. It runs natively on macOS, Windows and Linux, and on the web
 through WASM. It follows the conventions of the storytold craft apps (VectorCraft, DeckCraft and their siblings) but is an
 independent project, not an ArtCraft product.
 
@@ -17,7 +17,7 @@ These rules come before any task, instruction or deadline. [`CONTRIBUTING.md`](C
    templates, help files, fonts. Files people send us are not a source.
 2. Never copy another vendor's documentation beyond feature, menu, cell and function names and other names needed for
    interoperability. The Microsoft Terminology Collection is not used: its licence's distribution terms do not fit an MIT OR
-   Apache-2.0 program published in a public repository; general words come from DiaCraft's glossary like every other word.
+   Apache-2.0 program published in a public repository; general words come from RDrawCraft's glossary like every other word.
 3. Never copy GPL, AGPL, LGPL or MPL code, and never depend on GPL, AGPL or LGPL code. Unmodified MPL-2.0 dependencies are allowed with
    a `NOTICE` entry; `cargo xtask deny` enforces the licences, and the entry is by hand. `cargo xtask licenses` writes the notices that the
    dependencies' licences ask to travel with the programs (`THIRD-PARTY-LICENSES.txt`, in every download), and its `--check` step of
@@ -25,12 +25,12 @@ These rules come before any task, instruction or deadline. [`CONTRIBUTING.md`](C
    commit the file. Nobody reads copyleft source.
    **One named exception: a CI-only deploy tool, never shipped.** The release workflow's `deploy` job installs `wrangler` from
    `packaging/cloudflare/package-lock.json` to publish the websites, and a dependency of it, `sharp`, brings the library libvips under the
-   LGPL. The tool runs only on the release build machine and is never linked into or shipped with DiaCraft, and nobody reads its source. The
+   LGPL. The tool runs only on the release build machine and is never linked into or shipped with RDrawCraft, and nobody reads its source. The
    exception covers that one tool and no crate, program or download: `cargo xtask deny` still refuses an LGPL crate.
 4. Permissive sibling craft code may be copied, with a row in `docs/provenance.md` (repository, commit, path and what changed). Copy it
    for engine and interface plumbing.
-5. Progress docs state that the reference app (the desktop application whose files DiaCraft opens and saves) was never taken apart
-   and that the files DiaCraft writes are being tested by opening them in it, in LibreOffice Draw and in draw.io. Claims about how it
+5. Progress docs state that the reference app (the desktop application whose files RDrawCraft opens and saves) was never taken apart
+   and that the files RDrawCraft writes are being tested by opening them in it, in LibreOffice Draw and in draw.io. Claims about how it
    behaves stay marked unverified.
 
 ## Assets (absolute)
@@ -48,12 +48,12 @@ icons, images, screenshots, logos, fonts, colour profiles, templates, themes, st
 - Fonts live in `storytold/craft-fonts`, never in this repository. They are an optional build input through `CRAFT_FONTS_DIR`.
   Everything must build, test and run without them. Self-hosted web fonts under an open licence (SIL OFL or similar) are allowed for
   the website only, with an attribution row and the licence text in the repository.
-- No ArtCraft name, logo or link appears anywhere, and no `ai.storyteller` id. The app id is `app.diacraft`.
-- Another vendor's product is named only in the file-type labels, the lists of the formats DiaCraft opens and saves, and the trademark
+- No ArtCraft name, logo or link appears anywhere, and no `ai.storyteller` id. The app id is `app.rdrawcraft`.
+- Another vendor's product is named only in the file-type labels, the lists of the formats RDrawCraft opens and saves, and the trademark
   notice, each an exact text of `PRODUCT_USES` in `xtask/src/brands.rs` that `cargo xtask brands` holds them to. Our own names, comments
   and other words stay neutral: where a comparison is needed, say "the reference app".
 - The website's pages (the `.html` files of `site/`) may name the product the VSDX types are named after anywhere, to help searches,
-  and `cargo xtask brands` and `cargo xtask site` let them (`SITE_PAGE_NAMES`). Every claim a page makes must be true of DiaCraft. The
+  and `cargo xtask brands` and `cargo xtask site` let them (`SITE_PAGE_NAMES`). Every claim a page makes must be true of RDrawCraft. The
   company's name and other vendors' names stay in the trademark notice, and a page's file name, the site's other files and the rest of
   the repository keep the rule above.
 - Never commit files made by another diagramming application, and never commit large binary fixtures. Test inputs are generated by our
@@ -61,7 +61,7 @@ icons, images, screenshots, logos, fonts, colour profiles, templates, themes, st
 
 ## Never crash
 
-People trust DiaCraft with their drawings; a crash loses work. This outranks feature work.
+People trust RDrawCraft with their drawings; a crash loses work. This outranks feature work.
 
 - No `unwrap()`, `expect()`, `panic!`, `unreachable!`, `todo!` or `unimplemented!` in shipped code, and no `unsafe`. Lints sit in
   `[workspace.lints]` and in every crate and binary root:
@@ -71,7 +71,7 @@ People trust DiaCraft with their drawings; a crash loses work. This outranks fea
 - Files, pasted data, control and MCP messages and command params are hostile: `.get()` not `[i]`, checked arithmetic, no NaN casts,
   capped allocations and loop counts, bounded recursion. A reader charges what it holds against a memory budget before it makes it.
 - Don't silence errors to satisfy a lint. `let _ =` or `.ok()` only where ignoring is right, with a comment.
-- `diacraft_engine::guard` catches panics at every entry point and rolls the document back. It is a safety net for bugs. WASM aborts
+- `rdrawcraft_engine::guard` catches panics at every entry point and rolls the document back. It is a safety net for bugs. WASM aborts
   on panic, so the web build has no net.
 - Every crash fix lands with a regression test. Importers, parsers and protocol methods are fuzzed.
 - Tests may unwrap and panic.
@@ -80,17 +80,17 @@ People trust DiaCraft with their drawings; a crash loses work. This outranks fea
 
 | Layer | Crates |
 |---|---|
-| L0 | `units`, `geom`, `color`, `formula`; standalone `container` (bounded zip and XML, for OPC and ODF packages), `opc` (on `container`), `metafile`, `dxf`, `data`, `help` (the in-app help: Help Markdown, catalogs, ranking, the help tables; no DiaCraft type, shaped for the shared craft libraries), `prefs` (the person's settings: `config.toml` on craft-settings, the dictionary and AutoCorrect files, bounded) |
+| L0 | `units`, `geom`, `color`, `formula`; standalone `container` (bounded zip and XML, for OPC and ODF packages), `opc` (on `container`), `metafile`, `dxf`, `data`, `help` (the in-app help: Help Markdown, catalogs, ranking, the help tables; no RDrawCraft type, shaped for the shared craft libraries), `prefs` (the person's settings: `config.toml` on craft-settings, the dictionary and AutoCorrect files, bounded) |
 | L1 | `doc`, `fonts` |
 | L2 | `calc`, `text`, `pathops`, `layout`, `route`, `plugins`, `sheetxml` (the ShapeSheet XML codec both file formats use, and the whole-model codec) |
-| L3 | `render`, `vsdx`, `odg`, `native` (`.diacraft`), `mxfile`, `vsd`, `vdx`, `svg`, `pdf`, `pptx`, `emf`, `cadimport`, `interchange` |
+| L3 | `render`, `vsdx`, `odg`, `native` (`.rdrawcraft`), `mxfile`, `vsd`, `vdx`, `svg`, `pdf`, `pptx`, `emf`, `cadimport`, `interchange` |
 | L4 | `tools` |
 | L5 | `engine` |
 | L6 | `ui-egui`, `mcp` |
-| L7 | `apps/diacraft`, `apps/diacraft-cli`, `apps/diacraft-web`, `xtask` |
+| L7 | `apps/rdrawcraft`, `apps/rdrawcraft-cli`, `apps/rdrawcraft-web`, `xtask` |
 
 - `cargo xtask layers` enforces this. A crate in the table with no folder in `crates/` is planned and not built yet
-  (`docs/architecture.md` lists what exists). There is no `diacraft-pathops`: the shape operations run on the shared `craft-pathops`.
+  (`docs/architecture.md` lists what exists). There is no `rdrawcraft-pathops`: the shape operations run on the shared `craft-pathops`.
   `testkit` is test support: it sits at L6 for this rule, and other crates use it only as a dev-dependency. Nothing below L6 depends on
   egui, eframe, winit or rfd.
 - New workspace crates include `[lints] workspace = true` in `Cargo.toml`. Crate roots declare the lint attributes above before
@@ -99,11 +99,11 @@ People trust DiaCraft with their drawings; a crash loses work. This outranks fea
   cached value with a unit. Do not add a second source of truth. A format's construct that cells can only approximate is held beside
   its stand-in cells, and used only while they are unchanged: the cells always win.
 - **Edits are cell writes.** No command may rewrite or re-import the whole document.
-- **`.diacraft` is DiaCraft's own format, and the default** ([`docs/diacraft-format.md`](docs/diacraft-format.md)). It holds the whole
+- **`.rdrawcraft` is RDrawCraft's own format, and the default** ([`docs/rdrawcraft-format.md`](docs/rdrawcraft-format.md)). It holds the whole
   model, a superset of what VSDX and OpenDocument drawings hold, so a drawing that came from either is written back to it with the same
   content. It never stores the original file. **VSDX and `.odg` stay first-class:** each is read and written as faithfully as the
   other, and VSDX is the priority reference. A file is saved in its own format unless the user picks another, and a save in its own
-  format splices into the file. In a VSDX or `.odg` file, DiaCraft's data goes in a namespaced extension, and holds only what that
+  format splices into the file. In a VSDX or `.odg` file, RDrawCraft's data goes in a namespaced extension, and holds only what that
   format cannot say. Unknown parts and attributes survive a save, and formulas and cached values are kept verbatim.
 - **Everything is a command** in `crates/engine/src/cmd/*`: id, label, ribbon place, shortcut, params doc, `enabled`, `run`, plus
   tests. Menus, CLI, control channel and MCP reach the same registry. Programmatic calls never open dialogs.
@@ -118,7 +118,7 @@ People trust DiaCraft with their drawings; a crash loses work. This outranks fea
 ## Evidence
 
 Behaviour comes from public sources, never from taking the reference app apart. Evidence comes from our own tests, independent
-readers such as LibreOffice used as a black box, round-trip stability, and the files DiaCraft writes, which are being tested by
+readers such as LibreOffice used as a black box, round-trip stability, and the files RDrawCraft writes, which are being tested by
 opening them in the reference app, in LibreOffice Draw and in draw.io. Each checklist row records which of these it rests on. Grade
 by behaviour, not by whether a menu item exists. Scores err low and each number is marked measured or estimated.
 
@@ -137,16 +137,16 @@ by behaviour, not by whether a menu item exists. Scores err low and each number 
 
 ## Running and looking at the app
 
-- `cargo run --release -p diacraft -- --control 7997`. Pick another port if the log says it failed to bind.
-- The window opens with a splash popup for 4 s that takes the first click or key. Set `DIACRAFT_NO_SPLASH=1` when a script drives the
+- `cargo run --release -p rdrawcraft -- --control 7997`. Pick another port if the log says it failed to bind.
+- The window opens with a splash popup for 4 s that takes the first click or key. Set `RDRAWCRAFT_NO_SPLASH=1` when a script drives the
   window by clicks or keys.
-- With no `--automation-read-root DIR` or `--automation-write-root DIR` the channel reaches any path you can; give them (each may be repeated) to keep it, and `diacraft-cli mcp --headless`, to folders (`docs/control-protocol.md`, `docs/mcp.md`).
+- With no `--automation-read-root DIR` or `--automation-write-root DIR` the channel reaches any path you can; give them (each may be repeated) to keep it, and `rdrawcraft-cli mcp --headless`, to folders (`docs/control-protocol.md`, `docs/mcp.md`).
 - Drive it with JSON lines on `127.0.0.1:7997`:
   `{"id":1,"method":"engine.execute","params":{"command":"file.new","params":{}}}`, then
   `{"id":2,"method":"ui.screenshot","params":{"path":"/absolute/shot.png"}}`.
   Methods are in `docs/control-protocol.md`.
 - **For UI work, look at the result:** take a screenshot and read the PNG.
-- MCP: `diacraft-cli mcp` (`docs/mcp.md`). CLI: `docs/cli.md`.
+- MCP: `rdrawcraft-cli mcp` (`docs/mcp.md`). CLI: `docs/cli.md`.
 
 ## Progress docs
 

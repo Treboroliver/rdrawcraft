@@ -1,8 +1,8 @@
 //! Versions (the public spec's section 5): a newer major is refused in words, a higher minor opens, and a part of a role this version does not know is kept.
 use std::sync::Arc;
 
-use diacraft_doc::Format;
-use diacraft_native::{FORMAT, NativeError, Previous, ReadNote, WriteOptions, write};
+use rdrawcraft_doc::Format;
+use rdrawcraft_native::{FORMAT, NativeError, Previous, ReadNote, WriteOptions, write};
 
 use crate::util::*;
 use crate::zipbuild::Item;
@@ -22,12 +22,12 @@ fn a_newer_major_is_refused_in_words() {
     let error = refused(&with_format("2.0"));
     assert_eq!(error, NativeError::NewerMajor { major: 2, minor: 0 });
     // The words are exactly these (the spec's 5.1): they name the version and nothing from the file.
-    assert_eq!(error.to_string(), "made by a newer DiaCraft (format 2.0)");
+    assert_eq!(error.to_string(), "made by a newer RDrawCraft (format 2.0)");
     assert_eq!(error.class(), "newer_major");
-    assert_eq!(refused(&with_format("3.14")).to_string(), "made by a newer DiaCraft (format 3.14)");
+    assert_eq!(refused(&with_format("3.14")).to_string(), "made by a newer RDrawCraft (format 3.14)");
     // A major this build does not know is any other, 0 included; and a number too large for a `u16` is still a version and is named.
-    assert_eq!(refused(&with_format("0.5")).to_string(), "made by a newer DiaCraft (format 0.5)");
-    assert_eq!(refused(&with_format("70000.1")).to_string(), "made by a newer DiaCraft (format 70000.1)");
+    assert_eq!(refused(&with_format("0.5")).to_string(), "made by a newer RDrawCraft (format 0.5)");
+    assert_eq!(refused(&with_format("70000.1")).to_string(), "made by a newer RDrawCraft (format 70000.1)");
 }
 
 #[test]
@@ -45,7 +45,7 @@ fn a_higher_minor_opens() {
     // Vector 1 with the manifest `format="1.7"` opens, as Vector 1 (the spec's 8.3).
     let (doc, opened) = open_ok(&with_format("1.7"));
     assert_eq!(opened.format, (1, 7));
-    assert_eq!(opened.kind, diacraft_native::Kind::Drawing);
+    assert_eq!(opened.kind, rdrawcraft_native::Kind::Drawing);
     assert_eq!(doc.pages.len(), 1);
     // And a file of the version this build writes, and of 1.0, which every newer reader reads.
     assert_eq!(open_ok(&with_format("1.0")).1.format, (1, 0));
@@ -188,14 +188,14 @@ fn a_part_of_a_known_role_written_by_a_hand_built_model_is_not_written_as_an_ext
         ("", "x"),
     ];
     for (path, role) in cases {
-        let changed = diacraft_doc::Part { name: Arc::from(path), manifest: diacraft_doc::RawAttrs::from_pairs([("role", role)]), ..(*part).clone() };
-        doc.parts = diacraft_doc::SharedVec::from_vec(vec![Arc::new(changed)]);
+        let changed = rdrawcraft_doc::Part { name: Arc::from(path), manifest: rdrawcraft_doc::RawAttrs::from_pairs([("role", role)]), ..(*part).clone() };
+        doc.parts = rdrawcraft_doc::SharedVec::from_vec(vec![Arc::new(changed)]);
         let error = write(&doc, &opened.state, None, &WriteOptions::default()).unwrap_err();
         assert_eq!(error.class(), "unwritable", "{path} {role}: {error}");
     }
     // Two parts of one name are refused too.
     let one = (*part).clone();
-    doc.parts = diacraft_doc::SharedVec::from_vec(vec![Arc::new(one.clone()), Arc::new(one)]);
+    doc.parts = rdrawcraft_doc::SharedVec::from_vec(vec![Arc::new(one.clone()), Arc::new(one)]);
     assert_eq!(write(&doc, &opened.state, None, &WriteOptions::default()).unwrap_err().class(), "unwritable");
 }
 
@@ -255,14 +255,14 @@ fn the_words_of_a_part_of_an_unknown_role_are_held_to_what_a_manifest_row_holds(
     let (mut doc, opened) = open_ok(&vector_6(false, "annotation"));
     let part = doc.parts.iter().next().unwrap().clone();
     let words = [
-        (diacraft_doc::RawAttrs::from_pairs([("role", "r".repeat(2_000).as_str())]), "text/plain".to_owned()),
-        (diacraft_doc::RawAttrs::from_pairs([("role", "annotation")]), "t".repeat(2_000)),
-        (diacraft_doc::RawAttrs::from_pairs([("role", "a\u{1}b")]), "text/plain".to_owned()),
-        (diacraft_doc::RawAttrs::from_pairs([("role", "annotation")]), "text/\u{fffe}".to_owned()),
+        (rdrawcraft_doc::RawAttrs::from_pairs([("role", "r".repeat(2_000).as_str())]), "text/plain".to_owned()),
+        (rdrawcraft_doc::RawAttrs::from_pairs([("role", "annotation")]), "t".repeat(2_000)),
+        (rdrawcraft_doc::RawAttrs::from_pairs([("role", "a\u{1}b")]), "text/plain".to_owned()),
+        (rdrawcraft_doc::RawAttrs::from_pairs([("role", "annotation")]), "text/\u{fffe}".to_owned()),
     ];
     for (manifest, media_type) in words {
-        let changed = diacraft_doc::Part { manifest, media_type: Arc::from(media_type.as_str()), ..(*part).clone() };
-        doc.parts = diacraft_doc::SharedVec::from_vec(vec![Arc::new(changed)]);
+        let changed = rdrawcraft_doc::Part { manifest, media_type: Arc::from(media_type.as_str()), ..(*part).clone() };
+        doc.parts = rdrawcraft_doc::SharedVec::from_vec(vec![Arc::new(changed)]);
         assert_eq!(write(&doc, &opened.state, None, &WriteOptions::default()).unwrap_err().class(), "unwritable");
     }
 }

@@ -1,9 +1,9 @@
 //! The panic guard and the all-or-nothing rule: a command that panics or fails leaves the session as
 //! it was, and the session keeps working.
 
-use diacraft_engine::cmd::always;
-use diacraft_engine::guard::catch_panic;
-use diacraft_engine::{CommandSpec, EngineError, Result, Run, Session};
+use rdrawcraft_engine::cmd::always;
+use rdrawcraft_engine::guard::catch_panic;
+use rdrawcraft_engine::{CommandSpec, EngineError, Result, Run, Session};
 use serde_json::{Value, json};
 
 use crate::{check_session, run, session_with_history, snapshot};

@@ -1,6 +1,6 @@
 //! What a Save As left out stays out of every save into the file it wrote.
 //!
-//! A Save As that is asked to leave the embedded objects or the macro project out (`drop_objects`, `drop_macros`) writes a file that does not hold them, and **the drawing keeps them**: a `.diacraft`
+//! A Save As that is asked to leave the embedded objects or the macro project out (`drop_objects`, `drop_macros`) writes a file that does not hold them, and **the drawing keeps them**: a `.rdrawcraft`
 //! saved from it afterwards holds all. Every save into that file leaves them out again, as the Save As did, and **compares the file with the drawing as it was given to the writer, never with the
 //! drawing whole**: an unedited Save is then no edit, and a real edit after the Save As is written with what was left out still out.
 //!
@@ -17,7 +17,7 @@ use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Format, MAX_SHAPE_DEPTH, Master, Page, Part, Shape, ShapeList, SharedVec};
+use rdrawcraft_doc::{Document, Format, MAX_SHAPE_DEPTH, Master, Page, Part, Shape, ShapeList, SharedVec};
 
 use super::hold::{Left, is_macro_part, is_object_part, is_odf_object, rewrite_list};
 use super::{MAX_STEPS, Options, TOO_BIG, onto};
@@ -122,7 +122,7 @@ fn put_back(list: &ShapeList, frames: &HashMap<u32, Arc<Shape>>, restored: &mut 
 }
 
 /// What a read of the file written from `original` says (`back`), with what was left out put back on it: see the module documentation. `left` is what [`given`] left out of the shapes of `original`.
-/// `natively` names the parts of `original` the save wrote as embeddings (`diacraft_vsdx::Written::natively`): the file holds each as the embedding made from it, which `back` holds, so it is not
+/// `natively` names the parts of `original` the save wrote as embeddings (`rdrawcraft_vsdx::Written::natively`): the file holds each as the embedding made from it, which `back` holds, so it is not
 /// put back (put back, the drawing held the object twice, and every later file written from it held it twice).
 /// `None` when the drawing cannot be told apart from the file by its pages' and shapes' `ID`s (a shape that was left out is not found in the file, or two have one `ID`): the drawing is then kept as it is.
 pub(crate) fn restore(mut back: Document, original: &Document, left: Left, natively: &[Arc<str>]) -> Option<Document> {
@@ -183,7 +183,7 @@ pub(crate) fn restore(mut back: Document, original: &Document, left: Left, nativ
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-    use diacraft_doc::{PartRole, RawAttrs};
+    use rdrawcraft_doc::{PartRole, RawAttrs};
 
     use super::*;
 
@@ -267,7 +267,7 @@ mod tests {
     /// shapes it changes, and the nodes it does not touch are the very nodes.
     #[test]
     fn a_rebuilt_list_holds_the_same_shapes_in_the_same_places_so_the_nodes_among_them_stay_after_the_shapes_they_followed() {
-        use diacraft_doc::{Kept, Passthrough, Placed, RawNode};
+        use rdrawcraft_doc::{Kept, Passthrough, Placed, RawNode};
 
         use super::super::hold::rewrite_shapes;
 

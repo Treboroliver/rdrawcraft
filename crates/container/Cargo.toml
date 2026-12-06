@@ -1,10 +1,10 @@
 [package]
-name = "diacraft-container"
+name = "rdrawcraft-container"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "DiaCraft container: a bounded, safe ZIP reader and writer and a bounded XML tree, shared by the VSDX and OpenDocument packages"
+description = "RDrawCraft container: a bounded, safe ZIP reader and writer and a bounded XML tree, shared by the VSDX and OpenDocument packages"
 publish = false
 
 [lints]
@@ -27,5 +27,5 @@ quick-xml = "0.42.0"
 
 [dev-dependencies]
 # This crate's own tests cut the hash of the content check, so they turn its `test-support` feature on, whichever package is tested.
-diacraft-container = { workspace = true, features = ["test-support"] }
+rdrawcraft-container = { workspace = true, features = ["test-support"] }
 proptest = { workspace = true }

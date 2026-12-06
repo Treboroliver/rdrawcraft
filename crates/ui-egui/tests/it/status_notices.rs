@@ -4,9 +4,9 @@
 //! The notice stands left of the zoom controls, in the room the page count and the marks leave it. A sentence longer than that room was cut hard at the room's edge, in
 //! the middle of a word ("Connection points doubled on 4 ec"), with nothing to say that more was said.
 
-use diacraft_engine::Session;
-use diacraft_ui_egui::DiacraftApp;
-use diacraft_ui_egui::render_worker::bundled_drawer;
+use rdrawcraft_engine::Session;
+use rdrawcraft_ui_egui::RdrawcraftApp;
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
 use egui::Rect;
 use egui_kittest::kittest::Queryable;
 use serde_json::json;
@@ -26,7 +26,7 @@ const NARROW: [[f32; 2]; 4] = [[480.0, 320.0], [540.0, 400.0], [640.0, 480.0], [
 fn noticed(text: &str, size: [f32; 2]) -> Window {
     let mut session = Session::new();
     session.execute("file.new", &json!({})).unwrap();
-    let mut w = window(DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()).with_notice(text), size);
+    let mut w = window(RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()).with_notice(text), size);
     w.rest();
     w
 }

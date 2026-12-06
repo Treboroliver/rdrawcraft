@@ -4,17 +4,17 @@
 //! Every class of the testkit's catalogue that needs no package is applied (see `vsdx`'s `door.rs` for the list): bytes flipped, overwritten, cut and spliced; XML with a flood of
 //! attributes, copies, entity references, numbers past every range, text that is no number, loops of `parent`, `source` and `target`, and a chain of cells that are each in the one
 //! before. The engine opens draw.io files, so the door is the engine's: a mutant is opened by `file.open`, by what its bytes say, which reads it, works every page out and
-//! routes the connectors, and one that gets in has its first page drawn, a shape moved, the saves made and the opens of what they wrote (`diacraft_testkit::door::engine_door`).
+//! routes the connectors, and one that gets in has its first page drawn, a shape moved, the saves made and the opens of what they wrote (`rdrawcraft_testkit::door::engine_door`).
 //!
 //! Before the engine meets a mutant the reader reads it on its own and is held to its own meter, whether it reads or refuses: the work it counted (`ReadWork::total`, the sum of the units
 //! each loop charges before it runs) is within `Limits::max_read_work`.
 //!
-//! `DIACRAFT_DOOR_CASES=5000` looks further; `DIACRAFT_DOOR_CASE=17 DIACRAFT_DOOR_DUMP=1` replays one case and keeps its file. `docs/development.md`, "Hostile-file sweeps".
+//! `RDRAWCRAFT_DOOR_CASES=5000` looks further; `RDRAWCRAFT_DOOR_CASE=17 RDRAWCRAFT_DOOR_DUMP=1` replays one case and keeps its file. `docs/development.md`, "Hostile-file sweeps".
 
 use std::sync::Arc;
 
-use diacraft_mxfile::{Limits, ReadWork, read_counted};
-use diacraft_testkit::door::{Config, Door, engine_door, seeds, sweep};
+use rdrawcraft_mxfile::{Limits, ReadWork, read_counted};
+use rdrawcraft_testkit::door::{Config, Door, engine_door, seeds, sweep};
 
 /// The cases a run makes for the format when the environment says nothing.
 const CASES: usize = 300;

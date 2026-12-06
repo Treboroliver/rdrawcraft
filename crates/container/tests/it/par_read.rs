@@ -1,8 +1,8 @@
 //! **The entries of an archive inflated on threads are the entries inflated one after another** (`Archive::inflate_many`): the same bytes, the same counts of work and, for an
 //! archive with a fault, the same error, which is the first entry in the order that fails, at any number of threads.
 
-use diacraft_container::zip::Archive;
-use diacraft_container::{ContainerError, Limits, Work};
+use rdrawcraft_container::zip::Archive;
+use rdrawcraft_container::{ContainerError, Limits, Work};
 
 use crate::zipbuild::{Item, build};
 
@@ -268,7 +268,7 @@ fn a_read_that_goes_on_past_the_errors_it_tolerates_is_the_same_at_any_number_of
 
 #[test]
 fn entries_inflated_into_buffers_on_threads_are_the_same_as_one_at_a_time_and_the_archive_counts_nothing() {
-    use diacraft_container::zip::IntoJob;
+    use rdrawcraft_container::zip::IntoJob;
     use std::sync::Arc;
     let mut items = items();
     items[4].crc ^= 1;
@@ -306,7 +306,7 @@ fn entries_inflated_into_buffers_on_threads_are_the_same_as_one_at_a_time_and_th
 
 #[test]
 fn an_entry_counted_after_it_was_inflated_into_a_buffer_on_threads_is_counted_once() {
-    use diacraft_container::zip::IntoJob;
+    use rdrawcraft_container::zip::IntoJob;
     use std::sync::Arc;
     // A package total that has room for the entries once and not twice: counting an entry again does not take its size from the total again, as `inflate_into` does not.
     let content = bytes(100_000, 5);

@@ -5,7 +5,7 @@
 //! A stipple is drawn as the flat mixture of the two colours at the share of foreground the table's words suggest: a speckle too fine to
 //! see as dots at any zoom the window shows is the same colour from a distance.
 
-use diacraft_color::Rgba;
+use rdrawcraft_color::Rgba;
 use kurbo::{BezPath, Point, Rect, Stroke};
 
 use crate::limits::MAX_MARKS;

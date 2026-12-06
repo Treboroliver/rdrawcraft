@@ -1,7 +1,7 @@
 //! A line end drawn from a master (DD18).
 //!
 //! A cell `BeginArrow` or `EndArrow` of 254 whose formula is `USE("<name>")` names a **master pattern**, a master that is a line end by its `PatternFlags` (bit 2). The master is one
-//! shape or one group, drawn **pointing right** with its **pin** (`LocPinX`, `LocPinY`) on the line's end point. DiaCraft draws it so:
+//! shape or one group, drawn **pointing right** with its **pin** (`LocPinX`, `LocPinY`) on the line's end point. RDrawCraft draws it so:
 //!
 //! * **What is drawn** are the sections of its shape, and of each member of a group, as a shape's own are: a section that paints a fill is filled, one that paints an outline is stroked.
 //!   Everything takes **the line's colour and transparency** (text and gradient fills in the master are not drawn), and an outline is **one line weight** wide, as the
@@ -20,9 +20,9 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{CellAddr, Document, FormulaSlot, Master, Owner, ShapeRef, SheetRef};
-use diacraft_formula::Expr;
-use diacraft_geom::{combined_fill, kurbo::Size};
+use rdrawcraft_doc::{CellAddr, Document, FormulaSlot, Master, Owner, ShapeRef, SheetRef};
+use rdrawcraft_formula::Expr;
+use rdrawcraft_geom::{combined_fill, kurbo::Size};
 use kurbo::{Affine, BezPath, Shape as _};
 
 use crate::ends::CustomEnd;

@@ -1,7 +1,7 @@
 //! `EllipticalArcTo` and `RelEllipticalArcTo`.
 
-use diacraft_geom::kurbo::{ParamCurve, PathSeg, Point};
-use diacraft_geom::{ArcFallback, GeomRow, WarningKind, elliptical_arc};
+use rdrawcraft_geom::kurbo::{ParamCurve, PathSeg, Point};
+use rdrawcraft_geom::{ArcFallback, GeomRow, WarningKind, elliptical_arc};
 
 use crate::{CURVE_EPS, EPS, assert_near, assert_pt, build, build_plain, extents, mv, passes_through, segments, vertices, x_at_y};
 

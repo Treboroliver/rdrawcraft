@@ -1,19 +1,19 @@
 //! The window opens draw.io diagrams (the section on the window in the design of the draw.io import).
 //!
-//! Every diagram is built in code by `diacraft_testkit::mxfile` and written to a scratch folder. The Open dialog and the Save dialog are stood in for by pickers of the test's own (the
+//! Every diagram is built in code by `rdrawcraft_testkit::mxfile` and written to a scratch folder. The Open dialog and the Save dialog are stood in for by pickers of the test's own (the
 //! desktop's real ones are `rfd`'s, and their screenshots are taken by hand); what these tests drive is the window's part: that a diagram chosen in the dialog, given on the command line
 //! or sent by the control channel opens as **a new drawing** (named by the file's stem, clean, Save asking for a name), that the **card** over the drawing says **the engine's words**
-//! (`diacraft_engine::import::words`: a second session that opens the same file is the oracle, the window keeps no sentence of its own), and that the card closes, goes on a New and an
+//! (`rdrawcraft_engine::import::words`: a second session that opens the same file is the oracle, the window keeps no sentence of its own), and that the card closes, goes on a New and an
 //! Open, never blocks the drawing and fits the window at every size.
 
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use diacraft_engine::Session;
-use diacraft_engine::import::{Imported, words};
-use diacraft_testkit::mxfile::{mxfile, plain_page};
-use diacraft_ui_egui::{FilePicker, SavePicker, SaveRequest};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::import::{Imported, words};
+use rdrawcraft_testkit::mxfile::{mxfile, plain_page};
+use rdrawcraft_ui_egui::{FilePicker, SavePicker, SaveRequest};
 use egui::{Event, Key, Modifiers, Rect, vec2};
 use egui_kittest::kittest::Queryable;
 use serde_json::{Value, json};
@@ -43,7 +43,7 @@ fn edge(id: &str, style: &str, source: &str, target: &str) -> String {
     )
 }
 
-/// A diagram that makes the card say several things: two boxes joined by a right-angle connector with no waypoints (which the engine routes), two shapes of a library DiaCraft does
+/// A diagram that makes the card say several things: two boxes joined by a right-angle connector with no waypoints (which the engine routes), two shapes of a library RDrawCraft does
 /// not have (shown as rectangles), a line end with no exact mark and a connector with line jumps.
 pub fn flow() -> Vec<u8> {
     let cells = [
@@ -77,7 +77,7 @@ fn long_card() -> Vec<u8> {
         edge("e2", RIGHT_ANGLE, "b", "s1"),
         edge("e3", "endArrow=block;endFill=0;startArrow=ERmany;jumpStyle=arc;", "a", "s1"),
         edge("e4", "endArrow=halfCircle;startArrow=diamondThin;jumpStyle=gap;", "a", "g"),
-        // Ends that name no shape the page holds, a cell with a parent that is not there, and an element DiaCraft does not know.
+        // Ends that name no shape the page holds, a cell with a parent that is not there, and an element RDrawCraft does not know.
         "<mxCell id=\"x\" value=\"\" style=\"\" edge=\"1\" parent=\"1\" source=\"nobody\" target=\"a\"><mxGeometry relative=\"1\" as=\"geometry\"/></mxCell>".to_owned(),
         "<mxCell id=\"y\" value=\"\" style=\"\" vertex=\"1\" parent=\"missing\"><mxGeometry x=\"10\" y=\"10\" width=\"20\" height=\"20\" as=\"geometry\"/></mxCell>".to_owned(),
         "<mystery id=\"z\"/>".to_owned(),
@@ -150,7 +150,7 @@ fn a_drawio_file_chosen_in_the_dialog_opens_as_a_new_drawing_with_a_card_of_the_
     open_with_the_dialog(&mut w);
     assert!(w.state().open_error().is_none(), "{:?}", w.state().open_error());
     // A new drawing named by the stem, clean, with no file: the title, the status line and the engine all say so.
-    assert_eq!(w.state().window_title(), "flow - DiaCraft", "the stem, no star, no extension");
+    assert_eq!(w.state().window_title(), "flow - RDrawCraft", "the stem, no star, no extension");
     assert!(w.state().status_text().starts_with("flow \u{b7} 1 page"), "{}", w.state().status_text());
     assert!(!w.state().is_dirty(), "an import opens clean");
     assert!(w.state().session().path().is_none() && w.state().session().source().is_none(), "an import keeps no file");
@@ -177,7 +177,7 @@ fn a_drawio_file_chosen_in_the_dialog_opens_as_a_new_drawing_with_a_card_of_the_
 }
 
 /// A `.dio` file is the same format and opens the same way, and a diagram with nothing to say has a card of its first sentence only: the file was opened as a new drawing and a Save
-/// writes a DiaCraft file.
+/// writes a RDrawCraft file.
 #[test]
 fn a_dio_file_opens_the_same_way_and_a_plain_diagram_has_one_sentence() {
     let dir = TempDir::new("drawio-dio");
@@ -185,11 +185,11 @@ fn a_dio_file_opens_the_same_way_and_a_plain_diagram_has_one_sentence() {
     let asked = Asked::default();
     let mut w = window_with_dialogs(vec![path.clone()], None, &asked, [1280.0, 900.0]);
     open_with_the_dialog(&mut w);
-    assert_eq!(w.state().window_title(), "plan - DiaCraft");
+    assert_eq!(w.state().window_title(), "plan - RDrawCraft");
     let parts = card(&w);
     assert_eq!(parts.len(), 1, "{parts:?}");
     assert_eq!(
-        parts[0], "plan.dio was opened as a new drawing. Saving it writes a DiaCraft file; plan.dio is not changed.",
+        parts[0], "plan.dio was opened as a new drawing. Saving it writes a RDrawCraft file; plan.dio is not changed.",
         "the engine's first sentence names the file as the person knows it"
     );
     assert_eq!(parts, engine_words(&path));
@@ -213,7 +213,7 @@ fn the_bytes_decide_a_diagram_called_xml_opens_and_text_called_drawio_is_refused
         w.rest();
     }
     let words = w.state().open_error().expect("the text file was refused").to_owned();
-    assert!(words.starts_with("notes.drawio is not a drawing file DiaCraft can open."), "{words}");
+    assert!(words.starts_with("notes.drawio is not a drawing file RDrawCraft can open."), "{words}");
     assert!(words.contains(".drawio") && words.contains(".dio"), "the refusal lists the types it opens, a diagram's among them: {words}");
     assert!(words.contains("still open"), "{words}");
     assert_eq!(w.state().session().revision(), revision, "the drawing is as it was");
@@ -225,11 +225,11 @@ fn the_bytes_decide_a_diagram_called_xml_opens_and_text_called_drawio_is_refused
         w.rest();
     }
     assert!(w.state().open_error().is_none(), "{:?}", w.state().open_error());
-    assert_eq!(w.state().window_title(), "exported - DiaCraft");
+    assert_eq!(w.state().window_title(), "exported - RDrawCraft");
     assert!(card(&w)[0].starts_with("exported.xml was opened as a new drawing."), "{:?}", card(&w));
 }
 
-/// A file given on the command line (`diacraft flow.drawio`) is opened when the first frame is drawn, as an import: the card is there with the engine's words.
+/// A file given on the command line (`rdrawcraft flow.drawio`) is opened when the first frame is drawn, as an import: the card is there with the engine's words.
 #[test]
 fn a_diagram_given_on_the_command_line_opens_as_an_import() {
     let dir = TempDir::new("drawio-argv");
@@ -237,7 +237,7 @@ fn a_diagram_given_on_the_command_line_opens_as_an_import() {
     let mut w = edit_window_with([1280.0, 900.0], |app| app.opening_at_start(path.clone()));
     w.rest();
     assert!(w.state().open_error().is_none(), "{:?}", w.state().open_error());
-    assert_eq!(w.state().window_title(), "from argv - DiaCraft");
+    assert_eq!(w.state().window_title(), "from argv - RDrawCraft");
     assert_eq!(card(&w), engine_words(&path));
     assert!(!w.state().is_dirty());
 }
@@ -270,7 +270,7 @@ fn the_control_channel_opens_a_diagram_and_inspect_reports_the_card() {
     assert_eq!(card(&w), expected);
     let inspected = call(&mut w, &tx, "ui.inspect", json!({})).unwrap();
     assert_eq!(inspected["importNote"], json!(expected), "ui.inspect reports the card's sentences");
-    assert_eq!(inspected["title"], "flow - DiaCraft");
+    assert_eq!(inspected["title"], "flow - RDrawCraft");
     let elements = call(&mut w, &tx, "ui.elements", json!({})).unwrap();
     let names: Vec<&str> = elements.as_array().unwrap().iter().filter_map(|e| e["name"].as_str()).collect();
     assert!(names.contains(&"import-note") && names.contains(&"import-note.dismiss"), "{names:?}");
@@ -315,7 +315,7 @@ fn the_card_closes_goes_on_new_and_open_and_an_import_replaces_it() {
     assert!(card(&w)[0].starts_with("first.drawio was opened"), "{:?}", card(&w));
     open_with_the_dialog(&mut w);
     assert!(w.state().open_error().is_none(), "{:?}", w.state().open_error());
-    assert_eq!(w.state().window_title(), "plans.vsdx - DiaCraft");
+    assert_eq!(w.state().window_title(), "plans.vsdx - RDrawCraft");
     assert!(w.state().import_note().is_none(), "Open of a VSDX drawing took the card away");
     // And the card of an import is there again after an import that follows.
     open_with_the_dialog(&mut w);
@@ -338,7 +338,7 @@ fn a_file_that_does_not_open_leaves_the_drawing_and_its_card() {
     assert!(w.state().open_error().is_some_and(|e| e.starts_with("shapes.drawio") && e.contains("still open")), "{:?}", w.state().open_error());
     assert_eq!(w.state().session().revision(), revision, "the drawing is as it was");
     assert_eq!(card(&w), before, "and its card is still there");
-    assert_eq!(w.state().window_title(), "good - DiaCraft");
+    assert_eq!(w.state().window_title(), "good - RDrawCraft");
 }
 
 /// The card never blocks: it is no modal, the drawing's keys still reach the drawing while it is up (Ctrl+A selects the shapes), and the pointer works on the drawing.
@@ -412,14 +412,14 @@ fn the_card_fits_the_window_wide_and_narrow_and_scrolls_when_the_window_is_short
 
 // ------------------------------------------------------------------------------------------------------------------------------------------------ saving
 
-/// Ctrl+S on an import opens Save As (the drawing has no file), starting with `<stem>.diacraft`, DiaCraft's own type first, **in the folder the diagram came from**; the file the
+/// Ctrl+S on an import opens Save As (the drawing has no file), starting with `<stem>.rdrawcraft`, RDrawCraft's own type first, **in the folder the diagram came from**; the file the
 /// dialog names is written, the drawing then has it, the title shows it, and the diagram's own file is never written or changed.
 #[test]
 fn ctrl_s_on_an_import_asks_for_a_name_and_a_place_and_the_diagram_is_never_written() {
     let dir = TempDir::new("drawio-save");
     let path = fixture::write(dir.path(), "flow.drawio", &flow());
     let before = std::fs::read(&path).unwrap();
-    let target = dir.file("flow.diacraft");
+    let target = dir.file("flow.rdrawcraft");
     let asked = Asked::default();
     let mut w = window_with_dialogs(vec![path.clone()], Some(target.clone()), &asked, [1280.0, 900.0]);
     open_with_the_dialog(&mut w);
@@ -427,17 +427,17 @@ fn ctrl_s_on_an_import_asks_for_a_name_and_a_place_and_the_diagram_is_never_writ
     key(&mut w, Key::S, ctrl());
     let requests = asked.lock().unwrap().clone();
     assert_eq!(requests.len(), 1, "Ctrl+S asked for a name: the drawing has no file");
-    assert_eq!(requests[0].name, "flow.diacraft", "the stem with DiaCraft's own type");
-    assert_eq!(requests[0].kinds.first().map(|k| k.extension), Some("diacraft"), "DiaCraft's own type first: {:?}", requests[0].kinds);
+    assert_eq!(requests[0].name, "flow.rdrawcraft", "the stem with RDrawCraft's own type");
+    assert_eq!(requests[0].kinds.first().map(|k| k.extension), Some("rdrawcraft"), "RDrawCraft's own type first: {:?}", requests[0].kinds);
     assert_eq!(requests[0].directory.as_deref(), Some(dir.path()), "in the folder the diagram came from");
     assert!(target.exists(), "the file the dialog named was written");
-    assert_eq!(w.state().window_title(), "flow.diacraft - DiaCraft");
+    assert_eq!(w.state().window_title(), "flow.rdrawcraft - RDrawCraft");
     assert_eq!(std::fs::read(&path).unwrap(), before, "the diagram's own file is not changed");
     assert!(!w.state().is_dirty());
     // Save As on a drawing that now has a file starts where the dialog starts for any drawing: its own name, and no folder of an import.
     key(&mut w, Key::S, ctrl_shift());
     let again = asked.lock().unwrap().last().cloned().unwrap();
-    assert_eq!(again.name, "flow.diacraft");
+    assert_eq!(again.name, "flow.rdrawcraft");
     assert_eq!(again.directory, None, "the folder of an import is for the drawing that has no file yet");
 }
 
@@ -463,12 +463,12 @@ fn the_title_is_the_stem_with_no_mark_until_an_edit() {
     let asked = Asked::default();
     let mut w = window_with_dialogs(vec![path], None, &asked, [1280.0, 900.0]);
     open_with_the_dialog(&mut w);
-    assert_eq!(w.state().window_title(), "My Flow - DiaCraft");
+    assert_eq!(w.state().window_title(), "My Flow - RDrawCraft");
     assert!(w.state().command_enabled("edit.undo").is_err(), "nothing to undo after an import");
     run_command(&mut w, "page.rename", json!({"id": 1, "name": "Renamed"}));
-    assert_eq!(w.state().window_title(), "*My Flow - DiaCraft", "an edit marks it");
+    assert_eq!(w.state().window_title(), "*My Flow - RDrawCraft", "an edit marks it");
     key(&mut w, Key::Z, ctrl());
-    assert_eq!(w.state().window_title(), "My Flow - DiaCraft", "and undo takes the mark away: it is the file again");
+    assert_eq!(w.state().window_title(), "My Flow - RDrawCraft", "and undo takes the mark away: it is the file again");
 }
 
 // ------------------------------------------------------------------------------------------------------------------------------------------------ the status bar

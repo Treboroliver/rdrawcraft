@@ -16,7 +16,7 @@ pub const MAX_VIEW_SIDE: u32 = 16_384;
 /// nothing, and the empty result says why.
 pub const MAX_VIEW_PIXELS: u64 = 64 * 1024 * 1024;
 
-/// The most shapes one frame draws, nested ones counted. `diacraft_doc::MAX_SHAPES_PER_PAGE` lets a page hold a million; a frame that
+/// The most shapes one frame draws, nested ones counted. `rdrawcraft_doc::MAX_SHAPES_PER_PAGE` lets a page hold a million; a frame that
 /// walks that many cannot be panned, and the time budget would stop it first. This cap stops a page whose shapes are each too cheap to
 /// reach the time budget but too many to hold the walk's memory.
 pub const MAX_SHAPES_PER_FRAME: usize = 400_000;
@@ -58,7 +58,7 @@ pub const MAX_GRADIENT_STOPS: usize = 10;
 /// The most nested bands a rectangular gradient is drawn in. The rasteriser has no rectangular gradient, so it is stepped.
 pub const RECT_GRADIENT_BANDS: usize = 24;
 
-/// The most glyphs one text block draws. The layout caps characters (`diacraft_text::limits::MAX_CHARS`, 262,144); drawing each of those
+/// The most glyphs one text block draws. The layout caps characters (`rdrawcraft_text::limits::MAX_CHARS`, 262,144); drawing each of those
 /// as a path is a cost the frame budget has to count.
 pub const MAX_GLYPHS_PER_BLOCK: usize = 20_000;
 

@@ -16,7 +16,7 @@
 
 use std::collections::HashSet;
 
-use diacraft_doc::{CellAddr, Resolver, ShapeType, Sheet, SheetKind, SheetRef, display_group};
+use rdrawcraft_doc::{CellAddr, Resolver, ShapeType, Sheet, SheetKind, SheetRef, display_group};
 
 use super::Counts;
 

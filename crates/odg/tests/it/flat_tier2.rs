@@ -1,12 +1,12 @@
 //! Met: a flat drawing has no package, so it has no document file
 //! (`DiaCraft/document.xml` is a package entry). What a shape's own automatic style carries (tier 2) is in the one document and works as in a package; what the
 //! document file carries (the masters, themes, colours, the document's cells, a page's `ID`, `NameU` and cells) has no place in a flat drawing, so a change of it is
-//! refused in words and never dropped, and only DiaCraft's own data is written (as the flat extension).
+//! refused in words and never dropped, and only RDrawCraft's own data is written (as the flat extension).
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, ColorEntry, Value};
-use diacraft_odg::{Form, Limits, OriginalPackage, WriteError, WriteOptions, read, write_with};
+use rdrawcraft_doc::{Cell, CellName, ColorEntry, Value};
+use rdrawcraft_odg::{Form, Limits, OriginalPackage, WriteError, WriteOptions, read, write_with};
 
 use crate::drawing::Drawing;
 use crate::flat_write::{picture_shape, save, second_save_is_no_edit, small_png, text_of, three};
@@ -41,7 +41,7 @@ fn a_new_shape_of_a_flat_drawing_carries_what_its_markup_cannot_say_and_reads_ba
     assert!(text.contains(":cells=\"&lt;Sheet>"), "the cells are an attribute of the extension on the shape's own style: {text}");
     assert!(text.starts_with("<?xml") && !text.contains("DiaCraft/document.xml"), "one document, and no document file: {text}");
     let (back, report) = read(&saved.bytes, &Limits::default()).unwrap();
-    assert_eq!(report.warned("diacraft_tier2_unreadable"), 0);
+    assert_eq!(report.warned("rdrawcraft_tier2_unreadable"), 0);
     let read_back = back.pages.get(0).unwrap().shapes.get(3).expect("the new shape reads back");
     assert_eq!(read_back.sheet.cell("Comment").and_then(|c| c.value.as_ref()).map(Value::text), Some("note"), "the user cell");
     assert_eq!(read_back.sheet.cell("Cost").and_then(|c| c.formula.text()), Some("Width*3"), "the formula, verbatim");
@@ -60,13 +60,13 @@ fn a_change_of_what_the_document_file_carries_is_refused_in_a_flat_drawing_and_n
     Arc::make_mut(&mut o.doc.sheet).cells.insert(CellName::new("Tag"), Cell::constant(Value::from_text("doc cell")));
     assert!(refusal(&o).contains("document's own fields"), "a cell of the document's own sheet");
     let mut o = open_bytes(flat.clone());
-    o.doc.masters.push(Arc::new(diacraft_doc::Master { id: 7, name: Some(Arc::from("Master 7")), ..diacraft_doc::Master::default() }));
+    o.doc.masters.push(Arc::new(rdrawcraft_doc::Master { id: 7, name: Some(Arc::from("Master 7")), ..rdrawcraft_doc::Master::default() }));
     assert!(refusal(&o).contains("document's own fields"), "a master");
     let mut o = open_bytes(flat.clone());
-    o.doc.themes.push(Arc::new(diacraft_doc::Theme {
+    o.doc.themes.push(Arc::new(rdrawcraft_doc::Theme {
         part: Arc::from("theme/theme1.xml"),
         bytes: Arc::from(b"<a:theme/>".to_vec()),
-        ..diacraft_doc::Theme::default()
+        ..rdrawcraft_doc::Theme::default()
     }));
     assert!(refusal(&o).contains("document's own fields"), "a theme");
     let mut o = open_bytes(flat.clone());
@@ -87,11 +87,11 @@ fn a_change_of_what_the_document_file_carries_is_refused_in_a_flat_drawing_and_n
     let saved = real(&p.doc, &p.bytes, &p.index).expect("a package carries them");
     let back = open_bytes(saved.bytes);
     assert_eq!(back.doc.colors.len(), 1);
-    // And DiaCraft's own data is no refusal in a flat drawing: it is the flat extension's.
+    // And RDrawCraft's own data is no refusal in a flat drawing: it is the flat extension's.
     let mut o = open_bytes(flat);
-    o.doc.set_diacraft_child("snap", Some(&[("flags", "6")]));
-    let saved = save(&o.doc, &o.bytes, &o.index).expect("DiaCraft's own data is written as the flat extension");
-    assert_eq!(open_bytes(saved.bytes).doc.diacraft_child("snap").and_then(|e| e.attrs.get("flags").map(str::to_owned)), Some("6".to_owned()));
+    o.doc.set_rdrawcraft_child("snap", Some(&[("flags", "6")]));
+    let saved = save(&o.doc, &o.bytes, &o.index).expect("RDrawCraft's own data is written as the flat extension");
+    assert_eq!(open_bytes(saved.bytes).doc.rdrawcraft_child("snap").and_then(|e| e.attrs.get("flags").map(str::to_owned)), Some("6".to_owned()));
 }
 
 /// A package that holds a document file written as a flat document: the file has no place there (it is a package entry no part of the flat document names), and
@@ -115,14 +115,14 @@ fn a_package_that_carries_a_document_file_is_not_written_as_a_flat_document_with
 /// cell), a formula in a style cell and a custom line end are written and read back, and the picture with the cells a style says is written without any.
 #[test]
 fn a_new_picture_with_a_cell_no_style_attribute_says_carries_it_as_tier_2() {
-    let saved_with = |edit: &dyn Fn(&mut diacraft_doc::Shape)| {
+    let saved_with = |edit: &dyn Fn(&mut rdrawcraft_doc::Shape)| {
         let mut o = open_bytes(three().bytes());
         let id = o.index.next_id(0).unwrap();
         let mut shape = picture_shape(id, "Picture.1", (2.0, 8.0, 4.0, 3.0), &small_png());
         edit(&mut shape);
         push_shape(&mut o.doc, shape);
         let saved = save(&o.doc, &o.bytes, &o.index).expect("tier 2 carries what the picture's style cannot say");
-        let (back, _) = diacraft_odg::read(&saved.bytes, &diacraft_odg::Limits::default()).unwrap();
+        let (back, _) = rdrawcraft_odg::read(&saved.bytes, &rdrawcraft_odg::Limits::default()).unwrap();
         let read =
             back.pages.get(0).unwrap().shapes.iter().find(|s| s.name_u.as_deref() == Some("Picture.1")).cloned().expect("the picture reads back");
         (saved, read)
@@ -222,8 +222,8 @@ fn the_copies_of_a_flat_drawing_are_named_in_its_saves() {
     let (first, second) = (o.doc.pages.get(0).unwrap().shapes.get(0).unwrap().id, o.doc.pages.get(0).unwrap().shapes.get(1).unwrap().id);
     assert_eq!(first, 5, "the first holder keeps the ID");
     assert_eq!(o.index.page(0).unwrap().copies(), [second], "the second is read as a copy");
-    let named = |notes: &[diacraft_odg::SaveNote]| -> Vec<Vec<u32>> {
-        notes.iter().filter_map(|n| if let diacraft_odg::SaveNote::DuplicateIds { shapes, .. } = n { Some(shapes.clone()) } else { None }).collect()
+    let named = |notes: &[rdrawcraft_odg::SaveNote]| -> Vec<Vec<u32>> {
+        notes.iter().filter_map(|n| if let rdrawcraft_odg::SaveNote::DuplicateIds { shapes, .. } = n { Some(shapes.clone()) } else { None }).collect()
     };
     let unedited = save(&o.doc, &o.bytes, &o.index).unwrap();
     assert!(!unedited.edited);

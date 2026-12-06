@@ -1,15 +1,15 @@
-//! What the `.odg` model writer does with the drawings the engine makes, by class (`diacraft_odg::write_with(doc, None, ..)`), so that start
+//! What the `.odg` model writer does with the drawings the engine makes, by class (`rdrawcraft_odg::write_with(doc, None, ..)`), so that start
 //! from numbers. Each case is a new drawing with one construct in it, made by the engine's own commands and handed to the writer **as the model holds it** (the copy a splice save
 //! flattens is not the model writer's input). The outcome of a case is one of: `written`; `written, said: <class>` (the save wrote it and a note says what a new shape held that was
 //! not written); `refused: <words>`.
 //!
 //! The suite checks only that no case ends as a fault of the writer (a self-check, a mismatch or a panic): what is refused is the list and -3 close, and it is printed by
-//! the ignored `measure` test (`cargo test -p diacraft-engine --test it -- --ignored --nocapture odg_model_measure::measure`).
+//! the ignored `measure` test (`cargo test -p rdrawcraft-engine --test it -- --ignored --nocapture odg_model_measure::measure`).
 
 use std::collections::BTreeMap;
 
-use diacraft_engine::Session;
-use diacraft_odg::{WriteError, WriteOptions, write_with};
+use rdrawcraft_engine::Session;
+use rdrawcraft_odg::{WriteError, WriteOptions, write_with};
 use serde_json::json;
 
 use crate::run;
@@ -127,7 +127,7 @@ fn cases() -> Vec<Case> {
         ),
     ];
     // Every master of every built-in stencil, dropped alone.
-    for master in diacraft_engine::stencil::all_masters() {
+    for master in rdrawcraft_engine::stencil::all_masters() {
         let id = master.id;
         cases.push((
             id,
@@ -148,7 +148,7 @@ fn outcome(case: &Case) -> (String, Option<WriteError>) {
     let doc = s.document().expect("a drawing");
     match write_with(doc, None, &WriteOptions::default()) {
         Ok(written) => {
-            let said: Vec<&'static str> = written.notes.iter().map(diacraft_odg::SaveNote::class).collect();
+            let said: Vec<&'static str> = written.notes.iter().map(rdrawcraft_odg::SaveNote::class).collect();
             let mut said = said;
             said.sort_unstable();
             said.dedup();
@@ -223,12 +223,12 @@ fn every_drawing_the_engine_makes_is_saved_as_an_odg_by_the_engine_and_reads_bac
     assert!(apart.is_empty(), "drawings that do not read back as the picture they were: {apart:?}; tally {tally:#?}");
 }
 
-/// Writes what the engine's Save As makes of each case into the folder `DIACRAFT_LO_DIR` names (`case_NN.odg`), for the black-box check of another program's reader: an `#[ignore]`d helper
+/// Writes what the engine's Save As makes of each case into the folder `RDRAWCRAFT_LO_DIR` names (`case_NN.odg`), for the black-box check of another program's reader: an `#[ignore]`d helper
 /// of the report's LibreOffice run, and no test.
 #[test]
-#[ignore = "writes files for a black-box check by hand: DIACRAFT_LO_DIR names the folder"]
+#[ignore = "writes files for a black-box check by hand: RDRAWCRAFT_LO_DIR names the folder"]
 fn write_the_engines_drawings_for_the_black_box_check() {
-    let Ok(folder) = std::env::var("DIACRAFT_LO_DIR") else { return };
+    let Ok(folder) = std::env::var("RDRAWCRAFT_LO_DIR") else { return };
     for (n, case) in cases().into_iter().enumerate() {
         let mut s = Session::new();
         run(&mut s, "file.new", json!({}));
@@ -237,7 +237,7 @@ fn write_the_engines_drawings_for_the_black_box_check() {
     }
 }
 
-/// Prints the engine's table: every case, and the count of each outcome (`cargo test -p diacraft-engine --test it -- --ignored --nocapture measure_the_engine`).
+/// Prints the engine's table: every case, and the count of each outcome (`cargo test -p rdrawcraft-engine --test it -- --ignored --nocapture measure_the_engine`).
 #[test]
 #[ignore = "a measurement: run by hand with --nocapture"]
 fn measure_the_engine() {

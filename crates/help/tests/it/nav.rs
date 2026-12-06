@@ -1,7 +1,7 @@
 //! The history of places and the movement between rows (design sections 4.2 and 5.4).
 
-use diacraft_help::MAX_HISTORY;
-use diacraft_help::nav::{History, next_row};
+use rdrawcraft_help::MAX_HISTORY;
+use rdrawcraft_help::nav::{History, next_row};
 
 #[test]
 fn a_new_history_has_no_place_and_nowhere_to_go() {

@@ -1,9 +1,9 @@
 //! `Note`: everything a layout did that the caller may want to say. Task 8 and the oracle rely on it being complete, so each way a
 //! text can come out other than as written has a note and a test here.
 
-use diacraft_fonts::FontDb;
-use diacraft_fonts::synth::SynthFont;
-use diacraft_text::{BlockFormat, CharFormat, Laid, Note, lay_out};
+use rdrawcraft_fonts::FontDb;
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_text::{BlockFormat, CharFormat, Laid, Note, lay_out};
 
 use crate::{cf, db, em_db, glyph_count, lay_text, left, run};
 
@@ -149,7 +149,7 @@ fn a_mark_on_a_space_is_drawn_wherever_the_line_ends() {
 #[test]
 fn a_search_for_a_face_that_could_not_look_everywhere_says_so() {
     // The database may read one byte of `cmap` tables: the Han face in the folder can't be looked at, so the letter draws a box.
-    let dir = std::env::temp_dir().join(format!("diacraft-text-cut-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("rdrawcraft-text-cut-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("han.ttf"), SynthFont::new("Han").chars("中", 1000).build()).unwrap();

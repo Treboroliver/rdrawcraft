@@ -1,10 +1,10 @@
 [package]
-name = "diacraft-ui-egui"
+name = "rdrawcraft-ui-egui"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "DiaCraft egui interface: the window, its theme tokens and the control channel's side of it"
+description = "RDrawCraft egui interface: the window, its theme tokens and the control channel's side of it"
 publish = false
 
 [lints]
@@ -15,20 +15,20 @@ workspace = true
 unstable = ["stubbing"]
 
 [dependencies]
-diacraft-engine = { workspace = true }
+rdrawcraft-engine = { workspace = true }
 # A reference as a formula spells it (`Geometry1.X2`) names a cell of a sheet: the ShapeSheet window selects one by it (`sheet/mod.rs`, `window.sheetSelect`).
-diacraft-calc = { workspace = true }
+rdrawcraft-calc = { workspace = true }
 # What the page paints of a `Geometry` section (`SectionFlags::paint`, the renderer's own rule): the pointer's scene marks the paths a picture of a shape is drawn from with it (`edit/scene.rs`).
-diacraft-geom = { workspace = true }
+rdrawcraft-geom = { workspace = true }
 # The pictures of the Re-Layout Page gallery are the engine's own layout of a small diagram (`relayout_ui.rs`).
-diacraft-layout = { workspace = true }
+rdrawcraft-layout = { workspace = true }
 # The preview on the Page Setup dialog's Layout and Routing tab is routed by the router the engine routes with (`page_setup/routing_preview.rs`).
-diacraft-route = { workspace = true }
+rdrawcraft-route = { workspace = true }
 # The page's picture: drawn off the UI thread (`render_worker.rs`) and shown in the drawing area (`canvas/page_drawing.rs`).
-diacraft-fonts = { workspace = true }
-diacraft-render = { workspace = true }
+rdrawcraft-fonts = { workspace = true }
+rdrawcraft-render = { workspace = true }
 # The unit a page's rulers count in (`DrawingScale`'s `U`): `canvas/page_drawing.rs`, `canvas/grid.rs`.
-diacraft-units = { workspace = true }
+rdrawcraft-units = { workspace = true }
 # The transform a view hands the renderer (`render::View::to_px`), the version `render` uses.
 kurbo = { workspace = true }
 # Write the screenshot file atomically.
@@ -55,14 +55,14 @@ eframe = { workspace = true, features = ["wgpu"] }
 [dev-dependencies]
 # The counts of the work the model does (`work`), which the test of what reading a page costs reads: a count does not move with the load on the
 # machine, as a time does.
-diacraft-doc = { workspace = true, features = ["test-support"] }
+rdrawcraft-doc = { workspace = true, features = ["test-support"] }
 # Faces of known names, for the tests of the face the Font box names when the scan of the machine's faces ends (`tests/it/formatting.rs`): no face of the
 # machine is relied on.
-diacraft-fonts = { workspace = true, features = ["test-support"] }
-diacraft-testkit = { workspace = true }
-# Packages the tests read back (the parts of a saved file: `tests/it/macros_card.rs`, `tests/it/text_edit.rs`), and the manifest of a `.diacraft` they change.
-diacraft-opc = { workspace = true }
-diacraft-container = { workspace = true }
+rdrawcraft-fonts = { workspace = true, features = ["test-support"] }
+rdrawcraft-testkit = { workspace = true }
+# Packages the tests read back (the parts of a saved file: `tests/it/macros_card.rs`, `tests/it/text_edit.rs`), and the manifest of a `.rdrawcraft` they change.
+rdrawcraft-opc = { workspace = true }
+rdrawcraft-container = { workspace = true }
 # egui_kittest's `eframe` feature drives `eframe::App`s through `run_native_ext`, which eframe builds only
 # with a renderer. Naming `wgpu` here is what lets this crate's tests build on their own; the harness itself
 # renders nothing (see below).

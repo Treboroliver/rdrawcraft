@@ -1,11 +1,11 @@
 //! Data given to a group of a flat `.fodg` drawing (a User-defined Cell, Shape Data, a Connection Points row of its own, alt text) was **dropped without a word**. A package keeps a
-//! group's data in DiaCraft's document file (`group` entries, found by the group's `draw:name`); a flat file has no document file, and the save compared the group's data with nothing and
+//! group's data in RDrawCraft's document file (`group` entries, found by the group's `draw:name`); a flat file has no document file, and the save compared the group's data with nothing and
 //! wrote none of it, so `file.save` answered `edited: false`, left the file as it was, and marked the session clean, with the data held in the session alone. A group with a name was dropped as
 //! one with none (the package saves the named one and refuses the unnamed one in words). A flat drawing now refuses it in words, as the specification asks of what a flat file cannot keep (the
 //! change of what a package keeps in its document file is refused, never dropped), and so it does for a new group, whose data the first save dropped while it said it was an edit.
 //! The drawings are written by hand from the standard (`odg_build.rs`); the data is given by the commands.
 
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::json;
 
 use crate::odg_build::{Dir, Drawing, read_back, rect};
@@ -54,7 +54,7 @@ fn give(s: &mut Session, id: u32, kind: &str) {
         "user" => ("sheet.add_section", json!({ "id": id, "section": "User" })),
         "data" => ("shapedata.define", json!({ "id": id, "fields": [{ "label": "Cost", "type": "number", "value": "3" }] })),
         "glue_row" => ("sheet.add_row", json!({ "id": id, "section": "Connections" })),
-        // A group made in DiaCraft holds no Connection Points section: the section is what it is given.
+        // A group made in RDrawCraft holds no Connection Points section: the section is what it is given.
         "glue_section" => ("sheet.add_section", json!({ "id": id, "section": "Connections" })),
         "alt" => ("shape.alt_text", json!({ "id": id, "title": "Other pump" })),
         other => panic!("no such kind {other}"),
@@ -72,14 +72,14 @@ fn refused(s: &mut Session) -> String {
 }
 
 /// The first group of the first page of the file read again.
-fn group_read(bytes: &[u8]) -> diacraft_doc::Shape {
+fn group_read(bytes: &[u8]) -> rdrawcraft_doc::Shape {
     let (doc, _) = read_back(bytes);
     doc.pages.get(0).unwrap().shapes.iter().find(|x| !x.children.is_empty()).map(|x| (**x).clone()).expect("the group in the file")
 }
 
 /// The rows a section of a shape's sheet holds (0 when it has none).
-fn rows(shape: &diacraft_doc::Shape, section: &str) -> usize {
-    shape.sheet.section(&diacraft_doc::SectionKey::new(section, None)).map_or(0, |s| s.rows.len())
+fn rows(shape: &rdrawcraft_doc::Shape, section: &str) -> usize {
+    shape.sheet.section(&rdrawcraft_doc::SectionKey::new(section, None)).map_or(0, |s| s.rows.len())
 }
 
 /// **The vector, in a flat file**: each kind of data, given to a group with a name and to one with none, is refused in words that name the group, with nothing written and the session as it
@@ -243,7 +243,7 @@ fn a_master_link_on_a_group_is_refused_in_a_flat_drawing_as_in_a_package() {
         let dir = Dir::new();
         let (mut s, bytes) = open(&dir, file, &drawing("Pump", ""));
         let id = group_id(&s);
-        s.edit("Test setup: a master link", |doc: &mut diacraft_doc::Document| {
+        s.edit("Test setup: a master link", |doc: &mut rdrawcraft_doc::Document| {
             let page = std::sync::Arc::make_mut(doc.pages.get_mut(0).unwrap());
             let at = page.shapes.iter().position(|x| x.id == id).unwrap();
             std::sync::Arc::make_mut(page.shapes.get_mut(at).unwrap()).master = Some(7);

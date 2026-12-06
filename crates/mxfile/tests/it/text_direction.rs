@@ -4,9 +4,9 @@
 //!
 //! Every style and label is a string written by hand from the spec; no file made by another program is read.
 
-use diacraft_mxfile::html::{Options, read_html, read_plain};
-use diacraft_mxfile::style::{CellKind, Style, StyleCache, TextDirection};
-use diacraft_mxfile::{Limits, Reading};
+use rdrawcraft_mxfile::html::{Options, read_html, read_plain};
+use rdrawcraft_mxfile::style::{CellKind, Style, StyleCache, TextDirection};
+use rdrawcraft_mxfile::{Limits, Reading};
 
 const IGNORED: &str = "drawio_style_keys_ignored";
 

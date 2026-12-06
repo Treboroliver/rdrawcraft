@@ -13,7 +13,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{CellName, Document, MAX_SHAPE_DEPTH, Shape, ShapeList, TextPart};
+use rdrawcraft_doc::{CellName, Document, MAX_SHAPE_DEPTH, Shape, ShapeList, TextPart};
 
 use super::kit::{put, text, value};
 use crate::error::DrawioError;
@@ -213,7 +213,7 @@ pub(super) fn apply(doc: &mut Document, list: &[Fixup], names: &HashMap<String, 
 mod tests {
     use std::time::Instant;
 
-    use diacraft_doc::{Shape, ShapeList};
+    use rdrawcraft_doc::{Shape, ShapeList};
 
     use super::*;
     use crate::limits::Limits;
@@ -291,9 +291,9 @@ mod tests {
             parts.push(TextPart::Fld { ix, text: Arc::from("1") });
             parts.push(TextPart::Chars(Arc::from(" ")));
         }
-        shape.text = Some(Arc::new(diacraft_doc::Text { parts, ..diacraft_doc::Text::default() }));
+        shape.text = Some(Arc::new(rdrawcraft_doc::Text { parts, ..rdrawcraft_doc::Text::default() }));
         let sheet = Arc::make_mut(&mut shape.sheet);
-        let mut section = diacraft_doc::Section::new("Field", None);
+        let mut section = rdrawcraft_doc::Section::new("Field", None);
         for ix in 0..6u32 {
             section.rows.push(super::super::kit::row(ix, None, vec![("Value", super::super::kit::plain(1.0))]));
         }
@@ -308,7 +308,7 @@ mod tests {
             .filter_map(|p| if let TextPart::Fld { text, .. } = p { Some(text.to_string()) } else { None })
             .collect();
         assert_eq!(shown, ["1", "7", "1", "1", "7", "1"]);
-        let value = |r: &Arc<diacraft_doc::Row>| r.cells.get("Value").and_then(|c| c.value.as_ref()).and_then(diacraft_doc::Value::number).unwrap();
+        let value = |r: &Arc<rdrawcraft_doc::Row>| r.cells.get("Value").and_then(|c| c.value.as_ref()).and_then(rdrawcraft_doc::Value::number).unwrap();
         let values: Vec<f64> = shape.sheet.sections[0].rows.iter().map(value).collect();
         assert_eq!(values, [1.0, 7.0, 1.0, 1.0, 7.0, 1.0]);
         assert_eq!(reading.report.work.model_items, 12 + 6, "the parts and the rows are each walked once");
@@ -324,7 +324,7 @@ mod tests {
         for _ in 0..1_000 {
             let mut shape = Shape::new(1);
             let parts: Vec<TextPart> = (0..1_000u32).map(|ix| TextPart::Fld { ix, text: Arc::from("1") }).collect();
-            shape.text = Some(Arc::new(diacraft_doc::Text { parts, ..diacraft_doc::Text::default() }));
+            shape.text = Some(Arc::new(rdrawcraft_doc::Text { parts, ..rdrawcraft_doc::Text::default() }));
             set_count(&mut shape, &ixs, 9, &mut reading).unwrap();
         }
         eprintln!(

@@ -1,9 +1,9 @@
 //! A VSDX drawing whose style sheets are numbered with gaps is saved as an `.odg` (it was refused in words: "a style sheet whose ID is not its place among the style
-//! sheets") and comes back, through the `.odg` and through a `.diacraft`, as a VSDX file with the style sheets it had: their `ID`s, names, links and cells.
+//! sheets") and comes back, through the `.odg` and through a `.rdrawcraft`, as a VSDX file with the style sheets it had: their `ID`s, names, links and cells.
 
-use diacraft_doc::Document;
-use diacraft_engine::Session;
-use diacraft_testkit::package::{PageSpec, VsdxBuilder};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder};
 use serde_json::{Value, json};
 
 use crate::native_common::{Dir, pinned};
@@ -96,12 +96,12 @@ fn style_sheets(doc: &Document) -> Sheets {
         .collect()
 }
 
-fn read_vsdx(bytes: &[u8]) -> (Document, diacraft_vsdx::ReadReport) {
-    diacraft_vsdx::read(bytes, &diacraft_vsdx::Limits::default()).unwrap_or_else(|e| panic!("{e}"))
+fn read_vsdx(bytes: &[u8]) -> (Document, rdrawcraft_vsdx::ReadReport) {
+    rdrawcraft_vsdx::read(bytes, &rdrawcraft_vsdx::Limits::default()).unwrap_or_else(|e| panic!("{e}"))
 }
 
 fn read_odg(bytes: &[u8]) -> Document {
-    diacraft_odg::read(bytes, &diacraft_odg::Limits::default()).unwrap_or_else(|e| panic!("{e}")).0
+    rdrawcraft_odg::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap_or_else(|e| panic!("{e}")).0
 }
 
 /// The `ID`s of a drawing's style sheets, in their order.
@@ -109,10 +109,10 @@ fn ids(doc: &Document) -> Vec<u32> {
     doc.styles.iter().map(|s| s.id).collect()
 }
 
-/// **The task's trip.** A VSDX drawing whose style sheets are numbered 0, 1, 2, 6, 7 and 30 is saved as an `.odg` (it was refused), read back with those `ID`s, saved as a `.diacraft`, opened, and
+/// **The task's trip.** A VSDX drawing whose style sheets are numbered 0, 1, 2, 6, 7 and 30 is saved as an `.odg` (it was refused), read back with those `ID`s, saved as a `.rdrawcraft`, opened, and
 /// saved as a VSDX file: the style sheets come back with their `ID`s, names, links and cells, and no item of what the formats carried is lost.
 #[test]
-fn a_vsdx_drawing_with_gaps_in_its_style_ids_goes_through_an_odg_and_a_diacraft_and_back_to_vsdx() {
+fn a_vsdx_drawing_with_gaps_in_its_style_ids_goes_through_an_odg_and_a_rdrawcraft_and_back_to_vsdx() {
     let dir = Dir::new();
     let mut s = open_file(&dir, "a.vsdx", &vsdx_gapped());
     let first = s.document().unwrap().clone();
@@ -126,12 +126,12 @@ fn a_vsdx_drawing_with_gaps_in_its_style_ids_goes_through_an_odg_and_a_diacraft_
     // The `.odg` holds the numbering as it was.
     let odg = read_odg(&dir.read("b.odg"));
     assert_eq!(style_sheets(&odg), style_sheets(&first), "the `.odg` reads with the style sheets the VSDX file had");
-    // The `.odg` is opened, saved as a `.diacraft`, which is opened and saved as a VSDX file.
+    // The `.odg` is opened, saved as a `.rdrawcraft`, which is opened and saved as a VSDX file.
     let mut t = open_path(&dir, "b.odg");
     assert_eq!(ids(t.document().unwrap()), [0, 1, 2, 6, 7, 30], "the drawing opened from the `.odg`");
-    save_as(&mut t, &dir, "c.diacraft");
-    let mut u = open_path(&dir, "c.diacraft");
-    assert_eq!(style_sheets(u.document().unwrap()), style_sheets(&first), "the `.diacraft` holds them");
+    save_as(&mut t, &dir, "c.rdrawcraft");
+    let mut u = open_path(&dir, "c.rdrawcraft");
+    assert_eq!(style_sheets(u.document().unwrap()), style_sheets(&first), "the `.rdrawcraft` holds them");
     save_as(&mut u, &dir, "d.vsdx");
     let (back, report) = read_vsdx(&dir.read("d.vsdx"));
     assert_eq!(
@@ -198,7 +198,7 @@ fn a_theme_applied_to_a_drawing_opened_from_a_gapped_odg_is_saved_into_the_file_
     assert_eq!(on, followers, "the shapes that follow the theme are saved on it");
 }
 
-/// Writes the files a LibreOffice run is given into the folder `STYLEIDS_LO_DIR` names (by hand: `STYLEIDS_LO_DIR=<folder> cargo test -p diacraft-engine --test it -- --ignored style_ids::lo_files`): the
+/// Writes the files a LibreOffice run is given into the folder `STYLEIDS_LO_DIR` names (by hand: `STYLEIDS_LO_DIR=<folder> cargo test -p rdrawcraft-engine --test it -- --ignored style_ids::lo_files`): the
 /// VSDX drawing with the gapped style sheets, saved across as an `.odg` and an `.otg`, with and without a theme, and the style sheets with no gap saved across (which must be the same bytes before and
 /// after this task). Returns at once with no folder named.
 #[test]

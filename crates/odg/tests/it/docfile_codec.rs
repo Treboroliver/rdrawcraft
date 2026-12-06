@@ -1,17 +1,17 @@
-//! The masters of DiaCraft's document file are written and read by the whole-model codec (`sheetxml::model`), and the file's root says
+//! The masters of RDrawCraft's document file are written and read by the whole-model codec (`sheetxml::model`), and the file's root says
 //! `version="2"`. A file of the old version, which no release wrote, is kept as it is and not read.
 //!
-//! Every case saves a model, reads the file back through the real reader (`diacraft_odg::read`), and compares what came back with what went in. The hostile cases are
+//! Every case saves a model, reads the file back through the real reader (`rdrawcraft_odg::read`), and compares what came back with what went in. The hostile cases are
 //! built by hand, as a hostile file is.
 
 use std::sync::Arc;
 
-use diacraft_container::XmlLimits;
-use diacraft_container::xml::{El, Node, parse_with};
-use diacraft_doc::{
+use rdrawcraft_container::XmlLimits;
+use rdrawcraft_container::xml::{El, Node, parse_with};
+use rdrawcraft_doc::{
     Connects, ForeignData, Kept, Master, Media, Passthrough, RawAttrs, RawElement, RawNode, Shape, ShapeList, ShapeType, SnapWords, Text, TextPart,
 };
-use diacraft_odg::{Limits, read};
+use rdrawcraft_odg::{Limits, read};
 
 use crate::docfile::{a_master, base, body_shape};
 use crate::docfile_cost::{file_of, package_with};
@@ -22,7 +22,7 @@ const NS: &str = "urn:app.diacraft:extension";
 
 /// The document file of a saved package, parsed at the depth the reader parses it at.
 fn tree(bytes: &[u8]) -> El {
-    let limits = XmlLimits { max_depth: diacraft_container::limits::XML_DEPTH_CEILING, ..XmlLimits::default() };
+    let limits = XmlLimits { max_depth: rdrawcraft_container::limits::XML_DEPTH_CEILING, ..XmlLimits::default() };
     parse_with(&part_bytes(bytes, PATH), &limits).unwrap_or_else(|e| panic!("the document file is not XML: {e}"))
 }
 
@@ -182,7 +182,7 @@ fn nest(levels: usize) -> RawElement {
 /// 90 levels of shapes (the most the old file held, at two elements a level) and more than 200 elements deep (the container's own default).
 #[test]
 fn shapes_nested_to_the_models_cap_and_a_deep_kept_element_are_written_and_read_back() {
-    let most = u32::try_from(diacraft_doc::MAX_SHAPE_DEPTH).unwrap();
+    let most = u32::try_from(rdrawcraft_doc::MAX_SHAPE_DEPTH).unwrap();
     let master = Master { id: 1, shapes: ShapeList::from_vec(vec![Arc::new(chain(most, Some(nest(150))))]), ..Master::default() };
     let (bytes, got) = through_the_file(master.clone());
     assert_eq!(got, master);
@@ -196,20 +196,20 @@ fn a_document_file_nested_past_the_parsers_ceiling_is_left_unread_and_is_no_erro
     let deep = format!("{}{}", "<diacraft:x>".repeat(600), "</diacraft:x>".repeat(600));
     let (doc, report) = read(&package_with(&file_of(&deep)), &Limits::default()).unwrap();
     assert!(doc.masters.is_empty());
-    assert_eq!(report.warning_counts.keys().copied().collect::<Vec<_>>(), ["diacraft_file_unreadable"]);
+    assert_eq!(report.warning_counts.keys().copied().collect::<Vec<_>>(), ["rdrawcraft_file_unreadable"]);
 }
 
 /// The document file is parsed at the container's ceiling and no deeper: a file nested exactly that deep (the root is the first level) is read, with an unknown child
 /// that holds the nesting kept as it is, and one level more is left unread with a word.
 #[test]
 fn a_document_file_nested_to_the_parsers_ceiling_is_read_and_one_level_more_is_left_unread() {
-    let ceiling = diacraft_container::limits::XML_DEPTH_CEILING;
+    let ceiling = rdrawcraft_container::limits::XML_DEPTH_CEILING;
     let nested = |levels: usize| format!("{}{}", "<diacraft:x>".repeat(levels), "</diacraft:x>".repeat(levels));
     let (doc, report) = read(&package_with(&file_of(&nested(ceiling - 1))), &Limits::default()).unwrap();
     assert!(doc.masters.is_empty());
     assert!(report.warning_counts.is_empty(), "the file as deep as the ceiling reads: {:?}", report.warnings);
     let (_, report) = read(&package_with(&file_of(&nested(ceiling))), &Limits::default()).unwrap();
-    assert_eq!(report.warning_counts.keys().copied().collect::<Vec<_>>(), ["diacraft_file_unreadable"], "one level more is left unread");
+    assert_eq!(report.warning_counts.keys().copied().collect::<Vec<_>>(), ["rdrawcraft_file_unreadable"], "one level more is left unread");
 }
 
 /// A file of the old version (`1`, which the build before the codec wrote and no release shipped) is kept as it is and not read: the masters it holds are the old
@@ -223,7 +223,7 @@ fn a_document_file_of_the_old_version_is_kept_and_not_read() {
     let (doc, report) = read(&bytes, &Limits::default()).unwrap();
     assert!(doc.masters.is_empty() && doc.themes.is_empty(), "nothing of the old file is read");
     assert_eq!(doc.snap_words(), SnapWords::default());
-    assert_eq!(report.warning_counts.keys().copied().collect::<Vec<_>>(), ["diacraft_file_old"], "{:?}", report.warnings);
+    assert_eq!(report.warning_counts.keys().copied().collect::<Vec<_>>(), ["rdrawcraft_file_old"], "{:?}", report.warnings);
     let words = report.warnings.first().cloned().unwrap_or_default();
     assert!(words.contains("version 1") && words.contains("version 2") && words.contains("kept"), "{words}");
     // Kept: a save that changes nothing is the file, byte for byte.
@@ -250,7 +250,7 @@ fn a_document_file_of_a_newer_version_is_read_for_the_names_it_knows() {
     );
     let (doc, report) = read(&package_with(&file), &Limits::default()).unwrap();
     assert_eq!(doc.colors.len(), 1);
-    assert_eq!(report.warning_counts.keys().copied().collect::<Vec<_>>(), ["diacraft_version"]);
+    assert_eq!(report.warning_counts.keys().copied().collect::<Vec<_>>(), ["rdrawcraft_version"]);
 }
 
 /// A picture is charged to the budget of pictures once, as the bytes it is, whatever the shapes that show it: a picture of `n` bytes shown by two thousand shapes is `n`
@@ -294,7 +294,7 @@ fn a_damaged_master_is_left_out_with_a_word_and_is_no_error() {
     let good = r#"<diacraft:master id="2" name="Good"/>"#;
     let (doc, report) = read(&package_with(&file_of(&format!("{bad}{good}"))), &Limits::default()).unwrap();
     assert_eq!(doc.masters.iter().map(|m| m.id).collect::<Vec<_>>(), [2], "the damaged master is left out and the next is read");
-    assert_eq!(report.warning_counts.keys().copied().collect::<Vec<_>>(), ["diacraft_file_unreadable"]);
+    assert_eq!(report.warning_counts.keys().copied().collect::<Vec<_>>(), ["rdrawcraft_file_unreadable"]);
     assert!(report.warnings.first().is_some_and(|w| w.contains("master")), "{:?}", report.warnings);
 }
 

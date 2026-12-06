@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use diacraft_units::{Measure, parse_unit};
+use rdrawcraft_units::{Measure, parse_unit};
 
 /// The text of a `V` attribute, as the file gave it. See the [module documentation](self).
 #[derive(Clone, Debug, PartialEq, Eq, Hash)]

@@ -1,4 +1,4 @@
-//! The language a measured run is in (`diacraft_doc::lang::effective`, design 5.1 of the language-proofing design): `TEXTWIDTH` and `TEXTHEIGHT` read a run's `LangID` as
+//! The language a measured run is in (`rdrawcraft_doc::lang::effective`, design 5.1 of the language-proofing design): `TEXTWIDTH` and `TEXTHEIGHT` read a run's `LangID` as
 //! the renderer draws it, so that a text box sized by its measure is as wide as the text it shows.
 //!
 //! The language shows in one place a test can measure without a font the machine has: `Case` 1 turns `i` into the capital of the run's language, and the capital of
@@ -6,10 +6,10 @@
 //! out: a wide one is Turkish, a narrow one is any other language or none. (`crates/render/tests/it/text_language.rs` draws the same table of values, and its last test sets
 //! the measure beside the drawing.)
 
-use diacraft_calc::{Budget, CellAddress, EvalCtx, EvalOptions, Evaluator, Fonts, OperandMode, Value};
-use diacraft_doc::{Owner, RowKey, ShapeRef, SheetRef};
-use diacraft_fonts::synth::SynthFont;
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_calc::{Budget, CellAddress, EvalCtx, EvalOptions, Evaluator, Fonts, OperandMode, Value};
+use rdrawcraft_doc::{Owner, RowKey, ShapeRef, SheetRef};
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
 use crate::probe_addr;
 use crate::text_measure::{TERM, db_of, parts};
@@ -143,11 +143,11 @@ fn a_huge_language_value_is_charged_by_its_length_before_it_is_read() {
     let v = Evaluator::new(&document, &mut ctx).evaluate(&at);
     let Value::Number(q) = v else { panic!("not a number: {v:?}") };
     assert!(is_turkish(q.stored), "the document's Turkish: {q:?}");
-    assert!(ctx.stats.steps >= 1_000_000 / diacraft_calc::rules::UNITS_PER_STEP as u64, "the megabyte was charged: {:?}", ctx.stats);
+    assert!(ctx.stats.steps >= 1_000_000 / rdrawcraft_calc::rules::UNITS_PER_STEP as u64, "the megabyte was charged: {:?}", ctx.stats);
 
     // With fewer steps than its length costs, the run ends before the value is read, bounded.
     let mut ctx = EvalCtx::new(EvalOptions { fonts: Some(fonts()), ..EvalOptions::default() }, Budget::with_steps(5_000));
     let v = Evaluator::new(&document, &mut ctx).evaluate(&at);
-    assert_eq!(v, Value::Error(diacraft_calc::rules::LOOP_ERROR), "{v:?}");
+    assert_eq!(v, Value::Error(rdrawcraft_calc::rules::LOOP_ERROR), "{v:?}");
     assert!(ctx.stats.budget_exhausted && ctx.stats.steps <= 5_000, "{:?}", ctx.stats);
 }

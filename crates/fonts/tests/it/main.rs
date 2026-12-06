@@ -1,4 +1,4 @@
-//! Integration tests of `diacraft-fonts`.
+//! Integration tests of `rdrawcraft-fonts`.
 //!
 //! No test here depends on a font installed on the machine: faces are the bundled ones, or built in code by `synth`, and the
 //! one test that reads the machine's own font folders asserts nothing about what it finds.
@@ -21,8 +21,8 @@ mod shape;
 mod synth_font;
 mod system;
 
-use diacraft_fonts::synth::SynthFont;
-use diacraft_fonts::{FontDb, FontStyle};
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_fonts::{FontDb, FontStyle};
 
 /// A database of the bundled faces and nothing else, so lookups don't depend on the machine.
 pub fn bundled() -> FontDb {

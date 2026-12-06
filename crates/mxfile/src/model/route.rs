@@ -150,7 +150,7 @@ pub(super) fn rows(
     local: &[(f64, f64)],
     curved: bool,
     follow_width: bool,
-) -> Result<Vec<std::sync::Arc<diacraft_doc::Row>>, DrawioError> {
+) -> Result<Vec<std::sync::Arc<rdrawcraft_doc::Row>>, DrawioError> {
     let mut out = Vec::with_capacity(local.len());
     let last = local.len().saturating_sub(1);
     let end_x = |forms: &mut Forms<'_>, x: f64, i: usize| {
@@ -166,7 +166,7 @@ pub(super) fn rows(
                 text.push_str(&format!(",{},{},{},1", value(p.0).text(), value(p.1).text(), value(knot(i + 1, n)).text()));
             }
             text.push(')');
-            let e = diacraft_doc::Cell::constant(diacraft_doc::Value::from_text(&text)).with_unit("NURBS");
+            let e = rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text(&text)).with_unit("NURBS");
             let x = end_x(forms, to.0, last)?;
             out.push(row(
                 2,

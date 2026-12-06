@@ -14,10 +14,10 @@
 
 use std::sync::Arc;
 
-use diacraft_engine::print::JobPlan;
+use rdrawcraft_engine::print::JobPlan;
 use egui::{Align2, CornerRadius, Rect, Response, Sense, Shape, Stroke, StrokeKind, Ui, UiBuilder, pos2, vec2};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::print::{Destination, Duplex, MAX_COPIES, MAX_ZOOM, MIN_ZOOM, PageRange};
 use crate::theme::{self, Tokens, size};
 use crate::widgets::{self, name_button, name_check, name_toggle, paint_button_bg, tip};
@@ -67,7 +67,7 @@ fn paint_glyph(ui: &Ui, rect: Rect, glyph: Glyph, colour: egui::Color32) {
     }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// A small square control with a drawn face. Noted as `name`.
     fn glyph_button(&mut self, ui: &mut Ui, t: &Tokens, rect: Rect, (name, label): (&str, &str), glyph: Glyph, enabled: bool) -> bool {
         let resp = ui.interact(rect, ui.scope_id().with(name), if enabled { Sense::click() } else { Sense::hover() });
@@ -585,19 +585,19 @@ impl DiacraftApp {
 }
 
 /// How large a tile of the map of a page's sheets is, in points: the whole map is about 96 points on its longer side, and each tile 10 to 26.
-fn map_cell(page: &diacraft_engine::print::PagePlan) -> f32 {
+fn map_cell(page: &rdrawcraft_engine::print::PagePlan) -> f32 {
     (96.0 / page.across.max(page.down).max(1) as f32).clamp(10.0, 26.0)
 }
 
 /// The size of the map of a page's sheets.
-fn map_size(page: &diacraft_engine::print::PagePlan) -> egui::Vec2 {
+fn map_size(page: &rdrawcraft_engine::print::PagePlan) -> egui::Vec2 {
     let cell = map_cell(page);
     vec2(cell * page.across.max(1) as f32, cell * page.down.max(1) as f32)
 }
 
 /// A name cut short for a place with little room.
 fn shown_short(text: &str) -> String {
-    diacraft_engine::shown(text, 48)
+    rdrawcraft_engine::shown(text, 48)
 }
 
 /// What the page on view says of its paper, in lines: the paper and the way it is held, the scale, and the sheets. And, for a print of several
@@ -612,7 +612,7 @@ pub(crate) fn summary(plan: &JobPlan, sheet: usize) -> Vec<String> {
         let text = format!("{n:.2}");
         text.trim_end_matches('0').trim_end_matches('.').to_owned()
     };
-    let paper = if page.paper_known { page.paper.name.to_owned() } else { format!("{} (the paper is not one DiaCraft knows)", page.paper.name) };
+    let paper = if page.paper_known { page.paper.name.to_owned() } else { format!("{} (the paper is not one RDrawCraft knows)", page.paper.name) };
     lines.push(format!(
         "{}: {paper}, {}, {} by {} inches.",
         page.name,
@@ -633,12 +633,12 @@ pub(crate) fn summary(plan: &JobPlan, sheet: usize) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
-    use diacraft_engine::print::plan;
-    use diacraft_testkit::build::{DocBuilder, PageBuilder};
+    use rdrawcraft_engine::print::plan;
+    use rdrawcraft_testkit::build::{DocBuilder, PageBuilder};
 
     use super::*;
 
-    fn doc() -> diacraft_engine::doc::Document {
+    fn doc() -> rdrawcraft_engine::doc::Document {
         let page = |w: &str, h: &str| PageBuilder::new().cell("PageWidth", w).cell("PageHeight", h).cell("PageScale", "1").cell("DrawingScale", "1");
         DocBuilder::new()
             .page(
@@ -652,9 +652,9 @@ mod tests {
     #[test]
     fn the_summary_says_the_paper_the_scale_and_the_sheets() {
         let doc = doc();
-        let one = plan(&doc, diacraft_engine::print::Pages::One(1)).unwrap();
+        let one = plan(&doc, rdrawcraft_engine::print::Pages::One(1)).unwrap();
         assert_eq!(summary(&one, 0), ["Page-1: Letter, landscape, 11 by 8.5 inches.", "Prints at 100%.", "Takes 1 sheet."].map(str::to_owned));
-        let both = plan(&doc, diacraft_engine::print::Pages::All).unwrap();
+        let both = plan(&doc, rdrawcraft_engine::print::Pages::All).unwrap();
         let lines = summary(&both, 1);
         assert_eq!(lines[0], "2 pages, 4 sheets in all.");
         assert!(lines[1].starts_with("Page-2: A4, portrait, 8.27 by 11.69 inches."), "{lines:?}");

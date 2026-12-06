@@ -3,9 +3,9 @@
 //! No test depends on a font the machine has: the renderer here uses the bundled faces, and every assertion is about where ink is, not
 //! about what a glyph looks like.
 
-use diacraft_doc::RowKey;
-use diacraft_render::SkipKind;
-use diacraft_testkit::build::ShapeBuilder;
+use rdrawcraft_doc::RowKey;
+use rdrawcraft_render::SkipKind;
+use rdrawcraft_testkit::build::ShapeBuilder;
 
 use crate::support::*;
 
@@ -26,10 +26,10 @@ fn centre(b: (f64, f64, f64, f64)) -> (f64, f64) {
 /// Draws a one-letter label whose `Font` is `font`, with a face of that name built in code beside the bundled ones: its glyphs are solid boxes,
 /// which no real letter is. → how much of the inside of the ink is dark: 1 for the box, less for a real `H` with the gap between its stems.
 fn solid_fraction(font: &str, built: &str) -> f64 {
-    let mut db = diacraft_fonts::FontDb::bundled();
-    db.add_font_data(diacraft_fonts::synth::SynthFont::new(built).ascii(600).build());
+    let mut db = rdrawcraft_fonts::FontDb::bundled();
+    db.add_font_data(rdrawcraft_fonts::synth::SynthFont::new(built).ascii(600).build());
     let doc = one_page(vec![label("H", 1.0).row_cell("Character", None, RowKey::Ix(0), "Font", font)]);
-    let pic = draw_with(&mut diacraft_render::Renderer::with_fonts(db), &doc);
+    let pic = draw_with(&mut rdrawcraft_render::Renderer::with_fonts(db), &doc);
     let b = pic.ink_box().expect("the letter is drawn");
     let (w, h) = (b.2 - b.0, b.3 - b.1);
     let (mut dark, mut all) = (0_u32, 0_u32);
@@ -165,7 +165,7 @@ fn text_is_in_front_of_its_shapes_fill_and_outline() {
 
 #[test]
 fn an_instance_with_no_text_of_its_own_shows_its_masters() {
-    let master = diacraft_testkit::build::MasterBuilder::new()
+    let master = rdrawcraft_testkit::build::MasterBuilder::new()
         .shape(label("W", 1.0).cell("PinX", "1").cell("PinY", "1").cell("LocPinX", "1").cell("LocPinY", "1"));
     let inst = ShapeBuilder::new(10)
         .master(1)
@@ -194,13 +194,13 @@ fn letters_no_face_draws_are_counted_in_the_report() {
 
 #[test]
 fn laid_out_text_is_kept_so_a_second_frame_does_not_lay_it_out_again() {
-    let mut renderer = diacraft_render::Renderer::new();
+    let mut renderer = rdrawcraft_render::Renderer::new();
     let doc = one_page(vec![label(&"W".repeat(500), 0.1)]);
     assert_eq!(renderer.texts_laid_out(), 0, "nothing is laid out before a frame asks");
     let first = draw_with(&mut renderer, &doc);
     // Counted, not timed: the first frame lays the block out once, and the second draws the one that is kept.
     assert_eq!(renderer.texts_laid_out(), 1, "the label is laid out once");
-    renderer.set_limits(diacraft_render::Limits { max_text_chars: 0, ..renderer.limits() });
+    renderer.set_limits(rdrawcraft_render::Limits { max_text_chars: 0, ..renderer.limits() });
     let second = draw_with(&mut renderer, &doc);
     assert_eq!(first.r.rgba_premul, second.r.rgba_premul, "the same frame");
     assert_eq!(second.r.count(SkipKind::TextCharBudget), 0, "a cached layout costs no new characters");
@@ -215,12 +215,12 @@ fn laid_out_text_is_kept_so_a_second_frame_does_not_lay_it_out_again() {
 #[test]
 fn a_face_the_machine_lacks_is_noted_with_its_name_and_the_face_that_drew_it() {
     let drawn_in = |font: &str, has: &[&str]| {
-        let mut db = diacraft_fonts::FontDb::bundled();
+        let mut db = rdrawcraft_fonts::FontDb::bundled();
         for name in has {
-            db.add_font_data(diacraft_fonts::synth::SynthFont::new(name).ascii(600).build());
+            db.add_font_data(rdrawcraft_fonts::synth::SynthFont::new(name).ascii(600).build());
         }
         let doc = one_page(vec![label("Hello", 0.5).row_cell("Character", None, RowKey::Ix(0), "Font", font)]);
-        draw_with(&mut diacraft_render::Renderer::with_fonts(db), &doc).r
+        draw_with(&mut rdrawcraft_render::Renderer::with_fonts(db), &doc).r
     };
     let lacking = drawn_in("Liberation Sans", &[]);
     let noted = lacking

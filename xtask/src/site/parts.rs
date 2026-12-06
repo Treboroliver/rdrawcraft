@@ -1,11 +1,11 @@
 //! The web app's module in parts, and the files the app fetches: what `cargo xtask site --web` makes of Trunk's build, and what its check holds the result to.
 //!
 //! **Why parts.** Cloudflare Pages refuses a file over 25 MiB, and a visitor waits for the whole module before the first frame. The module is cut into parts of at most
-//! [`PART_LIMIT`] (8 MiB), each named by the hash of its bytes (`parts/diacraft-web-1-0123456789abcdef.wasm`: the `.wasm` ending is what makes a CDN compress it), and served
-//! with a cache header that says it never changes. The loader (`apps/diacraft-web/loader.js`, which becomes `start.js`) fetches the parts in parallel, joins them in order into
+//! [`PART_LIMIT`] (8 MiB), each named by the hash of its bytes (`parts/rdrawcraft-web-1-0123456789abcdef.wasm`: the `.wasm` ending is what makes a CDN compress it), and served
+//! with a cache header that says it never changes. The loader (`apps/rdrawcraft-web/loader.js`, which becomes `start.js`) fetches the parts in parallel, joins them in order into
 //! one stream, and hands that to the program's start, so that the browser compiles while the bytes still arrive.
 //!
-//! **What else is made.** The data the module does not carry (the splash picture, the cover, the licence list: `diacraft_ui_egui::Asset`) is copied into `assets/` under a name
+//! **What else is made.** The data the module does not carry (the splash picture, the cover, the licence list: `rdrawcraft_ui_egui::Asset`) is copied into `assets/` under a name
 //! with its hash. `manifest.json` names every part and asset with its size and SHA-256, and the start script of the program (the glue Trunk made). The page preloads the manifest
 //! and the parts, so that they start to come before the loader has run.
 //!
@@ -37,13 +37,13 @@ pub(super) const MAX_MANIFEST: u64 = 64 * 1024;
 pub(super) const PARTS_DIR: &str = "parts";
 pub(super) const ASSETS_DIR: &str = "assets";
 pub(super) const MANIFEST: &str = "manifest.json";
-pub(super) const LOADER_SOURCE: &str = "apps/diacraft-web/loader.js";
+pub(super) const LOADER_SOURCE: &str = "apps/rdrawcraft-web/loader.js";
 
 /// The assets, as (key in the manifest, the file in the repository, the stem and the extension of its name in the site, the most bytes the program takes of it). The keys and limits
-/// are `diacraft_ui_egui::Asset`'s (`key` and `limit`); a test of the web crate holds them to this table.
+/// are `rdrawcraft_ui_egui::Asset`'s (`key` and `limit`); a test of the web crate holds them to this table.
 pub(super) const ASSETS: [(&str, &str, &str, &str, u64); 8] = [
-    ("splash", "assets/branding/diacraft-splash.png", "diacraft-splash", "png", 1 << 20),
-    ("cover", "assets/branding/diacraft-cover.png", "diacraft-cover", "png", 8 << 20),
+    ("splash", "assets/branding/rdrawcraft-splash.png", "rdrawcraft-splash", "png", 1 << 20),
+    ("cover", "assets/branding/rdrawcraft-cover.png", "rdrawcraft-cover", "png", 8 << 20),
     ("licenses", "THIRD-PARTY-LICENSES-WEB.txt", "third-party-licenses-web", "txt", 2 << 20),
     ("empty-start", "assets/illustrations/empty-start.png", "empty-start", "png", 64 << 10),
     ("empty-search", "assets/illustrations/empty-search.png", "empty-search", "png", 64 << 10),
@@ -136,7 +136,7 @@ pub(super) fn finish(root: &Path, app: &Path, html: &str) -> Result<String, Stri
     for (n, range) in ranges.into_iter().enumerate() {
         let bytes = module.get(range).ok_or("a part is not inside the module")?;
         let digest = sha256(bytes);
-        let name = format!("{PARTS_DIR}/diacraft-web-{}-{}.wasm", n + 1, short(&digest));
+        let name = format!("{PARTS_DIR}/rdrawcraft-web-{}-{}.wasm", n + 1, short(&digest));
         fs::write(app.join(&name), bytes).map_err(|e| format!("{name}: {e}"))?;
         parts.push(json!({"file": name, "bytes": bytes.len(), "sha256": digest}));
     }
@@ -275,9 +275,9 @@ pub(super) fn check(app: &Path, files: &[(String, u64)], page: &str) -> Result<M
         if bytes > PART_LIMIT {
             return Err(format!("{file}: {bytes} bytes, over the limit of {PART_LIMIT} for a part"));
         }
-        if file != format!("{PARTS_DIR}/diacraft-web-{}-{}.wasm", n + 1, short(digest)) {
+        if file != format!("{PARTS_DIR}/rdrawcraft-web-{}-{}.wasm", n + 1, short(digest)) {
             return Err(format!(
-                "{MANIFEST}: part {} is named `{file}`, and its name must be `{PARTS_DIR}/diacraft-web-{}-` and the first 16 digits of its hash",
+                "{MANIFEST}: part {} is named `{file}`, and its name must be `{PARTS_DIR}/rdrawcraft-web-{}-` and the first 16 digits of its hash",
                 n + 1,
                 n + 1
             ));

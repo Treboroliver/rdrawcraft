@@ -6,9 +6,9 @@
 //! different list. (The review's mutants of `after` survived five in six: the signature of the preservation test hid position, and the
 //! columns, rows and indexes were not looked at.)
 
-use diacraft_doc::{Passthrough, RawNode};
-use diacraft_testkit::package::{MasterSpec, NS_2012, NS_R, OD, PageSpec, Pkg, VsdxBuilder};
-use diacraft_vsdx::Limits;
+use rdrawcraft_doc::{Passthrough, RawNode};
+use rdrawcraft_testkit::package::{MasterSpec, NS_2012, NS_R, OD, PageSpec, Pkg, VsdxBuilder};
+use rdrawcraft_vsdx::Limits;
 
 use crate::{first_shape, read_with};
 
@@ -33,16 +33,16 @@ fn expect(pass: &Passthrough, wanted: &[(u32, &str)]) {
     assert_eq!(got, wanted);
 }
 
-fn shape_doc(xml: &str) -> diacraft_doc::Document {
+fn shape_doc(xml: &str) -> rdrawcraft_doc::Document {
     VsdxBuilder::new().page(PageSpec::new(1, "P").shapes(xml)).build_doc()
 }
 
 trait BuildDoc {
-    fn build_doc(&self) -> diacraft_doc::Document;
+    fn build_doc(&self) -> rdrawcraft_doc::Document;
 }
 
 impl BuildDoc for VsdxBuilder {
-    fn build_doc(&self) -> diacraft_doc::Document {
+    fn build_doc(&self) -> rdrawcraft_doc::Document {
         read_with(&self.build(), &Limits::default()).0
     }
 }

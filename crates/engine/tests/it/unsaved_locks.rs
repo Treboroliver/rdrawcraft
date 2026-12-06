@@ -8,11 +8,11 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, Owner, RowKey, SectionKey};
-use diacraft_engine::draw::worked::{WORKED_STEPS, counts, reset_counts};
-use diacraft_engine::draw::{Op, check_shape_ops, read_setup};
-use diacraft_engine::{EngineError, Session};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Cell, CellAddr, Owner, RowKey, SectionKey};
+use rdrawcraft_engine::draw::worked::{WORKED_STEPS, counts, reset_counts};
+use rdrawcraft_engine::draw::{Op, check_shape_ops, read_setup};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 use serde_json::{Value as Json, json};
 
 use crate::container::{boxed, members};
@@ -51,7 +51,7 @@ fn list_cell(s: &Session, id: u32) -> (Option<String>, Option<String>) {
 }
 
 /// The rows of the route of connector `id` of page 1.
-fn route_of(s: &Session, id: u32) -> Option<Arc<diacraft_doc::Section>> {
+fn route_of(s: &Session, id: u32) -> Option<Arc<rdrawcraft_doc::Section>> {
     let d = doc(s);
     let at = d.find_shape(Owner::Page(1), id)?;
     d.shape(&at)?.sheet.section(&SectionKey::new("Geometry", Some(0))).cloned()
@@ -130,8 +130,8 @@ fn a_replace_on_a_page_of_many_lists_that_are_formulas_works_each_out_once_with_
     let mut page = PageBuilder::new()
         .cell("PageWidth", "400")
         .cell("PageHeight", "400")
-        .set(at("Name"), Cell::constant(diacraft_doc::Value::from_text("Frozen")))
-        .set(at("Lock"), Cell::constant(diacraft_doc::Value::from_text("1")));
+        .set(at("Name"), Cell::constant(rdrawcraft_doc::Value::from_text("Frozen")))
+        .set(at("Lock"), Cell::constant(rdrawcraft_doc::Value::from_text("1")));
     for id in 1..=SHAPES {
         page = page.shape(ShapeBuilder::new(id).text("Alpha").set(CellAddr::direct("LayerMember"), Cell::with_formula("1-1", None)));
     }
@@ -341,7 +341,7 @@ fn themed_box(name: &str, lock: Cell) -> (Session, u32) {
     let mut s = blank_session();
     let id = drop_shape(&mut s, "rectangle", 3.0, 3.0);
     for (cell, n) in [("ColorSchemeIndex", "40"), ("VariationColorIndex", "1"), ("EffectSchemeIndex", "40")] {
-        put_cell(&mut s, id, CellAddr::direct(cell), Cell::constant(diacraft_doc::Value::from_text(n)));
+        put_cell(&mut s, id, CellAddr::direct(cell), Cell::constant(rdrawcraft_doc::Value::from_text(n)));
     }
     put_cell(&mut s, id, CellAddr::direct(name), lock);
     (s, id)
@@ -361,12 +361,12 @@ fn a_theme_lock_that_is_a_formula_and_no_saved_value_keeps_the_number_it_names()
             run(&mut s, "theme.apply", json!({"theme": "tidepool", "variant": 2}));
             (held(&s, id, "ColorSchemeIndex"), held(&s, id, "VariationColorIndex"), held(&s, id, "EffectSchemeIndex"))
         };
-        let saved = locked(Cell::constant(diacraft_doc::Value::from_text("1")));
+        let saved = locked(Cell::constant(rdrawcraft_doc::Value::from_text("1")));
         assert_eq!(saved.1.as_deref(), Some("1"), "the twin holds the variant: {name} {saved:?}");
         assert_eq!(locked(Cell::with_formula("1+0", None)), saved, "{name}: a formula with no value locks as its constant does");
         assert_eq!(locked(Cell::with_formula("TRUE", None)), saved, "{name}: TRUE is 1");
         // Zero, and a formula that gives nothing, lock nothing.
-        let open = locked(Cell::constant(diacraft_doc::Value::from_text("0")));
+        let open = locked(Cell::constant(rdrawcraft_doc::Value::from_text("0")));
         assert_eq!(open.1.as_deref(), Some("2"), "the control follows the variant: {open:?}");
         assert_eq!(locked(Cell::with_formula("1-1", None)), open, "{name}: a zero is no lock");
         assert_eq!(locked(Cell::with_formula("1/0", None)), open, "{name}: a failed formula reads the root's 0");
@@ -375,7 +375,7 @@ fn a_theme_lock_that_is_a_formula_and_no_saved_value_keeps_the_number_it_names()
 
 #[test]
 fn a_theme_lock_that_is_a_formula_holds_the_variant_a_variant_command_chooses() {
-    let (mut s, id) = themed_box("LockVariation", Cell::constant(diacraft_doc::Value::from_text("0")));
+    let (mut s, id) = themed_box("LockVariation", Cell::constant(rdrawcraft_doc::Value::from_text("0")));
     run(&mut s, "theme.apply", json!({"theme": "tidepool"}));
     // The apply worked the page out; the lock is then as a file holds it, a formula and no saved value.
     put_cell(&mut s, id, CellAddr::direct("LockVariation"), Cell::with_formula("1", None));
@@ -439,8 +439,8 @@ fn a_region_selection_on_a_page_of_many_lists_that_are_formulas_works_each_out_o
     let mut page = PageBuilder::new()
         .cell("PageWidth", "400")
         .cell("PageHeight", "400")
-        .set(at("Name"), Cell::constant(diacraft_doc::Value::from_text("Away")))
-        .set(at("Visible"), Cell::constant(diacraft_doc::Value::from_text("0")));
+        .set(at("Name"), Cell::constant(rdrawcraft_doc::Value::from_text("Away")))
+        .set(at("Visible"), Cell::constant(rdrawcraft_doc::Value::from_text("0")));
     for id in 1..=SHAPES {
         page = page.shape(
             ShapeBuilder::new(id)
@@ -550,7 +550,7 @@ fn assigning_the_layers_a_formula_list_already_names_writes_nothing() {
 fn computed_page(unsaved: bool) -> Session {
     let prop = |name: &str| CellAddr::in_row("Property", None, RowKey::name(name), "Value");
     let user = |name: &str| CellAddr::in_row("User", None, RowKey::name(name), "Value");
-    let cell = |formula: &str, value: &str| Cell::with_formula(formula, (!unsaved).then(|| diacraft_doc::Value::from_text(value)));
+    let cell = |formula: &str, value: &str| Cell::with_formula(formula, (!unsaved).then(|| rdrawcraft_doc::Value::from_text(value)));
     let shape = ShapeBuilder::new(1)
         .set(prop("Calc"), cell("\"Hello \"&\"calc\"", "Hello calc"))
         .set(prop("Sum"), cell("40+2", "42"))
@@ -640,7 +640,7 @@ fn find_on_a_page_of_many_computed_cells_works_each_out_once_with_one_evaluator(
 fn page_setup_reads_the_units_of_scale_cells_that_are_a_formula_and_no_saved_value() {
     let scale = |unsaved: bool| {
         let cell =
-            |formula: &str, value: &str| Cell::with_formula(formula, (!unsaved).then(|| diacraft_doc::Value::from_text(value))).with_unit("MM");
+            |formula: &str, value: &str| Cell::with_formula(formula, (!unsaved).then(|| rdrawcraft_doc::Value::from_text(value))).with_unit("MM");
         let page = PageBuilder::new()
             .cell("PageWidth", "11.693")
             .cell("PageHeight", "8.268")
@@ -661,7 +661,7 @@ fn page_setup_reads_the_units_of_scale_cells_that_are_a_formula_and_no_saved_val
 /// what the formula works out to, so it is kept as a background that is a constant is.
 #[test]
 fn a_label_keeps_a_background_that_is_a_formula_and_no_saved_value() {
-    for background in [Cell::constant(diacraft_doc::Value::from_text("#ff0000")), Cell::with_formula("RGB(255,0,0)", None)] {
+    for background in [Cell::constant(rdrawcraft_doc::Value::from_text("#ff0000")), Cell::with_formula("RGB(255,0,0)", None)] {
         let mut s = blank_session();
         let a = drop_shape(&mut s, "rectangle", 2.0, 4.0);
         let b = drop_shape(&mut s, "rectangle", 7.0, 6.0);

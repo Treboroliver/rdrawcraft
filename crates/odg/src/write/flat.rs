@@ -11,10 +11,10 @@
 //!   package writer adds to a part goes into the matching child: new automatic styles and page layouts into `office:automatic-styles` (made before
 //!   `office:master-styles`, or before `office:body`, when the document has none), new common styles and markers into `office:styles`, split master pages
 //!   into `office:master-styles`, font faces into `office:font-face-decls` (made before the first child R30 puts after it).
-//! * **What is not a shape's or a style's** is written by a last pass over the document ([`housekeeping`]), in one scan and one sweep: DiaCraft's generator in
+//! * **What is not a shape's or a style's** is written by a last pass over the document ([`housekeeping`]), in one scan and one sweep: RDrawCraft's generator in
 //!   `office:meta` (made as the first child, holding only `meta:generator`, when the document has none, with the meta namespace declared on it when the root does
-//!   not declare it), the media type on the root when a kind is asked for (the rule for a template), and DiaCraft's extension, the one child in
-//!   DiaCraft's namespace, which is written as the last child of the root, after `office:body`, or where the document already has it.
+//!   not declare it), the media type on the root when a kind is asked for (the rule for a template), and RDrawCraft's extension, the one child in
+//!   RDrawCraft's namespace, which is written as the last child of the root, after `office:body`, or where the document already has it.
 //! * `office:version` is never written, so a document's own is kept; a document in UTF-16 is read, and an edit of it is refused in words, since the
 //!   container's scan cannot splice UTF-16.
 //!
@@ -24,7 +24,7 @@
 
 use std::borrow::Cow;
 
-use diacraft_doc::{Document, RawElement, RawNode};
+use rdrawcraft_doc::{Document, RawElement, RawNode};
 
 use super::compare::{self, PageDiff};
 use super::meta::{self, FlatPlan};
@@ -40,7 +40,7 @@ use crate::index::{Fingerprint, ITEM_BYTES, OriginalPackage, PageSource};
 use crate::limits::Limits;
 use crate::{Form, Variant, read};
 
-/// The most bytes of DiaCraft's extension a save writes: it is cells in attribute values, and the reader's cap on one attribute is 1 MiB.
+/// The most bytes of RDrawCraft's extension a save writes: it is cells in attribute values, and the reader's cap on one attribute is 1 MiB.
 const MOST_EXTENSION_BYTES: usize = 16 * 1024 * 1024;
 
 /// The deepest an element of the extension is written: the container's depth cap, which the reader refuses past.
@@ -90,16 +90,16 @@ fn element_text(root: &RawElement, work: &mut WriteWork, limits: &Limits) -> Res
             Step::Node(RawNode::Element(el)) | Step::Open(el) => {
                 depth += 1;
                 if depth > MOST_EXTENSION_DEPTH {
-                    return Err(refuse("DiaCraft's extension nested deeper than a document can hold"));
+                    return Err(refuse("RDrawCraft's extension nested deeper than a document can hold"));
                 }
                 if !is_name(&el.name) {
-                    return Err(refuse("DiaCraft's extension holds an element whose name is no XML name"));
+                    return Err(refuse("RDrawCraft's extension holds an element whose name is no XML name"));
                 }
                 out.push('<');
                 out.push_str(&el.name);
                 for (name, value) in el.attrs.iter() {
                     if !is_name(name) {
-                        return Err(refuse("DiaCraft's extension holds an attribute whose name is no XML name"));
+                        return Err(refuse("RDrawCraft's extension holds an attribute whose name is no XML name"));
                     }
                     out.push(' ');
                     out.push_str(name);
@@ -114,7 +114,7 @@ fn element_text(root: &RawElement, work: &mut WriteWork, limits: &Limits) -> Res
                     out.push('>');
                     stack
                         .try_reserve(el.children.len().saturating_add(1))
-                        .map_err(|_| WriteError::Limit { what: "memory for DiaCraft's extension", max: 0 })?;
+                        .map_err(|_| WriteError::Limit { what: "memory for RDrawCraft's extension", max: 0 })?;
                     stack.push(Step::Close(&el.name));
                     stack.extend(el.children.iter().rev().map(Step::Node));
                 }
@@ -128,7 +128,7 @@ fn element_text(root: &RawElement, work: &mut WriteWork, limits: &Limits) -> Res
             Step::Node(RawNode::Text(text)) => escape_text(text, &mut out),
             Step::Node(RawNode::Comment(text)) => {
                 if text.contains("--") || text.ends_with('-') {
-                    return Err(refuse("DiaCraft's extension holds a comment that XML does not allow"));
+                    return Err(refuse("RDrawCraft's extension holds a comment that XML does not allow"));
                 }
                 out.push_str("<!--");
                 out.push_str(text);
@@ -136,7 +136,7 @@ fn element_text(root: &RawElement, work: &mut WriteWork, limits: &Limits) -> Res
             }
             Step::Node(RawNode::Pi { target, data }) => {
                 if !is_name(target) || target.eq_ignore_ascii_case("xml") || data.contains("?>") {
-                    return Err(refuse("DiaCraft's extension holds a processing instruction that XML does not allow"));
+                    return Err(refuse("RDrawCraft's extension holds a processing instruction that XML does not allow"));
                 }
                 out.push_str("<?");
                 out.push_str(target);
@@ -149,7 +149,7 @@ fn element_text(root: &RawElement, work: &mut WriteWork, limits: &Limits) -> Res
         }
         // Held to its bytes as it grows, and at the end: the last step is checked like the others.
         if out.len() > MOST_EXTENSION_BYTES {
-            return Err(WriteError::Limit { what: "bytes of DiaCraft's extension", max: MOST_EXTENSION_BYTES as u64 });
+            return Err(WriteError::Limit { what: "bytes of RDrawCraft's extension", max: MOST_EXTENSION_BYTES as u64 });
         }
     }
     if has_bad_char(&out) {
@@ -162,17 +162,17 @@ fn element_text(root: &RawElement, work: &mut WriteWork, limits: &Limits) -> Res
 /// What the words of a refusal call the one part a flat document is.
 const THE_DOCUMENT: &str = "the document";
 
-/// What the last pass writes: the generator, the root's media type and DiaCraft's extension.
+/// What the last pass writes: the generator, the root's media type and RDrawCraft's extension.
 #[derive(Default)]
 struct Housekeeping<'a> {
-    /// DiaCraft's generator in `office:meta`: an edited save writes it, an unedited one does not.
+    /// RDrawCraft's generator in `office:meta`: an edited save writes it, an unedited one does not.
     generator: bool,
     /// The kind asked for, when the root does not say it.
     media: Option<Variant>,
     /// What the root says now, which [`Head`] found in the document as it was given: where its start tag and its `office:mimetype` value lie, and the
     /// namespaces it declares.
     head: Option<&'a Head>,
-    /// DiaCraft's extension as the model has it, written when `write_extension` says it differs from the document's.
+    /// RDrawCraft's extension as the model has it, written when `write_extension` says it differs from the document's.
     extension: Option<&'a RawElement>,
     write_extension: bool,
 }
@@ -203,7 +203,7 @@ fn housekeeping(bytes: &[u8], wants: &Housekeeping<'_>, limits: &Limits, work: &
             }
         }
     }
-    // DiaCraft's extension: replaced where the document has it, put last when it has none, taken out when the model has none.
+    // RDrawCraft's extension: replaced where the document has it, put last when it has none, taken out when the model has none.
     if wants.write_extension {
         let (name, text) = match wants.extension {
             Some(el) => (Some(&*el.name), Some(element_text(el, work, limits)?)),
@@ -228,9 +228,9 @@ fn housekeeping(bytes: &[u8], wants: &Housekeeping<'_>, limits: &Limits, work: &
             let known = root_bound.contains(prefix);
             if !declared && !known {
                 work.charge_attribute(limits)?;
-                splicer.insert(root_open_end.saturating_sub(1), format!(" xmlns:{prefix}=\"{}\"", diacraft_doc::DIACRAFT_URN));
-            } else if !declared && on_root.is_some_and(|uri| !diacraft_doc::is_diacraft_urn(uri)) {
-                return Err(WriteError::Unsupported("DiaCraft's extension in a prefix that the document's root binds to another namespace"));
+                splicer.insert(root_open_end.saturating_sub(1), format!(" xmlns:{prefix}=\"{}\"", rdrawcraft_doc::RDRAWCRAFT_URN));
+            } else if !declared && on_root.is_some_and(|uri| !rdrawcraft_doc::is_rdrawcraft_urn(uri)) {
+                return Err(WriteError::Unsupported("RDrawCraft's extension in a prefix that the document's root binds to another namespace"));
             }
         }
     }
@@ -332,10 +332,10 @@ fn write_flat(doc: &Document, original: &OriginalPackage<'_>, options: &WriteOpt
     // leaves a group's data to them (`compare::classify`), so a change of it was no edit and was dropped without a word. Refused in words, edited or not, with nothing written.
     let elements = crate::ext::docfile::Elements { st: &diff.structure, held: original.index, fresh: &report.index };
     crate::ext::docfile::refuse_flat_group_data(doc, &baseline, &elements, work)?;
-    // The shapes read as copies of another (their style carries a DiaCraft id an earlier shape carries): said on every save, edited or not.
+    // The shapes read as copies of another (their style carries a RDrawCraft id an earlier shape carries): said on every save, edited or not.
     let copies = super::duplicate_notes(&report.index);
-    // DiaCraft's extension is a model field of its own: it is written when the model has changed it from the document's.
-    let extension_changed = doc.diacraft != baseline.diacraft;
+    // RDrawCraft's extension is a model field of its own: it is written when the model has changed it from the document's.
+    let extension_changed = doc.rdrawcraft != baseline.rdrawcraft;
     drop(baseline);
     if !diff.any() && !extension_changed {
         // The document as given, and only the root's media type changed when a kind was asked for: the model is not edited either way.
@@ -392,7 +392,7 @@ fn edited(
     let mut outs: Vec<(PartKind, PartOut)> = Vec::new();
     let mut taken: Vec<(super::scan::Fam, String)> = Vec::new();
     let mut needs: std::collections::BTreeSet<super::markers::Def> = std::collections::BTreeSet::new();
-    // The markers of DiaCraft's name that a style named before the save and none names after it: the second pass takes them out of `office:styles`.
+    // The markers of RDrawCraft's name that a style named before the save and none names after it: the second pass takes them out of `office:styles`.
     // In a flat document the first pass looks at every style of the document, so what it finds named no more is named by none.
     let mut orphans: std::collections::BTreeSet<super::markers::Def> = std::collections::BTreeSet::new();
     // Each pass scans what the one before made: the document is held as `current`, the original's bytes until a pass makes new ones.
@@ -429,7 +429,7 @@ fn edited(
         current = Cow::Owned(part);
         outs.push((kind, out));
     }
-    let wants = Housekeeping { generator: true, media, head, extension: doc.diacraft.as_deref(), write_extension: extension_changed };
+    let wants = Housekeeping { generator: true, media, head, extension: doc.rdrawcraft.as_deref(), write_extension: extension_changed };
     if let Some(made) = housekeeping(&current, &wants, limits, work)? {
         current = Cow::Owned(made);
     }
@@ -462,7 +462,7 @@ fn edited(
     super::check_made_kids(&bytes, true, &outs, limits, work)?;
     super::check_made_markers(&bytes, true, &outs, limits, work)?;
     if extension_changed {
-        check_extension(&bytes, doc.diacraft.as_deref(), limits, work)?;
+        check_extension(&bytes, doc.rdrawcraft.as_deref(), limits, work)?;
     }
     // Last, so that a refusal of the checks above says what is wrong with the document first: no start tag of the document made names an attribute twice.
     super::unique::check_part(THE_DOCUMENT, &bytes, limits, work)?;
@@ -495,7 +495,7 @@ fn ensure_styles<'a>(bytes: Cow<'a, [u8]>, limits: &Limits, work: &mut WriteWork
     Ok(Cow::Owned(splicer.apply(work, limits)?))
 }
 
-/// Checks that the document made holds DiaCraft's extension as the model has it: the element the scan finds first in DiaCraft's namespace is the one text the
+/// Checks that the document made holds RDrawCraft's extension as the model has it: the element the scan finds first in RDrawCraft's namespace is the one text the
 /// model writes as, or there is none when the model has none.
 fn check_extension(bytes: &[u8], wanted: Option<&RawElement>, limits: &Limits, work: &mut WriteWork) -> Result<(), WriteError> {
     let failed = |words: &str| WriteError::SelfCheck(words.to_owned());
@@ -507,11 +507,11 @@ fn check_extension(bytes: &[u8], wanted: Option<&RawElement>, limits: &Limits, w
             if bytes.get(start..end) == Some(text.as_bytes()) {
                 Ok(())
             } else {
-                Err(failed("DiaCraft's extension is not in the document made as the model has it"))
+                Err(failed("RDrawCraft's extension is not in the document made as the model has it"))
             }
         }
-        (None, Some(_)) => Err(failed("DiaCraft's extension was not written")),
-        (Some(_), None) => Err(failed("DiaCraft's extension was not taken out")),
+        (None, Some(_)) => Err(failed("RDrawCraft's extension was not written")),
+        (Some(_), None) => Err(failed("RDrawCraft's extension was not taken out")),
     }
 }
 
@@ -519,7 +519,7 @@ fn check_extension(bytes: &[u8], wanted: Option<&RawElement>, limits: &Limits, w
 mod tests {
     use std::sync::Arc;
 
-    use diacraft_doc::RawAttrs;
+    use rdrawcraft_doc::RawAttrs;
 
     use super::*;
 
@@ -623,7 +623,7 @@ mod tests {
     fn an_extension_is_held_to_its_bytes_and_charged_to_the_copy() {
         let big = el("a", &[("v", &"x".repeat(MOST_EXTENSION_BYTES / 2))], Vec::new());
         let two = el("a", &[], vec![RawNode::Element(big.clone()), RawNode::Element(big.clone()), RawNode::Element(big)]);
-        assert!(matches!(text_of(&two), Err(WriteError::Limit { what: "bytes of DiaCraft's extension", .. })));
+        assert!(matches!(text_of(&two), Err(WriteError::Limit { what: "bytes of RDrawCraft's extension", .. })));
         // Charged: the text's length is added to the bytes copied.
         let mut work = WriteWork::default();
         let text = element_text(&el("a", &[("b", "c")], Vec::new()), &mut work, &Limits::default()).unwrap();
@@ -685,7 +685,7 @@ mod tests {
 
     #[test]
     fn the_extension_the_document_made_holds_is_checked_against_the_model() {
-        let urn = diacraft_doc::DIACRAFT_URN;
+        let urn = rdrawcraft_doc::RDRAWCRAFT_URN;
         let doc = |inner: &str| format!("<office:document xmlns:office=\"{OFFICE}\" xmlns:dc=\"{urn}\">{inner}</office:document>").into_bytes();
         let wanted = el("dc:Data", &[("dc:version", "1")], Vec::new());
         let held = doc("<office:body/><dc:Data dc:version=\"1\"/>");

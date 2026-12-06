@@ -1,8 +1,8 @@
-//! The fixes took over from the earlier rulings: a dash matched by DiaCraft's name before its runs, and
+//! The fixes took over from the earlier rulings: a dash matched by RDrawCraft's name before its runs, and
 //! a text row 0 that holds what the style chain resolves to.
 
 use crate::drawing::{Drawing, cell, close, num, only};
-use diacraft_doc::TextPart;
+use rdrawcraft_doc::TextPart;
 
 fn rect(style: &str, inner: &str) -> String {
     format!(r#"<draw:rect draw:style-name="{style}" svg:x="2cm" svg:y="3cm" svg:width="4cm" svg:height="2.5cm">{inner}</draw:rect>"#)
@@ -13,7 +13,7 @@ fn graphic(name: &str, props: &str) -> String {
 }
 
 #[test]
-fn odg_styles_a_dash_is_matched_by_diacraft_s_name_before_its_runs() {
+fn odg_styles_a_dash_is_matched_by_rdrawcraft_s_name_before_its_runs() {
     let named = |name: &str, dash: &str, cap: &str| {
         Drawing::a4()
             .common(&format!(r#"<draw:stroke-dash draw:name="{name}" {dash}/>"#))
@@ -30,27 +30,27 @@ fn odg_styles_a_dash_is_matched_by_diacraft_s_name_before_its_runs() {
     close(num(cell(only(&doc), "LinePattern")), 2.0);
     assert_eq!(report.kept("dash"), 1);
     // By name it is pattern 7, whatever cap the style holds.
-    let (doc, report) = named("DiaCraft_20_dash_20_7_20_flat", flat, "round");
+    let (doc, report) = named("RDrawCraft_20_dash_20_7_20_flat", flat, "round");
     close(num(cell(only(&doc), "LinePattern")), 7.0);
     assert_eq!(report.kept("dash"), 0);
-    close(num(cell(only(&named("DiaCraft_20_dash_20_7", round, "butt").0), "LinePattern")), 7.0);
+    close(num(cell(only(&named("RDrawCraft_20_dash_20_7", round, "butt").0), "LinePattern")), 7.0);
     // The name says a pattern whose runs these are not: by the runs, as before.
-    let (doc, report) = named("DiaCraft_20_dash_20_8", round, "round");
+    let (doc, report) = named("RDrawCraft_20_dash_20_8", round, "round");
     close(num(cell(only(&doc), "LinePattern")), 7.0);
     assert_eq!(report.kept("dash"), 0);
-    // A name DiaCraft does not write (a leading zero, a sign, a pattern out of 2 to 23, no number) is any other name.
+    // A name RDrawCraft does not write (a leading zero, a sign, a pattern out of 2 to 23, no number) is any other name.
     for name in [
-        "DiaCraft_20_dash_20_07",
-        "DiaCraft_20_dash_20_+7",
-        "DiaCraft_20_dash_20_24",
-        "DiaCraft_20_dash_20_1",
-        "DiaCraft_20_dash_20_",
-        "DiaCraft_20_dash_20_07_20_flat",
-        "DiaCraft_20_dash_20_+7_20_flat",
-        "DiaCraft_20_dash_20_24_20_flat",
-        "DiaCraft_20_dash_20_1_20_flat",
-        "DiaCraft_20_dash_20__20_flat",
-        "DiaCraft_20_dash_20_7_20_flat_20_flat",
+        "RDrawCraft_20_dash_20_07",
+        "RDrawCraft_20_dash_20_+7",
+        "RDrawCraft_20_dash_20_24",
+        "RDrawCraft_20_dash_20_1",
+        "RDrawCraft_20_dash_20_",
+        "RDrawCraft_20_dash_20_07_20_flat",
+        "RDrawCraft_20_dash_20_+7_20_flat",
+        "RDrawCraft_20_dash_20_24_20_flat",
+        "RDrawCraft_20_dash_20_1_20_flat",
+        "RDrawCraft_20_dash_20__20_flat",
+        "RDrawCraft_20_dash_20_7_20_flat_20_flat",
     ] {
         let (doc, report) = named(name, flat, "round");
         close(num(cell(only(&doc), "LinePattern")), 2.0);
@@ -64,7 +64,7 @@ fn paragraph_style(name: &str, parent: Option<&str>, props: &str) -> String {
 }
 
 /// The markers of a shape's text: `cp` and `pp` rows in order, and the characters between.
-fn markers(shape: &diacraft_doc::Shape) -> Vec<String> {
+fn markers(shape: &rdrawcraft_doc::Shape) -> Vec<String> {
     let text = shape.text.as_ref().expect("no text");
     text.parts
         .iter()

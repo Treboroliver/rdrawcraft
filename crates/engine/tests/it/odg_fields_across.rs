@@ -4,10 +4,10 @@
 //! of the Organization Chart Shapes with one. A program that reads the file takes a text with no unit for a number it cannot read and an empty picture for no text at all
 //! So **the model a VSDX writer is given has them** (`across::fields`): the `Type` of the field's kind, the `Format` of
 //! `STR` on a text, and a date with the unit of a date. The tests read **the bytes of the file written**, saved as a VSDX file from an `.odg`, from the
-//! `.diacraft` file written from it and from an old drawing; and the file read back and saved again is the file.
+//! `.rdrawcraft` file written from it and from an old drawing; and the file read back and saved again is the file.
 
-use diacraft_engine::Session;
-use diacraft_opc::xml::{El, Node, parse};
+use rdrawcraft_engine::Session;
+use rdrawcraft_opc::xml::{El, Node, parse};
 use serde_json::json;
 
 use crate::odg_build::{DRAWING, Dir, Drawing, open_bytes_in, package, rect};
@@ -81,7 +81,7 @@ fn cell(row: &Cells, name: &str) -> Option<(Option<String>, Option<String>, Opti
 }
 
 fn part(bytes: &[u8], suffix: &str) -> String {
-    let package = diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).expect("a package");
+    let package = rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).expect("a package");
     let name = package.parts().find(|p| p.ends_with(suffix)).unwrap_or_else(|| panic!("no part ends with {suffix}")).to_owned();
     String::from_utf8(package.part(&name).expect("the part").to_vec()).expect("text")
 }
@@ -137,14 +137,14 @@ fn an_odg_with_each_field_kind_saved_as_vsdx_writes_the_type_the_picture_and_the
 }
 
 #[test]
-fn and_through_a_diacraft_file_the_drawing_is_given_the_same() {
+fn and_through_a_rdrawcraft_file_the_drawing_is_given_the_same() {
     let dir = Dir::new();
     let mut s = open_bytes_in(&dir, "fields.odg", &odg_bytes());
-    run(&mut s, "file.save_as", json!({ "path": dir.path("between.diacraft") }));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("between.rdrawcraft") }));
     let mut again = Session::new();
-    run(&mut again, "file.open", json!({ "path": dir.path("between.diacraft") }));
+    run(&mut again, "file.open", json!({ "path": dir.path("between.rdrawcraft") }));
     let saved = save_as(&mut again, &dir, "from-native.vsdx");
-    assert_five_rows("a .diacraft file saved as VSDX", &saved);
+    assert_five_rows("a .rdrawcraft file saved as VSDX", &saved);
 }
 
 /// The page the save renames (`page1` is `Page-1` in a VSDX file) is followed by the fields that show its name, **and by no other field**: the text a file holds in the fields of the page
@@ -229,9 +229,9 @@ fn the_drawing_becomes_what_the_file_reads_as_and_a_save_into_the_file_keeps_eac
 }
 
 /// Changes every row of every `Field` section of the model itself, past the commands' checks, as an older build left them: `f` is given each row and whether it is a master's.
-fn old_rows(s: &mut Session, mut f: impl FnMut(&mut diacraft_doc::Row, bool)) {
+fn old_rows(s: &mut Session, mut f: impl FnMut(&mut rdrawcraft_doc::Row, bool)) {
     use std::sync::Arc;
-    fn rows_of(shape: &mut diacraft_doc::Shape, f: &mut dyn FnMut(&mut diacraft_doc::Row)) {
+    fn rows_of(shape: &mut rdrawcraft_doc::Shape, f: &mut dyn FnMut(&mut rdrawcraft_doc::Row)) {
         let sheet = Arc::make_mut(&mut shape.sheet);
         for section in sheet.sections.iter_mut().filter(|s| s.name.as_str() == "Field") {
             for row in Arc::make_mut(section).rows.iter_mut() {
@@ -271,9 +271,9 @@ fn an_old_drawings_empty_formats_and_unit_less_texts_are_given_what_a_new_one_ma
     run(&mut s, "text.insert_field", json!({"id": boss, "category": "page", "field": "page_number"}));
     // The drawing as an older build left it: the master's field rows with an empty `Format` and no unit, the shape's own rows with no unit on a text, and the two fields with no picture.
     old_rows(&mut s, |row, master| {
-        let blank = |row: &mut diacraft_doc::Row, name: &str| {
+        let blank = |row: &mut rdrawcraft_doc::Row, name: &str| {
             if let Some(cell) = row.cells.get_mut(name) {
-                cell.value = Some(diacraft_doc::Value::from_text(""));
+                cell.value = Some(rdrawcraft_doc::Value::from_text(""));
                 cell.unit = None;
             }
         };
@@ -329,7 +329,7 @@ fn dated_vsdx(dir: &Dir) -> Session {
     open_bytes_in(dir, "opened.vsdx", &bytes)
 }
 
-fn dated_shape(session: &Session) -> &diacraft_doc::Shape {
+fn dated_shape(session: &Session) -> &rdrawcraft_doc::Shape {
     session.document().unwrap().pages.iter().flat_map(|p| p.shapes.iter()).find(|s| s.name_u.as_deref() == Some("dated")).unwrap()
 }
 
@@ -354,7 +354,7 @@ fn a_vsdx_date_and_time_keep_their_values_and_formatting_after_two_odg_saves() {
     let dir = Dir::new();
     let mut vsdx = dated_vsdx(&dir);
     let original = dated_shape(&vsdx).clone();
-    let field = diacraft_doc::SectionKey::new("Field", None);
+    let field = rdrawcraft_doc::SectionKey::new("Field", None);
     let saved = run(&mut vsdx, "file.save_as", json!({"path": dir.path("first.odg")}));
     assert_checked_clean(&saved);
 
@@ -372,8 +372,8 @@ fn a_vsdx_date_and_time_keep_their_values_and_formatting_after_two_odg_saves() {
     let mut second = reopen("second.odg");
 
     // A save into another ODG can reuse the file. Force the writer to rebuild the field elements from the reopened model too.
-    let native = save_as(&mut second, &dir, "model.diacraft");
-    let mut model = open_bytes_in(&dir, "opened.diacraft", &native);
+    let native = save_as(&mut second, &dir, "model.rdrawcraft");
+    let mut model = open_bytes_in(&dir, "opened.rdrawcraft", &native);
     let rebuilt = run(&mut model, "file.save_as", json!({"path": dir.path("rebuilt.odg")}));
     assert_checked_clean(&rebuilt);
     reopen("rebuilt.odg");
@@ -388,6 +388,6 @@ fn changing_the_alignment_of_a_paragraph_with_vsdx_fields_still_warns() {
     let mut reopened = open_bytes_in(&dir, "opened.odg", &bytes);
     let id = dated_shape(&reopened).id;
     run(&mut reopened, "text.format", json!({"ids": [id], "align": "right"}));
-    let checked = diacraft_engine::check::compare(&original, reopened.document().unwrap(), false).to_json();
+    let checked = rdrawcraft_engine::check::compare(&original, reopened.document().unwrap(), false).to_json();
     assert_eq!(checked["classes"], json!([{"class": "text-formatting", "count": 1, "words": "1 shape differs in the formatting of its text"}]));
 }

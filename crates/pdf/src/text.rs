@@ -7,11 +7,11 @@
 //! does that when this answers `false`, and counts them as `TextAsOutlines`): a run in a face that may not or cannot be embedded, and one
 //! whose glyphs do not stand on one baseline (raised marks); and a run with a made-up bold or slant, which the walk does not offer.
 //!
-//! **Where it sits.** As in `diacraft-svg`: the text's own frame is the block's turned to run along x with y down and its unit the point, so
+//! **Where it sits.** As in `rdrawcraft-svg`: the text's own frame is the block's turned to run along x with y down and its unit the point, so
 //! the font size and the places of the glyphs are written in points, and `FontScale` is a horizontal stretch in the frame's matrix.
 
 use craft_pdf::write::backend as krilla;
-use diacraft_render::TextRun;
+use rdrawcraft_render::TextRun;
 use krilla::color::rgb;
 use krilla::geom::Point;
 use krilla::paint::{Fill, FillRule};

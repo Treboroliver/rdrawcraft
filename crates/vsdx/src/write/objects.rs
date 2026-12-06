@@ -11,7 +11,7 @@
 //! **Nothing is read of the object beyond the check**: no XML, no stream, no class (`draw:class-id` is not read: the compound file's own class is the object's, and VSDX has no other place for
 //! one). **Every other frame rides**: a `draw:object` (it has no OLE form), an object or a picture the package does not hold, a replacement in another format, bytes that are not
 //! a compound file, a folder of entries, an entry past the cap of a part, and a part whose name says it is a macro project or is no object's. The shape of such a frame shows its replacement
-//! natively, as every picture does, and the object's files ride as bytes in parts of DiaCraft's own.
+//! natively, as every picture does, and the object's files ride as bytes in parts of RDrawCraft's own.
 //!
 //! **What is written for a frame**: the object part `embeddings/oleObjectN.bin` under the root of the package (N the lowest number above every `oleObject` part in use, found once,
 //! walked up once), typed by a `Default` for `bin` of the object type when no `Default` for `bin` says another and by an `Override` when one does; its relationship part with the one `image`
@@ -34,11 +34,11 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_container::limits::{MAX_PACKAGE_BYTES, MAX_PART_BYTES};
-use diacraft_doc::{
+use rdrawcraft_container::limits::{MAX_PACKAGE_BYTES, MAX_PART_BYTES};
+use rdrawcraft_doc::{
     Document, ForeignData, Format, MAX_SHAPE_DEPTH, Media, Part, PartRole, RawAttrs, RawElement, RawNode, Shape, ShapeList, ShapeType,
 };
-use diacraft_opc::name::lenient_decode;
+use rdrawcraft_opc::name::lenient_decode;
 
 use super::held::{Body, Book, Entry, IMAGE, plausible};
 use super::model::picture_by_bytes;
@@ -535,7 +535,7 @@ impl Plan<'_> {
         let name = self.next_name(&mut walk);
         self.new_rows.objects.walk = Some(walk);
         let Some(name) = name.filter(|n| plausible(n)) else { return Err(WriteError::Limit("no part name was left for an embedded object")) };
-        self.reserved.insert(diacraft_opc::name::fold(&name));
+        self.reserved.insert(rdrawcraft_opc::name::fold(&name));
         // The picture the object part leads to is the picture writer's: a part of the file that holds it, or one made from the model's bytes.
         let Some(lead) = super::page_rows::Leads::picture(self, media)? else {
             return Err(WriteError::Mismatch("the picture of an object has no part"));
@@ -613,20 +613,20 @@ pub(super) fn baseline_parts(
     natively: &[Arc<str>],
     dropped: &[String],
     made: Vec<MadeEmbedding>,
-) -> diacraft_doc::SharedVec<Arc<Part>> {
+) -> rdrawcraft_doc::SharedVec<Arc<Part>> {
     if natively.is_empty() && dropped.is_empty() && made.is_empty() {
         return model.parts.clone();
     }
     let went: HashSet<&str> = natively.iter().map(|name| &**name).collect();
-    let left: HashSet<String> = dropped.iter().map(|name| diacraft_opc::name::fold(name)).collect();
+    let left: HashSet<String> = dropped.iter().map(|name| rdrawcraft_opc::name::fold(name)).collect();
     let mut parts: Vec<Arc<Part>> = made
         .into_iter()
         .map(|m| {
             let source: Arc<str> = Arc::from(m.name.as_str());
-            let rels: Vec<diacraft_doc::Rel> = m
+            let rels: Vec<rdrawcraft_doc::Rel> = m
                 .rows
                 .into_iter()
-                .map(|row| diacraft_doc::Rel {
+                .map(|row| rdrawcraft_doc::Rel {
                     source: Arc::clone(&source),
                     id: Arc::from(row.id),
                     kind: Arc::from(row.ty),
@@ -649,10 +649,10 @@ pub(super) fn baseline_parts(
         model
             .parts
             .iter()
-            .filter(|part| !(part.format != Format::Vsdx && went.contains(&*part.name)) && !left.contains(&diacraft_opc::name::fold(&part.name)))
+            .filter(|part| !(part.format != Format::Vsdx && went.contains(&*part.name)) && !left.contains(&rdrawcraft_opc::name::fold(&part.name)))
             .cloned(),
     );
-    diacraft_doc::SharedVec::from_vec(parts)
+    rdrawcraft_doc::SharedVec::from_vec(parts)
 }
 
 /// The relationship type of an object.
@@ -837,7 +837,7 @@ mod tests {
                 RawElement { name: Arc::from("office:binary-data"), attrs: RawAttrs::new(), children: vec![RawNode::Text(Arc::from(text.as_str()))] };
             let object = RawElement { name: Arc::from("draw:object-ole"), attrs: RawAttrs::new(), children: vec![RawNode::Element(data)] };
             let slot = shape.ext.make_mut();
-            slot.odf.kept.kept = diacraft_doc::Passthrough::new();
+            slot.odf.kept.kept = rdrawcraft_doc::Passthrough::new();
             slot.odf.kept.kept.push(0, RawNode::Element(object));
             page.shapes.push(Arc::new(shape));
         }

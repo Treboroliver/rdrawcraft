@@ -161,7 +161,7 @@ fn a_crate_that_does_not_declare_its_harnesses_is_named() {
     assert_eq!(undeclared(&crates, read), ["crates/b", "crates/c"], "a crate with no readable lib.rs counts as undeclared");
 }
 
-/// A binary crate has no `lib.rs`: its `main.rs` may declare the harness file instead (for `half_of` of `apps/diacraft-cli`), and `cargo kani`
+/// A binary crate has no `lib.rs`: its `main.rs` may declare the harness file instead (for `half_of` of `apps/rdrawcraft-cli`), and `cargo kani`
 /// proves the harnesses of a binary target as it does a library's. The `main.rs` needs the attribute as a `lib.rs` does.
 #[test]
 fn a_binary_crate_declares_its_harnesses_in_its_main_rs() {
@@ -402,7 +402,7 @@ fn a_run_of_one_thread_is_read_too() {
 
 #[test]
 fn a_crash_that_names_no_harness_and_a_run_that_proved_nothing_fail() {
-    let err = judge("crates/calc", false, "error: could not compile `diacraft-calc`\n").unwrap_err();
+    let err = judge("crates/calc", false, "error: could not compile `rdrawcraft-calc`\n").unwrap_err();
     assert!(err.contains("named no harness"), "{err}");
     let none = judge("crates/calc", true, "No proof harnesses (functions with #[kani::proof]) were found to verify.\n").unwrap_err();
     assert!(none.contains("nothing was proved"), "{none}");

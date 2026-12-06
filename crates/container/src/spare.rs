@@ -1,5 +1,5 @@
-//! How many threads a piece of work may use **beside what it may hold**: **the one rule** by which a read, a save (`diacraft_engine::threads`) and a frame
-//! (`diacraft_render::Parallel::usable_threads`) hold their threads to the address space ([`threads_fit`]).
+//! How many threads a piece of work may use **beside what it may hold**: **the one rule** by which a read, a save (`rdrawcraft_engine::threads`) and a frame
+//! (`rdrawcraft_render::Parallel::usable_threads`) hold their threads to the address space ([`threads_fit`]).
 //!
 //! A thread that allocates takes address space for as long as the process lives: its stack and the arena of the allocator that is made for it (66 MiB on Linux), **and the
 //! heaps that arena grows to hold what the thread allocates, which the allocator keeps after the thread is gone**: a thread that parses trees of a few megabytes at a time was measured to leave 66 to

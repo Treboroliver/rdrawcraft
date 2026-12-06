@@ -1,5 +1,5 @@
 /*
-  DiaCraft website: one stylesheet, no build step.
+  RDrawCraft website: one stylesheet, no build step.
 
   1. Fonts          4. Layout          7. Home page sections
   2. Tokens         5. Masthead        8. Footer
@@ -37,7 +37,7 @@
 :root {
   color-scheme: light dark;
 
-  /* The identity: ink, paper and DiaCraft teal, as the app and its splash use them. */
+  /* The identity: ink, paper and RDrawCraft teal, as the app and its splash use them. */
   --brand-ink: #0b0b0c;
   --brand-paper: #efe9dc;
   --brand-teal: #007a8c;
@@ -841,7 +841,7 @@ footer .ruler { border-top: 0; }
 .cmp-src li { margin-top: .3rem; font-size: .8rem; line-height: 1.4; overflow-wrap: anywhere; }
 .cmp-read { color: var(--ink-muted); font: 500 .68rem/1.4 var(--font-mono); letter-spacing: .02em; }
 
-/* What only DiaCraft has. */
+/* What only RDrawCraft has. */
 .cmp-only-list { display: grid; gap: 1.25rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
 .cmp-only-list > li { padding: 1.2rem 1.4rem 1.3rem; border: 1px solid var(--line); border-left: .25rem solid var(--wire); border-radius: 0 var(--radius-m) var(--radius-m) 0; background: var(--paper-raised); }
 .cmp-only-name { max-width: 52rem; color: var(--ink); font-size: var(--text-l); font-weight: 600; line-height: 1.3; }

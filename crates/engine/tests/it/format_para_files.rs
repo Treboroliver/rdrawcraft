@@ -1,8 +1,8 @@
-//! Bullets, indents, Change Case and text direction through a save and a read: a new drawing written to `.diacraft`, `.vsdx` and `.odg`
+//! Bullets, indents, Change Case and text direction through a save and a read: a new drawing written to `.rdrawcraft`, `.vsdx` and `.odg`
 //! by the model writers, a VSDX opened and saved over itself (the splice writer), and an `.odg` opened and saved over itself. What `shape.formatting`
 //! says of each shape after the read is what it said before the save.
 
-use diacraft_engine::Session;
+use rdrawcraft_engine::Session;
 use serde_json::{Value, json};
 
 use crate::edit::drop_shape;
@@ -55,7 +55,7 @@ fn what_the_commands_set_reads_back_from_all_three_formats() {
     assert_eq!(before[1]["direction"], "rtl");
     assert_eq!(before[1]["case"], "small_caps");
     let dir = Dir::new();
-    for name in ["out.diacraft", "out.vsdx", "out.odg"] {
+    for name in ["out.rdrawcraft", "out.vsdx", "out.odg"] {
         let path = dir.path(name);
         let mut s = formatted();
         run(&mut s, "file.save_as", json!({ "path": path }));

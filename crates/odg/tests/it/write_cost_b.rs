@@ -1,12 +1,12 @@
 //! What the writer's new edits cost (the lessons of the rounds: count the units each loop walks, with chained sizes, and let a ratio of
 //! 4 for 4 times the work be the proof of linear): restyles that clone, shapes taken out with their styles, retexts, new shapes and connectors, and a
-//! page resized with many shapes on it. Each scenario is run at two sizes, 4 times apart, and the counts the save keeps ([`diacraft_odg::WriteWork`])
+//! page resized with many shapes on it. Each scenario is run at two sizes, 4 times apart, and the counts the save keeps ([`rdrawcraft_odg::WriteWork`])
 //! are compared: the edits made, the bytes copied and written, and the steps of the lookups.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Value};
-use diacraft_odg::{OriginalPackage, WriteOptions, WriteWork, write_counted};
+use rdrawcraft_doc::{Cell, CellName, Document, Value};
+use rdrawcraft_odg::{OriginalPackage, WriteOptions, WriteWork, write_counted};
 
 use crate::drawing::{Drawing, cm};
 use crate::write_core::{Open, open};
@@ -101,7 +101,7 @@ fn retext_each(n: usize) -> Counts {
         let page = Arc::make_mut(o.doc.pages.get_mut(0).unwrap());
         let shape = Arc::make_mut(page.shapes.get_mut(k).unwrap());
         shape.text =
-            Some(Arc::new(diacraft_doc::Text { parts: vec![diacraft_doc::TextPart::Chars(Arc::from(format!("u{k}")))], ..Default::default() }));
+            Some(Arc::new(rdrawcraft_doc::Text { parts: vec![rdrawcraft_doc::TextPart::Chars(Arc::from(format!("u{k}")))], ..Default::default() }));
     }
     save_counts(&o)
 }
@@ -185,18 +185,18 @@ fn a_retext_of_320000_paragraphs_with_spans_takes_a_few_times_the_read_of_the_fi
     let read = started.elapsed();
     let id = o.doc.pages.get(0).unwrap().shapes.get(0).unwrap().id;
     let shape = crate::write_core::shape_mut(&mut o.doc, 0, id);
-    let markers = shape.text.as_ref().unwrap().parts.iter().filter(|p| !matches!(p, diacraft_doc::TextPart::Chars(_))).count();
+    let markers = shape.text.as_ref().unwrap().parts.iter().filter(|p| !matches!(p, rdrawcraft_doc::TextPart::Chars(_))).count();
     assert!(markers >= 320_000, "a marker or more for each paragraph: {markers}");
-    let parts: Vec<diacraft_doc::TextPart> = shape
+    let parts: Vec<rdrawcraft_doc::TextPart> = shape
         .text
         .as_ref()
         .unwrap()
         .parts
         .iter()
         .cloned()
-        .map(|p| if let diacraft_doc::TextPart::Chars(c) = p { diacraft_doc::TextPart::Chars(Arc::from(c.replace('b', "c"))) } else { p })
+        .map(|p| if let rdrawcraft_doc::TextPart::Chars(c) = p { rdrawcraft_doc::TextPart::Chars(Arc::from(c.replace('b', "c"))) } else { p })
         .collect();
-    shape.text = Some(Arc::new(diacraft_doc::Text { parts, ..Default::default() }));
+    shape.text = Some(Arc::new(rdrawcraft_doc::Text { parts, ..Default::default() }));
     let mut work = WriteWork::default();
     let started = std::time::Instant::now();
     let saved = write_counted(&o.doc, Some(&OriginalPackage { bytes: &o.bytes, index: &o.index }), &WriteOptions::default(), &mut work);

@@ -1,11 +1,11 @@
 //! The save note in the window: what a save across the VSDX and OpenDocument formats tells the person about the data the file carries (the native-format design's
-//! 5.6, `docs/diacraft-format.md` 7.7).
+//! 5.6, `docs/rdrawcraft-format.md` 7.7).
 //!
 //! **The words are the engine's.** A save result has a `carried` field (`{classes, document_level, macros, objects, signatures_stale}`, never a warning), and
-//! [`diacraft_engine::across::words`] says it: the design's text, exactly, one string for each part that applies (the carried data, the macro project and objects, the signatures),
+//! [`rdrawcraft_engine::across::words`] says it: the design's text, exactly, one string for each part that applies (the carried data, the macro project and objects, the signatures),
 //! in the design's order. The window keeps no copy of the words and never reads a warning: it reads the field with `Carried::from_json`, asks which format the file written is
-//! (the engine's answer for the working file, [`diacraft_engine::file::OpenFile::format`]), and shows what `words` gives. With nothing to say there is no note, and a file written
-//! as `.diacraft` has none to say (it holds the whole model).
+//! (the engine's answer for the working file, [`rdrawcraft_engine::file::OpenFile::format`]), and shows what `words` gives. With nothing to say there is no note, and a file written
+//! as `.rdrawcraft` has none to say (it holds the whole model).
 //!
 //! **Where it shows, and why.** The specifications describe one way a reference application treats a save that loses something: the Compatibility Checker, a dialog that comes
 //! **before** a save into an earlier version's type, lists what the type cannot hold, and offers Continue or Cancel. It does not fit this note, for
@@ -17,21 +17,21 @@
 //! does ask, because the engine refuses the save until it is answered, is the macro project that the type chosen cannot hold (`ask.rs`).
 //!
 //! **The check after the save**. A save through a model writer is read back by the engine and compared with the drawing, class by class, and the result is the save
-//! result's `checked` field. **The card says it after the note's sentences**, in the engine's words (`diacraft_engine::check::words`): a heading, a line for each class that differs with its count, the
-//! group "written as values the file format holds", or, for a check that could not finish, "the file was written; DiaCraft could not check it" and why. A card made of the check alone is the card of a
-//! `.diacraft` file written from a drawing of another format. The Compatibility Checker before a save (Continue or Cancel) is still 0.3's: this reads the file after.
+//! result's `checked` field. **The card says it after the note's sentences**, in the engine's words (`rdrawcraft_engine::check::words`): a heading, a line for each class that differs with its count, the
+//! group "written as values the file format holds", or, for a check that could not finish, "the file was written; RDrawCraft could not check it" and why. A card made of the check alone is the card of a
+//! `.rdrawcraft` file written from a drawing of another format. The Compatibility Checker before a save (Continue or Cancel) is still 0.3's: this reads the file after.
 //!
 //! **Once for each save.** A save that carries something sets the note, replacing the last; a save that carries nothing takes the last away; another drawing (a New, an Open) takes it
 //! away. A frame draws the card that is there and adds none. The ODF decision-8 note (what a LibreOffice save would drop, once in a session, in the banner: `save.rs`) is the engine's `notes`
 //! and stays as it was; the card is drawn under the banner when both are up.
 
-use diacraft_engine::across::{Carried, Target, words};
-use diacraft_engine::check::Outcome;
-use diacraft_engine::file::FileFormat;
+use rdrawcraft_engine::across::{Carried, Target, words};
+use rdrawcraft_engine::check::Outcome;
+use rdrawcraft_engine::file::FileFormat;
 use egui::{Align2, Color32, Context, CornerRadius, FontId, Frame, Id, Margin, Order, Rect, ScrollArea, Sense, Stroke, Ui, vec2};
 use serde_json::{Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::{self, Tokens, size};
 use crate::widgets;
 
@@ -71,14 +71,14 @@ fn paragraphs_height(ui: &Ui, parts: &[String], font: &FontId, colour: Color32, 
     lines + GAP * parts.len().saturating_sub(1) as f32
 }
 
-/// The parts of the note for a save that wrote a file of `format`, from the save's result: **the engine's words for its `carried` field** (nothing for a file written as `.diacraft`, for a drawing with no
+/// The parts of the note for a save that wrote a file of `format`, from the save's result: **the engine's words for its `carried` field** (nothing for a file written as `.rdrawcraft`, for a drawing with no
 /// file of a format, for a result with no `carried` field or one that is none, and for a field with nothing in it), and **after them the words of its `checked` field**: what the
-/// file read back differs in from the drawing, the values group, or why the check could not finish (`diacraft_engine::check::words`). A save that was not checked (a save into the drawing's own
+/// file read back differs in from the drawing, the values group, or why the check could not finish (`rdrawcraft_engine::check::words`). A save that was not checked (a save into the drawing's own
 /// file) has `checked` null and adds nothing. **Empty** when both have nothing to say.
 pub(crate) fn parts_of(format: Option<FileFormat>, result: &Value) -> Vec<String> {
     let mut parts = carried_parts(format, result);
     if let Some(outcome) = result.get("checked").and_then(Outcome::from_json) {
-        parts.extend(diacraft_engine::check::words(&outcome).iter().map(|part| diacraft_engine::shown(part, PART_CHARS)));
+        parts.extend(rdrawcraft_engine::check::words(&outcome).iter().map(|part| rdrawcraft_engine::shown(part, PART_CHARS)));
     }
     parts
 }
@@ -88,13 +88,13 @@ fn carried_parts(format: Option<FileFormat>, result: &Value) -> Vec<String> {
     let target = match format {
         Some(FileFormat::Vsdx) => Target::Vsdx,
         Some(FileFormat::Odg) => Target::Odg,
-        Some(FileFormat::Diacraft) | None => return Vec::new(),
+        Some(FileFormat::Rdrawcraft) | None => return Vec::new(),
     };
     let Some(carried) = result.get("carried").and_then(Carried::from_json) else { return Vec::new() };
-    words(target, &carried).iter().map(|part| diacraft_engine::shown(part, PART_CHARS)).collect()
+    words(target, &carried).iter().map(|part| rdrawcraft_engine::shown(part, PART_CHARS)).collect()
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The parts of the save note on the screen, in the engine's words, or `None` when there is none.
     pub fn save_note(&self) -> Option<&[String]> {
         self.saving.note.as_ref().map(|note| note.parts.as_slice())
@@ -232,7 +232,7 @@ mod tests {
             assert_eq!(
                 vsdx[0],
                 format!(
-                    "This drawing has data a VSDX file has no place for ({class}). DiaCraft keeps it inside the file and reads it back, but another program that saves the file may leave it out."
+                    "This drawing has data a VSDX file has no place for ({class}). RDrawCraft keeps it inside the file and reads it back, but another program that saves the file may leave it out."
                 )
             );
             let odg = parts_of(Some(FileFormat::Odg), &result);
@@ -240,7 +240,7 @@ mod tests {
             assert_eq!(
                 odg[0],
                 format!(
-                    "This drawing has data an OpenDocument drawing has no place for ({class}). DiaCraft keeps it inside the file and reads it back. Another program that saves the file may keep this data or leave it out, and what that program changes in the drawing wins where DiaCraft can tell."
+                    "This drawing has data an OpenDocument drawing has no place for ({class}). RDrawCraft keeps it inside the file and reads it back. Another program that saves the file may keep this data or leave it out, and what that program changes in the drawing wins where RDrawCraft can tell."
                 )
             );
         }
@@ -259,12 +259,12 @@ mod tests {
         assert!(odg[1].contains("that OpenDocument programs may not show"), "{}", odg[1]);
     }
 
-    /// With nothing to say there is no note, a `.diacraft` has none to say, and a result that is not a save result of the engine's says nothing and does not stop the window.
+    /// With nothing to say there is no note, a `.rdrawcraft` has none to say, and a result that is not a save result of the engine's says nothing and does not stop the window.
     #[test]
     fn nothing_to_say_is_no_note() {
         assert!(parts_of(Some(FileFormat::Vsdx), &field(&[], false, false, 0)).is_empty());
         assert!(parts_of(Some(FileFormat::Odg), &field(&[], false, false, 0)).is_empty());
-        assert!(parts_of(Some(FileFormat::Diacraft), &field(&["line ends"], true, true, 3)).is_empty(), ".diacraft holds everything");
+        assert!(parts_of(Some(FileFormat::Rdrawcraft), &field(&["line ends"], true, true, 3)).is_empty(), ".rdrawcraft holds everything");
         assert!(parts_of(None, &field(&["line ends"], true, true, 3)).is_empty(), "a drawing with no file of a format");
         for odd in [
             json!({}),
@@ -282,13 +282,13 @@ mod tests {
     #[test]
     fn a_warning_is_not_a_note() {
         let result = json!({
-            "warnings": ["This drawing has data a VSDX file has no place for (line ends). DiaCraft keeps it inside the file and reads it back, but another program that saves the file may leave it out."],
+            "warnings": ["This drawing has data a VSDX file has no place for (line ends). RDrawCraft keeps it inside the file and reads it back, but another program that saves the file may leave it out."],
             "warning_count": 1,
         });
         assert!(parts_of(Some(FileFormat::Vsdx), &result).is_empty());
     }
 
-    /// **The words of the check follow the note's own**: the engine's words for the `checked` field, for every format a file is written as, `.diacraft` among them; a check that found
+    /// **The words of the check follow the note's own**: the engine's words for the `checked` field, for every format a file is written as, `.rdrawcraft` among them; a check that found
     /// nothing, and a save that was not checked (`null`), add nothing; one that could not finish says so in words.
     #[test]
     fn the_words_of_the_check_follow_the_notes_and_say_a_check_that_could_not_finish() {
@@ -300,8 +300,8 @@ mod tests {
         assert!(parts[0].starts_with("This drawing has data an OpenDocument drawing has no place for"), "{}", parts[0]);
         assert_eq!(parts[2], "pictures: 2 pictures are missing or differ");
         assert!(parts[3].starts_with("Written as values the file format holds:"), "{}", parts[3]);
-        // A `.diacraft` file carries nothing, and the check alone makes the card.
-        assert_eq!(parts_of(Some(FileFormat::Diacraft), &result).len(), 3, "the heading, the class, the values group");
+        // A `.rdrawcraft` file carries nothing, and the check alone makes the card.
+        assert_eq!(parts_of(Some(FileFormat::Rdrawcraft), &result).len(), 3, "the heading, the class, the values group");
         // Nothing found, and no check made, are no words.
         let mut clean = field(&[], false, false, 0);
         clean["checked"] = json!({ "done": true, "classes": [], "as_values": false, "reason": null });
@@ -313,7 +313,7 @@ mod tests {
         unchecked["checked"] = json!({ "done": false, "classes": [], "as_values": false, "reason": "the file does not read back (zip_bad)" });
         assert_eq!(
             parts_of(Some(FileFormat::Vsdx), &unchecked),
-            vec!["The file was written; DiaCraft could not check it: the file does not read back (zip_bad)".to_owned()]
+            vec!["The file was written; RDrawCraft could not check it: the file does not read back (zip_bad)".to_owned()]
         );
         // A field that is not the engine's adds nothing and does not stop the window.
         for odd in

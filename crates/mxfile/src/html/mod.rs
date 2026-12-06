@@ -1,6 +1,6 @@
 //! Labels, plain and HTML, read into paragraphs of runs (S-R24 to S-R27).
 //!
-//! **DiaCraft never renders HTML, never hands a label to a browser engine, a web view or a script** (S-R25). A label with `html=1` is read by [`read_html`] with this crate's own
+//! **RDrawCraft never renders HTML, never hands a label to a browser engine, a web view or a script** (S-R25). A label with `html=1` is read by [`read_html`] with this crate's own
 //! bounded tokenizer into the text the model holds: plain characters, [`Run`]s whose [`RunFmt`] differs, and [`Para`]graphs; what the table of S-R25 does not name is dropped and
 //! keeps only its text, the elements that could reach anything active (`script`, `iframe`, `svg`, `form` and the rest) go with what is inside them, and an attribute is read only
 //! where the table says so. A label with no `html=1` is plain text, and [`read_plain`] reads it as it stands (S-R26).
@@ -44,7 +44,7 @@ pub const RUN_STEPS: u64 = 8;
 
 /// The class words of the warnings of this reader (M-WARN).
 pub mod warn {
-    /// An element that holds something DiaCraft does not show (`img`, `svg`, `math`, `iframe`, a form, a picture or a player), dropped with what is inside it. One for each
+    /// An element that holds something RDrawCraft does not show (`img`, `svg`, `math`, `iframe`, a form, a picture or a player), dropped with what is inside it. One for each
     /// element that is dropped, and none for the ones inside it.
     pub const LABEL_CONTENT_DROPPED: &str = "drawio_label_content_dropped";
     /// A label of more than the cap of a label, cut (S-R25).
@@ -138,7 +138,7 @@ pub struct Para {
     pub direction: crate::style::TextDirection,
 }
 
-/// The first link of a label, when it is one DiaCraft keeps (S-R25): the scheme is `http:`, `https:`, `mailto:` or a page link.
+/// The first link of a label, when it is one RDrawCraft keeps (S-R25): the scheme is `http:`, `https:`, `mailto:` or a page link.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Link {
     /// An `http:`, `https:` or `mailto:` address, as the `href` has it (white space at its ends and inside removed, as a browser does).

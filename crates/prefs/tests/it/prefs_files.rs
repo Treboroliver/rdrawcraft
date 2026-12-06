@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use diacraft_prefs::{
+use rdrawcraft_prefs::{
     Edit, EnginePrefs, FileHost, FileKind, FileName, LocaleSource, MAX_CONFIG_BYTES, MAX_DICT_FILE_BYTES, MAX_WORD_CHARS, MAX_WORDS, MemoryHost,
     PrefsError, PrefsHost, Profile, WordError, WordFile, words,
 };
@@ -16,7 +16,7 @@ fn dictionary_file(name: &str) -> FileName {
     FileName::new(FileKind::Dictionary, name).unwrap()
 }
 
-fn host_profile(host: &Arc<MemoryHost>) -> (Profile<EnginePrefs>, diacraft_prefs::Report) {
+fn host_profile(host: &Arc<MemoryHost>) -> (Profile<EnginePrefs>, rdrawcraft_prefs::Report) {
     Profile::open_host(host.clone(), fixed("fr_FR.UTF-8"))
 }
 
@@ -330,7 +330,7 @@ fn a_newer_text_in_a_host_is_read_only() {
     let newer = "schema_version = 99\n[proofing]\nignore_uppercase = false\n";
     host.set_config(newer);
     let (mut p, report) = host_profile(&host);
-    assert!(report.read_only.is_some() && report.notes.join("; ").contains("newer DiaCraft"), "{report:?}");
+    assert!(report.read_only.is_some() && report.notes.join("; ").contains("newer RDrawCraft"), "{report:?}");
     assert!(!p.get().proofing.ignore_uppercase);
     p.update(|e| e.proofing.hide_errors = true);
     assert!(matches!(p.flush(), Err(PrefsError::ReadOnly(_))));

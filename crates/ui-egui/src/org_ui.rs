@@ -2,16 +2,16 @@
 //! its controls to the engine.
 //!
 //! **The window holds no chart state of its own.** What the tab shows is read from the engine with `orgchart.info` for the page on view and the shapes selected, once for each revision of
-//! the drawing, page and selection ([`DiacraftApp::refresh_org_view`]); and every press is a command of the engine (`orgchart.layout`, `orgchart.relayout`, `orgchart.arrange`,
+//! the drawing, page and selection ([`RdrawcraftApp::refresh_org_view`]); and every press is a command of the engine (`orgchart.layout`, `orgchart.relayout`, `orgchart.arrange`,
 //! `orgchart.picture_set`, `orgchart.picture_delete`, `orgchart.picture_hide`) sent by the window command `window.orgChartDo`, which adds what only the window knows: the page on view and the
 //! position selected, and the chooser a picture file is picked with (the one Insert, Pictures uses, `insert_picture.rs`).
 
 use std::path::Path;
 
-use diacraft_engine::EngineError;
+use rdrawcraft_engine::EngineError;
 use serde_json::{Map, Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 
 /// The most shapes the tab asks the engine about at once.
 const MAX_ASKED: usize = 1_024;
@@ -43,7 +43,7 @@ fn refused(cmd: &str, msg: &str) -> EngineError {
     EngineError::BadParams { cmd: cmd.to_owned(), msg: msg.to_owned() }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Reads what the Org Chart tab shows, if the drawing, the page or the selection has changed since it was read. Called before the ribbon is drawn.
     pub(crate) fn refresh_org_view(&mut self) {
         let Some(page) = self.current_page() else {
@@ -100,7 +100,7 @@ impl DiacraftApp {
     }
 
     /// The position selected, when exactly one is.
-    fn single_position(&self, id: &str) -> diacraft_engine::Result<u32> {
+    fn single_position(&self, id: &str) -> rdrawcraft_engine::Result<u32> {
         match self.ui.org.selected.as_slice() {
             [one] => Ok(one.id),
             [] => Err(refused(id, "select a position of the org chart first")),
@@ -124,7 +124,7 @@ impl DiacraftApp {
     }
 
     /// `window.orgChartDo`: what the Org Chart tab does, to the page on view and the position selected.
-    pub(crate) fn org_do(&mut self, op: &str, value: Option<&str>, path: Option<&str>) -> diacraft_engine::Result<()> {
+    pub(crate) fn org_do(&mut self, op: &str, value: Option<&str>, path: Option<&str>) -> rdrawcraft_engine::Result<()> {
         const ID: &str = "window.orgChartDo";
         let page = self.current_page().ok_or_else(|| refused(ID, "no document open"))?;
         let named = |what: &str| value.ok_or_else(|| refused(ID, &format!("`{op}` needs a `value`: {what}")));
@@ -163,7 +163,7 @@ impl DiacraftApp {
     }
 
     /// `window.orgChartDo` from a map of parameters.
-    pub(crate) fn org_window_command(&mut self, p: &Map<String, Value>) -> diacraft_engine::Result<()> {
+    pub(crate) fn org_window_command(&mut self, p: &Map<String, Value>) -> rdrawcraft_engine::Result<()> {
         let text = |key: &str| p.get(key).and_then(Value::as_str);
         let op = text("op")
             .ok_or_else(|| refused("window.orgChartDo", "missing `op`: layout, relayout, arrange, picture, picture_delete or picture_hide"))?;
@@ -171,7 +171,7 @@ impl DiacraftApp {
     }
 
     /// Insert Picture and Change Picture on the position `id`: the file at `path` with one, else the chooser (shown by the next frame), whose answer goes to `orgchart.picture_set`.
-    fn org_picture(&mut self, id: u32, path: Option<&str>) -> diacraft_engine::Result<()> {
+    fn org_picture(&mut self, id: u32, path: Option<&str>) -> rdrawcraft_engine::Result<()> {
         if let Some(path) = path {
             self.org_picture_file(id, Path::new(path))?;
             return Ok(());
@@ -181,7 +181,7 @@ impl DiacraftApp {
     }
 
     /// `orgchart.picture_set` of the file at `path` on position `id`; a format that is kept and drawn as a placeholder says so in the status bar.
-    pub(crate) fn org_picture_file(&mut self, id: u32, path: &Path) -> diacraft_engine::Result<Value> {
+    pub(crate) fn org_picture_file(&mut self, id: u32, path: &Path) -> rdrawcraft_engine::Result<Value> {
         const ID: &str = "window.orgChartDo";
         let text = path.to_str().ok_or_else(|| refused(ID, "the name of the file is not text"))?;
         self.commit_pending_text();

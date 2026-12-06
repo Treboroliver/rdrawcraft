@@ -4,11 +4,11 @@
 
 use std::time::{Duration, Instant};
 
-use diacraft_doc::{Document, MAX_SHAPE_DEPTH};
-use diacraft_engine::draw::{MAX_GROUP_DEPTH, MAX_UNGROUP_MEMBERS};
-use diacraft_engine::{EngineError, Session};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
-use diacraft_testkit::strategies::junk_values;
+use rdrawcraft_doc::{Document, MAX_SHAPE_DEPTH};
+use rdrawcraft_engine::draw::{MAX_GROUP_DEPTH, MAX_UNGROUP_MEMBERS};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_testkit::strategies::junk_values;
 use serde_json::{Value, json};
 
 use crate::edit::{doc, id_of};
@@ -44,15 +44,15 @@ fn session_with(built: Document) -> Session {
     s
 }
 
-/// Runs `f`, which is one command, and counts the recalculation it made (`diacraft_calc::work`): the commits and their steps. Counted, not timed:
+/// Runs `f`, which is one command, and counts the recalculation it made (`rdrawcraft_calc::work`): the commits and their steps. Counted, not timed:
 /// a command that names the most ids a command takes makes one commit at the most, and a time moves with the load on the machine. The one bound
 /// on time is a hang guard of a minute, no measure of cost.
 fn counted(what: &str, f: impl FnOnce()) -> (u64, u64) {
-    diacraft_calc::work::reset();
+    rdrawcraft_calc::work::reset();
     let started = Instant::now();
     f();
     let took = started.elapsed();
-    let (commits, steps) = (diacraft_calc::work::commits(), diacraft_calc::work::steps());
+    let (commits, steps) = (rdrawcraft_calc::work::commits(), rdrawcraft_calc::work::steps());
     eprintln!("{what}: {commits} commits of {steps} steps");
     assert!(commits <= 1, "{what} made {commits} commits");
     assert!(took < Duration::from_secs(60), "{what} took {took:?}: a hang");
@@ -267,7 +267,7 @@ fn hostile_parameters_with_a_clipboard_to_paste_change_nothing_and_never_panic()
     let held = s.clipboard().unwrap().pastes();
     let mut calls = 0;
     for command in ["edit.copy", "edit.cut", "edit.paste", "shape.duplicate", "shape.group", "shape.ungroup"] {
-        let keys = diacraft_engine::param_keys(diacraft_engine::find_command(command).unwrap().params).unwrap();
+        let keys = rdrawcraft_engine::param_keys(rdrawcraft_engine::find_command(command).unwrap().params).unwrap();
         for key in &keys {
             for junk in junk_values() {
                 let mut params = serde_json::Map::new();
@@ -320,7 +320,7 @@ fn session_with_a_group_of(members: u32) -> Session {
 #[test]
 fn the_ungroup_of_one_group_of_many_members_costs_in_proportion_to_its_members() {
     // One id may name a group of any number of members: ids are capped, members are not, so the work of an ungroup must not grow with the square of
-    // them. Counted, not timed (a ratio of two timings failed this test under load): the steps of the recalculation (`diacraft_calc::work`), which
+    // them. Counted, not timed (a ratio of two timings failed this test under load): the steps of the recalculation (`rdrawcraft_calc::work`), which
     // for four times the members are about four times the steps (16 if the work were quadratic); the ceiling is 5. The count of the ungroup's own
     // steps is in `draw/group.rs`.
     let steps_of_ungrouping = |members: u32| {
@@ -402,19 +402,19 @@ fn session_with_connectors_glued_to_a_group(n: u32) -> Session {
     }
     let mut s = session_with(DocBuilder::new().page(1, page).build());
     s.edit("glue", |d| {
-        let rows: Vec<diacraft_doc::Connect> = (0..n)
-            .map(|i| diacraft_doc::Connect {
+        let rows: Vec<rdrawcraft_doc::Connect> = (0..n)
+            .map(|i| rdrawcraft_doc::Connect {
                 from_sheet: i + 10,
                 from_cell: Some(std::sync::Arc::from("BeginX")),
                 from_part: Some(9),
                 to_sheet: 1,
                 to_cell: Some(std::sync::Arc::from("PinX")),
                 to_part: Some(3),
-                ..diacraft_doc::Connect::default()
+                ..rdrawcraft_doc::Connect::default()
             })
             .collect();
         if let Some(page) = d.pages.get_mut(0) {
-            std::sync::Arc::make_mut(page).connects = diacraft_doc::Connects::from_vec(rows);
+            std::sync::Arc::make_mut(page).connects = rdrawcraft_doc::Connects::from_vec(rows);
         }
         Ok(())
     })

@@ -21,10 +21,10 @@ use std::borrow::{Borrow, Cow};
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_container::XmlLimits;
-use diacraft_container::limits::XML_DEPTH_CEILING;
-use diacraft_container::xml::{El, Node, ParseOptions, Pull, PullLimits, XmlError, XmlText, parse_size};
-use diacraft_doc::{
+use rdrawcraft_container::XmlLimits;
+use rdrawcraft_container::limits::XML_DEPTH_CEILING;
+use rdrawcraft_container::xml::{El, Node, ParseOptions, Pull, PullLimits, XmlError, XmlText, parse_size};
+use rdrawcraft_doc::{
     Cell, CellExtra, CellName, ColorEntry, Connect, Connects, DocProps, Document, Ext, FaceName, ForeignData, FormulaSlot, INHERIT_MARKER, Kept,
     Links, MAX_CELLS_PER_CONTAINER, MAX_COLOR_ENTRIES, MAX_MASTERS, MAX_NAME_BYTES, MAX_PAGES, MAX_PARTS, MAX_ROWS_PER_SECTION,
     MAX_SECTIONS_PER_SHEET, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE, MAX_STYLES, Master, Media, NO_FORMULA_MARKER, Page, Part, Passthrough, RawAttrs,
@@ -54,7 +54,7 @@ pub(crate) struct Ours;
 
 impl Vocabulary for Ours {
     fn reads(self, uri: Option<&str>) -> bool {
-        uri.is_some_and(diacraft_doc::is_diacraft_urn)
+        uri.is_some_and(rdrawcraft_doc::is_rdrawcraft_urn)
     }
 }
 
@@ -93,7 +93,7 @@ const ONCE: [&str; 18] = [
 ];
 
 /// The most nodes the formula crate lets one formula have: below it a budget is what refused a formula.
-const FORMULA_MAX_NODES: u64 = diacraft_formula::MAX_NODES as u64;
+const FORMULA_MAX_NODES: u64 = rdrawcraft_formula::MAX_NODES as u64;
 
 /// How many pictures of one blob (each of its own part name and content type) a decode keeps to share between shapes: more than a handful would make
 /// the search for one quadratic, and a blob named with a different part name by each of a million shapes is not worth sharing.
@@ -278,11 +278,11 @@ impl<'b> Dec<'b> {
     }
 
     /// Pushes an attribute onto the kept attributes of one element, charging what the push adds to the list. **A declaration of the namespace that earlier builds wrote**
-    /// (`diacraft_doc::DIACRAFT_URN_LEGACY`) **is kept as a declaration of the current one** (APPID), so that what a build keeps whole of a file made before is what it writes.
+    /// (`rdrawcraft_doc::RDRAWCRAFT_URN_LEGACY`) **is kept as a declaration of the current one** (APPID), so that what a build keeps whole of a file made before is what it writes.
     pub(super) fn push_attr(&mut self, raw: &mut RawAttrs, name: &str, value: &str) -> Result<(), CodecError> {
         self.budget.charge_bytes(push_bytes(raw.len(), ATTR_PAIR_BYTES))?;
         let is_declaration = name == "xmlns" || name.starts_with("xmlns:");
-        raw.push(name, if is_declaration { diacraft_doc::current_namespace(value) } else { value });
+        raw.push(name, if is_declaration { rdrawcraft_doc::current_namespace(value) } else { value });
         Ok(())
     }
 
@@ -446,7 +446,7 @@ impl<'b> Dec<'b> {
                 if prefix == PREFIX {
                     // The codec's own prefix is declared by every part it writes, for its own namespace: kept, it would be declared twice. Bound to another
                     // namespace it could not be written back at all, and every element of the part would change namespace with it.
-                    if !diacraft_doc::is_diacraft_urn(&uri) {
+                    if !rdrawcraft_doc::is_rdrawcraft_urn(&uri) {
                         return Err(self.bad("the codec's own prefix bound to another namespace on an attribute"));
                     }
                 } else {
@@ -661,7 +661,7 @@ impl<'b> Dec<'b> {
                     return Err(limit("bytes of an unknown attribute as written", ATTR_WRITTEN_MAX));
                 }
                 self.budget.charge_text(uri.len())?;
-                let uri = diacraft_doc::current_namespace(&uri).to_owned();
+                let uri = rdrawcraft_doc::current_namespace(&uri).to_owned();
                 declarations.push((key, uri));
             }
         }
@@ -739,8 +739,8 @@ impl<'b> Dec<'b> {
         let mut sheet: Option<Arc<Sheet>> = None;
         let mut styles: Vec<Arc<Style>> = Vec::new();
         let mut themes: Vec<Arc<Theme>> = Vec::new();
-        let mut diacraft = None;
-        let mut comments = diacraft_doc::Comments::new();
+        let mut rdrawcraft = None;
+        let mut comments = rdrawcraft_doc::Comments::new();
         let mut parts: Vec<Arc<Part>> = Vec::new();
         let mut vsdx: Option<Arc<VsdxHeld>> = None;
         let mut ext = Ext::default();
@@ -776,7 +776,7 @@ impl<'b> Dec<'b> {
                         themes.push(Arc::new(t));
                     }
                 }
-                el::SOLUTION => diacraft = d.solution(child, csc)?.map(Arc::new),
+                el::SOLUTION => rdrawcraft = d.solution(child, csc)?.map(Arc::new),
                 // A document holds one list of comments: the first, and a second is not read and is counted.
                 el::COMMENT_LIST if !comments.is_empty() => d.unknown_el(child)?,
                 el::COMMENT_LIST => comments = d.comment_list(child, csc)?,
@@ -814,15 +814,15 @@ impl<'b> Dec<'b> {
             version,
             title,
             props: Arc::new(props),
-            pages: diacraft_doc::SharedVec::new(),
-            masters: diacraft_doc::SharedVec::new(),
+            pages: rdrawcraft_doc::SharedVec::new(),
+            masters: rdrawcraft_doc::SharedVec::new(),
             styles: styles.into_iter().collect(),
             themes: themes.into_iter().collect(),
             colors: Arc::new(colors),
             fonts: Arc::new(fonts),
             sheet: sheet.unwrap_or_else(|| self.share.default_sheet()),
             passthrough: rest.kept,
-            diacraft,
+            rdrawcraft,
             ext,
             parts: parts.into_iter().collect(),
             vsdx,
@@ -1699,9 +1699,9 @@ impl<'b> Dec<'b> {
 
     /// The map of the cells of one place, built from the cells in one go (`BTreeMap::from_iter` sorts them and fills every node, where one insert at a time
     /// in the order of the file leaves leaves half empty). A name twice in one place refuses the document.
-    fn build_cells(&self, list: CellList) -> Result<diacraft_doc::Cells, CodecError> {
+    fn build_cells(&self, list: CellList) -> Result<rdrawcraft_doc::Cells, CodecError> {
         let n = list.0.len();
-        let cells: diacraft_doc::Cells = list.0.into_iter().collect();
+        let cells: rdrawcraft_doc::Cells = list.0.into_iter().collect();
         if cells.len() != n {
             return Err(self.bad("two cells of one name in one place"));
         }
@@ -1777,10 +1777,10 @@ impl<'b> Dec<'b> {
         }
         let afford = self.budget.room() / FORMULA_NODE_BYTES;
         let max_nodes = usize::try_from(afford).unwrap_or(usize::MAX);
-        let formula = diacraft_formula::parse_with_budget(text, max_nodes);
+        let formula = rdrawcraft_formula::parse_with_budget(text, max_nodes);
         // A parse that ran out of nodes because the budget was small is the budget's refusal; one that ran out at the formula crate's own cap is the
         // formula's.
-        if afford < FORMULA_MAX_NODES && matches!(&formula.ast, Err(e) if e.kind == diacraft_formula::ParseErrorKind::TooManyNodes) {
+        if afford < FORMULA_MAX_NODES && matches!(&formula.ast, Err(e) if e.kind == rdrawcraft_formula::ParseErrorKind::TooManyNodes) {
             return Err(self.budget.bytes_refusal());
         }
         let used = u64::try_from(formula.node_count()).unwrap_or(u64::MAX);
@@ -2065,8 +2065,8 @@ pub fn part_lists(document: &El) -> Result<PartLists, CodecError> {
                 masters.push((id, part));
             }
             _ => {
-                if blobs.len() >= diacraft_container::limits::MAX_PARTS {
-                    return Err(limit("blobs", diacraft_container::limits::MAX_PARTS));
+                if blobs.len() >= rdrawcraft_container::limits::MAX_PARTS {
+                    return Err(limit("blobs", rdrawcraft_container::limits::MAX_PARTS));
                 }
                 if !seen.insert(id) {
                     return Err(bad("a blob number used twice"));
@@ -2306,7 +2306,7 @@ fragment!(
 
 /// A held value, from the element [`encode_held`](super::encode_held) made, within `budget`. What the value's record kept unknown has no owner here to be
 /// kept in, so it is counted as unknown.
-pub fn decode_held(el: &El, blobs: &dyn BlobSource, budget: &mut Budget, notes: &mut Vec<DecodeNote>) -> Result<diacraft_doc::Held, CodecError> {
+pub fn decode_held(el: &El, blobs: &dyn BlobSource, budget: &mut Budget, notes: &mut Vec<DecodeNote>) -> Result<rdrawcraft_doc::Held, CodecError> {
     let mut dec = Dec::new(budget, notes, blobs);
     dec.begin_part("held");
     let sc = fragment_scope(&mut dec, el)?;
@@ -2373,14 +2373,14 @@ mod tests {
     #[test]
     fn the_check_reads_a_master_part_as_an_open_does_from_its_bytes_and_charges_it() {
         // The second pass of a save checks each master part's bytes as it checks each page's.
-        use diacraft_doc::{Master, Shape, ShapeList};
-        let mut doc = diacraft_doc::Document::empty();
+        use rdrawcraft_doc::{Master, Shape, ShapeList};
+        let mut doc = rdrawcraft_doc::Document::empty();
         let mut master = Master { id: 10, ..Master::default() };
         master.shapes = ShapeList::from_vec((1..=20).map(|i| Arc::new(Shape::new(i))).collect());
         doc.masters.push(Arc::new(master));
         let encoded = crate::model::encode(&doc, &mut MemBlobs::new()).expect("a document and a master");
         let (id, tree) = encoded.masters.first().expect("one master part");
-        let bytes = diacraft_container::xml::to_bytes(tree, &[], &[], true).expect("the bytes of the part");
+        let bytes = rdrawcraft_container::xml::to_bytes(tree, &[], &[], true).expect("the bytes of the part");
         let blobs = MemBlobs::new();
         let (mut budget, mut notes) = (Budget::new(HUGE, HUGE, HUGE), Vec::new());
         let mut check = Check::begin(&encoded.document, &blobs, &mut budget, &mut notes).expect("a check");
@@ -2430,9 +2430,9 @@ mod tests {
     }
 
     /// A document whose own sheet is a path of `rows` rows of one cell each: a document part of many items (about eight a row).
-    fn document_with_rows(rows: u32) -> diacraft_doc::Document {
-        use diacraft_doc::{Cell, Row, Section, Value};
-        let mut doc = diacraft_doc::Document::empty();
+    fn document_with_rows(rows: u32) -> rdrawcraft_doc::Document {
+        use rdrawcraft_doc::{Cell, Row, Section, Value};
+        let mut doc = rdrawcraft_doc::Document::empty();
         let mut section = Section::new("Geometry", Some(0));
         for i in 0..rows {
             let mut row = Row { row_type: Some(Arc::from("LineTo")), ix: Some(i + 1), ..Row::default() };
@@ -2518,7 +2518,7 @@ mod tests {
 
     #[test]
     fn a_formula_past_the_formula_crates_cap_is_the_budgets_refusal_only_when_the_budget_could_not_have_paid_for_the_crates_cap() {
-        let text = flat_call(diacraft_formula::MAX_NODES);
+        let text = flat_call(rdrawcraft_formula::MAX_NODES);
         let blobs = MemBlobs::new();
         let cap = FORMULA_MAX_NODES * FORMULA_NODE_BYTES;
         // Exactly what the crate's most nodes cost: the budget could have paid for them, so the refusal is the formula's own and the text is kept as it is.
@@ -2690,7 +2690,7 @@ mod tests {
     // ----------------------------------------------------------------------------------------------------------------------------- the save's check
 
     fn parsed(xml: &str) -> El {
-        diacraft_container::xml::parse_with(xml.as_bytes(), &diacraft_container::xml::XmlLimits { max_depth: 512, ..Default::default() }).unwrap()
+        rdrawcraft_container::xml::parse_with(xml.as_bytes(), &rdrawcraft_container::xml::XmlLimits { max_depth: 512, ..Default::default() }).unwrap()
     }
 
     fn document_of(page_ids: &[u32], master_ids: &[u32]) -> El {

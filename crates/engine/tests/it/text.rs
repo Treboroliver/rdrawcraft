@@ -1,6 +1,6 @@
 //! `shown`: the one way text from a client reaches a message, a log line or a status bar.
 
-use diacraft_engine::shown;
+use rdrawcraft_engine::shown;
 
 #[test]
 fn control_characters_come_out_escaped() {

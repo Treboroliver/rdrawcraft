@@ -2,11 +2,11 @@
 
 use std::sync::Arc;
 
-use diacraft_calc::{Budget, EvalOptions, OperandMode, Value, commit, write_value};
-use diacraft_doc::{Cell, CellAddr, Document, Lookup, Owner, RowKey, ShapeRef, SheetRef, Value as DocValue, WriteOrigin};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
-use diacraft_units::Quantity;
-use diacraft_units::Unit::Inch;
+use rdrawcraft_calc::{Budget, EvalOptions, OperandMode, Value, commit, write_value};
+use rdrawcraft_doc::{Cell, CellAddr, Document, Lookup, Owner, RowKey, ShapeRef, SheetRef, Value as DocValue, WriteOrigin};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_units::Quantity;
+use rdrawcraft_units::Unit::Inch;
 
 fn user(name: &str) -> CellAddr {
     CellAddr::in_row("User", None, RowKey::name(name), "Value")
@@ -278,7 +278,7 @@ fn a_long_text_costs_steps_by_its_length_in_a_commit_too() {
 fn a_saved_colour_index_of_the_documents_table_is_kept_when_it_names_the_colour() {
     // I2: an index past the fixed palette names an entry of the document's colour table; `agrees` reads it there.
     let mut doc = doc_of(ShapeBuilder::new(1).set(user("I"), cell("RGB(1,2,3)", "30", None, None)));
-    doc.colors = Arc::new(vec![diacraft_doc::ColorEntry { ix: 30, rgb: "#010203".into() }]);
+    doc.colors = Arc::new(vec![rdrawcraft_doc::ColorEntry { ix: 30, rgb: "#010203".into() }]);
     let r = commit(&mut doc, &Budget::default(), options());
     assert_eq!((r.written, r.unchanged), (0, 1), "{r:?}");
     assert_eq!(text_of(&held(&doc, &user("I"))).as_deref(), Some("30"));
@@ -323,7 +323,7 @@ fn a_page_scoped_commit_works_out_that_page_and_leaves_the_others() {
     // An editing command recalculates the page it edited. Two pages each hold a stale formula; the scope picks one.
     let stale = |id: u32| ShapeBuilder::new(id).set(user("N"), cell("2+3", "0", None, None));
     let mut doc = DocBuilder::new().page(1, PageBuilder::new().shape(stale(1))).page(2, PageBuilder::new().shape(stale(1))).build();
-    let report = diacraft_calc::commit_in(&mut doc, &Budget::default(), options(), diacraft_calc::Scope::Page(2));
+    let report = rdrawcraft_calc::commit_in(&mut doc, &Budget::default(), options(), rdrawcraft_calc::Scope::Page(2));
     assert_eq!(report.written, 1);
     let value_on = |doc: &Document, page: u32| {
         let sheet = &doc.shape(&ShapeRef::top(Owner::Page(page), 0)).expect("shape").sheet;
@@ -335,7 +335,7 @@ fn a_page_scoped_commit_works_out_that_page_and_leaves_the_others() {
     assert_eq!(value_on(&doc, 1).as_deref(), Some("0"), "page 1 is not in the scope");
     assert_eq!(value_on(&doc, 2).as_deref(), Some("5"));
     // A page that is not there is an empty commit, and the whole-document form still reaches page 1.
-    let none = diacraft_calc::commit_in(&mut doc, &Budget::default(), options(), diacraft_calc::Scope::Page(9));
+    let none = rdrawcraft_calc::commit_in(&mut doc, &Budget::default(), options(), rdrawcraft_calc::Scope::Page(9));
     assert_eq!((none.written, none.unchanged, none.skipped), (0, 0, 0));
     assert_eq!(commit(&mut doc, &Budget::default(), options()).written, 1);
     assert_eq!(value_on(&doc, 1).as_deref(), Some("5"));

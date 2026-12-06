@@ -1,4 +1,4 @@
-//! Kani proof harnesses for the engine's integer code of the `.diacraft` open and save: the limits of a read (`nativefile::open::limits_with`, GATE.e142.F1), whether a
+//! Kani proof harnesses for the engine's integer code of the `.rdrawcraft` open and save: the limits of a read (`nativefile::open::limits_with`, GATE.e142.F1), whether a
 //! pass that fingerprints the model fits beside what the process holds (`nativefile::stamp_fits`) and the decision a model writer takes from two stamps
 //! (`nativefile::content_unchanged`); and the snap strengths (the text of a strength, `Strength::put` and `get`, and the pull of a strength
 //! on the screen as the snapping library is given it); and a resize of several shapes (the factor of a stretch and the carry of a coordinate); and, since
@@ -60,24 +60,24 @@
 //!
 //! **Not proved here: the kind a file's extension names** (`nativefile::kind_of_extension`). A text of symbolic characters made through `str::from_utf8` did not finish in 240 s,
 //! and one pushed a character at a time into a `String` ran out of 20 GB for an extension of eight; the unit tests of `nativefile` hold it. **Nor the pages of **
-//! (`draw::pages::next_id`, `background_place`, `set_page_type`): they read a `Document`, and one `diacraft_doc::Page::new` and its drop, alone, ran past 180 s (three pages
+//! (`draw::pages::next_id`, `background_place`, `set_page_type`): they read a `Document`, and one `rdrawcraft_doc::Page::new` and its drop, alone, ran past 180 s (three pages
 //! and a change of type past 300 s): the drop of a page's shape list, whose shapes hold shape lists, is unrolled at every level. Their unit tests and those of
 //! `cmd/page` hold them.
 
-use diacraft_doc::stamp::Stamp;
+use rdrawcraft_doc::stamp::Stamp;
 
 use crate::nativefile::open::{READ_BUDGET, limits_with};
 use crate::nativefile::{content_unchanged, stamp_fits};
 
 /// `limits_with` (GATE.e142.F1): for every reservation, the memory of the read is what was reserved, capped at [`READ_BUDGET`], so never more than the
-/// process's budget (`diacraft_vsdx::MAX_MEMORY`) or the package's own (`diacraft_native::MAX_MEMORY`); every other limit is the package's default; and it
+/// process's budget (`rdrawcraft_vsdx::MAX_MEMORY`) or the package's own (`rdrawcraft_native::MAX_MEMORY`); every other limit is the package's default; and it
 /// does not panic. Two-sided: a reservation under the budget is given exactly, so a `limits_with` that always gave the budget fails.
 #[kani::proof]
 fn a_read_is_held_to_what_it_reserved_and_never_more_than_either_budget() {
     let reserved: u64 = kani::any();
     let limits = limits_with(reserved);
-    let defaults = diacraft_native::Limits::default();
-    assert!(limits.max_memory <= diacraft_native::MAX_MEMORY && limits.max_memory <= diacraft_vsdx::MAX_MEMORY);
+    let defaults = rdrawcraft_native::Limits::default();
+    assert!(limits.max_memory <= rdrawcraft_native::MAX_MEMORY && limits.max_memory <= rdrawcraft_vsdx::MAX_MEMORY);
     assert!(limits.max_memory <= reserved);
     if reserved <= READ_BUDGET {
         assert!(limits.max_memory == reserved);
@@ -266,42 +266,42 @@ fn the_old_low_edge_is_carried_to_the_new_one_exactly() {
 
 // ---: the path of a save, the window settings, the zoom of a snap (the finding) ---
 
-/// A working file of a drawing from a number below 4: none (a new drawing), `.diacraft`, VSDX, `.odg`.
+/// A working file of a drawing from a number below 4: none (a new drawing), `.rdrawcraft`, VSDX, `.odg`.
 fn working_of(n: u8) -> Option<crate::file::FileFormat> {
     use crate::file::FileFormat;
     match n {
         0 => None,
-        1 => Some(FileFormat::Diacraft),
+        1 => Some(FileFormat::Rdrawcraft),
         2 => Some(FileFormat::Vsdx),
         _ => Some(FileFormat::Odg),
     }
 }
 
-/// A kind of `.diacraft` file from a number below 3.
-fn kind_of(n: u8) -> diacraft_native::Kind {
+/// A kind of `.rdrawcraft` file from a number below 3.
+fn kind_of(n: u8) -> rdrawcraft_native::Kind {
     match n {
-        0 => diacraft_native::Kind::Drawing,
-        1 => diacraft_native::Kind::Stencil,
-        _ => diacraft_native::Kind::Template,
+        0 => rdrawcraft_native::Kind::Drawing,
+        1 => rdrawcraft_native::Kind::Stencil,
+        _ => rdrawcraft_native::Kind::Template,
     }
 }
 
 /// One of the six VSDX types from a number below 3 and whether it allows macros.
-fn variant_of(n: u8, macro_enabled: bool) -> diacraft_vsdx::Variant {
+fn variant_of(n: u8, macro_enabled: bool) -> rdrawcraft_vsdx::Variant {
     let kind = match n {
-        0 => diacraft_vsdx::Kind::Drawing,
-        1 => diacraft_vsdx::Kind::Stencil,
-        _ => diacraft_vsdx::Kind::Template,
+        0 => rdrawcraft_vsdx::Kind::Drawing,
+        1 => rdrawcraft_vsdx::Kind::Stencil,
+        _ => rdrawcraft_vsdx::Kind::Template,
     };
-    diacraft_vsdx::Variant { kind, macro_enabled }
+    rdrawcraft_vsdx::Variant { kind, macro_enabled }
 }
 
-/// `save_path` (the design's 4.1, and the `.odg` model writer) over its **whole** product space: every working file (none, `.diacraft`, VSDX, `.odg`), stencil
-/// or not, and every target (each of the three `.diacraft` kinds, each of the six VSDX types, `.odg` and `.otg`, a name of no type). The laws of the table of its documentation, each
-/// two-sided: a stencil as an OpenDocument file is refused exactly for such a target and a stencil; a name of no type is refused with the working file it was asked for; `.diacraft` of a
-/// kind is that kind whatever the drawing is; a VSDX type splices exactly for a VSDX drawing, into that type, is written from the model exactly for a `.diacraft` drawing and a new one,
+/// `save_path` (the design's 4.1, and the `.odg` model writer) over its **whole** product space: every working file (none, `.rdrawcraft`, VSDX, `.odg`), stencil
+/// or not, and every target (each of the three `.rdrawcraft` kinds, each of the six VSDX types, `.odg` and `.otg`, a name of no type). The laws of the table of its documentation, each
+/// two-sided: a stencil as an OpenDocument file is refused exactly for such a target and a stencil; a name of no type is refused with the working file it was asked for; `.rdrawcraft` of a
+/// kind is that kind whatever the drawing is; a VSDX type splices exactly for a VSDX drawing, into that type, is written from the model exactly for a `.rdrawcraft` drawing and a new one,
 /// and is written from the model for an `.odg` drawing too (a save across); an `.odg` or `.otg` is spliced exactly for an `.odg` drawing that is no stencil, written from the model exactly for a
-/// `.diacraft` drawing, a new one and a VSDX drawing that are no stencil (a save across), each in the kind the name says; no OpenDocument target gives a VSDX path and no VSDX target an
+/// `.rdrawcraft` drawing, a new one and a VSDX drawing that are no stencil (a save across), each in the kind the name says; no OpenDocument target gives a VSDX path and no VSDX target an
 /// OpenDocument one, and the only refusals are a stencil as an OpenDocument file and a name of no type. It never panics.
 #[kani::proof]
 fn a_save_takes_the_path_its_working_file_and_its_target_name() {
@@ -311,9 +311,9 @@ fn a_save_takes_the_path_its_working_file_and_its_target_name() {
     kani::assume(w < 4 && t < 4 && k < 3 && v < 3);
     let (stencil, macro_enabled, template): (bool, bool, bool) = (kani::any(), kani::any(), kani::any());
     let working = working_of(w);
-    let odg_kind = if template { diacraft_odg::Variant::Template } else { diacraft_odg::Variant::Drawing };
+    let odg_kind = if template { rdrawcraft_odg::Variant::Template } else { rdrawcraft_odg::Variant::Drawing };
     let target = match t {
-        0 => Target::Diacraft(kind_of(k)),
+        0 => Target::Rdrawcraft(kind_of(k)),
         1 => Target::Vsdx(variant_of(v, macro_enabled)),
         2 => Target::Odg(odg_kind),
         _ => Target::Other,
@@ -321,17 +321,17 @@ fn a_save_takes_the_path_its_working_file_and_its_target_name() {
     let path = save_path(working, stencil, target);
     let odg = matches!(target, Target::Odg(_));
     let vsdx_target = matches!(target, Target::Vsdx(_));
-    // A VSDX target is written from the model for a drawing with no VSDX file: a new drawing, a `.diacraft` drawing and an `.odg` drawing (a save across). An OpenDocument
-    // target is written from the model for a new drawing, a `.diacraft` drawing and a VSDX drawing.
-    let vsdx_from_model = matches!(working, None | Some(FileFormat::Diacraft | FileFormat::Odg));
-    let odg_from_model = matches!(working, None | Some(FileFormat::Diacraft | FileFormat::Vsdx));
+    // A VSDX target is written from the model for a drawing with no VSDX file: a new drawing, a `.rdrawcraft` drawing and an `.odg` drawing (a save across). An OpenDocument
+    // target is written from the model for a new drawing, a `.rdrawcraft` drawing and a VSDX drawing.
+    let vsdx_from_model = matches!(working, None | Some(FileFormat::Rdrawcraft | FileFormat::Odg));
+    let odg_from_model = matches!(working, None | Some(FileFormat::Rdrawcraft | FileFormat::Vsdx));
     assert!((path == SavePath::Refused(Why::StencilToOdg)) == (odg && stencil));
     assert!(matches!(path, SavePath::Refused(Why::NoType(_))) == (target == Target::Other));
     if let SavePath::Refused(Why::NoType(asked)) = path {
         assert!(asked == working);
     }
-    assert!(matches!(path, SavePath::Native(_)) == matches!(target, Target::Diacraft(_)));
-    if let (SavePath::Native(kind), Target::Diacraft(named)) = (path, target) {
+    assert!(matches!(path, SavePath::Native(_)) == matches!(target, Target::Rdrawcraft(_)));
+    if let (SavePath::Native(kind), Target::Rdrawcraft(named)) = (path, target) {
         assert!(kind == named);
     }
     assert!(matches!(path, SavePath::VsdxSplice(_)) == (vsdx_target && working == Some(FileFormat::Vsdx)));
@@ -352,14 +352,14 @@ fn a_save_takes_the_path_its_working_file_and_its_target_name() {
     kani::cover!(matches!(path, SavePath::VsdxSplice(_)) & macro_enabled, "a macro-enabled VSDX type spliced");
     kani::cover!((path == SavePath::VsdxModel) & working.is_none(), "a new drawing written as a VSDX type from its model");
     kani::cover!(
-        (path == SavePath::OdgModel(diacraft_odg::Variant::Template)) & working.is_none(),
+        (path == SavePath::OdgModel(rdrawcraft_odg::Variant::Template)) & working.is_none(),
         "a new drawing written as an .otg from its model"
     );
 }
 
 /// The four `Option<bool>` of a set of window flags, drawn whole.
-fn any_flags() -> diacraft_doc::WindowFlags {
-    diacraft_doc::WindowFlags {
+fn any_flags() -> rdrawcraft_doc::WindowFlags {
+    rdrawcraft_doc::WindowFlags {
         rulers: kani::any(),
         grid: kani::any(),
         page_breaks: kani::any(),
@@ -463,7 +463,7 @@ fn a_save_is_given_what_its_peak_leaves_beside_the_hold_or_is_refused_past_the_a
     use crate::cmd::save_peak;
     let (held, copy): (u64, u64) = (kani::any(), kani::any());
     let need = (u128::from(held) + u128::from(copy)).min(u128::from(u64::MAX));
-    let space = u128::from(diacraft_sheetxml::model::ADDRESS_SPACE_BYTES);
+    let space = u128::from(rdrawcraft_sheetxml::model::ADDRESS_SPACE_BYTES);
     let most = space - space / 64;
     let fixed: u128 = 350 << 20;
     let peak_law = |p: u128| p == u128::from(u64::MAX) || (p >= fixed && 7 * (p - fixed) <= 8 * need && 8 * need < 7 * (p - fixed) + 56);
@@ -511,15 +511,15 @@ fn a_window_made_for_a_drawing_with_no_page_holds_every_flag_as_shown_and_the_wa
 
 /// `cmd::file::odg_variant_of_extension` for **every** extension of `N` bytes that is text: a drawing exactly for `odg` and a template exactly for `otg`, each in any
 /// ASCII case, and nothing for every other text (`odg ` and `.odg` among those of four bytes). → what it gave.
-fn odg_kind_law<const N: usize>() -> Option<diacraft_odg::Variant> {
+fn odg_kind_law<const N: usize>() -> Option<rdrawcraft_odg::Variant> {
     use crate::cmd::odg_variant_of_extension;
     let raw: [u8; N] = kani::any();
     let Ok(text) = std::str::from_utf8(&raw) else { return None };
     let got = odg_variant_of_extension(text);
     let either = |b: u8, c: u8| b == c || b == c.to_ascii_uppercase();
     let named = |word: &[u8; 3]| N == 3 && either(raw[0], word[0]) && either(raw[1], word[1]) && either(raw[2], word[2]);
-    assert!((got == Some(diacraft_odg::Variant::Drawing)) == named(b"odg"));
-    assert!((got == Some(diacraft_odg::Variant::Template)) == named(b"otg"));
+    assert!((got == Some(rdrawcraft_odg::Variant::Drawing)) == named(b"odg"));
+    assert!((got == Some(rdrawcraft_odg::Variant::Template)) == named(b"otg"));
     got
 }
 
@@ -527,7 +527,7 @@ fn odg_kind_law<const N: usize>() -> Option<diacraft_odg::Variant> {
 #[kani::unwind(5)]
 fn an_extension_of_three_bytes_names_an_opendocument_drawing_or_template_exactly_for_odg_and_otg_in_any_case() {
     let got = odg_kind_law::<3>();
-    kani::cover!(got == Some(diacraft_odg::Variant::Template), "a template");
+    kani::cover!(got == Some(rdrawcraft_odg::Variant::Template), "a template");
     kani::cover!(got.is_none(), "another extension");
 }
 
@@ -1135,7 +1135,7 @@ fn the_fields_of_a_call_are_counted_against_one_budget_and_none_kept_past_it() {
 /// from part 100, and then 100 less than the part.
 #[kani::proof]
 fn a_glued_end_names_a_connection_point_row_exactly_from_part_one_hundred() {
-    let c = diacraft_doc::Connect { to_part: kani::any(), ..Default::default() };
+    let c = rdrawcraft_doc::Connect { to_part: kani::any(), ..Default::default() };
     let got = crate::draw::glue_index(&c);
     match c.to_part {
         Some(part) if part >= 100 => assert!(got == Some(part - 100)),
@@ -1510,8 +1510,8 @@ fn a_quick_style_is_one_place_of_the_gallery_or_one_variant_and_no_two_places_sh
 }
 
 /// A side of the page by a number.
-fn side_of(n: u8) -> diacraft_layout::Side {
-    use diacraft_layout::Side;
+fn side_of(n: u8) -> rdrawcraft_layout::Side {
+    use rdrawcraft_layout::Side;
     match n % 4 {
         0 => Side::Up,
         1 => Side::Down,
@@ -1521,8 +1521,8 @@ fn side_of(n: u8) -> diacraft_layout::Side {
 }
 
 /// Any style a layout is given, by numbers: a flowchart or a hierarchy of any direction (and alignment), the radial and circular ones, and a compact tree of any two sides.
-fn any_style() -> diacraft_layout::Style {
-    use diacraft_layout::{Align, Direction, Style};
+fn any_style() -> rdrawcraft_layout::Style {
+    use rdrawcraft_layout::{Align, Direction, Style};
     let (kind, a, b): (u8, u8, u8) = (kani::any(), kani::any(), kani::any());
     let dir = match a % 4 {
         0 => Direction::TopToBottom,
@@ -1547,9 +1547,9 @@ fn any_style() -> diacraft_layout::Style {
 }
 
 /// Whether a style is a compact tree that runs along one axis and sets its levels off along the same: what the layout refuses (`Settings::check`), and no call makes.
-fn compact_on_one_axis(style: diacraft_layout::Style) -> bool {
+fn compact_on_one_axis(style: rdrawcraft_layout::Style) -> bool {
     match style {
-        diacraft_layout::Style::CompactTree { run, level } => run.is_vertical() == level.is_vertical(),
+        rdrawcraft_layout::Style::CompactTree { run, level } => run.is_vertical() == level.is_vertical(),
         _ => false,
     }
 }
@@ -1562,7 +1562,7 @@ fn compact_on_one_axis(style: diacraft_layout::Style) -> bool {
 #[kani::unwind(10)]
 fn a_layouts_place_style_code_reads_back_as_its_style_and_every_code_is_one_style() {
     use crate::draw::relayout::{place_code, style_of_code};
-    use diacraft_layout::{Direction, Style};
+    use rdrawcraft_layout::{Direction, Style};
     let style = any_style();
     let code = place_code(style);
     let one_axis = compact_on_one_axis(style);
@@ -1703,10 +1703,10 @@ fn a_file_the_browser_is_asked_to_take_is_taken_exactly_when_the_read_and_the_st
             assert!(size > cap);
         }
         Err(OpenProblem::TooBig) => {
-            assert!(size <= cap && size >= room && size >= diacraft_vsdx::MAX_MEMORY);
+            assert!(size <= cap && size >= room && size >= rdrawcraft_vsdx::MAX_MEMORY);
         }
         Err(OpenProblem::OutOfMemory) => {
-            assert!(size <= cap && ((size >= room && size < diacraft_vsdx::MAX_MEMORY) || (size < room && !fits_store)));
+            assert!(size <= cap && ((size >= room && size < rdrawcraft_vsdx::MAX_MEMORY) || (size < room && !fits_store)));
         }
         Err(_) => {
             assert!(false, "no other refusal");

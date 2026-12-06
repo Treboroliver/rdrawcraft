@@ -48,7 +48,7 @@ impl Package {
     }
 
     /// [`Package::read`] with the entries inflated **on up to `threads` threads**: the package, the warnings and the error a file is refused with are the ones `read` gives, at any number
-    /// of threads (`diacraft_container::zip::Archive::inflate_many`). 1 is `read`.
+    /// of threads (`rdrawcraft_container::zip::Archive::inflate_many`). 1 is `read`.
     pub fn read_threads(bytes: &[u8], limits: &Limits, threads: usize) -> Result<Package, OpcError> {
         Package::read_with(bytes, limits, None, threads)
     }

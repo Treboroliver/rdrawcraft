@@ -1,10 +1,10 @@
 //! A flat OpenDocument drawing (`.fodg`) through the engine. A flat file is read like any other, **Save writes a drawing that
 //! came from one back as a flat file, in place**, and Save As does not offer `.fodg` (a drawing that came from one is saved by Save As as a
-//! `.diacraft` file, an `.odg` package or a VSDX type, which `odg_flat_saveas.rs` holds). The flat drawings are written by hand from the standard (`Drawing::flat_xml`), beside the package
+//! `.rdrawcraft` file, an `.odg` package or a VSDX type, which `odg_flat_saveas.rs` holds). The flat drawings are written by hand from the standard (`Drawing::flat_xml`), beside the package
 //! that holds the same elements: what the engine reads of the one it reads of the other. The shapes of the drawings are those of `odg_file.rs`.
 
-use diacraft_doc::Document;
-use diacraft_engine::{EngineError, OpenProblem, Session};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::{EngineError, OpenProblem, Session};
 use serde_json::{Value, json};
 
 use crate::odg_build::{DRAWING, Dir, Drawing, TEMPLATE, glued, names_of, rect};
@@ -240,14 +240,14 @@ fn odg_package_an_edit_of_a_flat_drawing_is_saved_into_the_flat_file_and_reads_b
     let saved = save(&mut s);
     assert_eq!((saved["edited"].clone(), saved["form"].clone(), saved["dirty"].clone()), (json!(true), json!("flat"), json!(false)), "{saved}");
     let bytes = dir.read("plan.fodg");
-    assert_eq!(diacraft_odg::Form::of(&bytes), diacraft_odg::Form::Flat, "the file stays one flat document");
+    assert_eq!(rdrawcraft_odg::Form::of(&bytes), rdrawcraft_odg::Form::Flat, "the file stays one flat document");
     let text = String::from_utf8(bytes).unwrap();
     assert_eq!(text.matches("<office:document ").count(), 1);
     for (untouched, markup) in [("B", rect("B", (12.0, 3.0, 4.0, 2.0), "")), ("D", rect("D", (12.0, 8.0, 4.0, 2.0), ""))] {
         assert!(text.contains(&markup), "{untouched}: what the edit did not touch is the file's own markup");
     }
     assert!(!text.contains(&rect("A", (2.0, 3.0, 4.0, 2.0), "hello")), "the shape that moved is written anew");
-    assert!(text.contains("<meta:generator>DiaCraft/"), "the generator says who saved it");
+    assert!(text.contains("<meta:generator>RDrawCraft/"), "the generator says who saved it");
     assert_reopens_as_saved(&dir, &mut s, "plan.fodg", 0);
     assert_saves_again_as_no_edit(&dir, &mut s, "plan.fodg");
     // An undo and a redo, and a second edit, are saved as the same.
@@ -287,7 +287,7 @@ fn odg_package_every_edit_is_saved_into_a_flat_drawing_as_it_is_into_its_package
         assert_eq!(saved_flat["edited"], true, "{what}");
         assert_eq!(saved_package["edited"], true, "{what}");
         assert_ne!(dir.read("b.fodg"), four().flat_bytes(), "{what}: the edit was written");
-        assert_eq!(diacraft_odg::Form::of(&dir.read("b.fodg")), diacraft_odg::Form::Flat, "{what}: still a flat document");
+        assert_eq!(rdrawcraft_odg::Form::of(&dir.read("b.fodg")), rdrawcraft_odg::Form::Flat, "{what}: still a flat document");
         assert_eq!(saved_flat["warnings"], saved_package["warnings"], "{what}: the writer says the same of both");
         assert_reopens_as_saved(&dir, &mut flat, "b.fodg", 0);
         let (mut again_package, _) = opened(&dir, "a2.odg", &dir.read("a.odg"));
@@ -316,7 +316,7 @@ fn odg_package_a_flat_file_that_changed_on_the_disk_is_not_replaced_unless_force
     }
     assert_eq!(dir.read("plan.fodg"), four().page(&rect("Z", (1.0, 1.0, 1.0, 1.0), "")).flat_bytes());
     assert_eq!(run(&mut s, "file.save", json!({ "force": true }))["edited"], true);
-    assert_eq!(diacraft_odg::Form::of(&dir.read("plan.fodg")), diacraft_odg::Form::Flat);
+    assert_eq!(rdrawcraft_odg::Form::of(&dir.read("plan.fodg")), rdrawcraft_odg::Form::Flat);
 }
 
 /// A change the flat writer refuses (a page added) ends the save in words, with the way out said for a flat file, and the file and the drawing as
@@ -340,7 +340,7 @@ fn odg_package_a_change_the_flat_writer_refuses_is_refused_in_words_with_the_way
     assert_eq!(save(&mut s)["edited"], false, "taken back, the save is the file's own bytes");
 }
 
-/// Keeps `.fodg` out of Save As, for a drawing that came from a flat file as for any other (lets it be saved as a `.diacraft` file, an `.odg`
+/// Keeps `.fodg` out of Save As, for a drawing that came from a flat file as for any other (lets it be saved as a `.rdrawcraft` file, an `.odg`
 /// package and a VSDX type, `odg_flat_saveas.rs`): a Save As to a `.fodg` name is refused in words that point to the `.odg` package, whatever the flat file is called, nothing is
 /// written and the drawing stays as it was; Save, the file's own, writes the flat file.
 #[test]
@@ -372,7 +372,7 @@ fn odg_package_save_as_fodg_of_a_flat_drawing_is_refused_in_words_and_writes_not
         assert_eq!(run(&mut s, "file.status", json!({}))["dirty"], true, "{what}: the changes are still not saved");
         // The way: Save writes the file's own form.
         assert_eq!(save(&mut s)["edited"], true, "{what}");
-        assert_eq!(diacraft_odg::Form::of(&dir.read(name)), diacraft_odg::Form::Flat, "{what}");
+        assert_eq!(rdrawcraft_odg::Form::of(&dir.read(name)), rdrawcraft_odg::Form::Flat, "{what}");
     }
 }
 
@@ -422,7 +422,7 @@ fn odg_package_a_package_called_fodg_is_saved_as_an_odg_and_the_name_says_what_t
     let saved = run(&mut s, "file.save_as", json!({ "path": dir.path("plan.odg") }));
     assert_eq!((saved["variant"].clone(), saved["edited"].clone()), (json!("odg"), json!(true)));
     let bytes = dir.read("plan.odg");
-    assert_eq!(diacraft_odg::Form::of(&bytes), diacraft_odg::Form::Package, "an .odg that was saved is a package");
+    assert_eq!(rdrawcraft_odg::Form::of(&bytes), rdrawcraft_odg::Form::Package, "an .odg that was saved is a package");
 }
 
 /// A shape an undo put back, with a connector of the file glued to it, is saved in a flat file as in a package (the flattening used to refuse it, with the way out of a
@@ -489,13 +489,13 @@ fn odg_package_the_copy_of_an_inline_object_in_a_flat_drawing_is_refused_with_th
             && said.contains("a drawing opened from a flat file is saved only as a flat file by Save"),
         "{said}"
     );
-    assert!(said.contains("use Save As to save the drawing as a .diacraft file"), "the other way out, which a flat drawing has: {said}");
+    assert!(said.contains("use Save As to save the drawing as a .rdrawcraft file"), "the other way out, which a flat drawing has: {said}");
     assert!(!said.contains(".odg"), "{said}");
     assert_eq!(dir.read("plan.fodg"), input, "nothing was written");
     run(&mut s, "edit.undo", json!({}));
     shift(&mut s, "A", 1.0, 0.0);
     assert_eq!(save(&mut s)["edited"], true);
-    assert_eq!(diacraft_odg::Form::of(&dir.read("plan.fodg")), diacraft_odg::Form::Flat);
+    assert_eq!(rdrawcraft_odg::Form::of(&dir.read("plan.fodg")), rdrawcraft_odg::Form::Flat);
 }
 
 /// A flat file that makes the reader warn more than the open lists: the open lists 20, **the note of what Save does with a flat file first** and the reader's after it,
@@ -519,7 +519,7 @@ fn odg_package_an_open_lists_twenty_warnings_with_the_note_of_the_flat_file_firs
 }
 
 /// What `engine.commands` says of a command now.
-fn listed(s: &Session, id: &str) -> diacraft_engine::CommandInfo {
+fn listed(s: &Session, id: &str) -> rdrawcraft_engine::CommandInfo {
     s.commands().into_iter().find(|c| c.id == id).unwrap_or_else(|| panic!("no command {id}"))
 }
 

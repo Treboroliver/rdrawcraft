@@ -6,8 +6,8 @@
 
 use std::collections::HashSet;
 
-use diacraft_opc::name::rels_part_name;
-use diacraft_opc::xml::{self, El, Node, XmlLimits};
+use rdrawcraft_opc::name::rels_part_name;
+use rdrawcraft_opc::xml::{self, El, Node, XmlLimits};
 
 use super::WriteError;
 use super::build::element;
@@ -52,7 +52,7 @@ impl Tree {
         Tree { root, prolog: Vec::new(), epilog: Vec::new(), declare: true }
     }
 
-    /// A tree for a part that is new and has **no XML declaration**: DiaCraft's solution part.
+    /// A tree for a part that is new and has **no XML declaration**: RDrawCraft's solution part.
     pub(super) fn bare(root: El) -> Tree {
         Tree { root, prolog: Vec::new(), epilog: Vec::new(), declare: false }
     }
@@ -357,19 +357,19 @@ mod tests {
 
     #[test]
     fn a_tree_made_bare_or_with_its_declaration_dropped_is_written_with_none() {
-        let root = || element("SolutionXML", vec![("Name".to_owned(), "DiaCraft".to_owned())], Vec::new());
+        let root = || element("SolutionXML", vec![("Name".to_owned(), "RDrawCraft".to_owned())], Vec::new());
         let standard = Tree::new(root()).bytes("p").unwrap();
         assert!(standard.starts_with(b"<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>\r\n"));
-        assert_eq!(Tree::bare(root()).bytes("p").unwrap(), b"<SolutionXML Name=\"DiaCraft\"/>");
+        assert_eq!(Tree::bare(root()).bytes("p").unwrap(), b"<SolutionXML Name=\"RDrawCraft\"/>");
         // Parsed with a declaration, or with none: dropping it writes none either way.
-        for text in ["<?xml version=\"1.0\"?>\r\n<SolutionXML Name=\"DiaCraft\"/>", "<SolutionXML Name=\"DiaCraft\"/>"] {
+        for text in ["<?xml version=\"1.0\"?>\r\n<SolutionXML Name=\"RDrawCraft\"/>", "<SolutionXML Name=\"RDrawCraft\"/>"] {
             let mut tree = Tree::parse("p", text.as_bytes()).unwrap();
             tree.drop_declaration();
-            assert_eq!(tree.bytes("p").unwrap(), b"<SolutionXML Name=\"DiaCraft\"/>", "{text}");
+            assert_eq!(tree.bytes("p").unwrap(), b"<SolutionXML Name=\"RDrawCraft\"/>", "{text}");
         }
         // What follows the root stays too.
-        let mut tree = Tree::parse("p", b"<?xml version=\"1.0\"?>\n<SolutionXML Name=\"DiaCraft\"/>\n<!-- after -->").unwrap();
+        let mut tree = Tree::parse("p", b"<?xml version=\"1.0\"?>\n<SolutionXML Name=\"RDrawCraft\"/>\n<!-- after -->").unwrap();
         tree.drop_declaration();
-        assert_eq!(tree.bytes("p").unwrap(), b"<SolutionXML Name=\"DiaCraft\"/>\n<!-- after -->");
+        assert_eq!(tree.bytes("p").unwrap(), b"<SolutionXML Name=\"RDrawCraft\"/>\n<!-- after -->");
     }
 }

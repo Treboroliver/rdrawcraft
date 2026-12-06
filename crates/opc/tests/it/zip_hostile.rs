@@ -3,7 +3,7 @@
 
 use std::time::{Duration, Instant};
 
-use diacraft_opc::{Limits, OpcError, Package};
+use rdrawcraft_opc::{Limits, OpcError, Package};
 
 use crate::zipbuild::{Item, Opts, build, build_with, many_empty_entries};
 use crate::{base_items, class_of, class_of_more, package_with};

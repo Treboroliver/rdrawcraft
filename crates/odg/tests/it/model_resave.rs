@@ -2,13 +2,13 @@
 //!
 //! The engine keeps its own drawing after a save from the model, and splices the next save into the file the model writer made, with that writer's index. Two things the first save did
 //! not write made that drawing differ from the file: the version of the program a VSDX file names (`DocProps::app_version`, which no `.odg` holds), refused as "a change of the document's
-//! own fields (a property)", and the index's pages saved, which were the model writer's copy with what DiaCraft's document file carries taken out (a VSDX page's relationship, part name and
+//! own fields (a property)", and the index's pages saved, which were the model writer's copy with what RDrawCraft's document file carries taken out (a VSDX page's relationship, part name and
 //! attributes), so that every page of a VSDX drawing was "not that page" and written again as a new one. Every model here is built in code.
 
 use std::sync::Arc;
 
-use diacraft_doc::Document;
-use diacraft_odg::{OriginalPackage, WriteError, WriteOptions, Written, write_with};
+use rdrawcraft_doc::Document;
+use rdrawcraft_odg::{OriginalPackage, WriteError, WriteOptions, Written, write_with};
 
 use crate::carry_model::vsdx_model;
 use crate::model_write::blank;
@@ -66,7 +66,7 @@ fn a_property_that_is_not_the_files_is_still_refused_in_words() {
     }
 }
 
-/// **The pages the index holds are the caller's**: a drawing of a VSDX file (a page with its relationship, its part, the attributes and elements of its element, and the rest of what DiaCraft's
+/// **The pages the index holds are the caller's**: a drawing of a VSDX file (a page with its relationship, its part, the attributes and elements of its element, and the rest of what RDrawCraft's
 /// document file carries of every kind) saved from the model, then saved again into the file, is no edit and the same bytes; before, every page was written again as a new page.
 #[test]
 fn a_vsdx_drawing_saved_from_the_model_and_saved_again_into_its_file_is_no_edit() {
@@ -81,7 +81,7 @@ fn a_vsdx_drawing_saved_from_the_model_and_saved_again_into_its_file_is_no_edit(
 }
 
 /// **An edit after the first save is still written**: a shape moved on the VSDX drawing's page is an edited save, and the file read back has it where the drawing has it, and the rest of the page as
-/// it was (its relationship and attributes, which DiaCraft's document file carries).
+/// it was (its relationship and attributes, which RDrawCraft's document file carries).
 #[test]
 fn a_move_after_a_model_save_is_written_into_its_file() {
     let doc = vsdx_model();
@@ -92,14 +92,14 @@ fn a_move_after_a_model_save_is_written_into_its_file() {
         let shape = Arc::make_mut(page.shapes.get_mut(0).unwrap());
         let sheet = Arc::make_mut(&mut shape.sheet);
         let pin = sheet.cells.get_mut("PinX").unwrap();
-        *pin = diacraft_doc::Cell::constant(diacraft_doc::Value::from_number(4.5).unwrap()).with_unit("IN");
+        *pin = rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_number(4.5).unwrap()).with_unit("IN");
     }
     let saved = again(&moved, &made).unwrap_or_else(|e| panic!("the edit was refused: {e}"));
     assert!(saved.edited, "a move is an edit");
     assert_ne!(saved.bytes, made.bytes);
-    let (back, _) = diacraft_odg::read(&saved.bytes, &diacraft_odg::Limits::default()).unwrap();
+    let (back, _) = rdrawcraft_odg::read(&saved.bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     let page = back.pages.get(0).unwrap();
-    let x = page.shapes.iter().next().unwrap().sheet.cell("PinX").and_then(|c| c.value.as_ref()).and_then(diacraft_doc::Value::number).unwrap();
+    let x = page.shapes.iter().next().unwrap().sheet.cell("PinX").and_then(|c| c.value.as_ref()).and_then(rdrawcraft_doc::Value::number).unwrap();
     assert!((x - 4.5).abs() < 1e-6, "the file has the shape at {x}");
     let was = doc.pages.get(0).unwrap();
     assert_eq!((&page.rel_id, &page.raw), (&was.rel_id, &was.raw), "the page's own data is as it was");

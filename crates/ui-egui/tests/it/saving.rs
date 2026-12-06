@@ -4,9 +4,9 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 
-use diacraft_engine::Session;
-use diacraft_ui_egui::FilePicker;
-use diacraft_ui_egui::SavePicker;
+use rdrawcraft_engine::Session;
+use rdrawcraft_ui_egui::FilePicker;
+use rdrawcraft_ui_egui::SavePicker;
 use egui::{Key, Modifiers, ViewportCommand, ViewportEvent, ViewportId};
 use serde_json::json;
 
@@ -43,15 +43,15 @@ pub fn window_with_save(path: &Path, asked: &Arc<Mutex<Vec<String>>>) -> Window 
 #[test]
 fn the_title_shows_unsaved_changes_and_an_undo_to_the_saved_state_clears_them() {
     let mut w = edit_window_with([1280.0, 900.0], |app| app);
-    assert_eq!(w.state().window_title(), "Drawing1 - DiaCraft");
+    assert_eq!(w.state().window_title(), "Drawing1 - RDrawCraft");
     assert!(!w.state().is_dirty(), "a new drawing has nothing to save");
     drag_tile_to(&mut w, "Rectangle", 4.0, 4.0);
     assert!(w.state().is_dirty());
-    assert_eq!(w.state().window_title(), "*Drawing1 - DiaCraft");
+    assert_eq!(w.state().window_title(), "*Drawing1 - RDrawCraft");
     assert_eq!(w.state().window_state()["dirty"], true);
     key(&mut w, Key::Z, ctrl());
     assert!(!w.state().is_dirty(), "the edit and its undo leave it clean");
-    assert_eq!(w.state().window_title(), "Drawing1 - DiaCraft");
+    assert_eq!(w.state().window_title(), "Drawing1 - RDrawCraft");
 }
 
 /// Ctrl+S on a drawing that has no file asks for one with the Save dialog (starting with the drawing's name), writes it with `file.save_as`
@@ -66,10 +66,10 @@ fn save_asks_for_a_file_once_and_then_saves_in_place() {
     key(&mut w, Key::S, ctrl());
     assert!(w.state().save_dialog_open() || target.exists(), "the dialog was opened");
     w.rest();
-    assert_eq!(asked.lock().unwrap().as_slice(), ["Drawing1.diacraft"], "it started with the drawing's name, and the type of a new drawing");
+    assert_eq!(asked.lock().unwrap().as_slice(), ["Drawing1.rdrawcraft"], "it started with the drawing's name, and the type of a new drawing");
     assert!(target.exists(), "the file was written");
     assert!(!w.state().is_dirty());
-    assert_eq!(w.state().window_title(), "plan.vsdx - DiaCraft", "the drawing is named for its file now");
+    assert_eq!(w.state().window_title(), "plan.vsdx - RDrawCraft", "the drawing is named for its file now");
     assert!(w.state().notice().is_some_and(|n| n.starts_with("Saved plan.vsdx")), "{:?}", w.state().notice());
     // What was written reads back with its one shape.
     let mut other = Session::new();
@@ -78,7 +78,7 @@ fn save_asks_for_a_file_once_and_then_saves_in_place() {
     // A second edit, and Ctrl+S saves it to the same file with no dialog.
     drag_tile_to(&mut w, "Diamond", 7.0, 4.0);
     assert!(w.state().is_dirty());
-    assert_eq!(w.state().window_title(), "*plan.vsdx - DiaCraft");
+    assert_eq!(w.state().window_title(), "*plan.vsdx - RDrawCraft");
     key(&mut w, Key::S, ctrl());
     w.rest();
     assert_eq!(asked.lock().unwrap().len(), 1, "no second dialog");
@@ -107,8 +107,8 @@ fn save_as_asks_again_and_adds_the_extension() {
     drag_tile_to(&mut w2, "Hexagon", 4.0, 4.0);
     key(&mut w2, Key::S, ctrl_shift());
     w2.rest();
-    assert!(dir.file("two.diacraft").exists() && !second.exists(), "`.diacraft`, the type of a new drawing, was added to the name");
-    assert_eq!(w2.state().window_title(), "two.diacraft - DiaCraft");
+    assert!(dir.file("two.rdrawcraft").exists() && !second.exists(), "`.rdrawcraft`, the type of a new drawing, was added to the name");
+    assert_eq!(w2.state().window_title(), "two.rdrawcraft - RDrawCraft");
     // Save As on a drawing that already has a file asks again.
     key(&mut w2, Key::S, ctrl_shift());
     w2.rest();
@@ -161,7 +161,7 @@ fn new_asks_before_it_throws_changes_away() {
     // Nothing to save: no question.
     key(&mut w, Key::N, ctrl());
     assert!(!w.state().prompt_open());
-    assert_eq!(w.state().window_title(), "Drawing2 - DiaCraft");
+    assert_eq!(w.state().window_title(), "Drawing2 - RDrawCraft");
     drag_tile_to(&mut w, "Rectangle", 4.0, 4.0);
     key(&mut w, Key::N, ctrl());
     assert!(w.state().prompt_open());
@@ -178,20 +178,20 @@ fn new_asks_before_it_throws_changes_away() {
     press(&mut w, "prompt.save");
     w.rest();
     assert!(target.exists(), "the changes were saved first");
-    assert_eq!(w.state().window_title(), "Drawing3 - DiaCraft", "and then the new drawing was made");
+    assert_eq!(w.state().window_title(), "Drawing3 - RDrawCraft", "and then the new drawing was made");
     assert!(shape_ids(&w).is_empty());
     // Don't Save: the new drawing replaces it.
     drag_tile_to(&mut w, "Circle", 4.0, 4.0);
     key(&mut w, Key::N, ctrl());
     press(&mut w, "prompt.dont_save");
-    assert_eq!(w.state().window_title(), "Drawing4 - DiaCraft");
+    assert_eq!(w.state().window_title(), "Drawing4 - RDrawCraft");
     // A Save that does not work (the dialog is cancelled) goes no further.
     let mut w2 = edit_window_with([1280.0, 900.0], |app| app.with_save_picker(Arc::new(|_| None)));
     drag_tile_to(&mut w2, "Circle", 4.0, 4.0);
     key(&mut w2, Key::N, ctrl());
     press(&mut w2, "prompt.save");
     w2.rest();
-    assert_eq!(w2.state().window_title(), "*Drawing1 - DiaCraft", "nothing was replaced");
+    assert_eq!(w2.state().window_title(), "*Drawing1 - RDrawCraft", "nothing was replaced");
 }
 
 /// A file chosen with the Open dialog is asked about first too.
@@ -209,10 +209,10 @@ fn open_asks_once_a_file_is_chosen() {
     key_without_waiting(&mut w, Key::O, ctrl());
     w.rest();
     assert!(w.state().prompt_open(), "the drawing has changes: the chosen file waits for the answer");
-    assert_eq!(w.state().window_title(), "*Drawing1 - DiaCraft");
+    assert_eq!(w.state().window_title(), "*Drawing1 - RDrawCraft");
     press(&mut w, "prompt.dont_save");
     w.rest();
-    assert_eq!(w.state().window_title(), "other.vsdx - DiaCraft");
+    assert_eq!(w.state().window_title(), "other.vsdx - RDrawCraft");
     // Opened, and nothing to save: a second Open goes straight through.
     key_without_waiting(&mut w, Key::O, ctrl());
     w.rest();
@@ -242,7 +242,7 @@ fn closing_the_window_asks_first() {
 /// The Save controls are enabled because the engine has the commands; Save As needs the app's dialog.
 #[test]
 fn the_save_controls_follow_the_commands_and_the_dialog() {
-    assert!(diacraft_engine::find_command("file.save").is_some() && diacraft_engine::find_command("file.save_as").is_some());
+    assert!(rdrawcraft_engine::find_command("file.save").is_some() && rdrawcraft_engine::find_command("file.save_as").is_some());
     let w = edit_window_with([1280.0, 900.0], |app| app);
     assert!(w.state().element("qat.Save").unwrap().enabled, "Save on the Quick Access Toolbar");
     let asked = Arc::new(Mutex::new(Vec::new()));
@@ -307,7 +307,7 @@ fn ctrl_y_redoes_as_ctrl_shift_z_does() {
 
 /// A small `.odg` of one rectangle, built by hand from the standard: `mimetype` first and stored, the parts after it, and a manifest that lists them.
 pub fn small_odg() -> Vec<u8> {
-    use diacraft_testkit::package::{ZipItem, zip};
+    use rdrawcraft_testkit::package::{ZipItem, zip};
     const NS: &str = concat!(
         r#"xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" "#,
         r#"xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" "#,
@@ -333,10 +333,10 @@ pub fn small_odg() -> Vec<u8> {
     ])
 }
 
-/// `small_odg` with a second rectangle, B, and a formula in A that reads it: A's own style carries DiaCraft's data (the cell `Cost`, `Sheet.2!Width`) and B's its `ID`
-/// As a save of DiaCraft writes them.
+/// `small_odg` with a second rectangle, B, and a formula in A that reads it: A's own style carries RDrawCraft's data (the cell `Cost`, `Sheet.2!Width`) and B's its `ID`
+/// As a save of RDrawCraft writes them.
 fn odg_with_a_cross_shape_formula() -> Vec<u8> {
-    use diacraft_testkit::package::{ZipItem, zip};
+    use rdrawcraft_testkit::package::{ZipItem, zip};
     const NS: &str = concat!(
         r#"xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" "#,
         r#"xmlns:text="urn:oasis:names:tc:opendocument:xmlns:text:1.0" xmlns:draw="urn:oasis:names:tc:opendocument:xmlns:drawing:1.0" "#,
@@ -395,7 +395,7 @@ fn the_save_note_is_shown_once_in_the_banner_and_not_for_a_drawing_a_libreoffice
     key(&mut w, Key::S, ctrl());
     assert!(!w.state().is_dirty(), "{:?}", w.state().open_error());
     assert_eq!(w.state().open_error(), None, "nothing to say of a drawing a LibreOffice save keeps whole");
-    // A shape dropped from a stencil is linked to its master, which the file carries in DiaCraft's document file: that is no trigger of the note.
+    // A shape dropped from a stencil is linked to its master, which the file carries in RDrawCraft's document file: that is no trigger of the note.
     drag_tile_to(&mut w, "Rectangle", 4.0, 4.0);
     key(&mut w, Key::S, ctrl());
     assert!(!w.state().is_dirty(), "{:?}", w.state().open_error());
@@ -431,7 +431,7 @@ fn an_odg_opened_in_the_window_is_saved_in_place_as_an_odg() {
     let mut w = edit_window_with([1280.0, 900.0], |app| app.with_file_picker(open_picker(file.clone())));
     key_without_waiting(&mut w, Key::O, ctrl());
     w.rest();
-    assert_eq!(w.state().window_title(), "plan.odg - DiaCraft", "{:?}", w.state().open_error());
+    assert_eq!(w.state().window_title(), "plan.odg - RDrawCraft", "{:?}", w.state().open_error());
     drag_tile_to(&mut w, "Rectangle", 4.0, 4.0);
     assert!(w.state().is_dirty());
     key(&mut w, Key::S, ctrl());
@@ -487,7 +487,7 @@ fn save_as_offers_and_adds_the_type_the_drawing_was_read_as_whatever_its_file_is
         let asked = Arc::new(Mutex::new(Vec::new()));
         let typed = dir.file(&format!("typed-{}", name.replace('.', "-")));
         let mut w = window_opening(&file, typed.clone(), &asked);
-        assert_eq!(w.state().window_title(), format!("{name} - DiaCraft"), "{:?}", w.state().open_error());
+        assert_eq!(w.state().window_title(), format!("{name} - RDrawCraft"), "{:?}", w.state().open_error());
         key(&mut w, Key::S, ctrl_shift());
         w.rest();
         assert_eq!(asked.lock().unwrap().as_slice(), ["a.odg"], "{name}: the dialog starts with an .odg name, from which it offers .odg");
@@ -507,7 +507,7 @@ fn save_as_offers_and_adds_the_type_the_drawing_was_read_as_whatever_its_file_is
     let asked = Arc::new(Mutex::new(Vec::new()));
     let typed = dir.file("typed-v");
     let mut w = window_opening(&file, typed.clone(), &asked);
-    assert_eq!(w.state().window_title(), "v.odg - DiaCraft", "{:?}", w.state().open_error());
+    assert_eq!(w.state().window_title(), "v.odg - RDrawCraft", "{:?}", w.state().open_error());
     key(&mut w, Key::S, ctrl_shift());
     w.rest();
     assert_eq!(asked.lock().unwrap().as_slice(), ["v.vsdx"], "the dialog starts with a .vsdx name, from which it offers the VSDX kinds");
@@ -560,5 +560,5 @@ fn a_name_given_the_odg_type_that_names_a_file_that_is_there_is_asked_about_firs
     let mut other = Session::new();
     other.execute("file.open", &json!({"path": existing.to_str().unwrap()})).unwrap();
     assert_eq!(other.document().unwrap().pages.get(0).unwrap().shapes.len(), 1, "the drawing is an .odg there now");
-    assert_eq!(w.state().window_title(), "typed.odg - DiaCraft");
+    assert_eq!(w.state().window_title(), "typed.odg - RDrawCraft");
 }

@@ -7,13 +7,13 @@
 use egui::{Align, Align2, Frame, Layout, Rect, Sense, Stroke, Ui, UiBuilder, Vec2, ViewportCommand, pos2, vec2};
 use serde_json::json;
 
-use crate::app::{DiacraftApp, TOP_BAR_MARGIN, TOP_BAR_ROW_HEIGHT, handed_to_os, window_button};
+use crate::app::{RdrawcraftApp, TOP_BAR_MARGIN, TOP_BAR_ROW_HEIGHT, handed_to_os, window_button};
 use crate::icons::{self, Base, Icon};
 use crate::theme::{self, Tokens, size};
 use crate::widgets::{self, paint_input, text_width, tip};
 
 /// The application name, as the bar shows it after the drawing's.
-pub const APP_NAME: &str = "DiaCraft";
+pub const APP_NAME: &str = "RDrawCraft";
 
 /// The Quick Access Toolbar's default controls, with the engine command each runs (`None`: nothing yet).
 pub const QAT: [(&str, Base, Option<&str>); 3] =
@@ -23,7 +23,7 @@ const QAT_BUTTON: f32 = 28.0;
 const SEARCH_MAX: f32 = 300.0;
 const SEARCH_MIN: f32 = 110.0;
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     pub(crate) fn title_bar(&mut self, ui: &mut Ui, t: Tokens) {
         let frame = Frame::new().fill(t.top_bar_fill).inner_margin(TOP_BAR_MARGIN);
         let panel = egui::Panel::top("top_bar").show_separator_line(false).frame(frame).show(ui, |ui| {

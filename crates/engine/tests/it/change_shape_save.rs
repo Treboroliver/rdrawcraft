@@ -1,9 +1,9 @@
-//! Change Shape: what a change made is saved and read back in each format: `.diacraft`, `.vsdx` (the model writer for a new drawing, the splice
+//! Change Shape: what a change made is saved and read back in each format: `.rdrawcraft`, `.vsdx` (the model writer for a new drawing, the splice
 //! into the file for one that was opened from it) and `.odg`. A format that cannot hold a master says so in the save's own note, and the shape is what it was drawn as.
 
-use diacraft_doc::{Document, Owner, TextPart};
-use diacraft_engine::Session;
-use diacraft_engine::draw::shape_corners;
+use rdrawcraft_doc::{Document, Owner, TextPart};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::shape_corners;
 use serde_json::json;
 
 use crate::edit::{doc, drop_shape, id_of, num};
@@ -74,7 +74,7 @@ fn a_changed_drawing_is_saved_and_read_back_in_each_format() {
     let glue = connects(doc(&s));
     assert_eq!(glue.len(), 2);
     let end = (num(doc(&s), 3, "BeginX"), num(doc(&s), 3, "BeginY"), num(doc(&s), 3, "EndX"), num(doc(&s), 3, "EndY"));
-    for name in ["out.diacraft", "out.vsdx", "out.odg"] {
+    for name in ["out.rdrawcraft", "out.vsdx", "out.odg"] {
         let path = dir.path(name);
         run(&mut s, "file.save_as", json!({ "path": path }));
         let t = reopened(&path);

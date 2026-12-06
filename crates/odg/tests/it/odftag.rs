@@ -4,9 +4,9 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Kept, Page, Passthrough, RawNode, Shape};
-use diacraft_odg::{Limits, ReadReport, read};
-use diacraft_sheetxml::model::{Budget, MemBlobs, decode, encode};
+use rdrawcraft_doc::{Document, Kept, Page, Passthrough, RawNode, Shape};
+use rdrawcraft_odg::{Limits, ReadReport, read};
+use rdrawcraft_sheetxml::model::{Budget, MemBlobs, decode, encode};
 
 use crate::drawing::Drawing;
 use crate::write_core::{open, real};
@@ -27,7 +27,7 @@ fn drawing() -> Drawing {
     d
 }
 
-fn odf_of(ext: &diacraft_doc::Ext<diacraft_doc::OdfShape>) -> Kept {
+fn odf_of(ext: &rdrawcraft_doc::Ext<rdrawcraft_doc::OdfShape>) -> Kept {
     ext.get().map(|d| d.odf.kept.clone()).unwrap_or_default()
 }
 
@@ -72,7 +72,7 @@ fn odf_markup_goes_to_the_odf_slot_and_the_vsdx_slots_stay_empty() {
     assert!(page.raw.is_empty() && page.passthrough.is_empty(), "the VSDX fields of the page are empty");
     assert!(page.ext.get().is_some_and(|d| d.vsdx.0.is_empty() && d.native == Kept::default()));
     // A document that is not an `.odg`'s: no slot at all, so a model with no ODF data compares as it did.
-    assert!(diacraft_doc::Document::new_blank().pages.iter().all(|p| p.ext.is_empty()));
+    assert!(rdrawcraft_doc::Document::new_blank().pages.iter().all(|p| p.ext.is_empty()));
 }
 
 /// An unedited save of the drawing is the file, byte for byte, and says nothing; a save after an edit of a shape that holds markup keeps that markup as the file had it, and
@@ -117,7 +117,7 @@ fn open_after(bytes: &[u8]) -> crate::write_core::Open {
 fn a_kept_node_or_attribute_that_the_slot_lost_or_changed_is_refused() {
     let o = open(&drawing());
     let refused = |doc: &Document, what: &str| match real(doc, &o.bytes, &o.index) {
-        Err(diacraft_odg::WriteError::Unsupported(words)) => assert!(!words.is_empty(), "{what}"),
+        Err(rdrawcraft_odg::WriteError::Unsupported(words)) => assert!(!words.is_empty(), "{what}"),
         other => panic!("{what}: {:?}", other.map(|w| w.edited)),
     };
     // The shape's kept children gone.
@@ -129,14 +129,14 @@ fn a_kept_node_or_attribute_that_the_slot_lost_or_changed_is_refused() {
     // The shape's kept attribute changed.
     let mut doc = o.doc.clone();
     let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
-    Arc::make_mut(page.shapes.get_mut(at).unwrap()).ext.make_mut().odf.kept.raw = diacraft_doc::RawAttrs::from_pairs([("x:cell", "3")]);
+    Arc::make_mut(page.shapes.get_mut(at).unwrap()).ext.make_mut().odf.kept.raw = rdrawcraft_doc::RawAttrs::from_pairs([("x:cell", "3")]);
     refused(&doc, "the shape's kept attribute changed");
     // The page's kept child gone, and its kept attribute changed.
     let mut doc = o.doc.clone();
     Arc::make_mut(doc.pages.get_mut(0).unwrap()).ext.make_mut().odf.kept.kept = Passthrough::new();
     refused(&doc, "the page's kept child is gone");
     let mut doc = o.doc.clone();
-    Arc::make_mut(doc.pages.get_mut(0).unwrap()).ext.make_mut().odf.kept.raw = diacraft_doc::RawAttrs::new();
+    Arc::make_mut(doc.pages.get_mut(0).unwrap()).ext.make_mut().odf.kept.raw = rdrawcraft_doc::RawAttrs::new();
     refused(&doc, "the page's kept attributes are gone");
     // A value in the slot beside the kept markup is no edit: the writer writes what it writes from the cells and the kept markup.
     let mut doc = o.doc.clone();
@@ -149,15 +149,15 @@ fn a_kept_node_or_attribute_that_the_slot_lost_or_changed_is_refused() {
     assert!(!saved.edited && saved.bytes == o.bytes, "a name or a unit in the slot says nothing the file says");
 }
 
-/// The model the reader made comes back from the codec the same, the slot and all: what the `.odg` reader keeps is data the `.diacraft` codec writes and reads (the part of the
-/// design's `odg_to_diacraft_and_reopen_is_the_same_model` that does not need the package).
+/// The model the reader made comes back from the codec the same, the slot and all: what the `.odg` reader keeps is data the `.rdrawcraft` codec writes and reads (the part of the
+/// design's `odg_to_rdrawcraft_and_reopen_is_the_same_model` that does not need the package).
 #[test]
 fn a_model_read_from_an_odg_comes_back_from_the_codec_the_same() {
     let (doc, _) = read_it();
     let mut blobs = MemBlobs::new();
     let encoded = encode(&doc, &mut blobs).unwrap_or_else(|e| panic!("{e:?}"));
-    let pages: Vec<&diacraft_container::xml::El> = encoded.pages.iter().map(|(_, e)| e).collect();
-    let masters: Vec<&diacraft_container::xml::El> = encoded.masters.iter().map(|(_, e)| e).collect();
+    let pages: Vec<&rdrawcraft_container::xml::El> = encoded.pages.iter().map(|(_, e)| e).collect();
+    let masters: Vec<&rdrawcraft_container::xml::El> = encoded.masters.iter().map(|(_, e)| e).collect();
     let mut budget = Budget::new(u64::MAX / 4, u64::MAX / 4, u64::MAX / 4);
     let mut notes = Vec::new();
     let back = decode(&encoded.document, &pages, &masters, &blobs, &mut budget, &mut notes).unwrap_or_else(|e| panic!("{e:?}"));
@@ -184,7 +184,7 @@ fn the_slots_are_charged_by_the_items_they_hold_and_linearly() {
     let (one, hundred, thousand) = (items(1), items(101), items(1_001));
     let per = (hundred - one) / 100;
     assert_eq!(thousand - hundred, per * 900, "linear: every shape costs the same");
-    let slot = (16 + std::mem::size_of::<diacraft_doc::ExtData<diacraft_doc::OdfShape>>()).div_ceil(64) as u64;
+    let slot = (16 + std::mem::size_of::<rdrawcraft_doc::ExtData<rdrawcraft_doc::OdfShape>>()).div_ceil(64) as u64;
     // The same shapes with no attribute to keep cost the slot and the attribute's pair (two items) and its bytes (a name and a value: one item) the less.
     let plain = |n: usize| {
         let shapes: String = (0..n).map(|k| format!(r#"<draw:rect svg:x="{k}cm" svg:width="1cm" svg:height="1cm"/>"#)).collect();

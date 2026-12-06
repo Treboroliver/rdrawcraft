@@ -1,6 +1,6 @@
-//! Integration tests of `diacraft-text`: the vectors, then hostile input.
+//! Integration tests of `rdrawcraft-text`: the vectors, then hostile input.
 //!
-//! No test depends on a font installed on the machine. Faces are built in code by `diacraft_fonts::synth` (a letter exactly 500
+//! No test depends on a font installed on the machine. Faces are built in code by `rdrawcraft_fonts::synth` (a letter exactly 500
 //! or 1,000 units wide, a face with no bold, a face that lacks a Han character), and the few tests that use the bundled faces
 //! assert nothing a machine's fonts could change. Lengths are paper inches; `pt` turns points into them.
 
@@ -30,9 +30,9 @@ mod wrap;
 
 use std::sync::Arc;
 
-use diacraft_fonts::FontDb;
-use diacraft_fonts::synth::SynthFont;
-use diacraft_text::{BlockFormat, CharFormat, Laid, Line, ParaFormat, Run, lay_out};
+use rdrawcraft_fonts::FontDb;
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_text::{BlockFormat, CharFormat, Laid, Line, ParaFormat, Run, lay_out};
 
 /// Points to the paper inches the cells hold.
 pub fn pt(v: f64) -> f64 {

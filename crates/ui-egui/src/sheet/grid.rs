@@ -15,8 +15,8 @@
 
 use std::collections::{HashMap, HashSet};
 
-use diacraft_engine::doc::Document;
-use diacraft_engine::sheetview::{CellView, Line, LineKind, SectionInfo, Slot};
+use rdrawcraft_engine::doc::Document;
+use rdrawcraft_engine::sheetview::{CellView, Line, LineKind, SectionInfo, Slot};
 use egui::{Align2, CursorIcon, Id, Pos2, Rect, Role, Sense, Stroke, Ui, WidgetInfo, pos2, vec2};
 
 use super::cell::{self, CELL_PAD, Ink, Look, Painted};
@@ -604,7 +604,7 @@ fn paint_row_name(
     fr: &Frame<'_>,
     painter: &egui::Painter,
     at: &At<'_>,
-    shown: (&diacraft_engine::sheetview::RowView, Option<&diacraft_engine::doc::RowKey>, bool, f32),
+    shown: (&rdrawcraft_engine::sheetview::RowView, Option<&rdrawcraft_engine::doc::RowKey>, bool, f32),
     line: &Line,
     acts: &mut Acts<'_>,
 ) {

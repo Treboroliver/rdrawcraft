@@ -23,7 +23,7 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellAddr, CellEdit, Document, FormulaSlot, MAX_SHAPES_PER_PAGE, Owner, RowKey, SectionKey, Shape, ShapeRef, ShapeType, Sheet, SheetRef,
     Value,
 };
@@ -62,7 +62,7 @@ fn is_callout(shape: &Shape) -> bool {
         || Ties::of_shape(shape).is_some_and(|t| !t.targets(TARGET).is_empty())
 }
 
-/// The gallery tile's id a callout DiaCraft made holds, and so whether it holds a tip DiaCraft can move.
+/// The gallery tile's id a callout RDrawCraft made holds, and so whether it holds a tip RDrawCraft can move.
 fn style_of(shape: &Shape) -> Option<String> {
     user_text(shape, "CalloutStyle")
 }
@@ -82,9 +82,9 @@ pub struct Info {
     pub target: Option<u32>,
     /// Whether the shape is a callout.
     pub is_callout: bool,
-    /// The gallery tile's id of a callout DiaCraft made.
+    /// The gallery tile's id of a callout RDrawCraft made.
     pub style: Option<String>,
-    /// Where the end of the leader is on the page, in drawing units, for a callout DiaCraft made.
+    /// Where the end of the leader is on the page, in drawing units, for a callout RDrawCraft made.
     pub tip: Option<P>,
 }
 
@@ -152,7 +152,7 @@ fn check_tie(doc: &Document, page: u32, callout: u32, target: u32) -> Result<(Sh
     Ok((c_at, t_at))
 }
 
-/// The writes that tie `callout` to `target`: the callout's `Relationships` points at the target and the target's names the callout, a callout the target was tied to before loses it, and a callout DiaCraft
+/// The writes that tie `callout` to `target`: the callout's `Relationships` points at the target and the target's names the callout, a callout the target was tied to before loses it, and a callout RDrawCraft
 /// made has formulas for the end of its leader.
 fn tie_writes(doc: &Document, page: u32, callout: u32, target: u32) -> Result<Vec<(SheetRef, CellAddr, CellEdit)>, Problem> {
     let (c_at, t_at) = check_tie(doc, page, callout, target)?;
@@ -227,7 +227,7 @@ pub fn untie(doc: &mut Document, page: u32, callout: u32, at: Option<P>) -> Resu
     }
     let ours = style_of(c_shape).is_some();
     if at.is_some() && !ours {
-        return Err(Problem::bad(format!("callout {callout} is not one DiaCraft made: it has no end of its leader to put at a place")));
+        return Err(Problem::bad(format!("callout {callout} is not one RDrawCraft made: it has no end of its leader to put at a place")));
     }
     let reader = Reader::new(doc);
     let c_sheet = SheetRef::Shape(c_at.clone());
@@ -774,7 +774,7 @@ mod tests {
     use super::*;
 
     fn ties_of(formula: &str) -> Ties {
-        let parsed = diacraft_formula::parse(formula);
+        let parsed = rdrawcraft_formula::parse(formula);
         Ties::from_expr(parsed.ast.as_ref().unwrap())
     }
 
@@ -815,7 +815,7 @@ mod tests {
         let mut shape = Shape::new(id);
         let mut sheet = Sheet::default();
         for (name, value) in [("PinX", x), ("PinY", y), ("Width", 1.0), ("Height", 1.0), ("LocPinX", 0.0), ("LocPinY", 0.0)] {
-            sheet.cells.insert(diacraft_doc::CellName::new(name), Cell::constant(Value::from_text(&value.to_string())).with_unit("IN"));
+            sheet.cells.insert(rdrawcraft_doc::CellName::new(name), Cell::constant(Value::from_text(&value.to_string())).with_unit("IN"));
         }
         shape.sheet = Arc::new(sheet);
         shape
@@ -823,12 +823,12 @@ mod tests {
 
     fn tie_cell(shape: &mut Shape, formula: &str) {
         let sheet = Arc::make_mut(&mut shape.sheet);
-        sheet.cells.insert(diacraft_doc::CellName::new("Relationships"), Cell::with_formula(formula, Some(Value::from_text("0"))));
+        sheet.cells.insert(rdrawcraft_doc::CellName::new("Relationships"), Cell::with_formula(formula, Some(Value::from_text("0"))));
     }
 
     fn doc_of(shapes: Vec<Shape>) -> Document {
         let mut doc = Document::new_blank();
-        super::page_mut(&mut doc, 1).unwrap().shapes = diacraft_doc::ShapeList::from_vec(shapes.into_iter().map(Arc::new).collect());
+        super::page_mut(&mut doc, 1).unwrap().shapes = rdrawcraft_doc::ShapeList::from_vec(shapes.into_iter().map(Arc::new).collect());
         doc
     }
 
@@ -862,14 +862,14 @@ mod tests {
         let ids: Vec<u32> = (1..=n).collect();
         let cost = |tied: bool| {
             let mut doc = pairs(n, tied);
-            diacraft_doc::work::reset();
+            rdrawcraft_doc::work::reset();
             crate::draw::NODES_WALKED.with(|c| c.set(0));
             assert_eq!(
                 crate::draw::move_shapes(&mut doc, 1, &ids, 1.0, 0.0).unwrap(),
                 ids.len(),
                 "the callouts are not counted among the shapes moved"
             );
-            (diacraft_doc::work::finds_visited(), crate::draw::NODES_WALKED.with(std::cell::Cell::get), doc)
+            (rdrawcraft_doc::work::finds_visited(), crate::draw::NODES_WALKED.with(std::cell::Cell::get), doc)
         };
         let (plain_finds, plain_walked, _) = cost(false);
         let (finds, walked, doc) = cost(true);
@@ -894,16 +894,16 @@ mod tests {
         }
         let mut doc = doc_of(shapes);
         let before = doc.clone();
-        diacraft_doc::work::reset();
+        rdrawcraft_doc::work::reset();
         match crate::draw::move_shapes(&mut doc, 1, &[1], 1.0, 0.0) {
             Err(problem) => {
                 assert!(problem.message.contains("callouts"), "{}", problem.message);
                 assert_eq!(doc, before, "a refusal changes nothing");
             }
             Ok(_) => assert!(
-                diacraft_doc::work::finds_visited() <= 2 * u64::from(n),
+                rdrawcraft_doc::work::finds_visited() <= 2 * u64::from(n),
                 "a search of the page for each of {n} callouts: {}",
-                diacraft_doc::work::finds_visited()
+                rdrawcraft_doc::work::finds_visited()
             ),
         }
     }
@@ -929,11 +929,11 @@ mod tests {
         let n = 3_000_u32;
         let mut doc = doc_of((1..=n).map(|id| boxed(id, f64::from(id % 50), f64::from(id / 50))).collect());
         let ids: Vec<u32> = (1..=n).collect();
-        diacraft_doc::work::reset();
+        rdrawcraft_doc::work::reset();
         crate::draw::NODES_WALKED.with(|c| c.set(0));
         let added = add_callouts(&mut doc, 1, &crate::stencil::CALLOUT_STYLES[2], &ids, None, "Text", 0).unwrap();
         assert_eq!(added.len(), n as usize);
-        assert_eq!(diacraft_doc::work::finds_visited(), 0, "no shape is looked for from the top of the page");
+        assert_eq!(rdrawcraft_doc::work::finds_visited(), 0, "no shape is looked for from the top of the page");
         assert!(crate::draw::NODES_WALKED.with(std::cell::Cell::get) <= 2 * n as usize, "one walk of the page for the targets");
         let target = doc.shape(&doc.find_shape(Owner::Page(1), 7).unwrap()).unwrap();
         assert_eq!(Ties::of_shape(target).unwrap().targets(CALLOUTS), [n + 7]);
@@ -1056,12 +1056,12 @@ mod tests {
             shapes.push(shape);
         }
         let mut doc = doc_of(shapes);
-        diacraft_doc::work::reset();
+        rdrawcraft_doc::work::reset();
         crate::draw::NODES_WALKED.with(|c| c.set(0));
         assert_eq!(crate::draw::move_shapes(&mut doc, 1, &[1], 1.0, 0.0).unwrap(), 1);
         let walked = crate::draw::NODES_WALKED.with(std::cell::Cell::get);
         assert!(walked <= 4 * n as usize, "one walk for the first round and one index for the rest, not one for each of {n} levels: {walked}");
-        assert!(diacraft_doc::work::finds_visited() <= 2, "the shape named is looked for, the rest are not: {}", diacraft_doc::work::finds_visited());
+        assert!(rdrawcraft_doc::work::finds_visited() <= 2, "the shape named is looked for, the rest are not: {}", rdrawcraft_doc::work::finds_visited());
         assert!((1..=n).all(|id| (pin_x(&doc, id) - (f64::from(id % 50) + 1.0)).abs() < 1e-9), "every level went the distance once");
         // A formula with anything else in it is not read as a container's list: its members stay.
         let mut odd = doc_of(vec![boxed(1, 0.0, 0.0), boxed(2, 1.0, 0.0)]);

@@ -2,11 +2,11 @@
 //!
 //! Every list here is checked against what the tool finds: an entry that matches nothing is an error, so a list cannot go stale unseen.
 
-/// The programs DiaCraft ships as downloads (`cargo build --release -p diacraft -p diacraft-cli`).
-pub const PROGRAMS: &[&str] = &["diacraft", "diacraft-cli"];
+/// The programs RDrawCraft ships as downloads (`cargo build --release -p rdrawcraft -p rdrawcraft-cli`).
+pub const PROGRAMS: &[&str] = &["rdrawcraft", "rdrawcraft-cli"];
 
-/// The program of the web build (`trunk build --release` in `apps/diacraft-web`): the app the website runs in the browser, as WebAssembly.
-pub const WEB_PROGRAMS: &[&str] = &["diacraft-web"];
+/// The program of the web build (`trunk build --release` in `apps/rdrawcraft-web`): the app the website runs in the browser, as WebAssembly.
+pub const WEB_PROGRAMS: &[&str] = &["rdrawcraft-web"];
 
 /// The target of the web build.
 pub const WEB_TRIPLE: &str = "wasm32-unknown-unknown";

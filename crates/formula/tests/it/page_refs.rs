@@ -1,7 +1,7 @@
 //! Where the index of a `Pages[...]` qualifier sits in a formula's text (`page_index_spans`), for a program that rewrites the name a formula gives a page and must leave
 //! every other byte as it was. A reference to a page is `Pages[<page>]!`; the bracket holds a name, a whole number or a quoted name.
 
-use diacraft_formula::{Index, MAX_SOURCE_BYTES, page_index_spans, parse};
+use rdrawcraft_formula::{Index, MAX_SOURCE_BYTES, page_index_spans, parse};
 
 fn name(text: &str) -> Index {
     Index::Name(text.into())

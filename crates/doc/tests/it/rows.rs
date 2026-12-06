@@ -1,15 +1,15 @@
 //! Rows of a large section: 320,000 of them are allowed (the sample files have a real section of 31,273), and a row is found by
-//! key in a table, never by a scan of them all. Each shape here counts the tables of rows it builds (`diacraft_doc::work`), where a scan
+//! key in a table, never by a scan of them all. Each shape here counts the tables of rows it builds (`rdrawcraft_doc::work`), where a scan
 //! for each of 320,000 keys would be some 50 billion comparisons; the bound on time is a hang guard and no measure of cost.
 
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellAddr, CellName, DocError, MAX_ROWS_PER_SECTION, Owner, Resolver, Row, RowKey, Section, SectionKey, Shape, ShapeList, ShapeRef, Sheet,
     SheetRef, Value,
 };
-use diacraft_testkit::build::{DocBuilder, PageBuilder};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder};
 
 /// A hang guard and no measure of cost: the slowest of these takes about two seconds at load 50.
 const BOUND: Duration = Duration::from_secs(60);
@@ -53,7 +53,7 @@ fn the_cap_is_320_000_and_a_section_of_that_many_rows_is_allowed_and_one_more_is
 fn every_row_of_a_section_of_320_000_is_found_by_key_in_far_less_than_a_scan_of_them_costs() {
     let section = geometry(MAX_ROWS_PER_SECTION);
     let started = Instant::now();
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     for ix in 0..u32::try_from(MAX_ROWS_PER_SECTION).unwrap() {
         let found = section.row(&RowKey::Ix(ix)).unwrap_or_else(|| panic!("row {ix} not found"));
         assert_eq!(found.ix, Some(ix), "the row found is the one asked for");
@@ -64,7 +64,7 @@ fn every_row_of_a_section_of_320_000_is_found_by_key_in_far_less_than_a_scan_of_
     eprintln!("[timing] 320,000 lookups of 320,000 rows: {took:?}");
     assert!(took < BOUND, "{took:?}");
     // Counted: one table of the rows for all the lookups (a scan for each would be 50 billion comparisons).
-    assert_eq!(diacraft_doc::work::row_tables_built(), 1, "the table of the rows is built once");
+    assert_eq!(rdrawcraft_doc::work::row_tables_built(), 1, "the table of the rows is built once");
 }
 
 #[test]
@@ -112,7 +112,7 @@ fn twenty_thousand_writes_that_each_make_a_row_in_a_section_of_300_000_are_not_t
     sheet.sections.push(Arc::new(geometry(300_000)));
     let key = SectionKey::new("Geometry", Some(0));
     let started = Instant::now();
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     for i in 0..20_000u32 {
         let ix = 300_000 + i;
         let addr = CellAddr { section: Some(key.clone()), row: Some(RowKey::Ix(ix)), cell: CellName::new("X") };
@@ -127,7 +127,7 @@ fn twenty_thousand_writes_that_each_make_a_row_in_a_section_of_300_000_are_not_t
     eprintln!("[timing] 40,000 writes into a section of 300,000 rows: {took:?}");
     assert!(took < BOUND, "{took:?}");
     // Counted: the table is kept as the writes go, so 40,000 writes build it once at the most (a rebuild for each is 40,000 of 300,000 keys).
-    let tables = diacraft_doc::work::row_tables_built();
+    let tables = rdrawcraft_doc::work::row_tables_built();
     assert!(tables <= 1, "{tables} tables of the rows built by 40,000 writes");
     assert_eq!(sheet.sections[0].rows.len(), 320_000);
     assert_eq!(x_of(&sheet, 319_999).as_deref(), Some("w"));
@@ -151,7 +151,7 @@ fn effective_rows_and_a_resolve_over_a_section_of_320_000_stay_near_linear() {
     let key = SectionKey::new("Geometry", Some(0));
 
     let started = Instant::now();
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let resolver = Resolver::new(&doc);
     let rows = resolver.effective_rows(&at, &key).unwrap();
     let took = started.elapsed();
@@ -173,7 +173,7 @@ fn effective_rows_and_a_resolve_over_a_section_of_320_000_stay_near_linear() {
     eprintln!("[timing] 2,000 one-off resolves in a section of 320,000 rows: {took:?}");
     assert!(took < BOUND, "{took:?}");
     // Counted: the section holds its own table, so the 2,000 resolvers (and the rows read before them) built it once.
-    assert_eq!(diacraft_doc::work::row_tables_built(), 1, "a table of the rows for each resolver");
+    assert_eq!(rdrawcraft_doc::work::row_tables_built(), 1, "a table of the rows for each resolver");
 }
 
 /// A row a write makes goes among the `Geometry` rows by its `IX` (they rise through the section, and a program that draws the rows in the file's order draws the path in it),
@@ -193,7 +193,7 @@ fn twenty_thousand_writes_that_each_make_a_row_ahead_of_the_last_of_50_000_do_no
     };
     // The table is built by the first lookup of a section of more than 32 rows, and by no write after it.
     assert_eq!(x_of(&sheet, 10).as_deref(), Some("1"));
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     for i in 0..20_000u32 {
         write(&mut sheet, 600_000 + i);
     }
@@ -201,7 +201,7 @@ fn twenty_thousand_writes_that_each_make_a_row_ahead_of_the_last_of_50_000_do_no
     for j in 0..50u32 {
         write(&mut sheet, 700_000 - j);
     }
-    let tables = diacraft_doc::work::row_tables_built();
+    let tables = rdrawcraft_doc::work::row_tables_built();
     assert!(tables <= 1, "{tables} tables of the rows built by 20,050 writes that put a row among the last");
     let rows = &sheet.sections[0].rows;
     assert_eq!(rows.len(), 50_000 + 20_050);
@@ -226,7 +226,7 @@ fn a_row_made_ahead_of_two_rows_with_one_key_leaves_the_first_of_them_the_one_fo
     section.rows = rows.into_iter().collect();
     let mut sheet = Sheet::default();
     sheet.sections.push(Arc::new(section));
-    assert!(sheet.sections[0].rows.len() > diacraft_doc::ROW_SCAN_LIMIT, "the section holds a table");
+    assert!(sheet.sections[0].rows.len() > rdrawcraft_doc::ROW_SCAN_LIMIT, "the section holds a table");
     assert_eq!(x_of(&sheet, 38).as_deref(), Some("first"), "the table is built here");
     let addr = CellAddr { section: Some(SectionKey::new("Geometry", Some(0))), row: Some(RowKey::Ix(37)), cell: CellName::new("X") };
     sheet.set_cell(&addr, Cell::constant(Value::from_text("new"))).unwrap();

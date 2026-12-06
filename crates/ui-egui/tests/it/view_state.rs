@@ -10,7 +10,7 @@ use serde_json::{Value, json};
 use crate::support::{Rest, Window, call, controlled, send};
 
 /// A controlled window on a new drawing, at rest.
-fn drawing() -> (Window, std::sync::mpsc::Sender<diacraft_ui_egui::ControlRequest>) {
+fn drawing() -> (Window, std::sync::mpsc::Sender<rdrawcraft_ui_egui::ControlRequest>) {
     let (mut w, tx) = controlled();
     call(&mut w, &tx, "engine.execute", json!({"command": "file.new", "params": {}})).unwrap();
     w.rest();
@@ -25,7 +25,7 @@ fn rect(state: &Value) -> [f64; 4] {
 /// The two requests, sent before the window draws a frame, and their answers.
 fn batch(
     w: &mut Window,
-    tx: &std::sync::mpsc::Sender<diacraft_ui_egui::ControlRequest>,
+    tx: &std::sync::mpsc::Sender<rdrawcraft_ui_egui::ControlRequest>,
     first: (&str, Value),
     second: (&str, Value),
 ) -> (Value, Value) {

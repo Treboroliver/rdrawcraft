@@ -2,7 +2,7 @@
 //! Rotate Shapes under Position on Home, Arrange; **Ctrl+Alt+R**; all of them sending `connector.reverse_ends` for the connectors and lines among the shapes selected, greyed when there are none.
 //! What a test checks is the document the command changed, one undo step, and what the window says of the rows and the key.
 
-use diacraft_doc::{Document, Owner, Resolver, SheetRef};
+use rdrawcraft_doc::{Document, Owner, Resolver, SheetRef};
 use egui::os::OperatingSystem;
 use egui::{Key, Modifiers};
 use egui_kittest::kittest::Queryable;
@@ -26,7 +26,7 @@ fn undo_steps(w: &Window) -> usize {
 
 fn number(d: &Document, page: u32, id: u32, name: &str) -> f64 {
     let sheet = SheetRef::Shape(d.find_shape(Owner::Page(page), id).unwrap());
-    Resolver::new(d).resolve(&sheet, &diacraft_doc::CellAddr::direct(name)).and_then(|f| f.value.cell?.value.as_ref()?.number()).unwrap_or(0.0)
+    Resolver::new(d).resolve(&sheet, &rdrawcraft_doc::CellAddr::direct(name)).and_then(|f| f.value.cell?.value.as_ref()?.number()).unwrap_or(0.0)
 }
 
 fn ends(w: &Window, id: u32) -> (P, P) {
@@ -239,7 +239,7 @@ fn ctrl_alt_r_stands_aside_while_a_text_box_is_open() {
 fn the_window_command_is_reachable_by_name_and_is_greyed_with_nothing_to_reverse() {
     let (mut w, _, _, c, lone) = window_with_a_connector();
     // `ui.commands` lists it, with the key.
-    let spec = diacraft_ui_egui::commands::find_ui_command("arrange.reverseEnds").expect("a window command");
+    let spec = rdrawcraft_ui_egui::commands::find_ui_command("arrange.reverseEnds").expect("a window command");
     assert_eq!(spec.params, "none");
     // Nothing selected, and a rectangle: refused in words and nothing changes.
     for selected in [vec![], vec![lone]] {
@@ -265,8 +265,8 @@ fn the_key_is_written_as_each_system_writes_it() {
     frame.textures_delta.clear();
     for (os, want) in [(OperatingSystem::Nix, "Ctrl+Alt+R"), (OperatingSystem::Windows, "Ctrl+Alt+R"), (OperatingSystem::Mac, "Option+Cmd+R")] {
         ctx.set_os(os);
-        assert_eq!(diacraft_ui_egui::shortcuts::hint_for(&ctx, "arrange.reverseEnds").as_deref(), Some(want), "{os:?}");
+        assert_eq!(rdrawcraft_ui_egui::shortcuts::hint_for(&ctx, "arrange.reverseEnds").as_deref(), Some(want), "{os:?}");
     }
     // The commands whose keys the reference publishes show none.
-    assert_eq!(diacraft_ui_egui::shortcuts::hint_for(&ctx, "arrange.rotate"), None);
+    assert_eq!(rdrawcraft_ui_egui::shortcuts::hint_for(&ctx, "arrange.rotate"), None);
 }

@@ -1,8 +1,8 @@
 //! The package layer: what a package says it is, its manifest, encryption, signatures, macros,
 //! and what is kept.
 
-use diacraft_odg::package::{MANIFEST_PATH, Package};
-use diacraft_odg::{Limits, Manifest, MimetypeFault, Variant, Warning, Work, copy_unchanged, part_label, sniff};
+use rdrawcraft_odg::package::{MANIFEST_PATH, Package};
+use rdrawcraft_odg::{Limits, Manifest, MimetypeFault, Variant, Warning, Work, copy_unchanged, part_label, sniff};
 
 use crate::build::{DRAWING, PRESENTATION, TEMPLATE, content, drawing, files, manifest, package, page, shapes, with_manifest, write};
 use crate::zipbuild::{Item, build};
@@ -458,7 +458,7 @@ fn a_copy_keeps_mimetype_first_when_the_directory_lists_it_last() {
 
 #[test]
 fn errors_and_warnings_say_what_they_are_and_repeat_the_file_only_escaped_and_short() {
-    use diacraft_odg::{ErrorKind, LimitKind, OdgError};
+    use rdrawcraft_odg::{ErrorKind, LimitKind, OdgError};
     // A media type from the file, with a terminal escape and far too long: escaped, and cut to 64 characters.
     let hostile = format!("application/x\u{1b}[31m{}", "y".repeat(200));
     let shown = OdgError::NotADrawing { media_type: hostile }.to_string();
@@ -485,8 +485,8 @@ fn errors_and_warnings_say_what_they_are_and_repeat_the_file_only_escaped_and_sh
     assert!(irregular.ends_with("(not_first, compressed)"), "{irregular}");
     // The error underneath: the container's, or the XML one, and none for the rest.
     use std::error::Error;
-    assert!(OdgError::Container(diacraft_container::ContainerError::NotZip).source().is_some());
-    let xml = diacraft_container::XmlError::TooDeep { limit: 1 };
+    assert!(OdgError::Container(rdrawcraft_container::ContainerError::NotZip).source().is_some());
+    let xml = rdrawcraft_container::XmlError::TooDeep { limit: 1 };
     assert!(OdgError::Xml { part: "content.xml".to_owned(), error: xml }.source().is_some());
     assert!(OdgError::MissingManifest.source().is_none());
     // A package's own words in a log: its entry names and what it says, never its bytes.
@@ -505,9 +505,9 @@ fn the_manifest_is_held_to_its_own_item_cap() {
     let manifest_cap = Limits { max_manifest_nodes: 10, ..Limits::default() };
     assert_eq!(Package::read(&drawing(""), &manifest_cap).unwrap_err().class(), "xml_too_complex");
     let xml_cap = Limits {
-        container: diacraft_container::Limits {
-            xml: diacraft_container::XmlLimits { max_nodes: 10, ..diacraft_container::XmlLimits::default() },
-            ..diacraft_container::Limits::default()
+        container: rdrawcraft_container::Limits {
+            xml: rdrawcraft_container::XmlLimits { max_nodes: 10, ..rdrawcraft_container::XmlLimits::default() },
+            ..rdrawcraft_container::Limits::default()
         },
         ..Limits::default()
     };
@@ -619,7 +619,7 @@ fn both_trees_are_parsed_once_and_kept_whatever_was_found_first() {
     let bytes = package(DRAWING, entries);
     let events = |part: &[u8]| {
         let mut work = Work::default();
-        diacraft_container::xml::parse_counted(part, &diacraft_container::XmlLimits::default(), &mut work).unwrap();
+        rdrawcraft_container::xml::parse_counted(part, &rdrawcraft_container::XmlLimits::default(), &mut work).unwrap();
         work.xml_events
     };
     let mut work = Work::default();
@@ -628,7 +628,7 @@ fn both_trees_are_parsed_once_and_kept_whatever_was_found_first() {
     let want = events(package.part(MANIFEST_PATH).unwrap()) + events(text.as_bytes()) + events(crate::build::styles().as_bytes());
     assert_eq!(work.xml_events, want, "the manifest and each of the two parts parsed once");
     let tree = package.tree("content.xml").unwrap();
-    assert_eq!(tree, &diacraft_container::xml::parse(text.as_bytes()).unwrap());
+    assert_eq!(tree, &rdrawcraft_container::xml::parse(text.as_bytes()).unwrap());
     assert!(package.tree("styles.xml").is_some_and(|t| t.name == "office:document-styles"));
     assert!(package.tree("meta.xml").is_none() && package.tree_error("content.xml").is_none());
     // A part that does not parse: no tree, its error, and the warning.
@@ -721,7 +721,7 @@ fn a_manifest_with_an_external_doctype_alone_is_read() {
         entries.push((MANIFEST_PATH.to_owned(), text.into_bytes()));
         write(Some(DRAWING), &entries)
     };
-    let d = diacraft_odg::diff_packages(&bytes, &other, &Limits::default()).unwrap();
+    let d = rdrawcraft_odg::diff_packages(&bytes, &other, &Limits::default()).unwrap();
     assert!(d.unparsed.is_empty(), "{d:?}");
     assert_eq!(d.parts.len(), 1);
     assert_eq!(d.parts[0].part, MANIFEST_PATH);

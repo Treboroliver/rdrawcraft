@@ -1,4 +1,4 @@
-//! A `.diacraft` made from a drawing opened from an `.odg` carries the package data of the file the drawing stands on **as it is now**, after a save too: the
+//! A `.rdrawcraft` made from a drawing opened from an `.odg` carries the package data of the file the drawing stands on **as it is now**, after a save too: the
 //! generator, the thumbnail and the rows of the package that the save wrote.
 //!
 //! These tests call [`save_native`](super::save_native) itself, the function the save routes to for a drawing opened from an `.odg` lifted the refusal, on a session
@@ -8,8 +8,8 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_container::zip::{ArchiveWriter, Method};
-use diacraft_odg::{Limits, PackageData};
+use rdrawcraft_container::zip::{ArchiveWriter, Method};
+use rdrawcraft_odg::{Limits, PackageData};
 use serde_json::json;
 
 use super::{NativeKind, save_native};
@@ -51,28 +51,28 @@ fn drawing() -> Vec<u8> {
 
 fn folder() -> PathBuf {
     static NEXT: AtomicUsize = AtomicUsize::new(0);
-    let dir = std::env::temp_dir().join(format!("diacraft-engine-package-data-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+    let dir = std::env::temp_dir().join(format!("rdrawcraft-engine-package-data-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
     std::fs::create_dir_all(&dir).unwrap();
     dir
 }
 
 /// The package data a `.odg`'s bytes read as.
 fn data_of_odg(bytes: &[u8]) -> PackageData {
-    diacraft_odg::read_package_data(bytes, &Limits::default()).unwrap()
+    rdrawcraft_odg::read_package_data(bytes, &Limits::default()).unwrap()
 }
 
-/// The package data of a `.diacraft` file: the model it opens as.
-fn data_of_diacraft(path: &std::path::Path) -> PackageData {
+/// The package data of a `.rdrawcraft` file: the model it opens as.
+fn data_of_rdrawcraft(path: &std::path::Path) -> PackageData {
     let mut s = Session::new();
     s.execute("file.open", &json!({ "path": path.to_str().unwrap() })).unwrap();
     PackageData::of(s.document().unwrap())
 }
 
-/// **The plan's check, as far as it can be run before the lift:** a drawing is opened from an `.odg`, edited and saved (the save writes DiaCraft's generator and renews the
-/// thumbnail), and then saved as `.diacraft`: the package rows of the `.diacraft` are those of the file on disk, and not those the drawing was read with. And a second Save As
+/// **The plan's check, as far as it can be run before the lift:** a drawing is opened from an `.odg`, edited and saved (the save writes RDrawCraft's generator and renews the
+/// thumbnail), and then saved as `.rdrawcraft`: the package rows of the `.rdrawcraft` are those of the file on disk, and not those the drawing was read with. And a second Save As
 /// after a further edit and an undo of it is the same.
 #[test]
-fn a_diacraft_made_after_an_odg_save_carries_the_package_data_of_the_file_written() {
+fn a_rdrawcraft_made_after_an_odg_save_carries_the_package_data_of_the_file_written() {
     let dir = folder();
     let odg = dir.join("a.odg");
     std::fs::write(&odg, drawing()).unwrap();
@@ -85,10 +85,10 @@ fn a_diacraft_made_after_an_odg_save_carries_the_package_data_of_the_file_writte
     assert_ne!(on_disk, as_read, "the save wrote a generator and a thumbnail of its own");
     // The model the session holds is the drawing as it was read: it does not hold the file's package data now.
     assert_eq!(PackageData::of(s.document().unwrap()), as_read);
-    // Save As `.diacraft`, through the function the lift routes to.
-    let first = dir.join("one.diacraft");
+    // Save As `.rdrawcraft`, through the function the lift routes to.
+    let first = dir.join("one.rdrawcraft");
     save_native(&mut s, "file.save_as", &first, first.clone(), NativeKind::Drawing).unwrap();
-    assert_eq!(data_of_diacraft(&first), on_disk, "the `.diacraft` carries the package rows of the file on disk");
+    assert_eq!(data_of_rdrawcraft(&first), on_disk, "the `.rdrawcraft` carries the package rows of the file on disk");
 }
 
 /// The same after an edit that was undone: the version of the drawing is an earlier one, whose package data is the one it was read with, and the file is what it is.
@@ -104,9 +104,9 @@ fn an_undo_does_not_bring_the_old_package_data_back() {
     let on_disk = data_of_odg(&std::fs::read(&odg).unwrap());
     // Undo back to the drawing as it was read: its model holds the package data it was read with.
     s.execute("edit.undo", &json!({})).unwrap();
-    let second = dir.join("two.diacraft");
+    let second = dir.join("two.rdrawcraft");
     save_native(&mut s, "file.save_as", &second, second.clone(), NativeKind::Drawing).unwrap();
-    assert_eq!(data_of_diacraft(&second), on_disk, "the package rows are the file's, whatever version of the drawing is written");
+    assert_eq!(data_of_rdrawcraft(&second), on_disk, "the package rows are the file's, whatever version of the drawing is written");
 }
 
 /// A drawing nobody saved is written with the package data it was read with: nothing is read again to make it, and it is the same file the model gives.
@@ -118,9 +118,9 @@ fn a_drawing_not_saved_since_it_was_opened_carries_the_package_data_it_was_read_
     let mut s = Session::new();
     s.execute("file.open", &json!({ "path": odg.to_str().unwrap() })).unwrap();
     let as_read = PackageData::of(s.document().unwrap());
-    let out = dir.join("one.diacraft");
+    let out = dir.join("one.rdrawcraft");
     save_native(&mut s, "file.save_as", &out, out.clone(), NativeKind::Drawing).unwrap();
-    assert_eq!(data_of_diacraft(&out), as_read);
+    assert_eq!(data_of_rdrawcraft(&out), as_read);
 }
 
 /// A save that cannot read the file it stands on again says so in words and writes nothing: a file that does not read, and a room that is not there. A drawing that stands on no
@@ -130,7 +130,7 @@ fn a_file_that_cannot_be_read_again_refuses_the_save_in_words_and_a_drawing_of_n
     use crate::file::OpenFile;
     use crate::odgfile::{OdgState, file_package_data, no_room_words};
     let odg =
-        |bytes: &[u8]| OpenFile::new(std::path::Path::new("a.odg"), bytes.to_vec()).with_odg(OdgState::new(diacraft_odg::ShapeIndex::default()));
+        |bytes: &[u8]| OpenFile::new(std::path::Path::new("a.odg"), bytes.to_vec()).with_odg(OdgState::new(rdrawcraft_odg::ShapeIndex::default()));
     let words = file_package_data(&odg(b"not a package")).unwrap_err();
     assert!(words.starts_with("the drawing could not be saved: the file it was opened from cannot be read again: "), "{words}");
     assert!(words.len() < 400);
@@ -146,23 +146,23 @@ fn a_file_that_cannot_be_read_again_refuses_the_save_in_words_and_a_drawing_of_n
 /// What a model holds of the document's named data: the definitions, the layer set, the style elements that are no style sheet, the font table and what the containers hold that
 /// no field reads.
 type Named = (
-    Vec<diacraft_doc::Definition>,
-    Vec<std::sync::Arc<diacraft_doc::RawElement>>,
-    Vec<diacraft_doc::KeptStyle>,
-    Vec<diacraft_doc::FaceName>,
-    diacraft_doc::Kept,
+    Vec<rdrawcraft_doc::Definition>,
+    Vec<std::sync::Arc<rdrawcraft_doc::RawElement>>,
+    Vec<rdrawcraft_doc::KeptStyle>,
+    Vec<rdrawcraft_doc::FaceName>,
+    rdrawcraft_doc::Kept,
 );
 
-fn named(doc: &diacraft_doc::Document) -> Named {
+fn named(doc: &rdrawcraft_doc::Document) -> Named {
     let odf = doc.ext.get().map(|d| d.odf.clone()).unwrap_or_default();
     (odf.definitions, odf.layers, odf.styles, (*doc.fonts).clone(), odf.kept)
 }
 
 fn named_of_odg(bytes: &[u8]) -> Named {
-    named(&diacraft_odg::read(bytes, &Limits::default()).unwrap().0)
+    named(&rdrawcraft_odg::read(bytes, &Limits::default()).unwrap().0)
 }
 
-fn named_of_diacraft(path: &std::path::Path) -> Named {
+fn named_of_rdrawcraft(path: &std::path::Path) -> Named {
     let mut s = Session::new();
     s.execute("file.open", &json!({ "path": path.to_str().unwrap() })).unwrap();
     named(s.document().unwrap())
@@ -188,17 +188,17 @@ fn odg_with_a_save_that_wrote_definitions() -> (Session, PathBuf, Named, Named) 
     (s, dir, as_read, on_disk)
 }
 
-/// **The named data follows the file where a `.diacraft` is written.** A save writes a marker definition and styles of its own into the file; the drawing the session holds is the
-/// one it was read as, and the `.diacraft` made after the save carries what the file on disk holds (and not the definitions and styles as the file had them when it was read).
+/// **The named data follows the file where a `.rdrawcraft` is written.** A save writes a marker definition and styles of its own into the file; the drawing the session holds is the
+/// one it was read as, and the `.rdrawcraft` made after the save carries what the file on disk holds (and not the definitions and styles as the file had them when it was read).
 #[test]
-fn a_diacraft_made_after_an_odg_save_carries_the_definitions_and_styles_of_the_file_written() {
+fn a_rdrawcraft_made_after_an_odg_save_carries_the_definitions_and_styles_of_the_file_written() {
     let (mut s, dir, as_read, on_disk) = odg_with_a_save_that_wrote_definitions();
     assert_ne!(on_disk.0, as_read.0, "the save wrote a marker definition the file had not");
     assert_ne!(on_disk.2, as_read.2, "and the page layout of the size it gave the page");
     assert_eq!(named(s.document().unwrap()), as_read, "the model the session holds is the drawing as it was read");
-    let first = dir.join("one.diacraft");
+    let first = dir.join("one.rdrawcraft");
     save_native(&mut s, "file.save_as", &first, first.clone(), NativeKind::Drawing).unwrap();
-    assert_eq!(named_of_diacraft(&first), on_disk, "definitions, layers, styles, fonts and kept containers are the file's");
+    assert_eq!(named_of_rdrawcraft(&first), on_disk, "definitions, layers, styles, fonts and kept containers are the file's");
 }
 
 /// The same after an undo: the version of the drawing is the one it was read as, and the file is what it is.
@@ -208,7 +208,7 @@ fn an_undo_does_not_bring_the_old_definitions_and_styles_back() {
     for _ in 0..4 {
         s.execute("edit.undo", &json!({})).unwrap();
     }
-    let second = dir.join("two.diacraft");
+    let second = dir.join("two.rdrawcraft");
     save_native(&mut s, "file.save_as", &second, second.clone(), NativeKind::Drawing).unwrap();
-    assert_eq!(named_of_diacraft(&second), on_disk, "the named data is the file's, whatever version of the drawing is written");
+    assert_eq!(named_of_rdrawcraft(&second), on_disk, "the named data is the file's, whatever version of the drawing is written");
 }

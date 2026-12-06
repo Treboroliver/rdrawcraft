@@ -2,7 +2,7 @@
 //! stretches them in one axis, the rotation handle turns them about the middle of their joint box, and a group is resized and turned as one shape with its members following.
 //! The pointer is given to egui as a person's would be; what is checked is the document the drag's one command changed, the preview while it goes and the pointer.
 
-use diacraft_engine::draw::shape_corners;
+use rdrawcraft_engine::draw::shape_corners;
 use egui::{CursorIcon, Pos2, Vec2, vec2};
 use serde_json::json;
 
@@ -144,7 +144,7 @@ fn the_pointer_over_the_handles_of_the_combined_box_is_the_spec_s_arrows() {
     let all: Vec<Pos2> = handles(&w).into_iter().map(|(c, _)| c).collect();
     let middle = (all.iter().map(|c| c.x).fold(f32::INFINITY, f32::min) + all.iter().map(|c| c.x).fold(f32::NEG_INFINITY, f32::max)) / 2.0;
     let top = all.into_iter().filter(|c| (c.x - middle).abs() < 1.0).min_by(|a, b| a.y.total_cmp(&b.y)).unwrap();
-    let glyph = top - vec2(0.0, diacraft_ui_egui::theme::select::ROTATE_CENTRE);
+    let glyph = top - vec2(0.0, rdrawcraft_ui_egui::theme::select::ROTATE_CENTRE);
     move_to(&mut w, glyph);
     assert_eq!(cursor(&w), CursorIcon::Grab, "over the rotation handle");
     drag_screen(&mut w, corner, vec2(60.0, -20.0), |w| assert_eq!(cursor(w), CursorIcon::ResizeNeSw, "while the corner is dragged"));
@@ -164,7 +164,7 @@ fn dragging_the_rotation_handle_of_a_net_selection_turns_both_shapes_about_the_m
         .filter(|c| (c.x - at(&w, centre.0, centre.1).x).abs() < 1.0)
         .min_by(|a, b| a.y.total_cmp(&b.y))
         .unwrap();
-    let glyph = north - vec2(0.0, diacraft_ui_egui::theme::select::ROTATE_CENTRE);
+    let glyph = north - vec2(0.0, rdrawcraft_ui_egui::theme::select::ROTATE_CENTRE);
     let pin = at(&w, centre.0, centre.1);
     // From above the middle round to its right, far enough out for steps of 5 degrees: a quarter turn clockwise on the screen.
     let to = pin + vec2(240.0, 0.0);
@@ -195,9 +195,9 @@ fn centres(w: &Window, id: u32) -> P {
 fn angle_of(w: &Window, id: u32) -> f64 {
     let d = w.state().session().document().unwrap();
     let page = d.pages.get(0).unwrap().id;
-    let sheet = diacraft_engine::doc::SheetRef::Shape(d.find_shape(diacraft_engine::doc::Owner::Page(page), id).unwrap());
-    let resolver = diacraft_engine::doc::Resolver::new(d);
-    let found = resolver.resolve(&sheet, &diacraft_engine::doc::CellAddr::direct("Angle")).unwrap();
+    let sheet = rdrawcraft_engine::doc::SheetRef::Shape(d.find_shape(rdrawcraft_engine::doc::Owner::Page(page), id).unwrap());
+    let resolver = rdrawcraft_engine::doc::Resolver::new(d);
+    let found = resolver.resolve(&sheet, &rdrawcraft_engine::doc::CellAddr::direct("Angle")).unwrap();
     found.value.cell.and_then(|c| c.value.as_ref()).and_then(|v| v.number()).unwrap_or(0.0).to_degrees()
 }
 

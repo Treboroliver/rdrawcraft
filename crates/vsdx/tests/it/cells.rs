@@ -1,11 +1,11 @@
 //! Cells, sections, rows and shapes them: each test names its vector or requirement.
 
-use diacraft_doc::{CellAddr, FormulaSlot, Lookup, RawNode, RowKey, SectionKey, ShapeType, TextPart};
-use diacraft_testkit::package::{cell, cell_f, cell_u, shape};
+use rdrawcraft_doc::{CellAddr, FormulaSlot, Lookup, RawNode, RowKey, SectionKey, ShapeType, TextPart};
+use rdrawcraft_testkit::package::{cell, cell_f, cell_u, shape};
 
 use crate::{direct, doc_of, first_shape};
 
-fn shape_of(inner: &str) -> std::sync::Arc<diacraft_doc::Shape> {
+fn shape_of(inner: &str) -> std::sync::Arc<rdrawcraft_doc::Shape> {
     first_shape(&doc_of(&shape(5, inner)).0)
 }
 

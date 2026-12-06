@@ -1,7 +1,7 @@
 //! The fixed colour palette of a colour index.
-//! This part is new in DiaCraft: it is not from the sibling crate.
+//! This part is new in RDrawCraft: it is not from the sibling crate.
 
-use diacraft_color::{FIXED_PALETTE, Rgba, fixed_color};
+use rdrawcraft_color::{FIXED_PALETTE, Rgba, fixed_color};
 
 /// An integer from 0 to 23 is a fixed palette, as the spec lists it.
 const R12: [&str; 24] = [

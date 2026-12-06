@@ -6,9 +6,9 @@
 //! is saved a little off, and a commit that rewrote it on every edit would rewrite what was built not to), and an edit that is
 //! linked works the cell out again.
 
-use diacraft_calc::{Budget, EvalOptions, Fonts, changes_between, commit_changed};
-use diacraft_doc::{CellAddr, CellEdit, Document, Lookup, Owner, RowKey, SheetRef, Value as DocValue, WriteOrigin};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_calc::{Budget, EvalOptions, Fonts, changes_between, commit_changed};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, Lookup, Owner, RowKey, SheetRef, Value as DocValue, WriteOrigin};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
 
 use crate::path_functions::{earc, ln, mv, section};
 use crate::text_measure::{TERM, em, parts, pt, shape};
@@ -34,7 +34,7 @@ fn saved(doc: &Document, id: u32, name: &str) -> String {
     }
 }
 
-fn commit(doc: &mut Document, before: &Document, options: EvalOptions) -> diacraft_calc::CommitReport {
+fn commit(doc: &mut Document, before: &Document, options: EvalOptions) -> rdrawcraft_calc::CommitReport {
     let changes = changes_between(before, doc, 1);
     commit_changed(doc, &Budget::default(), options, 1, &changes)
 }
@@ -56,7 +56,7 @@ fn off(true_value: f64) -> String {
 /// A page of the curve shape (1), a second shape that reads its path by name (2), and a shape with a second section (3). Every saved length is a
 /// little off, so a commit that works a cell out writes it, and one that leaves it alone does not.
 fn curves() -> Document {
-    let diacraft_calc::Value::Number(q) =
+    let rdrawcraft_calc::Value::Number(q) =
         crate::eval_on(|s| section(s, 0, vec![mv(0.0, 0.0), earc(4.0, 0.0, 2.0, 1.0, 0.0, 2.0)]), "PATHLENGTH(Geometry1.Path)")
     else {
         panic!("not a number")
@@ -110,8 +110,8 @@ fn an_edit_of_what_a_path_reads_works_it_out_again() {
     let before = curves();
     // What the evaluator gives the cell `Len` of shape 1 on the document as edited: the true length, to compare the saved one with.
     let truth = |doc: &Document| -> f64 {
-        let at = diacraft_calc::CellAddress::new(sheet_of(doc, 1), user("Len"));
-        let diacraft_calc::Value::Number(q) = diacraft_calc::evaluate(doc, &at, &mut Default::default()) else { panic!("not a number") };
+        let at = rdrawcraft_calc::CellAddress::new(sheet_of(doc, 1), user("Len"));
+        let rdrawcraft_calc::Value::Number(q) = rdrawcraft_calc::evaluate(doc, &at, &mut Default::default()) else { panic!("not a number") };
         q.stored
     };
     let rows: [(&str, CellAddr, &str); 4] = [
@@ -229,8 +229,8 @@ fn a_commit_measures_in_the_faces_it_is_given() {
     };
     let before = build();
     let narrow = Fonts::new({
-        let mut db = diacraft_fonts::FontDb::empty();
-        db.add_font_data(diacraft_fonts::synth::SynthFont::new("Em").ascii(500).build());
+        let mut db = rdrawcraft_fonts::FontDb::empty();
+        db.add_font_data(rdrawcraft_fonts::synth::SynthFont::new("Em").ascii(500).build());
         db
     });
     let mut a = before.clone();

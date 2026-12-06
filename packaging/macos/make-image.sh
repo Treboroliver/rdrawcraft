@@ -5,12 +5,12 @@ stage=$1
 source_dir=$2
 destination=$3
 here=$(cd "$(dirname "$0")" && pwd)
-mount=/Volumes/DiaCraft
+mount=/Volumes/RDrawCraft
 tiffutil -cathidpicheck "$here/dmg/disk-background.png" "$here/dmg/disk-background@2x.png" -out "$source_dir/.background.tiff"
 
 # Install exactly the two pinned wheels in the temporary build stage. A Mac's system Python may predate 3.11.
 python=""
-for candidate in "${DIACRAFT_PACKAGING_PYTHON:-python3}" python3.14 python3.13 python3.12 python3.11; do
+for candidate in "${RDRAWCRAFT_PACKAGING_PYTHON:-python3}" python3.14 python3.13 python3.12 python3.11; do
     if "$candidate" -c 'import sys; sys.exit(sys.version_info < (3, 11))' 2>/dev/null; then
         python=$candidate
         break
@@ -23,12 +23,12 @@ python="$stage/layout-tools/bin/python"
 
 # A runner may still be releasing a previous volume. Retry creation before mounting anything.
 attempt=1
-until hdiutil create -quiet -volname DiaCraft -fs HFS+ -format UDRW -srcfolder "$source_dir" -ov "$stage/writable.dmg"; do
+until hdiutil create -quiet -volname RDrawCraft -fs HFS+ -format UDRW -srcfolder "$source_dir" -ov "$stage/writable.dmg"; do
     [ "$attempt" -lt 3 ] || exit 1
     attempt=$((attempt + 1))
     sleep 5
 done
-# Query by backing image so a collision at /Volumes/DiaCraft can never select another disk.
+# Query by backing image so a collision at /Volumes/RDrawCraft can never select another disk.
 volume_field() {
     hdiutil info -plist | "$python" -c '
 import os, plistlib, sys
@@ -90,9 +90,9 @@ output.write_bytes(stored)
 ' "$mount/.DS_Store" "$stage/background.bookmark" "$stage/stored.bookmark"
 "$stage/image-bookmark" verify "$mount/.background.tiff" "$stage/readback.bookmark" "$stage/stored.bookmark" > "$stage/readback.identity"
 cmp "$stage/tiff.identity" "$stage/readback.identity"
-codesign --verify --strict "$mount/DiaCraft.app"
-for type in diacraft vsdx vssx vstx odg; do
-    cmp "$here/icons/$type.icns" "$mount/DiaCraft.app/Contents/Resources/Document-$type.icns"
+codesign --verify --strict "$mount/RDrawCraft.app"
+for type in rdrawcraft vsdx vssx vstx odg; do
+    cmp "$here/icons/$type.icns" "$mount/RDrawCraft.app/Contents/Resources/Document-$type.icns"
 done
 [ "$(readlink "$mount/Applications")" = /Applications ]
 detach

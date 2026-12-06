@@ -9,8 +9,8 @@
 
 use std::collections::HashSet;
 
-use diacraft_calc::{EvalOptions, FileInfo, cell_address, clock_at};
-use diacraft_doc::{CellAddr, DISPLAY_ORDER, Document, Lookup, Resolver, SectionKind, SheetKind, SheetRef, Source, cell_info, section_spelling};
+use rdrawcraft_calc::{EvalOptions, FileInfo, cell_address, clock_at};
+use rdrawcraft_doc::{CellAddr, DISPLAY_ORDER, Document, Lookup, Resolver, SectionKind, SheetKind, SheetRef, Source, cell_info, section_spelling};
 use serde_json::{Map, Value, json};
 
 use super::{CommandSpec, has_document, required_text};
@@ -409,7 +409,7 @@ fn layer_json(doc: &Document, source: &Source, holds: bool) -> Value {
         Source::Local => json!({"source": "local", "holds": holds}),
         Source::Master(at) => {
             let id = match at.owner {
-                diacraft_doc::Owner::Master(id) | diacraft_doc::Owner::Page(id) => id,
+                rdrawcraft_doc::Owner::Master(id) | rdrawcraft_doc::Owner::Page(id) => id,
             };
             let name = named(doc.master(id).and_then(|m| m.name.as_ref().or(m.name_u.as_ref())));
             json!({"source": "master", "id": id, "name": name, "shape": doc.shape(at).map(|shape| shape.id), "holds": holds})
@@ -417,9 +417,9 @@ fn layer_json(doc: &Document, source: &Source, holds: bool) -> Value {
         Source::Style { id, family } => {
             let name = named(doc.style(*id).and_then(|st| st.name.as_ref().or(st.name_u.as_ref())));
             let family = family.map(|f| match f {
-                diacraft_doc::Family::Line => "line",
-                diacraft_doc::Family::Fill => "fill",
-                diacraft_doc::Family::Text => "text",
+                rdrawcraft_doc::Family::Line => "line",
+                rdrawcraft_doc::Family::Fill => "fill",
+                rdrawcraft_doc::Family::Text => "text",
             });
             json!({"source": "style", "id": id, "name": name, "family": family, "holds": holds})
         }
@@ -577,7 +577,7 @@ mod tests {
 
     #[test]
     fn a_class_has_a_word_and_a_kind_has_a_word() {
-        assert_eq!(sheetview::class_word(diacraft_doc::CellClass::ShapeOnly), "shape-only");
-        assert_eq!(kind_word(diacraft_doc::ValueKind::Length), "length");
+        assert_eq!(sheetview::class_word(rdrawcraft_doc::CellClass::ShapeOnly), "shape-only");
+        assert_eq!(kind_word(rdrawcraft_doc::ValueKind::Length), "length");
     }
 }

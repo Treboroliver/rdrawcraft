@@ -3,14 +3,14 @@
 //!
 //! **How the growth is judged.** By a count of the work, which does not move with the load on the machine as a time does (a ratio of two timings,
 //! eight times the size under twenty-four times the time, failed these tests under load): the commits of the recalculation and their steps
-//! (`diacraft_calc::work`), and the lookups, tables of rows and scans the model made (`diacraft_doc::work`). At eight times the size, work that
+//! (`rdrawcraft_calc::work`), and the lookups, tables of rows and scans the model made (`rdrawcraft_doc::work`). At eight times the size, work that
 //! grows with the runs is eight times the count, and work that grows with their square, sixty-four times; a ratio of up to ten is allowed, for the
 //! fixed part of a command. The runs are built in code from rows of the shape's own, one for each run, as a text written by an editor holds them.
 //! The counts of the passes over the section, the rows read and the rows planned are in the unit tests of `formatting/tests.rs`.
 
-use diacraft_doc::{RowKey, TextPart};
-use diacraft_engine::Session;
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{RowKey, TextPart};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 use serde_json::json;
 
 use crate::{check_session, run, snapshot};
@@ -47,14 +47,14 @@ struct Work {
 
 /// The work `f` does on `session`.
 fn work_of(mut session: Session, f: impl FnOnce(&mut Session)) -> Work {
-    diacraft_calc::work::reset();
-    diacraft_doc::work::reset();
+    rdrawcraft_calc::work::reset();
+    rdrawcraft_doc::work::reset();
     f(&mut session);
     Work {
-        commits: diacraft_calc::work::commits(),
-        steps: diacraft_calc::work::steps(),
-        tables: diacraft_doc::work::row_tables_built(),
-        lookups: diacraft_doc::work::resolver_builds(),
+        commits: rdrawcraft_calc::work::commits(),
+        steps: rdrawcraft_calc::work::steps(),
+        tables: rdrawcraft_doc::work::row_tables_built(),
+        lookups: rdrawcraft_doc::work::resolver_builds(),
     }
 }
 
@@ -91,7 +91,7 @@ fn a_split_before_many_runs_that_numbers_them_again_grows_with_the_runs() {
     let mut s = session_with_runs(12_000);
     format(&mut s);
     let doc = s.document().unwrap();
-    let shape = doc.shape(&doc.find_shape(diacraft_doc::Owner::Page(1), 1).unwrap()).unwrap();
+    let shape = doc.shape(&doc.find_shape(rdrawcraft_doc::Owner::Page(1), 1).unwrap()).unwrap();
     let markers: Vec<u32> =
         shape.text.as_ref().unwrap().parts.iter().filter_map(|p| if let TextPart::Cp(ix) = p { Some(*ix) } else { None }).collect();
     assert_eq!(markers.len(), 12_001);
@@ -162,11 +162,11 @@ fn a_split_that_leaves_many_rows_behind_takes_them_out_in_work_that_grows_with_t
     let mut s = session_with_far_rows(24_000);
     format(&mut s);
     let doc = s.document().unwrap();
-    let shape = doc.shape(&doc.find_shape(diacraft_doc::Owner::Page(1), 1).unwrap()).unwrap();
+    let shape = doc.shape(&doc.find_shape(rdrawcraft_doc::Owner::Page(1), 1).unwrap()).unwrap();
     let markers: Vec<u32> =
         shape.text.as_ref().unwrap().parts.iter().filter_map(|p| if let TextPart::Cp(ix) = p { Some(*ix) } else { None }).collect();
     assert!(markers.iter().copied().eq(0..=24_001), "the markers are 0 to 24,001 in text order");
-    let section = shape.sheet.section(&diacraft_doc::SectionKey::new("Character", None)).unwrap();
+    let section = shape.sheet.section(&rdrawcraft_doc::SectionKey::new("Character", None)).unwrap();
     let mut rows: Vec<u32> = section.rows.iter().filter_map(|row| row.ix).collect();
     rows.sort_unstable();
     assert!(rows.iter().copied().eq(0..=24_001), "the rows are 0 to 24,001 and no row of the old numbers is left");
@@ -194,9 +194,9 @@ fn session_with_group(members: u32) -> Session {
 fn a_group_named_many_times_is_walked_once() {
     // 4,096 names of one group of 5,000: the group was walked once for each name (20 million shapes) before, and its members are formatted once.
     let mut s = session_with_group(5_000);
-    diacraft_calc::work::reset();
+    rdrawcraft_calc::work::reset();
     let r = run(&mut s, "shape.format", json!({"ids": vec![1; 4_096], "fill": "#336699"}));
-    let (commits, steps) = (diacraft_calc::work::commits(), diacraft_calc::work::steps());
+    let (commits, steps) = (rdrawcraft_calc::work::commits(), rdrawcraft_calc::work::steps());
     eprintln!("4,096 names of a group of 5,000 members: {commits} commits of {steps} steps");
     assert_eq!(r["formatted"], 5_000);
     // Counted, not timed: the members are formatted once, one commit for 5,000 of them (a walk of the group for each name, 20 million shapes, would
@@ -232,7 +232,7 @@ fn what_a_command_looks_at_is_charged_to_one_budget_whatever_it_keeps() {
     let ids: Vec<u32> = (0..150_u32).map(|level| 1 + level * 101).collect();
     let before = snapshot(&s);
     let e = s.execute("shape.format", &json!({"ids": ids, "fill": "#336699"})).unwrap_err();
-    assert!(matches!(e, diacraft_engine::EngineError::Failed { .. }), "{e:?}");
+    assert!(matches!(e, rdrawcraft_engine::EngineError::Failed { .. }), "{e:?}");
     assert!(e.to_string().contains("to look through"), "{e}");
     assert_eq!(snapshot(&s), before);
     // The same groups named once each, the outermost, are fine: the walk is of what it holds, once.
@@ -244,17 +244,17 @@ fn what_a_command_looks_at_is_charged_to_one_budget_whatever_it_keeps() {
 fn the_formatting_of_a_group_is_its_first_member_even_when_the_group_is_larger_than_a_command_formats() {
     // 25,000 members, past the 20,000 `shape.format` takes: the query goes down to the first member and answers, and 4,096 names cost 4,096 steps down.
     let mut s = session_with_group(25_000);
-    diacraft_calc::work::reset();
+    rdrawcraft_calc::work::reset();
     let r = run(&mut s, "shape.formatting", json!({"ids": vec![1; 4_096]}));
     eprintln!(
         "the formatting of a group of 25,000 named 4,096 times: {} commits of {} steps",
-        diacraft_calc::work::commits(),
-        diacraft_calc::work::steps()
+        rdrawcraft_calc::work::commits(),
+        rdrawcraft_calc::work::steps()
     );
     assert_eq!(r["shapes"].as_array().unwrap().len(), 4_096);
     assert_eq!(r["shapes"][0]["id"], 1, "the answer is for the shape named, whatever member it was read from");
     // Counted, not timed: a read works nothing out.
-    assert_eq!((diacraft_calc::work::commits(), diacraft_calc::work::steps()), (0, 0), "a read recalculates nothing");
+    assert_eq!((rdrawcraft_calc::work::commits(), rdrawcraft_calc::work::steps()), (0, 0), "a read recalculates nothing");
     // The command that writes is still limited to what it formats.
     let before = snapshot(&s);
     let e = s.execute("shape.format", &json!({"ids": [1], "fill": "#336699"})).unwrap_err();

@@ -1,9 +1,9 @@
 //! A one-dimensional shape whose geometry is not the plain line is written to an `.odg` as the polyline it draws, in the page's coordinates (`draw:path` when it has curves),
-//! so that another program draws the zigzag of a Comm-link where DiaCraft does, and DiaCraft's own data carries the segment's frame (its ends, its pose and its geometry), so that a read
+//! so that another program draws the zigzag of a Comm-link where RDrawCraft does, and RDrawCraft's own data carries the segment's frame (its ends, its pose and its geometry), so that a read
 //! gives the same shape back. A save that returns Ok proves nothing of that: the file is opened again in a session of its own and compared with the session's.
 
-use diacraft_doc::Document;
-use diacraft_engine::Session;
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::Session;
 use serde_json::json;
 
 use crate::odg_build::{Dir, content_of, open_drawing};
@@ -73,15 +73,15 @@ fn points_of(text: &str) -> Vec<(i64, i64)> {
 /// and its master the rest): each row's type and its `X` and `Y`.
 fn rows_at(doc: &Document, at: usize) -> Vec<(String, f64, f64)> {
     let page = doc.pages.get(0).unwrap();
-    let shape = diacraft_doc::ShapeRef::top(diacraft_doc::Owner::Page(page.id), u32::try_from(at).unwrap());
-    let rows = diacraft_doc::Resolver::new(doc)
-        .effective_rows(&diacraft_doc::SheetRef::Shape(shape), &diacraft_doc::SectionKey::new("Geometry", Some(0)))
+    let shape = rdrawcraft_doc::ShapeRef::top(rdrawcraft_doc::Owner::Page(page.id), u32::try_from(at).unwrap());
+    let rows = rdrawcraft_doc::Resolver::new(doc)
+        .effective_rows(&rdrawcraft_doc::SheetRef::Shape(shape), &rdrawcraft_doc::SectionKey::new("Geometry", Some(0)))
         .expect("a geometry section");
-    let number = |row: &diacraft_doc::EffectiveRow<'_>, name: &str| {
+    let number = |row: &rdrawcraft_doc::EffectiveRow<'_>, name: &str| {
         row.cells
             .iter()
             .find(|(cell, _)| cell.as_str() == name)
-            .and_then(|(_, resolved)| resolved.value.cell.and_then(|c| c.value.as_ref()).and_then(diacraft_doc::Value::number))
+            .and_then(|(_, resolved)| resolved.value.cell.and_then(|c| c.value.as_ref()).and_then(rdrawcraft_doc::Value::number))
             .unwrap_or(f64::NAN)
     };
     rows.iter().map(|r| (r.row_type.as_deref().unwrap_or("").to_owned(), number(r, "X"), number(r, "Y"))).collect()
@@ -208,7 +208,7 @@ fn a_comm_link_with_free_ends_off_the_level_is_a_polyline_along_its_line() {
 #[test]
 fn every_builtin_one_dimensional_master_is_written_as_what_it_draws() {
     let mut fixed: Vec<String> = Vec::new();
-    for stencil in diacraft_engine::stencil::stencils() {
+    for stencil in rdrawcraft_engine::stencil::stencils() {
         for master in stencil.masters().iter().filter(|m| m.is_connector()) {
             let dir = Dir::new();
             let (mut s, _page, _id) = dropped(stencil.id, master.id, (4.0, 3.0));
@@ -356,7 +356,7 @@ fn a_comm_link_of_a_file_given_a_text_and_then_deleted_is_saved() {
 /// The file `from` of `dir` with `change` made to its `content.xml`, written as `to`: what another program that edits the polyline leaves.
 fn changed_copy(dir: &Dir, from: &str, to: &str, change: impl Fn(&str) -> String) {
     let bytes = dir.read(from);
-    let package = diacraft_odg::Package::read(&bytes, &diacraft_odg::Limits::default()).unwrap();
+    let package = rdrawcraft_odg::Package::read(&bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     let mut files: Vec<(String, Vec<u8>)> = Vec::new();
     for name in package.parts().filter(|n| *n != "mimetype" && *n != "META-INF/manifest.xml") {
         let data = package.part(name).unwrap().to_vec();
@@ -370,14 +370,14 @@ fn changed_copy(dir: &Dir, from: &str, to: &str, change: impl Fn(&str) -> String
 }
 
 /// The first shape of the first page of the file `name` of `dir` read, and whether it still holds a segment's frame (the ends of a segment).
-fn read_first(dir: &Dir, name: &str) -> (Session, diacraft_doc::Shape) {
+fn read_first(dir: &Dir, name: &str) -> (Session, rdrawcraft_doc::Shape) {
     let s = reopened(dir, name);
     let shape = (**s.document().unwrap().pages.get(0).unwrap().shapes.get(0).unwrap()).clone();
     (s, shape)
 }
 
 /// A polyline that another program has not edited is the segment it was written as, whatever the units it states its box in (LibreOffice writes the lengths in the unit of the document): its
-/// frame is what DiaCraft's data carries.
+/// frame is what RDrawCraft's data carries.
 #[test]
 fn a_polyline_left_as_it_was_by_another_program_is_still_the_segment() {
     let dir = Dir::new();
@@ -439,15 +439,15 @@ fn a_polyline_another_program_changed_is_the_polyline_the_file_says() {
     }
 }
 
-/// A Comm-link of a file saved as `.diacraft` and from it as `.odg` again is the same polyline: the model path writes a shape it read from a polyline as the polyline it draws.
+/// A Comm-link of a file saved as `.rdrawcraft` and from it as `.odg` again is the same polyline: the model path writes a shape it read from a polyline as the polyline it draws.
 #[test]
-fn a_comm_link_of_an_odg_saved_as_diacraft_and_as_odg_again_is_the_same_polyline() {
+fn a_comm_link_of_an_odg_saved_as_rdrawcraft_and_as_odg_again_is_the_same_polyline() {
     let dir = Dir::new();
     let (mut made, _page, _id) = dropped("network", "network.comm-link", (4.0, 3.0));
     run(&mut made, "file.save_as", json!({ "path": dir.path("a.odg") }));
     let mut from_odg = reopened(&dir, "a.odg");
-    run(&mut from_odg, "file.save_as", json!({ "path": dir.path("b.diacraft") }));
-    let mut from_native = reopened(&dir, "b.diacraft");
+    run(&mut from_odg, "file.save_as", json!({ "path": dir.path("b.rdrawcraft") }));
+    let mut from_native = reopened(&dir, "b.rdrawcraft");
     run(&mut from_native, "file.save_as", json!({ "path": dir.path("c.odg") }));
     let (first, second) = (content_of(&dir.read("a.odg")), content_of(&dir.read("c.odg")));
     for what in ["svg:x", "svg:y", "svg:width", "svg:height", "svg:viewBox", "draw:points"] {
@@ -455,8 +455,8 @@ fn a_comm_link_of_an_odg_saved_as_diacraft_and_as_odg_again_is_the_same_polyline
     }
     assert!(!second.contains("<draw:line "), "{second}");
     let again = reopened(&dir, "c.odg");
-    assert_ends_near(ends_of(made.document().unwrap(), 0), ends_of(again.document().unwrap(), 0), "a Comm-link through .diacraft");
-    assert_reads_back_as_made(made.document().unwrap(), again.document().unwrap(), 0, "a Comm-link through .diacraft");
+    assert_ends_near(ends_of(made.document().unwrap(), 0), ends_of(again.document().unwrap(), 0), "a Comm-link through .rdrawcraft");
+    assert_reads_back_as_made(made.document().unwrap(), again.document().unwrap(), 0, "a Comm-link through .rdrawcraft");
 }
 
 /// A new drawing with two rectangles and a Comm-link glued from the first to the second: the session, the page's `ID`, and the `ID`s of the first rectangle, the second and the link.
@@ -484,7 +484,7 @@ fn glue_of(s: &Session) -> Vec<(u32, u32)> {
 }
 
 /// A Comm-link glued between two shapes is a **connector** glued to both (another program keeps no glue of a polyline's, and LibreOffice left the end where it was when it
-/// moved a rectangle), of the type `line`, with the zigzag's points as its path; DiaCraft's data carries the zigzag, so the file reads back with the connections the session has, the ends where
+/// moved a rectangle), of the type `line`, with the zigzag's points as its path; RDrawCraft's data carries the zigzag, so the file reads back with the connections the session has, the ends where
 /// the shapes put them, the zigzag's own rows, the same picture; the end follows the shape it is glued to when that moves, and the file saves again as no edit.
 #[test]
 fn a_glued_comm_link_is_a_connector_and_stays_glued_through_a_save_and_a_reopen() {
@@ -495,7 +495,7 @@ fn a_glued_comm_link_is_a_connector_and_stays_glued_through_a_save_and_a_reopen(
     let content = content_of(&dir.read("a.odg"));
     assert!(content.contains("<draw:connector "), "glued: a connector: {content}");
     assert!(!content.contains("<draw:polyline ") && !content.contains("<draw:line "), "{content}");
-    assert!(!content.contains("diacraft:connects="), "the glue is the connector's own, not DiaCraft's data: {content}");
+    assert!(!content.contains("diacraft:connects="), "the glue is the connector's own, not RDrawCraft's data: {content}");
     assert_eq!(attr(&content, "<draw:connector ", "draw:type").as_deref(), Some("line"), "a straight line between the glue points: {content}");
     let ids: Vec<String> =
         ["draw:start-shape", "draw:end-shape"].iter().map(|n| attr(&content, "<draw:connector ", n).expect("a shape glued to")).collect();
@@ -565,15 +565,15 @@ fn a_comm_link_glued_at_one_end_is_a_connector_and_one_glued_at_none_is_a_polyli
     assert_same_rows(s.document().unwrap(), again.document().unwrap(), at, "a Comm-link glued at one end");
 }
 
-/// A glued Comm-link saved as `.diacraft` and `.vsdx`, and from either as `.odg`, is the same connector: the model path writes the shape it read from a native file or a VSDX file as a connector
+/// A glued Comm-link saved as `.rdrawcraft` and `.vsdx`, and from either as `.odg`, is the same connector: the model path writes the shape it read from a native file or a VSDX file as a connector
 /// glued to its shapes, with the zigzag in its own data.
 #[test]
-fn a_glued_comm_link_saved_as_diacraft_or_vsdx_and_then_as_odg_is_the_same_connector() {
+fn a_glued_comm_link_saved_as_rdrawcraft_or_vsdx_and_then_as_odg_is_the_same_connector() {
     let dir = Dir::new();
     let (mut made, _page, [_, _, link]) = glued_comm_link();
     run(&mut made, "file.save_as", json!({ "path": dir.path("direct.odg") }));
     let direct = content_of(&dir.read("direct.odg"));
-    for via in ["b.diacraft", "b.vsdx"] {
+    for via in ["b.rdrawcraft", "b.vsdx"] {
         run(&mut made, "file.save_as", json!({ "path": dir.path(via) }));
         let mut from = Session::new();
         run(&mut from, "file.open", json!({ "path": dir.path(via) }));
@@ -595,16 +595,16 @@ fn a_glued_comm_link_saved_as_diacraft_or_vsdx_and_then_as_odg_is_the_same_conne
     }
 }
 
-/// A glued Comm-link of an `.odg` (a connector) saved as `.diacraft` and as `.odg` again is the same connector: the model path writes a shape it read from a connector as the connector it
+/// A glued Comm-link of an `.odg` (a connector) saved as `.rdrawcraft` and as `.odg` again is the same connector: the model path writes a shape it read from a connector as the connector it
 /// draws, with the same type, the same glue, the same path and the zigzag's rows.
 #[test]
-fn a_glued_comm_link_of_an_odg_saved_as_diacraft_and_as_odg_again_is_the_same_connector() {
+fn a_glued_comm_link_of_an_odg_saved_as_rdrawcraft_and_as_odg_again_is_the_same_connector() {
     let dir = Dir::new();
     let (mut made, _page, [_, _, link]) = glued_comm_link();
     run(&mut made, "file.save_as", json!({ "path": dir.path("a.odg") }));
     let mut from_odg = reopened(&dir, "a.odg");
-    run(&mut from_odg, "file.save_as", json!({ "path": dir.path("b.diacraft") }));
-    let mut from_native = reopened(&dir, "b.diacraft");
+    run(&mut from_odg, "file.save_as", json!({ "path": dir.path("b.rdrawcraft") }));
+    let mut from_native = reopened(&dir, "b.rdrawcraft");
     run(&mut from_native, "file.save_as", json!({ "path": dir.path("c.odg") }));
     let (first, second) = (content_of(&dir.read("a.odg")), content_of(&dir.read("c.odg")));
     assert!(!second.contains("<draw:polyline ") && !second.contains("<draw:line "), "{second}");
@@ -615,14 +615,14 @@ fn a_glued_comm_link_of_an_odg_saved_as_diacraft_and_as_odg_again_is_the_same_co
     let again = reopened(&dir, "c.odg");
     assert_eq!(glue_of(&again), glue_of(&made));
     let at = made.document().unwrap().pages.get(0).unwrap().shapes.iter().position(|x| x.id == link).unwrap();
-    assert_same_rows(made.document().unwrap(), again.document().unwrap(), at, "a glued Comm-link through .diacraft");
-    assert_reads_back_as_made(made.document().unwrap(), again.document().unwrap(), at, "a glued Comm-link through .diacraft");
+    assert_same_rows(made.document().unwrap(), again.document().unwrap(), at, "a glued Comm-link through .rdrawcraft");
+    assert_reads_back_as_made(made.document().unwrap(), again.document().unwrap(), at, "a glued Comm-link through .rdrawcraft");
 }
 
-/// A Comm-link the file holds as a polyline (it was saved glued at no end), glued in the session to the two rectangles beside it and saved as `.diacraft` and as `.odg` from there, is a connector
+/// A Comm-link the file holds as a polyline (it was saved glued at no end), glued in the session to the two rectangles beside it and saved as `.rdrawcraft` and as `.odg` from there, is a connector
 /// glued to them: the model path writes a shape by what it is now, and not as the element it was read from.
 #[test]
-fn a_polyline_comm_link_of_an_odg_glued_in_the_session_is_a_connector_when_saved_through_diacraft() {
+fn a_polyline_comm_link_of_an_odg_glued_in_the_session_is_a_connector_when_saved_through_rdrawcraft() {
     let dir = Dir::new();
     let mut made = Session::new();
     run(&mut made, "file.new", json!({}));
@@ -639,9 +639,9 @@ fn a_polyline_comm_link_of_an_odg_glued_in_the_session_is_a_connector_when_saved
     };
     run(&mut s, "connector.reconnect", json!({ "page": page, "id": link, "end": "begin", "target": { "id": a } }));
     run(&mut s, "connector.reconnect", json!({ "page": page, "id": link, "end": "end", "target": { "id": b } }));
-    run(&mut s, "file.save_as", json!({ "path": dir.path("b.diacraft") }));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("b.rdrawcraft") }));
     let mut native = Session::new();
-    run(&mut native, "file.open", json!({ "path": dir.path("b.diacraft") }));
+    run(&mut native, "file.open", json!({ "path": dir.path("b.rdrawcraft") }));
     run(&mut native, "file.save_as", json!({ "path": dir.path("c.odg") }));
     let content = content_of(&dir.read("c.odg"));
     assert!(content.contains("<draw:connector ") && !content.contains("<draw:polyline "), "glued now: a connector: {content}");
@@ -682,7 +682,7 @@ fn a_glued_comm_link_inside_a_group_is_a_connector_in_the_group() {
     assert_reads_back_as_made(s.document().unwrap(), again.document().unwrap(), 0, "a glued Comm-link inside a group");
 }
 
-/// Two new shapes and a Comm-link glued between them, added to a file: a connector of the type `line` glued to both, the zigzag in DiaCraft's data. A Comm-link glued to a shape the file holds is
+/// Two new shapes and a Comm-link glued between them, added to a file: a connector of the type `line` glued to both, the zigzag in RDrawCraft's data. A Comm-link glued to a shape the file holds is
 /// a connector as it was.
 #[test]
 fn a_glued_comm_link_added_to_a_file_is_a_connector_whether_its_shapes_are_new_or_the_files() {

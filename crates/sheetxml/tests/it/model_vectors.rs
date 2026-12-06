@@ -2,14 +2,14 @@
 //! native limits.
 use std::sync::Arc;
 
-use diacraft_container::Limits;
-use diacraft_container::xml::{El, Node, parse_with};
-use diacraft_doc::{
+use rdrawcraft_container::Limits;
+use rdrawcraft_container::xml::{El, Node, parse_with};
+use rdrawcraft_doc::{
     Cell, CellExtra, CellName, Connect, Connects, Document, ForeignData, Master, Media, Page, Passthrough, RawAttrs, RawElement, RawNode, Row,
     Section, Shape, ShapeList, ShapeType, Sheet, Style, Text, TextPart, Theme, Value,
 };
-use diacraft_sheetxml::model::escape::{ATTR_MAX_BYTES, base64_decode, base64_encode, f64_text, parse_f64};
-use diacraft_sheetxml::model::{
+use rdrawcraft_sheetxml::model::escape::{ATTR_MAX_BYTES, base64_decode, base64_encode, f64_text, parse_f64};
+use rdrawcraft_sheetxml::model::{
     BlobId, BlobSink, BlobSource, Budget, CodecError, DecodeNote, Digest, MemBlobs, content_stamp, decode, decode_shape, encode, encode_shape,
     part_lists,
 };
@@ -57,7 +57,7 @@ fn parsed(bytes: &[u8]) -> El {
 
 #[test]
 fn the_vocabulary_table_is_consistent() {
-    use diacraft_sheetxml::model::vocab::{ELEMENTS, Kind, attribute, element};
+    use rdrawcraft_sheetxml::model::vocab::{ELEMENTS, Kind, attribute, element};
     let mut seen = std::collections::HashSet::new();
     for e in ELEMENTS {
         assert!(seen.insert(e.name), "{} is in the table twice", e.name);
@@ -106,7 +106,7 @@ fn forbidden_characters_round_trip() {
     ]);
     s.raw = RawAttrs::from_pairs([(bad, bad)]);
     s.passthrough =
-        Passthrough::from_nodes(vec![diacraft_doc::Placed { after: 1, node: RawNode::Pi { target: Arc::from(bad), data: Arc::from(bad) } }]);
+        Passthrough::from_nodes(vec![rdrawcraft_doc::Placed { after: 1, node: RawNode::Pi { target: Arc::from(bad), data: Arc::from(bad) } }]);
     s.name = Some(Arc::from(bad));
     let mut d = page_of(vec![s]);
     d.title = Arc::from(bad);
@@ -252,7 +252,7 @@ fn a_kept_element_is_data_and_names_only_our_prefix() {
         children: vec![RawNode::Element(inner), RawNode::Comment(Arc::from("c")), RawNode::Pi { target: Arc::from("p"), data: Arc::from("d") }],
     };
     let mut s = Shape::new(1);
-    s.passthrough = Passthrough::from_nodes(vec![diacraft_doc::Placed { after: 0, node: RawNode::Element(foo) }]);
+    s.passthrough = Passthrough::from_nodes(vec![rdrawcraft_doc::Placed { after: 0, node: RawNode::Element(foo) }]);
     let d = page_of(vec![s]);
     assert_round_trip(&d);
     let p = pack(&d);
@@ -538,7 +538,7 @@ fn what_a_theme_or_a_solution_holds_that_no_build_knows_is_counted() {
     let bytes: Arc<[u8]> = Arc::from(&b"<a:theme/>"[..]);
     let mut d = Document::empty();
     d.themes.push(Arc::new(Theme { part: Arc::from("/theme/theme1.xml"), bytes, ..Theme::default() }));
-    d.diacraft = Some(Arc::new(RawElement { name: Arc::from("sol"), attrs: RawAttrs::new(), children: Vec::new() }));
+    d.rdrawcraft = Some(Arc::new(RawElement { name: Arc::from("sol"), attrs: RawAttrs::new(), children: Vec::new() }));
     let packed = pack(&d);
     let read = |document: &El, budget: &mut Budget| {
         let mut notes = Vec::new();
@@ -581,7 +581,7 @@ fn an_unknown_element_kept_in_the_model_is_written_to_the_depth_the_model_allows
     };
     let doc = |n: usize| {
         let mut d = Document::empty();
-        d.ext.make_mut().native.kept = Passthrough::from_nodes(vec![diacraft_doc::Placed { after: 0, node: chain(n) }]);
+        d.ext.make_mut().native.kept = Passthrough::from_nodes(vec![rdrawcraft_doc::Placed { after: 0, node: chain(n) }]);
         d
     };
     assert!(encode(&doc(200), &mut MemBlobs::new()).is_ok(), "200 levels");
@@ -596,7 +596,7 @@ fn an_unknown_element_is_kept_to_the_depth_the_model_allows_and_no_deeper() {
         element_mut(&mut page, "shape").children.push(Node::El(unknown_chain(depth)));
         page
     };
-    let read = |page: &El| diacraft_sheetxml::model::decode_page(page, &packed.blobs, &mut Budget::for_open(&Limits::default()), &mut Vec::new());
+    let read = |page: &El| rdrawcraft_sheetxml::model::decode_page(page, &packed.blobs, &mut Budget::for_open(&Limits::default()), &mut Vec::new());
     assert!(read(&page(200)).is_ok(), "200 levels of an element a newer build wrote");
     assert!(matches!(read(&page(201)), Err(CodecError::Limit { what: "levels of a kept element", .. })));
 }
@@ -636,7 +636,7 @@ fn what_a_picture_or_an_odf_wrapper_holds_that_no_build_knows_is_counted() {
 
 #[test]
 fn what_a_wrapper_of_kept_data_holds_that_no_build_knows_is_counted() {
-    use diacraft_doc::{Format, Kept, OdfShape, OdfStyle, Part, PartRole, Placed, VsdxHeld, VsdxRest};
+    use rdrawcraft_doc::{Format, Kept, OdfShape, OdfStyle, Part, PartRole, Placed, VsdxHeld, VsdxRest};
     let raw = |name: &str| Arc::new(RawElement { name: Arc::from(name), attrs: RawAttrs::new(), children: Vec::new() });
     let bag = || RawAttrs::from_pairs([("a", "1")]);
     let mut d = Document::empty();
@@ -721,7 +721,7 @@ fn what_a_wrapper_of_kept_data_holds_that_no_build_knows_is_counted() {
 #[test]
 fn a_kept_wrapper_holds_one_node_and_counts_a_second() {
     let mut s = Shape::new(1);
-    s.passthrough = Passthrough::from_nodes(vec![diacraft_doc::Placed { after: 0, node: RawNode::Text(Arc::from("a")) }]);
+    s.passthrough = Passthrough::from_nodes(vec![rdrawcraft_doc::Placed { after: 0, node: RawNode::Text(Arc::from("a")) }]);
     let d = page_of(vec![s]);
     let packed = pack(&d);
     let twin = |page: &El| {
@@ -753,7 +753,7 @@ fn a_kept_wrapper_holds_one_node_and_counts_a_second() {
 
 #[test]
 fn a_definition_whose_bytes_are_lost_is_a_lost_part_and_keeps_its_element() {
-    use diacraft_doc::{DefFamily, Definition};
+    use rdrawcraft_doc::{DefFamily, Definition};
     let element = Arc::new(RawElement { name: Arc::from("draw:fill-image"), attrs: RawAttrs::new(), children: Vec::new() });
     let mut d = Document::empty();
     d.ext.make_mut().odf.definitions = vec![Definition {
@@ -773,7 +773,7 @@ fn a_definition_whose_bytes_are_lost_is_a_lost_part_and_keeps_its_element() {
 
 #[test]
 fn the_odf_and_the_vsdx_child_of_an_ext_are_each_read_in_either_order() {
-    use diacraft_doc::{Kept, VsdxRest};
+    use rdrawcraft_doc::{Kept, VsdxRest};
     let mut d = Document::empty();
     {
         let data = d.ext.make_mut();
@@ -808,7 +808,7 @@ fn the_odf_and_the_vsdx_child_of_an_ext_are_each_read_in_either_order() {
 
 #[test]
 fn a_second_text_style_of_a_paragraph_or_a_run_is_counted_and_not_read() {
-    use diacraft_doc::{Kept, OdfParagraph, OdfRun, OdfText, OdfTextStyle};
+    use rdrawcraft_doc::{Kept, OdfParagraph, OdfRun, OdfText, OdfTextStyle};
     let style = |n: &str| OdfTextStyle { name: Some(Arc::from(n)), ..OdfTextStyle::default() };
     let mut text = Text { parts: vec![TextPart::Chars(Arc::from("a"))], ..Text::default() };
     text.ext.make_mut().odf = OdfText {
@@ -846,7 +846,7 @@ fn nth_color(document: &mut El, nth: usize) -> &mut El {
 
 #[test]
 fn a_record_with_only_unknown_attributes_or_only_unknown_children_keeps_them() {
-    use diacraft_doc::ColorEntry;
+    use rdrawcraft_doc::ColorEntry;
     let mut d = Document::empty();
     d.colors = Arc::new(vec![ColorEntry { ix: 3, rgb: Arc::from("#000000") }, ColorEntry { ix: 4, rgb: Arc::from("#ffffff") }]);
     let packed = pack(&d);
@@ -885,7 +885,7 @@ fn kept_el_chain(n: usize) -> El {
 #[test]
 fn a_kept_tree_in_its_data_form_is_read_to_the_depth_the_model_allows_and_no_deeper() {
     let mut s = Shape::new(1);
-    s.passthrough = Passthrough::from_nodes(vec![diacraft_doc::Placed { after: 0, node: RawNode::Text(Arc::from("a")) }]);
+    s.passthrough = Passthrough::from_nodes(vec![rdrawcraft_doc::Placed { after: 0, node: RawNode::Text(Arc::from("a")) }]);
     let packed = pack(&page_of(vec![s]));
     let page = |depth: usize| {
         let mut page = parsed(packed.pages.first().unwrap());
@@ -893,7 +893,7 @@ fn a_kept_tree_in_its_data_form_is_read_to_the_depth_the_model_allows_and_no_dee
         kept.children = vec![Node::El(kept_el_chain(depth))];
         page
     };
-    let read = |page: &El| diacraft_sheetxml::model::decode_page(page, &packed.blobs, &mut Budget::for_open(&Limits::default()), &mut Vec::new());
+    let read = |page: &El| rdrawcraft_sheetxml::model::decode_page(page, &packed.blobs, &mut Budget::for_open(&Limits::default()), &mut Vec::new());
     assert!(read(&page(200)).is_ok(), "200 levels of a kept element");
     assert!(matches!(read(&page(201)), Err(CodecError::Limit { what: "levels of a kept element", .. })));
 }
@@ -901,17 +901,17 @@ fn a_kept_tree_in_its_data_form_is_read_to_the_depth_the_model_allows_and_no_dee
 #[test]
 fn an_error_in_a_style_or_a_sheet_fragment_names_the_document_part() {
     let twice = "<d:Cell N=\"PinX\" V=\"1\"/><d:Cell N=\"PinX\" V=\"2\"/>";
-    let sheet = parse_with(format!("<d:sheet xmlns:d=\"{}\">{twice}</d:sheet>", diacraft_sheetxml::model::URN).as_bytes(), &native_limits()).unwrap();
+    let sheet = parse_with(format!("<d:sheet xmlns:d=\"{}\">{twice}</d:sheet>", rdrawcraft_sheetxml::model::URN).as_bytes(), &native_limits()).unwrap();
     let style = parse_with(
-        format!("<d:style xmlns:d=\"{}\"><d:sheet>{twice}</d:sheet></d:style>", diacraft_sheetxml::model::URN).as_bytes(),
+        format!("<d:style xmlns:d=\"{}\"><d:sheet>{twice}</d:sheet></d:style>", rdrawcraft_sheetxml::model::URN).as_bytes(),
         &native_limits(),
     )
     .unwrap();
     let blobs = MemBlobs::new();
     let (mut budget, mut notes) = (Budget::for_open(&Limits::default()), Vec::new());
-    let out = diacraft_sheetxml::model::decode_sheet(&sheet, &blobs, &mut budget, &mut notes);
+    let out = rdrawcraft_sheetxml::model::decode_sheet(&sheet, &blobs, &mut budget, &mut notes);
     assert!(matches!(&out, Err(CodecError::Malformed { part, why: "two cells of one name in one place" }) if part == "document"), "{:?}", out.err());
-    let out = diacraft_sheetxml::model::decode_style(&style, &blobs, &mut budget, &mut notes);
+    let out = rdrawcraft_sheetxml::model::decode_style(&style, &blobs, &mut budget, &mut notes);
     assert!(matches!(&out, Err(CodecError::Malformed { part, why: "two cells of one name in one place" }) if part == "document"), "{:?}", out.err());
 }
 
@@ -939,7 +939,7 @@ fn a_document_whose_lists_name_other_parts_than_were_given_is_damage() {
 
 #[test]
 fn an_error_in_the_document_part_names_the_document() {
-    let xml = format!("<d:document xmlns:d=\"{}\"><d:theme part=\"/t.xml\"/></d:document>", diacraft_sheetxml::model::URN);
+    let xml = format!("<d:document xmlns:d=\"{}\"><d:theme part=\"/t.xml\"/></d:document>", rdrawcraft_sheetxml::model::URN);
     let document = parse_with(xml.as_bytes(), &native_limits()).unwrap();
     let out = decode(&document, &[], &[], &MemBlobs::new(), &mut Budget::for_open(&Limits::default()), &mut Vec::new());
     assert!(matches!(&out, Err(CodecError::Malformed { part, why: "a theme with no blob" }) if part == "document"), "{:?}", out.err());
@@ -948,7 +948,7 @@ fn an_error_in_the_document_part_names_the_document() {
 #[test]
 fn a_solution_keeps_the_first_kept_element_and_counts_every_other_child() {
     let mut d = Document::empty();
-    d.diacraft = Some(Arc::new(RawElement { name: Arc::from("sol"), attrs: RawAttrs::new(), children: Vec::new() }));
+    d.rdrawcraft = Some(Arc::new(RawElement { name: Arc::from("sol"), attrs: RawAttrs::new(), children: Vec::new() }));
     let packed = pack(&d);
     let mut document = parsed(&packed.document);
     let solution = element_mut(&mut document, "solution");
@@ -1008,7 +1008,7 @@ fn the_namespace_is_matched_and_the_prefix_is_not() {
         assert!(notes.is_empty());
     }
     // The prefix of the codec on another namespace is not the codec's.
-    let alien = text.replace(diacraft_sheetxml::model::URN, "urn:other");
+    let alien = text.replace(rdrawcraft_sheetxml::model::URN, "urn:other");
     let p = Packed { document: document.clone().into_bytes(), pages: vec![alien.into_bytes()], masters: Vec::new(), blobs: MemBlobs::new() };
     assert!(matches!(unpack(&p), Err(CodecError::Malformed { .. })), "a page part in another namespace is no page part");
 }
@@ -1135,15 +1135,15 @@ fn a_page_past_the_xml_readers_item_cap_is_refused_when_written_and_not_written_
     let mut blobs = MemBlobs::new();
     let out = encode(&d, &mut blobs);
     // The whole-document encoder holds every part's tree at once, so what is refused is the part that passes what one tree may have, said as the parts held at once.
-    assert_eq!(out.err(), Some(CodecError::Limit { what: "XML items in the parts held at once", max: diacraft_sheetxml::model::OPEN_TREE_ITEMS }));
+    assert_eq!(out.err(), Some(CodecError::Limit { what: "XML items in the parts held at once", max: rdrawcraft_sheetxml::model::OPEN_TREE_ITEMS }));
 }
 
 #[test]
 fn groups_nested_past_the_cap_are_refused_when_written() {
-    let too_deep = diacraft_testkit::model::deep_chain(201, Shape::new(9));
+    let too_deep = rdrawcraft_testkit::model::deep_chain(201, Shape::new(9));
     let mut blobs = MemBlobs::new();
     assert!(matches!(encode(&page_of(vec![too_deep]), &mut blobs), Err(CodecError::Limit { what: "levels of nested shapes", max: 200 })));
-    let at_the_cap = diacraft_testkit::model::deep_chain(200, Shape::new(9));
+    let at_the_cap = rdrawcraft_testkit::model::deep_chain(200, Shape::new(9));
     assert_round_trip(&page_of(vec![at_the_cap]));
 }
 
@@ -1166,17 +1166,17 @@ fn groups_at_the_depth_cap_holding_a_kept_tree_at_its_cap() {
     let mut cell = Cell::constant(Value::from_text("1"));
     cell.extra = Some(Arc::new(CellExtra {
         text: None,
-        passthrough: Passthrough::from_nodes(vec![diacraft_doc::Placed { after: 0, node: RawNode::Element(kept_chain(200)) }]),
+        passthrough: Passthrough::from_nodes(vec![rdrawcraft_doc::Placed { after: 0, node: RawNode::Element(kept_chain(200)) }]),
         ..CellExtra::default()
     }));
     let innermost = shape_with_cell("PinX", cell);
-    let d = page_of(vec![diacraft_testkit::model::deep_chain(200, innermost)]);
+    let d = page_of(vec![rdrawcraft_testkit::model::deep_chain(200, innermost)]);
     assert_round_trip(&d);
     // One more level of the kept tree is refused when written.
     let mut cell = Cell::constant(Value::from_text("1"));
     cell.extra = Some(Arc::new(CellExtra {
         text: None,
-        passthrough: Passthrough::from_nodes(vec![diacraft_doc::Placed { after: 0, node: RawNode::Element(kept_chain(201)) }]),
+        passthrough: Passthrough::from_nodes(vec![rdrawcraft_doc::Placed { after: 0, node: RawNode::Element(kept_chain(201)) }]),
         ..CellExtra::default()
     }));
     let mut blobs = MemBlobs::new();
@@ -1188,12 +1188,12 @@ fn groups_at_the_depth_cap_holding_a_kept_tree_at_its_cap() {
 fn content_stamp_of_the_blank_drawing_is_pinned() {
     // Recorded at the vocabulary freeze. May change it only in one commit with the reason.
     // **Moved it** (`00ebc460d282d097` before): the root style of a new drawing holds `DropOnPageScale` 1, one cell. The stamp of the blank drawing as it was, with
-    // that cell out of its root, is the freeze's, which the format's Vector 1 states (`docs/diacraft-format.md`, "The content stamp of Vector 1's model"): the algorithm is as it was.
+    // that cell out of its root, is the freeze's, which the format's Vector 1 states (`docs/rdrawcraft-format.md`, "The content stamp of Vector 1's model"): the algorithm is as it was.
     // **Moved it again** (`2a5bda518f5b4efb` before): the root style of a new drawing states the text cells the renderer assumes (a `Paragraph` row, the rest of the text block and
     // the cells of the first run). With those out of its root too the stamp is the one gave it, which pins that the algorithm is as it was.
     let stamp = |doc: &Document| content_stamp(doc, &mut Budget::for_open(&Limits::default())).unwrap().text();
-    assert_eq!(stamp(&diacraft_testkit::fixtures::without_root_factor(Document::new_blank())), "00ebc460d282d097");
-    assert_eq!(stamp(&diacraft_testkit::fixtures::without_root_text_cells(Document::new_blank())), "2a5bda518f5b4efb");
+    assert_eq!(stamp(&rdrawcraft_testkit::fixtures::without_root_factor(Document::new_blank())), "00ebc460d282d097");
+    assert_eq!(stamp(&rdrawcraft_testkit::fixtures::without_root_text_cells(Document::new_blank())), "2a5bda518f5b4efb");
     assert_eq!(stamp(&Document::new_blank()), "c43fd9d9d0153d90");
 }
 
@@ -1253,10 +1253,10 @@ fn a_fragment_comes_back_through_its_own_pair_of_functions() {
     assert!(notes.is_empty());
     // The same shape from a part's bytes, where the namespace is declared on a parent and not on the shape itself.
     let style = Style { id: 4, name: Some(Arc::from("S")), ..Style::default() };
-    let el = diacraft_sheetxml::model::encode_style(&style, &mut blobs).unwrap();
-    let back = diacraft_sheetxml::model::decode_style(&el, &blobs, &mut Budget::for_open(&Limits::default()), &mut notes).unwrap();
+    let el = rdrawcraft_sheetxml::model::encode_style(&style, &mut blobs).unwrap();
+    let back = rdrawcraft_sheetxml::model::decode_style(&el, &blobs, &mut Budget::for_open(&Limits::default()), &mut notes).unwrap();
     assert_eq!(back, style);
     let sheet = (*s.sheet).clone();
-    let el = diacraft_sheetxml::model::encode_sheet(&sheet, &mut blobs).unwrap();
-    assert_eq!(diacraft_sheetxml::model::decode_sheet(&el, &blobs, &mut Budget::for_open(&Limits::default()), &mut notes).unwrap(), sheet);
+    let el = rdrawcraft_sheetxml::model::encode_sheet(&sheet, &mut blobs).unwrap();
+    assert_eq!(rdrawcraft_sheetxml::model::decode_sheet(&el, &blobs, &mut Budget::for_open(&Limits::default()), &mut notes).unwrap(), sheet);
 }

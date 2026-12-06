@@ -10,9 +10,9 @@
 use std::collections::BTreeMap;
 use std::time::{Duration, Instant};
 
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::package::{Pkg, ZipItem, zip};
-use diacraft_vsdx::{OriginalBytes, Variant, WriteOptions, read, write_with};
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::package::{Pkg, ZipItem, zip};
+use rdrawcraft_vsdx::{OriginalBytes, Variant, WriteOptions, read, write_with};
 use proptest::prelude::*;
 
 use crate::fuzz::{Gen, mutate, seed_builder};
@@ -62,7 +62,7 @@ fn parts(bytes: &[u8]) -> BTreeMap<String, Vec<u8>> {
 /// What a save of `bytes` with nothing edited must do, if `bytes` reads: `target` is the type it is saved as (`None`: the type it has). Returns a
 /// message when it did something else.
 pub(crate) fn check(bytes: &[u8], target: Option<Variant>) -> Result<(), String> {
-    let Ok((doc, _)) = read(bytes, &diacraft_vsdx::Limits::default()) else { return Ok(()) };
+    let Ok((doc, _)) = read(bytes, &rdrawcraft_vsdx::Limits::default()) else { return Ok(()) };
     let started = Instant::now();
     // The macro project is dropped when the type cannot hold one, as a person who chose to would have it.
     let options = WriteOptions { now: Some(1_700_000_000), variant: target, drop_macros: true, ..WriteOptions::default() };
@@ -142,9 +142,9 @@ fn check_content_types(before: &[u8], after: &[u8], nothing_dropped: bool) -> Re
     Ok(())
 }
 
-/// How many cases to run: 400, or what `DIACRAFT_ROUND_TRIP_CASES` says (a longer run by hand).
+/// How many cases to run: 400, or what `RDRAWCRAFT_ROUND_TRIP_CASES` says (a longer run by hand).
 fn cases() -> u32 {
-    std::env::var("DIACRAFT_ROUND_TRIP_CASES").ok().and_then(|v| v.parse().ok()).unwrap_or(400)
+    std::env::var("RDRAWCRAFT_ROUND_TRIP_CASES").ok().and_then(|v| v.parse().ok()).unwrap_or(400)
 }
 
 proptest! {
@@ -174,11 +174,11 @@ proptest! {
     }
 }
 
-/// Reproduces one seed of the property above, for a failure it printed: `DIACRAFT_ROUND_TRIP_SEED=123 cargo test ... reproduce -- --ignored`.
+/// Reproduces one seed of the property above, for a failure it printed: `RDRAWCRAFT_ROUND_TRIP_SEED=123 cargo test ... reproduce -- --ignored`.
 #[test]
 #[ignore = "a debugging aid, run by hand with a seed"]
 fn reproduce() {
-    let Some(seed_value) = std::env::var("DIACRAFT_ROUND_TRIP_SEED").ok().and_then(|v| v.parse::<u64>().ok()) else { return };
+    let Some(seed_value) = std::env::var("RDRAWCRAFT_ROUND_TRIP_SEED").ok().and_then(|v| v.parse::<u64>().ok()) else { return };
     let mut g = Gen(seed_value | 1);
     let from = EXTENSIONS[g.below(EXTENSIONS.len())];
     let to = EXTENSIONS[g.below(EXTENSIONS.len())];
@@ -194,7 +194,7 @@ fn reproduce() {
         }
     }
     let bytes = zipped(&items);
-    let read = read(&bytes, &diacraft_vsdx::Limits::default());
+    let read = read(&bytes, &rdrawcraft_vsdx::Limits::default());
     eprintln!("{from} to {to}: reads: {:?}", read.as_ref().map(|(_, r)| (&r.warnings, &r.variant)));
     for target in [None, Variant::from_extension(to)] {
         eprintln!("{:?}", check(&bytes, target));

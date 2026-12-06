@@ -3,23 +3,23 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Draw diagrams with an AI agent over MCP · DiaCraft</title>
-  <meta name="description" content="Connect an MCP client, and an AI agent can create a diagram in a session of its own or edit the drawing open on your screen, using DiaCraft’s own commands." />
+  <title>Draw diagrams with an AI agent over MCP · RDrawCraft</title>
+  <meta name="description" content="Connect an MCP client, and an AI agent can create a diagram in a session of its own or edit the drawing open on your screen, using RDrawCraft’s own commands." />
   <link rel="canonical" href="https://diacraft.dev/guides/agents" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="DiaCraft" />
-  <meta property="og:title" content="Draw diagrams with an AI agent over MCP · DiaCraft" />
-  <meta property="og:description" content="Connect an MCP client, and an AI agent can create a diagram in a session of its own or edit the drawing open on your screen, using DiaCraft’s own commands." />
+  <meta property="og:site_name" content="RDrawCraft" />
+  <meta property="og:title" content="Draw diagrams with an AI agent over MCP · RDrawCraft" />
+  <meta property="og:description" content="Connect an MCP client, and an AI agent can create a diagram in a session of its own or edit the drawing open on your screen, using RDrawCraft’s own commands." />
   <meta property="og:url" content="https://diacraft.dev/guides/agents" />
   <meta property="og:image" content="https://diacraft.dev/assets/social.jpg" />
-  <meta property="og:image:alt" content="DiaCraft diagramming software, illustrated with an octopus connecting shapes." />
+  <meta property="og:image:alt" content="RDrawCraft diagramming software, illustrated with an octopus connecting shapes." />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Draw diagrams with an AI agent over MCP · DiaCraft" />
-  <meta name="twitter:description" content="Connect an MCP client, and an AI agent can create a diagram in a session of its own or edit the drawing open on your screen, using DiaCraft’s own commands." />
+  <meta name="twitter:title" content="Draw diagrams with an AI agent over MCP · RDrawCraft" />
+  <meta name="twitter:description" content="Connect an MCP client, and an AI agent can create a diagram in a session of its own or edit the drawing open on your screen, using RDrawCraft’s own commands." />
   <meta name="twitter:image" content="https://diacraft.dev/assets/social.jpg" />
-  <meta name="twitter:image:alt" content="DiaCraft diagramming software, illustrated with an octopus connecting shapes." />
+  <meta name="twitter:image:alt" content="RDrawCraft diagramming software, illustrated with an octopus connecting shapes." />
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#efe9dc" />
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0b0c" />
   <link rel="icon" href="/assets/icon-32.png" type="image/png" sizes="32x32" />
@@ -31,13 +31,13 @@
     {
       "@context": "https://schema.org",
       "@type": "TechArticle",
-      "description": "Connect an MCP client, and an AI agent can create a diagram in a session of its own or edit the drawing open on your screen, using DiaCraft’s own commands.",
+      "description": "Connect an MCP client, and an AI agent can create a diagram in a session of its own or edit the drawing open on your screen, using RDrawCraft’s own commands.",
       "headline": "Draw diagrams with an AI agent over MCP",
       "image": "https://diacraft.dev/assets/social.jpg",
       "inLanguage": "en",
       "isPartOf": {
         "@type": "WebSite",
-        "name": "DiaCraft",
+        "name": "RDrawCraft",
         "url": "https://diacraft.dev/"
       },
       "url": "https://diacraft.dev/guides/agents"
@@ -48,7 +48,7 @@
   <a class="skip" href="#main">Skip to content</a>
   <header class="mast mast-ruled">
     <div class="wrap mast-inner">
-      <a class="brand" href="/" aria-label="DiaCraft home"><img src="/assets/icon-64.png" alt="" width="64" height="64" />DiaCraft</a>
+      <a class="brand" href="/" aria-label="RDrawCraft home"><img src="/assets/icon-64.png" alt="" width="64" height="64" />RDrawCraft</a>
       <nav class="links" aria-label="Main navigation">
         <a href="/features.html">Features</a>
         <a href="/guides/">Guides</a>
@@ -64,13 +64,13 @@
         <div class="page-title">
           <p class="label label-wire crumb"><a href="/guides/">Guides</a><i aria-hidden="true">/</i><span>5 of 5</span></p>
           <h1>Draw with <em>an AI agent</em></h1>
-          <p class="lead">An agent can create a diagram in its own session or edit the drawing you see on screen. Connect an MCP client to <code>diacraft-cli</code> to give it access to DiaCraft’s drawing commands.</p>
+          <p class="lead">An agent can create a diagram in its own session or edit the drawing you see on screen. Connect an MCP client to <code>rdrawcraft-cli</code> to give it access to RDrawCraft’s drawing commands.</p>
         </div>
         <nav class="head-route" aria-label="Drawing guides">
           <ol>
             <li><a href="/guides/getting-started.html"><span>Draw your first diagram</span></a></li>
             <li><a href="/guides/file-formats.html"><span>Open and save drawing files</span></a></li>
-            <li><a href="/guides/native-format.html"><span>Work with .diacraft files</span></a></li>
+            <li><a href="/guides/native-format.html"><span>Work with .rdrawcraft files</span></a></li>
             <li><a href="/guides/command-line.html"><span>Convert drawings from the command line</span></a></li>
             <li><a href="/guides/agents.html" aria-current="page"><span>Draw with an AI agent</span></a></li>
           </ol>
@@ -81,13 +81,13 @@
       <article class="prose">
         <section id="headless">
           <h2>Start a drawing in a headless session</h2>
-          <p>In your client’s Model Context Protocol (MCP) settings, add a server that communicates over standard input and output. Set its command to <code>diacraft-cli</code> and its two arguments to <code>mcp</code> and <code>--headless</code>. Use the full path to the executable if your client cannot find it. For clients with an <code>mcpServers</code> configuration, the entry looks like this.</p>
+          <p>In your client’s Model Context Protocol (MCP) settings, add a server that communicates over standard input and output. Set its command to <code>rdrawcraft-cli</code> and its two arguments to <code>mcp</code> and <code>--headless</code>. Use the full path to the executable if your client cannot find it. For clients with an <code>mcpServers</code> configuration, the entry looks like this.</p>
           <figure class="console">
             <figcaption class="console-bar">MCP client settings</figcaption>
             <pre class="term term-keep"><code>{
   <b>"mcpServers"</b>: {
-    <b>"diacraft"</b>: {
-      <b>"command"</b>: "diacraft-cli",
+    <b>"rdrawcraft"</b>: {
+      <b>"command"</b>: "rdrawcraft-cli",
       <b>"args"</b>: ["mcp", "--headless"]
     }
   }
@@ -96,21 +96,21 @@
           <p>Give the agent a destination you can find again. For example, replace the path in this request with an unused filename in an existing folder.</p>
           <blockquote class="ask">
             <p class="label">A request for the agent</p>
-            <p>Create a blank drawing. Put two rectangles labelled Draft and Review side by side, connect Draft to Review, and save the drawing as <code>/path/to/review.diacraft</code>.</p>
+            <p>Create a blank drawing. Put two rectangles labelled Draft and Review side by side, connect Draft to Review, and save the drawing as <code>/path/to/review.rdrawcraft</code>.</p>
           </blockquote>
           <figure class="sheet-fig">
             <img class="sheet-paper" src="/assets/hashed/sheet-two-steps.ed3181e3ed31.webp" alt="Two rectangles side by side, labelled Draft and Review, joined by a straight connector with an arrowhead at Review." width="960" height="286" loading="lazy" />
-            <figcaption>The drawing that request describes. This one was made with the commands an agent runs through <code>command_run</code> (<code>file.new</code>, <code>shape.drop</code>, <code>shape.set_text</code> and <code>connector.add</code>), and the picture is the part of the page with the shapes, from <code>diacraft-cli export</code>.</figcaption>
+            <figcaption>The drawing that request describes. This one was made with the commands an agent runs through <code>command_run</code> (<code>file.new</code>, <code>shape.drop</code>, <code>shape.set_text</code> and <code>connector.add</code>), and the picture is the part of the page with the shapes, from <code>rdrawcraft-cli export</code>.</figcaption>
           </figure>
           <p>The agent can use <code>command_list</code> to find commands and their parameters, and <code>command_run</code> to run them. A headless session ends with the server, so have the agent save the file before you close the client.</p>
           <p>To keep the agent’s files to a folder of your choice, add <code>"--automation-read-root"</code> and <code>"--automation-write-root"</code> to the arguments, each followed by the folder. The agent’s commands then open files only from the first and save, export and print only into the second, a path outside is refused, and the server tells the client which folders it keeps to. Without them, the agent reaches any file you can.</p>
         </section>
         <section id="visible-window">
           <h2>Work in the visible window</h2>
-          <p>Launch DiaCraft with its local control port enabled.</p>
+          <p>Launch RDrawCraft with its local control port enabled.</p>
           <figure class="console">
             <figcaption class="console-bar">Terminal</figcaption>
-            <pre class="term term-keep"><code><i>$ </i><b>diacraft</b> <span class="nowrap">--control</span> 7997</code></pre>
+            <pre class="term term-keep"><code><i>$ </i><b>rdrawcraft</b> <span class="nowrap">--control</span> 7997</code></pre>
           </figure>
           <p>In the client configuration, replace the argument list with this one and restart the MCP server.</p>
           <figure class="console">
@@ -136,15 +136,15 @@
     </div>
     <nav class="pager" aria-label="More guides">
       <div class="wrap">
-        <a href="/#download"><span class="label">You have read all five</span><b>Download <span class="nowrap">DiaCraft <span class="arrow" aria-hidden="true"></span></span></b></a>
+        <a href="/#download"><span class="label">You have read all five</span><b>Download <span class="nowrap">RDrawCraft <span class="arrow" aria-hidden="true"></span></span></b></a>
         <a href="/guides/"><span class="label">Overview</span><b>All <span class="nowrap">guides <span class="arrow" aria-hidden="true"></span></span></b></a>
       </div>
     </nav>
     <section class="closing closing-slim" aria-labelledby="closing-title">
       <div class="wrap closing-inner">
         <div class="closing-copy">
-          <h2 id="closing-title">Get <em>DiaCraft.</em></h2>
-          <div class="actions"><a class="btn" href="/#download">Download DiaCraft <span class="arrow arrow-down" aria-hidden="true"></span></a><a data-app="" href="https://diacraft.app/" class="btn btn-ghost">Open DiaCraft in your browser <span class="arrow" aria-hidden="true"></span></a></div>
+          <h2 id="closing-title">Get <em>RDrawCraft.</em></h2>
+          <div class="actions"><a class="btn" href="/#download">Download RDrawCraft <span class="arrow arrow-down" aria-hidden="true"></span></a><a data-app="" href="https://diacraft.app/" class="btn btn-ghost">Open RDrawCraft in your browser <span class="arrow" aria-hidden="true"></span></a></div>
           <p class="closing-note">Linux · Windows · macOS · Browser</p>
         </div>
         <img class="closing-art" src="/assets/hashed/octopus.79b55756b738.webp" alt="An engraved octopus holds a process rectangle and a decision diamond, joined by a connector." width="720" height="720" loading="lazy" />
@@ -155,16 +155,16 @@
     <div class="ruler" aria-hidden="true"><div class="wrap"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span><span>13</span></div></div>
     <div class="wrap foot-inner foot-block">
       <div class="foot-brand">
-        <a class="brand" href="/"><img src="/assets/icon-64.png" alt="" width="64" height="64" loading="lazy" />DiaCraft</a>
+        <a class="brand" href="/"><img src="/assets/icon-64.png" alt="" width="64" height="64" loading="lazy" />RDrawCraft</a>
         <p>Free diagram software for Linux, Windows, macOS and the browser. Open source, under the MIT or Apache 2.0 licence.</p>
       </div>
       <nav aria-label="Footer">
         <div><p class="label">Product</p><a href="/features.html">Features</a><a href="/feature-comparison.html">Feature comparison</a><a href="/vsdx-editor.html">Visio alternative</a><a href="/#download">Downloads</a><a href="/browser.html">In your browser</a><a href="/changelog.html">Changelog</a></div>
         <div><p class="label">Diagrams</p><a href="/flowcharts.html">Flowcharts</a><a href="/org-charts.html">Org charts</a><a href="/architecture-diagrams.html">Architecture</a></div>
         <div><p class="label">Guides</p><a href="/guides/">All guides</a><a href="/guides/getting-started.html">First diagram</a><a href="/guides/file-formats.html">File formats</a><a href="/guides/native-format.html">Native format</a><a href="/guides/command-line.html">Command line</a><a href="/guides/agents.html">AI agents</a></div>
-        <div><p class="label">Project</p><a data-repo="" href="https://github.com/intergrado/diacraft">GitHub</a><a data-repo="/issues" href="https://github.com/intergrado/diacraft/issues">Issues</a><a href="/privacy.html">Privacy</a></div>
+        <div><p class="label">Project</p><a data-repo="" href="https://github.com/Treboroliver/rdrawcraft">GitHub</a><a data-repo="/issues" href="https://github.com/Treboroliver/rdrawcraft/issues">Issues</a><a href="/privacy.html">Privacy</a></div>
       </nav>
-      <p class="legal">Visio is a trademark of the Microsoft group of companies. OpenDocument Format (ODF) is an OASIS Standard. LibreOffice is a registered trademark of The Document Foundation. OpenOffice and Apache OpenOffice are registered trademarks of The Apache Software Foundation. ArchiMate is a registered trademark of The Open Group. UML and BPMN are trademarks of the Object Management Group. draw.io is a registered trademark of draw.io Ltd. DiaCraft is not affiliated with or endorsed by Microsoft, OASIS, The Document Foundation, The Apache Software Foundation, The Open Group, the Object Management Group or draw.io Ltd.</p>
+      <p class="legal">Visio is a trademark of the Microsoft group of companies. OpenDocument Format (ODF) is an OASIS Standard. LibreOffice is a registered trademark of The Document Foundation. OpenOffice and Apache OpenOffice are registered trademarks of The Apache Software Foundation. ArchiMate is a registered trademark of The Open Group. UML and BPMN are trademarks of the Object Management Group. draw.io is a registered trademark of draw.io Ltd. RDrawCraft is not affiliated with or endorsed by Microsoft, OASIS, The Document Foundation, The Apache Software Foundation, The Open Group, the Object Management Group or draw.io Ltd.</p>
     </div>
   </footer>
 </body>

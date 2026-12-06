@@ -171,7 +171,7 @@ fn place(s: &mut Session, p: &Value) -> Result<Value> {
 /// page's targets as `shape.move` pulls the box it moves. **A shape's box is the one `shape.move` snaps** (`snap::bounds_each`: the box round the paths of a turned shape),
 /// made for all the shapes under one budget. `None` where the shapes are not all on the page (the edit then says so), or the snap has no box.
 fn snap_place(
-    doc: &diacraft_doc::Document,
+    doc: &rdrawcraft_doc::Document,
     read: Option<&crate::snap::SnapPage>,
     page: u32,
     ids: &[u32],

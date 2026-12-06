@@ -1,10 +1,10 @@
 [package]
-name = "diacraft-opc"
+name = "rdrawcraft-opc"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "DiaCraft OPC: a bounded, safe reader for the zip-based Open Packaging Conventions package every .vsdx is"
+description = "RDrawCraft OPC: a bounded, safe reader for the zip-based Open Packaging Conventions package every .vsdx is"
 publish = false
 
 [lints]
@@ -19,11 +19,11 @@ test-support = []
 [dependencies]
 # The ZIP archive (read in its `zipdir.rs` and `zipread.rs`, with no ZIP library; written in its `zipwrite.rs`) and the bounded XML tree.
 # What is left here is OPC: part names, the content types stream and relationships.
-diacraft-container = { workspace = true }
+rdrawcraft-container = { workspace = true }
 
 [dev-dependencies]
 # This crate's own tests read the counts of its work, so they turn its `test-support` feature on, whichever package is tested.
-diacraft-opc = { workspace = true, features = ["test-support"] }
+rdrawcraft-opc = { workspace = true, features = ["test-support"] }
 proptest = { workspace = true }
 # The tests' own ZIP writer (`tests/it/zipbuild.rs`) deflates and checksums the hostile archives it builds by hand: the versions the
 # container crate uses.

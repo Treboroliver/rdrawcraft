@@ -1,7 +1,7 @@
 //! Original contract vectors, not observations of another application.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use diacraft_doc::{CellAddr, Owner, Resolver, RowKey, SheetRef};
+use rdrawcraft_doc::{CellAddr, Owner, Resolver, RowKey, SheetRef};
 use serde_json::json;
 
 use super::flowchart_tests::{Dir, blank, id_of, ink_near, instance_geometry, num, px, render, run};
@@ -22,7 +22,7 @@ fn drop_at(s: &mut Session, master: &str, x: f64, y: f64) -> u32 {
     id_of(&run(s, "shape.drop", json!({"master": master, "page": 1, "x": x, "y": y})))
 }
 
-fn shape(s: &Session, id: u32) -> &diacraft_doc::Shape {
+fn shape(s: &Session, id: u32) -> &rdrawcraft_doc::Shape {
     let doc = s.document().unwrap();
     doc.shape(&doc.find_shape(Owner::Page(1), id).unwrap()).unwrap()
 }

@@ -4,7 +4,7 @@
 use std::path::PathBuf;
 use std::sync::Arc;
 
-use diacraft_ui_egui::FilePicker;
+use rdrawcraft_ui_egui::FilePicker;
 use egui::{Key, Modifiers};
 use serde_json::{Value as Json, json};
 
@@ -52,7 +52,7 @@ fn links_of(w: &mut Window, id: u32) -> Vec<Json> {
 }
 
 fn shown_text(w: &Window, id: u32) -> (String, Vec<String>) {
-    let v = diacraft_engine::draw::text_view(w.state().session().document().unwrap(), 1, id).unwrap();
+    let v = rdrawcraft_engine::draw::text_view(w.state().session().document().unwrap(), 1, id).unwrap();
     (v.chars, v.fields.iter().map(|f| f.text.clone()).collect())
 }
 
@@ -245,7 +245,7 @@ fn a_field_goes_where_the_caret_of_the_open_text_box_is_and_the_box_opens_again(
     press(&mut w, "field.field.page_number");
     press(&mut w, "field.ok");
     assert_eq!(shown_text(&w, id), ("ab".to_owned(), vec!["1".to_owned()]));
-    let at = diacraft_engine::draw::text_view(w.state().session().document().unwrap(), 1, id).unwrap().fields[0].at;
+    let at = rdrawcraft_engine::draw::text_view(w.state().session().document().unwrap(), 1, id).unwrap().fields[0].at;
     assert_eq!(at, 1, "between the two letters");
     assert_eq!(state(&w)["editingText"], true, "the box is open again");
 }
@@ -319,7 +319,7 @@ fn pictures_shows_the_chooser_and_the_file_chosen_becomes_a_selected_picture() {
     assert_eq!(ids.len(), 1, "the picture is a shape");
     assert_eq!(w.state().selection(), ids.as_slice(), "and the selection");
     let shape = w.state().session().document().unwrap().pages.get(0).unwrap().shapes.get(0).unwrap().clone();
-    assert_eq!(shape.kind, diacraft_doc::ShapeType::Foreign);
+    assert_eq!(shape.kind, rdrawcraft_doc::ShapeType::Foreign);
     assert!(shape.foreign.as_ref().unwrap().picture.is_some());
     assert_eq!(state(&w)["pictureDialog"], false);
     // A chooser that was cancelled inserts nothing.

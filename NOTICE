@@ -1,32 +1,32 @@
-DiaCraft
+RDrawCraft
 Copyright (c) 2026 the DiaCraft contributors.
 Licensed under the MIT License or the Apache License, Version 2.0, at your option
 (LICENSE-MIT, LICENSE-APACHE).
 
 Trademarks
 
-Visio is a trademark of the Microsoft group of companies. OpenDocument Format (ODF) is an OASIS Standard. LibreOffice is a registered trademark of The Document Foundation. OpenOffice and Apache OpenOffice are registered trademarks of The Apache Software Foundation. ArchiMate is a registered trademark of The Open Group. UML and BPMN are trademarks of the Object Management Group. draw.io is a registered trademark of draw.io Ltd. DiaCraft is not affiliated with or endorsed by Microsoft, OASIS, The Document Foundation, The Apache Software Foundation, The Open Group, the Object Management Group or draw.io Ltd.
+Visio is a trademark of the Microsoft group of companies. OpenDocument Format (ODF) is an OASIS Standard. LibreOffice is a registered trademark of The Document Foundation. OpenOffice and Apache OpenOffice are registered trademarks of The Apache Software Foundation. ArchiMate is a registered trademark of The Open Group. UML and BPMN are trademarks of the Object Management Group. draw.io is a registered trademark of draw.io Ltd. RDrawCraft is not affiliated with or endorsed by Microsoft, OASIS, The Document Foundation, The Apache Software Foundation, The Open Group, the Object Management Group or draw.io Ltd.
 
 Original branding artwork
 
-assets/branding/diacraft-icon-master.png and assets/branding/diacraft-cover.png are original
-AI-assisted artwork generated for DiaCraft on 2026-11-11 using the built-in image tool.
+assets/branding/rdrawcraft-icon-master.png and assets/branding/rdrawcraft-cover.png are original
+AI-assisted artwork generated for RDrawCraft on 2026-11-11 using the built-in image tool.
 They are offered under the project's MIT OR Apache-2.0
 terms, to the extent rights apply. The prompts, design references and output limits are in
 docs/branding.md. No sibling drawing, third-party logo or font file is included in these assets.
 
-assets/branding/diacraft-icon-256.png is a mechanical size export of the same original icon,
+assets/branding/rdrawcraft-icon-256.png is a mechanical size export of the same original icon,
 used by the native window and browser favicon under the same terms.
 
-assets/branding/diacraft-splash.png is a mechanical size export of the original cover (half its
-size, 256 colours), used as the background of the splash popup and About DiaCraft under the same terms.
+assets/branding/rdrawcraft-splash.png is a mechanical size export of the original cover (half its
+size, 256 colours), used as the background of the splash popup and About RDrawCraft under the same terms.
 
 Packaging and in-app artwork
 
 The document icons, format badges, installer pictures, disk backgrounds and in-app illustrations listed in
-ATTRIBUTION.md are original AI-assisted artwork generated for DiaCraft on 2026-11-28 using the built-in image tool. They are offered under the project's MIT OR Apache-2.0 terms, to
-the extent rights apply. The native .diacraft document icons use drawing A; the VSDX, VSSX, VSTX and ODG badges
-derive from its sheet; the WiX banner derives from the existing DiaCraft app icon master; and the WiX dialog, the disk
+ATTRIBUTION.md are original AI-assisted artwork generated for RDrawCraft on 2026-11-28 using the built-in image tool. They are offered under the project's MIT OR Apache-2.0 terms, to
+the extent rights apply. The native .rdrawcraft document icons use drawing A; the VSDX, VSSX, VSTX and ODG badges
+derive from its sheet; the WiX banner derives from the existing RDrawCraft app icon master; and the WiX dialog, the disk
 backgrounds and the in-app illustrations have their own original generation. The artwork itself is original;
 no third-party artwork was copied.
 
@@ -48,9 +48,9 @@ The Rust crates the programs are built from, on each platform, and their licence
 makes from Cargo.lock and the crates' own files. It carries each crate's licence and NOTICE text, so that the notices travel with the programs;
 it is in every download, and the window shows it (File, About, Third-party licences).
 
-Fonts inside the egui crate. The desktop app (apps/diacraft) and the web build (apps/diacraft-web, which runs
+Fonts inside the egui crate. The desktop app (apps/rdrawcraft) and the web build (apps/rdrawcraft-web, which runs
 the same window) each compile two typefaces into the binary, taken by name from the `epaint_default_fonts`
-crate (from the egui fork pinned in Cargo.toml). Neither is in this repository, and DiaCraft does not modify
+crate (from the egui fork pinned in Cargo.toml). Neither is in this repository, and RDrawCraft does not modify
 them:
 
 - Hack Regular. Copyright 2018 Source Foundry Authors, MIT License. It derives from DejaVu (public
@@ -59,14 +59,14 @@ them:
 - Ubuntu Light, from the Ubuntu Font Family. Copyright 2011 Canonical Ltd., Ubuntu Font Licence 1.0.
   https://design.ubuntu.com/font
 
-The `diacraft-fonts` crate (`crates/fonts/src/db.rs`) takes the same two typefaces from the same crate, by the same names, as the
+The `rdrawcraft-fonts` crate (`crates/fonts/src/db.rs`) takes the same two typefaces from the same crate, by the same names, as the
 last-resort faces of the font database that draws a drawing's text: Ubuntu Light for proportional text and Hack for monospace font
 names. They are the same bytes the window carries, so a binary holds each once.
 
-The same crate holds three more typefaces, none of which DiaCraft compiles in; they are listed below the
+The same crate holds three more typefaces, none of which RDrawCraft compiles in; they are listed below the
 check that keeps them out. egui registers the first of them, `egui-icons`, together with Hack and Ubuntu Light
 whenever its `default_fonts` feature is on, and compiles its bytes in whether or not the app installs it, so
-DiaCraft leaves that feature off. `cargo xtask ci` fails if Cargo.lock lists `epaint_default_fonts` as a
+RDrawCraft leaves that feature off. `cargo xtask ci` fails if Cargo.lock lists `epaint_default_fonts` as a
 dependency of `epaint`, which is where the feature shows for every member and every target (xtask/tests/it/
 workspace.rs); a second test in crates/ui-egui/tests/it/fonts.rs checks only the build it runs on. When the project began,
 the whole file of each of the five typefaces in the crate was searched for in the debug desktop binary and in
@@ -74,7 +74,7 @@ the release web build: Hack Regular and Ubuntu Light were found, and none of the
 
 - egui-icons: a 3.5 kB subset of emoji-icon-font (MIT License, Copyright (c) 2014 John Slegers,
   https://github.com/jslegers/emoji-icon-font) with five private-use glyphs: the Android, Windows, GitHub
-  and Apple logos and the word `git`. DiaCraft shows none of them. If the feature is ever turned on again, the
+  and Apple logos and the word `git`. RDrawCraft shows none of them. If the feature is ever turned on again, the
   bytes are back in the binary, and this notice must say so; the installed font definitions would still not
   list the icon font (src/fonts.rs).
 - Noto Emoji (SIL Open Font License 1.1) and the full emoji-icon-font (MIT), which egui's
@@ -83,23 +83,23 @@ the release web build: Hack Regular and Ubuntu Light were found, and none of the
 `deny.toml` allows `OFL-1.1` and `Ubuntu-font-1.0` because the crate declares its licence as
 "(MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0", an AND, whatever is compiled out of it.
 
-mimalloc. The desktop app (apps/diacraft) and the command line (apps/diacraft-cli) use mimalloc as their global allocator, through
+mimalloc. The desktop app (apps/rdrawcraft) and the command line (apps/rdrawcraft-cli) use mimalloc as their global allocator, through
 the `mimalloc` and `libmimalloc-sys` crates (Copyright 2019 Octavian Oncescu, MIT License; https://github.com/purpleprotocol/mimalloc_rust),
 which compile Microsoft's mimalloc, a C library (Copyright (c) 2018-2025 Microsoft Corporation, Daan Leijen, MIT License;
-https://github.com/microsoft/mimalloc), into those two binaries with the `cc` crate. DiaCraft does not modify it. The web build does not
+https://github.com/microsoft/mimalloc), into those two binaries with the `cc` crate. RDrawCraft does not modify it. The web build does not
 include it (the crates are target dependencies of the two apps, behind `cfg(not(target_arch = "wasm32"))`).
 
-option-ext. The desktop app (apps/diacraft) and the command line (apps/diacraft-cli) keep the person's settings with craft-settings (storytold/craft-libs,
+option-ext. The desktop app (apps/rdrawcraft) and the command line (apps/rdrawcraft-cli) keep the person's settings with craft-settings (storytold/craft-libs,
 MIT OR Apache-2.0), which finds the platform's folders with the `dirs` crate (MIT OR Apache-2.0) and, through it, the `option-ext` crate (Copyright Simon
-Ochsenreither, Mozilla Public License 2.0; https://github.com/soc/option-ext). DiaCraft uses `option-ext` as published, unmodified: its source code is at that
+Ochsenreither, Mozilla Public License 2.0; https://github.com/soc/option-ext). RDrawCraft uses `option-ext` as published, unmodified: its source code is at that
 address, and its licence text is in THIRD-PARTY-LICENSES.txt. The web build includes none of the three (a target dependency, behind `cfg(not(target_arch = "wasm32"))`);
 it keeps the settings in the browser's `localStorage`.
 
-Unicode data (ICU and CLDR). The language tables of the `diacraft-doc` crate (crates/doc/src/lang/lcid.rs, names.rs, quotes.rs and scripts.rs, made by
+Unicode data (ICU and CLDR). The language tables of the `rdrawcraft-doc` crate (crates/doc/src/lang/lcid.rs, names.rs, quotes.rs and scripts.rs, made by
 `cargo xtask langdata`) are made from data of Unicode, Inc. under the Unicode License V3 (SPDX Unicode-3.0): the pairs of LCID numbers and language tags from the
 file icu4c/source/common/locmap.cpp of ICU4C at release-79.1 (https://github.com/unicode-org/icu), and the English names of languages, scripts and regions, the
 quotation marks and the likely scripts of languages from the JSON release 49.0.0 of the Unicode Common Locale Data Repository
-(https://github.com/unicode-org/cldr-json). DiaCraft changes the data only by choosing rows and writing them as Rust tables; the generator, the pinned releases and the
+(https://github.com/unicode-org/cldr-json). RDrawCraft changes the data only by choosing rows and writing them as Rust tables; the generator, the pinned releases and the
 checks are in xtask/src/langdata.rs and docs/development.md, and each table names its sources in its first lines. The licence's notice is kept here, as it asks:
 
   UNICODE LICENSE V3
@@ -148,3 +148,10 @@ checks are in xtask/src/langdata.rs and docs/development.md, and each table name
 Portions are copied or adapted from the storytold craft apps (MIT OR Apache-2.0, Copyright (c) 2026
 ArtCraft Team and the respective app's contributors). The list of copied files is in docs/provenance.md.
 
+
+
+Origin
+
+RDrawCraft is derived from DiaCraft (https://github.com/intergrado/diacraft), copyright (c) 2026
+the DiaCraft contributors, used under the MIT or Apache-2.0 licence. The original copyright
+and licence notices are kept in LICENSE-MIT and LICENSE-APACHE.

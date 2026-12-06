@@ -7,11 +7,11 @@
 
 use std::sync::Arc;
 
-use diacraft_calc::{CellAddress, EvalCtx, EvalOptions, Evaluator, Value};
-use diacraft_doc::{Cell, CellAddr, CellEdit, Document, Owner, ShapeRef, SheetRef, WriteOrigin};
-use diacraft_render::{Limits, Parallel, Renderer, SkipKind, WorkedCache};
-use diacraft_testkit::build::{ShapeBuilder, StyleBuilder};
-use diacraft_testkit::theme::ThemeXml;
+use rdrawcraft_calc::{CellAddress, EvalCtx, EvalOptions, Evaluator, Value};
+use rdrawcraft_doc::{Cell, CellAddr, CellEdit, Document, Owner, ShapeRef, SheetRef, WriteOrigin};
+use rdrawcraft_render::{Limits, Parallel, Renderer, SkipKind, WorkedCache};
+use rdrawcraft_testkit::build::{ShapeBuilder, StyleBuilder};
+use rdrawcraft_testkit::theme::ThemeXml;
 
 use crate::support::*;
 
@@ -64,7 +64,7 @@ fn themed_by_a_style(n: u32) -> Document {
 
 /// What the theme gives the fill of the first shape: the colour the whole page must be drawn in.
 fn themed_fill(doc: &Document) -> (u8, u8, u8) {
-    let mut ctx = EvalCtx::new(EvalOptions::default(), diacraft_calc::Budget::with_steps(1_000_000));
+    let mut ctx = EvalCtx::new(EvalOptions::default(), rdrawcraft_calc::Budget::with_steps(1_000_000));
     let mut ev = Evaluator::new(doc, &mut ctx);
     let cell = CellAddress::new(SheetRef::Shape(ShapeRef::top(Owner::Page(1), 0)), CellAddr::direct("FillForegnd"));
     match ev.evaluate_worked_out(&cell) {
@@ -139,7 +139,7 @@ fn the_cache_of_one_document_is_not_used_for_a_document_that_was_changed() {
     assert!(fill_at(&first, 0, old));
     let mut changed = Document::clone(&before);
     let top = SheetRef::Shape(ShapeRef::top(Owner::Page(1), 0));
-    let edit = CellEdit::Value(diacraft_doc::Value::from_text("3"));
+    let edit = CellEdit::Value(rdrawcraft_doc::Value::from_text("3"));
     changed.write_cell(&top, &CellAddr::direct("QuickStyleFillColor"), edit, WriteOrigin::Drawing).unwrap();
     let now = themed_fill(&changed);
     assert_ne!(now, old, "the edit moves the theme's answer for the shape");

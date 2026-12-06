@@ -25,8 +25,8 @@
 //!
 //! The function that tells within from beyond ([`class_of`]) and the ones that read a scale ([`usable_length`], [`scale_of`]) are small, pure and total.
 
-use diacraft_calc::Changes;
-use diacraft_doc::{Cell, CellAddr, CellName, Document, FormulaSlot, Owner, Shape, ShapeRef, Sheet, SheetRef, Value};
+use rdrawcraft_calc::Changes;
+use rdrawcraft_doc::{Cell, CellAddr, CellName, Document, FormulaSlot, Owner, Shape, ShapeRef, Sheet, SheetRef, Value};
 
 use super::read::{Pose, Reader};
 use super::worked::Worked;

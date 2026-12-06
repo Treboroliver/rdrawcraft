@@ -1,6 +1,6 @@
 //! Unit tests of the layout settings: the codes of `PlaceStyle`, the choice of a style by name.
 
-use diacraft_layout::{Align, Direction, Side, Style};
+use rdrawcraft_layout::{Align, Direction, Side, Style};
 
 use super::{alignment_name, choose, direction_name, kind_name, place_code, style_of_code};
 

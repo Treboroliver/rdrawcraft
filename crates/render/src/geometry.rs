@@ -1,12 +1,12 @@
-//! A shape's `Geometry` sections, read from its resolved sheet and built into paths by `diacraft_geom`.
+//! A shape's `Geometry` sections, read from its resolved sheet and built into paths by `rdrawcraft_geom`.
 //!
 //! The sections and rows are the shape's effective ones (the master's rows and the shape's own, merged cell by cell),
 //! each cell read as saved, **and a cell that holds a formula and no saved value worked out** (as every cell the renderer reads: `read.rs`): a row of
 //! `X` of `Width` and no value is 2 inches and not 0. `geom` takes numbers, so this module is the one place a row's cells become a [`GeomRow`].
 
-use diacraft_doc::{CellAddr, CellName, EffectiveRow, Resolved, Resolver, SectionKey, SheetRef};
-use diacraft_geom::kurbo::{BezPath, Size};
-use diacraft_geom::{BuiltPaths, GeomRow, Nurbs, Polyline, SectionFlags, build_paths};
+use rdrawcraft_doc::{CellAddr, CellName, EffectiveRow, Resolved, Resolver, SectionKey, SheetRef};
+use rdrawcraft_geom::kurbo::{BezPath, Size};
+use rdrawcraft_geom::{BuiltPaths, GeomRow, Nurbs, Polyline, SectionFlags, build_paths};
 
 use crate::limits::MAX_GEOMETRY_SECTIONS;
 use crate::read::{Cx, Val};
@@ -102,7 +102,7 @@ fn geom_row(kind: &str, c: &RowCells<'_, '_>) -> Option<GeomRow> {
 }
 
 /// The rows of a section, as `geom` rows, and how many were left out: a row of a type nobody lists. For a caller outside a frame (the engine's snapping
-/// builds a shape's paths from the rows it resolved); [`build_paths`](diacraft_geom::build_paths) takes the rows.
+/// builds a shape's paths from the rows it resolved); [`build_paths`](rdrawcraft_geom::build_paths) takes the rows.
 pub fn geom_rows(rows: &[EffectiveRow<'_>]) -> (Vec<GeomRow>, usize) {
     geom_rows_by(rows, |_, _, _| None)
 }

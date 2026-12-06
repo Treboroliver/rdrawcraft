@@ -8,7 +8,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellName, Document, MAX_SECTIONS_PER_SHEET, MAX_SHAPES_PER_PAGE, Owner, Section, Shape, ShapeRef, ShapeType, Sheet, SheetRef,
 };
 use kurbo::{Affine, BezPath, Point, Rect, Shape as _, Vec2};
@@ -804,7 +804,7 @@ mod tests {
 
     /// A circle of radius 1 as 36 lines, at the page's point `at`, as a shape of constants.
     fn circle_shape(id: u32, at: (f64, f64)) -> Shape {
-        use diacraft_doc::{Links, Row, Value};
+        use rdrawcraft_doc::{Links, Row, Value};
         let constant = |n: f64| Cell::constant(Value::from_text(&format!("{n}")));
         let mut sheet = Sheet { links: Links { line: Some(0), fill: Some(0), text: Some(0) }, ..Sheet::default() };
         for (name, v) in [
@@ -840,9 +840,9 @@ mod tests {
 
     fn page_of_circles(n: u32) -> Document {
         let mut doc = Document::empty();
-        let mut page = diacraft_doc::Page::new(1, "P");
+        let mut page = rdrawcraft_doc::Page::new(1, "P");
         let shapes = (1..=n).map(|id| Arc::new(circle_shape(id, (f64::from(id % 20) * 3.0, f64::from(id / 20) * 3.0)))).collect();
-        page.shapes = diacraft_doc::ShapeList::from_vec(shapes);
+        page.shapes = rdrawcraft_doc::ShapeList::from_vec(shapes);
         doc.pages.push(Arc::new(page));
         doc
     }

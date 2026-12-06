@@ -1,8 +1,8 @@
 //! A package written as a flat document: `WriteOptions::form` asks for it, the package's parts
 //! become the children of one `office:document` in the order, and its pictures go inline; what the specs give no rule for is refused in words.
 
-use diacraft_doc::Document;
-use diacraft_odg::{Form, Limits, OriginalPackage, SaveNote, Variant, WriteError, WriteOptions, Written, read, sniff_form, write_with};
+use rdrawcraft_doc::Document;
+use rdrawcraft_odg::{Form, Limits, OriginalPackage, SaveNote, Variant, WriteError, WriteOptions, Written, read, sniff_form, write_with};
 
 use crate::build::{TEMPLATE, package};
 use crate::drawing::{Drawing, meta, settings};
@@ -40,7 +40,7 @@ fn package_of(d: &Drawing, media: &str) -> Vec<u8> {
 }
 
 /// The writer asked for a flat document.
-fn save_flat(doc: &Document, bytes: &[u8], index: &diacraft_odg::ShapeIndex) -> Result<Written, WriteError> {
+fn save_flat(doc: &Document, bytes: &[u8], index: &rdrawcraft_odg::ShapeIndex) -> Result<Written, WriteError> {
     write_with(doc, Some(&OriginalPackage { bytes, index }), &WriteOptions { form: Some(Form::Flat), ..WriteOptions::default() })
 }
 
@@ -359,10 +359,10 @@ fn odg_package_a_conversion_is_refused_for_the_memory_it_would_hold_before_a_pic
     d.files.push(("Pictures/a.png".to_owned(), big));
     let o = open_bytes(package_of(&d, crate::build::DRAWING));
     let with = |memory: u64| {
-        let mut work = diacraft_odg::WriteWork::default();
+        let mut work = rdrawcraft_odg::WriteWork::default();
         let options =
             WriteOptions { form: Some(Form::Flat), limits: Limits { max_write_memory: memory, ..Limits::default() }, ..WriteOptions::default() };
-        let result = diacraft_odg::write_counted(&o.doc, Some(&OriginalPackage { bytes: &o.bytes, index: &o.index }), &options, &mut work);
+        let result = rdrawcraft_odg::write_counted(&o.doc, Some(&OriginalPackage { bytes: &o.bytes, index: &o.index }), &options, &mut work);
         (result.map(|w| w.bytes.len()).map_err(|e| e.class()), work.package.inflated)
     };
     // The picture is 400,000 bytes, four times that (the picture, its characters, the part they go into and what that is made into) is 1,600,000.
@@ -375,10 +375,10 @@ fn odg_package_a_conversion_is_refused_for_the_memory_it_would_hold_before_a_pic
     let mut twice = d.clone();
     twice.pages = twice.pages.replace("</draw:page>", &format!("{}</draw:page>", crate::flat::frame("<draw:image xlink:href=\"Pictures/a.png\"/>")));
     let o2 = open_bytes(package_of(&twice, crate::build::DRAWING));
-    let mut work = diacraft_odg::WriteWork::default();
+    let mut work = rdrawcraft_odg::WriteWork::default();
     let options =
         WriteOptions { form: Some(Form::Flat), limits: Limits { max_write_memory: 2_500_000, ..Limits::default() }, ..WriteOptions::default() };
-    let result = diacraft_odg::write_counted(&o2.doc, Some(&OriginalPackage { bytes: &o2.bytes, index: &o2.index }), &options, &mut work);
+    let result = rdrawcraft_odg::write_counted(&o2.doc, Some(&OriginalPackage { bytes: &o2.bytes, index: &o2.index }), &options, &mut work);
     assert_eq!(result.err().map(|e| e.class()), Some("write_limit"), "two copies of 400,000 bytes, four times each, are past 2,500,000");
 }
 
@@ -501,7 +501,7 @@ fn odg_package_the_estimate_of_a_conversion_is_exact_at_its_limit() {
 #[test]
 fn odg_package_the_comparison_of_the_names_of_the_two_parts_is_counted() {
     let o = open_bytes(package_of(&producer(), crate::build::DRAWING));
-    let mut work = diacraft_odg::WriteWork::default();
+    let mut work = rdrawcraft_odg::WriteWork::default();
     let options = WriteOptions { form: Some(Form::Flat), ..WriteOptions::default() };
     write_counted_ok(&o, &options, &mut work);
     // `content.xml` holds the automatic style `gr1`, and `styles.xml` the layout `PM1`: two names in all.
@@ -511,13 +511,13 @@ fn odg_package_the_comparison_of_the_names_of_the_two_parts_is_counted() {
     more.auto.push_str(r#"<style:style style:name="gr2" style:family="graphic"/><style:style style:name="gr3" style:family="graphic"/>"#);
     more.styles_auto.push_str(r#"<style:page-layout style:name="PM2"/>"#);
     let o = open_bytes(package_of(&more, crate::build::DRAWING));
-    let mut work = diacraft_odg::WriteWork::default();
+    let mut work = rdrawcraft_odg::WriteWork::default();
     write_counted_ok(&o, &options, &mut work);
     assert_eq!(work.order_steps, 5);
 }
 
-fn write_counted_ok(o: &crate::write_core::Open, options: &WriteOptions, work: &mut diacraft_odg::WriteWork) {
-    let saved = diacraft_odg::write_counted(&o.doc, Some(&OriginalPackage { bytes: &o.bytes, index: &o.index }), options, work);
+fn write_counted_ok(o: &crate::write_core::Open, options: &WriteOptions, work: &mut rdrawcraft_odg::WriteWork) {
+    let saved = rdrawcraft_odg::write_counted(&o.doc, Some(&OriginalPackage { bytes: &o.bytes, index: &o.index }), options, work);
     assert!(saved.is_ok(), "{:?}", saved.err().map(|e| e.to_string()));
 }
 

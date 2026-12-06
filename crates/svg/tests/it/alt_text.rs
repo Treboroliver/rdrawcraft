@@ -1,11 +1,11 @@
 //! The alt text of a shape and a page in the SVG file (and the owner's ruling of 2026-11-26 that a shape with no alt text
 //! has its name as the `<title>`). Each file is read back with the strict parser of `opc`, which knows nothing of the writer, and every assertion is a value of what it read.
 
-use diacraft_doc::{Document, RowKey};
-use diacraft_opc::xml::El;
-use diacraft_render::Renderer;
-use diacraft_svg::{SvgOptions, export_page};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Document, RowKey};
+use rdrawcraft_opc::xml::El;
+use rdrawcraft_render::Renderer;
+use rdrawcraft_svg::{SvgOptions, export_page};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
 
 use crate::support::*;
 
@@ -58,7 +58,7 @@ fn groups(root: &El) -> Vec<(&El, String, Option<String>)> {
 
 fn exported(doc: &Document, options: &SvgOptions) -> (String, El) {
     let out = export_page(&mut Renderer::new(), doc, 1, options).expect("exports");
-    let root = diacraft_opc::xml::parse(&out.bytes).expect("a well-formed SVG file");
+    let root = rdrawcraft_opc::xml::parse(&out.bytes).expect("a well-formed SVG file");
     (String::from_utf8(out.bytes).expect("UTF-8"), root)
 }
 

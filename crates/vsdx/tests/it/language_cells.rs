@@ -8,12 +8,12 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::lang;
-use diacraft_doc::{Cell, CellAddr, CellEdit, Document, FormulaSlot, Owner, RowKey, ShapeRef, SheetRef, Value, WriteOrigin};
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, cell, shape_with};
-use diacraft_vsdx::{OriginalBytes, WriteOptions, Written, write_with};
+use rdrawcraft_doc::lang;
+use rdrawcraft_doc::{Cell, CellAddr, CellEdit, Document, FormulaSlot, Owner, RowKey, ShapeRef, SheetRef, Value, WriteOrigin};
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, cell, shape_with};
+use rdrawcraft_vsdx::{OriginalBytes, WriteOptions, Written, write_with};
 
 use crate::model_writer::{model_write, text_of};
 use crate::read_ok;
@@ -148,7 +148,7 @@ fn what_a_new_drawing_is_written_as_reads_back_in_the_languages_it_held() {
 
 #[test]
 fn the_model_writer_writes_a_drawing_that_came_from_a_file_with_the_language_cells_as_the_tag_alone() {
-    // A drawing that holds a package (one read from a file) is written from the model alone; a model from another source (a `.diacraft` file of an earlier build) holds the string form.
+    // A drawing that holds a package (one read from a file) is written from the model alone; a model from another source (a `.rdrawcraft` file of an earlier build) holds the string form.
     let (mut doc, _) = read_ok(&file_with(&[&cell("LangID", "en-US"), &cell("LangID", "fr-FR")]));
     write_cell(&mut doc, 1, typed("fr-CA"));
     let written = model_write(&doc, false);
@@ -250,11 +250,11 @@ fn a_number_and_the_string_form_are_both_read_and_both_mean_the_language() {
 #[test]
 fn plain_languages_changes_what_it_must_and_finds_nothing_more_in_what_it_gave() {
     let doc = drawing();
-    let plain_doc = diacraft_vsdx::plain_languages(&doc, None).expect("the string form is in the drawing");
-    assert!(diacraft_vsdx::plain_languages(&plain_doc, None).is_none(), "what it gave stands");
+    let plain_doc = rdrawcraft_vsdx::plain_languages(&doc, None).expect("the string form is in the drawing");
+    assert!(rdrawcraft_vsdx::plain_languages(&plain_doc, None).is_none(), "what it gave stands");
     // A drawing with no such cell is not copied.
     let none = DocBuilder::new().page(1, PageBuilder::new().name("Page-1").shape(ShapeBuilder::new(1).cell("PinX", "1"))).build();
-    assert!(diacraft_vsdx::plain_languages(&none, None).is_none());
+    assert!(rdrawcraft_vsdx::plain_languages(&none, None).is_none());
     // The cells it gave are the tag alone, in the model.
     let cell = held(&plain_doc, 1);
     assert_eq!(cell.value.as_ref().map(Value::text), Some("fr-FR"));
@@ -277,14 +277,14 @@ fn many_shapes(shapes: u32) -> Document {
 #[test]
 fn the_walk_looks_at_each_sheet_once_and_writes_each_cell_once() {
     let doc = many_shapes(3_000);
-    let (sheets, cells) = (diacraft_vsdx::work::language_sheets_walked(), diacraft_vsdx::work::language_cells_written());
-    let plain_doc = diacraft_vsdx::plain_languages(&doc, None).expect("every shape holds the string form");
-    let sheets = diacraft_vsdx::work::language_sheets_walked() - sheets;
-    let cells = diacraft_vsdx::work::language_cells_written() - cells;
+    let (sheets, cells) = (rdrawcraft_vsdx::work::language_sheets_walked(), rdrawcraft_vsdx::work::language_cells_written());
+    let plain_doc = rdrawcraft_vsdx::plain_languages(&doc, None).expect("every shape holds the string form");
+    let sheets = rdrawcraft_vsdx::work::language_sheets_walked() - sheets;
+    let cells = rdrawcraft_vsdx::work::language_cells_written() - cells;
     assert_eq!(cells, 3_000, "one write for each cell");
     // The shapes, the page's sheet, the document's and the root style's.
     assert_eq!(sheets, 3_003, "one look at each sheet");
-    assert!(diacraft_vsdx::plain_languages(&plain_doc, None).is_none());
+    assert!(rdrawcraft_vsdx::plain_languages(&plain_doc, None).is_none());
 }
 
 #[test]
@@ -295,10 +295,10 @@ fn a_save_into_a_file_looks_only_at_the_sheets_an_edit_copied() {
     let mut doc = base.clone();
     let sheet = SheetRef::Shape(ShapeRef::top(Owner::Page(1), 1_500));
     doc.write_cell(&sheet, &row("Character", 0, "LangID"), CellEdit::Cell(typed("de-DE")), WriteOrigin::AutomationForce).unwrap();
-    let (sheets, cells) = (diacraft_vsdx::work::language_sheets_walked(), diacraft_vsdx::work::language_cells_written());
-    let plain_doc = diacraft_vsdx::plain_languages(&doc, Some(&base)).expect("the edited cell");
-    let sheets = diacraft_vsdx::work::language_sheets_walked() - sheets;
-    let cells = diacraft_vsdx::work::language_cells_written() - cells;
+    let (sheets, cells) = (rdrawcraft_vsdx::work::language_sheets_walked(), rdrawcraft_vsdx::work::language_cells_written());
+    let plain_doc = rdrawcraft_vsdx::plain_languages(&doc, Some(&base)).expect("the edited cell");
+    let sheets = rdrawcraft_vsdx::work::language_sheets_walked() - sheets;
+    let cells = rdrawcraft_vsdx::work::language_cells_written() - cells;
     assert_eq!(cells, 1);
     assert!(sheets <= 4, "the edited shape and the page that holds it, not the 3,000: {sheets}");
     let edited =
@@ -309,9 +309,9 @@ fn a_save_into_a_file_looks_only_at_the_sheets_an_edit_copied() {
             .clone();
     assert_eq!(edited.value.as_ref().map(Value::text), Some("de-DE"));
     // A drawing that is the baseline is not looked at at all.
-    let before = diacraft_vsdx::work::language_sheets_walked();
-    assert!(diacraft_vsdx::plain_languages(&base, Some(&base)).is_none());
-    assert_eq!(diacraft_vsdx::work::language_sheets_walked(), before, "the very allocations the baseline holds");
+    let before = rdrawcraft_vsdx::work::language_sheets_walked();
+    assert!(rdrawcraft_vsdx::plain_languages(&base, Some(&base)).is_none());
+    assert_eq!(rdrawcraft_vsdx::work::language_sheets_walked(), before, "the very allocations the baseline holds");
 }
 
 /// One shape whose `Character` section holds `rows` rows, each `LangID` the string form.
@@ -326,39 +326,39 @@ fn many_rows(rows: u32) -> Document {
 #[test]
 fn a_section_of_many_rows_is_written_in_one_write_for_each_row() {
     let doc = many_rows(20_000);
-    let cells = diacraft_vsdx::work::language_cells_written();
-    let plain_doc = diacraft_vsdx::plain_languages(&doc, None).expect("every row holds the string form");
-    assert_eq!(diacraft_vsdx::work::language_cells_written() - cells, 20_000);
-    assert!(diacraft_vsdx::plain_languages(&plain_doc, None).is_none());
+    let cells = rdrawcraft_vsdx::work::language_cells_written();
+    let plain_doc = rdrawcraft_vsdx::plain_languages(&doc, None).expect("every row holds the string form");
+    assert_eq!(rdrawcraft_vsdx::work::language_cells_written() - cells, 20_000);
+    assert!(rdrawcraft_vsdx::plain_languages(&plain_doc, None).is_none());
 }
 
 /// The most rows a section holds, written at a measured time (`--ignored --nocapture`): a hang guard of a minute, and no cost held to a time.
 #[test]
 #[ignore = "timed: the section of the most rows the model holds"]
 fn a_section_of_the_most_rows_is_written_within_a_minute() {
-    let doc = many_rows(u32::try_from(diacraft_doc::MAX_ROWS_PER_SECTION).unwrap());
+    let doc = many_rows(u32::try_from(rdrawcraft_doc::MAX_ROWS_PER_SECTION).unwrap());
     let start = std::time::Instant::now();
-    let plain_doc = diacraft_vsdx::plain_languages(&doc, None).expect("every row holds the string form");
+    let plain_doc = rdrawcraft_vsdx::plain_languages(&doc, None).expect("every row holds the string form");
     let took = start.elapsed();
-    eprintln!("plain_languages on {} rows: {took:?}", diacraft_doc::MAX_ROWS_PER_SECTION);
+    eprintln!("plain_languages on {} rows: {took:?}", rdrawcraft_doc::MAX_ROWS_PER_SECTION);
     assert!(took < std::time::Duration::from_secs(60), "{took:?}");
-    assert!(diacraft_vsdx::plain_languages(&plain_doc, None).is_none());
+    assert!(rdrawcraft_vsdx::plain_languages(&plain_doc, None).is_none());
 }
 
 #[test]
 fn groups_nested_as_deep_as_the_model_allows_are_reached_and_no_deeper() {
     // A group inside a group, a few more levels than the model's depth: the cell of each level the model holds is written, and the walk is not as deep as the nesting is.
-    let levels = diacraft_doc::MAX_SHAPE_DEPTH + 10;
+    let levels = rdrawcraft_doc::MAX_SHAPE_DEPTH + 10;
     let mut shape = ShapeBuilder::new(u32::try_from(levels).unwrap()).group().set(row("Character", 0, "LangID"), typed("ja-JP"));
     for id in (1..levels).rev() {
         shape = ShapeBuilder::new(u32::try_from(id).unwrap()).group().set(row("Character", 0, "LangID"), typed("ja-JP")).child(shape);
     }
     let doc = DocBuilder::new().page(1, PageBuilder::new().name("Page-1").shape(shape)).build();
-    let cells = diacraft_vsdx::work::language_cells_written();
-    let plain_doc = diacraft_vsdx::plain_languages(&doc, None).expect("the levels the model holds");
-    assert_eq!(diacraft_vsdx::work::language_cells_written() - cells, u64::try_from(diacraft_doc::MAX_SHAPE_DEPTH).unwrap());
+    let cells = rdrawcraft_vsdx::work::language_cells_written();
+    let plain_doc = rdrawcraft_vsdx::plain_languages(&doc, None).expect("the levels the model holds");
+    assert_eq!(rdrawcraft_vsdx::work::language_cells_written() - cells, u64::try_from(rdrawcraft_doc::MAX_SHAPE_DEPTH).unwrap());
     // The levels the model does not hold are not looked at, so nothing more is found in what it gave.
-    assert!(diacraft_vsdx::plain_languages(&plain_doc, None).is_none());
+    assert!(rdrawcraft_vsdx::plain_languages(&plain_doc, None).is_none());
 }
 
 #[test]
@@ -380,9 +380,9 @@ fn a_cell_of_a_second_row_of_one_key_is_left_as_it_is_and_never_written_over_the
     let shape = Arc::make_mut(page.shapes.get_mut(0).unwrap());
     let sheet = Arc::make_mut(&mut shape.sheet);
     let section = sheet.sections.iter_mut().find(|s| s.name.as_str() == "Character").unwrap();
-    let mut second = diacraft_doc::Row { ix: Some(0), ..diacraft_doc::Row::default() };
-    second.cells.insert(diacraft_doc::CellName::new("LangID"), typed("fr-FR"));
+    let mut second = rdrawcraft_doc::Row { ix: Some(0), ..rdrawcraft_doc::Row::default() };
+    second.cells.insert(rdrawcraft_doc::CellName::new("LangID"), typed("fr-FR"));
     Arc::make_mut(section).rows.push(Arc::new(second));
-    assert!(diacraft_vsdx::plain_languages(&doc, None).is_none(), "the second row's cell is not a cell an address can name");
+    assert!(rdrawcraft_vsdx::plain_languages(&doc, None).is_none(), "the second row's cell is not a cell an address can name");
     assert_eq!(held(&doc, 0).value.as_ref().map(Value::text), Some("en-US"), "the first row's cell is as it was");
 }

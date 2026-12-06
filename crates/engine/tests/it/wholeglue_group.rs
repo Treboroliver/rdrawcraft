@@ -1,10 +1,10 @@
-//! A connector inside a group, glued to the whole of a sibling shape with its other end free, goes the whole way round the four formats (`.odg`, `.diacraft`, VSDX, `.diacraft`, `.odg`).
+//! A connector inside a group, glued to the whole of a sibling shape with its other end free, goes the whole way round the four formats (`.odg`, `.rdrawcraft`, VSDX, `.rdrawcraft`, `.odg`).
 //!
 //! The VSDX the third convert writes holds, for such an end, the glue formulas and the trigger of whole-shape glue and the cells of a connector the application routes. The `.odg` that is
 //! written from what that file reads back must be written, and must give back what the file has: the last convert refused it, "a shape that carries tier 2 is not read back as the model
 //! has it: a cell of the shape" (a connector outside a group was written).
 //!
-//! **The cause:** a cell DiaCraft's data carries on a connector that the markup cannot say (the glue formula of an end) is judged by the reader against the markup's own ends, which are
+//! **The cause:** a cell RDrawCraft's data carries on a connector that the markup cannot say (the glue formula of an end) is judged by the reader against the markup's own ends, which are
 //! the page's, while the model holds the ends of a member of a group in the group's frame. The carried end was taken for one another program had moved, and the file's own end stood: no
 //! formula, so the file did not read back as the model had it. A connector outside a group has the page for its frame, and was written. The writer now carries the ends of a member in the
 //! page's frame, which the reader takes the group's corner off, as it does the markup's.
@@ -12,8 +12,8 @@
 //! The drawing is built in code from the vector: a page that holds a group with a rectangle (text "Alder") and a connector of type line glued to the rectangle as a whole
 //! (`draw:start-shape` and no glue point), whose other end is free.
 
-use diacraft_doc::{Document, Shape, ShapeList, Value};
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_doc::{Document, Shape, ShapeList, Value};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::json;
 
 use crate::odg_build::{Dir, Drawing};
@@ -63,10 +63,10 @@ fn convert(dir: &Dir, from: &str, to: &str) -> Result<(), String> {
 
 /// The four converts of the crossing, from `a.odg`; the message of the one that was refused.
 fn crossing(dir: &Dir) -> Result<(), String> {
-    convert(dir, "a.odg", "a.diacraft").map_err(|e| format!("a.odg to a.diacraft: {e}"))?;
-    convert(dir, "a.diacraft", "b.vsdx").map_err(|e| format!("a.diacraft to b.vsdx: {e}"))?;
-    convert(dir, "b.vsdx", "c.diacraft").map_err(|e| format!("b.vsdx to c.diacraft: {e}"))?;
-    convert(dir, "c.diacraft", "d.odg").map_err(|e| format!("c.diacraft to d.odg: {e}"))
+    convert(dir, "a.odg", "a.rdrawcraft").map_err(|e| format!("a.odg to a.rdrawcraft: {e}"))?;
+    convert(dir, "a.rdrawcraft", "b.vsdx").map_err(|e| format!("a.rdrawcraft to b.vsdx: {e}"))?;
+    convert(dir, "b.vsdx", "c.rdrawcraft").map_err(|e| format!("b.vsdx to c.rdrawcraft: {e}"))?;
+    convert(dir, "c.rdrawcraft", "d.odg").map_err(|e| format!("c.rdrawcraft to d.odg: {e}"))
 }
 
 /// The model of the file `name`: a session of its own reads it.
@@ -111,7 +111,7 @@ fn the_same_connector_in_a_group_in_a_group_goes_the_whole_way_round() {
     assert_eq!(crossing(&dir), Ok(()));
 }
 
-/// A file that was written and does not give the glue back would be as bad as a refused one: the `.odg` is read again and its connector holds what the `.diacraft` file's holds, the glue
+/// A file that was written and does not give the glue back would be as bad as a refused one: the `.odg` is read again and its connector holds what the `.rdrawcraft` file's holds, the glue
 /// formula of the begin with the place it is at in the group's frame, and the trigger that names the rectangle.
 #[test]
 fn the_odg_that_is_written_gives_the_glue_back_with_its_formulas_and_its_places() {
@@ -119,12 +119,12 @@ fn the_odg_that_is_written_gives_the_glue_back_with_its_formulas_and_its_places(
         let dir = Dir::new();
         dir.write("a.odg", &drawing(within).bytes());
         assert_eq!(crossing(&dir), Ok(()));
-        let (before, after) = (model(&dir, "c.diacraft"), model(&dir, "d.odg"));
+        let (before, after) = (model(&dir, "c.rdrawcraft"), model(&dir, "d.odg"));
         let (was, is) = (named(&before, "c1"), named(&after, "c1"));
         let glued = |d: &Document| -> Vec<(String, u32)> {
             d.pages.get(0).unwrap().connects.iter().map(|c| (c.from_cell.as_deref().unwrap_or("").to_owned(), c.to_part.unwrap_or(0))).collect()
         };
-        assert_eq!(glued(&before), [("BeginX".to_owned(), 3)], "the .diacraft file holds the glue to the whole of the rectangle");
+        assert_eq!(glued(&before), [("BeginX".to_owned(), 3)], "the .rdrawcraft file holds the glue to the whole of the rectangle");
         assert_eq!(glued(&before), glued(&after), "the .odg gives the same glue back");
         for name in ["BeginX", "BeginY", "BegTrigger"] {
             let (formula, value) = cell_of(is, name);
@@ -132,7 +132,7 @@ fn the_odg_that_is_written_gives_the_glue_back_with_its_formulas_and_its_places(
             assert_eq!(formula, cell_of(was, name).0, "{name}: the formula is the file's");
             // The place is the place the group's frame gives it (to the file's grid of a hundredth of a millimetre).
             let want = cell_of(was, name).1.unwrap();
-            assert!((value.unwrap() - want).abs() < 1.0e-3, "{name}: the .odg gives {value:?} and the .diacraft file {want}");
+            assert!((value.unwrap() - want).abs() < 1.0e-3, "{name}: the .odg gives {value:?} and the .rdrawcraft file {want}");
         }
     }
 }

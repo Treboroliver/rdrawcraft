@@ -6,8 +6,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use diacraft_render::{Limits, Rendered, SkipKind, Skipped};
-use diacraft_ui_egui::render_worker::{Drawer, Job, MakeDrawer};
+use rdrawcraft_render::{Limits, Rendered, SkipKind, Skipped};
+use rdrawcraft_ui_egui::render_worker::{Drawer, Job, MakeDrawer};
 use serde_json::json;
 
 use crate::fixture;
@@ -56,7 +56,7 @@ fn scripted(script: &[usize]) -> (MakeDrawer, Arc<Log>) {
 }
 
 /// Opens the demo drawing in a window whose pictures come from `make`, drawn inline so that each answer is in the frame that asked.
-fn open_demo(make: MakeDrawer) -> (Window, std::sync::mpsc::Sender<diacraft_ui_egui::ControlRequest>, TempDir) {
+fn open_demo(make: MakeDrawer) -> (Window, std::sync::mpsc::Sender<rdrawcraft_ui_egui::ControlRequest>, TempDir) {
     let dir = TempDir::new("pictures");
     let path = fixture::write(dir.path(), "plans.vsdx", &fixture::demo_vsdx());
     let (mut window, tx) = controlled_with(|app| app.with_inline_pictures(make));
@@ -149,7 +149,7 @@ fn the_progress_card_can_be_cancelled_with_its_button_or_escape() {
     let dir = TempDir::new("cancel-open");
     let path = fixture::write(dir.path(), "crowded.vsdx", &fixture::crowded_vsdx(40_000));
     for by_escape in [false, true] {
-        let (mut window, tx) = controlled_with(|app| app.with_inline_pictures(diacraft_ui_egui::render_worker::bundled_drawer()));
+        let (mut window, tx) = controlled_with(|app| app.with_inline_pictures(rdrawcraft_ui_egui::render_worker::bundled_drawer()));
         window.rest();
         let revision = window.state().session().revision();
         let answer = crate::support::send(&tx, "engine.execute", json!({"command": "file.open", "params": {"path": path.to_str().unwrap()}}));
@@ -188,7 +188,7 @@ fn the_progress_card_can_be_cancelled_with_its_button_or_escape() {
             window.step();
             std::thread::sleep(Duration::from_millis(50));
         }
-        assert_eq!(window.state().window_title(), "plans.vsdx - DiaCraft", "the cancelled file did not arrive late and take its place");
+        assert_eq!(window.state().window_title(), "plans.vsdx - RDrawCraft", "the cancelled file did not arrive late and take its place");
     }
 }
 
@@ -196,7 +196,7 @@ fn the_progress_card_can_be_cancelled_with_its_button_or_escape() {
 /// machine may be slow to read it.
 fn call_until_answered(
     window: &mut Window,
-    tx: &std::sync::mpsc::Sender<diacraft_ui_egui::ControlRequest>,
+    tx: &std::sync::mpsc::Sender<rdrawcraft_ui_egui::ControlRequest>,
     path: &std::path::Path,
 ) -> Result<serde_json::Value, String> {
     let answer = crate::support::send(tx, "engine.execute", json!({"command": "file.open", "params": {"path": path.to_str().unwrap()}}));

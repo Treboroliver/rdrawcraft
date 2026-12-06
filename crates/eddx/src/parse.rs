@@ -1,8 +1,8 @@
 //! Bounded ZIP + XML parser for `.eddx` diagram files.
 
-use diacraft_container::Work;
-use diacraft_container::xml::{self, El, Node};
-use diacraft_container::zip::Archive;
+use rdrawcraft_container::Work;
+use rdrawcraft_container::xml::{self, El, Node};
+use rdrawcraft_container::zip::Archive;
 
 use crate::error::{EddxError, Limits};
 

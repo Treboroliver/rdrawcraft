@@ -1,7 +1,7 @@
 //! What an edited save writes of the package's own bookkeeping: `meta:generator`, the thumbnail and the `mimetype` entry
 //! (and P7).
 //!
-//! * **`meta.xml`'s generator** is DiaCraft's own string, `DiaCraft/` and the version, on any save that writes: the text of the element
+//! * **`meta.xml`'s generator** is RDrawCraft's own string, `RDrawCraft/` and the version, on any save that writes: the text of the element
 //!   `meta:generator` is replaced where there is one, and an element is added to `office:meta` where there is none. Nothing else of `meta.xml` is
 //!   touched: the creation date, the title and every other field keep their bytes. **The generator is the save's own and no part of the drawing**, and so is the thumbnail; the
 //!   modification date, the editing cycles and the duration are not renewed. The model's package data follows the file where a model writer needs it (`package_data.rs`). An unedited save leaves `meta.xml` as it is. A package
@@ -15,16 +15,16 @@
 use std::cell::Cell;
 use std::collections::{HashMap, HashSet};
 
-use diacraft_container::Work;
-use diacraft_container::xml_scan::{Tag, TagKind, scan_tags, tag_attributes};
+use rdrawcraft_container::Work;
+use rdrawcraft_container::xml_scan::{Tag, TagKind, scan_tags, tag_attributes};
 
 use super::count::{self, Counted};
 use super::splice::{Splicer, escape_value};
 use super::{WriteError, WriteWork};
 use crate::limits::Limits;
 
-/// The generator DiaCraft writes: the application and its version, in the form of a user-agent string.
-pub(crate) const GENERATOR: &str = concat!("DiaCraft/", env!("CARGO_PKG_VERSION"));
+/// The generator RDrawCraft writes: the application and its version, in the form of a user-agent string.
+pub(crate) const GENERATOR: &str = concat!("RDrawCraft/", env!("CARGO_PKG_VERSION"));
 
 /// The thumbnail's name in the package.
 pub(crate) const THUMBNAIL: &str = "Thumbnails/thumbnail.png";
@@ -68,7 +68,7 @@ struct Found {
     root: Option<Element>,
     root_bound: HashSet<Counted<String>>,
     root_meta_prefix: Option<String>,
-    /// The first child of the root in DiaCraft's namespace, and how many there are.
+    /// The first child of the root in RDrawCraft's namespace, and how many there are.
     extension: Option<Element>,
     meta: Option<Element>,
     generator: Option<Element>,
@@ -84,7 +84,7 @@ struct Walker<'a> {
     /// prefixes each open element declared.
     bound: HashMap<Counted<String>, Vec<String>>,
     made: Vec<Vec<String>>,
-    spans: Vec<diacraft_container::xml_scan::AttrSpan>,
+    spans: Vec<rdrawcraft_container::xml_scan::AttrSpan>,
     /// Looks in the prefixes in force: one for each prefix looked up, bound, unbound or collected (counted in [`WriteWork::meta_probes`]).
     probes: Cell<u64>,
 }
@@ -140,7 +140,7 @@ impl Walker<'_> {
         let made = self.declare(tag);
         let empty = tag.kind == TagKind::Empty;
         let lead = match tag.text_before {
-            Some((from, to)) if diacraft_container::xml_scan::is_blank(self.bytes.get(from..to).unwrap_or_default()) => from,
+            Some((from, to)) if rdrawcraft_container::xml_scan::is_blank(self.bytes.get(from..to).unwrap_or_default()) => from,
             _ => tag.start,
         };
         let element = || Element {
@@ -165,7 +165,7 @@ impl Walker<'_> {
         }
         if tag.depth == 1
             && self.found.extension.is_none()
-            && (self.is(tag.name, diacraft_doc::DIACRAFT_URN, "") || self.is(tag.name, diacraft_doc::DIACRAFT_URN_LEGACY, ""))
+            && (self.is(tag.name, rdrawcraft_doc::RDRAWCRAFT_URN, "") || self.is(tag.name, rdrawcraft_doc::RDRAWCRAFT_URN_LEGACY, ""))
         {
             self.found.extension = Some(element());
         }
@@ -237,7 +237,7 @@ fn look(bytes: &[u8], limits: &Limits, work: &mut WriteWork) -> Result<(Found, b
     Ok((walker.found, scanned.is_ok()))
 }
 
-/// The edit that writes DiaCraft's generator into `office:meta` at `meta`: the text replaced where there is a generator, an element added where there is none.
+/// The edit that writes RDrawCraft's generator into `office:meta` at `meta`: the text replaced where there is a generator, an element added where there is none.
 fn put_generator(bytes: &[u8], found: &Found, meta: &Element, splicer: &mut Splicer<'_>, work: &mut WriteWork) {
     let text = escape_value(GENERATOR, b'"');
     match &found.generator {
@@ -274,9 +274,9 @@ fn fresh_meta_prefix(bound: &HashSet<Counted<String>>, work: &mut WriteWork) -> 
         .unwrap_or_else(|| "meta".to_owned())
 }
 
-/// `meta.xml` with the generator DiaCraft's. `None` when the part cannot be edited (it is not scanned, or has no `office:meta`): the caller keeps
+/// `meta.xml` with the generator RDrawCraft's. `None` when the part cannot be edited (it is not scanned, or has no `office:meta`): the caller keeps
 /// it as it is and says so. The part is edited whatever its size (the reader's cap on `meta.xml` is for what it reads, and a generator another
-/// producer wrote must not stay in a file DiaCraft saved, ODF 1.3 section 4.3.2.1): the scan is linear and charged to the
+/// producer wrote must not stay in a file RDrawCraft saved, ODF 1.3 section 4.3.2.1): the scan is linear and charged to the
 /// save's bytes, so a part past what the save may scan is refused as `write_limit`.
 pub(crate) fn with_generator(bytes: &[u8], limits: &Limits, work: &mut WriteWork) -> Result<Option<Vec<u8>>, WriteError> {
     let (found, scanned) = look(bytes, limits, work)?;
@@ -287,7 +287,7 @@ pub(crate) fn with_generator(bytes: &[u8], limits: &Limits, work: &mut WriteWork
 }
 
 /// Where the root of a flat drawing and its children of interest are, for the edits of a save that are not a shape's or a style's:
-/// the root's start tag and end tag, the prefixes bound on it, and DiaCraft's extension.
+/// the root's start tag and end tag, the prefixes bound on it, and RDrawCraft's extension.
 pub(crate) struct FlatPlan<'a> {
     /// The edits made so far, against the document's bytes.
     pub splicer: Splicer<'a>,
@@ -296,7 +296,7 @@ pub(crate) struct FlatPlan<'a> {
     pub root_close_start: usize,
     /// The prefixes bound on the root's own tag, with their URIs where a caller asks (`bound_to`).
     pub root_bound: HashSet<String>,
-    /// DiaCraft's extension: the first child in its namespace, as where its unit starts (the white space before it), where its element starts and where it ends.
+    /// RDrawCraft's extension: the first child in its namespace, as where its unit starts (the white space before it), where its element starts and where it ends.
     pub extension: Option<(usize, usize, usize)>,
 }
 

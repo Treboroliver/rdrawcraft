@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, ShapeType, Sheet, Value};
-use diacraft_testkit::fixtures::blank_document;
+use rdrawcraft_doc::{Cell, CellName, ShapeType, Sheet, Value};
+use rdrawcraft_testkit::fixtures::blank_document;
 
 use super::membership::{Graph, underlying};
 use super::page::{EditWork, PROBES, Page};
@@ -16,7 +16,7 @@ fn container_and_a_shape() -> Document {
     let mut doc = blank_document();
     let added = add(&mut doc, 1, Add { style: "frame", heading: "", around: &[], centre: (5.0, 5.0), size: (10.0, 10.0), above: 0 }).unwrap();
     assert_eq!(added.id, 1);
-    let mut shape = diacraft_doc::Shape::new(2);
+    let mut shape = rdrawcraft_doc::Shape::new(2);
     shape.kind = ShapeType::Shape;
     let mut sheet = Sheet::default();
     for (name, v) in [("PinX", 4.5), ("PinY", 4.5), ("Width", 1.0), ("Height", 1.0), ("LocPinX", 0.5), ("LocPinY", 0.5), ("Angle", 0.0)] {
@@ -79,7 +79,7 @@ fn every_listing_of_many_members_asks_a_set_and_not_the_list() {
     {
         let page = page_mut(&mut doc, 1).unwrap();
         for k in 10..10 + N {
-            let mut shape = diacraft_doc::Shape::new(k);
+            let mut shape = rdrawcraft_doc::Shape::new(k);
             shape.kind = ShapeType::Shape;
             page.shapes.push(Arc::new(shape));
         }
@@ -112,7 +112,7 @@ fn a_loop_of_a_thousand_containers_put_in_by_hand_is_not_fitted_and_its_plan_is_
     {
         let page = page_mut(&mut doc, 1).unwrap();
         for id in 1..=N {
-            let mut shape = diacraft_doc::Shape::new(id);
+            let mut shape = rdrawcraft_doc::Shape::new(id);
             shape.kind = ShapeType::Shape;
             let mut sheet = Sheet::default();
             let (x, y) = (f64::from(id % 50) * 2.0, f64::from(id / 50) * 2.0);
@@ -123,7 +123,7 @@ fn a_loop_of_a_thousand_containers_put_in_by_hand_is_not_fitted_and_its_plan_is_
             let ring = format!("SUM(DEPENDSON(1,Sheet.{next}!SheetRef()),DEPENDSON(4,Sheet.{before}!SheetRef()))");
             sheet.cells.insert(CellName::new("Relationships"), Cell::with_formula(&ring, Some(Value::from_text("0"))));
             // The automatic resizing is None: only the one named is fitted, by the command.
-            let none = diacraft_doc::CellAddr::in_row("User", None, diacraft_doc::RowKey::name("DiaCraftContainerResize"), "Value");
+            let none = rdrawcraft_doc::CellAddr::in_row("User", None, rdrawcraft_doc::RowKey::name("RDrawCraftContainerResize"), "Value");
             sheet.set_cell(&none, Cell::constant(Value::from_text("0"))).unwrap();
             shape.sheet = Arc::new(sheet);
             page.shapes.push(Arc::new(shape));

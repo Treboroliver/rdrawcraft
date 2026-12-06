@@ -2,7 +2,7 @@
 
 #![cfg(not(target_arch = "wasm32"))]
 
-use diacraft_help::{Target, embedded, host};
+use rdrawcraft_help::{Target, embedded, host};
 
 #[test]
 fn the_embedded_tree_has_the_seed_topics_and_reads_with_no_problem() {

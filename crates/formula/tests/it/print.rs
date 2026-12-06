@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-use diacraft_formula::{BinaryOp, CellRef, Expr, Index, MAX_DEPTH, MAX_SOURCE_BYTES, Number, Qualifier, Segment, UnaryOp, parse, print};
-use diacraft_units::Unit;
+use rdrawcraft_formula::{BinaryOp, CellRef, Expr, Index, MAX_DEPTH, MAX_SOURCE_BYTES, Number, Qualifier, Segment, UnaryOp, parse, print};
+use rdrawcraft_units::Unit;
 
 use crate::{bin, n, neg, ok, within};
 
@@ -372,7 +372,7 @@ fn review_what_print_writes_can_be_longer_than_the_limit_on_text() {
     let tree = ok(&src);
     let text = print(&tree);
     assert!(text.len() > MAX_SOURCE_BYTES, "{}", text.len());
-    assert_eq!(parse(&text).ast.err().map(|e| e.kind), Some(diacraft_formula::ParseErrorKind::TooLong));
+    assert_eq!(parse(&text).ast.err().map(|e| e.kind), Some(rdrawcraft_formula::ParseErrorKind::TooLong));
     // With room for the blanks it reads back.
     let src = format!("F(\"{}\"{})", "x".repeat(100_000), ",1in".repeat(100_000));
     assert_eq!(read_back(&src), Ok(()));

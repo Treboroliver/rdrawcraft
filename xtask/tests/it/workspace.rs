@@ -11,18 +11,18 @@ fn the_lockfile_has_no_unused_patch() {
 }
 
 /// The desktop app's Copy and Cut, and every text field, must reach the system clipboard: without eframe's `clipboard` feature
-/// egui keeps a private clipboard, so a copy or a paste never leaves DiaCraft. This holds the app to turning it on (public issue:
+/// egui keeps a private clipboard, so a copy or a paste never leaves RDrawCraft. This holds the app to turning it on (public issue:
 /// copy and paste with other programs).
 #[test]
 fn the_desktop_app_connects_egui_to_the_system_clipboard() {
-    let text = std::fs::read_to_string(xtask::root().join("apps/diacraft/Cargo.toml")).unwrap();
-    let manifest: toml::Table = text.parse().expect("apps/diacraft/Cargo.toml is TOML");
+    let text = std::fs::read_to_string(xtask::root().join("apps/rdrawcraft/Cargo.toml")).unwrap();
+    let manifest: toml::Table = text.parse().expect("apps/rdrawcraft/Cargo.toml is TOML");
     let features = manifest
         .get("dependencies")
         .and_then(|dependencies| dependencies.get("eframe"))
         .and_then(|eframe| eframe.get("features"))
         .and_then(toml::Value::as_array)
-        .unwrap_or_else(|| panic!("apps/diacraft/Cargo.toml names eframe with no `features` list"));
+        .unwrap_or_else(|| panic!("apps/rdrawcraft/Cargo.toml names eframe with no `features` list"));
     assert!(
         features.iter().any(|feature| feature.as_str() == Some("clipboard")),
         "the desktop app's eframe has no `clipboard` feature ({features:?}): egui then keeps a private clipboard, so Copy, Cut and every text \
@@ -85,7 +85,7 @@ fn font_guard(lock: &str) -> Result<(), String> {
 /// holds the dependencies of every member on every target, so one look at the `epaint` entry covers what no single
 /// build's feature graph does: a `cfg(windows)` dependency, a member other than the window's, a build of one package
 /// alone. (The app takes its two typefaces from `epaint_default_fonts` by name, which adds the crate to the lock under
-/// `diacraft-ui-egui` but not under `epaint`.)
+/// `rdrawcraft-ui-egui` but not under `epaint`.)
 #[test]
 fn the_lockfile_does_not_link_epaint_to_the_icon_font() {
     let lock = std::fs::read_to_string(xtask::root().join("Cargo.lock")).unwrap();
@@ -113,9 +113,9 @@ fn the_icon_font_check_finds_the_edge_in_every_spelling() {
     assert!(edge("epaint_default_fonts_extra").is_empty());
     assert!(edge("not_epaint_default_fonts").is_empty());
     // No edge under `epaint`: another package may list the crate (the app does, to take two of its typefaces).
-    let other = "[[package]]\nname = \"diacraft-ui-egui\"\nversion = \"0.1.0\"\ndependencies = [\n \"epaint_default_fonts\",\n]\n";
+    let other = "[[package]]\nname = \"rdrawcraft-ui-egui\"\nversion = \"0.1.0\"\ndependencies = [\n \"epaint_default_fonts\",\n]\n";
     assert!(entries_listing(&lock("", other), "epaint", "epaint_default_fonts").is_empty());
-    assert_eq!(entries_listing(&lock("", other), "diacraft-ui-egui", "epaint_default_fonts"), ["0.1.0"]);
+    assert_eq!(entries_listing(&lock("", other), "rdrawcraft-ui-egui", "epaint_default_fonts"), ["0.1.0"]);
     // Two versions of `epaint`: the one that has the edge is the one reported.
     let second = "[[package]]\nname = \"epaint\"\nversion = \"0.38.0\"\ndependencies = [\n \"epaint_default_fonts 0.38.0\",\n]\n";
     assert_eq!(entries_listing(&lock("", second), "epaint", "epaint_default_fonts"), ["0.38.0"]);
@@ -127,7 +127,7 @@ fn the_icon_font_check_finds_the_edge_in_every_spelling() {
 #[test]
 fn the_font_guard_fails_when_the_font_crate_is_not_in_the_lock_at_all() {
     let epaint = "[[package]]\nname = \"emath\"\nversion = \"0.37.0\"\n\n[[package]]\nname = \"epaint\"\nversion = \"0.37.0\"\ndependencies = [\n \"emath\",\n";
-    let app = "[[package]]\nname = \"diacraft-ui-egui\"\nversion = \"0.1.0\"\ndependencies = [\n \"epaint_default_fonts\",\n]\n";
+    let app = "[[package]]\nname = \"rdrawcraft-ui-egui\"\nversion = \"0.1.0\"\ndependencies = [\n \"epaint_default_fonts\",\n]\n";
     let font_crate = "[[package]]\nname = \"epaint_default_fonts\"\nversion = \"0.37.0\"\n";
     // The crate is there and epaint does not list it: fine.
     assert_eq!(font_guard(&format!("version = 4\n\n{epaint}]\n\n{app}\n{font_crate}")), Ok(()));
@@ -162,13 +162,13 @@ fn package_names(metadata: &serde_json::Value, key: &str) -> Vec<String> {
 fn a_plain_build_leaves_the_web_app_out_and_the_workspace_has_it() {
     let metadata = xtask::metadata().unwrap();
     let (members, defaults) = (package_names(&metadata, "workspace_members"), package_names(&metadata, "workspace_default_members"));
-    assert!(members.iter().any(|n| n == "diacraft-web"), "diacraft-web is no workspace member, so `cargo xtask ci` never builds it: {members:?}");
+    assert!(members.iter().any(|n| n == "rdrawcraft-web"), "rdrawcraft-web is no workspace member, so `cargo xtask ci` never builds it: {members:?}");
     assert!(
-        !defaults.iter().any(|n| n == "diacraft-web"),
-        "diacraft-web is a default member: a plain `cargo build` would build the web app, which needs the wasm target and its tools ({defaults:?})"
+        !defaults.iter().any(|n| n == "rdrawcraft-web"),
+        "rdrawcraft-web is a default member: a plain `cargo build` would build the web app, which needs the wasm target and its tools ({defaults:?})"
     );
     // The check sees something: the desktop app and the CLI are default members.
-    for app in ["diacraft", "diacraft-cli", "diacraft-engine"] {
+    for app in ["rdrawcraft", "rdrawcraft-cli", "rdrawcraft-engine"] {
         assert!(defaults.iter().any(|n| n == app), "{app} is not a default member ({defaults:?})");
     }
 }

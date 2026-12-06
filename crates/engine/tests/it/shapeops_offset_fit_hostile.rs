@@ -11,8 +11,8 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use diacraft_doc::{Cell, CellName, Row, Section, Shape, Value};
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_doc::{Cell, CellName, Row, Section, Shape, Value};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value as Json, json};
 
 use crate::shapeops::{Build, assert_unchanged, at, doc, ids, line, num, rect, session_with};
@@ -424,9 +424,9 @@ fn segments_shorter_than_the_merge_distance_are_no_paths_and_an_offset_of_nothin
 fn a_line_85_groups_deep_is_offset_and_fitted_where_it_is() {
     let group_of = |id: u32, children: Vec<Arc<Shape>>| {
         let mut group = Shape::new(id);
-        group.kind = diacraft_doc::ShapeType::Group;
+        group.kind = rdrawcraft_doc::ShapeType::Group;
         group.sheet = Arc::new(Build::new(id, 4.0, 4.0).pin(2.0, 2.0).build().sheet.as_ref().clone());
-        group.children = diacraft_doc::ShapeList::from_vec(children);
+        group.children = rdrawcraft_doc::ShapeList::from_vec(children);
         group
     };
     let mut shape = group_of(1000, vec![Arc::new(line(1, (0.0, 0.0), (2.0, 0.0)).build()), Arc::new(rect(2, (1.0, 1.0, 3.0, 3.0)).build())]);
@@ -437,7 +437,7 @@ fn a_line_85_groups_deep_is_offset_and_fitted_where_it_is() {
     let done = bounded(&mut s, "shape.offset", &json!({"ids": [1], "distance": 0.1})).expect("made");
     let made = ids(&done, "ids");
     assert_eq!(made.len(), 2);
-    let found = doc(&s).find_shape(diacraft_doc::Owner::Page(1), made[0]).unwrap();
+    let found = doc(&s).find_shape(rdrawcraft_doc::Owner::Page(1), made[0]).unwrap();
     assert!(found.path.len() >= 86, "the copies are members of the innermost group: {}", found.path.len());
     let fitted = bounded(&mut s, "shape.fit_curve", &json!({"ids": [1], "tolerance": 0.01})).expect("finished");
     assert!(ids(&fitted, "changed").is_empty(), "a line has nothing to fit");

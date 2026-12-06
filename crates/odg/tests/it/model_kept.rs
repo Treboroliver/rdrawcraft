@@ -6,9 +6,9 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{Document, Kept, RawAttrs, RawElement, RawNode};
-use diacraft_odg::{Limits, SaveNote, WriteError, WriteOptions, Written, read, write_with};
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{Document, Kept, RawAttrs, RawElement, RawNode};
+use rdrawcraft_odg::{Limits, SaveNote, WriteError, WriteOptions, Written, read, write_with};
 
 use crate::build::{DRAWING, package};
 use crate::drawing::Drawing;
@@ -51,14 +51,14 @@ fn saved(doc: &Document) -> Written {
 }
 
 fn content(bytes: &[u8]) -> String {
-    let package = diacraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
+    let package = rdrawcraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
     String::from_utf8(package.part("content.xml").unwrap().to_vec()).unwrap()
 }
 
 /// Every element name and prefixed attribute name of `xml` in document order, with the namespace XML Namespaces 1.0 puts it in where it stands: `None` for a prefix that no
 /// element at or above it binds (a part that holds one is not namespace-well-formed, and a namespace-aware parser refuses it).
 fn names_in(xml: &str) -> Vec<(String, Option<String>)> {
-    let root = diacraft_container::xml::parse(xml.as_bytes()).unwrap();
+    let root = rdrawcraft_container::xml::parse(xml.as_bytes()).unwrap();
     let mut out = Vec::new();
     walk(&root, &HashMap::new(), &mut out);
     out

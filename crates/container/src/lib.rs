@@ -1,5 +1,5 @@
-//! DiaCraft container: the bounded ZIP archive and the bounded XML tree that both of DiaCraft's package formats are made of. The VSDX
-//! package (`diacraft-opc`, Open Packaging Conventions) and the OpenDocument package (`.odg`) are each a ZIP archive of XML parts and
+//! RDrawCraft container: the bounded ZIP archive and the bounded XML tree that both of RDrawCraft's package formats are made of. The VSDX
+//! package (`rdrawcraft-opc`, Open Packaging Conventions) and the OpenDocument package (`.odg`) are each a ZIP archive of XML parts and
 //! other files, and this crate reads and writes that layer once, for both (a standalone crate at layer 0, which `opc`
 //! uses through the intra-layer chain `["container", "opc"]`).
 //!
@@ -21,7 +21,7 @@
 //! * [`par`] runs tasks on worker threads and gives the results back **in the order the tasks were given** (`std::thread::scope`, no pool; a task that panics is an error in its
 //!   place; the threads are made only when a task needs one and never on the web), and [`zip::ArchiveWriter::add_many`] writes the entries of an archive compressed on threads: **the archive is
 //!   byte for byte the one that adding them one after another writes, at any number of threads**. How many threads work may use is the caller's to say ([`par::default_threads`] is the
-//!   default of an app: the cores less one, or `DIACRAFT_THREADS`).
+//!   default of an app: the cores less one, or `RDRAWCRAFT_THREADS`).
 //! * [`xml`] is a tree that keeps what a save needs to write back unchanged (attribute order, prefixes and declarations, white space,
 //!   comments and instructions), with no DTD, no entity and nothing fetched, and with depth, items and attribute sizes bounded; and the
 //!   writer of such a tree ([`xml::to_bytes`]). A document of any number of children is read as a stream, one child of the root's tree at a
@@ -40,8 +40,8 @@
 //! [`Work`], in the units each loop walks, for the tests that hold a cost to a count. Every error has a [`class`](ContainerError::class),
 //! the snake-case word, which keeps for ODF.
 //!
-//! The rules of the reader in full, and what each costs, are in `zipdir.rs` and `zipread.rs`, moved here from `diacraft-opc`
-//! with the reading unchanged; `diacraft-opc`'s documentation keeps the measured costs of its package reads.
+//! The rules of the reader in full, and what each costs, are in `zipdir.rs` and `zipread.rs`, moved here from `rdrawcraft-opc`
+//! with the reading unchanged; `rdrawcraft-opc`'s documentation keeps the measured costs of its package reads.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![forbid(unsafe_code)]
 

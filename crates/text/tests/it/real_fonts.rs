@@ -5,8 +5,8 @@
 
 use std::sync::OnceLock;
 
-use diacraft_fonts::{Face, FontDb, ShapeParams};
-use diacraft_text::{BlockFormat, CharFormat, Laid, Note, lay_out};
+use rdrawcraft_fonts::{Face, FontDb, ShapeParams};
+use rdrawcraft_text::{BlockFormat, CharFormat, Laid, Note, lay_out};
 
 use crate::{gids, left, run};
 
@@ -36,7 +36,7 @@ fn format(face: &Face, size: f64) -> CharFormat {
     CharFormat { font: name.clone(), asian_font: name.clone(), complex_font: name, size, ..CharFormat::default() }
 }
 
-fn lay(runs: &[diacraft_text::Run]) -> Laid {
+fn lay(runs: &[rdrawcraft_text::Run]) -> Laid {
     lay_out(runs, &block(), None, machine())
 }
 
@@ -61,7 +61,7 @@ fn arabic_with_a_tatweel_in_it_joins_as_the_shaper_alone_joins_it() {
 fn arabic_joins_across_a_change_of_format_in_the_middle_of_a_word() {
     let Some(face) = face_with(&['ب', 'ت', 'ث']) else { return skipped("no face has Arabic") };
     let arabic = CharFormat { lang: "ar".into(), ..format(&face, 0.2) };
-    let (a, b) = (arabic.clone(), CharFormat { size: 0.3, color: diacraft_text::Rgba { r: 255, g: 0, b: 0, a: 255 }, ..arabic });
+    let (a, b) = (arabic.clone(), CharFormat { size: 0.3, color: rdrawcraft_text::Rgba { r: 255, g: 0, b: 0, a: 255 }, ..arabic });
     let one = lay(&[run("بتث", &a, &left())]);
     let split = lay(&[run("ب", &a, &left()), run("ت", &b, &left()), run("ث", &a, &left())]);
     assert_eq!(gids(&one.lines[0]), gids(&split.lines[0]), "{}", face.family());
@@ -78,7 +78,7 @@ fn a_tab_between_hebrew_words_keeps_the_words_in_their_order_on_a_real_face() {
     // (macOS's has none, and the layout rightly drew them from another face).
     let Some(latin) = face_with(&['a', 'b', 'c', 'd']) else { return skipped("no face has the Latin letters") };
     let (c, g) = (format(&latin, 0.2), |ch: char| latin.glyph_for(ch));
-    let p = diacraft_text::ParaFormat { flags: 1, halign: 0, ..diacraft_text::ParaFormat::default() };
+    let p = rdrawcraft_text::ParaFormat { flags: 1, halign: 0, ..rdrawcraft_text::ParaFormat::default() };
     let laid = lay(&[run("ab\tcd", &c, &p)]);
     assert_eq!(gids(&laid.lines[0]), "cdab".chars().map(g).collect::<Vec<_>>(), "{}", latin.family());
 }
@@ -207,7 +207,7 @@ proptest::proptest! {
             text.push_str(&" ".repeat(spaces.get(i).copied().unwrap_or(1)));
         }
         let c = CharFormat { font: "Carlito".into(), complex_font: "Carlito".into(), size: 0.15, ..CharFormat::default() };
-        let p = diacraft_text::ParaFormat { halign: if justify { 3 } else { 0 }, ..diacraft_text::ParaFormat::default() };
+        let p = rdrawcraft_text::ParaFormat { halign: if justify { 3 } else { 0 }, ..rdrawcraft_text::ParaFormat::default() };
         let laid = lay_out(&[run(&text, &c, &p)], &block(), Some(measure), machine());
         let total = text.chars().count();
         let mut end = 0;

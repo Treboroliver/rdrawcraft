@@ -6,8 +6,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::Document;
-use diacraft_odg::{Limits, WriteOptions, read, write_with};
+use rdrawcraft_doc::Document;
+use rdrawcraft_odg::{Limits, WriteOptions, read, write_with};
 
 use crate::drawing::Drawing;
 use crate::visit_styles::{GR1, part, rect, source_of, through_codec};

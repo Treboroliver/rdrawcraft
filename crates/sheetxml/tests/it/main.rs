@@ -1,7 +1,7 @@
 //! The `sheetxml` crate's integration tests: one binary, each file a module (AGENTS.md: one test binary per crate).
 //!
 //! Every input is written by hand from or built in code: no file from anyone is read. The codec was carved
-//! out of `diacraft-vsdx` with no change in behaviour; the tests of that crate, which read whole packages, pass unchanged on it and are
+//! out of `rdrawcraft-vsdx` with no change in behaviour; the tests of that crate, which read whole packages, pass unchanged on it and are
 //! what pins the behaviour. These are the tests of the codec's own door: the reader on an element, the vocabulary, the cell given as
 //! attributes, the writer and the patcher, the delta, and hostile and random input. Tests may unwrap and panic.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
@@ -52,9 +52,9 @@ mod reading;
 mod shared_read;
 mod write;
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::Sheet;
-use diacraft_sheetxml::{Caps, Cx, LimitError, Scope, SheetReader, Vocabulary, Warnings};
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::Sheet;
+use rdrawcraft_sheetxml::{Caps, Cx, LimitError, Scope, SheetReader, Vocabulary, Warnings};
 
 /// The allocator of this binary: the system's, with a count of the bytes and the allocations asked for and given back. `model_memory` holds what a
 /// decode is charged to what the model keeps, **counted**, which the resident size of the process does not show: a vector's room that nothing has touched is not
@@ -93,7 +93,7 @@ pub const BIG: Caps = Caps { cells: 10_000_000, items: 100_000_000, formula_node
 
 /// The tree of `xml`, which must parse.
 pub fn parse(xml: &str) -> El {
-    diacraft_container::xml::parse(xml.as_bytes()).unwrap()
+    rdrawcraft_container::xml::parse(xml.as_bytes()).unwrap()
 }
 
 /// What reading an element as a sheet gave.

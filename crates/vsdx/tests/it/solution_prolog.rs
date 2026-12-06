@@ -1,21 +1,21 @@
-//! DiaCraft's solution part is written with **no XML declaration**, by every writer (a check of the files in the VSDX application, 2026-11-27: it logs an invalid parameter for a solution part that
+//! RDrawCraft's solution part is written with **no XML declaration**, by every writer (a check of the files in the VSDX application, 2026-11-27: it logs an invalid parameter for a solution part that
 //! starts with one, and drops the part when it saves; the solution parts of the files it writes itself have none).
 //!
 //! Each test reads the bytes a writer made: the splice into a file (a part made new, and a part patched), a drawing made new, and the model writer (a part made new, a part the file has,
 //! and the data of the other format). A part of another program is the file's bytes, whatever it starts with, and the reader takes a part with the declaration or without it, because the
 //! files of the builds before this one have it.
 //!
-//! **A part of the builds before this one, which has the declaration, is written without it by any save that writes the file again** (an edit of anything, or a Save As), even when DiaCraft's
+//! **A part of the builds before this one, which has the declaration, is written without it by any save that writes the file again** (an edit of anything, or a Save As), even when RDrawCraft's
 //! data did not change, and by cutting the declaration and nothing else; a save with no edit leaves it as it is.
 //!
 //! Every input is built in code.
 
 use std::collections::BTreeMap;
 
-use diacraft_doc::Document;
-use diacraft_opc::{Limits as OpcLimits, Package};
-use diacraft_testkit::package::{CT_SOLUTION, CT_SOLUTIONS, NS_2012, NS_R, PageSpec, Pkg, VIS, VsdxBuilder, ZipItem, cell, shape, zip};
-use diacraft_vsdx::{DiacraftPart, Kind, OriginalBytes, Variant, WriteOptions, Written, write_with};
+use rdrawcraft_doc::Document;
+use rdrawcraft_opc::{Limits as OpcLimits, Package};
+use rdrawcraft_testkit::package::{CT_SOLUTION, CT_SOLUTIONS, NS_2012, NS_R, PageSpec, Pkg, VIS, VsdxBuilder, ZipItem, cell, shape, zip};
+use rdrawcraft_vsdx::{RdrawcraftPart, Kind, OriginalBytes, Variant, WriteOptions, Written, write_with};
 
 use crate::model_writer::{DOC, macro_drawing, model_write, model_write_as, page_cell, parts};
 use crate::read_ok;
@@ -34,19 +34,19 @@ fn drawing() -> Vec<u8> {
     VsdxBuilder::new().page(PageSpec::new(1, "A").shapes(&shape(1, &cell("PinX", "1")))).build()
 }
 
-/// A drawing whose DiaCraft part is the one of the builds before this one: the declaration, and the data alone.
+/// A drawing whose RDrawCraft part is the one of the builds before this one: the declaration, and the data alone.
 fn old_drawing() -> Vec<u8> {
     VsdxBuilder::new()
         .page(PageSpec::new(1, "A").shapes(&shape(1, &cell("PinX", "1"))))
-        .solution("DiaCraft", &format!("{OLD_DECLARATION}<SolutionXML Name=\"DiaCraft\">{DATA}</SolutionXML>"))
+        .solution("RDrawCraft", &format!("{OLD_DECLARATION}<SolutionXML Name=\"RDrawCraft\">{DATA}</SolutionXML>"))
         .build()
 }
 
-/// A drawing whose DiaCraft part holds a note of another reader's beside the data, after the declaration.
+/// A drawing whose RDrawCraft part holds a note of another reader's beside the data, after the declaration.
 fn old_drawing_with_a_note() -> Vec<u8> {
     VsdxBuilder::new()
         .page(PageSpec::new(1, "A").shapes(&shape(1, &cell("PinX", "1"))))
-        .solution("DiaCraft", &format!("{OLD_DECLARATION}<SolutionXML Name=\"DiaCraft\">{DATA}<Note>another reader's</Note></SolutionXML>"))
+        .solution("RDrawCraft", &format!("{OLD_DECLARATION}<SolutionXML Name=\"RDrawCraft\">{DATA}<Note>another reader's</Note></SolutionXML>"))
         .build()
 }
 
@@ -67,7 +67,7 @@ fn assert_no_declaration(bytes: &[u8], what: &str) {
 }
 
 fn with_snap(doc: &mut Document, attr: &str) {
-    assert!(doc.set_diacraft_child("snap", Some(&[(attr, "1")])));
+    assert!(doc.set_rdrawcraft_child("snap", Some(&[(attr, "1")])));
 }
 
 // ------------------------------------------------------------------------------------------------------------------------------ a part made new
@@ -81,8 +81,8 @@ fn a_save_into_a_file_makes_the_part_with_no_declaration() {
     let written = splice(&doc, &original, &baseline);
     assert_no_declaration(&part_bytes(&written.bytes, SOLUTION), "splice");
     let (again, report) = read_ok(&written.bytes);
-    assert_eq!(again.diacraft, doc.diacraft);
-    assert!(matches!(report.diacraft, Some(DiacraftPart::Loaded { .. })), "{:?}", report.diacraft);
+    assert_eq!(again.rdrawcraft, doc.rdrawcraft);
+    assert!(matches!(report.rdrawcraft, Some(RdrawcraftPart::Loaded { .. })), "{:?}", report.rdrawcraft);
 }
 
 #[test]
@@ -91,7 +91,7 @@ fn a_drawing_made_new_gets_the_part_with_no_declaration() {
     with_snap(&mut doc, "dynamic_grid");
     let written = write_with(&doc, None, &options()).unwrap_or_else(|e| panic!("{e}"));
     assert_no_declaration(&part_bytes(&written.bytes, SOLUTION), "new drawing");
-    assert_eq!(read_ok(&written.bytes).0.diacraft, doc.diacraft);
+    assert_eq!(read_ok(&written.bytes).0.rdrawcraft, doc.rdrawcraft);
 }
 
 #[test]
@@ -100,7 +100,7 @@ fn the_model_writer_makes_the_part_with_no_declaration() {
     with_snap(&mut doc, "guides");
     let written = model_write(&doc, false);
     assert_no_declaration(&part_bytes(&written.bytes, SOLUTION), "model writer");
-    assert_eq!(read_ok(&written.bytes).0.diacraft, doc.diacraft);
+    assert_eq!(read_ok(&written.bytes).0.rdrawcraft, doc.rdrawcraft);
 }
 
 #[test]
@@ -110,7 +110,7 @@ fn the_data_of_the_other_format_rides_in_a_part_with_no_declaration() {
     assert_no_declaration(&part_bytes(&seed, SOLUTION), "model writer, carried data");
     let (doc, report) = read_ok(&seed);
     assert_eq!((report.carry.stale, report.carry.gone, report.carry.left_out), (0, 0, 0), "{:?}", report.carry);
-    // A save into that file, after an edit of DiaCraft's own data, makes the part again with its items.
+    // A save into that file, after an edit of RDrawCraft's own data, makes the part again with its items.
     let baseline = doc.clone();
     let mut doc = doc;
     with_snap(&mut doc, "glue");
@@ -118,7 +118,7 @@ fn the_data_of_the_other_format_rides_in_a_part_with_no_declaration() {
     assert_no_declaration(&part_bytes(&saved.bytes, SOLUTION), "splice, carried data");
     let (back, report) = read_ok(&saved.bytes);
     assert_eq!((report.carry.stale, report.carry.gone, report.carry.left_out), (0, 0, 0), "{:?}", report.carry);
-    assert_eq!(back.diacraft, doc.diacraft);
+    assert_eq!(back.rdrawcraft, doc.rdrawcraft);
 }
 
 // ------------------------------------------------------------------------------------------------------------------------------ a part the file has
@@ -133,21 +133,21 @@ fn a_save_into_a_file_whose_part_has_the_declaration_writes_it_without() {
     let bytes = part_bytes(&written.bytes, SOLUTION);
     assert_no_declaration(&bytes, "splice, a part with the declaration");
     assert!(String::from_utf8_lossy(&bytes).contains(r#"guides="1""#));
-    assert_eq!(read_ok(&written.bytes).0.diacraft, doc.diacraft);
+    assert_eq!(read_ok(&written.bytes).0.rdrawcraft, doc.rdrawcraft);
     // The part that has none is written with none the next time too: a save into it does not put a declaration back.
     let (mut second, _) = read_ok(&written.bytes);
     let baseline = second.clone();
     with_snap(&mut second, "snap_handles");
     let again = splice(&second, &written.bytes, &baseline);
     assert_no_declaration(&part_bytes(&again.bytes, SOLUTION), "splice, a part with none");
-    assert_eq!(read_ok(&again.bytes).0.diacraft, second.diacraft);
+    assert_eq!(read_ok(&again.bytes).0.rdrawcraft, second.rdrawcraft);
 }
 
 #[test]
 fn a_part_a_file_has_with_no_declaration_gets_none_when_it_is_patched() {
     let original = VsdxBuilder::new()
         .page(PageSpec::new(1, "A").shapes(&shape(1, &cell("PinX", "1"))))
-        .solution("DiaCraft", &format!("<SolutionXML Name=\"DiaCraft\">{DATA}</SolutionXML>"))
+        .solution("RDrawCraft", &format!("<SolutionXML Name=\"RDrawCraft\">{DATA}</SolutionXML>"))
         .build();
     let (mut doc, _) = read_ok(&original);
     let baseline = doc.clone();
@@ -166,7 +166,7 @@ fn a_part_that_holds_a_note_and_has_the_declaration_is_patched_without_it() {
     let bytes = part_bytes(&written.bytes, SOLUTION);
     assert_no_declaration(&bytes, "splice, a part with a note");
     assert!(String::from_utf8_lossy(&bytes).contains("<Note>another reader's</Note>"));
-    assert_eq!(read_ok(&written.bytes).0.diacraft, doc.diacraft);
+    assert_eq!(read_ok(&written.bytes).0.rdrawcraft, doc.rdrawcraft);
 }
 
 #[test]
@@ -177,7 +177,7 @@ fn the_model_writer_writes_a_part_the_file_has_with_the_declaration_without_it()
     let bytes = part_bytes(&written.bytes, SOLUTION);
     assert_no_declaration(&bytes, "model writer, a part with the declaration");
     assert!(String::from_utf8_lossy(&bytes).contains(r#"guides="1""#));
-    assert_eq!(read_ok(&written.bytes).0.diacraft, doc.diacraft);
+    assert_eq!(read_ok(&written.bytes).0.rdrawcraft, doc.rdrawcraft);
 }
 
 #[test]
@@ -188,14 +188,14 @@ fn the_model_writer_writes_a_part_that_holds_a_note_and_has_the_declaration_with
     let bytes = part_bytes(&written.bytes, SOLUTION);
     assert_no_declaration(&bytes, "model writer, a part with a note");
     assert!(String::from_utf8_lossy(&bytes).contains("<Note>another reader's</Note>"));
-    assert_eq!(read_ok(&written.bytes).0.diacraft, doc.diacraft);
+    assert_eq!(read_ok(&written.bytes).0.rdrawcraft, doc.rdrawcraft);
 }
 
 #[test]
 fn what_else_the_prolog_of_a_patched_part_holds_stays() {
     // A byte order mark and a comment before the root are another writer's: only the declaration goes.
-    let part = format!("\u{feff}{OLD_DECLARATION}<!-- mine --><SolutionXML Name=\"DiaCraft\">{DATA}<Note>kept</Note></SolutionXML>");
-    let original = VsdxBuilder::new().page(PageSpec::new(1, "A")).solution("DiaCraft", &part).build();
+    let part = format!("\u{feff}{OLD_DECLARATION}<!-- mine --><SolutionXML Name=\"RDrawCraft\">{DATA}<Note>kept</Note></SolutionXML>");
+    let original = VsdxBuilder::new().page(PageSpec::new(1, "A")).solution("RDrawCraft", &part).build();
     let (mut doc, _) = read_ok(&original);
     let baseline = doc.clone();
     with_snap(&mut doc, "guides");
@@ -242,7 +242,7 @@ fn a_part_of_another_program_is_written_as_it_was_read_by_both_writers() {
         let (mut doc, _) = read_ok(&original);
         let baseline = doc.clone();
         with_snap(&mut doc, "glue");
-        // The splice: the other's part, then DiaCraft's own part beside it.
+        // The splice: the other's part, then RDrawCraft's own part beside it.
         let spliced = splice(&doc, &original, &baseline);
         assert_eq!(part_bytes(&spliced.bytes, SOLUTION), other.as_bytes(), "splice: {other}");
         assert_no_declaration(&part_bytes(&spliced.bytes, &solution_part(2)), "splice, beside another program's");
@@ -254,23 +254,23 @@ fn a_part_of_another_program_is_written_as_it_was_read_by_both_writers() {
             .filter(|(n, b)| n.contains("/solutions/solution") && n != INDEX && b != other.as_bytes())
             .map(|(n, _)| n)
             .collect();
-        assert_eq!(ours.len(), 1, "DiaCraft's own part is the only other: {ours:?}");
+        assert_eq!(ours.len(), 1, "RDrawCraft's own part is the only other: {ours:?}");
         assert_no_declaration(&part_bytes(&model.bytes, &ours[0]), "model writer, beside another program's");
-        assert_eq!(read_ok(&model.bytes).0.diacraft, doc.diacraft);
+        assert_eq!(read_ok(&model.bytes).0.rdrawcraft, doc.rdrawcraft);
     }
 }
 
-/// A drawing whose index lists DiaCraft's solution (part 1, the text `ours`) and another program's (part 2, the text `other`).
+/// A drawing whose index lists RDrawCraft's solution (part 1, the text `ours`) and another program's (part 2, the text `other`).
 fn both_solutions(ours: &str, other: &str) -> Vec<u8> {
-    solutions_package(&[("DiaCraft", ours), ("OtherApp", other)])
+    solutions_package(&[("RDrawCraft", ours), ("OtherApp", other)])
 }
 
 #[test]
 fn beside_another_programs_part_the_one_of_a_build_before_this_one_is_written_without_the_declaration_and_the_other_is_not_touched() {
     let other = format!("{OLD_DECLARATION}<SolutionXML Name=\"OtherApp\"><Mine a='1'/></SolutionXML>");
     for ours in [
-        format!("{OLD_DECLARATION}<SolutionXML Name=\"DiaCraft\">{DATA}</SolutionXML>"),
-        format!("{OLD_DECLARATION}<SolutionXML Name=\"DiaCraft\">{DATA}<Note>another reader's</Note></SolutionXML>"),
+        format!("{OLD_DECLARATION}<SolutionXML Name=\"RDrawCraft\">{DATA}</SolutionXML>"),
+        format!("{OLD_DECLARATION}<SolutionXML Name=\"RDrawCraft\">{DATA}<Note>another reader's</Note></SolutionXML>"),
     ] {
         let original = both_solutions(&ours, &other);
         let (mut doc, _) = read_ok(&original);
@@ -282,7 +282,7 @@ fn beside_another_programs_part_the_one_of_a_build_before_this_one_is_written_wi
             assert_no_declaration(&part_bytes(bytes, SOLUTION), writer);
             assert_eq!(part_bytes(bytes, &solution_part(2)), other.as_bytes(), "{writer}: the other program's part is the file's bytes");
             let (again, _) = read_ok(bytes);
-            assert_eq!(again.diacraft, doc.diacraft, "{writer}");
+            assert_eq!(again.rdrawcraft, doc.rdrawcraft, "{writer}");
         }
     }
 }
@@ -309,7 +309,7 @@ fn an_edit_of_a_shape_writes_the_part_of_a_build_before_this_one_without_the_dec
         let (mut doc, _) = read_ok(&original);
         let baseline = doc.clone();
         page_cell(&mut doc, 1, 0, "PinX", "2");
-        assert_eq!(doc.diacraft, baseline.diacraft, "{what}: the edit is not of DiaCraft's data");
+        assert_eq!(doc.rdrawcraft, baseline.rdrawcraft, "{what}: the edit is not of RDrawCraft's data");
         let written = splice(&doc, &original, &baseline);
         let after = part_bytes(&written.bytes, SOLUTION);
         assert_no_declaration(&after, what);
@@ -318,7 +318,7 @@ fn an_edit_of_a_shape_writes_the_part_of_a_build_before_this_one_without_the_dec
             without_the_old_declaration(&part_bytes(&original, SOLUTION)),
             "{what}: the declaration is cut, and nothing else of the part changes"
         );
-        assert_eq!(read_ok(&written.bytes).0.diacraft, doc.diacraft, "{what}");
+        assert_eq!(read_ok(&written.bytes).0.rdrawcraft, doc.rdrawcraft, "{what}");
         // A second save, of another edit, has nothing left to cut and writes the part as it is.
         let (mut again, _) = read_ok(&written.bytes);
         let baseline = again.clone();
@@ -335,25 +335,25 @@ fn a_save_as_writes_the_part_of_a_build_before_this_one_without_the_declaration_
     let named = WriteOptions { variant: Some(Variant { kind: Kind::Drawing, macro_enabled: false }), ..options() };
     let written = write_with(&doc, Some(&OriginalBytes { bytes: &original, baseline: Some(&baseline) }), &named).unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(part_bytes(&written.bytes, SOLUTION), without_the_old_declaration(&part_bytes(&original, SOLUTION)));
-    assert_eq!(read_ok(&written.bytes).0.diacraft, doc.diacraft);
+    assert_eq!(read_ok(&written.bytes).0.rdrawcraft, doc.rdrawcraft);
 }
 
 #[test]
 fn what_stands_before_the_root_of_a_part_of_a_build_before_this_one_stays_when_a_save_cuts_its_declaration() {
-    let part = format!("\u{feff}{OLD_DECLARATION}<!-- mine --><SolutionXML Name=\"DiaCraft\">{DATA}</SolutionXML>");
-    let original = VsdxBuilder::new().page(PageSpec::new(1, "A").shapes(&shape(1, &cell("PinX", "1")))).solution("DiaCraft", &part).build();
+    let part = format!("\u{feff}{OLD_DECLARATION}<!-- mine --><SolutionXML Name=\"RDrawCraft\">{DATA}</SolutionXML>");
+    let original = VsdxBuilder::new().page(PageSpec::new(1, "A").shapes(&shape(1, &cell("PinX", "1")))).solution("RDrawCraft", &part).build();
     let (mut doc, _) = read_ok(&original);
     let baseline = doc.clone();
     page_cell(&mut doc, 1, 0, "PinX", "2");
     let written = splice(&doc, &original, &baseline);
     let text = String::from_utf8(part_bytes(&written.bytes, SOLUTION)).unwrap();
-    assert_eq!(text, format!("\u{feff}<!-- mine --><SolutionXML Name=\"DiaCraft\">{DATA}</SolutionXML>"));
+    assert_eq!(text, format!("\u{feff}<!-- mine --><SolutionXML Name=\"RDrawCraft\">{DATA}</SolutionXML>"));
 }
 
 #[test]
-fn beside_another_programs_part_an_edit_cuts_the_declaration_of_diacraft_s_part_only() {
+fn beside_another_programs_part_an_edit_cuts_the_declaration_of_rdrawcraft_s_part_only() {
     let other = format!("{OLD_DECLARATION}<SolutionXML Name=\"OtherApp\"><Mine a='1'/></SolutionXML>");
-    let ours = format!("{OLD_DECLARATION}<SolutionXML Name=\"DiaCraft\">{DATA}</SolutionXML>");
+    let ours = format!("{OLD_DECLARATION}<SolutionXML Name=\"RDrawCraft\">{DATA}</SolutionXML>");
     let original = both_solutions(&ours, &other);
     let (mut doc, _) = read_ok(&original);
     let baseline = doc.clone();
@@ -364,14 +364,14 @@ fn beside_another_programs_part_an_edit_cuts_the_declaration_of_diacraft_s_part_
 }
 
 #[test]
-fn a_part_that_is_not_diacraft_s_or_does_not_read_is_left_as_it_is_by_an_edit() {
+fn a_part_that_is_not_rdrawcraft_s_or_does_not_read_is_left_as_it_is_by_an_edit() {
     for (what, text) in [
         ("another name", format!("{OLD_DECLARATION}<SolutionXML Name=\"OtherApp\">{DATA}</SolutionXML>")),
-        ("another root", format!("{OLD_DECLARATION}<Something Name=\"DiaCraft\">{DATA}</Something>")),
-        ("not XML", format!("{OLD_DECLARATION}<SolutionXML Name=\"DiaCraft\"><open>")),
+        ("another root", format!("{OLD_DECLARATION}<Something Name=\"RDrawCraft\">{DATA}</Something>")),
+        ("not XML", format!("{OLD_DECLARATION}<SolutionXML Name=\"RDrawCraft\"><open>")),
         ("a declaration that never closes", "<?xml version=\"1.0\"".to_owned()),
     ] {
-        let original = solutions_package(&[("DiaCraft", &text)]);
+        let original = solutions_package(&[("RDrawCraft", &text)]);
         let (mut doc, _) = read_ok(&original);
         let baseline = doc.clone();
         page_cell(&mut doc, 1, 0, "PinX", "2");
@@ -388,19 +388,19 @@ fn the_reader_reads_the_part_with_the_declaration_and_without_it() {
     let without = read_ok(
         &VsdxBuilder::new()
             .page(PageSpec::new(1, "A").shapes(&shape(1, &cell("PinX", "1"))))
-            .solution("DiaCraft", &format!("<SolutionXML Name=\"DiaCraft\">{DATA}</SolutionXML>"))
+            .solution("RDrawCraft", &format!("<SolutionXML Name=\"RDrawCraft\">{DATA}</SolutionXML>"))
             .build(),
     );
-    assert!(with.0.diacraft.is_some(), "{:?}", with.1.diacraft);
-    assert_eq!(with.0.diacraft, without.0.diacraft);
-    assert_eq!(with.1.diacraft, without.1.diacraft);
-    assert!(matches!(with.1.diacraft, Some(DiacraftPart::Loaded { children: 1, .. })), "{:?}", with.1.diacraft);
+    assert!(with.0.rdrawcraft.is_some(), "{:?}", with.1.rdrawcraft);
+    assert_eq!(with.0.rdrawcraft, without.0.rdrawcraft);
+    assert_eq!(with.1.rdrawcraft, without.1.rdrawcraft);
+    assert!(matches!(with.1.rdrawcraft, Some(RdrawcraftPart::Loaded { children: 1, .. })), "{:?}", with.1.rdrawcraft);
     // With a byte order mark and the declaration in single quotes, as another writer may have put them.
     let odd = VsdxBuilder::new()
         .page(PageSpec::new(1, "A"))
-        .solution("DiaCraft", &format!("\u{feff}<?xml version='1.0' encoding='utf-8'?>\n<SolutionXML Name=\"DiaCraft\">{DATA}</SolutionXML>"))
+        .solution("RDrawCraft", &format!("\u{feff}<?xml version='1.0' encoding='utf-8'?>\n<SolutionXML Name=\"RDrawCraft\">{DATA}</SolutionXML>"))
         .build();
-    assert_eq!(read_ok(&odd).0.diacraft, without.0.diacraft);
+    assert_eq!(read_ok(&odd).0.rdrawcraft, without.0.rdrawcraft);
 }
 
 // ------------------------------------------------------------------------------------------------------------------------------ a Save As keeps the data
@@ -434,8 +434,8 @@ fn the_data_comes_back_through_a_file_of_the_builds_before_this_one() {
     let (from_old, old_report) = read_ok(&old);
     let (from_new, new_report) = read_ok(&seed);
     assert_eq!((old_report.carry.stale, old_report.carry.gone, old_report.carry.left_out), (0, 0, 0), "{:?}", old_report.carry);
-    assert_eq!(old_report.carry, new_report.carry, "{:?} / {:?} / {:?}", old_report.diacraft, new_report.diacraft, old_report.warnings);
-    assert_eq!(from_old.diacraft, from_new.diacraft);
+    assert_eq!(old_report.carry, new_report.carry, "{:?} / {:?} / {:?}", old_report.rdrawcraft, new_report.rdrawcraft, old_report.warnings);
+    assert_eq!(from_old.rdrawcraft, from_new.rdrawcraft);
     // Written from the model alone, the old file's data is in a part with no declaration, and is the same.
     let saved: BTreeMap<String, Vec<u8>> = parts(&model_write_as(&from_old, false, macro_drawing()).bytes);
     assert_no_declaration(saved.get(SOLUTION).unwrap(), "model writer, from a file with the declaration");

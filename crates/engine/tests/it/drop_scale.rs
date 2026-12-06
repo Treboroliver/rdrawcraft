@@ -2,15 +2,15 @@
 //!
 //! The 23 vectors of the specification, then every way of dropping a master (a built-in two-dimensional master, a one-dimensional one, a stencil
 //! file's master of one shape, of a group and of several top-level shapes, AutoConnect), the answer of the command, one undo step, a save and a reopen in
-//! `.diacraft`, VSDX and `.odg`, and hostile scales and masters. Every package is built in code from the specifications' XML;
+//! `.rdrawcraft`, VSDX and `.odg`, and hostile scales and masters. Every package is built in code from the specifications' XML;
 //! no file from another application is used.
 //!
 //! **What the vectors count.** Lengths are inches as the cells hold them (drawing units), x right and y up, compared within 1E-9 relative. "Written" is a cell the
 //! instance holds itself as a value; "inherits" is a cell it does not hold (a cell that holds only `Inh` and a result a recalculation worked out is inherited).
 
-use diacraft_doc::{Cell, Document, FormulaSlot, Owner, Resolver, SheetRef};
-use diacraft_engine::Session;
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
+use rdrawcraft_doc::{Cell, Document, FormulaSlot, Owner, Resolver, SheetRef};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
 use serde_json::{Value, json};
 
 use crate::edit::{doc, id_of, num};
@@ -77,7 +77,7 @@ fn drop_at(s: &mut Session, key: &str, (x, y): (f64, f64)) -> Value {
 
 /// Drops `key` of the stencil file with its centre at the page's point (`x`, `y`) in drawing units, which is where the vectors say it goes.
 fn drop_units(s: &mut Session, key: &str, (x, y): (f64, f64)) -> Value {
-    let k = diacraft_engine::draw::units_per_inch(doc(s), 1);
+    let k = rdrawcraft_engine::draw::units_per_inch(doc(s), 1);
     drop_at(s, key, (x / k, y / k))
 }
 
@@ -121,7 +121,7 @@ fn paper_size(r: &Value) -> (f64, f64) {
 
 /// The box of a shape on the page, from its four corners: (width along x, height along y, centre).
 fn page_box(d: &Document, id: u32) -> (f64, f64, (f64, f64)) {
-    let c = diacraft_engine::draw::shape_corners(d, 1, id).unwrap();
+    let c = rdrawcraft_engine::draw::shape_corners(d, 1, id).unwrap();
     let (xs, ys): (Vec<f64>, Vec<f64>) = (c.iter().map(|p| p.0).collect(), c.iter().map(|p| p.1).collect());
     let (x0, x1) = (xs.iter().copied().fold(f64::INFINITY, f64::min), xs.iter().copied().fold(f64::NEG_INFINITY, f64::max));
     let (y0, y1) = (ys.iter().copied().fold(f64::INFINITY, f64::min), ys.iter().copied().fold(f64::NEG_INFINITY, f64::max));
@@ -419,7 +419,7 @@ fn v12_a_guarded_size_formula_stays_inherited_and_is_recalculated() {
     assert_near("Height", written(d, id, "Height").expect("written"), 8.0);
     let res = Resolver::new(d);
     let at = d.find_shape(Owner::Page(1), id).unwrap();
-    let rows = res.effective_rows(&SheetRef::Shape(at), &diacraft_doc::SectionKey::new("Connection", None)).unwrap();
+    let rows = res.effective_rows(&SheetRef::Shape(at), &rdrawcraft_doc::SectionKey::new("Connection", None)).unwrap();
     let x = rows[0].cells.iter().find(|(n, _)| n.as_str() == "X").and_then(|(_, c)| c.value.cell?.value.as_ref()?.number()).unwrap();
     assert_near("the connection point's X", x, 2.2);
     assert_eq!(check_session(&s), Ok(()));
@@ -505,7 +505,7 @@ fn v17_a_background_page_is_the_target_with_its_own_scale() {
     let id = id_of(&r);
     let d = doc(&s);
     let at = d.find_shape(Owner::Page(u32::try_from(back).unwrap()), id).expect("the shape is on the background page");
-    let cell = |name: &str| d.shape(&at).unwrap().sheet.cells.get(&diacraft_doc::CellName::new(name)).and_then(|c| c.value.as_ref()?.number());
+    let cell = |name: &str| d.shape(&at).unwrap().sheet.cells.get(&rdrawcraft_doc::CellName::new(name)).and_then(|c| c.value.as_ref()?.number());
     assert_near("DropOnPageScale", cell("DropOnPageScale").expect("written"), 50.0);
     assert_near("Width", cell("Width").expect("written"), 50.0);
 }
@@ -524,7 +524,7 @@ fn v18_a_paste_and_a_duplicate_keep_their_cells() {
     let new = pasted["ids"][0].as_u64().map(|n| u32::try_from(n).unwrap()).unwrap();
     let d = doc(&s);
     let at = d.find_shape(Owner::Page(u32::try_from(page2).unwrap()), new).unwrap();
-    let cell = |name: &str| d.shape(&at).unwrap().sheet.cells.get(&diacraft_doc::CellName::new(name)).and_then(|c| c.value.as_ref()?.number());
+    let cell = |name: &str| d.shape(&at).unwrap().sheet.cells.get(&rdrawcraft_doc::CellName::new(name)).and_then(|c| c.value.as_ref()?.number());
     assert_near("pasted Width", cell("Width").expect("kept"), 100.0);
     assert_near("pasted DropOnPageScale", cell("DropOnPageScale").expect("kept"), 100.0);
     let dup = run(&mut s, "shape.duplicate", json!({"ids": [id], "page": 1}));
@@ -639,7 +639,7 @@ fn v23_constants_are_not_adjusted() {
     let rows = |section: &str| {
         let res = Resolver::new(d);
         let at = d.find_shape(Owner::Page(1), id).unwrap();
-        res.effective_rows(&SheetRef::Shape(at), &diacraft_doc::SectionKey::new(section, if section == "Geometry" { Some(0) } else { None }))
+        res.effective_rows(&SheetRef::Shape(at), &rdrawcraft_doc::SectionKey::new(section, if section == "Geometry" { Some(0) } else { None }))
             .unwrap()
             .iter()
             .map(|row| row.cells.iter().find(|(n, _)| n.as_str() == "X").and_then(|(_, c)| c.value.cell?.value.as_ref()?.number()).unwrap())
@@ -727,7 +727,7 @@ fn change_shape_on_a_scaled_page_keeps_the_size_the_shape_has() {
 /// A built-in two-dimensional master: a stock rectangle is a master at 1:1.
 #[test]
 fn a_built_in_master_is_scaled_on_a_page_beyond_the_range_and_not_within_it() {
-    let spec = diacraft_engine::stencil::find_master("rectangle").unwrap();
+    let spec = rdrawcraft_engine::stencil::find_master("rectangle").unwrap();
     let mut s = blank_session();
     run(&mut s, "page.scale", json!({"paper": 1.0, "drawing": 100.0}));
     let r = run(&mut s, "shape.drop", json!({"master": "rectangle", "page": 1, "x": 5.0, "y": 4.0}));
@@ -754,7 +754,7 @@ fn a_built_in_master_is_scaled_on_a_page_beyond_the_range_and_not_within_it() {
 #[test]
 fn a_built_in_one_dimensional_master_is_scaled_about_the_drop_point() {
     for key in ["gane-sarson.data-flow", "network.comm-link"] {
-        let spec = diacraft_engine::stencil::find_master(key).unwrap();
+        let spec = rdrawcraft_engine::stencil::find_master(key).unwrap();
         let mut s = blank_session();
         run(&mut s, "page.scale", json!({"paper": 1.0, "drawing": 10.0}));
         let r = run(&mut s, "shape.drop", json!({"master": key, "page": 1, "x": 3.0, "y": 4.0}));
@@ -803,7 +803,7 @@ fn a_drop_beyond_the_range_is_one_undo_step() {
     run(&mut s, "edit.redo", json!({}));
     let redone = doc(&s);
     let at = redone.find_shape(Owner::Page(1), 1).unwrap();
-    assert!(redone.shape(&at).unwrap().sheet.cells.contains_key(&diacraft_doc::CellName::new("DropOnPageScale")));
+    assert!(redone.shape(&at).unwrap().sheet.cells.contains_key(&rdrawcraft_doc::CellName::new("DropOnPageScale")));
 }
 
 // ---- save and reopen ------------------------------------------------------------------------------------------------------------
@@ -853,8 +853,8 @@ fn trip(file: &str, keeps_size_cells: bool) {
 }
 
 #[test]
-fn the_scaled_cells_survive_a_save_and_a_reopen_in_diacraft() {
-    trip("scaled.diacraft", true);
+fn the_scaled_cells_survive_a_save_and_a_reopen_in_rdrawcraft() {
+    trip("scaled.rdrawcraft", true);
 }
 
 #[test]
@@ -903,7 +903,7 @@ fn nested_group(levels: u32, per_level: u32) -> MasterSpec {
 }
 
 /// How many shapes are below `shape`, nested ones counted.
-fn below_count(shape: &diacraft_doc::Shape) -> usize {
+fn below_count(shape: &rdrawcraft_doc::Shape) -> usize {
     shape.children.iter().map(|c| 1 + below_count(c)).sum()
 }
 

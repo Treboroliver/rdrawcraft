@@ -12,9 +12,9 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Owner, RowKey, SectionKey, TextPart};
-use diacraft_engine::formatting::{Case, Direction, Indent, TextFormat, format_text};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Document, Owner, RowKey, SectionKey, TextPart};
+use rdrawcraft_engine::formatting::{Case, Direction, Indent, TextFormat, format_text};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
 use crate::format::{fv, local};
 
@@ -63,12 +63,12 @@ fn number(doc: &Document, section: &str, ix: u32, name: &str) -> Option<f64> {
 /// Sets a cell of a local row of shape 1 (a fixture edit).
 fn set_cell(doc: &mut Document, section: &str, ix: u32, name: &str, value: &str) {
     let at = doc.find_shape(Owner::Page(1), 1).unwrap();
-    let addr = diacraft_doc::CellAddr::in_row(section, None, RowKey::Ix(ix), name);
+    let addr = rdrawcraft_doc::CellAddr::in_row(section, None, RowKey::Ix(ix), name);
     doc.write_cell(
-        &diacraft_doc::SheetRef::Shape(at),
+        &rdrawcraft_doc::SheetRef::Shape(at),
         &addr,
-        diacraft_doc::CellEdit::Value(diacraft_doc::Value::from_text(value)),
-        diacraft_doc::WriteOrigin::Drawing,
+        rdrawcraft_doc::CellEdit::Value(rdrawcraft_doc::Value::from_text(value)),
+        rdrawcraft_doc::WriteOrigin::Drawing,
     )
     .unwrap();
 }

@@ -1,9 +1,9 @@
 //! The compact chooser lists the engine's stencils and the gallery filters actual masters by name.
 //! Imported catalogues, placement identity, keyboard ownership and preview work stay bounded.
 
-use diacraft_engine::Session;
-use diacraft_ui_egui::DiacraftApp;
-use diacraft_ui_egui::render_worker::bundled_drawer;
+use rdrawcraft_engine::Session;
+use rdrawcraft_ui_egui::RdrawcraftApp;
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
 use egui::{Event, Key, Modifiers, PointerButton, Pos2, Rect, Shape, pos2, vec2};
 use serde_json::{Value, json};
 
@@ -85,7 +85,7 @@ fn each_stencil_the_engine_lists_has_a_row_and_a_click_shows_its_masters() {
 #[test]
 fn every_shipped_stencil_once_opened_shows_a_tile_for_each_of_its_masters() {
     let mut w = window_with(None);
-    for stencil in diacraft_engine::stencil::stencils() {
+    for stencil in rdrawcraft_engine::stencil::stencils() {
         if !stencil.default_open {
             run_command(&mut w, "stencil.open", json!({ "id": stencil.id }));
             w.rest();
@@ -122,7 +122,7 @@ fn more_shapes_lists_the_stencils_and_a_choice_shows_its_masters() {
         key(&mut w, Key::Escape, Modifiers::NONE);
         key(&mut w, Key::Escape, Modifiers::NONE);
     }
-    assert_eq!(names.len(), diacraft_engine::stencil::stencils().len(), "a row for every shipped built-in stencil: {names:?}");
+    assert_eq!(names.len(), rdrawcraft_engine::stencil::stencils().len(), "a row for every shipped built-in stencil: {names:?}");
     assert!(names.contains(&"shapes.more.Basic Shapes".to_owned()) && names.contains(&"shapes.more.Basic Flowchart".to_owned()));
     click(&mut w, more.rect.center());
     w.rest();
@@ -194,7 +194,7 @@ fn the_window_command_shows_a_stencil_by_id_or_name() {
     assert!(tile_names(&w).contains(&"Rectangle".to_owned()));
     let refused = w.state_mut().execute("window.stencil", &json!({"stencil": "nope"})).unwrap_err().to_string();
     assert!(refused.contains("no stencil `nope`") && refused.contains("Basic Flowchart"), "{refused}");
-    assert!(diacraft_engine::find_command("window.stencil").is_none(), "it is the window's, not the engine's");
+    assert!(rdrawcraft_engine::find_command("window.stencil").is_none(), "it is the window's, not the engine's");
 }
 
 /// Every approved new library is reachable through its row and drops by its exact master id.
@@ -383,7 +383,7 @@ fn changing_query_or_stencil_during_a_tile_drag_cancels_the_hidden_source() {
 #[test]
 fn no_drawing_keeps_actual_masters_disabled_and_explains_how_to_place_them() {
     use egui_kittest::kittest::Queryable;
-    let app = diacraft_ui_egui::DiacraftApp::new(diacraft_engine::Session::new(), None);
+    let app = rdrawcraft_ui_egui::RdrawcraftApp::new(rdrawcraft_engine::Session::new(), None);
     let mut w = crate::support::window(app, [1000.0, 700.0]);
     w.rest();
     assert_eq!(tile_names(&w).len(), 12);
@@ -396,7 +396,7 @@ fn no_drawing_keeps_actual_masters_disabled_and_explains_how_to_place_them() {
 
 #[test]
 fn an_empty_catalogue_can_still_open_the_native_stencil_picker() {
-    let app = diacraft_ui_egui::DiacraftApp::new(diacraft_engine::Session::new(), None)
+    let app = rdrawcraft_ui_egui::RdrawcraftApp::new(rdrawcraft_engine::Session::new(), None)
         .with_stencil_list(&json!({"stencils": []}))
         .with_stencil_picker(std::sync::Arc::new(|| None));
     let mut w = crate::support::window(app, [1000.0, 700.0]);
@@ -519,7 +519,7 @@ fn a_template_refreshes_the_collapsed_gallery_state_before_another_frame() {
 
 #[test]
 fn uniform_square_cards_keep_size_order_and_bounds_across_resizing_filters_and_stencils() {
-    use diacraft_ui_egui::canvas::grid::RULER_THICKNESS;
+    use rdrawcraft_ui_egui::canvas::grid::RULER_THICKNESS;
     let names = ["A", "Long wrapped caption", "B", "Rectangle", "Tiny", "Another long shape name", "C"];
     let other_names = ["Other", "Another very long caption"];
     let list = json!({"stencils": [
@@ -650,7 +650,7 @@ fn pane_window(ppp: f32) -> Window {
 fn sized_pane_window(size: [f32; 2], ppp: f32) -> Window {
     let mut session = Session::new();
     session.execute("file.new", &json!({})).unwrap();
-    let mut w = fast_window_at(DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()), size, ppp);
+    let mut w = fast_window_at(RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()), size, ppp);
     w.rest();
     run_command(&mut w, "view.zoom", json!({"percent": 100}));
     w
@@ -1177,8 +1177,8 @@ fn enter_and_a_double_click_place_nothing_and_ctrl_enter_inserts_the_selected_ma
 
 #[test]
 fn insert_above_the_batch_limit_preserves_the_selection_and_drawing() {
-    use diacraft_engine::MAX_BATCH_STEPS;
-    use diacraft_testkit::package::{MasterSpec, VsdxBuilder, shape};
+    use rdrawcraft_engine::MAX_BATCH_STEPS;
+    use rdrawcraft_testkit::package::{MasterSpec, VsdxBuilder, shape};
     let dir = TempDir::new("pane-insert-limit");
     let mut stencil = VsdxBuilder::new().document_type(stencil_content_type());
     let body = shape(1, r#"<Cell N="Width" V="1"/><Cell N="Height" V="1"/>"#);
@@ -1302,7 +1302,7 @@ fn a_dragged_master_is_previewed_as_a_dashed_outline_of_its_shape_and_dropped_on
             _ => {}
         }
     }
-    let pen = diacraft_ui_egui::theme::Tokens::get(&w.ctx).edit_line;
+    let pen = rdrawcraft_ui_egui::theme::Tokens::get(&w.ctx).edit_line;
     let mut all = Vec::new();
     for clipped in &w.output().shapes {
         segments(&clipped.shape, pen, &mut all);
@@ -1325,7 +1325,7 @@ fn a_dragged_master_is_previewed_as_a_dashed_outline_of_its_shape_and_dropped_on
     assert_eq!(w.state().selection(), shape_ids(&w).as_slice());
 }
 
-/// The master's right-click menu holds the observed items in their order; what DiaCraft lacks is drawn disabled.
+/// The master's right-click menu holds the observed items in their order; what RDrawCraft lacks is drawn disabled.
 #[test]
 fn a_masters_menu_holds_the_items_in_order() {
     let dir = TempDir::new("pane-master-menu");
@@ -1575,7 +1575,7 @@ fn the_pane_floats_by_its_heading_and_docks_by_a_double_click() {
 fn a_drop_below_a_floating_quick_group_reaches_the_drawing() {
     let mut w = sized_pane_window([1060.0, 650.0], 1.0);
     run_command(&mut w, "window.stencil", json!({"stencil": "flowchart"}));
-    let flow = diacraft_engine::stencil::stencils().iter().find(|s| s.id == "flowchart").unwrap();
+    let flow = rdrawcraft_engine::stencil::stencils().iter().find(|s| s.id == "flowchart").unwrap();
     for master in flow.masters() {
         run_command(&mut w, "stencil.add_quick", json!({"stencil": "flowchart", "master": master.id}));
     }
@@ -1710,7 +1710,7 @@ fn the_search_boxs_chevron_does_nothing() {
 /// F1: the title row of an opened VSDX stencil shows the title of its core properties, and its file's name where that is empty or absent.
 #[test]
 fn a_stencil_files_title_row_shows_its_core_title_else_its_file_name() {
-    use diacraft_testkit::package::{MasterSpec, VsdxBuilder, shape};
+    use rdrawcraft_testkit::package::{MasterSpec, VsdxBuilder, shape};
     let dir = TempDir::new("pane-core-title");
     let core = |title: Option<&str>| {
         let title = title.map_or_else(String::new, |t| format!("<dc:title>{t}</dc:title>"));
@@ -1734,7 +1734,7 @@ fn a_stencil_files_title_row_shows_its_core_title_else_its_file_name() {
 
 #[test]
 fn inserted_masters_ask_for_each_shape_in_selection_order() {
-    use diacraft_testkit::package::{MasterSpec, VsdxBuilder, shape};
+    use rdrawcraft_testkit::package::{MasterSpec, VsdxBuilder, shape};
     let dir = TempDir::new("pane-insert-ask");
     let mut stencil = VsdxBuilder::new().document_type(stencil_content_type());
     let ask = r#"<Section N="Property"><Row N="Owner"><Cell N="Label" V="Owner"/><Cell N="Value" V=""/><Cell N="Verify" V="1"/></Row></Section>"#;
@@ -1768,7 +1768,7 @@ fn inserted_masters_ask_for_each_shape_in_selection_order() {
 /// A master's prompt is the tile's accessible description, and never a line of its tip: a list's prompt, and a stencil file's `Prompt`.
 #[test]
 fn a_masters_prompt_is_its_tiles_accessible_description() {
-    use diacraft_testkit::package::{MasterSpec, VsdxBuilder, shape};
+    use rdrawcraft_testkit::package::{MasterSpec, VsdxBuilder, shape};
     use egui_kittest::kittest::{NodeT, Queryable};
     let list = json!({"stencils": [{"id": "tips", "name": "Tips", "masters": [
         {"id": "rectangle", "name": "Quincunx", "prompt": "Step of work"}, {"id": "circle", "name": "Plain"}
@@ -1932,7 +1932,7 @@ pub fn save_png(path: &std::path::Path, (width, height, frame): (usize, usize, V
     encoder.write_header().unwrap().write_image_data(&data).unwrap();
 }
 
-/// Pictures of the pane as DiaCraft draws it, written to the folder `STENCIL_PANE_DUMP` names, for a person to look at: at 100% and 125% in each theme,
+/// Pictures of the pane as RDrawCraft draws it, written to the folder `STENCIL_PANE_DUMP` names, for a person to look at: at 100% and 125% in each theme,
 /// docked with a selection and a title's menu, minimised, floating, with a stencil file's empty group and a dragged master. Not a test of anything.
 #[test]
 #[ignore = "writes pictures of the pane to STENCIL_PANE_DUMP, for a person to look at"]
@@ -1945,14 +1945,14 @@ fn a_look_at_the_pane() {
             let textures = Textures::default();
             let mut session = Session::new();
             session.execute("file.new", &json!({})).unwrap();
-            let app = DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer());
+            let app = RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer());
             let mut w = egui_kittest::Harness::builder()
                 .with_size([1000.0, 700.0])
                 .with_pixels_per_point(ppp)
                 .with_step_dt(1.0 / 60.0)
                 .renderer(textures.clone())
                 .build_eframe(|_| {
-                    app.with_clock(diacraft_ui_egui::clock::Clock::manual()).with_snap_reader(diacraft_ui_egui::snap_reader::SnapReader::inline())
+                    app.with_clock(rdrawcraft_ui_egui::clock::Clock::manual()).with_snap_reader(rdrawcraft_ui_egui::snap_reader::SnapReader::inline())
                 });
             w.rest();
             run_command(&mut w, "window.theme", json!({ "theme": theme }));
@@ -2030,7 +2030,7 @@ fn a_shape_dragged_on_the_page_gives_the_drawing_the_keyboard_the_search_box_had
 fn scaled_window(ppp: f32) -> Window {
     let mut session = Session::new();
     session.execute("file.new", &json!({})).unwrap();
-    let mut w = fast_window_at(DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [1280.0, 900.0], ppp);
+    let mut w = fast_window_at(RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [1280.0, 900.0], ppp);
     w.rest();
     run_command(&mut w, "view.zoom", json!({"percent": 100}));
     w
@@ -2156,6 +2156,6 @@ fn an_inline_text_editor_keeps_its_keyboard_after_the_handoff() {
         key(&mut w, Key::Escape, Modifiers::NONE);
         let doc = w.state().session().document().unwrap();
         let page = doc.pages.get(0).unwrap().id;
-        assert_eq!(diacraft_ui_egui::edit::plain_text(doc, page, shape_ids(&w)[0]), "Pump", "{ppp}: the typing went into the shape");
+        assert_eq!(rdrawcraft_ui_egui::edit::plain_text(doc, page, shape_ids(&w)[0]), "Pump", "{ppp}: the typing went into the shape");
     }
 }

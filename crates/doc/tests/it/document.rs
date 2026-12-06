@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{DocError, Document, MAX_NAME_CHARS, MAX_PAGE_NAME_CHARS, MAX_PAGES, Page, TextProblem, check_given_page_name, check_text};
+use rdrawcraft_doc::{DocError, Document, MAX_NAME_CHARS, MAX_PAGE_NAME_CHARS, MAX_PAGES, Page, TextProblem, check_given_page_name, check_text};
 
 #[test]
 fn a_blank_document_has_one_named_page_and_is_valid() {
@@ -140,7 +140,7 @@ fn check_text_is_the_one_rule_for_names() {
     }
     // A page name is checked by that rule and nothing else: the two cannot drift apart.
     for text in ["", "  ", "x".repeat(MAX_NAME_CHARS + 1).as_str(), "a\nb", "ok"] {
-        let page = diacraft_doc::check_page_name(text);
+        let page = rdrawcraft_doc::check_page_name(text);
         let expected = match check_text(text) {
             Ok(()) => Ok(()),
             Err(TextProblem::Empty) => Err(DocError::EmptyName),
@@ -164,7 +164,7 @@ fn text_problems_say_what_to_fix_in_words_that_fit_after_a_name() {
 
 // ---- the model's own additions to the stub ------------------------------------------------------------------------------------
 
-use diacraft_doc::{Cell, CellAddr, CellEdit, ColorEntry, Resolver, SheetRef, Source, Value, WriteOrigin};
+use rdrawcraft_doc::{Cell, CellAddr, CellEdit, ColorEntry, Resolver, SheetRef, Source, Value, WriteOrigin};
 
 #[test]
 fn a_blank_document_has_the_root_style_and_a_page_that_can_be_drawn() {
@@ -260,7 +260,7 @@ fn the_root_style_of_a_blank_document_holds_a_basic_line_fill_and_text_look() {
     let root = SheetRef::Style(0);
     let text = |cell: &str, row: Option<u32>| {
         let addr = match row {
-            Some(ix) => CellAddr::in_row("Character", None, diacraft_doc::RowKey::Ix(ix), cell),
+            Some(ix) => CellAddr::in_row("Character", None, rdrawcraft_doc::RowKey::Ix(ix), cell),
             None => CellAddr::direct(cell),
         };
         resolver.resolve(&root, &addr).and_then(|r| r.value.cell.and_then(|c| c.value.clone())).map(|v| v.text().to_owned())
@@ -282,15 +282,15 @@ fn the_root_style_of_a_blank_document_holds_a_basic_line_fill_and_text_look() {
     assert_eq!(text("Size", Some(0)).as_deref(), Some("0.1666667"));
     assert_eq!(text("Color", Some(0)).as_deref(), Some("0"));
     // A shape linked to the root by the three links reads them, in its family.
-    let linked = diacraft_testkit::build::DocBuilder::new()
-        .page(1, diacraft_testkit::build::PageBuilder::new().shape(diacraft_testkit::build::ShapeBuilder::new(10).links(Some(0), Some(0), Some(0))))
+    let linked = rdrawcraft_testkit::build::DocBuilder::new()
+        .page(1, rdrawcraft_testkit::build::PageBuilder::new().shape(rdrawcraft_testkit::build::ShapeBuilder::new(10).links(Some(0), Some(0), Some(0))))
         .root(|r| r.cell("LineWeight", "0.02"))
         .build();
-    let at = SheetRef::Shape(diacraft_doc::ShapeRef { owner: diacraft_doc::Owner::Page(1), path: vec![0] });
+    let at = SheetRef::Shape(rdrawcraft_doc::ShapeRef { owner: rdrawcraft_doc::Owner::Page(1), path: vec![0] });
     let r = Resolver::new(&linked).resolve(&at, &CellAddr::direct("LineWeight")).unwrap();
     assert_eq!(
         (r.formula.source, r.value.cell.and_then(|c| c.value.as_ref()).map(Value::text)),
-        (Source::Style { id: 0, family: Some(diacraft_doc::Family::Line) }, Some("0.02"))
+        (Source::Style { id: 0, family: Some(rdrawcraft_doc::Family::Line) }, Some("0.02"))
     );
 }
 

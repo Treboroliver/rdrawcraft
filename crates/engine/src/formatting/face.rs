@@ -1,7 +1,7 @@
 //! The face a run is shown in (gap U21): what the window's Font box and `shape.formatting` name for a run's text.
 //!
 //! Our rule. The name is the one the renderer sets the run in:
-//! `diacraft_render::FaceReader::named_font` reads it by the function the renderer's own layout uses (the `Font` cell of the run's `Character` row
+//! `rdrawcraft_render::FaceReader::named_font` reads it by the function the renderer's own layout uses (the `Font` cell of the run's `Character` row
 //! through the shape, its master and the style chain; the theme's font where the cell holds the marker; the root style's `Font` where the cell is
 //! 0 or empty), so the two cannot read different cells. The name is **the document's or the theme's, as written**: Calibri stays Calibri where
 //! Carlito draws it (keeps the cell and the font table as they are). When no cell names a face, the renderer draws the font database's
@@ -17,8 +17,8 @@
 use std::cell::OnceCell;
 use std::sync::{Arc, OnceLock};
 
-use diacraft_doc::ShapeRef;
-use diacraft_fonts::FontDb;
+use rdrawcraft_doc::ShapeRef;
+use rdrawcraft_fonts::FontDb;
 
 /// The faces `shape.formatting` names a default from: the application's shared database when it is in hand, else the bundled faces, built once.
 pub(super) fn query_fonts() -> Arc<FontDb> {

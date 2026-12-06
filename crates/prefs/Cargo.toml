@@ -1,10 +1,10 @@
 [package]
-name = "diacraft-prefs"
+name = "rdrawcraft-prefs"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "DiaCraft settings: the person's config.toml and the dictionary and AutoCorrect files beside it, on craft-settings, bounded and named"
+description = "RDrawCraft settings: the person's config.toml and the dictionary and AutoCorrect files beside it, on craft-settings, bounded and named"
 publish = false
 
 [lints]

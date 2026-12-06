@@ -11,7 +11,7 @@
 
 use std::process::Command;
 
-use diacraft_odg::{Limits, OriginalPackage, WriteOptions, WriteWork, write_counted};
+use rdrawcraft_odg::{Limits, OriginalPackage, WriteOptions, WriteWork, write_counted};
 
 use crate::write_picture::{PNG_HEAD, noise, picture, three};
 
@@ -49,7 +49,7 @@ fn save_pictures(sizes: &[usize], as_drawing_from_template: bool) -> (String, u6
         Some(&OriginalPackage { bytes: &o.bytes, index: &o.index }),
         &WriteOptions {
             limits: Limits::default(),
-            variant: as_drawing_from_template.then_some(diacraft_odg::Variant::Drawing),
+            variant: as_drawing_from_template.then_some(rdrawcraft_odg::Variant::Drawing),
             ..WriteOptions::default()
         },
         &mut work,
@@ -57,7 +57,7 @@ fn save_pictures(sizes: &[usize], as_drawing_from_template: bool) -> (String, u6
     let class = saved.as_ref().err().map_or("saved".to_owned(), |e| e.class().to_owned());
     if let Ok(saved) = &saved {
         // The package holds each picture whole: the sizes are the directory's, and no entry is inflated.
-        let held: u64 = diacraft_container::zip::Archive::read(&saved.bytes, &diacraft_container::Limits::default())
+        let held: u64 = rdrawcraft_container::zip::Archive::read(&saved.bytes, &rdrawcraft_container::Limits::default())
             .map(|a| a.entries().iter().filter(|e| e.name.starts_with("Pictures/")).map(|e| e.size).sum())
             .unwrap_or(0);
         assert_eq!(held, sizes.iter().sum::<usize>() as u64, "every picture is in the package, whole");

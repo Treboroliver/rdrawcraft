@@ -15,8 +15,8 @@
 //! (the newest step is always kept, whatever it holds: it is one edit's own memory). When steps were let go for their bytes, **an
 //! undo past the ones that are left is refused in words** ([`History::undo_refusal`]): nothing is lost silently.
 //!
-//! **The figure, and the 3 GB it comes from.** DiaCraft 0.2 holds a drawing to about 3 GB of address space (`docs/diacraft-format.md`, the reader's
-//! caps; the child tests run under `ulimit -v 3000000`, 2.86 GiB). Beside the history the process holds: the **model**, up to 960 MiB at the open of a `.diacraft`
+//! **The figure, and the 3 GB it comes from.** RDrawCraft 0.2 holds a drawing to about 3 GB of address space (`docs/rdrawcraft-format.md`, the reader's
+//! caps; the child tests run under `ulimit -v 3000000`, 2.86 GiB). Beside the history the process holds: the **model**, up to 960 MiB at the open of a `.rdrawcraft`
 //! (1,344 MiB of a drawing with no pictures; an edit grows it, to the figure of an edit); a **save**, which holds the model a second time and what a read holds beside it (the writer's
 //! gate counts them against 2.9 GB, with the history's measured bytes among them); the **snap reads** and indexes of a page (a few tens of MiB at
 //! the most a page holds); and the **render** (a frame of the window, 64 MiB at 4k, and the paths and glyphs it keeps, a few hundred MiB). The history is
@@ -27,7 +27,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 
 /// A size in words: whole MiB, or bytes below one.
 fn size_words(bytes: u64) -> String {

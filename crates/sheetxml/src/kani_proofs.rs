@@ -18,7 +18,7 @@
 //! them is no overflow: the budgets the crates make are at most the open's 1,344 MiB ([`OPEN_POOL_BYTES`]) and a package reader's share of it, and the decoder of the
 //! `.odg` document file gives its blobs `u64::MAX / 2` with the pools apart, where no sum of the two is made.
 
-use diacraft_container::Limits;
+use rdrawcraft_container::Limits;
 
 use crate::model::cost::{BASE_BYTES, TREE_ITEM_BYTES};
 use crate::model::{

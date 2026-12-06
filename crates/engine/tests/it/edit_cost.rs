@@ -1,12 +1,12 @@
 //! What an edit costs on a large page: one move on a page of 500 shapes and 300 connectors.
 //!
 //! The recalculation of the whole page (`calc::commit_in` with `Scope::Page`) is what an edit cost before it worked out only what it changed, so
-//! its steps are the number the cost of an edit is set against. The cost is counted (`diacraft_calc::work`: the commits an edit makes and the
+//! its steps are the number the cost of an edit is set against. The cost is counted (`rdrawcraft_calc::work`: the commits an edit makes and the
 //! steps they take), not timed: a time moves with the load on the machine, and a comparison of two times failed this test at a load of 46.
 
-use diacraft_engine::draw::{End, attach_connector, drop_shape, settle};
-use diacraft_engine::stencil::find_master;
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_engine::draw::{End, attach_connector, drop_shape, settle};
+use rdrawcraft_engine::stencil::find_master;
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::json;
 
 use crate::{blank_session, check_session};
@@ -20,7 +20,7 @@ pub(crate) fn big_page() -> Session {
     let mut s = blank_session();
     let rectangle = find_master("rectangle").unwrap();
     s.edit("build", |doc| {
-        let fail = |p: diacraft_engine::draw::Problem| EngineError::Failed { cmd: "test".into(), msg: p.message };
+        let fail = |p: rdrawcraft_engine::draw::Problem| EngineError::Failed { cmd: "test".into(), msg: p.message };
         let before = doc.clone();
         let mut ids = Vec::new();
         for r in 0..ROWS {
@@ -51,16 +51,16 @@ pub(crate) fn big_page() -> Session {
 pub(crate) fn steps_of_the_whole_page(s: &Session) -> u64 {
     let mut copy = s.document().unwrap().clone();
     let report =
-        diacraft_calc::commit_in(&mut copy, &diacraft_calc::Budget::default(), diacraft_calc::EvalOptions::default(), diacraft_calc::Scope::Page(1));
+        rdrawcraft_calc::commit_in(&mut copy, &rdrawcraft_calc::Budget::default(), rdrawcraft_calc::EvalOptions::default(), rdrawcraft_calc::Scope::Page(1));
     assert!(!report.budget_exhausted, "{report:?}");
     report.stats.steps
 }
 
-/// Runs `command` and gives the commits the recalculation made for it and the steps they took: counted, not timed (`diacraft_calc::work`).
+/// Runs `command` and gives the commits the recalculation made for it and the steps they took: counted, not timed (`rdrawcraft_calc::work`).
 pub(crate) fn recalculation_of(s: &mut Session, command: &str, params: &serde_json::Value) -> (u64, u64) {
-    diacraft_calc::work::reset();
+    rdrawcraft_calc::work::reset();
     s.execute(command, params).unwrap();
-    (diacraft_calc::work::commits(), diacraft_calc::work::steps())
+    (rdrawcraft_calc::work::commits(), rdrawcraft_calc::work::steps())
 }
 
 #[test]
@@ -135,9 +135,9 @@ fn the_clipboard_group_and_ungroup_commands_on_a_page_of_500_shapes_and_300_conn
     let ids_of_one = [one];
     let mut report = Vec::new();
     let mut check = |s: &mut Session, what: &str, command: &str, params: serde_json::Value| -> serde_json::Value {
-        diacraft_calc::work::reset();
+        rdrawcraft_calc::work::reset();
         let out = s.execute(command, &params).unwrap();
-        let (commits, steps) = (diacraft_calc::work::commits(), diacraft_calc::work::steps());
+        let (commits, steps) = (rdrawcraft_calc::work::commits(), rdrawcraft_calc::work::steps());
         report.push(format!("{what}: {command} made {commits} commits of {steps} steps (the whole page is {whole})"));
         assert!(commits <= 1, "{what}: {command} made {commits} commits");
         assert!(steps < whole, "{what}: {command} took {steps} steps, the whole page {whole}");

@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use diacraft_color::Rgba;
+use rdrawcraft_color::Rgba;
 use kurbo::{Affine, BezPath, Rect, Stroke};
 use vello_cpu::filter_effects::{EdgeMode, Filter, FilterPrimitive};
 use vello_cpu::peniko::{self, ColorStop, Extend, Fill};

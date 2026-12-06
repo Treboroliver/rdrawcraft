@@ -5,7 +5,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, MAX_SHAPES_PER_PAGE};
+use rdrawcraft_doc::{Document, MAX_SHAPES_PER_PAGE};
 
 use super::shapes::page_stats;
 use super::text_edit::check_text;

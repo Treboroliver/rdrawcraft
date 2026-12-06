@@ -9,7 +9,7 @@ use crate::odg_file::{assert_reopens_as_saved, assert_saves_again_as_no_edit, fo
 use crate::run;
 
 /// What `shape.formatting` says of the characters `start..end` of a shape of the session's drawing, as the fields a person sees.
-fn formatting(s: &mut diacraft_engine::Session, name: &str, start: usize, end: usize) -> Value {
+fn formatting(s: &mut rdrawcraft_engine::Session, name: &str, start: usize, end: usize) -> Value {
     let id = id_of(s.document().unwrap(), 0, name);
     let answer = run(s, "shape.formatting", json!({ "ids": [id], "start": start, "end": end }));
     let one = &answer["shapes"][0];
@@ -17,8 +17,8 @@ fn formatting(s: &mut diacraft_engine::Session, name: &str, start: usize, end: u
 }
 
 /// A session opened on a file that holds the drawing, then reopened from the file after each save.
-fn reopened(dir: &Dir, name: &str) -> diacraft_engine::Session {
-    let mut again = diacraft_engine::Session::new();
+fn reopened(dir: &Dir, name: &str) -> rdrawcraft_engine::Session {
+    let mut again = rdrawcraft_engine::Session::new();
     run(&mut again, "file.open", json!({ "path": dir.path(name) }));
     again
 }

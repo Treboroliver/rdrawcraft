@@ -1,10 +1,10 @@
-//! The Shape Data of a shape **saved and opened again in the three formats** (`.diacraft`, VSDX and `.odg`): from a new drawing (the model writers) and from a drawing read from a file
-//! and edited, saved in its own format (the splice). A VSDX file holds the `Property` section as it is; an `.odg` holds it in DiaCraft's own data on the shape (LibreOffice has no shape data, and
-//! the save note says so for a file that is saved in place); `.diacraft` holds the whole model.
+//! The Shape Data of a shape **saved and opened again in the three formats** (`.rdrawcraft`, VSDX and `.odg`): from a new drawing (the model writers) and from a drawing read from a file
+//! and edited, saved in its own format (the splice). A VSDX file holds the `Property` section as it is; an `.odg` holds it in RDrawCraft's own data on the shape (LibreOffice has no shape data, and
+//! the save note says so for a file that is saved in place); `.rdrawcraft` holds the whole model.
 
 use serde_json::{Value as Json, json};
 
-use diacraft_engine::Session;
+use rdrawcraft_engine::Session;
 
 use crate::odg_build::Dir;
 use crate::{blank_session, run};
@@ -68,7 +68,7 @@ fn made() -> Session {
 
 #[test]
 fn fields_come_back_from_a_new_drawing_saved_in_each_format() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let mut s = made();
         let want = fields_at(&mut s, 0);
         assert_eq!(want.as_array().unwrap().len(), 8, "{ext}");
@@ -99,7 +99,7 @@ fn fields_come_back_from_a_new_drawing_saved_in_each_format() {
 
 #[test]
 fn a_value_entered_in_a_drawing_read_from_a_file_is_kept_in_its_own_format() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let mut plain = blank_session();
         run(&mut plain, "shape.drop", json!({"master": "rectangle", "page": 1, "x": 2.0, "y": 3.0}));
         let dir = Dir::new();
@@ -134,7 +134,7 @@ fn a_value_entered_in_a_drawing_read_from_a_file_is_kept_in_its_own_format() {
 
 #[test]
 fn a_drawing_carried_across_formats_keeps_its_fields() {
-    for (from, to) in [("vsdx", "odg"), ("odg", "vsdx"), ("diacraft", "vsdx"), ("vsdx", "diacraft"), ("odg", "diacraft")] {
+    for (from, to) in [("vsdx", "odg"), ("odg", "vsdx"), ("rdrawcraft", "vsdx"), ("vsdx", "rdrawcraft"), ("odg", "rdrawcraft")] {
         let mut s = made();
         let dir = Dir::new();
         let first_path = dir.path(&format!("one.{from}"));
@@ -169,13 +169,13 @@ fn a_field_taken_away_or_a_value_entered_is_one_undo_step_in_a_drawing_read_from
     assert_eq!(listed(&mut s, id), before);
 }
 
-/// A drawing with fields that is read from a `.diacraft` file and saved as a VSDX type or an `.odg` is **read back and compared**, and Shape Data is in what is compared (a `Property` section
+/// A drawing with fields that is read from a `.rdrawcraft` file and saved as a VSDX type or an `.odg` is **read back and compared**, and Shape Data is in what is compared (a `Property` section
 /// that went missing is the class "user cells", `check/tests.rs`): a trip that keeps every field says nothing.
 #[test]
 fn a_drawing_with_fields_saved_across_formats_is_checked_and_loses_none() {
     let mut s = made();
     let dir = Dir::new();
-    let native = dir.path("fields.diacraft");
+    let native = dir.path("fields.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": native }));
     let mut from_native = reopened(&native);
     for ext in ["vsdx", "odg"] {

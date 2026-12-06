@@ -1,14 +1,14 @@
 //! The `Property` cells **in the forms files hold them**. A language is a tag such as `en-US`, a date never set is a
 //! plain 0 and a set one ISO text with `DATE`, a calendar is one of MS-VSDX's fourteen numbers and a new field holds 0, the Ask on drop cell is `Verify`
 //! in a file and in a formula, and a `Type` outside the eight is kept as written and listed as unknown. The vector is a file written here from the spec's forms
-//! (`forms.vsdx`): every form is read as the spec says, and a VSDX save in place, a `.diacraft` and the after-save check keep each cell as it was written.
+//! (`forms.vsdx`): every form is read as the spec says, and a VSDX save in place, a `.rdrawcraft` and the after-save check keep each cell as it was written.
 
 use std::sync::Arc;
 
-use diacraft_calc::{CellAddress, EvalCtx, Value as Calc, evaluate};
-use diacraft_doc::{Cell, CellAddr, Owner, Row, RowKey, Section, SectionKey, ShapeRef, SheetRef, Value};
-use diacraft_engine::Session;
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, cell_u, shape_with};
+use rdrawcraft_calc::{CellAddress, EvalCtx, Value as Calc, evaluate};
+use rdrawcraft_doc::{Cell, CellAddr, Owner, Row, RowKey, Section, SectionKey, ShapeRef, SheetRef, Value};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, cell_u, shape_with};
 use serde_json::{Value as Json, json};
 
 use crate::edit::doc;
@@ -158,10 +158,10 @@ fn every_form_a_file_holds_is_read_as_the_spec_says() {
     assert_eq!((field(&all, "Asked")["ask"].as_bool(), field(&all, "AskSpelled")["ask"].as_bool()), (Some(true), Some(false)));
 }
 
-/// The vector **kept as written**: a VSDX save in place (with a value entered and fields of each form edited), a `.diacraft` and the after-save check of a save across formats keep each cell's
+/// The vector **kept as written**: a VSDX save in place (with a value entered and fields of each form edited), a `.rdrawcraft` and the after-save check of a save across formats keep each cell's
 /// formula, value and unit as the file had them.
 #[test]
-fn every_form_is_kept_as_written_by_a_vsdx_save_a_diacraft_and_the_after_save_check() {
+fn every_form_is_kept_as_written_by_a_vsdx_save_a_rdrawcraft_and_the_after_save_check() {
     let dir = Dir::new();
     let path = dir.write("forms.vsdx", &forms_vsdx());
     let mut s = opened(&path);
@@ -203,12 +203,12 @@ fn every_form_is_kept_as_written_by_a_vsdx_save_a_diacraft_and_the_after_save_ch
         out
     };
     assert_eq!(held(&back), edited(&want), "the VSDX save in place: each cell as written, but the ones edited");
-    // The model writers: a `.diacraft`, opened again, and saved from it as a VSDX and an `.odg`, each checked after the save.
+    // The model writers: a `.rdrawcraft`, opened again, and saved from it as a VSDX and an `.odg`, each checked after the save.
     let mut s = opened(&path);
-    let native = dir.path("forms.diacraft");
+    let native = dir.path("forms.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": native }));
     let mut from_native = opened(&native);
-    assert_eq!(held(&from_native), edited(&want), "the .diacraft");
+    assert_eq!(held(&from_native), edited(&want), "the .rdrawcraft");
     for ext in ["vsdx", "odg"] {
         let across = dir.path(&format!("across.{ext}"));
         let saved = run(&mut from_native, "file.save_as", json!({ "path": across }));

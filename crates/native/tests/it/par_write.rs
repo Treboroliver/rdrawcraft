@@ -1,12 +1,12 @@
-//! **A `.diacraft` package is the same bytes at any number of threads.** `write_threads` deflates the entries on workers while the next part is made, writes them in the
+//! **A `.rdrawcraft` package is the same bytes at any number of threads.** `write_threads` deflates the entries on workers while the next part is made, writes them in the
 //! order they were given, and has the codec make the parts of its first pass together: the package, and the count of what was copied, are those of the single-threaded write at 1, 2, 7
 //! and 31 threads, over a drawing of many pages, masters, pictures (stored and deflated), parts nothing models and a preview, with and without a previous package to copy from, and under a
 //! meter that is generous and one that is not. A refusal is the single-threaded refusal, in the same words.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Format, Part, PartRole, RawAttrs, Shape, ShapeList, Value};
-use diacraft_native::{Limits, Previous, State, WriteOptions, Written, write, write_threads};
+use rdrawcraft_doc::{Cell, CellName, Document, Format, Part, PartRole, RawAttrs, Shape, ShapeList, Value};
+use rdrawcraft_native::{Limits, Previous, State, WriteOptions, Written, write, write_threads};
 
 use crate::util::*;
 
@@ -33,7 +33,7 @@ fn cell(v: &str) -> Cell {
 fn plain(id: u32) -> Shape {
     let mut shape = Shape::new(id);
     shape.name = Some(Arc::from(format!("Shape {id}").as_str()));
-    let mut sheet = diacraft_doc::Sheet::default();
+    let mut sheet = rdrawcraft_doc::Sheet::default();
     for (n, v) in [("PinX", format!("{id}.25")), ("PinY", (id % 97).to_string()), ("Width", "1".to_owned()), ("Height", "0.5".to_owned())] {
         sheet.cells.insert(CellName::new(n), cell(&v));
     }
@@ -47,7 +47,7 @@ fn drawing(pages: u32, per: u32) -> Document {
     let deflated = [compressible(120_000, 5), compressible(90_000, 6), compressible(150_000, 7)];
     let mut built = Vec::new();
     for p in 1..=pages {
-        let mut page = diacraft_doc::Page::new(p, &format!("Page-{p}"));
+        let mut page = rdrawcraft_doc::Page::new(p, &format!("Page-{p}"));
         let mut shapes = Vec::new();
         for i in 1..=per {
             let id = p * 1000 + i;
@@ -62,7 +62,7 @@ fn drawing(pages: u32, per: u32) -> Document {
         built.push(page);
     }
     let mut doc = drawing_of(built);
-    doc.masters = diacraft_doc::SharedVec::from_vec(vec![Arc::new(master(1, "Box")), Arc::new(master(2, "Diamond"))]);
+    doc.masters = rdrawcraft_doc::SharedVec::from_vec(vec![Arc::new(master(1, "Box")), Arc::new(master(2, "Diamond"))]);
     for (k, bytes) in [compressible(200_000, 11), png(9, 5_000), compressible(40_000, 12)].into_iter().enumerate() {
         doc.parts.push(Arc::new(Part {
             format: Format::Native,
@@ -78,10 +78,10 @@ fn drawing(pages: u32, per: u32) -> Document {
 }
 
 fn options() -> WriteOptions {
-    WriteOptions { written_by: "DiaCraft test".to_owned(), preview: Some(png(3, 2_000).to_vec()), ..WriteOptions::default() }
+    WriteOptions { written_by: "RDrawCraft test".to_owned(), preview: Some(png(3, 2_000).to_vec()), ..WriteOptions::default() }
 }
 
-fn saved(doc: &Document, previous: Option<&Previous<'_>>, options: &WriteOptions, threads: usize) -> Result<Written, diacraft_native::NativeError> {
+fn saved(doc: &Document, previous: Option<&Previous<'_>>, options: &WriteOptions, threads: usize) -> Result<Written, rdrawcraft_native::NativeError> {
     if threads == 1 { write(doc, &State::default(), previous, options) } else { write_threads(doc, &State::default(), previous, options, threads) }
 }
 

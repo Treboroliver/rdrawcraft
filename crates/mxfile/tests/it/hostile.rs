@@ -1,16 +1,16 @@
 //! Hostile pages, counted: each cap of the compressed page and of the frame gets an input built in code that sits at it and one byte past it, and the work the
 //! read did is counted in the units each loop walks ([`ReadWork`]), because a fuzzer finds crashes and misses hangs. Nothing here asserts
-//! a time: the `#[ignore]`d twins at the end run the same inputs beside a yardstick, by hand, on a quiet machine (`cargo test -p diacraft-mxfile -- --ignored`).
+//! a time: the `#[ignore]`d twins at the end run the same inputs beside a yardstick, by hand, on a quiet machine (`cargo test -p rdrawcraft-mxfile -- --ignored`).
 
 use std::time::{Duration, Instant};
 
-use diacraft_container::inflate::CHUNK;
-use diacraft_mxfile::cells::{Graph, Role};
-use diacraft_mxfile::decode::{self, Fail, Step};
-use diacraft_mxfile::file::{self, PageSource};
-use diacraft_mxfile::limits::{MAX_FILE_BYTES, MAX_FILE_TEXT, MAX_PAGE_TEXT};
-use diacraft_mxfile::{DrawioError, ErrorKind, Limits, ReadWork, Reading, Report, read, read_counted};
-use diacraft_testkit::mxfile as enc;
+use rdrawcraft_container::inflate::CHUNK;
+use rdrawcraft_mxfile::cells::{Graph, Role};
+use rdrawcraft_mxfile::decode::{self, Fail, Step};
+use rdrawcraft_mxfile::file::{self, PageSource};
+use rdrawcraft_mxfile::limits::{MAX_FILE_BYTES, MAX_FILE_TEXT, MAX_PAGE_TEXT};
+use rdrawcraft_mxfile::{DrawioError, ErrorKind, Limits, ReadWork, Reading, Report, read, read_counted};
+use rdrawcraft_testkit::mxfile as enc;
 
 use crate::limits;
 
@@ -546,7 +546,7 @@ fn cells_a_json_attribute_nested_a_million_deep_or_a_million_members_long_is_ref
     let file = format!("<mxfile vars='{{{members}}}'><diagram name=\"P\"/></mxfile>");
     let mut reading = Reading::new(limits());
     let mx = file::read_sources(file.as_bytes(), &mut reading, |_, _, _| Ok(())).unwrap();
-    assert_eq!(mx.vars.len(), diacraft_doc::MAX_ROWS_PER_SECTION);
+    assert_eq!(mx.vars.len(), rdrawcraft_doc::MAX_ROWS_PER_SECTION);
     assert_eq!(count_of(&reading.report, "drawio_too_many_properties"), 1);
     // Text of a string that never ends is one pass.
     let open = format!("<mxfile vars=\"{{&quot;a&quot;:&quot;{}\"><diagram name=\"P\"/></mxfile>", "x".repeat(20 << 20));
@@ -839,7 +839,7 @@ fn timed_cells_json_of_millions_of_tiny_members_in_vars_and_in_a_background_imag
     let start = Instant::now();
     let mut reading = Reading::new(limits());
     let mx = file::read_sources(file.as_bytes(), &mut reading, |_, _, _| Ok(())).unwrap();
-    assert_eq!(mx.vars.len(), diacraft_doc::MAX_ROWS_PER_SECTION);
+    assert_eq!(mx.vars.len(), rdrawcraft_doc::MAX_ROWS_PER_SECTION);
     within("vars of 1,500,000 distinct names", start.elapsed(), reading.report.work.total().max(file.len() as u64), yard);
     // `backgroundImage` of four million members and a `src` of 4 MiB.
     let members = "\"a\":1,".repeat(4_000_000);

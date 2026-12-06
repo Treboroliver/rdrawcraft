@@ -4,15 +4,15 @@
 //!
 //! The yardstick is the model save of 2,000 paragraphs of 50 spans each (what the text writer walks in the common case). **Measured on beast on 2026-11-26** (the test profile): the yardstick reads
 //! in 102,028 elements, 1,000,005 style steps and 1,004,803 items and saves in 1,118,596 steps; a span costs the read one element, ten style steps and ten items, and the save eleven steps. On
-//! the base commit the same drawing took 904,797 items: the values a run's style holds (what it stated, [`diacraft_odg`]'s `read/spelled.rs`) are the difference, one item for each.
+//! the base commit the same drawing took 904,797 items: the values a run's style holds (what it stated, [`rdrawcraft_odg`]'s `read/spelled.rs`) are the difference, one item for each.
 
 #![cfg(target_os = "linux")]
 
 use std::process::Command;
 use std::time::Instant;
 
-use diacraft_odg::{Limits, WriteOptions, read, write_with};
-use diacraft_sheetxml::model::{MemBlobs, encode};
+use rdrawcraft_odg::{Limits, WriteOptions, read, write_with};
+use rdrawcraft_sheetxml::model::{MemBlobs, encode};
 
 use crate::drawing::Drawing;
 use crate::visit_styles::{assert_same, part, source_of, through_codec};

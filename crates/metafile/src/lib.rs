@@ -1,4 +1,4 @@
-//! DiaCraft metafiles: Enhanced Metafiles (EMF), EMF+ and Windows Metafiles (WMF) read to a display list of filled and stroked paths,
+//! RDrawCraft metafiles: Enhanced Metafiles (EMF), EMF+ and Windows Metafiles (WMF) read to a display list of filled and stroked paths,
 //! bitmaps and text runs in frame coordinates, so that the renderer needs no knowledge of the formats.
 //!
 //! * **Which reader** is chosen from the bytes, never from a name or a label: [`sniff`].

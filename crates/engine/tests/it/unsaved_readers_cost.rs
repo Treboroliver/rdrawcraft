@@ -2,14 +2,14 @@
 //! `LayerMember` list or container type is such a formula is worked out once per cell with one evaluator, a page that runs its steps out is read as saved from there on, and a hostile
 //! row (a cycle of cells, a text too long to keep) falls back and never hangs.
 //!
-//! The counts are those of `diacraft_engine::draw::worked`, kept for the thread that runs the command. The timed twin of the page of 30,000 shapes is ignored.
+//! The counts are those of `rdrawcraft_engine::draw::worked`, kept for the thread that runs the command. The timed twin of the page of 30,000 shapes is ignored.
 
-use diacraft_doc::{Cell, CellAddr, Document, RowKey};
-use diacraft_engine::Session;
-use diacraft_engine::draw::layers::page_layers;
-use diacraft_engine::draw::shapedata::read_fields;
-use diacraft_engine::draw::worked::{Counts, WorkedBudget, counts, reset_counts};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Cell, CellAddr, Document, RowKey};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::layers::page_layers;
+use rdrawcraft_engine::draw::shapedata::read_fields;
+use rdrawcraft_engine::draw::worked::{Counts, WorkedBudget, counts, reset_counts};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 use serde_json::json;
 
 use crate::{blank_session, run};
@@ -34,8 +34,8 @@ fn page_with_lists(n: u32, formula: &str) -> Document {
     let mut page = PageBuilder::new()
         .cell("PageWidth", "400")
         .cell("PageHeight", "400")
-        .set(at(0), Cell::constant(diacraft_doc::Value::from_text("Back")))
-        .set(at(1), Cell::constant(diacraft_doc::Value::from_text("Front")));
+        .set(at(0), Cell::constant(rdrawcraft_doc::Value::from_text("Back")))
+        .set(at(1), Cell::constant(rdrawcraft_doc::Value::from_text("Front")));
     for id in 1..=n {
         page = page.shape(ShapeBuilder::new(id).set(CellAddr::direct("LayerMember"), unsaved(formula)));
     }
@@ -49,7 +49,7 @@ fn shapes_on(doc: &Document, layer: usize) -> usize {
 #[test]
 fn a_page_of_thirty_thousand_lists_that_are_formulas_works_each_out_once_with_one_evaluator() {
     let doc = page_with_lists(30_000, "0+1");
-    let budget = WorkedBudget::new(diacraft_engine::draw::worked::WORKED_STEPS);
+    let budget = WorkedBudget::new(rdrawcraft_engine::draw::worked::WORKED_STEPS);
     let _scope = budget.enter();
     reset_counts();
     let on_front = shapes_on(&doc, 1);
@@ -63,7 +63,7 @@ fn a_page_of_thirty_thousand_lists_that_are_formulas_works_each_out_once_with_on
 #[test]
 fn a_page_of_thirty_thousand_lists_whose_formula_fails_is_on_no_layer_and_costs_the_same_work() {
     let doc = page_with_lists(30_000, "1/0");
-    let budget = WorkedBudget::new(diacraft_engine::draw::worked::WORKED_STEPS);
+    let budget = WorkedBudget::new(rdrawcraft_engine::draw::worked::WORKED_STEPS);
     let _scope = budget.enter();
     reset_counts();
     let layers = page_layers(&doc, 1).unwrap();
@@ -156,7 +156,7 @@ fn a_value_that_is_a_text_too_long_to_keep_is_read_as_a_value_that_holds_none() 
 #[ignore = "timed: a page of 30,000 lists that are formulas; the counted tests above hold the work, this the time"]
 fn timed_a_page_of_thirty_thousand_lists_that_are_formulas_is_read_in_well_under_a_second() {
     let doc = page_with_lists(30_000, "0+1");
-    let budget = WorkedBudget::new(diacraft_engine::draw::worked::WORKED_STEPS);
+    let budget = WorkedBudget::new(rdrawcraft_engine::draw::worked::WORKED_STEPS);
     let _scope = budget.enter();
     let started = std::time::Instant::now();
     let on_front = shapes_on(&doc, 1);

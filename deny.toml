@@ -23,11 +23,11 @@ ignore = [
     { id = "RUSTSEC-2026-0372", reason = "2026-11-21: `zvariant_derive` 5.15, merged into zbus 6.0; reached through egui's accessibility (accesskit_unix 0.24.1 asks zbus ^5.19). Drop when accesskit_unix moves to zbus 6." },
     # `proc-macro-error` 1.0.4 is Windows only: `craft-print` -> `winprint` -> `fmt-derive` 0.1.2 (the newest, unchanged since 2024-05) -> `fmt-derive-proc`.
     { id = "RUSTSEC-2024-0370", reason = "2026-11-21: `proc-macro-error` 1.0.4, Windows only, through craft-print's winprint -> fmt-derive 0.1.2 (the newest). Drop when the winprint fork drops fmt-derive." },
-    # `chrono` 0.4.45 has no replacement version ("all versions affected"; its maintainer is winding it down). DiaCraft's own code uses jiff. What is left reaches the lock
+    # `chrono` 0.4.45 has no replacement version ("all versions affected"; its maintainer is winding it down). RDrawCraft's own code uses jiff. What is left reaches the lock
     # only through the build dependencies of `winprint` (Windows, `craft-print`'s printing): `sigstore-verify`, `sigstore-trust-root`, `-tsa` and `-types` use it, for the PDFium
-    # download that runs only with winprint's `pdfium` feature, which `craft-print` leaves off. A build dependency is in no DiaCraft binary. The blocker is the one of
+    # download that runs only with winprint's `pdfium` feature, which `craft-print` leaves off. A build dependency is in no RDrawCraft binary. The blocker is the one of
     # `webpki-root-certs` (below): winprint's build dependencies are not optional.
-    { id = "RUSTSEC-2026-0543", reason = "2026-11-21: `chrono` 0.4.45, unmaintained, no patched version; DiaCraft's own code uses jiff, and what is left is a build dependency of winprint (Windows, through sigstore). Drop when the winprint fork makes those build-dependencies optional." },
+    { id = "RUSTSEC-2026-0543", reason = "2026-11-21: `chrono` 0.4.45, unmaintained, no patched version; RDrawCraft's own code uses jiff, and what is left is a build dependency of winprint (Windows, through sigstore). Drop when the winprint fork makes those build-dependencies optional." },
 ]
 
 [licenses]
@@ -89,7 +89,7 @@ allow-git = [
 
 # winprint (`craft-print`'s Windows spooler) lists `reqwest` as a build-dependency for a PDFium download that only runs with its `pdfium`
 # feature, which `craft-print` leaves off. The certificate bundle `reqwest` brings is CDLA-Permissive-2.0 data (a permissive licence for data,
-# the kind AGENTS.md allows), compiled into winprint's Windows build script and into no DiaCraft binary. One crate, one licence: nothing else is
+# the kind AGENTS.md allows), compiled into winprint's Windows build script and into no RDrawCraft binary. One crate, one licence: nothing else is
 # allowed CDLA-Permissive-2.0. Remove when winprint makes those build-dependencies optional.
 [[licenses.exceptions]]
 crate = "webpki-root-certs"

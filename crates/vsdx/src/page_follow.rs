@@ -1,9 +1,9 @@
 //! The formulas that name a page the writer renamed (`page_names.rs`).
 //!
-//! **A page the writer renames is named by DiaCraft and not by the person**, so no formula may be left reading `#REF!` for it: every formula that names such a page, by the name it had (the
+//! **A page the writer renames is named by RDrawCraft and not by the person**, so no formula may be left reading `#REF!` for it: every formula that names such a page, by the name it had (the
 //! `NameU` a file's formulas use, or its `Name`) or by a number (`Pages[2]`, a page by its `NameU`), is rewritten to name the page by its new name, and keeps its
 //! value. A formula names a page by `Pages[<page>]!` before a reference or a call; the bytes between the brackets are replaced by the page's new universal name and every other
-//! byte of the formula is kept ([`diacraft_formula::page_index_spans`]). The page a name finds is the first page of the list that has the name as its `NameU` or its `Name`, and a number finds
+//! byte of the formula is kept ([`rdrawcraft_formula::page_index_spans`]). The page a name finds is the first page of the list that has the name as its `NameU` or its `Name`, and a number finds
 //! the first page whose `NameU` is it: as the evaluator finds it, against the pages as they were before the rename, so that a formula is rewritten only when it named the page that was renamed.
 //! A formula that still finds that page by what it says (a `Name` the page keeps when only its `NameU` is new) is left as it is.
 //!
@@ -19,11 +19,11 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellAddr, CellEdit, CellWrite, Document, FormulaSlot, MAX_SHAPE_DEPTH, Owner, Page, Shape, ShapeList, ShapeRef, Sheet, SheetRef, Value,
     WriteOrigin,
 };
-use diacraft_formula::{Index, page_index_spans};
+use rdrawcraft_formula::{Index, page_index_spans};
 
 /// Which page a name or a number finds in a list of pages, by position.
 struct Finder {
@@ -227,7 +227,7 @@ fn follow_sheet(at: &dyn Fn() -> SheetRef, sheet: &Sheet, renames: &Renames<'_>,
     for (addr, cell) in candidates(sheet) {
         let FormulaSlot::Local(formula) = &cell.formula else { continue };
         let Some(source) = followed(&formula.source, renames.before, renames.after, renames.renamed) else { continue };
-        let rewritten = diacraft_formula::parse(&source);
+        let rewritten = rdrawcraft_formula::parse(&source);
         // A formula that read is one that reads still: a rewrite that would not is left out.
         if formula.ast.is_ok() && rewritten.ast.is_err() {
             continue;

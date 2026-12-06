@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use diacraft_engine::snap::{Axis, Target as SnapTarget};
+use rdrawcraft_engine::snap::{Axis, Target as SnapTarget};
 use egui::epaint::PathShape;
 use egui::{Painter, Pos2, Shape, Stroke, Vec2, pos2, vec2};
 
@@ -13,7 +13,7 @@ use super::scene::{Item, Kind, Scene};
 use super::select_look;
 use super::snapping::Mark;
 use super::{Cx, Tool};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::{self, Tokens};
 
 /// How far, in points, the line of a snap runs past the shapes it joins on either side, the radius of the ring at a place snapped to, and the size of the ticks and the
@@ -163,7 +163,7 @@ fn paint_labels(painter: &Painter, t: &Tokens, tags: Vec<Tag>) {
         lines.push(((f64::from(tag.line.0.x), f64::from(tag.line.0.y)), (f64::from(tag.line.1.x), f64::from(tag.line.1.y)), boxed));
         shown.push((galley, angle));
     }
-    let placed = diacraft_engine::snap::label::place(&lines, &[]);
+    let placed = rdrawcraft_engine::snap::label::place(&lines, &[]);
     for ((galley, angle), at) in shown.into_iter().zip(placed) {
         crate::work::count(|w| w.labels_painted += 1);
         let centre = pos2(((at[0] + at[2]) / 2.0) as f32, ((at[1] + at[3]) / 2.0) as f32);
@@ -275,7 +275,7 @@ fn dashed(painter: &Painter, points: &[Pos2], stroke: Stroke, closed: bool) {
     painter.extend(Shape::dashed_line(&line, stroke, DASH, GAP));
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Paints the editing layer of the page `cx.page`, over the picture. The painter is clipped to the drawing area. The net of a drag from empty page is
     /// painted last, over the shapes and every mark; it shows from the first movement.
     pub(crate) fn paint_edit(&self, painter: &Painter, t: &Tokens, cx: &Cx) {
@@ -352,7 +352,7 @@ impl DiacraftApp {
 
     /// Crosses at the connection points of the shapes in view, and the one under the pointer lit; the shape a connector would be glued to
     /// is outlined in green.
-    fn paint_points(&self, painter: &Painter, t: &Tokens, cx: &Cx, scene: &Scene, doc: &diacraft_engine::doc::Document, focus: Option<Target>) {
+    fn paint_points(&self, painter: &Painter, t: &Tokens, cx: &Cx, scene: &Scene, doc: &rdrawcraft_engine::doc::Document, focus: Option<Target>) {
         let view = cx.view.visible(cx.area);
         let shown = scene.items.iter().filter(|i| i.kind != Kind::Connector).filter(|i| geom::overlaps(i.bounds, view)).take(MAX_MARKED);
         let lit = match focus {
@@ -553,7 +553,7 @@ mod tests {
     /// (nor their boxes).
     #[test]
     fn the_preview_of_a_group_draws_what_its_members_paint_and_nothing_of_the_markers_they_hide() {
-        let mut session = diacraft_engine::Session::new();
+        let mut session = rdrawcraft_engine::Session::new();
         session.execute("file.new", &json!({})).unwrap();
         let page = session.document().unwrap().pages.get(0).unwrap().id;
         let dropped = session.execute("shape.drop", &json!({"master": "bpmn.gateway", "page": page, "x": 4.0, "y": 3.0})).unwrap();

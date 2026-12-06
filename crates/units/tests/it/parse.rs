@@ -1,6 +1,6 @@
 //! `parse_unit`: the suffixes of R22, the `U` attribute values, and the spellings the other requirements add.
 
-use diacraft_units::{Unit, parse_unit};
+use rdrawcraft_units::{Unit, parse_unit};
 
 /// (text, unit): every suffix of the table in capitals, its `U` where that differs, and the extra spellings.
 const SPELLINGS: &[(&str, Unit)] = &[

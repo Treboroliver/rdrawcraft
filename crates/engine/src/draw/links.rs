@@ -24,7 +24,7 @@
 //! **Hostile input.** A section of more rows than [`MAX_ROWS`] is refused before any row is read, and the text a call reads is charged to a budget of [`MAX_READ_BYTES`], each text cut at
 //! [`MAX_TEXT_CHARS`] characters when it is read.
 
-use diacraft_doc::{CellAddr, CellEdit, Document, Owner, Resolver, Row, RowKey, SectionKey, ShapeList, ShapeRef, SheetRef, Value};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, Owner, Resolver, Row, RowKey, SectionKey, ShapeList, ShapeRef, SheetRef, Value};
 
 use super::worked::{RowView, Worked};
 use super::{Problem, require_shape, shape_mut, write_cells};
@@ -555,13 +555,13 @@ fn shape_named(doc: &Document, page: u32, text: &str) -> Option<u32> {
         };
         frame.1 = at.saturating_add(1);
         seen += 1;
-        if seen > diacraft_doc::MAX_SHAPES_PER_PAGE {
+        if seen > rdrawcraft_doc::MAX_SHAPES_PER_PAGE {
             return None;
         }
         if shape.name.as_deref() == Some(text) || shape.name_u.as_deref() == Some(text) {
             return Some(shape.id);
         }
-        if stack.len() < diacraft_doc::MAX_SHAPE_DEPTH {
+        if stack.len() < rdrawcraft_doc::MAX_SHAPE_DEPTH {
             stack.push((&shape.children, 0));
         }
     }

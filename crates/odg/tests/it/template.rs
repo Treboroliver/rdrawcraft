@@ -7,9 +7,9 @@
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
-use diacraft_doc::Document;
-use diacraft_odg::package::{MANIFEST_PATH, Package};
-use diacraft_odg::{
+use rdrawcraft_doc::Document;
+use rdrawcraft_odg::package::{MANIFEST_PATH, Package};
+use rdrawcraft_odg::{
     Limits, MimetypeFault, OriginalPackage, SaveNote, ShapeIndex, Variant, Warning, WriteError, WriteOptions, WriteWork, Written, copy_account,
     diff_packages, read, sniff, write_counted, write_with,
 };
@@ -962,11 +962,11 @@ proptest! {
 // A black box (LibreOffice, `soffice --headless --convert-to pdf`): the files to open, written by hand.
 
 /// Writes a template, the template saved as a drawing (unedited and edited), and the drawing saved as a template to the folder in
-/// `DIACRAFT_TEMPLATE_DIR`, for another reader to convert. Not a test unless asked for.
+/// `RDRAWCRAFT_TEMPLATE_DIR`, for another reader to convert. Not a test unless asked for.
 #[test]
-#[ignore = "writes template and drawing files to the folder in DIACRAFT_TEMPLATE_DIR, for another reader to convert"]
+#[ignore = "writes template and drawing files to the folder in RDRAWCRAFT_TEMPLATE_DIR, for another reader to convert"]
 fn write_templates_and_drawings() {
-    let Some(dir) = std::env::var_os("DIACRAFT_TEMPLATE_DIR") else { return };
+    let Some(dir) = std::env::var_os("RDRAWCRAFT_TEMPLATE_DIR") else { return };
     let dir = std::path::PathBuf::from(dir);
     std::fs::create_dir_all(&dir).unwrap();
     let template = a_template();

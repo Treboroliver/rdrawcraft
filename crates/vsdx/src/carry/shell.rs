@@ -1,8 +1,8 @@
-//! The shells: what of an object rides in the DiaCraft solution part, and how it is put back.
+//! The shells: what of an object rides in the RDrawCraft solution part, and how it is put back.
 //!
 //! **A shell is a copy of an object with nothing in it but what the VSDX file cannot say**: the `odf` and `native` sides of its extension slots (the `vsdx` side is the file's own
 //! and is written natively), and the places that hold them. Every cell, value and formula stays out of it (no cell is copied). A shell is encoded by the codec of the model
-//! (`diacraft_sheetxml::model`, the fragment of one shape, page, master, style or document) and read back by it, so that whatever the codec can say, the carrier can carry.
+//! (`rdrawcraft_sheetxml::model`, the fragment of one shape, page, master, style or document) and read back by it, so that whatever the codec can say, the carrier can carry.
 //!
 //! **Where a shell finds its place again** is by position and not by name, since the stamp of the native outputs beside it (`stamp.rs`) says that the file's structure is the one the
 //! shell was made beside: a section is its place in the sheet's list, a row its place in the section's, a connect its place in the list (a font is found by its name, and by its place in the table when the table holds more than one of a name: the faces an `.odg` declares share a family, which
@@ -14,7 +14,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellExtra, Cells, Connect, Connects, DocProps, Document, Ext, FaceName, Format, Kept, Master, OdfShape, Page, Part, Passthrough, Placed,
     RawAttrs, RawNode, Row, Rows, Section, Shape, SharedVec, Sheet, Style, Text, TextPart,
 };
@@ -136,7 +136,7 @@ pub(crate) fn sheet_shell(sheet: &Sheet) -> Option<Sheet> {
 
 /// Whether the shell of a sheet holds anything to put: a place, a cell or a slot. (A shell with none leaves the sheet it is put on as it is, and shared.)
 pub(crate) fn touches(shell: &Sheet) -> bool {
-    !diacraft_sheetxml::build::sheet_is_empty(shell) || !shell.ext.is_empty()
+    !rdrawcraft_sheetxml::build::sheet_is_empty(shell) || !shell.ext.is_empty()
 }
 
 /// Puts what rides in the shell of a sheet into `real`. → how many places it could not find.
@@ -298,7 +298,7 @@ pub(crate) fn shape_shell(shape: &Shape, sheets: &mut Sheets, object: bool) -> O
         .foreign
         .as_deref()
         .filter(|f| rides(&f.ext))
-        .map(|f| Arc::new(diacraft_doc::ForeignData { ext: carried(&f.ext), ..diacraft_doc::ForeignData::default() }));
+        .map(|f| Arc::new(rdrawcraft_doc::ForeignData { ext: carried(&f.ext), ..rdrawcraft_doc::ForeignData::default() }));
     let ext = if object { without_object(&shape.ext) } else { carried(&shape.ext) };
     if !rides(&ext) && sheet.is_none() && text.is_none() && foreign.is_none() {
         return None;
@@ -315,7 +315,7 @@ pub(crate) fn shape_shell(shape: &Shape, sheets: &mut Sheets, object: bool) -> O
 pub(crate) fn shape_put(real: &mut Shape, shell: &Shape, places: &[(u32, u32)]) -> usize {
     let mut lost = 0;
     put(&mut real.ext, &shell.ext);
-    if !diacraft_sheetxml::build::sheet_is_empty(&shell.sheet) || !shell.sheet.ext.is_empty() {
+    if !rdrawcraft_sheetxml::build::sheet_is_empty(&shell.sheet) || !shell.sheet.ext.is_empty() {
         lost += sheet_put(Arc::make_mut(&mut real.sheet), &shell.sheet);
     }
     if let Some(text) = &shell.text {
@@ -376,7 +376,7 @@ pub(crate) fn page_shell(page: &Page, sheets: &mut Sheets) -> Option<Page> {
 pub(crate) fn page_put(real: &mut Page, shell: &Page) -> usize {
     put(&mut real.ext, &shell.ext);
     let mut lost = 0;
-    if !diacraft_sheetxml::build::sheet_is_empty(&shell.sheet) || !shell.sheet.ext.is_empty() {
+    if !rdrawcraft_sheetxml::build::sheet_is_empty(&shell.sheet) || !shell.sheet.ext.is_empty() {
         lost += sheet_put(Arc::make_mut(&mut real.sheet), &shell.sheet);
     }
     lost + connects_put(&mut real.connects, &shell.connects)
@@ -394,7 +394,7 @@ pub(crate) fn master_shell(master: &Master, sheets: &mut Sheets) -> Option<Maste
 pub(crate) fn master_put(real: &mut Master, shell: &Master) -> usize {
     put(&mut real.ext, &shell.ext);
     let mut lost = 0;
-    if !diacraft_sheetxml::build::sheet_is_empty(&shell.sheet) || !shell.sheet.ext.is_empty() {
+    if !rdrawcraft_sheetxml::build::sheet_is_empty(&shell.sheet) || !shell.sheet.ext.is_empty() {
         lost += sheet_put(Arc::make_mut(&mut real.sheet), &shell.sheet);
     }
     lost + connects_put(&mut real.connects, &shell.connects)
@@ -410,7 +410,7 @@ pub(crate) fn style_shell(style: &Style, sheets: &mut Sheets) -> Option<Style> {
 
 pub(crate) fn style_put(real: &mut Style, shell: &Style) -> usize {
     put(&mut real.ext, &shell.ext);
-    if !diacraft_sheetxml::build::sheet_is_empty(&shell.sheet) || !shell.sheet.ext.is_empty() {
+    if !rdrawcraft_sheetxml::build::sheet_is_empty(&shell.sheet) || !shell.sheet.ext.is_empty() {
         sheet_put(Arc::make_mut(&mut real.sheet), &shell.sheet)
     } else {
         0
@@ -458,7 +458,7 @@ pub(crate) fn parts_shell(doc: &Document, parts: &[Arc<Part>]) -> Option<Documen
 /// table finds a face by, and each is put on a face of its own (GATE1622-CROSS-FONTNAME: all three went on the first, and the last declaration was the only one left). **A shell face that the table has
 /// no face left for** (another program rewrote the table, and left fewer faces of the name) **is a face of the table's own again, at its end**, with the data it carried, as the shell of an `.odg` does
 /// (`faces_put` of the `odg` crate's shell): a style the model holds whole names its declaration, and a table without it would leave the name with no face to be written. → how many are left out, which is
-/// the ones past the most faces a table holds ([`diacraft_doc::MAX_DEFINITIONS`]). Each is a step, and each face of the table is looked at twice at most.
+/// the ones past the most faces a table holds ([`rdrawcraft_doc::MAX_DEFINITIONS`]). Each is a step, and each face of the table is looked at twice at most.
 fn faces_put(real: &mut Document, shell: &Document) -> usize {
     let mut fonts: Vec<FaceName> = real.fonts.as_ref().clone();
     let mut taken = vec![false; fonts.len()];
@@ -490,7 +490,7 @@ fn faces_put(real: &mut Document, shell: &Document) -> usize {
             let at = by_name.get_mut(&face.name_u).and_then(std::collections::VecDeque::pop_front);
             if let Some(target) = at.and_then(|i| fonts.get_mut(i)) {
                 put(&mut target.ext, &face.ext);
-            } else if fonts.len() < diacraft_doc::MAX_DEFINITIONS {
+            } else if fonts.len() < rdrawcraft_doc::MAX_DEFINITIONS {
                 let mut own = FaceName { name_u: Arc::clone(&face.name_u), raw: RawAttrs::new(), ext: Ext::default() };
                 put(&mut own.ext, &face.ext);
                 fonts.push(own);
@@ -510,7 +510,7 @@ pub(crate) fn document_put(real: &mut Document, shell: &Document) -> usize {
     if !shell.fonts.is_empty() {
         lost += faces_put(real, shell);
     }
-    if !diacraft_sheetxml::build::sheet_is_empty(&shell.sheet) || !shell.sheet.ext.is_empty() {
+    if !rdrawcraft_sheetxml::build::sheet_is_empty(&shell.sheet) || !shell.sheet.ext.is_empty() {
         lost += sheet_put(Arc::make_mut(&mut real.sheet), &shell.sheet);
     }
     lost

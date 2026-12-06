@@ -1,26 +1,26 @@
-//! Shadows, gradients and hatches made in DiaCraft, written natively.
+//! Shadows, gradients and hatches made in RDrawCraft, written natively.
 //!
-//! **What is written.** A style says what it can for a program that draws it, and DiaCraft's data carries the exact cells, as it does for every cell the markup cannot say whole:
+//! **What is written.** A style says what it can for a program that draws it, and RDrawCraft's data carries the exact cells, as it does for every cell the markup cannot say whole:
 //!
 //! * **A shadow**: `draw:shadow`, `-color`, `-opacity`, `-offset-x` and `-offset-y` are the cells' own (`stylemap`), which the reader gives back; the type 1 comes with a visible shadow
 //!   ([`display_of`] says so to the rebuild). The blur and the size are carried.
-//! * **A hatch**: a pattern of 2 to 7, 13 to 16 and 19 to 23 is a `draw:hatch` of DiaCraft's own in `office:styles` ([`HatchKey`]: its name says the number and the colour of the
+//! * **A hatch**: a pattern of 2 to 7, 13 to 16 and 19 to 23 is a `draw:hatch` of RDrawCraft's own in `office:styles` ([`HatchKey`]: its name says the number and the colour of the
 //!   marks), named by `draw:fill-hatch-name`, over the ground of `draw:fill-color` (`draw:fill-hatch-solid`). The pattern, the marks and the ground are carried; the reader gives back the solid
 //!   stand-in, which [`Display`] tells the rebuild. A stipple (8 to 12, 17, 18 and 24) is drawn as one flat mixture of its two colours (`render`'s `pattern.rs`), and ODF has no such
 //!   fill, so it stays as it was: carried, with the marks' colour as its fill.
-//! * **A gradient**: a `draw:gradient` of DiaCraft's own in `office:styles` ([`GradientKey`]: its name says its layout, its angle and its stops, so that the element is made
+//! * **A gradient**: a `draw:gradient` of RDrawCraft's own in `office:styles` ([`GradientKey`]: its name says its layout, its angle and its stops, so that the element is made
 //!   from the name, as a line end's marker is made from its number), with the stops beyond two (or not at 0 and 1) as `loext:gradient-stop` children, the form LibreOffice reads (measured:
 //!   LibreOffice 26.8.2.2 reads no `svg:linearGradient` fill). The stops' colours and places are what the name holds; their transparency, the angle's exact value and everything else are carried.
 //!
 //! **The measures** (LibreOffice 26.8.2.2 as a black box, in the task's report): `draw:angle` turns the gradient **counterclockwise** as seen on the page from a start at the top (0 is top to
-//! bottom, 90 is left to right), and a number with no unit is degrees, so DiaCraft's angle *a* (clockwise from the right) is `draw:angle` = 90 − *a* degrees, written with `deg`. In a
+//! bottom, 90 is left to right), and a number with no unit is degrees, so RDrawCraft's angle *a* (clockwise from the right) is `draw:angle` = 90 − *a* degrees, written with `deg`. In a
 //! radial or rectangular gradient the **start** colour is at the outer edge and the end colour at the centre, so the first stop of the rows (position 0, at the origin) is the end colour. A hatch's
 //! `draw:rotation` is degrees counterclockwise from the right and a number with no unit is tenths of a degree, so `deg` is always written; `draw:distance` is measured across the lines.
 //!
 //! Every definition is **made from its name** ([`Def::of_name`]), so a save that names one adds it when the file lacks it and takes it out when no style names it after the save, by the
 //! machinery that line ends use (`markers.rs`).
 
-use diacraft_doc::{Cell, SectionKey, Sheet, Value};
+use rdrawcraft_doc::{Cell, SectionKey, Sheet, Value};
 
 use super::stylemap::{Op, Val};
 use crate::ext::native::Display;
@@ -29,10 +29,10 @@ use crate::read::names::Ns;
 /// The most stops a gradient has.
 pub(crate) const MOST_STOPS: usize = 10;
 
-/// The prefix of DiaCraft's own gradient names.
-pub(crate) const GRADIENT_PREFIX: &str = "DiaCraft_20_gradient_20_";
-/// The prefix of DiaCraft's own hatch names.
-pub(crate) const HATCH_PREFIX: &str = "DiaCraft_20_hatch_20_";
+/// The prefix of RDrawCraft's own gradient names.
+pub(crate) const GRADIENT_PREFIX: &str = "RDrawCraft_20_gradient_20_";
+/// The prefix of RDrawCraft's own hatch names.
+pub(crate) const HATCH_PREFIX: &str = "RDrawCraft_20_hatch_20_";
 
 /// The namespace of LibreOffice's extension, in which its gradient stops and its shadow's blur are written.
 pub(crate) const LOEXT_URI: &str = crate::read::names::LOEXT_URI;
@@ -47,7 +47,7 @@ pub(crate) struct Stop {
     pub pos: u16,
 }
 
-/// A gradient of DiaCraft's own: the layout as `FillGradientDir` says it (0 linear, 1 to 7 radial, 8 to 12 rectangular), the angle as `draw:angle` says it (in tenths of a degree, 0 to
+/// A gradient of RDrawCraft's own: the layout as `FillGradientDir` says it (0 linear, 1 to 7 radial, 8 to 12 rectangular), the angle as `draw:angle` says it (in tenths of a degree, 0 to
 /// 3599: counterclockwise from a start at the top, and 0 for a layout that has none), and its stops, from the one at position 0 on, in position order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub(crate) struct GradientKey {
@@ -57,14 +57,14 @@ pub(crate) struct GradientKey {
     pub stops: [Stop; MOST_STOPS],
 }
 
-/// A hatch of DiaCraft's own: the fill pattern (2 to 7, 13 to 16, 19 to 23) and the colour of its marks (`0xRRGGBB`).
+/// A hatch of RDrawCraft's own: the fill pattern (2 to 7, 13 to 16, 19 to 23) and the colour of its marks (`0xRRGGBB`).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub(crate) struct HatchKey {
     pub pattern: u8,
     pub rgb: u32,
 }
 
-/// What a name in `office:styles` of DiaCraft's own makes: a gradient or a hatch.
+/// What a name in `office:styles` of RDrawCraft's own makes: a gradient or a hatch.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub(crate) enum Fx {
     Gradient(GradientKey),
@@ -136,9 +136,9 @@ impl GradientKey {
         })
     }
 
-    /// How much sooner than DiaCraft's own the file's gradient reaches its last colour, in a layout that has a centre (measured: LibreOffice 26.8.2.2 ends a radial or a rectangular gradient
-    /// at **half** the distance from a corner to the far corner, where DiaCraft's reaches it at the far corner). On a square, from a corner it is 2, from the middle of an edge
-    /// the root of 5/4 over the root of 1/2, and from the centre 1. The stops are put at that many times their places, so that the part of the gradient the file draws is DiaCraft's.
+    /// How much sooner than RDrawCraft's own the file's gradient reaches its last colour, in a layout that has a centre (measured: LibreOffice 26.8.2.2 ends a radial or a rectangular gradient
+    /// at **half** the distance from a corner to the far corner, where RDrawCraft's reaches it at the far corner). On a square, from a corner it is 2, from the middle of an edge
+    /// the root of 5/4 over the root of 1/2, and from the centre 1. The stops are put at that many times their places, so that the part of the gradient the file draws is RDrawCraft's.
     pub(crate) fn lo_scale(self) -> f64 {
         lo_scale_of(self.dir)
     }
@@ -196,7 +196,7 @@ impl GradientKey {
             && self.used().windows(2).all(|w| w[0].pos <= w[1].pos)
     }
 
-    /// The colour DiaCraft's ramp has at the place `at` (thousandths of the way along): the stops' colours blended straight, the first before the first stop and the last after
+    /// The colour RDrawCraft's ramp has at the place `at` (thousandths of the way along): the stops' colours blended straight, the first before the first stop and the last after
     /// the last.
     fn colour_at(&self, at: f64) -> u32 {
         let used = self.used();
@@ -220,7 +220,7 @@ impl GradientKey {
     }
 
     /// The stops as the file's gradient has them, by the place along the file's own ramp (thousandths, rising): for a layout with no centre the stops themselves; for one with a centre
-    /// each stop at [`GradientKey::lo_scale`] times its place, those past the end left out and the colour DiaCraft has where the file's ramp ends put there.
+    /// each stop at [`GradientKey::lo_scale`] times its place, those past the end left out and the colour RDrawCraft has where the file's ramp ends put there.
     fn ramp(&self) -> Vec<(u32, u32)> {
         let used = self.used();
         let k = self.layout().and_then(|(_, centre)| centre).map_or(1.0, |_| self.lo_scale());
@@ -312,7 +312,7 @@ impl HatchKey {
     }
 
     pub(crate) fn display_name(self) -> String {
-        format!("DiaCraft hatch {} {}", self.pattern, hex6(self.rgb))
+        format!("RDrawCraft hatch {} {}", self.pattern, hex6(self.rgb))
     }
 
     /// The hatch a name spells: the canonical form only.
@@ -336,7 +336,7 @@ impl HatchKey {
 }
 
 impl Fx {
-    /// The definition a name in `office:styles` is, when it is one of DiaCraft's own.
+    /// The definition a name in `office:styles` is, when it is one of RDrawCraft's own.
     pub(crate) fn of_name(name: &str) -> Option<Fx> {
         GradientKey::of_name(name).map(Fx::Gradient).or_else(|| HatchKey::of_name(name).map(Fx::Hatch))
     }
@@ -396,15 +396,15 @@ fn constant(sheet: &Sheet, name: &str) -> Option<f64> {
 }
 
 fn plain(cell: &Cell) -> Option<&Value> {
-    (matches!(cell.formula, diacraft_doc::FormulaSlot::Absent) && cell.extra.is_none() && cell.error.is_none()).then_some(())?;
+    (matches!(cell.formula, rdrawcraft_doc::FormulaSlot::Absent) && cell.extra.is_none() && cell.error.is_none()).then_some(())?;
     cell.value.as_ref()
 }
 
 /// The colour a cell holds as `#rrggbb`: its constant, or **the value it was worked out to** when it has a formula of its own (`RGB(192,0,0)` is what `shape.gradient` writes; the formula rides
-/// in DiaCraft's data beside the display form, and is never lost).
+/// in RDrawCraft's data beside the display form, and is never lost).
 fn constant_colour(cell: Option<&Cell>) -> Option<u32> {
     let cell = cell?;
-    let own = matches!(cell.formula, diacraft_doc::FormulaSlot::Absent | diacraft_doc::FormulaSlot::Local(_));
+    let own = matches!(cell.formula, rdrawcraft_doc::FormulaSlot::Absent | rdrawcraft_doc::FormulaSlot::Local(_));
     (own && cell.extra.is_none() && cell.error.is_none()).then_some(())?;
     rgb_of(cell.value.as_ref()?.text())
 }
@@ -439,7 +439,7 @@ fn stops_of(sheet: &Sheet) -> Option<([Stop; MOST_STOPS], usize)> {
     Some((stops, list.len()))
 }
 
-/// The angle a `FillGradientAngle` of `radians` is as `draw:angle` says it, in tenths of a degree (0 to 3599): 90 degrees less the angle, since DiaCraft's turns clockwise from the right and
+/// The angle a `FillGradientAngle` of `radians` is as `draw:angle` says it, in tenths of a degree (0 to 3599): 90 degrees less the angle, since RDrawCraft's turns clockwise from the right and
 /// ODF's counterclockwise from a start at the top (measured, see the module's documentation).
 pub(crate) fn odf_angle_tenths(radians: f64) -> u16 {
     let degrees = 90.0 - radians.to_degrees();
@@ -523,7 +523,7 @@ impl Fill {
 }
 
 /// **The blur of a visible shadow, as the file says it**: `loext:shadow-blur`, the one attribute LibreOffice reads for it (measured: 26.8.2.2 reads no `draw:shadow-blur`), under the
-/// extension's namespace, which the element that holds it declares. DiaCraft's blur is a Gaussian of a standard deviation one and a half times smaller than the cell, and a blur of
+/// extension's namespace, which the element that holds it declares. RDrawCraft's blur is a Gaussian of a standard deviation one and a half times smaller than the cell, and a blur of
 /// *b* in LibreOffice is one of about *b* over two (measured, between 0.45 and 0.58 for a blur of 0.05 to 1 cm), so the file says four thirds of the cell. `None` for a shadow that is not
 /// written as visible, and for a blur that is no length from 0 to 1,000 points. **Only a new style says it**: the attribute is no name of the ODF namespaces, and an edit of a style that
 /// holds a shadow leaves the blur the file has.
@@ -603,19 +603,19 @@ mod tests {
             assert_eq!(GradientKey::of_name(&name), Some(key), "{name}");
             assert_eq!(Fx::of_name(&name), Some(Fx::Gradient(key)));
         }
-        assert_eq!(gradient(0, 900, &[(0xff0000, 0), (0x0000ff, 1000)]).name(), "DiaCraft_20_gradient_20_0_20_900_20_ff0000p0_20_0000ffp1000");
+        assert_eq!(gradient(0, 900, &[(0xff0000, 0), (0x0000ff, 1000)]).name(), "RDrawCraft_20_gradient_20_0_20_900_20_ff0000p0_20_0000ffp1000");
         for bad in [
-            "DiaCraft_20_gradient_20_0_20_900_20_ff0000p0",
-            "DiaCraft_20_gradient_20_00_20_900_20_ff0000p0_20_0000ffp1000",
-            "DiaCraft_20_gradient_20_0_20_900_20_FF0000p0_20_0000ffp1000",
-            "DiaCraft_20_gradient_20_0_20_900_20_ff0000p00_20_0000ffp1000",
-            "DiaCraft_20_gradient_20_0_20_900_20_ff0000p1000_20_0000ffp0",
-            "DiaCraft_20_gradient_20_14_20_0_20_ff0000p0_20_0000ffp1000",
-            "DiaCraft_20_gradient_20_3_20_900_20_ff0000p0_20_0000ffp1000",
-            "DiaCraft_20_gradient_20_0_20_3600_20_ff0000p0_20_0000ffp1000",
-            "DiaCraft_20_gradient_20_0_20_900_20_ff0000p0_20_0000ffp1001",
-            "DiaCraft_20_gradient_20_0_20_900_20_ff000p0_20_0000ffp1000",
-            "DiaCraft_20_gradient_20_",
+            "RDrawCraft_20_gradient_20_0_20_900_20_ff0000p0",
+            "RDrawCraft_20_gradient_20_00_20_900_20_ff0000p0_20_0000ffp1000",
+            "RDrawCraft_20_gradient_20_0_20_900_20_FF0000p0_20_0000ffp1000",
+            "RDrawCraft_20_gradient_20_0_20_900_20_ff0000p00_20_0000ffp1000",
+            "RDrawCraft_20_gradient_20_0_20_900_20_ff0000p1000_20_0000ffp0",
+            "RDrawCraft_20_gradient_20_14_20_0_20_ff0000p0_20_0000ffp1000",
+            "RDrawCraft_20_gradient_20_3_20_900_20_ff0000p0_20_0000ffp1000",
+            "RDrawCraft_20_gradient_20_0_20_3600_20_ff0000p0_20_0000ffp1000",
+            "RDrawCraft_20_gradient_20_0_20_900_20_ff0000p0_20_0000ffp1001",
+            "RDrawCraft_20_gradient_20_0_20_900_20_ff000p0_20_0000ffp1000",
+            "RDrawCraft_20_gradient_20_",
             "gradient",
             "",
         ] {
@@ -646,24 +646,24 @@ mod tests {
     #[test]
     fn a_hatch_name_says_the_number_and_the_colour_and_no_other_name_is_a_hatch() {
         let key = HatchKey { pattern: 4, rgb: 0x202020 };
-        assert_eq!(key.name(), "DiaCraft_20_hatch_20_4_20_202020");
+        assert_eq!(key.name(), "RDrawCraft_20_hatch_20_4_20_202020");
         assert_eq!(HatchKey::of_name(&key.name()), Some(key));
         for pattern in 0..=255u8 {
             let key = HatchKey { pattern, rgb: 0xabcdef };
             assert_eq!(HatchKey::of_name(&key.name()).is_some(), hatch_form(pattern).is_some(), "{pattern}");
         }
         for bad in [
-            "DiaCraft_20_hatch_20_4_20_20202",
-            "DiaCraft_20_hatch_20_04_20_202020",
-            "DiaCraft_20_hatch_20_8_20_202020",
-            "DiaCraft_20_hatch_20_4_20_ABCDEF",
-            "DiaCraft_20_hatch_20_4",
+            "RDrawCraft_20_hatch_20_4_20_20202",
+            "RDrawCraft_20_hatch_20_04_20_202020",
+            "RDrawCraft_20_hatch_20_8_20_202020",
+            "RDrawCraft_20_hatch_20_4_20_ABCDEF",
+            "RDrawCraft_20_hatch_20_4",
         ] {
             assert_eq!(HatchKey::of_name(bad), None, "{bad}");
         }
     }
 
-    /// The angle is 90 degrees less DiaCraft's (measured: LibreOffice turns it counterclockwise from a start at the top), in tenths of a degree, and never 3600 or more.
+    /// The angle is 90 degrees less RDrawCraft's (measured: LibreOffice turns it counterclockwise from a start at the top), in tenths of a degree, and never 3600 or more.
     #[test]
     fn the_angle_of_the_file_is_ninety_degrees_less_the_angle_of_the_cell() {
         use std::f64::consts::{FRAC_PI_2, PI};
@@ -689,7 +689,7 @@ mod tests {
         let two = gradient(0, 0, &[(0xff0000, 0), (0x0000ff, 1000)]).element("draw", "svg", "");
         assert_eq!(
             two,
-            "<draw:gradient draw:name=\"DiaCraft_20_gradient_20_0_20_0_20_ff0000p0_20_0000ffp1000\" draw:display-name=\"DiaCraft gradient 0 0 ff0000p0 0000ffp1000\" draw:style=\"linear\" draw:start-color=\"#ff0000\" draw:end-color=\"#0000ff\" draw:start-intensity=\"100%\" draw:end-intensity=\"100%\" draw:angle=\"0deg\" draw:border=\"0%\"/>"
+            "<draw:gradient draw:name=\"RDrawCraft_20_gradient_20_0_20_0_20_ff0000p0_20_0000ffp1000\" draw:display-name=\"RDrawCraft gradient 0 0 ff0000p0 0000ffp1000\" draw:style=\"linear\" draw:start-color=\"#ff0000\" draw:end-color=\"#0000ff\" draw:start-intensity=\"100%\" draw:end-intensity=\"100%\" draw:angle=\"0deg\" draw:border=\"0%\"/>"
         );
         let three = gradient(0, 905, &[(0xff0000, 0), (0x00ff00, 250), (0x0000ff, 1000)]).element("draw", "svg", "");
         assert!(three.contains("draw:angle=\"90.5deg\"") && three.contains("xmlns:loext=\""), "{three}");
@@ -712,7 +712,7 @@ mod tests {
         );
     }
 
-    /// A layout with a centre that LibreOffice ends sooner (measured) has its stops put at that many times their places, with DiaCraft's colour where the file's ramp ends.
+    /// A layout with a centre that LibreOffice ends sooner (measured) has its stops put at that many times their places, with RDrawCraft's colour where the file's ramp ends.
     #[test]
     fn a_gradient_from_a_corner_has_its_stops_at_twice_their_places_and_the_colour_where_the_file_ends() {
         let key = gradient(1, 0, &[(0xff0000, 0), (0x0000ff, 1000)]);
@@ -761,7 +761,7 @@ mod tests {
         let two = HatchKey { pattern: 4, rgb: 0x202020 }.element("draw", "");
         assert_eq!(
             two,
-            "<draw:hatch draw:name=\"DiaCraft_20_hatch_20_4_20_202020\" draw:display-name=\"DiaCraft hatch 4 202020\" draw:style=\"double\" draw:color=\"#202020\" draw:distance=\"0.1in\" draw:rotation=\"45deg\"/>"
+            "<draw:hatch draw:name=\"RDrawCraft_20_hatch_20_4_20_202020\" draw:display-name=\"RDrawCraft hatch 4 202020\" draw:style=\"double\" draw:color=\"#202020\" draw:distance=\"0.1in\" draw:rotation=\"45deg\"/>"
         );
         assert!(HatchKey { pattern: 15, rgb: 0 }.element("draw", "").contains("draw:rotation=\"135deg\""));
         assert_eq!(HatchKey { pattern: 9, rgb: 0 }.element("draw", ""), "");

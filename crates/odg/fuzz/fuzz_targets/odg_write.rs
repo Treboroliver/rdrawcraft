@@ -46,7 +46,7 @@
 //! end taken off its shape, its begin or its end glued to a point of another shape of the page (the amount's next bits pick the shape and the row) or to the whole of it. A save gives
 //! bytes that read again with the glue the model has (the writer's own check refuses a save that does not), and a second save through the new index is no edit.
 //! CPDOUBLE.ODG adds op 53, the connection points of a shape of the first page changed (a row put in, two, the last taken away, every `X` set): a save writes the shape's glue points
-//! as the file says them, or leaves them in DiaCraft's data, and gives bytes that read again or is refused in words.
+//! as the file says them, or leaves them in RDrawCraft's data, and gives bytes that read again or is refused in words.
 //! Writes the same changes from nothing (`model_points`): the model of any package with the connection points of one shape changed as op 52 does it, and a turn of that shape, and its flips, the
 //! input's last byte picks, written by `write_with(doc, None, ..)`: bytes that read again and are the same bytes a second time, or an error of a known class that is no fault of the writer.
 //! Adds, for a run whose edits are all text edits (ops 6 and 15), the property of R10: every bookmark, reference mark and soft page break the page body holds
@@ -56,14 +56,14 @@
 
 use std::sync::Arc;
 
-use diacraft_container::zip::{ArchiveWriter, Method};
-use diacraft_doc::{
+use rdrawcraft_container::zip::{ArchiveWriter, Method};
+use rdrawcraft_doc::{
     Cell, CellName, Connect, Connects, Document, ForeignData, Links, Media, Page, RawAttrs, Row, Section, Shape, ShapeType, Sheet, SnapWords, Style,
     TextPart, Value,
 };
-use diacraft_odg::package::Package;
-use diacraft_odg::write::shifted_path;
-use diacraft_odg::{Form, Limits, OriginalPackage, SaveNote, Variant, WriteOptions, Written, copy_account, diff_packages, read, sniff, write_with};
+use rdrawcraft_odg::package::Package;
+use rdrawcraft_odg::write::shifted_path;
+use rdrawcraft_odg::{Form, Limits, OriginalPackage, SaveNote, Variant, WriteOptions, Written, copy_account, diff_packages, read, sniff, write_with};
 use libfuzzer_sys::fuzz_target;
 
 const MEDIA: &str = "application/vnd.oasis.opendocument.graphics";
@@ -109,16 +109,16 @@ impl Flags {
         self.0 & 16 != 0
     }
 
-    /// Bits 5 and 6: `office:styles` of `styles.xml`, which the markers of line ends are put into: none (0), holding DiaCraft's markers of
+    /// Bits 5 and 6: `office:styles` of `styles.xml`, which the markers of line ends are put into: none (0), holding RDrawCraft's markers of
     /// numbers 4 and 10, and of numbers 16 and 24 at a band class, as a program that saved the file writes them (1: the path rewritten, the curves
     /// rounded), an empty element (2), an element with no child (3).
     fn common_styles(self) -> &'static str {
         match (self.0 >> 5) & 3 {
             1 => concat!(
-                r#"<office:styles><draw:marker draw:name="DiaCraft_20_end_20_4" draw:display-name="DiaCraft end 4" svg:viewBox="0 0 200 200" svg:d="M100 0l100 200h-200z"/>"#,
-                r#"<draw:marker draw:name="DiaCraft_20_end_20_10" draw:display-name="DiaCraft end 10" svg:viewBox="0 0 150 150" svg:d="M75 0c41 0 75 34 75 75s-34 75-75 75-75-34-75-75 34-75 75-75z"/>"#,
-                r#"<draw:marker draw:name="DiaCraft_20_end_20_16_20_t23" draw:display-name="DiaCraft end 16 t23" svg:viewBox="0 0 2000 2000" svg:d="M1000 0l1000 2000h-2000zM1000 514l-628 1256h1256z"/>"#,
-                r#"<draw:marker draw:name="DiaCraft_20_end_20_24_20_t44" draw:display-name="DiaCraft end 24 t44" svg:viewBox="0 0 1500 1880" svg:d="M0 0h1500v1880h-1500z"/></office:styles>"#
+                r#"<office:styles><draw:marker draw:name="RDrawCraft_20_end_20_4" draw:display-name="RDrawCraft end 4" svg:viewBox="0 0 200 200" svg:d="M100 0l100 200h-200z"/>"#,
+                r#"<draw:marker draw:name="RDrawCraft_20_end_20_10" draw:display-name="RDrawCraft end 10" svg:viewBox="0 0 150 150" svg:d="M75 0c41 0 75 34 75 75s-34 75-75 75-75-34-75-75 34-75 75-75z"/>"#,
+                r#"<draw:marker draw:name="RDrawCraft_20_end_20_16_20_t23" draw:display-name="RDrawCraft end 16 t23" svg:viewBox="0 0 2000 2000" svg:d="M1000 0l1000 2000h-2000zM1000 514l-628 1256h1256z"/>"#,
+                r#"<draw:marker draw:name="RDrawCraft_20_end_20_24_20_t44" draw:display-name="RDrawCraft end 24 t44" svg:viewBox="0 0 1500 1880" svg:d="M0 0h1500v1880h-1500z"/></office:styles>"#
             ),
             2 => "<office:styles/>",
             3 => "<office:styles></office:styles>",
@@ -281,18 +281,18 @@ fn package(body: &[u8], flags: Flags, kind: Kind) -> Option<Vec<u8>> {
         concat!(
             r##"<office:automatic-styles><style:style style:name="gr1" style:family="graphic"><style:graphic-properties draw:fill="solid" draw:fill-color="#ff0000"/></style:style>"##,
             r##"<style:style style:name="gr2" style:family="graphic"><style:graphic-properties draw:stroke="solid"/></style:style>"##,
-            // A line end of DiaCraft's own at a band class, so that taking the shape out or changing its weight has a marker to take out or to name again.
-            r##"<style:style style:name="gr3" style:family="graphic"><style:graphic-properties draw:marker-end="DiaCraft_20_end_20_16_20_t23" draw:marker-end-width="6.54pt" svg:stroke-width="0.75pt" draw:stroke="solid"/></style:style>"##,
+            // A line end of RDrawCraft's own at a band class, so that taking the shape out or changing its weight has a marker to take out or to name again.
+            r##"<style:style style:name="gr3" style:family="graphic"><style:graphic-properties draw:marker-end="RDrawCraft_20_end_20_16_20_t23" draw:marker-end-width="6.54pt" svg:stroke-width="0.75pt" draw:stroke="solid"/></style:style>"##,
             // A paragraph style and a text style that hold values no cell maps (a line spacing and a tab stop with a leader; a wave underline with its colour, a
             // lowercase, a position and a language), which an edit of another cell leaves as they are.
             r##"<style:style style:name="P1" style:family="paragraph"><style:paragraph-properties fo:text-align="center" style:line-spacing="0.1cm"><style:tab-stops><style:tab-stop style:position="2cm" style:leader-style="dotted" style:leader-text="."/></style:tab-stops></style:paragraph-properties></style:style>"##,
             r##"<style:style style:name="T1" style:family="text"><style:text-properties fo:font-weight="bold" style:text-underline-style="wave" style:text-underline-color="#ff0000" fo:text-transform="lowercase" style:text-position="33% 58%" fo:language="de"/></style:style>"##,
             // GATE.b94e.F1: an attribute of an earlier ODF version on a paragraph's properties (`text:enable-numbering`, which 1.2 and 1.4 have no place for: the model writer carries it in an attribute of
-            // DiaCraft's), the carrier itself, and attributes of the standard's namespaces that a properties element may and may not take (`text:number-lines`, `text:display`, `draw:fill-color`).
+            // RDrawCraft's), the carrier itself, and attributes of the standard's namespaces that a properties element may and may not take (`text:number-lines`, `text:display`, `draw:fill-color`).
             r##"<style:style style:name="P2" style:family="paragraph"><style:paragraph-properties fo:text-align="center" text:enable-numbering="false" text:number-lines="true" draw:fill-color="#00ff00"/></style:style>"##,
             r##"<style:style style:name="P3" style:family="paragraph"><style:paragraph-properties fo:text-align="right" xmlns:diacraft="urn:app.diacraft:extension" diacraft:older-enable-numbering="true"/></style:style>"##,
             r##"<style:style style:name="T2" style:family="text"><style:text-properties fo:font-weight="bold" text:display="none" text:enable-numbering="true" draw:fill-color="#00ff00"/></style:style>"##,
-            // Styles that nothing names, written whole, with the forms of an earlier version ODF 1.4 has no place for: a weight and a slant no list has, with a carrier of DiaCraft's
+            // Styles that nothing names, written whole, with the forms of an earlier version ODF 1.4 has no place for: a weight and a slant no list has, with a carrier of RDrawCraft's
             // that is outdated, the paragraph properties with `text:enable-numbering` and the carrier of it in its place, and a weight carried as the writer carries it.
             r##"<style:style style:name="T3" style:family="text"><style:text-properties fo:font-weight="250" fo:font-style="slanted" xmlns:diacraft="urn:app.diacraft:extension" diacraft:older-font-weight="300"/></style:style>"##,
             r##"<style:style style:name="P4" style:family="paragraph"><style:paragraph-properties text:enable-numbering="false" fo:text-align="left"/><style:text-properties fo:font-weight="200" xmlns:diacraft="urn:app.diacraft:extension" diacraft:older-font-weight="250"/></style:style>"##,
@@ -381,7 +381,7 @@ fn package(body: &[u8], flags: Flags, kind: Kind) -> Option<Vec<u8>> {
 /// control character, or the scan of the container refuses it as it is, which is the first thing the writer's scan does. The part is the one the error names
 /// (`content.xml` or `styles.xml`), and any of the two when it names none (`the part made`); a flat document is the one part under both names. `input` is the bytes the
 /// save was given.
-fn is_unscannable_part(e: &diacraft_odg::WriteError, input: &[u8]) -> bool {
+fn is_unscannable_part(e: &rdrawcraft_odg::WriteError, input: &[u8]) -> bool {
     if e.class() != "write_self_check" {
         return false;
     }
@@ -411,8 +411,8 @@ fn input_parts(input: &[u8]) -> Vec<(&'static str, Vec<u8>)> {
 /// container's scan, which the writer's scan is made on, refuses it (a part in UTF-16, one that is not well formed).
 fn part_does_not_scan(bytes: &[u8]) -> bool {
     let refuses = || {
-        let mut work = diacraft_container::Work::default();
-        diacraft_container::xml_scan::scan_tags(bytes, &Limits::default().container.xml, &mut work, |_| Ok::<(), ()>(())).is_err()
+        let mut work = rdrawcraft_container::Work::default();
+        rdrawcraft_container::xml_scan::scan_tags(bytes, &Limits::default().container.xml, &mut work, |_| Ok::<(), ()>(())).is_err()
     };
     bytes.iter().any(|b| *b < 0x20 && !matches!(b, b'\t' | b'\n' | b'\r')) || refuses()
 }
@@ -513,7 +513,7 @@ fn page_edit(doc: &mut Document, (op, which, amount): (u8, u8, u8)) {
         }
         5 => {
             let reversed: Vec<Arc<Page>> = doc.pages.iter().rev().cloned().collect();
-            doc.pages = diacraft_doc::SharedVec::from_vec(reversed);
+            doc.pages = rdrawcraft_doc::SharedVec::from_vec(reversed);
         }
         _ => {
             // The name of another page.
@@ -536,7 +536,7 @@ fn style_or_words(doc: &mut Document, (op, which, amount): (u8, u8, u8)) {
     if op == 18 {
         let keep = doc.styles.len().saturating_sub(1);
         let gone = u32::try_from(keep).unwrap_or(u32::MAX);
-        doc.styles = diacraft_doc::SharedVec::from_vec(doc.styles.iter().take(keep).cloned().collect());
+        doc.styles = rdrawcraft_doc::SharedVec::from_vec(doc.styles.iter().take(keep).cloned().collect());
         if amount & 1 == 1 {
             for at in 0..doc.pages.len() {
                 let Some(page) = doc.pages.get_mut(at) else { continue };
@@ -856,7 +856,7 @@ fn fx_look(doc: &mut Document, (_, which, amount): (u8, u8, u8)) {
 }
 
 /// Adds op 50: a shape of the first page given a line pattern, a cap, or both: a pattern of the table (2 to 23, from the byte), 0 or 1, a number the table has no row for (24 to 31,
-/// a fraction), or none (the cell taken off); and a cap of 0 to 3 (3 is no cap there is) or none. A save of the model writes a pattern of the table as a dash of DiaCraft's own, in the form the cap
+/// a fraction), or none (the cell taken off); and a cap of 0 to 3 (3 is no cap there is) or none. A save of the model writes a pattern of the table as a dash of RDrawCraft's own, in the form the cap
 /// draws, with its definition in `office:styles` once and no definition no style names; the other numbers are carried; and a save reads back the model's cells, and a second one through the new
 /// index is no edit.
 fn dash_look(doc: &mut Document, (_, which, amount): (u8, u8, u8)) {
@@ -1018,7 +1018,7 @@ fn glue_look(doc: &mut Document, (_, which, amount): (u8, u8, u8)) {
 /// CPDOUBLE.ODG, op 53 (its `op % 16` is 5, not a text edit to the property): the connection points of a shape of the first page (a childless shape that is no connector, the one `which` picks) change as a doubling or a halving leaves
 /// the model: by the amount's two low bits, one row appended (a place the rest of the amount picks, a constant), two appended, the last row taken away, or every row's `X` set to a
 /// constant the amount picks. A shape of the file then has glue points written or taken out (`write/glue.rs`), a shape the save writes has them listed in its geometry, and a save that
-/// cannot say them leaves them in DiaCraft's data: a save gives bytes that read again or is refused in words, and a second save through the new index is no edit.
+/// cannot say them leaves them in RDrawCraft's data: a save gives bytes that read again or is refused in words, and a second save through the new index is no edit.
 fn points_look(doc: &mut Document, (_, which, amount): (u8, u8, u8)) {
     let Some(page) = doc.pages.get_mut(0) else { return };
     let page = Arc::make_mut(page);
@@ -1238,7 +1238,7 @@ fn edit(doc: &mut Document, (op, which, amount): (u8, u8, u8), next_id: u32) {
                     }
                 }
             }
-            shape.text = Some(Arc::new(diacraft_doc::Text { parts, ..Default::default() }));
+            shape.text = Some(Arc::new(rdrawcraft_doc::Text { parts, ..Default::default() }));
             let sheet = Arc::make_mut(&mut shape.sheet);
             let at_section = sheet.sections.iter().position(|s| s.name.as_str() == section).unwrap_or_else(|| {
                 sheet.sections.push(Arc::new(Section::new(section, None)));
@@ -1441,7 +1441,7 @@ fn edit(doc: &mut Document, (op, which, amount): (u8, u8, u8), next_id: u32) {
                 geometry.rows.push(Arc::new(row));
             }
             sheet.sections.push(Arc::new(geometry));
-            // The four connection points at the middles of the sides, as DiaCraft's basic shapes have them: without them a new shape is not tier 1, and the
+            // The four connection points at the middles of the sides, as RDrawCraft's basic shapes have them: without them a new shape is not tier 1, and the
             // writer refuses it (a rectangle that is always refused explores nothing of the way a new shape is written).
             let mut connection = Section::new("Connection", None);
             for (i, (xf, xv, yf, yv)) in [
@@ -1622,7 +1622,7 @@ fn model_write(doc: &Document, input: &[u8], limits: &Limits) {
         Err(e) => {
             assert!(CLASSES.contains(&e.class()) || is_unscannable_part(&e, input), "an unknown class from the model writer: {e:?}");
             assert!(
-                !matches!(e, diacraft_odg::WriteError::Mismatch(_) | diacraft_odg::WriteError::SelfCheck(_)) || is_unscannable_part(&e, input),
+                !matches!(e, rdrawcraft_odg::WriteError::Mismatch(_) | rdrawcraft_odg::WriteError::SelfCheck(_)) || is_unscannable_part(&e, input),
                 "a fault of the model writer: {e:?}"
             );
         }
@@ -1656,8 +1656,8 @@ fn unpaired_id(bytes: &[u8], limits: &Limits) {
         ["rect", "ellipse", "circle", "line", "polygon", "polyline", "path", "regular-polygon", "custom-shape", "frame", "connector", "g"];
     let Ok(package) = Package::read(bytes, limits) else { return };
     let Some(content) = package.part("content.xml") else { return };
-    let Ok(root) = diacraft_container::xml::parse(content) else { return };
-    let rebinds = |el: &diacraft_container::xml::El| el.attrs.iter().any(|(k, v)| k == "xmlns:draw" && v != DRAWING);
+    let Ok(root) = rdrawcraft_container::xml::parse(content) else { return };
+    let rebinds = |el: &rdrawcraft_container::xml::El| el.attrs.iter().any(|(k, v)| k == "xmlns:draw" && v != DRAWING);
     // Each element, and whether it stands among the shapes of a page (a child of a page, or a member of a group among them).
     let mut stack = vec![(&root, false)];
     while let Some((el, among)) = stack.pop() {
@@ -1678,7 +1678,7 @@ fn unpaired_id(bytes: &[u8], limits: &Limits) {
             continue;
         }
         for child in el.children.iter() {
-            if let diacraft_container::xml::Node::El(e) = child {
+            if let rdrawcraft_container::xml::Node::El(e) = child {
                 stack.push((e, below));
             }
         }
@@ -1709,7 +1709,7 @@ fn empty_fields(doc: &Document, input: &[u8], limits: &Limits) {
         Err(e) => {
             assert!(CLASSES.contains(&e.class()) || is_unscannable_part(&e, input), "an unknown class from the model writer: {e:?}");
             assert!(
-                !matches!(e, diacraft_odg::WriteError::Mismatch(_) | diacraft_odg::WriteError::SelfCheck(_)) || is_unscannable_part(&e, input),
+                !matches!(e, rdrawcraft_odg::WriteError::Mismatch(_) | rdrawcraft_odg::WriteError::SelfCheck(_)) || is_unscannable_part(&e, input),
                 "a fault of the model writer with empty fields: {e:?}"
             );
         }
@@ -1763,7 +1763,7 @@ fn model_points(doc: &Document, input: &[u8], limits: &Limits) {
                 "an unknown class from the model writer with changed connection points: {e:?}"
             );
             assert!(
-                !matches!(e, diacraft_odg::WriteError::Mismatch(_) | diacraft_odg::WriteError::SelfCheck(_)) || is_unscannable_part(&e, input),
+                !matches!(e, rdrawcraft_odg::WriteError::Mismatch(_) | rdrawcraft_odg::WriteError::SelfCheck(_)) || is_unscannable_part(&e, input),
                 "a fault of the model writer with changed connection points: {e:?}"
             );
         }
@@ -1900,12 +1900,12 @@ fuzz_target!(|data: &[u8]| {
                 assert_eq!(ids(&back), ids(&doc), "and under its IDs");
             }
             // A flat drawing is saved flat, and a package asked to be one is; an unedited flat save of the kind it is, or of no kind, is the bytes;
-            // DiaCraft's extension reads back as the model has it.
+            // RDrawCraft's extension reads back as the model has it.
             if was_flat || to_flat {
                 assert_eq!(Form::of(&saved.bytes), Form::Flat, "a flat drawing is saved flat, and a package asked for a flat one is");
                 assert_eq!(
-                    read(&saved.bytes, &limits).map(|(d, _)| d.diacraft).ok(),
-                    Some(doc.diacraft.clone()),
+                    read(&saved.bytes, &limits).map(|(d, _)| d.rdrawcraft).ok(),
+                    Some(doc.rdrawcraft.clone()),
                     "the extension reads back as the model has it"
                 );
             }
@@ -1928,7 +1928,7 @@ fuzz_target!(|data: &[u8]| {
             // other part is the original's, byte for byte.
             if gains_thumbnail && let (Ok(now), Ok(was)) = (Package::read(&saved.bytes, &limits), Package::read(&bytes, &limits)) {
                 const THUMBNAIL: &str = "Thumbnails/thumbnail.png";
-                let statements = |name: &str| name == "mimetype" || name == diacraft_odg::package::MANIFEST_PATH;
+                let statements = |name: &str| name == "mimetype" || name == rdrawcraft_odg::package::MANIFEST_PATH;
                 let parts = |p: &Package| {
                     let mut names: Vec<String> = p.parts().map(str::to_owned).collect();
                     names.sort();
@@ -2228,7 +2228,7 @@ fuzz_target!(|data: &[u8]| {
                 && !gains_thumbnail
                 && let Ok(diff) = diff_packages(&bytes, &saved.bytes, &limits)
             {
-                let manifest = diacraft_odg::package::MANIFEST_PATH;
+                let manifest = rdrawcraft_odg::package::MANIFEST_PATH;
                 assert_eq!(diff.parts.iter().map(|p| p.part.as_str()).collect::<Vec<_>>(), [manifest], "{diff:?}");
                 let part = &diff.parts[0];
                 assert_eq!((part.counts.added, part.counts.removed, part.changed.len()), (0, 0, 1), "{part:?}");
@@ -2284,7 +2284,7 @@ fuzz_target!(|data: &[u8]| {
                     for name in names(&now) {
                         // The two statements of the media type are the only parts a save that asks for a kind changes: `mimetype`, and the manifest
                         // when the kind changes (or the root row says nothing).
-                        if (retyped || repaired) && (name == "mimetype" || name == diacraft_odg::package::MANIFEST_PATH) {
+                        if (retyped || repaired) && (name == "mimetype" || name == rdrawcraft_odg::package::MANIFEST_PATH) {
                             continue;
                         }
                         assert_eq!(now.part(&name), was.part(&name), "an unedited save keeps the part {name}");
@@ -2298,7 +2298,7 @@ fuzz_target!(|data: &[u8]| {
             assert!(
                 !again.edited,
                 "a second save with nothing changed is an edit: {:?}",
-                diacraft_odg::diff_packages(&saved.bytes, &again.bytes, &limits)
+                rdrawcraft_odg::diff_packages(&saved.bytes, &again.bytes, &limits)
             );
             assert_eq!(again.bytes, saved.bytes);
             let third = write_with(&doc, Some(&OriginalPackage { bytes: &again.bytes, index: &again.index }), &options)

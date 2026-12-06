@@ -11,7 +11,7 @@
 
 use std::process::Command;
 
-use diacraft_odg::{Limits, read_partial};
+use rdrawcraft_odg::{Limits, read_partial};
 
 use crate::drawing::Drawing;
 
@@ -38,7 +38,7 @@ fn package_of(name: &str, make: &dyn Fn() -> Vec<u8>) -> Vec<u8> {
 }
 
 /// Reads `bytes` with the peak reset first, and prints what the read held: its peak, and what is resident with its model held.
-fn measured(scenario: &str, bytes: &[u8], limits: &Limits) -> (Option<&'static str>, diacraft_doc::Document) {
+fn measured(scenario: &str, bytes: &[u8], limits: &Limits) -> (Option<&'static str>, rdrawcraft_doc::Document) {
     let before = status_kib("VmRSS");
     let _reset = std::fs::write("/proc/self/clear_refs", "5");
     let (result, report) = read_partial(bytes, limits);
@@ -51,7 +51,7 @@ fn measured(scenario: &str, bytes: &[u8], limits: &Limits) -> (Option<&'static s
         status_kib("VmRSS"),
         status_kib("VmHWM")
     );
-    (class, result.unwrap_or_else(|_| diacraft_doc::Document::empty()))
+    (class, result.unwrap_or_else(|_| rdrawcraft_doc::Document::empty()))
 }
 
 /// The child's scenarios, one per call.

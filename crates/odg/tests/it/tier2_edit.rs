@@ -1,11 +1,11 @@
-//! An edit of a shape of the file whose tier 2 is, or becomes, DiaCraft's (the last row of "Styles").
+//! An edit of a shape of the file whose tier 2 is, or becomes, RDrawCraft's (the last row of "Styles").
 //!
 //! What the extension carries of a shape is refreshed from the model by every save that edits the shape, so that a pose, a text or a name it carries never
 //! comes back as it was, and what the file's markup cannot say of an edit (a user cell, a section, a formula) is added to it.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Row, Section, SectionKey, Text, TextPart, Value};
+use rdrawcraft_doc::{Cell, CellName, Row, Section, SectionKey, Text, TextPart, Value};
 
 use crate::drawing::Drawing;
 use crate::write_core::{custom, move_by, open, open_bytes, part, real, shape_mut};
@@ -144,7 +144,7 @@ fn a_change_to_the_cells_of_a_group_is_carried_by_the_document_file_and_a_rename
         r#"</draw:g>"#
     );
     let o = open(&Drawing::a4().page(group));
-    let id = o.doc.pages.get(0).unwrap().shapes.iter().find(|s| s.kind == diacraft_doc::ShapeType::Group).map(|s| s.id).expect("a group");
+    let id = o.doc.pages.get(0).unwrap().shapes.iter().find(|s| s.kind == rdrawcraft_doc::ShapeType::Group).map(|s| s.id).expect("a group");
     let mut doc = o.doc.clone();
     Arc::make_mut(&mut shape_mut(&mut doc, 0, id).sheet).cells.insert(CellName::new("Comment"), Cell::constant(Value::from_text("on a group")));
     let saved = real(&doc, &o.bytes, &o.index).unwrap_or_else(|e| panic!("a cell on a group was refused: {e}"));
@@ -152,14 +152,14 @@ fn a_change_to_the_cells_of_a_group_is_carried_by_the_document_file_and_a_rename
     let file = part(&saved.bytes, "DiaCraft/document.xml");
     assert!(file.contains(r#"<diacraft:group page="page1" name="Grp">"#) && file.contains("Comment"), "{file}");
     let back = open_bytes(saved.bytes.clone());
-    let read = back.doc.pages.get(0).unwrap().shapes.iter().find(|s| s.kind == diacraft_doc::ShapeType::Group).unwrap().clone();
+    let read = back.doc.pages.get(0).unwrap().shapes.iter().find(|s| s.kind == rdrawcraft_doc::ShapeType::Group).unwrap().clone();
     assert_eq!(read.sheet.cell("Comment").and_then(|c| c.value.as_ref().map(|v| v.text().to_owned())).as_deref(), Some("on a group"));
     assert!(!real(&back.doc, &saved.bytes, &back.index).unwrap().edited, "what was read is saved as no edit");
     // A rename is refused, in words.
     let mut renamed = o.doc.clone();
     shape_mut(&mut renamed, 0, id).name = Some(Arc::from("Renamed"));
     match real(&renamed, &o.bytes, &o.index) {
-        Err(diacraft_odg::WriteError::Unsupported(words)) => assert!(words.contains("group") || words.contains("name"), "{words}"),
+        Err(rdrawcraft_odg::WriteError::Unsupported(words)) => assert!(words.contains("group") || words.contains("name"), "{words}"),
         other => panic!("expected a refusal in words: {other:?}"),
     }
     // A move of the group is no change of its own data: it is written.
@@ -191,7 +191,7 @@ fn gr1_of(saved: &[u8]) -> String {
 }
 
 /// Saves the drawing with the shape's `Note` cell set by `edit` (`None` takes it out).
-fn saved_with_note(drawing: &Drawing, edit: Option<&str>) -> diacraft_odg::Written {
+fn saved_with_note(drawing: &Drawing, edit: Option<&str>) -> rdrawcraft_odg::Written {
     let mut o = open(drawing);
     let id = o.doc.pages.get(0).unwrap().shapes.get(0).unwrap().id;
     assert_eq!(id, 5, "the shape takes the id its style carries");

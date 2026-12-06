@@ -3,7 +3,7 @@
 //! builds: these build the shapes each loop walks (nesting, attributes, pages, shapes, chains of styles, spans, path commands) and say which
 //! loop they hold. The memory cases at the end are ignored and run by hand, one per process, under `ulimit -v` (see `limits.rs`).
 
-use diacraft_odg::{Limits, read, read_partial};
+use rdrawcraft_odg::{Limits, read, read_partial};
 
 use crate::drawing::{Drawing, as_text, cell, odf, only, page, shape};
 
@@ -249,7 +249,7 @@ fn measured(name: &str, bytes: &[u8]) -> (Option<&'static str>, u64) {
 /// A package of `d`'s parts and of `extra` parts, each made by `make` when it is written, so that a test holds one large part at a time.
 /// Every part is deflated, so that the file stays small however large its parts inflate (as a hostile file's do).
 pub(crate) fn part_by_part(d: Drawing, extra: &[&str], make: &dyn Fn(&str) -> Vec<u8>) -> Vec<u8> {
-    use diacraft_container::zip::{ArchiveWriter, Method};
+    use rdrawcraft_container::zip::{ArchiveWriter, Method};
     let files = d.files();
     drop(d);
     let mut rows: Vec<(String, &str)> = files.iter().map(|(n, _)| (n.clone(), "text/xml")).collect();
@@ -302,7 +302,7 @@ pub(crate) fn filler(n: usize) -> String {
 #[ignore = "a memory measurement, run by hand one per process"]
 fn memory_two_trees_at_the_item_cap() {
     // Each filler element is two items, itself and its attribute.
-    let n = diacraft_odg::limits::MAX_READ_XML_NODES / 2 - 10_000;
+    let n = rdrawcraft_odg::limits::MAX_READ_XML_NODES / 2 - 10_000;
     let mut d = Drawing::a4();
     d.ns.push_str(r#" xmlns:x="urn:example:filler""#);
     d.common = filler(n);
@@ -317,7 +317,7 @@ fn memory_two_trees_at_the_item_cap() {
 #[ignore = "a memory measurement, run by hand one per process"]
 fn memory_a_page_of_kept_shapes_at_the_cap() {
     // Four items each in the tree (the element and its three attributes), up to the reader's tree cap.
-    let n = diacraft_odg::limits::MAX_READ_XML_NODES / 4 - 20_000;
+    let n = rdrawcraft_odg::limits::MAX_READ_XML_NODES / 4 - 20_000;
     // Hyperlink wrappers are the one kind of shape element still kept whole (custom shapes are modelled).
     let shapes: String = (0..n).map(|k| format!(r#"<draw:a draw:name="c{k}" svg:width="1cm" svg:height="1cm"/>"#)).collect();
     let bytes = Drawing::a4().page(&shapes).bytes();
@@ -402,8 +402,8 @@ fn memory_every_budget_at_once_with_equations() {
 #[test]
 #[ignore = "a memory measurement, run by hand one per process"]
 fn memory_every_budget_at_once_with_long_formulas() {
-    // The number of shapes may be named (`DIACRAFT_LONG_SHAPES`) to move the mix between the long formulas and the rest of the page.
-    let shapes = std::env::var("DIACRAFT_LONG_SHAPES").ok().and_then(|v| v.parse().ok()).unwrap_or(116);
+    // The number of shapes may be named (`RDRAWCRAFT_LONG_SHAPES`) to move the mix between the long formulas and the rest of the page.
+    let shapes = std::env::var("RDRAWCRAFT_LONG_SHAPES").ok().and_then(|v| v.parse().ok()).unwrap_or(116);
     let (class, peak) = every_budget_with_long_formulas(shapes);
     assert!(peak < 2_800_000, "{peak} kB");
     eprintln!("result {class:?}");
@@ -432,7 +432,7 @@ fn every_budget(name: &str, heavy: &str) -> (Option<&'static str>, u64) {
     let named: String = (0..4_000)
         .map(|k| format!(r#"<style:style style:name="P{k}" style:family="paragraph"><style:text-properties style:font-name="F"/></style:style>"#))
         .collect();
-    d.common = format!("{}{named}", filler(diacraft_odg::limits::MAX_READ_XML_NODES / 2 - 20_000));
+    d.common = format!("{}{named}", filler(rdrawcraft_odg::limits::MAX_READ_XML_NODES / 2 - 20_000));
     // The big picture shown by four frames, and each of the three others by one.
     let frames = frame.repeat(4) + &["b", "c", "d"].iter().map(|n| frame.replace("big", n)).collect::<String>();
     d.pages = format!(
@@ -462,7 +462,7 @@ fn memory_media_at_once() {
         format!(r#"<draw:rect svg:width="1cm" svg:height="1cm"><text:p>{}</text:p></draw:rect>"#, r#"<text:s text:c="65536"/>"#.repeat(1_023));
     let mut d = Drawing::a4();
     d.ns.push_str(r#" xmlns:x="urn:example:filler""#);
-    d.common = filler(diacraft_odg::limits::MAX_READ_XML_NODES / 2 - 10_000);
+    d.common = filler(rdrawcraft_odg::limits::MAX_READ_XML_NODES / 2 - 10_000);
     d.pages = format!(
         r#"<draw:page draw:name="p" draw:master-page-name="Default">{}{}{}{inline}{inline}{spaces}</draw:page>{}"#,
         frame("a.png"),

@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{CellName, Shape, Text, TextPart};
+use rdrawcraft_doc::{CellName, Shape, Text, TextPart};
 
 use crate::drawing::Drawing;
 use crate::write_core::{custom, num_of, open, open_bytes, part, real, set_num, shape_mut};
@@ -43,7 +43,7 @@ fn element(content: &str, tag: &str) -> String {
     content[at..end].to_owned()
 }
 
-/// A new connector with a text holds it as `text:p`, reads back with it, carries nothing of DiaCraft's namespace for it, and a save of what was read is no edit.
+/// A new connector with a text holds it as `text:p`, reads back with it, carries nothing of RDrawCraft's namespace for it, and a save of what was read is no edit.
 #[test]
 fn the_text_of_a_new_connector_is_written_as_text_p_and_read_back_with_no_tier_2() {
     let mut o = open(&Drawing::a4().page(&custom("s1", "1cm")));
@@ -144,7 +144,7 @@ fn a_connector_of_the_file_whose_route_alone_changed_has_its_route_written_again
     let geometry = sheet.sections.iter_mut().find(|s| s.name.as_str() == "Geometry").map(Arc::make_mut).expect("the route");
     let row = geometry.rows.iter_mut().map(Arc::make_mut).find(|r| r.row_type.as_deref() == Some("LineTo")).expect("a LineTo");
     let x = row.cells.get_mut("X").expect("its X");
-    x.value = diacraft_doc::Value::from_number(x.value.as_ref().and_then(diacraft_doc::Value::number).unwrap() + 1.0 / 2.54);
+    x.value = rdrawcraft_doc::Value::from_number(x.value.as_ref().and_then(rdrawcraft_doc::Value::number).unwrap() + 1.0 / 2.54);
     let moved = real(&back.doc, &first.bytes, &back.index).unwrap_or_else(|e| panic!("not saved: {e}"));
     assert_ne!(d_of(&moved.bytes), d_of(&first.bytes), "the route is written again: {} against {}", d_of(&moved.bytes), d_of(&first.bytes));
 }

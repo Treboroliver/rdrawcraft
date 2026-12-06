@@ -9,8 +9,8 @@
 
 use std::sync::Arc;
 
-use diacraft_formula::Expr;
-use diacraft_units::{Quantity, Unit};
+use rdrawcraft_formula::Expr;
+use rdrawcraft_units::{Quantity, Unit};
 
 use crate::eval::{Env, Evaluator};
 use crate::ops::Operand;
@@ -50,7 +50,7 @@ impl Evaluator<'_, '_> {
         if !self.work(text.len()) {
             return Some(Value::Error(LOOP_ERROR));
         }
-        let formula = diacraft_formula::parse(text);
+        let formula = rdrawcraft_formula::parse(text);
         let expr: Expr = formula.ast.ok()?;
         let mut inner = env.clone();
         inner.string_depth += 1;

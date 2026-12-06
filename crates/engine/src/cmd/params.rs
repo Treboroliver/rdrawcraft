@@ -2,7 +2,7 @@
 //!
 //! Params are hostile (`AGENTS.md`): a number is finite, an array is capped, and an object holds only the keys that are named.
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 use serde_json::Value;
 
 use crate::draw::{self, End};

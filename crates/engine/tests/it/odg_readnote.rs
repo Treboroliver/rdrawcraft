@@ -1,4 +1,4 @@
-//! What the `.odg` reader does not keep is said when the file opens, and what it can keep comes back from the plain visit (`.odg` to `.diacraft` to `.odg`).
+//! What the `.odg` reader does not keep is said when the file opens, and what it can keep comes back from the plain visit (`.odg` to `.rdrawcraft` to `.odg`).
 //! The after-save check compares the drawing with the file a save writes, so whatever the reader drops before the drawing exists is invisible to it: the open must say it, with a count, or the
 //! visit must write it back. Every file is built in code, by hand from the OASIS ODF 1.4 standard (Part 3: `style:master-page` §16.9, `style:font-face` §16.23, the text properties §16.29 and
 //! the drawing shapes §10.3); only the classes and counts of the gate's sample-file check crossed (GATE.ea42).
@@ -81,12 +81,12 @@ fn rect(name: &str, x: f64) -> String {
     )
 }
 
-/// The plain visit of `source`: opened, saved as `.diacraft`, that opened and saved as `.odg`, each leg a session of its own. Gives the `.odg` written, and what its save said.
+/// The plain visit of `source`: opened, saved as `.rdrawcraft`, that opened and saved as `.odg`, each leg a session of its own. Gives the `.odg` written, and what its save said.
 fn visit(source: &[u8]) -> (Vec<u8>, Value) {
     let dir = Dir::new();
     dir.write("a.odg", source);
-    opened(&dir.path("a.odg")).execute("file.save_as", &json!({ "path": dir.path("b.diacraft") })).unwrap_or_else(|e| panic!("to .diacraft: {e}"));
-    let said = opened(&dir.path("b.diacraft"))
+    opened(&dir.path("a.odg")).execute("file.save_as", &json!({ "path": dir.path("b.rdrawcraft") })).unwrap_or_else(|e| panic!("to .rdrawcraft: {e}"));
+    let said = opened(&dir.path("b.rdrawcraft"))
         .execute("file.save_as", &json!({ "path": dir.path("c.odg") }))
         .unwrap_or_else(|e| panic!("back to .odg: {e}"));
     (dir.read("c.odg"), said)
@@ -96,7 +96,7 @@ fn visit(source: &[u8]) -> (Vec<u8>, Value) {
 fn open_says(source: &[u8]) -> (Vec<String>, u64) {
     let dir = Dir::new();
     let path = dir.write("a.odg", source);
-    let mut s = diacraft_engine::Session::new();
+    let mut s = rdrawcraft_engine::Session::new();
     let result = s.execute("file.open", &json!({ "path": path })).unwrap();
     let file = &result["file"];
     let warnings = file["warnings"].as_array().unwrap().iter().map(|w| w.as_str().unwrap().to_owned()).collect();
@@ -176,7 +176,7 @@ fn master_pages_and_their_styles_come_back_from_the_plain_visit() {
     assert!(!warnings.iter().any(|w| w.as_str().unwrap().contains("containers' markup")), "{warnings:?}");
     // And the open names nothing of them: the drawing holds them.
     let (open, _) = open_says(&source);
-    assert!(!open.iter().any(|w| w.as_str() == diacraft_odg::NOT_KEPT_HEAD), "{open:?}");
+    assert!(!open.iter().any(|w| w.as_str() == rdrawcraft_odg::NOT_KEPT_HEAD), "{open:?}");
 }
 
 /// **A second visit writes the master pages as the first did** (the content stamp and the plain visit's "same content"): the kept master pages are no edit, so the file the second visit
@@ -259,8 +259,8 @@ fn a_font_family_held_beside_its_cell_goes_when_the_font_is_changed() {
     let dir = Dir::new();
     dir.write("a.odg", &d.page("Default", shapes).bytes());
     let mut s = opened(&dir.path("a.odg"));
-    s.execute("file.save_as", &json!({ "path": dir.path("b.diacraft") })).unwrap();
-    let mut s = opened(&dir.path("b.diacraft"));
+    s.execute("file.save_as", &json!({ "path": dir.path("b.rdrawcraft") })).unwrap();
+    let mut s = opened(&dir.path("b.rdrawcraft"));
     s.execute("text.format", &json!({ "ids": [1], "font": "DejaVu Sans" })).unwrap();
     s.execute("file.save_as", &json!({ "path": dir.path("c.odg") })).unwrap();
     let content = crate::odg_build::content_of(&dir.read("c.odg"));
@@ -294,20 +294,20 @@ fn the_open_names_what_the_drawing_does_not_hold_a_line_for_each_class() {
     assert_eq!(
         warnings[..4],
         [
-            diacraft_odg::NOT_KEPT_HEAD.to_owned(),
-            "4 shapes of kinds DiaCraft keeps only as placeholders (dimension lines, callouts, form controls or 3-D scenes), which a copy writes as plain shapes".to_owned(),
-            "1 font declaration that repeats a name, which DiaCraft's one table of fonts holds once".to_owned(),
+            rdrawcraft_odg::NOT_KEPT_HEAD.to_owned(),
+            "4 shapes of kinds RDrawCraft keeps only as placeholders (dimension lines, callouts, form controls or 3-D scenes), which a copy writes as plain shapes".to_owned(),
+            "1 font declaration that repeats a name, which RDrawCraft's one table of fonts holds once".to_owned(),
             "1 style property that no copy writes (a default tab distance)".to_owned(),
         ],
         "{warnings:#?}"
     );
     assert!(count >= 4, "each line is a warning the count holds: {count}");
     for line in &warnings[..4] {
-        assert!(line.chars().count() <= diacraft_odg::NOT_KEPT_LINE_CHARS, "{line}");
+        assert!(line.chars().count() <= rdrawcraft_odg::NOT_KEPT_LINE_CHARS, "{line}");
     }
     // A drawing that holds all its file says is told nothing of the kind.
     let (clean, _) = open_says(&Drawing::new().page("Default", &rect("A", 1.0)).bytes());
-    assert!(!clean.iter().any(|w| w == diacraft_odg::NOT_KEPT_HEAD), "{clean:?}");
+    assert!(!clean.iter().any(|w| w == rdrawcraft_odg::NOT_KEPT_HEAD), "{clean:?}");
 }
 
 /// **What the open names is what a copy is without** (the note's words are true): after the plain visit the dimension line and the callout are no longer elements of their kinds, the

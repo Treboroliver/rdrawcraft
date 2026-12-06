@@ -5,7 +5,7 @@
 //! Every drawing is built by hand from the standard (`odg_build.rs`), with numbers composed for the test; what is read back is read by the `odg`
 //! crate's reader.
 
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value, json};
 
 use crate::odg_build::{Dir, Drawing, content_of, id_of, open_drawing, read_back};
@@ -140,7 +140,7 @@ fn w1_a_second_routing_edit_leaves_the_connector_no_edit_touched_as_it_was() {
     // The real reader reads K2 as it read it in the file: its route and its skew.
     let (was, _) = read_back(&drawing.bytes());
     let (now, report) = read_back(&dir.read("b.odg"));
-    let k2 = |d: &diacraft_doc::Document| d.pages.get(0).unwrap().shapes.iter().find(|x| x.name_u.as_deref() == Some("K2")).unwrap().clone();
+    let k2 = |d: &rdrawcraft_doc::Document| d.pages.get(0).unwrap().shapes.iter().find(|x| x.name_u.as_deref() == Some("K2")).unwrap().clone();
     assert_eq!(k2(&now).sheet.sections, k2(&was).sheet.sections, "the route K2 reads as");
     // The skew is among the attributes the reader keeps of the connector, in its `odf` slot.
     let skew = k2(&now).ext.get().and_then(|d| d.odf.kept.raw.get("draw:line-skew").map(str::to_owned));
@@ -186,7 +186,7 @@ fn w1_a_save_between_the_two_edits_says_the_hop_once_and_the_later_save_leaves_t
 }
 
 /// The control of the two tests above: a connector whose own shape moved is routed anew by the engine, and the save writes its route and takes its skew away
-/// (`draw:line-skew`: "remove when DiaCraft routes the connector anew"). The fix compares the route and keeps no connector's bytes by a rule of its own.
+/// (`draw:line-skew`: "remove when RDrawCraft routes the connector anew"). The fix compares the route and keeps no connector's bytes by a rule of its own.
 #[test]
 fn w1_a_connector_whose_shape_moved_is_still_written_and_loses_its_skew() {
     let dir = Dir::new();
@@ -443,13 +443,13 @@ fn item3_a_retext_that_reaches_the_end_of_a_run_takes_the_space_the_old_run_ende
 
 // ----: the route a save kept is the file's, not the model's --------------------------------------------------------------------------------
 
-pub(crate) fn number_of(shape: &diacraft_doc::Shape, cell: &str) -> f64 {
+pub(crate) fn number_of(shape: &rdrawcraft_doc::Shape, cell: &str) -> f64 {
     shape.sheet.cell(cell).and_then(|c| c.value.as_ref()?.number()).unwrap_or(f64::NAN)
 }
 
 /// The corners of the route of connector `name` on page 0, on the page (inches, y up), with the hops and the points on a leg taken out: what the route is, however its
 /// rows spell it (the test's own reading of the rows, not the writer's).
-pub(crate) fn page_corners(doc: &diacraft_doc::Document, name: &str) -> Vec<(f64, f64)> {
+pub(crate) fn page_corners(doc: &rdrawcraft_doc::Document, name: &str) -> Vec<(f64, f64)> {
     let shape = doc.pages.get(0).unwrap().shapes.iter().find(|x| x.name_u.as_deref() == Some(name)).unwrap();
     let (bx, by, ex, ey) = (number_of(shape, "BeginX"), number_of(shape, "BeginY"), number_of(shape, "EndX"), number_of(shape, "EndY"));
     let (sn, cs) = (ey - by).atan2(ex - bx).sin_cos();
@@ -487,7 +487,7 @@ pub(crate) type Told = std::collections::HashMap<String, Vec<(f64, f64)>>;
 /// Whether the model's route of connector `name` has a hop (the `.odg` has no place for it): a row that is not a `LineTo`, other than the route's first row, which is
 /// its `MoveTo`. **The gap style's hop is a `MoveTo` in the middle of the route** (the pen lifts over the leg it crosses): it is a hop too (the property
 /// took it for a corner, and a route the writer keeps and says so of was held to be one it should have written).
-pub(crate) fn has_hop(doc: &diacraft_doc::Document, name: &str) -> bool {
+pub(crate) fn has_hop(doc: &rdrawcraft_doc::Document, name: &str) -> bool {
     let shape = doc.pages.get(0).unwrap().shapes.iter().find(|x| x.name_u.as_deref() == Some(name)).unwrap();
     let route = shape.sheet.sections.iter().find(|x| x.name.as_str() == "Geometry" && x.ix == Some(0)).unwrap();
     route.rows.iter().enumerate().any(|(at, r)| !matches!((r.row_type.as_deref(), at), (Some("MoveTo"), 0) | (Some("LineTo"), 1..)))
@@ -625,7 +625,7 @@ impl Seen {
         Seen { height: 0.0, connectors: std::collections::HashMap::new(), kept: 0 }
     }
 
-    fn ends_of(doc: &diacraft_doc::Document, name: &str) -> [f64; 4] {
+    fn ends_of(doc: &rdrawcraft_doc::Document, name: &str) -> [f64; 4] {
         let shape = doc.pages.get(0).unwrap().shapes.iter().find(|x| x.name_u.as_deref() == Some(name)).unwrap();
         ["BeginX", "BeginY", "EndX", "EndY"].map(|cell| number_of(shape, cell))
     }

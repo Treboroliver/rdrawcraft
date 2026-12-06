@@ -10,8 +10,8 @@
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 
-use diacraft_fonts::script::{needs_shaping, script_of, slot_of_script};
-use diacraft_fonts::{Cover, Face, FontDb, FontSlot, FontStyle, MatchKind, ScriptTag, ShapeParams, ShapedGlyph, is_ignorable};
+use rdrawcraft_fonts::script::{needs_shaping, script_of, slot_of_script};
+use rdrawcraft_fonts::{Cover, Face, FontDb, FontSlot, FontStyle, MatchKind, ScriptTag, ShapeParams, ShapedGlyph, is_ignorable};
 use unicode_segmentation::UnicodeSegmentation;
 
 use crate::bidi::cell_levels;

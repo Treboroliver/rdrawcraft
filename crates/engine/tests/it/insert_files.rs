@@ -1,12 +1,12 @@
-//! Hyperlinks, fields and pictures **saved and opened again in the three formats** (`.diacraft`, VSDX and `.odg`): from a new drawing (the model writers) and from a drawing read
+//! Hyperlinks, fields and pictures **saved and opened again in the three formats** (`.rdrawcraft`, VSDX and `.odg`): from a new drawing (the model writers) and from a drawing read
 //! from a file and edited, saved in its own format (the splice). A VSDX file holds the `Hyperlink` and `Field` sections and a `Foreign` shape with its picture's part; an `.odg` holds what
-//! its markup can say (`text:page-number`, `text:page-count`, `text:file-name` and `text:date` for the fields, a frame with a `draw:image` for a picture) and the rest in DiaCraft's own
-//! data on the shape; `.diacraft` holds the whole model.
+//! its markup can say (`text:page-number`, `text:page-count`, `text:file-name` and `text:date` for the fields, a frame with a `draw:image` for a picture) and the rest in RDrawCraft's own
+//! data on the shape; `.rdrawcraft` holds the whole model.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Owner, RowKey, SectionKey, Shape, ShapeType};
-use diacraft_engine::Session;
+use rdrawcraft_doc::{Owner, RowKey, SectionKey, Shape, ShapeType};
+use rdrawcraft_engine::Session;
 use serde_json::{Value as Json, json};
 
 use crate::odg_build::Dir;
@@ -59,7 +59,7 @@ fn state(s: &mut Session) -> Json {
     let shapes = shapes_of(s);
     let page = page_id(s);
     let links = run(s, "hyperlink.list", json!({"id": shapes[0].id, "page": page}))["links"].clone();
-    let text = diacraft_engine::draw::text_view(s.document().unwrap(), page, shapes[1].id).unwrap();
+    let text = rdrawcraft_engine::draw::text_view(s.document().unwrap(), page, shapes[1].id).unwrap();
     let fields: Vec<Json> = text.fields.iter().map(|f| json!({"at": f.at, "ix": f.ix, "shown": f.text})).collect();
     let rows: Vec<Json> = {
         let section = shapes[1].sheet.section(&SectionKey::new("Field", None));
@@ -92,7 +92,7 @@ fn picture_bytes(s: &Session) -> Option<Vec<u8>> {
 
 #[test]
 fn links_fields_and_a_picture_come_back_from_a_new_drawing_saved_in_each_format() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let (mut s, png) = made();
         let want = state(&mut s);
         assert_eq!(want["text"], "Page  of ");
@@ -113,7 +113,7 @@ fn links_fields_and_a_picture_come_back_from_a_new_drawing_saved_in_each_format(
 
 #[test]
 fn a_drawing_read_from_a_file_and_given_a_link_a_field_and_a_picture_keeps_them_in_its_own_format() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let mut plain = blank_session();
         run(&mut plain, "shape.drop", json!({"master": "rectangle", "page": 1, "x": 2.0, "y": 3.0}));
         run(&mut plain, "shape.drop", json!({"master": "rectangle", "page": 1, "x": 5.0, "y": 3.0}));
@@ -149,7 +149,7 @@ fn a_drawing_read_from_a_file_and_given_a_link_a_field_and_a_picture_keeps_them_
         let mut back = back;
         let page = page_id(&back);
         assert_eq!(run(&mut back, "hyperlink.list", json!({"id": shapes[0].id, "page": page}))["links"], want_links, "{ext}: the link");
-        let text = diacraft_engine::draw::text_view(back.document().unwrap(), page, shapes[1].id).unwrap();
+        let text = rdrawcraft_engine::draw::text_view(back.document().unwrap(), page, shapes[1].id).unwrap();
         if ext == "odg" {
             assert_eq!((text.chars.as_str(), text.fields.len()), ("Page 1", 0), "odg: the field is its text");
         } else {

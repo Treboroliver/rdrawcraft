@@ -7,9 +7,9 @@ use std::cell::RefCell;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 
 use crate::draw::Problem;
-use diacraft_calc::ScratchAllowance;
-use diacraft_doc::Document;
-use diacraft_sheetxml::model::{Released, grown, held_bytes_of};
+use rdrawcraft_calc::ScratchAllowance;
+use rdrawcraft_doc::Document;
+use rdrawcraft_sheetxml::model::{Released, grown, held_bytes_of};
 
 /// What the read may give its evaluators while the import is being finished.
 #[derive(Debug)]
@@ -109,7 +109,7 @@ impl Room {
             }
         }
         let _restore = Restore(CURRENT.with(|slot| slot.replace(Some(Arc::clone(self)))));
-        diacraft_calc::with_scratch_allowance(self.clone(), run)
+        rdrawcraft_calc::with_scratch_allowance(self.clone(), run)
     }
 
     pub(super) fn accepted(&self, doc: &Document) -> bool {
@@ -119,7 +119,7 @@ impl Room {
     }
 
     #[cfg(test)]
-    pub(super) fn measure(doc: &mut Document, report: &diacraft_mxfile::Report) -> (super::Finished, Peaks) {
+    pub(super) fn measure(doc: &mut Document, report: &rdrawcraft_mxfile::Report) -> (super::Finished, Peaks) {
         let room = Self::new(doc, u64::MAX).unwrap();
         room.lock().measured = Some(Peaks::default());
         let finished = room.enter(|| super::finish(doc, report));
@@ -198,7 +198,7 @@ impl Drop for Snapshot {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use diacraft_doc::Shape;
+    use rdrawcraft_doc::Shape;
 
     #[test]
     fn a_scratch_claim_never_wraps_or_exceeds_the_import_allowance() {

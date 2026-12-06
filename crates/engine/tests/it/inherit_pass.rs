@@ -8,14 +8,14 @@
 //! value was the one from before the edit. The pass is now told the document the edit started from (`Changes::since`), works out the cells of the masters
 //! the page's instances use that the edit changed, and gives an instance a cell only where the edit changed what the cell works out to there and the
 //! result is not the master's (`calc/src/commit.rs`). These tests hold each save path to it: the VSDX file saved straight after the edit (the splice
-//! writer), the `.diacraft` file, and the VSDX file the model writer makes from it.
+//! writer), the `.rdrawcraft` file, and the VSDX file the model writer makes from it.
 
 use std::sync::Arc;
 
-use diacraft_doc::{CellAddr, CellEdit, Document, FormulaSlot, Lookup, Owner, Resolver, RowKey, ShapeRef, SheetRef, WriteOrigin};
-use diacraft_engine::{EngineError, Session};
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder};
-use diacraft_testkit::theme::ThemeXml;
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, FormulaSlot, Lookup, Owner, Resolver, RowKey, ShapeRef, SheetRef, WriteOrigin};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder};
+use rdrawcraft_testkit::theme::ThemeXml;
 use serde_json::json;
 
 use crate::native_common::{Dir, opened};
@@ -92,7 +92,7 @@ fn near(a: f64, b: f64) -> bool {
 }
 
 fn read(bytes: &[u8]) -> Document {
-    diacraft_vsdx::read(bytes, &diacraft_vsdx::Limits::default()).unwrap().0
+    rdrawcraft_vsdx::read(bytes, &rdrawcraft_vsdx::Limits::default()).unwrap().0
 }
 
 /// The edit `f` makes to the document, then the recalculation every editing command makes after its writes (`draw::settle`).
@@ -100,17 +100,17 @@ fn edit(s: &mut Session, f: impl FnOnce(&mut Document)) {
     s.edit("an edit outside the page", |doc| {
         let before = doc.clone();
         f(doc);
-        diacraft_engine::draw::settle(doc, &before, 0, &[], &[]).map_err(|e| EngineError::Internal { cmd: "test".into(), msg: format!("{e:?}") })
+        rdrawcraft_engine::draw::settle(doc, &before, 0, &[], &[]).map_err(|e| EngineError::Internal { cmd: "test".into(), msg: format!("{e:?}") })
     })
     .unwrap();
 }
 
-/// The drawing the session holds after the edit, and the three saves of it: straight to VSDX (the splice path), as `.diacraft` (the model as reopened),
+/// The drawing the session holds after the edit, and the three saves of it: straight to VSDX (the splice path), as `.rdrawcraft` (the model as reopened),
 /// and from that, in a session of its own, to VSDX (the model writer).
 struct Saved {
     session: Document,
     splice: Document,
-    diacraft: Document,
+    rdrawcraft: Document,
     model: Document,
 }
 
@@ -119,17 +119,17 @@ fn saved_after(source: &[u8], make: impl FnOnce(&mut Session)) -> Saved {
     let mut s = opened(&dir.write("a.vsdx", source));
     make(&mut s);
     run(&mut s, "file.save_as", json!({ "path": dir.path("splice.vsdx") }));
-    run(&mut s, "file.save_as", json!({ "path": dir.path("x.diacraft") }));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("x.rdrawcraft") }));
     let session = s.document().unwrap().clone();
-    let mut t = opened(&dir.path("x.diacraft"));
-    let diacraft = t.document().unwrap().clone();
+    let mut t = opened(&dir.path("x.rdrawcraft"));
+    let rdrawcraft = t.document().unwrap().clone();
     run(&mut t, "file.save_as", json!({ "path": dir.path("model.vsdx") }));
-    Saved { session, splice: read(&dir.read("splice.vsdx")), diacraft, model: read(&dir.read("model.vsdx")) }
+    Saved { session, splice: read(&dir.read("splice.vsdx")), rdrawcraft, model: read(&dir.read("model.vsdx")) }
 }
 
 impl Saved {
     fn each(&self) -> [(&'static str, &Document); 4] {
-        [("the session", &self.session), ("the splice save", &self.splice), ("the .diacraft file", &self.diacraft), ("the model save", &self.model)]
+        [("the session", &self.session), ("the splice save", &self.splice), ("the .rdrawcraft file", &self.rdrawcraft), ("the model save", &self.model)]
     }
 }
 
@@ -143,7 +143,7 @@ fn as_read(source: &[u8]) -> [(Vec<String>, Vec<String>); 2] {
 fn a_style_edited_gives_no_instance_a_cell_or_a_row_it_did_not_have_on_any_save_path() {
     let saved = saved_after(&drawing(), |s| {
         edit(s, |doc| {
-            let three = Arc::new(diacraft_formula::parse("3 pt"));
+            let three = Arc::new(rdrawcraft_formula::parse("3 pt"));
             doc.write_cell(
                 &SheetRef::Style(3),
                 &CellAddr::direct("LineWeight"),
@@ -169,7 +169,7 @@ fn a_style_edited_gives_no_instance_a_cell_or_a_row_it_did_not_have_on_any_save_
 fn a_master_formula_edited_reaches_its_instances_through_the_master_on_any_save_path() {
     let saved = saved_after(&drawing(), |s| {
         edit(s, |doc| {
-            let thrice = Arc::new(diacraft_formula::parse("Width*3"));
+            let thrice = Arc::new(rdrawcraft_formula::parse("Width*3"));
             let master = SheetRef::Shape(ShapeRef::top(Owner::Master(2), 0));
             doc.write_cell(&master, &span(), CellEdit::Formula { formula: thrice, value: None }, WriteOrigin::Drawing).unwrap();
         })

@@ -1,6 +1,6 @@
 //! Reading a package: parts, names, case, bytes, and the first vectors.
 
-use diacraft_opc::{Limits, OpcError, Package, Warning};
+use rdrawcraft_opc::{Limits, OpcError, Package, Warning};
 
 use crate::zipbuild::{Item, Opts, build, build_with, deflate_zeros, inflate_all};
 use crate::{base_items, class_of, class_of_more, content_types_xml, package_with, read_items};

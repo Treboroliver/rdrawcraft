@@ -1,10 +1,10 @@
 //! The Organization Chart Shapes, dropping a position on its manager, the layouts of a chart and of one manager's reports, Re-Layout, and the picture on a position. The
-//! placement is `diacraft-layout`'s (its tests hold the algorithm); these hold what the engine makes of it: a position is a shape with the marker, the hierarchy is the glue, a drop onto a
+//! placement is `rdrawcraft-layout`'s (its tests hold the algorithm); these hold what the engine makes of it: a position is a shape with the marker, the hierarchy is the glue, a drop onto a
 //! position links and reflows in one undo step, the choices are written into cells and kept by Re-Layout, a loop is refused in words, and the picture is the shape's own.
 
-use diacraft_doc::Document;
-use diacraft_engine::Session;
-use diacraft_engine::draw::{shape_corners, text_view};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::{shape_corners, text_view};
 use serde_json::{Value, json};
 
 use crate::edit::{doc, id_of};
@@ -274,8 +274,8 @@ fn png_file(dir: &Dir, name: &str, w: u32, h: u32) -> String {
 }
 
 fn cell(d: &Document, id: u32, name: &str) -> Option<f64> {
-    use diacraft_doc::{CellAddr, Resolver, SheetRef};
-    let at = d.find_shape(diacraft_doc::Owner::Page(1), id)?;
+    use rdrawcraft_doc::{CellAddr, Resolver, SheetRef};
+    let at = d.find_shape(rdrawcraft_doc::Owner::Page(1), id)?;
     let found = Resolver::new(d).resolve(&SheetRef::Shape(at), &CellAddr::direct(name))?;
     found.value.cell.and_then(|c| c.value.as_ref()).and_then(|v| v.number())
 }

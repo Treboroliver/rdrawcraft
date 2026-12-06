@@ -1,11 +1,11 @@
 //! A new picture in a package, the rest of it: the type told by the bytes, the
 //! same bytes as one entry, names no one else holds, a picture shaped as the VSDX reader gives one, what is tier 2, the connection points of a frame, and the caps of a
-//! package that DiaCraft reads again.
+//! package that RDrawCraft reads again.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Shape};
-use diacraft_odg::{Limits, WriteError, WriteOptions, read, write_with};
+use rdrawcraft_doc::{Cell, CellName, Document, Shape};
+use rdrawcraft_odg::{Limits, WriteError, WriteOptions, read, write_with};
 
 use crate::build;
 use crate::drawing::Drawing;
@@ -25,7 +25,7 @@ fn of_type(head: &[u8], at: usize, n: usize) -> Vec<u8> {
 }
 
 /// The text of the error a save is refused with, and its class.
-fn refusal(r: Result<diacraft_odg::Written, WriteError>) -> (&'static str, String) {
+fn refusal(r: Result<rdrawcraft_odg::Written, WriteError>) -> (&'static str, String) {
     let e = r.expect_err("the save is refused");
     (e.class(), e.to_string())
 }
@@ -47,7 +47,7 @@ fn a_picture_is_typed_by_its_own_bytes_and_not_by_the_name_or_type_the_model_giv
         let mut shape = picture(id, "Picture.1", (2.0, 8.0, 3.0, 2.0), bytes);
         let mut foreign = (**shape.foreign.as_ref().unwrap()).clone();
         let m = foreign.picture.as_ref().unwrap();
-        foreign.picture = Some(Arc::new(diacraft_doc::Media {
+        foreign.picture = Some(Arc::new(rdrawcraft_doc::Media {
             part: Arc::from("/visio/media/x.tiff"),
             content_type: Arc::from("image/tiff"),
             bytes: Arc::clone(&m.bytes),
@@ -99,7 +99,7 @@ fn a_picture_whose_type_cannot_be_told_is_refused_in_words_and_nothing_is_writte
     // Nothing of the model changed by the refusal: the same model saved without the bad one is written.
     let page = Arc::make_mut(o.doc.pages.get_mut(0).unwrap());
     let kept: Vec<_> = page.shapes.iter().filter(|s| s.name_u.as_deref() != Some("Bad")).cloned().collect();
-    page.shapes = diacraft_doc::SharedVec::from_vec(kept);
+    page.shapes = rdrawcraft_doc::SharedVec::from_vec(kept);
     let saved = save(&o.doc, &o.bytes, &o.index).unwrap();
     assert_eq!(pictures_of(&saved.bytes), ["Pictures/image1.png"]);
 }
@@ -183,7 +183,7 @@ fn a_picture_shaped_as_the_vsdx_reader_gives_one_is_written_with_tier_2_and_read
     let saved = save(&o.doc, &o.bytes, &o.index).expect("a VSDX picture is written");
     assert_eq!(part_bytes(&saved.bytes, "Pictures/image1.png"), png);
     // The foreign data beyond the picture rides on the frame's own style: nothing is left out, and a read gives it back.
-    assert!(!saved.notes.iter().any(|n| matches!(n, diacraft_odg::SaveNote::NewShapeUnwritten { foreign: true, .. })), "{:?}", saved.notes);
+    assert!(!saved.notes.iter().any(|n| matches!(n, rdrawcraft_odg::SaveNote::NewShapeUnwritten { foreign: true, .. })), "{:?}", saved.notes);
     let (carried, _) = read(&saved.bytes, &Limits::default()).unwrap();
     let foreign = named(&carried, "Picture.1").foreign.as_ref().unwrap();
     assert_eq!((foreign.rel_id.as_deref(), foreign.attr("CompressionType")), (Some("rId2"), Some("PNG")));
@@ -196,7 +196,7 @@ fn a_picture_shaped_as_the_vsdx_reader_gives_one_is_written_with_tier_2_and_read
         let (a, b) = (model.sheet.cell(cell).unwrap(), shape.sheet.cell(cell).unwrap_or_else(|| panic!("{cell} is not read back")));
         assert_eq!(a.formula.text(), b.formula.text(), "{cell}");
         let (x, y) =
-            (a.value.as_ref().and_then(diacraft_doc::Value::number).unwrap(), b.value.as_ref().and_then(diacraft_doc::Value::number).unwrap());
+            (a.value.as_ref().and_then(rdrawcraft_doc::Value::number).unwrap(), b.value.as_ref().and_then(rdrawcraft_doc::Value::number).unwrap());
         assert!((x - y).abs() < 1e-9, "{cell}: {x} {y}");
     }
     assert!(shape.sheet.sections.iter().all(|s| s.name.as_str() != "Connection" && s.name.as_str() != "Geometry"), "no rows the model did not have");
@@ -226,18 +226,18 @@ fn a_plain_picture_frame_carries_no_tier_2_and_reads_back_with_the_cells_and_row
     let mut o = three();
     let id = o.index.next_id(0).unwrap();
     push_shape(&mut o.doc, picture(id, "Picture.1", (2.0, 8.0, 3.0, 2.0), &png));
-    let before = part(&o.bytes, "content.xml").matches("diacraft:").count();
+    let before = part(&o.bytes, "content.xml").matches("rdrawcraft:").count();
     let saved = save(&o.doc, &o.bytes, &o.index).unwrap();
     let content = part(&saved.bytes, "content.xml");
-    assert_eq!(content.matches("diacraft:").count(), before, "the frame's own markup says all of it: {content}");
+    assert_eq!(content.matches("rdrawcraft:").count(), before, "the frame's own markup says all of it: {content}");
     let (back, _) = read(&saved.bytes, &Limits::default()).unwrap();
     let (model, shape) = (named(&o.doc, "Picture.1"), named(&back, "Picture.1"));
     for cell in ["Width", "Height", "LocPinX", "LocPinY", "PinX", "PinY", "FillPattern", "FillForegnd", "LinePattern"] {
         let (a, b) = (model.sheet.cell(cell).unwrap(), shape.sheet.cell(cell).unwrap_or_else(|| panic!("{cell} is not read back")));
         assert_eq!(a.formula.text(), b.formula.text(), "{cell}");
-        match (a.value.as_ref().and_then(diacraft_doc::Value::number), b.value.as_ref().and_then(diacraft_doc::Value::number)) {
+        match (a.value.as_ref().and_then(rdrawcraft_doc::Value::number), b.value.as_ref().and_then(rdrawcraft_doc::Value::number)) {
             (Some(x), Some(y)) => assert!((x - y).abs() < 1e-6, "{cell}: {x} {y}"),
-            _ => assert_eq!(a.value.as_ref().map(diacraft_doc::Value::text), b.value.as_ref().map(diacraft_doc::Value::text), "{cell}"),
+            _ => assert_eq!(a.value.as_ref().map(rdrawcraft_doc::Value::text), b.value.as_ref().map(rdrawcraft_doc::Value::text), "{cell}"),
         }
     }
     let rows = |s: &Shape| s.sheet.sections.iter().find(|x| x.name.as_str() == "Connection").map(|x| x.rows.len());
@@ -254,7 +254,7 @@ fn what_a_frame_cannot_say_is_carried_as_tier_2_and_reads_back() {
     let id = o.index.next_id(0).unwrap();
     // The outline of a rectangle (the model of a picture that was a shape), a user cell, a cell no style attribute says, a style cell with a formula, a link to a master.
     let mut shape = crate::write_new::rectangle(id, "Picture.1", (2.0, 8.0, 3.0, 2.0));
-    shape.kind = diacraft_doc::ShapeType::Foreign;
+    shape.kind = rdrawcraft_doc::ShapeType::Foreign;
     shape.foreign = picture(id, "x", (2.0, 8.0, 3.0, 2.0), &png).foreign;
     user_cell(&mut shape, "Mark", 5.0);
     let sheet = Arc::make_mut(&mut shape.sheet);
@@ -264,7 +264,7 @@ fn what_a_frame_cannot_say_is_carried_as_tier_2_and_reads_back() {
     push_shape(&mut o.doc, shape);
     let saved = save(&o.doc, &o.bytes, &o.index).expect("tier 2 carries what the frame cannot say");
     assert!(
-        part(&saved.bytes, "content.xml").matches("diacraft:").count() > part(&o.bytes, "content.xml").matches("diacraft:").count(),
+        part(&saved.bytes, "content.xml").matches("rdrawcraft:").count() > part(&o.bytes, "content.xml").matches("rdrawcraft:").count(),
         "tier 2 is written"
     );
     let (back, _) = read(&saved.bytes, &Limits::default()).unwrap();
@@ -319,7 +319,7 @@ fn the_pictures_come_before_the_thumbnail_in_the_package_and_in_the_manifest() {
     push_shape(&mut o.doc, picture(id, "Picture.1", (2.0, 8.0, 3.0, 2.0), &small_png()));
     let saved = write_with(
         &o.doc,
-        Some(&diacraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }),
+        Some(&rdrawcraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }),
         &WriteOptions { thumbnail: Some(PNG.to_vec()), ..WriteOptions::default() },
     )
     .unwrap();
@@ -331,7 +331,7 @@ fn the_pictures_come_before_the_thumbnail_in_the_package_and_in_the_manifest() {
     assert!(row("Pictures/image1.png") < row("Thumbnails/thumbnail.png"), "{rows:?}");
 }
 
-/// The caps of a package DiaCraft reads again, each by itself: a picture is written when it fits and refused in words, as a limit, when it does not. The picture at exactly the
+/// The caps of a package RDrawCraft reads again, each by itself: a picture is written when it fits and refused in words, as a limit, when it does not. The picture at exactly the
 /// cap for a part, and one byte more; the bytes over the package at exactly what is left; the entries and the rows of the manifest; and the bytes of the manifest.
 #[test]
 fn each_cap_of_the_package_a_picture_is_written_in_holds_at_its_edge_and_not_past_it() {
@@ -341,12 +341,12 @@ fn each_cap_of_the_package_a_picture_is_written_in_holds_at_its_edge_and_not_pas
         push_shape(&mut o.doc, picture(id, "Picture.1", (2.0, 8.0, 3.0, 2.0), bytes));
         save_with(&o.doc, &o.bytes, &o.index, limits)
     };
-    let limit_of = |r: Result<diacraft_odg::Written, WriteError>| match r {
+    let limit_of = |r: Result<rdrawcraft_odg::Written, WriteError>| match r {
         Err(WriteError::Limit { what, .. }) => what,
         Ok(_) => "saved",
         Err(e) => panic!("another error: {e}"),
     };
-    let container = |f: &dyn Fn(&mut diacraft_container::Limits)| {
+    let container = |f: &dyn Fn(&mut rdrawcraft_container::Limits)| {
         let mut l = Limits::default();
         f(&mut l.container);
         l
@@ -361,7 +361,7 @@ fn each_cap_of_the_package_a_picture_is_written_in_holds_at_its_edge_and_not_pas
     let picture_bytes = noise(&PNG_HEAD, 900, 6);
     let made: u64 = {
         let saved = one(&picture_bytes, Limits::default()).unwrap();
-        diacraft_odg::package::Package::read(&saved.bytes, &Limits::default()).unwrap().entries().map(|e| e.size).sum::<u64>()
+        rdrawcraft_odg::package::Package::read(&saved.bytes, &Limits::default()).unwrap().entries().map(|e| e.size).sum::<u64>()
     };
     // `Package::entries` is the parts: `mimetype` and the manifest are entries of the archive too, so the edge is found by trying.
     let fits = |cap: u64| one(&picture_bytes, container(&|c| c.max_package_bytes = cap)).is_ok();
@@ -514,9 +514,9 @@ fn a_new_picture_is_written_into_a_package_saved_as_a_template() {
     let mut o = three();
     let id = o.index.next_id(0).unwrap();
     push_shape(&mut o.doc, picture(id, "Picture.1", (2.0, 8.0, 3.0, 2.0), &small_png()));
-    let options = WriteOptions { variant: Some(diacraft_odg::Variant::Template), ..WriteOptions::default() };
-    let saved = write_with(&o.doc, Some(&diacraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }), &options).unwrap();
-    assert_eq!(diacraft_odg::sniff(&saved.bytes), Some(diacraft_odg::Variant::Template));
+    let options = WriteOptions { variant: Some(rdrawcraft_odg::Variant::Template), ..WriteOptions::default() };
+    let saved = write_with(&o.doc, Some(&rdrawcraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }), &options).unwrap();
+    assert_eq!(rdrawcraft_odg::sniff(&saved.bytes), Some(rdrawcraft_odg::Variant::Template));
     assert_eq!(pictures_of(&saved.bytes), ["Pictures/image1.png"]);
     assert_eq!(entry_names(&saved.bytes).first().map(String::as_str), Some("mimetype"));
     let (back, _) = read(&saved.bytes, &Limits::default()).unwrap();
@@ -578,7 +578,7 @@ fn an_entry_the_save_makes_beside_the_pictures_that_takes_the_package_past_its_c
     let with_thumbnail = |limits: Limits| {
         write_with(
             &o.doc,
-            Some(&diacraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }),
+            Some(&rdrawcraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }),
             &WriteOptions { thumbnail: Some(PNG.to_vec()), limits, ..WriteOptions::default() },
         )
     };
@@ -635,12 +635,12 @@ fn template_three() -> Open {
 }
 
 /// The save of `o` as a drawing (a kind asked for, which the package made states in `mimetype` and in the manifest's root row), with a thumbnail when `thumbnail` and `limits`.
-fn saved_as_a_drawing(o: &Open, thumbnail: bool, limits: Limits) -> Result<diacraft_odg::Written, WriteError> {
+fn saved_as_a_drawing(o: &Open, thumbnail: bool, limits: Limits) -> Result<rdrawcraft_odg::Written, WriteError> {
     write_with(
         &o.doc,
-        Some(&diacraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }),
+        Some(&rdrawcraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }),
         &WriteOptions {
-            variant: Some(diacraft_odg::Variant::Drawing),
+            variant: Some(rdrawcraft_odg::Variant::Drawing),
             thumbnail: thumbnail.then(|| PNG.to_vec()),
             limits,
             ..WriteOptions::default()
@@ -656,7 +656,7 @@ fn a_new_picture_is_written_when_a_template_is_saved_as_a_drawing() {
     let id = o.index.next_id(0).unwrap();
     push_shape(&mut o.doc, picture(id, "Picture.1", (2.0, 8.0, 3.0, 2.0), &small_png()));
     let saved = saved_as_a_drawing(&o, true, Limits::default()).expect("a picture is written into a template saved as a drawing");
-    assert_eq!(diacraft_odg::sniff(&saved.bytes), Some(diacraft_odg::Variant::Drawing));
+    assert_eq!(rdrawcraft_odg::sniff(&saved.bytes), Some(rdrawcraft_odg::Variant::Drawing));
     assert_eq!(pictures_of(&saved.bytes), ["Pictures/image1.png"]);
     let names = entry_names(&saved.bytes);
     let at = |n: &str| names.iter().position(|x| x == n).unwrap_or_else(|| panic!("{n}: {names:?}"));
@@ -724,8 +724,8 @@ fn a_turned_new_picture_is_written_with_a_transform_and_reads_back_in_the_same_p
             assert!(tag.contains("draw:transform=\"rotate ("), "{radians}: {tag}");
             assert!(!tag.contains("svg:x=") && !tag.contains("svg:y="), "a turned frame has no corner: {tag}");
             assert_eq!(
-                content.matches("diacraft:").count(),
-                before.matches("diacraft:").count(),
+                content.matches("rdrawcraft:").count(),
+                before.matches("rdrawcraft:").count(),
                 "{radians}: the turn is the frame's own, no tier 2"
             );
             let (back, _) = read(&saved.bytes, &Limits::default()).unwrap();
@@ -822,13 +822,13 @@ pub fn small_gif() -> Vec<u8> {
     v
 }
 
-/// `DIACRAFT_PICTURE_DIR`: where the files are written (run with `--run-ignored only`): packages with new pictures of three types, a shared picture, a VSDX-shaped one carrying
+/// `RDRAWCRAFT_PICTURE_DIR`: where the files are written (run with `--run-ignored only`): packages with new pictures of three types, a shared picture, a VSDX-shaped one carrying
 /// tier 2 with a connector glued to it, the same file opened and saved again after a move, and a flat drawing with a picture that carries tier 2. LibreOffice opens them as a
 /// black box.
 #[test]
 #[ignore = "writes the files the LibreOffice check opens"]
 fn write_picture_files_for_libreoffice() {
-    let dir = std::path::PathBuf::from(std::env::var("DIACRAFT_PICTURE_DIR").expect("DIACRAFT_PICTURE_DIR"));
+    let dir = std::path::PathBuf::from(std::env::var("RDRAWCRAFT_PICTURE_DIR").expect("RDRAWCRAFT_PICTURE_DIR"));
     std::fs::create_dir_all(&dir).unwrap();
     let write = |name: &str, bytes: &[u8]| std::fs::write(dir.join(name), bytes).unwrap();
     // Three types, side by side, and the PNG shown twice (one entry).

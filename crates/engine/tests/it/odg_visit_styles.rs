@@ -1,9 +1,9 @@
-//! Through the engine (PL5's second leg): an `.odg` is opened, Save As `.diacraft`, a new session opens that file, Save As `.odg`, and the content check judges the file that
+//! Through the engine (PL5's second leg): an `.odg` is opened, Save As `.rdrawcraft`, a new session opens that file, Save As `.odg`, and the content check judges the file that
 //! came back against the file that was opened, in the two parts that say what the drawing is (`content.xml` and `styles.xml`). A second visit of what came back is the same bytes (clock
 //! pinned). The crate-level tests of the same names are `crates/odg/tests/it/visit_styles.rs`.
 
-use diacraft_container::xml::El;
-use diacraft_doc::{CellAddr, Document, Owner, Resolver, RowKey, ShapeRef, SheetRef, TextPart};
+use rdrawcraft_container::xml::El;
+use rdrawcraft_doc::{CellAddr, Document, Owner, Resolver, RowKey, ShapeRef, SheetRef, TextPart};
 use serde_json::json;
 
 use crate::native_common::{Dir, opened, pinned};
@@ -32,15 +32,15 @@ fn source(auto: &str, common: &str, shapes: &str) -> Vec<u8> {
     crate::odg_build::package(crate::odg_build::DRAWING, files)
 }
 
-/// What the content check says of the drawing that went through `.diacraft` and came back, in the drawing's two parts, and the file that came back.
+/// What the content check says of the drawing that went through `.rdrawcraft` and came back, in the drawing's two parts, and the file that came back.
 fn visit(dir: &Dir, source: &[u8]) -> (Vec<u8>, Vec<String>) {
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.write("v.odg", source) }));
-    run(&mut s, "file.save_as", json!({ "path": dir.path("v.diacraft") }));
-    let mut t = opened(&dir.path("v.diacraft"));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("v.rdrawcraft") }));
+    let mut t = opened(&dir.path("v.rdrawcraft"));
     run(&mut t, "file.save_as", json!({ "path": dir.path("w.odg") }));
     let written = dir.read("w.odg");
-    let diff = diacraft_odg::compare_content(source, &written, &diacraft_odg::Limits::default()).unwrap();
+    let diff = rdrawcraft_odg::compare_content(source, &written, &rdrawcraft_odg::Limits::default()).unwrap();
     let shown =
         diff.shown.iter().filter(|d| DRAWING_PARTS.contains(&d.part.as_str())).map(|d| format!("{} {} {:?}", d.part, d.path, d.found)).collect();
     (written, shown)
@@ -105,7 +105,7 @@ fn two_common_styles_of_one_name_come_back() {
     assert_eq!(part_of(&written, "styles.xml").matches(r#"style:name="Dup""#).count(), 2);
 }
 
-/// A drawing with many styles nothing names visits through `.diacraft` and comes back as it was: the check after a save, which compares the kept styles of the two drawings, is charged
+/// A drawing with many styles nothing names visits through `.rdrawcraft` and comes back as it was: the check after a save, which compares the kept styles of the two drawings, is charged
 /// before it walks them and ends in a save, never in a hang.
 #[test]
 fn three_thousand_styles_nothing_names_come_back() {
@@ -134,32 +134,32 @@ fn source_in(version: &str, auto: &str, common: &str, shapes: &str) -> Vec<u8> {
     crate::odg_build::package(crate::odg_build::DRAWING, files)
 }
 
-/// Every part of the package `odg` against the ODF 1.4 schema when `ODF_SCHEMA_RNG` names it (the OASIS RelaxNG file), DiaCraft's markup taken out: skipped where it is not set.
+/// Every part of the package `odg` against the ODF 1.4 schema when `ODF_SCHEMA_RNG` names it (the OASIS RelaxNG file), RDrawCraft's markup taken out: skipped where it is not set.
 fn assert_schema_valid(odg: &[u8], dir: &Dir, what: &str) {
-    fn strip(el: &mut diacraft_container::xml::El) {
-        let ours = |name: &str| name.starts_with("diacraft:") || name.starts_with("xmlns:diacraft");
+    fn strip(el: &mut rdrawcraft_container::xml::El) {
+        let ours = |name: &str| name.starts_with("rdrawcraft:") || name.starts_with("xmlns:diacraft");
         el.attrs.retain(|(k, _)| !ours(k));
-        el.children.retain(|n| !matches!(n, diacraft_container::xml::Node::El(e) if ours(&e.name)));
+        el.children.retain(|n| !matches!(n, rdrawcraft_container::xml::Node::El(e) if ours(&e.name)));
         for n in &mut el.children {
-            if let diacraft_container::xml::Node::El(e) = n {
+            if let rdrawcraft_container::xml::Node::El(e) = n {
                 strip(e);
             }
         }
     }
     let Ok(rng) = std::env::var("ODF_SCHEMA_RNG") else { return };
     for part in ["content.xml", "styles.xml", "meta.xml"] {
-        let mut root = diacraft_container::xml::parse(part_of(odg, part).as_bytes()).unwrap();
+        let mut root = rdrawcraft_container::xml::parse(part_of(odg, part).as_bytes()).unwrap();
         strip(&mut root);
         let file = dir.path(&format!("schema-{part}"));
-        std::fs::write(&file, diacraft_container::xml::to_bytes(&root, b"", b"\n", true).unwrap()).unwrap();
+        std::fs::write(&file, rdrawcraft_container::xml::to_bytes(&root, b"", b"\n", true).unwrap()).unwrap();
         let run = std::process::Command::new("xmllint").arg("--noout").arg("--relaxng").arg(&rng).arg(&file).output().unwrap();
         assert!(run.status.success(), "{what}: {part} is not valid ODF 1.4: {}", String::from_utf8_lossy(&run.stderr));
     }
 }
 
 /// **The forms of an earlier version of ODF, through the engine**: a drawing of ODF 1.0 whose common style says `fo:font-weight="250"` and whose automatic paragraph style nothing names says
-/// `text:enable-numbering="false"` is opened, saved as `.diacraft`, opened again and saved as `.odg`. The file written is valid ODF 1.4 (with `ODF_SCHEMA_RNG` set), the weight is the one ODF 1.4 lists
-/// nearest and the attribute is carried in DiaCraft's own, the check after the save names no class and says the values were written in the form the format takes (`as_values`), and a read of the file
+/// `text:enable-numbering="false"` is opened, saved as `.rdrawcraft`, opened again and saved as `.odg`. The file written is valid ODF 1.4 (with `ODF_SCHEMA_RNG` set), the weight is the one ODF 1.4 lists
+/// nearest and the attribute is carried in RDrawCraft's own, the check after the save names no class and says the values were written in the form the format takes (`as_values`), and a read of the file
 /// gives the weight and the attribute back. A visit of what came back is the same bytes (clock pinned).
 #[test]
 fn the_forms_of_an_earlier_version_are_written_valid_and_come_back_through_the_engine() {
@@ -170,8 +170,8 @@ fn the_forms_of_an_earlier_version_are_written_valid_and_come_back_through_the_e
     let dir = Dir::new();
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.write("v.odg", &source) }));
-    run(&mut s, "file.save_as", json!({ "path": dir.path("v.diacraft") }));
-    let mut t = opened(&dir.path("v.diacraft"));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("v.rdrawcraft") }));
+    let mut t = opened(&dir.path("v.rdrawcraft"));
     let saved = run(&mut t, "file.save_as", json!({ "path": dir.path("w.odg") }));
     let written = dir.read("w.odg");
     let (styles, content) = (part_of(&written, "styles.xml"), part_of(&written, "content.xml"));
@@ -179,14 +179,14 @@ fn the_forms_of_an_earlier_version_are_written_valid_and_come_back_through_the_e
         styles.contains(r#"fo:font-weight="200""#) && !styles.contains(r#"fo:font-weight="250""#),
         "the weight 1.4 lists nearest to 250: {styles}"
     );
-    assert!(styles.contains(r#"diacraft:older-font-weight="250""#), "the weight rides in DiaCraft's own attribute: {styles}");
+    assert!(styles.contains(r#"diacraft:older-font-weight="250""#), "the weight rides in RDrawCraft's own attribute: {styles}");
     assert!(!content.contains("text:enable-numbering"), "{content}");
     assert!(content.contains(r#"diacraft:older-enable-numbering="false""#), "{content}");
     assert_schema_valid(&written, &dir, "a visit of a drawing of ODF 1.0");
     assert!(saved["checked"]["classes"].as_array().is_some_and(Vec::is_empty), "the check names no class: {saved}");
     assert_eq!(saved["checked"]["as_values"], json!(true), "the card says the values were written in the form the format takes: {saved}");
-    // A DiaCraft read gives both back.
-    let (doc, _) = diacraft_odg::read(&written, &diacraft_odg::Limits::default()).unwrap();
+    // A RDrawCraft read gives both back.
+    let (doc, _) = rdrawcraft_odg::read(&written, &rdrawcraft_odg::Limits::default()).unwrap();
     let light = doc.styles.iter().find(|s| s.name_u.as_deref() == Some("Light")).cloned().expect("the style sheet");
     assert_eq!(light.ext.get().unwrap().odf.unmapped.get("style:text-properties/fo:font-weight"), Some("250"));
     let kept = doc.ext.get().unwrap().odf.styles.iter().find(|k| &*k.name == "P9").cloned().expect("the style nothing names");
@@ -279,12 +279,12 @@ fn all_elements<'a>(el: &'a El, out: &mut Vec<&'a El>) {
     }
 }
 
-/// The sizes in points the file written states for the shape named `name`, resolved by the standard attributes alone and never DiaCraft's, as `(first run, text outside the runs)`. A run's size is
+/// The sizes in points the file written states for the shape named `name`, resolved by the standard attributes alone and never RDrawCraft's, as `(first run, text outside the runs)`. A run's size is
 /// its text style's; either then reads through the style of its paragraph, the shape's text style, the shape's graphic style (each with its parents) and the default styles. `None` for the first when
 /// the shape has no run, and for either when no style states a size. The style the shape names is the one the file holds under that name: a name the file lacks fails the test.
 fn written_sizes(odg: &[u8], name: &str) -> (Option<f64>, Option<f64>) {
-    let content = diacraft_container::xml::parse(part_of(odg, "content.xml").as_bytes()).unwrap();
-    let styles = diacraft_container::xml::parse(part_of(odg, "styles.xml").as_bytes()).unwrap();
+    let content = rdrawcraft_container::xml::parse(part_of(odg, "content.xml").as_bytes()).unwrap();
+    let styles = rdrawcraft_container::xml::parse(part_of(odg, "styles.xml").as_bytes()).unwrap();
     let (mut shape_list, mut style_list) = (Vec::new(), Vec::new());
     all_elements(&content, &mut shape_list);
     all_elements(&content, &mut style_list);
@@ -327,16 +327,16 @@ fn stated(style: &El) -> Option<f64> {
 }
 
 /// The model's size for every shape of the vector.
-fn model_sizes(s: &diacraft_engine::Session) -> Vec<(&'static str, f64)> {
+fn model_sizes(s: &rdrawcraft_engine::Session) -> Vec<(&'static str, f64)> {
     SIZED_SHAPES.iter().map(|shape| (shape.name, model_size(s.document().unwrap(), shape.name))).collect()
 }
 
-/// `odg` with every attribute of DiaCraft's namespace taken out of its drawing and its styles, and no other part of DiaCraft's: what a program that knows only the standard reads.
+/// `odg` with every attribute of RDrawCraft's namespace taken out of its drawing and its styles, and no other part of RDrawCraft's: what a program that knows only the standard reads.
 fn standard_only(odg: &[u8]) -> Vec<u8> {
     fn strip(el: &mut El) {
-        el.attrs.retain(|(name, _)| !name.starts_with("diacraft:"));
+        el.attrs.retain(|(name, _)| !name.starts_with("rdrawcraft:"));
         for node in &mut el.children {
-            if let diacraft_container::xml::Node::El(child) = node {
+            if let rdrawcraft_container::xml::Node::El(child) = node {
                 strip(child);
             }
         }
@@ -344,9 +344,9 @@ fn standard_only(odg: &[u8]) -> Vec<u8> {
     let files = ["content.xml", "styles.xml", "meta.xml"]
         .into_iter()
         .map(|part| {
-            let mut root = diacraft_container::xml::parse(part_of(odg, part).as_bytes()).unwrap();
+            let mut root = rdrawcraft_container::xml::parse(part_of(odg, part).as_bytes()).unwrap();
             strip(&mut root);
-            (part.to_owned(), diacraft_container::xml::to_bytes(&root, b"", b"\n", true).unwrap())
+            (part.to_owned(), rdrawcraft_container::xml::to_bytes(&root, b"", b"\n", true).unwrap())
         })
         .collect();
     crate::odg_build::package(crate::odg_build::DRAWING, files)
@@ -360,7 +360,7 @@ fn is_size(got: Option<f64>, want: Option<f64>, default: f64) -> bool {
     }
 }
 
-/// **A rectangle whose graphic style states only a 14 pt text size, with a bare paragraph**: the size is the one the model draws after the open and after the `.diacraft` reopen, and the standard
+/// **A rectangle whose graphic style states only a 14 pt text size, with a bare paragraph**: the size is the one the model draws after the open and after the `.rdrawcraft` reopen, and the standard
 /// attributes of the style each shape names in the file saved say it, on the first visit and the second. The shapes with no stated size keep the default one, an explicit run keeps its 20 pt, and a
 /// second visit writes the same content as the first.
 #[test]
@@ -374,8 +374,8 @@ fn a_size_only_the_graphic_style_states_comes_back_in_the_style_the_shape_names(
         let mut s = pinned();
         run(&mut s, "file.open", json!({ "path": dir.write("v.odg", &source_bytes) }));
         let opened_sizes = model_sizes(&s);
-        run(&mut s, "file.save_as", json!({ "path": dir.path("v.diacraft") }));
-        let mut t = opened(&dir.path("v.diacraft"));
+        run(&mut s, "file.save_as", json!({ "path": dir.path("v.rdrawcraft") }));
+        let mut t = opened(&dir.path("v.rdrawcraft"));
         let native_sizes = model_sizes(&t);
         run(&mut t, "file.save_as", json!({ "path": dir.path("w.odg") }));
         let written = dir.read("w.odg");
@@ -398,12 +398,12 @@ fn a_size_only_the_graphic_style_states_comes_back_in_the_style_the_shape_names(
                 found.push(format!("{round}: {} written: outside the runs the standard styles say {bare:?} pt, not {:?}", shape.name, shape.bare));
             }
         }
-        // The standard attributes alone: a read of the file with all of DiaCraft's data taken out gives the same sizes.
+        // The standard attributes alone: a read of the file with all of RDrawCraft's data taken out gives the same sizes.
         let bare_read = opened(&dir.write("s.odg", &standard_only(&written)));
         for ((name, size), shape) in model_sizes(&bare_read).iter().zip(SIZED_SHAPES.iter()) {
             let want = shape.run.or(shape.bare).unwrap_or(default);
             if (size - want).abs() > 0.01 {
-                found.push(format!("{round}: {name} read without DiaCraft's data: {size} pt, not {want}"));
+                found.push(format!("{round}: {name} read without RDrawCraft's data: {size} pt, not {want}"));
             }
         }
         contents.push(part_of(&written, "content.xml"));
@@ -415,7 +415,7 @@ fn a_size_only_the_graphic_style_states_comes_back_in_the_style_the_shape_names(
     assert!(found.is_empty(), "{found:#?}\n{contents:#?}");
 }
 
-/// **A size set after the open is the one written**: the shapes whose graphic style states 14 pt are set to 18 pt, the drawing goes through `.diacraft`, and the file saved says 18 pt for each, in the
+/// **A size set after the open is the one written**: the shapes whose graphic style states 14 pt are set to 18 pt, the drawing goes through `.rdrawcraft`, and the file saved says 18 pt for each, in the
 /// graphic style where the shape holds no text and in the text where it does; the shape left alone keeps 14 pt.
 #[test]
 fn a_size_set_after_the_open_is_written_and_not_the_one_the_graphic_style_stated() {
@@ -424,8 +424,8 @@ fn a_size_set_after_the_open_is_written_and_not_the_one_the_graphic_style_stated
     run(&mut s, "file.open", json!({ "path": dir.write("v.odg", &sized_source()) }));
     let ids: Vec<u32> = ["Empty", "Words"].iter().map(|name| id_of(s.document().unwrap(), 0, name)).collect();
     run(&mut s, "text.format", json!({ "ids": ids, "size": 18 }));
-    run(&mut s, "file.save_as", json!({ "path": dir.path("v.diacraft") }));
-    let mut t = opened(&dir.path("v.diacraft"));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("v.rdrawcraft") }));
+    let mut t = opened(&dir.path("v.rdrawcraft"));
     run(&mut t, "file.save_as", json!({ "path": dir.path("w.odg") }));
     let written = dir.read("w.odg");
     let (_, empty) = written_sizes(&written, "Empty");

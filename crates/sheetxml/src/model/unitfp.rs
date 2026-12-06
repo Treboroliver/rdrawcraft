@@ -9,8 +9,8 @@
 //! layout, and for a `same` inside the unit **the fingerprint of the unit it names** (a unit that holds one is what that one is). The `def` and the `fp` of the unit
 //! itself are not in it. The writer and the reader walk the same tree: the one the writer made, and the one the reader parsed.
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::stamp::{Digest, Stamp};
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::stamp::{Digest, Stamp};
 
 use super::vocab::{at, el};
 

@@ -20,7 +20,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_engine::Session;
+use rdrawcraft_engine::Session;
 use serde_json::{Value, json};
 
 use crate::edit::geom::{self, P};
@@ -133,7 +133,7 @@ impl StencilInfo {
 
     /// The masters the AutoConnect strip offers from this stencil (`stencil.quick`'s `offer`): at most [`OFFERED`] of the Quick Shapes it may offer
     /// (no connector, no part of a structure, nothing of a stencil that does not feed it), and **the stencil's first ones it may when it has none**. A gathering offers the first it may.
-    /// None for a stencil that feeds the strip nothing: the flyout then takes the next stencil's (`DiacraftApp::autoconnect_offer`).
+    /// None for a stencil that feeds the strip nothing: the flyout then takes the next stencil's (`RdrawcraftApp::autoconnect_offer`).
     pub fn offer(&self) -> Vec<&MasterInfo> {
         let fed = |m: &&MasterInfo| !m.one_d && m.autoconnect;
         let first: Vec<&MasterInfo> = self.masters.iter().take(self.quick).filter(fed).take(OFFERED).collect();
@@ -363,7 +363,7 @@ impl Scratch {
     /// A session with the stencil file at `path` open, or `None` when it cannot be (the file is gone or changed).
     ///
     /// `scope` is the one the stencil was opened in (`ScopeHandle::run_replay`): a stencil a request opened is read again under that request's roots, one the person opened under none.
-    pub fn open(path: &std::path::Path, scope: &diacraft_engine::file_access::ScopeHandle) -> Option<Scratch> {
+    pub fn open(path: &std::path::Path, scope: &rdrawcraft_engine::file_access::ScopeHandle) -> Option<Scratch> {
         let mut session = Session::new();
         let text = path.to_str()?;
         let answer = scope.clone().run_replay(|| session.execute("stencil.open", &json!({"path": text}))).ok()?;

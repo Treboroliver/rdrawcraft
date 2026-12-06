@@ -6,8 +6,8 @@
 //! * **A frame's kept child says which side of the shown one it stood on** (`Placed::after`), so that a writer gives the images back in the order the file had them.
 //! * **A link that names no entry of the package a flat drawing is written as is written out of it**, and the pictures stay in the order they had.
 
-use diacraft_doc::{Document, RawNode, Shape};
-use diacraft_odg::{Limits, WriteOptions, read, write_with};
+use rdrawcraft_doc::{Document, RawNode, Shape};
+use rdrawcraft_odg::{Limits, WriteOptions, read, write_with};
 
 use crate::drawing::Drawing;
 use crate::flat::{Flat, base64_lines, frame, picture};
@@ -110,14 +110,14 @@ fn a_frames_kept_images_say_which_side_of_the_shown_picture_they_stood_on() {
 
 /// The `content.xml` of a package.
 fn content(bytes: &[u8]) -> String {
-    let package = diacraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
+    let package = rdrawcraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
     String::from_utf8(package.part("content.xml").unwrap().to_vec()).unwrap()
 }
 
 /// The `draw:image` elements of the first frame of a part, each as `(link, holds its picture)`.
 fn images_written(content: &str) -> Vec<(Option<String>, bool)> {
-    let root = diacraft_container::xml::parse(content.as_bytes()).unwrap();
-    fn walk<'a>(el: &'a diacraft_container::xml::El, out: &mut Vec<&'a diacraft_container::xml::El>) {
+    let root = rdrawcraft_container::xml::parse(content.as_bytes()).unwrap();
+    fn walk<'a>(el: &'a rdrawcraft_container::xml::El, out: &mut Vec<&'a rdrawcraft_container::xml::El>) {
         for child in el.elements() {
             out.push(child);
             walk(child, out);
@@ -215,6 +215,6 @@ fn thousands_of_frames_of_two_images_are_each_written_with_both() {
     let text = content(&written.bytes);
     assert_eq!(text.matches(r#"xlink:href="../plan.svg""#).count(), frames, "each link is a link out of the package");
     assert_eq!(text.matches(r#"xlink:href="Pictures/"#).count(), frames, "each frame names the entry of the picture it shows");
-    let package = diacraft_odg::package::Package::read(&written.bytes, &Limits::default()).unwrap();
+    let package = rdrawcraft_odg::package::Package::read(&written.bytes, &Limits::default()).unwrap();
     assert_eq!(package.parts().filter(|name| name.starts_with("Pictures/")).count(), 1, "the same bytes are one entry");
 }

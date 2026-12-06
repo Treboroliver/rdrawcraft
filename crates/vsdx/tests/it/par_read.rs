@@ -1,8 +1,8 @@
 //! **A drawing read on threads is the drawing read on one** (`Limits::threads`, `ahead.rs`): the document, the report and every refusal are the single-threaded read's at 2, 7 and
 //! 31 threads. The pages and masters of these drawings are parts large enough to be parsed ahead of the read's turn for them (16 KiB and over), so the threads do work.
 
-use diacraft_testkit::package::{MasterSpec, PageSpec, Pkg, VsdxBuilder, typical_shape};
-use diacraft_vsdx::{Limits, VsdxError, read_partial};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, Pkg, VsdxBuilder, typical_shape};
+use rdrawcraft_vsdx::{Limits, VsdxError, read_partial};
 
 const THREADS: [usize; 4] = [1, 2, 7, 31];
 
@@ -25,7 +25,7 @@ fn with_threads(limits: &Limits, threads: usize) -> Limits {
 }
 
 /// What a read comes to: the document or the error, and the report either way.
-type Outcome = (Result<diacraft_doc::Document, VsdxError>, diacraft_vsdx::ReadReport);
+type Outcome = (Result<rdrawcraft_doc::Document, VsdxError>, rdrawcraft_vsdx::ReadReport);
 
 fn outcome(bytes: &[u8], limits: &Limits, threads: usize) -> Outcome {
     read_partial(bytes, &with_threads(limits, threads))
@@ -33,9 +33,9 @@ fn outcome(bytes: &[u8], limits: &Limits, threads: usize) -> Outcome {
 
 /// The trees a read took from the threads that parsed them ahead, of the parts of `bytes` (a count of work and not a time: this thread's).
 fn taken_ahead(bytes: &[u8], limits: &Limits, threads: usize) -> u64 {
-    diacraft_vsdx::work::reset();
+    rdrawcraft_vsdx::work::reset();
     let _ = outcome(bytes, limits, threads);
-    diacraft_vsdx::work::trees_taken_ahead()
+    rdrawcraft_vsdx::work::trees_taken_ahead()
 }
 
 /// The reads at every count of threads are the read at one: the document (by value), the report (all of it: the figures of the budgets and the peak included, since what a thread has set aside is
@@ -163,20 +163,20 @@ fn a_thread_that_panics_is_an_error_in_words_and_the_read_goes_on_at_one_thread(
     assert!(fine.is_ok(), "a read of a file that makes no thread panic is not affected");
 }
 
-/// Makes a read on this thread wait for the threads to parse the parts it asked them for while it is held (`diacraft_vsdx::work::wait_for_the_work_ahead`), and stops that when it is dropped,
+/// Makes a read on this thread wait for the threads to parse the parts it asked them for while it is held (`rdrawcraft_vsdx::work::wait_for_the_work_ahead`), and stops that when it is dropped,
 /// so that a test that fails leaves no switch on for the next test on the thread.
 struct WaitForTheWorkAhead;
 
 impl WaitForTheWorkAhead {
     fn on() -> WaitForTheWorkAhead {
-        diacraft_vsdx::work::wait_for_the_work_ahead(true);
+        rdrawcraft_vsdx::work::wait_for_the_work_ahead(true);
         WaitForTheWorkAhead
     }
 }
 
 impl Drop for WaitForTheWorkAhead {
     fn drop(&mut self) {
-        diacraft_vsdx::work::wait_for_the_work_ahead(false);
+        rdrawcraft_vsdx::work::wait_for_the_work_ahead(false);
     }
 }
 
@@ -202,25 +202,25 @@ fn the_memory_the_threads_hold_is_never_more_than_the_budget_set_aside_for_it_wh
     // not dropped) to it: **the budget's bytes left plus the memory of every tree in flight are never more than the budget**, which is to say the bytes of a tree in flight are always set
     // aside. It is counted at every change, over reads that abandon parts (rows the read skips), reads that are refused at each edge of the budget with trees in flight, and reads whose charges
     // end the work early: the budget is walked from half of what the model needs to twice that, so that each of these happens, which the test counts.
-    diacraft_vsdx::work::reset();
-    let before = diacraft_vsdx::work::lookahead_violations();
+    rdrawcraft_vsdx::work::reset();
+    let before = rdrawcraft_vsdx::work::lookahead_violations();
     let (mut refused, mut read, mut taken, mut abandoned, mut ended) = (0u32, 0u32, 0u64, 0u64, 0u64);
     for (what, bytes) in [("abandoned parts", small_pages(40, 24, 3)), ("many pages", small_pages(50, 28, 0))] {
         let (ok, report) = outcome(&bytes, &Limits::default(), 1);
         assert!(ok.is_ok(), "{what}");
         // What the read needs of the budget at the least: the file, the package and the room a growing list takes, beside the model and the tree at their peak.
-        let base = bytes.len() as u64 + report.stats.uncompressed_bytes + diacraft_vsdx::cost::GROWTH_BYTES;
+        let base = bytes.len() as u64 + report.stats.uncompressed_bytes + rdrawcraft_vsdx::cost::GROWTH_BYTES;
         for threads in [2, 31] {
             for step in 0..=30u64 {
                 let max_memory = base + report.stats.memory_peak / 2 + report.stats.memory_peak * 3 / 2 * step / 30;
                 let limits = Limits { max_memory, ..Limits::default() };
                 let (alone, alone_report) = outcome(&bytes, &limits, 1);
-                diacraft_vsdx::work::reset();
+                rdrawcraft_vsdx::work::reset();
                 let (result, report) = outcome(&bytes, &limits, threads);
                 (taken, abandoned, ended) = (
-                    taken + diacraft_vsdx::work::trees_taken_ahead(),
-                    abandoned + diacraft_vsdx::work::trees_abandoned(),
-                    ended + diacraft_vsdx::work::works_ended_for_memory(),
+                    taken + rdrawcraft_vsdx::work::trees_taken_ahead(),
+                    abandoned + rdrawcraft_vsdx::work::trees_abandoned(),
+                    ended + rdrawcraft_vsdx::work::works_ended_for_memory(),
                 );
                 assert_eq!(result, alone, "{what}: {threads} threads, max_memory {max_memory}");
                 assert_eq!(report, alone_report, "{what}: {threads} threads, max_memory {max_memory}");
@@ -232,7 +232,7 @@ fn the_memory_the_threads_hold_is_never_more_than_the_budget_set_aside_for_it_wh
     assert!(taken > 40, "the threads did the work in the reads of the walk: {taken} trees taken");
     assert!(abandoned > 8, "trees were in flight when the read ended the work: {abandoned} abandoned");
     assert!(ended > 3, "charges ended the work for want of memory: {ended}");
-    assert_eq!(diacraft_vsdx::work::lookahead_violations(), before, "a tree was in flight with its bytes not set aside");
+    assert_eq!(rdrawcraft_vsdx::work::lookahead_violations(), before, "a tree was in flight with its bytes not set aside");
 }
 
 const CHILD: &str = "PAR_READ_CHILD";
@@ -267,7 +267,7 @@ fn par_read_child() {
     if memory > 0 {
         limits.max_memory = memory;
     }
-    diacraft_vsdx::work::reset();
+    rdrawcraft_vsdx::work::reset();
     let (result, _) = read_partial(&bytes, &limits);
     let ended = match &result {
         Ok(doc) => format!("read {} shapes", doc.pages.iter().map(|p| p.shapes.len()).sum::<usize>()),
@@ -275,7 +275,7 @@ fn par_read_child() {
     };
     println!(
         "PARREAD threads={threads} build_peak={build_peak} taken={} vm_peak_mib={} ended={ended}",
-        diacraft_vsdx::work::trees_taken_ahead(),
+        rdrawcraft_vsdx::work::trees_taken_ahead(),
         status_kib("VmPeak") >> 10
     );
     println!("par read child: no abort");

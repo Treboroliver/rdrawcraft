@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{CellName, Document, Shape, ShapeList};
-use diacraft_odg::SaveNote;
+use rdrawcraft_doc::{CellName, Document, Shape, ShapeList};
+use rdrawcraft_odg::SaveNote;
 
 use crate::drawing::{Drawing, cm};
 use crate::flat_write::{picture_shape, small_png};

@@ -1,9 +1,9 @@
-//! The `.odg` half of the native format in the engine: a `.diacraft` or new drawing saved as an `.odg` or `.otg` goes through the model writer
-//! (`diacraft_odg::write_with(doc, None, ..)`), the thumbnail and the generator follow the content stamp, an `.otg` is a format to open and save, and a drawing that visits
-//! `.diacraft` comes back as an `.odg` of the same content (the design's 4.1, 4.4 and 7).
+//! The `.odg` half of the native format in the engine: a `.rdrawcraft` or new drawing saved as an `.odg` or `.otg` goes through the model writer
+//! (`rdrawcraft_odg::write_with(doc, None, ..)`), the thumbnail and the generator follow the content stamp, an `.otg` is a format to open and save, and a drawing that visits
+//! `.rdrawcraft` comes back as an `.odg` of the same content (the design's 4.1, 4.4 and 7).
 
-use diacraft_doc::Document;
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value, json};
 
 use crate::edit::drop_shape;
@@ -13,7 +13,7 @@ use crate::run;
 
 /// A PNG that no rendering of ours makes: a thumbnail a file held, so that a save that kept it can be told from one that drew its own.
 fn held_png() -> Vec<u8> {
-    diacraft_render::export::encode_png(3, 2, &[200, 30, 60, 255].repeat(6), None).unwrap()
+    rdrawcraft_render::export::encode_png(3, 2, &[200, 30, 60, 255].repeat(6), None).unwrap()
 }
 
 /// The text of a refusal of `command`.
@@ -39,8 +39,8 @@ fn generator_of(bytes: &[u8]) -> String {
 }
 
 /// What a package says it is.
-fn kind_of(bytes: &[u8]) -> Option<diacraft_odg::Variant> {
-    diacraft_odg::sniff(bytes)
+fn kind_of(bytes: &[u8]) -> Option<rdrawcraft_odg::Variant> {
+    rdrawcraft_odg::sniff(bytes)
 }
 
 /// An `.odg` of one page with a rectangle, holding a thumbnail of its own and the generator of another program.
@@ -55,12 +55,12 @@ fn drop_on_the_odg_page(s: &mut Session) {
 
 /// Every page of `doc` drawn at 40 pixels to the inch on white paper: its size and its pixels.
 fn pictures(doc: &Document) -> Vec<(u32, u32, Vec<u8>)> {
-    let mut renderer = diacraft_render::Renderer::with_shared_fonts(diacraft_engine::measure::renderer_fonts());
-    renderer.set_paper(Some(diacraft_color::Rgba::WHITE));
+    let mut renderer = rdrawcraft_render::Renderer::with_shared_fonts(rdrawcraft_engine::measure::renderer_fonts());
+    renderer.set_paper(Some(rdrawcraft_color::Rgba::WHITE));
     doc.pages
         .iter()
         .map(|page| {
-            let view = diacraft_render::View::fit_page(doc, page.id, 40.0).expect("a page that can be drawn");
+            let view = rdrawcraft_render::View::fit_page(doc, page.id, 40.0).expect("a page that can be drawn");
             let out = renderer.render(doc, page.id, &view);
             (out.width, out.height, out.rgba_premul)
         })
@@ -82,25 +82,25 @@ pub(crate) fn pixels_apart(a: &Document, b: &Document) -> usize {
 /// A shape's text as an editor shows it, for each shape of the first page.
 fn texts_of(doc: &Document) -> Vec<String> {
     doc.pages.iter().next().map_or_else(Vec::new, |page| {
-        page.shapes.iter().map(|shape| diacraft_engine::draw::text_view(doc, page.id, shape.id).map(|v| v.chars).unwrap_or_default()).collect()
+        page.shapes.iter().map(|shape| rdrawcraft_engine::draw::text_view(doc, page.id, shape.id).map(|v| v.chars).unwrap_or_default()).collect()
     })
 }
 
 // ---------------------------------------------------------------------------------------------------------------- the model path
 
-/// The refusal of Call 18 is lifted: a `.diacraft` drawing, the same after a reopen, and a new drawing are saved as an `.odg` by the model writer. It writes a package of its own (a drawing
+/// The refusal of Call 18 is lifted: a `.rdrawcraft` drawing, the same after a reopen, and a new drawing are saved as an `.odg` by the model writer. It writes a package of its own (a drawing
 /// that has no file to splice into), and the file reads as the drawing that was saved, in the same picture; the file becomes the drawing's own, and a save after it is no edit.
 #[test]
-fn save_as_odg_from_diacraft_writes_with_the_model_writer() {
+fn save_as_odg_from_rdrawcraft_writes_with_the_model_writer() {
     let dir = Dir::new();
     let mut working = pinned();
     made(&mut working);
-    run(&mut working, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
-    let mut reopened = opened(&dir.path("a.diacraft"));
+    run(&mut working, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
+    let mut reopened = opened(&dir.path("a.rdrawcraft"));
     let mut brand_new = pinned();
     made(&mut brand_new);
     for (name, what, s) in
-        [("w.odg", "saved as .diacraft", &mut working), ("r.odg", "opened from .diacraft", &mut reopened), ("n.odg", "new", &mut brand_new)]
+        [("w.odg", "saved as .rdrawcraft", &mut working), ("r.odg", "opened from .rdrawcraft", &mut reopened), ("n.odg", "new", &mut brand_new)]
     {
         let saved = run(s, "file.save_as", json!({ "path": dir.path(name) }));
         assert_eq!(
@@ -109,10 +109,10 @@ fn save_as_odg_from_diacraft_writes_with_the_model_writer() {
             "{what}: {saved}"
         );
         let written = dir.read(name);
-        assert_eq!(kind_of(&written), Some(diacraft_odg::Variant::Drawing), "{what}");
+        assert_eq!(kind_of(&written), Some(rdrawcraft_odg::Variant::Drawing), "{what}");
         // The model writer's package: its own `office:version`, the generator and a thumbnail it rendered (no stamp to say the drawing is what a file held).
         assert!(part_of(&written, "content.xml").contains("office:version=\"1.4\""), "{what}");
-        assert!(generator_of(&written).starts_with("DiaCraft"), "{what}: {}", generator_of(&written));
+        assert!(generator_of(&written).starts_with("RDrawCraft"), "{what}: {}", generator_of(&written));
         let png = thumbnail_of(&written).unwrap_or_else(|| panic!("{what}: no thumbnail"));
         assert!(png.starts_with(&[0x89, b'P', b'N', b'G']), "{what}");
         // The file is the drawing's own now, and the drawing reads from it.
@@ -194,8 +194,8 @@ fn a_new_drawing_saved_as_odg_reopens_equal() {
 
 // -------------------------------------------------------------------------------------------------------------- the content stamp
 
-/// **The thumbnail and the generator follow the content stamp, never the dirty flag** (the design's 4.4): an `.odg` that visits `.diacraft` and comes back unedited has the thumbnail and
-/// the generator it was read with; an edit, made before the `.diacraft` save or in the session that opened it, gives the thumbnail of an edited save and DiaCraft's generator; an edit and
+/// **The thumbnail and the generator follow the content stamp, never the dirty flag** (the design's 4.4): an `.odg` that visits `.rdrawcraft` and comes back unedited has the thumbnail and
+/// the generator it was read with; an edit, made before the `.rdrawcraft` save or in the session that opened it, gives the thumbnail of an edited save and RDrawCraft's generator; an edit and
 /// its undo is no edit; a drawing that was never read from a file has no stamp, and a thumbnail is rendered for it. (A hand mutant that takes `!s.is_dirty()` in place of the stamp
 /// comparison, or that renders a thumbnail at every save, must fail this.)
 #[test]
@@ -207,46 +207,46 @@ fn on_the_model_path_the_odg_thumbnail_follows_the_stamp() {
     let mut v = pinned();
     run(&mut v, "file.open", json!({ "path": source }));
     assert!(v.content_stamp_pending(), "an `.odg` read from a file is a foreign file: its stamp is made when it is needed");
-    run(&mut v, "file.save_as", json!({ "path": dir.path("x.diacraft") }));
+    run(&mut v, "file.save_as", json!({ "path": dir.path("x.rdrawcraft") }));
     // Unedited: the file's own bookkeeping, in any number of sessions.
-    let mut t = opened(&dir.path("x.diacraft"));
+    let mut t = opened(&dir.path("x.rdrawcraft"));
     assert_eq!(t.content_unchanged(), Some(true));
     run(&mut t, "file.save_as", json!({ "path": dir.path("b.odg") }));
     assert_eq!(thumbnail_of(&dir.read("b.odg")), Some(held.clone()), "the thumbnail is the one the file held");
     assert_eq!(generator_of(&dir.read("b.odg")), "TestWriter/1", "and the generator");
     // An edit and its undo is no edit.
-    let mut u = opened(&dir.path("x.diacraft"));
+    let mut u = opened(&dir.path("x.rdrawcraft"));
     drop_on_the_odg_page(&mut u);
     assert_eq!(u.content_unchanged(), Some(false));
     run(&mut u, "edit.undo", json!({}));
     assert_eq!(u.content_unchanged(), Some(true));
     run(&mut u, "file.save_as", json!({ "path": dir.path("c.odg") }));
     assert_eq!(thumbnail_of(&dir.read("c.odg")), Some(held.clone()), "an edit and its undo are no edit");
-    // An edit is an edited save: a thumbnail of the page as it is, and DiaCraft's generator.
-    let mut w = opened(&dir.path("x.diacraft"));
+    // An edit is an edited save: a thumbnail of the page as it is, and RDrawCraft's generator.
+    let mut w = opened(&dir.path("x.rdrawcraft"));
     drop_on_the_odg_page(&mut w);
     run(&mut w, "file.save_as", json!({ "path": dir.path("d.odg") }));
     let edited = dir.read("d.odg");
     let png = thumbnail_of(&edited).expect("a thumbnail");
     assert!(png.starts_with(&[0x89, b'P', b'N', b'G']) && png != held, "the picture of the edited drawing, not the one the file held");
-    assert!(generator_of(&edited).starts_with("DiaCraft"), "{}", generator_of(&edited));
-    // The drawing edited before its `.diacraft` save is edited in the session that reads it, clean as that session is: the dirty flag does not survive a reopen, the stamp does.
+    assert!(generator_of(&edited).starts_with("RDrawCraft"), "{}", generator_of(&edited));
+    // The drawing edited before its `.rdrawcraft` save is edited in the session that reads it, clean as that session is: the dirty flag does not survive a reopen, the stamp does.
     let mut e = pinned();
     run(&mut e, "file.open", json!({ "path": dir.path("a.odg") }));
     drop_on_the_odg_page(&mut e);
-    run(&mut e, "file.save_as", json!({ "path": dir.path("y.diacraft") }));
-    let mut f = opened(&dir.path("y.diacraft"));
+    run(&mut e, "file.save_as", json!({ "path": dir.path("y.rdrawcraft") }));
+    let mut f = opened(&dir.path("y.rdrawcraft"));
     assert!(!f.is_dirty());
     run(&mut f, "file.save_as", json!({ "path": dir.path("e.odg") }));
     assert!(thumbnail_of(&dir.read("e.odg")).is_some_and(|png| png != held), "clean in the session, and not what the file held");
-    assert!(generator_of(&dir.read("e.odg")).starts_with("DiaCraft"));
+    assert!(generator_of(&dir.read("e.odg")).starts_with("RDrawCraft"));
     // A drawing made new has no stamp: its first foreign save renders a thumbnail and writes the bookkeeping of a new file.
     let mut n = pinned();
     made(&mut n);
     assert_eq!(n.content_unchanged(), None);
     run(&mut n, "file.save_as", json!({ "path": dir.path("n.odg") }));
     assert!(thumbnail_of(&dir.read("n.odg")).is_some_and(|png| png.starts_with(&[0x89, b'P', b'N', b'G']) && png != held));
-    assert!(generator_of(&dir.read("n.odg")).starts_with("DiaCraft"));
+    assert!(generator_of(&dir.read("n.odg")).starts_with("RDrawCraft"));
     // Rendered once and not again: the same drawing written after a reopen is the same file.
     let mut n2 = pinned();
     made(&mut n2);
@@ -257,18 +257,18 @@ fn on_the_model_path_the_odg_thumbnail_follows_the_stamp() {
 // ------------------------------------------------------------------------------------------------------------------------ `.fodg`
 
 /// A flat drawing is not a Save As target: the words say so, and point to the `.odg` package, which is what a drawing is saved as. Nothing is written and the drawing is as it was, whatever
-/// the drawing is (a `.diacraft` drawing, a new one, an `.odg`).
+/// the drawing is (a `.rdrawcraft` drawing, a new one, an `.odg`).
 #[test]
 fn save_as_fodg_is_refused_in_words_pointing_to_odg() {
     let dir = Dir::new();
     let mut native = pinned();
     made(&mut native);
-    run(&mut native, "file.save_as", json!({ "path": dir.path("n.diacraft") }));
+    run(&mut native, "file.save_as", json!({ "path": dir.path("n.rdrawcraft") }));
     let mut new = pinned();
     made(&mut new);
     let mut odg = Session::new();
     run(&mut odg, "file.open", json!({ "path": dir.write("o.odg", &source_with_thumbnail()) }));
-    for (what, s) in [("a .diacraft drawing", &mut native), ("a new drawing", &mut new), ("an .odg", &mut odg)] {
+    for (what, s) in [("a .rdrawcraft drawing", &mut native), ("a new drawing", &mut new), ("an .odg", &mut odg)] {
         let before = (s.is_dirty(), s.path().map(std::path::Path::to_path_buf), status(s));
         let words = refusal(s, "file.save_as", json!({ "path": dir.path("out.fodg") }));
         assert!(words.contains(".fodg") && words.contains("flat"), "{what}: {words}");
@@ -278,7 +278,7 @@ fn save_as_fodg_is_refused_in_words_pointing_to_odg() {
     }
 }
 
-/// A drawing opened from a flat file is saved by Save, as the flat file it is, and reads again as the drawing it was; Save As writes it as a `.diacraft` file and as an `.odg` package
+/// A drawing opened from a flat file is saved by Save, as the flat file it is, and reads again as the drawing it was; Save As writes it as a `.rdrawcraft` file and as an `.odg` package
 /// (`odg_flat_saveas.rs` holds them), and still refuses a `.fodg`, in words that point to the `.odg`.
 #[test]
 fn a_flat_drawing_saves_flat_and_reopens_equal_and_save_as_writes_it_by_the_name() {
@@ -294,7 +294,7 @@ fn a_flat_drawing_saves_flat_and_reopens_equal_and_save_as_writes_it_by_the_name
     assert!(s.document() == t.document(), "the model read back is the model of the flat drawing");
     let words = refusal(&mut s, "file.save_as", json!({ "path": dir.path("x.fodg") }));
     assert!(words.contains("flat") && words.contains(".odg"), "{words}");
-    for (name, variant) in [("x.odg", "odg"), ("x.diacraft", "diacraft")] {
+    for (name, variant) in [("x.odg", "odg"), ("x.rdrawcraft", "rdrawcraft")] {
         let saved = run(&mut s, "file.save_as", json!({ "path": dir.path(name) }));
         assert_eq!(saved["variant"], variant, "{name}: {saved}");
         assert!(dir.files().contains(&name.to_owned()), "{name}");
@@ -311,7 +311,7 @@ fn an_otg_opens_as_a_new_drawing_and_saves_as_otg_when_asked() {
     let dir = Dir::new();
     let template = Drawing::new().page(&rect("A", (2.0, 3.0, 4.0, 2.0), "hello")).bytes_of_type(TEMPLATE);
     let path = dir.write("t.otg", &template);
-    assert_eq!(kind_of(&template), Some(diacraft_odg::Variant::Template));
+    assert_eq!(kind_of(&template), Some(rdrawcraft_odg::Variant::Template));
     // `file.open` of an `.otg` is a new drawing made from it: no file, no path, and nothing of the template's bytes is kept (NP10).
     let mut s = pinned();
     let opened = run(&mut s, "file.open", json!({ "path": path }));
@@ -323,17 +323,17 @@ fn an_otg_opens_as_a_new_drawing_and_saves_as_otg_when_asked() {
     assert!(refusal(&mut s, "file.save", json!({})).contains("file.save_as"), "no file to save to yet");
     // It is saved as a drawing by the name `.odg` says, with the model writer, and as a template when `.otg` is asked for.
     run(&mut s, "file.save_as", json!({ "path": dir.path("d.odg") }));
-    assert_eq!(kind_of(&dir.read("d.odg")), Some(diacraft_odg::Variant::Drawing), "a drawing made from a template is a drawing");
+    assert_eq!(kind_of(&dir.read("d.odg")), Some(rdrawcraft_odg::Variant::Drawing), "a drawing made from a template is a drawing");
     assert_eq!(status(&mut s), json!({ "dirty": false, "has_file": true, "format": "odg", "variant": "odg", "kind": "drawing" }));
     let saved = run(&mut s, "file.save_as", json!({ "path": dir.path("o.otg") }));
     assert_eq!((saved["variant"].as_str(), saved["kind"].as_str()), (Some("otg"), Some("template")), "{saved}");
-    assert_eq!(kind_of(&dir.read("o.otg")), Some(diacraft_odg::Variant::Template));
+    assert_eq!(kind_of(&dir.read("o.otg")), Some(rdrawcraft_odg::Variant::Template));
     assert_eq!(status(&mut s), json!({ "dirty": false, "has_file": true, "format": "odg", "variant": "otg", "kind": "template" }));
     // A new drawing too: `.otg` is what it is saved as when asked, and it opens again as a new drawing made from it.
     let mut n = pinned();
     made(&mut n);
     run(&mut n, "file.save_as", json!({ "path": dir.path("m.otg") }));
-    assert_eq!(kind_of(&dir.read("m.otg")), Some(diacraft_odg::Variant::Template));
+    assert_eq!(kind_of(&dir.read("m.otg")), Some(rdrawcraft_odg::Variant::Template));
     let mut again = pinned();
     let reopened = run(&mut again, "file.open", json!({ "path": dir.path("m.otg") }));
     assert_eq!(reopened["file"]["new_from_template"], true);
@@ -346,10 +346,10 @@ fn an_otg_opens_as_a_new_drawing_and_saves_as_otg_when_asked() {
     run(&mut e, "page.add", json!({ "name": "Second" }));
     let saved = run(&mut e, "file.save", json!({}));
     assert_eq!((saved["variant"].as_str(), saved["kind"].as_str()), (Some("otg"), Some("template")), "{saved}");
-    assert_eq!(kind_of(&dir.read("t.otg")), Some(diacraft_odg::Variant::Template));
-    assert_eq!(diacraft_odg::read(&dir.read("t.otg"), &diacraft_odg::Limits::default()).unwrap().0.pages.len(), 2);
+    assert_eq!(kind_of(&dir.read("t.otg")), Some(rdrawcraft_odg::Variant::Template));
+    assert_eq!(rdrawcraft_odg::read(&dir.read("t.otg"), &rdrawcraft_odg::Limits::default()).unwrap().0.pages.len(), 2);
     run(&mut e, "file.save_as", json!({ "path": dir.path("from_template.odg") }));
-    assert_eq!(kind_of(&dir.read("from_template.odg")), Some(diacraft_odg::Variant::Drawing));
+    assert_eq!(kind_of(&dir.read("from_template.odg")), Some(rdrawcraft_odg::Variant::Drawing));
     // `file.new` starts a drawing from the file as well, and a drawing is no template to start from.
     let mut f = pinned();
     let started = run(&mut f, "file.new", json!({ "template": dir.path("o.otg") }));
@@ -359,18 +359,18 @@ fn an_otg_opens_as_a_new_drawing_and_saves_as_otg_when_asked() {
     assert!(words.contains("not a template"), "{words}");
 }
 
-/// A `.diacraft` drawing is saved as a template, and a stencil is saved as neither an `.odg` nor an `.otg`: OpenDocument has no stencil format.
+/// A `.rdrawcraft` drawing is saved as a template, and a stencil is saved as neither an `.odg` nor an `.otg`: OpenDocument has no stencil format.
 #[test]
-fn a_diacraft_drawing_saves_as_otg_and_a_stencil_does_not_save_as_odg_or_otg() {
+fn a_rdrawcraft_drawing_saves_as_otg_and_a_stencil_does_not_save_as_odg_or_otg() {
     let dir = Dir::new();
     let mut s = pinned();
     made(&mut s);
-    run(&mut s, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
     run(&mut s, "file.save_as", json!({ "path": dir.path("a.otg") }));
-    assert_eq!(kind_of(&dir.read("a.otg")), Some(diacraft_odg::Variant::Template));
+    assert_eq!(kind_of(&dir.read("a.otg")), Some(rdrawcraft_odg::Variant::Template));
     let mut st = pinned();
     drop_shape(&mut st, "rectangle", 2.0, 2.0);
-    run(&mut st, "file.save_as", json!({ "path": dir.path("s.diacraft-stencil") }));
+    run(&mut st, "file.save_as", json!({ "path": dir.path("s.rdrawcraft-stencil") }));
     for name in ["s.odg", "s.otg"] {
         let words = refusal(&mut st, "file.save_as", json!({ "path": dir.path(name) }));
         assert!(words.contains("stencil"), "{name}: {words}");
@@ -380,18 +380,18 @@ fn a_diacraft_drawing_saves_as_otg_and_a_stencil_does_not_save_as_odg_or_otg() {
 
 // ------------------------------------------------------------------------------------------------------------------------ visits
 
-/// Writes the files the black-box check of another program's reader opens into the folder `DIACRAFT_LO_DIR` names: an `#[ignore]`d helper of the report's LibreOffice run, and no test.
+/// Writes the files the black-box check of another program's reader opens into the folder `RDRAWCRAFT_LO_DIR` names: an `#[ignore]`d helper of the report's LibreOffice run, and no test.
 #[test]
-#[ignore = "writes files for a black-box check by hand: DIACRAFT_LO_DIR names the folder"]
+#[ignore = "writes files for a black-box check by hand: RDRAWCRAFT_LO_DIR names the folder"]
 fn write_the_files_for_the_black_box_check() {
-    let Ok(folder) = std::env::var("DIACRAFT_LO_DIR") else { return };
+    let Ok(folder) = std::env::var("RDRAWCRAFT_LO_DIR") else { return };
     let at = |name: &str| format!("{folder}/{name}");
-    // A drawing a person made, as an `.odg` and as an `.otg`, from the `.diacraft` file and from the session.
+    // A drawing a person made, as an `.odg` and as an `.otg`, from the `.rdrawcraft` file and from the session.
     let mut made_one = pinned();
     made(&mut made_one);
-    run(&mut made_one, "file.save_as", json!({ "path": at("a_made.diacraft") }));
+    run(&mut made_one, "file.save_as", json!({ "path": at("a_made.rdrawcraft") }));
     run(&mut made_one, "file.save_as", json!({ "path": at("a_made.odg") }));
-    let mut again = opened(&at("a_made.diacraft"));
+    let mut again = opened(&at("a_made.rdrawcraft"));
     run(&mut again, "file.save_as", json!({ "path": at("a_made.otg") }));
     run(&mut pinned(), "file.save_as", json!({ "path": at("b_blank.odg") }));
     // A drawing started from each built-in template, with a rectangle that holds a text.
@@ -404,7 +404,7 @@ fn write_the_files_for_the_black_box_check() {
         run(&mut s, "shape.set_text", json!({ "id": a["id"], "text": "Hello" }));
         run(&mut s, "file.save_as", json!({ "path": at(&format!("{name}.odg")) }));
     }
-    // The visit of the first drawing through `.diacraft`, and a splice into the file the model writer made, and an `.otg` opened as a new drawing and saved as a drawing.
+    // The visit of the first drawing through `.rdrawcraft`, and a splice into the file the model writer made, and an `.otg` opened as a new drawing and saved as a drawing.
     let (visited, _) = visit(&Dir::new(), &std::fs::read(at("a_made.odg")).unwrap(), false);
     std::fs::write(at("f_visit.odg"), visited).unwrap();
     let mut spliced = pinned();
@@ -417,22 +417,22 @@ fn write_the_files_for_the_black_box_check() {
     run(&mut from_template, "file.save_as", json!({ "path": at("h_from_otg.odg") }));
 }
 
-/// What the content check says of an `.odg` that went through `.diacraft` and came back, and the file that came back.
-fn visit(dir: &Dir, source: &[u8], edit: bool) -> (Vec<u8>, diacraft_container::canon::ContentDiff) {
+/// What the content check says of an `.odg` that went through `.rdrawcraft` and came back, and the file that came back.
+fn visit(dir: &Dir, source: &[u8], edit: bool) -> (Vec<u8>, rdrawcraft_container::canon::ContentDiff) {
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.write("v.odg", source) }));
     if edit {
         drop_on_the_odg_page(&mut s);
     }
-    run(&mut s, "file.save_as", json!({ "path": dir.path("v.diacraft") }));
-    let mut t = opened(&dir.path("v.diacraft"));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("v.rdrawcraft") }));
+    let mut t = opened(&dir.path("v.rdrawcraft"));
     run(&mut t, "file.save_as", json!({ "path": dir.path("w.odg") }));
     let written = dir.read("w.odg");
-    let diff = diacraft_odg::compare_content(source, &written, &diacraft_odg::Limits::default()).unwrap();
+    let diff = rdrawcraft_odg::compare_content(source, &written, &rdrawcraft_odg::Limits::default()).unwrap();
     (written, diff)
 }
 
-/// A drawing a person made in DiaCraft and saved as an `.odg` by the model writer: the vectors a visit is made of (the writer's own output is the one that says `office:version` 1.4, has a
+/// A drawing a person made in RDrawCraft and saved as an `.odg` by the model writer: the vectors a visit is made of (the writer's own output is the one that says `office:version` 1.4, has a
 /// `settings.xml` and keeps no unused style, which a visit of any `.odg` gives back).
 fn made_odg_vectors() -> Vec<(&'static str, bool, Vec<u8>)> {
     let page_of = |s: &Session| s.document().unwrap().pages.iter().next().unwrap().id;
@@ -465,16 +465,16 @@ fn made_odg_vectors() -> Vec<(&'static str, bool, Vec<u8>)> {
     vectors
 }
 
-/// An `.odg` that visits `.diacraft` and comes back is the same content: the package, the document level rows, the meta and the settings, the thumbnail and the generator (the content check,
-/// the lists: `compare --content`). The drawings are ones DiaCraft's model writer made, and the visit goes through a `.diacraft` file and a new session, as `roundtrip --via diacraft`
+/// An `.odg` that visits `.rdrawcraft` and comes back is the same content: the package, the document level rows, the meta and the settings, the thumbnail and the generator (the content check,
+/// the lists: `compare --content`). The drawings are ones RDrawCraft's model writer made, and the visit goes through a `.rdrawcraft` file and a new session, as `roundtrip --via rdrawcraft`
 /// does. (A hand-built `.odg` of another program differs where the writer's own rules say it does, `office:version` 1.4 on every part among them: `measure_the_visits_of_hand_built_odgs`.)
 ///
 /// **A drawing with shapes is the same content in all but the shapes' own markup until a later change**: the writer does not write a shape back as it was read yet, so the first save of
-/// an engine-made shape carries its cells in DiaCraft's data and the save of the model read from it does not (a second model save is not byte-stable for them).
+/// an engine-made shape carries its cells in RDrawCraft's data and the save of the model read from it does not (a second model save is not byte-stable for them).
 /// The package, the document level rows, `meta.xml`, `settings.xml`, the manifest, the thumbnail and the generator are the same for them already, and the shapes' elements are the only
 /// difference: this holds a visit of such a drawing to that, and holds it to the whole content when the shapes are written back as read.
 #[test]
-fn an_odg_visit_through_diacraft_has_the_same_content() {
+fn an_odg_visit_through_rdrawcraft_has_the_same_content() {
     for (what, shapes, source) in made_odg_vectors() {
         let dir = Dir::new();
         let (written, diff) = visit(&dir, &source, false);
@@ -483,7 +483,7 @@ fn an_odg_visit_through_diacraft_has_the_same_content() {
         } else {
             assert!(diff.same(), "{what}: the visit changed the content: {:?}", diff.shown);
         }
-        assert_eq!(kind_of(&written), Some(diacraft_odg::Variant::Drawing), "{what}");
+        assert_eq!(kind_of(&written), Some(rdrawcraft_odg::Variant::Drawing), "{what}");
         // The thumbnail and the generator are the file's own.
         assert_eq!(thumbnail_of(&written), thumbnail_of(&source), "{what}: the thumbnail");
         assert_eq!(generator_of(&written), generator_of(&source), "{what}: the generator");
@@ -496,7 +496,7 @@ fn an_odg_visit_through_diacraft_has_the_same_content() {
     }
 }
 
-/// What a visit of hand-built `.odg` files changes, by what the content check says (an `#[ignore]` measure: `cargo test -p diacraft-engine --test it -- --ignored --nocapture
+/// What a visit of hand-built `.odg` files changes, by what the content check says (an `#[ignore]` measure: `cargo test -p rdrawcraft-engine --test it -- --ignored --nocapture
 /// measure_the_visits_of_hand_built_odgs`). They are written like another program writes one, and the model writer says what it always says (ODF 1.4 on every part and
 /// row, `settings.xml`, no unused automatic style), so no vector of them is the same content yet.
 #[test]
@@ -527,7 +527,7 @@ fn a_salted_edit_is_a_difference_of_the_content_check() {
     let (written, diff) = visit(&dir, &Drawing::new().page("").bytes(), true);
     assert!(!diff.same(), "an edit is a difference");
     assert!(diff.shown.iter().any(|d| d.part == "content.xml"), "{:?}", diff.shown);
-    assert!(generator_of(&written).starts_with("DiaCraft"));
+    assert!(generator_of(&written).starts_with("RDrawCraft"));
 }
 
 /// A model with window settings: it holds a `windows` part, which the model writer does not write yet, so the save is refused in words, with the way out, and nothing is
@@ -538,7 +538,7 @@ fn a_drawing_with_window_settings_is_saved_as_an_odg_or_refused_in_words() {
     let mut s = pinned();
     made(&mut s);
     run(&mut s, "window.settings.set", json!({ "grid": false }));
-    run(&mut s, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
     match s.execute("file.save_as", &json!({ "path": dir.path("w.odg") })) {
         Ok(_) => {
             // Written: the file holds the settings, read back as they were.
@@ -547,7 +547,7 @@ fn a_drawing_with_window_settings_is_saved_as_an_odg_or_refused_in_words() {
             assert!(t.document().unwrap().window_flags().is_some(), "the window's settings are in the file");
         }
         Err(EngineError::Failed { msg, .. } | EngineError::BadParams { msg, .. }) => {
-            assert!(msg.contains("not written yet") && msg.contains(".diacraft"), "the refusal says what is missing and the way out: {msg}");
+            assert!(msg.contains("not written yet") && msg.contains(".rdrawcraft"), "the refusal says what is missing and the way out: {msg}");
             assert!(msg.contains("Nothing was written"), "{msg}");
             assert!(!dir.files().contains(&"w.odg".to_owned()));
         }
@@ -555,7 +555,7 @@ fn a_drawing_with_window_settings_is_saved_as_an_odg_or_refused_in_words() {
     }
 }
 
-/// What a person's VSDX file gave a drawing is not DiaCraft's own skeleton, and is not left out: a `.diacraft` drawing that came from a VSDX file (its package data held, with a part no
+/// What a person's VSDX file gave a drawing is not RDrawCraft's own skeleton, and is not left out: a `.rdrawcraft` drawing that came from a VSDX file (its package data held, with a part no
 /// field reads) is refused as an `.odg` in words, with the ways out, and nothing is written; a drawing started from a built-in template, whose VSDX data is exactly the skeleton's, is
 /// written, and so is one whose window settings were turned, or refused in words until a later change writes them (never in a way that drops them).
 #[test]
@@ -563,9 +563,9 @@ fn only_the_skeletons_own_vsdx_data_is_left_out_and_a_persons_is_refused_in_word
     let dir = Dir::new();
     let mut from_vsdx = pinned();
     run(&mut from_vsdx, "file.open", json!({ "path": dir.write("v.vsdx", &crate::native_common::vsdx_drawing()) }));
-    run(&mut from_vsdx, "file.save_as", json!({ "path": dir.path("v.diacraft") }));
+    run(&mut from_vsdx, "file.save_as", json!({ "path": dir.path("v.rdrawcraft") }));
     let words = refusal(&mut from_vsdx, "file.save_as", json!({ "path": dir.path("v.odg") }));
-    assert!(words.contains("Nothing was written") && words.contains(".diacraft") && words.contains(".vsdx"), "{words}");
+    assert!(words.contains("Nothing was written") && words.contains(".rdrawcraft") && words.contains(".vsdx"), "{words}");
     assert!(!dir.files().contains(&"v.odg".to_owned()));
     // A built-in template's drawing: the skeleton data goes, the Snap & Glue words stay, and the file reads back as the same picture.
     for id in ["basic_diagram", "basic_flowchart"] {

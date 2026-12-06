@@ -1,6 +1,6 @@
 //! **A package read on threads is the package read on one** (`Package::read_threads`): the same parts and warnings, and for a file with a fault the same error, at any number of threads.
 
-use diacraft_opc::{Limits, Package};
+use rdrawcraft_opc::{Limits, Package};
 
 use crate::content_types_xml;
 use crate::zipbuild::{Item, build};

@@ -4,10 +4,10 @@
 //!
 //! The masters are the built-in stencils' and masters built in code from the specifications' XML; no file from another application is used.
 
-use diacraft_calc::{Budget, Changes, EvalOptions, commit_changed};
-use diacraft_doc::{Cell, CellAddr, CellEdit, CellName, Document, Owner, SheetRef, Value, WriteOrigin};
-use diacraft_engine::{EngineError, Session};
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
+use rdrawcraft_calc::{Budget, Changes, EvalOptions, commit_changed};
+use rdrawcraft_doc::{Cell, CellAddr, CellEdit, CellName, Document, Owner, SheetRef, Value, WriteOrigin};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
 use serde_json::json;
 
 use crate::edit::{doc, drop_shape};
@@ -447,12 +447,12 @@ fn steps_of_grouping(n: u32) -> (u64, u64, u64) {
     let dir = Dir::new();
     let mut s = open_bytes(&dir, &many_instances(n));
     let ids: Vec<u32> = (11..11 + n).collect();
-    diacraft_calc::work::reset();
-    diacraft_doc::work::reset();
+    rdrawcraft_calc::work::reset();
+    rdrawcraft_doc::work::reset();
     run(&mut s, "shape.group", json!({"ids": ids}));
     let d = doc(&s);
     assert!(tied(d, 11, "PinX", 11 + n) && tied(d, 10 + n, "Height", 11 + n), "every member is tied");
-    (diacraft_calc::work::commits(), diacraft_calc::work::steps(), diacraft_doc::work::rows_merged())
+    (rdrawcraft_calc::work::commits(), rdrawcraft_calc::work::steps(), rdrawcraft_doc::work::rows_merged())
 }
 
 #[test]

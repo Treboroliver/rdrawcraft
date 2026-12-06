@@ -1,4 +1,4 @@
-//! The text of an `.odg` comes back as it was from a visit through `.diacraft`.
+//! The text of an `.odg` comes back as it was from a visit through `.rdrawcraft`.
 //!
 //! A visit is the crate-level one of PL5, as `visit_styles.rs` makes it: the drawing is read, the model goes through the whole-model codec, the model is written from the model alone with the content
 //! stamp, and `compare_content` judges the file written against the file read, in `content.xml` and `styles.xml`. A second visit of what came back is the same bytes. Every read-back goes through
@@ -6,8 +6,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, Document, RowKey, Value};
-use diacraft_odg::{Limits, WriteOptions, read, write_with};
+use rdrawcraft_doc::{Cell, CellAddr, Document, RowKey, Value};
+use rdrawcraft_odg::{Limits, WriteOptions, read, write_with};
 
 use crate::drawing::Drawing;
 use crate::visit_styles::{assert_same, part, source_of, through_codec, visit};
@@ -45,10 +45,10 @@ fn style_of(content: &str, name: &str) -> String {
     content[from..end].to_owned()
 }
 
-/// A visit that came back with no DiaCraft data for the text: the file says all of it.
+/// A visit that came back with no RDrawCraft data for the text: the file says all of it.
 fn assert_native(written: &[u8]) {
     let content = part(written, "content.xml");
-    assert!(!content.contains("diacraft:text"), "the text rides in DiaCraft's data: {content}");
+    assert!(!content.contains("diacraft:text"), "the text rides in RDrawCraft's data: {content}");
 }
 
 fn unedited() -> WriteOptions {
@@ -153,7 +153,7 @@ fn a_span_of_unread_attributes_whose_row_was_edited_is_written_from_its_cells() 
     // The bold run's size is edited (its row is the one with a `Style` cell).
     let ix = {
         let sheet = &doc.pages.get(0).unwrap().shapes.get(0).unwrap().sheet;
-        let section = sheet.section(&diacraft_doc::SectionKey::new("Character", None)).unwrap();
+        let section = sheet.section(&rdrawcraft_doc::SectionKey::new("Character", None)).unwrap();
         section.rows.iter().find(|r| r.cells.contains_key("Style")).and_then(|r| r.ix).unwrap()
     };
     edit_run_cell(&mut doc, ix, "Size", 0.5);
@@ -227,7 +227,7 @@ fn a_run_an_edit_changed_is_written_from_its_cells_and_the_run_beside_it_is_as_i
     let mut doc = through_codec(&doc);
     let bold = {
         let sheet = &doc.pages.get(0).unwrap().shapes.get(0).unwrap().sheet;
-        let section = sheet.section(&diacraft_doc::SectionKey::new("Character", None)).unwrap();
+        let section = sheet.section(&rdrawcraft_doc::SectionKey::new("Character", None)).unwrap();
         section
             .rows
             .iter()
@@ -287,7 +287,7 @@ fn a_colour_and_a_scale_come_back_as_the_file_spelled_them() {
 
 // ------------------------------------------------------------------------------------------------------------------------------------------------ class 2: a paragraph style that holds text properties
 
-/// The class "written differently": a paragraph whose automatic style holds text properties came back as a text carried in DiaCraft's data and a span of a new style round it. Now the paragraph
+/// The class "written differently": a paragraph whose automatic style holds text properties came back as a text carried in RDrawCraft's data and a span of a new style round it. Now the paragraph
 /// names its style, which holds the properties as the file had them.
 #[test]
 fn a_paragraph_style_that_holds_text_properties_comes_back_as_the_paragraph_style() {
@@ -358,7 +358,7 @@ fn a_paragraph_style_that_names_a_declared_face_comes_back() {
     assert!(!part(&written, "content.xml").contains("<text:span"));
 }
 
-/// A weight ODF 1.4 lists no value for (an earlier version took any text) is written as the value it lists nearest, and the text the file had rides in DiaCraft's own attribute beside it, as the
+/// A weight ODF 1.4 lists no value for (an earlier version took any text) is written as the value it lists nearest, and the text the file had rides in RDrawCraft's own attribute beside it, as the
 /// held values of do: in a span's style that states it, and in the text properties of a paragraph style. A second visit gives the same bytes.
 #[test]
 fn a_weight_odf_1_4_lists_no_value_for_is_written_as_one_it_lists_and_comes_back() {
@@ -414,7 +414,7 @@ fn text_an_edit_formatted_in_a_paragraph_with_text_properties_is_written_from_it
     let mut doc = through_codec(&doc);
     let ix = {
         let sheet = &doc.pages.get(0).unwrap().shapes.get(0).unwrap().sheet;
-        let section = sheet.section(&diacraft_doc::SectionKey::new("Character", None)).unwrap();
+        let section = sheet.section(&rdrawcraft_doc::SectionKey::new("Character", None)).unwrap();
         section.rows.iter().find(|r| r.cells.contains_key("Size")).and_then(|r| r.ix).unwrap()
     };
     edit_run_cell(&mut doc, ix, "Size", 0.5);

@@ -7,8 +7,8 @@
 //! 4. An `.odg` saved in place writes a file layer's new `draw:display` and `draw:protected`.
 //! 5. A shape of the file put on a layer the save declares gets its `draw:layer` written.
 
-use diacraft_doc::{Owner, SectionKey, TextPart};
-use diacraft_engine::{EngineError, Session, command_specs, param_keys};
+use rdrawcraft_doc::{Owner, SectionKey, TextPart};
+use rdrawcraft_engine::{EngineError, Session, command_specs, param_keys};
 use serde_json::{Value as Json, json};
 
 use crate::edit::drop_shape;
@@ -29,7 +29,7 @@ fn text_of(s: &Session, page: u32, id: u32) -> String {
 }
 
 /// The shape `id` of page `page` as it is (a copy), or `None` when the page holds none.
-fn shape_on(s: &Session, page: u32, id: u32) -> Option<diacraft_doc::Shape> {
+fn shape_on(s: &Session, page: u32, id: u32) -> Option<rdrawcraft_doc::Shape> {
     let doc = s.document()?;
     let at = doc.find_shape(Owner::Page(page), id)?;
     doc.shape(&at).map(|v| (**v).clone())
@@ -142,7 +142,7 @@ fn a_replace_in_a_selected_group_passes_over_its_member_on_a_locked_layer() {
 // ---------- 2. A connector on a locked layer keeps its route ----------
 
 /// The rows of the route of connector `id` of page 1: its `Geometry` section 0.
-fn route_of(s: &Session, id: u32) -> Option<std::sync::Arc<diacraft_doc::Section>> {
+fn route_of(s: &Session, id: u32) -> Option<std::sync::Arc<rdrawcraft_doc::Section>> {
     shape_on(s, 1, id)?.sheet.section(&SectionKey::new("Geometry", Some(0))).cloned()
 }
 
@@ -150,7 +150,7 @@ fn number_of(s: &Session, id: u32, cell: &str) -> f64 {
     shape_on(s, 1, id).unwrap().sheet.cell(cell).and_then(|c| c.value.as_ref()).and_then(|v| v.number()).unwrap()
 }
 
-/// Two rectangles and a connector DiaCraft routed between them, put on the layer `Frozen`, locked when `lock`. → the session, the two rectangles and the connector.
+/// Two rectangles and a connector RDrawCraft routed between them, put on the layer `Frozen`, locked when `lock`. → the session, the two rectangles and the connector.
 fn wired(lock: bool) -> (Session, [u32; 3]) {
     let mut s = blank_session();
     let a = drop_shape(&mut s, "rectangle", 2.0, 4.0);
@@ -382,19 +382,19 @@ fn shape_tag(bytes: &[u8], name: &str) -> String {
     content[start..end].to_owned()
 }
 
-/// The package without DiaCraft's document file and its folder: what a program that drops DiaCraft's data reads.
-fn without_diacraft(bytes: &[u8]) -> Vec<u8> {
+/// The package without RDrawCraft's document file and its folder: what a program that drops RDrawCraft's data reads.
+fn without_rdrawcraft(bytes: &[u8]) -> Vec<u8> {
     let parts = ["content.xml", "styles.xml", "meta.xml"].map(|name| (name.to_owned(), crate::odg_build::part_of(bytes, name).into_bytes()));
     crate::odg_build::package(crate::odg_build::DRAWING, parts.to_vec())
 }
 
 /// The `Name`, `Visible`, `Print` and `Lock` of each `Layer` row of the page at `page` of `doc`, the flags as numbers.
-fn rows_of(doc: &diacraft_doc::Document, page: usize) -> Vec<(String, f64, f64, f64)> {
+fn rows_of(doc: &rdrawcraft_doc::Document, page: usize) -> Vec<(String, f64, f64, f64)> {
     let page = doc.pages.get(page).unwrap();
     let Some(section) = page.sheet.section(&SectionKey::new("Layer", None)) else { return Vec::new() };
     let number =
-        |row: &diacraft_doc::Row, cell: &str| row.cells.get(cell).and_then(|c| c.value.as_ref()).and_then(|v| v.number()).unwrap_or(f64::NAN);
-    let name = |row: &diacraft_doc::Row| row.cells.get("Name").and_then(|c| c.value.as_ref()).map(|v| v.text().to_owned()).unwrap_or_default();
+        |row: &rdrawcraft_doc::Row, cell: &str| row.cells.get(cell).and_then(|c| c.value.as_ref()).and_then(|v| v.number()).unwrap_or(f64::NAN);
+    let name = |row: &rdrawcraft_doc::Row| row.cells.get("Name").and_then(|c| c.value.as_ref()).map(|v| v.text().to_owned()).unwrap_or_default();
     section.rows.iter().map(|r| (name(r), number(r, "Visible"), number(r, "Print"), number(r, "Lock"))).collect()
 }
 
@@ -421,7 +421,7 @@ fn layered_drawing(pages: usize) -> Vec<u8> {
 }
 
 /// A layer of the file whose `Visible`, `Print` or `Lock` changed has its `draw:display` and `draw:protected` written from the cells, in their
-/// place when the layer has them and added when it has not; another program reads the new flags from the markup alone; DiaCraft reads the drawing back as it was saved;
+/// place when the layer has them and added when it has not; another program reads the new flags from the markup alone; RDrawCraft reads the drawing back as it was saved;
 /// and saved again unedited, the file is as it was.
 #[test]
 fn an_odg_saved_in_place_writes_a_file_layers_new_display_and_protection() {
@@ -448,9 +448,9 @@ fn an_odg_saved_in_place_writes_a_file_layers_new_display_and_protection() {
     );
     assert_eq!(layer_set(&bytes).len(), 8, "no layer is added or lost: {:?}", layer_set(&bytes));
     // Another program's reading: the markup alone gives the new flags.
-    let (bare, _) = crate::odg_build::read_back(&without_diacraft(&bytes));
+    let (bare, _) = crate::odg_build::read_back(&without_rdrawcraft(&bytes));
     assert_eq!(rows_of(&bare, 0), [("Notes".into(), 1.0, 1.0, 0.0), ("Pins".into(), 1.0, 1.0, 1.0), ("Plain".into(), 0.0, 0.0, 0.0)]);
-    // DiaCraft's reading: the model.
+    // RDrawCraft's reading: the model.
     let mut back = Session::new();
     run(&mut back, "file.open", json!({"path": dir.path("a.odg")}));
     assert_eq!(run(&mut back, "layer.list", json!({"page": page}))["layers"], want);
@@ -466,7 +466,7 @@ fn an_odg_saved_in_place_writes_a_file_layers_new_display_and_protection() {
 }
 
 /// The document's layer set is every page's: a layer's flags are decided by the row that changed (before it, by the first page that has the
-/// layer), and another page whose rows then differ from the set keeps its own in DiaCraft's document file.
+/// layer), and another page whose rows then differ from the set keeps its own in RDrawCraft's document file.
 #[test]
 fn a_file_layers_flags_are_the_changed_rows_and_another_page_keeps_its_own() {
     let dir = crate::odg_build::Dir::new();
@@ -492,7 +492,7 @@ fn a_file_layers_flags_are_the_changed_rows_and_another_page_keeps_its_own() {
 }
 
 /// A shape of the file that is put on a layer the save declares gets its `draw:layer` written, so that another program shows it there; a shape of the file
-/// put on a layer the file already declares keeps the `draw:layer` it had, its list riding in DiaCraft's data. Opened again, both are on their layers.
+/// put on a layer the file already declares keeps the `draw:layer` it had, its list riding in RDrawCraft's data. Opened again, both are on their layers.
 #[test]
 fn a_shape_of_the_file_put_on_a_layer_the_save_declares_is_written_on_it() {
     let dir = crate::odg_build::Dir::new();
@@ -508,7 +508,7 @@ fn a_shape_of_the_file_put_on_a_layer_the_save_declares_is_written_on_it() {
     let bytes = std::fs::read(dir.path("a.odg")).unwrap();
     assert!(shape_tag(&bytes, "A").contains("draw:layer=\"Wiring\""), "{}", shape_tag(&bytes, "A"));
     assert!(layer_set(&bytes).iter().any(|l| l.contains("draw:name=\"Wiring\"")), "{:?}", layer_set(&bytes));
-    let (bare, _) = crate::odg_build::read_back(&without_diacraft(&bytes));
+    let (bare, _) = crate::odg_build::read_back(&without_rdrawcraft(&bytes));
     assert_eq!(rows_of(&bare, 0).last().map(|r| r.0.clone()).as_deref(), Some("Wiring"));
     let mut back = Session::new();
     run(&mut back, "file.open", json!({"path": dir.path("a.odg")}));
@@ -528,7 +528,7 @@ fn a_shape_of_the_file_put_on_a_layer_the_save_declares_is_written_on_it() {
     assert!(shape_tag(&bytes, "A").contains("draw:layer=\"layout\""), "{}", shape_tag(&bytes, "A"));
     let mut back = Session::new();
     run(&mut back, "file.open", json!({"path": dir.path("b.odg")}));
-    assert_eq!(member(&back, a).as_deref(), Some("0"), "on Notes, by DiaCraft's data");
+    assert_eq!(member(&back, a).as_deref(), Some("0"), "on Notes, by RDrawCraft's data");
 }
 
 // ---------- Containers and callouts: what a shape takes along ----------

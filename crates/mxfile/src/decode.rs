@@ -4,7 +4,7 @@
 //!
 //! 1. [`base64_forgiving`]: the rule browsers use (WHATWG's forgiving-base64 decode): ASCII white space anywhere is removed, one or two trailing `=` are removed when the
 //!    length is then a multiple of four, a length that leaves one over four fails, a character outside the alphabet fails. Line breaks and missing padding are fine.
-//! 2. The inflate of the container ([`diacraft_container::inflate`]): raw DEFLATE, held to the page's cap and the file's room and to the ratio, and, when it fails behind a
+//! 2. The inflate of the container ([`rdrawcraft_container::inflate`]): raw DEFLATE, held to the page's cap and the file's room and to the ratio, and, when it fails behind a
 //!    valid zlib header, zlib (`drawio_page_zlib_wrapped`).
 //! 3. [`uri_decode`]: JavaScript's `decodeURIComponent`: `%XX` is a byte, runs of them are UTF-8, anything else stands for itself. When the inflated text begins with `<`
 //!    this step is skipped (`drawio_page_not_uri_encoded`): URI-decoding XML that was never encoded would change every `%` sequence in its labels.
@@ -23,9 +23,9 @@
 use std::borrow::Cow;
 use std::collections::HashSet;
 
-use diacraft_container::Work;
-use diacraft_container::inflate::{self, InflateError};
-use diacraft_container::xml::{El, Node, ParseOptions, PullLimits, XmlError, XmlText, parse_with_options};
+use rdrawcraft_container::Work;
+use rdrawcraft_container::inflate::{self, InflateError};
+use rdrawcraft_container::xml::{El, Node, ParseOptions, PullLimits, XmlError, XmlText, parse_with_options};
 
 use crate::error::{DrawioError, ErrorKind, class, size_words};
 use crate::report::{Form, NAME_CHARS, Reading, Unit};
@@ -410,13 +410,13 @@ pub(crate) fn xml_refusal(e: &XmlError) -> DrawioError {
         XmlError::EntityRefused { offset, .. } => DrawioError::new(
             ErrorKind::Refused,
             class::ENTITY_REFUSED,
-            format!("The file declares a document type or an entity (at byte {offset}), which DiaCraft does not read."),
+            format!("The file declares a document type or an entity (at byte {offset}), which RDrawCraft does not read."),
         ),
         XmlError::TooDeep { limit } => {
             DrawioError::new(ErrorKind::TooBig, class::TOO_DEEP, format!("The file nests elements deeper than {limit} levels."))
         }
         XmlError::TooManyNodes { limit } => {
-            DrawioError::too_complex(format!("A page of the file has more than {limit} items, more than DiaCraft reads."))
+            DrawioError::too_complex(format!("A page of the file has more than {limit} items, more than RDrawCraft reads."))
         }
         XmlError::AttributeTooLarge { limit } => {
             DrawioError::too_large(format!("A value in the file is longer than {}.", size_words(u64::try_from(*limit).unwrap_or(u64::MAX))))

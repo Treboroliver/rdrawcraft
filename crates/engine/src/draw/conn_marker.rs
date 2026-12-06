@@ -1,7 +1,7 @@
-//! The marker of the connection points a doubling added: the User row `DiaCraftAddedPoints` (design §3.1).
+//! The marker of the connection points a doubling added: the User row `RDrawCraftAddedPoints` (design §3.1).
 //!
-//! **Which doubling made a point** is kept where every format keeps it, in a cell. The shape's `User` row `DiaCraftAddedPoints` holds in `Value` a formula that
-//! names each added point of the shape by reference, with its generation as the factor, beside the marker `User.DiaCraftRoute` that DiaCraft gives its connectors:
+//! **Which doubling made a point** is kept where every format keeps it, in a cell. The shape's `User` row `RDrawCraftAddedPoints` holds in `Value` a formula that
+//! names each added point of the shape by reference, with its generation as the factor, beside the marker `User.RDrawCraftRoute` that RDrawCraft gives its connectors:
 //!
 //! ```text
 //! 0*(1*Connections.X5+1*Connections.X6+2*Connections.X9)
@@ -34,8 +34,8 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_calc::row_refs::{RowName, digits_value};
-use diacraft_doc::{
+use rdrawcraft_calc::row_refs::{RowName, digits_value};
+use rdrawcraft_doc::{
     Cell, CellAddr, Counted, Document, FormulaSlot, Lookup, MAX_NAME_BYTES, Owner, RowKey, RowShape, SectionKey, ShapeRef, Sheet, SheetRef, Value,
 };
 
@@ -43,7 +43,7 @@ use super::read::Reader;
 use super::{Problem, shape_mut};
 
 /// The `N` of the marker's row in the shape's `User` section.
-pub const MARKER_ROW: &str = "DiaCraftAddedPoints";
+pub const MARKER_ROW: &str = "RDrawCraftAddedPoints";
 
 /// The greatest generation a term may give (a doubling reaches at most 8 under the cap of 256 points).
 pub const MAX_GENERATION: u8 = 255;
@@ -58,7 +58,7 @@ pub const MAX_MARKER_BYTES: usize = 8 * 1024;
 /// same 256 a snap reads and a doubling reads (design §9).
 pub const MAX_ROWS_CHECKED: usize = 256;
 
-/// The marker's cell: `User.DiaCraftAddedPoints.Value`.
+/// The marker's cell: `User.RDrawCraftAddedPoints.Value`.
 pub fn marker_cell() -> CellAddr {
     CellAddr::in_row("User", None, RowKey::name(MARKER_ROW), "Value")
 }
@@ -227,7 +227,7 @@ mod kani_proofs {
 /// The terms of `raw` that stand under the rules: a row `resolve` says is there (and gives in its own spelling and by its identity), named by no other
 /// term, and a generation from 1 to 255. **Every term that names a row is counted toward it before the generation is looked at**, so that a term of a generation no
 /// point has still takes its row from a term of one that is: a row named twice is named by neither. Two terms that spell a name alike but for its case stand for neither,
-/// though they name two rows (R63 tells the rows apart): the marker DiaCraft writes holds no such pair, because a new row's name is never one a row has in any case, so a
+/// though they name two rows (R63 tells the rows apart): the marker RDrawCraft writes holds no such pair, because a new row's name is never one a row has in any case, so a
 /// pair is another program's, and a row it names is read as an original, which is safe.
 fn validate(raw: &[RawTerm], resolve: &dyn Fn(&RowName) -> Option<Found>) -> Marker {
     let named: Vec<(Found, u32)> = raw.iter().filter_map(|term| resolve(&term.row).map(|found| (found, term.generation))).collect();
@@ -440,7 +440,7 @@ fn has_row(sheet: &Sheet) -> bool {
         .any(|s| !s.del && s.name.as_str() == "User" && s.ix.is_none() && s.rows.iter().any(|r| r.name.as_deref() == Some(MARKER_ROW)))
 }
 
-/// Writes the marker as the shape's own `User` row `DiaCraftAddedPoints` with the formula of [`Marker::text`] and the value 0, or takes the row away for an
+/// Writes the marker as the shape's own `User` row `RDrawCraftAddedPoints` with the formula of [`Marker::text`] and the value 0, or takes the row away for an
 /// empty marker and the section with it when that leaves it with nothing. A document in which nothing would change is left as it is.
 pub fn write(doc: &mut Document, at: &ShapeRef, marker: &Marker) -> Result<(), Problem> {
     let Owner::Page(page) = at.owner else { return Err(Problem::failed("a marker is written on a shape of a page")) };

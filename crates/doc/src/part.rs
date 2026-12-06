@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use diacraft_color::{ColorScheme, Rgba};
+use rdrawcraft_color::{ColorScheme, Rgba};
 
 use crate::odf::{OdfPage, OdfStyle};
 use crate::package::{Ext, Kept};
@@ -12,7 +12,7 @@ use crate::sheet::Sheet;
 use crate::theme_data::ThemeEntries;
 
 /// A `Connect` element: one connection between two shapes. MS-VSDX calls them unused; the sample files
-/// routing oracle reads them, and DiaCraft keeps them in step with what a connector's cells say.
+/// routing oracle reads them, and RDrawCraft keeps them in step with what a connector's cells say.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Connect {
     pub from_sheet: u32,
@@ -122,7 +122,7 @@ pub struct Page {
     /// `ViewScale`, `ViewCenterX`, `ViewCenterY`, `IsCustomName`, `ReviewerID`, `AssociatedPage`, and any other attribute.
     pub raw: RawAttrs,
     pub passthrough: Passthrough,
-    /// The page's ODF data (master page and layout names and properties, units, the stamp of its cells) and the VSDX elements and unknown `.diacraft`
+    /// The page's ODF data (master page and layout names and properties, units, the stamp of its cells) and the VSDX elements and unknown `.rdrawcraft`
     /// content it had no slot for. Filled by the `.odg` reader, the VSDX reader.
     pub ext: Ext<OdfPage>,
     /// The name of the page's part in the package it came from, beside [`Page::rel_id`]: a writer gives the part back under it, so relationships from
@@ -152,7 +152,7 @@ impl Page {
 
     /// The page as the page of a copy: it names no part and no relationship of the package it was read from (`part_name`, `rel_id`, what the `Rel` of its row held, and what the
     /// root of its part held: the spelling of the package it came from), and the package it is written into gives it a part of its own, so that two pages never name one part.
-    /// What is the page's own stays, as for [`Master::leave_package`]: the nodes its `Shapes` and its `Connects` hold beside the shapes, its ODF and unknown `.diacraft`
+    /// What is the page's own stays, as for [`Master::leave_package`]: the nodes its `Shapes` and its `Connects` hold beside the shapes, its ODF and unknown `.rdrawcraft`
     /// content, and the prefixes the root of its part declared (an attribute or an element kept below the root may be in one of them).
     pub fn leave_package(&mut self) {
         self.rel_id = None;
@@ -197,7 +197,7 @@ pub struct Master {
     /// `MasterType`, and any other attribute.
     pub raw: RawAttrs,
     pub passthrough: Passthrough,
-    /// The VSDX elements and unknown `.diacraft` content the master had no slot for (its ODF side is empty). Filled by the VSDX reader.
+    /// The VSDX elements and unknown `.rdrawcraft` content the master had no slot for (its ODF side is empty). Filled by the VSDX reader.
     pub ext: Ext<Kept>,
     /// The name of the master's part, beside [`Master::rel_id`]: see [`Page::part_name`].
     pub part_name: Option<Arc<str>>,
@@ -239,7 +239,7 @@ pub struct Style {
     /// `IsCustomName`, `IsCustomNameU`, and any other attribute.
     pub raw: RawAttrs,
     pub passthrough: Passthrough,
-    /// The style's ODF data (name, display name, parent, family, unmapped properties, units) and the VSDX elements and unknown `.diacraft` content it
+    /// The style's ODF data (name, display name, parent, family, unmapped properties, units) and the VSDX elements and unknown `.rdrawcraft` content it
     /// had no slot for. Filled by the `.odg` reader, the VSDX reader.
     pub ext: Ext<OdfStyle>,
 }
@@ -280,8 +280,8 @@ pub struct Theme {
 impl Theme {
     /// The colour a scheme slot holds in this part: `dk1` and `tx1` the first of `slots`, and so on. `None` for `phClr` (which stands for
     /// another colour), and for a slot the reader could not read.
-    pub fn slot_colour(&self, slot: diacraft_color::SchemeSlot) -> Option<Rgba> {
-        use diacraft_color::SchemeSlot as S;
+    pub fn slot_colour(&self, slot: rdrawcraft_color::SchemeSlot) -> Option<Rgba> {
+        use rdrawcraft_color::SchemeSlot as S;
         let at = match slot {
             S::Dk1 | S::Tx1 => 0,
             S::Lt1 | S::Bg1 => 1,

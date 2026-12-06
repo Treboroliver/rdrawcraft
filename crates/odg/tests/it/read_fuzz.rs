@@ -4,7 +4,7 @@
 //! run is the cargo-fuzz target `odg_read` (`crates/odg/fuzz`). Random input finds crashes and not hangs: the shapes that cost the most
 //! are built by hand and counted in `read_hostile.rs`.
 
-use diacraft_odg::{Limits, read_partial};
+use rdrawcraft_odg::{Limits, read_partial};
 use proptest::prelude::*;
 
 use crate::drawing::Drawing;
@@ -55,8 +55,8 @@ fn check(bytes: &[u8], limits: &Limits) {
             for (at, page) in doc.pages.iter().enumerate() {
                 let index = report.index.page(at).expect("an index page");
                 // A group's members are modelled shapes too: the page's shapes and theirs, found with a stack of their own.
-                let mut all: Vec<&diacraft_doc::Shape> = Vec::new();
-                let mut stack: Vec<&diacraft_doc::Shape> = page.shapes.iter().map(|s| s.as_ref()).collect();
+                let mut all: Vec<&rdrawcraft_doc::Shape> = Vec::new();
+                let mut stack: Vec<&rdrawcraft_doc::Shape> = page.shapes.iter().map(|s| s.as_ref()).collect();
                 while let Some(shape) = stack.pop() {
                     all.push(shape);
                     stack.extend(shape.children.iter().map(|s| s.as_ref()));
@@ -67,20 +67,20 @@ fn check(bytes: &[u8], limits: &Limits) {
                     assert!(shape.id <= index.high_water());
                     odf_data_holds(shape);
                     // The rows of a `Connection` section have one `IX` each.
-                    if let Some(section) = shape.sheet.section(&diacraft_doc::SectionKey::new("Connection", None)) {
+                    if let Some(section) = shape.sheet.section(&rdrawcraft_doc::SectionKey::new("Connection", None)) {
                         let mut seen = std::collections::HashSet::new();
                         assert!(section.rows.iter().all(|r| seen.insert(r.ix)), "two connection rows of one IX");
                     }
                 }
                 // A glued end's `ToPart` is 3 or 100 plus a row a section holds, never a saturated number.
                 for connect in page.connects.iter() {
-                    assert!(connect.to_part.is_none_or(|p| p == 3 || (100..100 + diacraft_doc::MAX_ROWS_PER_SECTION as u32).contains(&p)));
+                    assert!(connect.to_part.is_none_or(|p| p == 3 || (100..100 + rdrawcraft_doc::MAX_ROWS_PER_SECTION as u32).contains(&p)));
                 }
             }
             assert!(report.work.items <= limits.max_items as u64);
             // The document's `.odg` data: at most the cap of a family of each, and a page that holds a master page's name holds the stamp of its cells.
             if let Some(data) = doc.ext.get() {
-                assert!(data.odf.definitions.len() <= 6 * diacraft_doc::MAX_DEFINITIONS);
+                assert!(data.odf.definitions.len() <= 6 * rdrawcraft_doc::MAX_DEFINITIONS);
             }
             for page in doc.pages.iter() {
                 if let Some(data) = page.ext.get() {
@@ -97,8 +97,8 @@ fn check(bytes: &[u8], limits: &Limits) {
 /// stamped by their group of its row 0 and its other values are of the groups a style gives; the container markup is a chain of elements, one inside the other, with the
 /// attributes of the containers among the roots; a paragraph holds at most the cap of levels, the first paragraph of a text opens every list it is in, an element is held
 /// without its children, and the runs of a paragraph are in the order they begin (an outer before an inner).
-fn the_model_holds_the_constructs(doc: &diacraft_doc::Document) {
-    use diacraft_doc::{HeldGroup, RawNode, RowKey, SectionKey, stamp_text_group};
+fn the_model_holds_the_constructs(doc: &rdrawcraft_doc::Document) {
+    use rdrawcraft_doc::{HeldGroup, RawNode, RowKey, SectionKey, stamp_text_group};
     for style in doc.styles.iter() {
         let Some(data) = style.ext.get() else { continue };
         let row = |section: &str| {
@@ -106,7 +106,7 @@ fn the_model_holds_the_constructs(doc: &diacraft_doc::Document) {
                 .sheet
                 .section(&SectionKey::new(section, None))
                 .and_then(|s| s.row(&RowKey::Ix(0)))
-                .map_or_else(diacraft_doc::Row::default, |r| (**r).clone())
+                .map_or_else(rdrawcraft_doc::Row::default, |r| (**r).clone())
         };
         let (paragraph, run) = (row("Paragraph"), row("Character"));
         for value in &data.odf.text_held {
@@ -133,12 +133,12 @@ fn the_model_holds_the_constructs(doc: &diacraft_doc::Document) {
         }
     }
     for page in doc.pages.iter().map(|p| p.as_ref()) {
-        let mut stack: Vec<&diacraft_doc::Shape> = page.shapes.iter().map(|s| s.as_ref()).collect();
+        let mut stack: Vec<&rdrawcraft_doc::Shape> = page.shapes.iter().map(|s| s.as_ref()).collect();
         while let Some(shape) = stack.pop() {
             stack.extend(shape.children.iter().map(|s| s.as_ref()));
             let Some(text) = shape.text.as_ref().and_then(|t| t.ext.get().map(|d| d.odf.clone())) else { continue };
             for (at, paragraph) in text.paragraphs.iter().enumerate() {
-                assert!(paragraph.levels.len() <= diacraft_doc::MAX_LIST_LEVELS);
+                assert!(paragraph.levels.len() <= rdrawcraft_doc::MAX_LIST_LEVELS);
                 if at == 0 {
                     assert!(paragraph.levels.iter().all(|l| l.list.is_some() && l.item.is_some()), "the first paragraph opens every list it is in");
                 }
@@ -155,22 +155,22 @@ fn the_model_holds_the_constructs(doc: &diacraft_doc::Document) {
 
 /// What the `.odg` data of a shape holds for any drawing (the fuzz target `odg_read` asserts the same): a value of the Frame group is judged by the pose and has no stamp, no glue
 /// point is held on the shape, the units are the six a length is written in, a glue point is stamped by its row whole, and a text's paragraphs hold a stamp and runs that lie in them.
-fn odf_data_holds(shape: &diacraft_doc::Shape) {
+fn odf_data_holds(shape: &rdrawcraft_doc::Shape) {
     if let Some(data) = shape.ext.get() {
         for held in &data.odf.held {
-            if held.group == diacraft_doc::HeldGroup::Frame {
+            if held.group == rdrawcraft_doc::HeldGroup::Frame {
                 assert!(held.stamp.is_none());
             }
-            assert!(held.group != diacraft_doc::HeldGroup::Glue, "a glue point is held on its row");
+            assert!(held.group != rdrawcraft_doc::HeldGroup::Glue, "a glue point is held on its row");
         }
         for (_, unit) in data.odf.units.iter() {
             assert!(["cm", "mm", "in", "pt", "pc", "px"].contains(&unit), "{unit}");
         }
     }
-    if let Some(section) = shape.sheet.section(&diacraft_doc::SectionKey::new("Connection", None)) {
+    if let Some(section) = shape.sheet.section(&rdrawcraft_doc::SectionKey::new("Connection", None)) {
         for row in section.rows.iter() {
             if let Some(held) = row.ext.get().and_then(|d| d.odf.held.clone()) {
-                assert_eq!(held.stamp, Some(diacraft_doc::stamp_row(row)));
+                assert_eq!(held.stamp, Some(rdrawcraft_doc::stamp_row(row)));
             }
         }
     }
@@ -185,15 +185,15 @@ fn odf_data_holds(shape: &diacraft_doc::Shape) {
 /// What the model holds of the package, the font faces and the document's own parts: the entries are parts of the model once each, none of the
 /// ones the model reads as something else, each with the row that names it and every row of the manifest held exactly once (on a part, or by name), the bytes within the media
 /// budget, the faces within their cap, and a flat drawing, which has no package, holds none of it.
-fn check_package_data(bytes: &[u8], limits: &Limits, doc: &diacraft_doc::Document, report: &diacraft_odg::ReadReport) {
+fn check_package_data(bytes: &[u8], limits: &Limits, doc: &rdrawcraft_doc::Document, report: &rdrawcraft_odg::ReadReport) {
     use std::collections::HashSet;
-    assert!(doc.parts.len() <= diacraft_doc::MAX_PARTS);
+    assert!(doc.parts.len() <= rdrawcraft_doc::MAX_PARTS);
     assert!(doc.fonts.len() <= 65_536, "the cap of the faces");
     let mut names: HashSet<&str> = HashSet::new();
     let mut held = 0u64;
     for part in doc.parts.iter() {
         assert!(names.insert(&part.name), "a part is held once: {}", part.name);
-        assert_eq!(part.format, diacraft_doc::Format::Odf);
+        assert_eq!(part.format, rdrawcraft_doc::Format::Odf);
         assert!(
             !matches!(&*part.name, "mimetype" | "META-INF/manifest.xml" | "content.xml" | "styles.xml"),
             "{} is read as something else",
@@ -205,7 +205,7 @@ fn check_package_data(bytes: &[u8], limits: &Limits, doc: &diacraft_doc::Documen
     }
     assert!(held <= limits.max_media_bytes, "the parts are within the media budget");
     assert!(report.work.media_bytes <= limits.max_media_bytes);
-    if report.form == diacraft_odg::Form::Flat {
+    if report.form == rdrawcraft_odg::Form::Flat {
         assert!(
             doc.parts.is_empty()
                 && doc.ext.get().is_none_or(|d| d.odf.roots.is_empty() && d.odf.manifest_rows.is_empty() && d.odf.mimetype.is_none())
@@ -219,7 +219,7 @@ fn check_package_data(bytes: &[u8], limits: &Limits, doc: &diacraft_doc::Documen
         ("settings.xml", odf.is_some_and(|d| d.settings.is_some())),
     ] {
         if report.work.package.inflated > 0
-            && diacraft_odg::package::Package::read_kept(bytes, limits, &mut diacraft_odg::Work::default())
+            && rdrawcraft_odg::package::Package::read_kept(bytes, limits, &mut rdrawcraft_odg::Work::default())
                 .ok()
                 .is_some_and(|p| p.part(name).is_some())
         {
@@ -227,7 +227,7 @@ fn check_package_data(bytes: &[u8], limits: &Limits, doc: &diacraft_doc::Documen
         }
     }
     // Every row of the manifest is held once: on the part it names (the first row of a name) or by name.
-    if let Ok(manifest) = diacraft_odg::Manifest::read(bytes, limits) {
+    if let Ok(manifest) = rdrawcraft_odg::Manifest::read(bytes, limits) {
         let on_parts = doc.parts.iter().filter(|p| manifest.entry(&p.name).is_some()).count();
         let by_name = odf.map_or(0, |d| d.manifest_rows.len());
         // The rows that name no file are held under the empty name.
@@ -420,14 +420,14 @@ fn styles() -> impl Strategy<Value = (String, String)> {
         let (mut common, mut auto) = (String::new(), String::new());
         for (i, (kind, parent, len, col, n, fill)) in list.into_iter().enumerate() {
             let props = format!(
-                r#"<style:graphic-properties draw:fill="{fill}" draw:fill-color="{col}" svg:stroke-width="{len}" draw:stroke="{fill}" draw:stroke-dash="D" draw:marker-end="DiaCraft_20_end_20_{n}" draw:marker-end-width="{len}" draw:opacity="{n}%" fo:padding="{len}" draw:fill-gradient-name="G" diacraft:id="{n}" diacraft:links="S0 S1 {parent}"/><style:paragraph-properties fo:text-align="end" fo:line-height="{n}%" fo:margin-left="{len}"><style:tab-stops><style:tab-stop style:position="{len}"/></style:tab-stops></style:paragraph-properties><style:text-properties fo:font-size="{n}%" fo:font-weight="{n}" fo:color="{col}" style:font-name="F"/>"#
+                r#"<style:graphic-properties draw:fill="{fill}" draw:fill-color="{col}" svg:stroke-width="{len}" draw:stroke="{fill}" draw:stroke-dash="D" draw:marker-end="RDrawCraft_20_end_20_{n}" draw:marker-end-width="{len}" draw:opacity="{n}%" fo:padding="{len}" draw:fill-gradient-name="G" diacraft:id="{n}" diacraft:links="S0 S1 {parent}"/><style:paragraph-properties fo:text-align="end" fo:line-height="{n}%" fo:margin-left="{len}"><style:tab-stops><style:tab-stop style:position="{len}"/></style:tab-stops></style:paragraph-properties><style:text-properties fo:font-size="{n}%" fo:font-weight="{n}" fo:color="{col}" style:font-name="F"/>"#
             );
             let parent = if parent.is_empty() { String::new() } else { format!(r#" style:parent-style-name="{parent}""#) };
             match kind {
                 0 => common.push_str(&format!(r#"<style:style style:name="S{i}" style:family="graphic"{parent}>{props}</style:style>"#)),
                 1 => common.push_str(&format!(r#"<style:style style:name="P{i}" style:family="paragraph"{parent}>{props}</style:style>"#)),
                 2 => auto.push_str(&format!(r#"<style:style style:name="gr{i}" style:family="graphic"{parent}>{props}</style:style>"#)),
-                _ => common.push_str(&format!(r#"<style:default-style style:family="graphic">{props}</style:default-style><draw:stroke-dash draw:name="D" draw:dots1="{n}" draw:dots1-length="{len}" draw:distance="{len}"/><draw:marker draw:name="DiaCraft_20_end_20_{n}"/><draw:gradient draw:name="G" draw:style="axial" draw:start-color="{col}" draw:border="{n}%"/>"#)),
+                _ => common.push_str(&format!(r#"<style:default-style style:family="graphic">{props}</style:default-style><draw:stroke-dash draw:name="D" draw:dots1="{n}" draw:dots1-length="{len}" draw:distance="{len}"/><draw:marker draw:name="RDrawCraft_20_end_20_{n}"/><draw:gradient draw:name="G" draw:style="axial" draw:start-color="{col}" draw:border="{n}%"/>"#)),
             }
         }
         (common, auto)

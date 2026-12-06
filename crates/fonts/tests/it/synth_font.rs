@@ -1,6 +1,6 @@
 //! The synthetic faces other tests lean on must say exactly what they were built to say.
 
-use diacraft_fonts::synth::{ScriptFields, SynthFont};
+use rdrawcraft_fonts::synth::{ScriptFields, SynthFont};
 
 use crate::{REGULAR, only};
 
@@ -70,7 +70,7 @@ fn style_names_set_bold_and_italic() {
 
 #[test]
 fn an_outline_is_drawn_or_blank_or_broken_and_the_three_are_told_apart() {
-    use diacraft_fonts::Outline;
+    use rdrawcraft_fonts::Outline;
     let font = SynthFont::new("Three Kinds").ascii(400);
     let db = only(std::slice::from_ref(&font));
     let face = db.pick("Three Kinds", REGULAR);
@@ -93,6 +93,6 @@ fn a_face_may_be_embedded_unless_its_licence_bits_forbid_it() {
         assert_eq!(face.may_embed(), allowed, "fsType {fs_type:#x}");
     }
     // A face with nothing in it embeds nothing, and a bundled face (Hack's licence allows it) does.
-    assert!(!diacraft_fonts::Face::null().may_embed());
+    assert!(!rdrawcraft_fonts::Face::null().may_embed());
     assert!(crate::bundled().pick("Hack", REGULAR).may_embed());
 }

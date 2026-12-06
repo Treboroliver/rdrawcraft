@@ -58,7 +58,7 @@ pub struct EnginePrefs {
 }
 
 impl Settings for EnginePrefs {
-    const APP_ID: &'static str = "diacraft";
+    const APP_ID: &'static str = "rdrawcraft";
     const SCHEMA_VERSION: u32 = SCHEMA_VERSION;
 }
 
@@ -101,7 +101,7 @@ pub struct ProofingPrefs {
     pub flag_repeated: bool,
     /// Suggest from the main dictionary only: custom dictionaries are not used (off).
     pub main_dictionary_only: bool,
-    /// Check grammar, the DiaCraft extra (off).
+    /// Check grammar, the RDrawCraft extra (off).
     pub grammar: bool,
     /// The custom dictionaries, in the order the person keeps them. None until the first Add, which makes `Custom.dic`.
     pub dictionaries: Vec<DictionaryEntry>,
@@ -196,7 +196,7 @@ impl ProofingPrefs {
             notes.push(format!("dictionaries dropped: {repeated} (a file that another dictionary already names)"));
         }
         if past > 0 {
-            notes.push(format!("dictionaries dropped: {past} (past the {MAX_DICTIONARIES} that DiaCraft keeps)"));
+            notes.push(format!("dictionaries dropped: {past} (past the {MAX_DICTIONARIES} that RDrawCraft keeps)"));
         }
         if unknown_language > 0 {
             notes.push(format!("dictionaries now serving all languages: {unknown_language} (a language that is not a language tag)"));
@@ -277,7 +277,7 @@ impl AutoCorrectPrefs {
             }
             if kept.len() < before {
                 notes.push(format!(
-                    "AutoCorrect {name} exceptions dropped: {} (empty, longer than {MAX_EXCEPTION_CHARS} characters, with a space, repeated, or past the {MAX_EXCEPTIONS} that DiaCraft keeps)",
+                    "AutoCorrect {name} exceptions dropped: {} (empty, longer than {MAX_EXCEPTION_CHARS} characters, with a space, repeated, or past the {MAX_EXCEPTIONS} that RDrawCraft keeps)",
                     before - kept.len()
                 ));
             }
@@ -324,7 +324,7 @@ impl LanguagePrefs {
         let mut notes = Vec::new();
         if kept.len() < before {
             notes.push(format!(
-                "editing languages dropped: {} (not a language tag, repeated, or past the {MAX_EDITING_LANGUAGES} that DiaCraft keeps)",
+                "editing languages dropped: {} (not a language tag, repeated, or past the {MAX_EDITING_LANGUAGES} that RDrawCraft keeps)",
                 before - kept.len()
             ));
         }

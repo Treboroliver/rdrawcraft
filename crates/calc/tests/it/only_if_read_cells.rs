@@ -2,9 +2,9 @@
 //! replaces the rows of the connector's `Geometry` section whole, and a cell that names one of them (`Sheet.6!Geometry1.X1`, a row's `Y`, or a cell of the connector itself that reads its own
 //! `Geometry1.X2`) reads a cell the commit did not name. The rows that are not there any more, and the ones that are new, are read as a full evaluation reads them.
 
-use diacraft_calc::{Budget, Changes, CommitReport, EvalOptions, commit_changed, recalc_all_with};
-use diacraft_doc::{CellAddr, Document, Lookup, Owner, RowKey, SectionKey, SheetRef};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_calc::{Budget, Changes, CommitReport, EvalOptions, commit_changed, recalc_all_with};
+use rdrawcraft_doc::{CellAddr, Document, Lookup, Owner, RowKey, SectionKey, SheetRef};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
 use crate::path_functions::{ln, mv, section};
 
@@ -31,9 +31,9 @@ fn saved(doc: &Document, id: u32, name: &str) -> String {
 
 /// The commit of `changes` on page 1, with the counts of the work started over: → the report and the commits counted.
 fn commit(doc: &mut Document, changes: &Changes) -> (CommitReport, u64) {
-    diacraft_calc::work::reset();
+    rdrawcraft_calc::work::reset();
     let report = commit_changed(doc, &Budget::default(), EvalOptions::default(), 1, changes);
-    (report, diacraft_calc::work::commits())
+    (report, rdrawcraft_calc::work::commits())
 }
 
 /// The rows of the `Geometry` section of shape `id` written whole, and what reads them is to be worked out, and nothing else.

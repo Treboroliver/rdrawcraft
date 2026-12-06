@@ -13,9 +13,9 @@
 
 use std::sync::Arc;
 
-use diacraft_color::{ColorScheme, Rgba};
-use diacraft_doc::{SchemeId, Theme};
-use diacraft_opc::xml::{El, XmlLimits};
+use rdrawcraft_color::{ColorScheme, Rgba};
+use rdrawcraft_doc::{SchemeId, Theme};
+use rdrawcraft_opc::xml::{El, XmlLimits};
 
 use crate::ns::Scope;
 use crate::theme_entries::{Tally, read_entries};
@@ -41,7 +41,7 @@ pub struct ThemeRead {
     pub problem: Option<&'static str>,
     /// Entries, variants and list positions that were there and could not be read, left unread.
     pub unread: usize,
-    /// Lists cut at their cap (`diacraft_doc::MAX_THEME_ENTRIES` and its kin).
+    /// Lists cut at their cap (`rdrawcraft_doc::MAX_THEME_ENTRIES` and its kin).
     pub capped: usize,
 }
 

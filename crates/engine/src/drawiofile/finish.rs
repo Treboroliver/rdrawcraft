@@ -1,5 +1,5 @@
 //! The finish of an import (the design's 5.2 and 5.3): what the engine does to a drawing the reader made before it becomes the session's, so that it is a drawing the
-//! engine edits like one made in DiaCraft and every cell holds what the evaluator gives.
+//! engine edits like one made in RDrawCraft and every cell holds what the evaluator gives.
 //!
 //! * **Every page is worked out once**, every formula cell of it, as `calc::commit_in` does (the reader writes the formulas and the values it can compute; `TEXTWIDTH(TheText)` is one it
 //!   cannot, and is worked out here). The pages share one budget of the evaluator's steps, an edit's ([`Budget::DEFAULT_STEPS`]), which a drawing past it leaves with the values the reader
@@ -16,9 +16,9 @@
 
 use std::collections::HashMap;
 
-use diacraft_calc::{Budget, Scope, commit_in};
-use diacraft_doc::Document;
-use diacraft_mxfile::Report;
+use rdrawcraft_calc::{Budget, Scope, commit_in};
+use rdrawcraft_doc::Document;
+use rdrawcraft_mxfile::Report;
 
 use crate::calc_index::{InUse, KeptIndex};
 use crate::draw::{self, LabelAnchor, MAX_ROUTED_PER_EDIT};

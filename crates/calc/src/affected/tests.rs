@@ -17,12 +17,12 @@ use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     CellAddr, CellEdit, Connect, Connects, Document, Lookup, Owner, Row, RowKey, SectionKey, Shape, ShapeList, ShapeRef, SheetRef, Value as DocValue,
     WriteOrigin,
 };
-use diacraft_formula::parse;
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_formula::parse;
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
 use proptest::prelude::*;
 
 use super::{Affected, Reader, oracle};
@@ -820,11 +820,11 @@ fn shapes_sharing_a_section(n: u32, rows: u32) -> (Document, Document) {
         page = page.shape(shape);
     }
     let mut before = DocBuilder::new().page(1, page).build();
-    let mut section = diacraft_doc::Section::new("Geometry", Some(0));
+    let mut section = rdrawcraft_doc::Section::new("Geometry", Some(0));
     for k in 1..=rows {
         let mut row = Row { ix: Some(k), row_type: Some(Arc::from(if k == 1 { "MoveTo" } else { "LineTo" })), ..Row::default() };
         for (name, v) in [("X", k), ("Y", k % 2)] {
-            row.cells.insert(diacraft_doc::CellName::new(name), diacraft_doc::Cell::constant(DocValue::from_text(&v.to_string())));
+            row.cells.insert(rdrawcraft_doc::CellName::new(name), rdrawcraft_doc::Cell::constant(DocValue::from_text(&v.to_string())));
         }
         section.rows.push(Arc::new(row));
     }

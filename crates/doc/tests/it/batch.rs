@@ -2,11 +2,11 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellAddr, CellEdit, CellWrite, DocError, Document, FormulaSlot, Origin, Owner, Resolver, RowKey, SectionKey, ShapeRef, Sheet, SheetRef,
     Source, Style, Value, WriteOrigin, WriteOutcome,
 };
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 
 fn at(path: &[u32]) -> SheetRef {
     SheetRef::Shape(ShapeRef { owner: Owner::Page(1), path: path.to_vec() })
@@ -419,22 +419,22 @@ fn a_batch_is_all_or_nothing() {
 fn a_batch_builds_the_lookups_once_where_a_loop_of_writes_builds_them_each_time() {
     // The review: a write builds a resolver, and with 65,536 styles a cell in a family builds a map of them for the one write. The commit
     // writes many cells of one sheet, which a batch does with one resolver. The claim is relative (the batch against the loop on the
-    // same document) and it is counted, not timed: the lookups the resolvers built (`diacraft_doc::work`), which does not move with the load.
+    // same document) and it is counted, not timed: the lookups the resolvers built (`rdrawcraft_doc::work`), which does not move with the load.
     let mut doc = DocBuilder::new().page(1, PageBuilder::new().shape(ShapeBuilder::new(10).links(Some(1), None, None))).build();
     let styles: Vec<Arc<Style>> = (1..=65_536).map(|id| Arc::new(Style { id, ..Style::default() })).collect();
     doc.styles = styles.into_iter().collect();
     // Each is a cell the sheet does not hold yet, so judging the write walks on to the styles (the root style, for a cell no batch lists).
     let make = |origin: WriteOrigin| -> Vec<CellWrite> { (0..200).map(|i| write(&format!("Mine{i}"), set(&i.to_string()), origin)).collect() };
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let mut one_by_one = doc.clone();
     for w in make(WriteOrigin::Automation) {
         one_by_one.write_cell(&at(&[0]), &w.addr, w.edit, w.origin).unwrap();
     }
-    let loop_builds = diacraft_doc::work::resolver_builds();
-    diacraft_doc::work::reset();
+    let loop_builds = rdrawcraft_doc::work::resolver_builds();
+    rdrawcraft_doc::work::reset();
     let mut batched = doc.clone();
     batched.write_cells(&at(&[0]), make(WriteOrigin::Automation)).unwrap();
-    let batch_builds = diacraft_doc::work::resolver_builds();
+    let batch_builds = rdrawcraft_doc::work::resolver_builds();
     eprintln!("200 writes of new cells on 65,536 styles: {loop_builds} lookups built one by one, {batch_builds} as a batch");
     assert_eq!(one_by_one, batched);
     assert!(loop_builds >= 200, "the loop builds the lookups for each write: {loop_builds}");

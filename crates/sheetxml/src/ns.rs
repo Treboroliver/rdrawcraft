@@ -28,7 +28,7 @@ use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::{Rc, Weak};
 
-use diacraft_container::xml::El;
+use rdrawcraft_container::xml::El;
 
 /// The most answers a frame keeps of the prefixes asked of it. A frame is made for each element that declares a namespace, and a part can have millions: what
 /// each keeps is bounded, so that what a part of them holds is bounded by what [`FRAME_BYTES`] and [`PREFIX_BYTES`] charge, and not by the names its elements use.

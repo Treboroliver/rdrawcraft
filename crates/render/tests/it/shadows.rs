@@ -1,10 +1,10 @@
 //! Shadows.
 
-use diacraft_render::SkipKind;
+use rdrawcraft_render::SkipKind;
 
 use crate::support::*;
 
-fn shadowed(angle: f64) -> diacraft_testkit::build::ShapeBuilder {
+fn shadowed(angle: f64) -> rdrawcraft_testkit::build::ShapeBuilder {
     rect(1, 1.0, 1.5, 1.0, 1.0)
         .cell("FillForegnd", "#FF0000")
         .cell("LinePattern", "0")
@@ -93,9 +93,9 @@ fn a_blurred_shadow_fades_across_its_edge() {
 }
 
 /// Page 1 of `doc` at `ppi` pixels to the inch, the whole page.
-fn draw_at(doc: &diacraft_doc::Document, ppi: f64) -> Pic {
-    let view = diacraft_render::View::fit_page(doc, 1, ppi).expect("the page has a size");
-    let r = diacraft_render::Renderer::new().render(doc, 1, &view);
+fn draw_at(doc: &rdrawcraft_doc::Document, ppi: f64) -> Pic {
+    let view = rdrawcraft_render::View::fit_page(doc, 1, ppi).expect("the page has a size");
+    let r = rdrawcraft_render::Renderer::new().render(doc, 1, &view);
     Pic { r, ppi, page_h: f64::from(view.height) / ppi }
 }
 
@@ -130,7 +130,7 @@ fn a_shape_with_a_blurred_shadow_is_still_in_front_of_it() {
 }
 
 /// A shape of `size` inches at `(x, y)` with a grey shadow 0.3 right and 0.3 down, blurred by this cell text.
-fn soft(id: u32, x: f64, y: f64, size: f64, blur: &str) -> diacraft_testkit::build::ShapeBuilder {
+fn soft(id: u32, x: f64, y: f64, size: f64, blur: &str) -> rdrawcraft_testkit::build::ShapeBuilder {
     rect(id, x, y, size, size)
         .cell("FillForegnd", "#FF0000")
         .cell("LinePattern", "0")
@@ -152,7 +152,7 @@ fn most_different(a: &Pic, b: &Pic) -> u8 {
 fn a_blur_wider_than_the_cap_is_drawn_at_the_cap_and_noted() {
     // A blur's reach is three deviations, and past MAX_BLUR_SPREAD_PX pixels it costs more than the rasteriser holds. At 100 pixels to
     // the inch the cap is a cell of 1.5 * 320 / 300 = 1.6 inches. A cell of 30 draws as 1.6, says so, and still draws a shadow.
-    let at_cap = 1.5 * diacraft_render::limits::MAX_BLUR_SPREAD_PX / (3.0 * PPI);
+    let at_cap = 1.5 * rdrawcraft_render::limits::MAX_BLUR_SPREAD_PX / (3.0 * PPI);
     let draw_blur = |blur: f64| draw(&one_page(vec![soft(1, 1.0, 1.5, 1.0, &blur.to_string())]));
     let (cut, edge, within) = (draw_blur(30.0), draw_blur(at_cap * 0.999), draw_blur(0.15));
     assert_eq!(cut.r.count(SkipKind::ShadowApproximate), 1, "{:?}", cut.r.skipped);

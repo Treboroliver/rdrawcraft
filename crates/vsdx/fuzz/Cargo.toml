@@ -1,5 +1,5 @@
 [package]
-name = "diacraft-vsdx-fuzz"
+name = "rdrawcraft-vsdx-fuzz"
 version = "0.0.0"
 publish = false
 edition = "2024"
@@ -14,17 +14,17 @@ cargo-fuzz = true
 # every fuzz crate (a test in xtask checks that they agree).
 libfuzzer-sys = "=0.4.13"
 arbitrary = "=1.5.0"
-# The reader and the writer, with the counts of the work the judge of the carrier does (`diacraft_vsdx::work`, behind `test-support`), which `vsdx_carry` holds to its budget.
-diacraft-vsdx = { path = "..", features = ["test-support"] }
-diacraft-opc = { path = "../../opc" }
-diacraft-doc = { path = "../../doc" }
-diacraft-sheetxml = { path = "../../sheetxml" }
+# The reader and the writer, with the counts of the work the judge of the carrier does (`rdrawcraft_vsdx::work`, behind `test-support`), which `vsdx_carry` holds to its budget.
+rdrawcraft-vsdx = { path = "..", features = ["test-support"] }
+rdrawcraft-opc = { path = "../../opc" }
+rdrawcraft-doc = { path = "../../doc" }
+rdrawcraft-sheetxml = { path = "../../sheetxml" }
 # The archives of `src/package.rs`, which is the package builder of `crates/testkit` (the seeds are the packages the tests of this crate build): the same two crates it writes them with.
 # The testkit itself is not a dependency, since it brings the engine.
 flate2 = { version = "1.1.11", default-features = false, features = ["rust_backend"] }
 crc32fast = "1.5.6"
 
-# A workspace of its own: cargo-fuzz needs nightly and sanitizer flags, so this crate stays out of DiaCraft's workspace and its lockfile
+# A workspace of its own: cargo-fuzz needs nightly and sanitizer flags, so this crate stays out of RDrawCraft's workspace and its lockfile
 # (`xtask/src/stats.rs` skips a nested `fuzz` folder).
 [workspace]
 

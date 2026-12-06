@@ -22,8 +22,8 @@ mod reading;
 mod row_draws;
 mod splines;
 
-use diacraft_geom::kurbo::{BezPath, ParamCurve, ParamCurveNearest, PathEl, PathSeg, Point, Rect, Shape, Size};
-use diacraft_geom::{BuiltPaths, GeomRow, build_paths};
+use rdrawcraft_geom::kurbo::{BezPath, ParamCurve, ParamCurveNearest, PathEl, PathSeg, Point, Rect, Shape, Size};
+use rdrawcraft_geom::{BuiltPaths, GeomRow, build_paths};
 
 /// The spec's comparison: "Compare numbers within 1E-9 unless a vector says otherwise".
 pub const EPS: f64 = 1e-9;

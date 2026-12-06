@@ -8,11 +8,11 @@
 //! different second reading, is a crash the fuzzer reports.
 #![no_main]
 
-use diacraft_container::xml::{El, Node, parse, write_element};
-use diacraft_doc::{Cell, CellName, Cells, MAX_CELLS_PER_CONTAINER, MAX_ROWS_PER_SECTION, MAX_SECTIONS_PER_SHEET};
-use diacraft_sheetxml::build::{cell_attrs, sheet_only_el};
-use diacraft_sheetxml::patch::patch_sheet_children;
-use diacraft_sheetxml::{Caps, Cx, PatchError, Scope, SheetReader, Vocabulary, Warnings, cells_delta};
+use rdrawcraft_container::xml::{El, Node, parse, write_element};
+use rdrawcraft_doc::{Cell, CellName, Cells, MAX_CELLS_PER_CONTAINER, MAX_ROWS_PER_SECTION, MAX_SECTIONS_PER_SHEET};
+use rdrawcraft_sheetxml::build::{cell_attrs, sheet_only_el};
+use rdrawcraft_sheetxml::patch::patch_sheet_children;
+use rdrawcraft_sheetxml::{Caps, Cx, PatchError, Scope, SheetReader, Vocabulary, Warnings, cells_delta};
 use libfuzzer_sys::fuzz_target;
 
 const MAIN: &str = "urn:test:main";
@@ -38,7 +38,7 @@ impl Vocabulary for Ext {
     }
 }
 
-fn read<V: Vocabulary + Default>(root: &El, caps: Caps, bytes: u64) -> Option<(diacraft_doc::Sheet, SheetReader, Warnings)> {
+fn read<V: Vocabulary + Default>(root: &El, caps: Caps, bytes: u64) -> Option<(rdrawcraft_doc::Sheet, SheetReader, Warnings)> {
     let mut reader = SheetReader::new(caps).with_bytes(bytes);
     let mut warnings = Warnings::new(20);
     let sc = Scope::<V>::empty().enter(root);

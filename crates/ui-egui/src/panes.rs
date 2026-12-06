@@ -20,7 +20,7 @@
 use egui::{Align2, CornerRadius, Frame, Rect, Sense, Stroke, Ui, UiBuilder, pos2, vec2};
 use serde_json::Value;
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::{self, Tokens, size};
 use crate::widgets::{self, label_colour, paint_button_bg, text_width};
 
@@ -211,7 +211,7 @@ impl PanesState {
     }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Whether `pane` is open.
     pub fn pane_open(&self, pane: Pane) -> bool {
         self.ui.panes.is_open(pane)
@@ -223,12 +223,12 @@ impl DiacraftApp {
     }
 
     /// `window.pane`: opens, closes or toggles a pane.
-    pub(crate) fn pane_command(&mut self, name: &str, shown: Option<bool>) -> diacraft_engine::Result<()> {
+    pub(crate) fn pane_command(&mut self, name: &str, shown: Option<bool>) -> rdrawcraft_engine::Result<()> {
         let pane = Pane::from_name(name).ok_or_else(|| {
             let names: Vec<&str> = Pane::ALL.iter().map(|p| p.word()).collect();
-            diacraft_engine::EngineError::BadParams {
+            rdrawcraft_engine::EngineError::BadParams {
                 cmd: "window.pane".to_owned(),
-                msg: format!("no pane `{}`; the panes are: {}", diacraft_engine::shown(name, 32), names.join(", ")),
+                msg: format!("no pane `{}`; the panes are: {}", rdrawcraft_engine::shown(name, 32), names.join(", ")),
             }
         })?;
         match shown.unwrap_or(!self.ui.panes.is_open(pane)) {
@@ -239,13 +239,13 @@ impl DiacraftApp {
     }
 
     /// `window.paneDock`: puts a pane in the space of another (tabs along the bottom), or in a space of its own.
-    pub(crate) fn pane_dock_command(&mut self, name: &str, with: Option<&str>) -> diacraft_engine::Result<()> {
+    pub(crate) fn pane_dock_command(&mut self, name: &str, with: Option<&str>) -> rdrawcraft_engine::Result<()> {
         const ID: &str = "window.paneDock";
-        let bad = |msg: String| diacraft_engine::EngineError::BadParams { cmd: ID.to_owned(), msg };
-        let pane = Pane::from_name(name).ok_or_else(|| bad(format!("no pane `{}`", diacraft_engine::shown(name, 32))))?;
+        let bad = |msg: String| rdrawcraft_engine::EngineError::BadParams { cmd: ID.to_owned(), msg };
+        let pane = Pane::from_name(name).ok_or_else(|| bad(format!("no pane `{}`", rdrawcraft_engine::shown(name, 32))))?;
         let with = match with {
             None => None,
-            Some(w) => Some(Pane::from_name(w).ok_or_else(|| bad(format!("no pane `{}`", diacraft_engine::shown(w, 32))))?),
+            Some(w) => Some(Pane::from_name(w).ok_or_else(|| bad(format!("no pane `{}`", rdrawcraft_engine::shown(w, 32))))?),
         };
         if !self.ui.panes.dock(pane, with) {
             return Err(bad(format!("`{}` is not open, so a pane cannot share its space", with.map_or("", Pane::title))));
@@ -254,10 +254,10 @@ impl DiacraftApp {
     }
 
     /// `window.paneTab`: brings a pane that shares a space to the top of it.
-    pub(crate) fn pane_tab_command(&mut self, name: &str) -> diacraft_engine::Result<()> {
+    pub(crate) fn pane_tab_command(&mut self, name: &str) -> rdrawcraft_engine::Result<()> {
         const ID: &str = "window.paneTab";
-        let bad = |msg: String| diacraft_engine::EngineError::BadParams { cmd: ID.to_owned(), msg };
-        let pane = Pane::from_name(name).ok_or_else(|| bad(format!("no pane `{}`", diacraft_engine::shown(name, 32))))?;
+        let bad = |msg: String| rdrawcraft_engine::EngineError::BadParams { cmd: ID.to_owned(), msg };
+        let pane = Pane::from_name(name).ok_or_else(|| bad(format!("no pane `{}`", rdrawcraft_engine::shown(name, 32))))?;
         if !self.ui.panes.raise(pane) {
             return Err(bad(format!("`{}` is not open", pane.title())));
         }
@@ -265,10 +265,10 @@ impl DiacraftApp {
     }
 
     /// `window.paneMove`: moves the space of a pane one place up or down the stack.
-    pub(crate) fn pane_move_command(&mut self, name: &str, up: bool) -> diacraft_engine::Result<()> {
+    pub(crate) fn pane_move_command(&mut self, name: &str, up: bool) -> rdrawcraft_engine::Result<()> {
         const ID: &str = "window.paneMove";
-        let bad = |msg: String| diacraft_engine::EngineError::BadParams { cmd: ID.to_owned(), msg };
-        let pane = Pane::from_name(name).ok_or_else(|| bad(format!("no pane `{}`", diacraft_engine::shown(name, 32))))?;
+        let bad = |msg: String| rdrawcraft_engine::EngineError::BadParams { cmd: ID.to_owned(), msg };
+        let pane = Pane::from_name(name).ok_or_else(|| bad(format!("no pane `{}`", rdrawcraft_engine::shown(name, 32))))?;
         if !self.ui.panes.is_open(pane) {
             return Err(bad(format!("`{}` is not open", pane.title())));
         }

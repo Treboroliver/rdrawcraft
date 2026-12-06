@@ -1,10 +1,10 @@
-//! A connector's path edited by hand and its reroute setting, **saved and opened again in the three formats** (`.diacraft`, VSDX and `.odg`): the route the
+//! A connector's path edited by hand and its reroute setting, **saved and opened again in the three formats** (`.rdrawcraft`, VSDX and `.odg`): the route the
 //! legs make and the setting a person chose come back as they were saved, from a new drawing (the model writers) and from a drawing read from a file and saved in its own
 //! format (the splice).
 
-use diacraft_doc::Document;
-use diacraft_engine::Session;
-use diacraft_engine::draw::{Reroute, connector_path, connector_reroute};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::{Reroute, connector_path, connector_reroute};
 use serde_json::json;
 
 use crate::connect_style::z_pair;
@@ -59,7 +59,7 @@ fn edited(mode: &str) -> (Session, Vec<P>) {
 
 #[test]
 fn a_hand_edited_path_and_its_reroute_setting_come_back_from_a_new_drawing_saved_in_each_format() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         for (mode, want) in [("on_crossover", Reroute::OnCrossover), ("never", Reroute::Never), ("as_needed", Reroute::AsNeeded)] {
             let (mut s, route) = edited(mode);
             let dir = Dir::new();
@@ -75,7 +75,7 @@ fn a_hand_edited_path_and_its_reroute_setting_come_back_from_a_new_drawing_saved
 
 #[test]
 fn a_drawing_read_from_a_file_and_edited_keeps_the_path_and_the_setting_in_its_own_format() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         // A file of the format, from a drawing that holds a connector as it is routed.
         let (mut first, _, _, _) = z_pair();
         let dir = Dir::new();
@@ -98,7 +98,7 @@ fn a_drawing_read_from_a_file_and_edited_keeps_the_path_and_the_setting_in_its_o
 
 #[test]
 fn a_leg_dragged_after_a_reopen_is_one_more_edit_and_the_next_save_keeps_it() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let (mut first, _, _, _) = z_pair();
         let dir = Dir::new();
         let path = dir.path(&format!("again.{ext}"));

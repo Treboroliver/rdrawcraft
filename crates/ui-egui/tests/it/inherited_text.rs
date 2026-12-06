@@ -3,9 +3,9 @@
 //! stencils the 0.2.4 pictures show (BPMN, C4, crow's foot, Chen, the use case and the class), and a group's label; `uml_class_text.rs` has the compartment of a class in every way a person
 //! reaches it.
 
-use diacraft_engine::doc::Owner;
-use diacraft_engine::draw::text_view;
-use diacraft_engine::stencil::all_masters;
+use rdrawcraft_engine::doc::Owner;
+use rdrawcraft_engine::draw::text_view;
+use rdrawcraft_engine::stencil::all_masters;
 use egui::{Key, Modifiers};
 use serde_json::json;
 

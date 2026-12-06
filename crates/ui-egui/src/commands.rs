@@ -6,14 +6,14 @@
 //! doc and an enabled check, as the engine's have, and a key it does not list is an error.
 //!
 //! The ribbon enables a control only if the command it names is in one of the two registries ([`known`]) and is enabled
-//! now ([`DiacraftApp::command_enabled`]); a test walks the ribbon to hold it to that.
+//! now ([`RdrawcraftApp::command_enabled`]); a test walks the ribbon to hold it to that.
 
-use diacraft_engine::doc::WindowFlags;
-use diacraft_engine::draw::Op;
-use diacraft_engine::{EngineError, Result, find_command, param_keys, shown};
+use rdrawcraft_engine::doc::WindowFlags;
+use rdrawcraft_engine::draw::Op;
+use rdrawcraft_engine::{EngineError, Result, find_command, param_keys, shown};
 use serde_json::{Map, Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::canvas::page_drawing::DEFAULT_PAGE_INCHES;
 use crate::canvas::view::{self, TOP_FLOOR, View};
 use crate::state::BackstagePage;
@@ -303,7 +303,7 @@ pub const UI_COMMANDS: &[UiCommand] = &[
         label: "Open Stencil",
         menu: &["Home", "Shapes", "More Shapes"],
         shortcut: None,
-        params: "path: text, optional, the stencil file (.diacraft-stencil, .vssx or .vssm) to open, and without it the file dialog is shown (the stencil is then the one the Shapes window shows)",
+        params: "path: text, optional, the stencil file (.rdrawcraft-stencil, .vssx or .vssm) to open, and without it the file dialog is shown (the stencil is then the one the Shapes window shows)",
     },
     UiCommand {
         id: "shapes.closeStencil",
@@ -994,7 +994,7 @@ pub const UI_COMMANDS: &[UiCommand] = &[
     },
     UiCommand {
         id: "app.about",
-        label: "About DiaCraft",
+        label: "About RDrawCraft",
         menu: &["File"],
         shortcut: None,
         params: "close: true to close the panel at once, and without it the panel opens (the octopus cover over the whole popup, with the version, the git release, the year and the licence with a link to \
@@ -1005,7 +1005,7 @@ pub const UI_COMMANDS: &[UiCommand] = &[
         label: "Third-Party Licences",
         menu: &["File"],
         shortcut: None,
-        params: "close: true to close the window at once, and without it the window opens (it shows THIRD-PARTY-LICENSES.txt, the libraries DiaCraft is built from and the licences they are under, in a \
+        params: "close: true to close the window at once, and without it the window opens (it shows THIRD-PARTY-LICENSES.txt, the libraries RDrawCraft is built from and the licences they are under, in a \
                  list that scrolls with the wheel, the bar, Page Up, Page Down, Home, End and the arrow keys, needs no drawing and goes on Escape or its Close button)",
     },
     UiCommand { id: "app.ownWindow", label: "Open in Its Own Window", menu: &["File"], shortcut: None, params: "none" },
@@ -1153,7 +1153,7 @@ fn fallback_area() -> egui::Rect {
     egui::Rect::from_min_size(egui::Pos2::ZERO, egui::vec2(1000.0, 600.0))
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Runs the window command `id` if there is one. `None`: it is not a window command, so the engine has it.
     pub(crate) fn run_window_command(&mut self, id: &str, params: &Value) -> Option<Result<Value>> {
         let spec = find_ui_command(id)?;

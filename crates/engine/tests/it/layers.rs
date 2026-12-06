@@ -2,8 +2,8 @@
 //! and the
 //! decisions in `docs/editing-commands.md`, "Layers".
 
-use diacraft_doc::{CellAddr, Document, Lookup, Owner, RowKey, SectionKey};
-use diacraft_engine::Session;
+use rdrawcraft_doc::{CellAddr, Document, Lookup, Owner, RowKey, SectionKey};
+use rdrawcraft_engine::Session;
 use serde_json::{Value as Json, json};
 
 use crate::edit::{doc, drop_shape};
@@ -383,7 +383,7 @@ fn layer_calls_are_in_the_registry_with_their_words() {
 fn a_hostile_page_of_layers_is_met_with_a_refusal_in_words() {
     use std::sync::Arc;
 
-    use diacraft_doc::{Cell, CellName, Row, Section, Value};
+    use rdrawcraft_doc::{Cell, CellName, Row, Section, Value};
 
     let mut s = blank_session();
     // A page holding the most layers it can: the rows are put in the model directly (a command reads the table once for each layer it makes).
@@ -454,9 +454,9 @@ fn a_layer_with_snap_clear_is_no_target_for_a_shape_moved_to_it_and_a_shape_on_n
 
 /// How much of the first sheet of a print of the drawing is ink: the pixels that are not clear.
 fn ink_on_paper(s: &Session) -> usize {
-    let planned = diacraft_engine::print::plan(doc(s), diacraft_engine::print::Pages::All).unwrap();
+    let planned = rdrawcraft_engine::print::plan(doc(s), rdrawcraft_engine::print::Pages::All).unwrap();
     let (_, sheet) = planned.sheet(0).expect("a sheet");
-    let drawn = diacraft_render::Renderer::new().render_sheet(doc(s), sheet, 20.0);
+    let drawn = rdrawcraft_render::Renderer::new().render_sheet(doc(s), sheet, 20.0);
     drawn.rgba_premul.chunks(4).filter(|px| px.get(3).is_some_and(|a| *a != 0)).count()
 }
 
@@ -514,7 +514,7 @@ fn the_layers_and_the_selection_by_type_read_one_table_and_one_list_the_same_way
     let by_type = run(&mut s, "select.by_type", json!({"types": ["shape"]}));
     assert_eq!(by_type["ids"], json!([]), "both shapes are on the locked layer");
     assert_eq!(by_type["locked"], 2);
-    let standing = diacraft_engine::draw::layers::page_standing(doc(&s), 1).unwrap();
+    let standing = rdrawcraft_engine::draw::layers::page_standing(doc(&s), 1).unwrap();
     assert!(standing.get(&a).is_some_and(|st| st.locked) && standing.get(&b).is_some_and(|st| st.locked));
 }
 

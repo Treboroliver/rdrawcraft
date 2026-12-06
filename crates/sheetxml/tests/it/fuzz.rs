@@ -2,13 +2,13 @@
 //! never panic, never hang, read the same twice, and spend no more than the budgets they were given.
 //!
 //! **A clean run of this finds nothing a crafted input does not** (25 million clean runs missed a 972 KB file that hung the container):
-//! the cost of a sheet's size is in `hostile.rs`, built by hand, and the whole package is fuzzed in `diacraft-vsdx`. `cargo fuzz run
+//! the cost of a sheet's size is in `hostile.rs`, built by hand, and the whole package is fuzzed in `rdrawcraft-vsdx`. `cargo fuzz run
 //! sheetxml_read` (`crates/sheetxml/fuzz`) runs the same reading on bytes, with coverage.
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{MAX_CELLS_PER_CONTAINER, MAX_ROWS_PER_SECTION, MAX_SECTIONS_PER_SHEET};
-use diacraft_sheetxml::build::sheet_only_el;
-use diacraft_sheetxml::{Caps, Vocabulary};
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{MAX_CELLS_PER_CONTAINER, MAX_ROWS_PER_SECTION, MAX_SECTIONS_PER_SHEET};
+use rdrawcraft_sheetxml::build::sheet_only_el;
+use rdrawcraft_sheetxml::{Caps, Vocabulary};
 use proptest::prelude::*;
 
 use super::{BIG, EXT, Ext, MAIN, Main, read_el};
@@ -164,7 +164,7 @@ proptest! {
             end += 1;
         }
         let mutated = format!("{}{snippet}{}", &seed[..at], &seed[end..]);
-        if let Ok(tree) = diacraft_container::xml::parse(mutated.as_bytes()) {
+        if let Ok(tree) = rdrawcraft_container::xml::parse(mutated.as_bytes()) {
             reads_alike::<Main>(&tree, BIG);
             let _ = EXT;
         }

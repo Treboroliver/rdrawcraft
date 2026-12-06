@@ -14,7 +14,7 @@
 //! through one that starts to be, is made again when something asks (a change of the shape or of a connector). Only a two-dimensional shape has these choices:
 //! a connector, a line or a guide named is refused in words.
 
-use diacraft_doc::{CellAddr, CellEdit, Document, Owner, ShapeRef, ShapeType, SheetRef, Value};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, Owner, ShapeRef, ShapeType, SheetRef, Value};
 
 use super::obstacle::{self, HiddenLayers, NEITHER, PLACEABLE, ROUTABLE, flags_of, obj_kind, read_candidate};
 use super::read::Reader;
@@ -281,7 +281,7 @@ mod tests {
 
     use std::sync::Arc;
 
-    use diacraft_doc::{Shape, ShapeList};
+    use rdrawcraft_doc::{Shape, ShapeList};
 
     use super::super::{NODES_WALKED, page_mut};
     use super::*;
@@ -300,17 +300,17 @@ mod tests {
         let mut doc = page_of(30_000);
         let ids: Vec<u32> = (0..4_096).map(|k| 1 + k * 7).collect();
         NODES_WALKED.with(|c| c.set(0));
-        diacraft_doc::work::reset();
+        rdrawcraft_doc::work::reset();
         let change = BehaviorChange { route_through_x: Some(true), plow: Some(Plow::Always), ..BehaviorChange::default() };
         assert_eq!(set_behavior(&mut doc, 1, &ids, &change).unwrap(), 4_096);
         assert!(NODES_WALKED.with(std::cell::Cell::get) <= 30_000, "one walk of the page to write the shapes");
-        assert_eq!(diacraft_doc::work::finds_visited(), 0, "no search for a shape by its ID");
+        assert_eq!(rdrawcraft_doc::work::finds_visited(), 0, "no search for a shape by its ID");
         NODES_WALKED.with(|c| c.set(0));
         let read = shape_behavior(&doc, 1, &ids).unwrap();
         assert_eq!(read.len(), 4_096);
         assert!(read.iter().all(|b| b.route_through_x && b.plow == Plow::Always && b.why_not.is_some()));
         assert!(NODES_WALKED.with(std::cell::Cell::get) <= 30_000, "one walk of the page to read them");
-        assert_eq!(diacraft_doc::work::finds_visited(), 0);
+        assert_eq!(rdrawcraft_doc::work::finds_visited(), 0);
         // The same call again writes nothing.
         assert_eq!(set_behavior(&mut doc, 1, &ids, &change).unwrap(), 0);
     }

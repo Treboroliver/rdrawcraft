@@ -4,13 +4,13 @@
 //! LibreOffice drew the text in its fallback face. Now the name is the one of the declared face of **the family the paragraph's own text is in**, as the cells say it, and a name that is declared, or
 //! that no cell of the paragraph can stand for, is written as the file had it.
 //!
-//! The drawing is built in code from the ODF 1.4 Part 3 vocabulary (`style:font-face` §16.23, the text properties §16.29); the model is read from it, goes through the `.diacraft` codec as a visit
+//! The drawing is built in code from the ODF 1.4 Part 3 vocabulary (`style:font-face` §16.23, the text properties §16.29); the model is read from it, goes through the `.rdrawcraft` codec as a visit
 //! does, and has faces taken out of its table before it is written.
 
 use std::sync::Arc;
 
-use diacraft_doc::FaceName;
-use diacraft_odg::{Limits, WriteOptions, read, write_with};
+use rdrawcraft_doc::FaceName;
+use rdrawcraft_odg::{Limits, WriteOptions, read, write_with};
 
 use crate::drawing::Drawing;
 use crate::visit_styles::{part, source_of, through_codec};
@@ -80,7 +80,7 @@ fn family(content: &str, name: &str) -> Option<String> {
 
 #[test]
 fn a_graphic_style_selects_the_exact_face_name_for_each_script() {
-    use diacraft_doc::{Cell, CellAddr, RowKey, Value};
+    use rdrawcraft_doc::{Cell, CellAddr, RowKey, Value};
 
     let style = r##"<style:style style:name="gr1" style:family="graphic"><style:text-properties style:font-name="Body" style:font-name-asian="Body" style:font-name-complex="Body" fo:color="#AABBCC"/></style:style>"##;
     let mut drawing = Drawing::a4().auto(style).page(&crate::visit_styles::rect("gr1"));

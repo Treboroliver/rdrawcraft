@@ -8,10 +8,10 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::Document;
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, cell, shape};
-use diacraft_vsdx::{OriginalBytes, WriteOptions, Written, write_with};
+use rdrawcraft_doc::Document;
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, cell, shape};
+use rdrawcraft_vsdx::{OriginalBytes, WriteOptions, Written, write_with};
 
 use crate::model_writer::{model_write, text_of};
 use crate::read_ok;
@@ -186,7 +186,7 @@ fn a_save_into_a_file_leaves_the_names_the_file_holds_as_they_are_edited_or_not(
     assert!(said(&unedited).is_empty(), "{:?}", unedited.warnings);
     let mut edited = doc.clone();
     let page = Arc::make_mut(edited.pages.get_mut(0).unwrap());
-    page.shapes.push(Arc::new(diacraft_doc::Shape::new(12)));
+    page.shapes.push(Arc::new(rdrawcraft_doc::Shape::new(12)));
     let written = save_into(&edited, &bytes, Some(&doc));
     assert_eq!(names_of(&written.bytes), each(&["page1", "page1", "Page-1"]));
     assert!(said(&written).is_empty(), "{:?}", written.warnings);
@@ -242,16 +242,16 @@ fn a_drawing_made_from_the_model_of_another_save_is_written_the_same_names_again
 #[test]
 fn keep_page_names_gives_a_drawing_of_a_thousand_pages_one_name_each_and_finds_nothing_more_to_rename_in_what_it_gave() {
     // The pages of a drawing at the limit, all called "page1": the work is a pass over the pages and one number for each, and what it gives is what it keeps.
-    let many = vec!["page1"; diacraft_doc::MAX_PAGES];
+    let many = vec!["page1"; rdrawcraft_doc::MAX_PAGES];
     let doc = drawing(&many);
-    let kept = diacraft_vsdx::keep_page_names(&doc, None).expect("every page is renamed");
-    assert_eq!(kept.renamed.len(), diacraft_doc::MAX_PAGES);
+    let kept = rdrawcraft_vsdx::keep_page_names(&doc, None).expect("every page is renamed");
+    assert_eq!(kept.renamed.len(), rdrawcraft_doc::MAX_PAGES);
     let names: Vec<(String, String)> = kept.doc.pages.iter().map(|p| (p.name.to_string(), p.name_u.as_deref().unwrap_or("").to_owned())).collect();
     assert_names_are_kept(&names);
     assert_eq!(names.last().map(|n| n.0.as_str()), Some("Page-1000"));
-    assert!(diacraft_vsdx::keep_page_names(&kept.doc, None).is_none(), "the names it gave stand");
+    assert!(rdrawcraft_vsdx::keep_page_names(&kept.doc, None).is_none(), "the names it gave stand");
     // A drawing whose names stand is not copied, and says nothing.
-    assert!(diacraft_vsdx::keep_page_names(&drawing(&["Page-1", "Overview"]), None).is_none());
+    assert!(rdrawcraft_vsdx::keep_page_names(&drawing(&["Page-1", "Overview"]), None).is_none());
     // The words of a thousand renamed pages are cut: the first five by place and the count of the rest.
     let words = kept.words();
     assert!(words.starts_with("1000 pages were given a new name in the file"), "{words}");
@@ -268,7 +268,7 @@ fn a_page_that_stands_as_the_file_holds_it_is_not_renamed_and_a_session_that_sti
     Arc::make_mut(session.pages.get_mut(0).unwrap()).name_u = Some(Arc::from("page1"));
     session.rename_page(2, "page2").unwrap();
     Arc::make_mut(session.pages.get_mut(1).unwrap()).name_u = Some(Arc::from("page2"));
-    let kept = diacraft_vsdx::keep_page_names(&session, Some(&file)).expect("the session's names are not the file's");
+    let kept = rdrawcraft_vsdx::keep_page_names(&session, Some(&file)).expect("the session's names are not the file's");
     assert!(kept.renamed.is_empty(), "{:?}", kept.renamed);
     assert_eq!(kept.doc.pages.iter().map(|p| p.name.to_string()).collect::<Vec<_>>(), ["Page-1", "Page-2"]);
     let written = save_into(&session, &bytes, Some(&file));
@@ -296,36 +296,36 @@ fn a_model_whose_pages_are_renamed_is_an_edited_save_even_when_it_says_its_conte
     let written = model_write(&renamed, true);
     assert_eq!(names_of(&written.bytes), each(&["Page-1", "Page-2"]));
     let app = text_of(&written.bytes, "/docProps/app.xml");
-    assert!(app.contains("<Application>DiaCraft</Application>"), "{app}");
+    assert!(app.contains("<Application>RDrawCraft</Application>"), "{app}");
 }
 
 // ---- the formulas that name a page the writer renamed ---------------------------------------------------------------------------------------
 
 /// The text of the formula of a cell and the value it holds, in a sheet.
-fn cell_of(sheet: &diacraft_doc::Sheet, name: &str) -> (String, String) {
+fn cell_of(sheet: &rdrawcraft_doc::Sheet, name: &str) -> (String, String) {
     let cell = sheet.cell(name).unwrap_or_else(|| panic!("no cell {name}"));
     let formula = match &cell.formula {
-        diacraft_doc::FormulaSlot::Local(f) => f.source.to_string(),
+        rdrawcraft_doc::FormulaSlot::Local(f) => f.source.to_string(),
         other => format!("{other:?}"),
     };
     (formula, cell.value.as_ref().map(|v| v.text().to_owned()).unwrap_or_default())
 }
 
 fn shape_cell(doc: &Document, page: u32, id: u32, name: &str) -> (String, String) {
-    let at = doc.find_shape(diacraft_doc::Owner::Page(page), id).unwrap_or_else(|| panic!("no shape {id} on page {page}"));
+    let at = doc.find_shape(rdrawcraft_doc::Owner::Page(page), id).unwrap_or_else(|| panic!("no shape {id} on page {page}"));
     let shape = doc.shape(&at).unwrap();
     assert_eq!(shape.sheet.cell(name).and_then(|c| c.error.clone()), None, "the cell {name} of shape {id} holds no error");
     cell_of(&shape.sheet, name)
 }
 
-fn formula_edit(text: &str, value: &str) -> diacraft_doc::CellEdit {
-    diacraft_doc::CellEdit::Formula { formula: Arc::new(diacraft_formula::parse(text)), value: Some(diacraft_doc::Value::from_text(value)) }
+fn formula_edit(text: &str, value: &str) -> rdrawcraft_doc::CellEdit {
+    rdrawcraft_doc::CellEdit::Formula { formula: Arc::new(rdrawcraft_formula::parse(text)), value: Some(rdrawcraft_doc::Value::from_text(value)) }
 }
 
 /// A drawing whose pages are `page1` and `page2` (the names an `.odg` gives) and a repeated name, with a formula that names a page in every place a sheet is held: a shape, a member of a
 /// group, a page's sheet, a master and its shape, a style and the document's sheet.
 fn drawing_with_formulas() -> Document {
-    use diacraft_testkit::build::{MasterBuilder, StyleBuilder};
+    use rdrawcraft_testkit::build::{MasterBuilder, StyleBuilder};
     let group = ShapeBuilder::new(20).group().child(ShapeBuilder::new(21).formula("Height", "Pages['page2']!Sheet.1!Height+1", "3"));
     let mut doc = DocBuilder::new()
         .style(1, StyleBuilder::new().name("Linked").formula("LineWeight", "Pages[page1]!Sheet.10!Width*0.01", "0.04"))
@@ -362,10 +362,10 @@ fn drawing_with_formulas() -> Document {
     Arc::make_mut(doc.pages.get_mut(2).unwrap()).name_u = Some(Arc::from("7"));
     Arc::make_mut(doc.pages.get_mut(3).unwrap()).name_u = Some(Arc::from("8"));
     doc.write_cell(
-        &diacraft_doc::SheetRef::Document,
-        &diacraft_doc::CellAddr::direct("Probe"),
+        &rdrawcraft_doc::SheetRef::Document,
+        &rdrawcraft_doc::CellAddr::direct("Probe"),
         formula_edit("Pages[page2]!PageWidth", "11"),
-        diacraft_doc::WriteOrigin::AutomationForce,
+        rdrawcraft_doc::WriteOrigin::AutomationForce,
     )
     .unwrap();
     doc
@@ -384,7 +384,7 @@ fn the_formulas_that_name_a_page_the_writer_renamed_name_its_new_name_everywhere
     assert_eq!(shape_cell(&doc, 1, 21, "Height"), ("Pages[Page-2]!Sheet.1!Height+1".into(), "3".into()));
     assert_eq!(cell_of(&doc.page(2).unwrap().sheet, "PageHeight"), ("Pages[Page-1]!PageHeight".into(), "8.5".into()));
     assert_eq!(cell_of(&doc.master(1).unwrap().sheet, "PageWidth"), ("Pages[Page-2]!PageWidth".into(), "11".into()));
-    let master_shape = doc.shape(&doc.find_shape(diacraft_doc::Owner::Master(1), 5).unwrap()).unwrap();
+    let master_shape = doc.shape(&doc.find_shape(rdrawcraft_doc::Owner::Master(1), 5).unwrap()).unwrap();
     assert_eq!(cell_of(&master_shape.sheet, "Width"), ("Pages[Page-1]!Sheet.10!Width".into(), "4".into()));
     assert_eq!(cell_of(&doc.style(1).unwrap().sheet, "LineWeight"), ("Pages[Page-1]!Sheet.10!Width*0.01".into(), "0.04".into()));
     assert_eq!(cell_of(&doc.sheet, "Probe"), ("Pages[Page-2]!PageWidth".into(), "11".into()));
@@ -449,10 +449,10 @@ fn a_save_into_a_file_follows_the_page_it_renames_in_the_formulas_of_the_pages_i
     added.add_page(Some("page5")).unwrap();
     added
         .write_cell(
-            &diacraft_doc::SheetRef::Shape(diacraft_doc::ShapeRef::top(diacraft_doc::Owner::Page(1), 0)),
-            &diacraft_doc::CellAddr::direct("Height"),
+            &rdrawcraft_doc::SheetRef::Shape(rdrawcraft_doc::ShapeRef::top(rdrawcraft_doc::Owner::Page(1), 0)),
+            &rdrawcraft_doc::CellAddr::direct("Height"),
             formula_edit("Pages[page5]!PageWidth+1", "9"),
-            diacraft_doc::WriteOrigin::Drawing,
+            rdrawcraft_doc::WriteOrigin::Drawing,
         )
         .unwrap();
     let written = save_into(&added, &bytes, Some(&file));
@@ -463,9 +463,9 @@ fn a_save_into_a_file_follows_the_page_it_renames_in_the_formulas_of_the_pages_i
 // ---- the hyperlinks that name a page the writer renamed -------------------------------------------------------------------------------------
 
 /// A row of a shape's `Hyperlink` section, with the `SubAddress` and, for a link outside the drawing, the `Address`, as plain text.
-fn link_row(row: &str, address: Option<&str>, sub_address: &str) -> Vec<(diacraft_doc::CellAddr, diacraft_doc::Cell)> {
-    let at = |cell: &str| diacraft_doc::CellAddr::in_row("Hyperlink", None, diacraft_doc::RowKey::Name(Arc::from(row)), cell);
-    let text = |t: &str| diacraft_doc::Cell::constant(diacraft_doc::Value::from_text(t)).with_unit("STR");
+fn link_row(row: &str, address: Option<&str>, sub_address: &str) -> Vec<(rdrawcraft_doc::CellAddr, rdrawcraft_doc::Cell)> {
+    let at = |cell: &str| rdrawcraft_doc::CellAddr::in_row("Hyperlink", None, rdrawcraft_doc::RowKey::Name(Arc::from(row)), cell);
+    let text = |t: &str| rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text(t)).with_unit("STR");
     let mut cells = vec![(at("SubAddress"), text(sub_address))];
     if let Some(address) = address {
         cells.push((at("Address"), text(address)));
@@ -484,11 +484,11 @@ fn shape_with_links(id: u32, rows: &[(&str, Option<&str>, &str)]) -> ShapeBuilde
 }
 
 fn link_text(doc: &Document, page: u32, id: u32, row: &str, cell: &str) -> String {
-    let at = doc.find_shape(diacraft_doc::Owner::Page(page), id).unwrap_or_else(|| panic!("no shape {id} on page {page}"));
+    let at = doc.find_shape(rdrawcraft_doc::Owner::Page(page), id).unwrap_or_else(|| panic!("no shape {id} on page {page}"));
     let shape = doc.shape(&at).unwrap();
-    let addr = diacraft_doc::CellAddr::in_row("Hyperlink", None, diacraft_doc::RowKey::Name(Arc::from(row)), cell);
+    let addr = rdrawcraft_doc::CellAddr::in_row("Hyperlink", None, rdrawcraft_doc::RowKey::Name(Arc::from(row)), cell);
     match shape.sheet.lookup(&addr) {
-        diacraft_doc::Lookup::Found(c) => c.value.as_ref().map(|v| v.text().to_owned()).unwrap_or_default(),
+        rdrawcraft_doc::Lookup::Found(c) => c.value.as_ref().map(|v| v.text().to_owned()).unwrap_or_default(),
         _ => panic!("no cell {cell} in the row {row}"),
     }
 }
@@ -534,7 +534,7 @@ fn a_hyperlink_that_names_a_page_the_writer_renamed_as_plain_text_names_its_new_
 
 #[test]
 fn a_hyperlink_in_a_master_a_style_and_a_page_sheet_follows_the_page_and_a_link_a_save_into_a_file_leaves_is_left() {
-    use diacraft_testkit::build::MasterBuilder;
+    use rdrawcraft_testkit::build::MasterBuilder;
     let mut master = MasterBuilder::new().name("Box").shape(shape_with_links(5, &[("Row_1", None, "page2")]));
     for (addr, cell) in link_row("Row_1", None, "page1") {
         master = master.set(addr, cell);
@@ -546,17 +546,17 @@ fn a_hyperlink_in_a_master_a_style_and_a_page_sheet_follows_the_page_and_a_link_
     let doc = DocBuilder::new().master(1, master).page(1, page_one).page(2, PageBuilder::new().name("page2").shape(ShapeBuilder::new(1))).build();
     let written = new_file(&doc);
     let (back, _) = read_ok(&written.bytes);
-    let row = |sheet: &diacraft_doc::Sheet| match sheet.lookup(&diacraft_doc::CellAddr::in_row(
+    let row = |sheet: &rdrawcraft_doc::Sheet| match sheet.lookup(&rdrawcraft_doc::CellAddr::in_row(
         "Hyperlink",
         None,
-        diacraft_doc::RowKey::Name(Arc::from("Row_1")),
+        rdrawcraft_doc::RowKey::Name(Arc::from("Row_1")),
         "SubAddress",
     )) {
-        diacraft_doc::Lookup::Found(c) => c.value.as_ref().map(|v| v.text().to_owned()).unwrap_or_default(),
+        rdrawcraft_doc::Lookup::Found(c) => c.value.as_ref().map(|v| v.text().to_owned()).unwrap_or_default(),
         _ => panic!("no row"),
     };
     assert_eq!(row(&back.master(1).unwrap().sheet), "Page-1");
-    let master_shape = back.shape(&back.find_shape(diacraft_doc::Owner::Master(1), 5).unwrap()).unwrap();
+    let master_shape = back.shape(&back.find_shape(rdrawcraft_doc::Owner::Master(1), 5).unwrap()).unwrap();
     assert_eq!(row(&master_shape.sheet), "Page-2");
     assert_eq!(row(&back.page(1).unwrap().sheet), "Page-2");
     assert!(said(&written)[0].contains("3 hyperlinks that named such a page now name it by its new name"), "{:?}", written.warnings);

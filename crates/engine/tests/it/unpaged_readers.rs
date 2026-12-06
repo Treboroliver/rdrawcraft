@@ -8,9 +8,9 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use diacraft_doc::{Cell, CellAddr, RowKey, Value as Held};
-use diacraft_engine::Session;
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_doc::{Cell, CellAddr, RowKey, Value as Held};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 use serde_json::json;
 
 use crate::page_readers::{Cost, PAGES, counted, error, exact, timed_twin, value};
@@ -22,7 +22,7 @@ fn total() -> CellAddr {
 }
 
 /// The document's `User.Total`, worked out from the width of shape 3 of the page "Plan".
-fn with_total(mut doc: diacraft_doc::Document) -> diacraft_doc::Document {
+fn with_total(mut doc: rdrawcraft_doc::Document) -> rdrawcraft_doc::Document {
     Arc::make_mut(&mut doc.sheet).set_cell(&total(), Cell::with_formula("Pages[Plan]!Sheet.3!Width*3", Some(Held::from_text("15")))).unwrap();
     doc
 }

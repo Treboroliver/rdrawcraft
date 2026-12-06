@@ -1,13 +1,13 @@
-//! A flat drawing's save and the data of a group. A package keeps a group's own data (a cell beyond its frame, a section) in DiaCraft's document file, in a `group` entry; a flat
-//! document has no such file (`specs` gives it one element for DiaCraft's own data and no more), and the flat writer compared the group's data with nothing and wrote none of
+//! A flat drawing's save and the data of a group. A package keeps a group's own data (a cell beyond its frame, a section) in RDrawCraft's document file, in a `group` entry; a flat
+//! document has no such file (`specs` gives it one element for RDrawCraft's own data and no more), and the flat writer compared the group's data with nothing and wrote none of
 //! it: an edit of it was **no edit**, and the save was the file's own bytes. The specification asks the other thing of it (and the project rule of its item: a change to what a package
 //! keeps in the document file is refused in words, never dropped), and so a flat save of a group that holds data of its own is refused, with nothing written. What the group's own markup gives it (a
 //! graphic style, glue points, a title and a description) is no data of its own, and is saved with the group moved or resized as before.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Row, Section, Value};
-use diacraft_odg::{Limits, OriginalPackage, WriteError, WriteOptions, WriteWork, write_counted};
+use rdrawcraft_doc::{Cell, CellName, Document, Row, Section, Value};
+use rdrawcraft_odg::{Limits, OriginalPackage, WriteError, WriteOptions, WriteWork, write_counted};
 
 use crate::drawing::Drawing;
 use crate::flat::Flat;

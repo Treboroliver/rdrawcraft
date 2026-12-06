@@ -1,15 +1,15 @@
 //! The pages of a drawing changed in bulk: hostile counts of pages, and the cost of adding, taking away and reversing them, which is held to the number of pages by
 //! counting what each loop walks and never by time (`WriteWork`: edits, page steps, bytes).
 //!
-//! A drawing holds at most `diacraft_doc::MAX_PAGES` (1,000) pages: the reader refuses a file of more, so a save never writes one and a model of more is refused before the file is
+//! A drawing holds at most `rdrawcraft_doc::MAX_PAGES` (1,000) pages: the reader refuses a file of more, so a save never writes one and a model of more is refused before the file is
 //! read. The brief's 10,000 pages are refused here; the reversal of 5,000 pages is the planning code's own test (`write::structure::tests`), which needs no file, and a whole save is
 //! reversed at the most pages a drawing may hold.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Page, SharedVec};
-use diacraft_odg::Limits;
-use diacraft_odg::{OriginalPackage, WriteError, WriteOptions, WriteWork, Written, read, write_counted};
+use rdrawcraft_doc::{Page, SharedVec};
+use rdrawcraft_odg::Limits;
+use rdrawcraft_odg::{OriginalPackage, WriteError, WriteOptions, WriteWork, Written, read, write_counted};
 
 use crate::drawing::Drawing;
 use crate::write_core::{Open, open};

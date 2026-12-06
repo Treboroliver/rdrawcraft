@@ -5,10 +5,10 @@
 //! The numbers here are the cost model written down, not what the reader printed: an element costs one item and one for each attribute, and
 //! a text, comment or instruction it keeps costs one (`Limits::max_items`).
 
-use diacraft_doc::{Document, MAX_MASTERS, MAX_NAME_BYTES, Section, TextPart};
-use diacraft_opc::Package;
-use diacraft_testkit::package::{CT_DRAWING, CT_PAGES, MasterSpec, NS_2012, NS_R, OD, PageSpec, Pkg, VIS, VsdxBuilder, cell, shape, shape_with};
-use diacraft_vsdx::{Limits, VsdxError};
+use rdrawcraft_doc::{Document, MAX_MASTERS, MAX_NAME_BYTES, Section, TextPart};
+use rdrawcraft_opc::Package;
+use rdrawcraft_testkit::package::{CT_DRAWING, CT_PAGES, MasterSpec, NS_2012, NS_R, OD, PageSpec, Pkg, VIS, VsdxBuilder, cell, shape, shape_with};
+use rdrawcraft_vsdx::{Limits, VsdxError};
 
 use crate::timing::pages_sharing_one_part;
 use crate::{doc_of, first_shape, read_err, read_ok, read_with};
@@ -126,11 +126,11 @@ fn items_of_pages(pages: usize, shapes: usize) -> usize {
 fn xml_bytes_are_the_sizes_of_the_parts_parsed_and_the_budget_is_exact() {
     let bytes = VsdxBuilder::new().page(PageSpec::new(1, "P").shapes(&shape(1, &cell("Width", "1")))).master(MasterSpec::new(1, "M")).build();
     let (_, report) = read_ok(&bytes);
-    let package = Package::read(&bytes, &diacraft_opc::Limits::default()).unwrap();
+    let package = Package::read(&bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     let size = |name: &str| package.part(name).unwrap().len() as u64;
     // The XML parts parsed, and the relationships parts read (a relationships part is charged to the same budget before it is parsed: eighty
     // pages with a hundred thousand relationships each cost 21 seconds and 1.1 GB that no budget saw).
-    let rels = |part: &str| package.part(&diacraft_opc::name::rels_part_name(part)).map_or(0, |b| b.len() as u64);
+    let rels = |part: &str| package.part(&rdrawcraft_opc::name::rels_part_name(part)).map_or(0, |b| b.len() as u64);
     let expected = size(&report.document_part)
         + size("/visio/pages/pages.xml")
         + size("/visio/pages/page1.xml")
@@ -183,12 +183,12 @@ fn picture_bytes_are_spent_and_the_budget_is_exact() {
 
 #[test]
 fn a_property_part_and_the_solutions_index_over_the_small_part_budget_are_not_read_and_say_so() {
-    let (_, report) = read_ok(&VsdxBuilder::new().solution("DiaCraft", "<SolutionXML Name=\"DiaCraft\"/>").build());
+    let (_, report) = read_ok(&VsdxBuilder::new().solution("RDrawCraft", "<SolutionXML Name=\"RDrawCraft\"/>").build());
     assert_eq!(report.warning_count("properties_over_budget"), 0);
     let limits = Limits { max_small_part_bytes: 40, ..Limits::default() };
-    let (_, report) = read_with(&VsdxBuilder::new().solution("DiaCraft", "<SolutionXML Name=\"DiaCraft\"/>").build(), &limits);
+    let (_, report) = read_with(&VsdxBuilder::new().solution("RDrawCraft", "<SolutionXML Name=\"RDrawCraft\"/>").build(), &limits);
     assert_eq!(report.warning_count("properties_over_budget"), 2, "core and app, both over 40 bytes");
-    assert_eq!(report.diacraft, Some(diacraft_vsdx::DiacraftPart::Unreadable("solutions index too large")));
+    assert_eq!(report.rdrawcraft, Some(rdrawcraft_vsdx::RdrawcraftPart::Unreadable("solutions index too large")));
 }
 
 #[test]
@@ -257,7 +257,7 @@ fn a_relationship_id_is_found_by_the_namespace_its_prefix_is_bound_to() {
     let pkg = Pkg::new()
         .part("/visio/pages/pages.xml", CT_PAGES, pages)
         .rel("/visio/document.xml", "rId50", &format!("{VIS}pages"), "pages/pages.xml")
-        .part("/visio/pages/page1.xml", diacraft_testkit::package::CT_PAGE, page)
+        .part("/visio/pages/page1.xml", rdrawcraft_testkit::package::CT_PAGE, page)
         .rel("/visio/pages/pages.xml", "rId1", &format!("{VIS}page"), "page1.xml");
     let (doc, _) = read_ok(&VsdxBuilder::new().without_pages_part().with(pkg).build());
     assert_eq!(doc.pages.get(0).unwrap().shapes.len(), 0, "x:id is not a relationship id");
@@ -426,14 +426,14 @@ fn a_part_that_pages_share_is_charged_its_cells_for_each_use() {
     assert_eq!(class(&read_err(&bytes, &Limits { max_cells: base + 29, ..Limits::default() })), "too_many_cells");
 }
 
-// ------------------------------------------------------------------------------------------------------------ the DiaCraft version
+// ------------------------------------------------------------------------------------------------------------ the RDrawCraft version
 
 #[test]
-fn the_version_the_diacraft_part_states_is_cut_to_thirty_two_characters() {
+fn the_version_the_rdrawcraft_part_states_is_cut_to_thirty_two_characters() {
     let version = "v".repeat(40);
     let xml = format!(
-        "<SolutionXML Name=\"DiaCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\" dc:version=\"{version}\"><dc:Item/></dc:Data></SolutionXML>"
+        "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\" dc:version=\"{version}\"><dc:Item/></dc:Data></SolutionXML>"
     );
-    let (_, report) = read_ok(&VsdxBuilder::new().solution("DiaCraft", &xml).build());
-    assert_eq!(report.diacraft, Some(diacraft_vsdx::DiacraftPart::Loaded { version: "v".repeat(32), children: 1 }));
+    let (_, report) = read_ok(&VsdxBuilder::new().solution("RDrawCraft", &xml).build());
+    assert_eq!(report.rdrawcraft, Some(rdrawcraft_vsdx::RdrawcraftPart::Loaded { version: "v".repeat(32), children: 1 }));
 }

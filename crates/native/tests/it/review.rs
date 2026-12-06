@@ -2,15 +2,15 @@
 //! and where a test needs one that another program zipped, it is a package this writer made and the ZIP builder wrote again with the headers a tool of its own would give.
 use std::sync::Arc;
 
-use diacraft_container::Limits as ContainerLimits;
-use diacraft_container::zip::{Archive, Method};
-use diacraft_doc::{Document, Page, ShapeList};
-use diacraft_native::{Limits, NativeError, Previous, ReadNote, State, WriteOptions, read, write};
+use rdrawcraft_container::Limits as ContainerLimits;
+use rdrawcraft_container::zip::{Archive, Method};
+use rdrawcraft_doc::{Document, Page, ShapeList};
+use rdrawcraft_native::{Limits, NativeError, Previous, ReadNote, State, WriteOptions, read, write};
 
 use crate::util::*;
 use crate::zipbuild::Item;
 
-fn save_from(doc: &Document, state: &State, bytes: &[u8], decoded: &diacraft_native::Decoded) -> diacraft_native::Written {
+fn save_from(doc: &Document, state: &State, bytes: &[u8], decoded: &rdrawcraft_native::Decoded) -> rdrawcraft_native::Written {
     write(doc, state, Some(&Previous { bytes, decoded }), &WriteOptions::default()).unwrap()
 }
 
@@ -144,7 +144,7 @@ fn an_entry_that_is_not_in_the_method_this_writer_picks_is_written_afresh() {
 fn a_part_named_twice_by_the_lists_is_damage() {
     // 3.3 and 2.10: the lists are exact. The same page named twice, a page and a master that name one entry, and a master named twice.
     let mut doc = drawing_of(vec![Page::new(1, "One"), Page::new(2, "Two")]);
-    doc.masters = diacraft_doc::SharedVec::from_vec(vec![Arc::new(master(1, "M")), Arc::new(master(2, "N"))]);
+    doc.masters = rdrawcraft_doc::SharedVec::from_vec(vec![Arc::new(master(1, "M")), Arc::new(master(2, "N"))]);
     let ours = write_doc(&doc);
     let with_document = |change: &dyn Fn(String) -> String| {
         let items =
@@ -287,8 +287,8 @@ fn an_extra_part_is_copied_only_while_its_bytes_are_the_allocation_it_was() {
     let bytes = own.bytes;
     let (mut doc, opened) = open_ok(&bytes);
     let part = doc.parts.get(0).unwrap().clone();
-    let new = diacraft_doc::Part { bytes: Arc::from(b"CHECK THE MARGINS".to_vec()), ..(*part).clone() };
-    doc.parts = diacraft_doc::SharedVec::from_vec(vec![Arc::new(new)]);
+    let new = rdrawcraft_doc::Part { bytes: Arc::from(b"CHECK THE MARGINS".to_vec()), ..(*part).clone() };
+    doc.parts = rdrawcraft_doc::SharedVec::from_vec(vec![Arc::new(new)]);
     let saved = save_from(&doc, &opened.state, &bytes, &opened.decoded);
     assert_eq!(entry(&saved.bytes, "notes/review.txt"), b"CHECK THE MARGINS");
     // And the part that was not changed is still the entry that was read, copied as it was.
@@ -403,7 +403,7 @@ fn a_flag_of_the_manifest_is_one_zero_true_or_false() {
 #[test]
 fn a_class_of_damage_that_has_no_sentence_says_that_a_part_is_not_what_the_format_says() {
     assert_eq!(NativeError::Damaged("no_such_class").to_string(), "the file is damaged: a part of it is not what the format says");
-    assert_eq!(NativeError::NotNative.to_string(), "this is not a DiaCraft file");
+    assert_eq!(NativeError::NotNative.to_string(), "this is not a RDrawCraft file");
     assert_eq!(NativeError::Unwritable("why").to_string(), "why");
     assert_eq!(NativeError::TooLarge("the file is large").to_string(), "the file is large");
 }
@@ -665,9 +665,9 @@ fn a_version_of_ten_digits_or_more_is_a_version_and_a_larger_major_is_named() {
         );
         package(&items)
     };
-    assert_eq!(refused(&with("4294967295.0")).to_string(), "made by a newer DiaCraft (format 4294967295.0)");
-    assert_eq!(refused(&with("9999999999.7")).to_string(), "made by a newer DiaCraft (format 9999999999.7)");
-    assert_eq!(refused(&with("9999999999999999999.0")).to_string(), "made by a newer DiaCraft (format 9999999999999999999.0)");
+    assert_eq!(refused(&with("4294967295.0")).to_string(), "made by a newer RDrawCraft (format 4294967295.0)");
+    assert_eq!(refused(&with("9999999999.7")).to_string(), "made by a newer RDrawCraft (format 9999999999.7)");
+    assert_eq!(refused(&with("9999999999999999999.0")).to_string(), "made by a newer RDrawCraft (format 9999999999999999999.0)");
     // A minor of that size opens, and the version says the largest it can.
     assert_eq!(open_ok(&with("1.4294967295")).1.format, (1, 4_294_967_295));
     assert_eq!(open_ok(&with("1.9999999999")).1.format, (1, u32::MAX));
@@ -681,16 +681,16 @@ fn a_part_of_an_unknown_role_is_charged_to_the_pool_of_blobs_before_it_is_read()
     // (to about two megabytes here), a picture of 100 kB and a part of a megabyte fit it, and a part of three do not.
     let read_with = |extra: usize| {
         let mut doc = drawing_of(vec![page_showing(1, &[&patterned(3, 100_000)])]);
-        let part = diacraft_doc::Part {
-            format: diacraft_doc::Format::Native,
+        let part = rdrawcraft_doc::Part {
+            format: rdrawcraft_doc::Format::Native,
             name: Arc::from("notes/big.bin"),
             media_type: Arc::from("application/octet-stream"),
-            role: diacraft_doc::PartRole::Other,
-            manifest: diacraft_doc::RawAttrs::from_pairs([("role", "annotation")]),
+            role: rdrawcraft_doc::PartRole::Other,
+            manifest: rdrawcraft_doc::RawAttrs::from_pairs([("role", "annotation")]),
             rels: Arc::new(Vec::new()),
             bytes: patterned(4, extra),
         };
-        doc.parts = diacraft_doc::SharedVec::from_vec(vec![Arc::new(part)]);
+        doc.parts = rdrawcraft_doc::SharedVec::from_vec(vec![Arc::new(part)]);
         let bytes = write_doc(&doc);
         let limits = Limits { max_memory: bytes.len() as u64 + (10 << 20), ..Limits::default() };
         (read(&bytes, &limits), doc)
@@ -784,7 +784,7 @@ fn a_preview_of_a_file_another_tool_zipped_is_not_kept_when_the_drawing_changed_
     let mut first = (*pages[0]).clone();
     first.name = Arc::from("Renamed");
     pages[0] = Arc::new(first);
-    back.pages = diacraft_doc::SharedVec::from_vec(pages);
+    back.pages = rdrawcraft_doc::SharedVec::from_vec(pages);
     let saved = save_from(&back, &opened.state, &theirs, &opened.decoded);
     assert!(!names(&saved.bytes).contains(&"preview.png".to_owned()));
     // An entry that is no picture, one that is too large for a preview, and one whose checksum fails are left out (2.8: a writer MAY leave the preview out), and the save is made.

@@ -10,9 +10,9 @@
 //!    And what the model keeps of them (`keep.rs`: the title and the properties, the fields kept whole, the settings tree).
 //! 3. **`styles.xml`**, its tree parsed now: the font faces, the common and default styles and their dashes, markers,
 //!    gradients and list styles, its automatic styles and page layouts, the layer set, and the master pages. Then the root style (the default
-//!    styles over DiaCraft's new-drawing root), the style sheets, and the background pages of the master pages
+//!    styles over RDrawCraft's new-drawing root), the style sheets, and the background pages of the master pages
 //!    that hold shapes. The tree is dropped. Each style's property values are parsed once, as the style is read
-//!    (`typed.rs`), and the names it holds (a dash, a gradient, a marker, the styles its DiaCraft links name) are looked up once, when the
+//!    (`typed.rs`), and the names it holds (a dash, a gradient, a marker, the styles its RDrawCraft links name) are looked up once, when the
 //!    part that holds the style has been read (`StyleSet::resolve`): a run, a paragraph, a list item or a shape that shows the style reads
 //!    what was found, whatever the length of the strings the style holds.
 //! 4. **`content.xml`**, its tree parsed likewise: its font faces and automatic styles, then each `draw:page` with its shapes. The tree is
@@ -66,8 +66,8 @@ mod unread;
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
-use diacraft_container::xml::{self, El};
-use diacraft_doc::{Document, Value};
+use rdrawcraft_container::xml::{self, El};
+use rdrawcraft_doc::{Document, Value};
 
 use crate::error::{LimitKind, Missing, OdgError};
 use crate::index::ShapeIndex;
@@ -104,7 +104,7 @@ pub(crate) const ITEM_BYTES: usize = 64;
 pub(crate) mod cost {
     use std::mem::size_of;
 
-    use diacraft_doc::{Cell, CellName, Row, Section, Shape, Sheet};
+    use rdrawcraft_doc::{Cell, CellName, Row, Section, Shape, Sheet};
 
     use super::ITEM_BYTES;
 
@@ -121,35 +121,35 @@ pub(crate) mod cost {
     pub(crate) const SECTION_CELLS: usize = NODE.div_ceil(ITEM_BYTES);
     /// The extension slot of a shape that holds `.odg` data (`Shape::ext`): the allocation behind its pointer, rounded up to whole items. The attributes and
     /// the nodes it holds are charged on their own, where they are made.
-    pub(crate) const EXT_SHAPE: usize = (ARC + size_of::<diacraft_doc::ExtData<diacraft_doc::OdfShape>>()).div_ceil(ITEM_BYTES);
+    pub(crate) const EXT_SHAPE: usize = (ARC + size_of::<rdrawcraft_doc::ExtData<rdrawcraft_doc::OdfShape>>()).div_ceil(ITEM_BYTES);
     /// The extension slot of a page that holds `.odg` data (`Page::ext`).
-    pub(crate) const EXT_PAGE: usize = (ARC + size_of::<diacraft_doc::ExtData<diacraft_doc::OdfPage>>()).div_ceil(ITEM_BYTES);
+    pub(crate) const EXT_PAGE: usize = (ARC + size_of::<rdrawcraft_doc::ExtData<rdrawcraft_doc::OdfPage>>()).div_ceil(ITEM_BYTES);
     /// The extension slot of a style sheet that holds `.odg` data (`Style::ext`).
-    pub(crate) const EXT_STYLE: usize = (ARC + size_of::<diacraft_doc::ExtData<diacraft_doc::OdfStyle>>()).div_ceil(ITEM_BYTES);
+    pub(crate) const EXT_STYLE: usize = (ARC + size_of::<rdrawcraft_doc::ExtData<rdrawcraft_doc::OdfStyle>>()).div_ceil(ITEM_BYTES);
     /// The extension slot of the document (`Document::ext`): one, whatever it holds.
-    pub(crate) const EXT_DOC: usize = (ARC + size_of::<diacraft_doc::ExtData<diacraft_doc::OdfDoc>>()).div_ceil(ITEM_BYTES);
+    pub(crate) const EXT_DOC: usize = (ARC + size_of::<rdrawcraft_doc::ExtData<rdrawcraft_doc::OdfDoc>>()).div_ceil(ITEM_BYTES);
     /// The extension slot of a `Connection` row that holds a glue point's attributes (`Row::ext`).
-    pub(crate) const EXT_ROW: usize = (ARC + size_of::<diacraft_doc::ExtData<diacraft_doc::OdfRow>>()).div_ceil(ITEM_BYTES);
+    pub(crate) const EXT_ROW: usize = (ARC + size_of::<rdrawcraft_doc::ExtData<rdrawcraft_doc::OdfRow>>()).div_ceil(ITEM_BYTES);
     /// The extension slot of a text that holds the file's paragraphs (`Text::ext`).
-    pub(crate) const EXT_TEXT: usize = (ARC + size_of::<diacraft_doc::ExtData<diacraft_doc::OdfText>>()).div_ceil(ITEM_BYTES);
+    pub(crate) const EXT_TEXT: usize = (ARC + size_of::<rdrawcraft_doc::ExtData<rdrawcraft_doc::OdfText>>()).div_ceil(ITEM_BYTES);
     /// The extension slot of a picture's `ForeignData` that holds the `draw:image` attributes.
-    pub(crate) const EXT_FOREIGN: usize = (ARC + size_of::<diacraft_doc::ExtData<diacraft_doc::Kept>>()).div_ceil(ITEM_BYTES);
+    pub(crate) const EXT_FOREIGN: usize = (ARC + size_of::<rdrawcraft_doc::ExtData<rdrawcraft_doc::Kept>>()).div_ceil(ITEM_BYTES);
     /// One held value of a shape (`OdfShape::held`), in whole items: the list is made exactly as long as it is (`shrink_to_fit`), so that `n` values are `n * 40 + 16` bytes (the
     /// allocation's own) and `n` items cover them.
-    pub(crate) const HELD: usize = size_of::<diacraft_doc::Held>().div_ceil(ITEM_BYTES);
+    pub(crate) const HELD: usize = size_of::<rdrawcraft_doc::Held>().div_ceil(ITEM_BYTES);
     /// One paragraph of a text's `OdfText` (`OdfParagraph`), in whole items.
-    pub(crate) const TEXT_PARAGRAPH: usize = size_of::<diacraft_doc::OdfParagraph>().div_ceil(ITEM_BYTES);
+    pub(crate) const TEXT_PARAGRAPH: usize = size_of::<rdrawcraft_doc::OdfParagraph>().div_ceil(ITEM_BYTES);
     /// One level of the lists round a paragraph (`OdfListLevel`), in whole items.
-    pub(crate) const TEXT_LEVEL: usize = size_of::<diacraft_doc::OdfListLevel>().div_ceil(ITEM_BYTES);
+    pub(crate) const TEXT_LEVEL: usize = size_of::<rdrawcraft_doc::OdfListLevel>().div_ceil(ITEM_BYTES);
     /// One run of a paragraph (`OdfRun`), in whole items.
-    pub(crate) const TEXT_RUN: usize = size_of::<diacraft_doc::OdfRun>().div_ceil(ITEM_BYTES);
+    pub(crate) const TEXT_RUN: usize = size_of::<rdrawcraft_doc::OdfRun>().div_ceil(ITEM_BYTES);
     /// A shape and its sheet, each an allocation of its own behind an `Arc` and each rounded up to whole items, and the sheet's first
     /// node of cells.
     pub(crate) const SHAPE: usize =
         (ARC + size_of::<Shape>()).div_ceil(ITEM_BYTES) + (ARC + size_of::<Sheet>()).div_ceil(ITEM_BYTES) + NODE.div_ceil(ITEM_BYTES);
 
     /// What text of `n` bytes is charged, in bytes: **nine eighths of its length, rounded up**, the eighth that the law of the memory tests holds
-    /// for the size classes of the app's allocator beside what the model keeps (`diacraft_sheetxml::model::cost::text_bytes`, the codec's). Text charged by its length
+    /// for the size classes of the app's allocator beside what the model keeps (`rdrawcraft_sheetxml::model::cost::text_bytes`, the codec's). Text charged by its length
     /// alone fell short of the law by it on a kind made mostly of text: a paragraph of 64 KiB was charged 0.991 of what the law asks, a kept text of 1 MiB 0.894.
     pub(crate) const fn text(n: usize) -> usize {
         n.saturating_add(n.div_ceil(8))
@@ -181,24 +181,24 @@ pub(crate) mod cost {
     /// the index of the read ([`crate::index::PageShapes`], which the engine holds beside the model). Counted, an empty page kept 3,016 bytes in 20
     /// allocations and was charged 44 items: 2,816 bytes, where the law asks 3,875.
     pub(crate) const PAGE: usize = priced(
-        held(ARC + size_of::<diacraft_doc::Page>())
+        held(ARC + size_of::<rdrawcraft_doc::Page>())
             + held(ARC + size_of::<Sheet>())
             + 4 * held(ARC)
-            + slot(size_of::<std::sync::Arc<diacraft_doc::Page>>())
+            + slot(size_of::<std::sync::Arc<rdrawcraft_doc::Page>>())
             + slot(size_of::<crate::index::PageShapes>()),
     );
 
     /// A part of a text (`Text::parts`: a run of characters, a marker, a field) beside the bytes of its characters: its place in the list of parts, which grows by
     /// doubling, and the `Arc<str>` of a run of characters. It was one item; counted, a paragraph of a span (a run of characters, a marker and a run of
     /// characters more) kept 640 bytes in 3 allocations and was charged 10 items, where the law asks 792.
-    pub(crate) const TEXT_PART: usize = priced(slot(size_of::<diacraft_doc::TextPart>()) + held(ARC));
+    pub(crate) const TEXT_PART: usize = priced(slot(size_of::<rdrawcraft_doc::TextPart>()) + held(ARC));
 
     /// A node of markup kept whole in a list of kept nodes (`Passthrough`), beside the items of the markup itself (`shapes::element_cost`): its place in the list,
     /// which grows by doubling. It was not charged; counted, a kept hyperlink's wrapper round a rectangle kept 752 bytes in 17 allocations and was
     /// charged 18 items, where the law asks 1,254.
-    pub(crate) const KEPT_SLOT: usize = priced(slot(size_of::<diacraft_doc::Placed>()));
+    pub(crate) const KEPT_SLOT: usize = priced(slot(size_of::<rdrawcraft_doc::Placed>()));
 
-    /// The marker section `User.DiaCraftRoute` of a connector, beside its one cell: the section and its row behind their `Arc`s, the list of its rows (room for four at
+    /// The marker section `User.RDrawCraftRoute` of a connector, beside its one cell: the section and its row behind their `Arc`s, the list of its rows (room for four at
     /// the first), the row's node of cells, its name and its place in the sheet's list of sections. It was charged a section and a row (24 items); counted
     /// A connector kept 9,616 bytes in 49 allocations and was charged 187 items, where the law asks 11,995.
     pub(crate) const ROUTE_MARKER: usize = priced(
@@ -206,7 +206,7 @@ pub(crate) mod cost {
             + held(4 * size_of::<std::sync::Arc<Row>>())
             + held(ARC + size_of::<Row>())
             + held(NODE)
-            + held(ARC + "DiaCraftRoute".len())
+            + held(ARC + "RDrawCraftRoute".len())
             + slot(size_of::<std::sync::Arc<Section>>()),
     );
 
@@ -223,7 +223,7 @@ pub(crate) mod cost {
     /// A `Connect` row of a connector's glued end: its place in the page's list of connects, which grows by doubling, and its two cell names (`BeginX` or `EndX`,
     /// and `PinX` or `Connections.X<n>`, at most 24 bytes each). It was four items; counted, a glued connector's two ends kept 400 bytes in 4
     /// allocations and were charged 8 items, where the law asks 546.
-    pub(crate) const CONNECT: usize = priced(slot(size_of::<diacraft_doc::Connect>()) + 2 * held(ARC + 24));
+    pub(crate) const CONNECT: usize = priced(slot(size_of::<rdrawcraft_doc::Connect>()) + 2 * held(ARC + 24));
 }
 
 /// Reads the drawing in `bytes` within `limits`. See the module documentation.
@@ -272,7 +272,7 @@ pub(crate) struct Reader<'l> {
     shapes_left: usize,
     text_left: usize,
     pub media_left: u64,
-    /// What is left of the bytes DiaCraft's entries of one file may hold (`ext::items::MAX_CARRIED_BYTES`).
+    /// What is left of the bytes RDrawCraft's entries of one file may hold (`ext::items::MAX_CARRIED_BYTES`).
     pub(crate) carried_left: u64,
     pub forms: cells::Forms,
     /// Each style's text shown in cells, by a hash of the text, so that two places holding equal texts share one value
@@ -289,15 +289,15 @@ pub(crate) struct Reader<'l> {
     once: HashSet<&'static str>,
     /// Style names already warned of as naming no style (one warning per name).
     missing: HashSet<u64>,
-    /// The sheet reader the fragments of DiaCraft's extension are read through, with the budgets of this read.
+    /// The sheet reader the fragments of RDrawCraft's extension are read through, with the budgets of this read.
     pub(crate) ext: crate::ext::payload::ReadState,
-    /// DiaCraft's document file's entries for groups, read before the pages so that a group is given its data as it is built.
+    /// RDrawCraft's document file's entries for groups, read before the pages so that a group is given its data as it is built.
     pub(crate) groups: crate::ext::docfile::Groups,
     /// Style names already warned of as held twice by one container (one warning per name), by a hash of the name.
     repeated: HashSet<u64>,
     /// The `Layer` section a page with no layer set of its own was given (the document's), found at the first such page: `Some(None)` for a document whose layer set
     /// holds no row, `None` while no page has been read without a layer set of its own.
-    document_layers: Option<Option<std::sync::Arc<diacraft_doc::Section>>>,
+    document_layers: Option<Option<std::sync::Arc<rdrawcraft_doc::Section>>>,
     /// The font faces the two parts' `office:font-face-decls` declared, held as the document's font table (`keep.rs`).
     pub(crate) faces: keep::Faces,
     /// What the document's containers hold that no field reads (`unread.rs`).
@@ -345,7 +345,7 @@ impl<'l> Reader<'l> {
             shared_long: HashSet::new(),
             once: HashSet::new(),
             missing: HashSet::new(),
-            ext: crate::ext::payload::ReadState::new(diacraft_sheetxml::Caps {
+            ext: crate::ext::payload::ReadState::new(rdrawcraft_sheetxml::Caps {
                 cells: limits.max_cells,
                 items: limits.max_items,
                 formula_nodes: limits.max_items.saturating_mul(ITEM_BYTES) / cells::FORMULA_NODE_BYTES,
@@ -366,9 +366,9 @@ impl<'l> Reader<'l> {
         if unknown > 0 {
             self.warn("unknown_shape_type", || {
                 if unknown == 1 {
-                    "1 custom shape is of a kind DiaCraft does not know and is drawn as a box".to_owned()
+                    "1 custom shape is of a kind RDrawCraft does not know and is drawn as a box".to_owned()
                 } else {
-                    format!("{unknown} custom shapes are of a kind DiaCraft does not know and are drawn as boxes")
+                    format!("{unknown} custom shapes are of a kind RDrawCraft does not know and are drawn as boxes")
                 }
             });
         }
@@ -676,7 +676,7 @@ impl<'l> Reader<'l> {
         if crate::Form::of(bytes) == crate::Form::Flat {
             return self.read_flat(bytes);
         }
-        let mut work = diacraft_container::Work::default();
+        let mut work = rdrawcraft_container::Work::default();
         // The two trees are parsed one at a time, each when it is converted, so that a read never holds both (`Package::read_deferred`).
         let package = Package::read_kept(bytes, self.limits, &mut work);
         self.report.work.package = work;
@@ -775,7 +775,7 @@ impl<'l> Reader<'l> {
         pages::read_content_styles(self, &mut names, &tree, &mut set)?;
         set.resolve(self, first);
         res.prepare(self, &set);
-        // DiaCraft's document file is read ahead of the pages (a group's data is put on the group as it is built); what else it holds goes over the document after.
+        // RDrawCraft's document file is read ahead of the pages (a group's data is put on the group as it is built); what else it holds goes over the document after.
         let mut file = crate::ext::docfile::parse(self, &package)?;
         if let Some(root) = &file {
             self.groups = crate::ext::docfile::read_groups(self, root)?;
@@ -802,19 +802,19 @@ impl<'l> Reader<'l> {
         let mut doc = Document::empty();
         let mut index = ShapeIndex::default();
         pages::assemble(self, &mut doc, &mut index, pages, masters)?;
-        doc.styles = diacraft_doc::SharedVec::from_vec(sheets.into_styles());
+        doc.styles = rdrawcraft_doc::SharedVec::from_vec(sheets.into_styles());
         self.report.stats.styles = doc.styles.len();
         // The document's own ODF data: the definitions, the layer set and the style elements kept whole.
         let fill_entries = odfdoc::finish(self, &mut doc, std::mem::take(&mut set.doc), Some(&package))?;
-        // DiaCraft's document file, over what the markup gave.
+        // RDrawCraft's document file, over what the markup gave.
         if self.groups.unclaimed() > 0 {
-            self.warn("diacraft_group_unknown", || {
-                "DiaCraft's document file holds data for a page the drawing does not have by that name".to_owned()
+            self.warn("rdrawcraft_group_unknown", || {
+                "RDrawCraft's document file holds data for a page the drawing does not have by that name".to_owned()
             });
         }
         if self.groups.left_over() > 0 {
-            self.warn("diacraft_group_unclaimed", || {
-                "DiaCraft's document file holds data for a group that its page does not have by that name (it was renamed or taken away in another program): that data is not read".to_owned()
+            self.warn("rdrawcraft_group_unclaimed", || {
+                "RDrawCraft's document file holds data for a group that its page does not have by that name (it was renamed or taken away in another program): that data is not read".to_owned()
             });
         }
         self.report.native = crate::ext::docfile::apply(self, &mut doc, file.as_mut(), Some(&package))?;
@@ -823,7 +823,7 @@ impl<'l> Reader<'l> {
         self.report.native.new_page_layers = match self.document_layers.take() {
             Some(rows) => rows,
             None => {
-                let mut bare = diacraft_doc::Sheet::default();
+                let mut bare = rdrawcraft_doc::Sheet::default();
                 layers::layer_rows(self, &mut bare, set.layers.as_deref())?;
                 bare.sections.pop()
             }
@@ -851,7 +851,7 @@ impl<'l> Reader<'l> {
 
     /// The tree of `name`, one of the package's two tree parts, parsed now and counted.
     fn tree(&mut self, package: &mut Package, name: &str) -> Option<Result<El, OdgError>> {
-        let mut work = diacraft_container::Work::default();
+        let mut work = rdrawcraft_container::Work::default();
         // The reader's trees have a tighter item cap than the package layer's (`Limits::max_read_xml_nodes`).
         let mut limits = self.limits.clone();
         limits.container.xml.max_nodes = limits.container.xml.max_nodes.min(limits.max_read_xml_nodes);
@@ -870,7 +870,7 @@ impl<'l> Reader<'l> {
             return Ok(None);
         }
         self.report.work.small_part_bytes = self.report.work.small_part_bytes.saturating_add(bytes.len() as u64);
-        let mut work = diacraft_container::Work::default();
+        let mut work = rdrawcraft_container::Work::default();
         let tree =
             xml::parse_counted(bytes, &self.limits.container.xml, &mut work).map_err(|error| OdgError::Xml { part: name.to_owned(), error })?;
         self.report.work.package.xml_events = self.report.work.package.xml_events.saturating_add(work.xml_events);
@@ -1033,7 +1033,7 @@ mod tests {
         let limits = Limits::default();
         let mut r = Reader::new(&limits);
         r.forms.cell("Width*0.5", 1.0, None);
-        let nodes = diacraft_formula::parse("Width*0.5").node_count();
+        let nodes = rdrawcraft_formula::parse("Width*0.5").node_count();
         assert!(r.take_items(3).is_ok());
         assert_eq!(r.report.work.items, 3 + ((2 * 9 + nodes * 128) as u64).div_ceil(64));
         assert_eq!(r.report.work.formula_nodes, nodes as u64);

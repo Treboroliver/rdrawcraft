@@ -1,17 +1,17 @@
-//! A regression of the change, found by the 0.2.4 gate: a plain trip of an `.odg` through `.diacraft` (open, Save As `.diacraft`, reopen, Save As `.odg`: the command
-//! line's `roundtrip --via diacraft`) keeps **the dash each line is drawn with**.
+//! A regression of the change, found by the 0.2.4 gate: a plain trip of an `.odg` through `.rdrawcraft` (open, Save As `.rdrawcraft`, reopen, Save As `.odg`: the command
+//! line's `roundtrip --via rdrawcraft`) keeps **the dash each line is drawn with**.
 //!
 //! A style that says `draw:stroke="dash"` and names no `draw:stroke-dash` takes its dash from the parent that names one (ODF 1.4 Part 3, 16.3: a style's properties are its own and its parent's,
-//! the child's first), and a style that has none in its whole chain is drawn by the program that reads it in its own way. The trip used to write DiaCraft's own dash 2 (700% and 500% of the weight) for
+//! the child's first), and a style that has none in its whole chain is drawn by the program that reads it in its own way. The trip used to write RDrawCraft's own dash 2 (700% and 500% of the weight) for
 //! both: the stand-in of the cells' `LinePattern` 2, which the model writer wrote beside the held `draw:stroke="dash"`. The owner's ruling on the second (2026-11-27, "Keep the file's form"): a
-//! chain that names no dash names none after the trip either, and the other program draws what it drew for the source; DiaCraft draws its own default dash for it. **A dash the person sets in
-//! DiaCraft is still written** (`odg_dashes.rs`).
+//! chain that names no dash names none after the trip either, and the other program draws what it drew for the source; RDrawCraft draws its own default dash for it. **A dash the person sets in
+//! RDrawCraft is still written** (`odg_dashes.rs`).
 //!
 //! The vectors are made by code from the ODF vocabulary. The oracle is a resolver of its own: it reads the markup that comes out, walks each shape's style chain as ODF says and gives the stroke
 //! and the dash (name and definition) the shape is drawn with, to be compared with the source's.
 
-use diacraft_container::xml::{El, parse};
-use diacraft_engine::Session;
+use rdrawcraft_container::xml::{El, parse};
+use rdrawcraft_engine::Session;
 use proptest::prelude::*;
 use proptest::test_runner::{Config, RngAlgorithm, TestCaseError, TestRng, TestRunner};
 use serde_json::json;
@@ -30,12 +30,12 @@ struct Level {
 }
 
 /// The dashes a drawing defines in its common styles: another make's, whose runs are none of the table's (`Pebble`, a mark of 0.10 cm and a gap of 0.08 cm: 2 and 1.6 weights of the 0.05 cm
-/// line), another make's whose runs are the table's pattern 9 (`Fine_20_Dots`: 0.15 cm and 0.15 cm, 3 and 3 weights), and one of DiaCraft's own (pattern 4).
+/// line), another make's whose runs are the table's pattern 9 (`Fine_20_Dots`: 0.15 cm and 0.15 cm, 3 and 3 weights), and one of RDrawCraft's own (pattern 4).
 const DEFINITIONS: &str = concat!(
     r#"<draw:stroke-dash draw:name="Pebble" draw:display-name="Pebble" draw:style="rect" draw:dots1="1" draw:dots1-length="0.10cm" draw:distance="0.08cm"/>"#,
     r#"<draw:stroke-dash draw:name="Fine_20_Dots" draw:display-name="Fine Dots" draw:style="rect" draw:dots1="1" draw:dots1-length="0.15cm" draw:distance="0.15cm"/>"#,
-    r#"<draw:stroke-dash draw:name="DiaCraft_20_dash_20_4" draw:display-name="DiaCraft dash 4" draw:style="rect" draw:dots1="1" draw:dots1-length="700%" draw:dots2="1" draw:dots2-length="0%" draw:distance="500%"/>"#,
-    r#"<draw:stroke-dash draw:name="DiaCraft_20_dash_20_4_20_flat" draw:display-name="DiaCraft dash 4 flat" draw:style="rect" draw:dots1="1" draw:dots1-length="800%" draw:dots2="1" draw:dots2-length="100%" draw:distance="400%"/>"#
+    r#"<draw:stroke-dash draw:name="RDrawCraft_20_dash_20_4" draw:display-name="RDrawCraft dash 4" draw:style="rect" draw:dots1="1" draw:dots1-length="700%" draw:dots2="1" draw:dots2-length="0%" draw:distance="500%"/>"#,
+    r#"<draw:stroke-dash draw:name="RDrawCraft_20_dash_20_4_20_flat" draw:display-name="RDrawCraft dash 4 flat" draw:style="rect" draw:dots1="1" draw:dots1-length="800%" draw:dots2="1" draw:dots2-length="100%" draw:distance="400%"/>"#
 );
 
 /// The name of the style at depth `k` of a chain: `gr1` for the shapes' own, the common styles `Kerb`, `Kerb2`, ...
@@ -178,12 +178,12 @@ fn drawn(bytes: &[u8]) -> Vec<Drawn> {
         .collect()
 }
 
-/// The plain visit: `source` saved as `a.diacraft`, which a session of its own opens and saves as `b.odg`. Gives `b.odg`.
+/// The plain visit: `source` saved as `a.rdrawcraft`, which a session of its own opens and saves as `b.odg`. Gives `b.odg`.
 fn visit(dir: &Dir, source: &[u8]) -> Vec<u8> {
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.write("v.odg", source) }));
-    run(&mut s, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
-    let mut t = opened(&dir.path("a.diacraft"));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
+    let mut t = opened(&dir.path("a.rdrawcraft"));
     run(&mut t, "file.save_as", json!({ "path": dir.path("b.odg") }));
     dir.read("b.odg")
 }
@@ -252,7 +252,7 @@ fn u_a_chain_that_names_no_dash_names_none_after_the_trip() {
     let content = part_of(&back, "content.xml");
     let styles = part_of(&back, "styles.xml");
     assert!(!content.contains("draw:stroke-dash=") && !styles.contains("draw:stroke-dash="), "no style names a dash: {content}\n{styles}");
-    assert!(!styles.contains("DiaCraft_20_dash_20_2"), "and DiaCraft's own dash 2 is not defined for it: {styles}");
+    assert!(!styles.contains("RDrawCraft_20_dash_20_2"), "and RDrawCraft's own dash 2 is not defined for it: {styles}");
 }
 
 /// A line that says `dash` and names no dash itself, with no parent at all.
@@ -294,7 +294,7 @@ fn control_o_a_style_that_names_the_dash_itself_is_kept() {
 /// The dashes a person wrote for the table and the other makes' that match it, named in the line's own style or inherited, are kept as they are named.
 #[test]
 fn a_dash_of_the_table_or_one_that_matches_it_is_kept_whether_the_style_names_it_or_inherits_it() {
-    for dash in ["Fine_20_Dots", "DiaCraft_20_dash_20_4", "Pebble"] {
+    for dash in ["Fine_20_Dots", "RDrawCraft_20_dash_20_4", "Pebble"] {
         let named = keeps(&format!("{dash} named"), &[level(Some("dash"), Some(dash), true)]);
         let inherited = keeps(&format!("{dash} inherited"), &[level(Some("dash"), None, true), level(Some("dash"), Some(dash), false)]);
         let deep = keeps(
@@ -306,13 +306,13 @@ fn a_dash_of_the_table_or_one_that_matches_it_is_kept_whether_the_style_names_it
     }
 }
 
-/// A dash of DiaCraft's own that the file named in the form of its cap (a flat cap is the form) comes back as it was named: the cells say it, from the pattern and the cap.
+/// A dash of RDrawCraft's own that the file named in the form of its cap (a flat cap is the form) comes back as it was named: the cells say it, from the pattern and the cap.
 #[test]
-fn a_dash_of_diacraft_named_for_a_flat_cap_is_kept_with_the_cap() {
+fn a_dash_of_rdrawcraft_named_for_a_flat_cap_is_kept_with_the_cap() {
     for chain in [
-        vec![level(Some("dash"), Some("DiaCraft_20_dash_20_4_20_flat"), true)],
-        vec![level(Some("dash"), None, true), level(Some("dash"), Some("DiaCraft_20_dash_20_4_20_flat"), false)],
-        vec![level(Some("dash"), None, false), level(Some("dash"), Some("DiaCraft_20_dash_20_4_20_flat"), true)],
+        vec![level(Some("dash"), Some("RDrawCraft_20_dash_20_4_20_flat"), true)],
+        vec![level(Some("dash"), None, true), level(Some("dash"), Some("RDrawCraft_20_dash_20_4_20_flat"), false)],
+        vec![level(Some("dash"), None, false), level(Some("dash"), Some("RDrawCraft_20_dash_20_4_20_flat"), true)],
     ] {
         let found = keeps_with(&format!("{chain:?}"), &chain, "butt");
         assert!(found.is_empty(), "{found:#?}");
@@ -391,10 +391,10 @@ fn an_edit_of_something_else_spliced_into_the_file_keeps_each_shapes_dash() {
     assert!(found.is_empty(), "{found:#?}");
 }
 
-/// The dash DiaCraft's own makes for the pattern 5 under a round cap: its name, and the attributes of its definition (the table's row: a mark of 7 weights, two dots and a gap of 5).
+/// The dash RDrawCraft's own makes for the pattern 5 under a round cap: its name, and the attributes of its definition (the table's row: a mark of 7 weights, two dots and a gap of 5).
 fn own_dash_5() -> (String, Vec<(String, String)>) {
     let attrs = [
-        ("draw:display-name", "DiaCraft dash 5"),
+        ("draw:display-name", "RDrawCraft dash 5"),
         ("draw:style", "rect"),
         ("draw:dots1", "1"),
         ("draw:dots1-length", "700%"),
@@ -402,13 +402,13 @@ fn own_dash_5() -> (String, Vec<(String, String)>) {
         ("draw:dots2-length", "0%"),
         ("draw:distance", "500%"),
     ];
-    ("DiaCraft_20_dash_20_5".to_owned(), attrs.iter().map(|(k, v)| ((*k).to_owned(), (*v).to_owned())).collect())
+    ("RDrawCraft_20_dash_20_5".to_owned(), attrs.iter().map(|(k, v)| ((*k).to_owned(), (*v).to_owned())).collect())
 }
 
 /// **A dash the person sets is written as writes it**, over the dash the line took from its parent or named in its own style: the first shape takes the pattern 5, and the others, which
-/// share the style, are as they were. Through a `.diacraft` file and its model writer, and spliced into the file.
+/// share the style, are as they were. Through a `.rdrawcraft` file and its model writer, and spliced into the file.
 #[test]
-fn a_pattern_the_person_sets_is_written_as_a_dash_of_diacraft_through_both_writers() {
+fn a_pattern_the_person_sets_is_written_as_a_dash_of_rdrawcraft_through_both_writers() {
     for (name, chain) in vectors() {
         let source = drawing(&chain, "round").bytes();
         let before = drawn(&source);
@@ -419,12 +419,12 @@ fn a_pattern_the_person_sets_is_written_as_a_dash_of_diacraft_through_both_write
         });
         assert_eq!(after.first(), Some(&want), "{name}, spliced: the first shape is the dash the person set");
         assert_eq!(after.get(1..), before.get(1..), "{name}, spliced: the other shapes keep their dash");
-        // Through the model writer: the file saved as `.diacraft`, opened in a session of its own, edited and saved as an `.odg`.
+        // Through the model writer: the file saved as `.rdrawcraft`, opened in a session of its own, edited and saved as an `.odg`.
         let dir = Dir::new();
         let mut first = pinned();
         run(&mut first, "file.open", json!({ "path": dir.write("v.odg", &source) }));
-        run(&mut first, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
-        let mut second = opened(&dir.path("a.diacraft"));
+        run(&mut first, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
+        let mut second = opened(&dir.path("a.rdrawcraft"));
         let (page, ids) = page_and_shapes(&second);
         run(&mut second, "shape.format", json!({"ids": [ids[0]], "page": page, "pattern": 5}));
         run(&mut second, "file.save_as", json!({ "path": dir.path("b.odg") }));
@@ -435,7 +435,7 @@ fn a_pattern_the_person_sets_is_written_as_a_dash_of_diacraft_through_both_write
 }
 
 /// A line whose style says `dash` and names none, saved as it was, **draws what it drew**: another program reading the saved file finds no dash named in any style of the chain, and a second trip
-/// of the result names none either. (The file's form, the owner's ruling: DiaCraft draws its own default dash for it, and does not write it.)
+/// of the result names none either. (The file's form, the owner's ruling: RDrawCraft draws its own default dash for it, and does not write it.)
 #[test]
 fn a_dash_that_no_style_names_is_not_named_by_a_second_trip_either() {
     let chain = [level(Some("dash"), None, true), level(Some("dash"), None, false)];
@@ -444,7 +444,7 @@ fn a_dash_that_no_style_names_is_not_named_by_a_second_trip_either() {
     for (when, bytes) in [("once", &once), ("twice", &twice)] {
         let (content, styles) = (part_of(bytes, "content.xml"), part_of(bytes, "styles.xml"));
         assert!(!content.contains("stroke-dash=") && !styles.contains("stroke-dash=\""), "{when}: no style names a dash: {content}\n{styles}");
-        assert!(!styles.contains("DiaCraft_20_dash_20_2"), "{when}: and DiaCraft's own dash 2 is not defined for it: {styles}");
+        assert!(!styles.contains("RDrawCraft_20_dash_20_2"), "{when}: and RDrawCraft's own dash 2 is not defined for it: {styles}");
     }
 }
 
@@ -452,20 +452,20 @@ fn a_dash_that_no_style_names_is_not_named_by_a_second_trip_either() {
 fn levels() -> impl Strategy<Value = Level> {
     (
         prop_oneof![Just(None), Just(Some("solid")), Just(Some("none")), Just(Some("dash")), Just(Some("dash"))],
-        prop_oneof![Just(None), Just(None), Just(Some("Pebble")), Just(Some("Fine_20_Dots")), Just(Some("DiaCraft_20_dash_20_4"))],
+        prop_oneof![Just(None), Just(None), Just(Some("Pebble")), Just(Some("Fine_20_Dots")), Just(Some("RDrawCraft_20_dash_20_4"))],
         any::<bool>(),
     )
         .prop_map(|(stroke, dash, look)| Level { stroke, dash, look })
 }
 
-/// **Random chains of one to three styles, with and without dash names, keep the dash each is drawn with through an unedited trip**, under a round cap and under a flat one (a dash of DiaCraft's own
+/// **Random chains of one to three styles, with and without dash names, keep the dash each is drawn with through an unedited trip**, under a round cap and under a flat one (a dash of RDrawCraft's own
 /// is then named for the form of the cap). The look (the weight, the colour and the cap) is where the first level that says it is, and a chain where no level says it has it on the last one.
 #[test]
 fn a_random_chain_keeps_its_effective_dash_through_an_unedited_trip() {
-    // A longer run, and another seed, for a hunt by hand: `DIACRAFT_DASH_CASES` and `DIACRAFT_DASH_SEED` (the default is the fixed run of the gate, 120 cases of seed 7).
+    // A longer run, and another seed, for a hunt by hand: `RDRAWCRAFT_DASH_CASES` and `RDRAWCRAFT_DASH_SEED` (the default is the fixed run of the gate, 120 cases of seed 7).
     let from_env = |name: &str| std::env::var(name).ok().and_then(|v| v.parse::<u32>().ok());
-    let cases = from_env("DIACRAFT_DASH_CASES").unwrap_or(120);
-    let seed = u8::try_from(from_env("DIACRAFT_DASH_SEED").unwrap_or(7)).unwrap_or(7);
+    let cases = from_env("RDRAWCRAFT_DASH_CASES").unwrap_or(120);
+    let seed = u8::try_from(from_env("RDRAWCRAFT_DASH_SEED").unwrap_or(7)).unwrap_or(7);
     let config = Config { cases, failure_persistence: None, max_shrink_iters: 200, ..Config::default() };
     let mut runner = TestRunner::new_with_rng(config, TestRng::from_seed(RngAlgorithm::ChaCha, &[seed; 32]));
     let strategy = (proptest::collection::vec(levels(), 1..4), any::<bool>());
@@ -475,11 +475,11 @@ fn a_random_chain_keeps_its_effective_dash_through_an_unedited_trip() {
         {
             last.look = true;
         }
-        // A dash of DiaCraft's own is named for the form its cap draws, as DiaCraft writes it.
+        // A dash of RDrawCraft's own is named for the form its cap draws, as RDrawCraft writes it.
         if butt {
             for l in &mut chain {
-                if l.dash == Some("DiaCraft_20_dash_20_4") {
-                    l.dash = Some("DiaCraft_20_dash_20_4_20_flat");
+                if l.dash == Some("RDrawCraft_20_dash_20_4") {
+                    l.dash = Some("RDrawCraft_20_dash_20_4_20_flat");
                 }
             }
         }
@@ -492,12 +492,12 @@ fn a_random_chain_keeps_its_effective_dash_through_an_unedited_trip() {
     }
 }
 
-/// Writes each vector's source and what it becomes (the trip through `.diacraft`, and a save into the file after an edit of the fill) into the folder `DIACRAFT_DASH_VECTORS`, for a check of what
+/// Writes each vector's source and what it becomes (the trip through `.rdrawcraft`, and a save into the file after an edit of the fill) into the folder `RDRAWCRAFT_DASH_VECTORS`, for a check of what
 /// another program draws of them (a black box: the dash that program draws must be the one it drew for the source). Does nothing without the variable.
 #[test]
-#[ignore = "writes files for a check by another program: set DIACRAFT_DASH_VECTORS to a folder"]
+#[ignore = "writes files for a check by another program: set RDRAWCRAFT_DASH_VECTORS to a folder"]
 fn write_the_vectors_for_a_check_by_another_program() {
-    let Ok(folder) = std::env::var("DIACRAFT_DASH_VECTORS") else { return };
+    let Ok(folder) = std::env::var("RDRAWCRAFT_DASH_VECTORS") else { return };
     for (name, chain) in vectors() {
         let source = drawing(&chain, "round").bytes();
         std::fs::write(format!("{folder}/{name}_0_source.odg"), &source).unwrap();

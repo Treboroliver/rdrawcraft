@@ -2,7 +2,7 @@
 //! the dress has none of them, a row the dress made keeps its other cells, and a list is read no further than [`MAX_ROW_CELLS`].
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use diacraft_doc::{CellName, FormulaSlot, Row, Section};
+use rdrawcraft_doc::{CellName, FormulaSlot, Row, Section};
 
 use super::super::dress::{CellSet, MAX_ROW_CELLS, RowCell};
 use super::super::{CharRow, Dress, MasterSpec, More, Outline, TextSpec, build_master};
@@ -48,7 +48,7 @@ fn number(row: &Row, cell: &str) -> Option<f64> {
     row.cells.get(&CellName::new(cell)).and_then(|c| c.value.as_ref()?.number())
 }
 
-fn section(master: &diacraft_doc::Master, name: &str) -> Section {
+fn section(master: &rdrawcraft_doc::Master, name: &str) -> Section {
     let shape = master.shapes.get(0).unwrap();
     shape.sheet.sections.iter().find(|s| s.name.as_str() == name).map(|s| (**s).clone()).unwrap_or_else(|| panic!("no {name} section"))
 }

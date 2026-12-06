@@ -2,9 +2,9 @@
 //! makes on the connectors it crosses. `route_readers.rs` holds the move and the reset; these are the others, with the cost of each counted on a page where nothing reads a route (the
 //! commits it made before the readers of a route were worked out are the commits it makes).
 
-use diacraft_calc::{Budget, EvalOptions, recalc_all_with};
-use diacraft_doc::Document;
-use diacraft_engine::Session;
+use rdrawcraft_calc::{Budget, EvalOptions, recalc_all_with};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::Session;
 use serde_json::{Value, json};
 
 use crate::edit::{doc, drop_shape, geometry, id_of, num};
@@ -120,11 +120,11 @@ fn the_jumps_a_move_makes_on_a_connector_it_crosses_work_out_a_shape_tied_to_tha
     assert_eq!(check_session(&s), Ok(()));
 }
 
-/// The recalculation the commands made, counted: the commits and the steps of `diacraft_calc::work`.
+/// The recalculation the commands made, counted: the commits and the steps of `rdrawcraft_calc::work`.
 fn counted(s: &mut Session, command: &str, params: Value) -> (u64, u64) {
-    diacraft_calc::work::reset();
+    rdrawcraft_calc::work::reset();
     run(s, command, params);
-    (diacraft_calc::work::commits(), diacraft_calc::work::steps())
+    (rdrawcraft_calc::work::commits(), rdrawcraft_calc::work::steps())
 }
 
 #[test]
@@ -198,7 +198,7 @@ fn the_readers_of_many_routes_are_worked_out_in_step_with_the_routes_and_in_at_m
     assert!(steps_of[1] < 3 * steps_of[0], "30 routes took {} steps and 60 took {}", steps_of[0], steps_of[1]);
 }
 
-/// What the edits above cost on a page where nothing reads a route, as `(what, commits, steps)` of `diacraft_calc::work`: measured on the code before readers of a route were worked out.
+/// What the edits above cost on a page where nothing reads a route, as `(what, commits, steps)` of `rdrawcraft_calc::work`: measured on the code before readers of a route were worked out.
 const COST_BEFORE: [(&str, u64, u64); 7] = [
     ("a move", 1, 669),
     ("a move of both", 1, 537),

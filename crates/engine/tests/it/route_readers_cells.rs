@@ -2,9 +2,9 @@
 //! path through `POINTALONGPATH`): a shape whose pin is `Sheet.<c>!Geometry1.X2`, the last row's `X`, a row the route does not have until another edit gives it one, and a cell of the
 //! connector itself that reads its own row. A route is written whole, so the rows that were added or taken away are read as a full evaluation reads them.
 
-use diacraft_calc::{Budget, EvalOptions, recalc_all_with};
-use diacraft_doc::Document;
-use diacraft_engine::Session;
+use rdrawcraft_calc::{Budget, EvalOptions, recalc_all_with};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::Session;
 use serde_json::{Value, json};
 
 use crate::edit::{doc, drop_shape, geometry, id_of, num};
@@ -153,11 +153,11 @@ fn the_hops_a_move_gives_a_connector_it_crosses_are_read_by_the_cells_that_read_
     assert_eq!(check_session(&t.s), Ok(()));
 }
 
-/// The recalculation the commands made, counted: the commits and the steps of `diacraft_calc::work`.
+/// The recalculation the commands made, counted: the commits and the steps of `rdrawcraft_calc::work`.
 fn counted(s: &mut Session, command: &str, params: Value) -> (u64, u64) {
-    diacraft_calc::work::reset();
+    rdrawcraft_calc::work::reset();
     run(s, command, params);
-    (diacraft_calc::work::commits(), diacraft_calc::work::steps())
+    (rdrawcraft_calc::work::commits(), rdrawcraft_calc::work::steps())
 }
 
 #[test]

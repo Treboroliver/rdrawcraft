@@ -116,8 +116,8 @@ pub(crate) fn check_made(bytes: &[u8], retype: Retype, limits: &Limits, work: &m
 
 #[cfg(test)]
 mod tests {
-    use diacraft_container::Work;
-    use diacraft_container::zip::{ArchiveWriter, Method};
+    use rdrawcraft_container::Work;
+    use rdrawcraft_container::zip::{ArchiveWriter, Method};
 
     use super::*;
     use crate::package::{DRAWING_MEDIA_TYPE, TEMPLATE_MEDIA_TYPE};

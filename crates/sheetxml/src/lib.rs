@@ -1,10 +1,10 @@
-//! DiaCraft ShapeSheet XML codec: the `Cell`, `Section` and `Row` elements of a sheet, read into the document model and written back, for the
-//! VSDX package (`diacraft-vsdx`) and for the OpenDocument one (`diacraft-odg`).
+//! RDrawCraft ShapeSheet XML codec: the `Cell`, `Section` and `Row` elements of a sheet, read into the document model and written back, for the
+//! VSDX package (`rdrawcraft-vsdx`) and for the OpenDocument one (`rdrawcraft-odg`).
 //!
 //! The model is the ShapeSheet: a sheet holds cells, sections and rows, and a cell holds a formula and a cached value with a unit. A file
 //! format that carries it as XML carries it in these elements, and this crate is the one place that knows how: which attribute is a cell's
 //! formula, which a row's index, what a cell with a text or a child inside it keeps, which cells are the first of their name, what a section
-//! with no name is. It was carved out of `diacraft-vsdx` with no change in what it reads or writes.
+//! with no name is. It was carved out of `rdrawcraft-vsdx` with no change in what it reads or writes.
 //!
 //! # What is here
 //!
@@ -31,16 +31,16 @@
 //!
 //! # The whole-model codec ([`model`])
 //!
-//! [`model`] is a codec of its own kind: it writes the whole [`diacraft_doc::Document`] (its pages, masters, styles, shapes, text, pictures and everything the
-//! model keeps without a field) as trees of XML in DiaCraft's namespace, and reads them back so that `decode(encode(m)) == m` by value, for the `.diacraft`
-//! package and for the carriers of DiaCraft's data in a VSDX file and an `.odg`. It shares with the modules above only their names for a
+//! [`model`] is a codec of its own kind: it writes the whole [`rdrawcraft_doc::Document`] (its pages, masters, styles, shapes, text, pictures and everything the
+//! model keeps without a field) as trees of XML in RDrawCraft's namespace, and reads them back so that `decode(encode(m)) == m` by value, for the `.rdrawcraft`
+//! package and for the carriers of RDrawCraft's data in a VSDX file and an `.odg`. It shares with the modules above only their names for a
 //! sheet's elements (`Cell`, `Section`, `Row` and their `N`, `V`, `F`, `U` and `E`): it does not use their reader, whose rules (a kept attribute that wins
 //! over a typed one, a row with no `IX` given the count of the rows before it) are the formats' and not exact. Its vocabulary is [`model::vocab`]; byte
 //! strings go through a [`model::BlobSink`] and come back through a [`model::BlobSource`]; every decode is charged to a [`model::Budget`] before it allocates.
 //!
 //! # For `.odg`
 //!
-//! A drawing in `.odg` carries DiaCraft's cells in a namespace of its own. A reader of it:
+//! A drawing in `.odg` carries RDrawCraft's cells in a namespace of its own. A reader of it:
 //!
 //! * for **elements under a namespace**, makes a [`Vocabulary`] that reads that namespace and no other, enters a [`Scope`] with it, and gives
 //!   [`SheetReader::read_sheet_only`] the element that holds the cells (its children are the cells and sections, its attributes the style

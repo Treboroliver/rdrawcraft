@@ -12,8 +12,8 @@
 use std::process::Command;
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Master, Shape, ShapeList, Value};
-use diacraft_odg::{Limits, OriginalPackage, WriteOptions, WriteWork, write_counted};
+use rdrawcraft_doc::{Cell, CellName, Master, Shape, ShapeList, Value};
+use rdrawcraft_odg::{Limits, OriginalPackage, WriteOptions, WriteWork, write_counted};
 
 const SCENARIO: &str = "ODG_DOCFILE_MEMORY_SCENARIO";
 
@@ -70,7 +70,7 @@ fn child() {
             assert_eq!(class, "saved", "{scenario}");
             assert_eq!(work.docfile_trees, 1);
             assert!(
-                work.docfile_held >= work.docfile_items * diacraft_sheetxml::model::cost::TREE_ITEM_BYTES,
+                work.docfile_held >= work.docfile_items * rdrawcraft_sheetxml::model::cost::TREE_ITEM_BYTES,
                 "the memory held is never below the tree made"
             );
             if let Some(made) = made {
@@ -89,14 +89,14 @@ fn child() {
             drop(shapes);
             let package = crate::docfile_cost::package_with(&file);
             drop(file);
-            let (read, report) = diacraft_odg::read_partial(&package, &Limits::default());
+            let (read, report) = rdrawcraft_odg::read_partial(&package, &Limits::default());
             let class = read.as_ref().err().map_or("read", |e| e.class());
             println!("\nRESULT {scenario} class={class} items={} VmHWM={}KiB", report.work.items, status_kib("VmHWM"));
             // The master holds more shapes than a part may (a million): the codec refuses it before it has built them, and the master is damaged and left out with a word
             // (reading never fails the drawing for what the document file holds, the design's 7.3), or the reader's items are spent first.
             assert!(matches!(class, "read" | "too_many_items"), "{scenario}: {class}");
             if let Ok(doc) = &read {
-                assert!(doc.masters.is_empty() && report.warned("diacraft_file_unreadable") == 1, "{scenario}: the master is left out with one word");
+                assert!(doc.masters.is_empty() && report.warned("rdrawcraft_file_unreadable") == 1, "{scenario}: the master is left out with one word");
             }
         }
         "masters_of_60_shapes_to_the_budget" => {
@@ -107,7 +107,7 @@ fn child() {
             drop(file);
             // The document's cap of shapes (two million) is taken away, so that what ends the read is the reader's items and no other cap.
             let limits = Limits { max_shapes: usize::MAX, ..Limits::default() };
-            let (read, report) = diacraft_odg::read_partial(&package, &limits);
+            let (read, report) = rdrawcraft_odg::read_partial(&package, &limits);
             let class = read.as_ref().err().map_or("read", |e| e.class());
             println!("\nRESULT {scenario} class={class} items={} VmHWM={}KiB", report.work.items, status_kib("VmHWM"));
             // 3.6 million shapes of 448 bytes of model are 1.6 GB, which the reader's items (20 million of 64 bytes) do not hold: refused as its items, not aborted.
@@ -117,7 +117,7 @@ fn child() {
             // The slots of a master's shapes were no figure of the gate, so masters that held 100 MB of kept text each passed it (125 KB held for a tree of
             // gigabytes) and the save aborted. One text shared by every master is the model's memory (100 MB); the trees the codec would make of it are twelve.
             let big: String = "x".repeat(100 << 20);
-            let mut kept = diacraft_doc::Kept::default();
+            let mut kept = rdrawcraft_doc::Kept::default();
             kept.raw.push("k", &big);
             drop(big);
             let o = crate::docfile::base();
@@ -139,7 +139,7 @@ fn child() {
             let file = crate::docfile_cost::file_of(&r#"<diacraft:master/>"#.repeat(3_900_000));
             let package = crate::docfile_cost::package_with(&file);
             drop(file);
-            let (read, report) = diacraft_odg::read_partial(&package, &Limits::default());
+            let (read, report) = rdrawcraft_odg::read_partial(&package, &Limits::default());
             let class = read.as_ref().err().map_or("read", |e| e.class());
             let peak = status_kib("VmHWM");
             println!("\nRESULT {scenario} class={class} items={} VmHWM={peak}KiB", report.work.items);
@@ -150,12 +150,12 @@ fn child() {
             // given one through a deep copy of its whole subtree that no charge paid for. The same master, with and without the declaration, must read to the same peak.
             let shapes: String = (1..=400_000u32).map(|k| format!(r#"<diacraft:shape id="{k}"/>"#)).collect();
             let declared =
-                if scenario.ends_with("undeclared") { String::new() } else { format!(r#" xmlns:diacraft="{}""#, diacraft_doc::DIACRAFT_URN) };
+                if scenario.ends_with("undeclared") { String::new() } else { format!(r#" xmlns:diacraft="{}""#, rdrawcraft_doc::RDRAWCRAFT_URN) };
             let file = crate::docfile_cost::file_of(&format!(r#"<diacraft:master id="1"{declared}>{shapes}</diacraft:master>"#));
             drop(shapes);
             let package = crate::docfile_cost::package_with(&file);
             drop(file);
-            let (read, report) = diacraft_odg::read_partial(&package, &Limits::default());
+            let (read, report) = rdrawcraft_odg::read_partial(&package, &Limits::default());
             let doc = read.unwrap_or_else(|e| panic!("{scenario}: {} ({e})", e.class()));
             let held = doc.masters.get(0).map_or(0, |m| m.shapes.len());
             println!(
@@ -181,7 +181,7 @@ fn child() {
             let words = saved.as_ref().err().map(ToString::to_string).unwrap_or_default();
             println!("\nRESULT {scenario} class={class} trees={} VmHWM={}KiB {words}", work.docfile_trees, status_kib("VmHWM"));
             assert_eq!(class, "write_limit", "{scenario}: {words}");
-            assert!(words.contains("masters in DiaCraft's document file"), "{scenario}: {words}");
+            assert!(words.contains("masters in RDrawCraft's document file"), "{scenario}: {words}");
             assert_eq!(work.docfile_trees, 0, "{scenario}: no tree was made");
         }
         other => panic!("no scenario {other}"),

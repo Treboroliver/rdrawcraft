@@ -2,8 +2,8 @@
 //! content when they hold nothing (`EmptyPart::children`), with an empty part of a kind on both sides the same whatever empty form each takes. Each rule that lets two spellings pass
 //! is paired with a planted difference it still catches. The lists are this file's own: the ODF lists are tested in `crates/odg/tests/it/canon_versions_settings.rs`.
 
-use diacraft_container::canon::{ContentDiff, EmptyPart, Entry, Found, Name, Rules, compare_entries, part_holds_nothing};
-use diacraft_container::{Work, XmlLimits};
+use rdrawcraft_container::canon::{ContentDiff, EmptyPart, Entry, Found, Name, Rules, compare_entries, part_holds_nothing};
+use rdrawcraft_container::{Work, XmlLimits};
 
 const V: Name = Name { ns: "urn:v", local: "version" };
 const ROOT: Name = Name { ns: "urn:v", local: "settings" };

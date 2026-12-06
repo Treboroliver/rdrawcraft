@@ -10,7 +10,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Cells, Connect, Connects, Document, Owner, Row, Rows, Section, Shape, SheetRef, Value};
+use rdrawcraft_doc::{Cell, CellName, Cells, Connect, Connects, Document, Owner, Row, Rows, Section, Shape, SheetRef, Value};
 use serde_json::{Value as Json, json};
 
 use super::read::Reader;
@@ -155,8 +155,8 @@ struct Cost {
 }
 
 fn reset() {
-    diacraft_doc::work::reset();
-    diacraft_calc::work::reset();
+    rdrawcraft_doc::work::reset();
+    rdrawcraft_calc::work::reset();
     super::reroute::CONNECT_ROWS_READ.with(|c| c.set(0));
     crate::odgfile::hold::ROWS_LOOKED_AT.with(|c| c.set(0));
     super::settle::ATTEMPTED.with(|c| c.set(0));
@@ -168,10 +168,10 @@ fn counted(s: &mut Session, what: &str, id: &str, params: Json) -> Cost {
     let started = std::time::Instant::now();
     let answer = run(s, id, params);
     let cost = Cost {
-        finds: diacraft_doc::work::finds_visited(),
-        rows: diacraft_doc::work::rows_merged(),
+        finds: rdrawcraft_doc::work::finds_visited(),
+        rows: rdrawcraft_doc::work::rows_merged(),
         connects: super::reroute::CONNECT_ROWS_READ.with(std::cell::Cell::get),
-        cells: diacraft_calc::work::cells_walked(),
+        cells: rdrawcraft_calc::work::cells_walked(),
         priced: crate::odgfile::hold::ROWS_LOOKED_AT.with(std::cell::Cell::get),
         attempted: super::settle::ATTEMPTED.with(std::cell::Cell::get),
         routed: super::settle::ROUTED.with(std::cell::Cell::get),
@@ -479,7 +479,7 @@ fn the_pages_a_commit_reached_are_routed_within_one_budget_of_steps() {
     assert!(tried >= 3, "the connector of each of the three pages was tried: {tried}");
     let granted = super::settle::GRANTED.with(std::cell::Cell::get);
     assert!(
-        granted <= 2 * diacraft_calc::Budget::DEFAULT_STEPS,
+        granted <= 2 * rdrawcraft_calc::Budget::DEFAULT_STEPS,
         "{granted} steps handed to the routings: the page of the move and one budget for the three pages it reached"
     );
 }
@@ -568,7 +568,7 @@ fn timed_move(s: &mut Session, id: u32, what: &str) -> std::time::Duration {
 }
 
 /// `crafted` against `yardstick`, made back to back: within `most` times it (a time moves with the load of the machine, so these are run by hand:
-/// `cargo test -p diacraft-engine --lib -- --ignored --nocapture route_cost::timed`).
+/// `cargo test -p rdrawcraft-engine --lib -- --ignored --nocapture route_cost::timed`).
 fn within(what: &str, crafted: std::time::Duration, yardstick: std::time::Duration, most: f64) {
     let ratio = crafted.as_secs_f64() / yardstick.as_secs_f64().max(1.0e-3);
     eprintln!("RESULT {what}: {crafted:?} against {yardstick:?}, {ratio:.2} times");
@@ -699,9 +699,9 @@ struct Faces(#[allow(dead_code)] std::sync::MutexGuard<'static, ()>);
 impl Faces {
     fn narrow_default_and_wide_dejavu() -> Faces {
         let held = FACES.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
-        let mut db = diacraft_fonts::FontDb::empty();
+        let mut db = rdrawcraft_fonts::FontDb::empty();
         for (family, advance) in [("Liberation Sans", 450), ("DejaVu Sans", 800)] {
-            assert_eq!(db.add_font_data(diacraft_fonts::synth::SynthFont::new(family).ascii(advance).build()).added, 1, "{family}");
+            assert_eq!(db.add_font_data(rdrawcraft_fonts::synth::SynthFont::new(family).ascii(advance).build()).added, 1, "{family}");
         }
         crate::measure::set_measure_fonts(Some(Arc::new(db)));
         Faces(held)
@@ -798,7 +798,7 @@ fn text_diagrams(pages: u32, readers: u32) -> Session {
             let shape = super::shape_mut(doc, page, &at.path).unwrap();
             let sheet = Arc::make_mut(&mut shape.sheet);
             for k in 0..readers {
-                let addr = diacraft_doc::CellAddr::in_row("User", None, diacraft_doc::RowKey::name(&format!("R{k}")), "Value");
+                let addr = rdrawcraft_doc::CellAddr::in_row("User", None, rdrawcraft_doc::RowKey::name(&format!("R{k}")), "Value");
                 let cell = Cell::with_formula(&format!("Sheet.{wire}!Geometry1.X2+{k}"), Some(Value::from_text("0")));
                 sheet.set_cell(&addr, cell).unwrap();
             }
@@ -818,14 +818,14 @@ fn route_rows_on(doc: &Document, page: u32) -> usize {
 
 /// Writes the text of box B (shape 1) of every page and works the cells that read it out, with no command, so that nothing routes. → the pages.
 fn widened(doc: &mut Document) -> Vec<u32> {
-    use diacraft_doc::{Text, TextPart};
+    use rdrawcraft_doc::{Text, TextPart};
     let pages: Vec<u32> = doc.pages.iter().map(|p| p.id).collect();
     for page in &pages {
         let at = doc.find_shape(Owner::Page(*page), 1).unwrap();
         let shape = super::shape_mut(doc, *page, &at.path).unwrap();
         shape.text = Some(Arc::new(Text { parts: vec![TextPart::Chars(Arc::from("Hello, wonderful world"))], ext: Default::default() }));
-        let cells = vec![(SheetRef::Shape(at), diacraft_doc::CellAddr::direct("TheText"))];
-        super::settle::commit(doc, *page, &diacraft_calc::Changes { cells, ..diacraft_calc::Changes::default() }).unwrap();
+        let cells = vec![(SheetRef::Shape(at), rdrawcraft_doc::CellAddr::direct("TheText"))];
+        super::settle::commit(doc, *page, &rdrawcraft_calc::Changes { cells, ..rdrawcraft_calc::Changes::default() }).unwrap();
     }
     pages
 }
@@ -845,7 +845,7 @@ fn the_pages_a_recalculation_resized_shapes_on_are_routed_within_one_budget_of_s
     super::settle::route_recalculated_pages(&mut doc, &was).unwrap();
     assert_eq!(super::settle::ATTEMPTED.with(std::cell::Cell::get), pages as usize, "the connector of each page is routed again");
     let granted = super::settle::GRANTED.with(std::cell::Cell::get);
-    assert!(granted <= diacraft_calc::Budget::DEFAULT_STEPS, "{granted} steps handed to the routings of {pages} pages: one budget for all of them");
+    assert!(granted <= rdrawcraft_calc::Budget::DEFAULT_STEPS, "{granted} steps handed to the routings of {pages} pages: one budget for all of them");
     // The replacement of a text over the pages.
     let mut s = text_diagrams(pages, 20);
     super::settle::GRANTED.with(|c| c.set(0));
@@ -856,7 +856,7 @@ fn the_pages_a_recalculation_resized_shapes_on_are_routed_within_one_budget_of_s
     // The commit of each page's cells is handed its budget (a drawing of more than one page keeps the pages a commit reaches within one, which may be none), and the routing of all
     // the pages one more: a routing for each page was twice as many.
     let granted = super::settle::GRANTED.with(std::cell::Cell::get);
-    let most = (u64::from(pages) + 1) * diacraft_calc::Budget::DEFAULT_STEPS;
+    let most = (u64::from(pages) + 1) * rdrawcraft_calc::Budget::DEFAULT_STEPS;
     assert!(granted <= most, "{granted} steps handed to the commits and routings of the replacement over {pages} pages, at most {most}");
 }
 
@@ -870,19 +870,19 @@ fn a_theme_over_many_pages_whose_routings_together_pass_the_budget_is_refused() 
     let s = text_diagrams(pages, 300);
     let all: Vec<u32> = s.document().unwrap().pages.iter().map(|p| p.id).collect();
     let fernwood = crate::theme::find("fernwood").unwrap();
-    let apply = |budget: &diacraft_calc::Budget| {
+    let apply = |budget: &rdrawcraft_calc::Budget| {
         let mut doc = s.document().unwrap().clone();
-        diacraft_calc::work::reset();
+        rdrawcraft_calc::work::reset();
         let done = crate::theme::apply_within(&mut doc, &all, crate::theme::Choice::Theme(fernwood, 0), crate::theme::Base::Root, budget);
-        (done, diacraft_calc::work::steps(), doc)
+        (done, rdrawcraft_calc::work::steps(), doc)
     };
-    let (done, total, themed) = apply(&diacraft_calc::Budget::default());
+    let (done, total, themed) = apply(&rdrawcraft_calc::Budget::default());
     done.unwrap();
     eprintln!("a theme over {pages} pages of 300 readers: {total} steps of the evaluator");
     for page in &all {
         assert!(route_rows_on(&themed, *page) > 0, "page {page} has a route");
     }
-    let (done, used, _) = apply(&diacraft_calc::Budget::with_steps(total / 3));
+    let (done, used, _) = apply(&rdrawcraft_calc::Budget::with_steps(total / 3));
     let refused = done.unwrap_err();
     assert!(refused.message.contains("too large to recalculate"), "{}", refused.message);
     assert!(used <= total, "the refused theme took {used} steps, the whole {total}");

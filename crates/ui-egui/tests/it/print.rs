@@ -13,10 +13,10 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
 
-use diacraft_engine::Session;
-use diacraft_testkit::package::{PageSpec, VsdxBuilder};
-use diacraft_ui_egui::render_worker::bundled_drawer;
-use diacraft_ui_egui::{DiacraftApp, Duplex, ExportPicker, PrintCancel, PrintJob, PrintService, PrinterInfo};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder};
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
+use rdrawcraft_ui_egui::{RdrawcraftApp, Duplex, ExportPicker, PrintCancel, PrintJob, PrintService, PrinterInfo};
 use egui::{Key, Modifiers, Rect};
 use serde_json::{Value, json};
 
@@ -157,7 +157,7 @@ fn drawing(dir: &TempDir, pages: &[(&str, &[(&str, &str)])]) -> Session {
 }
 
 fn window_on(session: Session, size: [f32; 2], service: Option<Arc<Fake>>, picker: Option<ExportPicker>) -> Window {
-    let mut app = DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer());
+    let mut app = RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer());
     if let Some(service) = service {
         app = app.with_print_service(service);
     }
@@ -201,7 +201,7 @@ fn picker(path: Option<PathBuf>, asked: &Arc<Mutex<Vec<String>>>) -> ExportPicke
 }
 
 /// What a print must leave as it was: the document, its history, its revision and whether it is unsaved.
-fn untouched(w: &Window) -> (Option<diacraft_engine::doc::Document>, Option<(usize, usize)>, u64, bool) {
+fn untouched(w: &Window) -> (Option<rdrawcraft_engine::doc::Document>, Option<(usize, usize)>, u64, bool) {
     let app = w.state();
     (app.session().document().cloned(), app.session().history().map(|h| (h.undo_len(), h.redo_len())), app.session().revision(), app.is_dirty())
 }
@@ -844,7 +844,7 @@ fn print_set_before_the_printers_are_listed_says_so_and_the_commands_are_listed(
     gate.release();
     w.rest();
     for id in ["print.set", "print.start", "window.backstage"] {
-        assert!(diacraft_ui_egui::commands::find_ui_command(id).is_some(), "{id}");
+        assert!(rdrawcraft_ui_egui::commands::find_ui_command(id).is_some(), "{id}");
     }
 }
 
@@ -926,7 +926,7 @@ fn colour_the_drawing(w: &mut Window) {
 fn black_and_white_draws_the_preview_in_greys_at_once_and_color_brings_the_colours_back() {
     // The owner's report (2026-11-21): with Black and white chosen the preview stayed in colour.
     let uploads = Uploads::default();
-    let app = DiacraftApp::new(blank(), None).with_inline_pictures(bundled_drawer()).with_print_service(Arc::new(office()));
+    let app = RdrawcraftApp::new(blank(), None).with_inline_pictures(bundled_drawer()).with_print_service(Arc::new(office()));
     let mut w = fast_window_with(app, [1280.0, 800.0], uploads.clone());
     w.rest();
     colour_the_drawing(&mut w);
@@ -964,7 +964,7 @@ fn black_and_white_can_be_chosen_for_a_pdf_and_the_preview_follows_it() {
     // Save as PDF writes what a printer would be given, so its colour is chosen as a printer's is.
     let uploads = Uploads::default();
     let asked = Arc::new(Mutex::new(Vec::new()));
-    let app = DiacraftApp::new(blank(), None).with_inline_pictures(bundled_drawer()).with_print_pdf_picker(picker(None, &asked));
+    let app = RdrawcraftApp::new(blank(), None).with_inline_pictures(bundled_drawer()).with_print_pdf_picker(picker(None, &asked));
     let mut w = fast_window_with(app, [1280.0, 800.0], uploads.clone());
     w.rest();
     colour_the_drawing(&mut w);
@@ -978,7 +978,7 @@ fn black_and_white_can_be_chosen_for_a_pdf_and_the_preview_follows_it() {
     assert_eq!(coloured(&preview_pixels(&w, &uploads)), 0);
     // A narrow window puts the preview under the settings: the choice is there and works the same.
     let uploads = Uploads::default();
-    let app = DiacraftApp::new(blank(), None).with_inline_pictures(bundled_drawer()).with_print_pdf_picker(picker(None, &asked));
+    let app = RdrawcraftApp::new(blank(), None).with_inline_pictures(bundled_drawer()).with_print_pdf_picker(picker(None, &asked));
     let mut w = fast_window_with(app, [640.0, 900.0], uploads.clone());
     w.rest();
     colour_the_drawing(&mut w);

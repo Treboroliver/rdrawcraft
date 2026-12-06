@@ -22,9 +22,9 @@
 
 use std::collections::{BTreeMap, HashSet};
 
-use diacraft_container::xml::{El, Node, to_bytes};
-use diacraft_doc::{Document, Shape};
-use diacraft_sheetxml::model::{Stamp, URN};
+use rdrawcraft_container::xml::{El, Node, to_bytes};
+use rdrawcraft_doc::{Document, Shape};
+use rdrawcraft_sheetxml::model::{Stamp, URN};
 
 use crate::error::NativeError;
 use crate::xmlns::{Declarations, attr, is_ours};

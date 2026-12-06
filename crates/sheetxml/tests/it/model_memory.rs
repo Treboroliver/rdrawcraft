@@ -18,9 +18,9 @@
 #[cfg(target_os = "linux")]
 use std::process::Command;
 
-use diacraft_container::xml::El;
-use diacraft_sheetxml::model::vocab;
-use diacraft_sheetxml::model::{Budget, decode};
+use rdrawcraft_container::xml::El;
+use rdrawcraft_sheetxml::model::vocab;
+use rdrawcraft_sheetxml::model::{Budget, decode};
 use stats_alloc::Region;
 
 use super::model_table::{OneBlob, Root, context, dx, prepare, run, sample};
@@ -106,7 +106,7 @@ fn shape_with(tree: &str, n: usize) -> String {
         "native+element" => units,
         _ => format!("<QD:future>{units}</QD:future>"),
     };
-    format!("<QD:page xmlns:QD=\"{}\"><QD:shape id=\"1\">{inner}</QD:shape></QD:page>", diacraft_sheetxml::model::URN)
+    format!("<QD:page xmlns:QD=\"{}\"><QD:shape id=\"1\">{inner}</QD:shape></QD:page>", rdrawcraft_sheetxml::model::URN)
 }
 
 /// The cells of a container: `k` of them, each with a name of its own.
@@ -204,7 +204,7 @@ fn sparse_part(which: &str, n: usize) -> (Root, String) {
         }
         _ => (0..n).map(unit).collect(),
     };
-    (Root::Page, dx(&format!("<QD:page xmlns:QD=\"{}\">{inner}</QD:page>", diacraft_sheetxml::model::URN)))
+    (Root::Page, dx(&format!("<QD:page xmlns:QD=\"{}\">{inner}</QD:page>", rdrawcraft_sheetxml::model::URN)))
 }
 
 /// The bytes of the formula of a `long+formula` unit: 10 KiB, its two quotes included.
@@ -237,7 +237,7 @@ fn long_part(which: &str, n: usize) -> (Root, String) {
             .collect(),
         other => panic!("no long unit {other}"),
     };
-    (Root::Page, dx(&format!("<QD:page xmlns:QD=\"{}\">{inner}</QD:page>", diacraft_sheetxml::model::URN)))
+    (Root::Page, dx(&format!("<QD:page xmlns:QD=\"{}\">{inner}</QD:page>", rdrawcraft_sheetxml::model::URN)))
 }
 
 /// The part with `n` units of the element `name` in the place where it stands.
@@ -250,24 +250,24 @@ fn part_of(name: &str, n: usize, full: bool) -> (Root, String) {
     }
     if let Some(what) = name.strip_prefix("shape+") {
         let shapes: String = (0..n).map(|i| shape_holding(what, i)).collect();
-        return (Root::Page, dx(&format!("<QD:page xmlns:QD=\"{}\">{shapes}</QD:page>", diacraft_sheetxml::model::URN)));
+        return (Root::Page, dx(&format!("<QD:page xmlns:QD=\"{}\">{shapes}</QD:page>", rdrawcraft_sheetxml::model::URN)));
     }
     if name.starts_with("kept+") || name.starts_with("native+") {
         return (Root::Page, dx(&shape_with(name, n)));
     }
     if name == "cell+extra" {
         let cells: String = (0..n).map(|i| format!("<QD:Cell N=\"C{i}\"><QD:extra text=\"t\"/></QD:Cell>")).collect();
-        return (Root::Page, dx(&format!("<QD:page xmlns:QD=\"{}\"><QD:sheet>{cells}</QD:sheet></QD:page>", diacraft_sheetxml::model::URN)));
+        return (Root::Page, dx(&format!("<QD:page xmlns:QD=\"{}\"><QD:sheet>{cells}</QD:sheet></QD:page>", rdrawcraft_sheetxml::model::URN)));
     }
     if name == "paragraph+style" {
-        let group = diacraft_doc::TextGroup::ALL[0].id();
+        let group = rdrawcraft_doc::TextGroup::ALL[0].id();
         let style = format!("<QD:text-style name=\"s\" stamp=\"0123456789abcdef\"><QD:held-style group=\"{group}\"/></QD:text-style>");
         let paragraphs: String = (0..n).map(|_| format!("<QD:paragraph>{style}</QD:paragraph>")).collect();
         return (
             Root::Page,
             dx(&format!(
                 "<QD:page xmlns:QD=\"{}\"><QD:shape id=\"1\"><QD:text><QD:ext><QD:odf>{paragraphs}</QD:odf></QD:ext></QD:text></QD:shape></QD:page>",
-                diacraft_sheetxml::model::URN
+                rdrawcraft_sheetxml::model::URN
             )),
         );
     }
@@ -285,13 +285,13 @@ fn part_of(name: &str, n: usize, full: bool) -> (Root, String) {
             Root::Page,
             dx(&format!(
                 "<QD:page xmlns:QD=\"{}\"><QD:shape id=\"1\"><QD:text><QD:ext><QD:odf>{paragraphs}</QD:odf></QD:ext></QD:text></QD:shape></QD:page>",
-                diacraft_sheetxml::model::URN
+                rdrawcraft_sheetxml::model::URN
             )),
         );
     }
     if name == "native-attrs" {
         let attrs: String = (0..n).map(|i| format!(" future{i}=\"v\"")).collect();
-        return (Root::Page, dx(&format!("<QD:page xmlns:QD=\"{}\"><QD:shape id=\"1\"{attrs}/></QD:page>", diacraft_sheetxml::model::URN)));
+        return (Root::Page, dx(&format!("<QD:page xmlns:QD=\"{}\"><QD:shape id=\"1\"{attrs}/></QD:page>", rdrawcraft_sheetxml::model::URN)));
     }
     let (root, first) = context(name, &unit_attrs(name, 0, full)).expect("a context for the kind");
     let (start, end) = span(&first, name);
@@ -400,7 +400,7 @@ fn measure(name: &str, n: usize, full: bool) -> Measured {
 }
 
 /// The most the system's allocator (glibc's) adds to an allocation of the model, in bytes: a request of `n` bytes is a chunk of `n` and 8, rounded up to 16 and never
-/// under 32 ([`diacraft_sheetxml::model::cost::chunk`]), so at most 24 bytes more for a request of 8 bytes or more. A vector of hundreds of kibibytes is mapped on
+/// under 32 ([`rdrawcraft_sheetxml::model::cost::chunk`]), so at most 24 bytes more for a request of 8 bytes or more. A vector of hundreds of kibibytes is mapped on
 /// its own and rounded up to a page, at most 4 KiB once for the vector, which the charges of the thousands of units it holds cover. Measured exactly (glibc's own
 /// count of the bytes in use, `malloc_stats`, read under a debugger before and after a decode of each kind), glibc added 8 to 19 bytes to the
 /// allocations of every kind, and the charge of every kind covered the bytes it counted.
@@ -682,7 +682,7 @@ const MEASURED_NEEDS: &[(&[&str], u64)] = &[
 
 #[test]
 fn the_table_of_what_the_model_costs_is_at_least_what_was_measured() {
-    use diacraft_sheetxml::model::cost::{
+    use rdrawcraft_sheetxml::model::cost::{
         ATTR_BYTES, TEXT_PART_BYTES, UNKNOWN_ATTR_BYTES, UNKNOWN_COMMENT_BYTES, UNKNOWN_ELEMENT_BYTES, UNKNOWN_PI_BYTES, UNKNOWN_TEXT_BYTES,
         element_bytes,
     };
@@ -701,8 +701,8 @@ fn the_table_of_what_the_model_costs_is_at_least_what_was_measured() {
 /// the default of 64 (which is the figure of no kind that builds anything), where the memory tests held it to what it was measured to need.
 #[test]
 fn every_kind_the_table_names_is_priced_as_the_table_says_and_not_at_the_default() {
-    use diacraft_sheetxml::model::cost::element_bytes;
-    use diacraft_sheetxml::model::vocab::el;
+    use rdrawcraft_sheetxml::model::cost::element_bytes;
+    use rdrawcraft_sheetxml::model::vocab::el;
     let pinned: &[(&str, u64)] = &[
         (el::PAGE, 704),
         (el::MASTER, 288),

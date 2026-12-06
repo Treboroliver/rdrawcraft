@@ -4,7 +4,7 @@
 //! without a word. The classes are found **in the model, by one counted walk**:
 //!
 //! * **Into a VSDX file** ([`into_vsdx`]): everything ODF-tagged (the `odf` side of every slot, the held values, the definitions, the layer set, the settings, the metadata, the style
-//!   names), what a newer DiaCraft wrote that this build does not know (the `native` side), the parts and custom properties of the other formats. The walk **destructures each type of ODF data
+//!   names), what a newer RDrawCraft wrote that this build does not know (the `native` side), the parts and custom properties of the other formats. The walk **destructures each type of ODF data
 //!   without `..`**, so a field the model gains is a compile error until it is classed, and a slot that holds anything but defaults is named by a class even when no finer word fits
 //!   ("shape data", "page data", "style data", "document data").
 //! * **Into an `.odg`**: the `.odg` writer says what it carried (`SaveNote::Carried`), in its own words ("shape data", "page data", "style data", "document data", "package parts", "macro
@@ -15,7 +15,7 @@
 
 use std::collections::HashSet;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, DefFamily, Document, Ext, Format, HeldGroup, Kept, OdfDoc, OdfPage, OdfRow, OdfShape, OdfStyle, OdfText, PartRole, RawAttrs, Row, Shape,
     ShapeList, Sheet, TextPart,
 };
@@ -105,7 +105,7 @@ impl Classes {
     }
 }
 
-/// The class a word of the `.odg` writer's own (`diacraft_odg::SaveNote::Carried`) stands for, in the vocabulary: its "package parts" are the parts no other word names.
+/// The class a word of the `.odg` writer's own (`rdrawcraft_odg::SaveNote::Carried`) stands for, in the vocabulary: its "package parts" are the parts no other word names.
 pub(crate) fn plain(writer_class: &str) -> Option<usize> {
     Some(match writer_class {
         "package parts" => UNKNOWN_PARTS,
@@ -143,10 +143,10 @@ impl Walk {
         }
     }
 
-    /// A slot of `Kept` that held something of another format than VSDX: the class it is for. What a newer DiaCraft wrote is unknown.
+    /// A slot of `Kept` that held something of another format than VSDX: the class it is for. What a newer RDrawCraft wrote is unknown.
     fn slot_kept(&mut self, slot: &Ext<Kept>, class: usize) {
         if let Some(data) = slot.get() {
-            let diacraft_doc::ExtData { odf, vsdx: _, native } = data;
+            let rdrawcraft_doc::ExtData { odf, vsdx: _, native } = data;
             self.kept(odf, class);
             self.kept(native, UNKNOWN_PARTS);
         }
@@ -171,7 +171,7 @@ impl Walk {
 
     fn row(&mut self, row: &Row, other: usize) {
         if let Some(data) = row.ext.get() {
-            let diacraft_doc::ExtData { odf, vsdx: _, native } = data;
+            let rdrawcraft_doc::ExtData { odf, vsdx: _, native } = data;
             let OdfRow { kept, style_name, held } = odf;
             self.kept(kept, other);
             if style_name.is_some() {
@@ -216,7 +216,7 @@ impl Walk {
         Ok(())
     }
 
-    fn text(&mut self, text: &diacraft_doc::Text) {
+    fn text(&mut self, text: &rdrawcraft_doc::Text) {
         for part in &text.parts {
             if matches!(part, TextPart::OdfRaw(_)) {
                 self.classes.add(SHAPE_DATA);
@@ -226,7 +226,7 @@ impl Walk {
             }
         }
         if let Some(data) = text.ext.get() {
-            let diacraft_doc::ExtData { odf, vsdx: _, native } = data;
+            let rdrawcraft_doc::ExtData { odf, vsdx: _, native } = data;
             let OdfText { kept, paragraphs } = odf;
             self.kept(kept, SHAPE_DATA);
             if !paragraphs.is_empty() {
@@ -239,7 +239,7 @@ impl Walk {
     fn shape(&mut self, shape: &Shape) -> Result<(), &'static str> {
         self.step(1)?;
         if let Some(data) = shape.ext.get() {
-            let diacraft_doc::ExtData { odf, vsdx: _, native } = data;
+            let rdrawcraft_doc::ExtData { odf, vsdx: _, native } = data;
             let OdfShape { kept, style_name, held, units } = odf;
             self.kept(kept, SHAPE_DATA);
             if style_name.is_some() {
@@ -276,10 +276,10 @@ impl Walk {
         Ok(())
     }
 
-    fn page(&mut self, page: &diacraft_doc::Page) -> Result<(), &'static str> {
+    fn page(&mut self, page: &rdrawcraft_doc::Page) -> Result<(), &'static str> {
         self.step(1)?;
         if let Some(data) = page.ext.get() {
-            let diacraft_doc::ExtData { odf, vsdx: _, native } = data;
+            let rdrawcraft_doc::ExtData { odf, vsdx: _, native } = data;
             let OdfPage { kept, master_page, layout, master_page_attrs, layout_props, drawing_page_style, units, stamp: _ } = odf;
             if master_page.is_some()
                 || layout.is_some()
@@ -300,10 +300,10 @@ impl Walk {
         self.shapes(&page.shapes)
     }
 
-    fn style(&mut self, style: &diacraft_doc::Style) -> Result<(), &'static str> {
+    fn style(&mut self, style: &rdrawcraft_doc::Style) -> Result<(), &'static str> {
         self.step(1)?;
         if let Some(data) = style.ext.get() {
-            let diacraft_doc::ExtData { odf, vsdx: _, native } = data;
+            let rdrawcraft_doc::ExtData { odf, vsdx: _, native } = data;
             let OdfStyle { kept, name, display_name, parent, family, unmapped, units, held, text_held } = odf;
             if name.is_some()
                 || display_name.is_some()
@@ -325,7 +325,7 @@ impl Walk {
     }
 }
 
-/// The classes of the data of the `.odg` format (and of a newer DiaCraft) that `doc` holds, which a VSDX file has no place for: found by one walk of the model, held to [`MAX_STEPS`].
+/// The classes of the data of the `.odg` format (and of a newer RDrawCraft) that `doc` holds, which a VSDX file has no place for: found by one walk of the model, held to [`MAX_STEPS`].
 /// `macros` and `objects` say a macro project or objects of the other format ride (the VSDX writer says; some objects are written as embeddings and ride nowhere): their words are in the classes
 /// then. The parts that ride are named by their roles: "digital signatures" and "unknown parts".
 pub(crate) fn into_vsdx(doc: &Document, macros: bool, objects: bool) -> Result<Classes, &'static str> {
@@ -338,7 +338,7 @@ pub(crate) fn into_vsdx(doc: &Document, macros: bool, objects: bool) -> Result<C
     }
     // The document's own data.
     if let Some(data) = doc.ext.get() {
-        let diacraft_doc::ExtData { odf, vsdx: _, native } = data;
+        let rdrawcraft_doc::ExtData { odf, vsdx: _, native } = data;
         let OdfDoc { kept, mimetype, roots, manifest_rows, meta, settings, definitions, layers, styles } = odf;
         walk.step(definitions.len().saturating_add(styles.len()).saturating_add(layers.len()))?;
         walk.kept(kept, DOCUMENT_DATA);
@@ -411,7 +411,7 @@ pub(crate) fn into_odf(doc: &Document) -> Classes {
     classes
 }
 
-/// Whether the class is the one that rides on shapes (the rest ride in DiaCraft's document data).
+/// Whether the class is the one that rides on shapes (the rest ride in RDrawCraft's document data).
 pub(crate) fn is_shape_class(word: &str) -> bool {
     word == VOCABULARY[SHAPE_DATA]
 }

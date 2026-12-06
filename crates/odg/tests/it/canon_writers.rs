@@ -2,7 +2,7 @@
 //! as it stood, edited, and edited from the flat file, is the same content, whatever the drawing holds (faces in both parts, a linked picture, a thumbnail).
 //! The check is what a person is told when a save in the other form "changed nothing".
 
-use diacraft_odg::{Form, OriginalPackage, ShapeIndex, WriteOptions, compare_content, write_with};
+use rdrawcraft_odg::{Form, OriginalPackage, ShapeIndex, WriteOptions, compare_content, write_with};
 
 use crate::build::DRAWING;
 use crate::drawing::{Drawing, meta, settings};
@@ -33,7 +33,7 @@ fn producer(picture: bool, faces: bool) -> Drawing {
     d
 }
 
-fn save(doc: &diacraft_doc::Document, bytes: &[u8], index: &ShapeIndex, form: Option<Form>) -> Vec<u8> {
+fn save(doc: &rdrawcraft_doc::Document, bytes: &[u8], index: &ShapeIndex, form: Option<Form>) -> Vec<u8> {
     write_with(doc, Some(&OriginalPackage { bytes, index }), &WriteOptions { form, ..WriteOptions::default() })
         .unwrap_or_else(|e| panic!("save: {e}"))
         .bytes
@@ -41,11 +41,11 @@ fn save(doc: &diacraft_doc::Document, bytes: &[u8], index: &ShapeIndex, form: Op
 
 /// The number of differences between `a` and `b`, and what they are.
 fn count(a: &[u8], b: &[u8]) -> (u64, Vec<String>) {
-    let d = compare_content(a, b, &diacraft_odg::Limits::default()).unwrap_or_else(|e| panic!("{} ({e})", e.class()));
+    let d = compare_content(a, b, &rdrawcraft_odg::Limits::default()).unwrap_or_else(|e| panic!("{} ({e})", e.class()));
     (d.count, d.shown.iter().map(|x| format!("{:?} {}", x.found, x.path)).collect())
 }
 
-fn first_shape_id(doc: &diacraft_doc::Document) -> u32 {
+fn first_shape_id(doc: &rdrawcraft_doc::Document) -> u32 {
     doc.pages.get(0).and_then(|p| p.shapes.get(0)).map(|s| s.id).expect("a shape")
 }
 

@@ -3,7 +3,7 @@
 //! The cells say more than a style stated, and in other forms: a `Character` row of `IX` 1 or more holds every cell its chain resolves (the size always), and the cell `Style` is one number whose
 //! bits stand for the weight, the style, the small caps and the complex script's two. A writer that says the attributes from the cells writes the size a bold span never stated and all five of the
 //! `Style` group where the file stated the weight alone. And a paragraph style's text properties read as the cells of the `Character` row its text outside the spans has, so
-//! that the writer wrote them as a span round the text and carried the text in DiaCraft's data. Two kinds of text-property value are held, each only in the slots the writers of 0.2 never held values of that kind in
+//! that the writer wrote them as a span round the text and carried the text in RDrawCraft's data. Two kinds of text-property value are held, each only in the slots the writers of 0.2 never held values of that kind in
 //! (they pick a paragraph's values by the kind of their group, so an older build leaves them be):
 //!
 //! * **A run's statement of a group** ([`run_values`]): a value for each group of the run's row where the automatic text style's statement and the cells part ways. The groups [`RUN_GROUPS`]
@@ -24,7 +24,7 @@
 use std::collections::HashMap;
 use std::collections::hash_map::Entry;
 
-use diacraft_doc::{HeldStyleValue, Passthrough, RawAttrs, Row, TextGroup, stamp_text_group, stamp_text_row};
+use rdrawcraft_doc::{HeldStyleValue, Passthrough, RawAttrs, Row, TextGroup, stamp_text_group, stamp_text_row};
 
 use super::Reader;
 use super::names::Ns;
@@ -91,7 +91,7 @@ fn stated(set: &StyleSet, at: usize) -> Vec<(TextGroup, String, String)> {
 }
 
 /// A value of `group`, made of the attributes of `stated` that feed it.
-fn value(group: TextGroup, stamp: Option<diacraft_doc::Stamp>, stated: &[(TextGroup, String, String)]) -> HeldStyleValue {
+fn value(group: TextGroup, stamp: Option<rdrawcraft_doc::Stamp>, stated: &[(TextGroup, String, String)]) -> HeldStyleValue {
     let pairs = stated.iter().filter(|(g, _, _)| *g == group).map(|(_, name, text)| (name.as_str(), text.as_str()));
     HeldStyleValue { group, stamp, attrs: RawAttrs::from_pairs(pairs), kept: Passthrough::new() }
 }

@@ -1,7 +1,7 @@
 //! Stamps: the fingerprint of the model's content, one part at a time.
 //!
 //! A [`Stamp`] is the FNV-1a hash over 64 bits that the fingerprints use, each field of a [`Digest`] prefixed by its length as eight little-endian
-//! bytes, so that two ways of cutting the same bytes into fields are two stamps (NP3). Both types are the document crate's (`diacraft_doc::stamp`), which
+//! bytes, so that two ways of cutting the same bytes into fields are two stamps (NP3). Both types are the document crate's (`rdrawcraft_doc::stamp`), which
 //! the readers and writers share with this codec.
 //!
 //! [`content_stamp`] is the fingerprint of a whole [`Document`]: each part the codec makes of it (the document, each page, each master),
@@ -17,10 +17,10 @@
 
 use std::collections::HashMap;
 
-use diacraft_container::limits::MAX_XML_NODES;
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::Document;
-pub use diacraft_doc::stamp::{Digest, Stamp};
+use rdrawcraft_container::limits::MAX_XML_NODES;
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::Document;
+pub use rdrawcraft_doc::stamp::{Digest, Stamp};
 
 use super::blobs::MemBlobs;
 use super::encode::Encoder;
@@ -139,11 +139,11 @@ fn open(digest: &mut Digest, e: &El, budget: &mut Budget, fed: &mut u64) -> Resu
 }
 
 /// A value as a stamp or a fingerprint feeds it: **the namespace is fed as the writer of version 1.0 wrote it** (APPID, and 5.5 of the format: a later version keeps every stamp
-/// already stored). A value that is the current namespace of DiaCraft, or begins with it and a colon (the type of a relationship to a carried part), is fed with the earlier
+/// already stored). A value that is the current namespace of RDrawCraft, or begins with it and a colon (the type of a relationship to a carried part), is fed with the earlier
 /// namespace in its place, so that the stamp of a drawing is the one that a build before the namespace moved gave it, whichever of the two its parts say.
 pub(super) fn as_version_1_0(value: &str) -> std::borrow::Cow<'_, str> {
-    match value.strip_prefix(diacraft_doc::DIACRAFT_URN) {
-        Some(rest) if rest.is_empty() || rest.starts_with(':') => std::borrow::Cow::Owned([diacraft_doc::DIACRAFT_URN_LEGACY, rest].concat()),
+    match value.strip_prefix(rdrawcraft_doc::RDRAWCRAFT_URN) {
+        Some(rest) if rest.is_empty() || rest.starts_with(':') => std::borrow::Cow::Owned([rdrawcraft_doc::RDRAWCRAFT_URN_LEGACY, rest].concat()),
         _ => std::borrow::Cow::Borrowed(value),
     }
 }
@@ -240,14 +240,14 @@ pub fn content_stamp(doc: &Document, budget: &mut Budget) -> Result<Stamp, Codec
 
 #[cfg(test)]
 mod tests {
-    use diacraft_container::xml::{XmlLimits, parse_with};
+    use rdrawcraft_container::xml::{XmlLimits, parse_with};
 
     use super::*;
     use crate::model::URN;
 
     /// The body with the codec's own prefix (the walk reads the parts the codec writes).
     fn ours_prefix(body: &str) -> String {
-        body.replace("<d:", "<diacraft:").replace("</d:", "</diacraft:")
+        body.replace("<d:", "<rdrawcraft:").replace("</d:", "</rdrawcraft:")
     }
 
     fn walk(body: &str, items: u64) -> Result<u64, CodecError> {

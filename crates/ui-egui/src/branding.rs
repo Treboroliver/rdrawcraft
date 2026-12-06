@@ -11,15 +11,15 @@ use std::io::Cursor;
 
 use egui::{ColorImage, Context, Rect, TextureHandle, TextureOptions, Ui, pos2};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::asset_host::{Asset, Fetch, Source};
 
 #[cfg(not(target_arch = "wasm32"))]
-const ICON: &[u8] = include_bytes!("../../../assets/branding/diacraft-icon-256.png");
+const ICON: &[u8] = include_bytes!("../../../assets/branding/rdrawcraft-icon-256.png");
 #[cfg(not(target_arch = "wasm32"))]
-pub(crate) const COVER: &[u8] = include_bytes!("../../../assets/branding/diacraft-cover.png");
+pub(crate) const COVER: &[u8] = include_bytes!("../../../assets/branding/rdrawcraft-cover.png");
 #[cfg(not(target_arch = "wasm32"))]
-pub(crate) const SPLASH: &[u8] = include_bytes!("../../../assets/branding/diacraft-splash.png");
+pub(crate) const SPLASH: &[u8] = include_bytes!("../../../assets/branding/rdrawcraft-splash.png");
 const COVER_WIDTH: usize = 1672;
 const COVER_HEIGHT: usize = 941;
 /// The splash copy's size in pixels: the cover's, halved (`docs/branding.md` says how it is made).
@@ -117,7 +117,7 @@ fn settle(
     let made = match fetch {
         Fetch::Waiting => return Picture::Waiting,
         Fetch::Failed(error) => Err(error),
-        Fetch::Ready(bytes) => picture_texture(ctx, &format!("diacraft-{}", asset.key()), bytes.as_slice(), size.0, size.1),
+        Fetch::Ready(bytes) => picture_texture(ctx, &format!("rdrawcraft-{}", asset.key()), bytes.as_slice(), size.0, size.1),
     };
     source.taken(asset);
     let shown = match &made {
@@ -164,7 +164,7 @@ impl Artwork {
     }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Reserve the same space while the browser fetches a visible illustration. Text and controls stay usable if the picture fails.
     pub(crate) fn illustration(&mut self, ui: &mut Ui, asset: Asset, width: f32, t: &crate::theme::Tokens) {
         let width = width.min(ui.available_width()).max(0.0);
@@ -196,7 +196,7 @@ impl DiacraftApp {
             Picture::Failed(error) => {
                 if !self.artwork.cover_said {
                     self.artwork.cover_said = true;
-                    let message = format!("DiaCraft artwork could not load: {error}");
+                    let message = format!("RDrawCraft artwork could not load: {error}");
                     log::error!("{message}");
                     self.set_notice(&message);
                 }

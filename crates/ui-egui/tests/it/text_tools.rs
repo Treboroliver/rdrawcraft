@@ -26,7 +26,7 @@ fn block_of(w: &mut Window, id: u32) -> Value {
 
 fn text_of(w: &Window, id: u32) -> String {
     let doc = w.state().session().document().unwrap();
-    diacraft_ui_egui::edit::plain_text(doc, doc.pages.get(0).unwrap().id, id)
+    rdrawcraft_ui_egui::edit::plain_text(doc, doc.pages.get(0).unwrap().id, id)
 }
 
 fn number(v: &Value) -> f64 {
@@ -313,7 +313,7 @@ fn a_moved_and_turned_block_is_saved_and_reopened() {
     w.state_mut().execute("text.block_rotate", &json!({"id": ids[0], "by": 90})).unwrap();
     let want = block_of(&mut w, ids[0]);
     w.state_mut().execute("file.save_as", &json!({"path": path.to_str().unwrap()})).unwrap();
-    let mut again = diacraft_engine::Session::new();
+    let mut again = rdrawcraft_engine::Session::new();
     again.execute("file.open", &json!({"path": path.to_str().unwrap()})).unwrap();
     let page = again.document().unwrap().pages.get(0).unwrap().id;
     let got = again.execute("text.block", &json!({"id": ids[0], "page": page})).unwrap();

@@ -6,9 +6,9 @@
 
 use std::process::Command;
 
-use diacraft_doc::Page;
-use diacraft_native::{Limits, MAX_MEMORY, Previous, State, WriteOptions, read, write};
-use diacraft_sheetxml::model::stamp_of_bytes;
+use rdrawcraft_doc::Page;
+use rdrawcraft_native::{Limits, MAX_MEMORY, Previous, State, WriteOptions, read, write};
+use rdrawcraft_sheetxml::model::stamp_of_bytes;
 
 use crate::util::*;
 
@@ -19,7 +19,7 @@ const REFUSALS: &[&str] =
     &["too_large", "model_too_complex", "part_too_large", "package_too_large", "xml_too_complex", "zip_ratio_exceeded", "out_of_memory"];
 
 /// How a read or a write ended, for the `RESULT` line: `ok`, or `refused <class> <words>`.
-fn how<T>(result: &Result<T, diacraft_native::NativeError>) -> String {
+fn how<T>(result: &Result<T, rdrawcraft_native::NativeError>) -> String {
     match result {
         Ok(_) => "ok".to_owned(),
         Err(e) => format!("refused {} {}", e.class(), e.to_string().replace(['\n', '\r'], " ")),
@@ -64,13 +64,13 @@ fn plain(seed: u64, size: usize) -> std::sync::Arc<[u8]> {
 }
 
 /// A part of an unknown role, of `bytes`, as the model holds one a newer version wrote.
-fn extra_part(name: &str, bytes: std::sync::Arc<[u8]>) -> std::sync::Arc<diacraft_doc::Part> {
-    std::sync::Arc::new(diacraft_doc::Part {
-        format: diacraft_doc::Format::Native,
+fn extra_part(name: &str, bytes: std::sync::Arc<[u8]>) -> std::sync::Arc<rdrawcraft_doc::Part> {
+    std::sync::Arc::new(rdrawcraft_doc::Part {
+        format: rdrawcraft_doc::Format::Native,
         name: std::sync::Arc::from(name),
         media_type: std::sync::Arc::from("application/octet-stream"),
-        role: diacraft_doc::PartRole::Other,
-        manifest: diacraft_doc::RawAttrs::from_pairs([("role", "annotation")]),
+        role: rdrawcraft_doc::PartRole::Other,
+        manifest: rdrawcraft_doc::RawAttrs::from_pairs([("role", "annotation")]),
         rels: std::sync::Arc::new(Vec::new()),
         bytes,
     })
@@ -168,7 +168,7 @@ fn child() {
         "extra_read_peak" => {
             let bytes = {
                 let mut doc = drawing_of(vec![Page::new(1, "One")]);
-                doc.parts = diacraft_doc::SharedVec::from_vec(vec![extra_part("notes/big.bin", plain(2, 120 << 20))]);
+                doc.parts = rdrawcraft_doc::SharedVec::from_vec(vec![extra_part("notes/big.bin", plain(2, 120 << 20))]);
                 write_doc(&doc)
             };
             if let Err(why) = reset_peak() {

@@ -1,18 +1,18 @@
 //! The window shows the save note (the native-format design's 5.6).
 //!
-//! The note is **the engine's words** for the save result's `carried` field (`diacraft_engine::across::words`): the window keeps no copy of them and never reads a warning. Each
+//! The note is **the engine's words** for the save result's `carried` field (`rdrawcraft_engine::across::words`): the window keeps no copy of them and never reads a warning. Each
 //! test saves a real file made in code, and the oracle is a second session that makes the same saves and gives the `carried` field the engine answered; the note on the screen is
 //! `words` of that.
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use diacraft_container::zip::{ArchiveWriter, Method};
-use diacraft_engine::Session;
-use diacraft_engine::across::{Carried, Target, words};
-use diacraft_testkit::package::{PageSpec, Pkg, VsdxBuilder, shape};
-use diacraft_ui_egui::render_worker::bundled_drawer;
-use diacraft_ui_egui::{DiacraftApp, SavePicker};
+use rdrawcraft_container::zip::{ArchiveWriter, Method};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::across::{Carried, Target, words};
+use rdrawcraft_testkit::package::{PageSpec, Pkg, VsdxBuilder, shape};
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
+use rdrawcraft_ui_egui::{RdrawcraftApp, SavePicker};
 use egui::Key;
 use egui_kittest::kittest::Queryable;
 use serde_json::{Value, json};
@@ -178,7 +178,7 @@ fn window_of(dir: &TempDir, name: &str, bytes: &[u8], answers: Vec<PathBuf>, siz
     let path = fixture::write(dir.path(), name, bytes);
     let mut session = Session::new();
     session.execute("file.open", &json!({"path": path.to_str().unwrap()})).unwrap();
-    let app = DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()).with_save_picker(picker_answering(answers));
+    let app = RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()).with_save_picker(picker_answering(answers));
     let mut w = fast_window(app, size);
     w.rest();
     w
@@ -259,42 +259,42 @@ fn the_note_is_shown_in_words_once_per_save() {
     assert_eq!(shown(&w, "a VSDX file has no place for"), 0, "nothing of the last note is left");
 }
 
-/// With nothing carried there is **no note**: a save into a file of the same format, a `.diacraft` (which holds everything), and a new drawing as an `.odg`, whose `carried` is empty.
+/// With nothing carried there is **no note**: a save into a file of the same format, a `.rdrawcraft` (which holds everything), and a new drawing as an `.odg`, whose `carried` is empty.
 #[test]
 fn no_note_when_carried_is_empty() {
     let dir = TempDir::new("note-none");
     // The control: a save that carries data shows a note, and the save that follows it with nothing carried takes it away and brings none.
-    let answers = vec![dir.file("first.vsdx"), dir.file("second.diacraft")];
+    let answers = vec![dir.file("first.vsdx"), dir.file("second.rdrawcraft")];
     let mut c = window_of(&dir, "defs.odg", &odg_with_definitions(), answers, [1280.0, 900.0]);
     save_as(&mut c);
     assert!(!note(&c).is_empty(), "the save that carries data has a note");
     save_as(&mut c);
-    assert!(dir.file("second.diacraft").exists());
-    assert!(engine_carried(&dir.file("defs.odg"), &[&dir.file("o1.diacraft")])[0].is_empty(), "the engine says a .diacraft carries nothing");
+    assert!(dir.file("second.rdrawcraft").exists());
+    assert!(engine_carried(&dir.file("defs.odg"), &[&dir.file("o1.rdrawcraft")])[0].is_empty(), "the engine says a .rdrawcraft carries nothing");
     assert!(
         c.state().save_note().is_none() && c.query_by_label_contains("no place for").is_none(),
-        "a .diacraft carries nothing: the last note is gone"
+        "a .rdrawcraft carries nothing: the last note is gone"
     );
     // A VSDX drawing saved as VSDX: the carried field is empty.
-    let mut w = window_of(&dir, "plan.vsdx", &fixture::labelled_vsdx(), vec![dir.file("copy.vsdx"), dir.file("copy.diacraft")], [1280.0, 900.0]);
+    let mut w = window_of(&dir, "plan.vsdx", &fixture::labelled_vsdx(), vec![dir.file("copy.vsdx"), dir.file("copy.rdrawcraft")], [1280.0, 900.0]);
     assert!(engine_carried(&dir.file("plan.vsdx"), &[&dir.file("oracle.vsdx")])[0].is_empty(), "the engine says nothing is carried");
     save_as(&mut w);
     assert!(dir.file("copy.vsdx").exists());
     assert!(w.state().save_note().is_none(), "the same format: nothing carried, no note");
     assert!(w.query_by_label_contains("no place for").is_none());
-    // A `.diacraft` holds the whole model.
+    // A `.rdrawcraft` holds the whole model.
     save_as(&mut w);
-    assert!(dir.file("copy.diacraft").exists());
-    assert!(w.state().save_note().is_none(), ".diacraft carries nothing");
-    // An `.odg` of definitions saved as `.diacraft`: the same.
-    let mut o = window_of(&dir, "defs.odg", &odg_with_definitions(), vec![dir.file("defs.diacraft")], [1280.0, 900.0]);
+    assert!(dir.file("copy.rdrawcraft").exists());
+    assert!(w.state().save_note().is_none(), ".rdrawcraft carries nothing");
+    // An `.odg` of definitions saved as `.rdrawcraft`: the same.
+    let mut o = window_of(&dir, "defs.odg", &odg_with_definitions(), vec![dir.file("defs.rdrawcraft")], [1280.0, 900.0]);
     save_as(&mut o);
-    assert!(dir.file("defs.diacraft").exists());
-    assert!(o.state().save_note().is_none(), "what an `.odg` holds is the model's: nothing is carried into a .diacraft");
+    assert!(dir.file("defs.rdrawcraft").exists());
+    assert!(o.state().save_note().is_none(), "what an `.odg` holds is the model's: nothing is carried into a .rdrawcraft");
     // A new drawing saved as an `.odg`.
     let mut session = Session::new();
     session.execute("file.new", &json!({})).unwrap();
-    let app = DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()).with_save_picker(picker_answering(vec![dir.file("new.odg")]));
+    let app = RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()).with_save_picker(picker_answering(vec![dir.file("new.odg")]));
     let mut n = fast_window(app, [1280.0, 900.0]);
     n.rest();
     save_as(&mut n);
@@ -330,15 +330,15 @@ fn part_one_names_the_classes_a_vsdx_file_carries() {
     }
     assert!(parts[0].starts_with("This drawing has data a VSDX file has no place for ("), "{}", parts[0]);
     assert!(
-        parts[0].ends_with("DiaCraft keeps it inside the file and reads it back, but another program that saves the file may leave it out."),
+        parts[0].ends_with("RDrawCraft keeps it inside the file and reads it back, but another program that saves the file may leave it out."),
         "{}",
         parts[0]
     );
     assert!(w.query_by_label_contains("macro project").is_none() && w.query_by_label_contains("digital signature").is_none(), "no other part");
 }
 
-/// **Part one, in an `.odg`:** the same, with what another program may do with the data as it was measured (a LibreOffice save kept DiaCraft's own entries, so the note says
-/// another program may keep or leave out the data, and that its changes win where DiaCraft can tell).
+/// **Part one, in an `.odg`:** the same, with what another program may do with the data as it was measured (a LibreOffice save kept RDrawCraft's own entries, so the note says
+/// another program may keep or leave out the data, and that its changes win where RDrawCraft can tell).
 #[test]
 fn part_one_says_what_another_program_may_do_with_the_data_of_an_odg() {
     let dir = TempDir::new("note-p1-odg");
@@ -350,14 +350,14 @@ fn part_one_says_what_another_program_may_do_with_the_data_of_an_odg() {
     assert!(parts[0].starts_with("This drawing has data an OpenDocument drawing has no place for (shape data"), "{}", parts[0]);
     assert!(
         parts[0].ends_with(
-            "DiaCraft keeps it inside the file and reads it back. Another program that saves the file may keep this data or leave it out, and what that program changes in the drawing wins where DiaCraft can tell."
+            "RDrawCraft keeps it inside the file and reads it back. Another program that saves the file may keep this data or leave it out, and what that program changes in the drawing wins where RDrawCraft can tell."
         ),
         "{}",
         parts[0]
     );
 }
 
-/// **Part two:** a macro project that the other format's programs may not show, in each direction, and that DiaCraft never runs macros.
+/// **Part two:** a macro project that the other format's programs may not show, in each direction, and that RDrawCraft never runs macros.
 #[test]
 fn part_two_tells_of_a_macro_project_in_each_direction() {
     let dir = TempDir::new("note-p2-macros");
@@ -367,7 +367,7 @@ fn part_two_tells_of_a_macro_project_in_each_direction() {
     assert_eq!(
         parts.last().map(String::as_str),
         Some(
-            "This file carries a macro project that OpenDocument programs may not show. DiaCraft keeps them so that they come back when the file is opened in DiaCraft. DiaCraft never runs macros."
+            "This file carries a macro project that OpenDocument programs may not show. RDrawCraft keeps them so that they come back when the file is opened in RDrawCraft. RDrawCraft never runs macros."
         )
     );
     // An `.odg` with a macro project saved as a macro-enabled VSDX type.
@@ -376,7 +376,7 @@ fn part_two_tells_of_a_macro_project_in_each_direction() {
     assert_eq!(
         parts.last().map(String::as_str),
         Some(
-            "This file carries a macro project that VSDX programs may not show. DiaCraft keeps them so that they come back when the file is opened in DiaCraft. DiaCraft never runs macros."
+            "This file carries a macro project that VSDX programs may not show. RDrawCraft keeps them so that they come back when the file is opened in RDrawCraft. RDrawCraft never runs macros."
         )
     );
 }
@@ -390,7 +390,7 @@ fn part_two_tells_of_embedded_objects_and_of_both() {
     assert_eq!(
         parts.last().map(String::as_str),
         Some(
-            "This file carries embedded objects that VSDX programs may not show. DiaCraft keeps them so that they come back when the file is opened in DiaCraft. DiaCraft never runs macros."
+            "This file carries embedded objects that VSDX programs may not show. RDrawCraft keeps them so that they come back when the file is opened in RDrawCraft. RDrawCraft never runs macros."
         )
     );
     let (_w, carried, parts) = note_of(&dir, "both.odg", &odg_with_everything(), "both.vsdm", Target::Vsdx);
@@ -401,14 +401,14 @@ fn part_two_tells_of_embedded_objects_and_of_both() {
     );
 }
 
-/// **Part three:** the digital signatures that no longer match the file. A signed VSDX drawing that went through `.diacraft` and is saved as VSDX again has the signature part, and says so.
+/// **Part three:** the digital signatures that no longer match the file. A signed VSDX drawing that went through `.rdrawcraft` and is saved as VSDX again has the signature part, and says so.
 #[test]
 fn part_three_counts_the_signatures_that_no_longer_match() {
     let dir = TempDir::new("note-p3");
-    let mut w = window_of(&dir, "signed.vsdx", &signed_vsdx(), vec![dir.file("visit.diacraft"), dir.file("back.vsdx")], [1280.0, 900.0]);
+    let mut w = window_of(&dir, "signed.vsdx", &signed_vsdx(), vec![dir.file("visit.rdrawcraft"), dir.file("back.vsdx")], [1280.0, 900.0]);
     save_as(&mut w);
-    assert!(w.state().save_note().is_none(), "into .diacraft: nothing is carried and no signature is written");
-    let carried = engine_carried(&dir.file("signed.vsdx"), &[&dir.file("o.diacraft"), &dir.file("o.vsdx")]).remove(1);
+    assert!(w.state().save_note().is_none(), "into .rdrawcraft: nothing is carried and no signature is written");
+    let carried = engine_carried(&dir.file("signed.vsdx"), &[&dir.file("o.rdrawcraft"), &dir.file("o.vsdx")]).remove(1);
     assert_eq!(carried.signatures_stale, 1, "{carried:?}");
     save_as(&mut w);
     assert!(dir.file("back.vsdx").exists());
@@ -542,9 +542,9 @@ fn the_whole_note_is_on_the_screen_on_a_scaled_screen() {
         let path = fixture::write(dir.path(), "all.odg", &odg_with_everything());
         let mut session = Session::new();
         session.execute("file.open", &json!({"path": path.to_str().unwrap()})).unwrap();
-        let app = DiacraftApp::new(session, None)
+        let app = RdrawcraftApp::new(session, None)
             .with_inline_pictures(bundled_drawer())
-            .with_clock(diacraft_ui_egui::clock::Clock::manual())
+            .with_clock(rdrawcraft_ui_egui::clock::Clock::manual())
             .with_save_picker(picker_answering(vec![dir.file("all.vsdm")]));
         let mut w =
             egui_kittest::Harness::builder().with_size([1280.0, 800.0]).with_pixels_per_point(scale).with_step_dt(1.0 / 60.0).build_eframe(|_| app);
@@ -562,11 +562,11 @@ fn the_whole_note_is_on_the_screen_on_a_scaled_screen() {
 }
 
 /// **A second note is shown whole as well**: the card of one save is drawn again for the next, which is longer, and it grows to hold it (a card that kept the last one's height showed the first
-/// lines of the second). A signed VSDX drawing goes through `.diacraft` to VSDX (a note of one line), and then to an `.odg` (a note of several).
+/// lines of the second). A signed VSDX drawing goes through `.rdrawcraft` to VSDX (a note of one line), and then to an `.odg` (a note of several).
 #[test]
 fn a_longer_note_after_a_shorter_one_is_shown_whole() {
     let dir = TempDir::new("note-grows");
-    let answers = vec![dir.file("visit.diacraft"), dir.file("back.vsdx"), dir.file("out.odg")];
+    let answers = vec![dir.file("visit.rdrawcraft"), dir.file("back.vsdx"), dir.file("out.odg")];
     let mut w = window_of(&dir, "signed.vsdx", &signed_vsdx(), answers, [1280.0, 800.0]);
     save_as(&mut w);
     save_as(&mut w);
@@ -607,11 +607,11 @@ fn the_window_state_tells_the_note() {
 
 // ------------------------------------------------------------------------------------------------------------------------------- the files of the screenshots
 
-/// Writes the files the screenshots are taken from, into the folder `DIACRAFT_DEMO_DIR`: one for each part of the note, for the real window to open and Save As. Run by hand.
+/// Writes the files the screenshots are taken from, into the folder `RDRAWCRAFT_DEMO_DIR`: one for each part of the note, for the real window to open and Save As. Run by hand.
 #[test]
-#[ignore = "writes the files of the screenshots into the folder in DIACRAFT_DEMO_DIR, for opening in the running window"]
+#[ignore = "writes the files of the screenshots into the folder in RDRAWCRAFT_DEMO_DIR, for opening in the running window"]
 fn write_the_files_of_the_screenshots() {
-    let dir = PathBuf::from(std::env::var("DIACRAFT_DEMO_DIR").expect("DIACRAFT_DEMO_DIR names a folder"));
+    let dir = PathBuf::from(std::env::var("RDRAWCRAFT_DEMO_DIR").expect("RDRAWCRAFT_DEMO_DIR names a folder"));
     std::fs::create_dir_all(&dir).unwrap();
     for (name, bytes) in [
         ("definitions.odg", odg_with_definitions()),
@@ -662,8 +662,8 @@ fn engine_check_words(source: &Path, target: &Path) -> Vec<String> {
     let mut s = Session::new();
     s.execute("file.open", &json!({"path": source.to_str().unwrap()})).unwrap();
     let out: Value = s.execute("file.save_as", &json!({"path": target.to_str().unwrap()})).unwrap();
-    let outcome = diacraft_engine::check::Outcome::from_json(&out["checked"]).unwrap_or_else(|| panic!("the save has a `checked` field: {out}"));
-    diacraft_engine::check::words(&outcome)
+    let outcome = rdrawcraft_engine::check::Outcome::from_json(&out["checked"]).unwrap_or_else(|| panic!("the save has a `checked` field: {out}"));
+    rdrawcraft_engine::check::words(&outcome)
 }
 
 /// **The card says what the file read back differs in**, after the note's own sentences: a VSDX drawing saved as an `.odg` loses formulas (its group members' places), and the card names the class
@@ -684,13 +684,13 @@ fn the_card_names_what_the_file_read_back_differs_in_after_the_notes_sentences()
     }
 }
 
-/// A difference in a `.diacraft` file written from a drawing of another format is a card too (it carries nothing, so the card is the check's alone), and a file that differs in nothing has none.
+/// A difference in a `.rdrawcraft` file written from a drawing of another format is a card too (it carries nothing, so the card is the check's alone), and a file that differs in nothing has none.
 #[test]
-fn a_diacraft_file_that_differs_has_a_card_of_the_check_alone_and_one_that_does_not_has_none() {
+fn a_rdrawcraft_file_that_differs_has_a_card_of_the_check_alone_and_one_that_does_not_has_none() {
     let dir = TempDir::new("note-checked-native");
-    let out = dir.file("out.diacraft");
-    let mut w = window_of(&dir, "plan.vsdx", &fixture::labelled_vsdx(), vec![out.clone(), dir.file("clean.diacraft")], [1280.0, 900.0]);
-    diacraft_engine::check::with_tamper(
+    let out = dir.file("out.rdrawcraft");
+    let mut w = window_of(&dir, "plan.vsdx", &fixture::labelled_vsdx(), vec![out.clone(), dir.file("clean.rdrawcraft")], [1280.0, 900.0]);
+    rdrawcraft_engine::check::with_tamper(
         |doc| {
             let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
             page.name = Arc::from("Renamed");
@@ -699,7 +699,7 @@ fn a_diacraft_file_that_differs_has_a_card_of_the_check_alone_and_one_that_does_
     );
     let parts = note(&w);
     assert_eq!(parts.len(), 2, "{parts:?}");
-    assert!(parts[0].starts_with("DiaCraft read the file back and compared it with the drawing, and the file differs in 1 way."), "{}", parts[0]);
+    assert!(parts[0].starts_with("RDrawCraft read the file back and compared it with the drawing, and the file differs in 1 way."), "{}", parts[0]);
     assert_eq!(parts[1], "pages: 1 page differs");
     assert_eq!(shown(&w, "pages: 1 page differs"), 1);
     // The next save, with nothing planted, finds nothing, and the card goes.

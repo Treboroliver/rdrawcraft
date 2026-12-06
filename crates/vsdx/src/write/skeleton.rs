@@ -26,9 +26,9 @@
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
-use diacraft_doc::{Document, FaceName, RawAttrs, Reading, Sheet};
-use diacraft_opc::PackageWriter;
-use diacraft_opc::xml::{El, Node};
+use rdrawcraft_doc::{Document, FaceName, RawAttrs, Reading, Sheet};
+use rdrawcraft_opc::PackageWriter;
+use rdrawcraft_opc::xml::{El, Node};
 
 use super::build::{element, fonts_el};
 use super::parts::{CT_RELS, CT_XML, OD, PK, RelsTree, Tree, VIS, rel_type};
@@ -61,7 +61,7 @@ const FACE_CELLS: [&str; 4] = ["Font", "AsianFont", "ComplexScriptFont", "Bullet
 const FACE_SECTIONS: [&str; 2] = ["Character", "Paragraph"];
 
 /// The root of a VSDX part: `<name xmlns=".." xmlns:r=".." xml:space="preserve">`.
-pub(super) fn part_root(name: &str, children: Vec<diacraft_opc::xml::Node>) -> diacraft_opc::xml::El {
+pub(super) fn part_root(name: &str, children: Vec<rdrawcraft_opc::xml::Node>) -> rdrawcraft_opc::xml::El {
     element(
         name,
         vec![("xmlns".to_owned(), NS_2012.to_owned()), ("xmlns:r".to_owned(), NS_REL.to_owned()), ("xml:space".to_owned(), "preserve".to_owned())],
@@ -69,8 +69,8 @@ pub(super) fn part_root(name: &str, children: Vec<diacraft_opc::xml::Node>) -> d
     )
 }
 
-fn node(name: &str, attrs: &[(&str, &str)]) -> diacraft_opc::xml::Node {
-    diacraft_opc::xml::Node::El(element(name, attrs.iter().map(|(k, v)| ((*k).to_owned(), (*v).to_owned())).collect(), vec![]))
+fn node(name: &str, attrs: &[(&str, &str)]) -> rdrawcraft_opc::xml::Node {
+    rdrawcraft_opc::xml::Node::El(element(name, attrs.iter().map(|(k, v)| ((*k).to_owned(), (*v).to_owned())).collect(), vec![]))
 }
 
 fn text_node(name: &str, text: &str) -> Node {
@@ -85,7 +85,7 @@ fn text_node(name: &str, text: &str) -> Node {
 ///
 /// The window opens the page (`ContainerType` `Page`, `Page`) whole (`ViewScale` -1) around the page's middle (`PageWidth` and
 /// `PageHeight` are in drawing units), and shows the rulers and the grid. **The page breaks** show (`ShowPageBreaks` 1, after the grid in the
-/// order) when DiaCraft's own data says the drawing's Page Breaks box is on (a drawing of no VSDX file keeps the box in that data,
+/// order) when RDrawCraft's own data says the drawing's Page Breaks box is on (a drawing of no VSDX file keeps the box in that data,
 /// and its VSDX file says it where the format has a place for it); a box that is off writes nothing, which a reader takes as off. The other attributes and
 /// children that R27 lists are left out: no spec gives a value for them, and one written here would stand for a choice nobody made.
 pub(super) fn drawing_window(doc: &Document) -> Option<Node> {
@@ -179,11 +179,11 @@ pub(super) fn default_settings(doc: &Document) -> El {
     element("DocumentSettings", settings_attrs.to_vec(), super::settings::words_el(&doc.snap_words()))
 }
 
-/// The windows part of a new drawing, as the model holds one ([`diacraft_doc::VsdxHeld::windows`]): what [`windows_root`] makes, for a command that sets the window settings
+/// The windows part of a new drawing, as the model holds one ([`rdrawcraft_doc::VsdxHeld::windows`]): what [`windows_root`] makes, for a command that sets the window settings
 /// of a drawing that holds no windows part yet. Its flags are the ones a new drawing shows (the rulers and the grid on, and no guide or connection point
 /// flag, which a reader takes as on and off), so making it changes nothing that is read of the drawing.
-pub fn new_windows_part(doc: &Document) -> diacraft_doc::RawElement {
-    diacraft_sheetxml::passthrough::raw_element(&windows_root(doc))
+pub fn new_windows_part(doc: &Document) -> rdrawcraft_doc::RawElement {
+    rdrawcraft_sheetxml::passthrough::raw_element(&windows_root(doc))
 }
 
 /// The `Windows` of a new drawing: one drawing window for its first page that is not a background ([`Document::first_foreground_page`]).
@@ -246,7 +246,7 @@ pub(super) fn build(doc: &Document, options: &WriteOptions) -> Result<Vec<u8>, W
     };
     add("/_rels/.rels", &package_rels.tree)?;
     add("/docProps/app.xml", &new_app(&doc.props, page_names, master_names))?;
-    // **The drawing's creation date is its own**: a drawing written as VSDX for the first time from another format (an `.odg`, or a `.diacraft` drawing of one)
+    // **The drawing's creation date is its own**: a drawing written as VSDX for the first time from another format (an `.odg`, or a `.rdrawcraft` drawing of one)
     // says when it was made, as the file it came from did, and only a new document (one made new here, or a copy made from a template) is made now.
     let created = if options.new_copy { now.as_deref() } else { doc.props.created.as_deref().or(now.as_deref()) };
     // A stencil with no title has no `dc:title`; a drawing keeps its empty one.

@@ -1,10 +1,10 @@
 [package]
-name = "diacraft-metafile"
+name = "rdrawcraft-metafile"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "DiaCraft metafiles: EMF, EMF+ and WMF pictures read to a display list of paths, bitmaps and text runs, with every length and count checked"
+description = "RDrawCraft metafiles: EMF, EMF+ and WMF pictures read to a display list of paths, bitmaps and text runs, with every length and count checked"
 publish = false
 
 [lints]
@@ -18,5 +18,5 @@ test-support = []
 
 [dev-dependencies]
 # This crate's own tests read the counts of its work, so they turn its `test-support` feature on, whichever package is tested.
-diacraft-metafile = { workspace = true, features = ["test-support"] }
+rdrawcraft-metafile = { workspace = true, features = ["test-support"] }
 proptest = { workspace = true }

@@ -4,18 +4,18 @@
 //! `crates/text/VECTORS.md`. Blocks are 2 inches by 1 inch with margins of 4 pt, size 12 pt and `SpLine` -1.2, so a line box is 0.2
 //! inch, unless a vector says otherwise. `y` is height from the block's bottom.
 
-use diacraft_text::{BlockFormat, ParaFormat, Rgba, lay_out};
+use rdrawcraft_text::{BlockFormat, ParaFormat, Rgba, lay_out};
 
 use crate::{baselines, block4, cf, close, em_db, lay_text, left, pt, run};
 
-fn one_line(block: &BlockFormat, para: &ParaFormat, text: &str) -> diacraft_text::Laid {
+fn one_line(block: &BlockFormat, para: &ParaFormat, text: &str) -> rdrawcraft_text::Laid {
     lay_text(&em_db(), text, &cf("Em", 12.0), para, block, Some(2.0))
 }
 
 #[test]
 fn layout_the_line_box_comes_from_spline_and_the_size_never_the_font() {
     // A face whose ascent and descent sum to 1.37 em must not change a thing.
-    let tall = diacraft_fonts::synth::SynthFont::new("Tall").ascii(1000);
+    let tall = rdrawcraft_fonts::synth::SynthFont::new("Tall").ascii(1000);
     let mut tall = tall;
     tall.ascent = 900;
     tall.descent = -470;
@@ -123,7 +123,7 @@ fn layout_a_line_centres_and_right_aligns_by_its_trimmed_width() {
     // A line 1 inch wide without a trailing space that is 0.05 wide: Em at 0.05 inch, "aaaaaaaaaaaaaaaaaaaa" is 20 letters.
     let db = em_db();
     let c = crate::cf("Em", 0.0);
-    let c = diacraft_text::CharFormat { size: 0.05, ..c };
+    let c = rdrawcraft_text::CharFormat { size: 0.05, ..c };
     let b = BlockFormat { vertical_align: 0, ..BlockFormat::default() };
     for (halign, want) in [(1u8, 0.5), (2, 1.0), (0, 0.0)] {
         let p = ParaFormat { halign, ..ParaFormat::default() };
@@ -136,7 +136,7 @@ fn layout_a_line_centres_and_right_aligns_by_its_trimmed_width() {
 #[test]
 fn layout_indents_and_margins_set_where_lines_start() {
     let db = em_db();
-    let c = diacraft_text::CharFormat { size: 0.1, ..cf("Em", 0.0) };
+    let c = rdrawcraft_text::CharFormat { size: 0.1, ..cf("Em", 0.0) };
     let p = ParaFormat { halign: 0, ind_left: 0.25, ind_first: -0.25, ..ParaFormat::default() };
     let b = BlockFormat { left_margin: 0.1, vertical_align: 0, ..BlockFormat::default() };
     // A wrapped paragraph: twelve letters do not fit the 1.1 the first line has, so six and six.
@@ -176,7 +176,7 @@ fn margin_vectors_bottom_top_left_right() {
     close(one_line(&b, &left(), "ab").lines[0].x, 0.25);
     // A block 2 wide, a right-aligned line 1 wide, LeftMargin 0.1 and RightMargin 0.3: it starts at 0.7.
     let right = ParaFormat { halign: 2, ..ParaFormat::default() };
-    let c = diacraft_text::CharFormat { size: 0.1, ..cf("Em", 0.0) };
+    let c = rdrawcraft_text::CharFormat { size: 0.1, ..cf("Em", 0.0) };
     let b = BlockFormat { left_margin: 0.1, right_margin: 0.3, ..block4(1.0) };
     let b = BlockFormat { left_margin: 0.1, right_margin: 0.3, top_margin: b.top_margin, bottom_margin: b.bottom_margin, ..b };
     let laid = lay_text(&em_db(), "aaaaaaaaaa", &c, &right, &b, Some(2.0));
@@ -209,7 +209,7 @@ fn bkgnd_the_background_hugs_the_text_and_takes_no_margin() {
 #[test]
 fn bkgnd_two_lines_get_one_rectangle_as_wide_as_the_wider() {
     let db = em_db();
-    let c = diacraft_text::CharFormat { size: 0.1, ..cf("Em", 0.0) };
+    let c = rdrawcraft_text::CharFormat { size: 0.1, ..cf("Em", 0.0) };
     let b = BlockFormat { background: Some((Rgba { r: 1, g: 2, b: 3, a: 255 }, 0.25)), ..block4(1.0) };
     let laid = lay_text(&db, "aaaaaaaaaa\naaaaaa", &c, &ParaFormat::default(), &b, Some(2.0));
     let bg = laid.background.expect("one rectangle");

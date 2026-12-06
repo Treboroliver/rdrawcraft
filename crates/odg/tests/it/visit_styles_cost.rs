@@ -11,8 +11,8 @@ use std::process::Command;
 use std::sync::Arc;
 use std::time::Instant;
 
-use diacraft_doc::{KeptStyle, RawAttrs, RawElement};
-use diacraft_odg::{LimitKind, Limits, OdgError, WriteError, WriteOptions, read, write_with};
+use rdrawcraft_doc::{KeptStyle, RawAttrs, RawElement};
+use rdrawcraft_odg::{LimitKind, Limits, OdgError, WriteError, WriteOptions, read, write_with};
 
 use crate::drawing::Drawing;
 use crate::visit_styles::{rect, source_of, through_codec};
@@ -197,7 +197,7 @@ fn unused_styles_past_what_a_part_may_hold_are_refused_in_words_by_the_save() {
 }
 
 /// A blank model that holds `count` automatic styles nothing names, each with an attribute of `bytes` bytes (one text, shared by all of them).
-fn kept_unused(count: usize, bytes: usize) -> diacraft_doc::Document {
+fn kept_unused(count: usize, bytes: usize) -> rdrawcraft_doc::Document {
     let mut doc = crate::model_write::blank(1);
     let text = "x".repeat(bytes);
     let shared = RawAttrs::from_pairs([("style:name", "u"), ("style:family", "graphic"), ("style:class", text.as_str())]);

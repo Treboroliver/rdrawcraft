@@ -6,7 +6,7 @@
 //! elements keep their bytes. The index says which elements the reader took ([`crate::PageShapes::comments`]), so no scan has to decide it again.
 //!
 //! **One annotation** is `dc:creator`, `dc:date` and `meta:creator-initials` (the schema's order), a `text:p` for each line of the text (`text::encode`: runs of spaces are
-//! `text:s`, a tab is `text:tab`), `svg:x` and `svg:y` (and `svg:width` and `svg:height` when the file gave them) and DiaCraft's own attributes: `diacraft:version`, `id`, `shape`,
+//! `text:s`, a tab is `text:tab`), `svg:x` and `svg:y` (and `svg:width` and `svg:height` when the file gave them) and RDrawCraft's own attributes: `diacraft:version`, `id`, `shape`,
 //! `parent`, `done` and `edited` (`read/comments.rs`). LibreOffice shows an annotation by its place on the page, so **a comment the model made is written at its marker**: the
 //! top right corner of the box round the shape it is on, or inside the page's top right corner for a comment on the page. A comment read from a file keeps
 //! the place the file gave.
@@ -14,7 +14,7 @@
 //! **The shape a comment is on is a number**, the shape's `ID`, and an `.odg` keeps no `ID` unless a shape is named by something: a file's shapes are
 //! numbered by the reader in document order. So a comment's `diacraft:shape` is **the number the shape will be read with** (the tie): a new shape a comment is on is named
 //! ([`PageDiff::tied`](super::compare::PageDiff), `referenced` in `shapes.rs`) and keeps its `ID`; a shape of the file is read with the number the reader gave it when the
-//! save leaves the page's numbering alone or when the shape carries its `ID` in DiaCraft's data; **a save that renumbers the page's shapes writes the comment of a shape that
+//! save leaves the page's numbering alone or when the shape carries its `ID` in RDrawCraft's data; **a save that renumbers the page's shapes writes the comment of a shape that
 //! has no `ID` of its own as a comment of the page**, and the next save that does not renumber them ties it again (it is a difference then, and the page's comments are written
 //! anew), so a tie is never one to another shape.
 //!
@@ -24,14 +24,14 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{Comment, Comments, Page, Shape};
+use rdrawcraft_doc::{Comment, Comments, Page, Shape};
 
 use super::emit::Pfx;
 use super::frame::Editor;
 use super::lengths;
 use super::own;
 use super::scan::ScanPage;
-use super::scan::{DIACRAFT_URI, OFFICE_URI};
+use super::scan::{RDRAWCRAFT_URI, OFFICE_URI};
 use super::splice::{WORDS_CARRIAGE_RETURN, WORDS_XML_CHAR, escape_value, has_bad_char};
 use super::text::escape_text;
 use super::{WriteError, WriteWork};
@@ -119,7 +119,7 @@ fn normal(text: &str) -> String {
 }
 
 /// The attributes of a comment the file format holds, by their canonical names, in the order of the list.
-fn odf_attrs(raw: &diacraft_doc::RawAttrs) -> Vec<(&'static str, &str)> {
+fn odf_attrs(raw: &rdrawcraft_doc::RawAttrs) -> Vec<(&'static str, &str)> {
     KEPT_ATTRS.iter().filter_map(|&(name, _, _)| raw.get(name).map(|v| (name, v))).collect()
 }
 
@@ -140,7 +140,7 @@ fn same(w: &Entry, b: &Comment, b_names: &(Arc<str>, Arc<str>)) -> bool {
 
 /// Whether the attributes the file has of a comment are the model's: each the model has is the file's, and the file has no other but a place (`svg:x` and `svg:y`, which a save
 /// writes for a comment that had none).
-fn raw_same(model: &diacraft_doc::RawAttrs, file: &diacraft_doc::RawAttrs) -> bool {
+fn raw_same(model: &rdrawcraft_doc::RawAttrs, file: &rdrawcraft_doc::RawAttrs) -> bool {
     let (m, f) = (odf_attrs(model), odf_attrs(file));
     m.iter().all(|a| f.contains(a)) && f.iter().all(|a| m.contains(a) || matches!(a.0, "svg:x" | "svg:y"))
 }
@@ -352,11 +352,11 @@ pub(crate) fn markup(
     // The prefixes: the places `svg` and `text`, the extension's, and the three names ODF's elements of an annotation are in. **What the place does not bind is declared once, on the
     // page's own start tag**, and never on each annotation (a part holds at most 100,000 declarations, and a page may hold as many comments).
     let pfx = Pfx::of(&mut ed.scopes, scope, ed.work);
-    let (dia, dia_declare) = match ed.scopes.prefix_for(scope, DIACRAFT_URI, ed.work) {
+    let (dia, dia_declare) = match ed.scopes.prefix_for(scope, RDRAWCRAFT_URI, ed.work) {
         Some(p) => (p, String::new()),
         None => {
             let fresh = ed.scopes.fresh_prefix(crate::ext::names::PREFIX, ed.work);
-            let declare = format!(" xmlns:{fresh}=\"{DIACRAFT_URI}\"");
+            let declare = format!(" xmlns:{fresh}=\"{RDRAWCRAFT_URI}\"");
             (fresh, declare)
         }
     };

@@ -5,12 +5,12 @@
 
 use std::time::Duration;
 
-use diacraft_doc::{Document, ForeignData, RowKey, ShapeType};
-use diacraft_render::limits::{
+use rdrawcraft_doc::{Document, ForeignData, RowKey, ShapeType};
+use rdrawcraft_render::limits::{
     MAX_METAFILE_ITEMS_PER_FRAME, PIXELS_PER_WORK, PREVIEW_MAX_WORK, WORK_PER_DRAWN_SHAPE, WORK_PER_GLYPH, WORK_PER_SHAPE,
 };
-use diacraft_render::{Clock, Limits, Parallel, Renderer, SkipKind};
-use diacraft_testkit::build::ShapeBuilder;
+use rdrawcraft_render::{Clock, Limits, Parallel, Renderer, SkipKind};
+use rdrawcraft_testkit::build::ShapeBuilder;
 
 use crate::meta_build::*;
 use crate::pictures::foreign;
@@ -41,7 +41,7 @@ fn labelled(id: u32, x: f64, y: f64, text: &str) -> ShapeBuilder {
     rect(id, x, y, 0.35, 0.3).cell("FillForegnd", "#FF0000").text(text).row_cell("Character", None, RowKey::Ix(0), "Size", "0.08")
 }
 
-/// An object DiaCraft cannot draw, shown as a box with its label (a placeholder, whose label has a budget of its own).
+/// An object RDrawCraft cannot draw, shown as a box with its label (a placeholder, whose label has a budget of its own).
 fn object(id: u32, x: f64, y: f64, label: &str) -> ShapeBuilder {
     shape_at(id, x, y, 0.6, 0.4).kind(ShapeType::Foreign).row_cell("User", None, RowKey::name("ODFObject"), "Value", label)
 }
@@ -199,7 +199,7 @@ fn snapping_a_thin_staircase_is_charged_before_its_stroke_is_drawn() {
 
     let thin = staircase(4, "0.001");
     let mut file = Renderer::new();
-    diacraft_render::export::export_png(&mut file, &thin, 1, PPI).unwrap();
+    rdrawcraft_render::export::export_png(&mut file, &thin, 1, PPI).unwrap();
     assert_eq!(file.work_done(), wide_work, "PNG export keeps the paper coordinates");
     let (full, work, _) = draw(&thin, 128);
     assert!(work > wide_work, "the thin shaft needs pixel alignment: {work} vs {wide_work}");

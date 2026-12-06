@@ -1,5 +1,5 @@
 //! `cargo xtask docs`: what merges leave in the progress docs, and the form of the status line. The repeat checks are FigCraft's;
-//! the stacked-status-line check and the status line's form are DiaCraft's own (docs/progress-doc-templates.md): only the scored
+//! the stacked-status-line check and the status line's form are RDrawCraft's own (docs/progress-doc-templates.md): only the scored
 //! docs have a status line, and it holds the date their scores were last checked against evidence and nothing else.
 
 use xtask::docs_check::{SCORED, check, repeats, run, status_lines};

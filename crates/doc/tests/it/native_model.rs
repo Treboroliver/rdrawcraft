@@ -6,13 +6,13 @@
 use std::mem::size_of;
 use std::sync::Arc;
 
-use diacraft_doc::odf::{
+use rdrawcraft_doc::odf::{
     DefFamily, Definition, Held, HeldGroup, HeldStyleValue, KeptStyle, MAX_DEFINITIONS, OdfDoc, OdfPage, OdfParagraph, OdfRow, OdfRun, OdfShape,
     OdfStyle, OdfText, OdfTextStyle, TextGroup,
 };
-use diacraft_doc::package::{ContentTypeRow, CustomProp, Ext, ExtData, Format, Kept, MAX_PARTS, Part, PartRole, Rel, VsdxHeld, VsdxRest};
-use diacraft_doc::stamp::{Digest, Stamp, stamp_cells, stamp_row, stamp_rows_named, stamp_section, stamp_sections, stamp_text_group, stamp_text_row};
-use diacraft_doc::{
+use rdrawcraft_doc::package::{ContentTypeRow, CustomProp, Ext, ExtData, Format, Kept, MAX_PARTS, Part, PartRole, Rel, VsdxHeld, VsdxRest};
+use rdrawcraft_doc::stamp::{Digest, Stamp, stamp_cells, stamp_row, stamp_rows_named, stamp_section, stamp_sections, stamp_text_group, stamp_text_row};
+use rdrawcraft_doc::{
     Cell, CellExtra, CellName, Connect, DocError, DocProps, Document, FaceName, ForeignData, Master, Page, Passthrough, RawAttrs, RawElement,
     RawNode, Row, Section, Shape, Sheet, Style, TextPart, Value, listed_cells,
 };
@@ -239,7 +239,7 @@ fn every_object_that_can_carry_a_slot_compares_it() {
     differs(&Style::default(), |s| s.ext.make_mut().odf.family = Some(text("graphic")));
     differs(&Shape::new(1), |s| s.ext.make_mut().vsdx.0.push((text("Data"), Kept::default())));
     differs(&Row::default(), |r| r.ext.make_mut().odf.style_name = Some(text("r1")));
-    differs(&diacraft_doc::Text::default(), |t| t.ext.make_mut().odf.paragraphs.push(OdfParagraph::default()));
+    differs(&rdrawcraft_doc::Text::default(), |t| t.ext.make_mut().odf.paragraphs.push(OdfParagraph::default()));
     differs(&Sheet::default(), |s| s.ext.make_mut().native = kept_node());
     differs(&Section::new("Geometry", None), |s| s.ext.make_mut().vsdx.0.push((text("X"), Kept::default())));
     differs(&CellExtra::default(), |c| c.ext.make_mut().native = kept_attr("a", "1"));
@@ -348,7 +348,7 @@ fn a_text_holds_the_style_of_each_paragraph_and_each_run_with_a_stamp_of_its_own
     let paragraph =
         |name: &str, runs: Vec<OdfRun>| OdfParagraph { style: style(name, 1), characters: Some(Stamp(9)), runs, element: None, levels: Vec::new() };
     let run = |from: u32, to: u32, name: &str| OdfRun { from, to, style: style(name, 2), element: None };
-    let mut base = diacraft_doc::Text::default();
+    let mut base = rdrawcraft_doc::Text::default();
     assert!(base.ext.is_empty(), "a text made with no data holds none");
     base.ext.make_mut().odf =
         OdfText { kept: Kept::default(), paragraphs: vec![paragraph("P1", vec![run(0, 3, "T1"), run(3, 5, "T2")]), paragraph("P2", Vec::new())] };
@@ -377,7 +377,7 @@ fn a_text_holds_the_style_of_each_paragraph_and_each_run_with_a_stamp_of_its_own
     assert_ne!(base, edited(&|t| t.paragraphs.reverse()), "the order");
     assert_ne!(base, edited(&|t| t.kept = kept_attr("a", "1")), "what the markup held beside");
     // The slot belongs to these parts: a new `Text` made by an edit of the characters starts empty, and then it is a text with no data.
-    let retyped = diacraft_doc::Text { parts: vec![TextPart::Chars(text("new"))], ..diacraft_doc::Text::default() };
+    let retyped = rdrawcraft_doc::Text { parts: vec![TextPart::Chars(text("new"))], ..rdrawcraft_doc::Text::default() };
     assert!(retyped.ext.is_empty());
 }
 
@@ -465,7 +465,7 @@ fn a_text_groups_stamp_reads_its_cells_and_nothing_else() {
         row.cells.insert(CellName::new("IndLeft"), cell);
         stamp_text_group(&row, TextGroup::IndLeft)
     };
-    let no_formula = |value: &str| Cell { formula: diacraft_doc::FormulaSlot::NoFormula, value: Some(Value::from_text(value)), ..Cell::new() };
+    let no_formula = |value: &str| Cell { formula: rdrawcraft_doc::FormulaSlot::NoFormula, value: Some(Value::from_text(value)), ..Cell::new() };
     assert_eq!(with(constant("1")), with(no_formula("1")));
     assert_ne!(with(constant("1")), with(no_formula("2")));
     assert_ne!(with(constant("1")), with(Cell::with_formula("1", Some(Value::from_text("1")))));
@@ -574,7 +574,7 @@ fn a_text_rows_stamp_is_the_hash_of_the_splice_writers_key() {
     row.cells.insert(CellName::new("Color"), Cell::inherited(Some(Value::from_text("5"))));
     assert_eq!(stamp_text_row(&row), text_row_hash("Case=?;Color=?;Pos=?;Size=0.20|IN;Style=1|;"));
     // A `No Formula` constant is its value; a row with no cell is the domain alone, and every row with none is the same.
-    row.cells.insert(CellName::new("Pos"), Cell { formula: diacraft_doc::FormulaSlot::NoFormula, value: Some(Value::from_text("2")), ..Cell::new() });
+    row.cells.insert(CellName::new("Pos"), Cell { formula: rdrawcraft_doc::FormulaSlot::NoFormula, value: Some(Value::from_text("2")), ..Cell::new() });
     assert_eq!(stamp_text_row(&row), text_row_hash("Case=?;Color=?;Pos=2|;Size=0.20|IN;Style=1|;"));
     assert_eq!(stamp_text_row(&Row::default()), text_row_hash(""));
     assert_eq!(stamp_text_row(&Row { ix: Some(4), name: Some(text("n")), del: true, ..Row::default() }), text_row_hash(""));
@@ -680,7 +680,7 @@ fn one_section_is_stamped_by_its_name_and_ix_and_the_first_of_them_is_the_one() 
     // The name is part of it: the same rows in a section of another name are another section, found by that name alone.
     let scratch = {
         let mut section = (*geometry(Some(0), "1")).clone();
-        section.name = diacraft_doc::SectionName::new("Scratch");
+        section.name = rdrawcraft_doc::SectionName::new("Scratch");
         sheet_of(vec![Arc::new(section)])
     };
     assert_eq!(stamp_section(&scratch, "Geometry", Some(0)), stamp(&Sheet::default(), Some(0)));
@@ -797,8 +797,8 @@ fn the_new_caps_are_checked_before_everything_else() {
     // A document past the cap of parts, of definitions and of pages says "parts"; past the second and the third, "definitions".
     let element = an_element();
     let mut doc = Document::new_blank();
-    doc.pages = std::iter::repeat_n(Arc::new(Page::new(1, "p")), diacraft_doc::MAX_PAGES + 1).collect();
-    doc.styles = std::iter::repeat_n(Arc::new(Style::default()), diacraft_doc::MAX_STYLES + 1).collect();
+    doc.pages = std::iter::repeat_n(Arc::new(Page::new(1, "p")), rdrawcraft_doc::MAX_PAGES + 1).collect();
+    doc.styles = std::iter::repeat_n(Arc::new(Style::default()), rdrawcraft_doc::MAX_STYLES + 1).collect();
     assert_eq!(doc.check_limits(), Err(DocError::TooManyPages));
     doc.ext.make_mut().odf.definitions = (0..=MAX_DEFINITIONS).map(|_| a_definition(DefFamily::Marker, &element)).collect();
     assert_eq!(doc.check_limits(), Err(DocError::Limit { what: "marker definitions", max: 65_536 }));
@@ -932,7 +932,7 @@ fn same_stamp(a: Cell, b: Cell) -> bool {
 fn stamp_cells_says_what_the_splice_writers_cell_same_says() {
     // `own::cell_same` (`crates/odg/src/write/own.rs`), case by case: two cells are the same when their formula slots are, and then a formula or an
     // inherited formula is the same whatever it calculated, and a constant is the same when its text is or when both are numbers that are equal.
-    use diacraft_doc::FormulaSlot;
+    use rdrawcraft_doc::FormulaSlot;
     let formula = |source: &str, v: Option<&str>| Cell::with_formula(source, v.map(Value::from_text));
     let constant_of = |v: Option<&str>| Cell { value: v.map(Value::from_text), ..Cell::new() };
     let no_formula = |v: Option<&str>| Cell { formula: FormulaSlot::NoFormula, value: v.map(Value::from_text), ..Cell::new() };
@@ -977,7 +977,7 @@ fn stamp_cells_tells_the_forms_of_a_formula_and_empty_from_absent_apart() {
     let forms = [
         stamp_of(Cell::new()),
         stamp_of(Cell::inherited(None)),
-        stamp_of(Cell { formula: diacraft_doc::FormulaSlot::NoFormula, ..Cell::new() }),
+        stamp_of(Cell { formula: rdrawcraft_doc::FormulaSlot::NoFormula, ..Cell::new() }),
         stamp_of(Cell::with_formula("Inh", None)), // a formula of its own that reads "Inh": not the marker
         stamp_of(Cell::with_formula("No Formula", None)),
         stamp_of(Cell::with_formula("", None)),
@@ -1175,7 +1175,7 @@ fn the_stamps_bytes_are_the_documented_encoding() {
     // number, a constant that is a word, a negative zero, a cell with nothing, and two cells that keep things beside and inside them.
     let mut formula = Cell::with_formula("1+1", Some(Value::from_text("2"))).with_unit("IN");
     formula.error = Some(text("#N/A"));
-    let no_formula = Cell { formula: diacraft_doc::FormulaSlot::NoFormula, value: Some(Value::from_text("7")), ..Cell::new() };
+    let no_formula = Cell { formula: rdrawcraft_doc::FormulaSlot::NoFormula, value: Some(Value::from_text("7")), ..Cell::new() };
     // `H`: a formula with an attribute of its own and, inside it, a text and one kept element that holds one attribute and one text.
     let mut kept = Passthrough::new();
     kept.push(
@@ -1451,7 +1451,7 @@ fn a_stamp_covers_the_attributes_and_the_content_a_cell_keeps_beside_its_value_a
             "a child, cell {n}"
         );
         // The slot: native data, ODF data and VSDX elements are three things, and an empty slot is none.
-        let with_ext = |edit: &dyn Fn(&mut diacraft_doc::ExtData<Kept>)| {
+        let with_ext = |edit: &dyn Fn(&mut rdrawcraft_doc::ExtData<Kept>)| {
             let mut extra = CellExtra::default();
             edit(extra.ext.make_mut());
             Some(Arc::new(extra))
@@ -1529,7 +1529,7 @@ fn a_group_is_only_a_grouping_and_each_held_value_has_a_stamp_of_its_own() {
         assert_eq!(sorted.len(), group.cells().len(), "{group:?} lists a cell twice");
     }
     assert!(HeldGroup::Geometry.cells().is_empty(), "the geometry's stamp is rows");
-    // `LineWeight` is in one group only, `LineEnds`, for the width of DiaCraft's own marker that no size class matches (a foreign marker's width and a
+    // `LineWeight` is in one group only, `LineEnds`, for the width of RDrawCraft's own marker that no size class matches (a foreign marker's width and a
     // dash's lengths are their own, so a weight edit leaves both held values right).
     for group in groups {
         assert_eq!(group.cells().contains(&"LineWeight"), group == HeldGroup::LineEnds, "{group:?}");
@@ -1551,10 +1551,10 @@ fn held_group_names_are_cells_and_sections_the_catalogue_lists() {
     // The sections and the rows' sections a group reads are section names the catalogue knows.
     for group in [HeldGroup::Fill, HeldGroup::Glue, HeldGroup::Geometry] {
         for name in group.sections() {
-            assert!(diacraft_doc::SECTION_NAMES.contains(name), "{group:?}: {name}");
+            assert!(rdrawcraft_doc::SECTION_NAMES.contains(name), "{group:?}: {name}");
         }
         for (section, prefix) in group.row_prefixes() {
-            assert!(diacraft_doc::SECTION_NAMES.contains(section), "{group:?}: {section}");
+            assert!(rdrawcraft_doc::SECTION_NAMES.contains(section), "{group:?}: {section}");
             assert!(!prefix.is_empty(), "{group:?}: a prefix that every row has");
         }
     }
@@ -1678,7 +1678,7 @@ fn the_nodes_a_cell_keeps_are_walked_once_each_whatever_their_shape() {
 
 #[test]
 fn a_part_a_newer_build_wrote_is_held_under_a_third_tag() {
-    // Placement note 11 (Call 19): an unknown-role part of a newer `.diacraft` is held in `Document.parts` under `Native`.
+    // Placement note 11 (Call 19): an unknown-role part of a newer `.rdrawcraft` is held in `Document.parts` under `Native`.
     let tags = [Format::Vsdx, Format::Odf, Format::Native];
     for (i, a) in tags.iter().enumerate() {
         for (j, b) in tags.iter().enumerate() {
@@ -1724,7 +1724,7 @@ fn the_roles_are_distinct_values() {
 
 // ---------------------------------------------------------------------------------------------------------------- crafted inputs
 
-use diacraft_doc::work;
+use rdrawcraft_doc::work;
 
 #[test]
 fn fifty_thousand_parts_of_nothing_cost_the_check_no_walk_of_them() {
@@ -1793,12 +1793,12 @@ fn a_chain_of_nested_groups_each_holding_the_same_slot_shares_it() {
     let mut slot: Ext<OdfShape> = Ext::default();
     slot.make_mut().odf.held =
         (0..10_000).map(|i| Held { group: HeldGroup::Line, stamp: Some(Stamp(i)), attrs: RawAttrs::new(), kept: Passthrough::new() }).collect();
-    let mut inner = diacraft_doc::ShapeList::new();
-    for level in (0..diacraft_doc::MAX_SHAPE_DEPTH - 1).rev() {
+    let mut inner = rdrawcraft_doc::ShapeList::new();
+    for level in (0..rdrawcraft_doc::MAX_SHAPE_DEPTH - 1).rev() {
         let mut shape = Shape::new(u32::try_from(level).unwrap() + 1);
         shape.ext = slot.clone();
         shape.children = inner;
-        inner = diacraft_doc::ShapeList::from_vec(vec![Arc::new(shape)]);
+        inner = rdrawcraft_doc::ShapeList::from_vec(vec![Arc::new(shape)]);
     }
     let mut page = Page::new(1, "p");
     page.shapes = inner;
@@ -1937,7 +1937,7 @@ fn stamp_rows_named_counts_every_row_it_looks_at() {
 // ---------------------------------------------------------------------------------------------------------------- the timed yardstick
 
 /// The crafted cases, each timed beside the same check of a million plain shapes: none may cost more than it. Run alone:
-/// `cargo test -p diacraft-doc --test it timed -- --ignored --nocapture --test-threads=1`.
+/// `cargo test -p rdrawcraft-doc --test it timed -- --ignored --nocapture --test-threads=1`.
 #[test]
 #[ignore = "timing: a million shapes; run alone with --test-threads=1"]
 fn timed_crafted_inputs_cost_no_more_than_a_million_plain_shapes() {

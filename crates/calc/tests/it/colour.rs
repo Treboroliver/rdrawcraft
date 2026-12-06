@@ -5,11 +5,11 @@
 //! part, a custom colour scheme and the properties not worked out (a test below pins the first): the saved value then stands, and the oracle
 //! counts the cell under `unsupported` and never as agreed.
 
-use diacraft_calc::CellError::{DivZero, Value};
-use diacraft_calc::{EvalCtx, Evaluator};
-use diacraft_doc::{ColorEntry, RowKey};
-use diacraft_testkit::build::ShapeBuilder;
-use diacraft_units::Unit;
+use rdrawcraft_calc::CellError::{DivZero, Value};
+use rdrawcraft_calc::{EvalCtx, Evaluator};
+use rdrawcraft_doc::{ColorEntry, RowKey};
+use rdrawcraft_testkit::build::ShapeBuilder;
+use rdrawcraft_units::Unit;
 
 use crate::{E, check_table, check_table_on, eval, eval_on, mismatch, probe};
 
@@ -228,13 +228,13 @@ fn a_theme_with_no_part_to_answer_is_unsupported() {
 fn a_string_spelling_a_colour_is_read_into_a_colour_cell() {
     // `FillForegnd` holding a reference to a string cell that spells an `RGB` call is that colour.
     let setup = |s: ShapeBuilder| {
-        let text = diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("RGB(10,20,30)")).with_unit("STR");
-        s.set(diacraft_doc::CellAddr::in_row("User", None, RowKey::name("Q"), "Value"), text).formula("FillForegnd", "GUARD(User.Q)", "#0A141E")
+        let text = rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("RGB(10,20,30)")).with_unit("STR");
+        s.set(rdrawcraft_doc::CellAddr::in_row("User", None, RowKey::name("Q"), "Value"), text).formula("FillForegnd", "GUARD(User.Q)", "#0A141E")
     };
     let (doc, _) = probe(setup, "1");
-    let at = diacraft_calc::CellAddress::new(
-        diacraft_doc::SheetRef::Shape(diacraft_doc::ShapeRef::top(diacraft_doc::Owner::Page(1), 0)),
-        diacraft_doc::CellAddr::direct("FillForegnd"),
+    let at = rdrawcraft_calc::CellAddress::new(
+        rdrawcraft_doc::SheetRef::Shape(rdrawcraft_doc::ShapeRef::top(rdrawcraft_doc::Owner::Page(1), 0)),
+        rdrawcraft_doc::CellAddr::direct("FillForegnd"),
     );
     let mut ctx = EvalCtx::default();
     let v = Evaluator::new(&doc, &mut ctx).evaluate(&at);
@@ -244,11 +244,11 @@ fn a_string_spelling_a_colour_is_read_into_a_colour_cell() {
 #[test]
 fn colours_are_written_in_lower_case_without_a_palette_index() {
     let v = eval("RGB(255,0,0)");
-    let encoded = diacraft_calc::encode(&v).unwrap();
+    let encoded = rdrawcraft_calc::encode(&v).unwrap();
     assert_eq!(encoded.v, "#ff0000");
     // Read back, a colour is a colour whatever the case.
-    assert_eq!(diacraft_calc::decode("#FF0000", None, None), v);
-    assert_eq!(diacraft_calc::decode("#ff0000", None, None), v);
+    assert_eq!(rdrawcraft_calc::decode("#FF0000", None, None), v);
+    assert_eq!(rdrawcraft_calc::decode("#ff0000", None, None), v);
 }
 
 #[test]

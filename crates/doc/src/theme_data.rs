@@ -8,7 +8,7 @@
 //! Units are the file's: EMU for widths and distances, 60000ths of a degree for angles, 100000ths for a modifier's value. What a cell makes of
 //! them is `calc`'s.
 
-use diacraft_color::{ColorTransform, Rgba, SchemeSlot};
+use rdrawcraft_color::{ColorTransform, Rgba, SchemeSlot};
 
 /// Most entries kept of one list (a fill, line or effect list, a variant list, the list of a font group). Real lists hold 3 to 7
 /// A part with more is read up to this and warned of. Labelled choice.

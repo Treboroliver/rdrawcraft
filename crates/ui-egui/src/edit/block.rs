@@ -23,7 +23,7 @@ use super::geom::{self, Basis, Handle, P};
 use super::gesture::{Gesture, Mode, OnClick, ROTATION_ARM, handle_at};
 use super::paint::{HANDLE, ROTATION_RADIUS};
 use super::{After, Cx, HANDLE_REACH, HIT_REACH, Tool, inch};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::Tokens;
 
 /// Where the text block of the shape selected is, on the page in inches, as the drawing had it at one revision.
@@ -40,7 +40,7 @@ pub(super) struct BlockView {
     pub direction: f64,
 }
 
-/// Where the text block the Text Block tool shows is, in paper inches on the page (`DiacraftApp::text_block_shown`).
+/// Where the text block the Text Block tool shows is, in paper inches on the page (`RdrawcraftApp::text_block_shown`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ShownBlock {
     /// The four corners in the order of the block's own frame: (0, 0), (width, 0), (width, height), (0, height).
@@ -75,7 +75,7 @@ fn rotation_handle(view: &BlockView, cx: &Cx) -> (P, P) {
     (edge, (edge.0 + up.0 * arm, edge.1 + up.1 * arm))
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Reads where the text block of the one shape selected is, if the drawing, the page or the shape is not the one it was read for. Runs in every
     /// frame the Text Block tool is on.
     pub(super) fn refresh_block(&mut self, page: u32) {
@@ -95,8 +95,8 @@ impl DiacraftApp {
 
     fn read_block(&self, page: u32, id: u32, revision: u64) -> Option<BlockView> {
         let doc = self.session.document()?;
-        let place = diacraft_engine::draw::text_block_place(doc, page, id)?;
-        let per_inch = diacraft_engine::draw::units_per_inch(doc, page);
+        let place = rdrawcraft_engine::draw::text_block_place(doc, page, id)?;
+        let per_inch = rdrawcraft_engine::draw::units_per_inch(doc, page);
         if !(per_inch.is_finite() && per_inch > 0.0) {
             return None;
         }
@@ -211,7 +211,7 @@ impl DiacraftApp {
 
     /// `format.rotateText`: turns the text block of every shape selected by `by` degrees, counterclockwise on the page, about its pin (Rotate Text).
     /// More than one shape is one batch, so one undo step.
-    pub(crate) fn rotate_text(&mut self, by: f64) -> diacraft_engine::Result<()> {
+    pub(crate) fn rotate_text(&mut self, by: f64) -> rdrawcraft_engine::Result<()> {
         let (page, ids) = self.selection_target("format.rotateText")?;
         let step = |id: &u32| json!({"id": id, "by": by, "page": page});
         match ids.as_slice() {

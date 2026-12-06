@@ -3,8 +3,8 @@
 //! `mimetype` included; and an entry whose headers cannot be kept as they are is still copied without being inflated, under headers that
 //! agree. Every archive is built here, by this crate's writer or by hand (`zipbuild.rs`).
 
-use diacraft_container::zip::{Archive, ArchiveWriter, Copied, CopyAccount, Dropped, Entry, Judge, Method, Verdict, copy_account};
-use diacraft_container::{ContainerError, Limits, Work};
+use rdrawcraft_container::zip::{Archive, ArchiveWriter, Copied, CopyAccount, Dropped, Entry, Judge, Method, Verdict, copy_account};
+use rdrawcraft_container::{ContainerError, Limits, Work};
 
 use crate::read_all;
 use crate::stream;
@@ -400,7 +400,7 @@ fn a_copied_name_is_held_to_the_duplicate_rule_and_nothing_is_inflated() {
     let original = build(&[Item::stored("mimetype", MEDIA_TYPE), garbage]);
     let mut work = Work::default();
     let mut archive =
-        Archive::read_with(&original, &Limits::default(), &mut diacraft_container::zip::Plain::new(&Limits::default()), &mut work).unwrap();
+        Archive::read_with(&original, &Limits::default(), &mut rdrawcraft_container::zip::Plain::new(&Limits::default()), &mut work).unwrap();
     assert_eq!(work.inflated, 0, "reading the directory inflates nothing");
     let mut writer = ArchiveWriter::new();
     assert_eq!((writer.copy(&archive, 0).unwrap(), writer.copy(&archive, 1).unwrap()), (Copied::Exact, Copied::Exact));

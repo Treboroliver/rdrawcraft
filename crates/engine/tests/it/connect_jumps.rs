@@ -3,9 +3,9 @@
 //! Two connectors with free ends cross at (5, 4): connector 1 runs level from (2, 4) to (8, 4), connector 2 upright from (5, 1) to (5, 7). The
 //! default chord is 0.125 (`LineToLineX`) times 2/3 (`LineJumpFactorX`), which the root of every file holds, so a jump is 0.083333 across.
 
-use diacraft_doc::{CellAddr, CellEdit, Document, Owner, Resolver, RowKey, SectionKey, SheetRef, Value, WriteOrigin};
-use diacraft_engine::Session;
-use diacraft_engine::draw::{JumpChange, line_jump_settings};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, Owner, Resolver, RowKey, SectionKey, SheetRef, Value, WriteOrigin};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::{JumpChange, line_jump_settings};
 use serde_json::json;
 
 use crate::edit::{doc, drop_shape, id_of};
@@ -60,7 +60,7 @@ fn write_page(s: &mut Session, name: &str, value: f64) {
     s.edit("page cell", |d| {
         d.write_cell(&SheetRef::Page(1), &CellAddr::direct(name), CellEdit::Value(Value::from_text(&value.to_string())), WriteOrigin::Drawing)
             .map(|_| ())
-            .map_err(|e| diacraft_engine::EngineError::Internal { cmd: "test".into(), msg: e.to_string() })
+            .map_err(|e| rdrawcraft_engine::EngineError::Internal { cmd: "test".into(), msg: e.to_string() })
     })
     .unwrap();
 }
@@ -279,7 +279,7 @@ fn a_neighbour_a_rebuild_reaches_that_has_no_hop_and_needs_none_keeps_its_rows_i
         let address = CellAddr::in_row("Geometry", Some(0), RowKey::Ix(2), "Y");
         d.write_cell(&sheet, &address, CellEdit::Value(Value::from_text(&off.to_string())), WriteOrigin::Drawing)
             .map(|_| ())
-            .map_err(|e| diacraft_engine::EngineError::Internal { cmd: "test".into(), msg: e.to_string() })
+            .map_err(|e| rdrawcraft_engine::EngineError::Internal { cmd: "test".into(), msg: e.to_string() })
     })
     .unwrap();
     assert_eq!(rows(doc(&s), up)[1].2, off, "the end is off the line, as a file may have it");
@@ -346,7 +346,7 @@ fn the_settings_are_one_undo_step_and_a_repeat_changes_nothing() {
 #[test]
 fn a_page_with_more_connectors_than_the_cap_has_no_jumps_made_and_costs_no_more() {
     // The cap counts the connectors that take part (`MAX_JUMP_PARTICIPANTS`); this only checks that the constant is what the module documents.
-    assert_eq!(diacraft_engine::draw::MAX_JUMP_PARTICIPANTS, 2_000);
+    assert_eq!(rdrawcraft_engine::draw::MAX_JUMP_PARTICIPANTS, 2_000);
 }
 
 #[test]

@@ -23,11 +23,11 @@
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellAddr, CellClass, CellName, FormulaSlot, Links, Resolved, Resolver, Row, RowKey, Section, ShapeRef, SheetRef, Source, Text, TextPart,
     Value, listed_cells,
 };
-use diacraft_formula::Expr;
+use rdrawcraft_formula::Expr;
 
 use crate::draw::{Problem, Reader};
 

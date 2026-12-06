@@ -8,7 +8,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, MAX_SHAPES_PER_PAGE, Row, Rows, SheetRef, Value};
+use rdrawcraft_doc::{Cell, CellName, Document, MAX_SHAPES_PER_PAGE, Row, Rows, SheetRef, Value};
 use kurbo::{Affine, Point};
 
 use super::bounds::bounds;

@@ -5,9 +5,9 @@
 
 use std::sync::Arc;
 
-use diacraft_calc::{Budget, DifferenceKind, EvalOptions, OperandMode, RecalcReport, recalc_all, recalc_all_with};
-use diacraft_doc::{Cell, CellAddr, Document, RowKey, Theme, Value as DocValue};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_calc::{Budget, DifferenceKind, EvalOptions, OperandMode, RecalcReport, recalc_all, recalc_all_with};
+use rdrawcraft_doc::{Cell, CellAddr, Document, RowKey, Theme, Value as DocValue};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 
 use crate::fixed_clock;
 
@@ -216,7 +216,7 @@ fn a_printed_value_is_cut_and_the_list_of_differences_is_capped() {
     let r = score_one(cell(&format!("REPT(\"x\",{})", 250), "y", None, None));
     assert_eq!(r.differed[0].actual.as_ref().map(String::len), Some(250 + " [STR]".len()));
     // The list of differences is capped, and what is past it is counted: a sum of reports keeps the first 100,000 and counts the rest.
-    let cap = diacraft_calc::rules::MAX_DIFFERENCES;
+    let cap = rdrawcraft_calc::rules::MAX_DIFFERENCES;
     let mut b = RecalcReport::default();
     for _ in 0..cap + 5 {
         b.differed.push(r.differed[0].clone());
@@ -232,7 +232,7 @@ fn a_printed_value_is_cut_and_the_list_of_differences_is_capped() {
 fn a_colour_made_by_msotint_agrees_within_one_step_and_no_other_does() {
     // Single precision leaves 2,173 cells one step off; the oracle compares them with a tolerance of one.
     let computed = match crate::eval("MSOTINT(RGB(100,150,200),30)") {
-        diacraft_calc::Value::Color(c) => c,
+        rdrawcraft_calc::Value::Color(c) => c,
         other => panic!("{other:?}"),
     };
     let step = |d: i32| format!("#{:02x}{:02x}{:02x}", (i32::from(computed.r) + d) as u8, computed.g, computed.b);
@@ -419,7 +419,7 @@ fn a_colour_under_a_scheme_the_file_no_longer_selects_is_not_scored() {
     // Narrowed the rule: the cell is left out only when the saved colour is the one the file's first theme part gives and not the one the
     // sheet's own reading gives (oracle_two_readings.rs has and the rest). Here the part's `lt1` is the saved colour, and the table's `Light` is white.
     let shape = |saved: &str| ShapeBuilder::new(1).cell("ColorSchemeIndex", "65534").set(x(), cell(r#"THEMEVAL("Light")"#, saved, None, None));
-    let mut part = diacraft_testkit::theme::ThemeXml::default();
+    let mut part = rdrawcraft_testkit::theme::ThemeXml::default();
     part.colours[1] = "112233";
     let mut with_theme = doc_of(shape("#112233"));
     with_theme.themes.push(part.part());
@@ -481,7 +481,7 @@ fn a_function_this_evaluator_lacks_is_unsupported_in_every_function_that_reads_i
     ];
     for f in &wrapped {
         let v = crate::eval(f);
-        assert!(matches!(v, diacraft_calc::Value::Unsupported(_)), "`{f}`: {v:?}");
+        assert!(matches!(v, rdrawcraft_calc::Value::Unsupported(_)), "`{f}`: {v:?}");
         // And as a cell: counted under the function's name, whatever was saved, never agreed.
         let r = score_one(cell(f, "0", None, None));
         assert_eq!((r.agreed, r.differed.len(), r.unsupported_cells()), (0, 0, 1), "`{f}`: {r:?}");
@@ -612,7 +612,7 @@ fn the_list_of_differences_stops_at_its_cap_and_the_rest_are_counted() {
     }
     let doc = DocBuilder::new().page(1, page).build();
     let r = recalc_all(&doc, &Budget::default());
-    let cap = diacraft_calc::rules::MAX_DIFFERENCES;
+    let cap = rdrawcraft_calc::rules::MAX_DIFFERENCES;
     assert_eq!((r.differed.len(), r.differed_unlisted, r.scored()), (cap, 101_500 - cap as u64, 101_500), "{:?}", r.stats);
     assert_eq!(r.cells, accounted(&r));
 }

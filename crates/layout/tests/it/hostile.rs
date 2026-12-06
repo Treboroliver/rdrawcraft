@@ -1,6 +1,6 @@
 //! Hostile diagrams: bad numbers, too many shapes, rings, deep chains, long connectors. Each is refused in words or finishes, and costs what the work counter says.
 
-use diacraft_layout::{Align, Direction, Error, MAX_EDGES, MAX_NODES, Style, Work, layout, layout_with};
+use rdrawcraft_layout::{Align, Direction, Error, MAX_EDGES, MAX_NODES, Style, Work, layout, layout_with};
 
 use crate::support::{graph, node, row, settings};
 
@@ -9,7 +9,7 @@ fn all_styles() -> Vec<Style> {
         Style::Flowchart(Direction::TopToBottom),
         Style::Flowchart(Direction::RightToLeft),
         Style::Hierarchy(Direction::BottomToTop, Align::End),
-        Style::CompactTree { run: diacraft_layout::Side::Down, level: diacraft_layout::Side::Right },
+        Style::CompactTree { run: rdrawcraft_layout::Side::Down, level: rdrawcraft_layout::Side::Right },
         Style::Radial,
         Style::Circular,
     ]

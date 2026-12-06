@@ -1,4 +1,4 @@
-//! A text style's stamp (`diacraft_doc::stamp_text_group`) tells two rows apart exactly where the splice writer's `Part::sig` does, group by
+//! A text style's stamp (`rdrawcraft_doc::stamp_text_group`) tells two rows apart exactly where the splice writer's `Part::sig` does, group by
 //! group (the groups and signatures of [`owned`] and [`Part`]). So the model path keeps a held style
 //! value while the splice writer keeps it, and drops it when the splice writer writes the group again: the alignment by `HorzAlign` and `Flags`, the underline
 //! by bit 4 of `Style` and `DblUnderline`, and a cell by its value's text and its unit.
@@ -6,7 +6,7 @@
 //! The rows are every one-cell change of a base row (each other value of the cell, a respelling, a unit, and the cell gone) and 300 rows of random cells, and
 //! the two are compared pair by pair over all of them.
 
-use diacraft_doc::{Cell, CellName, Row, TextGroup, Value, stamp_text_group};
+use rdrawcraft_doc::{Cell, CellName, Row, TextGroup, Value, stamp_text_group};
 
 use super::{no_palette, owned, row_props};
 

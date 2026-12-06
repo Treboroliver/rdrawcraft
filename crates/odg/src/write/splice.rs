@@ -288,7 +288,7 @@ pub(crate) const WORDS_CARRIAGE_RETURN: &str = "a text with a carriage return (t
 
 /// Whether `text` holds a character XML 1.0 does not allow, by the rule the reader's own parser applies.
 pub(crate) fn has_bad_char(text: &str) -> bool {
-    diacraft_container::xml::first_bad_char(text).is_some()
+    rdrawcraft_container::xml::first_bad_char(text).is_some()
 }
 
 /// What a character of an attribute value is written as in `quote`'s quotes, when it is not itself.
@@ -319,7 +319,7 @@ pub(crate) fn escape_value(text: &str, quote: u8) -> String {
 }
 
 /// The declarations in `text`, each as `(prefix, uri)`, when `text` is nothing but declarations in the form the writer makes them (` xmlns:prefix="uri"`, one space before each, no
-/// quote in the URI, which is one of ODF's or DiaCraft's); `None` for any other text. The empty text holds none.
+/// quote in the URI, which is one of ODF's or RDrawCraft's); `None` for any other text. The empty text holds none.
 pub(crate) fn declarations_of(text: &str) -> Option<Vec<(&str, &str)>> {
     let mut found = Vec::new();
     let mut rest = text;

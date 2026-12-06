@@ -10,7 +10,7 @@ impl Rng {
         Rng(seed, false)
     }
 
-    /// The stream, asked for the heavy sizes as well (`DIACRAFT_DOOR_BIG`): [`Rng::size`] then picks among them too.
+    /// The stream, asked for the heavy sizes as well (`RDRAWCRAFT_DOOR_BIG`): [`Rng::size`] then picks among them too.
     #[must_use]
     pub fn big(mut self, on: bool) -> Rng {
         self.1 = on;

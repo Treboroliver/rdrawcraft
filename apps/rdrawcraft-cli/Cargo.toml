@@ -1,0 +1,58 @@
+[package]
+name = "rdrawcraft-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+description = "RDrawCraft command line: an MCP server on stdio, and headless runs of commands"
+publish = false
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "rdrawcraft-cli"
+path = "src/main.rs"
+
+[dependencies]
+anstream = { workspace = true }
+anstyle = { workspace = true }
+clap = { workspace = true }
+clap_complete = { workspace = true }
+clap_mangen = { workspace = true }
+craft-atomic = { workspace = true }
+rdrawcraft-calc = { workspace = true }
+rdrawcraft-color = { workspace = true }
+rdrawcraft-container = { workspace = true }
+rdrawcraft-doc = { workspace = true }
+rdrawcraft-engine = { workspace = true }
+rdrawcraft-fonts = { workspace = true }
+rdrawcraft-formula = { workspace = true }
+rdrawcraft-mcp = { workspace = true }
+rdrawcraft-odg = { workspace = true }
+rdrawcraft-opc = { workspace = true }
+rdrawcraft-pdf = { workspace = true }
+rdrawcraft-render = { workspace = true }
+rdrawcraft-svg = { workspace = true }
+rdrawcraft-vsdx = { workspace = true }
+log = { workspace = true }
+serde_json = { workspace = true }
+terminal_size = { workspace = true }
+unicode-width = { workspace = true }
+
+# The build script (`build.rs`, the desktop app's `build_info.rs`) says which git release and which year the build is, for `app.version`. The year of
+# `SOURCE_DATE_EPOCH` is read in UTC by jiff: all date conversion goes through it (AGENTS.md).
+[build-dependencies]
+jiff = { workspace = true }
+
+# The global allocator (`main.rs`): mimalloc, a C library, for every target but the browser's.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+mimalloc = { workspace = true }
+
+[dev-dependencies]
+rdrawcraft-testkit = { workspace = true }
+proptest = { workspace = true }
+
+# The tests of the colours and the width run the program in a pseudo-terminal (Unix only).
+[target.'cfg(unix)'.dev-dependencies]
+rustix = { workspace = true }

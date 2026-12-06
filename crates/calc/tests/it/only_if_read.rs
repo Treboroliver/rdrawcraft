@@ -3,9 +3,9 @@
 //! The cells the commit names hold the values that were written to them, so they are not worked out (a route's rows are constants, and a label's cells were put where the route
 //! says): what reads them is. A commit that finds nothing to work out is not counted, so an edit on a page that nothing reads a route on makes the one commit it made.
 
-use diacraft_calc::{Budget, Changes, CommitReport, EvalOptions, commit_changed};
-use diacraft_doc::{CellAddr, Document, Lookup, Owner, RowKey, SectionKey, SheetRef};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_calc::{Budget, Changes, CommitReport, EvalOptions, commit_changed};
+use rdrawcraft_doc::{CellAddr, Document, Lookup, Owner, RowKey, SectionKey, SheetRef};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
 use crate::path_functions::{ln, mv, section};
 
@@ -32,9 +32,9 @@ fn number(doc: &Document, id: u32, name: &str) -> f64 {
 
 /// The commit of `changes` on page 1, with the counts of the work started over.
 fn commit(doc: &mut Document, changes: &Changes) -> (CommitReport, u64) {
-    diacraft_calc::work::reset();
+    rdrawcraft_calc::work::reset();
     let report = commit_changed(doc, &Budget::default(), EvalOptions::default(), 1, changes);
-    (report, diacraft_calc::work::commits())
+    (report, rdrawcraft_calc::work::commits())
 }
 
 /// Shape 1 holds `Const`, a value of 5 that was written to it, and `Held`, whose formula gives 2 and whose saved value is 5; shape 2 reads `Const` (`Reads`, saved 0), and a cell

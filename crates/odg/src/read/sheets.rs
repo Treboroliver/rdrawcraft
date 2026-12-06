@@ -1,6 +1,6 @@
 //! The root style and the style sheets.
 //!
-//! * **The root** (`ID` 0, `No Style`) starts from the root style DiaCraft writes for a new drawing (`Document::new_blank`, the engine's
+//! * **The root** (`ID` 0, `No Style`) starts from the root style RDrawCraft writes for a new drawing (`Document::new_blank`, the engine's
 //!   `file.new`), never from another producer's defaults, and each property the default `graphic` and `paragraph` styles set replaces its
 //!   cell. Where both set one, the paragraph style's wins for text, as it is the family a paragraph asks first.
 //! * **A style sheet** is made of each common style of family `graphic` or `paragraph`, in document order, with `ID`s from 1. Its
@@ -11,7 +11,7 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, Document, Links, RowKey, Sheet, Style};
+use rdrawcraft_doc::{Cell, CellAddr, Document, Links, RowKey, Sheet, Style};
 
 use super::Reader;
 use super::held;
@@ -47,8 +47,8 @@ impl Sheets {
         // Links go up and end at the root, whose links name itself or nothing: a bound keeps a malformed chain from looping.
         for _ in 0..Sheets::MOST_LINKS {
             let style = self.styles.get(at as usize).filter(|s| s.id == at)?;
-            if let diacraft_doc::Lookup::Found(cell) = style.sheet.lookup(&CellAddr::direct(name)) {
-                return cell.value.as_ref().and_then(diacraft_doc::Value::number);
+            if let rdrawcraft_doc::Lookup::Found(cell) = style.sheet.lookup(&CellAddr::direct(name)) {
+                return cell.value.as_ref().and_then(rdrawcraft_doc::Value::number);
             }
             let next = if name == "FillPattern" { style.sheet.links.fill } else { style.sheet.links.line }?;
             if next == at {
@@ -72,7 +72,7 @@ fn root_number(root: &Style, section: Option<&str>, name: &str) -> Option<f64> {
         Some(section) => CellAddr::in_row(section, None, RowKey::Ix(0), name),
     };
     match root.sheet.lookup(&addr) {
-        diacraft_doc::Lookup::Found(cell) => cell.value.as_ref().and_then(diacraft_doc::Value::number),
+        rdrawcraft_doc::Lookup::Found(cell) => cell.value.as_ref().and_then(rdrawcraft_doc::Value::number),
         _ => None,
     }
 }
@@ -88,7 +88,7 @@ pub(crate) fn apply(r: &mut Reader, sheet: &mut Sheet, out: Out) -> Result<(), O
     let rows =
         usize::from(!out.paragraph.is_empty()) + usize::from(!out.character.is_empty()) + stop_rows + deleted + usize::from(out.tabs.is_some());
     r.take_items(rows.saturating_mul(super::cost::ROW))?;
-    let model = |e: diacraft_doc::DocError| OdgError::Model(e);
+    let model = |e: rdrawcraft_doc::DocError| OdgError::Model(e);
     for (name, cell) in out.direct {
         sheet.set_cell(&CellAddr::direct(name), cell).map_err(model)?;
     }
@@ -103,7 +103,7 @@ pub(crate) fn apply(r: &mut Reader, sheet: &mut Sheet, out: Out) -> Result<(), O
             sheet.set_cell(&CellAddr::in_row("FillGradient", None, ix.clone(), "GradientStopColor"), colour).map_err(model)?;
             sheet.set_cell(&CellAddr::in_row("FillGradient", None, ix, "GradientStopPosition"), position).map_err(model)?;
         }
-        let key = diacraft_doc::SectionKey::new("FillGradient", None);
+        let key = rdrawcraft_doc::SectionKey::new("FillGradient", None);
         for i in stop_rows..stop_rows.saturating_add(deleted) {
             sheet.row_mut(&key, &RowKey::Ix(u32::try_from(i).unwrap_or(u32::MAX))).map_err(model)?.del = true;
         }
@@ -133,7 +133,7 @@ pub(crate) fn convert<'a>(
     }
     props::text_block(r, view, own, &mut out);
     props::paragraph(r, view, own, &mut out);
-    props::character(r, texts, view, own, size, base, diacraft_fonts::script::FontSlot::Latin, &mut out)?;
+    props::character(r, texts, view, own, size, base, rdrawcraft_fonts::script::FontSlot::Latin, &mut out)?;
     Ok(out)
 }
 
@@ -185,8 +185,8 @@ pub(crate) fn build(r: &mut Reader, set: &mut StyleSet, res: &mut Resolver) -> R
     let mut sheets = Sheets { styles: vec![root], base: Some(base), defaults };
     // The style sheets: `ID`s first, in document order, so that a parent later in the file is linked.
     let order = set.sheet_styles();
-    if order.len() >= r.limits.max_styles.min(diacraft_doc::MAX_STYLES) {
-        return Err(OdgError::Limit { kind: LimitKind::Styles, max: r.limits.max_styles.min(diacraft_doc::MAX_STYLES) as u64 });
+    if order.len() >= r.limits.max_styles.min(rdrawcraft_doc::MAX_STYLES) {
+        return Err(OdgError::Limit { kind: LimitKind::Styles, max: r.limits.max_styles.min(rdrawcraft_doc::MAX_STYLES) as u64 });
     }
     for (i, &at) in order.iter().enumerate() {
         set.set_sheet(at, u32::try_from(i + 1).unwrap_or(u32::MAX));
@@ -232,8 +232,8 @@ pub(crate) fn build(r: &mut Reader, set: &mut StyleSet, res: &mut Resolver) -> R
 /// (a style that only underlines). The attributes the file spelled, as written, are a held value of the group `Style` of the sheet's own slot, stamped by the `Style` cell as read (bit 4, the
 /// underline's, left out): the writer says the held spelling while the stamp holds, and the cells' five when an edit changed the group. Nothing is held when the cells write what the file
 /// spelled, which is what a style that spells all five in the forms the writer uses is. Charged before it is made.
-fn hold_spelling(r: &mut Reader, style: &super::styles::OdfStyle, sheet: &Sheet, odf: &mut diacraft_doc::OdfStyle) -> Result<(), OdgError> {
-    let Some(row) = sheet.section(&diacraft_doc::SectionKey::new("Character", None)).and_then(|s| s.row(&RowKey::Ix(0))) else { return Ok(()) };
+fn hold_spelling(r: &mut Reader, style: &super::styles::OdfStyle, sheet: &Sheet, odf: &mut rdrawcraft_doc::OdfStyle) -> Result<(), OdgError> {
+    let Some(row) = sheet.section(&rdrawcraft_doc::SectionKey::new("Character", None)).and_then(|s| s.row(&RowKey::Ix(0))) else { return Ok(()) };
     if !row.cells.contains_key("Style") {
         return Ok(());
     }
@@ -248,11 +248,11 @@ fn hold_spelling(r: &mut Reader, style: &super::styles::OdfStyle, sheet: &Sheet,
     let bytes = style.spelled.iter().map(|s| s.name.len().saturating_add(s.value.len())).fold(0usize, usize::saturating_add);
     r.take_items(super::cost::HELD.saturating_add(style.spelled.len().saturating_mul(2)))?;
     r.take_bytes(bytes)?;
-    odf.text_held.push(diacraft_doc::HeldStyleValue {
-        group: diacraft_doc::TextGroup::Style,
-        stamp: Some(diacraft_doc::stamp_text_group(row, diacraft_doc::TextGroup::Style)),
-        attrs: diacraft_doc::RawAttrs::from_pairs(style.spelled.iter().map(|s| (s.name.as_str(), s.value.as_str()))),
-        kept: diacraft_doc::Passthrough::new(),
+    odf.text_held.push(rdrawcraft_doc::HeldStyleValue {
+        group: rdrawcraft_doc::TextGroup::Style,
+        stamp: Some(rdrawcraft_doc::stamp_text_group(row, rdrawcraft_doc::TextGroup::Style)),
+        attrs: rdrawcraft_doc::RawAttrs::from_pairs(style.spelled.iter().map(|s| (s.name.as_str(), s.value.as_str()))),
+        kept: rdrawcraft_doc::Passthrough::new(),
     });
     Ok(())
 }

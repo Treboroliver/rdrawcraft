@@ -4,7 +4,7 @@
 //! [`Obstacles`], and the legs of the page's connectors, as its [`Wires`], with the glue of their ends, their setting and their style; and the page's routing cells.
 //! Nothing here routes. [`Scene::put_right`] makes the scene the drawing's, [`Scene::obstacles`] and [`Scene::wires`] are what a search is given, [`Scene::set_legs`] lets a
 //! route made in an edit be a wire to the next, and [`Scene::settings`] gives the router the page's clearances and spacings, its costs in drawing units and the one paper
-//! inch its first area reaches past the ends (`diacraft_route::Settings::margin`).
+//! inch its first area reaches past the ends (`rdrawcraft_route::Settings::margin`).
 //!
 //! **How it stays right: nothing depends on it being right** (as `calc_index` does for the readers of the page). Every time it is put right, the page's top-level shapes are
 //! walked and **each is compared by pointer** with the allocation the scene read: a shape whose pointer is the one the scene holds is not read again; one whose pointer differs, or
@@ -22,7 +22,7 @@
 //!
 //! **What an obstacle is, and what a wire.** The shapes are the (`obstacle.rs`: [`candidates_below`] keeps every two-dimensional shape of a top-level shape and of the
 //! members of a group that holds 8 and not 1, **whether or not it is an obstacle now**, so that a connector glued to a shape, or a layer shown, changes what is an obstacle with no
-//! read of the shape). A wire is a top-level one-dimensional shape that DiaCraft made (`User.DiaCraftRoute`) or that is glued at an end, with the legs of its route as
+//! read of the shape). A wire is a top-level one-dimensional shape that RDrawCraft made (`User.RDrawCraftRoute`) or that is glued at an end, with the legs of its route as
 //! `hand::base_route_within` reads them; a plain line is none, and a connector inside a group is none (the scene is the page's top level). A leg that is neither level nor upright
 //! is the router's to leave out.
 //!
@@ -59,8 +59,8 @@ mod tests;
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Weak};
 
-use diacraft_doc::{Connect, Document, Master, Page, Shape, Sheet, Style};
-use diacraft_route::{Obstacle, Obstacles, Overlap, Point, Rect, Separate, Settings, Wire, Wires, Work};
+use rdrawcraft_doc::{Connect, Document, Master, Page, Shape, Sheet, Style};
+use rdrawcraft_route::{Obstacle, Obstacles, Overlap, Point, Rect, Separate, Settings, Wire, Wires, Work};
 
 use super::obstacle::ObstacleFacts;
 use super::reroute::Reroute;
@@ -78,7 +78,7 @@ pub const MAX_SCENE_LINES: usize = 100_000;
 /// The most rows of routes the scene reads for the legs of the page's connectors, counted over each connector and its master before any is merged (the jump pass's
 /// [`super::MAX_JUMP_ROWS`]). A page past it is routed with the wires read, in page order.
 pub const MAX_SCENE_ROUTE_ROWS: usize = 400_000;
-/// The most rows one connector's route may have to be read: a connector with more is no route a person or DiaCraft draws, has no wire, and is said.
+/// The most rows one connector's route may have to be read: a connector with more is no route a person or RDrawCraft draws, has no wire, and is said.
 pub const MAX_SCENE_ROWS_EACH: usize = 4_096;
 /// The most `Connect` rows the scene passes over to find the glue of the page's connectors: a number the design did not give, so that the table of glue is bounded whatever a file holds.
 pub const MAX_SCENE_CONNECT_ROWS: usize = 400_000;
@@ -216,7 +216,7 @@ pub(crate) enum LegsState {
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct ConnectorFacts {
     pub id: u32,
-    /// DiaCraft made its route (`User.DiaCraftRoute`).
+    /// RDrawCraft made its route (`User.RDrawCraftRoute`).
     pub ours: bool,
     /// It is a connector: ours or glued at an end. A plain line is none.
     pub wired: bool,

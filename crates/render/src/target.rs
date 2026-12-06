@@ -20,9 +20,9 @@
 use std::cmp::Ordering;
 use std::sync::Arc;
 
-use diacraft_color::Rgba;
-use diacraft_fonts::Face;
-use diacraft_text::PlacedGlyph;
+use rdrawcraft_color::Rgba;
+use rdrawcraft_fonts::Face;
+use rdrawcraft_text::PlacedGlyph;
 use kurbo::{Affine, BezPath, Point, Rect, Stroke};
 use vello_cpu::Pixmap;
 
@@ -106,14 +106,14 @@ pub struct TextRun<'a> {
     pub x_scale: f64,
     /// Red, green and blue, and the alpha with the run's opacity folded in.
     pub color: Rgba,
-    /// In visual order, left to right, in the block's frame: x right, y up (`diacraft_text`'s `laid.rs`).
+    /// In visual order, left to right, in the block's frame: x right, y up (`rdrawcraft_text`'s `laid.rs`).
     pub glyphs: &'a [PlacedGlyph],
     pub source: TextSource<'a>,
     /// The block's frame to paper inches.
     pub to_paper: Affine,
 }
 
-/// What a shape says of itself to a reader who cannot see it: its alt text, as `diacraft_doc::alt_text::read` finds it (its own, or its master shape's), and its name.
+/// What a shape says of itself to a reader who cannot see it: its alt text, as `rdrawcraft_doc::alt_text::read` finds it (its own, or its master shape's), and its name.
 /// The texts are as the document holds them and may be empty or white space, and a target that writes them leaves out what holds nothing.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct ShapeLabel<'a> {

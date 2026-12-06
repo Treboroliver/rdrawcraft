@@ -1,9 +1,9 @@
 //! The ShapeSheet shows a cell that holds a formula and no saved value as the formula works out, as the picture draws it, and not as the default of
 //! its kind (`0.0000 in`, nothing): the window of the sheet and `sheet.cell` read the same way.
 
-use diacraft_doc::{Cell, CellAddr, Document, RowKey};
-use diacraft_engine::Session;
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Cell, CellAddr, Document, RowKey};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 use serde_json::{Value, json};
 
 use crate::{blank_session, run};

@@ -2,10 +2,10 @@
 //! master lacks, a group master, and a one-dimensional instance whose frame the old master supplied. Every package is built in code from the specifications' XML
 //! No file from another application is used.
 
-use diacraft_doc::{CellAddr, Document, Lookup, Owner, Resolver, RowKey, SectionKey, SheetRef};
-use diacraft_engine::Session;
-use diacraft_engine::draw::{connection_points, shape_corners};
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
+use rdrawcraft_doc::{CellAddr, Document, Lookup, Owner, Resolver, RowKey, SectionKey, SheetRef};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::{connection_points, shape_corners};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
 use serde_json::{Value as Json, json};
 
 use crate::edit::{doc, num};
@@ -190,7 +190,7 @@ fn change(s: &mut Session, ids: &[u32], master: &str) -> Json {
     run(s, "shape.change", json!({"ids": ids, "master": master, "stencil": "file-1"}))
 }
 
-fn shape_of(d: &Document, id: u32) -> &diacraft_doc::Shape {
+fn shape_of(d: &Document, id: u32) -> &rdrawcraft_doc::Shape {
     d.shape(&d.find_shape(Owner::Page(1), id).unwrap()).unwrap()
 }
 

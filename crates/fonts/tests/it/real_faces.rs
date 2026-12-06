@@ -3,7 +3,7 @@
 
 use std::sync::OnceLock;
 
-use diacraft_fonts::{Cover, Face, FontDb};
+use rdrawcraft_fonts::{Cover, Face, FontDb};
 
 use crate::REGULAR;
 

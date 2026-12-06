@@ -2,9 +2,9 @@
 //! picked; one whose `Lock` is `1` is locked. The table of layers (`layer.list`, and the layers the window's pointer reads through `page_standing`) read such a cell by what the
 //! formula works out to, and not as a cell that holds nothing (the default of its flag: visible, unlocked).
 
-use diacraft_doc::{Cell, CellAddr, Document, RowKey};
-use diacraft_engine::Session;
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Cell, CellAddr, Document, RowKey};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 use serde_json::json;
 
 use crate::{blank_session, run};
@@ -66,7 +66,7 @@ fn page_with_a_coloured_layer(colour: Cell) -> Document {
     let page = PageBuilder::new()
         .cell("PageWidth", "11")
         .cell("PageHeight", "8.5")
-        .set(at("Name"), Cell::constant(diacraft_doc::Value::from_text("Wiring")))
+        .set(at("Name"), Cell::constant(rdrawcraft_doc::Value::from_text("Wiring")))
         .set(at("Color"), colour);
     DocBuilder::new().page(1, page).build()
 }
@@ -80,7 +80,7 @@ fn colour_of_layer_0(colour: Cell) -> serde_json::Value {
 fn the_colour_of_a_layer_that_is_a_formula_and_no_saved_value_is_what_the_formula_works_out_to() {
     // A colour function, and an index of the colour table as a number: each as a cell with a value saved would be.
     assert_eq!(colour_of_layer_0(Cell::with_formula("RGB(255,128,0)", None)), json!("#ff8000"));
-    let saved = colour_of_layer_0(Cell::constant(diacraft_doc::Value::from_text("2")));
+    let saved = colour_of_layer_0(Cell::constant(rdrawcraft_doc::Value::from_text("2")));
     assert!(saved.is_string(), "the control has a colour: {saved}");
     assert_eq!(colour_of_layer_0(Cell::with_formula("1+1", None)), saved, "the index 2 of a formula is the index 2 of a value");
 }
@@ -91,8 +91,8 @@ fn page_with_a_member_list(formula: &str) -> Document {
     let page = PageBuilder::new()
         .cell("PageWidth", "11")
         .cell("PageHeight", "8.5")
-        .set(at(0, "Name"), Cell::constant(diacraft_doc::Value::from_text("Back")))
-        .set(at(1, "Name"), Cell::constant(diacraft_doc::Value::from_text("Front")));
+        .set(at(0, "Name"), Cell::constant(rdrawcraft_doc::Value::from_text("Back")))
+        .set(at(1, "Name"), Cell::constant(rdrawcraft_doc::Value::from_text("Front")));
     let shape = ShapeBuilder::new(1)
         .cell("PinX", "3")
         .cell("PinY", "3")

@@ -1,6 +1,6 @@
 //! What a tool's rows draw: the path they make (the geometry crate's, as the renderer builds it), the box round it, and the path flattened for a preview.
 
-use diacraft_geom::{GeomRow, Nurbs, NurbsPoint, Polyline, build_path};
+use rdrawcraft_geom::{GeomRow, Nurbs, NurbsPoint, Polyline, build_path};
 use kurbo::{BezPath, PathEl, Point, Rect, Shape as _, Size};
 
 use super::P;

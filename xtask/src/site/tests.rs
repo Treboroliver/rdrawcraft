@@ -17,7 +17,7 @@ struct Fixture(PathBuf);
 impl Fixture {
     fn new() -> Self {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let path = std::env::temp_dir().join(format!("diacraft-site-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let path = std::env::temp_dir().join(format!("rdrawcraft-site-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         fs::create_dir(&path).unwrap();
         let site = Self(path);
         for (name, content) in [
@@ -269,7 +269,7 @@ fn a_page_may_link_videos_on_youtube_and_loads_nothing_from_it() {
     };
     let site = Fixture::new();
     for url in
-        ["https://youtu.be/eEROjf1YHEA", "https://www.youtube.com/shorts/lcnmzfaxEDA", "https://www.youtube.com/@DiaCraft-app?sub_confirmation=1"]
+        ["https://youtu.be/eEROjf1YHEA", "https://www.youtube.com/shorts/lcnmzfaxEDA", "https://www.youtube.com/@RDrawCraft-app?sub_confirmation=1"]
     {
         site.write("index.html", link(url));
         check(&site.0, DOMAIN).unwrap();
@@ -362,7 +362,7 @@ fn a_page_names_the_product_anywhere_and_the_company_only_in_the_trademark_line(
     site.rejects("banned name");
 }
 
-/// A page may name draw.io, the tool the comparison page sets DiaCraft beside (`xtask::brands::SITE_PAGE_NAMES`), in any case and through character references, as the
+/// A page may name draw.io, the tool the comparison page sets RDrawCraft beside (`xtask::brands::SITE_PAGE_NAMES`), in any case and through character references, as the
 /// name has a dot in it and is one word; the tool's other name, and the name in any file that is not a page or in a file's name, are refused as the product's name is.
 #[test]
 fn a_page_may_name_draw_io_and_nothing_else_of_it_may_be_named() {

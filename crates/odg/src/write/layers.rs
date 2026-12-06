@@ -2,7 +2,7 @@
 //!): `draw:layer` is the layer the shape is on, and `layout` only for a shape that is on none.
 //!
 //! * **What the reader resolves a name against** is the layer set of **the markup**: the page's own layer set, else the document's, made into the rows of the
-//!   page's `Layer` section before DiaCraft's document file puts its own rows over them. A `draw:layer` that names a layer is read as the **first** row of that name in
+//!   page's `Layer` section before RDrawCraft's document file puts its own rows over them. A `draw:layer` that names a layer is read as the **first** row of that name in
 //!   that set, and the five layers of LibreOffice are no rows (a shape on one has no `LayerMember`). The model's rows may be others than the markup's (a layer renamed
 //!   by an earlier save is carried by the document file, and `styles.xml` still holds the old name; a page the save adds has the document's set in its markup and the rows
 //!   the model gave it in the document file), so a name written from the model's rows can name no layer of the markup, or another row of it: the shape then lost its
@@ -19,7 +19,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{Section, SectionKey, Sheet};
+use rdrawcraft_doc::{Section, SectionKey, Sheet};
 
 use super::splice::has_bad_char;
 use super::{WriteError, WriteWork};
@@ -86,7 +86,7 @@ const WORDS_HELD: &str = "memory for the layers a save adds to the layer set";
 /// flags), in the order the pages and rows give them: not a row with no name, a name that is empty, holds a character the attribute cannot hold, or is one of LibreOffice's five, nor a name of a layer any
 /// page of the file reads (`declared`: the document's layer set, and the pages' own). Every row is a step, charged before it is looked at.
 pub(crate) fn new_layers(sections: &[&Section], declared: &HashSet<String>, work: &mut WriteWork) -> Result<Vec<NewLayer>, WriteError> {
-    let flag = |row: &diacraft_doc::Row, cell: &str, default: bool| {
+    let flag = |row: &rdrawcraft_doc::Row, cell: &str, default: bool| {
         row.cells.get(cell).and_then(|c| c.value.as_ref()).and_then(|v| v.number()).map_or(default, |n| n != 0.0)
     };
     let mut out: Vec<NewLayer> = Vec::new();
@@ -119,12 +119,12 @@ pub(crate) fn new_layers(sections: &[&Section], declared: &HashSet<String>, work
 }
 
 /// A flag of a `Layer` row: a cell that holds a number is set when it is not 0, and a missing cell reads `default`.
-fn flag_of(row: &diacraft_doc::Row, cell: &str, default: bool) -> bool {
+fn flag_of(row: &rdrawcraft_doc::Row, cell: &str, default: bool) -> bool {
     row.cells.get(cell).and_then(|c| c.value.as_ref()).and_then(|v| v.number()).map_or(default, |n| n != 0.0)
 }
 
 /// The `Name` of a `Layer` row, when it has one.
-fn name_of(row: &diacraft_doc::Row) -> Option<&str> {
+fn name_of(row: &rdrawcraft_doc::Row) -> Option<&str> {
     row.cells.get("Name").and_then(|c| c.value.as_ref()).map(|v| v.text())
 }
 
@@ -132,7 +132,7 @@ fn name_of(row: &diacraft_doc::Row) -> Option<&str> {
 pub(crate) type Flags = (bool, bool, bool);
 
 /// The flags of a `Layer` row, a missing cell read as its default.
-pub(crate) fn flags_of(row: &diacraft_doc::Row) -> Flags {
+pub(crate) fn flags_of(row: &rdrawcraft_doc::Row) -> Flags {
     (flag_of(row, "Visible", true), flag_of(row, "Print", true), flag_of(row, "Lock", false))
 }
 
@@ -145,8 +145,8 @@ pub(crate) fn deciding(rows: &[(Flags, Flags)]) -> Option<usize> {
 }
 
 /// The first row of each name of `section`, each row a step.
-fn first_rows<'s>(section: &'s Section, work: &mut WriteWork) -> Result<HashMap<&'s str, &'s diacraft_doc::Row>, WriteError> {
-    let mut first: HashMap<&str, &diacraft_doc::Row> = HashMap::new();
+fn first_rows<'s>(section: &'s Section, work: &mut WriteWork) -> Result<HashMap<&'s str, &'s rdrawcraft_doc::Row>, WriteError> {
+    let mut first: HashMap<&str, &rdrawcraft_doc::Row> = HashMap::new();
     for row in section.rows.iter() {
         work.charge_steps(1)?;
         if let Some(name) = name_of(row) {
@@ -158,10 +158,10 @@ fn first_rows<'s>(section: &'s Section, work: &mut WriteWork) -> Result<HashMap<
 
 /// **The layers of a layer set whose flags the model changed** (`draw:display` and `draw:protected` are regenerated
 /// from `Visible`, `Print` and `Lock`, merged by name). `pages` are the `Layer` sections of the model's pages that read the set, in the model's order, each
-/// with the section the page had when the drawing was read (DiaCraft's data included; `None` for a page the save adds), and `declared` the rows the set gives a page. A name the
+/// with the section the page had when the drawing was read (RDrawCraft's data included; `None` for a page the save adds), and `declared` the rows the set gives a page. A name the
 /// set declares is decided by [`deciding`]: among the first row of it on each page, the last whose `Visible`, `Print` or `Lock` are not what the
 /// page had (a page the save adds, or one that had no row of the name, against the set's), which is in the answer with its flags when they are not what the set says. A layer no
-/// page changed is not, whatever a page's rows that ride in DiaCraft's document file say. The rows of a page that then differ from the set ride in DiaCraft's document file, as
+/// page changed is not, whatever a page's rows that ride in RDrawCraft's document file say. The rows of a page that then differ from the set ride in RDrawCraft's document file, as
 /// they did. A name the set does not declare is [`new_layers`]'s (the first page decides it). The answer is in the order the pages first change the layers. The document's set
 /// is given every page that reads it, and a page's own set that page alone. Every row is a step, charged before it is looked at, and each name kept is charged by its bytes.
 pub(crate) fn reflagged(
@@ -246,7 +246,7 @@ fn with_added(
 
 /// The native markup of the file as a save that declares `added` in the document's layer set and writes the new flags of `reflagged` on the layers it declares
 /// leaves it: every page of the file that reads the document's set (`own` says which do not: a page with a set of its own), and a page the save adds, reads the
-/// layers as the save leaves them; a page with a set of its own reads that set with the flags `own_flags` gives it written. DiaCraft's document file is planned
+/// layers as the save leaves them; a page with a set of its own reads that set with the flags `own_flags` gives it written. RDrawCraft's document file is planned
 /// against this, so a page whose own rows are not those carries them, and the layer added to one page is not read on the others. The rows are charged by their bytes for each
 /// page before they are made.
 pub(crate) fn native_with(
@@ -550,7 +550,7 @@ impl super::frame::Editor<'_, '_> {
 mod tests {
     use std::sync::Arc;
 
-    use diacraft_doc::{Cell, CellName, Row, Value};
+    use rdrawcraft_doc::{Cell, CellName, Row, Value};
 
     use super::*;
 
@@ -652,14 +652,14 @@ mod tests {
     }
 
     /// A page of the model whose `Layer` rows are named `names`, as a document of one page.
-    fn doc_of(names: &[String]) -> diacraft_doc::Document {
+    fn doc_of(names: &[String]) -> rdrawcraft_doc::Document {
         let mut section = Section::new("Layer", None);
         for (ix, name) in names.iter().enumerate() {
             let mut row = Row { ix: Some(u32::try_from(ix).unwrap_or(u32::MAX)), ..Row::default() };
             row.cells.insert(CellName::new("Name"), Cell::constant(Value::from_text(name)));
             section.rows.push(Arc::new(row));
         }
-        let mut doc = diacraft_doc::Document::new_blank();
+        let mut doc = rdrawcraft_doc::Document::new_blank();
         if let Some(page) = doc.pages.get_mut(0) {
             Arc::make_mut(&mut Arc::make_mut(page).sheet).sections.push(Arc::new(section));
         }
@@ -733,7 +733,7 @@ mod tests {
         section
     }
 
-    /// In the splice writer: a row is changed when it is not what its page had when the drawing was read (a page's rows that ride in DiaCraft's document file are no
+    /// In the splice writer: a row is changed when it is not what its page had when the drawing was read (a page's rows that ride in RDrawCraft's document file are no
     /// change); the last page that changed a layer decides, and a layer whose deciding row says what the set says is not written.
     #[test]
     fn a_layers_flags_are_the_last_changed_rows_and_a_carried_row_is_no_change() {

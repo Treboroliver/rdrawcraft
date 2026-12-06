@@ -24,7 +24,7 @@ fn click_on(w: &mut Window, name: &str) {
 /// The middle of a shape on the page, in inches.
 fn centre(w: &Window, id: u32) -> (f64, f64) {
     let doc = w.state().session().document().unwrap();
-    let c = diacraft_engine::draw::shape_corners(doc, 1, id).unwrap();
+    let c = rdrawcraft_engine::draw::shape_corners(doc, 1, id).unwrap();
     (c.iter().map(|p| p.0).sum::<f64>() / 4.0, c.iter().map(|p| p.1).sum::<f64>() / 4.0)
 }
 
@@ -234,7 +234,7 @@ fn the_page_breaks_box_draws_dashed_lines_where_the_page_passes_the_paper_and_is
 #[test]
 fn the_pictures_and_the_lines_are_drawn_in_both_themes() {
     // Colours come from the tokens: the break line and the tile ink differ from the paper and from each other in the light theme and the dark one.
-    for t in [diacraft_ui_egui::theme::Tokens::light(), diacraft_ui_egui::theme::Tokens::dark()] {
+    for t in [rdrawcraft_ui_egui::theme::Tokens::light(), rdrawcraft_ui_egui::theme::Tokens::dark()] {
         assert!((0..4).all(|level| t.page_break != t.grid_tone(level)));
         assert_ne!(t.page_break, t.canvas_fill);
         assert_ne!(t.icon_ink, t.input_fill);

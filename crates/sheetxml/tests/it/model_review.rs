@@ -2,10 +2,10 @@
 //! merged (7847e5a) and to pass on the fix. They are named by what the codec must do, with the finding in the comment.
 use std::sync::Arc;
 
-use diacraft_container::limits::MAX_XML_ATTR_BYTES;
-use diacraft_container::xml::{El, parse_with, to_bytes};
-use diacraft_doc::{Page, RawAttrs, Shape, ShapeList};
-use diacraft_sheetxml::model::{Budget, CodecError, MemBlobs, URN, decode_page, decode_shape, encode_page, encode_shape};
+use rdrawcraft_container::limits::MAX_XML_ATTR_BYTES;
+use rdrawcraft_container::xml::{El, parse_with, to_bytes};
+use rdrawcraft_doc::{Page, RawAttrs, Shape, ShapeList};
+use rdrawcraft_sheetxml::model::{Budget, CodecError, MemBlobs, URN, decode_page, decode_shape, encode_page, encode_shape};
 
 use super::model_util::*;
 
@@ -66,7 +66,7 @@ fn a_shape_with_an_unknown_attribute_in_our_own_prefix_writes_as_a_fragment_and_
 
 #[test]
 fn the_codecs_prefix_bound_to_another_namespace_on_an_attribute_is_refused_in_words() {
-    // The codec writes its own prefix for its namespace on every part: an attribute whose `diacraft:` is another namespace's cannot come back as it was.
+    // The codec writes its own prefix for its namespace on every part: an attribute whose `rdrawcraft:` is another namespace's cannot come back as it was.
     let xml = format!("<d:page xmlns:d=\"{URN}\" xmlns:diacraft=\"urn:other\" id=\"1\" diacraft:future=\"1\"/>");
     let out = page_of(&xml);
     assert!(
@@ -194,7 +194,7 @@ fn a_decode_that_succeeds_writes_and_the_part_written_decodes_again() {
 // ---------------------------------------------------------------------------------------------------------------------- (Call 24): ordinal keys
 
 /// The page the codec writes of the decode of `xml`, as text, with the notes of the decode.
-fn through(xml: &str) -> (String, Vec<diacraft_sheetxml::model::DecodeNote>, Page) {
+fn through(xml: &str) -> (String, Vec<rdrawcraft_sheetxml::model::DecodeNote>, Page) {
     let mut notes = Vec::new();
     let page = decode_page(&parse(xml), &MemBlobs::new(), &mut big(), &mut notes).unwrap();
     let text = String::from_utf8(written(&page).unwrap()).unwrap();
@@ -219,7 +219,7 @@ fn two_held_values_of_one_group_each_keep_what_a_newer_build_wrote_on_them() {
 
 #[test]
 fn two_held_style_values_of_one_group_in_a_style_each_keep_what_a_newer_build_wrote_on_them() {
-    let group = diacraft_doc::TextGroup::ALL[0].id();
+    let group = rdrawcraft_doc::TextGroup::ALL[0].id();
     let xml = page_xml(&dx(&format!(
         "<QD:shape id=\"1\"><QD:text><QD:ext><QD:odf><QD:paragraph><QD:text-style><QD:held-style group=\"{group}\" futa=\"A\"/><QD:held-style group=\"{group}\" futb=\"B\"/></QD:text-style></QD:paragraph></QD:odf></QD:ext></QD:text></QD:shape>"
     )));
@@ -231,8 +231,8 @@ fn two_held_style_values_of_one_group_in_a_style_each_keep_what_a_newer_build_wr
 
 #[test]
 fn the_generator_makes_two_values_of_one_group_that_each_keep_unknown_content() {
-    use diacraft_doc::RawNode;
-    use diacraft_testkit::model::{ModelSize, any_document};
+    use rdrawcraft_doc::RawNode;
+    use rdrawcraft_testkit::model::{ModelSize, any_document};
     use proptest::strategy::{Strategy, ValueTree};
     use proptest::test_runner::{Config, RngAlgorithm, TestRng, TestRunner};
     fn entries(shapes: &ShapeList, held: &mut u32, style: &mut u32) {
@@ -272,9 +272,9 @@ fn document_of(inner: &str) -> El {
     parse(&dx(&format!("<QD:document xmlns:QD=\"{URN}\">{inner}</QD:document>")))
 }
 
-fn notes_of(document: &El, pages: &[&El]) -> Vec<diacraft_sheetxml::model::DecodeNote> {
+fn notes_of(document: &El, pages: &[&El]) -> Vec<rdrawcraft_sheetxml::model::DecodeNote> {
     let mut notes = Vec::new();
-    diacraft_sheetxml::model::decode(document, pages, &[], &MemBlobs::new(), &mut big(), &mut notes).unwrap();
+    rdrawcraft_sheetxml::model::decode(document, pages, &[], &MemBlobs::new(), &mut big(), &mut notes).unwrap();
     notes
 }
 
@@ -282,7 +282,7 @@ fn notes_of(document: &El, pages: &[&El]) -> Vec<diacraft_sheetxml::model::Decod
 fn unknown_attributes_and_children_on_a_blob_a_page_ref_and_a_master_ref_are_counted() {
     // The codec's own list records take the names the vocabulary gives them, and what else is on one is a newer build's, which a record with no slot
     // counts and cannot keep (the module doc says so).
-    use diacraft_sheetxml::model::DecodeNote;
+    use rdrawcraft_sheetxml::model::DecodeNote;
     let page = parse(&dx(&format!("<QD:page xmlns:QD=\"{URN}\"/>")));
     let known = "<QD:page-ref id=\"0\" part=\"pages/page0.xml\"/>";
     let none = notes_of(&document_of(known), &[&page]);
@@ -297,7 +297,7 @@ fn unknown_attributes_and_children_on_a_blob_a_page_ref_and_a_master_ref_are_cou
     let master = parse(&dx(&format!("<QD:master xmlns:QD=\"{URN}\"/>")));
     let mut notes = Vec::new();
     let document = document_of("<QD:master-ref futm=\"1\"/>");
-    diacraft_sheetxml::model::decode(&document, &[], &[&master], &MemBlobs::new(), &mut big(), &mut notes).unwrap();
+    rdrawcraft_sheetxml::model::decode(&document, &[], &[&master], &MemBlobs::new(), &mut big(), &mut notes).unwrap();
     assert_eq!(notes, [DecodeNote::Unknown { count: 1 }], "an attribute of a master-ref");
 }
 
@@ -305,7 +305,7 @@ fn unknown_attributes_and_children_on_a_blob_a_page_ref_and_a_master_ref_are_cou
 fn a_second_of_a_wrapper_or_an_extra_is_counted_and_the_first_is_the_one_read() {
     // `extra` of a cell and the wrappers `settings`, `meta`, `drawing-page-style`, `master-page-attrs`, `layout-props`, `units` and `unmapped` hold one
     // of each: a second is not read (it would replace the first and lose it), and is counted.
-    use diacraft_sheetxml::model::DecodeNote;
+    use rdrawcraft_sheetxml::model::DecodeNote;
     let attr = |name: &str, value: &str| format!("<QD:attr name=\"{name}\" value=\"{value}\"/>");
     let el = |name: &str| format!("<QD:el name=\"{name}\"/>");
     // Document level: the first of each is read, and each second is one note.
@@ -355,7 +355,7 @@ fn a_second_of_a_wrapper_or_an_extra_is_counted_and_the_first_is_the_one_read() 
 fn a_native_raw_that_is_a_text_a_comment_or_an_instruction_comes_back() {
     // A newer build's text node, comment or instruction among a text's parts is kept in data form and written back as itself, never merged into the
     // characters beside it nor dropped.
-    use diacraft_doc::{RawNode, Text, TextPart};
+    use rdrawcraft_doc::{RawNode, Text, TextPart};
     let nodes = [
         RawNode::Text(Arc::from("x")),
         RawNode::Text(Arc::from("  \r\n ")),
@@ -385,14 +385,14 @@ fn a_native_raw_that_is_a_text_a_comment_or_an_instruction_comes_back() {
 fn the_cap_on_the_definitions_of_one_family_is_met_where_they_are_read() {
     // The per-family cap is counted as the definitions are read, so that the 65,537th of a family is refused with the family's words and what follows
     // it is not read; the check at the end of a decode (which gives the same words) is not what stops a part of millions.
-    use diacraft_doc::MAX_DEFINITIONS;
+    use rdrawcraft_doc::MAX_DEFINITIONS;
     let definitions = |n: usize| -> String {
         (0..n).map(|i| format!("<QD:definition family=\"marker\" name=\"n{i}\"><QD:el name=\"a\"/></QD:definition>")).collect()
     };
     let read = |n: usize| {
         let document = document_of(&dx(&format!("<QD:ext><QD:odf>{}</QD:odf></QD:ext>", definitions(n))));
         let mut budget = Budget::new(HUGE, HUGE, HUGE);
-        let out = diacraft_sheetxml::model::decode(&document, &[], &[], &MemBlobs::new(), &mut budget, &mut Vec::new());
+        let out = rdrawcraft_sheetxml::model::decode(&document, &[], &[], &MemBlobs::new(), &mut budget, &mut Vec::new());
         (out.map(|_| ()), HUGE - budget.items)
     };
     let (at_the_cap, items_at_the_cap) = read(MAX_DEFINITIONS);
@@ -408,7 +408,7 @@ fn the_cap_on_the_definitions_of_one_family_is_met_where_they_are_read() {
 #[derive(Clone, Copy, Default)]
 struct OursOnly;
 
-impl diacraft_sheetxml::Vocabulary for OursOnly {
+impl rdrawcraft_sheetxml::Vocabulary for OursOnly {
     fn reads(self, uri: Option<&str>) -> bool {
         uri == Some(URN)
     }
@@ -419,8 +419,8 @@ fn named(name: &str) -> El {
 }
 
 /// The scope at the bottom of a chain of `depth` elements that each declare a prefix of their own (`z0`, `z1`, and so on).
-fn chain(depth: usize) -> diacraft_sheetxml::Scope<OursOnly> {
-    let mut scope = diacraft_sheetxml::Scope::<OursOnly>::empty();
+fn chain(depth: usize) -> rdrawcraft_sheetxml::Scope<OursOnly> {
+    let mut scope = rdrawcraft_sheetxml::Scope::<OursOnly>::empty();
     for i in 0..depth {
         let level = El { name: "diacraft:shape".to_owned(), attrs: vec![(format!("xmlns:z{i}"), format!("urn:z{i}"))], children: Vec::new() };
         scope = scope.enter(&level);
@@ -481,7 +481,7 @@ fn a_prefix_declared_by_elements_that_are_closed_is_unbound_and_costs_no_walk() 
     // Declared by 5,000 sibling elements, each closed before the next, and then asked about from the bottom of a deep chain under the same root: nothing open
     // declares them.
     let root = El { name: "diacraft:page".to_owned(), attrs: vec![("xmlns:r".to_owned(), "urn:r".to_owned())], children: Vec::new() };
-    let top = diacraft_sheetxml::Scope::<OursOnly>::empty().enter(&root);
+    let top = rdrawcraft_sheetxml::Scope::<OursOnly>::empty().enter(&root);
     for i in 0..5_000 {
         let sibling = El { name: "diacraft:shape".to_owned(), attrs: vec![(format!("xmlns:s{i}"), format!("urn:s{i}"))], children: Vec::new() };
         let inside = top.enter(&sibling);
@@ -539,8 +539,8 @@ fn timed_distinct_prefixes_under_a_chain_of_declaring_elements_cost_what_one_pre
 
 #[test]
 fn the_generator_makes_our_own_prefix_on_an_unknown_attribute_and_a_native_part_that_is_no_element() {
-    use diacraft_doc::{RawNode, TextPart};
-    use diacraft_testkit::model::{ModelSize, any_document};
+    use rdrawcraft_doc::{RawNode, TextPart};
+    use rdrawcraft_testkit::model::{ModelSize, any_document};
     use proptest::strategy::{Strategy, ValueTree};
     use proptest::test_runner::{Config, RngAlgorithm, TestRng, TestRunner};
     fn walk(shapes: &ShapeList, non_element: &mut u32) {
@@ -576,7 +576,7 @@ fn a_prefix_the_inner_element_declares_again_is_the_outer_ones_when_the_inner_on
     // The frames that declare a prefix are listed by it while they are open, nearest last: closing the inner takes the inner out of the list, and not the outer.
     let level =
         |prefix_uri: &str| El { name: "diacraft:shape".to_owned(), attrs: vec![("xmlns:a".to_owned(), prefix_uri.to_owned())], children: Vec::new() };
-    let outer = diacraft_sheetxml::Scope::<OursOnly>::empty().enter(&level("urn:outer"));
+    let outer = rdrawcraft_sheetxml::Scope::<OursOnly>::empty().enter(&level("urn:outer"));
     {
         let inner = outer.enter(&level("urn:inner"));
         assert_eq!(inner.uri_of_element(&named("a:x")).as_deref(), Some("urn:inner"), "the nearest declaration");
@@ -603,7 +603,7 @@ fn closed_elements_that_declared_one_prefix_leave_it_unbound_and_cost_no_walk() 
     // Five thousand siblings that each declare the same prefix, each closed before the next: asked about afterwards, from the bottom of a deep chain under the
     // same root, no open element declares it, and the lookup does not go through five thousand closed ones.
     let root = El { name: "diacraft:page".to_owned(), attrs: Vec::new(), children: Vec::new() };
-    let top = diacraft_sheetxml::Scope::<OursOnly>::empty().enter(&root);
+    let top = rdrawcraft_sheetxml::Scope::<OursOnly>::empty().enter(&root);
     for i in 0..5_000 {
         let sibling = El { name: "diacraft:shape".to_owned(), attrs: vec![("xmlns:shared".to_owned(), format!("urn:s{i}"))], children: Vec::new() };
         let inside = top.enter(&sibling);
@@ -630,7 +630,7 @@ fn the_declaration_copied_for_an_unknown_attribute_is_charged_by_its_bytes() {
         HUGE - budget.bytes
     };
     // The copy is text, at nine eighths, and the frame's bytes are the frame's price.
-    let text = diacraft_sheetxml::model::cost::text_bytes;
+    let text = rdrawcraft_sheetxml::model::cost::text_bytes;
     assert_eq!(charged(10_010) - charged(10), text(10_010) - text(10) + 10_000);
 }
 
@@ -659,7 +659,7 @@ fn an_unknown_attribute_of_exactly_the_most_bytes_as_written_is_kept_and_one_byt
 #[test]
 fn an_unknown_element_is_charged_for_each_of_its_attributes() {
     // Beside the item of each, a kept attribute costs the pair of strings the model holds for it, besides the bytes of its name and value.
-    use diacraft_sheetxml::model::cost::{ATTR_BYTES, UNKNOWN_ATTR_BYTES};
+    use rdrawcraft_sheetxml::model::cost::{ATTR_BYTES, UNKNOWN_ATTR_BYTES};
     let charged = |attrs: &str| {
         let xml = page_xml(&dx(&format!("<QD:shape id=\"1\"><x:u xmlns:x=\"urn:x\" {attrs}/></QD:shape>")));
         let mut budget = big();
@@ -669,14 +669,14 @@ fn an_unknown_element_is_charged_for_each_of_its_attributes() {
     let with = charged("a=\"1\" b=\"22\" c=\"333\"");
     let without = charged("");
     // Text is charged at nine eighths of its length, rounded up (`text_bytes`).
-    let text = diacraft_sheetxml::model::cost::text_bytes;
+    let text = rdrawcraft_sheetxml::model::cost::text_bytes;
     assert_eq!(with - without, 3 * (UNKNOWN_ATTR_BYTES + ATTR_BYTES) + text(1 + 1) + text(1 + 2) + text(1 + 3));
 }
 
 #[test]
 fn a_kept_unknown_text_comment_or_instruction_and_a_bare_text_of_a_text_are_each_charged_what_the_model_holds_for_them() {
     // What a node costs once kept is the price of the kind and the bytes of its text: the difference between a page that has one and a page that has none.
-    use diacraft_sheetxml::model::cost::{TEXT_PART_BYTES, UNKNOWN_COMMENT_BYTES, UNKNOWN_PI_BYTES, UNKNOWN_TEXT_BYTES};
+    use rdrawcraft_sheetxml::model::cost::{TEXT_PART_BYTES, UNKNOWN_COMMENT_BYTES, UNKNOWN_PI_BYTES, UNKNOWN_TEXT_BYTES};
     let charged = |inner: &str| {
         let xml = page_xml(&dx(&format!("<QD:shape id=\"1\">{inner}</QD:shape>")));
         let mut budget = big();
@@ -685,9 +685,9 @@ fn a_kept_unknown_text_comment_or_instruction_and_a_bare_text_of_a_text_are_each
     };
     let empty = charged("<x:u xmlns:x=\"urn:x\"/>");
     // And the room the element makes for its one child: four, at the first.
-    let room = diacraft_sheetxml::model::cost::vec_bytes(1, diacraft_sheetxml::model::cost::RAW_NODE_BYTES);
+    let room = rdrawcraft_sheetxml::model::cost::vec_bytes(1, rdrawcraft_sheetxml::model::cost::RAW_NODE_BYTES);
     // Text is charged at nine eighths of its length, rounded up (`text_bytes`).
-    let text = diacraft_sheetxml::model::cost::text_bytes;
+    let text = rdrawcraft_sheetxml::model::cost::text_bytes;
     assert_eq!(charged("<x:u xmlns:x=\"urn:x\">abc</x:u>") - empty, UNKNOWN_TEXT_BYTES + text(3) + room, "a text inside a kept element");
     assert_eq!(charged("<x:u xmlns:x=\"urn:x\"><!--abcd--></x:u>") - empty, UNKNOWN_COMMENT_BYTES + text(4) + room, "a comment inside it");
     assert_eq!(charged("<x:u xmlns:x=\"urn:x\"><?ab cde?></x:u>") - empty, UNKNOWN_PI_BYTES + text(5) + room, "an instruction inside it");
@@ -699,7 +699,7 @@ fn a_kept_unknown_text_comment_or_instruction_and_a_bare_text_of_a_text_are_each
 #[test]
 fn an_unknown_attribute_too_long_as_written_is_refused_by_the_encoder_in_every_unknown_element_it_writes() {
     // A model another reader made can hold an unknown element with the attribute at any depth: the element at the top, and one inside it, are each measured.
-    use diacraft_doc::{Passthrough, Placed, RawElement, RawNode};
+    use rdrawcraft_doc::{Passthrough, Placed, RawElement, RawNode};
     let big = "\"".repeat(MAX_XML_ATTR_BYTES / 6 + 1);
     let inner = |pairs: Vec<(&str, &str)>| {
         RawNode::Element(RawElement { name: Arc::from("q:inner"), attrs: RawAttrs::from_pairs(pairs), children: Vec::new() })
@@ -724,7 +724,7 @@ fn the_frames_of_two_siblings_that_declare_one_prefix_are_each_taken_out_when_ea
     // Two sibling elements are open at once and declare the same prefix; the first is closed, and the second still has its own declaration. (Each frame has an
     // identity of its own: a list that took out the last entry for either would take out the second's.)
     let root = El { name: "diacraft:page".to_owned(), attrs: Vec::new(), children: Vec::new() };
-    let top = diacraft_sheetxml::Scope::<OursOnly>::empty().enter(&root);
+    let top = rdrawcraft_sheetxml::Scope::<OursOnly>::empty().enter(&root);
     let declares = |uri: &str| El { name: "diacraft:shape".to_owned(), attrs: vec![("xmlns:a".to_owned(), uri.to_owned())], children: Vec::new() };
     let first = top.enter(&declares("urn:first"));
     let second = top.enter(&declares("urn:second"));
@@ -741,7 +741,7 @@ fn the_frames_of_two_siblings_that_declare_one_prefix_are_each_taken_out_when_ea
 
 #[test]
 fn an_unknown_attribute_of_an_unknown_element_is_written_up_to_exactly_the_most_bytes_and_not_one_more() {
-    use diacraft_doc::{Passthrough, Placed, RawElement, RawNode};
+    use rdrawcraft_doc::{Passthrough, Placed, RawElement, RawNode};
     let quotes = "\"".repeat((MAX_XML_ATTR_BYTES - 4) / 6);
     for (suffix, fits) in [("abcd", true), ("abcde", false)] {
         let value = format!("{quotes}{suffix}");
@@ -773,7 +773,7 @@ fn a_lookup_visits_the_one_frame_that_declares_the_prefix_and_reaches_it_by_jump
         attrs: vec![(format!("xmlns:{prefix}"), uri.to_owned())],
         children: Vec::new(),
     };
-    let top = diacraft_sheetxml::Scope::<OursOnly>::empty().enter(&declares("a", "urn:a"));
+    let top = rdrawcraft_sheetxml::Scope::<OursOnly>::empty().enter(&declares("a", "urn:a"));
     let before = top.lookup_steps();
     assert_eq!(top.uri_of_element(&named("a:x")).as_deref(), Some("urn:a"));
     assert_eq!(top.lookup_steps() - before, 1, "the frame itself: a visit and no jump");
@@ -899,7 +899,7 @@ fn a_second_held_element_in_a_row_is_kept_and_is_not_the_one_that_replaces_the_f
     let sheet = &page.shapes.get(0).unwrap().sheet;
     let row = sheet.sections[0].rows.first().unwrap().clone();
     let held = row.ext.get().unwrap().odf.held.as_ref().unwrap();
-    assert_eq!(held.group, diacraft_doc::HeldGroup::Fill);
+    assert_eq!(held.group, rdrawcraft_doc::HeldGroup::Fill);
     // And the second write is the first's bytes, and reads back to the same model.
     let again = page_of(&text).unwrap();
     assert!(again == page);

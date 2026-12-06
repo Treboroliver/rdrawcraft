@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Connect, Connects, Document, Row, Section, Shape, ShapeList, Value};
+use rdrawcraft_doc::{Cell, CellName, Connect, Connects, Document, Row, Section, Shape, ShapeList, Value};
 
 use super::org::{Arrangement, ChartRequest, arrange, chart, lay_out, link, positions};
 use crate::draw::page_mut;
@@ -12,7 +12,7 @@ use crate::draw::scan::NODES_WALKED;
 use crate::stencil::orgchart::MARKER_ROW;
 
 fn cells(shape: &mut Shape, list: &[(&str, &str)]) {
-    let mut sheet = diacraft_doc::Sheet::default();
+    let mut sheet = rdrawcraft_doc::Sheet::default();
     for (name, value) in list {
         sheet.cells.insert(CellName::new(name), Cell::constant(Value::from_text(value)).with_unit("IN"));
     }
@@ -190,10 +190,10 @@ fn a_link_to_a_manager_with_ten_thousand_reports_on_a_crowded_page_is_a_few_walk
     assert_eq!(total, 40_002);
     NODES_WALKED.with(|c| c.set(0));
     FINDS.with(|c| c.set(0));
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let linked = link(&mut doc, 1, 10_002, 1, 0).unwrap();
     assert!(linked.changed && linked.replaced.is_empty());
-    let searched = diacraft_doc::work::finds_visited();
+    let searched = rdrawcraft_doc::work::finds_visited();
     let walked = NODES_WALKED.with(std::cell::Cell::get);
     assert!(
         searched <= 4 * total as u64,
@@ -218,10 +218,10 @@ fn a_page_of_a_hundred_thousand_shapes_refuses_a_link_in_words_before_any_search
     let mut doc = crowded_page(80_000);
     let before = doc.clone();
     NODES_WALKED.with(|c| c.set(0));
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let err = link(&mut doc, 1, 10_002, 1, 0).unwrap_err();
     assert!(err.message.contains("more than the 60000") && err.message.contains("split the drawing"), "{}", err.message);
     assert_eq!(doc, before);
-    assert_eq!(diacraft_doc::work::finds_visited(), 0, "no search");
+    assert_eq!(rdrawcraft_doc::work::finds_visited(), 0, "no search");
     assert_eq!(NODES_WALKED.with(std::cell::Cell::get), 0, "no walk");
 }

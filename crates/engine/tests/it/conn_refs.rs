@@ -1,5 +1,5 @@
 //! Every reference to a shape's connection rows kept when rows move or go (`draw::conn_refs`), and the marker of the points a doubling added
-//! (`draw::conn_marker`, the User row `DiaCraftAddedPoints`), read safely.
+//! (`draw::conn_marker`, the User row `RDrawCraftAddedPoints`), read safely.
 //!
 //! The command that halves points is; here are the pieces it calls. The tests build a page with two rectangles and three connectors glued to their
 //! points, give the row map of a halving by hand, and hold what the walk does to the formulas and the `Connect` rows: the number or name of a row changes and no
@@ -8,14 +8,14 @@
 
 use std::sync::Arc;
 
-use diacraft_calc::row_refs::RowName;
-use diacraft_doc::{Cell, CellAddr, CellEdit, Connect, Connects, Document, Owner, Resolver, RowKey, Shape, ShapeRef, SheetRef, Value, WriteOrigin};
-use diacraft_engine::Session;
-use diacraft_engine::draw::conn_marker::{self, Found, MARKER_ROW, MAX_MARKER_BYTES, MAX_MARKER_TERMS, Marker, Term};
-use diacraft_engine::draw::conn_refs::{
+use rdrawcraft_calc::row_refs::RowName;
+use rdrawcraft_doc::{Cell, CellAddr, CellEdit, Connect, Connects, Document, Owner, Resolver, RowKey, Shape, ShapeRef, SheetRef, Value, WriteOrigin};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::conn_marker::{self, Found, MARKER_ROW, MAX_MARKER_BYTES, MAX_MARKER_TERMS, Marker, Term};
+use rdrawcraft_engine::draw::conn_refs::{
     Connected, EndMoved, Fate, MAX_SCAN_BYTES, MAX_SCAN_CELLS, Place, Renumbered, RowEntry, RowMap, ScanWork, renumber_connects, renumber_page,
 };
-use diacraft_engine::draw::{Problem, Which};
+use rdrawcraft_engine::draw::{Problem, Which};
 use proptest::prelude::*;
 use serde_json::json;
 
@@ -238,7 +238,7 @@ fn members_of_a_group_and_the_pages_own_sheet_are_walked_too() {
     let a = sc.a;
     // A member of rectangle b, which names a's row by `Sheet.<a>!`, and a cell of the page's own sheet.
     let mut member = Shape::new(900);
-    let mut sheet = diacraft_doc::Sheet::default();
+    let mut sheet = rdrawcraft_doc::Sheet::default();
     sheet.set_cell(&user("Mark"), Cell::with_formula(&format!("Sheet.{a}!Connections.X4"), Some(Value::from_text("1")))).unwrap();
     member.sheet = Arc::new(sheet);
     let b_at = {
@@ -533,7 +533,7 @@ fn thirty_thousand(sc: &mut Scene, text: &str) {
     let page = Arc::make_mut(sc.doc.pages.get_mut(0).unwrap());
     for i in 0..30_000_u32 {
         let mut shape = Shape::new(1_000 + i);
-        let mut sheet = diacraft_doc::Sheet::default();
+        let mut sheet = rdrawcraft_doc::Sheet::default();
         sheet.set_cell(&user("Mark"), Cell::with_formula(text, Some(Value::from_text("1")))).unwrap();
         shape.sheet = Arc::new(sheet);
         page.shapes.push(Arc::new(shape));
@@ -607,7 +607,7 @@ fn nested_parentheses_and_floods_of_ref_errors_cost_their_length_and_no_more() {
 }
 
 #[test]
-#[ignore = "timed: run by hand, `cargo test -p diacraft-engine --test it conn_refs -- --ignored --nocapture`"]
+#[ignore = "timed: run by hand, `cargo test -p rdrawcraft-engine --test it conn_refs -- --ignored --nocapture`"]
 fn the_hostile_inputs_finish_beside_their_yardstick() {
     use std::time::Instant;
     let mut sc = scene();
@@ -633,7 +633,7 @@ fn the_hostile_inputs_finish_beside_their_yardstick() {
 }
 
 #[test]
-#[ignore = "timed: run by hand, `cargo test -p diacraft-engine --test it conn_refs -- --ignored --nocapture`"]
+#[ignore = "timed: run by hand, `cargo test -p rdrawcraft-engine --test it conn_refs -- --ignored --nocapture`"]
 fn references_to_a_name_that_65536_rows_share_cost_what_references_to_a_name_no_row_has_cost() {
     use std::time::Instant;
     // Ten formulas of 64 KiB of `Connections.TALLY.X`, a name in a case no row spells: every reference is a lookup by the folded name.
@@ -1012,7 +1012,7 @@ fn a_marker_is_written_as_a_user_row_whose_formula_names_each_point_and_reads_ba
     let m = Marker::with_terms(vec![term(5, 1), term(6, 1), term(9, 2)]).unwrap();
     let at_a = at(&sc.doc, sc.a);
     conn_marker::write(&mut sc.doc, &at_a, &m).unwrap();
-    assert_eq!(MARKER_ROW, "DiaCraftAddedPoints");
+    assert_eq!(MARKER_ROW, "RDrawCraftAddedPoints");
     assert_eq!(marker_text(&sc.doc, sc.a).unwrap(), "0*(1*Connections.X5+1*Connections.X6+2*Connections.X9)");
     let cell = cell_of(&sc.doc, sc.a, &conn_marker::marker_cell()).unwrap();
     assert_eq!(cell.value.as_ref().map(|v| v.text()), Some("0"), "the value is 0, which means nothing to a program that does not know it");
@@ -1088,8 +1088,8 @@ fn marked_shapes(doc: &Document) -> Vec<(ShapeRef, Vec<Term>)> {
 }
 
 #[test]
-fn the_marker_survives_a_save_and_a_reopen_in_diacraft_and_vsdx() {
-    for ext in ["diacraft", "vsdx"] {
+fn the_marker_survives_a_save_and_a_reopen_in_rdrawcraft_and_vsdx() {
+    for ext in ["rdrawcraft", "vsdx"] {
         let (mut s, sc) = scene_in();
         let at_a = at(&sc.doc, sc.a);
         // Added points on rectangle a (rows 4 to 6), the first and the third made by doublings of different generations.

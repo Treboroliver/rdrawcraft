@@ -40,7 +40,7 @@ use super::splice::{Splicer, escape_value};
 use super::structure::Slot;
 use super::stylemap::{CellVal, Op, PageEdit, page_ops};
 use super::styles::{Ctx, Names};
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 
 use super::{WriteError, WriteWork};
 use crate::index::PageSource;
@@ -152,7 +152,7 @@ impl Namer {
 
 /// The page layout's cells of a page as text, in the order of the cells: what two pages that a master page serves have in common. `Err` for a cell that holds a formula,
 /// which no layout says.
-fn layout_key(sheet: &diacraft_doc::Sheet) -> Result<String, &'static str> {
+fn layout_key(sheet: &rdrawcraft_doc::Sheet) -> Result<String, &'static str> {
     let mut key = String::new();
     for name in super::stylemap::PAGE_CELLS {
         match sheet.cell(name) {
@@ -194,7 +194,7 @@ pub(crate) fn plan(source: &mut Source<'_, '_>, diff: &Diff, doc: &Document, lim
     let mut scanned = Vec::new();
     for (name, kind) in [("content.xml", PartKind::Content), ("styles.xml", PartKind::Styles)] {
         let bytes = source.part(name, work)?.ok_or(refuse("a page whose master page is in a part the package lacks"))?;
-        if diacraft_container::xml_scan::is_utf16(&bytes) {
+        if rdrawcraft_container::xml_scan::is_utf16(&bytes) {
             return Err(refuse("a change to a part written in UTF-16"));
         }
         scanned.push(scan_part_asking(&bytes, kind, &ask, limits, work)?);
@@ -417,7 +417,7 @@ fn plan_added(
         }
         // What the layout of that master page has, the file's, against what the new page has.
         let base_sheet = diff.structure.base_sheets.get(h).ok_or(WriteError::Mismatch("the plan has no sheet for a page of the file"))?;
-        let template_page = diacraft_doc::Page { sheet: std::sync::Arc::clone(base_sheet), ..diacraft_doc::Page::new(0, "") };
+        let template_page = rdrawcraft_doc::Page { sheet: std::sync::Arc::clone(base_sheet), ..rdrawcraft_doc::Page::new(0, "") };
         let edit = super::compare::page_edit(model, &template_page, &mut work.cells_compared)?;
         let ops = match &edit {
             Some(e) => page_ops(&e.changes).map_err(WriteError::Unsupported)?,
@@ -586,7 +586,7 @@ mod tests {
     /// a formula has none.
     #[test]
     fn two_pages_have_one_layout_key_only_when_their_seven_cells_are_the_same() {
-        use diacraft_doc::{Cell, CellName, Sheet, Value};
+        use rdrawcraft_doc::{Cell, CellName, Sheet, Value};
         let sheet = |cells: &[(&str, &str, Option<&str>)]| {
             let mut s = Sheet::default();
             for (name, value, unit) in cells {

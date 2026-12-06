@@ -4,7 +4,7 @@
 //! is 90 degrees less it), the layout from the centre, the border, the intensities and LibreOffice's `loext:gradient-stop` children. What LibreOffice 26.8.2.2 draws for each of these was
 //! measured on our own files (the task's report); the engine's `odg_gradients.rs` draws them. Every drawing here is written by hand.
 
-use diacraft_doc::{Document, Owner, Resolver, SectionKey, Shape, ShapeRef, SheetRef};
+use rdrawcraft_doc::{Document, Owner, Resolver, SectionKey, Shape, ShapeRef, SheetRef};
 
 use crate::drawing::{Drawing, cell, num, row_cell, shape, text};
 use crate::flat::Flat;
@@ -21,7 +21,7 @@ fn three() -> String {
     format!("{}{}{}", stop("0", "#ff0000"), stop("0.25", "#00ff00"), stop("1", "#0000ff"))
 }
 
-/// A definition `name` from red to blue with `attrs`, and the children `stops` (the extension declared on the element, as DiaCraft writes it).
+/// A definition `name` from red to blue with `attrs`, and the children `stops` (the extension declared on the element, as RDrawCraft writes it).
 fn gradient(name: &str, attrs: &str, stops: &str) -> String {
     let ends = r##"draw:start-color="#ff0000" draw:end-color="#0000ff""##;
     if stops.is_empty() {
@@ -253,13 +253,13 @@ fn a_gradient_of_fewer_rows_than_the_style_under_it_deletes_the_rows_it_would_le
 /// that no cell is a name nothing reads, as the gradient's `Color` and `Position` were.
 #[test]
 fn every_fill_line_and_shadow_cell_the_reader_writes_is_a_cell_of_the_catalogue() {
-    let props = r##"draw:fill="gradient" draw:fill-gradient-name="G" draw:fill-color="#336699" draw:opacity="60%" draw:stroke="dash" draw:stroke-dash="D" svg:stroke-width="0.05cm" svg:stroke-color="#112233" svg:stroke-opacity="80%" svg:stroke-linecap="round" draw:marker-start="DiaCraft_20_end_20_4" draw:marker-start-width="0.3cm" draw:marker-end="Other" draw:marker-end-width="0.3cm" draw:shadow="visible" draw:shadow-color="#445566" draw:shadow-opacity="50%" draw:shadow-offset-x="0.1cm" draw:shadow-offset-y="0.1cm""##;
+    let props = r##"draw:fill="gradient" draw:fill-gradient-name="G" draw:fill-color="#336699" draw:opacity="60%" draw:stroke="dash" draw:stroke-dash="D" svg:stroke-width="0.05cm" svg:stroke-color="#112233" svg:stroke-opacity="80%" svg:stroke-linecap="round" draw:marker-start="RDrawCraft_20_end_20_4" draw:marker-start-width="0.3cm" draw:marker-end="Other" draw:marker-end-width="0.3cm" draw:shadow="visible" draw:shadow-color="#445566" draw:shadow-opacity="50%" draw:shadow-offset-x="0.1cm" draw:shadow-offset-y="0.1cm""##;
     let hatch = r##"draw:fill="hatch" draw:fill-hatch-name="H" draw:fill-hatch-solid="true" draw:fill-color="#abcdef""##;
     let d = Drawing::a4()
         .common(&gradient("G", r#"draw:style="axial" draw:angle="15" draw:border="10%""#, &three()))
         .common(r##"<draw:hatch draw:name="H" draw:style="single" draw:color="#000000" draw:distance="0.1cm" draw:rotation="450"/>"##)
         .common(r#"<draw:stroke-dash draw:name="D" draw:dots1="1" draw:dots1-length="300%" draw:distance="300%"/>"#)
-        .common(r#"<draw:marker draw:name="DiaCraft_20_end_20_4" svg:viewBox="0 0 10 10" svg:d="M0 0L10 0 5 10Z"/><draw:marker draw:name="Other" svg:viewBox="0 0 10 10" svg:d="M0 0L10 0 5 10Z"/>"#)
+        .common(r#"<draw:marker draw:name="RDrawCraft_20_end_20_4" svg:viewBox="0 0 10 10" svg:d="M0 0L10 0 5 10Z"/><draw:marker draw:name="Other" svg:viewBox="0 0 10 10" svg:d="M0 0L10 0 5 10Z"/>"#)
         .common(&format!(r#"<style:style style:name="P" style:family="graphic"><style:graphic-properties {props}/></style:style>"#))
         .auto(&format!(r#"<style:style style:name="g0" style:family="graphic"><style:graphic-properties {props}/></style:style>"#))
         .auto(&format!(r#"<style:style style:name="g1" style:family="graphic" style:parent-style-name="P"><style:graphic-properties {hatch}/></style:style>"#))
@@ -278,13 +278,13 @@ fn every_fill_line_and_shadow_cell_the_reader_writes_is_a_cell_of_the_catalogue(
         .collect::<Vec<_>>();
     for sheet in &sheets {
         for name in sheet.cells.keys().map(|k| k.as_str()).filter(|n| family(n)) {
-            assert!(diacraft_doc::cell_info(None, name).listed, "{name} is no cell of the catalogue");
+            assert!(rdrawcraft_doc::cell_info(None, name).listed, "{name} is no cell of the catalogue");
             seen += 1;
         }
         for section in sheet.sections.iter().filter(|s| s.name.as_str() == "FillGradient") {
             for row in section.rows.iter() {
                 for name in row.cells.keys() {
-                    assert!(diacraft_doc::cell_info(Some("FillGradient"), name.as_str()).listed, "{name} is no cell of a FillGradient row");
+                    assert!(rdrawcraft_doc::cell_info(Some("FillGradient"), name.as_str()).listed, "{name} is no cell of a FillGradient row");
                     seen += 1;
                 }
             }
@@ -375,11 +375,11 @@ proptest::proptest! {
     }
 }
 
-/// A linear gradient of DiaCraft's own, red to blue, with **no `FillGradientAngle` cell** (a shape that takes its angle from nowhere: the 90 degrees), on the shape `id` of page 0.
+/// A linear gradient of RDrawCraft's own, red to blue, with **no `FillGradientAngle` cell** (a shape that takes its angle from nowhere: the 90 degrees), on the shape `id` of page 0.
 fn linear_without_angle(doc: &mut Document, id: u32) {
     use std::sync::Arc;
 
-    use diacraft_doc::{Cell, CellName, Row, Section, Value};
+    use rdrawcraft_doc::{Cell, CellName, Row, Section, Value};
     let s = crate::write_core::shape_mut(doc, 0, id);
     let sheet = Arc::make_mut(&mut s.sheet);
     for (name, v) in [("FillPattern", 1.0), ("FillGradientEnabled", 1.0), ("FillGradientDir", 0.0)] {
@@ -397,17 +397,17 @@ fn linear_without_angle(doc: &mut Document, id: u32) {
     sheet.sections.push(Arc::new(section));
 }
 
-/// **The angle the reader now gives a linear gradient is taken out again where the model has none**: a gradient of DiaCraft's own is written as a `draw:gradient` of its own name,
+/// **The angle the reader now gives a linear gradient is taken out again where the model has none**: a gradient of RDrawCraft's own is written as a `draw:gradient` of its own name,
 /// whose stand-in has `FillGradientAngle`; the writer says so to the rebuild it predicts (`fx::display_of`) and to the edit it carries (`own.rs`), so a shape with no angle cell reads back with
 /// none, by the model writer and by the splice, and the save is not refused.
 #[test]
-fn a_linear_gradient_of_diacraft_s_own_with_no_angle_reads_back_with_none_from_both_writers() {
-    use diacraft_odg::{Limits, WriteOptions, read, write_with};
+fn a_linear_gradient_of_rdrawcraft_s_own_with_no_angle_reads_back_with_none_from_both_writers() {
+    use rdrawcraft_odg::{Limits, WriteOptions, read, write_with};
     let mut doc = crate::model_write::blank(1);
     linear_without_angle(&mut doc, 1);
     let written = write_with(&doc, None, &WriteOptions::default()).unwrap_or_else(|e| panic!("the model writer refused the save: {e}"));
     let styles = crate::model_safe::part(&written.bytes, "styles.xml").expect("styles.xml");
-    assert!(styles.contains("gradient_20_0_20_0_20_ff0000p0_20_0000ffp1000"), "the gradient of DiaCraft's own, from the top down");
+    assert!(styles.contains("gradient_20_0_20_0_20_ff0000p0_20_0000ffp1000"), "the gradient of RDrawCraft's own, from the top down");
     let (back, _) = read(&written.bytes, &Limits::default()).expect("it reads");
     let s = shape(&back, 0, 0);
     assert!(cell(s, "FillGradientAngle").is_none(), "no angle: {:?}", cell(s, "FillGradientAngle"));

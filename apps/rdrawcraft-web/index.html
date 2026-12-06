@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#202020">
+  <meta name="theme-color" content="#efefef" media="(prefers-color-scheme: light)">
+  <title>RDrawCraft: free online diagram editor</title>
+  <meta name="description" content="Free online diagram editor. Draw in your browser with nothing to install, open and save VSDX and OpenDocument drawings, and keep your files on your computer.">
+  <!-- What a search engine and a social card read is made from this title and description and from the settings of the site (site/site.json): `cargo xtask site --web` puts the canonical
+       address, the og: and twitter: tags and the structured data before the end of the head, and the robots, sitemap and share picture files beside the page. -->
+  <!-- trunk builds the `rdrawcraft-web` binary and adds the script that starts it (`cargo xtask site --web` replaces that script with the loader: loader.js). Nothing here is fetched from
+       another site: no script, style or font by URL, and nothing inline (no style element, no script, no style
+       attribute), so the page runs under the website's content security policy for the app (`script-src 'self'
+       'wasm-unsafe-eval'`, `style-src 'self'`). The colours are in page.css and are the theme tokens'
+       (crates/ui-egui/src/theme.rs, the canvas and the status text), kept in step by a test. -->
+  <link data-trunk rel="icon" href="../../assets/branding/rdrawcraft-icon-256.png" type="image/png" />
+  <!-- The web app manifest: what lets a browser open the app in a window of its own, where the keys a tab keeps (Ctrl+N, Ctrl+W) go to the page. Its name is not `manifest.json`, which is
+       the module's list of parts. Trunk copies the manifest and the two icons it names beside the page, as they are. The app needs no service worker: Chrome and Edge install a page
+       with a manifest, a name, the two icons and a start page. -->
+  <link data-trunk rel="copy-file" href="rdrawcraft.webmanifest" />
+  <link data-trunk rel="copy-file" href="../../site/assets/icon-192.png" />
+  <link data-trunk rel="copy-file" href="../../site/assets/icon-512.png" />
+  <link rel="manifest" href="rdrawcraft.webmanifest" />
+  <link data-trunk rel="css" href="page.css" />
+  <link data-trunk rel="rust" data-bin="rdrawcraft-web" data-cargo-profile-release="web" data-wasm-opt="z" />
+</head>
+<body>
+  <main>
+    <canvas id="rdrawcraft_canvas"></canvas>
+    <!-- What the loader (loader.js, which `cargo xtask site --web` makes the page's start script) keeps up to date while the program comes: the words, and the bytes that have arrived
+         out of the bytes there are. The program takes the whole element away when it has drawn its first frame, and puts its own words in it when it cannot start. The button
+         shows only when something went wrong. -->
+    <div id="rdrawcraft_loading" role="status">
+      <p id="rdrawcraft_status">Loading RDrawCraft&hellip;</p>
+      <progress id="rdrawcraft_progress" max="1" value="0" aria-labelledby="rdrawcraft_status"></progress>
+      <button id="rdrawcraft_again" type="button" hidden>Try again</button>
+    </div>
+  </main>
+</body>
+</html>

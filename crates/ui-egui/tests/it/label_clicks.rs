@@ -1,8 +1,8 @@
 //! Clicking the label of a group, with the mouse: the name of a BPMN, UML or C4 shape is typed in a member of the group that has no line and no fill, and a click on it must select the group,
 //! and a second click the member. The pointer's scene leaves out the geometry a group hides (`NoShow`), and must not leave out this.
 
-use diacraft_ui_egui::edit::plain_text;
-use diacraft_ui_egui::edit::scene::{Kind, Scene};
+use rdrawcraft_ui_egui::edit::plain_text;
+use rdrawcraft_ui_egui::edit::scene::{Kind, Scene};
 use serde_json::json;
 
 use egui::Modifiers;

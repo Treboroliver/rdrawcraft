@@ -18,7 +18,7 @@
 
 use std::borrow::Cow;
 
-use diacraft_doc::{CellAddr, CellName, FormulaSlot, Owner, Reading, RowKey, SectionKey, ShapeRef, SheetRef, Text, TextPart};
+use rdrawcraft_doc::{CellAddr, CellName, FormulaSlot, Owner, Reading, RowKey, SectionKey, ShapeRef, SheetRef, Text, TextPart};
 
 use super::pattern::{Refused, Work};
 use super::walk::Visit;
@@ -347,7 +347,7 @@ fn rows_of<'a>(worked: &Worked<'a>, at: &SheetRef, kind: Kind, section: &str, ou
 
 /// Whether the text `new`, written to a cell that held text, still reads as text: a number would change what the cell is.
 pub fn stays_text(new: &str) -> bool {
-    !matches!(diacraft_doc::Value::from_text(new).reading(), Reading::Number(_) | Reading::Infinite { .. })
+    !matches!(rdrawcraft_doc::Value::from_text(new).reading(), Reading::Number(_) | Reading::Infinite { .. })
 }
 
 #[cfg(test)]

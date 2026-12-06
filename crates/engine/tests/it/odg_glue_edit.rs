@@ -5,9 +5,9 @@
 //! Each case opens a hand-written drawing, runs real commands, saves in place and holds the file to four things: the attributes of the connector's tag, the glue and the ends the file
 //! reads back as (against the session's), a full recalculation of the reopened drawing that changes no cell, and a second save that is no edit.
 
-use diacraft_calc::{Budget, recalc_all};
-use diacraft_doc::Document;
-use diacraft_engine::Session;
+use rdrawcraft_calc::{Budget, recalc_all};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::Session;
 use serde_json::json;
 
 use crate::odg_build::{Dir, Drawing, content_of, id_of, open_drawing};
@@ -99,7 +99,7 @@ fn glued(list: &[(&str, &'static str, &str, u32)]) -> Vec<(String, &'static str,
 /// The drawing the file holds, read again by the reader of the `odg` crate: a full recalculation of it changes no cell.
 #[track_caller]
 fn recalculates_clean(bytes: &[u8], what: &str) {
-    let (doc, _) = diacraft_odg::read(bytes, &diacraft_odg::Limits::default()).unwrap();
+    let (doc, _) = rdrawcraft_odg::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     let report = recalc_all(&doc, &Budget::default());
     assert!(report.differed.is_empty() && report.differed_unlisted == 0, "{what}: a recalculation changed cells of the file: {:?}", report.differed);
 }
@@ -330,7 +330,7 @@ fn an_end_reconnected_to_a_shape_dropped_in_the_session_is_saved_with_the_shape(
 
 /// A connection point added in the session (the doubling gives a rectangle a point in the middle of each portion of an edge) that a connector is glued to: the file does not
 /// declare the point, so the glue is saved naming its number (the rows the shape has beyond the four standard ones are numbered as the reader numbers them) and the shape's changed
-/// section rides in DiaCraft's data; the file reads back with the connector glued to the same row of the same shape.
+/// section rides in RDrawCraft's data; the file reads back with the connector glued to the same row of the same shape.
 #[test]
 fn an_end_glued_to_a_point_the_session_added_is_saved_naming_its_number_and_reads_back_glued() {
     let dir = Dir::new();

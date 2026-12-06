@@ -1,9 +1,9 @@
-//! The content check for OpenDocument drawings (`diacraft_odg::compare_content`): the planted differences and the planted reformatting of the
+//! The content check for OpenDocument drawings (`rdrawcraft_odg::compare_content`): the planted differences and the planted reformatting of the
 //! design's section 4.3 on real packages, the lists of `CANON_RULES` one entry at a time, the echo control and the salted copy. Every package is
 //! built in code from the ODF standard (`build.rs`, `drawing.rs`), and none is a file anyone made with another program.
 
-use diacraft_container::canon::{ContentDiff, Found, KeyFold};
-use diacraft_odg::{CANON_RULES, Limits, compare_content};
+use rdrawcraft_container::canon::{ContentDiff, Found, KeyFold};
+use rdrawcraft_odg::{CANON_RULES, Limits, compare_content};
 
 use crate::build::{DRAWING, TEMPLATE, manifest, write};
 use crate::drawing::{Drawing, NS};

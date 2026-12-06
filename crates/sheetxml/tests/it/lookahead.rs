@@ -4,7 +4,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use diacraft_sheetxml::{Caps, LookaheadHook, SheetReader};
+use rdrawcraft_sheetxml::{Caps, LookaheadHook, SheetReader};
 
 fn reader(bytes: u64) -> SheetReader {
     SheetReader::new(Caps { cells: 1_000, items: 1_000, formula_nodes: 1_000 }).with_bytes(bytes)

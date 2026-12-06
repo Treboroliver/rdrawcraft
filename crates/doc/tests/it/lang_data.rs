@@ -1,15 +1,15 @@
-//! The tables of `diacraft_doc::lang`: LCID numbers, English names of languages, quotation marks and the script of a language.
+//! The tables of `rdrawcraft_doc::lang`: LCID numbers, English names of languages, quotation marks and the script of a language.
 //!
 //! The tables are generated from ICU4C's `locmap.cpp` (the numbers) and Unicode CLDR's JSON (names, marks, scripts) by `cargo xtask langdata`; the generator's own
 //! tests are `xtask/tests/it/langdata.rs`. These tests read what the generated tables answer, and every one names the wrong answer it catches.
 
 use std::sync::Arc;
 
-use diacraft_doc::lang::{
+use rdrawcraft_doc::lang::{
     self, Effective, Quotes, ScriptKind, Tag, document_language, effective, english_name, from_lcid, known, parse, quotes, script_of_language,
     to_lcid,
 };
-use diacraft_doc::{Cell, CellAddr, Document, Value};
+use rdrawcraft_doc::{Cell, CellAddr, Document, Value};
 use proptest::prelude::*;
 
 fn tag(text: &str) -> Tag {

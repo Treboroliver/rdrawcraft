@@ -1,8 +1,8 @@
 //! The `.odg` findings of the gate on `76278d7e`, at the crate's own level (the engine's tests of the same names are the plain visit a person makes). Every read-back goes through the
 //! real reader, and the inputs are written by hand from the OASIS ODF standard (Part 3).
 
-use diacraft_doc::{Document, HeldGroup, OdfRun, Shape};
-use diacraft_odg::{Limits, WriteOptions, read, write_with};
+use rdrawcraft_doc::{Document, HeldGroup, OdfRun, Shape};
+use rdrawcraft_odg::{Limits, WriteOptions, read, write_with};
 
 use crate::build::{DRAWING, package};
 use crate::drawing::Drawing;
@@ -32,7 +32,7 @@ fn save(doc: &Document) -> Vec<u8> {
 }
 
 fn part(bytes: &[u8], name: &str) -> String {
-    let package = diacraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
+    let package = rdrawcraft_odg::package::Package::read(bytes, &Limits::default()).unwrap();
     String::from_utf8(package.part(name).unwrap().to_vec()).unwrap()
 }
 
@@ -43,7 +43,7 @@ fn first_shape(doc: &Document) -> &Shape {
 /// The runs the file's first paragraph of the first shape's text held, and the number of characters the text has.
 fn runs_and_count(doc: &Document) -> (Vec<OdfRun>, usize) {
     let text = first_shape(doc).text.as_ref().unwrap();
-    let count: usize = text.parts.iter().filter_map(|p| if let diacraft_doc::TextPart::Chars(c) = p { Some(c.chars().count()) } else { None }).sum();
+    let count: usize = text.parts.iter().filter_map(|p| if let rdrawcraft_doc::TextPart::Chars(c) = p { Some(c.chars().count()) } else { None }).sum();
     (text.ext.get().unwrap().odf.paragraphs.first().unwrap().runs.clone(), count)
 }
 
@@ -74,7 +74,7 @@ fn the_runs_of_a_paragraph_whose_last_run_ends_in_a_space_end_with_its_character
     }
 }
 
-/// The same paragraph written from the model keeps its hyperlink, whatever the last run ends in, and the text rides in no tier 2 of DiaCraft's.
+/// The same paragraph written from the model keeps its hyperlink, whatever the last run ends in, and the text rides in no tier 2 of RDrawCraft's.
 #[test]
 fn the_model_writer_keeps_a_link_whose_paragraph_ends_in_a_space() {
     for last in [").", ") "] {
@@ -102,7 +102,7 @@ fn three_spans(middle: &str) -> String {
 }
 
 /// **Three runs of one style that the model holds as one stretch are written as the file's three spans**, each under the name the file gave it: no span of the file covered the stretch, so the row
-/// was not confirmed and the whole text rode in DiaCraft's data, and the paragraph read back lost the markup's runs.
+/// was not confirmed and the whole text rode in RDrawCraft's data, and the paragraph read back lost the markup's runs.
 #[test]
 fn the_runs_of_a_file_inside_a_stretch_of_one_row_are_written_as_they_were() {
     let doc = read_back(&drawing(&three_spans(r#"<text:span text:style-name="T1">here</text:span>"#)));
@@ -142,7 +142,7 @@ fn nested_groups(middle_open: &str) -> String {
 }
 
 /// **A group of the file with `draw:glue-point` children of its own is written from the model without an entry for them**, at any depth and whatever its neighbours hold: the rows are what the markup
-/// gives, so no entry in DiaCraft's document file is found by the place of a group with no name (which is refused). Red on `76278d7e` for the group below a group that holds `draw:id`.
+/// gives, so no entry in RDrawCraft's document file is found by the place of a group with no name (which is refused). Red on `76278d7e` for the group below a group that holds `draw:id`.
 #[test]
 fn a_group_s_own_glue_points_are_written_from_the_model_at_any_depth() {
     for middle in [r#"<draw:g draw:id="k1" xml:id="k1">"#, "<draw:g>"] {
@@ -177,14 +177,14 @@ fn custom_shape(own: &str) -> String {
 }
 
 /// The element a row holds, by the `draw:id` it was read from.
-fn held_of(doc: &Document, ix: u32) -> Option<diacraft_doc::Held> {
+fn held_of(doc: &Document, ix: u32) -> Option<rdrawcraft_doc::Held> {
     let section = first_shape(doc).sheet.sections.iter().find(|s| s.name.as_str() == "Connection")?.clone();
     let row = section.rows.iter().find(|r| r.ix == Some(ix))?;
     row.ext.get()?.odf.held.clone()
 }
 
 /// **A carried `Connection` section keeps the element of each glue point it still is**: a custom shape whose geometry lists four glue points and that has a `draw:glue-point` of
-/// its own after them has its section carried in DiaCraft's data whole, which replaced the rows the markup gave and with them the element each row held. The row that is still what its
+/// its own after them has its section carried in RDrawCraft's data whole, which replaced the rows the markup gave and with them the element each row held. The row that is still what its
 /// element gives has it again after the read; a row that was moved has none.
 #[test]
 fn a_carried_connection_row_that_is_still_its_glue_point_holds_the_element_again() {
@@ -201,9 +201,9 @@ fn a_carried_connection_row_that_is_still_its_glue_point_holds_the_element_again
         let page = std::sync::Arc::make_mut(moved.pages.get_mut(0).unwrap());
         let shape = std::sync::Arc::make_mut(page.shapes.get_mut(0).unwrap());
         let sheet = std::sync::Arc::make_mut(&mut shape.sheet);
-        let key = diacraft_doc::SectionKey::new("Connection", None);
-        let row = sheet.row_mut(&key, &diacraft_doc::RowKey::Ix(8)).unwrap();
-        row.cells.insert(diacraft_doc::CellName::new("X"), diacraft_doc::Cell::with_formula("Width*0.9", Some(diacraft_doc::Value::from_text("1"))));
+        let key = rdrawcraft_doc::SectionKey::new("Connection", None);
+        let row = sheet.row_mut(&key, &rdrawcraft_doc::RowKey::Ix(8)).unwrap();
+        row.cells.insert(rdrawcraft_doc::CellName::new("X"), rdrawcraft_doc::Cell::with_formula("Width*0.9", Some(rdrawcraft_doc::Value::from_text("1"))));
     }
     let written = save(&moved);
     let after = read(&written, &Limits::default()).unwrap().0;

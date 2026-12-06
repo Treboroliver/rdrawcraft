@@ -5,11 +5,11 @@
 //! The file shapes are built in code from the specifications' XML: a box 2 by 1 whose local pin is not at its middle (`LocPinX` is `Width*0.25`),
 //! with a connection point on each side, the way a file holds one. Where a stencil shape is used its pin is at its middle.
 
-use diacraft_doc::{CellAddr, Document, Lookup, Owner};
-use diacraft_engine::draw::{connection_points, shape_corners};
-use diacraft_engine::{EngineError, Session};
-use diacraft_render::{Rendered, Renderer, View};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape, shape_with};
+use rdrawcraft_doc::{CellAddr, Document, Lookup, Owner};
+use rdrawcraft_engine::draw::{connection_points, shape_corners};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_render::{Rendered, Renderer, View};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape, shape_with};
 use serde_json::{Value as Json, json};
 
 use crate::edit::{doc, drop_shape, id_of, num, route};
@@ -56,7 +56,7 @@ fn pin(d: &Document, id: u32) -> P {
 }
 
 /// The shape with this `ID`, anywhere on page 1.
-fn shape_of(d: &Document, id: u32) -> &diacraft_doc::Shape {
+fn shape_of(d: &Document, id: u32) -> &rdrawcraft_doc::Shape {
     d.shape(&d.find_shape(Owner::Page(1), id).unwrap()).unwrap()
 }
 
@@ -1290,20 +1290,20 @@ fn what_each_arrange_command_costs_on_a_page_of_500_shapes_and_300_connectors() 
         ),
     ];
     run(&mut s, "shape.rotate", json!({"ids": [one], "angle": 30}));
-    // Counted, not timed (`diacraft_calc::work`): the commits each command makes and the steps they take, against the steps of the recalculation of
+    // Counted, not timed (`rdrawcraft_calc::work`): the commits each command makes and the steps they take, against the steps of the recalculation of
     // the whole page, which is what each would cost if it were not a recalculation of what changed.
     let mut copy = doc(&s).clone();
     let whole =
-        diacraft_calc::commit_in(&mut copy, &diacraft_calc::Budget::default(), diacraft_calc::EvalOptions::default(), diacraft_calc::Scope::Page(1))
+        rdrawcraft_calc::commit_in(&mut copy, &rdrawcraft_calc::Budget::default(), rdrawcraft_calc::EvalOptions::default(), rdrawcraft_calc::Scope::Page(1))
             .stats
             .steps;
     for (what, steps) in cases {
         let mut worst = (0, 0);
         for (counted, command, params) in steps {
-            diacraft_calc::work::reset();
+            rdrawcraft_calc::work::reset();
             s.execute(command, &params).unwrap();
             if counted {
-                worst = (diacraft_calc::work::commits().max(worst.0), diacraft_calc::work::steps().max(worst.1));
+                worst = (rdrawcraft_calc::work::commits().max(worst.0), rdrawcraft_calc::work::steps().max(worst.1));
             }
         }
         eprintln!(
@@ -1318,8 +1318,8 @@ fn what_each_arrange_command_costs_on_a_page_of_500_shapes_and_300_connectors() 
 
 #[test]
 fn the_most_ids_one_arrange_command_takes_on_a_page_of_that_many_shapes_is_bounded() {
-    use diacraft_engine::draw::drop_shape;
-    use diacraft_engine::stencil::find_master;
+    use rdrawcraft_engine::draw::drop_shape;
+    use rdrawcraft_engine::stencil::find_master;
     let mut s = blank_session();
     let rectangle = find_master("rectangle").unwrap();
     s.edit("build", |d| {
@@ -1332,7 +1332,7 @@ fn the_most_ids_one_arrange_command_takes_on_a_page_of_that_many_shapes_is_bound
     .unwrap();
     let mut copy = doc(&s).clone();
     let whole =
-        diacraft_calc::commit_in(&mut copy, &diacraft_calc::Budget::default(), diacraft_calc::EvalOptions::default(), diacraft_calc::Scope::Page(1))
+        rdrawcraft_calc::commit_in(&mut copy, &rdrawcraft_calc::Budget::default(), rdrawcraft_calc::EvalOptions::default(), rdrawcraft_calc::Scope::Page(1))
             .stats
             .steps;
     let ids: Vec<u32> = (1..=4_096).collect();
@@ -1345,9 +1345,9 @@ fn the_most_ids_one_arrange_command_takes_on_a_page_of_that_many_shapes_is_bound
         ("sending 4,096 shapes backward", "shape.order", json!({"ids": ids, "to": "backward"})),
         ("aligning 4,096 shapes", "shape.align", json!({"ids": ids, "how": "middle"})),
     ] {
-        diacraft_calc::work::reset();
+        rdrawcraft_calc::work::reset();
         s.execute(command, &params).unwrap();
-        let (commits, steps) = (diacraft_calc::work::commits(), diacraft_calc::work::steps());
+        let (commits, steps) = (rdrawcraft_calc::work::commits(), rdrawcraft_calc::work::steps());
         eprintln!("{what} on a page of 4,100: {commits} commits of {steps} steps; the whole page is {whole} steps");
         assert!(commits <= 1, "{what} made {commits} commits");
         assert!(steps < whole, "{what} took {steps} steps, the whole page {whole}");

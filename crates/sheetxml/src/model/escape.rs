@@ -8,15 +8,15 @@
 //! **Numbers.** An integer is its decimal text. An `f64` is Rust's shortest text that reads back as the same bits (`-0.0` is `-0`), and a value
 //! that is not finite is a named token: `NaN`, `INF` and `-INF` ([`f64_text`], [`parse_f64`]).
 
-use diacraft_container::xml::first_bad_char;
+use rdrawcraft_container::xml::first_bad_char;
 
 /// The longest text held as an attribute, in bytes: sixteen times the 1 MiB cap of the XML reader leaves to the escapes the writer spells a byte
 /// with (at most six bytes), and a base64 text (four thirds). A longer text is written in an element.
 pub const ATTR_MAX_BYTES: usize = 16 * 1024;
 
-/// The most bytes an attribute value may have **as written**: the XML reader's cap ([`diacraft_container::limits::MAX_XML_ATTR_BYTES`]), which it holds
+/// The most bytes an attribute value may have **as written**: the XML reader's cap ([`rdrawcraft_container::limits::MAX_XML_ATTR_BYTES`]), which it holds
 /// the value to as the bytes of the file, escapes and all.
-pub const ATTR_WRITTEN_MAX: usize = diacraft_container::limits::MAX_XML_ATTR_BYTES;
+pub const ATTR_WRITTEN_MAX: usize = rdrawcraft_container::limits::MAX_XML_ATTR_BYTES;
 
 /// How many bytes `value` is as the container's writer spells it in an attribute: `&` is `&amp;` (5), `<` is `&lt;` (4), `"` is `&quot;` (6), a line feed and
 /// a carriage return are `&#10;` and `&#13;` (5 each), a tab is `&#9;` (4), and any other character is its UTF-8 bytes. It saturates, and stops counting once
@@ -52,7 +52,7 @@ pub fn attr_written_total(value: &str) -> u64 {
 /// Whether the container's writer can write a processing instruction of this target and data **as a node of the XML**, which the reader takes more of than the
 /// writer gives back: the reader takes a target that is no XML name (`<??>`, `<?1a d?>`), and the writer refuses it, and `xml` in any case.
 pub fn pi_writable(target: &str, data: &str) -> bool {
-    diacraft_container::xml::is_name(target) && !target.eq_ignore_ascii_case("xml") && !data.contains("?>") && first_bad_char(data).is_none()
+    rdrawcraft_container::xml::is_name(target) && !target.eq_ignore_ascii_case("xml") && !data.contains("?>") && first_bad_char(data).is_none()
 }
 
 /// Whether the container's writer can write a comment of this text as a node: no `--`, no dash at the end, no character XML forbids.

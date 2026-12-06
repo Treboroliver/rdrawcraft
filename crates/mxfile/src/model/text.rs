@@ -24,7 +24,7 @@ use std::collections::HashMap;
 use std::hash::Hash;
 use std::sync::Arc;
 
-use diacraft_doc::{Cell as ModelCell, Cells, Row, Section, Text, TextPart, Value, root_text};
+use rdrawcraft_doc::{Cell as ModelCell, Cells, Row, Section, Text, TextPart, Value, root_text};
 
 use super::fill::{transparency, with_alpha};
 use super::fixups::What;
@@ -614,7 +614,7 @@ mod tests {
     fn a_paragraph_row_holds_its_alignment_and_its_direction_and_row_0_only_a_right_to_left_one() {
         let cells = |ix: usize, key: ParaKey| {
             let row = paragraph_row(ix, &key);
-            let number = |name: &str| row.cells.get(name).and_then(|c| c.value.as_ref()).and_then(diacraft_doc::Value::number);
+            let number = |name: &str| row.cells.get(name).and_then(|c| c.value.as_ref()).and_then(rdrawcraft_doc::Value::number);
             (row.ix, number("HorzAlign"), number("Flags"))
         };
         assert_eq!(cells(0, ParaKey { align: 1, flags: 0 }), (Some(0), Some(1.0), None), "row 0 leaves a left-to-right direction to the root");

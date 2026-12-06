@@ -1,9 +1,9 @@
 //! The C4 Model stencil: the twelve masters, their text of Shape Data fields (`[Container: Rust]`), the accents that follow the theme and the grey of an external element, the relationship's
-//! label, the title and the key that no connector joins, and the boundary and deployment node that hold what is dropped inside them. C4 is an extra of DiaCraft's with no parity row: its tests
+//! label, the title and the key that no connector joins, and the boundary and deployment node that hold what is dropped inside them. C4 is an extra of RDrawCraft's with no parity row: its tests
 //! are these, the catalogue's invariants (`stencil/catalogue_tests.rs`) and the five per-stencil checks (`tests/it/stencils2_c4.rs`), which run on every master beside them.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use diacraft_doc::{CellAddr, Document, Owner, Resolver, RowKey, SheetRef};
+use rdrawcraft_doc::{CellAddr, Document, Owner, Resolver, RowKey, SheetRef};
 use serde_json::{Value, json};
 
 use super::MASTERS;
@@ -415,8 +415,8 @@ const PPI: f64 = 200.0;
 
 /// Whether the page `doc` drawn at 200 pixels to the inch has ink at (x, y) inches from its lower left corner.
 fn ink_at(doc: &Document, page: u32, (x, y): (f64, f64)) -> bool {
-    let view = diacraft_render::View::fit_page(doc, page, PPI).unwrap();
-    let mut renderer = diacraft_render::Renderer::new();
+    let view = rdrawcraft_render::View::fit_page(doc, page, PPI).unwrap();
+    let mut renderer = rdrawcraft_render::Renderer::new();
     renderer.set_paper(None);
     let frame = renderer.render(doc, page, &view);
     let height = doc.page(page).unwrap().sheet.cell("PageHeight").and_then(|c| c.value.as_ref()).and_then(|v| v.number()).unwrap();
@@ -489,7 +489,7 @@ fn the_key_is_a_group_of_a_title_and_five_samples_in_the_masters_colours() {
                 .map(|t| {
                     t.parts
                         .iter()
-                        .filter_map(|p| if let diacraft_doc::TextPart::Chars(c) = p { Some(c.to_string()) } else { None })
+                        .filter_map(|p| if let rdrawcraft_doc::TextPart::Chars(c) = p { Some(c.to_string()) } else { None })
                         .collect::<String>()
                 })
                 .unwrap_or_default()
@@ -757,12 +757,12 @@ fn a_value_of_32768_characters_and_a_list_item_no_item_matches_change_nothing_be
     assert_eq!(fields(&s, boundary)[1], "[Software System]");
     // The page still draws: the renderer lays out the first 16,384 characters of a text and says so in a note, and leaves nothing else out.
     let doc = s.document().unwrap();
-    let view = diacraft_render::View::fit_page(doc, 1, 50.0).unwrap();
-    let mut renderer = diacraft_render::Renderer::new();
+    let view = rdrawcraft_render::View::fit_page(doc, 1, 50.0).unwrap();
+    let mut renderer = rdrawcraft_render::Renderer::new();
     renderer.set_paper(None);
     let frame = renderer.render(doc, 1, &view);
     // (A face the machine lacks is drawn by a stand-in, and is its own note: nothing is left out for it.)
-    let said = |k: &diacraft_render::Skipped| matches!(k.kind, diacraft_render::SkipKind::TextNote | diacraft_render::SkipKind::FaceStandIn);
+    let said = |k: &rdrawcraft_render::Skipped| matches!(k.kind, rdrawcraft_render::SkipKind::TextNote | rdrawcraft_render::SkipKind::FaceStandIn);
     assert!(frame.skipped.iter().all(said), "only the note of a cut text: {:?}", frame.skipped);
 }
 

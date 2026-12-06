@@ -2,7 +2,7 @@
 
 use std::fmt::Write as _;
 
-use diacraft_color::Rgba;
+use rdrawcraft_color::Rgba;
 
 /// A number with at most `places` decimals and no trailing zeros; 0 for one that is not a number.
 pub(crate) fn num(v: f64, places: usize) -> String {

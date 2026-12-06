@@ -26,7 +26,7 @@ use super::geometry::ViewBox;
 /// The most equations one shape's geometry holds that are read.
 pub(crate) const MOST_EQUATIONS: usize = 10_000;
 
-/// The deepest nesting in one formula's translation: the formula crate's own limit on the text a cell holds (`diacraft_formula::MAX_NESTING`),
+/// The deepest nesting in one formula's translation: the formula crate's own limit on the text a cell holds (`rdrawcraft_formula::MAX_NESTING`),
 /// so that every translation can be parsed back. It is counted on the translation, which nests more than the source does: an `if` becomes
 /// `IF((`, a call and a bracket round its condition, so two levels for one of the source's; `logwidth` after a `/` is bracketed and holds a
 /// bracket of its own; a sign nests until its operand ends. [`nesting`] counts what the formula crate counts, and [`compile`] refuses a
@@ -986,7 +986,7 @@ mod tests {
 
     /// Whether `text`, in `extra` brackets, parses: the formula crate's own count of what it nests.
     fn parses_in_brackets(text: &str, extra: usize) -> bool {
-        diacraft_formula::parse(&format!("{}{text}{}", "(".repeat(extra), ")".repeat(extra))).is_parsed()
+        rdrawcraft_formula::parse(&format!("{}{text}{}", "(".repeat(extra), ")".repeat(extra))).is_parsed()
     }
 
     /// `nesting` counts what the formula crate counts: a text of nesting `n` parses in `MOST_NESTING - n` more brackets and not in one more.
@@ -1044,18 +1044,18 @@ mod tests {
             let c = read(&ifs(count));
             assert_eq!(c.error, None, "{count} ifs");
             assert_eq!(nesting(&c.text), 2 * count);
-            assert!(diacraft_formula::parse(&c.text).is_parsed(), "{count} ifs parse back");
+            assert!(rdrawcraft_formula::parse(&c.text).is_parsed(), "{count} ifs parse back");
         }
         assert_eq!(read(&ifs(51)).error, Some("#NAME?"));
         assert_eq!(read(&ifs(99)).error, Some("#NAME?"), "99 ifs nest 99 in the source, and 198 in the translation");
         // In an else-branch they nest one each.
         let tail = |count: usize| (0..count).fold("1".to_owned(), |inner, _| format!("if(1,1,{inner})"));
         assert_eq!(read(&tail(99)).error, None);
-        assert!(diacraft_formula::parse(&read(&tail(99)).text).is_parsed());
+        assert!(rdrawcraft_formula::parse(&read(&tail(99)).text).is_parsed());
         // `logwidth` after a slash is a bracket with a bracket in it.
         let slash = |brackets: usize| format!("{}1/logwidth{}", "(".repeat(brackets), ")".repeat(brackets));
         assert_eq!(read(&slash(98)).error, None);
-        assert!(diacraft_formula::parse(&read(&slash(98)).text).is_parsed());
+        assert!(rdrawcraft_formula::parse(&read(&slash(98)).text).is_parsed());
         assert_eq!(read(&slash(99)).error, Some("#NAME?"));
         // A sign nests until its operand ends: the source does not count it.
         assert_eq!(read(&format!("{}1", "-".repeat(100))).error, None);

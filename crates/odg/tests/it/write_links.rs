@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::Links;
-use diacraft_odg::{Limits, WriteError, read};
+use rdrawcraft_doc::Links;
+use rdrawcraft_odg::{Limits, WriteError, read};
 
 use crate::drawing::Drawing;
 use crate::write_core::{Open, open, open_bytes, part, real};
@@ -35,7 +35,7 @@ fn all(id: u32) -> Links {
     Links { line: Some(id), fill: Some(id), text: Some(id) }
 }
 
-fn links_of(doc: &diacraft_doc::Document, shape: usize) -> (Option<u32>, Option<u32>, Option<u32>) {
+fn links_of(doc: &rdrawcraft_doc::Document, shape: usize) -> (Option<u32>, Option<u32>, Option<u32>) {
     let l = doc.pages.get(0).unwrap().shapes.get(shape).unwrap().sheet.links;
     (l.line, l.fill, l.text)
 }
@@ -135,12 +135,12 @@ fn a_move_and_a_change_of_the_links_in_one_save_are_both_written() {
     let shape = Arc::make_mut(page.shapes.get_mut(0).unwrap());
     let x = shape.sheet.cell("PinX").and_then(|c| c.value.as_ref()?.number()).unwrap();
     Arc::make_mut(&mut shape.sheet).cells.insert(
-        diacraft_doc::CellName::new("PinX"),
-        diacraft_doc::Cell::constant(diacraft_doc::Value::from_text(&(x + 1.0).to_string())).with_unit("IN"),
+        rdrawcraft_doc::CellName::new("PinX"),
+        rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text(&(x + 1.0).to_string())).with_unit("IN"),
     );
     let saved = real(&o.doc, &o.bytes, &o.index).unwrap_or_else(|e| panic!("not saved: {e}"));
     let (back, _) = read(&saved.bytes, &Limits::default()).unwrap();
-    let pin = |d: &diacraft_doc::Document| {
+    let pin = |d: &rdrawcraft_doc::Document| {
         d.pages.get(0).unwrap().shapes.get(0).unwrap().sheet.cell("PinX").and_then(|c| c.value.as_ref()?.number()).unwrap()
     };
     assert!((pin(&back) - (x + 1.0)).abs() < 1e-6);

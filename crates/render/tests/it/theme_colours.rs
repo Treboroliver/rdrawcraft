@@ -2,15 +2,15 @@
 //! pixel assertions at the values a real file holds.
 //! A file with no theme part keeps the fallback.
 //!
-//! The theme part is the composed one of `diacraft_testkit::theme` (accent1 `#204060`, accent2 `#506070`, accent3 `#214365`, scheme 40), made
+//! The theme part is the composed one of `rdrawcraft_testkit::theme` (accent1 `#204060`, accent2 `#506070`, accent3 `#214365`, scheme 40), made
 //! by the reader a package's theme parts go through. Each test says which entry it reads.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, Document, RowKey, Theme, Value};
-use diacraft_render::SkipKind;
-use diacraft_testkit::build::{MasterBuilder, ShapeBuilder};
-use diacraft_testkit::theme::{ThemeXml, effect, font_props, line_style, ln, solid, srgb_clr};
+use rdrawcraft_doc::{Cell, CellAddr, Document, RowKey, Theme, Value};
+use rdrawcraft_render::SkipKind;
+use rdrawcraft_testkit::build::{MasterBuilder, ShapeBuilder};
+use rdrawcraft_testkit::theme::{ThemeXml, effect, font_props, line_style, ln, solid, srgb_clr};
 
 use crate::support::*;
 
@@ -193,7 +193,7 @@ fn a_file_with_no_theme_part_reads_the_root_style_for_a_marker_and_not_the_table
 }
 
 /// The root style of `base()` with these cells of its own: a fill and a line that no fixed white or black can match.
-fn coloured_root() -> diacraft_testkit::build::DocBuilder {
+fn coloured_root() -> rdrawcraft_testkit::build::DocBuilder {
     base().root(|r| r.cell("FillForegnd", "#3C5A78").cell("FillBkgnd", "#A04000").cell("LineColor", "#007F00"))
 }
 

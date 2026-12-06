@@ -16,7 +16,7 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use diacraft_prefs::{
+use rdrawcraft_prefs::{
     DictionaryEntry, EnginePrefs, FileKind, FileName, LocaleSource, MAX_CONFIG_BYTES, MAX_DICT_FILE_BYTES, MAX_DICTIONARIES,
     MAX_DICTIONARY_NAME_CHARS, MAX_EDITING_LANGUAGES, MAX_EXCEPTION_CHARS, MAX_EXCEPTIONS, MAX_TAG_BYTES, MAX_WORDS, MemoryHost, Profile,
     canonical_tag, tag_of_locale, words,
@@ -41,7 +41,7 @@ pub fn check(data: &[u8]) {
     }
 }
 
-fn open(host: &Arc<MemoryHost>) -> (Profile<EnginePrefs>, diacraft_prefs::Report) {
+fn open(host: &Arc<MemoryHost>) -> (Profile<EnginePrefs>, rdrawcraft_prefs::Report) {
     Profile::open_host(host.clone(), LocaleSource::Fixed(Some("fr_FR.UTF-8".to_owned())))
 }
 

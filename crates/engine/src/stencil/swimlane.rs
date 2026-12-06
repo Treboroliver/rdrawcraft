@@ -6,28 +6,28 @@
 //!
 //! * **The frame** is a container drawn with a plain outline and no heading; it holds the two lists (code 1) and is their box.
 //! * **A list** is a shape typed `List` (`User.msvStructureType`) with no outline and no fill: it holds its members under code 2 (`DEPENDSON(2, ...)`, in their order) and is the box
-//!   of them. Its direction is a row of ours, `User.DiaCraftListDirection`: 0 for members one under the next, 1 for members side by side.
+//!   of them. Its direction is a row of ours, `User.RDrawCraftListDirection`: 0 for members one under the next, 1 for members side by side.
 //! * **A lane** is a container of the gallery's `strip-centre` look, the heading on its left side (the label runs up it) or its top. It holds the shapes dropped in it under code 1, and names its
 //!   list under code 5. **A phase** is a container of the `phase` look: a dashed line where it begins and a divider under its label; its box is the band and the lanes' length across.
-//! * **What each is** is a row of ours, `User.DiaCraftSwimlane`: `frame`, `lanes`, `phases`, `lane` or `phase`. A shape that has none is read from the file's own cells instead
+//! * **What each is** is a row of ours, `User.RDrawCraftSwimlane`: `frame`, `lanes`, `phases`, `lane` or `phase`. A shape that has none is read from the file's own cells instead
 //!   (`draw/container/lists.rs`): a list of lanes another program wrote is laid out too, and no row of ours is written into its shapes.
 //! * **What each holds of `Rounding`**: 0, as the shape's own cell. The parts stand against one another (a lane under a lane, a phase beside a phase), and a theme with
 //!   rounded corners would round each by itself and leave a notch in every join.
 //! * **What each holds of `ObjType`** (item 2): **the lane, the phase and both lists hold 4**, neither placeable nor routable, as the
 //!   reference's swimlane and separator masters and the lists of a cross-functional flowchart hold, so no route goes round a lane and a glue to one writes nothing on it; **the frame holds 1**, as the
-//!   reference's outer container does, so it is placeable. Each is the shape's own cell (these shapes have no master), written when DiaCraft makes the shape: a drawing saved before holds none.
+//!   reference's outer container does, so it is placeable. Each is the shape's own cell (these shapes have no master), written when RDrawCraft makes the shape: a drawing saved before holds none.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Shape, Value};
+use rdrawcraft_doc::{Cell, CellName, Shape, Value};
 
 use super::container::{HEADING_ROW, Made, STYLE_ROW, Side, container_shape, drop_user_rows, find_style, put_user_rows};
 use super::{length, plain, put};
 
 /// The row that says what a shape is in a cross-functional flowchart.
-pub(crate) const ROLE_ROW: &str = "DiaCraftSwimlane";
+pub(crate) const ROLE_ROW: &str = "RDrawCraftSwimlane";
 /// The row of a list that says which way its members run: 0 down the page, 1 across it.
-pub(crate) const DIRECTION_ROW: &str = "DiaCraftListDirection";
+pub(crate) const DIRECTION_ROW: &str = "RDrawCraftListDirection";
 
 /// The roles, as the row holds them.
 pub(crate) const FRAME: &str = "frame";

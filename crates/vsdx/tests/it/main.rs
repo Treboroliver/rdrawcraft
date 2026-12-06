@@ -1,6 +1,6 @@
 //! The `vsdx` crate's integration tests: one binary, each file a module (AGENTS.md: one test binary per crate).
 //!
-//! Every input is built in code by `diacraft-testkit` from the specs: the vectors of `-*.md` (each test names its
+//! Every input is built in code by `rdrawcraft-testkit` from the specs: the vectors of `-*.md` (each test names its
 //! vector, `V5` of the pages spec, say) and hostile cases that no honest writer makes. No file from the reference app, or from anyone, is read. Tests may
 //! unwrap and panic: a failing assertion is the point of a test.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
@@ -15,7 +15,7 @@ mod carry_keys;
 mod cells;
 mod comments;
 mod content_types;
-mod diacraft_part;
+mod rdrawcraft_part;
 mod document;
 mod door;
 mod drops;
@@ -80,9 +80,9 @@ mod write_more;
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, Document, Shape, Sheet};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder};
-use diacraft_vsdx::{Limits, ReadReport, VsdxError, read};
+use rdrawcraft_doc::{Cell, Document, Shape, Sheet};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder};
+use rdrawcraft_vsdx::{Limits, ReadReport, VsdxError, read};
 
 /// The allocator of this binary: the system's, with a count of the bytes and the allocations asked for and given back (as made
 /// `crates/sheetxml`'s). `memory_counted` holds what a read is charged to what the model it built keeps, **counted**, which the resident size of the process does

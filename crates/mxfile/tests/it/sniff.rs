@@ -1,10 +1,10 @@
 //! How the reader recognises a file (the design's §1.9): by its first bytes and never by its name, looking at no more than
-//! 64 KiB before the name of the root, and claiming only what it can read, so that a VSDX, an `.odg` or a `.diacraft` file is never read as a drawing.
+//! 64 KiB before the name of the root, and claiming only what it can read, so that a VSDX, an `.odg` or a `.rdrawcraft` file is never read as a drawing.
 
-use diacraft_container::zip::{ArchiveWriter, Method};
-use diacraft_mxfile::limits::MAX_PROLOG_BYTES;
-use diacraft_mxfile::sniff::sniff_counted;
-use diacraft_mxfile::{ErrorKind, Kind, Limits, read, sniff};
+use rdrawcraft_container::zip::{ArchiveWriter, Method};
+use rdrawcraft_mxfile::limits::MAX_PROLOG_BYTES;
+use rdrawcraft_mxfile::sniff::sniff_counted;
+use rdrawcraft_mxfile::{ErrorKind, Kind, Limits, read, sniff};
 
 use crate::name0;
 
@@ -119,14 +119,14 @@ fn a_root_that_is_not_one_of_the_five_is_not_claimed_and_neither_is_a_longer_nam
 
 #[test]
 fn a_zip_is_not_mine_at_once_whatever_it_holds() {
-    // A VSDX package, an `.odg` and a `.diacraft` file are ZIP archives: none begins with a root, so none is claimed, and the read says it is not a drawing.
+    // A VSDX package, an `.odg` and a `.rdrawcraft` file are ZIP archives: none begins with a root, so none is claimed, and the read says it is not a drawing.
     // The folder a VSDX package keeps its parts in, from the testkit's constant (a name no test of this crate spells).
-    let document_part = format!("{}/document.xml", diacraft_testkit::package::DIR.trim_start_matches('/'));
+    let document_part = format!("{}/document.xml", rdrawcraft_testkit::package::DIR.trim_start_matches('/'));
     type Entries<'a> = Vec<(&'a str, &'a [u8])>;
     let packages: [(&str, Entries<'_>); 3] = [
         ("a VSDX", vec![("[Content_Types].xml", b"<Types/>"), (document_part.as_str(), b"<mxfile/>")]),
         ("an .odg", vec![("mimetype", b"application/vnd.oasis.opendocument.graphics"), ("content.xml", b"<mxfile/>")]),
-        ("a .diacraft", vec![("mimetype", b"application/vnd.diacraft"), ("document.xml", b"<mxGraphModel/>")]),
+        ("a .rdrawcraft", vec![("mimetype", b"application/vnd.rdrawcraft"), ("document.xml", b"<mxGraphModel/>")]),
     ];
     for (what, entries) in packages {
         let mut zip = ArchiveWriter::new();

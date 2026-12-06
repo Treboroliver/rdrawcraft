@@ -3,10 +3,10 @@
 
 use std::time::{Duration, Instant};
 
-use diacraft_doc::{Document, RowKey};
-use diacraft_render::{Renderer, SkipKind};
-use diacraft_svg::{SvgOptions, export_page};
-use diacraft_testkit::build::ShapeBuilder;
+use rdrawcraft_doc::{Document, RowKey};
+use rdrawcraft_render::{Renderer, SkipKind};
+use rdrawcraft_svg::{SvgOptions, export_page};
+use rdrawcraft_testkit::build::ShapeBuilder;
 
 use crate::support::*;
 
@@ -15,11 +15,11 @@ use crate::support::*;
 const BOUND: Duration = Duration::from_secs(60);
 
 /// Exports page 1 and checks the file is well formed and holds no number that is not one; returns the file and the list of what was left out.
-fn exported(doc: &Document) -> (String, Vec<diacraft_render::Skipped>) {
+fn exported(doc: &Document) -> (String, Vec<rdrawcraft_render::Skipped>) {
     let started = Instant::now();
     let out = export_page(&mut Renderer::new(), doc, 1, &SvgOptions::default()).expect("exports");
     assert!(started.elapsed() < BOUND, "took {:?}", started.elapsed());
-    diacraft_opc::xml::parse(&out.bytes).expect("a well-formed file");
+    rdrawcraft_opc::xml::parse(&out.bytes).expect("a well-formed file");
     let text = String::from_utf8(out.bytes).expect("UTF-8");
     for bad in ["NaN", "inf"] {
         assert!(!text.contains(bad), "`{bad}` in the file");
@@ -51,7 +51,7 @@ fn an_export_uses_the_limits_of_an_export_and_puts_the_renderers_own_back() {
     let shapes: Vec<ShapeBuilder> = (0..2_000u32).map(|i| rect(i + 1, f64::from(i % 50) * 0.07, f64::from(i / 50) * 0.09, 0.05, 0.05)).collect();
     let doc = one_page(shapes);
     // The renderer's own limits are the window's; an export has limits of its own (`export_limits`), and puts the caller's back afterwards.
-    renderer.set_limits(diacraft_render::Limits { max_shapes: 100, ..diacraft_render::Limits::default() });
+    renderer.set_limits(rdrawcraft_render::Limits { max_shapes: 100, ..rdrawcraft_render::Limits::default() });
     let out = export_page(&mut renderer, &doc, 1, &SvgOptions::default()).expect("exports");
     // The export's limits stand in for the renderer's during the export, so all 2,000 are drawn.
     assert_eq!(out.count(SkipKind::ShapeLimit), 0, "{:?}", out.skipped);
@@ -269,7 +269,7 @@ fn a_huge_blur_is_cut_to_the_same_reach_the_window_cuts_it_to_and_the_file_says_
     // 20 inches of blur is a deviation of 13.3 inches (1,280 pixels). The walk cuts a blur's reach to MAX_BLUR_SPREAD_PX (320 device pixels, three
     // deviations): a deviation of 320 / 3 = 106.67 pixels at 96 to the inch, which the filter carries.
     let (text, skipped) = exported(&one_page(vec![blurred(1, 1.0, 0.3, "20")]));
-    let root = diacraft_opc::xml::parse(text.as_bytes()).unwrap();
+    let root = rdrawcraft_opc::xml::parse(text.as_bytes()).unwrap();
     let deviations: Vec<f64> = named(&root, "feGaussianBlur").iter().map(|b| attr(b, "stdDeviation").parse().unwrap()).collect();
     assert_eq!(deviations.len(), 1);
     assert!((deviations[0] - 320.0 / 3.0).abs() < 0.01, "{deviations:?}");
@@ -277,7 +277,7 @@ fn a_huge_blur_is_cut_to_the_same_reach_the_window_cuts_it_to_and_the_file_says_
     assert!(cut.first.contains("to bound its cost"), "{cut:?}");
     // An infinite blur is cut the same way.
     let (text, _) = exported(&one_page(vec![blurred(1, 1.0, 0.3, "1.#INF")]));
-    let root = diacraft_opc::xml::parse(text.as_bytes()).unwrap();
+    let root = rdrawcraft_opc::xml::parse(text.as_bytes()).unwrap();
     let wide: f64 = attr(named(&root, "feGaussianBlur")[0], "stdDeviation").parse().unwrap();
     assert!(wide <= 320.0 / 3.0 + 0.01, "{wide}");
 }

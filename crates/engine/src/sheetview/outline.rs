@@ -11,13 +11,13 @@
 //! most. The outline costs the sections and rows of the sheet and of each sheet it inherits from, once ([`Counts`]): the model's own walk (`Resolver::effective_row_keys`)
 //! visits each row of each layer once.
 //!
-//! **Which sections** are those of `show.rs` and **in the order** of (`DISPLAY_ORDER` of `diacraft-doc`, the window's own order, of the
+//! **Which sections** are those of `show.rs` and **in the order** of (`DISPLAY_ORDER` of `rdrawcraft-doc`, the window's own order, of the
 //! window's spec): the sections of the table in the table's order, a Geometry section by `IX`, then any section the sheet holds that the table does not list, by name, then **Other
 //! Cells**: the cells directly under the sheet that no display group lists.
 
 use std::collections::HashSet;
 
-use diacraft_doc::{DISPLAY_ORDER, DisplaySection, Resolver, RowKey, SectionKey, SectionKind, SheetKind, SheetRef, display_group, section_spelling};
+use rdrawcraft_doc::{DISPLAY_ORDER, DisplaySection, Resolver, RowKey, SectionKey, SectionKind, SheetKind, SheetRef, display_group, section_spelling};
 
 use super::MAX_OUTLINE_LINES;
 use super::show::{Facts, group_shown};

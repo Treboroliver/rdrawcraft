@@ -2,10 +2,10 @@
 //! gives the root style's cell of the host's name; a call that names one gives MS-VSDX's no-theme table. ,
 //! With the vectors.
 
-use diacraft_calc::{Budget, EvalCtx, EvalOptions, Evaluator, commit, recalc_all};
-use diacraft_doc::{CellAddr, Document, Lookup, Owner, RowKey, ShapeRef, SheetRef};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
-use diacraft_testkit::theme::ThemeXml;
+use rdrawcraft_calc::{Budget, EvalCtx, EvalOptions, Evaluator, commit, recalc_all};
+use rdrawcraft_doc::{CellAddr, Document, Lookup, Owner, RowKey, ShapeRef, SheetRef};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_testkit::theme::ThemeXml;
 
 use crate::{E, mismatch};
 
@@ -31,17 +31,17 @@ fn doc_of(root: &[(&str, &str)], shape: ShapeBuilder, themes: usize) -> Document
     doc
 }
 
-fn eval_at(doc: &Document, addr: CellAddr) -> diacraft_calc::Value {
-    let at = diacraft_calc::CellAddress::new(SheetRef::Shape(ShapeRef::top(Owner::Page(1), 0)), addr);
+fn eval_at(doc: &Document, addr: CellAddr) -> rdrawcraft_calc::Value {
+    let at = rdrawcraft_calc::CellAddress::new(SheetRef::Shape(ShapeRef::top(Owner::Page(1), 0)), addr);
     Evaluator::new(doc, &mut EvalCtx::default()).evaluate(&at)
 }
 
-fn expect(id: &str, got: diacraft_calc::Value, want: E) {
+fn expect(id: &str, got: rdrawcraft_calc::Value, want: E) {
     assert_eq!(mismatch(&got, &want), None, "{id}: {got:?}");
 }
 
 /// The cell `name` of a shape with no theme (`n` in the five cells; "-" for none at all) holding `formula` and the marker.
-fn marker(root: &[(&str, &str)], n: &str, themes: usize, name: &str, formula: &str) -> diacraft_calc::Value {
+fn marker(root: &[(&str, &str)], n: &str, themes: usize, name: &str, formula: &str) -> rdrawcraft_calc::Value {
     let shape = if n == "-" { ShapeBuilder::new(1) } else { on_schemes(ShapeBuilder::new(1), n) }.formula(name, formula, "Themed");
     eval_at(&doc_of(root, shape, themes), CellAddr::direct(name))
 }
@@ -53,8 +53,8 @@ fn a_bare_call_with_no_theme_over_a_root_that_holds_no_such_cell_gives_no_value(
     // A root that is not whole (a new drawing's holds no `BeginArrowSize` or `EndArrowSize`) gives `#N/A`, which each reader takes as a cell it finds nowhere, so that a shape
     // that follows the `Theme` style on a page with no theme reads what a shape that follows no style reads: the medium line end, and not the 0, the smallest.
     for name in ["EndArrowSize", "BeginArrowSize", "Rounding", "ShdwPattern"] {
-        expect(name, marker(&ROOT, "0", 0, name, "THEMEVAL()"), E::Err(diacraft_calc::CellError::Na));
-        expect(&format!("{name}, no scheme cells"), marker(&ROOT, "-", 1, name, "THEMEVAL()"), E::Err(diacraft_calc::CellError::Na));
+        expect(name, marker(&ROOT, "0", 0, name, "THEMEVAL()"), E::Err(rdrawcraft_calc::CellError::Na));
+        expect(&format!("{name}, no scheme cells"), marker(&ROOT, "-", 1, name, "THEMEVAL()"), E::Err(rdrawcraft_calc::CellError::Na));
     }
     // A root that holds the cell gives it, as before; a call that names its property gives the root's cell or the default, and a `default` is the default.
     expect("EndArrowSize held", marker(&[("EndArrowSize", "2")], "0", 0, "EndArrowSize", "THEMEVAL()"), E::N(2.0));
@@ -73,7 +73,7 @@ fn stops(section: &str, rows: &[u32], cells: &[&str], root: impl FnOnce(StyleBui
     DocBuilder::new().root(root).page(1, PageBuilder::new().shape(shape)).build()
 }
 
-fn at_row(doc: &Document, section: &str, ix: u32, name: &str) -> diacraft_calc::Value {
+fn at_row(doc: &Document, section: &str, ix: u32, name: &str) -> rdrawcraft_calc::Value {
     eval_at(doc, CellAddr::in_row(section, None, RowKey::Ix(ix), name))
 }
 
@@ -147,7 +147,7 @@ fn a_root_that_holds_no_stop_section_gives_no_value_for_row_0_and_the_default_pa
     for section in ["FillGradient", "LineGradient"] {
         let doc = stops(section, &[0, 1, 2], &STOP_CELLS, |r| r.cell("FillForegnd", "1"));
         for name in STOP_CELLS {
-            expect(&format!("{section} row 0, {name}"), at_row(&doc, section, 0, name), E::Err(diacraft_calc::CellError::Na));
+            expect(&format!("{section} row 0, {name}"), at_row(&doc, section, 0, name), E::Err(rdrawcraft_calc::CellError::Na));
         }
         for ix in [1, 2] {
             expect(&format!("{section} row {ix}, trans"), at_row(&doc, section, ix, "GradientStopColorTrans"), E::Any(0.0));
@@ -172,7 +172,7 @@ fn a_colour_function_over_a_bare_call_in_a_stop_row_past_the_first_is_a_colour()
         ("HSL(HUE(THEMEVAL()),SAT(THEMEVAL()),LUM(THEMEVAL())+40)", "HSL(HUE(RGB(0,0,0)),SAT(RGB(0,0,0)),LUM(RGB(0,0,0))+40)"),
     ] {
         let (got, want) = (over(call), over(black));
-        assert!(matches!(got, diacraft_calc::Value::Color(_)), "{call}: {got:?}");
+        assert!(matches!(got, rdrawcraft_calc::Value::Color(_)), "{call}: {got:?}");
         assert_eq!(got, want, "{call}");
     }
 }

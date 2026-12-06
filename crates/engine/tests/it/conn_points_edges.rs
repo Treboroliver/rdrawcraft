@@ -4,10 +4,10 @@
 //! Numbers are paper inches on pages of the default scale unless a test sets another. Shapes the tests make by hand sit at the page's origin with their local pin at
 //! (0, 0), so a place in the shape's frame is the same place on the page.
 
-use diacraft_doc::{Cell, CellAddr, Document, RowKey, ShapeType, Value as CellValue};
-use diacraft_engine::Session;
-use diacraft_engine::draw::conn_points::{DEFAULT_MIN_GAP, MAX_ARC_CALLS, MAX_EDGES_PER_SHAPE, MAX_OUTLINE_STEPS, MAX_PATH_POINTS, query_edges};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Cell, CellAddr, Document, RowKey, ShapeType, Value as CellValue};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::conn_points::{DEFAULT_MIN_GAP, MAX_ARC_CALLS, MAX_EDGES_PER_SHAPE, MAX_OUTLINE_STEPS, MAX_PATH_POINTS, query_edges};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 use serde_json::{Value, json};
 
 use crate::edit::{doc, drop_shape, id_of};
@@ -302,7 +302,7 @@ fn an_inherited_section_is_read_through_the_master() {
     let mut s = blank_session();
     let id = drop_shape(&mut s, "diamond", 3.0, 2.0);
     // The instance holds no `Geometry` section of its own: its four edges are the master's.
-    let at_shape = doc(&s).find_shape(diacraft_doc::Owner::Page(1), id).unwrap();
+    let at_shape = doc(&s).find_shape(rdrawcraft_doc::Owner::Page(1), id).unwrap();
     assert!(doc(&s).shape(&at_shape).unwrap().sheet.sections.iter().all(|sec| sec.name.as_str() != "Geometry"));
     let edges = edges_of(&mut s, id);
     assert_eq!(kinds(&edges), ["straight"; 4]);
@@ -447,7 +447,7 @@ fn a_text_shape_with_no_geometry_is_refused_in_words() {
 
 #[test]
 fn the_text_tool_box_has_the_outline_it_is_made_with() {
-    // DiaCraft's own text box holds a rectangle: it paints nothing until formatted, but it has four sides and four points.
+    // RDrawCraft's own text box holds a rectangle: it paints nothing until formatted, but it has four sides and four points.
     let mut s = blank_session();
     run(&mut s, "text.box", json!({"page": 1, "x": 3, "y": 4, "text": "Hello"}));
     let answer = shape_answer(&mut s, 1);
@@ -797,13 +797,13 @@ fn rows_and_steps_are_counted_on_a_section_of_200000_rows() {
     assert!(answer.shapes[0].truncated);
     assert_eq!(answer.shapes[0].edges.len(), MAX_EDGES_PER_SHAPE);
     // One row more is past what is read, and none is merged.
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let built = page_of(vec![zigzag(1, 200_000)]);
     let answer = query_edges(&built, 1, &[1], DEFAULT_MIN_GAP).unwrap();
     let words = answer.shapes[0].refused.as_deref().unwrap();
     assert!(words.contains("200001 rows") && words.contains("more than the 200000"), "{words}");
     assert_eq!((answer.work.rows, answer.work.steps), (0, 0));
-    assert_eq!(diacraft_doc::work::rows_merged(), 0, "a section past the cap is refused by its count and merges none");
+    assert_eq!(rdrawcraft_doc::work::rows_merged(), 0, "a section past the cap is refused by its count and merges none");
 }
 
 #[test]
@@ -825,13 +825,13 @@ fn a_master_of_100000_connection_rows_is_refused_by_its_count_and_merges_none() 
         master_shape = master_shape.row_cell("Connection", None, RowKey::Ix(i), "X", "0");
     }
     let page = PageBuilder::new().shape(ShapeBuilder::new(5).master(1).cell("PinX", "0").cell("PinY", "0"));
-    let built = DocBuilder::new().master(1, diacraft_testkit::build::MasterBuilder::new().shape(master_shape)).page(1, page).build();
-    diacraft_doc::work::reset();
+    let built = DocBuilder::new().master(1, rdrawcraft_testkit::build::MasterBuilder::new().shape(master_shape)).page(1, page).build();
+    rdrawcraft_doc::work::reset();
     let answer = query_edges(&built, 1, &[5], DEFAULT_MIN_GAP).unwrap();
     let words = answer.shapes[0].refused.as_deref().unwrap();
     assert_eq!(words, "shape 5 has more than 256 connection points, counted over the shape and its master: it is not read");
     assert_eq!(answer.work.point_rows, 0, "no row was charged");
-    assert_eq!(diacraft_doc::work::rows_merged(), 0, "and none was merged");
+    assert_eq!(rdrawcraft_doc::work::rows_merged(), 0, "and none was merged");
     // A section of exactly 256 rows is read; 257 are not.
     for (rows, read) in [(256u32, true), (257, false)] {
         let mut shape = rectangle(1, 1.0, 1.0);

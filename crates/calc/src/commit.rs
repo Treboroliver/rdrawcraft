@@ -41,7 +41,7 @@
 //! The cells worked out in the document before are charged to the commit's budget. With no document before, a pass over the whole page gives no
 //! inherited cell to any instance and works out no master. [`commit`] and [`commit_in`] answer no edit, and give every instance its differing cells.
 //!
-//! **What it costs.** All the writes go through [`diacraft_doc::Document::write_batch`] in chunks, so the lookups of the document (the maps of
+//! **What it costs.** All the writes go through [`rdrawcraft_doc::Document::write_batch`] in chunks, so the lookups of the document (the maps of
 //! pages, masters, styles and shapes) are built once for a chunk and not once for a write. A chunk the model refuses (a row deleted here) is
 //! written again one by one, and the refused ones counted. The writes not yet made are held memory, accounted, and past the budget's memory
 //! the commit stops adding and ends as `budget_exhausted`; what it had gathered is still made.
@@ -58,11 +58,11 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     CellAddr, CellEdit, CellWrite, DocError, Document, FormulaSlot, Lookup, Owner, ShapeRef, SheetRef, Value as DocValue, WriteOrigin, WriteOutcome,
 };
-use diacraft_formula::{Call, Expr, Number};
-use diacraft_units::{Quantity, Unit, parse_unit};
+use rdrawcraft_formula::{Call, Expr, Number};
+use rdrawcraft_units::{Quantity, Unit, parse_unit};
 
 use crate::affected::Affected;
 use crate::cells::{CellEval, CellKind};
@@ -156,7 +156,7 @@ pub enum Scope {
 }
 
 /// Calls `f` with each sheet of `scope`.
-fn walk_scope(doc: &Document, scope: Scope, f: &mut dyn FnMut(&SheetRef, &diacraft_doc::Sheet)) {
+fn walk_scope(doc: &Document, scope: Scope, f: &mut dyn FnMut(&SheetRef, &rdrawcraft_doc::Sheet)) {
     match scope {
         Scope::Document => walk_sheets(doc, f),
         Scope::Page(id) => walk_page(doc, id, f),
@@ -758,7 +758,7 @@ pub fn write_value(doc: &mut Document, sheet: &SheetRef, addr: &CellAddr, value:
         match step {
             Redirect::Bound(expr, unit) => {
                 let rewritten = rewrite_bound(&expr, value, unit);
-                let formula = diacraft_formula::parse(&diacraft_formula::print(&rewritten));
+                let formula = rdrawcraft_formula::parse(&rdrawcraft_formula::print(&rewritten));
                 return doc.write_cell(&sheet, &addr, CellEdit::Formula { formula: Arc::new(formula), value: None }, origin);
             }
             Redirect::Target(next_sheet, next_addr) => {
@@ -804,7 +804,7 @@ fn redirect(ev: &mut Evaluator<'_, '_>, sheet: &SheetRef, addr: &CellAddr) -> Re
 fn rewrite_bound(expr: &Expr, value: &Quantity, unit: Unit) -> Expr {
     let Expr::Call(call) = expr else { return expr.clone() };
     let mut call: Call = (**call).clone();
-    let literal = if unit.measure() == diacraft_units::Measure::None || matches!(unit, Unit::DrawingDefault | Unit::Unitless) {
+    let literal = if unit.measure() == rdrawcraft_units::Measure::None || matches!(unit, Unit::DrawingDefault | Unit::Unitless) {
         Number::with_unit(value.stored, Unit::DrawingDefault)
     } else {
         Number::with_unit(value.value_in(unit).unwrap_or(value.stored), unit)

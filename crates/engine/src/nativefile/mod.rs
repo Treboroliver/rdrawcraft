@@ -1,27 +1,27 @@
-//! A drawing that came from a `.diacraft` file, and the save of one: what the engine keeps of it, the content stamp and the open.
+//! A drawing that came from a `.rdrawcraft` file, and the save of one: what the engine keeps of it, the content stamp and the open.
 //!
-//! **The format is `docs/diacraft-format.md`**, and the package is `diacraft_native`. The engine's part is to keep what a later save needs and to hand
+//! **The format is `docs/rdrawcraft-format.md`**, and the package is `rdrawcraft_native`. The engine's part is to keep what a later save needs and to hand
 //! it over:
 //!
 //! * [`NativeState`], kept by the [`OpenFile`](crate::file::OpenFile) beside the file's bytes: the kind of the file and what the next write copies from the package as it was read or
-//!   written (`diacraft_native::Decoded`: the very `Arc` of each page and master, the entries that held them, and the blobs). **A save that changed nothing writes the file it read**, and one
+//!   written (`rdrawcraft_native::Decoded`: the very `Arc` of each page and master, the entries that held them, and the blobs). **A save that changed nothing writes the file it read**, and one
 //!   that changed a page rewrites that page's part only. Cloning it copies a pointer: the session clones its state for every command.
 //! * [`open`]: the open: the memory the read may use is what the process leaves of the budget, held for it by a reservation while it runs and never more
-//!   than `open::READ_BUDGET`, the smaller of the process's budget and the package's own; the package is read by `diacraft_native::read`, the themes are
+//!   than `open::READ_BUDGET`, the smaller of the process's budget and the package's own; the package is read by `rdrawcraft_native::read`, the themes are
 //!   derived from their bytes (the codec stores no derived data: `odgfile::read_themes`, the one way a theme's colours and fonts are read), and the refusals are in words.
 //! * [`save`]: the save: the identifier ledger the session keeps, the content stamp, the picture of the first page, and the writer, held to the memory the process leaves.
 //!
 //! **The content stamp** (the design's 4.4): the fingerprint of the model's canonical encoding as it was when the drawing was read from a foreign file. A model writer (the VSDX one, from
 //!) writes the bookkeeping the foreign file had while the content's stamp is still it, and the bookkeeping of an edited save otherwise. The decision is
 //! [`content_unchanged`]: **it compares fingerprints and never asks the dirty flag**, which does not survive a reopen (a drawing edited after it was read from a VSDX file and saved as
-//! `.diacraft` is clean in the session that opens that, and its content is not what the VSDX file held).
+//! `.rdrawcraft` is clean in the session that opens that, and its content is not what the VSDX file held).
 //!
 //! **The stamp is made when it is needed, not at the open and not at a save** (the pass was a third of the open's time, and a save of a VSDX file that nothing asks the stamp of
 //! would pay for it). A named VSDX file arms it as *pending* ([`ContentStamp`](crate::file::ContentStamp)), which **keeps the document the drawing was read as** (a clone of the `Arc` taken
 //! at the open: no pass, no copy; the session counts it with the documents it holds). The first thing that needs the stamp makes it, once, **from that document**, and lets go of it: a Save
-//! As to `.diacraft`, or the decision of a model writer once the drawing is not that document (`Session::content_unchanged`). No save fingerprints, and the baseline a save replaces is no
+//! As to `.rdrawcraft`, or the decision of a model writer once the drawing is not that document (`Session::content_unchanged`). No save fingerprints, and the baseline a save replaces is no
 //! longer the thing the stamp depends on. While it is pending, the drawing is unchanged when it is the very document the stamp keeps, and no pass is made ([`stamp_of`], one pass over the
-//! model's encoding, one part at a time, only when it fits beside what the process holds at that moment: otherwise there is none, which reads as edited). **A `.diacraft` file keeps its
+//! model's encoding, one part at a time, only when it fits beside what the process holds at that moment: otherwise there is none, which reads as edited). **A `.rdrawcraft` file keeps its
 //! stamp in `state.xml`, and a save carries it: it is never taken again.**
 
 pub(crate) mod open;
@@ -29,16 +29,16 @@ pub(crate) mod save;
 
 use std::sync::Arc;
 
-use diacraft_doc::Document;
-use diacraft_doc::stamp::Stamp;
-use diacraft_native::Decoded;
-use diacraft_sheetxml::model::cost::{BASE_BYTES, TREE_ITEM_BYTES};
-use diacraft_sheetxml::model::{ADDRESS_SPACE_BYTES, Budget, SECTION_STREAM_BYTES, StampCost, content_stamp_counted, open_limits};
+use rdrawcraft_doc::Document;
+use rdrawcraft_doc::stamp::Stamp;
+use rdrawcraft_native::Decoded;
+use rdrawcraft_sheetxml::model::cost::{BASE_BYTES, TREE_ITEM_BYTES};
+use rdrawcraft_sheetxml::model::{ADDRESS_SPACE_BYTES, Budget, SECTION_STREAM_BYTES, StampCost, content_stamp_counted, open_limits};
 
-pub use diacraft_native::{Kind, Limits, sniff};
+pub use rdrawcraft_native::{Kind, Limits, sniff};
 pub use open::{Read, read_native};
 
-/// What the engine keeps of a drawing read from a `.diacraft` file or saved as one: its kind, and what a later write copies from the package. Cloning it copies a pointer.
+/// What the engine keeps of a drawing read from a `.rdrawcraft` file or saved as one: its kind, and what a later write copies from the package. Cloning it copies a pointer.
 #[derive(Clone, Debug)]
 pub struct NativeState {
     kind: Kind,
@@ -56,7 +56,7 @@ impl NativeState {
         self.kind
     }
 
-    /// The extension of the file's type, without its dot: `diacraft`, `diacraft-stencil` or `diacraft-template`.
+    /// The extension of the file's type, without its dot: `rdrawcraft`, `rdrawcraft-stencil` or `rdrawcraft-template`.
     pub fn extension(&self) -> &'static str {
         variant_word(self.kind)
     }
@@ -67,12 +67,12 @@ impl NativeState {
     }
 }
 
-/// The word `file.open`, `file.save` and `file.status` say for a `.diacraft` file of `kind`: its extension without the dot.
+/// The word `file.open`, `file.save` and `file.status` say for a `.rdrawcraft` file of `kind`: its extension without the dot.
 pub const fn variant_word(kind: Kind) -> &'static str {
     match kind {
-        Kind::Drawing => "diacraft",
-        Kind::Stencil => "diacraft-stencil",
-        Kind::Template => "diacraft-template",
+        Kind::Drawing => "rdrawcraft",
+        Kind::Stencil => "rdrawcraft-stencil",
+        Kind::Template => "rdrawcraft-template",
     }
 }
 
@@ -81,13 +81,13 @@ pub fn kind_of_extension(extension: &str) -> Option<Kind> {
     Kind::ALL.into_iter().find(|kind| variant_word(*kind).eq_ignore_ascii_case(extension))
 }
 
-/// What a person is told when a `.diacraft` file is called by another type's name: the bytes decide, and the name is wrong. `None` when the name is the kind's.
+/// What a person is told when a `.rdrawcraft` file is called by another type's name: the bytes decide, and the name is wrong. `None` when the name is the kind's (or its legacy `.diacraft*` name).
 pub fn extension_note(kind: Kind, extension: &str) -> Option<String> {
-    if kind_of_extension(extension) == Some(kind) {
+    if kind_of_extension(extension) == Some(kind) || kind.legacy_extension().trim_start_matches('.').eq_ignore_ascii_case(extension) {
         return None;
     }
     Some(format!(
-        "the file is called .{} but it is a DiaCraft {}, which is opened as one (its usual extension is {})",
+        "the file is called .{} but it is a RDrawCraft {}, which is opened as one (its usual extension is {})",
         shown_extension(extension),
         kind.word(),
         kind.extension()
@@ -109,7 +109,7 @@ pub fn content_unchanged(stored: Option<Stamp>, now: Option<Stamp>) -> Option<bo
 }
 
 /// What a pass that fingerprints the model holds, beside the model: the tree of one part at the most items the XML reader takes, and the tables of streams the check keeps.
-const STAMP_PEAK_BYTES: u64 = diacraft_container::limits::MAX_XML_NODES as u64 * TREE_ITEM_BYTES + SECTION_STREAM_BYTES + BASE_BYTES;
+const STAMP_PEAK_BYTES: u64 = rdrawcraft_container::limits::MAX_XML_NODES as u64 * TREE_ITEM_BYTES + SECTION_STREAM_BYTES + BASE_BYTES;
 
 /// Whether a pass that fingerprints the model fits the address space beside `held` bytes that the process holds (a twentieth of the address space is spared, as the codec's own arithmetic
 /// spares it). A pass that does not fit is not made: the drawing has no stamp, and a model writer then writes a new file's bookkeeping.
@@ -164,17 +164,20 @@ mod tests {
         }
         assert_eq!(kind_of_extension("vsdx"), None);
         assert_eq!(kind_of_extension(""), None);
-        assert_eq!(kind_of_extension("diacraft-stencils"), None);
+        assert_eq!(kind_of_extension("rdrawcraft-stencils"), None);
     }
 
     #[test]
     fn a_name_that_is_the_kinds_says_nothing_and_another_is_told() {
+        assert_eq!(extension_note(Kind::Drawing, "rdrawcraft"), None);
+        assert_eq!(extension_note(Kind::Stencil, "RDRAWCRAFT-STENCIL"), None);
         assert_eq!(extension_note(Kind::Drawing, "diacraft"), None);
         assert_eq!(extension_note(Kind::Stencil, "DIACRAFT-STENCIL"), None);
+        assert_eq!(extension_note(Kind::Template, "diacraft-template"), None);
         let note = extension_note(Kind::Drawing, "vsdx").unwrap();
-        assert!(note.contains(".vsdx") && note.contains("DiaCraft drawing") && note.contains(".diacraft"), "{note}");
+        assert!(note.contains(".vsdx") && note.contains("RDrawCraft drawing") && note.contains(".rdrawcraft"), "{note}");
         // A stencil called a drawing's name is a stencil, which a name that is another kind's does not change.
-        assert!(extension_note(Kind::Stencil, "diacraft").unwrap().contains("stencil"));
+        assert!(extension_note(Kind::Stencil, "rdrawcraft").unwrap().contains("stencil"));
         // Nothing from the name that a terminal would act on.
         let hostile = extension_note(Kind::Drawing, "\u{1b}[31mx").unwrap();
         assert!(!hostile.contains('\u{1b}'), "{hostile:?}");

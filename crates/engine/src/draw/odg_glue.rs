@@ -2,7 +2,7 @@
 //!
 //! An end of a `draw:connector` that names a shape (`draw:start-shape`, `draw:end-shape`) and no glue point is glued to the whole of the shape. LibreOffice places such an end
 //! itself every time it loads the file (the ends and the path the file states for it are not read), so a drawing read from an `.odg` draws the same in both programs only if
-//! DiaCraft places the end where LibreOffice will. The rule below is LibreOffice 26.8.2.2's, measured as a black box (the report: 13,272 connectors between two
+//! RDrawCraft places the end where LibreOffice will. The rule below is LibreOffice 26.8.2.2's, measured as a black box (the report: 13,272 connectors between two
 //! boxes of three shapes on a grid of places, 62,200 with each pair of points forced, and turned, elliptic and custom shapes), and is **not** the VSDX rule (in
 //! `glue.rs`, which follows the reference application's dynamic glue and places the end at the connection point nearest the other end): an `.odg` file is drawn by LibreOffice.
 //!

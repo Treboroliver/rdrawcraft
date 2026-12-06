@@ -1,14 +1,14 @@
 //! A cell the catalogue lists is named in any letter case in a formula: `User.Score = WIDTH/1 in*12` with a Width of 4 inches is 48, as the reference application read it on the
 //! project's test PC (2026-11-27). Before, `WIDTH` named a cell no shape holds and read 0, and nothing worked the formula out again when `Width` changed.
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 use serde_json::json;
 
 use crate::edit::{doc, drop_shape, num};
 use crate::{blank_session, check_session, run};
 
 /// A rectangle with a `User.Score` row whose formula is `formula`. → the session and the shape.
-fn scored(formula: &str) -> (diacraft_engine::Session, u32) {
+fn scored(formula: &str) -> (rdrawcraft_engine::Session, u32) {
     let mut s = blank_session();
     let id = drop_shape(&mut s, "rectangle", 4.0, 4.0);
     run(&mut s, "sheet.add_section", json!({"id": id, "page": 1, "section": "User"}));
@@ -17,7 +17,7 @@ fn scored(formula: &str) -> (diacraft_engine::Session, u32) {
     (s, id)
 }
 
-fn score(s: &mut diacraft_engine::Session, id: u32) -> f64 {
+fn score(s: &mut rdrawcraft_engine::Session, id: u32) -> f64 {
     run(s, "sheet.cell", json!({"id": id, "page": 1, "cell": "User.Score.Value"}))["value"].as_f64().unwrap()
 }
 
@@ -60,7 +60,7 @@ fn a_cell_named_in_a_command_in_another_case_is_the_cell() {
     run(&mut s, "sheet.set_cell", json!({"id": id, "page": 1, "cell": "WIDTH", "formula": "3 in"}));
     let d: &Document = doc(&s);
     assert!((num(d, id, "Width") - 3.0).abs() < 1.0e-9, "the write went to Width");
-    let shape = d.shape(&d.find_shape(diacraft_doc::Owner::Page(1), id).unwrap()).unwrap();
+    let shape = d.shape(&d.find_shape(rdrawcraft_doc::Owner::Page(1), id).unwrap()).unwrap();
     assert!(shape.sheet.cell("WIDTH").is_none(), "no cell called WIDTH was made");
     let answer = run(&mut s, "sheet.cell", json!({"id": id, "page": 1, "cell": "width"}));
     assert_eq!(answer["ref"], "Width", "{answer}");

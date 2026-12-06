@@ -5,19 +5,19 @@
 //! `EndTrigger` first for the end's), **and in its trigger cell (`BegTrigger` for the begin, `EndTrigger` for the end) the formula `_XFTRIGGER(Sheet.<target>!EventXFMod)`**, which
 //! holds 2 while the end is glued.
 //!
-//! **Why DiaCraft writes it.** The application rebuilds glue from the formulas of the end cells when it loads a file, and drops, without a word, a `Connect` row whose end cell holds no
-//! glue formula (observed in the application on a connector DiaCraft glued to a shape with no connection point, public issue 16: a copy whose end cells held the `_WALKGLUE` formulas and
+//! **Why RDrawCraft writes it.** The application rebuilds glue from the formulas of the end cells when it loads a file, and drops, without a word, a `Connect` row whose end cell holds no
+//! glue formula (observed in the application on a connector RDrawCraft glued to a shape with no connection point, public issue 16: a copy whose end cells held the `_WALKGLUE` formulas and
 //! whose trigger cell held an `_XFTRIGGER` that named the target stayed glued, and moved with it; with the end formulas and no trigger nothing stayed glued). Under the owner's standing
 //! rule, that behaviour of the application replaces the "`_WALKGLUE` is never written" for the glue to the whole of a shape. Point glue is not changed: it is `PAR` and
 //! `PNT` formulas, which a reader can work out.
 //!
-//! **What DiaCraft does with them** (unchanged): it cannot work out `_WALKGLUE`, so it keeps the formula as it is and writes the end's value by its own rule (`glue.rs` places an end whose cell calc cannot work out, whoever wrote it).
+//! **What RDrawCraft does with them** (unchanged): it cannot work out `_WALKGLUE`, so it keeps the formula as it is and writes the end's value by its own rule (`glue.rs` places an end whose cell calc cannot work out, whoever wrote it).
 //! A connector made here and a connector read from a file are then the same to everything that
 //! moves, copies, groups or deletes. The result of `_WALKGLUE` is a length with no unit (`_WALKGLUE`-R2), and the trigger's is a plain number.
 
 use std::collections::HashMap;
 
-use diacraft_doc::{Cell, CellAddr, FormulaSlot, Page, Shape, Value};
+use rdrawcraft_doc::{Cell, CellAddr, FormulaSlot, Page, Shape, Value};
 
 use super::connectors::Which;
 use crate::stencil::number_text;
@@ -102,8 +102,8 @@ fn is_plain_place(cell: &Cell) -> bool {
 
 /// The shape given the glue formulas of the ends that are glued to the whole of a shape (`ends`: the target of its begin and of its end, from [`whole_ends`]) and hold plain places, as
 /// the application needs them: `_WALKGLUE` in the end cell that holds none, with its place as the result, and the trigger naming the target where the end has no
-/// formula of its own there. A drawing that DiaCraft made before this change and one read from an `.odg` file (gives a whole-shape end plain values) have such ends,
-/// and so has a file of another program that wrote none: **the caller says whose shape this is** (a save across to a VSDX type gives them to a connector of DiaCraft's, the route marker, and
+/// formula of its own there. A drawing that RDrawCraft made before this change and one read from an `.odg` file (gives a whole-shape end plain values) have such ends,
+/// and so has a file of another program that wrote none: **the caller says whose shape this is** (a save across to a VSDX type gives them to a connector of RDrawCraft's, the route marker, and
 /// not to a file's own); a drawing's own formulas, a file's `_WALKGLUE` among them, are left as they are. A save into a VSDX file that writes it again (`cmd/file.rs`)
 /// gives them as a save across does. `None` when the shape needs none.
 pub(crate) fn dress_shape(shape: &Shape, ends: &[Option<u32>; 2]) -> Option<Shape> {
@@ -122,7 +122,7 @@ pub(crate) fn dress_shape(shape: &Shape, ends: &[Option<u32>; 2]) -> Option<Shap
         let held = shape.sheet.cell(trigger_name(which));
         if held.is_none_or(|c| matches!(c.formula, FormulaSlot::Absent)) {
             let mut trigger = trigger_cell(target);
-            // What DiaCraft does not know in a cell with no formula is kept.
+            // What RDrawCraft does not know in a cell with no formula is kept.
             if let Some(held) = held {
                 trigger.raw = held.raw.clone();
                 trigger.extra = held.extra.clone();
@@ -147,7 +147,7 @@ mod tests {
 
     use std::sync::Arc;
 
-    use diacraft_doc::{CellName, Connect, Connects};
+    use rdrawcraft_doc::{CellName, Connect, Connects};
 
     use super::*;
 

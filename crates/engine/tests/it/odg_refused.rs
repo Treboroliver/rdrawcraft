@@ -1,11 +1,11 @@
 //! What the `.odg` writer does not write, as the engine's save shows it: each change is a refused save with the writer's words, nothing is
 //! written and the session is as it was; and a carriage return is never put into the model by a command, and refused in words when it came another way.
-//! What no attribute of the file can say is not among them: DiaCraft's extension carries it, and the save is made and reads back.
+//! What no attribute of the file can say is not among them: RDrawCraft's extension carries it, and the save is made and reads back.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Shape, Text, TextPart, Value as CellValue};
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_doc::{Cell, CellName, Shape, Text, TextPart, Value as CellValue};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value, json};
 
 use crate::odg_build::{Dir, Drawing, id_of, open_drawing, rect};
@@ -103,7 +103,7 @@ fn cell_text(s: &Session, name: &str, cell: &str) -> Option<(Option<String>, Opt
 }
 
 /// A dash, a gradient, a hatch and a formula in a style cell are what no attribute of the file says: the style's own attributes keep what they
-/// say, DiaCraft's extension carries the cell, and the save is made, reads back as the model holds it, and saves again as no edit.
+/// say, RDrawCraft's extension carries the cell, and the save is made, reads back as the model holds it, and saves again as no edit.
 #[test]
 fn a_change_no_attribute_of_the_file_can_say_is_carried_by_the_extension_saved_and_read_back() {
     type Setup = Box<dyn Fn(&mut Session)>;

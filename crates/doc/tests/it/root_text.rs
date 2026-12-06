@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Row, RowKey, Section, SectionKey, Sheet, Style, Value, root_text};
+use rdrawcraft_doc::{Cell, CellName, Document, Row, RowKey, Section, SectionKey, Sheet, Style, Value, root_text};
 
 /// The text of the cell `name` in row 0 of the root's section `section`, or directly under the root when `section` is `None`.
 fn root_cell(doc: &Document, section: Option<&str>, name: &str) -> Option<String> {
@@ -142,7 +142,7 @@ fn completing_for_the_reading_adds_only_the_cells_whose_absence_reads_otherwise(
 
 #[test]
 fn the_root_a_new_drawing_held_before_is_told_from_a_root_a_file_holds() {
-    // DiaCraft's own earlier root: no `Paragraph` section and a `Character` row 0 of a size and a colour.
+    // RDrawCraft's own earlier root: no `Paragraph` section and a `Character` row 0 of a size and a colour.
     assert!(root_text::is_an_earlier_root(&old_root()));
     // Not the root of a new drawing as it is, which holds the whole of it.
     assert!(!root_text::is_an_earlier_root(Document::new_blank().style(0).expect("a root")));
@@ -223,7 +223,7 @@ fn sorted(cells: &[(&str, &str)]) -> Vec<(String, String)> {
     out
 }
 
-fn texts(cells: &diacraft_doc::Cells) -> Vec<(String, String)> {
+fn texts(cells: &rdrawcraft_doc::Cells) -> Vec<(String, String)> {
     cells.iter().map(|(n, c)| (n.as_str().to_owned(), c.value.as_ref().map(|v| v.text().to_owned()).unwrap_or_default())).collect()
 }
 
@@ -243,7 +243,7 @@ fn a_row_past_the_first_states_the_cells_the_root_states_in_its_section() {
 /// A title run's row (the org chart's: its size and weight alone) is given the 9 cells of the table it lacks, each with the value the renderer assumes; what it held stays, a formula as a formula.
 #[test]
 fn a_row_past_the_first_is_given_the_cells_it_lacks_and_keeps_its_own() {
-    let mut cells = diacraft_doc::Cells::new();
+    let mut cells = rdrawcraft_doc::Cells::new();
     cells.insert(CellName::new("Size"), Cell::constant(Value::from_text("0.111111111")).with_unit("IN"));
     cells.insert(CellName::new("Style"), Cell::constant(Value::from_text("0")));
     cells.insert(CellName::new("Color"), Cell::with_formula("THEMEVAL()", Some(Value::from_text("Themed"))));
@@ -259,7 +259,7 @@ fn a_row_past_the_first_is_given_the_cells_it_lacks_and_keeps_its_own() {
     assert!(cells.get("Color").is_some_and(Cell::owns_formula), "the formula is kept");
     assert_eq!(cells.get("Size").and_then(|c| c.unit.as_deref()), Some("IN"), "the unit is kept");
     assert_eq!(root_text::complete_row_cells("Character", &mut cells), 0, "a whole row is given nothing");
-    let mut tabs = diacraft_doc::Cells::new();
+    let mut tabs = rdrawcraft_doc::Cells::new();
     assert_eq!(root_text::complete_row_cells("Tabs", &mut tabs), 0, "a section of no table is given nothing");
 }
 
@@ -267,7 +267,7 @@ fn a_row_past_the_first_is_given_the_cells_it_lacks_and_keeps_its_own() {
 /// gives) is not put in.
 #[test]
 fn a_row_of_the_model_is_given_the_cells_wanted_with_its_nodes_in_place() {
-    use diacraft_doc::{Passthrough, Placed, RawNode};
+    use rdrawcraft_doc::{Passthrough, Placed, RawNode};
     let mut row = Row { ix: Some(1), ..Row::default() };
     row.cells.insert(CellName::new("HorzAlign"), Cell::constant(Value::from_text("2")));
     row.passthrough = Passthrough::from_nodes(vec![Placed { after: 1, node: RawNode::Comment(Arc::from("after the cell")) }]);
@@ -285,7 +285,7 @@ fn a_row_of_the_model_is_given_the_cells_wanted_with_its_nodes_in_place() {
 /// them only with the root an earlier build made, and with any other root it holds the file's own rows.
 #[test]
 fn the_rows_of_a_drawing_are_ours_to_state_unless_a_vsdx_package_with_another_root_gave_them() {
-    use diacraft_doc::{CellAddr, Format, Part, PartRole, RawElement, VsdxHeld};
+    use rdrawcraft_doc::{CellAddr, Format, Part, PartRole, RawElement, VsdxHeld};
     let part = |format: Format| Part {
         format,
         name: Arc::from("part.bin"),
@@ -305,7 +305,7 @@ fn the_rows_of_a_drawing_are_ours_to_state_unless_a_vsdx_package_with_another_ro
     doc.parts.push(Arc::new(part(Format::Vsdx)));
     assert!(root_text::came_from_a_vsdx_package(&doc));
     assert!(!root_text::rows_are_ours_to_state(&doc), "a VSDX package with a root that states the text cells");
-    // The root an earlier build made: `No Style`, no `Paragraph` section, and a `Character` row 0 of a size and a colour. It is DiaCraft's own, and so are the rows of the file.
+    // The root an earlier build made: `No Style`, no `Paragraph` section, and a `Character` row 0 of a size and a colour. It is RDrawCraft's own, and so are the rows of the file.
     let mut earlier = Document::new_blank();
     earlier.parts.push(Arc::new(part(Format::Vsdx)));
     let at = earlier.styles.iter().position(|s| s.id == 0).expect("the root");

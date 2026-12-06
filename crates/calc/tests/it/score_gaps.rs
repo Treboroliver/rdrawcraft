@@ -3,13 +3,13 @@
 
 use std::sync::Arc;
 
-use diacraft_calc::rules::MAX_DIFFERENCES;
-use diacraft_calc::{
+use rdrawcraft_calc::rules::MAX_DIFFERENCES;
+use rdrawcraft_calc::{
     Budget, Difference, DifferenceKind, EvalOptions, EvalStats, FunctionScore, NotFormulas, OperandMode, RecalcReport, SheetPlace, Skipped,
     ValueClass, commit, recalc_all, recalc_all_with,
 };
-use diacraft_doc::{Cell, CellAddr, Document, Owner, RowKey, ShapeRef, Value as DocValue};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Cell, CellAddr, Document, Owner, RowKey, ShapeRef, Value as DocValue};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
 
 fn x() -> CellAddr {
     CellAddr::in_row("User", None, RowKey::name("X"), "Value")
@@ -260,7 +260,7 @@ fn a_cell_that_reads_the_clock_by_a_hidden_read_taints_each_cell_that_reads_it_e
 fn text_of(doc: &Document, addr: &CellAddr) -> (Option<String>, Option<String>) {
     let sheet = &doc.shape(&ShapeRef::top(Owner::Page(1), 0)).expect("shape").sheet;
     match sheet.lookup(addr) {
-        diacraft_doc::Lookup::Found(c) => (c.value.as_ref().map(|v| v.text().to_owned()), c.error.as_deref().map(str::to_owned)),
+        rdrawcraft_doc::Lookup::Found(c) => (c.value.as_ref().map(|v| v.text().to_owned()), c.error.as_deref().map(str::to_owned)),
         other => panic!("{other:?}"),
     }
 }

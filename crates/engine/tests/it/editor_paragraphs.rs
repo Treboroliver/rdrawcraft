@@ -4,9 +4,9 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, RowKey, TextPart};
-use diacraft_engine::formatting::{Align, Direction, EditorParagraph, editor_paragraphs};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Document, RowKey, TextPart};
+use rdrawcraft_engine::formatting::{Align, Direction, EditorParagraph, editor_paragraphs};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
 fn chars(s: &str) -> TextPart {
     TextPart::Chars(Arc::from(s))
@@ -127,10 +127,10 @@ fn there_is_one_paragraph_for_each_line_feed_and_one_more() {
 /// A text of many line feeds is read up to a bound, and the paragraphs past it are left out, as the window needs only the first of them and whether they agree.
 #[test]
 fn the_paragraphs_read_are_bounded() {
-    let text = "x\n".repeat(diacraft_engine::formatting::MAX_EDITOR_PARAGRAPHS + 50);
+    let text = "x\n".repeat(rdrawcraft_engine::formatting::MAX_EDITOR_PARAGRAPHS + 50);
     let doc = doc_with(vec![TextPart::Pp(0), chars(&text)]);
     let paragraphs = editor_paragraphs(&doc, 1, 1, None).unwrap();
-    assert_eq!(paragraphs.len(), diacraft_engine::formatting::MAX_EDITOR_PARAGRAPHS);
+    assert_eq!(paragraphs.len(), rdrawcraft_engine::formatting::MAX_EDITOR_PARAGRAPHS);
     assert!(paragraphs.iter().all(rtl));
 }
 

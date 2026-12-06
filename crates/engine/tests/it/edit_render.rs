@@ -1,9 +1,9 @@
 //! What the editing commands make is drawn: a dropped shape, a connector with its arrowhead, a shape's text. The pixels are named in
 //! paper inches, as in `crates/render/tests`; no reference image from another application is used.
 
-use diacraft_engine::Session;
-use diacraft_engine::stencil;
-use diacraft_render::{Rendered, Renderer, View};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::stencil;
+use rdrawcraft_render::{Rendered, Renderer, View};
 use serde_json::json;
 
 use crate::{blank_session, run};

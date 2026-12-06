@@ -1,7 +1,7 @@
 //! The journal: the commands that ran, bounded in what it holds, not only in what it shows.
 
-use diacraft_engine::journal::entry_bytes;
-use diacraft_engine::{JOURNAL_LIMIT, JOURNAL_MAX_BYTES, JOURNAL_SLACK, Journal};
+use rdrawcraft_engine::journal::entry_bytes;
+use rdrawcraft_engine::{JOURNAL_LIMIT, JOURNAL_MAX_BYTES, JOURNAL_SLACK, Journal};
 use serde_json::{Value, json};
 
 use crate::{blank_session, check_session, run};

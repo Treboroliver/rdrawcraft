@@ -1,7 +1,7 @@
 //! The element-level comparison (design, "Order of work" step 3): what it finds, by path, and what it tells apart. An echo passes every
 //! test of an unedited save, so each test here plants one change of a known kind and asks for exactly that change and nothing else.
 
-use diacraft_odg::{DiffCounts, ElementChange, Limits, PackageDiff, PartDiff, diff_packages};
+use rdrawcraft_odg::{DiffCounts, ElementChange, Limits, PackageDiff, PartDiff, diff_packages};
 
 use crate::build::{DRAWING, content, drawing, files, package, page, replace, shape, shapes, with_manifest, write};
 
@@ -225,10 +225,10 @@ fn parts_that_differ_in_bytes_only_and_in_the_archive_are_told() {
     // The same bytes under another method, and the same entries in another order.
     let entries = with_manifest(DRAWING, files(""));
     let stored = {
-        let mut w = diacraft_container::zip::ArchiveWriter::new();
-        w.add("mimetype", DRAWING.as_bytes(), diacraft_container::zip::Method::Stored).unwrap();
+        let mut w = rdrawcraft_container::zip::ArchiveWriter::new();
+        w.add("mimetype", DRAWING.as_bytes(), rdrawcraft_container::zip::Method::Stored).unwrap();
         for (name, data) in &entries {
-            w.add(name, data, diacraft_container::zip::Method::Stored).unwrap();
+            w.add(name, data, rdrawcraft_container::zip::Method::Stored).unwrap();
         }
         w.finish().unwrap()
     };
@@ -305,7 +305,7 @@ fn a_diff_is_empty_only_when_nothing_differs() {
     assert!(PackageDiff::default().is_empty());
     assert!(PackageDiff { identical: 9, ..PackageDiff::default() }.is_empty(), "parts that are the same are no difference");
     let one = || vec!["content.xml".to_owned()];
-    let unparsed = vec![diacraft_odg::Unparsed { part: "a.xml".to_owned(), class: "xml_malformed" }];
+    let unparsed = vec![rdrawcraft_odg::Unparsed { part: "a.xml".to_owned(), class: "xml_malformed" }];
     for (what, d) in [
         ("parts", PackageDiff { parts: vec![PartDiff::default()], ..PackageDiff::default() }),
         ("bytes_only", PackageDiff { bytes_only: one(), ..PackageDiff::default() }),
@@ -317,7 +317,7 @@ fn a_diff_is_empty_only_when_nothing_differs() {
         (
             "headers_changed",
             PackageDiff {
-                headers_changed: vec![diacraft_odg::HeaderChange { name: "a".to_owned(), fields: vec!["time"] }],
+                headers_changed: vec![rdrawcraft_odg::HeaderChange { name: "a".to_owned(), fields: vec!["time"] }],
                 ..PackageDiff::default()
             },
         ),
@@ -426,8 +426,8 @@ fn the_xml_compared_on_each_side_is_held_to_its_cap() {
     assert_eq!(error.class(), "too_much_xml", "{error}");
     // The read of a package looks through `content.xml` and `styles.xml` for macros under the same cap.
     let both = length + crate::build::styles().len() as u64;
-    assert!(diacraft_odg::Package::read(&a, &Limits { max_xml_bytes: both, ..Limits::default() }).is_ok());
-    let error = diacraft_odg::Package::read(&a, &Limits { max_xml_bytes: both - 1, ..Limits::default() }).unwrap_err();
+    assert!(rdrawcraft_odg::Package::read(&a, &Limits { max_xml_bytes: both, ..Limits::default() }).is_ok());
+    let error = rdrawcraft_odg::Package::read(&a, &Limits { max_xml_bytes: both - 1, ..Limits::default() }).unwrap_err();
     assert_eq!(error.class(), "too_much_xml");
 }
 
@@ -435,7 +435,7 @@ fn the_xml_compared_on_each_side_is_held_to_its_cap() {
 fn a_path_of_exactly_the_cap_is_whole_and_one_byte_more_is_cut() {
     // The page's path, then steps of `/x:` and a name of 128 bytes (the most a step keeps whole), then the element added, whose name is
     // sized so that its path is exactly the cap; and one byte longer.
-    let most = diacraft_odg::limits::MAX_PATH_BYTES;
+    let most = rdrawcraft_odg::limits::MAX_PATH_BYTES;
     let base = "/office:document-content/office:body/office:drawing/draw:page";
     let full = "a".repeat(126);
     let step = full.len() + 3;

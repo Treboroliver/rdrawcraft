@@ -1,9 +1,9 @@
 //! Bottom quick color palette bar on the drawing canvas.
 
-use egui::{Color32, CornerRadius, Frame, Margin, Rect, Sense, Stroke, StrokeKind, Ui, vec2};
+use egui::{CornerRadius, Frame, Margin, Rect, Sense, Stroke, StrokeKind, Ui, vec2};
 use serde_json::json;
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::{self, Tokens, size};
 
 /// Height reserved at the bottom of the canvas for the quick color bar.
@@ -18,10 +18,10 @@ const SWATCH_PALETTE: [&str; 36] = [
     "#EAD1DC", "#D5A6BD", "#C27BA0", "#A64D79", "#741B47",
 ];
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Renders the quick color swatch strip at the bottom of `bounds`.
     pub(crate) fn paint_color_bar(&mut self, ui: &mut Ui, t: &Tokens, bounds: Rect) {
-        if bounds.height() < COLOR_BAR_HEIGHT + 32.0 || bounds.width() < 120.0 {
+        if bounds.height() < 380.0 || bounds.width() < 360.0 {
             return;
         }
         let bar_rect = Rect::from_min_max(
@@ -32,7 +32,7 @@ impl DiacraftApp {
         let shift = ui.input(|i| i.modifiers.shift);
 
         egui::Area::new(ui.scope_id().with("canvas_bottom_color_bar"))
-            .order(egui::Order::Foreground)
+            .order(egui::Order::Middle)
             .fixed_pos(bar_rect.min)
             .show(ui.ctx(), |ui| {
                 ui.set_min_size(bar_rect.size());
@@ -46,11 +46,11 @@ impl DiacraftApp {
                             ui.spacing_mut().item_spacing = vec2(2.0, 0.0);
                             // "No Fill" / "No Line" swatch
                             let (no_rect, no_resp) = ui.allocate_exact_size(vec2(16.0, 16.0), Sense::click());
-                            ui.painter().rect_filled(no_rect, CornerRadius::same(2), Color32::WHITE);
+                            ui.painter().rect_filled(no_rect, CornerRadius::same(2), t.page_fill);
                             ui.painter().rect_stroke(no_rect, CornerRadius::same(2), Stroke::new(1.0, t.panel_header_fill), StrokeKind::Inside);
                             ui.painter().line_segment(
                                 [no_rect.left_bottom(), no_rect.right_top()],
-                                Stroke::new(1.5, Color32::from_rgb(200, 48, 48)),
+                                Stroke::new(1.5, t.close_hover_fill),
                             );
                             let no_tip = if shift { "No Line (Shift+Click / Right-Click)" } else { "No Fill (Left-Click: Fill, Right-Click / Shift+Click: Line)" };
                             let no_resp = no_resp.on_hover_text(no_tip);
@@ -65,7 +65,7 @@ impl DiacraftApp {
                                 if ui.cursor().left() + 18.0 > bar_rect.right() - 116.0 {
                                     break;
                                 }
-                                let color = parse_hex_color(hex).unwrap_or(Color32::GRAY);
+                                let color = parse_hex_color(hex).unwrap_or(t.panel_header_fill);
                                 let (rect, resp) = ui.allocate_exact_size(vec2(16.0, 16.0), Sense::click());
                                 ui.painter().rect_filled(rect, CornerRadius::same(2), color);
                                 let stroke = if resp.hovered() {
@@ -102,7 +102,7 @@ impl DiacraftApp {
     }
 }
 
-fn parse_hex_color(hex: &str) -> Option<Color32> {
+fn parse_hex_color(hex: &str) -> Option<egui::Color32> {
     let h = hex.strip_prefix('#')?;
     if h.len() != 6 {
         return None;
@@ -110,5 +110,5 @@ fn parse_hex_color(hex: &str) -> Option<Color32> {
     let r = u8::from_str_radix(h.get(0..2)?, 16).ok()?;
     let g = u8::from_str_radix(h.get(2..4)?, 16).ok()?;
     let b = u8::from_str_radix(h.get(4..6)?, 16).ok()?;
-    Some(Color32::from_rgb(r, g, b))
+    Some(theme::document_colour(r, g, b))
 }

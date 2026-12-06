@@ -1,36 +1,36 @@
-//! How a template names the stencils it opens (ours; moved it into DiaCraft's own part), and how a **drawing** does (ours; issue 7 of the demo video: a drawing saved from the Basic Network Diagram template reopened without its network stencils).
+//! How a template names the stencils it opens (ours; moved it into RDrawCraft's own part), and how a **drawing** does (ours; issue 7 of the demo video: a drawing saved from the Basic Network Diagram template reopened without its network stencils).
 //!
-//! The list lives in **DiaCraft's solution part** (`Document::diacraft`, the same part the Snap & Glue options live in),
+//! The list lives in **RDrawCraft's solution part** (`Document::rdrawcraft`, the same part the Snap & Glue options live in),
 //! in a child `stencils` of the `Data` element whose attribute `open` is a list of **built-in stencil ids** (`stencil.list`: `basic`,
 //! `flowchart`) separated by `;`, in the order the Shapes window lists them; the first is the one it shows. It is window state, so it is not in the
 //! ShapeSheet, where the first version of this rule put it (a user cell of the document sheet): another application would show it, copy it into every
-//! drawing and never keep it up to date. The part is one that application leaves alone and DiaCraft rewrites (data of a version we do not read is
+//! drawing and never keep it up to date. The part is one that application leaves alone and RDrawCraft rewrites (data of a version we do not read is
 //! kept and not interpreted).
 //!
 //! * A template with **no such child** opens the stencils a new drawing has (every built-in stencil). That is every template another application made,
-//!   whose stencil windows name files on its owner's machine and are not followed, and every template DiaCraft saved with
+//!   whose stencil windows name files on its owner's machine and are not followed, and every template RDrawCraft saved with
 //!   those stencils open.
 //! * A template with the child opens **exactly** the stencils it names: an empty list opens none. A list that names stencils and none that can be opened
 //!   (a template made for stencils this app does not have) opens the stencils a new drawing has, and not an empty Shapes window (`cmd/file.rs`).
 //! * **A name is never a path.** An entry that is not the id of a built-in stencil is counted as ignored and nothing is read for it: a template is a
-//!   file somebody sent, and opening what it names would let it choose which of the reader's files DiaCraft reads. A stencil file is opened by
+//!   file somebody sent, and opening what it names would let it choose which of the reader's files RDrawCraft reads. A stencil file is opened by
 //!   `stencil.open`, by the person.
 //! * Bounded: only the first 4 KiB of the text and the first [`MAX_NAMES`] entries are looked at, whatever the attribute holds, and the answer says in words
 //!   that more was named ([`StencilNames::cut`]).
 //! * **Written only when it says something**: a list that is the stencils a new drawing has is no child (and a part with nothing else in it is no part),
 //!   so a template with the default stencils is the file it would have been without this rule.
 //!
-//! **A drawing is given the same list**. The list rides in the part of every format that carries DiaCraft's data (`.diacraft`, VSDX, `.odg`), so a drawing made
+//! **A drawing is given the same list**. The list rides in the part of every format that carries RDrawCraft's data (`.rdrawcraft`, VSDX, `.odg`), so a drawing made
 //! from a template carries its template's list, a save writes the stencils open at that moment (`cmd/file.rs`, `with_stencil_list`), and **`file.open` opens exactly what the list
 //! names**, with the same rules of what a name is ([`stencils_of_drawing`]). A drawing with **no** list opens the stencils a new drawing has **and the built-in stencils its masters
 //! came from** ([`stencils_of_masters`]): a file saved before this rule, one from another program, or one whose list could not be written, still has the shapes of its masters at hand.
 //! Stencils opened from files are never named.
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 
 use crate::stencil;
 
-/// The child of DiaCraft's data that names a template's stencils.
+/// The child of RDrawCraft's data that names a template's stencils.
 pub const STENCILS_CHILD: &str = "stencils";
 
 /// The attribute of that child that holds the list.
@@ -72,10 +72,10 @@ pub fn stencils_opened_by(doc: &Document) -> Vec<&'static str> {
     stencil_names(doc).map_or_else(default_ids, |names| names.opens())
 }
 
-/// The stencils the document names, or `None` if it has no list (see the module documentation): no DiaCraft part, one of a version this build does not
+/// The stencils the document names, or `None` if it has no list (see the module documentation): no RDrawCraft part, one of a version this build does not
 /// read, or no `stencils` child with an `open` attribute in it.
 pub fn stencil_names(doc: &Document) -> Option<StencilNames> {
-    let text = doc.diacraft_child(STENCILS_CHILD)?.attrs.get(OPEN_ATTR)?;
+    let text = doc.rdrawcraft_child(STENCILS_CHILD)?.attrs.get(OPEN_ATTR)?;
     Some(parse(text))
 }
 
@@ -100,17 +100,17 @@ pub(super) fn parse(text: &str) -> StencilNames {
     names
 }
 
-/// Makes the document name `ids` (built-in stencil ids; a name that is not one is not written): the list goes into the `stencils` child of DiaCraft's
+/// Makes the document name `ids` (built-in stencil ids; a name that is not one is not written): the list goes into the `stencils` child of RDrawCraft's
 /// part, and **a list that is the stencils a new drawing has takes the child out**, and the part with it when nothing else is in it. Used to make a
-/// template, to save one, and by the tests that make hostile ones by hand (with `Document::set_diacraft_child`).
+/// template, to save one, and by the tests that make hostile ones by hand (with `Document::set_rdrawcraft_child`).
 ///
-/// → `false`, and nothing changed, when the document's DiaCraft data is of a version this build does not read: it is kept as it is and not interpreted.
+/// → `false`, and nothing changed, when the document's RDrawCraft data is of a version this build does not read: it is kept as it is and not interpreted.
 pub fn set_stencil_names(doc: &mut Document, ids: &[&str]) -> bool {
     let known: Vec<&'static str> = ids.iter().filter_map(|id| stencil::find_stencil(id).map(|s| s.id)).collect();
     if known == default_ids() {
-        return doc.set_diacraft_child(STENCILS_CHILD, None);
+        return doc.set_rdrawcraft_child(STENCILS_CHILD, None);
     }
-    doc.set_diacraft_child(STENCILS_CHILD, Some(&[(OPEN_ATTR, known.join(";").as_str())]))
+    doc.set_rdrawcraft_child(STENCILS_CHILD, Some(&[(OPEN_ATTR, known.join(";").as_str())]))
 }
 
 /// The built-in stencils whose masters `doc` holds, in the order of the catalogue, each once. A master of a built-in stencil is known by its fixed `BaseID`

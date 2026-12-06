@@ -1,7 +1,7 @@
 //! Telling which licence a text is, from what it says, and the standard texts for a licence a crate ships no text of.
 //!
 //! A file's name is not trusted (`LICENSE` can hold anything, and one file can hold two licences): [`classes`] reads the words. It returns SPDX ids for
-//! the licences DiaCraft allows, and a `-family` name for the ones it does not (`GPL-family`, `LGPL-family`, `AGPL-family`, `CC-BY-family`,
+//! the licences RDrawCraft allows, and a `-family` name for the ones it does not (`GPL-family`, `LGPL-family`, `AGPL-family`, `CC-BY-family`,
 //! `BSD-4-Clause`, `Unicode-DFS-2016`), so that a copyleft text hidden in a crate that calls itself MIT is seen. A text it knows none of has no class.
 
 /// The words of `text` in lower case with one space between them, and comment marks (`//`, `#`, `*`) taken off the start of each line.

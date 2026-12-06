@@ -13,11 +13,11 @@
 //! hundred million), and not at the writer's own 1E-12, which no turned member's box ever met. **A group whose frame is not that box** (a size it was held to by
 //! `LockCalcWH` after a member moved out, a margin, a pin set away from the middle) **is written as its members all the same, and the save says so in a note**
 //! ([`crate::SaveNote::GroupFrameNotKept`]): the file has no place for the frame, and the reopened group is the box of its members. Its members are placed by its
-//! map, so they are where the session has them on the page. A group with a cell of its own beyond the frame, or a section, has data, which DiaCraft's document file
+//! map, so they are where the session has them on the page. A group with a cell of its own beyond the frame, or a section, has data, which RDrawCraft's document file
 //! carries (`ext::docfile`, `group` entries: written for the model's groups by the file's own plan). **Refused in words:** a group's text, a group turned or flipped (its
 //! angle is kept in the document file with the members written turned, which is not written yet), and a frame that is not numbers.
 
-use diacraft_doc::Shape;
+use rdrawcraft_doc::Shape;
 
 use super::WriteError;
 use super::compare::NewShape;
@@ -132,7 +132,7 @@ pub(crate) fn names_a_style(shape: &Shape) -> bool {
     !matches!(super::shapes::AsRead::of_group(shape), Ok(None))
 }
 
-/// The cells of a group that its own style says (the model path: [`names_a_style`]): **the cells the reader reads back from the style the writer writes**, which are no data of DiaCraft's for
+/// The cells of a group that its own style says (the model path: [`names_a_style`]): **the cells the reader reads back from the style the writer writes**, which are no data of RDrawCraft's for
 /// the group, and so no entry of the document file is made for them (`ext::docfile`). The same cells [`super::shapes`] writes natively for a shape of the file, but those a file's colour
 /// or number spells back as they are (a cell with a formula, or a colour the file does not spell as the cell does, is carried beside the style, as an entry says).
 pub(crate) fn style_cells(shape: &Shape) -> Vec<&'static str> {
@@ -150,9 +150,9 @@ pub(crate) fn style_cells(shape: &Shape) -> Vec<&'static str> {
 pub(crate) const WORDS_GROUP_TEXT: &str = "a new group with text of its own (a group's text is written as one more member of the group, which is not written yet: take the text off the group, or put it on a shape beside it)";
 
 /// The words of the refusal of a group that is turned or flipped, new or of the file (review): write its members turned or
-/// flipped on the page and keep the group's own angle and flips in DiaCraft's document file, from which the reader puts the members back in the turned frame; that is
+/// flipped on the page and keep the group's own angle and flips in RDrawCraft's document file, from which the reader puts the members back in the turned frame; that is
 /// not written yet, and a group saved without it reads back with an angle of 0 and each member carrying the turn.
-pub(crate) const WORDS_GROUP_TURN: &str = "a group that is turned or flipped (a group's own angle and flips are kept in DiaCraft's document file, with its members written turned, which is not written yet: turn or flip the members one by one, or take the turn off the group)";
+pub(crate) const WORDS_GROUP_TURN: &str = "a group that is turned or flipped (a group's own angle and flips are kept in RDrawCraft's document file, with its members written turned, which is not written yet: turn or flip the members one by one, or take the turn off the group)";
 
 /// The words of the refusal of a new picture that holds members (a picture is written as a frame holding the picture, and a group as a `draw:g` holding its members: the
 /// shape cannot be both).
@@ -164,35 +164,35 @@ pub(crate) const WORDS_PICTURE_GROUP: &str =
 pub(crate) const WORDS_LINE_GROUP: &str = "a new line or connector that is a group (a one-dimensional shape is written as a line or a connector and a group as its members: take the members out of it)";
 
 /// The angle and the two flips a group's sheet holds, as numbers (a cell that is not there, or not a number, is 0).
-pub(crate) fn turn_of_sheet(sheet: &diacraft_doc::Sheet) -> [f64; 3] {
+pub(crate) fn turn_of_sheet(sheet: &rdrawcraft_doc::Sheet) -> [f64; 3] {
     ["Angle", "FlipX", "FlipY"].map(|name| sheet.cell(name).and_then(|c| c.value.as_ref()?.number()).unwrap_or(0.0))
 }
 
 /// Whether `cell` is one the model gained at 0 for a turn cell (`Angle`, `FlipX`, `FlipY`) that the file's group (`base`) lacks: a constant 0 and nothing else on it. The
 /// reader makes these cells only when they are not 0, so a group that holds one at 0 turns no more than one that holds none ([`turn_of_sheet`] reads both as 0), and the
 /// cell is no change of the group's frame.
-fn is_turn_gained_at_zero(base: &diacraft_doc::Sheet, name: &str, cell: &diacraft_doc::Cell) -> bool {
+fn is_turn_gained_at_zero(base: &rdrawcraft_doc::Sheet, name: &str, cell: &rdrawcraft_doc::Cell) -> bool {
     ["Angle", "FlipX", "FlipY"].contains(&name)
         && base.cell(name).is_none()
-        && matches!(cell.formula, diacraft_doc::FormulaSlot::Absent)
+        && matches!(cell.formula, rdrawcraft_doc::FormulaSlot::Absent)
         && cell.error.is_none()
         && cell.raw.is_empty()
         && cell.extra.is_none()
-        && cell.value.as_ref().and_then(diacraft_doc::Value::number) == Some(0.0)
+        && cell.value.as_ref().and_then(rdrawcraft_doc::Value::number) == Some(0.0)
 }
 
 /// Whether a group's change (`delta`, from the sheet `base` the file's group has) holds an edit of a frame cell that the file cannot say: a cell of the frame given a formula
 /// or other content, one set as a number to put the pin elsewhere, or one taken out. The frame is the box of the members and no entry of the document file carries it, so
 /// such an edit would be written nowhere. **A turn cell the model gained at 0 is not one** ([`is_turn_gained_at_zero`]): it is the turn the file's group has, and the
 /// change that holds it beside another cell is saved.
-pub(crate) fn frame_cell_edited(base: &diacraft_doc::Sheet, delta: &own::Tier2Delta) -> bool {
+pub(crate) fn frame_cell_edited(base: &rdrawcraft_doc::Sheet, delta: &own::Tier2Delta) -> bool {
     delta.cells.iter().any(|(name, cell)| own::POSE_CELLS.contains(&name.as_str()) && !is_turn_gained_at_zero(base, name.as_str(), cell))
         || delta.removed_cells.iter().any(|name| own::POSE_CELLS.contains(&name.as_str()))
 }
 
 /// Whether the shape's own text holds anything: characters, or a field or a mark.
 pub(crate) fn holds_text(shape: &Shape) -> bool {
-    shape.text.as_ref().is_some_and(|t| t.parts.iter().any(|p| !matches!(p, diacraft_doc::TextPart::Chars(c) if c.is_empty())))
+    shape.text.as_ref().is_some_and(|t| t.parts.iter().any(|p| !matches!(p, rdrawcraft_doc::TextPart::Chars(c) if c.is_empty())))
 }
 
 /// The connectors glued to `group` among `list` (`(group, connector)`, sorted: [`super::compare::PageDiff::glued_to_groups`]): the first [`super::MOST_GLUED_NAMED`] of
@@ -206,7 +206,7 @@ pub(crate) fn glued_to(list: &[(u32, u32)], group: u32) -> (Vec<u32>, usize) {
 /// Whether the frame cells of a group whose sheet is `sheet` are what the reader rebuilds from the box `(x0, y0, x1, y1)` its members take up in its own frame, whose
 /// origin is the box's lower-left corner: the box of the members runs from the origin to the group's size `(w, h)`, and the pin is at its middle, **at [`tolerance`]**.
 /// A group that is not the box is one whose frame a `draw:g` cannot keep.
-pub(crate) fn frame_is_box(sheet: &diacraft_doc::Sheet, (w, h): (f64, f64), (x0, y0, x1, y1): Box4) -> bool {
+pub(crate) fn frame_is_box(sheet: &rdrawcraft_doc::Sheet, (w, h): (f64, f64), (x0, y0, x1, y1): Box4) -> bool {
     let tol = tolerance(w.abs().max(h.abs()).max((x1 - x0).abs()).max((y1 - y0).abs()));
     let near = |a: f64, b: f64| (a - b).abs() <= tol;
     let is_the_box = near(x0, 0.0) && near(y0, 0.0) && near(x1, w) && near(y1, h);
@@ -249,7 +249,7 @@ pub(crate) fn check_frame(group: &NewShape, inside: Span) -> Result<bool, WriteE
 mod tests {
     use std::sync::Arc;
 
-    use diacraft_doc::{Cell, CellExtra, CellName, RawAttrs, Sheet, Value};
+    use rdrawcraft_doc::{Cell, CellExtra, CellName, RawAttrs, Sheet, Value};
 
     use super::*;
 
@@ -291,7 +291,7 @@ mod tests {
         assert!(frame_cell_edited(&base, &delta(vec![("FlipX", number(1.0))], &[])), "a flip");
         assert!(frame_cell_edited(&base, &delta(vec![("Angle", Cell::constant(Value::from_text("none")))], &[])), "no number");
         let mut with = number(0.0);
-        with.formula = diacraft_doc::FormulaSlot::NoFormula;
+        with.formula = rdrawcraft_doc::FormulaSlot::NoFormula;
         assert!(frame_cell_edited(&base, &delta(vec![("Angle", with)], &[])), "a formula slot");
         let mut with = number(0.0);
         with.error = Some(Arc::from("#REF!"));
@@ -353,7 +353,7 @@ mod tests {
 
     fn a_group(local_pin: f64) -> NewShape {
         let mut shape = Shape::new(7);
-        shape.kind = diacraft_doc::ShapeType::Group;
+        shape.kind = rdrawcraft_doc::ShapeType::Group;
         let sheet = Arc::make_mut(&mut shape.sheet);
         for (name, v) in [("PinX", 1.0), ("PinY", 1.0), ("Width", 2.0), ("Height", 2.0), ("LocPinX", local_pin), ("LocPinY", local_pin)] {
             sheet.cells.insert(CellName::new(name), number(v));
@@ -363,7 +363,7 @@ mod tests {
             after: crate::write::compare::Anchor::First,
             parent: None,
             outer: Affine::IDENTITY,
-            at: diacraft_doc::ShapeRef::top(diacraft_doc::Owner::Page(0), 0),
+            at: rdrawcraft_doc::ShapeRef::top(rdrawcraft_doc::Owner::Page(0), 0),
         }
     }
 

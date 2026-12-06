@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use diacraft_odg::{Limits, WriteError, WriteOptions, read, write_with};
+use rdrawcraft_odg::{Limits, WriteError, WriteOptions, read, write_with};
 
 use crate::build;
 use crate::drawing::Drawing;
@@ -53,7 +53,7 @@ pub fn add(o: &mut Open, on_master: bool, name: &str, bytes: &[u8]) {
 }
 
 /// The shape called `name` on any page of the model, as the file shows it.
-pub fn shape_named<'a>(doc: &'a diacraft_doc::Document, name: &str) -> &'a diacraft_doc::Shape {
+pub fn shape_named<'a>(doc: &'a rdrawcraft_doc::Document, name: &str) -> &'a rdrawcraft_doc::Shape {
     doc.pages.iter().flat_map(|p| p.shapes.iter()).find(|s| s.name_u.as_deref() == Some(name)).unwrap_or_else(|| panic!("no shape {name}")).as_ref()
 }
 
@@ -197,7 +197,7 @@ fn a_row_the_save_makes_beside_the_pictures_that_takes_the_manifest_past_its_cap
     let with_thumbnail = |max_manifest_entries: usize| {
         write_with(
             &o.doc,
-            Some(&diacraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }),
+            Some(&rdrawcraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }),
             &WriteOptions {
                 thumbnail: Some(crate::write_core::PNG.to_vec()),
                 limits: Limits { max_manifest_entries, ..Limits::default() },
@@ -273,12 +273,12 @@ fn ten_thousand_copies_of_one_64_kib_picture_are_saved_as_one_entry() {
     assert_eq!(shown(named(&back, "P9999")).map(|s| s.0), Some(bytes));
 }
 
-/// `DIACRAFT_PICTURE_DIR`: where the files are written (run with `--run-ignored only`): one
+/// `RDRAWCRAFT_PICTURE_DIR`: where the files are written (run with `--run-ignored only`): one
 /// of new rectangles and a connector with arrow sizes beside no end and beside an end. LibreOffice opens them as a black box.
 #[test]
 #[ignore = "writes the files the LibreOffice check opens"]
 fn write_names_and_arrow_files_for_libreoffice() {
-    let dir = std::path::PathBuf::from(std::env::var("DIACRAFT_PICTURE_DIR").expect("DIACRAFT_PICTURE_DIR"));
+    let dir = std::path::PathBuf::from(std::env::var("RDRAWCRAFT_PICTURE_DIR").expect("RDRAWCRAFT_PICTURE_DIR"));
     std::fs::create_dir_all(&dir).unwrap();
     let mut o = open_bytes(Drawing::a4().page(&custom("s1", "1cm")).bytes());
     let first = o.index.next_id(0).unwrap();
@@ -293,7 +293,7 @@ fn write_names_and_arrow_files_for_libreoffice() {
         for (name, value) in *ends {
             Arc::make_mut(&mut shape.sheet)
                 .cells
-                .insert(diacraft_doc::CellName::new(name), diacraft_doc::Cell::read(None, Some(value), None, None, &mut 1_000));
+                .insert(rdrawcraft_doc::CellName::new(name), rdrawcraft_doc::Cell::read(None, Some(value), None, None, &mut 1_000));
         }
         crate::write_new::push_shape(&mut o.doc, shape);
     }

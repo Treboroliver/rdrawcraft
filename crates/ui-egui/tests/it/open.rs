@@ -7,9 +7,9 @@ use std::sync::mpsc::{Sender, channel};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use diacraft_engine::Session;
-use diacraft_ui_egui::render_worker::{Drawer, Job, MakeDrawer, bundled_drawer};
-use diacraft_ui_egui::{ControlRequest, DiacraftApp, FilePicker};
+use rdrawcraft_engine::Session;
+use rdrawcraft_ui_egui::render_worker::{Drawer, Job, MakeDrawer, bundled_drawer};
+use rdrawcraft_ui_egui::{ControlRequest, RdrawcraftApp, FilePicker};
 use egui_kittest::kittest::Queryable;
 use serde_json::{Value, json};
 
@@ -76,8 +76,8 @@ fn a_file_opens_with_its_pages_named_as_it_names_them() {
     // The tabs: foreground pages in the file's order, then the background page.
     assert_eq!(tab_order(&window), ["page-tab.1", "page-tab.2", "page-tab.3", "page-tab.4"]);
     window.get_by_label("Page 1 of 4");
-    window.get_by_label("floor plans.vsdx - DiaCraft");
-    assert_eq!(window.state().window_title(), "floor plans.vsdx - DiaCraft");
+    window.get_by_label("floor plans.vsdx - RDrawCraft");
+    assert_eq!(window.state().window_title(), "floor plans.vsdx - RDrawCraft");
     assert!(!window.state().window_title().contains("Untitled"));
     // Switching works from a tab, and the count follows the order of the tabs.
     window.get_by_label("Details").click();
@@ -127,7 +127,7 @@ fn the_picture_of_the_page_is_laid_over_the_grid_and_has_ink() {
     let shapes = &window.output().shapes;
     let textured = |s: &egui::epaint::ClippedShape| matches!(&s.shape, egui::Shape::Mesh(m) if m.texture_id != egui::TextureId::default());
     let picture_at = shapes.iter().position(textured).expect("a textured mesh: the picture");
-    let t = diacraft_ui_egui::theme::Tokens::light();
+    let t = rdrawcraft_ui_egui::theme::Tokens::light();
     // The grid's lines are meshes of flat grays, each one of the grid's four made as transparent as a pixel is uncovered.
     let tones: Vec<u8> = (0..4).map(|level| t.grid_tone(level).r()).collect();
     let is_grid = |s: &egui::epaint::ClippedShape| {
@@ -231,7 +231,7 @@ fn the_grid_and_rulers_start_from_the_files_window() {
     }
 }
 
-/// The guides start from the file's window's `ShowGuides`, and on where it says nothing (a drawing DiaCraft saved holds none).
+/// The guides start from the file's window's `ShowGuides`, and on where it says nothing (a drawing RDrawCraft saved holds none).
 #[test]
 fn the_guides_start_from_the_files_window_and_on_where_it_says_nothing() {
     let dir = TempDir::new("guide-flags");
@@ -263,7 +263,7 @@ fn a_file_that_will_not_open_keeps_the_document_and_says_why() {
     let truncated = fixture::write(dir.path(), "cut.vsdx", &fixture::demo_vsdx()[..400]);
     let not_a_zip = fixture::write(dir.path(), "notes.vsdx", b"These are not drawing bytes at all.");
     let attempts: [(&std::path::Path, &str); 4] = [
-        (&not_a_zip, "is not a drawing file DiaCraft can open"),
+        (&not_a_zip, "is not a drawing file RDrawCraft can open"),
         (&truncated, "notes.vsdx"),
         (&dir.path().join("missing.vsdx"), "was not found"),
         (dir.path(), "is not a file"),
@@ -284,7 +284,7 @@ fn a_file_that_will_not_open_keeps_the_document_and_says_why() {
         // The document is the one that was open before, untouched.
         assert_eq!(page_names(&window), names, "{shown}");
         assert_eq!(window.state().session().revision(), revision, "{shown}");
-        assert_eq!(window.state().window_title(), "good.vsdx - DiaCraft");
+        assert_eq!(window.state().window_title(), "good.vsdx - RDrawCraft");
         // The message is on the screen.
         window.get_by_label_contains("still open");
     }
@@ -303,12 +303,12 @@ fn a_bad_file_leaves_the_empty_drawing_and_a_good_one_clears_the_message() {
     call(&mut window, &tx, "engine.execute", json!({"command": "file.new"})).unwrap();
     let bad = fixture::write(dir.path(), "x.vsdx", b"nope");
     assert!(open(&mut window, &tx, &bad).is_err());
-    window.get_by_label("Drawing1 - DiaCraft");
+    window.get_by_label("Drawing1 - RDrawCraft");
     assert!(window.state().open_error().is_some());
     let good = fixture::write(dir.path(), "good.vsdx", &fixture::demo_vsdx());
     open(&mut window, &tx, &good).unwrap();
     assert!(window.state().open_error().is_none(), "a file that opens clears the message");
-    window.get_by_label("good.vsdx - DiaCraft");
+    window.get_by_label("good.vsdx - RDrawCraft");
 }
 
 /// What the renderer could not draw, and what the reader said, are one mark in the status bar with a list behind it; no dialog.
@@ -344,16 +344,16 @@ fn what_could_not_be_drawn_is_one_mark_in_the_status_bar_with_a_list() {
 /// The Open entry of the File view is disabled where the app has no dialog, and enabled where it has one.
 #[test]
 fn open_is_enabled_only_with_a_file_dialog() {
-    let mut without = window(DiacraftApp::new(Session::new(), None), [1000.0, 700.0]);
+    let mut without = window(RdrawcraftApp::new(Session::new(), None), [1000.0, 700.0]);
     without.state_mut().execute("window.backstage", &json!({"page": "Home"})).unwrap();
     without.rest();
     assert!(!without.state().element("backstage.Open").unwrap().enabled);
     let picker: FilePicker = Arc::new(|| None);
-    let mut with = window(DiacraftApp::new(Session::new(), None).with_file_picker(picker), [1000.0, 700.0]);
+    let mut with = window(RdrawcraftApp::new(Session::new(), None).with_file_picker(picker), [1000.0, 700.0]);
     with.state_mut().execute("window.backstage", &json!({"page": "Home"})).unwrap();
     with.rest();
     assert!(with.state().element("backstage.Open").unwrap().enabled);
-    assert!(diacraft_ui_egui::commands::known("file.open"), "Open stands for a registered command");
+    assert!(rdrawcraft_ui_egui::commands::known("file.open"), "Open stands for a registered command");
 }
 
 /// Open in the File view, and Ctrl+O, ask the dialog for a file and open what it gives. The dialog runs on a thread of its own, so
@@ -378,7 +378,7 @@ fn open_and_ctrl_o_show_the_dialog_without_stopping_the_window_and_open_what_it_
             Some(path.clone())
         })
     };
-    let app = DiacraftApp::new(Session::new(), None).with_file_picker(picker).with_inline_pictures(bundled_drawer());
+    let app = RdrawcraftApp::new(Session::new(), None).with_file_picker(picker).with_inline_pictures(bundled_drawer());
     let mut window = window(app, [1000.0, 700.0]);
     window.rest();
     // Ctrl+O.
@@ -401,7 +401,7 @@ fn open_and_ctrl_o_show_the_dialog_without_stopping_the_window_and_open_what_it_
     drop(hold);
     step_until(&mut window, 20, "the chosen file to open", |w| w.state().session().document().is_some_and(|d| d.pages.len() == 4));
     window.rest();
-    assert_eq!(window.state().window_title(), "chosen.vsdx - DiaCraft");
+    assert_eq!(window.state().window_title(), "chosen.vsdx - RDrawCraft");
     // The file was opened by the command: the session that read it holds `file.open` in its journal, with the path.
     let journal = window.state().session().journal();
     assert!(journal.iter().any(|(id, p)| id == "file.open" && p["path"].as_str() == path.to_str()), "{journal:?}");
@@ -422,7 +422,7 @@ fn open_and_ctrl_o_show_the_dialog_without_stopping_the_window_and_open_what_it_
 #[test]
 fn a_cancelled_dialog_changes_nothing() {
     let picker: FilePicker = Arc::new(|| None);
-    let app = DiacraftApp::new(Session::new(), None).with_file_picker(picker);
+    let app = RdrawcraftApp::new(Session::new(), None).with_file_picker(picker);
     let mut window = window(app, [900.0, 600.0]);
     window.rest();
     window.state_mut().pick_and_open(&egui::Context::default());
@@ -501,7 +501,7 @@ fn a_second_open_waits_for_the_first() {
 struct Panicking;
 
 impl Drawer for Panicking {
-    fn draw(&mut self, _: &Job) -> diacraft_render::Rendered {
+    fn draw(&mut self, _: &Job) -> rdrawcraft_render::Rendered {
         panic!("the drawer broke")
     }
 }
@@ -536,23 +536,23 @@ fn a_panic_in_drawing_is_a_notice_and_the_window_goes_on() {
 
 /// A drawer that answers with a picture the test made: blank or lit, and with what the renderer says it lost.
 struct Canned {
-    skipped: Vec<diacraft_render::Skipped>,
+    skipped: Vec<rdrawcraft_render::Skipped>,
     lit: bool,
 }
 
 impl Drawer for Canned {
-    fn draw(&mut self, job: &Job) -> diacraft_render::Rendered {
+    fn draw(&mut self, job: &Job) -> rdrawcraft_render::Rendered {
         let bytes = job.view.width as usize * job.view.height as usize * 4;
         let mut pixels = vec![0u8; bytes];
         if self.lit {
             pixels.chunks_mut(4).for_each(|p| p.copy_from_slice(&[40, 60, 90, 255]));
         }
-        diacraft_render::Rendered { rgba_premul: pixels, width: job.view.width, height: job.view.height, skipped: self.skipped.clone() }
+        rdrawcraft_render::Rendered { rgba_premul: pixels, width: job.view.width, height: job.view.height, skipped: self.skipped.clone() }
     }
 }
 
-fn lost(kind: diacraft_render::SkipKind, count: usize) -> diacraft_render::Skipped {
-    diacraft_render::Skipped { kind, count, first: "shape 7: a test bug".to_owned() }
+fn lost(kind: rdrawcraft_render::SkipKind, count: usize) -> rdrawcraft_render::Skipped {
+    rdrawcraft_render::Skipped { kind, count, first: "shape 7: a test bug".to_owned() }
 }
 
 /// Lets the picture of full quality, drawn once the view has been still, arrive: it is the one the list of findings reads.
@@ -563,7 +563,7 @@ fn let_the_full_picture_arrive(window: &mut Window) {
 }
 
 /// What a window shows of a page for which the renderer answered `skipped`, drawn blank or lit.
-fn inspected_after(skipped: Vec<diacraft_render::Skipped>, lit: bool) -> (Window, Value) {
+fn inspected_after(skipped: Vec<rdrawcraft_render::Skipped>, lit: bool) -> (Window, Value) {
     let dir = TempDir::new("canned");
     let path = fixture::write(dir.path(), "plans.vsdx", &fixture::demo_vsdx());
     let make: MakeDrawer = Box::new(move || Box::new(Canned { skipped, lit }));
@@ -577,7 +577,7 @@ fn inspected_after(skipped: Vec<diacraft_render::Skipped>, lit: bool) -> (Window
 /// Shapes the renderer lost to a bug are panics of the window, and a page with none of its shapes drawn says so on the page.
 #[test]
 fn shapes_that_failed_to_draw_count_as_panics_and_a_page_with_nothing_drawn_says_so() {
-    let (window, inspected) = inspected_after(vec![lost(diacraft_render::SkipKind::ShapeFailed, 3)], false);
+    let (window, inspected) = inspected_after(vec![lost(rdrawcraft_render::SkipKind::ShapeFailed, 3)], false);
     assert!(inspected["panics"]["ui"].as_u64().unwrap() >= 3, "{inspected}");
     assert!(inspected["picture"]["caughtPanics"]["shapesLost"].as_u64().unwrap() >= 3, "{inspected}");
     let words = inspected["picture"]["lost"].as_str().expect("a page with nothing drawn says so");
@@ -585,24 +585,24 @@ fn shapes_that_failed_to_draw_count_as_panics_and_a_page_with_nothing_drawn_says
     assert_eq!(elements_named(&window, "canvas.lost").len(), 1);
     // The list behind the status bar's mark says it too.
     let lines = inspected["findings"]["lines"].to_string();
-    assert!(lines.contains("3 shapes left out because DiaCraft met an internal problem"), "{lines}");
+    assert!(lines.contains("3 shapes left out because RDrawCraft met an internal problem"), "{lines}");
 }
 
 /// A page that drew some shapes keeps its picture, and the shapes it lost are counted all the same.
 #[test]
 fn a_page_that_drew_most_of_its_shapes_counts_the_lost_ones_and_keeps_its_picture() {
-    let (window, inspected) = inspected_after(vec![lost(diacraft_render::SkipKind::ShapeFailed, 1)], true);
+    let (window, inspected) = inspected_after(vec![lost(rdrawcraft_render::SkipKind::ShapeFailed, 1)], true);
     assert!(inspected["panics"]["ui"].as_u64().unwrap() >= 1, "{inspected}");
     assert!(inspected["picture"]["lost"].is_null(), "{inspected}");
     assert!(elements_named(&window, "canvas.lost").is_empty());
     assert!(inspected["picture"]["shown"]["litPixels"].as_u64().unwrap() > 0);
-    assert!(inspected["findings"]["lines"].to_string().contains("1 shape left out because DiaCraft met an internal problem"), "{inspected}");
+    assert!(inspected["findings"]["lines"].to_string().contains("1 shape left out because RDrawCraft met an internal problem"), "{inspected}");
 }
 
 /// A frame the renderer's own net recovered is a lost frame.
 #[test]
 fn a_frame_the_renderer_recovered_counts_as_a_panic_and_says_so_on_the_page() {
-    let (window, inspected) = inspected_after(vec![lost(diacraft_render::SkipKind::Recovered, 1)], false);
+    let (window, inspected) = inspected_after(vec![lost(rdrawcraft_render::SkipKind::Recovered, 1)], false);
     assert!(inspected["panics"]["ui"].as_u64().unwrap() >= 1, "{inspected}");
     assert!(inspected["picture"]["lost"].as_str().unwrap().starts_with("This page could not be drawn"), "{inspected}");
     assert_eq!(elements_named(&window, "canvas.lost").len(), 1);
@@ -639,23 +639,23 @@ fn a_themed_drawing_draws_with_the_real_renderer_and_no_panic_is_caught() {
 fn the_command_run_in_place_leaves_the_window_in_step_with_the_file() {
     let dir = TempDir::new("inplace");
     let path = fixture::write(dir.path(), "plans.vsdx", &fixture::demo_vsdx());
-    let mut window = window(DiacraftApp::new(Session::new(), None).with_inline_pictures(bundled_drawer()), [1100.0, 760.0]);
+    let mut window = window(RdrawcraftApp::new(Session::new(), None).with_inline_pictures(bundled_drawer()), [1100.0, 760.0]);
     window.rest();
     window.state_mut().execute("file.open", &json!({"path": path.to_str().unwrap()})).unwrap();
     window.rest();
-    window.get_by_label("plans.vsdx - DiaCraft");
+    window.get_by_label("plans.vsdx - RDrawCraft");
     assert_eq!(window.state().window_state()["grid"], true);
     assert!(window.state().canvas_report().picture.is_some());
     // A new drawing after it is a new drawing: no picture of the file is left on it.
     window.state_mut().execute("file.new", &json!({})).unwrap();
     window.rest();
     assert!(window.state().canvas_report().picture.is_none());
-    window.get_by_label("Drawing1 - DiaCraft");
+    window.get_by_label("Drawing1 - RDrawCraft");
 }
 
 /// An `.odg` of one page whose shapes are `shapes`, written by hand from the OASIS ODF standard.
 fn odg_of(shapes: &str) -> Vec<u8> {
-    use diacraft_container::zip::{ArchiveWriter, Method};
+    use rdrawcraft_container::zip::{ArchiveWriter, Method};
     const MEDIA: &str = "application/vnd.oasis.opendocument.graphics";
     const NS: &str = concat!(
         r#"xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" "#,
@@ -692,9 +692,9 @@ fn what_the_drawing_does_not_hold_of_the_file_is_in_the_list_whole() {
     open(&mut window, &tx, &path).unwrap();
     let inspect = call(&mut window, &tx, "ui.inspect", json!({})).unwrap();
     let lines: Vec<String> = inspect["findings"]["lines"].as_array().unwrap().iter().map(|l| l.as_str().unwrap().to_owned()).collect();
-    let head = "What DiaCraft does not hold of this file: a save into the file keeps it, and a copy saved as another file (.diacraft or another format), or a new drawing made from it, is without it";
+    let head = "What RDrawCraft does not hold of this file: a save into the file keeps it, and a copy saved as another file (.rdrawcraft or another format), or a new drawing made from it, is without it";
     assert!(lines.iter().any(|l| l == head), "{lines:?}");
-    let kinds = "2 shapes of kinds DiaCraft keeps only as placeholders (dimension lines, callouts, form controls or 3-D scenes), which a copy writes as plain shapes";
+    let kinds = "2 shapes of kinds RDrawCraft keeps only as placeholders (dimension lines, callouts, form controls or 3-D scenes), which a copy writes as plain shapes";
     assert!(lines.iter().any(|l| l == kinds), "{lines:?}");
     let plain = fixture::write(dir.path(), "plain.odg", &odg_of(r#"<draw:rect svg:x="1cm" svg:y="1cm" svg:width="2cm" svg:height="1cm"/>"#));
     open(&mut window, &tx, &plain).unwrap();

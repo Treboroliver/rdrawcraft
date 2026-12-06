@@ -11,7 +11,7 @@
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Connect, Connects, Document, Row, Section, Shape, Value};
+use rdrawcraft_doc::{Cell, CellName, Connect, Connects, Document, Row, Section, Shape, Value};
 
 use crate::drawing::{Drawing, close, cm};
 use crate::write_core::{Saver, echo, echo_says_edited, num_of, open, open_bytes, part, real, set_num, shape_mut};
@@ -438,7 +438,7 @@ fn a_line_the_model_glued_is_refused_in_words() {
     // The line is shape 2; its end glued to A's right side.
     glue_end(&mut o.doc, 2, false, Some((A, 103)), (9.0, 4.0));
     match real(&o.doc, &o.bytes, &o.index) {
-        Err(diacraft_odg::WriteError::Unsupported(words)) => assert!(words.contains("a line glued to a shape"), "{words}"),
+        Err(rdrawcraft_odg::WriteError::Unsupported(words)) => assert!(words.contains("a line glued to a shape"), "{words}"),
         other => panic!("a glued line was not refused in words: {:?}", other.map(|w| w.edited)),
     }
 }
@@ -455,7 +455,7 @@ fn a_formula_on_the_end_whose_glue_is_as_it_was_is_still_refused_beside_a_change
         sheet.cells.insert(CellName::new("EndX"), cell_like(&like, Some("BeginX+1"), cm(12.0)));
     }
     match real(&o.doc, &o.bytes, &o.index) {
-        Err(diacraft_odg::WriteError::Unsupported(words)) => {
+        Err(rdrawcraft_odg::WriteError::Unsupported(words)) => {
             assert!(words.contains("a formula or another attribute set on the end of a connector"), "{words}")
         }
         other => panic!("a formula on an end whose glue is as it was was not refused: {:?}", other.map(|w| w.edited)),
@@ -553,7 +553,7 @@ fn a_connector_glued_to_a_shape_whose_id_an_earlier_shape_holds_is_refused_in_wo
     // The connector is shape 4 and B (shape 2) holds the id `a` second.
     glue_end(&mut o.doc, 4, false, Some((2, 101)), point_of(FRAME_B, 3));
     match real(&o.doc, &o.bytes, &o.index) {
-        Err(diacraft_odg::WriteError::Unsupported(words)) => assert!(words.contains("an earlier shape of the page holds"), "{words}"),
+        Err(rdrawcraft_odg::WriteError::Unsupported(words)) => assert!(words.contains("an earlier shape of the page holds"), "{words}"),
         other => panic!("an end glued to a second holder of an id was not refused: {:?}", other.map(|w| w.edited)),
     }
 }
@@ -576,7 +576,7 @@ struct Cost {
     edits: u64,
 }
 
-fn cost(w: &diacraft_odg::Written) -> Cost {
+fn cost(w: &rdrawcraft_odg::Written) -> Cost {
     Cost {
         attributes: w.work.attributes_written,
         steps: w.work.steps_used(),
@@ -718,7 +718,7 @@ proptest::proptest! {
         }
         let written = match real(&o.doc, &o.bytes, &o.index) {
             Ok(written) => written,
-            Err(diacraft_odg::WriteError::Unsupported(_)) => return Ok(()),
+            Err(rdrawcraft_odg::WriteError::Unsupported(_)) => return Ok(()),
             Err(other) => return Err(proptest::test_runner::TestCaseError::fail(format!("a run of glue changes was refused as a fault of the save: {other}"))),
         };
         let back = open_bytes(written.bytes.clone());
@@ -867,7 +867,7 @@ fn the_cost_of_rewriting_the_glue_points_of_a_shape_grows_with_their_number_and_
     let mut o = open(&Drawing::a4().page(&rect_with_points(2)));
     set_rows(&mut o.doc, 1, 4_097);
     match real(&o.doc, &o.bytes, &o.index) {
-        Err(diacraft_odg::WriteError::Unsupported(words)) => assert!(words.contains("past what one attribute"), "{words}"),
+        Err(rdrawcraft_odg::WriteError::Unsupported(words)) => assert!(words.contains("past what one attribute"), "{words}"),
         other => panic!("4,097 rows were not refused in words: {:?}", other.map(|w| w.edited)),
     }
 }
@@ -899,7 +899,7 @@ proptest::proptest! {
             set_rows(&mut o.doc, 1, rows);
             let written = match real(&o.doc, &o.bytes, &o.index) {
                 Ok(written) => written,
-                Err(diacraft_odg::WriteError::Unsupported(_)) => return Ok(()),
+                Err(rdrawcraft_odg::WriteError::Unsupported(_)) => return Ok(()),
                 Err(other) => return Err(proptest::test_runner::TestCaseError::fail(format!("rows changed to {rows}: the save was refused as a fault of the save: {other}"))),
             };
             let back = open_bytes(written.bytes.clone());
@@ -917,7 +917,7 @@ proptest::proptest! {
 
 /// The file the model writer makes of `doc` (no file to splice into: a Save As of a drawing that holds no `.odg`).
 fn from_the_model(doc: &Document) -> Vec<u8> {
-    diacraft_odg::write_with(doc, None, &diacraft_odg::WriteOptions::default()).unwrap_or_else(|e| panic!("the model writer refused: {e}")).bytes
+    rdrawcraft_odg::write_with(doc, None, &rdrawcraft_odg::WriteOptions::default()).unwrap_or_else(|e| panic!("the model writer refused: {e}")).bytes
 }
 
 /// Gives shape `id` the turn `radians` (the cell is put in when the shape has none).
@@ -934,7 +934,7 @@ fn glue_tag(content: &str, id: u32) -> String {
 }
 
 /// **A shape the reader made and the model writer writes again gets a glue point element for each row the model added, and loses those of the rows it took**: the elements its
-/// file held are among the children it keeps, so the rows the session added had none (a program that does not read DiaCraft's data had no point to attach a connector to), and the elements
+/// file held are among the children it keeps, so the rows the session added had none (a program that does not read RDrawCraft's data had no point to attach a connector to), and the elements
 /// of the rows a halving took stayed.
 #[test]
 fn the_model_writer_gives_a_shape_of_the_file_an_element_for_each_row_the_model_adds_and_takes_those_of_the_rows_it_takes() {
@@ -970,7 +970,7 @@ fn the_model_writer_gives_a_shape_of_the_file_an_element_for_each_row_the_model_
 }
 
 /// **A row of the file edited in the session is written from the row**, and its element as it was read is not: the element says where the point was, and a program that does not read
-/// DiaCraft's data would put the connector there.
+/// RDrawCraft's data would put the connector there.
 #[test]
 fn the_model_writer_writes_an_edited_row_of_the_file_from_the_row_and_not_as_its_element_was_read() {
     let mut o = open(&Drawing::a4().page(&rect_with_points(2)));
@@ -1045,7 +1045,7 @@ fn the_save_into_the_file_writes_the_same_element_for_a_turned_shape_as_the_mode
 fn model_glue_cost(file: u32, now: usize) -> (u64, u64) {
     let mut o = open(&Drawing::a4().page(&rect_with_points(file)));
     set_rows(&mut o.doc, 1, now);
-    let written = diacraft_odg::write_with(&o.doc, None, &diacraft_odg::WriteOptions::default())
+    let written = rdrawcraft_odg::write_with(&o.doc, None, &rdrawcraft_odg::WriteOptions::default())
         .unwrap_or_else(|e| panic!("{file} elements and {now} rows: the model writer refused: {e}"));
     let ids = glue_point_ids(&part(&written.bytes, "content.xml"));
     assert_eq!(ids.len(), now.saturating_sub(4), "an element for each row past the four standard ones");
@@ -1062,15 +1062,15 @@ fn the_cost_of_the_model_writers_glue_points_grows_with_their_number_and_not_its
     }
 }
 
-/// A section of more rows than a shape's glue points are written for (4,096) is saved as before: the elements the file had stay, the rows ride in DiaCraft's data, and nothing is written
+/// A section of more rows than a shape's glue points are written for (4,096) is saved as before: the elements the file had stay, the rows ride in RDrawCraft's data, and nothing is written
 /// that the reader would number otherwise; or the save is refused in words. It never panics.
 #[test]
 fn the_model_writer_leaves_the_elements_as_they_were_for_a_section_past_what_it_writes() {
     let mut o = open(&Drawing::a4().page(&rect_with_points(3)));
     set_rows(&mut o.doc, 1, 4_200);
-    match diacraft_odg::write_with(&o.doc, None, &diacraft_odg::WriteOptions::default()) {
+    match rdrawcraft_odg::write_with(&o.doc, None, &rdrawcraft_odg::WriteOptions::default()) {
         Ok(written) => assert_eq!(glue_point_ids(&part(&written.bytes, "content.xml")), [4, 5, 6], "the file's own elements, as it had them"),
-        Err(diacraft_odg::WriteError::Unsupported(words)) => assert!(!words.is_empty()),
+        Err(rdrawcraft_odg::WriteError::Unsupported(words)) => assert!(!words.is_empty()),
         Err(other) => panic!("the save was refused as a fault of the save: {other}"),
     }
 }
@@ -1090,15 +1090,15 @@ proptest::proptest! {
         set_angle(&mut o.doc, 1, [0.0, 0.5, std::f64::consts::FRAC_PI_2, std::f64::consts::PI][usize::from(turn)]);
         for rows in steps {
             set_rows(&mut o.doc, 1, rows);
-            let written = match diacraft_odg::write_with(&o.doc, None, &diacraft_odg::WriteOptions::default()) {
+            let written = match rdrawcraft_odg::write_with(&o.doc, None, &rdrawcraft_odg::WriteOptions::default()) {
                 Ok(written) => written,
-                Err(diacraft_odg::WriteError::Unsupported(_)) => return Ok(()),
+                Err(rdrawcraft_odg::WriteError::Unsupported(_)) => return Ok(()),
                 Err(other) => return Err(proptest::test_runner::TestCaseError::fail(format!("rows changed to {rows}: the save was refused as a fault of the save: {other}"))),
             };
             let back = open_bytes(written.bytes.clone());
             proptest::prop_assert_eq!(rows_of(&back.doc, 1), rows);
             proptest::prop_assert_eq!(glue_point_ids(&part(&written.bytes, "content.xml")).len(), rows - 4, "an element for each row past the four standard ones");
-            let again = diacraft_odg::write_with(&o.doc, None, &diacraft_odg::WriteOptions::default()).unwrap();
+            let again = rdrawcraft_odg::write_with(&o.doc, None, &rdrawcraft_odg::WriteOptions::default()).unwrap();
             proptest::prop_assert_eq!(again.bytes, written.bytes, "the same model gives the same bytes");
         }
     }

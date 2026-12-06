@@ -4,7 +4,7 @@
 //! runs); `AND` and `OR` work out every argument, so an error after a deciding one still comes back; the
 //! tests and `IFERROR` see the error of a cell read through a bare reference, where anything else sees the cell's last good value.
 
-use diacraft_formula::Expr;
+use rdrawcraft_formula::Expr;
 
 use crate::convert::slot;
 use crate::eval::{Env, Evaluator, Site};

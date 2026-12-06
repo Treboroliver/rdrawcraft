@@ -9,13 +9,13 @@
 
 use std::sync::OnceLock;
 
-use diacraft_help::chord::Chord;
-use diacraft_help::fold::{Casing, cut_query, fold, query_words};
-use diacraft_help::index::{IndexTopic, TopicIndex};
-use diacraft_help::rank::{Candidate, English, rank};
-use diacraft_help::tables::Place;
-use diacraft_help::url::allowed;
-use diacraft_help::{MAX_QUERY_CHARS, MAX_QUERY_WORDS, MAX_SCORED, MAX_TOPIC_RESULTS, Topic, parse};
+use rdrawcraft_help::chord::Chord;
+use rdrawcraft_help::fold::{Casing, cut_query, fold, query_words};
+use rdrawcraft_help::index::{IndexTopic, TopicIndex};
+use rdrawcraft_help::rank::{Candidate, English, rank};
+use rdrawcraft_help::tables::Place;
+use rdrawcraft_help::url::allowed;
+use rdrawcraft_help::{MAX_QUERY_CHARS, MAX_QUERY_WORDS, MAX_SCORED, MAX_TOPIC_RESULTS, Topic, parse};
 use libfuzzer_sys::fuzz_target;
 
 const TOPICS: [(&str, &str, &str); 3] = [
@@ -85,7 +85,7 @@ fuzz_target!(|data: &[u8]| {
     let _ = Chord::parse(&query);
     // An allowed address has no dot segment in its path in any spelling. It is read here on its own: the escapes are taken out three times and the pieces between separators
     // (and without their parameters) are looked at. The query is tried alone and behind each of the sites.
-    for url in [query.to_string(), format!("https://diacraft.dev/{query}"), format!("https://github.com/intergrado/diacraft/{query}")] {
+    for url in [query.to_string(), format!("https://diacraft.dev/{query}"), format!("https://github.com/Treboroliver/rdrawcraft/{query}")] {
         if allowed(&url) {
             let mut path = url.splitn(4, '/').nth(3).unwrap_or_default().split(['?', '#']).next().unwrap_or_default().to_owned();
             for _ in 0..3 {

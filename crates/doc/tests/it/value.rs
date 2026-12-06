@@ -1,7 +1,7 @@
 //! A cell's value: the file's text is the truth, and what is read from it is derived on each read, so the two cannot
 //! disagree.
 
-use diacraft_doc::{Reading, Value, ValueKind};
+use rdrawcraft_doc::{Reading, Value, ValueKind};
 
 #[test]
 fn the_text_comes_back_exactly_as_given() {

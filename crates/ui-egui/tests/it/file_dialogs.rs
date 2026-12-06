@@ -12,7 +12,7 @@ use std::sync::mpsc::{Receiver, Sender, channel};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::Duration;
 
-use diacraft_ui_egui::{Delivered, FileHost, Want};
+use rdrawcraft_ui_egui::{Delivered, FileHost, Want};
 use egui::{Context, Key};
 use serde_json::json;
 

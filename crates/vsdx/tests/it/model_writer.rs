@@ -11,14 +11,14 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
-use diacraft_container::canon::{ContentDiff, Found};
-use diacraft_doc::{
+use rdrawcraft_container::canon::{ContentDiff, Found};
+use rdrawcraft_doc::{
     CellAddr, CellEdit, Document, ForeignData, Format, Media, Owner, Part, PartRole, Rel, Shape, ShapeRef, SheetRef, Value, WriteOrigin,
 };
-use diacraft_opc::{Limits as OpcLimits, Package};
-use diacraft_testkit::model::{fixture_documents, rich_vsdx_bytes, rich_vsdx_original_pkg, rich_vsdx_pkg};
-use diacraft_testkit::package::{NS_2012, NS_R, OD, PK, PageSpec, Pkg, VIS, VsdxBuilder, cell, shape, shape_with};
-use diacraft_vsdx::{Kind, Limits, OriginalBytes, Variant, WriteError, WriteOptions, Written, compare_content, read, write_with};
+use rdrawcraft_opc::{Limits as OpcLimits, Package};
+use rdrawcraft_testkit::model::{fixture_documents, rich_vsdx_bytes, rich_vsdx_original_pkg, rich_vsdx_pkg};
+use rdrawcraft_testkit::package::{NS_2012, NS_R, OD, PK, PageSpec, Pkg, VIS, VsdxBuilder, cell, shape, shape_with};
+use rdrawcraft_vsdx::{Kind, Limits, OriginalBytes, Variant, WriteError, WriteOptions, Written, compare_content, read, write_with};
 
 use crate::drops::Kind as Injected;
 use crate::held::{PLACES, inject};
@@ -144,7 +144,7 @@ pub(crate) fn package_with_extras() -> Vec<u8> {
                 .rel("rId10", &format!("{VIS}master"), "../masters/master1.xml"),
         )
         .page(PageSpec::new(2, "Other").shapes(&shape(1, &cell("PinX", "9"))))
-        .master(diacraft_testkit::package::MasterSpec::new(1, "Box").shapes(&shape(4, &cell("Width", "1"))))
+        .master(rdrawcraft_testkit::package::MasterSpec::new(1, "Box").shapes(&shape(4, &cell("Width", "1"))))
         .with(
             Pkg::new()
                 .part_without_override("/foo/bar.dat", b"0123456789")
@@ -229,7 +229,7 @@ pub(crate) fn places_typed() -> VsdxBuilder {
     VsdxBuilder::new()
         .colors(r##"<ColorEntry IX="24" RGB="#123456"/>"##)
         .face_names(r#"<FaceName NameU="Arial"/>"#)
-        .master(diacraft_testkit::package::MasterSpec::new(3, "M").shapes(r#"<Shape ID="4"/>"#))
+        .master(rdrawcraft_testkit::package::MasterSpec::new(3, "M").shapes(r#"<Shape ID="4"/>"#))
         .page(PageSpec::new(1, "P").shapes(shapes).connects(r#"<Connect FromSheet="1" FromCell="BeginX" ToSheet="2" ToCell="PinX"/>"#).rel(
             "rId1",
             &format!("{OD}image"),
@@ -292,15 +292,15 @@ fn names_package() -> Vec<u8> {
         format!("<Masters xmlns=\"{NS_2012}\" xmlns:r=\"{NS_R}\"><Master ID=\"3\" NameU=\"M\"><PageSheet/><Rel r:id=\"rId9\"/></Master></Masters>");
     let mcontents = format!("<MasterContents xmlns=\"{NS_2012}\"><Shapes><Shape ID=\"4\"/></Shapes></MasterContents>");
     let pkg = Pkg::new()
-        .part("/visio/pages/pages.xml", diacraft_testkit::package::CT_PAGES, pages)
+        .part("/visio/pages/pages.xml", rdrawcraft_testkit::package::CT_PAGES, pages)
         .rel(DOC, "rId50", &format!("{VIS}pages"), "pages/pages.xml")
-        .part("/visio/pages/Page2.XML", diacraft_testkit::package::CT_PAGE, &contents)
-        .part("/visio/other/zz.xml", diacraft_testkit::package::CT_PAGE, &contents)
+        .part("/visio/pages/Page2.XML", rdrawcraft_testkit::package::CT_PAGE, &contents)
+        .part("/visio/other/zz.xml", rdrawcraft_testkit::package::CT_PAGE, &contents)
         .rel("/visio/pages/pages.xml", "rId7", &format!("{VIS}page"), "Page2.XML")
         .rel("/visio/pages/pages.xml", "rId8", &format!("{VIS}page"), "/visio/other/zz.xml")
-        .part("/visio/masters/masters.xml", diacraft_testkit::package::CT_MASTERS, masters)
+        .part("/visio/masters/masters.xml", rdrawcraft_testkit::package::CT_MASTERS, masters)
         .rel(DOC, "rId51", &format!("{VIS}masters"), "masters/masters.xml")
-        .part("/visio/masters/m-three.xml", diacraft_testkit::package::CT_MASTER, mcontents)
+        .part("/visio/masters/m-three.xml", rdrawcraft_testkit::package::CT_MASTER, mcontents)
         .rel("/visio/masters/masters.xml", "rId9", &format!("{VIS}master"), "m-three.xml")
         .default_type("zzz", "application/x-unused")
         .override_without_part("/visio/gone.xml", "application/x-gone");
@@ -337,7 +337,7 @@ fn the_original_layout_of_the_rich_package_is_written_with_only_the_spelling_the
     let written = model_write_as(&doc, true, report.variant.unwrap_or(Variant { kind: Kind::Drawing, macro_enabled: false }));
     let d = diff(&original, &written.bytes);
     // (Its second page has no part, and a drawing's page has one: the part, its row and its `Rel` are the writer's.)
-    let page_two = |x: &diacraft_container::canon::Difference| {
+    let page_two = |x: &rdrawcraft_container::canon::Difference| {
         x.part == "/visio/pages/page2.xml"
             || x.path.contains("Page[1]/Rel")
             || (x.part == "/visio/pages/_rels/pages.xml.rels" && x.path.contains("Relationship#1"))
@@ -474,7 +474,7 @@ fn an_edited_model_save_changes_only_the_edit_and_the_bookkeeping() {
         core.contains("2023-11-14T22:13:20Z") && core.contains("2020-01-02T03:04:05Z"),
         "modified is the save's and created is the file's: {core}"
     );
-    assert!(text_of(&written.bytes, "/docProps/app.xml").contains("<Application>DiaCraft</Application>"));
+    assert!(text_of(&written.bytes, "/docProps/app.xml").contains("<Application>RDrawCraft</Application>"));
 }
 
 #[test]
@@ -499,7 +499,7 @@ fn titled_package(pages: &[&str], titles: &str, counts: (usize, usize)) -> Vec<u
         counts.0, counts.1
     );
     let mut builder =
-        VsdxBuilder::new().app(&app).master(diacraft_testkit::package::MasterSpec::new(1, "Box").shapes(&shape(4, &cell("Width", "1"))));
+        VsdxBuilder::new().app(&app).master(rdrawcraft_testkit::package::MasterSpec::new(1, "Box").shapes(&shape(4, &cell("Width", "1"))));
     for (i, name) in pages.iter().enumerate() {
         builder = builder.page(PageSpec::new(u32::try_from(i + 1).unwrap(), name).shapes(&shape(1, &cell("PinX", "1"))));
     }
@@ -528,7 +528,7 @@ fn the_page_names_of_app_xml_follow_the_pages_of_an_edited_model_save_and_only_t
     assert_eq!(listed(&written.bytes), ["B", "Box"]);
     let app = text_of(&written.bytes, "/docProps/app.xml");
     assert!(app.contains("<vt:lpstr>Seiten</vt:lpstr>") && app.contains("<vt:lpstr>Masters</vt:lpstr>"), "the labels are the user's and stay: {app}");
-    assert!(app.contains("<Application>DiaCraft</Application>"), "{app}");
+    assert!(app.contains("<Application>RDrawCraft</Application>"), "{app}");
     // Added, and removed.
     let (mut doc, _) = read_ok(&original);
     doc.add_page(Some("C")).unwrap();
@@ -560,10 +560,10 @@ fn lists_of_names_that_cannot_be_told_apart_are_left_and_the_save_says_so() {
 
 /// A drawing of the page `A` and one master, `Box`, whose `app.xml` lists the pages in one group and no other, as a template the writer made from nothing does.
 fn one_group_package() -> Vec<u8> {
-    let app = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/extended-properties\" xmlns:vt=\"http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes\"><Application>DiaCraft</Application><HeadingPairs><vt:vector size=\"2\" baseType=\"variant\"><vt:variant><vt:lpstr>Pages</vt:lpstr></vt:variant><vt:variant><vt:i4>1</vt:i4></vt:variant></vt:vector></HeadingPairs><TitlesOfParts><vt:vector size=\"1\" baseType=\"lpstr\"><vt:lpstr>A</vt:lpstr></vt:vector></TitlesOfParts></Properties>";
+    let app = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/extended-properties\" xmlns:vt=\"http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes\"><Application>RDrawCraft</Application><HeadingPairs><vt:vector size=\"2\" baseType=\"variant\"><vt:variant><vt:lpstr>Pages</vt:lpstr></vt:variant><vt:variant><vt:i4>1</vt:i4></vt:variant></vt:vector></HeadingPairs><TitlesOfParts><vt:vector size=\"1\" baseType=\"lpstr\"><vt:lpstr>A</vt:lpstr></vt:vector></TitlesOfParts></Properties>";
     VsdxBuilder::new()
         .app(app)
-        .master(diacraft_testkit::package::MasterSpec::new(1, "Box").shapes(&shape(4, &cell("Width", "1"))))
+        .master(rdrawcraft_testkit::package::MasterSpec::new(1, "Box").shapes(&shape(4, &cell("Width", "1"))))
         .page(PageSpec::new(1, "A").shapes(&shape(1, &cell("PinX", "1"))))
         .build()
 }
@@ -585,7 +585,7 @@ fn a_new_documents_lists_of_names_are_made_from_the_model_where_the_templates_ca
     assert_eq!(copy.warnings, Vec::<String>::new());
     assert_eq!(listed(&copy.bytes), ["B", "Box"]);
     let app = text_of(&copy.bytes, "/docProps/app.xml");
-    assert!(app.contains("<Application>DiaCraft</Application>"), "{app}");
+    assert!(app.contains("<Application>RDrawCraft</Application>"), "{app}");
     assert_eq!(
         app.matches("<HeadingPairs>").count() + app.matches("<TitlesOfParts>").count(),
         2,
@@ -684,12 +684,12 @@ fn title_and_property_changes_are_written() {
         props.creator = None;
         props.company = Some(Arc::from("Company"));
         props.keywords = Some(Arc::from("k1, k2"));
-        props.custom.push(diacraft_doc::CustomProp {
+        props.custom.push(rdrawcraft_doc::CustomProp {
             format: Format::Vsdx,
             name: Arc::from("Added"),
             value_type: Arc::from("vt:lpwstr"),
             value: Arc::from("v"),
-            raw: diacraft_doc::RawAttrs::from_pairs([("fmtid", "{D5CDD505-2E9C-101B-9397-08002B2CF9AE}"), ("pid", "5")]),
+            raw: rdrawcraft_doc::RawAttrs::from_pairs([("fmtid", "{D5CDD505-2E9C-101B-9397-08002B2CF9AE}"), ("pid", "5")]),
         });
     }
     let check = |written: &Written, how: &str| {
@@ -736,11 +736,11 @@ fn the_unknown_elements_of_the_document_are_written_by_both_writers() {
     assert!(text.contains("<DocumentSettings TopPage=\"0\">") && text.contains("<EventList/>"), "{text}");
     // A change to them, in a save into the file, is written too (it was refused).
     let mut list = doc.passthrough.nodes_mut().clone();
-    list.push(diacraft_doc::Placed {
+    list.push(rdrawcraft_doc::Placed {
         after: 3,
-        node: diacraft_doc::RawNode::Element(diacraft_doc::RawElement {
+        node: rdrawcraft_doc::RawNode::Element(rdrawcraft_doc::RawElement {
             name: Arc::from("HeaderFooter"),
-            attrs: diacraft_doc::RawAttrs::new(),
+            attrs: rdrawcraft_doc::RawAttrs::new(),
             children: vec![],
         }),
     });
@@ -767,7 +767,7 @@ fn every_built_in_templates_model_writes_with_no_original() {
         assert_eq!(back.themes.len(), doc.themes.len(), "{id}");
         assert_eq!(back.styles, doc.styles, "{id}");
         assert_eq!(back.passthrough, doc.passthrough, "{id}: the document settings of the template are written back");
-        assert_eq!(back.diacraft, doc.diacraft, "{id}");
+        assert_eq!(back.rdrawcraft, doc.rdrawcraft, "{id}");
         count += 1;
     }
     assert!(count >= 2, "{count} templates");
@@ -793,9 +793,9 @@ fn signature_parts_are_kept_and_the_save_says_they_no_longer_match() {
 
 /// A picture in a shape that names no relationship: what another format's reader makes.
 pub(crate) fn new_picture_shape(id: u32, picture: &Arc<Media>) -> Shape {
-    let attrs = diacraft_doc::RawAttrs::from_pairs([("ForeignType", "Bitmap"), ("CompressionType", "PNG")]);
+    let attrs = rdrawcraft_doc::RawAttrs::from_pairs([("ForeignType", "Bitmap"), ("CompressionType", "PNG")]);
     let foreign = ForeignData { attrs, rel_id: None, picture: Some(Arc::clone(picture)), ..ForeignData::default() };
-    Shape { id, kind: diacraft_doc::ShapeType::Foreign, foreign: Some(Arc::new(foreign)), ..Shape::default() }
+    Shape { id, kind: rdrawcraft_doc::ShapeType::Foreign, foreign: Some(Arc::new(foreign)), ..Shape::default() }
 }
 
 pub(crate) fn picture(part: &str, bytes: &[u8]) -> Arc<Media> {
@@ -860,7 +860,7 @@ fn a_new_picture_without_a_rel_id_gets_a_media_part() {
     // Two shapes that show one picture are one part.
     page_mut.shapes.push(Arc::new(new_picture_shape(2, &media)));
     // A document that came from no package has no relationships of its own: the writer makes them.
-    doc.vsdx = Some(Arc::new(diacraft_doc::VsdxHeld::default()));
+    doc.vsdx = Some(Arc::new(rdrawcraft_doc::VsdxHeld::default()));
     let written = model_write(&doc, false);
     let p = parts(&written.bytes);
     let images: Vec<&String> = p.keys().filter(|k| k.starts_with("/visio/media/")).collect();
@@ -906,7 +906,7 @@ fn a_held_rel_from_a_deleted_page_is_dropped() {
     // No relationship is left that comes from a part that is not there.
     let pkg = package(&written.bytes);
     for name in pkg.parts() {
-        if let Some(source) = diacraft_opc::name::rels_source(name) {
+        if let Some(source) = rdrawcraft_opc::name::rels_source(name) {
             assert!(source == "/" || pkg.part(&source).is_some(), "{name} belongs to no part");
         }
     }
@@ -920,9 +920,9 @@ fn two_pages_that_name_one_part_are_written_one_part() {
         "<Pages xmlns=\"{NS_2012}\" xmlns:r=\"{NS_R}\"><Page ID=\"1\" Name=\"A\"><PageSheet/><Rel r:id=\"rId1\"/></Page><Page ID=\"2\" Name=\"B\"><PageSheet/><Rel r:id=\"rId2\"/></Page></Pages>"
     );
     let pkg = Pkg::new()
-        .part("/visio/pages/pages.xml", diacraft_testkit::package::CT_PAGES, pages)
+        .part("/visio/pages/pages.xml", rdrawcraft_testkit::package::CT_PAGES, pages)
         .rel(DOC, "rId50", &format!("{VIS}pages"), "pages/pages.xml")
-        .part("/visio/pages/one.xml", diacraft_testkit::package::CT_PAGE, shared)
+        .part("/visio/pages/one.xml", rdrawcraft_testkit::package::CT_PAGE, shared)
         .rel("/visio/pages/pages.xml", "rId1", &format!("{VIS}page"), "one.xml")
         .rel("/visio/pages/pages.xml", "rId2", &format!("{VIS}page"), "one.xml");
     let bytes = VsdxBuilder::new().without_pages_part().with(pkg).build();
@@ -954,7 +954,7 @@ pub(crate) fn app_with(heading: &str, titles: &str) -> Vec<u8> {
     );
     VsdxBuilder::new()
         .app(&app)
-        .master(diacraft_testkit::package::MasterSpec::new(1, "Box").shapes(&shape(4, &cell("Width", "1"))))
+        .master(rdrawcraft_testkit::package::MasterSpec::new(1, "Box").shapes(&shape(4, &cell("Width", "1"))))
         .page(PageSpec::new(1, "A").shapes(&shape(1, &cell("PinX", "1"))))
         .build()
 }
@@ -1044,27 +1044,27 @@ fn the_pages_group_is_told_by_the_masters_group_and_follows_the_pages() {
 // ----------------------------------------------------------------------------------------------- kept content is charged
 
 /// `n` unknown text nodes of a mebibyte each that name one allocation: the model holds a mebibyte, and the part they make is more than a part may be.
-fn heavy_nodes() -> Vec<diacraft_doc::RawNode> {
+fn heavy_nodes() -> Vec<rdrawcraft_doc::RawNode> {
     let text: Arc<str> = Arc::from("x".repeat(1 << 20).as_str());
-    (0..520).map(|_| diacraft_doc::RawNode::Text(Arc::clone(&text))).collect()
+    (0..520).map(|_| rdrawcraft_doc::RawNode::Text(Arc::clone(&text))).collect()
 }
 
-fn heavy() -> diacraft_doc::Passthrough {
-    diacraft_doc::Passthrough::from_nodes(heavy_nodes().into_iter().map(|node| diacraft_doc::Placed { after: 0, node }).collect())
+fn heavy() -> rdrawcraft_doc::Passthrough {
+    rdrawcraft_doc::Passthrough::from_nodes(heavy_nodes().into_iter().map(|node| rdrawcraft_doc::Placed { after: 0, node }).collect())
 }
 
-fn heavy_kept() -> diacraft_doc::Kept {
-    diacraft_doc::Kept { raw: diacraft_doc::RawAttrs::new(), kept: heavy() }
+fn heavy_kept() -> rdrawcraft_doc::Kept {
+    rdrawcraft_doc::Kept { raw: rdrawcraft_doc::RawAttrs::new(), kept: heavy() }
 }
 
-fn heavy_element(name: &str) -> diacraft_doc::RawElement {
-    diacraft_doc::RawElement { name: Arc::from(name), attrs: diacraft_doc::RawAttrs::new(), children: heavy_nodes() }
+fn heavy_element(name: &str) -> rdrawcraft_doc::RawElement {
+    rdrawcraft_doc::RawElement { name: Arc::from(name), attrs: rdrawcraft_doc::RawAttrs::new(), children: heavy_nodes() }
 }
 
 /// A drawing the model writer writes, with nothing else in it.
 fn model_only() -> Document {
     let mut doc = Document::new_blank();
-    doc.vsdx = Some(Arc::new(diacraft_doc::VsdxHeld::default()));
+    doc.vsdx = Some(Arc::new(rdrawcraft_doc::VsdxHeld::default()));
     doc
 }
 
@@ -1090,24 +1090,24 @@ fn the_unknown_elements_of_the_document_are_charged_to_the_part_before_they_are_
 #[test]
 fn what_a_colour_entry_a_face_the_windows_and_the_solution_keep_is_charged_before_it_is_made() {
     let mut doc = model_only();
-    doc.colors = Arc::new(vec![diacraft_doc::ColorEntry { ix: 24, rgb: Arc::from("#000000") }]);
+    doc.colors = Arc::new(vec![rdrawcraft_doc::ColorEntry { ix: 24, rgb: Arc::from("#000000") }]);
     doc.ext.make_mut().vsdx.0.push((Arc::from("ColorEntry/24"), heavy_kept()));
     refused_for_the_room_of_a_part(try_write(&doc, &options(true)), "a colour entry");
 
     let mut doc = model_only();
-    let mut face = diacraft_doc::FaceName { name_u: Arc::from("Arial"), raw: diacraft_doc::RawAttrs::new(), ext: Default::default() };
+    let mut face = rdrawcraft_doc::FaceName { name_u: Arc::from("Arial"), raw: rdrawcraft_doc::RawAttrs::new(), ext: Default::default() };
     face.ext.make_mut().vsdx.0.push((Arc::from("FaceName"), heavy_kept()));
     doc.fonts = Arc::new(vec![face]);
     refused_for_the_room_of_a_part(try_write(&doc, &options(true)), "a face");
 
     let mut doc = model_only();
-    let held = diacraft_doc::VsdxHeld { windows: Some(Arc::new(heavy_element("Windows"))), ..diacraft_doc::VsdxHeld::default() };
+    let held = rdrawcraft_doc::VsdxHeld { windows: Some(Arc::new(heavy_element("Windows"))), ..rdrawcraft_doc::VsdxHeld::default() };
     doc.vsdx = Some(Arc::new(held));
     refused_for_the_room_of_a_part(try_write(&doc, &options(true)), "windows.xml");
 
     let mut doc = model_only();
-    doc.diacraft = Some(Arc::new(heavy_element("Data")));
-    refused_for_the_room_of_a_part(try_write(&doc, &options(true)), "the DiaCraft data");
+    doc.rdrawcraft = Some(Arc::new(heavy_element("Data")));
+    refused_for_the_room_of_a_part(try_write(&doc, &options(true)), "the RDrawCraft data");
 }
 
 // ------------------------------------------------------------------------------------------------------------ stencils, windows, hostile names
@@ -1116,7 +1116,7 @@ fn what_a_colour_entry_a_face_the_windows_and_the_solution_keep_is_charged_befor
 fn a_stencil_is_written_as_a_stencil_with_pages_that_have_no_part() {
     let bytes = VsdxBuilder::new()
         .document_type("application/vnd.ms-visio.stencil.main+xml") // brand-ok: a content type the format defines
-        .master(diacraft_testkit::package::MasterSpec::new(1, "Box").shapes(&shape(4, &cell("Width", "1"))))
+        .master(rdrawcraft_testkit::package::MasterSpec::new(1, "Box").shapes(&shape(4, &cell("Width", "1"))))
         .page(PageSpec::new(1, "P").without_part())
         .build();
     let written = visit("a stencil", &bytes);
@@ -1178,14 +1178,14 @@ fn names_and_ids_no_package_may_have_are_replaced_and_held_names_are_refused_in_
     assert_eq!(rels.len(), 2, "two pages do not name one row for two parts");
     // Two held parts that are one name are one part, and the save says so; a held part no package can hold is refused, in words.
     let mut dup = Document::new_blank();
-    dup.vsdx = Some(Arc::new(diacraft_doc::VsdxHeld::default()));
+    dup.vsdx = Some(Arc::new(rdrawcraft_doc::VsdxHeld::default()));
     let held = |name: &str| -> Arc<Part> {
         Arc::new(Part {
             format: Format::Vsdx,
             name: Arc::from(name),
             media_type: Arc::from("application/x-a"),
             role: PartRole::Other,
-            manifest: diacraft_doc::RawAttrs::new(),
+            manifest: rdrawcraft_doc::RawAttrs::new(),
             rels: Arc::new(Vec::new()),
             bytes: Arc::from(&b"x"[..]),
         })
@@ -1196,7 +1196,7 @@ fn names_and_ids_no_package_may_have_are_replaced_and_held_names_are_refused_in_
     assert_eq!(read_ok(&written.bytes).0.parts.len(), 1);
     assert!(written.warnings.iter().any(|w| w.contains("another part has its name")), "{:?}", written.warnings);
     let mut bad = Document::new_blank();
-    bad.vsdx = Some(Arc::new(diacraft_doc::VsdxHeld::default()));
+    bad.vsdx = Some(Arc::new(rdrawcraft_doc::VsdxHeld::default()));
     bad.parts.push(held("no-slash.dat"));
     let refused = try_write(&bad, &options(true)).expect_err("a name with no slash");
     assert!(refused.to_string().contains("cannot be made") || refused.to_string().contains("part"), "{refused}");
@@ -1248,8 +1248,8 @@ fn a_save_into_the_file_a_model_save_made_is_no_edit() {
     }
     // The same for a drawing made new: the model writer gives it the settings and faces a new drawing's file has, and the model it hands back is the caller's.
     let mut doc = Document::new_blank();
-    doc.set_snap_words(&diacraft_doc::SnapWords { glue: Some(Arc::from("9")), ..diacraft_doc::SnapWords::default() });
-    doc.vsdx = Some(Arc::new(diacraft_doc::VsdxHeld::default()));
+    doc.set_snap_words(&rdrawcraft_doc::SnapWords { glue: Some(Arc::from("9")), ..rdrawcraft_doc::SnapWords::default() });
+    doc.vsdx = Some(Arc::new(rdrawcraft_doc::VsdxHeld::default()));
     let first = model_write(&doc, false);
     let spliced = write_with(&doc, Some(&OriginalBytes { bytes: &first.bytes, baseline: Some(&first.document) }), &options(false))
         .unwrap_or_else(|e| panic!("{e}"));
@@ -1278,7 +1278,7 @@ fn model_parts_and_rels_are_what_the_model_holds_for_a_package_made_of_nothing_e
             name: Arc::from(name),
             media_type: Arc::from(ct),
             role: PartRole::Other,
-            manifest: diacraft_doc::RawAttrs::new(),
+            manifest: rdrawcraft_doc::RawAttrs::new(),
             rels: Arc::new(rels),
             bytes: Arc::from(bytes),
         })
@@ -1296,7 +1296,7 @@ fn model_parts_and_rels_are_what_the_model_holds_for_a_package_made_of_nothing_e
         }],
     ));
     doc.parts.push(part("/custom/b.bin", "application/x-a", b"bbb", Vec::new()));
-    doc.vsdx = Some(Arc::new(diacraft_doc::VsdxHeld {
+    doc.vsdx = Some(Arc::new(rdrawcraft_doc::VsdxHeld {
         rels: vec![Rel {
             source: Arc::from("/"),
             id: Arc::from("rId77"),
@@ -1304,7 +1304,7 @@ fn model_parts_and_rels_are_what_the_model_holds_for_a_package_made_of_nothing_e
             target: Arc::from("custom/a.bin"),
             external: false,
         }],
-        ..diacraft_doc::VsdxHeld::default()
+        ..rdrawcraft_doc::VsdxHeld::default()
     }));
     let written = model_write(&doc, true);
     let p = parts(&written.bytes);
@@ -1353,7 +1353,7 @@ fn splice_save(original: &[u8], edit: impl FnOnce(&mut Document)) -> Written {
 fn a_change_to_any_field_of_the_properties_is_an_edit_the_save_stamps_and_a_time_or_a_custom_list_alone_is_not() {
     let original = props_package();
     let stamp = "2023-11-14T22:13:20Z";
-    type Setter = fn(&mut diacraft_doc::DocProps);
+    type Setter = fn(&mut rdrawcraft_doc::DocProps);
     let fields: [(&str, &str, Setter); 12] = [
         ("subject", "/docProps/core.xml", |p| p.subject = Some(Arc::from("v"))),
         ("creator", "/docProps/core.xml", |p| p.creator = Some(Arc::from("v"))),
@@ -1373,11 +1373,11 @@ fn a_change_to_any_field_of_the_properties_is_an_edit_the_save_stamps_and_a_time
         assert!(text_of(&written.bytes, part).contains(">v</"), "{name} is written to {part}");
         let core = text_of(&written.bytes, "/docProps/core.xml");
         assert!(core.contains(stamp), "a change to {name} is an edit, and the save stamps `modified`: {core}");
-        assert!(text_of(&written.bytes, "/docProps/app.xml").contains("<Application>DiaCraft</Application>"), "{name}");
+        assert!(text_of(&written.bytes, "/docProps/app.xml").contains("<Application>RDrawCraft</Application>"), "{name}");
     }
     // A time of the model alone is not a field of the properties: nothing is edited, and the core part is the file's own.
     for (name, set) in [
-        ("created", (|p: &mut diacraft_doc::DocProps| p.created = Some(Arc::from("2000-01-01T00:00:00Z"))) as Setter),
+        ("created", (|p: &mut rdrawcraft_doc::DocProps| p.created = Some(Arc::from("2000-01-01T00:00:00Z"))) as Setter),
         ("modified", |p| p.modified = Some(Arc::from("2000-01-01T00:00:00Z"))),
     ] {
         let written = splice_save(&original, |doc| set(Arc::make_mut(&mut doc.props)));
@@ -1407,13 +1407,13 @@ fn a_change_to_any_field_of_the_properties_is_an_edit_the_save_stamps_and_a_time
 fn the_custom_properties_of_the_model_are_charged_to_the_part_before_they_are_made_by_both_writers() {
     // 520 properties of one mebibyte that name one allocation: the model holds a mebibyte, and the part they make is more than a part may be.
     let text: Arc<str> = Arc::from("x".repeat(1 << 20).as_str());
-    let props: Vec<diacraft_doc::CustomProp> = (0..520)
-        .map(|i| diacraft_doc::CustomProp {
+    let props: Vec<rdrawcraft_doc::CustomProp> = (0..520)
+        .map(|i| rdrawcraft_doc::CustomProp {
             format: Format::Vsdx,
             name: Arc::from(format!("P{i}")),
             value_type: Arc::from("vt:lpwstr"),
             value: Arc::clone(&text),
-            raw: diacraft_doc::RawAttrs::new(),
+            raw: rdrawcraft_doc::RawAttrs::new(),
         })
         .collect();
     let mut doc = model_only();

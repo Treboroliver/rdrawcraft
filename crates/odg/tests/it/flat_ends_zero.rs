@@ -5,8 +5,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::TextPart;
-use diacraft_odg::{SaveNote, Written};
+use rdrawcraft_doc::TextPart;
+use rdrawcraft_odg::{SaveNote, Written};
 
 use crate::drawing::Drawing;
 use crate::flat::Flat;
@@ -42,7 +42,7 @@ fn read_ends(bytes: &[u8]) -> [f64; 4] {
     [num_of(s, "BeginArrow"), num_of(s, "BeginArrowSize"), num_of(s, "EndArrow"), num_of(s, "EndArrowSize")]
 }
 
-/// A new connector with line ends is saved with DiaCraft's markers in `office:styles`, named by number and band class, drawn as the
+/// A new connector with line ends is saved with RDrawCraft's markers in `office:styles`, named by number and band class, drawn as the
 /// package's are, and the style names them with the widths the package writes. Without an `office:styles` the flat document is given one at its place; with one,
 /// the markers go into it.
 #[test]
@@ -88,7 +88,7 @@ fn a_new_line_end_is_written_into_a_flat_document_as_the_package_writes_it() {
     }
 }
 
-/// Two lines with markers `t23` and `t44`; the second line is deleted and the markers of DiaCraft's name that no style names go: `t44` is taken
+/// Two lines with markers `t23` and `t44`; the second line is deleted and the markers of RDrawCraft's name that no style names go: `t44` is taken
 /// out of `office:styles` of the flat document as it is of `styles.xml`, with the white space that was its own, and another producer's marker is not.
 #[test]
 fn a_marker_no_style_names_after_the_save_is_taken_out_of_a_flat_document_and_another_producers_is_not() {
@@ -98,11 +98,11 @@ fn a_marker_no_style_names_after_the_save_is_taken_out_of_a_flat_document_and_an
         Arc::make_mut(o.doc.pages.get_mut(0).unwrap()).shapes.remove(1);
     });
     let names = |markers: Vec<String>| -> Vec<String> { markers.iter().map(|m| attr(m, "draw:name").unwrap()).collect() };
-    assert_eq!(names(markers(&p.bytes)), ["Arrow", "DiaCraft_20_end_20_14_20_t23"], "the package");
-    assert_eq!(names(flat_markers(&f.bytes)), ["Arrow", "DiaCraft_20_end_20_14_20_t23"], "the flat document");
+    assert_eq!(names(markers(&p.bytes)), ["Arrow", "RDrawCraft_20_end_20_14_20_t23"], "the package");
+    assert_eq!(names(flat_markers(&f.bytes)), ["Arrow", "RDrawCraft_20_end_20_14_20_t23"], "the flat document");
     let flat = text_of(&f.bytes);
     assert!(flat.contains(FOREIGN_ARROW) && flat.contains(MARKER_T23), "the others are as they were");
-    assert!(flat.contains("draw:marker-end=\"DiaCraft_20_end_20_14_20_t23\"") && !flat.contains("t44"), "{flat}");
+    assert!(flat.contains("draw:marker-end=\"RDrawCraft_20_end_20_14_20_t23\"") && !flat.contains("t44"), "{flat}");
     // A save that touches a line and orphans nothing leaves a marker no style names where it is.
     let mut o = open_bytes(Flat::of(&Drawing::a4().common(&format!("{MARKER_T23}{MARKER_T44}")).auto(TWO_STYLES).page(&two_connectors())).bytes());
     let id = o.doc.pages.get(0).unwrap().shapes.get(0).unwrap().id;

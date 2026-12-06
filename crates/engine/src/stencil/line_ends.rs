@@ -1,6 +1,6 @@
 //! The hidden line-end masters (DD18).
 //!
-//! A line end that is a master of DiaCraft's own form (a filled diamond for UML composition) is a **hidden built-in master**: it is in no stencil, so no listing, window or search shows it
+//! A line end that is a master of RDrawCraft's own form (a filled diamond for UML composition) is a **hidden built-in master**: it is in no stencil, so no listing, window or search shows it
 //! And a connector that uses it names it in `More::brings`, so that `ensure_master` copies it into the drawing first. They are series 22 in their GUIDs (`D1AC0016-...`, ids
 //! `line-end.<name>`).
 //!
@@ -11,7 +11,7 @@
 //! * its alignment box is square, `Width` equal to `Height` (called `h`), and an unscaled end is as tall as the line is heavy at Medium size. The drawing is not inside the box:
 //!   the filled diamond's one closed section runs from the tip back `20 h` along the line, with its sides `10 h` back and `5 h` across it, so that it is twice as long as it is wide
 //!   And at the default weight of 0.75 point it is 15 points long and 7.5 across;
-//! * its section is filled and draws no outline (`NoLine`), and the shape's own fill is black, which is what a program draws it in that takes the master's own look. DiaCraft draws it in
+//! * its section is filled and draws no outline (`NoLine`), and the shape's own fill is black, which is what a program draws it in that takes the master's own look. RDrawCraft draws it in
 //!   the line's colour, as it does every mark.
 
 use super::{Dress, Flag, MasterSpec, More, Outline, PathSpec, Seg, TextBox, fh, fw, mix};
@@ -67,7 +67,7 @@ pub(super) fn pattern_flags(spec: &MasterSpec) -> u32 {
 /// left as it is built. `width` and `height` are the master's default size.
 pub(super) fn pin_at_tip(
     spec: &MasterSpec,
-    cells: &mut std::collections::BTreeMap<diacraft_doc::CellName, diacraft_doc::Cell>,
+    cells: &mut std::collections::BTreeMap<rdrawcraft_doc::CellName, rdrawcraft_doc::Cell>,
     width: f64,
     height: f64,
 ) {

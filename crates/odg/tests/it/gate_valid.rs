@@ -9,9 +9,9 @@
 //! `ODF_SCHEMA_RNG` names it (`model_safe::schema_errors`); the tests also assert the values of the attributes themselves, so that they are red without the schema. Every input is built in
 //! code from the ODF 1.4 Part 3 vocabulary.
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::Document;
-use diacraft_odg::{Limits, WriteOptions, read, write_with};
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::Document;
+use rdrawcraft_odg::{Limits, WriteOptions, read, write_with};
 
 use crate::drawing::Drawing;
 use crate::model_safe::{model_same, schema_errors};
@@ -40,7 +40,7 @@ fn values(el: &El, name: &str, out: &mut Vec<String>) {
 
 /// The values of the attribute `name` in the part `part_name` of `bytes`.
 fn attribute_values(bytes: &[u8], part_name: &str, name: &str) -> Vec<String> {
-    let root = diacraft_container::xml::parse(part(bytes, part_name).as_bytes()).unwrap();
+    let root = rdrawcraft_container::xml::parse(part(bytes, part_name).as_bytes()).unwrap();
     let mut out = Vec::new();
     values(&root, name, &mut out);
     out
@@ -72,7 +72,7 @@ fn weights() -> Vec<(&'static str, Vec<u8>)> {
     ]
 }
 
-/// **The weight of a style that ODF 1.4 has no value for is written as the value it has nearest, and the weight itself rides in DiaCraft's own attribute** on the same element, so that a read
+/// **The weight of a style that ODF 1.4 has no value for is written as the value it has nearest, and the weight itself rides in RDrawCraft's own attribute** on the same element, so that a read
 /// of the file written gives the weight back: the model read from the file written is the one read from the file visited (the style's held spelling and its property no cell reads).
 #[test]
 fn a_weight_odf_1_4_has_no_value_for_is_written_as_one_it_has_and_comes_back() {
@@ -86,7 +86,7 @@ fn a_weight_odf_1_4_has_no_value_for_is_written_as_one_it_has_and_comes_back() {
         let styles = part(&written, "styles.xml");
         assert!(styles.contains(r#"diacraft:older-font-weight="250""#), "{what}: the weight it had rides on the same element: {styles}");
         assert_valid(&written, what);
-        // A DiaCraft read gives the weight back: the same model as the file the visit began with.
+        // A RDrawCraft read gives the weight back: the same model as the file the visit began with.
         assert_eq!(model_same(&model(&source), &model(&written)), Ok(()), "{what}");
         let light = model(&written).styles.iter().find(|s| s.name_u.as_deref() == Some("Light")).cloned().expect("the style sheet");
         let odf = &light.ext.get().expect("its own slot").odf;
@@ -148,7 +148,7 @@ fn text_box(para: &str) -> String {
 }
 
 /// **A paragraph style's text properties are written the same way**: a paragraph style named by a paragraph, whose text properties say a weight ODF 1.4 lists no value for, is written
-/// with the values it lists nearest, the values it had ride in DiaCraft's own attributes beside them (as `text:enable-numbering` of such a style does), and a read gives them back. (The text
+/// with the values it lists nearest, the values it had ride in RDrawCraft's own attributes beside them (as `text:enable-numbering` of such a style does), and a read gives them back. (The text
 /// properties of a style a *run* names are the run's cells': the `Style` cell writes the group.)
 #[test]
 fn the_text_properties_of_a_paragraph_style_a_paragraph_names_are_written_in_the_form_odf_1_4_takes_and_come_back() {
@@ -176,7 +176,7 @@ fn the_text_properties_of_a_paragraph_style_a_paragraph_names_are_written_in_the
     };
     assert_eq!(kept(&written), kept(&source));
     assert_eq!(kept(&source).len(), 1, "the style is kept: its weight is a property no cell reads");
-    // (A second visit of the file written is not asserted here: the text of a frame the first visit wrote rides in DiaCraft's data, and the second visit writes its paragraph's style anew, without
+    // (A second visit of the file written is not asserted here: the text of a frame the first visit wrote rides in RDrawCraft's data, and the second visit writes its paragraph's style anew, without
     // the weight no cell reads, on the base as well; the text writer's.)
 }
 
@@ -245,16 +245,16 @@ fn unused(doc: &Document) -> Vec<String> {
 }
 
 /// The properties element of the kept style `family/name` of `doc`, as the reader keeps it, whose local name is `holder`.
-fn kept_props(doc: &Document, family: &str, name: &str, holder: &str) -> Option<diacraft_doc::RawElement> {
+fn kept_props(doc: &Document, family: &str, name: &str, holder: &str) -> Option<rdrawcraft_doc::RawElement> {
     let kept = doc.ext.get()?.odf.styles.iter().find(|s| &*s.family == family && &*s.name == name)?;
     kept.element.children.iter().find_map(|c| match c {
-        diacraft_doc::RawNode::Element(e) if e.name.rsplit(':').next() == Some(holder) => Some(e.clone()),
+        rdrawcraft_doc::RawNode::Element(e) if e.name.rsplit(':').next() == Some(holder) => Some(e.clone()),
         _ => None,
     })
 }
 
 /// **An automatic style that nothing names, kept whole, is written as a style a paragraph names is** (`write/text/model.rs`): the attribute the schemas of 1.2 and 1.4 have no place for on its
-/// paragraph properties moves into DiaCraft's own attribute, and the read of the file written gives it back where it stood.
+/// paragraph properties moves into RDrawCraft's own attribute, and the read of the file written gives it back where it stood.
 #[test]
 fn an_unused_style_with_text_enable_numbering_is_written_in_the_form_odf_1_4_takes_and_comes_back() {
     let in_content = old(&Drawing::a4().auto(GR1).auto(NUMBERED).page(&rect("gr1")));
@@ -268,7 +268,7 @@ fn an_unused_style_with_text_enable_numbering_is_written_in_the_form_odf_1_4_tak
         let (written, _) = visit(&source).unwrap_or_else(|e| panic!("{what}: {e}"));
         let text = part(&written, part_name);
         assert!(!text.contains("text:enable-numbering"), "{what}: the attribute is in no part of 1.4: {text}");
-        assert!(text.contains(r#"diacraft:older-enable-numbering="false""#), "{what}: it rides in DiaCraft's own attribute: {text}");
+        assert!(text.contains(r#"diacraft:older-enable-numbering="false""#), "{what}: it rides in RDrawCraft's own attribute: {text}");
         assert_valid(&written, what);
         // The read gives it back where it stood: the model is the one the file visited gave, and the carrier is no attribute of the style.
         let (before, after) = (model(&source), model(&written));

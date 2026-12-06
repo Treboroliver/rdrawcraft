@@ -8,13 +8,13 @@
 //!   and the master's are left as they are;
 //! * the other cells of the group that a command writes (`VerticalAlign`, the only one) are written the same way.
 //!
-//! Each of the writers is read: a new drawing, a drawing opened from `.diacraft` (the model writer), a drawing opened from an `.odg` and saved as a VSDX file, and a VSDX file
+//! Each of the writers is read: a new drawing, a drawing opened from `.rdrawcraft` (the model writer), a drawing opened from an `.odg` and saved as a VSDX file, and a VSDX file
 //! saved over itself (the splice writer), for a shape that has no master (a text box) and for an instance of a master. Every input is built in code.
 
-use diacraft_engine::Session;
-use diacraft_opc::xml::{self, El, Node};
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
+use rdrawcraft_engine::Session;
+use rdrawcraft_opc::xml::{self, El, Node};
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
 use serde_json::{Value, json};
 
 use crate::edit::drop_shape;
@@ -139,13 +139,13 @@ fn a_new_drawing_is_written_with_the_shapes_own_text_direction_directly_under_ea
 }
 
 #[test]
-fn a_drawing_opened_from_diacraft_and_saved_as_a_vsdx_file_is_written_the_same_way() {
+fn a_drawing_opened_from_rdrawcraft_and_saved_as_a_vsdx_file_is_written_the_same_way() {
     // The model writer: the drawing came from no VSDX file.
     let dir = Dir::new();
     let (mut s, text_box, instance) = drawn();
-    run(&mut s, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
     let mut again = Session::new();
-    run(&mut again, "file.open", json!({ "path": dir.path("a.diacraft") }));
+    run(&mut again, "file.open", json!({ "path": dir.path("a.rdrawcraft") }));
     assert_eq!(ids(&again), [text_box, instance]);
     assert_eq!(seen(&mut again, text_box), json!({ "vertical": true, "valign": "top" }));
     run(&mut again, "file.save_as", json!({ "path": dir.path("b.vsdx") }));
@@ -228,7 +228,7 @@ fn foreign() -> Vec<u8> {
 #[test]
 fn the_text_direction_of_every_writer_reads_back_from_the_formats_the_program_saves() {
     let dir = Dir::new();
-    for name in ["out.diacraft", "out.vsdx", "out.odg"] {
+    for name in ["out.rdrawcraft", "out.vsdx", "out.odg"] {
         let (mut s, text_box, instance) = drawn();
         run(&mut s, "file.save_as", json!({ "path": dir.path(name) }));
         let mut again = Session::new();

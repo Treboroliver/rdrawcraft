@@ -6,7 +6,7 @@
 //!
 //! # The order of a read, and why
 //!
-//! 1. **The archive's directory**, by the container (`diacraft_container::zip`), with its [`Plain`] judge: names compared exactly (no case
+//! 1. **The archive's directory**, by the container (`rdrawcraft_container::zip`), with its [`Plain`] judge: names compared exactly (no case
 //!    folding, `Object 1/` and `object 1/` are two entries, two of one name are `duplicate_part`, `..` is `path_traversal`), folders kept
 //!    Every cap of R6, encryption flags and methods other than stored and deflate refused. Nothing is inflated. The manifest's
 //!    entry is held to [`Limits::max_manifest_bytes`] by its header and by what it really inflates to.
@@ -39,17 +39,17 @@
 //! # Writing
 //!
 //! [`copy_unchanged`] writes a package again with every entry copied as it is, by the container's
-//! [`ArchiveWriter::copy`](diacraft_container::zip::ArchiveWriter::copy): what an unedited save is, and what the round trip of the
+//! [`ArchiveWriter::copy`](rdrawcraft_container::zip::ArchiveWriter::copy): what an unedited save is, and what the round trip of the
 //! command line checks before the drawing's reader exists. The writer that splices an edit into a package builds on the same copy.
 
 use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::sync::Arc;
 
-use diacraft_container::xml::{self, El, Node};
-use diacraft_container::xml_scan::{AttrSpan, TagKind, scan_tags, tag_attributes};
-use diacraft_container::zip::{self as zip, Archive, ArchiveWriter, Entry, Plain, Verdict};
-use diacraft_container::{ContainerError, Work, XmlError};
+use rdrawcraft_container::xml::{self, El, Node};
+use rdrawcraft_container::xml_scan::{AttrSpan, TagKind, scan_tags, tag_attributes};
+use rdrawcraft_container::zip::{self as zip, Archive, ArchiveWriter, Entry, Plain, Verdict};
+use rdrawcraft_container::{ContainerError, Work, XmlError};
 
 use crate::Variant;
 use crate::error::{LimitKind, MimetypeFault, OdgError, Warning};
@@ -777,12 +777,12 @@ fn inflate_parts(
     Ok((data, kept))
 }
 
-/// The threads a read of this package may use: as many as `limits` ask and the address space has room for beside the memory a read may hold (`diacraft_container::spare`); none on the web.
+/// The threads a read of this package may use: as many as `limits` ask and the address space has room for beside the memory a read may hold (`rdrawcraft_container::spare`); none on the web.
 fn read_threads(limits: &Limits) -> usize {
     if cfg!(target_arch = "wasm32") {
         1
     } else {
-        diacraft_container::spare::threads_beside(limits.threads, diacraft_container::spare::READ_ROOM_BYTES)
+        rdrawcraft_container::spare::threads_beside(limits.threads, rdrawcraft_container::spare::READ_ROOM_BYTES)
     }
 }
 

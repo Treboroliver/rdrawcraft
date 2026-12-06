@@ -5,8 +5,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{CellName, Document};
-use diacraft_engine::Session;
+use rdrawcraft_doc::{CellName, Document};
+use rdrawcraft_engine::Session;
 use serde_json::json;
 
 /// A blank document: what `file.new` makes.
@@ -14,7 +14,7 @@ pub fn blank_document() -> Document {
     Document::new_blank()
 }
 
-/// `doc` as a new drawing made it before its root style stated the text cells the renderer assumes ([`diacraft_doc::root_text`]): the whole `Paragraph` section, the text
+/// `doc` as a new drawing made it before its root style stated the text cells the renderer assumes ([`rdrawcraft_doc::root_text`]): the whole `Paragraph` section, the text
 /// block's cells beyond the vertical alignment and the margins, and the cells of the first run beyond its size and colour are taken out of the root style (`ID` 0), and nothing else is
 /// touched. For the pins that are the stamp or the bytes of a model that builds before it made: with the cells out the model is the one such a pin was taken of, so the pin goes on saying
 /// that the encoder is as it was, and the pin of the model as it is now says what the cells moved.
@@ -24,10 +24,10 @@ pub fn without_root_text_cells(mut doc: Document) -> Document {
     {
         let sheet = Arc::make_mut(&mut Arc::make_mut(root).sheet);
         // What a new drawing's root held before: the vertical alignment, and the size and colour of the first run.
-        let held_before = |cell: &diacraft_doc::root_text::RootCell| {
+        let held_before = |cell: &rdrawcraft_doc::root_text::RootCell| {
             matches!((cell.section, cell.name), (None, "VerticalAlign") | (Some("Character"), "Size" | "Color"))
         };
-        for cell in diacraft_doc::root_text::CELLS.iter().filter(|cell| !held_before(cell)) {
+        for cell in rdrawcraft_doc::root_text::CELLS.iter().filter(|cell| !held_before(cell)) {
             sheet.remove_cell(&cell.addr());
         }
         sheet.remove_sections(|section| section.name.as_str() == "Paragraph");

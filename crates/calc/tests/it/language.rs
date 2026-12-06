@@ -1,7 +1,7 @@
 //! The vectors that need an evaluator (literals, ranks, units, conversions, errors), as data.
 
-use diacraft_calc::CellError::{Dim, DivZero, Na, Num, Value};
-use diacraft_units::Unit::{Acre, Centimetre, Degree, DrawingDefault, ElapsedWeek, FeetInches, Foot, Hectare, Inch, Percent, Point, TypeDefault};
+use rdrawcraft_calc::CellError::{Dim, DivZero, Na, Num, Value};
+use rdrawcraft_units::Unit::{Acre, Centimetre, Degree, DrawingDefault, ElapsedWeek, FeetInches, Foot, Hectare, Inch, Percent, Point, TypeDefault};
 
 use crate::{E, check_table, eval, mismatch};
 
@@ -44,9 +44,9 @@ fn literals() {
         ("V14", "36 pt", E::U(0.5, Point)),
         ("V15", "180 deg", E::U(std::f64::consts::PI, Degree)),
         ("V15", "1 ew", E::U(7.0, ElapsedWeek)),
-        ("V15", "12 eh", E::U(0.5, diacraft_units::Unit::ElapsedHour)),
-        ("V31", "7 ed", E::U(7.0, diacraft_units::Unit::ElapsedDay)),
-        ("V31", "168 eh", E::U(7.0, diacraft_units::Unit::ElapsedHour)),
+        ("V15", "12 eh", E::U(0.5, rdrawcraft_units::Unit::ElapsedHour)),
+        ("V31", "7 ed", E::U(7.0, rdrawcraft_units::Unit::ElapsedDay)),
+        ("V31", "168 eh", E::U(7.0, rdrawcraft_units::Unit::ElapsedHour)),
         ("V16", "3 IN^2", E::D(3.0, Inch, 2)),
         ("V16", "(3 in)^2", E::D(9.0, Inch, 2)),
         ("V17", "1 ft^70 * 1 ft^70", E::Err(Dim)),
@@ -71,7 +71,7 @@ fn literals() {
         ("V52", "2 DT", E::U(2.0, TypeDefault)),
     ]);
     let v = eval("3 FT^2");
-    let encoded = diacraft_calc::encode(&v).unwrap();
+    let encoded = rdrawcraft_calc::encode(&v).unwrap();
     assert_eq!(encoded.u.as_deref(), Some("MULTIDIM"), "U MULTIDIM");
     assert_eq!(encoded.v, "3FT^2", "V holds the number, the unit and the power");
 }

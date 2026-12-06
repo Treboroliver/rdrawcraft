@@ -16,9 +16,9 @@
 //! **The keys** (the same row says "Shift with arrow keys moves it a pixel at a time"): with one connector selected whose ends are both glued (a nudge of the shape
 //! would move nothing), Shift with an arrow key moves **the leg that key moves across** (Left and Right an upright leg, Up and Down a level one) **by one screen point**, with no
 //! snap: one `connector.edit_path`, one undo step. **Assumed** (the specifications give no leg): of the legs with a handle that the key moves, the one nearest the middle of the
-//! route. A connector with a free end is nudged as a shape, as before (`Legs::nudge_target`, `DiacraftApp::nudge_leg`).
+//! route. A connector with a free end is nudged as a shape, as before (`Legs::nudge_target`, `RdrawcraftApp::nudge_leg`).
 
-use diacraft_engine::draw::{connector_path, connector_reroute, leg_subject, moved_route};
+use rdrawcraft_engine::draw::{connector_path, connector_reroute, leg_subject, moved_route};
 use egui::{Painter, Pos2, Rect, Shape, Stroke, vec2};
 use serde_json::{Value, json};
 
@@ -26,7 +26,7 @@ use super::geom::{self, P};
 use super::gesture::{Gesture, Landing, Mode, NO_CHANGE};
 use super::scene::Kind;
 use super::{Cx, HANDLE_REACH, Tool, inch};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::{Tokens, select};
 
 /// The most handles drawn and offered at once: a file's route can have thousands of legs, and a person takes hold of one of the first few that fit.
@@ -109,7 +109,7 @@ const LEVEL: f64 = 1.0e-9;
 /// and a hair less by the rounding of the rows it is written in, and it should not lose its handle to that.
 const LEG_SLACK: f64 = 0.5;
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Once a frame, with the drawing area: reads the route of the connector selected (when it is the one shape selected, the Pointer Tool is on and no text is being
     /// typed), once for each revision, and tells the frame's elements where the handles are.
     pub(crate) fn legs_update(&mut self, cx: &Cx) {

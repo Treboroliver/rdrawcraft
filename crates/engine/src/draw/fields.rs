@@ -33,8 +33,8 @@ use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_calc::{Budget, CellAddress, EvalCtx, EvalOptions, Evaluator, FileInfo, Value as Calc, field_text};
-use diacraft_doc::{
+use rdrawcraft_calc::{Budget, CellAddress, EvalCtx, EvalOptions, Evaluator, FileInfo, Value as Calc, field_text};
+use rdrawcraft_doc::{
     Cell, CellAddr, CellEdit, CellWrite, Document, FormulaSlot, Owner, Resolver, RowKey, SectionKey, ShapeList, ShapeRef, SheetRef, Text, TextPart,
     Value, WriteOrigin,
 };
@@ -102,7 +102,7 @@ impl Kind {
     /// The kind a value is of.
     fn of_value(value: &Calc) -> Kind {
         match value {
-            Calc::Number(q) if q.unit == diacraft_units::Unit::Date => Kind::Date,
+            Calc::Number(q) if q.unit == rdrawcraft_units::Unit::Date => Kind::Date,
             Calc::Number(_) => Kind::Number,
             Calc::Currency { .. } => Kind::Currency,
             _ => Kind::Text,
@@ -258,14 +258,14 @@ impl Env {
     }
 
     fn options(&self) -> EvalOptions {
-        let clock = self.now.map_or_else(Default::default, |n| diacraft_calc::clock_at(n, self.utc_offset));
+        let clock = self.now.map_or_else(Default::default, |n| rdrawcraft_calc::clock_at(n, self.utc_offset));
         let (name, directory) = self.file.clone().unzip();
         EvalOptions { clock, file: FileInfo { name, directory }, ..crate::measure::eval_options() }
     }
 
     /// The document the evaluator reads: a drawing with no creation or last edit date shows the time it is made at.
     fn document<'d>(&self, doc: &'d Document) -> Cow<'d, Document> {
-        let Some(iso) = self.now.and_then(diacraft_calc::utc_iso) else { return Cow::Borrowed(doc) };
+        let Some(iso) = self.now.and_then(rdrawcraft_calc::utc_iso) else { return Cow::Borrowed(doc) };
         if doc.props.created.is_some() && doc.props.modified.is_some() {
             return Cow::Borrowed(doc);
         }
@@ -416,7 +416,7 @@ pub fn plan(
         }
         let formula = formula.map(str::trim).filter(|f| !f.is_empty()).ok_or_else(|| Problem::bad("the custom category needs a `formula`"))?;
         check_picture("formula", formula)?;
-        let parsed = diacraft_formula::parse(formula);
+        let parsed = rdrawcraft_formula::parse(formula);
         if parsed.ast.is_err() {
             return Err(Problem::bad(format!("the formula {} does not read as a formula", crate::error::shown(formula))));
         }
@@ -581,7 +581,7 @@ fn next_ix(doc: &Document, at: &ShapeRef) -> Result<(u32, usize), Problem> {
 
 /// The cells a worked value is kept in: `V` and `U`, written as a result of the evaluation.
 fn cache_edit(value: &Calc) -> Option<CellEdit> {
-    let encoded = diacraft_calc::encode(value)?;
+    let encoded = rdrawcraft_calc::encode(value)?;
     Some(CellEdit::Cached { value: Value::from_text(&encoded.v), error: None, unit: encoded.u.map(|u| Arc::from(u.as_str())) })
 }
 
@@ -716,7 +716,7 @@ pub fn insert_field(doc: &mut Document, page: u32, id: u32, at_char: Option<usiz
         }
         Calc::Unsupported(name) if !lacks_input(name) => {
             return Err(Problem::bad(format!(
-                "the field's formula {} uses {}, which DiaCraft does not work out",
+                "the field's formula {} uses {}, which RDrawCraft does not work out",
                 crate::error::shown(&plan.formula),
                 crate::error::shown(name)
             )));
@@ -799,12 +799,12 @@ struct Found {
     fields: Vec<u32>,
 }
 
-fn has_fields(shape: &diacraft_doc::Shape) -> bool {
+fn has_fields(shape: &rdrawcraft_doc::Shape) -> bool {
     shape.text.as_ref().is_some_and(|t| t.parts.iter().any(|p| matches!(p, TextPart::Fld { .. })))
 }
 
 /// How many `fld`s the shape's text holds.
-fn fld_count(shape: &diacraft_doc::Shape) -> usize {
+fn fld_count(shape: &rdrawcraft_doc::Shape) -> usize {
     shape.text.iter().flat_map(|t| t.parts.iter()).filter(|p| matches!(p, TextPart::Fld { .. })).count()
 }
 
@@ -851,7 +851,7 @@ impl Tally {
     }
 
     /// Counts the shape's fields, and keeps the shape when it holds at most [`MAX_FIELDS`] of them and the budget lasts.
-    fn take(&mut self, page: u32, at: ShapeRef, shape: &diacraft_doc::Shape) {
+    fn take(&mut self, page: u32, at: ShapeRef, shape: &rdrawcraft_doc::Shape) {
         if self.over || !self.charge(fld_count(shape)) {
             return;
         }
@@ -884,7 +884,7 @@ fn walk_page(doc: &Document, page: u32, visited: &mut usize, max: usize, tally: 
         let mut path = base.clone();
         path.push(u32::try_from(at).unwrap_or(u32::MAX));
         tally.take(page, ShapeRef { owner: Owner::Page(page), path: path.clone() }, shape);
-        if !shape.children.is_empty() && path.len() < diacraft_doc::MAX_SHAPE_DEPTH {
+        if !shape.children.is_empty() && path.len() < rdrawcraft_doc::MAX_SHAPE_DEPTH {
             stack.push((&shape.children, path, 0));
         }
     }
@@ -976,7 +976,7 @@ fn refresh_within(doc: &mut Document, scope: Scope<'_>, env: &Env, strict: bool,
             let Some(shape) = doc.shape(&f.at) else { continue };
             let sheet = SheetRef::Shape(f.at.clone());
             // The shape's own `Field` rows by `IX`, and what each field shows now: each made once for the shape.
-            let mut rows: HashMap<u32, &Arc<diacraft_doc::Row>> = HashMap::new();
+            let mut rows: HashMap<u32, &Arc<rdrawcraft_doc::Row>> = HashMap::new();
             if let Some(section) = doc.sheet_of(&sheet).and_then(|s| s.section(&SectionKey::new("Field", None))) {
                 for row in section.rows.iter() {
                     if let Some(RowKey::Ix(ix)) = row.key("Field") {
@@ -1177,7 +1177,7 @@ fn count_fields(doc: &Document) -> Option<usize> {
                 return None;
             }
             total = total.saturating_add(fld_count(shape));
-            if stack.len() < diacraft_doc::MAX_SHAPE_DEPTH {
+            if stack.len() < rdrawcraft_doc::MAX_SHAPE_DEPTH {
                 stack.push((&shape.children, 0));
             }
         }
@@ -1192,7 +1192,7 @@ pub fn new_fields_note(doc: &Document, baseline: Option<&Document>) -> Option<St
     let before = baseline.map_or(Some(0), count_fields)?;
     let new = now.checked_sub(before).filter(|n| *n > 0)?;
     Some(format!(
-        "{new} new field{} written as the text {} show{}: an OpenDocument drawing saved in place holds a field only where the file had one (a drawing saved as a new .odg holds page number, page count, file name and date fields), and a .diacraft drawing holds them all",
+        "{new} new field{} written as the text {} show{}: an OpenDocument drawing saved in place holds a field only where the file had one (a drawing saved as a new .odg holds page number, page count, file name and date fields), and a .rdrawcraft drawing holds them all",
         if new == 1 { "" } else { "s" },
         if new == 1 { "it" } else { "they" },
         if new == 1 { "s" } else { "" },

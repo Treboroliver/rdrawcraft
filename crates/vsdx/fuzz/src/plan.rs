@@ -1,11 +1,11 @@
-//! The plan of `vsdx_carry`: a valid package whose DiaCraft solution part, carried items, blob relationships and blob parts come from the fuzzer.
+//! The plan of `vsdx_carry`: a valid package whose RDrawCraft solution part, carried items, blob relationships and blob parts come from the fuzzer.
 //!
-//! The package starts as the seed that carries the data of the other format (`seeds::carried_package`: the items, their stamps and the parts of DiaCraft's own are the model writer's, so a read
+//! The package starts as the seed that carries the data of the other format (`seeds::carried_package`: the items, their stamps and the parts of RDrawCraft's own are the model writer's, so a read
 //! keeps them and the judge goes past the stamp), and the plan changes it, as a hostile or another program's edit would:
 //!
 //! * **the type of the file** (one of the six, or the seed's): a macro project that a package carries must stay out of a type that allows none;
-//! * **parts planted** in the package, under `/diacraft/` in several spellings and outside it, the ones outside with bytes that begin with `OUT`; a relationship of DiaCraft's type
-//!   leads to each (when the plan says), and a record of an item can name it: **nothing outside `/diacraft/` may be taken as a blob**;
+//! * **parts planted** in the package, under `/rdrawcraft/` in several spellings and outside it, the ones outside with bytes that begin with `OUT`; a relationship of RDrawCraft's type
+//!   leads to each (when the plan says), and a record of an item can name it: **nothing outside `/rdrawcraft/` may be taken as a blob**;
 //! * **edits of the relationships** of the solution part: a target changed to a planted part, to a part of the drawing, to a name that escapes, to another case; a type changed, an `Id` made
 //!   a duplicate, a row made external, taken out, doubled, added;
 //! * **edits of the items** of the `Data` element: an item taken out, doubled, two exchanged; an attribute of any element of an item set (to a number, a name from a table of hard ones such as
@@ -22,21 +22,21 @@ use std::collections::HashMap;
 use arbitrary::Unstructured;
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Format, PartRole, RawAttrs, RawElement, RawNode, Shape};
-use diacraft_opc::name::resolve;
-use diacraft_opc::xml::{El, Node, parse, to_bytes};
-use diacraft_sheetxml::model::stamp_of_bytes;
-use diacraft_vsdx::{Kind, MAX_CARRY_STEPS, Variant, WriteOptions};
+use rdrawcraft_doc::{Document, Format, PartRole, RawAttrs, RawElement, RawNode, Shape};
+use rdrawcraft_opc::name::resolve;
+use rdrawcraft_opc::xml::{El, Node, parse, to_bytes};
+use rdrawcraft_sheetxml::model::stamp_of_bytes;
+use rdrawcraft_vsdx::{Kind, MAX_CARRY_STEPS, Variant, WriteOptions};
 
 use crate::seeds::{Items, carried_doc, pack, part, seeds};
 
 /// The text every hard entry name of the table holds, so that a check can tell a warning that names an entry from one that does not.
 pub const TOKEN: &str = "ZQX";
 
-/// The bytes every part planted outside `/diacraft/` begins with.
+/// The bytes every part planted outside `/rdrawcraft/` begins with.
 pub const OUTSIDE: &[u8] = b"OUT";
 
-/// The type of a relationship that leads to a part of DiaCraft's own.
+/// The type of a relationship that leads to a part of RDrawCraft's own.
 const BLOB_REL_TYPE: &str = "urn:app.diacraft:extension:blob";
 
 /// Entry names of the other format, the hard ones first. A macro project, a name that reaches outside a package, a name that differs only by case, the names a package makes itself.
@@ -52,8 +52,8 @@ pub const NAMES: &[&str] = &[
     "/ZQXabs",
     "a\\ZQXb",
     "C:ZQX",
-    "diacraft/ZQX",
-    "DIACRAFT/",
+    "rdrawcraft/ZQX",
+    "RDRAWCRAFT/",
     "mimetype",
     "Content.XML",
     "META-INF/manifest.xml",
@@ -97,27 +97,27 @@ const NUMBERS: &[&str] = &[
     "01",
 ];
 
-/// Where a planted part may be, with its slash: a part of DiaCraft's own in several spellings, and a part that is not.
-const DIRS: &[&str] = &["/diacraft/", "/DiaCraft/", "/diacraft/sub/", "/diacraftx/", "/outside/", "/docProps/", "/", "/other/diacraft/"];
+/// Where a planted part may be, with its slash: a part of RDrawCraft's own in several spellings, and a part that is not.
+const DIRS: &[&str] = &["/diacraft/", "/RDrawCraft/", "/diacraft/sub/", "/rdrawcraftx/", "/outside/", "/docProps/", "/", "/other/rdrawcraft/"];
 const EXTS: &[(&str, &str)] = &[("bin", "application/octet-stream"), ("xml", "text/xml"), ("png", "image/png"), ("dat", "application/octet-stream")];
 
 /// Targets for a relationship of the solution part, relative to the part (`/<folder>/solutions/solution1.xml`): a part of the drawing, a name that escapes or spells the folder another way, a
 /// name that is no part, a URL.
 const TARGETS: &[&str] = &[
     "../pages/page1.xml",
-    "../../diacraft/../docProps/core.xml",
-    "/DIACRAFT/BLOB1.BIN",
-    "../../diacraft/",
-    "../../diacraft/_rels/blob1.bin.rels",
+    "../../rdrawcraft/../docProps/core.xml",
+    "/RDRAWCRAFT/BLOB1.BIN",
+    "../../rdrawcraft/",
+    "../../rdrawcraft/_rels/blob1.bin.rels",
     "../../../x",
     "http://example.com/x",
     "",
     "#fragment",
     "../../diacraft/blob1.bin#x",
-    "../../diacraft//blob1.bin",
+    "../../rdrawcraft//blob1.bin",
     "../../diacraft/blob1.bin/",
-    "..\\..\\diacraft\\blob1.bin",
-    "../../diacraft/%62lob1.bin",
+    "..\\..\\rdrawcraft\\blob1.bin",
+    "../../rdrawcraft/%62lob1.bin",
     "../../diacraft/blob2.xml",
     "solution1.xml",
     "../solutions/solution1.xml",
@@ -337,7 +337,7 @@ impl Plan {
         Plan { variant, steps, fix_records: flags & 1 == 0 || flags & 2 == 0, link_planted: flags & 4 == 0, planted, rels, items, raw }
     }
 
-    /// The parts planted: each one's name (with its slash), its bytes and whether it lies outside `/diacraft/` in the sense of the carrier.
+    /// The parts planted: each one's name (with its slash), its bytes and whether it lies outside `/rdrawcraft/` in the sense of the carrier.
     pub fn planted_parts(&self) -> Vec<(String, Vec<u8>, bool)> {
         let mut out: Vec<(String, Vec<u8>, bool)> = Vec::new();
         for (j, p) in self.planted.iter().enumerate() {
@@ -831,7 +831,7 @@ impl ModelPlan {
             let format = if format % 2 == 0 { Format::Odf } else { Format::Native };
             let name = model_name(*name, bytes);
             // The role of an entry of an `.odg` package is what its name says (the reader makes it again from the name, whatever a file says, and says so): a model made by the `.odg` reader holds
-            // no other. A part of a newer `.diacraft` file keeps the role the file gave it, whatever its name.
+            // no other. A part of a newer `.rdrawcraft` file keeps the role the file gave it, whatever its name.
             let role = match format {
                 Format::Odf => odf_role(&name),
                 _ => PART_ROLES.get(usize::from(*role) % PART_ROLES.len()).copied().unwrap_or(PartRole::Other),
@@ -846,7 +846,7 @@ impl ModelPlan {
     /// The object frames of the plan, on the seed's first page: each names an entry (a part of its own that holds a compound file, bytes that are none or a folder's file, one of the plan's parts, a
     /// folder, or a name that reaches outside the package) and shows a picture (a PNG, bytes no reader draws, none, or a PNG that the manifest types as XML or as nothing in particular).
     fn add_frames(&self, doc: &mut Document) {
-        use diacraft_doc::{ForeignData, Media, ShapeType};
+        use rdrawcraft_doc::{ForeignData, Media, ShapeType};
         let png = |tag: u8| -> Vec<u8> { vec![0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A, tag] };
         for (at, (name, object, picture)) in self.frames.iter().enumerate() {
             let tag = u8::try_from(at).unwrap_or(0);

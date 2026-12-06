@@ -25,7 +25,7 @@
 
 use std::collections::BTreeMap;
 
-use diacraft_doc::{Cell, CellAddr, CellName, Document, ShapeRef, SheetRef};
+use rdrawcraft_doc::{Cell, CellAddr, CellName, Document, ShapeRef, SheetRef};
 
 use super::effects::fx_look;
 use super::look::{FxLook, Reader, UnsavedBudget, eval_ctx};
@@ -106,7 +106,7 @@ pub fn format_quick_style(doc: &mut Document, page: u32, ids: &[u32], style: Qui
     let shapes: Vec<ShapeRef> = targets.iter().map(|target| target.at.clone()).collect();
     // A shape with no style of its own for a family follows the page's `Theme` style for it. **One pass over the places `targets` found**, one planner and one resolver for
     // all of them and no walk of the page to find a shape by its `ID` (a walk for each shape was 4,096 walks of the page), as a colour of the theme does (`formatting::shape_cells`).
-    let linked: Vec<Option<diacraft_doc::Links>> = shapes.iter().map(|at| doc.shape(at).map(|s| s.sheet.links)).collect();
+    let linked: Vec<Option<rdrawcraft_doc::Links>> = shapes.iter().map(|at| doc.shape(at).map(|s| s.sheet.links)).collect();
     follow_page_theme_refs(doc, page, &shapes)?;
     let mut touched: Vec<bool> = shapes.iter().zip(&linked).map(|(at, was)| doc.shape(at).map(|s| s.sheet.links) != *was).collect();
     let mut edits = Edits::default();
@@ -236,7 +236,7 @@ pub struct QuickLook {
 /// The gallery for the shape `ids` name (the first leaf): each tile is that shape **with the style put on it in a copy of the document**, so that a tile shows
 /// what the theme gives it and a program that reads the tiles sees what `shape.quick_style` would make. The document is not changed.
 pub fn quick_tiles(doc: &Document, page: u32, ids: &[u32]) -> Result<QuickLook, Problem> {
-    quick_tiles_within(doc, page, ids, &UnsavedBudget::new(diacraft_render::UNSAVED_STEPS))
+    quick_tiles_within(doc, page, ids, &UnsavedBudget::new(rdrawcraft_render::UNSAVED_STEPS))
 }
 
 /// [`quick_tiles`] with `budget` for the steps of the cells that hold a formula and no saved value, **one for all the readers the gallery makes** (a reader for the shape and

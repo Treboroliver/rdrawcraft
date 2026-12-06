@@ -1,10 +1,10 @@
 //! Helpers of the codec's tests: a model through the codec and the XML bytes the way a package would hold it, and back.
 
-use diacraft_container::Limits;
-use diacraft_container::limits::XML_DEPTH_CEILING;
-use diacraft_container::xml::{El, XmlLimits, parse_with, to_bytes};
-use diacraft_doc::Document;
-use diacraft_sheetxml::model::{BlobSource, Budget, CodecError, DecodeNote, Encoded, MemBlobs, decode, encode};
+use rdrawcraft_container::Limits;
+use rdrawcraft_container::limits::XML_DEPTH_CEILING;
+use rdrawcraft_container::xml::{El, XmlLimits, parse_with, to_bytes};
+use rdrawcraft_doc::Document;
+use rdrawcraft_sheetxml::model::{BlobSource, Budget, CodecError, DecodeNote, Encoded, MemBlobs, decode, encode};
 
 /// The limits a native part is parsed at: the container's depth ceiling, not the default 200.
 pub fn native_limits() -> XmlLimits {
