@@ -19,10 +19,10 @@ This file is made by `cargo xtask licenses` from Cargo.lock and the crates' own 
 
   Web                    191 crates (rdrawcraft-web 191), 8 licences, 91 texts
 
-The counts leave out RDrawCraft's own 25 crates, which are under RDrawCraft's licence. A crate that
-offers a choice of licences (MIT OR Apache-2.0) is listed under the one RDrawCraft uses it under:
-MIT where it is offered, then Apache-2.0. The web build also uses what the browser provides
-(WebAssembly, the canvas, WebGL and WebGPU), which is not part of the program.
+The counts leave out RDrawCraft's own 26 crates, which are under RDrawCraft's licence. A crate
+that offers a choice of licences (MIT OR Apache-2.0) is listed under the one RDrawCraft uses it
+under: MIT where it is offered, then Apache-2.0. The web build also uses what the browser
+provides (WebAssembly, the canvas, WebGL and WebGPU), which is not part of the program.
 
 --------------------------------------------------------------------------------
 2. The Rust standard library

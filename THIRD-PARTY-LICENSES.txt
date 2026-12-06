@@ -2,13 +2,13 @@ RDrawCraft: third-party licences
 ================================================================================
 
 RDrawCraft is free software under the MIT License or the Apache License 2.0, at your option
-(LICENSE-MIT, LICENSE-APACHE, NOTICE). Its programs, `rdrawcraft` and `rdrawcraft-cli`, are built
-from the Rust crates listed below, and from the Rust standard library. Each crate has its own
-licence, and the licence asks that its notice and text go with the programs. This file is that
-notice: it lists every crate the programs are built from, on each platform, and gives each
+(LICENSE-MIT, LICENSE-APACHE, NOTICE). Its programs, `rdrawcraft` and `rdrawcraft-cli`, are
+built from the Rust crates listed below, and from the Rust standard library. Each crate has its
+own licence, and the licence asks that its notice and text go with the programs. This file is
+that notice: it lists every crate the programs are built from, on each platform, and gives each
 licence text once, with the crates that carry it. One crate, `libmimalloc-sys`, also compiles a
-C library into the programs; its entry says so. The two fonts and the pictures RDrawCraft carries
-are in NOTICE and ATTRIBUTION.md, which come in the download too.
+C library into the programs; its entry says so. The two fonts and the pictures RDrawCraft
+carries are in NOTICE and ATTRIBUTION.md, which come in the download too.
 
 This file is made by `cargo xtask licenses` from Cargo.lock and the crates' own files, and
 `cargo xtask licenses --check` keeps it in step. Do not edit it by hand.
@@ -17,17 +17,18 @@ This file is made by `cargo xtask licenses` from Cargo.lock and the crates' own 
 1. What is in it
 --------------------------------------------------------------------------------
 
-  Linux                  321 crates (rdrawcraft 307, rdrawcraft-cli 153), 10 licences, 146 texts
-  Linux (ARM64)          321 crates (rdrawcraft 307, rdrawcraft-cli 153), 10 licences, 146 texts
-  Windows                262 crates (rdrawcraft 246, rdrawcraft-cli 158), 11 licences, 122 texts
-  Windows (ARM64)        262 crates (rdrawcraft 246, rdrawcraft-cli 158), 11 licences, 122 texts
-  macOS (Apple silicon)  250 crates (rdrawcraft 236, rdrawcraft-cli 157), 10 licences, 121 texts
-  macOS (Intel)          250 crates (rdrawcraft 236, rdrawcraft-cli 157), 10 licences, 121 texts
+  Linux                  321 crates (rdrawcraft 307, rdrawcraft-cli 153), 10 licences, 147 texts
+  Linux (ARM64)          321 crates (rdrawcraft 307, rdrawcraft-cli 153), 10 licences, 147 texts
+  Windows                262 crates (rdrawcraft 246, rdrawcraft-cli 158), 11 licences, 123 texts
+  Windows (ARM64)        262 crates (rdrawcraft 246, rdrawcraft-cli 158), 11 licences, 123 texts
+  macOS (Apple silicon)  250 crates (rdrawcraft 236, rdrawcraft-cli 157), 10 licences, 122 texts
+  macOS (Intel)          250 crates (rdrawcraft 236, rdrawcraft-cli 157), 10 licences, 122 texts
 
-The counts leave out RDrawCraft's own 27 crates, which are under RDrawCraft's licence. A crate that
-offers a choice of licences (MIT OR Apache-2.0) is listed under the one RDrawCraft uses it under:
-MIT where it is offered, then Apache-2.0. The programs also use the computer's own libraries
-(its C library, the window system and the graphics drivers), which are not part of the download.
+The counts leave out RDrawCraft's own 28 crates, which are under RDrawCraft's licence. A crate
+that offers a choice of licences (MIT OR Apache-2.0) is listed under the one RDrawCraft uses it
+under: MIT where it is offered, then Apache-2.0. The programs also use the computer's own
+libraries (its C library, the window system and the graphics drivers), which are not part of the
+download.
 
 --------------------------------------------------------------------------------
 2. The Rust standard library
@@ -65,27 +66,27 @@ SOFTWARE.
 --------------------------------------------------------------------------------
 
 accesskit 0.25.2
-    licence MIT OR Apache-2.0, used under MIT; text 26
+    licence MIT OR Apache-2.0, used under MIT; text 27
     https://github.com/AccessKit/accesskit
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 accesskit_atspi_common 0.21.1
-    licence MIT OR Apache-2.0, used under MIT; text 26
+    licence MIT OR Apache-2.0, used under MIT; text 27
     https://github.com/AccessKit/accesskit
     built into rdrawcraft: Linux, Linux (ARM64)
 accesskit_consumer 0.39.2
-    licence MIT OR Apache-2.0, used under MIT; text 26
+    licence MIT OR Apache-2.0, used under MIT; text 27
     https://github.com/AccessKit/accesskit
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 accesskit_macos 0.27.2
-    licence MIT OR Apache-2.0, used under MIT; text 26
+    licence MIT OR Apache-2.0, used under MIT; text 27
     https://github.com/AccessKit/accesskit
     built into rdrawcraft: macOS
 accesskit_unix 0.24.1
-    licence MIT OR Apache-2.0, used under MIT; text 26
+    licence MIT OR Apache-2.0, used under MIT; text 27
     https://github.com/AccessKit/accesskit
     built into rdrawcraft: Linux, Linux (ARM64)
 accesskit_windows 0.35.2
-    licence MIT OR Apache-2.0, used under MIT; text 26
+    licence MIT OR Apache-2.0, used under MIT; text 27
     https://github.com/AccessKit/accesskit
     built into rdrawcraft: Windows, Windows (ARM64)
 accesskit_winit 0.34.2
@@ -93,39 +94,39 @@ accesskit_winit 0.34.2
     https://github.com/AccessKit/accesskit
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 adler2 2.0.1
-    licence 0BSD OR MIT OR Apache-2.0, used under MIT; text 27
+    licence 0BSD OR MIT OR Apache-2.0, used under MIT; text 28
     https://github.com/oyvindln/adler2
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 ahash 0.8.15
-    licence MIT OR Apache-2.0, used under MIT; text 28
+    licence MIT OR Apache-2.0, used under MIT; text 29
     https://github.com/tkaitchuck/ahash
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 allocator-api2 0.2.22
-    licence MIT OR Apache-2.0, used under MIT; text 27
+    licence MIT OR Apache-2.0, used under MIT; text 28
     https://github.com/zakarumych/allocator-api2
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64)
 anstream 1.0.0
-    licence MIT OR Apache-2.0, used under MIT; text 29
+    licence MIT OR Apache-2.0, used under MIT; text 30
     https://github.com/rust-cli/anstyle.git
     built into rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 anstyle 1.0.14
-    licence MIT OR Apache-2.0, used under MIT; text 29
+    licence MIT OR Apache-2.0, used under MIT; text 30
     https://github.com/rust-cli/anstyle.git
     built into rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 anstyle-parse 1.0.0
-    licence MIT OR Apache-2.0, used under MIT; text 29
+    licence MIT OR Apache-2.0, used under MIT; text 30
     https://github.com/rust-cli/anstyle.git
     built into rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 anstyle-query 1.1.5
-    licence MIT OR Apache-2.0, used under MIT; text 29
+    licence MIT OR Apache-2.0, used under MIT; text 30
     https://github.com/rust-cli/anstyle.git
     built into rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 anstyle-wincon 3.0.11
-    licence MIT OR Apache-2.0, used under MIT; text 29
+    licence MIT OR Apache-2.0, used under MIT; text 30
     https://github.com/rust-cli/anstyle.git
     built into rdrawcraft-cli: Windows, Windows (ARM64)
 arboard 3.7.0
-    licence MIT OR Apache-2.0, used under MIT; text 30
+    licence MIT OR Apache-2.0, used under MIT; text 31
     https://github.com/1Password/arboard
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 arrayref 0.3.9
@@ -133,107 +134,107 @@ arrayref 0.3.9
     https://github.com/droundy/arrayref
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 arrayvec 0.7.9
-    licence MIT OR Apache-2.0, used under MIT; text 31
+    licence MIT OR Apache-2.0, used under MIT; text 32
     https://github.com/bluss/arrayvec
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 as-raw-xcb-connection 1.0.1
-    licence MIT OR Apache-2.0, used under MIT; text 32
+    licence MIT OR Apache-2.0, used under MIT; text 33
     https://github.com/psychon/as-raw-xcb-connection
     built into rdrawcraft: Linux, Linux (ARM64)
 ash 0.38.0+1.3.281
-    licence MIT OR Apache-2.0, used under MIT; text 33
+    licence MIT OR Apache-2.0, used under MIT; text 34
     https://github.com/ash-rs/ash
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64)
 async-broadcast 0.7.2
-    licence MIT OR Apache-2.0, used under MIT; text 34
+    licence MIT OR Apache-2.0, used under MIT; text 35
     https://github.com/smol-rs/async-broadcast
     built into rdrawcraft: Linux, Linux (ARM64)
 async-channel 2.5.0
-    licence Apache-2.0 OR MIT, used under MIT; text 27
+    licence Apache-2.0 OR MIT, used under MIT; text 28
     https://github.com/smol-rs/async-channel
     built into rdrawcraft: Linux, Linux (ARM64)
 async-executor 1.14.1
-    licence Apache-2.0 OR MIT, used under MIT; text 27
+    licence Apache-2.0 OR MIT, used under MIT; text 28
     https://github.com/smol-rs/async-executor
     built into rdrawcraft: Linux, Linux (ARM64)
 async-io 2.6.0
-    licence Apache-2.0 OR MIT, used under MIT; text 27
+    licence Apache-2.0 OR MIT, used under MIT; text 28
     https://github.com/smol-rs/async-io
     built into rdrawcraft: Linux, Linux (ARM64)
 async-lock 3.5.0
-    licence Apache-2.0 OR MIT, used under MIT; text 27
+    licence Apache-2.0 OR MIT, used under MIT; text 28
     https://github.com/smol-rs/async-lock
     built into rdrawcraft: Linux, Linux (ARM64)
 async-process 2.5.0
-    licence Apache-2.0 OR MIT, used under MIT; text 27
+    licence Apache-2.0 OR MIT, used under MIT; text 28
     https://github.com/smol-rs/async-process
     built into rdrawcraft: Linux, Linux (ARM64)
 async-signal 0.2.14
-    licence Apache-2.0 OR MIT, used under MIT; text 27
+    licence Apache-2.0 OR MIT, used under MIT; text 28
     https://github.com/smol-rs/async-signal
     built into rdrawcraft: Linux, Linux (ARM64)
 async-task 4.7.1
-    licence Apache-2.0 OR MIT, used under MIT; text 27
+    licence Apache-2.0 OR MIT, used under MIT; text 28
     https://github.com/smol-rs/async-task
     built into rdrawcraft: Linux, Linux (ARM64)
 atomic-waker 1.1.2
-    licence Apache-2.0 OR MIT, used under MIT; text 27, 35
+    licence Apache-2.0 OR MIT, used under MIT; text 28, 36
     https://github.com/smol-rs/atomic-waker
     built into rdrawcraft: Linux, Linux (ARM64)
 atspi 0.29.0
-    licence Apache-2.0 OR MIT, used under MIT; text 36
+    licence Apache-2.0 OR MIT, used under MIT; text 37
     https://github.com/odilia-app/atspi
     built into rdrawcraft: Linux, Linux (ARM64)
 atspi-common 0.13.0
-    licence Apache-2.0 OR MIT, used under MIT; text 36
+    licence Apache-2.0 OR MIT, used under MIT; text 37
     https://github.com/odilia-app/atspi
     built into rdrawcraft: Linux, Linux (ARM64)
 atspi-proxies 0.13.0
-    licence Apache-2.0 OR MIT, used under MIT; text 36
+    licence Apache-2.0 OR MIT, used under MIT; text 37
     https://github.com/odilia-app/atspi
     built into rdrawcraft: Linux, Linux (ARM64)
 base64 0.22.1
-    licence MIT OR Apache-2.0, used under MIT; text 37
+    licence MIT OR Apache-2.0, used under MIT; text 38
     https://github.com/marshallpierce/rust-base64
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 bit-set 0.10.0
-    licence Apache-2.0 OR MIT, used under MIT; text 38
+    licence Apache-2.0 OR MIT, used under MIT; text 39
     https://github.com/contain-rs/bit-set
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 bit-vec 0.9.1
-    licence Apache-2.0 OR MIT, used under MIT; text 39
+    licence Apache-2.0 OR MIT, used under MIT; text 40
     https://github.com/contain-rs/bit-vec
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 bitflags 1.3.2
-    licence MIT/Apache-2.0, used under MIT; text 40
+    licence MIT/Apache-2.0, used under MIT; text 41
     https://github.com/bitflags/bitflags
     built into rdrawcraft: macOS
 bitflags 2.13.2
-    licence MIT OR Apache-2.0, used under MIT; text 40
+    licence MIT OR Apache-2.0, used under MIT; text 41
     https://github.com/bitflags/bitflags
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 block2 0.5.1
-    licence MIT; text 41
-    https://github.com/madsmtm/objc2
-    built into rdrawcraft: macOS
-block2 0.6.2
     licence MIT; text 42
     https://github.com/madsmtm/objc2
     built into rdrawcraft: macOS
+block2 0.6.2
+    licence MIT; text 43
+    https://github.com/madsmtm/objc2
+    built into rdrawcraft: macOS
 blocking 1.7.0
-    licence Apache-2.0 OR MIT, used under MIT; text 27
+    licence Apache-2.0 OR MIT, used under MIT; text 28
     https://github.com/smol-rs/blocking
     built into rdrawcraft: Linux, Linux (ARM64)
 bumpalo 3.20.4
-    licence MIT OR Apache-2.0, used under MIT; text 43
+    licence MIT OR Apache-2.0, used under MIT; text 44
     https://github.com/fitzgen/bumpalo
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 bytemuck 1.25.2
-    licence Zlib OR Apache-2.0 OR MIT, used under MIT; text 44
+    licence Zlib OR Apache-2.0 OR MIT, used under MIT; text 45
     https://github.com/Lokathor/bytemuck
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 byteorder-lite 0.1.0
-    licence Unlicense OR MIT, used under MIT; text 45
+    licence Unlicense OR MIT, used under MIT; text 46
     https://github.com/image-rs/byteorder-lite
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 calendrical_calculations 0.2.4
@@ -241,47 +242,47 @@ calendrical_calculations 0.2.4
     https://github.com/unicode-org/icu4x
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 calloop 0.13.0
-    licence MIT; text 46
+    licence MIT; text 47
     https://github.com/Smithay/calloop
     built into rdrawcraft: Linux, Linux (ARM64)
 calloop 0.14.5
-    licence MIT; text 46
+    licence MIT; text 47
     https://github.com/Smithay/calloop
     built into rdrawcraft: Linux, Linux (ARM64)
 calloop-wayland-source 0.3.0
-    licence MIT; text 47
+    licence MIT; text 48
     https://github.com/smithay/calloop-wayland-source
     built into rdrawcraft: Linux, Linux (ARM64)
 calloop-wayland-source 0.4.1
-    licence MIT; text 47
+    licence MIT; text 48
     https://github.com/smithay/calloop-wayland-source
     built into rdrawcraft: Linux, Linux (ARM64)
 cfg-if 1.0.5
-    licence MIT OR Apache-2.0, used under MIT; text 48
+    licence MIT OR Apache-2.0, used under MIT; text 49
     https://github.com/rust-lang/cfg-if
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 chrono 0.4.45
-    licence MIT OR Apache-2.0, used under MIT; text 49
+    licence MIT OR Apache-2.0, used under MIT; text 50
     https://github.com/chronotope/chrono
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 clap 4.6.10
-    licence MIT OR Apache-2.0, used under MIT; text 29
+    licence MIT OR Apache-2.0, used under MIT; text 30
     https://github.com/clap-rs/clap
     built into rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 clap_builder 4.6.10
-    licence MIT OR Apache-2.0, used under MIT; text 29
+    licence MIT OR Apache-2.0, used under MIT; text 30
     https://github.com/clap-rs/clap
     built into rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 clap_complete 4.6.12
-    licence MIT OR Apache-2.0, used under MIT; text 29
+    licence MIT OR Apache-2.0, used under MIT; text 30
     https://github.com/clap-rs/clap
     built into rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 clap_lex 1.1.2
-    licence MIT OR Apache-2.0, used under MIT; text 29
+    licence MIT OR Apache-2.0, used under MIT; text 30
     https://github.com/clap-rs/clap
     built into rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 clap_mangen 0.3.4
-    licence MIT OR Apache-2.0, used under MIT; text 29
+    licence MIT OR Apache-2.0, used under MIT; text 30
     https://github.com/clap-rs/clap
     built into rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 clipboard-win 5.4.3
@@ -289,7 +290,7 @@ clipboard-win 5.4.3
     https://github.com/DoumanAsh/clipboard-win
     built into rdrawcraft: Windows, Windows (ARM64)
 cobs 0.3.0
-    licence MIT OR Apache-2.0, used under MIT; text 50
+    licence MIT OR Apache-2.0, used under MIT; text 51
     https://github.com/jamesmunns/cobs.rs
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 codespan-reporting 0.13.1
@@ -297,195 +298,195 @@ codespan-reporting 0.13.1
     https://github.com/brendanzab/codespan
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 color 0.3.3
-    licence Apache-2.0 OR MIT, used under MIT; text 51
+    licence Apache-2.0 OR MIT, used under MIT; text 52
     https://github.com/linebender/color
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 color_quant 1.1.0
-    licence MIT; text 52
+    licence MIT; text 53
     https://github.com/image-rs/color_quant.git
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 colorchoice 1.0.5
-    licence MIT OR Apache-2.0, used under MIT; text 29
+    licence MIT OR Apache-2.0, used under MIT; text 30
     https://github.com/rust-cli/anstyle.git
     built into rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 concurrent-queue 2.5.0
-    licence Apache-2.0 OR MIT, used under MIT; text 27
+    licence Apache-2.0 OR MIT, used under MIT; text 28
     https://github.com/smol-rs/concurrent-queue
     built into rdrawcraft: Linux, Linux (ARM64)
 core-foundation 0.9.4
-    licence MIT OR Apache-2.0, used under MIT; text 53
+    licence MIT OR Apache-2.0, used under MIT; text 54
     https://github.com/servo/core-foundation-rs
     built into rdrawcraft: macOS
 core-foundation-sys 0.8.7
-    licence MIT OR Apache-2.0, used under MIT; text 53
+    licence MIT OR Apache-2.0, used under MIT; text 54
     https://github.com/servo/core-foundation-rs
     built into rdrawcraft and rdrawcraft-cli: macOS
 core-graphics 0.23.2
-    licence MIT OR Apache-2.0, used under MIT; text 15, 53
+    licence MIT OR Apache-2.0, used under MIT; text 15, 54
     https://github.com/servo/core-foundation-rs
     built into rdrawcraft: macOS
 core-graphics-types 0.1.3
-    licence MIT OR Apache-2.0, used under MIT; text 53
+    licence MIT OR Apache-2.0, used under MIT; text 54
     https://github.com/servo/core-foundation-rs
     built into rdrawcraft: macOS
 core_maths 0.1.1
-    licence MIT; text 54
+    licence MIT; text 55
     https://github.com/robertbastian/core_maths
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 craft-atomic 0.1.0
-    licence MIT OR Apache-2.0, used under MIT; text 55
+    licence MIT OR Apache-2.0, used under MIT; text 56
     https://github.com/storytold/craft-libs
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 craft-behavior 0.1.0
-    licence MIT OR Apache-2.0, used under MIT; text 55
+    licence MIT OR Apache-2.0, used under MIT; text 56
     https://github.com/storytold/craft-libs
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 craft-host 0.1.0
-    licence MIT OR Apache-2.0, used under MIT; text 55
+    licence MIT OR Apache-2.0, used under MIT; text 56
     https://github.com/storytold/craft-libs
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 craft-i18n 0.1.0
-    licence MIT OR Apache-2.0, used under MIT; text 55
+    licence MIT OR Apache-2.0, used under MIT; text 56
     https://github.com/storytold/craft-libs
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 craft-keymap 0.1.0
-    licence MIT OR Apache-2.0, used under MIT; text 55
+    licence MIT OR Apache-2.0, used under MIT; text 56
     https://github.com/storytold/craft-libs
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 craft-pathops 0.1.0
-    licence MIT OR Apache-2.0, used under MIT; text 55
+    licence MIT OR Apache-2.0, used under MIT; text 56
     https://github.com/storytold/craft-libs
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 craft-pdf 0.1.0
-    licence MIT OR Apache-2.0, used under MIT; text 55
+    licence MIT OR Apache-2.0, used under MIT; text 56
     https://github.com/storytold/craft-libs
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 craft-print 0.1.0
-    licence MIT OR Apache-2.0, used under MIT; text 55
+    licence MIT OR Apache-2.0, used under MIT; text 56
     https://github.com/storytold/craft-libs
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 craft-settings 0.1.0
-    licence MIT OR Apache-2.0, used under MIT; text 55
+    licence MIT OR Apache-2.0, used under MIT; text 56
     https://github.com/storytold/craft-libs
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 craft-snap 0.1.0
-    licence MIT OR Apache-2.0, used under MIT; text 55
+    licence MIT OR Apache-2.0, used under MIT; text 56
     https://github.com/storytold/craft-libs
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 craft-theme 0.1.0
-    licence MIT OR Apache-2.0, used under MIT; text 55
+    licence MIT OR Apache-2.0, used under MIT; text 56
     https://github.com/storytold/craft-libs
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 craft-tracked 0.1.0
-    licence MIT OR Apache-2.0, used under MIT; text 55
+    licence MIT OR Apache-2.0, used under MIT; text 56
     https://github.com/storytold/craft-libs
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 craft-win32 0.1.0
-    licence MIT OR Apache-2.0, used under MIT; text 55
+    licence MIT OR Apache-2.0, used under MIT; text 56
     https://github.com/storytold/craft-libs
     built into rdrawcraft: Windows, Windows (ARM64)
 craft-window 0.1.0
-    licence MIT OR Apache-2.0, used under MIT; text 55
+    licence MIT OR Apache-2.0, used under MIT; text 56
     https://github.com/storytold/craft-libs
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 craft-winprint-gdi 0.1.0
-    licence MIT OR Apache-2.0, used under MIT; text 8, 56
+    licence MIT OR Apache-2.0, used under MIT; text 8, 57
     https://github.com/storytold/winprint.rs
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 craft-xml 0.1.0
-    licence MIT OR Apache-2.0, used under MIT; text 55
+    licence MIT OR Apache-2.0, used under MIT; text 56
     https://github.com/storytold/craft-libs
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 crc32fast 1.5.6
-    licence MIT OR Apache-2.0, used under MIT; text 57
+    licence MIT OR Apache-2.0, used under MIT; text 58
     https://github.com/srijs/rust-crc32fast
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 crossbeam-utils 0.8.23
-    licence MIT OR Apache-2.0, used under MIT; text 58
+    licence MIT OR Apache-2.0, used under MIT; text 59
     https://github.com/crossbeam-rs/crossbeam
     built into rdrawcraft: Linux, Linux (ARM64)
 cursor-icon 1.2.0
-    licence MIT OR Apache-2.0 OR Zlib, used under MIT; text 47
+    licence MIT OR Apache-2.0 OR Zlib, used under MIT; text 48
     https://github.com/rust-windowing/cursor-icon
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 dirs 7.0.0
-    licence MIT OR Apache-2.0, used under MIT; text 59
+    licence MIT OR Apache-2.0, used under MIT; text 60
     https://codeberg.org/dirs/dirs-rs
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 dirs-sys 0.5.0
-    licence MIT OR Apache-2.0, used under MIT; text 59
+    licence MIT OR Apache-2.0, used under MIT; text 60
     https://github.com/dirs-dev/dirs-sys-rs
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 dispatch 0.2.0
-    licence MIT; text 60
+    licence MIT; text 61
     http://github.com/SSheldon/rust-dispatch
     built into rdrawcraft: macOS
 dispatch2 0.3.1
-    licence Zlib OR Apache-2.0 OR MIT, used under MIT; text 61
+    licence Zlib OR Apache-2.0 OR MIT, used under MIT; text 62
     https://github.com/madsmtm/objc2
     built into rdrawcraft: macOS
 dlib 0.5.3
-    licence MIT; text 62
+    licence MIT; text 63
     https://github.com/elinorbgr/dlib
     built into rdrawcraft: Linux, Linux (ARM64)
 downcast-rs 1.2.1
-    licence MIT/Apache-2.0, used under MIT; text 63
+    licence MIT/Apache-2.0, used under MIT; text 64
     https://github.com/marcianx/downcast-rs
     built into rdrawcraft: Linux, Linux (ARM64)
 dpi 0.1.2
-    licence Apache-2.0 AND MIT, used under Apache-2.0 and MIT; text 4, 64
+    licence Apache-2.0 AND MIT, used under Apache-2.0 and MIT; text 4, 65
     https://github.com/rust-windowing/winit
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 ecolor 0.37.0
-    licence MIT OR Apache-2.0, used under MIT; text 65
+    licence MIT OR Apache-2.0, used under MIT; text 66
     https://github.com/emilk/egui
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 eframe 0.37.0
-    licence MIT OR Apache-2.0, used under MIT; text 65
+    licence MIT OR Apache-2.0, used under MIT; text 66
     https://github.com/emilk/egui/tree/main/crates/eframe
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 egui 0.37.0
-    licence MIT OR Apache-2.0, used under MIT; text 65
+    licence MIT OR Apache-2.0, used under MIT; text 66
     https://github.com/emilk/egui
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 egui-wgpu 0.37.0
-    licence MIT OR Apache-2.0, used under MIT; text 65
+    licence MIT OR Apache-2.0, used under MIT; text 66
     https://github.com/emilk/egui/tree/main/crates/egui-wgpu
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 egui-winit 0.37.0
-    licence MIT OR Apache-2.0, used under MIT; text 65
+    licence MIT OR Apache-2.0, used under MIT; text 66
     https://github.com/emilk/egui/tree/main/crates/egui-winit
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 either 1.19.0
-    licence MIT OR Apache-2.0, used under MIT; text 66
+    licence MIT OR Apache-2.0, used under MIT; text 67
     https://github.com/rayon-rs/either
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 emath 0.37.0
-    licence MIT OR Apache-2.0, used under MIT; text 65
+    licence MIT OR Apache-2.0, used under MIT; text 66
     https://github.com/emilk/egui/tree/main/crates/emath
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 endi 1.1.1
-    licence MIT; text 27
+    licence MIT; text 28
     https://github.com/zeenix/endi
     built into rdrawcraft: Linux, Linux (ARM64)
 enumflags2 0.7.12
-    licence MIT OR Apache-2.0, used under MIT; text 67
+    licence MIT OR Apache-2.0, used under MIT; text 68
     https://github.com/meithecatte/enumflags2
     built into rdrawcraft: Linux, Linux (ARM64)
 epaint 0.37.0
-    licence MIT OR Apache-2.0, used under MIT; text 65
+    licence MIT OR Apache-2.0, used under MIT; text 66
     https://github.com/emilk/egui/tree/main/crates/epaint
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 epaint_default_fonts 0.37.0
-    licence (MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0, used under MIT and OFL-1.1 and Ubuntu-font-1.0; text 65, 68, 167, 168
+    licence (MIT OR Apache-2.0) AND OFL-1.1 AND Ubuntu-font-1.0, used under MIT and OFL-1.1 and Ubuntu-font-1.0; text 66, 69, 168, 169
     https://github.com/emilk/egui/tree/main/crates/epaint_default_fonts
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 equivalent 1.0.3
-    licence Apache-2.0 OR MIT, used under MIT; text 69
+    licence Apache-2.0 OR MIT, used under MIT; text 70
     https://github.com/indexmap-rs/equivalent
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 errno 0.3.15
-    licence MIT OR Apache-2.0, used under MIT; text 70
+    licence MIT OR Apache-2.0, used under MIT; text 71
     https://github.com/lambda-fairy/rust-errno
     built into rdrawcraft: Linux, Linux (ARM64), macOS; rdrawcraft-cli: macOS
 error-code 3.4.0
@@ -493,99 +494,99 @@ error-code 3.4.0
     https://github.com/DoumanAsh/error-code
     built into rdrawcraft: Windows, Windows (ARM64)
 euclid 0.22.14
-    licence MIT OR Apache-2.0, used under MIT; text 15, 53
+    licence MIT OR Apache-2.0, used under MIT; text 15, 54
     https://github.com/servo/euclid
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 event-listener 5.4.2
-    licence Apache-2.0 OR MIT, used under MIT; text 27
+    licence Apache-2.0 OR MIT, used under MIT; text 28
     https://github.com/smol-rs/event-listener
     built into rdrawcraft: Linux, Linux (ARM64)
 event-listener-strategy 0.5.4
-    licence Apache-2.0 OR MIT, used under MIT; text 27
+    licence Apache-2.0 OR MIT, used under MIT; text 28
     https://github.com/smol-rs/event-listener-strategy
     built into rdrawcraft: Linux, Linux (ARM64)
 fastrand 2.5.0
-    licence Apache-2.0 OR MIT, used under MIT; text 27
+    licence Apache-2.0 OR MIT, used under MIT; text 28
     https://github.com/smol-rs/fastrand
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64)
 fax 0.2.7
-    licence MIT; text 71
+    licence MIT; text 72
     https://github.com/pdf-rs/fax
     built into rdrawcraft: macOS
 fdeflate 0.3.7
-    licence MIT OR Apache-2.0, used under MIT; text 51
+    licence MIT OR Apache-2.0, used under MIT; text 52
     https://github.com/image-rs/fdeflate
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 fearless_simd 0.4.1
-    licence Apache-2.0 OR MIT, used under MIT; text 72
+    licence Apache-2.0 OR MIT, used under MIT; text 73
     https://github.com/linebender/fearless_simd
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 fearless_simd 1.3.0
-    licence Apache-2.0 OR MIT, used under MIT; text 72
+    licence Apache-2.0 OR MIT, used under MIT; text 73
     https://github.com/linebender/fearless_simd
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 fixed_decimal 0.7.3
-    licence Unicode-3.0; text 169
+    licence Unicode-3.0; text 170
     https://github.com/unicode-org/icu4x
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 fixedbitset 0.5.9
-    licence MIT OR Apache-2.0, used under MIT; text 73
+    licence MIT OR Apache-2.0, used under MIT; text 74
     https://github.com/petgraph/fixedbitset
     built into rdrawcraft: Linux, Linux (ARM64)
 flate2 1.1.11
-    licence MIT OR Apache-2.0, used under MIT; text 74
+    licence MIT OR Apache-2.0, used under MIT; text 75
     https://github.com/rust-lang/flate2-rs
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 float-cmp 0.9.0
-    licence MIT; text 75
+    licence MIT; text 76
     https://github.com/mikedilger/float-cmp
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 fmt-derive 0.1.2
-    licence MIT OR Apache-2.0, used under MIT; text 76
+    licence MIT OR Apache-2.0, used under MIT; text 77
     https://github.com/danielschemmel/fmt-derive
     built into rdrawcraft: Windows, Windows (ARM64)
 foldhash 0.1.5
-    licence Zlib; text 172
+    licence Zlib; text 173
     https://github.com/orlp/foldhash
     built into rdrawcraft: Linux, Linux (ARM64)
 foldhash 0.2.0
-    licence Zlib; text 172
+    licence Zlib; text 173
     https://github.com/orlp/foldhash
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 font-types 0.11.3
-    licence MIT OR Apache-2.0, used under MIT; text 77
-    https://github.com/googlefonts/fontations
-    built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
-font-types 0.12.7
     licence MIT OR Apache-2.0, used under MIT; text 78
     https://github.com/googlefonts/fontations
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
+font-types 0.12.7
+    licence MIT OR Apache-2.0, used under MIT; text 79
+    https://github.com/googlefonts/fontations
+    built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 foreign-types 0.5.0
-    licence MIT/Apache-2.0, used under MIT; text 79
+    licence MIT/Apache-2.0, used under MIT; text 80
     https://github.com/sfackler/foreign-types
     built into rdrawcraft: macOS
 foreign-types-shared 0.3.1
-    licence MIT/Apache-2.0, used under MIT; text 79
+    licence MIT/Apache-2.0, used under MIT; text 80
     https://github.com/sfackler/foreign-types
     built into rdrawcraft: macOS
 futures-core 0.3.34
-    licence MIT OR Apache-2.0, used under MIT; text 80
+    licence MIT OR Apache-2.0, used under MIT; text 81
     https://github.com/rust-lang/futures-rs
     built into rdrawcraft: Linux, Linux (ARM64)
 futures-io 0.3.34
-    licence MIT OR Apache-2.0, used under MIT; text 80
+    licence MIT OR Apache-2.0, used under MIT; text 81
     https://github.com/rust-lang/futures-rs
     built into rdrawcraft: Linux, Linux (ARM64)
 futures-lite 2.6.1
-    licence Apache-2.0 OR MIT, used under MIT; text 27, 35
+    licence Apache-2.0 OR MIT, used under MIT; text 28, 36
     https://github.com/smol-rs/futures-lite
     built into rdrawcraft: Linux, Linux (ARM64)
 futures-task 0.3.34
-    licence MIT OR Apache-2.0, used under MIT; text 80
+    licence MIT OR Apache-2.0, used under MIT; text 81
     https://github.com/rust-lang/futures-rs
     built into rdrawcraft: Linux, Linux (ARM64)
 futures-util 0.3.34
-    licence MIT OR Apache-2.0, used under MIT; text 80
+    licence MIT OR Apache-2.0, used under MIT; text 81
     https://github.com/rust-lang/futures-rs
     built into rdrawcraft: Linux, Linux (ARM64)
 gethostname 1.1.0
@@ -593,15 +594,15 @@ gethostname 1.1.0
     https://codeberg.org/swsnr/gethostname.rs.git
     built into rdrawcraft: Linux, Linux (ARM64)
 getrandom 0.4.3
-    licence MIT OR Apache-2.0, used under MIT; text 81
+    licence MIT OR Apache-2.0, used under MIT; text 82
     https://github.com/rust-random/getrandom
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64)
 gif 0.14.2
-    licence MIT OR Apache-2.0, used under MIT; text 82
+    licence MIT OR Apache-2.0, used under MIT; text 83
     https://github.com/image-rs/image-gif
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 glow 0.17.0
-    licence MIT OR Apache-2.0 OR Zlib, used under MIT; text 27
+    licence MIT OR Apache-2.0 OR Zlib, used under MIT; text 28
     https://github.com/grovesNL/glow
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64)
 glutin_wgl_sys 0.6.1
@@ -609,163 +610,163 @@ glutin_wgl_sys 0.6.1
     https://github.com/rust-windowing/glutin
     built into rdrawcraft: Windows, Windows (ARM64)
 gpu-allocator 0.28.0
-    licence MIT OR Apache-2.0, used under MIT; text 83
+    licence MIT OR Apache-2.0, used under MIT; text 84
     https://github.com/Traverse-Research/gpu-allocator
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64)
 guillotiere 0.7.0
-    licence MIT/Apache-2.0, used under MIT; text 16, 84
+    licence MIT/Apache-2.0, used under MIT; text 16, 85
     https://github.com/nical/guillotiere
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 half 2.7.1
-    licence MIT OR Apache-2.0, used under MIT; text 51
+    licence MIT OR Apache-2.0, used under MIT; text 52
     https://github.com/VoidStarKat/half-rs
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 harfrust 0.12.0
-    licence MIT; text 85
+    licence MIT; text 86
     https://github.com/harfbuzz/harfrust
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 harfrust 0.16.2
-    licence MIT; text 85, 170
+    licence MIT; text 86, 171
     https://github.com/harfbuzz/harfrust
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 hashbrown 0.15.5
-    licence MIT OR Apache-2.0, used under MIT; text 86
+    licence MIT OR Apache-2.0, used under MIT; text 87
     https://github.com/rust-lang/hashbrown
     built into rdrawcraft: Linux, Linux (ARM64)
 hashbrown 0.16.1
-    licence MIT OR Apache-2.0, used under MIT; text 86
+    licence MIT OR Apache-2.0, used under MIT; text 87
     https://github.com/rust-lang/hashbrown
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64)
 hashbrown 0.17.2
-    licence MIT OR Apache-2.0, used under MIT; text 86
+    licence MIT OR Apache-2.0, used under MIT; text 87
     https://github.com/rust-lang/hashbrown
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 hex 0.4.3
-    licence MIT OR Apache-2.0, used under MIT; text 87
+    licence MIT OR Apache-2.0, used under MIT; text 88
     https://github.com/KokaKiwi/rust-hex
     built into rdrawcraft: Linux, Linux (ARM64)
 iana-time-zone 0.1.65
-    licence MIT OR Apache-2.0, used under MIT; text 88
+    licence MIT OR Apache-2.0, used under MIT; text 89
     https://github.com/strawlab/iana-time-zone
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), macOS
 icu_calendar 2.3.0
-    licence Unicode-3.0; text 169
+    licence Unicode-3.0; text 170
     https://github.com/unicode-org/icu4x
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 icu_collections 2.3.0
-    licence Unicode-3.0; text 169
+    licence Unicode-3.0; text 170
     https://github.com/unicode-org/icu4x
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 icu_datetime 2.3.0
-    licence Unicode-3.0; text 169
+    licence Unicode-3.0; text 170
     https://github.com/unicode-org/icu4x
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 icu_decimal 2.3.0
-    licence Unicode-3.0; text 169
+    licence Unicode-3.0; text 170
     https://github.com/unicode-org/icu4x
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 icu_locale_core 2.3.0
-    licence Unicode-3.0; text 169
+    licence Unicode-3.0; text 170
     https://github.com/unicode-org/icu4x
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 icu_locale_fallback 2.3.0
-    licence Unicode-3.0; text 169
+    licence Unicode-3.0; text 170
     https://github.com/unicode-org/icu4x
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 icu_locale_fallback_data 2.3.0
-    licence Unicode-3.0; text 169
+    licence Unicode-3.0; text 170
     https://github.com/unicode-org/icu4x
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 icu_normalizer 2.3.0
-    licence Unicode-3.0; text 169
+    licence Unicode-3.0; text 170
     https://github.com/unicode-org/icu4x
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 icu_normalizer_data 2.3.0
-    licence Unicode-3.0; text 169
+    licence Unicode-3.0; text 170
     https://github.com/unicode-org/icu4x
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 icu_pattern 0.5.1
-    licence Unicode-3.0; text 169
+    licence Unicode-3.0; text 170
     https://github.com/unicode-org/icu4x
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 icu_plurals 2.3.0
-    licence Unicode-3.0; text 169
+    licence Unicode-3.0; text 170
     https://github.com/unicode-org/icu4x
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 icu_properties 2.3.0
-    licence Unicode-3.0; text 169
+    licence Unicode-3.0; text 170
     https://github.com/unicode-org/icu4x
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 icu_properties_data 2.3.0
-    licence Unicode-3.0; text 169
+    licence Unicode-3.0; text 170
     https://github.com/unicode-org/icu4x
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 icu_provider 2.3.1
-    licence Unicode-3.0; text 169
+    licence Unicode-3.0; text 170
     https://github.com/unicode-org/icu4x
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 icu_provider_adapters 2.3.0
-    licence Unicode-3.0; text 169
+    licence Unicode-3.0; text 170
     https://github.com/unicode-org/icu4x
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 icu_provider_blob 2.3.0
-    licence Unicode-3.0; text 169
+    licence Unicode-3.0; text 170
     https://github.com/unicode-org/icu4x
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 icu_time 2.3.0
-    licence Unicode-3.0; text 169
+    licence Unicode-3.0; text 170
     https://github.com/unicode-org/icu4x
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 image 0.25.10
-    licence MIT OR Apache-2.0, used under MIT; text 51
+    licence MIT OR Apache-2.0, used under MIT; text 52
     https://github.com/image-rs/image
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 image-webp 0.2.4
-    licence MIT OR Apache-2.0, used under MIT; text 51
+    licence MIT OR Apache-2.0, used under MIT; text 52
     https://github.com/image-rs/image-webp
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 imagesize 0.14.0
-    licence MIT; text 89
+    licence MIT; text 90
     https://github.com/Roughsketch/imagesize
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 indexmap 2.14.2
-    licence Apache-2.0 OR MIT, used under MIT; text 90
+    licence Apache-2.0 OR MIT, used under MIT; text 91
     https://github.com/indexmap-rs/indexmap
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 is_terminal_polyfill 1.70.2
-    licence MIT OR Apache-2.0, used under MIT; text 29
+    licence MIT OR Apache-2.0, used under MIT; text 30
     https://github.com/polyfill-rs/is_terminal_polyfill
     built into rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 itertools 0.15.0
-    licence MIT OR Apache-2.0, used under MIT; text 66
+    licence MIT OR Apache-2.0, used under MIT; text 67
     https://github.com/rust-itertools/itertools
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 itoa 1.0.19
-    licence MIT OR Apache-2.0, used under MIT; text 27
+    licence MIT OR Apache-2.0, used under MIT; text 28
     https://github.com/dtolnay/itoa
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 jiff 1.0.3
-    licence Unlicense OR MIT, used under MIT; text 17, 45
+    licence Unlicense OR MIT, used under MIT; text 17, 46
     https://github.com/BurntSushi/jiff
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 jiff-core 1.0.2
-    licence Unlicense OR MIT, used under MIT; text 17, 45
+    licence Unlicense OR MIT, used under MIT; text 17, 46
     https://github.com/BurntSushi/jiff
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 khronos-egl 6.0.0
-    licence MIT/Apache-2.0, used under MIT; text 27
+    licence MIT/Apache-2.0, used under MIT; text 28
     https://github.com/timothee-haudebourg/khronos-egl
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64)
 krilla 0.8.2
-    licence MIT OR Apache-2.0, used under MIT; text 12, 55
+    licence MIT OR Apache-2.0, used under MIT; text 12, 56
     https://github.com/LaurenzV/krilla
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 kurbo 0.13.1
-    licence Apache-2.0 OR MIT, used under MIT; text 72
+    licence Apache-2.0 OR MIT, used under MIT; text 73
     https://github.com/linebender/kurbo
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 libc 0.2.191
-    licence MIT OR Apache-2.0, used under MIT; text 91
+    licence MIT OR Apache-2.0, used under MIT; text 92
     https://github.com/rust-lang/libc
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS; rdrawcraft-cli: Linux, Linux (ARM64), macOS
 libloading 0.8.9
@@ -773,62 +774,62 @@ libloading 0.8.9
     https://github.com/nagisa/rust_libloading/
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 libm 0.2.16
-    licence MIT; text 92
+    licence MIT; text 93
     https://github.com/rust-lang/compiler-builtins
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 libmimalloc-sys 0.1.49
-    licence MIT; text 93, 94
+    licence MIT; text 94, 95
     https://github.com/purpleprotocol/mimalloc_rust/tree/master/libmimalloc-sys
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
     C code: it builds the mimalloc memory allocator, a C library, from the sources in the
     crate's c_src folder and links it into the program as the allocator (the desktop app and
     the command line, not the web build); the library's own licence is listed below.
 linebender_resource_handle 0.1.1
-    licence Apache-2.0 OR MIT, used under MIT; text 51
+    licence Apache-2.0 OR MIT, used under MIT; text 52
     https://github.com/linebender/raw_resource_handle
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 linesweeper 0.5.0
-    licence MIT OR Apache-2.0, used under MIT; text 55, 72
+    licence MIT OR Apache-2.0, used under MIT; text 56, 73
     https://github.com/jneem/linesweeper
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 linux-raw-sys 0.12.1
-    licence Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT, used under MIT; text 18, 27
+    licence Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT, used under MIT; text 18, 28
     https://github.com/sunfishcode/linux-raw-sys
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64)
 linux-raw-sys 0.4.15
-    licence Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT, used under MIT; text 18, 27
+    licence Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT, used under MIT; text 18, 28
     https://github.com/sunfishcode/linux-raw-sys
     built into rdrawcraft: Linux, Linux (ARM64)
 litemap 0.8.3
-    licence Unicode-3.0; text 169
+    licence Unicode-3.0; text 170
     https://github.com/unicode-org/icu4x
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 lock_api 0.4.14
-    licence MIT OR Apache-2.0, used under MIT; text 95
+    licence MIT OR Apache-2.0, used under MIT; text 96
     https://github.com/Amanieu/parking_lot
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 log 0.4.35
-    licence MIT OR Apache-2.0, used under MIT; text 40
+    licence MIT OR Apache-2.0, used under MIT; text 41
     https://github.com/rust-lang/log
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 memchr 2.8.3
-    licence Unlicense OR MIT, used under MIT; text 17, 45
+    licence Unlicense OR MIT, used under MIT; text 17, 46
     https://github.com/BurntSushi/memchr
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 memmap2 0.9.12
-    licence MIT OR Apache-2.0, used under MIT; text 96
+    licence MIT OR Apache-2.0, used under MIT; text 97
     https://github.com/RazrFalcon/memmap2-rs
     built into rdrawcraft: Linux, Linux (ARM64)
 mimalloc 0.1.52
-    licence MIT; text 93
+    licence MIT; text 94
     https://github.com/purpleprotocol/mimalloc_rust
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 miniz_oxide 0.8.9
-    licence MIT OR Zlib OR Apache-2.0, used under MIT; text 97
+    licence MIT OR Zlib OR Apache-2.0, used under MIT; text 98
     https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 miniz_oxide 0.9.1
-    licence MIT OR Zlib OR Apache-2.0, used under MIT; text 97
+    licence MIT OR Zlib OR Apache-2.0, used under MIT; text 98
     https://github.com/Frommi/miniz_oxide/tree/master/miniz_oxide
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 moxcms 0.8.1
@@ -836,181 +837,181 @@ moxcms 0.8.1
     https://github.com/awxkee/moxcms.git
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 naga 30.0.2
-    licence MIT OR Apache-2.0, used under MIT; text 98
+    licence MIT OR Apache-2.0, used under MIT; text 99
     https://github.com/gfx-rs/wgpu
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 naga-types 30.0.2
-    licence MIT OR Apache-2.0, used under MIT; text 98
+    licence MIT OR Apache-2.0, used under MIT; text 99
     https://github.com/gfx-rs/wgpu
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 nohash-hasher 0.2.0
-    licence Apache-2.0 OR MIT, used under MIT; text 99
+    licence Apache-2.0 OR MIT, used under MIT; text 100
     https://github.com/paritytech/nohash-hasher
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 nom 8.0.0
-    licence MIT; text 100
+    licence MIT; text 101
     https://github.com/rust-bakery/nom
     built into rdrawcraft: Linux, Linux (ARM64)
 num-traits 0.2.19
-    licence MIT OR Apache-2.0, used under MIT; text 40
+    licence MIT OR Apache-2.0, used under MIT; text 41
     https://github.com/rust-num/num-traits
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 objc-sys 0.3.5
-    licence MIT; text 42
+    licence MIT; text 43
     https://github.com/madsmtm/objc2
     built into rdrawcraft: macOS
 objc2 0.5.3
-    licence MIT; text 41
+    licence MIT; text 42
     https://github.com/madsmtm/objc2
     built into rdrawcraft: macOS
 objc2 0.6.5
-    licence MIT; text 42
+    licence MIT; text 43
     https://github.com/madsmtm/objc2
     built into rdrawcraft and rdrawcraft-cli: macOS
 objc2-app-kit 0.2.2
-    licence MIT; text 101
+    licence MIT; text 102
     https://github.com/madsmtm/objc2
     built into rdrawcraft: macOS
 objc2-app-kit 0.3.2
-    licence Zlib OR Apache-2.0 OR MIT, used under MIT; text 101
-    https://github.com/madsmtm/objc2
-    built into rdrawcraft: macOS
-objc2-core-foundation 0.3.2
     licence Zlib OR Apache-2.0 OR MIT, used under MIT; text 102
     https://github.com/madsmtm/objc2
     built into rdrawcraft: macOS
-objc2-core-graphics 0.3.2
+objc2-core-foundation 0.3.2
     licence Zlib OR Apache-2.0 OR MIT, used under MIT; text 103
     https://github.com/madsmtm/objc2
     built into rdrawcraft: macOS
+objc2-core-graphics 0.3.2
+    licence Zlib OR Apache-2.0 OR MIT, used under MIT; text 104
+    https://github.com/madsmtm/objc2
+    built into rdrawcraft: macOS
 objc2-encode 4.1.0
-    licence MIT; text 42
+    licence MIT; text 43
     https://github.com/madsmtm/objc2
     built into rdrawcraft and rdrawcraft-cli: macOS
 objc2-foundation 0.2.2
-    licence MIT; text 104
+    licence MIT; text 105
     https://github.com/madsmtm/objc2
     built into rdrawcraft: macOS
 objc2-foundation 0.3.2
-    licence MIT; text 104
+    licence MIT; text 105
     https://github.com/madsmtm/objc2
     built into rdrawcraft and rdrawcraft-cli: macOS
 objc2-metal 0.3.2
-    licence Zlib OR Apache-2.0 OR MIT, used under MIT; text 105
-    https://github.com/madsmtm/objc2
-    built into rdrawcraft: macOS
-objc2-quartz-core 0.3.2
     licence Zlib OR Apache-2.0 OR MIT, used under MIT; text 106
     https://github.com/madsmtm/objc2
     built into rdrawcraft: macOS
-objc2-uniform-type-identifiers 0.3.2
+objc2-quartz-core 0.3.2
     licence Zlib OR Apache-2.0 OR MIT, used under MIT; text 107
     https://github.com/madsmtm/objc2
     built into rdrawcraft: macOS
+objc2-uniform-type-identifiers 0.3.2
+    licence Zlib OR Apache-2.0 OR MIT, used under MIT; text 108
+    https://github.com/madsmtm/objc2
+    built into rdrawcraft: macOS
 once_cell 1.21.4
-    licence MIT OR Apache-2.0, used under MIT; text 27
+    licence MIT OR Apache-2.0, used under MIT; text 28
     https://github.com/matklad/once_cell
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 once_cell_polyfill 1.70.2
-    licence MIT OR Apache-2.0, used under MIT; text 29
+    licence MIT OR Apache-2.0, used under MIT; text 30
     https://github.com/polyfill-rs/once_cell_polyfill
     built into rdrawcraft-cli: Windows, Windows (ARM64)
 option-ext 0.2.0
-    licence MPL-2.0; text 165
+    licence MPL-2.0; text 166
     https://github.com/soc/option-ext.git
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
     Mozilla Public License 2.0: this crate is used as published, unmodified. Its source code is
     available from https://crates.io/crates/option-ext/0.2.0.
 ordered-float 5.5.1
-    licence MIT; text 108
+    licence MIT; text 109
     https://github.com/reem/rust-ordered-float
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64)
 ordered-stream 0.2.0
-    licence MIT OR Apache-2.0, used under MIT; text 27
+    licence MIT OR Apache-2.0, used under MIT; text 28
     https://github.com/danieldg/ordered-stream
     built into rdrawcraft: Linux, Linux (ARM64)
 os_pipe 1.2.3
-    licence MIT; text 109
+    licence MIT; text 110
     https://github.com/oconnor663/os_pipe.rs
     built into rdrawcraft: Linux, Linux (ARM64)
 parking 2.2.1
-    licence Apache-2.0 OR MIT, used under MIT; text 19, 27
+    licence Apache-2.0 OR MIT, used under MIT; text 19, 28
     https://github.com/smol-rs/parking
     built into rdrawcraft: Linux, Linux (ARM64)
 parking_lot 0.12.5
-    licence MIT OR Apache-2.0, used under MIT; text 95
+    licence MIT OR Apache-2.0, used under MIT; text 96
     https://github.com/Amanieu/parking_lot
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 parking_lot_core 0.9.12
-    licence MIT OR Apache-2.0, used under MIT; text 95
+    licence MIT OR Apache-2.0, used under MIT; text 96
     https://github.com/Amanieu/parking_lot
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 pdf-writer 0.15.0
-    licence MIT OR Apache-2.0, used under MIT; text 51
+    licence MIT OR Apache-2.0, used under MIT; text 52
     https://github.com/typst/pdf-writer
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 peniko 0.6.1
-    licence Apache-2.0 OR MIT, used under MIT; text 72
+    licence Apache-2.0 OR MIT, used under MIT; text 73
     https://github.com/linebender/peniko
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 percent-encoding 2.3.2
-    licence MIT OR Apache-2.0, used under MIT; text 110
+    licence MIT OR Apache-2.0, used under MIT; text 111
     https://github.com/servo/rust-url/
     built into rdrawcraft: Linux, Linux (ARM64)
 petgraph 0.8.3
-    licence MIT OR Apache-2.0, used under MIT; text 66
+    licence MIT OR Apache-2.0, used under MIT; text 67
     https://github.com/petgraph/petgraph
     built into rdrawcraft: Linux, Linux (ARM64)
 phf 0.14.0
-    licence MIT; text 111
+    licence MIT; text 112
     https://github.com/rust-phf/rust-phf
     built into rdrawcraft: Linux, Linux (ARM64)
 phf_shared 0.14.0
-    licence MIT; text 111
+    licence MIT; text 112
     https://github.com/rust-phf/rust-phf
     built into rdrawcraft: Linux, Linux (ARM64)
 pin-project-lite 0.2.18
-    licence Apache-2.0 OR MIT, used under MIT; text 27
+    licence Apache-2.0 OR MIT, used under MIT; text 28
     https://github.com/taiki-e/pin-project-lite
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 piper 0.2.5
-    licence MIT OR Apache-2.0, used under MIT; text 27
+    licence MIT OR Apache-2.0, used under MIT; text 28
     https://github.com/smol-rs/piper
     built into rdrawcraft: Linux, Linux (ARM64)
 png 0.18.1
-    licence MIT OR Apache-2.0, used under MIT; text 112
+    licence MIT OR Apache-2.0, used under MIT; text 113
     https://github.com/image-rs/image-png
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 polling 3.11.0
-    licence Apache-2.0 OR MIT, used under MIT; text 27
+    licence Apache-2.0 OR MIT, used under MIT; text 28
     https://github.com/smol-rs/polling
     built into rdrawcraft: Linux, Linux (ARM64)
 pollster 1.0.3
-    licence MIT OR Apache-2.0, used under MIT; text 113
+    licence MIT OR Apache-2.0, used under MIT; text 114
     https://github.com/zesterer/pollster
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 polycool 0.4.0
-    licence MIT OR Apache-2.0, used under MIT; text 72
+    licence MIT OR Apache-2.0, used under MIT; text 73
     https://github.com/linebender/kurbo
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 postcard 1.2.0
-    licence MIT OR Apache-2.0, used under MIT; text 114
+    licence MIT OR Apache-2.0, used under MIT; text 115
     https://github.com/jamesmunns/postcard
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 potential_utf 0.1.6
-    licence Unicode-3.0; text 169
+    licence Unicode-3.0; text 170
     https://github.com/unicode-org/icu4x
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 presser 0.3.1
-    licence MIT OR Apache-2.0, used under MIT; text 115
+    licence MIT OR Apache-2.0, used under MIT; text 116
     https://github.com/EmbarkStudios/presser
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64)
 proc-macro2 1.0.107
-    licence MIT OR Apache-2.0, used under MIT; text 27
+    licence MIT OR Apache-2.0, used under MIT; text 28
     https://github.com/dtolnay/proc-macro2
     built into rdrawcraft: Linux, Linux (ARM64)
 profiling 1.0.18
-    licence MIT OR Apache-2.0, used under MIT; text 116
+    licence MIT OR Apache-2.0, used under MIT; text 117
     https://github.com/aclysma/profiling
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 pxfm 0.1.30
@@ -1018,75 +1019,75 @@ pxfm 0.1.30
     https://github.com/awxkee/pxfm
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 quick-error 2.0.1
-    licence MIT/Apache-2.0, used under MIT; text 117
+    licence MIT/Apache-2.0, used under MIT; text 118
     http://github.com/tailhook/quick-error
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 quick-xml 0.41.0
-    licence MIT; text 118
+    licence MIT; text 119
     https://github.com/tafia/quick-xml
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 quick-xml 0.42.0
-    licence MIT; text 118
+    licence MIT; text 119
     https://github.com/tafia/quick-xml
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 quote 1.0.47
-    licence MIT OR Apache-2.0, used under MIT; text 27
+    licence MIT OR Apache-2.0, used under MIT; text 28
     https://github.com/dtolnay/quote
     built into rdrawcraft: Linux, Linux (ARM64)
 range-alloc 0.1.5
-    licence MIT OR Apache-2.0, used under MIT; text 119
+    licence MIT OR Apache-2.0, used under MIT; text 120
     https://github.com/gfx-rs/range-alloc
     built into rdrawcraft: Windows, Windows (ARM64)
 raw-window-handle 0.6.2
-    licence MIT OR Apache-2.0 OR Zlib, used under MIT; text 120
+    licence MIT OR Apache-2.0 OR Zlib, used under MIT; text 121
     https://github.com/rust-windowing/raw-window-handle
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 raw-window-metal 1.1.0
-    licence MIT OR Apache-2.0, used under MIT; text 27
+    licence MIT OR Apache-2.0, used under MIT; text 28
     https://github.com/rust-windowing/raw-window-metal
     built into rdrawcraft: macOS
 read-fonts 0.39.2
-    licence MIT OR Apache-2.0, used under MIT; text 77
+    licence MIT OR Apache-2.0, used under MIT; text 78
     https://github.com/googlefonts/fontations
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 read-fonts 0.41.0
-    licence MIT OR Apache-2.0, used under MIT; text 78
+    licence MIT OR Apache-2.0, used under MIT; text 79
     https://github.com/googlefonts/fontations
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 read-fonts 0.47.0
-    licence MIT OR Apache-2.0, used under MIT; text 78
+    licence MIT OR Apache-2.0, used under MIT; text 79
     https://github.com/googlefonts/fontations
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 renderdoc-sys 1.1.0
-    licence MIT OR Apache-2.0, used under MIT; text 121
+    licence MIT OR Apache-2.0, used under MIT; text 122
     https://github.com/ebkalderon/renderdoc-rs
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64)
 rfd 0.18.0
-    licence MIT; text 122, 123
+    licence MIT; text 123, 124
     https://github.com/PolyMeilex/rfd
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 roff 1.1.1
-    licence MIT OR Apache-2.0, used under MIT; text 29
+    licence MIT OR Apache-2.0, used under MIT; text 30
     https://github.com/rust-cli/roff-rs
     built into rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 roxmltree 0.21.2
-    licence MIT OR Apache-2.0, used under MIT; text 124
+    licence MIT OR Apache-2.0, used under MIT; text 125
     https://github.com/RazrFalcon/roxmltree
     built into rdrawcraft: Windows, Windows (ARM64)
 rustc-hash 1.1.0
-    licence Apache-2.0/MIT, used under MIT; text 27
+    licence Apache-2.0/MIT, used under MIT; text 28
     https://github.com/rust-lang-nursery/rustc-hash
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 rustc-hash 2.1.3
-    licence Apache-2.0 OR MIT, used under MIT; text 27
+    licence Apache-2.0 OR MIT, used under MIT; text 28
     https://github.com/rust-lang/rustc-hash
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 rustix 0.38.44
-    licence Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT, used under MIT; text 20, 27
+    licence Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT, used under MIT; text 20, 28
     https://github.com/bytecodealliance/rustix
     built into rdrawcraft: Linux, Linux (ARM64)
 rustix 1.1.6
-    licence Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT, used under MIT; text 20, 27
+    licence Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT, used under MIT; text 20, 28
     https://github.com/bytecodealliance/rustix
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), macOS
 ryu 1.0.23
@@ -1094,15 +1095,15 @@ ryu 1.0.23
     https://github.com/dtolnay/ryu
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 same-file 1.0.6
-    licence Unlicense/MIT, used under MIT; text 17, 125
+    licence Unlicense/MIT, used under MIT; text 17, 126
     https://github.com/BurntSushi/same-file
     built into rdrawcraft and rdrawcraft-cli: Windows, Windows (ARM64)
 scoped-tls 1.0.1
-    licence MIT/Apache-2.0, used under MIT; text 48
+    licence MIT/Apache-2.0, used under MIT; text 49
     https://github.com/alexcrichton/scoped-tls
     built into rdrawcraft: Linux, Linux (ARM64)
 scopeguard 1.2.0
-    licence MIT OR Apache-2.0, used under MIT; text 126
+    licence MIT OR Apache-2.0, used under MIT; text 127
     https://github.com/bluss/scopeguard
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 self_cell 1.3.0
@@ -1110,67 +1111,67 @@ self_cell 1.3.0
     https://github.com/Voultapher/self_cell
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 serde 1.0.229
-    licence MIT OR Apache-2.0, used under MIT; text 27
+    licence MIT OR Apache-2.0, used under MIT; text 28
     https://github.com/serde-rs/serde
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 serde_core 1.0.229
-    licence MIT OR Apache-2.0, used under MIT; text 27
+    licence MIT OR Apache-2.0, used under MIT; text 28
     https://github.com/serde-rs/serde
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 serde_json 1.0.154
-    licence MIT OR Apache-2.0, used under MIT; text 27
+    licence MIT OR Apache-2.0, used under MIT; text 28
     https://github.com/serde-rs/json
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 serde_spanned 1.1.3
-    licence MIT OR Apache-2.0, used under MIT; text 29
+    licence MIT OR Apache-2.0, used under MIT; text 30
     https://github.com/toml-rs/toml
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 signal-hook-registry 1.4.8
-    licence MIT OR Apache-2.0, used under MIT; text 127
+    licence MIT OR Apache-2.0, used under MIT; text 128
     https://github.com/vorner/signal-hook
     built into rdrawcraft: Linux, Linux (ARM64)
 simd-adler32 0.3.10
-    licence MIT; text 128
+    licence MIT; text 129
     https://github.com/mcountryman/simd-adler32
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 siphasher 1.0.4
-    licence MIT OR Apache-2.0, used under MIT; text 21, 27
+    licence MIT OR Apache-2.0, used under MIT; text 21, 28
     https://github.com/jedisct1/rust-siphash
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 skrifa 0.42.1
-    licence MIT OR Apache-2.0, used under MIT; text 77
+    licence MIT OR Apache-2.0, used under MIT; text 78
     https://github.com/googlefonts/fontations
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 skrifa 0.44.0
-    licence MIT OR Apache-2.0, used under MIT; text 78
+    licence MIT OR Apache-2.0, used under MIT; text 79
     https://github.com/googlefonts/fontations
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 skrifa 0.50.0
-    licence MIT OR Apache-2.0, used under MIT; text 78
+    licence MIT OR Apache-2.0, used under MIT; text 79
     https://github.com/googlefonts/fontations
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 slab 0.4.12
-    licence MIT; text 129
+    licence MIT; text 130
     https://github.com/tokio-rs/slab
     built into rdrawcraft: Linux, Linux (ARM64)
 smallvec 1.16.6
-    licence MIT OR Apache-2.0, used under MIT; text 130
+    licence MIT OR Apache-2.0, used under MIT; text 131
     https://github.com/smallvec/smallvec
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 smithay-client-toolkit 0.19.2
-    licence MIT; text 46
+    licence MIT; text 47
     https://github.com/smithay/client-toolkit
     built into rdrawcraft: Linux, Linux (ARM64)
 smithay-client-toolkit 0.20.0
-    licence MIT; text 46
+    licence MIT; text 47
     https://github.com/smithay/client-toolkit
     built into rdrawcraft: Linux, Linux (ARM64)
 smithay-clipboard 0.7.3
-    licence MIT; text 131
+    licence MIT; text 132
     https://github.com/smithay/smithay-clipboard
     built into rdrawcraft: Linux, Linux (ARM64)
 smol_str 0.2.2
-    licence MIT OR Apache-2.0, used under MIT; text 27
+    licence MIT OR Apache-2.0, used under MIT; text 28
     https://github.com/rust-analyzer/smol_str
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 spirv 0.4.0+sdk-1.4.341.0
@@ -1178,51 +1179,51 @@ spirv 0.4.0+sdk-1.4.341.0
     https://github.com/gfx-rs/rspirv
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64)
 stable_deref_trait 1.2.1
-    licence MIT OR Apache-2.0, used under MIT; text 132
+    licence MIT OR Apache-2.0, used under MIT; text 133
     https://github.com/storyyeller/stable_deref_trait
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 static_assertions 1.1.0
-    licence MIT OR Apache-2.0, used under MIT; text 133
+    licence MIT OR Apache-2.0, used under MIT; text 134
     https://github.com/nvzqz/static-assertions-rs
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 strict-num 0.1.1
-    licence MIT; text 134
+    licence MIT; text 135
     https://github.com/RazrFalcon/strict-num
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 strum 0.28.0
-    licence MIT; text 135
+    licence MIT; text 136
     https://github.com/Peternator7/strum
     built into rdrawcraft: Windows, Windows (ARM64)
 subsetter 0.2.6
-    licence MIT OR Apache-2.0, used under MIT; text 51, 166
+    licence MIT OR Apache-2.0, used under MIT; text 52, 167
     https://github.com/typst/subsetter
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 syn 3.0.10
-    licence MIT OR Apache-2.0, used under MIT; text 27
+    licence MIT OR Apache-2.0, used under MIT; text 28
     https://github.com/dtolnay/syn
     built into rdrawcraft: Linux, Linux (ARM64)
 sys-locale 0.3.2
-    licence MIT OR Apache-2.0, used under MIT; text 136
+    licence MIT OR Apache-2.0, used under MIT; text 137
     https://github.com/1Password/sys-locale
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 tempfile 3.27.0
-    licence MIT OR Apache-2.0, used under MIT; text 137
+    licence MIT OR Apache-2.0, used under MIT; text 138
     https://github.com/Stebalien/tempfile
     built into rdrawcraft: Windows, Windows (ARM64)
 terminal_size 0.4.4
-    licence MIT OR Apache-2.0, used under MIT; text 138
+    licence MIT OR Apache-2.0, used under MIT; text 139
     https://github.com/eminence/terminal-size
     built into rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 thiserror 1.0.69
-    licence MIT OR Apache-2.0, used under MIT; text 27
+    licence MIT OR Apache-2.0, used under MIT; text 28
     https://github.com/dtolnay/thiserror
     built into rdrawcraft: Linux, Linux (ARM64)
 thiserror 2.0.21
-    licence MIT OR Apache-2.0, used under MIT; text 27
+    licence MIT OR Apache-2.0, used under MIT; text 28
     https://github.com/dtolnay/thiserror
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 tiff 0.11.3
-    licence MIT; text 139
+    licence MIT; text 140
     https://github.com/image-rs/image-tiff
     built into rdrawcraft: macOS
 tiny-skia-path 0.12.0
@@ -1230,47 +1231,47 @@ tiny-skia-path 0.12.0
     https://github.com/linebender/tiny-skia/tree/master/path
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 tinystr 0.8.5
-    licence Unicode-3.0; text 169
+    licence Unicode-3.0; text 170
     https://github.com/unicode-org/icu4x
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 toml 1.2.3+spec-1.1.0
-    licence MIT OR Apache-2.0, used under MIT; text 29
+    licence MIT OR Apache-2.0, used under MIT; text 30
     https://github.com/toml-rs/toml
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 toml_datetime 1.1.3+spec-1.1.0
-    licence MIT OR Apache-2.0, used under MIT; text 29
+    licence MIT OR Apache-2.0, used under MIT; text 30
     https://github.com/toml-rs/toml
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 toml_edit 0.25.21+spec-1.1.0
-    licence MIT OR Apache-2.0, used under MIT; text 29
+    licence MIT OR Apache-2.0, used under MIT; text 30
     https://github.com/toml-rs/toml
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 toml_parser 1.1.7+spec-1.1.0
-    licence MIT OR Apache-2.0, used under MIT; text 29
+    licence MIT OR Apache-2.0, used under MIT; text 30
     https://github.com/toml-rs/toml
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 toml_writer 1.2.0+spec-1.1.0
-    licence MIT OR Apache-2.0, used under MIT; text 29
+    licence MIT OR Apache-2.0, used under MIT; text 30
     https://github.com/toml-rs/toml
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 tracing 0.1.44
-    licence MIT; text 140
+    licence MIT; text 141
     https://github.com/tokio-rs/tracing
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 tracing-core 0.1.36
-    licence MIT; text 140, 141
+    licence MIT; text 141, 142
     https://github.com/tokio-rs/tracing
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 tree_magic_mini 3.2.2
-    licence MIT; text 142
+    licence MIT; text 143
     https://github.com/mbrubeck/tree_magic/
     built into rdrawcraft: Linux, Linux (ARM64)
 type-map 0.5.1
-    licence MIT/Apache-2.0, used under MIT; text 143
+    licence MIT/Apache-2.0, used under MIT; text 144
     https://github.com/kardeiz/type-map
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 unicode-bidi 0.3.18
-    licence MIT OR Apache-2.0, used under MIT; text 22, 144
+    licence MIT OR Apache-2.0, used under MIT; text 22, 145
     https://github.com/servo/unicode-bidi
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 unicode-general-category 1.1.0
@@ -1278,7 +1279,7 @@ unicode-general-category 1.1.0
     https://github.com/yeslogic/unicode-general-category
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 unicode-ident 1.0.27
-    licence (MIT OR Apache-2.0) AND Unicode-3.0, used under MIT and Unicode-3.0; text 27, 171
+    licence (MIT OR Apache-2.0) AND Unicode-3.0, used under MIT and Unicode-3.0; text 28, 172
     https://github.com/dtolnay/unicode-ident
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 unicode-linebreak 0.1.5
@@ -1286,321 +1287,321 @@ unicode-linebreak 0.1.5
     https://github.com/axelf4/unicode-linebreak
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 unicode-properties 0.1.5
-    licence (MIT OR Apache-2.0) AND Unicode-3.0, used under MIT and Unicode-3.0; text 15, 144, 170
+    licence (MIT OR Apache-2.0) AND Unicode-3.0, used under MIT and Unicode-3.0; text 15, 145, 171
     https://github.com/unicode-rs/unicode-properties
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 unicode-segmentation 1.13.3
-    licence MIT OR Apache-2.0, used under MIT; text 15, 144
+    licence MIT OR Apache-2.0, used under MIT; text 15, 145
     https://github.com/unicode-rs/unicode-segmentation
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 unicode-width 0.2.3
-    licence MIT OR Apache-2.0, used under MIT; text 15, 144
+    licence MIT OR Apache-2.0, used under MIT; text 15, 145
     https://github.com/unicode-rs/unicode-width
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 utf16_iter 1.1.0
-    licence Apache-2.0 OR MIT, used under MIT; text 23, 145
+    licence Apache-2.0 OR MIT, used under MIT; text 23, 146
     https://github.com/hsivonen/utf16_iter
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 utf8_iter 1.1.0
-    licence Apache-2.0 OR MIT, used under MIT; text 24, 145
+    licence Apache-2.0 OR MIT, used under MIT; text 24, 146
     https://github.com/hsivonen/utf8_iter
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 utf8parse 0.2.2
-    licence Apache-2.0 OR MIT, used under MIT; text 146
+    licence Apache-2.0 OR MIT, used under MIT; text 147
     https://github.com/alacritty/vte
     built into rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 utf_types 1.0.0
-    licence Apache-2.0 OR MIT, used under MIT; text 25, 145
+    licence Apache-2.0 OR MIT, used under MIT; text 25, 146
     https://github.com/hsivonen/utf_types
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 uuid 1.29.3
-    licence Apache-2.0 OR MIT, used under MIT; text 147
+    licence Apache-2.0 OR MIT, used under MIT; text 148
     https://github.com/uuid-rs/uuid
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 vello_common 0.2.0
-    licence Apache-2.0 OR MIT, used under MIT; text 148
+    licence Apache-2.0 OR MIT, used under MIT; text 149
     https://github.com/linebender/vello
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 vello_common 0.4.0
-    licence Apache-2.0 OR MIT, used under MIT; text 148
+    licence Apache-2.0 OR MIT, used under MIT; text 149
     https://github.com/linebender/vello
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 vello_cpu 0.2.0
-    licence Apache-2.0 OR MIT, used under MIT; text 148
+    licence Apache-2.0 OR MIT, used under MIT; text 149
     https://github.com/linebender/vello
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 vello_cpu 0.4.0
-    licence Apache-2.0 OR MIT, used under MIT; text 148
+    licence Apache-2.0 OR MIT, used under MIT; text 149
     https://github.com/linebender/vello
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 wayland-backend 0.3.17
-    licence MIT; text 149
+    licence MIT; text 150
     https://github.com/smithay/wayland-rs
     built into rdrawcraft: Linux, Linux (ARM64)
     C code: it builds a small C file of its own (log_shim.c, under the crate's licence) when its
     `log` feature is on; the Wayland client library itself is the computer's, loaded at run
     time.
 wayland-client 0.31.15
-    licence MIT; text 149
+    licence MIT; text 150
     https://github.com/smithay/wayland-rs
     built into rdrawcraft: Linux, Linux (ARM64)
 wayland-csd-frame 0.3.0
-    licence MIT; text 47
+    licence MIT; text 48
     https://github.com/rust-windowing/wayland-csd-frame
     built into rdrawcraft: Linux, Linux (ARM64)
 wayland-cursor 0.31.14
-    licence MIT; text 149
+    licence MIT; text 150
     https://github.com/smithay/wayland-rs
     built into rdrawcraft: Linux, Linux (ARM64)
 wayland-protocols 0.32.13
-    licence MIT; text 149, 150
+    licence MIT; text 150, 151
     https://github.com/smithay/wayland-rs
     built into rdrawcraft: Linux, Linux (ARM64)
 wayland-protocols-experimental 20250721.0.1
-    licence MIT; text 149
+    licence MIT; text 150
     https://github.com/smithay/wayland-rs
     built into rdrawcraft: Linux, Linux (ARM64)
 wayland-protocols-misc 0.3.12
-    licence MIT; text 149
+    licence MIT; text 150
     https://github.com/smithay/wayland-rs
     built into rdrawcraft: Linux, Linux (ARM64)
 wayland-protocols-plasma 0.3.12
-    licence MIT; text 13, 149
+    licence MIT; text 13, 150
     https://github.com/smithay/wayland-rs
     built into rdrawcraft: Linux, Linux (ARM64)
     plasma-wayland-protocols/COPYING.LIB: the text of the GNU Lesser General Public License. The
     crate's own licence is MIT, but the protocol description files that its macro turns into
     Rust code come from KDE's plasma-wayland-protocols, whose files say LGPL-2.1-or-later.
 wayland-protocols-wlr 0.3.12
-    licence MIT; text 149
+    licence MIT; text 150
     https://github.com/smithay/wayland-rs
     built into rdrawcraft: Linux, Linux (ARM64)
 wayland-sys 0.31.11
-    licence MIT; text 149
+    licence MIT; text 150
     https://github.com/smithay/wayland-rs
     built into rdrawcraft: Linux, Linux (ARM64)
 web-time 1.1.0
-    licence MIT OR Apache-2.0, used under MIT; text 151
+    licence MIT OR Apache-2.0, used under MIT; text 152
     https://github.com/daxpedda/web-time
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 weezl 0.1.12
-    licence MIT OR Apache-2.0, used under MIT; text 152
+    licence MIT OR Apache-2.0, used under MIT; text 153
     https://github.com/image-rs/weezl
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 wgpu 30.0.2
-    licence MIT OR Apache-2.0, used under MIT; text 98
+    licence MIT OR Apache-2.0, used under MIT; text 99
     https://github.com/gfx-rs/wgpu
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 wgpu-core 30.0.2
-    licence MIT OR Apache-2.0, used under MIT; text 98
+    licence MIT OR Apache-2.0, used under MIT; text 99
     https://github.com/gfx-rs/wgpu
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 wgpu-core-deps-apple 30.0.2
-    licence MIT OR Apache-2.0, used under MIT; text 98
+    licence MIT OR Apache-2.0, used under MIT; text 99
     https://github.com/gfx-rs/wgpu
     built into rdrawcraft: macOS
 wgpu-core-deps-windows-linux-android 30.0.2
-    licence MIT OR Apache-2.0, used under MIT; text 98
+    licence MIT OR Apache-2.0, used under MIT; text 99
     https://github.com/gfx-rs/wgpu
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64)
 wgpu-hal 30.0.2
-    licence MIT OR Apache-2.0, used under MIT; text 98
+    licence MIT OR Apache-2.0, used under MIT; text 99
     https://github.com/gfx-rs/wgpu
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 wgpu-naga-bridge 30.0.2
-    licence MIT OR Apache-2.0, used under MIT; text 98
+    licence MIT OR Apache-2.0, used under MIT; text 99
     https://github.com/gfx-rs/wgpu
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 wgpu-types 30.0.2
-    licence MIT OR Apache-2.0, used under MIT; text 98
+    licence MIT OR Apache-2.0, used under MIT; text 99
     https://github.com/gfx-rs/wgpu
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 winapi-util 0.1.11
-    licence Unlicense OR MIT, used under MIT; text 17, 125
+    licence Unlicense OR MIT, used under MIT; text 17, 126
     https://github.com/BurntSushi/winapi-util
     built into rdrawcraft and rdrawcraft-cli: Windows, Windows (ARM64)
 windows 0.62.2
-    licence MIT OR Apache-2.0, used under MIT; text 153
+    licence MIT OR Apache-2.0, used under MIT; text 154
     https://github.com/microsoft/windows-rs
     built into rdrawcraft: Windows, Windows (ARM64)
 windows-collections 0.3.2
-    licence MIT OR Apache-2.0, used under MIT; text 153
+    licence MIT OR Apache-2.0, used under MIT; text 154
     https://github.com/microsoft/windows-rs
     built into rdrawcraft: Windows, Windows (ARM64)
 windows-core 0.62.2
-    licence MIT OR Apache-2.0, used under MIT; text 153
+    licence MIT OR Apache-2.0, used under MIT; text 154
     https://github.com/microsoft/windows-rs
     built into rdrawcraft: Windows, Windows (ARM64)
 windows-future 0.3.2
-    licence MIT OR Apache-2.0, used under MIT; text 153
+    licence MIT OR Apache-2.0, used under MIT; text 154
     https://github.com/microsoft/windows-rs
     built into rdrawcraft: Windows, Windows (ARM64)
 windows-link 0.2.1
-    licence MIT OR Apache-2.0, used under MIT; text 153
+    licence MIT OR Apache-2.0, used under MIT; text 154
     https://github.com/microsoft/windows-rs
     built into rdrawcraft and rdrawcraft-cli: Windows, Windows (ARM64)
 windows-numerics 0.3.1
-    licence MIT OR Apache-2.0, used under MIT; text 153
+    licence MIT OR Apache-2.0, used under MIT; text 154
     https://github.com/microsoft/windows-rs
     built into rdrawcraft: Windows, Windows (ARM64)
 windows-registry 0.6.1
-    licence MIT OR Apache-2.0, used under MIT; text 153
+    licence MIT OR Apache-2.0, used under MIT; text 154
     https://github.com/microsoft/windows-rs
     built into rdrawcraft and rdrawcraft-cli: Windows, Windows (ARM64)
 windows-result 0.4.1
-    licence MIT OR Apache-2.0, used under MIT; text 153
+    licence MIT OR Apache-2.0, used under MIT; text 154
     https://github.com/microsoft/windows-rs
     built into rdrawcraft and rdrawcraft-cli: Windows, Windows (ARM64)
 windows-strings 0.5.1
-    licence MIT OR Apache-2.0, used under MIT; text 153
+    licence MIT OR Apache-2.0, used under MIT; text 154
     https://github.com/microsoft/windows-rs
     built into rdrawcraft and rdrawcraft-cli: Windows, Windows (ARM64)
 windows-sys 0.52.0
-    licence MIT OR Apache-2.0, used under MIT; text 153
+    licence MIT OR Apache-2.0, used under MIT; text 154
     https://github.com/microsoft/windows-rs
     built into rdrawcraft: Windows, Windows (ARM64)
 windows-sys 0.61.2
-    licence MIT OR Apache-2.0, used under MIT; text 153
+    licence MIT OR Apache-2.0, used under MIT; text 154
     https://github.com/microsoft/windows-rs
     built into rdrawcraft and rdrawcraft-cli: Windows, Windows (ARM64)
 windows-targets 0.52.6
-    licence MIT OR Apache-2.0, used under MIT; text 153
+    licence MIT OR Apache-2.0, used under MIT; text 154
     https://github.com/microsoft/windows-rs
     built into rdrawcraft: Windows, Windows (ARM64)
 windows-threading 0.2.1
-    licence MIT OR Apache-2.0, used under MIT; text 153
+    licence MIT OR Apache-2.0, used under MIT; text 154
     https://github.com/microsoft/windows-rs
     built into rdrawcraft: Windows, Windows (ARM64)
 windows_aarch64_msvc 0.52.6
-    licence MIT OR Apache-2.0, used under MIT; text 153
+    licence MIT OR Apache-2.0, used under MIT; text 154
     https://github.com/microsoft/windows-rs
     built into rdrawcraft: Windows (ARM64)
 windows_x86_64_msvc 0.52.6
-    licence MIT OR Apache-2.0, used under MIT; text 153
+    licence MIT OR Apache-2.0, used under MIT; text 154
     https://github.com/microsoft/windows-rs
     built into rdrawcraft: Windows
 winit 0.30.13
-    licence Apache-2.0; text 4
+    licence Apache-2.0; text 4, 26
     https://github.com/rust-windowing/winit
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 winnow 1.0.5
-    licence MIT; text 27
+    licence MIT; text 28
     https://github.com/winnow-rs/winnow
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 winprint 0.2.1
-    licence BSD-3-Clause; text 1, 8, 56
+    licence BSD-3-Clause; text 1, 8, 57
     https://github.com/ArcticLampyrid/winprint.rs/
     built into rdrawcraft: Windows, Windows (ARM64)
 winsafe 0.0.29
-    licence MIT; text 154
+    licence MIT; text 155
     https://github.com/rodrigocfd/winsafe
     built into rdrawcraft: Windows, Windows (ARM64)
 wl-clipboard-rs 0.9.5
-    licence MIT OR Apache-2.0, used under MIT; text 155
+    licence MIT OR Apache-2.0, used under MIT; text 156
     https://github.com/YaLTeR/wl-clipboard-rs
     built into rdrawcraft: Linux, Linux (ARM64)
 write-fonts 0.48.1
-    licence MIT OR Apache-2.0, used under MIT; text 77
+    licence MIT OR Apache-2.0, used under MIT; text 78
     https://github.com/googlefonts/fontations
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 write16 1.0.0
-    licence Apache-2.0 OR MIT, used under MIT; text 25, 145
+    licence Apache-2.0 OR MIT, used under MIT; text 25, 146
     https://github.com/hsivonen/write16
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 writeable 0.6.4
-    licence Unicode-3.0; text 169
+    licence Unicode-3.0; text 170
     https://github.com/unicode-org/icu4x
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 x11-dl 2.21.0
-    licence MIT; text 27
+    licence MIT; text 28
     https://github.com/AltF02/x11-rs.git
     built into rdrawcraft: Linux, Linux (ARM64)
 x11rb 0.13.2
-    licence MIT OR Apache-2.0, used under MIT; text 156
+    licence MIT OR Apache-2.0, used under MIT; text 157
     https://github.com/psychon/x11rb
     built into rdrawcraft: Linux, Linux (ARM64)
 x11rb-protocol 0.13.2
-    licence MIT OR Apache-2.0, used under MIT; text 156
+    licence MIT OR Apache-2.0, used under MIT; text 157
     https://github.com/psychon/x11rb
     built into rdrawcraft: Linux, Linux (ARM64)
 xcursor 0.3.11
-    licence MIT; text 157
+    licence MIT; text 158
     https://github.com/esposm03/xcursor-rs
     built into rdrawcraft: Linux, Linux (ARM64)
 xkbcommon-dl 0.4.2
-    licence MIT; text 158
+    licence MIT; text 159
     https://github.com/rust-windowing/xkbcommon-dl
     built into rdrawcraft: Linux, Linux (ARM64)
 xkeysym 0.2.1
-    licence MIT OR Apache-2.0 OR Zlib, used under MIT; text 159
+    licence MIT OR Apache-2.0 OR Zlib, used under MIT; text 160
     https://github.com/notgull/xkeysym
     built into rdrawcraft: Linux, Linux (ARM64)
 xml 1.4.0
-    licence MIT; text 160
+    licence MIT; text 161
     https://github.com/kornelski/xml-rs
     built into rdrawcraft: Windows, Windows (ARM64)
 xmp-writer 0.3.3
-    licence MIT OR Apache-2.0, used under MIT; text 51
+    licence MIT OR Apache-2.0, used under MIT; text 52
     https://github.com/typst/xmp-writer
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 yoke 0.8.4
-    licence Unicode-3.0; text 169
+    licence Unicode-3.0; text 170
     https://github.com/unicode-org/icu4x
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 zbus 5.19.0
-    licence MIT; text 161
+    licence MIT; text 162
     https://github.com/z-galaxy/zbus/
     built into rdrawcraft: Linux, Linux (ARM64)
 zbus-lockstep 0.5.2
-    licence MIT; text 27
+    licence MIT; text 28
     https://github.com/luukvanderduim/zbus-lockstep
     built into rdrawcraft: Linux, Linux (ARM64)
 zbus_names 4.3.5
-    licence MIT; text 161
+    licence MIT; text 162
     https://github.com/z-galaxy/zbus/
     built into rdrawcraft: Linux, Linux (ARM64)
 zbus_xml 5.2.1
-    licence MIT; text 161
+    licence MIT; text 162
     https://github.com/z-galaxy/zbus/
     built into rdrawcraft: Linux, Linux (ARM64)
 zcheapstr 1.4.0
-    licence MIT; text 162
+    licence MIT; text 163
     https://github.com/z-galaxy/zcheapstr/
     built into rdrawcraft: Linux, Linux (ARM64)
 zerocopy 0.8.66
-    licence BSD-2-Clause OR Apache-2.0 OR MIT, used under MIT; text 163
+    licence BSD-2-Clause OR Apache-2.0 OR MIT, used under MIT; text 164
     https://github.com/google/zerocopy
     built into rdrawcraft: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 zerofrom 0.1.8
-    licence Unicode-3.0; text 169
+    licence Unicode-3.0; text 170
     https://github.com/unicode-org/icu4x
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 zerotrie 0.2.5
-    licence Unicode-3.0; text 169
+    licence Unicode-3.0; text 170
     https://github.com/unicode-org/icu4x
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 zerovec 0.11.9
-    licence Unicode-3.0; text 169
+    licence Unicode-3.0; text 170
     https://github.com/unicode-org/icu4x
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 zmij 1.0.23
-    licence MIT; text 27
+    licence MIT; text 28
     https://github.com/dtolnay/zmij
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 zune-core 0.5.3
-    licence MIT OR Apache-2.0 OR Zlib, used under MIT; text 164
+    licence MIT OR Apache-2.0 OR Zlib, used under MIT; text 165
     https://github.com/etemesi254/zune-image
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 zune-jpeg 0.5.15
-    licence MIT OR Apache-2.0 OR Zlib, used under MIT; text 164
+    licence MIT OR Apache-2.0 OR Zlib, used under MIT; text 165
     https://github.com/etemesi254/zune-image/tree/dev/crates/zune-jpeg
     built into rdrawcraft and rdrawcraft-cli: Linux, Linux (ARM64), Windows, Windows (ARM64), macOS
 zvariant 5.15.1
-    licence MIT; text 161
+    licence MIT; text 162
     https://github.com/z-galaxy/zbus/
     built into rdrawcraft: Linux, Linux (ARM64)
 zvariant_utils 4.2.0
-    licence MIT; text 27
+    licence MIT; text 28
     https://github.com/z-galaxy/zbus/
     built into rdrawcraft: Linux, Linux (ARM64)
 
@@ -3944,7 +3945,15 @@ Test code is dedicated to the Public Domain when so designated (see
 the individual files for PD/CC0-dedicated sections).
 
 ================================================================================
-Text 26: MIT License
+Text 26: Licence text
+================================================================================
+From: LICENSE
+Carried by: winit 0.30.13
+
+../LICENSE
+
+================================================================================
+Text 27: MIT License
 ================================================================================
 From: standard text
 Carried by: accesskit 0.25.2, accesskit_atspi_common 0.21.1, accesskit_consumer 0.39.2,
@@ -3973,7 +3982,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 27: MIT License
+Text 28: MIT License
 ================================================================================
 From: LICENSE, LICENSE-MIT
 Carried by: adler2 2.0.1, allocator-api2 0.2.22, async-channel 2.5.0, async-executor
@@ -4015,7 +4024,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 28: MIT License
+Text 29: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: ahash 0.8.15
@@ -4047,7 +4056,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 29: MIT License
+Text 30: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: anstream 1.0.0, anstyle 1.0.14, anstyle-parse 1.0.0, anstyle-query 1.1.5,
@@ -4079,7 +4088,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 30: MIT License
+Text 31: MIT License
 ================================================================================
 From: LICENSE-MIT.txt
 Carried by: arboard 3.7.0
@@ -4107,7 +4116,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 31: MIT License
+Text 32: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: arrayvec 0.7.9
@@ -4139,7 +4148,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 32: MIT License
+Text 33: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: as-raw-xcb-connection 1.0.1
@@ -4171,7 +4180,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 33: MIT License
+Text 34: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: ash 0.38.0+1.3.281
@@ -4203,7 +4212,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 34: MIT License
+Text 35: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: async-broadcast 0.7.2
@@ -4231,7 +4240,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 35: MIT License
+Text 36: MIT License
 ================================================================================
 From: LICENSE-THIRD-PARTY
 Carried by: atomic-waker 1.1.2, futures-lite 2.6.1
@@ -4283,7 +4292,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 36: MIT License
+Text 37: MIT License
 ================================================================================
 From: LICENSE-MIT.txt
 Carried by: atspi 0.29.0, atspi-common 0.13.0, atspi-proxies 0.13.0
@@ -4309,7 +4318,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ================================================================================
-Text 37: MIT License
+Text 38: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: base64 0.22.1
@@ -4337,7 +4346,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ================================================================================
-Text 38: MIT License
+Text 39: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: bit-set 0.10.0
@@ -4369,7 +4378,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 39: MIT License
+Text 40: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: bit-vec 0.9.1
@@ -4401,7 +4410,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 40: MIT License
+Text 41: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: bitflags 1.3.2, bitflags 2.13.2, log 0.4.35, num-traits 0.2.19
@@ -4433,7 +4442,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 41: MIT License
+Text 42: MIT License
 ================================================================================
 From: standard text
 Carried by: block2 0.5.1, objc2 0.5.3
@@ -4461,7 +4470,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 42: MIT License
+Text 43: MIT License
 ================================================================================
 From: standard text
 Carried by: block2 0.6.2, objc-sys 0.3.5, objc2 0.6.5, objc2-encode 4.1.0
@@ -4489,7 +4498,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 43: MIT License
+Text 44: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: bumpalo 3.20.4
@@ -4521,7 +4530,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 44: MIT License
+Text 45: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: bytemuck 1.25.2
@@ -4537,7 +4546,7 @@ The above copyright notice and this permission notice (including the next paragr
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 45: MIT License
+Text 46: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: byteorder-lite 0.1.0, jiff 1.0.3, jiff-core 1.0.2, memchr 2.8.3
@@ -4565,7 +4574,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ================================================================================
-Text 46: MIT License
+Text 47: MIT License
 ================================================================================
 From: LICENSE.txt
 Carried by: calloop 0.13.0, calloop 0.14.5, smithay-client-toolkit 0.19.2,
@@ -4592,7 +4601,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ================================================================================
-Text 47: MIT License
+Text 48: MIT License
 ================================================================================
 From: LICENSE, LICENSE-MIT, LICENSE.txt
 Carried by: calloop-wayland-source 0.3.0, calloop-wayland-source 0.4.1, cursor-icon 1.2.0,
@@ -4619,7 +4628,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ================================================================================
-Text 48: MIT License
+Text 49: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: cfg-if 1.0.5, scoped-tls 1.0.1
@@ -4651,7 +4660,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 49: MIT License
+Text 50: MIT License
 ================================================================================
 From: LICENSE.txt
 Carried by: chrono 0.4.45
@@ -4897,7 +4906,7 @@ limitations under the License.
 ~~~~
 
 ================================================================================
-Text 50: MIT License
+Text 51: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: cobs 0.3.0
@@ -4923,7 +4932,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 51: MIT License
+Text 52: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: color 0.3.3, fdeflate 0.3.7, half 2.7.1, image 0.25.10, image-webp 0.2.4,
@@ -4951,7 +4960,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 52: MIT License
+Text 53: MIT License
 ================================================================================
 From: LICENSE
 Carried by: color_quant 1.1.0
@@ -4979,7 +4988,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 53: MIT License
+Text 54: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: core-foundation 0.9.4, core-foundation-sys 0.8.7, core-graphics 0.23.2,
@@ -5012,7 +5021,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 54: MIT License
+Text 55: MIT License
 ================================================================================
 From: LICENSE
 Carried by: core_maths 0.1.1
@@ -5040,7 +5049,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 55: MIT License
+Text 56: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: craft-atomic 0.1.0, craft-behavior 0.1.0, craft-host 0.1.0, craft-i18n 0.1.0,
@@ -5072,7 +5081,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 56: MIT License
+Text 57: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: craft-winprint-gdi 0.1.0, winprint 0.2.1
@@ -5100,7 +5109,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 57: MIT License
+Text 58: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: crc32fast 1.5.6
@@ -5128,7 +5137,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 58: MIT License
+Text 59: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: crossbeam-utils 0.8.23
@@ -5162,7 +5171,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 59: MIT License
+Text 60: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: dirs 7.0.0, dirs-sys 0.5.0
@@ -5188,7 +5197,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 60: MIT License
+Text 61: MIT License
 ================================================================================
 From: standard text
 Carried by: dispatch 0.2.0
@@ -5216,7 +5225,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 61: MIT License
+Text 62: MIT License
 ================================================================================
 From: standard text
 Carried by: dispatch2 0.3.1
@@ -5244,7 +5253,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 62: MIT License
+Text 63: MIT License
 ================================================================================
 From: LICENSE.txt
 Carried by: dlib 0.5.3
@@ -5270,7 +5279,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ================================================================================
-Text 63: MIT License
+Text 64: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: downcast-rs 1.2.1
@@ -5302,7 +5311,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 64: MIT License
+Text 65: MIT License
 ================================================================================
 From: LICENSE-LIBM-MIT
 Carried by: dpi 0.1.2
@@ -5360,7 +5369,7 @@ have been licensed under extremely permissive terms.
 ------------------------------------------------------------------------------
 
 ================================================================================
-Text 65: MIT License
+Text 66: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: ecolor 0.37.0, eframe 0.37.0, egui 0.37.0, egui-wgpu 0.37.0, egui-winit
@@ -5393,7 +5402,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 66: MIT License
+Text 67: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: either 1.19.0, itertools 0.15.0, petgraph 0.8.3
@@ -5425,7 +5434,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 67: MIT License
+Text 68: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: enumflags2 0.7.12
@@ -5457,7 +5466,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 68: MIT License
+Text 69: MIT License
 ================================================================================
 From: Hack-Regular.txt
 Carried by: epaint_default_fonts 0.37.0
@@ -5495,7 +5504,7 @@ THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR 
 Except as contained in this notice, the names of Gnome, the Gnome Foundation, and Bitstream Inc., shall not be used in advertising or otherwise to promote the sale, use or other dealings in this Font Software without prior written authorization from the Gnome Foundation or Bitstream Inc., respectively. For further information, contact: fonts at gnome dot org.
 
 ================================================================================
-Text 69: MIT License
+Text 70: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: equivalent 1.0.3
@@ -5527,7 +5536,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 70: MIT License
+Text 71: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: errno 0.3.15
@@ -5559,7 +5568,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 71: MIT License
+Text 72: MIT License
 ================================================================================
 From: LICENSE
 Carried by: fax 0.2.7
@@ -5573,7 +5582,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 72: MIT License
+Text 73: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: fearless_simd 0.4.1, fearless_simd 1.3.0, kurbo 0.13.1, linesweeper 0.5.0,
@@ -5606,7 +5615,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 73: MIT License
+Text 74: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: fixedbitset 0.5.9
@@ -5638,7 +5647,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 74: MIT License
+Text 75: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: flate2 1.1.11
@@ -5670,7 +5679,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 75: MIT License
+Text 76: MIT License
 ================================================================================
 From: LICENSE
 Carried by: float-cmp 0.9.0
@@ -5696,7 +5705,7 @@ FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
 IN THE SOFTWARE.
 
 ================================================================================
-Text 76: MIT License
+Text 77: MIT License
 ================================================================================
 From: standard text
 Carried by: fmt-derive 0.1.2
@@ -5724,7 +5733,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 77: MIT License
+Text 78: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: font-types 0.11.3, read-fonts 0.39.2, skrifa 0.42.1, write-fonts 0.48.1
@@ -5756,7 +5765,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 78: MIT License
+Text 79: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: font-types 0.12.7, read-fonts 0.41.0, read-fonts 0.47.0, skrifa 0.44.0, skrifa
@@ -5789,7 +5798,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 79: MIT License
+Text 80: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: foreign-types 0.5.0, foreign-types-shared 0.3.1
@@ -5815,7 +5824,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 80: MIT License
+Text 81: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: futures-core 0.3.34, futures-io 0.3.34, futures-task 0.3.34, futures-util
@@ -5849,7 +5858,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 81: MIT License
+Text 82: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: getrandom 0.4.3
@@ -5882,7 +5891,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 82: MIT License
+Text 83: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: gif 0.14.2
@@ -5910,7 +5919,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 83: MIT License
+Text 84: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: gpu-allocator 0.28.0
@@ -5924,7 +5933,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 84: MIT License
+Text 85: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: guillotiere 0.7.0
@@ -5951,7 +5960,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 85: MIT License
+Text 86: MIT License
 ================================================================================
 From: LICENSE
 Carried by: harfrust 0.12.0, harfrust 0.16.2
@@ -5980,7 +5989,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 86: MIT License
+Text 87: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: hashbrown 0.15.5, hashbrown 0.16.1, hashbrown 0.17.2
@@ -6012,7 +6021,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 87: MIT License
+Text 88: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: hex 0.4.3
@@ -6039,7 +6048,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 88: MIT License
+Text 89: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: iana-time-zone 0.1.65
@@ -6071,7 +6080,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 89: MIT License
+Text 90: MIT License
 ================================================================================
 From: LICENSE
 Carried by: imagesize 0.14.0
@@ -6099,7 +6108,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 90: MIT License
+Text 91: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: indexmap 2.14.2
@@ -6131,7 +6140,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 91: MIT License
+Text 92: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: libc 0.2.191
@@ -6163,7 +6172,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 92: MIT License
+Text 93: MIT License
 ================================================================================
 From: LICENSE.txt
 Carried by: libm 0.2.16
@@ -6428,7 +6437,7 @@ have been licensed under extremely permissive terms.
 Copyright notices are retained in src/* files where relevant.
 
 ================================================================================
-Text 93: MIT License
+Text 94: MIT License
 ================================================================================
 From: LICENSE.txt
 Carried by: libmimalloc-sys 0.1.49, mimalloc 0.1.52
@@ -6460,7 +6469,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 94: MIT License
+Text 95: MIT License
 ================================================================================
 From: LICENSE
 Carried by: libmimalloc-sys 0.1.49
@@ -6488,7 +6497,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 95: MIT License
+Text 96: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: lock_api 0.4.14, parking_lot 0.12.5, parking_lot_core 0.9.12
@@ -6520,7 +6529,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 96: MIT License
+Text 97: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: memmap2 0.9.12
@@ -6553,7 +6562,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 97: MIT License
+Text 98: MIT License
 ================================================================================
 From: LICENSE, LICENSE-MIT.md
 Carried by: miniz_oxide 0.8.9, miniz_oxide 0.9.1
@@ -6585,7 +6594,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 98: MIT License
+Text 99: MIT License
 ================================================================================
 From: LICENSE.MIT
 Carried by: naga 30.0.2, naga-types 30.0.2, wgpu 30.0.2, wgpu-core 30.0.2,
@@ -6615,7 +6624,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 99: MIT License
+Text 100: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: nohash-hasher 0.2.0
@@ -6640,7 +6649,7 @@ WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 100: MIT License
+Text 101: MIT License
 ================================================================================
 From: LICENSE
 Carried by: nom 8.0.0
@@ -6667,7 +6676,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
 WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 101: MIT License
+Text 102: MIT License
 ================================================================================
 From: standard text
 Carried by: objc2-app-kit 0.2.2, objc2-app-kit 0.3.2
@@ -6695,7 +6704,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 102: MIT License
+Text 103: MIT License
 ================================================================================
 From: standard text
 Carried by: objc2-core-foundation 0.3.2
@@ -6723,7 +6732,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 103: MIT License
+Text 104: MIT License
 ================================================================================
 From: standard text
 Carried by: objc2-core-graphics 0.3.2
@@ -6751,7 +6760,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 104: MIT License
+Text 105: MIT License
 ================================================================================
 From: standard text
 Carried by: objc2-foundation 0.2.2, objc2-foundation 0.3.2
@@ -6779,7 +6788,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 105: MIT License
+Text 106: MIT License
 ================================================================================
 From: standard text
 Carried by: objc2-metal 0.3.2
@@ -6807,7 +6816,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 106: MIT License
+Text 107: MIT License
 ================================================================================
 From: standard text
 Carried by: objc2-quartz-core 0.3.2
@@ -6835,7 +6844,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 107: MIT License
+Text 108: MIT License
 ================================================================================
 From: standard text
 Carried by: objc2-uniform-type-identifiers 0.3.2
@@ -6863,7 +6872,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 108: MIT License
+Text 109: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: ordered-float 5.5.1
@@ -6895,7 +6904,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 109: MIT License
+Text 110: MIT License
 ================================================================================
 From: LICENSE
 Carried by: os_pipe 1.2.3
@@ -6921,7 +6930,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ================================================================================
-Text 110: MIT License
+Text 111: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: percent-encoding 2.3.2
@@ -6953,7 +6962,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 111: MIT License
+Text 112: MIT License
 ================================================================================
 From: LICENSE
 Carried by: phf 0.14.0, phf_shared 0.14.0
@@ -6980,7 +6989,7 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 112: MIT License
+Text 113: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: png 0.18.1
@@ -7012,7 +7021,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 113: MIT License
+Text 114: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: pollster 1.0.3
@@ -7044,7 +7053,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 114: MIT License
+Text 115: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: postcard 1.2.0
@@ -7076,7 +7085,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 115: MIT License
+Text 116: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: presser 0.3.1
@@ -7108,7 +7117,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 116: MIT License
+Text 117: MIT License
 ================================================================================
 From: standard text
 Carried by: profiling 1.0.18
@@ -7136,7 +7145,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 117: MIT License
+Text 118: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: quick-error 2.0.1
@@ -7162,7 +7171,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 118: MIT License
+Text 119: MIT License
 ================================================================================
 From: LICENSE-MIT.md
 Carried by: quick-xml 0.41.0, quick-xml 0.42.0
@@ -7192,7 +7201,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ================================================================================
-Text 119: MIT License
+Text 120: MIT License
 ================================================================================
 From: LICENSE.MIT
 Carried by: range-alloc 0.1.5
@@ -7220,7 +7229,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 120: MIT License
+Text 121: MIT License
 ================================================================================
 From: LICENSE-MIT.md
 Carried by: raw-window-handle 0.6.2
@@ -7248,7 +7257,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 121: MIT License
+Text 122: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: renderdoc-sys 1.1.0
@@ -7280,7 +7289,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 122: MIT License
+Text 123: MIT License
 ================================================================================
 From: LICENSE
 Carried by: rfd 0.18.0
@@ -7308,7 +7317,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 123: MIT License
+Text 124: MIT License
 ================================================================================
 From: LICENSE
 Carried by: rfd 0.18.0
@@ -7336,7 +7345,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 124: MIT License
+Text 125: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: roxmltree 0.21.2
@@ -7364,7 +7373,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 125: MIT License
+Text 126: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: same-file 1.0.6, winapi-util 0.1.11
@@ -7392,7 +7401,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ================================================================================
-Text 126: MIT License
+Text 127: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: scopeguard 1.2.0
@@ -7424,7 +7433,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 127: MIT License
+Text 128: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: signal-hook-registry 1.4.8
@@ -7456,7 +7465,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 128: MIT License
+Text 129: MIT License
 ================================================================================
 From: LICENSE.md
 Carried by: simd-adler32 0.3.10
@@ -7484,7 +7493,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 129: MIT License
+Text 130: MIT License
 ================================================================================
 From: LICENSE
 Carried by: slab 0.4.12
@@ -7516,7 +7525,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 130: MIT License
+Text 131: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: smallvec 1.16.6
@@ -7548,7 +7557,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 131: MIT License
+Text 132: MIT License
 ================================================================================
 From: LICENSE
 Carried by: smithay-clipboard 0.7.3
@@ -7574,7 +7583,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ================================================================================
-Text 132: MIT License
+Text 133: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: stable_deref_trait 1.2.1
@@ -7606,7 +7615,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 133: MIT License
+Text 134: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: static_assertions 1.1.0
@@ -7634,7 +7643,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 134: MIT License
+Text 135: MIT License
 ================================================================================
 From: LICENSE
 Carried by: strict-num 0.1.1
@@ -7660,7 +7669,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ================================================================================
-Text 135: MIT License
+Text 136: MIT License
 ================================================================================
 From: LICENSE
 Carried by: strum 0.28.0
@@ -7688,7 +7697,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 136: MIT License
+Text 137: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: sys-locale 0.3.2
@@ -7716,7 +7725,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 137: MIT License
+Text 138: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: tempfile 3.27.0
@@ -7748,7 +7757,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 138: MIT License
+Text 139: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: terminal_size 0.4.4
@@ -7774,7 +7783,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 139: MIT License
+Text 140: MIT License
 ================================================================================
 From: LICENSE
 Carried by: tiff 0.11.3
@@ -7802,7 +7811,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 140: MIT License
+Text 141: MIT License
 ================================================================================
 From: LICENSE
 Carried by: tracing 0.1.44, tracing-core 0.1.36
@@ -7834,7 +7843,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 141: MIT License
+Text 142: MIT License
 ================================================================================
 From: LICENSE
 Carried by: tracing-core 0.1.36
@@ -7862,7 +7871,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 142: MIT License
+Text 143: MIT License
 ================================================================================
 From: LICENSE
 Carried by: tree_magic_mini 3.2.2
@@ -7890,7 +7899,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 143: MIT License
+Text 144: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: type-map 0.5.1
@@ -7976,7 +7985,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 144: MIT License
+Text 145: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: unicode-bidi 0.3.18, unicode-properties 0.1.5, unicode-segmentation 1.13.3,
@@ -8009,7 +8018,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 145: MIT License
+Text 146: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: utf16_iter 1.1.0, utf8_iter 1.1.0, utf_types 1.0.0, write16 1.0.0
@@ -8041,7 +8050,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 146: MIT License
+Text 147: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: utf8parse 0.2.2
@@ -8073,7 +8082,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 147: MIT License
+Text 148: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: uuid 1.29.3
@@ -8106,7 +8115,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 148: MIT License
+Text 149: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: vello_common 0.2.0, vello_common 0.4.0, vello_cpu 0.2.0, vello_cpu 0.4.0
@@ -8138,7 +8147,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 149: MIT License
+Text 150: MIT License
 ================================================================================
 From: LICENSE.txt
 Carried by: wayland-backend 0.3.17, wayland-client 0.31.15, wayland-cursor 0.31.14,
@@ -8167,7 +8176,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ================================================================================
-Text 150: MIT License
+Text 151: MIT License
 ================================================================================
 From: COPYING
 Carried by: wayland-protocols 0.32.13
@@ -8207,7 +8216,7 @@ The above is the version of the MIT "Expat" License used by X.org:
     http://cgit.freedesktop.org/xorg/xserver/tree/COPYING
 
 ================================================================================
-Text 151: MIT License
+Text 152: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: web-time 1.1.0
@@ -8235,7 +8244,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 152: MIT License
+Text 153: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: weezl 0.1.12
@@ -8263,7 +8272,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 153: MIT License
+Text 154: MIT License
 ================================================================================
 From: license-mit
 Carried by: windows 0.62.2, windows-collections 0.3.2, windows-core 0.62.2, windows-future
@@ -8295,7 +8304,7 @@ MIT License
     SOFTWARE
 
 ================================================================================
-Text 154: MIT License
+Text 155: MIT License
 ================================================================================
 From: LICENSE.md
 Carried by: winsafe 0.0.29
@@ -8321,7 +8330,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 155: MIT License
+Text 156: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: wl-clipboard-rs 0.9.5
@@ -8353,7 +8362,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 156: MIT License
+Text 157: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: x11rb 0.13.2, x11rb-protocol 0.13.2
@@ -8385,7 +8394,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 157: MIT License
+Text 158: MIT License
 ================================================================================
 From: LICENSE
 Carried by: xcursor 0.3.11
@@ -8413,7 +8422,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 158: MIT License
+Text 159: MIT License
 ================================================================================
 From: LICENSE
 Carried by: xkbcommon-dl 0.4.2
@@ -8441,7 +8450,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 159: MIT License
+Text 160: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: xkeysym 0.2.1
@@ -8467,7 +8476,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 160: MIT License
+Text 161: MIT License
 ================================================================================
 From: LICENSE
 Carried by: xml 1.4.0
@@ -8495,7 +8504,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 161: MIT License
+Text 162: MIT License
 ================================================================================
 From: LICENSE
 Carried by: zbus 5.19.0, zbus_names 4.3.5, zbus_xml 5.2.1, zvariant 5.15.1
@@ -8527,7 +8536,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 162: MIT License
+Text 163: MIT License
 ================================================================================
 From: LICENSE
 Carried by: zcheapstr 1.4.0
@@ -8559,7 +8568,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 163: MIT License
+Text 164: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: zerocopy 0.8.66
@@ -8591,7 +8600,7 @@ IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
 ================================================================================
-Text 164: MIT License
+Text 165: MIT License
 ================================================================================
 From: LICENSE-MIT
 Carried by: zune-core 0.5.3, zune-jpeg 0.5.15
@@ -8619,7 +8628,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 165: Mozilla Public License 2.0
+Text 166: Mozilla Public License 2.0
 ================================================================================
 From: LICENSE.txt
 Carried by: option-ext 0.2.0
@@ -8999,7 +9008,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
   defined by the Mozilla Public License, v. 2.0.
 
 ================================================================================
-Text 166: Notice
+Text 167: Notice
 ================================================================================
 From: NOTICE
 Carried by: subsetter 0.2.6
@@ -9538,7 +9547,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ================================================================================
-Text 167: SIL Open Font License 1.1
+Text 168: SIL Open Font License 1.1
 ================================================================================
 From: OFL.txt
 Carried by: epaint_default_fonts 0.37.0
@@ -9637,7 +9646,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 
 ================================================================================
-Text 168: Ubuntu Font Licence 1.0
+Text 169: Ubuntu Font Licence 1.0
 ================================================================================
 From: UFL.txt
 Carried by: epaint_default_fonts 0.37.0
@@ -9740,7 +9749,7 @@ FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER
 DEALINGS IN THE FONT SOFTWARE.
 
 ================================================================================
-Text 169: Unicode License v3
+Text 170: Unicode License v3
 ================================================================================
 From: LICENSE
 Carried by: fixed_decimal 0.7.3, icu_calendar 2.3.0, icu_collections 2.3.0, icu_datetime
@@ -9800,7 +9809,7 @@ Portions of ICU4X may have been adapted from ICU4C and/or ICU4J.
 ICU 1.8.1 to ICU 57.1 © 1995-2016 International Business Machines Corporation and others.
 
 ================================================================================
-Text 170: Unicode License v3
+Text 171: Unicode License v3
 ================================================================================
 From: LICENSE-UNICODE
 Carried by: harfrust 0.16.2, unicode-properties 0.1.5
@@ -9846,7 +9855,7 @@ dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
 
 ================================================================================
-Text 171: Unicode License v3
+Text 172: Unicode License v3
 ================================================================================
 From: LICENSE-UNICODE
 Carried by: unicode-ident 1.0.27
@@ -9892,7 +9901,7 @@ dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
 
 ================================================================================
-Text 172: zlib License
+Text 173: zlib License
 ================================================================================
 From: LICENSE
 Carried by: foldhash 0.1.5, foldhash 0.2.0
