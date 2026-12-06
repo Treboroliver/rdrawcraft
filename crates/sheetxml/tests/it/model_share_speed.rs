@@ -12,7 +12,7 @@ use rdrawcraft_sheetxml::model::{Budget, MemBlobs, URN, decode_page};
 
 use super::model_util::native_limits;
 
-const D: &str = "rdrawcraft";
+const D: &str = "diacraft";
 
 /// The CPU time the process has used, in hundredths of a second.
 fn cpu_ticks() -> u64 {

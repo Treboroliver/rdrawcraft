@@ -17,7 +17,7 @@ fn budget() -> Budget {
 }
 
 fn el(local: &str, attrs: &[(&str, &str)], children: Vec<Node>) -> El {
-    El { name: format!("rdrawcraft:{local}"), attrs: attrs.iter().map(|(k, v)| ((*k).to_owned(), (*v).to_owned())).collect(), children }
+    El { name: format!("diacraft:{local}"), attrs: attrs.iter().map(|(k, v)| ((*k).to_owned(), (*v).to_owned())).collect(), children }
 }
 
 fn root(local: &str, attrs: &[(&str, &str)], children: Vec<Node>) -> El {

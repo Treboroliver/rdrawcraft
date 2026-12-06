@@ -389,7 +389,7 @@ impl rdrawcraft_sheetxml::model::BlobSource for Pictures {
 fn picture_pages(n: usize) -> (El, Pictures) {
     let blob: Arc<[u8]> = Arc::from(vec![7u8; 100]);
     let stamp = rdrawcraft_sheetxml::model::stamp_of_bytes(&blob).text();
-    let d = "rdrawcraft";
+    let d = "diacraft";
     let refs: String = (0..n).map(|k| format!("<{d}:page-ref id=\"{k}\" part=\"pages/page{k}.xml\"/>")).collect();
     let document = format!(
         "<{d}:document xmlns:{d}=\"{URN}\"><{d}:blob id=\"0\" path=\"blobs/0.bin\" media-type=\"image/png\" size=\"100\" stamp=\"{stamp}\"/>{refs}</{d}:document>"

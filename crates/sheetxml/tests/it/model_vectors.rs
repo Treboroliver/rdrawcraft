@@ -260,7 +260,7 @@ fn a_kept_element_is_data_and_names_only_our_prefix() {
     let mut stack = vec![&page];
     let mut found = false;
     while let Some(e) = stack.pop() {
-        assert_eq!(e.prefix(), "rdrawcraft", "{}", e.name);
+        assert_eq!(e.prefix(), "diacraft", "{}", e.name);
         if e.is("el") && e.attr("name") == Some("v:foo") {
             found = true;
         }
@@ -999,8 +999,8 @@ fn the_namespace_is_matched_and_the_prefix_is_not() {
     let text = String::from_utf8(packed.pages.first().unwrap().clone()).unwrap();
     let document = String::from_utf8(packed.document.clone()).unwrap();
     // Another prefix, and no prefix with the namespace as the default.
-    let renamed = |t: &str| t.replace("<rdrawcraft:", "<d:").replace("</rdrawcraft:", "</d:").replace("xmlns:diacraft", "xmlns:d");
-    let defaulted = |t: &str| t.replace("<rdrawcraft:", "<").replace("</rdrawcraft:", "</").replace("xmlns:diacraft", "xmlns");
+    let renamed = |t: &str| t.replace("<diacraft:", "<d:").replace("</diacraft:", "</d:").replace("xmlns:diacraft", "xmlns:d");
+    let defaulted = |t: &str| t.replace("<diacraft:", "<").replace("</diacraft:", "</").replace("xmlns:diacraft", "xmlns");
     for f in [&renamed as &dyn Fn(&str) -> String, &defaulted] {
         let p = Packed { document: f(&document).into_bytes(), pages: vec![f(&text).into_bytes()], masters: Vec::new(), blobs: MemBlobs::new() };
         let (back, notes) = unpack(&p).unwrap();

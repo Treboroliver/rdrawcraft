@@ -87,11 +87,11 @@ fn entry_text(bytes: &[u8], name: &str) -> String {
 #[test]
 fn a_new_drawings_model_is_exactly_as_before() {
     let pins: [(Option<&str>, &str); 3] =
-        [(None, "f071ddd2747cb588"), (Some("basic_diagram"), "35ed259ac307c896"), (Some("basic_flowchart"), "24713bd87dd982c6")];
+        [(None, "f071ddd2747cb588"), (Some("basic_diagram"), "2e4629322e2c18e9"), (Some("basic_flowchart"), "dd6b4e6e565b3331")];
     let without_text: [(Option<&str>, &str); 3] =
-        [(None, "57d3da0b4c2cbf31"), (Some("basic_diagram"), "dae6fe1d68a7dd39"), (Some("basic_flowchart"), "6f360fbbad8dbead")];
+        [(None, "57d3da0b4c2cbf31"), (Some("basic_diagram"), "a079117622a45a76"), (Some("basic_flowchart"), "c149d064f48d64d2")];
     let before: [(Option<&str>, &str); 3] =
-        [(None, "d60ea187d92bb3b5"), (Some("basic_diagram"), "86c97b0377bff463"), (Some("basic_flowchart"), "f97d0c44d5e76a27")];
+        [(None, "d60ea187d92bb3b5"), (Some("basic_diagram"), "d8392707c4184400"), (Some("basic_flowchart"), "1c6c6579de13c074")];
     let mut seen: Vec<(Option<&str>, String)> = Vec::new();
     let mut earlier: Vec<(Option<&str>, String)> = Vec::new();
     let mut dropscale: Vec<(Option<&str>, String)> = Vec::new();

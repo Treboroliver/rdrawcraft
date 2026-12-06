@@ -2694,7 +2694,7 @@ mod tests {
     }
 
     fn document_of(page_ids: &[u32], master_ids: &[u32]) -> El {
-        let d = "rdrawcraft";
+        let d = "diacraft";
         let pages: String = page_ids.iter().map(|id| format!("<{d}:page-ref id=\"{id}\" part=\"pages/page{id}.xml\"/>")).collect();
         let masters: String = master_ids.iter().map(|id| format!("<{d}:master-ref id=\"{id}\" part=\"masters/master{id}.xml\"/>")).collect();
         parsed(&format!("<{d}:document xmlns:{d}=\"{URN}\">{pages}{masters}</{d}:document>"))

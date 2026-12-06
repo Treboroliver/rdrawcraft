@@ -63,7 +63,7 @@ proptest! {
 
 /// A shape of the kind a drawing has, as the codec writes it: eight cells, two with formulas, a text and a path of five rows of two cells.
 pub(super) fn typical_shape_xml(id: u32) -> String {
-    let d = "rdrawcraft";
+    let d = "diacraft";
     let cells = format!(
         "<{d}:Cell N=\"PinX\" V=\"{}\"/><{d}:Cell N=\"PinY\" V=\"{}\"/><{d}:Cell N=\"Width\" V=\"1\"/><{d}:Cell N=\"Height\" V=\"0.75\"/><{d}:Cell N=\"LocPinX\" V=\"0.5\" F=\"Width*0.5\"/><{d}:Cell N=\"LocPinY\" V=\"0.375\" F=\"Height*0.5\"/><{d}:Cell N=\"Angle\" V=\"0\"/>",
         id % 100,

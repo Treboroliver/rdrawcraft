@@ -28,7 +28,7 @@ pub(super) enum Root {
 }
 
 pub(super) fn dx(s: &str) -> String {
-    s.replace("xmlns:QD=", "xmlns:diacraft=").replace("QD:", "rdrawcraft:")
+    s.replace("xmlns:QD=", "xmlns:diacraft=").replace("QD:", "diacraft:")
 }
 
 pub(super) fn parse(xml: &str) -> El {

@@ -14,7 +14,7 @@ use rdrawcraft_sheetxml::model::{
 use super::model_util::native_limits;
 
 const HUGE: u64 = 1 << 40;
-const D: &str = "rdrawcraft";
+const D: &str = "diacraft";
 
 fn page_text(root_attrs: &str, inner: &str) -> String {
     format!("<{D}:page xmlns:{D}=\"{URN}\"{root_attrs} id=\"1\">{inner}</{D}:page>")

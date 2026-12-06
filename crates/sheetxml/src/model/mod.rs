@@ -114,7 +114,7 @@ pub use weigh::{Added, Freed, Released, allocations_walked, grown, held_bytes_of
 /// The namespace every element of the codec is in (`rdrawcraft_doc::RDRAWCRAFT_URN`).
 pub const URN: &str = rdrawcraft_doc::RDRAWCRAFT_URN;
 /// The prefix the codec writes the namespace under. A reader never relies on it.
-pub const PREFIX: &str = "rdrawcraft";
+pub const PREFIX: &str = "diacraft";
 
 /// The number of a blob: the order of its first use, from 0 (the document, then the pages, then the masters).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]

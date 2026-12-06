@@ -62,13 +62,13 @@ fn unit_attrs(element: &str, i: usize, full: bool) -> String {
 
 /// Where the element `name` starts and ends in `text`.
 fn span(text: &str, name: &str) -> (usize, usize) {
-    let open = format!("<rdrawcraft:{name} ");
+    let open = format!("<diacraft:{name} ");
     let start = text.find(&open).expect("the element is in its context");
     let tag_end = start + text[start..].find('>').expect("a tag") + 1;
     if text[..tag_end].ends_with("/>") {
         return (start, tag_end);
     }
-    let close = format!("</rdrawcraft:{name}>");
+    let close = format!("</diacraft:{name}>");
     (start, tag_end + text[tag_end..].find(&close).expect("a closing tag") + close.len())
 }
 

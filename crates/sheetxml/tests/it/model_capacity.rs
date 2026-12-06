@@ -21,7 +21,7 @@ use rdrawcraft_sheetxml::model::{OPEN_ITEMS, OPEN_MODEL_BYTES};
 use super::model_util::native_limits;
 
 const SCENARIO: &str = "SHEETXML_CAPACITY_SCENARIO";
-const D: &str = "rdrawcraft";
+const D: &str = "diacraft";
 
 /// A line of `/proc/self/status`, in kibibytes.
 fn status_kib(key: &str) -> u64 {

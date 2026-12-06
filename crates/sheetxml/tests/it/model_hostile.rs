@@ -36,7 +36,7 @@ fn parse_page(xml: &str) -> El {
 /// What the model costs of the part's root as `page_xml` makes it: the page, with a declaration and an ID for attributes.
 fn page_model_bytes() -> u64 {
     // The page and its two attributes, and the frame of the declaration it makes: one prefix (named twice) and the namespace it binds it to.
-    element_bytes("page") + 2 * ATTR_BYTES + rdrawcraft_sheetxml::ns::frame_bytes(1, 2 * "rdrawcraft".len() as u64 + URN.len() as u64)
+    element_bytes("page") + 2 * ATTR_BYTES + rdrawcraft_sheetxml::ns::frame_bytes(1, 2 * "diacraft".len() as u64 + URN.len() as u64)
 }
 
 /// Decodes a page part from `xml` with a budget of `HUGE`, and gives what was charged (items, bytes, blob bytes) with the result.

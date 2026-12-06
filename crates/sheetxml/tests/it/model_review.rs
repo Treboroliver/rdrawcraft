@@ -10,7 +10,7 @@ use rdrawcraft_sheetxml::model::{Budget, CodecError, MemBlobs, URN, decode_page,
 use super::model_util::*;
 
 const HUGE: u64 = 1 << 40;
-const P: &str = "rdrawcraft";
+const P: &str = "diacraft";
 
 /// `QD` stands for the codec's prefix in the texts below, so that a text can also be written with another prefix on purpose.
 fn dx(s: &str) -> String {
