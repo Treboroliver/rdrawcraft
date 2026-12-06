@@ -263,13 +263,16 @@ fn parse_page_el(
     Ok(page)
 }
 
+#[allow(clippy::cognitive_complexity)]
 fn parse_shape_el(el: &El, unit_scale: f64, page_height_in: f64, depth: usize) -> Result<ParsedShape, EddxError> {
     if depth > 32 {
         return Err(EddxError::too_big("eddx_deep_groups", "groups are nested too deeply"));
     }
-    let mut s = ParsedShape::default();
-    s.id = attr_any(el, &["ID", "id"]).unwrap_or_default().to_owned();
-    s.name = attr_any(el, &["NameU", "Name", "name"]).unwrap_or_default().to_owned();
+    let mut s = ParsedShape {
+        id: attr_any(el, &["ID", "id"]).unwrap_or_default().to_owned(),
+        name: attr_any(el, &["NameU", "Name", "name"]).unwrap_or_default().to_owned(),
+        ..Default::default()
+    };
 
     let type_attr = attr_any(el, &["Type", "type", "ObjType"]).unwrap_or_default();
     if type_attr.eq_ignore_ascii_case("Group") {
@@ -547,7 +550,7 @@ fn attr_len(el: &El, keys: &[&str], bare_scale: f64) -> Option<f64> {
     attr_any(el, keys).and_then(|s| parse_length_in(s, bare_scale))
 }
 
-fn child_text_any<'a>(el: &'a El, keys: &[&str]) -> Option<String> {
+fn child_text_any(el: &El, keys: &[&str]) -> Option<String> {
     for k in keys {
         if let Some(c) = find_first_child(el, k) {
             let t = collect_text(c);
@@ -650,10 +653,11 @@ fn collect_text(el: &El) -> String {
         match node {
             Node::Text(t) | Node::CData(t) => out.push_str(t),
             Node::El(c) => {
-                if local_name(&c.name).eq_ignore_ascii_case("br") || local_name(&c.name).eq_ignore_ascii_case("p") {
-                    if !out.is_empty() && !out.ends_with('\n') {
-                        out.push('\n');
-                    }
+                if (local_name(&c.name).eq_ignore_ascii_case("br") || local_name(&c.name).eq_ignore_ascii_case("p"))
+                    && !out.is_empty()
+                    && !out.ends_with('\n')
+                {
+                    out.push('\n');
                 }
                 out.push_str(&collect_text(c));
             }

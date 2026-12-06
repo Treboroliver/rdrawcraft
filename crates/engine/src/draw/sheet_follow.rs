@@ -462,7 +462,7 @@ fn follow_connects(doc: &mut Document, remap: &Remap) -> Result<usize, Problem> 
             },
             _ => None,
         };
-        match old_ix.and_then(&fate_of) {
+        match old_ix.and_then(fate_of) {
             None => list.push(connect),
             Some(Fate::Goes) => changed += 1,
             Some(Fate::To(new)) => {

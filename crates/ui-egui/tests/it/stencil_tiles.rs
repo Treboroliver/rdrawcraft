@@ -117,9 +117,9 @@ impl Pixels {
     fn coverage(&self, i: usize, j: usize) -> f32 {
         let Some(px) = self.px.get(j * self.width + i) else { return 0.0 };
         let (mut along, mut span) = (0.0, 0.0);
-        for k in 0..3 {
+        for (k, &p) in px.iter().enumerate().take(3) {
             let axis = self.fill[k] - self.ink[k];
-            along += (self.fill[k] - px[k]) * axis;
+            along += (self.fill[k] - p) * axis;
             span += axis * axis;
         }
         (along / span.max(1.0e-9)).clamp(0.0, 1.0)

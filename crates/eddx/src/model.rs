@@ -203,8 +203,7 @@ fn build_shape(ps: &ParsedShape, next_id: &mut u32, id_map: &mut HashMap<String,
 
     // Character / Paragraph sections if styling present
     if ps.font_name.is_some() || ps.font_size_pt.is_some() || ps.text_color.is_some() || ps.bold || ps.italic || ps.underline {
-        let mut row = Row::default();
-        row.ix = Some(0);
+        let mut row = Row { ix: Some(0), ..Default::default() };
         if let Some(font) = &ps.font_name {
             put(&mut row.cells, "Font", text_cell(font));
         }
@@ -225,8 +224,7 @@ fn build_shape(ps: &ParsedShape, next_id: &mut u32, id_map: &mut HashMap<String,
         sections.push(Arc::new(sec));
     }
     if let Some(align) = ps.horz_align {
-        let mut row = Row::default();
-        row.ix = Some(0);
+        let mut row = Row { ix: Some(0), ..Default::default() };
         put(&mut row.cells, "HorzAlign", plain(f64::from(align)));
         let mut sec = Section::new("Paragraph", None);
         sec.rows.push(Arc::new(row));
@@ -255,9 +253,7 @@ fn build_shape(ps: &ParsedShape, next_id: &mut u32, id_map: &mut HashMap<String,
 fn build_geometry_section(ps: &ParsedShape, w: f64, h: f64) -> Section {
     let mut rows = Vec::new();
     let mut push_row = |kind_name: &str, cells: Vec<(&str, Cell)>| {
-        let mut row = Row::default();
-        row.ix = Some(u32::try_from(rows.len() + 1).unwrap_or(u32::MAX));
-        row.row_type = Some(Arc::from(kind_name));
+        let mut row = Row { ix: Some(u32::try_from(rows.len() + 1).unwrap_or(u32::MAX)), row_type: Some(Arc::from(kind_name)), ..Default::default() };
         for (k, v) in cells {
             put(&mut row.cells, k, v);
         }

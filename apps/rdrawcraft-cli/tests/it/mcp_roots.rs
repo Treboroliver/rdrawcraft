@@ -3,6 +3,7 @@
 //! is written, and a folder that is not there is a mistake in the command line that stops the program before it serves.
 
 use std::io::Write;
+#[cfg_attr(not(unix), allow(unused_imports))]
 use std::path::Path;
 use std::process::{Command, Stdio};
 

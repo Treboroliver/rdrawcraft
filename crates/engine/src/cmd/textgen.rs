@@ -47,15 +47,15 @@ struct TextGraph {
 impl TextGraph {
     fn node(&mut self, key: &str, label: Option<String>, shape: Option<&str>) -> Result<usize> {
         if let Some(i) = self.nodes.iter().position(|n| n.key == key) {
-            if let Some(l) = label {
-                if let Some(n) = self.nodes.get_mut(i) {
-                    n.label = l;
-                }
+            if let Some(l) = label
+                && let Some(n) = self.nodes.get_mut(i)
+            {
+                n.label = l;
             }
-            if let Some(s) = shape {
-                if let Some(n) = self.nodes.get_mut(i) {
-                    n.shape = s.to_owned();
-                }
+            if let Some(s) = shape
+                && let Some(n) = self.nodes.get_mut(i)
+            {
+                n.shape = s.to_owned();
             }
             return Ok(i);
         }
@@ -166,11 +166,10 @@ fn layout_graph(g: &TextGraph, pw: f64, ph: f64) -> Vec<(f64, f64)> {
             if let (Some(&lf), Some(&lt)) = (layer.get(e.from), layer.get(e.to))
                 && lt <= lf
                 && lf + 1 < n
+                && let Some(slot) = layer.get_mut(e.to)
             {
-                if let Some(slot) = layer.get_mut(e.to) {
-                    *slot = lf + 1;
-                    changed = true;
-                }
+                *slot = lf + 1;
+                changed = true;
             }
         }
         if !changed {
@@ -268,10 +267,10 @@ fn parse_outline(text: &str) -> Result<TextGraph> {
         while stack.last().is_some_and(|&(l, _)| l >= level) {
             stack.pop();
         }
-        if let Some(&(_, parent_id)) = stack.last() {
-            if g.edges.len() < MAX_EDGES {
-                g.edges.push(GEdge { from: parent_id, to: id, label: String::new() });
-            }
+        if let Some(&(_, parent_id)) = stack.last()
+            && g.edges.len() < MAX_EDGES
+        {
+            g.edges.push(GEdge { from: parent_id, to: id, label: String::new() });
         }
         stack.push((level, id));
     }
@@ -326,9 +325,7 @@ fn parse_node(cur: &mut Cursor, g: &mut TextGraph) -> Result<usize> {
     cur.ws();
     let start = cur.i;
     while let Some(&ch) = cur.c.get(cur.i) {
-        if ch.is_alphanumeric() || ch == '_' {
-            cur.i += 1;
-        } else if ch == '-' && cur.c.get(cur.i + 1).is_some_and(|c| c.is_alphanumeric()) && cur.i > start {
+        if ch.is_alphanumeric() || ch == '_' || (ch == '-' && cur.c.get(cur.i + 1).is_some_and(|c| c.is_alphanumeric()) && cur.i > start) {
             cur.i += 1;
         } else {
             break;
