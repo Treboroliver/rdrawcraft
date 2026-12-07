@@ -1708,7 +1708,7 @@ mod tests {
     /// `write_dia` on the start tag `tag` (which declares nothing: the prefix `rdrawcraft` is bound in the scope of the test) to make the attributes of the extension
     /// that the writer owns exactly `attrs`: the tag as it is written.
     fn written_dia(tag: &str, attrs: &[(&str, &str)]) -> String {
-        let (mut scopes, scope) = Scopes::with_scope(&[("rdrawcraft", Ns::Rdrawcraft)], None, None);
+        let (mut scopes, scope) = Scopes::with_scope(&[("diacraft", Ns::Rdrawcraft)], None, None);
         let (mut work, limits) = (WriteWork::default(), Limits::default());
         let bytes = tag.as_bytes();
         let mut edit = TagEdit::new(bytes, (0, bytes.len()), scope, &mut work).unwrap_or_else(|e| panic!("the tag did not read: {e}"));
@@ -1730,7 +1730,7 @@ mod tests {
     fn the_version_goes_with_the_last_attribute_of_the_extension_and_stays_with_one_the_writer_does_not_own() {
         // Nothing wanted: the names the writer owns and the version go.
         let out = written_dia(r#"<p diacraft:version="1" diacraft:name="x"/>"#, &[]);
-        assert!(!out.contains("rdrawcraft:"), "{out}");
+        assert!(!out.contains("diacraft:"), "{out}");
         // Nothing wanted, but a name the writer does not own is there: it is left, and so is the version.
         let out = written_dia(r#"<p diacraft:version="1" diacraft:name="x" diacraft:filled="1"/>"#, &[]);
         assert!(out.contains(r#"diacraft:version="1""#) && out.contains(r#"diacraft:filled="1""#) && !out.contains("diacraft:name"), "{out}");

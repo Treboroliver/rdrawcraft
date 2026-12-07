@@ -464,7 +464,7 @@ fn an_odg_trip_whose_only_difference_is_rdrawcrafts_carrier_is_the_same_content(
     let content = String::from_utf8(package.part("content.xml").unwrap().to_vec()).unwrap();
     let styles = String::from_utf8(package.part("styles.xml").unwrap().to_vec()).unwrap();
     assert!(
-        content.contains("rdrawcraft:") || styles.contains("rdrawcraft:") || package.entries().any(|e| e.name.starts_with("RDrawCraft/")),
+        content.contains("diacraft:") || styles.contains("diacraft:") || package.entries().any(|e| e.name.starts_with("DiaCraft/")),
         "the file holds RDrawCraft's own carrier"
     );
     assert_eq!(report["content"]["compared"], true, "{}", shown(&report));

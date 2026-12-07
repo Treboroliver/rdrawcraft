@@ -200,7 +200,8 @@ fn the_file_types_name_arguments_that_exist_and_take_files() {
 fn quoted(source: &str, name: &str) -> Vec<String> {
     let at = source.find(&format!("const {name}")).unwrap_or_else(|| panic!("no {name}"));
     let rest = &source[at..];
-    let open = rest.find("= [").map(|i| i + 3).expect("an array");
+    let eq = rest.find('=').expect("an assignment");
+    let open = rest[eq..].find('[').map(|i| eq + i + 1).expect("an array");
     let close = rest[open..].find(']').expect("the end of the array");
     rest[open..open + close].split('"').skip(1).step_by(2).map(str::to_owned).collect()
 }

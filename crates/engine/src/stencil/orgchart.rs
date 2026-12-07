@@ -34,7 +34,7 @@ pub const ID: &str = "orgchart";
 pub const NAME: &str = super::names::stencil("orgchart");
 
 /// The user row that makes a shape a position of an org chart, and the value it holds: the kind of position.
-pub const MARKER_ROW: &str = "RDrawCraftOrgPosition";
+pub const MARKER_ROW: &str = "DiaCraftOrgPosition";
 
 /// The Shape Data fields of a position, in order: (row name, label, prompt).
 pub const FIELDS: [(&str, &str, &str); 5] = [
