@@ -247,7 +247,7 @@ mod tests {
 
     /// The body with the codec's own prefix (the walk reads the parts the codec writes).
     fn ours_prefix(body: &str) -> String {
-        body.replace("<d:", "<rdrawcraft:").replace("</d:", "</rdrawcraft:")
+        body.replace("<d:", "<diacraft:").replace("</d:", "</diacraft:")
     }
 
     fn walk(body: &str, items: u64) -> Result<u64, CodecError> {

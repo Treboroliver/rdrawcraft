@@ -220,12 +220,12 @@ mod tests {
         // Where the prefix is RDrawCraft's already, no declaration is made; where it is another namespace's and an attribute of the element needs it so, no carrier is written and the attribute is counted.
         let mut s = style("style:paragraph-properties", &[("text:enable-numbering", "true")]);
         let mut bound = standard();
-        bound.insert("rdrawcraft".to_owned(), DIA.to_owned());
+        bound.insert("diacraft".to_owned(), DIA.to_owned());
         assert_eq!(in_1_4_form(&mut s, &bound, &mut WriteWork::default()).unwrap(), 0);
         assert_eq!(attrs_of(&s), [pair("diacraft:older-enable-numbering", "true")]);
         let mut s = style("style:paragraph-properties", &[("text:enable-numbering", "true"), ("diacraft:other", "1")]);
         let mut other = standard();
-        other.insert("rdrawcraft".to_owned(), "urn:example:other".to_owned());
+        other.insert("diacraft".to_owned(), "urn:example:other".to_owned());
         let mut work = WriteWork::default();
         assert_eq!(in_1_4_form(&mut s, &other, &mut work).unwrap(), 1, "the carrier cannot be written: the prefix means another namespace");
         assert_eq!(attrs_of(&s), [pair("diacraft:other", "1")]);
@@ -302,7 +302,7 @@ mod tests {
     fn a_carrier_is_never_written_twice() {
         let mut s = style("style:text-properties", &[("fo:font-weight", "250"), ("diacraft:older-font-weight", "x")]);
         let mut bound = standard();
-        bound.insert("rdrawcraft".to_owned(), DIA.to_owned());
+        bound.insert("diacraft".to_owned(), DIA.to_owned());
         assert_eq!(in_1_4_form(&mut s, &bound, &mut WriteWork::default()).unwrap(), 1);
         assert_eq!(attrs_of(&s), [pair("fo:font-weight", "200"), pair("diacraft:older-font-weight", "x")]);
         let mut s = style("style:paragraph-properties", &[("text:enable-numbering", "false"), ("diacraft:older-enable-numbering", "true")]);
