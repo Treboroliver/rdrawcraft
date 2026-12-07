@@ -33,7 +33,7 @@ pub const COMMANDS: [&str; 10] = ["mcp", "run", "commands", "oracle", "export", 
 pub const SHELLS: [&str; 5] = ["bash", "zsh", "fish", "powershell", "elvish"];
 
 /// The types of drawing, stencil and template that `file.open` reads.
-pub const DRAWINGS: [&str; 17] = [
+pub const DRAWINGS: [&str; 19] = [
     "rdrawcraft",
     "rdrawcraft-stencil",
     "rdrawcraft-template",
@@ -51,6 +51,8 @@ pub const DRAWINGS: [&str; 17] = [
     "fodg",
     "drawio",
     "dio",
+    "eddx",
+    "edx",
 ];
 
 /// The types of picture `export` writes.

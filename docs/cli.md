@@ -89,7 +89,7 @@ What each script completes:
 | The commands and the options of each | yes | yes |
 | The values of an option that takes a few: `--text` (`text`, `outlines`), `--via`, `--edit`, `--color`, `--program`, the shell of `completions`, the page of `man`, the usual pixel counts of `--dpi` | yes (PowerShell's are added after what clap_complete writes, which has none) | no (clap_complete writes none) |
 | `run --cmd`: every command id of the registry, the list `commands` prints, with its label in zsh, fish and PowerShell | yes | no |
-| Files **by their type**: a drawing where a drawing is read (the types `file.open` reads: `.rdrawcraft`, `.rdrawcraft-stencil`, `.rdrawcraft-template`, the six VSDX types, `.odg`, `.otg`, `.fodg`, `.drawio`, `.dio`, in any case of the letters; the list is the Open dialog's, and the dialog's draw.io types are `.drawio` and `.dio` only, so a diagram called `.xml` opens by its bytes and is not completed), a picture where `export` writes one (`.png`, `.svg`, `.pdf`), the types `convert` writes after `--out`, the reports `oracle --aggregate` reads, and always the folders, so that a path can be walked (the folder of `--automation-read-root` and `--automation-write-root`, in `mcp` and in the app's script, is completed as a folder and no other path); a steps file (`run --commands`) completes every file | yes (bash: the word after the command, and the word after `--out`; PowerShell completes a path as it does for any program) | the shell completes a path as it does for any program |
+| Files **by their type**: a drawing where a drawing is read (the types `file.open` reads: `.rdrawcraft`, `.rdrawcraft-stencil`, `.rdrawcraft-template`, their legacy `.diacraft` equivalents, the six VSDX types, `.odg`, `.otg`, `.fodg`, `.drawio`, `.dio`, `.eddx`, `.edx`, in any case of the letters; the list is the Open dialog's, and the dialog's draw.io types are `.drawio` and `.dio` only, so a diagram called `.xml` opens by its bytes and is not completed), a picture where `export` writes one (`.png`, `.svg`, `.pdf`), the types `convert` writes after `--out`, the reports `oracle --aggregate` reads, and always the folders, so that a path can be walked (the folder of `--automation-read-root` and `--automation-write-root`, in `mcp` and in the app's script, is completed as a folder and no other path); a steps file (`run --commands`) completes every file | yes (bash: the word after the command, and the word after `--out`; PowerShell completes a path as it does for any program) | the shell completes a path as it does for any program |
 
 Where each shell looks:
 
@@ -624,6 +624,7 @@ escaped first, so that a control character in it does not reach a terminal.
 
 | Date | Change | Summary |
 |---|---|---|
+| 2026-12-07 | minor | Drawing file completions include `.eddx` and `.edx`, and the documented list includes the legacy `.diacraft` types |
 | 2026-11-28 | minor | Document the master prompt checked when a native round trip writes a VSDX stencil. |
 | 2026-11-28 | trivial | The app's description in the command line takes `--reset-graphics` (added the option to the app, and the test that holds the description to the app's help failed), and "Shell completions" names it in the list of the app's options |
 | 2026-11-27 | minor | The salted `delete` edit is `shape.delete`, which takes the connectors glued to the shape along |

@@ -340,6 +340,9 @@ fn bash_completes_files_by_their_types_and_always_the_folders() {
     // Where a file of any kind is read (the steps of `run`), everything.
     let found = bash_completes(&path, &["rdrawcraft-cli", "run", "--commands", ""], &at).unwrap();
     assert_eq!(found, ["B.ODG", "a.vsdx", "notes.txt", "p.svg", "q.png", "steps.jsonl", "sub"], "{found:?}");
+    dir.write("diagram.eddx", b"x");
+    dir.write("diagram.edx", b"x");
+    assert_eq!(bash_completes(&path, &["rdrawcraft-cli", "convert", "diagram."], &at).unwrap(), ["diagram.eddx", "diagram.edx"]);
 }
 
 /// Asks PowerShell what it would complete after `line` with the script loaded; `None` when there is no PowerShell that starts here.

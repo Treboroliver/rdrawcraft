@@ -200,9 +200,17 @@ fn the_file_types_name_arguments_that_exist_and_take_files() {
 fn quoted(source: &str, name: &str) -> Vec<String> {
     let at = source.find(&format!("const {name}")).unwrap_or_else(|| panic!("no {name}"));
     let rest = &source[at..];
-    let open = rest.find("= [").map(|i| i + 3).expect("an array");
-    let close = rest[open..].find(']').expect("the end of the array");
-    rest[open..open + close].split('"').skip(1).step_by(2).map(str::to_owned).collect()
+    let value = rest.split_once('=').expect("an initializer").1.trim_start();
+    let rest = value.strip_prefix('[').expect("an array");
+    let close = rest.find(']').expect("the end of the array");
+    rest[..close].split('"').skip(1).step_by(2).map(str::to_owned).collect()
+}
+
+#[test]
+fn quoted_reads_an_array_with_a_multiline_initializer() {
+    let source = "const FIRST: [&str; 1] =\n    [\"first\"];\nconst SECOND: [&str; 1] = [\"second\"];";
+    assert_eq!(quoted(source, "FIRST"), ["first"]);
+    assert_eq!(quoted(source, "SECOND"), ["second"]);
 }
 
 /// The types a drawing is read as are the types the app's Open dialog lists, which is what `file.open` takes (apps/rdrawcraft/src/dialogs.rs).
@@ -213,6 +221,7 @@ fn the_drawing_types_are_the_ones_the_apps_open_dialog_lists() {
     dialog.extend(quoted(source, "OTHER_EXTENSIONS"));
     // The dialog's draw.io diagrams (`.drawio` and `.dio`) are drawings `export` and `convert` read, so the completions list them.
     dialog.extend(quoted(source, "DRAWIO_EXTENSIONS"));
+    dialog.extend(quoted(source, "EDDX_EXTENSIONS"));
     // The dialog lists the template before the stencil; the set is what counts.
     let mut drawings: Vec<String> = DRAWINGS.iter().map(|extension| (*extension).to_owned()).collect();
     drawings.sort();
