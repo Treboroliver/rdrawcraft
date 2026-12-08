@@ -35,7 +35,7 @@ fn carrying(d: &Drawing, extra: &[(&str, &[u8], &str)], folder: Option<&str>) ->
         rows.push(row(name, media));
     }
     if let Some(media) = folder {
-        rows.push(row("RDrawCraft/", media));
+        rows.push(row("DiaCraft/", media));
     }
     let rows = pairs(&rows);
     let mut entries = files;
@@ -45,7 +45,7 @@ fn carrying(d: &Drawing, extra: &[(&str, &[u8], &str)], folder: Option<&str>) ->
 
 const DOCUMENT: (&str, &[u8], &str) =
     ("DiaCraft/document.xml", b"<document xmlns=\"urn:d\" version=\"2\"/>", "application/vnd.diacraft.document+xml");
-const BLOB: (&str, &[u8], &str) = ("RDrawCraft/blob0.bin", b"abc", "application/octet-stream");
+const BLOB: (&str, &[u8], &str) = ("DiaCraft/blob0.bin", b"abc", "application/octet-stream");
 
 #[test]
 fn a_carrier_the_written_file_adds_is_no_difference() {
@@ -56,9 +56,9 @@ fn a_carrier_the_written_file_adds_is_no_difference() {
     nothing(&plain, &carrying(&d, &[DOCUMENT], Some("application/x-other")));
     nothing(&plain, &carrying(&d, &[BLOB], None));
     // Another case, as the reader reads the folder's name.
-    nothing(&plain, &carrying(&d, &[("rdrawcraft/y.bin", b"x", "application/octet-stream"), ("RDRAWCRAFT/z.xml", b"<a/>", "text/xml")], None));
+    nothing(&plain, &carrying(&d, &[("diacraft/y.bin", b"x", "application/octet-stream"), ("DIACRAFT/z.xml", b"<a/>", "text/xml")], None));
     // The carrier is RDrawCraft's and no other entry is: a folder of another name that is extra is a difference.
-    let other = check(&plain, &carrying(&d, &[("RDrawCraft2/y.bin", b"x", "application/octet-stream")], None));
+    let other = check(&plain, &carrying(&d, &[("DiaCraft2/y.bin", b"x", "application/octet-stream")], None));
     only(&other, Found::ExtraPart);
 }
 
@@ -70,7 +70,7 @@ fn what_the_source_held_of_the_carrier_is_compared_as_written() {
     // The source's entries must be in the written file.
     let lost = check(&both, &plain);
     assert!(lost.shown.iter().any(|x| x.found == Found::MissingPart && x.part == "DiaCraft/document.xml"), "{:?}", lost.shown);
-    assert!(lost.shown.iter().any(|x| x.found == Found::MissingPart && x.part == "RDrawCraft/blob0.bin"), "{:?}", lost.shown);
+    assert!(lost.shown.iter().any(|x| x.found == Found::MissingPart && x.part == "DiaCraft/blob0.bin"), "{:?}", lost.shown);
     // One of two lost, and one changed.
     let one = carrying(&d, &[DOCUMENT], Some("application/vnd.diacraft.parts"));
     assert!(!check(&both, &one).same());
@@ -82,7 +82,7 @@ fn what_the_source_held_of_the_carrier_is_compared_as_written() {
         Some("application/vnd.diacraft.parts"),
     );
     assert!(!check(&both, &changed).same(), "an entry the source held, written otherwise");
-    let bytes = carrying(&d, &[DOCUMENT, ("RDrawCraft/blob0.bin", b"abd", BLOB.2)], Some("application/vnd.diacraft.parts"));
+    let bytes = carrying(&d, &[DOCUMENT, ("DiaCraft/blob0.bin", b"abd", BLOB.2)], Some("application/vnd.diacraft.parts"));
     assert!(!check(&both, &bytes).same());
 }
 

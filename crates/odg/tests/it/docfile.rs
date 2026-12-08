@@ -191,7 +191,7 @@ fn a_file_that_is_missing_stale_or_unreadable_is_never_an_error() {
         &saved.bytes,
         |name, bytes| (name != PATH).then(|| bytes.to_vec()),
         // (The folder's row goes with it: a program that drops the folder's entries drops its row.)
-        |manifest| manifest.lines().filter(|l| !l.contains(PATH) && !l.contains("\"RDrawCraft/\"")).collect::<Vec<_>>().join("\n"),
+        |manifest| manifest.lines().filter(|l| !l.contains(PATH) && !l.contains("\"DiaCraft/\"")).collect::<Vec<_>>().join("\n"),
     );
     let (doc, report) = read(&dropped, &Limits::default()).unwrap();
     assert!(doc.masters.is_empty());

@@ -51,7 +51,7 @@ fn fifty_thousand_small_carried_entries_are_counted() {
     // Each entry is read once: the bytes the carried entries charged are the bytes they hold.
     assert_eq!(report.work.media_bytes, 300_000, "ten bytes each, once each");
     let package = rdrawcraft_odg::package::Package::read(&bytes, &Limits::default()).unwrap();
-    assert_eq!(package.entries().filter(|e| e.name.starts_with("RDrawCraft/blob")).count(), 30_000);
+    assert_eq!(package.entries().filter(|e| e.name.starts_with("DiaCraft/blob")).count(), 30_000);
     // Items the reader took are in proportion to the entries (a record and a part each), not to their square.
     eprintln!("MEASURED 30,000 entries: {} items, {} xml events", report.work.items, report.work.package.xml_events);
     assert!(report.work.items < 30_000 * 37, "{} items for 30,000 entries", report.work.items);
@@ -74,7 +74,7 @@ fn one_byte_string_named_by_five_thousand_parts_is_one_entry() {
     }
     let out = written(&doc);
     let package = rdrawcraft_odg::package::Package::read(&out, &Limits::default()).unwrap();
-    assert_eq!(package.entries().filter(|e| e.name.starts_with("RDrawCraft/blob")).count(), 1);
+    assert_eq!(package.entries().filter(|e| e.name.starts_with("DiaCraft/blob")).count(), 1);
     let (back, report) = read(&out, &Limits::default()).unwrap();
     assert_eq!(back.parts.iter().filter(|p| p.format == Format::Vsdx).count(), 5_000);
     assert_eq!(report.work.media_bytes, bytes.len() as u64, "the bytes are read once");
@@ -357,7 +357,7 @@ fn crafted(kind: &str, n: usize) -> Vec<u8> {
             // Items for groups the page does not have, each with a stamp that cannot match.
             "gone_group" => format!("<diacraft:vsdx of=\"group\" page=\"Page-1\" name=\"Gone{k}\" fp=\"0000000000000001\"><diacraft:shape xmlns:diacraft=\"urn:app.diacraft:extension\" id=\"{k}\" type=\"Group\"/></diacraft:vsdx>"),
             // Records of a `parts` list that name entries the package does not have.
-            "missing_entry" => format!("<diacraft:blob id=\"{k}\" path=\"RDrawCraft/none{k}.bin\" media-type=\"application/octet-stream\" size=\"4\" stamp=\"0000000000000001\"/>"),
+            "missing_entry" => format!("<diacraft:blob id=\"{k}\" path=\"DiaCraft/none{k}.bin\" media-type=\"application/octet-stream\" size=\"4\" stamp=\"0000000000000001\"/>"),
             _ => String::new(),
         }
         };

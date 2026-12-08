@@ -316,7 +316,7 @@ fn pictures_tables_and_objects_the_reader_draws_cross_and_come_back() {
                 let files: Vec<(String, Vec<u8>)> =
                     object_files().into_iter().filter(|(n, _, _)| !n.ends_with('/')).map(|(n, _, b)| (n, b)).collect();
                 assert_eq!(entries_under(&back, "Object 1/"), files, "{what}: the object's own entries, byte for byte");
-                let carried = entries_under(&back, "RDrawCraft/");
+                let carried = entries_under(&back, "DiaCraft/");
                 assert!(
                     carried.iter().all(|(_, b)| !files.iter().any(|(_, f)| f == b)),
                     "{what}: no file of the object rides in RDrawCraft's folder"

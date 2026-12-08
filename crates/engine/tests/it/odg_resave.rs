@@ -229,7 +229,7 @@ fn vsdx_with_object(dir: &Dir) -> Vec<u8> {
 /// Whether the package holds an entry of RDrawCraft's own folder whose bytes are `bytes`: a part of the other format the `.odg` carries.
 fn carries(package: &[u8], bytes: &[u8]) -> bool {
     let read = rdrawcraft_odg::package::Package::read(package, &rdrawcraft_odg::Limits::default()).unwrap();
-    let names: Vec<String> = read.entries().filter(|e| e.name.starts_with("RDrawCraft/")).map(|e| e.name.clone()).collect();
+    let names: Vec<String> = read.entries().filter(|e| e.name.starts_with("DiaCraft/")).map(|e| e.name.clone()).collect();
     names.iter().any(|name| read.part(name).is_some_and(|b| b == bytes))
 }
 

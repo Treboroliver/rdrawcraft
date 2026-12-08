@@ -89,6 +89,8 @@ pub fn carried_parts_are_sound(input: &[u8], doc: &Document, report: &ReadReport
             let folded = bare.to_ascii_lowercase();
             assert!(
                 !["mimetype", "content.xml", "styles.xml", "meta.xml", "settings.xml", "meta-inf/manifest.xml"].contains(&folded.as_str())
+                    && !folded.starts_with("diacraft/")
+                    && folded != "diacraft"
                     && !folded.starts_with("rdrawcraft/")
                     && folded != "rdrawcraft",
                 "a part of the other format has the name of an entry a package makes itself: {name:?}"

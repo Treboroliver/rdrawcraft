@@ -41,27 +41,27 @@ fn carried_entries(bytes: &[u8]) -> Vec<String> {
         .unwrap()
         .entries()
         .map(|e| e.name.clone())
-        .filter(|n| n.starts_with("RDrawCraft/") && n != "DiaCraft/document.xml")
+        .filter(|n| n.starts_with("DiaCraft/") && n != "DiaCraft/document.xml")
         .collect()
 }
 
 /// The package with every `rdrawcraft:` attribute taken off `content.xml` and RDrawCraft's folder and its manifest rows taken out: what a program that knows nothing of RDrawCraft's data is left with.
 fn without_the_data(bytes: &[u8]) -> Vec<u8> {
     rebuild(bytes, |name, data| {
-        if name.starts_with("RDrawCraft/") {
+        if name.starts_with("DiaCraft/") {
             return None;
         }
         let mut text = String::from_utf8_lossy(&data).into_owned();
         match name {
             "content.xml" => {
-                while let Some(at) = text.find(" rdrawcraft:") {
+                while let Some(at) = text.find(" diacraft:") {
                     let open = text[at..].find('"').unwrap() + at;
                     let close = text[open + 1..].find('"').unwrap() + open + 1;
                     text.replace_range(at..=close, "");
                 }
             }
             "META-INF/manifest.xml" => {
-                text = text.lines().filter(|l| !l.contains("RDrawCraft/")).collect::<Vec<_>>().join("\n");
+                text = text.lines().filter(|l| !l.contains("DiaCraft/")).collect::<Vec<_>>().join("\n");
             }
             _ => return Some(data),
         }
@@ -99,13 +99,13 @@ fn the_manifest_lists_every_entry_and_the_folder_with_a_media_type() {
         let row = package.manifest().entry(name).unwrap_or_else(|| panic!("{name} has no row in the manifest"));
         assert!(row.media_type.as_deref().is_some_and(|m| !m.is_empty()), "{name}: {row:?}");
     }
-    let folder = package.manifest().entry("RDrawCraft/").expect("a row for the folder RDrawCraft/");
+    let folder = package.manifest().entry("DiaCraft/").expect("a row for the folder DiaCraft/");
     assert_eq!(folder.media_type.as_deref(), Some("application/vnd.diacraft.parts"), "{folder:?}");
-    assert!(package.entry("RDrawCraft/").is_none(), "no ZIP entry is written for the folder");
+    assert!(package.entry("DiaCraft/").is_none(), "no ZIP entry is written for the folder");
     let (back, report) = read(&bytes, &Limits::default()).unwrap();
     assert_eq!(report.carry.left_out, 0, "{:?}", report.warnings);
     assert!(
-        back.parts.iter().all(|p| p.format != Format::Odf || !p.name.starts_with("RDrawCraft/")),
+        back.parts.iter().all(|p| p.format != Format::Odf || !p.name.starts_with("DiaCraft/")),
         "RDrawCraft's entries are no part of the OpenDocument package"
     );
 }
@@ -338,7 +338,7 @@ fn lo_files() {
     let no_folder_row = rebuild(&with, |name, data| {
         if name == "META-INF/manifest.xml" {
             let text = String::from_utf8(data).unwrap();
-            return Some(text.lines().filter(|l| !l.contains("full-path=\"RDrawCraft/\"")).collect::<Vec<_>>().join("\n").into_bytes());
+            return Some(text.lines().filter(|l| !l.contains("full-path=\"DiaCraft/\"")).collect::<Vec<_>>().join("\n").into_bytes());
         }
         Some(data)
     });

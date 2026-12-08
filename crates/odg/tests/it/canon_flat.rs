@@ -455,7 +455,7 @@ fn what_a_flat_file_has_no_place_for_is_not_compared() {
     let mut with = d.clone();
     with.files.push(("Thumbnails/thumbnail.png".to_owned(), picture(40)));
     with.files.push(("Configurations2/".to_owned(), Vec::new()));
-    with.files.push(("RDrawCraft/blob.bin".to_owned(), vec![1, 2, 3]));
+    with.files.push(("DiaCraft/blob.bin".to_owned(), vec![1, 2, 3]));
     with.files.push(("Pictures/unnamed.png".to_owned(), picture(40)));
     // The thumbnail, the folders, RDrawCraft's entries and a picture no part names are left out, and so a flat file is the same as this package.
     same(flat_of(&d).as_bytes(), &with.bytes());

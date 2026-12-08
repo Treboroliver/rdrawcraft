@@ -118,7 +118,7 @@ fn package_full(style_attrs: &str, file: Option<&[u8]>, blobs: &[(&str, &[u8])],
         manifest.push_str(&format!("<manifest:file-entry manifest:full-path=\"{name}\" manifest:media-type=\"application/octet-stream\"/>"));
     }
     if !blobs.is_empty() {
-        manifest.push_str("<manifest:file-entry manifest:full-path=\"RDrawCraft/\" manifest:media-type=\"application/vnd.diacraft.parts\"/>");
+        manifest.push_str("<manifest:file-entry manifest:full-path=\"DiaCraft/\" manifest:media-type=\"application/vnd.diacraft.parts\"/>");
     }
     manifest.push_str("</manifest:manifest>");
     let mut w = ArchiveWriter::new();
@@ -277,7 +277,7 @@ fuzz_target!(|data: &[u8]| {
                 String::from_utf8_lossy(rest)
             );
             let blobs: [(&str, &[u8]); 3] =
-                [("RDrawCraft/blob0.bin", b"vba bytes"), ("RDrawCraft/blob1.bin", b"ole bytes!"), ("RDrawCraft/blob2.xml", b"<a/>")];
+                [("DiaCraft/blob0.bin", b"vba bytes"), ("DiaCraft/blob1.bin", b"ole bytes!"), ("DiaCraft/blob2.xml", b"<a/>")];
             match package_with("", Some(file.as_bytes()), &blobs) {
                 Some(b) => b,
                 None => return,
