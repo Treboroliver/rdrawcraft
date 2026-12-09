@@ -35,7 +35,7 @@ pub fn file_of(body: &str) -> String {
 fn entry(element: &str, sections: usize) -> String {
     let name = if element == "page" { r#" name="page1""# } else { "" };
     let inner: String = (0..sections).map(|k| format!(r#"<diacraft:Section N="S{k}"/>"#)).collect();
-    format!("<rdrawcraft:{element}{name}><diacraft:sheet>{inner}</diacraft:sheet></rdrawcraft:{element}>")
+    format!("<diacraft:{element}{name}><diacraft:sheet>{inner}</diacraft:sheet></diacraft:{element}>")
 }
 
 /// A file of the reviewer's shape: one entry of [`SECTIONS`] sections, then `tiny` entries of one section each (named `S0`, which the first holds).
@@ -89,7 +89,7 @@ fn many_entries_over_a_page_with_many_sections_are_refused_by_the_budget_of_item
 fn an_entry_that_names_a_gone_section_is_charged_the_sections_it_walks() {
     let gone = |element: &str| {
         let name = if element == "page" { r#" name="page1""# } else { "" };
-        format!(r#"<rdrawcraft:{element}{name} gone="s.Zz._"/>"#)
+        format!(r#"<diacraft:{element}{name} gone="s.Zz._"/>"#)
     };
     for element in ["page", "docsheet"] {
         let build = |n: usize| file_of(&format!("{}{}", entry(element, SECTIONS), gone(element).repeat(n)));
