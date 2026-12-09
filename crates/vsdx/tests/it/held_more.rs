@@ -2,11 +2,11 @@
 //!
 //! * **The rows of the parts the model rebuilds** (a theme, `windows.xml`, the pages index): held with the model, and written back from it.
 //! * **The role of a held part**: from the type of the relationship that reaches it first, else from its content type, else none.
-//! * **When DiaCraft's solution is rebuilt and when it is held**: the index and the part each, by what they say beside DiaCraft's data.
+//! * **When RDrawCraft's solution is rebuilt and when it is held**: the index and the part each, by what they say beside RDrawCraft's data.
 
-use diacraft_doc::PartRole;
-use diacraft_testkit::package::{CT_SOLUTION, CT_SOLUTIONS, NS_2012, NS_R, OD, PageSpec, Pkg, VIS, VsdxBuilder};
-use diacraft_testkit::theme::ThemeXml;
+use rdrawcraft_doc::PartRole;
+use rdrawcraft_testkit::package::{CT_SOLUTION, CT_SOLUTIONS, NS_2012, NS_R, OD, PageSpec, Pkg, VIS, VsdxBuilder};
+use rdrawcraft_testkit::theme::ThemeXml;
 
 use crate::model_writer::{DOC, MS, SIG, text_of, visit};
 use crate::read_ok;
@@ -92,7 +92,7 @@ fn a_held_part_has_the_role_its_relationship_gives_it_else_the_one_its_content_t
     assert_eq!(role("/c/other.bin"), PartRole::Other);
 }
 
-// ------------------------------------------------------------------------------------------------- DiaCraft's solution: rebuilt or held
+// ------------------------------------------------------------------------------------------------- RDrawCraft's solution: rebuilt or held
 
 const DATA: &str = r#"<dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"><dc:snap alignment_box="1"/></dc:Data>"#;
 
@@ -111,7 +111,7 @@ struct Case {
 fn solution_package(case: &Case) -> Vec<u8> {
     let second = if case.second_index_row { "<Solution Name=\"OtherApp\"><Rel r:id=\"rId2\"/></Solution>" } else { "" };
     let index = format!(
-        "<Solutions xmlns=\"{NS_2012}\" xmlns:r=\"{NS_R}\"{}><Solution Name=\"DiaCraft\"{}><Rel r:id=\"rId1\"/></Solution>{second}{}</Solutions>",
+        "<Solutions xmlns=\"{NS_2012}\" xmlns:r=\"{NS_R}\"{}><Solution Name=\"RDrawCraft\"{}><Rel r:id=\"rId1\"/></Solution>{second}{}</Solutions>",
         case.index_extra_root, case.row_extra, case.index_children
     );
     let mut extra = Pkg::new()
@@ -139,8 +139,8 @@ fn solution_package(case: &Case) -> Vec<u8> {
 }
 
 #[test]
-fn the_index_and_the_part_of_diacraft_s_solution_are_rebuilt_or_held_by_what_they_say_beside_the_data() {
-    let pure = format!("<SolutionXML Name=\"DiaCraft\">{DATA}</SolutionXML>");
+fn the_index_and_the_part_of_rdrawcraft_s_solution_are_rebuilt_or_held_by_what_they_say_beside_the_data() {
+    let pure = format!("<SolutionXML Name=\"RDrawCraft\">{DATA}</SolutionXML>");
     let case = |name, f: &dyn Fn(&mut Case)| {
         let mut c = Case {
             name,
@@ -174,11 +174,11 @@ fn the_index_and_the_part_of_diacraft_s_solution_are_rebuilt_or_held_by_what_the
             c.held = (true, false);
         }),
         case("an element beside the data in the part", &|c| {
-            c.part = format!("<SolutionXML Name=\"DiaCraft\">{DATA}<Note/></SolutionXML>");
+            c.part = format!("<SolutionXML Name=\"RDrawCraft\">{DATA}<Note/></SolutionXML>");
             c.held = (true, true);
         }),
         case("an attribute beside the name on the part", &|c| {
-            c.part = format!("<SolutionXML Name=\"DiaCraft\" x=\"1\">{DATA}</SolutionXML>");
+            c.part = format!("<SolutionXML Name=\"RDrawCraft\" x=\"1\">{DATA}</SolutionXML>");
             c.held = (true, true);
         }),
         case("relationships of the part's own", &|c| {
@@ -188,14 +188,14 @@ fn the_index_and_the_part_of_diacraft_s_solution_are_rebuilt_or_held_by_what_the
     ];
     for c in &cases {
         let (doc, report) = read_ok(&solution_package(c));
-        assert!(doc.diacraft.is_some(), "{}: {:?}", c.name, report.diacraft);
+        assert!(doc.rdrawcraft.is_some(), "{}: {:?}", c.name, report.rdrawcraft);
         let held = |name: &str| doc.parts.iter().any(|p| p.name.eq_ignore_ascii_case(name));
         assert_eq!(held("/visio/solutions/solutions.xml"), c.held.0, "{}: the index", c.name);
         assert_eq!(held("/visio/solutions/solution1.xml"), c.held.1, "{}: the part", c.name);
         // And a model save of the drawing writes both either way, with the data of the model.
         let written = crate::model_writer::model_write(&doc, false);
         assert!(text_of(&written.bytes, "/visio/solutions/solution1.xml").contains("alignment_box"), "{}", c.name);
-        assert_eq!(read_ok(&written.bytes).0.diacraft, doc.diacraft, "{}", c.name);
+        assert_eq!(read_ok(&written.bytes).0.rdrawcraft, doc.rdrawcraft, "{}", c.name);
     }
 }
 

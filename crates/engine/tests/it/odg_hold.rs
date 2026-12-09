@@ -12,7 +12,7 @@
 use std::process::Command;
 use std::sync::Arc;
 
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::json;
 
 use crate::odg_build::{Dir, Drawing};
@@ -64,9 +64,10 @@ fn edit_members(s: &mut Session, round: usize) {
             let member = Arc::make_mut(group.children.get_mut(k).unwrap());
             let sheet = Arc::make_mut(&mut member.sheet);
             let value = format!("{}", 1.0 + round as f64 * 0.01);
-            sheet
-                .cells
-                .insert(diacraft_doc::CellName::new("PinX"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text(&value)).with_unit("CM"));
+            sheet.cells.insert(
+                rdrawcraft_doc::CellName::new("PinX"),
+                rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text(&value)).with_unit("CM"),
+            );
         }
         Ok(())
     })
@@ -280,8 +281,8 @@ fn a_save_after_a_thousand_one_shape_edits_costs_the_drawing_and_the_history_onc
                 let at = page.shapes.iter().position(|x| x.id == id).unwrap();
                 let shape = Arc::make_mut(page.shapes.get_mut(at).unwrap());
                 let pin = Arc::make_mut(&mut shape.sheet).cells.get("PinX").and_then(|c| c.value.as_ref()?.number()).unwrap();
-                let moved = diacraft_doc::Cell::constant(diacraft_doc::Value::from_text(&format!("{}", pin + 0.01))).with_unit("IN");
-                Arc::make_mut(&mut shape.sheet).cells.insert(diacraft_doc::CellName::new("PinX"), moved);
+                let moved = rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text(&format!("{}", pin + 0.01))).with_unit("IN");
+                Arc::make_mut(&mut shape.sheet).cells.insert(rdrawcraft_doc::CellName::new("PinX"), moved);
                 Ok(())
             })
             .unwrap();

@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "RDrawCraft",
+  "short_name": "RDrawCraft",
+  "description": "Open-source diagramming in the browser. Your drawings stay on your computer.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#181818",
+  "theme_color": "#202020",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

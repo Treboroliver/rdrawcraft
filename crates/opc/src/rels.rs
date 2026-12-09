@@ -75,7 +75,7 @@ pub(crate) fn parse(bytes: &[u8], rels_part: &str, source: &str, limits: &Limits
     let xml_error = |error: XmlError| OpcError::Xml { part: rels_part.to_owned(), error };
     let package = limits.package_xml();
     let root =
-        xml::parse_with(bytes, &diacraft_container::XmlLimits { max_nodes: package.max_nodes.min(max_nodes), ..package }).map_err(xml_error)?;
+        xml::parse_with(bytes, &rdrawcraft_container::XmlLimits { max_nodes: package.max_nodes.min(max_nodes), ..package }).map_err(xml_error)?;
     if !root.is("Relationships") {
         return Err(xml_error(XmlError::Malformed { offset: 0, message: format!("the root element is {:?}, not Relationships", root.name) }));
     }

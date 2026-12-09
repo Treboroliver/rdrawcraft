@@ -33,7 +33,7 @@ fn a_manifest_that_says_cargo_fuzz_is_a_fuzz_manifest_wherever_it_is() {
 #[test]
 fn other_manifests_are_not() {
     assert!(!is_fuzz_manifest("Cargo.toml", MARKER), "the root manifest is the workspace, never a fuzz crate");
-    assert!(!is_fuzz_manifest("crates/odg/Cargo.toml", "[package]\nname = \"diacraft-odg\"\n"));
+    assert!(!is_fuzz_manifest("crates/odg/Cargo.toml", "[package]\nname = \"rdrawcraft-odg\"\n"));
     assert!(!is_fuzz_manifest("crates/odg/fuzz/notes.toml", ""), "only a file named Cargo.toml is a manifest");
     assert!(!is_fuzz_manifest("crates/fuzzy/Cargo.toml", ""), "a folder that merely starts with fuzz is not named fuzz");
     assert!(!is_fuzz_manifest("a/Cargo.toml", "[package.metadata]\ncargo-fuzz = false\n"));
@@ -61,8 +61,8 @@ fn a_manifest_that_cannot_be_read_is_still_a_crate_when_its_folder_is_named_fuzz
 
 #[test]
 fn cargos_could_not_compile_line_names_the_package_and_the_target() {
-    let line = "error: could not compile `diacraft-odg-fuzz` (bin \"canon_compare\") due to 1 previous error";
-    assert_eq!(failed_target(line).as_deref(), Some("`diacraft-odg-fuzz` (bin \"canon_compare\")"));
+    let line = "error: could not compile `rdrawcraft-odg-fuzz` (bin \"canon_compare\") due to 1 previous error";
+    assert_eq!(failed_target(line).as_deref(), Some("`rdrawcraft-odg-fuzz` (bin \"canon_compare\")"));
     let with_warnings = "error: could not compile `p` (bin \"a\") due to 2 previous errors; 3 warnings emitted";
     assert_eq!(failed_target(with_warnings).as_deref(), Some("`p` (bin \"a\")"));
     assert_eq!(failed_target("error: could not compile `p` (lib)").as_deref(), Some("`p` (lib)"), "no `due to` tail");

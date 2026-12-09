@@ -1,14 +1,14 @@
 //! What the content check costs on crafted input (done-criteria): every bound is a count of the work the check does (`Work::canon_steps` and
 //! `Work::canon_bytes`), set a little above what was measured, and the timed cases (`#[ignore]`, run with
-//! `cargo test -p diacraft-odg --test it canon_scale -- --ignored --test-threads=1`) hold each to a yardstick of plain content of the same size.
+//! `cargo test -p rdrawcraft-odg --test it canon_scale -- --ignored --test-threads=1`) hold each to a yardstick of plain content of the same size.
 //!
 //! The crafted inputs of the task: 65,536 styles reordered, and a `text:p` of 1,000,000 `text:s` elements; and the flat path's own, a flat file of as
 //! many styles against its package.
 
 use std::time::{Duration, Instant};
 
-use diacraft_container::Work;
-use diacraft_odg::{Limits, compare_content, compare_content_counted};
+use rdrawcraft_container::Work;
+use rdrawcraft_odg::{Limits, compare_content, compare_content_counted};
 
 use crate::canon::{at, shape_with};
 use crate::drawing::Drawing;

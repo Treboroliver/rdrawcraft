@@ -1,4 +1,4 @@
-//! Through the engine (PL5's second leg): an `.odg` is opened, Save As `.diacraft`, a new session opens that file, Save As `.odg`, and the content check judges the file that
+//! Through the engine (PL5's second leg): an `.odg` is opened, Save As `.rdrawcraft`, a new session opens that file, Save As `.odg`, and the content check judges the file that
 //! came back against the file that was opened, in the two parts that say what the drawing is (`content.xml` and `styles.xml`). A second visit of what came back is the same bytes (clock
 //! pinned). The crate-level tests of the same classes are `crates/odg/tests/it/visit_text.rs`.
 
@@ -38,17 +38,17 @@ fn source_on(style: &str, common: &str, auto: &str, paragraphs: &str) -> Vec<u8>
     crate::odg_build::package(crate::odg_build::DRAWING, files)
 }
 
-/// What the content check says of the drawing that went through `.diacraft` and came back, in the drawing's two parts, and the file that came back.
+/// What the content check says of the drawing that went through `.rdrawcraft` and came back, in the drawing's two parts, and the file that came back.
 fn visit(dir: &Dir, source: &[u8]) -> Result<(Vec<u8>, Vec<String>), String> {
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.write("v.odg", source) }));
-    run(&mut s, "file.save_as", json!({ "path": dir.path("v.diacraft") }));
-    let mut t = opened(&dir.path("v.diacraft"));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("v.rdrawcraft") }));
+    let mut t = opened(&dir.path("v.rdrawcraft"));
     if let Err(e) = t.execute("file.save_as", &json!({ "path": dir.path("w.odg") })) {
         return Err(format!("{e}"));
     }
     let written = dir.read("w.odg");
-    let diff = diacraft_odg::compare_content(source, &written, &diacraft_odg::Limits::default()).unwrap();
+    let diff = rdrawcraft_odg::compare_content(source, &written, &rdrawcraft_odg::Limits::default()).unwrap();
     let shown =
         diff.shown.iter().filter(|d| DRAWING_PARTS.contains(&d.part.as_str())).map(|d| format!("{} {} {:?}", d.part, d.path, d.found)).collect();
     Ok((written, shown))
@@ -78,7 +78,7 @@ fn span(style: &str, text: &str) -> String {
     format!(r#"<text:span text:style-name="{style}">{text}</text:span>"#)
 }
 
-/// A bold span comes back with the weight alone, and the text is the file's own, not DiaCraft's data.
+/// A bold span comes back with the weight alone, and the text is the file's own, not RDrawCraft's data.
 #[test]
 fn a_bold_span_comes_back_as_the_file_had_it() {
     let auto = format!("{}{}", text_style("T1", r#"fo:font-weight="bold""#), text_style("T2", r#"fo:font-style="italic" fo:font-size="18pt""#));

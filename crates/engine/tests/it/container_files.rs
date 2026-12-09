@@ -1,9 +1,9 @@
-//! Containers **saved and opened again in the three formats** (`.diacraft`, VSDX and `.odg`): from a new drawing (the model writers) and from a drawing read from a
+//! Containers **saved and opened again in the three formats** (`.rdrawcraft`, VSDX and `.odg`): from a new drawing (the model writers) and from a drawing read from a
 //! file and saved in its own format (the splice). A container is cells: `User.msvStructureType` and the settings rows, the `Relationships` cell on both sides of each tie, and its
-//! own geometry; a file holds them in the format's own way (VSDX: the User and Shape Layout sections; `.diacraft`: the model; `.odg`: DiaCraft's markup beside the shapes, since
+//! own geometry; a file holds them in the format's own way (VSDX: the User and Shape Layout sections; `.rdrawcraft`: the model; `.odg`: RDrawCraft's markup beside the shapes, since
 //! OpenDocument has no container, and the save note says what a LibreOffice save would drop).
 
-use diacraft_engine::Session;
+use rdrawcraft_engine::Session;
 use serde_json::{Value as Json, json};
 
 use crate::container::{add_container, boxed, info, members, ties};
@@ -51,7 +51,7 @@ fn reopened(path: &str) -> Session {
 
 #[test]
 fn containers_and_their_ties_come_back_from_a_new_drawing_saved_in_each_format() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let mut s = made();
         let want = state(&mut s);
         let dir = Dir::new();
@@ -67,7 +67,7 @@ fn containers_and_their_ties_come_back_from_a_new_drawing_saved_in_each_format()
 
 #[test]
 fn a_container_read_from_a_file_and_edited_keeps_its_settings_and_ties_in_its_own_format() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let mut first = made();
         let dir = Dir::new();
         let path = dir.path(&format!("source.{ext}"));
@@ -99,7 +99,7 @@ fn a_container_read_from_a_file_and_edited_keeps_its_settings_and_ties_in_its_ow
 
 #[test]
 fn a_shape_dropped_into_a_container_read_from_a_file_is_saved_in_place_where_the_format_can_and_refused_in_words_where_it_cannot() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let mut first = made();
         let dir = Dir::new();
         let path = dir.path(&format!("drop.{ext}"));
@@ -115,10 +115,10 @@ fn a_shape_dropped_into_a_container_read_from_a_file_is_saved_in_place_where_the
             // An `.odg` keeps no number for a shape of the file, so a new shape's formula cannot name the container: the save says so, and Save As keeps everything.
             let e = s.execute("file.save", &json!({})).unwrap_err();
             assert!(e.to_string().contains("a formula of a new shape that names a shape of the file"), "{e}");
-            let other = dir.path("drop-as.diacraft");
+            let other = dir.path("drop-as.rdrawcraft");
             run(&mut s, "file.save_as", json!({ "path": other }));
             let mut back = reopened(&other);
-            assert_eq!(state(&mut back), want, "odg: saved as a .diacraft drawing");
+            assert_eq!(state(&mut back), want, "odg: saved as a .rdrawcraft drawing");
         } else {
             run(&mut s, "file.save", json!({}));
             let mut back = reopened(&path);
@@ -140,7 +140,7 @@ fn first_container(s: &mut Session) -> u32 {
 
 #[test]
 fn an_odg_save_of_a_drawing_with_a_container_says_what_a_libreoffice_save_would_drop() {
-    // OpenDocument has no container: the ties are cross-shape formulas and the settings are data DiaCraft keeps beside the shapes (`odfile/note.rs`), and the save says so.
+    // OpenDocument has no container: the ties are cross-shape formulas and the settings are data RDrawCraft keeps beside the shapes (`odfile/note.rs`), and the save says so.
     let mut s = made();
     let dir = Dir::new();
     let path = dir.path("note.odg");

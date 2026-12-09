@@ -27,9 +27,9 @@ use std::rc::Rc;
 
 use std::sync::Arc;
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{Cell, MAX_LIST_LEVELS, OdfListLevel, RawAttrs, RawElement, RawNode, Text, TextPart};
-use diacraft_fonts::script::FontSlot;
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{Cell, MAX_LIST_LEVELS, OdfListLevel, RawAttrs, RawElement, RawNode, Text, TextPart};
+use rdrawcraft_fonts::script::FontSlot;
 
 use super::Reader;
 use super::cells::SHORT_TEXT;
@@ -88,7 +88,7 @@ pub(crate) struct ParaOdf {
     /// The `Character` row of the paragraph's own text, the characters no span holds (they read through the paragraph's style, text properties included), when it has any.
     pub own_row: Option<u32>,
     /// A stamp of the paragraph's characters and where its spans lie, as read.
-    pub characters: diacraft_doc::Stamp,
+    pub characters: rdrawcraft_doc::Stamp,
     pub spans: Vec<SpanOdf>,
     /// Its element, when it is not a `text:p` with no attribute but its style name.
     pub element: Option<Arc<RawElement>>,
@@ -144,7 +144,7 @@ fn has_other_attrs(el: &El, skip: Option<&str>) -> bool {
 /// assertion stands at the one place the address is used, which every cell of every text row passes through).
 #[cfg_attr(not(debug_assertions), allow(unused_variables))]
 fn key_of(r: &Reader, cells: &[(&'static str, Cell)]) -> String {
-    let value = |c: &Cell| match c.value.as_ref().map(diacraft_doc::Value::text) {
+    let value = |c: &Cell| match c.value.as_ref().map(rdrawcraft_doc::Value::text) {
         Some(text) if text.len() > SHORT_TEXT => {
             #[cfg(debug_assertions)]
             r.assert_shared_long(text);
@@ -582,8 +582,8 @@ fn take_levels(r: &mut Reader, st: &mut State<'_>) -> Result<Vec<OdfListLevel>, 
 }
 
 /// The stamp of a paragraph's characters and of where its spans lie, as the splice writer's paragraph plan tells an edited paragraph from one it did not touch.
-fn characters_stamp(pieces: &[Piece], spans: &[SpanOdf], count: usize) -> diacraft_doc::Stamp {
-    let mut digest = diacraft_doc::Digest::new("characters");
+fn characters_stamp(pieces: &[Piece], spans: &[SpanOdf], count: usize) -> rdrawcraft_doc::Stamp {
+    let mut digest = rdrawcraft_doc::Digest::new("characters");
     digest.bytes(&u64::try_from(count).unwrap_or(u64::MAX).to_le_bytes());
     for piece in pieces {
         match piece {
@@ -1033,8 +1033,8 @@ fn finish(r: &mut Reader, st: State<'_>) -> Result<TextOut, OdgError> {
 
 #[cfg(test)]
 mod tests {
-    use diacraft_doc::Cell;
-    use diacraft_doc::Value;
+    use rdrawcraft_doc::Cell;
+    use rdrawcraft_doc::Value;
 
     use super::super::Reader;
     use super::SHORT_TEXT;

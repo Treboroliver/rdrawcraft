@@ -6,7 +6,7 @@
 
 use std::path::Path;
 
-use diacraft_testkit::package::{MasterSpec, PageSpec, Pkg, VsdxBuilder, cell, cell_f, shape, shape_with};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, Pkg, VsdxBuilder, cell, cell_f, shape, shape_with};
 
 /// What the root style holds in every real file, as far as drawing goes: a solid white fill, a thin black line, no shadow, centred
 /// text with no margins.
@@ -638,11 +638,11 @@ pub fn write(dir: &Path, name: &str, bytes: &[u8]) -> std::path::PathBuf {
     path
 }
 
-/// Writes the drawings where the run of the real window can open them: `DIACRAFT_DEMO_DIR` names the folder. Not a test unless asked for.
+/// Writes the drawings where the run of the real window can open them: `RDRAWCRAFT_DEMO_DIR` names the folder. Not a test unless asked for.
 #[test]
-#[ignore = "writes the demo drawings to the folder in DIACRAFT_DEMO_DIR, for opening them in the running window"]
+#[ignore = "writes the demo drawings to the folder in RDRAWCRAFT_DEMO_DIR, for opening them in the running window"]
 fn write_the_demo_drawings() {
-    let dir = std::path::PathBuf::from(std::env::var("DIACRAFT_DEMO_DIR").expect("DIACRAFT_DEMO_DIR names the folder to write to"));
+    let dir = std::path::PathBuf::from(std::env::var("RDRAWCRAFT_DEMO_DIR").expect("RDRAWCRAFT_DEMO_DIR names the folder to write to"));
     std::fs::create_dir_all(&dir).unwrap();
     write(&dir, "demo.vsdx", &demo_vsdx());
     write(&dir, "pattern.vssx", &custom_pattern_vsdx());

@@ -12,11 +12,11 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use diacraft_doc::{Cells, Document, Passthrough, Placed, Row, Section, Shape, ShapeList, Sheet};
-use diacraft_opc::xml::{El, parse};
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::package::{MasterSpec, NS_2012, NS_R, Namespace, PageSpec, Pkg, VsdxBuilder};
-use diacraft_vsdx::Variant;
+use rdrawcraft_doc::{Cells, Document, Passthrough, Placed, Row, Section, Shape, ShapeList, Sheet};
+use rdrawcraft_opc::xml::{El, parse};
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::package::{MasterSpec, NS_2012, NS_R, Namespace, PageSpec, Pkg, VsdxBuilder};
+use rdrawcraft_vsdx::Variant;
 use serde_json::{Value, json};
 
 /// The master's shape: a box two by one, with the sections a sheet edit can reach.
@@ -481,7 +481,7 @@ fn without_ix(sheet: &Sheet) -> Sheet {
     for section in s.sections.iter_mut() {
         if section.name.as_str() != "Geometry" && section.raw.get("IX").is_some() {
             let section = Arc::make_mut(section);
-            section.raw = diacraft_doc::RawAttrs::from_pairs(section.raw.iter().filter(|(name, _)| *name != "IX"));
+            section.raw = rdrawcraft_doc::RawAttrs::from_pairs(section.raw.iter().filter(|(name, _)| *name != "IX"));
         }
     }
     s
@@ -669,7 +669,7 @@ pub fn sheets_differ(a: &Document, b: &Document, exact: bool) -> Vec<String> {
     }
     // What a page, a master and a style hold besides their sheets and shapes (the relationship and part names are the package's, which a save numbers anew).
     for (p, q) in a.pages.iter().zip(b.pages.iter()) {
-        let bare = |page: &diacraft_doc::Page| diacraft_doc::Page {
+        let bare = |page: &rdrawcraft_doc::Page| rdrawcraft_doc::Page {
             sheet: Arc::default(),
             shapes: ShapeList::default(),
             rel_id: None,
@@ -682,7 +682,7 @@ pub fn sheets_differ(a: &Document, b: &Document, exact: bool) -> Vec<String> {
         }
     }
     for (p, q) in a.masters.iter().zip(b.masters.iter()) {
-        let bare = |master: &diacraft_doc::Master| diacraft_doc::Master {
+        let bare = |master: &rdrawcraft_doc::Master| rdrawcraft_doc::Master {
             sheet: Arc::default(),
             shapes: ShapeList::default(),
             rel_id: None,
@@ -695,7 +695,7 @@ pub fn sheets_differ(a: &Document, b: &Document, exact: bool) -> Vec<String> {
         }
     }
     for (p, q) in a.styles.iter().zip(b.styles.iter()) {
-        let bare = |style: &diacraft_doc::Style| diacraft_doc::Style {
+        let bare = |style: &rdrawcraft_doc::Style| rdrawcraft_doc::Style {
             sheet: Arc::default(),
             passthrough: if exact { style.passthrough.clone() } else { unplaced(&style.passthrough) },
             ..style.clone()
@@ -730,7 +730,7 @@ pub fn sheets_differ(a: &Document, b: &Document, exact: bool) -> Vec<String> {
 // -------------------------------------------------------------------------------------------------------------------------- the reads
 
 /// Every line of a sheet as `sheet.read` gives it, with every section it knows (`all`), in pages of its own size: the sections and the lines, to compare.
-pub fn read_all(session: &mut diacraft_engine::Session, target: &Value) -> Value {
+pub fn read_all(session: &mut rdrawcraft_engine::Session, target: &Value) -> Value {
     let mut lines: Vec<Value> = Vec::new();
     let mut sections;
     let mut from = 0u64;

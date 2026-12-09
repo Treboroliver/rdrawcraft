@@ -1,4 +1,4 @@
-//! `packaging/smoke.sh` and the paths the workflows hand to the packaging scripts. The workflows give relative paths (`unpacked/diacraft-<version>-linux-x86_64`), and a script
+//! `packaging/smoke.sh` and the paths the workflows hand to the packaging scripts. The workflows give relative paths (`unpacked/rdrawcraft-<version>-linux-x86_64`), and a script
 //! that changes folder before it reads one finds nothing there: the release workflow's first run stopped on it, in every job that unpacks an archive. The programs here are
 //! stand-ins that say nothing a smoke test could use, so the runs stop at the programs' versions, which is after the step these tests are about.
 
@@ -17,7 +17,7 @@ fn unpacked(dir: &TempDir) {
     for file in ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "ATTRIBUTION.md", "THIRD-PARTY-LICENSES.txt"] {
         std::fs::copy(xtask::root().join(file), folder.join(file)).unwrap();
     }
-    for program in ["diacraft", "diacraft-cli"] {
+    for program in ["rdrawcraft", "rdrawcraft-cli"] {
         std::fs::write(folder.join(program), "#!/bin/sh\necho stand-in\n").unwrap();
         std::fs::set_permissions(folder.join(program), std::fs::Permissions::from_mode(0o755)).unwrap();
     }
@@ -43,7 +43,7 @@ fn a_package_folder_given_by_a_relative_path_is_found_after_the_script_has_chang
     assert!(!said.contains("no such folder"), "{said}");
     assert!(said.contains("smoke: licence files in ") && said.contains("unpacked/package: ok"), "the licence files were looked at: {said}");
     // The stand-in's answer is no version: the run stops there, after the step that is tested.
-    assert!(!out.status.success() && said.contains("unexpected output of diacraft-cli --version"), "{said}");
+    assert!(!out.status.success() && said.contains("unexpected output of rdrawcraft-cli --version"), "{said}");
 }
 
 #[test]

@@ -2,9 +2,9 @@
 //! elements, so there is no marker to reuse), and the inside of a hollow mark is one more path painted with the shape's fill, written **before** the outline of the mark. The pages
 //! here are 4 by 4 inches at 96 pixels to the inch, so paper inch `(x, y)` (y up) is at pixel `(96 x, 384 - 96 y)`.
 
-use diacraft_opc::xml::El;
-use diacraft_svg::SvgOptions;
-use diacraft_testkit::build::ShapeBuilder;
+use rdrawcraft_opc::xml::El;
+use rdrawcraft_svg::SvgOptions;
+use rdrawcraft_testkit::build::ShapeBuilder;
 
 use crate::support::*;
 
@@ -95,7 +95,7 @@ fn a_shape_with_no_fill_and_the_solid_and_open_marks_write_no_inside() {
 
 /// `count` connectors, each with a hollow square at its begin and a hollow long diamond at its end, on a page of `side` inches, one row of them above another; with a left to right
 /// gradient from red to blue when `gradient` is set.
-fn many(count: u32, gradient: bool) -> diacraft_doc::Document {
+fn many(count: u32, gradient: bool) -> rdrawcraft_doc::Document {
     let mut page = page(8.0, 8.0);
     for k in 0..count {
         let (x, y) = (0.5 + f64::from(k % 5) * 1.4, 0.4 + f64::from(k / 5) * 0.3);
@@ -116,7 +116,7 @@ fn many(count: u32, gradient: bool) -> diacraft_doc::Document {
         if gradient {
             line = line.cell("FillGradientEnabled", "1").cell("FillGradientDir", "0").cell("FillGradientAngle", "0");
             for (ix, pos, colour) in [(0u32, "0", "#FF0000"), (1, "1", "#0000FF")] {
-                let key = diacraft_doc::RowKey::Ix(ix);
+                let key = rdrawcraft_doc::RowKey::Ix(ix);
                 line = line.row_cell("FillGradient", None, key.clone(), "GradientStopColor", colour).row_cell(
                     "FillGradient",
                     None,

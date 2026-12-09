@@ -1,7 +1,7 @@
 //! `Case` and `LangID`.
 
-use diacraft_fonts::synth::SynthFont;
-use diacraft_text::{BlockFormat, CharFormat, Laid, lay_out};
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_text::{BlockFormat, CharFormat, Laid, lay_out};
 
 use crate::{cf, db, left, run};
 
@@ -72,7 +72,7 @@ fn a_word_split_over_two_runs_is_one_word_and_gets_one_capital() {
     let db = db(std::slice::from_ref(&f));
     let two = CharFormat { case: 2, ..cf("Cases", 12.0) };
     let none = CharFormat { case: 0, ..cf("Cases", 12.0) };
-    let drawn = |runs: &[diacraft_text::Run]| gid_text(&lay_out(runs, &block(), None, &db), &f);
+    let drawn = |runs: &[rdrawcraft_text::Run]| gid_text(&lay_out(runs, &block(), None, &db), &f);
     // `he` and `llo` in two runs, both Case 2: the h is a capital and the l, which continues the word, is not.
     assert_eq!(drawn(&[run("he", &two, &left()), run("llo ab", &two, &left())]), "Hello Ab");
     // A word that starts in a run of Case 0 is not made a capital by the run after it.

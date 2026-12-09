@@ -5,8 +5,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Text, TextPart, Value};
-use diacraft_odg::{WriteError, Written};
+use rdrawcraft_doc::{Cell, CellName, Document, Text, TextPart, Value};
+use rdrawcraft_odg::{WriteError, Written};
 
 use crate::drawing::{Drawing, cm};
 use crate::write_core::{Open, custom, move_by, open, open_bytes, part, real, shape_mut};
@@ -55,9 +55,9 @@ fn a_second_and_a_third_save_of_a_new_shape_are_no_edit() {
 #[test]
 fn a_second_and_a_third_save_of_a_new_connector_are_no_edit() {
     // The connector alone, with its route marker, and glued at both ends to shapes of the file: one has ids of its own and one has none.
-    let user = |c: &mut diacraft_doc::Shape| {
-        let mut user = diacraft_doc::Section::new("User", None);
-        let mut r = diacraft_doc::Row { name: Some(Arc::from("DiaCraftRoute")), ..diacraft_doc::Row::default() };
+    let user = |c: &mut rdrawcraft_doc::Shape| {
+        let mut user = rdrawcraft_doc::Section::new("User", None);
+        let mut r = rdrawcraft_doc::Row { name: Some(Arc::from("RDrawCraftRoute")), ..rdrawcraft_doc::Row::default() };
         r.cells.insert(CellName::new("Value"), Cell::read(None, Some("1"), None, None, &mut 1000));
         user.rows.push(Arc::new(r));
         // (`connector` holds this section already: it is put again as a section of the same key and never as a second one.)

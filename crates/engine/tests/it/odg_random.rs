@@ -3,7 +3,7 @@
 //! drawing saved again is no edit. The two faults the first reading of this found by hand (the cells of a label a route writes, and the mark of how a page was
 //! sized) are the kind it is for.
 
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value, json};
 
 use crate::check_session;
@@ -44,7 +44,7 @@ fn step(s: &mut Session, rng: &mut Rng) -> String {
         0 | 1 => ("shape.move", json!({ "ids": [pick(rng, &boxes)], "dx": rng.unit() * 2.0 - 1.0, "dy": rng.unit() * 2.0 - 1.0 })),
         2 => {
             let id = pick(rng, &boxes);
-            let f = diacraft_engine::draw::shape_frame(s.document().unwrap(), page, id);
+            let f = rdrawcraft_engine::draw::shape_frame(s.document().unwrap(), page, id);
             let (x, y, w, h) = f.map_or((1.0, 1.0, 1.0, 1.0), |f| (f.x, f.y, f.width, f.height));
             (
                 "shape.resize",

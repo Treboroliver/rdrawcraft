@@ -12,10 +12,10 @@
 
 use std::path::Path;
 
-use diacraft_doc::Document;
-use diacraft_engine::across::Carried;
-use diacraft_engine::{EngineError, Session, check};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::across::Carried;
+use rdrawcraft_engine::{EngineError, Session, check};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder};
 use serde_json::{Value, json};
 
 use crate::across::vsdx_with_styles as vsdx_drawing;
@@ -47,10 +47,10 @@ fn from_vsdx(dir: &Dir) -> Session {
     open(dir, "a.vsdx", &vsdx_drawing())
 }
 
-/// The same drawing, saved as `.diacraft`: from here a save as a VSDX type or an `.odg` is written from the model alone.
-fn from_diacraft(dir: &Dir) -> Session {
+/// The same drawing, saved as `.rdrawcraft`: from here a save as a VSDX type or an `.odg` is written from the model alone.
+fn from_rdrawcraft(dir: &Dir) -> Session {
     let mut s = from_vsdx(dir);
-    run(&mut s, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
     s
 }
 
@@ -82,33 +82,40 @@ struct Writer {
 
 const WRITERS: [Writer; 9] = [
     Writer {
-        label: "a VSDX drawing as .diacraft",
-        word: "diacraft",
-        format: "diacraft",
-        variant: "diacraft",
-        target: "out.diacraft",
+        label: "a VSDX drawing as .rdrawcraft",
+        word: "rdrawcraft",
+        format: "rdrawcraft",
+        variant: "rdrawcraft",
+        target: "out.rdrawcraft",
         start: from_vsdx,
     },
     Writer {
-        label: "a new drawing as .diacraft",
-        word: "diacraft",
-        format: "diacraft",
-        variant: "diacraft",
-        target: "out.diacraft",
+        label: "a new drawing as .rdrawcraft",
+        word: "rdrawcraft",
+        format: "rdrawcraft",
+        variant: "rdrawcraft",
+        target: "out.rdrawcraft",
         start: new_drawing,
     },
-    Writer { label: "a .diacraft drawing as .vsdx", word: "vsdx_model", format: "vsdx", variant: "vsdx", target: "out.vsdx", start: from_diacraft },
+    Writer {
+        label: "a .rdrawcraft drawing as .vsdx",
+        word: "vsdx_model",
+        format: "vsdx",
+        variant: "vsdx",
+        target: "out.vsdx",
+        start: from_rdrawcraft,
+    },
     Writer { label: "a new drawing as .vsdx", word: "vsdx_model", format: "vsdx", variant: "vsdx", target: "out.vsdx", start: new_drawing },
     Writer { label: "a VSDX drawing as another .vsdx", word: "vsdx_splice", format: "vsdx", variant: "vsdx", target: "out.vsdx", start: from_vsdx },
     Writer { label: "a VSDX drawing as .odg", word: "odg_model", format: "odg", variant: "odg", target: "out.odg", start: from_vsdx },
-    Writer { label: "a .diacraft drawing as .odg", word: "odg_model", format: "odg", variant: "odg", target: "out.odg", start: from_diacraft },
+    Writer { label: "a .rdrawcraft drawing as .odg", word: "odg_model", format: "odg", variant: "odg", target: "out.odg", start: from_rdrawcraft },
     Writer { label: "an .odg drawing as another .odg", word: "odg_splice", format: "odg", variant: "odg", target: "out.odg", start: from_odg },
     Writer {
-        label: "an .odg drawing as .diacraft",
-        word: "diacraft",
-        format: "diacraft",
-        variant: "diacraft",
-        target: "out.diacraft",
+        label: "an .odg drawing as .rdrawcraft",
+        word: "rdrawcraft",
+        format: "rdrawcraft",
+        variant: "rdrawcraft",
+        target: "out.rdrawcraft",
         start: from_odg,
     },
 ];
@@ -185,7 +192,7 @@ fn the_dry_run_writes_no_file_and_changes_nothing() {
 #[test]
 fn with_no_path_the_dry_run_is_for_the_drawings_own_file() {
     for (start, word, format) in
-        [(from_vsdx as fn(&Dir) -> Session, "vsdx_splice", "vsdx"), (from_odg, "odg_splice", "odg"), (from_diacraft, "diacraft", "diacraft")]
+        [(from_vsdx as fn(&Dir) -> Session, "vsdx_splice", "vsdx"), (from_odg, "odg_splice", "odg"), (from_rdrawcraft, "rdrawcraft", "rdrawcraft")]
     {
         let dir = Dir::new();
         let mut s = start(&dir);
@@ -272,13 +279,13 @@ fn odg_with_basic() -> Vec<u8> {
 
 type Plant = fn(&mut Document);
 
-/// One vector: the file the session opens, whether it is saved as `.diacraft` first (so that the save after is written from the model), the name it is saved as, a loss planted in the file read back,
+/// One vector: the file the session opens, whether it is saved as `.rdrawcraft` first (so that the save after is written from the model), the name it is saved as, a loss planted in the file read back,
 /// and what the answer must show (beside being what the save says).
 struct Vector {
     label: &'static str,
     file: &'static str,
     bytes: fn() -> Vec<u8>,
-    through_diacraft: bool,
+    through_rdrawcraft: bool,
     to: &'static str,
     plant: Option<Plant>,
     shows: fn(&Value) -> bool,
@@ -301,13 +308,13 @@ fn fill_as_a_colour(doc: &mut Document) {
     let page = std::sync::Arc::make_mut(doc.pages.get_mut(0).unwrap());
     for at in 0..page.shapes.len() {
         let shape = std::sync::Arc::make_mut(page.shapes.get_mut(at).unwrap());
-        let cell = diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("#ff0000"));
-        std::sync::Arc::make_mut(&mut shape.sheet).cells.insert(diacraft_doc::CellName::new("FillForegnd"), cell);
+        let cell = rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("#ff0000"));
+        std::sync::Arc::make_mut(&mut shape.sheet).cells.insert(rdrawcraft_doc::CellName::new("FillForegnd"), cell);
     }
 }
 
 fn drop_character_sections(doc: &mut Document) {
-    fn walk(list: &mut diacraft_doc::ShapeList) {
+    fn walk(list: &mut rdrawcraft_doc::ShapeList) {
         for at in 0..list.len() {
             if let Some(slot) = list.get_mut(at) {
                 let shape = std::sync::Arc::make_mut(slot);
@@ -329,7 +336,7 @@ fn vectors() -> Vec<Vector> {
             label: "Formulas of a group's members lost in an .odg",
             file: "a.vsdx",
             bytes: vsdx_with_formulas,
-            through_diacraft: false,
+            through_rdrawcraft: false,
             to: "b.odg",
             plant: None,
             shows: |a| classes(a).contains(&("formulas".to_owned(), 2)),
@@ -338,7 +345,7 @@ fn vectors() -> Vec<Vector> {
             label: "A shape missing in the file read back",
             file: "a.vsdx",
             bytes: vsdx_drawing,
-            through_diacraft: true,
+            through_rdrawcraft: true,
             to: "b.vsdx",
             plant: Some(drop_shape_two),
             shows: |a| classes(a).contains(&("shapes".to_owned(), 1)),
@@ -347,16 +354,16 @@ fn vectors() -> Vec<Vector> {
             label: "RGB(255,0,0) comes back as #ff0000",
             file: "a.vsdx",
             bytes: vsdx_with_rgb,
-            through_diacraft: true,
+            through_rdrawcraft: true,
             to: "b.odg",
             plant: Some(fill_as_a_colour),
             shows: |a| classes(a).iter().any(|(class, count)| class == "formulas" && *count >= 1),
         },
         Vector {
-            label: "A glued connector of an .odg, as .diacraft and across",
+            label: "A glued connector of an .odg, as .rdrawcraft and across",
             file: "a.odg",
             bytes: odg_with_a_connector,
-            through_diacraft: false,
+            through_rdrawcraft: false,
             to: "b.vsdx",
             plant: None,
             shows: |a| a["checked"].is_object() && a["writer"] == "vsdx_model",
@@ -365,7 +372,7 @@ fn vectors() -> Vec<Vector> {
             label: "Text formatting lost in the file read back",
             file: "a.vsdx",
             bytes: vsdx_drawing,
-            through_diacraft: true,
+            through_rdrawcraft: true,
             to: "b.vsdx",
             plant: Some(drop_character_sections),
             shows: |a| a["checked"].is_object(),
@@ -374,7 +381,7 @@ fn vectors() -> Vec<Vector> {
             label: "a VBA project saved across as an .odg",
             file: "a.vsdm",
             bytes: vsdm,
-            through_diacraft: false,
+            through_rdrawcraft: false,
             to: "b.odg",
             plant: None,
             shows: |a| a["carried"]["macros"] == json!(true),
@@ -383,7 +390,7 @@ fn vectors() -> Vec<Vector> {
             label: "a Basic project saved across as .vsdm",
             file: "a.odg",
             bytes: odg_with_basic,
-            through_diacraft: false,
+            through_rdrawcraft: false,
             to: "b.vsdm",
             plant: None,
             shows: |a| a["carried"]["macros"] == json!(true),
@@ -394,8 +401,8 @@ fn vectors() -> Vec<Vector> {
 /// A session of the vector, and the Save As that follows with the dry run before it.
 fn session_of(dir: &Dir, vector: &Vector) -> Session {
     let mut s = open(dir, vector.file, &(vector.bytes)());
-    if vector.through_diacraft {
-        run(&mut s, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
+    if vector.through_rdrawcraft {
+        run(&mut s, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
     }
     s
 }
@@ -451,7 +458,7 @@ fn fails_alike(s: &mut Session, dir: &Dir, params: Value, what: &str) -> (&'stat
 /// A stencil file: a `.vssx` of one master.
 fn vssx() -> Vec<u8> {
     VsdxBuilder::new()
-        .document_type(diacraft_vsdx::Variant::from_extension("vssx").unwrap().content_type())
+        .document_type(rdrawcraft_vsdx::Variant::from_extension("vssx").unwrap().content_type())
         .page(PageSpec::new(1, "Page-1").sheet(r#"<Cell N="PageWidth" V="8.5"/><Cell N="PageHeight" V="11"/>"#))
         .build()
 }
@@ -461,11 +468,11 @@ fn vssx() -> Vec<u8> {
 #[test]
 fn the_dry_run_fails_as_the_save_would() {
     // A macro project into a type that cannot hold one: from the file, and from the model.
-    for through_diacraft in [false, true] {
+    for through_rdrawcraft in [false, true] {
         let dir = Dir::new();
         let mut s = open(&dir, "a.vsdm", &vsdm());
-        if through_diacraft {
-            run(&mut s, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
+        if through_rdrawcraft {
+            run(&mut s, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
         }
         let (kind, words) = fails_alike(&mut s, &dir, json!({ "path": dir.path("b.vsdx") }), "a macro project into .vsdx");
         assert_eq!(kind, "macros_not_allowed", "{words}");
@@ -488,7 +495,7 @@ fn the_dry_run_fails_as_the_save_would() {
     // A name that is no type.
     let (kind, words) = fails_alike(&mut s, &dir, json!({ "path": dir.path("b.xyz") }), "a name that is no type");
     assert_eq!(kind, "bad_params", "{words}");
-    assert!(words.contains(".diacraft"), "{words}");
+    assert!(words.contains(".rdrawcraft"), "{words}");
     // A link to another file (Unix's: `std::os::unix` has the call that makes one, and Windows asks a privilege for it).
     #[cfg(unix)]
     {
@@ -555,10 +562,10 @@ fn a_splice_target_is_not_checked() {
 /// when none is.
 #[test]
 fn the_command_is_in_the_registry() {
-    let spec = diacraft_engine::find_command(CHECK).expect("the command is registered");
+    let spec = rdrawcraft_engine::find_command(CHECK).expect("the command is registered");
     assert_eq!((spec.label, spec.menu, spec.shortcut, spec.journal), ("Check Compatibility", &["File", "Info"][..], None, false));
-    assert_eq!(diacraft_engine::param_keys(spec.params).unwrap(), ["path", "drop_macros", "drop_objects", "force"]);
-    let save_as = diacraft_engine::find_command("file.save_as").unwrap();
+    assert_eq!(rdrawcraft_engine::param_keys(spec.params).unwrap(), ["path", "drop_macros", "drop_objects", "force"]);
+    let save_as = rdrawcraft_engine::find_command("file.save_as").unwrap();
     for key in ["path", "drop_macros", "drop_objects", "force"] {
         assert!(spec.params.contains(&format!("{key}:")), "the params doc says what `{key}` is");
         assert!(save_as.params.contains(&format!("{key}:")), "file.save_as takes it too");
@@ -580,7 +587,7 @@ fn the_command_is_in_the_registry() {
 fn many_shapes_vsdx(count: u32, id: impl Fn(u32) -> u32) -> Vec<u8> {
     let shapes: String = (1..=count)
         .map(|k| {
-            diacraft_testkit::package::shape(
+            rdrawcraft_testkit::package::shape(
                 id(k),
                 &format!(
                     r##"<Cell N="PinX" V="{}"/><Cell N="PinY" V="{}"/><Cell N="Width" V="0.5"/><Cell N="Height" V="0.25"/><Cell N="FillForegnd" V="#aabbcc"/>"##,
@@ -621,35 +628,35 @@ fn last_shape_renumbered(doc: &mut Document) {
 #[test]
 fn the_writer_and_the_reader_each_run_once_for_a_dry_run_and_once_for_a_save() {
     let bytes = many_shapes_vsdx(20_000, |k| k);
-    // (the writer, the target, whether the file is read back and compared, whether the drawing is first saved as .diacraft)
-    for (to, through_diacraft, writer, compared) in [
+    // (the writer, the target, whether the file is read back and compared, whether the drawing is first saved as .rdrawcraft)
+    for (to, through_rdrawcraft, writer, compared) in [
         ("b.odg", false, "odg_model", 1),
         ("b.vsdx", true, "vsdx_model", 1),
         ("b.vsdx", false, "vsdx_splice", 0),
-        ("b.diacraft", false, "diacraft", 1),
+        ("b.rdrawcraft", false, "rdrawcraft", 1),
     ] {
         let dir = Dir::new();
         let mut s = open(&dir, "a.vsdx", &bytes);
-        if through_diacraft {
-            run(&mut s, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
+        if through_rdrawcraft {
+            run(&mut s, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
         }
         let params = json!({ "path": dir.path(to) });
         let (reads, hook) = comparisons();
-        let first = diacraft_engine::file::saves_made();
+        let first = rdrawcraft_engine::file::saves_made();
         let answer = check::with_tamper(hook, || dry_ok(&mut s, params.clone()));
         assert_eq!(answer["writer"], writer, "{answer}");
-        assert_eq!(diacraft_engine::file::saves_made() - first, 1, "{writer}: the dry run makes one file");
+        assert_eq!(rdrawcraft_engine::file::saves_made() - first, 1, "{writer}: the dry run makes one file");
         assert_eq!(reads.get(), compared, "{writer}: the dry run reads it back and compares it {compared} time(s)");
         let (reads, hook) = comparisons();
-        let first = diacraft_engine::file::saves_made();
+        let first = rdrawcraft_engine::file::saves_made();
         let saved = check::with_tamper(hook, || run(&mut s, "file.save_as", params.clone()));
-        assert_eq!(diacraft_engine::file::saves_made() - first, 1, "{writer}: the save makes one file, and not a second after the first");
+        assert_eq!(rdrawcraft_engine::file::saves_made() - first, 1, "{writer}: the save makes one file, and not a second after the first");
         assert_eq!(reads.get(), compared, "{writer}: the save reads it back and compares it {compared} time(s)");
         assert_eq!((&answer["carried"], &answer["checked"], &answer["bytes"]), (&saved["carried"], &saved["checked"], &saved["bytes"]), "{writer}");
     }
 }
 
-/// **A hundred thousand shapes of one number**: saved as `.diacraft` (the file read back has the last of them renumbered, which the check must find among the rest) the dry run and the save say the same
+/// **A hundred thousand shapes of one number**: saved as `.rdrawcraft` (the file read back has the last of them renumbered, which the check must find among the rest) the dry run and the save say the same
 /// and each made one file and compared once; and saved as an `.odg` the writer refuses the file it made ("does not read back") and the dry run is refused in the same words.
 #[test]
 fn a_hundred_thousand_shapes_of_one_number_are_answered_or_refused_alike_by_the_dry_run_and_the_save() {
@@ -660,17 +667,17 @@ fn a_hundred_thousand_shapes_of_one_number_are_answered_or_refused_alike_by_the_
     let (kind, words) = fails_alike(&mut s, &dir, json!({ "path": dir.path("b.odg") }), "100,000 shapes of one number as an .odg");
     assert_eq!(kind, "failed", "{words}");
     assert!(words.contains("does not read back"), "{words}");
-    // As `.diacraft` the file is made, and the check is out of steps in both.
-    let params = json!({ "path": dir.path("b.diacraft") });
+    // As `.rdrawcraft` the file is made, and the check is out of steps in both.
+    let params = json!({ "path": dir.path("b.rdrawcraft") });
     let (reads, hook) = comparisons_with(last_shape_renumbered);
-    let first = diacraft_engine::file::saves_made();
+    let first = rdrawcraft_engine::file::saves_made();
     let (answer, saved) = check::with_tamper(hook, || (dry_ok(&mut s, params.clone()), run(&mut s, "file.save_as", params.clone())));
     assert_eq!((&answer["carried"], &answer["checked"], &answer["bytes"]), (&saved["carried"], &saved["checked"], &saved["bytes"]));
     // (The plan expected the budget of steps to be reached here. It is not: the check pairs shapes of one number in the order they are in, and finds the one renumbered at its place, in steps in
     // proportion to the shapes. The answer is the same in both, and each made one file and compared once.)
     assert_eq!(classes(&answer), vec![("shape-numbers".to_owned(), 1)], "{}", answer["checked"]);
     assert_eq!(answer["checked"]["done"], json!(true), "{}", answer["checked"]);
-    assert_eq!(diacraft_engine::file::saves_made() - first, 2, "one file for the dry run and one for the save");
+    assert_eq!(rdrawcraft_engine::file::saves_made() - first, 2, "one file for the dry run and one for the save");
     assert_eq!(reads.get(), 2, "one comparison for each");
 }
 
@@ -682,7 +689,7 @@ fn the_dry_run_holds_nothing_after_it() {
         let dir = Dir::new();
         let mut s = (case.start)(&dir);
         run(&mut s, "page.add", json!({ "name": "Added" }));
-        let held = |s: &Session| (diacraft_engine::memory::held(), s.model_held(), s.published_held());
+        let held = |s: &Session| (rdrawcraft_engine::memory::held(), s.model_held(), s.published_held());
         let before = held(&s);
         let params = json!({ "path": dir.path(case.target) });
         let first = dry_ok(&mut s, params.clone());
@@ -874,11 +881,11 @@ fn dry_runs_change_none_of_the_saves(cases: u32) {
 }
 
 /// **A dry run before each save changes none of them** (a property over the chains: random chains of two to six steps from every start, a fixed seed, and a case count that
-/// `DIACRAFT_CHECK_BEFORE_CASES` sets, `TWIN_CASES` when it is not): each chain is run twice, once with a dry run before every save and once with none, and the saves write the same bytes, answer the same, and
+/// `RDRAWCRAFT_CHECK_BEFORE_CASES` sets, `TWIN_CASES` when it is not): each chain is run twice, once with a dry run before every save and once with none, and the saves write the same bytes, answer the same, and
 /// leave the same session; and each dry run said what the save after it said.
 #[test]
 fn a_dry_run_before_each_save_changes_none_of_them() {
-    let cases = std::env::var("DIACRAFT_CHECK_BEFORE_CASES").ok().and_then(|v| v.parse().ok()).unwrap_or(TWIN_CASES);
+    let cases = std::env::var("RDRAWCRAFT_CHECK_BEFORE_CASES").ok().and_then(|v| v.parse().ok()).unwrap_or(TWIN_CASES);
     dry_runs_change_none_of_the_saves(cases);
 }
 
@@ -891,7 +898,7 @@ fn the_chains_of_the_dry_run_property_cover_every_start_type_and_edit() {
 
 /// **The chains the property was run on before its count was cut**: 150 (the 60 of the test above are the first of them), 14 seconds of CPU and a minute or more where the machine is busy
 /// (`#[ignore]`: nextest ends a test at 120 seconds).
-/// `cargo test -p diacraft-engine --test it save_check_before::a_dry_run_before_each_save_changes_none_of_them_over_the_old_150_chains -- --ignored`.
+/// `cargo test -p rdrawcraft-engine --test it save_check_before::a_dry_run_before_each_save_changes_none_of_them_over_the_old_150_chains -- --ignored`.
 #[test]
 #[ignore = "the 150 chains the property was run on before its count was cut: a minute where the machine is busy"]
 fn a_dry_run_before_each_save_changes_none_of_them_over_the_old_150_chains() {
@@ -905,10 +912,10 @@ mod children {
     use std::process::Command;
     use std::sync::Arc;
 
-    use diacraft_doc::{Document, Format, Part, PartRole, RawAttrs};
-    use diacraft_engine::memory::Hold;
-    use diacraft_engine::{EngineError, Session};
-    use diacraft_testkit::package::{PageSpec, Pkg, VsdxBuilder, cell, shape};
+    use rdrawcraft_doc::{Document, Format, Part, PartRole, RawAttrs};
+    use rdrawcraft_engine::memory::Hold;
+    use rdrawcraft_engine::{EngineError, Session};
+    use rdrawcraft_testkit::package::{PageSpec, Pkg, VsdxBuilder, cell, shape};
     use serde_json::{Value, json};
 
     use super::{CHECK, kind_and_words};
@@ -1002,8 +1009,8 @@ mod children {
                 s.execute("file.open", &json!({ "path": path })).expect("the reader admits the package");
                 let ids: Vec<u32> = s.document().unwrap().pages.get(0).unwrap().shapes.iter().take(1).map(|x| x.id).collect();
                 s.execute("shape.move", &json!({ "ids": ids, "dx": 0.5, "dy": 0.0 })).expect("an edit");
-                // (Each round is the dry run, which is asked twice in the first, and the save with the same params: nine files of 256 MiB made in memory, the last for `.diacraft`, which deflates it.)
-                for (to, twice) in [("dry0.vsdx", true), ("dry1.vsdx", false), ("dry2.vsdx", false), ("dry3.diacraft", false)] {
+                // (Each round is the dry run, which is asked twice in the first, and the save with the same params: nine files of 256 MiB made in memory, the last for `.rdrawcraft`, which deflates it.)
+                for (to, twice) in [("dry0.vsdx", true), ("dry1.vsdx", false), ("dry2.vsdx", false), ("dry3.rdrawcraft", false)] {
                     let params = json!({ "path": dir.path(to) });
                     let first = s.execute(CHECK, &params);
                     if twice {
@@ -1033,7 +1040,7 @@ mod children {
                 .unwrap();
                 drop(doc);
                 let others = Hold::new(2_300_000_000);
-                let target = dir.path("out.diacraft");
+                let target = dir.path("out.rdrawcraft");
                 let asked = s.execute(CHECK, &json!({ "path": target }));
                 let saved = s.execute("file.save_as", &json!({ "path": target }));
                 println!("\nRESULT beside dry={} VmHWM={}KiB VmPeak={}KiB", how(&asked), status_kib("VmHWM"), status_kib("VmPeak"));
@@ -1093,18 +1100,18 @@ mod children {
 // ------------------------------------------------------------------------------------------------------------------------------- timed, by hand
 
 /// **A dry run is not slower than the save it stands for** (the yardstick of the task's crafted inputs: the `file.save_as` of the same drawing, back to back, in a twin session). `#[ignore]`d: no test
-/// of the ordinary run asserts a time (the counts above are what the ordinary run holds). Run by hand: `cargo test -p diacraft-engine --test it save_check_before::timed -- --ignored --nocapture`. It prints
+/// of the ordinary run asserts a time (the counts above are what the ordinary run holds). Run by hand: `cargo test -p rdrawcraft-engine --test it save_check_before::timed -- --ignored --nocapture`. It prints
 /// both times for 20,000 shapes through each model writer, and fails when the dry run takes more than a quarter longer than the save and more than 100 ms over it.
 #[test]
-#[ignore = "a timed run, by hand: cargo test -p diacraft-engine --test it save_check_before::timed -- --ignored --nocapture"]
+#[ignore = "a timed run, by hand: cargo test -p rdrawcraft-engine --test it save_check_before::timed -- --ignored --nocapture"]
 fn timed_a_dry_run_is_not_slower_than_the_save_it_stands_for() {
     let bytes = many_shapes_vsdx(20_000, |k| k);
-    for (to, through_diacraft) in [("b.odg", false), ("b.vsdx", true), ("b.diacraft", false)] {
+    for (to, through_rdrawcraft) in [("b.odg", false), ("b.vsdx", true), ("b.rdrawcraft", false)] {
         let (dir_a, dir_b) = (Dir::new(), Dir::new());
         let (mut asked, mut saved) = (open(&dir_a, "a.vsdx", &bytes), open(&dir_b, "a.vsdx", &bytes));
-        if through_diacraft {
-            run(&mut asked, "file.save_as", json!({ "path": dir_a.path("a.diacraft") }));
-            run(&mut saved, "file.save_as", json!({ "path": dir_b.path("a.diacraft") }));
+        if through_rdrawcraft {
+            run(&mut asked, "file.save_as", json!({ "path": dir_a.path("a.rdrawcraft") }));
+            run(&mut saved, "file.save_as", json!({ "path": dir_b.path("a.rdrawcraft") }));
         }
         let start = std::time::Instant::now();
         let answer = dry_ok(&mut asked, json!({ "path": dir_a.path(to) }));

@@ -1,11 +1,11 @@
 //! Hostile pages for the model, counted: each loop of the two passes gets an input built in code that makes it as long as a file can, and the work the read did
 //! is counted in the units each loop walks ([`ReadWork`]), because a fuzzer finds crashes and misses hangs (and the security finding of this task:
 //! a loop that was not charged). Nothing here asserts a time: the `#[ignore]`d twins at the end run the same inputs beside a yardstick, by hand, on a quiet machine
-//! (`cargo test -p diacraft-mxfile mapping_hostile::timed_ -- --ignored --nocapture --test-threads=1`).
+//! (`cargo test -p rdrawcraft-mxfile mapping_hostile::timed_ -- --ignored --nocapture --test-threads=1`).
 
 use std::time::Instant;
 
-use diacraft_mxfile::{DrawioError, Limits, Read, ReadWork, read, read_counted};
+use rdrawcraft_mxfile::{DrawioError, Limits, Read, ReadWork, read, read_counted};
 
 use crate::mapping_vectors::shapes_model::{S, close, model, only, read_xml, top, vtx};
 
@@ -133,7 +133,7 @@ fn shapes_not_a_number_and_huge_geometry_are_held_and_the_page_is_finite() {
     // The finest tile there is, a thousandth of a px, over shapes at the ends of the coordinate range.
     let read = read_xml(&model("pageWidth=\"1\" pageHeight=\"1\" pageScale=\"0.001\"", &cells));
     let page = read.doc.pages.get(0).unwrap();
-    let sheet = S(&diacraft_doc::Shape { sheet: page.sheet.clone(), ..diacraft_doc::Shape::default() });
+    let sheet = S(&rdrawcraft_doc::Shape { sheet: page.sheet.clone(), ..rdrawcraft_doc::Shape::default() });
     assert!(sheet.n("PageWidth").is_finite() && sheet.n("PageHeight").is_finite());
     // The extent is 3 * 10^7 px across at the most, and a box of 10^7 turned an eighth of a turn is 1.41 times as wide: 4.3 * 10^5 inches.
     assert!(sheet.n("PageWidth") <= 4.3e5, "{}", sheet.n("PageWidth"));
@@ -145,7 +145,7 @@ fn shapes_not_a_number_and_huge_geometry_are_held_and_the_page_is_finite() {
     }
     // The tile at its largest holds one drawing: a page of a million px by a million, scaled a thousand times.
     let read = read_xml(&model("pageWidth=\"1000000\" pageHeight=\"1000000\" pageScale=\"1000\"", &vtx("2", "1", "", -1.0e7, 1.0e7, 5.0, 5.0)));
-    let sheet = S(&diacraft_doc::Shape { sheet: read.doc.pages.get(0).unwrap().sheet.clone(), ..diacraft_doc::Shape::default() });
+    let sheet = S(&rdrawcraft_doc::Shape { sheet: read.doc.pages.get(0).unwrap().sheet.clone(), ..rdrawcraft_doc::Shape::default() });
     assert!(sheet.n("PageWidth").is_finite() && sheet.n("PageHeight").is_finite());
     close(S(&only(&read)).n("Width"), 0.05, "Width");
 }
@@ -239,7 +239,7 @@ fn shapes_waypoints_are_charged_and_taken_into_the_extent_of_the_page() {
     let (result, work) = counted(&page(&cells), &Limits::default());
     let read = result.unwrap();
     assert!(work.model_items >= 10_000, "{} items for ten thousand waypoints", work.model_items);
-    let sheet = S(&diacraft_doc::Shape { sheet: read.doc.pages.get(0).unwrap().sheet.clone(), ..diacraft_doc::Shape::default() });
+    let sheet = S(&rdrawcraft_doc::Shape { sheet: read.doc.pages.get(0).unwrap().sheet.clone(), ..rdrawcraft_doc::Shape::default() });
     close(sheet.n("PageWidth"), 12.0 * 8.5, "twelve tiles across: the waypoints reach x 9,999");
     close(sheet.n("PageHeight"), 19.0 * 11.0, "nineteen tiles down: the waypoints reach y 19,998");
 }

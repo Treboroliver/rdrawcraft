@@ -5,7 +5,7 @@
 //! **There is no second copy of the words:** [`Document::snap_words`] reads them from that element, and
 //! [`Document::set_snap_words`] changes them in it, and changes nothing else in it: the attributes, an unknown child, a blank between two
 //! children and a word that is not changed stay as they were. What the words mean (which bit is which option) is the engine's business
-//! (`diacraft-engine`'s `snap::settings`); here a word is the text the file holds.
+//! (`rdrawcraft-engine`'s `snap::settings`); here a word is the text the file holds.
 
 use std::sync::Arc;
 

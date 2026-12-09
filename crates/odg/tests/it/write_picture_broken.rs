@@ -1,13 +1,13 @@
 //! A new picture in a file that holds a broken picture link: an image whose `xlink:href` names no file of
 //! the package, in `content.xml` or `styles.xml`, in any spelling the reader resolves, beside a picture the package holds is a file LibreOffice does not open (measured on 26.8.1.1,
-//! with a file made by hand as with one DiaCraft saves). A new picture is the save that would make that file out of one that opens, so it is refused in words that say so and what
+//! with a file made by hand as with one RDrawCraft saves). A new picture is the save that would make that file out of one that opens, so it is refused in words that say so and what
 //! to do; a file with such a link and no new picture still saves, and a file with none takes a new picture as before.
 //!
 //! The reservation of the names every href uses stays: it guards the names that a link which is no picture link (a hyperlink, an object) holds, and the entries and rows.
 
 use std::sync::Arc;
 
-use diacraft_odg::{Limits, WriteError, read};
+use rdrawcraft_odg::{Limits, WriteError, read};
 
 use crate::drawing::Drawing;
 use crate::flat_write::small_png;
@@ -190,7 +190,7 @@ fn the_refusal_leaves_the_model_as_it_was_and_the_save_without_the_picture_is_sa
     assert_eq!(o.doc, before, "the model is as it was");
     let kept: Vec<_> =
         Arc::make_mut(o.doc.pages.get_mut(0).unwrap()).shapes.iter().filter(|s| s.name_u.as_deref() != Some("Picture.1")).cloned().collect();
-    Arc::make_mut(o.doc.pages.get_mut(0).unwrap()).shapes = diacraft_doc::SharedVec::from_vec(kept);
+    Arc::make_mut(o.doc.pages.get_mut(0).unwrap()).shapes = rdrawcraft_doc::SharedVec::from_vec(kept);
     let saved = save(&o.doc, &o.bytes, &o.index).expect("the same drawing with no new picture is saved");
     assert!(!saved.edited, "and it is no edit");
 }
@@ -200,13 +200,13 @@ fn the_refusal_leaves_the_model_as_it_was_and_the_save_without_the_picture_is_sa
 fn a_broken_frame_the_same_save_deletes_is_still_the_files_and_the_save_with_a_picture_is_refused() {
     let mut o = drawing(&page_frame("PageFrame", "Pictures/gone.png"), &master_with(None), "");
     let kept: Vec<_> = o.doc.pages.get(0).unwrap().shapes.iter().filter(|s| s.name_u.as_deref() != Some("PageFrame")).cloned().collect();
-    Arc::make_mut(o.doc.pages.get_mut(0).unwrap()).shapes = diacraft_doc::SharedVec::from_vec(kept);
+    Arc::make_mut(o.doc.pages.get_mut(0).unwrap()).shapes = rdrawcraft_doc::SharedVec::from_vec(kept);
     add(&mut o, false, "Picture.1", &small_png());
     assert_words(&refused(&o));
     // The way out the words give: save without the frame, and then add the picture.
     let mut first = drawing(&page_frame("PageFrame", "Pictures/gone.png"), &master_with(None), "");
     let kept: Vec<_> = first.doc.pages.get(0).unwrap().shapes.iter().filter(|s| s.name_u.as_deref() != Some("PageFrame")).cloned().collect();
-    Arc::make_mut(first.doc.pages.get_mut(0).unwrap()).shapes = diacraft_doc::SharedVec::from_vec(kept);
+    Arc::make_mut(first.doc.pages.get_mut(0).unwrap()).shapes = rdrawcraft_doc::SharedVec::from_vec(kept);
     let saved = save(&first.doc, &first.bytes, &first.index).expect("the frame is taken out");
     let mut again = open_bytes(saved.bytes);
     add(&mut again, false, "Picture.1", &small_png());
@@ -223,12 +223,12 @@ fn a_file_with_no_broken_link_takes_a_new_picture() {
     assert_eq!(pictures_of(&saved.bytes), ["Pictures/image1.png"]);
 }
 
-/// `DIACRAFT_PICTURE_DIR`: where the files are written (run with `--run-ignored only`): a drawing made by hand with a link of each form beside a picture the package holds, which
+/// `RDRAWCRAFT_PICTURE_DIR`: where the files are written (run with `--run-ignored only`): a drawing made by hand with a link of each form beside a picture the package holds, which
 /// LibreOffice opens or does not (the black-box check that decides what a broken link is), and the files the save writes or refuses.
 #[test]
 #[ignore = "writes the files the LibreOffice check opens"]
 fn write_broken_link_files_for_libreoffice() {
-    let dir = std::path::PathBuf::from(std::env::var("DIACRAFT_PICTURE_DIR").expect("DIACRAFT_PICTURE_DIR"));
+    let dir = std::path::PathBuf::from(std::env::var("RDRAWCRAFT_PICTURE_DIR").expect("RDRAWCRAFT_PICTURE_DIR"));
     std::fs::create_dir_all(&dir).unwrap();
     for (name, href) in [
         ("link_missing", "Pictures/gone.png"),

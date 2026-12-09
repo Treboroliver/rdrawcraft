@@ -1,7 +1,7 @@
 //! A desktop or control Open, with the test host holding the actual read until a later frame.
 
-use diacraft_engine::Session;
-use diacraft_ui_egui::{ControlReply, DiacraftApp, DocumentOpens};
+use rdrawcraft_engine::Session;
+use rdrawcraft_ui_egui::{ControlReply, DocumentOpens, RdrawcraftApp};
 use serde_json::Value;
 
 use super::*;
@@ -12,8 +12,8 @@ fn finish_after_controls(desktop: Option<&DocumentOpens>, commands: &[(&str, Val
     let host = Page::new();
     let (tx, rx) = channel();
     let mut w = egui_kittest::Harness::builder().with_size([900.0, 600.0]).build_eframe(|cc| {
-        let app = DiacraftApp::new(Session::new(), Some(rx))
-            .with_inline_pictures(diacraft_ui_egui::render_worker::bundled_drawer())
+        let app = RdrawcraftApp::new(Session::new(), Some(rx))
+            .with_inline_pictures(rdrawcraft_ui_egui::render_worker::bundled_drawer())
             .with_file_host(host.clone());
         match desktop {
             Some(opens) => app.with_document_opens(opens.clone(), &cc.egui_ctx),

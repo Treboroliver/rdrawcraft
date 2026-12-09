@@ -4,12 +4,12 @@
 //! shape and where text typed on a group goes (`IsTextEditTarget`) were read from the saved value alone, which is no value: the shape was picked, moved and shown as if it sat
 //! at the origin. The drawings are packages built in code (`tests/it/fixture.rs`): a cell is `F` and no `V`, as a file may leave it.
 
-use diacraft_engine::Session;
-use diacraft_testkit::package::{cell, shape, shape_with};
-use diacraft_ui_egui::DiacraftApp;
-use diacraft_ui_egui::edit::scene::{Kind, Scene};
-use diacraft_ui_egui::render_worker::bundled_drawer;
 use egui::{Key, Modifiers};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::{cell, shape, shape_with};
+use rdrawcraft_ui_egui::RdrawcraftApp;
+use rdrawcraft_ui_egui::edit::scene::{Kind, Scene};
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
 use serde_json::json;
 
 use crate::editing::{click_at, drag_with, frame_of, key, type_text};
@@ -31,7 +31,7 @@ fn session_of(dir: &TempDir, bytes: &[u8]) -> Session {
 
 /// A window at 100% on the drawing `bytes`.
 fn window_of(dir: &TempDir, bytes: &[u8]) -> Window {
-    let mut w = fast_window(DiacraftApp::new(session_of(dir, bytes), None).with_inline_pictures(bundled_drawer()), [1280.0, 900.0]);
+    let mut w = fast_window(RdrawcraftApp::new(session_of(dir, bytes), None).with_inline_pictures(bundled_drawer()), [1280.0, 900.0]);
     w.rest();
     run_command(&mut w, "view.zoom", json!({"percent": 100}));
     w
@@ -171,11 +171,11 @@ fn typing_on_a_group_whose_is_text_edit_target_is_a_formula_that_gives_true_and_
 
 #[test]
 fn a_shape_on_a_layer_that_is_locked_by_a_formula_and_no_saved_value_is_not_selectable() {
-    use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+    use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
     // The layer's `Lock` is `=1` and `Visible` `=1`, no value: locked, as the picture's layer is, and the pointer passes over its shape.
-    let at = |name: &str| diacraft_engine::doc::CellAddr::in_row("Layer", None, diacraft_engine::doc::RowKey::Ix(0), name);
-    let layer = |name: &str, f: &str| (at(name), diacraft_engine::doc::Cell::with_formula(f, None));
+    let at = |name: &str| rdrawcraft_engine::doc::CellAddr::in_row("Layer", None, rdrawcraft_engine::doc::RowKey::Ix(0), name);
+    let layer = |name: &str, f: &str| (at(name), rdrawcraft_engine::doc::Cell::with_formula(f, None));
     let mut page = PageBuilder::new().cell("PageWidth", "11").cell("PageHeight", "8.5");
     for (name, f) in [("Name", "\"Wiring\""), ("Lock", "1"), ("Visible", "1")] {
         let (addr, cell) = layer(name, f);

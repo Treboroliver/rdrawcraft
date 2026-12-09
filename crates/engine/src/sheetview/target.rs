@@ -12,7 +12,7 @@
 //! Any other mix is refused in the words of [`ONE_SHEET`]. A [`Place`] holds the sheet **by owner and `ID`, never by a path**: a structural edit changes paths, so a window that
 //! keeps a place asks [`Place::sheet`] again at each revision, and an object that has gone is `None`.
 
-use diacraft_doc::{Document, Owner, ShapeRef, SheetKind, SheetRef};
+use rdrawcraft_doc::{Document, Owner, ShapeRef, SheetKind, SheetRef};
 use serde_json::{Map, Value, json};
 
 /// The words of a refusal of a bad mix of sheet params (design 7.1).

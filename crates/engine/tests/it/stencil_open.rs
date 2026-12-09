@@ -5,9 +5,9 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_doc::{CellAddr, Document, Master, Owner, Resolver, SheetRef};
-use diacraft_engine::{EngineError, Session};
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
+use rdrawcraft_doc::{CellAddr, Document, Master, Owner, Resolver, SheetRef};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
 use serde_json::{Value, json};
 
 use crate::{blank_session, check_session, run, snapshot};
@@ -23,7 +23,7 @@ pub struct Dir(PathBuf);
 impl Dir {
     pub fn new() -> Dir {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let dir = std::env::temp_dir().join(format!("diacraft-engine-stencil-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-engine-stencil-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&dir).unwrap();
         Dir(dir)
     }
@@ -282,7 +282,7 @@ fn a_built_in_stencil_closes_and_opens_again_and_a_saved_drawing_keeps_it_closed
     assert!(msg.contains("no stencil `flowchart` is open"), "{msg}");
     let msg = refusal(&mut s, "stencil.close", json!({"id": "Nope"}));
     assert!(msg.contains("no stencil `Nope`"), "{msg}");
-    let path = dir.path("closed.diacraft");
+    let path = dir.path("closed.rdrawcraft");
     run(&mut s, "file.save_as", json!({"path": path}));
     let mut back = Session::new();
     run(&mut back, "file.open", json!({"path": path}));
@@ -339,7 +339,7 @@ fn a_file_that_cannot_be_opened_as_a_stencil_is_refused_in_words_with_nothing_ch
     for (path, words) in cases {
         let msg = refusal(&mut s, "stencil.open", json!({"path": path}));
         assert!(msg.contains(words), "{path}: {msg}");
-        assert!(!msg.contains(&path) && !msg.contains("diacraft-engine-stencil"), "the path is not in the words: {msg}");
+        assert!(!msg.contains(&path) && !msg.contains("rdrawcraft-engine-stencil"), "the path is not in the words: {msg}");
     }
     assert_eq!(run(&mut s, "stencil.list", json!({}))["stencils"].as_array().unwrap().len(), 7, "nothing was opened");
     let msg = refusal(&mut s, "stencil.open", json!({}));
@@ -466,7 +466,7 @@ fn the_centre_goes_where_it_is_asked_whatever_the_masters_pin() {
         num(d, 1, id, "PinX"),
         num(d, 1, id, "PinY")
     );
-    let corners = diacraft_engine::draw::shape_corners(d, 1, id).unwrap();
+    let corners = rdrawcraft_engine::draw::shape_corners(d, 1, id).unwrap();
     let middle = ((corners[0].0 + corners[2].0) / 2.0, (corners[0].1 + corners[2].1) / 2.0);
     assert!((middle.0 - 5.0).abs() < 1e-9 && (middle.1 - 4.0).abs() < 1e-9, "{middle:?}");
 }
@@ -832,12 +832,12 @@ fn custom_colours_and_faces_come_along_and_a_clash_in_the_colour_table_is_renumb
     assert_ne!(blue.ix, 25);
     assert!(blue.ix > 23 && blue.ix <= 253);
     assert_eq!(d.colors.iter().filter(|c| c.rgb.eq_ignore_ascii_case("#FFCC00")).count(), 1, "the drawing's own entry is used");
-    assert_eq!(d.color(25), Some(diacraft_color::Rgba::from_hex("#112233").unwrap()), "the drawing's own 25 is as it was");
+    assert_eq!(d.color(25), Some(rdrawcraft_color::Rgba::from_hex("#112233").unwrap()), "the drawing's own 25 is as it was");
     // The master's shape reads the colour it had in the stencil.
     let m = master_named(d, "Process").unwrap();
-    let sheet = SheetRef::Shape(diacraft_doc::ShapeRef::top(Owner::Master(m.id), 0));
+    let sheet = SheetRef::Shape(rdrawcraft_doc::ShapeRef::top(Owner::Master(m.id), 0));
     let fore = Resolver::new(d).resolve(&sheet, &CellAddr::direct("FillForegnd")).and_then(|f| f.value.cell?.value.as_ref()?.number()).unwrap();
-    assert_eq!(d.color(fore as i64), Some(diacraft_color::Rgba::from_hex("#3366CC").unwrap()));
+    assert_eq!(d.color(fore as i64), Some(rdrawcraft_color::Rgba::from_hex("#3366CC").unwrap()));
     // The face it names comes; the one the drawing had stays, once.
     let faces: Vec<&str> = d.fonts.iter().map(|f| &*f.name_u).collect();
     assert_eq!(faces, ["Arial", "Segoe Script"]);
@@ -963,7 +963,7 @@ pub fn base64(bytes: &[u8]) -> String {
 #[test]
 fn the_command_sweep_names_stay_in_step() {
     // The registry holds the three new commands; the sweep's own list is in `command_sweep.rs`.
-    let ids: Vec<&str> = diacraft_engine::command_specs().iter().map(|c| c.id).filter(|id| id.starts_with("stencil.")).collect();
+    let ids: Vec<&str> = rdrawcraft_engine::command_specs().iter().map(|c| c.id).filter(|id| id.starts_with("stencil.")).collect();
     assert_eq!(
         ids,
         [
@@ -985,7 +985,7 @@ fn the_command_sweep_names_stay_in_step() {
 // ---------------------------------------------------------------------------------------------------------------------------- drawn
 
 mod drawn {
-    use diacraft_render::{Rendered, Renderer, View};
+    use rdrawcraft_render::{Rendered, Renderer, View};
 
     use super::*;
 

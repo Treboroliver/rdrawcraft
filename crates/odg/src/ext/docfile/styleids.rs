@@ -15,14 +15,14 @@
 //!
 //! **Cost.** Nothing is charged for a document file that has no `id` (the common case: a drawing numbered by its places). Otherwise each entry with an `id` is an item, the index of the style
 //! sheets by name is made once (charged by the styles, as the entry loop charges the index it makes), and the walk of the shapes that maps their links is an item for each shape visited, depth
-//! bounded by the model's ([`diacraft_doc::MAX_SHAPE_DEPTH`]), made only when some style sheet holds an `ID` that is not its place.
+//! bounded by the model's ([`rdrawcraft_doc::MAX_SHAPE_DEPTH`]), made only when some style sheet holds an `ID` that is not its place.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{Document, Links, MAX_SHAPE_DEPTH, ShapeList};
-use diacraft_sheetxml::passthrough::canonical_u32;
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{Document, Links, MAX_SHAPE_DEPTH, ShapeList};
+use rdrawcraft_sheetxml::passthrough::canonical_u32;
 
 use crate::error::OdgError;
 use crate::ext::body::Sc;
@@ -70,8 +70,8 @@ pub(super) fn restore(r: &mut Reader<'_>, doc: &mut Document, root: &El, remap: 
         wanted.insert(at, id);
     }
     if ignored > 0 {
-        r.warn_counted("diacraft_style_id_ignored", ignored, || {
-            "DiaCraft's document file gives a style sheet an ID that is no number, or that another style sheet holds: it is ignored".to_owned()
+        r.warn_counted("rdrawcraft_style_id_ignored", ignored, || {
+            "RDrawCraft's document file gives a style sheet an ID that is no number, or that another style sheet holds: it is ignored".to_owned()
         });
     }
     // The numbers: a style that claimed none keeps its place's number when it is free, else the next one past everything.

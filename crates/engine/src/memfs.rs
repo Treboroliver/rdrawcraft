@@ -220,7 +220,7 @@ pub(crate) fn write(target: &Path, bytes: &[u8]) -> Result<(), SaveError> {
 /// beside what the process holds ([`crate::memory::read_limits`]), or `file.open` would refuse it (`out_of_memory`, or `too_big` when the file alone is more than the whole budget). The page asks
 /// this **before it reads a byte of the file**, because a browser that has to make room for a file the engine will not read has nothing to give back (its memory only grows).
 pub fn admit(size: u64) -> Result<(), crate::OpenProblem> {
-    let cap = crate::file::package_file_cap(&diacraft_vsdx::Limits::default());
+    let cap = crate::file::package_file_cap(&rdrawcraft_vsdx::Limits::default());
     admitted(size, cap, || crate::memory::read_limits().max_memory, bytes_held)
 }
 
@@ -232,7 +232,7 @@ pub(crate) fn admitted(size: u64, cap: u64, room: impl FnOnce() -> u64, held: im
     let room = room();
     // The read counts the file in its own budget, so a file that is all the room is no file it can read (`cmd::file::load_for_read` says the same).
     if size >= room {
-        return Err(if size >= diacraft_vsdx::MAX_MEMORY { crate::OpenProblem::TooBig } else { crate::OpenProblem::OutOfMemory });
+        return Err(if size >= rdrawcraft_vsdx::MAX_MEMORY { crate::OpenProblem::TooBig } else { crate::OpenProblem::OutOfMemory });
     }
     // The page holds the file once itself while it reads it and the store holds it until the engine takes it: both must fit beside the rest.
     if size.saturating_add(held()) > MAX_BYTES {
@@ -341,10 +341,10 @@ mod tests {
     fn a_file_is_admitted_by_the_rule_of_a_read() {
         on();
         assert_eq!(admit(1), Ok(()));
-        let cap = crate::file::package_file_cap(&diacraft_vsdx::Limits::default());
+        let cap = crate::file::package_file_cap(&rdrawcraft_vsdx::Limits::default());
         assert_eq!(admit(cap + 1), Err(crate::OpenProblem::FileTooLarge), "past the cap of a package file");
         // A size that is all of the budget is too big alone, unless it is past the cap of a package file, which is said first.
-        let budget = diacraft_vsdx::MAX_MEMORY;
+        let budget = rdrawcraft_vsdx::MAX_MEMORY;
         let at_budget = if budget > cap { crate::OpenProblem::FileTooLarge } else { crate::OpenProblem::TooBig };
         assert_eq!(admit(budget), Err(at_budget));
         use_on_this_thread(false);

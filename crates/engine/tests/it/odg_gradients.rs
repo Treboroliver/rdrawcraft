@@ -1,5 +1,5 @@
-//! **Another program's gradient, read from an `.odg` or a `.fodg`, is drawn by DiaCraft as LibreOffice draws it**, and its cells come
-//! back from a `.diacraft` file and a VSDX file as they were read.
+//! **Another program's gradient, read from an `.odg` or a `.fodg`, is drawn by RDrawCraft as LibreOffice draws it**, and its cells come
+//! back from a `.rdrawcraft` file and a VSDX file as they were read.
 //!
 //! The bug: the reader's stand-in rows named their cells `Color` and `Position`, where the renderer, the engine and a VSDX file read `GradientStopColor` and `GradientStopPosition`
 //! And set no angle, so every such gradient was drawn as the root's grey ramp from the top (measured a red-to-blue `.fodg` exported grey).
@@ -7,12 +7,12 @@
 //! The matrix is one shape for each layout (linear, axial, radial, ellipsoid, square, rectangular), with and without LibreOffice's `loext:gradient-stop` children, a border, intensities,
 //! centres at a corner and an edge, and no centre. What LibreOffice 26.8.2.2 draws at 25 places inside each shape was measured once on this very drawing (a black box: its own profile, a copy
 //! of the file, exported to PNG; `lo_draws_the_matrix`, ignored, prints the table) and is the oracle of [`another_program_s_gradients_are_drawn_as_libreoffice_draws_them`]. The tolerances
-//! are the (the report's table): a mean of 5 of 255 for a linear or axial gradient, and up to 28 for a layout with a centre, where DiaCraft's ellipse or rectangle bands are the box's
+//! are the (the report's table): a mean of 5 of 255 for a linear or axial gradient, and up to 28 for a layout with a centre, where RDrawCraft's ellipse or rectangle bands are the box's
 //! scaled and LibreOffice's are a circle or keep the gap between their sides.
 
-use diacraft_doc::{Document, SectionKey, Shape};
-use diacraft_engine::Session;
-use diacraft_render::{Renderer, View};
+use rdrawcraft_doc::{Document, SectionKey, Shape};
+use rdrawcraft_engine::Session;
+use rdrawcraft_render::{Renderer, View};
 use serde_json::json;
 
 use crate::odg_build::{DRAWING, Dir, Drawing, open_bytes_in};
@@ -120,15 +120,15 @@ impl Picture {
     }
 }
 
-/// The first page of `doc` as DiaCraft draws it, at 96 pixels to the inch on white paper.
+/// The first page of `doc` as RDrawCraft draws it, at 96 pixels to the inch on white paper.
 fn drawn(doc: &Document) -> Picture {
     let page = doc.pages.get(0).unwrap().id;
     let view = View::fit_page(doc, page, 96.0).unwrap();
     let mut renderer = Renderer::new();
-    renderer.set_paper(Some(diacraft_color::Rgba::WHITE));
+    renderer.set_paper(Some(rdrawcraft_color::Rgba::WHITE));
     let frame = renderer.render(doc, page, &view);
     // A rectangular layout is drawn as its nearest form, and says so (`render`'s gradient notes); nothing else is left out.
-    assert!(frame.skipped.iter().all(|s| s.kind == diacraft_render::SkipKind::GradientApproximate), "everything was drawn: {:?}", frame.skipped);
+    assert!(frame.skipped.iter().all(|s| s.kind == rdrawcraft_render::SkipKind::GradientApproximate), "everything was drawn: {:?}", frame.skipped);
     // The paper is opaque, so the premultiplied colour is the colour.
     let rgb = frame.rgba_premul.as_chunks::<4>().0.iter().map(|p| [p[0], p[1], p[2]]).collect();
     Picture { width: frame.width as usize, height: frame.height as usize, rgb }
@@ -262,7 +262,7 @@ fn another_program_s_gradients_are_drawn_as_libreoffice_draws_them() {
     }
 }
 
-/// The probe that found the bug, made again by hand: a page of 10 cm, a rectangle of 8 by 5 cm at (1, 2.5) filling with a linear gradient from red to blue, from the top down. DiaCraft
+/// The probe that found the bug, made again by hand: a page of 10 cm, a rectangle of 8 by 5 cm at (1, 2.5) filling with a linear gradient from red to blue, from the top down. RDrawCraft
 /// exported it as a grey ramp.
 #[test]
 fn the_red_to_blue_gradient_measured_grey_is_red_at_the_top_and_blue_at_the_bottom() {
@@ -295,7 +295,7 @@ type GradientCells = (Vec<(String, String, Option<String>)>, Vec<Option<(String,
 /// A shape's gradient cells: `FillPattern`, `FillGradientEnabled`, `FillGradientDir` and `FillGradientAngle` (a value, and its unit), and each row of `FillGradient` (deleted, or its
 /// colour and its place).
 fn gradient_cells(shape: &Shape) -> GradientCells {
-    let shown = |c: &diacraft_doc::Cell| c.value.as_ref().map(|v| v.text().to_owned()).unwrap_or_default();
+    let shown = |c: &rdrawcraft_doc::Cell| c.value.as_ref().map(|v| v.text().to_owned()).unwrap_or_default();
     let direct = ["FillPattern", "FillGradientEnabled", "FillGradientDir", "FillGradientAngle"]
         .iter()
         .filter_map(|name| shape.sheet.cell(name).map(|c| ((*name).to_owned(), shown(c), c.unit.as_deref().map(str::to_owned))))
@@ -331,7 +331,7 @@ fn looks(s: &mut Session) -> Vec<serde_json::Value> {
 }
 
 #[test]
-fn the_gradients_cells_come_back_from_a_diacraft_file_and_a_vsdx_file_as_they_were_read() {
+fn the_gradients_cells_come_back_from_a_rdrawcraft_file_and_a_vsdx_file_as_they_were_read() {
     let dir = Dir::new();
     let d = matrix();
     for (name, bytes) in [("matrix.odg", d.bytes()), ("matrix.fodg", d.flat_bytes())] {
@@ -347,7 +347,7 @@ fn the_gradients_cells_come_back_from_a_diacraft_file_and_a_vsdx_file_as_they_we
                 "{name}: shape {at}: the engine reads every stop"
             );
         }
-        for target in ["matrix.diacraft", "matrix.vsdx"] {
+        for target in ["matrix.rdrawcraft", "matrix.vsdx"] {
             let path = dir.path(&format!("{name}-{target}"));
             run(&mut s, "file.save_as", json!({ "path": path }));
             let mut back = Session::new();
@@ -358,9 +358,9 @@ fn the_gradients_cells_come_back_from_a_diacraft_file_and_a_vsdx_file_as_they_we
     }
 }
 
-/// **LibreOffice 26.8.2.2 draws the matrix**, by hand: `ODG_FX_F1_DIR=<an empty folder> cargo test -p diacraft-engine --test it -- --ignored lo_draws_the_matrix --nocapture`. The
+/// **LibreOffice 26.8.2.2 draws the matrix**, by hand: `ODG_FX_F1_DIR=<an empty folder> cargo test -p rdrawcraft-engine --test it -- --ignored lo_draws_the_matrix --nocapture`. The
 /// drawing is written to the folder, LibreOffice converts a copy of it to PNG with a profile of its own in the folder (only a missing picture is a failure), and the colours at
-/// [`places`] are printed as the table [`LIBREOFFICE`] holds, with each shape's difference from DiaCraft's picture of the same file.
+/// [`places`] are printed as the table [`LIBREOFFICE`] holds, with each shape's difference from RDrawCraft's picture of the same file.
 #[test]
 #[ignore = "a black-box check against LibreOffice 26.8.2.2, run by hand with ODG_FX_F1_DIR set to an empty folder"]
 fn lo_draws_the_matrix() {
@@ -392,8 +392,8 @@ fn lo_draws_the_matrix() {
     println!("];");
     let dir = Dir::new();
     let mut s = open_bytes_in(&dir, "matrix.odg", &d.bytes());
-    // DiaCraft's own picture beside LibreOffice's, to look at.
-    run(&mut s, "file.export", json!({ "path": folder.join("diacraft.png").to_str().unwrap(), "dpi": 96 }));
+    // RDrawCraft's own picture beside LibreOffice's, to look at.
+    run(&mut s, "file.export", json!({ "path": folder.join("rdrawcraft.png").to_str().unwrap(), "dpi": 96 }));
     let ours = drawn(s.document().unwrap());
     for at in 0..cases().len() {
         let diffs: Vec<f64> = places(at).into_iter().map(|p| difference(ours.at(p), lo.at(p))).collect();

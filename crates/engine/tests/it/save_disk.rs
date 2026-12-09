@@ -6,8 +6,8 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, SystemTime};
 
-use diacraft_engine::{EngineError, Session};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape};
 use serde_json::json;
 
 use crate::{blank_session, run, snapshot};
@@ -18,7 +18,7 @@ struct Dir(PathBuf);
 impl Dir {
     fn new() -> Dir {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let dir = std::env::temp_dir().join(format!("diacraft-engine-disk-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-engine-disk-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&dir).unwrap();
         Dir(dir)
     }

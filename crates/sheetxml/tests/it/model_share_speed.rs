@@ -1,14 +1,14 @@
 //! Item 1: **a decode that shares costs the model nothing in speed.** Found that the `.vsdx` reader's table of what it had met (a boxed stream and a
 //! `Vec` for each unit) spread the model it built between small allocations of its own, so that a walk of the model, and with it every edit and calculation after a read, was slower
-//! than after a read that shared nothing. The decoder of `.diacraft` (`model::share`) has a table of the same shape. A page of 12,000 shapes that are all different is decoded with the
+//! than after a read that shared nothing. The decoder of `.rdrawcraft` (`model::share`) has a table of the same shape. A page of 12,000 shapes that are all different is decoded with the
 //! table (the open's own budget) and without it ([`Budget::without_sharing`]), each in a process of its own, three times, and the model walked in an order that is not the order it was
 //! read in, as a calculation that follows references reads it. **Measured on beast (2026-11-21, load 12 to 16): 994 ticks without the table and 998 with it** (the `.vsdx` reader's old table
-//! was 1,254 against 872), so the walk of the cells of a model the decoder built is not slower for its table; what an edit costs after a `.diacraft` open is the engine test `native_speed`'s.
+//! was 1,254 against 872), so the walk of the cells of a model the decoder built is not slower for its table; what an edit costs after a `.rdrawcraft` open is the engine test `native_speed`'s.
 //! (found that the edits were slower after all, by 1.3 to 1.5 times, and why: the table's small allocations were let go at the end of the decode and left holes all over the
 //! model that the small objects of the edits were made in, which this walk, that makes none, does not pay for. The table is in arrays and chunks now.)
-//! Timed, so it is `#[ignore]`d: `cargo test -p diacraft-sheetxml --test it -- --ignored distinct_shapes_of_a_diacraft_page`.
-use diacraft_container::xml::parse_with;
-use diacraft_sheetxml::model::{Budget, MemBlobs, URN, decode_page};
+//! Timed, so it is `#[ignore]`d: `cargo test -p rdrawcraft-sheetxml --test it -- --ignored distinct_shapes_of_a_rdrawcraft_page`.
+use rdrawcraft_container::xml::parse_with;
+use rdrawcraft_sheetxml::model::{Budget, MemBlobs, URN, decode_page};
 
 use super::model_util::native_limits;
 
@@ -52,9 +52,9 @@ fn walk_of_a_decoded_page_child() {
     drop(el);
     let start = cpu_ticks();
     let mut seen = 0usize;
-    let touch = |name: &str, cell: &diacraft_doc::Cell, seen: &mut usize| {
+    let touch = |name: &str, cell: &rdrawcraft_doc::Cell, seen: &mut usize| {
         *seen = seen.wrapping_add(name.len()).wrapping_add(usize::from(cell.value.is_some()));
-        if let diacraft_doc::FormulaSlot::Local(formula) = &cell.formula {
+        if let rdrawcraft_doc::FormulaSlot::Local(formula) = &cell.formula {
             *seen = seen.wrapping_add(formula.node_count());
         }
     };
@@ -81,7 +81,7 @@ fn walk_of_a_decoded_page_child() {
 /// without one (the least of three runs of each, in a process of its own, within a quarter).
 #[test]
 #[ignore = "a timing: it decodes and walks 12,000 shapes six times, two hundred passes each"]
-fn distinct_shapes_of_a_diacraft_page_are_walked_as_fast_after_a_decode_that_shares_as_after_one_that_does_not() {
+fn distinct_shapes_of_a_rdrawcraft_page_are_walked_as_fast_after_a_decode_that_shares_as_after_one_that_does_not() {
     let least = |sharing: &str| -> u64 {
         (0..3)
             .map(|_| {

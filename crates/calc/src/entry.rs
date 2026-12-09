@@ -27,8 +27,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{CellAddr, Document, SheetRef};
-use diacraft_formula::{MAX_SOURCE_BYTES, ParseError, ParseErrorKind};
+use rdrawcraft_doc::{CellAddr, Document, SheetRef};
+use rdrawcraft_formula::{MAX_SOURCE_BYTES, ParseError, ParseErrorKind};
 
 use crate::cells::{clipping_path_result, is_action_cell};
 use crate::eval::{Budget, CellAddress, Env, EvalCtx, EvalOptions, Evaluator, OperandMode};
@@ -53,7 +53,7 @@ pub struct Evaluated {
     pub result: EvalResult,
     /// The steps taken (`EvalStats::steps`): a count of the work, never more than the budget's.
     pub steps: u64,
-    /// The nodes of the tree the text parsed to (`diacraft_formula::Formula::node_count`), 0 when it did not parse. What a writer holds to the
+    /// The nodes of the tree the text parsed to (`rdrawcraft_formula::Formula::node_count`), 0 when it did not parse. What a writer holds to the
     /// document's total of nodes.
     pub nodes: usize,
     /// Whether the budget ran out, of steps or of memory. The value is then the loop error and says nothing of the formula.
@@ -84,7 +84,7 @@ fn run(doc: &Document, ctx: &mut EvalCtx, sheet: &SheetRef, at: Option<&CellAddr
     if !ctx.take_steps((text.len() / UNITS_PER_STEP) as u64 + 1) {
         return (EvalResult::Value(Value::Error(LOOP_ERROR)), 0);
     }
-    let formula = Arc::new(diacraft_formula::parse(text));
+    let formula = Arc::new(rdrawcraft_formula::parse(text));
     let nodes = formula.node_count();
     let expr = match &formula.ast {
         Ok(expr) => expr,

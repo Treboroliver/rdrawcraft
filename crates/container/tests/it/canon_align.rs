@@ -4,10 +4,10 @@
 //!
 //! The lists are this file's own (`IDENTIFIED` names the attribute `id` as what says which thing an element is). The formats' lists are tested in their crates.
 
-use diacraft_container::canon::test_support::with_hash_mask;
-use diacraft_container::canon::{ContentDiff, Entry, Found, MAX_ALIGNED, Name, Rules, compare_entries};
-use diacraft_container::{Work, XmlLimits};
 use proptest::prelude::*;
+use rdrawcraft_container::canon::test_support::with_hash_mask;
+use rdrawcraft_container::canon::{ContentDiff, Entry, Found, MAX_ALIGNED, Name, Rules, compare_entries};
+use rdrawcraft_container::{Work, XmlLimits};
 
 /// No list at all: the children are in order, and what tells them apart is what they are called and what they hold.
 const PLAIN: Rules = Rules::NONE;

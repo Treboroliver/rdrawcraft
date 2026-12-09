@@ -1,15 +1,15 @@
 //! Black and white (the owner's report of 2026-11-21: the preview stayed in colour): a sheet drawn with
-//! [`PrintColor::Grayscale`] has every colour as the grey of its luma (`diacraft_color::luma`, BT.601's weights), as pixels and as what a
+//! [`PrintColor::Grayscale`] has every colour as the grey of its luma (`rdrawcraft_color::luma`, BT.601's weights), as pixels and as what a
 //! target is told, and the colours come back with [`PrintColor::Color`].
 
 use std::sync::Arc;
 
-use diacraft_color::{Rgba, luma};
-use diacraft_doc::{Document, RowKey};
-use diacraft_render::print::{PrintColor, Sheet, draw_sheet, plan_job};
-use diacraft_render::{Paint, Pixmap, Renderer, SkipKind, Target, TextRun};
-use diacraft_testkit::build::ShapeBuilder;
 use kurbo::{Affine, BezPath, Stroke};
+use rdrawcraft_color::{Rgba, luma};
+use rdrawcraft_doc::{Document, RowKey};
+use rdrawcraft_render::print::{PrintColor, Sheet, draw_sheet, plan_job};
+use rdrawcraft_render::{Paint, Pixmap, Renderer, SkipKind, Target, TextRun};
+use rdrawcraft_testkit::build::ShapeBuilder;
 
 use crate::pictures::{foreign, picture};
 use crate::support::*;

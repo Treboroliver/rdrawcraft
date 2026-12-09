@@ -3,12 +3,12 @@
 //!
 //! The costliest shape the caps allow, by calc's steps for a resize, and the numbers the report quotes, are printed by `measured_costs` (`cargo test -- --ignored --nocapture`).
 
-use diacraft_calc::{Budget, EvalOptions};
-use diacraft_doc::{Cell, CellAddr, CellEdit, Connect, Connects, Document, Owner, RowKey, SheetRef, Value as CellValue, WriteOrigin};
-use diacraft_engine::draw::conn_points::{
+use rdrawcraft_calc::{Budget, EvalOptions};
+use rdrawcraft_doc::{Cell, CellAddr, CellEdit, Connect, Connects, Document, Owner, RowKey, SheetRef, Value as CellValue, WriteOrigin};
+use rdrawcraft_engine::draw::conn_points::{
     Action, MAX_ARC_CALLS, MAX_FOLLOW_COST, MAX_FOLLOW_STEPS, MAX_POINTS_PER_SHAPE, MAX_REGLUED_ENDS, MAX_ROWS_WRITTEN, Request, change_points,
 };
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 use serde_json::json;
 
 use crate::conn_points::{act, circle, params, places, refused};
@@ -23,8 +23,8 @@ fn commit_stats(before: &Document, id: u32, cell: &str, value: f64) -> (u64, u64
     let sheet = SheetRef::Shape(before.find_shape(Owner::Page(1), id).unwrap());
     let written = Cell::constant(CellValue::from_text(&value.to_string())).with_unit("IN");
     after.write_cell(&sheet, &CellAddr::direct(cell), CellEdit::Cell(written), WriteOrigin::Drawing).unwrap();
-    let changes = diacraft_calc::changes_between(before, &after, 1);
-    let report = diacraft_calc::commit_changed(&mut after, &Budget::with_steps(Budget::DEFAULT_STEPS), EvalOptions::default(), 1, &changes);
+    let changes = rdrawcraft_calc::changes_between(before, &after, 1);
+    let report = rdrawcraft_calc::commit_changed(&mut after, &Budget::with_steps(Budget::DEFAULT_STEPS), EvalOptions::default(), 1, &changes);
     assert!(!report.budget_exhausted, "an edit stays within calc's budget");
     (report.stats.steps, report.stats.cells_worked)
 }
@@ -40,7 +40,7 @@ fn move_stats(d: &Document, id: u32) -> (u64, u64) {
 }
 
 fn request(ids: &[u32], action: Action) -> Request {
-    Request { ids: ids.to_vec(), action, edge: None, at: None, min_gap: diacraft_engine::draw::conn_points::DEFAULT_MIN_GAP }
+    Request { ids: ids.to_vec(), action, edge: None, at: None, min_gap: rdrawcraft_engine::draw::conn_points::DEFAULT_MIN_GAP }
 }
 
 /// What a doubling of every edge of shape `id` at the smallest minimum distance does to `d`: the points the shape holds and what its path-form points are charged.
@@ -49,7 +49,7 @@ fn double_small(d: &mut Document, id: u32) -> (usize, u64) {
     (answer.shapes[0].points_after, answer.follow_cost)
 }
 
-/// DiaCraft's Ellipse doubled until it holds 256 points (4 -> 8 -> ... -> 256), at the smallest minimum distance, on a page that holds a Rectangle too: the document, the two
+/// RDrawCraft's Ellipse doubled until it holds 256 points (4 -> 8 -> ... -> 256), at the smallest minimum distance, on a page that holds a Rectangle too: the document, the two
 /// shapes and the last charge.
 fn ellipse_of_256() -> (Document, u32, u32, u64) {
     let mut s = blank_session();
@@ -236,7 +236,7 @@ fn a_page_of_shapes_naming_a_row_is_walked_once_for_the_halving_and_counted() {
         let page = std::sync::Arc::make_mut(d.pages.get_mut(0).unwrap());
         let shape = std::sync::Arc::make_mut(page.shapes.get_mut(0).unwrap());
         let sheet = std::sync::Arc::make_mut(&mut shape.sheet);
-        let marker = diacraft_doc::CellAddr::in_row("User", None, RowKey::name("DiaCraftAddedPoints"), "Value");
+        let marker = rdrawcraft_doc::CellAddr::in_row("User", None, RowKey::name("RDrawCraftAddedPoints"), "Value");
         sheet.set_cell(&marker, Cell::with_formula("0*(1*Connections.X2)", Some(CellValue::from_text("0")))).unwrap();
     }
     let answer = change_points(&mut d, 1, &Request { edge: Some(2), ..request(&[1], Action::Halve) }).unwrap();
@@ -344,7 +344,7 @@ fn timed_a_page_of_12000_shapes_each_naming_the_halved_shape() {
         let page = std::sync::Arc::make_mut(d.pages.get_mut(0).unwrap());
         let shape = std::sync::Arc::make_mut(page.shapes.get_mut(0).unwrap());
         let sheet = std::sync::Arc::make_mut(&mut shape.sheet);
-        let marker = diacraft_doc::CellAddr::in_row("User", None, RowKey::name("DiaCraftAddedPoints"), "Value");
+        let marker = rdrawcraft_doc::CellAddr::in_row("User", None, RowKey::name("RDrawCraftAddedPoints"), "Value");
         sheet.set_cell(&marker, Cell::with_formula("0*(1*Connections.X2)", Some(CellValue::from_text("0")))).unwrap();
     }
     timed("12,000 shapes naming Sheet.5!Connections.X1", || {

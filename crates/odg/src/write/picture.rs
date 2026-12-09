@@ -5,7 +5,7 @@
 //!
 //! * **The type is told by the bytes**, as the reader judges a picture: PNG, JPEG, GIF and BMP, and EMF. The manifest's media type and the
 //!   name's extension follow from it. A picture of another format (WMF, SVG, anything) is refused in words and nothing is written: R51 names the bitmap and the
-//!   metafile of the kinds DiaCraft draws, and no rule gives a media type or an extension to the others.
+//!   metafile of the kinds RDrawCraft draws, and no rule gives a media type or an extension to the others.
 //! * **The same bytes are one entry.** A picture that two new frames show (the same bytes, whether the model holds them once or twice) is written once and
 //!   named by both frames, as the reader reads a part that many frames name as one copy (the media budget) and as a `draw:image` of a
 //!   package is meant to be shared. Bytes are told equal by their length and a hash and then by a comparison of the bytes themselves, each pass charged; a
@@ -14,9 +14,9 @@
 //! * **The name is the writer's own and never the model's.** `Pictures/image<n>.<extension>`, the least `n` from the save's cursor up that no entry of the
 //!   package, no row of its manifest and no `href` of the part being written is called, whatever the case (R7 matches exactly, but a file system that does not
 //!   would write two entries as one). The cursor only moves on, so each picture costs one look in a set and the names are tried once each over the save. The name
-//!   is never taken from [`diacraft_doc::Media::part`], which is the name the picture had in the file it was read from (a VSDX package names its pictures under
+//!   is never taken from [`rdrawcraft_doc::Media::part`], which is the name the picture had in the file it was read from (a VSDX package names its pictures under
 //!   a folder of its own format).
-//! * **The package that is made must be one DiaCraft reads.** Each cap the reader holds a package to is checked before a byte is copied, and a picture that
+//! * **The package that is made must be one RDrawCraft reads.** Each cap the reader holds a package to is checked before a byte is copied, and a picture that
 //!   would pass one is refused in words: one picture past the container's cap for a part, more entries than it reads, more bytes than it reads over the package, more
 //!   rows than the manifest may hold. The entry is deflated, and a picture that deflates past the ratio the container reads makes a package that does not open:
 //!   the check of the bytes made says so, and the save is refused with that in words ([`WORDS_RATIO`]).
@@ -27,7 +27,7 @@ use std::collections::{HashMap, HashSet};
 use std::hash::Hasher;
 use std::sync::Arc;
 
-use diacraft_container::zip::Method;
+use rdrawcraft_container::zip::Method;
 
 use super::archive::Changes;
 use super::scan::{Holder, PartKind, scan_part};
@@ -42,7 +42,7 @@ pub(crate) const WORDS_NOT_DRAWN: &str = "a new picture in a format the reader d
 pub(crate) const WORDS_GLUE: &str = "a new connector glued to a connection point of a new picture past the four a frame has in ODF (the file has no place for another point of a frame)";
 
 /// The words of a refusal of a flipped new picture: a frame has no mirror the reader reads (the mirrors are those of a custom shape's geometry).
-pub(crate) const WORDS_PICTURE_FLIP: &str = "a new picture that is flipped (a frame has no mirror the file's readers know: the picture would be drawn the right way up by every program but DiaCraft)";
+pub(crate) const WORDS_PICTURE_FLIP: &str = "a new picture that is flipped (a frame has no mirror the file's readers know: the picture would be drawn the right way up by every program but RDrawCraft)";
 
 /// The words of a refusal of a picture that deflates past the ratio the package layer reads.
 pub(crate) const WORDS_RATIO: &str =
@@ -238,7 +238,7 @@ impl PictureBook {
         for (kind, name) in [(PartKind::Content, "content.xml"), (PartKind::Styles, "styles.xml")] {
             let Some(at) = opened.archive.position(name) else { continue };
             let bytes = opened.archive.inflate(at, &mut work.package).map_err(WriteError::Package)?;
-            if diacraft_container::xml_scan::is_utf16(&bytes) {
+            if rdrawcraft_container::xml_scan::is_utf16(&bytes) {
                 return Err(WriteError::Unsupported(WORDS_UNREADABLE_PART));
             }
             let found = scan_part(&bytes, kind, limits, work)?;
@@ -527,7 +527,7 @@ mod tests {
 
     /// A minimal package of a drawing: `mimetype`, the entries given, and a manifest with the root row and `rows`.
     fn package_of(entries: &[(&str, Vec<u8>)], rows: &[(&str, &str)]) -> Vec<u8> {
-        use diacraft_container::zip::ArchiveWriter;
+        use rdrawcraft_container::zip::ArchiveWriter;
         let media = "application/vnd.oasis.opendocument.graphics";
         let mut w = ArchiveWriter::new();
         w.add("mimetype", media.as_bytes(), Method::Stored).unwrap();

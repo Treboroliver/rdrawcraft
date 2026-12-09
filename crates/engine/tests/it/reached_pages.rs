@@ -7,9 +7,9 @@
 
 use std::time::{Duration, Instant};
 
-use diacraft_doc::{Owner, TextPart};
-use diacraft_engine::Session;
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Owner, TextPart};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, ShapeBuilder};
 use serde_json::{Value, json};
 
 use crate::odg_build::{Dir, Drawing, id_of as odg_id_of, open_drawing};
@@ -96,13 +96,13 @@ fn two_odg_pages() -> Drawing {
 }
 
 /// The sheet of a connector with the cells of its ends as plain places, no trigger and no cell of a connector the application routes. `exact` saves the drawing as a VSDX file, which gives
-/// an end glued to the whole of a shape the glue formulas and the trigger the application needs, and a connector of DiaCraft's the routable `ObjType` and `GlueType`, and the
+/// an end glued to the whole of a shape the glue formulas and the trigger the application needs, and a connector of RDrawCraft's the routable `ObjType` and `GlueType`, and the
 /// drawing of an `.odg` becomes what that file reads as: the session that was saved holds them and the one that was not holds none.
-fn plain_ends(sheet: &diacraft_doc::Sheet) -> diacraft_doc::Sheet {
+fn plain_ends(sheet: &rdrawcraft_doc::Sheet) -> rdrawcraft_doc::Sheet {
     let mut plain = sheet.clone();
     for name in ["BeginX", "BeginY", "EndX", "EndY"] {
         if let Some(cell) = plain.cells.get_mut(name) {
-            cell.formula = diacraft_doc::FormulaSlot::Absent;
+            cell.formula = rdrawcraft_doc::FormulaSlot::Absent;
             cell.unit = None;
         }
     }

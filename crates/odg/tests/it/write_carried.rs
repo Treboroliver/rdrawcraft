@@ -2,7 +2,7 @@
 //! namespace moves cleanly), the words of a page change, and the memory a save counts for what a caller did to the model after the read (L2, whose
 //! child-process case is in `write_memory.rs`).
 
-use diacraft_odg::WriteError;
+use rdrawcraft_odg::WriteError;
 
 use crate::drawing::{Drawing, cm};
 use crate::write_core::{move_by, num_of, open, open_bytes, part, real, shape_mut};
@@ -66,7 +66,7 @@ fn an_index_of_other_pages_than_the_files_is_refused_and_a_model_of_other_pages_
     }
     // A page as the engine adds one is written.
     let mut doc = two.doc.clone();
-    let mut page = diacraft_doc::Page::new(2, "Page-3");
+    let mut page = rdrawcraft_doc::Page::new(2, "Page-3");
     page.sheet = std::sync::Arc::clone(&doc.pages.get(0).unwrap().sheet);
     doc.pages.push(std::sync::Arc::new(page));
     let saved = real(&doc, &two.bytes, &two.index).unwrap_or_else(|e| panic!("a page added was refused: {e}"));
@@ -81,9 +81,9 @@ fn what_a_model_has_grown_by_since_the_read_is_counted_from_the_model_itself() {
     ));
     let mut doc = o.doc.clone();
     move_by(&mut doc, 0, 1, 1.0, 0.0);
-    let mut work = diacraft_odg::WriteWork::default();
-    let options = diacraft_odg::WriteOptions::default();
-    let saved = diacraft_odg::write_counted(&doc, Some(&diacraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }), &options, &mut work);
+    let mut work = rdrawcraft_odg::WriteWork::default();
+    let options = rdrawcraft_odg::WriteOptions::default();
+    let saved = rdrawcraft_odg::write_counted(&doc, Some(&rdrawcraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }), &options, &mut work);
     assert!(saved.is_ok_and(|w| w.edited));
     assert_eq!(work.grown_bytes, 0, "a move grows nothing");
     // 2 shapes, and the cells and text each holds, are walked once (a step each).
@@ -92,10 +92,12 @@ fn what_a_model_has_grown_by_since_the_read_is_counted_from_the_model_itself() {
     {
         let shape = shape_mut(&mut doc, 0, 2);
         let sheet = std::sync::Arc::make_mut(&mut shape.sheet);
-        sheet.cells.insert(diacraft_doc::CellName::new("Comment"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text(&"c".repeat(1_000))));
+        sheet
+            .cells
+            .insert(rdrawcraft_doc::CellName::new("Comment"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text(&"c".repeat(1_000))));
     }
-    let mut work = diacraft_odg::WriteWork::default();
-    let _ = diacraft_odg::write_counted(&doc, Some(&diacraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }), &options, &mut work);
+    let mut work = rdrawcraft_odg::WriteWork::default();
+    let _ = rdrawcraft_odg::write_counted(&doc, Some(&rdrawcraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }), &options, &mut work);
     // One cell (4 items of 64 bytes) and its 1,000 bytes of text, and the 7 of its name and the unit nothing: at least what it holds.
     assert!(work.grown_bytes >= 1_000 + 4 * 64 && work.grown_bytes < 1_000 + 4 * 64 + 100, "{}", work.grown_bytes);
 }
@@ -108,16 +110,16 @@ fn the_index_a_save_gives_counts_the_growth_of_the_model_in_items_at_what_the_re
         r#"<draw:rect draw:name="a" svg:x="1cm" svg:y="1cm" svg:width="1cm" svg:height="1cm"><text:p>x</text:p></draw:rect><draw:rect draw:name="b" svg:x="3cm" svg:y="1cm" svg:width="1cm" svg:height="1cm"><text:p>y</text:p></draw:rect>"#,
     ));
     // 100,000 characters of text in the first shape: written, and the model's growth.
-    shape_mut(&mut o.doc, 0, 1).text = Some(std::sync::Arc::new(diacraft_doc::Text {
-        parts: vec![diacraft_doc::TextPart::Chars(std::sync::Arc::from("c".repeat(100_000)))],
+    shape_mut(&mut o.doc, 0, 1).text = Some(std::sync::Arc::new(rdrawcraft_doc::Text {
+        parts: vec![rdrawcraft_doc::TextPart::Chars(std::sync::Arc::from("c".repeat(100_000)))],
         ..Default::default()
     }));
     move_by(&mut o.doc, 0, 2, 1.0, 0.0);
-    let mut work = diacraft_odg::WriteWork::default();
-    let saved = diacraft_odg::write_counted(
+    let mut work = rdrawcraft_odg::WriteWork::default();
+    let saved = rdrawcraft_odg::write_counted(
         &o.doc,
-        Some(&diacraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }),
-        &diacraft_odg::WriteOptions::default(),
+        Some(&rdrawcraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }),
+        &rdrawcraft_odg::WriteOptions::default(),
         &mut work,
     )
     .unwrap();

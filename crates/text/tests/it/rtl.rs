@@ -6,9 +6,9 @@
 //! a bullet stands at the right and pushes the text left, and tab stops are measured from the right edge of the text area with each alignment mirrored.
 //! Every number below is written out from the rule, and the geometry read back is the glyphs' places, not the line's own `x`. Letters are 0.1 inch wide.
 
-use diacraft_fonts::FontDb;
-use diacraft_fonts::synth::SynthFont;
-use diacraft_text::{BlockFormat, CharFormat, DecorationKind, Laid, Line, ParaFormat, TabStop, lay_out, style};
+use rdrawcraft_fonts::FontDb;
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_text::{BlockFormat, CharFormat, DecorationKind, Laid, Line, ParaFormat, TabStop, lay_out, style};
 
 use crate::{close, db, em_db, lay_text, left, run};
 
@@ -247,7 +247,7 @@ fn a_text_background_takes_in_the_bullet_on_the_right() {
     let marks = SynthFont::new("Marks").chars("\u{2022}", 1000);
     let d = db(&[SynthFont::new("Em").ascii(1000), marks]);
     let p = ParaFormat { bullet: 1, text_pos_after_bullet: 0.25, ..rtl(0) };
-    let block = BlockFormat { background: Some((diacraft_text::Rgba::BLACK, 0.0)), ..top_block() };
+    let block = BlockFormat { background: Some((rdrawcraft_text::Rgba::BLACK, 0.0)), ..top_block() };
     let laid = lay(&d, "aaaa", &p, &block, Some(2.0));
     let r = laid.background.expect("a background").rect;
     // The text 0.4 wide ends at 2 - 0.25, and the bullet, 0.1 wide, is at 1.9 to 2: the rectangle hugs both.
@@ -386,7 +386,7 @@ fn underlined(lang: &str) -> CharFormat {
 fn underlines(laid: &Laid, kind: DecorationKind) -> (Vec<kurbo::Rect>, f64) {
     let line = &laid.lines[0];
     assert!(line.vertical);
-    let rects = line.decorations.iter().filter(|d| d.kind == kind).map(diacraft_text::Decoration::rect).collect();
+    let rects = line.decorations.iter().filter(|d| d.kind == kind).map(rdrawcraft_text::Decoration::rect).collect();
     (rects, (line.top + line.bottom) / 2.0)
 }
 
@@ -510,9 +510,9 @@ fn a_mirrored_paragraph_costs_what_the_same_one_left_to_right_does() {
     // Counted, not timed: the mirror is a change of where a line stands once it is broken, so it looks at every cluster as often as the unmirrored paragraph
     // does, tabs and bullets and wrapping included: 5,000 tabs, each looking along the text after it up to the next, and 100,000 words wrapped in a line of 1 inch.
     let work_of = |p: &ParaFormat, text: &str, width: f64| {
-        diacraft_text::work::reset();
+        rdrawcraft_text::work::reset();
         let laid = lay(&em_db(), text, p, &top_block(), Some(width));
-        (laid.lines.len(), diacraft_text::work::cluster_steps())
+        (laid.lines.len(), rdrawcraft_text::work::cluster_steps())
     };
     let tabs = vec![TabStop { position: 0.5, alignment: 1 }, TabStop { position: 1.0, alignment: 3 }, TabStop { position: 1.5, alignment: 2 }];
     let text = "a\t".repeat(5000);

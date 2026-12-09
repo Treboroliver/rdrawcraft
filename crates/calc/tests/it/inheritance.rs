@@ -3,11 +3,11 @@
 
 use std::sync::Arc;
 
-use diacraft_calc::{Budget, CellAddress, EvalCtx, EvalOptions, Evaluator, OperandMode, Value, commit, write_value};
-use diacraft_doc::{Cell, CellAddr, Document, FormulaSlot, Lookup, Owner, RowKey, ShapeRef, SheetRef, WriteOrigin};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
-use diacraft_units::Quantity;
-use diacraft_units::Unit::{DrawingDefault, Inch};
+use rdrawcraft_calc::{Budget, CellAddress, EvalCtx, EvalOptions, Evaluator, OperandMode, Value, commit, write_value};
+use rdrawcraft_doc::{Cell, CellAddr, Document, FormulaSlot, Lookup, Owner, RowKey, ShapeRef, SheetRef, WriteOrigin};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_units::Quantity;
+use rdrawcraft_units::Unit::{DrawingDefault, Inch};
 
 use crate::{E, mismatch};
 
@@ -69,7 +69,7 @@ fn a_local_formula_ignores_the_master_and_an_instance_with_none_follows_it() {
         ShapeBuilder::new(11).master(1).cell("Width", "6"),
     ]);
     // The master's formula is changed.
-    let edit = diacraft_doc::CellEdit::Formula { formula: Arc::new(diacraft_formula::parse("Width*0.4321")), value: None };
+    let edit = rdrawcraft_doc::CellEdit::Formula { formula: Arc::new(rdrawcraft_formula::parse("Width*0.4321")), value: None };
     doc.write_cell(&SheetRef::Shape(ShapeRef::top(Owner::Master(1), 0)), &CellAddr::direct("LocPinX"), edit, WriteOrigin::AutomationForce).unwrap();
     let first = value_of(&doc, page_shape(0), CellAddr::direct("LocPinX"), EvalOptions::default());
     assert_eq!(mismatch(&first, &E::U(1.0, Inch)), None, "{first:?}");
@@ -112,7 +112,7 @@ fn a_guard_does_not_freeze_a_value() {
     let mut doc = DocBuilder::new()
         .page(1, PageBuilder::new().shape(ShapeBuilder::new(1).cell("Width", "2").formula("LocPinX", "GUARD(Width*0.47)", "0.94")))
         .build();
-    let edit = diacraft_doc::CellEdit::Value(diacraft_doc::Value::from_text("6"));
+    let edit = rdrawcraft_doc::CellEdit::Value(rdrawcraft_doc::Value::from_text("6"));
     doc.write_cell(&page_shape(0), &CellAddr::direct("Width"), edit, WriteOrigin::Automation).unwrap();
     let v = value_of(&doc, page_shape(0), CellAddr::direct("LocPinX"), EvalOptions::default());
     assert_eq!(mismatch(&v, &E::Any(2.82)), None, "freezing gives 0.94: {v:?}");
@@ -195,19 +195,19 @@ fn a_guarded_cell_takes_the_commit() {
 fn bound_a_write_to_a_cell_with_bound_goes_into_its_first_argument() {
     let formula = "BOUND(2 in, 0, FALSE, 1 in, 3 in)";
     let shape =
-        ShapeBuilder::new(1).set(CellAddr::direct("Width"), Cell::with_formula(formula, Some(diacraft_doc::Value::from_text("2"))).with_unit("IN"));
+        ShapeBuilder::new(1).set(CellAddr::direct("Width"), Cell::with_formula(formula, Some(rdrawcraft_doc::Value::from_text("2"))).with_unit("IN"));
     let mut doc = DocBuilder::new().page(1, PageBuilder::new().shape(shape)).build();
     let q = Quantity::from_value(5.0, Inch);
     write_value(&mut doc, &page_shape(0), &CellAddr::direct("Width"), &q, WriteOrigin::Automation).unwrap();
     let cell = doc.shape(&ShapeRef::top(Owner::Page(1), 0)).unwrap().sheet.cell("Width").unwrap().clone();
     let text = cell.formula.text().unwrap().to_owned();
-    let parsed = diacraft_formula::parse(&text);
-    let Ok(diacraft_formula::Expr::Call(call)) = &parsed.ast else { panic!("the formula is still a call: {text}") };
+    let parsed = rdrawcraft_formula::parse(&text);
+    let Ok(rdrawcraft_formula::Expr::Call(call)) = &parsed.ast else { panic!("the formula is still a call: {text}") };
     assert!(call.is("BOUND") && call.args.len() == 5, "{text}");
-    let Some(Some(diacraft_formula::Expr::Number(first))) = call.args.first() else { panic!("{text}") };
+    let Some(Some(rdrawcraft_formula::Expr::Number(first))) = call.args.first() else { panic!("{text}") };
     assert_eq!(first.quantity().map(|q| (q.stored, q.unit)), Some((5.0, Inch)), "the first argument is 5 inches: {text}");
-    let original = diacraft_formula::parse(formula);
-    let Ok(diacraft_formula::Expr::Call(orig)) = &original.ast else { panic!() };
+    let original = rdrawcraft_formula::parse(formula);
+    let Ok(rdrawcraft_formula::Expr::Call(orig)) = &original.ast else { panic!() };
     assert_eq!(call.args[1..], orig.args[1..], "the type and the range are as they were: {text}");
     // The value of the cell is 3 inches after the next recalculation.
     commit(&mut doc, &Budget::default(), EvalOptions::default());
@@ -242,7 +242,7 @@ fn a_setatref_chain_is_followed_ten_deep_and_no_further() {
     }
     shape = shape.row_cell("User", None, RowKey::name("S30"), "Value", "0");
     let mut doc = DocBuilder::new().page(1, PageBuilder::new().shape(shape)).build();
-    let q = Quantity::new(7.0, diacraft_units::Unit::Unitless);
+    let q = Quantity::new(7.0, rdrawcraft_units::Unit::Unitless);
     let at = CellAddr::in_row("User", None, RowKey::name("S0"), "Value");
     write_value(&mut doc, &page_shape(0), &at, &q, WriteOrigin::Automation).unwrap();
     // Ten calls are followed, from S0 to S10, and the value is written there, to a cell that holds a call itself: not to S11 and beyond,

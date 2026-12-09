@@ -4,7 +4,7 @@
 
 use std::time::{Duration, Instant};
 
-use diacraft_odg::{Limits, ReadReport, read_partial};
+use rdrawcraft_odg::{Limits, ReadReport, read_partial};
 
 use crate::drawing::Drawing;
 
@@ -15,7 +15,7 @@ fn custom(attrs: &str, inner: &str) -> String {
     )
 }
 
-fn read_with(shapes: &str, limits: &Limits) -> (Result<diacraft_doc::Document, diacraft_odg::OdgError>, ReadReport, Duration) {
+fn read_with(shapes: &str, limits: &Limits) -> (Result<rdrawcraft_doc::Document, rdrawcraft_odg::OdgError>, ReadReport, Duration) {
     let bytes = Drawing::a4().page(shapes).bytes();
     let started = Instant::now();
     let (result, report) = read_partial(&bytes, limits);

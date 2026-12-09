@@ -1,6 +1,6 @@
 //! The grid and the rulers: overlays on the drawing area, turned on and off from the View tab.
 //!
-//! **The grid's lines are the engine's** (`diacraft_engine::snap::GridCells::look`): the finest pitch and the major of each axis in the page's unit,
+//! **The grid's lines are the engine's** (`rdrawcraft_engine::snap::GridCells::look`): the finest pitch and the major of each axis in the page's unit,
 //! at the zoom and the display's scaling, and which of the four
 //! grays each line takes. They are the lines a drag snaps to; this file draws them: **each line is one
 //! device pixel wide and solid** at every display scaling, and a line that falls between two pixels is shared by both, each taking the part of the
@@ -11,10 +11,10 @@
 //! gives; the ruler's ticks lie at whole multiples of a pitch **counted from the ruler's zero** ([`ruler_ticks`]), so its numbers are whole round
 //! numbers of the page's unit, whatever the origin and the scale. Neither overlay is page content, so `render` and exports draw neither.
 
-use diacraft_engine::snap::{GridLook, Marks};
-use diacraft_units::Unit;
 use egui::epaint::Mesh;
 use egui::{Align2, Color32, Painter, Pos2, Rect, Shape, Stroke, pos2};
+use rdrawcraft_engine::snap::{GridLook, Marks};
+use rdrawcraft_units::Unit;
 
 use super::page_drawing::{PageFrame, PageSettings};
 use super::view::View;
@@ -60,7 +60,7 @@ fn marks(axis: Marks, lo: f64, hi: f64) -> impl Iterator<Item = (i64, f64)> {
     })
 }
 
-/// The grid the window draws on each axis: the snap's (`diacraft_engine::snap::GridCells::look`), which follows the drawing's units and
+/// The grid the window draws on each axis: the snap's (`rdrawcraft_engine::snap::GridCells::look`), which follows the drawing's units and
 /// scale and the display's scaling, so that a drag snaps to the lines that are drawn. `None` on an axis with no line (a fixed
 /// grid of spacing 0).
 #[derive(Clone, Copy, Debug, Default, PartialEq)]

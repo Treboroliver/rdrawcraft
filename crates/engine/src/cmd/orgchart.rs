@@ -139,7 +139,7 @@ fn into(cmd: &str) -> impl Fn(draw::Problem) -> EngineError + '_ {
 }
 
 /// What laying out said, as JSON (the numbers of the layout's own account).
-fn laid_json(doc: &diacraft_doc::Document, page: u32, laid: &Laid) -> Value {
+fn laid_json(doc: &rdrawcraft_doc::Document, page: u32, laid: &Laid) -> Value {
     let k = units_per_inch(doc, page);
     let now = draw::relayout::current(doc, page).ok();
     json!({
@@ -158,7 +158,7 @@ fn laid_json(doc: &diacraft_doc::Document, page: u32, laid: &Laid) -> Value {
 }
 
 /// A shape's account for `orgchart.info`.
-fn shape_json(doc: &diacraft_doc::Document, chart: &org::Chart, id: u32) -> Value {
+fn shape_json(doc: &rdrawcraft_doc::Document, chart: &org::Chart, id: u32) -> Value {
     let Some(position) = chart.position(id) else {
         return json!({ "id": id, "position": false });
     };
@@ -218,7 +218,7 @@ fn lay_out(
     label: &str,
     cmd: &str,
     page: u32,
-    make: impl FnOnce(&mut diacraft_doc::Document, f64) -> Result<ChartRequest>,
+    make: impl FnOnce(&mut rdrawcraft_doc::Document, f64) -> Result<ChartRequest>,
 ) -> Result<Value> {
     s.edit_if(label, |doc| {
         let k = units_per_inch(doc, page);
@@ -333,7 +333,7 @@ fn picture_set(s: &mut Session, p: &Value) -> Result<Value> {
             map.insert(
                 "note".to_owned(),
                 json!(format!(
-                    "a {} is kept in the drawing as it is and shown as a placeholder: DiaCraft does not decode that format yet",
+                    "a {} is kept in the drawing as it is and shown as a placeholder: RDrawCraft does not decode that format yet",
                     info.format.word().to_ascii_uppercase()
                 )),
             );

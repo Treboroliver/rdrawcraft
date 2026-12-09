@@ -5,12 +5,12 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_engine::snap::{Home, OPTIONS, Word};
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_engine::snap::{Home, OPTIONS, Word};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value, json};
 
-use diacraft_doc::{Document, RowKey, ShapeType};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Document, RowKey, ShapeType};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
 use crate::{blank_session, check_session, run, snapshot};
 
@@ -20,7 +20,7 @@ struct Dir(PathBuf);
 impl Dir {
     fn new() -> Dir {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let dir = std::env::temp_dir().join(format!("diacraft-engine-snap-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-engine-snap-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&dir).unwrap();
         Dir(dir)
     }
@@ -59,7 +59,7 @@ fn pin(s: &Session, id: u32) -> (f64, f64) {
 fn a_new_drawing_has_the_default_settings_and_the_words_a_vsdx_file_has() {
     // The defaults of the table, and `file.new` writes the four words at them (65847, 9, 34 and 1).
     // A document that holds no words reads as the defaults too (the unit tests of `snap/settings.rs`), and the model's own `Document::new_blank` holds none.
-    assert_eq!(diacraft_doc::Document::new_blank().snap_words(), diacraft_doc::SnapWords::default());
+    assert_eq!(rdrawcraft_doc::Document::new_blank().snap_words(), rdrawcraft_doc::SnapWords::default());
     let mut s = Session::new();
     let new = run(&mut s, "file.new", json!({}));
     assert!(new.is_object());
@@ -113,7 +113,7 @@ fn a_new_drawing_saved_holds_the_four_words_and_no_part_and_opens_with_the_defau
     // Between the extensions and the dynamic grid is the empty `SnapAngles` that every sample holds.
     assert!(xml.contains("<SnapExtensions>34</SnapExtensions><SnapAngles/><DynamicGridEnabled>1</DynamicGridEnabled>"), "{xml}");
     let bytes = std::fs::read(&path).unwrap();
-    let pkg = diacraft_opc::Package::read(&bytes, &diacraft_opc::Limits::default()).unwrap();
+    let pkg = rdrawcraft_opc::Package::read(&bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     assert!(pkg.parts().all(|p| !p.contains("solution")), "the defaults need no part: {:?}", pkg.parts().collect::<Vec<_>>());
     let mut t = Session::new();
     run(&mut t, "file.open", json!({"path": path}));
@@ -182,7 +182,7 @@ fn the_settings_are_saved_in_the_file_and_come_back() {
     let want = run(&mut s, "snap.settings", json!({}));
     run(&mut s, "file.save_as", json!({"path": path}));
     // Every option but a switch is a flag of its word in the file's own element: SnapSettings is 65847 less the grid (2) and guides (4); GlueSettings is 9
-    // less connection points (8); SnapExtensions is 34 with the isometric lines (4096); the dynamic grid is 0. The switch is DiaCraft's part.
+    // less connection points (8); SnapExtensions is 34 with the isometric lines (4096); the dynamic grid is 0. The switch is RDrawCraft's part.
     let xml = part_text(&path, "/visio/document.xml");
     for word in [
         "<SnapSettings>65841</SnapSettings>",
@@ -213,7 +213,7 @@ fn the_settings_are_saved_in_the_file_and_come_back() {
 /// The text of a part of the package at `path`.
 fn part_text(path: &str, name: &str) -> String {
     let bytes = std::fs::read(path).unwrap();
-    let pkg = diacraft_opc::Package::read(&bytes, &diacraft_opc::Limits::default()).unwrap();
+    let pkg = rdrawcraft_opc::Package::read(&bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     String::from_utf8(pkg.part(name).unwrap_or_else(|| panic!("no part {name}")).to_vec()).unwrap()
 }
 
@@ -224,8 +224,8 @@ fn drawing_with_words() -> Vec<u8> {
         r#"<GlueSettings>9</GlueSettings><SnapSettings>65847</SnapSettings><SnapExtensions>34</SnapExtensions><SnapAngles/>"#,
         r#"<DynamicGridEnabled>1</DynamicGridEnabled></DocumentSettings>"#
     );
-    diacraft_testkit::package::VsdxBuilder::new()
-        .page(diacraft_testkit::package::PageSpec::new(1, "A").shapes(&diacraft_testkit::package::shape(1, r#"<Cell N="Width" V="2.50"/>"#)))
+    rdrawcraft_testkit::package::VsdxBuilder::new()
+        .page(rdrawcraft_testkit::package::PageSpec::new(1, "A").shapes(&rdrawcraft_testkit::package::shape(1, r#"<Cell N="Width" V="2.50"/>"#)))
         .document_extra(settings)
         .build()
 }
@@ -275,7 +275,7 @@ fn each_option_changes_its_flag_of_its_word_and_the_rest_of_the_document_part_by
                     option.flag
                 );
                 let bytes = std::fs::read(&copy).unwrap();
-                let pkg = diacraft_opc::Package::read(&bytes, &diacraft_opc::Limits::default()).unwrap();
+                let pkg = rdrawcraft_opc::Package::read(&bytes, &rdrawcraft_opc::Limits::default()).unwrap();
                 assert!(pkg.parts().all(|p| !p.contains("solution")), "{}: a flag of a word needs no part", option.name);
             }
         }
@@ -304,7 +304,7 @@ fn each_option_changes_its_flag_of_its_word_and_the_rest_of_the_document_part_by
     run(&mut s, "file.save_as", json!({"path": copy}));
     assert_eq!(part_text(&copy, "/visio/document.xml"), original);
     let bytes = std::fs::read(&copy).unwrap();
-    let pkg = diacraft_opc::Package::read(&bytes, &diacraft_opc::Limits::default()).unwrap();
+    let pkg = rdrawcraft_opc::Package::read(&bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     assert!(pkg.parts().all(|p| !p.contains("solution")), "no choice, no part: {:?}", pkg.parts().collect::<Vec<_>>());
     assert_eq!(types_bytes(&copy), types);
 }
@@ -312,7 +312,7 @@ fn each_option_changes_its_flag_of_its_word_and_the_rest_of_the_document_part_by
 /// The `[Content_Types].xml` bytes of the package at `path`.
 fn types_bytes(path: &str) -> Vec<u8> {
     let bytes = std::fs::read(path).unwrap();
-    diacraft_opc::Package::read(&bytes, &diacraft_opc::Limits::default()).unwrap().content_types_bytes().to_vec()
+    rdrawcraft_opc::Package::read(&bytes, &rdrawcraft_opc::Limits::default()).unwrap().content_types_bytes().to_vec()
 }
 
 #[test]
@@ -326,7 +326,7 @@ fn unknown_bits_and_odd_words_are_kept_as_read_through_a_change() {
         r#"<SnapExtensions>-1</SnapExtensions><SnapAngles/><DynamicGridEnabled>true</DynamicGridEnabled></DocumentSettings>"#
     );
     let build = |settings: &str| {
-        diacraft_testkit::package::VsdxBuilder::new().page(diacraft_testkit::package::PageSpec::new(1, "A")).document_extra(settings).build()
+        rdrawcraft_testkit::package::VsdxBuilder::new().page(rdrawcraft_testkit::package::PageSpec::new(1, "A")).document_extra(settings).build()
     };
     std::fs::write(&path, build(settings)).unwrap();
     let mut s = Session::new();
@@ -365,13 +365,15 @@ fn unknown_bits_and_odd_words_are_kept_as_read_through_a_change() {
 }
 
 #[test]
-fn a_file_from_m323_with_only_diacraft_s_part_reads_its_values_and_a_change_moves_them_into_the_words() {
+fn a_file_from_m323_with_only_rdrawcraft_s_part_reads_its_values_and_a_change_moves_them_into_the_words() {
     // Kept every option but the ruler and the grid in the part, and made no other word. Its values are read where the word is absent.
     let dir = Dir::new();
     let path = dir.path("m323.vsdx");
-    let solution = r#"<SolutionXML Name="DiaCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"><dc:snap snap="0" glue="1" alignment_box="1" intersections="0" guides="0" glue_geometry="1" glue_handles="0" glue_vertices="1" glue_connection_points="0" glue_guides="0" dynamic_grid="0"/></dc:Data></SolutionXML>"#;
-    let bytes =
-        diacraft_testkit::package::VsdxBuilder::new().page(diacraft_testkit::package::PageSpec::new(1, "A")).solution("DiaCraft", solution).build();
+    let solution = r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"><dc:snap snap="0" glue="1" alignment_box="1" intersections="0" guides="0" glue_geometry="1" glue_handles="0" glue_vertices="1" glue_connection_points="0" glue_guides="0" dynamic_grid="0"/></dc:Data></SolutionXML>"#;
+    let bytes = rdrawcraft_testkit::package::VsdxBuilder::new()
+        .page(rdrawcraft_testkit::package::PageSpec::new(1, "A"))
+        .solution("RDrawCraft", solution)
+        .build();
     std::fs::write(&path, bytes).unwrap();
     let mut s = Session::new();
     run(&mut s, "file.open", json!({"path": path}));
@@ -421,15 +423,15 @@ fn a_file_with_both_the_part_and_the_words_reads_the_words_where_they_disagree()
     let dir = Dir::new();
     let path = dir.path("both.vsdx");
     // The part says the opposite of every flag the words hold (SnapSettings 773, GlueSettings 9, boolean true); the switch is only the part's.
-    let solution = r#"<SolutionXML Name="DiaCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"><dc:snap snap="0" glue="0" guides="0" alignment_box="0" intersections="1" glue_geometry="1" glue_guides="0" dynamic_grid="0"/></dc:Data></SolutionXML>"#;
+    let solution = r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"><dc:snap snap="0" glue="0" guides="0" alignment_box="0" intersections="1" glue_geometry="1" glue_guides="0" dynamic_grid="0"/></dc:Data></SolutionXML>"#;
     let settings = concat!(
         r#"<DocumentSettings TopPage="0"><GlueSettings>9</GlueSettings><SnapSettings>773</SnapSettings><SnapExtensions>34</SnapExtensions>"#,
         r#"<SnapAngles/><DynamicGridEnabled>true</DynamicGridEnabled></DocumentSettings>"#
     );
-    let bytes = diacraft_testkit::package::VsdxBuilder::new()
-        .page(diacraft_testkit::package::PageSpec::new(1, "A"))
+    let bytes = rdrawcraft_testkit::package::VsdxBuilder::new()
+        .page(rdrawcraft_testkit::package::PageSpec::new(1, "A"))
         .document_extra(settings)
-        .solution("DiaCraft", solution)
+        .solution("RDrawCraft", solution)
         .build();
     std::fs::write(&path, bytes).unwrap();
     let mut s = Session::new();
@@ -466,7 +468,7 @@ fn a_file_with_both_the_part_and_the_words_reads_the_words_where_they_disagree()
 fn the_windows_part_s_copies_are_not_touched() {
     // A document SnapSettings of 773, a drawing window's of 17, and a command that turns the grid on: 775 in the document, 17 in the window,
     // and every other byte of both parts as it was.
-    use diacraft_testkit::package::{Pkg, VIS};
+    use rdrawcraft_testkit::package::{Pkg, VIS};
     let dir = Dir::new();
     let path = dir.path("windows.vsdx");
     let settings = concat!(
@@ -474,8 +476,8 @@ fn the_windows_part_s_copies_are_not_touched() {
         r#"<SnapAngles/><DynamicGridEnabled>1</DynamicGridEnabled></DocumentSettings>"#
     );
     let windows = r#"<?xml version="1.0" encoding="utf-8"?><Windows xmlns="http://schemas.microsoft.com/office/visio/2012/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ClientWidth="1024" ClientHeight="768"><Window ID="0" WindowType="Drawing" WindowState="1073741824"><GlueSettings>9</GlueSettings><SnapSettings>17</SnapSettings><SnapExtensions>34</SnapExtensions><SnapAngles/><DynamicGridEnabled>1</DynamicGridEnabled></Window></Windows>"#;
-    let bytes = diacraft_testkit::package::VsdxBuilder::new()
-        .page(diacraft_testkit::package::PageSpec::new(1, "A"))
+    let bytes = rdrawcraft_testkit::package::VsdxBuilder::new()
+        .page(rdrawcraft_testkit::package::PageSpec::new(1, "A"))
         .document_extra(settings)
         .with(Pkg::new().part("/visio/windows.xml", "application/vnd.ms-visio.windows+xml", windows).rel(
             "/visio/document.xml",
@@ -503,9 +505,11 @@ fn data_of_another_version_in_the_file_reads_as_the_defaults_and_refuses_a_chang
     let dir = Dir::new();
     let path = dir.path("later.vsdx");
     let solution =
-        r#"<SolutionXML Name="DiaCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="9"><dc:snap snap="0"/></dc:Data></SolutionXML>"#;
-    let bytes =
-        diacraft_testkit::package::VsdxBuilder::new().page(diacraft_testkit::package::PageSpec::new(1, "A")).solution("DiaCraft", solution).build();
+        r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="9"><dc:snap snap="0"/></dc:Data></SolutionXML>"#;
+    let bytes = rdrawcraft_testkit::package::VsdxBuilder::new()
+        .page(rdrawcraft_testkit::package::PageSpec::new(1, "A"))
+        .solution("RDrawCraft", solution)
+        .build();
     std::fs::write(&path, bytes).unwrap();
     let mut s = Session::new();
     run(&mut s, "file.open", json!({"path": path}));
@@ -733,7 +737,7 @@ fn guides_are_added_listed_moved_and_deleted_each_in_one_undo_step() {
     assert_eq!(list["guides"], json!([{"id": ia, "orientation": "vertical", "at": 3.0}, {"id": ib, "orientation": "horizontal", "at": 2.5}]));
     // A guide is a Guide shape, which the picture leaves out and the page's shapes include.
     let doc = s.document().unwrap();
-    assert!(doc.page(1).unwrap().shapes.iter().all(|sh| sh.kind == diacraft_doc::ShapeType::Guide));
+    assert!(doc.page(1).unwrap().shapes.iter().all(|sh| sh.kind == rdrawcraft_doc::ShapeType::Guide));
     // Moved.
     let m = run(&mut s, "guide.move", json!({"id": ia, "at": 4.25}));
     assert_eq!(m["moved"], json!(true));
@@ -782,7 +786,7 @@ fn a_guide_is_saved_in_the_file_as_a_guide_shape_and_read_back_as_one() {
     run(&mut s, "guide.add", json!({"page": 1, "orientation": "horizontal", "at": 1.25}));
     run(&mut s, "file.save_as", json!({"path": path}));
     let bytes = std::fs::read(&path).unwrap();
-    let pkg = diacraft_opc::Package::read(&bytes, &diacraft_opc::Limits::default()).unwrap();
+    let pkg = rdrawcraft_opc::Package::read(&bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     let page = pkg.parts().find(|p| p.starts_with("/visio/pages/page") && !p.ends_with("pages.xml")).unwrap().to_owned();
     let xml = String::from_utf8(pkg.part(&page).unwrap().to_vec()).unwrap();
     assert!(xml.matches(r#"Type="Guide""#).count() == 2 && xml.contains("InfiniteLine"), "{xml}");
@@ -815,14 +819,14 @@ fn a_guide_that_shapes_are_glued_to_is_not_deleted_and_moves_with_its_pin() {
     let id = u32::try_from(guide["id"].as_u64().unwrap()).unwrap();
     s.edit("fixture", |doc| {
         let mut page = (**doc.pages.iter().next().unwrap()).clone();
-        page.connects.push(diacraft_doc::Connect {
+        page.connects.push(rdrawcraft_doc::Connect {
             from_sheet: 9,
             from_cell: Some("AlignLeft".into()),
             from_part: Some(1),
             to_sheet: id,
             to_cell: Some("PinX".into()),
             to_part: Some(1),
-            raw: diacraft_doc::RawAttrs::new(),
+            raw: rdrawcraft_doc::RawAttrs::new(),
             ext: Default::default(),
         });
         doc.pages.set(0, std::sync::Arc::new(page)).unwrap();
@@ -867,14 +871,14 @@ fn a_guide_is_no_obstacle_to_where_autoconnect_puts_a_shape() {
     let g = run(&mut s, "guide.add", json!({"page": 1, "orientation": "vertical", "at": 5.0}));
     let g = u32::try_from(g["id"].as_u64().unwrap()).unwrap();
     s.edit("fixture", |doc| {
-        let at = doc.find_shape(diacraft_doc::Owner::Page(1), g).unwrap();
-        let sheet = diacraft_doc::SheetRef::Shape(at);
+        let at = doc.find_shape(rdrawcraft_doc::Owner::Page(1), g).unwrap();
+        let sheet = rdrawcraft_doc::SheetRef::Shape(at);
         for (name, value) in [("PinX", "4.5"), ("PinY", "3.0"), ("Width", "2"), ("Height", "2"), ("Angle", "0")] {
             doc.write_cell(
                 &sheet,
-                &diacraft_doc::CellAddr::direct(name),
-                diacraft_doc::CellEdit::Value(diacraft_doc::Value::from_text(value)),
-                diacraft_doc::WriteOrigin::Drawing,
+                &rdrawcraft_doc::CellAddr::direct(name),
+                rdrawcraft_doc::CellEdit::Value(rdrawcraft_doc::Value::from_text(value)),
+                rdrawcraft_doc::WriteOrigin::Drawing,
             )
             .unwrap();
         }
@@ -974,20 +978,20 @@ fn moving_one_of_64_stacked_instances_of_a_big_master_merges_no_row_for_the_snap
         "snap.set",
         json!({"glue_geometry": true, "glue_vertices": true, "intersections": true, "dynamic_grid": true, "alignment_box": true}),
     );
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     run(&mut s, "shape.move", json!({"ids": [100], "dx": 0.04, "dy": 0.03}));
-    let without = diacraft_doc::work::rows_merged();
+    let without = rdrawcraft_doc::work::rows_merged();
     run(&mut s, "edit.undo", json!({}));
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let moved = run(&mut s, "shape.move", json!({"ids": [100], "dx": 0.04, "dy": 0.03, "snap": true}));
-    let with = diacraft_doc::work::rows_merged();
+    let with = rdrawcraft_doc::work::rows_merged();
     eprintln!("rows merged by a move of one of 64 instances of a master of 100,000 rows: {without} without the snap, {with} with it");
     assert_eq!(with, without, "the snap merged {} rows: {moved}", with.saturating_sub(without));
     assert!(moved["snap"]["truncated"].as_bool().unwrap_or(false), "a section left unread is said: {moved}");
     // A box dropped on it, and the settings asked for: the same.
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let at = run(&mut s, "snap.at", json!({"page": 1, "left": 5.53, "bottom": 3.03, "right": 6.53, "top": 4.03, "ids": [100]}));
-    assert_eq!(diacraft_doc::work::rows_merged(), 0, "{at}");
+    assert_eq!(rdrawcraft_doc::work::rows_merged(), 0, "{at}");
 }
 
 #[test]
@@ -995,10 +999,10 @@ fn a_word_a_file_made_huge_is_shown_cut_and_the_settings_are_read_all_the_same()
     // `snap.settings` shows the words as the document holds them, and a megabyte of text is not copied into every answer.
     let mut s = blank_session();
     s.edit("fixture", |doc| {
-        doc.set_snap_words(&diacraft_doc::SnapWords {
+        doc.set_snap_words(&rdrawcraft_doc::SnapWords {
             snap: Some(std::sync::Arc::from("9".repeat(1 << 20))),
             glue: Some(std::sync::Arc::from("x".repeat(1 << 20))),
-            ..diacraft_doc::SnapWords::default()
+            ..rdrawcraft_doc::SnapWords::default()
         });
         Ok(())
     })

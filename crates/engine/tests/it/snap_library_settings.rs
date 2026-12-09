@@ -2,12 +2,12 @@
 //! and the F1 re-review's items; the helpers `snap_turned_sides.rs` (row 3) shares. Each test names the spec's R and V number it pins. The settings are the spec's "Settings for vectors" (see `snap_adoption.rs`): the Snap and Glue switches, guides and the
 //! dynamic grid on, the grid and the ruler off, a 20 by 20 inch page, 96 screen points to an inch; every shape a plain rectangle with a visible line.
 
-use diacraft_doc::{Document, ShapeType};
-use diacraft_engine::Session;
-use diacraft_engine::draw::{connection_points, drop_shape, shape_corners};
-use diacraft_engine::snap::{Rect, box_of};
-use diacraft_engine::stencil::find_master;
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Document, ShapeType};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::{connection_points, drop_shape, shape_corners};
+use rdrawcraft_engine::snap::{Rect, box_of};
+use rdrawcraft_engine::stencil::find_master;
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 use serde_json::{Value, json};
 
 use crate::{blank_session, run};
@@ -238,7 +238,7 @@ fn the_nearest_place_ahead_stops_the_key_whatever_its_rank_and_a_better_ranked_o
 
 /// What `snap.at` says of `corner_boxes` for a box that is the box of the shapes `ids`.
 fn corner_boxes_of(s: &mut Session, ids: &[u32]) -> Value {
-    let b = diacraft_engine::snap::bounds_of(s.document().unwrap(), 1, ids).unwrap().rect;
+    let b = rdrawcraft_engine::snap::bounds_of(s.document().unwrap(), 1, ids).unwrap().rect;
     let r = run(s, "snap.at", json!({"page": 1, "left": b.x0, "bottom": b.y0, "right": b.x1, "top": b.y1, "ids": ids}));
     r["corner_boxes"].clone()
 }

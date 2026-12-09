@@ -32,8 +32,8 @@
 
 use std::collections::{HashMap, HashSet};
 
-use diacraft_calc::Changes;
-use diacraft_doc::{Cell, CellAddr, CellEdit, Document, ShapeRef, SheetRef, Value};
+use rdrawcraft_calc::Changes;
+use rdrawcraft_doc::{Cell, CellAddr, CellEdit, Document, ShapeRef, SheetRef, Value};
 
 use super::arrange::{SAME_PLACE, tidy_angle};
 use super::layers::refuse_locked_member;
@@ -366,7 +366,7 @@ pub struct ShapePlacement {
 pub const MAX_NAME_CHARS: usize = 256;
 
 /// The name a shape is shown by.
-fn name_of(shape: &diacraft_doc::Shape) -> String {
+fn name_of(shape: &rdrawcraft_doc::Shape) -> String {
     let named = shape.name.as_deref().filter(|n| !n.is_empty()).or_else(|| shape.name_u.as_deref().filter(|n| !n.is_empty()));
     named.map_or_else(|| format!("Sheet.{}", shape.id), |name| name.chars().take(MAX_NAME_CHARS).collect())
 }
@@ -462,7 +462,7 @@ mod tests {
 
     use std::sync::Arc;
 
-    use diacraft_doc::{Connect, Connects, Shape, ShapeList};
+    use rdrawcraft_doc::{Connect, Connects, Shape, ShapeList};
 
     use super::*;
     use crate::draw::scan::NODES_WALKED;
@@ -529,16 +529,17 @@ mod tests {
         if let Some(page) = crate::draw::page_mut(&mut doc, 1) {
             let mut shapes = Vec::with_capacity(n as usize);
             for id in 1..=n {
-                let mut sheet = diacraft_doc::Sheet::default();
+                let mut sheet = rdrawcraft_doc::Sheet::default();
                 for (name, value) in [("PinX", "5"), ("PinY", "5"), ("Width", "2"), ("Height", "1")] {
-                    sheet.cells.insert(diacraft_doc::CellName::new(name), Cell::constant(Value::from_text(value)).with_unit("IN"));
+                    sheet.cells.insert(rdrawcraft_doc::CellName::new(name), Cell::constant(Value::from_text(value)).with_unit("IN"));
                 }
                 sheet
                     .cells
-                    .insert(diacraft_doc::CellName::new("LocPinX"), Cell::with_formula("Width*0.5", Some(Value::from_text("1"))).with_unit("IN"));
-                sheet
-                    .cells
-                    .insert(diacraft_doc::CellName::new("LocPinY"), Cell::with_formula("Height*0.5", Some(Value::from_text("0.5"))).with_unit("IN"));
+                    .insert(rdrawcraft_doc::CellName::new("LocPinX"), Cell::with_formula("Width*0.5", Some(Value::from_text("1"))).with_unit("IN"));
+                sheet.cells.insert(
+                    rdrawcraft_doc::CellName::new("LocPinY"),
+                    Cell::with_formula("Height*0.5", Some(Value::from_text("0.5"))).with_unit("IN"),
+                );
                 let mut shape = Shape::new(id);
                 shape.sheet = Arc::new(sheet);
                 shapes.push(Arc::new(shape));

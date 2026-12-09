@@ -1,5 +1,5 @@
 //! What the reader keeps of the package and of the document's own parts, as data in the model (the native-format design's §3.4 and §4.2): the font faces, `meta.xml`,
-//! `settings.xml`, the roots of the parts, `mimetype`, the manifest's rows and the package entries no model field reads. A `.diacraft` file keeps no original, so **whatever the model
+//! `settings.xml`, the roots of the parts, `mimetype`, the manifest's rows and the package entries no model field reads. A `.rdrawcraft` file keeps no original, so **whatever the model
 //! does not hold here is lost the day a drawing opened from an `.odg` is saved as one**. The model holds this data **as the file had it when it was read**: it follows the file
 //! where a model writer needs it, by [`crate::read_package_data`] and [`crate::PackageData::put`] (`package_data.rs`), since a splice save writes some of it anew.
 //!
@@ -24,7 +24,7 @@
 //!   name it gives, with all its attributes but that one.
 //! * **The package entries**: every file and folder the model does not read as something else is a [`Part`] of [`Format::Odf`] in the order of the archive's directory, its bytes **shared with
 //!   the package** (never a copy), its role by its name ([`role_of`]). What the model reads as something else, and so is no part: `mimetype`, the manifest, `content.xml`, `styles.xml`,
-//!   `meta.xml` and `settings.xml` when they are read into fields, DiaCraft's own document file, and a picture a frame shows.
+//!   `meta.xml` and `settings.xml` when they are read into fields, RDrawCraft's own document file, and a picture a frame shows.
 //!
 //! # Cost
 //!
@@ -38,8 +38,8 @@ use std::hash::{DefaultHasher, Hash, Hasher};
 use std::mem::size_of;
 use std::sync::Arc;
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{
     CustomProp, DocProps, Document, ExtData, FaceName, Format, Kept, MAX_PARTS, Part, PartRole, Passthrough, Placed, RawAttrs, RawElement, RawNode,
 };
 
@@ -50,7 +50,7 @@ use super::{ITEM_BYTES, Reader};
 use crate::error::OdgError;
 use crate::package::{MANIFEST_PATH, MIMETYPE_PATH, Package};
 
-/// Labelled choice: the most font faces a read holds, the cap the model gives its named definitions (`diacraft_doc::MAX_DEFINITIONS`). A real drawing declares
+/// Labelled choice: the most font faces a read holds, the cap the model gives its named definitions (`rdrawcraft_doc::MAX_DEFINITIONS`). A real drawing declares
 /// about ten; the face past this refuses the drawing, and nothing is left out.
 pub(crate) const MAX_FACES: usize = 65_536;
 
@@ -72,7 +72,7 @@ const CUSTOM: usize = priced(slot(size_of::<CustomProp>()) + 3 * held(ARC));
 /// ([`super::cost::priced`]). It was three items; counted, an entry kept 253 bytes in 5 allocations and was charged 4 items and its bytes, where the law asks
 /// 405.
 const PART: usize =
-    priced(held(ARC + size_of::<Part>()) + held(ARC + size_of::<Vec<diacraft_doc::Rel>>()) + slot(size_of::<Arc<Part>>()) + 3 * held(ARC));
+    priced(held(ARC + size_of::<Part>()) + held(ARC + size_of::<Vec<rdrawcraft_doc::Rel>>()) + slot(size_of::<Arc<Part>>()) + 3 * held(ARC));
 
 /// Items a manifest row, a root or a typed field of `meta.xml` costs beside its strings: a pair of an `Arc<str>` and a list of attributes, and a place in a list.
 const ENTRY: usize = (size_of::<(Arc<str>, RawAttrs)>() + ARC + size_of::<usize>()).div_ceil(ITEM_BYTES);
@@ -589,7 +589,7 @@ fn is_read_elsewhere(name: &str, meta_held: bool, settings_held: bool, pictures:
         MIMETYPE_PATH | MANIFEST_PATH | "content.xml" | "styles.xml" => true,
         "meta.xml" => meta_held,
         "settings.xml" => settings_held,
-        // DiaCraft's own entries (its document file and the entries its items name) are read by the reader of the items, and are no part of the OpenDocument package.
+        // RDrawCraft's own entries (its document file and the entries its items name) are read by the reader of the items, and are no part of the OpenDocument package.
         _ => {
             name.get(..crate::ext::items::FOLDER.len()).is_some_and(|head| head.eq_ignore_ascii_case(crate::ext::items::FOLDER))
                 || pictures.contains(name)
@@ -606,10 +606,10 @@ fn put_meta(doc: &mut Document, meta: Option<Meta>) {
         // **`dc:language` is the drawing's language**: the core language, as written, and `DocLangID`, when what is written is a language tag. A value
         // that says no language or is no tag (`German`) is the core language alone: the drawing is then in the language the person's settings say, or English.
         if let Some(language) =
-            meta.props.language.as_deref().filter(|l| diacraft_doc::lang::parse(l).is_ok() && !diacraft_doc::lang::is_no_language(l))
+            meta.props.language.as_deref().filter(|l| rdrawcraft_doc::lang::parse(l).is_ok() && !rdrawcraft_doc::lang::is_no_language(l))
         {
-            let cell = diacraft_doc::Cell::constant(diacraft_doc::Value::from_text(language));
-            Arc::make_mut(&mut doc.sheet).cells.insert(diacraft_doc::CellName::new("DocLangID"), cell);
+            let cell = rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text(language));
+            Arc::make_mut(&mut doc.sheet).cells.insert(rdrawcraft_doc::CellName::new("DocLangID"), cell);
         }
         doc.props = Arc::new(meta.props);
         doc.ext.make_mut().odf.meta = meta.kept;
@@ -759,7 +759,7 @@ mod tests {
     }
 
     fn el(text: &str) -> El {
-        diacraft_container::xml::parse(text.as_bytes()).expect("well-formed")
+        rdrawcraft_container::xml::parse(text.as_bytes()).expect("well-formed")
     }
 
     fn pair(k: &str, v: &str) -> (String, String) {

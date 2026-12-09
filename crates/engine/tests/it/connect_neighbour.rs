@@ -1,9 +1,9 @@
 //! The neighbour an AutoConnect arrow joins, `connector.neighbour`, and the two ways `connector.autoconnect` joins a shape that is
 //! already on the page: `existing` (a click on an arrow: the nearest neighbour in its direction, else a copy as before) and `to` (a drag from an arrow onto a shape).
 
-use diacraft_doc::Document;
-use diacraft_engine::draw::route::Dir;
-use diacraft_engine::draw::{neighbour, shape_corners};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::draw::route::Dir;
+use rdrawcraft_engine::draw::{neighbour, shape_corners};
 use serde_json::json;
 
 use crate::edit::{doc, drop_shape};
@@ -23,7 +23,7 @@ fn centre(d: &Document, id: u32) -> (f64, f64) {
 }
 
 /// Rectangles are 1.5 by 1 inch. Three in a row at the height of 4, 3 inches apart between centres: a gap of 1.5.
-fn row() -> (diacraft_engine::Session, u32, u32, u32) {
+fn row() -> (rdrawcraft_engine::Session, u32, u32, u32) {
     let mut s = blank_session();
     let a = drop_shape(&mut s, "rectangle", 3.0, 4.0);
     let b = drop_shape(&mut s, "rectangle", 6.0, 4.0);
@@ -196,7 +196,7 @@ fn a_join_that_cannot_be_made_is_refused_in_words_and_changes_nothing() {
     let connector = joined["id"].as_u64().unwrap() as u32;
     let fresh = drop_shape(&mut s, "rectangle", 3.0, 8.0);
     let before = snapshot(&s);
-    let refuse = |s: &mut diacraft_engine::Session, params: serde_json::Value, words: &[&str]| {
+    let refuse = |s: &mut rdrawcraft_engine::Session, params: serde_json::Value, words: &[&str]| {
         let e = s.execute("connector.autoconnect", &params).unwrap_err().to_string();
         for w in words {
             assert!(e.contains(w), "`{w}` not in {e} for {params}");

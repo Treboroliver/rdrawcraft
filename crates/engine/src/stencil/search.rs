@@ -10,7 +10,7 @@
 //! [`super::keywords`]. A master that is hidden is not found (the Shapes window leaves it out too).
 //!
 //! **Which stencils.** The built-in stencils (the ones a drawing has open first, in the window's order, then the others in the catalogue's: a stencil a template left closed
-//! is a stencil DiaCraft ships, which a search finds) and then the stencil files that are open, in the order they were opened.
+//! is a stencil RDrawCraft ships, which a search finds) and then the stencil files that are open, in the order they were opened.
 //!
 //! **Costs** (a hostile stencil: 100,000 masters, names and search words of megabytes). The query is at most [`MAX_QUERY_CHARS`] characters and [`MAX_QUERY_WORDS`] different
 //! words of at most [`MAX_WORD_CHARS`]; a query past them is refused in words (a word dropped from an AND would find more, not fewer). The search looks at **at most
@@ -22,7 +22,7 @@
 
 use std::ops::ControlFlow;
 
-use diacraft_doc::Master;
+use rdrawcraft_doc::Master;
 use serde_json::{Value, json};
 
 use super::opened::{OpenedStencil, OpenedStencils};
@@ -296,7 +296,7 @@ impl Outcome {
 }
 
 /// The text of a sheet's `ShapeKeywords` cell: its element text, else its `V`; nothing for a blank one.
-fn cell_text(sheet: &diacraft_doc::Sheet) -> Option<&str> {
+fn cell_text(sheet: &rdrawcraft_doc::Sheet) -> Option<&str> {
     let cell = sheet.cell("ShapeKeywords")?;
     cell.text().or_else(|| cell.value.as_ref().map(|v| v.text())).filter(|t| !t.trim().is_empty())
 }

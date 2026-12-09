@@ -1,4 +1,4 @@
-//! DiaCraft draw.io reader: finds a drawing in a file, decodes its pages (plain and compressed), and reads them into the ShapeSheet model within budgets. The design is
+//! RDrawCraft draw.io reader: finds a drawing in a file, decodes its pages (plain and compressed), and reads them into the ShapeSheet model within budgets. The design is
 //! the project's design of the draw.io import and the contract is (its vectors file).
 //! The reader is import only: nothing here writes a draw.io file.
 //!
@@ -9,7 +9,7 @@
 //!
 //! * [`sniff()`] says what a file is by its first bytes and never by its name: a file of pages (`mxfile`), a page with no wrapper, an SVG or a PNG image that may hold
 //!   a drawing, or a library of shapes. It looks at no more than 64 KiB, and claims nothing it cannot read, so that the engine goes on to the next reader.
-//! * [`read`] reads a file into a [`diacraft_doc::Document`] and a [`Report`]: the pages, named by R7 and made unique, in order, with their layers, shapes, outlines, fill and groups
+//! * [`read`] reads a file into a [`rdrawcraft_doc::Document`] and a [`Report`]: the pages, named by R7 and made unique, in order, with their layers, shapes, outlines, fill and groups
 //!   The connectors and the text and data of the shapes: each page is decoded (a plain page is the element, a compressed page goes through [`decode`]'s five steps), its settings, `defs` and cells are read ([`file`],
 //!   [`cells`], [`geom`]), and the cells become the model (`model`, below). What the tasks that follow make (pictures, stencils) is counted
 //!   in the temporary class `drawio_not_read_yet`, and not dropped without a word.
@@ -29,7 +29,7 @@
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
 #![forbid(unsafe_code)]
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 
 pub mod cells;
 pub mod decode;

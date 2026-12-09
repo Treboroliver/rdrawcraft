@@ -33,7 +33,7 @@
 
 use std::collections::HashMap;
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 
 use super::connectors::{ConnectorInfo, End, attach_connector_above};
 use super::read::Reader;
@@ -89,7 +89,7 @@ fn overlap(a: Rect, b: Rect) -> bool {
 
 /// The gap AutoConnect leaves on a page for an arrow `dir`, in drawing units.
 fn gap(reader: &Reader<'_>, page: u32, dir: Dir) -> f64 {
-    let sheet = diacraft_doc::SheetRef::Page(page);
+    let sheet = rdrawcraft_doc::SheetRef::Page(page);
     let cell = if dir.horizontal() { "AvenueSizeX" } else { "AvenueSizeY" };
     let held = reader.number(&sheet, cell);
     if held.is_finite() && held > 0.0 { held } else { DEFAULT_GAP * super::units_per_inch(reader.doc(), page) }
@@ -111,7 +111,7 @@ fn centre_for(source: Rect, dir: Dir, gap: f64, size: (f64, f64), slide: f64) ->
 pub fn autoconnect_centre(doc: &Document, page: u32, from: u32, dir: Dir, size: (f64, f64)) -> Option<P> {
     let reader = Reader::new(doc);
     let at = reader.find(page, from)?;
-    if reader.is_one_d(&diacraft_doc::SheetRef::Shape(at.clone())) {
+    if reader.is_one_d(&rdrawcraft_doc::SheetRef::Shape(at.clone())) {
         return None;
     }
     let source = bounds(&reader.corners(&at));
@@ -130,7 +130,7 @@ fn side_of(r: Rect, out: Dir) -> P {
 }
 
 /// The connection point of shape `at` that faces `dir` and is nearest `near`: its `IX`.
-fn facing(reader: &Reader<'_>, at: &diacraft_doc::ShapeRef, dir: Dir, near: P) -> Option<u32> {
+fn facing(reader: &Reader<'_>, at: &rdrawcraft_doc::ShapeRef, dir: Dir, near: P) -> Option<u32> {
     reader
         .connection_points(at)
         .into_iter()
@@ -150,10 +150,10 @@ fn obstacles(reader: &Reader<'_>, doc: &Document, page: u32, except: [u32; 2]) -
         .take(MAX_OBSTACLES)
         .enumerate()
         // A guide takes no place: it is an aid that holds `ShapePermeable*` 1, and its box, if a file gives it one, is not a shape.
-        .filter(|(_, s)| !except.contains(&s.id) && s.kind != diacraft_doc::ShapeType::Guide)
+        .filter(|(_, s)| !except.contains(&s.id) && s.kind != rdrawcraft_doc::ShapeType::Guide)
         .filter_map(|(i, _)| {
-            let at = diacraft_doc::ShapeRef { owner: diacraft_doc::Owner::Page(page), path: vec![u32::try_from(i).ok()?] };
-            if reader.is_one_d(&diacraft_doc::SheetRef::Shape(at.clone())) {
+            let at = rdrawcraft_doc::ShapeRef { owner: rdrawcraft_doc::Owner::Page(page), path: vec![u32::try_from(i).ok()?] };
+            if reader.is_one_d(&rdrawcraft_doc::SheetRef::Shape(at.clone())) {
                 return None;
             }
             Some(bounds(&reader.corners(&at)))
@@ -176,7 +176,7 @@ pub fn autoconnect(
     let (source, source_centre, gap) = {
         let reader = Reader::new(doc);
         let at = reader.find(page, from).ok_or_else(|| Problem::bad(format!("page {page} has no shape {from}")))?;
-        if reader.is_one_d(&diacraft_doc::SheetRef::Shape(at.clone())) {
+        if reader.is_one_d(&rdrawcraft_doc::SheetRef::Shape(at.clone())) {
             return Err(Problem::bad(format!("shape {from} is a connector and has no AutoConnect arrows")));
         }
         let source = bounds(&reader.corners(&at));
@@ -283,7 +283,7 @@ fn joined(doc: &Document, page: u32, a: u32, b: u32) -> bool {
 pub fn neighbour(doc: &Document, page: u32, from: u32, dir: Dir) -> Option<u32> {
     let reader = Reader::new(doc);
     let at = reader.find(page, from)?;
-    if reader.is_one_d(&diacraft_doc::SheetRef::Shape(at.clone())) {
+    if reader.is_one_d(&rdrawcraft_doc::SheetRef::Shape(at.clone())) {
         return None;
     }
     let source = bounds(&reader.corners(&at));
@@ -298,12 +298,12 @@ pub fn neighbour(doc: &Document, page: u32, from: u32, dir: Dir) -> Option<u32> 
     // The shapes in the lane, as (distance, offset across, ID, place in the page's list).
     let mut found: Vec<(f64, f64, u32, usize)> = Vec::new();
     for (i, s) in p.shapes.iter().take(MAX_OBSTACLES).enumerate() {
-        if s.id == from || s.del || s.kind == diacraft_doc::ShapeType::Guide || no_glue.contains(&s.id) {
+        if s.id == from || s.del || s.kind == rdrawcraft_doc::ShapeType::Guide || no_glue.contains(&s.id) {
             continue;
         }
         let Some(path) = u32::try_from(i).ok() else { break };
-        let candidate = diacraft_doc::ShapeRef { owner: diacraft_doc::Owner::Page(page), path: vec![path] };
-        if reader.is_one_d(&diacraft_doc::SheetRef::Shape(candidate.clone())) {
+        let candidate = rdrawcraft_doc::ShapeRef { owner: rdrawcraft_doc::Owner::Page(page), path: vec![path] };
+        if reader.is_one_d(&rdrawcraft_doc::SheetRef::Shape(candidate.clone())) {
             continue;
         }
         let b = bounds(&reader.corners(&candidate));
@@ -314,7 +314,7 @@ pub fn neighbour(doc: &Document, page: u32, from: u32, dir: Dir) -> Option<u32> 
     found.sort_by(|x, y| x.0.total_cmp(&y.0).then(x.1.total_cmp(&y.1)).then(x.2.cmp(&y.2)));
     // The nearest that a connector can be glued to: a shape with no connection point is glued to as a whole; one whose section is past what a call reads is passed over.
     let nearest = found.into_iter().find(|(.., i)| {
-        let candidate = diacraft_doc::ShapeRef { owner: diacraft_doc::Owner::Page(page), path: vec![u32::try_from(*i).unwrap_or(u32::MAX)] };
+        let candidate = rdrawcraft_doc::ShapeRef { owner: rdrawcraft_doc::Owner::Page(page), path: vec![u32::try_from(*i).unwrap_or(u32::MAX)] };
         reader.connection_points_within(&candidate, MAX_POINT_ROWS).is_some()
     })?;
     (!joined(doc, page, from, nearest.2)).then_some(nearest.2)
@@ -335,7 +335,7 @@ pub fn autoconnect_join(doc: &mut Document, page: u32, from: u32, dir: Dir, to: 
         let from_at = reader.find(page, from).ok_or_else(|| Problem::bad(format!("page {page} has no shape {from}")))?;
         let to_at = reader.find(page, to).ok_or_else(|| Problem::bad(format!("page {page} has no shape {to}")))?;
         for (id, at) in [(from, &from_at), (to, &to_at)] {
-            if reader.is_one_d(&diacraft_doc::SheetRef::Shape(at.clone())) {
+            if reader.is_one_d(&rdrawcraft_doc::SheetRef::Shape(at.clone())) {
                 return Err(Problem::bad(format!("shape {id} is a connector: AutoConnect joins shapes")));
             }
         }

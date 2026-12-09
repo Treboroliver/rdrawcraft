@@ -7,7 +7,7 @@
 //! * The cost of a row is its bytes: one event of the parser and a few steps of the walk. A file of the most rows a tree may have is 27 MB of text and some 0.6 seconds, and it deflates to a
 //!   few kilobytes (the container's ratio of 1,000 is the same for any XML part: a hostile page part of that size costs more per byte than the ledger does).
 
-use diacraft_native::read;
+use rdrawcraft_native::read;
 
 use crate::util::*;
 use crate::zipbuild::Item;
@@ -99,7 +99,7 @@ fn time_of(bytes: &[u8]) -> std::time::Duration {
     (0..3)
         .map(|_| {
             let start = std::time::Instant::now();
-            let _ = read(bytes, &diacraft_native::Limits::default());
+            let _ = read(bytes, &rdrawcraft_native::Limits::default());
             start.elapsed()
         })
         .min()

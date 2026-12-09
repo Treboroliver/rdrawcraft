@@ -1,13 +1,13 @@
-//! What the model's layout costs an edit after a `.diacraft` open (item 1, found and fixed): the same drawing of 12,000 distinct shapes is opened from
-//! its `.vsdx` and from its `.diacraft`, and 300 one-shape moves and 100 fills are run through the engine's commands, as CPU time, in a process of its own for each run.
+//! What the model's layout costs an edit after a `.rdrawcraft` open (item 1, found and fixed): the same drawing of 12,000 distinct shapes is opened from
+//! its `.vsdx` and from its `.rdrawcraft`, and 300 one-shape moves and 100 fills are run through the engine's commands, as CPU time, in a process of its own for each run.
 //! found that the sharing table of the `.vsdx` reader (one boxed stream and one `Vec` for each unit) spread the model in memory so that the edits after that read were slower; the
-//! `.diacraft` decoder's table (`sheetxml::model::share`) had the same shape, and the edits after a `.diacraft` open cost **1.31 to 1.47 times** those after a `.vsdx` open.
+//! `.rdrawcraft` decoder's table (`sheetxml::model::share`) had the same shape, and the edits after a `.rdrawcraft` open cost **1.31 to 1.47 times** those after a `.vsdx` open.
 //!
 //! **What the profile says** (`perf` 7.3.4, beast, 2026-11-21; a release build with line tables, the edit window only, both sides pinned to the cores of one cache group; the figures of
 //! a quiet and of a loaded machine differ, the counts of events do not). An edit works over the whole page: `calc` asks, for every formula of every shape, whether it reads beyond
 //! its own sheet (`list_cross_readers`, `classify`, `reach`), so each edit touches 1.6 million small objects of the model (the cells, the trees of the formulas, the sections, the rows)
 //! and makes and lets go of small objects of its own, which is why 55 to 60 percent of the cycles are in `malloc`, `realloc` and `free` and the rest in that walk, **on both sides**.
-//! What differs is not the work: the `.diacraft` side retires **4 percent fewer instructions** (80.5 against 83.9 billion), and has **twice the misses of the translation of
+//! What differs is not the work: the `.rdrawcraft` side retires **4 percent fewer instructions** (80.5 against 83.9 billion), and has **twice the misses of the translation of
 //! addresses** (71 against 37.5 million `dTLB` load misses), 16 percent more cache misses and 20 percent more demand fills from memory. A decode that shares nothing has the
 //! translation misses of the `.vsdx` side (37 million), and so has one that enters nothing in its table; one that enters the units with no streams has 54 million. So the cost is
 //! **the small allocations of the table, which the decode lets go of at its end**: they were all over the model, and the small objects of the edits were made in the holes they left.
@@ -16,7 +16,7 @@
 //!
 //! **What is left**, and what the bound below is: the cost is 1.12 to 1.27 times, 1.20 on the mean (eight runs of the old decoder, the new one and the `.vsdx` side at one time on
 //! separate cores, load 31 to 49), where the old table's was 1.31 to 1.47, 1.37 on the mean. A drawing the `.vsdx` reader makes has the objects of a shape in one block of memory
-//! that an edit walks from one end to the other. The `.diacraft` decoder lets go of a tree for every shape it reads, and the objects of the next shape that fit the chunks the tree
+//! that an edit walks from one end to the other. The `.rdrawcraft` decoder lets go of a tree for every shape it reads, and the objects of the next shape that fit the chunks the tree
 //! left are made in them: the objects of a shape are over a hundred kilobytes, and the walk jumps 64 KiB or more four times for each shape, against none (49,620 of 1.58 million steps
 //! against 343), so the same lines are fetched without the prefetcher's help (demand fills from memory are 10 to 20 percent over). A decode that shares nothing has it too, so it is
 //! not the table. Cutting the allocations of the walk in `calc` (a `Vec` for each formula in `reach`, 45 percent of the instructions of an edit) makes the edits of both sides faster (a quarter on a quiet machine, up to half on a loaded one) and
@@ -25,19 +25,19 @@
 //!
 //! **What an edit costs now**. An edit no longer walks the page: `calc` keeps the readers of other sheets from one edit to the next (`ReaderIndex`, owned by the session) and
 //! compares the page in step with the copy before, so 300 moves cost 0.07 s where they cost 10.8 s (a release build with line tables, both sides pinned to one cache group, load 4 to 12, the least
-//! of five: `.vsdx` 0.069 s and `.diacraft` 0.076 s, 1.11; 100 fills 3.6 and 3.7 ms, 1.01), and the layout of the model that the walk made so costly is hidden. What an edit costs is counted in
+//! of five: `.vsdx` 0.069 s and `.rdrawcraft` 0.076 s, 1.11; 100 fills 3.6 and 3.7 ms, 1.01), and the layout of the model that the walk made so costly is hidden. What an edit costs is counted in
 //! `edit_index.rs` (the formulas `calc` was asked), and this test is the check that the two sides still cost alike.
 //!
 //! Timed, so it is `#[ignore]`d: run by hand, alone, on a quiet machine,
-//! `cargo test -p diacraft-engine --test it -- --ignored an_edit_after_a_diacraft_open --nocapture --test-threads=1` (not nextest: it ends a test at 120 seconds). Each run prints the machine's load beside its figures and waits (two
+//! `cargo test -p rdrawcraft-engine --test it -- --ignored an_edit_after_a_rdrawcraft_open --nocapture --test-threads=1` (not nextest: it ends a test at 120 seconds). Each run prints the machine's load beside its figures and waits (two
 //! minutes at the most) while the load is over 32; `NATIVE_SPEED_CPUS` names the cores both sides are pinned to (`taskset -c`), which a profile wants (on a processor whose cache
-//! groups differ, the two sides should have the same one). **It holds the `.diacraft` side to 1.25 times the `.vsdx` side (the least of the five runs of each)**: a bound that the
+//! groups differ, the two sides should have the same one). **It holds the `.rdrawcraft` side to 1.25 times the `.vsdx` side (the least of the five runs of each)**: a bound that the
 //! figures above keep to and the old table's (1.35 on the least of five) do not. The last run of it, in the test profile (`cargo test`), not pinned, load 10: 300 moves 104.1 and 117.4 ms of
 //! CPU (1.13), 100 fills 4.97 and 5.24 ms (1.05), the yardstick after the edits 31 to 37 ms on both sides (before a change, load 27 to 48: 300 moves 20.8 and 23.6 s, 100 fills 6.1 and 6.4 s).
 
 use std::process::Command;
 
-use diacraft_testkit::package::typical_drawing;
+use rdrawcraft_testkit::package::typical_drawing;
 use serde_json::json;
 
 use crate::native_common::Dir;
@@ -46,7 +46,7 @@ use crate::run;
 const FILE: &str = "NATIVE_SPEED_FILE";
 const MOVES: usize = 300;
 const FILLS: usize = 100;
-/// The most the least run of the `.diacraft` side may be, over the least run of the `.vsdx` side, in percent.
+/// The most the least run of the `.rdrawcraft` side may be, over the least run of the `.vsdx` side, in percent.
 const MOST_PERCENT: u64 = 125;
 
 /// The CPU time the process has used (user and system), in hundredths of a second.
@@ -114,7 +114,7 @@ fn perf_control(word: &str) {
 fn child() {
     let Ok(path) = std::env::var(FILE) else { return };
     let yard_before = yardstick();
-    let mut s = diacraft_engine::Session::new();
+    let mut s = rdrawcraft_engine::Session::new();
     let opened = cpu_ticks();
     run(&mut s, "file.open", json!({ "path": path }));
     let opening = cpu_ticks() - opened;
@@ -140,16 +140,16 @@ fn child() {
     );
 }
 
-/// Writes the drawing the timed test uses as `a.vsdx` and as `a.diacraft` in the folder `NATIVE_SPEED_KEEP` names, for a profiler to run a child on.
+/// Writes the drawing the timed test uses as `a.vsdx` and as `a.rdrawcraft` in the folder `NATIVE_SPEED_KEEP` names, for a profiler to run a child on.
 #[test]
 #[ignore = "writes two files for a run by hand: NATIVE_SPEED_KEEP names the folder"]
 fn keep_files() {
     let Ok(dir) = std::env::var("NATIVE_SPEED_KEEP") else { return };
-    let (vsdx, diacraft) = (format!("{dir}/a.vsdx"), format!("{dir}/a.diacraft"));
+    let (vsdx, rdrawcraft) = (format!("{dir}/a.vsdx"), format!("{dir}/a.rdrawcraft"));
     std::fs::write(&vsdx, typical_drawing(1, 12_000, None)).unwrap();
-    let mut s = diacraft_engine::Session::new();
+    let mut s = rdrawcraft_engine::Session::new();
     run(&mut s, "file.open", json!({ "path": vsdx }));
-    run(&mut s, "file.save_as", json!({ "path": diacraft }));
+    run(&mut s, "file.save_as", json!({ "path": rdrawcraft }));
 }
 
 /// What a child printed: its CPU time in hundredths of a second for the open (`open`) and in microseconds for the edits (`moves`, `fills`: the scheduler's count for the thread, since
@@ -213,49 +213,49 @@ fn run_child(path: &str) -> Timing {
 
 #[test]
 #[ignore = "timed: 12,000 shapes, 300 moves and 100 fills, ten times; run by hand, alone"]
-fn an_edit_after_a_diacraft_open_costs_no_more_than_after_a_vsdx_open() {
+fn an_edit_after_a_rdrawcraft_open_costs_no_more_than_after_a_vsdx_open() {
     let dir = Dir::new();
     let vsdx = dir.write("a.vsdx", &typical_drawing(1, 12_000, None));
-    let diacraft = dir.path("a.diacraft");
-    let mut s = diacraft_engine::Session::new();
+    let rdrawcraft = dir.path("a.rdrawcraft");
+    let mut s = rdrawcraft_engine::Session::new();
     run(&mut s, "file.open", json!({ "path": vsdx }));
-    run(&mut s, "file.save_as", json!({ "path": diacraft }));
+    run(&mut s, "file.save_as", json!({ "path": rdrawcraft }));
     drop(s);
     // Five rounds, each of the two in an order that alternates (the load of the machine moves from one run to the next by as much as the figures differ). Each run is told with the
     // load it began at and the yardstick's time before and after it.
     let mut vsdx_runs: Vec<Timing> = Vec::new();
-    let mut diacraft_runs: Vec<Timing> = Vec::new();
+    let mut rdrawcraft_runs: Vec<Timing> = Vec::new();
     for round in 0..5 {
         let (v, d) = if round % 2 == 0 {
             let v = run_child(&vsdx);
-            (v, run_child(&diacraft))
+            (v, run_child(&rdrawcraft))
         } else {
-            let d = run_child(&diacraft);
+            let d = run_child(&rdrawcraft);
             (run_child(&vsdx), d)
         };
         println!("SPEED round {round}: vsdx, {}", v.line());
-        println!("SPEED round {round}: diacraft, {}", d.line());
+        println!("SPEED round {round}: rdrawcraft, {}", d.line());
         vsdx_runs.push(v);
-        diacraft_runs.push(d);
+        rdrawcraft_runs.push(d);
     }
     let range = |runs: &[Timing], pick: fn(&Timing) -> u64| (runs.iter().map(pick).min().unwrap_or(0), runs.iter().map(pick).max().unwrap_or(0));
-    let (moves_v, moves_d) = (range(&vsdx_runs, |t| t.moves), range(&diacraft_runs, |t| t.moves));
-    let (fills_v, fills_d) = (range(&vsdx_runs, |t| t.fills), range(&diacraft_runs, |t| t.fills));
+    let (moves_v, moves_d) = (range(&vsdx_runs, |t| t.moves), range(&rdrawcraft_runs, |t| t.moves));
+    let (fills_v, fills_d) = (range(&vsdx_runs, |t| t.fills), range(&rdrawcraft_runs, |t| t.fills));
     let loads = |runs: &[Timing]| (runs.iter().map(|t| t.load).fold(f64::MAX, f64::min), runs.iter().map(|t| t.load).fold(0.0, f64::max));
     println!(
-        "SPEED moves: vsdx {moves_v:?}, diacraft {moves_d:?}; fills: vsdx {fills_v:?}, diacraft {fills_d:?} (the least and the most of five, in microseconds of CPU); the load: vsdx {:?}, diacraft {:?}",
+        "SPEED moves: vsdx {moves_v:?}, rdrawcraft {moves_d:?}; fills: vsdx {fills_v:?}, rdrawcraft {fills_d:?} (the least and the most of five, in microseconds of CPU); the load: vsdx {:?}, rdrawcraft {:?}",
         loads(&vsdx_runs),
-        loads(&diacraft_runs)
+        loads(&rdrawcraft_runs)
     );
     assert!(
         moves_d.0 * 100 <= moves_v.0 * MOST_PERCENT,
-        "300 moves after a .diacraft open: at the least {} against {:?} after a .vsdx open",
+        "300 moves after a .rdrawcraft open: at the least {} against {:?} after a .vsdx open",
         moves_d.0,
         moves_v
     );
     assert!(
         fills_d.0 * 100 <= fills_v.0 * MOST_PERCENT,
-        "100 fills after a .diacraft open: at the least {} against {:?} after a .vsdx open",
+        "100 fills after a .rdrawcraft open: at the least {} against {:?} after a .vsdx open",
         fills_d.0,
         fills_v
     );

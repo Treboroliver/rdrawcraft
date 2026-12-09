@@ -2,8 +2,8 @@
 //! places so that the ghost lands where `shape.drop` puts the shape. `MasterSpec::connection_offsets`, `snap::dropped_points` and `snap::drop_preview`: the
 //! shape a drop would make, found by dropping on a copy of the document (U49).
 
-use diacraft_engine::snap::{DropMaster, MAX_OWN_POINTS, counts, drop_preview, dropped_points, own_points, reset_counts};
-use diacraft_engine::stencil::{all_masters, find_master};
+use rdrawcraft_engine::snap::{DropMaster, MAX_OWN_POINTS, counts, drop_preview, dropped_points, own_points, reset_counts};
+use rdrawcraft_engine::stencil::{all_masters, find_master};
 use serde_json::json;
 
 use crate::{blank_session, run};
@@ -21,7 +21,7 @@ fn the_places_a_master_is_said_to_bring_are_the_places_its_drop_makes() {
             run(&mut s, "page.scale", json!({"page": 1, "paper": 1.0, "drawing": k}));
         }
         let page = s.document().unwrap().pages.get(0).unwrap().id;
-        let scale = diacraft_engine::draw::units_per_inch(s.document().unwrap(), page);
+        let scale = rdrawcraft_engine::draw::units_per_inch(s.document().unwrap(), page);
         assert!((scale - k).abs() < 1e-9, "the page is drawn at {k} to 1: {scale}");
         for spec in all_masters() {
             // What the drop would make, asked before it is made: the preview drops on a copy and changes nothing.
@@ -122,11 +122,11 @@ fn a_preview_is_one_drop_on_a_copy_and_costs_no_more_on_a_crowded_page() {
     assert_eq!(counts().drops, 1, "a structure made by code has no shape to drop on a copy");
 
     // The recalculation of a preview of a group at 100 to 1 (it writes `DropOnPageScale`, `Width` and `Height`): the same on a blank page and a page of 500 shapes and 300 connectors.
-    let steps = |s: &mut diacraft_engine::Session| {
+    let steps = |s: &mut rdrawcraft_engine::Session| {
         run(s, "page.scale", json!({"page": 1, "paper": 1.0, "drawing": 100.0}));
-        diacraft_calc::work::reset();
+        rdrawcraft_calc::work::reset();
         drop_preview(s.document().unwrap(), 1, DropMaster::Stock(class), (5.3, 4.1)).expect("a preview");
-        (diacraft_calc::work::commits(), diacraft_calc::work::steps())
+        (rdrawcraft_calc::work::commits(), rdrawcraft_calc::work::steps())
     };
     let blank = steps(&mut blank_session());
     let crowded = steps(&mut crate::edit_cost::big_page());
@@ -143,7 +143,7 @@ fn a_preview_is_one_drop_on_a_copy_and_costs_no_more_on_a_crowded_page() {
 /// box is), "Process" and "Decision" (the stencil tests' own: points at the middles of the sides).
 fn stencil_with_an_off_place_point() -> Vec<u8> {
     use crate::stencil_open::{CT_STENCIL, LOOK, box_cells, decision_master, ids, process_master};
-    use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape};
+    use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape};
     let point = r#"<Section N="Connection"><Row IX="0"><Cell N="X" V="0.6" F="Width*0.3"/><Cell N="Y" V="0.9" F="Height*0.9"/><Cell N="DirX" V="0"/><Cell N="DirY" V="1"/></Row></Section>"#;
     // The shape's box cells carry four points of their own; the master here keeps the geometry and the sizes, and has the one point.
     let cells = box_cells(2.0, 1.0);
@@ -163,7 +163,7 @@ fn stencil_with_an_off_place_point() -> Vec<u8> {
 #[test]
 fn the_places_a_file_master_is_said_to_bring_are_the_places_its_drop_makes() {
     use crate::stencil_open::Dir;
-    use diacraft_engine::snap::dropped_points_of_file;
+    use rdrawcraft_engine::snap::dropped_points_of_file;
     let dir = Dir::new();
     let path = dir.write("Offset.vssx", &stencil_with_an_off_place_point());
     // At 100 the masters' own scale is beyond the range of eight of the page's: the shape is the master's times the ratio, which is `k`.
@@ -204,7 +204,7 @@ fn the_places_a_file_master_is_said_to_bring_are_the_places_its_drop_makes() {
 #[test]
 fn a_file_master_previews_where_it_drops_by_a_point_off_the_places_of_its_box() {
     use crate::stencil_open::Dir;
-    use diacraft_engine::snap::{Extras, Query, Rect, SnapPage, SnapSettings, Subject, Use, box_of, dropped_points_of_file, snap_ext};
+    use rdrawcraft_engine::snap::{Extras, Query, Rect, SnapPage, SnapSettings, Subject, Use, box_of, dropped_points_of_file, snap_ext};
     let dir = Dir::new();
     let path = dir.write("Offset.vssx", &stencil_with_an_off_place_point());
     for k in [1.0, 2.0, 0.5] {
@@ -252,7 +252,7 @@ fn a_file_master_previews_where_it_drops_by_a_point_off_the_places_of_its_box() 
 }
 
 /// A timing for the report and not a check (a time moves with the load on the machine: the counted test above is the check): what one preview takes (the least of five) for each master of the built-in stencils,
-/// on a page at 100 to 1 that is blank, holds 1,000 shapes, holds 5,000, and (with the page blank) in a drawing that holds every master of the built-in stencils. Run with `cargo test -p diacraft-engine --test it what_a_preview_takes -- --ignored --nocapture`.
+/// on a page at 100 to 1 that is blank, holds 1,000 shapes, holds 5,000, and (with the page blank) in a drawing that holds every master of the built-in stencils. Run with `cargo test -p rdrawcraft-engine --test it what_a_preview_takes -- --ignored --nocapture`.
 #[test]
 #[ignore = "a timing for the report, not a check"]
 fn what_a_preview_takes_on_pages_of_different_sizes() {
@@ -264,18 +264,18 @@ fn what_a_preview_takes_on_pages_of_different_sizes() {
         s.edit("build", |doc| {
             for i in 0..shapes {
                 let (x, y) = (1.0 + f64::from(i % 100) * 0.8, 1.0 + f64::from(i / 100) * 0.5);
-                diacraft_engine::draw::drop_shape(doc, 1, rectangle, x, y)
-                    .map_err(|p| diacraft_engine::EngineError::Failed { cmd: "test".into(), msg: p.message })?;
+                rdrawcraft_engine::draw::drop_shape(doc, 1, rectangle, x, y)
+                    .map_err(|p| rdrawcraft_engine::EngineError::Failed { cmd: "test".into(), msg: p.message })?;
             }
             // Every master of the built-in stencils is in the drawing once, and the shapes are taken off the page again: what is left is a drawing that holds them all.
             if every_master {
                 for spec in all_masters().filter(|m| !m.makes_structure()) {
-                    diacraft_engine::draw::drop_shape(doc, 1, spec, 5.0, 5.0)
-                        .map_err(|p| diacraft_engine::EngineError::Failed { cmd: "test".into(), msg: p.message })?;
+                    rdrawcraft_engine::draw::drop_shape(doc, 1, spec, 5.0, 5.0)
+                        .map_err(|p| rdrawcraft_engine::EngineError::Failed { cmd: "test".into(), msg: p.message })?;
                 }
                 let ids: Vec<u32> = doc.page(1).map(|p| p.shapes.iter().map(|shape| shape.id).collect()).unwrap_or_default();
-                diacraft_engine::draw::delete_shapes(doc, 1, &ids)
-                    .map_err(|p| diacraft_engine::EngineError::Failed { cmd: "test".into(), msg: p.message })?;
+                rdrawcraft_engine::draw::delete_shapes(doc, 1, &ids)
+                    .map_err(|p| rdrawcraft_engine::EngineError::Failed { cmd: "test".into(), msg: p.message })?;
             }
             Ok(())
         })

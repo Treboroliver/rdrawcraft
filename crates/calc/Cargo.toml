@@ -1,10 +1,10 @@
 [package]
-name = "diacraft-calc"
+name = "rdrawcraft-calc"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "DiaCraft recalculation: an evaluator of ShapeSheet formulas over the document model, and an oracle that scores it against saved values"
+description = "RDrawCraft recalculation: an evaluator of ShapeSheet formulas over the document model, and an oracle that scores it against saved values"
 publish = false
 
 [lints]
@@ -24,26 +24,26 @@ no-overflow-checks = true
 test-support = []
 
 [dependencies]
-diacraft-color = { workspace = true }
-diacraft-doc = { workspace = true }
-diacraft-fonts = { workspace = true }
-diacraft-formula = { workspace = true }
-diacraft-geom = { workspace = true }
-diacraft-text = { workspace = true }
-diacraft-units = { workspace = true }
+rdrawcraft-color = { workspace = true }
+rdrawcraft-doc = { workspace = true }
+rdrawcraft-fonts = { workspace = true }
+rdrawcraft-formula = { workspace = true }
+rdrawcraft-geom = { workspace = true }
+rdrawcraft-text = { workspace = true }
+rdrawcraft-units = { workspace = true }
 jiff = { workspace = true }
 
 [dev-dependencies]
 # This crate's own tests may read the counts of its work, so they turn its `test-support` feature on, whichever package is tested.
-diacraft-calc = { workspace = true, features = ["test-support"] }
+rdrawcraft-calc = { workspace = true, features = ["test-support"] }
 # The document model's counts of the sections it looked at (a flood of `Tabs` markers is held to one look), the synthetic faces the text vectors
 # need (a letter exactly one em wide), and the text crate's counts of its work.
-diacraft-doc = { workspace = true, features = ["test-support"] }
-diacraft-fonts = { workspace = true, features = ["test-support"] }
-diacraft-text = { workspace = true, features = ["test-support"] }
+rdrawcraft-doc = { workspace = true, features = ["test-support"] }
+rdrawcraft-fonts = { workspace = true, features = ["test-support"] }
+rdrawcraft-text = { workspace = true, features = ["test-support"] }
 # The testkit depends on the engine, which will depend on this crate: Cargo allows that cycle for a dev-dependency (the doc crate's
 # own tests do the same).
-diacraft-testkit = { workspace = true }
+rdrawcraft-testkit = { workspace = true }
 
 # The properties that hold the walks and the dependency index to the answers of the ones they replaced.
 proptest = { workspace = true }

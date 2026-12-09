@@ -3,8 +3,8 @@
 //! Each hostile name has a defined result and a test: `../`, absolute, backslash, drive letter, empty, a dot at the end, a control
 //! character, case-only duplicates (in `package.rs`), a name smuggled through percent-encoding, and a name past the length limit.
 
-use diacraft_opc::name::{fold, rels_part_name, resolve};
-use diacraft_opc::{Limits, Package};
+use rdrawcraft_opc::name::{fold, rels_part_name, resolve};
+use rdrawcraft_opc::{Limits, Package};
 
 use crate::zipbuild::Item;
 use crate::{base_items, class_of_more, package_with};

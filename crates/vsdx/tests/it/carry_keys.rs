@@ -8,10 +8,10 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, OdfPage, OdfShape, OdfStyle, Style};
-use diacraft_opc::{Limits as OpcLimits, Package};
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, cell, shape};
-use diacraft_vsdx::{OriginalBytes, WriteOptions, Written, write_with};
+use rdrawcraft_doc::{Document, OdfPage, OdfShape, OdfStyle, Style};
+use rdrawcraft_opc::{Limits as OpcLimits, Package};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, cell, shape};
+use rdrawcraft_vsdx::{OriginalBytes, WriteOptions, Written, write_with};
 
 use crate::read_ok;
 
@@ -75,7 +75,7 @@ fn solution(bytes: &[u8]) -> String {
     String::from_utf8(Package::read(bytes, &OpcLimits::default()).unwrap().part(SOLUTION).unwrap().to_vec()).unwrap()
 }
 
-/// The keys of the style items of DiaCraft's part, as the start tags spell them: `kind` and the key attributes, without the stamp.
+/// The keys of the style items of RDrawCraft's part, as the start tags spell them: `kind` and the key attributes, without the stamp.
 fn style_items(bytes: &[u8]) -> Vec<String> {
     let part = solution(bytes);
     part.match_indices(r#"kind="style""#)
@@ -114,7 +114,7 @@ fn an_unedited_save_of_styles_that_share_a_name_or_pages_and_masters_that_share_
             if matches!(path, Path::Splice) && report.warning_counts.values().sum::<u64>() == 0 {
                 assert!(written.warnings.is_empty(), "{case}: an unedited save says nothing: {:?}", written.warnings);
             }
-            // No DiaCraft part is made for data there is none of.
+            // No RDrawCraft part is made for data there is none of.
             assert!(Package::read(&written.bytes, &OpcLimits::default()).unwrap().part(SOLUTION).is_none(), "{case}, {path:?}");
         }
     }

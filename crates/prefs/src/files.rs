@@ -1,7 +1,7 @@
 //! The files beside `config.toml`: custom dictionaries and AutoCorrect lists, their names, and the host that keeps them.
 //!
 //! **On the desktop** they are files of the config folder: `proofing/dictionaries/<name>.dic` and `proofing/autocorrect/<language>.tsv`. **In the browser** each is a `localStorage` key.
-//! **With no profile** (`DIACRAFT_NO_PREFS`, an empty `DIACRAFT_CONFIG_DIR`, a test) they are kept in memory for the run. The rest of the engine sees one thing, a [`FileHost`], and
+//! **With no profile** (`RDRAWCRAFT_NO_PREFS`, an empty `RDRAWCRAFT_CONFIG_DIR`, a test) they are kept in memory for the run. The rest of the engine sees one thing, a [`FileHost`], and
 //! names a file by a [`FileName`], which is a plain name in a folder of the kind and nothing else: the names come from `config.toml` and from commands, which are hostile.
 
 use thiserror::Error;

@@ -14,7 +14,7 @@ const RULE: &str = "============================================================
 const PROSE: usize = 96;
 const THIN: &str = "--------------------------------------------------------------------------------";
 
-/// How many crates (leaving DiaCraft's own out) each program is built from on a platform, and how many distinct texts those crates carry.
+/// How many crates (leaving RDrawCraft's own out) each program is built from on a platform, and how many distinct texts those crates carry.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Counts {
     pub label: String,
@@ -108,24 +108,24 @@ fn is_web(builds: &[Build]) -> bool {
 
 fn write_all(s: &mut String, a: &Assembly, builds: &[Build]) -> std::fmt::Result {
     let web = is_web(builds);
-    writeln!(s, "DiaCraft: third-party licences{}", if web { " (the web build)" } else { "" })?;
+    writeln!(s, "RDrawCraft: third-party licences{}", if web { " (the web build)" } else { "" })?;
     writeln!(s, "{RULE}\n")?;
     if web {
         para(
             s,
-            "DiaCraft is free software under the MIT License or the Apache License 2.0, at your option (LICENSE-MIT, LICENSE-APACHE, NOTICE). Its web build, `diacraft-web`, runs in a \
+            "RDrawCraft is free software under the MIT License or the Apache License 2.0, at your option (LICENSE-MIT, LICENSE-APACHE, NOTICE). Its web build, `rdrawcraft-web`, runs in a \
              browser as WebAssembly and is built from the Rust crates listed below, and from the Rust standard library. Each crate has its own licence, and the licence asks that its \
              notice and text go with the program. This file is that notice: it lists every crate the web build is built from, and gives each licence text once, with the crates that \
-             carry it. The two fonts and the pictures DiaCraft carries are in NOTICE and ATTRIBUTION.md. The desktop programs have a list of their own, THIRD-PARTY-LICENSES.txt, which \
+             carry it. The two fonts and the pictures RDrawCraft carries are in NOTICE and ATTRIBUTION.md. The desktop programs have a list of their own, THIRD-PARTY-LICENSES.txt, which \
              every download carries.",
         )?;
     } else {
         para(
             s,
-            "DiaCraft is free software under the MIT License or the Apache License 2.0, at your option (LICENSE-MIT, LICENSE-APACHE, NOTICE). Its programs, `diacraft` and \
-             `diacraft-cli`, are built from the Rust crates listed below, and from the Rust standard library. Each crate has its own licence, and the licence asks that its notice \
+            "RDrawCraft is free software under the MIT License or the Apache License 2.0, at your option (LICENSE-MIT, LICENSE-APACHE, NOTICE). Its programs, `rdrawcraft` and \
+             `rdrawcraft-cli`, are built from the Rust crates listed below, and from the Rust standard library. Each crate has its own licence, and the licence asks that its notice \
              and text go with the programs. This file is that notice: it lists every crate the programs are built from, on each platform, and gives each licence text once, with \
-             the crates that carry it. One crate, `libmimalloc-sys`, also compiles a C library into the programs; its entry says so. The two fonts and the pictures DiaCraft \
+             the crates that carry it. One crate, `libmimalloc-sys`, also compiles a C library into the programs; its entry says so. The two fonts and the pictures RDrawCraft \
              carries are in NOTICE and ATTRIBUTION.md, which come in the download too.",
         )?;
     }
@@ -142,8 +142,8 @@ fn write_all(s: &mut String, a: &Assembly, builds: &[Build]) -> std::fmt::Result
     para(
         s,
         &format!(
-            "The counts leave out DiaCraft's own {} crates, which are under DiaCraft's licence. A crate that offers a choice of licences (MIT OR Apache-2.0) is listed under \
-             the one DiaCraft uses it under: MIT where it is offered, then Apache-2.0. {}",
+            "The counts leave out RDrawCraft's own {} crates, which are under RDrawCraft's licence. A crate that offers a choice of licences (MIT OR Apache-2.0) is listed under \
+             the one RDrawCraft uses it under: MIT where it is offered, then Apache-2.0. {}",
             a.own.len(),
             if web {
                 "The web build also uses what the browser provides (WebAssembly, the canvas, WebGL and WebGPU), which is not part of the program."

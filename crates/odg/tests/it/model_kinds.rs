@@ -1,10 +1,10 @@
 //! What the engine's `.odg` save listed as lost on a new shape (`crates/engine/src/odgfile/flatten.rs`, the `KINDS` rows) survives a save from the model alone, through the real
-//! reader. Every shape is new to the model writer, so a loss here is a loss on every drawing that goes through `.diacraft`.
+//! reader. Every shape is new to the model writer, so a loss here is a loss on every drawing that goes through `.rdrawcraft`.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Row, Section, Shape, Value};
-use diacraft_odg::{Limits, WriteOptions, read, write_with};
+use rdrawcraft_doc::{Cell, CellName, Document, Row, Section, Shape, Value};
+use rdrawcraft_odg::{Limits, WriteOptions, read, write_with};
 
 use crate::model_write::blank;
 
@@ -12,7 +12,7 @@ use crate::model_write::blank;
 fn round(doc: &Document) -> (Document, Vec<&'static str>) {
     let written = write_with(doc, None, &WriteOptions::default()).unwrap_or_else(|e| panic!("the save is refused: {e}"));
     let (back, _) = read(&written.bytes, &Limits::default()).unwrap_or_else(|e| panic!("the file does not read: {e}"));
-    (back, written.notes.iter().map(diacraft_odg::SaveNote::class).collect())
+    (back, written.notes.iter().map(rdrawcraft_odg::SaveNote::class).collect())
 }
 
 /// The first shape of the first page of `doc`.
@@ -163,8 +163,8 @@ fn text_formatting_survives_a_model_save() {
         character.rows.push(Arc::new(row));
         sheet.sections.push(Arc::new(character));
         sheet.cells.insert(CellName::new("TextBkgnd"), Cell::constant(Value::from_text("#ffff00")));
-        s.text = Some(Arc::new(diacraft_doc::Text {
-            parts: vec![diacraft_doc::TextPart::Cp(0), diacraft_doc::TextPart::Chars(Arc::from("Hello")), diacraft_doc::TextPart::Cp(1)],
+        s.text = Some(Arc::new(rdrawcraft_doc::Text {
+            parts: vec![rdrawcraft_doc::TextPart::Cp(0), rdrawcraft_doc::TextPart::Chars(Arc::from("Hello")), rdrawcraft_doc::TextPart::Cp(1)],
             ..Default::default()
         }));
     }));
@@ -178,7 +178,7 @@ fn text_formatting_survives_a_model_save() {
     assert_eq!(size, Some(0.5), "the run's row comes back");
     assert_eq!(shape.sheet.cell("TextBkgnd").and_then(|c| c.value.clone()), Some(Value::from_text("#ffff00")));
     assert!(
-        shape.text.as_ref().is_some_and(|t| t.parts.iter().any(|p| matches!(p, diacraft_doc::TextPart::Cp(0)))),
+        shape.text.as_ref().is_some_and(|t| t.parts.iter().any(|p| matches!(p, rdrawcraft_doc::TextPart::Cp(0)))),
         "and the run's marker in the text"
     );
 }

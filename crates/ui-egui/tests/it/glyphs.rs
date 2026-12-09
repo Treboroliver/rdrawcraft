@@ -10,10 +10,10 @@
 //! **What was mended.** The proportional faces ended at Ubuntu Light, which has no arrows, so a notice that said "1 → 3" shows a box for the arrow where no machine face fills
 //! in. Hack, which the window carries already for its monospace text and has the arrows, the box-drawing and the block characters, now stands behind it in every proportional chain.
 
-use diacraft_engine::Session;
-use diacraft_ui_egui::DiacraftApp;
-use diacraft_ui_egui::fonts::{font_definitions, strong_family};
 use egui::{FontFamily, FontId, Key, MissingGlyphPolicy, Modifiers};
+use rdrawcraft_engine::Session;
+use rdrawcraft_ui_egui::RdrawcraftApp;
+use rdrawcraft_ui_egui::fonts::{font_definitions, strong_family};
 use serde_json::json;
 
 use crate::support::{Rest, Window, as_shipped, shipped_window, window};
@@ -50,7 +50,7 @@ fn has_glyph(window: &Window, family: FontFamily, c: char) -> bool {
 fn drawing(size: [f32; 2], shipped: bool) -> Window {
     let mut session = Session::new();
     session.execute("file.new", &json!({})).unwrap();
-    let app = DiacraftApp::new(session, None).with_inline_pictures(diacraft_ui_egui::render_worker::bundled_drawer());
+    let app = RdrawcraftApp::new(session, None).with_inline_pictures(rdrawcraft_ui_egui::render_worker::bundled_drawer());
     let mut w = if shipped { shipped_window(app, size) } else { window(app, size) };
     w.rest();
     w
@@ -79,7 +79,7 @@ fn a_notice_with_an_arrow_is_drawn_and_stays_the_notice() {
     session.execute("file.new", &json!({})).unwrap();
     let text = "Copied 1 \u{2192} 3 (the shape was made three times)";
     let mut w = window(
-        DiacraftApp::new(session, None).with_inline_pictures(diacraft_ui_egui::render_worker::bundled_drawer()).with_notice(text),
+        RdrawcraftApp::new(session, None).with_inline_pictures(rdrawcraft_ui_egui::render_worker::bundled_drawer()).with_notice(text),
         [900.0, 500.0],
     );
     w.rest();
@@ -172,7 +172,7 @@ fn a_notice_of_any_script_is_drawn_by_a_window_laid_out_as_shipped() {
     for (what, text) in hostile() {
         let mut session = Session::new();
         session.execute("file.new", &json!({})).unwrap();
-        let app = DiacraftApp::new(session, None).with_inline_pictures(diacraft_ui_egui::render_worker::bundled_drawer()).with_notice(&text);
+        let app = RdrawcraftApp::new(session, None).with_inline_pictures(rdrawcraft_ui_egui::render_worker::bundled_drawer()).with_notice(&text);
         let mut w = shipped_window(app, [900.0, 500.0]);
         w.rest();
         quiet(&w, what);
@@ -379,7 +379,7 @@ fn text_box(text: &str, walked: bool) -> Held {
             // The box has sent its text and closed: the shape's text is what the box held.
             let id = crate::editing::shape_ids(w)[0];
             let page = 1;
-            diacraft_engine::draw::text_view(w.state().session().document().unwrap(), page, id).map(|view| view.chars).unwrap_or_default()
+            rdrawcraft_engine::draw::text_view(w.state().session().document().unwrap(), page, id).map(|view| view.chars).unwrap_or_default()
         },
     );
     (w, held)
@@ -412,7 +412,7 @@ fn live_sheet_text(w: &mut Window) -> String {
 
 /// A window on a drawing whose one shape has a Width and a Height, with its ShapeSheet open.
 fn sheet_window() -> Window {
-    use diacraft_testkit::build::ShapeBuilder;
+    use rdrawcraft_testkit::build::ShapeBuilder;
     let shape = ShapeBuilder::new(10).cell_u("Width", "2", "IN").cell_u("Height", "1", "IN").cell("PinX", "4").cell("PinY", "4");
     let mut w = crate::sheet_window::window_on(crate::sheet_window::one_page(shape), [1400.0, 900.0]);
     as_shipped(&w);
@@ -476,10 +476,10 @@ fn hostile_drawing(text: &str, size: [f32; 2]) -> (Window, usize) {
     // a text that holds one leaves the page as it was: the other panels still get the text.
     session
         .edit("a name a file held", |doc| {
-            doc.rename_page(1, &page_name).map_err(|e| diacraft_engine::EngineError::Internal { cmd: "test".to_owned(), msg: e.to_string() })
+            doc.rename_page(1, &page_name).map_err(|e| rdrawcraft_engine::EngineError::Internal { cmd: "test".to_owned(), msg: e.to_string() })
         })
         .ok();
-    let mut w = shipped_window(DiacraftApp::new(session, None).with_inline_pictures(diacraft_ui_egui::render_worker::bundled_drawer()), size);
+    let mut w = shipped_window(RdrawcraftApp::new(session, None).with_inline_pictures(rdrawcraft_ui_egui::render_worker::bundled_drawer()), size);
     w.rest();
     let id = {
         let dropped = w.state_mut().execute("shape.drop", &json!({"master": "process", "page": 1, "x": 4.0, "y": 5.0})).unwrap();

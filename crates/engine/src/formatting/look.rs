@@ -6,7 +6,7 @@
 //! theme marker is asked of `calc` by running the cell's own formula on the sheet that asked, and a theme that cannot answer leaves the root
 //! style's cell; a cell with a formula and no value saved anywhere on the way is worked out
 //! the same way. So the controls show what the picture draws. The face of a
-//! run is read by the renderer's own function (`diacraft_render::FaceReader`), not by a copy of its rules here (`face.rs`).
+//! run is read by the renderer's own function (`rdrawcraft_render::FaceReader`), not by a copy of its rules here (`face.rs`).
 //!
 //! **Units**: a weight and a size are points on paper (the cells hold inches on paper); `rounding` is in the page's drawing
 //! units, as the cell holds it, and the command turns it into paper inches.
@@ -15,11 +15,11 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_calc::{Budget, CellAddress, CellError, EvalCtx, EvalOptions, Evaluator, OperandMode, Value as Calc};
-use diacraft_color::Rgba;
-use diacraft_doc::{CellAddr, Document, Reading, Resolved, Resolver, RowKey, ShapeRef, SheetRef, Text, TextPart, Value as Held};
-use diacraft_fonts::FontDb;
-use diacraft_render::with_face_reader;
+use rdrawcraft_calc::{Budget, CellAddress, CellError, EvalCtx, EvalOptions, Evaluator, OperandMode, Value as Calc};
+use rdrawcraft_color::Rgba;
+use rdrawcraft_doc::{CellAddr, Document, Reading, Resolved, Resolver, RowKey, ShapeRef, SheetRef, Text, TextPart, Value as Held};
+use rdrawcraft_fonts::FontDb;
+use rdrawcraft_render::with_face_reader;
 
 use super::effects::{GradientLook, ShadowLook, fx_look};
 use super::face::{Faces, query_fonts};
@@ -40,7 +40,7 @@ pub(crate) fn eval_ctx() -> EvalCtx {
 }
 
 /// The state `calc`'s evaluator borrows for the cells that hold a formula and no saved value: worked out with the cells they read worked out as well, with steps of
-/// their own ([`diacraft_render::UNSAVED_STEPS`], as the renderer's frame has) beside the themed cells'.
+/// their own ([`rdrawcraft_render::UNSAVED_STEPS`], as the renderer's frame has) beside the themed cells'.
 fn unsaved_ctx(steps: u64) -> EvalCtx {
     EvalCtx::new(EvalOptions { operands: OperandMode::Live, ..EvalOptions::default() }, Budget::with_steps(steps))
 }
@@ -100,7 +100,7 @@ impl<'a, 'c> Reader<'a, 'c> {
             res: Resolver::new(doc),
             ev: RefCell::new(Evaluator::new(doc, ctx)),
             themed: RefCell::new(HashMap::new()),
-            own: RefCell::new(unsaved_ctx(diacraft_render::UNSAVED_STEPS)),
+            own: RefCell::new(unsaved_ctx(rdrawcraft_render::UNSAVED_STEPS)),
             lent: None,
         }
     }
@@ -189,7 +189,7 @@ impl<'a, 'c> Reader<'a, 'c> {
         val
     }
 
-    fn val_of(&self, at: &SheetRef, addr: &CellAddr, value: Option<&diacraft_doc::Value>) -> Val {
+    fn val_of(&self, at: &SheetRef, addr: &CellAddr, value: Option<&rdrawcraft_doc::Value>) -> Val {
         let Some(value) = value else { return Val::Missing };
         match value.reading() {
             Reading::Number(n) => Val::Num(n),

@@ -29,12 +29,12 @@
 //! * **a part that breaks a constraint of XML Namespaces 1.0 is compared as bytes**, so the properties that read a part written another way as the same (written
 //!   back from its tree, a comment after the root, the orientation) ask it only of a part that keeps them ([`keeps_namespaces`], read from the standard's words).
 
-use diacraft_container::canon::{
+use rdrawcraft_container::canon::{
     CanonError, ContentDiff, Definition, EmptyPart, EmptyUnder, Entry, FreeNames, IgnoredUnder, KeyFold, Keyed, MAX_EMPTY_PART_BYTES, MAX_SHOWN,
     Name, ODF_TEXT_NAMESPACE, Placed, QKind, Qualified, Reference, Rules, Takes, Unordered, compare_entries,
 };
-use diacraft_container::xml::{El, Node, parse_with, to_bytes};
-use diacraft_container::{Work, XmlLimits};
+use rdrawcraft_container::xml::{El, Node, parse_with, to_bytes};
+use rdrawcraft_container::{Work, XmlLimits};
 
 /// The namespace whose attributes and elements count as nothing when only the second package has them: the one rule that orients the check.
 pub const QUIET: &str = "urn:x";

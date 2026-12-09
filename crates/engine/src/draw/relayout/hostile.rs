@@ -3,8 +3,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Connect, Connects, Document, Shape, ShapeList, Value};
-use diacraft_layout::{Direction, Style};
+use rdrawcraft_doc::{Cell, CellName, Connect, Connects, Document, Shape, ShapeList, Value};
+use rdrawcraft_layout::{Direction, Style};
 
 use super::{Request, relayout};
 use crate::draw::page_mut;
@@ -12,7 +12,7 @@ use crate::draw::read::FINDS;
 use crate::draw::scan::NODES_WALKED;
 
 fn cells(shape: &mut Shape, list: &[(&str, &str)]) {
-    let mut sheet = diacraft_doc::Sheet::default();
+    let mut sheet = rdrawcraft_doc::Sheet::default();
     for (name, value) in list {
         sheet.cells.insert(CellName::new(name), Cell::constant(Value::from_text(value)).with_unit("IN"));
     }

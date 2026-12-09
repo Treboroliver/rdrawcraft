@@ -4,12 +4,12 @@
 //! page on view as `ids`, or, when none is selected, the middle of the drawing area as `x` and `y`; the new callouts become the selection, so the yellow handle at the end of the leader shows
 //! (`edit/callout.rs`) and the text can be typed at once. The gallery is `ribbon/callouts.rs`.
 
-use diacraft_engine::{EngineError, Result};
+use rdrawcraft_engine::{EngineError, Result};
 use serde_json::{Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Whether a callout can be added now: the engine's `callout.insert` can run (a drawing is open).
     pub(crate) fn callout_enabled(&self) -> std::result::Result<(), String> {
         self.command_enabled("callout.insert")

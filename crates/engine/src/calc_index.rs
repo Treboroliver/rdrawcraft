@@ -2,7 +2,7 @@
 //!
 //! To say which cells an edit reaches, `calc` needs the cells that read a cell through another sheet. Found by asking every formula of the page, that was
 //! most of what an edit cost on a page of twelve thousand shapes. `calc` keeps the answer in a [`ReaderIndex`] and puts right what an edit replaced
-//! (`diacraft_calc::commit_changed_across`, which also goes after the cells of other pages that name a cell that changed); the index belongs to **the session** and is given to every commit the session's editing commands make, which are
+//! (`rdrawcraft_calc::commit_changed_across`, which also goes after the cells of other pages that name a cell that changed); the index belongs to **the session** and is given to every commit the session's editing commands make, which are
 //! made deep in those commands, where a document is held and no session (as the faces text is measured in are, `measure.rs`). A session enters its index
 //! for the time an edit runs ([`InUse`], taken by `Session::edit_if` around the command's closure and the refit that follows), and
 //! [`commit_changed`] is the one call the commands make: it uses the index of the session that is editing, and with none (a call outside an edit, a
@@ -17,8 +17,8 @@
 use std::cell::{Cell, RefCell};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use diacraft_calc::{Budget, Changes, CommitReport, EvalOptions, ReaderIndex, changes_between_with, commit_changed_across};
-use diacraft_doc::{CellAddr, Document, SheetRef};
+use rdrawcraft_calc::{Budget, Changes, CommitReport, EvalOptions, ReaderIndex, changes_between_with, commit_changed_across};
+use rdrawcraft_doc::{CellAddr, Document, SheetRef};
 
 /// The index a session keeps: shared with the thread that is editing for the time of an edit.
 #[derive(Debug, Default)]
@@ -77,7 +77,7 @@ pub(crate) fn shared_steps_left() -> Option<u64> {
 
 /// For as long as it lives, the commits made on this thread draw on **one budget of steps, `total`: the budget of one call**. Each commit is given what is left and takes
 /// off what it used, so the pages one call works out (the document's sheet or a style reaches every page) pass a total together and not one budget each: the budget of
-/// [`Budget::DEFAULT_STEPS`] is the budget of a whole document (`diacraft_calc::rules::DEFAULT_STEPS`), and a drawing of many pages each just under it was worked out in as many budgets, which
+/// [`Budget::DEFAULT_STEPS`] is the budget of a whole document (`rdrawcraft_calc::rules::DEFAULT_STEPS`), and a drawing of many pages each just under it was worked out in as many budgets, which
 /// a file made for it holds for hours. A commit that finds nothing left is refused as one that passed its budget is: the call is refused whole, in words. With none entered every commit has
 /// the budget it asks for, as it had.
 pub(crate) struct SharedSteps {
@@ -132,7 +132,7 @@ impl Drop for EveryPage {
     }
 }
 
-/// `diacraft_calc::commit_changed` for what an editing command changed: with the index of the session that is editing, if one is, and within the steps the call has left, if it shares a
+/// `rdrawcraft_calc::commit_changed` for what an editing command changed: with the index of the session that is editing, if one is, and within the steps the call has left, if it shares a
 /// budget ([`SharedSteps`]).
 pub(crate) fn commit_changed(doc: &mut Document, budget: &Budget, options: EvalOptions, page: u32, changes: &Changes) -> CommitReport {
     let every = EVERY_PAGE.get() && changes.whole_page && !changes.other_pages_worked;
@@ -179,19 +179,19 @@ pub(crate) fn ask<T>(question: impl FnOnce(&mut ReaderIndex, &Budget, EvalOption
     answer
 }
 
-/// Whether any sheet of `doc` names a master (`diacraft_calc::masters_are_named`), asked as [`ask`] asks.
+/// Whether any sheet of `doc` names a master (`rdrawcraft_calc::masters_are_named`), asked as [`ask`] asks.
 pub(crate) fn masters_are_named(doc: &Document) -> bool {
-    ask(|index, budget, options| diacraft_calc::masters_are_named(index, doc, budget, options))
+    ask(|index, budget, options| rdrawcraft_calc::masters_are_named(index, doc, budget, options))
 }
 
-/// Whether a sheet no page holds can read one of `cells`, written on such sheets (`diacraft_calc::read_off_the_pages`), asked as [`ask`] asks.
+/// Whether a sheet no page holds can read one of `cells`, written on such sheets (`rdrawcraft_calc::read_off_the_pages`), asked as [`ask`] asks.
 pub(crate) fn read_off_the_pages(doc: &Document, cells: &[(SheetRef, CellAddr)]) -> bool {
-    ask(|index, budget, options| diacraft_calc::read_off_the_pages(index, doc, cells, budget, options))
+    ask(|index, budget, options| rdrawcraft_calc::read_off_the_pages(index, doc, cells, budget, options))
 }
 
-/// `diacraft_calc::changes_between` for what an editing command changed: with the index of the session that is editing, if one is, which remembers the page it compared last.
+/// `rdrawcraft_calc::changes_between` for what an editing command changed: with the index of the session that is editing, if one is, which remembers the page it compared last.
 pub(crate) fn changes_between(before: &Document, after: &Document, page: u32) -> Changes {
-    let Some(kept) = current() else { return diacraft_calc::changes_between(before, after, page) };
+    let Some(kept) = current() else { return rdrawcraft_calc::changes_between(before, after, page) };
     let mut index = kept.lock().unwrap_or_else(PoisonError::into_inner);
     changes_between_with(&mut index, before, after, page)
 }

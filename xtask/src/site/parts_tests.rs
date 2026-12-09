@@ -84,7 +84,7 @@ const HEAD: &str = "<head><link rel=\"icon\" href=\"./i.png\"><link rel=\"module
 
 #[test]
 fn the_page_preloads_the_manifest_and_each_part_and_not_the_module_whole() {
-    let files = vec!["parts/diacraft-web-1-aa.wasm".to_owned(), "parts/diacraft-web-2-bb.wasm".to_owned()];
+    let files = vec!["parts/rdrawcraft-web-1-aa.wasm".to_owned(), "parts/rdrawcraft-web-2-bb.wasm".to_owned()];
     let page = parts::preloads(HEAD, &files).unwrap();
     assert!(!page.contains("g_bg.wasm"), "Trunk's preload of the module is gone: {page}");
     assert!(
@@ -93,7 +93,7 @@ fn the_page_preloads_the_manifest_and_each_part_and_not_the_module_whole() {
     );
     assert!(
         page.contains(
-            "<link rel=\"preload\" href=\"./manifest.json\" as=\"fetch\" crossorigin=\"anonymous\"><link rel=\"preload\" href=\"./parts/diacraft-web-1-aa.wasm\" as=\"fetch\" crossorigin=\"anonymous\"><link rel=\"preload\" href=\"./parts/diacraft-web-2-bb.wasm\" as=\"fetch\" crossorigin=\"anonymous\"></head>"
+            "<link rel=\"preload\" href=\"./manifest.json\" as=\"fetch\" crossorigin=\"anonymous\"><link rel=\"preload\" href=\"./parts/rdrawcraft-web-1-aa.wasm\" as=\"fetch\" crossorigin=\"anonymous\"><link rel=\"preload\" href=\"./parts/rdrawcraft-web-2-bb.wasm\" as=\"fetch\" crossorigin=\"anonymous\"></head>"
         ),
         "{page}"
     );
@@ -127,7 +127,7 @@ fn the_manifest_names_the_glue_the_parts_and_the_assets_with_their_sizes_and_has
     let listed = m["module"]["parts"].as_array().unwrap();
     assert_eq!(listed.len(), 1);
     let name = listed[0]["file"].as_str().unwrap();
-    assert_eq!(name, format!("parts/diacraft-web-1-{}.wasm", &parts::sha256(&bytes)[..16]));
+    assert_eq!(name, format!("parts/rdrawcraft-web-1-{}.wasm", &parts::sha256(&bytes)[..16]));
     assert_eq!(listed[0]["sha256"], parts::sha256(&bytes));
     assert_eq!(fs::read(out.path().join(name)).unwrap(), bytes);
     // All assets, by the keys the program asks for.
@@ -145,7 +145,10 @@ fn the_manifest_names_the_glue_the_parts_and_the_assets_with_their_sizes_and_has
         assert_eq!(file, format!("assets/{stem}-{}.{extension}", &parts::sha256(&on_disk)[..16]));
     }
     assert_eq!(fs::read(out.path().join(assets["splash"]["file"].as_str().unwrap())).unwrap(), b"splash picture");
-    assert_eq!(fs::read(out.path().join(assets["licenses"]["file"].as_str().unwrap())).unwrap(), b"DiaCraft: third-party licences (the web build)\n");
+    assert_eq!(
+        fs::read(out.path().join(assets["licenses"]["file"].as_str().unwrap())).unwrap(),
+        b"RDrawCraft: third-party licences (the web build)\n"
+    );
 }
 
 /// A module that is a header and one custom section of `payload` zero bytes: nothing but data, of the size a test needs.
@@ -237,14 +240,14 @@ fn a_part_that_is_missing_damaged_cut_short_or_renamed_is_refused() {
     refuses(
         |o| {
             let name = first_part(o);
-            fs::rename(o.path().join(&name), o.path().join("parts/diacraft-web-1-0000000000000000.wasm")).unwrap();
+            fs::rename(o.path().join(&name), o.path().join("parts/rdrawcraft-web-1-0000000000000000.wasm")).unwrap();
         },
         "names a file the build did not make",
     );
     refuses(
         |o| {
             let mut m = manifest(o);
-            m["module"]["parts"][0]["file"] = json!("parts/diacraft-web-1-0000000000000000.wasm");
+            m["module"]["parts"][0]["file"] = json!("parts/rdrawcraft-web-1-0000000000000000.wasm");
             write_manifest(o, &m);
         },
         "its name must be",
@@ -264,7 +267,7 @@ fn a_part_that_is_missing_damaged_cut_short_or_renamed_is_refused() {
         "is not in the app's folder",
     );
     // A file the manifest does not name should not be there.
-    refuses(|o| o.write("parts/diacraft-web-9-ffffffffffffffff.wasm", EMPTY_WASM), "does not name it");
+    refuses(|o| o.write("parts/rdrawcraft-web-9-ffffffffffffffff.wasm", EMPTY_WASM), "does not name it");
     refuses(|o| o.write("assets/other.png", "x"), "does not name it");
 }
 
@@ -385,7 +388,7 @@ fn an_asset_that_is_missing_damaged_or_over_its_limit_is_refused() {
     refuses(
         |o| {
             let mut m = manifest(o);
-            m["assets"]["splash"]["file"] = json!("assets/diacraft-splash-0000000000000000.png");
+            m["assets"]["splash"]["file"] = json!("assets/rdrawcraft-splash-0000000000000000.png");
             write_manifest(o, &m);
         },
         "its name must be",
@@ -415,10 +418,10 @@ fn an_asset_that_is_missing_damaged_or_over_its_limit_is_refused() {
 #[test]
 fn the_build_is_refused_when_what_the_repository_gives_it_is_missing_or_too_big() {
     for (file, diagnostic) in [
-        ("apps/diacraft-web/loader.js", "loader.js"),
-        ("apps/diacraft-web/_headers", "_headers"),
-        ("assets/branding/diacraft-splash.png", "diacraft-splash.png"),
-        ("assets/branding/diacraft-cover.png", "diacraft-cover.png"),
+        ("apps/rdrawcraft-web/loader.js", "loader.js"),
+        ("apps/rdrawcraft-web/_headers", "_headers"),
+        ("assets/branding/rdrawcraft-splash.png", "rdrawcraft-splash.png"),
+        ("assets/branding/rdrawcraft-cover.png", "rdrawcraft-cover.png"),
         ("THIRD-PARTY-LICENSES-WEB.txt", "THIRD-PARTY-LICENSES-WEB.txt"),
     ] {
         let root = repo();
@@ -428,7 +431,7 @@ fn the_build_is_refused_when_what_the_repository_gives_it_is_missing_or_too_big(
         assert!(error.contains(diagnostic), "{file}: {error}");
     }
     // Data over what the program takes of it is not copied into the site: it would only be refused by the program, at run time, on every visit.
-    for (file, limit) in [("assets/branding/diacraft-splash.png", 1u64 << 20), ("THIRD-PARTY-LICENSES-WEB.txt", 2 << 20)] {
+    for (file, limit) in [("assets/branding/rdrawcraft-splash.png", 1u64 << 20), ("THIRD-PARTY-LICENSES-WEB.txt", 2 << 20)] {
         let root = repo();
         fs::File::create(root.path().join(file)).unwrap().set_len(limit + 1).unwrap();
         let out = Dir::new("big");
@@ -496,7 +499,7 @@ fn a_page_full_of_tags_is_read_in_one_pass() {
     let (sender, receiver) = std::sync::mpsc::channel();
     let for_thread = page.clone();
     std::thread::spawn(move || {
-        let made = parts::preloads(&for_thread, &["parts/diacraft-web-1-aa.wasm".to_owned()]).map(|made| made.len());
+        let made = parts::preloads(&for_thread, &["parts/rdrawcraft-web-1-aa.wasm".to_owned()]).map(|made| made.len());
         let checked = parts::check_preloads_for_test(&for_thread, &[]);
         // `Err` only if the test has stopped waiting, which it has then failed.
         let _ = sender.send((made, checked.is_err()));

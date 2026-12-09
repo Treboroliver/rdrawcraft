@@ -1,16 +1,16 @@
 //! The person's settings: the one store of the window, the command line and the MCP server, for the language, translation and help features, the proofing options and
 //! the connection-point distance of Options.
 //!
-//! **What is kept, and where** (design 6.1). `config.toml`, with a `[section]` for each area, in the platform's config folder (`$XDG_CONFIG_HOME/diacraft/` or
-//! `~/.config/diacraft/` on Linux, `~/Library/Application Support/diacraft/` on macOS, `%APPDATA%\diacraft\` on Windows), through craft-settings: saved atomically, with a
+//! **What is kept, and where** (design 6.1). `config.toml`, with a `[section]` for each area, in the platform's config folder (`$XDG_CONFIG_HOME/rdrawcraft/` or
+//! `~/.config/rdrawcraft/` on Linux, `~/Library/Application Support/rdrawcraft/` on macOS, `%APPDATA%\rdrawcraft\` on Windows), through craft-settings: saved atomically, with a
 //! backup (`config.toml.bak`), a broken file moved aside (`config.broken-<time>.toml`) and a file from a newer build never written over. Beside it, `proofing/dictionaries/*.dic` and
-//! `proofing/autocorrect/<language>.tsv`, written whole through `craft-atomic`. In the browser the same text is the `localStorage` key `diacraft.config` and each file is a key
-//! `diacraft.proofing.<folder>/<name>` (`apps/diacraft-web`). **`DIACRAFT_NO_PREFS`** (set to anything) and an empty **`DIACRAFT_CONFIG_DIR`** open a profile in memory:
-//! nothing is read or written, and the run keeps its changes and its words until it ends. `DIACRAFT_CONFIG_DIR` set to a folder moves the profile there. Tests are isolated the
+//! `proofing/autocorrect/<language>.tsv`, written whole through `craft-atomic`. In the browser the same text is the `localStorage` key `rdrawcraft.config` and each file is a key
+//! `rdrawcraft.proofing.<folder>/<name>` (`apps/rdrawcraft-web`). **`RDRAWCRAFT_NO_PREFS`** (set to anything) and an empty **`RDRAWCRAFT_CONFIG_DIR`** open a profile in memory:
+//! nothing is read or written, and the run keeps its changes and its words until it ends. `RDRAWCRAFT_CONFIG_DIR` set to a folder moves the profile there. Tests are isolated the
 //! same way.
 //!
 //! **Who owns what.** [`EnginePrefs`] holds the sections the engine reads (`[proofing]`, `[autocorrect]`, `[language]`), so the command line and the MCP server read what the window
-//! does. The window's type holds those and its own (`diacraft_ui_egui::prefs_host::WindowPrefs`), and each program opens a [`Profile`] of its type on the same file: craft-settings merges
+//! does. The window's type holds those and its own (`rdrawcraft_ui_egui::prefs_host::WindowPrefs`), and each program opens a [`Profile`] of its type on the same file: craft-settings merges
 //! key by key and keeps keys a type does not know, so two programs with different types share one file safely.
 //!
 //! **A key is added by adding a field** to a section, or a section to a type that implements [`Prefs`]: the store holds no list of keys, names a change by reading the keys
@@ -53,7 +53,7 @@ pub use sections::{
 };
 pub use words::{MAX_DICT_FILE_BYTES, MAX_WORD_CHARS, MAX_WORDS, WordError, WordFile};
 
-/// The version of `config.toml`'s layout every program of DiaCraft writes. A program that finds a larger one in the file leaves it as it is.
+/// The version of `config.toml`'s layout every program of RDrawCraft writes. A program that finds a larger one in the file leaves it as it is.
 pub const SCHEMA_VERSION: u32 = 1;
 
 /// The most bytes of `config.toml`: a file past it is not settings and is moved aside unread (the real file is a few kilobytes).
@@ -77,5 +77,5 @@ pub(crate) fn many_keys_note(has: &str, keys: usize) -> String {
 
 /// What to tell the person about a file from a newer build.
 pub(crate) fn newer_note(file: u32, app: u32) -> String {
-    format!("config.toml was written by a newer DiaCraft (settings version {file}; this one reads {app}); it is shown and left as it is")
+    format!("config.toml was written by a newer RDrawCraft (settings version {file}; this one reads {app}); it is shown and left as it is")
 }

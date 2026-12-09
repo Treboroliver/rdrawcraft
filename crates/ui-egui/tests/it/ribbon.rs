@@ -1,10 +1,10 @@
 //! The tab row and the ribbon: the order of the tabs and of the groups on each tab (test vectors),
 //! what is enabled and what is not, and how the ribbon fits a window of any width.
 
-use diacraft_ui_egui::commands::known;
-use diacraft_ui_egui::ribbon::spec::{self, TabContext, all_tabs, tab_names, visible_tabs};
 use egui::Rect;
 use egui_kittest::kittest::{NodeT, Queryable};
+use rdrawcraft_ui_egui::commands::known;
+use rdrawcraft_ui_egui::ribbon::spec::{self, TabContext, all_tabs, tab_names, visible_tabs};
 use serde_json::json;
 
 use crate::support::{drawing_window, elements_named, run_command};

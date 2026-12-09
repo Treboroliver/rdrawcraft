@@ -3,10 +3,10 @@
 //! compared as written (`FreeNames::definition_references`, with `Takes` of more than one kind and lists of names). The vocabulary is this file's own: the ODF lists are in
 //! `crates/odg/tests/it/canon_extra_carrier.rs`. The check is oriented by the first rule, so no test here asks for the symmetric count of a document that has such markup.
 
-use diacraft_container::canon::{
+use rdrawcraft_container::canon::{
     ContentDiff, Definition, Entry, Found, FreeNames, KeyFold, Keyed, MAX_CHAIN, Name, Reference, Rules, SAME_FAMILY, Takes, compare_entries,
 };
-use diacraft_container::{Work, XmlLimits};
+use rdrawcraft_container::{Work, XmlLimits};
 
 const Q: &str = "urn:q";
 const fn n(local: &'static str) -> Name {

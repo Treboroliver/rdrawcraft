@@ -1,4 +1,4 @@
-//! DiaCraft colour: sRGB colours, theme colour slots and DrawingML-style colour transforms
+//! RDrawCraft colour: sRGB colours, theme colour slots and DrawingML-style colour transforms
 //! (tint, shade, luminance modulation/offset, alpha…), and the fixed palette of a colour index.
 //!
 //! The colour model is copied from DeckCraft's colour crate (`docs/provenance.md`). Cut: the colour-picker grid

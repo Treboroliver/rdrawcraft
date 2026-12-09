@@ -3,8 +3,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Value};
-use diacraft_odg::{Limits, WriteOptions, compare_content, read, write_with};
+use rdrawcraft_doc::{Cell, CellName, Document, Value};
+use rdrawcraft_odg::{Limits, WriteOptions, compare_content, read, write_with};
 
 use crate::build::{DRAWING, package};
 use crate::drawing::Drawing;
@@ -47,7 +47,7 @@ fn model_of(drawing: &Drawing) -> Document {
 
 fn written(doc: &Document) -> (String, String) {
     let bytes = write_with(doc, None, &WriteOptions::default()).unwrap_or_else(|e| panic!("the save is refused: {e}")).bytes;
-    let package = diacraft_odg::package::Package::read(&bytes, &Limits::default()).unwrap();
+    let package = rdrawcraft_odg::package::Package::read(&bytes, &Limits::default()).unwrap();
     let part = |name: &str| String::from_utf8(package.part(name).unwrap().to_vec()).unwrap();
     (part("content.xml"), part("styles.xml"))
 }
@@ -58,7 +58,7 @@ fn first_style(content: &str) -> &str {
     &content[at..content[at..].find("</style:style>").map(|n| at + n).unwrap()]
 }
 
-fn edit_first(doc: &mut Document, change: impl FnOnce(&mut diacraft_doc::Shape)) {
+fn edit_first(doc: &mut Document, change: impl FnOnce(&mut rdrawcraft_doc::Shape)) {
     let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
     change(Arc::make_mut(page.shapes.get_mut(0).unwrap()));
 }
@@ -120,7 +120,7 @@ fn a_shadow_the_file_held_is_written_as_held() {
 
 // ------------------------------------------------------------------------------------------------------------------------------------------------------------ the visit
 
-/// The shapes of a custom shape on the style `gr1` (a hatch and a shadow) and a line on `gr2` (a dash and a line end that DiaCraft did not draw).
+/// The shapes of a custom shape on the style `gr1` (a hatch and a shadow) and a line on `gr2` (a dash and a line end that RDrawCraft did not draw).
 fn every_held_group() -> Drawing {
     let custom = r#"<draw:custom-shape draw:style-name="gr1" svg:x="2cm" svg:y="3cm" svg:width="4cm" svg:height="2cm"><text:p/><draw:enhanced-geometry svg:viewBox="0 0 21600 21600" draw:type="rectangle"/></draw:custom-shape>"#;
     let line = r#"<draw:line draw:style-name="gr2" svg:x1="1cm" svg:y1="1cm" svg:x2="5cm" svg:y2="3cm"/>"#;
@@ -134,14 +134,17 @@ fn every_held_group() -> Drawing {
 }
 
 /// What a shape holds of the four groups a style's graphic properties are: group, attributes and stamp of each held value.
-type HeldValues = Vec<(String, Vec<(String, String)>, Option<diacraft_doc::Stamp>)>;
+type HeldValues = Vec<(String, Vec<(String, String)>, Option<rdrawcraft_doc::Stamp>)>;
 
 /// The held values of the shapes of the first page, as the reader holds them.
 fn held_of(doc: &Document) -> Vec<HeldValues> {
-    let graphic = |g: diacraft_doc::HeldGroup| {
+    let graphic = |g: rdrawcraft_doc::HeldGroup| {
         matches!(
             g,
-            diacraft_doc::HeldGroup::Fill | diacraft_doc::HeldGroup::Line | diacraft_doc::HeldGroup::LineEnds | diacraft_doc::HeldGroup::Shadow
+            rdrawcraft_doc::HeldGroup::Fill
+                | rdrawcraft_doc::HeldGroup::Line
+                | rdrawcraft_doc::HeldGroup::LineEnds
+                | rdrawcraft_doc::HeldGroup::Shadow
         )
     };
     doc.pages
@@ -162,15 +165,15 @@ fn held_of(doc: &Document) -> Vec<HeldValues> {
 }
 
 /// The document's `odf` data of a model.
-fn odf_of(doc: &Document) -> diacraft_doc::OdfDoc {
+fn odf_of(doc: &Document) -> rdrawcraft_doc::OdfDoc {
     doc.ext.get().map(|d| d.odf.clone()).unwrap_or_default()
 }
 
-/// **An `.odg` visit through DiaCraft has the same content** for the rows of the design's section 3.4 that this task writes: a drawing read, written from the model alone and read
+/// **An `.odg` visit through RDrawCraft has the same content** for the rows of the design's section 3.4 that this task writes: a drawing read, written from the model alone and read
 /// again holds the same definitions, layer set, other style families, font faces and master pages, the same held graphic values with the same stamps, and `styles.xml` has the same content
 /// as the file's (`compare_content`).
 #[test]
-fn an_odg_visit_through_diacraft_has_the_same_content() {
+fn an_odg_visit_through_rdrawcraft_has_the_same_content() {
     let mut extra_layer = Drawing::a4().page(RECT);
     extra_layer.masters = r#"<draw:layer-set><draw:layer draw:name="layout"/><draw:layer draw:name="Notes" draw:display="true"/></draw:layer-set><style:master-page style:name="Default" style:page-layout-name="PM1"/>"#.to_owned();
     let mut font = Drawing::a4().page(RECT);
@@ -206,10 +209,11 @@ fn an_odg_visit_through_diacraft_has_the_same_content() {
         let written = write_with(&before, None, &options).unwrap_or_else(|e| panic!("{name}: refused: {e}"));
         let (after, _) = read(&written.bytes, &Limits::default()).unwrap();
         let (b, a) = (odf_of(&before), odf_of(&after));
-        let definitions = |o: &diacraft_doc::OdfDoc| o.definitions.iter().map(|d| (d.family, d.name.clone(), d.element.clone())).collect::<Vec<_>>();
+        let definitions =
+            |o: &rdrawcraft_doc::OdfDoc| o.definitions.iter().map(|d| (d.family, d.name.clone(), d.element.clone())).collect::<Vec<_>>();
         assert_eq!(definitions(&b), definitions(&a), "{name}: the definitions");
         assert_eq!(b.layers, a.layers, "{name}: the layer set");
-        let common = |o: &diacraft_doc::OdfDoc| o.styles.iter().filter(|s| s.family.starts_with("common:")).cloned().collect::<Vec<_>>();
+        let common = |o: &rdrawcraft_doc::OdfDoc| o.styles.iter().filter(|s| s.family.starts_with("common:")).cloned().collect::<Vec<_>>();
         assert_eq!(common(&b), common(&a), "{name}: the other style families");
         let faces = |d: &Document| d.fonts.iter().map(|f| (f.name_u.clone(), f.ext.get().map(|e| e.odf.clone()))).collect::<Vec<_>>();
         assert_eq!(faces(&before), faces(&after), "{name}: the font faces");

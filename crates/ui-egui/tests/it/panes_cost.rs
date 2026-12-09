@@ -1,10 +1,10 @@
-//! The work the panes do on big drawings, **counted** and never timed (`diacraft_ui_egui::work`): a page of detailed shapes selected as a whole, and a
+//! The work the panes do on big drawings, **counted** and never timed (`rdrawcraft_ui_egui::work`): a page of detailed shapes selected as a whole, and a
 //! document with thousands of masters. What each frame does is bounded by what the pane shows, and what depends on the drawing is done once for each revision.
 
-use diacraft_engine::Session;
-use diacraft_ui_egui::DiacraftApp;
-use diacraft_ui_egui::render_worker::bundled_drawer;
-use diacraft_ui_egui::work;
+use rdrawcraft_engine::Session;
+use rdrawcraft_ui_egui::RdrawcraftApp;
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
+use rdrawcraft_ui_egui::work;
 use serde_json::json;
 
 use crate::fixture;
@@ -17,7 +17,7 @@ fn window_of(dir: &TempDir, bytes: &[u8]) -> Window {
     let path = fixture::write(dir.path(), "big.vsdx", bytes);
     let mut session = Session::new();
     session.execute("file.open", &json!({"path": path.to_str().unwrap()})).unwrap();
-    let mut w = fast_window(DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [1280.0, 900.0]);
+    let mut w = fast_window(RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [1280.0, 900.0]);
     w.rest();
     w
 }

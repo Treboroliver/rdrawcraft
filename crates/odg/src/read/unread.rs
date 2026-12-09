@@ -1,6 +1,6 @@
 //! What the document's containers hold that no field of the model reads (the native-format design's §3.4, "Elements kept whole"): `office:scripts`, a child of
 //! `office:body`, `office:drawing`, `office:master-styles` or a layer set that is not one this reader knows, and the attributes of those containers. A master page that holds no shape is
-//! no longer among them: it is kept whole, as a style of the family `master:master-page` (`pages.rs`), so that a copy writes it back where it stood. A `.diacraft` file keeps
+//! no longer among them: it is kept whole, as a style of the family `master:master-page` (`pages.rs`), so that a copy writes it back where it stood. A `.rdrawcraft` file keeps
 //! no original, so **whatever the model does not hold is lost the day a drawing opened from an `.odg` is saved as one**.
 //!
 //! # Where it goes
@@ -12,7 +12,7 @@
 //!   which holds its `style:name` (the one attribute that says which master page it is); its only child is the next container, or the child that is kept. The entry's place is the number
 //!   of children of the innermost container that the reader read and that came before the one kept, so that a writer puts it back among them where it was.
 //!
-//! A flat drawing holds none of it: it has no package to be saved as a `.diacraft` file from, and its root holds both parts' children.
+//! A flat drawing holds none of it: it has no package to be saved as a `.rdrawcraft` file from, and its root holds both parts' children.
 //!
 //! # Cost
 //!
@@ -20,8 +20,8 @@
 
 use std::sync::Arc;
 
-use diacraft_container::xml::El;
-use diacraft_doc::{Passthrough, RawAttrs, RawElement, RawNode};
+use rdrawcraft_container::xml::El;
+use rdrawcraft_doc::{Passthrough, RawAttrs, RawElement, RawNode};
 
 use super::Reader;
 use super::shapes::{element_cost, raw_element};
@@ -85,7 +85,7 @@ pub(crate) fn attrs(r: &mut Reader<'_>, key: &str, el: &El) -> Result<(), OdgErr
 
 impl Unread {
     /// Puts what was found in the document's ODF data (already charged).
-    pub(crate) fn put(self, slot: &mut diacraft_doc::OdfDoc) {
+    pub(crate) fn put(self, slot: &mut rdrawcraft_doc::OdfDoc) {
         if !self.nodes.is_empty() {
             slot.kept.kept = self.nodes;
         }

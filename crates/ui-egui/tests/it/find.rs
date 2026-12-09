@@ -2,8 +2,8 @@
 //! checked is the drawing's own text, the undo history and the window's state: the dialog is a floating window that does not shade the drawing area, Find Next selects the
 //! shape of a match and shows its page, and Replace and Replace All are the engine's `edit.replace`.
 
-use diacraft_ui_egui::DiacraftApp;
 use egui::{Key, Modifiers, vec2};
+use rdrawcraft_ui_egui::RdrawcraftApp;
 use serde_json::{Value, json};
 
 use crate::editing::{edit_window, key, type_text};
@@ -43,11 +43,11 @@ fn find_state(w: &Window) -> Value {
 fn text_of(w: &Window, page: usize, id: u32) -> String {
     let doc = w.state().session().document().unwrap();
     let page = doc.pages.get(page).unwrap().id;
-    diacraft_engine::draw::text_view(doc, page, id).unwrap().chars
+    rdrawcraft_engine::draw::text_view(doc, page, id).unwrap().chars
 }
 
 fn undo_steps(w: &Window) -> usize {
-    w.state().session().history().map_or(0, diacraft_engine::History::undo_len)
+    w.state().session().history().map_or(0, rdrawcraft_engine::History::undo_len)
 }
 
 /// Clicks the box named `name`, and types `text` into it.
@@ -399,7 +399,7 @@ fn the_dialog_needs_a_drawing_and_is_forgotten_with_it() {
     open(&mut w, "find");
     run_command(&mut w, "file.new", json!({}));
     assert!(find_state(&w).is_null(), "a new drawing has no dialog open");
-    let mut app = DiacraftApp::new(diacraft_engine::Session::new(), None);
+    let mut app = RdrawcraftApp::new(rdrawcraft_engine::Session::new(), None);
     assert!(app.execute("window.find", &json!({})).is_err(), "no drawing, no dialog");
 }
 
@@ -450,7 +450,7 @@ fn screen_rect(w: &Window, id: u32) -> egui::Rect {
     let rect = &state["pageRect"];
     let (left, top, height) = (rect[0].as_f64().unwrap() as f32, rect[1].as_f64().unwrap() as f32, rect[3].as_f64().unwrap() as f32);
     let ppi = state["pointsPerInch"].as_f64().unwrap() as f32;
-    let corners = diacraft_engine::draw::shape_corners(w.state().session().document().unwrap(), page, id).unwrap();
+    let corners = rdrawcraft_engine::draw::shape_corners(w.state().session().document().unwrap(), page, id).unwrap();
     let points: Vec<egui::Pos2> = corners.iter().map(|&(x, y)| egui::pos2(left + x as f32 * ppi, top + height - y as f32 * ppi)).collect();
     egui::Rect::from_points(&points)
 }

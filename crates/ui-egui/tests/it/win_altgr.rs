@@ -16,9 +16,9 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_testkit::build::ShapeBuilder;
 use egui::os::OperatingSystem;
 use egui::{Event, Key, Modifiers};
+use rdrawcraft_testkit::build::ShapeBuilder;
 use serde_json::{Value, json};
 
 use crate::editing::{edit_window, edit_window_with, key, shape_ids, three_shapes, type_text};
@@ -225,7 +225,7 @@ fn altgr_on_windows_types_into_a_shape_data_field_and_saves_nothing() {
     for how in BOTH {
         let asked = Arc::new(AtomicUsize::new(0));
         let counted = Arc::clone(&asked);
-        let picker: diacraft_ui_egui::SavePicker = Arc::new(move |_| {
+        let picker: rdrawcraft_ui_egui::SavePicker = Arc::new(move |_| {
             counted.fetch_add(1, Ordering::SeqCst);
             None
         });

@@ -1,11 +1,11 @@
-//! `file.open`: a VSDX package built in code (`diacraft-testkit`), opened from disk through the command. Every way it can fail leaves the
+//! `file.open`: a VSDX package built in code (`rdrawcraft-testkit`), opened from disk through the command. Every way it can fail leaves the
 //! open document as it was (the M2 plan's Review Focus 5).
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_engine::{EngineError, OpenProblem, Session};
-use diacraft_testkit::package::{CT_PAGE, MasterSpec, PageSpec, Pkg, VsdxBuilder, ZipItem, shape};
+use rdrawcraft_engine::{EngineError, OpenProblem, Session};
+use rdrawcraft_testkit::package::{CT_PAGE, MasterSpec, PageSpec, Pkg, VsdxBuilder, ZipItem, shape};
 use serde_json::{Value, json};
 
 use crate::{blank_session, check_session, run, snapshot};
@@ -16,7 +16,7 @@ struct Dir(PathBuf);
 impl Dir {
     fn new() -> Dir {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let dir = std::env::temp_dir().join(format!("diacraft-engine-open-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-engine-open-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&dir).unwrap();
         Dir(dir)
     }
@@ -205,7 +205,7 @@ fn the_session_holds_the_files_bytes_and_path_for_as_long_as_the_document_is_ope
     assert_eq!(source.path().to_str(), Some(path.as_str()));
     assert_eq!(result["file"]["bytes"], bytes.len());
     // The bytes are the file's own, so a part the model has no slot for can be found in them: the package reads from them.
-    let package = diacraft_opc::Package::read(source.bytes(), &diacraft_opc::Limits::default()).unwrap();
+    let package = rdrawcraft_opc::Package::read(source.bytes(), &rdrawcraft_opc::Limits::default()).unwrap();
     assert!(package.part("/visio/pages/page1.xml").is_some());
     // Edits, undo and redo move the document and not the file it was opened from.
     run(&mut s, "page.add", json!({}));
@@ -240,7 +240,7 @@ fn a_file_that_cannot_be_opened_leaves_the_source_as_it_was_and_a_new_open_repla
 // ----------------------------------------------------------------------------------------------------------- what the reply says
 
 #[test]
-fn the_reply_counts_the_extension_warning_and_says_what_the_diacraft_part_held() {
+fn the_reply_counts_the_extension_warning_and_says_what_the_rdrawcraft_part_held() {
     let dir = Dir::new();
     let mut s = Session::new();
     // A stencil under the macro-enabled drawing extension: one warning, and it is in the count.
@@ -248,16 +248,15 @@ fn the_reply_counts_the_extension_warning_and_says_what_the_diacraft_part_held()
     let result = run(&mut s, "file.open", json!({ "path": dir.write("a.vsdm", &stencil) }));
     assert_eq!(result["file"]["warning_count"], 1);
     assert_eq!(result["file"]["warnings"].as_array().unwrap().len(), 1);
-    assert_eq!(result["file"]["diacraft"], json!({ "state": "absent" }));
-    // DiaCraft's own part: loaded, with the version and the number of its elements; a part named so that is not readable says why.
-    let data =
-        r#"<SolutionXML Name="DiaCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="3"><dc:Item/><dc:Item/></dc:Data></SolutionXML>"#;
-    let with = VsdxBuilder::new().solution("DiaCraft", data).build();
+    assert_eq!(result["file"]["rdrawcraft"], json!({ "state": "absent" }));
+    // RDrawCraft's own part: loaded, with the version and the number of its elements; a part named so that is not readable says why.
+    let data = r#"<SolutionXML Name="RDrawCraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="3"><dc:Item/><dc:Item/></dc:Data></SolutionXML>"#;
+    let with = VsdxBuilder::new().solution("RDrawCraft", data).build();
     let result = run(&mut s, "file.open", json!({ "path": dir.write("b.vsdx", &with) }));
-    assert_eq!(result["file"]["diacraft"], json!({ "state": "loaded", "version": "3", "children": 2 }));
-    let broken = VsdxBuilder::new().solution("DiaCraft", r#"<SolutionXML Name="DiaCraft"><Other/></SolutionXML>"#).build();
+    assert_eq!(result["file"]["rdrawcraft"], json!({ "state": "loaded", "version": "3", "children": 2 }));
+    let broken = VsdxBuilder::new().solution("RDrawCraft", r#"<SolutionXML Name="RDrawCraft"><Other/></SolutionXML>"#).build();
     let result = run(&mut s, "file.open", json!({ "path": dir.write("c.vsdx", &broken) }));
-    assert_eq!(result["file"]["diacraft"], json!({ "state": "unreadable", "why": "no Data in the DiaCraft namespace" }));
+    assert_eq!(result["file"]["rdrawcraft"], json!({ "state": "unreadable", "why": "no Data in the RDrawCraft namespace" }));
 }
 
 #[test]
@@ -281,7 +280,7 @@ fn the_problem_words_are_fixed() {
 
 #[test]
 fn a_file_of_exactly_the_most_bytes_is_read_and_one_byte_more_is_refused() {
-    use diacraft_engine::file::{FileError, read_file};
+    use rdrawcraft_engine::file::{FileError, read_file};
     let dir = Dir::new();
     let path = dir.write("ten.bin", &[7u8; 10]);
     let path = std::path::Path::new(&path);
@@ -295,7 +294,7 @@ fn a_file_of_exactly_the_most_bytes_is_read_and_one_byte_more_is_refused() {
 #[cfg(unix)]
 #[test]
 fn a_link_is_followed_to_a_file_and_refused_to_a_folder_or_to_nothing() {
-    use diacraft_engine::file::{FileError, read_file};
+    use rdrawcraft_engine::file::{FileError, read_file};
     let dir = Dir::new();
     let file = dir.write("real.bin", b"abc");
     std::fs::create_dir(dir.path("folder")).unwrap();
@@ -313,7 +312,7 @@ fn a_link_is_followed_to_a_file_and_refused_to_a_folder_or_to_nothing() {
 #[cfg(unix)]
 #[test]
 fn a_pipe_is_refused_at_once_and_does_not_block_the_reader() {
-    use diacraft_engine::file::{FileError, read_file};
+    use rdrawcraft_engine::file::{FileError, read_file};
     let dir = Dir::new();
     let fifo = dir.path("pipe");
     // No `mkfifo` on the machine is no pipe to test with.
@@ -334,7 +333,7 @@ fn a_pipe_is_refused_at_once_and_does_not_block_the_reader() {
 #[test]
 fn a_socket_is_refused_as_not_a_file_without_being_opened() {
     // The path is looked at before it is opened: opening a socket is an error of its own, and opening a device can have effects.
-    use diacraft_engine::file::{FileError, read_file};
+    use rdrawcraft_engine::file::{FileError, read_file};
     let dir = Dir::new();
     let path = dir.path("sock");
     let _listener = std::os::unix::net::UnixListener::bind(&path).unwrap();

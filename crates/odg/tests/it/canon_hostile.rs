@@ -2,9 +2,9 @@
 //! and whose children are many, containers of many attributes, and parts that are each under the cap on one part and over it together. Every bound is a count
 //! of the work (`Work::canon_steps`, `Work::canon_bytes`) beside a yardstick of the same size made of plain content, and each refusal is in words.
 
-use diacraft_container::Work;
-use diacraft_container::canon::Found;
-use diacraft_odg::{Limits, compare_content, compare_content_counted};
+use rdrawcraft_container::Work;
+use rdrawcraft_container::canon::Found;
+use rdrawcraft_odg::{Limits, compare_content, compare_content_counted};
 
 use crate::build::{DRAWING, package, replace};
 use crate::drawing::Drawing;
@@ -285,7 +285,7 @@ fn the_readers_item_limit_holds_a_package_and_a_flat_file_too() {
 fn the_xml_a_package_holds_is_capped_at_the_byte() {
     let d = base().page("");
     let (pkg, flat) = (d.bytes(), Flat::of(&d).bytes());
-    let package = diacraft_odg::Package::read(&pkg, &Limits::default()).unwrap();
+    let package = rdrawcraft_odg::Package::read(&pkg, &Limits::default()).unwrap();
     let size = |name: &str| package.part(name).map_or(0, <[u8]>::len) as u64;
     let parts: u64 = ["content.xml", "styles.xml", "meta.xml", "settings.xml"].iter().map(|n| size(n)).sum();
     let with_manifest = parts + size("META-INF/manifest.xml");
@@ -308,8 +308,8 @@ fn the_xml_a_package_holds_is_capped_at_the_byte() {
 
 /// The items of the four parts of the package `bytes`, counted as the parser counts them.
 fn parts_items(bytes: &[u8]) -> usize {
-    use diacraft_container::xml;
-    let package = diacraft_odg::Package::read(bytes, &Limits::default()).unwrap();
+    use rdrawcraft_container::xml;
+    let package = rdrawcraft_odg::Package::read(bytes, &Limits::default()).unwrap();
     ["styles.xml", "content.xml", "meta.xml", "settings.xml"]
         .iter()
         .filter_map(|n| package.part(n))

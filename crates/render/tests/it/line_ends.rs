@@ -3,10 +3,10 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, Document, RowKey, Value};
-use diacraft_render::limits::{MAX_END_ROWS, MAX_END_SECTIONS, WORK_PER_DRAWN_SHAPE, WORK_PER_END_ROW};
-use diacraft_render::{Renderer, SkipKind};
-use diacraft_testkit::build::{MasterBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Cell, CellAddr, Document, RowKey, Value};
+use rdrawcraft_render::limits::{MAX_END_ROWS, MAX_END_SECTIONS, WORK_PER_DRAWN_SHAPE, WORK_PER_END_ROW};
+use rdrawcraft_render::{Renderer, SkipKind};
+use rdrawcraft_testkit::build::{MasterBuilder, ShapeBuilder};
 
 use crate::support::*;
 
@@ -146,7 +146,7 @@ fn a_line_end_whose_box_no_source_measures_is_reported_and_a_measured_one_is_not
 }
 
 /// A 5-column page of every line end from 1 to 45 at size class 3 and a weight of 0.015 inch, each with its number above it.
-fn gallery() -> diacraft_doc::Document {
+fn gallery() -> rdrawcraft_doc::Document {
     let mut p = page(8.0, 10.0);
     for number in 1..=45_i64 {
         let (row, col) = ((number - 1) / 5, (number - 1) % 5);
@@ -194,9 +194,9 @@ fn every_line_end_from_1_to_45_draws_a_mark_wider_than_its_line_and_the_gallery_
         }
         assert!(ink > 0, "number {number} draws no mark off the line");
     }
-    // `DIACRAFT_ENDS_GALLERY=/absolute/path.png cargo nextest run ... every_line_end_from_1_to_45` writes the picture to look at.
-    if let Ok(path) = std::env::var("DIACRAFT_ENDS_GALLERY") {
-        let out = diacraft_render::export::export_png(&mut diacraft_render::Renderer::new(), &doc, 1, 200.0).expect("exports");
+    // `RDRAWCRAFT_ENDS_GALLERY=/absolute/path.png cargo nextest run ... every_line_end_from_1_to_45` writes the picture to look at.
+    if let Ok(path) = std::env::var("RDRAWCRAFT_ENDS_GALLERY") {
+        let out = rdrawcraft_render::export::export_png(&mut rdrawcraft_render::Renderer::new(), &doc, 1, 200.0).expect("exports");
         std::fs::write(path, out.bytes).expect("writes the gallery");
     }
 }
@@ -204,7 +204,7 @@ fn every_line_end_from_1_to_45_draws_a_mark_wider_than_its_line_and_the_gallery_
 // ---- A line end that is a master (DD18). ----
 //
 // A master is a line end when its `PatternFlags` holds 2. Its pin goes on the line's end point and it is drawn pointing right, as tall as the line's
-// weight at Medium size. The tests below use DiaCraft's own filled diamond and masters of other forms a file may hold.
+// weight at Medium size. The tests below use RDrawCraft's own filled diamond and masters of other forms a file may hold.
 
 /// The side of the filled diamond's alignment box, in inches (its `Width` and its `Height`: `h`).
 const H: f64 = 0.05;
@@ -245,7 +245,7 @@ fn end_shape(w: f64, h: f64, pin: (f64, f64), sections: &[Vec<(f64, f64)>]) -> S
     shape
 }
 
-/// DiaCraft's filled diamond as a master shape.
+/// RDrawCraft's filled diamond as a master shape.
 fn diamond_shape() -> ShapeBuilder {
     end_shape(H, H, (H, H / 2.0), &[diamond()])
 }
@@ -407,7 +407,7 @@ fn a_files_custom_end_is_drawn_from_its_master_and_a_master_that_cannot_be_drawn
     }
     let shape = by_guid.pages.get_mut(0).and_then(|p| Arc::make_mut(p).shapes.get_mut(0)).map(Arc::make_mut).unwrap();
     Arc::make_mut(&mut shape.sheet).cells.insert(
-        diacraft_doc::CellName::new("EndArrow"),
+        rdrawcraft_doc::CellName::new("EndArrow"),
         Cell::with_formula("USE({12345678-1234-4234-8234-123456789ABC})", Some(Value::from_text("254"))),
     );
     let pic = draw(&by_guid);
@@ -670,7 +670,7 @@ fn a_custom_end_whose_master_has_no_size_or_whose_weight_is_huge_or_no_number_is
 /// A line of the gallery: from, to, weight in points, whether the diamond is at its begin and at its end, and the size class.
 type GalleryLine = ((f64, f64), (f64, f64), f64, bool, bool, i64);
 
-/// The diamond on lines of several weights and size classes, at the end and at both ends, and a fan of lines at other angles: the page to look at (`DIACRAFT_CUSTOM_ENDS_GALLERY=/absolute/path.png`
+/// The diamond on lines of several weights and size classes, at the end and at both ends, and a fan of lines at other angles: the page to look at (`RDRAWCRAFT_CUSTOM_ENDS_GALLERY=/absolute/path.png`
 /// writes it as a picture).
 fn custom_ends_gallery() -> Document {
     let mut lines: Vec<GalleryLine> = Vec::new();
@@ -725,9 +725,9 @@ fn the_custom_end_gallery_draws_every_end_from_its_master_and_can_be_written() {
     // The heaviest line, 6 points, at y 3.5 ending at x 3.2: its diamond is 20 weights (1.67 inches) long and 10 across, so 0.8 inch from its tip it is 0.8 across.
     let heavy = pic.at(3.2 - 0.8, 3.5 + 0.3);
     assert!(heavy[3] > 200 && heavy[0] < 100, "{heavy:?}");
-    // `DIACRAFT_CUSTOM_ENDS_GALLERY=/absolute/path.png cargo nextest run ... the_custom_end_gallery` writes the picture to look at.
-    if let Ok(path) = std::env::var("DIACRAFT_CUSTOM_ENDS_GALLERY") {
-        let out = diacraft_render::export::export_png(&mut diacraft_render::Renderer::new(), &doc, 1, 200.0).expect("exports");
+    // `RDRAWCRAFT_CUSTOM_ENDS_GALLERY=/absolute/path.png cargo nextest run ... the_custom_end_gallery` writes the picture to look at.
+    if let Ok(path) = std::env::var("RDRAWCRAFT_CUSTOM_ENDS_GALLERY") {
+        let out = rdrawcraft_render::export::export_png(&mut rdrawcraft_render::Renderer::new(), &doc, 1, 200.0).expect("exports");
         std::fs::write(path, out.bytes).expect("writes the gallery");
     }
 }
@@ -751,10 +751,10 @@ fn a_page_of_lines_that_name_one_master_is_counted_line_by_line_and_cut_by_the_w
         vec![("Tick", 2, sectioned(u32::try_from(MAX_END_SECTIONS).unwrap(), u32::try_from(MAX_END_ROWS / MAX_END_SECTIONS).unwrap()))],
     );
     let per_line = WORK_PER_DRAWN_SHAPE + u64::try_from(MAX_END_ROWS).unwrap() * WORK_PER_END_ROW;
-    let shape = diacraft_render::limits::WORK_PER_SHAPE + diacraft_render::limits::WORK_PER_DRAWN_SHAPE;
+    let shape = rdrawcraft_render::limits::WORK_PER_SHAPE + rdrawcraft_render::limits::WORK_PER_DRAWN_SHAPE;
     let drawn = |max_work: u64| {
         let mut renderer = Renderer::new();
-        renderer.set_limits(diacraft_render::Limits { max_work, ..diacraft_render::Limits::unlimited_time() });
+        renderer.set_limits(rdrawcraft_render::Limits { max_work, ..rdrawcraft_render::Limits::unlimited_time() });
         let pic = draw_with(&mut renderer, &doc);
         (pic, renderer.work_done())
     };

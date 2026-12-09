@@ -12,7 +12,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Section, Sheet};
+use rdrawcraft_doc::{Section, Sheet};
 
 use super::kit::{angle, length, plain, put, row, text};
 use crate::style::{Colour, Direction, Key, Paints, SHADOW_COLOUR, SHADOW_OFFSET, SHADOW_OPACITY, Style};

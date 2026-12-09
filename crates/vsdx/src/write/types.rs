@@ -30,10 +30,10 @@
 
 use std::collections::{HashMap, HashSet};
 
-use diacraft_opc::MAX_PACKAGE_XML_BYTES;
-use diacraft_opc::name::{fold, lenient_decode};
-use diacraft_opc::xml::{self, Node, SpanKind};
-use diacraft_opc::{CONTENT_TYPES_ITEM, item_name};
+use rdrawcraft_opc::MAX_PACKAGE_XML_BYTES;
+use rdrawcraft_opc::name::{fold, lenient_decode};
+use rdrawcraft_opc::xml::{self, Node, SpanKind};
+use rdrawcraft_opc::{CONTENT_TYPES_ITEM, item_name};
 
 use super::WriteError;
 use super::build::{element, with_prefix};
@@ -43,7 +43,7 @@ use super::parts::{NS_TYPES, Tree};
 const MAX_GAP: usize = 64;
 
 /// The rows of a stream: the `Default` rows as `(Extension, ContentType)` and the `Override` rows as `(PartName, ContentType)`, each in the order
-/// of the stream. A row that lacks an attribute is not a row, as `diacraft_opc` reads the stream.
+/// of the stream. A row that lacks an attribute is not a row, as `rdrawcraft_opc` reads the stream.
 type Rows = (Vec<(String, String)>, Vec<(String, String)>);
 
 /// Where the bytes of a child come from.
@@ -96,7 +96,7 @@ fn is_blank(node: &Node) -> bool {
     matches!(node, Node::Text(t) if crate::passthrough::is_blank(t))
 }
 
-/// The key of a part named by a row: its name with the escapes decoded and the case folded, as the reader of the stream (`diacraft_opc`) matches it.
+/// The key of a part named by a row: its name with the escapes decoded and the case folded, as the reader of the stream (`rdrawcraft_opc`) matches it.
 fn row_key(part_name: &str) -> String {
     fold(&lenient_decode(part_name))
 }
@@ -430,7 +430,7 @@ impl TypesTree {
             }
             return;
         }
-        // The name goes into the row as a part name is written in one (`diacraft_opc` reads it back the same): escaped where a name must be.
+        // The name goes into the row as a part name is written in one (`rdrawcraft_opc` reads it back the same): escaped where a name must be.
         let written = item_name(name).map_or_else(|| name.to_owned(), |item| format!("/{item}"));
         // `<Override PartName="" ContentType=""/>` is 38 bytes more than its two values.
         self.grown = self.grown.saturating_add(written.len()).saturating_add(content_type.len()).saturating_add(38);

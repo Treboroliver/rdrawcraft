@@ -10,8 +10,8 @@
 //! that width, in inches, with round joins, as well as filling it; a run with `slant` above 0 shears each glyph about its origin
 //! so a point `y` above the baseline moves right by `slant * y`.
 
-use diacraft_fonts::Face;
 use kurbo::{Rect, Size};
+use rdrawcraft_fonts::Face;
 
 use crate::model::Rgba;
 

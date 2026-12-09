@@ -1,4 +1,4 @@
-//! The review: each charge the reader makes for the attributes of DiaCraft's extension on a shape's style has a test that
+//! The review: each charge the reader makes for the attributes of RDrawCraft's extension on a shape's style has a test that
 //! fails when the charge is taken out.
 //!
 //! A mutation run that deletes statements found the charges of `ext/payload.rs` (a fragment's bytes, the cells and items its sheet reader spent, the nodes of a
@@ -6,7 +6,7 @@
 //! once large, and holds the growth of the items (or of the cells) the read charged to what the fragment stands for: a charge that is not made leaves the growth at
 //! what the other charges make of it, which is under the bound.
 
-use diacraft_odg::{Limits, ReadReport, read};
+use rdrawcraft_odg::{Limits, ReadReport, read};
 
 use crate::drawing::Drawing;
 
@@ -30,7 +30,7 @@ fn report_of(attrs: &str) -> ReadReport {
 }
 
 fn attrs_of(local: &str, fragment: &str) -> String {
-    format!(r#"diacraft:version="1" diacraft:id="7" diacraft:{local}="{}""#, value(fragment))
+    format!(r#"diacraft:version="1" diacraft:id="7" rdrawcraft:{local}="{}""#, value(fragment))
 }
 
 /// A `Sheet` fragment of `n` cells.

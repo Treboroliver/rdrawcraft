@@ -1,15 +1,15 @@
 //! Hostile names and hostile faces: a drawing names a font, and a font file may be damaged. Nothing here may panic, and the work
-//! has to stay bounded whatever the input is. Where a cost is the claim it is counted (`diacraft_fonts::work`: characters of a language
+//! has to stay bounded whatever the input is. Where a cost is the claim it is counted (`rdrawcraft_fonts::work`: characters of a language
 //! tag read, bytes read from a file, path elements held), which does not move with the load on the machine; the bounds on time that remain
 //! are hang guards of ten seconds or a minute, for tests that take well under a second.
 
 use std::time::{Duration, Instant};
 
-use diacraft_fonts::standin::key;
-use diacraft_fonts::synth::SynthFont;
-use diacraft_fonts::work;
-use diacraft_fonts::{FontDb, ShapeParams};
 use proptest::prelude::*;
+use rdrawcraft_fonts::standin::key;
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_fonts::work;
+use rdrawcraft_fonts::{FontDb, ShapeParams};
 
 use crate::{BOLD, REGULAR};
 
@@ -184,7 +184,7 @@ fn count_panics<T>(f: impl FnOnce() -> T) -> (T, usize) {
 }
 
 /// A synthetic face in a database of its own, whole: nothing has failed yet.
-fn whole_face() -> diacraft_fonts::Face {
+fn whole_face() -> rdrawcraft_fonts::Face {
     let mut db = FontDb::empty();
     assert_eq!(db.add_font_data(SynthFont::new("Panics").ascii(600).build()).added, 1);
     let face = db.pick("Panics", REGULAR);
@@ -200,7 +200,7 @@ fn whole_face() -> diacraft_fonts::Face {
 /// built fonts with eight values each; the same search on 0.41.0 found 256), so nothing here depends on a font that provokes one: the
 /// panic is injected where one would be raised. This one is raised by the test's own closure, outside the reader, in a face the
 /// database handed out; the tests at the end of this file raise it inside the reader (`Face::with_table_watch`).
-fn the_reader_panics(face: &diacraft_fonts::Face) -> (Option<()>, usize) {
+fn the_reader_panics(face: &rdrawcraft_fonts::Face) -> (Option<()>, usize) {
     count_panics(|| face.guarded_read(|| panic!("the reader met a table it could not take")))
 }
 
@@ -212,7 +212,7 @@ fn a_face_that_makes_the_reader_panic_is_set_aside_after_one_panic_and_says_so()
     assert!(face.is_broken());
     // From then on the face answers as one with nothing in it, without calling the reader again: the font is whole, and still
     // none of this reads it.
-    assert_eq!(face.outline_glyph(1), diacraft_fonts::Outline::Broken);
+    assert_eq!(face.outline_glyph(1), rdrawcraft_fonts::Outline::Broken);
     assert!(!face.covers('a'));
     assert_eq!(face.glyph_for('a'), 0);
     assert_eq!(face.advance(1), 500.0, "half an em, as for a face that can't say");
@@ -254,14 +254,14 @@ fn a_face_set_aside_stays_set_aside_for_every_clone_of_it() {
 // the test can make panic when one is asked for, so the panic is raised where a damaged font's would be: below the call a face makes.
 
 /// A face of a built font whose reader panics when it first asks for the `tag` table, which nothing read while the face was made.
-fn face_whose_reader_panics_on(tag: &'static [u8; 4]) -> diacraft_fonts::Face {
+fn face_whose_reader_panics_on(tag: &'static [u8; 4]) -> rdrawcraft_fonts::Face {
     use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::{Arc, Mutex, PoisonError};
     let armed = Arc::new(AtomicBool::new(false));
     let asked = Arc::new(Mutex::new(Vec::<[u8; 4]>::new()));
     let (armed_in, asked_in) = (armed.clone(), asked.clone());
     let bytes = SynthFont::new("Watched").ascii(600).chars("אב", 400).build();
-    let face = diacraft_fonts::Face::with_table_watch(bytes, move |t| {
+    let face = rdrawcraft_fonts::Face::with_table_watch(bytes, move |t| {
         asked_in.lock().unwrap_or_else(PoisonError::into_inner).push(t);
         if armed_in.load(Ordering::SeqCst) && &t == tag {
             panic!("the reader met a table it could not take: {}", String::from_utf8_lossy(&t));
@@ -293,9 +293,9 @@ fn a_panic_while_the_reader_reads_the_cmap_is_contained_and_sets_the_face_aside(
 fn a_panic_while_the_reader_reads_the_outlines_is_contained_and_sets_the_face_aside() {
     let face = face_whose_reader_panics_on(b"glyf");
     let (outline, panics) = count_panics(|| face.outline_glyph(1));
-    assert_eq!((outline, panics), (diacraft_fonts::Outline::Broken, 1));
+    assert_eq!((outline, panics), (rdrawcraft_fonts::Outline::Broken, 1));
     assert!(face.is_broken());
-    assert_eq!(face.outline_glyph(2), diacraft_fonts::Outline::Broken, "nothing is read from a face that is set aside");
+    assert_eq!(face.outline_glyph(2), rdrawcraft_fonts::Outline::Broken, "nothing is read from a face that is set aside");
     assert_eq!(face.glyph_for('a'), 0);
 }
 
@@ -321,7 +321,7 @@ fn a_panic_while_the_shaper_reads_the_layout_tables_is_contained_and_the_text_is
 fn a_panic_in_the_reader_while_a_face_is_made_makes_no_face_and_no_panic_escapes() {
     let bytes = SynthFont::new("Never").ascii(600).build();
     let (face, panics) = count_panics(|| {
-        diacraft_fonts::Face::with_table_watch(bytes, |t| {
+        rdrawcraft_fonts::Face::with_table_watch(bytes, |t| {
             if &t == b"head" {
                 panic!("the reader met a table it could not take");
             }

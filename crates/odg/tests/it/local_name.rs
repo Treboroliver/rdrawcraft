@@ -8,8 +8,8 @@
 //! Every input is built here in code: a package put together entry by entry with a name the local header gives that the row does not, and the artifact the
 //! fuzzer kept, as the 2,829 bytes it was (a package of this crate's own writer that the fuzzer cut into, not a file of any other program).
 
-use diacraft_container::zip::{Archive, Entry};
-use diacraft_odg::{Form, Limits, OriginalPackage, WriteOptions, copy_account, copy_unchanged, read_partial, write_with};
+use rdrawcraft_container::zip::{Archive, Entry};
+use rdrawcraft_odg::{Form, Limits, OriginalPackage, WriteOptions, copy_account, copy_unchanged, read_partial, write_with};
 
 use crate::build::{DRAWING, files, page, shape, with_manifest};
 use crate::zipbuild::{Item, Opts, build, build_with};

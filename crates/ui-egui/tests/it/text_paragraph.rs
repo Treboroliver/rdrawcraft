@@ -1,10 +1,10 @@
 //! Bullets, Decrease and Increase Indent, Change Case and the text direction buttons from the window: each is one `text.format` of the
 //! selection, or of the characters selected in the text box that is open, and each shows the state of what it acts on.
 
-use diacraft_engine::formatting::{Case, Direction, ShapeLook, look_of};
-use diacraft_ui_egui::format::{Mix, Pressed};
-use diacraft_ui_egui::ribbon::spec::Press;
 use egui::{Key, Modifiers};
+use rdrawcraft_engine::formatting::{Case, Direction, ShapeLook, look_of};
+use rdrawcraft_ui_egui::format::{Mix, Pressed};
+use rdrawcraft_ui_egui::ribbon::spec::Press;
 use serde_json::json;
 
 use crate::editing::{click_at, edit_window, key, three_shapes};
@@ -217,7 +217,7 @@ fn with_the_text_box_open_the_range_gets_the_case_and_its_paragraph_the_bullet()
 fn the_window_lists_the_keys_the_new_controls_send() {
     // The controls of this task carry the parameters of `format.text` and `format.toggle`, which the window lists with the keys they take.
     for key in ["bullet", "indent", "case", "direction", "vertical"] {
-        let listed = diacraft_ui_egui::commands::find_ui_command("format.text").unwrap();
-        assert!(diacraft_engine::param_keys(listed.params).unwrap().contains(&key), "format.text lists {key}");
+        let listed = rdrawcraft_ui_egui::commands::find_ui_command("format.text").unwrap();
+        assert!(rdrawcraft_engine::param_keys(listed.params).unwrap().contains(&key), "format.text lists {key}");
     }
 }

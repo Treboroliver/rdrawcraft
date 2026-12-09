@@ -8,15 +8,15 @@ use std::sync::mpsc::channel;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use diacraft_engine::Session;
-use diacraft_engine::draw::{shape_corners, shape_frame};
-use diacraft_engine::snap::Axis;
-use diacraft_ui_egui::DiacraftApp;
-use diacraft_ui_egui::edit::snapping::Mark;
-use diacraft_ui_egui::render_worker::bundled_drawer;
-use diacraft_ui_egui::snap_reader::SnapReader;
-use diacraft_ui_egui::work;
 use egui::{Key, Modifiers, Pos2, vec2};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::{shape_corners, shape_frame};
+use rdrawcraft_engine::snap::Axis;
+use rdrawcraft_ui_egui::RdrawcraftApp;
+use rdrawcraft_ui_egui::edit::snapping::Mark;
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
+use rdrawcraft_ui_egui::snap_reader::SnapReader;
+use rdrawcraft_ui_egui::work;
 use serde_json::json;
 
 use crate::editing::{at, click_at, edit_window, hold, key, type_text};
@@ -430,7 +430,7 @@ fn a_drop_by_a_connection_point_lands_where_its_ghost_showed() {
         no_grid(&mut w);
         // The point the pull is taken to: the left-middle of a rectangle at (7, 4), its box from 6.25 to 7.75.
         drop_at(&mut w, "rectangle", 7.0, 4.0);
-        let spec = diacraft_engine::stencil::find_master(master).unwrap();
+        let spec = rdrawcraft_engine::stencil::find_master(master).unwrap();
         let (width, height) = (spec.width, spec.height);
         let offsets = spec.connection_offsets();
         let (px, py) = *offsets.last().unwrap();
@@ -617,8 +617,8 @@ fn the_shape_a_drop_would_make_is_worked_out_once_for_a_drag_and_again_when_the_
     no_grid(&mut w);
     let page = page_id(&w);
     show_stencil(&mut w, "uml-class");
-    diacraft_engine::snap::reset_counts();
-    let drops = || diacraft_engine::snap::counts().drops;
+    rdrawcraft_engine::snap::reset_counts();
+    let drops = || rdrawcraft_engine::snap::counts().drops;
     drag_tile(&mut w, "shapes.tile.Class", (5.0, 6.0));
     assert_eq!(drops(), 1, "the first frames of the drag work the shape out once");
     // Forty frames over the page: the pointer moving across it, then standing still.
@@ -691,11 +691,11 @@ fn the_rotation_handle_comes_to_another_shapes_angle_and_the_preview_is_the_rele
 // ---------------------------------------------------------------------------------------------------------------- 9. the page read off the interface thread
 
 /// A window on the drawing `bytes` (read from a file in `dir`) at 100%, whose reader of pages has a thread of its own that waits for `hook` before it works.
-fn gated_window(dir: &TempDir, bytes: &[u8], hook: diacraft_ui_egui::snap_reader::Hook) -> Window {
+fn gated_window(dir: &TempDir, bytes: &[u8], hook: rdrawcraft_ui_egui::snap_reader::Hook) -> Window {
     let path = fixture::write(dir.path(), "drawing.vsdx", bytes);
     let mut session = Session::new();
     session.execute("file.open", &json!({"path": path.to_str().unwrap()})).unwrap();
-    let app = DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()).with_snap_reader(SnapReader::threaded_with(hook));
+    let app = RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()).with_snap_reader(SnapReader::threaded_with(hook));
     let mut w = fast_window(app, [1280.0, 900.0]);
     w.rest();
     run_command(&mut w, "view.zoom", json!({"percent": 100}));
@@ -712,7 +712,7 @@ fn no_frame_waits_for_the_index_of_a_crowded_page_which_a_thread_makes() {
     let held = Mutex::new(held);
     // The first request waits to be let go, the later ones do not.
     let first = AtomicBool::new(true);
-    let hook: diacraft_ui_egui::snap_reader::Hook = Arc::new(move || {
+    let hook: rdrawcraft_ui_egui::snap_reader::Hook = Arc::new(move || {
         if first.swap(false, Ordering::SeqCst) {
             let _ = held.lock().map(|rx| rx.recv());
         }
@@ -787,7 +787,7 @@ fn no_frame_waits_for_the_index_of_a_crowded_page_which_a_thread_makes() {
 #[test]
 fn a_reader_with_a_thread_makes_the_page_ready_once_for_a_gesture() {
     let dir = TempDir::new("reader-thread");
-    let hook: diacraft_ui_egui::snap_reader::Hook = Arc::new(|| {});
+    let hook: rdrawcraft_ui_egui::snap_reader::Hook = Arc::new(|| {});
     let mut w = gated_window(&dir, &fixture::crowded_vsdx(2_000), hook);
     let id = 1054;
     let from = at(&w, 5.54, 1.24);
@@ -821,7 +821,7 @@ fn a_drag_held_still_snaps_as_soon_as_the_reader_answers() {
     let (let_go, held) = channel::<()>();
     let held = Mutex::new(held);
     let first = AtomicBool::new(true);
-    let hook: diacraft_ui_egui::snap_reader::Hook = Arc::new(move || {
+    let hook: rdrawcraft_ui_egui::snap_reader::Hook = Arc::new(move || {
         if first.swap(false, Ordering::SeqCst) {
             let _ = held.lock().map(|rx| rx.recv());
         }
@@ -863,7 +863,7 @@ fn a_guide_along_no_axis_is_drawn_and_a_turned_shape_snaps_its_own_side_to_it() 
     let guide = add_guide(&mut w, "vertical", 6.0);
     // The guide's line runs at the angle its shape is turned to.
     turn(&mut w, guide, 120.0);
-    let slanted = diacraft_engine::snap::SnapPage::read(w.state().session().document().unwrap(), page).unwrap().slanted.clone();
+    let slanted = rdrawcraft_engine::snap::SnapPage::read(w.state().session().document().unwrap(), page).unwrap().slanted.clone();
     assert_eq!(slanted.len(), 1, "the guide is along no axis now: {slanted:?} {}", slanted.first().map_or(0.0, |g| g.angle.to_degrees()));
     assert!(w.state().element(&format!("canvas.slanted_guide.{guide}")).is_some(), "and it is drawn");
     let g = slanted[0];
@@ -883,7 +883,7 @@ fn a_guide_along_no_axis_is_drawn_and_a_turned_shape_snaps_its_own_side_to_it() 
     let preview = w.state().drag_preview().unwrap();
     assert!(preview.snap, "{preview:?}");
     assert!(
-        preview.marks.iter().any(|m| matches!(m, Mark::Line { normal: Some(_), targets, shape: Some(s), .. } if *s == guide && targets.contains(&diacraft_engine::snap::Target::Guide))),
+        preview.marks.iter().any(|m| matches!(m, Mark::Line { normal: Some(_), targets, shape: Some(s), .. } if *s == guide && targets.contains(&rdrawcraft_engine::snap::Target::Guide))),
         "the guide is lit along its own direction: {:?}",
         preview.marks
     );
@@ -1106,7 +1106,7 @@ fn the_text_tools_drag_matches_no_width_under_alt_or_when_no_shape_is_that_wide(
 
 /// A stencil of one master "Pointed", 2 by 1 with one connection point 0.6 inch from its left and 0.9 from its bottom: where no corner and no middle of its box is.
 fn pointed_stencil() -> Vec<u8> {
-    use diacraft_testkit::package::{MasterSpec, VsdxBuilder, shape};
+    use rdrawcraft_testkit::package::{MasterSpec, VsdxBuilder, shape};
     let cells = format!(
         "{}{}{}",
         fixture::placed(0.0, 0.0, 2.0, 1.0),

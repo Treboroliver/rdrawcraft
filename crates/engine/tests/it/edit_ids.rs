@@ -4,9 +4,9 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_doc::Owner;
-use diacraft_engine::Session;
-use diacraft_testkit::package::{OD, PageSpec, Pkg, VsdxBuilder, shape};
+use rdrawcraft_doc::Owner;
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::{OD, PageSpec, Pkg, VsdxBuilder, shape};
 use serde_json::json;
 
 use crate::edit::{doc, drop_shape};
@@ -18,7 +18,7 @@ struct Scratch(PathBuf);
 impl Scratch {
     fn new(bytes: &[u8]) -> Scratch {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let path = std::env::temp_dir().join(format!("diacraft-engine-ids-{}-{}.vsdx", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let path = std::env::temp_dir().join(format!("rdrawcraft-engine-ids-{}-{}.vsdx", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::write(&path, bytes).unwrap();
         Scratch(path)
     }

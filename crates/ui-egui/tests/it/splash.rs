@@ -1,23 +1,23 @@
-//! The splash popup and About DiaCraft: the octopus cover as the popup's whole background with the version, the git release, the year and the licence
+//! The splash popup and About RDrawCraft: the octopus cover as the popup's whole background with the version, the git release, the year and the licence
 //! painted over its lower left corner; gone after four seconds (the time of the window's clock, held while the pointer is over it), on a click outside the
 //! links and on Escape, each of which the popup uses up; and shown with no timer by `app.about`.
 //!
-//! The window of the tests has no splash unless a test asks for it (`DiacraftApp::new` makes none: the desktop app and the web page ask for it), so the other tests keep
+//! The window of the tests has no splash unless a test asks for it (`RdrawcraftApp::new` makes none: the desktop app and the web page ask for it), so the other tests keep
 //! their clicks.
 
 use std::time::Duration;
 
-use diacraft_engine::Session;
-use diacraft_engine::build_info::BuildInfo;
-use diacraft_ui_egui::DiacraftApp;
-use diacraft_ui_egui::clock::Clock;
-use diacraft_ui_egui::render_worker::bundled_drawer;
-use diacraft_ui_egui::snap_reader::SnapReader;
-use diacraft_ui_egui::splash::{APACHE_URL, ART_SIZE, LEGAL_ZONE, MIT_URL, SHOWN_FOR, SplashKind, TEXT_ZONE, TRADEMARK};
-use diacraft_ui_egui::theme::Tokens;
 use egui::{Key, Modifiers, OutputCommand, Pos2, Rect, Shape, TextureId, ViewportId, pos2, vec2};
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::build_info::BuildInfo;
+use rdrawcraft_ui_egui::RdrawcraftApp;
+use rdrawcraft_ui_egui::clock::Clock;
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
+use rdrawcraft_ui_egui::snap_reader::SnapReader;
+use rdrawcraft_ui_egui::splash::{APACHE_URL, ART_SIZE, LEGAL_ZONE, MIT_URL, SHOWN_FOR, SplashKind, TEXT_ZONE, TRADEMARK};
+use rdrawcraft_ui_egui::theme::Tokens;
 use serde_json::json;
 
 use crate::editing::{at, key, shape_ids};
@@ -29,15 +29,15 @@ fn build() -> BuildInfo {
 }
 
 /// A new drawing with one rectangle on it (so that a click on it selects it), and a window on it that has the splash a start gives, over a build of its own.
-fn app() -> DiacraftApp {
+fn app() -> RdrawcraftApp {
     let mut session = Session::new();
     session.execute("file.new", &json!({})).unwrap();
     session.execute("shape.drop", &json!({"master": "Rectangle", "page": 1, "x": 1.0, "y": 8.0})).unwrap();
-    DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()).with_snap_reader(SnapReader::inline()).with_build_info(build())
+    RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()).with_snap_reader(SnapReader::inline()).with_build_info(build())
 }
 
 /// A window of `size` points at `ppp` pixels to the point, on a manual clock that stands still until the test advances it.
-fn splash_window_at(size: [f32; 2], ppp: f32, app: DiacraftApp) -> Window {
+fn splash_window_at(size: [f32; 2], ppp: f32, app: RdrawcraftApp) -> Window {
     let mut w = Harness::builder().with_size(size).with_pixels_per_point(ppp).build_eframe(|_| app.with_clock(Clock::manual()));
     w.rest();
     w
@@ -71,7 +71,7 @@ fn opened(w: &Window) -> Vec<(String, bool)> {
 /// A window with no splash made by the start has none: the other tests of the crate click as they always have.
 #[test]
 fn a_window_has_no_splash_unless_it_is_asked_for_one() {
-    let w = window(DiacraftApp::new(Session::new(), None), [900.0, 600.0]);
+    let w = window(RdrawcraftApp::new(Session::new(), None), [900.0, 600.0]);
     assert_eq!(w.state().splash_kind(), None);
     assert!(w.state().element("splash.panel").is_none());
     assert!(w.state().window_state()["splash"].is_null());
@@ -84,7 +84,7 @@ fn the_start_splash_shows_the_version_the_git_release_the_year_and_both_licence_
     let w = splash_window([1280.0, 800.0]);
     assert_eq!(w.state().splash_kind(), Some(SplashKind::Start));
     assert_eq!(w.state().window_state()["splash"], "start");
-    w.get_by_label(&format!("DiaCraft {}", env!("CARGO_PKG_VERSION")));
+    w.get_by_label(&format!("RDrawCraft {}", env!("CARGO_PKG_VERSION")));
     w.get_by_label_contains("v9.8.7-12-gabc1234");
     w.get_by_label("© 2031 the DiaCraft contributors");
     w.get_by_label_contains("Licensed under the");
@@ -178,7 +178,7 @@ fn at_two_pixels_to_the_point_the_panel_is_836_by_470_points_painted_from_the_co
     let mut w = splash_window_at([1280.0, 800.0], 2.0, app().with_start_splash());
     assert!(w.ctx.pixels_per_point() == 2.0);
     assert!((rect_of(&w, "splash.panel").size() - ART_SIZE).abs().max_elem() < 0.01, "{:?}", rect_of(&w, "splash.panel"));
-    assert_eq!(panel_picture(&w), ("diacraft-cover".to_owned(), COVER));
+    assert_eq!(panel_picture(&w), ("rdrawcraft-cover".to_owned(), COVER));
     w.advance(SHOWN_FOR - Duration::from_millis(100));
     w.step();
     assert!(open(&w), "3.9 s");
@@ -188,18 +188,18 @@ fn at_two_pixels_to_the_point_the_panel_is_836_by_470_points_painted_from_the_co
     run_command(&mut w, "app.about", json!({}));
     w.rest();
     assert_eq!(w.state().splash_kind(), Some(SplashKind::About));
-    assert_eq!(panel_picture(&w), ("diacraft-cover".to_owned(), COVER), "About is the same panel");
+    assert_eq!(panel_picture(&w), ("rdrawcraft-cover".to_owned(), COVER), "About is the same panel");
     w.get_by_label(TRADEMARK);
     // One pixel to the point: the copy, at its own pixels.
     let w = splash_window_at([1280.0, 800.0], 1.0, app().with_start_splash());
-    assert_eq!(panel_picture(&w), ("diacraft-splash".to_owned(), COPY));
+    assert_eq!(panel_picture(&w), ("rdrawcraft-splash".to_owned(), COPY));
     // Just above one, in the smallest window: a panel of 448 × 252 points is 560 pixels wide at 1.25, fewer than the copy's 836, so the copy, which is not blown up there.
     let w = splash_window_at([480.0, 320.0], 1.25, app().with_start_splash());
     assert!(rect_of(&w, "splash.panel").width() * 1.25 < 836.0);
-    assert_eq!(panel_picture(&w), ("diacraft-splash".to_owned(), COPY));
+    assert_eq!(panel_picture(&w), ("rdrawcraft-splash".to_owned(), COPY));
     // The same window at two pixels to the point is 896 pixels wide: the cover.
     let w = splash_window_at([480.0, 320.0], 2.0, app().with_start_splash());
-    assert_eq!(panel_picture(&w), ("diacraft-cover".to_owned(), COVER));
+    assert_eq!(panel_picture(&w), ("rdrawcraft-cover".to_owned(), COVER));
     assert_eq!(w.state().ui_panics(), 0);
 }
 
@@ -270,7 +270,7 @@ const SIX_SIZES: [([f32; 2], f32); 6] =
 
 /// The notice (owner, 2026-11-23): the first sentence is the one the notice has always had; the others say that OpenDocument is an OASIS Standard, whose
 /// marks LibreOffice and OpenOffice are, whose marks ArchiMate (owner, 2026-11-25), UML and BPMN are (the site names the three), whose mark draw.io is (0.2.4: the
-/// public text says the files DiaCraft writes are being tested by opening them in draw.io), and that DiaCraft is not affiliated with or endorsed by any of the seven owners.
+/// public text says the files RDrawCraft writes are being tested by opening them in draw.io), and that RDrawCraft is not affiliated with or endorsed by any of the seven owners.
 #[test]
 fn the_notice_keeps_its_first_sentence_and_names_the_owners_of_the_other_marks() {
     assert!(TRADEMARK.starts_with("Visio is a trademark of the Microsoft group of companies. "), "{TRADEMARK}");
@@ -278,7 +278,7 @@ fn the_notice_keeps_its_first_sentence_and_names_the_owners_of_the_other_marks()
         TRADEMARK,
         "Visio is a trademark of the Microsoft group of companies. OpenDocument Format (ODF) is an OASIS Standard. LibreOffice is a registered trademark of The \
          Document Foundation. OpenOffice and Apache OpenOffice are registered trademarks of The Apache Software Foundation. ArchiMate is a registered trademark \
-         of The Open Group. UML and BPMN are trademarks of the Object Management Group. draw.io is a registered trademark of draw.io Ltd. DiaCraft is not \
+         of The Open Group. UML and BPMN are trademarks of the Object Management Group. draw.io is a registered trademark of draw.io Ltd. RDrawCraft is not \
          affiliated with or endorsed by Microsoft, OASIS, The Document Foundation, The Apache Software Foundation, The Open Group, the Object Management Group \
          or draw.io Ltd."
     );
@@ -313,7 +313,7 @@ fn the_notice_is_two_steps_under_its_usual_size_at_the_most_with_the_windows_fac
     }
 }
 
-/// About DiaCraft says the notice (owner, 2026-11-23: in NOTICE, the About box and the site), in the clear corner of the picture over its title,
+/// About RDrawCraft says the notice (owner, 2026-11-23: in NOTICE, the About box and the site), in the clear corner of the picture over its title,
 /// whole and inside that zone at every size of the window and the pixels to the point; the start splash, which is the same panel on a timer, does not.
 #[test]
 fn about_shows_the_trademark_line_in_the_clear_corner_and_the_start_splash_does_not() {
@@ -484,9 +484,9 @@ fn app_about_shows_the_panel_with_no_timer_until_a_click_or_escape() {
 #[test]
 fn app_about_is_a_listed_command_that_takes_close_and_refuses_the_rest() {
     let mut w = window(app(), [900.0, 600.0]);
-    let command = diacraft_ui_egui::commands::find_ui_command("app.about").expect("the window has an app.about");
-    assert_eq!(command.label, "About DiaCraft");
-    assert!(diacraft_ui_egui::commands::known("app.about"));
+    let command = rdrawcraft_ui_egui::commands::find_ui_command("app.about").expect("the window has an app.about");
+    assert_eq!(command.label, "About RDrawCraft");
+    assert!(rdrawcraft_ui_egui::commands::known("app.about"));
     assert_eq!(w.state().command_enabled("app.about"), Ok(()));
     let refused = w.state_mut().execute("app.about", &json!({"wrong": 1})).unwrap_err().to_string();
     assert!(refused.contains("wrong") && refused.contains("close"), "{refused}");
@@ -508,7 +508,7 @@ fn about_over_the_start_splash_takes_its_timer_away() {
 #[test]
 fn the_splash_asks_for_a_frame_only_when_its_time_ends() {
     // A window with no drawing: a drawing's picture has timers of its own, and the question here is the splash's.
-    let mut w = splash_window_at([1280.0, 800.0], 1.0, DiacraftApp::new(Session::new(), None).with_build_info(build()).with_start_splash());
+    let mut w = splash_window_at([1280.0, 800.0], 1.0, RdrawcraftApp::new(Session::new(), None).with_build_info(build()).with_start_splash());
     let steps = w.rest();
     assert!(steps <= 3, "the window settles at once: {steps} frames");
     let delay = |w: &Window| w.output().viewport_output.get(&ViewportId::ROOT).map(|v| v.repaint_delay).unwrap();
@@ -534,7 +534,7 @@ fn a_file_given_at_the_start_opens_under_the_popup() {
     let mut w = splash_window_at(
         [1280.0, 800.0],
         1.0,
-        DiacraftApp::new(Session::new(), None)
+        RdrawcraftApp::new(Session::new(), None)
             .with_inline_pictures(bundled_drawer())
             .with_build_info(build())
             .with_start_splash()
@@ -577,7 +577,7 @@ fn the_splash_shows_in_the_light_and_the_dark_theme_with_the_same_ink() {
 
 /// The splash copy as the app embeds it, decoded to RGB: its width, its height and its pixels.
 fn picture() -> (usize, usize, Vec<[u8; 3]>) {
-    branding_picture("diacraft-splash.png")
+    branding_picture("rdrawcraft-splash.png")
 }
 
 /// The picture `name` of the branding folder, decoded to RGB: its width, its height and its pixels.
@@ -609,7 +609,7 @@ fn on_cover([l, t, r, b]: [f32; 4], cover: &(usize, usize, Vec<[u8; 3]>)) -> [f3
 /// to 1 at least.
 #[test]
 fn the_text_zones_are_clear_cream_in_the_cover_too() {
-    let cover = branding_picture("diacraft-cover.png");
+    let cover = branding_picture("rdrawcraft-cover.png");
     assert_eq!((cover.0, cover.1), (1672, 941));
     let cream = |c: &[u8; 3]| c[0] >= 228 && c[1] >= 218 && c[2] >= 203;
     for (what, zone) in [("the text zone", TEXT_ZONE), ("the notice's corner", LEGAL_ZONE)] {
@@ -653,7 +653,7 @@ fn region(picture: &(usize, usize, Vec<[u8; 3]>), [l, t, r, b]: [f32; 4]) -> Vec
 /// The splash copy is a size the app can embed: 836 × 470, a quarter of the cover's pixels, and under 400 KB (the cover is 2.4 MB).
 #[test]
 fn the_splash_copy_is_836_by_470_and_under_400_kilobytes() {
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/branding/diacraft-splash.png");
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../assets/branding/rdrawcraft-splash.png");
     let bytes = std::fs::metadata(&path).unwrap().len();
     assert!(bytes < 400 * 1024, "{bytes} bytes");
     let picture = picture();
@@ -742,13 +742,13 @@ fn the_notice_stays_in_the_clear_corner_at_all_six_sizes() {
 /// the title: it is laid out smaller. The test makes sure the notice would not have fitted at its usual size in that face, so that it is the fit that keeps it in.
 #[test]
 fn a_wider_face_makes_the_notice_smaller_and_not_longer_than_its_corner() {
-    use diacraft_fonts::synth::SynthFont;
     use egui::{FontData, FontFamily, FontId};
+    use rdrawcraft_fonts::synth::SynthFont;
     let picture = picture();
     // The window's own faces, with the wide one before them in the two text families: the characters it lacks (the © of the version panel) come from the bundled face.
-    let mut wide = diacraft_ui_egui::fonts::font_definitions();
+    let mut wide = rdrawcraft_ui_egui::fonts::font_definitions();
     wide.font_data.insert("Wide".to_owned(), std::sync::Arc::new(FontData::from_owned(SynthFont::new("Wide").ascii(750).build())));
-    for family in [FontFamily::Proportional, diacraft_ui_egui::fonts::strong_family()] {
+    for family in [FontFamily::Proportional, rdrawcraft_ui_egui::fonts::strong_family()] {
         wide.families.entry(family).or_default().insert(0, "Wide".to_owned());
     }
     for (size, ppp) in SIX_SIZES {
@@ -767,7 +767,7 @@ fn a_wider_face_makes_the_notice_smaller_and_not_longer_than_its_corner() {
     }
 }
 
-/// The two inks are the art's own: the near-black of "DiaCraft" and the teal of "Diagramming software", the same in both themes, and 4.5 to 1 against the cream at least
+/// The two inks are the art's own: the near-black of "RDrawCraft" and the teal of "Diagramming software", the same in both themes, and 4.5 to 1 against the cream at least
 /// (the worst pixel of the zone is the test, and the picture's noise is in it).
 #[test]
 fn the_two_inks_come_from_the_art_and_read_on_its_cream() {
@@ -782,7 +782,7 @@ fn the_two_inks_come_from_the_art_and_read_on_its_cream() {
         let (ink, link) = (to_array(tokens.splash_ink), to_array(tokens.splash_link));
         assert_eq!(tokens.splash_ink.a(), 255);
         assert_eq!(tokens.splash_link.a(), 255);
-        // The title "DiaCraft": the darkest solid pixels of its rows, at the picture's size.
+        // The title "RDrawCraft": the darkest solid pixels of its rows, at the picture's size.
         let title = region(&picture, [20.0, 150.0, 350.0, 205.0]);
         let dark: Vec<[u8; 3]> = title.into_iter().filter(|c| c.iter().all(|v| *v < 40)).collect();
         assert!(dark.len() > 1000, "the title's strokes: {}", dark.len());

@@ -1,15 +1,15 @@
-//! The `UniqueID` of a master DiaCraft makes (`docs/editing-commands.md`).
+//! The `UniqueID` of a master RDrawCraft makes (`docs/editing-commands.md`).
 //!
 //! **Why it is not the `BaseID`'s text.** The VSDX application keeps only the first three groups of a master's `UniqueID` (it puts a value of its own in the last two when it loads the
 //! file) and keeps `BaseID` as written (a tester's observation, 2026-11-28). A `UniqueID` that differs from another only in its last two groups is then the same master
-//! there: every master of one built-in stencil, and the masters at one place in two DiaCraft drawings, read as one, so a drop from a stencil file of DiaCraft's gave the first master
-//! dropped and a paste between two DiaCraft drawings gave the destination's master. A `UniqueID` told apart by its first group fixed it, a `BaseID` told apart did not.
+//! there: every master of one built-in stencil, and the masters at one place in two RDrawCraft drawings, read as one, so a drop from a stencil file of RDrawCraft's gave the first master
+//! dropped and a paste between two RDrawCraft drawings gave the destination's master. A `UniqueID` told apart by its first group fixed it, a `BaseID` told apart did not.
 //!
 //! **The rule.** A built-in master's `BaseID` is its fixed identity, `{D1AC<series>-0000-4000-8000-<ordinal>}` ([`MasterSpec::guid`]): it names the master across drawings, and every
 //! build that ever wrote the master wrote that text, so a drawing that holds it is found again by it (`find_same_master`). Its `UniqueID` is a GUID of the version 4 form whose bits are a hash
 //! of the master's identity (series and ordinal) and of what the master holds (the stamp of its part as the sheet codec writes it, with no `UniqueID` and the `ID` 1): **the same built-in
 //! master has the same `UniqueID` in every drawing and file, a master that another build made another way has another, and the first three groups differ from every other master's**
-//! (60 bits of a mixed 64-bit hash for each master of a catalogue of a few hundred; a test holds every master DiaCraft can make to it).
+//! (60 bits of a mixed 64-bit hash for each master of a catalogue of a few hundred; a test holds every master RDrawCraft can make to it).
 //!
 //! Drawings saved by 0.2.3 and the first builds of 0.2.4 hold masters whose `UniqueID` is their `BaseID`'s text. They are read as they are, and found by their `BaseID`, never by the
 //! form of the `UniqueID`.
@@ -17,8 +17,8 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{Digest, Document, Master};
-use diacraft_sheetxml::model::{MemBlobs, encode_master, stamp_of_bytes};
+use rdrawcraft_doc::{Digest, Document, Master};
+use rdrawcraft_sheetxml::model::{MemBlobs, encode_master, stamp_of_bytes};
 
 use super::MasterSpec;
 
@@ -46,7 +46,7 @@ fn content_stamp(master: &Master) -> Option<u64> {
     probe.unique_id = None;
     let tree = encode_master(&probe, &mut MemBlobs::new()).ok()?;
     let mut bytes = Vec::new();
-    diacraft_container::xml::write_element(&mut bytes, &tree).ok()?;
+    rdrawcraft_container::xml::write_element(&mut bytes, &tree).ok()?;
     Some(stamp_of_bytes(&bytes).0)
 }
 
@@ -76,7 +76,7 @@ pub(crate) fn prefix_key(text: &str) -> String {
 }
 
 /// A GUID of the version 4 form from 124 bits: `hi` makes the first two groups and the third (after its version digit 4, which takes the place of `hi`'s lowest four bits), `lo` the rest (the fourth
-/// group's variant, 8 to B, takes the place of `lo`'s two highest bits). Upper-case digits, braces, as the other GUIDs DiaCraft writes.
+/// group's variant, 8 to B, takes the place of `lo`'s two highest bits). Upper-case digits, braces, as the other GUIDs RDrawCraft writes.
 pub(crate) fn guid_text(hi: u64, lo: u64) -> String {
     format!(
         "{{{:08X}-{:04X}-{:04X}-{:04X}-{:012X}}}",
@@ -89,7 +89,7 @@ pub(crate) fn guid_text(hi: u64, lo: u64) -> String {
 }
 
 /// **The repair of a master of the old form** (owner ruling 2026-11-28): the drawing as a VSDX file is written from it. A master whose `UniqueID` and `BaseID` are both exactly the text
-/// of a built-in master's `BaseID` (`{D1AC<series>-0000-4000-8000-<ordinal>}`, as 0.2.3 and the first builds of 0.2.4 wrote them: DiaCraft's own, and known to be taken for one master with every
+/// of a built-in master's `BaseID` (`{D1AC<series>-0000-4000-8000-<ordinal>}`, as 0.2.3 and the first builds of 0.2.4 wrote them: RDrawCraft's own, and known to be taken for one master with every
 /// other of its series by the application that opens the file) gets the `UniqueID` that master has today ([`MasterSpec::unique_id`]), and keeps its `BaseID`. **Every other master is left as it
 /// is**: one that has the text as its `UniqueID` and another `BaseID`, one in another spelling, one that went through the application that opens the file, and every master of another program's file.
 ///

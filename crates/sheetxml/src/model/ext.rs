@@ -14,8 +14,8 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{
     ContentTypeRow, CustomProp, DefFamily, Definition, Ext, ExtData, Format, Held, HeldGroup, HeldStyleValue, Kept, KeptStyle, MAX_DEFINITIONS,
     MAX_LIST_LEVELS, OdfDoc, OdfListLevel, OdfPage, OdfParagraph, OdfRow, OdfRun, OdfShape, OdfStyle, OdfText, OdfTextStyle, Part, PartRole,
     Passthrough, RawAttrs, RawElement, RawNode, Rel, TextGroup, VsdxHeld, VsdxRest,
@@ -316,7 +316,7 @@ impl Encoder<'_> {
     /// another namespace it is refused: the part could not be written, and read back its elements would be in that namespace).
     pub(super) fn push_native_attr(&self, e: &mut El, name: &str, value: &str) -> Result<(), CodecError> {
         if name == format!("xmlns:{PREFIX}") {
-            return if diacraft_doc::is_diacraft_urn(value) {
+            return if rdrawcraft_doc::is_rdrawcraft_urn(value) {
                 Ok(())
             } else {
                 Err(CodecError::malformed("document", "the codec's own prefix bound to another namespace on an attribute"))

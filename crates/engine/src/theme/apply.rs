@@ -4,12 +4,12 @@
 //!
 //! * **The part.** The theme's part joins the drawing's themes if no part carries its number (`ThemeIndex` is found by `schemeEnum`, never by
 //!   a part's place). A part the drawing already holds under that number is used as it is, whoever made it. The writer adds the part to the
-//!   package on the next save (`diacraft_vsdx::write`, `themes.rs`).
+//!   package on the next save (`rdrawcraft_vsdx::write`, `themes.rs`).
 //! * **The page's cells.** `ThemeIndex`, `ColorSchemeIndex`, `EffectSchemeIndex`, `ConnectorSchemeIndex` and `FontSchemeIndex` of the page sheet
 //!   take the theme's number, and `VariationColorIndex` and `VariationStyleIndex` the variant's place (0 to 3). Shapes read them through the
 //!   `Theme` style's 65534. "No theme" writes 0 to all seven, which sends every themed cell back to the root style.
 //! * **The shapes** ("a new theme rewrites it on the document, its pages and its shapes"). A shape (type `Shape`, to any depth of
-//!   groups) with no style of a family, or the root style, follows the `Theme` style for that family, so that a shape DiaCraft drew takes the
+//!   groups) with no style of a family, or the root style, follows the `Theme` style for that family, so that a shape RDrawCraft drew takes the
 //!   theme; a shape with a style of its own keeps it, and a cell a person set on a shape stays set ("standard colours stay put").
 //!   **A shape that stands for a shape of a master follows it through the master** (`masters.rs`): the
 //!   master's shape is linked to the style and the instance keeps no link of its own, unless linking the master would change a shape the pass
@@ -31,12 +31,12 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use diacraft_calc::{Budget, Changes, Since};
-use diacraft_doc::{
+use rdrawcraft_calc::{Budget, Changes, Since};
+use rdrawcraft_doc::{
     CellAddr, CellEdit, CellWrite, Document, FormulaSlot, Links, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE, Owner, Resolver, Shape, ShapeList, ShapeRef,
     ShapeType, SheetRef, Value, WriteOrigin,
 };
-use diacraft_vsdx::{MAX_THEME_BYTES, MAX_THEMES};
+use rdrawcraft_vsdx::{MAX_THEME_BYTES, MAX_THEMES};
 
 use super::catalogue::CatalogueTheme;
 use super::masters::{Census, Families, MasterShape, Masters, can_follow, drop_raw_links, family, family_mut, from_odg};
@@ -750,7 +750,7 @@ mod tests {
 
     use std::cell::Cell;
 
-    use diacraft_doc::{Cell as DocCell, CellName, Page};
+    use rdrawcraft_doc::{Cell as DocCell, CellName, Page};
 
     use super::*;
 
@@ -763,7 +763,7 @@ mod tests {
     fn shape_with_own_cells(id: u32) -> Shape {
         let mut shape = Shape::new(id);
         shape.kind = ShapeType::Shape;
-        let mut sheet = diacraft_doc::Sheet::default();
+        let mut sheet = rdrawcraft_doc::Sheet::default();
         for (name, value) in [("ColorSchemeIndex", "40"), ("LockThemeFonts", "0")] {
             sheet.cells.insert(CellName::new(name), DocCell::constant(Value::from_text(value)));
         }

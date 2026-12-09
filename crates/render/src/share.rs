@@ -23,8 +23,8 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
 
-use diacraft_doc::{Document, Owner};
 use kurbo::Affine;
+use rdrawcraft_doc::{Document, Owner};
 
 use crate::frame::{Counts, Frame};
 use crate::limits::{Cancel, Limits, MAX_BACKGROUNDS, MAX_BLUR_PIXELS_PER_FRAME, MAX_BLURS_PER_FRAME};
@@ -162,7 +162,7 @@ struct Unit {
 /// What every share needs to walk, which none of them changes.
 struct Common<'a> {
     doc: &'a Document,
-    fonts: &'a diacraft_fonts::FontDb,
+    fonts: &'a rdrawcraft_fonts::FontDb,
     limits: Limits,
     cancel: Option<Cancel>,
     print: bool,
@@ -308,7 +308,7 @@ impl Renderer {
             let mut started = Vec::with_capacity(helpers);
             for _ in 0..helpers {
                 // A thread that cannot be started leaves its share of the work to the others.
-                if let Ok(handle) = std::thread::Builder::new().name("diacraft-walk".to_owned()).spawn_scoped(scope, work) {
+                if let Ok(handle) = std::thread::Builder::new().name("rdrawcraft-walk".to_owned()).spawn_scoped(scope, work) {
                     started.push(handle);
                 }
             }

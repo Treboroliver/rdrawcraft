@@ -1,4 +1,4 @@
-//! A shape's text: the runs read from its cells, laid out by `diacraft_text`, and drawn as glyph outlines.
+//! A shape's text: the runs read from its cells, laid out by `rdrawcraft_text`, and drawn as glyph outlines.
 //!
 //! **Where the text sits**: the layout works in the text block's own frame, paper inches
 //! with the origin at the block's lower left. A point of that frame reaches the shape's: minus the block's local pin, flipped
@@ -20,12 +20,12 @@ use std::collections::HashMap;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::Arc;
 
-use diacraft_color::Rgba;
-use diacraft_doc::lang;
-use diacraft_doc::{CellAddr, RowKey, SectionKey, SheetRef, Text, TextPart};
-use diacraft_fonts::Face;
-use diacraft_text::{BlockFormat, CharFormat, GlyphRun, Laid, Note, ParaFormat, Run, TabStop, lay_out};
 use kurbo::{Affine, BezPath, Rect, Shape as _};
+use rdrawcraft_color::Rgba;
+use rdrawcraft_doc::lang;
+use rdrawcraft_doc::{CellAddr, RowKey, SectionKey, SheetRef, Text, TextPart};
+use rdrawcraft_fonts::Face;
+use rdrawcraft_text::{BlockFormat, CharFormat, GlyphRun, Laid, Note, ParaFormat, Run, TabStop, lay_out};
 
 use crate::face::{face_name, row_cell, run_font};
 use crate::frame::{Flips, Frame};
@@ -110,7 +110,7 @@ impl Caches {
 
 /// The text a shape shows: its own `Text`, or when it has none its master shape's. An own `Text` with nothing in it is the shape's
 /// text and shows nothing: the master's plays no part.
-fn text_of(cx: &Cx<'_, '_>, at: &diacraft_doc::ShapeRef) -> Option<Arc<Text>> {
+fn text_of(cx: &Cx<'_, '_>, at: &rdrawcraft_doc::ShapeRef) -> Option<Arc<Text>> {
     let shape = cx.res.shape(at)?;
     if let Some(own) = &shape.text {
         return Some(Arc::clone(own));
@@ -154,7 +154,7 @@ fn char_format(cx: &Cx<'_, '_>, at: &SheetRef, ix: u32, layer: Option<&LayerColo
 
 /// The language a run is drawn in: what its `LangID` means in this drawing (`lang::effective`, design 5.1), as the tag the shaper and `Case` read, and empty for no
 /// language. A run with no cell anywhere on its chain is in the document's language, and a value that says none (`x-none`, `zxx`, empty, 0) is in none. The text measure
-/// (`diacraft_calc`, `TEXTWIDTH` and `TEXTHEIGHT`) reads a run's language by the same two functions, so that a text measured is the text drawn.
+/// (`rdrawcraft_calc`, `TEXTWIDTH` and `TEXTHEIGHT`) reads a run's language by the same two functions, so that a text measured is the text drawn.
 fn run_language(cx: &Cx<'_, '_>, at: &SheetRef, addr: &CellAddr) -> String {
     lang::shaping_tag(lang::saved_value(&cx.res, at, addr), cx.document_language())
 }
@@ -351,7 +351,7 @@ impl<T: Target> Frame<'_, '_, '_, T> {
     /// above the shape (not its own), and `scale` takes drawing units to paper inches.
     pub(crate) fn draw_text(
         &mut self,
-        at: &diacraft_doc::ShapeRef,
+        at: &rdrawcraft_doc::ShapeRef,
         affine: Affine,
         groups: Flips,
         scale: f64,
@@ -420,7 +420,7 @@ impl<T: Target> Frame<'_, '_, '_, T> {
     /// a number or the formatted layout cannot cover the complete text. The editor's one block is not held to a frame's budgets of text.
     pub(crate) fn edited_text(
         &mut self,
-        at: &diacraft_doc::ShapeRef,
+        at: &rdrawcraft_doc::ShapeRef,
         affine: Affine,
         groups: Flips,
         scale: f64,
@@ -669,7 +669,7 @@ mod tests {
 
     use super::*;
     use crate::read::eval_ctx;
-    use diacraft_doc::Document;
+    use rdrawcraft_doc::Document;
 
     fn build(parts: Vec<TextPart>, max_chars: usize) -> (Vec<Run>, Vec<usize>, bool) {
         let doc = Document::new_blank();
@@ -725,7 +725,7 @@ mod tests {
 
     #[test]
     fn editor_uses_the_empty_format_but_declines_an_incomplete_block() {
-        use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+        use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
         let label = |parts, size| {
             let shape = ShapeBuilder::new(1).text_parts(parts).row_cell("Character", None, RowKey::Ix(1), "Size", size);
             DocBuilder::new().page(1, PageBuilder::new().shape(shape)).build()

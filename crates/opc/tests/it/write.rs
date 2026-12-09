@@ -2,9 +2,9 @@
 //! headers agree; only stored and deflated entries; legal names. And the tree writer (`xml_out.rs`):
 //! a tree written and read again is the tree.
 
-use diacraft_opc::xml::{El, Node, SpanKind, XmlWriteError, child_spans, parse, split_document, to_bytes};
-use diacraft_opc::{Limits, Package, PackageWriter, WriteError};
 use proptest::prelude::*;
+use rdrawcraft_opc::xml::{El, Node, SpanKind, XmlWriteError, child_spans, parse, split_document, to_bytes};
+use rdrawcraft_opc::{Limits, Package, PackageWriter, WriteError};
 
 use crate::content_types_xml;
 
@@ -193,7 +193,7 @@ fn names_are_item_names_with_escapes_and_come_back_as_they_went() {
 }
 
 fn opc_item(part: &str) -> String {
-    diacraft_opc::item_name(part).unwrap()
+    rdrawcraft_opc::item_name(part).unwrap()
 }
 
 #[test]

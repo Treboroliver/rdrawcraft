@@ -1,6 +1,6 @@
-//! DiaCraft OpenDocument Drawing: the `.odg` package, and an element-level comparison of two packages (the design is the `.odg` format's).
+//! RDrawCraft OpenDocument Drawing: the `.odg` package, and an element-level comparison of two packages (the design is the `.odg` format's).
 //!
-//! This crate is the OpenDocument drawing format: its package layer, on the bounded ZIP and XML layer of `diacraft-container` (layer 0;  the caps and error classes are the VSDX reader's),
+//! This crate is the OpenDocument drawing format: its package layer, on the bounded ZIP and XML layer of `rdrawcraft-container` (layer 0;  the caps and error classes are the VSDX reader's),
 //! and its reader into the ShapeSheet model, which keeps what the model has no cell for in
 //! its `odf` slots. The writer ([`write_with`]) splices an edit into a package and builds on both, and [`compare_content`] says whether
 //! two packages hold the same content.
@@ -11,7 +11,7 @@
 //!   manifest's root row and nothing else.
 //! * [`package::Package::read`] reads a package whole: every entry by its exact name, the manifest's rows, what the package says it is,
 //!   and whether it is signed or holds macros; an encrypted package is refused before anything but its manifest is inflated.
-//! * [`read`] reads a drawing into a [`diacraft_doc::Document`] and a [`ReadReport`]: styles, pages and master pages, layers, the plain
+//! * [`read`] reads a drawing into a [`rdrawcraft_doc::Document`] and a [`ReadReport`]: styles, pages and master pages, layers, the plain
 //!   shapes, custom shapes with their enhanced geometry, connectors with their glue, groups, frames with text, a picture or an object, and
 //!   text, with the [`ShapeIndex`] that maps each shape back to its element.
 //!   What it does not model is kept and counted (see `read`).
@@ -19,10 +19,10 @@
 //!   says what that copy rewrites and leaves out, so that a copy that is not the same file always has a stated cause.
 //! * [`write_with`] with no original writes a drawing from the model alone: [`compose_base`] makes the package of a first page, the model's `meta.xml`, `settings.xml`,
 //!   manifest and package entries are written into it, and the pages and shapes are spliced in, a shape that holds the markup it was read with written as it was read
-//!   and the others as new ones ([`WriteOptions::content_unchanged`] says whether the bookkeeping is the model's or an edited save's). The engine saves a `.diacraft` drawing, a new one
+//!   and the others as new ones ([`WriteOptions::content_unchanged`] says whether the bookkeeping is the model's or an edited save's). The engine saves a `.rdrawcraft` drawing, a new one
 //!   and one opened from a VSDX file as an `.odg` through it.
-//! * **Both writers carry what ODF cannot say** (`ext`): DiaCraft's cells on a shape's own automatic style, items in DiaCraft's one
-//!   document file, and a VSDX file's parts as entries of `DiaCraft/`, each stamped with what the file says of its object, and a read keeps an item only
+//! * **Both writers carry what ODF cannot say** (`ext`): RDrawCraft's cells on a shape's own automatic style, items in RDrawCraft's one
+//!   document file, and a VSDX file's parts as entries of `RDrawCraft/`, each stamped with what the file says of its object, and a read keeps an item only
 //!   while its stamp holds. A page's comments are `office:annotation` elements in both writers.
 //! * A flat drawing (`.fodg`, `flat`) is read as the package that holds the same elements, and the splice writes it back flat. The read's
 //!   first warnings say what the drawing does not hold, by class with a count ([`NOT_KEPT_HEAD`]).
@@ -65,8 +65,6 @@ mod kani_proofs;
 
 pub use base::{BaseLayout, compose_base};
 pub use canon::{CANON_RULES, compare_content, compare_content_counted};
-pub use diacraft_container::Work;
-pub use diacraft_container::zip::{CopyAccount, Dropped};
 pub use diff::{
     DiffCounts, DiffWork, ElementChange, ElementPath, HeaderChange, Moved, PackageDiff, PartDiff, Unparsed, diff_packages, diff_packages_counted,
 };
@@ -78,6 +76,8 @@ pub use index::{OriginalPackage, PageShapes, PageSource, ReadCost, ShapeIndex};
 pub use limits::Limits;
 pub use package::{Manifest, ManifestEntry, Package, copy_unchanged, copy_unchanged_counted, part_label};
 pub use package_data::{PackageData, read_package_data};
+pub use rdrawcraft_container::Work;
+pub use rdrawcraft_container::zip::{CopyAccount, Dropped};
 pub use read::{TEXT_OBJECT_ROW, read, read_partial};
 pub use report::{CarryReport, NOT_KEPT_HEAD, NOT_KEPT_LINE_CHARS, ReadReport, ReadWork, Stats};
 pub use write::{
@@ -141,7 +141,7 @@ pub fn sniff_form(bytes: &[u8]) -> Option<(Variant, Form)> {
 }
 
 /// What [`copy_unchanged`] makes of the package in `bytes`, without writing it (the container's
-/// [`copy_account`](diacraft_container::zip::copy_account)): how many entries keep their headers byte for byte and how many are copied
+/// [`copy_account`](rdrawcraft_container::zip::copy_account)): how many entries keep their headers byte for byte and how many are copied
 /// under headers written anew, whether the directory lists the entries in another order than they lie, and the bytes the copy leaves out,
 /// by why ([`Dropped`]: bytes no header announces, the directory's bytes after its last row, the ZIP64 end records, the comment, bytes
 /// after the end record). The copy is the file, byte for byte, exactly when [`CopyAccount::is_exact`].
@@ -155,7 +155,7 @@ pub fn copy_account(bytes: &[u8], limits: &Limits) -> Result<CopyAccount, OdgErr
 /// [`copy_account`], adding what it cost to `work`: the archive's directory as it is read, and the records of the local headers' extra fields
 /// the account looked through ([`Work::local_extra_records`]).
 pub fn copy_account_counted(bytes: &[u8], limits: &Limits, work: &mut Work) -> Result<CopyAccount, OdgError> {
-    let mut judge = diacraft_container::zip::Plain::new(&limits.container);
-    let archive = diacraft_container::zip::Archive::read_with(bytes, &limits.container, &mut judge, work)?;
-    Ok(diacraft_container::zip::copy_account_counted(&archive, work)?)
+    let mut judge = rdrawcraft_container::zip::Plain::new(&limits.container);
+    let archive = rdrawcraft_container::zip::Archive::read_with(bytes, &limits.container, &mut judge, work)?;
+    Ok(rdrawcraft_container::zip::copy_account_counted(&archive, work)?)
 }

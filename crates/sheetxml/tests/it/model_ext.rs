@@ -2,13 +2,13 @@
 //! parts and the held values. Every input is written by hand or built in code; the XML goes through the real reader at the native limits.
 use std::sync::Arc;
 
-use diacraft_container::Limits;
-use diacraft_container::xml::{El, Node, parse_with};
-use diacraft_doc::{
+use rdrawcraft_container::Limits;
+use rdrawcraft_container::xml::{El, Node, parse_with};
+use rdrawcraft_doc::{
     Cell, CellName, ContentTypeRow, DefFamily, Definition, Document, Ext, Format, Held, HeldGroup, Kept, OdfDoc, OdfShape, Page, Part, PartRole,
     Passthrough, RawAttrs, RawElement, RawNode, Rel, Shape, ShapeList, Sheet, Stamp, Text, TextPart, Value, VsdxHeld, VsdxRest,
 };
-use diacraft_sheetxml::model::{BlobId, Budget, DecodeNote, MemBlobs, URN, decode, decode_page, encode, encode_page};
+use rdrawcraft_sheetxml::model::{BlobId, Budget, DecodeNote, MemBlobs, URN, decode, decode_page, encode, encode_page};
 
 use super::model_diff::first_difference;
 use super::model_util::*;
@@ -165,7 +165,7 @@ fn document_with_records() -> (Document, MemBlobs, El, Vec<El>) {
         }]),
         bytes: Arc::from(&b"bytes"[..]),
     }));
-    d.colors = Arc::new(vec![diacraft_doc::ColorEntry { ix: 30, rgb: Arc::from("#112233") }]);
+    d.colors = Arc::new(vec![rdrawcraft_doc::ColorEntry { ix: 30, rgb: Arc::from("#112233") }]);
     d.pages.push(Arc::new(Page::new(1, "P")));
     let mut blobs = MemBlobs::new();
     let e = encode(&d, &mut blobs).unwrap();
@@ -218,7 +218,7 @@ fn unknown_content_on_a_part_record_comes_back_on_that_part() {
     assert!(back == doc, "{}", first_difference(&back, &doc).unwrap_or_default());
     // A part that is gone takes its unknown content with it: the entry is dropped, and the rest still comes back.
     let mut gone = doc.clone();
-    gone.parts = diacraft_doc::SharedVec::new();
+    gone.parts = rdrawcraft_doc::SharedVec::new();
     let written = encode(&gone, &mut MemBlobs::new()).unwrap();
     let out = text(&written.document);
     assert!(!out.contains("newkid") && !out.contains("relfuture"), "{out}");
@@ -291,7 +291,7 @@ fn what_both_formats_hold_beyond_the_cells_comes_back() {
         ..OdfDoc::default()
     };
     let mut props = (*d.props).clone();
-    props.custom.push(diacraft_doc::CustomProp {
+    props.custom.push(rdrawcraft_doc::CustomProp {
         format: Format::Odf,
         name: Arc::from("Reviewer"),
         value_type: Arc::from("string"),
@@ -308,11 +308,11 @@ fn what_both_formats_hold_beyond_the_cells_comes_back() {
 #[test]
 fn a_cell_with_only_what_a_newer_build_wrote_has_no_extra_element_and_an_empty_extra_still_has_one() {
     let mut native_only = Cell::constant(Value::from_text("1"));
-    let mut extra = diacraft_doc::CellExtra::default();
+    let mut extra = rdrawcraft_doc::CellExtra::default();
     extra.ext.make_mut().native = Kept { raw: RawAttrs::from_pairs([("future-0", "x")]), kept: Passthrough::new() };
     native_only.extra = Some(Arc::new(extra));
     let mut empty = Cell::constant(Value::from_text("2"));
-    empty.extra = Some(Arc::new(diacraft_doc::CellExtra::default()));
+    empty.extra = Some(Arc::new(rdrawcraft_doc::CellExtra::default()));
     let mut sheet = Sheet::default();
     sheet.cells.insert(CellName::new("A"), native_only);
     sheet.cells.insert(CellName::new("B"), empty);
@@ -355,9 +355,9 @@ fn text_parts_of_every_new_kind_come_back() {
 
 #[test]
 fn the_generator_makes_every_kind_of_slot() {
-    use diacraft_testkit::model::{ModelSize, any_document};
     use proptest::strategy::{Strategy, ValueTree};
     use proptest::test_runner::{Config, RngAlgorithm, TestRng, TestRunner};
+    use rdrawcraft_testkit::model::{ModelSize, any_document};
     let mut runner = TestRunner::new_with_rng(Config::default(), TestRng::from_seed(RngAlgorithm::ChaCha, &[5u8; 32]));
     let strategy = any_document(ModelSize::Small);
     let mut seen = [0u32; 8];
@@ -388,9 +388,9 @@ fn the_generator_makes_every_kind_of_slot() {
 
 #[test]
 fn the_generator_makes_every_kind_of_text_slot() {
-    use diacraft_testkit::model::{ModelSize, any_document};
     use proptest::strategy::{Strategy, ValueTree};
     use proptest::test_runner::{Config, RngAlgorithm, TestRng, TestRunner};
+    use rdrawcraft_testkit::model::{ModelSize, any_document};
     fn walk(shapes: &ShapeList, seen: &mut [u32; 9], groups: &mut std::collections::HashSet<&'static str>) {
         for s in shapes.iter() {
             if let Some(data) = s.text.as_ref().and_then(|t| t.ext.get()) {
@@ -427,12 +427,12 @@ fn the_generator_makes_every_kind_of_text_slot() {
         }
     }
     assert!(seen.iter().all(|n| *n > 0), "every kind of text slot is generated: {seen:?}");
-    assert_eq!(groups.len(), diacraft_doc::TextGroup::ALL.len(), "every group of a held style value is generated: {groups:?}");
+    assert_eq!(groups.len(), rdrawcraft_doc::TextGroup::ALL.len(), "every group of a held style value is generated: {groups:?}");
 }
 
 /// A text with everything in its slot: paragraphs with runs, styles and held values of every group, a VSDX rest, and what a newer build wrote.
 fn text_with_everything() -> Text {
-    use diacraft_doc::{HeldStyleValue, OdfParagraph, OdfRun, OdfText, OdfTextStyle, TextGroup};
+    use rdrawcraft_doc::{HeldStyleValue, OdfParagraph, OdfRun, OdfText, OdfTextStyle, TextGroup};
     let held = |group: TextGroup| HeldStyleValue {
         group,
         stamp: if group == TextGroup::Size { None } else { Some(Stamp(7)) },
@@ -473,7 +473,7 @@ fn text_with_everything() -> Text {
     data.vsdx = VsdxRest(vec![(Arc::from("fld"), Kept { raw: RawAttrs::from_pairs([("N", "x")]), kept: Passthrough::new() })]);
     data.native = Kept {
         raw: RawAttrs::from_pairs([("future-0", "attribute of the text element")]),
-        kept: Passthrough::from_nodes(vec![diacraft_doc::Placed {
+        kept: Passthrough::from_nodes(vec![rdrawcraft_doc::Placed {
             after: 0,
             node: RawNode::Element(RawElement { name: Arc::from("q:n"), attrs: RawAttrs::from_pairs([("xmlns:q", "urn:q")]), children: Vec::new() }),
         }]),
@@ -512,7 +512,7 @@ fn a_texts_slot_comes_back_whole_and_is_written_inside_the_text() {
     assert_eq!(attr(paragraphs[0], "characters"), Some(Stamp(5).text().as_str()));
     let styles: Vec<&El> = paragraphs[0].elements().filter(|e| e.local() == "text-style").collect();
     assert_eq!(styles.len(), 1);
-    assert_eq!(styles[0].elements().count(), diacraft_doc::TextGroup::ALL.len());
+    assert_eq!(styles[0].elements().count(), rdrawcraft_doc::TextGroup::ALL.len());
     // A held value without a stamp writes none.
     let first = styles[0].elements().next().unwrap();
     assert_eq!((attr(first, "group"), attr(first, "stamp")), (Some("Size"), None));

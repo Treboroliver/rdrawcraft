@@ -23,7 +23,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, Links, Section, Shape, ShapeType, Sheet, Text, TextPart};
+use rdrawcraft_doc::{Cell, Links, Section, Shape, ShapeType, Sheet, Text, TextPart};
 
 use super::{MASTERS, MasterSpec, More, Outline, flagged_section, geometry, length, length_formula, plain, put};
 

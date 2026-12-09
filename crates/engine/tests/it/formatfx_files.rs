@@ -1,8 +1,8 @@
 //! What the transparency, pattern, gradient, shadow, cap, compound and Quick Style commands write is **saved and opened again in the three formats**
-//! (`.diacraft`, VSDX and `.odg`): from a new drawing (the model writers) and from a drawing read from a file and edited, saved in its own format (the splice). What must
+//! (`.rdrawcraft`, VSDX and `.odg`): from a new drawing (the model writers) and from a drawing read from a file and edited, saved in its own format (the splice). What must
 //! come back is what `shape.formatting` says of each shape, which is what the picture draws; a Quick Style's shapes keep following the theme.
 
-use diacraft_engine::Session;
+use rdrawcraft_engine::Session;
 use serde_json::{Value, json};
 
 use crate::odg_build::Dir;
@@ -106,7 +106,7 @@ fn same(ext: &str, got: &[Value], want: &[Value]) {
 
 #[test]
 fn the_formatting_comes_back_from_a_new_drawing_saved_in_each_format() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let mut s = made();
         let want = looks(&mut s);
         assert!(
@@ -123,7 +123,7 @@ fn the_formatting_comes_back_from_a_new_drawing_saved_in_each_format() {
 
 #[test]
 fn the_formatting_comes_back_from_a_drawing_read_from_a_file_and_edited_in_its_own_format() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let mut plain = blank_session();
         for x in [2.0, 4.5, 7.0, 9.5] {
             run(&mut plain, "shape.drop", json!({"master": "rectangle", "page": 1, "x": x, "y": 3.0}));
@@ -160,7 +160,7 @@ fn the_formatting_comes_back_from_a_drawing_read_from_a_file_and_edited_in_its_o
 
 #[test]
 fn a_quick_style_keeps_following_the_theme_after_a_save_in_each_format() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let mut s = blank_session();
         let a = run(&mut s, "shape.drop", json!({"master": "rectangle", "page": 1, "x": 3.0, "y": 3.0}))["id"].as_u64().unwrap() as u32;
         run(&mut s, "theme.apply", json!({"theme": "tidepool"}));

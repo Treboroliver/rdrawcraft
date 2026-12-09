@@ -5,7 +5,7 @@
 
 use std::f64::consts::{PI, TAU};
 
-use diacraft_units::{Measure, Quantity, Unit};
+use rdrawcraft_units::{Measure, Quantity, Unit};
 
 use crate::eval::{Evaluator, Site};
 use crate::registry::{FnDef, eager};

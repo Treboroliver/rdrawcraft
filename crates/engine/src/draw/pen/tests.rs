@@ -1,7 +1,7 @@
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use diacraft_geom::NurbsCurve;
 use kurbo::{Point, Shape as _};
+use rdrawcraft_geom::NurbsCurve;
 
 use super::bounds::{bounds, flatten, path_of};
 use super::shapes::ARC_BOW;

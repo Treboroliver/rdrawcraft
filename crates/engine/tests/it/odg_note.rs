@@ -1,7 +1,7 @@
 //! The save note (design decision 8): an `.odg` save tells programs, in `notes`, when the drawing holds behaviour a LibreOffice save would drop
 //! (cross-shape formulas, shape data; a master link is no trigger), and says nothing otherwise. It is not a warning: `warnings` is what a save did not write.
 
-use diacraft_engine::Session;
+use rdrawcraft_engine::Session;
 use serde_json::{Value, json};
 
 use crate::odg_build::{Dir, id_of, open_drawing, read_back};
@@ -20,13 +20,13 @@ fn give(s: &mut Session, name: &str, section: &str, row: &str, formula: Option<&
         let at = page.shapes.iter().position(|x| x.name_u.as_deref() == Some(name)).unwrap();
         let shape = std::sync::Arc::make_mut(page.shapes.get_mut(at).unwrap());
         let sheet = std::sync::Arc::make_mut(&mut shape.sheet);
-        let mut made = diacraft_doc::Section::new(section, None);
-        let mut r = diacraft_doc::Row { name: Some(std::sync::Arc::from(row)), ..diacraft_doc::Row::default() };
+        let mut made = rdrawcraft_doc::Section::new(section, None);
+        let mut r = rdrawcraft_doc::Row { name: Some(std::sync::Arc::from(row)), ..rdrawcraft_doc::Row::default() };
         let cell = match formula {
-            Some(f) => diacraft_doc::Cell::with_formula(f, Some(diacraft_doc::Value::from_text("1"))),
-            None => diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("1")),
+            Some(f) => rdrawcraft_doc::Cell::with_formula(f, Some(rdrawcraft_doc::Value::from_text("1"))),
+            None => rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("1")),
         };
-        r.cells.insert(diacraft_doc::CellName::new("Value"), cell);
+        r.cells.insert(rdrawcraft_doc::CellName::new("Value"), cell);
         made.rows.push(std::sync::Arc::new(r));
         sheet.sections.push(std::sync::Arc::new(made));
         Ok(())
@@ -34,7 +34,7 @@ fn give(s: &mut Session, name: &str, section: &str, row: &str, formula: Option<&
     .unwrap();
 }
 
-/// A drawing of plain shapes, text, styles and connectors, edited in the ways that need nothing of DiaCraft's own markup (a text, a colour, a move, a connector,
+/// A drawing of plain shapes, text, styles and connectors, edited in the ways that need nothing of RDrawCraft's own markup (a text, a colour, a move, a connector,
 /// a line style), with a shape of each built-in stencil dropped on it, holds nothing a LibreOffice save would drop: the save has no note, and a save of the file as it
 /// is has none. (A dropped shape is linked to its master, which the file carries; that is no trigger, `note_is_absent_for_shapes_dropped...`.)
 #[test]
@@ -43,7 +43,7 @@ fn note_absent_for_tier1_only_drawing() {
     let mut s = open_drawing(&dir, &four());
     let (a, b) = (id_of(s.document().unwrap(), 0, "A"), id_of(s.document().unwrap(), 0, "B"));
     // The Organization Chart Shapes hold Shape Data a LibreOffice save would drop: `orgchart_files.rs` has them.
-    for (n, stencil) in diacraft_engine::stencil::stencils().iter().filter(|st| st.default_open && st.id != "orgchart").enumerate() {
+    for (n, stencil) in rdrawcraft_engine::stencil::stencils().iter().filter(|st| st.default_open && st.id != "orgchart").enumerate() {
         for (m, master) in stencil.masters().iter().enumerate() {
             run(&mut s, "shape.drop", json!({ "master": master.id, "stencil": stencil.id, "page": 0, "x": 1.0 + m as f64, "y": 4.0 + n as f64 }));
         }
@@ -60,7 +60,7 @@ fn note_absent_for_tier1_only_drawing() {
     assert_eq!((unedited["edited"].as_bool(), notes(&unedited).len()), (Some(false), 0), "{unedited}");
 }
 
-/// A shape dropped from a stencil is an instance of a master, which the file carries in DiaCraft's document file and a
+/// A shape dropped from a stencil is an instance of a master, which the file carries in RDrawCraft's document file and a
 /// LibreOffice save would drop, but it is **no trigger of the note**: a drop would show it in every session. One shape of each of the five built-in stencils saves with
 /// no note, the file holds the five masters and the links all the same, and a session of its own that reads the file says nothing either; with a formula that reads
 /// another shape beside them, the note counts that formula and has no field for the links.
@@ -70,7 +70,7 @@ fn note_is_absent_for_shapes_dropped_from_the_stencils_and_for_the_file_that_hol
     let mut s = open_drawing(&dir, &four());
     // The Organization Chart Shapes hold Shape Data (a position has its Name, Title and the rest), which a LibreOffice save would drop: they are a trigger of the note, and have a test of their own
     // (`orgchart_files.rs`).
-    for (n, stencil) in diacraft_engine::stencil::stencils().iter().filter(|st| st.default_open && st.id != "orgchart").enumerate() {
+    for (n, stencil) in rdrawcraft_engine::stencil::stencils().iter().filter(|st| st.default_open && st.id != "orgchart").enumerate() {
         let master = stencil.masters().first().unwrap();
         run(&mut s, "shape.drop", json!({ "master": master.id, "stencil": stencil.id, "page": 0, "x": 1.0 + n as f64, "y": 5.0 }));
     }
@@ -114,10 +114,10 @@ fn note_present_with_cross_shape_formula() {
     let words = note["words"].as_str().unwrap();
     assert!(words.contains("1 shape with a formula that reads another shape") && words.contains("1 shape with data rows"), "{words}");
     assert!(
-        words.contains("keeps the shapes, text, styles, pages and connectors, but drops DiaCraft data kept outside the shapes' styles, renumbers shape ids, glue points and style names, and recomputes connector routes"),
+        words.contains("keeps the shapes, text, styles, pages and connectors, but drops RDrawCraft data kept outside the shapes' styles, renumbers shape ids, glue points and style names, and recomputes connector routes"),
         "the probe's sentence: {words}"
     );
-    assert!(words.contains("What is changed in LibreOffice does not update DiaCraft's data, and a shape pasted there copies it"), "{words}");
+    assert!(words.contains("What is changed in LibreOffice does not update RDrawCraft's data, and a shape pasted there copies it"), "{words}");
     assert_eq!(saved["warning_count"], 0, "the note is not a warning: {saved}");
     assert!(saved["warnings"].as_array().unwrap().is_empty(), "{saved}");
     // The file as it is: no edit, and the note is the drawing's, so it is still there.
@@ -192,8 +192,8 @@ fn the_route_marker_of_a_connector_is_no_shape_data() {
 
 /// The shape data of a shape as the VSDX reader builds it, read from a drawing that holds `<Section N="Property">` (the model keeps shape data in a section called
 /// `Property`: `calc` maps the formula prefix `Prop` to it): the review's finding that the save note and the loss audit matched `Prop`, which no model holds.
-fn shape_data_as_the_vsdx_reader_builds_it(dir: &Dir) -> std::sync::Arc<diacraft_doc::Section> {
-    use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape};
+fn shape_data_as_the_vsdx_reader_builds_it(dir: &Dir) -> std::sync::Arc<rdrawcraft_doc::Section> {
+    use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape};
     let data = r#"<Section N="Property"><Row N="Cost"><Cell N="Value" V="3"/><Cell N="Label" V="Cost"/></Row></Section>"#;
     let bytes = VsdxBuilder::new().page(PageSpec::new(1, "Page-1").shapes(&shape(1, data))).build();
     let mut vsdx = Session::new();
@@ -206,7 +206,7 @@ fn shape_data_as_the_vsdx_reader_builds_it(dir: &Dir) -> std::sync::Arc<diacraft
 }
 
 /// Puts a section on the shape `name` of the first page (or on the shape `id` when `name` is empty).
-fn put_section(s: &mut Session, name: &str, id: u32, section: &std::sync::Arc<diacraft_doc::Section>) {
+fn put_section(s: &mut Session, name: &str, id: u32, section: &std::sync::Arc<rdrawcraft_doc::Section>) {
     s.edit("Test setup: shape data", |doc| {
         let page = std::sync::Arc::make_mut(doc.pages.get_mut(0).unwrap());
         let at = page.shapes.iter().position(|x| if name.is_empty() { x.id == id } else { x.name_u.as_deref() == Some(name) }).unwrap();
@@ -233,7 +233,7 @@ fn note_counts_the_shape_data_a_vsdx_reader_builds() {
 }
 
 /// The shape data a VSDX reader builds is carried by a new shape that holds it (a drop given the section), and the save says nothing of it (the writer carries a
-/// `Property` or `User` section in DiaCraft's own data on the shape's style; the loss audit used to say it in the words of shape data).
+/// `Property` or `User` section in RDrawCraft's own data on the shape's style; the loss audit used to say it in the words of shape data).
 #[test]
 fn the_shape_data_a_vsdx_reader_builds_is_carried_by_a_new_shape_and_not_said() {
     let dir = Dir::new();

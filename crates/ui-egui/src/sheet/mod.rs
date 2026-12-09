@@ -8,7 +8,7 @@
 //!   strip; `bar.rs` is the formula bar under the ribbon; `grid.rs` paints the lines on view; `scroll.rs` is the list's own scroll; `cell.rs` is a cell's box; `cards.rs` is Show Sections;
 //!   `view.rs` is the cache of a tab (its outline and the cells of the lines last seen), `pairs.rs` lays a display group out as name and value pairs in columns, `edit.rs` is the
 //!   cell editor and what a commit does, and `keys.rs` is the keyboard.
-//! * The window reads through `diacraft_engine::sheetview`, on the session's document. **It edits only through the engine's `sheet.set_cell`**, one undo step each (a commit is the
+//! * The window reads through `rdrawcraft_engine::sheetview`, on the session's document. **It edits only through the engine's `sheet.set_cell`**, one undo step each (a commit is the
 //!   formula bar's accept, Enter, Tab, an arrow in typing mode, a press on another cell or the paste of a formula): it holds its selection, its folds and its editor itself, and shows
 //!   the command's refusal in words and what `recalculated` says.
 //! * The window commands are `window.shapesheet` (opens a sheet), `window.sheetTab`, `window.sheetClose`, `window.sheetDock`, `window.sheetView`, `window.sheetSections`,
@@ -30,13 +30,13 @@ mod view;
 
 use std::collections::{HashMap, HashSet};
 
-use diacraft_engine::doc::{Owner, RowKey, row_number_to_ix};
-use diacraft_engine::sheetview::Place;
-use diacraft_engine::{EngineError, Result, shown};
 use egui::Rect;
+use rdrawcraft_engine::doc::{Owner, RowKey, row_number_to_ix};
+use rdrawcraft_engine::sheetview::Place;
+use rdrawcraft_engine::{EngineError, Result, shown};
 use serde_json::{Map, Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use bar::BarText;
 use cell::Painted;
 use edit::EditState;
@@ -386,7 +386,7 @@ fn gone_words(place: &Place) -> &'static str {
     }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     // ---- reading ------------------------------------------------------------------------------------------------------------------------
 
     /// Makes ready what the sheet area and the bar draw from: the titles of the tabs (once for each revision of the drawing), the outline of the tab on view (once for each generation,
@@ -528,9 +528,9 @@ impl DiacraftApp {
             .map(|c| {
                 json!({
                     "name": c.name, "ref": c.reference, "origin": match c.origin {
-                        diacraft_engine::sheetview::Origin::Local => "local",
-                        diacraft_engine::sheetview::Origin::Inherited => "inherited",
-                        diacraft_engine::sheetview::Origin::Default => "default",
+                        rdrawcraft_engine::sheetview::Origin::Local => "local",
+                        rdrawcraft_engine::sheetview::Origin::Inherited => "inherited",
+                        rdrawcraft_engine::sheetview::Origin::Default => "default",
                     },
                     "ink": c.ink.word(), "valueInk": c.value_ink.word(), "dot": c.dot, "text": c.text, "shown": c.shown, "changed": c.changed,
                 })
@@ -902,7 +902,7 @@ fn text_ref(text: &BarText) -> Option<String> {
 }
 
 /// What the bar and the footer say of `sel`: the cell's reference, formula and value, and where it comes from. → the three, and whether the formula was cut by the reading.
-fn bar_of(view: &mut View, doc: &diacraft_engine::doc::Document, sel: Option<&Sel>) -> (BarText, String, bool) {
+fn bar_of(view: &mut View, doc: &rdrawcraft_engine::doc::Document, sel: Option<&Sel>) -> (BarText, String, bool) {
     let Some(sel) = sel else { return (BarText::default(), String::new(), false) };
     match sel {
         Sel::Cell { .. } => match view.cell_of(doc, sel) {
@@ -935,7 +935,7 @@ fn select_target(id: &str, view: &View, cell: Option<&str>, section: Option<&str
     let base = view.base();
     let not_there = |what: String| bad(id, format!("no {what} in this sheet"));
     // A row is a number as `sheet.read` gives it, or a name.
-    let row_key = |info: &diacraft_engine::sheetview::SectionInfo, value: &Value| -> Result<RowKey> {
+    let row_key = |info: &rdrawcraft_engine::sheetview::SectionInfo, value: &Value| -> Result<RowKey> {
         let geometry = info.key.as_ref().is_some_and(|k| k.name.as_str() == "Geometry");
         let key = match value {
             Value::Number(n) => {
@@ -950,7 +950,7 @@ fn select_target(id: &str, view: &View, cell: Option<&str>, section: Option<&str
     match (cell, section, row) {
         (None, None, None) => Err(bad(id, "give `cell` (a reference), or `section` with `row` and `cell`")),
         (Some(reference), None, None) => {
-            let addr = diacraft_calc::cell_address(reference).map_err(|e| bad(id, format!("`cell` is not a reference: {e}")))?;
+            let addr = rdrawcraft_calc::cell_address(reference).map_err(|e| bad(id, format!("`cell` is not a reference: {e}")))?;
             let name = addr.cell.as_str();
             let info = match &addr.section {
                 Some(key) => base.sections.iter().find(|s| s.key.as_ref() == Some(key)),

@@ -13,12 +13,12 @@
 //! **Budget.** Every part walked, every entry's modifier and every candidate of the contrast step costs a step, before the work; every list
 //! is capped by the reader, so a call is bounded whatever the file holds.
 
-use diacraft_color::{ColorTransform, SchemeSlot};
-use diacraft_doc::{
+use rdrawcraft_color::{ColorTransform, SchemeSlot};
+use rdrawcraft_doc::{
     CellAddr, Document, EffectEntry, FillEntry, GradientEntry, GradientKind, LineEntry, LineEx, SchemeId, SheetRef, Theme, ThemeBase, ThemeColour,
     VarStyle,
 };
-use diacraft_units::{Quantity, Unit};
+use rdrawcraft_units::{Quantity, Unit};
 
 use crate::eval::Evaluator;
 use crate::fn_color::{THEMEVAL_COLOURS, rgb_of, to_hls};
@@ -97,7 +97,7 @@ fn whole(n: u32) -> Value {
     Value::num(f64::from(n))
 }
 
-fn rgb(c: diacraft_color::Rgba) -> Rgb {
+fn rgb(c: rdrawcraft_color::Rgba) -> Rgb {
     Rgb { r: c.r, g: c.g, b: c.b }
 }
 
@@ -323,7 +323,7 @@ impl<'d> Evaluator<'d, '_> {
                 Found::Entry(e, _) => Ok(Value::Color(self.fill_colour_of(sel, e.fill.as_ref(), QColour::Line)?.0)),
             },
             P::TextColour => {
-                let list: &'d [Option<diacraft_doc::FontProps>] = sel.lists.entries.fonts_for(sel.connector);
+                let list: &'d [Option<rdrawcraft_doc::FontProps>] = sel.lists.entries.fonts_for(sel.connector);
                 match self.entry(sel, "QuickStyleFontMatrix", list, |v| v.font_idx)? {
                     Found::Root => self.fallback(p, true),
                     Found::Past => self.fallback(p, false),
@@ -426,7 +426,7 @@ impl<'d> Evaluator<'d, '_> {
     }
 
     fn text_style(&mut self, sel: &Sel<'d>, p: P) -> Out<Value> {
-        let list: &'d [Option<diacraft_doc::FontProps>] = sel.lists.entries.fonts_for(sel.connector);
+        let list: &'d [Option<rdrawcraft_doc::FontProps>] = sel.lists.entries.fonts_for(sel.connector);
         match self.entry(sel, "QuickStyleFontMatrix", list, |v| v.font_idx)? {
             Found::Root => self.fallback(p, true),
             Found::Past => self.fallback(p, false),

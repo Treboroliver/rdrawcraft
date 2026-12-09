@@ -1,9 +1,9 @@
 //! The rest of the readers that went round the cells' formulas: the text block of a shape (`TxtWidth` and the like) and the line a guide draws (the `InfiniteLine` row
 //! of a shape that is a guide), each read as the picture reads a cell that holds a formula and no saved value, by what the formula works out to.
 
-use diacraft_doc::{Cell, CellAddr, Document, RowKey, ShapeType, Value};
-use diacraft_engine::Session;
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Cell, CellAddr, Document, RowKey, ShapeType, Value};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 use serde_json::json;
 
 use crate::{blank_session, run};
@@ -48,7 +48,7 @@ fn the_text_block_of_a_shape_whose_cells_are_a_formula_and_no_saved_value_is_whe
         shape = shape.set(addr, cell);
     }
     let s = session_with(DocBuilder::new().page(1, PageBuilder::new().shape(shape)).build());
-    let place = diacraft_engine::draw::text_block_place(s.document().unwrap(), 1, 1).unwrap();
+    let place = rdrawcraft_engine::draw::text_block_place(s.document().unwrap(), 1, 1).unwrap();
     assert!((place.width - 3.0).abs() < 1e-9 && (place.height - 0.5).abs() < 1e-9, "its size: {place:?}");
     assert!(
         (place.pin.0 - 3.0).abs() < 1e-9 && (place.pin.1 - 3.0).abs() < 1e-9,
@@ -83,7 +83,7 @@ fn the_line_a_guide_draws_is_where_the_formulas_of_its_row_put_it() {
         );
         run(&mut s, "shape.move", json!({"ids": [2], "dx": 5.0 - 0.04 - 4.0, "dy": 0.0, "snap": true, "page": 1}));
         let doc = s.document().unwrap();
-        let at = doc.find_shape(diacraft_doc::Owner::Page(1), 2).unwrap();
+        let at = doc.find_shape(rdrawcraft_doc::Owner::Page(1), 2).unwrap();
         doc.shape(&at).unwrap().sheet.cell("PinX").and_then(|c| c.value.as_ref()).and_then(|v| v.number()).unwrap()
     };
     let control = drive(false);

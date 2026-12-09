@@ -30,8 +30,8 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_doc::{CellAddr, CellEdit, Document, FormulaSlot, Lookup, SheetRef, WriteOrigin};
-use diacraft_formula::{Expr, Formula, Number};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, FormulaSlot, Lookup, SheetRef, WriteOrigin};
+use rdrawcraft_formula::{Expr, Formula, Number};
 
 use crate::cells::CellEval;
 use crate::commit::CommitReport;
@@ -57,7 +57,7 @@ pub(crate) fn setf(ev: &mut Evaluator<'_, '_>, site: &Site<'_>) -> Value {
     if let Some(value) = site.arg(1) {
         match ev.eval(value, site.env) {
             Value::Text(t) if !ev.work(t.len()) => return Value::Error(LOOP_ERROR),
-            Value::Text(t) if !t.trim().is_empty() && !diacraft_formula::parse(&t).is_parsed() => return Value::Error(CellError::Value),
+            Value::Text(t) if !t.trim().is_empty() && !rdrawcraft_formula::parse(&t).is_parsed() => return Value::Error(CellError::Value),
             e @ (Value::Error(_) | Value::Unsupported(_)) => return e,
             other if perform => match formula_text(ev, &other) {
                 Ok(t) => text = Some(t),
@@ -79,7 +79,7 @@ pub(crate) fn setf(ev: &mut Evaluator<'_, '_>, site: &Site<'_>) -> Value {
     if !ev.work(text.len()) {
         return Value::Error(LOOP_ERROR);
     }
-    let formula = Arc::new(diacraft_formula::parse(&text));
+    let formula = Arc::new(rdrawcraft_formula::parse(&text));
     if !formula.is_parsed() {
         return Value::Error(CellError::Value);
     }
@@ -92,14 +92,14 @@ pub(crate) fn setf(ev: &mut Evaluator<'_, '_>, site: &Site<'_>) -> Value {
 /// `vString` makes it (`TRUE`, `RGB(r, g, b)`, a currency's own form).
 fn formula_text(ev: &mut Evaluator<'_, '_>, value: &Value) -> Result<Arc<str>, Value> {
     if let Value::Number(q) = value
-        && q.unit != diacraft_units::Unit::Date
+        && q.unit != rdrawcraft_units::Unit::Date
         && !q.is_multidimensional()
     {
-        if (q.unit == diacraft_units::Unit::Unitless && q.dim() == 0) || q.unit == diacraft_units::Unit::DrawingDefault {
+        if (q.unit == rdrawcraft_units::Unit::Unitless && q.dim() == 0) || q.unit == rdrawcraft_units::Unit::DrawingDefault {
             return Ok(Arc::from(format_number(q.stored)));
         }
         let shown = q.value_in(q.unit).unwrap_or(q.stored);
-        return Ok(Arc::from(diacraft_formula::print(&Expr::Number(Number::with_unit(shown, q.unit)))));
+        return Ok(Arc::from(rdrawcraft_formula::print(&Expr::Number(Number::with_unit(shown, q.unit)))));
     }
     ev.read_text(value)
 }
@@ -128,7 +128,7 @@ fn target_of(ev: &mut Evaluator<'_, '_>, site: &Site<'_>) -> Result<CellAddress,
         if !ev.work(name.len()) {
             return Err(Value::Error(LOOP_ERROR));
         }
-        let parsed = diacraft_formula::parse(&name);
+        let parsed = rdrawcraft_formula::parse(&name);
         match &parsed.ast {
             Ok(Expr::Ref(r)) => ev.locate(r, site.env)?,
             _ => return Err(bad()),

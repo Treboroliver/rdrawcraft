@@ -3,7 +3,7 @@
 //! **When it is the writer.** `write_with(doc, None, ..)` writes a drawing that was never saved by [`skeleton`](super::skeleton) and the splice machinery (a package of no page, to which the save adds
 //! what the model has). That path knows nothing of what a drawing that came from a package holds beside its cells, so **a model that holds anything of VSDX is written here instead** ([`wanted`]): a
 //! document that was read from a package (`Document::vsdx`), one that holds a part of its own (`Document::parts`), or one that has unknown elements of its document. A drawing made new in
-//! DiaCraft holds none of it and is written as it always was. Both are one package of one kind: the same reader reads it, the same content check compares it.
+//! RDrawCraft holds none of it and is written as it always was. Both are one package of one kind: the same reader reads it, the same content check compares it.
 //!
 //! **What it writes, from the model alone** (`Document::parts`, `Document::vsdx`, the extension slots, the part names and relationship ids of pages and masters):
 //!
@@ -25,7 +25,7 @@
 //!   row more and a row less; the content check says so, and EVID measures how often.
 //!
 //! **What a save may change** (design 4.4): with [`WriteOptions::content_unchanged`] the bookkeeping is as it was read (the thumbnail and its relationship, `Application`, `modified`); otherwise
-//! the thumbnail part and its relationship are left out (their `Default` row stays), `Application` is `DiaCraft` and `modified` is the save's. **A signature's parts are kept** and the save says they no
+//! the thumbnail part and its relationship are left out (their `Default` row stays), `Application` is `RDrawCraft` and `modified` is the save's. **A signature's parts are kept** and the save says they no
 //! longer match. A VBA project goes only into a macro-enabled type.
 //!
 //! **Costs.** Parts, rows, names and ids are looked at once each (`work::model_*`): a map of the held rows by source, a map of the names in use, and one walk up the numbers for each kind of name. What the
@@ -34,9 +34,9 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{ContentTypeRow, Document, Format, Master, Media, Page, Part, PartRole, Rel, ShapeList, Theme, VsdxHeld};
-use diacraft_opc::name::{fold, is_rels_part, lenient_decode, resolve};
-use diacraft_opc::{MAX_CONTENT_TYPE_ENTRIES, MAX_PACKAGE_XML_BYTES, MAX_PARTS, MAX_RELATIONSHIPS};
+use rdrawcraft_doc::{ContentTypeRow, Document, Format, Master, Media, Page, Part, PartRole, Rel, ShapeList, Theme, VsdxHeld};
+use rdrawcraft_opc::name::{fold, is_rels_part, lenient_decode, resolve};
+use rdrawcraft_opc::{MAX_CONTENT_TYPE_ENTRIES, MAX_PACKAGE_XML_BYTES, MAX_PARTS, MAX_RELATIONSHIPS};
 
 use super::parts::{OD, PK, RelRow, VIS, folder_of, rel_type, relative_target};
 use super::{CT_MASTER, CT_MASTERS, CT_PAGE, CT_PAGES, MACRO_NAMES_SHOWN, R, VBA_CONTENT_TYPE, VBA_PROJECT, WriteError, WriteOptions, Written};
@@ -194,7 +194,7 @@ pub(super) enum Body<'a> {
     Master(usize),
     Media(usize),
     Held(&'a Arc<Part>),
-    /// A byte string that the data of the other format rides with, in a part of DiaCraft's own (`carry.rs`): the number of the blob in [`Book::carried`].
+    /// A byte string that the data of the other format rides with, in a part of RDrawCraft's own (`carry.rs`): the number of the blob in [`Book::carried`].
     Blob(usize),
     /// An object an `.odg` frame carried back, written as an embedding (`objects.rs`): its number in [`Book::embedded`].
     Object(usize),
@@ -217,7 +217,7 @@ pub(super) struct MediaPlan<'a> {
 #[derive(Clone, Copy)]
 pub(super) struct Content<'a> {
     shapes: &'a ShapeList,
-    connects: &'a diacraft_doc::Connects,
+    connects: &'a rdrawcraft_doc::Connects,
 }
 
 impl PartialEq for Content<'_> {
@@ -234,7 +234,7 @@ pub(super) struct Walks {
     pub theme: u32,
     pub media: u32,
     pub solution: u32,
-    /// The names of the parts of DiaCraft's own that carry the data of the other format.
+    /// The names of the parts of RDrawCraft's own that carry the data of the other format.
     pub blob: u32,
     /// The names of the object parts of the frames carried back (`objects.rs`): `oleObject<n>.bin`, starting above the greatest number in use.
     pub object: u32,
@@ -292,11 +292,11 @@ pub(super) struct Book<'a> {
     pub media: Vec<MediaPlan<'a>>,
     pub media_of: HashMap<usize, usize>,
     pub types: TypeBook,
-    /// The `Id` of the row of the solutions index to the DiaCraft solution.
+    /// The `Id` of the row of the solutions index to the RDrawCraft solution.
     pub solution_rel: Option<String>,
     /// What the model carries of the other formats' data, when it carries anything (`carry.rs`): the items the solution part holds and the byte strings that ride in parts of their own.
     pub carried: Option<crate::carry::Built>,
-    /// The names of the parts of DiaCraft's own, by the number of the blob in `carried`: for the read-back, which shares their bytes with the model's.
+    /// The names of the parts of RDrawCraft's own, by the number of the blob in `carried`: for the read-back, which shares their bytes with the model's.
     pub carried_names: Vec<String>,
     /// The parts of the pages written, folded, and those of them that are background pages: the rows between pages are derived from them (`model.rs`, `sync_rels`).
     pub written_pages: HashSet<String>,
@@ -304,7 +304,7 @@ pub(super) struct Book<'a> {
     pub background_pages: HashSet<String>,
     /// Every part the package holds, folded, once the plan is made (`model.rs`, `emit`): a row from a page or master to one of them leads somewhere.
     pub written: HashSet<String>,
-    /// The bytes a held part is written as in place of its own (the DiaCraft solution a model edits: `model.rs`, `held_solutions`), by folded name, and the rows from it when they are not its own.
+    /// The bytes a held part is written as in place of its own (the RDrawCraft solution a model edits: `model.rs`, `held_solutions`), by folded name, and the rows from it when they are not its own.
     pub patched: HashMap<String, Vec<u8>>,
     pub held_rows: HashMap<String, RowSet>,
     /// The shapes a page part that had none is written with, by the place of the page, when a `Rel` was given or changed (`page_rows.rs`).
@@ -438,10 +438,10 @@ impl<'a> Book<'a> {
     fn check_peak(&self) -> R<()> {
         let objects: &[super::objects::Object] = self.embedded.as_ref().map_or(&[], |p| &p.emb.objects);
         let held = self.entries.iter().fold(0u64, |sum, entry| sum.saturating_add(body_len(entry.body, &self.media, objects)));
-        // The bytes that ride in parts of DiaCraft's own are the model's, written from it, and are in the file and in the package of its check like any other part's.
+        // The bytes that ride in parts of RDrawCraft's own are the model's, written from it, and are in the file and in the package of its check like any other part's.
         let held =
             held.saturating_add(self.carried.as_ref().map_or(0, |c| c.blobs.iter().fold(0u64, |sum, b| sum.saturating_add(b.bytes.len() as u64))));
-        if peak_refused(held, diacraft_sheetxml::model::ADDRESS_SPACE_BYTES) {
+        if peak_refused(held, rdrawcraft_sheetxml::model::ADDRESS_SPACE_BYTES) {
             return Err(WriteError::Limit(
                 "the parts and pictures of the drawing are too large to be written and read back in the memory a save may use (the file and the package are each as large as they are)",
             ));
@@ -712,7 +712,7 @@ impl<'a> Book<'a> {
     /// The comments part (`comments.rs`): written when the model holds comments, or a relationship of the document names one (a part that was read is the model's, and
     /// its row is held: a save that left it out would leave the row with no part).
     ///
-    /// **Only the part the model says it was read as** ([`diacraft_doc::Comments::part`]) is taken from the document's relationship of the type; a relationship leads wherever a file says, and a
+    /// **Only the part the model says it was read as** ([`rdrawcraft_doc::Comments::part`]) is taken from the document's relationship of the type; a relationship leads wherever a file says, and a
     /// save that wrote the comments over a page or the document would destroy it. Without such a part the comments are a part of their own, with a relationship of their own. It is planned after the
     /// pages and the masters, so that their names are taken before it looks for its own.
     fn comments(&mut self) -> R<()> {
@@ -1408,7 +1408,7 @@ mod tests {
             name: Arc::from("/p.bin"),
             media_type: Arc::from("application/octet-stream"),
             role: PartRole::Other,
-            manifest: diacraft_doc::RawAttrs::new(),
+            manifest: rdrawcraft_doc::RawAttrs::new(),
             rels: Arc::new(Vec::new()),
             bytes: Arc::from(&[0u8; 7][..]),
         });

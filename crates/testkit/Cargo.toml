@@ -1,21 +1,21 @@
 [package]
-name = "diacraft-testkit"
+name = "rdrawcraft-testkit"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "DiaCraft test helpers: hostile values and ready-made documents and sessions"
+description = "RDrawCraft test helpers: hostile values and ready-made documents and sessions"
 publish = false
 
 [lints]
 workspace = true
 
 [dependencies]
-diacraft-doc = { workspace = true }
-diacraft-engine = { workspace = true }
-# The hostile-file sweeps (`door`): the drawing a reader made is written as a `.diacraft` file before it goes through the engine's open (`door/pipeline.rs`).
-diacraft-native = { workspace = true }
-diacraft-vsdx = { workspace = true }
+rdrawcraft-doc = { workspace = true }
+rdrawcraft-engine = { workspace = true }
+# The hostile-file sweeps (`door`): the drawing a reader made is written as a `.rdrawcraft` file before it goes through the engine's open (`door/pipeline.rs`).
+rdrawcraft-native = { workspace = true }
+rdrawcraft-vsdx = { workspace = true }
 serde_json = { workspace = true }
 # The archives of `package.rs`: the same two crates `opc` reads them with (pure Rust, builds for wasm32).
 flate2 = { version = "1.1.11", default-features = false, features = ["rust_backend"] }
@@ -25,4 +25,4 @@ proptest = { workspace = true }
 
 [dev-dependencies]
 # The tests of `door/zipfile.rs` check the archives it writes against the container's reader.
-diacraft-container = { workspace = true }
+rdrawcraft-container = { workspace = true }

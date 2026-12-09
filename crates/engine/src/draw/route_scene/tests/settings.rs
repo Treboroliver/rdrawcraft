@@ -1,19 +1,19 @@
 //! The settings the router is given from the page (item 6): the clearances and spacings clamped, the costs in drawing units, the cells that say which
 //! wires a route keeps apart from, and the margin of one paper inch.
 
-use diacraft_route::{Overlap, Separate};
-use diacraft_testkit::build::{DocBuilder, PageBuilder};
+use rdrawcraft_route::{Overlap, Separate};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder};
 
 use super::plenty;
 use crate::draw::route_scene::{Scene, clamp_spacing};
 
 /// A document of one empty page holding these cells on its sheet and these on the root style.
-fn doc_with(page: &[(&str, &str)], root: &[(&str, &str)]) -> diacraft_doc::Document {
+fn doc_with(page: &[(&str, &str)], root: &[(&str, &str)]) -> rdrawcraft_doc::Document {
     let base = root.iter().fold(DocBuilder::new(), |b, (name, value)| b.root(|r| r.cell(name, value)));
     base.page(1, page.iter().fold(PageBuilder::new(), |p, (name, value)| p.cell(name, value))).build()
 }
 
-fn settings_of(page: &[(&str, &str)], root: &[(&str, &str)]) -> diacraft_route::Settings {
+fn settings_of(page: &[(&str, &str)], root: &[(&str, &str)]) -> rdrawcraft_route::Settings {
     Scene::read(&doc_with(page, root), 1, &mut plenty()).settings()
 }
 

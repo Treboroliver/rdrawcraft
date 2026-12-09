@@ -5,10 +5,10 @@
 //! * [`relayout`] lays out the shapes of the page, or of the shapes named, in the
 //!   style the Re-Layout Page gallery and its Configure Layout dialog choose (a flowchart in four directions, a hierarchy in four directions and three alignments, a compact
 //!   tree in eight, radial, circular), and **writes the choice into the page's own cells, as the reference application does**, so that it rides in a VSDX file and in a
-//!   `.diacraft` one: `PlaceStyle` (the number of the table, [`place_code`]), `AvenueSizeX` and `AvenueSizeY` (the spacing box's "space between shapes", which the
+//!   `.rdrawcraft` one: `PlaceStyle` (the number of the table, [`place_code`]), `AvenueSizeX` and `AvenueSizeY` (the spacing box's "space between shapes", which the
 //!   dialog's one Spacing field sets both of: **ours**, the specifications give the field no cell), `ResizePage`, and what the dialog's other fields hold (`BlockSizeX`,
 //!   `BlockSizeY`, `PlaceDepth`, `PlaceFlip`, the page's `RouteStyle` and `LineRouteExt`). A cell that holds what it is given is not written.
-//! * Our rule, the reference application publishes no algorithm. The layout is `diacraft-layout`'s ([`diacraft_layout`]): the shapes keep their sizes, no
+//! * Our rule, the reference application publishes no algorithm. The layout is `rdrawcraft-layout`'s ([`rdrawcraft_layout`]): the shapes keep their sizes, no
 //!   two boxes overlap, the spaces are at least the page's `AvenueSizeX` and `AvenueSizeY` (along the flow and across it, as the flow's direction says), and the corner of
 //!   the diagram stays where it was. The graph is the shapes and the connectors **glued at both ends** to two of them (a connector glued to a shape inside a group is glued to the
 //!   group). A flow follows the way the connectors point, from the begin to the end.
@@ -28,8 +28,8 @@
 
 use std::collections::HashSet;
 
-use diacraft_doc::{CellAddr, CellEdit, Document, ShapeRef, SheetRef, Value};
-use diacraft_layout::{Align, Direction, Graph, Node, Settings, Side, Style, Work};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, ShapeRef, SheetRef, Value};
+use rdrawcraft_layout::{Align, Direction, Graph, Node, Settings, Side, Style, Work};
 
 use super::read::Reader;
 use super::route::P;
@@ -369,9 +369,9 @@ pub fn relayout(doc: &mut Document, page: u32, ids: Option<&[u32]>, req: &Reques
     let places = if let Some(plan) = &plan {
         org::places(&graph, plan, req, &mut work)?
     } else {
-        diacraft_layout::layout_with(&graph, &settings, &mut work).map_err(|e| match e {
-            diacraft_layout::Error::Invalid(words) => Problem::bad(words),
-            diacraft_layout::Error::TooLarge(words) => Problem::failed(words),
+        rdrawcraft_layout::layout_with(&graph, &settings, &mut work).map_err(|e| match e {
+            rdrawcraft_layout::Error::Invalid(words) => Problem::bad(words),
+            rdrawcraft_layout::Error::TooLarge(words) => Problem::failed(words),
         })?
     };
     let paths = moves_of(&scope, &places)?;

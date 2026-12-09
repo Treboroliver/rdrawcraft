@@ -5,8 +5,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Shape, Text, TextPart};
-use diacraft_odg::{Limits, WriteError, read};
+use rdrawcraft_doc::{Cell, CellName, Document, Shape, Text, TextPart};
+use rdrawcraft_odg::{Limits, WriteError, read};
 
 use crate::drawing::Drawing;
 use crate::write_core::{custom, open, open_bytes, part, real, shape_mut};
@@ -39,7 +39,7 @@ fn set_text(doc: &mut Document, id: u32, text: &str) {
 
 /// A refusal is in words (`Unsupported`), never the check of the bytes made; a save is a file our reader reads.
 #[track_caller]
-fn judge(what: &str, c: char, refused: bool, saved: Result<diacraft_odg::Written, WriteError>) -> Option<Vec<u8>> {
+fn judge(what: &str, c: char, refused: bool, saved: Result<rdrawcraft_odg::Written, WriteError>) -> Option<Vec<u8>> {
     match saved {
         Ok(w) => {
             assert!(!refused, "{what}: U+{:04X} was written, and XML 1.0 or the reader does not allow it", u32::from(c));
@@ -102,7 +102,7 @@ fn every_character_in_a_new_shape_s_text_and_name_is_refused_in_words_when_xml_f
             let (doc, _) = read(&bytes, &Limits::default()).unwrap();
             assert_eq!(doc.pages.get(0).unwrap().shapes.get(1).unwrap().name_u.as_deref(), Some(name.as_str()), "new name: U+{:04X}", u32::from(c));
         }
-        // The shape's `Name`, when it is not its `NameU`, is an attribute of DiaCraft's extension: the same characters are refused in words there, by the
+        // The shape's `Name`, when it is not its `NameU`, is an attribute of RDrawCraft's extension: the same characters are refused in words there, by the
         // guard of the writer and, were it not there, by the encoding of the extension (the mutation run found the guard's two halves tied together by `||`).
         let mut o = open(&Drawing::a4().page(&custom("s1", "1cm")));
         let id = o.index.next_id(0).unwrap();
@@ -120,7 +120,7 @@ fn every_character_in_a_new_shape_s_text_and_name_is_refused_in_words_when_xml_f
 /// and does not become a space.
 #[test]
 fn a_carriage_return_in_a_text_is_refused_in_words_in_a_retext_and_in_a_new_shape() {
-    let words = |saved: Result<diacraft_odg::Written, WriteError>| match saved {
+    let words = |saved: Result<rdrawcraft_odg::Written, WriteError>| match saved {
         Err(WriteError::Unsupported(words)) => words,
         other => panic!("expected a refusal in words: {other:?}"),
     };
@@ -164,7 +164,7 @@ fn a_number_past_what_a_coordinate_holds_is_refused_in_words_and_never_written_a
         assert!(!path.contains("inf") && !path.contains("NaN") && !path.contains('e'), "{k}: {path}");
         let back = open_bytes(saved.bytes);
         let read = back.doc.pages.get(0).unwrap().shapes.get(1).unwrap().clone();
-        let section = read.sheet.section(&diacraft_doc::SectionKey::new("Geometry", Some(0))).unwrap();
+        let section = read.sheet.section(&rdrawcraft_doc::SectionKey::new("Geometry", Some(0))).unwrap();
         let formula = section.rows.get(1).and_then(|r| r.cells.get("X")).and_then(|c| c.formula.text()).unwrap_or_default().to_owned();
         assert_eq!(formula, format!("Width*{k}"), "the row reads back as it was");
     }

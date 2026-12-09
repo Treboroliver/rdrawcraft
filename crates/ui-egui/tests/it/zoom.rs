@@ -713,7 +713,7 @@ fn the_zoom_dialog_accepts_its_own_initial_percentage_at_maximum_zoom() {
 // ---------------------------------------------------------------------------------------------------------- Fit
 
 /// Fit Page centres the whole page in the drawing area at both scalings and follows a resize; a page 200 inches square fits below the old 10%, and a small page
-/// past the old 400%. Fit leaves DiaCraft's 28 points round the page: the reference's margin and rounding are unknown.
+/// past the old 400%. Fit leaves RDrawCraft's 28 points round the page: the reference's margin and rounding are unknown.
 #[test]
 fn fit_centres_the_page_at_both_scalings_from_the_200_inch_page_to_a_small_one() {
     for ppp in SCALINGS {

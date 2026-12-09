@@ -18,7 +18,7 @@
 //!   object (they ride in the file, and `drop_objects` is a program's option that leaves them out; the note says what rides, `save_note.rs`).
 //!
 //! Each is a card in the middle of the window over a shade (`Tokens::scrim`). **While a card is on the screen, or a file is being read,
-//! nothing under it takes the keys or the pointer** (L6 and L7 of the M3 review): [`DiacraftApp::is_modal_open`] is what the shortcuts, the
+//! nothing under it takes the keys or the pointer** (L6 and L7 of the M3 review): [`RdrawcraftApp::is_modal_open`] is what the shortcuts, the
 //! drawing keys and the drawing area ask. The card is egui's modal, which puts a layer over the window that senses every press and drag.
 //!
 //! **While a file is being read the window takes no edits from the person** (L7; ours, no specification says: the other way, asking at the
@@ -27,10 +27,10 @@
 
 use std::path::{Path, PathBuf};
 
-use diacraft_engine::file_access::ScopeHandle;
 use egui::{Context, CornerRadius, Frame, Id, Margin, Rect, Stroke, vec2};
+use rdrawcraft_engine::file_access::ScopeHandle;
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::{self, Tokens, size};
 
 /// A name the window gave a file type to that is a file already.
@@ -82,7 +82,7 @@ pub(crate) struct Card<'a> {
     pub cancel: usize,
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Whether a card that must be answered is on the screen, or a file is being read: the window takes no edits from the keys or the
     /// pointer meanwhile (L6 and L7 of the M3 review).
     pub fn is_modal_open(&self) -> bool {
@@ -224,7 +224,7 @@ impl DiacraftApp {
             Replacing::Export(path) => (path.as_path(), crate::export::DEFAULT_EXTENSION),
             Replacing::Print(path) => (path.as_path(), "pdf"),
         };
-        let name = path.file_name().map_or_else(|| "That file".to_owned(), |n| diacraft_engine::shown(&n.to_string_lossy(), 64));
+        let name = path.file_name().map_or_else(|| "That file".to_owned(), |n| rdrawcraft_engine::shown(&n.to_string_lossy(), 64));
         let heading = format!("{name} already exists. Do you want to replace it?");
         let detail = if matches!(replacing, Replacing::Macros(_)) {
             format!(
@@ -233,7 +233,7 @@ impl DiacraftApp {
             )
         } else {
             format!(
-                "The name you chose had no file type, so DiaCraft added .{kind}, and a file with that name is already in the folder. \
+                "The name you chose had no file type, so RDrawCraft added .{kind}, and a file with that name is already in the folder. \
                  Replacing it cannot be undone."
             )
         };
@@ -267,11 +267,11 @@ impl DiacraftApp {
         let name = match &again {
             SaveAgain::InPlace => self.display_name(),
             SaveAgain::As { path, .. } => {
-                Path::new(path).file_name().map_or_else(|| self.display_name(), |n| diacraft_engine::shown(&n.to_string_lossy(), 64))
+                Path::new(path).file_name().map_or_else(|| self.display_name(), |n| rdrawcraft_engine::shown(&n.to_string_lossy(), 64))
             }
         };
         let heading = format!("{name} has changed on the disk.");
-        let detail = "Something else changed this file after DiaCraft opened or last saved it. Saving now would replace those changes with this \
+        let detail = "Something else changed this file after RDrawCraft opened or last saved it. Saving now would replace those changes with this \
                       drawing. You can overwrite the file, save this drawing as another file, or cancel and keep working.";
         let can_save_as = self.can_save_as_now();
         let card = Card {
@@ -350,8 +350,8 @@ pub(crate) fn keep_centred(ctx: &Context, card: Rect) {
 /// Whether something is at `path` (a file, a folder, or a link, even one that leads nowhere): a save or an export there would replace it.
 pub(crate) fn is_there(path: &str) -> bool {
     // A file in the engine's memory (the browser's) is there when the store has it.
-    if diacraft_engine::memfs::active() {
-        return diacraft_engine::memfs::contains(Path::new(path));
+    if rdrawcraft_engine::memfs::active() {
+        return rdrawcraft_engine::memfs::contains(Path::new(path));
     }
     std::fs::symlink_metadata(path).is_ok()
 }

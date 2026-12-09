@@ -13,8 +13,8 @@
 //! The letters of a shape are left out of both: a tile has none, and the renderer is held to no text.
 #![allow(clippy::unwrap_used)]
 
-use diacraft_render::{Limits, Paint, Renderer, SkipKind, Target};
 use kurbo::{Affine, BezPath, PathEl, Point, Stroke};
+use rdrawcraft_render::{Limits, Paint, Renderer, SkipKind, Target};
 
 use super::*;
 
@@ -53,7 +53,7 @@ impl Target for Recorder {
     }
     fn push_clip(&mut self, _: &BezPath) {}
     fn pop_clip(&mut self) {}
-    fn image(&mut self, _: &Arc<diacraft_render::Pixmap>, _: Affine) {}
+    fn image(&mut self, _: &Arc<rdrawcraft_render::Pixmap>, _: Affine) {}
     fn mark(&self) -> usize {
         0
     }
@@ -129,7 +129,7 @@ fn disagreement(master: &MasterInfo) -> Option<String> {
     let scene = Scene::build_all(doc, page, session.revision()).unwrap();
     let (_, tile) = drawn(&scene, scene.get(id).unwrap());
 
-    let (w, h) = diacraft_render::page_paper_size(doc, page).unwrap();
+    let (w, h) = rdrawcraft_render::page_paper_size(doc, page).unwrap();
     let mut recorder = Recorder { size: (w * 100.0, h * 100.0), painted: Vec::new() };
     // The letters are no geometry: a frame that may lay out no text leaves them out, and says so.
     let mut renderer = Renderer::new();

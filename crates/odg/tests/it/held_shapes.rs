@@ -2,7 +2,7 @@
 //! points), written by hand. **The stamps' lists in these tests are the spec's, written out here and not taken from the reader's**, so that a list that
 //! drifts from the spec is a failing test.
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellName, Document, Held, HeldGroup, RowKey, SectionKey, Shape, Sheet, Stamp, stamp_all, stamp_cells, stamp_row, stamp_rows_named,
     stamp_sections,
 };
@@ -11,7 +11,7 @@ use crate::drawing::Drawing;
 
 /// A cell holding the number `n`.
 fn number(n: f64) -> Cell {
-    Cell { value: Some(diacraft_doc::Value::from_text(&n.to_string())), ..Cell::new() }
+    Cell { value: Some(rdrawcraft_doc::Value::from_text(&n.to_string())), ..Cell::new() }
 }
 
 /// The shape called `name` of the first page.
@@ -38,7 +38,7 @@ fn value<'a>(list: &'a [Held], first: &str) -> &'a Held {
 /// The definitions the styles below name.
 const NAMED: &str = concat!(
     r##"<draw:marker draw:name="Arrow" svg:viewBox="0 0 20 30" svg:d="M10 0l-10 30h20z"/>"##,
-    r##"<draw:marker draw:name="DiaCraft_20_end_20_3" svg:viewBox="0 0 20 30" svg:d="M10 0l-10 30h20z"/>"##,
+    r##"<draw:marker draw:name="RDrawCraft_20_end_20_3" svg:viewBox="0 0 20 30" svg:d="M10 0l-10 30h20z"/>"##,
     r##"<draw:hatch draw:name="H1" draw:style="single" draw:color="#000000" draw:distance="0.1cm" draw:rotation="450"/>"##,
     r##"<draw:opacity draw:name="O1" draw:style="linear" draw:start="100%" draw:end="0%"/>"##,
     r##"<draw:stroke-dash draw:name="D1" draw:style="rect" draw:dots1="1" draw:distance="0.2cm"/>"##,
@@ -50,7 +50,7 @@ const GR1: &str = concat!(
     r##"<style:graphic-properties draw:fill="hatch" draw:fill-hatch-name="H1" draw:fill-hatch-solid="true" draw:fill-color="#ff0000" draw:opacity-name="O1" "##,
     r##"draw:stroke="dash" draw:stroke-dash="D1" draw:stroke-linejoin="round" svg:stroke-linecap="round" svg:stroke-width="0.1cm" "##,
     r##"draw:marker-start="Arrow" draw:marker-start-width="0.3cm" draw:marker-start-center="true" "##,
-    r##"draw:marker-end="DiaCraft_20_end_20_3" draw:marker-end-width="0.5cm" "##,
+    r##"draw:marker-end="RDrawCraft_20_end_20_3" draw:marker-end-width="0.5cm" "##,
     r##"draw:shadow="visible" draw:shadow-offset-x="0.1cm" draw:shadow-offset-y="0.1cm" draw:shadow-color="#808080" draw:shadow-blur="0.05cm" "##,
     r##"draw:textarea-vertical-align="justify" fo:padding="0.1cm" style:writing-mode="tb-rl"/>"##,
     r##"<style:paragraph-properties style:tab-stop-distance="1cm"><style:tab-stops><style:tab-stop style:position="2cm" style:leader-style="dotted"/></style:tab-stops></style:paragraph-properties>"##,
@@ -199,7 +199,7 @@ fn held_groups_match_the_ownership_rules() {
     assert_eq!(geometry.stamp, want(&shape.sheet));
     let kept = &shape.ext.get().expect("slot").odf.kept.kept;
     assert!(
-        kept.iter().any(|p| matches!(&p.node, diacraft_doc::RawNode::Element(e) if &*e.name == "draw:enhanced-geometry")),
+        kept.iter().any(|p| matches!(&p.node, rdrawcraft_doc::RawNode::Element(e) if &*e.name == "draw:enhanced-geometry")),
         "the element stays in the kept markup"
     );
     // The tab stops: the element whole, with its leader attribute.
@@ -211,7 +211,7 @@ fn held_groups_match_the_ownership_rules() {
     for first in ["draw:opacity-name", "draw:stroke-linejoin", "draw:marker-start", "draw:shadow", "fo:padding"] {
         assert_eq!(value(&list, first).stamp, Some(stamp_cells(&sheet, spec_cells(first))), "{first} is not stamped by LineWeight");
     }
-    // `LineWeight` is in the list of the width of DiaCraft's own marker, and in no other line end's.
+    // `LineWeight` is in the list of the width of RDrawCraft's own marker, and in no other line end's.
     assert_ne!(
         value(&list, "draw:marker-end-width").stamp,
         Some(stamp_cells(&sheet, spec_cells("draw:marker-end-width"))),

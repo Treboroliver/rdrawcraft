@@ -1,9 +1,9 @@
-//! APPID: the whole-model codec reads the namespace that builds made before the id moved to `diacraft.app` wrote as DiaCraft's own, and writes only the current one.
+//! APPID: the whole-model codec reads the namespace that builds made before the id moved to `diacraft.app` wrote as RDrawCraft's own, and writes only the current one.
 //! Every input is written by hand; the XML goes through the real reader at the native limits.
-use diacraft_container::Limits;
-use diacraft_container::xml::{El, parse_with};
-use diacraft_doc::{Document, Page, RawAttrs, RawNode};
-use diacraft_sheetxml::model::{Budget, DecodeNote, MemBlobs, URN, content_stamp, decode_page, encode_page};
+use rdrawcraft_container::Limits;
+use rdrawcraft_container::xml::{El, parse_with};
+use rdrawcraft_doc::{Document, Page, RawAttrs, RawNode};
+use rdrawcraft_sheetxml::model::{Budget, DecodeNote, MemBlobs, URN, content_stamp, decode_page, encode_page};
 
 use super::model_util::*;
 
@@ -86,7 +86,7 @@ fn what_a_page_of_the_earlier_namespace_keeps_whole_is_kept_in_the_current_one_a
 
 #[test]
 fn a_page_that_holds_both_namespaces_reads_as_one_page_each_entry_once() {
-    // The page declares the earlier namespace for `diacraft` and the current one for `n`: the shapes of each are the page's shapes, and a shape's sheet, which a shape holds once,
+    // The page declares the earlier namespace for `rdrawcraft` and the current one for `n`: the shapes of each are the page's shapes, and a shape's sheet, which a shape holds once,
     // is not read twice when both namespaces give one.
     let xml = format!(
         "<diacraft:page xmlns:diacraft=\"{OLD}\" xmlns:n=\"{URN}\">\
@@ -113,18 +113,18 @@ fn a_stamp_is_the_same_whichever_namespace_the_data_declares_and_is_the_one_a_bu
     // The stamp is fed the namespace as version 1.0 wrote it (5.5 of the format: a later version keeps every stamp already stored), so a drawing whose data declares the earlier
     // namespace and the same drawing with the current one have one stamp, and it is the one that the blank drawing had.
     let mut current = Document::new_blank();
-    assert!(current.set_diacraft_child("snap", Some(&[("strength_grid", "40")])));
+    assert!(current.set_rdrawcraft_child("snap", Some(&[("strength_grid", "40")])));
     let mut earlier = current.clone();
-    let data = earlier.diacraft.take().unwrap();
+    let data = earlier.rdrawcraft.take().unwrap();
     let mut changed = (*data).clone();
     let pairs: Vec<(String, String)> =
         changed.attrs.iter().map(|(k, v)| (k.to_owned(), if v == URN { OLD.to_owned() } else { v.to_owned() })).collect();
     assert!(pairs.iter().any(|(_, v)| v == OLD), "the data declares the namespace");
     changed.attrs = RawAttrs::from_pairs(pairs);
-    earlier.diacraft = Some(std::sync::Arc::new(changed));
+    earlier.rdrawcraft = Some(std::sync::Arc::new(changed));
     assert_eq!(stamp_of(&current), stamp_of(&earlier), "the namespace the data declares is no content");
     assert_ne!(stamp_of(&current), stamp_of(&Document::new_blank()), "and the settings are");
     // The blank drawing's stamp is the one pinned before the namespace moved (`model_vectors`): the blank drawing as it was, put a cell in the root of a new
     // one (`model_vectors` pins that stamp too).
-    assert_eq!(stamp_of(&diacraft_testkit::fixtures::without_root_factor(Document::new_blank())), "00ebc460d282d097");
+    assert_eq!(stamp_of(&rdrawcraft_testkit::fixtures::without_root_factor(Document::new_blank())), "00ebc460d282d097");
 }

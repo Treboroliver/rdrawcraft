@@ -96,18 +96,18 @@ fn site() -> Fake {
     site.put(
         "/app/",
         &format!(
-            "<html><head><link rel=\"icon\" href=\"./diacraft-icon-256-0123456789abcdef.png\"><link rel=\"manifest\" href=\"diacraft.webmanifest\">\
+            "<html><head><link rel=\"icon\" href=\"./rdrawcraft-icon-256-0123456789abcdef.png\"><link rel=\"manifest\" href=\"rdrawcraft.webmanifest\">\
              <link rel=\"stylesheet\" href=\"./page-0123456789abcdef.css\"><script type=\"module\" src=\"./start.js\"></script>\
-             <link rel=\"modulepreload\" href=\"./diacraft-web-0123456789abcdef.js\"><link rel=\"modulepreload\" href=\"./snippets/eframe-1/inline0.js\">\
-             <link rel=\"preload\" href=\"./manifest.json\" as=\"fetch\"><link rel=\"preload\" href=\"./parts/diacraft-web-1-0123456789abcdef.wasm\" as=\"fetch\"></head><!-- {long} --></html>"
+             <link rel=\"modulepreload\" href=\"./rdrawcraft-web-0123456789abcdef.js\"><link rel=\"modulepreload\" href=\"./snippets/eframe-1/inline0.js\">\
+             <link rel=\"preload\" href=\"./manifest.json\" as=\"fetch\"><link rel=\"preload\" href=\"./parts/rdrawcraft-web-1-0123456789abcdef.wasm\" as=\"fetch\"></head><!-- {long} --></html>"
         ),
         REVALIDATE,
         Some("br"),
     );
-    site.put("/app/diacraft.webmanifest", r#"{"icons":[{"src":"icon-192.png"},{"src":"icon-512.png"}]}"#, REVALIDATE, None);
+    site.put("/app/rdrawcraft.webmanifest", r#"{"icons":[{"src":"icon-192.png"},{"src":"icon-512.png"}]}"#, REVALIDATE, None);
     site.put(
         "/app/manifest.json",
-        r#"{"version":1,"glue":"diacraft-web-0123456789abcdef.js","module":{"parts":[{"file":"parts/diacraft-web-1-0123456789abcdef.wasm"},{"file":"parts/diacraft-web-2-fedcba9876543210.wasm"}]},"assets":{"cover":{"file":"assets/diacraft-cover-0123456789abcdef.png"},"splash":{"file":"assets/diacraft-splash-0123456789abcdef.png"}}}"#,
+        r#"{"version":1,"glue":"rdrawcraft-web-0123456789abcdef.js","module":{"parts":[{"file":"parts/rdrawcraft-web-1-0123456789abcdef.wasm"},{"file":"parts/rdrawcraft-web-2-fedcba9876543210.wasm"}]},"assets":{"cover":{"file":"assets/rdrawcraft-cover-0123456789abcdef.png"},"splash":{"file":"assets/rdrawcraft-splash-0123456789abcdef.png"}}}"#,
         REVALIDATE,
         Some("br"),
     );
@@ -116,13 +116,13 @@ fn site() -> Fake {
     }
     site.put("/app/start.js", &long, REVALIDATE, Some("br"));
     site.put("/app/snippets/eframe-1/inline0.js", &long, REVALIDATE, Some("br"));
-    site.put("/app/diacraft-web-0123456789abcdef.js", &long, KEEP, Some("br"));
+    site.put("/app/rdrawcraft-web-0123456789abcdef.js", &long, KEEP, Some("br"));
     site.put("/app/page-0123456789abcdef.css", &long, KEEP, Some("br"));
-    site.put("/app/diacraft-icon-256-0123456789abcdef.png", "icon", KEEP, None);
-    site.put("/app/parts/diacraft-web-1-0123456789abcdef.wasm", &long, KEEP, Some("br"));
-    site.put("/app/parts/diacraft-web-2-fedcba9876543210.wasm", &long, KEEP, Some("br"));
-    site.put("/app/assets/diacraft-cover-0123456789abcdef.png", "cover", KEEP, None);
-    site.put("/app/assets/diacraft-splash-0123456789abcdef.png", "splash", KEEP, None);
+    site.put("/app/rdrawcraft-icon-256-0123456789abcdef.png", "icon", KEEP, None);
+    site.put("/app/parts/rdrawcraft-web-1-0123456789abcdef.wasm", &long, KEEP, Some("br"));
+    site.put("/app/parts/rdrawcraft-web-2-fedcba9876543210.wasm", &long, KEEP, Some("br"));
+    site.put("/app/assets/rdrawcraft-cover-0123456789abcdef.png", "cover", KEEP, None);
+    site.put("/app/assets/rdrawcraft-splash-0123456789abcdef.png", "splash", KEEP, None);
     site
 }
 
@@ -133,19 +133,19 @@ fn app_site() -> Fake {
     site.put(
         "/",
         &format!(
-            "<html><head><link rel=\"icon\" href=\"./diacraft-icon-256-0123456789abcdef.png\"><link rel=\"manifest\" href=\"diacraft.webmanifest\">\
+            "<html><head><link rel=\"icon\" href=\"./rdrawcraft-icon-256-0123456789abcdef.png\"><link rel=\"manifest\" href=\"rdrawcraft.webmanifest\">\
              <link rel=\"stylesheet\" href=\"./page-0123456789abcdef.css\"><script type=\"module\" src=\"./start.js\"></script>\
-             <link rel=\"modulepreload\" href=\"./diacraft-web-0123456789abcdef.js\"><link rel=\"modulepreload\" href=\"./snippets/eframe-1/inline0.js\">\
-             <link rel=\"preload\" href=\"./manifest.json\" as=\"fetch\"><link rel=\"preload\" href=\"./parts/diacraft-web-1-0123456789abcdef.wasm\" as=\"fetch\"></head>\
+             <link rel=\"modulepreload\" href=\"./rdrawcraft-web-0123456789abcdef.js\"><link rel=\"modulepreload\" href=\"./snippets/eframe-1/inline0.js\">\
+             <link rel=\"preload\" href=\"./manifest.json\" as=\"fetch\"><link rel=\"preload\" href=\"./parts/rdrawcraft-web-1-0123456789abcdef.wasm\" as=\"fetch\"></head>\
              <body><a href=\"https://pages.example.invalid/privacy.html\">privacy</a><!-- {long} --></body></html>"
         ),
         REVALIDATE,
         Some("br"),
     );
-    site.put("/diacraft.webmanifest", r#"{"icons":[{"src":"icon-192.png"},{"src":"icon-512.png"}]}"#, REVALIDATE, None);
+    site.put("/rdrawcraft.webmanifest", r#"{"icons":[{"src":"icon-192.png"},{"src":"icon-512.png"}]}"#, REVALIDATE, None);
     site.put(
         "/manifest.json",
-        r#"{"version":1,"glue":"diacraft-web-0123456789abcdef.js","module":{"parts":[{"file":"parts/diacraft-web-1-0123456789abcdef.wasm"},{"file":"parts/diacraft-web-2-fedcba9876543210.wasm"}]},"assets":{"cover":{"file":"assets/diacraft-cover-0123456789abcdef.png"},"splash":{"file":"assets/diacraft-splash-0123456789abcdef.png"}}}"#,
+        r#"{"version":1,"glue":"rdrawcraft-web-0123456789abcdef.js","module":{"parts":[{"file":"parts/rdrawcraft-web-1-0123456789abcdef.wasm"},{"file":"parts/rdrawcraft-web-2-fedcba9876543210.wasm"}]},"assets":{"cover":{"file":"assets/rdrawcraft-cover-0123456789abcdef.png"},"splash":{"file":"assets/rdrawcraft-splash-0123456789abcdef.png"}}}"#,
         REVALIDATE,
         Some("br"),
     );
@@ -155,13 +155,13 @@ fn app_site() -> Fake {
     for text in ["/start.js", "/snippets/eframe-1/inline0.js"] {
         site.put(text, &long, REVALIDATE, Some("br"));
     }
-    site.put("/diacraft-web-0123456789abcdef.js", &long, KEEP, Some("br"));
+    site.put("/rdrawcraft-web-0123456789abcdef.js", &long, KEEP, Some("br"));
     site.put("/page-0123456789abcdef.css", &long, KEEP, Some("br"));
-    site.put("/diacraft-icon-256-0123456789abcdef.png", "icon", KEEP, None);
-    site.put("/parts/diacraft-web-1-0123456789abcdef.wasm", &long, KEEP, Some("br"));
-    site.put("/parts/diacraft-web-2-fedcba9876543210.wasm", &long, KEEP, Some("br"));
-    site.put("/assets/diacraft-cover-0123456789abcdef.png", "cover", KEEP, None);
-    site.put("/assets/diacraft-splash-0123456789abcdef.png", "splash", KEEP, None);
+    site.put("/rdrawcraft-icon-256-0123456789abcdef.png", "icon", KEEP, None);
+    site.put("/parts/rdrawcraft-web-1-0123456789abcdef.wasm", &long, KEEP, Some("br"));
+    site.put("/parts/rdrawcraft-web-2-fedcba9876543210.wasm", &long, KEEP, Some("br"));
+    site.put("/assets/rdrawcraft-cover-0123456789abcdef.png", "cover", KEEP, None);
+    site.put("/assets/rdrawcraft-splash-0123456789abcdef.png", "splash", KEEP, None);
     site
 }
 
@@ -188,17 +188,17 @@ fn a_site_as_deployed_passes_and_every_file_it_loads_is_found() {
     let mut expected = vec![
         "/",
         "/app/",
-        "/app/assets/diacraft-cover-0123456789abcdef.png",
-        "/app/assets/diacraft-splash-0123456789abcdef.png",
-        "/app/diacraft-icon-256-0123456789abcdef.png",
-        "/app/diacraft-web-0123456789abcdef.js",
-        "/app/diacraft.webmanifest",
+        "/app/assets/rdrawcraft-cover-0123456789abcdef.png",
+        "/app/assets/rdrawcraft-splash-0123456789abcdef.png",
+        "/app/rdrawcraft-icon-256-0123456789abcdef.png",
+        "/app/rdrawcraft-web-0123456789abcdef.js",
+        "/app/rdrawcraft.webmanifest",
         "/app/icon-192.png",
         "/app/icon-512.png",
         "/app/manifest.json",
         "/app/page-0123456789abcdef.css",
-        "/app/parts/diacraft-web-1-0123456789abcdef.wasm",
-        "/app/parts/diacraft-web-2-fedcba9876543210.wasm",
+        "/app/parts/rdrawcraft-web-1-0123456789abcdef.wasm",
+        "/app/parts/rdrawcraft-web-2-fedcba9876543210.wasm",
         "/app/snippets/eframe-1/inline0.js",
         "/app/start.js",
         "/assets/hashed/big.0123456789ab.webp",
@@ -219,7 +219,7 @@ fn a_site_as_deployed_passes_and_every_file_it_loads_is_found() {
         "the files of the page, of the pages it links to, of the app's page, of the module's manifest and of the web manifests, once each"
     );
     // Each says what it was sent, and each that has an ETag was asked again with it.
-    let part = entry(&report, "/app/parts/diacraft-web-1-0123456789abcdef.wasm");
+    let part = entry(&report, "/app/parts/rdrawcraft-web-1-0123456789abcdef.wasm");
     assert_eq!((part.status, part.cache_control.as_deref(), part.encoding.as_deref()), (200, Some(KEEP), Some("br")));
     assert!(part.etag.is_some() && part.conditional == Some(304) && part.size == 2000);
     assert_eq!(entry(&report, "/").conditional, Some(304));
@@ -237,17 +237,17 @@ fn the_app_at_the_root_of_its_own_site_passes_and_every_file_it_loads_is_found()
     assert_eq!(report.warnings(), 0, "{:#?}", report.lines());
     let mut expected = vec![
         "/",
-        "/assets/diacraft-cover-0123456789abcdef.png",
-        "/assets/diacraft-splash-0123456789abcdef.png",
-        "/diacraft-icon-256-0123456789abcdef.png",
-        "/diacraft-web-0123456789abcdef.js",
-        "/diacraft.webmanifest",
+        "/assets/rdrawcraft-cover-0123456789abcdef.png",
+        "/assets/rdrawcraft-splash-0123456789abcdef.png",
+        "/rdrawcraft-icon-256-0123456789abcdef.png",
+        "/rdrawcraft-web-0123456789abcdef.js",
+        "/rdrawcraft.webmanifest",
         "/icon-192.png",
         "/icon-512.png",
         "/manifest.json",
         "/page-0123456789abcdef.css",
-        "/parts/diacraft-web-1-0123456789abcdef.wasm",
-        "/parts/diacraft-web-2-fedcba9876543210.wasm",
+        "/parts/rdrawcraft-web-1-0123456789abcdef.wasm",
+        "/parts/rdrawcraft-web-2-fedcba9876543210.wasm",
         "/snippets/eframe-1/inline0.js",
         "/start.js",
     ];
@@ -258,10 +258,10 @@ fn the_app_at_the_root_of_its_own_site_passes_and_every_file_it_loads_is_found()
     assert!(!fake.asked.borrow().iter().any(|a| a.contains("privacy")), "a link to the pages is not followed");
     // The same faults as before are faults at the root: a part that is not kept, and a loader that is.
     let mut fake = app_site();
-    fake.put("/parts/diacraft-web-1-0123456789abcdef.wasm", "x", REVALIDATE, None);
+    fake.put("/parts/rdrawcraft-web-1-0123456789abcdef.wasm", "x", REVALIDATE, None);
     fake.put("/start.js", "x", KEEP, None);
     let report = live::check(&fake).unwrap();
-    assert_eq!(said(&report, "/parts/diacraft-web-1-0123456789abcdef.wasm", Level::Fail).len(), 1);
+    assert_eq!(said(&report, "/parts/rdrawcraft-web-1-0123456789abcdef.wasm", Level::Fail).len(), 1);
     assert_eq!(said(&report, "/start.js", Level::Fail).len(), 1);
     // A site with no start page cannot be looked at.
     let mut fake = app_site();
@@ -275,7 +275,7 @@ fn the_requests_ask_for_the_compressed_forms_and_the_second_carries_the_etag() {
     let fake = site();
     live::check(&fake).unwrap();
     let asked = fake.asked.borrow();
-    let part = "/app/parts/diacraft-web-1-0123456789abcdef.wasm";
+    let part = "/app/parts/rdrawcraft-web-1-0123456789abcdef.wasm";
     assert_eq!(asked.iter().filter(|a| a.as_str() == part).count(), 1);
     assert_eq!(asked.iter().filter(|a| a.as_str() == format!("{part} (if-none-match)")).count(), 1);
 }
@@ -287,7 +287,7 @@ fn the_lines_have_one_row_for_each_file_and_a_count() {
     assert!(
         lines
             .iter()
-            .any(|l| l.contains("/app/parts/diacraft-web-1-0123456789abcdef.wasm") && l.contains("br") && l.contains("304") && l.starts_with("ok")),
+            .any(|l| l.contains("/app/parts/rdrawcraft-web-1-0123456789abcdef.wasm") && l.contains("br") && l.contains("304") && l.starts_with("ok")),
         "{lines:#?}"
     );
     assert!(
@@ -302,9 +302,9 @@ fn the_lines_have_one_row_for_each_file_and_a_count() {
 fn a_file_named_by_its_hash_that_is_not_kept_for_a_year_fails() {
     for weak in [REVALIDATE, "public, max-age=3600", "public, max-age=31536000", "immutable"] {
         let mut fake = site();
-        fake.put("/app/diacraft-icon-256-0123456789abcdef.png", "icon", weak, None);
+        fake.put("/app/rdrawcraft-icon-256-0123456789abcdef.png", "icon", weak, None);
         let report = live::check(&fake).unwrap();
-        let path = "/app/diacraft-icon-256-0123456789abcdef.png";
+        let path = "/app/rdrawcraft-icon-256-0123456789abcdef.png";
         let failures = said(&report, path, Level::Fail);
         assert!(failures.len() == 1 && failures[0].contains(weak) && failures[0].contains("immutable"), "{weak}: {failures:?}");
         assert_eq!(report.failures(), 1);
@@ -347,9 +347,9 @@ fn a_file_that_is_not_named_by_a_hash_and_is_kept_fails() {
 #[test]
 fn a_file_that_is_not_there_fails_and_the_rest_are_still_probed() {
     let mut fake = site();
-    fake.files.remove("/app/parts/diacraft-web-2-fedcba9876543210.wasm");
+    fake.files.remove("/app/parts/rdrawcraft-web-2-fedcba9876543210.wasm");
     let report = live::check(&fake).unwrap();
-    let failures = said(&report, "/app/parts/diacraft-web-2-fedcba9876543210.wasm", Level::Fail);
+    let failures = said(&report, "/app/parts/rdrawcraft-web-2-fedcba9876543210.wasm", Level::Fail);
     assert!(failures.len() == 1 && failures[0].contains("404"), "{failures:?}");
     assert!(paths(&report).contains(&"/app/start.js"), "what comes after is probed");
     assert_eq!(report.failures(), 1);
@@ -386,16 +386,16 @@ fn the_apps_page_that_is_missing_is_a_failure_and_the_site_is_still_checked() {
 fn a_wasm_part_that_comes_back_uncompressed_is_a_warning_and_not_a_failure() {
     let mut fake = site();
     let long = "x".repeat(2000);
-    fake.put("/app/parts/diacraft-web-1-0123456789abcdef.wasm", &long, KEEP, None);
+    fake.put("/app/parts/rdrawcraft-web-1-0123456789abcdef.wasm", &long, KEEP, None);
     let report = live::check(&fake).unwrap();
-    let warnings = said(&report, "/app/parts/diacraft-web-1-0123456789abcdef.wasm", Level::Warn);
+    let warnings = said(&report, "/app/parts/rdrawcraft-web-1-0123456789abcdef.wasm", Level::Warn);
     assert!(warnings.len() == 1 && warnings[0].contains(".wasm") && warnings[0].contains("uncompressed"), "{warnings:?}");
     assert_eq!(report.failures(), 0);
     assert_eq!(report.warnings(), 1);
     // Compressed with gzip is compressed; a small file is not worth it.
-    fake.put("/app/parts/diacraft-web-1-0123456789abcdef.wasm", &long, KEEP, Some("gzip"));
+    fake.put("/app/parts/rdrawcraft-web-1-0123456789abcdef.wasm", &long, KEEP, Some("gzip"));
     assert_eq!(live::check(&fake).unwrap().warnings(), 0);
-    fake.put("/app/parts/diacraft-web-1-0123456789abcdef.wasm", "tiny", KEEP, None);
+    fake.put("/app/parts/rdrawcraft-web-1-0123456789abcdef.wasm", "tiny", KEEP, None);
     assert_eq!(live::check(&fake).unwrap().warnings(), 0);
     // The loader and the style are text: they warn too, and pictures never do.
     fake.put("/app/start.js", &long, REVALIDATE, None);
@@ -489,7 +489,7 @@ fn a_reference_becomes_a_path_of_the_site_or_nothing() {
     assert_eq!(at("/", "styles.css").as_deref(), Some("/styles.css"));
     assert_eq!(at("/", "/assets/a.png").as_deref(), Some("/assets/a.png"));
     assert_eq!(at("/app/", "./start.js").as_deref(), Some("/app/start.js"));
-    assert_eq!(at("/app/", "diacraft.webmanifest").as_deref(), Some("/app/diacraft.webmanifest"));
+    assert_eq!(at("/app/", "rdrawcraft.webmanifest").as_deref(), Some("/app/rdrawcraft.webmanifest"));
     assert_eq!(at("/app/", "../assets/a.png").as_deref(), Some("/assets/a.png"));
     assert_eq!(at("/app/index.html", "x.js?v=2#top").as_deref(), Some("/app/x.js"));
     assert_eq!(at("/app/", "parts/./a.wasm").as_deref(), Some("/app/parts/a.wasm"));
@@ -554,7 +554,7 @@ fn the_address_is_a_site_with_a_scheme_and_a_host_and_nothing_that_could_be_an_a
     assert_eq!(live::parse_base("https://example.invalid").unwrap(), "https://example.invalid");
     assert_eq!(live::parse_base("https://example.invalid/").unwrap(), "https://example.invalid");
     assert_eq!(live::parse_base("http://127.0.0.1:8099").unwrap(), "http://127.0.0.1:8099");
-    assert_eq!(live::parse_base("https://diacraft.pages.dev").unwrap(), "https://diacraft.pages.dev");
+    assert_eq!(live::parse_base("https://rdrawcraft.pages.dev").unwrap(), "https://rdrawcraft.pages.dev");
     for bad in [
         "",
         "example.invalid",
@@ -937,7 +937,7 @@ const PROOF_PATH: &str = "/.well-known/mcp-registry-auth";
 /// An app's site as the check finds it: the start page has the app's canvas, and the proof is served as given.
 fn proof_site(proof: Option<(&str, &str)>) -> Fake {
     let mut site = Fake::default();
-    site.put("/", "<!DOCTYPE html><html><body><canvas id=\"diacraft_canvas\"></canvas></body></html>", REVALIDATE, None);
+    site.put("/", "<!DOCTYPE html><html><body><canvas id=\"rdrawcraft_canvas\"></canvas></body></html>", REVALIDATE, None);
     if let Some((kind, body)) = proof {
         site.put(PROOF_PATH, body, REVALIDATE, None);
         site.header(PROOF_PATH, "content-type", Some(kind));

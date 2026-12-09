@@ -2,15 +2,15 @@
 //! markup, and the ones the model cannot hold exactly stay in it. Inputs are written by hand from ODF 1.4 Part 3 (`office:annotation`, §14.1);
 //! LibreOffice's own form is the one 26.8.2.2 was seen to write for a page's comment (author, initials, date, `text:p`, and `svg:x`, `svg:y`, `svg:width`, `svg:height`).
 
-use diacraft_doc::{Comment, Document, MAX_COMMENT_TEXT_BYTES, MAX_COMMENTS};
-use diacraft_odg::{Limits, read};
+use rdrawcraft_doc::{Comment, Document, MAX_COMMENT_TEXT_BYTES, MAX_COMMENTS};
+use rdrawcraft_odg::{Limits, read};
 
 use crate::drawing::{Drawing, NS, odf_page};
 
 /// The LibreOffice namespace its own comments are written in.
 const OOO: &str = r#"xmlns:officeooo="http://openoffice.org/2009/office""#;
 
-fn read_with(drawing: &Drawing) -> (Document, diacraft_odg::ReadReport) {
+fn read_with(drawing: &Drawing) -> (Document, rdrawcraft_odg::ReadReport) {
     drawing.read()
 }
 
@@ -21,7 +21,7 @@ fn annotation(creator: &str, date: &str, text: &str) -> String {
 }
 
 /// What the reader kept of page `at`'s own markup (the `.odg`'s).
-fn page_kept(doc: &Document, at: usize) -> diacraft_doc::Kept {
+fn page_kept(doc: &Document, at: usize) -> rdrawcraft_doc::Kept {
     odf_page(doc.pages.get(at).expect("a page"))
 }
 
@@ -83,7 +83,7 @@ fn white_space_is_read_as_odf_has_it() {
 }
 
 #[test]
-fn diacraft_s_attributes_are_read_with_their_version_and_a_comment_with_none_is_numbered_after_the_highest() {
+fn rdrawcraft_s_attributes_are_read_with_their_version_and_a_comment_with_none_is_numbered_after_the_highest() {
     let body = format!(
         "{}{}{}",
         r#"<office:annotation diacraft:version="1" diacraft:id="7" diacraft:shape="3" diacraft:done="1" diacraft:edited="2031-04-01T00:00:00Z"><dc:creator>Ada</dc:creator><dc:date>d1</dc:date><text:p>root</text:p></office:annotation>"#,
@@ -101,7 +101,7 @@ fn diacraft_s_attributes_are_read_with_their_version_and_a_comment_with_none_is_
 }
 
 #[test]
-fn attributes_of_diacraft_s_without_the_version_are_another_program_s_and_are_not_read() {
+fn attributes_of_rdrawcraft_s_without_the_version_are_another_program_s_and_are_not_read() {
     let body = r#"<office:annotation diacraft:id="7" diacraft:shape="3" diacraft:done="1"><dc:creator>Ada</dc:creator><text:p>x</text:p></office:annotation>"#;
     let (doc, _) = read_with(&Drawing::a4().page(body));
     let c = comments(&doc)[0].clone();
@@ -226,7 +226,7 @@ fn a_file_with_a_comment_reads_the_same_with_the_limits_of_the_reader_lowered_to
 // The binary's allocator counts (`GLOBAL`), and a count is only the read's when nothing else runs in the process, so each case runs in a child process of its own, as
 // `memory_counted` does.
 
-const CASE: &str = "DIACRAFT_ODG_COMMENTS_CASE";
+const CASE: &str = "RDRAWCRAFT_ODG_COMMENTS_CASE";
 
 /// One annotation with two paragraphs of `count` spaces for a `text:s`, `copies` times on a page; `tail` ends the second paragraph.
 fn spaces(count: usize, copies: usize, tail: &str) -> Drawing {
@@ -243,9 +243,9 @@ fn one_paragraph(copies: usize) -> Drawing {
 }
 
 /// What a read of `bytes` asked the allocator for in all, what the document and its index keep, and what the read says it holds; the document too, to count it.
-fn counted(bytes: &[u8]) -> (u64, i128, u64, diacraft_odg::ReadReport, Option<Document>) {
+fn counted(bytes: &[u8]) -> (u64, i128, u64, rdrawcraft_odg::ReadReport, Option<Document>) {
     let region = stats_alloc::Region::new(crate::GLOBAL);
-    let (result, report) = diacraft_odg::read_partial(bytes, &Limits::default());
+    let (result, report) = rdrawcraft_odg::read_partial(bytes, &Limits::default());
     let change = region.change();
     let kept = i128::try_from(change.bytes_allocated).unwrap_or(i128::MAX) - i128::try_from(change.bytes_deallocated).unwrap_or(i128::MAX);
     let charged = report.index.read_cost().model_bytes();

@@ -12,10 +12,10 @@
 //! **What it costs**: one pass over each part the save changed, the scan of its tags, and for each tag a sort of its attribute names. The bytes are counted apart from the scans'
 //! ([`WriteWork::checked_name_bytes`]) and held to [`Limits::max_write_bytes`] on their own, so the check never makes a save past the scans' cap that was within it.
 
-use diacraft_container::Work;
-use diacraft_container::limits::XML_DEPTH_CEILING;
-use diacraft_container::xml::ParseOptions;
-use diacraft_container::xml_scan::{AttrSpan, ScanError, TagKind, is_utf16, scan_tags_with, tag_attributes};
+use rdrawcraft_container::Work;
+use rdrawcraft_container::limits::XML_DEPTH_CEILING;
+use rdrawcraft_container::xml::ParseOptions;
+use rdrawcraft_container::xml_scan::{AttrSpan, ScanError, TagKind, is_utf16, scan_tags_with, tag_attributes};
 
 use super::{WriteError, WriteWork, too_much_memory};
 use crate::limits::Limits;
@@ -45,7 +45,7 @@ pub(crate) fn check_part(name: &str, bytes: &[u8], limits: &Limits, work: &mut W
     let mut names: Vec<&[u8]> = Vec::new();
     let mut container = Work::default();
     // What a part the writer makes may hold, which the container's defaults are narrower than: a manifest of an old OpenDocument writer starts with a document type declaration that holds an
-    // external id and nothing else (the reader and the manifest's own edit read it), and the document file of DiaCraft holds shapes nested to the model's cap (at most 407 elements,
+    // external id and nothing else (the reader and the manifest's own edit read it), and the document file of RDrawCraft holds shapes nested to the model's cap (at most 407 elements,
     // `ext::docfile::parse_limits`). The scan keeps its own stack, so the depth costs no recursion: it is read at the container's ceiling, the deepest the container reads at all.
     let mut xml = limits.container.xml.clone();
     xml.max_depth = xml.max_depth.max(XML_DEPTH_CEILING);

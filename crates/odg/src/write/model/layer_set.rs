@@ -9,13 +9,13 @@
 //!   `background`, `backgroundobjects`, `controls`, `measurelines`) are no rows and are never added from one.
 //! * **A drawing that has no layer row changes nothing**: the part is returned as it came, so a package whose styles hold no layer set is not given one, and a part
 //!   that already declares every layer the rows name is not written again. A package that has no layer set but a page with rows is given a set holding those layers.
-//! * **What the format cannot say stays in DiaCraft's document file**: `Active`, `Snap`, `Glue`, `Color` and `ColorTrans`, and the rows of a page whose layers differ from the union
+//! * **What the format cannot say stays in RDrawCraft's document file**: `Active`, `Snap`, `Glue`, `Color` and `ColorTrans`, and the rows of a page whose layers differ from the union
 //!   (tier 2). A shape is written on the first of its layers when the set declares it at the row the model has (`write::layers`).
 //!
 //! Every row is a step charged before it is looked at, and the part is parsed and written again only when something is to be declared.
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{Document, SectionKey};
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{Document, SectionKey};
 
 use super::containers::Dressed;
 use crate::limits::Limits;
@@ -147,7 +147,8 @@ pub(super) fn declare(dressed: Dressed, doc: &Document, limits: &Limits, work: &
     if wanted.is_empty() {
         return Ok(dressed);
     }
-    let mut root = diacraft_container::xml::parse(&dressed.bytes).map_err(|e| WriteError::SelfCheck(format!("the package made is not XML: {e}")))?;
+    let mut root =
+        rdrawcraft_container::xml::parse(&dressed.bytes).map_err(|e| WriteError::SelfCheck(format!("the package made is not XML: {e}")))?;
     let Some(masters) = root.children.iter_mut().find_map(|n| match n {
         Node::El(el) if local(&el.name) == "master-styles" => Some(el),
         _ => None,
@@ -204,7 +205,7 @@ pub(super) fn declare(dressed: Dressed, doc: &Document, limits: &Limits, work: &
         // A set that was made for nothing (the part had none and no layer was wanted) is not possible here: a set is made only with a layer to put in it.
         return Ok(dressed);
     }
-    let bytes = diacraft_container::xml::to_bytes(&root, b"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n", b"\n", true)
+    let bytes = rdrawcraft_container::xml::to_bytes(&root, b"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n", b"\n", true)
         .map_err(|_| WriteError::Unsupported("a layer name the layer set cannot hold"))?;
     work.charge_copy(bytes.len(), limits)?;
     Ok(Dressed { bytes, left: dressed.left })
@@ -216,7 +217,7 @@ mod tests {
 
     use std::sync::Arc;
 
-    use diacraft_doc::{Cell, CellName, Page, Row, Section, Value};
+    use rdrawcraft_doc::{Cell, CellName, Page, Row, Section, Value};
 
     use super::*;
 

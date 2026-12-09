@@ -6,9 +6,9 @@
 //! and notes it. Every test here puts a theme on its shapes and then makes cells hold the marker, so the unanswered path runs for
 //! each cell the renderer reads.
 
-use diacraft_doc::{Cell, CellAddr, Keying, RowKey, Value, keying, listed_cells};
-use diacraft_render::SkipKind;
-use diacraft_testkit::build::ShapeBuilder;
+use rdrawcraft_doc::{Cell, CellAddr, Keying, RowKey, Value, keying, listed_cells};
+use rdrawcraft_render::SkipKind;
+use rdrawcraft_testkit::build::ShapeBuilder;
 
 use crate::support::*;
 
@@ -164,7 +164,7 @@ fn every_cell_the_catalogue_lists_is_themed_including_the_ones_that_place_the_sh
 #[test]
 fn a_renderer_goes_on_after_a_themed_page() {
     // The same renderer, the same kept caches: a second frame is as good as the first.
-    let mut renderer = diacraft_render::Renderer::new();
+    let mut renderer = rdrawcraft_render::Renderer::new();
     let doc = one_page(vec![themed_shape(1, 1.0)]);
     let first = draw_with(&mut renderer, &doc);
     let second = draw_with(&mut renderer, &doc);

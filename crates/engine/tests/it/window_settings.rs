@@ -2,8 +2,8 @@
 //! part holds them, set by `window.settings.set` and kept by every save.
 //!
 //! 1. A drawing of any format with no windows part shows a new drawing's settings: the grid, the rulers and the guides on, the connection points off.
-//! 2. A save writes the settings the drawing holds: a drawing whose grid was turned off reopens with it off, as `.diacraft`, as VSDX (from the model, and spliced into a file
-//!    that has a windows part or none) and as `.odg` (in DiaCraft's document file).
+//! 2. A save writes the settings the drawing holds: a drawing whose grid was turned off reopens with it off, as `.rdrawcraft`, as VSDX (from the model, and spliced into a file
+//!    that has a windows part or none) and as `.odg` (in RDrawCraft's document file).
 //! 3. A drawing whose settings did not change writes its windows part as it read it: a second save is no edit, and a splice save keeps the bytes.
 //! 4. The owner's ruling, 2026-11-22, "Unsaved, not undo": turning a setting marks the drawing unsaved and is no undo step; undo and redo leave the settings
 //!    alone, and no revision moves for one.
@@ -12,9 +12,9 @@
 
 use std::collections::BTreeMap;
 
-use diacraft_engine::Session;
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::package::{PageSpec, Pkg, VsdxBuilder, shape};
+use rdrawcraft_engine::Session;
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::package::{PageSpec, Pkg, VsdxBuilder, shape};
 use serde_json::{Value, json};
 
 use crate::native_common::{Dir, PINNED};
@@ -78,14 +78,14 @@ fn new_drawing() -> Session {
     s
 }
 
-/// Test 1 of the brief: a new drawing saved as `.diacraft` reopens with the grid and the rulers on (it showed them before the save, and holds no windows part).
+/// Test 1 of the brief: a new drawing saved as `.rdrawcraft` reopens with the grid and the rulers on (it showed them before the save, and holds no windows part).
 #[test]
-fn a_new_drawing_saved_as_diacraft_reopens_with_the_grid_and_the_rulers_on() {
+fn a_new_drawing_saved_as_rdrawcraft_reopens_with_the_grid_and_the_rulers_on() {
     let dir = Dir::new();
     let mut s = new_drawing();
     assert_eq!(shown(&mut s), NEW);
     assert!(settings(&mut s)["held"].is_null(), "a new drawing holds no windows part");
-    let path = dir.path("new.diacraft");
+    let path = dir.path("new.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": path }));
     let mut again = opened(&path);
     assert_eq!(shown(&mut again), NEW, "the grid, the rulers and the guides on, the connection points off");
@@ -119,7 +119,7 @@ fn drop_shape(s: &mut Session) -> u32 {
 
 /// A shape's pin on the first page, `None` when the shape is not there.
 fn pin(s: &Session, id: u32) -> Option<(f64, f64)> {
-    diacraft_engine::draw::shape_frame(s.document().unwrap(), 1, id).map(|f| (f.pin_x, f.pin_y))
+    rdrawcraft_engine::draw::shape_frame(s.document().unwrap(), 1, id).map(|f| (f.pin_x, f.pin_y))
 }
 
 /// What `file.status` says of the drawing's unsaved changes.
@@ -216,7 +216,7 @@ fn a_setting_turned_marks_the_drawing_unsaved_until_it_is_saved() {
     let mut s = new_drawing();
     let id = drop_shape(&mut s);
     assert!(s.is_dirty() && status_dirty(&mut s));
-    let path = dir.path("a.diacraft");
+    let path = dir.path("a.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": path }));
     assert!(!s.is_dirty() && !status_dirty(&mut s));
     // An edit and its undo are clean again, as before this task: the settings are the saved ones.
@@ -275,7 +275,7 @@ fn a_setting_turned_in_a_batch_is_no_step_of_the_batch() {
 }
 
 /// An edit, then a setting turned, then the edit's undo (the undo goes back to a document made before the setting was turned), then a save: the file holds the
-/// setting, and a reopen shows it. In `.diacraft`, in VSDX written from the model and in VSDX spliced into a file; and a second save of the same drawing is no edit.
+/// setting, and a reopen shows it. In `.rdrawcraft`, in VSDX written from the model and in VSDX spliced into a file; and a second save of the same drawing is no edit.
 #[test]
 fn a_setting_turned_then_an_edit_undone_is_kept_by_a_save_and_a_reopen() {
     let dir = Dir::new();
@@ -286,9 +286,9 @@ fn a_setting_turned_then_an_edit_undone_is_kept_by_a_save_and_a_reopen() {
     run(&mut s, "window.settings.set", json!({ "grid": false }));
     run(&mut s, "edit.undo", json!({}));
     assert_eq!(shown(&mut s), want, "the undo took the move back and left the grid");
-    let native = dir.path("a.diacraft");
+    let native = dir.path("a.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": native }));
-    assert_eq!(shown(&mut opened(&native)), want, ".diacraft");
+    assert_eq!(shown(&mut opened(&native)), want, ".rdrawcraft");
     let first = std::fs::read(&native).unwrap();
     run(&mut s, "file.save", json!({}));
     assert_eq!(std::fs::read(&native).unwrap(), first, "a second save is no edit");
@@ -309,27 +309,27 @@ fn a_setting_turned_then_an_edit_undone_is_kept_by_a_save_and_a_reopen() {
     assert_eq!(std::fs::read(&path).unwrap(), once, "a second save is no edit");
 }
 
-/// Test 2 of the brief: the grid turned off is off again after a save and a reopen, as `.diacraft` and as VSDX written from the model, and the other settings with it.
+/// Test 2 of the brief: the grid turned off is off again after a save and a reopen, as `.rdrawcraft` and as VSDX written from the model, and the other settings with it.
 #[test]
-fn the_grid_turned_off_is_off_again_after_a_diacraft_save_and_a_vsdx_save() {
+fn the_grid_turned_off_is_off_again_after_a_rdrawcraft_save_and_a_vsdx_save() {
     let dir = Dir::new();
     let mut s = new_drawing();
     run(&mut s, "window.settings.set", json!({ "grid": false, "connection_points": true }));
     let want = (true, false, true, true);
-    let native = dir.path("off.diacraft");
+    let native = dir.path("off.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": native }));
-    assert_eq!(shown(&mut opened(&native)), want, ".diacraft");
+    assert_eq!(shown(&mut opened(&native)), want, ".rdrawcraft");
     let model = dir.path("off.vsdx");
     run(&mut s, "file.save_as", json!({ "path": model }));
     assert_eq!(shown(&mut opened(&model)), want, "VSDX from the model");
     // The file is a new drawing's: the skeleton's windows part, with the settings in its drawing window.
     let windows = String::from_utf8(parts(&std::fs::read(&model).unwrap())["/visio/windows.xml"].clone()).unwrap();
     assert!(windows.contains("<ShowGrid>0</ShowGrid>") && windows.contains("<ShowConnectionPoints>1</ShowConnectionPoints>"), "{windows}");
-    // Reopened and saved again as `.diacraft`, the settings stay.
+    // Reopened and saved again as `.rdrawcraft`, the settings stay.
     let mut back = opened(&model);
-    let again = dir.path("again.diacraft");
+    let again = dir.path("again.rdrawcraft");
     run(&mut back, "file.save_as", json!({ "path": again }));
-    assert_eq!(shown(&mut opened(&again)), want, "VSDX to .diacraft");
+    assert_eq!(shown(&mut opened(&again)), want, "VSDX to .rdrawcraft");
 }
 
 /// Test 2 of the brief, for a VSDX file saved into itself: the flag is set where the file holds it, a flag it lacks goes in, and nothing else of the part changes. A file
@@ -399,15 +399,15 @@ fn an_opened_vsdx_keeps_its_windows_part_byte_identical_when_its_settings_did_no
 #[test]
 fn a_second_save_is_no_edit() {
     let dir = Dir::new();
-    // `.diacraft`: the same bytes.
+    // `.rdrawcraft`: the same bytes.
     let mut s = new_drawing();
     run(&mut s, "window.settings.set", json!({ "grid": false }));
-    let native = dir.path("a.diacraft");
+    let native = dir.path("a.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": native }));
     assert!(!s.is_dirty());
     let first = std::fs::read(&native).unwrap();
     run(&mut s, "file.save", json!({}));
-    assert_eq!(std::fs::read(&native).unwrap(), first, ".diacraft");
+    assert_eq!(std::fs::read(&native).unwrap(), first, ".rdrawcraft");
     // VSDX spliced: no part rewritten.
     let path = dir.write("own.vsdx", &vsdx(Some(WINDOWS_PART)));
     let mut v = opened(&path);
@@ -433,10 +433,10 @@ fn a_second_save_is_no_edit() {
     assert_eq!(run(&mut o2, "file.save", json!({}))["edited"], false, "an .odg reopened");
 }
 
-/// For `.odg`: no item of `settings.xml` holds them yet, so DiaCraft's own document file does; the grid turned off is off again after a save and a reopen,
-/// and the drawing saved from it as `.diacraft` keeps them.
+/// For `.odg`: no item of `settings.xml` holds them yet, so RDrawCraft's own document file does; the grid turned off is off again after a save and a reopen,
+/// and the drawing saved from it as `.rdrawcraft` keeps them.
 #[test]
-fn an_odg_keeps_the_settings_in_diacrafts_document_file() {
+fn an_odg_keeps_the_settings_in_rdrawcrafts_document_file() {
     let dir = Dir::new();
     let path = dir.write("a.odg", &Drawing::new().page(&rect("R", (1.0, 1.0, 2.0, 1.0), "")).bytes());
     let mut s = opened(&path);
@@ -446,12 +446,12 @@ fn an_odg_keeps_the_settings_in_diacrafts_document_file() {
     assert!(file.contains("windows>") && file.contains("ShowGrid"), "{file}");
     let mut again = opened(&path);
     assert_eq!(shown(&mut again), (false, false, false, false));
-    let native = dir.path("from-odg.diacraft");
+    let native = dir.path("from-odg.rdrawcraft");
     run(&mut again, "file.save_as", json!({ "path": native }));
     assert_eq!(shown(&mut opened(&native)), (false, false, false, false));
 }
 
-/// A flat drawing has no document file of DiaCraft's: a save of one whose settings were set says that they are not kept, and saves.
+/// A flat drawing has no document file of RDrawCraft's: a save of one whose settings were set says that they are not kept, and saves.
 #[test]
 fn a_flat_drawing_says_its_settings_are_not_kept() {
     let dir = Dir::new();
@@ -547,7 +547,7 @@ fn a_windows_part_with_no_drawing_window_is_kept_byte_for_byte_by_an_unedited_sa
 
 /// A setting turned in a drawing whose windows part holds no drawing window, then saved, writes a drawing `Window` into that part as writes one for a new part
 /// (the window of a new drawing's part, for the first page, with the rulers and the grid as the drawing shows them and the setting turned), keeps everything else of the part, and a
-/// reopen shows the setting turned and the rest as before: the rulers stay on. A second save is no edit; `.diacraft` and VSDX saved from it keep the settings too.
+/// reopen shows the setting turned and the rest as before: the rulers stay on. A second save is no edit; `.rdrawcraft` and VSDX saved from it keep the settings too.
 #[test]
 fn a_setting_turned_in_a_part_with_no_drawing_window_writes_one_and_a_reopen_keeps_it() {
     let dir = Dir::new();
@@ -587,13 +587,13 @@ fn a_setting_turned_in_a_part_with_no_drawing_window_writes_one_and_a_reopen_kee
         let again = run(&mut s, "file.save", json!({}));
         assert_eq!((again["parts"]["rewritten"].as_u64(), again["parts"]["added"].as_u64()), (Some(0), Some(0)), "{name}: {again}");
         assert_eq!(std::fs::read(&path).unwrap(), once, "{name}: a second save");
-        // `.diacraft`, and VSDX saved from it under another name, keep them.
-        let native = dir.path(&format!("{name}.diacraft"));
+        // `.rdrawcraft`, and VSDX saved from it under another name, keep them.
+        let native = dir.path(&format!("{name}.rdrawcraft"));
         run(&mut s, "file.save_as", json!({ "path": native }));
-        assert_eq!(shown(&mut opened(&native)), want, "{name}: .diacraft");
+        assert_eq!(shown(&mut opened(&native)), want, "{name}: .rdrawcraft");
         let other = dir.path(&format!("other-{name}"));
         run(&mut opened(&native), "file.save_as", json!({ "path": other }));
-        assert_eq!(shown(&mut opened(&other)), want, "{name}: .diacraft to VSDX");
+        assert_eq!(shown(&mut opened(&other)), want, "{name}: .rdrawcraft to VSDX");
     }
 }
 
@@ -666,10 +666,10 @@ fn unnamed_groups() -> Vec<(&'static str, Drawing)> {
 }
 
 /// The shapes of the first page in pre-order: each one's name, its number of members and its sheet (the cells, sections and links that hold the group's style and glue points).
-fn shapes_of(s: &Session) -> Vec<(String, usize, std::sync::Arc<diacraft_doc::Sheet>)> {
+fn shapes_of(s: &Session) -> Vec<(String, usize, std::sync::Arc<rdrawcraft_doc::Sheet>)> {
     let doc = s.document().unwrap();
     let mut out = Vec::new();
-    let mut stack: Vec<&std::sync::Arc<diacraft_doc::Shape>> = doc.pages.get(0).unwrap().shapes.iter().rev().collect();
+    let mut stack: Vec<&std::sync::Arc<rdrawcraft_doc::Shape>> = doc.pages.get(0).unwrap().shapes.iter().rev().collect();
     while let Some(shape) = stack.pop() {
         out.push((shape.name_u.as_deref().unwrap_or("").to_owned(), shape.children.len(), std::sync::Arc::clone(&shape.sheet)));
         stack.extend(shape.children.iter().rev());
@@ -677,8 +677,8 @@ fn shapes_of(s: &Session) -> Vec<(String, usize, std::sync::Arc<diacraft_doc::Sh
     out
 }
 
-/// Problem 2 (cause: the document file counted what a group's own markup gives it, its graphic style and its glue points, as data of DiaCraft's, which a group with no name has
-/// no key to carry, and refused the new entry): a setting turned in an `.odg` whose page holds such a group is saved, into DiaCraft's document file, which needs no entry for the
+/// Problem 2 (cause: the document file counted what a group's own markup gives it, its graphic style and its glue points, as data of RDrawCraft's, which a group with no name has
+/// no key to carry, and refused the new entry): a setting turned in an `.odg` whose page holds such a group is saved, into RDrawCraft's document file, which needs no entry for the
 /// group; the reopened drawing has the grid off and every group and member as it was; a second save is no edit.
 #[test]
 fn an_odg_with_an_unnamed_group_saves_a_setting_turned() {
@@ -706,19 +706,19 @@ fn an_odg_with_an_unnamed_group_saves_a_setting_turned() {
     }
 }
 
-/// What problem 2's fix leaves as it was (the rule): a group with no name whose data was changed in DiaCraft still has no key to carry it, and a save says so in words, with a
+/// What problem 2's fix leaves as it was (the rule): a group with no name whose data was changed in RDrawCraft still has no key to carry it, and a save says so in words, with a
 /// setting turned or not; the same group with its data as the markup gave it saves.
 #[test]
-fn an_unnamed_group_given_data_in_diacraft_is_still_refused_in_words() {
+fn an_unnamed_group_given_data_in_rdrawcraft_is_still_refused_in_words() {
     let dir = Dir::new();
     let (name, drawing) = unnamed_groups().into_iter().next().unwrap();
     let path = dir.write(name, &drawing.bytes());
     let mut s = opened(&path);
-    s.edit("Test setup: data on a group", |doc: &mut diacraft_doc::Document| {
+    s.edit("Test setup: data on a group", |doc: &mut rdrawcraft_doc::Document| {
         let page = std::sync::Arc::make_mut(doc.pages.get_mut(0).unwrap());
         let group = std::sync::Arc::make_mut(page.shapes.get_mut(0).unwrap());
-        let cell = diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("1"));
-        std::sync::Arc::make_mut(&mut group.sheet).cells.insert(diacraft_doc::CellName::new("Cost"), cell);
+        let cell = rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("1"));
+        std::sync::Arc::make_mut(&mut group.sheet).cells.insert(rdrawcraft_doc::CellName::new("Cost"), cell);
         Ok(())
     })
     .unwrap();
@@ -736,7 +736,7 @@ fn an_unnamed_group_given_data_in_diacraft_is_still_refused_in_words() {
 fn groups_with_data(s: &Session) -> Vec<(Option<String>, Vec<String>, Option<String>)> {
     let doc = s.document().unwrap();
     let mut out = Vec::new();
-    let mut stack: Vec<&std::sync::Arc<diacraft_doc::Shape>> = doc.pages.get(0).unwrap().shapes.iter().rev().collect();
+    let mut stack: Vec<&std::sync::Arc<rdrawcraft_doc::Shape>> = doc.pages.get(0).unwrap().shapes.iter().rev().collect();
     while let Some(shape) = stack.pop() {
         if !shape.children.is_empty() {
             let members = shape.children.iter().map(|m| m.name_u.as_deref().unwrap_or("").to_owned()).collect();
@@ -748,12 +748,12 @@ fn groups_with_data(s: &Session) -> Vec<(Option<String>, Vec<String>, Option<Str
 }
 
 /// Gives every group of `list`, nested ones too, the VSDX data a VSDX file's group holds (an attribute of its own no `.odg` says, `UniqueID`, `{G1}`, `{G2}`, ... in pre-order).
-fn give_groups_vsdx_data(list: &mut diacraft_doc::ShapeList, next: &mut u32) {
+fn give_groups_vsdx_data(list: &mut rdrawcraft_doc::ShapeList, next: &mut u32) {
     for at in 0..list.len() {
         let shape = std::sync::Arc::make_mut(list.get_mut(at).unwrap());
         if !shape.children.is_empty() {
             *next += 1;
-            shape.raw = diacraft_doc::RawAttrs::from_pairs([("UniqueID", format!("{{G{next}}}"))]);
+            shape.raw = rdrawcraft_doc::RawAttrs::from_pairs([("UniqueID", format!("{{G{next}}}"))]);
             give_groups_vsdx_data(&mut shape.children, next);
         }
     }
@@ -761,8 +761,8 @@ fn give_groups_vsdx_data(list: &mut diacraft_doc::ShapeList, next: &mut u32) {
 
 /// The package `bytes` with its `content.xml` changed by `f`, which must change it, packed again entry by entry (the edit another program makes of the markup alone).
 fn with_content(bytes: &[u8], f: impl FnOnce(&str) -> String) -> Vec<u8> {
-    use diacraft_container::zip::{ArchiveWriter, Method};
-    let package = diacraft_odg::Package::read(bytes, &diacraft_odg::Limits::default()).unwrap();
+    use rdrawcraft_container::zip::{ArchiveWriter, Method};
+    let package = rdrawcraft_odg::Package::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     let mut w = ArchiveWriter::new();
     let mut f = Some(f);
     for entry in package.entries() {
@@ -783,7 +783,7 @@ fn with_content(bytes: &[u8], f: impl FnOnce(&str) -> String) -> Vec<u8> {
 }
 
 /// `content` with a glue point of its own (`draw:glue-point`, ODF 1.3 Part 3 §10.3.16) given to the first group (`draw:g`), as another program gives one: data the reader builds into the
-/// group's sheet, which no entry of DiaCraft's document file holds (the form `glue.odg`).
+/// group's sheet, which no entry of RDrawCraft's document file holds (the form `glue.odg`).
 fn glue_on_the_first_group(content: &str) -> String {
     let at = ["<draw:g>", "<draw:g "].iter().filter_map(|tag| content.find(tag)).min().expect("a group");
     let end = at + content[at..].find('>').unwrap() + 1;
@@ -791,7 +791,7 @@ fn glue_on_the_first_group(content: &str) -> String {
 }
 
 /// Where meets: an `.odg` whose page holds groups with no name that **carry VSDX data** (the `.odg` a drawing whose groups hold a VSDX
-/// file's data is written as by the model writer: the item of each group in DiaCraft's document file is keyed by its place among the page's groups with no name, `nth`, and stamped by
+/// file's data is written as by the model writer: the item of each group in RDrawCraft's document file is keyed by its place among the page's groups with no name, `nth`, and stamped by
 /// its members' names), a group alone, two on a page and one inside another; each as written, and with a glue point of its own that another program gave the first group, which the
 /// markup gives it (its entry is left out of the file a save rewrites). A setting turned is saved, and every item stays in the file (an item is no entry the markup
 /// gives); the reopened drawing has the setting, every group with no name, its members, its sheet and its VSDX data; a second save is no edit.
@@ -807,12 +807,12 @@ fn an_odg_with_unnamed_groups_that_carry_vsdx_data_saves_a_setting_turned_and_ke
     ];
     for (form, shapes) in forms {
         // The drawing whose groups hold a VSDX file's data, written as an `.odg` by the model writer.
-        let (mut model, _) = diacraft_odg::read(&Drawing::new().page(&shapes).bytes(), &diacraft_odg::Limits::default()).unwrap();
+        let (mut model, _) = rdrawcraft_odg::read(&Drawing::new().page(&shapes).bytes(), &rdrawcraft_odg::Limits::default()).unwrap();
         give_groups_vsdx_data(&mut std::sync::Arc::make_mut(model.pages.get_mut(0).unwrap()).shapes, &mut 0);
-        let carried = diacraft_odg::write_with(&model, None, &diacraft_odg::WriteOptions::default())
+        let carried = rdrawcraft_odg::write_with(&model, None, &rdrawcraft_odg::WriteOptions::default())
             .unwrap_or_else(|e| panic!("{form}: the model writer refused: {e}"))
             .bytes;
-        let mut as_written: Option<Vec<(String, usize, std::sync::Arc<diacraft_doc::Sheet>)>> = None;
+        let mut as_written: Option<Vec<(String, usize, std::sync::Arc<rdrawcraft_doc::Sheet>)>> = None;
         for (name, bytes) in [(format!("{form}.odg"), carried.clone()), (format!("{form}-glue.odg"), with_content(&carried, glue_on_the_first_group))]
         {
             let path = dir.write(&name, &bytes);
@@ -853,7 +853,7 @@ fn an_odg_with_unnamed_groups_that_carry_vsdx_data_saves_a_setting_turned_and_ke
 
 /// The black-box check of problem 2 against LibreOffice 26.8.2.2, run by hand (ignored): each `.odg` of [`an_odg_with_an_unnamed_group_saves_a_setting_turned`], saved with the grid
 /// turned off, is copied into `$WINDOWS_GATE_LO_DIR/in`; LibreOffice converts the copies with a profile of its own in that folder, to PDF (only a missing output is a failure: headless,
-/// a package LibreOffice would offer to repair loads nothing) and to `.odg`, whose `content.xml` still holds as many groups and shapes as the file DiaCraft saved.
+/// a package LibreOffice would offer to repair loads nothing) and to `.odg`, whose `content.xml` still holds as many groups and shapes as the file RDrawCraft saved.
 #[test]
 #[ignore = "a black-box check against LibreOffice 26.8.2.2, run by hand with WINDOWS_GATE_LO_DIR set to an empty folder"]
 fn lo_opens_the_odg_with_an_unnamed_group_saved_with_a_setting_turned() {

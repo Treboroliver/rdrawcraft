@@ -10,8 +10,8 @@
 //! caller that locates thousands of references makes one locator and pays for each lookup once. Every lookup is charged to the budget of the context it was made
 //! with, and a budget that runs out leaves every later reference none and [`Locator::exhausted`] true.
 
-use diacraft_doc::{CellAddr, Document, SheetRef};
-use diacraft_formula::{CellRef, Qualifier};
+use rdrawcraft_doc::{CellAddr, Document, SheetRef};
+use rdrawcraft_formula::{CellRef, Qualifier};
 
 use crate::eval::{Env, EvalCtx, Evaluator};
 

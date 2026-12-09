@@ -1,4 +1,4 @@
-//! GATE1622-CROSS-FONTNAME (regression of the held paragraph and text values): a drawing that crosses `.odg`, `.diacraft`, VSDX, `.diacraft` and `.odg` again (and every other
+//! GATE1622-CROSS-FONTNAME (regression of the held paragraph and text values): a drawing that crosses `.odg`, `.rdrawcraft`, VSDX, `.rdrawcraft` and `.odg` again (and every other
 //! way to an `.odg`) names, by `style:font-name`, `style:font-name-asian` and `style:font-name-complex`, only faces that the part it is written in declares. A held name that no
 //! declaration of the written package carries makes LibreOffice draw the text in its fallback face instead of the one the source used.
 //!
@@ -96,26 +96,26 @@ fn scripts_flat() -> Vec<u8> {
     flat_of(DEFAULT_MONO, &format!("{P1_SCRIPTS}{T1_MONO1}"), RECT_SPAN)
 }
 
-/// The legs of a crossing, each a session of its own: `source` as `name`, then `a.diacraft`, `b.vsdx`, `c.diacraft` and `d.odg`. Gives `d.odg`.
+/// The legs of a crossing, each a session of its own: `source` as `name`, then `a.rdrawcraft`, `b.vsdx`, `c.rdrawcraft` and `d.odg`. Gives `d.odg`.
 fn cross(dir: &Dir, name: &str, source: &[u8]) -> Vec<u8> {
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.write(name, source) }));
-    run(&mut s, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
-    let mut t = opened(&dir.path("a.diacraft"));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
+    let mut t = opened(&dir.path("a.rdrawcraft"));
     run(&mut t, "file.save_as", json!({ "path": dir.path("b.vsdx") }));
     let mut u = opened(&dir.path("b.vsdx"));
-    run(&mut u, "file.save_as", json!({ "path": dir.path("c.diacraft") }));
-    let mut v = opened(&dir.path("c.diacraft"));
+    run(&mut u, "file.save_as", json!({ "path": dir.path("c.rdrawcraft") }));
+    let mut v = opened(&dir.path("c.rdrawcraft"));
     run(&mut v, "file.save_as", json!({ "path": dir.path("d.odg") }));
     dir.read("d.odg")
 }
 
-/// The plain visit: `source` as `name`, `a.diacraft`, `b.odg`. Gives `b.odg`.
+/// The plain visit: `source` as `name`, `a.rdrawcraft`, `b.odg`. Gives `b.odg`.
 fn visit(dir: &Dir, name: &str, source: &[u8]) -> Vec<u8> {
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.write(name, source) }));
-    run(&mut s, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
-    let mut t = opened(&dir.path("a.diacraft"));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
+    let mut t = opened(&dir.path("a.rdrawcraft"));
     run(&mut t, "file.save_as", json!({ "path": dir.path("b.odg") }));
     dir.read("b.odg")
 }
@@ -193,7 +193,7 @@ fn assert_same_families(what: &str, source: &str, written: &str) {
     }
 }
 
-/// **The plain crossing keeps the face of the text**: the vector goes `.odg`, `.diacraft`, VSDX, `.diacraft`, `.odg`, and every `style:font-name` of the file that comes back names a
+/// **The plain crossing keeps the face of the text**: the vector goes `.odg`, `.rdrawcraft`, VSDX, `.rdrawcraft`, `.odg`, and every `style:font-name` of the file that comes back names a
 /// face its own part declares, so the text of the rectangle is drawn in Liberation Mono as the source's is. Red on main (1622f7c2): `d.odg` declares only `DV` and `Mono2`, and `P1` still
 /// names `Mono1`, so LibreOffice falls back to Liberation Sans.
 #[test]
@@ -224,7 +224,7 @@ fn a_default_style_and_a_paragraph_that_name_faces_of_one_family_keep_them_throu
     assert!(styles.contains(r#"style:font-name-asian="Mono2""#), "the default style names the faces it named: {styles}");
 }
 
-/// A flat drawing crosses as a package does: `.fodg`, `.diacraft`, VSDX, `.diacraft`, `.odg`.
+/// A flat drawing crosses as a package does: `.fodg`, `.rdrawcraft`, VSDX, `.rdrawcraft`, `.odg`.
 #[test]
 fn a_flat_drawing_crossing_through_vsdx_names_only_faces_the_file_declares() {
     let dir = Dir::new();
@@ -262,7 +262,7 @@ fn an_edited_drawing_after_the_crossing_names_only_faces_it_declares() {
     let dir = Dir::new();
     let source = scripts();
     cross(&dir, "v.odg", &source);
-    let mut s = opened(&dir.path("c.diacraft"));
+    let mut s = opened(&dir.path("c.rdrawcraft"));
     run(&mut s, "shape.move", json!({ "ids": [1], "dx": 0.5, "dy": 0.25 }));
     run(&mut s, "file.save_as", json!({ "path": dir.path("e.odg") }));
     let (content, styles) = assert_no_dangling_name("edited", &dir.read("e.odg"));
@@ -297,12 +297,12 @@ const DOCUMENT_PART: &str = "visio/document.xml";
 
 /// `bytes` as a package with its entry `name` replaced by `data` (the other entries as they were).
 fn with_entry(bytes: &[u8], name: &str, data: &[u8]) -> Vec<u8> {
-    use diacraft_container::zip::{Archive, ArchiveWriter, Method};
-    let mut archive = Archive::read(bytes, &diacraft_container::Limits::default()).unwrap();
+    use rdrawcraft_container::zip::{Archive, ArchiveWriter, Method};
+    let mut archive = Archive::read(bytes, &rdrawcraft_container::Limits::default()).unwrap();
     let names: Vec<String> = archive.entries().iter().map(|e| e.name.clone()).collect();
     let mut w = ArchiveWriter::new();
     for (k, n) in names.iter().enumerate() {
-        let inflated = archive.inflate(k, &mut diacraft_container::Work::default()).unwrap();
+        let inflated = archive.inflate(k, &mut rdrawcraft_container::Work::default()).unwrap();
         w.add(n, if n == name { data } else { &inflated }, Method::Deflated).unwrap();
     }
     w.finish().unwrap()
@@ -310,9 +310,9 @@ fn with_entry(bytes: &[u8], name: &str, data: &[u8]) -> Vec<u8> {
 
 /// The text of the entry `name` of a package.
 fn entry_text(bytes: &[u8], name: &str) -> String {
-    let mut archive = diacraft_container::zip::Archive::read(bytes, &diacraft_container::Limits::default()).unwrap();
+    let mut archive = rdrawcraft_container::zip::Archive::read(bytes, &rdrawcraft_container::Limits::default()).unwrap();
     let at = archive.position(name).unwrap_or_else(|| panic!("no entry {name}"));
-    String::from_utf8(archive.inflate(at, &mut diacraft_container::Work::default()).unwrap()).unwrap()
+    String::from_utf8(archive.inflate(at, &mut rdrawcraft_container::Work::default()).unwrap()).unwrap()
 }
 
 /// **A VSDX font table another program rewrote**: the file the crossing wrote, with its `FaceNames` cut to one face of the family the three declarations share (a table that holds a name once, as a
@@ -330,8 +330,8 @@ fn a_font_table_cut_to_one_face_of_a_name_gets_the_declarations_back() {
     assert_eq!(cut.matches(face).count(), 1);
     dir.write("b2.vsdx", &with_entry(&vsdx, DOCUMENT_PART, cut.as_bytes()));
     let mut s = opened(&dir.path("b2.vsdx"));
-    run(&mut s, "file.save_as", json!({ "path": dir.path("c2.diacraft") }));
-    let mut t = opened(&dir.path("c2.diacraft"));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("c2.rdrawcraft") }));
+    let mut t = opened(&dir.path("c2.rdrawcraft"));
     run(&mut t, "file.save_as", json!({ "path": dir.path("d2.odg") }));
     let (content, styles) = assert_no_dangling_name("a table cut to one face", &dir.read("d2.odg"));
     assert_same_families("cut table, content.xml", &part_of(&source, "content.xml"), &content);

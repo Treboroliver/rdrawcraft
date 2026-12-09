@@ -9,11 +9,11 @@
 
 use std::collections::HashMap;
 
-use diacraft_engine::doc::{Cell, Document, FormulaSlot, SheetRef};
-use diacraft_engine::draw::units_per_inch;
-use diacraft_engine::draw::worked::Worked;
-use diacraft_units::{Measure, Unit, parse_unit};
 use egui::{CornerRadius, Painter, Rect, Shadow, Stroke, StrokeKind, pos2, vec2};
+use rdrawcraft_engine::doc::{Cell, Document, FormulaSlot, SheetRef};
+use rdrawcraft_engine::draw::units_per_inch;
+use rdrawcraft_engine::draw::worked::Worked;
+use rdrawcraft_units::{Measure, Unit, parse_unit};
 
 use super::picture::PageImage;
 use crate::theme::{self, Tokens, size};
@@ -78,7 +78,7 @@ fn number(cell: Option<&Cell>) -> Option<f64> {
 
 /// The settings of page `id` of `doc`. A cell the page does not hold reads the root's value; a size that is not a
 /// positive number reads as the default page's. A cell that holds a formula and **no saved value** is what the formula works out to, as the picture reads it
-/// One whose formula gives no number reads as a cell the page does not hold. The window asks `DiacraftApp::page_settings_now`, which keeps them.
+/// One whose formula gives no number reads as a cell the page does not hold. The window asks `RdrawcraftApp::page_settings_now`, which keeps them.
 pub fn page_settings(doc: &Document, id: u32) -> Option<PageSettings> {
     let page = doc.page(id)?;
     let worked = Worked::new(doc);
@@ -94,7 +94,7 @@ pub fn page_settings(doc: &Document, id: u32) -> Option<PageSettings> {
     let (root, mut s) = (PageSettings::default(), PageSettings::default());
     // The page's size on paper, as the renderer reads it (`PageWidth` and `PageHeight` times the page's scale), so that Fit shows the
     // page the picture is drawn on. A size that is not a number, or is absurd, reads as the default page's.
-    s.size = diacraft_render::page_paper_size(doc, id).filter(|(w, h)| *w < 1.0e5 && *h < 1.0e5).unwrap_or(root.size);
+    s.size = rdrawcraft_render::page_paper_size(doc, id).filter(|(w, h)| *w < 1.0e5 && *h < 1.0e5).unwrap_or(root.size);
     let pair = |x: &str, y: &str, fallback: (f64, f64)| (get(x).unwrap_or(fallback.0), get(y).unwrap_or(fallback.1));
     s.grid_density = pair("XGridDensity", "YGridDensity", root.grid_density);
     s.grid_spacing = pair("XGridSpacing", "YGridSpacing", root.grid_spacing);
@@ -125,7 +125,7 @@ pub(crate) struct PageReads {
     pages: HashMap<u32, PageRead>,
 }
 
-impl crate::app::DiacraftApp {
+impl crate::app::RdrawcraftApp {
     /// What page `page` says of its size, grid, rulers and scale, read once for the drawing and revision. `None` with no drawing or no such page.
     pub(crate) fn page_read(&self, page: u32) -> Option<PageRead> {
         let doc = self.session.document()?;
@@ -204,8 +204,8 @@ pub fn paint_page_picture(painter: &Painter, t: &Tokens, image: Option<&PageImag
 mod tests {
     #![allow(clippy::unwrap_used)]
 
-    use diacraft_testkit::build::DocBuilder;
-    use diacraft_testkit::build::PageBuilder;
+    use rdrawcraft_testkit::build::DocBuilder;
+    use rdrawcraft_testkit::build::PageBuilder;
 
     use super::*;
 

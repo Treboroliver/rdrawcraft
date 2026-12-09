@@ -4,8 +4,8 @@
 //! damaged one is left out and said. The package's own `read_deferred`, which the tests of the package use, still inflates only what a reader reads, and the comparison, which
 //! compares every part's bytes, still inflates all.
 
-use diacraft_odg::package::Package;
-use diacraft_odg::{Limits, diff_packages, read};
+use rdrawcraft_odg::package::Package;
+use rdrawcraft_odg::{Limits, diff_packages, read};
 
 use crate::build::{DRAWING, package};
 use crate::drawing::Drawing;
@@ -52,27 +52,27 @@ fn a_part_nothing_reads_is_kept_by_the_model_and_a_part_a_frame_names_is_a_pictu
     assert_eq!(pictures, ["Pictures/shown.png", "Pictures/with space.png", "Pictures/ab.png"]);
     // The font of 8 MiB is inflated, to be kept: the read costs what the small drawing's does and the font's bytes more, which is what the eager read of the package inflates.
     assert_eq!(inflated(&big), inflated(&small) + (8 << 20) - 10, "the font is the model's now");
-    let mut work = diacraft_container::Work::default();
+    let mut work = rdrawcraft_container::Work::default();
     Package::read_counted(&big, &Limits::default(), &mut work).unwrap();
     assert_eq!(work.inflated, inflated(&big), "a read inflates every file of the package");
     // The entries nothing reads are the model's parts, in the order of the directory, each tagged with what it is for: the unused picture, the font and the macro. The pictures the
     // frames show are pictures and not parts, and `content.xml` and the rest are the model's own.
-    let held: Vec<(&str, diacraft_doc::PartRole, usize)> = doc.parts.iter().map(|p| (p.name.as_ref(), p.role, p.bytes.len())).collect();
+    let held: Vec<(&str, rdrawcraft_doc::PartRole, usize)> = doc.parts.iter().map(|p| (p.name.as_ref(), p.role, p.bytes.len())).collect();
     assert_eq!(
         held,
         [
-            ("Pictures/unused.png", diacraft_doc::PartRole::Other, 40),
-            ("Fonts/big.ttf", diacraft_doc::PartRole::Font, 8 << 20),
-            ("Basic/Standard/Module1.xml", diacraft_doc::PartRole::MacroProject, 9),
+            ("Pictures/unused.png", rdrawcraft_doc::PartRole::Other, 40),
+            ("Fonts/big.ttf", rdrawcraft_doc::PartRole::Font, 8 << 20),
+            ("Basic/Standard/Module1.xml", rdrawcraft_doc::PartRole::MacroProject, 9),
         ]
     );
-    assert!(doc.parts.iter().all(|p| p.format == diacraft_doc::Format::Odf));
+    assert!(doc.parts.iter().all(|p| p.format == rdrawcraft_doc::Format::Odf));
 }
 
 #[test]
 fn what_nothing_names_is_listed_and_not_read_and_the_comparison_still_reads_it() {
     let bytes = drawing(1000).bytes();
-    let mut work = diacraft_container::Work::default();
+    let mut work = rdrawcraft_container::Work::default();
     let package = Package::read_deferred(&bytes, &Limits::default(), &mut work).unwrap();
     assert!(package.parts().any(|n| n == "Fonts/big.ttf") && package.parts().any(|n| n == "Pictures/unused.png"), "the files are listed");
     assert_eq!(package.part("Fonts/big.ttf"), None, "and not inflated");
@@ -136,11 +136,11 @@ fn a_font_an_svg_font_face_uri_names_is_kept_as_a_part_beside_the_face_that_name
     let (named, tiny) = (make(true, 8 << 20), make(true, 10));
     assert_eq!(inflated(&named), inflated(&tiny) + (8 << 20) - 10, "the font is the model's, and costs its bytes");
     let (doc, _) = read(&named, &Limits::default()).unwrap();
-    assert_eq!(doc.parts.iter().map(|p| (p.name.as_ref(), p.role)).collect::<Vec<_>>(), [("Fonts/big.ttf", diacraft_doc::PartRole::Font)]);
+    assert_eq!(doc.parts.iter().map(|p| (p.name.as_ref(), p.role)).collect::<Vec<_>>(), [("Fonts/big.ttf", rdrawcraft_doc::PartRole::Font)]);
     assert_eq!(doc.fonts.len(), 1, "the declaration of the face is one face, though both parts declare it");
     assert_eq!(doc.fonts.first().map(|f| f.name_u.as_ref()), Some("Big"));
     // The font is in the package and the picture is read: only what the frame shows is inflated.
-    let mut work = diacraft_container::Work::default();
+    let mut work = rdrawcraft_container::Work::default();
     let package = Package::read_deferred(&named, &Limits::default(), &mut work).unwrap();
     assert!(package.parts().any(|n| n == "Fonts/big.ttf"));
     assert_eq!(package.part("Fonts/big.ttf"), None);

@@ -7,10 +7,10 @@
 
 use std::collections::BTreeMap;
 
-use diacraft_mxfile::style::grammar::pieces;
-use diacraft_mxfile::style::{CellKind, Spec, Style, StyleCache, Value, colour, keys};
-use diacraft_mxfile::{Limits, Reading};
 use proptest::prelude::*;
+use rdrawcraft_mxfile::style::grammar::pieces;
+use rdrawcraft_mxfile::style::{CellKind, Spec, Style, StyleCache, Value, colour, keys};
+use rdrawcraft_mxfile::{Limits, Reading};
 
 #[path = "../../fuzz/src/style.rs"]
 mod law;

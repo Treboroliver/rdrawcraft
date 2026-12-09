@@ -3,8 +3,8 @@
 use std::collections::{BTreeSet, HashSet};
 use std::sync::Arc;
 
-use diacraft_calc::{Budget, CellAddress, EvalCtx, Value as Calc};
-use diacraft_doc::{
+use rdrawcraft_calc::{Budget, CellAddress, EvalCtx, Value as Calc};
+use rdrawcraft_doc::{
     Cell, CellAddr, CellEdit, Document, FormulaSlot, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE, Owner, Shape, ShapeList, ShapeRef, ShapeType, SheetRef,
     Value,
 };
@@ -112,9 +112,9 @@ pub fn drop_shape_following(
     shape.name_u = Some(Arc::clone(&name));
     shape.kind = ShapeType::Shape;
     shape.master = Some(master);
-    let mut sheet = diacraft_doc::Sheet::default();
+    let mut sheet = rdrawcraft_doc::Sheet::default();
     for (cell, value) in [("PinX", x), ("PinY", y)] {
-        sheet.cells.insert(diacraft_doc::CellName::new(cell), Cell::constant(Value::from_text(&stencil::number_text(value))).with_unit("IN"));
+        sheet.cells.insert(rdrawcraft_doc::CellName::new(cell), Cell::constant(Value::from_text(&stencil::number_text(value))).with_unit("IN"));
     }
     // A position of the Organization Chart Shapes keeps the text that shows its name and title (the shown form of a field lives in the text that holds it) and its marker.
     if let Some((text, marker)) = stencil::orgchart::dressing(spec) {
@@ -178,23 +178,23 @@ fn drop_connector(doc: &mut Document, page: u32, spec: &MasterSpec, (x, y): (f64
         shape.text = Some(Arc::new(text));
     }
     let mut counted = shape.counted_sheet();
-    counted.remove_cell(&diacraft_doc::CellAddr::direct("EndArrow"));
+    counted.remove_cell(&rdrawcraft_doc::CellAddr::direct("EndArrow"));
     // **No style link of its own**: the connector tool links the root style for the three families, as a shape with no master needs, and an instance takes its styles
     // from its master shape (the instances of files carry none). The VSDX application reads an instance's own link before the master's cells of that family, so a link
-    // here hid the master's line ends, pattern and No Fill there (its check read `BeginArrow` 0, `EndArrow` 0 and `LinePattern` 1, the root's); DiaCraft reads the master shape's link when
+    // here hid the master's line ends, pattern and No Fill there (its check read `BeginArrow` 0, `EndArrow` 0 and `LinePattern` 1, the root's); RDrawCraft reads the master shape's link when
     // the instance has none (R32 step 3), so it draws the same.
-    counted.sheet.links = diacraft_doc::Links::default();
+    counted.sheet.links = rdrawcraft_doc::Links::default();
     // The connector tool's No Fill (`connector_shape`) is the master's own too (`ConnectorLook` writes `FillPattern` 0 on every one-dimensional master), so the instance inherits it
     // and holds no cell of its own; a master that said nothing of the fill leaves the instance its own No Fill.
     if master_has_a_fill_pattern {
-        counted.remove_cell(&diacraft_doc::CellAddr::direct("FillPattern"));
+        counted.remove_cell(&rdrawcraft_doc::CellAddr::direct("FillPattern"));
     }
     if spec.is_fixed_1d() {
         // No route marker, and no route section: the geometry is the master's. And no routable flag or dynamic glue: a figure no one routes is no connector to the VSDX
         // application either, which would lay a route over its geometry.
         counted.remove_sections(|section| matches!(section.name.as_str(), "User" | "Geometry"));
-        counted.remove_cell(&diacraft_doc::CellAddr::direct(super::routable::OBJ_TYPE));
-        counted.remove_cell(&diacraft_doc::CellAddr::direct(super::routable::GLUE_TYPE));
+        counted.remove_cell(&rdrawcraft_doc::CellAddr::direct(super::routable::OBJ_TYPE));
+        counted.remove_cell(&rdrawcraft_doc::CellAddr::direct(super::routable::GLUE_TYPE));
         settle(doc, &before, page, &[info.id], &[])?;
     }
     // The factor is written last, and what reads it is worked out again (the ends were placed by the ratio above; a connector has no box to centre).
@@ -203,7 +203,7 @@ fn drop_connector(doc: &mut Document, page: u32, spec: &MasterSpec, (x, y): (f64
         if let Some(shape) = shape_mut(doc, page, &at.path) {
             shape
                 .counted_sheet()
-                .set_cell(&diacraft_doc::CellAddr::direct("DropOnPageScale"), drop_scale::factor_cell(factor))
+                .set_cell(&rdrawcraft_doc::CellAddr::direct("DropOnPageScale"), drop_scale::factor_cell(factor))
                 .map_err(|e| Problem::failed(e.to_string()))?;
         }
         drop_scale::settle(doc, page, info.id, None, &["DropOnPageScale"])?;
@@ -517,7 +517,7 @@ fn held_pin(pose: &Pose, want: P, (width, height): (bool, bool)) -> P {
 /// What a cell directly under `sheet` works out to now, if it is a number.
 pub(super) fn evaluate_number(doc: &Document, sheet: &SheetRef, name: &str) -> Option<f64> {
     let mut ctx = EvalCtx::new(crate::measure::eval_options(), Budget::default());
-    match diacraft_calc::evaluate(doc, &CellAddress::new(sheet.clone(), CellAddr::direct(name)), &mut ctx) {
+    match rdrawcraft_calc::evaluate(doc, &CellAddress::new(sheet.clone(), CellAddr::direct(name)), &mut ctx) {
         Calc::Number(q) if q.stored.is_finite() => Some(q.stored),
         _ => None,
     }
@@ -559,7 +559,7 @@ pub const MAX_CONNECTORS_ALONG: usize = 4_096;
 pub fn glued_connectors(doc: &Document, page: u32, ids: &[u32]) -> Result<Vec<u32>, Problem> {
     let Some(rows) = doc.page(page).map(|p| &p.connects) else { return Ok(Vec::new()) };
     let named: HashSet<u32> = ids.iter().copied().collect();
-    let is_end = |c: &diacraft_doc::Connect| end_cells(c.from_cell.as_deref()).is_some();
+    let is_end = |c: &rdrawcraft_doc::Connect| end_cells(c.from_cell.as_deref()).is_some();
     if !rows.iter().any(|c| !named.contains(&c.from_sheet) && is_end(c)) {
         return Ok(Vec::new());
     }
@@ -640,7 +640,7 @@ fn delete_inner(doc: &mut Document, page: u32, mut paths: Vec<Vec<u32>>, gone: &
     crate::snap::hold::release_holders(doc, page, &named_ids, &gone_ids)?;
     if let Some(p) = page_mut(doc, page) {
         let kept = p.connects.iter().filter(|c| !named.contains(&c.to_sheet) && !named.contains(&c.from_sheet)).cloned().collect();
-        p.connects = diacraft_doc::Connects::from_vec(kept);
+        p.connects = rdrawcraft_doc::Connects::from_vec(kept);
     }
     // Later siblings and deeper shapes first, so that a removal does not move one still to be removed.
     paths.sort_unstable_by(|a, b| b.cmp(a));
@@ -671,7 +671,7 @@ fn named_by(doc: &Document, page: u32, paths: &[Vec<u32>], gone: &BTreeSet<u32>)
 /// the product of the rows and the shapes (500,000 connectors glued to one group is about 1e11 visits).
 pub(super) fn unglue_connectors(doc: &mut Document, page: u32, gone: &BTreeSet<u32>) -> Result<Vec<u32>, Problem> {
     let Some(p) = doc.page(page) else { return Ok(Vec::new()) };
-    let rows: Vec<(&diacraft_doc::Connect, (&'static str, &'static str))> = p
+    let rows: Vec<(&rdrawcraft_doc::Connect, (&'static str, &'static str))> = p
         .connects
         .iter()
         .filter(|c| gone.contains(&c.to_sheet) && !gone.contains(&c.from_sheet))
@@ -738,7 +738,7 @@ fn remove_at(doc: &mut Document, page: u32, path: &[u32]) {
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-    use diacraft_doc::{CellName, Connect, Connects, Sheet};
+    use rdrawcraft_doc::{CellName, Connect, Connects, Sheet};
 
     use super::super::read::FINDS;
     use super::*;
@@ -768,7 +768,7 @@ mod tests {
             });
         }
         if let Some(page) = page_mut(&mut doc, 1) {
-            page.shapes = diacraft_doc::ShapeList::from_vec(shapes);
+            page.shapes = rdrawcraft_doc::ShapeList::from_vec(shapes);
             page.connects = Connects::from_vec(connects);
         }
         doc
@@ -790,7 +790,7 @@ mod tests {
         // A hang guard and no measure of cost: the count above (no search for a connector) is the claim.
         assert!(took < std::time::Duration::from_secs(60), "{took:?}");
         // Each begin is the constant of the value it held, with the unit a plain point has.
-        let at = doc.find_shape(diacraft_doc::Owner::Page(1), 50_000).unwrap();
+        let at = doc.find_shape(rdrawcraft_doc::Owner::Page(1), 50_000).unwrap();
         let shape = doc.shape(&at).unwrap();
         let begin = shape.sheet.cell("BeginX").unwrap();
         assert_eq!((begin.formula.text(), begin.value.as_ref().map(|v| v.text()), begin.unit.as_deref()), (None, Some("1"), Some("IN")));

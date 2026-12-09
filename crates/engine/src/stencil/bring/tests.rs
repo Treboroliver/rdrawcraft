@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellName, ColorEntry, Document, FaceName, ForeignData, Links, Master, RawAttrs, Row, Section, Shape, ShapeList, Sheet, Style, Value,
 };
 
@@ -547,19 +547,19 @@ fn a_great_many_colour_numbers_cost_the_two_tables_once_and_not_a_scan_each() {
 
 // ------------------------------------------------------------------------------------------------------ what a copy keeps of the stencil's text
 
-fn with_kept_element(element: diacraft_doc::RawElement) -> diacraft_doc::Passthrough {
-    let mut kept = diacraft_doc::Passthrough::new();
-    kept.push(0, diacraft_doc::RawNode::Element(element));
+fn with_kept_element(element: rdrawcraft_doc::RawElement) -> rdrawcraft_doc::Passthrough {
+    let mut kept = rdrawcraft_doc::Passthrough::new();
+    kept.push(0, rdrawcraft_doc::RawNode::Element(element));
     kept
 }
 
-fn relationship_element(prefix_declared_inside: bool) -> diacraft_doc::RawElement {
+fn relationship_element(prefix_declared_inside: bool) -> rdrawcraft_doc::RawElement {
     let mut attrs = Vec::new();
     if prefix_declared_inside {
         attrs.push(("xmlns:q", super::refs::NS_REL));
     }
     attrs.push(("q:id", "rId1"));
-    diacraft_doc::RawElement { name: Arc::from("Thing"), attrs: RawAttrs::from_pairs(attrs), children: Vec::new() }
+    rdrawcraft_doc::RawElement { name: Arc::from("Thing"), attrs: RawAttrs::from_pairs(attrs), children: Vec::new() }
 }
 
 #[test]
@@ -606,7 +606,7 @@ fn a_relationship_kept_in_a_master_row_a_style_or_a_cell_refuses_the_master() {
                 let shape = Arc::make_mut(m.shapes.get_mut(0).unwrap());
                 let sheet = Arc::make_mut(&mut shape.sheet);
                 let cell = sheet.cells.get_mut("LineColor").unwrap();
-                cell.extra = Some(Arc::new(diacraft_doc::CellExtra {
+                cell.extra = Some(Arc::new(rdrawcraft_doc::CellExtra {
                     text: None,
                     passthrough: with_kept_element(relationship_element(true)),
                     ..Default::default()
@@ -652,7 +652,7 @@ fn the_face_cap_is_on_what_a_copy_adds() {
     let row = Arc::make_mut(section.rows.get_mut(0).unwrap());
     row.cells.insert(CellName::new("Font"), cell(row_name));
     Arc::make_mut(&mut from.fonts).push(FaceName { name_u: Arc::from(row_name), raw: RawAttrs::new(), ext: Default::default() });
-    other.masters = diacraft_doc::SharedVec::new();
+    other.masters = rdrawcraft_doc::SharedVec::new();
     assert_eq!(bring_master(&mut other, &from, 0, BOTH), Err(Refusal::Limit("face names")));
 }
 
@@ -736,12 +736,12 @@ fn a_master_brought_from_a_file_leaves_the_name_of_its_part_and_the_rel_of_its_r
     let mut from = Document::new_blank();
     let mut m = master(1, "Box", Some(A), None);
     m.part_name = Some(Arc::from("/visio/masters/master1.xml"));
-    let kept = |attr: (&str, &str)| diacraft_doc::Kept { raw: RawAttrs::from_pairs([attr]), ..Default::default() };
+    let kept = |attr: (&str, &str)| rdrawcraft_doc::Kept { raw: RawAttrs::from_pairs([attr]), ..Default::default() };
     m.ext.make_mut().vsdx.0.push((Arc::from("Rel"), kept(("k", "v"))));
     m.ext.make_mut().vsdx.0.push((Arc::from("MasterContents"), kept(("xml:space", "preserve"))));
     m.ext.make_mut().vsdx.0.push((Arc::from("Shapes"), kept(("x", "1"))));
     m.ext.make_mut().vsdx.0.push((Arc::from("Connects"), kept(("y", "2"))));
-    m.ext.make_mut().vsdx.0.push((Arc::from("NoPageSheet"), diacraft_doc::Kept::default()));
+    m.ext.make_mut().vsdx.0.push((Arc::from("NoPageSheet"), rdrawcraft_doc::Kept::default()));
     from.add_master(m).unwrap();
     let mut doc = Document::new_blank();
     let brought = bring_master(&mut doc, &from, 0, Identity::within(&from, 0)).unwrap();
@@ -761,7 +761,7 @@ fn a_master_brought_from_a_file_leaves_the_name_of_its_part_and_the_rel_of_its_r
 fn a_family_the_target_lacks_comes_with_each_declaration_the_source_has_of_it() {
     let declared = |name_u: &str, style_name: &str| {
         let mut face = FaceName { name_u: Arc::from(name_u), raw: RawAttrs::new(), ext: Default::default() };
-        face.ext.make_mut().odf = diacraft_doc::Kept { raw: RawAttrs::from_pairs([("style:name", style_name)]), kept: Default::default() };
+        face.ext.make_mut().odf = rdrawcraft_doc::Kept { raw: RawAttrs::from_pairs([("style:name", style_name)]), kept: Default::default() };
         face
     };
     let mut from = source_with_parts();

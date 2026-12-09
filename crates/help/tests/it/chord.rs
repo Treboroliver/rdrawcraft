@@ -1,6 +1,6 @@
 //! The keys a help text names: read, canonical, and shown for each platform.
 
-use diacraft_help::chord::{Chord, Platform};
+use rdrawcraft_help::chord::{Chord, Platform};
 
 fn chord(text: &str) -> Chord {
     Chord::parse(text).unwrap_or_else(|| panic!("{text} should be a key"))

@@ -6,8 +6,8 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_container::zip::{ArchiveWriter, Method};
-use diacraft_doc::{Cell, CellName, Document, Master, Row, Section, Shape, Value};
+use rdrawcraft_container::zip::{ArchiveWriter, Method};
+use rdrawcraft_doc::{Cell, CellName, Document, Master, Row, Section, Shape, Value};
 use serde_json::json;
 
 use super::flatten::{
@@ -67,7 +67,7 @@ fn opened(n: usize) -> (Session, PathBuf) {
 /// A session that has opened the drawing `bytes` from a file of its own, and the folder to take away.
 fn opened_with(bytes: &[u8]) -> (Session, PathBuf) {
     static NEXT: AtomicUsize = AtomicUsize::new(0);
-    let dir = std::env::temp_dir().join(format!("diacraft-engine-flatten-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+    let dir = std::env::temp_dir().join(format!("rdrawcraft-engine-flatten-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("a.odg");
     std::fs::write(&path, bytes).unwrap();
@@ -155,7 +155,7 @@ fn a_long_outline_is_refused_by_its_rows_and_many_of_them_by_the_budget() {
     let make = |rows: usize, instances: usize| {
         let (mut s, dir) = opened(1);
         s.edit("Test edit", |doc: &mut Document| {
-            let mut sheet = diacraft_doc::Sheet::default();
+            let mut sheet = rdrawcraft_doc::Sheet::default();
             for (name, v) in [("Width", "1"), ("Height", "1"), ("PinX", "0.5"), ("PinY", "0.5"), ("LocPinX", "0.5"), ("LocPinY", "0.5")] {
                 sheet.cells.insert(CellName::new(name), Cell::constant(Value::from_text(v)).with_unit("IN"));
             }
@@ -173,13 +173,13 @@ fn a_long_outline_is_refused_by_its_rows_and_many_of_them_by_the_budget() {
             sheet.sections.push(Arc::new(geometry));
             let master = Master {
                 id: 70,
-                shapes: diacraft_doc::ShapeList::from_vec(vec![Arc::new(Shape { sheet: Arc::new(sheet), ..Shape::new(1) })]),
+                shapes: rdrawcraft_doc::ShapeList::from_vec(vec![Arc::new(Shape { sheet: Arc::new(sheet), ..Shape::new(1) })]),
                 ..Master::default()
             };
             doc.add_master(master).unwrap();
             let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
             for k in 0..instances {
-                let mut pin = diacraft_doc::Sheet::default();
+                let mut pin = rdrawcraft_doc::Sheet::default();
                 pin.cells.insert(CellName::new("PinX"), Cell::constant(Value::from_text("2")).with_unit("IN"));
                 pin.cells.insert(CellName::new("PinY"), Cell::constant(Value::from_text("2")).with_unit("IN"));
                 page.shapes.push(Arc::new(Shape { master: Some(70), sheet: Arc::new(pin), ..Shape::new(1000 + u32::try_from(k).unwrap()) }));
@@ -303,7 +303,7 @@ fn a_dropped_shape_is_flattened_to_its_resolved_cells_and_sections() {
         assert!(names.contains(&wanted), "{wanted} is a cell of the flattened shape: {names:?}");
     }
     // The frame and the style are constants, but for the pin of a shape that turns about its centre, which is the formula the reader gives it: the writer
-    // then finds it what the file gives back, and carries nothing of it in DiaCraft's extension.
+    // then finds it what the file gives back, and carries nothing of it in RDrawCraft's extension.
     let formulas: Vec<(&str, &str)> = shape.sheet.cells.iter().filter_map(|(n, c)| c.formula.text().map(|f| (n.as_str(), f))).collect();
     assert_eq!(formulas, [("LocPinX", "Width*0.5"), ("LocPinY", "Height*0.5")], "the frame and the style are constants, but for the centred pin");
     assert!(shape.sheet.cell("TxtPinX").is_none() && shape.sheet.cell("ResizeMode").is_none(), "what the writer has no attribute for is not carried");
@@ -340,7 +340,7 @@ fn a_dropped_shape_is_flattened_to_its_resolved_cells_and_sections() {
 
 /// A 1-D shape of its own cells, from (1, 1) to (3, 1) inches, as a line drawn by hand has them.
 fn one_d(id: u32) -> Shape {
-    let mut sheet = diacraft_doc::Sheet::default();
+    let mut sheet = rdrawcraft_doc::Sheet::default();
     for (name, value) in [
         ("BeginX", "1"),
         ("BeginY", "1"),
@@ -381,20 +381,20 @@ fn put_shapes(s: &mut Session, shapes: Vec<Shape>, glued: &[u32]) {
     s.edit("Test edit", |doc: &mut Document| {
         let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
         let target = page.shapes.get(0).unwrap().id;
-        let mut rows: Vec<diacraft_doc::Connect> = page.connects.iter().cloned().collect();
+        let mut rows: Vec<rdrawcraft_doc::Connect> = page.connects.iter().cloned().collect();
         for id in glued {
-            rows.push(diacraft_doc::Connect {
+            rows.push(rdrawcraft_doc::Connect {
                 from_sheet: *id,
                 from_cell: Some(Arc::from("BeginX")),
                 from_part: None,
                 to_sheet: target,
                 to_cell: None,
                 to_part: Some(100),
-                raw: diacraft_doc::RawAttrs::new(),
+                raw: rdrawcraft_doc::RawAttrs::new(),
                 ext: Default::default(),
             });
         }
-        page.connects = diacraft_doc::Connects::from_vec(rows);
+        page.connects = rdrawcraft_doc::Connects::from_vec(rows);
         for shape in shapes {
             page.shapes.push(Arc::new(shape));
         }
@@ -403,7 +403,7 @@ fn put_shapes(s: &mut Session, shapes: Vec<Shape>, glued: &[u32]) {
     .unwrap();
 }
 
-/// What makes a 1-D shape a connector (and so gives it the route cells the writer reads one by): a `Connect` row from it, the marker row `DiaCraftRoute`, or a
+/// What makes a 1-D shape a connector (and so gives it the route cells the writer reads one by): a `Connect` row from it, the marker row `RDrawCraftRoute`, or a
 /// route cell of its own. A line with a `User` section of other rows, and a 2-D shape with a route cell, are not.
 #[test]
 fn a_one_d_shape_is_a_connector_only_when_it_is_glued_marked_or_routed() {
@@ -412,16 +412,16 @@ fn a_one_d_shape_is_a_connector_only_when_it_is_glued_marked_or_routed() {
     let mut other_user = one_d(902);
     Arc::make_mut(&mut other_user.sheet).sections.push(user_rows(&["Other"]));
     let mut marked = one_d(903);
-    Arc::make_mut(&mut marked.sheet).sections.push(user_rows(&["Other", "DiaCraftRoute", "More"]));
+    Arc::make_mut(&mut marked.sheet).sections.push(user_rows(&["Other", "RDrawCraftRoute", "More"]));
     let mut routed = one_d(904);
     Arc::make_mut(&mut routed.sheet).cells.insert(CellName::new("ShapeRouteStyle"), Cell::constant(Value::from_text("2")));
     let glued = one_d(905);
-    let mut two_d = Shape { sheet: Arc::new(diacraft_doc::Sheet::default()), ..Shape::new(906) };
+    let mut two_d = Shape { sheet: Arc::new(rdrawcraft_doc::Sheet::default()), ..Shape::new(906) };
     for (name, value) in [("PinX", "5"), ("PinY", "5"), ("Width", "1"), ("Height", "1"), ("LocPinX", "0.5"), ("LocPinY", "0.5")] {
         Arc::make_mut(&mut two_d.sheet).cells.insert(CellName::new(name), Cell::constant(Value::from_text(value)).with_unit("IN"));
     }
     Arc::make_mut(&mut two_d.sheet).cells.insert(CellName::new("ShapeRouteStyle"), Cell::constant(Value::from_text("2")));
-    plain.raw = diacraft_doc::RawAttrs::new();
+    plain.raw = rdrawcraft_doc::RawAttrs::new();
     put_shapes(&mut s, vec![plain, other_user, marked, routed, glued, two_d], &[905]);
     let copy = flat_of(&s, &Flattened::default()).0.unwrap().doc.expect("new shapes are flattened");
     let of = |id: u32| copy.pages.get(0).unwrap().shapes.iter().find(|x| x.id == id).unwrap().clone();
@@ -438,7 +438,7 @@ fn a_one_d_shape_is_a_connector_only_when_it_is_glued_marked_or_routed() {
     let user = of(903).sheet.sections.iter().find(|x| x.name.as_str() == "User").unwrap().clone();
     assert_eq!(
         user.rows.iter().map(|r| r.name.as_deref().unwrap().to_owned()).collect::<Vec<_>>(),
-        ["Other", "DiaCraftRoute", "More"],
+        ["Other", "RDrawCraftRoute", "More"],
         "the marker and the rows beside it are carried"
     );
     assert_eq!(route(&of(904)), (Some(2.0), Some(1.0)), "a route cell of its own is kept, and the other is the right-angle style's");
@@ -476,19 +476,19 @@ fn a_chain_of_groups_deeper_than_the_model_allows_is_walked_to_its_bound_and_no_
     let (mut s, dir) = opened_with(&drawing_of(&format!("<draw:g>{}</draw:g>", rectangles(1))));
     s.edit("Test edit", |doc: &mut Document| {
         let mut leaf = Shape::new(500);
-        let mut sheet = diacraft_doc::Sheet::default();
+        let mut sheet = rdrawcraft_doc::Sheet::default();
         sheet.cells.insert(CellName::new("FillForegnd"), Cell::with_formula("RGB(0,255,0)", Some(Value::from_text("#00ff00"))));
         leaf.sheet = Arc::new(sheet);
         let mut inner = Arc::new(leaf);
         for level in 0..250u32 {
             let mut group = Shape::new(400 + level);
-            group.kind = diacraft_doc::ShapeType::Group;
-            group.children = diacraft_doc::ShapeList::from_vec(vec![inner]);
+            group.kind = rdrawcraft_doc::ShapeType::Group;
+            group.children = rdrawcraft_doc::ShapeList::from_vec(vec![inner]);
             inner = Arc::new(group);
         }
         let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
         let top = Arc::make_mut(page.shapes.get_mut(0).unwrap());
-        top.children = diacraft_doc::ShapeList::from_vec(vec![inner]);
+        top.children = rdrawcraft_doc::ShapeList::from_vec(vec![inner]);
         Ok(())
     })
     .unwrap();
@@ -496,7 +496,7 @@ fn a_chain_of_groups_deeper_than_the_model_allows_is_walked_to_its_bound_and_no_
     assert!(flat.unwrap().doc.is_none(), "nothing within the bound changes, and nothing beyond it is looked at");
     assert_eq!(
         steps,
-        1 + diacraft_doc::MAX_SHAPE_DEPTH as u64,
+        1 + rdrawcraft_doc::MAX_SHAPE_DEPTH as u64,
         "one visit of the group at the top and one step for each of the levels the model allows"
     );
     let _ = std::fs::remove_dir_all(dir);
@@ -528,7 +528,7 @@ fn a_connector_is_given_the_route_cells_and_a_line_is_not() {
 }
 
 /// What a new shape resolves to that the file has no attribute for is carried, and said of no one: rounded corners are a cell of the shape's own (the writer
-/// carries it in DiaCraft's own data on the shape's style), and a shape that has them from a style sheet is given them as a constant.
+/// carries it in RDrawCraft's own data on the shape's style), and a shape that has them from a style sheet is given them as a constant.
 #[test]
 fn what_a_new_shape_has_that_is_not_written_is_carried_and_not_said() {
     let (mut s, dir) = opened(1);
@@ -559,13 +559,13 @@ fn what_a_new_shape_has_that_is_not_written_is_carried_and_not_said() {
 
 #[test]
 fn the_ids_of_the_file_are_not_carried_and_every_other_attribute_is() {
-    let raw = diacraft_doc::RawAttrs::from_pairs([("xml:id", "id1"), ("ext:note", "x"), ("draw:id", "id1")]);
+    let raw = rdrawcraft_doc::RawAttrs::from_pairs([("xml:id", "id1"), ("ext:note", "x"), ("draw:id", "id1")]);
     assert_eq!(without_ids(&raw).iter().collect::<Vec<_>>(), [("ext:note", "x")]);
-    let plain = diacraft_doc::RawAttrs::from_pairs([("ext:note", "x")]);
+    let plain = rdrawcraft_doc::RawAttrs::from_pairs([("ext:note", "x")]);
     assert_eq!(without_ids(&plain), plain);
     // Each of the two is taken out when it is the only one.
     for one in ["xml:id", "draw:id"] {
-        let alone = diacraft_doc::RawAttrs::from_pairs([("ext:note", "x"), (one, "id1")]);
+        let alone = rdrawcraft_doc::RawAttrs::from_pairs([("ext:note", "x"), (one, "id1")]);
         assert_eq!(without_ids(&alone).iter().collect::<Vec<_>>(), [("ext:note", "x")], "{one}");
     }
 }
@@ -627,7 +627,7 @@ fn a_flattening_of_thousands_of_new_shapes_costs_steps_linear_in_the_shapes() {
 
 /// The time the flattening of 3,000 dropped rectangles in a drawing of 20,000 takes, the twin of the counted test above (`#[ignore]`: it runs 3,000 `shape.drop` commands to make the
 /// shapes, and a time is for a person to read on a quiet machine): a fraction of the second the save's read of the file takes, and a few seconds bounds it.
-/// `cargo test -p diacraft-engine --lib odgfile::tests::a_flattening_of_thousands_of_new_shapes_takes_seconds_at_most -- --ignored`.
+/// `cargo test -p rdrawcraft-engine --lib odgfile::tests::a_flattening_of_thousands_of_new_shapes_takes_seconds_at_most -- --ignored`.
 #[test]
 #[ignore = "timed: 3,000 shape.drop commands in a drawing of 20,000 shapes, then the flattening"]
 fn a_flattening_of_thousands_of_new_shapes_takes_seconds_at_most() {
@@ -698,7 +698,7 @@ fn a_routed_connector_without_a_text_loses_the_cells_of_its_label_in_the_copy_an
     s.edit("Test edit", |doc: &mut Document| {
         let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
         Arc::make_mut(page.shapes.get_mut(2).unwrap()).text =
-            Some(Arc::new(diacraft_doc::Text { parts: vec![diacraft_doc::TextPart::Chars(Arc::from("label"))], ..Default::default() }));
+            Some(Arc::new(rdrawcraft_doc::Text { parts: vec![rdrawcraft_doc::TextPart::Chars(Arc::from("label"))], ..Default::default() }));
         Ok(())
     })
     .unwrap();
@@ -765,7 +765,7 @@ fn the_members_of_a_group_are_counted_and_not_the_group_alone() {
             })
             .collect();
         let mut group = Shape::new(999);
-        group.children = diacraft_doc::ShapeList::from_vec(members);
+        group.children = rdrawcraft_doc::ShapeList::from_vec(members);
         page.shapes.push(Arc::new(group));
         Ok(())
     })
@@ -935,7 +935,7 @@ fn a_shape_flattened_by_an_earlier_save_is_given_again_until_what_it_was_made_fr
 }
 
 /// **Every cell and section a new shape holds is carried or inert** (which closed the kinds of loss the cells had): the shape's own, one of each
-/// name at a time, flattened. The copy holds the cell or the section as the shape has it (the writer carries it in DiaCraft's own data on the shape's style), nothing is said to
+/// name at a time, flattened. The copy holds the cell or the section as the shape has it (the writer carries it in RDrawCraft's own data on the shape's style), nothing is said to
 /// be lost, and what the engine writes by itself (`ResizeMode`) is left out. An empty section holds nothing, and the text is carried whole, the markers of a run among it.
 #[test]
 fn every_cell_and_section_a_new_shape_holds_is_carried_or_inert() {
@@ -973,7 +973,7 @@ fn every_cell_and_section_a_new_shape_holds_is_carried_or_inert() {
         ("Property", &["Row_1"]),
         ("Prop", &["Row_1"]),
         ("User", &["Row_1"]),
-        ("User", &["DiaCraftRoute"]),
+        ("User", &["RDrawCraftRoute"]),
         ("Hyperlink", &["Row_1"]),
         ("Actions", &["Row_1"]),
         ("Scratch", &["Row_1"]),
@@ -1022,8 +1022,8 @@ fn every_cell_and_section_a_new_shape_holds_is_carried_or_inert() {
         assert_eq!(held, rows.iter().map(|r| Some((*r).to_owned())).collect::<Vec<_>>(), "the section {name} in the copy");
     }
     // The text is carried whole: the markers of a run and its fields are no loss.
-    let text = diacraft_doc::Text {
-        parts: vec![diacraft_doc::TextPart::Cp(0), diacraft_doc::TextPart::Chars(Arc::from("hello")), diacraft_doc::TextPart::Cp(1)],
+    let text = rdrawcraft_doc::Text {
+        parts: vec![rdrawcraft_doc::TextPart::Cp(0), rdrawcraft_doc::TextPart::Chars(Arc::from("hello")), rdrawcraft_doc::TextPart::Cp(1)],
         ..Default::default()
     };
     let (lost, notes, copy) = made(&|shape| shape.text = Some(Arc::new(text.clone())));
@@ -1039,7 +1039,7 @@ fn every_cell_and_section_a_new_shape_holds_is_carried_or_inert() {
 fn the_text_a_new_shape_reaches_through_a_style_sheet_is_audited() {
     use super::flatten::TEXT_FORMAT;
     let style = |id: u32, text_link: Option<u32>, rows: bool, cells: &[&str]| {
-        let mut sheet = diacraft_doc::Sheet::default();
+        let mut sheet = rdrawcraft_doc::Sheet::default();
         sheet.links.text = text_link;
         if rows {
             let mut section = Section::new("Character", None);
@@ -1051,9 +1051,9 @@ fn the_text_a_new_shape_reaches_through_a_style_sheet_is_audited() {
         for c in cells {
             sheet.cells.insert(CellName::new(c), Cell::constant(Value::from_text("1")));
         }
-        Arc::new(diacraft_doc::Style { id, sheet: Arc::new(sheet), ..diacraft_doc::Style::default() })
+        Arc::new(rdrawcraft_doc::Style { id, sheet: Arc::new(sheet), ..rdrawcraft_doc::Style::default() })
     };
-    let lost = |styles: Vec<Arc<diacraft_doc::Style>>, link: Option<u32>, master: bool| -> (u16, Vec<String>) {
+    let lost = |styles: Vec<Arc<rdrawcraft_doc::Style>>, link: Option<u32>, master: bool| -> (u16, Vec<String>) {
         let (mut s, dir) = opened(1);
         let made = s.execute("shape.drop", &json!({ "master": "rectangle", "page": 0, "x": 4.0, "y": 2.0 })).unwrap();
         let id = u32::try_from(made["id"].as_u64().unwrap()).unwrap();
@@ -1077,12 +1077,12 @@ fn the_text_a_new_shape_reaches_through_a_style_sheet_is_audited() {
                             Arc::make_mut(&mut top.sheet).links.text = link;
                             let mut list: Vec<Arc<Shape>> = vec![Arc::new(top)];
                             list.extend(inner.shapes.iter().skip(1).cloned());
-                            inner.shapes = diacraft_doc::ShapeList::from_vec(list);
+                            inner.shapes = rdrawcraft_doc::ShapeList::from_vec(list);
                         }
                     }
                     changed.push(one);
                 }
-                doc.masters = diacraft_doc::SharedVec::from_vec(changed);
+                doc.masters = rdrawcraft_doc::SharedVec::from_vec(changed);
             } else {
                 Arc::make_mut(&mut shape.sheet).links.text = link;
             }
@@ -1117,7 +1117,7 @@ fn the_text_a_new_shape_reaches_through_a_style_sheet_is_audited() {
     }
     // A section of another name that holds rows, and a text section that holds none, are no formatting; the paragraph and tab sections that hold rows are.
     let section_style = |id: u32, name: &str, rows: bool| {
-        let mut sheet = diacraft_doc::Sheet::default();
+        let mut sheet = rdrawcraft_doc::Sheet::default();
         let mut section = Section::new(name, None);
         if rows {
             let mut row = Row { ix: Some(0), ..Row::default() };
@@ -1125,7 +1125,7 @@ fn the_text_a_new_shape_reaches_through_a_style_sheet_is_audited() {
             section.rows.push(Arc::new(row));
         }
         sheet.sections.push(Arc::new(section));
-        Arc::new(diacraft_doc::Style { id, sheet: Arc::new(sheet), ..diacraft_doc::Style::default() })
+        Arc::new(rdrawcraft_doc::Style { id, sheet: Arc::new(sheet), ..rdrawcraft_doc::Style::default() })
     };
     for (name, rows) in [("User", true), ("Geometry", true), ("Character", false), ("Paragraph", false), ("Tabs", false)] {
         let (got, notes) = lost(vec![section_style(7, name, rows)], Some(7), false);
@@ -1152,7 +1152,7 @@ fn the_pages_the_last_save_was_given_and_the_shapes_it_flattened_are_counted_bes
     let state = s.source().and_then(|f| f.odg()).unwrap().clone();
     let saved = state.saved_pages();
     assert_eq!(saved.len(), 1, "the one page the writer was given");
-    let held = |s: &Session, saved: &[Arc<diacraft_doc::Page>], kept: &[Arc<Shape>]| {
+    let held = |s: &Session, saved: &[Arc<rdrawcraft_doc::Page>], kept: &[Arc<Shape>]| {
         let doc = s.save_inputs().unwrap().doc;
         let mut steps = 0;
         held_beside(&doc, &doc, s.history(), saved, kept, u64::MAX, &mut steps)
@@ -1214,10 +1214,10 @@ fn the_copies_a_flattening_makes_are_charged_by_what_they_hold_and_held_to_the_r
 }
 
 /// The text a flattened shape has is the text the shape has, whole: the text of a field, the markers of a run and an empty text are carried as they are, and
-/// the writer carries what a text holds beyond its characters in DiaCraft's own data on the shape's style, so nothing of it is a loss.
+/// the writer carries what a text holds beyond its characters in RDrawCraft's own data on the shape's style, so nothing of it is a loss.
 #[test]
 fn the_text_of_a_flattened_shape_is_the_text_the_shape_has_whole() {
-    use diacraft_doc::TextPart;
+    use rdrawcraft_doc::TextPart;
     let flattened = |parts: Vec<TextPart>| -> (Option<Vec<TextPart>>, u16) {
         let (mut s, dir) = opened(1);
         let made = s.execute("shape.drop", &json!({ "master": "rectangle", "page": 0, "x": 4.0, "y": 2.0 })).unwrap();
@@ -1225,7 +1225,7 @@ fn the_text_of_a_flattened_shape_is_the_text_the_shape_has_whole() {
         s.edit("Test edit", |doc: &mut Document| {
             let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
             let at = page.shapes.iter().position(|x| x.id == id).unwrap();
-            Arc::make_mut(page.shapes.get_mut(at).unwrap()).text = Some(Arc::new(diacraft_doc::Text { parts, ..Default::default() }));
+            Arc::make_mut(page.shapes.get_mut(at).unwrap()).text = Some(Arc::new(rdrawcraft_doc::Text { parts, ..Default::default() }));
             Ok(())
         })
         .unwrap();
@@ -1271,10 +1271,10 @@ fn the_copies_of_the_members_of_a_group_that_hold_a_chosen_colour_are_charged_to
     let mut expected = 0u64;
     for member in group_shape.children.iter() {
         let own = sizer.shape(member);
-        expected += own + own + std::mem::size_of::<diacraft_doc::Shape>() as u64;
+        expected += own + own + std::mem::size_of::<rdrawcraft_doc::Shape>() as u64;
     }
-    expected += std::mem::size_of::<diacraft_doc::Shape>() as u64;
-    expected += members as u64 * 8 + (members as u64 / diacraft_doc::CHUNK as u64) * 8;
+    expected += std::mem::size_of::<rdrawcraft_doc::Shape>() as u64;
+    expected += members as u64 * 8 + (members as u64 / rdrawcraft_doc::CHUNK as u64) * 8;
     assert_eq!(work.charged, expected, "every copy is charged, to the byte");
     // And the replaced shapes are those of the members.
     let replaced: u64 = {
@@ -1288,7 +1288,7 @@ fn the_copies_of_the_members_of_a_group_that_hold_a_chosen_colour_are_charged_to
 #[test]
 fn restating_a_member_charges_the_group_copy_once() {
     use super::hold::Sizer;
-    use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+    use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
 
     for members in [1, 2] {
         let mut group = ShapeBuilder::new(10).group();
@@ -1300,7 +1300,7 @@ fn restating_a_member_charges_the_group_copy_once() {
         let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
         let group = Arc::make_mut(page.shapes.get_mut(0).unwrap());
         // A group with file data takes the model writer's restatement path.
-        group.ext.make_mut().odf.kept.raw = diacraft_doc::RawAttrs::from_pairs([("draw:id", "g")]);
+        group.ext.make_mut().odf.kept.raw = rdrawcraft_doc::RawAttrs::from_pairs([("draw:id", "g")]);
         let mut sizer = Sizer::default();
         let leaves: u64 = group.children.iter().map(|child| 2 * sizer.shape(child)).sum();
         let room = leaves + 8 * u64::from(members) + size_of::<Shape>() as u64;
@@ -1311,7 +1311,7 @@ fn restating_a_member_charges_the_group_copy_once() {
         let copy = flatten_model(&doc, &before, room).unwrap().doc.unwrap();
         let group = copy.pages.get(0).unwrap().shapes.get(0).unwrap();
         for child in group.children.iter() {
-            assert_eq!(child.sheet.cell("EndArrow").unwrap().formula, diacraft_doc::FormulaSlot::Inherit);
+            assert_eq!(child.sheet.cell("EndArrow").unwrap().formula, rdrawcraft_doc::FormulaSlot::Inherit);
         }
         assert!(flatten_model(&copy, &before, 0).unwrap().doc.is_none(), "members already restated need no group copy");
     }
@@ -1333,7 +1333,7 @@ fn the_copy_of_a_shape_whose_run_colour_was_chosen_is_charged_to_the_byte() {
     let flat = flatten_counted(doc, state.index(), &Flattened::default(), &mut work).unwrap();
     assert!(flat.doc.is_some(), "the run's colour is made a constant in a copy");
     assert_eq!(work.replaced, own, "the shape the copy replaces is charged at what it holds");
-    assert_eq!(work.charged, own + own + std::mem::size_of::<diacraft_doc::Shape>() as u64, "and the copy at that and the size of a shape");
+    assert_eq!(work.charged, own + own + std::mem::size_of::<rdrawcraft_doc::Shape>() as u64, "and the copy at that and the size of a shape");
     let _ = std::fs::remove_dir_all(dir);
 }
 
@@ -1348,7 +1348,7 @@ fn a_whole_chunk_written_holds_the_page_the_chunk_and_the_shapes_of_the_version_
     let (bytes, _) = walked_steps(&s.save_inputs().unwrap().doc, s.history(), &[]);
     let mut sizer = Sizer::default();
     let shapes: u64 = before.iter().map(|x| sizer.shape(x)).sum();
-    let page = 16 + std::mem::size_of::<diacraft_doc::Page>() as u64;
+    let page = 16 + std::mem::size_of::<rdrawcraft_doc::Page>() as u64;
     let chunk = 16 + 8 * 64 + 8;
     assert_eq!(bytes, page + chunk + shapes, "the page, the chunk and the 64 shapes");
     // A formula that many cells share is priced once, and one that nobody shares at its tree.
@@ -1375,7 +1375,7 @@ fn a_whole_chunk_written_holds_the_page_the_chunk_and_the_shapes_of_the_version_
 #[test]
 fn a_shape_is_priced_by_each_part_it_holds_to_the_byte() {
     use super::hold::Sizer;
-    use diacraft_doc::{RawAttrs, RawNode, Text, TextPart};
+    use rdrawcraft_doc::{RawAttrs, RawNode, Text, TextPart};
     use std::mem::size_of;
     let (arc, entry, node) = (16u64, 24u64, 96u64);
     let cell_of = |name: &str, formula: Option<&str>, value: &str, unit: Option<&str>| -> (CellName, Cell, u64) {
@@ -1390,9 +1390,9 @@ fn a_shape_is_priced_by_each_part_it_holds_to_the_byte() {
             + unit.map_or(0, |u| u.len() as u64);
         (CellName::new(name), cell, bytes)
     };
-    let kept = |attrs: usize, nodes: usize| -> (RawAttrs, diacraft_doc::Passthrough, u64) {
+    let kept = |attrs: usize, nodes: usize| -> (RawAttrs, rdrawcraft_doc::Passthrough, u64) {
         let raw = RawAttrs::from_pairs((0..attrs).map(|k| (format!("a{k}"), "v")));
-        let mut pass = diacraft_doc::Passthrough::new();
+        let mut pass = rdrawcraft_doc::Passthrough::new();
         for _ in 0..nodes {
             pass.push(0, RawNode::Text(Arc::from("x")));
         }
@@ -1424,11 +1424,11 @@ fn a_shape_is_priced_by_each_part_it_holds_to_the_byte() {
     let (a_name, a, a_bytes) = cell_of("PinX", None, "1.5", Some("IN"));
     let (b_name, b, b_bytes) = cell_of("Height", Some("Width*0.7"), "2", None);
     let (raw, pass, kept_bytes) = kept(2, 4);
-    let mut sheet = diacraft_doc::Sheet { raw, passthrough: pass, ..diacraft_doc::Sheet::default() };
+    let mut sheet = rdrawcraft_doc::Sheet { raw, passthrough: pass, ..rdrawcraft_doc::Sheet::default() };
     sheet.cells.insert(a_name, a);
     sheet.cells.insert(b_name, b);
     sheet.sections.push(Arc::new(section));
-    let sheet_bytes = arc + size_of::<diacraft_doc::Sheet>() as u64 + a_bytes + b_bytes + section_bytes + kept_bytes;
+    let sheet_bytes = arc + size_of::<rdrawcraft_doc::Sheet>() as u64 + a_bytes + b_bytes + section_bytes + kept_bytes;
     // The shape: names, data, the sheet, a text of four parts, and one attribute and five nodes kept.
     let text = Text {
         parts: vec![
@@ -1489,23 +1489,23 @@ fn the_connects_of_a_page_are_counted_once_by_the_versions_that_share_them() {
     use super::hold::walked_steps;
     use std::mem::size_of;
     let (mut s, dir) = opened(64);
-    let row = |k: u32| diacraft_doc::Connect {
+    let row = |k: u32| rdrawcraft_doc::Connect {
         from_sheet: k,
         from_cell: Some(Arc::from("BeginX")),
         from_part: None,
         to_sheet: k,
         to_cell: None,
         to_part: Some(100),
-        raw: diacraft_doc::RawAttrs::new(),
+        raw: rdrawcraft_doc::RawAttrs::new(),
         ext: Default::default(),
     };
     s.edit("Test connects", |doc: &mut Document| {
         let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
-        page.connects = diacraft_doc::Connects::from_vec((0..50).map(row).collect());
+        page.connects = rdrawcraft_doc::Connects::from_vec((0..50).map(row).collect());
         Ok(())
     })
     .unwrap();
-    let page = (16 + size_of::<diacraft_doc::Page>()) as u64;
+    let page = (16 + size_of::<rdrawcraft_doc::Page>()) as u64;
     let held = |s: &Session| walked_steps(&s.save_inputs().unwrap().doc, s.history(), &[]).0;
     // The version before this one has no connects and shares every shape: it holds a page.
     assert_eq!(held(&s), page, "the page before the connects were written");
@@ -1526,7 +1526,7 @@ fn the_connects_of_a_page_are_counted_once_by_the_versions_that_share_them() {
     })
     .unwrap();
     // Now the version before holds 50 rows that the page no longer has the list of, and a page; its shapes are those of the drawing.
-    let rows = 50 * (size_of::<diacraft_doc::Connect>() as u64 + 96);
+    let rows = 50 * (size_of::<rdrawcraft_doc::Connect>() as u64 + 96);
     assert_eq!(held(&s), after_move + page + rows, "the page and the 50 rows the drawing has a longer list of");
     let _ = std::fs::remove_dir_all(dir);
 }
@@ -1551,11 +1551,15 @@ fn the_model_beside_a_copy_and_the_members_of_a_kept_group_are_priced() {
     let beside = held_beside(&copy, &doc, None, &[], &[], u64::MAX, &mut steps);
     let mut sizer = Sizer::default();
     let shapes: u64 = doc.pages.get(0).unwrap().shapes.iter().map(|x| sizer.shape(x)).sum();
-    assert_eq!(beside, 16 + std::mem::size_of::<diacraft_doc::Page>() as u64 + 16 + 8 * 64 + 8 + shapes, "the model, which the copy shares none of");
+    assert_eq!(
+        beside,
+        16 + std::mem::size_of::<rdrawcraft_doc::Page>() as u64 + 16 + 8 * 64 + 8 + shapes,
+        "the model, which the copy shares none of"
+    );
     assert_eq!(held_beside(&doc, &doc, None, &[], &[], u64::MAX, &mut steps), 0, "the model given is held by the writer and by nothing else");
     // A shape the state keeps that is a group: its members are held with it.
     let members: Vec<Arc<Shape>> = (0..100).map(|k| Arc::new(Shape::new(5_000 + k))).collect();
-    let group = Arc::new(Shape { children: diacraft_doc::ShapeList::from_vec(members.clone()), ..Shape::new(4_999) });
+    let group = Arc::new(Shape { children: rdrawcraft_doc::ShapeList::from_vec(members.clone()), ..Shape::new(4_999) });
     let mut sizer = Sizer::default();
     let expected = sizer.shape(&group) + members.iter().map(|m| sizer.shape(m)).sum::<u64>() + 16 + 8 * 64 + 8 + 16 + 8 * 64 + 8;
     let kept = held_beside(&doc, &doc, None, &[], &[group], u64::MAX, &mut steps);
@@ -1569,12 +1573,12 @@ fn the_model_beside_a_copy_and_the_members_of_a_kept_group_are_priced() {
 #[test]
 fn the_style_table_of_the_text_audit_is_charged_for_each_sheet_and_only_when_a_shape_is_flattened() {
     let style = |id: u32, text_link: Option<u32>| {
-        let mut sheet = diacraft_doc::Sheet::default();
+        let mut sheet = rdrawcraft_doc::Sheet::default();
         sheet.links.text = text_link;
-        Arc::new(diacraft_doc::Style { id, sheet: Arc::new(sheet), ..diacraft_doc::Style::default() })
+        Arc::new(rdrawcraft_doc::Style { id, sheet: Arc::new(sheet), ..rdrawcraft_doc::Style::default() })
     };
     // The steps of flattening the drawing with `styles` added to it and, when `drop` is set, a new rectangle linked to the text style `link`.
-    let steps_of = |styles: Vec<Arc<diacraft_doc::Style>>, drop: bool, link: Option<u32>| -> u64 {
+    let steps_of = |styles: Vec<Arc<rdrawcraft_doc::Style>>, drop: bool, link: Option<u32>| -> u64 {
         let (mut s, dir) = opened(1);
         if drop {
             let made = s.execute("shape.drop", &json!({ "master": "rectangle", "page": 0, "x": 4.0, "y": 2.0 })).unwrap();
@@ -1599,7 +1603,7 @@ fn the_style_table_of_the_text_audit_is_charged_for_each_sheet_and_only_when_a_s
         let _ = std::fs::remove_dir_all(dir);
         steps
     };
-    let many = |n: u32| -> Vec<Arc<diacraft_doc::Style>> { (0..n).map(|k| style(1000 + k, None)).collect() };
+    let many = |n: u32| -> Vec<Arc<rdrawcraft_doc::Style>> { (0..n).map(|k| style(1000 + k, None)).collect() };
     // A drawing that flattens nothing makes no table: the styles it holds cost it nothing.
     assert_eq!(steps_of(Vec::new(), false, None), steps_of(many(300), false, None));
     // One that flattens a shape pays a step for each style sheet, once: 300 more sheets are 300 more steps, and 1,200 are 1,200.
@@ -1620,24 +1624,24 @@ fn the_style_table_of_the_text_audit_is_charged_for_each_sheet_and_only_when_a_s
 
 /// The drawing `bytes` as a drawing with no file yet holds it: the package it was made from, with no path (`OpenFile::from_template`), and the model its read gave.
 fn unsaved(bytes: &[u8]) -> (Arc<Document>, crate::file::OpenFile) {
-    let (doc, report) = diacraft_odg::read(bytes, &diacraft_odg::Limits::default()).unwrap();
+    let (doc, report) = rdrawcraft_odg::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     (Arc::new(doc), crate::file::OpenFile::from_template(bytes.to_vec()).with_odg(super::OdgState::new(report.index)))
 }
 
 /// The same drawing as one saved to a file at `path`.
 fn saved_as(bytes: &[u8], path: &str) -> (Arc<Document>, crate::file::OpenFile) {
-    let (doc, report) = diacraft_odg::read(bytes, &diacraft_odg::Limits::default()).unwrap();
+    let (doc, report) = rdrawcraft_odg::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     (Arc::new(doc), crate::file::OpenFile::new(std::path::Path::new(path), bytes.to_vec()).with_odg(super::OdgState::new(report.index)))
 }
 
 /// The thumbnail of a package, when it has one.
 fn thumbnail_of(bytes: &[u8]) -> Option<Vec<u8>> {
-    diacraft_odg::package::Package::read(bytes, &diacraft_odg::Limits::default()).unwrap().part("Thumbnails/thumbnail.png").map(<[u8]>::to_vec)
+    rdrawcraft_odg::package::Package::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap().part("Thumbnails/thumbnail.png").map(<[u8]>::to_vec)
 }
 
 /// The paths of the rows of a package's manifest.
 fn manifest_rows(bytes: &[u8]) -> Vec<String> {
-    diacraft_odg::package::Package::read(bytes, &diacraft_odg::Limits::default())
+    rdrawcraft_odg::package::Package::read(bytes, &rdrawcraft_odg::Limits::default())
         .unwrap()
         .manifest()
         .entries
@@ -1666,7 +1670,7 @@ fn the_first_save_of_a_drawing_with_no_file_yet_writes_the_thumbnail_of_its_firs
     // An A4 page, portrait: the long side is the height, as near 256 as the page's size gives.
     assert!((250..=256).contains(&h) && w < h, "{w} x {h}");
     assert_eq!(manifest_rows(&saved.bytes), ["/", "content.xml", "styles.xml", "Thumbnails/thumbnail.png"]);
-    let changes = diacraft_odg::diff_packages(&package, &saved.bytes, &diacraft_odg::Limits::default()).unwrap();
+    let changes = rdrawcraft_odg::diff_packages(&package, &saved.bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     assert_eq!(changes.added, ["Thumbnails/thumbnail.png"]);
     assert!(changes.bytes_only.is_empty() && changes.removed.is_empty(), "{changes:?}");
 }
@@ -1710,7 +1714,7 @@ fn what_file_open_says_was_kept_counts_a_placeholder_and_a_box_once() {
     let caption = r#"<draw:caption svg:x="3cm" svg:y="3cm" svg:width="4cm" svg:height="2cm" draw:caption-point-x="1cm" draw:caption-point-y="1cm"/>"#;
     let unknown = r#"<draw:custom-shape svg:width="3cm" svg:height="2cm"><draw:enhanced-geometry draw:type="mso-spt100"/></draw:custom-shape>"#;
     let bytes = drawing_of(&format!("{table}{caption}{unknown}"));
-    let dir = std::env::temp_dir().join(format!("diacraft-engine-kept-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("rdrawcraft-engine-kept-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("a.odg");
     std::fs::write(&path, &bytes).unwrap();
@@ -1735,7 +1739,7 @@ fn an_object_that_is_a_placeholder_is_moved_and_saved_by_its_frame_alone() {
     s.execute("file.save", &json!({})).unwrap();
     let saved = std::fs::read(dir.join("a.odg")).unwrap();
     let text = |bytes: &[u8]| {
-        let p = diacraft_odg::package::Package::read(bytes, &diacraft_odg::Limits::default()).unwrap();
+        let p = rdrawcraft_odg::package::Package::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap();
         String::from_utf8(p.part("content.xml").unwrap().to_vec()).unwrap()
     };
     let moved = r#"svg:x="5.54cm" svg:y="1.73cm" svg:width="4cm" svg:height="2cm" draw:caption-point-x"#;
@@ -1749,7 +1753,7 @@ fn an_object_that_is_a_placeholder_is_moved_and_saved_by_its_frame_alone() {
     let _ = std::fs::remove_dir_all(again_dir);
 }
 
-/// The caption of a drawing of one rectangle and one callout (an object DiaCraft cannot draw, with no picture, which the reader gives a `User` row that names it).
+/// The caption of a drawing of one rectangle and one callout (an object RDrawCraft cannot draw, with no picture, which the reader gives a `User` row that names it).
 const CALLOUT: &str =
     r#"<draw:caption draw:name="C" svg:x="3cm" svg:y="3cm" svg:width="4cm" svg:height="2cm" draw:caption-point-x="1cm" draw:caption-point-y="1cm"/>"#;
 
@@ -1763,7 +1767,7 @@ fn section_of(name: &str, rows: &[&str]) -> Arc<Section> {
 }
 
 /// A shape of this kind with these sections.
-fn shape_of(kind: diacraft_doc::ShapeType, sections: Vec<Arc<Section>>) -> Shape {
+fn shape_of(kind: rdrawcraft_doc::ShapeType, sections: Vec<Arc<Section>>) -> Shape {
     let mut shape = Shape::new(1);
     shape.kind = kind;
     Arc::make_mut(&mut shape.sheet).sections = sections;
@@ -1774,10 +1778,10 @@ fn shape_of(kind: diacraft_doc::ShapeType, sections: Vec<Arc<Section>>) -> Shape
 fn keeping(mut shape: Shape, kept: &[&str]) -> Shape {
     for name in kept {
         let node = match name.strip_prefix('"') {
-            Some(text) => diacraft_doc::RawNode::Text(Arc::from(text)),
-            None => diacraft_doc::RawNode::Element(diacraft_doc::RawElement {
+            Some(text) => rdrawcraft_doc::RawNode::Text(Arc::from(text)),
+            None => rdrawcraft_doc::RawNode::Element(rdrawcraft_doc::RawElement {
                 name: Arc::from(*name),
-                attrs: diacraft_doc::RawAttrs::new(),
+                attrs: rdrawcraft_doc::RawAttrs::new(),
                 children: Vec::new(),
             }),
         };
@@ -1799,7 +1803,7 @@ fn object_steps(shape: &Shape) -> (bool, u64) {
 /// section, and an element that is not a top-level child are not.
 #[test]
 fn an_object_is_a_foreign_shape_with_the_row_in_a_user_section_or_the_element_of_an_object_kept_and_nothing_else_is() {
-    let (foreign, plain) = (diacraft_doc::ShapeType::Foreign, diacraft_doc::ShapeType::Shape);
+    let (foreign, plain) = (rdrawcraft_doc::ShapeType::Foreign, rdrawcraft_doc::ShapeType::Shape);
     let found = |shape: &Shape| object_steps(shape).0;
     // With no picture: the row.
     assert!(found(&shape_of(foreign.clone(), vec![user_rows(&["ODFObject"])])), "the object");
@@ -1810,7 +1814,7 @@ fn an_object_is_a_foreign_shape_with_the_row_in_a_user_section_or_the_element_of
     assert!(!found(&shape_of(foreign.clone(), vec![user_rows(&[])])), "an empty user section");
     assert!(!found(&shape_of(foreign.clone(), vec![section_of("Prop", &["ODFObject"])])), "the name in another section is no marker");
     assert!(!found(&shape_of(plain.clone(), vec![user_rows(&["ODFObject"])])), "a plain shape with the row is a plain shape");
-    assert!(!found(&shape_of(diacraft_doc::ShapeType::Group, vec![user_rows(&["ODFObject"])])));
+    assert!(!found(&shape_of(rdrawcraft_doc::ShapeType::Group, vec![user_rows(&["ODFObject"])])));
     // With a picture: the element, each of the kinds R50 lists, at any place among the children kept, whatever prefix binds the namespace.
     for element in
         ["draw:object", "draw:object-ole", "draw:applet", "draw:plugin", "draw:floating-frame", "table:table", "d:object", "x:table", "object"]
@@ -1831,20 +1835,20 @@ fn an_object_is_a_foreign_shape_with_the_row_in_a_user_section_or_the_element_of
         assert!(!found(&keeping(shape_of(foreign.clone(), Vec::new()), &kept)), "{kept:?}");
     }
     let mut inside = keeping(shape_of(foreign.clone(), Vec::new()), &["svg:title"]);
-    if let Some(diacraft_doc::Placed { node: diacraft_doc::RawNode::Element(title), .. }) = inside.passthrough.nodes_mut().first_mut() {
-        title.children.push(diacraft_doc::RawNode::Element(diacraft_doc::RawElement {
+    if let Some(rdrawcraft_doc::Placed { node: rdrawcraft_doc::RawNode::Element(title), .. }) = inside.passthrough.nodes_mut().first_mut() {
+        title.children.push(rdrawcraft_doc::RawNode::Element(rdrawcraft_doc::RawElement {
             name: Arc::from("draw:object"),
-            attrs: diacraft_doc::RawAttrs::new(),
+            attrs: rdrawcraft_doc::RawAttrs::new(),
             children: Vec::new(),
         }));
     }
     assert!(!found(&inside), "an element inside a child kept is not the frame's object");
     // A shape that is not a picture frame is no object, whatever it keeps.
-    for kind in [plain.clone(), diacraft_doc::ShapeType::Group] {
+    for kind in [plain.clone(), rdrawcraft_doc::ShapeType::Group] {
         assert!(!found(&keeping(shape_of(kind, Vec::new()), &["draw:object", "table:table"])));
     }
     // A shape whose text holds the frame of an object has the row `ODFTextObject`, whatever kind of shape it is, and the row in no other section is no marker.
-    for kind in [plain.clone(), foreign.clone(), diacraft_doc::ShapeType::Group] {
+    for kind in [plain.clone(), foreign.clone(), rdrawcraft_doc::ShapeType::Group] {
         assert!(found(&shape_of(kind.clone(), vec![user_rows(&["ODFTextObject"])])), "{kind:?}: the text's row");
         assert!(
             found(&shape_of(kind.clone(), vec![section_of("Prop", &["ODFTextObject"]), user_rows(&["a", "ODFTextObject"])])),
@@ -1863,7 +1867,7 @@ fn an_object_is_a_foreign_shape_with_the_row_in_a_user_section_or_the_element_of
 /// allows is refused in words, and so are many copies of one that keeps a little.
 #[test]
 fn looking_for_an_object_is_charged_by_what_the_shape_holds_and_the_cap_holds() {
-    let (foreign, plain) = (diacraft_doc::ShapeType::Foreign, diacraft_doc::ShapeType::Shape);
+    let (foreign, plain) = (rdrawcraft_doc::ShapeType::Foreign, rdrawcraft_doc::ShapeType::Shape);
     let kept = ["svg:title"; 7];
     // A plain shape: its section (1) and the two rows of it (2), and nothing for the seven children it keeps; one with no section, nothing. The row of a text is found by
     // the same look: a section (1) and its rows (3), and found.
@@ -1913,7 +1917,7 @@ fn new_shapes_flattened(shapes: Vec<Shape>, cap: u64) -> (Result<(), String>, u6
 /// element it keeps, after the children were charged), which refuses the flattening in the loop and before any shape is flattened.
 #[test]
 fn the_look_for_an_object_is_charged_to_the_flattening_by_what_each_new_picture_frame_holds() {
-    let foreign = diacraft_doc::ShapeType::Foreign;
+    let foreign = rdrawcraft_doc::ShapeType::Foreign;
     let (file_shape, visit) = (2u64, 1u64);
     // A picture frame that is no object: a `Prop` section of three rows and a `User` section of five, and nine children kept. Its look: 2 sections, 5 rows, 9 children.
     let picture =
@@ -1942,7 +1946,7 @@ fn the_look_for_an_object_is_charged_to_the_flattening_by_what_each_new_picture_
         );
         // A text frame whose text holds the frame of an object: a plain shape with the row of the text, found like the row of an object, after the `Prop`
         // section (1) and the `User` section (1) and its three rows (3).
-        let by_text = shape_of(diacraft_doc::ShapeType::Shape, vec![section_of("Prop", &["a", "b", "c"]), user_rows(&["x", "ODFTextObject", "y"])]);
+        let by_text = shape_of(rdrawcraft_doc::ShapeType::Shape, vec![section_of("Prop", &["a", "b", "c"]), user_rows(&["x", "ODFTextObject", "y"])]);
         let (refused, steps) = new_shapes_flattened(copies(by_text), MAX_STEPS);
         assert_eq!(
             (refused, steps),
@@ -1964,7 +1968,8 @@ fn the_look_for_an_object_is_charged_to_the_flattening_by_what_each_new_picture_
 #[test]
 fn nine_copies_of_a_picture_frame_that_keeps_seven_hundred_thousand_children_cross_the_production_cap_in_the_caps_words() {
     let kept = 700_000u64;
-    let shape = keeping(shape_of(diacraft_doc::ShapeType::Foreign, vec![user_rows(&["a", "b"])]), &vec!["svg:title"; usize::try_from(kept).unwrap()]);
+    let shape =
+        keeping(shape_of(rdrawcraft_doc::ShapeType::Foreign, vec![user_rows(&["a", "b"])]), &vec!["svg:title"; usize::try_from(kept).unwrap()]);
     let (refused, steps) = new_shapes_flattened((0..9).map(|_| shape.clone()).collect(), MAX_STEPS);
     let refused = refused.expect_err("the cap is crossed");
     assert!(refused.contains("too many to write") && refused.contains("6000000"), "{refused}");
@@ -1980,7 +1985,7 @@ fn names_an_object(doc: &Document, at: usize) -> bool {
     shape.sheet.sections.iter().any(|section| section.name.as_str() == "User" && section.rows.iter().any(|r| r.name.as_deref() == Some("ODFObject")))
 }
 
-/// **A copy of an object DiaCraft cannot draw is refused in words**, and nothing is written. Its element and the files that go with it
+/// **A copy of an object RDrawCraft cannot draw is refused in words**, and nothing is written. Its element and the files that go with it
 /// (the object's folder, its replacement picture) are not copied yet, so the save could only write a plain shape with the name
 /// of the object gone (which draws nothing when it is opened again), and the one note it gave said "shape data" and not what was lost. The way out is the
 /// usual one: undo the copy, or delete it. The file is as it was, and so is the drawing.
@@ -2124,7 +2129,7 @@ fn a_guide_is_given_whole_with_no_fill_and_no_line_and_nothing_is_said_lost() {
     wanted.sort();
     assert_eq!(names(&copy), wanted);
     assert_eq!(copy.sheet.sections, model.sheet.sections);
-    assert_eq!((copy.kind.clone(), copy.sheet.links), (diacraft_doc::ShapeType::Guide, model.sheet.links));
+    assert_eq!((copy.kind.clone(), copy.sheet.links), (rdrawcraft_doc::ShapeType::Guide, model.sheet.links));
     // A guide that holds a fill and a line of its own keeps them.
     s.edit("Test edit", |doc: &mut Document| {
         let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
@@ -2143,8 +2148,8 @@ fn a_guide_is_given_whole_with_no_fill_and_no_line_and_nothing_is_said_lost() {
 
 // The themes a document file carries are read when the file is opened, and the read is bounded.
 
-fn unread_theme(part: &str, bytes: Arc<[u8]>) -> Arc<diacraft_doc::Theme> {
-    Arc::new(diacraft_doc::Theme { part: Arc::from(part), bytes, ..diacraft_doc::Theme::default() })
+fn unread_theme(part: &str, bytes: Arc<[u8]>) -> Arc<rdrawcraft_doc::Theme> {
+    Arc::new(rdrawcraft_doc::Theme { part: Arc::from(part), bytes, ..rdrawcraft_doc::Theme::default() })
 }
 
 /// A theme is read as the VSDX reader reads one (its scheme number, colours and fonts), in the order the file lists them; **a theme past the most themes, and one that
@@ -2173,7 +2178,7 @@ fn the_themes_of_a_file_are_read_in_order_within_the_most_themes_and_the_most_by
     assert!(doc.themes.get(0).unwrap().theme_scheme_id.is_none() && &*doc.themes.get(0).unwrap().bytes == b"not xml at all");
     assert!(doc.themes.get(1).unwrap().theme_scheme_id.is_some());
     // The most themes: the first 256 are read and the rest are bytes.
-    let most = diacraft_vsdx::MAX_THEMES;
+    let most = rdrawcraft_vsdx::MAX_THEMES;
     let mut doc = Document::empty();
     for k in 0..most + 2 {
         doc.themes.push(unread_theme(&format!("t/{k}.xml"), Arc::clone(&fern.bytes)));
@@ -2198,7 +2203,7 @@ fn the_themes_of_a_file_are_read_in_order_within_the_most_themes_and_the_most_by
     let read: Vec<bool> = doc.themes.iter().map(|t| t.theme_scheme_id.is_some()).collect();
     assert_eq!(read, [true, false, true], "the bytes are held to what the VSDX reader holds themes to");
     // A theme exactly at the room is read, and one a byte over is not.
-    let room = usize::try_from(diacraft_vsdx::MAX_THEME_BYTES).unwrap();
+    let room = usize::try_from(rdrawcraft_vsdx::MAX_THEME_BYTES).unwrap();
     for (extra, expect) in [(room - fern.bytes.len(), true), (room - fern.bytes.len() + 1, false)] {
         let mut doc = Document::empty();
         doc.themes.push(unread_theme("t/edge.xml", padded(extra)));
@@ -2231,7 +2236,7 @@ fn with_a_new_group(s: &mut Session) {
             Arc::new(m)
         };
         let mut group = Shape::new(900);
-        group.kind = diacraft_doc::ShapeType::Group;
+        group.kind = rdrawcraft_doc::ShapeType::Group;
         let sheet = Arc::make_mut(&mut group.sheet);
         sheet.cells.insert(CellName::new("Width"), Cell::with_formula("Sheet.901!Width*2", Some(Value::from_text("4"))).with_unit("IN"));
         for (name, v) in [("Height", "2"), ("PinX", "5"), ("PinY", "5"), ("LocPinX", "2"), ("LocPinY", "1")] {
@@ -2240,7 +2245,7 @@ fn with_a_new_group(s: &mut Session) {
         sheet.cells.insert(CellName::new("Angle"), Cell::constant(Value::from_text("0")));
         sheet.cells.insert(CellName::new("FlipX"), Cell::constant(Value::from_text("1")));
         sheet.cells.insert(CellName::new("Cost"), Cell::constant(Value::from_text("42")));
-        group.children = diacraft_doc::ShapeList::from_vec(vec![member(901, true), member(902, false)]);
+        group.children = rdrawcraft_doc::ShapeList::from_vec(vec![member(901, true), member(902, false)]);
         page.shapes.push(Arc::new(group));
         Ok(())
     })
@@ -2284,8 +2289,8 @@ fn chain_of_new_groups(s: &mut Session, levels: usize) {
         let mut inner = Arc::new(Shape::new(5_000));
         for level in 0..levels {
             let mut group = Shape::new(u32::try_from(4_000 + level).unwrap());
-            group.kind = diacraft_doc::ShapeType::Group;
-            group.children = diacraft_doc::ShapeList::from_vec(vec![inner]);
+            group.kind = rdrawcraft_doc::ShapeType::Group;
+            group.children = rdrawcraft_doc::ShapeList::from_vec(vec![inner]);
             inner = Arc::new(group);
         }
         Arc::make_mut(doc.pages.get_mut(0).unwrap()).shapes.push(inner);
@@ -2297,7 +2302,7 @@ fn chain_of_new_groups(s: &mut Session, levels: usize) {
 /// A new group is copied to the depth the model allows and a chain past it is refused in words, at the group (not walked on).
 #[test]
 fn a_chain_of_new_groups_is_copied_to_the_depth_of_the_model_and_one_past_it_is_refused() {
-    let most = diacraft_doc::MAX_SHAPE_DEPTH;
+    let most = rdrawcraft_doc::MAX_SHAPE_DEPTH;
     for (levels, ok) in [(most - 1, true), (most, true), (most + 1, false)] {
         let (mut s, dir) = opened(1);
         chain_of_new_groups(&mut s, levels);
@@ -2330,9 +2335,10 @@ fn the_copy_of_a_dropped_rectangle_holds_no_gradient_cell() {
             let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
             let last = page.shapes.len() - 1;
             let shape = Arc::make_mut(page.shapes.get_mut(last).unwrap());
-            Arc::make_mut(&mut shape.sheet)
-                .cells
-                .insert(diacraft_doc::CellName::new("FillGradientEnabled"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text(value)));
+            Arc::make_mut(&mut shape.sheet).cells.insert(
+                rdrawcraft_doc::CellName::new("FillGradientEnabled"),
+                rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text(value)),
+            );
             Ok(())
         })
         .unwrap();
@@ -2352,10 +2358,10 @@ fn named_group(id: u32, name: Option<&str>) -> Arc<Shape> {
         Arc::make_mut(&mut member.sheet).cells.insert(CellName::new(cell), inches(v));
     }
     let mut group = Shape::new(id);
-    group.kind = diacraft_doc::ShapeType::Group;
+    group.kind = rdrawcraft_doc::ShapeType::Group;
     group.name_u = name.map(Arc::from);
     group.name = group.name_u.clone();
-    group.children = diacraft_doc::ShapeList::from_vec(vec![Arc::new(member)]);
+    group.children = rdrawcraft_doc::ShapeList::from_vec(vec![Arc::new(member)]);
     Arc::new(group)
 }
 
@@ -2401,7 +2407,7 @@ fn a_new_group_with_no_name_or_a_name_another_group_has_is_named_after_its_id_in
     s.edit("Test nesting", |doc: &mut Document| {
         let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
         let top = Arc::make_mut(page.shapes.get_mut(1).unwrap());
-        top.children = diacraft_doc::ShapeList::from_vec(vec![named_group(950, None), Arc::clone(top.children.get(0).unwrap())]);
+        top.children = rdrawcraft_doc::ShapeList::from_vec(vec![named_group(950, None), Arc::clone(top.children.get(0).unwrap())]);
         Ok(())
     })
     .unwrap();
@@ -2420,8 +2426,8 @@ fn a_new_group_with_no_name_or_a_name_another_group_has_is_named_after_its_id_in
     let _ = std::fs::remove_dir_all(dir);
 }
 
-/// **A group that holds no data is not named** (it needs no key: DiaCraft's document file carries nothing for it), so a `draw:g` the file had with no name comes back with none;
-/// one that holds a cell of its own, no connection points (a group made in DiaCraft, or of a VSDX drawing), a link to a master or an `ID` a formula or a glue names is named as before.
+/// **A group that holds no data is not named** (it needs no key: RDrawCraft's document file carries nothing for it), so a `draw:g` the file had with no name comes back with none;
+/// one that holds a cell of its own, no connection points (a group made in RDrawCraft, or of a VSDX drawing), a link to a master or an `ID` a formula or a glue names is named as before.
 #[test]
 fn a_group_the_file_had_that_holds_no_data_is_left_with_no_name_and_one_that_holds_data_is_named() {
     let two = rectangles(2);
@@ -2484,10 +2490,10 @@ fn a_rounding_only_the_master_holds_is_kept_by_the_link_and_one_the_shape_holds_
         for (name, v) in [("PinX", "1"), ("PinY", "1"), ("Width", "2"), ("Height", "1"), ("LocPinX", "1"), ("LocPinY", "0.5"), ("Rounding", "0.2")] {
             Arc::make_mut(&mut inner.sheet).cells.insert(CellName::new(name), inches(v));
         }
-        doc.masters.push(Arc::new(diacraft_doc::Master {
+        doc.masters.push(Arc::new(rdrawcraft_doc::Master {
             id: 77,
-            shapes: diacraft_doc::ShapeList::from_vec(vec![Arc::new(inner)]),
-            ..diacraft_doc::Master::default()
+            shapes: rdrawcraft_doc::ShapeList::from_vec(vec![Arc::new(inner)]),
+            ..rdrawcraft_doc::Master::default()
         }));
         let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
         // 900 holds nothing of its own; 910 holds a rounding of 0 of its own (it wins over the master's); 920 holds one of 0.3.
@@ -2522,8 +2528,8 @@ fn a_rounding_only_the_master_holds_is_kept_by_the_link_and_one_the_shape_holds_
 /// picture reads it: the writer reads the outline from the values, and `X` of `Width` and no value was a corner at 0. The formula is carried as it was.
 #[test]
 fn a_new_shape_whose_geometry_cells_hold_formulas_and_no_values_is_flattened_with_what_they_work_out_to() {
-    use diacraft_doc::{CellAddr, RowKey};
-    use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+    use rdrawcraft_doc::{CellAddr, RowKey};
+    use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
     let mut shape = ShapeBuilder::new(1).cell("PinX", "1").cell("PinY", "1").cell("Width", "2").cell("Height", "3");
     for (i, (kind, x, y)) in [("MoveTo", "0", "0"), ("LineTo", "Width", "0"), ("LineTo", "Width", "Height")].into_iter().enumerate() {
         let key = RowKey::Ix(i as u32);

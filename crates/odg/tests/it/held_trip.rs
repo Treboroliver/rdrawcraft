@@ -1,14 +1,14 @@
-//! **Nothing an `.odg` holds is lost by the trip to `.diacraft`**. A `.diacraft` file keeps no original, so what the model does not hold is gone the day a drawing
+//! **Nothing an `.odg` holds is lost by the trip to `.rdrawcraft`**. A `.rdrawcraft` file keeps no original, so what the model does not hold is gone the day a drawing
 //! opened from an `.odg` is saved as one. For each construct the reader once kept only in the file's bytes, a drawing that holds it is read, the model is encoded by the
-//! whole-model codec (the `.diacraft` path) and the **encoded parts are searched for what the construct says**: an attribute by its name and value (`Attr`), or any string of
+//! whole-model codec (the `.rdrawcraft` path) and the **encoded parts are searched for what the construct says**: an attribute by its name and value (`Attr`), or any string of
 //! the parts, an element's name, an attribute's name or value or a text, that contains a token only that construct holds (`Any`). A construct that the model holds comes through
 //! the codec too (`decode(encode(m)) == m` is the codec's contract and is checked for each drawing). The drawings are written by hand from ODF 1.4 Part 3.
 
 use std::collections::HashSet;
 
-use diacraft_container::xml::{El, Node, to_bytes};
-use diacraft_doc::Document;
-use diacraft_sheetxml::model::{Budget, MemBlobs, decode, encode};
+use rdrawcraft_container::xml::{El, Node, to_bytes};
+use rdrawcraft_doc::Document;
+use rdrawcraft_sheetxml::model::{Budget, MemBlobs, decode, encode};
 
 use crate::build::replace;
 use crate::drawing::Drawing;
@@ -87,7 +87,7 @@ fn survives(drawing: &Drawing, probes: &[Probe]) {
 #[track_caller]
 fn survives_bytes(bytes: &[u8], probes: &[Probe]) {
     let (doc, _) =
-        diacraft_odg::read(bytes, &diacraft_odg::Limits::default()).unwrap_or_else(|e| panic!("the drawing did not read: {} ({e})", e.class()));
+        rdrawcraft_odg::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap_or_else(|e| panic!("the drawing did not read: {} ({e})", e.class()));
     let (parts, back) = through_codec(&doc);
     assert!(doc == back, "the model comes back from the codec the same");
     let mut lost: Vec<String> = Vec::new();

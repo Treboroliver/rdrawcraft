@@ -5,8 +5,8 @@
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use diacraft_ui_egui::canvas::picture::REST_AFTER;
-use diacraft_ui_egui::render_worker::bundled_drawer;
+use rdrawcraft_ui_egui::canvas::picture::REST_AFTER;
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
 use serde_json::json;
 
 use crate::editing::edit_window;
@@ -22,7 +22,7 @@ fn rough(w: &Window) -> bool {
 }
 
 /// Opens `path` as the window does and steps until it is in place.
-fn open_file(w: &mut Window, tx: &std::sync::mpsc::Sender<diacraft_ui_egui::ControlRequest>, path: &Path) {
+fn open_file(w: &mut Window, tx: &std::sync::mpsc::Sender<rdrawcraft_ui_egui::ControlRequest>, path: &Path) {
     let answer = send(tx, "engine.execute", json!({"command": "file.open", "params": {"path": path.to_str().unwrap()}}));
     for _ in 0..4_000 {
         w.step();
@@ -157,7 +157,7 @@ fn a_timed_repaint_is_asked_for_only_where_it_is_known_what_it_wakes_up() {
     let mut found = Vec::new();
     for (path, text) in source_files() {
         if text.lines().any(|l| l.split("//").next().unwrap_or_default().contains("request_repaint_after("))
-            && !known.iter().any(|(f, _)| path.ends_with(f))
+            && !known.iter().any(|(f, _)| path.replace('\\', "/").ends_with(f))
         {
             found.push(path);
         }

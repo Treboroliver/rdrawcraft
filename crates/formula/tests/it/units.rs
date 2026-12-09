@@ -1,7 +1,7 @@
 //! Number literals with units.
 
-use diacraft_formula::{Expr, ImplicitMeasure, Number, ParseErrorKind, parse};
-use diacraft_units::{Quantity, Unit};
+use rdrawcraft_formula::{Expr, ImplicitMeasure, Number, ParseErrorKind, parse};
+use rdrawcraft_units::{Quantity, Unit};
 
 use crate::{bin, close, err, n, ok, shape};
 
@@ -114,7 +114,7 @@ fn a_power_straight_after_a_unit_belongs_to_the_unit() {
     // `3 IN^2` is three square inches; `(3 in)^2` is the operator on a literal.
     assert_eq!(number("3 IN^2"), Number::Measured { value: 3.0, unit: Unit::Inch, power: Some(2) });
     assert_eq!(number("3IN^2"), number("3 in^2"));
-    assert_eq!(ok("(3 in)^2"), bin(diacraft_formula::BinaryOp::Pow, Expr::Number(Number::with_unit(3.0, Unit::Inch)), n(2.0)));
+    assert_eq!(ok("(3 in)^2"), bin(rdrawcraft_formula::BinaryOp::Pow, Expr::Number(Number::with_unit(3.0, Unit::Inch)), n(2.0)));
     assert_ne!(ok("3 IN^2"), ok("(3 IN)^2"));
     // `3 FT^2`; the dimension and the stored value of a power are the evaluator's.
     assert_eq!(number("3 FT^2"), Number::Measured { value: 3.0, unit: Unit::Foot, power: Some(2) });

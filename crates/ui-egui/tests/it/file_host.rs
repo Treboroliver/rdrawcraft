@@ -1,15 +1,15 @@
 //! The window with a host for files (the browser's way: no dialog of the desktop's, no thread, files held in the engine's memory), driven as a person drives it, with a host of the test's own that
 //! stands in for the page. What these tests hold is the window's part: a file chosen is opened, what is saved, exported or printed is handed over, a drop opens, a refusal is told in words and the drawing that
-//! was open stays, and no file touches the disk. The page's own code (a file input, a download, the File System Access API) is run in a browser (`apps/diacraft-web`).
+//! was open stays, and no file touches the disk. The page's own code (a file input, a download, the File System Access API) is run in a browser (`apps/rdrawcraft-web`).
 
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, channel};
 use std::sync::{Arc, Mutex};
 
-use diacraft_engine::memfs::{self, Keep};
-use diacraft_ui_egui::{Delivered, FileHost, SaveRequest, Want, place};
 use egui::{Context, Event, Key, Modifiers};
+use rdrawcraft_engine::memfs::{self, Keep};
+use rdrawcraft_ui_egui::{Delivered, FileHost, SaveRequest, Want, place};
 use serde_json::json;
 
 use crate::editing::{drag_tile_to, edit_window_with, key, key_without_waiting};
@@ -170,7 +170,7 @@ fn page_names(w: &Window) -> Vec<String> {
 
 /// A drawing the engine makes and saves in memory as `name` (the type by its extension), and the bytes it wrote.
 fn engine_file(name: &str, pages: &[&str]) -> Vec<u8> {
-    let mut session = diacraft_engine::Session::new();
+    let mut session = rdrawcraft_engine::Session::new();
     session.execute("file.new", &json!({})).unwrap();
     for page in pages {
         session.execute("page.add", &json!({ "name": page })).unwrap();
@@ -182,7 +182,7 @@ fn engine_file(name: &str, pages: &[&str]) -> Vec<u8> {
 
 /// A PNG the engine's own export makes of a new drawing.
 fn engine_png() -> Vec<u8> {
-    let mut session = diacraft_engine::Session::new();
+    let mut session = rdrawcraft_engine::Session::new();
     session.execute("file.new", &json!({})).unwrap();
     session.execute("shape.drop", &json!({"master": "rectangle", "page": 1, "x": 2, "y": 2})).unwrap();
     let path = place("made.png");
@@ -235,7 +235,7 @@ fn a_file_the_page_chose_is_opened_on_the_pages_thread_after_the_progress_card_w
     assert_eq!(w.state().session().path(), page.released.lock().unwrap().last().map(PathBuf::as_path), "it is the drawing's own file now");
     assert_eq!(*page.wants.lock().unwrap(), [Want::Drawing]);
     assert_eq!(memfs::entries(), 0, "the file is in the engine, and the store holds nothing of it");
-    assert_eq!(w.state().window_title(), "plans.vsdx - DiaCraft", "the drawing has the file's name");
+    assert_eq!(w.state().window_title(), "plans.vsdx - RDrawCraft", "the drawing has the file's name");
     assert!(!w.state().is_dirty());
 }
 
@@ -260,9 +260,9 @@ fn what_the_page_could_not_take_is_said_in_its_words_and_the_drawing_stays() {
     let mut w = window_with(&page);
     drag_tile_to(&mut w, "Rectangle", 4.0, 4.0);
     let before = w.state().session().revision();
-    page.refusals.lock().unwrap().push("big.vsdx is too big to open safely: it holds more than DiaCraft will read.".to_owned());
+    page.refusals.lock().unwrap().push("big.vsdx is too big to open safely: it holds more than RDrawCraft will read.".to_owned());
     w.step();
-    assert_eq!(w.state().open_error(), Some("big.vsdx is too big to open safely: it holds more than DiaCraft will read."));
+    assert_eq!(w.state().open_error(), Some("big.vsdx is too big to open safely: it holds more than RDrawCraft will read."));
     assert_eq!(w.state().session().revision(), before);
 }
 
@@ -277,7 +277,7 @@ fn a_hostile_file_is_refused_in_words_and_the_drawing_that_was_open_is_still_ope
     let mut cut = fixture::demo_vsdx();
     cut.truncate(cut.len() / 3);
     for (name, bytes) in
-        [("junk.vsdx", b"this is not a package".to_vec()), ("cut.vsdx", cut), ("empty.odg", Vec::new()), ("zeros.diacraft", vec![0; 4096])]
+        [("junk.vsdx", b"this is not a package".to_vec()), ("cut.vsdx", cut), ("empty.odg", Vec::new()), ("zeros.rdrawcraft", vec![0; 4096])]
     {
         page.will_pick(name, bytes);
         // The unsaved drawing asks first, and the person says to go on.
@@ -336,7 +336,7 @@ fn a_new_drawing_is_named_by_a_card_and_saved_as_the_kind_the_person_chose() {
     // No file yet, and the page has no dialog of its own: the window asks for the name.
     assert!(w.state().name_card_open(), "the card is up");
     assert!(page.delivered().is_empty());
-    for kind in ["diacraft", "odg", "vsdx"] {
+    for kind in ["rdrawcraft", "odg", "vsdx"] {
         assert!(w.state().element(&format!("name_card.kind.{kind}")).is_some(), "the card lists {kind}");
     }
     assert!(w.state().element("name_card.name").is_some() && w.state().element("name_card.cancel").is_some());
@@ -348,7 +348,7 @@ fn a_new_drawing_is_named_by_a_card_and_saved_as_the_kind_the_person_chose() {
     assert!(!w.state().name_card_open());
     assert_eq!(page.delivered_names(), ["Drawing1.vsdx"]);
     assert!(page.delivered()[0].1.starts_with(b"PK"));
-    assert_eq!(w.state().window_title(), "Drawing1.vsdx - DiaCraft");
+    assert_eq!(w.state().window_title(), "Drawing1.vsdx - RDrawCraft");
     assert_eq!(w.state().notice(), Some("Saved Drawing1.vsdx. Your browser has downloaded the file."));
 }
 
@@ -373,8 +373,8 @@ fn the_name_card_is_cancelled_with_escape_and_a_name_can_be_typed() {
     w.step();
     press(&mut w, "name_card.save");
     w.rest();
-    // A name with no type has the kind that was chosen: the drawing's own, `.diacraft`.
-    assert_eq!(page.delivered_names(), ["My plan.diacraft"]);
+    // A name with no type has the kind that was chosen: the drawing's own, `.rdrawcraft`.
+    assert_eq!(page.delivered_names(), ["My plan.rdrawcraft"]);
 }
 
 #[test]
@@ -388,9 +388,9 @@ fn a_page_with_a_dialog_of_its_own_is_asked_with_the_kinds_and_its_answer_names_
     assert!(!w.state().name_card_open(), "the page asks, and the window has no card");
     let asked = page.asked.lock().unwrap().clone();
     assert_eq!(asked.len(), 1);
-    assert_eq!(asked[0].name, "Drawing1.diacraft");
+    assert_eq!(asked[0].name, "Drawing1.rdrawcraft");
     let kinds: Vec<&str> = asked[0].kinds.iter().map(|k| k.extension).collect();
-    assert_eq!(kinds[0], "diacraft", "the drawing's own kind first");
+    assert_eq!(kinds[0], "rdrawcraft", "the drawing's own kind first");
     assert!(kinds.contains(&"vsdx") && kinds.contains(&"odg"), "{kinds:?}");
     assert_eq!(page.delivered_names(), ["chosen.odg"]);
     assert!(page.delivered()[0].1.starts_with(b"PK"), "an .odg is a package");
@@ -497,7 +497,7 @@ fn a_file_dropped_on_the_page_opens_and_a_drawing_with_changes_is_asked_about_fi
     w.rest();
     assert!(w.state().open_error().is_none(), "{:?} / {:?} / {:?}", w.state().open_error(), w.state().notice(), w.state().opening_now());
     assert_eq!(page_names(&w), ["One", "Two"]);
-    assert_eq!(w.state().window_title(), "dropped.vsdx - DiaCraft");
+    assert_eq!(w.state().window_title(), "dropped.vsdx - RDrawCraft");
     assert_eq!(memfs::entries(), 0);
 
     // A drop while another is being read or a question is up is told, and let go.
@@ -526,7 +526,7 @@ fn more_than_one_file_dropped_opens_the_first_and_says_so() {
     page.drops.lock().unwrap().push(("b.vsdx".to_owned(), fixture::two_pages_vsdx()));
     w.step();
     w.rest();
-    assert_eq!(w.state().window_title(), "a.vsdx - DiaCraft");
+    assert_eq!(w.state().window_title(), "a.vsdx - RDrawCraft");
     assert_eq!(memfs::entries(), 0, "the second was let go");
     assert!(page.released.lock().unwrap().iter().any(|p| p.ends_with("b.vsdx")));
 }
@@ -573,10 +573,10 @@ fn a_picture_is_chosen_through_the_page_and_inserted() {
 }
 
 /// A diagram the person chooses in the browser's chooser, or drops on the page, opens as an import (the browser's Open takes `.drawio` and `.dio`, and a drop takes a file of any
-/// name): a new drawing named by the stem and clean, the card of the engine's words over it, nothing left in the store, and Save asking the page for `<stem>.diacraft` with no folder (a
+/// name): a new drawing named by the stem and clean, the card of the engine's words over it, nothing left in the store, and Save asking the page for `<stem>.rdrawcraft` with no folder (a
 /// browser has none to start in).
 #[test]
-fn a_diagram_chosen_or_dropped_on_the_page_opens_as_an_import_and_save_names_a_diacraft_file() {
+fn a_diagram_chosen_or_dropped_on_the_page_opens_as_an_import_and_save_names_a_rdrawcraft_file() {
     let _memory = Memory::on();
     let page = Page::naming();
     let mut w = window_with(&page);
@@ -584,21 +584,21 @@ fn a_diagram_chosen_or_dropped_on_the_page_opens_as_an_import_and_save_names_a_d
     open_dialog(&mut w);
     assert_eq!(*page.wants.lock().unwrap(), [Want::Drawing]);
     assert!(w.state().open_error().is_none(), "{:?}", w.state().open_error());
-    assert_eq!(w.state().window_title(), "flow - DiaCraft");
+    assert_eq!(w.state().window_title(), "flow - RDrawCraft");
     assert!(!w.state().is_dirty());
     let card = w.state().import_note().map(<[String]>::to_vec).expect("the card is shown");
     assert!(card[0].starts_with("flow.drawio was opened as a new drawing."), "{card:?}");
     assert!(card.len() > 1, "and says what changed: {card:?}");
     assert_eq!(memfs::entries(), 0, "the page's copy of the file is let go: the engine has the drawing");
-    // Save asks the page for a name: the stem, DiaCraft's own type, and no folder.
-    page.save_names.lock().unwrap().push_back(Some("flow.diacraft".to_owned()));
+    // Save asks the page for a name: the stem, RDrawCraft's own type, and no folder.
+    page.save_names.lock().unwrap().push_back(Some("flow.rdrawcraft".to_owned()));
     key(&mut w, Key::S, ctrl());
     let asked = page.asked.lock().unwrap().clone();
     assert_eq!(asked.len(), 1, "Save asked the page: the drawing has no file");
-    assert_eq!(asked[0].name, "flow.diacraft");
-    assert_eq!(asked[0].kinds.first().map(|k| k.extension), Some("diacraft"));
+    assert_eq!(asked[0].name, "flow.rdrawcraft");
+    assert_eq!(asked[0].kinds.first().map(|k| k.extension), Some("rdrawcraft"));
     assert_eq!(asked[0].directory, None, "a browser has no folder to start in");
-    assert_eq!(page.delivered_names(), ["flow.diacraft"], "the file the person named is handed over, and the diagram is not");
+    assert_eq!(page.delivered_names(), ["flow.rdrawcraft"], "the file the person named is handed over, and the diagram is not");
     // A `.dio` dropped on the page opens too, and its card replaces the last: one card at a time.
     page.drops.lock().unwrap().push(("dropped.dio".to_owned(), crate::drawio_window::flow()));
     w.step();
@@ -608,7 +608,7 @@ fn a_diagram_chosen_or_dropped_on_the_page_opens_as_an_import_and_save_names_a_d
         w.rest();
     }
     assert!(w.state().open_error().is_none(), "{:?}", w.state().open_error());
-    assert_eq!(w.state().window_title(), "dropped - DiaCraft");
+    assert_eq!(w.state().window_title(), "dropped - RDrawCraft");
     assert!(w.state().import_note().is_some_and(|c| c[0].starts_with("dropped.dio was opened as a new drawing.")));
     assert_eq!(memfs::entries(), 0);
 }

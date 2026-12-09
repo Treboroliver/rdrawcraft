@@ -65,7 +65,7 @@ fn an_appimage_is_made_for_the_cpu_of_its_programs_with_the_runtime_it_was_given
         let (dir, tool, runtime) = setup(machine);
         let out = run(&dir, "0.2.0", Some(&tool), Some(&runtime));
         assert!(out.status.success(), "{arch}: {}", say(&out));
-        let file = format!("diacraft-0.2.0-linux-{tool_arch}.AppImage");
+        let file = format!("rdrawcraft-0.2.0-linux-{tool_arch}.AppImage");
         assert_eq!(names(&dir.path().join("out")), [file.as_str()]);
         assert!(String::from_utf8_lossy(&out.stdout).trim_end().ends_with(&file), "the last line is the file: {}", say(&out));
         let record = std::fs::read_to_string(dir.path().join("tools/record")).unwrap();
@@ -80,14 +80,14 @@ fn an_appimage_is_made_for_the_cpu_of_its_programs_with_the_runtime_it_was_given
     }
 }
 
-/// The name of a file is `diacraft-<version>-...` with no `v`: the workflow gives the version, and a tag given all the same is named as its version.
+/// The name of a file is `rdrawcraft-<version>-...` with no `v`: the workflow gives the version, and a tag given all the same is named as its version.
 #[test]
 fn the_v_of_a_tag_is_in_no_file_name_and_a_label_is_kept() {
     for (name, said) in [("v0.2.1", "0.2.1"), ("v0.3.0-rc.1", "0.3.0-rc.1"), ("dev-1a2b3c4", "dev-1a2b3c4")] {
         let (dir, tool, runtime) = setup(0xb7);
         let out = run(&dir, name, Some(&tool), Some(&runtime));
         assert!(out.status.success(), "{name}: {}", say(&out));
-        assert_eq!(names(&dir.path().join("out")), [format!("diacraft-{said}-linux-aarch64.AppImage")], "{name}");
+        assert_eq!(names(&dir.path().join("out")), [format!("rdrawcraft-{said}-linux-aarch64.AppImage")], "{name}");
     }
 }
 
@@ -100,25 +100,25 @@ fn the_appdir_holds_both_programs_the_entry_the_icon_the_licences_and_an_apprun_
     crate::packaging::assert_document_files(&record.lines().collect::<Vec<_>>(), "./usr/share");
     for path in [
         "./AppRun",
-        "./app.diacraft.desktop",
-        "./app.diacraft.png",
+        "./app.rdrawcraft.desktop",
+        "./app.rdrawcraft.png",
         "./.DirIcon",
-        "./usr/bin/diacraft",
-        "./usr/bin/diacraft-cli",
-        "./usr/share/applications/app.diacraft.desktop",
-        "./usr/share/icons/hicolor/256x256/apps/app.diacraft.png",
-        "./usr/share/doc/diacraft/LICENSE-MIT",
-        "./usr/share/doc/diacraft/LICENSE-APACHE",
-        "./usr/share/doc/diacraft/NOTICE",
-        "./usr/share/doc/diacraft/ATTRIBUTION.md",
-        "./usr/share/doc/diacraft/THIRD-PARTY-LICENSES.txt",
+        "./usr/bin/rdrawcraft",
+        "./usr/bin/rdrawcraft-cli",
+        "./usr/share/applications/app.rdrawcraft.desktop",
+        "./usr/share/icons/hicolor/256x256/apps/app.rdrawcraft.png",
+        "./usr/share/doc/rdrawcraft/LICENSE-MIT",
+        "./usr/share/doc/rdrawcraft/LICENSE-APACHE",
+        "./usr/share/doc/rdrawcraft/NOTICE",
+        "./usr/share/doc/rdrawcraft/ATTRIBUTION.md",
+        "./usr/share/doc/rdrawcraft/THIRD-PARTY-LICENSES.txt",
     ] {
         assert!(record.lines().any(|l| l == path), "{path} is not in the AppDir: {record}");
     }
     // AppRun is a script of its own: run with a stand-in for each program, it starts the window program, the command line for --cli, and the command line for a name.
     let apprun = dir.path().join("apprun");
     std::fs::create_dir_all(apprun.join("usr/bin")).unwrap();
-    for program in ["diacraft", "diacraft-cli"] {
+    for program in ["rdrawcraft", "rdrawcraft-cli"] {
         std::fs::write(apprun.join("usr/bin").join(program), format!("#!/bin/sh\necho {program} \"$@\"\n")).unwrap();
         std::fs::set_permissions(apprun.join("usr/bin").join(program), std::fs::Permissions::from_mode(0o755)).unwrap();
     }
@@ -135,12 +135,16 @@ fn the_appdir_holds_both_programs_the_entry_the_icon_the_licences_and_an_apprun_
         }
         String::from_utf8(command.output().unwrap().stdout).unwrap()
     };
-    assert_eq!(start(None, &["a.diacraft"]), "diacraft a.diacraft\n");
-    assert_eq!(start(Some("./DiaCraft.AppImage"), &["--version"]), "diacraft --version\n");
-    assert_eq!(start(Some("./x.AppImage"), &["--cli", "--version"]), "diacraft-cli --version\n");
-    assert_eq!(start(Some("diacraft-cli"), &["convert", "a"]), "diacraft-cli convert a\n");
-    assert_eq!(start(Some("/usr/local/bin/diacraft-cli"), &["--version"]), "diacraft-cli --version\n");
-    assert_eq!(start(Some("not-diacraft-cli-at-all"), &["--version"]), "diacraft --version\n", "only the name diacraft-cli starts the command line");
+    assert_eq!(start(None, &["a.rdrawcraft"]), "rdrawcraft a.rdrawcraft\n");
+    assert_eq!(start(Some("./RDrawCraft.AppImage"), &["--version"]), "rdrawcraft --version\n");
+    assert_eq!(start(Some("./x.AppImage"), &["--cli", "--version"]), "rdrawcraft-cli --version\n");
+    assert_eq!(start(Some("rdrawcraft-cli"), &["convert", "a"]), "rdrawcraft-cli convert a\n");
+    assert_eq!(start(Some("/usr/local/bin/rdrawcraft-cli"), &["--version"]), "rdrawcraft-cli --version\n");
+    assert_eq!(
+        start(Some("not-rdrawcraft-cli-at-all"), &["--version"]),
+        "rdrawcraft --version\n",
+        "only the name rdrawcraft-cli starts the command line"
+    );
 }
 
 #[test]
@@ -155,13 +159,13 @@ fn an_appimage_needs_the_tool_and_the_runtime_that_the_workflow_checked() {
         assert!(!out.status.success(), "{}", say(&out));
         assert!(say(&out).contains(said), "{}", say(&out));
     }
-    assert!(!dir.path().join("out").join("diacraft-0.2.0-linux-x86_64.AppImage").exists());
+    assert!(!dir.path().join("out").join("rdrawcraft-0.2.0-linux-x86_64.AppImage").exists());
 }
 
 #[test]
 fn programs_of_two_kinds_are_not_one_appimage() {
     let (dir, tool, runtime) = setup(0x3e);
-    dir.write_bytes("bin/diacraft-cli", &elf(0xb7));
+    dir.write_bytes("bin/rdrawcraft-cli", &elf(0xb7));
     let out = run(&dir, "0.2.0", Some(&tool), Some(&runtime));
     assert!(!out.status.success(), "{}", say(&out));
     assert!(say(&out).contains("one download holds one architecture"), "{}", say(&out));
@@ -219,5 +223,5 @@ fn the_tool_and_the_runtime_given_by_relative_paths_are_passed_on_as_absolute_on
     let record = std::fs::read_to_string(dir.path().join("tools/record")).unwrap();
     let runtime = dir.path().join("tools/runtime");
     assert!(record.contains(&format!("--runtime-file {}", runtime.display())), "the runtime is an absolute path: {record}");
-    assert!(dir.path().join("out/diacraft-0.2.0-linux-x86_64.AppImage").is_file());
+    assert!(dir.path().join("out/rdrawcraft-0.2.0-linux-x86_64.AppImage").is_file());
 }

@@ -3,10 +3,10 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, CellName, Document, RowKey, Shape, ShapeType, Value};
-use diacraft_engine::Session;
-use diacraft_engine::draw::{Op, check_shape_ops};
-use diacraft_render::{Rendered, Renderer, View};
+use rdrawcraft_doc::{Cell, CellAddr, CellName, Document, RowKey, Shape, ShapeType, Value};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::{Op, check_shape_ops};
+use rdrawcraft_render::{Rendered, Renderer, View};
 use serde_json::{Value as Json, json};
 
 use crate::shapeops::{
@@ -50,7 +50,7 @@ fn r12_a_group_a_guide_a_picture_a_connector_a_container_a_text_only_shape_and_a
     let far = instance(&mut s, (7.0, 1.0, 8.0, 2.0));
     let connector = id_of(&run(&mut s, "connector.add", json!({"from": {"id": far}, "to": {"id": b, "point": 0}})));
     let mut holds = rect(95, (0.0, 0.0, 1.0, 1.0)).build();
-    holds.children = diacraft_doc::ShapeList::from_vec(vec![Arc::new(rect(96, (0.0, 0.0, 1.0, 1.0)).build())]);
+    holds.children = rdrawcraft_doc::ShapeList::from_vec(vec![Arc::new(rect(96, (0.0, 0.0, 1.0, 1.0)).build())]);
     let nothing = Build::new(98, 1.0, 1.0).pin(5.0, 5.0).section(&[(0.0, 0.0)], false, true).build();
     put(&mut s, vec![holds, nothing]);
     let mut guide = Shape::new(90);
@@ -483,7 +483,7 @@ fn the_render_check_fit_curve_draws_the_circle_as_arcs_where_the_polygon_was() {
 
 #[test]
 fn the_engines_call_with_no_arguments_runs_the_commands_that_take_none_and_refuses_what_needs_one() {
-    use diacraft_engine::draw::{ShapeOpsArgs, shape_ops, shape_ops_with};
+    use rdrawcraft_engine::draw::{ShapeOpsArgs, shape_ops, shape_ops_with};
     let s = session_with(vec![rect(1, (0.0, 0.0, 4.0, 2.0)).build(), rect(2, (2.0, 1.0, 6.0, 3.0)).build()]);
     let mut d = doc(&s).clone();
     let made = shape_ops(&mut d, 1, Op::Union, &[1, 2], 10).unwrap();

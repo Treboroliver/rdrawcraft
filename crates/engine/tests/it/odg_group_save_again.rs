@@ -20,7 +20,7 @@ fn with_a_group() -> Drawing {
 }
 
 /// The id of the group of the first page.
-fn group_id(s: &diacraft_engine::Session) -> u32 {
+fn group_id(s: &rdrawcraft_engine::Session) -> u32 {
     let doc = s.document().expect("a document");
     doc.pages.get(0).and_then(|p| p.shapes.iter().find(|x| !x.children.is_empty())).map(|x| x.id).expect("the group")
 }
@@ -44,7 +44,7 @@ fn a_group_of_the_file_with_no_name_is_moved_and_saved_twice() {
 }
 
 /// The number a cell of the group holds.
-fn number_of(s: &diacraft_engine::Session, id: u32, cell: &str) -> f64 {
+fn number_of(s: &rdrawcraft_engine::Session, id: u32, cell: &str) -> f64 {
     let doc = s.document().expect("a document");
     let shape = doc.pages.get(0).and_then(|p| p.shapes.iter().find(|x| x.id == id)).expect("the group");
     shape.sheet.cell(cell).and_then(|c| c.value.as_ref()?.number()).expect("a number")
@@ -70,7 +70,7 @@ fn a_group_of_the_file_with_no_name_is_resized_and_moved_and_saved_after_each() 
         let (was, now) = (number_of(&s, id, cell), again.sheet.cell(cell).and_then(|c| c.value.as_ref()?.number()).expect("a number"));
         assert!((was - now).abs() < 1e-9, "{cell}: the session has {was}, the file read again {now}");
     }
-    let rows = |shape: &diacraft_doc::Shape| shape.sheet.section(&diacraft_doc::SectionKey::new("Connection", None)).map_or(0, |c| c.rows.len());
+    let rows = |shape: &rdrawcraft_doc::Shape| shape.sheet.section(&rdrawcraft_doc::SectionKey::new("Connection", None)).map_or(0, |c| c.rows.len());
     let session = s.document().and_then(|d| d.pages.get(0).and_then(|p| p.shapes.iter().find(|x| x.id == id).map(|x| rows(x)))).expect("the group");
     assert_eq!((rows(again), session), (5, 5), "the standard four rows and the glue point's");
     run(&mut s, "shape.move", json!({ "ids": [id], "dx": -0.123_456_789, "dy": 0.987_654_321 }));

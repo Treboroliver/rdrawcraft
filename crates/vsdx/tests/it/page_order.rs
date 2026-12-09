@@ -7,10 +7,10 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Page};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, cell, shape};
-use diacraft_vsdx::{OriginalBytes, WriteOptions, Written, write_with};
+use rdrawcraft_doc::{Document, Page};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, cell, shape};
+use rdrawcraft_vsdx::{OriginalBytes, WriteOptions, Written, write_with};
 
 use crate::model_writer::{model_write, package, page_cell, parts, text_of};
 use crate::read_ok;
@@ -245,20 +245,20 @@ fn the_helper_moves_pages_and_nothing_else() {
 // ---- the page a drawing opens on ---------------------------------------------------------------------------------------------------------
 
 /// The root of the document part, found through the relationships as a reader does.
-fn document_root(bytes: &[u8]) -> diacraft_opc::xml::El {
+fn document_root(bytes: &[u8]) -> rdrawcraft_opc::xml::El {
     let package = package(bytes);
     let top = package.rels("/").unwrap();
     let document = top.items.iter().find(|r| r.ty.ends_with("/document")).unwrap().target.clone().unwrap();
-    diacraft_opc::xml::parse(package.part(&document).unwrap()).unwrap()
+    rdrawcraft_opc::xml::parse(package.part(&document).unwrap()).unwrap()
 }
 
 /// The root of the windows part, found through the relationships of the document part.
-fn windows_root(bytes: &[u8]) -> diacraft_opc::xml::El {
+fn windows_root(bytes: &[u8]) -> rdrawcraft_opc::xml::El {
     let package = package(bytes);
     let top = package.rels("/").unwrap();
     let document = top.items.iter().find(|r| r.ty.ends_with("/document")).unwrap().target.clone().unwrap();
     let windows = package.rels(&document).unwrap().items.iter().find(|r| r.ty.ends_with("/windows")).unwrap().target.clone().unwrap();
-    diacraft_opc::xml::parse(package.part(&windows).unwrap()).unwrap()
+    rdrawcraft_opc::xml::parse(package.part(&windows).unwrap()).unwrap()
 }
 
 /// The page the drawing window opens (`Page` of the `Window` marked `Drawing`) and the `TopPage` of the document settings, as the file says them.
@@ -307,22 +307,22 @@ fn the_windows_part_made_for_a_drawing_names_its_first_foreground_page_and_the_m
         .page(2, PageBuilder::new().name("Front").back_page(1))
         .page(3, PageBuilder::new().name("Second"))
         .build();
-    let part = diacraft_vsdx::new_windows_part(&in_order);
+    let part = rdrawcraft_vsdx::new_windows_part(&in_order);
     let window = part
         .children
         .iter()
         .find_map(|n| match n {
-            diacraft_doc::RawNode::Element(e) if e.attrs.get("WindowType") == Some("Drawing") => Some(e),
+            rdrawcraft_doc::RawNode::Element(e) if e.attrs.get("WindowType") == Some("Drawing") => Some(e),
             _ => None,
         })
         .expect("the drawing window");
     assert_eq!(window.attrs.get("Page"), Some("2"), "`Front`, and not `Back`");
     let mut held = in_order.clone();
-    held.vsdx = Some(Arc::new(diacraft_doc::VsdxHeld { windows: Some(Arc::new(part)), ..diacraft_doc::VsdxHeld::default() }));
+    held.vsdx = Some(Arc::new(rdrawcraft_doc::VsdxHeld { windows: Some(Arc::new(part)), ..rdrawcraft_doc::VsdxHeld::default() }));
     let written = model_write(&held, false);
     assert_eq!(start_page(&written.bytes).0.as_deref(), Some("2"));
     // A drawing of backgrounds only has no other page to open.
     let only = DocBuilder::new().page(1, PageBuilder::new().name("B1").background()).page(2, PageBuilder::new().name("B2").background()).build();
-    let part = diacraft_vsdx::new_windows_part(&only);
-    assert!(part.children.iter().any(|n| matches!(n, diacraft_doc::RawNode::Element(e) if e.attrs.get("Page") == Some("1"))));
+    let part = rdrawcraft_vsdx::new_windows_part(&only);
+    assert!(part.children.iter().any(|n| matches!(n, rdrawcraft_doc::RawNode::Element(e) if e.attrs.get("Page") == Some("1"))));
 }

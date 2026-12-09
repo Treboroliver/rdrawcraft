@@ -5,8 +5,8 @@
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use diacraft_ui_egui::ExportPicker;
 use egui::Key;
+use rdrawcraft_ui_egui::ExportPicker;
 use serde_json::json;
 
 use crate::editing::{drag_tile_to, edit_window_with, key};
@@ -139,6 +139,6 @@ fn the_page_on_view_is_the_page_written_and_the_entry_is_dim_without_a_dialog() 
     bare.state_mut().export_dialog(&egui::Context::default());
     assert!(!bare.state().export_dialog_open(), "nothing opens");
     // Nothing in the engine's command changed: it is the registered one.
-    assert!(diacraft_engine::find_command("file.export").is_some());
+    assert!(rdrawcraft_engine::find_command("file.export").is_some());
     key(&mut bare, Key::Escape, egui::Modifiers::NONE);
 }

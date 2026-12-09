@@ -2,7 +2,7 @@
 //! drawing's elements) and put together by the container's writer: `mimetype` first and stored, the parts after it, and a manifest that
 //! lists them. The XML is the smallest that says what a test needs; it is no producer's output.
 
-use diacraft_container::zip::{ArchiveWriter, Method};
+use rdrawcraft_container::zip::{ArchiveWriter, Method};
 
 /// A drawing's media type.
 pub const DRAWING: &str = "application/vnd.oasis.opendocument.graphics";

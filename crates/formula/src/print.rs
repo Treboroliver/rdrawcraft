@@ -5,7 +5,7 @@
 //! in needs: the left operand of an operator must bind at least as tightly as the operator (equal ranks run from the left),
 //! the right operand tighter, a sign's operand and a percent's as tight as a sign and an atom.
 
-use diacraft_units::Unit;
+use rdrawcraft_units::Unit;
 
 use crate::parser::{MAX_INDEX_BYTES, is_name_char, is_name_start};
 use crate::{BinaryOp, Call, Expr, Index, MAX_DEPTH, Number, Qualifier, Segment};

@@ -33,13 +33,13 @@
 use std::collections::{BTreeSet, HashSet};
 use std::sync::Arc;
 
-use diacraft_calc::Changes;
-use diacraft_doc::{
+use kurbo::{Affine, Point};
+use rdrawcraft_calc::Changes;
+use rdrawcraft_doc::{
     Cell, CellAddr, CellEdit, CellName, CellWrite, Connect, Connects, Document, EffectiveRow, FormulaSlot, Row, RowKey, SectionKey, Shape, ShapeRef,
     SheetRef, Value, WriteOrigin, WriteOutcome,
 };
-use diacraft_geom::GeomRow;
-use kurbo::{Affine, Point};
+use rdrawcraft_geom::GeomRow;
 
 use super::connectors::write_section;
 use super::read::{Pose, Reader};
@@ -157,7 +157,7 @@ fn other_name(name: &str) -> Option<&'static str> {
 /// `source` with each reference to the shape's own `BeginX`, `EndX`, `BeginY`, `EndY`, `BegTrigger` or `EndTrigger` (no sheet before it, no index) naming the other one;
 /// `None` when it has none, or does not parse (it is then moved as it is). The rest of the text is kept character for character.
 fn swapped_refs(source: &str) -> Option<String> {
-    let spans = diacraft_formula::reference_spans(source).ok()?;
+    let spans = rdrawcraft_formula::reference_spans(source).ok()?;
     let mut out = String::with_capacity(source.len());
     let mut copied = 0_usize;
     for span in &spans {
@@ -186,7 +186,7 @@ fn moved_cell(reader: &Reader<'_>, shape: &Shape, sheet: &SheetRef, name: &str) 
         match &held.formula {
             FormulaSlot::Local(formula) => {
                 if let Some(text) = swapped_refs(&formula.source) {
-                    cell.formula = FormulaSlot::Local(Arc::new(diacraft_formula::parse(&text)));
+                    cell.formula = FormulaSlot::Local(Arc::new(rdrawcraft_formula::parse(&text)));
                 }
             }
             FormulaSlot::Inherit => cell.formula = FormulaSlot::Absent,
@@ -525,7 +525,7 @@ fn read_path(reader: &Reader<'_>, at: &ShapeRef, budget: &mut usize) -> Path {
             Some(Ok(rows)) => rows,
         };
         *budget = budget.saturating_sub(rows.len());
-        let (geom, skipped) = diacraft_render::geom_rows(&rows);
+        let (geom, skipped) = rdrawcraft_render::geom_rows(&rows);
         if skipped > 0 || !reversible(&geom) {
             return Path::Kept;
         }
@@ -837,7 +837,7 @@ fn follow_connectors_glued_to_them(doc: &mut Document, before: &Document, page: 
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-    use diacraft_geom::NurbsCurve;
+    use rdrawcraft_geom::NurbsCurve;
 
     use super::*;
 

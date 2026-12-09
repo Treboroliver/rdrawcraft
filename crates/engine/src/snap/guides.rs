@@ -20,7 +20,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Owner, Row, Section, Shape, ShapeType, Sheet, SheetRef, Value};
+use rdrawcraft_doc::{Cell, CellName, Document, Owner, Row, Section, Shape, ShapeType, Sheet, SheetRef, Value};
 
 use super::grid::Axis;
 use super::page::{GuideLine, MAX_GUIDES, SnapPage};
@@ -55,7 +55,7 @@ fn put(cells: &mut std::collections::BTreeMap<CellName, Cell>, name: &str, cell:
 
 /// The guide shape `id` along `axis` at `at` drawing units (a vertical guide is at x = `at`, a level one at y = `at`).
 pub(crate) fn guide_shape(id: u32, axis: Axis, at: f64) -> Shape {
-    let mut sheet = Sheet { links: diacraft_doc::Links { line: Some(0), fill: Some(0), text: Some(0) }, ..Sheet::default() };
+    let mut sheet = Sheet { links: rdrawcraft_doc::Links { line: Some(0), fill: Some(0), text: Some(0) }, ..Sheet::default() };
     let cells = &mut sheet.cells;
     let (pin, angle) = match axis {
         Axis::X => ((at, 0.0), std::f64::consts::FRAC_PI_2),
@@ -100,8 +100,8 @@ pub fn add_guide(doc: &mut Document, page: u32, axis: Axis, at: f64, above: u32)
         return Err(Problem::failed(format!("a page holds at most {MAX_GUIDES} guides")));
     }
     let (highest, count) = crate::draw::page_stats(doc, page).ok_or_else(|| Problem::bad(format!("there is no page {page}")))?;
-    if count >= diacraft_doc::MAX_SHAPES_PER_PAGE {
-        return Err(Problem::failed(format!("a page holds at most {} shapes", diacraft_doc::MAX_SHAPES_PER_PAGE)));
+    if count >= rdrawcraft_doc::MAX_SHAPES_PER_PAGE {
+        return Err(Problem::failed(format!("a page holds at most {} shapes", rdrawcraft_doc::MAX_SHAPES_PER_PAGE)));
     }
     let id = highest.max(above).checked_add(1).ok_or_else(|| Problem::failed("no shape ids are left on the page"))?;
     page_mut(doc, page).ok_or_else(|| Problem::failed("the page went away"))?.push_shape(Arc::new(guide_shape(id, axis, drawing)));
@@ -109,7 +109,7 @@ pub fn add_guide(doc: &mut Document, page: u32, axis: Axis, at: f64, above: u32)
 }
 
 /// The top-level guide `id` of a page: its path, and its line.
-fn find_guide(doc: &Document, page: u32, id: u32) -> Result<(diacraft_doc::ShapeRef, GuideLine), Problem> {
+fn find_guide(doc: &Document, page: u32, id: u32) -> Result<(rdrawcraft_doc::ShapeRef, GuideLine), Problem> {
     require_page(doc, page)?;
     let snap = SnapPage::read(doc, page).ok_or_else(|| Problem::bad(format!("there is no page {page}")))?;
     let line = snap.guides.iter().find(|g| g.id == id).copied().ok_or_else(|| Problem::bad(format!("page {page} has no guide {id}")))?;

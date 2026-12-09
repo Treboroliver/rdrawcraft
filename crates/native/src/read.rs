@@ -1,4 +1,4 @@
-//! Reading a `.diacraft` package into the model (the public spec's sections 2, 3.16 and 6; the plan's).
+//! Reading a `.rdrawcraft` package into the model (the public spec's sections 2, 3.16 and 6; the plan's).
 //!
 //! **Every byte is hostile, and one budget covers the open** (6.2): the file's length is checked before anything is read, the entries and their sizes by the archive's
 //! directory before anything is inflated, the sizes the blob records state before a blob is fetched, the items of every part before it is decoded, and the model it builds
@@ -20,14 +20,14 @@ use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::sync::Arc;
 
-use diacraft_container::ContainerError;
-use diacraft_container::Work;
-use diacraft_container::xml::{El, XmlLimits, parse_counted};
-use diacraft_container::zip::Archive;
-use diacraft_container::zip::IntoJob;
-use diacraft_container::zip::Method;
-use diacraft_doc::{Document, Format, Part, PartRole, RawAttrs};
-use diacraft_sheetxml::model::{
+use rdrawcraft_container::ContainerError;
+use rdrawcraft_container::Work;
+use rdrawcraft_container::xml::{El, XmlLimits, parse_counted};
+use rdrawcraft_container::zip::Archive;
+use rdrawcraft_container::zip::IntoJob;
+use rdrawcraft_container::zip::Method;
+use rdrawcraft_doc::{Document, Format, Part, PartRole, RawAttrs};
+use rdrawcraft_sheetxml::model::{
     BlobId, BlobSource, Budget, CodecError, DecodeNote, PartLists, PartSource, Stamp, decode_from, part_lists, stamp_of_bytes,
 };
 
@@ -81,8 +81,8 @@ impl fmt::Display for ReadNote {
             }
             ReadNote::Unknown { count } => (
                 *count,
-                "item that a newer DiaCraft added was not read and is not kept",
-                "items that a newer DiaCraft added were not read and are not kept",
+                "item that a newer RDrawCraft added was not read and is not kept",
+                "items that a newer RDrawCraft added were not read and are not kept",
             ),
             ReadNote::UnusedBlob { count } => {
                 (*count, "entry that nothing in the file uses was left out", "entries that nothing in the file uses were left out")
@@ -391,13 +391,13 @@ fn entry_record(archive: &Archive<'_>, index: usize) -> Option<EntryRecord> {
     archive.entries().get(index).map(|e| EntryRecord { name: e.name.clone(), crc: e.crc, size: e.size })
 }
 
-/// Reads a `.diacraft` package from `bytes` within `limits`: the model, and what the read learned of the file (the kind and version, the state, what was lost, and what a
-/// write copies from). A file that is no `.diacraft` file is [`NativeError::NotNative`]; a major version this build does not know is refused in words that name it;
+/// Reads a `.rdrawcraft` package from `bytes` within `limits`: the model, and what the read learned of the file (the kind and version, the state, what was lost, and what a
+/// write copies from). A file that is no `.rdrawcraft` file is [`NativeError::NotNative`]; a major version this build does not know is refused in words that name it;
 /// damage and the limits are refused in words (see the module's documentation).
 pub fn read(bytes: &[u8], limits: &Limits) -> Result<(Document, Opened), NativeError> {
     let file_len = u64::try_from(bytes.len()).unwrap_or(u64::MAX);
     if file_len > limits.max_file_bytes {
-        return Err(NativeError::TooLarge("the file is larger than a DiaCraft file may be"));
+        return Err(NativeError::TooLarge("the file is larger than a RDrawCraft file may be"));
     }
     let sniffed_kind = match sniff_bytes(bytes) {
         Sniffed::Kind(kind) => kind,
@@ -433,7 +433,7 @@ pub fn read(bytes: &[u8], limits: &Limits) -> Result<(Document, Opened), NativeE
     let records = plan.records(&lists, &package, &pools)?;
     let package = RefCell::new(package);
     let mut blobs = Blobs { package: &package, records, loaded: RefCell::new(HashMap::new()), prefetched: RefCell::new(HashMap::new()), ahead: 0 };
-    let threads = if cfg!(target_arch = "wasm32") { 1 } else { diacraft_container::spare::threads_beside(limits.threads, limits.max_memory) };
+    let threads = if cfg!(target_arch = "wasm32") { 1 } else { rdrawcraft_container::spare::threads_beside(limits.threads, limits.max_memory) };
     if threads > 1 {
         blobs.ahead = blobs.prefetch(threads);
     }

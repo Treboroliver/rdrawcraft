@@ -44,7 +44,7 @@ commands:
                   each problem is printed as `file:line: what`. `--write` runs that check and writes what is generated from the tree (nothing yet). `help` alone is
                   this text
   langdata --cldr <DIR> --icu <DIR> [--i18n-source <FILE>] [--check]
-                  write the four generated tables of `diacraft_doc::lang` (crates/doc/src/lang: lcid.rs, names.rs, quotes.rs, scripts.rs): LCID numbers and
+                  write the four generated tables of `rdrawcraft_doc::lang` (crates/doc/src/lang: lcid.rs, names.rs, quotes.rs, scripts.rs): LCID numbers and
                   language tags from ICU4C's locmap.cpp, English names of languages, quotation marks and likely scripts from Unicode CLDR's JSON, both data under the
                   Unicode License V3 at the releases pinned in xtask/src/langdata.rs. It reads folders you made (docs/development.md) and fetches nothing; each
                   source is checked first (CLDR version and licence, ICU licence, locmap.cpp's SHA-256). --i18n-source refuses a CLDR release other than the one
@@ -60,8 +60,8 @@ commands:
   site [--write|--release|--web [--dist DIR] [--out DIR] [--app-out DIR] [--app-url URL]]
                   check the static website; --write refreshes generated links and metadata (the pages' links to the app take app_url of site.json); --release
                   also checks release settings; --web also makes the two sites the website is: the pages (site/ with its links to the app at app_url, or at
-                  --app-url / DIACRAFT_APP_URL for a preview on this machine) in the pages' folder (--out, dist/site when none), and the web app
-                  (`trunk build --release` in apps/diacraft-web, or the finished build in DIR) at the root of a folder of its own (--app-out, dist/app when
+                  --app-url / RDRAWCRAFT_APP_URL for a preview on this machine) in the pages' folder (--out, dist/site when none), and the web app
+                  (`trunk build --release` in apps/rdrawcraft-web, or the finished build in DIR) at the root of a folder of its own (--app-out, dist/app when
                   none) with its own _headers; and checks that: every file and link of the app, each file under the 25 MiB Cloudflare Pages
                   allows and the budget below it, no inline script or style, no shared memory, no network call in the glue, the registry's proof of the domain
                   at .well-known/mcp-registry-auth, and each folder's _headers
@@ -80,15 +80,15 @@ commands:
   deny            cargo deny check licenses bans sources, then advisories (deny.toml; fails when cargo-deny is not installed; with no network
                   the advisories run against the copy of the database on the machine, and fail when there is none)
   licenses [--check]
-                  write THIRD-PARTY-LICENSES.txt: every crate `diacraft` and `diacraft-cli` are built from on Linux, Windows and macOS (cargo tree and
-                  cargo metadata per target), with its licence, the licence DiaCraft uses it under (MIT where offered) and each licence and NOTICE
-                  text once, the standard text where a crate ships none; and THIRD-PARTY-LICENSES-WEB.txt: the same for the web build (`diacraft-web`
+                  write THIRD-PARTY-LICENSES.txt: every crate `rdrawcraft` and `rdrawcraft-cli` are built from on Linux, Windows and macOS (cargo tree and
+                  cargo metadata per target), with its licence, the licence RDrawCraft uses it under (MIT where offered) and each licence and NOTICE
+                  text once, the standard text where a crate ships none; and THIRD-PARTY-LICENSES-WEB.txt: the same for the web build (`rdrawcraft-web`
                   on wasm32-unknown-unknown), which the web app's window shows; --check fails when a crate has no text, a licence or a licence file is
                   outside deny.toml's list, a crate compiles C code that xtask/src/licenses/policy.rs does not name, or a file is out of date. Needs
                   the sources of every platform's crates, which cargo fetches (a network, once)
   mcp-server-json <SHA256SUMS.txt> [--out <server.json>]
-                  write the entry of the MCP server in the official MCP Registry (name app.diacraft/diacraft): one mcpb package for each of the six
-                  bundles of the release (`diacraft-mcp-<version>-<system>-<cpu>.mcpb`), by its address in the release and its SHA-256, read from the
+                  write the entry of the MCP server in the official MCP Registry (name app.rdrawcraft/rdrawcraft): one mcpb package for each of the six
+                  bundles of the release (`rdrawcraft-mcp-<version>-<system>-<cpu>.mcpb`), by its address in the release and its SHA-256, read from the
                   release's SHA256SUMS.txt; to the file --out names, or to the standard output. Run it on the checkout of the release's tag, after
                   the release is published, then `mcp-publisher publish` (docs/releasing.md). Fails on sums that miss a bundle, name one twice or
                   are of another release. It publishes nothing

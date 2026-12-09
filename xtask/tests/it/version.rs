@@ -42,7 +42,7 @@ fn the_real_manifest_has_a_valid_version() {
     validate(&read(&text).unwrap()).unwrap();
 }
 
-// Everything that says DiaCraft's version takes it from `[workspace.package]`, and the few places that hold it as text are held equal to it here.
+// Everything that says RDrawCraft's version takes it from `[workspace.package]`, and the few places that hold it as text are held equal to it here.
 
 /// The version of the real workspace.
 fn workspace_version() -> String {
@@ -118,13 +118,13 @@ fn cargo_lock_names_the_workspace_version_for_every_member() {
     let stale: Vec<_> = members.iter().filter(|(_, v)| *v != version).collect();
     assert!(stale.is_empty(), "Cargo.lock says another version than {version} for {stale:?}: run `cargo xtask version set {version}`");
     // The check sees a stale entry, and leaves the crates of other sources alone.
-    let old = "[[package]]\nname = \"diacraft\"\nversion = \"0.1.0\"\n\n[[package]]\nname = \"serde\"\nversion = \"1.0.0\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\n";
-    assert_eq!(lock_members(old), [("diacraft".to_owned(), "0.1.0".to_owned())]);
+    let old = "[[package]]\nname = \"rdrawcraft\"\nversion = \"0.1.0\"\n\n[[package]]\nname = \"serde\"\nversion = \"1.0.0\"\nsource = \"registry+https://github.com/rust-lang/crates.io-index\"\n";
+    assert_eq!(lock_members(old), [("rdrawcraft".to_owned(), "0.1.0".to_owned())]);
 }
 
-/// The values of `"app":"diacraft","version":"…"` in `text`: the examples of the control protocol's answers.
+/// The values of `"app":"rdrawcraft","version":"…"` in `text`: the examples of the control protocol's answers.
 fn example_versions(text: &str) -> Vec<String> {
-    let key = "\"app\":\"diacraft\",\"version\":\"";
+    let key = "\"app\":\"rdrawcraft\",\"version\":\"";
     text.match_indices(key).map(|(at, _)| text[at + key.len()..].split('"').next().unwrap_or("").to_owned()).collect()
 }
 
@@ -135,7 +135,7 @@ fn the_docs_examples_and_the_changelog_say_the_workspace_version() {
     let said = example_versions(&protocol);
     assert!(said.len() >= 2, "{said:?}: the examples of ui.inspect are not there");
     assert!(said.iter().all(|v| *v == version), "docs/control-protocol.md shows the versions {said:?}, the workspace says {version}");
-    assert_eq!(example_versions("{\"app\":\"diacraft\",\"version\":\"0.1.0\"}"), ["0.1.0"], "the check sees a version");
+    assert_eq!(example_versions("{\"app\":\"rdrawcraft\",\"version\":\"0.1.0\"}"), ["0.1.0"], "the check sees a version");
     // The release notes are for the version being made: the changelog's title block names it (a release is cut with `cargo xtask version set`, and then the notes are
     // settled, `docs/releasing.md`).
     let changelog = std::fs::read_to_string(xtask::root().join("site/changelog.html")).unwrap();
@@ -145,7 +145,7 @@ fn the_docs_examples_and_the_changelog_say_the_workspace_version() {
 }
 
 /// The owner's ruling (2026-11-26): the Features page (`site/features.html`) says what works in the release, and it is read again for every release. Its title block names the release, as the
-/// changelog's does, and every "DiaCraft <version>" it says is the workspace's: after `cargo xtask version set` this fails until the page is read again and its version moved (`docs/releasing.md`).
+/// changelog's does, and every "RDrawCraft <version>" it says is the workspace's: after `cargo xtask version set` this fails until the page is read again and its version moved (`docs/releasing.md`).
 #[test]
 fn the_features_page_says_the_workspace_version() {
     let version = workspace_version();
@@ -154,14 +154,18 @@ fn the_features_page_says_the_workspace_version() {
     assert_eq!(page.matches("<dt>Release</dt>").count(), 1, "site/features.html has one release in its title block");
     assert!(page.contains(&block), "site/features.html does not hold `{block}`: read the page again for {version} and move its version");
     let said = said_versions(&page);
-    assert!(!said.is_empty(), "the features page names its release in its words (\"DiaCraft {version}\")");
-    assert!(said.iter().all(|v| *v == version), "site/features.html says DiaCraft {said:?}, the workspace says {version}");
-    assert_eq!(said_versions("DiaCraft 0.1.0 and DiaCraft 0.2 and DiaCraft. And DiaCraft 1.2.3."), ["0.1.0", "1.2.3"], "the check sees a version");
+    assert!(!said.is_empty(), "the features page names its release in its words (\"RDrawCraft {version}\")");
+    assert!(said.iter().all(|v| *v == version), "site/features.html says RDrawCraft {said:?}, the workspace says {version}");
+    assert_eq!(
+        said_versions("RDrawCraft 0.1.0 and RDrawCraft 0.2 and RDrawCraft. And RDrawCraft 1.2.3."),
+        ["0.1.0", "1.2.3"],
+        "the check sees a version"
+    );
 }
 
-/// The versions `x.y.z` that follow "DiaCraft " in `text`.
+/// The versions `x.y.z` that follow "RDrawCraft " in `text`.
 fn said_versions(text: &str) -> Vec<String> {
-    text.match_indices("DiaCraft ")
+    text.match_indices("RDrawCraft ")
         .filter_map(|(at, key)| {
             let rest = &text[at + key.len()..];
             let word: String = rest.chars().take_while(|c| c.is_ascii_digit() || *c == '.').collect();

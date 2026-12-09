@@ -35,4 +35,4 @@
 {"command":"shape.resize","params":{"id":12,"x":0.25,"y":0.675,"width":2.0,"height":3.375}}
 {"command":"shape.resize","params":{"id":13,"x":3.45,"y":0.675,"width":2.0,"height":3.375}}
 {"command":"shape.resize","params":{"id":14,"x":6.65,"y":0.675,"width":2.0,"height":3.375}}
-{"command":"file.save_as","params":{"path":"integration-architecture.diacraft"}}
+{"command":"file.save_as","params":{"path":"integration-architecture.rdrawcraft"}}

@@ -52,8 +52,8 @@ pub struct WindowFlags {
     pub rulers: Option<bool>,
     /// `ShowGrid`: the grid shows.
     pub grid: Option<bool>,
-    /// `ShowPageBreaks`: the page breaks show (View, Show, Page Breaks; built). The engine reads it before DiaCraft's own data, which held the box
-    /// in every format before (`diacraft_engine::view::page_breaks_held`).
+    /// `ShowPageBreaks`: the page breaks show (View, Show, Page Breaks; built). The engine reads it before RDrawCraft's own data, which held the box
+    /// in every format before (`rdrawcraft_engine::view::page_breaks_held`).
     pub page_breaks: Option<bool>,
     /// `ShowGuides`: the guides show.
     pub guides: Option<bool>,

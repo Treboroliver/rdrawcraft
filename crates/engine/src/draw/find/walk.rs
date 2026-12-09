@@ -8,7 +8,7 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use diacraft_doc::{Document, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE, Shape, ShapeList, ShapeType};
+use rdrawcraft_doc::{Document, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE, Shape, ShapeList, ShapeType};
 
 use super::pattern::{Refused, Work};
 

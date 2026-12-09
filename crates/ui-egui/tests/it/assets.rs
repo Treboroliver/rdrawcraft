@@ -6,13 +6,13 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use diacraft_engine::Session;
-use diacraft_ui_egui::clock::Clock;
-use diacraft_ui_egui::splash::{ART_SIZE, SHOWN_FOR, SplashKind};
-use diacraft_ui_egui::{Asset, AssetHost, Bytes, DiacraftApp, Fetch};
 use egui::{Context, Key, Modifiers};
 use egui_kittest::Harness;
 use egui_kittest::kittest::Queryable;
+use rdrawcraft_engine::Session;
+use rdrawcraft_ui_egui::clock::Clock;
+use rdrawcraft_ui_egui::splash::{ART_SIZE, SHOWN_FOR, SplashKind};
+use rdrawcraft_ui_egui::{Asset, AssetHost, Bytes, Fetch, RdrawcraftApp};
 use serde_json::json;
 
 use crate::editing::key;
@@ -64,11 +64,11 @@ fn file(name: &str) -> Fetch {
 }
 
 fn splash_png() -> Fetch {
-    file("assets/branding/diacraft-splash.png")
+    file("assets/branding/rdrawcraft-splash.png")
 }
 
 fn cover_png() -> Fetch {
-    file("assets/branding/diacraft-cover.png")
+    file("assets/branding/rdrawcraft-cover.png")
 }
 
 fn licences() -> Fetch {
@@ -79,14 +79,14 @@ fn licences() -> Fetch {
 fn web_window(host: &Arc<Fake>, size: [f32; 2]) -> Window {
     let mut session = Session::new();
     session.execute("file.new", &json!({})).unwrap();
-    let app = DiacraftApp::new(session, None).with_asset_host(host.clone()).with_start_splash();
+    let app = RdrawcraftApp::new(session, None).with_asset_host(host.clone()).with_start_splash();
     window(app, size)
 }
 
 fn no_splash_window(host: &Arc<Fake>) -> Window {
     let mut session = Session::new();
     session.execute("file.new", &json!({})).unwrap();
-    window(DiacraftApp::new(session, None).with_asset_host(host.clone()), [1280.0, 800.0])
+    window(RdrawcraftApp::new(session, None).with_asset_host(host.clone()), [1280.0, 800.0])
 }
 
 // ----------------------------------------------------------------------------------------------------------------------------------- the splash
@@ -102,7 +102,7 @@ fn a_splash_whose_picture_is_on_its_way_is_a_panel_with_a_short_wait_and_its_tim
     assert!(w.state().element("splash.waiting").is_some(), "the panel says it is waiting");
     let panel = w.state().element("splash.panel").unwrap().rect;
     assert!(panel.width() > 500.0, "the panel has its size already: {panel:?}");
-    w.get_by_label(&format!("DiaCraft {}", env!("CARGO_PKG_VERSION")));
+    w.get_by_label(&format!("RDrawCraft {}", env!("CARGO_PKG_VERSION")));
     w.get_by_label("Third-party licences");
     assert!(host.wanted(Asset::Splash) >= 1, "the window asked for the picture");
     assert_eq!(host.wanted(Asset::Cover), 0, "and for nothing it does not need yet");
@@ -183,7 +183,7 @@ fn a_file_that_is_not_the_picture_is_told_in_words_and_not_decoded() {
 fn dense_window(host: &Arc<Fake>, ppp: f32, splash: bool) -> Window {
     let mut session = Session::new();
     session.execute("file.new", &json!({})).unwrap();
-    let app = DiacraftApp::new(session, None).with_asset_host(host.clone());
+    let app = RdrawcraftApp::new(session, None).with_asset_host(host.clone());
     let app = if splash { app.with_start_splash() } else { app };
     let mut w = Harness::builder().with_size([1280.0, 800.0]).with_pixels_per_point(ppp).build_eframe(|_| app.with_clock(Clock::manual()));
     w.rest();
@@ -203,7 +203,7 @@ fn on_a_dense_screen_the_web_splash_asks_for_no_cover_and_uses_the_one_the_file_
     let mut w = dense_window(&host, 2.0, true);
     assert_eq!(w.state().splash_kind(), Some(SplashKind::Start));
     assert!((w.state().element("splash.panel").unwrap().rect.size() - ART_SIZE).abs().max_elem() < 0.01, "836 × 470 points");
-    assert_eq!(panel_picture(&w), ("diacraft-splash".to_owned(), COPY), "until the cover is here, the copy scaled up");
+    assert_eq!(panel_picture(&w), ("rdrawcraft-splash".to_owned(), COPY), "until the cover is here, the copy scaled up");
     assert_eq!(host.wanted(Asset::Cover), 0, "the splash does not fetch the cover");
     key(&mut w, Key::Escape, Modifiers::NONE);
     run_command(&mut w, "window.backstage", json!({"page": "Home"}));
@@ -217,7 +217,7 @@ fn on_a_dense_screen_the_web_splash_asks_for_no_cover_and_uses_the_one_the_file_
     run_command(&mut w, "app.about", json!({}));
     w.rest();
     assert_eq!(w.state().splash_kind(), Some(SplashKind::About));
-    assert_eq!(panel_picture(&w), ("diacraft-cover".to_owned(), COVER), "About is painted from the cover the File view has");
+    assert_eq!(panel_picture(&w), ("rdrawcraft-cover".to_owned(), COVER), "About is painted from the cover the File view has");
     assert_eq!(host.wanted(Asset::Cover), asked, "nothing more is asked for");
     assert_eq!(host.taken(Asset::Cover), 1, "the texture is the File view's, made once");
     assert_eq!(w.state().ui_panics(), 0);
@@ -231,14 +231,14 @@ fn a_dense_splash_uses_a_cover_the_host_has_and_never_waits_for_one_it_has_not()
     host.answer(Asset::Splash, splash_png());
     host.answer(Asset::Cover, cover_png());
     let w = dense_window(&host, 2.0, true);
-    assert_eq!(panel_picture(&w), ("diacraft-cover".to_owned(), COVER));
+    assert_eq!(panel_picture(&w), ("rdrawcraft-cover".to_owned(), COVER));
     assert_eq!(host.wanted(Asset::Cover), 0, "used, not asked for");
     assert_eq!(host.taken(Asset::Cover), 1, "made into a texture, and the host let go of the bytes");
     let host = Arc::new(Fake::default());
     host.answer(Asset::Splash, splash_png());
     host.answer(Asset::Cover, Fetch::Failed("the cover picture could not be fetched (Failed to fetch)".to_owned()));
     let mut w = dense_window(&host, 2.0, true);
-    assert_eq!(panel_picture(&w), ("diacraft-splash".to_owned(), COPY));
+    assert_eq!(panel_picture(&w), ("rdrawcraft-splash".to_owned(), COPY));
     assert!(w.state().notice().is_none_or(|n| !n.contains("artwork")), "the splash says nothing of the cover");
     key(&mut w, Key::Escape, Modifiers::NONE);
     run_command(&mut w, "window.backstage", json!({"page": "Home"}));
@@ -250,7 +250,7 @@ fn a_dense_splash_uses_a_cover_the_host_has_and_never_waits_for_one_it_has_not()
     host.answer(Asset::Splash, splash_png());
     host.answer(Asset::Cover, cover_png());
     let w = dense_window(&host, 1.0, true);
-    assert_eq!(panel_picture(&w), ("diacraft-splash".to_owned(), COPY));
+    assert_eq!(panel_picture(&w), ("rdrawcraft-splash".to_owned(), COPY));
     assert_eq!(host.taken(Asset::Cover), 0);
 }
 
@@ -350,7 +350,7 @@ fn the_licence_list_is_asked_for_when_its_window_opens_and_the_window_waits_in_i
     assert_eq!(list.height(), before.height());
     assert!(before.width() - list.width() >= 0.0 && before.width() - list.width() <= 16.0, "{list:?} in {before:?}");
     assert_eq!(list.min, before.min);
-    w.get_by_label("DiaCraft: third-party licences (the web build)");
+    w.get_by_label("RDrawCraft: third-party licences (the web build)");
 }
 
 #[test]
@@ -428,7 +428,7 @@ fn empty_shape_search_fetches_its_illustration_and_paints_it_only_in_the_empty_g
 
 /// An uploaded illustration may stay in the cache after its pane closes. Check the actual visible mesh.
 fn painted(w: &Window, asset: Asset) -> bool {
-    let name = format!("diacraft-{}", asset.key());
+    let name = format!("rdrawcraft-{}", asset.key());
     let manager = w.ctx.tex_manager();
     let textures = manager.read();
     w.output().shapes.iter().any(|clipped| {

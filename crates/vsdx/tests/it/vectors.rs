@@ -2,8 +2,8 @@
 //! names its vector, `V<n>` of the spec it is in. The vectors that are another crate's (the writer's, the calculator's, the renderer's) are not
 //! here: `docs/file-format-parity.md` lists them by owner.
 
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape};
-use diacraft_vsdx::{DiacraftPart, Limits, Variant};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape};
+use rdrawcraft_vsdx::{Limits, RdrawcraftPart, Variant};
 
 use crate::{read_ok, read_with};
 
@@ -12,9 +12,9 @@ fn document_a_connection_string_to_a_share_is_read_and_kept_and_nothing_is_opene
     // The reader opens no file and no connection: the element is kept whole in the document's own list, and the open makes no access.
     let extra = r#"<DataConnections><DataConnection ConnectionString="Data Source=\\host\share\x" Command="select 1"/></DataConnections>"#;
     let (doc, report) = read_ok(&VsdxBuilder::new().document_extra(extra).build());
-    let diacraft_doc::RawNode::Element(e) = &doc.passthrough.iter().next().unwrap().node else { panic!("an element") };
+    let rdrawcraft_doc::RawNode::Element(e) = &doc.passthrough.iter().next().unwrap().node else { panic!("an element") };
     assert_eq!(&*e.name, "DataConnections");
-    let diacraft_doc::RawNode::Element(c) = &e.children[0] else { panic!("an element") };
+    let rdrawcraft_doc::RawNode::Element(c) = &e.children[0] else { panic!("an element") };
     assert_eq!(c.attrs.get("ConnectionString"), Some(r"Data Source=\\host\share\x"));
     assert_eq!(report.warnings, Vec::<String>::new());
 }
@@ -28,7 +28,7 @@ fn document_a_cell_def_and_a_section_def_are_read_with_no_error_and_both_kept() 
         .passthrough
         .iter()
         .map(|p| match &p.node {
-            diacraft_doc::RawNode::Element(e) => e.name.to_string(),
+            rdrawcraft_doc::RawNode::Element(e) => e.name.to_string(),
             _ => String::new(),
         })
         .collect();
@@ -42,7 +42,7 @@ fn document_a_cell_def_and_a_section_def_are_read_with_no_error_and_both_kept() 
 fn masters_a_stencil_with_no_page_part_and_one_page_without_a_rel_is_a_stencil_with_no_drawing_pages() {
     let b = VsdxBuilder::new().document_type("application/vnd.ms-visio.stencil.main+xml").page(PageSpec::new(0, "P").without_part());
     let (doc, report) = read_ok(&b.build());
-    assert_eq!(report.variant, Some(Variant { kind: diacraft_vsdx::Kind::Stencil, macro_enabled: false }));
+    assert_eq!(report.variant, Some(Variant { kind: rdrawcraft_vsdx::Kind::Stencil, macro_enabled: false }));
     assert_eq!(doc.pages.len(), 1);
     assert!(doc.pages.get(0).unwrap().shapes.is_empty() && doc.pages.get(0).unwrap().rel_id.is_none());
     assert_eq!(report.stats.shapes_per_page, [0]);
@@ -50,14 +50,14 @@ fn masters_a_stencil_with_no_page_part_and_one_page_without_a_rel_is_a_stencil_w
 }
 
 #[test]
-fn preservation_another_writers_solution_is_not_diacrafts_and_the_name_is_case_sensitive() {
-    // `Name="Acme"` and `Name="diacraft"` are no DiaCraft data: the report says there is none, and the solution's part is not read as one.
+fn preservation_another_writers_solution_is_not_rdrawcrafts_and_the_name_is_case_sensitive() {
+    // `Name="Acme"` and `Name="rdrawcraft"` are no RDrawCraft data: the report says there is none, and the solution's part is not read as one.
     let acme = r#"<SolutionXML Name="Acme"><Data/></SolutionXML>"#;
     let (_, report) = read_ok(&VsdxBuilder::new().solution("Acme", acme).build());
-    assert_eq!(report.diacraft, Some(DiacraftPart::Absent));
-    let lower = r#"<SolutionXML Name="diacraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"/></SolutionXML>"#;
-    let (_, report) = read_ok(&VsdxBuilder::new().solution("diacraft", lower).build());
-    assert_eq!(report.diacraft, Some(DiacraftPart::Absent), "the API treats the name as case-sensitive");
+    assert_eq!(report.rdrawcraft, Some(RdrawcraftPart::Absent));
+    let lower = r#"<SolutionXML Name="rdrawcraft"><dc:Data xmlns:dc="urn:app.diacraft:extension" dc:version="1"/></SolutionXML>"#;
+    let (_, report) = read_ok(&VsdxBuilder::new().solution("rdrawcraft", lower).build());
+    assert_eq!(report.rdrawcraft, Some(RdrawcraftPart::Absent), "the API treats the name as case-sensitive");
 }
 
 #[test]
@@ -94,9 +94,9 @@ fn package_the_extension_that_disagrees_with_the_content_type_is_told_to_the_cal
     // The bytes carry no name, so the reader gives the variant and the caller (`file.open`) compares it with the extension.
     let b = VsdxBuilder::new().document_type("application/vnd.ms-visio.stencil.main+xml");
     let (_, report) = read_with(&b.build(), &Limits::default());
-    let why = diacraft_vsdx::check_extension(report.variant, "vsdm").unwrap();
+    let why = rdrawcraft_vsdx::check_extension(report.variant, "vsdm").unwrap();
     assert!(why.contains("extension") && why.contains("stencil"), "{why}");
-    assert_eq!(diacraft_vsdx::check_extension(report.variant, "vssx"), None);
+    assert_eq!(rdrawcraft_vsdx::check_extension(report.variant, "vssx"), None);
 }
 
 #[test]

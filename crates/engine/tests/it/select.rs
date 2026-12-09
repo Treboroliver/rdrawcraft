@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, ForeignData, RawAttrs, RowKey, Shape, ShapeList, ShapeType, Value};
-use diacraft_engine::Session;
+use rdrawcraft_doc::{Cell, CellAddr, ForeignData, RawAttrs, RowKey, Shape, ShapeList, ShapeType, Value};
+use rdrawcraft_engine::Session;
 use serde_json::{Value as Json, json};
 
 use crate::shapeops::{Build, assert_unchanged, error_of, ids, line, put, rect, session_with};
@@ -122,7 +122,7 @@ fn types_ticked_together_pick_every_shape_of_any_of_them_in_page_order() {
 fn a_metafile_is_told_by_the_picture_when_the_shape_names_no_type() {
     let mut emf = picture(1, "x");
     emf.foreign = Some(Arc::new(ForeignData {
-        picture: Some(Arc::new(diacraft_doc::Media {
+        picture: Some(Arc::new(rdrawcraft_doc::Media {
             part: Arc::from("/visio/media/a.emf"),
             content_type: Arc::from("image/x-emf"),
             bytes: Arc::from(&[][..]),
@@ -132,7 +132,7 @@ fn a_metafile_is_told_by_the_picture_when_the_shape_names_no_type() {
     let mut png = emf.clone();
     png.id = 2;
     png.foreign = Some(Arc::new(ForeignData {
-        picture: Some(Arc::new(diacraft_doc::Media {
+        picture: Some(Arc::new(rdrawcraft_doc::Media {
             part: Arc::from("/visio/media/a.png"),
             content_type: Arc::from("image/png"),
             bytes: Arc::from(&[][..]),
@@ -257,7 +257,7 @@ fn a_list_of_too_many_words_is_refused_before_any_is_read() {
 
 #[test]
 fn a_page_with_more_shapes_than_a_selection_reads_says_how_many_it_left_unread() {
-    let most = diacraft_engine::draw::MAX_SELECT_TYPE_SHAPES;
+    let most = rdrawcraft_engine::draw::MAX_SELECT_TYPE_SHAPES;
     let mut s = blank_session();
     put(&mut s, (1..=u32::try_from(most + 10).unwrap()).map(|id| Build::new(id, 1.0, 1.0).build()).collect());
     let answer = run(&mut s, "select.by_type", json!({"types": ["shape"]}));
@@ -524,12 +524,12 @@ fn a_loop_too_complex_for_the_shapes_it_is_set_over_is_refused_in_words_and_the_
     let simple = json!([[-1.0, -1.0], [61.0, -1.0], [61.0, 51.0], [-1.0, 51.0]]);
     let answer = run(&mut s, "select.by_region", json!({"polygon": simple, "partial": true}));
     assert_eq!(ids(&answer, "ids").len(), 3_000);
-    assert!(answer["work"].as_u64().unwrap() <= u64::try_from(diacraft_engine::draw::MAX_SELECT_WORK).unwrap(), "{answer}");
+    assert!(answer["work"].as_u64().unwrap() <= u64::try_from(rdrawcraft_engine::draw::MAX_SELECT_WORK).unwrap(), "{answer}");
 }
 
 #[test]
 fn a_page_with_more_shapes_than_a_net_reads_says_how_many_it_left_unread() {
-    let most = diacraft_engine::draw::MAX_SELECT_REGION_SHAPES;
+    let most = rdrawcraft_engine::draw::MAX_SELECT_REGION_SHAPES;
     let mut s = blank_session();
     put(&mut s, (1..=u32::try_from(most + 7).unwrap()).map(|id| rect(id, (1.0, 1.0, 1.5, 1.5)).build()).collect());
     let answer = run(&mut s, "select.by_region", json!({"rect": [0.0, 0.0, 9.0, 9.0]}));
@@ -543,15 +543,15 @@ fn a_shape_whose_geometry_is_hostile_costs_the_budget_and_is_taken_by_its_box() 
     let huge = format!("POLYLINE(0,0{})", ",0.55,0.55".repeat(500_000));
     let mut shape = rect(1, (1.0, 1.0, 2.0, 2.0)).build();
     let sheet = Arc::make_mut(&mut shape.sheet);
-    let mut section = diacraft_doc::Section::new("Geometry", Some(1));
-    let mut row = diacraft_doc::Row { ix: Some(1), row_type: Some(Arc::from("MoveTo")), ..diacraft_doc::Row::default() };
-    row.cells.insert(diacraft_doc::CellName::new("X"), length(0.0));
-    row.cells.insert(diacraft_doc::CellName::new("Y"), length(0.0));
+    let mut section = rdrawcraft_doc::Section::new("Geometry", Some(1));
+    let mut row = rdrawcraft_doc::Row { ix: Some(1), row_type: Some(Arc::from("MoveTo")), ..rdrawcraft_doc::Row::default() };
+    row.cells.insert(rdrawcraft_doc::CellName::new("X"), length(0.0));
+    row.cells.insert(rdrawcraft_doc::CellName::new("Y"), length(0.0));
     section.rows.push(Arc::new(row));
-    let mut poly = diacraft_doc::Row { ix: Some(2), row_type: Some(Arc::from("PolylineTo")), ..diacraft_doc::Row::default() };
-    poly.cells.insert(diacraft_doc::CellName::new("X"), length(1.0));
-    poly.cells.insert(diacraft_doc::CellName::new("Y"), length(1.0));
-    poly.cells.insert(diacraft_doc::CellName::new("A"), text_cell(&huge).with_unit("POLYLINE"));
+    let mut poly = rdrawcraft_doc::Row { ix: Some(2), row_type: Some(Arc::from("PolylineTo")), ..rdrawcraft_doc::Row::default() };
+    poly.cells.insert(rdrawcraft_doc::CellName::new("X"), length(1.0));
+    poly.cells.insert(rdrawcraft_doc::CellName::new("Y"), length(1.0));
+    poly.cells.insert(rdrawcraft_doc::CellName::new("A"), text_cell(&huge).with_unit("POLYLINE"));
     section.rows.push(Arc::new(poly));
     sheet.sections.push(Arc::new(section));
     let mut s = session_with(vec![shape]);
@@ -566,14 +566,14 @@ fn a_shape_whose_geometry_is_hostile_costs_the_budget_and_is_taken_by_its_box() 
 fn far_curve(far: f64) -> Shape {
     let mut shape = rect(1, (1.0, 1.0, 2.0, 2.0)).build();
     let sheet = Arc::make_mut(&mut shape.sheet);
-    let mut section = diacraft_doc::Section::new("Geometry", Some(1));
-    let mut start = diacraft_doc::Row { ix: Some(1), row_type: Some(Arc::from("MoveTo")), ..diacraft_doc::Row::default() };
-    start.cells.insert(diacraft_doc::CellName::new("X"), length(0.0));
-    start.cells.insert(diacraft_doc::CellName::new("Y"), length(0.0));
+    let mut section = rdrawcraft_doc::Section::new("Geometry", Some(1));
+    let mut start = rdrawcraft_doc::Row { ix: Some(1), row_type: Some(Arc::from("MoveTo")), ..rdrawcraft_doc::Row::default() };
+    start.cells.insert(rdrawcraft_doc::CellName::new("X"), length(0.0));
+    start.cells.insert(rdrawcraft_doc::CellName::new("Y"), length(0.0));
     section.rows.push(Arc::new(start));
-    let mut curve = diacraft_doc::Row { ix: Some(2), row_type: Some(Arc::from("RelCubBezTo")), ..diacraft_doc::Row::default() };
+    let mut curve = rdrawcraft_doc::Row { ix: Some(2), row_type: Some(Arc::from("RelCubBezTo")), ..rdrawcraft_doc::Row::default() };
     for (name, value) in [("X", 1.0), ("Y", 1.0), ("A", far), ("B", far), ("C", -far), ("D", far)] {
-        curve.cells.insert(diacraft_doc::CellName::new(name), text_cell(&format!("{value}")));
+        curve.cells.insert(rdrawcraft_doc::CellName::new(name), text_cell(&format!("{value}")));
     }
     section.rows.push(Arc::new(curve));
     sheet.sections.push(Arc::new(section));
@@ -582,7 +582,7 @@ fn far_curve(far: f64) -> Shape {
 
 #[test]
 fn a_curve_with_control_points_far_away_is_not_cut_into_millions_of_pieces_and_the_shape_is_taken_by_its_box() {
-    let most = u64::try_from(diacraft_engine::draw::MAX_SHAPE_POINTS).unwrap();
+    let most = u64::try_from(rdrawcraft_engine::draw::MAX_SHAPE_POINTS).unwrap();
     for far in [1.0e7, 1.0e10, 1.0e14] {
         let mut s = session_with(vec![far_curve(far)]);
         // A triangle is no net, so the paths are cut into pieces for the tests against its edges; the shape's box is wholly in it.
@@ -615,8 +615,12 @@ fn instances_of_a_listing_master(count: u32, list: &str, locked: &[u32]) -> Sess
     let mut master_shape = Build::new(1, 1.0, 1.0).cell("LayerMember", text_cell(list)).build();
     master_shape.master = None;
     s.edit("a master", |doc| {
-        doc.add_master(diacraft_doc::Master { id: 5, shapes: ShapeList::from_vec(vec![Arc::new(master_shape)]), ..diacraft_doc::Master::default() })
-            .unwrap();
+        doc.add_master(rdrawcraft_doc::Master {
+            id: 5,
+            shapes: ShapeList::from_vec(vec![Arc::new(master_shape)]),
+            ..rdrawcraft_doc::Master::default()
+        })
+        .unwrap();
         Ok(())
     })
     .unwrap();
@@ -676,7 +680,7 @@ fn an_instance_with_no_list_of_its_own_is_on_no_layer_for_the_selections_as_for_
 
 #[test]
 fn a_layer_list_of_a_megabyte_that_every_shape_holds_is_not_read_for_any_of_them() {
-    let (count, cap) = (76_000u32, u64::try_from(diacraft_engine::draw::MAX_SELECT_TYPE_SHAPES).unwrap());
+    let (count, cap) = (76_000u32, u64::try_from(rdrawcraft_engine::draw::MAX_SELECT_TYPE_SHAPES).unwrap());
     let mut s = holding(count, 1 << 20);
     // The yardstick: what the page costs to read with a layer list that is short.
     let answer = run(&mut s, "select.by_type", json!({"layers": ["Pipes"]}));

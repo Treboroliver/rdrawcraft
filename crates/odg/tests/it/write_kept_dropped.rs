@@ -4,7 +4,7 @@
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Shape, Value};
+use rdrawcraft_doc::{Cell, CellName, Document, Shape, Value};
 
 use crate::drawing::Drawing;
 use crate::drawing::cm;
@@ -101,7 +101,7 @@ fn an_edit_that_leaves_the_fill_keeps_the_picture_attributes(save: &Saver) {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------------
-// Gap 3: the Connectors table keeps `draw:line-skew` until DiaCraft routes the connector anew.
+// Gap 3: the Connectors table keeps `draw:line-skew` until RDrawCraft routes the connector anew.
 
 /// A shape and a curved connector glued to its right side middle, with a skew and its path.
 pub(crate) fn skewed_drawing() -> Drawing {
@@ -115,7 +115,7 @@ pub(crate) fn tag_of<'a>(content: &'a str, name: &str) -> &'a str {
     &content[start..=end]
 }
 
-/// R8, `draw:line-skew`: "remove when DiaCraft routes the connector anew; kept until then". A move of the glued shape that has the engine route the connector
+/// R8, `draw:line-skew`: "remove when RDrawCraft routes the connector anew; kept until then". A move of the glued shape that has the engine route the connector
 /// again (its `svg:d` is written) takes the skew with the route; a save that writes no route (the line weight edited, or the other shape moved) keeps it.
 fn the_skew_goes_with_a_route_written_anew_and_stays_otherwise(save: &Saver) {
     // Kept: the connector's line weight is edited and no route is written.
@@ -272,7 +272,7 @@ fn a_new_shape_is_written_on_the_layer_it_is_on(save: &Saver) {
 // Gap 2 and item 5: the text rows. A paragraph's and a run's style keep each value "while its cell is unchanged": an edit of one cell writes that
 // cell's attributes into a copy of the style the file has, and every other attribute stays as the file has it.
 
-use diacraft_doc::{Row, TextPart};
+use rdrawcraft_doc::{Row, TextPart};
 
 use crate::write_runs::{chars, id_of as shape_id, set_parts, the_shape};
 
@@ -749,7 +749,7 @@ fn lo_kept_dropped_read() {
     let out = lo_folder().join("out");
     let read_one = |name: &str| {
         let bytes = std::fs::read(out.join(name)).unwrap_or_else(|e| panic!("out/{name}: run LibreOffice first ({e})"));
-        diacraft_odg::read(&bytes, &diacraft_odg::Limits::default()).unwrap_or_else(|e| panic!("out/{name} did not read: {e}")).0
+        rdrawcraft_odg::read(&bytes, &rdrawcraft_odg::Limits::default()).unwrap_or_else(|e| panic!("out/{name} did not read: {e}")).0
     };
     let cell = |doc: &Document, section: &str, ix: u32, name: &str| -> Option<f64> {
         let shape = doc.pages.get(0)?.shapes.iter().find(|s| s.sheet.sections.iter().any(|x| x.name.as_str() == section))?;

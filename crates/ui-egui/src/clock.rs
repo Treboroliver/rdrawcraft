@@ -51,7 +51,7 @@ impl Clock {
 
     /// A clock that goes `step` further each time it is read, to see what a slow machine does to the window: the window reads it once a frame, so every
     /// frame takes `step` more of the window's time, and a timer of 150 ms runs out after a few frames **on any machine, every time**. For the tests' hook
-    /// (`DIACRAFT_TEST_CLOCK=tick:60`), never for the application.
+    /// (`RDRAWCRAFT_TEST_CLOCK=tick:60`), never for the application.
     pub fn ticking(step: Duration) -> Clock {
         Clock(Kind::Ticking(Arc::new(Mutex::new(Duration::ZERO)), step))
     }

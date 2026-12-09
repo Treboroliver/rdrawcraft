@@ -1,21 +1,21 @@
 //! The after-save check's remaining misses and false alarms, from the gate's vectors. Each test is the plain visit a person can make (`file.open`, then
-//! `file.save_as` to `.diacraft`, then from it to the file's own format, one leg a session), on files built here from the structure the vector's note gives: the OASIS ODF standard for the
+//! `file.save_as` to `.rdrawcraft`, then from it to the file's own format, one leg a session), on files built here from the structure the vector's note gives: the OASIS ODF standard for the
 //! `.odg` files, the testkit's VSDX builder for the VSDX files.
 
-use diacraft_doc::{Document, Row, Section, Shape};
-use diacraft_engine::check::{self, Class};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder};
+use rdrawcraft_doc::{Document, Row, Section, Shape};
+use rdrawcraft_engine::check::{self, Class};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder};
 
 use crate::native_common::{Dir, opened};
 use crate::odg_build::Drawing;
 use crate::save_check_misses::{ENDS, LINKS, all, drawing, graphic_styles, leg, named, parse, png, resolved};
 
-/// The plain visit of `source` (a file of the extension `ext`): what each leg named, and the directory that holds `a.<ext>`, `b.diacraft` and `c.<ext>`.
+/// The plain visit of `source` (a file of the extension `ext`): what each leg named, and the directory that holds `a.<ext>`, `b.rdrawcraft` and `c.<ext>`.
 fn visit(source: &[u8], ext: &str) -> (Vec<String>, Vec<String>, Dir) {
     let dir = Dir::new();
     dir.write(&format!("a.{ext}"), source);
-    let first = leg(&dir, &format!("a.{ext}"), "b.diacraft");
-    let second = leg(&dir, "b.diacraft", &format!("c.{ext}"));
+    let first = leg(&dir, &format!("a.{ext}"), "b.rdrawcraft");
+    let second = leg(&dir, "b.rdrawcraft", &format!("c.{ext}"));
     (named(&first), named(&second), dir)
 }
 
@@ -40,7 +40,7 @@ fn grouped_on_standard() -> Vec<u8> {
 
 /// **Vector 1 (`odg-group-member-parent`): the members of a group keep their style's parent on the plain visit.** The `.odg` model writer took a group that holds no `.odg` data of its own (a
 /// `draw:g` with no attribute) for a new one, and flattened its members with it: their styles lost `standard` as their parent, and with it the fill colour, the line colour and the shadow a program
-/// reads (the colours rode only in DiaCraft's own data), while the rectangle beside the group kept it. Red on `f79c5a0b`: the members' styles have no parent.
+/// reads (the colours rode only in RDrawCraft's own data), while the rectangle beside the group kept it. Red on `f79c5a0b`: the members' styles have no parent.
 #[test]
 fn the_members_of_a_group_keep_their_style_s_parent_on_the_plain_visit() {
     let source = grouped_on_standard();
@@ -48,7 +48,7 @@ fn the_members_of_a_group_keep_their_style_s_parent_on_the_plain_visit() {
     assert_eq!((first, second), (Vec::<String>::new(), Vec::<String>::new()));
     let written = dir.read("c.odg");
     // The three rectangles (the page has a name too, and no style).
-    // (The group, which had no name, is written with the name `Group_1` its entry in DiaCraft's own data is found by.)
+    // (The group, which had no name, is written with the name `Group_1` its entry in RDrawCraft's own data is found by.)
     let shapes = |bytes: &[u8]| -> Vec<crate::save_check_misses::Said> {
         resolved(bytes, &FROM_STANDARD).into_iter().filter(|(name, _)| ["M1", "M2", "Top"].contains(&name.as_str())).collect()
     };
@@ -135,7 +135,7 @@ fn shape_named<'a>(doc: &'a Document, name: &str) -> &'a Shape {
 
 /// **Vector 3 (`odg-text-fallback-and-edges`): the words of a picture come back from the plain visit.** The reader read nothing of a picture frame's `draw:image` but its picture, so the paragraph it
 /// held (the words LibreOffice draws on the picture) was in no drawing and in no file written from one, and the check had nothing to compare. The reader keeps them whole on the picture (they are
-/// not the shape's text), the `.diacraft` file holds them as it holds every kept element, and the `.odg` model writer writes them back inside the `draw:image` they were in; the check
+/// not the shape's text), the `.rdrawcraft` file holds them as it holds every kept element, and the `.odg` model writer writes them back inside the `draw:image` they were in; the check
 /// counts them as text when they do not come back. Red on `f79c5a0b`: the written `draw:image` holds no words.
 #[test]
 fn the_words_of_a_picture_frame_come_back_from_the_plain_visit() {
@@ -151,9 +151,9 @@ fn the_words_of_a_picture_frame_come_back_from_the_plain_visit() {
         let page = std::sync::Arc::make_mut(doc.pages.get_mut(0).unwrap());
         let shape = std::sync::Arc::make_mut(page.shapes.get_mut(0).unwrap());
         let foreign = std::sync::Arc::make_mut(shape.foreign.as_mut().unwrap());
-        foreign.ext.make_mut().odf.kept = diacraft_doc::Passthrough::new();
+        foreign.ext.make_mut().odf.kept = rdrawcraft_doc::Passthrough::new();
     };
-    assert_eq!(named_with(&dir, "b.diacraft", "d.odg", lost), vec![Class::Text.id().to_owned()]);
+    assert_eq!(named_with(&dir, "b.rdrawcraft", "d.odg", lost), vec![Class::Text.id().to_owned()]);
     // A picture whose image holds only an empty paragraph (as LibreOffice writes every one) keeps nothing, as before.
     let bare = drawing(
         "",
@@ -168,7 +168,7 @@ fn the_words_of_a_picture_frame_come_back_from_the_plain_visit() {
     assert!(foreign.ext.get().is_none_or(|data| data.odf.kept.is_empty()), "{foreign:?}");
 }
 
-/// The same picture through VSDX and back: a VSDX file has no place for the words of a picture, and DiaCraft's carrier in it holds them (the shape's data), so that they come back to an `.odg`.
+/// The same picture through VSDX and back: a VSDX file has no place for the words of a picture, and RDrawCraft's carrier in it holds them (the shape's data), so that they come back to an `.odg`.
 #[test]
 fn the_words_of_a_picture_frame_cross_to_vsdx_and_back() {
     let dir = Dir::new();
@@ -236,10 +236,10 @@ fn plant(doc: &mut Document, section: &str, nth: usize, at: usize, cell: &str, v
     let place = sheet.sections.iter().enumerate().filter(|(_, s)| s.name.as_str() == section).nth(nth).map(|(i, _)| i).unwrap();
     let section = std::sync::Arc::make_mut(sheet.sections.get_mut(place).unwrap());
     let row = std::sync::Arc::make_mut(section.rows.get_mut(at).unwrap());
-    row.cells.get_mut(cell).unwrap().value = Some(diacraft_doc::Value::from_text(value));
+    row.cells.get_mut(cell).unwrap().value = Some(rdrawcraft_doc::Value::from_text(value));
 }
 
-/// The classes a save of the drawing at `from` (a `.diacraft` file) as `to` names, with `tamper` planted in the file read back.
+/// The classes a save of the drawing at `from` (a `.rdrawcraft` file) as `to` names, with `tamper` planted in the file read back.
 fn named_with(dir: &Dir, from: &str, to: &str, tamper: impl FnMut(&mut Document) + 'static) -> Vec<String> {
     let said = check::with_tamper(tamper, || leg(dir, from, to));
     named(&said)
@@ -262,7 +262,7 @@ fn two_paragraph_rows_of_one_ix_written_back_as_they_were_name_nothing() {
     assert_eq!(rows_of(&dir.path("a.vsdx"), "Paragraph"), both, "the reader keeps both rows, in order");
     assert_eq!(rows_of(&dir.path("c.vsdx"), "Paragraph"), both, "and the visit writes both back");
     // A loss in the second row is still named.
-    let planted = named_with(&dir, "b.diacraft", "d.vsdx", |doc| plant(doc, "Paragraph", 0, 1, "HorzAlign", "2"));
+    let planted = named_with(&dir, "b.rdrawcraft", "d.vsdx", |doc| plant(doc, "Paragraph", 0, 1, "HorzAlign", "2"));
     assert_eq!(planted, vec![Class::TextFormatting.id().to_owned()]);
 }
 
@@ -281,7 +281,7 @@ fn two_paragraph_sections_written_back_as_they_were_name_nothing() {
     ];
     assert_eq!(rows_of(&dir.path("a.vsdx"), "Paragraph"), both, "the reader keeps both sections, in order");
     assert_eq!(rows_of(&dir.path("c.vsdx"), "Paragraph"), both);
-    let planted = named_with(&dir, "b.diacraft", "d.vsdx", |doc| plant(doc, "Paragraph", 1, 0, "HorzAlign", "2"));
+    let planted = named_with(&dir, "b.rdrawcraft", "d.vsdx", |doc| plant(doc, "Paragraph", 1, 0, "HorzAlign", "2"));
     assert_eq!(planted, vec![Class::TextFormatting.id().to_owned()]);
 }
 
@@ -305,6 +305,6 @@ fn deleted_geometry_rows_and_rows_with_no_ix_name_nothing() {
     assert_eq!(keys(&dir.path("c.vsdx")), wanted, "the numbers written are the ones read");
     assert_eq!(rows_of(&dir.path("a.vsdx"), "Geometry"), rows_of(&dir.path("c.vsdx"), "Geometry"), "every cell of the outline");
     // A loss in the row of `IX` 3 that is not deleted is still named.
-    let planted = named_with(&dir, "b.diacraft", "d.vsdx", |doc| plant(doc, "Geometry", 0, 3, "Y", "0.5"));
+    let planted = named_with(&dir, "b.rdrawcraft", "d.vsdx", |doc| plant(doc, "Geometry", 0, 3, "Y", "0.5"));
     assert_eq!(planted, vec![Class::Geometry.id().to_owned()]);
 }

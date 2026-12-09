@@ -18,7 +18,7 @@ use super::geom::{self, Basis, Handle, P};
 use super::gesture::{Gesture, Mode, page_cursor, rotation_handle};
 use super::scene::{Item, Kind, Scene};
 use super::{Cx, HANDLE_REACH};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::{Tokens, select};
 
 /// How far the arc of the rotation glyph runs, in degrees, and where it starts: round most of a circle, from just right of the top, clockwise on the screen, to just left of
@@ -281,7 +281,7 @@ fn paint_ends(painter: &Painter, t: &Tokens, cx: &Cx, item: &Item) {
     }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The shapes of the selection on the page of `scene`, the primary first.
     pub(super) fn selected_items<'a>(&self, scene: &'a Scene) -> Vec<&'a Item> {
         self.ui.edit.selection.iter().filter_map(|id| scene.get(*id)).collect()

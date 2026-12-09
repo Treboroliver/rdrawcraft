@@ -2,18 +2,18 @@
 //!
 //! The shape's `EventDblClick` is read where the sheet finds it (the shape, its master, a style), and **never worked out**: an action cell is data, so the
 //! formula is looked at for the one call this module is about. `OPENGROUPWIN()` (and its old spelling `_OPENGROUPWIN()`) opens a group in a window of its own,
-//! where its members can be edited apart. **No group window exists in DiaCraft** (a project rule): a double click on a **group** whose cell calls it
+//! where its members can be edited apart. **No group window exists in RDrawCraft** (a project rule): a double click on a **group** whose cell calls it
 //! opens nothing, and the status bar says so ([`NO_GROUP_WINDOWS`]); on a shape that is no group the call does nothing, and says nothing (no error for it). Either way the
 //! call stands in for the double click's default, so no text box opens.
 //!
 //! A cell that does not call it, one that does not parse and a shape with none are the default: the text of the shape is edited ([`DoubleClick::EditText`]). The formula is
 //! walked with a stack of its own, so a tree of any depth the parser makes is looked at without recursion.
 
-use diacraft_doc::{CellAddr, Document, FormulaSlot, Owner, Resolver, ShapeType, SheetRef};
-use diacraft_formula::Expr;
+use rdrawcraft_doc::{CellAddr, Document, FormulaSlot, Owner, Resolver, ShapeType, SheetRef};
+use rdrawcraft_formula::Expr;
 
 /// What the status bar says when a double click would open a group's window: that it would, and that there are none.
-pub const NO_GROUP_WINDOWS: &str = "Double clicking this group opens a group window, and DiaCraft has no group windows, so nothing was opened.";
+pub const NO_GROUP_WINDOWS: &str = "Double clicking this group opens a group window, and RDrawCraft has no group windows, so nothing was opened.";
 
 /// What a double click on a shape comes to.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

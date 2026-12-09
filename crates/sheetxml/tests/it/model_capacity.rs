@@ -11,12 +11,12 @@
 use std::process::Command;
 use std::sync::Arc;
 
-use diacraft_container::Limits;
-use diacraft_container::xml::{El, parse_with, to_bytes};
-use diacraft_doc::{Cell, CellAddr, Document, Page, Shape, ShapeList, Value};
-use diacraft_sheetxml::model::{Budget, CodecError, MemBlobs, PartRole, PartSource, URN, decode_from, decode_shape, open_limits, save_parts};
+use rdrawcraft_container::Limits;
+use rdrawcraft_container::xml::{El, parse_with, to_bytes};
+use rdrawcraft_doc::{Cell, CellAddr, Document, Page, Shape, ShapeList, Value};
+use rdrawcraft_sheetxml::model::{Budget, CodecError, MemBlobs, PartRole, PartSource, URN, decode_from, decode_shape, open_limits, save_parts};
 #[cfg(target_os = "linux")]
-use diacraft_sheetxml::model::{OPEN_ITEMS, OPEN_MODEL_BYTES};
+use rdrawcraft_sheetxml::model::{OPEN_ITEMS, OPEN_MODEL_BYTES};
 
 use super::model_util::native_limits;
 

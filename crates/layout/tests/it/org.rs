@@ -1,8 +1,8 @@
 //! The org chart layout: a tree in which each manager says how its reports are set out, side by side under it or in a column to one side.
 //! The rules are ours, so a vector is a property of the result.
 
-use diacraft_layout::{Direction, Error, Node, OrgSettings, Spread, Work, org_chart, org_chart_with};
 use proptest::prelude::*;
+use rdrawcraft_layout::{Direction, Error, Node, OrgSettings, Spread, Work, org_chart, org_chart_with};
 
 use crate::support::{near, node, overlapping, top_left};
 
@@ -21,8 +21,8 @@ fn boss_and_reports(kids: usize) -> (Vec<Node>, Vec<(u32, u32)>) {
     (nodes, edges)
 }
 
-fn graph(nodes: Vec<Node>, edges: Vec<(u32, u32)>) -> diacraft_layout::Graph {
-    diacraft_layout::Graph { nodes, edges }
+fn graph(nodes: Vec<Node>, edges: Vec<(u32, u32)>) -> rdrawcraft_layout::Graph {
+    rdrawcraft_layout::Graph { nodes, edges }
 }
 
 #[test]
@@ -182,7 +182,7 @@ fn too_much_work_is_refused_before_it_is_done() {
     let (nodes, edges) = boss_and_reports(50);
     let g = graph(nodes, edges);
     let mut work = Work::new();
-    work.charge(diacraft_layout::MAX_WORK - 10).unwrap();
+    work.charge(rdrawcraft_layout::MAX_WORK - 10).unwrap();
     let err = org_chart_with(&g, &at(Direction::TopToBottom, &[], 0.5, 0.5), &mut work).unwrap_err();
     assert!(matches!(err, Error::TooLarge(_)), "{err}");
 }

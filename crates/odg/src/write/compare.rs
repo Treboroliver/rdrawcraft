@@ -18,7 +18,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use diacraft_doc::{Connect, Document, Page, Shape, ShapeList, ShapeType};
+use rdrawcraft_doc::{Connect, Document, Page, Shape, ShapeList, ShapeType};
 
 use super::own::{self, Frame, Pose};
 use super::route::{self, Route};
@@ -71,17 +71,17 @@ pub(crate) struct ShapeDiff {
     pub geo: Option<own::GeoEdit>,
     /// The title and the description, when one changed: the elements `svg:title` and `svg:desc` to write.
     pub alt: Option<super::alt::AltEdit>,
-    /// What DiaCraft's extension carries of the shape and what this change does to it: present for every changed shape, since a change of the pose,
+    /// What RDrawCraft's extension carries of the shape and what this change does to it: present for every changed shape, since a change of the pose,
     /// the text or the names is also a change of the tier 2 that holds the old one.
     pub tier2: Option<own::Tier2Edit>,
     /// A shape of the file the model turned, to whose glue points connectors of the model are glued: which kinds of point ([`TurnedGlue`]). `None` for a
     /// shape whose turn is the file's, or that nothing is glued to.
     pub turned_glue: Option<TurnedGlue>,
     /// The `draw:layer` to write on the shape of the file: the layer the save declares that the model put the shape on. `None` keeps the
-    /// layer the file named, its list riding in DiaCraft's data.
+    /// layer the file named, its list riding in RDrawCraft's data.
     pub layer: Option<String>,
     /// The shape's own sheet in the model, and the map of the groups around it to the page: a segment the file holds as a polyline or a path is written from them.
-    pub sheet: std::sync::Arc<diacraft_doc::Sheet>,
+    pub sheet: std::sync::Arc<rdrawcraft_doc::Sheet>,
     pub outer: Affine,
     /// The connection points the model now has, when they are other than the file's: the glue points the save writes into the shape's element so that another program has a point to
     /// attach a connector to (CPDOUBLE.ODG).
@@ -106,12 +106,12 @@ pub(crate) struct PointsEdit {
 /// The glue points to write for a shape of the file whose connection rows the model changed: `None` for a shape whose rows are the file's (the same number of rows, each with the same
 /// `X`, `Y`, `DirX` and `DirY`), or whose rows cannot be written as glue points ([`super::geometry::glue_points_of`]). The rows are compared as cells, not as shares of the frame: a resize
 /// changes the shares of rows that are lengths and is no change of the rows.
-fn points_edit(file: &diacraft_doc::Shape, model: &diacraft_doc::Shape, steps: &mut u64) -> Option<PointsEdit> {
-    let rows = |shape: &diacraft_doc::Shape| shape.sheet.sections.iter().find(|s| s.name.as_str() == "Connection").map(|s| s.rows.clone());
+fn points_edit(file: &rdrawcraft_doc::Shape, model: &rdrawcraft_doc::Shape, steps: &mut u64) -> Option<PointsEdit> {
+    let rows = |shape: &rdrawcraft_doc::Shape| shape.sheet.sections.iter().find(|s| s.name.as_str() == "Connection").map(|s| s.rows.clone());
     let (was_rows, now_rows) = (rows(file), rows(model));
     let (was_rows, now_rows) = (was_rows.unwrap_or_default(), now_rows?);
     *steps = steps.saturating_add(was_rows.len().max(now_rows.len()) as u64);
-    let number = |row: &diacraft_doc::Row, name: &str| row.cells.get(name).and_then(|c| c.value.as_ref()?.number());
+    let number = |row: &rdrawcraft_doc::Row, name: &str| row.cells.get(name).and_then(|c| c.value.as_ref()?.number());
     let same = was_rows.len() == now_rows.len()
         && was_rows.iter().zip(&now_rows).all(|(a, b)| {
             a.ix == b.ix
@@ -132,7 +132,7 @@ fn points_edit(file: &diacraft_doc::Shape, model: &diacraft_doc::Shape, steps: &
         _ => false,
     };
     // A shape with no element of the file's has none to write again for a turn.
-    let held = was_rows.iter().any(|r| r.ext.get().and_then(|e| e.odf.held.as_ref()).is_some_and(|h| h.group == diacraft_doc::HeldGroup::Glue));
+    let held = was_rows.iter().any(|r| r.ext.get().and_then(|e| e.odf.held.as_ref()).is_some_and(|h| h.group == rdrawcraft_doc::HeldGroup::Glue));
     if same && !(moved && held) {
         return None;
     }
@@ -260,7 +260,7 @@ pub(crate) struct NewShape {
     pub outer: Affine,
     /// Where the shape is in the model: its page and its place among the shapes of the page and the members of the groups around it (the alt text it takes from its master
     /// is read from there).
-    pub at: diacraft_doc::ShapeRef,
+    pub at: rdrawcraft_doc::ShapeRef,
 }
 
 /// The shapes of the model's page the file lacks, in order, each after the one before it in the model; a new group is followed by its members, deepest last, in
@@ -274,7 +274,7 @@ fn news_of(doc: &Page, held: &PageShapes) -> Result<Vec<NewShape>, WriteError> {
             Some(o) => previous = Anchor::Ord(o),
             None => {
                 let top = out.len();
-                let at = diacraft_doc::ShapeRef::top(diacraft_doc::Owner::Page(doc.id), u32::try_from(index).unwrap_or(u32::MAX));
+                let at = rdrawcraft_doc::ShapeRef::top(rdrawcraft_doc::Owner::Page(doc.id), u32::try_from(index).unwrap_or(u32::MAX));
                 push_new(&mut out, s, previous, held, at)?;
                 previous = Anchor::New(top);
             }
@@ -284,7 +284,7 @@ fn news_of(doc: &Page, held: &PageShapes) -> Result<Vec<NewShape>, WriteError> {
 }
 
 /// A shape still to put: the shape, the new group it is a member of, the map of the groups around it, what it follows and where it is in the model.
-type ToPut<'a> = (&'a std::sync::Arc<Shape>, Option<usize>, Affine, Anchor, diacraft_doc::ShapeRef);
+type ToPut<'a> = (&'a std::sync::Arc<Shape>, Option<usize>, Affine, Anchor, rdrawcraft_doc::ShapeRef);
 
 /// Puts a new top-level shape in `out`, and for a group its members after it, each with the map of the groups around it: a stack of the members still to put, so no
 /// input makes the walk recurse.
@@ -293,7 +293,7 @@ fn push_new(
     shape: &std::sync::Arc<Shape>,
     after: Anchor,
     held: &PageShapes,
-    top: diacraft_doc::ShapeRef,
+    top: rdrawcraft_doc::ShapeRef,
 ) -> Result<(), WriteError> {
     let starved = |held: usize| WriteError::Limit { what: "memory for the new shapes of a page", max: held as u64 };
     // The shapes to put, the last first: each with the group it is a member of, the map of the groups around it, and what it follows.
@@ -318,7 +318,7 @@ fn push_new(
         stack.extend(s.children.iter().enumerate().rev().map(|(i, m)| {
             let mut path = here.path.clone();
             path.push(u32::try_from(i).unwrap_or(u32::MAX));
-            (m, Some(at), own, Anchor::First, diacraft_doc::ShapeRef { owner: here.owner, path })
+            (m, Some(at), own, Anchor::First, rdrawcraft_doc::ShapeRef { owner: here.owner, path })
         }));
     }
     Ok(())
@@ -351,7 +351,7 @@ pub(crate) struct Diff {
     pub pages: Vec<PageDiff>,
     /// What the model did to the pages: which it added, took away, moved and renamed.
     pub structure: super::structure::Structure,
-    /// What the save does to DiaCraft's document file, when the model holds other document-level data than the file does.
+    /// What the save does to RDrawCraft's document file, when the model holds other document-level data than the file does.
     pub docfile: Option<crate::ext::docfile::Change>,
     /// The style sheets the model has that the file lacks, written as common styles of `styles.xml`, and the names shapes' parents are written with (`newstyles.rs`).
     pub styles: super::newstyles::Plan,
@@ -435,7 +435,7 @@ fn walk<'a>(
 }
 
 /// Whether the cells that make a shape's place are the same cells in both sheets: the same value, or number, of each.
-fn pose_cells_same(a: &diacraft_doc::Sheet, b: &diacraft_doc::Sheet) -> bool {
+fn pose_cells_same(a: &rdrawcraft_doc::Sheet, b: &rdrawcraft_doc::Sheet) -> bool {
     own::POSE_CELLS.iter().all(|name| match (a.cell(name), b.cell(name)) {
         (None, None) => true,
         (Some(x), Some(y)) => {
@@ -504,7 +504,7 @@ fn classify(pair: &Pair<'_>, work: &mut WriteWork) -> Result<Option<ShapeDiff>, 
         }
     }
     // **What the file's glue rebuilds is not carried**: the cells of an end that is glued to a point by the formula the reader gives it, or glued to no point (or to none)
-    // and a plain place, are what the reader makes of the glue and the end's place written in the file. A copy in DiaCraft's extension would name a shape by the `ID` it has in the
+    // and a plain place, are what the reader makes of the glue and the end's place written in the file. A copy in RDrawCraft's extension would name a shape by the `ID` it has in the
     // session, which the file may number otherwise, so it is left out of what an edit carries and out of what the style carried before.
     let rebuilt: Vec<&'static str> = if connector { rebuilt_end_cells(&d.sheet, &pair.glue) } else { Vec::new() };
     let delta = delta.and_then(|mut carried| {
@@ -519,7 +519,7 @@ fn classify(pair: &Pair<'_>, work: &mut WriteWork) -> Result<Option<ShapeDiff>, 
     if group && (text.is_some() || super::groups::holds_text(d)) {
         return Err(WriteError::Unsupported(WORDS_GROUP_TEXT_OF_THE_FILE));
     }
-    // A group's angle or flip that differs from the file's is not written (R45 keeps it in DiaCraft's document file and writes the members turned: not written yet), and
+    // A group's angle or flip that differs from the file's is not written (R45 keeps it in RDrawCraft's document file and writes the members turned: not written yet), and
     // the members' poses it changes are written without it, which reads back as an angle of 0: refused in words (review).
     if group {
         let (was, now) = (super::groups::turn_of_sheet(&b.sheet), super::groups::turn_of_sheet(&d.sheet));
@@ -527,7 +527,7 @@ fn classify(pair: &Pair<'_>, work: &mut WriteWork) -> Result<Option<ShapeDiff>, 
             return Err(WriteError::Unsupported(super::groups::WORDS_GROUP_TURN));
         }
     }
-    // A group's own data (its cells beyond what the markup says) belongs in DiaCraft's document file, keyed by the page and the group's `draw:name` and number
+    // A group's own data (its cells beyond what the markup says) belongs in RDrawCraft's document file, keyed by the page and the group's `draw:name` and number
     // The file's entries are made from the model, so a change to it is the file's, and no edit of the group's element. **Its name
     // is the key**, and a change to it is not written (the entry is found by it, and the element's `draw:name` is not regenerated for a group): refused in words.
     if group && delta.as_ref().is_some_and(|d| d.fields) {
@@ -574,7 +574,7 @@ fn classify(pair: &Pair<'_>, work: &mut WriteWork) -> Result<Option<ShapeDiff>, 
         route
     };
     // A segment of the fixed geometry's route style (16) that lost an end's glue is a change even when no cell of it did (the shape it was glued to was deleted: the end keeps the place it had):
-    // the file may hold it as a polyline, whose glue DiaCraft's data carries, and that edit takes it out (`Tier2Edit::unglued`). For any other it is an edit that writes nothing.
+    // the file may hold it as a polyline, whose glue RDrawCraft's data carries, and that edit takes it out (`Tier2Edit::unglued`). For any other it is an edit that writes nothing.
     let fixed_unglued = pair.glue.iter().any(|end| matches!(end, Some(None)))
         && b.sheet.cell("ShapeRouteStyle").and_then(|c| c.value.as_ref()?.number()) == Some(16.0);
     // The connection points the model changed, as glue points of the file (CPDOUBLE.ODG).
@@ -634,7 +634,7 @@ const END_PAIRS: [[&str; 2]; 2] = [["BeginX", "BeginY"], ["EndX", "EndY"]];
 /// The cells of the ends of a connector whose glue the model changed (`glue`: the begin's, then the end's) that the file's glue rebuilds, so that nothing of them is carried: for an end
 /// glued to a connection point, a cell holding the formula the reader gives an end glued there ([`crate::read::glue_formula`]); for an end glued to the whole of a shape or to nothing,
 /// a plain value; in either case with no error, no attribute of its own and no content beside the value. A cell that is otherwise (a formula of the person's own) is carried as before.
-fn rebuilt_end_cells(sheet: &diacraft_doc::Sheet, glue: &[Option<Option<GlueTo>>; 2]) -> Vec<&'static str> {
+fn rebuilt_end_cells(sheet: &rdrawcraft_doc::Sheet, glue: &[Option<Option<GlueTo>>; 2]) -> Vec<&'static str> {
     let mut out: Vec<&'static str> = Vec::new();
     for (cells, now) in END_PAIRS.iter().zip(glue) {
         let Some(now) = now else { continue };
@@ -645,7 +645,7 @@ fn rebuilt_end_cells(sheet: &diacraft_doc::Sheet, glue: &[Option<Option<GlueTo>>
                 Some(GlueTo { target, part, .. }) if *part >= 100 => {
                     cell.formula.text() == Some(crate::read::glue_formula(*target, *part - 100).as_str())
                 }
-                _ => matches!(cell.formula, diacraft_doc::FormulaSlot::Absent),
+                _ => matches!(cell.formula, rdrawcraft_doc::FormulaSlot::Absent),
             };
             if plain && formula_ok {
                 out.push(*name);
@@ -662,7 +662,7 @@ pub(crate) const WORDS_GROUP_TEXT_OF_THE_FILE: &str = "a text on a group of the 
 pub(crate) const WORDS_GROUP_PIN: &str = "a change of a group's pin that is neither a move nor a resize (the place of its pin in its box set as a number, or a formula on one of its frame cells): a group's frame is the box of its members, which the file holds in the members' places and has no place for a pin of another place";
 
 /// The words of the refusal of a change to a group's name or its master link.
-pub(crate) const WORDS_GROUP_NAME: &str = "a change to a group's name or master link (the name is the key DiaCraft's document file finds the group's data by, and a group's element has no style to carry a link)";
+pub(crate) const WORDS_GROUP_NAME: &str = "a change to a group's name or master link (the name is the key RDrawCraft's document file finds the group's data by, and a group's element has no style to carry a link)";
 
 /// The words of the refusal of a formula set on the end of a connector whose glue is as it was.
 pub(crate) const WORDS_END_FORMULA: &str = "a formula or another attribute set on the end of a connector whose glue is as it was (the ends of a connector are rebuilt from its glue; a formula of their own is not written yet)";
@@ -690,27 +690,27 @@ impl<'a> Fills<'a> {
     /// The number the model draws a shape with in the fill cell `cell` when its own sheet holds none: the first of its fill style sheet, that sheet's parent and
     /// so on that holds one, ending at the root (style 0). `None` when no sheet in the chain does, or the chain is longer than [`MOST_STYLE_STEPS`] (a cycle).
     /// The index costs one step for each style sheet, once, and each sheet looked at one.
-    pub(crate) fn number(&self, sheet: &diacraft_doc::Sheet, cell: &str, steps: &mut u64) -> Option<f64> {
+    pub(crate) fn number(&self, sheet: &rdrawcraft_doc::Sheet, cell: &str, steps: &mut u64) -> Option<f64> {
         self.chain_number(sheet, cell, steps, |links| links.fill)
     }
 
     /// [`Fills::number`] for a cell of the line family (a line end's, the weight): found through the `LineStyle` link and the sheets above it.
-    pub(crate) fn line_number(&self, sheet: &diacraft_doc::Sheet, cell: &str, steps: &mut u64) -> Option<f64> {
+    pub(crate) fn line_number(&self, sheet: &rdrawcraft_doc::Sheet, cell: &str, steps: &mut u64) -> Option<f64> {
         self.chain_number(sheet, cell, steps, |links| links.line)
     }
 
     fn chain_number(
         &self,
-        sheet: &diacraft_doc::Sheet,
+        sheet: &rdrawcraft_doc::Sheet,
         cell: &str,
         steps: &mut u64,
-        link_of: fn(&diacraft_doc::Links) -> Option<u32>,
+        link_of: fn(&rdrawcraft_doc::Links) -> Option<u32>,
     ) -> Option<f64> {
         let index = self.by_id.get_or_init(|| {
             *steps = steps.saturating_add(self.document.styles.len() as u64);
             self.document.styles.iter().enumerate().map(|(at, style)| (style.id, at)).collect()
         });
-        let number = |s: &diacraft_doc::Sheet| s.cell(cell).and_then(|c| c.value.as_ref()).and_then(diacraft_doc::Value::number);
+        let number = |s: &rdrawcraft_doc::Sheet| s.cell(cell).and_then(|c| c.value.as_ref()).and_then(rdrawcraft_doc::Value::number);
         let mut link = link_of(&sheet.links).unwrap_or(0);
         for _ in 0..MOST_STYLE_STEPS {
             *steps = steps.saturating_add(1);
@@ -798,9 +798,9 @@ fn frame_change(pair: &Pair<'_>, one_d: bool) -> Result<FrameChange, WriteError>
     })
 }
 
-/// The document's fields besides its pages that a save does not write. **In a package, what DiaCraft's document file carries is not among them** (masters, themes,
-/// the document's sheet, the colour table and DiaCraft's own data: `ext::docfile`); in a flat drawing (`flat`), which has no such file, the first four are
-/// (a change of them is refused in words and never dropped), and DiaCraft's own data is the flat extension's, which the caller compares. The font table is
+/// The document's fields besides its pages that a save does not write. **In a package, what RDrawCraft's document file carries is not among them** (masters, themes,
+/// the document's sheet, the colour table and RDrawCraft's own data: `ext::docfile`); in a flat drawing (`flat`), which has no such file, the first four are
+/// (a change of them is refused in words and never dropped), and RDrawCraft's own data is the flat extension's, which the caller compares. The font table is
 /// in neither: a drawing read from an `.odg` has an empty one
 /// (the file's own faces are declarations the styles name, not a table), and the engine adds a name to it when a run is given a font; the font a run names is
 /// written as a `style:font-face` declaration beside the text style that names it, so a name in the table changes nothing that is written, and
@@ -812,11 +812,11 @@ fn document_same(doc: &Document, base: &Document, flat: bool, file: &[crate::ext
         // In a package a style sheet added last is carried (`newstyles.rs`); in a flat drawing, which has no document file for what it holds, the styles are
         // compared whole.
         && (if flat { super::newstyles::styles_same(doc, base) } else { super::newstyles::plan(doc, base, file, steps, model_path).is_ok() })
-        // In a package the Snap & Glue words of `DocumentSettings` are carried by DiaCraft's document file (`ext::docfile`), and are no part of what is compared;
+        // In a package the Snap & Glue words of `DocumentSettings` are carried by RDrawCraft's document file (`ext::docfile`), and are no part of what is compared;
         // a flat drawing has no such file, so its whole `passthrough` is.
         && (if flat { doc.passthrough == base.passthrough } else { doc.same_but_snap_words(base) })
-        // A flat drawing has no document file (a package entry): what that file carries has no place in it, and a change of it is refused. DiaCraft's own data
-        // (`diacraft`) is no part of this either way: the document file carries it in a package, and a flat drawing's extension is the save's to write.
+        // A flat drawing has no document file (a package entry): what that file carries has no place in it, and a change of it is refused. RDrawCraft's own data
+        // (`rdrawcraft`) is no part of this either way: the document file carries it in a package, and a flat drawing's extension is the save's to write.
         && (!flat
             || (doc.masters == base.masters
                 && doc.themes == base.themes
@@ -849,9 +849,9 @@ fn document_difference(doc: &Document, base: &Document, flat: bool) -> &'static 
 /// (`app_version`, a VSDX file's `AppVersion`), which is the producer's, as the generator is. No `.odg` holds another program's version: the model writer leaves it out and the reader
 /// of an `.odg` gives none, so a drawing of a VSDX file saved as an `.odg` keeps the version its VSDX file said while the file the save wrote reads with none, and comparing it refused the next
 /// save of that drawing, with no edit, as "a change of the document's own fields (a property)". No save writes it and no edit sets it, so leaving it out of the comparison loses nothing a save
-/// could have kept. **Every other field is compared**: the destructuring names them all, so that a field added to [`diacraft_doc::DocProps`] is compared until it is ruled out by name.
-fn props_same(doc: &diacraft_doc::DocProps, base: &diacraft_doc::DocProps) -> bool {
-    let diacraft_doc::DocProps {
+/// could have kept. **Every other field is compared**: the destructuring names them all, so that a field added to [`rdrawcraft_doc::DocProps`] is compared until it is ruled out by name.
+fn props_same(doc: &rdrawcraft_doc::DocProps, base: &rdrawcraft_doc::DocProps) -> bool {
+    let rdrawcraft_doc::DocProps {
         subject,
         creator,
         last_modified_by,
@@ -890,7 +890,7 @@ fn page_same(doc: &Page, base: &Page, steps: &mut u64) -> bool {
     page_fields_same(doc, base, &[], steps)
 }
 
-/// The page's fields a save does not write besides what DiaCraft's document file carries: its name, background, back page, relationship, attributes and
+/// The page's fields a save does not write besides what RDrawCraft's document file carries: its name, background, back page, relationship, attributes and
 /// unknown nodes. In a package the page's `ID`, its `NameU` and its sheet are carried (the file holds what the markup does not say; a page's size, margins and
 /// orientation are written into its layout by [`page_edit`]); a flat drawing has no such file, so they are compared too (`flat`).
 fn page_fields_carried(doc: &Page, base: &Page, flat: bool, steps: &mut u64) -> bool {
@@ -940,7 +940,7 @@ pub(crate) fn compare(
     compare_with(doc, base, held, fresh, false, limits, work)
 }
 
-/// [`compare`], where `flat` says the drawing is a flat one: its document's own DiaCraft data is the save's to write (the flat extension), a
+/// [`compare`], where `flat` says the drawing is a flat one: its document's own RDrawCraft data is the save's to write (the flat extension), a
 /// change of it is no refusal and no part of the difference, and the caller compares it; and it has no document file, so what that file carries is compared and a
 /// change of it is refused ([`document_same`], [`page_fields_carried`]).
 pub(crate) fn compare_with(
@@ -965,15 +965,15 @@ pub(crate) fn compare_with(
     }
     let structure = super::structure::of(doc, base, held, fresh, flat, limits, work)?;
     let mut diff = Diff { structure, ..Diff::default() };
-    // The layers the model's pages have that no page of the file reads (a layer added in DiaCraft): the save declares them in the document's layer set, so that another
+    // The layers the model's pages have that no page of the file reads (a layer added in RDrawCraft): the save declares them in the document's layer set, so that another
     // program sees them. A flat drawing carries no page's layers, and is given none.
     // Only a page whose rows are not the very rows its markup gives it can hold such a layer: a save that changed no page's layers looks at none of them (the cost).
     if !flat {
-        let key = diacraft_doc::SectionKey::new("Layer", None);
-        let mut changed: Vec<&diacraft_doc::Section> = Vec::new();
+        let key = rdrawcraft_doc::SectionKey::new("Layer", None);
+        let mut changed: Vec<&rdrawcraft_doc::Section> = Vec::new();
         // The sections of the pages that read the document's layer set (a page of the file with no set of its own, and a page the save adds), in the model's order, each with
         // the section the page had when the drawing was read (a row is changed when it is not what the page had).
-        let mut reading: Vec<(&diacraft_doc::Section, Option<&diacraft_doc::Section>)> = Vec::new();
+        let mut reading: Vec<(&rdrawcraft_doc::Section, Option<&rdrawcraft_doc::Section>)> = Vec::new();
         for (at, page) in doc.pages.iter().enumerate() {
             let Some(section) = page.sheet.section(&key) else { continue };
             let matched = diff.structure.matched.get(at).copied().flatten();
@@ -1055,7 +1055,7 @@ pub(crate) fn compare_with(
         let markup = work.file_layers.get(h).cloned().flatten();
         let added: &[super::layers::NewLayer] = if fresh_page.own_layers() { &[] } else { &diff.new_layers };
         // A page with a layer set of its own has the flags the model changed written in that set, as the document's set has: its own rows against what it had.
-        let own_flags = match (fresh_page.own_layers() && !flat, d.sheet.section(&diacraft_doc::SectionKey::new("Layer", None))) {
+        let own_flags = match (fresh_page.own_layers() && !flat, d.sheet.section(&rdrawcraft_doc::SectionKey::new("Layer", None))) {
             (true, Some(section)) if !markup.as_ref().is_some_and(|m| std::sync::Arc::ptr_eq(m, section) || **m == **section) => {
                 super::layers::reflagged(&[(&**section, read_layers(base, held, h))], markup.as_deref(), work)?
             }
@@ -1073,14 +1073,14 @@ pub(crate) fn compare_with(
     Ok(diff)
 }
 
-/// The `Layer` section the page `h` of the file had when the drawing was read, DiaCraft's data included: the model a save made or changed the page with, when one did (Ruling
+/// The `Layer` section the page `h` of the file had when the drawing was read, RDrawCraft's data included: the model a save made or changed the page with, when one did (Ruling
 ///), else the baseline's page.
-fn read_layers<'b>(base: &'b Document, held: &'b ShapeIndex, h: usize) -> Option<&'b diacraft_doc::Section> {
+fn read_layers<'b>(base: &'b Document, held: &'b ShapeIndex, h: usize) -> Option<&'b rdrawcraft_doc::Section> {
     let page: &Page = match held.page(h).and_then(|p| p.saved()) {
         Some(saved) => saved,
         None => base.pages.get(h)?,
     };
-    page.sheet.section(&diacraft_doc::SectionKey::new("Layer", None)).map(|s| &**s)
+    page.sheet.section(&rdrawcraft_doc::SectionKey::new("Layer", None)).map(|s| &**s)
 }
 
 /// The nodes of the model as it is and of the baseline, and the ordinals the baseline's modelled shapes have.
@@ -1149,7 +1149,7 @@ fn compare_page(
     (doc, base): (&Page, &Page),
     indexes: (&PageShapes, &PageShapes),
     tier2_in_file: &PageShapes,
-    (size, markup, added): (Option<PageEdit>, Option<std::sync::Arc<diacraft_doc::Section>>, &[super::layers::NewLayer]),
+    (size, markup, added): (Option<PageEdit>, Option<std::sync::Arc<rdrawcraft_doc::Section>>, &[super::layers::NewLayer]),
     limits: &Limits,
     work: &mut WriteWork,
 ) -> Result<PageDiff, WriteError> {
@@ -1196,7 +1196,7 @@ fn compare_page(
     if !page.new_connects.is_empty() || page.glue.iter().any(|g| g.to.is_some()) {
         let glued_to = page.glue.iter().filter_map(|g| g.to.map(|to| to.target));
         let targets: HashSet<u32> = page.new_connects.iter().map(|c| c.to_sheet).chain(glued_to).collect();
-        let one_flip = |sheet: &diacraft_doc::Sheet| own::flips_of(sheet).is_some_and(|(x, y)| x != y);
+        let one_flip = |sheet: &rdrawcraft_doc::Sheet| own::flips_of(sheet).is_some_and(|(x, y)| x != y);
         work.order_steps = work.order_steps.saturating_add((nodes.doc.len() + page.new.len()) as u64);
         let of_file = nodes.doc.iter().map(|n| (n.id, &*n.shape.sheet));
         let of_new = page.new.iter().map(|n| (n.shape.id, &*n.shape.sheet));
@@ -1249,7 +1249,7 @@ fn compare_page(
             if d.parent.is_some() && change.tier2.as_ref().is_some_and(|t| crate::ext::member_positions::any_formula(&t.delta.cells)) {
                 work.member_positions = true;
             }
-            // The ends of this shape that lost their glue: a segment the file holds as a polyline carries its glue in DiaCraft's data, which the edit of its tier 2 takes them out of.
+            // The ends of this shape that lost their glue: a segment the file holds as a polyline carries its glue in RDrawCraft's data, which the edit of its tier 2 takes them out of.
             if let Some(edit) = change.tier2.as_mut() {
                 for lost in page.glue.iter().filter(|e| e.to.is_none()) {
                     if lost.ord == d.ord {
@@ -1303,13 +1303,12 @@ fn turned_glue(doc: &Page, pair: &Pair<'_>, glued: &mut Option<HashMap<u32, Vec<
         map
     });
     let rows = map.get(&pair.doc.id)?;
-    let held = |row: u32| {
-        b.sections
-            .iter()
-            .filter(|s| s.name.as_str() == "Connection")
-            .flat_map(|s| s.rows.iter())
-            .any(|r| r.ix == Some(row) && r.ext.get().and_then(|e| e.odf.held.as_ref()).is_some_and(|h| h.group == diacraft_doc::HeldGroup::Glue))
-    };
+    let held =
+        |row: u32| {
+            b.sections.iter().filter(|s| s.name.as_str() == "Connection").flat_map(|s| s.rows.iter()).any(|r| {
+                r.ix == Some(row) && r.ext.get().and_then(|e| e.odf.held.as_ref()).is_some_and(|h| h.group == rdrawcraft_doc::HeldGroup::Glue)
+            })
+        };
     work.order_steps = work.order_steps.saturating_add(rows.len() as u64);
     let glue = TurnedGlue { elements: rows.iter().any(|r| held(*r)), standard: rows.iter().any(|r| *r < 4) };
     (glue != TurnedGlue::default()).then_some(glue)
@@ -1566,7 +1565,7 @@ fn glue_edits(
 mod tests {
     use std::sync::Arc;
 
-    use diacraft_doc::{Cell, CellName, Document, Sheet, Value};
+    use rdrawcraft_doc::{Cell, CellName, Document, Sheet, Value};
 
     use super::*;
 
@@ -1625,7 +1624,7 @@ mod tests {
         assert!(own::sheet_same(&doc(formula("1+1", "2")).sheet, &doc(formula("1+1", "3")).sheet, &mut steps));
         assert!(!own::sheet_same(&doc(formula("1+2", "2")).sheet, &doc(formula("1+1", "2")).sheet, &mut steps));
         assert!(!own::sheet_same(&doc(number(2.0)).sheet, &doc(number(3.0)).sheet, &mut steps));
-        // In a package the document's own cells are carried by DiaCraft's document file: no refusal of a save.
+        // In a package the document's own cells are carried by RDrawCraft's document file: no refusal of a save.
         assert!(document_same(&doc(number(2.0)), &doc(number(3.0)), false, &[], &mut steps, false));
         // A flat drawing has no document file: its cells are compared, a change of them is refused.
         assert!(document_same(&doc(formula("1+1", "2")), &doc(formula("1+1", "3")), true, &[], &mut steps, false));
@@ -1657,12 +1656,12 @@ mod tests {
     }
 
     /// A style sheet `id` holding `cells`, whose line link is `line` and fill link `fill`.
-    fn style(id: u32, line: Option<u32>, fill: Option<u32>, cells: &[(&str, f64)]) -> Arc<diacraft_doc::Style> {
+    fn style(id: u32, line: Option<u32>, fill: Option<u32>, cells: &[(&str, f64)]) -> Arc<rdrawcraft_doc::Style> {
         let cells: Vec<(&str, Cell)> = cells.iter().map(|(n, v)| (*n, number(*v))).collect();
         let mut sheet = sheet(&cells);
         sheet.links.line = line;
         sheet.links.fill = fill;
-        Arc::new(diacraft_doc::Style { id, sheet: Arc::new(sheet), ..diacraft_doc::Style::default() })
+        Arc::new(rdrawcraft_doc::Style { id, sheet: Arc::new(sheet), ..rdrawcraft_doc::Style::default() })
     }
 
     #[test]

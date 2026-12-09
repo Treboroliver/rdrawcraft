@@ -1,14 +1,14 @@
 //! What the format commands cost on a large page: a page of 500 shapes and 300 connectors, each shape with a label.
 //!
-//! The cost of a command is counted, not timed (`diacraft_calc::work`: the commits it makes and the steps they take, which do not move with the
+//! The cost of a command is counted, not timed (`rdrawcraft_calc::work`: the commits it makes and the steps they take, which do not move with the
 //! load on the machine): the assertions stop a command from silently becoming quadratic or from working out the page. **What the fixture
 //! lacks** (so the numbers are not claimed for it): it is the page of `edit_cost.rs` with a label of one run on each shape. Every shape is an instance of one master (a rectangle of the built-in stencil) and holds only its pin; there are
 //! no groups, no fields, no second run, no theme part, no styles beyond the root, and no formula that reads a format cell. A file whose formulas
 //! read `FillForegnd` or `Size` (a line colour that is a shade of the fill, for one) works out those cells as well, and only those.
 
-use diacraft_engine::draw::{End, attach_connector, drop_shape, set_text, settle};
-use diacraft_engine::stencil::find_master;
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_engine::draw::{End, attach_connector, drop_shape, set_text, settle};
+use rdrawcraft_engine::stencil::find_master;
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::json;
 
 use crate::{blank_session, check_session};
@@ -23,7 +23,7 @@ fn big_page() -> (Session, Vec<u32>) {
     let rectangle = find_master("rectangle").unwrap();
     let mut ids = Vec::new();
     s.edit("build", |doc| {
-        let fail = |p: diacraft_engine::draw::Problem| EngineError::Failed { cmd: "test".into(), msg: p.message };
+        let fail = |p: rdrawcraft_engine::draw::Problem| EngineError::Failed { cmd: "test".into(), msg: p.message };
         let before = doc.clone();
         for r in 0..ROWS {
             for c in 0..COLUMNS {
@@ -48,11 +48,11 @@ fn big_page() -> (Session, Vec<u32>) {
     (s, ids)
 }
 
-/// The recalculation a command made: its commits and their steps (`diacraft_calc::work`).
+/// The recalculation a command made: its commits and their steps (`rdrawcraft_calc::work`).
 fn recalculation_of(s: &mut Session, command: &str, params: &serde_json::Value) -> (u64, u64) {
-    diacraft_calc::work::reset();
+    rdrawcraft_calc::work::reset();
     s.execute(command, params).unwrap();
-    (diacraft_calc::work::commits(), diacraft_calc::work::steps())
+    (rdrawcraft_calc::work::commits(), rdrawcraft_calc::work::steps())
 }
 
 #[test]
@@ -65,8 +65,12 @@ fn the_format_commands_on_a_page_of_500_shapes_and_300_connectors() {
 
     // What a format used to cost if it had worked out the page: every formula of the page, in steps, on the same page.
     let mut copy = s.document().unwrap().clone();
-    let report =
-        diacraft_calc::commit_in(&mut copy, &diacraft_calc::Budget::default(), diacraft_calc::EvalOptions::default(), diacraft_calc::Scope::Page(1));
+    let report = rdrawcraft_calc::commit_in(
+        &mut copy,
+        &rdrawcraft_calc::Budget::default(),
+        rdrawcraft_calc::EvalOptions::default(),
+        rdrawcraft_calc::Scope::Page(1),
+    );
     let whole = report.stats.steps;
 
     // The worst of the rounds of each command: (commits, steps).
@@ -143,10 +147,14 @@ fn the_most_shapes_one_command_names_are_formatted_in_a_bounded_time() {
     })
     .unwrap();
     let mut copy = s.document().unwrap().clone();
-    let whole =
-        diacraft_calc::commit_in(&mut copy, &diacraft_calc::Budget::default(), diacraft_calc::EvalOptions::default(), diacraft_calc::Scope::Page(1))
-            .stats
-            .steps;
+    let whole = rdrawcraft_calc::commit_in(
+        &mut copy,
+        &rdrawcraft_calc::Budget::default(),
+        rdrawcraft_calc::EvalOptions::default(),
+        rdrawcraft_calc::Scope::Page(1),
+    )
+    .stats
+    .steps;
     let ids: Vec<u32> = (1..=4_096).collect();
     for (what, command, params) in [
         ("formatting 4,096 shapes", "shape.format", json!({"ids": ids, "fill": "#3C78D8", "line": "#7F6000", "weight": 1.5})),

@@ -1,10 +1,10 @@
 //! What an edit asks of the formulas of the page. To say which cells an edit reaches, `calc` needs the cells that read a cell through another sheet,
 //! which it found by asking every formula of the page whether it reads beyond its own sheet, for every edit: on a page of twelve thousand shapes that was most of what
-//! an edit cost (with a profiler). The session now keeps the answer from one edit to the next (`calc_index.rs`, `diacraft_calc::ReaderIndex`) and an edit puts right
-//! what it replaced. The cost is **counted** (`diacraft_calc::work::formulas_asked`: the formulas the dependency walk was made to ask), not timed: a count does not move with the load.
+//! an edit cost (with a profiler). The session now keeps the answer from one edit to the next (`calc_index.rs`, `rdrawcraft_calc::ReaderIndex`) and an edit puts right
+//! what it replaced. The cost is **counted** (`rdrawcraft_calc::work::formulas_asked`: the formulas the dependency walk was made to ask), not timed: a count does not move with the load.
 
-use diacraft_engine::Session;
-use diacraft_testkit::package::typical_drawing;
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::typical_drawing;
 use serde_json::{Value, json};
 
 use crate::native_common::Dir;
@@ -26,9 +26,9 @@ fn page() -> (Session, Vec<u32>) {
 
 /// The formulas the dependency walk was made to ask for one command.
 fn asked(s: &mut Session, command: &str, params: Value) -> u64 {
-    diacraft_calc::work::reset();
+    rdrawcraft_calc::work::reset();
     run(s, command, params);
-    diacraft_calc::work::formulas_asked()
+    rdrawcraft_calc::work::formulas_asked()
 }
 
 /// The first edit of a drawing makes the index, which asks every formula once; **the edits after it ask the formulas of the shapes they replaced and no others**. A move writes
@@ -85,7 +85,7 @@ fn a_set_resize_a_set_turn_and_a_group_resize_after_the_first_edit_ask_the_formu
     // The joint box of some shapes of the page: (left, bottom, right, top).
     let joint = |s: &Session, of: &[u32]| {
         let d = s.document().unwrap();
-        let points: Vec<(f64, f64)> = of.iter().flat_map(|id| diacraft_engine::draw::shape_corners(d, 1, *id).unwrap()).collect();
+        let points: Vec<(f64, f64)> = of.iter().flat_map(|id| rdrawcraft_engine::draw::shape_corners(d, 1, *id).unwrap()).collect();
         let (xs, ys) = (points.iter().map(|p| p.0), points.iter().map(|p| p.1));
         (
             xs.clone().fold(f64::INFINITY, f64::min),

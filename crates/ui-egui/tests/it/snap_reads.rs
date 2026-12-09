@@ -8,12 +8,12 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
 
-use diacraft_engine::Session;
-use diacraft_ui_egui::DiacraftApp;
-use diacraft_ui_egui::render_worker::bundled_drawer;
-use diacraft_ui_egui::snap_reader::{Hook, SnapReader};
-use diacraft_ui_egui::work;
 use egui::{Key, Modifiers, Pos2, vec2};
+use rdrawcraft_engine::Session;
+use rdrawcraft_ui_egui::RdrawcraftApp;
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
+use rdrawcraft_ui_egui::snap_reader::{Hook, SnapReader};
+use rdrawcraft_ui_egui::work;
 use serde_json::json;
 
 use crate::editing::{at, click_at, edit_window_with, key_without_waiting, shape_ids};
@@ -201,7 +201,7 @@ fn a_drop_released_as_the_page_changes_lands_where_the_pointer_is_and_not_at_the
     let doc = w.state().session().document().unwrap();
     assert!(doc.page(first).unwrap().shapes.is_empty(), "nothing was dropped on the first page, whose ghost it was");
     let made = doc.page(2).unwrap().shapes.iter().map(|s| s.id).next().expect("dropped on the page the pointer was over");
-    let r = diacraft_engine::snap::box_of(doc, 2, &[made]).unwrap();
+    let r = rdrawcraft_engine::snap::box_of(doc, 2, &[made]).unwrap();
     let m = ((r.x0 + r.x1) / 2.0, (r.y0 + r.y1) / 2.0);
     assert!(!near(m.0, ghost.0, 1e-3) && !near(m.1, ghost.1, 1e-3), "the drop landed at {m:?}, where the other page's ghost was ({ghost:?})");
     assert!((m.0 - ghost.0).abs() < 1.5 && (m.1 - ghost.1).abs() < 1.5, "and near it, where the pointer was: {m:?}, the ghost {ghost:?}");
@@ -297,7 +297,7 @@ fn a_turn_released_before_the_reader_answers_is_the_preview_and_goes_without_sna
     button(&mut w, to, false);
     w.step();
     w.step();
-    let degrees = diacraft_engine::draw::shape_frame(w.state().session().document().unwrap(), page_id(&w), id).unwrap().angle.to_degrees();
+    let degrees = rdrawcraft_engine::draw::shape_frame(w.state().session().document().unwrap(), page_id(&w), id).unwrap().angle.to_degrees();
     assert!(near(degrees.rem_euclid(360.0), 35.0, 1e-6), "the release is the preview: {degrees}");
     assert_eq!(w.state().last_snap(), None, "sent without snap");
     gate.allow(100);
@@ -566,7 +566,7 @@ fn crowded_window(dir: &TempDir, n: u32) -> Window {
     let path = fixture::write(dir.path(), "drawing.vsdx", &fixture::crowded_vsdx(n));
     let mut session = Session::new();
     session.execute("file.open", &json!({"path": path.to_str().unwrap()})).unwrap();
-    let app = DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()).with_snap_reader(SnapReader::threaded());
+    let app = RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()).with_snap_reader(SnapReader::threaded());
     let mut w = fast_window(app, [1280.0, 900.0]);
     w.rest();
     run_command(&mut w, "view.zoom", json!({"percent": 100}));
@@ -598,9 +598,9 @@ fn a_release_and_an_arrow_press_on_a_ready_page_of_ten_thousand_shapes_build_not
     assert_eq!(w.state().selection(), [id]);
     assert!(w.state().drag_preview().unwrap().snap, "the drag snaps");
     // The release: `shape.move` with snap, on a ready page.
-    diacraft_engine::snap::reset_counts();
+    rdrawcraft_engine::snap::reset_counts();
     button(&mut w, from + vec2(31.0, 1.0), false);
-    let release = diacraft_engine::snap::counts();
+    let release = rdrawcraft_engine::snap::counts();
     assert_eq!(
         (release.index_builds, release.target_builds, release.kept_found, release.kept_missing),
         (0, 0, 1, 0),
@@ -613,9 +613,9 @@ fn a_release_and_an_arrow_press_on_a_ready_page_of_ten_thousand_shapes_build_not
     until_ready(&mut w);
     w.step();
     // The next press finds it ready.
-    diacraft_engine::snap::reset_counts();
+    rdrawcraft_engine::snap::reset_counts();
     key_without_waiting(&mut w, Key::ArrowRight, Modifiers::NONE);
-    let press = diacraft_engine::snap::counts();
+    let press = rdrawcraft_engine::snap::counts();
     assert_eq!(
         (press.index_builds, press.target_builds, press.kept_found, press.kept_missing),
         (0, 0, 1, 0),
@@ -679,10 +679,10 @@ fn the_first_arrow_press_makes_the_page_ready_before_it_goes_and_the_command_fin
     let id = drop_at(&mut w, 3.0, 4.0);
     click_at(&mut w, 3.0, 4.0);
     assert_eq!(w.state().selection(), [id]);
-    diacraft_engine::snap::reset_counts();
+    rdrawcraft_engine::snap::reset_counts();
     work::reset();
     key_without_waiting(&mut w, Key::ArrowRight, Modifiers::NONE);
-    let press = diacraft_engine::snap::counts();
+    let press = rdrawcraft_engine::snap::counts();
     assert_eq!((press.kept_found, press.kept_missing), (1, 0), "the command found the page the window had made ready: {press:?}");
     assert_eq!(press.index_builds, 1, "made once, by the reader, where it was asked: {press:?}");
     // The window asked: the reader did its work inside the frame, once, before the command (and not again after it, where that would be work for a press that may not come).

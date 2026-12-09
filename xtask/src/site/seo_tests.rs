@@ -32,7 +32,7 @@ fn page(title: &str, description: &str) -> String {
   <meta name="description" content="{description}" />
   <link rel="canonical" href="https://drawing.example/x" />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="DiaCraft" />
+  <meta property="og:site_name" content="RDrawCraft" />
   <meta property="og:title" content="{title}" />
   <meta property="og:description" content="{description}" />
   <meta property="og:url" content="https://drawing.example/x" />
@@ -49,7 +49,7 @@ fn page(title: &str, description: &str) -> String {
     )
 }
 
-const GUIDE: &str = "Draw your first diagram · DiaCraft";
+const GUIDE: &str = "Draw your first diagram · RDrawCraft";
 
 fn rendered(name: &str) -> String {
     let source = page(GUIDE, "Build and label a two-step flowchart.");
@@ -74,7 +74,7 @@ fn the_twitter_tags_are_the_og_tags_and_follow_the_last_og_tag() {
         &lines[at..at + 5],
         [
             r#"  <meta name="twitter:card" content="summary_large_image" />"#,
-            r#"  <meta name="twitter:title" content="Draw your first diagram · DiaCraft" />"#,
+            r#"  <meta name="twitter:title" content="Draw your first diagram · RDrawCraft" />"#,
             r#"  <meta name="twitter:description" content="Build and label a two-step flowchart." />"#,
             r#"  <meta name="twitter:image" content="https://drawing.example/assets/social.jpg" />"#,
             r#"  <meta name="twitter:image:alt" content="A drawing of an octopus." />"#,
@@ -193,7 +193,7 @@ fn the_kind_of_a_page_is_its_place_in_the_site() {
 
 #[test]
 fn the_home_page_is_a_software_application_and_a_website_with_nothing_invented() {
-    let source = page("DiaCraft — Open, edit and convert drawings", "A free, open-source diagram editor.");
+    let source = page("RDrawCraft — Open, edit and convert drawings", "A free, open-source diagram editor.");
     let out = seo::render(&source, &settings(), "index.html", "https://drawing.example/").unwrap();
     let data = blocks(&out);
     assert_eq!(data.len(), 2);
@@ -202,7 +202,7 @@ fn the_home_page_is_a_software_application_and_a_website_with_nothing_invented()
         json!({
             "@context": "https://schema.org",
             "@type": "SoftwareApplication",
-            "name": "DiaCraft",
+            "name": "RDrawCraft",
             "url": "https://drawing.example/",
             "description": "A free, open-source diagram editor.",
             "applicationCategory": "DesignApplication",
@@ -215,7 +215,7 @@ fn the_home_page_is_a_software_application_and_a_website_with_nothing_invented()
             "sameAs": ["https://github.com/owner/drawing"],
         })
     );
-    assert_eq!(data[1], json!({"@context": "https://schema.org", "@type": "WebSite", "name": "DiaCraft", "url": "https://drawing.example/"}));
+    assert_eq!(data[1], json!({"@context": "https://schema.org", "@type": "WebSite", "name": "RDrawCraft", "url": "https://drawing.example/"}));
     // No rating, review, author or date is in anything the generator makes.
     for key in ["aggregateRating", "review", "author", "datePublished", "dateModified", "ratingValue", "reviewCount"] {
         assert!(!out.contains(key), "{key} is invented data");
@@ -224,7 +224,7 @@ fn the_home_page_is_a_software_application_and_a_website_with_nothing_invented()
 
 #[test]
 fn the_version_and_the_release_page_follow_the_settings_and_a_missing_licence_is_left_out() {
-    let source = page("DiaCraft", "d");
+    let source = page("RDrawCraft", "d");
     let mut moved = settings();
     moved.version = "1.4.0-rc.1".into();
     moved.licences = Vec::new();
@@ -248,7 +248,7 @@ fn a_guide_is_a_tech_article_and_another_page_a_web_page_and_the_missing_page_ha
             "url": "https://drawing.example/guides/one",
             "image": "https://drawing.example/assets/social.jpg",
             "inLanguage": "en",
-            "isPartOf": {"@type": "WebSite", "name": "DiaCraft", "url": "https://drawing.example/"},
+            "isPartOf": {"@type": "WebSite", "name": "RDrawCraft", "url": "https://drawing.example/"},
         })]
     );
     let plain = blocks(&rendered("changelog.html"));
@@ -266,7 +266,7 @@ fn a_guide_is_a_tech_article_and_another_page_a_web_page_and_the_missing_page_ha
             "description": "Build and label a two-step flowchart.",
             "url": "https://drawing.example/guides/one",
             "inLanguage": "en",
-            "isPartOf": {"@type": "WebSite", "name": "DiaCraft", "url": "https://drawing.example/"},
+            "isPartOf": {"@type": "WebSite", "name": "RDrawCraft", "url": "https://drawing.example/"},
         })]
     );
     let missing = rendered("404.html");
@@ -287,8 +287,8 @@ fn the_keys_of_the_data_are_in_alphabetical_order_so_that_the_text_is_the_same_o
 
 #[test]
 fn a_title_is_the_name_without_the_name_of_the_site() {
-    let out = seo::render(&page("DiaCraft · DiaCraft", "d"), &settings(), "changelog.html", "u").unwrap();
-    assert_eq!(blocks(&out)[0]["name"], "DiaCraft");
+    let out = seo::render(&page("RDrawCraft · RDrawCraft", "d"), &settings(), "changelog.html", "u").unwrap();
+    assert_eq!(blocks(&out)[0]["name"], "RDrawCraft");
     let out = seo::render(&page("Just a title", "d"), &settings(), "changelog.html", "u").unwrap();
     assert_eq!(blocks(&out)[0]["name"], "Just a title");
 }
@@ -434,7 +434,7 @@ fn site_repo() -> Dir {
     git(repo.path(), "2026-03-01T12:00:00Z", &["init", "-q"]);
     let guide = page(GUIDE, "A guide.");
     commit(&repo, "2026-04-02T12:00:00Z", &[("site/guides/one.html", &guide)]);
-    commit(&repo, "2026-05-04T08:00:00Z", &[("site/index.html", &page("DiaCraft", "The home."))]);
+    commit(&repo, "2026-05-04T08:00:00Z", &[("site/index.html", &page("RDrawCraft", "The home."))]);
     repo
 }
 
@@ -540,20 +540,20 @@ fn the_apps_page_has_a_title_a_description_a_canonical_address_and_the_social_ta
     let out = app_folder();
     let page = app_page(&out);
     for tag in [
-        "<title>DiaCraft: free online diagram editor</title>",
+        "<title>RDrawCraft: free online diagram editor</title>",
         "<meta name=\"description\" content=\"Draw diagrams in your browser, free &amp; with nothing to install.\">",
         "<link rel=\"canonical\" href=\"https://app.example.invalid/\">",
         "<meta property=\"og:type\" content=\"website\">",
-        "<meta property=\"og:site_name\" content=\"DiaCraft\">",
-        "<meta property=\"og:title\" content=\"DiaCraft: free online diagram editor\">",
+        "<meta property=\"og:site_name\" content=\"RDrawCraft\">",
+        "<meta property=\"og:title\" content=\"RDrawCraft: free online diagram editor\">",
         "<meta property=\"og:description\" content=\"Draw diagrams in your browser, free &amp; with nothing to install.\">",
         "<meta property=\"og:url\" content=\"https://app.example.invalid/\">",
         "<meta property=\"og:image\" content=\"https://app.example.invalid/social.jpg\">",
-        "<meta property=\"og:image:alt\" content=\"DiaCraft diagramming software, illustrated with an octopus connecting shapes.\">",
+        "<meta property=\"og:image:alt\" content=\"RDrawCraft diagramming software, illustrated with an octopus connecting shapes.\">",
         "<meta property=\"og:image:width\" content=\"1200\">",
         "<meta property=\"og:image:height\" content=\"630\">",
         "<meta name=\"twitter:card\" content=\"summary_large_image\">",
-        "<meta name=\"twitter:title\" content=\"DiaCraft: free online diagram editor\">",
+        "<meta name=\"twitter:title\" content=\"RDrawCraft: free online diagram editor\">",
         "<meta name=\"twitter:description\" content=\"Draw diagrams in your browser, free &amp; with nothing to install.\">",
         "<meta name=\"twitter:image\" content=\"https://app.example.invalid/social.jpg\">",
     ] {
@@ -566,7 +566,7 @@ fn the_apps_page_has_a_title_a_description_a_canonical_address_and_the_social_ta
             && head.contains("application/ld+json")
             && head.contains("<script type=\"module\" src=\"./start.js\"></script>")
     );
-    assert!(page.contains("<canvas id=\"diacraft_canvas\"></canvas>") && page.contains("rel=\"preload\" href=\"./manifest.json\""), "{page}");
+    assert!(page.contains("<canvas id=\"rdrawcraft_canvas\"></canvas>") && page.contains("rel=\"preload\" href=\"./manifest.json\""), "{page}");
     // The data is a free web application with what it needs of a browser, and no ratings.
     let open = "<script type=\"application/ld+json\" data-generated=\"\">";
     let data: Value = serde_json::from_str(page.split(open).nth(1).unwrap().split("</script>").next().unwrap()).unwrap();
@@ -575,7 +575,7 @@ fn the_apps_page_has_a_title_a_description_a_canonical_address_and_the_social_ta
         json!({
             "@context": "https://schema.org",
             "@type": "WebApplication",
-            "name": "DiaCraft",
+            "name": "RDrawCraft",
             "url": "https://app.example.invalid/",
             "description": "Draw diagrams in your browser, free & with nothing to install.",
             "applicationCategory": "DesignApplication",
@@ -631,7 +631,7 @@ fn a_build_page_without_a_title_or_description_or_with_the_tags_already_is_refus
     let dist = root.path().join("dist/web");
     let assemble = |name: &str| app::assemble(root.path(), &dist, &root.path().join(name), &app_settings("https://app.example.invalid"));
     for (from, to, diagnostic) in [
-        ("<title>DiaCraft: free online diagram editor</title>", "<title> </title>", "no title"),
+        ("<title>RDrawCraft: free online diagram editor</title>", "<title> </title>", "no title"),
         (
             "<meta name=\"description\" content=\"Draw diagrams in your browser, free &amp; with nothing to install.\">",
             "",
@@ -666,7 +666,7 @@ fn refused(change: impl Fn(&Dir), diagnostic: &str) {
 #[test]
 fn the_check_holds_the_apps_page_its_data_and_the_files_beside_it() {
     let page = |change: &'static dyn Fn(String) -> String| move |o: &Dir| o.write("index.html", change(app_page(o)));
-    refused(page(&|p| p.replace("<title>DiaCraft: free online diagram editor</title>", "<title></title>")), "no <title>");
+    refused(page(&|p| p.replace("<title>RDrawCraft: free online diagram editor</title>", "<title></title>")), "no <title>");
     refused(page(&|p| p.replace("name=\"description\"", "name=\"keywords\"")), "no <meta name=\"description\">");
     refused(page(&|p| p.replace("<link rel=\"canonical\" href=\"https://app.example.invalid/\">", "")), "no canonical address");
     refused(
@@ -693,7 +693,7 @@ fn the_check_holds_the_apps_page_its_data_and_the_files_beside_it() {
         }),
         "og:url",
     );
-    refused(page(&|p| p.replace("og:title\" content=\"DiaCraft: free", "og:title\" content=\"Another: free")), "og:title");
+    refused(page(&|p| p.replace("og:title\" content=\"RDrawCraft: free", "og:title\" content=\"Another: free")), "og:title");
     refused(
         page(&|p| p.replace("name=\"twitter:card\" content=\"summary_large_image\"", "name=\"twitter:card\" content=\"summary\"")),
         "twitter:card",
@@ -745,7 +745,7 @@ fn the_apps_page_is_read_as_text_with_its_tags_found_whatever_their_case_and_a_l
 
 /// The app's page as Trunk writes it, as far as the tags go, with `tag` as the one that holds the description.
 fn app_html_with(tag: &str) -> String {
-    format!("<!DOCTYPE html><html><head><title>DiaCraft: a title</title>{tag}</head><body></body></html>")
+    format!("<!DOCTYPE html><html><head><title>RDrawCraft: a title</title>{tag}</head><body></body></html>")
 }
 
 /// What the check of the app's folder reads of `page`, made by `app_page`: `Ok` when the page, its robots file and its sitemap pass.
@@ -995,7 +995,7 @@ tour</cite> <time datetime="2026-11-26">26 November 2026</time></a>"#;
 
 /// A page whose body is `body`.
 fn video_page(body: &str) -> String {
-    page("DiaCraft", "The home.").replace("<p>Hello</p>", body)
+    page("RDrawCraft", "The home.").replace("<p>Hello</p>", body)
 }
 
 #[test]

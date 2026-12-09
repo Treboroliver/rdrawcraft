@@ -10,7 +10,7 @@
 //! moved, written by hand from the ODF standard, re-saved by LibreOffice as a flat document with its own profile, and its `svg:x1` to `svg:y2` read), pinned in
 //! [`BOTH`] and [`POINT`].
 
-use diacraft_engine::Session;
+use rdrawcraft_engine::Session;
 use serde_json::json;
 
 use crate::odg_build::{Dir, Drawing, content_of, id_of, open_drawing};
@@ -160,7 +160,7 @@ fn gatef1_each_type_glued_to_the_whole_of_one_shape_and_a_point_of_the_other_end
 }
 
 /// A VSDX connector glued to the whole of a shape is still placed by the connection point nearest the other end: is for an `.odg` connector only,
-/// one the `.odg` reader read (`User.DiaCraftRoute`), which a connector of another file does not carry.
+/// one the `.odg` reader read (`User.RDrawCraftRoute`), which a connector of another file does not carry.
 #[test]
 fn a_connector_without_the_odg_readers_mark_is_placed_by_shape_glue() {
     let dir = Dir::new();
@@ -172,7 +172,7 @@ fn a_connector_without_the_odg_readers_mark_is_placed_by_shape_glue() {
         let at = page.shapes.iter().position(|x| x.id == c).unwrap();
         let shape = page.shapes.get_mut(at).map(std::sync::Arc::make_mut).unwrap();
         let sheet = std::sync::Arc::make_mut(&mut shape.sheet);
-        sheet.sections.retain(|x| !(x.name.as_str() == "User" && x.rows.iter().any(|r| r.name.as_deref() == Some("DiaCraftRoute"))));
+        sheet.sections.retain(|x| !(x.name.as_str() == "User" && x.rows.iter().any(|r| r.name.as_deref() == Some("RDrawCraftRoute"))));
         Ok(())
     })
     .unwrap();

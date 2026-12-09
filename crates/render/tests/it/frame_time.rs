@@ -1,23 +1,23 @@
 //! The time of a frame on a page like a real one: a few thousand instances of two masters, with labels, inherited cells, a style chain and
-//! connectors with line ends. `cargo test -p diacraft-render --test it frame_time -- --ignored --nocapture` prints the times.
+//! connectors with line ends. `cargo test -p rdrawcraft-render --test it frame_time -- --ignored --nocapture` prints the times.
 
 use std::time::Instant;
 
-use diacraft_doc::RowKey;
-use diacraft_render::{Renderer, View};
-use diacraft_testkit::build::{MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 use kurbo::Affine;
+use rdrawcraft_doc::RowKey;
+use rdrawcraft_render::{Renderer, View};
+use rdrawcraft_testkit::build::{MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 
 use crate::support::*;
 
 /// The document: a 60 by 40 inch page with `columns` by `rows` boxes of master 1, each with a label, and a connector of master 2 from each
 /// to its right neighbour.
-pub(crate) fn diagram(columns: u32, rows: u32, shadows: bool) -> diacraft_doc::Document {
+pub(crate) fn diagram(columns: u32, rows: u32, shadows: bool) -> rdrawcraft_doc::Document {
     diagram_on(columns, rows, shadows, 60.0, 40.0)
 }
 
 /// As [`diagram`] on a page of `page_w` by `page_h` inches.
-pub(crate) fn diagram_on(columns: u32, rows: u32, shadows: bool, page_w: f64, page_h: f64) -> diacraft_doc::Document {
+pub(crate) fn diagram_on(columns: u32, rows: u32, shadows: bool, page_w: f64, page_h: f64) -> rdrawcraft_doc::Document {
     // Master 1: a rounded box (a few geometry rows), filled by style 3, with its text style.
     let box_master = MasterBuilder::new().shape(
         geometry_of(

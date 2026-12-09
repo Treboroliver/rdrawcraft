@@ -22,7 +22,7 @@ mod xml_tree;
 mod zip_hostile;
 mod zipbuild;
 
-use diacraft_opc::{Limits, OpcError, Package};
+use rdrawcraft_opc::{Limits, OpcError, Package};
 use zipbuild::{Item, build};
 
 /// `[Content_Types].xml` as text, from `Default` rows and `Override` rows.

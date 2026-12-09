@@ -65,7 +65,7 @@ pub const SNIPPETS: [&str; 50] = [
     " name=\"Basic/x\"",
     " TargetMode=\"External\"",
     " fp=\"0000000000000000\"",
-    // The namespace that builds made before the id moved to `diacraft.app` wrote, and the type of the relationship it made (APPID): read as DiaCraft's own.
+    // The namespace that builds made before the id moved to `diacraft.app` wrote, and the type of the relationship it made (APPID): read as RDrawCraft's own.
     "urn:io.github.one_bit.diacraft:extension",
     " Type=\"urn:io.github.one_bit.diacraft:extension:blob\"",
 ];

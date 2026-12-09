@@ -16,7 +16,7 @@ mod read;
 mod settings;
 mod timed;
 
-use diacraft_route::{Rect, Work};
+use rdrawcraft_route::{Rect, Work};
 
 use super::{ConnectorFacts, Cut, PageCells, Scene};
 use crate::draw::obstacle::ObstacleFacts;
@@ -78,7 +78,7 @@ impl Scene {
     }
 
     /// A scene of page `page` of `doc` with the caps `caps`, read whole.
-    pub(super) fn read_with(doc: &diacraft_doc::Document, page: u32, caps: super::Caps) -> Scene {
+    pub(super) fn read_with(doc: &rdrawcraft_doc::Document, page: u32, caps: super::Caps) -> Scene {
         let mut scene = Scene::with_caps(page, caps);
         scene.put_right(doc, page, &mut plenty());
         scene

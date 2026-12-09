@@ -10,9 +10,6 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use craft_pdf::write::backend as krilla;
-use diacraft_color::Rgba;
-use diacraft_render::export::{ExportError, TextMode, pixmap_png};
-use diacraft_render::{Face, Gradient, GradientKind, Paint, Pixmap, Target, TextRun};
 use krilla::color::rgb;
 use krilla::geom::{Path, PathBuilder, Size, Transform};
 use krilla::image::Image;
@@ -21,6 +18,9 @@ use krilla::paint::{Fill, FillRule, LineCap, LineJoin, LinearGradient, RadialGra
 use krilla::surface::Surface;
 use krilla::text::Font;
 use kurbo::{Affine, BezPath, Cap, Join, PathEl, Rect};
+use rdrawcraft_color::Rgba;
+use rdrawcraft_render::export::{ExportError, TextMode, pixmap_png};
+use rdrawcraft_render::{Face, Gradient, GradientKind, Paint, Pixmap, Target, TextRun};
 
 /// The largest magnitude a coordinate or a matrix entry may have in a content stream. A PDF/A file may hold only integers up to
 /// 2,147,483,647, and the writer panics on a whole number at the end of the range; art past this is left out.
@@ -151,7 +151,7 @@ impl<'a> PdfTarget<'a> {
         let dashed = stroke.is_some_and(|s| !s.dash_pattern.is_empty());
         if path.elements().len() > CUT_ABOVE_ELEMENTS && !dashed {
             // A path with a curve in it, which the cut does not take, is written as it is, and counted.
-            if let Some(cut) = diacraft_render::print::cut_to(path, area, stroke.is_some()) {
+            if let Some(cut) = rdrawcraft_render::print::cut_to(path, area, stroke.is_some()) {
                 return if cut.is_empty() { None } else { Some(Cow::Owned(cut)) };
             }
         }
@@ -477,8 +477,8 @@ mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
     use craft_pdf::write::{Metadata, Writer};
-    use diacraft_color::Rgba;
     use kurbo::Shape as _;
+    use rdrawcraft_color::Rgba;
 
     use super::*;
 

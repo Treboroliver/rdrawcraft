@@ -1,6 +1,6 @@
 //! The memory the engine holds beside the drawing an `.odg` save is given, **measured**, never priced by a ratio.
 //!
-//! The writer's gate (`diacraft_odg::write`, `Limits::max_write_memory`) counts what the save holds: the model it is given, the file read again beside it, the
+//! The writer's gate (`rdrawcraft_odg::write`, `Limits::max_write_memory`) counts what the save holds: the model it is given, the file read again beside it, the
 //! package it makes and what the model has grown by since the read. It cannot see what the **engine** holds beside the model:
 //!
 //! * the **undo and redo steps**: earlier versions of the drawing, which share with it what no edit since has changed and hold what has (an edit of every shape
@@ -25,7 +25,7 @@ use std::collections::{HashMap, HashSet};
 use std::mem::size_of;
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellName, Connect, Document, Ext, ExtData, FormulaSlot, Kept, Master, OdfRow, OdfShape, Page, Row, Section, Shape, ShapeList, SharedVec,
     Sheet, Style, Text, TextPart, Theme, VsdxRest,
 };
@@ -56,8 +56,8 @@ const MAP_ENTRY: u64 = 24;
 /// What a parsed formula costs for each byte of its text: the tree is about 25 times the text (the reader's own measure).
 const FORMULA_TREE: u64 = 25;
 
-/// A chunk of a shape list: the allocation of up to [`diacraft_doc::CHUNK`] pointers, and its pointer in the list above it.
-const CHUNK_BYTES: u64 = 16 + 8 * diacraft_doc::CHUNK as u64 + 8;
+/// A chunk of a shape list: the allocation of up to [`rdrawcraft_doc::CHUNK`] pointers, and its pointer in the list above it.
+const CHUNK_BYTES: u64 = 16 + 8 * rdrawcraft_doc::CHUNK as u64 + 8;
 
 /// What a kept attribute or node costs besides its text: an allocation of its own.
 const NODE_BYTES: u64 = 96;
@@ -209,7 +209,7 @@ struct Seen {
     pages: HashSet<usize>,
     chunks: HashSet<usize>,
     shapes: HashSet<usize>,
-    connects: Vec<diacraft_doc::Connects>,
+    connects: Vec<rdrawcraft_doc::Connects>,
 }
 
 /// The walk: what the versions hold that the ones before them do not.
@@ -441,14 +441,15 @@ impl Unshared {
             }
         }
         if !Arc::ptr_eq(&old.colors, &new.colors) {
-            let rows = old.colors.iter().fold(0_u64, |sum, c| sum.saturating_add(size_of::<diacraft_doc::ColorEntry>() as u64 + c.rgb.len() as u64));
+            let rows =
+                old.colors.iter().fold(0_u64, |sum, c| sum.saturating_add(size_of::<rdrawcraft_doc::ColorEntry>() as u64 + c.rgb.len() as u64));
             self.add(ARC.saturating_add(rows));
         }
         if !Arc::ptr_eq(&old.fonts, &new.fonts) {
             let rows = old
                 .fonts
                 .iter()
-                .fold(0_u64, |sum, f| sum.saturating_add(size_of::<diacraft_doc::FaceName>() as u64 + f.name_u.len() as u64 + NODE_BYTES));
+                .fold(0_u64, |sum, f| sum.saturating_add(size_of::<rdrawcraft_doc::FaceName>() as u64 + f.name_u.len() as u64 + NODE_BYTES));
             self.add(ARC.saturating_add(rows));
         }
         if !Arc::ptr_eq(&old.title, &new.title) {
@@ -456,8 +457,8 @@ impl Unshared {
         }
         if !Arc::ptr_eq(&old.props, &new.props) {
             self.add(
-                ARC + size_of::<diacraft_doc::DocProps>() as u64
-                    + (old.props.custom.len() as u64).saturating_mul(size_of::<diacraft_doc::CustomProp>() as u64 + NODE_BYTES),
+                ARC + size_of::<rdrawcraft_doc::DocProps>() as u64
+                    + (old.props.custom.len() as u64).saturating_mul(size_of::<rdrawcraft_doc::CustomProp>() as u64 + NODE_BYTES),
             );
         }
     }
@@ -591,7 +592,7 @@ impl Unshared {
         if old.children.is_empty() {
             return;
         }
-        if new.children.is_empty() || depth >= diacraft_doc::MAX_SHAPE_DEPTH {
+        if new.children.is_empty() || depth >= rdrawcraft_doc::MAX_SHAPE_DEPTH {
             self.whole(&old.children);
         } else {
             self.lists(&old.children, &new.children, depth + 1);
@@ -670,8 +671,8 @@ pub(crate) fn walked_steps(current: &Arc<Document>, history: Option<&History>, s
 mod unshared_tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-    use diacraft_doc::{CellAddr, CellEdit, CellWrite, Owner, SheetRef, Value, WriteOrigin};
-    use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+    use rdrawcraft_doc::{CellAddr, CellEdit, CellWrite, Owner, SheetRef, Value, WriteOrigin};
+    use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
     use super::*;
 
@@ -713,7 +714,7 @@ mod unshared_tests {
             let at = after.find_shape(Owner::Page(1), *id).unwrap();
             let write = CellWrite {
                 addr: CellAddr::direct("PinX"),
-                edit: CellEdit::Cell(diacraft_doc::Cell::constant(Value::from_text(value)).with_unit("IN")),
+                edit: CellEdit::Cell(rdrawcraft_doc::Cell::constant(Value::from_text(value)).with_unit("IN")),
                 origin: WriteOrigin::Drawing,
             };
             after.write_batch(vec![(SheetRef::Shape(at), write)]).unwrap();
@@ -811,7 +812,7 @@ mod unshared_tests {
         let before = DocBuilder::new().page(1, PageBuilder::new().shape(group)).build();
         let mut after = before.clone();
         let page = Arc::make_mut(after.pages.get_mut(0).unwrap());
-        Arc::make_mut(page.shapes.get_mut(0).unwrap()).children = diacraft_doc::ShapeList::new();
+        Arc::make_mut(page.shapes.get_mut(0).unwrap()).children = rdrawcraft_doc::ShapeList::new();
         // The group is the same shape (its cells are shared with its new version, which holds the same ones: priced as before), and its members are no part of the
         // new version at all: the chunk they stood in, and each of them.
         let total: u64 = [50, 1, 2, 3, 4, 5].iter().map(|id| own(&before, *id)).sum();
@@ -836,7 +837,7 @@ mod unshared_tests {
     fn page_with_connects(n: u32) -> Document {
         let mut doc = page_of(n);
         let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
-        page.connects = diacraft_doc::Connects::from_vec(vec![Connect::default(); 5]);
+        page.connects = rdrawcraft_doc::Connects::from_vec(vec![Connect::default(); 5]);
         doc
     }
 
@@ -849,7 +850,7 @@ mod unshared_tests {
         assert_eq!(held, PAGE_AND_CHUNK + own(&before, 4) - formula_tree(), "the connects the next version shares cost nothing");
         let mut copied = shared.clone();
         let page = Arc::make_mut(copied.pages.get_mut(0).unwrap());
-        page.connects = diacraft_doc::Connects::from_vec(before.page(1).unwrap().connects.iter().cloned().collect());
+        page.connects = rdrawcraft_doc::Connects::from_vec(before.page(1).unwrap().connects.iter().cloned().collect());
         assert_eq!(
             unshared_bytes(&before, &copied),
             held + 5 * (size_of::<Connect>() as u64 + NODE_BYTES),
@@ -867,7 +868,7 @@ mod unshared_tests {
         let before = DocBuilder::new().page(1, PageBuilder::new().shape(outer)).build();
         let mut after = before.clone();
         let page = Arc::make_mut(after.pages.get_mut(0).unwrap());
-        Arc::make_mut(page.shapes.get_mut(0).unwrap()).children = diacraft_doc::ShapeList::new();
+        Arc::make_mut(page.shapes.get_mut(0).unwrap()).children = rdrawcraft_doc::ShapeList::new();
         // The two lists of members (the outer group's and the inner group's), and each shape in them.
         let total: u64 = [50, 60, 1, 2, 3].iter().map(|id| own(&before, *id)).sum();
         assert_eq!(unshared_bytes(&before, &after), PAGE_AND_CHUNK + 2 * CHUNK_BYTES + total);
@@ -925,7 +926,7 @@ mod unshared_tests {
         let mut reordered = before.clone();
         let page = Arc::make_mut(reordered.pages.get_mut(0).unwrap());
         let (a, b) = (Arc::clone(page.shapes.get(0).unwrap()), Arc::clone(page.shapes.get(1).unwrap()));
-        page.shapes = diacraft_doc::ShapeList::from_vec(vec![b, a]);
+        page.shapes = rdrawcraft_doc::ShapeList::from_vec(vec![b, a]);
         assert_eq!(unshared_bytes(&before, &reordered), PAGE_AND_CHUNK);
     }
 
@@ -1018,7 +1019,7 @@ mod unshared_tests {
             ARC + 3 * part,
             "a marker is the part and nothing more"
         );
-        let node = || diacraft_doc::RawNode::Text(Arc::from("kept"));
+        let node = || rdrawcraft_doc::RawNode::Text(Arc::from("kept"));
         assert_eq!(
             text_bytes(&text_of(vec![TextPart::Raw(node()), TextPart::OdfRaw(Box::new(node())), TextPart::NativeRaw(Box::new(node()))])),
             ARC + 3 * (part + NODE_BYTES),
@@ -1150,13 +1151,17 @@ mod unshared_tests {
         assert_eq!(unshared_bytes(&before, &after), CHUNK_BYTES + ARC + size_of::<Master>() as u64 + sheet);
         // The connects of a master: not charged when the new one shares the list, charged when it holds another, and when the master is gone.
         let mut before = page_of(2);
-        before.masters.push(Arc::new(Master { id: 8, connects: diacraft_doc::Connects::from_vec(vec![Connect::default(); 5]), ..Master::default() }));
+        before.masters.push(Arc::new(Master {
+            id: 8,
+            connects: rdrawcraft_doc::Connects::from_vec(vec![Connect::default(); 5]),
+            ..Master::default()
+        }));
         let own = CHUNK_BYTES + ARC + size_of::<Master>() as u64;
         let mut renamed = before.clone();
         Arc::make_mut(renamed.masters.get_mut(0).unwrap()).name = Some(Arc::from("Other"));
         assert_eq!(unshared_bytes(&before, &renamed), own, "the same list of connects: not charged");
         let mut other = before.clone();
-        Arc::make_mut(other.masters.get_mut(0).unwrap()).connects = diacraft_doc::Connects::from_vec(vec![Connect::default(); 5]);
+        Arc::make_mut(other.masters.get_mut(0).unwrap()).connects = rdrawcraft_doc::Connects::from_vec(vec![Connect::default(); 5]);
         let rows = 5 * (size_of::<Connect>() as u64 + NODE_BYTES);
         assert_eq!(unshared_bytes(&before, &other), own + rows, "another list: a row each");
         let mut gone = before.clone();
@@ -1182,22 +1187,22 @@ mod unshared_tests {
     #[test]
     fn the_tables_the_title_and_the_properties_are_charged_when_replaced() {
         let mut before = page_of(2);
-        before.colors = Arc::new((0..10).map(|ix| diacraft_doc::ColorEntry { ix, rgb: Arc::from("#000000") }).collect());
+        before.colors = Arc::new((0..10).map(|ix| rdrawcraft_doc::ColorEntry { ix, rgb: Arc::from("#000000") }).collect());
         before.title = Arc::from("a title");
         let mut after = before.clone();
         after.colors = Arc::new(Vec::new());
-        assert_eq!(unshared_bytes(&before, &after), ARC + 10 * (size_of::<diacraft_doc::ColorEntry>() as u64 + 7));
-        let face = |name: &str| diacraft_doc::FaceName { name_u: Arc::from(name), raw: diacraft_doc::RawAttrs::new(), ext: Default::default() };
+        assert_eq!(unshared_bytes(&before, &after), ARC + 10 * (size_of::<rdrawcraft_doc::ColorEntry>() as u64 + 7));
+        let face = |name: &str| rdrawcraft_doc::FaceName { name_u: Arc::from(name), raw: rdrawcraft_doc::RawAttrs::new(), ext: Default::default() };
         before.fonts = Arc::new(vec![face("Arial"), face("Calibri")]);
         let mut after = before.clone();
         after.fonts = Arc::new(Vec::new());
-        assert_eq!(unshared_bytes(&before, &after), ARC + 2 * size_of::<diacraft_doc::FaceName>() as u64 + (5 + 7) + 2 * NODE_BYTES);
+        assert_eq!(unshared_bytes(&before, &after), ARC + 2 * size_of::<rdrawcraft_doc::FaceName>() as u64 + (5 + 7) + 2 * NODE_BYTES);
         let mut after = before.clone();
         after.title = Arc::from("another");
         assert_eq!(unshared_bytes(&before, &after), ARC + "a title".len() as u64);
         let mut after = before.clone();
-        after.props = Arc::new(diacraft_doc::DocProps { subject: Some(Arc::from("s")), ..diacraft_doc::DocProps::default() });
-        assert_eq!(unshared_bytes(&before, &after), ARC + size_of::<diacraft_doc::DocProps>() as u64);
+        after.props = Arc::new(rdrawcraft_doc::DocProps { subject: Some(Arc::from("s")), ..rdrawcraft_doc::DocProps::default() });
+        assert_eq!(unshared_bytes(&before, &after), ARC + size_of::<rdrawcraft_doc::DocProps>() as u64);
     }
 
     #[test]

@@ -5,10 +5,10 @@
 use std::path::PathBuf;
 use std::process::Command;
 
-use diacraft_doc::RowKey;
-use diacraft_pdf::{PdfOptions, export_page};
-use diacraft_render::Renderer;
-use diacraft_testkit::build::ShapeBuilder;
+use rdrawcraft_doc::RowKey;
+use rdrawcraft_pdf::{PdfOptions, export_page};
+use rdrawcraft_render::Renderer;
+use rdrawcraft_testkit::build::ShapeBuilder;
 
 use crate::support::*;
 
@@ -21,7 +21,7 @@ struct Scratch(PathBuf);
 
 impl Scratch {
     fn new(name: &str) -> Scratch {
-        let dir = std::env::temp_dir().join(format!("diacraft-m29-{}-{name}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-m29-{}-{name}", std::process::id()));
         std::fs::create_dir_all(&dir).expect("a scratch folder");
         Scratch(dir)
     }
@@ -123,7 +123,7 @@ fn another_reader_draws_the_colours_the_gradients_and_the_page_where_the_file_sa
 /// A print in black and white, drawn by another reader, has no colour in it: not in its fills, lines, gradient, words or picture.
 #[test]
 fn another_reader_draws_a_print_in_black_and_white_with_no_colour_in_it() {
-    use diacraft_render::print::{PrintColor, plan_job};
+    use rdrawcraft_render::print::{PrintColor, plan_job};
     if !have("pdftoppm") {
         eprintln!("SKIPPED: pdftoppm (poppler) is not on this machine");
         return;
@@ -147,14 +147,14 @@ fn another_reader_draws_a_print_in_black_and_white_with_no_colour_in_it() {
         encoder.write_header().expect("a header").write_image_data(&pixels).expect("pixels");
     }
     let picture = geometry_of(shape_at(4, 0.3, 0.2, 1.0, 1.0), rect_rows(1.0, 1.0)).cell("FillPattern", "0").cell("LinePattern", "0").foreign(
-        diacraft_doc::ForeignData {
-            attrs: diacraft_doc::RawAttrs::from_pairs([("ForeignType", "Bitmap")]),
-            picture: Some(std::sync::Arc::new(diacraft_doc::Media {
+        rdrawcraft_doc::ForeignData {
+            attrs: rdrawcraft_doc::RawAttrs::from_pairs([("ForeignType", "Bitmap")]),
+            picture: Some(std::sync::Arc::new(rdrawcraft_doc::Media {
                 part: std::sync::Arc::from("/visio/media/image1"),
                 content_type: std::sync::Arc::from("image/png"),
                 bytes: std::sync::Arc::from(png),
             })),
-            ..diacraft_doc::ForeignData::default()
+            ..rdrawcraft_doc::ForeignData::default()
         },
     );
     let boxed = rect(1, 0.5, 2.5, 1.2, 1.0).cell("FillForegnd", "#FF0000").cell("LineColor", "#0000FF").cell("LineWeight", "0.05");
@@ -162,8 +162,8 @@ fn another_reader_draws_a_print_in_black_and_white_with_no_colour_in_it() {
     let plan = plan_job(&doc, &[1]).expect("plans");
     let sheets: Vec<_> = plan.sheets().map(|(_, s)| s.clone()).collect();
     let draw = |color: PrintColor, name: &str| {
-        let options = diacraft_pdf::PrintOptions { color, ..diacraft_pdf::PrintOptions::default() };
-        let printed = diacraft_pdf::export_sheets(&mut Renderer::new(), &doc, &sheets, &options).expect("prints");
+        let options = rdrawcraft_pdf::PrintOptions { color, ..rdrawcraft_pdf::PrintOptions::default() };
+        let printed = rdrawcraft_pdf::export_sheets(&mut Renderer::new(), &doc, &sheets, &options).expect("prints");
         let file = dir.0.join(format!("{name}.pdf"));
         std::fs::write(&file, &printed.bytes).expect("written");
         let prefix = dir.0.join(name);

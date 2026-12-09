@@ -2,13 +2,13 @@
 //! and the caps of this crate for what it reads itself.
 //!
 //! The container's are the spec's numbers where it states one, and labelled choices where it does not; see
-//! `diacraft_container::limits`. The rest are this crate's, labelled choices that no spec states, each named with its reason. A cap is
+//! `rdrawcraft_container::limits`. The rest are this crate's, labelled choices that no spec states, each named with its reason. A cap is
 //! checked **before** what it counts is stored or built, and a file past one is refused loudly; nothing is truncated but the lists of a
 //! report, which say how many they left out.
 
 /// Labelled choice: the largest `META-INF/manifest.xml`, in bytes. The spec states none. A row of the manifest is a hundred bytes or so, so
 /// 4 MiB holds about 40,000 rows, near the part limit (50,000); it is the cap the OPC reader puts on its own package streams (the content
-/// types and the relationships, `diacraft_opc::MAX_PACKAGE_XML_BYTES`), which play the same part.
+/// types and the relationships, `rdrawcraft_opc::MAX_PACKAGE_XML_BYTES`), which play the same part.
 pub const MAX_MANIFEST_BYTES: u64 = 4 * 1024 * 1024;
 
 /// Labelled choice: the most items in the manifest's tree, counted as the container counts them (each element, attribute and text). A row
@@ -49,7 +49,7 @@ pub const MAX_PATH_NAME_BYTES: usize = 128;
 //
 // The caps the VSDX reader applies apply here (plan, Global Constraints: "the VSDX reader's caps apply"), the item cap charged by bytes, and
 // adds two so that a hostile file stays under 3 GB ([`MAX_READ_XML_NODES`], [`MAX_TEXT_BYTES`]), with the document model's
-// own as the ceiling of those it owns (`diacraft_doc::MAX_PAGES`, `MAX_STYLES`, `MAX_SHAPES_PER_PAGE`, and the limits of a sheet): a field here
+// own as the ceiling of those it owns (`rdrawcraft_doc::MAX_PAGES`, `MAX_STYLES`, `MAX_SHAPES_PER_PAGE`, and the limits of a sheet): a field here
 // can only lower those, so a document this reader builds passes `Document::check_limits`. Adds two of its own (path
 // commands in a page, pairs in one `draw:points`), each refused as `xml_too_complex`. Nesting is the container's depth cap (200), which
 // names: a tree deeper than it is refused before the reader sees it.
@@ -107,11 +107,11 @@ pub const MAX_PATH_NAME_BYTES: usize = 128;
 // Every budget at once stays under the 3 GB the plan asks a hostile file to fit in. A caller with less memory passes lower limits: every
 // field of [`Limits`] can be lowered.
 
-/// The VSDX reader's cap (`diacraft_vsdx::MAX_ITEMS`): items the reader keeps in the model, summed over the document. Here (plan Ruling
+/// The VSDX reader's cap (`rdrawcraft_vsdx::MAX_ITEMS`): items the reader keeps in the model, summed over the document. Here (plan Ruling
 ///) each item stands for 64 bytes of the model: each cell, row, section and shape by the size of its type, text, names and kept strings
 /// by their bytes at nine eighths (`read::cost::text`), and each element, attribute and text node of the markup it keeps without modelling it
 /// (`read::cost`), and each formula a cell holds by the nodes of its parse (128 bytes a node, the formula crate's own figure) and its text, when it is parsed (a cell
-/// of DiaCraft's data by what its sheet reader prices it at). A file past it is
+/// of RDrawCraft's data by what its sheet reader prices it at). A file past it is
 /// refused. Measured by the growth of the process, the model cost 40 to 54 bytes an item (the table above); **counted** (
 /// `tests/it/memory_counted.rs`, what the model and its index keep, byte by byte and allocation by allocation, by the law of the memory tests), no kind of the 40
 /// measured needs more than 64 once the reader charges each what it keeps (`read::cost::priced`: a user-defined field, a package entry, a page, a part of a text, a
@@ -126,10 +126,10 @@ pub const MAX_PATH_NAME_BYTES: usize = 128;
 /// points than that is refused. The refusal says so (`LimitKind::Items`, whose words a test holds): that path points count, and that each counts as 29.
 pub const MAX_ITEMS: usize = 20_000_000;
 
-/// The VSDX reader's cap (`diacraft_vsdx::MAX_CELLS`): cells, summed over every sheet of the document.
+/// The VSDX reader's cap (`rdrawcraft_vsdx::MAX_CELLS`): cells, summed over every sheet of the document.
 pub const MAX_CELLS: usize = 16_000_000;
 
-/// The VSDX reader's cap (`diacraft_vsdx::MAX_SHAPES`): shapes the reader builds, summed over the pages.
+/// The VSDX reader's cap (`rdrawcraft_vsdx::MAX_SHAPES`): shapes the reader builds, summed over the pages.
 pub const MAX_SHAPES: usize = 2_000_000;
 
 /// Path commands and coordinate pairs in one page, over every `svg:d` and `draw:points` of its shapes. Past it,
@@ -139,11 +139,11 @@ pub const MAX_PATH_COMMANDS_PER_PAGE: usize = 1_000_000;
 /// Coordinate pairs in a single `draw:points`. Past it, `xml_too_complex`.
 pub const MAX_POINTS: usize = 1_000_000;
 
-/// The VSDX reader's cap (`diacraft_vsdx::MAX_MEDIA_BYTES`): bytes of pictures copied into the model, summed. A picture past it is left out
+/// The VSDX reader's cap (`rdrawcraft_vsdx::MAX_MEDIA_BYTES`): bytes of pictures copied into the model, summed. A picture past it is left out
 /// and counted, and its shape shows none.
 pub const MAX_MEDIA_BYTES: u64 = 1024 * 1024 * 1024;
 
-/// The VSDX reader's cap (`diacraft_vsdx::MAX_SMALL_PART_BYTES`): the largest `meta.xml` or `settings.xml` read. A larger one is left unread
+/// The VSDX reader's cap (`rdrawcraft_vsdx::MAX_SMALL_PART_BYTES`): the largest `meta.xml` or `settings.xml` read. A larger one is left unread
 /// and reported, not truncated.
 pub const MAX_SMALL_PART_BYTES: u64 = 4 * 1024 * 1024;
 
@@ -221,7 +221,7 @@ pub const MAX_READ_XML_NODES: usize = 4_000_000;
 // little more where the reader charges a kind more items since (a page, a part of a text, a kept node's place). The saves the gate admitted at 54 and refuses at 64 are the
 // rule's: of rectangles of a page, those of 308,001 to about 349,000 in a package and of 302,001 to about 342,000 in a flat document. The peaks do not move.
 //
-// **(2026-11-22) charges text at nine eighths of its length** (`read::cost::text`), and a cell of DiaCraft's data what its sheet reader prices it at.
+// **(2026-11-22) charges text at nine eighths of its length** (`read::cost::text`), and a cell of RDrawCraft's data what its sheet reader prices it at.
 // Measured again on beast (the test profile, old figures on main f07df887 beside): a rectangle holds no text, so 300,000 of them are 16,500,631 items (16,500,627) and the save's
 // gate 2.82 GB as before (the most a save admits does not move); `kept_random_100` 14,469,097 items and a gate of 2.50 GB (14,265,392 and 2.47 GB: still saved);
 // `kept_random_250` 17,114,347 and 3.78 GB (16,617,692 and 3.71 GB: still refused, and saved under 3 GB of address space); the every-budget file 19,802,339 and 6.36 GB
@@ -270,7 +270,7 @@ pub const MAX_THUMBNAIL_BYTES: usize = 4 * 1024 * 1024;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Limits {
     /// The archive and every XML tree: the container's own.
-    pub container: diacraft_container::Limits,
+    pub container: rdrawcraft_container::Limits,
     /// [`MAX_MANIFEST_BYTES`].
     pub max_manifest_bytes: u64,
     /// [`MAX_MANIFEST_NODES`]. The least of this and `container.xml.max_nodes` holds.
@@ -289,11 +289,11 @@ pub struct Limits {
     pub max_cells: usize,
     /// [`MAX_SHAPES`].
     pub max_shapes: usize,
-    /// Pages, background pages included: `diacraft_doc::MAX_PAGES`, and never more.
+    /// Pages, background pages included: `rdrawcraft_doc::MAX_PAGES`, and never more.
     pub max_pages: usize,
-    /// Style sheets: `diacraft_doc::MAX_STYLES`, and never more.
+    /// Style sheets: `rdrawcraft_doc::MAX_STYLES`, and never more.
     pub max_styles: usize,
-    /// Shapes on one page, unmodelled ones counted: `diacraft_doc::MAX_SHAPES_PER_PAGE`, and never more.
+    /// Shapes on one page, unmodelled ones counted: `rdrawcraft_doc::MAX_SHAPES_PER_PAGE`, and never more.
     pub max_shapes_per_page: usize,
     /// [`MAX_PATH_COMMANDS_PER_PAGE`].
     pub max_path_commands_per_page: usize,
@@ -327,7 +327,7 @@ pub struct Limits {
 impl Default for Limits {
     fn default() -> Self {
         Limits {
-            container: diacraft_container::Limits::default(),
+            container: rdrawcraft_container::Limits::default(),
             max_manifest_bytes: MAX_MANIFEST_BYTES,
             max_manifest_nodes: MAX_MANIFEST_NODES,
             max_manifest_entries: MAX_MANIFEST_ENTRIES,
@@ -337,9 +337,9 @@ impl Default for Limits {
             max_items: MAX_ITEMS,
             max_cells: MAX_CELLS,
             max_shapes: MAX_SHAPES,
-            max_pages: diacraft_doc::MAX_PAGES,
-            max_styles: diacraft_doc::MAX_STYLES,
-            max_shapes_per_page: diacraft_doc::MAX_SHAPES_PER_PAGE,
+            max_pages: rdrawcraft_doc::MAX_PAGES,
+            max_styles: rdrawcraft_doc::MAX_STYLES,
+            max_shapes_per_page: rdrawcraft_doc::MAX_SHAPES_PER_PAGE,
             max_path_commands_per_page: MAX_PATH_COMMANDS_PER_PAGE,
             max_points: MAX_POINTS,
             max_media_bytes: MAX_MEDIA_BYTES,
@@ -359,7 +359,7 @@ impl Default for Limits {
 
 impl Limits {
     /// The limits of the manifest's tree: the container's, with the item limit the smaller of the two.
-    pub(crate) fn manifest_xml(&self) -> diacraft_container::XmlLimits {
-        diacraft_container::XmlLimits { max_nodes: self.container.xml.max_nodes.min(self.max_manifest_nodes), ..self.container.xml.clone() }
+    pub(crate) fn manifest_xml(&self) -> rdrawcraft_container::XmlLimits {
+        rdrawcraft_container::XmlLimits { max_nodes: self.container.xml.max_nodes.min(self.max_manifest_nodes), ..self.container.xml.clone() }
     }
 }

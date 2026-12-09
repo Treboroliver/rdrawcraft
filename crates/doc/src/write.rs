@@ -7,7 +7,7 @@
 
 use std::sync::Arc;
 
-use diacraft_formula::Formula;
+use rdrawcraft_formula::Formula;
 
 use crate::DocError;
 use crate::catalogue::rows_inherit_type;

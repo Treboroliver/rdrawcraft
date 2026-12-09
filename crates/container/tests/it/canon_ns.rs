@@ -6,11 +6,11 @@
 //! declarations (the children that count as nothing, the children of an empty part's root, the container of the free names), as if it had no declaration at all, and so in
 //! the default namespace in force where it stands.
 
-use diacraft_container::canon::{
+use rdrawcraft_container::canon::{
     ContentDiff, Definition, EmptyPart, Entry, Found, FreeNames, IgnoredUnder, Name, Reference, Rules, Takes, compare_entries, part_holds_nothing,
 };
-use diacraft_container::xml::parse_with;
-use diacraft_container::{Work, XmlLimits};
+use rdrawcraft_container::xml::parse_with;
+use rdrawcraft_container::{Work, XmlLimits};
 
 const Q: &str = "urn:q";
 const X: &str = "urn:x";

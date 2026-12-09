@@ -1,13 +1,13 @@
 //! Hostile style strings, counted: each loop of the style reader gets an input built in code that makes it do the most it can, and the work the read did is counted in
 //! the units each loop walks (`style_bytes`, `style_pieces`), because a fuzzer finds crashes and misses hangs. Nothing here asserts a time: the
-//! `#[ignore]`d twins at the end run the same inputs beside a yardstick, by hand, on a quiet machine (`cargo test -p diacraft-mxfile -- --ignored`).
+//! `#[ignore]`d twins at the end run the same inputs beside a yardstick, by hand, on a quiet machine (`cargo test -p rdrawcraft-mxfile -- --ignored`).
 
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use diacraft_mxfile::style::colour::MAX_COLOUR_BYTES;
-use diacraft_mxfile::style::{CellKind, Key, Parent, Spec, Style, StyleCache, Value};
-use diacraft_mxfile::{Limits, ReadWork, Reading};
+use rdrawcraft_mxfile::style::colour::MAX_COLOUR_BYTES;
+use rdrawcraft_mxfile::style::{CellKind, Key, Parent, Spec, Style, StyleCache, Value};
+use rdrawcraft_mxfile::{Limits, ReadWork, Reading};
 
 use crate::limits;
 
@@ -75,7 +75,7 @@ fn a_style_of_32_mib_of_one_pair_over_and_over_is_applied_to_one_slot() {
     let text = pair.repeat(32 * MIB / pair.len());
     let pieces = (text.len() / pair.len() + 1) as u64;
     let (style, work, _) = read_one(&text, CellKind::Shape);
-    assert_eq!(style.get(Key::FillColor), Some(Value::Colour(Spec::Colour(diacraft_mxfile::style::Colour::BLACK))));
+    assert_eq!(style.get(Key::FillColor), Some(Value::Colour(Spec::Colour(rdrawcraft_mxfile::style::Colour::BLACK))));
     assert_eq!(work.style_pieces, 9 + pieces);
     assert_eq!(work.style_bytes, 2 * text.len() as u64);
 }
@@ -189,7 +189,7 @@ fn numbers_that_are_nan_infinite_or_huge_are_bad_values_and_never_reach_the_styl
         assert_eq!(style.stroke_width(), 1.0);
         assert_eq!(style.font_size(), 11.0);
         assert!(style.margins().top.is_finite());
-        assert!(style.corner(diacraft_mxfile::style::Corners::Box).is_none());
+        assert!(style.corner(rdrawcraft_mxfile::style::Corners::Box).is_none());
         assert!(!style.font_style().bold);
     }
     let noted = reading.report.warnings.get(BAD).unwrap();
@@ -220,7 +220,7 @@ fn degenerate_colours_cost_their_bytes_and_are_bad_values() {
         let p = style.paints(Parent::Layer);
         assert_eq!(
             (p.fill, p.stroke),
-            (Some(diacraft_mxfile::style::Colour::WHITE), Some(diacraft_mxfile::style::Colour::BLACK)),
+            (Some(rdrawcraft_mxfile::style::Colour::WHITE), Some(rdrawcraft_mxfile::style::Colour::BLACK)),
             "a bad colour is `default`"
         );
         assert_eq!(warnings.get(BAD).map(|w| w.0), Some(2));
@@ -237,7 +237,7 @@ fn a_colour_is_read_up_to_its_cap_and_not_past_it() {
     let one_more = pad(MAX_COLOUR_BYTES + 1 - "rgb(255,0,0)".len());
     for (text, bad) in [(fits, false), (one_more, true)] {
         let (style, _, warnings) = read_one(&format!(";fillColor={text}"), CellKind::Shape);
-        let want = if bad { Spec::Default } else { Spec::Colour(diacraft_mxfile::style::Colour::rgb(255, 0, 0)) };
+        let want = if bad { Spec::Default } else { Spec::Colour(rdrawcraft_mxfile::style::Colour::rgb(255, 0, 0)) };
         assert_eq!(style.get(Key::FillColor), Some(Value::Colour(want)), "{}", text.len());
         assert_eq!(warnings.contains_key(BAD), bad);
     }
@@ -247,7 +247,7 @@ fn a_colour_is_read_up_to_its_cap_and_not_past_it() {
 fn long_runs_of_semicolons_and_equals_signs_between_pairs() {
     let text = format!("a=1;{}b=2;{}fillColor=#102030", ";".repeat(MIB), ";".repeat(MIB));
     let (style, work, _) = read_one(&text, CellKind::Shape);
-    assert_eq!(style.get(Key::FillColor), Some(Value::Colour(Spec::Colour(diacraft_mxfile::style::Colour::rgb(0x10, 0x20, 0x30)))));
+    assert_eq!(style.get(Key::FillColor), Some(Value::Colour(Spec::Colour(rdrawcraft_mxfile::style::Colour::rgb(0x10, 0x20, 0x30)))));
     assert_eq!(work.style_pieces, 9 + 2 * MIB as u64 + 3, "nine defaults, and a piece for each `;` (2 MiB and two) and the last");
     // A million pieces that are only `=`: a key with no name, ignored, counted as one name.
     let text = "=;".repeat(MIB);

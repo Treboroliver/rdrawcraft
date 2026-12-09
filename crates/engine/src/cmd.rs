@@ -58,7 +58,6 @@ mod connector;
 mod container;
 mod draw_tools;
 mod edit;
-mod textgen;
 mod effects;
 mod file;
 mod find;
@@ -88,6 +87,7 @@ mod stencils;
 mod swimlane;
 mod template;
 mod text_box;
+mod textgen;
 mod theme;
 mod window;
 
@@ -359,8 +359,8 @@ pub(crate) fn required_u32(p: &Value, key: &str, cmd: &str) -> Result<u32> {
 }
 
 /// The error a command reports for a failure of the document model.
-pub(crate) fn from_doc(cmd: &str, error: diacraft_doc::DocError) -> EngineError {
-    use diacraft_doc::DocError;
+pub(crate) fn from_doc(cmd: &str, error: rdrawcraft_doc::DocError) -> EngineError {
+    use rdrawcraft_doc::DocError;
     match error {
         // The caller asked for something that cannot be.
         DocError::EmptyName

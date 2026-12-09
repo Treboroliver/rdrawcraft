@@ -1,6 +1,6 @@
 //! Text from a file or a program, made safe to put in a sentence a person reads.
 //!
-//! The same rules as `diacraft_engine::shown`, which this crate cannot use (it is below the engine): a control character, a line or paragraph separator and a character that changes
+//! The same rules as `rdrawcraft_engine::shown`, which this crate cannot use (it is below the engine): a control character, a line or paragraph separator and a character that changes
 //! the direction text runs in are written as an escape, and the text is cut with `…` at a number of characters. A note names a section, a path or a file name that a hostile
 //! file chose, and none of that may reach a status bar or a terminal as it is.
 

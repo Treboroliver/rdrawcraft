@@ -99,7 +99,7 @@ pub struct Row {
     pub cells: Cells,
     pub raw: RawAttrs,
     pub passthrough: Passthrough,
-    /// The row's ODF data (a glue point held exactly, a paragraph or run's automatic style name) and the VSDX elements and unknown `.diacraft` content it
+    /// The row's ODF data (a glue point held exactly, a paragraph or run's automatic style name) and the VSDX elements and unknown `.rdrawcraft` content it
     /// had no slot for. Filled by the `.odg` reader, the VSDX reader.
     pub ext: Ext<OdfRow>,
 }

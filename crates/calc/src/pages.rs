@@ -55,8 +55,8 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use diacraft_doc::{CellAddr, Document, FormulaSlot, Links, Master, Owner, Page, ShapeRef, Sheet, SheetRef, Source, Style};
-use diacraft_formula::{Call, Expr, Formula, Index, Qualifier};
+use rdrawcraft_doc::{CellAddr, Document, FormulaSlot, Links, Master, Owner, Page, ShapeRef, Sheet, SheetRef, Source, Style};
+use rdrawcraft_formula::{Call, Expr, Formula, Index, Qualifier};
 
 use crate::affected::{Found, Key, MasterCross, Reader, classify_sheet, page_of, reaches_beyond_own_sheet};
 use crate::changes::{Changes, SectionFormulas, each_formula};
@@ -1294,7 +1294,7 @@ impl PageNames {
     }
 
     /// What `after` gave another reading than `before`: nothing for two drawings whose lists of pages are the same pages in the same places, which costs a comparison by pointer of each
-    /// page. At most [`diacraft_doc::MAX_PAGES`] pages are looked at in each, three names each.
+    /// page. At most [`rdrawcraft_doc::MAX_PAGES`] pages are looked at in each, three names each.
     pub fn between(before: &Document, after: &Document) -> PageNames {
         let same = before.pages.is_same_list_as(&after.pages)
             || (before.pages.len() == after.pages.len()

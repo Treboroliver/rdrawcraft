@@ -4,7 +4,7 @@
 //!
 //! Ours: no published image shows a number beside a guide, a gap or a size. The form follows what the status bar shows for a selected shape.
 
-use diacraft_units::Unit;
+use rdrawcraft_units::Unit;
 
 /// The unit a length is shown in, and its short name. A compound unit (`F_I`, `P_PT`) shows in its larger unit with decimals; a unit that is not in the list of
 /// short names (the printer's units other than the point, the nautical mile) shows in inches (ours: the specification names no other).

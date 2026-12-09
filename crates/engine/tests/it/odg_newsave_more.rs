@@ -5,8 +5,8 @@
 //! 2. The theme part a drawing's `theme.apply` makes has a neutral name, so that no saved `.odg` names the proprietary product.
 //! 3. A shape dropped after `theme.apply` keeps its link to the `Theme` style, so it follows `theme.variant` after a reopen.
 
-use diacraft_doc::Document;
-use diacraft_engine::Session;
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::Session;
 use serde_json::json;
 
 use crate::odg_build::{DRAWING, Dir, Drawing, names_of, open_bytes_in, package, part_bytes, part_of, read_back};
@@ -59,9 +59,9 @@ fn found_in(hay: &[u8], needle: &str) -> bool {
 }
 
 /// Every place in a saved package that names `word`, as text: the entries' names, the manifest's rows (its entries are parts like the rest), every part's bytes
-/// decompressed, and the strings of DiaCraft's document file as the reader gives them back (the themes' part names, the masters' names and the page names).
+/// decompressed, and the strings of RDrawCraft's document file as the reader gives them back (the themes' part names, the masters' names and the page names).
 fn places_that_name(bytes: &[u8], word: &str) -> Vec<String> {
-    let package = diacraft_odg::Package::read(bytes, &diacraft_odg::Limits::default()).unwrap();
+    let package = rdrawcraft_odg::Package::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     let mut places = Vec::new();
     for name in package.parts() {
         if found_in(name.as_bytes(), word) {
@@ -104,7 +104,7 @@ fn rich_session(dir: &Dir) -> Session {
 
 /// Item 2: the part name `theme.apply` gives the theme it adds was the one a VSDX package holds a theme under, `/visio/theme/theme1.xml`, and the document file of an `.odg`
 /// wrote it as the theme's `part`: a saved `.odg` named the product it is not (found the same when a VSDX drawing was saved across). No entry's name, no part's text,
-/// and no string DiaCraft's document file holds says it (a part name, a master's name), whatever the drawing holds.
+/// and no string RDrawCraft's document file holds says it (a part name, a master's name), whatever the drawing holds.
 #[test]
 fn no_part_entry_or_document_file_string_of_a_saved_odg_names_the_product() {
     let dir = Dir::new();
@@ -140,14 +140,17 @@ fn a_theme_part_is_named_theme_n_and_a_second_theme_takes_the_next_number() {
     // The bytes of each are the catalogue's, whatever the name.
     let (doc, _) = read_back(&file_of(&again));
     let bytes: Vec<&[u8]> = doc.themes.iter().map(|t| &t.bytes[..]).collect();
-    assert_eq!(bytes, [&diacraft_engine::theme::find("fernwood").unwrap().bytes[..], &diacraft_engine::theme::find("tidepool").unwrap().bytes[..]]);
+    assert_eq!(
+        bytes,
+        [&rdrawcraft_engine::theme::find("fernwood").unwrap().bytes[..], &rdrawcraft_engine::theme::find("tidepool").unwrap().bytes[..]]
+    );
 }
 
 fn parts_of(doc: &Document) -> Vec<String> {
     doc.themes.iter().map(|t| t.part.to_string()).collect()
 }
 
-/// What the measure shows and the report says: the bytes of a theme are DrawingML, and DiaCraft's own theme writer gives each extension element the namespace the format gives it,
+/// What the measure shows and the report says: the bytes of a theme are DrawingML, and RDrawCraft's own theme writer gives each extension element the namespace the format gives it,
 /// a URI that holds the product's name (`.../office/<name>/2012/theme`, declared as `xmlns:vt` on each of them). It is inside the base64 text of the document file, so the
 /// search of the other test cannot see it. **This pins that the word stands in the decoded bytes of a theme only in that declaration**, so that another place would be found;
 /// whether a theme's own bytes should name the product is a question for the owner (the same one asked about a theme crossing from a VSDX drawing).
@@ -206,11 +209,11 @@ fn drawing_with_plain_shape() -> Drawing {
     drawing
 }
 
-fn style_named<'a>(doc: &'a Document, name: &str) -> &'a diacraft_doc::Style {
+fn style_named<'a>(doc: &'a Document, name: &str) -> &'a rdrawcraft_doc::Style {
     doc.styles.iter().find(|s| s.name_u.as_deref() == Some(name)).unwrap_or_else(|| panic!("no style {name}")).as_ref()
 }
 
-fn links_of(style: &diacraft_doc::Style) -> (Option<u32>, Option<u32>, Option<u32>) {
+fn links_of(style: &rdrawcraft_doc::Style) -> (Option<u32>, Option<u32>, Option<u32>) {
     (style.sheet.links.line, style.sheet.links.fill, style.sheet.links.text)
 }
 
@@ -236,7 +239,7 @@ fn the_theme_style_takes_the_files_default_graphic_style_as_its_parent() {
     let theirs = again.document().unwrap().clone();
     assert_eq!(doc.styles.len(), theirs.styles.len());
     // A style sheet as read holds the `.odg` data of its slot, which the model's has not: the rest is the same.
-    let bare = |s: &diacraft_doc::Style| diacraft_doc::Style { ext: Default::default(), ..s.clone() };
+    let bare = |s: &rdrawcraft_doc::Style| rdrawcraft_doc::Style { ext: Default::default(), ..s.clone() };
     for (a, b) in doc.styles.iter().zip(theirs.styles.iter()) {
         assert_eq!(bare(a), bare(b), "style sheet {} after a reopen", a.id);
     }
@@ -296,11 +299,11 @@ fn a_vsdx_drawing_keeps_its_theme_style_on_the_root() {
     let mut s = crate::blank_session();
     s.edit("Test setup", |doc| {
         let id = doc.styles.iter().map(|x| x.id).max().unwrap() + 1;
-        doc.add_style(diacraft_doc::Style {
+        doc.add_style(rdrawcraft_doc::Style {
             id,
             name: Some(std::sync::Arc::from("standard")),
             name_u: Some(std::sync::Arc::from("standard")),
-            ..diacraft_doc::Style::default()
+            ..rdrawcraft_doc::Style::default()
         })
         .unwrap();
         Ok(())
@@ -378,7 +381,7 @@ fn follows_after_a_reopen(bytes: &[u8], changes: bool, act: &dyn Fn(&mut Session
         run(s, "theme.apply", json!({ "theme": "fernwood", "scope": "all" }));
         act(s);
     }
-    let style = diacraft_engine::theme::theme_style_id(saved.document().unwrap()).unwrap();
+    let style = rdrawcraft_engine::theme::theme_style_id(saved.document().unwrap()).unwrap();
     let wanted = (Some(style), Some(style), Some(style));
     assert_eq!(last_links(saved.document().unwrap()), wanted, "the page's theme is given to the new shape");
     let before = last_look(&mut saved);
@@ -485,7 +488,7 @@ fn a_fill_set_after_the_drop_stays_set_after_a_reopen_and_a_variant() {
 // ---- item 2, VSDX: what a VSDX save names its theme parts ----------------------------------------------------------------------------------
 
 fn vsdx_theme_parts(path: &str) -> Vec<(String, Vec<u8>)> {
-    let pkg = diacraft_opc::Package::read(&std::fs::read(path).unwrap(), &diacraft_opc::Limits::default()).unwrap();
+    let pkg = rdrawcraft_opc::Package::read(&std::fs::read(path).unwrap(), &rdrawcraft_opc::Limits::default()).unwrap();
     let mut parts: Vec<(String, Vec<u8>)> =
         pkg.parts().filter(|p| p.contains("/theme/")).map(|p| (p.to_owned(), pkg.part(p).unwrap().to_vec())).collect();
     parts.sort();
@@ -504,9 +507,9 @@ fn a_vsdx_save_names_its_theme_parts_as_before_whatever_the_model_names_them() {
     run(&mut s, "theme.apply", json!({ "theme": "fernwood", "variant": 1 }));
     let one = dir.path("one.vsdx");
     run(&mut s, "file.save_as", json!({ "path": one }));
-    let fern = diacraft_engine::theme::find("fernwood").unwrap();
-    let tide = diacraft_engine::theme::find("tidepool").unwrap();
-    let cinder = diacraft_engine::theme::find("cinderglow").unwrap();
+    let fern = rdrawcraft_engine::theme::find("fernwood").unwrap();
+    let tide = rdrawcraft_engine::theme::find("tidepool").unwrap();
+    let cinder = rdrawcraft_engine::theme::find("cinderglow").unwrap();
     assert_eq!(
         vsdx_theme_parts(&one),
         [("/visio/theme/theme1.xml".to_owned(), fern.bytes.to_vec())],
@@ -566,13 +569,13 @@ fn a_new_shape_whose_links_are_not_all_the_theme_style_is_written_on_the_root_an
         run(&mut s, "theme.apply", json!({ "theme": "fernwood", "scope": "all" }));
         let whole = run(&mut s, "shape.drop", json!({ "master": "rectangle", "page": 0, "x": 4.0, "y": 2.0 }));
         let partial = run(&mut s, "shape.drop", json!({ "master": "square", "page": 0, "x": 8.0, "y": 2.0 }));
-        let style = diacraft_engine::theme::theme_style_id(s.document().unwrap()).unwrap();
+        let style = rdrawcraft_engine::theme::theme_style_id(s.document().unwrap()).unwrap();
         s.edit("Test setup", |doc| {
             let page = std::sync::Arc::make_mut(doc.pages.get_mut(0).unwrap());
             let last = page.shapes.len() - 1;
             let shape = std::sync::Arc::make_mut(page.shapes.get_mut(last).unwrap());
             let one = |on: bool| Some(if on { style } else { 0 });
-            std::sync::Arc::make_mut(&mut shape.sheet).links = diacraft_doc::Links { line: one(line), fill: one(fill), text: one(text) };
+            std::sync::Arc::make_mut(&mut shape.sheet).links = rdrawcraft_doc::Links { line: one(line), fill: one(fill), text: one(text) };
             Ok(())
         })
         .unwrap();
@@ -611,8 +614,8 @@ fn a_value_of_the_shapes_own_under_a_formula_the_style_gives_is_written_and_stay
         let page = std::sync::Arc::make_mut(doc.pages.get_mut(0).unwrap());
         let last = page.shapes.len() - 1;
         let shape = std::sync::Arc::make_mut(page.shapes.get_mut(last).unwrap());
-        let cell = diacraft_doc::Cell::read(Some("Inh"), Some("#00ff00"), None, None, &mut 8);
-        std::sync::Arc::make_mut(&mut shape.sheet).cells.insert(diacraft_doc::CellName::new("FillForegnd"), cell);
+        let cell = rdrawcraft_doc::Cell::read(Some("Inh"), Some("#00ff00"), None, None, &mut 8);
+        std::sync::Arc::make_mut(&mut shape.sheet).cells.insert(rdrawcraft_doc::CellName::new("FillForegnd"), cell);
         Ok(())
     })
     .unwrap();
@@ -632,19 +635,19 @@ fn the_default_graphic_style_is_found_by_its_name_and_the_root_is_none() {
     let dir = Dir::new();
     let s = open_bytes_in(&dir, "a.odg", &with_standard(&drawing_with_plain_shape()));
     let doc = s.document().unwrap();
-    let standard = diacraft_engine::theme::default_graphic_style_id(doc).unwrap();
+    let standard = rdrawcraft_engine::theme::default_graphic_style_id(doc).unwrap();
     assert_eq!(style_named(doc, "standard").id, standard);
     assert_ne!(standard, 0);
     let mut renamed = doc.clone();
     let root = std::sync::Arc::make_mut(renamed.styles.get_mut(0).unwrap());
     root.name_u = Some(std::sync::Arc::from("standard"));
-    let found = diacraft_engine::theme::default_graphic_style_id(&renamed);
+    let found = rdrawcraft_engine::theme::default_graphic_style_id(&renamed);
     assert_eq!(found, Some(standard), "the root is not the default graphic style though it is called so: the first style after it is");
     let none = open_bytes_in(&dir, "b.odg", &drawing_with_plain_shape().bytes());
-    assert_eq!(diacraft_engine::theme::default_graphic_style_id(none.document().unwrap()), None, "a file with none has none");
+    assert_eq!(rdrawcraft_engine::theme::default_graphic_style_id(none.document().unwrap()), None, "a file with none has none");
     let mut only_root = none.document().unwrap().clone();
     std::sync::Arc::make_mut(only_root.styles.get_mut(0).unwrap()).name_u = Some(std::sync::Arc::from("standard"));
-    assert_eq!(diacraft_engine::theme::default_graphic_style_id(&only_root), None, "and the root, called so, is not it");
+    assert_eq!(rdrawcraft_engine::theme::default_graphic_style_id(&only_root), None, "and the root, called so, is not it");
 }
 
 // ---- the review (task-ODG.NEWSAVE-review.md), ---------------------------------------------------
@@ -701,7 +704,7 @@ fn an_undo_the_save_cannot_take_out_of_the_file_is_refused_with_a_redo_as_the_wa
     let mut s = open_bytes_in(&dir, "a.odg", &drawing.bytes());
     s.edit("Test setup: a style sheet taken back", |doc| {
         let kept: Vec<_> = doc.styles.iter().filter(|x| x.id == 0).cloned().collect();
-        doc.styles = diacraft_doc::SharedVec::from_vec(kept);
+        doc.styles = rdrawcraft_doc::SharedVec::from_vec(kept);
         Ok(())
     })
     .unwrap();
@@ -724,7 +727,7 @@ fn theme_apply_fills_in_the_empty_theme_style_a_save_of_another_program_leaves_a
     let shapes = crate::odg_build::rect_on("gr3", "T", (2.0, 13.0, 4.0, 2.0), "");
     drawing.pages = drawing.pages.replace("</draw:page>", &format!("{shapes}</draw:page>"));
     let mut s = open_bytes_in(&dir, "a.odg", &drawing.bytes());
-    let theme = diacraft_engine::theme::theme_style_id(s.document().unwrap()).unwrap();
+    let theme = rdrawcraft_engine::theme::theme_style_id(s.document().unwrap()).unwrap();
     assert!(s.document().unwrap().styles.get(theme as usize).unwrap().sheet.cells.is_empty(), "the file's Theme style holds no cell");
     let before = look_of(&mut s, "T");
     let applied = run(&mut s, "theme.apply", json!({ "theme": "fernwood", "scope": "all" }));
@@ -754,9 +757,9 @@ fn theme_apply_fills_in_the_empty_theme_style_a_save_of_another_program_leaves_a
 #[test]
 fn read_odg_parses_the_themes_a_file_carries_as_file_open_does() {
     let bytes = four_with_theme("fernwood");
-    let (raw, _) = diacraft_odg::read(&bytes, &diacraft_odg::Limits::default()).unwrap();
+    let (raw, _) = rdrawcraft_odg::read(&bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     assert!(raw.themes.get(0).unwrap().colors.is_none(), "the odg crate keeps the bytes of a theme");
-    let (read, report) = diacraft_engine::odgfile::read_odg(&bytes, &diacraft_odg::Limits::default()).unwrap();
+    let (read, report) = rdrawcraft_engine::odgfile::read_odg(&bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     assert!(read.themes.get(0).unwrap().colors.is_some() && read.themes.get(0).unwrap().theme_scheme_id.is_some());
     assert_eq!(report.warnings, Vec::<String>::new());
     let dir = Dir::new();
@@ -770,7 +773,7 @@ fn read_odg_parses_the_themes_a_file_carries_as_file_open_does() {
 fn a_theme_of_an_odg_that_cannot_be_read_is_a_warning_of_the_open_and_its_bytes_are_kept() {
     let dir = Dir::new();
     let bytes = four_with_theme_bytes(b"this is not a theme");
-    let (doc, report) = diacraft_engine::odgfile::read_odg(&bytes, &diacraft_odg::Limits::default()).unwrap();
+    let (doc, report) = rdrawcraft_engine::odgfile::read_odg(&bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     assert_eq!(report.warned("theme_unreadable"), 1, "{:?}", report.warnings);
     assert!(
         report.warnings.iter().any(|w| w.contains("nothing could be read from the theme part") && w.contains("theme/theme1.xml")),
@@ -787,29 +790,29 @@ fn a_theme_of_an_odg_that_cannot_be_read_is_a_warning_of_the_open_and_its_bytes_
         "{opened}"
     );
     // A theme that reads whole says nothing, and one with a part past the root says its entries.
-    let fine = diacraft_engine::odgfile::read_odg(&four_with_theme("tidepool"), &diacraft_odg::Limits::default()).unwrap().1;
+    let fine = rdrawcraft_engine::odgfile::read_odg(&four_with_theme("tidepool"), &rdrawcraft_odg::Limits::default()).unwrap().1;
     assert_eq!(fine.warnings, Vec::<String>::new());
     let wrong_root =
-        diacraft_engine::odgfile::read_odg(&four_with_theme_bytes(b"<x:other xmlns:x=\"u\"/>"), &diacraft_odg::Limits::default()).unwrap().1;
+        rdrawcraft_engine::odgfile::read_odg(&four_with_theme_bytes(b"<x:other xmlns:x=\"u\"/>"), &rdrawcraft_odg::Limits::default()).unwrap().1;
     assert_eq!(wrong_root.warned("theme_unreadable"), 1, "{:?}", wrong_root.warnings);
 }
 
 /// `four()` saved by the writer with a theme of these bytes in its model.
 fn four_with_theme_bytes(theme_bytes: &[u8]) -> Vec<u8> {
     let bytes = four().bytes();
-    let (mut doc, report) = diacraft_odg::read(&bytes, &diacraft_odg::Limits::default()).expect("the package reads");
-    doc.themes.push(std::sync::Arc::new(diacraft_doc::Theme {
+    let (mut doc, report) = rdrawcraft_odg::read(&bytes, &rdrawcraft_odg::Limits::default()).expect("the package reads");
+    doc.themes.push(std::sync::Arc::new(rdrawcraft_doc::Theme {
         part: std::sync::Arc::from("theme/theme1.xml"),
         bytes: std::sync::Arc::from(theme_bytes),
-        ..diacraft_doc::Theme::default()
+        ..rdrawcraft_doc::Theme::default()
     }));
-    let original = diacraft_odg::OriginalPackage { bytes: &bytes, index: &report.index };
-    diacraft_odg::write_with(&doc, Some(&original), &diacraft_odg::WriteOptions::default()).expect("the writer saves the theme").bytes
+    let original = rdrawcraft_odg::OriginalPackage { bytes: &bytes, index: &report.index };
+    rdrawcraft_odg::write_with(&doc, Some(&original), &rdrawcraft_odg::WriteOptions::default()).expect("the writer saves the theme").bytes
 }
 
 /// `four()` saved by the writer with the theme `id` of the catalogue in its model.
 fn four_with_theme(id: &str) -> Vec<u8> {
-    four_with_theme_bytes(&diacraft_engine::theme::find(id).expect("a theme of the catalogue").bytes)
+    four_with_theme_bytes(&rdrawcraft_engine::theme::find(id).expect("a theme of the catalogue").bytes)
 }
 
 /// The links: the `Theme` style a program left empty may be based on another style (`standard`, the parent a drawing program gives every style): filling it in keeps its
@@ -843,25 +846,25 @@ fn an_empty_theme_style_that_has_a_parent_is_filled_in_under_the_links_it_has() 
 /// `four()` saved by the writer with themes of these bytes in its model, in this order.
 fn four_with_themes(themes: &[&[u8]]) -> Vec<u8> {
     let bytes = four().bytes();
-    let (mut doc, report) = diacraft_odg::read(&bytes, &diacraft_odg::Limits::default()).expect("the package reads");
+    let (mut doc, report) = rdrawcraft_odg::read(&bytes, &rdrawcraft_odg::Limits::default()).expect("the package reads");
     for (at, theme_bytes) in themes.iter().enumerate() {
-        doc.themes.push(std::sync::Arc::new(diacraft_doc::Theme {
+        doc.themes.push(std::sync::Arc::new(rdrawcraft_doc::Theme {
             part: std::sync::Arc::from(format!("theme/theme{}.xml", at + 1).as_str()),
             bytes: std::sync::Arc::from(*theme_bytes),
-            ..diacraft_doc::Theme::default()
+            ..rdrawcraft_doc::Theme::default()
         }));
     }
-    let original = diacraft_odg::OriginalPackage { bytes: &bytes, index: &report.index };
-    diacraft_odg::write_with(&doc, Some(&original), &diacraft_odg::WriteOptions::default()).expect("the writer saves the themes").bytes
+    let original = rdrawcraft_odg::OriginalPackage { bytes: &bytes, index: &report.index };
+    rdrawcraft_odg::write_with(&doc, Some(&original), &rdrawcraft_odg::WriteOptions::default()).expect("the writer saves the themes").bytes
 }
 
 /// The counts: a theme whose entries cannot be read says how many (`theme_entry_unreadable`), one whose lists are past their cap says how many lists
 /// (`theme_list_capped`), each by itself and both at once, and one that reads whole says nothing; the warnings are held to the report's room and counted past it.
 #[test]
 fn a_theme_with_entries_it_cannot_read_or_lists_past_the_cap_says_how_many_and_the_report_has_room_for_so_many() {
-    use diacraft_testkit::theme::{ThemeXml, solid, srgb_clr};
-    let read = |bytes: &[u8], limits: &diacraft_odg::Limits| diacraft_engine::odgfile::read_odg(&four_with_themes(&[bytes]), limits).unwrap().1;
-    let limits = diacraft_odg::Limits::default();
+    use rdrawcraft_testkit::theme::{ThemeXml, solid, srgb_clr};
+    let read = |bytes: &[u8], limits: &rdrawcraft_odg::Limits| rdrawcraft_engine::odgfile::read_odg(&four_with_themes(&[bytes]), limits).unwrap().1;
+    let limits = rdrawcraft_odg::Limits::default();
     // Three entries that cannot be read: a fill named by a colour the reader has no name for, a line whose width is no number, and a variant that is not monotone or not.
     let mut unread = ThemeXml::default();
     unread.fills[1] = "<a:solidFill><a:prstClr val=\"black\"/></a:solidFill>".to_owned();
@@ -879,7 +882,7 @@ fn a_theme_with_entries_it_cannot_read_or_lists_past_the_cap_says_how_many_and_t
     assert!(report.warnings.iter().any(|w| w.contains("3 entries of the theme part theme/theme1.xml could not be read")), "{:?}", report.warnings);
     // A list past its cap.
     let capped =
-        ThemeXml { fills: (0..diacraft_doc::MAX_THEME_ENTRIES + 5).map(|_| solid(&srgb_clr("102030", &[]))).collect(), ..ThemeXml::default() };
+        ThemeXml { fills: (0..rdrawcraft_doc::MAX_THEME_ENTRIES + 5).map(|_| solid(&srgb_clr("102030", &[]))).collect(), ..ThemeXml::default() };
     let report = read(capped.xml().as_bytes(), &limits);
     assert_eq!(
         (report.warned("theme_entry_unreadable"), report.warned("theme_list_capped"), report.warned("theme_unreadable")),
@@ -900,10 +903,10 @@ fn a_theme_with_entries_it_cannot_read_or_lists_past_the_cap_says_how_many_and_t
     assert_eq!(read(ThemeXml::default().xml().as_bytes(), &limits).warnings, Vec::<String>::new());
     // The report has room for `max_report_entries` of them and counts the rest: three themes that cannot be read, room for one.
     let three = four_with_themes(&[b"not a theme", b"nor this", b"nor that"]);
-    let narrow = diacraft_odg::Limits { max_report_entries: 1, ..diacraft_odg::Limits::default() };
-    let report = diacraft_engine::odgfile::read_odg(&three, &narrow).unwrap().1;
+    let narrow = rdrawcraft_odg::Limits { max_report_entries: 1, ..rdrawcraft_odg::Limits::default() };
+    let report = rdrawcraft_engine::odgfile::read_odg(&three, &narrow).unwrap().1;
     assert_eq!((report.warnings.len(), report.warned("theme_unreadable")), (1, 3), "{:?}", report.warnings);
-    let wide = diacraft_engine::odgfile::read_odg(&three, &limits).unwrap().1;
+    let wide = rdrawcraft_engine::odgfile::read_odg(&three, &limits).unwrap().1;
     assert_eq!((wide.warnings.len(), wide.warned("theme_unreadable")), (3, 3));
 }
 
@@ -920,9 +923,9 @@ fn a_theme_style_that_holds_a_cell_or_a_section_is_used_as_it_is_and_only_an_emp
             let style = std::sync::Arc::make_mut(doc.styles.get_mut(at).unwrap());
             let sheet = std::sync::Arc::make_mut(&mut style.sheet);
             if what == "a cell" {
-                sheet.cells.insert(diacraft_doc::CellName::new("Tag"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("t")));
+                sheet.cells.insert(rdrawcraft_doc::CellName::new("Tag"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("t")));
             } else {
-                sheet.sections.push(std::sync::Arc::new(diacraft_doc::Section::new("User", None)));
+                sheet.sections.push(std::sync::Arc::new(rdrawcraft_doc::Section::new("User", None)));
             }
             Ok(())
         })

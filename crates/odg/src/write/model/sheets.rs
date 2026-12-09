@@ -1,8 +1,8 @@
 //! The model's style sheets written as the common styles they were read from, into `styles.xml` of the package made (the native-format design's §3.4 row for the style sheets).
 //!
 //! An evidence run found the common styles of 703 of 719 visits written as **empty** common styles: the model writer splices every style sheet onto a package that holds none, so each was a
-//! new style sheet of the splice, which writes an empty `style:style` and carries the whole of its sheet in DiaCraft's document file (`write/newstyles.rs`). DiaCraft read it back; **another
-//! program saw a style with no property, and every shape that named it lost the look it gave** (a fill, a line, a font), and DiaCraft itself lost what the style held that no cell holds (the values
+//! new style sheet of the splice, which writes an empty `style:style` and carries the whole of its sheet in RDrawCraft's document file (`write/newstyles.rs`). RDrawCraft read it back; **another
+//! program saw a style with no property, and every shape that named it lost the look it gave** (a fill, a line, a font), and RDrawCraft itself lost what the style held that no cell holds (the values
 //! its cells only approximate, a bitmap fill among them, and the properties no cell reads). This step writes them before the splice, in the package the splice reads as the file a drawing was
 //! opened from, so that the splice takes them for the file's own style sheets:
 //!
@@ -13,10 +13,10 @@
 //!   `Paragraph` and `Character` cells of row 0, as a paragraph's or a run's style writes them), over them **the held values whose stamps still hold** (as a shape's), and the properties no
 //!   cell reads (`OdfStyle::unmapped`), with the children the style and its properties elements held. A value a cell writes is the cell's; a value no cell writes is the file's.
 //! * **The forms of an earlier version.** A held spelling of the group `Style` may hold a weight, a slant or a variant that the schema of ODF 1.4 lists no value for (a file of 1.0 or 1.1 takes any
-//!   text there, `fo:font-weight="250"`): it is written as the value 1.4 lists nearest and the value it had rides in an attribute of DiaCraft's own at the end of the same properties element
+//!   text there, `fo:font-weight="250"`): it is written as the value 1.4 lists nearest and the value it had rides in an attribute of RDrawCraft's own at the end of the same properties element
 //!   (`diacraft:older-font-weight`; [`crate::ext::odf14::form_14`]), which a read gives back while the attribute beside it is still the one written.
 //! * **What is carried.** What the markup does not say (a cell no attribute is written for, a formula, a face no declaration names) is the difference between the sheet the reader builds from
-//!   this markup and the model's, which DiaCraft's document file carries for each style as it carries a style sheet of a file whose cells changed (`ext::docfile`'s `style` entries, read over the
+//!   this markup and the model's, which RDrawCraft's document file carries for each style as it carries a style sheet of a file whose cells changed (`ext::docfile`'s `style` entries, read over the
 //!   sheet the markup gives): the splice is told this markup is the model's own (`newstyles::plan` on the model path), so a sheet that differs in its cells alone is carried, never refused, and
 //!   the file made is read back with every sheet the model holds (`newstyles::check`).
 //!
@@ -26,8 +26,8 @@
 //!
 //! **Cost.** Each style, attribute and child is a step, and each child is taken from the budget of what the part holds and charged before it is made ([`super::node_total`]).
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{Document, OdfStyle, Passthrough, RawNode, Row, Sheet, Style, TextGroup, stamp_text_group};
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{Document, OdfStyle, Passthrough, RawNode, Row, Sheet, Style, TextGroup, stamp_text_group};
 
 use super::{WORDS_KEPT, node_total};
 use crate::limits::Limits;
@@ -106,7 +106,7 @@ fn prefix_of(ns: Ns) -> Option<(&'static str, &'static str)> {
 #[derive(Default)]
 struct Props {
     attrs: Vec<(String, String, String)>,
-    /// The attributes of DiaCraft's own that carry the exact value an attribute of the standard was written without ([`Props::in_1_4_form`]): the local name of the carrier and the value.
+    /// The attributes of RDrawCraft's own that carry the exact value an attribute of the standard was written without ([`Props::in_1_4_form`]): the local name of the carrier and the value.
     carried: Vec<(&'static str, String)>,
 }
 
@@ -141,7 +141,7 @@ impl Props {
 
     /// **Writes the attributes of the group `Style` that ODF 1.4 lists no value for as the value it lists nearest** (`ext::odf14::form_14`): the spelling a file of an earlier version
     /// gave (`fo:font-weight="250"`, which the schemas of 1.0 and 1.1 take and 1.4's does not) is held by the style and written as it was, which the schema of the version written refuses. The
-    /// value the file had rides in an attribute of DiaCraft's own on the same element ([`Props::element`]), and a read gives it back while the attribute beside it is the one written here. One step for
+    /// value the file had rides in an attribute of RDrawCraft's own on the same element ([`Props::element`]), and a read gives it back while the attribute beside it is the one written here. One step for
     /// each attribute; the save is marked as one that writes a form of an earlier version in 1.4's (the card says so in its values group).
     fn in_1_4_form(&mut self, work: &mut WriteWork) -> Result<(), WriteError> {
         work.charge_steps(self.attrs.len())?;
@@ -169,7 +169,7 @@ impl Props {
             if attrs.iter().any(|(n, _)| *n == declaration || n.split_once(':').is_some_and(|(p, _)| p == prefix)) {
                 *left = left.saturating_add(self.carried.len());
             } else {
-                attrs.push((declaration, diacraft_doc::DIACRAFT_URN.to_owned()));
+                attrs.push((declaration, rdrawcraft_doc::RDRAWCRAFT_URN.to_owned()));
                 attrs.extend(self.carried.into_iter().map(|(carrier, value)| (format!("{prefix}:{carrier}"), value)));
             }
         }
@@ -246,7 +246,7 @@ pub(crate) struct Written {
     pub styles: usize,
     /// The pieces of them left out, whose prefix nothing binds in `office:styles` (an attribute or a child of the style or of its properties).
     pub left: usize,
-    /// The dashes of DiaCraft's own name that the styles written name, once each: a style sheet's line pattern is a dash its cells write, and the definition is put in
+    /// The dashes of RDrawCraft's own name that the styles written name, once each: a style sheet's line pattern is a dash its cells write, and the definition is put in
     /// `office:styles` when the model's own definitions (as they were read) hold none of that name.
     pub dashes: Vec<crate::write::dash::DashKey>,
 }
@@ -277,7 +277,7 @@ pub(crate) fn common_styles(
     Ok((out, written))
 }
 
-/// Notes the dashes of DiaCraft's own name that the style `made` names (`draw:stroke-dash` on a properties element of it) into `dashes`, once each: at most one for each pattern and cap form.
+/// Notes the dashes of RDrawCraft's own name that the style `made` names (`draw:stroke-dash` on a properties element of it) into `dashes`, once each: at most one for each pattern and cap form.
 fn note_dashes(made: &El, dashes: &mut Vec<crate::write::dash::DashKey>, work: &mut WriteWork) -> Result<(), WriteError> {
     for child in &made.children {
         let Node::El(props) = child else { continue };
@@ -445,7 +445,7 @@ fn one(
                     work.charge_steps(steps)?;
                     *budget = budget.saturating_sub(bytes);
                     work.charge_copy(bytes, limits)?;
-                    target.push(diacraft_sheetxml::passthrough::node_to_tree(node));
+                    target.push(rdrawcraft_sheetxml::passthrough::node_to_tree(node));
                 }
                 Some((false, _)) => *left = left.saturating_add(1),
                 None => return Err(WriteError::Unsupported(super::WORDS_NAMES)),

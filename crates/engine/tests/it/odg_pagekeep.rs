@@ -7,7 +7,7 @@
 //! here are the ones the rule's own words name: several height changes and saves, undo across them, an absolute-form path, a curved connector, a connector with no `svg:d`, a hop
 //! kept through a change. Every drawing is built by hand from the standard (`odg_build.rs`); what is read back is read by the `odg` crate's reader.
 
-use diacraft_engine::Session;
+use rdrawcraft_engine::Session;
 use serde_json::json;
 
 use crate::odg_build::{Dir, Drawing, content_of, id_of, open_drawing, read_back};
@@ -298,7 +298,7 @@ fn a_curved_connector_one_with_no_path_and_absolute_commands_go_with_the_page() 
         let (back, _) = read_back(&dir.read("a.odg"));
         for name in ["C1", "C2", "N1", "P1"] {
             let shape =
-                |d: &diacraft_doc::Document| d.pages.get(0).unwrap().shapes.iter().find(|x| x.name_u.as_deref() == Some(name)).unwrap().clone();
+                |d: &rdrawcraft_doc::Document| d.pages.get(0).unwrap().shapes.iter().find(|x| x.name_u.as_deref() == Some(name)).unwrap().clone();
             assert_eq!(shape(&back).sheet.sections.len(), shape(s.document().unwrap()).sheet.sections.len(), "{label}: {name}'s sections");
         }
         assert_saves_again_as_no_edit(&dir, &mut s, "a.odg");

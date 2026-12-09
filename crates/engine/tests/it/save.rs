@@ -6,9 +6,9 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_engine::{EngineError, Session};
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::package::{PageSpec, Pkg, VsdxBuilder, ZipItem, shape, zip};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::package::{PageSpec, Pkg, VsdxBuilder, ZipItem, shape, zip};
 use serde_json::json;
 
 use crate::{blank_session, check_session, run, snapshot};
@@ -19,7 +19,7 @@ struct Dir(PathBuf);
 impl Dir {
     fn new() -> Dir {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let dir = std::env::temp_dir().join(format!("diacraft-engine-save-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-engine-save-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&dir).unwrap();
         Dir(dir)
     }
@@ -215,7 +215,7 @@ fn a_save_that_cannot_be_written_leaves_the_old_file_and_the_drawing_unsaved() {
     // A folder that is not there.
     let error = s.execute("file.save_as", &json!({"path": dir.path("no/such/folder/x.vsdx")})).unwrap_err();
     assert!(matches!(error, EngineError::Failed { .. }) && error.to_string().contains("folder does not exist"), "{error}");
-    assert!(!error.to_string().contains("diacraft-engine-save"), "no path in the message: {error}");
+    assert!(!error.to_string().contains("rdrawcraft-engine-save"), "no path in the message: {error}");
     // A folder where the file should be.
     std::fs::create_dir(dir.path("d.vsdx")).unwrap();
     let error = s.execute("file.save_as", &json!({"path": dir.path("d.vsdx")})).unwrap_err();
@@ -283,15 +283,15 @@ fn saving_inside_a_batch_is_refused() {
 
 /// The document with what only the file knows (the relationship ids, the times, the document's unknown elements, the font table the writer
 /// lists for a drawing that names no face) cleared.
-fn as_file_holds(doc: &diacraft_doc::Document) -> diacraft_doc::Document {
+fn as_file_holds(doc: &rdrawcraft_doc::Document) -> rdrawcraft_doc::Document {
     let mut doc = doc.clone();
-    doc.props = std::sync::Arc::new(diacraft_doc::DocProps::default());
-    doc.passthrough = diacraft_doc::Passthrough::new();
+    doc.props = std::sync::Arc::new(rdrawcraft_doc::DocProps::default());
+    doc.passthrough = rdrawcraft_doc::Passthrough::new();
     doc.fonts = std::sync::Arc::new(Vec::new());
     // What a file holds of its own: the names of the parts of pages and masters, what the roots and the rows of their parts hold that no field does,
     // the parts of the package the model does not rebuild, and what the document's own root and tables hold. A drawing made in a session has none of it.
     doc.ext = Default::default();
-    doc.parts = diacraft_doc::SharedVec::new();
+    doc.parts = rdrawcraft_doc::SharedVec::new();
     doc.vsdx = None;
     for i in 0..doc.pages.len() {
         if let Some(slot) = doc.pages.get_mut(i) {
@@ -333,7 +333,7 @@ fn shapes_dropped_and_connected_are_saved_and_read_back_as_the_model() {
     assert_eq!(saved["warning_count"], 0, "{saved}");
     let bytes = std::fs::read(&path).unwrap();
     // The file reads with no warning and holds the masters, the instances and the Connect rows the commands made.
-    let (read, report) = diacraft_vsdx::read(&bytes, &diacraft_vsdx::Limits::default()).unwrap();
+    let (read, report) = rdrawcraft_vsdx::read(&bytes, &rdrawcraft_vsdx::Limits::default()).unwrap();
     assert!(report.warnings.is_empty(), "{:?}", report.warnings);
     let model = s.document().unwrap();
     assert_eq!(as_file_holds(&read), as_file_holds(model));
@@ -421,7 +421,10 @@ mod links {
             let before = snapshot(&s);
             let error = s.execute("file.save_as", &json!({"path": link})).unwrap_err();
             assert!(matches!(error, EngineError::Failed { .. }) && error.to_string().contains("link"), "{error}");
-            assert!(!error.to_string().contains("bashrc") && !error.to_string().contains("diacraft-engine-save"), "no path in the message: {error}");
+            assert!(
+                !error.to_string().contains("bashrc") && !error.to_string().contains("rdrawcraft-engine-save"),
+                "no path in the message: {error}"
+            );
             assert_eq!(snapshot(&s), before);
             assert!(s.is_dirty());
         }
@@ -683,7 +686,7 @@ fn an_unedited_save_of_a_file_whose_styles_share_a_name_says_nothing_as_its_open
     let saved = run(&mut s, "file.save", json!({}));
     assert_eq!(saved["warning_count"], 0, "{saved}");
     assert_eq!(saved["warnings"], json!([]), "{saved}");
-    // The file holds no DiaCraft part after the save: nothing rides.
+    // The file holds no RDrawCraft part after the save: nothing rides.
     let after = std::fs::read(&path).unwrap();
     assert!(Package::read(&after, &Limits::default()).unwrap().parts().all(|p| !p.contains("solution")), "no solution part is made");
     check_session(&s).unwrap();

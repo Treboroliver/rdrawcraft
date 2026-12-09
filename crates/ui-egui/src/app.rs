@@ -1,4 +1,4 @@
-//! The DiaCraft window: a title bar, a tab row and ribbon, the Shapes window, the drawing area with its page tabs, and a
+//! The RDrawCraft window: a title bar, a tab row and ribbon, the Shapes window, the drawing area with its page tabs, and a
 //! status bar; over them all the File view when it is open.
 //!
 //! The window reads the engine session and changes it only by running commands. Every frame runs under the
@@ -8,9 +8,9 @@ use std::cell::RefCell;
 use std::sync::Arc;
 use std::time::Duration;
 
-use diacraft_engine::file_access::{self, AutomationRoots};
-use diacraft_engine::{EngineError, Session, guard, shown};
 use egui::{CursorIcon, Margin, Pos2, Rect, ResizeDirection, Role, Sense, Stroke, Ui, Vec2, ViewportCommand, WidgetInfo};
+use rdrawcraft_engine::file_access::{self, AutomationRoots};
+use rdrawcraft_engine::{EngineError, Session, guard, shown};
 use serde_json::Value;
 
 use crate::control::{ControlInbox, DEFAULT_SCREENSHOT_TIMEOUT, Shot};
@@ -91,8 +91,8 @@ pub struct Element {
     pub enabled: bool,
 }
 
-/// The DiaCraft window.
-pub struct DiacraftApp {
+/// The RDrawCraft window.
+pub struct RdrawcraftApp {
     pub(crate) session: Session,
     pub(crate) artwork: crate::branding::Artwork,
     /// Where the artwork and the licence list come from: the host of the browser, which fetches them, or (with none) the program itself (`asset_host.rs`).
@@ -100,7 +100,7 @@ pub struct DiacraftApp {
     /// The list of licences, made when its window first opens (`licenses.rs`).
     pub(crate) licence_list: crate::licenses::Listing,
     /// The git release and the year the splash and About panel say (`splash.rs`): what the application handed the engine, until a test gives its own.
-    pub(crate) build: diacraft_engine::build_info::BuildInfo,
+    pub(crate) build: rdrawcraft_engine::build_info::BuildInfo,
     /// The time the window's own logic reads (`clock.rs`): the machine's, or a test's that stands still until it is advanced.
     pub(crate) clock: crate::clock::Clock,
     /// Opening files: the dialog, the thread that reads, the message about a file that would not open.
@@ -114,7 +114,7 @@ pub struct DiacraftApp {
     /// The page of the browser the window is in: its host, and what the window asked of it (`page_host.rs`).
     pub(crate) page: crate::page_host::Page,
     pub(crate) control: Option<ControlInbox>,
-    /// The folders the control channel's requests may read and write (`--automation-read-root`, `--automation-write-root`; `diacraft_engine::file_access`): `None`, anywhere
+    /// The folders the control channel's requests may read and write (`--automation-read-root`, `--automation-write-root`; `rdrawcraft_engine::file_access`): `None`, anywhere
     /// the person can. What the person does in the window is never confined by them.
     pub(crate) automation_roots: Option<Arc<AutomationRoots>>,
     /// The status bar's notice, with its kind and when it was first shown (`notice.rs`).
@@ -148,22 +148,22 @@ pub struct DiacraftApp {
     pub(crate) synthetic: Vec<egui::Event>,
     /// The person's settings, when the program that made the window opened them (`prefs_host.rs`): saved after a quiet period and when the window closes.
     pub(crate) prefs: Option<crate::prefs_host::Profile<crate::prefs_host::WindowPrefs>>,
-    /// The frame now being drawn was handed input from the control channel ([`DiacraftApp::next_input_frame`]), so it runs under the automation roots, and so does everything
+    /// The frame now being drawn was handed input from the control channel ([`RdrawcraftApp::next_input_frame`]), so it runs under the automation roots, and so does everything
     /// it does (a save, an export, a card answered, a thread started). Set when the input is handed over, and put down when the pass that draws with it has ended.
     pub(crate) synthetic_frame: bool,
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// A window on `session`. With a `control` inbox, the window answers the requests the control channel
     /// puts in it.
-    pub fn new(session: Session, control: Option<ControlInbox>) -> DiacraftApp {
+    pub fn new(session: Session, control: Option<ControlInbox>) -> RdrawcraftApp {
         let drawing_number = u32::from(session.document().is_some());
-        let mut app = DiacraftApp {
+        let mut app = RdrawcraftApp {
             session,
             artwork: crate::branding::Artwork::default(),
             assets: crate::asset_host::Source::default(),
             licence_list: crate::licenses::Listing::default(),
-            build: diacraft_engine::build_info::get(),
+            build: rdrawcraft_engine::build_info::get(),
             clock: crate::clock::Clock::real(),
             opening: Opening::default(),
             saving: Saving::default(),
@@ -207,7 +207,7 @@ impl DiacraftApp {
     /// Runs the command `id` with `params`: how the window changes anything. The window's own commands (zoom, panels, tabs,
     /// the page shown) are run here; the others go to the engine. A command that panics leaves the session as it was and
     /// puts a notice in the status bar.
-    pub fn execute(&mut self, id: &str, params: &Value) -> diacraft_engine::Result<Value> {
+    pub fn execute(&mut self, id: &str, params: &Value) -> rdrawcraft_engine::Result<Value> {
         // A label being typed is sent before a command changes the drawing or the page on view (of the M3 review).
         if crate::commands::ends_text_edit(id) {
             self.commit_pending_text();
@@ -243,7 +243,7 @@ impl DiacraftApp {
         if let Ok(value) = &result
             && let Some(dropped) = value.get("setf_dropped").and_then(Value::as_u64)
         {
-            self.set_notice(&diacraft_engine::setf_dropped_words(dropped));
+            self.set_notice(&rdrawcraft_engine::setf_dropped_words(dropped));
         }
         if let (Ok(_), Some(growth)) = (&result, growth) {
             self.settle_growth(growth);
@@ -336,7 +336,7 @@ impl DiacraftApp {
     /// Gives the window `clock` to read the time from, in place of the machine's: a test's clock stands still until the test advances it, so that the window's
     /// timed work (a picture drawn again at rest, a drawing that failed asked for again, an edit's outline kept while the picture catches up, the seconds a
     /// file takes) happens when the test lets time pass and not when the machine happens to be slow (`clock.rs`).
-    pub fn with_clock(mut self, clock: crate::clock::Clock) -> DiacraftApp {
+    pub fn with_clock(mut self, clock: crate::clock::Clock) -> RdrawcraftApp {
         self.clock = clock;
         self
     }
@@ -347,7 +347,7 @@ impl DiacraftApp {
     }
 
     /// Starts with `notice` in the status bar: something the person should know. It is escaped and cut short.
-    pub fn with_notice(mut self, notice: impl AsRef<str>) -> DiacraftApp {
+    pub fn with_notice(mut self, notice: impl AsRef<str>) -> RdrawcraftApp {
         self.set_notice(notice.as_ref());
         self
     }
@@ -355,7 +355,7 @@ impl DiacraftApp {
     /// Keeps the files the control channel's requests reach to `roots` (the flags `--automation-read-root` and `--automation-write-root`): a request that names a file to read
     /// or write runs with them in force, on the thread it runs on and on any thread it starts, and what the person does in the window (its dialogs, a file named on the command
     /// line, a drop) does not. `None`: no roots, so any path the person can reach, as it has been.
-    pub fn with_automation_roots(mut self, roots: Option<Arc<AutomationRoots>>) -> DiacraftApp {
+    pub fn with_automation_roots(mut self, roots: Option<Arc<AutomationRoots>>) -> RdrawcraftApp {
         self.automation_roots = roots;
         self
     }
@@ -366,14 +366,14 @@ impl DiacraftApp {
     }
 
     /// How long a `ui.screenshot` waits for a frame to be presented before it is an error.
-    pub fn with_screenshot_timeout(mut self, timeout: Duration) -> DiacraftApp {
+    pub fn with_screenshot_timeout(mut self, timeout: Duration) -> RdrawcraftApp {
         self.screenshot_timeout = timeout;
         self
     }
 
     /// The app draws the window frame: the top bar carries the window buttons, and its empty part moves the
     /// window. The frame always has a close button; if `buttons` has none, one is added at the right end.
-    pub fn with_window_buttons(mut self, mut buttons: WindowButtons) -> DiacraftApp {
+    pub fn with_window_buttons(mut self, mut buttons: WindowButtons) -> RdrawcraftApp {
         if !buttons.left.contains(&WindowButton::Close) && !buttons.right.contains(&WindowButton::Close) {
             buttons.right.push(WindowButton::Close);
         }
@@ -388,14 +388,14 @@ impl DiacraftApp {
     }
 
     /// Draws the pictures of a theme preview with `make`'s drawer on the calling thread, at once. For tests, which then read the pixels of the preview.
-    pub fn with_inline_theme_preview(mut self, make: crate::render_worker::MakeDrawer) -> DiacraftApp {
+    pub fn with_inline_theme_preview(mut self, make: crate::render_worker::MakeDrawer) -> RdrawcraftApp {
         self.ui.theme_preview.pictures = crate::canvas::picture::Pictures::inline(make);
         self
     }
 
     /// Draws pages with `make`'s drawer on the calling thread, at once, in place of the renderer on a thread of its own. For tests,
     /// which then see a picture in the frame that asked for it.
-    pub fn with_inline_pictures(mut self, make: crate::render_worker::MakeDrawer) -> DiacraftApp {
+    pub fn with_inline_pictures(mut self, make: crate::render_worker::MakeDrawer) -> RdrawcraftApp {
         self.ui.pictures = crate::canvas::picture::Pictures::inline(make);
         // A theme preview is drawn the same way, in the bundled faces.
         self.ui.theme_preview.pictures = crate::canvas::picture::Pictures::inline(crate::render_worker::bundled_drawer());
@@ -407,25 +407,25 @@ impl DiacraftApp {
 
     /// Makes the index of a page's shapes and the targets of a drag ready by `reader` instead of on a thread of the window's own (`snap_reader.rs`): a test runs it inline,
     /// so that a drag's first query finds the page ready, or holds the thread back with a hook of its own.
-    pub fn with_snap_reader(mut self, reader: crate::snap_reader::SnapReader) -> DiacraftApp {
+    pub fn with_snap_reader(mut self, reader: crate::snap_reader::SnapReader) -> RdrawcraftApp {
         self.ui.edit.set_reader(reader);
         self
     }
 
-    /// Whether a reader of pages was given by [`DiacraftApp::with_snap_reader`], and not the window's own.
+    /// Whether a reader of pages was given by [`RdrawcraftApp::with_snap_reader`], and not the window's own.
     pub fn snap_reader_is_set(&self) -> bool {
         self.ui.edit.reader_given()
     }
 
     /// Sets all the text of the window in `fonts`, the one set of faces the application found at its start: the page's pictures, the sheets of
     /// the Print view, a print, and the list of the Font box. The application gives the same faces to the engine
-    /// (`diacraft_engine::measure::start_system_fonts` does both), so that a block sized by a commit is drawn in the faces it was sized in.
+    /// (`rdrawcraft_engine::measure::start_system_fonts` does both), so that a block sized by a commit is drawn in the faces it was sized in.
     ///
     /// **This does not wait for the faces.** They may still be being read from the machine's folders (seconds, on a cold disk): the first frame
     /// is drawn without them, and each document consumer takes them on its own thread, where it waits, when it first has work.
     /// Native interface text prefers an open sans family from the same database, loaded on its own worker.
     /// Web builds keep the initial bundled/craft-fonts interface faces.
-    pub fn with_fonts(mut self, fonts: diacraft_engine::measure::SharedFonts) -> DiacraftApp {
+    pub fn with_fonts(mut self, fonts: rdrawcraft_engine::measure::SharedFonts) -> RdrawcraftApp {
         let interface = fonts.clone();
         self.interface_fonts = crate::fonts::Preparation::start(move || crate::fonts::font_definitions_with(&interface.get()));
         self.ui.pictures = crate::canvas::picture::Pictures::threaded(crate::render_worker::shared_drawer(fonts.clone()));
@@ -439,19 +439,19 @@ impl DiacraftApp {
 
     /// Watches the scan of the machine's faces `fonts` without drawing in them: while it goes the window asks for a frame every tenth of a second, so that the
     /// face the Font box names (the default of the database once it is found, `Ubuntu` before) is read again when it ends. `with_fonts` does this as well.
-    pub fn with_font_watch(mut self, fonts: diacraft_engine::measure::SharedFonts) -> DiacraftApp {
+    pub fn with_font_watch(mut self, fonts: rdrawcraft_engine::measure::SharedFonts) -> RdrawcraftApp {
         self.ui.format.shared = Some(fonts);
         self
     }
 
     /// Draws pages with `make`'s drawer on a thread of its own.
-    pub fn with_threaded_pictures(mut self, make: crate::render_worker::MakeDrawer) -> DiacraftApp {
+    pub fn with_threaded_pictures(mut self, make: crate::render_worker::MakeDrawer) -> RdrawcraftApp {
         self.ui.pictures = crate::canvas::picture::Pictures::threaded(make);
         self
     }
 
     /// Finds the font families of the Font box with `scan`, on its thread, in place of reading the machine's fonts. For tests.
-    pub fn with_font_scan(mut self, scan: crate::font_list::Scan) -> DiacraftApp {
+    pub fn with_font_scan(mut self, scan: crate::font_list::Scan) -> RdrawcraftApp {
         self.ui.format.fonts = crate::font_list::FontList::with_scan(scan);
         self
     }
@@ -481,7 +481,7 @@ impl DiacraftApp {
     }
 
     /// Runs `probe` inside the panic guard at the start of every frame and control request. For tests.
-    pub fn with_probe(mut self, probe: impl FnMut(Stage<'_>) + 'static) -> DiacraftApp {
+    pub fn with_probe(mut self, probe: impl FnMut(Stage<'_>) + 'static) -> RdrawcraftApp {
         self.probe = RefCell::new(Some(Box::new(probe)));
         self
     }
@@ -578,7 +578,7 @@ impl DiacraftApp {
         self.last_elements.iter().find(|e| e.name == name)
     }
 
-    /// Remembers that this frame drew a control, for [`DiacraftApp::elements`].
+    /// Remembers that this frame drew a control, for [`RdrawcraftApp::elements`].
     pub(crate) fn note(&mut self, name: impl Into<String>, rect: Rect, enabled: bool) {
         if self.drawn.len() < MAX_ELEMENTS {
             self.drawn.push(Element { name: name.into(), rect, enabled });
@@ -596,7 +596,7 @@ impl DiacraftApp {
 
     /// Runs `f` under the panic guard. A panic is counted and shown as a notice, another frame is asked for soon so
     /// the notice shows and the frame that was cut short is drawn again, and `None` comes back.
-    fn guarded<T>(&mut self, ctx: &egui::Context, what: &str, f: impl FnOnce(&mut DiacraftApp) -> T) -> Option<T> {
+    fn guarded<T>(&mut self, ctx: &egui::Context, what: &str, f: impl FnOnce(&mut RdrawcraftApp) -> T) -> Option<T> {
         match guard::catch_panic(|| f(self)) {
             Ok(value) => Some(value),
             Err(msg) => {
@@ -658,7 +658,7 @@ impl DiacraftApp {
     }
 }
 
-impl eframe::App for DiacraftApp {
+impl eframe::App for RdrawcraftApp {
     /// Answers the control channel, and moves a screenshot or a quit along. Runs before every frame, and
     /// also while the window is hidden, so the channel still answers a minimised window.
     fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
@@ -670,7 +670,7 @@ impl eframe::App for DiacraftApp {
             // Native optional faces are loaded and validated by with_fonts' worker. Browser inputs
             // are compile-time bundled bytes only; there is no filesystem or native worker there.
             let definitions = if cfg!(target_arch = "wasm32") {
-                crate::fonts::font_definitions_with(&diacraft_fonts::FontDb::bundled())
+                crate::fonts::font_definitions_with(&rdrawcraft_fonts::FontDb::bundled())
             } else {
                 crate::fonts::font_definitions()
             };
@@ -733,7 +733,7 @@ impl eframe::App for DiacraftApp {
     }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// What a frame does, in the order it does it (the window's `ui`, run under the automation roots when the frame was handed the control channel's input).
     fn draw_frame(&mut self, ui: &mut Ui, ctx: &egui::Context, tokens: Tokens) {
         self.run_probe(Stage::Frame);
@@ -866,8 +866,8 @@ mod tests {
     use std::sync::mpsc::channel;
     use std::time::Duration;
 
-    use diacraft_engine::measure::scan_fonts_with;
-    use diacraft_fonts::FontDb;
+    use rdrawcraft_engine::measure::scan_fonts_with;
+    use rdrawcraft_fonts::FontDb;
 
     use super::*;
 
@@ -888,7 +888,7 @@ mod tests {
             let _ = gate.recv();
             FontDb::bundled()
         });
-        let mut app = DiacraftApp::new(Session::new(), None).with_fonts(fonts.clone());
+        let mut app = RdrawcraftApp::new(Session::new(), None).with_fonts(fonts.clone());
         assert!(!fonts.is_ready(), "`with_fonts` did not wait for the scan");
         assert_eq!(
             fonts.holders(),
@@ -906,9 +906,9 @@ mod tests {
         let renderer = app.ui.print.fonts.clone().renderer();
         assert_eq!(Arc::strong_count(&db), before + 1, "the print's renderer holds the same database and not a copy");
         drop(renderer);
-        diacraft_engine::measure::set_measure_fonts(None);
+        rdrawcraft_engine::measure::set_measure_fonts(None);
         // A window given none keeps to the machine's faces, read by the job's own thread, and the tests' windows to the bundled faces.
-        let plain = DiacraftApp::new(Session::new(), None);
+        let plain = RdrawcraftApp::new(Session::new(), None);
         assert!(matches!(plain.ui.print.fonts, crate::print::PrintFonts::System));
     }
 
@@ -918,10 +918,10 @@ mod tests {
         let (started, began) = channel();
         let (finished, prepared) = channel();
         let mut db = FontDb::empty();
-        assert_eq!(db.add_font_data(diacraft_fonts::synth::SynthFont::new("Inter").ascii(550).build()).added, 1);
-        let fonts = diacraft_engine::measure::SharedFonts::ready(Arc::new(db));
+        assert_eq!(db.add_font_data(rdrawcraft_fonts::synth::SynthFont::new("Inter").ascii(550).build()).added, 1);
+        let fonts = rdrawcraft_engine::measure::SharedFonts::ready(Arc::new(db));
         assert!(fonts.is_ready(), "the metadata scan is already complete");
-        let mut app = DiacraftApp::new(Session::new(), None).with_font_watch(fonts.clone());
+        let mut app = RdrawcraftApp::new(Session::new(), None).with_font_watch(fonts.clone());
         app.interface_fonts = crate::fonts::Preparation::start(move || {
             started.send(std::thread::current().id()).unwrap();
             gate.recv_timeout(Duration::from_secs(5)).unwrap();

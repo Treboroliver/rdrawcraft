@@ -5,8 +5,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Row, Section, Shape, Text, TextPart, Value};
-use diacraft_odg::WriteError;
+use rdrawcraft_doc::{Cell, CellName, Document, Row, Section, Shape, Text, TextPart, Value};
+use rdrawcraft_odg::WriteError;
 
 use crate::drawing::Drawing;
 use crate::write_core::{Case, Open, Saver, compare, content_changes, echo_control, open, open_bytes, part, real, shape_mut};

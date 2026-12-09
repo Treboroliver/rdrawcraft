@@ -9,9 +9,9 @@
 use std::process::Command;
 use std::sync::{Arc, Barrier};
 
-use diacraft_engine::memory;
-use diacraft_engine::{EngineError, HeldMemory, Session};
-use diacraft_testkit::package::{PageSpec, Pkg, VsdxBuilder, typical_drawing, typical_shape};
+use rdrawcraft_engine::memory;
+use rdrawcraft_engine::{EngineError, HeldMemory, Session};
+use rdrawcraft_testkit::package::{PageSpec, Pkg, VsdxBuilder, typical_drawing, typical_shape};
 use serde_json::json;
 
 use crate::odg_build::Dir;
@@ -154,7 +154,7 @@ fn child() {
             let read = s.execute("file.open", &json!({ "path": second }));
             println!("\n{}", result(&scenario, &read, &s));
         }
-        // The window's cases: a session holds the drawing, and a second session, new, reads (File > Open, `diacraft FILE`, the control channel's `file.open`: a session of its
+        // The window's cases: a session holds the drawing, and a second session, new, reads (File > Open, `rdrawcraft FILE`, the control channel's `file.open`: a session of its
         // own on a worker thread; and `Scratch`, which reads an open stencil again in a session it keeps).
         "two_sessions_drawing" | "two_sessions_stencil" => {
             open(&mut s, &first);
@@ -299,7 +299,7 @@ fn child() {
         }
         // Nothing is left of the budget for a file this size: it is refused before the package is inflated (a file that is no package at all is told as no room, and not as no package).
         "no_room" => {
-            let _all = memory::Hold::new(diacraft_vsdx::MAX_MEMORY - 10);
+            let _all = memory::Hold::new(rdrawcraft_vsdx::MAX_MEMORY - 10);
             let read = s.execute("file.open", &json!({ "path": first }));
             println!("\n{}", result(&scenario, &read, &s));
         }
@@ -487,7 +487,7 @@ fn a_drawing_read_beside_a_stencil_of_80000_shapes_is_refused_in_words_that_say_
 
 #[test]
 fn a_file_read_in_a_session_of_its_own_beside_the_drawing_of_another_is_refused_in_words_and_does_not_abort() {
-    // The window reads File > Open, `diacraft FILE` and the control channel's `file.open` in a session of its own on a worker thread, while its own session holds the drawing: the
+    // The window reads File > Open, `rdrawcraft FILE` and the control channel's `file.open` in a session of its own on a worker thread, while its own session holds the drawing: the
     // two sessions are one process, and the drawing of the first is held for the second (the second read it with the whole budget and aborted the process).
     let dir = Dir::new();
     let bytes = heavy(None);
@@ -700,11 +700,11 @@ fn the_ledger_of_a_process_counts_what_every_session_holds_and_gives_it_back_whe
 fn what_is_held_is_what_the_process_holds_and_never_less_than_what_the_session_says_and_each_read_is_given_the_rest() {
     let held = HeldMemory { drawing: 1_000, stencils: 234, process: 5_000 };
     assert_eq!((held.total(), held.elsewhere()), (5_000, 3_766));
-    assert_eq!(held.read_limits().max_memory, diacraft_vsdx::MAX_MEMORY - 5_000);
+    assert_eq!(held.read_limits().max_memory, rdrawcraft_vsdx::MAX_MEMORY - 5_000);
     // A process figure under what the session itself says is not believed: the session's own is the least.
     let low = HeldMemory { drawing: 1_000, stencils: 234, process: 10 };
     assert_eq!((low.total(), low.elsewhere()), (1_234, 0));
-    assert_eq!(HeldMemory::default().read_limits().max_memory, diacraft_vsdx::MAX_MEMORY);
+    assert_eq!(HeldMemory::default().read_limits().max_memory, rdrawcraft_vsdx::MAX_MEMORY);
     // More than the budget is held: nothing is left, and not a number that wrapped.
     assert_eq!(HeldMemory { drawing: u64::MAX, stencils: u64::MAX, process: u64::MAX }.read_limits().max_memory, 0);
     let words = held.words();
@@ -714,7 +714,7 @@ fn what_is_held_is_what_the_process_holds_and_never_less_than_what_the_session_s
 #[test]
 fn the_memory_a_session_holds_is_the_files_bytes_and_the_model_it_read_as_and_stays_with_the_drawing_when_it_is_saved() {
     let bytes = small(None);
-    let (_, report) = diacraft_vsdx::read(&bytes, &diacraft_vsdx::Limits::default()).expect("a drawing");
+    let (_, report) = rdrawcraft_vsdx::read(&bytes, &rdrawcraft_vsdx::Limits::default()).expect("a drawing");
     assert!(report.stats.memory_bytes > 10_000, "the model of a shape of a diagram is charged: {:?}", report.stats);
     let dir = Dir::new();
     let path = dir.write("a.vsdx", &bytes);
@@ -737,7 +737,7 @@ fn the_memory_a_session_holds_is_the_files_bytes_and_the_model_it_read_as_and_st
 #[test]
 fn the_memory_a_session_holds_for_a_stencil_is_the_model_it_read_as_until_the_stencil_is_closed() {
     let bytes = small(Some(STENCIL_TYPE));
-    let (_, report) = diacraft_vsdx::read(&bytes, &diacraft_vsdx::Limits::default()).expect("a stencil");
+    let (_, report) = rdrawcraft_vsdx::read(&bytes, &rdrawcraft_vsdx::Limits::default()).expect("a stencil");
     let dir = Dir::new();
     let path = dir.write("s.vssx", &bytes);
     let mut s = Session::new();

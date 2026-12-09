@@ -4,11 +4,11 @@
 use std::process::Command;
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Page, Shape, ShapeList};
-use diacraft_native::{Previous, State, WriteOptions, write};
-use diacraft_testkit::model::{ModelSize, any_document};
 use proptest::strategy::{Strategy, ValueTree};
 use proptest::test_runner::{Config, TestRunner};
+use rdrawcraft_doc::{Document, Page, Shape, ShapeList};
+use rdrawcraft_native::{Previous, State, WriteOptions, write};
+use rdrawcraft_testkit::model::{ModelSize, any_document};
 
 use crate::util::*;
 
@@ -29,11 +29,11 @@ fn drawing() -> Document {
             } else {
                 let mut shape = Shape::new(id);
                 shape.name = Some(Arc::from(format!("Shape {id}").as_str()));
-                let mut sheet = diacraft_doc::Sheet::default();
+                let mut sheet = rdrawcraft_doc::Sheet::default();
                 for (n, v) in [("PinX", i.to_string()), ("PinY", (i * 2).to_string()), ("Width", "1".to_owned()), ("Height", "0.5".to_owned())] {
-                    let mut cell = diacraft_doc::Cell::new();
-                    cell.value = Some(diacraft_doc::Value::from_text(&v));
-                    sheet.cells.insert(diacraft_doc::CellName::new(n), cell);
+                    let mut cell = rdrawcraft_doc::Cell::new();
+                    cell.value = Some(rdrawcraft_doc::Value::from_text(&v));
+                    sheet.cells.insert(rdrawcraft_doc::CellName::new(n), cell);
                 }
                 shape.sheet = Arc::new(sheet);
                 shape
@@ -44,7 +44,7 @@ fn drawing() -> Document {
         pages.push(page);
     }
     let mut doc = drawing_of(pages);
-    doc.masters = diacraft_doc::SharedVec::from_vec(vec![Arc::new(master(1, "Box"))]);
+    doc.masters = rdrawcraft_doc::SharedVec::from_vec(vec![Arc::new(master(1, "Box"))]);
     doc
 }
 
@@ -56,7 +56,7 @@ fn generated() -> Vec<Document> {
     );
     (0..6)
         .filter_map(|_| any_document(ModelSize::Medium).new_tree(&mut runner).ok().map(|t| t.current()))
-        .filter(|d| d.parts.iter().all(|p| p.format != diacraft_doc::Format::Native))
+        .filter(|d| d.parts.iter().all(|p| p.format != rdrawcraft_doc::Format::Native))
         .collect()
 }
 
@@ -106,14 +106,14 @@ const PINNED_DRAWING_WITHOUT_THE_FACTOR: &str = "defd6ec513128578bfb6e9bf7fcc3b2
 /// The drawing with the cell, and the text cells, out of its root writes the bytes the writer wrote before they were there: the encoder is as it was, and those cells are what moved the pins.
 #[test]
 fn the_drawing_is_the_bytes_it_was_but_for_the_cell_in_its_root() {
-    let bytes = write_doc(&diacraft_testkit::fixtures::without_root_factor(drawing()));
+    let bytes = write_doc(&rdrawcraft_testkit::fixtures::without_root_factor(drawing()));
     assert_eq!(sha256_hex(&bytes), PINNED_DRAWING_WITHOUT_THE_FACTOR);
 }
 
 /// The drawing with the text cells out of its root writes the bytes it wrote with `DropOnPageScale` and none of them.
 #[test]
 fn the_drawing_is_the_bytes_it_was_but_for_the_text_cells_in_its_root() {
-    let bytes = write_doc(&diacraft_testkit::fixtures::without_root_text_cells(drawing()));
+    let bytes = write_doc(&rdrawcraft_testkit::fixtures::without_root_text_cells(drawing()));
     assert_eq!(sha256_hex(&bytes), PINNED_DRAWING_WITHOUT_THE_TEXT_CELLS);
 }
 

@@ -6,9 +6,9 @@
 //! replaced spent minutes and hundreds of megabytes on. They are carried over from the `opc` crate's tests
 //! (`directory.rs` and `memory.rs`, which time them and measure their memory through `opc` and still do), here as counts.
 
-use diacraft_container::xml::{XmlLimits, parse_counted};
-use diacraft_container::zip::{Archive, Plain};
-use diacraft_container::{Limits, Work};
+use rdrawcraft_container::xml::{XmlLimits, parse_counted};
+use rdrawcraft_container::zip::{Archive, Plain};
+use rdrawcraft_container::{Limits, Work};
 
 use crate::zipbuild::{Item, Opts, build, close, many_entries};
 

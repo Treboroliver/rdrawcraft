@@ -1,9 +1,9 @@
 //! What a package holds that a drawing in another format has no place for:
 //! the macro project, the embedded objects and the other parts. Every package is built in code; the VBA bytes are made up and nothing is run.
 
-use diacraft_opc::{Limits as OpcLimits, Package};
-use diacraft_testkit::package::{MasterSpec, PageSpec, Pkg, VsdxBuilder, cell, shape};
-use diacraft_vsdx::{Holds, Limits, holds, holds_of};
+use rdrawcraft_opc::{Limits as OpcLimits, Package};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, Pkg, VsdxBuilder, cell, shape};
+use rdrawcraft_vsdx::{Holds, Limits, holds, holds_of};
 
 const VBA_REL: &str = "http://schemas.microsoft.com/office/2006/relationships/vbaProject";
 const SIG_REL: &str = "http://schemas.microsoft.com/office/2006/relationships/vbaProjectSignature";
@@ -99,7 +99,7 @@ fn bytes_that_are_not_a_package_are_the_containers_error() {
 /// relationship is the core properties' and whose project (typed as opaque bytes) is reached only from the document part, has its project found.
 #[test]
 fn the_document_relationship_is_found_whatever_comes_before_it() {
-    use diacraft_testkit::package::{ZipItem, zip};
+    use rdrawcraft_testkit::package::{ZipItem, zip};
     const DOCUMENT: &str = "http://schemas.microsoft.com/visio/2010/relationships/document";
     const CORE: &str = "http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties";
     const RELS: &str = "http://schemas.openxmlformats.org/package/2006/relationships";
@@ -158,7 +158,7 @@ fn the_model_holds_what_the_package_holds() {
         b"ole",
     ));
     let bytes = builder.build();
-    let (doc, _) = diacraft_vsdx::read(&bytes, &Limits::default()).unwrap();
+    let (doc, _) = rdrawcraft_vsdx::read(&bytes, &Limits::default()).unwrap();
     let (from_bytes, from_model) = (found(&bytes), holds_of(&doc));
     let sorted = |mut names: Vec<String>| {
         names.sort();
@@ -166,7 +166,7 @@ fn the_model_holds_what_the_package_holds() {
     };
     assert_eq!(sorted(from_model.macro_parts.clone()), sorted(from_bytes.macro_parts.clone()));
     assert_eq!(from_model.object_parts, from_bytes.object_parts);
-    assert_eq!(holds_of(&diacraft_vsdx::read(&base().build(), &Limits::default()).unwrap().0), Holds::default());
+    assert_eq!(holds_of(&rdrawcraft_vsdx::read(&base().build(), &Limits::default()).unwrap().0), Holds::default());
 }
 
 /// **A package whose relationships all name one project is looked at once** (the security scan's finding: the project was pushed once for each relationship that named it, and the second loop parsed its
@@ -197,7 +197,7 @@ fn a_project_that_60000_relationships_name_is_looked_into_once() {
         pkg = pkg.part(&format!("/visio/sig{k}.bin"), SIG_TYPE, b"sig");
     }
     let builder = base().document_type(MACRO_DOCUMENT).with(pkg);
-    let (h, work) = diacraft_vsdx::holds_counted(&builder.build(), &Limits::default()).unwrap();
+    let (h, work) = rdrawcraft_vsdx::holds_counted(&builder.build(), &Limits::default()).unwrap();
     assert_eq!(h.macro_parts.first().map(String::as_str), Some("/visio/vbaProject.bin"), "{:?}", h.macro_parts);
     assert_eq!(h.macro_parts.iter().filter(|p| p.as_str() == "/visio/vbaProject.bin").count(), 1, "named by 60,000 relationships, found once");
     assert_eq!(work.parts_parsed, 3, "the root's, the document's and the project's relationships, once each: {work:?}");

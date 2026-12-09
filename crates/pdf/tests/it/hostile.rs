@@ -3,10 +3,10 @@
 
 use std::time::{Duration, Instant};
 
-use diacraft_doc::{Document, RowKey};
-use diacraft_pdf::{PdfOptions, export_page};
-use diacraft_render::{Renderer, SkipKind};
-use diacraft_testkit::build::ShapeBuilder;
+use rdrawcraft_doc::{Document, RowKey};
+use rdrawcraft_pdf::{PdfOptions, export_page};
+use rdrawcraft_render::{Renderer, SkipKind};
+use rdrawcraft_testkit::build::ShapeBuilder;
 
 use crate::readback::{Seen, read};
 use crate::support::*;
@@ -16,7 +16,7 @@ use crate::support::*;
 const BOUND: Duration = Duration::from_secs(60);
 
 /// Exports page 1 and reads the file back with an independent reader; returns what it saw and the list of what was left out.
-fn exported(doc: &Document) -> (Seen, Vec<diacraft_render::Skipped>) {
+fn exported(doc: &Document) -> (Seen, Vec<rdrawcraft_render::Skipped>) {
     let started = Instant::now();
     let out = export_page(&mut Renderer::new(), doc, 1, &PdfOptions::default()).expect("exports");
     assert!(started.elapsed() < BOUND, "took {:?}", started.elapsed());

@@ -1,4 +1,4 @@
-//! What `.diacraft` costs in memory, in children under `ulimit -v 3000000` (the plan's D3: a refusal is not an abort). A process that is out of memory **aborts**, and a child that
+//! What `.rdrawcraft` costs in memory, in children under `ulimit -v 3000000` (the plan's D3: a refusal is not an abort). A process that is out of memory **aborts**, and a child that
 //! aborts is a failure of the parent, so each case runs in a process of its own with an address-space limit, as `odg_memory.rs` does.
 //!
 //! **The memory is counted per process**: a read and a save are given what the process leaves of the budget (`Limits::beside`), where the process's total holds the open
@@ -11,10 +11,10 @@
 use std::process::Command;
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Format, Part, PartRole, RawAttrs, Value};
-use diacraft_engine::memory::Hold;
-use diacraft_engine::{EngineError, Session};
-use diacraft_native::{Kind, State, WriteOptions};
+use rdrawcraft_doc::{Cell, CellName, Document, Format, Part, PartRole, RawAttrs, Value};
+use rdrawcraft_engine::memory::Hold;
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_native::{Kind, State, WriteOptions};
 use serde_json::json;
 
 use crate::native_common::Dir;
@@ -67,7 +67,7 @@ fn big_package(count: usize, each: usize) -> Vec<u8> {
 /// The package of [`heavy_document`], of the `kind` (a template, to start a drawing from).
 fn big_package_of(kind: Kind, count: usize, each: usize) -> Vec<u8> {
     let doc = heavy_document(count, each);
-    diacraft_native::write(&doc, &State::default(), None, &WriteOptions { kind, ..WriteOptions::default() })
+    rdrawcraft_native::write(&doc, &State::default(), None, &WriteOptions { kind, ..WriteOptions::default() })
         .unwrap_or_else(|e| panic!("the package of {count} parts of {each} bytes is not written: {e}"))
         .bytes
 }
@@ -90,7 +90,7 @@ fn nudge_all(s: &mut Session, x: usize) -> Result<(), EngineError> {
 fn many_shapes_vsdx(count: u32) -> Vec<u8> {
     let shapes: String = (1..=count)
         .map(|k| {
-            diacraft_testkit::package::shape(
+            rdrawcraft_testkit::package::shape(
                 k,
                 &format!(
                     r##"<Cell N="PinX" V="{}"/><Cell N="PinY" V="{}"/><Cell N="Width" V="0.5"/><Cell N="Height" V="0.25"/><Cell N="FillForegnd" V="#aabbcc"/>"##,
@@ -100,8 +100,10 @@ fn many_shapes_vsdx(count: u32) -> Vec<u8> {
             )
         })
         .collect();
-    diacraft_testkit::package::VsdxBuilder::new()
-        .page(diacraft_testkit::package::PageSpec::new(1, "P").sheet(r#"<Cell N="PageWidth" V="11"/><Cell N="PageHeight" V="8.5"/>"#).shapes(&shapes))
+    rdrawcraft_testkit::package::VsdxBuilder::new()
+        .page(
+            rdrawcraft_testkit::package::PageSpec::new(1, "P").sheet(r#"<Cell N="PageWidth" V="11"/><Cell N="PageHeight" V="8.5"/>"#).shapes(&shapes),
+        )
         .build()
 }
 
@@ -122,7 +124,7 @@ fn child() {
     match scenario.as_str() {
         // A file of 340 MB of two parts that nothing models: the package is within the file cap, and a session alone opens it and gives its part back as bytes.
         "alone" => {
-            let path = dir.write("big.diacraft", &big_package(2, 170 << 20));
+            let path = dir.write("big.rdrawcraft", &big_package(2, 170 << 20));
             let mut s = Session::new();
             let result = s.execute("file.open", &json!({ "path": path }));
             println!("\nRESULT alone class={} VmHWM={}KiB VmPeak={}KiB", how(&result), status_kib("VmHWM"), status_kib("VmPeak"));
@@ -133,7 +135,7 @@ fn child() {
         // The same file beside what the rest of the process holds (another session's drawing and its history, as a hold of 1.9 GB): the read is given what is left of the budget, and a
         // file that needs more is refused in words that say what is held. The open drawing is as it was.
         "beside" => {
-            let path = dir.write("big.diacraft", &big_package(2, 170 << 20));
+            let path = dir.write("big.rdrawcraft", &big_package(2, 170 << 20));
             let mut s = Session::new();
             s.execute("file.new", &json!({})).unwrap();
             s.execute("page.add", &json!({"name": "Kept"})).unwrap();
@@ -168,7 +170,7 @@ fn child() {
             })
             .unwrap();
             let others = Hold::new(2_300_000_000);
-            let target = dir.path("out.diacraft");
+            let target = dir.path("out.rdrawcraft");
             let result = s.execute("file.save_as", &json!({ "path": target }));
             let words = how(&result);
             println!("\nRESULT save_beside class={words} VmHWM={}KiB VmPeak={}KiB", status_kib("VmHWM"), status_kib("VmPeak"));
@@ -177,18 +179,18 @@ fn child() {
             match &result {
                 Err(e) => {
                     assert!(e.to_string().contains("not enough memory beside what is open"), "{words}");
-                    assert!(!dir.files().contains(&"out.diacraft".to_owned()), "a refused save writes nothing");
+                    assert!(!dir.files().contains(&"out.rdrawcraft".to_owned()), "a refused save writes nothing");
                 }
                 Ok(_) => panic!("the save was made beside a hold of 2.3 GB"),
             }
             drop(others);
             let saved = s.execute("file.save_as", &json!({ "path": target }));
             assert!(saved.is_ok(), "alone it saves: {}", how(&saved));
-            assert!(diacraft_native::sniff(&dir.read("out.diacraft")).is_some());
+            assert!(rdrawcraft_native::sniff(&dir.read("out.rdrawcraft")).is_some());
         }
         // Two sessions, each with a drawing; the one opens a file of 200 MB beside the other, in a process that holds both: opened, or refused in words, and the other session is untouched.
         "two_sessions" => {
-            let path = dir.write("big.diacraft", &big_package(1, 200 << 20));
+            let path = dir.write("big.rdrawcraft", &big_package(1, 200 << 20));
             let mut a = Session::new();
             a.execute("file.new", &json!({})).unwrap();
             for k in 0..200 {
@@ -201,7 +203,7 @@ fn child() {
             let others = Hold::new(1_500_000_000);
             let mut b = Session::new();
             b.execute("file.new", &json!({})).unwrap();
-            let held_before = diacraft_engine::memory::held();
+            let held_before = rdrawcraft_engine::memory::held();
             let result = b.execute("file.open", &json!({ "path": path }));
             println!(
                 "\nRESULT two_sessions class={} VmHWM={}KiB VmPeak={}KiB held={held_before}",
@@ -255,7 +257,7 @@ fn child() {
 fn kept_read(dir: &Dir) {
     let count = 30_000u32;
     let a_path = dir.write("a.vsdx", &many_shapes_vsdx(count));
-    let second = dir.write("second.diacraft", &big_package(1, 150 << 20));
+    let second = dir.write("second.rdrawcraft", &big_package(1, 150 << 20));
     let mut a = Session::new();
     a.execute("file.open", &json!({ "path": a_path })).unwrap();
     assert!(a.content_stamp_pending());
@@ -273,7 +275,7 @@ fn kept_read(dir: &Dir) {
     let held = a.model_held().unwrap();
     let exact = a.model_held_exact().unwrap();
     assert!(held >= exact, "the count is not under what is held: {held} against {exact}");
-    let before = diacraft_engine::memory::held();
+    let before = rdrawcraft_engine::memory::held();
     let mut b = Session::new();
     let result = b.execute("file.open", &json!({ "path": second }));
     println!(
@@ -290,10 +292,10 @@ fn kept_read(dir: &Dir) {
     assert_eq!(a.stamp_work().passes, 2, "the stamp from the document the drawing was read as, and the content now");
 }
 
-/// `start_from_native` (`file.new` of a `.diacraft-template` path): the read takes the room beside what the process holds, as `file.open` does. A template of 340 MB beside a hold
+/// `start_from_native` (`file.new` of a `.rdrawcraft-template` path): the read takes the room beside what the process holds, as `file.open` does. A template of 340 MB beside a hold
 /// of 1.9 GB is refused for memory, in words, and the drawing that was open is as it was; with the hold given back it starts a drawing.
 fn template_beside(dir: &Dir) {
-    let path = dir.write("big.diacraft-template", &big_package_of(Kind::Template, 2, 170 << 20));
+    let path = dir.write("big.rdrawcraft-template", &big_package_of(Kind::Template, 2, 170 << 20));
     let mut s = Session::new();
     s.execute("file.new", &json!({})).unwrap();
     s.execute("page.add", &json!({"name": "Kept"})).unwrap();
@@ -333,7 +335,7 @@ fn result_line(stdout: &str) -> String {
 }
 
 #[test]
-fn a_diacraft_file_of_340_mb_opens_alone_under_the_address_limit() {
+fn a_rdrawcraft_file_of_340_mb_opens_alone_under_the_address_limit() {
     let (ended_well, stdout) = run_child("alone", 3_000_000);
     assert!(ended_well, "the child aborted, or its assertion failed: {stdout}");
     let line = result_line(&stdout);
@@ -381,7 +383,7 @@ fn a_vsdx_edited_everywhere_and_saved_keeps_the_document_it_was_read_as_counted_
 }
 
 #[test]
-fn a_template_started_from_a_diacraft_file_takes_its_room_beside_what_the_process_holds_and_is_refused_in_words() {
+fn a_template_started_from_a_rdrawcraft_file_takes_its_room_beside_what_the_process_holds_and_is_refused_in_words() {
     let (ended_well, stdout) = run_child("template_beside", 3_000_000);
     assert!(ended_well, "the child aborted, or its assertion failed: {stdout}");
     assert!(!result_line(&stdout).contains("no RESULT"), "{stdout}");

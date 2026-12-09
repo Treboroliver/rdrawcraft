@@ -16,7 +16,7 @@ fn info(w: &mut Window, ids: &[u32]) -> Json {
 }
 
 fn tabs(w: &Window) -> Vec<String> {
-    diacraft_ui_egui::ribbon::spec::tab_names(w.state().tab_context()).iter().map(|s| (*s).to_owned()).collect()
+    rdrawcraft_ui_egui::ribbon::spec::tab_names(w.state().tab_context()).iter().map(|s| (*s).to_owned()).collect()
 }
 
 fn enabled(w: &Window, name: &str) -> bool {
@@ -184,7 +184,7 @@ fn an_unknown_operation_and_a_missing_value_are_refused_in_words() {
 /// why, so a person who moved it sees why a shape stayed behind.
 #[test]
 fn a_container_moved_by_a_key_leaves_a_member_a_guard_holds_and_the_status_bar_says_so() {
-    use diacraft_engine::Session;
+    use rdrawcraft_engine::Session;
     let mut session = Session::new();
     session.execute("file.new", &json!({})).unwrap();
     let id = |v: Json| u32::try_from(v["id"].as_u64().unwrap()).unwrap();
@@ -193,23 +193,23 @@ fn a_container_moved_by_a_key_leaves_a_member_a_guard_holds_and_the_status_bar_s
     let c = id(session.execute("container.add", &json!({"ids": [a, line]})).unwrap());
     session
         .edit("guard", |d| {
-            let at = d.find_shape(diacraft_doc::Owner::Page(1), line).unwrap();
+            let at = d.find_shape(rdrawcraft_doc::Owner::Page(1), line).unwrap();
             d.write_cell(
-                &diacraft_doc::SheetRef::Shape(at),
-                &diacraft_doc::CellAddr::direct("BeginX"),
-                diacraft_doc::CellEdit::Cell(diacraft_doc::Cell::with_formula("GUARD(4.5)", Some(diacraft_doc::Value::from_text("4.5")))),
-                diacraft_doc::WriteOrigin::Automation,
+                &rdrawcraft_doc::SheetRef::Shape(at),
+                &rdrawcraft_doc::CellAddr::direct("BeginX"),
+                rdrawcraft_doc::CellEdit::Cell(rdrawcraft_doc::Cell::with_formula("GUARD(4.5)", Some(rdrawcraft_doc::Value::from_text("4.5")))),
+                rdrawcraft_doc::WriteOrigin::Automation,
             )
             .map(|_| ())
-            .map_err(|e| diacraft_engine::EngineError::Failed { cmd: "test".into(), msg: e.to_string() })
+            .map_err(|e| rdrawcraft_engine::EngineError::Failed { cmd: "test".into(), msg: e.to_string() })
         })
         .unwrap();
-    let app = diacraft_ui_egui::DiacraftApp::new(session, None).with_inline_pictures(diacraft_ui_egui::render_worker::bundled_drawer());
+    let app = rdrawcraft_ui_egui::RdrawcraftApp::new(session, None).with_inline_pictures(rdrawcraft_ui_egui::render_worker::bundled_drawer());
     let mut w = crate::support::fast_window(app, [1400.0, 900.0]);
     w.rest();
     let pin = |w: &Window, id: u32, cell: &str| {
         let d = w.state().session().document().unwrap();
-        let at = d.find_shape(diacraft_doc::Owner::Page(1), id).unwrap();
+        let at = d.find_shape(rdrawcraft_doc::Owner::Page(1), id).unwrap();
         d.shape(&at).unwrap().sheet.cell(cell).and_then(|c| c.value.as_ref()).and_then(|v| v.number()).unwrap()
     };
     let (rect_x, begin_x) = (pin(&w, a, "PinX"), pin(&w, line, "BeginX"));

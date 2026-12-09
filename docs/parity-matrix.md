@@ -1,27 +1,27 @@
 # Feature comparison matrix
 
 The data of the feature comparison page of the website is [`parity-matrix.toml`](parity-matrix.toml), and `cargo xtask site --write`
-makes the page (`site/feature-comparison.html`) from it; [the website's notes](website.md#the-feature-comparison-page) say how. It compares DiaCraft
-with the reference app, LibreOffice Draw and draw.io in 155 rows grouped by area, and lists the features that only DiaCraft
+makes the page (`site/feature-comparison.html`) from it; [the website's notes](website.md#the-feature-comparison-page) say how. It compares RDrawCraft
+with the reference app, LibreOffice Draw and draw.io in 155 rows grouped by area, and lists the features that only RDrawCraft
 has. Each cell is Full, Partial, Not yet or unknown (the page shows unknown as "?").
 
-**The cells come from public documentation.** The reference app was never taken apart, and the files DiaCraft writes are
+**The cells come from public documentation.** The reference app was never taken apart, and the files RDrawCraft writes are
 being tested by opening them in it, in LibreOffice Draw and in draw.io. LibreOffice was also run as a black box, to
 read the list of its file filters, its Gallery themes and the handles of its preset shapes. Every LibreOffice and draw.io cell
 names its sources and the date they were read; the reference app's cells rest on the checklist. **Corrections are welcome:**
-open an issue at <https://github.com/intergrado/diacraft/issues> with the row id, the cell and a public source.
+open an issue at <https://github.com/Treboroliver/rdrawcraft/issues> with the row id, the cell and a public source.
 
 ## The file
 
 TOML, because each row holds lists (its checklist rows, each cell's sources) that a flat table would have to pack into one
 field. `version`, `values`, `[rules]` and `[sources]` come first, then one `[[area]]` per area in page order, one `[[row]]`
-per row, and one `[[only]]` per candidate DiaCraft-only feature.
+per row, and one `[[only]]` per candidate RDrawCraft-only feature.
 
 | Field of a row | What it holds |
 |---|---|
 | `area`, `id`, `feature` | The area's key, a stable id (lower case, hyphens) and the row's name as the page shows it. Names are neutral; the page may name the reference product. |
 | `checklist` | The [checklist](parity-checklist.md) rows the row covers, by their Feature name (a Markdown link in a name counts as its text). Every one of the 977 rows is in exactly one row here. |
-| `diacraft` | `{ rule = "checklist" }`, or `{ rule = "manual", value, source, note }` for the rows no checklist row covers. |
+| `rdrawcraft` | `{ rule = "checklist" }`, or `{ rule = "manual", value, source, note }` for the rows no checklist row covers. |
 | `reference` | `value`, `edition`, `source` (a key of `[sources]`) and `note`. |
 | `[row.libreoffice]`, `[row.drawio]` | `value`, `basis`, `sources` (addresses), `read` (the date) and `note`, which says what the sources show and what they do not. |
 
@@ -50,7 +50,7 @@ mark the check accepts for a name that has to be kept.
 
 ## How each column is filled
 
-**DiaCraft**, recomputed at every release from the checklist: a row is **Full** only if every checklist row it names is D,
+**RDrawCraft**, recomputed at every release from the checklist: a row is **Full** only if every checklist row it names is D,
 **Not yet** if every one is M, and **Partial** otherwise. The seven rows with no checklist row (the VSDX, OpenDocument and
 draw.io formats, and the four platforms) take a `manual` value from the doc their `source` names
 ([file format parity](file-format-parity.md), [hardware parity](hardware-parity.md)), read again for each release.
@@ -81,20 +81,20 @@ of interface strings).
 **Partial** means the sources show part of what the row's checklist rows describe; the note names the parts shown and the
 parts not found. Full needs every part.
 
-Counts at this commit (`cargo xtask site` prints DiaCraft's, which move with the checklist; the other columns move only when their cells are read again):
+Counts at this commit (`cargo xtask site` prints RDrawCraft's, which move with the checklist; the other columns move only when their cells are read again):
 
 | Column | Full | Partial | Not yet | unknown |
 |---|---|---|---|---|
 | Reference app | 150 | 1 | 4 | 0 |
 | LibreOffice Draw | 22 | 79 | 49 | 5 |
 | draw.io | 17 | 116 | 22 | 0 |
-| DiaCraft | 16 | 85 | 54 | 0 |
+| RDrawCraft | 16 | 85 | 54 | 0 |
 
-## Features only DiaCraft has
+## Features only RDrawCraft has
 
-Each `[[only]]` item cites DiaCraft's docs and says, for each of the other three, whether it `lacks` the feature (`yes`,
+Each `[[only]]` item cites RDrawCraft's docs and says, for each of the other three, whether it `lacks` the feature (`yes`,
 `no` or `unknown`) and on what basis. **The page lists an item only when every column it publishes says `yes`.** All five
-items ship. Three qualify: opening and saving both VSDX and OpenDocument drawings with Save As between them; the `.diacraft`
+items ship. Three qualify: opening and saving both VSDX and OpenDocument drawings with Save As between them; the `.rdrawcraft`
 format, which has a public specification and keeps the details of a VSDX file or an OpenDocument drawing it was made from; and a
 browser version that works with no connection once it has loaded (it asks for two files of its own the first time they are
 shown), PDF and picture export included. Two do
@@ -104,19 +104,19 @@ channel (each of the others can be driven by another program). Doubled connectio
 ## Names and notices on the page
 
 - draw.io is written in lower case, as plain text, with no logo. The page says "draw.io is a registered trademark of draw.io
-  Ltd." and that DiaCraft is not affiliated with or endorsed by any of the companies named.
+  Ltd." and that RDrawCraft is not affiliated with or endorsed by any of the companies named.
 - LibreOffice, per The Document Foundation's trademark policy (revision 266041, read on 2026-11-26 from the Internet
   Archive's copy of 2026-11-01): a factual reference to its products needs no permission; the name is used in its exact form
   (never shortened), its first or most prominent mention carries "®" and is set apart from the text around it (a column
   header in bold does this), the page claims no link with the foundation, and no logo is used. The footer already says that
-  LibreOffice is a registered trademark of The Document Foundation and that DiaCraft is not affiliated with or endorsed by it.
+  LibreOffice is a registered trademark of The Document Foundation and that RDrawCraft is not affiliated with or endorsed by it.
 - The reference app's own trademark line is the footer's.
 
 ## Revision history
 
 | Date | Change | Summary |
 |---|---|---|
-| 2026-11-27 | minor | The draw.io row's DiaCraft cell is Partial, read again from the Common diagram formats row of [file format parity](file-format-parity.md) (it said Not yet, that no command opens a draw.io file): `.drawio` and `.dio` files, plain or compressed, open as new drawings with their pages, layers, shapes, connectors, text and data, the pictures, page colours, inline stencils and the drawings inside images are not read yet, and nothing writes a draw.io file. DiaCraft's counts are 16 Full, 85 Partial and 54 Not yet: the table said 14, 79 and 62, the counts, and the checklist's scores since then had made the page 16, 84 and 55. The comparison page is made again from it by the release's last task (`cargo xtask site --write`) |
+| 2026-11-27 | minor | The draw.io row's RDrawCraft cell is Partial, read again from the Common diagram formats row of [file format parity](file-format-parity.md) (it said Not yet, that no command opens a draw.io file): `.drawio` and `.dio` files, plain or compressed, open as new drawings with their pages, layers, shapes, connectors, text and data, the pictures, page colours, inline stencils and the drawings inside images are not read yet, and nothing writes a draw.io file. RDrawCraft's counts are 16 Full, 85 Partial and 54 Not yet: the table said 14, 79 and 62, the counts, and the checklist's scores since then had made the page 16, 84 and 55. The comparison page is made again from it by the release's last task (`cargo xtask site --write`) |
 | 2026-11-26 | minor | The seven manual rows read again for 0.2.4 (no value moved), and the Linux row's note names the four downloads (an AppImage, a `.deb`, an `.rpm` and a `.tar.gz`) |
-| 2026-11-26 | minor | `cargo xtask site --write` makes the page from the data; DiaCraft's counts follow the checklist (79 Partial and 62 Not yet, one row having moved since the research); the wording of two features only DiaCraft has says what the docs say (the format's public specification and kept details; no connection once loaded, with the two files the editor asks for), and a note of the offline item names the vendor's plan comparison |
-| 2026-11-26 | major | Created, with the data file of 155 rows, the rules of each column, the sources and their dates, the DiaCraft-only items and the notices the page carries |
+| 2026-11-26 | minor | `cargo xtask site --write` makes the page from the data; RDrawCraft's counts follow the checklist (79 Partial and 62 Not yet, one row having moved since the research); the wording of two features only RDrawCraft has says what the docs say (the format's public specification and kept details; no connection once loaded, with the two files the editor asks for), and a note of the offline item names the vendor's plan comparison |
+| 2026-11-26 | major | Created, with the data file of 155 rows, the rules of each column, the sources and their dates, the RDrawCraft-only items and the notices the page carries |

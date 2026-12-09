@@ -2,7 +2,7 @@
 //!
 //! The rest of this crate never writes a colour. It asks [`Tokens`] for one, so a theme is a single
 //! place to read and change, and a colour cannot be picked per widget by accident (a test scans the
-//! sources for that). The values are DiaCraft's own: a light theme (the default) and a dark one.
+//! sources for that). The values are RDrawCraft's own: a light theme (the default) and a dark one.
 
 use egui::{Color32, Theme};
 
@@ -201,8 +201,8 @@ pub struct Tokens {
     /// A gallery tile in the File view.
     pub backstage_tile: Color32,
 
-    // ---- the splash popup and About DiaCraft: text painted over the cover's own cream, not over a panel of the theme
-    /// The text of the splash: the near-black of "DiaCraft" in the cover. **The same in both themes**, because the picture it lies on is: it is 4.5 to 1 against the cream
+    // ---- the splash popup and About RDrawCraft: text painted over the cover's own cream, not over a panel of the theme
+    /// The text of the splash: the near-black of "RDrawCraft" in the cover. **The same in both themes**, because the picture it lies on is: it is 4.5 to 1 against the cream
     /// at least (a test reads the picture).
     pub splash_ink: Color32,
     /// The licence links of the splash: the teal of "Diagramming software" in the cover, also the same in both themes, and underlined besides, so that a link is not told by

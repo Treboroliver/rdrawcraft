@@ -1,15 +1,15 @@
 //! Handles, glue points, connectors, groups.
 //! Each test carries the id of the vector it is from.
 
-use diacraft_doc::{CellAddr, Document, RowKey, Shape, ShapeType};
+use rdrawcraft_doc::{CellAddr, Document, RowKey, Shape, ShapeType};
 
 use crate::drawing::{Drawing, cell, cell_at, close, cm, formula, num, odf, only, page, row_cell, row_type, rows, shape as nth};
 
-fn read(shapes: &str) -> (Document, diacraft_odg::ReadReport) {
+fn read(shapes: &str) -> (Document, rdrawcraft_odg::ReadReport) {
     Drawing::a4().page(shapes).read()
 }
 
-fn named<'a>(shape: &'a Shape, section: &str, row: &str, cell_name: &str) -> Option<&'a diacraft_doc::Cell> {
+fn named<'a>(shape: &'a Shape, section: &str, row: &str, cell_name: &str) -> Option<&'a rdrawcraft_doc::Cell> {
     cell_at(&shape.sheet, &CellAddr::in_row(section, None, RowKey::name(row), cell_name))
 }
 
@@ -86,7 +86,7 @@ fn odg_shapes_a_polar_handle_or_one_at_a_formula_is_kept_and_makes_no_row() {
         r#"<draw:custom-shape svg:width="4cm" svg:height="2cm"><draw:enhanced-geometry svg:viewBox="0 0 21600 21600" draw:modifiers="5400 100" draw:enhanced-path="M 0 0 L $0 0"><draw:handle draw:handle-position-x="$0" draw:handle-position-y="?f0" draw:handle-range-x-minimum="0" draw:handle-range-x-maximum="21600"/><draw:handle draw:handle-position="$1 $1" draw:handle-polar="10800 10800"/><draw:equation draw:name="f0" draw:formula="1"/></draw:enhanced-geometry></draw:custom-shape>"#,
     );
     let s = only(&doc);
-    assert!(s.sheet.section(&diacraft_doc::SectionKey::new("Control", None)).is_none());
+    assert!(s.sheet.section(&rdrawcraft_doc::SectionKey::new("Control", None)).is_none());
     assert_eq!(report.kept("handle"), 2);
     close(num(named(s, "User", "ODFMod0", "Value")), 5400.0);
     assert!(formula(named(s, "User", "ODFMod0", "Value")).is_none(), "no handle drives it");
@@ -169,7 +169,7 @@ fn odg_shapes_a_custom_shape_of_glue_point_type_none_that_lists_none_has_no_stan
     let (doc, _) = read(
         r#"<draw:custom-shape svg:width="4cm" svg:height="2cm"><draw:enhanced-geometry svg:viewBox="0 0 21600 21600" draw:glue-point-type="none" draw:enhanced-path="M 0 0 L 1 1"/></draw:custom-shape>"#,
     );
-    assert!(only(&doc).sheet.section(&diacraft_doc::SectionKey::new("Connection", None)).is_none());
+    assert!(only(&doc).sheet.section(&rdrawcraft_doc::SectionKey::new("Connection", None)).is_none());
 }
 
 #[test]
@@ -232,8 +232,8 @@ fn odg_reader_defaults_a_connector_s_route_cells_and_geometry() {
     let c = nth(&doc, 0, 0);
     close(num(cell(c, "Width")), cm(6.708203932499369));
     assert_eq!(formula(cell(c, "Width")), Some("SQRT((EndX-BeginX)^2+(EndY-BeginY)^2)"));
-    // The marker of a route DiaCraft may route again.
-    close(num(named(c, "User", "DiaCraftRoute", "Value")), 1.0);
+    // The marker of a route RDrawCraft may route again.
+    close(num(named(c, "User", "RDrawCraftRoute", "Value")), 1.0);
     // With a path: `svg:d` in page coordinates, hundredths of a millimetre, and its view box ignored.
     let (doc, _) = read(
         r#"<draw:connector svg:x1="5cm" svg:y1="3cm" svg:x2="12cm" svg:y2="9cm" svg:viewBox="0 0 7001 6001" svg:d="M 5000 3000 h 3500 v 6000 h 3500"/>"#,
@@ -292,9 +292,9 @@ fn odg_shapes_a_group_is_the_box_of_its_members_and_they_are_measured_in_it() {
     close(num(cell(r2, "PinX")), cm(6.5));
     close(num(cell(r2, "PinY")), cm(1.5));
     // No geometry, no text; the four glue rows.
-    assert!(g.sheet.section(&diacraft_doc::SectionKey::new("Geometry", Some(0))).is_none());
+    assert!(g.sheet.section(&rdrawcraft_doc::SectionKey::new("Geometry", Some(0))).is_none());
     assert!(g.text.is_none());
-    assert!(g.sheet.section(&diacraft_doc::SectionKey::new("Connection", None)).is_some());
+    assert!(g.sheet.section(&rdrawcraft_doc::SectionKey::new("Connection", None)).is_some());
     assert_eq!(g.name.as_deref(), Some("G"));
     assert_eq!(report.stats.shapes, 3);
 }
@@ -383,7 +383,7 @@ fn odg_shapes_the_standard_ids_a_repeated_id_and_an_unreadable_position_make_no_
     ));
     let s = only(&doc);
     // Rows 0 to 3 stay the standard ones; 5, 6 and 9 are made, in order of id, the first 9 winning.
-    let section = s.sheet.section(&diacraft_doc::SectionKey::new("Connection", None)).expect("connection rows");
+    let section = s.sheet.section(&rdrawcraft_doc::SectionKey::new("Connection", None)).expect("connection rows");
     let ixs: Vec<u32> = section.rows.iter().filter_map(|r| r.ix).collect();
     assert_eq!(ixs, [0, 1, 2, 3, 5, 6, 9]);
     close(num(row_cell(s, "Connection", None, 9, "X")), cm(4.0));
@@ -416,7 +416,7 @@ fn odg_shapes_every_segment_kind_of_a_route() {
     // Unreadable data is a straight segment and a warning.
     let (doc, report) = read(r#"<draw:connector svg:x1="0cm" svg:y1="0cm" svg:x2="3cm" svg:y2="0cm" svg:d="M 0 0 L"/>"#);
     assert_eq!((rows(only(&doc), 0), report.warned("geometry_unreadable")), (2, 1));
-    // No path: a straight segment, and the marker of a route DiaCraft may route again.
+    // No path: a straight segment, and the marker of a route RDrawCraft may route again.
     let (doc, _) = read(r#"<draw:connector svg:x1="0cm" svg:y1="0cm" svg:x2="3cm" svg:y2="0cm"/>"#);
     assert_eq!(rows(only(&doc), 0), 2);
     close(num(row_cell(only(&doc), "Geometry", Some(0), 2, "X")), cm(3.0));
@@ -567,7 +567,7 @@ fn odg_reader_defaults_the_arithmetic_of_a_glue_point_s_position_and_its_four_di
     assert_eq!(dir(6), (Some(0.0), Some(-1.0)));
     assert_eq!(dir(7), (None, None), "horizontal is no direction");
     // A glue point's row holds the cells its form needs and no more.
-    let section = s.sheet.section(&diacraft_doc::SectionKey::new("Connection", None)).expect("rows");
+    let section = s.sheet.section(&rdrawcraft_doc::SectionKey::new("Connection", None)).expect("rows");
     let last = section.rows.iter().find(|r| r.ix == Some(7)).expect("row 7");
     assert_eq!(last.cells.len(), 2);
 }
@@ -604,7 +604,7 @@ fn odg_shapes_a_group_has_no_transform_and_groups_in_a_row_are_not_groups_in_a_g
     // And one inside another to the depth cap is read, a group past it is the nesting cap's refusal.
     let nest = |depth: usize| format!("{}{}", "<draw:g>".repeat(depth), "</draw:g>".repeat(depth));
     assert!(Drawing::a4().page(&nest(190)).read().1.stats.shapes == 190);
-    assert!(diacraft_odg::read(&Drawing::a4().page(&nest(191)).bytes(), &diacraft_odg::Limits::default()).is_err());
+    assert!(rdrawcraft_odg::read(&Drawing::a4().page(&nest(191)).bytes(), &rdrawcraft_odg::Limits::default()).is_err());
 }
 
 #[test]

@@ -7,11 +7,11 @@
 
 use std::path::PathBuf;
 
-use diacraft_testkit::package::{MasterSpec, VsdxBuilder, shape, shape_with};
-use diacraft_ui_egui::theme::Tokens;
-use diacraft_ui_egui::tile_ends::UNIT;
 use egui::epaint::{ClippedPrimitive, Primitive};
 use egui::{Pos2, Rect, pos2, vec2};
+use rdrawcraft_testkit::package::{MasterSpec, VsdxBuilder, shape, shape_with};
+use rdrawcraft_ui_egui::theme::Tokens;
+use rdrawcraft_ui_egui::tile_ends::UNIT;
 use serde_json::{Value, json};
 
 use crate::editing::edit_window_with;
@@ -117,9 +117,9 @@ impl Pixels {
     fn coverage(&self, i: usize, j: usize) -> f32 {
         let Some(px) = self.px.get(j * self.width + i) else { return 0.0 };
         let (mut along, mut span) = (0.0, 0.0);
-        for k in 0..3 {
+        for (k, &p) in px.iter().enumerate().take(3) {
             let axis = self.fill[k] - self.ink[k];
-            along += (self.fill[k] - px[k]) * axis;
+            along += (self.fill[k] - p) * axis;
             span += axis * axis;
         }
         (along / span.max(1.0e-9)).clamp(0.0, 1.0)
@@ -478,7 +478,7 @@ fn the_marks_of_a_dashed_connector_are_whole() {
 
 /// The master `id` as the engine's own `stencil.list` gives it.
 fn engine_master(id: &str) -> Value {
-    let list = diacraft_engine::Session::new().execute("stencil.list", &json!({})).unwrap();
+    let list = rdrawcraft_engine::Session::new().execute("stencil.list", &json!({})).unwrap();
     list["stencils"].as_array().unwrap().iter().flat_map(|s| s["masters"].as_array().unwrap().iter()).find(|m| m["id"] == id).cloned().unwrap()
 }
 

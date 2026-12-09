@@ -1,6 +1,6 @@
 //! `Rgba`: hex text, HSL, contrast and mixing.
 
-use diacraft_color::Rgba;
+use rdrawcraft_color::Rgba;
 
 #[test]
 fn from_hex_rejects_multiple_hashes() {
@@ -66,7 +66,7 @@ fn non_finite_components_give_a_colour() {
 /// The grey a print in black and white draws for a colour. BT.601's weights in thousandths, rounded half up, alpha kept.
 #[test]
 fn the_grey_of_a_colour_is_its_luma_by_the_bt601_weights_and_keeps_its_alpha() {
-    use diacraft_color::luma;
+    use rdrawcraft_color::luma;
     // 0.299 * 255 = 76.245, 0.587 * 255 = 149.685, 0.114 * 255 = 29.07.
     assert_eq!((luma(255, 0, 0), luma(0, 255, 0), luma(0, 0, 255)), (76, 150, 29));
     assert_eq!(luma(255, 255, 0), 226, "76.245 + 149.685 = 225.93");
@@ -81,7 +81,7 @@ fn the_grey_of_a_colour_is_its_luma_by_the_bt601_weights_and_keeps_its_alpha() {
 /// lands a hair under the half and rounds down, one step darker.
 #[test]
 fn every_colours_grey_lies_between_its_channels_and_a_grey_is_its_own() {
-    use diacraft_color::{ColorTransform, apply, luma};
+    use rdrawcraft_color::{ColorTransform, apply, luma};
     for v in 0..=255u8 {
         assert_eq!(luma(v, v, v), v);
     }
@@ -112,7 +112,7 @@ fn every_colours_grey_lies_between_its_channels_and_a_grey_is_its_own() {
 
 #[test]
 fn pixels_turn_to_grey_in_place_and_a_premultiplied_pixel_stays_one() {
-    use diacraft_color::gray_pixels;
+    use rdrawcraft_color::gray_pixels;
     // Straight red, a premultiplied half-transparent blue, a clear pixel, and two bytes that are not a whole pixel.
     let mut pixels = [255, 0, 0, 255, 0, 0, 128, 128, 0, 0, 0, 0, 9, 9];
     gray_pixels(&mut pixels);

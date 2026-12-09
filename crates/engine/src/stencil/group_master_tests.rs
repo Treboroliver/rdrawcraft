@@ -7,9 +7,9 @@
 
 use std::sync::Arc;
 
-use diacraft_calc::{Budget, CellAddress, EvalCtx, Value as Calc};
-use diacraft_doc::{CellAddr, Document, FormulaSlot, Owner, Resolver, ShapeType, SheetRef};
-use diacraft_render::{Renderer, View};
+use rdrawcraft_calc::{Budget, CellAddress, EvalCtx, Value as Calc};
+use rdrawcraft_doc::{CellAddr, Document, FormulaSlot, Owner, Resolver, ShapeType, SheetRef};
+use rdrawcraft_render::{Renderer, View};
 use serde_json::{Value, json};
 
 use super::container::Side;
@@ -166,7 +166,7 @@ fn rectangle(s: &mut Session, x: f64, y: f64) -> u32 {
 fn live(doc: &Document, page: u32, id: u32, cell: &str) -> f64 {
     let at = doc.find_shape(Owner::Page(page), id).unwrap_or_else(|| panic!("no shape {id}"));
     let mut ctx = EvalCtx::new(crate::measure::eval_options(), Budget::default());
-    match diacraft_calc::evaluate(doc, &CellAddress::new(SheetRef::Shape(at), CellAddr::direct(cell)), &mut ctx) {
+    match rdrawcraft_calc::evaluate(doc, &CellAddress::new(SheetRef::Shape(at), CellAddr::direct(cell)), &mut ctx) {
         Calc::Number(q) => q.stored,
         other => panic!("{cell} of shape {id}: {other:?}"),
     }
@@ -183,13 +183,13 @@ fn near(a: f64, b: f64) -> bool {
     (a - b).abs() < 1e-6
 }
 
-fn shape_of(doc: &Document, page: u32, id: u32) -> Arc<diacraft_doc::Shape> {
+fn shape_of(doc: &Document, page: u32, id: u32) -> Arc<rdrawcraft_doc::Shape> {
     let at = doc.find_shape(Owner::Page(page), id).unwrap_or_else(|| panic!("no shape {id}"));
     Arc::clone(doc.shape(&at).unwrap())
 }
 
 /// The names of the `Geometry` sections a shape holds itself.
-fn own_geometry(shape: &diacraft_doc::Shape) -> usize {
+fn own_geometry(shape: &rdrawcraft_doc::Shape) -> usize {
     shape.sheet.sections.iter().filter(|s| s.name.as_str() == "Geometry").count()
 }
 
@@ -362,7 +362,7 @@ fn a_built_in_group_master_drops_with_every_member_listed_and_a_local_copy_of_it
     assert_eq!(names, ["Head", "Body", "Foot"]);
     // The master's cached values are what its formulas give at its default size: a recalculation finds nothing to change.
     let mut again = doc.clone();
-    let report = diacraft_calc::commit(&mut again, &Budget::default(), diacraft_calc::EvalOptions::default());
+    let report = rdrawcraft_calc::commit(&mut again, &Budget::default(), rdrawcraft_calc::EvalOptions::default());
     assert_eq!((report.written, report.refused), (0, 0), "every cached value of the master and of the page is what its formula gives");
     // The group's connection points are on the group.
     assert_eq!(draw::connection_points(doc, page, card).len(), 12);
@@ -396,15 +396,15 @@ fn pixels(doc: &Document) -> (u32, u32, Vec<u8>) {
     let page = doc.pages.get(0).unwrap().id;
     let view = View::fit_page(doc, page, 50.0).unwrap();
     let mut renderer = Renderer::new();
-    renderer.set_paper(Some(diacraft_color::Rgba::WHITE));
+    renderer.set_paper(Some(rdrawcraft_color::Rgba::WHITE));
     let frame = renderer.render(doc, page, &view);
     assert!(frame.skipped.is_empty(), "everything was drawn: {:?}", frame.skipped);
     (frame.width, frame.height, frame.rgba_premul)
 }
 
 #[test]
-fn a_group_master_round_trips_through_vsdx_odg_and_diacraft() {
-    for ext in ["vsdx", "diacraft", "odg"] {
+fn a_group_master_round_trips_through_vsdx_odg_and_rdrawcraft() {
+    for ext in ["vsdx", "rdrawcraft", "odg"] {
         let dir = Dir::new();
         let mut s = blank();
         let page = page_of(&s);
@@ -438,7 +438,7 @@ fn a_group_master_round_trips_through_vsdx_odg_and_diacraft() {
         for (x, y) in pa.iter().zip(pb.iter()) {
             assert!(near(x.x, y.x) && near(x.y, y.y), "{what}: a point moved: {x:?} to {y:?}");
         }
-        // The text is edited again after the reopen. In a `.vsdx` and a `.diacraft` the group still follows it: the master's formulas came through the file. An `.odg` writes a group as its
+        // The text is edited again after the reopen. In a `.vsdx` and a `.rdrawcraft` the group still follows it: the master's formulas came through the file. An `.odg` writes a group as its
         // members placed on the page (a `draw:g` has no frame of its own), so the reopened group and its members hold their places as numbers and keep them.
         let was = live(read, read_page, card, "Height");
         run(&mut again, "shape.set_text", json!({ "id": card + 2, "text": "typed\nin\nfour\nlines" }));
@@ -518,7 +518,7 @@ fn every_container_command_leaves_a_container_masters_outline_as_its_master_draw
         }
         let user = shape.sheet.sections.iter().find(|s| s.name.as_str() == "User");
         assert!(
-            user.is_none_or(|u| u.rows.iter().all(|r| r.name.as_deref() != Some("DiaCraftContainerStyle"))),
+            user.is_none_or(|u| u.rows.iter().all(|r| r.name.as_deref() != Some("RDrawCraftContainerStyle"))),
             "and it holds no style row, which is what keeps it from being made again"
         );
     };
@@ -589,7 +589,7 @@ fn compartments_stack_from_the_top_and_the_group_is_as_tall_as_they_are() {
     let id = ensure_master(&mut doc, &CARD).unwrap();
     let master = doc.master(id).unwrap();
     let top = master.shapes.get(0).unwrap();
-    let text = |shape: &diacraft_doc::Shape, cell: &str| match &shape.sheet.cell(cell).unwrap().formula {
+    let text = |shape: &rdrawcraft_doc::Shape, cell: &str| match &shape.sheet.cell(cell).unwrap().formula {
         FormulaSlot::Local(f) => f.source.to_string(),
         other => panic!("{cell}: {other:?}"),
     };
@@ -629,7 +629,7 @@ fn a_compartment_stands_by_its_rank_and_not_by_its_place_in_the_table() {
     let group = shape_of(doc, page, klass);
     let master = doc.master(group.master.unwrap()).unwrap();
     let top = master.shapes.get(0).unwrap();
-    let text = |shape: &diacraft_doc::Shape, cell: &str| shape.sheet.cell(cell).unwrap().formula.text().unwrap().to_owned();
+    let text = |shape: &rdrawcraft_doc::Shape, cell: &str| shape.sheet.cell(cell).unwrap().formula.text().unwrap().to_owned();
     assert_eq!(text(top, "Height"), "GUARD(Sheet.8!Height+Sheet.7!Height+Sheet.6!Height)", "the sum goes down the stack");
     assert_eq!(text(top.children.get(2).unwrap(), "PinY"), "GUARD(Sheet.5!Height-Height*0.5)", "the name, the last member, is at the top");
     assert_eq!(text(top.children.get(1).unwrap(), "PinY"), "GUARD(Sheet.5!Height-Sheet.8!Height-Height*0.5)");
@@ -682,7 +682,7 @@ fn a_member_with_a_field_shows_the_groups_shape_data_and_follows_it() {
         text.parts
             .iter()
             .map(|p| match p {
-                diacraft_doc::TextPart::Fld { text, .. } => text.to_string(),
+                rdrawcraft_doc::TextPart::Fld { text, .. } => text.to_string(),
                 _ => String::new(),
             })
             .collect::<String>()
@@ -868,9 +868,9 @@ fn typing_in_one_group_costs_the_same_on_a_page_of_sixty_groups_as_on_a_page_of_
         }
         // A first edit, so that what a session keeps between edits is made.
         run(&mut s, "shape.set_text", json!({ "id": first + 2, "text": "warm" }));
-        diacraft_calc::work::reset();
+        rdrawcraft_calc::work::reset();
         run(&mut s, "shape.set_text", json!({ "id": first + 2, "text": "a\nb\nc" }));
-        (diacraft_calc::work::steps(), diacraft_calc::work::formulas_asked(), diacraft_calc::work::cells_walked())
+        (rdrawcraft_calc::work::steps(), rdrawcraft_calc::work::formulas_asked(), rdrawcraft_calc::work::cells_walked())
     };
     let (small, large) = (cost(2), cost(60));
     // The edit works out the cells of its own group and no others: the same steps and the same cells walked on a page of sixty as on a page of two.
@@ -966,7 +966,7 @@ fn a_built_in_group_master_follows_the_pages_drawing_scale_beyond_the_range_of_e
     run(&mut s, "page.scale", json!({"paper": 1.0, "drawing": 100.0}));
     let card = drop_at(&mut s, &CARD, 500.0, 600.0);
     let doc = s.document().unwrap();
-    let held = |name: &str| shape_of(doc, page, card).sheet.cells.get(&diacraft_doc::CellName::new(name)).cloned();
+    let held = |name: &str| shape_of(doc, page, card).sheet.cells.get(&rdrawcraft_doc::CellName::new(name)).cloned();
     assert!(near(held("DropOnPageScale").and_then(|c| c.value?.number()).unwrap(), 100.0), "the factor is written");
     assert!(near(held("Width").and_then(|c| c.value?.number()).unwrap(), 160.0), "the width is the master's times the ratio");
     assert!(
@@ -976,7 +976,7 @@ fn a_built_in_group_master_follows_the_pages_drawing_scale_beyond_the_range_of_e
     for member in [card + 1, card + 2, card + 3] {
         assert!(near(cached(doc, page, member, "Width"), 160.0), "member {member} follows the group's width");
         assert!(
-            !shape_of(doc, page, member).sheet.cells.contains_key(&diacraft_doc::CellName::new("DropOnPageScale")),
+            !shape_of(doc, page, member).sheet.cells.contains_key(&rdrawcraft_doc::CellName::new("DropOnPageScale")),
             "no member holds a factor of its own"
         );
     }
@@ -992,7 +992,7 @@ fn a_built_in_group_master_follows_the_pages_drawing_scale_beyond_the_range_of_e
     let card = drop_at(&mut s, &CARD, 5.0, 6.0);
     let doc = s.document().unwrap();
     for name in ["DropOnPageScale", "Width"] {
-        assert!(!shape_of(doc, page, card).sheet.cells.contains_key(&diacraft_doc::CellName::new(name)), "{name} is not written within the range");
+        assert!(!shape_of(doc, page, card).sheet.cells.contains_key(&rdrawcraft_doc::CellName::new(name)), "{name} is not written within the range");
     }
     // Change Shape's trial instance follows no scale: the same drop on the page at 1:100 writes nothing.
     let mut s = blank();
@@ -1005,5 +1005,5 @@ fn a_built_in_group_master_follows_the_pages_drawing_scale_beyond_the_range_of_e
         })
         .unwrap();
     assert_eq!(info.drop_scale, None);
-    assert!(!shape_of(s.document().unwrap(), page, info.id).sheet.cells.contains_key(&diacraft_doc::CellName::new("DropOnPageScale")));
+    assert!(!shape_of(s.document().unwrap(), page, info.id).sheet.cells.contains_key(&rdrawcraft_doc::CellName::new("DropOnPageScale")));
 }

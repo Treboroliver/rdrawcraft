@@ -10,7 +10,7 @@
 //!   the match's first character, as `shape.set_text`'s range does; a match across runs takes the characters of the later runs out of them; the
 //!   markers and the fields stay where they are. A match that touches what a field shows is left. **A shape that shows its master's text** is given a `Text` of its own, made
 //!   of the master's parts with the change in them, as `shape.set_text`'s range does; the master and the other shapes that show its text are not written.
-//! * *Name*: the shape's `Name` (and its `NameU` when it was the same). The new name must be one a name may be ([`diacraft_doc::check_text`]).
+//! * *Name*: the shape's `Name` (and its `NameU` when it was the same). The new name must be one a name may be ([`rdrawcraft_doc::check_text`]).
 //! * *Shape data and user-defined cells*: the cell's `Value`. A quoted-string formula stays a quoted-string formula with the new text, a constant stays a constant (and
 //!   must still read as text, not as a number), and a cell a formula works out is left. A cell with `GUARD` on it is left.
 //!
@@ -22,7 +22,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     CellAddr, CellEdit, CellWrite, Document, Ext, OdfText, Owner, RawNode, ShapeRef, SheetRef, TextPart, Value, WriteOrigin, WriteOutcome,
 };
 
@@ -348,12 +348,12 @@ fn plan_place(src: &Source<'_>, matches: Vec<(usize, usize)>, with: &str, remain
             Ok((apply, left, None))
         }
         How::Name => {
-            if grown(&matches) > diacraft_doc::MAX_NAME_CHARS {
+            if grown(&matches) > rdrawcraft_doc::MAX_NAME_CHARS {
                 return all_left(Why::NotAllowed, matches);
             }
             charge_bytes(remaining, bound_of(src, matches.len(), with))?;
             let new = rebuilt(&src.text, &matches, with);
-            if diacraft_doc::check_text(&new).is_err() {
+            if rdrawcraft_doc::check_text(&new).is_err() {
                 return all_left(Why::NotAllowed, matches);
             }
             Ok((matches, Vec::new(), Some(new)))
@@ -553,7 +553,7 @@ fn replace_with_budget(
                     let addr = CellAddr::in_row(section, None, key.clone(), "Value");
                     let edit = match how {
                         CellHow::Literal => {
-                            CellEdit::Formula { formula: Arc::new(diacraft_formula::parse(&quoted(new))), value: Some(Value::from_text(new)) }
+                            CellEdit::Formula { formula: Arc::new(rdrawcraft_formula::parse(&quoted(new))), value: Some(Value::from_text(new)) }
                         }
                         _ => CellEdit::Value(Value::from_text(new)),
                     };
@@ -620,8 +620,8 @@ fn replace_with_budget(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use diacraft_doc::{RawAttrs, RawElement};
-    use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+    use rdrawcraft_doc::{RawAttrs, RawElement};
+    use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
 
     fn chars(s: &str) -> TextPart {
         TextPart::Chars(Arc::from(s))

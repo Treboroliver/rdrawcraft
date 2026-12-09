@@ -3,11 +3,11 @@
 
 use std::f64::consts::{FRAC_PI_2, PI};
 
-use diacraft_calc::CellError::{DivZero, Ref, Value as Bad};
-use diacraft_calc::{CellAddress, EvalCtx, Evaluator, Value};
-use diacraft_doc::{CellAddr, Owner, RowKey, ShapeRef, SheetRef};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
-use diacraft_units::Unit::{AngleDefault, Centimetre, DrawingDefault, Inch};
+use rdrawcraft_calc::CellError::{DivZero, Ref, Value as Bad};
+use rdrawcraft_calc::{CellAddress, EvalCtx, Evaluator, Value};
+use rdrawcraft_doc::{CellAddr, Owner, RowKey, ShapeRef, SheetRef};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_units::Unit::{AngleDefault, Centimetre, DrawingDefault, Inch};
 
 use crate::{E, check_table, eval, eval_on, mismatch, probe_addr};
 
@@ -59,7 +59,7 @@ fn expect_points(rows: &[(&str, Setup<'_>, &str, (f64, f64))]) {
 
 /// The pose: a group at pin (10, 10), local pin (2, 1), turned half a turn, holding a member (ID 11) at pin (1, 1), local pin
 /// (0.5, 0.5), that holds the probe. `extra` are top-level shapes of the page.
-fn member_doc(formula: &str, extra: Vec<ShapeBuilder>) -> (diacraft_doc::Document, CellAddress) {
+fn member_doc(formula: &str, extra: Vec<ShapeBuilder>) -> (rdrawcraft_doc::Document, CellAddress) {
     let member = ShapeBuilder::new(11).cell("PinX", "1").cell("PinY", "1").cell("LocPinX", "0.5").cell("LocPinY", "0.5").row_formula(
         "User",
         None,

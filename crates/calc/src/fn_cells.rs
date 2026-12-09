@@ -12,8 +12,8 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use diacraft_doc::{CellAddr, FormulaSlot, Lookup, RowKey, SheetRef};
-use diacraft_formula::Expr;
+use rdrawcraft_doc::{CellAddr, FormulaSlot, Lookup, RowKey, SheetRef};
+use rdrawcraft_formula::Expr;
 
 use crate::convert::{signed_long, slot};
 use crate::eval::{Env, Evaluator, Site};

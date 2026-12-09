@@ -1,8 +1,8 @@
-//! A page's layers and the shapes' lists **saved and opened again in the three formats** (`.diacraft`, VSDX and `.odg`): from a new drawing (the model
+//! A page's layers and the shapes' lists **saved and opened again in the three formats** (`.rdrawcraft`, VSDX and `.odg`): from a new drawing (the model
 //! writers) and from a drawing read from a file and saved in its own format (the splice). A VSDX file holds the `Layer` section of the page and the `LayerMember` cells; an
-//! `.odg` holds the layer set (`draw:layer-set`: `draw:name`, `draw:display`, `draw:protected`) and what it cannot say in DiaCraft's document file.
+//! `.odg` holds the layer set (`draw:layer-set`: `draw:name`, `draw:display`, `draw:protected`) and what it cannot say in RDrawCraft's document file.
 
-use diacraft_engine::Session;
+use rdrawcraft_engine::Session;
 use serde_json::{Value as Json, json};
 
 use crate::layers::{listed, member_text};
@@ -46,7 +46,7 @@ fn shapes_of(s: &Session) -> [u32; 3] {
 
 #[test]
 fn layers_and_the_lists_come_back_from_a_new_drawing_saved_in_each_format() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let (mut s, ids) = made();
         let want = state(&mut s, &ids);
         let dir = Dir::new();
@@ -62,7 +62,7 @@ fn layers_and_the_lists_come_back_from_a_new_drawing_saved_in_each_format() {
 
 #[test]
 fn a_drawing_read_from_a_file_and_edited_keeps_its_layers_in_its_own_format() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let (mut first, _) = made();
         let dir = Dir::new();
         let path = dir.path(&format!("source.{ext}"));

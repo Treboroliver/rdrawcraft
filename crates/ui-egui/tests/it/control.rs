@@ -4,9 +4,9 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use diacraft_ui_egui::control::{MAX_REQUESTS_PER_FRAME, METHODS, QUIT_DELAY};
-use diacraft_ui_egui::{ControlRequest, Stage};
 use egui::{Color32, ColorImage, ViewportCommand};
+use rdrawcraft_ui_egui::control::{MAX_REQUESTS_PER_FRAME, METHODS, QUIT_DELAY};
+use rdrawcraft_ui_egui::{ControlRequest, Stage};
 use serde_json::{Value, json};
 
 use crate::support::{Rest, TempDir, call, commands, controlled, controlled_with, send};
@@ -125,7 +125,7 @@ fn an_unknown_method_name_is_echoed_escaped_and_short() {
 fn inspect_names_the_app() {
     let (mut window, tx) = controlled();
     let info = call(&mut window, &tx, "ui.inspect", json!({})).unwrap();
-    assert_eq!(info["app"], "diacraft");
+    assert_eq!(info["app"], "rdrawcraft");
     assert_eq!(info["version"], env!("CARGO_PKG_VERSION"));
     let frames = info["frames"].as_u64().unwrap();
     assert!(frames >= 1, "{info}");
@@ -141,7 +141,7 @@ fn inspect_names_the_app() {
     let later = call(&mut window, &tx, "ui.inspect", json!({})).unwrap();
     assert!(later["frames"].as_u64().unwrap() > frames, "frames moves with the window: {frames} -> {}", later["frames"]);
     assert_eq!(later["status"], "Drawing1 · 1 page");
-    assert_eq!(later["title"], "Drawing1 - DiaCraft");
+    assert_eq!(later["title"], "Drawing1 - RDrawCraft");
     assert_eq!(later["document"], json!({"title": "Untitled", "pages": 1}));
     assert!(later["revision"].as_u64().unwrap() > 0);
 }
@@ -159,7 +159,7 @@ fn commands_lists_the_registry_with_what_can_run_now() {
     let list = call(&mut window, &tx, "engine.commands", json!({})).unwrap();
     assert_eq!(find(&list, "document.inspect")["enabled"], true);
     // The engine's commands and then the window's own.
-    assert_eq!(list.as_array().unwrap().len(), diacraft_engine::command_specs().len() + diacraft_ui_egui::commands::UI_COMMANDS.len());
+    assert_eq!(list.as_array().unwrap().len(), rdrawcraft_engine::command_specs().len() + rdrawcraft_ui_egui::commands::UI_COMMANDS.len());
     assert_eq!(find(&list, "view.zoomIn")["enabled"], true);
 }
 

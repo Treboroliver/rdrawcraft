@@ -1,4 +1,4 @@
-//! **A row an instance holds of its own carries the type `T` of the master's row it overrides**, in every file DiaCraft saves.
+//! **A row an instance holds of its own carries the type `T` of the master's row it overrides**, in every file RDrawCraft saves.
 //!
 //! An instance leaves its master's `Geometry` and `Connection` rows to the master, and holds a row of its own only where a cell of it differs: after a resize, the `X` or `Y` of the
 //! rows that name `Width` or `Height`, held as `F="Inh"` with the new result as `V`. Such a row used to be saved with an `IX` and its cells and **no `T`** (a row the model made for the write had no
@@ -9,18 +9,18 @@
 //!   alone changes rows 2 and 3, and both change rows 2, 3 and 4. The Process and the Decision hold the types of their masters' rows. It is the same by `shape.size` and by `shape.resize`.
 //! * **The sweep**: every master of the built-in stencils, dropped, resized and saved, holds no row without `T` in a typed section, in the file made from the drawing and in the file an edit was
 //!   spliced into.
-//! * **The routes**: the file a model writer makes, the splice into a file read, `.diacraft` saved as `.vsdx`, and an `.odg` saved as `.vsdx`.
+//! * **The routes**: the file a model writer makes, the splice into a file read, `.rdrawcraft` saved as `.vsdx`, and an `.odg` saved as `.vsdx`.
 //! * **Round trips**: the file read again holds the rows the drawing held, and a save of it with no edit is the same bytes.
 
 use std::collections::BTreeMap;
 
-use diacraft_container::xml::{self, El};
-use diacraft_doc::{Document, Owner, Resolver, RowKey, SectionKey, SheetRef};
-use diacraft_engine::Session;
-use diacraft_engine::stencil::all_masters;
+use rdrawcraft_container::xml::{self, El};
+use rdrawcraft_doc::{Document, Owner, Resolver, RowKey, SectionKey, SheetRef};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::stencil::all_masters;
 use serde_json::json;
 
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder};
 
 use crate::edit::{doc, id_of};
 use crate::native_common::{Dir, opened, pinned};
@@ -79,7 +79,7 @@ impl Saved {
 const TYPED: [&str; 2] = ["Geometry", "Connection"];
 
 /// The part of each master of a package, by the master's `ID`.
-fn master_parts(pkg: &diacraft_opc::Package) -> BTreeMap<String, String> {
+fn master_parts(pkg: &rdrawcraft_opc::Package) -> BTreeMap<String, String> {
     let (Some(index), Some(rels)) = (pkg.part(MASTERS_INDEX), pkg.part(MASTERS_RELS)) else {
         return BTreeMap::new();
     };
@@ -128,7 +128,7 @@ fn walk(el: &El, part: &str, shape: &str, depth: usize, master: Option<&String>,
 
 /// Every row of a typed section in the pages and the masters of the package `bytes`.
 fn saved_rows(bytes: &[u8]) -> Vec<Saved> {
-    let pkg = diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).unwrap();
+    let pkg = rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     let masters = master_parts(&pkg);
     let mut out = Vec::new();
     let names: Vec<String> = pkg
@@ -294,7 +294,7 @@ fn a_process_and_a_decision_made_taller_and_wider_hold_the_types_of_their_master
         for how in HOWS {
             let dir = Dir::new();
             let (mut s, id) = dropped(master);
-            let spec = diacraft_engine::stencil::find_master(master).unwrap();
+            let spec = rdrawcraft_engine::stencil::find_master(master).unwrap();
             resize(&mut s, how, id, (spec.width, spec.height), (Some(spec.width * 2.0), Some(spec.height * 3.0)));
             let rows = saved_rows(&saved_as(&mut s, &dir, "a.vsdx"));
             let own: Vec<&Saved> = rows.iter().filter(|r| r.part == PAGE_1 && r.section == "Geometry" && !r.del).collect();
@@ -385,7 +385,7 @@ fn drawing() -> Session {
     let mut s = pinned();
     for (i, master) in ["rectangle", "process", "decision"].into_iter().enumerate() {
         let id = id_of(&run(&mut s, "shape.drop", json!({"master": master, "page": 1, "x": 3.0 + 3.0 * i as f64, "y": 3.0})));
-        let spec = diacraft_engine::stencil::find_master(master).unwrap();
+        let spec = rdrawcraft_engine::stencil::find_master(master).unwrap();
         run(&mut s, "shape.size", json!({"ids": [id], "width": spec.width * 2.0, "height": spec.height * 3.0}));
     }
     s
@@ -406,13 +406,13 @@ fn a_resize_spliced_into_a_file_that_was_read_saves_its_rows_with_their_type() {
     assert!(untyped(&rows).is_empty(), "{:?}", untyped(&rows).iter().map(|r| r.at()).collect::<Vec<_>>());
 }
 
-/// **`.diacraft` saved as `.vsdx`.** The drawing is saved in DiaCraft's own format, read, and saved as a VSDX type: the model writer writes the rows the `.diacraft` held.
+/// **`.rdrawcraft` saved as `.vsdx`.** The drawing is saved in RDrawCraft's own format, read, and saved as a VSDX type: the model writer writes the rows the `.rdrawcraft` held.
 #[test]
-fn a_diacraft_file_saved_as_vsdx_holds_the_types_of_the_rows_of_the_instances() {
+fn a_rdrawcraft_file_saved_as_vsdx_holds_the_types_of_the_rows_of_the_instances() {
     let dir = Dir::new();
     let mut s = drawing();
-    saved_as(&mut s, &dir, "a.diacraft");
-    let mut read = opened(&dir.path("a.diacraft"));
+    saved_as(&mut s, &dir, "a.rdrawcraft");
+    let mut read = opened(&dir.path("a.rdrawcraft"));
     let rows = saved_rows(&saved_as(&mut read, &dir, "b.vsdx"));
     assert!(rows.len() > 20, "the file holds the rows of the three shapes: {}", rows.len());
     assert!(untyped(&rows).is_empty(), "{:?}", untyped(&rows).iter().map(|r| r.at()).collect::<Vec<_>>());
@@ -493,7 +493,7 @@ fn a_file_read_and_saved_with_no_edit_is_the_same_bytes() {
 
 /// The bytes of one part of a package.
 fn part(bytes: &[u8], name: &str) -> Vec<u8> {
-    diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).unwrap().part(name).unwrap_or_else(|| panic!("no part {name}")).to_vec()
+    rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).unwrap().part(name).unwrap_or_else(|| panic!("no part {name}")).to_vec()
 }
 
 /// A master of a box 2 by 1 inches, and an instance of it made 3 inches tall **as 0.2.3 saved it**: the rows `IX` 3 and 4 of its `Geometry` hold the new `Y` as `Inh` and no `T`. Written by hand.
@@ -557,7 +557,7 @@ fn a_geometry_cell_written_by_sheet_set_cell_on_an_instance_is_saved_in_a_row_wi
 #[test]
 fn a_geometry_cell_a_change_of_master_carries_over_is_in_a_row_with_the_type_of_the_new_masters() {
     use crate::stencil_open::{CT_STENCIL, Dir as StencilDir, LOOK, box_cells, ids, open};
-    use diacraft_testkit::package::shape_with;
+    use rdrawcraft_testkit::package::shape_with;
     let boxed = |id: u32, name: &str, extra: &str| {
         MasterSpec::new(id, name).attrs(&ids(100 + id, 200 + id)).shapes(&shape_with(
             5,

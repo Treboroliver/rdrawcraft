@@ -6,10 +6,10 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_doc::Owner;
-use diacraft_engine::theme::{self, THEME_STYLE_NAME};
-use diacraft_engine::{EngineError, Session};
-use diacraft_opc::{Limits, Package};
+use rdrawcraft_doc::Owner;
+use rdrawcraft_engine::theme::{self, THEME_STYLE_NAME};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_opc::{Limits, Package};
 use serde_json::{Value, json};
 
 use crate::edit::{doc, drop_shape};
@@ -83,7 +83,7 @@ struct Dir(PathBuf);
 impl Dir {
     fn new() -> Dir {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let dir = std::env::temp_dir().join(format!("diacraft-engine-theme-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-engine-theme-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&dir).unwrap();
         Dir(dir)
     }
@@ -223,7 +223,7 @@ fn a_theme_recolours_a_shape_and_no_theme_gives_it_back() {
     assert_eq!(sel.numbers(), [1001, 1001, 1001, 1001, 1001, 0, 0]);
     // The instance follows the style through its master's shape, and holds no link of its own.
     assert_eq!(crate::theme_master_links::follows(d, 1, id), (Some(style), Some(style), Some(style)));
-    assert_eq!(d.shape(&d.find_shape(Owner::Page(1), id).unwrap()).unwrap().sheet.links, diacraft_doc::Links::default());
+    assert_eq!(d.shape(&d.find_shape(Owner::Page(1), id).unwrap()).unwrap().sheet.links, rdrawcraft_doc::Links::default());
     // What the shape draws: a pale tint of the first accent inside (40 percent of it, in linear light), the accent's shade round it, the dark colour for text.
     let accent = rgb(TIDEPOOL_1);
     let fill = tint(accent, 0.4);
@@ -460,7 +460,7 @@ fn the_commands_are_in_the_registry_and_need_a_document_but_the_list() {
     assert!(s.commands().into_iter().find(|c| c.id == "theme.list").unwrap().enabled);
     let e = s.execute("theme.apply", &json!({"theme": "tidepool"})).unwrap_err();
     assert!(matches!(e, EngineError::Disabled { .. }), "{e:?}");
-    let info: Vec<_> = diacraft_engine::command_specs().iter().filter(|c| c.id.starts_with("theme.")).map(|c| (c.id, c.menu.to_vec())).collect();
+    let info: Vec<_> = rdrawcraft_engine::command_specs().iter().filter(|c| c.id.starts_with("theme.")).map(|c| (c.id, c.menu.to_vec())).collect();
     assert_eq!(
         info,
         [
@@ -552,10 +552,13 @@ fn a_theme_added_to_a_drawing_that_came_from_a_file_is_added_to_the_file_and_the
 #[test]
 fn a_document_holds_at_most_the_themes_a_reader_keeps() {
     let (mut s, _) = session_with_rectangle();
-    let tiny =
-        Arc::new(diacraft_doc::Theme { part: "/visio/theme/x.xml".into(), bytes: Arc::from(&b"<a:theme xmlns:a=\"x\"/>"[..]), ..Default::default() });
+    let tiny = Arc::new(rdrawcraft_doc::Theme {
+        part: "/visio/theme/x.xml".into(),
+        bytes: Arc::from(&b"<a:theme xmlns:a=\"x\"/>"[..]),
+        ..Default::default()
+    });
     s.edit("Test setup", |d| {
-        for _ in 0..diacraft_vsdx::MAX_THEMES {
+        for _ in 0..rdrawcraft_vsdx::MAX_THEMES {
             d.themes.push(tiny.clone());
         }
         Ok(())
@@ -803,9 +806,9 @@ fn applying_a_theme_leaves_an_instance_alone_whose_master_shape_links_a_style() 
 /// the arc into another curve. A circle made 3 by 3 and now 1.5 by 2 gives the rule (0, 0.75); the file holds (0, 4/3).
 #[test]
 fn applying_a_theme_leaves_the_arcs_of_the_reciprocal_family_as_the_file_saved_them() {
-    use diacraft_calc::{Budget, Changes, EvalOptions, commit_changed};
-    use diacraft_doc::{CellAddr, Lookup, RowKey};
-    use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+    use rdrawcraft_calc::{Budget, Changes, EvalOptions, commit_changed};
+    use rdrawcraft_doc::{CellAddr, Lookup, RowKey};
+    use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
     let row = RowKey::Ix(2);
     let shape = ShapeBuilder::new(1)
@@ -822,7 +825,7 @@ fn applying_a_theme_leaves_the_arcs_of_the_reciprocal_family_as_the_file_saved_t
         .row_formula("Geometry", Some(0), row.clone(), "C", "_ELLIPSE_THETA(0.5,1,3,3,Width,Height)", "0")
         .row_formula("Geometry", Some(0), row.clone(), "D", "_ELLIPSE_ECC(0.5,1,3,3,Width,Height,Geometry1.C2)", "1.3333333333333333");
     let built = DocBuilder::new().page(1, PageBuilder::new().shape(shape)).build();
-    let saved = |d: &diacraft_doc::Document, name: &str| {
+    let saved = |d: &rdrawcraft_doc::Document, name: &str| {
         let at = d.find_shape(Owner::Page(1), 1).unwrap();
         match d.shape(&at).unwrap().sheet.lookup(&CellAddr::in_row("Geometry", Some(0), row.clone(), name)) {
             Lookup::Found(cell) => cell.value.as_ref().unwrap().text().to_owned(),

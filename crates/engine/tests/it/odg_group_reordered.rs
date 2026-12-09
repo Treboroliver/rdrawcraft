@@ -1,6 +1,6 @@
 //! The user's path to the refusal the `odg_write` fuzz target found ("a second save of a saved model", `FlatGroup`). A drawing that has a group with no name, whose data is
 //! what its markup gives it (its own graphic style and a glue point of its own), has a shape put last in the window and is saved; the next save, with another change, was refused in
-//! words that tell the person to put the group's data on a shape beside it or to save a `.diacraft` file, though the person never gave the group any data. The file the first save wrote
+//! words that tell the person to put the group's data on a shape beside it or to save a `.rdrawcraft` file, though the person never gave the group any data. The file the first save wrote
 //! numbers its shapes in their new order, so the group has another `ID` when the file is read again, and the writer looked for the group's entry in the file by the `ID` the session had.
 
 use serde_json::json;
@@ -25,7 +25,7 @@ fn forms() -> [(&'static str, Vec<u8>); 2] {
 }
 
 /// R put last in the drawing order: the group is the first shape of the page now, as the file the next save writes has it.
-fn put_last(s: &mut diacraft_engine::Session) {
+fn put_last(s: &mut rdrawcraft_engine::Session) {
     let id = id_of(s.document().expect("a document"), 0, "R");
     run(s, "shape.order", json!({ "ids": [id], "to": "front" }));
 }
@@ -49,7 +49,7 @@ fn a_shape_put_last_and_moved_after_a_save_is_saved_again_with_a_group_with_no_n
     }
 }
 
-/// The same, with a change that a package keeps in DiaCraft's document file and a flat drawing in its one element (a setting of the document) in place of the move: the save after it
+/// The same, with a change that a package keeps in RDrawCraft's document file and a flat drawing in its one element (a setting of the document) in place of the move: the save after it
 /// is written.
 #[test]
 fn a_setting_changed_after_a_save_is_written_with_a_group_with_no_name_after_a_shape_was_put_last() {
@@ -59,8 +59,8 @@ fn a_setting_changed_after_a_save_is_written_with_a_group_with_no_name_after_a_s
         put_last(&mut s);
         let first = save(&mut s);
         assert_eq!(first["edited"], true, "{name}: {first}");
-        s.edit("Test setup: a setting of the document", |doc: &mut diacraft_doc::Document| {
-            doc.set_diacraft_child("snap", Some(&[("flags", "6")]));
+        s.edit("Test setup: a setting of the document", |doc: &mut rdrawcraft_doc::Document| {
+            doc.set_rdrawcraft_child("snap", Some(&[("flags", "6")]));
             Ok(())
         })
         .expect("the setting is set");

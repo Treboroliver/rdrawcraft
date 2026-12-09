@@ -1,4 +1,4 @@
-//! The three kinds of `.diacraft` file, the format version this build writes, and the recognition of a file by its `mimetype` entry (the public spec's 1.2
+//! The three kinds of `.rdrawcraft` file, the format version this build writes, and the recognition of a file by its `mimetype` entry (the public spec's 1.2
 //! and 2.3).
 //!
 //! **A file is recognised by its bytes, never by its extension.** The first entry of the package is named `mimetype`, is stored, has no extra field, and holds
@@ -17,14 +17,14 @@ pub enum Kind {
     Template,
 }
 
-/// The first part of every media type of a `.diacraft` file: a file whose `mimetype` starts with it is recognised as one (2.3).
+/// The first part of every media type of a `.rdrawcraft` file: a file whose `mimetype` starts with it is recognised as one (2.3).
 pub(crate) const MEDIA_TYPE_PREFIX: &str = "application/vnd.diacraft.";
 
 impl Kind {
     /// Every kind, in the order of the spec's table.
     pub const ALL: [Kind; 3] = [Kind::Drawing, Kind::Stencil, Kind::Template];
 
-    /// The media type of the kind: `application/vnd.diacraft.drawing`, `.stencil` or `.template`. They are DiaCraft's own, in the `vnd` tree, and **are not
+    /// The media type of the kind: `application/vnd.diacraft.drawing`, `.stencil` or `.template`. They are RDrawCraft's own, in the `vnd` tree, and **are not
     /// registered with IANA**.
     pub const fn media_type(self) -> &'static str {
         match self {
@@ -34,8 +34,17 @@ impl Kind {
         }
     }
 
-    /// The file extension of the kind, with its dot: `.diacraft`, `.diacraft-stencil` or `.diacraft-template`. A hint only: the bytes decide.
+    /// The file extension of the kind, with its dot: `.rdrawcraft`, `.rdrawcraft-stencil` or `.rdrawcraft-template`. A hint only: the bytes decide.
     pub const fn extension(self) -> &'static str {
+        match self {
+            Kind::Drawing => ".rdrawcraft",
+            Kind::Stencil => ".rdrawcraft-stencil",
+            Kind::Template => ".rdrawcraft-template",
+        }
+    }
+
+    /// The legacy file extension of the kind, with its dot: `.diacraft`, `.diacraft-stencil` or `.diacraft-template` (accepted when opening).
+    pub const fn legacy_extension(self) -> &'static str {
         match self {
             Kind::Drawing => ".diacraft",
             Kind::Stencil => ".diacraft-stencil",
@@ -68,17 +77,17 @@ impl Kind {
 pub const FORMAT: (u32, u32) = (1, 1);
 
 /// The deflate level every entry of a package is written at: one fixed level, so that the same model gives the same bytes (2.9). A level for speed over size
-/// is [`diacraft_container::zip::ArchiveWriter::add_at_level`]'s to take, and a change of it changes every file's bytes and not what they hold.
+/// is [`rdrawcraft_container::zip::ArchiveWriter::add_at_level`]'s to take, and a change of it changes every file's bytes and not what they hold.
 pub const DEFLATE_LEVEL: u32 = 6;
 
 /// What the first entry of a file says it is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Sniffed {
-    /// Not a `.diacraft` file: the first entry is not a stored `mimetype` with no extra field that starts with [`MEDIA_TYPE_PREFIX`].
+    /// Not a `.rdrawcraft` file: the first entry is not a stored `mimetype` with no extra field that starts with [`MEDIA_TYPE_PREFIX`].
     No,
-    /// A `.diacraft` file of a kind this build knows.
+    /// A `.rdrawcraft` file of a kind this build knows.
     Kind(Kind),
-    /// A file that starts as a `.diacraft` file does and names a kind this build does not know.
+    /// A file that starts as a `.rdrawcraft` file does and names a kind this build does not know.
     UnknownKind,
 }
 
@@ -142,10 +151,10 @@ fn descriptor_states(after: &[u8], len: usize) -> bool {
     (after.starts_with(&0x0807_4B50u32.to_le_bytes()) && sizes_at(8)) || sizes_at(4)
 }
 
-/// The kind of the `.diacraft` file in `bytes`, from the fixed places of its first entry (2.3), or `None` when `bytes` are no file of the format: the first entry
+/// The kind of the `.rdrawcraft` file in `bytes`, from the fixed places of its first entry (2.3), or `None` when `bytes` are no file of the format: the first entry
 /// is not named `mimetype`, is compressed, has an extra field, or names another type, **whatever the file is called**. A first entry whose checksum and sizes follow its data
 /// in a data descriptor (flag bit 3, as a streaming writer makes it) is recognised too, when the descriptor comes right after the media type and states its length. It reads at
-/// most 300 bytes. A file that starts as a `.diacraft` file does and names a kind this build does not know is `None` here and is refused in words by [`read`](crate::read).
+/// most 300 bytes. A file that starts as a `.rdrawcraft` file does and names a kind this build does not know is `None` here and is refused in words by [`read`](crate::read).
 pub fn sniff(bytes: &[u8]) -> Option<Kind> {
     match sniff_bytes(bytes) {
         Sniffed::Kind(kind) => Some(kind),

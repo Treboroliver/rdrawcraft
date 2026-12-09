@@ -1,19 +1,19 @@
-//! The web app as a site of its own: the Trunk build of `apps/diacraft-web`, made by `cargo xtask site --web` into a folder with the app at its root (for the Pages project
+//! The web app as a site of its own: the Trunk build of `apps/rdrawcraft-web`, made by `cargo xtask site --web` into a folder with the app at its root (for the Pages project
 //! of `https://diacraft.app`), beside the folder of the pages (for `https://diacraft.dev`), and the checks that both can be deployed to Cloudflare Pages.
 //!
 //! **Why the build is not in `site/`.** The app is a WebAssembly file of several megabytes: it is made by a command and never committed. `cargo xtask site --web` copies `site/` into the pages' folder
-//! (`dist/site` unless `--out DIR` says another; the pages' links to the app take the address of `app_url` in `site.json`, or of `--app-url`/`DIACRAFT_APP_URL` for a preview), runs
-//! `trunk build --release` in `apps/diacraft-web` (or takes a finished build with `--dist DIR`), and makes the app's folder (`dist/app` unless `--app-out DIR` says another) from it, and checks both.
+//! (`dist/site` unless `--out DIR` says another; the pages' links to the app take the address of `app_url` in `site.json`, or of `--app-url`/`RDRAWCRAFT_APP_URL` for a preview), runs
+//! `trunk build --release` in `apps/rdrawcraft-web` (or takes a finished build with `--dist DIR`), and makes the app's folder (`dist/app` unless `--app-out DIR` says another) from it, and checks both.
 //!
-//! **One change to Trunk's page.** Trunk starts the app with an inline `<script type="module">`, and the app's content security policy (`apps/diacraft-web/_headers`) has no
+//! **One change to Trunk's page.** Trunk starts the app with an inline `<script type="module">`, and the app's content security policy (`apps/rdrawcraft-web/_headers`) has no
 //! `'unsafe-inline'`. The script is moved into a file beside the page (`start.js`), unchanged, and the page loads it by `src`. Nothing is written by hand: the file
 //! is Trunk's own text.
 //!
 //! **The module is served in parts** (`parts.rs`). Trunk's one `.wasm` is cut into parts of at most 8 MiB, each named by its hash, and the program's data that
 //! the module need not carry (the splash picture, the cover, the licence list) is copied beside them under hashed names. `manifest.json` names them all with their sizes and
-//! SHA-256, and `start.js` is the loader (`apps/diacraft-web/loader.js`): it fetches the parts in parallel, joins them in order into one stream and starts the program from it.
+//! SHA-256, and `start.js` is the loader (`apps/rdrawcraft-web/loader.js`): it fetches the parts in parallel, joins them in order into one stream and starts the program from it.
 //!
-//! **The app's own headers.** `_headers` of the app's folder is the file `apps/diacraft-web/_headers`: the app's policy for every path and the rules that keep its hashed files for a year (`headers.rs`). The pages'
+//! **The app's own headers.** `_headers` of the app's folder is the file `apps/rdrawcraft-web/_headers`: the app's policy for every path and the rules that keep its hashed files for a year (`headers.rs`). The pages'
 //! file is `site/_headers`, and has nothing of the app's: the two sites are two Pages projects, and a path is matched by the rules of its own site alone.
 //!
 //! **What the check holds** (`check`): the start page and every file it loads exist (and no other reference leaves the folder), nothing is inline (no script,
@@ -39,11 +39,11 @@ use super::{cache, headers, parts, seo, web_manifest};
 pub(super) const APP_DIR: &str = "app";
 
 /// The file in the repository that is the app's `_headers`: the app's policy and its cache rules, for the Pages project of the app's own site.
-pub(super) const HEADERS_SOURCE: &str = "apps/diacraft-web/_headers";
+pub(super) const HEADERS_SOURCE: &str = "apps/rdrawcraft-web/_headers";
 
-/// The file in the repository that is the MCP Registry's proof that the owner of `diacraft.app` publishes the server named `app.diacraft/...`: one record, `v=MCPv1; k=ed25519; p=<the
+/// The file in the repository that is the MCP Registry's proof that the owner of `diacraft.app` publishes the server named `app.rdrawcraft/...`: one record, `v=MCPv1; k=ed25519; p=<the
 /// public key>`, of the key pair that `mcp-publisher login http --domain diacraft.app` signs with. Only the public key is in the repository.
-pub(super) const REGISTRY_AUTH_SOURCE: &str = "apps/diacraft-web/mcp-registry-auth";
+pub(super) const REGISTRY_AUTH_SOURCE: &str = "apps/rdrawcraft-web/mcp-registry-auth";
 
 /// Where the app's site serves it, from the root of the site: the registry fetches `https://diacraft.app/.well-known/mcp-registry-auth` and wants the record as the body of a `200`, with no
 /// redirect. The web app answers every path with its page, so without a file here the registry would be sent the page (docs/website.md, "The registry's proof of the domain").
@@ -85,7 +85,7 @@ pub(super) struct Web {
     pub(super) out: Option<PathBuf>,
     /// The folder to make for the app, which is at its root; `dist/app` of the repository when none.
     pub(super) app_out: Option<PathBuf>,
-    /// The address the pages' links to the app take instead of `app_url` of `site.json`: a preview on this machine (`settings::app_override` says what it may be). `DIACRAFT_APP_URL` is read when this is none.
+    /// The address the pages' links to the app take instead of `app_url` of `site.json`: a preview on this machine (`settings::app_override` says what it may be). `RDRAWCRAFT_APP_URL` is read when this is none.
     pub(super) app_url: Option<String>,
 }
 
@@ -188,8 +188,8 @@ fn apart(out: &Path, app_out: &Path) -> Result<(), String> {
 
 /// Runs `trunk build --release --locked` in the web app's folder. Trunk makes the wasm, runs `wasm-bindgen` and `wasm-opt`, and writes `dist/web`.
 fn build(root: &Path) -> Result<(), String> {
-    let dir = root.join("apps").join("diacraft-web");
-    eprintln!("$ trunk build --release --locked   (in apps/diacraft-web)");
+    let dir = root.join("apps").join("rdrawcraft-web");
+    eprintln!("$ trunk build --release --locked   (in apps/rdrawcraft-web)");
     let status = Command::new("trunk").current_dir(&dir).args(["build", "--release", "--locked"]).status().map_err(|e| {
         if e.kind() == std::io::ErrorKind::NotFound {
             "trunk is not installed: `cargo install --locked trunk` (docs/website.md, \"The web app\"), or give a finished build with --dist DIR"
@@ -231,7 +231,7 @@ pub(super) fn assemble_pages(root: &Path, site: &Path, out: &Path, settings: &Se
 pub(super) fn assemble(root: &Path, dist: &Path, app: &Path, settings: &Settings) -> Result<(), String> {
     let start = dist.join("index.html");
     if !start.is_file() {
-        return Err(format!("{}: no index.html there: is that the output of `trunk build --release` in apps/diacraft-web?", dist.display()));
+        return Err(format!("{}: no index.html there: is that the output of `trunk build --release` in apps/rdrawcraft-web?", dist.display()));
     }
     prepare(root, app)?;
     let mut copied = 0usize;
@@ -693,8 +693,8 @@ fn check_page(html: &str, names: &[&str]) -> Result<(), String> {
             }
         }
     }
-    if !lower.contains("<canvas id=\"diacraft_canvas\"") {
-        return Err("no <canvas id=\"diacraft_canvas\">: the app has nothing to draw on".into());
+    if !lower.contains("<canvas id=\"rdrawcraft_canvas\"") {
+        return Err("no <canvas id=\"rdrawcraft_canvas\">: the app has nothing to draw on".into());
     }
     if !lower.contains("type=\"module\"") || !lower.contains(&format!("src=\"./{START_JS}\"")) {
         return Err(format!("it does not load {START_JS} as a module: the app would not start"));

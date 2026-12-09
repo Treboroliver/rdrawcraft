@@ -31,7 +31,7 @@ impl Class {
     }
 }
 
-/// The layering table (design section 6). Names are package names without the `diacraft-` prefix.
+/// The layering table (design section 6). Names are package names without the `rdrawcraft-` prefix.
 /// Crates added later are appended; the builder may split or merge crates, and the table follows.
 pub const TABLE: &[(&str, Class)] = &[
     // L0: unit-typed values, curves, theme colours, the formula parser and printer
@@ -49,7 +49,7 @@ pub const TABLE: &[(&str, Class)] = &[
     // The person's settings: `config.toml` through craft-settings and the files beside it, bounded and named. Below the engine so that its hostile-input parts have a fuzz
     // target of their own, and the engine, the window and the command line reach it through one crate.
     ("prefs", Class::Standalone),
-    // The help layer: the format of the in-app help, its parser, catalogs, ranking and tables, with no DiaCraft type, so that it can move to craft-libs as `craft-help`.
+    // The help layer: the format of the in-app help, its parser, catalogs, ranking and tables, with no RDrawCraft type, so that it can move to craft-libs as `craft-help`.
     ("help", Class::Standalone),
     // L1: the document model and the font database
     ("doc", Class::Layer(1)),
@@ -70,7 +70,7 @@ pub const TABLE: &[(&str, Class)] = &[
     // The OpenDocument drawing (`.odg`): a file format like `vsdx`, so layer 3. It reads the package through the container
     // crate (layer 0); its reader and writer will use the model of layer 1 and never `vsdx`, a crate of its own layer.
     ("odg", Class::Layer(3)),
-    // DiaCraft's own format (`.diacraft`): the package of the model. It uses the whole-model codec of layer 2 (`sheetxml`), the model (layer 1) and the
+    // RDrawCraft's own format (`.rdrawcraft`): the package of the model. It uses the whole-model codec of layer 2 (`sheetxml`), the model (layer 1) and the
     // container (layer 0), and never `vsdx` or `odg`, crates of its own layer: no chain inside the layer.
     ("native", Class::Layer(3)),
     // The draw.io reader: a file format like the rest of this layer, so layer 3. It finds a drawing in a file, decodes its pages and reads them into the model
@@ -95,7 +95,7 @@ pub const TABLE: &[(&str, Class)] = &[
     ("mcp", Class::Layer(6)),
     ("testkit", Class::Testkit),
     // L7: the desktop app, the CLI, the web build and tooling
-    ("diacraft", Class::Exempt),
+    ("rdrawcraft", Class::Exempt),
     ("cli", Class::Exempt),
     ("web", Class::Exempt),
     ("xtask", Class::Exempt),
@@ -103,12 +103,12 @@ pub const TABLE: &[(&str, Class)] = &[
 
 /// Explicit orderings *within* a layer (earlier may be used by later). A crate may not use another of
 /// its own layer until the design says it should. Add a chain here, with the reason, when it does. A chain names crates as
-/// `TABLE` does (no `diacraft-` prefix), all of one layer, none twice, and no two chains order a pair both ways: `chain_problems`
+/// `TABLE` does (no `rdrawcraft-` prefix), all of one layer, none twice, and no two chains order a pair both ways: `chain_problems`
 /// checks that, as part of `check`, so a chain that would allow nothing, or too much, fails the layers step. Standalone crates count
 /// as layer 0, and a chain may order them among themselves only: a standalone crate then uses the one before it and no other
 /// workspace crate, and a layered crate is never in a chain with one.
 ///
-/// `units` before `formula`: the formula crate keeps a number literal's unit as `diacraft_units::Unit`
+/// `units` before `formula`: the formula crate keeps a number literal's unit as `rdrawcraft_units::Unit`
 /// and reads the suffixes with `parse_unit`, so the unit table lives in one place.
 ///
 /// `render` before `svg` and before `pdf`: the walk of a page is written once, in `render`, and an export writer implements its `Target`
@@ -156,7 +156,7 @@ fn ui_exception(krate: &str, dep: &str) -> bool {
 }
 
 pub fn short_name(pkg: &str) -> &str {
-    pkg.strip_prefix("diacraft-").unwrap_or(pkg)
+    pkg.strip_prefix("rdrawcraft-").unwrap_or(pkg)
 }
 
 pub fn classify(pkg: &str) -> Option<Class> {
@@ -212,7 +212,7 @@ impl std::fmt::Display for Violation {
                 write!(f, "{krate}: standalone crate must not depend on workspace crate {dep}")
             }
             Violation::TestkitAsNormalDep { krate } => {
-                write!(f, "{krate}: diacraft-testkit may only be a dev-dependency")
+                write!(f, "{krate}: rdrawcraft-testkit may only be a dev-dependency")
             }
             Violation::UiBelowL6 { krate, dep, layer } => {
                 write!(f, "{krate} (L{layer}) depends on UI crate `{dep}`; UI toolkits are only allowed in L6+")
@@ -277,9 +277,9 @@ fn chain_reasons(chain: &[&str]) -> Vec<String> {
     let mut layers = Vec::new();
     let mut standalone = Vec::new();
     for (i, name) in chain.iter().enumerate() {
-        // A chain names crates as `TABLE` does, without the `diacraft-` prefix: `intra_layer_allowed` compares them as written.
+        // A chain names crates as `TABLE` does, without the `rdrawcraft-` prefix: `intra_layer_allowed` compares them as written.
         match TABLE.iter().find(|(n, _)| n == name) {
-            None => reasons.push(format!("`{name}` is not in TABLE (names are without the `diacraft-` prefix)")),
+            None => reasons.push(format!("`{name}` is not in TABLE (names are without the `rdrawcraft-` prefix)")),
             Some((_, Class::Layer(l))) => layers.push(*l),
             Some((_, Class::Standalone)) => standalone.push(*name),
             Some(_) => reasons.push(format!(

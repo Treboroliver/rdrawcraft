@@ -1,6 +1,6 @@
 //! What a built-in master wears besides its outline: a look, a text, Shape Data, character formats, `User` rows, locks and a role.
 //!
-//! `orgchart::decorate` did this by hand for six masters. A [`Dress`] is the same as data, so that a family module is mostly tables (`docs/editing-commands.md`, "DiaCraft's own stencils,
+//! `orgchart::decorate` did this by hand for six masters. A [`Dress`] is the same as data, so that a family module is mostly tables (`docs/editing-commands.md`, "RDrawCraft's own stencils,
 //! second batch"). **Every cell goes on the master's shape**, and an instance inherits it; the one thing a drop adds is the shown form of a text that holds fields (a
 //! field's shown form lives in the text that holds it, [`own_text`]).
 //!
@@ -10,7 +10,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Row, Section, Sheet, Text, TextPart, Value};
+use rdrawcraft_doc::{Cell, CellName, Row, Section, Sheet, Text, TextPart, Value};
 
 use super::container::{HEADING_ROW, LOCK_ROW, MARGIN_ROW, RESIZE_ROW, Side};
 use super::group_master::{Factor, drop_factor};

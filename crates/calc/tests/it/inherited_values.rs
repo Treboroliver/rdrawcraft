@@ -4,9 +4,9 @@
 
 use std::sync::Arc;
 
-use diacraft_calc::{Budget, Changes, CommitReport, EvalOptions, PartNames, ReaderIndex, changes_between_with, commit_changed_across, recalc_all};
-use diacraft_doc::{Cell, CellAddr, CellEdit, Document, Lookup, Owner, RowKey, ShapeRef, SheetRef, Value as DocValue, WriteOrigin};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_calc::{Budget, Changes, CommitReport, EvalOptions, PartNames, ReaderIndex, changes_between_with, commit_changed_across, recalc_all};
+use rdrawcraft_doc::{Cell, CellAddr, CellEdit, Document, Lookup, Owner, RowKey, ShapeRef, SheetRef, Value as DocValue, WriteOrigin};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 
 fn width() -> CellAddr {
     CellAddr::direct("Width")
@@ -160,7 +160,7 @@ fn a_style_row_taken_out_reaches_the_sheets_that_took_it() {
     let mut doc = before.clone();
     {
         let style = Arc::make_mut(doc.styles.get_mut(1).expect("style 1"));
-        style.sheet = Arc::new(diacraft_doc::Sheet { links: style.sheet.links, ..diacraft_doc::Sheet::default() });
+        style.sheet = Arc::new(rdrawcraft_doc::Sheet { links: style.sheet.links, ..rdrawcraft_doc::Sheet::default() });
     }
     let changes = Changes { cells: vec![(SheetRef::Style(1), user("Rate"))], ..Changes::default() };
     let report = commit(&mut ReaderIndex::new(), &mut doc, 1, &changes);
@@ -293,9 +293,9 @@ fn master_literal_cache_updates_are_atomic_before_incremental_readers() {
     let mut doc = before.clone();
     let changes = write(&mut doc, &master_shape(1), &width(), "4");
     let edited = doc.clone();
-    let small = Budget { steps: 100, bytes: 5 * diacraft_calc::rules::KEY_BYTES };
+    let small = Budget { steps: 100, bytes: 5 * rdrawcraft_calc::rules::KEY_BYTES };
     let update = |doc: &mut Document, budget: &Budget| {
-        diacraft_calc::update_master_literal_caches(doc, &before, &changes.cells, budget, EvalOptions::default())
+        rdrawcraft_calc::update_master_literal_caches(doc, &before, &changes.cells, budget, EvalOptions::default())
     };
     assert!(!update(&mut doc, &small).0.unwrap());
     assert_eq!(doc, edited, "a partial cache pass cannot reach the drawing");

@@ -26,7 +26,7 @@ pub use replace::{Replaced, Skipped, replace};
 pub use source::{CellHow, Kind, MAX_ROWS_PER_SHAPE, ROW_STEPS, Why, Within};
 pub use walk::Scope;
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 
 use super::Problem;
 use super::worked::Worked;

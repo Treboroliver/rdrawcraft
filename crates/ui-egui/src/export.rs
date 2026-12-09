@@ -15,11 +15,11 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 
-use diacraft_engine::{EngineError, Session, guard, shown};
 use egui::Context;
+use rdrawcraft_engine::{EngineError, Session, guard, shown};
 use serde_json::{Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 
 /// What chooses the file to export to: the desktop app's native Save dialog, with the three kinds as its filters. It is given the name to
 /// suggest (the drawing's, with `.png`), blocks until the person chooses or cancels, and answers the path or `None`.
@@ -48,9 +48,9 @@ pub(crate) struct Exporting {
     job: Option<ExportJob>,
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Gives the window a native Save dialog for Export. Without one (and without a host for files, `file_host.rs`), Export stays disabled.
-    pub fn with_export_picker(mut self, picker: ExportPicker) -> DiacraftApp {
+    pub fn with_export_picker(mut self, picker: ExportPicker) -> RdrawcraftApp {
         self.exporting.picker = Some(picker);
         self
     }
@@ -91,7 +91,7 @@ impl DiacraftApp {
         // With a host (the browser) the page names the file, or the window's own card does (`file_host.rs`).
         if self.has_file_host() {
             if self.export_dialog_available() {
-                let request = crate::save_kinds::SaveRequest { name: suggestion, kinds: DiacraftApp::export_kinds(), directory: None };
+                let request = crate::save_kinds::SaveRequest { name: suggestion, kinds: RdrawcraftApp::export_kinds(), directory: None };
                 self.exporting.pick = self.ask_for_name(ctx, crate::file_host::Purpose::Export, request);
             }
             return;
@@ -99,7 +99,7 @@ impl DiacraftApp {
         let Some(picker) = self.exporting.picker.clone() else { return };
         let (tx, rx) = channel();
         let wake = ctx.clone();
-        let spawned = std::thread::Builder::new().name("diacraft-export-dialog".into()).spawn(move || {
+        let spawned = std::thread::Builder::new().name("rdrawcraft-export-dialog".into()).spawn(move || {
             // A dialog that panics is no file chosen.
             let chosen = guard::catch_panic(|| picker(suggestion)).ok().flatten();
             let _ = tx.send(chosen);
@@ -165,7 +165,7 @@ impl DiacraftApp {
     pub(crate) fn export_to(&mut self, ctx: &Context, path: PathBuf) {
         let name_of = |path: &Path| path.file_name().map_or_else(|| "the picture".to_owned(), |n| shown(&n.to_string_lossy(), 64));
         let Some(text) = path.to_str() else {
-            self.opening.banner = Some("That file name is not text DiaCraft can use, so nothing was exported.".to_owned());
+            self.opening.banner = Some("That file name is not text RDrawCraft can use, so nothing was exported.".to_owned());
             return;
         };
         // A name with no extension gets the default; one with an extension the engine does not write is told so, in words.
@@ -186,7 +186,7 @@ impl DiacraftApp {
         }
         if typed && crate::ask::is_there(&text) {
             self.saving.replacing = Some(crate::ask::Replacing::Export(PathBuf::from(text)));
-            self.saving.replacing_scope = diacraft_engine::file_access::ScopeHandle::capture();
+            self.saving.replacing_scope = rdrawcraft_engine::file_access::ScopeHandle::capture();
             ctx.request_repaint();
             return;
         }
@@ -203,7 +203,7 @@ impl DiacraftApp {
         let (tx, rx) = channel();
         let wake = ctx.clone();
         let params = json!({ "path": text, "page": page });
-        let spawned = self.run_in_background("diacraft-export", move || {
+        let spawned = self.run_in_background("rdrawcraft-export", move || {
             let outcome = guard::catch_panic(|| export_in_new_session(document, &params))
                 .unwrap_or_else(|msg| Err(EngineError::Internal { cmd: "file.export".to_owned(), msg }));
             // The window may have been closed meanwhile; there is nobody to tell.
@@ -222,7 +222,7 @@ impl DiacraftApp {
 
 /// Runs `file.export` with `params` on a copy of the drawing, in a session of its own: the engine's command, and nothing else, makes the
 /// file. The session has no file of its own, so a link named like a picture that leads to the drawing's file is refused as any link is.
-fn export_in_new_session(document: diacraft_engine::doc::Document, params: &Value) -> Result<Value, EngineError> {
+fn export_in_new_session(document: rdrawcraft_engine::doc::Document, params: &Value) -> Result<Value, EngineError> {
     let mut session = Session::new();
     session.execute("file.new", &json!({}))?;
     session.edit("Copy of the drawing", |doc| {
@@ -268,7 +268,7 @@ pub(crate) fn other_extension_text(name: &str, extension: &str) -> String {
     )
 }
 
-/// "Exported plan.png." and, when the page has things DiaCraft left out or drew approximately, how many kinds.
+/// "Exported plan.png." and, when the page has things RDrawCraft left out or drew approximately, how many kinds.
 pub(crate) fn exported_text(name: &str, done: &Value) -> String {
     let kinds = done
         .get("skipped")
@@ -294,7 +294,7 @@ pub fn export_failure_text(name: &str, error: &EngineError) -> String {
         }
         EngineError::Internal { .. } => {
             format!(
-                "DiaCraft met an internal problem while exporting {name}, so it was not written. The drawing is as it was. Please report this bug."
+                "RDrawCraft met an internal problem while exporting {name}, so it was not written. The drawing is as it was. Please report this bug."
             )
         }
         other => format!("{name} was not exported: {}.", shown(&other.to_string(), 300)),
@@ -319,7 +319,7 @@ mod tests {
 
     #[test]
     fn the_drawings_own_file_is_known_by_its_path_and_by_where_a_link_leads() {
-        let dir = std::env::temp_dir().join(format!("diacraft-export-own-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-export-own-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let own = dir.join("plan.png");
         std::fs::write(&own, b"x").unwrap();

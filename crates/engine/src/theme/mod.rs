@@ -1,7 +1,7 @@
-//! Themes: the themes DiaCraft ships, and applying one to a page or to every page, with its variants.
+//! Themes: the themes RDrawCraft ships, and applying one to a page or to every page, with its variants.
 //!
 //! * [`catalogue`]: five themes of our own (**originals**, `docs/provenance.md`), each with four colour variants and four style variants, as
-//!   definitions (`diacraft_vsdx::ThemeDef`) that `diacraft_vsdx::theme_part_bytes` makes into theme parts (`kit.rs` holds the lists they are
+//!   definitions (`rdrawcraft_vsdx::ThemeDef`) that `rdrawcraft_vsdx::theme_part_bytes` makes into theme parts (`kit.rs` holds the lists they are
 //!   made of).
 //! * [`apply`]: a theme or "no theme" to pages, and a variant: the theme's part joins the drawing, the page's seven selector cells are written,
 //!   the shapes follow the `Theme` style ([`style`]), and the page is worked out again (`apply.rs` says what, and why the whole page). **A shape that stands for a shape of a

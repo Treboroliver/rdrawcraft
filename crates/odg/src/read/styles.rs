@@ -14,8 +14,8 @@
 use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 
-use diacraft_container::xml::El;
-use diacraft_doc::{Kept, RawAttrs, RawElement, RawNode};
+use rdrawcraft_container::xml::El;
+use rdrawcraft_doc::{Kept, RawAttrs, RawElement, RawNode};
 
 use super::Reader;
 use super::names::{Names, Ns};
@@ -152,8 +152,8 @@ pub(crate) enum P {
 
 impl P {
     /// The four properties of the triplet of a script type, as language, script, country and full tag.
-    pub(crate) fn triplet(slot: diacraft_fonts::script::FontSlot) -> [P; 4] {
-        use diacraft_fonts::script::FontSlot;
+    pub(crate) fn triplet(slot: rdrawcraft_fonts::script::FontSlot) -> [P; 4] {
+        use rdrawcraft_fonts::script::FontSlot;
         match slot {
             FontSlot::Latin => [P::Language, P::Script, P::Country, P::RfcTag],
             FontSlot::Asian => [P::LanguageAsian, P::ScriptAsian, P::CountryAsian, P::RfcTagAsian],
@@ -282,7 +282,7 @@ pub(crate) struct Tab {
     pub alignment: u8,
 }
 
-/// What DiaCraft wrote on a style's `style:graphic-properties`, matched by namespace.
+/// What RDrawCraft wrote on a style's `style:graphic-properties`, matched by namespace.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct Dia {
     pub version: Option<String>,
@@ -320,7 +320,7 @@ pub(crate) struct OdfStyle {
     pub sheet: Option<u32>,
     /// What the `.odg` holds of a style sheet's style that no cell reads, for the sheet's own slot (`Style.ext.odf`): its names, the attributes of its properties that no cell
     /// reads and the units of the lengths no cell spells. `None` for a style that is no style sheet.
-    pub odf: Option<Box<diacraft_doc::OdfStyle>>,
+    pub odf: Option<Box<rdrawcraft_doc::OdfStyle>>,
     /// The held values a shape's own automatic graphic style gives, made once for every shape that names the style (`held.rs`); empty for any other style.
     pub templates: Vec<super::held::Template>,
     /// The held values an automatic paragraph or text style gives each paragraph or run that names it (`held.rs`); empty for any other style.
@@ -392,7 +392,7 @@ pub(crate) enum Run {
 /// A `draw:stroke-dash`. Each field is `None` when the attribute is absent or unreadable.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct Dash {
-    /// The pattern and cap form its name says, when its name is one DiaCraft writes (`props::own_dash`), worked out once when it is read.
+    /// The pattern and cap form its name says, when its name is one RDrawCraft writes (`props::own_dash`), worked out once when it is read.
     pub own: Option<(u8, bool)>,
     pub dots1: Option<u32>,
     pub dots1_length: Option<Run>,
@@ -491,7 +491,7 @@ pub(crate) struct StyleSet {
 /// cell spells in the unit they were written in. Borrowed from the tree, and charged before any of it is copied ([`odf_style`]).
 #[derive(Default)]
 struct Collect<'t> {
-    /// The properties element's name, the attribute's name and its value, of each attribute no cell reads (DiaCraft's own, which its writer writes again, are not among them),
+    /// The properties element's name, the attribute's name and its value, of each attribute no cell reads (RDrawCraft's own, which its writer writes again, are not among them),
     /// and of those a style's remainder keeps besides, each once ([`Collect::hold`]).
     unmapped: Vec<(&'t str, &'t str, &'t str)>,
     /// The properties element's name and the attribute's, of each attribute of `unmapped`.
@@ -593,7 +593,7 @@ fn unread_value(p: P, prop: &Prop) -> bool {
     }
 }
 
-/// **The exact value of the attribute `a` of the properties element `holder`** whose attributes are `attrs`: the value the file's writer carried in an attribute of DiaCraft's own beside it
+/// **The exact value of the attribute `a` of the properties element `holder`** whose attributes are `attrs`: the value the file's writer carried in an attribute of RDrawCraft's own beside it
 /// When `a` is one of the five attributes of the group `Style` of a text's properties and the carrier is still the value `a` stands for (`ext::odf14`: the writer wrote the value
 /// ODF 1.4 lists nearest to the exact one, and a file whose attribute another program changed is the program's); else the value written.
 fn exact_value<'t>(attrs: &super::names::Attrs<'t>, holder: &str, a: &super::names::Attr<'t>) -> &'t str {
@@ -607,7 +607,7 @@ fn exact_value<'t>(attrs: &super::names::Attrs<'t>, holder: &str, a: &super::nam
         return a.value;
     }
     let Some((kind, carrier)) = listed(space, a.local) else { return a.value };
-    attrs.peek(Ns::Diacraft, carrier).and_then(|carried| carried_still(kind, carried, a.value)).unwrap_or(a.value)
+    attrs.peek(Ns::Rdrawcraft, carrier).and_then(|carried| carried_still(kind, carried, a.value)).unwrap_or(a.value)
 }
 
 /// One step of the walk of a properties element: the attributes the reader maps are kept, the rest counted (and, for a style sheet's style, collected).
@@ -648,7 +648,7 @@ fn props_of<'t>(
                 // A second attribute of a mapped name: the first is the one read, so the repeat is held with the attributes no cell reads.
                 c.unmapped(names, el.name.as_str(), a.name, a.value);
             }
-        } else if a.ns == Ns::Diacraft
+        } else if a.ns == Ns::Rdrawcraft
             && let Some((original, uri)) = crate::ext::odf14::carried_on_properties(el.name.rsplit(':').next().unwrap_or_default(), a.local)
             && names.uri_of(original) == Some(uri)
             && let Some(c) = collect.as_deref_mut()
@@ -657,9 +657,9 @@ fn props_of<'t>(
             // attribute it stood for, so that the style is the one that was read from the file written first.
             r.keep("property");
             c.unmapped(names, el.name.as_str(), original, a.value);
-        } else if a.ns == Ns::Diacraft && holder == "text-properties" && crate::ext::odf14::is_value_carrier(a.local) {
+        } else if a.ns == Ns::Rdrawcraft && holder == "text-properties" && crate::ext::odf14::is_value_carrier(a.local) {
             // The exact value of the attribute it stands for, read with that attribute above: no attribute of the style, and no mark of a carrier another program outdated.
-        } else if a.ns == Ns::Diacraft {
+        } else if a.ns == Ns::Rdrawcraft {
             match (a.local, dia.as_deref_mut()) {
                 ("version", Some(d)) => d.version = Some(a.value.to_owned()),
                 ("id", Some(d)) => d.id = units::integer(a.value).and_then(|n| u32::try_from(n).ok()),
@@ -674,10 +674,10 @@ fn props_of<'t>(
                     if d.tier2.len() < crate::ext::payload::MOST_ATTRIBUTES {
                         d.tier2.push((local.to_owned(), a.value.to_owned()));
                     } else {
-                        r.keep("diacraft_attribute");
+                        r.keep("rdrawcraft_attribute");
                     }
                 }
-                _ => r.keep("diacraft_attribute"),
+                _ => r.keep("rdrawcraft_attribute"),
             }
         } else {
             r.keep("property");
@@ -785,7 +785,7 @@ fn odf_style<'t>(
     attrs: &super::names::Attrs<'t>,
     family: &'static str,
     collect: Collect<'t>,
-) -> Result<Box<diacraft_doc::OdfStyle>, OdgError> {
+) -> Result<Box<rdrawcraft_doc::OdfStyle>, OdgError> {
     let name = attrs.peek(Ns::Style, "name");
     let mut kept = Kept::default();
     let mut raw_items = 0usize;
@@ -841,7 +841,7 @@ fn odf_style<'t>(
         let children: Vec<RawNode> = list.into_iter().map(|c| RawNode::Element(super::shapes::raw_element(c))).collect();
         kept.kept.push(0, RawNode::Element(RawElement { name: std::sync::Arc::from(holder.name.as_str()), attrs: RawAttrs::new(), children }));
     }
-    Ok(Box::new(diacraft_doc::OdfStyle {
+    Ok(Box::new(rdrawcraft_doc::OdfStyle {
         kept,
         name: name.map(std::sync::Arc::from),
         display_name: attrs.peek(Ns::Style, "display-name").map(std::sync::Arc::from),
@@ -945,7 +945,7 @@ fn tab_stops_exact<'t>(r: &mut Reader, names: &mut Names<'t>, el: &'t El) -> boo
 /// The tab stops of a `style:tab-stops`.
 /// The most tab stops one style holds: two cells each, in one row, which holds `MAX_CELLS_PER_CONTAINER` cells. More are refused here,
 /// before any is stored, and not by the model's own check afterwards.
-const MOST_TABS: usize = diacraft_doc::MAX_CELLS_PER_CONTAINER / 2;
+const MOST_TABS: usize = rdrawcraft_doc::MAX_CELLS_PER_CONTAINER / 2;
 
 fn tabs_of<'t>(r: &mut Reader, names: &mut Names<'t>, el: &'t El) -> Result<Vec<Tab>, OdgError> {
     let mut out = Vec::new();
@@ -1649,7 +1649,7 @@ impl StyleSet {
         self.most_stop_rows
     }
 
-    /// Looks up, once for each style from the one at `from` on, the names its properties and its DiaCraft links hold: a dash, a gradient, a
+    /// Looks up, once for each style from the one at `from` on, the names its properties and its RDrawCraft links hold: a dash, a gradient, a
     /// marker, and the common styles the links name. Each style keeps what its name found (an index, or that there is none), so that a
     /// shape or a run that shows the style never hashes the name. The dashes, gradients and markers are all `styles.xml`'s common ones, so
     /// this runs when the part that holds the styles has been read, which is when every one a name may mean is known. The bytes of each

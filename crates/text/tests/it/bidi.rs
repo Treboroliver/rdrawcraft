@@ -1,7 +1,7 @@
 //! Right-to-left text and the Unicode bidirectional algorithm.
 
-use diacraft_fonts::synth::SynthFont;
-use diacraft_text::{BlockFormat, CharFormat, Laid, ParaFormat, lay_out};
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_text::{BlockFormat, CharFormat, Laid, ParaFormat, lay_out};
 
 use crate::{close, db, left, run};
 

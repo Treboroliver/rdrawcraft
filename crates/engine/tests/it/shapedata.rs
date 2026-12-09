@@ -5,8 +5,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, Document, Master, Owner, Row, RowKey, Section, SectionKey, Shape, ShapeList, ShapeType, Value};
-use diacraft_engine::Session;
+use rdrawcraft_doc::{Cell, Document, Master, Owner, Row, RowKey, Section, SectionKey, Shape, ShapeList, ShapeType, Value};
+use rdrawcraft_engine::Session;
 use serde_json::{Value as Json, json};
 
 use crate::edit::{doc, drop_shape};
@@ -19,7 +19,7 @@ pub(crate) fn refused(s: &mut Session, command: &str, params: Json) -> String {
     let e = s.execute(command, &params).expect_err("the call is refused");
     assert_eq!(snapshot(s), before, "{command}: a refusal changes nothing");
     match &e {
-        diacraft_engine::EngineError::BadParams { msg, .. } | diacraft_engine::EngineError::Failed { msg, .. } => msg.clone(),
+        rdrawcraft_engine::EngineError::BadParams { msg, .. } | rdrawcraft_engine::EngineError::Failed { msg, .. } => msg.clone(),
         other => panic!("expected a refusal in words, got {other:?}"),
     }
 }
@@ -320,7 +320,7 @@ fn a_text_field_that_shows_a_value_follows_it() {
     run(&mut s, "shape.set_text", json!({"id": id, "text": "Owner: "}));
     run(&mut s, "text.insert_field", json!({"id": id, "category": "shape_data", "field": "Owner"}));
     set(&mut s, id, "Owner", "Bob");
-    let text = diacraft_engine::draw::text_view(doc(&s), 1, id).unwrap();
+    let text = rdrawcraft_engine::draw::text_view(doc(&s), 1, id).unwrap();
     assert_eq!(text.fields.first().map(|f| f.text.as_str()), Some("Bob"), "the field of the text shows the new value");
 }
 
@@ -647,7 +647,7 @@ fn several_values_are_set_in_one_undo_step() {
 /// in words, a value is entered or refused in words, and a list of them is defined, and no call answers with an internal error or leaves an invalid document.
 #[test]
 fn a_row_whose_cells_hold_junk_is_listed_and_edited_without_a_failure_of_the_engine() {
-    use diacraft_testkit::strategies::junk_values;
+    use rdrawcraft_testkit::strategies::junk_values;
     let texts: Vec<String> = junk_values().iter().map(|v| v.as_str().map_or_else(|| v.to_string(), str::to_owned)).collect();
     let mut s = blank_session();
     let id = shape(&mut s);
@@ -657,7 +657,7 @@ fn a_row_whose_cells_hold_junk_is_listed_and_edited_without_a_failure_of_the_eng
             with_rows(&mut s, id, &[(row.as_str(), &[(cell, text.as_str())])]);
         }
     }
-    let internal = |r: &Result<Json, diacraft_engine::EngineError>| matches!(r, Err(diacraft_engine::EngineError::Internal { .. }));
+    let internal = |r: &Result<Json, rdrawcraft_engine::EngineError>| matches!(r, Err(rdrawcraft_engine::EngineError::Internal { .. }));
     let listed = s.execute("shapedata.list", &json!({"id": id, "hidden": true}));
     assert!(!internal(&listed), "{listed:?}");
     if let Ok(answer) = &listed {

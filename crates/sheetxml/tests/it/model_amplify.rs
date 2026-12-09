@@ -7,9 +7,9 @@
 use std::process::Command;
 use std::sync::Arc;
 
-use diacraft_container::xml::{El, parse_with, to_bytes};
-use diacraft_doc::{Document, Page, Section, Shape, ShapeList, Sheet};
-use diacraft_sheetxml::model::{
+use rdrawcraft_container::xml::{El, parse_with, to_bytes};
+use rdrawcraft_doc::{Document, Page, Section, Shape, ShapeList, Sheet};
+use rdrawcraft_sheetxml::model::{
     Budget, CodecError, MemBlobs, OPEN_MODEL_BYTES, PartSource, URN, decode_from, encode, encode_for_save, held_bytes, open_limits, save_parts,
 };
 
@@ -26,7 +26,7 @@ fn status_kib(key: &str) -> u64 {
 
 /// The sections of a sheet at the model's cap: 8,192, each of a name of its own and one cell: 32,771 items for the shape, and 14 MB of model once nothing is shared
 /// (a map of cells makes a leaf of eleven at its first cell, so a section of one cell is 1.5 KB and one of none is 160 bytes).
-const SECTIONS: usize = diacraft_doc::MAX_SECTIONS_PER_SHEET;
+const SECTIONS: usize = rdrawcraft_doc::MAX_SECTIONS_PER_SHEET;
 
 fn sheet_inside() -> String {
     (0..SECTIONS).map(|k| format!("<Section N=\"s{k}\"><Cell N=\"c\"/></Section>")).collect()
@@ -151,7 +151,7 @@ fn amplify_child() {
             let held = held_bytes(&doc);
             println!("AMPLIFY edited_everywhere: {sections} sections unshared, held {} MiB, VmPeak {} MiB", held >> 20, status_kib("VmPeak") >> 10);
             assert!(
-                held > OPEN_MODEL_BYTES && held < diacraft_sheetxml::model::EDIT_MODEL_BYTES,
+                held > OPEN_MODEL_BYTES && held < rdrawcraft_sheetxml::model::EDIT_MODEL_BYTES,
                 "within what a save holds, past what an open takes as it is held"
             );
             let (mut parts, mut written) = (0usize, 0u64);

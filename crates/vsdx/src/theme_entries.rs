@@ -1,6 +1,6 @@
 //! What the theme functions read from a theme part besides its colours and scheme numbers:
 //! `vt:bkgnd`, the colour and style variants, the lists of `a:fmtScheme` and `vt:fmtConnectorScheme`, and the reference app's line, fill and font
-//! extensions. The bytes stay verbatim in the model; this is a view of them (`diacraft_doc::ThemeEntries`).
+//! extensions. The bytes stay verbatim in the model; this is a view of them (`rdrawcraft_doc::ThemeEntries`).
 //!
 //! **Found by name, as R7 asks:** each extension is an `a:ext` in an `a:extLst`, and its child is found by its element name in the
 //! namespace of `vt:`, never by the `uri`. **A slot that cannot be read is left unread and counted** ([`Tally::unread`]); a list position
@@ -10,12 +10,12 @@
 
 use std::cell::Cell;
 
-use diacraft_color::{ColorTransform, Rgba, SchemeSlot};
-use diacraft_doc::{
+use rdrawcraft_color::{ColorTransform, Rgba, SchemeSlot};
+use rdrawcraft_doc::{
     ColourVariant, EffectEntry, FillEntry, FillProps, FontProps, GradientEntry, GradientKind, LineEntry, LineEx, MAX_THEME_ENTRIES,
     MAX_THEME_MODIFIERS, MAX_THEME_STOPS, ShadowEntry, StyleLists, StyleVariant, ThemeBase, ThemeColour, ThemeEntries, ThemeStop, VarStyle,
 };
-use diacraft_opc::xml::El;
+use rdrawcraft_opc::xml::El;
 
 use crate::ns::Scope;
 use crate::theme::{NS_VT, NS_VT_PLACEHOLDER, colour, hex6};

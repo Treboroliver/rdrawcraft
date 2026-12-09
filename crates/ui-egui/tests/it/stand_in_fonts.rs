@@ -1,11 +1,11 @@
 //! Issue 9: the findings mark says which font is missing and what the text is drawn in.
 //!
-//! A drawing made by DiaCraft names Liberation Sans for its text (its built-in themes do), which a Linux desktop usually has and the browser's bundled faces do not. The browser's status bar
+//! A drawing made by RDrawCraft names Liberation Sans for its text (its built-in themes do), which a Linux desktop usually has and the browser's bundled faces do not. The browser's status bar
 //! then showed a mark for a file the desktop showed none for, and its list said "1 text block drawn in a stand-in font or cut short" with the font named nowhere. The mark is right (the
 //! text is drawn in another face where the file's is not installed, on a Mac or a Windows machine as well); its words now name the font and the face that drew it. The window of these
 //! tests draws with the bundled faces only, as the browser does.
 //!
-//! A drawing DiaCraft made, unmodified, said "1 font is missing" (Arial). The face is the one row the VSDX writer puts in the font table of a drawing whose
+//! A drawing RDrawCraft made, unmodified, said "1 font is missing" (Arial). The face is the one row the VSDX writer puts in the font table of a drawing whose
 //! table is empty (MS-VSDX asks for a row; no cell names it), which every built-in template holds because a template is made as the bytes of a `.vstx` and read back. It is an
 //! unused declared face: no text is set in it, so a window whose faces lack Arial draws nothing in a stand-in for it, and a save that leaves the row out lost nothing. The
 //! check after a save looks for such a face only where a cell names it (the engine's `save_check_faces.rs`); these tests hold the window to that on faces
@@ -17,11 +17,11 @@ use std::sync::Arc;
 use std::sync::mpsc::Sender;
 use std::time::{Duration, Instant};
 
-use diacraft_container::zip::Archive;
-use diacraft_fonts::FontDb;
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape};
-use diacraft_ui_egui::{ControlRequest, SavePicker};
 use egui::Key;
+use rdrawcraft_container::zip::Archive;
+use rdrawcraft_fonts::FontDb;
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape};
+use rdrawcraft_ui_egui::{ControlRequest, SavePicker};
 use serde_json::json;
 
 use crate::editing::key;
@@ -95,7 +95,7 @@ fn faces_without_arial() {
 fn fonts_said_of_a_new_drawing(dir: &TempDir, template: Option<&str>, ext: &str) -> Vec<String> {
     let name = template.unwrap_or("blank");
     let first = dir.file(&format!("{name}.{ext}"));
-    let again: Vec<PathBuf> = ["vsdx", "odg", "diacraft"].iter().map(|to| dir.file(&format!("{name}.{ext}.again.{to}"))).collect();
+    let again: Vec<PathBuf> = ["vsdx", "odg", "rdrawcraft"].iter().map(|to| dir.file(&format!("{name}.{ext}.again.{to}"))).collect();
     let mut answers = vec![first.clone()];
     answers.extend(again.iter().cloned());
     let (mut w, tx) = saving_window(answers);
@@ -118,10 +118,10 @@ fn no_font_said_of_new_drawings_saved_as(ext: &str) {
     faces_without_arial();
     let dir = TempDir::new(&format!("default-font-{ext}"));
     let mut ids: Vec<Option<&str>> = vec![None];
-    ids.extend(diacraft_engine::template::templates().iter().map(|t| Some(t.id)));
+    ids.extend(rdrawcraft_engine::template::templates().iter().map(|t| Some(t.id)));
     assert!(ids.len() >= 14, "the blank drawing and the shipped templates: {ids:?}");
     let said: Vec<String> = ids.iter().flat_map(|id| fonts_said_of_a_new_drawing(&dir, *id, ext)).collect();
-    assert!(said.is_empty(), "a drawing DiaCraft made, unmodified, names a font: {said:#?}");
+    assert!(said.is_empty(), "a drawing RDrawCraft made, unmodified, names a font: {said:#?}");
 }
 
 /// **A new drawing, blank or from any built-in template, saved as a VSDX file, opened again and saved as each format, names no font** on faces without Arial: the findings of
@@ -137,10 +137,10 @@ fn a_new_drawing_saved_as_an_odg_and_reopened_on_faces_without_arial_names_no_fo
     no_font_said_of_new_drawings_saved_as("odg");
 }
 
-/// As above for a new drawing saved first as `.diacraft`.
+/// As above for a new drawing saved first as `.rdrawcraft`.
 #[test]
-fn a_new_drawing_saved_as_diacraft_and_reopened_on_faces_without_arial_names_no_font() {
-    no_font_said_of_new_drawings_saved_as("diacraft");
+fn a_new_drawing_saved_as_rdrawcraft_and_reopened_on_faces_without_arial_names_no_font() {
+    no_font_said_of_new_drawings_saved_as("rdrawcraft");
 }
 
 /// The words of the findings line for text blocks set in `face` that the machine lacks, up to the face that drew them.
@@ -149,7 +149,7 @@ fn stand_in_line(count: &str, face: &str) -> String {
 }
 
 /// **Control: a drawing whose text is genuinely set in Arial still says Arial is missing**, on the same faces, before and after a save as an `.odg`, and keeps the face: the file's
-/// one row names Arial and no more (the row DiaCraft writes), a shape's text names it, the findings say one text block is drawn in a stand-in for it, the `.odg` declares the face
+/// one row names Arial and no more (the row RDrawCraft writes), a shape's text names it, the findings say one text block is drawn in a stand-in for it, the `.odg` declares the face
 /// (no save card says a font is missing), and the drawing it reopens as still names Arial for the text and draws it in the same stand-in, so its layout is the same.
 #[test]
 fn a_drawing_whose_text_is_set_in_arial_still_says_so_and_keeps_the_face() {
@@ -191,9 +191,9 @@ fn a_drawing_whose_text_is_set_in_arial_still_says_so_and_keeps_the_face() {
 /// The text of the part `name` of the package at `path`.
 fn part_text(path: &Path, name: &str) -> String {
     let bytes = std::fs::read(path).unwrap();
-    let mut archive = Archive::read(&bytes, &diacraft_container::Limits::default()).unwrap();
+    let mut archive = Archive::read(&bytes, &rdrawcraft_container::Limits::default()).unwrap();
     let at = archive.entries().iter().position(|e| e.name == name).unwrap_or_else(|| panic!("no part {name}"));
-    String::from_utf8(archive.inflate(at, &mut diacraft_container::Work::default()).unwrap()).unwrap()
+    String::from_utf8(archive.inflate(at, &mut rdrawcraft_container::Work::default()).unwrap()).unwrap()
 }
 
 #[test]

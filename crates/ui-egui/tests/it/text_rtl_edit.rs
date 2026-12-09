@@ -10,11 +10,11 @@
 
 use std::sync::Arc;
 
-use diacraft_engine::measure::SharedFonts;
-use diacraft_fonts::FontDb;
-use diacraft_fonts::synth::SynthFont;
-use diacraft_ui_egui::fonts::{font_definitions, strong_family};
 use egui::{Event, FontData, FontFamily, FontId, Key, Modifiers, Pos2, Rect};
+use rdrawcraft_engine::measure::SharedFonts;
+use rdrawcraft_fonts::FontDb;
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_ui_egui::fonts::{font_definitions, strong_family};
 use serde_json::json;
 
 use crate::editing::{click_at, edit_window, edit_window_with, key};
@@ -479,10 +479,10 @@ fn shaping_is_kept() {
 /// fonts the window is given have it behind the proportional faces, so the box shows the letters and not a box for each.
 #[test]
 fn the_interface_fonts_carry_faces_for_arabic_and_hebrew() {
-    let mut db = diacraft_fonts::FontDb::empty();
+    let mut db = rdrawcraft_fonts::FontDb::empty();
     assert_eq!(db.add_font_data(SynthFont::new("Test Arabic and Hebrew").chars(LETTERS, ADVANCE).build()).added, 1);
     let mut w = edit_window(WIDE);
-    w.ctx.set_fonts(diacraft_ui_egui::fonts::font_definitions_with(&db));
+    w.ctx.set_fonts(rdrawcraft_ui_egui::fonts::font_definitions_with(&db));
     w.step();
     for family in [FontFamily::Proportional, strong_family()] {
         for (letter, script) in [('\u{5D0}', "Hebrew"), ('\u{627}', "Arabic")] {
@@ -496,13 +496,13 @@ fn the_interface_fonts_carry_faces_for_arabic_and_hebrew() {
 /// with only such faces is left with the boxes it had.
 #[test]
 fn a_face_serves_the_script_it_has_and_only_a_plain_upright_one_is_taken() {
-    let has = |db: &diacraft_fonts::FontDb, letter: char| {
+    let has = |db: &rdrawcraft_fonts::FontDb, letter: char| {
         let mut w = edit_window(WIDE);
-        w.ctx.set_fonts(diacraft_ui_egui::fonts::font_definitions_with(db));
+        w.ctx.set_fonts(rdrawcraft_ui_egui::fonts::font_definitions_with(db));
         w.step();
         w.ctx.fonts_mut(|fonts| fonts.has_glyph(&FontId::proportional(14.0), letter))
     };
-    let mut hebrew_only = diacraft_fonts::FontDb::empty();
+    let mut hebrew_only = rdrawcraft_fonts::FontDb::empty();
     assert_eq!(
         hebrew_only
             .add_font_data(SynthFont::new("Test Hebrew").chars(&LETTERS[..LETTERS.char_indices().nth(27).map_or(0, |(at, _)| at)], ADVANCE).build())
@@ -511,7 +511,7 @@ fn a_face_serves_the_script_it_has_and_only_a_plain_upright_one_is_taken() {
     );
     assert!(has(&hebrew_only, '\u{5D0}'), "Hebrew is served");
     assert!(!has(&hebrew_only, '\u{627}'), "Arabic is not, by a face that lacks it");
-    let mut slanted = diacraft_fonts::FontDb::empty();
+    let mut slanted = rdrawcraft_fonts::FontDb::empty();
     let face = SynthFont { bold: true, italic: true, ..SynthFont::new("Test Slanted").chars(LETTERS, ADVANCE) };
     assert_eq!(slanted.add_font_data(face.build()).added, 1);
     assert!(!has(&slanted, '\u{5D0}') && !has(&slanted, '\u{627}'), "a bold italic face is not taken for either script");

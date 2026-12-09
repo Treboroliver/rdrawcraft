@@ -1,18 +1,18 @@
-//! A measurement, not a check: which of the drawings DiaCraft makes itself change their look when the inside of a hollow line end takes the shape's fill.
+//! A measurement, not a check: which of the drawings RDrawCraft makes itself change their look when the inside of a hollow line end takes the shape's fill.
 //!
 //! Two ignored tests, run by hand on two commits:
 //!
-//! * `DIACRAFT_ENDFILL_FIXTURES=/absolute/dir cargo test -p diacraft-engine --test it endfill_fixtures::write -- --ignored` renders the fixtures to PNG files under the folder:
+//! * `RDRAWCRAFT_ENDFILL_FIXTURES=/absolute/dir cargo test -p rdrawcraft-engine --test it endfill_fixtures::write -- --ignored` renders the fixtures to PNG files under the folder:
 //!   `masters/` (every master of every built-in stencil, dropped on a blank page), `templates/` (a connector between two boxes in each template, with each hollow end), `connectors/`
 //!   (the same on a blank drawing, over a coloured box) and `site/` (the two scripts that make the website's pictures).
-//! * `DIACRAFT_ENDFILL_DIFF=/absolute/before:/absolute/after cargo test -p diacraft-engine --test it endfill_fixtures::diff -- --ignored --nocapture` compares two such folders
+//! * `RDRAWCRAFT_ENDFILL_DIFF=/absolute/before:/absolute/after cargo test -p rdrawcraft-engine --test it endfill_fixtures::diff -- --ignored --nocapture` compares two such folders
 //!   file by file and prints the files whose pixels differ, with the count of pixels.
 
 use std::path::{Path, PathBuf};
 
-use diacraft_engine::Session;
-use diacraft_engine::stencil;
-use diacraft_render::{Renderer, View};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::stencil;
+use rdrawcraft_render::{Renderer, View};
 use serde_json::{Value, json};
 
 use crate::{blank_session, run};
@@ -54,9 +54,9 @@ fn connected(s: &mut Session, end: Option<i64>) -> u32 {
 }
 
 #[test]
-#[ignore = "a measurement: set DIACRAFT_ENDFILL_FIXTURES to a folder"]
+#[ignore = "a measurement: set RDRAWCRAFT_ENDFILL_FIXTURES to a folder"]
 fn write() {
-    let root = PathBuf::from(std::env::var("DIACRAFT_ENDFILL_FIXTURES").expect("DIACRAFT_ENDFILL_FIXTURES"));
+    let root = PathBuf::from(std::env::var("RDRAWCRAFT_ENDFILL_FIXTURES").expect("RDRAWCRAFT_ENDFILL_FIXTURES"));
     // Every master of every built-in stencil, dropped on a blank page. A master that is one-dimensional with a hollow end is listed with the fill it resolves to.
     let (mut dropped, mut left_out) = (0, 0);
     for st in stencil::stencils() {
@@ -70,15 +70,15 @@ fn write() {
             if let (Some(id), Some(doc)) = (made["id"].as_u64().and_then(|n| u32::try_from(n).ok()), s.document()) {
                 let page = doc.pages.get(0).map_or(0, |p| p.id);
                 let cell = |name: &str| {
-                    let at = diacraft_engine::doc::CellAddr::direct(name);
-                    let shape = doc.find_shape(diacraft_engine::doc::Owner::Page(page), id)?;
-                    diacraft_engine::doc::Resolver::new(doc)
-                        .resolve(&diacraft_engine::doc::SheetRef::Shape(shape), &at)
+                    let at = rdrawcraft_engine::doc::CellAddr::direct(name);
+                    let shape = doc.find_shape(rdrawcraft_engine::doc::Owner::Page(page), id)?;
+                    rdrawcraft_engine::doc::Resolver::new(doc)
+                        .resolve(&rdrawcraft_engine::doc::SheetRef::Shape(shape), &at)
                         .and_then(|f| f.value.cell.and_then(|c| c.value.as_ref().and_then(|v| v.number())))
                 };
                 let ends = [cell("BeginArrow"), cell("EndArrow")];
                 if ends.iter().flatten().any(|n| HOLLOW.contains(&(*n as i64))) {
-                    let look = diacraft_engine::formatting::look_of(doc, page, &[id]).ok().and_then(|mut l| l.pop());
+                    let look = rdrawcraft_engine::formatting::look_of(doc, page, &[id]).ok().and_then(|mut l| l.pop());
                     println!("HOLLOWMASTER {}/{} ends {ends:?} fill {:?} pattern {:?}", st.id, master.id, look.map(|l| l.fill), cell("FillPattern"));
                 }
             }
@@ -98,9 +98,9 @@ fn write() {
                 // Which style gives the connector its fill: the fill link's name, and what the connector resolves to.
                 if let Some(doc) = s.document() {
                     let page = doc.pages.get(0).map_or(0, |p| p.id);
-                    let fill = diacraft_engine::formatting::look_of(doc, page, &[connector]).ok().and_then(|mut l| l.pop()).map(|l| l.fill);
+                    let fill = rdrawcraft_engine::formatting::look_of(doc, page, &[connector]).ok().and_then(|mut l| l.pop()).map(|l| l.fill);
                     let link = doc
-                        .find_shape(diacraft_engine::doc::Owner::Page(page), connector)
+                        .find_shape(rdrawcraft_engine::doc::Owner::Page(page), connector)
                         .and_then(|at| doc.shape(&at))
                         .and_then(|sh| sh.sheet.links.fill);
                     let name = link.and_then(|id| doc.styles.iter().find(|st| st.id == id)).and_then(|st| st.name.clone());
@@ -160,9 +160,9 @@ fn files_under(root: &Path) -> Vec<PathBuf> {
 }
 
 #[test]
-#[ignore = "a measurement: set DIACRAFT_ENDFILL_DIFF to before:after, two folders"]
+#[ignore = "a measurement: set RDRAWCRAFT_ENDFILL_DIFF to before:after, two folders"]
 fn diff() {
-    let both = std::env::var("DIACRAFT_ENDFILL_DIFF").expect("DIACRAFT_ENDFILL_DIFF");
+    let both = std::env::var("RDRAWCRAFT_ENDFILL_DIFF").expect("RDRAWCRAFT_ENDFILL_DIFF");
     let (before, after) = both.split_once(':').expect("before:after");
     let (before, after) = (Path::new(before), Path::new(after));
     let (mut total, mut changed) = (0usize, 0usize);
@@ -197,11 +197,11 @@ fn diff() {
 }
 
 #[test]
-#[ignore = "a measurement: set DIACRAFT_ENDFILL_FIXTURES to a folder; writes .odg files for another program to draw"]
+#[ignore = "a measurement: set RDRAWCRAFT_ENDFILL_FIXTURES to a folder; writes .odg files for another program to draw"]
 fn write_odgs() {
     // A connector between two boxes with each of four hollow ends and four fills, saved as `.odg`, for a look at what another program draws inside the marks (the
     // marker of an `.odg` is a path in the line's colour: ODF has no fill for its inside).
-    let root = PathBuf::from(std::env::var("DIACRAFT_ENDFILL_FIXTURES").expect("DIACRAFT_ENDFILL_FIXTURES")).join("odg");
+    let root = PathBuf::from(std::env::var("RDRAWCRAFT_ENDFILL_FIXTURES").expect("RDRAWCRAFT_ENDFILL_FIXTURES")).join("odg");
     std::fs::create_dir_all(&root).expect("make the folder");
     for (number, name) in [(21, "square"), (16, "triangle"), (20, "disc"), (22, "diamond")] {
         for (fill, label) in [("none", "none"), ("#E03030", "red"), ("#E03030/50", "half"), ("#E03030/grad", "gradient")] {

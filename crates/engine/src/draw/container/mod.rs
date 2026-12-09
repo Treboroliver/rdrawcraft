@@ -2,7 +2,7 @@
 //!
 //! **The model is the ShapeSheet, and nothing else.** A container is a shape typed `User.msvStructureType` = `Container`; who it holds is its
 //! `Relationships` cell, `DEPENDSON(1, Sheet.<id>!SheetRef(), ...)`, and each member names it back under 4 ([`ties`] keeps both sides true). Its settings are
-//! `User.DiaCraftContainer*` rows ([`settings`]). Nothing here keeps a second list: `CONTAINERMEMBERCOUNT`, `CONTAINERCOUNT` and `CONTAINERSHEETREF` of `calc` read the same cells.
+//! `User.RDrawCraftContainer*` rows ([`settings`]). Nothing here keeps a second list: `CONTAINERMEMBERCOUNT`, `CONTAINERCOUNT` and `CONTAINERSHEETREF` of `calc` read the same cells.
 //!
 //! * [`ties`] (`draw::ties`, **shared with the callouts**: one reader and one writer of the `Relationships` cell): the cell as a list of calls; a formula that is not one is refused in words and never rewritten.
 //! * [`page`]: one read of a page, with the work charged: **one budget for a command** ([`MAX_WORK`], the edit's).
@@ -21,14 +21,14 @@
 //! member, loses none and is not fitted. A command that would take a member out of it (Add Container round the member, Add to Underlying Container, Attach to Container Edge) is
 //! refused in words; a disband of a container inside it does not give it the members. A container that holds a shape on a locked layer is not disbanded.
 //!
-//! **A container master**: an instance of a master of the container role has no `DiaCraftContainerStyle` row, so no command makes its outline again (every outline is made again only for a container that holds the row: `Settings::style`), and `container.style` and `container.heading` refuse it in words (`restyling`).
+//! **A container master**: an instance of a master of the container role has no `RDrawCraftContainerStyle` row, so no command makes its outline again (every outline is made again only for a container that holds the row: `Settings::style`), and `container.style` and `container.heading` refuse it in words (`restyling`).
 //!
 //! Only the shapes of a page's own list are members: a member of a group is not, and a group is one shape. A turned or flipped container is not fitted.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{Document, MAX_SHAPES_PER_PAGE, ShapeRef, SheetRef};
+use rdrawcraft_doc::{Document, MAX_SHAPES_PER_PAGE, ShapeRef, SheetRef};
 
 pub(crate) mod cycles;
 mod fit;
@@ -350,7 +350,7 @@ pub fn lock(doc: &mut Document, page: u32, ids: &[u32], locked: Option<bool>) ->
 }
 
 /// Puts the outline of `look` in place of the container's `Geometry` sections, where the first of them was.
-fn put_geometry(counted: &mut diacraft_doc::Counted<'_>, geometry: Vec<diacraft_doc::Section>) {
+fn put_geometry(counted: &mut rdrawcraft_doc::Counted<'_>, geometry: Vec<rdrawcraft_doc::Section>) {
     let place = counted.sheet.sections.iter().position(|s| s.name.as_str() == "Geometry").unwrap_or(counted.sheet.sections.len());
     counted.retain_sections(|s| s.name.as_str() != "Geometry");
     let place = place.min(counted.sheet.sections.len());
@@ -385,14 +385,14 @@ fn restyle(doc: &mut Document, page: u32, at: usize, style: &StyleSpec, side: Si
         let shape = shape_mut(doc, page, &[index]).ok_or_else(|| Problem::failed("a shape went away"))?;
         let mut counted = shape.counted_sheet();
         for (name, cell) in new.cells {
-            counted.set_cell(&diacraft_doc::CellAddr::direct(name), cell).map_err(|e| Problem::failed(e.to_string()))?;
+            counted.set_cell(&rdrawcraft_doc::CellAddr::direct(name), cell).map_err(|e| Problem::failed(e.to_string()))?;
         }
         put_geometry(&mut counted, new.geometry);
         // The heading's alignment is the style's; the other cells of its paragraph and characters are the person's.
         for section in new.text_sections.into_iter().filter(|s| s.name.as_str() == "Paragraph") {
             if let Some(row) = section.rows.first() {
                 for (name, cell) in row.cells.iter() {
-                    let addr = diacraft_doc::CellAddr::in_row("Paragraph", None, diacraft_doc::RowKey::Ix(0), name.as_str());
+                    let addr = rdrawcraft_doc::CellAddr::in_row("Paragraph", None, rdrawcraft_doc::RowKey::Ix(0), name.as_str());
                     counted.set_cell(&addr, cell.clone()).map_err(|e| Problem::failed(e.to_string()))?;
                 }
             }
@@ -866,7 +866,7 @@ fn holds_members(reader: &super::Reader<'_>, at: Option<ShapeRef>) -> Result<boo
     if at.path.len() != 1 {
         return Ok(false);
     }
-    let found = reader.resolver().resolve(&SheetRef::Shape(at), &diacraft_doc::CellAddr::direct("Relationships"));
+    let found = reader.resolver().resolve(&SheetRef::Shape(at), &rdrawcraft_doc::CellAddr::direct("Relationships"));
     Ok(ties::Ties::of_cell(found.and_then(|f| f.formula.cell)).holds_parts())
 }
 
@@ -926,12 +926,12 @@ fn write_back(doc: &mut Document, page: u32, hits: Vec<(usize, ties::Ties)>) -> 
         let shape = shape_mut(doc, page, &[index]).ok_or_else(|| Problem::failed("a shape went away"))?;
         let mut counted = shape.counted_sheet();
         if source == "SUM()" {
-            counted.remove_cell(&diacraft_doc::CellAddr::direct("Relationships"));
+            counted.remove_cell(&rdrawcraft_doc::CellAddr::direct("Relationships"));
         } else {
             let old = counted.sheet.cell("Relationships").cloned();
-            let mut cell = diacraft_doc::Cell::with_formula(&source, Some(diacraft_doc::Value::from_text("0")));
+            let mut cell = rdrawcraft_doc::Cell::with_formula(&source, Some(rdrawcraft_doc::Value::from_text("0")));
             cell.unit = old.and_then(|c| c.unit);
-            counted.set_cell(&diacraft_doc::CellAddr::direct("Relationships"), cell).map_err(|e| Problem::failed(e.to_string()))?;
+            counted.set_cell(&rdrawcraft_doc::CellAddr::direct("Relationships"), cell).map_err(|e| Problem::failed(e.to_string()))?;
         }
     }
     Ok(())
@@ -951,7 +951,7 @@ pub(crate) fn release(doc: &mut Document, page: u32, gone: &BTreeSet<u32>) -> Re
         for (at, shape) in p.shapes.iter().enumerate() {
             work.charge(1)?;
             let Some(cell) = shape.sheet.cell("Relationships") else { continue };
-            let diacraft_doc::FormulaSlot::Local(formula) = &cell.formula else { continue };
+            let rdrawcraft_doc::FormulaSlot::Local(formula) = &cell.formula else { continue };
             work.charge(formula.source.len() / 64)?;
             if !super::remap::sheet_refs(&formula.source).iter().any(|(_, _, id)| gone.contains(id)) {
                 continue;

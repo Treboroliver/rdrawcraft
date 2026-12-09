@@ -12,7 +12,7 @@
 //!
 //! **The editor edits the characters and never the fields** (of the M3 review). A shape's text is kept in parts: the characters, the
 //! markers that start a run, and the fields with the text they show. The editor holds the characters of
-//! [`diacraft_engine::draw::shown_text_view`]. Its fields are drawn in the text where they stand and are named again under the block, as chips that take no keys and no pointer:
+//! [`rdrawcraft_engine::draw::shown_text_view`]. Its fields are drawn in the text where they stand and are named again under the block, as chips that take no keys and no pointer:
 //! shown, not typed into.
 //! When the edit ends only the characters that changed are sent, as a range (`docs/editing-commands.md`, "Text"): the longest common prefix
 //! and suffix of the old characters and the new are left alone ([`changed_range`]), so a run's formatting and a field survive one changed
@@ -24,21 +24,21 @@
 //! whose fork orders and moves right-to-left text by the screen.
 //!
 //! **A text edit that is open is ended before anything else changes the drawing or leaves it**: a page change, Undo, Redo, Save,
-//! New, Open, the File view, an Export and the window's close all call [`DiacraftApp::commit_pending_text`] first, so a label being typed is
+//! New, Open, the File view, an Export and the window's close all call [`RdrawcraftApp::commit_pending_text`] first, so a label being typed is
 //! never lost without asking.
 
 use std::sync::Arc;
 
-use diacraft_engine::doc::{Document, Owner, TextPart};
-use diacraft_engine::draw::double_click::{DoubleClick, NO_GROUP_WINDOWS, on_double_click};
-use diacraft_engine::draw::{MAX_TEXT_CHARS, TextField, shown_text_view};
-use diacraft_engine::formatting::editor_paragraphs;
-use diacraft_engine::shown;
 use egui::text::{CCursor, CCursorRange, LayoutJob};
 use egui::{
     Context, CornerRadius, Event, FontId, Frame, Galley, Id, Key, Margin, Modifiers, Order, PointerButton, Pos2, Rect, RichText, Sense, Stroke,
     TextBuffer, TextEdit, Ui, vec2,
 };
+use rdrawcraft_engine::doc::{Document, Owner, TextPart};
+use rdrawcraft_engine::draw::double_click::{DoubleClick, NO_GROUP_WINDOWS, on_double_click};
+use rdrawcraft_engine::draw::{MAX_TEXT_CHARS, TextField, shown_text_view};
+use rdrawcraft_engine::formatting::editor_paragraphs;
+use rdrawcraft_engine::shown;
 use serde_json::json;
 
 use super::bidi_text::{self, EditorLook};
@@ -47,7 +47,7 @@ use super::gesture::Gesture;
 use super::group_text;
 use super::text_view::{self, Board, Marks, Source, Target};
 use super::{Cx, LEAST_SIZE, Tool, inch};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::canvas::grid;
 use crate::canvas::page_drawing::{PageFrame, PageSettings};
 use crate::theme::{self, Tokens, size};
@@ -162,7 +162,7 @@ pub fn plain_text(doc: &Document, page: u32, id: u32) -> String {
 }
 
 /// The text `shape` shows: its characters and its fields' text in order, markers left out.
-pub fn shape_text(shape: &diacraft_engine::doc::Shape) -> String {
+pub fn shape_text(shape: &rdrawcraft_engine::doc::Shape) -> String {
     let Some(text) = &shape.text else { return String::new() };
     text.parts
         .iter()
@@ -234,7 +234,7 @@ fn drag_corners(gesture: &Gesture) -> (P, P) {
     gesture.landing.corners.filter(|_| gesture.landing.worked_out()).unwrap_or((gesture.origin, gesture.now))
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The Text tool's release: a click on a shape types into it, a click on bare page opens a box there, a drag opens one of the size dragged. The
     /// tool is used up by it, so that the next click is a Pointer Tool's. **Nothing is sent: `text.box` goes when the edit ends with characters in it.**
     pub(super) fn finish_text_box(&mut self, cx: &Cx, gesture: &Gesture, on: Option<u32>) {
@@ -326,7 +326,7 @@ impl DiacraftApp {
     /// the group's `IsTextEditTarget` says. (A group selected is not a member: the second click of the pair did not go in to the member under it,
     /// `gesture.rs`, and the group sends the text where its cell says, `start_text`.)
     ///
-    /// **A shape whose `EventDblClick` calls `OPENGROUPWIN()` opens no text box** (`diacraft_engine::draw::double_click`): no group window exists, so
+    /// **A shape whose `EventDblClick` calls `OPENGROUPWIN()` opens no text box** (`rdrawcraft_engine::draw::double_click`): no group window exists, so
     /// nothing opens, and on a group the status bar says so.
     pub(super) fn edit_text_at(&mut self, cx: &Cx, over: Option<Pos2>) {
         let Some(at) = over else { return };
@@ -401,7 +401,7 @@ impl DiacraftApp {
         }
         let per_inch = self.page_read(page)?.units_per_inch;
         let doc = self.session.document()?;
-        let corners = diacraft_engine::draw::shape_corners(doc, page, id)?.map(|(x, y)| (x / per_inch, y / per_inch));
+        let corners = rdrawcraft_engine::draw::shape_corners(doc, page, id)?.map(|(x, y)| (x / per_inch, y / per_inch));
         geom::bounds_of(&corners).filter(|(lo, hi)| [lo.0, lo.1, hi.0, hi.1].iter().all(|n| n.is_finite()))
     }
 
@@ -763,7 +763,7 @@ mod tests {
 
     #[test]
     fn a_shapes_text_is_its_characters_without_markers() {
-        let mut s = diacraft_engine::Session::new();
+        let mut s = rdrawcraft_engine::Session::new();
         s.execute("file.new", &json!({})).unwrap();
         let page = s.document().unwrap().pages.get(0).unwrap().id;
         let id = s.execute("shape.drop", &json!({"master": "rectangle", "page": page, "x": 3.0, "y": 3.0})).unwrap()["id"].as_u64().unwrap() as u32;

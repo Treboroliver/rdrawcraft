@@ -1,13 +1,13 @@
 //! `manifest.xml`: the format version, the kind, and every other entry of the package with its role (the public spec's 2.4).
 //!
-//! The root is `manifest`, in DiaCraft's namespace, with `format`, `kind` and `written-by`; it holds one `part` element for each entry other than `mimetype` and
+//! The root is `manifest`, in RDrawCraft's namespace, with `format`, `kind` and `written-by`; it holds one `part` element for each entry other than `mimetype` and
 //! `manifest.xml`, with `path`, `role`, `required` and `media-type`, in the order of the entries (2.9). **These are the manifest's own `manifest` and `part`**: they are
 //! not the model vocabulary's (3.14), which stand in `document.xml`. A reader keeps what it does not know of a row of an entry it does not know (5.2): the other
 //! attributes, as they are.
 
-use diacraft_container::ContainerError;
-use diacraft_container::xml::{El, Node, XmlLimits, to_bytes};
-use diacraft_sheetxml::model::{Budget, URN};
+use rdrawcraft_container::ContainerError;
+use rdrawcraft_container::xml::{El, Node, XmlLimits, to_bytes};
+use rdrawcraft_sheetxml::model::{Budget, URN};
 
 use crate::error::NativeError;
 use crate::kind::{FORMAT, Kind};
@@ -173,7 +173,7 @@ pub(crate) fn write(kind: Kind, written_by: &str, rows: &[Row]) -> Result<Vec<u8
 }
 
 /// The limits of the parse of the manifest or the state: the container's, at one tree's items and the depth of 512.
-pub(crate) fn xml_limits(container: &diacraft_container::Limits, tree_items: u64) -> XmlLimits {
+pub(crate) fn xml_limits(container: &rdrawcraft_container::Limits, tree_items: u64) -> XmlLimits {
     XmlLimits { max_nodes: usize::try_from(tree_items).unwrap_or(usize::MAX).min(container.xml.max_nodes), ..container.xml.clone() }
 }
 
@@ -185,7 +185,7 @@ mod tests {
 
     #[test]
     fn a_parse_is_held_to_the_items_a_tree_may_have_and_to_the_containers_depth_and_attributes() {
-        let mut container = diacraft_container::Limits::default();
+        let mut container = rdrawcraft_container::Limits::default();
         container.xml.max_nodes = 5_000;
         container.xml.max_depth = 77;
         container.xml.max_attr_bytes = 4_321;

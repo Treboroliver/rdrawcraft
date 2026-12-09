@@ -2,9 +2,9 @@
 //! A cell that is not worked out keeps its saved value, whatever this evaluator would give for it: every page here has cells that say 9 where
 //! their formulas give something else, and the tests check that those stay 9 unless something they read changed.
 
-use diacraft_calc::{Budget, EvalOptions, Scope, changes_between, commit_changed, commit_in};
-use diacraft_doc::{CellAddr, CellEdit, Document, Lookup, Owner, RowKey, ShapeRef, SheetRef, Value as DocValue, WriteOrigin};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_calc::{Budget, EvalOptions, Scope, changes_between, commit_changed, commit_in};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, Lookup, Owner, RowKey, ShapeRef, SheetRef, Value as DocValue, WriteOrigin};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
 
 fn user(name: &str) -> CellAddr {
     CellAddr::in_row("User", None, RowKey::name(name), "Value")
@@ -41,7 +41,7 @@ fn page() -> Document {
     DocBuilder::new().page(1, PageBuilder::new().shape(one).shape(two)).build()
 }
 
-fn commit(doc: &mut Document, before: &Document) -> diacraft_calc::CommitReport {
+fn commit(doc: &mut Document, before: &Document) -> rdrawcraft_calc::CommitReport {
     let changes = changes_between(before, doc, 1);
     commit_changed(doc, &Budget::default(), EvalOptions::default(), 1, &changes)
 }

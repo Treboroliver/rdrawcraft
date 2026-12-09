@@ -3,9 +3,9 @@
 //! The face is built in code (`quill`: every letter 0.6 of an em wide), so the width of a line is known to the thousandth and no machine
 //! font enters. At 0.2 inch a line of `AAAA` is 0.48 inch wide and its line box, at `SpLine` -1.2, is 0.24 inch tall.
 
-use diacraft_doc::RowKey;
-use diacraft_render::Renderer;
-use diacraft_testkit::build::ShapeBuilder;
+use rdrawcraft_doc::RowKey;
+use rdrawcraft_render::Renderer;
+use rdrawcraft_testkit::build::ShapeBuilder;
 
 use crate::support::*;
 
@@ -13,8 +13,8 @@ const FOUR_POINTS: &str = "0.0555556";
 
 /// A renderer whose database also holds `quill`, a face of box glyphs 0.6 em to the advance.
 fn quill() -> Renderer {
-    let mut db = diacraft_fonts::FontDb::bundled();
-    db.add_font_data(diacraft_fonts::synth::SynthFont::new("quill").ascii(600).build());
+    let mut db = rdrawcraft_fonts::FontDb::bundled();
+    db.add_font_data(rdrawcraft_fonts::synth::SynthFont::new("quill").ascii(600).build());
     Renderer::with_fonts(db)
 }
 

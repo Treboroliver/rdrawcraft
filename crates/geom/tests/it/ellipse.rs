@@ -1,8 +1,8 @@
 //! `Ellipse` and `InfiniteLine`.
 #![allow(clippy::approx_constant, reason = "the spec's vectors give these figures rounded (1.41421, 0.70711), and the tests use them as written")]
 
-use diacraft_geom::kurbo::{Affine, ParamCurve, Rect};
-use diacraft_geom::{GeomRow, InfiniteLine, SectionFlags, WarningKind, combined_fill, even_odd_contains};
+use rdrawcraft_geom::kurbo::{Affine, ParamCurve, Rect};
+use rdrawcraft_geom::{GeomRow, InfiniteLine, SectionFlags, WarningKind, combined_fill, even_odd_contains};
 
 use crate::{CURVE_EPS, EPS, assert_near, assert_pt, build_plain, ends_with_close, extents, ln, mv, p, passes_through, segments};
 
@@ -173,7 +173,7 @@ fn inf_line_equal_points_draw_nothing_and_a_slant_is_kept() {
 }
 
 /// The clip of two points and a window given as corners.
-fn clip(p0: (f64, f64), p1: (f64, f64), window: ((f64, f64), (f64, f64))) -> Option<(diacraft_geom::kurbo::Point, diacraft_geom::kurbo::Point)> {
+fn clip(p0: (f64, f64), p1: (f64, f64), window: ((f64, f64), (f64, f64))) -> Option<(rdrawcraft_geom::kurbo::Point, rdrawcraft_geom::kurbo::Point)> {
     let line = InfiniteLine { p0: p(p0.0, p0.1), p1: p(p1.0, p1.1) };
     line.clip(Rect::new((window.0).0, (window.0).1, (window.1).0, (window.1).1)).map(|l| (l.p0, l.p1))
 }

@@ -1,21 +1,21 @@
 //! The package data of a model follows the file a splice save writes.
 //!
 //! A model read from an `.odg` holds the file's package data **as it read it** (the roots, `mimetype`, the manifest's rows, `meta.xml`'s other fields, `settings.xml` and the
-//! entries nothing reads). A splice save writes things of its own into the package: DiaCraft's `meta:generator`, the thumbnail and the rows that name what it adds. The model the
-//! session keeps is not the file's reading of itself, so a `.diacraft` made from it after a save carried the old generator, the old thumbnail and the old rows. These tests save, and
+//! entries nothing reads). A splice save writes things of its own into the package: RDrawCraft's `meta:generator`, the thumbnail and the rows that name what it adds. The model the
+//! session keeps is not the file's reading of itself, so a `.rdrawcraft` made from it after a save carried the old generator, the old thumbnail and the old rows. These tests save, and
 //! ask that what a model writer is given (`PackageData`, the file's own package data put on the model) is what the file on disk holds, in the model's own words and in the codec's.
 
 use std::sync::Arc;
 
-use diacraft_doc::Document;
-use diacraft_odg::{Limits, PackageData, read, read_package_data};
-use diacraft_sheetxml::model::{MemBlobs, encode};
+use rdrawcraft_doc::Document;
+use rdrawcraft_odg::{Limits, PackageData, read, read_package_data};
+use rdrawcraft_sheetxml::model::{MemBlobs, encode};
 
 use crate::drawing::{Drawing, NS};
 use crate::write_core::{PNG, move_by, open_bytes, real};
 
 /// The version a save writes as its generator: the crate's own.
-const GENERATOR: &str = concat!("DiaCraft/", env!("CARGO_PKG_VERSION"));
+const GENERATOR: &str = concat!("RDrawCraft/", env!("CARGO_PKG_VERSION"));
 
 /// A drawing with what LibreOffice puts in a package: a producer's generator, a title, dates, editing cycles, user-defined fields, a settings tree, a thumbnail of its own, a font
 /// and a manifest that names them.
@@ -75,14 +75,14 @@ fn saved() -> (Document, Document, Vec<u8>) {
 }
 
 /// **Red first** (`the_model_that_was_saved_holds_the_package_data_of_the_file_written` asserted that `rows(model) == rows(file)` and failed: the thumbnail of 17 bytes against 12,
-/// `LibreOffice/7.3` against `DiaCraft/0.1.0`): the model that was saved holds the package as it read it, and the file holds what the save wrote.
+/// `LibreOffice/7.3` against `RDrawCraft/0.1.0`): the model that was saved holds the package as it read it, and the file holds what the save wrote.
 #[test]
 fn what_a_save_writes_of_its_own_is_in_the_file_and_not_in_the_model() {
     let (model, on_disk, _) = saved();
     let (stale, fresh) = (rows(&model), rows(&on_disk));
     assert_ne!(stale, fresh, "the model's package data is stale after a save");
     let only_in = |a: &[String], b: &[String]| a.iter().filter(|l| !b.contains(l)).cloned().collect::<Vec<_>>();
-    // The generator is the save's own: the file says DiaCraft's, the model LibreOffice's.
+    // The generator is the save's own: the file says RDrawCraft's, the model LibreOffice's.
     assert!(only_in(&fresh, &stale).iter().any(|l| l.contains(GENERATOR)), "{:?}", only_in(&fresh, &stale));
     assert!(only_in(&stale, &fresh).iter().any(|l| l.contains("LibreOffice/7.3")));
     // The thumbnail is replaced: the file's bytes are the thumbnail the save was given.
@@ -103,7 +103,7 @@ fn the_package_data_of_the_file_put_on_the_model_is_the_files_in_words_and_in_th
     // The codec writes the same document part, the rows of the package among it.
     let (mut a, mut b) = (MemBlobs::new(), MemBlobs::new());
     let (a, b) = (encode(&followed, &mut a).expect("encoded"), encode(&on_disk, &mut b).expect("encoded"));
-    assert!(a.document == b.document, "the document part of the `.diacraft` is the file's");
+    assert!(a.document == b.document, "the document part of the `.rdrawcraft` is the file's");
     // A model that held no package data (a drawing no file made) gets the file's.
     let mut empty = Document::new_blank();
     data.put(&mut empty);
@@ -116,7 +116,7 @@ fn the_package_data_of_the_file_put_on_the_model_is_the_files_in_words_and_in_th
     );
 }
 
-/// What a save writes of `meta.xml` is the generator and nothing else: **the generator is the save's own and not the drawing's** (it says DiaCraft wrote the file), and the dates, the
+/// What a save writes of `meta.xml` is the generator and nothing else: **the generator is the save's own and not the drawing's** (it says RDrawCraft wrote the file), and the dates, the
 /// editing cycles and the duration are the file's, as they were: a save does not renew them, in this task or in the spec's V15.
 #[test]
 fn a_save_rewrites_the_generator_of_meta_and_leaves_the_rest_of_it() {
@@ -132,7 +132,7 @@ fn a_save_rewrites_the_generator_of_meta_and_leaves_the_rest_of_it() {
                     .meta
                     .iter()
                     .map(|p| match &p.node {
-                        diacraft_doc::RawNode::Element(el) => (p.after, format!("{} {:?}", el.name, el.children)),
+                        rdrawcraft_doc::RawNode::Element(el) => (p.after, format!("{} {:?}", el.name, el.children)),
                         other => (p.after, format!("{other:?}")),
                     })
                     .collect()

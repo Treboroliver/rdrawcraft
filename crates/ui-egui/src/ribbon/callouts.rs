@@ -1,19 +1,19 @@
 //! Insert, Diagram Parts, Callout: the gallery of callout tiles.
 //!
 //! *"Gallery: 14 tiles in rows of four, four, four and two ... A hover previews; a click inserts."* The menu holds the engine's tiles (`callout.styles`) as pictures **of the callouts themselves**, drawn
-//! by the renderer from the callout the command makes (`diacraft_engine::draw::callout_preview`), so a tile cannot show a figure the command does not make. The pictures are made the first time the
+//! by the renderer from the callout the command makes (`rdrawcraft_engine::draw::callout_preview`), so a tile cannot show a figure the command does not make. The pictures are made the first time the
 //! menu opens and kept, as textures; they are on white paper in either theme, as a page is. A press on a tile sends the window command `window.callout {style}` (`insert_callout.rs`), which adds a
 //! callout tied to the shape selected, or one at the middle of the view when none is, and closes the menu.
 //!
 //! **No live preview.** Pointing at a tile names the callout in a tooltip and nothing more: a preview on the page would be an edit and an undo step (as the Themes gallery's, `design.rs`).
 
-use diacraft_engine::draw::callout_preview::preview;
-use diacraft_engine::stencil::CALLOUT_STYLES;
 use egui::{ColorImage, CornerRadius, Sense, Stroke, StrokeKind, TextureHandle, TextureOptions, Ui};
+use rdrawcraft_engine::draw::callout_preview::preview;
+use rdrawcraft_engine::stencil::CALLOUT_STYLES;
 use serde_json::json;
 
 use super::controls::{Cx, chosen};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::widgets;
 
 /// The tiles in a row of the menu: four, four, four and two for the fourteen.
@@ -65,7 +65,7 @@ impl CalloutsState {
 }
 
 /// The inside of the Callout menu: the tiles of the gallery in rows of four.
-pub(super) fn gallery_menu(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx) {
+pub(super) fn gallery_menu(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx) {
     app.ui.callouts.ensure(ui.ctx());
     let enabled = app.command_enabled("callout.insert").is_ok();
     let shown: Vec<(&'static str, &'static str, Option<egui::TextureId>)> =

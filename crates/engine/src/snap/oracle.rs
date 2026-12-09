@@ -1,7 +1,7 @@
 //! The snapping of as it was before the shared library: kept, **test-only**, as the oracle that the adapter (`adapter.rs`) is
 //! held equal to on random pages (`equal.rs`). Nothing in a build of the engine calls it.
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 
 use super::geometry::outline;
 use super::index::{Gathered, Item};

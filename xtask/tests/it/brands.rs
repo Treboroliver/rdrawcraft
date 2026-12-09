@@ -1,5 +1,5 @@
 //! `cargo xtask brands`: no other vendor's product names in what users and agents read. The scanner
-//! is VectorCraft's, with DiaCraft's deny list. This file names the products on purpose: it sits in
+//! is VectorCraft's, with RDrawCraft's deny list. This file names the products on purpose: it sits in
 //! `tests/`, which the scanner skips.
 
 use xtask::brands::{
@@ -174,7 +174,7 @@ fn manifests_are_scanned_for_their_description_only() {
 #[test]
 fn scope() {
     assert_eq!(kind_of(RUST), Some(Kind::Rust));
-    assert_eq!(kind_of("apps/diacraft-cli/src/main.rs"), Some(Kind::Rust));
+    assert_eq!(kind_of("apps/rdrawcraft-cli/src/main.rs"), Some(Kind::Rust));
     assert_eq!(kind_of("xtask/src/ci.rs"), Some(Kind::Rust));
     // The scanner lists the names it rejects.
     assert_eq!(kind_of("xtask/src/brands.rs"), None);
@@ -380,7 +380,7 @@ fn the_banned_names_are_the_four_the_rule_names() {
 fn an_exception_covers_its_own_file_and_line_and_no_other() {
     let [art, _, id, _] = banned();
     let dir = crate::TempDir::new("brands-exceptions");
-    let said = format!("DiaCraft is not an {art} product.");
+    let said = format!("RDrawCraft is not an {art} product.");
     dir.write("docs/a.md", &format!("{said}\nA line that is fine.\nSee {art} for more.\n"));
     dir.write("docs/b.md", &format!("{said}\n"));
     dir.write("docs/c.md", &format!("Uses {id} ids.\n"));
@@ -420,7 +420,7 @@ fn a_stale_exception_is_reported_when_its_file_is_there() {
     dir.write("AGENTS.md", "A different line.\n");
     let err = run(dir.path()).unwrap_err();
     assert!(err.contains("NAME_EXCEPTIONS match no line") && err.contains("AGENTS.md: no line contains"), "{err}");
-    dir.write("AGENTS.md", &format!("DiaCraft is an independent project, not an {} product.\n", ["Art", "Craft"].concat()));
+    dir.write("AGENTS.md", &format!("RDrawCraft is an independent project, not an {} product.\n", ["Art", "Craft"].concat()));
     let err = run(dir.path()).unwrap_err();
     assert!(err.contains("AGENTS.md: no line contains \"No "), "the second entry for AGENTS.md is stale: {err}");
     assert!(!err.contains(&format!("AGENTS.md:1: \"{art}\"")), "the covered line is not a hit: {err}");
@@ -451,7 +451,7 @@ fn the_tree_has_no_name_but_in_the_lines_the_list_exempts() {
             ("NOTICE".to_owned(), 1),
             ("THIRD-PARTY-LICENSES-WEB.txt".to_owned(), 1),
             ("THIRD-PARTY-LICENSES.txt".to_owned(), 2),
-            ("apps/diacraft-web/tests/it/html.rs".to_owned(), 1),
+            ("apps/rdrawcraft-web/tests/it/html.rs".to_owned(), 1),
         ]
     );
 }
@@ -542,8 +542,8 @@ fn the_trademark_line_passes_where_it_is_listed_and_nowhere_else() {
 /// The notice (owner, 2026-11-23: "a note about the OASIS OpenDocument format and that we are not affiliated with OASIS, LibreOffice or OpenOffice"): its first sentence is the one it has always
 /// had (the allowed use of the product's name); it says that OpenDocument Format is an OASIS Standard, whose marks LibreOffice and OpenOffice are, whose marks ArchiMate (owner, 2026-11-25: the
 /// architecture page names it, and the notice says whose it is), UML and BPMN are (that page names them too), that draw.io is a registered trademark of draw.io Ltd (0.2.4: the public
-/// text says the files DiaCraft writes are being tested by opening them in draw.io; owner, 2026-11-26: the Open dialog names draw.io diagrams, and the notice says whose mark
-/// the name is), and that DiaCraft is not affiliated with or endorsed by the seven owners. The text
+/// text says the files RDrawCraft writes are being tested by opening them in draw.io; owner, 2026-11-26: the Open dialog names draw.io diagrams, and the notice says whose mark
+/// the name is), and that RDrawCraft is not affiliated with or endorsed by the seven owners. The text
 /// is one paragraph, in NOTICE, the About box and every page's footer (`the_tree_holds_every_use_the_list_names` holds each place to it).
 #[test]
 fn the_notice_keeps_its_first_sentence_and_names_the_owners_of_the_other_marks() {
@@ -555,7 +555,7 @@ fn the_notice_keeps_its_first_sentence_and_names_the_owners_of_the_other_marks()
         "ArchiMate is a registered trademark of The Open Group.",
         "UML and BPMN are trademarks of the Object Management Group.",
         "draw.io is a registered trademark of draw.io Ltd.",
-        "DiaCraft is not affiliated with or endorsed by Microsoft, OASIS, The Document Foundation, The Apache Software Foundation, The Open Group, the Object Management Group or draw.io Ltd.",
+        "RDrawCraft is not affiliated with or endorsed by Microsoft, OASIS, The Document Foundation, The Apache Software Foundation, The Open Group, the Object Management Group or draw.io Ltd.",
     ] {
         assert!(TRADEMARK.contains(sentence), "{sentence}");
     }
@@ -617,7 +617,7 @@ fn a_site_page_may_name_the_product_anywhere_and_no_other_file_may() {
     assert_eq!(
         SITE_PAGE_NAMES,
         [product_term, "draw.io"],
-        "the product's name and the name of the tool the comparison page sets DiaCraft beside, and no other"
+        "the product's name and the name of the tool the comparison page sets RDrawCraft beside, and no other"
     );
     let free = format!("<h1>A free {name} alternative</h1>\n<p>Open {} files on Linux. {} for Mac.</p>\n", name.to_lowercase(), name.to_uppercase());
     for page in ["site/index.html", "site/vsdx-editor.html", "site/guides/file-formats.html", "site/guides/index.html", "site/404.html"] {
@@ -668,7 +668,7 @@ fn the_sites_pages_name_the_product_and_pass() {
 
 // ---------- draw.io (owner, 2026-11-26: the Open dialog's filter names draw.io diagrams, once the terms of the name were read) ----------
 
-/// The name of the tool whose diagrams DiaCraft opens is a hit in a string of the program, in any case, as a whole word with its dot: its extension (`drawio`, `.dio`), and a word that
+/// The name of the tool whose diagrams RDrawCraft opens is a hit in a string of the program, in any case, as a whole word with its dot: its extension (`drawio`, `.dio`), and a word that
 /// only ends the same way, are none.
 #[test]
 fn draw_io_is_a_hit_in_a_string_of_the_program_and_its_extension_is_not() {
@@ -713,18 +713,18 @@ fn a_name_with_a_dot_is_one_whole_word() {
 /// engine's file commands: a literal that names the tool anywhere else, or beside the label in the same file, is a hit.
 #[test]
 fn the_label_of_the_open_filter_and_the_params_doc_are_uses_in_their_own_files_only() {
-    let (dialog, commands) = ("apps/diacraft/src/dialogs.rs", RUST);
+    let (dialog, commands) = ("apps/rdrawcraft/src/dialogs.rs", RUST);
     let label = "draw.io diagrams (*.drawio, *.dio)";
     let doc = "a draw.io diagram (.drawio or .dio";
     assert!(PRODUCT_USES.contains(&(dialog, label)) && PRODUCT_USES.contains(&(commands, doc)));
     assert!(hits(dialog, &format!("const L: &str = \"{label}\";\n")).is_empty());
     assert_eq!(hits(dialog, &format!("const L: &str = \"{label} and draw.io\";\n")), [(1, "draw.io")], "a second mention is a hit");
-    assert_eq!(hits("apps/diacraft/src/other.rs", &format!("const L: &str = \"{label}\";\n")), [(1, "draw.io")]);
+    assert_eq!(hits("apps/rdrawcraft/src/other.rs", &format!("const L: &str = \"{label}\";\n")), [(1, "draw.io")]);
     assert!(hits(commands, &format!("const D: &str = \"or {doc}, and any file whose bytes are one\";\n")).is_empty());
     assert_eq!(hits(dialog, &format!("const D: &str = \"or {doc}\";\n")), [(1, "draw.io")], "the params doc's words are the engine's use only");
 }
 
-/// A page of the site names the tool the comparison sets DiaCraft beside anywhere, and so do the comparison's own data and program; no other file does, and the other name of the tool is no
+/// A page of the site names the tool the comparison sets RDrawCraft beside anywhere, and so do the comparison's own data and program; no other file does, and the other name of the tool is no
 /// more allowed in them than in any file.
 #[test]
 fn a_page_and_the_comparisons_files_may_name_draw_io_and_no_other_file_may() {
@@ -750,7 +750,7 @@ fn a_page_and_the_comparisons_files_may_name_draw_io_and_no_other_file_may() {
 #[test]
 fn a_use_whose_file_does_not_hold_it_is_stale() {
     let dir = crate::git_repo("brands-uses");
-    dir.write("site/privacy.html", "<p>DiaCraft</p>\n");
+    dir.write("site/privacy.html", "<p>RDrawCraft</p>\n");
     dir.write("other.txt", "x\n");
     let all = files(&["site/privacy.html", "other.txt"]);
     assert_eq!(
@@ -760,10 +760,10 @@ fn a_use_whose_file_does_not_hold_it_is_stale() {
     let err = run(dir.path()).unwrap_err();
     assert!(err.contains("PRODUCT_USES are not in their files") && err.contains("site/privacy.html: does not hold"), "{err}");
     // The page with the line in its footer passes, and the name in other words of it does not.
-    dir.write("site/privacy.html", &format!("<p>DiaCraft</p>\n<p class=\"legal\">{TRADEMARK}</p>\n"));
+    dir.write("site/privacy.html", &format!("<p>RDrawCraft</p>\n<p class=\"legal\">{TRADEMARK}</p>\n"));
     run(dir.path()).unwrap();
     // The company's name outside the notice is a hit on a page (the product's is not: the site's pages, above).
-    dir.write("site/privacy.html", &format!("<p>DiaCraft, not by Microsoft</p>\n<p class=\"legal\">{TRADEMARK}</p>\n"));
+    dir.write("site/privacy.html", &format!("<p>RDrawCraft, not by Microsoft</p>\n<p class=\"legal\">{TRADEMARK}</p>\n"));
     let err = run(dir.path()).unwrap_err();
     assert!(err.contains("site/privacy.html:1: \"microsoft\""), "{err}");
 }
@@ -823,7 +823,7 @@ fn a_help_catalog_row_may_name_the_product_in_the_site_only_contexts_only() {
 fn a_text_of_product_uses_is_no_hit_in_a_help_file() {
     let v = product();
     let list = format!("{v} drawings, stencils and templates (`.vsdx`)");
-    let text = format!("---\nid: a\n---\nDiaCraft opens {list}.\nAnd {v} alone.\n");
+    let text = format!("---\nid: a\n---\nRDrawCraft opens {list}.\nAnd {v} alone.\n");
     let found: Vec<(usize, &str)> =
         scan_text_with("help/topics/files/formats.md", &text, &[list.as_str()]).into_iter().map(|h| (h.line, h.term)).collect();
     assert_eq!(found, [(5, DENY[1])]);

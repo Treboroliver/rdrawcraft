@@ -6,11 +6,11 @@
 
 use std::collections::BTreeSet;
 
-use diacraft_doc::Document;
-use diacraft_opc::TargetMode;
-use diacraft_opc::name::{fold, is_rels_part, rels_source};
-use diacraft_testkit::package::{CT_PAGE, CT_PAGES, MasterSpec, NS_2012, NS_R, OD, PageSpec, Pkg, VIS, VsdxBuilder, cell, shape};
-use diacraft_vsdx::{OriginalBytes, WriteOptions, Written, write_with};
+use rdrawcraft_doc::Document;
+use rdrawcraft_opc::TargetMode;
+use rdrawcraft_opc::name::{fold, is_rels_part, rels_source};
+use rdrawcraft_testkit::package::{CT_PAGE, CT_PAGES, MasterSpec, NS_2012, NS_R, OD, PageSpec, Pkg, VIS, VsdxBuilder, cell, shape};
+use rdrawcraft_vsdx::{OriginalBytes, WriteOptions, Written, write_with};
 
 use crate::model_writer::{CT_OLE, DOC, NOW, package};
 use crate::read_ok;
@@ -232,9 +232,9 @@ fn an_object_of_a_part_two_masters_name_stays_when_one_master_is_taken_out() {
         "<Masters xmlns=\"{NS_2012}\" xmlns:r=\"{NS_R}\"><Master ID=\"1\" Name=\"A\" NameU=\"A\"><Rel r:id=\"rId1\"/></Master><Master ID=\"2\" Name=\"B\" NameU=\"B\"><Rel r:id=\"rId2\"/></Master></Masters>"
     );
     let pkg = Pkg::new()
-        .part("/visio/masters/masters.xml", diacraft_testkit::package::CT_MASTERS, masters)
+        .part("/visio/masters/masters.xml", rdrawcraft_testkit::package::CT_MASTERS, masters)
         .rel(DOC, "rId51", &format!("{VIS}masters"), "masters/masters.xml")
-        .part("/visio/masters/one.xml", diacraft_testkit::package::CT_MASTER, content)
+        .part("/visio/masters/one.xml", rdrawcraft_testkit::package::CT_MASTER, content)
         .rel("/visio/masters/masters.xml", "rId1", &format!("{VIS}master"), "one.xml")
         .rel("/visio/masters/masters.xml", "rId2", &format!("{VIS}master"), "one.xml")
         .rel("/visio/masters/one.xml", "rId2", &ole(), "../embeddings/shared.bin")

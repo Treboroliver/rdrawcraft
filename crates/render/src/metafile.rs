@@ -1,4 +1,4 @@
-//! Metafile pictures: the display list of `diacraft-metafile` drawn through the [`Target`] seam, so that the window, the PNG, the SVG and
+//! Metafile pictures: the display list of `rdrawcraft-metafile` drawn through the [`Target`] seam, so that the window, the PNG, the SVG and
 //! the PDF all get the same picture.
 //!
 //! * **Where.** The picture's frame (device pixels, y down, origin at its top-left corner) is stretched onto the picture box, top edge to
@@ -16,10 +16,10 @@ use std::collections::{HashMap, VecDeque};
 use std::sync::Arc;
 use std::time::Duration;
 
-use diacraft_color::Rgba;
-use diacraft_fonts::{Cover, Face, FontStyle};
-use diacraft_metafile as mf;
 use kurbo::{Affine, BezPath, Point, Rect, Stroke};
+use rdrawcraft_color::Rgba;
+use rdrawcraft_fonts::{Cover, Face, FontStyle};
+use rdrawcraft_metafile as mf;
 use vello_cpu::Pixmap;
 
 use crate::frame::{Frame, ShapeCtx};
@@ -795,11 +795,11 @@ impl<T: Target> Frame<'_, '_, '_, T> {
         }
         // Underline and strike-out are bands the face recommends, or a plain one.
         if t.font.underline {
-            let u = face.underline().unwrap_or(diacraft_fonts::Stroke { top: -0.1, thickness: 0.05 });
+            let u = face.underline().unwrap_or(rdrawcraft_fonts::Stroke { top: -0.1, thickness: 0.05 });
             self.meta_fill(&band(u.top - u.thickness, u.top), color, drawing);
         }
         if t.font.strike_out {
-            let s = face.strikeout().unwrap_or(diacraft_fonts::Stroke { top: 0.3, thickness: 0.05 });
+            let s = face.strikeout().unwrap_or(rdrawcraft_fonts::Stroke { top: 0.3, thickness: 0.05 });
             self.meta_fill(&band(s.top - s.thickness, s.top), color, drawing);
         }
         self.text_time += self.clock.since(started);

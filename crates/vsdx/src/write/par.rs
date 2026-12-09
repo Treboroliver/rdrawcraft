@@ -1,8 +1,8 @@
 //! The patch of the parts of pages and masters on more than one thread: what an edit that touched the shapes of several pages costs is the patch of each page's tree, which are
 //! independent of one another, so they are made together and put in the plan in the order the pages have. See [`super::write_with_threads`].
 
-use diacraft_doc::{Connects, ShapeList};
-use diacraft_opc::xml::{El, Node};
+use rdrawcraft_doc::{Connects, ShapeList};
+use rdrawcraft_opc::xml::{El, Node};
 
 use super::build::{self, connects_el, shapes_el};
 use super::parts::Tree;
@@ -105,14 +105,14 @@ impl Rewrite<'_> {
 /// The parts of `work` (a job and the bytes of its part) patched on up to `threads` threads, in the order of `work`: the first that failed is the error, and a worker that panicked is
 /// [`WriteError::Worker`] in its place. The trees in flight are held to [`REWRITE_WINDOW`].
 pub(super) fn patch_together(threads: usize, work: &[(&Rewrite<'_>, &[u8])]) -> R<Vec<Vec<u8>>> {
-    let mut tasks: Vec<diacraft_container::par::Ordered<'_, R<Vec<u8>>>> = Vec::new();
+    let mut tasks: Vec<rdrawcraft_container::par::Ordered<'_, R<Vec<u8>>>> = Vec::new();
     tasks.try_reserve_exact(work.len()).map_err(|_| WriteError::Limit("the parts to patch do not fit in memory"))?;
     for &(job, bytes) in work {
-        tasks.push(diacraft_container::par::Ordered { charge: job.charge(bytes.len()), task: Box::new(move || job.run(bytes)) });
+        tasks.push(rdrawcraft_container::par::Ordered { charge: job.charge(bytes.len()), task: Box::new(move || job.run(bytes)) });
     }
     let mut outs: Vec<Vec<u8>> = Vec::new();
     outs.try_reserve_exact(work.len()).map_err(|_| WriteError::Limit("the parts to patch do not fit in memory"))?;
-    for result in diacraft_container::par::run_ordered(threads, REWRITE_WINDOW, tasks) {
+    for result in rdrawcraft_container::par::run_ordered(threads, REWRITE_WINDOW, tasks) {
         outs.push(result.map_err(|_| WriteError::Worker("patched a page or master part"))??);
     }
     Ok(outs)

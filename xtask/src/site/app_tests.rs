@@ -14,33 +14,33 @@ pub(super) const TRUNK_PAGE: &str = r#"<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>DiaCraft: free online diagram editor</title>
+  <title>RDrawCraft: free online diagram editor</title>
   <meta name="description" content="Draw diagrams in your browser, free &amp; with nothing to install.">
-  <link rel="icon" href="./diacraft-icon-256-00112233445566aa.png" integrity="sha384-x"/>
+  <link rel="icon" href="./rdrawcraft-icon-256-00112233445566aa.png" integrity="sha384-x"/>
   <link rel="stylesheet" href="./page-00112233445566bb.css" integrity="sha384-y"/>
-  <link rel="manifest" href="diacraft.webmanifest" />
+  <link rel="manifest" href="rdrawcraft.webmanifest" />
 
 <script type="module">
-import init, * as bindings from './diacraft-web-00112233445566cc.js';
+import init, * as bindings from './rdrawcraft-web-00112233445566cc.js';
 
-const wasm = await init({ module_or_path: './diacraft-web-00112233445566dd_bg.wasm' });
+const wasm = await init({ module_or_path: './rdrawcraft-web-00112233445566dd_bg.wasm' });
 
 window.wasmBindings = bindings;
 
 </script>
-<link rel="modulepreload" href="./diacraft-web-00112233445566cc.js" crossorigin="anonymous" integrity="sha384-z"><link rel="preload" href="./diacraft-web-00112233445566dd_bg.wasm" crossorigin="anonymous" integrity="sha384-w" as="fetch" type="application/wasm"></head>
+<link rel="modulepreload" href="./rdrawcraft-web-00112233445566cc.js" crossorigin="anonymous" integrity="sha384-z"><link rel="preload" href="./rdrawcraft-web-00112233445566dd_bg.wasm" crossorigin="anonymous" integrity="sha384-w" as="fetch" type="application/wasm"></head>
 <body>
-  <canvas id="diacraft_canvas"></canvas>
-  <div id="diacraft_loading">Loading DiaCraft&hellip;</div>
+  <canvas id="rdrawcraft_canvas"></canvas>
+  <div id="rdrawcraft_loading">Loading RDrawCraft&hellip;</div>
 </body>
 </html>
 "#;
 
 /// The names Trunk gives the files at the app's root in [`TRUNK_PAGE`]: a hash of 16 digits (its own), which `assemble` replaces by the SHA-256 of the file.
-pub(super) const TRUNK_ICON: &str = "diacraft-icon-256-00112233445566aa.png";
+pub(super) const TRUNK_ICON: &str = "rdrawcraft-icon-256-00112233445566aa.png";
 pub(super) const TRUNK_CSS: &str = "page-00112233445566bb.css";
-pub(super) const TRUNK_GLUE: &str = "diacraft-web-00112233445566cc.js";
-pub(super) const TRUNK_WASM: &str = "diacraft-web-00112233445566dd_bg.wasm";
+pub(super) const TRUNK_GLUE: &str = "rdrawcraft-web-00112233445566cc.js";
+pub(super) const TRUNK_WASM: &str = "rdrawcraft-web-00112233445566dd_bg.wasm";
 
 /// The content of the glue Trunk made, in the tests.
 pub(super) const GLUE: &str =
@@ -49,10 +49,10 @@ pub(super) const GLUE: &str =
 /// The pages' `_headers` (`site/_headers`), in short: the strict policy and the three headers under `/*`, and nothing of the app's.
 pub(super) const PAGES_HEADERS: &str = "/*\n  Content-Security-Policy: default-src 'self'; script-src 'self'; connect-src 'self' https://api.github.com; img-src 'self'; style-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()\n";
 
-/// The app's `_headers` (`apps/diacraft-web/_headers`), in short: its own policy and the three headers under `/*`, and the rules that cache the app's hashed files for good.
-pub(super) const HEADERS: &str = "/*\n  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self'; style-src 'self'; manifest-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()\n\n/parts/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/diacraft-web-*.js\n  Cache-Control: public, max-age=31536000, immutable\n\n/page-*.css\n  Cache-Control: public, max-age=31536000, immutable\n\n/diacraft-icon-256-*.png\n  Cache-Control: public, max-age=31536000, immutable\n\n/.well-known/mcp-registry-auth\n  Content-Type: text/plain; charset=utf-8\n";
+/// The app's `_headers` (`apps/rdrawcraft-web/_headers`), in short: its own policy and the three headers under `/*`, and the rules that cache the app's hashed files for good.
+pub(super) const HEADERS: &str = "/*\n  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self'; img-src 'self'; style-src 'self'; manifest-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: no-referrer\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()\n\n/parts/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n\n/rdrawcraft-web-*.js\n  Cache-Control: public, max-age=31536000, immutable\n\n/page-*.css\n  Cache-Control: public, max-age=31536000, immutable\n\n/rdrawcraft-icon-256-*.png\n  Cache-Control: public, max-age=31536000, immutable\n\n/.well-known/mcp-registry-auth\n  Content-Type: text/plain; charset=utf-8\n";
 
-/// The registry's proof of the domain (`apps/diacraft-web/mcp-registry-auth`), as a record of its form with a made-up key: 32 bytes of zeros.
+/// The registry's proof of the domain (`apps/rdrawcraft-web/mcp-registry-auth`), as a record of its form with a made-up key: 32 bytes of zeros.
 pub(super) const PROOF: &str = "v=MCPv1; k=ed25519; p=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\n";
 
 /// A WebAssembly module with only a header: valid, and no memory at all.
@@ -63,7 +63,7 @@ pub(super) struct Dir(PathBuf);
 impl Dir {
     pub(super) fn new(tag: &str) -> Self {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let path = std::env::temp_dir().join(format!("diacraft-site-app-{tag}-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let path = std::env::temp_dir().join(format!("rdrawcraft-site-app-{tag}-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         fs::create_dir(&path).unwrap();
         Dir(path)
     }
@@ -98,7 +98,7 @@ fn an_inline_module_script_becomes_a_file_with_the_same_text_and_the_page_loads_
     assert!(page.contains("<script type=\"module\" src=\"./start.js\"></script>"), "{page}");
     assert!(!page.contains("import init"), "nothing of the script is left in the page");
     // The rest of the page is as it was.
-    assert!(page.contains(&format!("<link rel=\"modulepreload\" href=\"./{TRUNK_GLUE}\"")) && page.contains("<canvas id=\"diacraft_canvas\">"));
+    assert!(page.contains(&format!("<link rel=\"modulepreload\" href=\"./{TRUNK_GLUE}\"")) && page.contains("<canvas id=\"rdrawcraft_canvas\">"));
     assert!(page.starts_with("<!DOCTYPE html>") && page.ends_with("</html>\n"));
 }
 
@@ -351,14 +351,14 @@ fn assembling_puts_the_proof_of_the_domain_at_its_well_known_path_as_a_file_of_i
     assert!(app::check(&out).unwrap().files.iter().any(|(name, _)| name == ".well-known/mcp-registry-auth"));
 }
 
-/// The record of the repository (`apps/diacraft-web/mcp-registry-auth`) is what a build puts at the well-known path: the public key of the pair the registry's login uses, a
+/// The record of the repository (`apps/rdrawcraft-web/mcp-registry-auth`) is what a build puts at the well-known path: the public key of the pair the registry's login uses, a
 /// 32-byte Ed25519 key in base64, and the build of a site that holds it passes the check.
 #[test]
 fn the_record_of_the_repository_is_a_record_and_a_build_of_it_passes() {
-    let record = fs::read_to_string(xtask::root().join("apps/diacraft-web/mcp-registry-auth")).unwrap();
+    let record = fs::read_to_string(xtask::root().join("apps/rdrawcraft-web/mcp-registry-auth")).unwrap();
     app::registry_record(&record).unwrap();
     let root = repo();
-    root.write("apps/diacraft-web/mcp-registry-auth", &record);
+    root.write("apps/rdrawcraft-web/mcp-registry-auth", &record);
     assemble(&root, "dist/app").unwrap();
     assert_eq!(fs::read_to_string(root.path().join("dist/app/.well-known/mcp-registry-auth")).unwrap(), record);
     app::check(&root.path().join("dist/app")).unwrap();
@@ -369,10 +369,10 @@ fn the_record_of_the_repository_is_a_record_and_a_build_of_it_passes() {
 #[test]
 fn the_repositorys_own_headers_and_record_make_an_app_folder_that_passes_the_check() {
     let root = repo();
-    for file in ["apps/diacraft-web/_headers", "apps/diacraft-web/mcp-registry-auth"] {
+    for file in ["apps/rdrawcraft-web/_headers", "apps/rdrawcraft-web/mcp-registry-auth"] {
         root.write(file, fs::read(xtask::root().join(file)).unwrap());
     }
-    headers::check_app(&fs::read_to_string(root.path().join("apps/diacraft-web/_headers")).unwrap()).unwrap();
+    headers::check_app(&fs::read_to_string(root.path().join("apps/rdrawcraft-web/_headers")).unwrap()).unwrap();
     assemble(&root, "dist/app").unwrap();
     let out = root.path().join("dist/app");
     app::check(&out).unwrap();
@@ -432,11 +432,11 @@ fn a_dot_named_folder_of_the_build_is_not_copied_and_a_missing_or_bad_record_in_
     assemble(&root, "dist/app").unwrap();
     assert_eq!(fs::read_to_string(root.path().join("dist/app/.well-known/mcp-registry-auth")).unwrap(), PROOF);
     let root = repo();
-    fs::remove_file(root.path().join("apps/diacraft-web/mcp-registry-auth")).unwrap();
+    fs::remove_file(root.path().join("apps/rdrawcraft-web/mcp-registry-auth")).unwrap();
     let error = assemble(&root, "dist/app").unwrap_err();
     assert!(error.contains("mcp-registry-auth"), "{error}");
     let root = repo();
-    root.write("apps/diacraft-web/mcp-registry-auth", "not a record");
+    root.write("apps/rdrawcraft-web/mcp-registry-auth", "not a record");
     let error = assemble(&root, "dist/app").unwrap_err();
     assert!(error.contains("mcp-registry-auth") && error.contains("not a record"), "{error}");
 }
@@ -499,7 +499,7 @@ pub(super) const PAGE: &str = r##"<!DOCTYPE html><html lang="en"><head><title>Dr
         "https://github.com/owner/drawing/blob/HEAD/LICENSE-MIT",
         "https://github.com/owner/drawing/blob/HEAD/LICENSE-APACHE"
       ],
-      "name": "DiaCraft",
+      "name": "RDrawCraft",
       "offers": {
         "@type": "Offer",
         "price": "0",
@@ -517,7 +517,7 @@ pub(super) const PAGE: &str = r##"<!DOCTYPE html><html lang="en"><head><title>Dr
     {
       "@context": "https://schema.org",
       "@type": "WebSite",
-      "name": "DiaCraft",
+      "name": "RDrawCraft",
       "url": "https://example.invalid/"
     }
   </script>
@@ -542,7 +542,7 @@ pub(super) const GUIDE: &str = r##"<!DOCTYPE html><html lang="en"><head><title>O
       "inLanguage": "en",
       "isPartOf": {
         "@type": "WebSite",
-        "name": "DiaCraft",
+        "name": "RDrawCraft",
         "url": "https://example.invalid/"
       },
       "url": "https://example.invalid/guides/one"
@@ -623,7 +623,7 @@ fn a_finished_app_folder_passes_and_reports_each_file_with_its_size() {
     for plain in [
         ".well-known/mcp-registry-auth",
         "_headers",
-        "diacraft.webmanifest",
+        "rdrawcraft.webmanifest",
         "icon-192.png",
         "icon-512.png",
         "index.html",
@@ -643,13 +643,13 @@ fn a_finished_app_folder_passes_and_reports_each_file_with_its_size() {
         "assets/empty-quick-shapes-",
         "assets/no-stencils-",
         "assets/imported-file-",
-        "assets/diacraft-cover-",
-        "assets/diacraft-splash-",
+        "assets/rdrawcraft-cover-",
+        "assets/rdrawcraft-splash-",
         "assets/third-party-licenses-web-",
-        "parts/diacraft-web-1-",
-        "diacraft-web-",
+        "parts/rdrawcraft-web-1-",
+        "rdrawcraft-web-",
         "page-",
-        "diacraft-icon-256-",
+        "rdrawcraft-icon-256-",
     ] {
         assert!(names.iter().any(|n| n.starts_with(hashed)), "{hashed} in {names:?}");
     }
@@ -657,7 +657,7 @@ fn a_finished_app_folder_passes_and_reports_each_file_with_its_size() {
         ![
             ".well-known/mcp-registry-auth",
             "_headers",
-            "diacraft.webmanifest",
+            "rdrawcraft.webmanifest",
             "icon-192.png",
             "icon-512.png",
             "index.html",
@@ -679,7 +679,7 @@ fn a_finished_app_folder_passes_and_reports_each_file_with_its_size() {
     assert_eq!(report.total, report.files.iter().map(|(_, b)| *b).sum::<u64>());
     assert_eq!(report.module, super::parts::Module { bytes: 8, parts: vec![8] });
     let lines = report.lines();
-    assert!(lines.iter().any(|l| l.starts_with("site: app/parts/diacraft-web-1-") && l.ends_with("0.00 MiB (8 bytes)")), "{lines:?}");
+    assert!(lines.iter().any(|l| l.starts_with("site: app/parts/rdrawcraft-web-1-") && l.ends_with("0.00 MiB (8 bytes)")), "{lines:?}");
     assert!(lines.iter().any(|l| l.contains("the module is 0.00 MiB (8 bytes) in 1 parts, none over 8.00 MiB")), "{lines:?}");
     assert!(lines.iter().any(|l| l.starts_with(&format!("site: app: {} files", names.len()))), "{lines:?}");
     assert!(lines.last().unwrap().starts_with("site: caching: "), "{lines:?}");
@@ -687,11 +687,11 @@ fn a_finished_app_folder_passes_and_reports_each_file_with_its_size() {
 
 /// What `assemble` names the files of [`repo`] that Trunk hashed: `<stem>-<the first 16 digits of the SHA-256 of the file>.<ext>`.
 fn icon_out() -> String {
-    format!("diacraft-icon-256-{}.png", &parts::sha256(b"png")[..16])
+    format!("rdrawcraft-icon-256-{}.png", &parts::sha256(b"png")[..16])
 }
 
 pub(super) fn glue_out() -> String {
-    format!("diacraft-web-{}.js", &parts::sha256(GLUE.as_bytes())[..16])
+    format!("rdrawcraft-web-{}.js", &parts::sha256(GLUE.as_bytes())[..16])
 }
 
 /// The name in the app's folder that begins with `prefix` and ends with `ext`: there is one.
@@ -707,7 +707,7 @@ fn app_file(out: &Dir, prefix: &str, ext: &str) -> String {
 
 /// The path from `out` of the glue, the style and the icon of the finished folder.
 fn glue(out: &Dir) -> String {
-    app_file(out, "diacraft-web-", ".js")
+    app_file(out, "rdrawcraft-web-", ".js")
 }
 
 fn css(out: &Dir) -> String {
@@ -736,7 +736,7 @@ fn the_check_fails_on_a_page_the_policy_would_break_or_that_loads_what_is_not_th
         |o| {
             let page = fs::read_to_string(o.path().join("index.html")).unwrap();
             let cut = page.find("<link rel=\"preload\"").unwrap();
-            o.write("index.html", page.get(..cut).unwrap().to_owned() + "</head>\n<body><canvas id=\"diacraft_canvas\"></canvas></body></html>");
+            o.write("index.html", page.get(..cut).unwrap().to_owned() + "</head>\n<body><canvas id=\"rdrawcraft_canvas\"></canvas></body></html>");
         },
         "the page preloads",
     );
@@ -758,8 +758,8 @@ fn the_check_fails_on_a_page_the_policy_would_break_or_that_loads_what_is_not_th
         "not a file of the app",
     );
     refuses(
-        |o| o.write("index.html", fs::read_to_string(o.path().join("index.html")).unwrap().replace("<canvas id=\"diacraft_canvas\">", "<canvas>")),
-        "diacraft_canvas",
+        |o| o.write("index.html", fs::read_to_string(o.path().join("index.html")).unwrap().replace("<canvas id=\"rdrawcraft_canvas\">", "<canvas>")),
+        "rdrawcraft_canvas",
     );
     refuses(
         |o| {
@@ -794,12 +794,12 @@ fn the_check_holds_the_web_app_manifest_and_its_icons() {
         |o| {
             o.write(
                 "index.html",
-                fs::read_to_string(o.path().join("index.html")).unwrap().replace("href=\"diacraft.webmanifest\"", "href=\"manifest.json\""),
+                fs::read_to_string(o.path().join("index.html")).unwrap().replace("href=\"rdrawcraft.webmanifest\"", "href=\"manifest.json\""),
             )
         },
         "links the manifest `manifest.json`",
     );
-    refuses(|o| fs::remove_file(o.path().join("diacraft.webmanifest")).unwrap(), "`diacraft.webmanifest` names a file the build did not make");
+    refuses(|o| fs::remove_file(o.path().join("rdrawcraft.webmanifest")).unwrap(), "`rdrawcraft.webmanifest` names a file the build did not make");
     // What it says.
     for (from, to, diagnostic) in [
         ("\"display\": \"standalone\"", "\"display\": \"browser\"", "must be `standalone`"),
@@ -807,8 +807,8 @@ fn the_check_holds_the_web_app_manifest_and_its_icons() {
         ("\"start_url\": \"/\"", "\"start_url\": \"/app/\"", "`start_url` is `/app/`"),
         ("\"scope\": \"/\"", "\"scope\": \"/app/\"", "`scope` is `/app/`"),
         ("\"id\": \"/\"", "\"id\": \"/x\"", "`id` is `/x`"),
-        ("\"start_url\": \"/\"", "\"start_url\": \"https://diacraft.invalid/\"", "`start_url` is `https://diacraft.invalid/`"),
-        ("\"name\": \"DiaCraft\"", "\"name\": \"\"", "`name` must be text"),
+        ("\"start_url\": \"/\"", "\"start_url\": \"https://rdrawcraft.invalid/\"", "`start_url` is `https://rdrawcraft.invalid/`"),
+        ("\"name\": \"RDrawCraft\"", "\"name\": \"\"", "`name` must be text"),
         ("\"theme_color\": \"#202020\"", "\"theme_color\": \"gray\"", "#rrggbb"),
         ("\"background_color\": \"#181818\"", "\"background_color\": \"#18181\"", "#rrggbb"),
         ("\"purpose\": \"any\" },\n    { \"src\": \"icon-512", "\"purpose\": \"monochrome\" },\n    { \"src\": \"icon-512", "purpose"),
@@ -828,7 +828,7 @@ fn the_check_holds_the_web_app_manifest_and_its_icons() {
         assert!(MANIFEST.contains(from), "{from}");
         let changed = MANIFEST.replace(from, to);
         let out = out_dir();
-        out.write("diacraft.webmanifest", &changed);
+        out.write("rdrawcraft.webmanifest", &changed);
         let error = app::check(out.path()).unwrap_err();
         assert!(error.contains(diagnostic), "{from} -> {to}: expected {diagnostic:?} in {error:?}");
     }
@@ -839,11 +839,11 @@ fn the_check_holds_the_web_app_manifest_and_its_icons() {
         MANIFEST.replace(",\n    { \"src\": \"icon-512.png\", \"sizes\": \"512x512\", \"type\": \"image/png\", \"purpose\": \"any\" }", "");
     assert_ne!(only_192, MANIFEST);
     let out = out_dir();
-    out.write("diacraft.webmanifest", only_192);
+    out.write("rdrawcraft.webmanifest", only_192);
     assert!(app::check(out.path()).unwrap_err().contains("no icon of 512 by 512"));
     // Not JSON, not an object, and a name the site does not use.
-    refuses(|o| o.write("diacraft.webmanifest", "{ not json"), "it is not JSON");
-    refuses(|o| o.write("diacraft.webmanifest", "[]"), "not a JSON object");
+    refuses(|o| o.write("rdrawcraft.webmanifest", "{ not json"), "it is not JSON");
+    refuses(|o| o.write("rdrawcraft.webmanifest", "[]"), "not a JSON object");
     // `manifest.json` is the module's, and another web app manifest beside it is refused (the check lists the kinds of file the app uses).
     refuses(|o| o.write("other.webmanifest", MANIFEST), "a file of a kind the app does not use");
 }
@@ -903,7 +903,7 @@ fn a_module_that_carries_the_names_of_the_formats_it_reads_passes() {
     let out = out_dir_with(&[EMPTY_WASM, custom(text).as_slice()].concat());
     app::check(out.path()).unwrap();
     // The pages' own text still is: the script of the app, here.
-    out.write("start.js", "import init from './diacraft-web-abc.js'; init(); // Microsoft");
+    out.write("start.js", "import init from './rdrawcraft-web-abc.js'; init(); // Microsoft");
     assert!(app::check(out.path()).unwrap_err().contains("banned name microsoft"));
 }
 
@@ -930,7 +930,7 @@ fn the_check_holds_each_file_to_the_budget_below_the_limit_of_pages_and_each_par
 
 #[test]
 fn the_check_refuses_names_kinds_and_headers_it_does_not_expect() {
-    refuses(|o| o.write("diacraft-web-abc.bin", "x"), "a file of a kind the app does not use");
+    refuses(|o| o.write("rdrawcraft-web-abc.bin", "x"), "a file of a kind the app does not use");
     refuses(|o| o.write("notes.txt", "x"), "a file of a kind the app does not use");
     refuses(|o| o.write("other.json", "{}"), "a file of a kind the app does not use");
     refuses(|o| o.write("other.wasm", EMPTY_WASM), "a WebAssembly file outside parts/");
@@ -963,7 +963,7 @@ fn a_link_in_the_apps_folder_is_refused() {
 
 /// The release workflow as far as the pages' check reads it: the list of the files its last job expects, which here is the one file every download of [`site_json`] is.
 pub(super) const WORKFLOW: &str =
-    "jobs:\n  checksums:\n    steps:\n      - run: |\n          expected=$(printf '%s\\n' \"diacraft-$VERSION-a.zip\" | sort)\n";
+    "jobs:\n  checksums:\n    steps:\n      - run: |\n          expected=$(printf '%s\\n' \"rdrawcraft-$VERSION-a.zip\" | sort)\n";
 
 /// A repository root with a `site/` folder (the pages) and a finished Trunk build in `dist/web`.
 pub(super) fn repo() -> Dir {
@@ -979,7 +979,7 @@ pub(super) fn repo() -> Dir {
     root.write("site/assets/social.jpg", "jpg");
     root.write("dist/web/index.html", TRUNK_PAGE);
     root.write(&format!("dist/web/{TRUNK_ICON}"), b"png");
-    root.write("dist/web/diacraft.webmanifest", MANIFEST);
+    root.write("dist/web/rdrawcraft.webmanifest", MANIFEST);
     root.write("dist/web/icon-192.png", png(192, 192));
     root.write("dist/web/icon-512.png", png(512, 512));
     root.write(&format!("dist/web/{TRUNK_CSS}"), "html { margin: 0 }\n");
@@ -988,23 +988,23 @@ pub(super) fn repo() -> Dir {
     root.write("dist/web/snippets/eframe-1/inline0.js", "export const a = 1;\n");
     root.write("dist/web/.trunk-lock", "");
     // What the repository gives the app besides Trunk's build: the loader and the data the module does not carry.
-    root.write("apps/diacraft-web/loader.js", LOADER);
-    root.write("apps/diacraft-web/_headers", HEADERS);
-    root.write("apps/diacraft-web/mcp-registry-auth", PROOF);
-    root.write("assets/branding/diacraft-splash.png", b"splash picture");
+    root.write("apps/rdrawcraft-web/loader.js", LOADER);
+    root.write("apps/rdrawcraft-web/_headers", HEADERS);
+    root.write("apps/rdrawcraft-web/mcp-registry-auth", PROOF);
+    root.write("assets/branding/rdrawcraft-splash.png", b"splash picture");
     for spot in ["empty-start", "empty-search", "empty-quick-shapes", "no-stencils", "imported-file"] {
         root.write(&format!("assets/illustrations/{spot}.png"), spot);
     }
-    root.write("assets/branding/diacraft-cover.png", b"cover picture");
-    root.write("THIRD-PARTY-LICENSES-WEB.txt", "DiaCraft: third-party licences (the web build)\n");
+    root.write("assets/branding/rdrawcraft-cover.png", b"cover picture");
+    root.write("THIRD-PARTY-LICENSES-WEB.txt", "RDrawCraft: third-party licences (the web build)\n");
     root
 }
 
 /// The web app manifest of the app, as the repository has it.
 pub(super) const MANIFEST: &str = r##"{
   "id": "/",
-  "name": "DiaCraft",
-  "short_name": "DiaCraft",
+  "name": "RDrawCraft",
+  "short_name": "RDrawCraft",
   "description": "Open-source diagramming in the browser.",
   "start_url": "/",
   "scope": "/",
@@ -1042,7 +1042,7 @@ pub(super) fn settings(app_url: &str) -> super::settings::Settings {
         domain: "https://example.invalid".into(),
         app_url: app_url.into(),
         repository: "owner/drawing".into(),
-        assets: super::settings::DOWNLOADS.iter().map(|id| ((*id).to_owned(), "diacraft-{version}-a.zip".to_owned())).collect(),
+        assets: super::settings::DOWNLOADS.iter().map(|id| ((*id).to_owned(), "rdrawcraft-{version}-a.zip".to_owned())).collect(),
         version: "0.2.0".into(),
         licences: vec!["LICENSE-MIT".into(), "LICENSE-APACHE".into()],
         comparison: None,
@@ -1051,7 +1051,7 @@ pub(super) fn settings(app_url: &str) -> super::settings::Settings {
 
 /// A `site.json` for the fixtures: the draft's addresses, and one asset name for every download.
 fn site_json() -> String {
-    let assets: Vec<String> = super::settings::DOWNLOADS.iter().map(|id| format!(r#""{id}":"diacraft-{{version}}-a.zip""#)).collect();
+    let assets: Vec<String> = super::settings::DOWNLOADS.iter().map(|id| format!(r#""{id}":"rdrawcraft-{{version}}-a.zip""#)).collect();
     format!(
         r#"{{"domain":"https://example.invalid","app_url":"https://app.example.invalid","repository":"owner/drawing","assets":{{{}}}}}"#,
         assets.join(",")
@@ -1251,9 +1251,9 @@ fn the_files_trunk_hashed_are_named_again_by_the_sha256_of_their_bytes_and_the_p
     let app = root.path().join("dist/app");
     let page = fs::read_to_string(app.join("index.html")).unwrap();
     for (old, stem, ext, bytes) in [
-        (TRUNK_ICON, "diacraft-icon-256", "png", b"png".as_slice()),
+        (TRUNK_ICON, "rdrawcraft-icon-256", "png", b"png".as_slice()),
         (TRUNK_CSS, "page", "css", b"html { margin: 0 }\n".as_slice()),
-        (TRUNK_GLUE, "diacraft-web", "js", GLUE.as_bytes()),
+        (TRUNK_GLUE, "rdrawcraft-web", "js", GLUE.as_bytes()),
     ] {
         let new = format!("{stem}-{}.{ext}", &parts::sha256(bytes)[..16]);
         assert!(app.join(&new).is_file(), "{new} is in the app's folder");
@@ -1268,7 +1268,7 @@ fn the_files_trunk_hashed_are_named_again_by_the_sha256_of_their_bytes_and_the_p
     assert_eq!(manifest["glue"], glue_out());
     app::check(&root.path().join("dist/app")).unwrap();
     // The files that are not hashed keep their names.
-    for plain in ["start.js", "index.html", "diacraft.webmanifest", "icon-192.png", "icon-512.png", "manifest.json"] {
+    for plain in ["start.js", "index.html", "rdrawcraft.webmanifest", "icon-192.png", "icon-512.png", "manifest.json"] {
         assert!(app.join(plain).is_file(), "{plain}");
     }
 }
@@ -1287,25 +1287,25 @@ fn a_file_that_is_named_by_its_own_hash_already_is_left_as_it_is() {
 #[test]
 fn a_hashed_name_of_trunk_is_twelve_to_sixteen_lower_case_digits_after_a_dash_and_a_kind_it_makes() {
     assert_eq!(app::trunk_hashed("page-00112233445566bb.css"), Some(("page", "css")));
-    assert_eq!(app::trunk_hashed("diacraft-web-00112233445566cc.js"), Some(("diacraft-web", "js")));
-    assert_eq!(app::trunk_hashed("diacraft-icon-256-00112233445566aa.png"), Some(("diacraft-icon-256", "png")));
+    assert_eq!(app::trunk_hashed("rdrawcraft-web-00112233445566cc.js"), Some(("rdrawcraft-web", "js")));
+    assert_eq!(app::trunk_hashed("rdrawcraft-icon-256-00112233445566aa.png"), Some(("rdrawcraft-icon-256", "png")));
     // Trunk writes a hash of the glue without its leading zeros: fifteen digits, or twelve at the least here.
-    assert_eq!(app::trunk_hashed("diacraft-web-12233445566cc77.js"), Some(("diacraft-web", "js")));
-    assert_eq!(app::trunk_hashed("diacraft-web-0123456789ab.js"), Some(("diacraft-web", "js")));
+    assert_eq!(app::trunk_hashed("rdrawcraft-web-12233445566cc77.js"), Some(("rdrawcraft-web", "js")));
+    assert_eq!(app::trunk_hashed("rdrawcraft-web-0123456789ab.js"), Some(("rdrawcraft-web", "js")));
     for no in [
         "icon-192.png",
         "icon-512.png",
         "start.js",
         "index.html",
         "manifest.json",
-        "diacraft.webmanifest",
+        "rdrawcraft.webmanifest",
         "page-0123456789a.css",
         "page-00112233445566bbb.css",
         "page-00112233445566BB.css",
         "page-00112233445566bb.map",
         "page-00112233445566bb",
         "-00112233445566bb.css",
-        "diacraft-web-00112233445566dd_bg.wasm",
+        "rdrawcraft-web-00112233445566dd_bg.wasm",
         "page-00112233445566bb.css.map",
     ] {
         assert_eq!(app::trunk_hashed(no), None, "{no}");
@@ -1359,7 +1359,7 @@ fn the_check_refuses_a_folder_whose_headers_would_keep_what_a_release_must_repla
     let error = app::check(out.path()).unwrap_err();
     assert!(error.contains("a rule for /start.js"), "{error}");
     // A rule that leaves the glue, the style or the icon asked about on every visit.
-    for route in ["/diacraft-web-*.js", "/page-*.css", "/diacraft-icon-256-*.png"] {
+    for route in ["/rdrawcraft-web-*.js", "/page-*.css", "/rdrawcraft-icon-256-*.png"] {
         let missing = HEADERS.replace(&format!("\n\n{route}\n  Cache-Control: public, max-age=31536000, immutable"), "");
         assert_ne!(missing, HEADERS, "{route}");
         let out = out_dir();
@@ -1385,7 +1385,7 @@ fn the_site_command_makes_the_download_links_for_the_workspace_version_and_holds
     root.write("site/index.html", PAGE.replace("Open the app</a>", &format!("Open the app</a>{link}")));
     let site = root.path().join("site");
     let home = || fs::read_to_string(site.join("index.html")).unwrap();
-    let file = |version: &str| format!("https://github.com/owner/drawing/releases/download/v{version}/diacraft-{version}-a.zip");
+    let file = |version: &str| format!("https://github.com/owner/drawing/releases/download/v{version}/rdrawcraft-{version}-a.zip");
     // `--write` makes the link the file of the release of `Cargo.toml`'s version, and the plain check holds it so.
     super::run_with(&site, &["--write"], None).unwrap();
     assert!(home().contains(&format!(r#"href="{}" data-download="linux-x86_64-deb""#, file("0.2.0"))), "{}", home());
@@ -1397,7 +1397,7 @@ fn the_site_command_makes_the_download_links_for_the_workspace_version_and_holds
     super::run_with(&site, &["--write"], None).unwrap();
     assert!(home().contains(&file("0.2.1")) && !home().contains("v0.2.0"), "{}", home());
     // A link that is a file of another release is stale, whoever wrote it.
-    root.write("site/index.html", home().replace("/v0.2.1/diacraft-0.2.1-", "/v0.2.0/diacraft-0.2.0-"));
+    root.write("site/index.html", home().replace("/v0.2.1/rdrawcraft-0.2.1-", "/v0.2.0/rdrawcraft-0.2.0-"));
     assert!(super::run_with(&site, &[], None).is_err());
     super::run_with(&site, &["--write"], None).unwrap();
     // The release workflow no longer lists the file the links ask for: the release would not have it.
@@ -1465,5 +1465,5 @@ fn the_copy_of_the_pages_for_a_preview_links_the_same_release() {
     let preview = settings("http://127.0.0.1:8100");
     app::assemble_pages(root.path(), &site, &root.path().join("dist/preview"), &preview).unwrap();
     let copy = fs::read_to_string(root.path().join("dist/preview/index.html")).unwrap();
-    assert!(copy.contains("/releases/download/v0.2.0/diacraft-0.2.0-a.zip"), "{copy}");
+    assert!(copy.contains("/releases/download/v0.2.0/rdrawcraft-0.2.0-a.zip"), "{copy}");
 }

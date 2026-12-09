@@ -1,8 +1,8 @@
 //! `text.format` with `bullet`, `indent`, `case`, `direction` and `vertical`, through `Session::execute` as the control channel and the CLI call it
 //! The parameters, the refusals in words, the undo step, the picture, and what `shape.formatting` says back.
 
-use diacraft_engine::Session;
-use diacraft_render::Rendered;
+use rdrawcraft_engine::Session;
+use rdrawcraft_render::Rendered;
 use serde_json::json;
 
 use crate::edit::{doc, drop_shape};
@@ -79,8 +79,8 @@ fn change_case_changes_the_letters_drawn_and_not_the_text() {
     let capitals = ink_box(&render(&s), BOX).unwrap();
     assert!(width(capitals) > width(plain) * 1.15, "capitals are wider: {capitals:?} against {plain:?}");
     let d = doc(&s);
-    let text = d.shape(&d.find_shape(diacraft_doc::Owner::Page(1), id).unwrap()).unwrap().text.clone().unwrap();
-    assert!(text.parts.iter().any(|p| matches!(p, diacraft_doc::TextPart::Chars(c) if &**c == "hello world")), "the stored text is as typed");
+    let text = d.shape(&d.find_shape(rdrawcraft_doc::Owner::Page(1), id).unwrap()).unwrap().text.clone().unwrap();
+    assert!(text.parts.iter().any(|p| matches!(p, rdrawcraft_doc::TextPart::Chars(c) if &**c == "hello world")), "the stored text is as typed");
     run(&mut s, "text.format", json!({ "ids": [id], "case": "small_caps" }));
     let small = ink_box(&render(&s), BOX).unwrap();
     assert!(

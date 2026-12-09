@@ -5,9 +5,9 @@
 
 use std::time::{Duration, Instant};
 
-use diacraft_calc::{Budget, CellAddress, CellError, EvalCtx, EvalOptions, Evaluator, OperandMode, Value, recalc_all_with};
-use diacraft_doc::{CellAddr, Document, Owner, RowKey, ShapeRef, SheetRef};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_calc::{Budget, CellAddress, CellError, EvalCtx, EvalOptions, Evaluator, OperandMode, Value, recalc_all_with};
+use rdrawcraft_doc::{CellAddr, Document, Owner, RowKey, ShapeRef, SheetRef};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
 
 use crate::{E, mismatch, probe};
 
@@ -125,7 +125,7 @@ fn a_function_that_runs_its_arguments_again_is_bounded_by_the_budget() {
 fn a_string_that_reads_itself_ends() {
     // `User.S` holds the text `User.S`: read as a formula it names itself, to the depth rule.
     let setup = |s: ShapeBuilder| {
-        let text = diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("User.S")).with_unit("STR");
+        let text = rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("User.S")).with_unit("STR");
         s.set(CellAddr::in_row("User", None, RowKey::name("S"), "Value"), text)
     };
     let (doc, at) = probe(setup, "User.S+1");
@@ -148,7 +148,7 @@ fn a_string_that_doubles_at_each_level_is_capped() {
 
 #[test]
 fn one_formula_at_the_node_limit() {
-    // 131,000 arguments of one call is as many nodes as a formula may have (`diacraft_formula::MAX_NODES` is 131,072).
+    // 131,000 arguments of one call is as many nodes as a formula may have (`rdrawcraft_formula::MAX_NODES` is 131,072).
     let args = vec!["1"; 130_000].join(",");
     let formula = format!("SUM({args})");
     let (doc, at) = probe(|s| s, &formula);
@@ -258,7 +258,7 @@ fn a_search_in_a_long_text_costs_the_length_and_not_the_product() {
     let started = Instant::now();
     let v = crate::eval(r#"FIND(REPT("a",250000)&"b",REPT("a",500000))"#);
     within_bound(started);
-    assert_eq!(mismatch(&v, &E::Err(diacraft_calc::CellError::Value)), None, "{v:?}");
+    assert_eq!(mismatch(&v, &E::Err(rdrawcraft_calc::CellError::Value)), None, "{v:?}");
     let started = Instant::now();
     let v = crate::eval(r#"LEN(SUBSTITUTE(REPT("a",500000),REPT("a",250000)&"b","x"))"#);
     within_bound(started);
@@ -278,17 +278,17 @@ fn text_made_by_a_formula_is_capped() {
         r#"FORMAT(REPT("a",1000000),REPT("@",4000))"#,
     ] {
         let v = crate::eval(f);
-        assert!(matches!(v, Value::Error(diacraft_calc::CellError::Value)), "{f}: {v:?}");
+        assert!(matches!(v, Value::Error(rdrawcraft_calc::CellError::Value)), "{f}: {v:?}");
     }
     // A shape's text of more than 1 MiB is refused whole, flags or none.
     let v = crate::eval_on(|s| s.text(&"a".repeat((1 << 20) + 1)), "SHAPETEXT(TheText)");
     assert!(
-        matches!(v, Value::Error(diacraft_calc::CellError::Value)) || matches!(&v, Value::Text(t) if t.len() <= (1 << 20)),
+        matches!(v, Value::Error(rdrawcraft_calc::CellError::Value)) || matches!(&v, Value::Text(t) if t.len() <= (1 << 20)),
         "{:?}",
         v.kind_name()
     );
     let v = crate::eval_on(|s| s.text(&"\t".repeat(200_000)), "SHAPETEXT(TheText,8)");
-    assert!(matches!(v, Value::Error(diacraft_calc::CellError::Value)), "{:?}", v.kind_name());
+    assert!(matches!(v, Value::Error(rdrawcraft_calc::CellError::Value)), "{:?}", v.kind_name());
     within_bound(started);
 }
 
@@ -298,14 +298,14 @@ fn a_picture_costs_no_more_than_its_length() {
     // A picture past the cap is `#VALUE!`; one under it with thousands of placeholders and a huge number is worked in its length.
     let long = "0".repeat(5000);
     let v = crate::eval(&format!("FORMAT(1,\"{long}\")"));
-    assert_eq!(mismatch(&v, &E::Err(diacraft_calc::CellError::Value)), None, "{v:?}");
+    assert_eq!(mismatch(&v, &E::Err(rdrawcraft_calc::CellError::Value)), None, "{v:?}");
     let places = format!("0.{}", "0".repeat(3000));
     let v = crate::eval(&format!("LEN(FORMAT(1E300,\"{places}\"))"));
     assert!(matches!(v, Value::Number(_)), "{v:?}");
     let v = crate::eval(r#"FORMAT(1E300,"0 #/#######")"#);
     assert!(matches!(v, Value::Text(_)), "{v:?}");
     let v = crate::eval(r#"FORMAT(1E12,"dddd d MMMM yyyy")"#);
-    assert_eq!(mismatch(&v, &E::Err(diacraft_calc::CellError::Value)), None, "{v:?}");
+    assert_eq!(mismatch(&v, &E::Err(rdrawcraft_calc::CellError::Value)), None, "{v:?}");
     within_bound(started);
 }
 
@@ -324,7 +324,7 @@ fn a_chain_of_groups_past_the_limit_is_value_and_not_a_hang() {
     let started = Instant::now();
     let (v, _) = evaluate(&doc, SheetRef::Shape(at), crate::probe_addr(), EvalOptions::default(), Budget::default());
     within_bound(started);
-    assert_eq!(mismatch(&v, &E::Err(diacraft_calc::CellError::Value)), None, "{v:?}");
+    assert_eq!(mismatch(&v, &E::Err(rdrawcraft_calc::CellError::Value)), None, "{v:?}");
 }
 
 #[test]
@@ -334,19 +334,19 @@ fn the_caps_hold_at_their_exact_size() {
     let n = |f: &str| crate::eval(f);
     // REPT: exactly 1 MiB passes, one byte more does not.
     assert_eq!(mismatch(&n(&format!("LEN(REPT(\"a\",{cap}))")), &E::N(cap as f64)), None);
-    assert_eq!(mismatch(&n(&format!("REPT(\"a\",{})", cap + 1)), &E::Err(diacraft_calc::CellError::Value)), None);
+    assert_eq!(mismatch(&n(&format!("REPT(\"a\",{})", cap + 1)), &E::Err(rdrawcraft_calc::CellError::Value)), None);
     // CAT: two halves make exactly 1 MiB, one byte more does not.
     let half = cap / 2;
     assert_eq!(mismatch(&n(&format!("LEN(REPT(\"a\",{half})&REPT(\"a\",{half}))")), &E::N(cap as f64)), None);
-    assert_eq!(mismatch(&n(&format!("REPT(\"a\",{half})&REPT(\"a\",{})", half + 1)), &E::Err(diacraft_calc::CellError::Value)), None);
+    assert_eq!(mismatch(&n(&format!("REPT(\"a\",{half})&REPT(\"a\",{})", half + 1)), &E::Err(rdrawcraft_calc::CellError::Value)), None);
     // A picture of exactly 4,096 characters is worked, one more is not.
     let pic = |len: usize| format!("FORMAT(1,\"{}\")", "x".repeat(len));
     assert!(matches!(n(&pic(4096)), Value::Text(_)));
-    assert_eq!(mismatch(&n(&pic(4097)), &E::Err(diacraft_calc::CellError::Value)), None);
+    assert_eq!(mismatch(&n(&pic(4097)), &E::Err(rdrawcraft_calc::CellError::Value)), None);
     // A string read as a formula: 4,096 bytes are read as one (`1+1` is 2, so the sum is 3) and 4,097 are not (`#VALUE!`).
     let padded = |len: usize| format!("\"1+1{}\"+1", " ".repeat(len - 3));
     assert_eq!(mismatch(&n(&padded(4096)), &E::N(3.0)), None, "{:?}", n(&padded(4096)));
-    assert_eq!(mismatch(&n(&padded(4097)), &E::Err(diacraft_calc::CellError::Value)), None, "{:?}", n(&padded(4097)));
+    assert_eq!(mismatch(&n(&padded(4097)), &E::Err(rdrawcraft_calc::CellError::Value)), None, "{:?}", n(&padded(4097)));
 }
 
 /// A chain of `depth` nested shapes, the innermost holding the probe.
@@ -365,9 +365,9 @@ fn group_chain(depth: u32) -> Value {
 
 #[test]
 fn a_group_chain_of_exactly_the_limit_is_carried_and_one_more_is_not() {
-    let limit = diacraft_calc::rules::MAX_FRAME_STEPS as u32;
+    let limit = rdrawcraft_calc::rules::MAX_FRAME_STEPS as u32;
     assert!(matches!(group_chain(limit), Value::Number(_)), "{:?}", group_chain(limit));
-    assert_eq!(mismatch(&group_chain(limit + 1), &E::Err(diacraft_calc::CellError::Value)), None);
+    assert_eq!(mismatch(&group_chain(limit + 1), &E::Err(rdrawcraft_calc::CellError::Value)), None);
 }
 
 #[test]
@@ -541,7 +541,7 @@ fn random_arguments_never_panic_in_any_function() {
         state ^= state << 17;
         (state % n as u64) as usize
     };
-    let names = diacraft_calc::function_names();
+    let names = rdrawcraft_calc::function_names();
     let started = Instant::now();
     let mut calls = 0;
     for name in names {
@@ -570,17 +570,17 @@ fn nested_strings(levels: usize) -> String {
 #[test]
 fn strings_read_as_formulas_nest_to_the_limit_and_no_further() {
     // The innermost `1` is read as a number, and each string above it as a formula: 9 levels are worked (the sum is 10), 10 are not.
-    let limit = diacraft_calc::rules::MAX_STRING_FORMULA_DEPTH;
+    let limit = rdrawcraft_calc::rules::MAX_STRING_FORMULA_DEPTH;
     let at_limit = crate::eval(&nested_strings(limit + 1));
     assert_eq!(mismatch(&at_limit, &E::N((limit + 2) as f64)), None, "{at_limit:?}");
     let past = crate::eval(&nested_strings(limit + 2));
-    assert_eq!(mismatch(&past, &E::Err(diacraft_calc::CellError::Value)), None, "{past:?}");
+    assert_eq!(mismatch(&past, &E::Err(rdrawcraft_calc::CellError::Value)), None, "{past:?}");
 }
 
 #[test]
 fn evalcell_nests_to_the_limit_and_no_further() {
     // `User.R{k}` is `EVALCELL(User.R{k+1}, ...) + 1` and the last is 0: the value at `R0` is the number of calls, 64 at most.
-    let limit = diacraft_calc::rules::MAX_NESTED_EVALUATIONS;
+    let limit = rdrawcraft_calc::rules::MAX_NESTED_EVALUATIONS;
     let chain = |n: usize| {
         let mut shape = ShapeBuilder::new(1);
         for k in 0..n {

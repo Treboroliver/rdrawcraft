@@ -34,7 +34,7 @@ pub const MAX_COMMENT_TEXT_BYTES: usize = 64 * 1024;
 /// Most bytes of text between all the comments of a document: 32 MiB. A project rule.
 pub const MAX_COMMENTS_TEXT_BYTES: usize = 32 * 1024 * 1024;
 
-/// The steps a walk up a chain of replies takes at most before it stops (a hostile `.diacraft` file can hold a chain as long as the file).
+/// The steps a walk up a chain of replies takes at most before it stops (a hostile `.rdrawcraft` file can hold a chain as long as the file).
 const MAX_THREAD_STEPS: usize = 64;
 
 /// What can be wrong with a comment, an author or a list of them.
@@ -90,7 +90,7 @@ pub struct Comment {
     pub author: u32,
     /// The text, with `\n` between its lines.
     pub text: Arc<str>,
-    /// `Date`: when it was written, as the file gave it (`2031-03-07T20:05:09Z` for one DiaCraft writes).
+    /// `Date`: when it was written, as the file gave it (`2031-03-07T20:05:09Z` for one RDrawCraft writes).
     pub date: Arc<str>,
     /// `EditDate`: when the text last changed.
     pub edit_date: Option<Arc<str>>,
@@ -123,7 +123,7 @@ pub struct Comments {
     /// The name of the package part the comments were read from (`/visio/comments.xml`), as the package gave it: **the one part a save into that package rewrites** (the writers never take a part
     /// from a relationship alone, which a file can point anywhere). `None` for comments that were not read from a package part. Not content: two documents that differ in it only are equal.
     pub part: Option<Arc<str>>,
-    /// The threads are DiaCraft's own to record: a reply was made here, or DiaCraft's record of a VSDX file's threads was read. A VSDX file's comments part says no thread
+    /// The threads are RDrawCraft's own to record: a reply was made here, or RDrawCraft's record of a VSDX file's threads was read. A VSDX file's comments part says no thread
     /// So its writer records these, and any threads that the part alone would not be read as. Not content: two documents that differ in it only are equal.
     pub threads_recorded: bool,
     authors: SharedVec<Arc<CommentAuthor>>,
@@ -362,7 +362,7 @@ impl Comments {
         Ok(())
     }
 
-    /// Makes replies of the comments `links` name, `(reply, comment answered)`, and says how many were made (a VSDX file's comments part holds no thread; DiaCraft's own
+    /// Makes replies of the comments `links` name, `(reply, comment answered)`, and says how many were made (a VSDX file's comments part holds no thread; RDrawCraft's own
     /// part says which comments answer which, and a file with none is read by its anchors). A link is made only when both comments are here, the reply is not the comment it answers, neither is a reply already or named as one
     /// by another link, and they are on the same page and the same shape: any other is left out. One pass of the list whatever the number of links.
     pub fn apply_threads(&mut self, links: &[(u32, u32)]) -> usize {

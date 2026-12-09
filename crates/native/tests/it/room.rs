@@ -1,5 +1,5 @@
 //! The room of a save, for the engine that holds the process's memory (the review's finding on the save meter).
-use diacraft_native::{Limits, State, WriteOptions, write};
+use rdrawcraft_native::{Limits, State, WriteOptions, write};
 
 use crate::util::*;
 
@@ -28,7 +28,7 @@ fn the_room_of_a_save_is_what_the_process_leaves_less_what_the_codec_holds_besid
     assert_eq!(error.class(), "too_large");
     assert!(error.to_string().contains("memory"), "{error}");
     // A save made at those limits writes what a save at the defaults writes.
-    let doc = drawing_of(vec![diacraft_doc::Page::new(1, "One"), diacraft_doc::Page::new(2, "Two")]);
+    let doc = drawing_of(vec![rdrawcraft_doc::Page::new(1, "One"), rdrawcraft_doc::Page::new(2, "Two")]);
     let bytes = write_doc(&doc);
     let limits = Limits::for_save(1 << 20).unwrap();
     assert_eq!(write(&doc, &State::default(), None, &WriteOptions { limits, ..WriteOptions::default() }).unwrap().bytes, bytes);

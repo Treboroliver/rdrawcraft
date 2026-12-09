@@ -1,13 +1,13 @@
 //! A dashed or dotted line is a dash in an `.odg`, so another program draws it dashed.
 //!
-//! Every `LinePattern` from 2 to 23 is written as `draw:stroke="dash"` with a `draw:stroke-dash` of DiaCraft's own in `office:styles` (`DiaCraft_20_dash_20_<n>`, and `_20_flat` after it
+//! Every `LinePattern` from 2 to 23 is written as `draw:stroke="dash"` with a `draw:stroke-dash` of RDrawCraft's own in `office:styles` (`RDrawCraft_20_dash_20_<n>`, and `_20_flat` after it
 //! for a flat cap's form), whose lengths are percentages of the line's weight, and is read back as the same pattern. These tests write each route a drawing takes: a new drawing (the model
-//! writer), a drawing read from a file (the splice), a `.diacraft` file saved as an `.odg`, a VSDX drawing saved as an `.odg`, and an `.odg` saved as VSDX.
+//! writer), a drawing read from a file (the splice), a `.rdrawcraft` file saved as an `.odg`, a VSDX drawing saved as an `.odg`, and an `.odg` saved as VSDX.
 
-use diacraft_engine::Session;
-use diacraft_odg::Limits;
-use diacraft_odg::package::Package;
-use diacraft_testkit::package::{PageSpec, VsdxBuilder};
+use rdrawcraft_engine::Session;
+use rdrawcraft_odg::Limits;
+use rdrawcraft_odg::package::Package;
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder};
 use serde_json::{Value, json};
 
 use crate::odg_build::Dir;
@@ -150,7 +150,7 @@ fn check_definitions(styles: &str, table: &[(u32, u32, u32, u32, u32, u32)], suf
     let elements = dash_elements(styles);
     assert_eq!(elements.len(), patterns.len(), "one definition for each pattern the drawing uses: {styles}");
     for &n in patterns {
-        let name = format!("DiaCraft_20_dash_20_{n}{suffix}");
+        let name = format!("RDrawCraft_20_dash_20_{n}{suffix}");
         let found: Vec<&&str> = elements.iter().filter(|e| attribute(e, "draw:name") == Some(name.as_str())).collect();
         assert_eq!(found.len(), 1, "{name} is defined once: {styles}");
         let want = table.iter().find(|row| row.0 == n).unwrap();
@@ -169,7 +169,7 @@ fn every_line_pattern_of_a_new_drawing_is_written_as_a_dash_and_read_back_as_the
     let (content, styles) = parts(&path);
     assert_eq!(content.matches("draw:stroke=\"dash\"").count(), 22, "every one of the 22 patterns is a dash: {content}");
     for n in 2..=23u32 {
-        assert!(content.contains(&format!("draw:stroke-dash=\"DiaCraft_20_dash_20_{n}\"")), "pattern {n} names its dash: {content}");
+        assert!(content.contains(&format!("draw:stroke-dash=\"RDrawCraft_20_dash_20_{n}\"")), "pattern {n} names its dash: {content}");
     }
     let all: Vec<u32> = (2..=23).collect();
     check_definitions(&styles, &ROUND, "", &all);
@@ -264,9 +264,9 @@ fn a_vsdx_drawing_saved_as_odg_writes_each_shapes_pattern_as_a_dash_and_both_pat
     run(&mut s, "file.save_as", json!({ "path": path }));
     let (content, styles) = parts(&path);
     // Each shape's pattern is a dash of its own automatic style, whether the pattern is the shape's own or its style sheet's (the model writer writes what a shape draws with, the cells its
-    // style sheets give it too), and each dash is defined once in `office:styles`. A style sheet of a VSDX drawing is itself written as an empty common style, carried by DiaCraft's data.
+    // style sheets give it too), and each dash is defined once in `office:styles`. A style sheet of a VSDX drawing is itself written as an empty common style, carried by RDrawCraft's data.
     for n in [5, 9] {
-        assert!(content.contains(&format!("draw:stroke-dash=\"DiaCraft_20_dash_20_{n}\"")), "pattern {n} is a dash in a shape's style: {content}");
+        assert!(content.contains(&format!("draw:stroke-dash=\"RDrawCraft_20_dash_20_{n}\"")), "pattern {n} is a dash in a shape's style: {content}");
     }
     check_definitions(&styles, &ROUND, "", &[5, 9]);
     let after = lines(&mut reopened(&path));
@@ -288,11 +288,11 @@ fn an_odg_with_dashes_saved_as_vsdx_keeps_every_pattern() {
 }
 
 #[test]
-fn a_diacraft_file_saved_as_odg_writes_the_dashes_too() {
+fn a_rdrawcraft_file_saved_as_odg_writes_the_dashes_too() {
     let mut s = blank_session();
     rectangles(&mut s, None);
     let dir = Dir::new();
-    let native = dir.path("dashes.diacraft");
+    let native = dir.path("dashes.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": native }));
     let mut from_native = reopened(&native);
     let odg = dir.path("from_native.odg");
@@ -305,7 +305,7 @@ fn a_diacraft_file_saved_as_odg_writes_the_dashes_too() {
     assert_eq!(back.iter().map(|l| l.1).collect::<Vec<_>>(), (2..=23u64).collect::<Vec<_>>());
 }
 
-/// The masters of DiaCraft's own stencils whose line is dashed or dotted, as the drawings a person makes with them hold them: the UML realization, dependency and note link, an ERD
+/// The masters of RDrawCraft's own stencils whose line is dashed or dotted, as the drawings a person makes with them hold them: the UML realization, dependency and note link, an ERD
 /// relationship (whose pattern follows its `Identifying` data), BPMN's message flow and association and Chen's derived attribute. Each is dropped on a page and the drawing saved as `.odg`.
 const DASHED_MASTERS: [(&str, &str); 7] = [
     ("uml-class", "uml-class.realization"),
@@ -364,7 +364,7 @@ fn a_pattern_set_on_a_shape_of_a_file_is_written_into_it_and_a_cap_set_after_it_
     let saved = run(&mut s, "file.save", json!({}));
     assert_eq!(saved["edited"], true, "{saved}");
     let (content, styles) = parts(&path);
-    assert_eq!(content.matches("draw:stroke-dash=\"DiaCraft_20_dash_20_7\"").count(), 1, "{content}");
+    assert_eq!(content.matches("draw:stroke-dash=\"RDrawCraft_20_dash_20_7\"").count(), 1, "{content}");
     check_definitions(&styles, &ROUND, "", &[7]);
     assert_eq!(lines(&mut reopened(&path))[0].1, 7);
     // A flat cap after it: the dash is the flat form, named for it, and the round one that no style names is taken out.
@@ -372,7 +372,7 @@ fn a_pattern_set_on_a_shape_of_a_file_is_written_into_it_and_a_cap_set_after_it_
     run(&mut s, "file.save", json!({}));
     let (content, styles) = parts(&path);
     assert!(
-        content.contains("draw:stroke-dash=\"DiaCraft_20_dash_20_7_20_flat\"") && !content.contains("draw:stroke-dash=\"DiaCraft_20_dash_20_7\""),
+        content.contains("draw:stroke-dash=\"RDrawCraft_20_dash_20_7_20_flat\"") && !content.contains("draw:stroke-dash=\"RDrawCraft_20_dash_20_7\""),
         "{content}"
     );
     check_definitions(&styles, &FLAT, "_20_flat", &[7]);
@@ -382,7 +382,7 @@ fn a_pattern_set_on_a_shape_of_a_file_is_written_into_it_and_a_cap_set_after_it_
     run(&mut s, "shape.format", json!({"ids": [a], "page": page, "line_cap": "round"}));
     run(&mut s, "file.save", json!({}));
     let (content, styles) = parts(&path);
-    assert!(content.contains("draw:stroke-dash=\"DiaCraft_20_dash_20_7\"") && !content.contains("_20_flat"), "{content}");
+    assert!(content.contains("draw:stroke-dash=\"RDrawCraft_20_dash_20_7\"") && !content.contains("_20_flat"), "{content}");
     check_definitions(&styles, &ROUND, "", &[7]);
     // Another pattern: the new dash, and no definition left for the old one.
     run(&mut s, "shape.format", json!({"ids": [a], "page": page, "pattern": 12}));
@@ -408,7 +408,7 @@ fn a_pattern_set_on_a_shape_of_a_flat_drawing_is_written_into_it_with_its_defini
     run(&mut s, "shape.format", json!({"ids": [a], "page": page, "pattern": 13, "line_cap": "flat"}));
     run(&mut s, "file.save", json!({}));
     let text = String::from_utf8(std::fs::read(&path).unwrap()).unwrap();
-    assert_eq!(text.matches("draw:stroke-dash=\"DiaCraft_20_dash_20_13_20_flat\"").count(), 1, "{text}");
+    assert_eq!(text.matches("draw:stroke-dash=\"RDrawCraft_20_dash_20_13_20_flat\"").count(), 1, "{text}");
     check_definitions(&text, &FLAT, "_20_flat", &[13]);
     let back = lines(&mut reopened(&path));
     assert_eq!((back[0].1, back[0].2.as_str()), (13, "flat"), "{back:?}");
@@ -429,7 +429,7 @@ fn a_drawing_with_the_same_dash_on_two_shapes_defines_it_once_and_a_second_save_
     run(&mut s, "shape.format", json!({"ids": ids, "page": page, "pattern": 4}));
     run(&mut s, "file.save", json!({}));
     let (content, styles) = parts(&path);
-    assert_eq!(content.matches("draw:stroke-dash=\"DiaCraft_20_dash_20_4\"").count(), 2, "{content}");
+    assert_eq!(content.matches("draw:stroke-dash=\"RDrawCraft_20_dash_20_4\"").count(), 2, "{content}");
     check_definitions(&styles, &ROUND, "", &[4]);
     let before = std::fs::read(&path).unwrap();
     let again = run(&mut s, "file.save", json!({}));
@@ -438,16 +438,16 @@ fn a_drawing_with_the_same_dash_on_two_shapes_defines_it_once_and_a_second_save_
 }
 
 /// A hand-made drawing whose common styles define a dash of another make (absolute lengths, as LibreOffice writes its own: 0.15 cm marks and gaps on a 0.05 cm line are the table's 3, 3) and
-/// one of DiaCraft's own, and whose shapes `A` (the other make's) and `B` (ours, pattern 4) draw with them.
+/// one of RDrawCraft's own, and whose shapes `A` (the other make's) and `B` (ours, pattern 4) draw with them.
 fn drawing_with_dashes() -> crate::odg_build::Drawing {
     use crate::odg_build::{Drawing, rect_on};
     let common = concat!(
         r#"<draw:stroke-dash draw:name="Fine_20_Dots" draw:display-name="Fine Dots" draw:style="rect" draw:dots1="1" draw:dots1-length="0.15cm" draw:distance="0.15cm"/>"#,
-        r#"<draw:stroke-dash draw:name="DiaCraft_20_dash_20_4" draw:display-name="DiaCraft dash 4" draw:style="rect" draw:dots1="1" draw:dots1-length="700%" draw:dots2="1" draw:dots2-length="0%" draw:distance="500%"/>"#
+        r#"<draw:stroke-dash draw:name="RDrawCraft_20_dash_20_4" draw:display-name="RDrawCraft dash 4" draw:style="rect" draw:dots1="1" draw:dots1-length="700%" draw:dots2="1" draw:dots2-length="0%" draw:distance="500%"/>"#
     );
     let styles = concat!(
         r##"<style:style style:name="gr3" style:family="graphic"><style:graphic-properties draw:fill="solid" draw:fill-color="#3465a4" draw:stroke="dash" draw:stroke-dash="Fine_20_Dots" svg:stroke-width="0.05cm" svg:stroke-color="#000000" draw:auto-grow-height="false"/></style:style>"##,
-        r##"<style:style style:name="gr4" style:family="graphic"><style:graphic-properties draw:fill="solid" draw:fill-color="#cc0000" draw:stroke="dash" draw:stroke-dash="DiaCraft_20_dash_20_4" svg:stroke-width="0.05cm" svg:stroke-color="#000000" draw:auto-grow-height="false"/></style:style>"##
+        r##"<style:style style:name="gr4" style:family="graphic"><style:graphic-properties draw:fill="solid" draw:fill-color="#cc0000" draw:stroke="dash" draw:stroke-dash="RDrawCraft_20_dash_20_4" svg:stroke-width="0.05cm" svg:stroke-color="#000000" draw:auto-grow-height="false"/></style:style>"##
     );
     let mut drawing = Drawing::new().common(common);
     drawing.auto.push_str(styles);
@@ -470,14 +470,14 @@ fn a_file_that_holds_dashes_reads_them_saves_unedited_as_it_was_and_keeps_the_da
     run(&mut s, "shape.format", json!({"ids": ids, "page": page, "line": "#336699"}));
     run(&mut s, "file.save", json!({}));
     let (content, styles) = parts(&path);
-    assert!(content.contains("draw:stroke-dash=\"Fine_20_Dots\"") && content.contains("draw:stroke-dash=\"DiaCraft_20_dash_20_4\""), "{content}");
+    assert!(content.contains("draw:stroke-dash=\"Fine_20_Dots\"") && content.contains("draw:stroke-dash=\"RDrawCraft_20_dash_20_4\""), "{content}");
     assert_eq!(dash_elements(&styles).len(), 2, "{styles}");
     assert_eq!(lines(&mut reopened(&path)).iter().map(|l| l.1).collect::<Vec<_>>(), [9, 4]);
     // The other make's dash set to a pattern of the table is ours now, and its own definition stays (it is another program's, and no save of ours takes it out).
     run(&mut s, "shape.format", json!({"ids": [ids[0]], "page": page, "pattern": 5}));
     run(&mut s, "file.save", json!({}));
     let (content, styles) = parts(&path);
-    assert!(content.contains("draw:stroke-dash=\"DiaCraft_20_dash_20_5\""), "{content}");
+    assert!(content.contains("draw:stroke-dash=\"RDrawCraft_20_dash_20_5\""), "{content}");
     assert!(styles.contains("draw:name=\"Fine_20_Dots\""), "the definition of another make stays: {styles}");
     assert_eq!(lines(&mut reopened(&path)).iter().map(|l| l.1).collect::<Vec<_>>(), [5, 4]);
 }
@@ -496,7 +496,7 @@ fn a_hand_made_odg_with_dashes_and_no_data_of_ours_saved_as_vsdx_keeps_the_patte
     let odg = dir.path("b.odg");
     run(&mut from_vsdx, "file.save_as", json!({ "path": odg }));
     let (content, styles) = parts(&odg);
-    assert!(content.contains("draw:stroke-dash=\"Fine_20_Dots\"") && content.contains("draw:stroke-dash=\"DiaCraft_20_dash_20_4\""), "{content}");
+    assert!(content.contains("draw:stroke-dash=\"Fine_20_Dots\"") && content.contains("draw:stroke-dash=\"RDrawCraft_20_dash_20_4\""), "{content}");
     assert_eq!(dash_elements(&styles).len(), 2, "the definition of the other make as it was, and ours: {styles}");
     assert_eq!(lines(&mut reopened(&odg)).iter().map(|l| l.1).collect::<Vec<_>>(), [9, 4]);
 }
@@ -533,15 +533,18 @@ fn a_style_sheet_whose_line_pattern_was_edited_is_a_dash_with_its_definition_in_
     assert_eq!(lines(&mut s)[0].1, 1, "the shape draws the sheet's solid line");
     run(&mut s, "sheet.set_cells", json!({"style": id, "writes": [{"cell": "LinePattern", "formula": "6"}]}));
     assert_eq!(lines(&mut s)[0].1, 6, "and the dashed one after the sheet's pattern is edited");
-    // A drawing opened from an `.odg` does not save a changed style sheet into it: the `.diacraft` file holds it, and the `.odg` made from that is written anew from the model.
-    let native = dir.path("b.diacraft");
+    // A drawing opened from an `.odg` does not save a changed style sheet into it: the `.rdrawcraft` file holds it, and the `.odg` made from that is written anew from the model.
+    let native = dir.path("b.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": native }));
     let path = dir.path("b.odg");
     run(&mut reopened(&native), "file.save_as", json!({ "path": path }));
     let (content, styles) = parts(&path);
-    assert!(styles.contains("draw:stroke-dash=\"DiaCraft_20_dash_20_6\""), "the common style names the dash another program draws it with: {styles}");
+    assert!(
+        styles.contains("draw:stroke-dash=\"RDrawCraft_20_dash_20_6\""),
+        "the common style names the dash another program draws it with: {styles}"
+    );
     check_definitions(&styles, &ROUND, "", &[6]);
-    assert!(!content.contains("DiaCraft_20_dash"), "the shape follows the style and names no dash of its own: {content}");
+    assert!(!content.contains("RDrawCraft_20_dash"), "the shape follows the style and names no dash of its own: {content}");
     assert_eq!(lines(&mut reopened(&path))[0].1, 6, "and the pattern comes back through the style");
 }
 
@@ -555,7 +558,7 @@ fn a_pattern_the_table_has_no_row_for_is_carried_whole_and_the_pattern_a_formula
         );
     }
     let page = page_id(&s);
-    // 254 is a custom pattern (a master drawn along the line), 24 and 2.5 are numbers the table has no row for: DiaCraft draws them solid and keeps the cell.
+    // 254 is a custom pattern (a master drawn along the line), 24 and 2.5 are numbers the table has no row for: RDrawCraft draws them solid and keeps the cell.
     // The fourth is a formula that works out to 5, a pattern of the table.
     let writes: Vec<Value> = [(ids[0], "254"), (ids[1], "24"), (ids[2], "2.5"), (ids[3], "=GUARD(5)")]
         .iter()
@@ -568,12 +571,12 @@ fn a_pattern_the_table_has_no_row_for_is_carried_whole_and_the_pattern_a_formula
     let path = dir.path("odd.odg");
     run(&mut s, "file.save_as", json!({ "path": path }));
     let (content, styles) = parts(&path);
-    // Only the formula's value is a dash: a number the table has no row for is no dash (the style says nothing of the stroke, and DiaCraft draws those solid).
+    // Only the formula's value is a dash: a number the table has no row for is no dash (the style says nothing of the stroke, and RDrawCraft draws those solid).
     assert_eq!(content.matches("draw:stroke=\"dash\"").count(), 1, "{content}");
-    assert!(content.contains("draw:stroke-dash=\"DiaCraft_20_dash_20_5\""), "{content}");
+    assert!(content.contains("draw:stroke-dash=\"RDrawCraft_20_dash_20_5\""), "{content}");
     check_definitions(&styles, &ROUND, "", &[5]);
     // Every number comes back as it was, and the formula beside the one that has one (a new shape's style cells were written as the constants they work out to, so
-    // a formula in a pattern cell was lost; the dash shows the value and DiaCraft's data carries the formula).
+    // a formula in a pattern cell was lost; the dash shows the value and RDrawCraft's data carries the formula).
     let back = pattern_cells(&reopened(&path));
     assert_eq!(back.iter().map(|c| c.0).collect::<Vec<_>>(), want);
     assert_eq!(back[3], (Some(5.0), Some("GUARD(5)".to_owned())), "the formula comes back with its value: {back:?}");
@@ -597,7 +600,7 @@ fn check_definitions_both(styles: &str, patterns: &[u32]) {
     let elements = dash_elements(styles);
     for &n in patterns {
         for (table, suffix) in [(&ROUND, ""), (&FLAT, "_20_flat")] {
-            let name = format!("DiaCraft_20_dash_20_{n}{suffix}");
+            let name = format!("RDrawCraft_20_dash_20_{n}{suffix}");
             let found: Vec<&&str> = elements.iter().filter(|e| attribute(e, "draw:name") == Some(name.as_str())).collect();
             assert_eq!(found.len(), 1, "{name} is defined once");
             let want = table.iter().find(|row| row.0 == n).unwrap();
@@ -626,26 +629,26 @@ fn a_page_of_connectors_is_written_as_dashes_in_both_forms_and_read_back() {
     assert!(caps.chunks(2).all(|c| c == ["round", "flat"]), "{caps:?}");
 }
 
-/// The black-box look: the page of lines at three weights, written as `.odg` files for LibreOffice to draw, beside DiaCraft's own pictures of the same drawings. Run by hand with `ODG_DASHES_DIR`
+/// The black-box look: the page of lines at three weights, written as `.odg` files for LibreOffice to draw, beside RDrawCraft's own pictures of the same drawings. Run by hand with `ODG_DASHES_DIR`
 /// set to an empty folder, then `soffice --headless --convert-to png` on each `.odg` and look at the pictures side by side.
 #[test]
 #[ignore = "a black-box check against LibreOffice, run by hand with ODG_DASHES_DIR set to an empty folder"]
-fn lo_draws_the_dashes_diacraft_draws() {
+fn lo_draws_the_dashes_rdrawcraft_draws() {
     let folder = std::path::PathBuf::from(std::env::var("ODG_DASHES_DIR").expect("set ODG_DASHES_DIR to an empty folder"));
     std::fs::create_dir_all(&folder).unwrap();
     for weight in [1.0, 2.0, 4.0] {
         let mut s = lines_page(weight);
         let path = folder.join(format!("lines_{weight}pt.odg")).to_str().unwrap().to_owned();
         run(&mut s, "file.save_as", json!({ "path": path }));
-        run(&mut s, "file.export", json!({"path": folder.join(format!("diacraft_{weight}pt.png")).to_str().unwrap(), "dpi": 96}));
+        run(&mut s, "file.export", json!({"path": folder.join(format!("rdrawcraft_{weight}pt.png")).to_str().unwrap(), "dpi": 96}));
         println!("wrote {path} and the picture of it: run LibreOffice on the first, then compare");
     }
     let mut s = blank_session();
     rectangles(&mut s, None);
     let path = folder.join("rectangles.odg").to_str().unwrap().to_owned();
     run(&mut s, "file.save_as", json!({ "path": path }));
-    run(&mut s, "file.export", json!({"path": folder.join("diacraft_rectangles.png").to_str().unwrap(), "dpi": 96}));
-    // The numbers the table has no row for (DiaCraft draws them solid), beside a solid line and a dashed one.
+    run(&mut s, "file.export", json!({"path": folder.join("rdrawcraft_rectangles.png").to_str().unwrap(), "dpi": 96}));
+    // The numbers the table has no row for (RDrawCraft draws them solid), beside a solid line and a dashed one.
     let mut s = blank_session();
     for (k, formula) in ["24", "254", "2.5", "1", "2"].iter().enumerate() {
         let y = 1.0 + 0.6 * k as f64;
@@ -654,12 +657,12 @@ fn lo_draws_the_dashes_diacraft_draws() {
     }
     let path = folder.join("other_numbers.odg").to_str().unwrap().to_owned();
     run(&mut s, "file.save_as", json!({ "path": path }));
-    run(&mut s, "file.export", json!({"path": folder.join("diacraft_other_numbers.png").to_str().unwrap(), "dpi": 96}));
+    run(&mut s, "file.export", json!({"path": folder.join("rdrawcraft_other_numbers.png").to_str().unwrap(), "dpi": 96}));
 }
 
 /// The value a cell of the shape `id` of the first page reads, through its master and its styles (the cached value, which a command's recalculation keeps current).
 fn resolved(s: &Session, id: u32, cell: &str) -> f64 {
-    use diacraft_doc::{CellAddr, Owner, Resolver, SheetRef};
+    use rdrawcraft_doc::{CellAddr, Owner, Resolver, SheetRef};
     let doc = s.document().unwrap();
     let page = doc.pages.iter().find(|p| !p.background).unwrap().id;
     let at = doc.find_shape(Owner::Page(page), id).unwrap_or_else(|| panic!("no shape {id}"));
@@ -669,7 +672,7 @@ fn resolved(s: &Session, id: u32, cell: &str) -> f64 {
 
 /// The formula that runs for the cell `cell` of the shape `id` of the first page, its own or its master's.
 fn running_formula(s: &Session, id: u32, cell: &str) -> Option<String> {
-    use diacraft_doc::{CellAddr, Owner, Resolver, SheetRef};
+    use rdrawcraft_doc::{CellAddr, Owner, Resolver, SheetRef};
     let doc = s.document().unwrap();
     let page = doc.pages.iter().find(|p| !p.background).unwrap().id;
     let at = doc.find_shape(Owner::Page(page), id).unwrap_or_else(|| panic!("no shape {id}"));
@@ -701,7 +704,7 @@ fn a_formula_the_master_gives_a_new_shape_for_its_pattern_and_its_ends_is_kept_b
     run(&mut s, "file.save_as", json!({ "path": path }));
     let (content, styles) = parts(&path);
     assert_eq!(
-        content.matches("draw:stroke-dash=\"DiaCraft_20_dash_20_2\"").count(),
+        content.matches("draw:stroke-dash=\"RDrawCraft_20_dash_20_2\"").count(),
         1,
         "the dash shows the value the formula works out to: {content}"
     );
@@ -766,7 +769,7 @@ fn a_new_shape_that_takes_its_cap_from_the_theme_style_names_the_dash_for_that_c
     run(&mut s, "file.save", json!({}));
     let (content, styles) = parts(&path);
     assert!(
-        content.contains("draw:stroke-dash=\"DiaCraft_20_dash_20_5_20_flat\"") && !content.contains("draw:stroke-dash=\"DiaCraft_20_dash_20_5\""),
+        content.contains("draw:stroke-dash=\"RDrawCraft_20_dash_20_5_20_flat\"") && !content.contains("draw:stroke-dash=\"RDrawCraft_20_dash_20_5\""),
         "the dash is the form a flat cap draws, so a program that draws butt where the file states no cap shows the marks as they are: {content}"
     );
     check_definitions(&styles, &FLAT, "_20_flat", &[5]);
@@ -784,7 +787,7 @@ fn a_new_shape_that_takes_a_round_or_a_square_cap_from_the_theme_style_states_it
         let path = dir.write("a.odg", &plain_drawing().bytes());
         let mut s = reopened(&path);
         run(&mut s, "theme.apply", json!({"theme": "fernwood", "scope": "all"}));
-        let style = diacraft_engine::theme::theme_style_id(s.document().unwrap()).unwrap();
+        let style = rdrawcraft_engine::theme::theme_style_id(s.document().unwrap()).unwrap();
         run(&mut s, "sheet.set_cells", json!({"style": style, "writes": [{"cell": "LineCap", "formula": cap.to_string()}]}));
         let page = page_id(&s);
         let id = run(&mut s, "shape.drop", json!({"master": "rectangle", "page": page, "x": 4.0, "y": 6.0}))["id"].as_u64().unwrap();
@@ -795,7 +798,7 @@ fn a_new_shape_that_takes_a_round_or_a_square_cap_from_the_theme_style_states_it
         let (content, styles) = parts(&path);
         assert!(content.contains(&format!("svg:stroke-linecap=\"{word}\"")), "{word}: the cap is stated: {content}");
         assert!(
-            content.contains("draw:stroke-dash=\"DiaCraft_20_dash_20_5\"") && !content.contains("_20_flat"),
+            content.contains("draw:stroke-dash=\"RDrawCraft_20_dash_20_5\"") && !content.contains("_20_flat"),
             "{word}: the table's own form: {content}"
         );
         check_definitions(&styles, &ROUND, "", &[5]);
@@ -827,7 +830,7 @@ fn a_fraction_in_a_pattern_cell_reads_as_the_solid_line_and_the_foreground_fill_
 }
 
 /// The black-box look at an inherited cap: a drawing of one shape that takes its cap from the `Theme` style and holds a dash of its own, saved as `.odg` for LibreOffice to draw beside
-/// DiaCraft's own picture. Run by hand with `ODGDASH_FOLLOW_DIR` set to an empty folder, then `soffice --headless --convert-to png` on the `.odg` files.
+/// RDrawCraft's own picture. Run by hand with `ODGDASH_FOLLOW_DIR` set to an empty folder, then `soffice --headless --convert-to png` on the `.odg` files.
 #[test]
 #[ignore = "a black-box check against LibreOffice, run by hand with ODGDASH_FOLLOW_DIR set to an empty folder"]
 fn lo_draws_the_dash_of_a_shape_that_takes_its_cap_from_the_theme_style() {
@@ -839,7 +842,7 @@ fn lo_draws_the_dash_of_a_shape_that_takes_its_cap_from_the_theme_style() {
         let mut s = reopened(&path);
         run(&mut s, "theme.apply", json!({"theme": "fernwood", "scope": "all"}));
         let page = page_id(&s);
-        // A dash of each kind with a dot in it (3, 5 and 9), on lines, so a mark a weight short shows against the picture of DiaCraft's own.
+        // A dash of each kind with a dot in it (3, 5 and 9), on lines, so a mark a weight short shows against the picture of RDrawCraft's own.
         for (k, pattern) in [3u32, 5, 9, 2].iter().enumerate() {
             let y = 5.0 + 0.8 * k as f64;
             let id =
@@ -847,7 +850,7 @@ fn lo_draws_the_dash_of_a_shape_that_takes_its_cap_from_the_theme_style() {
             run(&mut s, "shape.format", json!({"ids": [id], "page": page, "pattern": pattern, "weight": weight}));
         }
         run(&mut s, "file.save", json!({}));
-        run(&mut s, "file.export", json!({"path": folder.join(format!("diacraft_theme_cap_{name}.png")).to_str().unwrap(), "dpi": 96}));
+        run(&mut s, "file.export", json!({"path": folder.join(format!("rdrawcraft_theme_cap_{name}.png")).to_str().unwrap(), "dpi": 96}));
         println!("wrote {path} and the picture of it");
     }
 }

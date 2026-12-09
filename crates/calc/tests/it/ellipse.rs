@@ -6,15 +6,15 @@
 
 use std::f64::consts::{FRAC_PI_2, PI};
 
-use diacraft_calc::CellError::{Num, Value as Bad};
-use diacraft_calc::{
+use rdrawcraft_calc::CellError::{Num, Value as Bad};
+use rdrawcraft_calc::{
     Budget, Calculator, CellAddress, CellKind, EvalCtx, EvalOptions, Evaluator, OperandMode, RecalcReport, SaltPolicy, Value, recalc_all_salted,
     recalc_all_with,
 };
-use diacraft_doc::{CellAddr, Document, Owner, RowKey, ShapeRef, SheetRef};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
-use diacraft_units::Unit;
-use diacraft_units::Unit::AngleDefault;
+use rdrawcraft_doc::{CellAddr, Document, Owner, RowKey, ShapeRef, SheetRef};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_units::Unit;
+use rdrawcraft_units::Unit::AngleDefault;
 
 use crate::{E, check_table, check_table_on, probe_addr};
 
@@ -130,8 +130,8 @@ fn theta_the_other_invalid_arguments_are_num_and_an_error_argument_comes_back() 
         ("E4", "_ELLIPSE_THETA(0.5,2,4,2,8,-2)", E::Err(Num)),
         ("E4", "_ELLIPSE_THETA(0.5,2,4,2,0,0)", E::Err(Num)),
         ("E4", "_ELLIPSE_THETA(0.5,1,4,2,0,0)", E::Err(Num)),
-        ("E4", "_ELLIPSE_THETA(1/0,2,4,2,8,2)", E::Err(diacraft_calc::CellError::DivZero)),
-        ("E4", "_ELLIPSE_THETA(0.5,2,4,2,8,1/0)", E::Err(diacraft_calc::CellError::DivZero)),
+        ("E4", "_ELLIPSE_THETA(1/0,2,4,2,8,2)", E::Err(rdrawcraft_calc::CellError::DivZero)),
+        ("E4", "_ELLIPSE_THETA(0.5,2,4,2,8,1/0)", E::Err(rdrawcraft_calc::CellError::DivZero)),
     ]);
 }
 
@@ -265,7 +265,7 @@ fn ecc_invalid_arguments() {
         ("E4", "_ELLIPSE_ECC(0.5,2,4,2,0,0,0)", E::Err(Num)),
         ("E4", "_ELLIPSE_ECC(0.5,2,4,2,8,2)", E::Err(Bad)),
         ("E4", "_ELLIPSE_ECC(0.5,2,4,2,8,2,0,0)", E::Err(Bad)),
-        ("E4", "_ELLIPSE_ECC(0.5,2,4,2,8,2,1/0)", E::Err(diacraft_calc::CellError::DivZero)),
+        ("E4", "_ELLIPSE_ECC(0.5,2,4,2,8,2,1/0)", E::Err(rdrawcraft_calc::CellError::DivZero)),
     ]);
     // The scales that are not finite: `sy` overflows.
     assert!(matches!(crate::eval("_ELLIPSE_ECC(0.3,2,1,1E-307,2,100,0)"), Value::Error(Num)));
@@ -484,7 +484,7 @@ fn a_cell_that_is_no_c_or_d_is_compared_raw() {
 struct Echo;
 
 impl Calculator for Echo {
-    fn calculate(&mut self, ev: &mut Evaluator<'_, '_>, at: &CellAddress) -> std::sync::Arc<diacraft_calc::CellEval> {
+    fn calculate(&mut self, ev: &mut Evaluator<'_, '_>, at: &CellAddress) -> std::sync::Arc<rdrawcraft_calc::CellEval> {
         let mut e = (*ev.evaluate_cell(at)).clone();
         if e.kind == CellKind::Formula {
             if let Some(saved) = e.saved.clone() {
@@ -506,7 +506,7 @@ fn the_echo_control_still_fails_an_echo() {
     let doc = arc_document(&wrong);
     let native = recalc_all_with(&doc, &Budget::default(), cached());
     assert_eq!((native.agreed, native.differed.len(), native.agreed_by_curve), (0, 6, 0), "{native:?}");
-    let echo = diacraft_calc::recalc_all_using(&doc, &Budget::default(), cached(), &mut Echo);
+    let echo = rdrawcraft_calc::recalc_all_using(&doc, &Budget::default(), cached(), &mut Echo);
     assert_eq!((echo.agreed, echo.differed.len()), (6, 0), "an echo agrees with whatever the file says: {echo:?}");
 }
 
@@ -525,7 +525,7 @@ fn the_real_salt_catches_every_salted_ellipse_cell_and_an_echo_misses_every_one(
         .collect();
     let doc = arc_document(&rows);
     let policy = SaltPolicy { seed: 7, one_in: 1 };
-    let native = recalc_all_salted(&doc, &Budget::default(), cached(), &mut diacraft_calc::Native, Some(policy));
+    let native = recalc_all_salted(&doc, &Budget::default(), cached(), &mut rdrawcraft_calc::Native, Some(policy));
     assert_eq!((native.agreed, native.differed.len()), (6, 0), "the cells agree unsalted: {native:?}");
     let s = &native.real_salt;
     assert_eq!(s.salted, 6, "{s:?}");
@@ -543,7 +543,7 @@ fn a_salted_angle_of_a_circle_is_an_allowance_and_not_a_miss() {
     let args = "0.5,1,3,3,6,6";
     let (c, d) = rule(args, "0");
     let doc = arc_document(&[saved_row(args, 2, c, d)]);
-    let r = recalc_all_salted(&doc, &Budget::default(), cached(), &mut diacraft_calc::Native, Some(SaltPolicy { seed: 7, one_in: 1 }));
+    let r = recalc_all_salted(&doc, &Budget::default(), cached(), &mut rdrawcraft_calc::Native, Some(SaltPolicy { seed: 7, one_in: 1 }));
     let s = &r.real_salt;
     assert_eq!((r.agreed, r.differed.len(), s.missed), (2, 0, 0), "{r:?}");
     assert_eq!(s.salted, s.caught + s.by_allowance, "{s:?}");
@@ -603,8 +603,8 @@ fn a_budget_smaller_than_the_arcs_ends_the_run_inside_it() {
 /// A cell nothing read is left as it was.
 #[test]
 fn a_resize_of_the_shape_works_c_and_then_d_out_again() {
-    use diacraft_calc::{changes_between, commit_changed};
-    use diacraft_doc::{CellEdit, Lookup, Value as DocValue, WriteOrigin};
+    use rdrawcraft_calc::{changes_between, commit_changed};
+    use rdrawcraft_doc::{CellEdit, Lookup, Value as DocValue, WriteOrigin};
 
     let args = "2.5,4,3,1,Width,Height";
     let (c_old, d_old) =
@@ -643,7 +643,7 @@ fn a_resize_of_the_shape_works_c_and_then_d_out_again() {
 
 /// The saved text of a cell of the arc row `row`.
 fn saved_text(doc: &Document, name: &str, row: u32) -> String {
-    use diacraft_doc::Lookup;
+    use rdrawcraft_doc::Lookup;
     let shape = doc.find_shape(Owner::Page(1), 1).unwrap();
     match doc.shape(&shape).unwrap().sheet.lookup(&CellAddr::in_row("Geometry", Some(0), RowKey::Ix(row), name)) {
         Lookup::Found(cell) => cell.value.as_ref().unwrap().text().to_owned(),
@@ -653,7 +653,7 @@ fn saved_text(doc: &Document, name: &str, row: u32) -> String {
 
 /// Writes `value` to a cell of the shape.
 fn write(doc: &mut Document, name: &str, value: &str) {
-    use diacraft_doc::{CellEdit, Value as DocValue, WriteOrigin};
+    use rdrawcraft_doc::{CellEdit, Value as DocValue, WriteOrigin};
     let shape = doc.find_shape(Owner::Page(1), 1).unwrap();
     doc.write_cell(&SheetRef::Shape(shape), &CellAddr::direct(name), CellEdit::Value(DocValue::from_text(value)), WriteOrigin::Drawing).unwrap();
 }
@@ -663,7 +663,7 @@ fn write(doc: &mut Document, name: &str, value: &str) {
 /// chose): the bytes of the cells are the file's, and nothing is written. A pair that is another ellipse is written, which is what a recalculation is for.
 #[test]
 fn a_commit_keeps_a_saved_pair_that_names_the_same_ellipse() {
-    use diacraft_calc::{Scope, commit_in};
+    use rdrawcraft_calc::{Scope, commit_in};
 
     // (the resize, the angle the file holds, the ratio it holds): the half turn; the circle kept in proportion at another angle; a circle stretched
     // upward held at its longer axis; the same held at the other end of the x-axis; and a nearly round ellipse at the angle rounding chose.
@@ -693,7 +693,7 @@ fn a_commit_keeps_a_saved_pair_that_names_the_same_ellipse() {
 /// the rule's ratio, as any recalculation of a cell does: the control.
 #[test]
 fn a_whole_page_pass_that_changed_no_argument_leaves_the_reciprocal_family_as_saved() {
-    use diacraft_calc::{Changes, commit_changed};
+    use rdrawcraft_calc::{Changes, commit_changed};
 
     // A circle made 3 by 3 and now 1.5 by 2: the rule says (0, 0.75), and the family holds the ratio the other way up.
     let args = "0.5,1,3,3,Width,Height";
@@ -722,8 +722,8 @@ fn a_whole_page_pass_that_changed_no_argument_leaves_the_reciprocal_family_as_sa
 /// words for a page that is a copy and for the very page; and does not when the page was edited as well, or the masters were.
 #[test]
 fn an_edit_of_the_styles_alone_leaves_the_arcs_untouched_and_any_other_whole_page_edit_does_not() {
-    use diacraft_calc::changes_between;
-    use diacraft_testkit::build::StyleBuilder;
+    use rdrawcraft_calc::changes_between;
+    use rdrawcraft_testkit::build::StyleBuilder;
 
     let page = || PageBuilder::new().shape(arc_shape(&[saved_row("0.5,1,3,3,Width,Height", 2, 0.0, 1.0)]));
     let with_style = |weight: &str| DocBuilder::new().style(7, StyleBuilder::new().cell("LineWeight", weight)).page(1, page());
@@ -757,7 +757,7 @@ fn an_edit_of_the_styles_alone_leaves_the_arcs_untouched_and_any_other_whole_pag
 /// the new size), and writes nothing else: the angle that came out as it was keeps its text.
 #[test]
 fn a_resize_writes_the_rules_pair_where_the_file_held_the_reciprocal() {
-    use diacraft_calc::{changes_between, commit_changed};
+    use rdrawcraft_calc::{changes_between, commit_changed};
 
     let args = "0.5,1,3,3,Width,Height";
     let d_rule = number("_ELLIPSE_ECC(0.5,1,3,3,1.5,2,0)");
@@ -776,7 +776,7 @@ fn a_resize_writes_the_rules_pair_where_the_file_held_the_reciprocal() {
 /// does not keep a pair the curve rule would not have agreed: the rule is for the elliptical arcs' own pair.
 #[test]
 fn the_curve_rule_is_for_elliptical_arc_rows_and_a_d_that_reads_the_rows_own_c() {
-    use diacraft_calc::{Scope, commit_in};
+    use rdrawcraft_calc::{Scope, commit_in};
 
     // The half turn, in a row of each type.
     let args = "0.5,2,4,2,8,2";

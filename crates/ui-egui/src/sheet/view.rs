@@ -12,8 +12,8 @@
 
 use std::collections::{HashMap, HashSet};
 
-use diacraft_engine::doc::{Document, Resolver, RowKey, SheetRef};
-use diacraft_engine::sheetview::{CellView, Counts, Line, Options, Outline, Place, SectionInfo, Slot, read_lines};
+use rdrawcraft_engine::doc::{Document, Resolver, RowKey, SheetRef};
+use rdrawcraft_engine::sheetview::{CellView, Counts, Line, Options, Outline, Place, SectionInfo, Slot, read_lines};
 
 use super::pairs::{EngineLines, VSlot, Visual};
 
@@ -366,7 +366,7 @@ impl View {
 
 #[cfg(test)]
 mod tests {
-    use diacraft_engine::sheetview::Counts;
+    use rdrawcraft_engine::sheetview::Counts;
 
     use super::*;
 

@@ -1,7 +1,7 @@
 //! The rest of the review's fixes to the engine's `.odg` path: the way out of a refusal and the warnings at the time of the action
 //! And the behaviours the review's mutants showed no test held (the masters a drop adds, the file's stamp after a save, the stencils an open puts back).
 
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value, json};
 
 use crate::odg_build::{Dir, id_of, open_drawing};
@@ -119,7 +119,7 @@ fn a_curved_connector_does_not_warn_when_it_is_made_and_is_saved() {
 }
 
 /// **The page's connector style is saved** (before it, the page's own cells were not written and the save was refused for them): `connector.style` with no `ids`
-/// changes the page's own cells, which DiaCraft's document file carries. The answer says nothing of the page, for straight, right-angled and curved (which warned until
+/// changes the page's own cells, which RDrawCraft's document file carries. The answer says nothing of the page, for straight, right-angled and curved (which warned until
 ///); the drawing saves, reads back and saves again as no edit; a style on connectors by `ids`, a style that changes nothing and a drawing that is not an `.odg` say
 /// nothing.
 #[test]
@@ -202,7 +202,7 @@ fn opening_an_odg_after_a_template_has_the_built_in_stencils_as_a_drawing_has_th
     let mut s = Session::new();
     run(&mut s, "file.new", json!({ "template": "Basic Flowchart" }));
     let after_template: Vec<&str> = s.stencils().open_builtins().to_vec();
-    let default: Vec<&str> = diacraft_engine::stencil::stencils().iter().filter(|st| st.default_open).map(|st| st.id).collect();
+    let default: Vec<&str> = rdrawcraft_engine::stencil::stencils().iter().filter(|st| st.default_open).map(|st| st.id).collect();
     assert_ne!(after_template, default, "the template opens them in an order of its own: {after_template:?}");
     let dir = Dir::new();
     let path = dir.write("a.odg", &four().bytes());
@@ -214,7 +214,7 @@ fn opening_an_odg_after_a_template_has_the_built_in_stencils_as_a_drawing_has_th
 /// parameter (`file.save_as` is the command with a name to be bad).
 #[test]
 fn a_vsdx_drawing_called_odg_is_refused_by_file_save_as_a_failure_with_a_way_out_and_by_save_as_as_a_bad_name() {
-    use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape};
+    use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape};
     let dir = Dir::new();
     let vsdx = VsdxBuilder::new().page(PageSpec::new(1, "First").shapes(&shape(5, r#"<Cell N="Width" V="2.50"/>"#))).build();
     let mut s = crate::odg_build::open_bytes_in(&dir, "v.odg", &vsdx);

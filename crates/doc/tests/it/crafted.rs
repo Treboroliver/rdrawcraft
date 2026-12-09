@@ -2,23 +2,23 @@
 //! and run under a hang guard (a minute: tests have raced under load before, and no cost is held to a time; the work each does when it is
 //! right is a second or two at most at load 50). A fuzz of random documents does not build these.
 //!
-//! Where the claim is "linear" or "copies nothing", the test counts: the resolver's own counters, the work counters of `diacraft_doc::work`,
+//! Where the claim is "linear" or "copies nothing", the test counts: the resolver's own counters, the work counters of `rdrawcraft_doc::work`,
 //! and what a write left shared, none of which depends on the speed of the machine.
 
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellAddr, CellEdit, CellName, Connect, Document, Master, Owner, Page, Resolver, Row, Section, SectionKey, Shape, SheetRef, Source, Style,
     Value, WriteOrigin,
 };
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 
 /// The hang guard for one crafted case: no measure of cost, which is counted.
 const LIMIT: Duration = Duration::from_secs(60);
 
 fn page_shape(path: &[u32]) -> SheetRef {
-    SheetRef::Shape(diacraft_doc::ShapeRef { owner: Owner::Page(1), path: path.to_vec() })
+    SheetRef::Shape(rdrawcraft_doc::ShapeRef { owner: Owner::Page(1), path: path.to_vec() })
 }
 
 /// Fails the test when `start` is older than the bound: called inside a loop, so that a hang is a failure after a minute and not after hours.
@@ -37,7 +37,7 @@ fn with_cell(shape: &mut Shape, name: &str, cell: Cell) {
 /// is the shape of `ID` 1000+c.
 fn instance_with_half_the_members(n: u32) -> Document {
     let mut group = Shape::new(1);
-    group.kind = diacraft_doc::ShapeType::Group;
+    group.kind = rdrawcraft_doc::ShapeType::Group;
     let mut children = Vec::with_capacity(n as usize);
     // One parsed formula, shared by every child, as a master of many identical parts shares it.
     let pin = Cell::with_formula("Sheet.1!Width", Some(Value::from_text("1")));
@@ -73,7 +73,7 @@ fn a_sheet_n_for_every_member_of_a_big_instance_is_linear_and_not_quadratic() {
     let n = 160_000;
     let doc = instance_with_half_the_members(n);
     let resolver = Resolver::new(&doc);
-    let instance = diacraft_doc::ShapeRef { owner: Owner::Page(1), path: vec![0] };
+    let instance = rdrawcraft_doc::ShapeRef { owner: Owner::Page(1), path: vec![0] };
     let start = Instant::now();
     let mut asked = 0_u64;
     for m in 0..n / 2 {
@@ -120,7 +120,7 @@ fn nest(first: u32, length: u32, stand_for: bool, shift: u32) -> Shape {
 fn deep_master(chains: u32, length: u32) -> Document {
     let tree = |stand_for: bool| {
         let mut group = Shape::new(if stand_for { 40 } else { 1 });
-        group.kind = diacraft_doc::ShapeType::Group;
+        group.kind = rdrawcraft_doc::ShapeType::Group;
         group.children = (0..chains).map(|c| Arc::new(nest(2 + c * length, length, stand_for, 50_000_000))).collect();
         group
     };
@@ -137,7 +137,7 @@ fn deep_master(chains: u32, length: u32) -> Document {
 
 /// Asks `Sheet.N` for the deepest shape of each chain: the first read of the instance maps the master's shapes and the instance's members.
 fn read_the_deepest(doc: &Document, resolver: &Resolver<'_>, chains: u32, length: u32) {
-    let rebind = diacraft_doc::Rebind { instance: diacraft_doc::ShapeRef { owner: Owner::Page(1), path: vec![0] }, master: 1 };
+    let rebind = rdrawcraft_doc::Rebind { instance: rdrawcraft_doc::ShapeRef { owner: Owner::Page(1), path: vec![0] }, master: 1 };
     for c in 0..chains {
         let deepest = 2 + c * length + (length - 1);
         let got = resolver.rebind(&rebind, deepest).unwrap_or_else(|| panic!("no member for {deepest}"));
@@ -228,7 +228,7 @@ fn a_master_of_many_deleted_shapes_is_scanned_once_for_its_one_live_shape() {
     for i in 0..5_000_u32 {
         in_time(start, "instances of a master of deleted shapes", u64::from(i));
         let r = resolver.resolve(&page_shape(&[i]), &CellAddr::direct("PinX")).unwrap();
-        assert!(matches!(r.formula.source, diacraft_doc::Source::Master(_)));
+        assert!(matches!(r.formula.source, rdrawcraft_doc::Source::Master(_)));
     }
     eprintln!("5,000 instances of a master of 200,000 shapes, all but one deleted: {:?} in all", start.elapsed());
     assert_eq!(resolver.stats().single_scans, 1, "{:?}", resolver.stats());
@@ -321,7 +321,7 @@ fn the_rows_of_a_big_section_held_in_the_last_style_of_a_long_chain_end() {
     let rows = resolver.effective_rows(&page_shape(&[0]), &SectionKey::new("Character", None)).unwrap();
     assert_eq!(rows.len(), 16_384);
     assert!(rows.iter().all(|r| r.cells.len() == 17));
-    assert!(rows.iter().all(|r| matches!(r.cells[0].1.formula.source, diacraft_doc::Source::Style { id: 63, .. })), "from the last style");
+    assert!(rows.iter().all(|r| matches!(r.cells[0].1.formula.source, rdrawcraft_doc::Source::Style { id: 63, .. })), "from the last style");
     in_time(start, "effective rows", 0);
     eprintln!("effective rows of 16,384 x 17 cells in the last style of a chain of 64: {:?}", start.elapsed());
     assert!(resolver.stats().flag_walks <= 64, "{:?}", resolver.stats());
@@ -332,18 +332,18 @@ fn sections_that_no_cell_is_in_do_not_make_a_read_through_the_chain_cost_more() 
     // The review: a row read through 63 styles with 1,023 sections each took 53 µs against 2.1 µs without them, since each step scanned
     // the sections. Each sheet with many sections is indexed once; a read finds its section by name in the index.
     let reads = 20_000_u32;
-    // Counted, not timed: the sections a scan looked at (`diacraft_doc::work`) and the indexes built.
+    // Counted, not timed: the sections a scan looked at (`rdrawcraft_doc::work`) and the indexes built.
     let cost = |extra: u32| {
         let doc = rows_in_the_last_style(64, extra);
         let resolver = Resolver::new(&doc);
-        let addr = CellAddr::in_row("Character", None, diacraft_doc::RowKey::Ix(5), "Size");
+        let addr = CellAddr::in_row("Character", None, rdrawcraft_doc::RowKey::Ix(5), "Size");
         let start = Instant::now();
-        diacraft_doc::work::reset();
+        rdrawcraft_doc::work::reset();
         for read in 0..reads {
             in_time(start, "reads past sections", u64::from(read));
             assert!(resolver.resolve(&page_shape(&[0]), &addr).is_some());
         }
-        (diacraft_doc::work::sections_examined(), resolver.stats())
+        (rdrawcraft_doc::work::sections_examined(), resolver.stats())
     };
     let (plain, _) = cost(0);
     let (heavy, stats) = cost(1_023);

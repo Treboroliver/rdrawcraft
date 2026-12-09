@@ -2,7 +2,7 @@
 //! `svg:d` rows): across a change of the page's height the splice writer keeps the path of a connector no edit touched, **shifted**.
 //!
 //! A height edit keeps `PinY`, so every shape and every connector end moves down the page by `dh` in the file's top-left frame. A connector no edit touched keeps its own path
-//! through it: its `svg:d` is shifted by `dh` (in the relative form DiaCraft and LibreOffice write the first absolute `M` moves and the relative steps do not; in a path of
+//! through it: its `svg:d` is shifted by `dh` (in the relative form RDrawCraft and LibreOffice write the first absolute `M` moves and the relative steps do not; in a path of
 //! absolute points every point moves), its `svg:viewBox` is as it was, its `draw:line-skew` is kept, and its ends move as R8 says. Written anew from its cells, as
 //! the writer did before, it lost the skew, and a program that works out a connector's legs from its type and skew drew them elsewhere. A connector whose route has a hop, kept
 //! through a height change, keeps its path shifted too, with the word it was kept with while the hop is in the model. A width change moves nothing.
@@ -11,8 +11,8 @@
 //! h 2000 v 1000"`, begin (4, 10) cm and end (11, 7)) is built by hand, with the model's rows set by hand where a vector says so. Every case compares the bytes of the saved
 //! file with the file's own, so a writer that echoes the file, or writes every connector anew, fails each of them.
 
-use diacraft_doc::Document;
-use diacraft_odg::SaveNote;
+use rdrawcraft_doc::Document;
+use rdrawcraft_odg::SaveNote;
 
 use crate::drawing::Drawing;
 use crate::write_core::{Open, num_of, open, part, set_num, shape_mut};
@@ -54,7 +54,7 @@ fn vector_model(doc: &Document, by_cm: f64, hop: bool) -> Document {
     doc
 }
 
-fn k2_tag(w: &diacraft_odg::Written) -> String {
+fn k2_tag(w: &rdrawcraft_odg::Written) -> String {
     tag_of(&part(&w.bytes, "content.xml"), "K2").to_owned()
 }
 
@@ -184,8 +184,8 @@ fn a_path_of_two_subpaths_is_shifted_at_each_height_change_and_never_named() {
     let o = open(&Drawing::a4().page(&format!(
         "<draw:connector draw:name=\"C\" draw:line-skew=\"0.5cm\" svg:x1=\"2cm\" svg:y1=\"2cm\" svg:x2=\"6cm\" svg:y2=\"4cm\" svg:d=\"{d}\" svg:viewBox=\"0 0 4001 2001\"><text:p/></draw:connector>"
     )));
-    let tag_of_c = |w: &diacraft_odg::Written| tag_of(&part(&w.bytes, "content.xml"), "C").to_owned();
-    let mut last: Option<diacraft_odg::Written> = None;
+    let tag_of_c = |w: &rdrawcraft_odg::Written| tag_of(&part(&w.bytes, "content.xml"), "C").to_owned();
+    let mut last: Option<rdrawcraft_odg::Written> = None;
     for (by, want) in [
         (2.0, "M 2000 4000 L 4000 4000 M 4000 5000 L 6000 6000"),
         (3.0, "M 2000 5000 L 4000 5000 M 4000 6000 L 6000 7000"),
@@ -660,8 +660,8 @@ fn a_curved_connector_whose_route_changed_is_written_anew_with_the_page_as_it_wa
         let rows = &mut std::sync::Arc::make_mut(section).rows;
         let curve = std::sync::Arc::make_mut(rows.get_mut(1).unwrap());
         curve.cells.insert(
-            diacraft_doc::CellName::new("E"),
-            diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("NURBS(1,3,1,1,0.5,0.5,0,1,1,0.5,0,1)")),
+            rdrawcraft_doc::CellName::new("E"),
+            rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("NURBS(1,3,1,1,0.5,0.5,0,1,1,0.5,0,1)")),
         );
     }
     let saved = save(&doc, &o);
@@ -724,7 +724,7 @@ fn a_hair_taller(o: &Open) -> Document {
     let page = std::sync::Arc::make_mut(doc.pages.get_mut(0).unwrap());
     let sheet = std::sync::Arc::make_mut(&mut page.sheet);
     let height = sheet.cell("PageHeight").and_then(|c| c.value.as_ref()?.number()).unwrap();
-    sheet.cells.get_mut("PageHeight").unwrap().value = diacraft_doc::Value::from_number(height + 1.0e-9);
+    sheet.cells.get_mut("PageHeight").unwrap().value = rdrawcraft_doc::Value::from_number(height + 1.0e-9);
     doc
 }
 
@@ -748,7 +748,7 @@ fn a_shift_too_small_to_change_the_path_writes_no_attribute() {
 
 /// The least `Limits::max_write_memory` that lets a save of `doc` from `o` through, by bisection, and the words of the refusal one byte below it.
 fn least_memory(o: &Open, doc: &Document) -> (u64, String) {
-    use diacraft_odg::{Limits, OriginalPackage, WriteOptions, write_with};
+    use rdrawcraft_odg::{Limits, OriginalPackage, WriteOptions, write_with};
     let with = |limit: u64| {
         let options = WriteOptions { limits: Limits { max_write_memory: limit, ..Limits::default() }, ..WriteOptions::default() };
         write_with(doc, Some(&OriginalPackage { bytes: &o.bytes, index: &o.index }), &options)
@@ -860,7 +860,7 @@ fn the_cost_of_a_page_that_grows_is_linear_in_its_connectors_and_their_paths() {
     assert_eq!((small[2], big[2]), (3 * 200 + 1, 3 * 800 + 1), "the ends and the path of each connector, and the page's height");
 }
 
-/// The files for the black-box LibreOffice check of the rulings (a) and (b), written by hand: `ODG_PAGEKEEP_F1_DIR=<dir> cargo test -p diacraft-odg --test it
+/// The files for the black-box LibreOffice check of the rulings (a) and (b), written by hand: `ODG_PAGEKEEP_F1_DIR=<dir> cargo test -p rdrawcraft-odg --test it
 /// -- --ignored lo_pagekeep_write`. For each case (K2 with a path that begins with no move, `L` and `l`; K2 with an arc from a point to itself) the file as it is, after
 /// +2 cm and -3 cm by the writer, and the file as the writer made it before the rulings (the path as it was, the ends moved, which is what a writer that left the path alone
 /// writes; the arc's end cut to four places). LibreOffice converts each; the legs of K2 it writes are compared by `lo-legs.py`.

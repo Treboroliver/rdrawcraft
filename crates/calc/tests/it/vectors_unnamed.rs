@@ -3,10 +3,10 @@
 
 use std::sync::Arc;
 
-use diacraft_calc::CellError::{Ref, Value as Bad};
-use diacraft_calc::{Budget, CellAddress, Clock, EvalCtx, EvalOptions, Evaluator, OperandMode, Value, commit, encode, iso_to_serial};
-use diacraft_doc::{Cell, CellAddr, DocProps, Document, Lookup, Owner, RowKey, ShapeRef, ShapeType, SheetRef, TextPart, Value as DocValue};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_calc::CellError::{Ref, Value as Bad};
+use rdrawcraft_calc::{Budget, CellAddress, Clock, EvalCtx, EvalOptions, Evaluator, OperandMode, Value, commit, encode, iso_to_serial};
+use rdrawcraft_doc::{Cell, CellAddr, DocProps, Document, Lookup, Owner, RowKey, ShapeRef, ShapeType, SheetRef, TextPart, Value as DocValue};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
 
 use crate::{E, check_table, eval_on, mismatch, probe, probe_addr, relationships};
 
@@ -302,7 +302,7 @@ fn a_font_is_a_number_of_the_table_and_an_unknown_one_is_value() {
         |s| s.row_formula("User", None, RowKey::name("Same"), "Value", "FONT(\"Some Face\")=FONTTOID(\"Some Face\")", "0"),
         "FONT(\"Some Face\")",
     );
-    Arc::make_mut(&mut doc.fonts).push(diacraft_doc::FaceName { name_u: Arc::from("Some Face"), raw: Default::default(), ext: Default::default() });
+    Arc::make_mut(&mut doc.fonts).push(rdrawcraft_doc::FaceName { name_u: Arc::from("Some Face"), raw: Default::default(), ext: Default::default() });
     let ask = |doc: &Document, at: &CellAddress| Evaluator::new(doc, &mut EvalCtx::default()).evaluate(at);
     let first = ask(&doc, &at);
     let n = first.quantity().map(|q| q.stored);

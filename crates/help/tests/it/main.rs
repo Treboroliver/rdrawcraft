@@ -1,4 +1,4 @@
-//! The `diacraft-help` crate's integration tests: one binary, each file a module (AGENTS.md: one test binary per crate).
+//! The `rdrawcraft-help` crate's integration tests: one binary, each file a module (AGENTS.md: one test binary per crate).
 //!
 //! Every input is built in code. The tests never read the repository's help tree except `embedded.rs`, which holds the embedded tree to the rules. Tests may unwrap and panic: a
 //! failing assertion is the point of a test. A test that times work is `#[ignore]`d (run with `-- --ignored`): the others count.
@@ -20,7 +20,7 @@ mod rank;
 mod tables;
 mod url;
 
-use diacraft_help::{Code, Parsed, Problem, parse};
+use rdrawcraft_help::{Code, Parsed, Problem, parse};
 
 /// The header every test topic starts with: seven lines, so that line `n` of a test's body is line `n + 7` of the file. `site: no`, so that no description is needed.
 pub const HEAD: &str = "---\nid: sample\ntitle: Sample\nsummary: A sample.\nkeywords: sample\nsite: no\n---\n";

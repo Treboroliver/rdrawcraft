@@ -305,7 +305,7 @@ impl<'l> Reading<'l> {
     pub fn charge(&mut self, unit: Unit, n: u64) -> Result<(), DrawioError> {
         if !self.spent.charge(n) {
             return Err(DrawioError::too_complex(format!(
-                "The file needs more work than DiaCraft will do to read one file (more than {} steps).",
+                "The file needs more work than RDrawCraft will do to read one file (more than {} steps).",
                 self.limits.max_read_work
             )));
         }

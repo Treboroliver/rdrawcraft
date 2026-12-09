@@ -6,10 +6,10 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use diacraft_doc::{CellAddr, CellEdit, Document, Owner, ShapeRef, SheetRef, Value, WriteOrigin};
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::package::{MasterSpec, OD, PK, PageSpec, Pkg, VIS, VsdxBuilder, cell, shape};
-use diacraft_vsdx::{Kind, OriginalBytes, Variant, WriteError, WriteOptions, Written, write_with};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, Owner, ShapeRef, SheetRef, Value, WriteOrigin};
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::package::{MasterSpec, OD, PK, PageSpec, Pkg, VIS, VsdxBuilder, cell, shape};
+use rdrawcraft_vsdx::{Kind, OriginalBytes, Variant, WriteError, WriteOptions, Written, write_with};
 
 use crate::read_ok;
 
@@ -447,7 +447,7 @@ fn a_copy_of_a_template_with_times_of_its_own_gets_the_new_ones_and_keeps_every_
 
 #[test]
 fn names_and_rows_a_real_package_may_have_survive_a_save_with_nothing_edited() {
-    use diacraft_testkit::package::ZipItem;
+    use rdrawcraft_testkit::package::ZipItem;
     // A name with a letter beyond ASCII and a space (percent-encoded in the archive), a name in capitals, a folder item, a part with
     // no content type, a `Default` and an `Override` for parts that are not there, and a relationship to a part that is not there.
     let original = VsdxBuilder::new()
@@ -540,16 +540,16 @@ fn dropping_a_macro_project_costs_what_a_save_costs_however_many_parts_and_relat
     let original = many_vba_parts(n);
     let (doc, _) = read_ok(&original);
     // The control: the same file saved as a type that keeps them. Counted, not timed (the ratio of two timings failed under load): the rows of the
-    // relationships, the parts and the content types the removal visits (`diacraft_vsdx::work`), which a save that keeps the project does not visit.
-    diacraft_vsdx::work::reset();
+    // relationships, the parts and the content types the removal visits (`rdrawcraft_vsdx::work`), which a save that keeps the project does not visit.
+    rdrawcraft_vsdx::work::reset();
     let kept = save(&original, &doc, None, &WriteOptions { variant: Some(variant("vssm")), ..options() }).unwrap();
-    let kept_visits = diacraft_vsdx::work::rels_visited() + diacraft_vsdx::work::parts_visited() + diacraft_vsdx::work::overrides_visited();
+    let kept_visits = rdrawcraft_vsdx::work::rels_visited() + rdrawcraft_vsdx::work::parts_visited() + rdrawcraft_vsdx::work::overrides_visited();
     assert!(kept.macros_dropped.is_empty());
     assert_eq!(kept_visits, 0, "a save that keeps the project removes nothing");
-    diacraft_vsdx::work::reset();
+    rdrawcraft_vsdx::work::reset();
     let dropped = save(&original, &doc, None, &WriteOptions { variant: Some(variant("vsdx")), drop_macros: true, ..options() }).unwrap();
     let (rels, parts_named, overrides) =
-        (diacraft_vsdx::work::rels_visited(), diacraft_vsdx::work::parts_visited(), diacraft_vsdx::work::overrides_visited());
+        (rdrawcraft_vsdx::work::rels_visited(), rdrawcraft_vsdx::work::parts_visited(), rdrawcraft_vsdx::work::overrides_visited());
     eprintln!(
         "[work] {n} VBA parts and relationships: dropped by visiting {rels} relationship rows, {parts_named} parts and {overrides} content types"
     );
@@ -569,7 +569,7 @@ fn dropping_a_macro_project_costs_what_a_save_costs_however_many_parts_and_relat
 
 #[test]
 fn a_stencil_of_the_most_pages_saved_as_a_drawing_gets_its_page_parts_in_work_linear_in_the_pages() {
-    let n = diacraft_doc::MAX_PAGES;
+    let n = rdrawcraft_doc::MAX_PAGES;
     let original = (1..=n)
         .fold(VsdxBuilder::new().document_type(variant("vssx").content_type()), |b, i| b.page(PageSpec::new(i as u32, "P").without_part()))
         .build();
@@ -579,12 +579,12 @@ fn a_stencil_of_the_most_pages_saved_as_a_drawing_gets_its_page_parts_in_work_li
     // `rId`. The names are found in one walk up the numbers and the ids in use are collected once, so the work is the pages plus what was there:
     // the claim is linear, and a save that keeps the stencil does none of it. (Each part used to try the names from the first and each
     // relationship to build the set of the ids in use again: 500,500 tries and as many rows for the 1,000 pages the model takes at most.)
-    diacraft_vsdx::work::reset();
+    rdrawcraft_vsdx::work::reset();
     save(&original, &doc, None, &WriteOptions { variant: Some(variant("vssx")), ..options() }).unwrap();
-    assert_eq!((diacraft_vsdx::work::name_probes(), diacraft_vsdx::work::id_scans()), (0, 0), "a save that keeps the stencil makes no part");
-    diacraft_vsdx::work::reset();
+    assert_eq!((rdrawcraft_vsdx::work::name_probes(), rdrawcraft_vsdx::work::id_scans()), (0, 0), "a save that keeps the stencil makes no part");
+    rdrawcraft_vsdx::work::reset();
     let made = save(&original, &doc, None, &WriteOptions { variant: Some(variant("vsdx")), ..options() }).unwrap();
-    let (probes, scans) = (diacraft_vsdx::work::name_probes(), diacraft_vsdx::work::id_scans());
+    let (probes, scans) = (rdrawcraft_vsdx::work::name_probes(), rdrawcraft_vsdx::work::id_scans());
     eprintln!("[work] a stencil of {n} pages with no part: given {n} parts by {probes} names tried and {scans} rows looked at");
     let limit = u64::try_from(n + 64).unwrap();
     assert!(probes >= u64::try_from(n).unwrap(), "a name is tried for each part: {probes}");
@@ -598,7 +598,7 @@ fn a_stencil_with_page_parts_already_saved_as_a_drawing_walks_the_names_and_rows
     // 400 of the 1,000 pages have parts (`page1.xml` to `page400.xml`, `rId1` to `rId400`) and 600 have none. The new parts take `page401.xml`
     // on and the new relationships `rId401` on: found by walking past the 400 names and 400 rows once, in all 1,000 tries and 400 rows, and not
     // once for each of the 600 (about 420,000 of each). Every page ends with a part of its own and a relationship of its own.
-    let (n, had) = (diacraft_doc::MAX_PAGES, 400usize);
+    let (n, had) = (rdrawcraft_doc::MAX_PAGES, 400usize);
     let original = (1..=n)
         .fold(VsdxBuilder::new().document_type(variant("vssx").content_type()), |b, i| {
             let page = PageSpec::new(i as u32, "P");
@@ -607,9 +607,9 @@ fn a_stencil_with_page_parts_already_saved_as_a_drawing_walks_the_names_and_rows
         .build();
     let (doc, _) = read_ok(&original);
     assert_eq!(doc.pages.iter().filter(|p| p.rel_id.is_some()).count(), had);
-    diacraft_vsdx::work::reset();
+    rdrawcraft_vsdx::work::reset();
     let made = save(&original, &doc, None, &WriteOptions { variant: Some(variant("vsdx")), ..options() }).unwrap();
-    let (probes, scans) = (diacraft_vsdx::work::name_probes(), diacraft_vsdx::work::id_scans());
+    let (probes, scans) = (rdrawcraft_vsdx::work::name_probes(), rdrawcraft_vsdx::work::id_scans());
     eprintln!("[work] a stencil of {n} pages, {had} with a part: given {} parts by {probes} names tried and {scans} rows looked at", n - had);
     let limit = u64::try_from(n + 64).unwrap();
     assert!(probes <= limit && scans <= limit, "{probes} names tried and {scans} rows looked at for {n} pages, {had} with parts");
@@ -729,7 +729,7 @@ const SIG_REL_FOR_WORDS: &str = "http://schemas.microsoft.com/office/2006/relati
 
 #[test]
 fn a_part_name_that_holds_words_is_never_in_the_words_of_a_write_error() {
-    use diacraft_opc::xml::XmlWriteError;
+    use rdrawcraft_opc::xml::XmlWriteError;
     let error = WriteError::Xml { part: format!("/visio/pages/{WORDS}.xml"), error: XmlWriteError::BadName("x".to_owned()) };
     assert!(!error.to_string().contains("Secret"), "{error}");
     assert!(error.to_string().contains("a part cannot be written"), "{error}");

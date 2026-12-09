@@ -13,9 +13,9 @@
 
 use std::sync::Arc;
 
-use diacraft_engine::sheetview::{CellValue, CellView, FromView, Origin};
 use egui::text::LayoutJob;
 use egui::{Color32, FontId, Galley, Painter, Pos2, Rect, Stroke, StrokeKind, Ui, pos2};
+use rdrawcraft_engine::sheetview::{CellValue, CellView, FromView, Origin};
 
 use crate::theme::{self, Tokens, size};
 use crate::widgets::text_width;
@@ -242,7 +242,7 @@ pub fn tooltip(cell: &CellView) -> String {
     if !cell.parsed {
         out.push_str(&format!("\nThis formula could not be read: it is kept as it is. The value saved with it is {}.", saved_value(cell)));
     } else if !cell.worked_out {
-        out.push_str("\nDiaCraft cannot work this function out yet: the value is the one saved before.");
+        out.push_str("\nRDrawCraft cannot work this function out yet: the value is the one saved before.");
     }
     if cell.guarded {
         out.push_str("\nGuarded: GUARD keeps the drawing's own actions from changing it.");
@@ -377,7 +377,7 @@ pub fn box_height(ui: &Ui) -> f32 {
 
 #[cfg(test)]
 mod tests {
-    use diacraft_engine::sheetview::{CellValue, CellView, FromView, Origin};
+    use rdrawcraft_engine::sheetview::{CellValue, CellView, FromView, Origin};
 
     use super::*;
 

@@ -1,5 +1,5 @@
 //! New style sheets: a style sheet the model has that the file lacks (the `Theme` style a theme
-//! command makes) is written as **an empty common `graphic` style at the end of `office:styles`** of `styles.xml`, and **the whole of its sheet goes in DiaCraft's
+//! command makes) is written as **an empty common `graphic` style at the end of `office:styles`** of `styles.xml`, and **the whole of its sheet goes in RDrawCraft's
 //! document file** (a `style` child keyed by the style's name: `ext::docfile`), since what such a sheet holds (`THEMEVAL` formulas, number cells, rows of
 //! gradient stops) has no property of ODF. LibreOffice sees an empty style, which shapes may name as their parent; it drops the document file, and a reader that finds
 //! none gives the style no cells.
@@ -47,7 +47,7 @@ use super::scan::{CommonStyleDef, CommonStyles};
 use super::{WriteError, WriteWork};
 use crate::ShapeIndex;
 use crate::ext::docfile::NativeStyle;
-use diacraft_doc::{Document, Links, Shape, Style};
+use rdrawcraft_doc::{Document, Links, Shape, Style};
 
 /// The most characters of a style's name a new style is written with.
 const MOST_NAME_BYTES: usize = 1024;
@@ -142,7 +142,7 @@ fn odf_name(style: &Style, base: usize, at: usize, file: &[NativeStyle]) -> Opti
     own.or(style.name_u.as_deref()).map(str::to_owned)
 }
 
-/// Whether the file's markup says nothing of the style sheet `at` but its links: no cell and no section. Its sheet is DiaCraft's, and the document file carries it.
+/// Whether the file's markup says nothing of the style sheet `at` but its links: no cell and no section. Its sheet is RDrawCraft's, and the document file carries it.
 fn markup_is_empty(file: &[NativeStyle], at: usize) -> bool {
     file.get(at).is_some_and(|n| n.sheet.cells.is_empty() && n.sheet.sections.is_empty())
 }
@@ -159,7 +159,7 @@ pub(crate) fn style_same(old: &Style, now: &Style) -> bool {
         && match (old.ext.get(), now.ext.get()) {
             (None, None) => true,
             (Some(a), Some(b)) => a.vsdx == b.vsdx && a.native == b.native,
-            (Some(only), None) | (None, Some(only)) => only.vsdx.0.is_empty() && only.native == diacraft_doc::Kept::default(),
+            (Some(only), None) | (None, Some(only)) => only.vsdx.0.is_empty() && only.native == rdrawcraft_doc::Kept::default(),
         }
 }
 
@@ -261,7 +261,7 @@ pub(crate) fn plan(doc: &Document, base: &Document, file: &[NativeStyle], steps:
         return if doc.styles.is_empty() { Ok(Plan::default()) } else { Err(WORDS_CHANGED) };
     }
     // More style sheets than the reader reads are no file: said before anything is made of them.
-    if doc.styles.len() > diacraft_doc::MAX_STYLES {
+    if doc.styles.len() > rdrawcraft_doc::MAX_STYLES {
         return Err(WORDS_MANY);
     }
     let mut plan = Plan::default();
@@ -342,7 +342,7 @@ pub(crate) fn plan(doc: &Document, base: &Document, file: &[NativeStyle], steps:
                 let links = style.sheet.links;
                 let link = links.line.unwrap_or(0);
                 let one = links.fill.unwrap_or(0) == link && links.text.unwrap_or(0) == link;
-                // What the style's element held that no ODF markup says (`raw`, `passthrough`, its slot) rides in DiaCraft's document file. The style the links name is
+                // What the style's element held that no ODF markup says (`raw`, `passthrough`, its slot) rides in RDrawCraft's document file. The style the links name is
                 // one the file holds before this one (the root, or the style sheet at an earlier place).
                 if !one || (link != 0 && !places.get(&link).is_some_and(|p| *p < at)) {
                     return Err(WORDS_FORM);
@@ -600,9 +600,9 @@ mod tests {
     }
 
     fn style(id: u32, name: &str, link: u32) -> std::sync::Arc<Style> {
-        let sheet = diacraft_doc::Sheet {
-            links: diacraft_doc::Links { line: Some(link), fill: Some(link), text: Some(link) },
-            ..diacraft_doc::Sheet::default()
+        let sheet = rdrawcraft_doc::Sheet {
+            links: rdrawcraft_doc::Links { line: Some(link), fill: Some(link), text: Some(link) },
+            ..rdrawcraft_doc::Sheet::default()
         };
         std::sync::Arc::new(Style {
             id,
@@ -615,7 +615,7 @@ mod tests {
 
     fn document(styles: Vec<std::sync::Arc<Style>>) -> Document {
         let mut doc = Document::empty();
-        doc.styles = diacraft_doc::SharedVec::from_vec(styles);
+        doc.styles = rdrawcraft_doc::SharedVec::from_vec(styles);
         doc
     }
 
@@ -735,11 +735,11 @@ mod tests {
         ] {
             assert_eq!(planned(&with(vec![bad]), &base, &mut 0), Err(WORDS_FORM));
         }
-        // What the style's element kept (attributes, elements) rides in DiaCraft's document file: it is no reason to refuse the style.
+        // What the style's element kept (attributes, elements) rides in RDrawCraft's document file: it is no reason to refuse the style.
         let kept = {
             let mut s = (*style(3, "Theme", 0)).clone();
-            s.passthrough.push(0, diacraft_doc::RawNode::Comment(std::sync::Arc::from("kept")));
-            s.raw = diacraft_doc::RawAttrs::from_pairs([("IsCustomName", "1")]);
+            s.passthrough.push(0, rdrawcraft_doc::RawNode::Comment(std::sync::Arc::from("kept")));
+            s.raw = rdrawcraft_doc::RawAttrs::from_pairs([("IsCustomName", "1")]);
             std::sync::Arc::new(s)
         };
         assert!(planned(&with(vec![kept]), &base, &mut 0).is_ok());
@@ -827,8 +827,8 @@ mod tests {
     fn more_style_sheets_than_a_drawing_holds_are_refused_before_they_are_looked_at() {
         let base = base();
         let mut all: Vec<std::sync::Arc<Style>> = base.styles.iter().cloned().collect();
-        all.extend((3..diacraft_doc::MAX_STYLES as u32).map(|id| style(id * 3, &format!("S{id}"), 0)));
-        assert_eq!(all.len(), diacraft_doc::MAX_STYLES);
+        all.extend((3..rdrawcraft_doc::MAX_STYLES as u32).map(|id| style(id * 3, &format!("S{id}"), 0)));
+        assert_eq!(all.len(), rdrawcraft_doc::MAX_STYLES);
         assert!(plan(&document(all.clone()), &base, &[], &mut 0, true).is_ok(), "the most a drawing holds");
         all.push(style(1_000_000, "One more", 0));
         assert_eq!(plan(&document(all), &base, &[], &mut 0, true).err(), Some(WORDS_MANY));
@@ -872,7 +872,7 @@ mod tests {
 
     /// [`package`] with `auto` in the automatic styles of `content.xml` and `shapes` on the page.
     fn package_with(common: &str, auto: &str, shapes: &str) -> Vec<u8> {
-        use diacraft_container::zip::{ArchiveWriter, Method};
+        use rdrawcraft_container::zip::{ArchiveWriter, Method};
         const MEDIA: &str = "application/vnd.oasis.opendocument.graphics";
         const NS: &str = concat!(
             r#"xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" "#,
@@ -927,7 +927,7 @@ mod tests {
         let mut other = read.clone();
         let mut model_style = (**other.styles.get(at).unwrap()).clone();
         model_style.name_u = Some(std::sync::Arc::from("Other"));
-        other.styles = diacraft_doc::SharedVec::from_vec(
+        other.styles = rdrawcraft_doc::SharedVec::from_vec(
             other.styles.iter().take(at).cloned().chain(std::iter::once(std::sync::Arc::new(model_style))).collect(),
         );
         let (done, work) = check(&other, &[]);
@@ -937,8 +937,9 @@ mod tests {
             let mut model = read.clone();
             let mut style = (**model.styles.get(at).unwrap()).clone();
             change(&mut style);
-            model.styles =
-                diacraft_doc::SharedVec::from_vec(model.styles.iter().take(at).cloned().chain(std::iter::once(std::sync::Arc::new(style))).collect());
+            model.styles = rdrawcraft_doc::SharedVec::from_vec(
+                model.styles.iter().take(at).cloned().chain(std::iter::once(std::sync::Arc::new(style))).collect(),
+            );
             check(&model, &new).0
         };
         let words = |done: Result<(), WriteError>| match done {
@@ -949,7 +950,7 @@ mod tests {
         assert!(words(differ(&|s| s.name = Some(std::sync::Arc::from("Shown")))).contains("names and links"), "the name");
         assert!(words(differ(&|s| s.name_u = Some(std::sync::Arc::from("Other")))).contains("names and links"), "the NameU");
         assert!(
-            words(differ(&|s| std::sync::Arc::make_mut(&mut s.sheet).links = diacraft_doc::Links { line: Some(1), fill: Some(1), text: Some(1) }))
+            words(differ(&|s| std::sync::Arc::make_mut(&mut s.sheet).links = rdrawcraft_doc::Links { line: Some(1), fill: Some(1), text: Some(1) }))
                 .contains("names and links"),
             "the links"
         );
@@ -957,7 +958,7 @@ mod tests {
             words(differ(&|s| {
                 std::sync::Arc::make_mut(&mut s.sheet)
                     .cells
-                    .insert(diacraft_doc::CellName::new("Tag"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("t")));
+                    .insert(rdrawcraft_doc::CellName::new("Tag"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("t")));
             }))
             .contains("the cells the model has"),
             "the sheet"

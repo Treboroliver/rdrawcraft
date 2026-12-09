@@ -6,7 +6,7 @@
 //! **Every scan is charged first** (the [`Meter`]): a list matched against another costs `len * len` steps, taken before the first comparison, and a comparison past its budget answers "kept"
 //! (it found no difference) and leaves the walk to stop with [`super::meter::Stop`]. The usual case, the file's list the drawing's in the same order, is linear.
 
-use diacraft_doc::{Held, HeldGroup, Kept, Passthrough, RawAttrs, RawElement, RawNode, VsdxRest};
+use rdrawcraft_doc::{Held, HeldGroup, Kept, Passthrough, RawAttrs, RawElement, RawNode, VsdxRest};
 
 use super::class::Class;
 use super::meter::Meter;
@@ -132,7 +132,7 @@ fn plain_to_custom(before: &Held, after: &Held) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use diacraft_doc::RawNode;
+    use rdrawcraft_doc::RawNode;
 
     use super::*;
 
@@ -145,7 +145,7 @@ mod tests {
     }
 
     fn nodes(texts: &[&str]) -> Passthrough {
-        Passthrough::from_nodes(texts.iter().map(|t| diacraft_doc::Placed { after: 0, node: RawNode::Text(std::sync::Arc::from(*t)) }).collect())
+        Passthrough::from_nodes(texts.iter().map(|t| rdrawcraft_doc::Placed { after: 0, node: RawNode::Text(std::sync::Arc::from(*t)) }).collect())
     }
 
     #[test]

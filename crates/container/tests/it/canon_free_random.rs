@@ -1,8 +1,8 @@
 //! Names that are free (`Rules::free_names`) on random documents, from a fixed seed: the properties the fuzz target asserts, held over a few thousand documents of definitions
 //! (two families and a kind with none), references that ask for each, an embedded scope, and a container that holds nothing when it holds only what counts as nothing:
 //! a document against itself is the same; the count is symmetric; a document with every name given another is the same; a reference moved to a definition of another content is a difference.
-use diacraft_container::canon::{Definition, Entry, FreeNames, IgnoredUnder, KeyFold, Keyed, Name, Reference, Rules, Takes, compare_entries};
-use diacraft_container::{Work, XmlLimits};
+use rdrawcraft_container::canon::{Definition, Entry, FreeNames, IgnoredUnder, KeyFold, Keyed, Name, Reference, Rules, Takes, compare_entries};
+use rdrawcraft_container::{Work, XmlLimits};
 
 const fn n(local: &'static str) -> Name {
     Name { ns: "", local }

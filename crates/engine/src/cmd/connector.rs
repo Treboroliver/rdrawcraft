@@ -64,7 +64,7 @@ pub(super) fn glue_json(glue: Option<EndGlue>) -> Value {
 /// An end given as a place, snapped as the end of a connector (the glue targets and the snap targets of the document's settings): onto a connection point
 /// it becomes the glue to that shape's point. Any other end is returned as it was. → the end, and the snap when there was one.
 fn snapped_end(
-    doc: &diacraft_doc::Document,
+    doc: &rdrawcraft_doc::Document,
     snap_page: Option<&SnapPage>,
     end: End,
     k: f64,

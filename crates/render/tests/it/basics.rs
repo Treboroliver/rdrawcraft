@@ -2,7 +2,7 @@
 
 use std::f64::consts::FRAC_PI_2;
 
-use diacraft_testkit::build::ShapeBuilder;
+use rdrawcraft_testkit::build::ShapeBuilder;
 
 use crate::support::*;
 
@@ -108,7 +108,7 @@ fn a_turn_is_counterclockwise_about_the_pin() {
 fn a_page_scale_takes_drawing_units_to_paper_but_not_the_line_weight() {
     // DrawingScale 2 over PageScale 1: s = 0.5. An 8-unit page is 4 inches; a shape at (2, 2) of 4 by 4 units is at (1, 1) of 2 by 2 inches.
     let sb = filled(rect(1, 2.0, 2.0, 4.0, 4.0), "#FF0000").cell("LineWeight", "0.2").cell("LineColor", "#000000");
-    let p = diacraft_testkit::build::PageBuilder::new()
+    let p = rdrawcraft_testkit::build::PageBuilder::new()
         .cell("PageWidth", "8")
         .cell("PageHeight", "8")
         .cell("PageScale", "1")
@@ -201,18 +201,18 @@ fn a_marker_the_selected_theme_cannot_answer_reads_the_root_styles_cell() {
     // A shape on a theme part whose lists the reader could not read (here, a part with none). Its FillPattern holds the
     // marker (as a third of page shapes' do): read as 0 the shape would be empty, and the root's solid fill is what stands. A themed shadow
     // reads the root's none, and the report says the theme did not answer.
-    let theme = diacraft_doc::Theme {
+    let theme = rdrawcraft_doc::Theme {
         part: std::sync::Arc::from("/visio/theme/theme1.xml"),
         bytes: std::sync::Arc::from(&b""[..]),
         colors: None,
         slots: Default::default(),
         major_font: None,
         minor_font: None,
-        color_scheme_id: Some(diacraft_doc::SchemeId { scheme_enum: 1, scheme_guid: None }),
-        font_scheme_id: Some(diacraft_doc::SchemeId { scheme_enum: 1, scheme_guid: None }),
-        effect_scheme_id: Some(diacraft_doc::SchemeId { scheme_enum: 1, scheme_guid: None }),
-        connector_scheme_id: Some(diacraft_doc::SchemeId { scheme_enum: 1, scheme_guid: None }),
-        theme_scheme_id: Some(diacraft_doc::SchemeId { scheme_enum: 1, scheme_guid: None }),
+        color_scheme_id: Some(rdrawcraft_doc::SchemeId { scheme_enum: 1, scheme_guid: None }),
+        font_scheme_id: Some(rdrawcraft_doc::SchemeId { scheme_enum: 1, scheme_guid: None }),
+        effect_scheme_id: Some(rdrawcraft_doc::SchemeId { scheme_enum: 1, scheme_guid: None }),
+        connector_scheme_id: Some(rdrawcraft_doc::SchemeId { scheme_enum: 1, scheme_guid: None }),
+        theme_scheme_id: Some(rdrawcraft_doc::SchemeId { scheme_enum: 1, scheme_guid: None }),
         entries: Default::default(),
     };
     let sb = rect(1, 1.0, 1.0, 2.0, 2.0)
@@ -230,5 +230,5 @@ fn a_marker_the_selected_theme_cannot_answer_reads_the_root_styles_cell() {
     doc.themes.push(std::sync::Arc::new(theme));
     let pic = draw(&doc);
     assert!(pic.is_red(2.0, 2.0), "got {:?}", pic.at(2.0, 2.0));
-    assert!(pic.r.count(diacraft_render::SkipKind::ThemeUnanswered) >= 1, "{:?}", pic.r.skipped);
+    assert!(pic.r.count(rdrawcraft_render::SkipKind::ThemeUnanswered) >= 1, "{:?}", pic.r.skipped);
 }

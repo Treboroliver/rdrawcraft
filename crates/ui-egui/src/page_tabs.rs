@@ -7,12 +7,12 @@
 //! The menu a right click opens has the six rows, each wired to the command that does it; a row that cannot run now is quiet and says why in its
 //! tooltip. The Insert tab's Pages group (`run_pages_control`) works on the page in view.
 
-use diacraft_engine::shown;
 use egui::text::CCursorRange;
 use egui::{Align2, CornerRadius, Frame, Id, Key, Rect, Sense, Stroke, TextEdit, Ui, UiBuilder, pos2, vec2};
+use rdrawcraft_engine::shown;
 use serde_json::json;
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::icons::{self, Base, Icon};
 use crate::theme::{self, Tokens, size};
 use crate::widgets::{self, label_colour, paint_button_bg, text_width, tip};
@@ -51,7 +51,7 @@ fn rename_field() -> Id {
 }
 
 /// The most characters a page's name takes in the box of a tab: a page name has at most 31 characters (the engine refuses a longer one).
-const NAME_BOX_CHARS: usize = diacraft_engine::doc::MAX_PAGE_NAME_CHARS;
+const NAME_BOX_CHARS: usize = rdrawcraft_engine::doc::MAX_PAGE_NAME_CHARS;
 
 /// The width of the menu a right click on a tab opens, in points.
 const MENU_WIDTH: f32 = 190.0;
@@ -76,13 +76,13 @@ fn strip_width(widths: &[f32], foreground: usize) -> f32 {
 /// The pages in the order of the tabs: the foreground pages in the order of the file, then the background pages in theirs. Foreground
 /// tabs stay left of background tabs. A project rule: no spec says how
 /// a file that lists them mixed is shown.
-pub(crate) fn tab_order(doc: &diacraft_engine::doc::Document) -> Vec<(u32, &str)> {
+pub(crate) fn tab_order(doc: &rdrawcraft_engine::doc::Document) -> Vec<(u32, &str)> {
     let foreground = doc.pages.iter().filter(|p| !p.background);
     let background = doc.pages.iter().filter(|p| p.background);
     foreground.chain(background).map(|p| (p.id, &*p.name)).collect()
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     pub(crate) fn page_tabs(&mut self, ui: &mut Ui, t: Tokens) {
         let frame = Frame::new().fill(t.top_bar_fill);
         let panel = egui::Panel::bottom("page_tabs").exact_size(ROW_H).show_separator_line(false).frame(frame).show(ui, |ui| {
@@ -318,7 +318,7 @@ impl DiacraftApp {
 
     /// Insert: a page that has the setup of page `id`, which is shown, and the Page Setup dialog on its Page Properties. **Ours**: the reference app opens the
     /// dialog first and makes the page when it is closed, which needs a page that does not exist yet; here the page is made first (Undo takes it away).
-    fn insert_page_like(&mut self, id: u32) -> diacraft_engine::Result<()> {
+    fn insert_page_like(&mut self, id: u32) -> rdrawcraft_engine::Result<()> {
         let made = self.execute("page.add", &json!({ "like": id }))?;
         let new = made.get("id").and_then(serde_json::Value::as_u64).and_then(|n| u32::try_from(n).ok());
         if let Some(new) = new {

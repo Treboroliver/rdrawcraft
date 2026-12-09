@@ -1,9 +1,9 @@
 //! The survivors of the review's `cargo mutants` run that an input kills (the review's risk 5 and 6): each test is the input, and says which line of the
 //! adapter it watches.
 
-use diacraft_doc::{Document, RowKey};
-use diacraft_engine::snap::{Axis, Rect, SnapMark, Target};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Document, RowKey};
+use rdrawcraft_engine::snap::{Axis, Rect, SnapMark, Target};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 use serde_json::json;
 
 use super::snap_review_fixes::{ask, page_of, session_of, shapes_round_a_box, vector_settings};
@@ -200,7 +200,7 @@ fn a_resize_that_moves_both_sides_of_an_axis_snaps_one_and_marks_the_lines_the_o
     // B (1 to 3 across, 5 to 6 up) stands over A (1 to 3, 2 to 3), their left sides on x = 1. B's bottom and top both move (4.9 to 6.1), the top is 0.02
     // inch short of a level guide and lands on it: a hit on y, and nothing on x, where the box lies on A's left side and that line is marked.
     let mut doc = page_of(&[(1, 1.0, 2.0, 3.0, 3.0), (2, 1.0, 5.0, 3.0, 6.0)]);
-    diacraft_engine::snap::guides::add_guide(&mut doc, 1, diacraft_engine::snap::Axis::Y, 6.12, 0).unwrap();
+    rdrawcraft_engine::snap::guides::add_guide(&mut doc, 1, rdrawcraft_engine::snap::Axis::Y, 6.12, 0).unwrap();
     let mut s = session_of(doc);
     let r = run(
         &mut s,

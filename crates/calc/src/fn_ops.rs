@@ -4,7 +4,7 @@
 //! the divisor's, where `/` gives plus. Calls are taken in any case, and a call with the wrong number of arguments or an
 //! empty slot is an error (project rule `#VALUE!`).
 
-use diacraft_formula::{BinaryOp, UnaryOp};
+use rdrawcraft_formula::{BinaryOp, UnaryOp};
 
 use crate::convert::slot;
 use crate::eval::{Evaluator, Site};

@@ -9,8 +9,8 @@
 use std::process::Command;
 use std::time::Instant;
 
-use diacraft_engine::Session;
-use diacraft_testkit::package::{PageSpec, VsdxBuilder};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder};
 
 use crate::odg_build::Dir;
 
@@ -135,13 +135,13 @@ fn vsdx_beside_child() {
     let ids: Vec<u32> = saved.document().unwrap().pages.get(0).unwrap().shapes.iter().take(1).map(|x| x.id).collect();
     saved.execute("shape.move", &serde_json::json!({ "ids": ids, "dx": 0.5, "dy": 0.0 })).expect("an edit");
     saved.execute("file.save_as", &serde_json::json!({ "path": dir.path("out.vsdx") })).expect("the first drawing is saved");
-    let (held, process) = (saved.model_held().unwrap_or(0) >> 20, diacraft_engine::memory::held() >> 20);
+    let (held, process) = (saved.model_held().unwrap_or(0) >> 20, rdrawcraft_engine::memory::held() >> 20);
     let mut other = Session::new();
     let read = other.execute("file.open", &serde_json::json!({ "path": second }));
     println!(
         "BESIDE {a} saved ({held} MiB held, the process holds {process} MiB), then {c} opened beside it: {:?}, process {} MiB, VmPeak {} MiB",
         read.as_ref().map(|_| "opened").map_err(ToString::to_string),
-        diacraft_engine::memory::held() >> 20,
+        rdrawcraft_engine::memory::held() >> 20,
         status_kib("VmPeak") >> 10
     );
     read.expect("the file opens beside the saved drawing, as it did before the count");

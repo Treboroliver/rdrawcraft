@@ -7,20 +7,20 @@
 //! * **Routing:** Style and Direction (Direction is greyed for the styles that take none: Right Angle, Straight, Network and Center to Center), Separate, Overlap and Appearance;
 //!   a new Style asks the engine to route again the connectors that follow the page, and nothing else on this tab routes anything.
 //! * **Line jumps:** Add line jumps to, Line jump style, and Vertical size and Horizontal size, each a slider and a box from 0 to 10 (`LineJumpFactorY` and `LineJumpFactorX`).
-//! * **Other:** Move other shapes away on drop and Enable connector splitting write `PlowCode` and `PageShapeSplit`; DiaCraft acts on neither yet, and the group says so in a line
+//! * **Other:** Move other shapes away on drop and Enable connector splitting write `PlowCode` and `PageShapeSplit`; RDrawCraft acts on neither yet, and the group says so in a line
 //!   under the boxes and in each box's tip.
 //! * **Spacing...** opens the Layout and Routing Spacing dialog (`routing_spacing.rs`), whose OK puts four groups of two lengths in this draft.
-//! * **The preview** (`routing_preview.rs`) is routed by `diacraft-route` with the draft's choices.
+//! * **The preview** (`routing_preview.rs`) is routed by `rdrawcraft-route` with the draft's choices.
 //!
 //! **Lengths are lengths on paper** (the unit `page.set_routing` takes), shown in inches, or in millimetres on a page whose scale is given in a metric unit.
 //! What the engine reads for a cell a page does not hold is the root's value *in drawing units*, so on a scaled page the tab shows that value as the paper length it is (an absent
 //! `LineToNodeX` of 0.125 drawing inch at a scale of 10 is 0.0125 inch), while the Spacing dialog's Defaults are the root's values *on paper*: the two differ there, and the
 //! window shows both as they are.
 
-use diacraft_engine::draw::RouteStyle;
-use diacraft_engine::draw::length_unit;
-use diacraft_units::Unit;
 use egui::{Align, Layout, RichText, Ui, vec2};
+use rdrawcraft_engine::draw::RouteStyle;
+use rdrawcraft_engine::draw::length_unit;
+use rdrawcraft_units::Unit;
 use serde_json::{Map, Value, json};
 
 use super::routing_preview::{Inputs, Look, Preview, paint};
@@ -62,11 +62,11 @@ const MOST_SIZE: f64 = 10.0;
 /// The tip of the Direction list while it is greyed: which styles take one.
 const DIRECTION_TIP: &str = "A direction is for the Organization Chart, Flowchart, Tree and Simple styles.";
 
-/// The words under the Other group and in the tip of each box: DiaCraft keeps the two cells and does nothing with them yet.
-const OTHER_NOTE: &str = "DiaCraft does not act on these two settings yet; it keeps them with the page.";
-const PLOW_TIP: &str = "Kept as the page's setting. DiaCraft does not move shapes aside when one is dropped, moved or resized, so this box changes nothing on the page yet.";
+/// The words under the Other group and in the tip of each box: RDrawCraft keeps the two cells and does nothing with them yet.
+const OTHER_NOTE: &str = "RDrawCraft does not act on these two settings yet; it keeps them with the page.";
+const PLOW_TIP: &str = "Kept as the page's setting. RDrawCraft does not move shapes aside when one is dropped, moved or resized, so this box changes nothing on the page yet.";
 const SPLIT_TIP: &str =
-    "Kept as the page's setting. DiaCraft does not split a connector when a shape is dropped on it, so this box changes nothing on the page yet.";
+    "Kept as the page's setting. RDrawCraft does not split a connector when a shape is dropped on it, so this box changes nothing on the page yet.";
 
 /// A row of a list: the word the commands take, the words the list shows and, for the jump lists, the cell's code.
 #[derive(Clone, Copy)]
@@ -278,7 +278,7 @@ pub(super) struct Routing {
 
 impl Routing {
     /// What page `page` says of its routing, as a draft; `paper_unit` is the unit of the page's scale on paper. `None` when the engine does not answer.
-    pub(super) fn read(session: &mut diacraft_engine::Session, page: u32, paper_unit: &str) -> Option<Routing> {
+    pub(super) fn read(session: &mut rdrawcraft_engine::Session, page: u32, paper_unit: &str) -> Option<Routing> {
         let answer = session.execute("page.routing", &json!({"page": page})).ok()?;
         Some(Routing::from_base(Base::of(&answer)?, Shown::of(paper_unit)))
     }
@@ -611,7 +611,7 @@ fn jumps_group(ui: &mut Ui, t: &Tokens, r: &mut Routing, seen: &mut Seen) {
     size_row(ui, t, "Horizontal size", "horizontal_size", (&mut r.horizontal, &mut r.sliders.1), seen);
 }
 
-/// The Other group: the two boxes, the line that says DiaCraft does not act on them, and Spacing....
+/// The Other group: the two boxes, the line that says RDrawCraft does not act on them, and Spacing....
 fn other_group(ui: &mut Ui, t: &Tokens, r: &mut Routing, seen: &mut Seen) {
     heading(ui, t, "Other");
     for (id, words, tip, on) in
@@ -695,7 +695,7 @@ pub(super) fn tab(ui: &mut Ui, t: &Tokens, dialog: &mut Dialog, seen: &mut Seen)
 
 #[cfg(test)]
 mod tests {
-    use diacraft_engine::draw::Flow;
+    use rdrawcraft_engine::draw::Flow;
 
     use super::*;
 

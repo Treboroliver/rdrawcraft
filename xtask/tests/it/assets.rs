@@ -33,7 +33,7 @@ fn assets_outside_the_asset_folders_are_found_by_extension() {
         // The VSDX family's files: sample documents, stencils and templates are assets (AGENTS.md).
         "z.vsd", "z.vsdx", "z.vsdm", "z.vss", "z.vssx", "z.vssm", "z.vst", "z.vstx", "z.vstm", "z.vdx",
         // The rest of the VSDX family (the XML stencil and template, the add-on library, the web drawing), other fonts, and the
-        // CAD and metafile formats DiaCraft imports: each one a document or font that someone else made.
+        // CAD and metafile formats RDrawCraft imports: each one a document or font that someone else made.
         "z.vsx", "z.vtx", "z.vsl", "z.vdw", "z.ttc", "z.eot", "z.dwg", "z.dxf", "z.emf", "z.wmf",
     ] {
         assert!(is_asset(&format!("crates/x/tests/fixtures/{path}")), "{path}");
@@ -167,6 +167,9 @@ fn every_typeface_the_window_installs_has_a_row_naming_the_desktop_app_and_the_w
     for constant in constants {
         let row = rows.iter().find(|row| row.split('|').nth(1).is_some_and(|first| normal(first).contains(&normal(constant))));
         let row = row.unwrap_or_else(|| panic!("fonts.rs installs {constant}, and ATTRIBUTION.md has no row for it"));
-        assert!(row.contains("`apps/diacraft`") && row.contains("`apps/diacraft-web`"), "the row for {constant} does not name both builds: {row}");
+        assert!(
+            row.contains("`apps/rdrawcraft`") && row.contains("`apps/rdrawcraft-web`"),
+            "the row for {constant} does not name both builds: {row}"
+        );
     }
 }

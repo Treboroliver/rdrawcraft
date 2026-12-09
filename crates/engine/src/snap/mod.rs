@@ -56,7 +56,7 @@ pub mod reads;
 pub mod settings;
 pub mod subject;
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 
 pub use dropped::{DropMaster, DropPreview, drop_preview, dropped_points, dropped_points_of_file, size_on_paper};
 pub(crate) use geometry::{Budget, Purpose, outline_for};
@@ -352,7 +352,7 @@ pub struct Snapped {
     pub examined: usize,
     pub candidates: usize,
     /// The bucket entries the queries visited (a shape in several buckets once for each) and the target points they weighed: the rest of the work, with the
-    /// rows merged that `diacraft_doc::work::rows_merged` counts. Each is bounded by a cap whatever the page holds, and a query that hits a cap is `truncated`.
+    /// rows merged that `rdrawcraft_doc::work::rows_merged` counts. Each is bounded by a cap whatever the page holds, and a query that hits a cap is `truncated`.
     pub visited: usize,
     pub points: usize,
     /// The straight pieces of outline weighed (the elements of the paths read, the pieces the curves were estimated to make, the pairs of pieces crossed).

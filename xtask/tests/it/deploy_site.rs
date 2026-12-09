@@ -158,8 +158,8 @@ fn it_deploys_with_the_pinned_wrangler_to_the_two_projects_and_only_the_two_depl
     );
     assert_eq!(value(&header(BY_HAND, "deploy"), "WRANGLER_SEND_METRICS"), "false");
     for (name, folder, project) in [
-        ("Deploy the pages to Cloudflare Pages", "site-dist", "diacraft-site"),
-        ("Deploy the web app to Cloudflare Pages", "app-dist", "diacraft-app"),
+        ("Deploy the pages to Cloudflare Pages", "site-dist", "rdrawcraft-site"),
+        ("Deploy the web app to Cloudflare Pages", "app-dist", "rdrawcraft-app"),
     ] {
         let run = value(&step(BY_HAND, "deploy", name), "run");
         assert!(run.starts_with(&format!("wrangler pages deploy {folder} --project-name {project} --branch main ")), "{name}: {run}");

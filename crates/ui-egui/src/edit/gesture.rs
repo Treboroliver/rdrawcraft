@@ -20,8 +20,8 @@
 //! preview paints and the release sends, with `snap` so that the command snaps it the same way and holds a box pulled to a guide to it. A press on a
 //! **guide** (`guides.rs`) selects it, and its drag is `guide.move`.
 
-use diacraft_engine::snap::{Axis, BoxAt, Extras, OwnFrame, Rect, Use, is_square, rotation_step, snaps_in_its_own_axes};
 use egui::{Context, CursorIcon, Modifiers, Pos2};
+use rdrawcraft_engine::snap::{Axis, BoxAt, Extras, OwnFrame, Rect, Use, is_square, rotation_step, snaps_in_its_own_axes};
 use serde_json::{Value, json};
 
 use super::autoconnect::Side;
@@ -30,7 +30,7 @@ use super::scene::{Item, Kind};
 use super::select_look::OnBox;
 use super::snapping::{Mark, MoveSubject, sent, view_of};
 use super::{Cx, DRAG_START, HANDLE_REACH, HIT_REACH, LEAST_SIZE, POINT_REACH, Tool, inch};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 
 /// How little a drag may change what it moves for its release to send nothing: **a billionth** (of an inch, or of a degree for a turn), the tolerance the preview and the release are
 /// held equal to. A drag that comes back to where it began changes nothing; one that comes to a place a hair from where it began does (a release
@@ -121,7 +121,7 @@ pub(super) enum Mode {
     Guide { id: u32, axis: Axis, at: f64, held: Vec<u32> },
     /// A drawing tool's press (`draw.rs`): the points the pointer has gone through (the press and the pointer for the tools that read the two ends of a drag), and the path it goes
     /// on from, if the press was on its end vertex. The release sends `shape.draw`.
-    Draw { tool: diacraft_engine::draw::pen::Tool, stroke: Vec<P>, onto: Option<super::draw::Onto> },
+    Draw { tool: rdrawcraft_engine::draw::pen::Tool, stroke: Vec<P>, onto: Option<super::draw::Onto> },
 }
 
 /// What a drag's landing was worked out for: the pointer's place, Shift, Alt, the document's revision, the zoom (which sets how far a target pulls), the display
@@ -436,7 +436,7 @@ fn end_at(item: &Item, p: P, reach: f64) -> Option<Which> {
     }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The cursor for the handle of the selected shape under `p`, if there is one.
     pub(super) fn handle_cursor(&self, cx: &Cx, p: P) -> Option<CursorIcon> {
         let Some(item) = self.single() else { return self.combined_cursor(cx, p) };
@@ -800,7 +800,7 @@ impl DiacraftApp {
             // The two ends of a drag with the Rectangle, Ellipse, Line or Arc tool: the start where the engine's snap puts a place (the vertex a path goes on from is not moved), and
             // the end too unless Shift holds it to a square, a circle or a step of 45 degrees, which the grid would undo. A stroke tool reads the stroke, not a landing.
             Mode::Draw { tool, stroke, onto }
-                if !matches!(tool, diacraft_engine::draw::pen::Tool::Freeform | diacraft_engine::draw::pen::Tool::Pencil) =>
+                if !matches!(tool, rdrawcraft_engine::draw::pen::Tool::Freeform | rdrawcraft_engine::draw::pen::Tool::Pencil) =>
             {
                 let mut marks = Vec::new();
                 let first = stroke.first().copied().unwrap_or(g.origin);
@@ -854,7 +854,7 @@ impl DiacraftApp {
             g.subject = Some(self.move_subject(cx.page, moving, copy));
         }
         let Some(subject) = g.subject.as_ref() else { return };
-        if subject.ids.len() > diacraft_engine::snap::MAX_SNAPPED_SHAPES {
+        if subject.ids.len() > rdrawcraft_engine::snap::MAX_SNAPPED_SHAPES {
             out.snap = false;
             return;
         }
@@ -923,7 +923,7 @@ impl DiacraftApp {
     fn land_resize_set(&mut self, cx: &Cx, g: &Gesture, (ids, handle, basis, margin): (&[u32], Handle, Basis, f64), out: &mut Landing) {
         let keep = handle.is_corner() || g.shift;
         out.keep = keep;
-        let engine = out.snap && ids.len() <= diacraft_engine::snap::MAX_SNAPPED_SHAPES && self.snap_settings_now().is_some_and(|s| s.snap);
+        let engine = out.snap && ids.len() <= rdrawcraft_engine::snap::MAX_SNAPPED_SHAPES && self.snap_settings_now().is_some_and(|s| s.snap);
         out.snap = engine;
         let sized_of = |(lo, hi): (P, P)| (sent(lo.0), sent(lo.1), sent(hi.0 - lo.0), sent(hi.1 - lo.1));
         // The window's own box is in proportion where they are kept; the engine is sent the box as the handle made it and keeps them itself.
@@ -1317,14 +1317,14 @@ mod tests {
 
     #[test]
     fn a_stationary_drag_relands_on_the_new_displays_grid() {
-        let mut session = diacraft_engine::Session::new();
+        let mut session = rdrawcraft_engine::Session::new();
         session.execute("file.new", &json!({})).unwrap();
         session
             .execute("snap.set", &json!({"snap": true, "grid": true, "ruler": false, "guides": false, "dynamic_grid": false, "strength_grid": 20}))
             .unwrap();
         let made = session.execute("shape.draw", &json!({"page": 1, "tool": "rectangle", "points": [[3.0, 4.0], [4.2, 5.0]]})).unwrap();
         let id = u32::try_from(made["id"].as_u64().unwrap()).unwrap();
-        let mut app = DiacraftApp::new(session, None).with_snap_reader(crate::snap_reader::SnapReader::inline());
+        let mut app = RdrawcraftApp::new(session, None).with_snap_reader(crate::snap_reader::SnapReader::inline());
         let cx = Cx {
             area: egui::Rect::from_min_size(Pos2::ZERO, egui::vec2(800.0, 600.0)),
             view: crate::canvas::view::View { center: (3.6, 4.5), ..Default::default() },
@@ -1344,7 +1344,7 @@ mod tests {
             assert!((dx - want).abs() < 1e-6, "at {scaling} the preview moved {dx}, expected {want}");
         }
         app.finish_gesture(&Context::default(), &cx, to, Modifiers::NONE);
-        let shape = diacraft_engine::draw::shape_frame(app.session().document().unwrap(), 1, id).unwrap();
+        let shape = rdrawcraft_engine::draw::shape_frame(app.session().document().unwrap(), 1, id).unwrap();
         assert!((shape.x - 3.1).abs() < 1e-6, "the release follows the preview");
     }
 

@@ -3,7 +3,7 @@
 //!
 //! * **The frame** is the one the `.odg` reader writes and `connector.add` writes: `BeginX`, `BeginY`, `EndX` and `EndY` (the glue formula
 //!   `PAR(PNT(Sheet.<id>!Connections.X<n>,Sheet.<id>!Connections.Y<n>))` in both cells of a point-glued end, values otherwise), `PinX` and `PinY` the middle, `Width` the distance, `Angle`
-//!   the direction, `Height` 0, `LocPinX` and `LocPinY`, and the `User` row `DiaCraftRoute` that marks a route DiaCraft may route again; with `ObjType` 2 (routable, and no obstacle) and
+//!   the direction, `Height` 0, `LocPinX` and `LocPinY`, and the `User` row `RDrawCraftRoute` that marks a route RDrawCraft may route again; with `ObjType` 2 (routable, and no obstacle) and
 //!   `GlueType` 2 (dynamic glue allowed), as `connector.add` writes them. A
 //!   connector inside a group is measured in the group's frame.
 //! * **The route** ([`route`](super::route)) is a `Geometry` section of rows in the connector's own frame: `ConFixedCode` 3 when the waypoints are the person's (the engine then follows the
@@ -21,7 +21,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_doc::{CellAddr, Connect, RawAttrs, Section, Shape, ShapeList, ShapeType, Sheet};
+use rdrawcraft_doc::{CellAddr, Connect, RawAttrs, Section, Shape, ShapeList, ShapeType, Sheet};
 
 use super::arrows::{Mark, arrow_size};
 use super::ends::{Conn, Ctx, Glue, Resolved};
@@ -424,7 +424,7 @@ impl Builder {
             props: super::data::Props::default(),
         };
         self.frame_cells(&mut out.sheet, resolved, &line)?;
-        // Routable, and dynamic glue allowed: the two cells a connector DiaCraft makes holds (as `connector.add` writes them).
+        // Routable, and dynamic glue allowed: the two cells a connector RDrawCraft makes holds (as `connector.add` writes them).
         put(&mut out.sheet.cells, "ObjType", plain(2.0));
         put(&mut out.sheet.cells, "GlueType", plain(2.0));
         if ex.facts.layered {
@@ -536,7 +536,7 @@ impl Builder {
     fn line_cells(&mut self, reading: &mut Reading<'_>, sheet: &mut Sheet, made: &Made<'_>) {
         let style = &made.style;
         super::fill::line(sheet, style, made.paints.stroke);
-        // **No Fill** (ours, the owner's ruling of 2026-11-26): a connector DiaCraft makes has `FillPattern` 0, so that a hollow line end takes the fill of the shape it belongs to and is
+        // **No Fill** (ours, the owner's ruling of 2026-11-26): a connector RDrawCraft makes has `FillPattern` 0, so that a hollow line end takes the fill of the shape it belongs to and is
         // see-through until a fill colour is picked. A file gives a connector no fill, so every connector has it, whatever its style says (as `connector.add` writes it).
         put(&mut sheet.cells, "FillPattern", plain(0.0));
         if let Some(radius) = style.bend_radius() {
@@ -600,7 +600,7 @@ impl Builder {
         }
         section.rows = route::rows(&mut self.forms(), &local, matches!(made.kind, Kind::Curved { .. }), made.hand)?.into();
         sheet.sections.push(Arc::new(section));
-        kit::user_row(sheet, "DiaCraftRoute", "1");
+        kit::user_row(sheet, "RDrawCraftRoute", "1");
         Ok(())
     }
 

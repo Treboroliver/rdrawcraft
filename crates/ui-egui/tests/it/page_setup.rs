@@ -2,10 +2,10 @@
 //! Pages dialog, and Auto Size growing the page under a view that follows the drawing. The pointer and the keyboard are given to egui as a person's
 //! would be, and what is checked is the document they changed through commands.
 
-use diacraft_engine::draw::paper::SIZES;
 use egui::accesskit::Toggled;
 use egui::{Event, Key, Modifiers, MouseWheelSource, MouseWheelUnit, PointerButton, Pos2, Rect, TouchPhase, vec2};
 use egui_kittest::kittest::{NodeT, Queryable};
+use rdrawcraft_engine::draw::paper::SIZES;
 use serde_json::{Value, json};
 
 use crate::editing::{at, click_at, drag_tile_to, edit_window, key, shape_ids, type_text};
@@ -199,14 +199,14 @@ fn a_drop_past_the_edge_grows_the_page_and_the_view_follows_a_drawing_that_was_c
     assert_eq!(w.state().page_view().map(|s| s.width), Some(22.0), "the window read it");
     let first = shape_ids(&w)[0];
     let doc = w.state().session().document().unwrap();
-    let frame = diacraft_engine::draw::shape_frame(doc, doc.pages.get(0).unwrap().id, first).unwrap();
+    let frame = rdrawcraft_engine::draw::shape_frame(doc, doc.pages.get(0).unwrap().id, first).unwrap();
     let (cx, cy) = (frame.x + frame.width / 2.0, frame.y + frame.height / 2.0);
     let before = at(&w, cx, cy);
     drag_tile_to(&mut w, "Ellipse", 0.1, 4.0);
     let grown = setup(&mut w);
     assert!(near(number(&grown["width"]), 33.0), "and another on the left: {}", grown["width"]);
     let doc = w.state().session().document().unwrap();
-    let frame = diacraft_engine::draw::shape_frame(doc, doc.pages.get(0).unwrap().id, first).unwrap();
+    let frame = rdrawcraft_engine::draw::shape_frame(doc, doc.pages.get(0).unwrap().id, first).unwrap();
     assert!(near(frame.x + frame.width / 2.0, cx + 11.0), "the engine carried the first shape: {} against {cx}", frame.x + frame.width / 2.0);
     let after = at(&w, frame.x + frame.width / 2.0, cy);
     assert!((after - before).length() < 1.5, "and the view followed: {before:?} then {after:?}");
@@ -631,7 +631,7 @@ fn a_page_set_up_in_the_dialog_is_saved_and_reopened() {
     run_command(&mut w, "page.auto_size", json!({"on": true}));
     let want = setup(&mut w);
     w.state_mut().execute("file.save_as", &json!({"path": path.to_str().unwrap()})).unwrap();
-    let mut again = diacraft_engine::Session::new();
+    let mut again = rdrawcraft_engine::Session::new();
     again.execute("file.open", &json!({"path": path.to_str().unwrap()})).unwrap();
     let got = again.execute("page.setup", &json!({})).unwrap();
     for key in ["width", "height", "orientation", "size", "scale", "auto_size"] {

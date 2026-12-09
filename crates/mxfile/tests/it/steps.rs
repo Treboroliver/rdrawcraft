@@ -2,11 +2,11 @@
 //! not: the value of a Base64 character, the length rule, a group of four, a hexadecimal digit, a `%XX`, the length of a UTF-8 sequence, the character the clean
 //! keeps. Each is a function of a few bytes, so that a proof can hold it for every input (design §9); these are the tests that say what the proof must say.
 
-use diacraft_mxfile::decode::{
+use proptest::prelude::*;
+use rdrawcraft_mxfile::decode::{
     StepError, b64_length_ok, b64_quad, b64_value, base64_forgiving, clean, hex_digit, keep_char, percent_byte, trim_js, uri_decode, utf8_len,
 };
-use diacraft_testkit::mxfile::{base64, uri_encode};
-use proptest::prelude::*;
+use rdrawcraft_testkit::mxfile::{base64, uri_encode};
 
 const ALPHABET: &str = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 

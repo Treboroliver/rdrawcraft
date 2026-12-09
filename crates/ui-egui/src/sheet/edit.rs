@@ -12,17 +12,17 @@
 
 use std::sync::Arc;
 
-use diacraft_engine::{EngineError, shown};
 use egui::text::LayoutJob;
 use egui::{
     Align, Align2, EventFilter, Frame, Galley, Id, Layout, Margin, Rect, Response, Role, Stroke, StrokeKind, TextBuffer, TextFormat, Ui, UiBuilder,
     WidgetInfo,
 };
+use rdrawcraft_engine::{EngineError, shown};
 use serde_json::{Value, json};
 
 use super::view::Sel;
 use super::{SheetState, place_params};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::Tokens;
 
 /// The most characters the editor takes: the most a write may hold.
@@ -232,7 +232,7 @@ pub fn commit_words(answer: &Value, on_this_sheet: usize, errors: &[String]) -> 
         ));
     }
     if answer.get("worked_out").and_then(Value::as_bool) == Some(false) {
-        out.push_str(" DiaCraft cannot work this function out yet: the value is the one saved before.");
+        out.push_str(" RDrawCraft cannot work this function out yet: the value is the one saved before.");
     }
     out
 }
@@ -309,7 +309,7 @@ impl SheetState {
     }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Begins an edit of the selected cell of the tab on view, as `how` says. → the words of a refusal when it cannot begin: no cell is selected, the cell has no name a formula uses,
     /// or its formula is too long to edit.
     pub(crate) fn sheet_begin_edit(&mut self, how: Begin) -> Result<(), String> {

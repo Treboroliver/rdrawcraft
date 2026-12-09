@@ -1,7 +1,7 @@
 # Tips: key <TAB> description <TAB> keywords. The key is the id of a ribbon control (CamelCase) or of a command (dotted). The description is one
 # or two short sentences, at most 400 characters. The keywords are words separated by spaces, at most 32: the words people would type.
 # In a column, \n is a new line, \t a tab and \\ a backslash. A row that breaks a rule is refused by `cargo xtask help check`.
-file.open	Opens a drawing file. You can also drop a file onto the desktop window. If your drawing has changes, DiaCraft asks whether to save them first: Cancel keeps it, and Don't Save opens the dropped file. A .drawio or .dio diagram opens as a new drawing, and a card says what was left out.	open file drop drawing import diagram drawio dio
+file.open	Opens a drawing file. You can also drop a file onto the desktop window. If your drawing has changes, RDrawCraft asks whether to save them first: Cancel keeps it, and Don't Save opens the dropped file. A .drawio or .dio diagram opens as a new drawing, and a card says what was left out.	open file drop drawing import diagram drawio dio
 view.zoom	Sets the zoom of the drawing to a percentage from 1 to the page's top (at least 1000), about the middle of the drawing area or a point you give.	zoom percent percentage magnification scale size
 view.zoomIn	Zooms in to the next zoom of the list that is at least a quarter larger, about the middle of the drawing area, up to the page's top.	zoom in magnify larger closer enlarge
 view.zoomOut	Zooms out to the next zoom of the list that is at least a fifth smaller, about the middle of the drawing area, down to 1%.	zoom out smaller farther reduce

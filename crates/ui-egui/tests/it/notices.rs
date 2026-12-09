@@ -4,12 +4,12 @@
 
 use std::time::Duration;
 
-use diacraft_engine::Session;
-use diacraft_ui_egui::DiacraftApp;
-use diacraft_ui_egui::canvas::picture::REST_AFTER;
-use diacraft_ui_egui::notice::LIFETIME;
-use diacraft_ui_egui::render_worker::bundled_drawer;
 use egui::ViewportId;
+use rdrawcraft_engine::Session;
+use rdrawcraft_ui_egui::RdrawcraftApp;
+use rdrawcraft_ui_egui::canvas::picture::REST_AFTER;
+use rdrawcraft_ui_egui::notice::LIFETIME;
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
 use serde_json::json;
 
 use crate::support::{Rest, Window, window};
@@ -22,7 +22,7 @@ const REFUSAL: &str = "`shape.intersect` failed: the shapes have no area in comm
 fn noticed(text: &str, size: [f32; 2]) -> Window {
     let mut session = Session::new();
     session.execute("file.new", &json!({})).unwrap();
-    let mut w = window(DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()).with_notice(text), size);
+    let mut w = window(RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()).with_notice(text), size);
     w.rest();
     w.advance(REST_AFTER + Duration::from_millis(1));
     w.rest();

@@ -1,6 +1,6 @@
 //! Flowchart layouts: layers along the flow.
 
-use diacraft_layout::{Direction, Style, layout};
+use rdrawcraft_layout::{Direction, Style, layout};
 
 use crate::support::{graph, near, node, overlapping, row, settings, top_left};
 

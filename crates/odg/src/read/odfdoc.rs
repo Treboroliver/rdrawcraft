@@ -5,7 +5,7 @@
 //!
 //! * **Definitions** (`OdfDoc.definitions`): each `draw:marker`, `draw:gradient`, `draw:opacity`, `draw:hatch`, `draw:stroke-dash` and `draw:fill-image` of `office:styles`
 //!   that has a `draw:name`, as the element was written, in file order. At most [`MAX_DEFINITIONS`] of each family: **a file with more is refused** (`TooComplex`), since a
-//!   model holds no more and a cut would lose what the `.diacraft` copy must keep. A fill image's bytes are the picture its `xlink:href` names (a part of the package) or
+//!   model holds no more and a cut would lose what the `.rdrawcraft` copy must keep. A fill image's bytes are the picture its `xlink:href` names (a part of the package) or
 //!   its inline `office:binary-data`, read once for every definition that names the same part, **charged to the media budget before they are copied**, and `None` when the
 //!   picture is not in the package or does not fit (a warning).
 //! * **The layer set** (`OdfDoc.layers`): each `draw:layer` of the document's `draw:layer-set` (`office:master-styles`), whole and in order, the producers' five included.
@@ -43,8 +43,8 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_container::xml::El;
-use diacraft_doc::{DefFamily, Definition, KeptStyle, MAX_DEFINITIONS, RawAttrs, RawElement, RawNode};
+use rdrawcraft_container::xml::El;
+use rdrawcraft_doc::{DefFamily, Definition, KeptStyle, MAX_DEFINITIONS, RawAttrs, RawElement, RawNode};
 
 use super::Reader;
 use super::names::{Names, Ns};
@@ -100,7 +100,7 @@ const FAMILIES: [(&str, DefFamily, &str); 6] = [
     ("fill-image", DefFamily::FillImage, "fill image definitions"),
 ];
 
-/// **Puts back what the writer carried in attributes of DiaCraft's own on the properties of a style kept whole** (`write::model::forms`): the style is held as a file of an
+/// **Puts back what the writer carried in attributes of RDrawCraft's own on the properties of a style kept whole** (`write::model::forms`): the style is held as a file of an
 /// earlier version of ODF had it, so that a read of the file a save made gives the model the read of the file that was saved gave.
 ///
 /// * `diacraft:older-enable-numbering` on `style:paragraph-properties` is `text:enable-numbering` again, **in the place it stood**, where the prefix of that name means the standard's text
@@ -108,7 +108,7 @@ const FAMILIES: [(&str, DefFamily, &str); 6] = [
 /// * `diacraft:older-font-weight` and its four kin on `style:text-properties` give back the exact value of the attribute they stand for **while that attribute is the value the writer wrote
 ///   for it** (`ext::odf14::carried_still`); a carrier another program outdated is taken out and the attribute stays as it is.
 ///
-/// The declaration of the prefix on the element goes with the last carrier of it when it binds DiaCraft's namespace, the element holds no child and no other attribute that uses the prefix, as
+/// The declaration of the prefix on the element goes with the last carrier of it when it binds RDrawCraft's namespace, the element holds no child and no other attribute that uses the prefix, as
 /// the writer made it. One look at each attribute of the properties elements that are children of the style, counted among the attributes seen, and nothing is copied but the attributes that
 /// change (the style was charged when it was copied).
 fn restore_forms<'t>(r: &mut Reader, names: &Names<'t>, style: &mut RawElement) {
@@ -123,11 +123,11 @@ fn restore_forms<'t>(r: &mut Reader, names: &Names<'t>, style: &mut RawElement) 
         // The element's own declarations, and the names it holds, by maps: every look below is one step, whatever the number of attributes.
         let own: HashMap<&str, &str> = props.attrs.iter().filter_map(|(k, v)| Some((crate::write::kept::declared_by(k)?, v))).collect();
         let uri = |prefix: &str| own.get(prefix).copied().or_else(|| names.uri_of_prefix(prefix));
-        // The local name of an attribute of DiaCraft's own that is a carrier.
+        // The local name of an attribute of RDrawCraft's own that is a carrier.
         let carrier_local = |name: &str| -> Option<String> {
             let (prefix, local) = name.split_once(':')?;
             let is_carrier =
-                super::names::ns_of_uri(uri(prefix)?) == Ns::Diacraft && (odf14::is_value_carrier(local) || odf14::is_move_carrier(local));
+                super::names::ns_of_uri(uri(prefix)?) == Ns::Rdrawcraft && (odf14::is_value_carrier(local) || odf14::is_move_carrier(local));
             is_carrier.then(|| local.to_owned())
         };
         // The carriers, by their local name (the first of each).
@@ -167,7 +167,7 @@ fn restore_forms<'t>(r: &mut Reader, names: &Names<'t>, style: &mut RawElement) 
         // The declaration the writer made for the carriers goes with them, when nothing else of the element needs it.
         let declaration = props.attrs.iter().find_map(|(k, _)| carrier_local(k).and(k.split_once(':')).map(|(prefix, _)| format!("xmlns:{prefix}")));
         if let Some(declaration) = declaration
-            && own.get(declaration.trim_start_matches("xmlns:")).is_some_and(|uri| diacraft_doc::is_diacraft_urn(uri))
+            && own.get(declaration.trim_start_matches("xmlns:")).is_some_and(|uri| rdrawcraft_doc::is_rdrawcraft_urn(uri))
             && props.children.is_empty()
         {
             let prefix = declaration.trim_start_matches("xmlns:").to_owned();
@@ -327,14 +327,14 @@ fn fill_image_bytes(
 ) -> Result<Option<Arc<[u8]>>, OdgError> {
     // Inline data wins over an href beside it, as for a picture.
     for child in &element.children {
-        if let diacraft_doc::RawNode::Element(e) = child
+        if let rdrawcraft_doc::RawNode::Element(e) = child
             && e.name.rsplit(':').next() == Some("binary-data")
         {
             let pieces: Vec<&str> = e
                 .children
                 .iter()
                 .filter_map(|n| match n {
-                    diacraft_doc::RawNode::Text(t) => Some(&**t),
+                    rdrawcraft_doc::RawNode::Text(t) => Some(&**t),
                     _ => None,
                 })
                 .collect();
@@ -381,7 +381,7 @@ fn take_media(r: &mut Reader, n: usize) -> bool {
 /// A document that holds none has no slot. Gives the names of the package entries a fill image's bytes are, which are not also parts of the model.
 pub(crate) fn finish(
     r: &mut Reader,
-    doc: &mut diacraft_doc::Document,
+    doc: &mut rdrawcraft_doc::Document,
     mut data: DocData,
     package: Option<&Package>,
 ) -> Result<HashSet<String>, OdgError> {

@@ -214,7 +214,7 @@ fn read(text: &str) -> Result<(usize, usize, Vec<Row>), String> {
 }
 
 /// The rows of a whole checklist file (`docs/parity-checklist.md`), read as `check` reads them: the file needs its `<!-- SUMMARY -->` marker before `## Rows`, a line under `## Rows` that looks
-/// like a row and does not read is an error, and no rows is an error. The feature comparison page (`cargo xtask site`) scores its DiaCraft column from them.
+/// like a row and does not read is an error, and no rows is an error. The feature comparison page (`cargo xtask site`) scores its RDrawCraft column from them.
 pub fn checklist_rows(text: &str) -> Result<Vec<Row>, String> {
     read(text).map(|(_, _, rows)| rows)
 }

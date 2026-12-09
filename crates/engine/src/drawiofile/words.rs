@@ -9,7 +9,7 @@
 //! **No sentence names the file's format**: the first names the file the person opened, as they know it, and the rest say what was left out, drawn plainly or not understood. The names
 //! in brackets are the file's own (a shape's name, a style key), escaped and cut by the reader and cut again here.
 
-use diacraft_mxfile::Report;
+use rdrawcraft_mxfile::Report;
 use serde_json::{Value, json};
 
 use super::finish::Finished;
@@ -73,8 +73,8 @@ const fn say_named(class: &'static str, text: &'static str) -> Say {
 /// The sentences, in M-WARN's order. Each ends with no full stop: [`sentence`] adds the names, then it.
 const SAYS: &[Say] = &[
     // The mapping's (M-WARN).
-    say_named("drawio_shape_approximated", "{n} shape{s} from shape libraries DiaCraft does not have {is} shown as rectangles"),
-    say_named("drawio_style_keys_ignored", "{n} style setting{s} that DiaCraft does not use {was} ignored"),
+    say_named("drawio_shape_approximated", "{n} shape{s} from shape libraries RDrawCraft does not have {is} shown as rectangles"),
+    say_named("drawio_style_keys_ignored", "{n} style setting{s} that RDrawCraft does not use {was} ignored"),
     say("drawio_page_colour_dropped", "{n} page colour{s} {is} dropped, because the page already has a background page"),
     say("drawio_stencil_style_dropped", "{n} shape{s} drawn from a stencil of the file lose{keeps_s} the colours the stencil sets inside"),
     say("drawio_swimlane_fill_dropped", "{n} swimlane{s} had a body colour of {its} own, which is not kept"),
@@ -89,10 +89,10 @@ const SAYS: &[Say] = &[
     ),
     say(
         "drawio_placeholder_frozen",
-        "{n} label{s} with placeholders that {is} copied into the text, so that they no longer follow what they name, or left as written (a date or a time, a name the file does not have, or more placeholders than DiaCraft replaces in one label)",
+        "{n} label{s} with placeholders that {is} copied into the text, so that they no longer follow what they name, or left as written (a date or a time, a name the file does not have, or more placeholders than RDrawCraft replaces in one label)",
     ),
-    say("drawio_link_dropped", "{n} link{s} with an address DiaCraft does not keep (it keeps web, mail and page links) {is} left out"),
-    say("drawio_label_content_dropped", "{n} part{s} of labels that DiaCraft does not show (pictures, frames, scripts) {is} left out"),
+    say("drawio_link_dropped", "{n} link{s} with an address RDrawCraft does not keep (it keeps web, mail and page links) {is} left out"),
+    say("drawio_label_content_dropped", "{n} part{s} of labels that RDrawCraft does not show (pictures, frames, scripts) {is} left out"),
     say("drawio_label_too_long", "{n} label{s} longer than a mebibyte {was} cut"),
     say(
         "drawio_label_format_dropped",
@@ -101,11 +101,11 @@ const SAYS: &[Say] = &[
     say("drawio_math_shown_as_text", "{n} label{s} hold{keeps_s} mathematics, which is shown as text"),
     say("drawio_style_bad_value", "{n} style value{s} could not be read, and the usual value is used"),
     // The classes this feature adds.
-    say("drawio_arrow_approximated", "{n} line end{s} {has} no exact mark in DiaCraft and {is} drawn as the nearest one"),
+    say("drawio_arrow_approximated", "{n} line end{s} {has} no exact mark in RDrawCraft and {is} drawn as the nearest one"),
     say("drawio_jump_dropped", "{n} connector{s} with line jumps lose{keeps_s} them"),
     say(
         "drawio_label_not_tied",
-        "{n} connector label{s} past the most DiaCraft ties to a connector {is} placed where the file puts {its} and {does} not follow the connector",
+        "{n} connector label{s} past the most RDrawCraft ties to a connector {is} placed where the file puts {its} and {does} not follow the connector",
     ),
     say(
         "drawio_too_many_connections",
@@ -120,10 +120,10 @@ const SAYS: &[Say] = &[
     say_named("drawio_not_read_yet", "{n} part{s} of the file {is} not read yet and {is} left out"),
     // The file's own.
     say("drawio_no_pages", "The file holds no page, so the drawing is one empty page"),
-    say("drawio_unknown_element", "{n} element{s} of the file that DiaCraft does not know {was} skipped"),
+    say("drawio_unknown_element", "{n} element{s} of the file that RDrawCraft does not know {was} skipped"),
     say("drawio_duplicate_page_id", "{n} page{s} repeat{keeps_s} the id of an earlier page: what points to that id goes to the first"),
     say("drawio_page_text_and_model", "{n} page{s} held both text and a drawing: the text is read"),
-    say("drawio_page_unreadable", "{n} page{s} held no drawing that DiaCraft could find and {is} empty"),
+    say("drawio_page_unreadable", "{n} page{s} held no drawing that RDrawCraft could find and {is} empty"),
     say("drawio_page_not_uri_encoded", "{n} compressed page{s} {was} stored in an unusual form and read all the same"),
     say("drawio_page_zlib_wrapped", "{n} compressed page{s} {was} stored in an unusual form and read all the same"),
     say("drawio_page_undecodable", "{n} compressed page{s} could not be decoded and {is} empty"),
@@ -134,9 +134,9 @@ const SAYS: &[Say] = &[
     say("drawio_parent_cycle", "{n} cell{s} in a loop of parents {was} moved to the first layer"),
     say("drawio_duplicate_id", "{n} cell{s} repeated the id of an earlier cell and {was} given a new one"),
     say("drawio_cell_vertex_and_edge", "{n} cell{s} marked as both a shape and a connector {is} read as a connector"),
-    say("drawio_too_many_points", "{n} connector{s} had more waypoints than DiaCraft keeps and lose{keeps_s} the rest"),
+    say("drawio_too_many_points", "{n} connector{s} had more waypoints than RDrawCraft keeps and lose{keeps_s} the rest"),
     say("drawio_too_deep_tree", "{n} cell{s} nested too deeply {was} moved to the first layer"),
-    say("drawio_unknown_attribute", "In {n} page{s}, attributes that DiaCraft does not know were skipped"),
+    say("drawio_unknown_attribute", "In {n} page{s}, attributes that RDrawCraft does not know were skipped"),
     say("drawio_attribute_unreadable", "{n} stored setting{s} could not be read and {is} left out"),
 ];
 
@@ -165,7 +165,7 @@ fn fill(text: &str, n: u64) -> String {
 fn sentence(note: &Note) -> String {
     let Some(say) = SAYS.iter().find(|s| s.class == note.class) else {
         return format!(
-            "{} note{} of a kind this DiaCraft has no words for ({}).",
+            "{} note{} of a kind this RDrawCraft has no words for ({}).",
             note.count,
             if note.count == 1 { "" } else { "s" },
             shown(&note.class, CLASS_CHARS)
@@ -231,11 +231,11 @@ impl Imported {
 pub fn what_changed(imported: &Imported) -> Vec<String> {
     let mut out: Vec<String> = imported.notes.iter().map(sentence).collect();
     if imported.routed > 0 {
-        out.push(fill("{n} right-angle connector{s} {was} routed by DiaCraft, so the bends may differ from the file's.", imported.routed));
+        out.push(fill("{n} right-angle connector{s} {was} routed by RDrawCraft, so the bends may differ from the file's.", imported.routed));
     }
     if imported.left_unrouted > 0 {
         out.push(fill(
-            "{n} right-angle connector{s} could not be routed by DiaCraft and keep{keeps_s} a first guess of the route.",
+            "{n} right-angle connector{s} could not be routed by RDrawCraft and keep{keeps_s} a first guess of the route.",
             imported.left_unrouted,
         ));
     }
@@ -246,7 +246,7 @@ pub fn what_changed(imported: &Imported) -> Vec<String> {
 pub fn words(imported: &Imported) -> Vec<String> {
     let name = if imported.name.is_empty() { "The file".to_owned() } else { imported.name.clone() };
     let kept = if imported.name.is_empty() { "the file".to_owned() } else { imported.name.clone() };
-    let mut out = vec![format!("{name} was opened as a new drawing. Saving it writes a DiaCraft file; {kept} is not changed.")];
+    let mut out = vec![format!("{name} was opened as a new drawing. Saving it writes a RDrawCraft file; {kept} is not changed.")];
     out.extend(what_changed(imported));
     out
 }

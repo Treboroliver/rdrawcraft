@@ -1,16 +1,16 @@
 //! What a search costs on a hostile drawing. A search over 76,000 shapes, over a text of 10 MB and over a pattern and a text made to be slow is **charged** (a
 //! step for each shape, character and row read, counted in the answer of the engine's own function, never timed), **bounded** (a budget of steps past which the search is
 //! refused in words, and a cap on the matches a listing returns or a Replace All replaces) and, in the ignored test, **timed against a yardstick**: the same walk of the same
-//! drawing done by hand, and `str::matches` over the same text. Run the timed one by hand, alone: `cargo test -p diacraft-engine --test it -- --ignored find_cost --nocapture
+//! drawing done by hand, and `str::matches` over the same text. Run the timed one by hand, alone: `cargo test -p rdrawcraft-engine --test it -- --ignored find_cost --nocapture
 //! --test-threads=1`.
 
 use std::sync::Arc;
 use std::time::Instant;
 
-use diacraft_doc::{Document, RawAttrs, RawElement, RawNode, RowKey, TextPart};
-use diacraft_engine::draw::find::{self, Pattern, Scope, Within};
-use diacraft_engine::{EngineError, Session};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Document, RawAttrs, RawElement, RawNode, RowKey, TextPart};
+use rdrawcraft_engine::draw::find::{self, Pattern, Scope, Within};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
 use serde_json::json;
 
 use crate::{check_session, run, snapshot};
@@ -156,7 +156,7 @@ fn replace_all_of_fifty_thousand_matches_in_one_text_is_one_pass() {
     // Shorter is allowed, and is done at once.
     let r = run(&mut s, "edit.replace", json!({"what": "a", "with": "", "scope": "all", "match_case": true}));
     assert_eq!(r["replaced"], 50_000);
-    let text = diacraft_engine::draw::text_view(s.document().unwrap(), 1, 1).unwrap().chars;
+    let text = rdrawcraft_engine::draw::text_view(s.document().unwrap(), 1, 1).unwrap().chars;
     assert_eq!(text, " ".repeat(50_000));
     assert_eq!(check_session(&s), Ok(()));
 }
@@ -307,16 +307,16 @@ fn a_masters_text_is_charged_for_each_instance_that_shows_it() {
 #[test]
 fn a_search_and_a_replace_over_the_instances_of_a_group_master_map_the_master_once() {
     let mut doc = group_instances(100, 50);
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let found = find::find(&doc, &Scope::All, &pattern("member", false), Within::TEXT, None, 10_000, false).unwrap();
     assert_eq!(found.found.len(), 5_000);
-    let built = diacraft_doc::work::resolver_builds();
+    let built = rdrawcraft_doc::work::resolver_builds();
     assert!(built < 20, "{built} maps built to search 5,000 members");
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     // Every character goes, so each member needs an empty text of its own over its master's.
     let done = find::replace(&mut doc, &Scope::All, &pattern("Member word", true), "", Within::TEXT, None).unwrap();
     assert_eq!((done.replaced, done.shapes), (5_000, 5_000));
-    let built = diacraft_doc::work::resolver_builds();
+    let built = rdrawcraft_doc::work::resolver_builds();
     assert!(built < 1_000, "{built} maps built to replace in 5,000 members");
     let again = find::find(&doc, &Scope::All, &pattern("member", false), Within::TEXT, None, 10, false).unwrap();
     assert!(again.found.is_empty(), "no member shows its master's words any more");
@@ -376,7 +376,7 @@ fn within_data() -> Within {
 /// shapes by 100,000 characters each is 70 million, which is more than the 64 MiB one replacement may write, and is refused in words with nothing changed. Just under it is done.
 #[test]
 fn a_replace_all_that_would_write_more_than_its_budget_is_refused_in_words_before_it_writes() {
-    let with = "x".repeat(diacraft_engine::draw::MAX_TEXT_CHARS);
+    let with = "x".repeat(rdrawcraft_engine::draw::MAX_TEXT_CHARS);
     for in_data in [false, true] {
         let within = if in_data { within_data() } else { Within::TEXT };
         let mut doc = word_shapes(700, in_data);
@@ -396,10 +396,11 @@ fn a_replace_all_that_would_write_more_than_its_budget_is_refused_in_words_befor
 #[test]
 fn a_replacement_is_at_most_a_texts_longest() {
     let mut s = session_of(word_shapes(2, false));
-    let too_long = "x".repeat(diacraft_engine::draw::MAX_TEXT_CHARS + 1);
+    let too_long = "x".repeat(rdrawcraft_engine::draw::MAX_TEXT_CHARS + 1);
     let error = s.execute("edit.replace", &json!({"what": "word", "with": too_long, "scope": "all"})).unwrap_err();
     assert!(matches!(error, EngineError::BadParams { .. }) && error.to_string().contains("at most 100000 characters"), "{error}");
-    let ok = s.execute("edit.replace", &json!({"what": "word", "with": "x".repeat(diacraft_engine::draw::MAX_TEXT_CHARS), "scope": "all"})).unwrap();
+    let ok =
+        s.execute("edit.replace", &json!({"what": "word", "with": "x".repeat(rdrawcraft_engine::draw::MAX_TEXT_CHARS), "scope": "all"})).unwrap();
     assert_eq!(ok["replaced"], 2);
 }
 
@@ -423,7 +424,7 @@ const BUDGET_CHILD: &str = "ENGINE_FIND_BUDGET";
 #[ignore = "run by the tests below under `ulimit -v`: alone it needs the scenario in the environment"]
 fn find_budget_child() {
     let scenario = std::env::var(BUDGET_CHILD).expect("the scenario");
-    let with = "x".repeat(diacraft_engine::draw::MAX_TEXT_CHARS);
+    let with = "x".repeat(rdrawcraft_engine::draw::MAX_TEXT_CHARS);
     match scenario.as_str() {
         "text" | "data" => {
             let mut s = session_of(word_shapes(76_000, scenario == "data"));
@@ -436,7 +437,7 @@ fn find_budget_child() {
         }
         "long" => {
             // One text of the most characters a text may have, all of one letter: every character is a match.
-            let long = "a".repeat(diacraft_engine::draw::MAX_TEXT_CHARS);
+            let long = "a".repeat(rdrawcraft_engine::draw::MAX_TEXT_CHARS);
             let doc = DocBuilder::new().page(1, PageBuilder::new().shape(ShapeBuilder::new(1).text(&long))).build();
             let mut s = session_of(doc);
             // Replaced by a long text it would be 10,000 million characters: left, in words.

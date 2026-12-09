@@ -5,12 +5,12 @@
 use std::sync::{Arc, Mutex, mpsc::channel};
 use std::time::{Duration, Instant};
 
-use diacraft_engine::Session;
-use diacraft_engine::measure::{SharedFonts, scan_fonts_with, set_measure_fonts};
-use diacraft_fonts::{FontDb, synth::SynthFont};
-use diacraft_ui_egui::DiacraftApp;
-use diacraft_ui_egui::fonts::{font_definitions, font_definitions_with, strong_family};
 use egui::{FontDefinitions, FontFamily, FontId};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::measure::{SharedFonts, scan_fonts_with, set_measure_fonts};
+use rdrawcraft_fonts::{FontDb, synth::SynthFont};
+use rdrawcraft_ui_egui::RdrawcraftApp;
+use rdrawcraft_ui_egui::fonts::{font_definitions, font_definitions_with, strong_family};
 
 use crate::support::window;
 
@@ -27,7 +27,7 @@ fn has_glyph(window: &crate::support::Window, family: FontFamily, c: char) -> bo
 
 #[test]
 fn the_installed_fonts_have_no_icon_font() {
-    let window = window(DiacraftApp::new(Session::new(), None), [800.0, 500.0]);
+    let window = window(RdrawcraftApp::new(Session::new(), None), [800.0, 500.0]);
     let definitions = installed(&window);
     let names: Vec<&String> = definitions.font_data.keys().collect();
     assert!(!names.iter().any(|n| n.contains("icon")), "an icon font is installed: {names:?}");
@@ -51,13 +51,13 @@ fn no_optional_faces_still_means_only_the_two_bundled_text_typefaces() {
 /// The behaviour, not only the list: no logo can be drawn, and the text the window shows still can.
 #[test]
 fn no_platform_logo_can_be_drawn_and_the_windows_text_still_can() {
-    let mut window = window(DiacraftApp::new(Session::new(), None), [800.0, 500.0]);
+    let mut window = window(RdrawcraftApp::new(Session::new(), None), [800.0, 500.0]);
     window.step();
     for family in [FontFamily::Proportional, FontFamily::Monospace, strong_family()] {
         for logo in LOGOS {
             assert!(!has_glyph(&window, family.clone(), logo), "{family:?} can draw U+{:04X}", logo as u32);
         }
-        for shown in "DiaCraft No document open 0123456789 · …".chars() {
+        for shown in "RDrawCraft No document open 0123456789 · …".chars() {
             assert!(has_glyph(&window, family.clone(), shown), "{family:?} cannot draw {shown:?}, which the window shows");
         }
     }
@@ -152,7 +152,7 @@ fn shared_faces_upgrade_the_interface_once_after_the_scan_finishes() {
     // This helper also shares fonts with the engine process-wide. The test exercises only the UI's
     // explicit SharedFonts handle, so release the global immediately, even if a later assertion fails.
     set_measure_fonts(None);
-    let mut w = window(DiacraftApp::new(Session::new(), None).with_fonts(fonts.clone()), [800.0, 500.0]);
+    let mut w = window(RdrawcraftApp::new(Session::new(), None).with_fonts(fonts.clone()), [800.0, 500.0]);
     assert!(!fonts.is_ready(), "the first frame must not wait for the scan");
     assert_eq!(installed(&w).font_data, font_definitions().font_data);
     release.send(()).unwrap();
@@ -169,7 +169,7 @@ fn shared_faces_upgrade_the_interface_once_after_the_scan_finishes() {
         for logo in LOGOS {
             assert!(!has_glyph(&w, family.clone(), logo));
         }
-        for ch in "DiaCraft 012 · …".chars() {
+        for ch in "RDrawCraft 012 · …".chars() {
             assert!(has_glyph(&w, family.clone(), ch), "fallback lost {ch:?}");
         }
     }
@@ -179,7 +179,7 @@ fn shared_faces_upgrade_the_interface_once_after_the_scan_finishes() {
 fn watching_document_faces_alone_does_not_change_interface_typography() {
     let mut db = FontDb::empty();
     add(&mut db, "Inter", "Regular");
-    let mut w = window(DiacraftApp::new(Session::new(), None).with_font_watch(SharedFonts::ready(Arc::new(db))), [800.0, 500.0]);
+    let mut w = window(RdrawcraftApp::new(Session::new(), None).with_font_watch(SharedFonts::ready(Arc::new(db))), [800.0, 500.0]);
     w.step();
     assert_eq!(installed(&w).font_data, font_definitions().font_data);
 }
@@ -217,7 +217,7 @@ fn collection_faces_keep_their_indices_and_draw_the_selected_faces() {
     let definitions = font_definitions_with(&db);
     assert_eq!(definitions.font_data.get("Inter-UI-Regular").unwrap().index, 1);
     assert_eq!(definitions.font_data.get("Inter-UI-Bold").unwrap().index, 2);
-    let mut w = window(DiacraftApp::new(Session::new(), None).with_fonts(SharedFonts::ready(Arc::new(db))), [800.0, 500.0]);
+    let mut w = window(RdrawcraftApp::new(Session::new(), None).with_fonts(SharedFonts::ready(Arc::new(db))), [800.0, 500.0]);
     wait_for_interface_face(&mut w, "Inter-UI-Regular");
     w.ctx.fonts_mut(|fonts| {
         assert!(fonts.glyph_width(&FontId::new(14.0, FontFamily::Proportional), 'R') > 0.0);
@@ -301,11 +301,11 @@ fn implausible_ui_glyph_extent_is_rejected_before_egui_rasterization() {
     glyf[22..24].copy_from_slice(&10_000i16.to_be_bytes());
     let mut db = FontDb::empty();
     assert_eq!(db.add_font_data(with_table(&base, *b"glyf", glyf)).added, 1);
-    let face = db.pick("Inter", diacraft_fonts::FontStyle::default());
+    let face = db.pick("Inter", rdrawcraft_fonts::FontStyle::default());
     assert_eq!(face.units_per_em(), 1000.0);
     assert_eq!(face.static_truetype_glyph_count(4.0), Some(2), "all line metrics pass");
     assert!(face.advance(0) <= 4000.0 && face.advance(1) <= 4000.0, "both advances pass");
-    assert!(matches!(face.outline_glyph(0), diacraft_fonts::Outline::Drawn(path) if path.control_box().width() > 4000.0));
+    assert!(matches!(face.outline_glyph(0), rdrawcraft_fonts::Outline::Drawn(path) if path.control_box().width() > 4000.0));
     assert_eq!(font_definitions_with(&db).font_data, font_definitions().font_data);
 }
 
@@ -338,7 +338,7 @@ fn extra_glyph_locations_cannot_bypass_the_interface_preflight() {
     bytes[at + 4..at + 6].copy_from_slice(&1u16.to_be_bytes());
     let mut db = FontDb::empty();
     assert_eq!(db.add_font_data(bytes).added, 1);
-    let face = db.pick("Inter", diacraft_fonts::FontStyle::default());
+    let face = db.pick("Inter", rdrawcraft_fonts::FontStyle::default());
     assert_eq!(face.static_truetype_glyph_count(4.0), None);
     assert_eq!(font_definitions_with(&db).font_data, font_definitions().font_data);
 }
@@ -353,7 +353,7 @@ fn unknown_glyph_location_format_is_not_admitted_to_the_interface() {
     let mut db = FontDb::empty();
     let report = db.add_font_data(bytes);
     if report.added == 1 {
-        let face = db.pick("Inter", diacraft_fonts::FontStyle::default());
+        let face = db.pick("Inter", rdrawcraft_fonts::FontStyle::default());
         assert_eq!(face.static_truetype_glyph_count(4.0), None);
     }
     assert_eq!(font_definitions_with(&db).font_data, font_definitions().font_data);

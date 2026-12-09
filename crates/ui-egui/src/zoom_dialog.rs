@@ -3,7 +3,7 @@
 //! **What the specification gives** (test vector V4): a dialog titled "Zoom" with a group "Magnification" of nine radio buttons in this order, 400%,
 //! 200%, 150%, 100%, 75%, 50%, Page width, Whole page and Percentage with a text box, then OK and Cancel. **It opens on the choice of the zoom now**
 //! (observed in run, which replaced the Whole page): a listed percentage when the zoom is one, else Percentage
-//! with the zoom in the box (what the reference selects at a fitted zoom was not read, Q3: Percentage is DiaCraft's reading). Two captions are the observed English
+//! with the zoom in the box (what the reference selects at a fitted zoom was not read, Q3: Percentage is RDrawCraft's reading). Two captions are the observed English
 //! ones, "100% (Actual size)" and "Percentage:"; the others are ours, read from the one German image. **The Percentage box takes a whole number from 1 to the
 //! page's top** (on Letter 2,478 at 125% display scaling and 3,098 at 100%, and 1,000 on a page too large for more), with or without a
 //! percent sign; 0, a word, a fraction and a number above the top are refused in words with the dialog left open (whether the reference says anything was not
@@ -15,12 +15,12 @@
 //! dialog. The Percentage box starts with the zoom the view has now, and typing in it, or putting the keyboard in it, chooses Percentage.
 //!
 //! The status bar's percentage opens the same dialog. **No page says that a click there does so for the reference application** ("in
-//! Office-like apps"); it is DiaCraft's reading, and it is one line of the status bar to take out.
+//! Office-like apps"); it is RDrawCraft's reading, and it is one line of the status bar to take out.
 
 use egui::{Context, Id, Key, Modifiers, RichText, Ui, vec2};
 use serde_json::json;
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::canvas::view::TOP_FLOOR;
 use crate::theme::{self, Tokens, size};
 
@@ -86,7 +86,7 @@ pub struct ZoomDialog {
     error: Option<String>,
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The name of the choice the Zoom dialog has now (`None`: it is closed). For the window state, tests and agents.
     pub fn zoom_dialog_choice(&self) -> Option<&'static str> {
         self.ui.zoom_dialog.as_ref().map(|d| d.choice.name())

@@ -1,14 +1,14 @@
-//! The content check for VSDX packages (`diacraft_vsdx::compare_content`): the planted differences and the planted reformatting of the design's
+//! The content check for VSDX packages (`rdrawcraft_vsdx::compare_content`): the planted differences and the planted reformatting of the design's
 //! section 4.3 on real packages, the echo control, and Review Focus 3: no attribute that holds text is number-typed, so `007` becomes `7` as a
-//! difference. Every package is built in code from the specs (`diacraft-testkit`), and none is a file anyone made with another program.
+//! difference. Every package is built in code from the specs (`rdrawcraft-testkit`), and none is a file anyone made with another program.
 
 use std::io::Write;
 
-use diacraft_container::Work;
-use diacraft_container::canon::{ContentDiff, Difference, Found};
-use diacraft_container::zip::Archive;
-use diacraft_testkit::package::{PageSpec, Pkg, VsdxBuilder, cell, cell_u, shape};
-use diacraft_vsdx::{CANON_RULES, Limits, compare_content, compare_content_counted};
+use rdrawcraft_container::Work;
+use rdrawcraft_container::canon::{ContentDiff, Difference, Found};
+use rdrawcraft_container::zip::Archive;
+use rdrawcraft_testkit::package::{PageSpec, Pkg, VsdxBuilder, cell, cell_u, shape};
+use rdrawcraft_vsdx::{CANON_RULES, Limits, compare_content, compare_content_counted};
 
 /// The folder of the format's parts, the names in it, and the namespaces, written in pieces.
 const DIR: &str = concat!("vi", "sio");
@@ -242,7 +242,7 @@ struct Style {
 }
 
 fn rezip(package: &[u8], style: &Style) -> Vec<u8> {
-    let limits = diacraft_container::Limits::default();
+    let limits = rdrawcraft_container::Limits::default();
     let mut archive = Archive::read(package, &limits).unwrap();
     let mut work = Work::default();
     let mut entries = Vec::new();
@@ -573,7 +573,7 @@ fn a_package_that_cannot_be_read_is_an_error_with_a_class() {
 
 #[test]
 fn cells_are_a_set_and_text_is_exact_in_every_namespace_a_part_can_be_written_in() {
-    use diacraft_testkit::package::Namespace;
+    use rdrawcraft_testkit::package::Namespace;
     for ns in [Namespace::Main2012, Namespace::Core2011, Namespace::None] {
         let with = |shapes: &str| VsdxBuilder::new().namespace(ns).page(PageSpec::new(1, "P").shapes(shapes)).build();
         let cells = |names: &[&str]| shape(1, &names.iter().map(|n| cell(n, "1")).collect::<String>());
@@ -612,7 +612,7 @@ fn default_rows_of_the_content_types_reordered_pass_and_a_changed_one_does_not()
 
 #[test]
 fn a_relationships_part_with_no_content_type_is_xml_by_its_name() {
-    use diacraft_testkit::package::{ZipItem, zip};
+    use rdrawcraft_testkit::package::{ZipItem, zip};
     // A package whose content types give no type to `rels`: the part is XML by its name, so spacing in it is spacing.
     let types = "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"xml\" ContentType=\"application/xml\"/></Types>";
     let rels = |body: &str| {
@@ -641,7 +641,7 @@ fn a_part_named_in_another_case_is_the_same_part_and_the_row_that_names_it_is_a_
 
 /// A package of a stored part and these content types rows.
 fn rows_package(rows: &str) -> Vec<u8> {
-    use diacraft_testkit::package::{ZipItem, zip};
+    use rdrawcraft_testkit::package::{ZipItem, zip};
     let types = format!("<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">{rows}</Types>");
     zip(&[ZipItem::stored("[Content_Types].xml", types.as_bytes()), ZipItem::stored(&format!("{DIR}/pages/page1.xml"), b"<a/>")])
 }
@@ -757,7 +757,7 @@ fn a_prefix_in_an_xsi_type_is_its_namespace() {
 
 #[test]
 fn a_package_past_the_budget_is_refused_in_words_before_it_is_inflated() {
-    use diacraft_testkit::package::{ZipItem, zip};
+    use rdrawcraft_testkit::package::{ZipItem, zip};
     // A package whose one part inflates to 200 MiB (a file of 400 KB): more than the half of the budget that each package may take.
     let big = zip(&[
         ZipItem::stored("[Content_Types].xml", b"<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"/>"),
@@ -798,7 +798,7 @@ fn peak_rss() -> u64 {
 
 /// A package at the per-package budget (192 MiB inflated): a page part and a part of zeros that fills what the page leaves.
 fn package_at_the_budget(page: &str) -> Vec<u8> {
-    use diacraft_testkit::package::{ZipItem, zip};
+    use rdrawcraft_testkit::package::{ZipItem, zip};
     let types = "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"xml\" ContentType=\"application/xml\"/><Default Extension=\"bin\" ContentType=\"application/octet-stream\"/></Types>";
     let room = (192u64 << 20) - types.len() as u64 - page.len() as u64 - 1024;
     zip(&[
@@ -835,7 +835,7 @@ fn a_comparison_of_two_packages_at_the_budget_with_a_part_at_the_item_budget_sta
 #[ignore = "about 1 GB; run with --ignored, alone, and read the peak"]
 fn a_comparison_of_two_packages_at_the_budget_with_a_part_of_text_stays_under_2_gib() {
     // Two packages of 192 MiB inflated each, in each a page that is one text node of 180 MiB: the most bytes of text the budgets allow.
-    use diacraft_testkit::package::{ZipItem, zip};
+    use rdrawcraft_testkit::package::{ZipItem, zip};
     let package = |last: &str| {
         let types = "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"xml\" ContentType=\"application/xml\"/></Types>";
         // Pseudo-random letters, so that the text does not deflate past the reader's ratio.
@@ -857,7 +857,7 @@ fn a_comparison_of_two_packages_at_the_budget_with_a_part_of_text_stays_under_2_
 /// A package of one stored part `name` of `bytes`, with a content type `kind` for it by an `Override` (none when `kind` is empty), and a
 /// `Default` for `xml` only.
 fn typed_part(name: &str, kind: &str, bytes: &str) -> Vec<u8> {
-    use diacraft_testkit::package::{ZipItem, zip};
+    use rdrawcraft_testkit::package::{ZipItem, zip};
     let row = if kind.is_empty() { String::new() } else { format!("<Override PartName=\"/{name}\" ContentType=\"{kind}\"/>") };
     let types = format!(
         "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"xml\" ContentType=\"application/xml\"/>{row}</Types>"
@@ -906,7 +906,7 @@ fn a_part_with_no_type_is_xml_when_its_name_ends_in_rels_in_any_case() {
 
 #[test]
 fn a_package_under_the_budget_is_read_and_compared() {
-    use diacraft_testkit::package::{ZipItem, zip};
+    use rdrawcraft_testkit::package::{ZipItem, zip};
     // A part of 150 MiB inflated in each package (of 192 that each may hold), identical but for a small part that differs.
     let package = |small: &[u8]| {
         let types = "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"bin\" ContentType=\"application/octet-stream\"/></Types>";

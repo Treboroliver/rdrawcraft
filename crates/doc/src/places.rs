@@ -1,7 +1,7 @@
 //! Where the unknown nodes of a sheet stand: the places that **every writer** of a cell, a row or a section keeps right.
 //!
 //! The model keeps a node it has no field for (a foreign element, a comment, an instruction) as **the count of typed children that stood before it**
-//! ([`Placed::after`](crate::Placed)), and a writer that makes the file from the model puts the node back after that many (the `.diacraft` writer keeps the count as it is; the
+//! ([`Placed::after`](crate::Placed)), and a writer that makes the file from the model puts the node back after that many (the `.rdrawcraft` writer keeps the count as it is; the
 //! model writer of a VSDX file, a Save As across the formats, weaves the node among the children it writes). A change that puts a row before the node, or takes one out, has to move the
 //! count with it, or the node stands one place off in the file a model writer makes: a comment that stood after row 2 stands after row 1, or row 3.
 //!
@@ -10,7 +10,7 @@
 //! `Text` and the members of a shape come after the sections) count the same children, so **a section that goes in or out moves the places of two lists**, the sheet's and the
 //! shape's or the style's ([`Counted`]). A page's, a master's and the document's sheet is an element of its own, and its nodes are the sheet's.
 //!
-//! **The rule is the one a save into the file keeps** (`diacraft_sheetxml::patch`, which keeps every node attached to the item before it): a node goes on following the child it
+//! **The rule is the one a save into the file keeps** (`rdrawcraft_sheetxml::patch`, which keeps every node attached to the item before it): a node goes on following the child it
 //! followed, ahead of whatever is put in right after that child, and when the child it followed goes it follows the one before. So **a new row goes ahead of a node that stood
 //! after the row before it**, at the end of a section too, and behind a node that stood before the first row; a new section goes ahead of the nodes that stood right after the cells; a
 //! new cell goes ahead of the nodes that stood after the cell before it. The two kinds of save then write the node in the same place

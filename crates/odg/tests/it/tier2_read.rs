@@ -1,9 +1,9 @@
 //! Tier 2 on a shape's own automatic style, read (the proposal of for the names).
 //!
-//! Every input is written by hand from the specs: a rectangle and the automatic styles that carry DiaCraft's attributes in their
+//! Every input is written by hand from the specs: a rectangle and the automatic styles that carry RDrawCraft's attributes in their
 //! `style:graphic-properties` (the one place a LibreOffice save keeps them).
 
-use diacraft_doc::{CellAddr, RowKey};
+use rdrawcraft_doc::{CellAddr, RowKey};
 
 use crate::drawing::{Drawing, cell, formula, only, shape, text};
 
@@ -29,16 +29,16 @@ fn a_shape_whose_style_carries_cells_and_a_section_reads_them_over_what_its_mark
     let attrs = format!(r#"diacraft:version="1" diacraft:id="7" diacraft:cells="{cells}" diacraft:s-User="{section}""#);
     let (doc, report) = Drawing::a4().auto(&style("gr1", &attrs)).page(&rect("gr1", "")).read();
     let s = only(&doc);
-    assert_eq!(s.id, 7, "the shape takes its DiaCraft id");
+    assert_eq!(s.id, 7, "the shape takes its RDrawCraft id");
     assert_eq!(text(cell(s, "Note")), "kept");
     // A cell that the native markup also gave is replaced by the carried one (its value is the markup's own width: a carried size that is not is stale, tier 3).
     assert_eq!(formula(cell(s, "Width")), Some("Height*2"));
-    let row = s.sheet.section(&diacraft_doc::SectionKey::new("User", None)).unwrap().row(&RowKey::name("a")).unwrap();
+    let row = s.sheet.section(&rdrawcraft_doc::SectionKey::new("User", None)).unwrap().row(&RowKey::name("a")).unwrap();
     assert_eq!(row.local_name.as_deref(), Some("A"));
     assert_eq!(formula(row.cells.get("Value")), Some("Width*2"));
     // The other cells are what the native markup gave: the frame is still read from `svg:*`.
     assert!(cell(s, "PinX").is_some() && cell(s, "LocPinX").is_some());
-    assert_eq!(report.warning_counts.get("diacraft_tier2_unreadable"), None);
+    assert_eq!(report.warning_counts.get("rdrawcraft_tier2_unreadable"), None);
     let _ = CellAddr::direct("x");
 }
 
@@ -52,10 +52,10 @@ fn a_section_named_by_the_word_a_formula_uses_is_an_extension_section_and_no_ali
         format!(r#"diacraft:version="1" diacraft:id="7" diacraft:s-Prop="{}" diacraft:s-Controls="{}""#, section("Prop"), section("Controls"));
     let (doc, report) = Drawing::a4().auto(&style("gr1", &attrs)).page(&rect("gr1", "")).read();
     let s = only(&doc);
-    let held = |name: &str| s.sheet.section(&diacraft_doc::SectionKey::new(name, None)).map(|x| x.rows.len());
+    let held = |name: &str| s.sheet.section(&rdrawcraft_doc::SectionKey::new(name, None)).map(|x| x.rows.len());
     assert_eq!((held("Prop"), held("Controls")), (Some(1), Some(1)), "read as the sections they say they are");
     assert_eq!((held("Property"), held("Control")), (None, None), "and not as the model's");
-    assert_eq!(report.warning_counts.get("diacraft_tier2_unreadable"), None);
+    assert_eq!(report.warning_counts.get("rdrawcraft_tier2_unreadable"), None);
 }
 
 #[test]
@@ -64,12 +64,12 @@ fn a_cell_the_style_says_is_gone_is_taken_out_and_so_is_a_section_and_a_name() {
     let attrs = format!(r#"diacraft:version="1" diacraft:id="3" diacraft:gone="{gone}""#);
     let (plain, _) = Drawing::a4().page(&rect("none", r#"draw:name="Box""#)).read();
     assert!(cell(only(&plain), "LocPinX").is_some());
-    assert!(only(&plain).sheet.section(&diacraft_doc::SectionKey::new("Connection", None)).is_some(), "the rebuild has the four glue rows");
+    assert!(only(&plain).sheet.section(&rdrawcraft_doc::SectionKey::new("Connection", None)).is_some(), "the rebuild has the four glue rows");
     assert_eq!(only(&plain).name.as_deref(), Some("Box"));
     let (doc, _) = Drawing::a4().auto(&style("gr1", &attrs)).page(&rect("gr1", r#"draw:name="Box""#)).read();
     let s = only(&doc);
     assert!(cell(s, "LocPinX").is_none());
-    assert!(s.sheet.section(&diacraft_doc::SectionKey::new("Connection", None)).is_none());
+    assert!(s.sheet.section(&rdrawcraft_doc::SectionKey::new("Connection", None)).is_none());
     assert!(s.name.is_none() && s.name_u.is_none());
 }
 
@@ -90,7 +90,7 @@ fn a_text_that_is_carried_is_the_shapes_text_with_its_markers() {
     let attrs = format!(r#"diacraft:version="1" diacraft:id="4" diacraft:text="{text_item}""#);
     let (doc, _) = Drawing::a4().auto(&style("gr1", &attrs)).page(&rect("gr1", "")).read();
     let parts = &only(&doc).text.as_ref().unwrap().parts;
-    use diacraft_doc::TextPart::{Chars, Cp, Fld, Pp, Raw};
+    use rdrawcraft_doc::TextPart::{Chars, Cp, Fld, Pp, Raw};
     assert!(matches!(parts.as_slice(), [Cp(1), Chars(a), Pp(2), Chars(b), Fld { ix: 0, .. }, Raw(_)] if &**a == "ab" && &**b == "c"), "{parts:?}");
 }
 
@@ -107,7 +107,7 @@ fn what_does_not_read_is_left_out_with_a_warning_and_the_shape_reads_from_its_ma
     assert!(cell(s, "Width").is_some());
     assert_eq!(s.master, None, "a number that is not one is no link");
     // The cells, the `User` section, the `Property` section that holds another, the text, and three tokens of `gone`.
-    assert!(report.warning_counts.get("diacraft_tier2_unreadable").copied().unwrap_or(0) >= 7, "{:?}", report.warning_counts);
+    assert!(report.warning_counts.get("rdrawcraft_tier2_unreadable").copied().unwrap_or(0) >= 7, "{:?}", report.warning_counts);
 }
 
 #[test]
@@ -121,13 +121,13 @@ fn two_shapes_that_carry_one_id_the_first_keeps_its_data_and_the_second_is_read_
     assert_eq!(text(cell(first, "Note")), "mine");
     assert_ne!(second.id, 7, "the later shape is given the next number nothing holds");
     assert!(cell(second, "Note").is_none(), "and none of the data");
-    assert_eq!(report.warning_counts.get("diacraft_id_repeated"), Some(&1));
+    assert_eq!(report.warning_counts.get("rdrawcraft_id_repeated"), Some(&1));
     // The high-water mark counts the id, whoever holds it.
     assert!(report.index.high_water(0).unwrap() >= 7);
 }
 
 /// Whether the shape of the page that has `id` was read as one that carries tier 2.
-fn carries(report: &diacraft_odg::ReadReport, id: u32) -> bool {
+fn carries(report: &rdrawcraft_odg::ReadReport, id: u32) -> bool {
     report.index.page(0).is_some_and(|p| p.has_tier2(id))
 }
 
@@ -149,7 +149,7 @@ fn a_shape_carries_tier_2_only_when_its_own_automatic_style_holds_an_owned_attri
     ] {
         let (doc, report) = Drawing::a4().auto(&style("gr1", attrs)).page(&rect("gr1", "")).read();
         assert!(!carries(&report, only(&doc).id), "no tier 2 in {attrs:?}");
-        assert_eq!(report.kept.get("diacraft_attribute").copied().unwrap_or(0), kept, "{attrs:?}");
+        assert_eq!(report.kept.get("rdrawcraft_attribute").copied().unwrap_or(0), kept, "{attrs:?}");
     }
     // A common style is no shape's own: its attributes are not read as the shape's.
     let on_common = format!(r#"diacraft:version="1" diacraft:id="9" diacraft:name="Common" diacraft:cells="{cells}""#);
@@ -168,12 +168,12 @@ fn a_shape_carries_tier_2_only_when_its_own_automatic_style_holds_an_owned_attri
 /// counted, and none is read.
 #[test]
 fn a_style_is_read_with_at_most_the_attributes_the_cap_allows_and_the_rest_are_kept() {
-    let most = 2 * diacraft_doc::MAX_SECTIONS_PER_SHEET + 32;
+    let most = 2 * rdrawcraft_doc::MAX_SECTIONS_PER_SHEET + 32;
     let many: String = (0..most + 3).map(|k| format!(r#"diacraft:s-a{k}="x" "#)).collect();
     let (_, report) = Drawing::a4().auto(&style("gr1", &many)).page(&rect("gr1", "")).read();
     // Each one read is a value that is no section, one warning each; the three past the cap are kept.
-    assert_eq!(report.warning_counts.get("diacraft_tier2_unreadable").copied(), Some(most as u64), "{:?}", report.warning_counts);
-    assert_eq!(report.kept.get("diacraft_attribute").copied(), Some(3));
+    assert_eq!(report.warning_counts.get("rdrawcraft_tier2_unreadable").copied(), Some(most as u64), "{:?}", report.warning_counts);
+    assert_eq!(report.kept.get("rdrawcraft_attribute").copied(), Some(3));
 }
 
 /// The bytes of a style's attributes of the extension are charged by their sum, the length of the name and of the value: a value of 1,280 bytes costs 22
@@ -186,7 +186,7 @@ fn the_bytes_of_the_attributes_of_a_style_are_charged_as_the_sum_of_their_names_
         report.work.items
     };
     let (empty, long) = (items(""), items(&"x".repeat(1280)));
-    // (DiaCraft's own attributes are no part of what an automatic style is kept as.)
+    // (RDrawCraft's own attributes are no part of what an automatic style is kept as.)
     assert_eq!(long - empty, 22, "1,280 bytes of a name's value are 1,440 bytes of text, 22 items of 64 bytes beside the style's other bytes");
 }
 
@@ -206,7 +206,7 @@ fn a_carried_pin_of_a_shape_widened_in_another_program_is_the_left_edge_plus_the
         let (doc, _) = Drawing::a4().auto(&style("gr1", &attrs)).page(&shape(width)).read();
         let s = only(&doc);
         (
-            cell(s, "PinX").and_then(|c| c.value.as_ref()).and_then(diacraft_doc::Value::number).unwrap(),
+            cell(s, "PinX").and_then(|c| c.value.as_ref()).and_then(rdrawcraft_doc::Value::number).unwrap(),
             formula(cell(s, "LocPinX")).map(str::to_owned),
         )
     };

@@ -9,17 +9,17 @@
 //! page and the shape ids it showed when it took the focus, the text, and whether anything was typed. **The text is copied from the box whenever it changes,
 //! focused or not**: the keys of a frame that ends in Enter are all in it.
 //!
-//! **An edit is finished at the top of the frame, before the title bar, the ribbon or the File view act** ([`DiacraftApp::flush_edits`], called by `ui`):
+//! **An edit is finished at the top of the frame, before the title bar, the ribbon or the File view act** ([`RdrawcraftApp::flush_edits`], called by `ui`):
 //! when its box has lost the focus, and when a click lands anywhere but in the box (the click ends the edit, now, so that a Save, an Undo or an Open that
 //! the same click makes finds the value in the drawing). It sends to the shapes it recorded, or sends nothing when nothing was typed (**a box that was only
 //! passed through, by Tab or a click, never sends**: a value that is not the person's must not undo what the ribbon, Undo or a drag on the page changed
-//! meanwhile). A drawing that replaces the open one drops the edits that wait ([`DiacraftApp::forget_edits`]). **A box that nothing was typed in follows the
+//! meanwhile). A drawing that replaces the open one drops the edits that wait ([`RdrawcraftApp::forget_edits`]). **A box that nothing was typed in follows the
 //! drawing**: it shows the new value whenever the drawing changes, with the whole text selected again, and takes the shapes now selected for its target.
 
 use egui::text::{CCursor, CCursorRange};
 use egui::{Id, Key, Rect, Ui, vec2};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::measure::MAX_CHARS;
 use crate::theme::{self, Tokens, size};
 
@@ -106,7 +106,7 @@ pub(crate) fn label_column(ui: &mut Ui, t: &Tokens, label: &str, enabled: bool) 
     });
 }
 
-/// How a box of a pane looks when it is not the one-line number box the panes mostly have (`DiacraftApp::pane_box`).
+/// How a box of a pane looks when it is not the one-line number box the panes mostly have (`RdrawcraftApp::pane_box`).
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct BoxLook<'a> {
     /// `Some(rows)`: a box of several lines, `rows` tall, in which Enter is a line break (the value is sent when the box lets go of the focus). `None`: one line, ended by Enter.
@@ -145,19 +145,19 @@ fn select_all(ctx: &egui::Context, id: Id, chars: usize) {
     state.store(ctx, id);
 }
 
-impl DiacraftApp {
-    /// Draws a labelled field and keeps what is typed in it. The value is sent by [`DiacraftApp::flush_edits`], at the top of a later frame.
+impl RdrawcraftApp {
+    /// Draws a labelled field and keeps what is typed in it. The value is sent by [`RdrawcraftApp::flush_edits`], at the top of a later frame.
     pub(crate) fn pane_field(&mut self, ui: &mut Ui, t: &Tokens, field: Field<'_>) {
         self.pane_field_tip(ui, t, field, None);
     }
 
-    /// [`DiacraftApp::pane_field`] with a tip for the box (the prompt of a Shape Data field): the text shown while the pointer rests on it.
+    /// [`RdrawcraftApp::pane_field`] with a tip for the box (the prompt of a Shape Data field): the text shown while the pointer rests on it.
     pub(crate) fn pane_field_tip(&mut self, ui: &mut Ui, t: &Tokens, field: Field<'_>, tip: Option<&str>) {
         self.pane_box(ui, t, field, tip, BoxLook::LINE);
     }
 
-    /// [`DiacraftApp::pane_field_tip`] for a box that is not the common one-line number box: several lines, ghost text, its own limit, its label above (`look`). **Everything else is
-    /// the same machinery**: the value is sent when the box lets go of the focus, by [`DiacraftApp::flush_edits`], to the shapes the box showed.
+    /// [`RdrawcraftApp::pane_field_tip`] for a box that is not the common one-line number box: several lines, ghost text, its own limit, its label above (`look`). **Everything else is
+    /// the same machinery**: the value is sent when the box lets go of the focus, by [`RdrawcraftApp::flush_edits`], to the shapes the box showed.
     pub(crate) fn pane_box(&mut self, ui: &mut Ui, t: &Tokens, field: Field<'_>, tip: Option<&str>, look: BoxLook<'_>) {
         let Field { label, name, shown, enabled, why_not, target } = field;
         let shown_text = shown.unwrap_or_default();

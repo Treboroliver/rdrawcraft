@@ -15,8 +15,8 @@
 //! **Names carry no prefix.** An element is made as `Cell`, `Row`, `Section`; [`with_prefix`] gives the elements of a made tree the prefix of
 //! the part they are put in.
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{Cell, Cells, Passthrough, Placed, RawAttrs, Row, Section, Sheet};
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{Cell, Cells, Passthrough, Placed, RawAttrs, Row, Section, Sheet};
 
 use crate::passthrough::node_to_tree;
 

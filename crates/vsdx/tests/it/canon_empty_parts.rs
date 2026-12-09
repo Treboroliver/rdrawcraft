@@ -1,11 +1,11 @@
 //! What makes no content for VSDX packages (the classes F1 and F2): an empty container and an absent one, an empty
 //! relationships part and none, and the order of a shape's sections, text and foreign data among themselves. Each case that the check now calls the same
-//! has a control beside it that real content in the same place still differs. Every package is built in code (`diacraft-testkit`). Holds
+//! has a control beside it that real content in the same place still differs. Every package is built in code (`rdrawcraft-testkit`). Holds
 //! the rules to the words: only a relationships part (by its name) is let go when it holds nothing, and a container only under its known parent.
 
-use diacraft_container::canon::{ContentDiff, Found};
-use diacraft_testkit::package::{CT_RELS, MasterSpec, PageSpec, Pkg, VsdxBuilder};
-use diacraft_vsdx::{Limits, compare_content};
+use rdrawcraft_container::canon::{ContentDiff, Found};
+use rdrawcraft_testkit::package::{CT_RELS, MasterSpec, PageSpec, Pkg, VsdxBuilder};
+use rdrawcraft_vsdx::{Limits, compare_content};
 
 /// The folder of the format's parts, written in pieces.
 const PAGE1_RELS: &str = concat!("/vi", "sio", "/pages/_rels/page1.xml.rels");

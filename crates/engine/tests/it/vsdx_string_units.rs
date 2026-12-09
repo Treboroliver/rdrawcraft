@@ -1,21 +1,21 @@
 //! The `Value` of a `User` or `Field` row that holds a text says `STR` in every file a save writes, **whatever made the cell**.
 //!
 //! Gave the unit to the cells a build makes. The release gate then opened the files the CLI wrote of the demo drawings, which an earlier build made: the `User` rows of containers
-//! and swimlanes in `.diacraft` files of 0.2.3 hold their text with no unit (`V="Container" F="&quot;Container&quot;"`, `V="frame"`, `V="phase"`), and the `Field` rows of a VSDX file of 0.2.3 hold
+//! and swimlanes in `.rdrawcraft` files of 0.2.3 hold their text with no unit (`V="Container" F="&quot;Container&quot;"`, `V="frame"`, `V="phase"`), and the `Field` rows of a VSDX file of 0.2.3 hold
 //! the cached text of an instance's own cell with none (`V="web-01" F="Inh"`). No `Type` cell in those rows says the value is a string, so the unit alone does, and the program that opens a file
 //! says "an element in this file contains data that is invalid or inappropriate for the expected type of data" once for each such cell.
 //!
-//! * **A Save As from a `.diacraft` file** (the model writer) gives every such cell the unit, and the drawing becomes the model the file reads as, so the next save into the file holds them.
-//! * **A save into a VSDX file DiaCraft wrote** gives its text the unit it lacks, whether or not the drawing was edited; **a file another program wrote** is kept as that program wrote it.
+//! * **A Save As from a `.rdrawcraft` file** (the model writer) gives every such cell the unit, and the drawing becomes the model the file reads as, so the next save into the file holds them.
+//! * **A save into a VSDX file RDrawCraft wrote** gives its text the unit it lacks, whether or not the drawing was edited; **a file another program wrote** is kept as that program wrote it.
 //! * **No other cell is given a unit**: a `Property` row's `Value` is typed by its `Type`, and the cells of a text kind carry none in the files of the program that opens them,
 //!   so the trip of a file of another program through the model does not change them.
 //!
 //! Every test reads **the bytes a save wrote**: the files of the earlier build are made here, by taking the units out of the bytes a save wrote (as that build wrote them).
 
-use diacraft_container::zip::{Archive, ArchiveWriter, Method};
-use diacraft_engine::Session;
-use diacraft_opc::xml::{El, Node, parse};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape};
+use rdrawcraft_container::zip::{Archive, ArchiveWriter, Method};
+use rdrawcraft_engine::Session;
+use rdrawcraft_opc::xml::{El, Node, parse};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape};
 use serde_json::json;
 
 use crate::edit::id_of;
@@ -54,7 +54,7 @@ fn unitless_text_cells(bytes: &[u8]) -> Vec<String> {
             }
         }
     }
-    let package = diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).expect("a package");
+    let package = rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).expect("a package");
     let mut names: Vec<String> = package.parts().filter(|name| name.ends_with(".xml")).map(str::to_owned).collect();
     names.sort();
     let mut out = Vec::new();
@@ -74,18 +74,18 @@ fn assert_every_text_says_str(what: &str, bytes: &[u8]) {
 
 /// The text of the part of a package whose name ends with `suffix`.
 fn part(bytes: &[u8], suffix: &str) -> String {
-    let package = diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).expect("a package");
+    let package = rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).expect("a package");
     let name = package.parts().find(|p| p.ends_with(suffix)).unwrap_or_else(|| panic!("no part ends with {suffix}")).to_owned();
     String::from_utf8(package.part(&name).expect("the part").to_vec()).expect("text")
 }
 
-/// The package `bytes` (a `.diacraft` file or a VSDX one) with each XML entry given to `f` (its name and its text), the entries written in the order they had.
+/// The package `bytes` (a `.rdrawcraft` file or a VSDX one) with each XML entry given to `f` (its name and its text), the entries written in the order they had.
 fn rewritten(bytes: &[u8], f: impl Fn(&str, String) -> String) -> Vec<u8> {
-    let mut archive = Archive::read(bytes, &diacraft_container::Limits::default()).expect("an archive");
+    let mut archive = Archive::read(bytes, &rdrawcraft_container::Limits::default()).expect("an archive");
     let names: Vec<String> = archive.entries().iter().map(|e| e.name.clone()).collect();
     let mut writer = ArchiveWriter::new();
     for (k, name) in names.iter().enumerate() {
-        let data = archive.inflate(k, &mut diacraft_container::Work::default()).expect("an entry");
+        let data = archive.inflate(k, &mut rdrawcraft_container::Work::default()).expect("an entry");
         let data = if name.ends_with(".xml") && !name.ends_with(".rels") && name != "[Content_Types].xml" {
             f(name, String::from_utf8(data).expect("text")).into_bytes()
         } else {
@@ -97,11 +97,11 @@ fn rewritten(bytes: &[u8], f: impl Fn(&str, String) -> String) -> Vec<u8> {
     writer.finish().expect("an archive")
 }
 
-/// The text of the entry `name` of the archive `bytes` (a `.diacraft` file).
+/// The text of the entry `name` of the archive `bytes` (a `.rdrawcraft` file).
 fn entry(bytes: &[u8], name: &str) -> String {
-    let mut archive = Archive::read(bytes, &diacraft_container::Limits::default()).expect("an archive");
+    let mut archive = Archive::read(bytes, &rdrawcraft_container::Limits::default()).expect("an archive");
     let at = archive.position(name).unwrap_or_else(|| panic!("no entry {name}"));
-    String::from_utf8(archive.inflate(at, &mut diacraft_container::Work::default()).expect("an entry")).expect("text")
+    String::from_utf8(archive.inflate(at, &mut rdrawcraft_container::Work::default()).expect("an entry")).expect("text")
 }
 
 /// `text` with the unit taken off the `Value` cell of every row of the sections `User` and `Field`: the text as the earlier build wrote those sections.
@@ -154,29 +154,29 @@ fn drawing() -> Session {
     s
 }
 
-/// The bytes of the `.diacraft` file `s` saves as, with every unit `STR` taken out of the parts of the drawing: the file as the build of 0.2.3 wrote it for the cells whose unit it did not write.
+/// The bytes of the `.rdrawcraft` file `s` saves as, with every unit `STR` taken out of the parts of the drawing: the file as the build of 0.2.3 wrote it for the cells whose unit it did not write.
 fn earlier_build(s: &mut Session, dir: &Dir) -> Vec<u8> {
-    run(s, "file.save_as", json!({ "path": dir.path("now.diacraft") }));
-    rewritten(&dir.read("now.diacraft"), |name, text| if name.ends_with(".xml") { text.replace(" U=\"STR\"", "") } else { text })
+    run(s, "file.save_as", json!({ "path": dir.path("now.rdrawcraft") }));
+    rewritten(&dir.read("now.rdrawcraft"), |name, text| if name.ends_with(".xml") { text.replace(" U=\"STR\"", "") } else { text })
 }
 
-// ---- a Save As from a `.diacraft` file ---------------------------------------------------------------------------------------------------
+// ---- a Save As from a `.rdrawcraft` file ---------------------------------------------------------------------------------------------------
 
 #[test]
-fn a_diacraft_file_of_an_earlier_build_saves_as_a_vsdx_file_whose_text_cells_say_str() {
+fn a_rdrawcraft_file_of_an_earlier_build_saves_as_a_vsdx_file_whose_text_cells_say_str() {
     let dir = Dir::new();
     let mut maker = drawing();
     let old = earlier_build(&mut maker, &dir);
     let held = entry(&old, "pages/page1.xml");
     assert!(held.contains("N=\"msvStructureType\"") && !held.contains("U=\"STR\""), "the control: the earlier build's file says no unit:\n{held}");
-    let path = dir.write("old.diacraft", &old);
+    let path = dir.write("old.rdrawcraft", &old);
     let mut s = opened(&path);
     run(&mut s, "file.save_as", json!({ "path": dir.path("out.vsdx") }));
     let bytes = dir.read("out.vsdx");
-    assert_every_text_says_str("Save As of a .diacraft file of an earlier build", &bytes);
+    assert_every_text_says_str("Save As of a .rdrawcraft file of an earlier build", &bytes);
     // The cells the gate named, in the page the container and the swimlanes are on.
     let page = part(&bytes, "/pages/page1.xml");
-    for name in ["msvStructureType", "DiaCraftContainerStyle", "DiaCraftSwimlane"] {
+    for name in ["msvStructureType", "RDrawCraftContainerStyle", "RDrawCraftSwimlane"] {
         assert!(page.contains(&format!("N=\"{name}\"")), "the control: the page holds the row {name}:\n{page}");
     }
     assert!(page.contains("V=\"Container\" U=\"STR\" F=\"&quot;Container&quot;\""), "{page}");
@@ -185,7 +185,7 @@ fn a_diacraft_file_of_an_earlier_build_saves_as_a_vsdx_file_whose_text_cells_say
     let master = part(&bytes, "/masters/master1.xml");
     assert!(master.contains("<Cell N=\"Label\" V=\"Name\"/>"), "a text kind's cell stays as the earlier build wrote it:\n{master}");
     // A number a row holds, and the margin with its unit, are left as they are.
-    assert!(page.contains("N=\"DiaCraftContainerMargin\"><Cell N=\"Value\" V=\"0.25\" U=\"IN\"/>"), "{page}");
+    assert!(page.contains("N=\"RDrawCraftContainerMargin\"><Cell N=\"Value\" V=\"0.25\" U=\"IN\"/>"), "{page}");
 }
 
 #[test]
@@ -193,7 +193,7 @@ fn the_drawing_becomes_what_the_file_reads_as_so_the_next_save_into_it_keeps_the
     let dir = Dir::new();
     let mut maker = drawing();
     let old = earlier_build(&mut maker, &dir);
-    let path = dir.write("old.diacraft", &old);
+    let path = dir.write("old.rdrawcraft", &old);
     let mut s = opened(&path);
     assert_eq!(structure_unit(&s), Some(None), "the control: the drawing holds the text of a container's row with no unit");
     run(&mut s, "file.save_as", json!({ "path": dir.path("out.vsdx") }));

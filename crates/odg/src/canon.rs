@@ -1,5 +1,5 @@
 //! The content check for OpenDocument drawings: what "the same content" means for two `.odg` packages, as the lists the container's check
-//! ([`diacraft_container::canon`]) is given, and the comparison of a flat `.fodg` with a package (design section 4.3).
+//! ([`rdrawcraft_container::canon`]) is given, and the comparison of a flat `.fodg` with a package (design section 4.3).
 //!
 //! The rules are the container's: the same set of entries by their exact names, folders included; XML entries compared with spacing, attribute
 //! order, prefixes, namespace declarations and comments ignored; every other entry byte for byte. What this module adds is what only the format
@@ -26,10 +26,10 @@
 //! they stand in: an element the written file adds (`office:font-face-decls`, in 100 sample files) or drops (`office:scripts`, in 291 of 320 flat sample files) is **one difference**, and
 //! every sibling after it is still compared, in depth, with its own (set by place, the root's children were each compared with the one beside them, and nothing inside was looked at: of 638
 //! differences planted in `content.xml` of 51 files, none was seen). An element that has some of these attributes is told from its siblings by its name and their values, so a page, a
-//! layer or a shape that changed, or was put in or taken out, is matched with the one it is; the same children in another order are **one** [`Found::Order`](diacraft_container::canon::Found::Order) (pages, shapes in z-order, layers
+//! layer or a shape that changed, or was put in or taken out, is matched with the one it is; the same children in another order are **one** [`Found::Order`](rdrawcraft_container::canon::Found::Order) (pages, shapes in z-order, layers
 //! are in an order the person sees, so an order is a difference), and what is inside them is still compared. The attributes only choose what is set beside what: every pair is compared in
 //! full. Source: ODF 1.4 Part 3 gives each to the element it names (`draw:name` to a page, a layer, a shape and a table, `draw:id` and `xml:id` to a shape and a glue point, `style:name` to a
-//! master page, a page layout and a list style, `style:family` to a default style, `config:name` to a setting). See `diacraft_container::canon` for the three keys and what each matches.
+//! master page, a page layout and a list style, `style:family` to a default style, `config:name` to a setting). See `rdrawcraft_container::canon` for the three keys and what each matches.
 //!
 //! **Lengths** (NP8, [`CANON_RULES`]`.lengths`): exactly the length attributes the `.odg` writer respells, each with `lengths.rs` or the line that
 //! writes it as its source. The writer gives a length as the shortest decimal that reads back, in the attribute's own unit (`2.50cm` is written
@@ -67,7 +67,7 @@
 //!
 //! # Empty containers
 //!
-//! **An empty container is the same as an absent one, for six elements and for no others** (`docs/diacraft-format.md` section 4.7): `office:meta`,
+//! **An empty container is the same as an absent one, for six elements and for no others** (`docs/rdrawcraft-format.md` section 4.7): `office:meta`,
 //! `office:scripts`, `office:font-face-decls`, `office:styles`, `office:automatic-styles` and `office:master-styles`, by their namespace and local name
 //! (`EMPTY_CONTAINERS`, in [`CANON_RULES`]`.absent_when_empty`). An element of the six is *empty* when it has no attribute, no child element, no processing
 //! instruction and no text but white space (a namespace declaration and a comment are no content, as everywhere in the check); one that holds anything is
@@ -79,7 +79,7 @@
 //! **Not on the list**, so each is compared as it is: `office:settings` (ODF needs at least one item set in it: row O9e), `office:body`, `office:drawing`, a
 //! `draw:page` (O9b), an empty paragraph (O9c), `draw:g`, `draw:frame` and every other element, and the name of one of the six in another namespace.
 //!
-//! **Where the rule is applied.** It is the container's rule (`Rules::absent_when_empty` of [`diacraft_container::canon`]), applied where a part's children are built,
+//! **Where the rule is applied.** It is the container's rule (`Rules::absent_when_empty` of [`rdrawcraft_container::canon`]), applied where a part's children are built,
 //! so it holds in every form of the check: two packages (the roots of `styles.xml`, `content.xml` and `meta.xml`, each compared as XML), a package against a flat
 //! file, and two flat files (the joined document). It leaves the joins alone: the container that two parts both hold is joined as before, and a joined container
 //! that is still empty is then an absent one. What the container's reading adds, each with a test in `tests/it/canon_empty.rs`:
@@ -91,7 +91,7 @@
 //!
 //! # What counts as nothing, and names that are free
 //!
-//! A program that writes a drawing again says things that are no fact about the drawing, and the check does not count them (`docs/diacraft-format.md` 4.5):
+//! A program that writes a drawing again says things that are no fact about the drawing, and the check does not count them (`docs/rdrawcraft-format.md` 4.5):
 //! * **Attributes that count as nothing wherever they stand** ([`CANON_RULES`]`.ignored_attributes`): `office:version` and `manifest:version` (it stands on the manifest's root
 //!   and on its rows, where an embedded object's row says the version of the object).
 //! * **A child that counts as nothing** (`ignored_children`): `meta:generator` under `office:meta`. A `meta.xml` that holds only a generator, or only an empty `office:meta`, holds nothing and
@@ -101,15 +101,15 @@
 //!   added, taken out or changed is a difference (`meta:user-defined` added, `dc:creator` or `meta:initial-creator` taken out, `meta:creation-date` added, `meta:print-date` taken out).
 //! * **The manifest's rows for what the entries say** (`derived_rows`, packages only): the rows are a set by their path (above), and a row that the other manifest has no row of the path of is
 //!   no difference when it names an entry that only its package holds (the entry is the difference, and is counted as one) or a plain folder that files of its package stand under (no media
-//!   type, or the row of `DiaCraft/` with the media type DiaCraft gives it). A folder with a media type that names a kind, a folder no file stands under, a row for no entry, a row for an
+//!   type, or the row of `RDrawCraft/` with the media type RDrawCraft gives it). A folder with a media type that names a kind, a folder no file stands under, a row for no entry, a row for an
 //!   entry both hold that the other manifest does not list, and a row that differs in a media type or in any attribute but its version are differences.
-//! * **The names of automatic styles** (`free_names`, `FREE_NAMES`; the container's [`diacraft_container::canon::FreeNames`]): the children of the one `office:automatic-styles` of a
+//! * **The names of automatic styles** (`free_names`, `FREE_NAMES`; the container's [`rdrawcraft_container::canon::FreeNames`]): the children of the one `office:automatic-styles` of a
 //!   part or of a flat document are definitions (`style:style` by `style:family` and `style:name`, `text:list-style` and `style:page-layout` by `style:name`), and a reference names one by
 //!   its kind and family: two definitions of one content are the same under any names, and a shape that names one must name its match. **A common style's name is kept**, a definition that
 //!   has no match keeps its name (so a style whose property changed is one difference in that style), and a name inside an automatic style, a name that two definitions of one kind and
 //!   family hold, a document with two containers and a reference that asks for another family than the definition of its name has are compared as written.
-//! * **DiaCraft's own carrier counts as nothing when only the written file has it** (`ignored_when_extra`, `EXTRA_MARKUP`, `without_extra_carrier`): the entries under
-//!   `DiaCraft/` (ASCII case-insensitively, the folder included), their manifest rows and the attributes and elements of DiaCraft's namespace, that the second file has and the first has
+//! * **RDrawCraft's own carrier counts as nothing when only the written file has it** (`ignored_when_extra`, `EXTRA_MARKUP`, `without_extra_carrier`): the entries under
+//!   `RDrawCraft/` (ASCII case-insensitively, the folder included), their manifest rows and the attributes and elements of RDrawCraft's namespace, that the second file has and the first has
 //!   not. **The check is oriented by it**: what the first file (the source) held of the carrier is compared as written, so an entry of it that the second lacks is a missing part, and an
 //!   object that rides only in a carrier entry of the second still leaves its own entry of the first missing.
 //! * **An `xml:id` beside an equal `draw:id` counts as nothing when only the written file has it** (`twinned`, `TWINNED`): a file of ODF 1.0 or 1.1 names a shape by `draw:id` alone,
@@ -118,7 +118,7 @@
 //!   is a difference. It is the same element's twin and no other (an `xml:id` with no `draw:id` beside it is any attribute).
 //! * **Copies of an automatic style count as one, and a reference from one automatic style to another is resolved**: see `FREE_NAMES`. `style:parent-style-name` never
 //!   names an automatic style (§19.510).
-//! * **Not the same, as before**: a layer set added where the source had none, DiaCraft's own markup that the source held and the written file lacks, every property and every name that is
+//! * **Not the same, as before**: a layer set added where the source had none, RDrawCraft's own markup that the source held and the written file lacks, every property and every name that is
 //!   none of the above.
 //!
 //! * **A DOCTYPE in the manifest** ([`CANON_RULES`]`.doctype_parts`): `META-INF/manifest.xml` may begin with one DOCTYPE that holds only a name and an external id (and no
@@ -178,7 +178,7 @@
 //!   parts each under the cap on one part and over it together are refused (`xml_too_complex`) before the second is built, and the trees of all four are
 //!   never held at once;
 //! * **what a flat file has no place for is not compared**: the entries of a package other than the four parts and the pictures its parts name
-//!   (the manifest, `mimetype`, `Thumbnails/`, `Configurations2/`, the signatures, macros, embedded objects, DiaCraft's own entries),
+//!   (the manifest, `mimetype`, `Thumbnails/`, `Configurations2/`, the signatures, macros, embedded objects, RDrawCraft's own entries),
 //!   them. The check of a flat file against a package therefore says nothing of them;
 //! * **an attribute of a part's root** other than its version and its namespace declarations has no place on the joined root: it is put there as
 //!   `part-root-attribute-N` (with the part and the attribute as its value), a name no flat file has, so that it is reported, as an attribute on one
@@ -193,7 +193,7 @@
 //!
 //! * A prefix used inside an attribute value, `xml:space`, the names a row names (the container's own list).
 //! * Embedded objects of a flat file (an inline `office:document` or `math:math` in `draw:object`) against a package's `Object 1/` entries, and
-//!   DiaCraft's extension (a child of a flat root against the entries of a package): both are reported as differences until a rule says how the
+//!   RDrawCraft's extension (a child of a flat root against the entries of a package): both are reported as differences until a rule says how the
 //!   two forms spell them.
 //! * White space that stands alone against white space between empty containers: an element that holds nothing but white space (`<office:document-meta>`,
 //!   a newline, `</office:document-meta>`) has it as content, and one whose only children are empty containers that stand between white space has none (the
@@ -217,13 +217,13 @@
 use std::collections::{HashMap, HashSet};
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use diacraft_container::canon::{
+use rdrawcraft_container::canon::{
     CanonError, ContentDiff, Definition, EmptyPart, EmptyUnder, Entry, FreeNames, IgnoredUnder, KeyFold, Keyed, MAX_COMPARE_BYTES, MAX_COMPARE_ITEMS,
     Name, ODF_TEXT_NAMESPACE, Reference, Rules, Takes, Twin, Unordered, compare_entries, part_holds_nothing,
 };
-use diacraft_container::limits::XML_DEPTH_CEILING;
-use diacraft_container::xml::{self, El, Node, ParseOptions, XmlError, write_element};
-use diacraft_container::{ContainerError, Work};
+use rdrawcraft_container::limits::XML_DEPTH_CEILING;
+use rdrawcraft_container::xml::{self, El, Node, ParseOptions, XmlError, write_element};
+use rdrawcraft_container::{ContainerError, Work};
 
 use crate::error::{LimitKind, OdgError};
 use crate::flat::Form;
@@ -333,7 +333,7 @@ const LENGTH_ATTRIBUTES: &[Name] = &[
 /// looser reading of [`Rules::numbers`], in which `0.5` is `0.50` and `75%` is `75.0%`, and the unit must be the same.
 const NUMBER_ATTRIBUTES: &[Name] = &[name(SVG, "stroke-opacity"), name(SVG_W3C, "stroke-opacity")];
 
-/// The six containers of a drawing that are the same as none when they are empty (`docs/diacraft-format.md` 4.7), in the office namespace: see "Empty containers" in
+/// The six containers of a drawing that are the same as none when they are empty (`docs/rdrawcraft-format.md` 4.7), in the office namespace: see "Empty containers" in
 /// the [module documentation](self). `office:settings` is not one of them (ODF wants at least one set of settings in it), nor is the body.
 const EMPTY_CONTAINERS: &[Name] = &[
     name(OFFICE, "meta"),
@@ -490,7 +490,7 @@ const FREE_NAMES: &[FreeNames] = &[FreeNames {
     scopes: &[name(OFFICE, "document")],
 }];
 
-/// The namespaces whose attributes and elements count as nothing when only the written file has them: DiaCraft's own extension, which a writer of the model adds to what
+/// The namespaces whose attributes and elements count as nothing when only the written file has them: RDrawCraft's own extension, which a writer of the model adds to what
 /// it writes.
 const EXTRA_MARKUP: &[&str] = &[crate::ext::names::URN];
 
@@ -499,10 +499,10 @@ const EXTRA_MARKUP: &[&str] = &[crate::ext::names::URN];
 /// say an id by `draw:id` alone, so that a writer that raises the version to 1.4 adds it. It counts as nothing only in the written file (the check is oriented by it).
 const TWINNED: &[Twin] = &[Twin { attr: name(XML, "id"), with: name(DRAW, "id") }];
 
-/// The spellings DiaCraft's own namespace has had (`Rules::aliases`, APPID): the namespace that builds made before the id moved to `diacraft.app` wrote reads as the one written now,
+/// The spellings RDrawCraft's own namespace has had (`Rules::aliases`, APPID): the namespace that builds made before the id moved to `diacraft.app` wrote reads as the one written now,
 /// wherever it stands in a part (a declaration, the carrier's fragments inside an attribute's value), so that **a drawing one build wrote and the other wrote again from the model
 /// are the same content**, and the carrier of the first (`EXTRA_MARKUP`, oriented) is found in the second.
-const ALIASES: &[(&str, &str)] = &[(diacraft_doc::DIACRAFT_URN_LEGACY, diacraft_doc::DIACRAFT_URN)];
+const ALIASES: &[(&str, &str)] = &[(rdrawcraft_doc::RDRAWCRAFT_URN_LEGACY, rdrawcraft_doc::RDRAWCRAFT_URN)];
 
 /// Whether a package entry is `settings.xml`.
 fn is_settings_part(entry: &str) -> bool {
@@ -697,7 +697,7 @@ fn compare_packages(a: &[u8], b: &[u8], limits: &Limits, work: &mut Work) -> Res
     let (gone_b, manifest_b) = empty_parts(&eb, limits, work);
     let ea = without(ea, &gone_a, manifest_a.as_deref());
     let eb = without(eb, &gone_b, manifest_b.as_deref());
-    // The entries of DiaCraft's own that only the written file (the second) has are no difference; those the source (the first) has are compared as written.
+    // The entries of RDrawCraft's own that only the written file (the second) has are no difference; those the source (the first) has are compared as written.
     let eb = without_extra_carrier(&ea, eb);
     // A row that says only what an entry the other side lacks, or the folder of the files under it, already says names nothing, on either side.
     let (rows_a, rows_b) = derived_rows(&ea, &eb, limits, work);
@@ -750,9 +750,9 @@ fn empty_parts<'p>(entries: &[Entry<'p>], limits: &Limits, work: &mut Work) -> (
 /// does not parse: it is then compared as it is, and every row is a difference, never a false same). A row is left out of a side's manifest when **the other side's manifest has no row
 /// of its path** and either:
 /// - it names an **entry that only this side holds**, a file or a folder: the row says what the entry says, and the entry is the difference (the thumbnail the writer wrote, the file of
-///   DiaCraft's own data); or
-/// - it names a **folder that files of this side stand under** and is **a plain one**: it states no media type (the row of a folder says none), or it is the row of DiaCraft's own folder
-///   with the media type the writer gives it (`DiaCraft/`: it has none of its own to say). A folder row with a media type that names a kind (an embedded object's folder), a folder no
+///   RDrawCraft's own data); or
+/// - it names a **folder that files of this side stand under** and is **a plain one**: it states no media type (the row of a folder says none), or it is the row of RDrawCraft's own folder
+///   with the media type the writer gives it (`RDrawCraft/`: it has none of its own to say). A folder row with a media type that names a kind (an embedded object's folder), a folder no
 ///   file stands under, a row for a path that is no entry, and a row for an entry both sides hold stay: each says more than the files do.
 ///
 /// A row both manifests have, however it differs, is compared as every row is.
@@ -767,7 +767,7 @@ fn derived_rows(a: &[Entry<'_>], b: &[Entry<'_>], limits: &Limits, work: &mut Wo
     };
     let (side_a, side_b) = (Side::of(&ra, a), Side::of(&rb, b));
     add(&mut work.canon_steps, side_a.rows.len().saturating_add(side_b.rows.len()).saturating_add(a.len()).saturating_add(b.len()));
-    // The rows of DiaCraft's own entries and folder that only the written file (the second) lists are no difference either.
+    // The rows of RDrawCraft's own entries and folder that only the written file (the second) lists are no difference either.
     let mut gone_b = side_b.derived(&side_a);
     gone_b.extend(side_b.rows.keys().filter(|path| is_carrier(path) && !side_a.rows.contains_key(path.as_str())).cloned());
     let gone_a = side_a.derived(&side_b);
@@ -861,12 +861,12 @@ fn rewritten(root: &mut El, gone: &HashSet<String>, work: &mut Work) -> Option<V
     write_element(&mut out, root).ok().map(|()| out)
 }
 
-/// Whether an entry or a row is DiaCraft's own: under the folder `DiaCraft/` (the folder itself included), compared ASCII case-insensitively as the reader compares it.
+/// Whether an entry or a row is RDrawCraft's own: under the folder `RDrawCraft/` (the folder itself included), compared ASCII case-insensitively as the reader compares it.
 fn is_carrier(path: &str) -> bool {
     path.get(..crate::ext::items::FOLDER.len()).is_some_and(|head| head.eq_ignore_ascii_case(crate::ext::items::FOLDER))
 }
 
-/// The entries `second` without those of DiaCraft's own (under `DiaCraft/`) that `first` has no entry of the name of (what a writer adds of its own counts as nothing, and
+/// The entries `second` without those of RDrawCraft's own (under `RDrawCraft/`) that `first` has no entry of the name of (what a writer adds of its own counts as nothing, and
 /// what the source held is compared as written, so that an entry the source had and the written file lacks is a missing part).
 fn without_extra_carrier<'p>(first: &[Entry<'p>], second: Vec<Entry<'p>>) -> Vec<Entry<'p>> {
     let held: HashSet<&str> = first.iter().filter(|e| is_carrier(e.name)).map(|e| e.name).collect();

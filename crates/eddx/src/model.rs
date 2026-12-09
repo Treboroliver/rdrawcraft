@@ -1,11 +1,11 @@
-//! Converts a [`ParsedDoc`] into a [`diacraft_doc::Document`].
+//! Converts a [`ParsedDoc`] into a [`rdrawcraft_doc::Document`].
 
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_doc::{
-    Cell, CellName, Cells, Connect, Connects, Document, Links, Page, Row, Section, SharedVec, Shape, ShapeList, ShapeType, Sheet, Text,
-    TextPart, Value,
+use rdrawcraft_doc::{
+    Cell, CellName, Cells, Connect, Connects, Document, Links, Page, Row, Section, Shape, ShapeList, ShapeType, SharedVec, Sheet, Text, TextPart,
+    Value,
 };
 
 use crate::error::{EddxError, Limits};
@@ -29,8 +29,7 @@ pub fn build_document(parsed: &ParsedDoc, limits: &Limits) -> Result<Document, E
         pages.push(Arc::new(build_page(p, page_id, limits)?));
     }
     doc.pages = SharedVec::from_vec(pages);
-    doc.check_limits()
-        .map_err(|e| EddxError::too_big("eddx_model_limit", format!("the drawing is past a limit of the model: {e}")))?;
+    doc.check_limits().map_err(|e| EddxError::too_big("eddx_model_limit", format!("the drawing is past a limit of the model: {e}")))?;
     Ok(doc)
 }
 
@@ -204,8 +203,7 @@ fn build_shape(ps: &ParsedShape, next_id: &mut u32, id_map: &mut HashMap<String,
 
     // Character / Paragraph sections if styling present
     if ps.font_name.is_some() || ps.font_size_pt.is_some() || ps.text_color.is_some() || ps.bold || ps.italic || ps.underline {
-        let mut row = Row::default();
-        row.ix = Some(0);
+        let mut row = Row { ix: Some(0), ..Default::default() };
         if let Some(font) = &ps.font_name {
             put(&mut row.cells, "Font", text_cell(font));
         }
@@ -226,8 +224,7 @@ fn build_shape(ps: &ParsedShape, next_id: &mut u32, id_map: &mut HashMap<String,
         sections.push(Arc::new(sec));
     }
     if let Some(align) = ps.horz_align {
-        let mut row = Row::default();
-        row.ix = Some(0);
+        let mut row = Row { ix: Some(0), ..Default::default() };
         put(&mut row.cells, "HorzAlign", plain(f64::from(align)));
         let mut sec = Section::new("Paragraph", None);
         sec.rows.push(Arc::new(row));
@@ -238,11 +235,7 @@ fn build_shape(ps: &ParsedShape, next_id: &mut u32, id_map: &mut HashMap<String,
     sheet.fit_string_units();
 
     let children: Vec<Arc<Shape>> = ps.children.iter().map(|c| build_shape(c, next_id, id_map)).collect();
-    let kind = if !children.is_empty() || ps.kind == ShapeKind::Group {
-        ShapeType::Group
-    } else {
-        ShapeType::Shape
-    };
+    let kind = if !children.is_empty() || ps.kind == ShapeKind::Group { ShapeType::Group } else { ShapeType::Shape };
 
     let mut shape = Shape::new(id);
     shape.kind = kind;
@@ -260,9 +253,7 @@ fn build_shape(ps: &ParsedShape, next_id: &mut u32, id_map: &mut HashMap<String,
 fn build_geometry_section(ps: &ParsedShape, w: f64, h: f64) -> Section {
     let mut rows = Vec::new();
     let mut push_row = |kind_name: &str, cells: Vec<(&str, Cell)>| {
-        let mut row = Row::default();
-        row.ix = Some(u32::try_from(rows.len() + 1).unwrap_or(u32::MAX));
-        row.row_type = Some(Arc::from(kind_name));
+        let mut row = Row { ix: Some(u32::try_from(rows.len() + 1).unwrap_or(u32::MAX)), row_type: Some(Arc::from(kind_name)), ..Default::default() };
         for (k, v) in cells {
             put(&mut row.cells, k, v);
         }
@@ -279,25 +270,11 @@ fn build_geometry_section(ps: &ParsedShape, w: f64, h: f64) -> Section {
                 GeomSeg::LineTo { x, y } => push_row("LineTo", vec![("X", length(x)), ("Y", length(y))]),
                 GeomSeg::CurveTo { x1, y1, x2, y2, x, y } => push_row(
                     "NURBSTo",
-                    vec![
-                        ("X", length(x)),
-                        ("Y", length(y)),
-                        ("A", length(x1)),
-                        ("B", length(y1)),
-                        ("C", length(x2)),
-                        ("D", length(y2)),
-                    ],
+                    vec![("X", length(x)), ("Y", length(y)), ("A", length(x1)), ("B", length(y1)), ("C", length(x2)), ("D", length(y2))],
                 ),
                 GeomSeg::Ellipse { cx, cy, rx, ry } => push_row(
                     "Ellipse",
-                    vec![
-                        ("X", length(cx)),
-                        ("Y", length(cy)),
-                        ("A", length(cx + rx)),
-                        ("B", length(cy)),
-                        ("C", length(cx)),
-                        ("D", length(cy + ry)),
-                    ],
+                    vec![("X", length(cx)), ("Y", length(cy)), ("A", length(cx + rx)), ("B", length(cy)), ("C", length(cx)), ("D", length(cy + ry))],
                 ),
                 GeomSeg::Close => {}
             }

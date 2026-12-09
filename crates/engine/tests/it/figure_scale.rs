@@ -9,15 +9,15 @@
 //! * **The picture.** The same masters, rendered at paper scale, are drawn the same.
 //! * **Within the range nothing changes**: at 1:2, 1:4, 1:8, 2:1 and 8:1 each length is the master's, in drawing units.
 //! * **A drawing whose root has no `DropOnPageScale`** (an older file) keeps the figure it had.
-//! * **Files.** `.vsdx`, `.diacraft` and `.odg` keep the lengths on paper and the formulas that make them.
+//! * **Files.** `.vsdx`, `.rdrawcraft` and `.odg` keep the lengths on paper and the formulas that make them.
 
 use std::collections::BTreeMap;
 
-use diacraft_doc::{CellAddr, Document, Member, Owner, Resolver, SheetRef};
-use diacraft_engine::Session;
-use diacraft_engine::stencil::{all_masters, find_master};
-use diacraft_render::{Rendered, Renderer, View};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder};
+use rdrawcraft_doc::{CellAddr, Document, Member, Owner, Resolver, SheetRef};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::stencil::{all_masters, find_master};
+use rdrawcraft_render::{Rendered, Renderer, View};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder};
 use serde_json::{Value, json};
 
 use crate::edit::{doc, id_of};
@@ -68,7 +68,7 @@ fn number_of(res: &Resolver<'_>, sheet: &SheetRef, name: &str) -> Option<f64> {
 /// Every length of the shape `at` and of its members, by a name that says where it is: the cells of its frame and text block, the lengths of each row of its `Geometry` and `Connection`
 /// sections (the cells whose unit is inches), and the margin a container holds in its `User` rows. The pin of the top-level shape is where it was dropped and is left out, and so are the
 /// ends of a one-dimensional shape.
-fn lengths(d: &Document, at: &diacraft_doc::ShapeRef, path: &str, top: bool, out: &mut BTreeMap<String, f64>) {
+fn lengths(d: &Document, at: &rdrawcraft_doc::ShapeRef, path: &str, top: bool, out: &mut BTreeMap<String, f64>) {
     let res = Resolver::new(d);
     let sheet = SheetRef::Shape(at.clone());
     let mut names: Vec<&str> = FRAME.into_iter().chain(TEXT_BLOCK).collect();
@@ -212,9 +212,9 @@ fn compare(a: &Rendered, b: &Rendered) -> (usize, usize) {
     (clear, ink)
 }
 
-/// Writes the two pictures where `DIACRAFT_FIGURESCALE_DUMP` says, for a person to look at.
+/// Writes the two pictures where `RDRAWCRAFT_FIGURESCALE_DUMP` says, for a person to look at.
 fn dump(name: &str, k: f64, a: &Rendered, b: &Rendered) {
-    let Ok(dir) = std::env::var("DIACRAFT_FIGURESCALE_DUMP") else { return };
+    let Ok(dir) = std::env::var("RDRAWCRAFT_FIGURESCALE_DUMP") else { return };
     for (tag, r) in [("one", a), (&format!("{k}"), b)] {
         let file = std::fs::File::create(format!("{dir}/{name}-{tag}.png")).unwrap();
         let mut enc = png::Encoder::new(std::io::BufWriter::new(file), r.width, r.height);
@@ -253,7 +253,7 @@ fn every_master_is_drawn_at_1_to_20_and_1_to_100_as_it_is_at_1_to_1() {
 // ---- the formulas ---------------------------------------------------------------------------------------------------------------------------
 
 /// The master of the drawing that a drop of the built-in master `id` copied in (found by its name: a drawing made here holds the masters it was dropped from and no others).
-fn master_of<'a>(d: &'a Document, id: &str) -> Option<&'a diacraft_doc::Master> {
+fn master_of<'a>(d: &'a Document, id: &str) -> Option<&'a rdrawcraft_doc::Master> {
     let name = find_master(id)?.name;
     d.masters.iter().find(|m| m.name.as_deref() == Some(name)).map(|m| &**m)
 }
@@ -370,8 +370,8 @@ fn a_drawing_whose_root_has_no_factor_keeps_the_figures_it_had() {
 // ---- files ----------------------------------------------------------------------------------------------------------------------------------
 
 /// How many cells of the shape and of its members hold a formula that names the factor of the drop scale (`DropOnPageScale`): the formulas a master's fixed lengths are written in.
-fn factor_formulas(shape: &diacraft_doc::Shape) -> usize {
-    let named = |c: &diacraft_doc::Cell| usize::from(c.formula.text().is_some_and(|f| f.contains("DropOnPageScale")));
+fn factor_formulas(shape: &rdrawcraft_doc::Shape) -> usize {
+    let named = |c: &rdrawcraft_doc::Cell| usize::from(c.formula.text().is_some_and(|f| f.contains("DropOnPageScale")));
     let own: usize = shape.sheet.cells.values().map(named).sum();
     let rows: usize = shape
         .sheet
@@ -436,9 +436,9 @@ fn the_lengths_survive_a_save_and_a_reopen_in_vsdx() {
 }
 
 #[test]
-fn the_lengths_survive_a_save_and_a_reopen_in_diacraft() {
+fn the_lengths_survive_a_save_and_a_reopen_in_rdrawcraft() {
     for master in KINDS {
-        trip("figure.diacraft", master);
+        trip("figure.rdrawcraft", master);
     }
 }
 
@@ -452,7 +452,7 @@ fn the_lengths_survive_a_save_and_a_reopen_in_odg() {
 /// The first `X` of the first `Geometry` section of the shape `id`: the corner of a rounded box, which starts its outline a corner's length in from the left.
 fn first_x(d: &Document, id: u32) -> f64 {
     let at = d.find_shape(Owner::Page(first_page(d)), id).unwrap();
-    let rows = Resolver::new(d).effective_rows(&SheetRef::Shape(at), &diacraft_doc::SectionKey::new("Geometry", Some(0))).unwrap();
+    let rows = Resolver::new(d).effective_rows(&SheetRef::Shape(at), &rdrawcraft_doc::SectionKey::new("Geometry", Some(0))).unwrap();
     rows.first().and_then(|row| row.cells.iter().find(|(n, _)| n.as_str() == "X")).and_then(|(_, c)| c.value.cell?.value.as_ref()?.number()).unwrap()
 }
 
@@ -461,7 +461,7 @@ fn first_x(d: &Document, id: u32) -> f64 {
 /// group's `ID`: `scale_follow.rs` holds that.)
 #[test]
 fn a_shape_resized_after_a_reopen_keeps_its_corner_by_the_factor_in_every_format() {
-    for file in ["corner.vsdx", "corner.diacraft", "corner.odg"] {
+    for file in ["corner.vsdx", "corner.rdrawcraft", "corner.odg"] {
         let dir = Dir::new();
         let mut s = page_at(100.0);
         let id = id_of(&drop_on(&mut s, "c4.software-system"));
@@ -473,13 +473,13 @@ fn a_shape_resized_after_a_reopen_keeps_its_corner_by_the_factor_in_every_format
         let page = first_page(doc(&t));
         let read = doc(&t).page(page).unwrap().shapes.get(0).unwrap().id;
         assert!(near(first_x(doc(&t), read), 8.0), "{file}: the corner after the reopen");
-        let f = diacraft_engine::draw::shape_frame(doc(&t), page, read).unwrap();
+        let f = rdrawcraft_engine::draw::shape_frame(doc(&t), page, read).unwrap();
         run(
             &mut t,
             "shape.resize",
             json!({"id": read, "page": page, "x": f.x / 100.0, "y": f.y / 100.0, "width": f.width * 1.5 / 100.0, "height": f.height / 100.0}),
         );
-        let wider = diacraft_engine::draw::shape_frame(doc(&t), page, read).unwrap();
+        let wider = rdrawcraft_engine::draw::shape_frame(doc(&t), page, read).unwrap();
         assert!(near(wider.width, f.width * 1.5), "{file}: the shape is wider ({} drawing units)", wider.width);
         assert!(near(first_x(doc(&t), read), 8.0), "{file}: the corner is still 0.08 inch on paper after the resize");
     }

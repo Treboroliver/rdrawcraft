@@ -8,17 +8,17 @@
 //! one that no page holds is left: nothing reads the master but the master.
 //!
 //! **What is done.** [`work_out`] compares those sheets with the document as the call found it, cell by cell, and hands the cells that differ (written, added, rewritten by a renumber,
-//! or taken away with their row or section) to `calc`'s own working out of what an edit changed ([`diacraft_calc::commit_changed`]): the cells are worked out, and so are the cells that
+//! or taken away with their row or section) to `calc`'s own working out of what an edit changed ([`rdrawcraft_calc::commit_changed`]): the cells are worked out, and so are the cells that
 //! read them, and only those are written, as for a page. It is done **before** the pages are worked out, so that a shape that names `TheDoc!User.Rate`
 //! reads the value the formula gives. A sheet that holds no formula has no cell of its own to work out (what was written to it is exact), and is handed on **only when a sheet no page
-//! holds can read what was written** (gap F40: [`diacraft_calc::read_off_the_pages`]: a style or a master that names it, or a style or a master's shape that takes a
+//! holds can read what was written** (gap F40: [`rdrawcraft_calc::read_off_the_pages`]: a style or a master that names it, or a style or a master's shape that takes a
 //! style's cell). A call that changed none of these sheets costs nothing: the comparison is by reference (`Arc::ptr_eq`) wherever the call did not write, so it costs what the call wrote.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_calc::Changes;
-use diacraft_doc::{
+use rdrawcraft_calc::Changes;
+use rdrawcraft_doc::{
     Cell, CellAddr, Cells, Document, FormulaSlot, MAX_SHAPE_DEPTH, Master, Owner, Row, RowKey, Section, ShapeList, ShapeRef, Sheet, SheetRef,
 };
 
@@ -151,7 +151,7 @@ pub(super) fn work_out(doc: &mut Document, before: &Document) -> Result<(), Prob
 }
 
 /// [`work_out`] for a call that wrote `written` cells (as sheet and address, in the order of the call): **the cells of those that are on a master (its page sheet or its shapes) are worked out as
-/// changed, whether or not the sheet holds a formula, when some sheet names a master** (`Masters[..]!`, [`diacraft_calc::masters_are_named`]): a number written to a master's shape that
+/// changed, whether or not the sheet holds a formula, when some sheet names a master** (`Masters[..]!`, [`rdrawcraft_calc::masters_are_named`]): a number written to a master's shape that
 /// no page holds an instance of is read by the pages that name the master, which no pass over the pages that hold an instance reaches. (The document's sheet and the styles are not asked: a write
 /// to either works every page out whole, the cells that read it with them.) A drawing in which no sheet names a master costs the listing, which the next commit finds kept.
 pub(super) fn work_out_written(doc: &mut Document, before: &Document, written: &[(SheetRef, CellAddr)]) -> Result<(), Problem> {
@@ -190,8 +190,8 @@ pub(super) fn work_out_written(doc: &mut Document, before: &Document, written: &
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-    use diacraft_doc::Value;
-    use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+    use rdrawcraft_doc::Value;
+    use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 
     use super::*;
 

@@ -7,8 +7,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Shape, Value};
-use diacraft_odg::WriteError;
+use rdrawcraft_doc::{Cell, CellName, Shape, Value};
+use rdrawcraft_odg::WriteError;
 
 use crate::drawing::{Drawing, cm};
 use crate::write_core::{Open, custom, open, part, real};
@@ -66,7 +66,7 @@ fn element(content: &str) -> String {
 
 /// The shape a case writes, saved, and what the file holds of it.
 struct Case {
-    saved: diacraft_odg::Written,
+    saved: rdrawcraft_odg::Written,
     open: Open,
     shape: Shape,
 }
@@ -79,8 +79,8 @@ fn save(mut shape: Shape, set: impl Fn(&mut Shape)) -> Case {
     Case { saved, open: o, shape }
 }
 
-fn read_shape(case: &Case) -> (Shape, diacraft_odg::ReadReport) {
-    let (doc, report) = diacraft_odg::read(&case.saved.bytes, &diacraft_odg::Limits::default()).unwrap();
+fn read_shape(case: &Case) -> (Shape, rdrawcraft_odg::ReadReport) {
+    let (doc, report) = rdrawcraft_odg::read(&case.saved.bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     (doc.pages.get(0).unwrap().shapes.get(1).expect("the new shape reads back").as_ref().clone(), report)
 }
 
@@ -102,7 +102,7 @@ fn a_new_shape_turned_30_degrees_is_written_as_rotate_then_translate_and_reads_b
     let shape = element(&content);
     assert!(shape.contains(r#"svg:width="4cm" svg:height="2cm" draw:transform="rotate (0.5235987755982988) translate (5cm 10cm)""#), "{shape}");
     assert!(!shape.contains("svg:x=") && !shape.contains("svg:y="), "a turned shape has no svg:x or svg:y: {shape}");
-    assert!(!content.contains(" diacraft:"), "no tier 2: the turn is what the reader gives back: {content}");
+    assert!(!content.contains(" rdrawcraft:"), "no tier 2: the turn is what the reader gives back: {content}");
     let (read, report) = read_shape(&case);
     assert_eq!(report.warnings, Vec::<String>::new());
     assert!((number(&read, "Angle") - 0.5235987755982988).abs() < 1e-9, "Angle {}", number(&read, "Angle"));
@@ -157,7 +157,7 @@ fn a_flipped_new_shape_has_the_mirrors_of_the_geometry_and_reads_back_with_no_ti
         assert_eq!(shape.contains(r#"draw:mirror-vertical="true""#), flip_y == 1.0, "{what}: {shape}");
         assert_eq!(shape.contains("draw:transform="), angle != 0.0, "{what}: {shape}");
         assert_eq!(shape.contains("svg:x="), angle == 0.0, "{what}: {shape}");
-        assert!(!content.contains(" diacraft:"), "{what}: no tier 2: {content}");
+        assert!(!content.contains(" rdrawcraft:"), "{what}: no tier 2: {content}");
         let (read, report) = read_shape(&case);
         assert_eq!(report.warnings, Vec::<String>::new(), "{what}");
         assert_eq!((number(&read, "FlipX"), number(&read, "FlipY")), (flip_x, flip_y), "{what}");

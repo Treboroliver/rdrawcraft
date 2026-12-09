@@ -3,12 +3,12 @@
 //! axis on its own, scaled drawings, and what a drag and an arrow key snap to as the grid changes.
 //!
 //! **Two sets of numbers.** The reference application was measured at 125% display scaling (120 dpi) and at 100% (96 dpi). The zoom is in
-//! DiaCraft's logical points (96 to a paper inch at 100%), the "device px" are the screen's pixels (logical times the display scale): each table below
+//! RDrawCraft's logical points (96 to a paper inch at 100%), the "device px" are the screen's pixels (logical times the display scale): each table below
 //! is one scaling, and each row says which pixels it counts.
 
-use diacraft_engine::Session;
-use diacraft_engine::snap::{Axis, GridCells, SnapPage};
-use diacraft_units::Unit;
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::snap::{Axis, GridCells, SnapPage};
+use rdrawcraft_units::Unit;
 use serde_json::{Value, json};
 
 /// The four grays, darkest first: the majors, then the subdivisions.
@@ -126,7 +126,7 @@ fn same(a: f64, b: f64) -> bool {
 /// One view of a fixture: `(vector, fixture, zoom %, finest, major, minors, finest in device px, how many grays)`.
 type ViewRow = (&'static str, Fx, f64, f64, Option<f64>, u32, f64, usize);
 
-/// At 125% display scaling (120 dpi). Device px are DiaCraft's: 120 to the paper inch at 100% zoom.
+/// At 125% display scaling (120 dpi). Device px are RDrawCraft's: 120 to the paper inch at 100% zoom.
 const AT_125: [ViewRow; 33] = [
     ("V1", Fx::A, 25.0, 0.5, Some(2.0), 3, 15.00, 3),
     ("V2", Fx::A, 50.0, 0.2, Some(1.0), 4, 12.00, 3),
@@ -163,7 +163,7 @@ const AT_125: [ViewRow; 33] = [
     ("V33", Fx::D, 400.0, 0.05, Some(0.5), 9, 24.00, 4),
 ];
 
-/// At 100% display scaling (96 dpi). Device px are DiaCraft's: 96 to the paper inch at 100% zoom (the reference read about 1%
+/// At 100% display scaling (96 dpi). Device px are RDrawCraft's: 96 to the paper inch at 100% zoom (the reference read about 1%
 /// less).
 const AT_100: [ViewRow; 33] = [
     ("V34", Fx::A, 25.0, 0.5, Some(2.0), 3, 12.00, 3),
@@ -468,7 +468,7 @@ fn the_lines_fall_at_the_grid_origin_plus_whole_pitches_whatever_the_ruler_zero(
     let x = cells.look(Axis::X, k, zoom_of(100.0), 1.25).unwrap();
     let y = cells.look(Axis::Y, k, zoom_of(100.0), 1.25).unwrap();
     assert!(same(x.lines.pitch, 0.1) && same(y.lines.pitch, 0.1));
-    let on = |m: diacraft_engine::snap::Marks, v: f64| m.nearest(v).is_some_and(|l| (l - v).abs() < 1e-9);
+    let on = |m: rdrawcraft_engine::snap::Marks, v: f64| m.nearest(v).is_some_and(|l| (l - v).abs() < 1e-9);
     for n in -3..20 {
         assert!(on(x.lines, 0.09 + f64::from(n) * 0.1), "x line {n}");
         assert!(on(y.lines, 0.14 + f64::from(n) * 0.1), "y line {n}");
@@ -476,7 +476,7 @@ fn the_lines_fall_at_the_grid_origin_plus_whole_pitches_whatever_the_ruler_zero(
     assert!(!on(x.lines, 0.0) && !on(x.lines, 0.18), "no x line at the page's edge or at the ruler's zero");
     assert!(!on(y.lines, 0.0) && !on(y.lines, 0.06), "no y line at the page's edge or at the ruler's zero");
     // The majors fall at the origin plus whole inches (our inference): the line at the origin is a major, and so is the one an inch on.
-    let index = |m: diacraft_engine::snap::Marks, v: f64| ((v - m.origin) / m.pitch).round() as i64;
+    let index = |m: rdrawcraft_engine::snap::Marks, v: f64| ((v - m.origin) / m.pitch).round() as i64;
     assert_eq!(x.tone(index(x.lines, 0.09)), 0);
     assert_eq!(x.tone(index(x.lines, 1.09)), 0);
     assert_eq!(x.tone(index(x.lines, 0.59)), 1);
@@ -616,7 +616,7 @@ fn hostile_cells_and_zooms_make_no_line_or_a_bounded_one() {
 }
 
 /// The ladders of the fractional-inch, feet-and-inch, centimetre and metre pages, at Fine. Pitches are in the page's
-/// unit: inches on Frac, feet on FtIn (6 in is 0.5 ft), centimetres, metres. Device px are DiaCraft's mapping.
+/// unit: inches on Frac, feet on FtIn (6 in is 0.5 ft), centimetres, metres. Device px are RDrawCraft's mapping.
 /// `(vector, page, scaling, zoom %, finest, major, minors, how many grays, finest in device px)`.
 type LadderRow = (&'static str, Fx, f64, f64, f64, f64, u32, usize, f64);
 
@@ -768,7 +768,7 @@ fn mixed_densities_follow_fine_across_and_coarse_up() {
 #[test]
 fn the_majors_are_counted_from_the_grid_origin() {
     let (cells, k) = Fx::Origin37.cells();
-    let index = |m: diacraft_engine::snap::Marks, v: f64| ((v - m.origin) / m.pitch).round() as i64;
+    let index = |m: rdrawcraft_engine::snap::Marks, v: f64| ((v - m.origin) / m.pitch).round() as i64;
     for (scaling, percent, majors, not) in [
         (1.0, 100.0, vec![0.37, 1.37, 2.37, 3.37], vec![1.0, 2.0, 0.87]),
         (1.0, 400.0, vec![2.37, 2.87, 3.37, 3.87], vec![2.5, 3.0]),
@@ -931,7 +931,7 @@ fn a_move_snapped_by_a_command_follows_the_scaling_it_is_sent() {
         let mut s = grid_only(&[]);
         let made = s.execute("shape.draw", &json!({"page": 1, "tool": "rectangle", "points": [[1.0, 1.0], [2.2, 2.0]]})).unwrap();
         let id = made["id"].as_u64().unwrap();
-        let pin = |s: &Session| diacraft_engine::draw::shape_frame(s.document().unwrap(), 1, u32::try_from(id).unwrap()).unwrap().pin_x;
+        let pin = |s: &Session| rdrawcraft_engine::draw::shape_frame(s.document().unwrap(), 1, u32::try_from(id).unwrap()).unwrap().pin_x;
         let before = pin(&s);
         // Moved by 0.13 in: the 0.1 in lattice pulls it back to 0.1, the 0.2 in one on to 0.2.
         s.execute("shape.move", &json!({"ids": [id], "dx": 0.13, "dy": 0.0, "page": 1, "snap": {"zoom": 96.0, "scaling": scaling}})).unwrap();

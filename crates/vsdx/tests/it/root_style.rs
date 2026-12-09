@@ -2,7 +2,7 @@
 //! this program centres it, so every file a drawing is written to states what the program assumes in its root:
 //!
 //! * a **new drawing** is written with the whole of it;
-//! * the **model writer** (a drawing that came from no VSDX file: a `.diacraft` file of an earlier build, an `.odg`) adds to a root that lacks them **only the cells whose absence reads as another
+//! * the **model writer** (a drawing that came from no VSDX file: a `.rdrawcraft` file of an earlier build, an `.odg`) adds to a root that lacks them **only the cells whose absence reads as another
 //!   value than the assumed one**, and gives back the model as the caller had it, so that the next save into the file does not take the cells out;
 //! * a **drawing that was read from a package**, and a **save into a file**, leave the root the file has alone, byte for byte.
 //!
@@ -11,14 +11,14 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellAddr, CellEdit, CellName, Document, Owner, Passthrough, Placed, RawElement, RawNode, Row, Section, ShapeRef, SharedVec, Sheet,
     SheetRef, Style, Value, WriteOrigin,
 };
-use diacraft_opc::xml::{self, El};
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape};
-use diacraft_vsdx::{OriginalBytes, WriteOptions, Written, read, write_with};
+use rdrawcraft_opc::xml::{self, El};
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape};
+use rdrawcraft_vsdx::{OriginalBytes, WriteOptions, Written, read, write_with};
 
 use crate::read_ok;
 
@@ -174,9 +174,9 @@ fn a_new_drawings_root_style_reads_back_as_the_model_it_was_written_from() {
     assert_eq!(read_back.style(0).map(|s| s.sheet.sections.len()), doc.style(0).map(|s| s.sheet.sections.len()));
     let paragraph = |d: &Document| {
         let style = d.style(0).expect("a root");
-        let section = style.sheet.section(&diacraft_doc::SectionKey::new("Paragraph", None)).expect("a Paragraph section");
+        let section = style.sheet.section(&rdrawcraft_doc::SectionKey::new("Paragraph", None)).expect("a Paragraph section");
         section
-            .row(&diacraft_doc::RowKey::Ix(0))
+            .row(&rdrawcraft_doc::RowKey::Ix(0))
             .expect("row 0")
             .cells
             .iter()
@@ -291,9 +291,9 @@ fn a_drawing_read_from_a_package_is_written_from_the_model_with_the_root_the_fil
 }
 
 #[test]
-fn a_drawing_read_from_a_package_whose_root_is_the_one_diacraft_made_before_is_given_the_cells_too() {
-    // A VSDX file a build before this one wrote, or a drawing made from a template that build had (it holds the package data of DiaCraft's own skeleton): a package behind it, and DiaCraft's own
-    // earlier root, which no file of another program holds. What that root lacks is DiaCraft's to state, as for a drawing that came from no package.
+fn a_drawing_read_from_a_package_whose_root_is_the_one_rdrawcraft_made_before_is_given_the_cells_too() {
+    // A VSDX file a build before this one wrote, or a drawing made from a template that build had (it holds the package data of RDrawCraft's own skeleton): a package behind it, and RDrawCraft's own
+    // earlier root, which no file of another program holds. What that root lacks is RDrawCraft's to state, as for a drawing that came from no package.
     let (mut doc, _) = read_ok(&sparse_package());
     doc.styles = SharedVec::from_vec(vec![Arc::new(old_root())]);
     assert!(doc.vsdx.as_deref().is_some_and(|held| !held.holds_windows_alone()), "the drawing holds a package");
@@ -319,5 +319,5 @@ fn a_save_into_a_file_leaves_the_document_part_with_its_root_byte_for_byte() {
     assert_eq!(document_part(&saved.bytes), document_part(&bytes), "the document part is the file's own bytes");
     assert!(!has_section(&root_of(&saved.bytes), "Paragraph"));
     // And it still reads.
-    assert!(read(&saved.bytes, &diacraft_vsdx::Limits::default()).is_ok());
+    assert!(read(&saved.bytes, &rdrawcraft_vsdx::Limits::default()).is_ok());
 }

@@ -15,7 +15,7 @@
 
 use std::collections::HashMap;
 
-use diacraft_container::xml::{El, Node};
+use rdrawcraft_container::xml::{El, Node};
 
 use crate::decode::warn as file_warn;
 use crate::error::{DrawioError, shown};
@@ -976,7 +976,7 @@ pub(crate) fn build(root: El, pr: &mut PageReading<'_, '_>) -> Result<Graph, Dra
     let cap = limits.max_shapes_per_page.min(usize::try_from(NONE).unwrap_or(usize::MAX).saturating_sub(1));
     if count > cap {
         return Err(DrawioError::too_complex(format!(
-            "The page \"{}\" has {count} cells, more than the {cap} that DiaCraft reads.",
+            "The page \"{}\" has {count} cells, more than the {cap} that RDrawCraft reads.",
             shown(&pr.label, crate::report::NAME_CHARS)
         )));
     }

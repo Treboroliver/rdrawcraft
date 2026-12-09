@@ -1,7 +1,7 @@
 //! `cargo xtask web-dpr [DIR]`: the web app in a headless Chrome at device scale factors of 1, 1.5, 2 and 3, and a phone-sized page at 3, checking that the canvas has the pixels its page needs.
 //!
 //! **Why this check exists.** eframe sizes the canvas from the `devicePixelContentBoxSize` its `ResizeObserver` gives, and a browser that reports that in CSS pixels where the ratio is more than 1
-//! lays the window out for 1 / ratio of the page's width (`apps/diacraft-web/src/canvas_size.rs` has the whole story, and the guard that is its fix). A real Chrome with a real scale factor reports it right,
+//! lays the window out for 1 / ratio of the page's width (`apps/rdrawcraft-web/src/canvas_size.rs` has the whole story, and the guard that is its fix). A real Chrome with a real scale factor reports it right,
 //! so only a browser told to *emulate* a ratio (`Emulation.setDeviceMetricsOverride`: DevTools' device mode, Lighthouse's mobile runs, the test tools' `deviceScaleFactor`) shows it, and only the DevTools protocol can ask for that. No
 //! unit test can say that the page the browser really builds is the right size, so this runs the built app.
 //!
@@ -29,7 +29,7 @@ use super::cdp::{Cdp, parse_active_port};
 pub(super) const USAGE: &str = "usage: cargo xtask web-dpr [DIR]   (DIR: the web app's folder, `dist/app` when none; needs Chrome or Chromium: the program on the PATH, or CHROME; extra arguments in CHROME_ARGS)";
 
 /// The most the canvas's pixels may differ from its CSS size times the ratio on a side: the browser's rounding. The app's own guard lets the same go (`TOLERANCE` of
-/// `apps/diacraft-web/src/canvas_size.rs`; a test holds the two equal).
+/// `apps/rdrawcraft-web/src/canvas_size.rs`; a test holds the two equal).
 pub(super) const TOLERANCE: u32 = 3;
 
 /// How long the app has to start: a software-rendered Chrome compiles 18 MB of WebAssembly and starts the graphics.
@@ -41,9 +41,9 @@ const SETTLE_TIMEOUT: Duration = Duration::from_secs(8);
 /// How long to wait for the browser to write its `DevToolsActivePort` file.
 const BROWSER_TIMEOUT: Duration = Duration::from_secs(30);
 
-/// The id of the page's canvas and of its loading text (`CANVAS_ID` and `LOADING_ID` of `apps/diacraft-web/src/page.rs`; a test holds them equal).
-pub(super) const CANVAS_ID: &str = "diacraft_canvas";
-pub(super) const LOADING_ID: &str = "diacraft_loading";
+/// The id of the page's canvas and of its loading text (`CANVAS_ID` and `LOADING_ID` of `apps/rdrawcraft-web/src/page.rs`; a test holds them equal).
+pub(super) const CANVAS_ID: &str = "rdrawcraft_canvas";
+pub(super) const LOADING_ID: &str = "rdrawcraft_loading";
 
 /// One size and ratio the page is emulated at.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -305,7 +305,7 @@ pub(super) fn random_name() -> String {
     static COUNT: AtomicU64 = AtomicU64::new(0);
     let nanos = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_nanos());
     let salt = (std::process::id(), nanos, COUNT.fetch_add(1, Ordering::Relaxed));
-    format!("diacraft-web-dpr-{:016x}{:016x}", RandomState::new().hash_one(salt), RandomState::new().hash_one(salt))
+    format!("rdrawcraft-web-dpr-{:016x}{:016x}", RandomState::new().hash_one(salt), RandomState::new().hash_one(salt))
 }
 
 /// Makes the folder `path`, which must not exist (its parent must): a folder that is already there, a link, or a file of that name is an error, never reused. On Unix its mode is 0700, so that no other

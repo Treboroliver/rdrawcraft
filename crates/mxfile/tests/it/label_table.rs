@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
-use diacraft_mxfile::html::{
+use rdrawcraft_mxfile::html::{
     Align, LINE_BREAK, Label, Link, Options, PARA_STEPS, Para, RUN_STEPS, Rgb, Run, RunFmt, Script, read_html, read_plain, warn,
 };
-use diacraft_mxfile::{Limits, Reading, Report};
+use rdrawcraft_mxfile::{Limits, Reading, Report};
 
 /// A label read, and what the read said.
 pub(crate) struct Got {
@@ -668,7 +668,7 @@ fn the_label_a_read_gives_has_no_empty_run_no_two_runs_alike_and_no_character_xm
         for Para { runs, .. } in &got.label.paras {
             assert!(runs.iter().all(|r| !r.text.is_empty()), "{text}: an empty run in {runs:?}");
             assert!(runs.windows(2).all(|w| w[0].fmt != w[1].fmt), "{text}: two runs alike in {runs:?}");
-            assert!(runs.iter().flat_map(|r| r.text.chars()).all(diacraft_mxfile::decode::keep_char), "{text}");
+            assert!(runs.iter().flat_map(|r| r.text.chars()).all(rdrawcraft_mxfile::decode::keep_char), "{text}");
         }
     }
 }

@@ -5,8 +5,8 @@
 //! A LibreOffice rendering of an edited drawing showed a moved connector with one end missing its arrowhead and a segment drawn with two heads;
 //! a route that goes out along a line and straight back along it is drawn that way, and these tests would not let one through.
 
-use diacraft_doc::{CellAddr, Document, Owner, Resolver, SheetRef};
-use diacraft_engine::draw::{Pose, connection_points};
+use rdrawcraft_doc::{CellAddr, Document, Owner, Resolver, SheetRef};
+use rdrawcraft_engine::draw::{Pose, connection_points};
 use serde_json::json;
 
 use crate::edit::{doc, drop_shape, geometry, id_of, num, route};
@@ -142,7 +142,7 @@ fn places() -> Vec<P> {
 }
 
 /// Two rectangles, A (1) at (4, 4) and B (2) at (9, 4), joined from A's point `p` to B's point `q`.
-fn joined(p: u32, q: u32) -> diacraft_engine::Session {
+fn joined(p: u32, q: u32) -> rdrawcraft_engine::Session {
     let mut s = blank_session();
     assert_eq!(drop_shape(&mut s, "rectangle", 4.0, 4.0), 1);
     assert_eq!(drop_shape(&mut s, "rectangle", 9.0, 4.0), 2);

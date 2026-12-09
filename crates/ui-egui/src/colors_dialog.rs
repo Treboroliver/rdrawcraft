@@ -12,12 +12,12 @@
 //!
 //! The window command is `window.colorsDialog {target, close?}`; `target` is the palette's key (`fill`, `line`, `color`, `stop_color`, `line_stop_color`, `fill_background`, `shadow_color`).
 
-use diacraft_engine::formatting::Rgb;
-use diacraft_engine::{EngineError, Result};
 use egui::{Context, CornerRadius, Id, Key, Modifiers, Rect, RichText, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
+use rdrawcraft_engine::formatting::Rgb;
+use rdrawcraft_engine::{EngineError, Result};
 use serde_json::{Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::format::Mix;
 use crate::theme::{self, Tokens, size};
 
@@ -141,7 +141,7 @@ fn bad(cmd: &str, msg: impl Into<String>) -> EngineError {
     EngineError::BadParams { cmd: cmd.to_owned(), msg: msg.into() }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The dialog's state for the window state and the tests: `null` when it is closed.
     pub(crate) fn colors_dialog_state(&self) -> Value {
         let Some(d) = &self.ui.colors_dialog else { return Value::Null };
@@ -167,7 +167,7 @@ impl DiacraftApp {
                 ID,
                 format!(
                     "`target` must be fill, line, color, stop_color, line_stop_color, fill_background or shadow_color; not `{}`",
-                    diacraft_engine::shown(target, 32)
+                    rdrawcraft_engine::shown(target, 32)
                 ),
             )
         })?;

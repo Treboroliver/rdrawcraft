@@ -1,49 +1,49 @@
 [workspace]
 resolver = "3"
 members = ["crates/*", "apps/*", "xtask"]
-# Every crate is a default member; later tasks add each app they create. `apps/diacraft-web` is left out on
+# Every crate is a default member; later tasks add each app they create. `apps/rdrawcraft-web` is left out on
 # purpose: a plain `cargo build` then needs no wasm tools (a test in xtask fails if it is added). `cargo xtask ci`
 # always runs on the whole workspace, and its `wasm` step checks the web app for the browser.
-default-members = ["crates/*", "apps/diacraft", "apps/diacraft-cli", "xtask"]
+default-members = ["crates/*", "apps/rdrawcraft", "apps/rdrawcraft-cli", "xtask"]
 
 [workspace.package]
 version = "0.2.5"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
-repository = "https://github.com/intergrado/diacraft"
+repository = "https://github.com/Treboroliver/rdrawcraft"
 
 [workspace.dependencies]
-# internal: one `diacraft-<short> = { path = "crates/<short>" }` line per crate, added with the crate
+# internal: one `rdrawcraft-<short> = { path = "crates/<short>" }` line per crate, added with the crate
 # (every crate must also be registered in xtask/src/layers.rs TABLE)
-diacraft-calc = { path = "crates/calc" }
-diacraft-color = { path = "crates/color" }
-diacraft-container = { path = "crates/container" }
-diacraft-doc = { path = "crates/doc" }
-diacraft-eddx = { path = "crates/eddx" }
-diacraft-engine = { path = "crates/engine" }
-diacraft-fonts = { path = "crates/fonts" }
-diacraft-formula = { path = "crates/formula" }
-diacraft-geom = { path = "crates/geom" }
-diacraft-help = { path = "crates/help" }
-diacraft-layout = { path = "crates/layout" }
-diacraft-mcp = { path = "crates/mcp" }
-diacraft-metafile = { path = "crates/metafile" }
-diacraft-mxfile = { path = "crates/mxfile" }
-diacraft-native = { path = "crates/native" }
-diacraft-odg = { path = "crates/odg" }
-diacraft-opc = { path = "crates/opc" }
-diacraft-pdf = { path = "crates/pdf" }
-diacraft-prefs = { path = "crates/prefs" }
-diacraft-render = { path = "crates/render" }
-diacraft-route = { path = "crates/route" }
-diacraft-sheetxml = { path = "crates/sheetxml" }
-diacraft-svg = { path = "crates/svg" }
-diacraft-testkit = { path = "crates/testkit" }
-diacraft-text = { path = "crates/text" }
-diacraft-ui-egui = { path = "crates/ui-egui" }
-diacraft-units = { path = "crates/units" }
-diacraft-vsdx = { path = "crates/vsdx" }
+rdrawcraft-calc = { path = "crates/calc" }
+rdrawcraft-color = { path = "crates/color" }
+rdrawcraft-container = { path = "crates/container" }
+rdrawcraft-doc = { path = "crates/doc" }
+rdrawcraft-eddx = { path = "crates/eddx" }
+rdrawcraft-engine = { path = "crates/engine" }
+rdrawcraft-fonts = { path = "crates/fonts" }
+rdrawcraft-formula = { path = "crates/formula" }
+rdrawcraft-geom = { path = "crates/geom" }
+rdrawcraft-help = { path = "crates/help" }
+rdrawcraft-layout = { path = "crates/layout" }
+rdrawcraft-mcp = { path = "crates/mcp" }
+rdrawcraft-metafile = { path = "crates/metafile" }
+rdrawcraft-mxfile = { path = "crates/mxfile" }
+rdrawcraft-native = { path = "crates/native" }
+rdrawcraft-odg = { path = "crates/odg" }
+rdrawcraft-opc = { path = "crates/opc" }
+rdrawcraft-pdf = { path = "crates/pdf" }
+rdrawcraft-prefs = { path = "crates/prefs" }
+rdrawcraft-render = { path = "crates/render" }
+rdrawcraft-route = { path = "crates/route" }
+rdrawcraft-sheetxml = { path = "crates/sheetxml" }
+rdrawcraft-svg = { path = "crates/svg" }
+rdrawcraft-testkit = { path = "crates/testkit" }
+rdrawcraft-text = { path = "crates/text" }
+rdrawcraft-ui-egui = { path = "crates/ui-egui" }
+rdrawcraft-units = { path = "crates/units" }
+rdrawcraft-vsdx = { path = "crates/vsdx" }
 
 # craft-libs, pinned to an immutable revision. No craft-update: it forces another app's id.
 craft-atomic = { git = "https://github.com/storytold/craft-libs", rev = "de690f250338bb4f191f44154b505d21e166898a" }
@@ -57,7 +57,7 @@ craft-pathops = { git = "https://github.com/one-bit/craft-libs", rev = "53383939
 # revision until the crate's pull request to storytold/craft-libs merges; then this line moves to storytold/craft-libs at the merged revision. Its only
 # dependency is kurbo (one version here), so it needs no patch line.
 craft-snap = { git = "https://github.com/one-bit/craft-libs", rev = "70d5863acf50d8a22963323815b4737e6ca272ac" }
-# craft-settings: `config.toml` in the platform's config folder, atomic saves, a backup, recovery of a broken file, schema migration; the one settings store of DiaCraft.
+# craft-settings: `config.toml` in the platform's config folder, atomic saves, a backup, recovery of a broken file, schema migration; the one settings store of RDrawCraft.
 # On the web it has only the trait and the TOML helpers; `crates/prefs` keeps the same text in `localStorage` there. It brings `dirs` 7 and, through it, `option-ext` (MPL-2.0,
 # unmodified: NOTICE).
 craft-settings = { git = "https://github.com/storytold/craft-libs", rev = "de690f250338bb4f191f44154b505d21e166898a" }
@@ -70,7 +70,7 @@ log = "0.4.35"
 # The settings file's TOML, read and written key by key with its comments kept (`crates/prefs`): the version craft-settings uses, so the build holds one.
 toml_edit = { version = "0.25.21", features = ["serde"] }
 # The system's language (MIT OR Apache-2.0): the first editing language of a new profile (`crates/prefs/src/locale.rs`). It reads the environment on Unix, the system
-# calls on Windows and macOS, and, with its `js` feature (`apps/diacraft-web`), the browser's languages; with none it finds nothing, and the profile says `en-US`.
+# calls on Windows and macOS, and, with its `js` feature (`apps/rdrawcraft-web`), the browser's languages; with none it finds nothing, and the profile says `en-US`.
 sys-locale = "0.3.2"
 # `O_NONBLOCK` for opening a file that may have been swapped for a pipe (crates/engine/src/file.rs). Already in the lock through the UI stack.
 libc = "0.2.191"
@@ -81,11 +81,11 @@ same-file = "1.0.6"
 # in the build, compiled by the `cc` crate. Both apps take it behind `cfg(not(target_arch = "wasm32"))`, so the web build never compiles it and keeps Rust's default allocator.
 mimalloc = { version = "0.1.52", default-features = false }
 # All date/time conversion goes through jiff (AGENTS.md). Only its civil types are used (no time zone, so no zone database and no system clock): they hold the years
-# -9999 to 9999, and a crate that needs more shifts by whole 400-year cycles (the log timestamp, `apps/diacraft/src/logging.rs`).
+# -9999 to 9999, and a crate that needs more shifts by whole 400-year cycles (the log timestamp, `apps/rdrawcraft/src/logging.rs`).
 jiff = { version = "1.0.3", default-features = false, features = ["std"] }
 proptest = "1.12.0"
-# The command line (`apps/diacraft-cli`, owner 2026-11-26): clap reads it and describes it to the completion and manual page generators, as the suite's command lines do. Its builder
-# API only (no derive, so no help text is fixed at compile time: the help is DiaCraft's own table, `apps/diacraft-cli/src/help`), and none of the features that print: the help, the colour and
+# The command line (`apps/rdrawcraft-cli`, owner 2026-11-26): clap reads it and describes it to the completion and manual page generators, as the suite's command lines do. Its builder
+# API only (no derive, so no help text is fixed at compile time: the help is RDrawCraft's own table, `apps/rdrawcraft-cli/src/help`), and none of the features that print: the help, the colour and
 # the error text are ours. `string` lets a command id from the registry be a completion value.
 clap = { version = "4.6.10", default-features = false, features = ["std", "help", "usage", "error-context", "string"] }
 # Shell completions. The CLI integration tests run the generated script in Bash, including subcommands of the hyphenated executable.
@@ -119,7 +119,7 @@ harfrust = "0.16.2"
 unicode-bidi = "0.3.18"
 unicode-linebreak = "0.1.5"
 unicode-segmentation = "1.13.3"
-# Folding for the help search (`diacraft-help`): decomposition, with the combining marks dropped. Pure Rust, in the lock already through the UI stack.
+# Folding for the help search (`rdrawcraft-help`): decomposition, with the combining marks dropped. Pure Rust, in the lock already through the UI stack.
 unicode-normalization = "0.1.26"
 
 # ui (layer 6 only; `cargo xtask layers` enforces it)
@@ -142,7 +142,7 @@ zune-core = "0.5.3"
 zune-jpeg = "0.5.15"
 # `Instant` that also works in the browser, where std's panics: the control channel's time limits.
 web-time = "1.1.0"
-# The browser shell of apps/diacraft-web (wasm32 only, so no native build compiles them). All four are in the
+# The browser shell of apps/rdrawcraft-web (wasm32 only, so no native build compiles them). All four are in the
 # lock already, through eframe's web runner.
 wasm-bindgen = "0.2.130"
 wasm-bindgen-futures = "0.4.80"
@@ -162,7 +162,7 @@ cognitive_complexity = "deny"
 too_many_arguments = "deny"
 wildcard_imports = "deny"
 dbg_macro = "warn"
-# DiaCraft never crashes: shipped code returns `Result` or `Option` instead of panicking (AGENTS.md, Never
+# RDrawCraft never crashes: shipped code returns `Result` or `Option` instead of panicking (AGENTS.md, Never
 # crash). Tests may unwrap (clippy.toml).
 unwrap_used = "deny"
 expect_used = "deny"
@@ -185,7 +185,7 @@ debug = "line-tables-only"
 lto = "thin"
 codegen-units = 1
 
-# The web build: `apps/diacraft-web/index.html` asks trunk for it (`data-cargo-profile-release`). It is the release profile built for size, because
+# The web build: `apps/rdrawcraft-web/index.html` asks trunk for it (`data-cargo-profile-release`). It is the release profile built for size, because
 # the website serves the app as one WebAssembly file and Cloudflare Pages refuses a file over 25 MiB: the default release profile gives a file of 25.6 MiB, this
 # one with `wasm-opt -Oz` 19.7 MiB (docs/website.md, "The web app", has the steps and their sizes). A WebAssembly program aborts on a panic whatever this says;
 # `abort` only leaves out the unwinding code.
@@ -201,7 +201,7 @@ panic = "abort"
 # here with the first crate that depends on one more of them.
 [patch.crates-io]
 # The PDF writer (`craft-pdf`'s `write` feature) needs the suite's patched Krilla, at the revision `craft-pdf` is pinned to (its README: writer
-# consumers patch `krilla`). The patch is used only by `diacraft-pdf`. The `hayro-*` lines are the reader's, which `diacraft-pdf`'s tests use
+# consumers patch `krilla`). The patch is used only by `rdrawcraft-pdf`. The `hayro-*` lines are the reader's, which `rdrawcraft-pdf`'s tests use
 # to read back the PDF it wrote (`craft-pdf`'s `interpret` feature, a dev-dependency only): its README has reader consumers patch these.
 krilla = { git = "https://github.com/storytold/craft-libs", rev = "de690f250338bb4f191f44154b505d21e166898a" }
 hayro-syntax = { git = "https://github.com/storytold/craft-libs", rev = "de690f250338bb4f191f44154b505d21e166898a" }
@@ -226,7 +226,7 @@ egui_kittest = { git = "https://github.com/one-bit/egui.git", rev = "d08f107c062
 eframe = { git = "https://github.com/one-bit/egui.git", rev = "d08f107c062296cf7ea6b4a7c3dbdcc9e987ef9f" }
 # The stable 0.30.13 fork includes the macOS callback for opening documents from Finder.
 winit = { git = "https://github.com/one-bit/winit.git", rev = "f5b45c1862b3771b6946939505589fb04c011c01" }
-# The native file dialogs (`rfd`, used by `apps/diacraft` only), from the one-bit fork at the head of its `craft/0.18.0` branch: rfd 0.18.0 plus the Save dialog's chosen format
+# The native file dialogs (`rfd`, used by `apps/rdrawcraft` only), from the one-bit fork at the head of its `craft/0.18.0` branch: rfd 0.18.0 plus the Save dialog's chosen format
 # setting the file's extension on each system. The XDG portal part is the open upstream pull request PolyMeilex/rfd#341 (by itsF4LCON, a cherry-pick that keeps its
 # author); the macOS and Windows parts are the fork's branches `macos-save-format-extension` and `windows-save-format-extension`, each offered upstream as a pull request of its own.
 # Without them the Save dialog returns the name it was given, with the old extension, once another format is chosen (Linux, and Windows where the dialog does not swap it), or the

@@ -7,7 +7,7 @@
 //! `BulletFont` the face. The mark takes the colour of the paragraph's first run and its size is a distance, the size of the
 //! first character, or a share of it. Where its text starts is in `place`.
 
-use diacraft_fonts::{Face, ShapeParams};
+use rdrawcraft_fonts::{Face, ShapeParams};
 
 use crate::formats::{Sanitizer, no_name, short};
 use crate::limits::MAX_BULLET_CHARS;

@@ -8,9 +8,9 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Owner, RowKey, SectionKey, TextPart};
-use diacraft_engine::formatting::{Align, Rgb, TextFormat, VAlign, format_text};
-use diacraft_testkit::build::{PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Document, Owner, RowKey, SectionKey, TextPart};
+use rdrawcraft_engine::formatting::{Align, Rgb, TextFormat, VAlign, format_text};
+use rdrawcraft_testkit::build::{PageBuilder, ShapeBuilder};
 
 use crate::format::{fv, local};
 
@@ -39,7 +39,7 @@ fn doc_with(parts: Vec<TextPart>) -> Document {
 }
 
 fn doc_of(shape: ShapeBuilder) -> Document {
-    diacraft_testkit::build::DocBuilder::new()
+    rdrawcraft_testkit::build::DocBuilder::new()
         .root(|r| r.row_cell("Character", None, RowKey::Ix(0), "Color", "0").row_cell("Paragraph", None, RowKey::Ix(0), "HorzAlign", "1"))
         .page(1, PageBuilder::new().shape(shape))
         .build()
@@ -190,7 +190,7 @@ fn rows_a_style_supplies_above_zero_are_not_moved_and_new_rows_take_the_next_fre
     // The root style holds a row 1 as well as row 0: a text that names row 1 reads the style's cells there, and a row of the shape's own at 1 would
     // be merged with them. So no row is renumbered; a new row takes the next number above every row there is (2 here), and every row the text names
     // is a row of the shape's own afterwards.
-    let mut doc = diacraft_testkit::build::DocBuilder::new()
+    let mut doc = rdrawcraft_testkit::build::DocBuilder::new()
         .root(|r| {
             r.row_cell("Character", None, RowKey::Ix(0), "Size", TWELVE).row_cell("Character", None, RowKey::Ix(1), "Size", EIGHT).row_cell(
                 "Character",
@@ -225,7 +225,7 @@ fn rows_the_root_style_holds_above_zero_count_for_a_shape_with_no_style_link() {
     // A shape that links to no style has no chain, and the root style's row 0 and row 1 are what it reads for a cell it lacks (the renderer's rule, and
     // the rows a copy takes: `Rows`). Row 1 of the root is then a row a row of the shape's own at 1 would merge with, so no row is renumbered, and the
     // new row takes the next free number, 2, where it would take 1 if the root's rows were not counted.
-    let mut doc = diacraft_testkit::build::DocBuilder::new()
+    let mut doc = rdrawcraft_testkit::build::DocBuilder::new()
         .root(|r| r.row_cell("Character", None, RowKey::Ix(0), "Size", TWELVE).row_cell("Character", None, RowKey::Ix(1), "Size", EIGHT))
         .page(1, PageBuilder::new().shape(ShapeBuilder::new(1).text_parts(vec![TextPart::Cp(0), chars("ab")])))
         .build();
@@ -253,12 +253,12 @@ fn markers_that_name_one_row_go_on_naming_one_row_when_the_rows_are_numbered_aga
 /// Sets a cell of a local row of shape 1 (a fixture edit).
 fn s_set(doc: &mut Document, ix: u32, name: &str, value: &str) {
     let at = doc.find_shape(Owner::Page(1), 1).unwrap();
-    let addr = diacraft_doc::CellAddr::in_row("Character", None, RowKey::Ix(ix), name);
+    let addr = rdrawcraft_doc::CellAddr::in_row("Character", None, RowKey::Ix(ix), name);
     doc.write_cell(
-        &diacraft_doc::SheetRef::Shape(at),
+        &rdrawcraft_doc::SheetRef::Shape(at),
         &addr,
-        diacraft_doc::CellEdit::Value(diacraft_doc::Value::from_text(value)),
-        diacraft_doc::WriteOrigin::Drawing,
+        rdrawcraft_doc::CellEdit::Value(rdrawcraft_doc::Value::from_text(value)),
+        rdrawcraft_doc::WriteOrigin::Drawing,
     )
     .unwrap();
 }
@@ -412,7 +412,7 @@ fn the_character_cells_are_written_as_a_file_holds_them() {
         italic: Some(true),
         underline: Some(true),
         strike: Some(true),
-        color: Some(diacraft_engine::formatting::TextPaint::Colour(Rgb(0xC0, 0x00, 0x00))),
+        color: Some(rdrawcraft_engine::formatting::TextPaint::Colour(Rgb(0xC0, 0x00, 0x00))),
         ..TextFormat::default()
     };
     assert_eq!(format(&mut doc, None, &f), 1);
@@ -445,7 +445,7 @@ fn style_bits_are_set_and_cleared_one_at_a_time_and_the_others_are_kept() {
 #[test]
 fn a_face_is_matched_to_the_table_ignoring_case_and_added_when_it_is_not_there() {
     let mut doc = doc_with(vec![TextPart::Cp(0), chars("hello")]);
-    Arc::make_mut(&mut doc.fonts).push(diacraft_doc::FaceName { name_u: Arc::from("Noto Sans"), raw: Default::default(), ext: Default::default() });
+    Arc::make_mut(&mut doc.fonts).push(rdrawcraft_doc::FaceName { name_u: Arc::from("Noto Sans"), raw: Default::default(), ext: Default::default() });
     format(&mut doc, None, &TextFormat { font: Some("noto sans".to_owned()), ..TextFormat::default() });
     assert_eq!(value(&doc, "Character", 0, "Font").as_deref(), Some("Noto Sans"), "the table's spelling");
     assert_eq!(doc.fonts.len(), 1);

@@ -4,10 +4,10 @@
 
 use std::fmt::Write as _;
 
-use diacraft_doc::{Document, Shape, ShapeList};
-use diacraft_engine::Session;
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape_with};
-use diacraft_testkit::theme::ThemeXml;
+use rdrawcraft_doc::{Document, Shape, ShapeList};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape_with};
+use rdrawcraft_testkit::theme::ThemeXml;
 use serde_json::json;
 
 use crate::native_common::{Dir, pinned};
@@ -182,8 +182,8 @@ const REAL_STYLES: &str = concat!(
 );
 
 /// The core and extended properties of a file an application wrote, with the custom properties beside them.
-fn custom_props() -> diacraft_testkit::package::Pkg {
-    diacraft_testkit::package::Pkg::new()
+fn custom_props() -> rdrawcraft_testkit::package::Pkg {
+    rdrawcraft_testkit::package::Pkg::new()
         .part(
             "/docProps/custom.xml",
             "application/vnd.openxmlformats-officedocument.custom-properties+xml",
@@ -252,9 +252,13 @@ fn picture_master() -> Vec<u8> {
     let picture = r#"<Shape ID="5" Type="Foreign"><Cell N="PinX" V="1"/><Cell N="PinY" V="0.5"/><Cell N="Width" V="2"/><Cell N="Height" V="1"/><Cell N="LocPinX" V="1" F="Width*0.5"/><Cell N="LocPinY" V="0.5" F="Height*0.5"/><ForeignData ForeignType="Bitmap" CompressionType="PNG"><Rel r:id="rId1"/></ForeignData></Shape>"#;
     let page = shape_with(10, r#" Master="1" Type="Foreign""#, r#"<Cell N="PinX" V="3"/><Cell N="PinY" V="4"/>"#);
     base()
-        .master(MasterSpec::new(1, "Picture").shapes(picture).rel("rId1", &format!("{}image", diacraft_testkit::package::OD), "../media/image1.png"))
+        .master(MasterSpec::new(1, "Picture").shapes(picture).rel(
+            "rId1",
+            &format!("{}image", rdrawcraft_testkit::package::OD),
+            "../media/image1.png",
+        ))
         .page(PageSpec::new(1, "Page-1").sheet(page_sheet()).shapes(&page))
-        .with(diacraft_testkit::package::Pkg::new().part("/visio/media/image1.png", "image/png", out))
+        .with(rdrawcraft_testkit::package::Pkg::new().part("/visio/media/image1.png", "image/png", out))
         .build()
 }
 
@@ -402,7 +406,7 @@ fn open_in(dir: &Dir, name: &str) -> Session {
 
 #[test]
 fn a_members_inherited_pin_can_move_off_centre_after_an_odg_save() {
-    use diacraft_doc::{CellAddr, Owner, Resolver, SheetRef};
+    use rdrawcraft_doc::{CellAddr, Owner, Resolver, SheetRef};
 
     let dir = Dir::new();
     dir.write("group.vsdx", &group_master());
@@ -428,7 +432,7 @@ fn a_members_inherited_pin_can_move_off_centre_after_an_odg_save() {
     }
 }
 
-/// The trip: the VSDX file, as `.diacraft`, as `.odg`, as `.diacraft` again and as VSDX. `Err` names the leg that was refused.
+/// The trip: the VSDX file, as `.rdrawcraft`, as `.odg`, as `.rdrawcraft` again and as VSDX. `Err` names the leg that was refused.
 fn trip(bytes: &[u8], dir: &Dir) -> Result<Document, String> {
     trip_with_result(bytes, dir).map(|(back, _)| back)
 }
@@ -437,14 +441,14 @@ fn trip(bytes: &[u8], dir: &Dir) -> Result<Document, String> {
 fn trip_with_result(bytes: &[u8], dir: &Dir) -> Result<(Document, serde_json::Value), String> {
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.write("a.vsdx", bytes) }));
-    save_as(&mut s, &dir.path("a.diacraft")).map_err(|e| format!("to .diacraft: {e}"))?;
-    let mut s = open_in(dir, "a.diacraft");
+    save_as(&mut s, &dir.path("a.rdrawcraft")).map_err(|e| format!("to .rdrawcraft: {e}"))?;
+    let mut s = open_in(dir, "a.rdrawcraft");
     let odg = save_as(&mut s, &dir.path("b.odg")).map_err(|e| format!("to .odg: {e}"))?;
     let mut s = open_in(dir, "b.odg");
-    save_as(&mut s, &dir.path("c.diacraft")).map_err(|e| format!("odg to .diacraft: {e}"))?;
-    let mut s = open_in(dir, "c.diacraft");
+    save_as(&mut s, &dir.path("c.rdrawcraft")).map_err(|e| format!("odg to .rdrawcraft: {e}"))?;
+    let mut s = open_in(dir, "c.rdrawcraft");
     save_as(&mut s, &dir.path("d.vsdx")).map_err(|e| format!("to .vsdx: {e}"))?;
-    let back = diacraft_vsdx::read(&dir.read("d.vsdx"), &diacraft_vsdx::Limits::default()).map(|(d, _)| d).map_err(|e| e.to_string())?;
+    let back = rdrawcraft_vsdx::read(&dir.read("d.vsdx"), &rdrawcraft_vsdx::Limits::default()).map(|(d, _)| d).map_err(|e| e.to_string())?;
     Ok((back, odg))
 }
 
@@ -452,14 +456,14 @@ fn trip_with_result(bytes: &[u8], dir: &Dir) -> Result<(Document, serde_json::Va
 fn core_fields_an_application_leaves_empty_do_not_refuse_the_save() {
     let dir = Dir::new();
     let bytes = boxes_builder().core(&core_empties()).build();
-    let first = diacraft_vsdx::read(&bytes, &diacraft_vsdx::Limits::default()).unwrap().0;
+    let first = rdrawcraft_vsdx::read(&bytes, &rdrawcraft_vsdx::Limits::default()).unwrap().0;
     assert_eq!(first.props.subject.as_deref(), Some(""), "the reader holds an empty element as an empty text");
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.write("a.vsdx", &bytes) }));
     let out = save_as(&mut s, &dir.path("b.odg")).unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(out["checked"]["classes"], json!([]), "nothing the check could name differs: {out}");
     // A read of the `.odg` gives the fields back as they were: an empty one is empty, and one that was not there is not.
-    let odg = diacraft_odg::read(&dir.read("b.odg"), &diacraft_odg::Limits::default()).unwrap().0;
+    let odg = rdrawcraft_odg::read(&dir.read("b.odg"), &rdrawcraft_odg::Limits::default()).unwrap().0;
     let (was, now) = (&*first.props, &*odg.props);
     assert_eq!(
         (&now.subject, &now.keywords, &now.description, &now.creator, &now.created, &now.modified, &now.category),
@@ -505,12 +509,12 @@ fn chars_of(shape: &Shape) -> String {
         .text
         .iter()
         .flat_map(|t| t.parts.iter())
-        .filter_map(|p| if let diacraft_doc::TextPart::Chars(c) = p { Some(c.to_string()) } else { None })
+        .filter_map(|p| if let rdrawcraft_doc::TextPart::Chars(c) = p { Some(c.to_string()) } else { None })
         .collect()
 }
 
 /// **An instance is written with what it shows**: the text and the formatting of the text its master gives it (a shape with no `Text` of its own shows its master's, and the rows of
-/// `Character` it holds none of are its master's), so that another program, which has no master to ask, sees the shape's text as DiaCraft does. The instance with a text of its own
+/// `Character` it holds none of are its master's), so that another program, which has no master to ask, sees the shape's text as RDrawCraft does. The instance with a text of its own
 /// keeps it, and takes the size its master's row gives it.
 #[test]
 fn an_instance_is_written_with_the_text_and_the_formatting_its_master_gives_it() {
@@ -520,7 +524,7 @@ fn an_instance_is_written_with_the_text_and_the_formatting_its_master_gives_it()
     assert!(content.contains("master text"), "the instance that holds no text shows its master's: {content}");
     assert!(content.contains("own text"), "{content}");
     // The file read again: the instance holds the text, and the size and colour of the master's row.
-    let read = diacraft_odg::read(&odg, &diacraft_odg::Limits::default()).unwrap().0;
+    let read = rdrawcraft_odg::read(&odg, &rdrawcraft_odg::Limits::default()).unwrap().0;
     for id in [10, 11] {
         let shape = shape_of(&read, id);
         let section =
@@ -543,7 +547,7 @@ fn an_instance_holds_the_text_block_its_master_gives_it_when_it_is_not_the_whole
     };
     let dir = Dir::new();
     // The default block: the instance is given none of the cells.
-    let read = diacraft_odg::read(&odg_of(&master_with_a_text_block(&block("0.4")), &dir), &diacraft_odg::Limits::default()).unwrap().0;
+    let read = rdrawcraft_odg::read(&odg_of(&master_with_a_text_block(&block("0.4")), &dir), &rdrawcraft_odg::Limits::default()).unwrap().0;
     let shape = shape_of(&read, 10);
     assert_eq!(chars_of(&shape), "label");
     for name in ["TxtPinX", "TxtPinY", "TxtWidth", "TxtHeight", "TxtLocPinX", "TxtLocPinY"] {
@@ -551,7 +555,7 @@ fn an_instance_holds_the_text_block_its_master_gives_it_when_it_is_not_the_whole
     }
     // A block below the shape: the instance holds the cells, with the master's formulas.
     let below = r#"<Cell N="TxtPinX" V="0.75" F="Width*0.5"/><Cell N="TxtPinY" V="-0.3" F="Height*-0.375"/><Cell N="TxtWidth" V="1.5" F="Width*1"/><Cell N="TxtHeight" V="0.4" F="Height*0.5"/><Cell N="TxtLocPinX" V="0.75" F="TxtWidth*0.5"/><Cell N="TxtLocPinY" V="0.2" F="TxtHeight*0.5"/>"#;
-    let read = diacraft_odg::read(&odg_of(&master_with_a_text_block(below), &dir), &diacraft_odg::Limits::default()).unwrap().0;
+    let read = rdrawcraft_odg::read(&odg_of(&master_with_a_text_block(below), &dir), &rdrawcraft_odg::Limits::default()).unwrap().0;
     let shape = shape_of(&read, 10);
     let pin_y = shape.sheet.cell("TxtPinY").and_then(|c| c.value.as_ref()?.number());
     assert!(pin_y.is_some_and(|n| (n + 0.3).abs() < 1e-6), "the text block of the master, {pin_y:?}");
@@ -564,14 +568,14 @@ fn an_instance_of_a_picture_master_is_written_as_the_picture() {
     let odg = odg_of(&picture_master(), &dir);
     let content = crate::odg_build::content_of(&odg);
     assert!(content.contains("<draw:image"), "the instance shows its master's picture: {content}");
-    let read = diacraft_odg::read(&odg, &diacraft_odg::Limits::default()).unwrap().0;
+    let read = rdrawcraft_odg::read(&odg, &rdrawcraft_odg::Limits::default()).unwrap().0;
     let shape = shape_of(&read, 10);
     assert!(shape.foreign.as_ref().and_then(|f| f.picture.as_ref()).is_some(), "the file read again gives the shape its picture");
 }
 
-/// How many pixels of the first page differ (a channel by more than 24 of 255) between how DiaCraft draws the two drawings, and the number of channel values drawn: they are drawn at 40 pixels to the inch.
+/// How many pixels of the first page differ (a channel by more than 24 of 255) between how RDrawCraft draws the two drawings, and the number of channel values drawn: they are drawn at 40 pixels to the inch.
 fn pixels_apart(a: &Document, b: &Document) -> (usize, usize) {
-    use diacraft_render::{Renderer, View};
+    use rdrawcraft_render::{Renderer, View};
     let draw = |doc: &Document| {
         let page = doc.pages.iter().find(|p| !p.background).map(|p| p.id).unwrap();
         let view = View::fit_page(doc, page, 40.0).unwrap();
@@ -621,40 +625,40 @@ fn same_value(a: &str, b: &str) -> bool {
     }
 }
 
-/// Validates a part of a package against the ODF 1.4 schema when `ODF_SCHEMA_RNG` names it (the OASIS RelaxNG file), DiaCraft's and LibreOffice's markup taken out: the check is skipped where it is not set.
+/// Validates a part of a package against the ODF 1.4 schema when `ODF_SCHEMA_RNG` names it (the OASIS RelaxNG file), RDrawCraft's and LibreOffice's markup taken out: the check is skipped where it is not set.
 fn assert_schema_valid(odg: &[u8], dir: &Dir, what: &str) {
     let Ok(rng) = std::env::var("ODF_SCHEMA_RNG") else { return };
     for part in ["content.xml", "styles.xml", "meta.xml"] {
         let text = crate::odg_build::part_of(odg, part);
-        let mut root = diacraft_container::xml::parse(text.as_bytes()).unwrap();
+        let mut root = rdrawcraft_container::xml::parse(text.as_bytes()).unwrap();
         strip_extensions(&mut root);
         let file = dir.path(&format!("schema-{part}"));
-        std::fs::write(&file, diacraft_container::xml::to_bytes(&root, b"", b"\n", true).unwrap()).unwrap();
+        std::fs::write(&file, rdrawcraft_container::xml::to_bytes(&root, b"", b"\n", true).unwrap()).unwrap();
         let run = std::process::Command::new("xmllint").arg("--noout").arg("--relaxng").arg(&rng).arg(&file).output().unwrap();
         assert!(run.status.success(), "{what}: {part} is not valid ODF 1.4: {}", String::from_utf8_lossy(&run.stderr));
     }
 }
 
-/// `el` with DiaCraft's and LibreOffice's extension markup taken out (their attributes and elements, by the prefixes `diacraft` and `loext`).
-fn strip_extensions(el: &mut diacraft_container::xml::El) {
-    let ours = |name: &str| ["diacraft:", "loext:", "xmlns:diacraft", "xmlns:loext"].iter().any(|p| name.starts_with(p));
+/// `el` with RDrawCraft's and LibreOffice's extension markup taken out (their attributes and elements, by the prefixes `rdrawcraft` and `loext`).
+fn strip_extensions(el: &mut rdrawcraft_container::xml::El) {
+    let ours = |name: &str| ["rdrawcraft:", "loext:", "xmlns:diacraft", "xmlns:loext"].iter().any(|p| name.starts_with(p));
     el.attrs.retain(|(k, _)| !ours(k));
-    el.children.retain(|n| !matches!(n, diacraft_container::xml::Node::El(e) if ours(&e.name)));
+    el.children.retain(|n| !matches!(n, rdrawcraft_container::xml::Node::El(e) if ours(&e.name)));
     for n in &mut el.children {
-        if let diacraft_container::xml::Node::El(e) = n {
+        if let rdrawcraft_container::xml::Node::El(e) = n {
             strip_extensions(e);
         }
     }
 }
 
-/// **Every kind of master crosses**: a VSDX drawing whose shapes are instances is written as an `.odg` that another program reads as ordinary shapes, and DiaCraft draws as it
-/// draws the VSDX drawing; it validates against the ODF 1.4 schema; the check after the save names nothing; and the trip VSDX, `.diacraft`, `.odg`, `.diacraft`, VSDX gives the masters as they were
+/// **Every kind of master crosses**: a VSDX drawing whose shapes are instances is written as an `.odg` that another program reads as ordinary shapes, and RDrawCraft draws as it
+/// draws the VSDX drawing; it validates against the ODF 1.4 schema; the check after the save names nothing; and the trip VSDX, `.rdrawcraft`, `.odg`, `.rdrawcraft`, VSDX gives the masters as they were
 /// and every instance with its link to its master, its cells with the values they had.
 #[test]
 fn every_kind_of_master_is_written_as_an_odg_drawn_as_it_was_and_comes_back() {
     for (name, bytes) in vectors() {
         let dir = Dir::new();
-        let first = diacraft_vsdx::read(&bytes, &diacraft_vsdx::Limits::default()).unwrap().0;
+        let first = rdrawcraft_vsdx::read(&bytes, &rdrawcraft_vsdx::Limits::default()).unwrap().0;
         let (back, out) = trip_with_result(&bytes, &dir).unwrap_or_else(|e| panic!("{name}: {e}"));
         // The check after the save names what differs: nothing, but for the frame formulas of a line, which a file says as the values the ends give.
         let named: Vec<&str> = out["checked"]["classes"].as_array().unwrap().iter().filter_map(|c| c["class"].as_str()).collect();
@@ -746,8 +750,8 @@ fn group_connections(doc: &Document) -> Vec<bool> {
 }
 
 /// **A group with no connection points comes back from an `.odg` with none** (the full gate on `786463e8`): the `.odg` reader gives every shape it reads the four standard
-/// connection points, groups included, and a `draw:g` has no style to say that it has none, as another shape's style does: the group's entry in DiaCraft's document
-/// file says it. Before, a group of a VSDX drawing (an instance of a group master, a group of the page, a group in a group) and a group made in DiaCraft were read back from the `.odg` with
+/// connection points, groups included, and a `draw:g` has no style to say that it has none, as another shape's style does: the group's entry in RDrawCraft's document
+/// file says it. Before, a group of a VSDX drawing (an instance of a group master, a group of the page, a group in a group) and a group made in RDrawCraft were read back from the `.odg` with
 /// four connection points they did not have, and the check after the save named them ("4 connections differ"). Now the file read back gives each group none, the check names no connection,
 /// and the file, opened, edited and saved into, keeps it so.
 #[test]
@@ -773,16 +777,16 @@ fn a_group_with_no_connection_points_comes_back_from_an_odg_with_none() {
         run(&mut s, "file.save", json!({}));
         assert_eq!(group_connections(&opened_doc(&dir, "b.odg")), want, "{name}: the groups read back after a save of an edit");
     }
-    // A group made in DiaCraft holds no connection points, and the `.odg` gives it none.
+    // A group made in RDrawCraft holds no connection points, and the `.odg` gives it none.
     let dir = Dir::new();
     let mut s = pinned();
     let a = crate::edit::drop_shape(&mut s, "rectangle", 2.0, 2.0);
     let b = crate::edit::drop_shape(&mut s, "rectangle", 4.0, 2.0);
     run(&mut s, "shape.group", json!({ "ids": [a, b] }));
     let want = group_connections(s.document().unwrap());
-    assert_eq!(want, [false], "a group made in DiaCraft has no connection points");
+    assert_eq!(want, [false], "a group made in RDrawCraft has no connection points");
     let out = save_as(&mut s, &dir.path("b.odg")).unwrap_or_else(|e| panic!("{e}"));
-    assert_eq!(group_connections(&opened_doc(&dir, "b.odg")), want, "the group made in DiaCraft, read back from the .odg: {out}");
+    assert_eq!(group_connections(&opened_doc(&dir, "b.odg")), want, "the group made in RDrawCraft, read back from the .odg: {out}");
 }
 
 /// **A connector with no connection points comes back from an `.odg` with none, and in the route it was drawn in**: the reader gives a connector the four standard connection
@@ -836,7 +840,7 @@ fn rectangles_joined_by_connectors_saved_as_an_odg_lose_nothing() {
 }
 
 /// **What a save still refuses is said in words, and nothing is written** (the counts of the report): each drawing below is refused with the words that name the cause, by the plain writer
-/// and the same through a `.diacraft` file.
+/// and the same through a `.rdrawcraft` file.
 #[test]
 fn what_a_save_as_an_odg_still_refuses_is_said_in_words_and_nothing_is_written() {
     for (name, bytes, words) in refused_vectors() {
@@ -849,7 +853,7 @@ fn what_a_save_as_an_odg_still_refuses_is_said_in_words_and_nothing_is_written()
     }
 }
 
-/// Says, for each vector of this file (those that cross, those that are refused and the two groups with a frame larger than their members), whether the trip VSDX, `.diacraft`, `.odg`, `.diacraft`, VSDX is
+/// Says, for each vector of this file (those that cross, those that are refused and the two groups with a frame larger than their members), whether the trip VSDX, `.rdrawcraft`, `.odg`, `.rdrawcraft`, VSDX is
 /// made or refused, and whether the `.odg` holds the text and the picture the instances show (by hand: `--run-ignored only -E 'test(crossing_counts)' --no-capture`): the counts of the report.
 #[test]
 #[ignore = "counts by hand"]
@@ -879,8 +883,8 @@ fn crossing_counts() {
 
 // ---------------------------------------------------------------------------------------------------------------- the files LibreOffice is shown
 
-/// Writes the files that a LibreOffice run is given into the folder `MASTERS_LO_DIR` names (by hand: `MASTERS_LO_DIR=<folder> cargo nextest run -p diacraft-engine --run-ignored only -E 'test(lo_files)'`): for each
-/// vector the VSDX drawing, the `.odg` it is saved as, the picture DiaCraft draws of each, and the VSDX the trip gives back. Returns at once with no folder named.
+/// Writes the files that a LibreOffice run is given into the folder `MASTERS_LO_DIR` names (by hand: `MASTERS_LO_DIR=<folder> cargo nextest run -p rdrawcraft-engine --run-ignored only -E 'test(lo_files)'`): for each
+/// vector the VSDX drawing, the `.odg` it is saved as, the picture RDrawCraft draws of each, and the VSDX the trip gives back. Returns at once with no folder named.
 #[test]
 #[ignore = "writes files for a LibreOffice run, by hand"]
 fn lo_files() {
@@ -895,7 +899,7 @@ fn lo_files() {
         }
         for (file, tag) in [("a.vsdx", "vsdx"), ("b.odg", "odg")] {
             let mut session = open_in(&dir, file);
-            let target = folder.join(format!("v{n:02}-diacraft-{tag}.png"));
+            let target = folder.join(format!("v{n:02}-rdrawcraft-{tag}.png"));
             session.execute("file.export", &json!({ "path": target.to_str().unwrap(), "dpi": 48 })).unwrap_or_else(|e| panic!("{name}: {e}"));
         }
         println!("LOFILE v{n:02} {name}");

@@ -1,8 +1,8 @@
 //! A cell with a formula and no value saved anywhere on the way to it: the model says so ([`Resolved::holds_unsaved_formula`]), and says whether such a
 //! cell, or one that holds the theme's marker, follows the theme ([`Resolved::reads_theme`]).
 
-use diacraft_doc::{Cell, CellAddr, Document, Owner, Resolved, Resolver, ShapeRef, SheetRef, Value};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_doc::{Cell, CellAddr, Document, Owner, Resolved, Resolver, ShapeRef, SheetRef, Value};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 
 fn top() -> SheetRef {
     SheetRef::Shape(ShapeRef { owner: Owner::Page(1), path: vec![0] })

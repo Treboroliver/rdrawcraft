@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellAddr, CellName, DocError, Keying, Lookup, MAX_CELLS_PER_CONTAINER, MAX_ROWS_PER_SECTION, MAX_SECTIONS_PER_SHEET, Row, RowKey, Section,
     SectionKey, SectionName, Sheet, Value, keying,
 };
@@ -122,7 +122,7 @@ fn a_name_that_differs_only_by_case_is_a_row_of_its_own() {
 fn names_that_are_empty_or_enormous_are_refused_at_the_write() {
     let mut sheet = Sheet::default();
     assert_eq!(sheet.set_cell(&CellAddr::direct(""), num("1")), Err(DocError::BadName("a cell name")));
-    let long = "x".repeat(diacraft_doc::MAX_NAME_BYTES + 1);
+    let long = "x".repeat(rdrawcraft_doc::MAX_NAME_BYTES + 1);
     assert!(matches!(sheet.set_cell(&CellAddr::direct(&long), num("1")), Err(DocError::BadName(_))));
     assert!(matches!(sheet.set_cell(&CellAddr::in_row(&long, None, RowKey::Ix(0), "X"), num("1")), Err(DocError::BadName(_))));
     assert!(matches!(sheet.set_cell(&CellAddr::in_row("User", None, RowKey::name(""), "X"), num("1")), Err(DocError::BadName(_))));

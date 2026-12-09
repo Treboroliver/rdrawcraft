@@ -16,21 +16,21 @@
 
 use std::sync::Arc;
 
-use diacraft_engine::doc::{DISPLAY_ORDER, SheetKind};
-use diacraft_engine::sheetview::Place;
-use diacraft_engine::{Result, shown};
 use egui::text::LayoutJob;
 use egui::{
     Align2, Color32, Context, CornerRadius, FontId, Galley, Id, Key, Modifiers, Rect, RichText, Role, Sense, Stroke, StrokeKind, TextBuffer,
     TextEdit, TextFormat, Ui, WidgetInfo, pos2, vec2,
 };
+use rdrawcraft_engine::doc::{DISPLAY_ORDER, SheetKind};
+use rdrawcraft_engine::sheetview::Place;
+use rdrawcraft_engine::{Result, shown};
 use serde_json::{Map, Value, json};
 
 use super::edit::{Begin, MAX_EDIT_CHARS, Then, edit_id, refusal_words};
 use super::rows::Op;
 use super::view::Sel;
 use super::{bad, flag, place_params};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::ribbon::controls::submenu_height;
 use crate::theme::{self, Tokens, size};
 use crate::widgets::{self, paint_button_bg};
@@ -43,7 +43,7 @@ const MAX_SECTIONS_NAMED: usize = 64;
 
 // ---- Show Sections ------------------------------------------------------------------------------------------------------------------
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The rows of the card: the name of each section the active sheet shows, its label and whether it is ticked.
     pub(crate) fn sheet_sections_rows(&self) -> Vec<(String, String, bool)> {
         let sheet = &self.ui.sheet;
@@ -54,7 +54,7 @@ impl DiacraftApp {
 }
 
 /// The body of the Show Sections menu: a box for each section, in the sheet's order.
-pub fn sections_menu(app: &mut DiacraftApp, ui: &mut Ui, t: &Tokens) {
+pub fn sections_menu(app: &mut RdrawcraftApp, ui: &mut Ui, t: &Tokens) {
     let rows = app.sheet_sections_rows();
     ui.set_min_width(220.0);
     if rows.is_empty() {
@@ -187,7 +187,7 @@ pub(crate) fn items_of(kind: SheetKind, offers: &[(String, String, Option<String
     items
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Whether a card of the sheet is open: the Insert Section card, or the Edit Formula card over the tab on top. Both are modal.
     pub(crate) fn sheet_card_open(&self) -> bool {
         self.ui.sheet.insert.is_some() || self.formula_card_open()
@@ -440,7 +440,7 @@ fn fault_layout(ui: &Ui, text: &str, wrap: f32, look: (&FontId, Color32, Color32
     ui.fonts_mut(|f| f.layout_job(job))
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Whether the Edit Formula card is open: the edit of the tab on top is held in it.
     pub(crate) fn formula_card_open(&self) -> bool {
         self.ui.sheet.tabs.get(self.ui.sheet.active).and_then(|t| t.edit.as_ref()).is_some_and(|e| e.in_card)

@@ -26,7 +26,7 @@
 //! (rounded to a thousandth of a centimetre), a length of any kind, `draw:text-style-name`, an empty paragraph, and a flip (`draw:mirror-horizontal` and
 //! `-vertical` are the pose cells `FlipX` and `FlipY`: a flip turns the shape and leaves the path as it is, an input like the size).
 
-use diacraft_doc::{Cell, FormulaSlot, SectionKey};
+use rdrawcraft_doc::{Cell, FormulaSlot, SectionKey};
 
 use super::names;
 
@@ -196,10 +196,10 @@ pub(crate) fn text_fp(plain: &str) -> Fp {
 ///
 /// **A known limit**: the shown text of a field is part of the characters, so a field whose shown text another program refreshes on a save with
 /// no edit (a date, a file name, a page number) changes them, and a carried text of a shape whose markup holds such a field is then told stale and left out. The
-/// probe's rules do not cover it. The writer writes the shown text of a field as plain characters (no field element), so a file DiaCraft wrote is not in this
+/// probe's rules do not cover it. The writer writes the shown text of a field as plain characters (no field element), so a file RDrawCraft wrote is not in this
 /// case; a file another program wrote, whose shape carries a text, may be.
-pub(crate) fn plain_of(text: &diacraft_doc::Text) -> String {
-    use diacraft_doc::TextPart;
+pub(crate) fn plain_of(text: &rdrawcraft_doc::Text) -> String {
+    use rdrawcraft_doc::TextPart;
     let mut out = String::new();
     for part in &text.parts {
         match part {
@@ -240,15 +240,15 @@ const OFF_AT_ZERO: [&str; 6] = ["Case", "DblUnderline", "Strikethru", "DoubleStr
 
 /// Whether a cell says what no cell says, for the fingerprint of a formatting: **a mark that is off** ([`OFF_AT_ZERO`] at 0). Another program writes such a property or leaves it out as it sees fit,
 /// and the reader makes a cell of what a style writes of its own: LibreOffice 26.8.2.2 added `fo:text-transform="none"` beside a `fo:font-variant` and left out a `style:text-underline-style="none"` that
-/// its own default style says (measured by on a null save of an `.odg` DiaCraft wrote), which made the rows of a run that rode in DiaCraft's data stale though nothing was edited, so
-/// DiaCraft's model changed in a shape the other program did not change (the 50 of 111 bold edits that changed more than one shape).
+/// its own default style says (measured by on a null save of an `.odg` RDrawCraft wrote), which made the rows of a run that rode in RDrawCraft's data stale though nothing was edited, so
+/// RDrawCraft's model changed in a shape the other program did not change (the 50 of 111 bold edits that changed more than one shape).
 fn is_said_as_none(name: &str, cell: &Cell) -> bool {
-    OFF_AT_ZERO.contains(&name) && cell.formula.text().is_none() && cell.value.as_ref().and_then(diacraft_doc::Value::number) == Some(0.0)
+    OFF_AT_ZERO.contains(&name) && cell.formula.text().is_none() && cell.value.as_ref().and_then(rdrawcraft_doc::Value::number) == Some(0.0)
 }
 
 /// The digest of each row of the section `section` of `sheet` that has any of the cells `names`, by the row's `IX`: **one pass over the section's rows** (a text of a hundred thousand markers
 /// is no search of the rows for each), each row looked at is a step. A row that says nothing this fingerprint covers is none (it is no formatting); the first row of an `IX` stands.
-fn rows_format(sheet: &diacraft_doc::Sheet, section: &str, names: &[&str], steps: &mut u64) -> std::collections::HashMap<u32, Fp> {
+fn rows_format(sheet: &rdrawcraft_doc::Sheet, section: &str, names: &[&str], steps: &mut u64) -> std::collections::HashMap<u32, Fp> {
     let mut out: std::collections::HashMap<u32, Fp> = std::collections::HashMap::new();
     let mut seen: std::collections::HashSet<u32> = std::collections::HashSet::new();
     for found in sheet.sections.iter().filter(|s| s.name.as_str() == section) {
@@ -281,8 +281,8 @@ type Stretch = (Option<Fp>, Option<Fp>, u64);
 /// a reader numbers anew), the stretches that follow each other with one formatting made one, and **a marker whose row says nothing the same as none**. A text with no marker and a text whose markers
 /// name rows with no cell that this fingerprint covers have the same one, which is the plain text's ([`plain_format_fp`]). `sheet` is the sheet that holds the rows (a read's, before the item
 /// is put over it).
-pub(crate) fn format_fp(text: &diacraft_doc::Text, sheet: &diacraft_doc::Sheet, steps: &mut u64) -> Fp {
-    use diacraft_doc::TextPart;
+pub(crate) fn format_fp(text: &rdrawcraft_doc::Text, sheet: &rdrawcraft_doc::Sheet, steps: &mut u64) -> Fp {
+    use rdrawcraft_doc::TextPart;
     let mut stretches: Vec<Stretch> = Vec::new();
     let (mut run, mut para): (Option<Fp>, Option<Fp>) = (None, None);
     // The rows are looked at once each, and only when the text has a marker that names one.
@@ -503,17 +503,17 @@ pub(crate) fn new_custom_outline_fp(path: &str) -> Fp {
 
 /// Whether the cell `name` says the custom line end 254: a drawing draws number 4's marker for it, and the cell itself is tier 2.
 pub(crate) fn is_custom_end(name: &str, cell: &Cell) -> bool {
-    matches!(name, "BeginArrow" | "EndArrow") && cell.value.as_ref().and_then(diacraft_doc::Value::number) == Some(254.0)
+    matches!(name, "BeginArrow" | "EndArrow") && cell.value.as_ref().and_then(rdrawcraft_doc::Value::number) == Some(254.0)
 }
 
-/// The `NameU` of the built-in master that is DiaCraft's filled diamond: a custom end whose `USE` names it is written as the diamond's own marker.
+/// The `NameU` of the built-in master that is RDrawCraft's filled diamond: a custom end whose `USE` names it is written as the diamond's own marker.
 pub(crate) const FILLED_DIAMOND: &str = "Filled Diamond";
 
-/// Whether the cell `name` is a custom line end (254) whose formula is `USE("Filled Diamond")`, DiaCraft's own filled diamond: the writer draws a marker of its form for it and not number
+/// Whether the cell `name` is a custom line end (254) whose formula is `USE("Filled Diamond")`, RDrawCraft's own filled diamond: the writer draws a marker of its form for it and not number
 /// 4's. The name is the master's `NameU`, as `calc` finds a master by it; another master of that name is drawn as the diamond in another program, and the cells
-/// that the file carries say the true one in DiaCraft.
+/// that the file carries say the true one in RDrawCraft.
 pub(crate) fn is_filled_diamond(name: &str, cell: &Cell) -> bool {
-    use diacraft_formula::Expr;
+    use rdrawcraft_formula::Expr;
     if !is_custom_end(name, cell) {
         return false;
     }
@@ -553,7 +553,7 @@ pub(crate) fn cell_fp(name: &str, native: Option<&Cell>) -> Fp {
     let native = native.filter(|c| {
         !(name == "FillGradientEnabled"
             && matches!(c.formula, FormulaSlot::Absent)
-            && c.value.as_ref().and_then(diacraft_doc::Value::number) == Some(0.0))
+            && c.value.as_ref().and_then(rdrawcraft_doc::Value::number) == Some(0.0))
     });
     let mut d = Digest::new("cell");
     d.text(name);
@@ -572,8 +572,8 @@ pub(crate) fn cell_fp(name: &str, native: Option<&Cell>) -> Fp {
     d.finish()
 }
 
-/// The fingerprint of a line end whose marker is not one of DiaCraft's own (`Marker::Other`: another program's marker, which the reader gives the stand-in 4):
-/// not the fingerprint of the cell 4, which is DiaCraft's own number 4's.
+/// The fingerprint of a line end whose marker is not one of RDrawCraft's own (`Marker::Other`: another program's marker, which the reader gives the stand-in 4):
+/// not the fingerprint of the cell 4, which is RDrawCraft's own number 4's.
 pub(crate) fn other_marker_fp(name: &str) -> Fp {
     Digest::new("cell").text(name).text("other marker").finish()
 }
@@ -581,7 +581,7 @@ pub(crate) fn other_marker_fp(name: &str) -> Fp {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use diacraft_doc::Value;
+    use rdrawcraft_doc::Value;
 
     /// The published test vectors of FNV-1a over 64 bits (the algorithm the file's bytes mean).
     #[test]
@@ -599,7 +599,7 @@ mod tests {
         assert_eq!(text_fp("Hello").text(), "f6b7d5cf1978af2d");
         assert_eq!(name_fp(None).text(), "841bcdc9b1ed3ef4");
         assert_eq!(name_fp(Some("Box A")).text(), "5f16ef6f7707cc6f");
-        let four = Cell::constant(diacraft_doc::Value::from_number(4.0).unwrap());
+        let four = Cell::constant(rdrawcraft_doc::Value::from_number(4.0).unwrap());
         assert_eq!(cell_fp("EndArrow", Some(&four)).text(), "7e74b1720ac25fd9");
         assert_eq!(cell_fp("EndArrow", None).text(), "c971f2b4f3f6eae0");
         // The outline and its parts (pinned by an independent implementation of the field structure).
@@ -697,8 +697,8 @@ mod tests {
 
     #[test]
     fn a_text_is_its_characters_and_the_shown_text_of_its_fields_and_no_marker() {
-        use diacraft_doc::TextPart;
-        let text = diacraft_doc::Text {
+        use rdrawcraft_doc::TextPart;
+        let text = rdrawcraft_doc::Text {
             parts: vec![
                 TextPart::Cp(1),
                 TextPart::Chars("Hi".into()),
@@ -843,23 +843,23 @@ mod tests {
 
     /// A run whose row holds the cells of `cells` (name, number), in a text of one marker and its characters.
     fn run_fp(cells: &[(&str, f64)]) -> Fp {
-        let mut row = diacraft_doc::Row { ix: Some(0), ..diacraft_doc::Row::default() };
+        let mut row = rdrawcraft_doc::Row { ix: Some(0), ..rdrawcraft_doc::Row::default() };
         for (name, n) in cells {
-            row.cells.insert(diacraft_doc::CellName::new(name), Cell::constant(Value::from_number(*n).unwrap()));
+            row.cells.insert(rdrawcraft_doc::CellName::new(name), Cell::constant(Value::from_number(*n).unwrap()));
         }
-        let mut section = diacraft_doc::Section::new("Character", None);
+        let mut section = rdrawcraft_doc::Section::new("Character", None);
         section.rows.push(std::sync::Arc::new(row));
-        let mut sheet = diacraft_doc::Sheet::default();
+        let mut sheet = rdrawcraft_doc::Sheet::default();
         sheet.sections.push(std::sync::Arc::new(section));
-        let text = diacraft_doc::Text {
-            parts: vec![diacraft_doc::TextPart::Cp(0), diacraft_doc::TextPart::Chars(std::sync::Arc::from("bold one"))],
+        let text = rdrawcraft_doc::Text {
+            parts: vec![rdrawcraft_doc::TextPart::Cp(0), rdrawcraft_doc::TextPart::Chars(std::sync::Arc::from("bold one"))],
             ..Default::default()
         };
         format_fp(&text, &sheet, &mut 0)
     }
 
     /// **A mark that is off says what no cell says**: the case, a double underline, a line through, an overline and the position at 0 are the run as it is with none of them, so that a
-    /// program that writes such a property where DiaCraft did not (LibreOffice's `fo:text-transform="none"`), or leaves out one that its own default style says, changes no formatting. A mark that is on,
+    /// program that writes such a property where RDrawCraft did not (LibreOffice's `fo:text-transform="none"`), or leaves out one that its own default style says, changes no formatting. A mark that is on,
     /// and the style bits at 0 (a bold turned off), still tell two runs apart.
     #[test]
     fn a_mark_that_is_off_is_the_run_with_no_cell_for_it() {

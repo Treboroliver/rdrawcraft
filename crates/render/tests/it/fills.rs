@@ -1,7 +1,7 @@
 //! Gradients, patterns and fill order.
 
-use diacraft_doc::RowKey;
-use diacraft_testkit::build::ShapeBuilder;
+use rdrawcraft_doc::RowKey;
+use rdrawcraft_testkit::build::ShapeBuilder;
 
 use crate::support::*;
 
@@ -166,7 +166,7 @@ fn a_fill_pattern_outside_the_table_paints_the_foreground_and_says_so() {
         for (x, y) in [(1.2, 1.2), (2.0, 2.0), (2.8, 1.5), (1.5, 2.8)] {
             assert!(pic.is_red(x, y), "{text}: solid foreground at ({x}, {y}), got {:?}", pic.at(x, y));
         }
-        assert!(pic.r.skipped.iter().any(|s| s.kind == diacraft_render::SkipKind::PatternOutsideTable), "{text}: said so, got {:?}", pic.r.skipped);
+        assert!(pic.r.skipped.iter().any(|s| s.kind == rdrawcraft_render::SkipKind::PatternOutsideTable), "{text}: said so, got {:?}", pic.r.skipped);
     }
     // The table's own numbers say nothing of it: 1 is solid, 6 a hatch, 40 a gradient, 254 the custom pattern; 0 paints nothing.
     for text in ["0", "1", "6", "40"] {
@@ -176,6 +176,6 @@ fn a_fill_pattern_outside_the_table_paints_the_foreground_and_says_so() {
             .cell("FillForegnd", "#FF0000")
             .cell("FillBkgnd", "#0000FF");
         let pic = draw(&one_page(vec![sb]));
-        assert!(pic.r.skipped.iter().all(|s| s.kind != diacraft_render::SkipKind::PatternOutsideTable), "{text}: {:?}", pic.r.skipped);
+        assert!(pic.r.skipped.iter().all(|s| s.kind != rdrawcraft_render::SkipKind::PatternOutsideTable), "{text}: {:?}", pic.r.skipped);
     }
 }

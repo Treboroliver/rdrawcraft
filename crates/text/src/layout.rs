@@ -7,8 +7,8 @@
 //! paragraph and before the next is added between them, and left out above the first and below the last. Nothing is
 //! clipped or clamped: a stack taller than the block spills.
 
-use diacraft_fonts::FontDb;
 use kurbo::{Rect, Size};
+use rdrawcraft_fonts::FontDb;
 
 use crate::breaking::{EPS, Tabs, break_lines, break_opportunities};
 use crate::bullet::{FirstText, resolve};

@@ -3,7 +3,9 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellExtra, ForeignData, FormulaSlot, Passthrough, Placed, RawAttrs, RawElement, RawNode, Shape, ShapeType, Text, TextPart};
+use rdrawcraft_doc::{
+    Cell, CellExtra, ForeignData, FormulaSlot, Passthrough, Placed, RawAttrs, RawElement, RawNode, Shape, ShapeType, Text, TextPart,
+};
 
 #[test]
 fn attributes_keep_their_order_their_duplicates_and_their_case() {
@@ -325,20 +327,20 @@ fn a_run_rebuilt_leaves_the_nodes_before_it_and_after_it_alone_but_for_what_it_g
 
 #[test]
 fn a_run_that_is_the_same_is_not_read_or_copied_and_a_list_with_no_node_is_not_read_at_all() {
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let held = abcd();
     let mut same = held.clone();
     same.children_followed(0, &['a', 'b', 'c', 'd'], &['a', 'b', 'c', 'd']);
     assert!(Arc::ptr_eq(held.shared_list().unwrap(), same.shared_list().unwrap()));
-    assert_eq!(diacraft_doc::work::follow_keys(), 0);
+    assert_eq!(rdrawcraft_doc::work::follow_keys(), 0);
     let mut none = Passthrough::new();
     none.children_followed(0, &[1u32, 2, 3], &[3u32, 2, 1]);
     assert!(none.is_empty());
-    assert_eq!((diacraft_doc::work::follow_keys(), diacraft_doc::work::places_read()), (0, 0));
+    assert_eq!((rdrawcraft_doc::work::follow_keys(), rdrawcraft_doc::work::places_read()), (0, 0));
     // A run that changes reads the keys once each and the nodes once.
     let mut moved = abcd();
     moved.children_followed(0, &['a', 'b', 'c', 'd'], &['b', 'a', 'c', 'd']);
-    assert_eq!((diacraft_doc::work::follow_keys(), diacraft_doc::work::places_read()), (8, 5));
+    assert_eq!((rdrawcraft_doc::work::follow_keys(), rdrawcraft_doc::work::places_read()), (8, 5));
 }
 
 #[test]

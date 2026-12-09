@@ -7,9 +7,9 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, RowKey, TextPart};
-use diacraft_engine::Session;
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Document, RowKey, TextPart};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 use serde_json::{Value, json};
 
 use crate::edit::drop_shape;

@@ -1,11 +1,11 @@
 //! Line ends (add a connector):
 //! the `draw:marker` elements a save adds to `office:styles` of `styles.xml`, and the attributes of a style that name one.
 //!
-//! * **Names**: DiaCraft's own marker for a number is `DiaCraft_20_end_20_<n>`, `n` from 1 to 45 with no sign and no leading zero; a mark
-//!   drawn with a band (a hollow or open part, the last column) is `DiaCraft_20_end_20_<n>_20_t<k>`, `k` the band class, 1 to 99. The display name has spaces
-//!   (`DiaCraft end 16 t23`) and is always written, since LibreOffice rebuilds a marker's name from it. The reader knows a marker by its name alone, so one the
+//! * **Names**: RDrawCraft's own marker for a number is `RDrawCraft_20_end_20_<n>`, `n` from 1 to 45 with no sign and no leading zero; a mark
+//!   drawn with a band (a hollow or open part, the last column) is `RDrawCraft_20_end_20_<n>_20_t<k>`, `k` the band class, 1 to 99. The display name has spaces
+//!   (`RDrawCraft end 16 t23`) and is always written, since LibreOffice rebuilds a marker's name from it. The reader knows a marker by its name alone, so one the
 //!   file holds under the name is **used as it is, whatever it draws**: a program that saves our file rewrites the path and rounds the curves, and the name is
-//!   still ours. Only the markers the file lacks are written, and the check of the bytes made looks at the form of those. A marker of DiaCraft's name that the
+//!   still ours. Only the markers the file lacks are written, and the check of the bytes made looks at the form of those. A marker of RDrawCraft's name that the
 //!   save left no style naming is taken out, and never another producer's.
 //! * **Width**: `draw:marker-start-width` and `-end-width` are the mark's spread (the for the numbers it does not measure) times
 //!   the `S` for the size class at the line's weight, `S` being the class's base plus the weight, in points; class 6 is 18 pt. The reader finds the
@@ -15,8 +15,8 @@
 //! * **Centre**: `draw:marker-start-center` and `-end-center` are `true` for the marks centres on the vertex (9, 10, 11, 20, 21 and 42), and
 //!   written by no other.
 //! * **The art is ours**: [`super::marker_art`] draws it, one path of the union of the pieces, the same at every size class that gives one band.
-//!   **A custom end** (254) is a master the file has no place for: number 4's marker is written for it and the cell is carried by DiaCraft's extension (   [`drawn_as`]),
-//!   **but DiaCraft's own filled diamond** (a custom end that names the master `Filled Diamond`) is a marker of its own, [`DIAMOND`]: the diamond, as wide as ten
+//!   **A custom end** (254) is a master the file has no place for: number 4's marker is written for it and the cell is carried by RDrawCraft's extension (   [`drawn_as`]),
+//!   **but RDrawCraft's own filled diamond** (a custom end that names the master `Filled Diamond`) is a marker of its own, [`DIAMOND`]: the diamond, as wide as ten
 //!   boxes of the master are tall ([`plan`]), with the cell carried all the same; a number past 45 and a size class outside 0 to 6 (read back as 2) have no art, and their cells are carried with no marker. A line weight past
 //!   [`MOST_WEIGHT_PT`] is a width no file can hold: a line end on it is refused in words. The 1,024-byte bound on a path is on the markers drawn here
 //!   ([`marker_art::MOST_PATH_BYTES`]); a held marker is used whatever its path.
@@ -33,10 +33,10 @@ use crate::read::props::{BAND_SUFFIX, MARKER_PREFIX, SIZE_BASES, diamond_width, 
 
 pub(crate) use crate::read::props::DIAMOND;
 
-/// The prefix of DiaCraft's own marker names.
+/// The prefix of RDrawCraft's own marker names.
 pub(crate) const PREFIX: &str = MARKER_PREFIX;
 
-/// A marker of DiaCraft's own: a number from 1 to 45 and its band class, 0 for a mark drawn with no band.
+/// A marker of RDrawCraft's own: a number from 1 to 45 and its band class, 0 for a mark drawn with no band.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub(crate) struct Key {
     pub number: u32,
@@ -51,16 +51,16 @@ impl Key {
 
     /// The marker's display name: spaces for the underscores, which LibreOffice builds the name from again.
     pub(crate) fn display_name(self) -> String {
-        if self.band == 0 { format!("DiaCraft end {}", self.number) } else { format!("DiaCraft end {} t{}", self.number, self.band) }
+        if self.band == 0 { format!("RDrawCraft end {}", self.number) } else { format!("RDrawCraft end {} t{}", self.number, self.band) }
     }
 }
 
-/// The marker of DiaCraft's own that a name is, with the number and the band class it spells (0 for no suffix): the reader's rule.
+/// The marker of RDrawCraft's own that a name is, with the number and the band class it spells (0 for no suffix): the reader's rule.
 pub(crate) fn key_of(name: &str) -> Option<Key> {
     parse_marker(name).map(|m| Key { number: m.number, band: m.band.unwrap_or(0) })
 }
 
-/// **A definition of `office:styles` of DiaCraft's own that a style names**: a line end's marker, a gradient or a hatch ([`super::fx`]), or a dash ([`super::dash`]). Each is
+/// **A definition of `office:styles` of RDrawCraft's own that a style names**: a line end's marker, a gradient or a hatch ([`super::fx`]), or a dash ([`super::dash`]). Each is
 /// made from its name, so that a save that names one adds it when the file lacks it, and takes it out when no style names it after the save, by the same rules.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub(crate) enum Def {
@@ -79,7 +79,7 @@ impl Def {
         }
     }
 
-    /// The definition of DiaCraft's own that a name is: a marker by its number and band, a gradient or a hatch by what its name spells, a dash by its pattern and cap form.
+    /// The definition of RDrawCraft's own that a name is: a marker by its number and band, a gradient or a hatch by what its name spells, a dash by its pattern and cap form.
     pub(crate) fn of_name(name: &str) -> Option<Def> {
         key_of(name)
             .map(Def::Marker)
@@ -168,7 +168,7 @@ pub(crate) struct Plan {
 }
 
 /// The number whose marker is drawn for the end `number`: the custom end (254) is drawn as number 4, the cell itself being tier 2 (the reader rebuilds 4
-/// from the marker, so a save that wrote no cell would lose the custom end); every other number is its own. DiaCraft's filled diamond is [`DIAMOND`], which a caller that knows the
+/// from the marker, so a save that wrote no cell would lose the custom end); every other number is its own. RDrawCraft's filled diamond is [`DIAMOND`], which a caller that knows the
 /// master by its name asks for ([`crate::write::stylemap::StyleEdit::diamonds`]).
 pub(crate) fn drawn_as(number: u32) -> u32 {
     if number == 254 { 4 } else { number }
@@ -214,9 +214,9 @@ pub(crate) fn element(key: Key, art: &Art, draw: &str, svg: &str, declare: &str)
 
 impl Editor<'_, '_> {
     /// Puts the markers `needs` into `office:styles`, after the last element it holds, and gives the ones it wrote: a marker the file holds under the name is
-    /// DiaCraft's by its name alone and is used as it is, whatever it draws (a save of another program rewrites the path and rounds the curves,
-    /// and the reader takes the name for DiaCraft's marker all the same). The text of each element is charged as the splice charges it, and each marker is four
-    /// attributes; the work of drawing each is counted ([`WriteWork::marker_art_steps`]). The markers of DiaCraft's name in `gone` that the file holds are taken
+    /// RDrawCraft's by its name alone and is used as it is, whatever it draws (a save of another program rewrites the path and rounds the curves,
+    /// and the reader takes the name for RDrawCraft's marker all the same). The text of each element is charged as the splice charges it, and each marker is four
+    /// attributes; the work of drawing each is counted ([`WriteWork::marker_art_steps`]). The markers of RDrawCraft's name in `gone` that the file holds are taken
     /// out, and the ones it took out are given too.
     pub(crate) fn put_markers(
         &mut self,
@@ -303,7 +303,7 @@ impl Editor<'_, '_> {
 }
 
 /// Reads back the markers a save names: each of `needs` is in `office:styles` of the part made, and each of `wrote`, the ones this save put there, once and
-/// drawing the form it wrote (one the file already held is used as it is: its name is what makes it DiaCraft's); and none of `removed`, the ones the save took
+/// drawing the form it wrote (one the file already held is used as it is: its name is what makes it RDrawCraft's); and none of `removed`, the ones the save took
 /// out, is there.
 pub(crate) fn check(
     part: &[u8],
@@ -334,7 +334,7 @@ pub(crate) fn check(
     }
     for key in removed.iter().filter(|k| !needs.contains(k)) {
         if held.contains_key(key) {
-            return Err(failed("a marker of DiaCraft's name that no style names is still in office:styles"));
+            return Err(failed("a marker of RDrawCraft's name that no style names is still in office:styles"));
         }
     }
     let mut steps = 0u64;
@@ -349,15 +349,15 @@ pub(crate) fn check(
         // A gradient, a hatch or a dash is made from its name, which is what the check found by.
         let Def::Marker(key) = key else {
             if found.len() > 1 {
-                return Err(failed("a definition of DiaCraft's name is in office:styles twice"));
+                return Err(failed("a definition of RDrawCraft's name is in office:styles twice"));
             }
             continue;
         };
         let made = art(key, &mut steps).map_err(failed)?;
         match found {
             [one] if one.view_box.as_deref() == Some(made.view_box.as_str()) && one.d.as_deref() == Some(made.d.as_str()) => {}
-            [_] => return Err(failed("a marker of DiaCraft's name does not draw the form that was written")),
-            _ => return Err(failed("a marker of DiaCraft's name is in office:styles twice")),
+            [_] => return Err(failed("a marker of RDrawCraft's name does not draw the form that was written")),
+            _ => return Err(failed("a marker of RDrawCraft's name is in office:styles twice")),
         }
     }
     work.marker_art_steps = work.marker_art_steps.saturating_add(steps);

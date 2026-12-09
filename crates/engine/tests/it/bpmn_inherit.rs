@@ -6,10 +6,10 @@
 
 use std::collections::BTreeMap;
 
-use diacraft_doc::{CellAddr, Document, FormulaSlot, Owner, Resolver, SheetRef};
-use diacraft_engine::Session;
-use diacraft_engine::stencil::all_masters;
-use diacraft_opc::{Limits, Package};
+use rdrawcraft_doc::{CellAddr, Document, FormulaSlot, Owner, Resolver, SheetRef};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::stencil::all_masters;
+use rdrawcraft_opc::{Limits, Package};
 use serde_json::{Value, json};
 
 use crate::connect_whole::id_of;
@@ -57,7 +57,7 @@ fn start(dir: &Dir, from: Route, make: Make<'_>) -> (Session, u32) {
     let ext = match from {
         Route::New => return (s, id),
         Route::Vsdx => "vsdx",
-        Route::Native => "diacraft",
+        Route::Native => "rdrawcraft",
     };
     let path = dir.path(&format!("start-{from:?}.{ext}"));
     run(&mut s, "file.save_as", json!({"path": path}));
@@ -192,7 +192,7 @@ fn a_sequence_flow_through_an_odg_takes_its_line_look_from_its_master_as_a_save_
         let (control, id) = straight(&dir, from, &drop_flow);
         let (trip, _) = through_odg(&dir, from, &drop_flow);
         bad.extend(differs_from_control(&format!("{from:?}"), (&control, &trip.vsdx), id));
-        // The drawing the .odg opens as holds none of the look cells either, so that it follows the master in DiaCraft too.
+        // The drawing the .odg opens as holds none of the look cells either, so that it follows the master in RDrawCraft too.
         let reopened = opened(&trip.odg);
         for name in LOOK {
             let found = read(doc(&reopened), id, name);
@@ -250,7 +250,7 @@ fn a_condition_set_before_the_odg_save_still_moves_the_begin_marker_after_it() {
 
 /// The `draw:marker-start` and `draw:marker-end` that the graphic style of the first connector of the `.odg` at `path` states, by `content.xml` (`None`: not stated).
 fn markers_in_file(path: &str) -> (Option<String>, Option<String>) {
-    let package = diacraft_odg::Package::read(&std::fs::read(path).unwrap(), &diacraft_odg::Limits::default()).unwrap();
+    let package = rdrawcraft_odg::Package::read(&std::fs::read(path).unwrap(), &rdrawcraft_odg::Limits::default()).unwrap();
     let content = std::str::from_utf8(package.part("content.xml").unwrap()).unwrap();
     let at = content.find("<draw:connector ").unwrap_or_else(|| panic!("no connector in {path}"));
     let tag = &content[at..at + content[at..].find('>').unwrap()];
@@ -350,8 +350,8 @@ fn a_line_end_a_person_sets_to_the_masters_value_stays_the_instances_through_two
 
 /// The package `bytes` with its `content.xml` made by `edit`, every other entry as it is: what a program that edits the drawing and keeps the rest writes.
 fn with_content(bytes: &[u8], edit: impl Fn(&str) -> String) -> Vec<u8> {
-    use diacraft_container::zip::{ArchiveWriter, Method};
-    let package = diacraft_odg::Package::read(bytes, &diacraft_odg::Limits::default()).unwrap();
+    use rdrawcraft_container::zip::{ArchiveWriter, Method};
+    let package = rdrawcraft_odg::Package::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     let mut w = ArchiveWriter::new();
     for name in package.parts() {
         let data = package.part(name).unwrap();
@@ -430,7 +430,7 @@ fn a_marker_another_program_changes_after_a_second_save_stays_as_it_changed_it()
 }
 
 #[test]
-fn an_odg_saved_again_through_diacraft_states_the_line_for_other_programs_and_keeps_it_inherited() {
+fn an_odg_saved_again_through_rdrawcraft_states_the_line_for_other_programs_and_keeps_it_inherited() {
     // A flow of its own, and one grouped with a task.
     let grouped = |s: &mut Session| {
         let id = drop_flow(s);
@@ -442,7 +442,7 @@ fn an_odg_saved_again_through_diacraft_states_the_line_for_other_programs_and_ke
     for (label, make) in makes {
         let dir = Dir::new();
         let (trip, id) = through_odg(&dir, Route::New, make);
-        let native = dir.path("via.diacraft");
+        let native = dir.path("via.rdrawcraft");
         run(&mut opened(&trip.odg), "file.save_as", json!({"path": native}));
         let again = dir.path("via.odg");
         run(&mut opened(&native), "file.save_as", json!({"path": again}));

@@ -20,7 +20,7 @@
 use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-use diacraft_color::{ColorTransform, Rgba, apply};
+use rdrawcraft_color::{ColorTransform, Rgba, apply};
 
 /// What a sweep found.
 #[derive(Default)]

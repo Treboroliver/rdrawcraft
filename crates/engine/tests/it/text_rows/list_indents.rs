@@ -2,7 +2,7 @@
 
 use super::{BULLETS, Dir, below, opened, said_by, saved_as};
 use crate::odg_build::{Drawing, part_of};
-use diacraft_container::xml::{self, El};
+use rdrawcraft_container::xml::{self, El};
 
 // Distinct words so the reader comparison can identify all 44 positions, even on wrapped lines.
 const TITLE: &str = "Alder branches shade small stones beside our winding garden path";
@@ -69,13 +69,13 @@ fn trip(source: &[u8], case: &str, via: &str) {
     let source_xml = part_of(source, "content.xml");
     check_output(&source_xml, &part_of(&out, "content.xml"), &format!("{case} via {via}"));
     // A fresh model save from the output exercises the reader a second time.
-    saved_as(&mut opened(&dir.path("out.odg")), &dir, "second.diacraft");
-    let again = saved_as(&mut opened(&dir.path("second.diacraft")), &dir, "second.odg");
+    saved_as(&mut opened(&dir.path("out.odg")), &dir, "second.rdrawcraft");
+    let again = saved_as(&mut opened(&dir.path("second.rdrawcraft")), &dir, "second.odg");
     check_output(&source_xml, &part_of(&again, "content.xml"), &format!("{case} via {via} twice"));
-    if let Some(folder) = std::env::var_os("DIACRAFT_LIST_INDENT_DUMP") {
+    if let Some(folder) = std::env::var_os("RDRAWCRAFT_LIST_INDENT_DUMP") {
         let folder = std::path::Path::new(&folder).join(case);
         std::fs::create_dir_all(&folder).unwrap();
-        if via == "diacraft" {
+        if via == "rdrawcraft" {
             std::fs::write(folder.join("source.odg"), source).unwrap();
         }
         std::fs::write(folder.join(format!("via-{via}.odg")), out).unwrap();
@@ -94,8 +94,8 @@ fn paragraph_indents(via: &str) {
 }
 
 #[test]
-fn paragraph_indents_via_diacraft() {
-    paragraph_indents("diacraft");
+fn paragraph_indents_via_rdrawcraft() {
+    paragraph_indents("rdrawcraft");
 }
 
 #[test]
@@ -109,7 +109,7 @@ fn the_list_and_paragraph_keep_only_the_indents_they_declared() {
         r#"<style:list-level-properties text:space-before="1.2cm" text:min-label-width="0.6cm"/>"#,
         r#"<style:list-level-properties text:list-level-position-and-space-mode="label-alignment"><style:list-level-label-alignment text:label-followed-by="listtab" fo:margin-left="1.8cm" fo:text-indent="-0.4cm"/></style:list-level-properties>"#,
     );
-    for via in ["diacraft", "vsdx"] {
+    for via in ["rdrawcraft", "vsdx"] {
         trip(&drawing("", "", BULLETS), "plain-list", via);
         trip(&drawing("", r#" fo:margin-bottom="0.3cm""#, &levels), "level-only", via);
         trip(&drawing("", INDENTS, &levels), "both-owners", via);
@@ -120,8 +120,8 @@ fn the_list_and_paragraph_keep_only_the_indents_they_declared() {
 fn an_indent_edit_uses_the_new_cell_once_and_keeps_the_neighbour() {
     let dir = Dir::new();
     let source = drawing("", &format!(r#"{INDENTS} fo:margin-top="0.3cm""#), BULLETS);
-    saved_as(&mut opened(&dir.write("source.odg", &source)), &dir, "mid.diacraft");
-    let mut s = opened(&dir.path("mid.diacraft"));
+    saved_as(&mut opened(&dir.write("source.odg", &source)), &dir, "mid.rdrawcraft");
+    let mut s = opened(&dir.path("mid.rdrawcraft"));
     let id = crate::edit::doc(&s).pages.get(0).unwrap().shapes.get(0).unwrap().id;
     let start = TITLE.len() + FIRST.len() + 2;
     crate::run(&mut s, "text.format", serde_json::json!({"ids": [id], "start": start, "end": start + 1, "indent": "increase"}));

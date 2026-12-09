@@ -4,10 +4,10 @@
 //! Evaluation is `calc`'s (Task 6): a vector that asks for a computed number (the 3, the 9.4) is run here as far as the
 //! model goes, which is the cell to evaluate, the sheet to evaluate it on and the sheet `Sheet.N` rebinds to.
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     CellAddr, Document, Family, FormulaSlot, Owner, Rebind, Resolved, Resolver, RowKey, SectionKey, ShapeRef, SheetRef, Source, ValueKind, Warnings,
 };
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 
 fn page_shape(path: &[u32]) -> SheetRef {
     SheetRef::Shape(ShapeRef { owner: Owner::Page(1), path: path.to_vec() })
@@ -766,10 +766,10 @@ fn a_cell_with_a_unit_and_no_value_reads_its_unit_default() {
             1,
             PageBuilder::new().shape(
                 ShapeBuilder::new(10)
-                    .set(CellAddr::direct("Width"), diacraft_doc::Cell::read(None, None, Some("MM"), None, &mut 0))
-                    .set(CellAddr::direct("LockWidth"), diacraft_doc::Cell::read(None, None, Some("BOOL"), None, &mut 0))
-                    .set(CellAddr::direct("FillForegnd"), diacraft_doc::Cell::read(None, None, Some("COLOR"), None, &mut 0))
-                    .set(CellAddr::direct("Size"), diacraft_doc::Cell::read(None, None, None, None, &mut 0)),
+                    .set(CellAddr::direct("Width"), rdrawcraft_doc::Cell::read(None, None, Some("MM"), None, &mut 0))
+                    .set(CellAddr::direct("LockWidth"), rdrawcraft_doc::Cell::read(None, None, Some("BOOL"), None, &mut 0))
+                    .set(CellAddr::direct("FillForegnd"), rdrawcraft_doc::Cell::read(None, None, Some("COLOR"), None, &mut 0))
+                    .set(CellAddr::direct("Size"), rdrawcraft_doc::Cell::read(None, None, None, None, &mut 0)),
             ),
         )
         .build();
@@ -807,8 +807,8 @@ fn an_unknown_cell_resolves_like_any_other_and_a_case_variant_is_another_cell() 
 #[test]
 fn the_free_function_resolves_a_direct_cell() {
     let doc = DocBuilder::new().page(1, PageBuilder::new().shape(ShapeBuilder::new(10).cell("Width", "2"))).build();
-    let r = diacraft_doc::resolve(&doc, page_shape(&[0]), &diacraft_doc::CellName::new("Width")).unwrap();
+    let r = rdrawcraft_doc::resolve(&doc, page_shape(&[0]), &rdrawcraft_doc::CellName::new("Width")).unwrap();
     assert_eq!(value_text(&r), Some("2"));
-    assert!(diacraft_doc::resolve(&doc, page_shape(&[4]), &diacraft_doc::CellName::new("Width")).is_none(), "no such shape");
-    assert!(diacraft_doc::resolve(&doc, SheetRef::Style(99), &diacraft_doc::CellName::new("Width")).is_none(), "no such style");
+    assert!(rdrawcraft_doc::resolve(&doc, page_shape(&[4]), &rdrawcraft_doc::CellName::new("Width")).is_none(), "no such shape");
+    assert!(rdrawcraft_doc::resolve(&doc, SheetRef::Style(99), &rdrawcraft_doc::CellName::new("Width")).is_none(), "no such style");
 }

@@ -2,13 +2,13 @@
 //! and what a sheet draws.
 //! Every plan is checked at the values the cells give; every drawing at pixels.
 
-use diacraft_doc::RowKey;
-use diacraft_render::print::{
+use kurbo::Point;
+use rdrawcraft_doc::RowKey;
+use rdrawcraft_render::print::{
     MAX_SHEETS_PER_JOB, MAX_SHEETS_PER_PAGE, Orientation, PrintError, PrintSetup, Sheet, plan_job, plan_page, printable_pages,
 };
-use diacraft_render::{Rendered, Renderer};
-use diacraft_testkit::build::PageBuilder;
-use kurbo::Point;
+use rdrawcraft_render::{Rendered, Renderer};
+use rdrawcraft_testkit::build::PageBuilder;
 
 use crate::support::*;
 
@@ -17,7 +17,7 @@ fn printed(w: f64, h: f64, cells: &[(&str, &str)]) -> PageBuilder {
     cells.iter().fold(page(w, h), |p, (name, value)| p.cell(name, value))
 }
 
-fn plan(p: PageBuilder) -> diacraft_render::print::PagePlan {
+fn plan(p: PageBuilder) -> rdrawcraft_render::print::PagePlan {
     plan_page(&base().page(1, p).build(), 1).expect("the page plans")
 }
 
@@ -169,7 +169,7 @@ fn scale_x_prints_the_page_at_that_share_and_the_page_keeps_its_size() {
     assert_eq!(plan_scaled(6.0, 2.0).sheets.len(), 2);
 }
 
-fn plan_scaled(w: f64, scale: f64) -> diacraft_render::print::PagePlan {
+fn plan_scaled(w: f64, scale: f64) -> rdrawcraft_render::print::PagePlan {
     plan(printed(w, 2.0, &[("ScaleX", &scale.to_string())]))
 }
 
@@ -317,7 +317,7 @@ fn is_clear(r: &Rendered, x: f64, y: f64) -> bool {
     pixel(r, x, y)[3] == 0
 }
 
-fn sheet_of(doc: &diacraft_doc::Document, n: usize) -> Sheet {
+fn sheet_of(doc: &rdrawcraft_doc::Document, n: usize) -> Sheet {
     let plan = plan_job(doc, &[1]).unwrap();
     plan.sheet(n).map(|(_, s)| s.clone()).unwrap_or_else(|| panic!("no sheet {n}"))
 }
@@ -405,7 +405,7 @@ fn layer(p: PageBuilder, ix: u32, visible: &str, print: &str) -> PageBuilder {
         .row_cell("Layer", None, key, "Status", "0")
 }
 
-fn on(layers: &str, x: f64) -> diacraft_testkit::build::ShapeBuilder {
+fn on(layers: &str, x: f64) -> rdrawcraft_testkit::build::ShapeBuilder {
     rect(10 + x as u32, x, 0.0, 0.8, 0.8).cell("FillForegnd", "#FF0000").cell("LayerMember", layers)
 }
 
@@ -439,7 +439,7 @@ fn a_page_that_does_not_exist_draws_a_blank_sheet_and_says_so() {
     sheet.page = 99;
     let r = Renderer::new().render_sheet(&doc, &sheet, SHEET_PPI);
     assert!(r.rgba_premul.iter().all(|b| *b == 0));
-    assert!(r.skipped.iter().any(|s| s.kind == diacraft_render::SkipKind::NoSuchPage));
+    assert!(r.skipped.iter().any(|s| s.kind == rdrawcraft_render::SkipKind::NoSuchPage));
     // A resolution that is not a number, or a sheet too large for a picture, is refused and not drawn.
     let sheet = sheet_of(&doc, 0);
     assert_eq!(Renderer::new().render_sheet(&doc, &sheet, f64::NAN).width, 0);

@@ -4,7 +4,7 @@
 
 use std::time::{Duration, Instant};
 
-use diacraft_odg::{Limits, ReadReport, read_partial};
+use rdrawcraft_odg::{Limits, ReadReport, read_partial};
 
 use crate::drawing::{Drawing, cell, close, only, page, row_cell, shape};
 
@@ -20,7 +20,7 @@ fn equations(n: usize, formula: impl Fn(usize) -> String) -> String {
 }
 
 /// Reads `shapes` and says how long it took.
-fn timed(shapes: &str, limits: &Limits) -> (Result<diacraft_doc::Document, diacraft_odg::OdgError>, ReadReport, Duration) {
+fn timed(shapes: &str, limits: &Limits) -> (Result<rdrawcraft_doc::Document, rdrawcraft_odg::OdgError>, ReadReport, Duration) {
     let bytes = Drawing::a4().page(shapes).bytes();
     let started = Instant::now();
     let (result, report) = read_partial(&bytes, limits);
@@ -43,7 +43,7 @@ fn equation_chain_cost_is_linear() {
         let s = only(&doc);
         let last = crate::drawing::cell_at(
             &s.sheet,
-            &diacraft_doc::CellAddr::in_row("User", None, diacraft_doc::RowKey::name(&format!("ODFEq{}", n - 1)), "Value"),
+            &rdrawcraft_doc::CellAddr::in_row("User", None, rdrawcraft_doc::RowKey::name(&format!("ODFEq{}", n - 1)), "Value"),
         );
         close(crate::drawing::num(last), n as f64);
         assert!(took < Duration::from_secs(20), "{took:?}");
@@ -67,8 +67,11 @@ fn equation_cycle_is_an_error_not_a_hang() {
     assert!(report.work.equation_steps <= 4 * n as u64, "a ring is looked at once: {}", report.work.equation_steps);
     let s = only(&doc);
     let err = |i: usize| {
-        crate::drawing::cell_at(&s.sheet, &diacraft_doc::CellAddr::in_row("User", None, diacraft_doc::RowKey::name(&format!("ODFEq{i}")), "Value"))
-            .and_then(|c| c.error.clone())
+        crate::drawing::cell_at(
+            &s.sheet,
+            &rdrawcraft_doc::CellAddr::in_row("User", None, rdrawcraft_doc::RowKey::name(&format!("ODFEq{i}")), "Value"),
+        )
+        .and_then(|c| c.error.clone())
     };
     assert!(err(0).as_deref() == Some("#REF!") && err(n - 1).as_deref() == Some("#REF!") && err(n / 2).as_deref() == Some("#REF!"));
     assert_eq!(row_cell(s, "Geometry", Some(0), 2, "X").and_then(|c| c.error.as_deref()), Some("#REF!"));
@@ -101,7 +104,7 @@ fn one_equation_of_a_million_characters_is_read_once_in_linear_time() {
     assert_eq!(report.work.equations, 1);
     assert!(report.work.equation_ops < 2_000_000, "{}", report.work.equation_ops);
     let s = only(&doc);
-    let v = crate::drawing::cell_at(&s.sheet, &diacraft_doc::CellAddr::in_row("User", None, diacraft_doc::RowKey::name("ODFEq0"), "Value"));
+    let v = crate::drawing::cell_at(&s.sheet, &rdrawcraft_doc::CellAddr::in_row("User", None, rdrawcraft_doc::RowKey::name("ODFEq0"), "Value"));
     close(crate::drawing::num(v), 500_001.0);
     // Its text is kept and charged by its bytes: at least one item for each 64 of them.
     assert!(report.work.items >= 1_000_001 / 64, "{}", report.work.items);
@@ -361,12 +364,13 @@ fn many_shapes_of_the_costliest_presets_are_ended_by_the_item_cap_in_bounded_tim
 /// The items a row costs, from the sizes of the model's types (the reader's rule): the row behind an `Arc`, and the node of eleven cells.
 fn row_items() -> u64 {
     use std::mem::size_of;
-    ((16 + size_of::<diacraft_doc::Row>() + 16 + 11 * (size_of::<diacraft_doc::CellName>() + size_of::<diacraft_doc::Cell>())) as u64).div_ceil(64)
+    ((16 + size_of::<rdrawcraft_doc::Row>() + 16 + 11 * (size_of::<rdrawcraft_doc::CellName>() + size_of::<rdrawcraft_doc::Cell>())) as u64)
+        .div_ceil(64)
 }
 
 /// The items a section costs, from the size of its type.
 fn section_items() -> u64 {
-    ((16 + std::mem::size_of::<diacraft_doc::Section>() + 8) as u64).div_ceil(64)
+    ((16 + std::mem::size_of::<rdrawcraft_doc::Section>() + 8) as u64).div_ceil(64)
 }
 
 /// The items the route marker costs beside its cell, from the sizes of the model's types: the section and its row behind their `Arc`s, the list of its rows
@@ -375,20 +379,20 @@ fn route_marker_items() -> u64 {
     use std::mem::size_of;
 
     use crate::read_costs::{held, priced, slot};
-    let node = 16 + 11 * (size_of::<diacraft_doc::CellName>() + size_of::<diacraft_doc::Cell>());
+    let node = 16 + 11 * (size_of::<rdrawcraft_doc::CellName>() + size_of::<rdrawcraft_doc::Cell>());
     priced(
-        held(16 + size_of::<diacraft_doc::Section>())
-            + held(4 * size_of::<std::sync::Arc<diacraft_doc::Row>>())
-            + held(16 + size_of::<diacraft_doc::Row>())
+        held(16 + size_of::<rdrawcraft_doc::Section>())
+            + held(4 * size_of::<std::sync::Arc<rdrawcraft_doc::Row>>())
+            + held(16 + size_of::<rdrawcraft_doc::Row>())
             + held(node)
-            + held(16 + "DiaCraftRoute".len())
-            + slot(size_of::<std::sync::Arc<diacraft_doc::Section>>()),
+            + held(16 + "RDrawCraftRoute".len())
+            + slot(size_of::<std::sync::Arc<rdrawcraft_doc::Section>>()),
     )
 }
 
 #[test]
 fn a_connector_is_charged_its_route_marker_as_a_section_of_one_row() {
-    // A connector with no path is a line with two route cells and `User.DiaCraftRoute`: beside four items for each cell, the marker costs a
+    // A connector with no path is a line with two route cells and `User.RDrawCraftRoute`: beside four items for each cell, the marker costs a
     // section and a row, by what they keep (a section and a row by the reader's rule before, `section_items` and `row_items`).
     let read_one = |shape: &str| read_partial(&Drawing::a4().page(shape).bytes(), &Limits::default()).1;
     let line = read_one(r#"<draw:line svg:x1="1cm" svg:y1="1cm" svg:x2="3cm" svg:y2="2cm"/>"#);
@@ -418,7 +422,7 @@ fn a_shape_with_a_glue_point_of_its_own_is_charged_a_connection_section_it_does_
     // and their text.
     let parsed = glued.work.formula_nodes - alone.work.formula_nodes;
     // The glue point is also held beside its row: the slot of the row, two items for each attribute and its bytes.
-    let slot = (16 + std::mem::size_of::<diacraft_doc::ExtData<diacraft_doc::OdfRow>>()).div_ceil(64) as u64;
+    let slot = (16 + std::mem::size_of::<rdrawcraft_doc::ExtData<rdrawcraft_doc::OdfRow>>()).div_ceil(64) as u64;
     let held = slot + 3 * 2 + (bytes as u64 - "draw:glue-point".len() as u64).div_ceil(64);
     let extra = glued.work.items - alone.work.items - 4 * cells - (own + row_items() + element + held);
     assert!(parsed > 0 && (2 * parsed..=2 * parsed + 8).contains(&extra), "{parsed} nodes, {extra} items");

@@ -1,8 +1,8 @@
 //! What a caller shows: the class word for a harness, and `kind()` for a person (review finding 13), and the warnings that say what was
 //! odd about a package that read.
 
-use diacraft_opc::name::rels_source;
-use diacraft_opc::{ErrorKind, Limits, OpcError, Package, Warning, XmlError};
+use rdrawcraft_opc::name::rels_source;
+use rdrawcraft_opc::{ErrorKind, Limits, OpcError, Package, Warning, XmlError};
 
 use crate::zipbuild::{Item, build, rows_only};
 use crate::{base_items, package_with, rels_xml};

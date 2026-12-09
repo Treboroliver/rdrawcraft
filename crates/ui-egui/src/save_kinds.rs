@@ -1,11 +1,11 @@
 //! The kinds of file the Save dialog offers: which, and in what order.
 //!
 //! **Which is the engine's to say.** The window keeps no table of the saves across formats that are written: for each kind it might offer it asks
-//! [`diacraft_engine::Session::save_as_allows`], the save-path table asked without saving, and offers what it allows (a saving of a `.diacraft` drawing as an `.odg` is
+//! [`rdrawcraft_engine::Session::save_as_allows`], the save-path table asked without saving, and offers what it allows (a saving of a `.rdrawcraft` drawing as an `.odg` is
 //! refused until that writer is wired, and then this list gains it with no change here). **The order is the window's**, the design's section 7:
 //!
-//! - the drawing's **own type first**, the one the dialog selects: what it was read as or last saved as, and for a new drawing, `.diacraft`;
-//! - then for a stencil, `.diacraft-stencil` and the VSDX stencil types; and for any other drawing, `.diacraft` and `.diacraft-template`, then the OpenDocument
+//! - the drawing's **own type first**, the one the dialog selects: what it was read as or last saved as, and for a new drawing, `.rdrawcraft`;
+//! - then for a stencil, `.rdrawcraft-stencil` and the VSDX stencil types; and for any other drawing, `.rdrawcraft` and `.rdrawcraft-template`, then the OpenDocument
 //!   drawing, then the VSDX types.
 //!
 //! A kind is a label for the dialog and an extension. `.fodg` is never a kind: a flat drawing is saved by Save, in its own form, and Save As is not available for it. **`.otg` is**,
@@ -36,11 +36,11 @@ pub type SavePicker = Arc<dyn Fn(SaveRequest) -> Option<PathBuf> + Send + Sync>;
 
 /// Every kind a Save dialog may offer, with its label. The order of the list is the order the kinds follow the drawing's own (see [`save_kinds`]). The six VSDX types are
 /// named by their file-type labels, with the product's name (owner, 2026-11-23; `cargo xtask brands` lets these exact labels through, and the name
-/// nowhere else in this file); DiaCraft's own types and the OpenDocument ones keep their names.
+/// nowhere else in this file); RDrawCraft's own types and the OpenDocument ones keep their names.
 const KINDS: [SaveKind; 11] = [
-    SaveKind { label: "DiaCraft drawing (.diacraft)", extension: "diacraft" },
-    SaveKind { label: "DiaCraft stencil (.diacraft-stencil)", extension: "diacraft-stencil" },
-    SaveKind { label: "DiaCraft template (.diacraft-template)", extension: "diacraft-template" },
+    SaveKind { label: "RDrawCraft drawing (.rdrawcraft)", extension: "rdrawcraft" },
+    SaveKind { label: "RDrawCraft stencil (.rdrawcraft-stencil)", extension: "rdrawcraft-stencil" },
+    SaveKind { label: "RDrawCraft template (.rdrawcraft-template)", extension: "rdrawcraft-template" },
     SaveKind { label: "OpenDocument drawing (.odg)", extension: "odg" },
     SaveKind { label: "OpenDocument drawing template (.otg)", extension: "otg" },
     SaveKind { label: "Visio Drawing (.vsdx)", extension: "vsdx" },
@@ -52,10 +52,10 @@ const KINDS: [SaveKind; 11] = [
 ];
 
 /// What follows a stencil's own type.
-const STENCIL_KINDS: [&str; 3] = ["diacraft-stencil", "vssx", "vssm"];
+const STENCIL_KINDS: [&str; 3] = ["rdrawcraft-stencil", "vssx", "vssm"];
 
-/// What follows another drawing's own type: DiaCraft's drawing and template, the OpenDocument drawing and its template, and the VSDX types a drawing is saved as.
-const DRAWING_KINDS: [&str; 8] = ["diacraft", "diacraft-template", "odg", "otg", "vsdx", "vsdm", "vssx", "vstx"];
+/// What follows another drawing's own type: RDrawCraft's drawing and template, the OpenDocument drawing and its template, and the VSDX types a drawing is saved as.
+const DRAWING_KINDS: [&str; 8] = ["rdrawcraft", "rdrawcraft-template", "odg", "otg", "vsdx", "vsdm", "vssx", "vstx"];
 
 /// The kind whose extension is `extension` (in any case), if it is one the dialog offers.
 pub fn kind_of(extension: &str) -> Option<SaveKind> {
@@ -102,34 +102,47 @@ mod tests {
     #[test]
     fn the_own_type_comes_first_and_the_rest_follow_in_the_designs_order() {
         let all = |_: &str| true;
-        assert_eq!(extensions(&save_kinds("vsdx", false, all)), ["vsdx", "diacraft", "diacraft-template", "odg", "otg", "vsdm", "vssx", "vstx"]);
-        assert_eq!(extensions(&save_kinds("diacraft", false, all)), ["diacraft", "diacraft-template", "odg", "otg", "vsdx", "vsdm", "vssx", "vstx"]);
-        assert_eq!(extensions(&save_kinds("odg", false, all)), ["odg", "diacraft", "diacraft-template", "otg", "vsdx", "vsdm", "vssx", "vstx"]);
-        assert_eq!(extensions(&save_kinds("otg", false, all)), ["otg", "diacraft", "diacraft-template", "odg", "vsdx", "vsdm", "vssx", "vstx"]);
+        assert_eq!(extensions(&save_kinds("vsdx", false, all)), ["vsdx", "rdrawcraft", "rdrawcraft-template", "odg", "otg", "vsdm", "vssx", "vstx"]);
         assert_eq!(
-            extensions(&save_kinds("diacraft-template", false, all)),
-            ["diacraft-template", "diacraft", "odg", "otg", "vsdx", "vsdm", "vssx", "vstx"]
+            extensions(&save_kinds("rdrawcraft", false, all)),
+            ["rdrawcraft", "rdrawcraft-template", "odg", "otg", "vsdx", "vsdm", "vssx", "vstx"]
+        );
+        assert_eq!(extensions(&save_kinds("odg", false, all)), ["odg", "rdrawcraft", "rdrawcraft-template", "otg", "vsdx", "vsdm", "vssx", "vstx"]);
+        assert_eq!(extensions(&save_kinds("otg", false, all)), ["otg", "rdrawcraft", "rdrawcraft-template", "odg", "vsdx", "vsdm", "vssx", "vstx"]);
+        assert_eq!(
+            extensions(&save_kinds("rdrawcraft-template", false, all)),
+            ["rdrawcraft-template", "rdrawcraft", "odg", "otg", "vsdx", "vsdm", "vssx", "vstx"]
         );
         assert_eq!(
             extensions(&save_kinds("vstm", false, all)),
-            ["vstm", "diacraft", "diacraft-template", "odg", "otg", "vsdx", "vsdm", "vssx", "vstx"],
+            ["vstm", "rdrawcraft", "rdrawcraft-template", "odg", "otg", "vsdx", "vsdm", "vssx", "vstx"],
             "an own type that is no usual kind"
         );
-        assert_eq!(extensions(&save_kinds("vssx", true, all)), ["vssx", "diacraft-stencil", "vssm"]);
-        assert_eq!(extensions(&save_kinds("diacraft-stencil", true, all)), ["diacraft-stencil", "vssx", "vssm"]);
-        assert_eq!(extensions(&save_kinds("vssm", true, all)), ["vssm", "diacraft-stencil", "vssx"]);
+        assert_eq!(extensions(&save_kinds("vssx", true, all)), ["vssx", "rdrawcraft-stencil", "vssm"]);
+        assert_eq!(extensions(&save_kinds("rdrawcraft-stencil", true, all)), ["rdrawcraft-stencil", "vssx", "vssm"]);
+        assert_eq!(extensions(&save_kinds("vssm", true, all)), ["vssm", "rdrawcraft-stencil", "vssx"]);
     }
 
     /// The engine decides which of them are offered: a kind it refuses is left out, and nothing here names one.
     #[test]
     fn a_kind_the_engine_does_not_allow_is_left_out() {
         let no_odg = |e: &str| e != "odg";
-        assert_eq!(extensions(&save_kinds("diacraft", false, no_odg)), ["diacraft", "diacraft-template", "otg", "vsdx", "vsdm", "vssx", "vstx"]);
+        assert_eq!(
+            extensions(&save_kinds("rdrawcraft", false, no_odg)),
+            ["rdrawcraft", "rdrawcraft-template", "otg", "vsdx", "vsdm", "vssx", "vstx"]
+        );
         let no_otg = |e: &str| e != "otg";
-        assert_eq!(extensions(&save_kinds("diacraft", false, no_otg)), ["diacraft", "diacraft-template", "odg", "vsdx", "vsdm", "vssx", "vstx"]);
-        let only_odg_and_native = |e: &str| e.starts_with("diacraft") || e == "odg";
-        assert_eq!(extensions(&save_kinds("odg", false, only_odg_and_native)), ["odg", "diacraft", "diacraft-template"]);
-        assert_eq!(extensions(&save_kinds("diacraft", false, |_| false)), Vec::<&str>::new(), "a drawing nothing is allowed for is offered nothing");
+        assert_eq!(
+            extensions(&save_kinds("rdrawcraft", false, no_otg)),
+            ["rdrawcraft", "rdrawcraft-template", "odg", "vsdx", "vsdm", "vssx", "vstx"]
+        );
+        let only_odg_and_native = |e: &str| e.starts_with("rdrawcraft") || e == "odg";
+        assert_eq!(extensions(&save_kinds("odg", false, only_odg_and_native)), ["odg", "rdrawcraft", "rdrawcraft-template"]);
+        assert_eq!(
+            extensions(&save_kinds("rdrawcraft", false, |_| false)),
+            Vec::<&str>::new(),
+            "a drawing nothing is allowed for is offered nothing"
+        );
     }
 
     /// `.fodg` is never a kind, whatever the drawing and whatever the engine says; nor is a type that is not one of ours.
@@ -140,7 +153,7 @@ mod tests {
             assert!(!kinds.iter().any(|k| k.extension == "fodg" || k.label.contains("fodg") || k.label.contains("flat")), "{own}");
             assert_eq!(
                 extensions(&kinds),
-                ["diacraft", "diacraft-template", "odg", "otg", "vsdx", "vsdm", "vssx", "vstx"],
+                ["rdrawcraft", "rdrawcraft-template", "odg", "otg", "vsdx", "vsdm", "vssx", "vstx"],
                 "{own}: the type after it only"
             );
         }
@@ -159,7 +172,7 @@ mod tests {
         assert_eq!(macro_twin("vsdx"), Some("vsdm"));
         assert_eq!(macro_twin("VSSX"), Some("vssm"));
         assert_eq!(macro_twin("Vstx"), Some("vstm"));
-        for other in ["vsdm", "vssm", "vstm", "odg", "otg", "diacraft", "diacraft-template", "diacraft-stencil", "", "vsd", "vsdx "] {
+        for other in ["vsdm", "vssm", "vstm", "odg", "otg", "rdrawcraft", "rdrawcraft-template", "rdrawcraft-stencil", "", "vsd", "vsdx "] {
             assert_eq!(macro_twin(other), None, "{other:?}");
         }
         for twin in ["vsdm", "vssm", "vstm"] {
@@ -167,7 +180,7 @@ mod tests {
         }
     }
 
-    /// The six VSDX types are named by their file-type labels (owner, 2026-11-23), and DiaCraft's own types and the OpenDocument ones keep their names.
+    /// The six VSDX types are named by their file-type labels (owner, 2026-11-23), and RDrawCraft's own types and the OpenDocument ones keep their names.
     #[test]
     fn the_vsdx_types_are_named_by_their_file_type_labels() {
         let label = |extension: &str| kind_of(extension).map(|k| k.label);
@@ -177,9 +190,9 @@ mod tests {
         assert_eq!(label("vssm"), Some("Visio Macro-Enabled Stencil (.vssm)"));
         assert_eq!(label("vstx"), Some("Visio Template (.vstx)"));
         assert_eq!(label("vstm"), Some("Visio Macro-Enabled Template (.vstm)"));
-        assert_eq!(label("diacraft"), Some("DiaCraft drawing (.diacraft)"));
-        assert_eq!(label("diacraft-stencil"), Some("DiaCraft stencil (.diacraft-stencil)"));
-        assert_eq!(label("diacraft-template"), Some("DiaCraft template (.diacraft-template)"));
+        assert_eq!(label("rdrawcraft"), Some("RDrawCraft drawing (.rdrawcraft)"));
+        assert_eq!(label("rdrawcraft-stencil"), Some("RDrawCraft stencil (.rdrawcraft-stencil)"));
+        assert_eq!(label("rdrawcraft-template"), Some("RDrawCraft template (.rdrawcraft-template)"));
         assert_eq!(label("odg"), Some("OpenDocument drawing (.odg)"));
         assert_eq!(label("otg"), Some("OpenDocument drawing template (.otg)"));
     }

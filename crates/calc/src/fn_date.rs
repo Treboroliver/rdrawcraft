@@ -6,9 +6,9 @@
 //! are inputs ([`crate::Clock`]): nothing here reads the machine, so the web build compiles it, and `NOW` and the document dates are
 //! unsupported where there is none.
 
-use diacraft_formula::{currency_by_code, currency_by_id};
 use jiff::civil::{Date, DateTime, Time};
 use jiff::{SignedDuration, Span};
+use rdrawcraft_formula::{currency_by_code, currency_by_id};
 
 use crate::convert::{signed_int, signed_long};
 use crate::eval::{Evaluator, Site};
@@ -395,7 +395,7 @@ fn now(ev: &mut Evaluator<'_, '_>, _: &Site<'_>, _: Slots<'_>) -> Value {
 
 /// A document date: the core property in UTC, shifted by the machine's zone to the wall clock; unsupported where the file holds
 /// none or there is no zone to ask.
-fn doc_date(ev: &mut Evaluator<'_, '_>, name: &str, pick: fn(&diacraft_doc::DocProps) -> Option<&std::sync::Arc<str>>) -> Value {
+fn doc_date(ev: &mut Evaluator<'_, '_>, name: &str, pick: fn(&rdrawcraft_doc::DocProps) -> Option<&std::sync::Arc<str>>) -> Value {
     ev.ctx.clock_touched = true;
     let Some(text) = pick(&ev.doc.props) else { return Value::unsupported(name) };
     let Some(utc) = parse_text(text).and_then(|p| match (p.date, p.time) {

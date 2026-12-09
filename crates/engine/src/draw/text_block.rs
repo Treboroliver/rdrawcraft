@@ -29,8 +29,8 @@
 //! * **No route and no label is placed again.** The cells are recalculated with what reads them (`settle_kept`) and nothing else: a connector's
 //!   label that is moved here stays where it was put until the connector is routed again, when the label rule places it on the middle leg.
 
-use diacraft_calc::Changes;
-use diacraft_doc::{CellAddr, CellEdit, Document, Resolver, SheetRef};
+use rdrawcraft_calc::Changes;
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, Resolver, SheetRef};
 
 use super::arrange::{MAX_TURN, SAME_PLACE, Turn, same_angle, tidy_angle, write_angle_cell};
 use super::read::{Pose, Reader};

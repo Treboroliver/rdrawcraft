@@ -8,10 +8,10 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Ext, OdfParagraph, OdfText, OdfTextStyle, RowKey, SectionKey, Stamp, TextPart};
-use diacraft_engine::draw::{set_text, set_text_range};
-use diacraft_engine::formatting::{TextFormat, format_text};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Document, Ext, OdfParagraph, OdfText, OdfTextStyle, RowKey, SectionKey, Stamp, TextPart};
+use rdrawcraft_engine::draw::{set_text, set_text_range};
+use rdrawcraft_engine::formatting::{TextFormat, format_text};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
 /// What the file held of a paragraph: the style it named and the stamp of its characters (the writer's plan compares the characters themselves).
 fn paragraph(name: &str, stamp: u64) -> OdfParagraph {
@@ -37,7 +37,7 @@ fn doc_with_held(chars: &str) -> Document {
     doc
 }
 
-fn text_of(doc: &Document) -> Option<Arc<diacraft_doc::Text>> {
+fn text_of(doc: &Document) -> Option<Arc<rdrawcraft_doc::Text>> {
     doc.page(1).unwrap().shapes.get(0).unwrap().text.clone()
 }
 

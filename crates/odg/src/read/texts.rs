@@ -20,7 +20,7 @@
 use std::collections::HashMap;
 use std::marker::PhantomData;
 
-use diacraft_doc::Value;
+use rdrawcraft_doc::Value;
 
 use super::Reader;
 use super::styles::{File, StyleSet};

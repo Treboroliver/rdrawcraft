@@ -1,6 +1,6 @@
 //! The Snap & Glue settings of a document, and where they are kept.
 //!
-//! **Our rule (it replaces the layout, which kept every option but two in DiaCraft's part).** The format publishes the
+//! **Our rule (it replaces the layout, which kept every option but two in RDrawCraft's part).** The format publishes the
 //! bits of the words of `DocumentSettings` and the form of `DynamicGridEnabled`, so each option they document is **the file's own**:
 //!
 //! * `SnapSettings` (what a shape snaps to): ruler subdivisions 1, grid 2, guides 4, handles 8, vertices 16, connection points 32, shape outlines 256, the
@@ -15,7 +15,7 @@
 //! documented flags when one of its options changes; a word that is text and not a number (or a boolean) is left alone and the change is **refused** (L2 of
 //!). The windows part's copies of the words are never read or written: the document's word is the only one there is.
 //!
-//! **What stays in DiaCraft's part** (`Document::diacraft`): the **Snap and Glue switches**, `snap` and `glue`. R55 reads the flag
+//! **What stays in RDrawCraft's part** (`Document::rdrawcraft`): the **Snap and Glue switches**, `snap` and `glue`. R55 reads the flag
 //! 32768 of both words as "snapping off" and "glue off", but no page says the switches (the dialog's own Snap and Glue boxes, `Document.SnapEnabled` and
 //! `GlueEnabled`) are stored as that flag, so they are ours until that is confirmed: a child `snap` of the part's data holding `snap` and `glue` as 1 or 0,
 //! written when either is off and taken out when both are on. The flag 32768 is kept as read and is neither read as the switch nor set or cleared.
@@ -49,26 +49,26 @@
 //! **Snap strength** (ours). The Advanced tab's six sliders, Rulers, Grid, Guides, Points, Geometry and
 //! Extensions, are [`Strength`]: how far, in **screen pixels**, 0 to 999, each kind of target pulls a shape. `DocumentSettings` has **no element for them**
 //! (lists the children, and none is a strength), and the Learn pages put the values on the application's settings object, so no file
-//! format says where a drawing keeps them: the owner's rule for this task is that they are the document's settings, **saved with the drawing**, so they are DiaCraft's
+//! format says where a drawing keeps them: the owner's rule for this task is that they are the document's settings, **saved with the drawing**, so they are RDrawCraft's
 //! own data, attributes `strength_ruler`, `strength_grid`, `strength_guides`, `strength_points`, `strength_geometry` and `strength_extensions` of the same child `snap` as
 //! the switches, **written only for a value that is not the default** (so a drawing with the defaults gets no attribute and no part). A VSDX file keeps them in its
-//! DiaCraft solution part and a `.diacraft` or `.odg` file in the model's own data, where the switches go; a file that has none reads the defaults. An attribute that is not
+//! RDrawCraft solution part and a `.rdrawcraft` or `.odg` file in the model's own data, where the switches go; a file that has none reads the defaults. An attribute that is not
 //! a whole number from 0 to 999 is not read (the default stands) and is dropped by the next change.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, SnapWords};
+use rdrawcraft_doc::{Document, SnapWords};
 
 /// The most characters of a word that are read: a longer one is not a number a flag mask is.
 const MAX_WORD_CHARS: usize = 32;
 
-/// The child of DiaCraft's data that holds the switches, and the snap strengths.
+/// The child of RDrawCraft's data that holds the switches, and the snap strengths.
 pub(crate) const PART_CHILD: &str = "snap";
 
 /// The most screen pixels a kind of target may pull from: the number box of the Advanced tab's range is 0 to 999.
 pub const STRENGTH_MAX: u16 = 999;
 
-/// One snap strength: its name (the key of `snap.set` and `snap.settings`, and the attribute of DiaCraft's part), the dialog's label, what it pulls, and its default.
+/// One snap strength: its name (the key of `snap.set` and `snap.settings`, and the attribute of RDrawCraft's part), the dialog's label, what it pulls, and its default.
 #[derive(Clone, Copy, Debug)]
 pub struct StrengthDef {
     pub name: &'static str,
@@ -218,7 +218,7 @@ impl Word {
 /// Where an option is kept.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Home {
-    /// DiaCraft's own part: the switches.
+    /// RDrawCraft's own part: the switches.
     Part,
     /// A flag of this word (the whole word for `DynamicGridEnabled`).
     Word(Word),
@@ -240,7 +240,7 @@ macro_rules! options {
         #[derive(Clone, Copy, Debug, PartialEq, Eq)]
         pub struct SnapSettings {
             $(#[doc = $doc] pub $field: bool,)*
-            /// How far each kind of target pulls, in screen pixels. DiaCraft's part.
+            /// How far each kind of target pulls, in screen pixels. RDrawCraft's part.
             pub strength: Strength,
         }
 
@@ -271,8 +271,8 @@ macro_rules! options {
 }
 
 options! {
-    snap = "snap", Home::Part, 0, true, "The Snap switch (`SnapToggle`): off, nothing pulls a shape while it is drawn or moved. DiaCraft's part.";
-    glue = "glue", Home::Part, 0, true, "The Glue switch (`GlueToggle`): off, a connector's end glues to nothing. DiaCraft's part.";
+    snap = "snap", Home::Part, 0, true, "The Snap switch (`SnapToggle`): off, nothing pulls a shape while it is drawn or moved. RDrawCraft's part.";
+    glue = "glue", Home::Part, 0, true, "The Glue switch (`GlueToggle`): off, a connector's end glues to nothing. RDrawCraft's part.";
     ruler = "ruler", Home::Word(Word::Snap), 1, true, "Snap to the ruler's subdivisions: flag 1 of `SnapSettings`.";
     grid = "grid", Home::Word(Word::Snap), 2, true, "Snap to the grid: flag 2 of `SnapSettings`.";
     guides = "guides", Home::Word(Word::Snap), 4, true, "Snap to guides: flag 4 of `SnapSettings`.";
@@ -363,11 +363,11 @@ impl SnapSettings {
         }
     }
 
-    /// The settings a document holds: the defaults, then the values of DiaCraft's part (the switches, and the options an earlier build kept there), then the
+    /// The settings a document holds: the defaults, then the values of RDrawCraft's part (the switches, and the options an earlier build kept there), then the
     /// options of every word the document holds as a number (or boolean), which win over the part.
     pub fn of(doc: &Document) -> SnapSettings {
         let mut settings = SnapSettings::default();
-        if let Some(child) = doc.diacraft_child(PART_CHILD) {
+        if let Some(child) = doc.rdrawcraft_child(PART_CHILD) {
             for (name, value) in child.attrs.iter() {
                 if let (Some(index), Some(on)) = (SnapSettings::index_of(name), part_value(value)) {
                     settings.put(index, on);
@@ -439,7 +439,7 @@ impl SnapSettings {
         words
     }
 
-    /// The attributes DiaCraft's part should hold for these settings, for a document whose words are `now`: the two switches when either is off, and, for an
+    /// The attributes RDrawCraft's part should hold for these settings, for a document whose words are `now`: the two switches when either is off, and, for an
     /// option whose word is text that is not a number (so that the option can be written nowhere else), its value when it is not the default. None when
     /// there is nothing to hold.
     fn part_attrs(&self, now: &SnapWords) -> Vec<(&'static str, String)> {
@@ -468,7 +468,7 @@ impl SnapSettings {
     }
 
     /// Makes the document hold these settings. **Each word whose options changed is changed in its flags and its flags alone**; a word no option of which changed
-    /// is not touched, even when it is not there. The switches go into DiaCraft's part (or out of it when both are on), and the part's child is written again
+    /// is not touched, even when it is not there. The switches go into RDrawCraft's part (or out of it when both are on), and the part's child is written again
     /// with those two attributes (and the strengths that are not the defaults) only when it differs from them, so the options an earlier build kept there go with the next change (a value that was the
     /// part's alone, for a word the file lacks, is written into the word first; one for a word that is text stays in the part, as it can be written nowhere
     /// else). → `false`, and nothing written, for a word that is text and not a number (or a
@@ -481,7 +481,7 @@ impl SnapSettings {
         let now = doc.snap_words();
         let wanted = self.part_attrs(&now);
         let held: Vec<(String, String)> =
-            doc.diacraft_child(PART_CHILD).map(|c| c.attrs.iter().map(|(k, v)| (k.to_owned(), v.to_owned())).collect()).unwrap_or_default();
+            doc.rdrawcraft_child(PART_CHILD).map(|c| c.attrs.iter().map(|(k, v)| (k.to_owned(), v.to_owned())).collect()).unwrap_or_default();
         let clean = held.len() == wanted.len() && held.iter().zip(&wanted).all(|((k, v), (wk, wv))| k == wk && v == wv);
         let defaults = SnapSettings::default();
         let mut next = now.clone();
@@ -502,10 +502,10 @@ impl SnapSettings {
         }
         if !clean {
             let wrote = if wanted.is_empty() {
-                doc.set_diacraft_child(PART_CHILD, None)
+                doc.set_rdrawcraft_child(PART_CHILD, None)
             } else {
                 let attrs: Vec<(&str, &str)> = wanted.iter().map(|(k, v)| (*k, v.as_str())).collect();
-                doc.set_diacraft_child(PART_CHILD, Some(attrs.as_slice()))
+                doc.set_rdrawcraft_child(PART_CHILD, Some(attrs.as_slice()))
             };
             if !wrote {
                 return false;
@@ -647,7 +647,7 @@ mod tests {
         assert_eq!(now, (held & !2 & !16) | 512, "flags 2 and 16 cleared, 512 set, nothing else");
         let after = doc.snap_words();
         assert_eq!((after.glue.as_deref(), after.extensions.as_deref(), after.dynamic_grid.as_deref()), (Some("9"), Some("34"), Some("1")));
-        assert!(doc.diacraft.is_none(), "no part for options of the words");
+        assert!(doc.rdrawcraft.is_none(), "no part for options of the words");
         // Back again.
         assert!(was.apply(&mut doc));
         assert_eq!(doc.snap_words().snap.as_deref(), Some(held.to_string().as_str()));
@@ -714,9 +714,9 @@ mod tests {
         assert!(!SnapSettings { ruler: false, ..SnapSettings::default() }.apply(&mut doc), "refused");
         assert!(!SnapSettings { dynamic_grid: false, ..SnapSettings::default() }.apply(&mut doc), "refused");
         assert_eq!(doc.snap_words(), kept);
-        assert!(doc.diacraft.is_none(), "and a refused change writes nothing of the part either");
+        assert!(doc.rdrawcraft.is_none(), "and a refused change writes nothing of the part either");
         assert!(!SnapSettings { ruler: false, glue: false, ..SnapSettings::default() }.apply(&mut doc));
-        assert!(doc.diacraft.is_none());
+        assert!(doc.rdrawcraft.is_none());
         // An option of another word still changes.
         assert!(SnapSettings { glue_geometry: true, ..SnapSettings::default() }.apply(&mut doc));
         assert_eq!(doc.snap_words().glue.as_deref(), Some("41"));
@@ -745,12 +745,12 @@ mod tests {
         let before = doc.snap_words();
         assert!(SnapSettings { snap: false, ..SnapSettings::default() }.apply(&mut doc));
         assert_eq!(doc.snap_words(), before, "a switch moves no word, and the flag 32768 is not set");
-        let child = doc.diacraft_child("snap").unwrap();
+        let child = doc.rdrawcraft_child("snap").unwrap();
         assert_eq!((child.attrs.get("snap"), child.attrs.get("glue"), child.attrs.len()), (Some("0"), Some("1"), 2));
         assert!(!SnapSettings::of(&doc).snap && SnapSettings::of(&doc).glue);
         // Back on, and the child goes (a file with no choice has no part).
         assert!(SnapSettings::default().apply(&mut doc));
-        assert!(doc.diacraft_child("snap").is_none() && doc.diacraft.is_none());
+        assert!(doc.rdrawcraft_child("snap").is_none() && doc.rdrawcraft.is_none());
         // A held flag 32768 is not the switch.
         let doc = doc_with(&words(Some("32777"), Some("98615"), None, None));
         let s = SnapSettings::of(&doc);
@@ -771,7 +771,7 @@ mod tests {
         ];
         // Only the part: its values stand for the options now in words.
         let mut doc = Document::new_blank();
-        assert!(doc.set_diacraft_child("snap", Some(&part)));
+        assert!(doc.set_rdrawcraft_child("snap", Some(&part)));
         let s = SnapSettings::of(&doc);
         assert!(!s.snap && s.alignment_box && s.intersections && !s.guides && s.glue_geometry && !s.glue_guides && !s.dynamic_grid);
         // Both, and they disagree: the word's bit, whatever the part says. SnapSettings 773 has guides on and intersections off; GlueSettings 9 has glue to
@@ -786,7 +786,7 @@ mod tests {
         assert!(!SnapSettings::of(&doc).dynamic_grid);
         // The next change of any option writes the child again with the switches only, and the part's value for the absent word goes into the word.
         assert!(SnapSettings { grid: true, ..SnapSettings::of(&doc) }.apply(&mut doc));
-        let child = doc.diacraft_child("snap").unwrap();
+        let child = doc.rdrawcraft_child("snap").unwrap();
         assert_eq!((child.attrs.get("snap"), child.attrs.get("glue"), child.attrs.len()), (Some("0"), Some("1"), 2), "the old attributes are gone");
         assert_eq!(doc.snap_words().dynamic_grid.as_deref(), Some("0"), "and the dynamic grid the part turned off is off in its word");
         assert!(!SnapSettings::of(&doc).dynamic_grid && SnapSettings::of(&doc).grid);
@@ -795,23 +795,23 @@ mod tests {
     #[test]
     fn a_part_of_another_version_reads_as_the_defaults_and_is_not_changed() {
         let mut doc = Document::new_blank();
-        doc.diacraft = Some(Arc::new(diacraft_doc::RawElement {
+        doc.rdrawcraft = Some(Arc::new(rdrawcraft_doc::RawElement {
             name: Arc::from("dc:Data"),
-            attrs: diacraft_doc::RawAttrs::from_pairs([("xmlns:dc", diacraft_doc::DIACRAFT_URN), ("dc:version", "7")]),
-            children: vec![diacraft_doc::RawNode::Element(diacraft_doc::RawElement {
+            attrs: rdrawcraft_doc::RawAttrs::from_pairs([("xmlns:dc", rdrawcraft_doc::RDRAWCRAFT_URN), ("dc:version", "7")]),
+            children: vec![rdrawcraft_doc::RawNode::Element(rdrawcraft_doc::RawElement {
                 name: Arc::from("dc:snap"),
-                attrs: diacraft_doc::RawAttrs::from_pairs([("snap", "0")]),
+                attrs: rdrawcraft_doc::RawAttrs::from_pairs([("snap", "0")]),
                 children: Vec::new(),
             })],
         }));
-        let kept = doc.diacraft.clone();
+        let kept = doc.rdrawcraft.clone();
         assert_eq!(SnapSettings::of(&doc), SnapSettings::default());
         assert!(!SnapSettings { glue: false, ..SnapSettings::default() }.apply(&mut doc), "refused");
-        assert_eq!(doc.diacraft, kept);
+        assert_eq!(doc.rdrawcraft, kept);
         assert!(doc.snap_words().snap.is_none(), "and nothing of it was written");
         // An option of a word can still change.
         assert!(SnapSettings { grid: false, ..SnapSettings::default() }.apply(&mut doc));
-        assert_eq!(doc.diacraft, kept);
+        assert_eq!(doc.rdrawcraft, kept);
     }
 
     #[test]
@@ -819,11 +819,11 @@ mod tests {
         // L3b: the part's guides=0 is read for a SnapSettings that is text; the next change of an option of another word rewrote the child
         // with the switches only and dropped it, so guides came back on.
         let mut doc = doc_with(&words(Some("9"), Some("junk"), Some("34"), Some("1")));
-        assert!(doc.set_diacraft_child("snap", Some(&[("guides", "0"), ("alignment_box", "1"), ("glue", "1")])));
+        assert!(doc.set_rdrawcraft_child("snap", Some(&[("guides", "0"), ("alignment_box", "1"), ("glue", "1")])));
         let was = SnapSettings::of(&doc);
         assert!(!was.guides && was.alignment_box, "the part's values are read, the word being text");
         assert!(SnapSettings { glue_geometry: true, ..was }.apply(&mut doc));
-        let child = doc.diacraft_child("snap").unwrap();
+        let child = doc.rdrawcraft_child("snap").unwrap();
         let held: Vec<(&str, &str)> = child.attrs.iter().collect();
         assert_eq!(
             held,
@@ -836,7 +836,7 @@ mod tests {
         assert_eq!(doc.snap_words().glue.as_deref(), Some("41"));
         // With a switch off as well: the switches first. And a value back at its default is not kept.
         assert!(SnapSettings { snap: false, ..after }.apply(&mut doc));
-        let held: Vec<(String, String)> = doc.diacraft_child("snap").unwrap().attrs.iter().map(|(k, v)| (k.to_owned(), v.to_owned())).collect();
+        let held: Vec<(String, String)> = doc.rdrawcraft_child("snap").unwrap().attrs.iter().map(|(k, v)| (k.to_owned(), v.to_owned())).collect();
         assert_eq!(held.iter().map(|(k, _)| k.as_str()).collect::<Vec<_>>(), ["snap", "glue", "guides", "alignment_box"]);
         let again = SnapSettings::of(&doc);
         assert!(
@@ -844,14 +844,14 @@ mod tests {
             "a change to an option of the text word is refused"
         );
         assert!(SnapSettings { snap: true, ..again }.apply(&mut doc));
-        let held: Vec<(&str, &str)> = doc.diacraft_child("snap").unwrap().attrs.iter().collect();
+        let held: Vec<(&str, &str)> = doc.rdrawcraft_child("snap").unwrap().attrs.iter().collect();
         assert_eq!(held, [("guides", "0"), ("alignment_box", "1")]);
     }
 
     #[test]
     fn an_attribute_that_is_not_a_choice_is_left_and_not_read() {
         let mut doc = Document::new_blank();
-        assert!(doc.set_diacraft_child("snap", Some(&[("alignment_box", "1"), ("glue", "maybe"), ("from_a_later_build", "1"), ("guides", "0")])));
+        assert!(doc.set_rdrawcraft_child("snap", Some(&[("alignment_box", "1"), ("glue", "maybe"), ("from_a_later_build", "1"), ("guides", "0")])));
         let s = SnapSettings::of(&doc);
         assert!(s.alignment_box && s.glue && !s.guides);
     }
@@ -906,14 +906,14 @@ mod tests {
         let before = doc.snap_words();
         assert!(SnapSettings { strength: Strength { grid: 9, extensions: 0, ..Strength::default() }, ..SnapSettings::default() }.apply(&mut doc));
         assert_eq!(doc.snap_words(), before, "no word holds a strength");
-        let child = doc.diacraft_child("snap").unwrap();
+        let child = doc.rdrawcraft_child("snap").unwrap();
         let held: Vec<(&str, &str)> = child.attrs.iter().collect();
         assert_eq!(held, [("strength_grid", "9"), ("strength_extensions", "0")], "in the order of the tab, the defaults left out");
         let read = SnapSettings::of(&doc);
         assert_eq!((read.strength.grid, read.strength.extensions, read.strength.ruler), (9, 0, 4));
         // A switch beside them: the switches first, and the strengths stay.
         assert!(SnapSettings { snap: false, ..read }.apply(&mut doc));
-        let held: Vec<(&str, &str)> = doc.diacraft_child("snap").unwrap().attrs.iter().collect();
+        let held: Vec<(&str, &str)> = doc.rdrawcraft_child("snap").unwrap().attrs.iter().collect();
         assert_eq!(held, [("snap", "0"), ("glue", "1"), ("strength_grid", "9"), ("strength_extensions", "0")]);
         // A strength beside a switch: the switch stays.
         let read = SnapSettings::of(&doc);
@@ -922,7 +922,7 @@ mod tests {
         assert!(!now.snap && now.glue && now.strength.guides == 11 && now.strength.grid == 9);
         // The defaults again take the attributes out, and the child, and the part.
         assert!(SnapSettings::default().apply(&mut doc));
-        assert!(doc.diacraft_child("snap").is_none() && doc.diacraft.is_none(), "a drawing with the defaults has no part");
+        assert!(doc.rdrawcraft_child("snap").is_none() && doc.rdrawcraft.is_none(), "a drawing with the defaults has no part");
     }
 
     #[test]
@@ -935,30 +935,30 @@ mod tests {
             ("strength_points", " 7"),
             ("strength_extensions", "21"),
         ];
-        assert!(doc.set_diacraft_child("snap", Some(&odd)));
+        assert!(doc.set_rdrawcraft_child("snap", Some(&odd)));
         let read = SnapSettings::of(&doc);
         assert_eq!(read.strength, Strength { extensions: 21, ..Strength::default() });
         assert!(SnapSettings { strength: Strength { points: 3, ..read.strength }, ..read }.apply(&mut doc));
-        let held: Vec<(&str, &str)> = doc.diacraft_child("snap").unwrap().attrs.iter().collect();
+        let held: Vec<(&str, &str)> = doc.rdrawcraft_child("snap").unwrap().attrs.iter().collect();
         assert_eq!(held, [("strength_points", "3"), ("strength_extensions", "21")], "what was not read is not kept");
     }
 
     #[test]
     fn data_of_another_version_holds_no_strength_and_refuses_one() {
         let mut doc = Document::new_blank();
-        doc.diacraft = Some(Arc::new(diacraft_doc::RawElement {
+        doc.rdrawcraft = Some(Arc::new(rdrawcraft_doc::RawElement {
             name: Arc::from("dc:Data"),
-            attrs: diacraft_doc::RawAttrs::from_pairs([("xmlns:dc", diacraft_doc::DIACRAFT_URN), ("dc:version", "7")]),
-            children: vec![diacraft_doc::RawNode::Element(diacraft_doc::RawElement {
+            attrs: rdrawcraft_doc::RawAttrs::from_pairs([("xmlns:dc", rdrawcraft_doc::RDRAWCRAFT_URN), ("dc:version", "7")]),
+            children: vec![rdrawcraft_doc::RawNode::Element(rdrawcraft_doc::RawElement {
                 name: Arc::from("dc:snap"),
-                attrs: diacraft_doc::RawAttrs::from_pairs([("strength_grid", "40")]),
+                attrs: rdrawcraft_doc::RawAttrs::from_pairs([("strength_grid", "40")]),
                 children: Vec::new(),
             })],
         }));
-        let kept = doc.diacraft.clone();
+        let kept = doc.rdrawcraft.clone();
         assert_eq!(SnapSettings::of(&doc).strength, Strength::default());
         assert!(!SnapSettings { strength: Strength { grid: 8, ..Strength::default() }, ..SnapSettings::default() }.apply(&mut doc), "refused");
-        assert_eq!(doc.diacraft, kept);
+        assert_eq!(doc.rdrawcraft, kept);
     }
 
     #[test]

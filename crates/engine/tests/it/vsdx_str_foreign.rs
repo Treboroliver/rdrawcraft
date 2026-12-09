@@ -1,19 +1,19 @@
 //! **The text of the `User` and `Field` rows of a file another program wrote is written as it was read, on every route**.
 //!
-//! Gave the `Value` of a `User` or `Field` row that holds a text the unit `STR` in every file DiaCraft writes. The reference recheck of 0.2.4 found that the model route did it for a
-//! drawing that came out of the package of another program: a file whose extended properties name another program (any program that is not DiaCraft), with a `User` row whose `Value` is
-//! a text and says no unit, gained `U="STR"` on the trip through `.diacraft` (the content check of the trip counted one difference and its model check turned false, and one file of the corpus was
-//! changed so). A save into the file kept the cell as it was. **The units are DiaCraft's to state in a drawing that came from no VSDX package, or from one whose extended properties name DiaCraft**
-//! (`diacraft_doc::string_unit::units_are_ours_to_state`), and in no other: the cell is the other program's.
+//! Gave the `Value` of a `User` or `Field` row that holds a text the unit `STR` in every file RDrawCraft writes. The reference recheck of 0.2.4 found that the model route did it for a
+//! drawing that came out of the package of another program: a file whose extended properties name another program (any program that is not RDrawCraft), with a `User` row whose `Value` is
+//! a text and says no unit, gained `U="STR"` on the trip through `.rdrawcraft` (the content check of the trip counted one difference and its model check turned false, and one file of the corpus was
+//! changed so). A save into the file kept the cell as it was. **The units are RDrawCraft's to state in a drawing that came from no VSDX package, or from one whose extended properties name RDrawCraft**
+//! (`rdrawcraft_doc::string_unit::units_are_ours_to_state`), and in no other: the cell is the other program's.
 //!
 //! **A date field** (a `Field` row whose `Type` is 5) is typed by its `Type`, and its cached value is a date's: a text that no date can be read from, in a drawing that holds no time, stays as it was
 //! read (it was given `STR` by the same pass, where the files hold `U` `DATE` and a date), and a text a date is read from is the date with `DATE`.
 //!
 //! Every test reads the bytes of the file a save wrote.
 
-use diacraft_engine::Session;
-use diacraft_opc::xml::{El, Node, parse};
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, cell, shape, shape_with};
+use rdrawcraft_engine::Session;
+use rdrawcraft_opc::xml::{El, Node, parse};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, cell, shape, shape_with};
 use serde_json::json;
 
 use crate::native_common::Dir;
@@ -43,7 +43,7 @@ fn user_values(bytes: &[u8]) -> Vec<(String, String, Said)> {
             }
         }
     }
-    let package = diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).expect("a package");
+    let package = rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).expect("a package");
     let mut names: Vec<String> =
         package.parts().filter(|name| name.contains("/pages/page") || name.contains("/masters/master")).map(str::to_owned).collect();
     names.sort();
@@ -96,14 +96,14 @@ fn package_with(properties: &str, where_: char, kind: char) -> VsdxBuilder {
         .page(PageSpec::new(1, "Page-1").shapes(&shape_with(11, " Type=\"Shape\" Master=\"1\"", &format!("{}{on_page}", units()))))
 }
 
-/// The package taken through `.diacraft` and written as a VSDX file again: the trip the content check of the corpus makes.
-fn through_diacraft(bytes: &[u8], dir: &Dir) -> Vec<u8> {
+/// The package taken through `.rdrawcraft` and written as a VSDX file again: the trip the content check of the corpus makes.
+fn through_rdrawcraft(bytes: &[u8], dir: &Dir) -> Vec<u8> {
     let path = dir.write("in.vsdx", bytes);
     let mut s = Session::new();
     run(&mut s, "file.open", json!({ "path": path }));
-    run(&mut s, "file.save_as", json!({ "path": dir.path("between.diacraft") }));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("between.rdrawcraft") }));
     let mut again = Session::new();
-    run(&mut again, "file.open", json!({ "path": dir.path("between.diacraft") }));
+    run(&mut again, "file.open", json!({ "path": dir.path("between.rdrawcraft") }));
     run(&mut again, "file.save_as", json!({ "path": dir.path("out.vsdx") }));
     dir.read("out.vsdx")
 }
@@ -118,15 +118,15 @@ fn splice(bytes: &[u8], dir: &Dir) -> Vec<u8> {
 }
 
 #[test]
-fn the_text_of_a_user_row_of_another_programs_file_keeps_no_unit_through_a_diacraft_file() {
+fn the_text_of_a_user_row_of_another_programs_file_keeps_no_unit_through_a_rdrawcraft_file() {
     for program in ["Other Writer 9", "Quill Draw 3"] {
         for where_ in ['M', 'P'] {
             for kind in ['F', 'T', 'N'] {
                 let bytes = package_with(&app(program), where_, kind).build();
                 let dir = Dir::new();
-                let found = user_values(&through_diacraft(&bytes, &dir));
+                let found = user_values(&through_rdrawcraft(&bytes, &dir));
                 let want = vec![(
-                    format!("{}/{}", diacraft_testkit::package::DIR, if where_ == 'M' { "masters/master1.xml" } else { "pages/page1.xml" }),
+                    format!("{}/{}", rdrawcraft_testkit::package::DIR, if where_ == 'M' { "masters/master1.xml" } else { "pages/page1.xml" }),
                     "Alder".to_owned(),
                     birch(kind),
                 )];
@@ -152,22 +152,22 @@ fn and_a_save_into_the_file_keeps_it_the_same() {
 #[test]
 fn a_package_that_names_no_program_is_another_programs_too() {
     let bytes =
-        package_with(&app("x"), 'P', 'F').pkg().without_rels_of_type("/", &format!("{}extended-properties", diacraft_testkit::package::OD)).build();
+        package_with(&app("x"), 'P', 'F').pkg().without_rels_of_type("/", &format!("{}extended-properties", rdrawcraft_testkit::package::OD)).build();
     let dir = Dir::new();
-    let found = user_values(&through_diacraft(&bytes, &dir));
-    assert_eq!(found.iter().map(|(_, _, said)| said.clone()).collect::<Vec<_>>(), vec![birch('F')], "no `Application` is no DiaCraft");
+    let found = user_values(&through_rdrawcraft(&bytes, &dir));
+    assert_eq!(found.iter().map(|(_, _, said)| said.clone()).collect::<Vec<_>>(), vec![birch('F')], "no `Application` is no RDrawCraft");
 }
 
 #[test]
-fn a_file_that_names_diacraft_is_given_the_unit_on_both_routes() {
+fn a_file_that_names_rdrawcraft_is_given_the_unit_on_both_routes() {
     for where_ in ['M', 'P'] {
         for kind in ['F', 'T', 'N'] {
-            let bytes = package_with(&app("DiaCraft"), where_, kind).build();
+            let bytes = package_with(&app("RDrawCraft"), where_, kind).build();
             let (dir, other) = (Dir::new(), Dir::new());
             let said = |bytes: &[u8]| user_values(bytes).into_iter().map(|(_, _, said)| said).collect::<Vec<_>>();
             let (_, _, formula) = birch(kind);
             let with_unit = vec![(Some("Birch".to_owned()), Some("STR".to_owned()), formula)];
-            assert_eq!(said(&through_diacraft(&bytes, &dir)), with_unit, "the model route, {where_} {kind}");
+            assert_eq!(said(&through_rdrawcraft(&bytes, &dir)), with_unit, "the model route, {where_} {kind}");
             assert_eq!(said(&splice(&bytes, &other)), with_unit, "a save into the file, {where_} {kind}");
         }
     }
@@ -206,7 +206,7 @@ fn the_date_row(bytes: &[u8]) -> (Option<String>, Said) {
             }
         }
     }
-    let package = diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).expect("a package");
+    let package = rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).expect("a package");
     let name = package.parts().find(|p| p.ends_with("/pages/page1.xml")).expect("a page").to_owned();
     let root = parse(package.part(&name).expect("the part")).expect("xml");
     let mut sections = Vec::new();
@@ -232,10 +232,10 @@ fn a_date_field_whose_text_no_date_is_read_from_is_not_given_str() {
         (Some("27 novembre 2026".to_owned()), None, Some("NOW()".to_owned())),
         "a date field's cached value is a date's, never a string's"
     );
-    // The same through a `.diacraft` file: the first save stamped the drawing with its time, so the date is the one the save gave it with the unit of a date, and never a string.
-    run(&mut s, "file.save_as", json!({ "path": dir.path("between.diacraft") }));
+    // The same through a `.rdrawcraft` file: the first save stamped the drawing with its time, so the date is the one the save gave it with the unit of a date, and never a string.
+    run(&mut s, "file.save_as", json!({ "path": dir.path("between.rdrawcraft") }));
     let mut again = Session::new();
-    run(&mut again, "file.open", json!({ "path": dir.path("between.diacraft") }));
+    run(&mut again, "file.open", json!({ "path": dir.path("between.rdrawcraft") }));
     run(&mut again, "file.save_as", json!({ "path": dir.path("from-native.vsdx") }));
     let (_, value) = the_date_row(&dir.read("from-native.vsdx"));
     assert_ne!(value.1.as_deref(), Some("STR"), "{value:?}");

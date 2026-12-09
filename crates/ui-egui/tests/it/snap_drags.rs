@@ -2,11 +2,11 @@
 //! a drag (Shift, Alt, Ctrl); the zoom it is sent with; connectors' free ends; a selection past what `snap` takes; and a guide and shapes never selected
 //! together. Every window has the manual clock; what is checked is the document the commands changed, and that the preview is the release.
 
-use diacraft_engine::Session;
-use diacraft_ui_egui::DiacraftApp;
-use diacraft_ui_egui::render_worker::bundled_drawer;
-use diacraft_ui_egui::work;
 use egui::{Key, Modifiers, Pos2, vec2};
+use rdrawcraft_engine::Session;
+use rdrawcraft_ui_egui::RdrawcraftApp;
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
+use rdrawcraft_ui_egui::work;
 use serde_json::json;
 
 use crate::editing::{at, click_at, edit_window, hold, key, shape_ids};
@@ -19,7 +19,7 @@ fn file_window(dir: &TempDir, bytes: &[u8]) -> Window {
     let path = fixture::write(dir.path(), "drawing.vsdx", bytes);
     let mut session = Session::new();
     session.execute("file.open", &json!({"path": path.to_str().unwrap()})).unwrap();
-    let mut w = fast_window(DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [1280.0, 900.0]);
+    let mut w = fast_window(RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [1280.0, 900.0]);
     w.rest();
     run_command(&mut w, "view.zoom", json!({"percent": 100}));
     w
@@ -66,13 +66,13 @@ fn a_move_on_a_crowded_page_reads_the_page_and_looks_up_its_shapes_once_for_the_
     assert_eq!(first.move_subjects, 1, "the shapes that move are looked up once, for the drag: {first:?}");
     assert!(first.snap_page_reads <= 1, "the page is read once at the most: {first:?}");
     work::reset();
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     for step in 1..=3 {
         move_to(&mut w, from + vec2(30.0 + 7.0 * step as f32, 3.0 * step as f32));
     }
     let moves = work::work();
     assert_eq!((moves.snap_page_reads, moves.move_subjects, moves.snaps), (0, 0, 3), "three moves: three snaps and nothing read again: {moves:?}");
-    assert_eq!(diacraft_doc::work::finds_visited(), 0, "and no shape is looked for by a walk of the page");
+    assert_eq!(rdrawcraft_doc::work::finds_visited(), 0, "and no shape is looked for by a walk of the page");
     let preview = w.state().drag_preview().unwrap().delta.unwrap();
     let before = bounds(&w, id);
     release(&mut w, from + vec2(51.0, 9.0));
@@ -88,14 +88,14 @@ fn a_move_on_a_crowded_page_reads_the_page_and_looks_up_its_shapes_once_for_the_
     }
     hold(&mut w, Modifiers::ALT);
     work::reset();
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     button(&mut w, from, true);
     for step in 1..=3 {
         move_to(&mut w, from + vec2(10.0 * step as f32, 0.0));
     }
     let alt = work::work();
     assert_eq!((alt.move_subjects, alt.snaps), (0, 0), "{alt:?}");
-    assert_eq!(diacraft_doc::work::finds_visited(), 0);
+    assert_eq!(rdrawcraft_doc::work::finds_visited(), 0);
     hold(&mut w, Modifiers::NONE);
     key(&mut w, Key::Escape, Modifiers::NONE);
     release(&mut w, from + vec2(30.0, 0.0));
@@ -115,12 +115,12 @@ fn a_move_of_six_hundred_shapes_goes_without_snap_and_is_made() {
     let before = bounds(&w, 1);
     let from = at(&w, 0.24, 0.24);
     work::reset();
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     press_and_drag(&mut w, from, from + vec2(40.0, -10.0));
     let preview = w.state().drag_preview().unwrap();
     assert!(!preview.snap, "past 512 shapes no snap is sent");
     assert_eq!(work::work().snaps, 0, "and none is asked");
-    assert_eq!(diacraft_doc::work::finds_visited(), 0, "and their box is not worked out: not one of the 600 shapes is looked up");
+    assert_eq!(rdrawcraft_doc::work::finds_visited(), 0, "and their box is not worked out: not one of the 600 shapes is looked up");
     release(&mut w, from + vec2(40.0, -10.0));
     let after = bounds(&w, 1);
     let delta = preview.delta.unwrap();

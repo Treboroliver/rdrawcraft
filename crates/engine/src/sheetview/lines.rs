@@ -6,8 +6,8 @@
 
 use std::collections::HashMap;
 
-use diacraft_doc::{CellAddr, ix_to_row_number, section_spelling};
-use diacraft_doc::{Resolver, RowKey, SectionKey, SheetRef};
+use rdrawcraft_doc::{CellAddr, ix_to_row_number, section_spelling};
+use rdrawcraft_doc::{Resolver, RowKey, SectionKey, SheetRef};
 use serde_json::{Value, json};
 
 use super::cell::{self, CellView, Ctx};

@@ -80,7 +80,7 @@ pub enum TextPart {
     /// fills it; until then nothing does). Writers skip it, and rendering and text extraction treat it as they treat [`TextPart::Raw`]. **Boxed**, so that the
     /// part is the size it was (48 bytes) and not 56: it is rare, and a text of a million markers is a million parts.
     OdfRaw(Box<RawNode>),
-    /// A node a newer `.diacraft` kept inside the text and this build does not know (filled by the decoder). No foreign writer emits it, and
+    /// A node a newer `.rdrawcraft` kept inside the text and this build does not know (filled by the decoder). No foreign writer emits it, and
     /// rendering and text extraction treat it as they treat [`TextPart::Raw`].
     NativeRaw(Box<RawNode>),
 }
@@ -127,7 +127,7 @@ pub struct ForeignData {
     /// Text inside the element: the schema makes it mixed content.
     pub text: Option<Arc<str>>,
     pub passthrough: Passthrough,
-    /// What the element holds that no field reads, tagged by format (an ODF picture's link type and MIME type, a newer `.diacraft`'s additions); see
+    /// What the element holds that no field reads, tagged by format (an ODF picture's link type and MIME type, a newer `.rdrawcraft`'s additions); see
     /// [`crate::package`]. Filled by the `.odg` reader.
     pub ext: Ext<Kept>,
 }
@@ -169,7 +169,7 @@ pub struct Shape {
     pub raw: RawAttrs,
     /// Elements with no field, between the typed children where the file put them.
     pub passthrough: Passthrough,
-    /// The shape's ODF data (its automatic style name, held values, units, kept markup) and the VSDX elements and unknown `.diacraft` content it had no
+    /// The shape's ODF data (its automatic style name, held values, units, kept markup) and the VSDX elements and unknown `.rdrawcraft` content it had no
     /// slot for. Filled by the `.odg` reader, the VSDX reader; see [`crate::package`].
     pub ext: Ext<OdfShape>,
 }

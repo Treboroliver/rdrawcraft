@@ -42,7 +42,7 @@ fn template_json(t: &TemplateSpec) -> Value {
 }
 
 /// → `{templates: [{id, name, category, description, page: {size, size_name, orientation, width, height}, theme: {id, name, variant} | null,
-/// stencils: [{id, name}]}], categories}`: the templates DiaCraft ships, in the order File > New lists them, with the page each starts (its size and
+/// stencils: [{id, name}]}], categories}`: the templates RDrawCraft ships, in the order File > New lists them, with the page each starts (its size and
 /// the page's width and height in inches), the theme it applies and the built-in stencils it opens, first shown first. `categories` is the distinct
 /// categories, in the order they first appear. It needs no document. There is no thumbnail: a template's page is empty, so the window draws its card
 /// from `page`, `theme` and `stencils`.

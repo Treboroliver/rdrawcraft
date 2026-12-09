@@ -3,11 +3,11 @@
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use diacraft_engine::Session;
-use diacraft_ui_egui::clock::Clock;
-use diacraft_ui_egui::render_worker::bundled_drawer;
-use diacraft_ui_egui::snap_reader::SnapReader;
-use diacraft_ui_egui::{DiacraftApp, DocumentOpens};
+use rdrawcraft_engine::Session;
+use rdrawcraft_ui_egui::clock::Clock;
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
+use rdrawcraft_ui_egui::snap_reader::SnapReader;
+use rdrawcraft_ui_egui::{DocumentOpens, RdrawcraftApp};
 use serde_json::json;
 
 use super::{page_names, step_until};
@@ -26,7 +26,7 @@ fn desktop_drawing(dir: &TempDir, name: &str, page: &str) -> PathBuf {
     path
 }
 
-fn desktop_window(opens: DocumentOpens, app: DiacraftApp) -> Window {
+fn desktop_window(opens: DocumentOpens, app: RdrawcraftApp) -> Window {
     egui_kittest::Harness::builder().with_size([900.0, 600.0]).allow_missing_glyphs().build_eframe(|cc| {
         app.with_clock(Clock::manual())
             .with_inline_pictures(bundled_drawer())
@@ -57,11 +57,11 @@ fn drop_path(w: &mut Window, path: &Path) {
 #[test]
 fn window_file_drops_follow_earlier_desktop_requests_and_keep_their_order_across_errors() {
     let dir = TempDir::new("window-drops");
-    let first = desktop_drawing(&dir, "100% #本.diacraft", "Dropped first");
-    let last = desktop_drawing(&dir, "A+B.diacraft", "Dropped last");
-    let missing = dir.file("missing.diacraft");
+    let first = desktop_drawing(&dir, "100% #本.rdrawcraft", "Dropped first");
+    let last = desktop_drawing(&dir, "A+B.rdrawcraft", "Dropped last");
+    let missing = dir.file("missing.rdrawcraft");
     let opens = DocumentOpens::default();
-    let mut w = desktop_window(opens.clone(), DiacraftApp::new(Session::new(), None));
+    let mut w = desktop_window(opens.clone(), RdrawcraftApp::new(Session::new(), None));
 
     w.input_mut().hovered_files.push(egui::HoveredFile { path: Some(last.clone()), ..Default::default() });
     w.step();
@@ -71,10 +71,10 @@ fn window_file_drops_follow_earlier_desktop_requests_and_keep_their_order_across
 
     opens.push(&missing);
     drop_path(&mut w, &first);
-    drop_path(&mut w, Path::new("https://example.invalid/drawing.diacraft"));
+    drop_path(&mut w, Path::new("https://example.invalid/drawing.rdrawcraft"));
     drop_path(&mut w, &last);
     step_until(&mut w, 10, "earlier desktop request", |w| w.state().open_error().is_some());
-    assert!(w.state().open_error().unwrap().contains("missing.diacraft"));
+    assert!(w.state().open_error().unwrap().contains("missing.rdrawcraft"));
     assert!(w.state().session().path().is_none());
     w.state_mut().dismiss_open_error();
     step_until(&mut w, 10, "invalid dropped path", |w| w.state().open_error().is_some());
@@ -92,9 +92,9 @@ fn a_dropped_non_text_path_gets_the_ordinary_refusal_once_even_if_eframe_replays
     use std::os::unix::ffi::OsStrExt;
 
     let dir = TempDir::new("drop-raw-path");
-    desktop_drawing(&dir, "a\u{fffd}.diacraft", "Lossy name must not open");
-    let path = dir.path().join(std::ffi::OsStr::from_bytes(b"a\xff.diacraft"));
-    let mut w = desktop_window(DocumentOpens::default(), DiacraftApp::new(Session::new(), None));
+    desktop_drawing(&dir, "a\u{fffd}.rdrawcraft", "Lossy name must not open");
+    let path = dir.path().join(std::ffi::OsStr::from_bytes(b"a\xff.rdrawcraft"));
+    let mut w = desktop_window(DocumentOpens::default(), RdrawcraftApp::new(Session::new(), None));
     let ctx = w.ctx.clone();
     let mut input = egui::RawInput::default();
     input.dropped_files.push(Arc::new(DroppedPath(path)));
@@ -112,23 +112,23 @@ fn a_dropped_non_text_path_gets_the_ordinary_refusal_once_even_if_eframe_replays
 #[test]
 fn desktop_open_retains_cold_and_warm_files_and_waits_for_a_failed_open_to_be_acknowledged() {
     let dir = TempDir::new("desktop-ordered");
-    let first = desktop_drawing(&dir, "Old 100% + #1.diacraft", "The first drawing");
-    let second = desktop_drawing(&dir, "Café #2.diacraft", "The second drawing");
-    let missing = dir.file("missing.diacraft");
+    let first = desktop_drawing(&dir, "Old 100% + #1.rdrawcraft", "The first drawing");
+    let second = desktop_drawing(&dir, "Café #2.rdrawcraft", "The second drawing");
+    let missing = dir.file("missing.rdrawcraft");
     let opens = DocumentOpens::default();
     opens.push(&first);
     opens.push(&missing);
     // The ordinary startup read gets its turn even when the desktop has already delivered several files.
-    let app = DiacraftApp::new(Session::new(), None).opening_at_start(dir.file("missing at launch.diacraft"));
+    let app = RdrawcraftApp::new(Session::new(), None).opening_at_start(dir.file("missing at launch.rdrawcraft"));
     let mut w = desktop_window(opens.clone(), app);
     step_until(&mut w, 10, "startup file error", |w| w.state().open_error().is_some());
-    assert!(w.state().open_error().unwrap().contains("missing at launch.diacraft"));
+    assert!(w.state().open_error().unwrap().contains("missing at launch.rdrawcraft"));
     assert!(w.state().session().path().is_none());
     w.state_mut().dismiss_open_error();
     step_until(&mut w, 10, "missing-file error", |w| w.state().open_error().is_some());
     assert_eq!(w.state().session().path(), Some(first.as_path()));
     assert_eq!(page_names(&w), ["The first drawing"]);
-    assert!(w.state().open_error().unwrap().contains("missing.diacraft"));
+    assert!(w.state().open_error().unwrap().contains("missing.rdrawcraft"));
     opens.push(&second);
     w.rest();
     assert_eq!(w.state().session().path(), Some(first.as_path()));
@@ -162,9 +162,9 @@ fn keyboard_open_asks_to_save_a_focused_size_field_on_a_clean_drawing() {
 fn check_focused_width(opens: DocumentOpens, choose: impl Fn(&mut Window, &Path)) {
     let dir = TempDir::new("desktop-pane-edit");
     let first = fixture::write(dir.path(), "first.vsdx", &fixture::filled_vsdx(3.0, 4.0, 1.0, 1.0, "#FF0000", 0));
-    let next = desktop_drawing(&dir, "next.diacraft", "Next drawing");
+    let next = desktop_drawing(&dir, "next.rdrawcraft", "Next drawing");
     let chosen = next.clone();
-    let app = DiacraftApp::new(Session::new(), None).opening_at_start(&first).with_file_picker(Arc::new(move || Some(chosen.clone())));
+    let app = RdrawcraftApp::new(Session::new(), None).opening_at_start(&first).with_file_picker(Arc::new(move || Some(chosen.clone())));
     let mut w = desktop_window(opens, app);
     step_until(&mut w, 10, "first drawing", |w| w.state().session().path() == Some(first.as_path()));
     run_command(&mut w, "edit.select", json!({"ids": [1]}));
@@ -198,9 +198,9 @@ fn check_focused_width(opens: DocumentOpens, choose: impl Fn(&mut Window, &Path)
 
 fn check_unsaved(opens: DocumentOpens, deliver: impl Fn(&mut Window, &Path)) {
     let dir = TempDir::new("desktop-unsaved");
-    let first = desktop_drawing(&dir, "from-cli.diacraft", "On disk");
-    let next = desktop_drawing(&dir, "from-desktop.diacraft", "Chosen in Finder");
-    let mut w = desktop_window(opens, DiacraftApp::new(Session::new(), None).opening_at_start(&first));
+    let first = desktop_drawing(&dir, "from-cli.rdrawcraft", "On disk");
+    let next = desktop_drawing(&dir, "from-desktop.rdrawcraft", "Chosen in Finder");
+    let mut w = desktop_window(opens, RdrawcraftApp::new(Session::new(), None).opening_at_start(&first));
     step_until(&mut w, 10, "command-line drawing", |w| w.state().session().path() == Some(first.as_path()));
     run_command(&mut w, "page.rename", json!({"id": 1, "name": "Keep this edit"}));
     deliver(&mut w, &next);
@@ -236,12 +236,12 @@ fn check_unsaved(opens: DocumentOpens, deliver: impl Fn(&mut Window, &Path)) {
 #[test]
 fn desktop_open_can_load_behind_the_timed_startup_splash() {
     let dir = TempDir::new("desktop-splash");
-    let file = desktop_drawing(&dir, "cold.diacraft", "Cold file");
+    let file = desktop_drawing(&dir, "cold.rdrawcraft", "Cold file");
     let opens = DocumentOpens::default();
     opens.push(&file);
-    let app = DiacraftApp::new(Session::new(), None).with_start_splash();
+    let app = RdrawcraftApp::new(Session::new(), None).with_start_splash();
     let mut w = desktop_window(opens, app);
     step_until(&mut w, 10, "file behind the splash", |w| w.state().session().path() == Some(file.as_path()));
-    assert_eq!(w.state().splash_kind(), Some(diacraft_ui_egui::splash::SplashKind::Start));
+    assert_eq!(w.state().splash_kind(), Some(rdrawcraft_ui_egui::splash::SplashKind::Start));
     assert_eq!(page_names(&w), ["Cold file"]);
 }

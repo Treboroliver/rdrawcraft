@@ -3,14 +3,14 @@
 //!
 //! 1. `autoconnect.set` and `snap.set` (the switches, the options of the words of `DocumentSettings`, Dynamic Grid and the snap strengths) make **no undo step** and make the
 //!    drawing **unsaved**. A value the drawing holds already changes nothing.
-//! 2. Ctrl+Z after a toggle and a move undoes only the move: undo and redo **carry the settings across**, in the data of DiaCraft's own and in the words of `DocumentSettings`,
+//! 2. Ctrl+Z after a toggle and a move undoes only the move: undo and redo **carry the settings across**, in the data of RDrawCraft's own and in the words of `DocumentSettings`,
 //!    for a drawing that held them and for one that held none.
-//! 3. A toggle, a save and a reopen keeps the value, as `.diacraft`, as VSDX (from the model and spliced into a file) and as `.odg`; a second save is no edit.
+//! 3. A toggle, a save and a reopen keeps the value, as `.rdrawcraft`, as VSDX (from the model and spliced into a file) and as `.odg`; a second save is no edit.
 //! 4. What is not a View setting stays an undo step: a guide, a connector's line jumps (a cell of its page) and a shape's own edit.
 //!
 //! Every file is built in code.
 
-use diacraft_engine::Session;
+use rdrawcraft_engine::Session;
 use serde_json::{Value, json};
 
 use crate::native_common::{Dir, PINNED, vsdx_drawing};
@@ -31,7 +31,7 @@ fn opened(path: &str) -> Session {
     s
 }
 
-/// A drawing opened from a VSDX file that holds no `DocumentSettings`, no data of DiaCraft's and no windows part: a setting turned makes each of them.
+/// A drawing opened from a VSDX file that holds no `DocumentSettings`, no data of RDrawCraft's and no windows part: a setting turned makes each of them.
 fn from_a_file(dir: &Dir) -> Session {
     opened(&dir.write("from.vsdx", &vsdx_drawing()))
 }
@@ -57,7 +57,7 @@ fn drop_shape(s: &mut Session) -> u32 {
 
 /// A shape's pin on the first page, `None` when the shape is not there.
 fn pin(s: &Session, id: u32) -> Option<(f64, f64)> {
-    diacraft_engine::draw::shape_frame(s.document().unwrap(), 1, id).map(|f| (f.pin_x, f.pin_y))
+    rdrawcraft_engine::draw::shape_frame(s.document().unwrap(), 1, id).map(|f| (f.pin_x, f.pin_y))
 }
 
 /// The settings under test: a command, what turns one thing, and what turns it back.
@@ -72,13 +72,13 @@ fn cases() -> Vec<Case> {
     let c = |name, command, turn, back| Case { name, command, turn, back };
     vec![
         c("AutoConnect", "autoconnect.set", json!({"on": false}), json!({"on": true})),
-        c("the Snap switch (DiaCraft's data)", "snap.set", json!({"snap": false}), json!({"snap": true})),
-        c("the Glue switch (DiaCraft's data)", "snap.set", json!({"glue": false}), json!({"glue": true})),
+        c("the Snap switch (RDrawCraft's data)", "snap.set", json!({"snap": false}), json!({"snap": true})),
+        c("the Glue switch (RDrawCraft's data)", "snap.set", json!({"glue": false}), json!({"glue": true})),
         c("Snap to grid (a flag of SnapSettings)", "snap.set", json!({"grid": false}), json!({"grid": true})),
         c("Dynamic Grid (DynamicGridEnabled)", "snap.set", json!({"dynamic_grid": false}), json!({"dynamic_grid": true})),
         c("Glue to handles (a flag of GlueSettings)", "snap.set", json!({"glue_handles": true}), json!({"glue_handles": false})),
         c("a snap extension (a flag of SnapExtensions)", "snap.set", json!({"ext_tangents": true}), json!({"ext_tangents": false})),
-        c("a snap strength (DiaCraft's data)", "snap.set", json!({"strength_grid": 20}), json!({"strength_grid": 5})),
+        c("a snap strength (RDrawCraft's data)", "snap.set", json!({"strength_grid": 20}), json!({"strength_grid": 5})),
         c(
             "several at once",
             "snap.set",
@@ -193,7 +193,7 @@ fn a_setting_turned_marks_the_drawing_unsaved_until_it_is_saved() {
         let dir = Dir::new();
         let mut s = new_drawing();
         let id = drop_shape(&mut s);
-        run(&mut s, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
+        run(&mut s, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
         assert!(!s.is_dirty(), "{}", case.name);
         // An edit and its undo are clean again: the settings are the saved ones.
         run(&mut s, "shape.move", json!({"ids": [id], "dx": 1.0, "dy": 0.0}));
@@ -284,7 +284,7 @@ fn guides_page_cells_and_shape_edits_stay_undo_steps() {
     assert!(s.is_dirty());
 }
 
-/// Item 3: a toggle, a save and a reopen keeps the value: `.diacraft`, VSDX written from the model, and VSDX and `.odg` saved into their own files. Also with an edit and its undo
+/// Item 3: a toggle, a save and a reopen keeps the value: `.rdrawcraft`, VSDX written from the model, and VSDX and `.odg` saved into their own files. Also with an edit and its undo
 /// between the toggle and the save (the undo goes back to a document made before the toggle). A second save is no edit.
 #[test]
 fn a_toggle_then_a_save_and_a_reopen_keeps_the_value_in_every_format() {
@@ -298,12 +298,12 @@ fn a_toggle_then_a_save_and_a_reopen_keeps_the_value_in_every_format() {
         run(&mut s, case.command, case.turn.clone());
         run(&mut s, "edit.undo", json!({}));
         let want = held(&mut s);
-        let native = dir.path("a.diacraft");
+        let native = dir.path("a.rdrawcraft");
         run(&mut s, "file.save_as", json!({ "path": native }));
-        assert_eq!(held(&mut opened(&native)), want, "{name}: .diacraft");
+        assert_eq!(held(&mut opened(&native)), want, "{name}: .rdrawcraft");
         let first = std::fs::read(&native).unwrap();
         run(&mut s, "file.save", json!({}));
-        assert_eq!(std::fs::read(&native).unwrap(), first, "{name}: a second .diacraft save is no edit");
+        assert_eq!(std::fs::read(&native).unwrap(), first, "{name}: a second .rdrawcraft save is no edit");
         let model = dir.path("a.vsdx");
         run(&mut s, "file.save_as", json!({ "path": model }));
         assert_eq!(held(&mut opened(&model)), want, "{name}: VSDX from the model");
@@ -335,24 +335,24 @@ fn a_toggle_then_a_save_and_a_reopen_keeps_the_value_in_every_format() {
         assert_eq!(run(&mut o, "file.save", json!({}))["edited"], false, "{name}: a second .odg save is no edit");
         assert_eq!(std::fs::read(&odg).unwrap(), odg_once, "{name}");
         assert_eq!(run(&mut opened(&odg), "file.save", json!({}))["edited"], false, "{name}: an .odg reopened");
-        // The three formats into one another: the VSDX file's setting goes on to `.diacraft`.
-        let across = dir.path("across.diacraft");
+        // The three formats into one another: the VSDX file's setting goes on to `.rdrawcraft`.
+        let across = dir.path("across.rdrawcraft");
         run(&mut opened(&path), "file.save_as", json!({ "path": across }));
-        assert_eq!(held(&mut opened(&across)), held(&mut opened(&path)), "{name}: VSDX to .diacraft");
+        assert_eq!(held(&mut opened(&across)), held(&mut opened(&path)), "{name}: VSDX to .rdrawcraft");
     }
 }
 
 /// Item 3: the data goes out of a file when the setting is back where a drawing that held none has it: a drawing whose AutoConnect box is on holds nothing of it, and a drawing
-/// whose Snap & Glue options are all the defaults holds no `snap` child of DiaCraft's data.
+/// whose Snap & Glue options are all the defaults holds no `snap` child of RDrawCraft's data.
 #[test]
 fn a_setting_turned_back_takes_its_data_out_and_stays_unsaved_until_a_save() {
     let mut s = new_drawing();
     run(&mut s, "autoconnect.set", json!({"on": false}));
     run(&mut s, "snap.set", json!({"snap": false, "strength_grid": 20}));
-    assert!(s.document().unwrap().diacraft.is_some());
+    assert!(s.document().unwrap().rdrawcraft.is_some());
     run(&mut s, "autoconnect.set", json!({"on": true}));
     run(&mut s, "snap.set", json!({"snap": true, "strength_grid": 5}));
-    assert!(s.document().unwrap().diacraft.is_none(), "nothing of DiaCraft's is held once every setting is back");
+    assert!(s.document().unwrap().rdrawcraft.is_none(), "nothing of RDrawCraft's is held once every setting is back");
     assert!(s.is_dirty(), "turned and turned back is still a change until it is saved");
     assert_eq!(undo_steps(&s), 0);
 }

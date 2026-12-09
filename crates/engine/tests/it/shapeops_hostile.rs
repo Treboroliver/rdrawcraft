@@ -6,8 +6,8 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use diacraft_doc::{Cell, CellName, Row, Section, Shape, Value};
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_doc::{Cell, CellName, Row, Section, Shape, Value};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value as Json, json};
 
 use crate::shapeops::{Build, area, doc, ids, made, num, rect, section_count, session_with, top};
@@ -184,16 +184,16 @@ fn nested_squares_subtract_in_bounded_time() {
 #[test]
 fn shapes_in_groups_eighty_five_deep_are_worked_on_where_they_are() {
     let mut inner = Shape::new(1000);
-    inner.kind = diacraft_doc::ShapeType::Group;
+    inner.kind = rdrawcraft_doc::ShapeType::Group;
     inner.sheet = Arc::new(Build::new(1000, 4.0, 4.0).pin(2.0, 2.0).build().sheet.as_ref().clone());
     inner.children =
-        diacraft_doc::ShapeList::from_vec(vec![Arc::new(rect(1, (0.0, 0.0, 2.0, 2.0)).build()), Arc::new(rect(2, (1.0, 1.0, 3.0, 3.0)).build())]);
+        rdrawcraft_doc::ShapeList::from_vec(vec![Arc::new(rect(1, (0.0, 0.0, 2.0, 2.0)).build()), Arc::new(rect(2, (1.0, 1.0, 3.0, 3.0)).build())]);
     let mut shape = inner;
     for level in 0..85_u32 {
         let mut group = Shape::new(1001 + level);
-        group.kind = diacraft_doc::ShapeType::Group;
+        group.kind = rdrawcraft_doc::ShapeType::Group;
         group.sheet = Arc::new(Build::new(1001 + level, 4.0, 4.0).pin(2.0, 2.0).build().sheet.as_ref().clone());
-        group.children = diacraft_doc::ShapeList::from_vec(vec![Arc::new(shape)]);
+        group.children = rdrawcraft_doc::ShapeList::from_vec(vec![Arc::new(shape)]);
         shape = group;
     }
     let mut s = numbered(vec![shape]);
@@ -201,7 +201,7 @@ fn shapes_in_groups_eighty_five_deep_are_worked_on_where_they_are() {
     assert!(took < LIMIT, "{took:?}");
     let produced = made(&result.unwrap());
     assert!(produced > 1085);
-    assert!(doc(&s).find_shape(diacraft_doc::Owner::Page(1), produced).is_some());
+    assert!(doc(&s).find_shape(rdrawcraft_doc::Owner::Page(1), produced).is_some());
     check_session(&s).unwrap();
 }
 
@@ -740,7 +740,7 @@ fn star(n: u32, step: u32) -> Vec<Shape> {
 /// is meant to ask for each selection.
 #[test]
 fn asking_whether_a_command_could_run_on_a_star_of_2001_vertices_pays_no_sweep() {
-    use diacraft_engine::draw::{Op, check_shape_ops};
+    use rdrawcraft_engine::draw::{Op, check_shape_ops};
     let s = numbered(star(2_001, 1_000));
     for op in [Op::Union, Op::Intersect, Op::Fragment, Op::Subtract, Op::Combine] {
         let started = Instant::now();
@@ -771,7 +771,7 @@ fn a_star_of_2001_vertices_is_refused_in_words_or_finished_in_ten_seconds_by_eve
 
 /// Gives shape 1 every direct cell of the three families the look copies, each as a formula; how many it set.
 fn give_every_look_cell(s: &mut Session) -> usize {
-    use diacraft_doc::{CellClass, listed_cells};
+    use rdrawcraft_doc::{CellClass, listed_cells};
     let names: Vec<&'static str> = listed_cells()
         .filter(|(section, _, class)| section.is_none() && matches!(class, CellClass::FillFamily | CellClass::LineFamily | CellClass::TextFamily))
         .map(|(_, name, _)| name)

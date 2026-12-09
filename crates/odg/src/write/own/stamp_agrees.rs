@@ -1,14 +1,14 @@
-//! A stamp (`diacraft_doc::stamp_cells`) compares exactly what [`cell_same`] compares of a cell's meaning, so that the model writer
+//! A stamp (`rdrawcraft_doc::stamp_cells`) compares exactly what [`cell_same`] compares of a cell's meaning, so that the model writer
 //! keeps and drops a held value on the edits on which this splice writer keeps and drops the attribute it stands beside. The pairs are those of
 //! `cell_same`'s own rule: a formula by its text, an inherited formula as it is, a constant by its text or its number; what a calculation made of a
 //! formula (its value, its error) and the unit a value shows in are no edit; and the attributes and content a cell keeps beside them (`raw`, `extra`)
 //! are compared by both.
 
-use diacraft_doc::{Cell, CellName, FormulaSlot, Sheet, Value, stamp_cells};
+use rdrawcraft_doc::{Cell, CellName, FormulaSlot, Sheet, Value, stamp_cells};
 
 use super::cell_same;
 
-fn stamp_of(cell: &Cell) -> diacraft_doc::Stamp {
+fn stamp_of(cell: &Cell) -> rdrawcraft_doc::Stamp {
     let mut sheet = Sheet::default();
     sheet.cells.insert(CellName::new("A"), cell.clone());
     stamp_cells(&sheet, &["A"])
@@ -70,17 +70,17 @@ fn a_stamp_of_a_cell_says_what_cell_same_says() {
     }
     // What a cell keeps beside its value and inside it (`raw`, `extra`), which `cell_same` compares too ("as `cell_same` is").
     let raw = |pairs: &[(&str, &str)], mut cell: Cell| {
-        cell.raw = diacraft_doc::RawAttrs::from_pairs(pairs.iter().copied());
+        cell.raw = rdrawcraft_doc::RawAttrs::from_pairs(pairs.iter().copied());
         cell
     };
     let inside = |text: Option<&str>, mut cell: Cell| {
-        cell.extra = Some(std::sync::Arc::new(diacraft_doc::CellExtra { text: text.map(Into::into), ..diacraft_doc::CellExtra::default() }));
+        cell.extra = Some(std::sync::Arc::new(rdrawcraft_doc::CellExtra { text: text.map(Into::into), ..rdrawcraft_doc::CellExtra::default() }));
         cell
     };
     let with_node = |after: u32, text: &str, mut cell: Cell| {
-        let mut kept = diacraft_doc::Passthrough::new();
-        kept.push(after, diacraft_doc::RawNode::Comment(text.into()));
-        cell.extra = Some(std::sync::Arc::new(diacraft_doc::CellExtra { passthrough: kept, ..diacraft_doc::CellExtra::default() }));
+        let mut kept = rdrawcraft_doc::Passthrough::new();
+        kept.push(after, rdrawcraft_doc::RawNode::Comment(text.into()));
+        cell.extra = Some(std::sync::Arc::new(rdrawcraft_doc::CellExtra { passthrough: kept, ..rdrawcraft_doc::CellExtra::default() }));
         cell
     };
     for base in [

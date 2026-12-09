@@ -3,8 +3,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Shape, ShapeList, ShapeType};
-use diacraft_odg::SaveNote;
+use rdrawcraft_doc::{Cell, CellName, Document, Shape, ShapeList, ShapeType};
+use rdrawcraft_odg::SaveNote;
 
 use crate::drawing::{Drawing, cm};
 use crate::write_core::{Open, custom, num_of, open, open_bytes, part, real, set_num, shape_mut};
@@ -70,7 +70,7 @@ pub(crate) fn element(content: &str, tag: &str) -> String {
 }
 
 /// A new group is written as a `draw:g` holding its members, whose attributes are the page's; it reads back as a group of two members, with the frame the model has,
-/// the members in its frame, no data of DiaCraft's, and a save of what was read is no edit.
+/// the members in its frame, no data of RDrawCraft's, and a save of what was read is no edit.
 #[test]
 fn a_new_group_is_written_as_a_draw_g_with_its_members_placed_on_the_page_and_reads_back() {
     let mut o = open(&Drawing::a4().page(&custom("s1", "1cm")));
@@ -83,7 +83,7 @@ fn a_new_group_is_written_as_a_draw_g_with_its_members_placed_on_the_page_and_re
     assert!(written.contains(r#"svg:width="4cm" svg:height="2cm" svg:x="10cm" svg:y="15.7cm""#), "{written}");
     // B is 3 by 3 with its pin 6.5 and 4.5 from the corner: its left edge is at 10 + 5 = 15, its top at 29.7 - 12 - 6 = 11.7.
     assert!(written.contains(r#"svg:width="3cm" svg:height="3cm" svg:x="15cm" svg:y="11.7cm""#), "{written}");
-    assert!(!written.contains("draw:z-index") && !content.contains("diacraft:version"), "a plain group carries no DiaCraft data: {content}");
+    assert!(!written.contains("draw:z-index") && !content.contains("diacraft:version"), "a plain group carries no RDrawCraft data: {content}");
     assert!(!part_exists(&saved.bytes, "DiaCraft/document.xml"), "and no document file");
     let back = open_bytes(saved.bytes.clone());
     let page = back.doc.pages.get(0).unwrap();
@@ -106,7 +106,7 @@ fn a_new_group_is_written_as_a_draw_g_with_its_members_placed_on_the_page_and_re
 }
 
 fn part_exists(bytes: &[u8], name: &str) -> bool {
-    let package = diacraft_odg::Package::read(bytes, &diacraft_odg::Limits::default()).unwrap();
+    let package = rdrawcraft_odg::Package::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     package.part(name).is_some()
 }
 
@@ -224,14 +224,14 @@ fn a_new_group_the_reader_cannot_rebuild_is_refused_in_words() {
     let words = why(&|o| {
         let first = o.index.next_id(0).unwrap();
         let mut bad = member(first, "A", (4.0, 2.0), (2.0, 1.0));
-        Arc::make_mut(&mut bad.sheet).cells.insert(CellName::new("Width"), Cell::constant(diacraft_doc::Value::from_text("wide")));
+        Arc::make_mut(&mut bad.sheet).cells.insert(CellName::new("Width"), Cell::constant(rdrawcraft_doc::Value::from_text("wide")));
         push_shape(&mut o.doc, group(first + 1, (10.0, 12.0, 14.0, 14.0), vec![bad]));
     });
     assert!(words.contains("a new group with a member whose frame is not numbers"), "{words}");
     let words = why(&|o| {
         let first = o.index.next_id(0).unwrap();
         let mut bad = member(first, "A", (4.0, 2.0), (2.0, 1.0));
-        Arc::make_mut(&mut bad.sheet).cells.insert(CellName::new("PinY"), Cell::constant(diacraft_doc::Value::from_text("up")));
+        Arc::make_mut(&mut bad.sheet).cells.insert(CellName::new("PinY"), Cell::constant(rdrawcraft_doc::Value::from_text("up")));
         let inner = group(first + 1, (0.0, 0.0, 4.0, 2.0), vec![bad]);
         push_shape(&mut o.doc, group(first + 2, (10.0, 12.0, 14.0, 14.0), vec![inner]));
     });
@@ -239,7 +239,7 @@ fn a_new_group_the_reader_cannot_rebuild_is_refused_in_words() {
     let words = why(&|o| {
         let first = o.index.next_id(0).unwrap();
         let mut g = group(first + 2, (10.0, 12.0, 18.0, 18.0), members(first));
-        Arc::make_mut(&mut g.sheet).cells.insert(CellName::new("PinX"), Cell::constant(diacraft_doc::Value::from_text("middle")));
+        Arc::make_mut(&mut g.sheet).cells.insert(CellName::new("PinX"), Cell::constant(rdrawcraft_doc::Value::from_text("middle")));
         push_shape(&mut o.doc, g);
     });
     assert!(words.contains("a new group whose frame is not numbers"), "{words}");
@@ -309,7 +309,7 @@ fn a_new_group_with_a_name_the_file_cannot_hold_or_a_link_to_a_style_sheet_is_re
     let words = why(&|g| g.name = Some(Arc::from(bad)));
     assert!(words.contains("character") || words.contains("XML"), "a Name that XML forbids: {words}");
     for (what, set) in [
-        ("line", (|s: &mut diacraft_doc::Sheet| s.links.line = Some(3)) as fn(&mut diacraft_doc::Sheet)),
+        ("line", (|s: &mut rdrawcraft_doc::Sheet| s.links.line = Some(3)) as fn(&mut rdrawcraft_doc::Sheet)),
         ("fill", |s| s.links.fill = Some(3)),
         ("text", |s| s.links.text = Some(3)),
     ] {
@@ -356,7 +356,7 @@ fn a_connector_glued_to_a_new_group_names_it_by_an_id_on_the_groups_element() {
 #[test]
 fn the_check_of_the_bytes_made_reads_back_what_a_new_line_and_connector_wrote() {
     use crate::write_new::connector;
-    use diacraft_odg::{OriginalPackage, WriteOptions, WriteWork, write_counted};
+    use rdrawcraft_odg::{OriginalPackage, WriteOptions, WriteWork, write_counted};
     let work_of = |o: &Open| {
         let mut work = WriteWork::default();
         write_counted(&o.doc, Some(&OriginalPackage { bytes: &o.bytes, index: &o.index }), &WriteOptions::default(), &mut work).unwrap();
@@ -364,7 +364,7 @@ fn the_check_of_the_bytes_made_reads_back_what_a_new_line_and_connector_wrote() 
     };
     let words = |s: Shape| {
         let mut s = s;
-        s.text = Some(Arc::new(diacraft_doc::Text { parts: vec![diacraft_doc::TextPart::Chars(Arc::from("x\ny"))], ..Default::default() }));
+        s.text = Some(Arc::new(rdrawcraft_doc::Text { parts: vec![rdrawcraft_doc::TextPart::Chars(Arc::from("x\ny"))], ..Default::default() }));
         s
     };
     let on = |shape: Shape| {
@@ -409,8 +409,8 @@ pub(crate) fn pair(first: u32, x: f64, name: Option<&str>) -> Shape {
     g
 }
 
-/// A group that holds a cell of its own and a section is written with them in DiaCraft's document file, under the page's name and the group's, and the file reads
-/// back with the group holding them; a save of what was read is no edit, and the group's element holds none of DiaCraft's attributes.
+/// A group that holds a cell of its own and a section is written with them in RDrawCraft's document file, under the page's name and the group's, and the file reads
+/// back with the group holding them; a save of what was read is no edit, and the group's element holds none of RDrawCraft's attributes.
 #[test]
 fn a_new_group_with_data_of_its_own_carries_it_in_the_document_file_and_reads_back_with_it() {
     let mut o = open(&Drawing::a4().page(&custom("s1", "1cm")));
@@ -420,8 +420,8 @@ fn a_new_group_with_data_of_its_own_carries_it_in_the_document_file_and_reads_ba
     {
         let sheet = Arc::make_mut(&mut g.sheet);
         sheet.cells.insert(CellName::new("Cost"), cell(None, 3.0));
-        let mut user = diacraft_doc::Section::new("User", None);
-        let mut row = diacraft_doc::Row { name: Some(Arc::from("Tag")), ..diacraft_doc::Row::default() };
+        let mut user = rdrawcraft_doc::Section::new("User", None);
+        let mut row = rdrawcraft_doc::Row { name: Some(Arc::from("Tag")), ..rdrawcraft_doc::Row::default() };
         row.cells.insert(CellName::new("Value"), cell(Some("Width*2"), 16.0));
         user.rows.push(Arc::new(row));
         sheet.sections.push(Arc::new(user));
@@ -434,12 +434,12 @@ fn a_new_group_with_data_of_its_own_carries_it_in_the_document_file_and_reads_ba
         "{file}"
     );
     assert!(file.contains("Cost") && file.contains("Tag"), "{file}");
-    assert!(!part(&saved.bytes, "content.xml").contains("diacraft:version"), "the group's element carries none of DiaCraft's attributes");
+    assert!(!part(&saved.bytes, "content.xml").contains("diacraft:version"), "the group's element carries none of RDrawCraft's attributes");
     let back = open_bytes(saved.bytes.clone());
     let read = back.doc.pages.get(0).unwrap().shapes.get(1).unwrap().clone();
     assert_eq!(read.name_u.as_deref(), Some("Pair"));
     assert_eq!(read.sheet.cell("Cost").and_then(|c| c.value.as_ref()?.number()), Some(3.0));
-    let tag = read.sheet.section(&diacraft_doc::SectionKey::new("User", None)).expect("the User section");
+    let tag = read.sheet.section(&rdrawcraft_doc::SectionKey::new("User", None)).expect("the User section");
     assert_eq!(tag.rows.len(), 1);
     assert_eq!(tag.rows[0].cells.get("Value").and_then(|c| c.formula.text()), Some("Width*2"));
     // The frame is the markup's.
@@ -582,19 +582,19 @@ fn a_group_in_a_group_with_a_name_each_reads_back_with_its_own_data() {
 /// one more member, which is not written yet); a text with nothing in it is no text, and the group saves.
 #[test]
 fn the_text_of_a_new_group_is_refused_in_words_and_a_text_with_nothing_in_it_is_none() {
-    let with = |parts: Vec<diacraft_doc::TextPart>| {
+    let with = |parts: Vec<rdrawcraft_doc::TextPart>| {
         let mut o = open(&Drawing::a4().page(&custom("s1", "1cm")));
         let first = o.index.next_id(0).unwrap();
         let mut g = pair(first, 10.0, None);
-        g.text = Some(Arc::new(diacraft_doc::Text { parts, ..Default::default() }));
+        g.text = Some(Arc::new(rdrawcraft_doc::Text { parts, ..Default::default() }));
         push_shape(&mut o.doc, g);
         real(&o.doc, &o.bytes, &o.index).map(|_| ()).map_err(|e| e.to_string())
     };
-    let said = with(vec![diacraft_doc::TextPart::Chars(Arc::from("the group says"))]).unwrap_err();
+    let said = with(vec![rdrawcraft_doc::TextPart::Chars(Arc::from("the group says"))]).unwrap_err();
     assert!(said.contains("a new group with text of its own"), "{said}");
-    let mixed = with(vec![diacraft_doc::TextPart::Chars(Arc::from("")), diacraft_doc::TextPart::Chars(Arc::from("x"))]).unwrap_err();
+    let mixed = with(vec![rdrawcraft_doc::TextPart::Chars(Arc::from("")), rdrawcraft_doc::TextPart::Chars(Arc::from("x"))]).unwrap_err();
     assert!(mixed.contains("a new group with text of its own"), "{mixed}");
-    assert_eq!(with(vec![diacraft_doc::TextPart::Chars(Arc::from(""))]), Ok(()), "an empty run is no text");
+    assert_eq!(with(vec![rdrawcraft_doc::TextPart::Chars(Arc::from(""))]), Ok(()), "an empty run is no text");
     assert_eq!(with(Vec::new()), Ok(()), "no part is no text");
 }
 
@@ -931,7 +931,7 @@ fn an_inner_group_away_from_the_outers_corner_is_carried_into_its_frame_by_its_o
 /// nested, and none for a page whose new shapes are in no group.
 #[test]
 fn the_pass_that_finds_the_boxes_of_the_groups_takes_a_step_for_each_new_shape() {
-    use diacraft_odg::{OriginalPackage, WriteOptions, WriteWork, write_counted};
+    use rdrawcraft_odg::{OriginalPackage, WriteOptions, WriteWork, write_counted};
     let steps = |groups: usize, deep: usize| {
         let mut o = open(&Drawing::a4().page(&custom("s1", "1cm")));
         let first = o.index.next_id(0).unwrap();

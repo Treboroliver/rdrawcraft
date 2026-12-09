@@ -1,28 +1,28 @@
 //! What a drawing says of how its window shows it: whether the grid, the rulers, the guides and the connection points show (the View tab's Ruler, Grid and Guides
 //! boxes and its Visual Aids' Connection Points).
 //!
-//! **The settings are the drawing's**: the model holds them as a VSDX file's windows part holds them (`diacraft_doc::WindowFlags`, the
-//! flags of the drawing `Window`), so a save writes them in every format, and the engine says what a drawing shows ([`diacraft_engine::view`]): a drawing with no windows part
+//! **The settings are the drawing's**: the model holds them as a VSDX file's windows part holds them (`rdrawcraft_doc::WindowFlags`, the
+//! flags of the drawing `Window`), so a save writes them in every format, and the engine says what a drawing shows ([`rdrawcraft_engine::view`]): a drawing with no windows part
 //! shows what a new drawing shows (the grid, the rulers and the guides on, the connection points off), and one with a part shows its flags, with the grid and the rulers off,
 //! the guides on and the connection points off where its window holds no value.
 //!
 //! **The window is thin.** It shows what [`window_settings_of`] reads of the drawing when one is opened or made, and again after any command that changed the drawing's
-//! windows part (a batch, a program's `window.settings.set`: [`DiacraftApp::followed_window_settings`]); and a box turned runs the engine's `window.settings.set`, which
+//! windows part (a batch, a program's `window.settings.set`: [`RdrawcraftApp::followed_window_settings`]); and a box turned runs the engine's `window.settings.set`, which
 //! makes the drawing unsaved and **is no undo step** (the owner's ruling, 2026-11-22: "Unsaved, not undo"): Ctrl+Z goes on undoing the drawing's edits and leaves
 //! the boxes as they were turned (`crate::commands`). The window's own toggles ([`crate::state::UiState`]'s `show_grid` and the
 //! rest) are what it draws from, and always what the drawing shows when a command has ended.
 
 use std::sync::Arc;
 
-use diacraft_engine::doc::{Document, RawElement, WindowFlags};
-pub use diacraft_engine::view::{NEW_DRAWING, ViewSettings};
+use rdrawcraft_engine::doc::{Document, RawElement, WindowFlags};
+pub use rdrawcraft_engine::view::{NEW_DRAWING, ViewSettings};
 use serde_json::json;
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 
-/// What `doc` shows ([`diacraft_engine::view::view_settings`]).
+/// What `doc` shows ([`rdrawcraft_engine::view::view_settings`]).
 pub fn window_settings_of(doc: &Document) -> ViewSettings {
-    diacraft_engine::view::view_settings(doc)
+    rdrawcraft_engine::view::view_settings(doc)
 }
 
 /// The windows part a drawing holds: what the window compares, by pointer, to know that a command changed it.
@@ -39,7 +39,7 @@ pub(crate) fn same_part(a: Option<&Arc<RawElement>>, b: Option<&Arc<RawElement>>
     }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Shows the View settings `settings`: the four boxes of the View tab, and what the drawing area draws (hidden guides are not selected or dragged).
     pub(crate) fn show_window_settings(&mut self, settings: ViewSettings) {
         self.ui.show_grid = settings.grid;
@@ -50,7 +50,7 @@ impl DiacraftApp {
 
     /// A box of the View tab turned (`view.grid`, `view.rulers`, `view.guides`, `view.connectionPoints`), or the guides shown by a drag from a ruler: the window shows it,
     /// and **the drawing holds it** (`window.settings.set`: no undo step and no new revision, and the drawing is unsaved, so a save keeps it and closing asks first). A drawing that cannot
-    /// hold it (its file's windows part is one DiaCraft does not read) still shows it, and the status bar says why it is not kept. With no drawing open the window only shows it.
+    /// hold it (its file's windows part is one RDrawCraft does not read) still shows it, and the status bar says why it is not kept. With no drawing open the window only shows it.
     pub(crate) fn turn_view_settings(&mut self, change: WindowFlags) {
         if let Some(on) = change.grid {
             self.ui.show_grid = on;
@@ -94,7 +94,7 @@ impl DiacraftApp {
 
 #[cfg(test)]
 mod tests {
-    use diacraft_engine::doc::{RawAttrs, RawNode, VsdxHeld};
+    use rdrawcraft_engine::doc::{RawAttrs, RawNode, VsdxHeld};
 
     use super::*;
 
@@ -124,6 +124,6 @@ mod tests {
             RawElement { name: Arc::from("Window"), attrs: RawAttrs::from_pairs([("ID", "0"), ("WindowType", "Drawing")]), children: Vec::new() };
         let p = Arc::new(RawElement { children: vec![RawNode::Element(window)], ..RawElement::clone(&p) });
         doc.vsdx = Some(Arc::new(VsdxHeld { windows: Some(p), ..VsdxHeld::default() }));
-        assert_eq!(window_settings_of(&doc), diacraft_engine::view::NO_VALUE, "a drawing window that holds no value");
+        assert_eq!(window_settings_of(&doc), rdrawcraft_engine::view::NO_VALUE, "a drawing window that holds no value");
     }
 }

@@ -1,7 +1,7 @@
 //! Black and white: a print's colours as the greys of the same lightness, for the Print view's **Black and white**.
 //!
 //! **The grey of a colour** is its luma, `Y' = 0.299 R' + 0.587 G' + 0.114 B'`: the weights of ITU-R BT.601 on the sRGB-encoded values, the
-//! ones `ColorTransform::Gray` uses, worked in whole numbers by [`diacraft_color::luma`]. Everything a sheet draws is turned: fills, lines,
+//! ones `ColorTransform::Gray` uses, worked in whole numbers by [`rdrawcraft_color::luma`]. Everything a sheet draws is turned: fills, lines,
 //! gradients, patterns, shadows, text and pictures (each pixel), and the colours a theme gives, which reach the drawing as colours like any
 //! other. Alpha is kept, so what is see-through stays so. **Ours** (in `docs/editing-commands.md`): no specification says how a
 //! print in black and white is drawn (names the choice only), so it is a plain grayscale and not pure black on
@@ -33,7 +33,7 @@ pub(crate) fn gray_paint(paint: &Paint) -> Paint {
 /// `image` in greys, pixel by pixel, alpha kept (a premultiplied pixel stays one: its grey is never above its alpha).
 pub(crate) fn gray_pixmap(image: &Pixmap) -> Pixmap {
     let mut grey = image.clone();
-    diacraft_color::gray_pixels(grey.data_as_u8_slice_mut());
+    rdrawcraft_color::gray_pixels(grey.data_as_u8_slice_mut());
     grey
 }
 
@@ -136,8 +136,8 @@ impl<T: Target> Target for Grayed<'_, T> {
 
 #[cfg(test)]
 mod tests {
-    use diacraft_color::Rgba;
     use kurbo::Point;
+    use rdrawcraft_color::Rgba;
 
     use super::*;
     use crate::target::GradientKind;

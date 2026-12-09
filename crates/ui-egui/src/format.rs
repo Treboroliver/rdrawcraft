@@ -19,15 +19,15 @@
 //! selection formats the whole text, as the inventory has it: "the whole block when only clicked"), and open the box again with the same
 //! selection, so that the person goes on typing.
 
-use diacraft_engine::formatting::{Align, Case, Direction, MAX_SIZE_POINTS, RangeLook, Rgb, ShapeLook, VAlign, look_of, look_of_range};
-use diacraft_engine::{EngineError, Result, shown};
+use rdrawcraft_engine::formatting::{Align, Case, Direction, MAX_SIZE_POINTS, RangeLook, Rgb, ShapeLook, VAlign, look_of, look_of_range};
+use rdrawcraft_engine::{EngineError, Result, shown};
 use serde_json::{Map, Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::font_list::FontList;
 use crate::ribbon::spec::Press;
 
-/// The selection as the page on view has it (`DiacraftApp::selection_on_view`).
+/// The selection as the page on view has it (`RdrawcraftApp::selection_on_view`).
 pub(crate) enum OnView {
     /// No document is open.
     NoDocument,
@@ -128,7 +128,7 @@ impl FormatView {
 /// font database of the application, once its scan has ended, and the bundled `Ubuntu` before (and where nothing is shared). A view read before the scan ended is
 /// not the view read after it, so this is part of the key of every view. Never waits.
 fn fonts_ready() -> bool {
-    diacraft_engine::measure::measure_fonts_now().is_some()
+    rdrawcraft_engine::measure::measure_fonts_now().is_some()
 }
 
 impl FormatState {
@@ -143,9 +143,9 @@ impl FormatState {
 #[derive(Default)]
 pub struct FormatState {
     view: Option<FormatView>,
-    /// The faces the application is finding (`DiacraftApp::with_fonts`): while they are not in hand the window asks for a frame soon, so that the face the Font box
+    /// The faces the application is finding (`RdrawcraftApp::with_fonts`): while they are not in hand the window asks for a frame soon, so that the face the Font box
     /// names is read again when they are, with no edit and no change of selection.
-    pub(crate) shared: Option<diacraft_engine::measure::SharedFonts>,
+    pub(crate) shared: Option<rdrawcraft_engine::measure::SharedFonts>,
     /// What the characters selected in the text box that is open (or the run before its caret) are, and what it was read for.
     range: Option<(RangeKey, RangeLook)>,
     /// The machine's font families, found on a thread of their own the first time the Font box opens.
@@ -198,7 +198,7 @@ fn range_pressed(range: &RangeLook, press: Press) -> Option<Pressed> {
     }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Reads the formatting of the selection if the drawing or the selection has changed since it was read. Called before the ribbon is drawn.
     pub(crate) fn refresh_format_view(&mut self) {
         self.refresh_range();
@@ -376,8 +376,8 @@ impl DiacraftApp {
     /// of another page's takes a value typed in it for the wrong shape: `edit.select {ids: [1, 2]}`, `page.select {id: 2}` and a command, served in one frame by
     /// the control channel, did the first, and a pane drawn in that frame shows the second page's values. A person cannot reach it (the next frame drops a
     /// selection that is not of the page on view, `ensure_scene`), so this is for scripts, and it is a *refusal* and not a drop of the selection here: a command
-    /// and a pane must not change what the window holds. **Everything that pairs a page with the selection asks here** ([`DiacraftApp::selection_target`] for the
-    /// commands, [`DiacraftApp::selection_here`] for the panes, the formatting the controls show), so that there is one rule.
+    /// and a pane must not change what the window holds. **Everything that pairs a page with the selection asks here** ([`RdrawcraftApp::selection_target`] for the
+    /// commands, [`RdrawcraftApp::selection_here`] for the panes, the formatting the controls show), so that there is one rule.
     pub(crate) fn selection_on_view(&mut self) -> OnView {
         let Some(shown) = self.current_page() else { return OnView::NoDocument };
         let ids = self.ui.edit.selection().to_vec();
@@ -400,7 +400,7 @@ impl DiacraftApp {
     }
 
     /// The page the shapes selected are on and the shapes, for a command that acts on them: the selection's own page, and a refusal in words when that is not the
-    /// page on view (see [`DiacraftApp::selection_on_view`]).
+    /// page on view (see [`RdrawcraftApp::selection_on_view`]).
     pub(crate) fn selection_target(&mut self, cmd: &str) -> Result<(u32, Vec<u32>)> {
         let refused = |msg: &str| EngineError::BadParams { cmd: cmd.to_owned(), msg: msg.to_owned() };
         match self.selection_on_view() {
@@ -572,7 +572,7 @@ mod tests {
             case: Case::Normal,
             direction: Direction::LeftToRight,
             vertical: false,
-            fx: diacraft_engine::formatting::FxLook {
+            fx: rdrawcraft_engine::formatting::FxLook {
                 fill_pattern: 0,
                 fill_transparency: 0.0,
                 fill_background: None,

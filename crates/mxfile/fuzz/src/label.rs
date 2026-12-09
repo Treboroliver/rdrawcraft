@@ -11,9 +11,9 @@
 //! is empty and no two runs of a paragraph are alike; no character a run holds is one the clean takes out; a size is finite and above 0 and a paragraph count is at most the label's length
 //! (and its text at most three times it: a break is three bytes for one, or for the four of `<br>`); and a label is cut to the cap with the cut counted.
 
-use diacraft_mxfile::decode::keep_char;
-use diacraft_mxfile::html::{Label, Link, Options, read_html, read_plain, warn};
-use diacraft_mxfile::{DrawioError, Limits, Reading, Report};
+use rdrawcraft_mxfile::decode::keep_char;
+use rdrawcraft_mxfile::html::{Label, Link, Options, read_html, read_plain, warn};
+use rdrawcraft_mxfile::{DrawioError, Limits, Reading, Report};
 
 /// The pieces a recipe is made of: what real labels are made of, and what hostile ones are.
 const PIECES: &[&str] = &[

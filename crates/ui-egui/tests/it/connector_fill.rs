@@ -2,7 +2,7 @@
 //! 2026-11-26), so a person must be able to colour it from Home > Fill, from the Fill section of the Format Shape pane and from the transparency, pattern and gradient items, exactly
 //! as for a box. Each control is driven by the pointer as a person would, and what is checked is the document the commands changed and the picture the renderer makes of it.
 
-use diacraft_render::{Renderer, View};
+use rdrawcraft_render::{Renderer, View};
 use serde_json::{Value, json};
 
 use crate::editing::edit_window;
@@ -76,7 +76,7 @@ pub fn pixel(w: &Window, x: f64, y: f64) -> [u8; 3] {
 /// Where the connector's last vertex is, in paper inches: the centre of its square end.
 fn end_of(w: &Window, id: u32) -> (f64, f64) {
     let doc = w.state().session().document().unwrap();
-    let last = diacraft_engine::draw::connector_path(doc, page_id(w), id).unwrap().points.last().copied().unwrap();
+    let last = rdrawcraft_engine::draw::connector_path(doc, page_id(w), id).unwrap().points.last().copied().unwrap();
     (last.0, last.1)
 }
 
@@ -84,7 +84,7 @@ fn end_of(w: &Window, id: u32) -> (f64, f64) {
 fn the_fill_controls_are_enabled_for_a_connector_and_for_a_box() {
     let (mut w, _) = connector_window();
     assert!(is_enabled(&w, "ribbon.Home.FillColorGallery"), "Home > Fill acts on a connector");
-    // A connector DiaCraft makes has No Fill, so the pane has no transparency control yet (it belongs to a solid fill, as it does for a box); Solid fill gives the connector a fill and the control.
+    // A connector RDrawCraft makes has No Fill, so the pane has no transparency control yet (it belongs to a solid fill, as it does for a box); Solid fill gives the connector a fill and the control.
     for name in ["pane.format.fill.none", "pane.format.fill.solid", "pane.format.fill.gradient", "pane.format.fill.pattern"] {
         assert!(is_enabled(&w, name), "{name} acts on a connector");
     }
@@ -127,7 +127,7 @@ fn a_swatch_of_the_home_fill_menu_colours_the_inside_of_a_connectors_hollow_end_
 #[test]
 fn the_fill_menus_transparency_pattern_and_gradient_items_work_on_a_connector() {
     let (mut w, id) = connector_window();
-    // A colour first: the transparency is the fill's, and a connector DiaCraft makes has No Fill.
+    // A colour first: the transparency is the fill's, and a connector RDrawCraft makes has No Fill.
     hit(&mut w, "ribbon.Home.FillColorGallery");
     pick_swatch(&mut w, 5);
     hit(&mut w, "ribbon.Home.FillColorGallery");

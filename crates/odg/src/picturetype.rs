@@ -1,4 +1,4 @@
-//! The kinds of picture DiaCraft draws, told by the picture's own first bytes: **one table for the reader and the writer**. The reader judges
+//! The kinds of picture RDrawCraft draws, told by the picture's own first bytes: **one table for the reader and the writer**. The reader judges
 //! a picture by it (its content type, and the `ForeignType` it gives the shape), and the writer types a new picture by it (the manifest row's media type, and the extension of the
 //! entry's name). Two tables that had to be kept in step by hand were two chances for a picture the writer writes to read back as another kind, or as none (the review
 //!
@@ -35,7 +35,7 @@ pub(crate) const KINDS: [PictureKind; 5] = [
     PictureKind { media: "image/emf", ext: "emf", foreign: "EnhMetaFile" },
 ];
 
-/// The kind of a picture by its first bytes; `None` for a format DiaCraft does not draw.
+/// The kind of a picture by its first bytes; `None` for a format RDrawCraft does not draw.
 pub(crate) fn picture_kind(bytes: &[u8]) -> Option<PictureKind> {
     let at = match bytes {
         [0x89, b'P', b'N', b'G', ..] => 0,

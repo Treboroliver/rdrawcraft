@@ -9,7 +9,7 @@ struct Scratch(std::path::PathBuf);
 
 impl Scratch {
     fn new() -> Scratch {
-        let dir = std::env::temp_dir().join(format!("diacraft-mcp-check-before-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-mcp-check-before-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         Scratch(dir)
     }

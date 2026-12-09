@@ -8,12 +8,12 @@ use std::cell::RefCell;
 use std::collections::HashSet;
 use std::sync::OnceLock;
 
-use diacraft_calc::{
+use rdrawcraft_calc::{
     Budget, CellAddress, EvalCtx, EvalOptions, EvalResult, Evaluator, OperandMode, Value as Calc, evaluate_text_with, function_names, reference_name,
     spell_row,
 };
-use diacraft_doc::{CellAddr, CellClass, Document, FormulaSlot, Keying, Resolved, Resolver, RowKey, SheetRef, Source, ValueKind, keying};
-use diacraft_formula::{Expr, Formula};
+use rdrawcraft_doc::{CellAddr, CellClass, Document, FormulaSlot, Keying, Resolved, Resolver, RowKey, SheetRef, Source, ValueKind, keying};
+use rdrawcraft_formula::{Expr, Formula};
 use serde_json::{Value, json};
 
 use super::Counts;
@@ -229,7 +229,7 @@ fn from_of(doc: &Document, source: &Source) -> Option<FromView> {
         Source::Local | Source::Default => None,
         Source::Master(at) => {
             let id = match at.owner {
-                diacraft_doc::Owner::Master(id) | diacraft_doc::Owner::Page(id) => id,
+                rdrawcraft_doc::Owner::Master(id) | rdrawcraft_doc::Owner::Page(id) => id,
             };
             Some(FromView {
                 kind: "master",
@@ -245,9 +245,9 @@ fn from_of(doc: &Document, source: &Source) -> Option<FromView> {
             name: doc.style(*id).and_then(|s| s.name.clone().or_else(|| s.name_u.clone())).map(|n| n.to_string()),
             shape: None,
             family: family.map(|f| match f {
-                diacraft_doc::Family::Line => "line",
-                diacraft_doc::Family::Fill => "fill",
-                diacraft_doc::Family::Text => "text",
+                rdrawcraft_doc::Family::Line => "line",
+                rdrawcraft_doc::Family::Fill => "fill",
+                rdrawcraft_doc::Family::Text => "text",
             }),
         }),
     }
@@ -351,7 +351,7 @@ pub(crate) fn view(
 
 /// The address a reference names, with a named row spelled as the file spells it (**a row's name in a reference matches without regard to letter
 /// case**, which `cell_address` cannot see, having no document). A row the sheet reads under exactly the name is left as it is, whether it holds the cell or not and even when it is
-/// deleted here; otherwise the row the evaluator would read for the name is meant (`diacraft_calc::spell_row`: the nearer sheet, then the lower `IX`, then the earlier place), so
+/// deleted here; otherwise the row the evaluator would read for the name is meant (`rdrawcraft_calc::spell_row`: the nearer sheet, then the lower `IX`, then the earlier place), so
 /// that this reading and a formula's agree on the row. A name no row matches in any case is left as given (it names a cell that is not there, and reads its default).
 pub(crate) fn respell(res: &Resolver<'_>, sheet: &SheetRef, addr: CellAddr) -> CellAddr {
     let (Some(section), Some(RowKey::Name(name))) = (&addr.section, &addr.row) else { return addr };
@@ -391,7 +391,7 @@ mod tests {
 
     #[test]
     fn a_formula_that_calls_a_function_the_evaluator_does_not_have_is_found() {
-        let parse = |t: &str| diacraft_formula::parse(t);
+        let parse = |t: &str| rdrawcraft_formula::parse(t);
         assert!(!calls_unknown_function(&parse("IF(Width>1, GUARD(2), MAX(1,2))")));
         assert!(calls_unknown_function(&parse("1+FOOBAR(2)")));
         assert!(calls_unknown_function(&parse("IF(1, 2, nosuchthing(3))")), "in any letter case, nested");
@@ -401,13 +401,14 @@ mod tests {
 
     /// A shape of a document with `n` cells `User.R<i>` that each hold `2+3` and no value.
     fn doc_with_unsaved(n: u32) -> (Document, SheetRef) {
-        use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+        use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
         let mut shape = ShapeBuilder::new(1);
         for i in 0..n {
-            shape = shape.set(CellAddr::in_row("User", None, RowKey::name(&format!("R{i}")), "Value"), diacraft_doc::Cell::with_formula("2+3", None));
+            shape =
+                shape.set(CellAddr::in_row("User", None, RowKey::name(&format!("R{i}")), "Value"), rdrawcraft_doc::Cell::with_formula("2+3", None));
         }
         let doc = DocBuilder::new().page(1, PageBuilder::new().shape(shape)).build();
-        (doc, SheetRef::Shape(diacraft_doc::ShapeRef::top(diacraft_doc::Owner::Page(1), 0)))
+        (doc, SheetRef::Shape(rdrawcraft_doc::ShapeRef::top(rdrawcraft_doc::Owner::Page(1), 0)))
     }
 
     fn shown(ctx: &Ctx<'_, '_>, i: u32) -> String {

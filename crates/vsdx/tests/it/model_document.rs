@@ -8,10 +8,10 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{FaceName, RawAttrs};
-use diacraft_opc::xml::{self, El};
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, cell, shape};
-use diacraft_vsdx::{Kind, Variant};
+use rdrawcraft_doc::{FaceName, RawAttrs};
+use rdrawcraft_opc::xml::{self, El};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, cell, shape};
+use rdrawcraft_vsdx::{Kind, Variant};
 
 use crate::model_writer::{DOC, model_write, model_write_as, parts, visit};
 use crate::read_ok;
@@ -130,7 +130,7 @@ fn a_font_table_the_file_had_empty_is_not_written() {
     document_shape(parts(&written.bytes).get(DOC).unwrap(), true);
     assert!(read_ok(&written.bytes).0.fonts.is_empty());
     assert!(
-        diacraft_vsdx::compare_content(&bytes, &written.bytes, &diacraft_vsdx::Limits::default())
+        rdrawcraft_vsdx::compare_content(&bytes, &written.bytes, &rdrawcraft_vsdx::Limits::default())
             .unwrap()
             .shown
             .iter()

@@ -1,15 +1,15 @@
-//! **Swimlanes held in the cells another program writes are laid out as DiaCraft's own** (`docs/editing-commands.md`). Every vector is a model built by hand
-//! here with the cells the specifications give for lists and containers and none of DiaCraft's rows: a shape typed `List` by `User.msvStructureType` that holds containers under code 2 of its
+//! **Swimlanes held in the cells another program writes are laid out as RDrawCraft's own** (`docs/editing-commands.md`). Every vector is a model built by hand
+//! here with the cells the specifications give for lists and containers and none of RDrawCraft's rows: a shape typed `List` by `User.msvStructureType` that holds containers under code 2 of its
 //! `Relationships`, each naming it back under 5, in the formula's order, a frame that holds the lists under code 1
 //! (B1), and, in the second family, the masters the cross-functional samples are made of (C2: `CFF Container`, `Swimlane List`, `Phase List`, `Swimlane`,
-//! `Separator`). Each model is written by DiaCraft's VSDX writer and opened as a file; no sample file is read. An insert and a resize lay the lanes out, and **the file's own shapes are
-//! given no row of DiaCraft's**.
+//! `Separator`). Each model is written by RDrawCraft's VSDX writer and opened as a file; no sample file is read. An insert and a resize lay the lanes out, and **the file's own shapes are
+//! given no row of RDrawCraft's**.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, CellName, Document, Links, Master, Row, RowKey, Section, Shape, ShapeType, SharedVec, Sheet, Value};
-use diacraft_engine::Session;
-use diacraft_testkit::fixtures::blank_document;
+use rdrawcraft_doc::{Cell, CellAddr, CellName, Document, Links, Master, Row, RowKey, Section, Shape, ShapeType, SharedVec, Sheet, Value};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::fixtures::blank_document;
 use serde_json::{Value as Json, json};
 
 use crate::container::{assert_box, boxed, members};
@@ -124,9 +124,9 @@ fn model(shapes: Vec<Shape>, masters: Vec<Master>) -> Document {
     d
 }
 
-/// The model written by DiaCraft's VSDX writer and opened as a file. → the session, the folder (kept while the session works on the file) and the file's path.
+/// The model written by RDrawCraft's VSDX writer and opened as a file. → the session, the folder (kept while the session works on the file) and the file's path.
 fn opened(d: &Document) -> (Session, Dir, String) {
-    let bytes = diacraft_vsdx::write(d, None).unwrap();
+    let bytes = rdrawcraft_vsdx::write(d, None).unwrap();
     let dir = Dir::new();
     let path = dir.write("lanes.vsdx", &bytes);
     let mut s = Session::new();
@@ -138,11 +138,11 @@ fn ids_of(list: &Json) -> Vec<u32> {
     list.as_array().unwrap().iter().map(|l| u32::try_from(l["id"].as_u64().unwrap()).unwrap()).collect()
 }
 
-/// No row of DiaCraft's is on the shapes `ids`: what they are, and which way a list runs, are read from the file's own cells.
+/// No row of RDrawCraft's is on the shapes `ids`: what they are, and which way a list runs, are read from the file's own cells.
 fn assert_no_rows_of_ours(s: &Session, ids: &[u32]) {
     for id in ids {
-        for row in ["DiaCraftSwimlane", "DiaCraftListDirection", "DiaCraftContainerHeading", "DiaCraftContainerStyle"] {
-            assert_eq!(user_text(doc(s), *id, row), "", "shape {id} of the file was given DiaCraft's row {row}");
+        for row in ["RDrawCraftSwimlane", "RDrawCraftListDirection", "RDrawCraftContainerHeading", "RDrawCraftContainerStyle"] {
+            assert_eq!(user_text(doc(s), *id, row), "", "shape {id} of the file was given RDrawCraft's row {row}");
         }
     }
 }
@@ -316,7 +316,7 @@ fn a_files_lane_dragged_moved_or_deleted_is_put_in_its_place_and_the_others_clos
     // A turn would leave the lanes' own drawing across them: it is refused in words, and nothing changes.
     let before = boxed(doc(&s), 4);
     let e = s.execute("swimlane.orientation", &json!({"orientation": "vertical"})).unwrap_err().to_string();
-    assert!(e.contains("drawn by another program") && e.contains("Orientation turns the swimlanes DiaCraft made"), "{e}");
+    assert!(e.contains("drawn by another program") && e.contains("Orientation turns the swimlanes RDrawCraft made"), "{e}");
     assert_box("nothing turned", boxed(doc(&s), 4), before);
 }
 

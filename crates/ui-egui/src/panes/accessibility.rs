@@ -7,14 +7,14 @@
 //! that was cut (past 10,000 findings or the walk of 400,000 shapes) is not made again by itself: the drawing is too big to check after every edit, so the pane says so and Recheck does it.
 //! The pane lists at most [`MAX_ITEMS`] items of a rule (the command lists them all). Nothing here changes the drawing: the fixes open the places that do.
 //!
-//! The Tips group of the Office checker is not drawn: DiaCraft's five rules are errors and warnings.
+//! The Tips group of the Office checker is not drawn: RDrawCraft's five rules are errors and warnings.
 
 use std::sync::Arc;
 
 use egui::{Align2, CornerRadius, RichText, Sense, Stroke, StrokeKind, Ui, vec2};
 use serde_json::{Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::comments_ui::text_button;
 use crate::panes::Pane;
 use crate::theme::{self, Tokens, size};
@@ -41,8 +41,8 @@ impl FindingView {
     /// What the item says: the shape's name and its page, or the page's name.
     fn label(&self) -> String {
         match self.shape {
-            Some(_) => format!("{} ({})", diacraft_engine::shown(&self.name, 40), diacraft_engine::shown(&self.page_name, 24)),
-            None => diacraft_engine::shown(&self.name, 40),
+            Some(_) => format!("{} ({})", rdrawcraft_engine::shown(&self.name, 40), rdrawcraft_engine::shown(&self.page_name, 24)),
+            None => rdrawcraft_engine::shown(&self.name, 40),
         }
     }
 
@@ -198,7 +198,7 @@ fn fix_words(action: &str) -> &'static str {
     }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The check as it stands for the drawing now, **made when there is none for this revision** and `again` allows it (a check that was cut is made again only on request).
     fn access_check(&mut self, again: bool) -> Option<Arc<Checked>> {
         self.session.document()?;
@@ -236,16 +236,16 @@ impl DiacraftApp {
 
     /// `window.showFinding`: goes to the finding's page and selects its shape (a page's finding shows the page), marks the finding in the pane and opens the pane. A finding the last check
     /// does not have is refused in words.
-    pub(crate) fn show_finding_command(&mut self, rule: &str, page: u32, shape: Option<u32>, row: Option<Value>) -> diacraft_engine::Result<()> {
+    pub(crate) fn show_finding_command(&mut self, rule: &str, page: u32, shape: Option<u32>, row: Option<Value>) -> rdrawcraft_engine::Result<()> {
         const ID: &str = "window.showFinding";
-        let bad = |msg: String| diacraft_engine::EngineError::BadParams { cmd: ID.to_owned(), msg };
+        let bad = |msg: String| rdrawcraft_engine::EngineError::BadParams { cmd: ID.to_owned(), msg };
         let checked = self.access_check(true).ok_or_else(|| bad("no document open".to_owned()))?;
         let found =
             checked.findings.iter().find(|f| f.rule == rule && f.page == page && f.shape == shape && row.as_ref().is_none_or(|r| *r == f.row));
         let Some(found) = found else {
             return Err(bad(format!(
                 "no finding of the rule `{}` on page {page}{}",
-                diacraft_engine::shown(rule, 48),
+                rdrawcraft_engine::shown(rule, 48),
                 shape.map_or(String::new(), |s| format!(" for shape {s}"))
             )));
         };

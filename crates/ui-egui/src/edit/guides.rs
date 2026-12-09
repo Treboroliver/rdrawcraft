@@ -14,14 +14,14 @@
 //! that runs across it; a guide is hidden, and cannot be taken hold of, while the Guides box is off; a drag out of a ruler with the box off shows the
 //! guides again, so that the guide made is seen; the new guide is selected.
 
-use diacraft_engine::snap::{Axis, GuideLine, SlantedGuide};
 use egui::{CornerRadius, CursorIcon, Painter, Pos2, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
+use rdrawcraft_engine::snap::{Axis, GuideLine, SlantedGuide};
 use serde_json::json;
 
 use super::geom::P;
 use super::snapping::sent;
 use super::{Cx, HIT_REACH, inch};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::canvas::grid::ruler_label;
 use crate::theme::{self, Tokens};
 
@@ -59,7 +59,7 @@ fn along(axis: Axis, p: P) -> f64 {
 }
 
 /// The `ID`s of the shapes held to guide `id` on `page`: the shapes of the page's `Connect` rows from an alignment cell to it.
-pub(crate) fn held_by(doc: &diacraft_engine::doc::Document, page: u32, id: u32) -> Vec<u32> {
+pub(crate) fn held_by(doc: &rdrawcraft_engine::doc::Document, page: u32, id: u32) -> Vec<u32> {
     let Some(part) = doc.page(page) else { return Vec::new() };
     let mut held: Vec<u32> = part
         .connects
@@ -73,7 +73,7 @@ pub(crate) fn held_by(doc: &diacraft_engine::doc::Document, page: u32, id: u32) 
     held
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The guides of `page` as the snap reads them, if they are read for the drawing as it is now.
     fn guides_now(&self, page: u32) -> &[GuideLine] {
         let key = (self.ui.generation, self.session.revision(), page);
@@ -266,7 +266,7 @@ impl DiacraftApp {
                 self.ui.edit.ruler = Some(RulerDrag { axis, at: None });
                 // A guide made with the guides hidden would not be seen: the drag shows them (ours), as the box would, so the drawing holds it.
                 if !self.ui.show_guides {
-                    self.turn_view_settings(diacraft_engine::doc::WindowFlags { guides: Some(true), ..Default::default() });
+                    self.turn_view_settings(rdrawcraft_engine::doc::WindowFlags { guides: Some(true), ..Default::default() });
                 }
             }
             let ours = self.ui.edit.ruler.is_some_and(|r| r.axis == axis);
@@ -313,7 +313,7 @@ impl DiacraftApp {
     /// Delete on a selected guide: `guide.delete`. A guide that shapes are glued to is refused by the engine; the window says why
     /// in the status bar and the guide stays, selected.
     pub(crate) fn delete_guide(&mut self, page: u32, id: u32) {
-        let glued = self.session.document().is_some_and(|doc| diacraft_engine::snap::hold::held_to(doc, page, id));
+        let glued = self.session.document().is_some_and(|doc| rdrawcraft_engine::snap::hold::held_to(doc, page, id));
         match self.execute("guide.delete", &json!({"id": id, "page": page})) {
             Ok(_) => self.ui.edit.guide = None,
             // The engine's words name a command; the person is told what to do instead.

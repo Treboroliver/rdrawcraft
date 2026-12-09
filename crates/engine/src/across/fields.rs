@@ -3,7 +3,7 @@
 //! A program that reads a VSDX file takes a field row with an empty `Format` for a field that shows nothing (an empty picture gives empty text), a text with no `U` for a number it cannot read,
 //! and a date with no `U` for the same. The rows a drawing may hold that lack what the file needs are of three kinds, none of which is made by this build's `text.insert_field` any more:
 //!
-//! * **The rows an `.odg` gives** (`diacraft_odg`'s reader): a `Value` cell alone, whose formula is `PAGENUMBER()`, `PAGECOUNT()`, `FILENAME()` or `NOW()` and whose value is the text the field showed
+//! * **The rows an `.odg` gives** (`rdrawcraft_odg`'s reader): a `Value` cell alone, whose formula is `PAGENUMBER()`, `PAGECOUNT()`, `FILENAME()` or `NOW()` and whose value is the text the field showed
 //!   (`5`, `plan.odg`, `11/27/2026 3:28 PM`): no `Type`, no `Format` and no unit.
 //! * **The rows of an older build**: a field made with an empty `Format`, a master of the Organization Chart Shapes with two of them, and the cached text of an instance's own `F="Inh"` row with no `U`.
 //! * **The row a program of another kind wrote**, with a picture or without, whose text says no unit.
@@ -11,7 +11,7 @@
 //! **What a row is given** is what a row this build makes has, and nothing a row already says is changed: the `Type` of the field's kind (the cell's own, or the kind of the formula for a row with none:
 //! a number for the page number and the page count, a date for `NOW()` and the document dates, a text for the rest), the `Format` of that kind (`default_format`: `@`, `esc(0)` or `{<211>}`, and
 //! `h:mm tt` for a time that shows no date) in a cell of its own that says `STR`, and **`STR` on a text** in `Value`. A date that shows as text no `U` says (`11/27/2026 3:28 PM`) is given `U` `DATE` and
-//! the date as `YYYY-MM-DDThh:mm:ss`, read from the text when it reads as a date of the forms DiaCraft reads (`draw::shapedata`) and, when it does not (a time, a date in another
+//! the date as `YYYY-MM-DDThh:mm:ss`, read from the text when it reads as a date of the forms RDrawCraft reads (`draw::shapedata`) and, when it does not (a time, a date in another
 //! language), **from the drawing's own times** (its modification time, then its creation time: a saved `NOW()` is the moment of the save), so that the rows are the same whenever the
 //! save is made; a drawing that holds neither keeps the text it has. A number says no unit.
 //!
@@ -22,7 +22,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, FormulaSlot, Reading, Row, Shape, Value};
+use rdrawcraft_doc::{Cell, CellName, Document, FormulaSlot, Reading, Row, Shape, Value};
 
 use super::hold::rewrite_shapes;
 use crate::draw::fields::{Kind, default_format, prop_kind};
@@ -40,8 +40,8 @@ impl Times {
     /// The modification time of the drawing, else its creation time, in the form a date cell holds.
     fn of(doc: &Document) -> Times {
         let canon = |text: &Option<Arc<str>>| {
-            let serial = diacraft_calc::iso_to_serial(text.as_deref()?)?;
-            diacraft_calc::serial_to_iso(serial)
+            let serial = rdrawcraft_calc::iso_to_serial(text.as_deref()?)?;
+            rdrawcraft_calc::serial_to_iso(serial)
         };
         Times { own: canon(&doc.props.modified).or_else(|| canon(&doc.props.created)) }
     }
@@ -65,7 +65,7 @@ fn time_only(shown: &str) -> bool {
 
 /// The date a field's text says, as `YYYY-MM-DDThh:mm:ss`: the text read as a date, or the drawing's own time.
 fn date_of(shown: &str, times: &Times) -> Option<String> {
-    let read = date_text(shown).and_then(|iso| diacraft_calc::iso_to_serial(&iso)).and_then(diacraft_calc::serial_to_iso);
+    let read = date_text(shown).and_then(|iso| rdrawcraft_calc::iso_to_serial(&iso)).and_then(rdrawcraft_calc::serial_to_iso);
     read.or_else(|| times.own.clone())
 }
 
@@ -102,7 +102,7 @@ fn fitted_row(row: &Row, inherits: bool, times: &Times) -> Option<Row> {
     }
     // The picture of the field's kind where there is none: an empty one of the row's own, or none where no master gives one.
     let picture = || {
-        if kind == Kind::Date && time_only(shown) { diacraft_calc::field_picture(TIME_PICTURE) } else { default_format(kind).to_owned() }
+        if kind == Kind::Date && time_only(shown) { rdrawcraft_calc::field_picture(TIME_PICTURE) } else { default_format(kind).to_owned() }
     };
     match row.cells.get("Format") {
         Some(cell) if is_blank_constant(cell) => {

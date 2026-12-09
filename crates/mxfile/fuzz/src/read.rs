@@ -12,9 +12,9 @@
 
 use std::collections::HashSet;
 
-use diacraft_mxfile::cells::{Graph, Link, Role};
-use diacraft_mxfile::file::{self, PageSource};
-use diacraft_mxfile::{Limits, ReadWork, Reading, read_counted};
+use rdrawcraft_mxfile::cells::{Graph, Link, Role};
+use rdrawcraft_mxfile::file::{self, PageSource};
+use rdrawcraft_mxfile::{Limits, ReadWork, Reading, read_counted};
 
 /// Whether `v` is a number a length may be within `max`.
 fn within(v: f64, max: f64) -> bool {
@@ -27,7 +27,7 @@ fn has_box(role: Role) -> bool {
 }
 
 /// Whether every number of one cell is finite and within the cap, its box has a size that is not below 0 and its geometry holds the cap of points.
-fn numbers_hold(c: &diacraft_mxfile::cells::Cell, limits: &Limits) -> Result<(), String> {
+fn numbers_hold(c: &rdrawcraft_mxfile::cells::Cell, limits: &Limits) -> Result<(), String> {
     let max = limits.max_coord_px;
     if !within(c.frame.x, max) || !within(c.frame.y, max) {
         return Err(format!("the frame of {:?} is {:?}", c.id, c.frame));
@@ -54,7 +54,7 @@ fn numbers_hold(c: &diacraft_mxfile::cells::Cell, limits: &Limits) -> Result<(),
 }
 
 /// Whether the role of a cell agrees with its flags, its geometry and its parent.
-fn role_holds(g: &Graph, id: diacraft_mxfile::cells::CellId, root: diacraft_mxfile::cells::CellId) -> Result<(), String> {
+fn role_holds(g: &Graph, id: rdrawcraft_mxfile::cells::CellId, root: rdrawcraft_mxfile::cells::CellId) -> Result<(), String> {
     let Some(c) = g.cell(id) else { return Err("a cell that is not there".to_owned()) };
     let relative = c.geometry.as_deref().is_some_and(|geo| geo.relative);
     let parent_role = c.parent.and_then(|p| g.cell(p)).map(|p| p.role);

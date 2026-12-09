@@ -1,7 +1,7 @@
 //! The desktop's store: craft-settings keeps `config.toml`, and the files beside it are files of a folder.
 //!
-//! **Where:** the folder rules are craft-settings' (an `OpenOptions::location` of `Dir`, then `DIACRAFT_CONFIG_DIR`, a `portable` file next to the program, then the platform's folder),
-//! with the one addition that `DIACRAFT_NO_PREFS` set to anything, empty too, is [`Location::Memory`]: nothing is read or written ([`location_for`]). An empty `DIACRAFT_CONFIG_DIR`
+//! **Where:** the folder rules are craft-settings' (an `OpenOptions::location` of `Dir`, then `RDRAWCRAFT_CONFIG_DIR`, a `portable` file next to the program, then the platform's folder),
+//! with the one addition that `RDRAWCRAFT_NO_PREFS` set to anything, empty too, is [`Location::Memory`]: nothing is read or written ([`location_for`]). An empty `RDRAWCRAFT_CONFIG_DIR`
 //! is craft-settings' own way to the same.
 //!
 //! **Hostile files.** craft-settings reads `config.toml` whole, so a file is looked at before it opens: one past [`MAX_CONFIG_BYTES`], or that is not UTF-8 text, is moved aside
@@ -28,8 +28,8 @@ use super::sections::Prefs;
 use super::{MAX_CONFIG_BYTES, many_keys_note, newer_note, too_many_keys};
 use crate::shown;
 
-/// The variable that opens no file and writes none (set to anything, as `DIACRAFT_NO_SPLASH` is).
-pub const NO_PREFS: &str = "DIACRAFT_NO_PREFS";
+/// The variable that opens no file and writes none (set to anything, as `RDRAWCRAFT_NO_SPLASH` is).
+pub const NO_PREFS: &str = "RDRAWCRAFT_NO_PREFS";
 
 /// The folder of the files beside `config.toml`.
 const PROOFING_DIR: &str = "proofing";
@@ -79,7 +79,7 @@ impl OpenOptions {
     }
 }
 
-/// [`Location::Memory`] when `DIACRAFT_NO_PREFS` is set to anything (the empty text too), else [`Location::Auto`], where craft-settings reads `DIACRAFT_CONFIG_DIR` itself (set
+/// [`Location::Memory`] when `RDRAWCRAFT_NO_PREFS` is set to anything (the empty text too), else [`Location::Auto`], where craft-settings reads `RDRAWCRAFT_CONFIG_DIR` itself (set
 /// but empty: nothing read or written).
 pub fn location_for(env: &dyn Fn(&str) -> Option<OsString>) -> Location {
     if env(NO_PREFS).is_some() { Location::Memory } else { Location::Auto }
@@ -281,7 +281,7 @@ impl Lock {
                 Err(fs::TryLockError::Error(_)) => return Ok(Lock(None)),
             }
         }
-        Err(PrefsError::Io("another program has been changing DiaCraft's word lists for ten seconds; try again in a moment".to_owned()))
+        Err(PrefsError::Io("another program has been changing RDrawCraft's word lists for ten seconds; try again in a moment".to_owned()))
     }
 }
 

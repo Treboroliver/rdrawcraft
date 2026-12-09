@@ -7,7 +7,7 @@
 //! (`Prop` and `User`) that the shape does not hold itself, the shape gets a copy, and the shape's own rows stay as they are. Shape data and user cells are
 //! never lost.
 //!
-//! **Where the master is.** The master's body is in DiaCraft's document file, which a LibreOffice save drops: then there is no master to copy
+//! **Where the master is.** The master's body is in RDrawCraft's document file, which a LibreOffice save drops: then there is no master to copy
 //! from and the shape keeps what it holds (the spec question of the report: where the copies come from after such a save).
 //!
 //! **The work.** One walk of each page that has a stale link (charged by the shapes it visits), the shapes found by an index of the links by `ID`, the masters by
@@ -16,7 +16,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Master, Row, Section, Shape};
+use rdrawcraft_doc::{Document, Master, Row, Section, Shape};
 
 use super::Reader;
 use crate::error::OdgError;
@@ -55,7 +55,7 @@ pub(super) fn keep_copies(r: &mut Reader, doc: &mut Document, index: &ShapeIndex
         let mut shape_maps: HashMap<u32, HashMap<u32, &Shape>> = HashMap::new();
         for hit in &found {
             let Some(&mi) = hit.master.and_then(|m| by_id.get(&m)) else {
-                r.warn_counted("diacraft_stale_link_without_master", 1, || {
+                r.warn_counted("rdrawcraft_stale_link_without_master", 1, || {
                     "a link to a master went stale and the file holds no body of that master, so there is nothing to keep copies of".to_owned()
                 });
                 continue;
@@ -99,7 +99,7 @@ struct Hit {
 }
 
 /// The shapes of a page whose `ID` is in `links`, with the path to each: one walk, the visits charged, a stack of its own.
-fn find(r: &mut Reader, shapes: &diacraft_doc::ShapeList, links: &HashMap<u32, MasterLink>) -> Result<Vec<Hit>, OdgError> {
+fn find(r: &mut Reader, shapes: &rdrawcraft_doc::ShapeList, links: &HashMap<u32, MasterLink>) -> Result<Vec<Hit>, OdgError> {
     let mut out: Vec<Hit> = Vec::new();
     // Each entry: the shape, its path, and the master of the nearest instance above it (a member's link is to that master).
     let mut stack: Vec<(&Shape, Vec<usize>, Option<u32>)> = Vec::new();
@@ -119,7 +119,7 @@ fn find(r: &mut Reader, shapes: &diacraft_doc::ShapeList, links: &HashMap<u32, M
         }
         let below = own_master.or(above);
         for (i, child) in shape.children.iter().enumerate().rev() {
-            if path.len() >= diacraft_doc::MAX_SHAPE_DEPTH {
+            if path.len() >= rdrawcraft_doc::MAX_SHAPE_DEPTH {
                 break;
             }
             let mut next = path.clone();
@@ -147,7 +147,7 @@ fn ids_of<'m>(r: &mut Reader, master: &'m Master) -> Result<HashMap<u32, &'m Sha
     while let Some((shape, depth)) = stack.pop() {
         r.take_items(1)?;
         map.entry(shape.id).or_insert(shape);
-        if depth < diacraft_doc::MAX_SHAPE_DEPTH {
+        if depth < rdrawcraft_doc::MAX_SHAPE_DEPTH {
             stack.extend(shape.children.iter().rev().map(|c| (&**c, depth + 1)));
         }
     }
@@ -167,7 +167,7 @@ fn inherited_rows(r: &mut Reader, source: &Shape) -> Result<Rows, OdgError> {
 
 /// Puts the copies into the shape at `path`: a row the shape does not hold (by its name, or by its `IX` where it has none) is added to its section of the name,
 /// which is made when the shape has none; the shape's own rows stay as they are.
-fn put_rows(r: &mut Reader, shapes: &mut diacraft_doc::ShapeList, path: &[usize], rows: Rows) -> Result<(), OdgError> {
+fn put_rows(r: &mut Reader, shapes: &mut rdrawcraft_doc::ShapeList, path: &[usize], rows: Rows) -> Result<(), OdgError> {
     let Some(shape) = shape_at(shapes, path) else { return Ok(()) };
     let sheet = Arc::make_mut(&mut shape.sheet);
     for (name, copies) in rows {
@@ -175,8 +175,8 @@ fn put_rows(r: &mut Reader, shapes: &mut diacraft_doc::ShapeList, path: &[usize]
             Some(at) => at,
             None => {
                 r.take_items(1)?;
-                if sheet.sections.len() >= diacraft_doc::MAX_SECTIONS_PER_SHEET {
-                    return Err(OdgError::TooComplex { what: "sections in one sheet", max: diacraft_doc::MAX_SECTIONS_PER_SHEET as u64 });
+                if sheet.sections.len() >= rdrawcraft_doc::MAX_SECTIONS_PER_SHEET {
+                    return Err(OdgError::TooComplex { what: "sections in one sheet", max: rdrawcraft_doc::MAX_SECTIONS_PER_SHEET as u64 });
                 }
                 sheet.sections.push(Arc::new(Section::new(name, None)));
                 sheet.sections.len() - 1
@@ -196,7 +196,7 @@ fn put_rows(r: &mut Reader, shapes: &mut diacraft_doc::ShapeList, path: &[usize]
 }
 
 /// The shape at `path` in `shapes`, mutably.
-fn shape_at<'s>(shapes: &'s mut diacraft_doc::ShapeList, path: &[usize]) -> Option<&'s mut Shape> {
+fn shape_at<'s>(shapes: &'s mut rdrawcraft_doc::ShapeList, path: &[usize]) -> Option<&'s mut Shape> {
     let (first, rest) = path.split_first()?;
     let mut shape = Arc::make_mut(shapes.get_mut(*first)?);
     for i in rest {
@@ -207,7 +207,7 @@ fn shape_at<'s>(shapes: &'s mut diacraft_doc::ShapeList, path: &[usize]) -> Opti
 
 #[cfg(test)]
 mod tests {
-    use diacraft_doc::{CellName, Page, ShapeList, Value};
+    use rdrawcraft_doc::{CellName, Page, ShapeList, Value};
 
     use super::*;
     use crate::index::{PageShapes, PageSource, ReadCost};
@@ -215,7 +215,7 @@ mod tests {
 
     fn row(name: &str, value: &str) -> Arc<Row> {
         let mut row = Row { name: Some(Arc::from(name)), ..Row::default() };
-        row.cells.insert(CellName::new("Value"), diacraft_doc::Cell::constant(Value::from_text(value)));
+        row.cells.insert(CellName::new("Value"), rdrawcraft_doc::Cell::constant(Value::from_text(value)));
         Arc::new(row)
     }
 
@@ -296,7 +296,7 @@ mod tests {
         let mut r = Reader::new(&limits);
         keep_copies(&mut r, &mut doc, &index_of(&[(10, (Some(7), None)), (11, (Some(99), None))])).unwrap();
         assert_eq!(*doc.pages.get(0).unwrap(), before);
-        assert_eq!(r.report.warning_counts.get("diacraft_stale_link_without_master"), Some(&1));
+        assert_eq!(r.report.warning_counts.get("rdrawcraft_stale_link_without_master"), Some(&1));
     }
 
     /// A member of an instance gets the rows of the master's shape that has the `ID` it stood for, at any depth of the master, the first of an `ID` winning; the master
@@ -345,9 +345,9 @@ mod tests {
         let mut r = Reader::new(&limits);
         keep_copies(&mut r, &mut doc, &index_of(&[(3, (None, Some(1))), (5, (None, Some(404)))])).unwrap();
         assert_eq!(*doc.pages.get(0).unwrap(), before);
-        assert_eq!(r.report.warning_counts.get("diacraft_stale_link_without_master"), Some(&1), "the member that has no master above it is said");
+        assert_eq!(r.report.warning_counts.get("rdrawcraft_stale_link_without_master"), Some(&1), "the member that has no master above it is said");
         // Nested to the depth a model keeps, and one past it: the walk of the page stops, the deepest shape is not found.
-        let depth = diacraft_doc::MAX_SHAPE_DEPTH;
+        let depth = rdrawcraft_doc::MAX_SHAPE_DEPTH;
         let mut deepest = shape(1000, &[]);
         for k in 0..depth {
             let mut outer = shape(2000 + k as u32, &[]);
@@ -380,7 +380,7 @@ mod tests {
     /// The master's shapes are mapped to the depth a model keeps: a shape at that depth is found, and one past it is not.
     #[test]
     fn the_shapes_of_a_master_are_mapped_to_the_depth_a_model_keeps() {
-        let depth = diacraft_doc::MAX_SHAPE_DEPTH;
+        let depth = rdrawcraft_doc::MAX_SHAPE_DEPTH;
         // A chain of `depth + 1` shapes whose ids are 1 (the top) to `depth + 1`; the one at level `depth` has a row, and so has the one past it.
         let mut chain = shape(depth as u32 + 1, &[("Past", "p")]);
         for level in (1..=depth as u32).rev() {
@@ -463,7 +463,7 @@ mod tests {
             let (done, _) = run(&mut doc, &index_of(&[(10, (Some(7), None))]));
             (done, doc)
         };
-        let most = diacraft_doc::MAX_SECTIONS_PER_SHEET;
+        let most = rdrawcraft_doc::MAX_SECTIONS_PER_SHEET;
         let (done, doc) = with_sections(most - 1);
         assert!(done.is_ok(), "room for one more");
         let held = doc.pages.get(0).unwrap().shapes.get(0).unwrap().clone();

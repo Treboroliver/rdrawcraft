@@ -2,20 +2,20 @@
 //!
 //! A style holds row 0 alone, so a reader of a VSDX file takes a cell that a `Character` or `Paragraph` row of `IX` 1 or more lacks from the master's row of that `IX` and from nowhere else, and
 //! reads it as 0 where there is none: a `FontScale` of 0 piles the letters of the run on one another, a `HorzAlign` of 0 puts the paragraph at the left, a `SpLine` of 0 closes its lines up. This
-//! program draws such a cell with the value its renderer assumes (`diacraft_doc::root_text::CELLS`). The rows the program makes are whole (`text.format`'s rows past the first, the rows of the
+//! program draws such a cell with the value its renderer assumes (`rdrawcraft_doc::root_text::CELLS`). The rows the program makes are whole (`text.format`'s rows past the first, the rows of the
 //! built-in masters); the rows a drawing may hold that are not:
 //!
-//! * **The rows an `.odg` gives** (`diacraft_odg`'s reader): a run's row holds the cells its style says (the face, the size, the weight), and a paragraph's its alignment.
+//! * **The rows an `.odg` gives** (`rdrawcraft_odg`'s reader): a run's row holds the cells its style says (the face, the size, the weight), and a paragraph's its alignment.
 //! * **The rows of an older build**: a master of the Organization Chart Shapes, of C4, of the network labels, and a run that build's `text.format` made in a drawing whose root stated few cells.
 //!
-//! **Whose rows they are**: only a drawing whose rows are DiaCraft's to state is given any (`diacraft_doc::root_text::rows_are_ours_to_state`): one that came from no VSDX package, or
+//! **Whose rows they are**: only a drawing whose rows are RDrawCraft's to state is given any (`rdrawcraft_doc::root_text::rows_are_ours_to_state`): one that came from no VSDX package, or
 //! whose root is the one an earlier build made, as the model writer says of the root. **A drawing that came from a VSDX package with any other root holds the file's own rows**, which every route
 //! writes as they were read, as a save into the file does: a program that wrote a row with a size and a style alone left the rest to the master's row of its `IX`, and the rest is no cell to make up
-//! for it (an unedited visit through `.diacraft` gave 12 files of the corpus 1,268 cells).
+//! for it (an unedited visit through `.rdrawcraft` gave 12 files of the corpus 1,268 cells).
 //!
-//! **What a row is given** is each cell of `diacraft_doc::root_text::row_cells` that it lacks and that it would not take from elsewhere (a master's row of its `IX`, the row of a style), with the
+//! **What a row is given** is each cell of `rdrawcraft_doc::root_text::row_cells` that it lacks and that it would not take from elsewhere (a master's row of its `IX`, the row of a style), with the
 //! value the drawing itself reads for it: the renderer's (the table's), and for the text of an `.odg` the format's, **a paragraph that states no alignment is left-aligned**
-//! (`diacraft_doc::root_text::odf_row_value`). A cell the row holds is never changed, row 0 (which leans on the styles) is left as it is, and a deleted row is left.
+//! (`rdrawcraft_doc::root_text::odf_row_value`). A cell the row holds is never changed, row 0 (which leans on the styles) is left as it is, and a deleted row is left.
 //! It is the copy of the drawing a writer is given that is changed: the drawing the person has is not (a save that adopts the model the file reads as, [`super::adopts_by_working_file`], gives the
 //! drawing the rows).
 //!
@@ -26,8 +26,8 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_doc::root_text::{complete_row_valued, odf_row_value, row_lacks, rows_are_ours_to_state};
-use diacraft_doc::{
+use rdrawcraft_doc::root_text::{complete_row_valued, odf_row_value, row_lacks, rows_are_ours_to_state};
+use rdrawcraft_doc::{
     CellAddr, Document, HeldStyleValue, MAX_SHAPE_DEPTH, OdfShape, OdfTextStyle, Owner, Passthrough, RawAttrs, Resolver, Row, RowKey, Shape,
     ShapeList, ShapeRef, SheetRef, Stamp, Text, TextGroup, Value, stamp_text_group, stamp_text_row,
 };
@@ -92,7 +92,7 @@ fn stated(row: &Row, group: TextGroup) -> bool {
     }
 }
 
-/// What stands on a row of the text of an `.odg`: **the held styles beside the paragraphs and runs the file named** (`diacraft_doc::OdfTextStyle`) are stamped by the cells of the row they were
+/// What stands on a row of the text of an `.odg`: **the held styles beside the paragraphs and runs the file named** (`rdrawcraft_doc::OdfTextStyle`) are stamped by the cells of the row they were
 /// read with, and a writer keeps one only while the row it finds is that row. A row that is given cells is another row to the stamp, so the styles beside it are stamped again by
 /// the row it now is: **the cells given are the ones the format already said by saying nothing**, and the held style is still what the file stated. Each group the cells given belong to, and for
 /// which the style held no value, holds a value of no attribute, which is the statement "the file stated none of this group", so that a writer does not write a cell given as a
@@ -255,7 +255,7 @@ pub(crate) fn fit(doc: &Document, steps: &mut u64) -> Result<(u64, Option<Docume
     for at in 0..doc.pages.len() {
         let Some(page) = doc.pages.get(at) else { continue };
         if let Some(shapes) = fitted_list(&res, &page.shapes, Owner::Page(page.id), &[], steps, &mut count)? {
-            let mut copy = diacraft_doc::Page::clone(page);
+            let mut copy = rdrawcraft_doc::Page::clone(page);
             copy.shapes = shapes;
             // (`at` is a place in the list.)
             let _ = out.get_or_insert_with(|| doc.clone()).pages.set(at, Arc::new(copy));
@@ -264,7 +264,7 @@ pub(crate) fn fit(doc: &Document, steps: &mut u64) -> Result<(u64, Option<Docume
     for at in 0..doc.masters.len() {
         let Some(master) = doc.masters.get(at) else { continue };
         if let Some(shapes) = fitted_list(&res, &master.shapes, Owner::Master(master.id), &[], steps, &mut count)? {
-            let mut copy = diacraft_doc::Master::clone(master);
+            let mut copy = rdrawcraft_doc::Master::clone(master);
             copy.shapes = shapes;
             let _ = out.get_or_insert_with(|| doc.clone()).masters.set(at, Arc::new(copy));
         }
@@ -276,7 +276,7 @@ pub(crate) fn fit(doc: &Document, steps: &mut u64) -> Result<(u64, Option<Docume
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-    use diacraft_doc::{Cell, CellName, OdfParagraph, OdfRun};
+    use rdrawcraft_doc::{Cell, CellName, OdfParagraph, OdfRun};
 
     use super::*;
 
@@ -301,7 +301,7 @@ mod tests {
                 sheet
                     .set_cell(&CellAddr::in_row("Paragraph", None, RowKey::Ix(ix), "IndLeft"), indent.cells.get("IndLeft").unwrap().clone())
                     .unwrap();
-                let style = |row: &Row| diacraft_doc::OdfTextStyle { name: None, stamp: Some(stamp_text_row(row)), held: Vec::new() };
+                let style = |row: &Row| rdrawcraft_doc::OdfTextStyle { name: None, stamp: Some(stamp_text_row(row)), held: Vec::new() };
                 paragraphs.push(OdfParagraph {
                     style: style(&indent),
                     runs: vec![OdfRun { from: 0, to: 1, style: style(&size), element: None }],
@@ -312,7 +312,7 @@ mod tests {
         text.ext.make_mut().odf.paragraphs = paragraphs;
         shape.text = Some(Arc::new(text));
         let mut doc = Document::new_blank();
-        let mut page = diacraft_doc::Page::clone(doc.pages.get(0).unwrap());
+        let mut page = rdrawcraft_doc::Page::clone(doc.pages.get(0).unwrap());
         page.shapes = ShapeList::from_vec(vec![Arc::new(shape)]);
         doc.pages.set(0, Arc::new(page)).unwrap();
         doc
@@ -353,7 +353,7 @@ mod tests {
     }
 
     /// The most rows a section holds (320,000), each one given cells and each stood on by a held style, **in the time of a walk**: a scan of the rows given cells for each row of the shape is 10^11
-    /// comparisons here, and the lookup is 320,000. Real time, so it runs by hand (`cargo test -p diacraft-engine --lib -- --ignored the_most_rows`).
+    /// comparisons here, and the lookup is 320,000. Real time, so it runs by hand (`cargo test -p rdrawcraft-engine --lib -- --ignored the_most_rows`).
     #[test]
     #[ignore = "real time: run by hand"]
     fn the_most_rows_a_section_holds_are_stood_on_in_a_walk() {

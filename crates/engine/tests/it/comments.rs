@@ -2,7 +2,7 @@
 //! `comment.previous`, `comment.author`), through `Session::execute` as the control channel, the CLI and MCP call them. The rules are the specs';
 //! the decisions the specs leave open are in `docs/editing-commands.md`, "Comments".
 
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value as Json, json};
 
 use crate::edit::{doc, drop_shape};
@@ -318,9 +318,9 @@ fn a_shape_gone_from_the_page_leaves_its_comment_shown_as_the_pages() {
     s.edit("test: a comment on a shape that is gone", |d| {
         let mut c = (**d.comments.get(1).unwrap()).clone();
         c.shape = Some(4242);
-        let rebuilt = diacraft_doc::Comments::from_parts(
+        let rebuilt = rdrawcraft_doc::Comments::from_parts(
             d.comments.show_tags,
-            diacraft_doc::RawAttrs::new(),
+            rdrawcraft_doc::RawAttrs::new(),
             d.comments.authors().map(|a| (**a).clone()).collect(),
             vec![c],
         )
@@ -365,12 +365,12 @@ fn a_drawing_whose_comments_part_could_not_be_read_takes_no_new_comment_in_words
     // A VSDX file whose comments part the reader keeps as bytes (it is too large, or holds what the model cannot): a comment added would be written as a second comments part.
     let mut s = session();
     s.edit("test: a held comments part", |d| {
-        d.parts.push(std::sync::Arc::new(diacraft_doc::Part {
-            format: diacraft_doc::Format::Vsdx,
+        d.parts.push(std::sync::Arc::new(rdrawcraft_doc::Part {
+            format: rdrawcraft_doc::Format::Vsdx,
             name: std::sync::Arc::from("/visio/comments.xml"),
             media_type: std::sync::Arc::from("application/vnd.ms-visio.comments+xml"),
-            role: diacraft_doc::PartRole::Other,
-            manifest: diacraft_doc::RawAttrs::new(),
+            role: rdrawcraft_doc::PartRole::Other,
+            manifest: rdrawcraft_doc::RawAttrs::new(),
             rels: std::sync::Arc::new(Vec::new()),
             bytes: std::sync::Arc::from(&b"<Comments/>"[..]),
         }));

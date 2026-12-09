@@ -4,10 +4,10 @@
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_doc::{Document, Owner};
-use diacraft_engine::{Session, theme};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, cell, cell_f, shape_with};
-use diacraft_testkit::theme::ThemeXml;
+use rdrawcraft_doc::{Document, Owner};
+use rdrawcraft_engine::{Session, theme};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, cell, cell_f, shape_with};
+use rdrawcraft_testkit::theme::ThemeXml;
 use serde_json::json;
 
 use crate::{check_session, run};
@@ -76,7 +76,7 @@ struct Dir(std::path::PathBuf);
 impl Dir {
     fn new() -> Dir {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let dir = std::env::temp_dir().join(format!("diacraft-engine-theme-file-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-engine-theme-file-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&dir).unwrap();
         Dir(dir)
     }
@@ -261,17 +261,17 @@ fn a_page_of_shapes_that_all_hold_scheme_cells_of_their_own_is_themed_by_one_pas
     let one = |id: u32| own_box(id, &cell("LockThemeFonts", if id.is_multiple_of(2) { "1" } else { "0" }));
     let shapes: String = (1..=10_000).map(one).collect();
     let mut s = opened(&dir, &file(&shapes, &FIVE.map(|n| cell(n, "40")).concat()));
-    // Counted, not timed: the page is worked out once (`diacraft_calc::work`), and the resolver that finds the locks is made once for the page (the unit
+    // Counted, not timed: the page is worked out once (`rdrawcraft_calc::work`), and the resolver that finds the locks is made once for the page (the unit
     // test of `theme/apply.rs` counts those).
-    diacraft_calc::work::reset();
+    rdrawcraft_calc::work::reset();
     let r = run(&mut s, "theme.apply", json!({"theme": "cinderglow"}));
     eprintln!(
         "a theme on a page of 10,000 shapes with scheme cells of their own: {} commit of {} steps",
-        diacraft_calc::work::commits(),
-        diacraft_calc::work::steps()
+        rdrawcraft_calc::work::commits(),
+        rdrawcraft_calc::work::steps()
     );
     assert_eq!(r["cells_rewritten"], 5_000 * 5 + 5_000 * 4);
-    assert_eq!(diacraft_calc::work::commits(), 1);
+    assert_eq!(rdrawcraft_calc::work::commits(), 1);
     assert_eq!(check_session(&s), Ok(()));
 }
 
@@ -286,12 +286,12 @@ fn the_most_themes_a_drawing_holds_are_listed_and_applied_with_a_recalculation_e
     }
     let mut s = opened(&dir, &builder.build());
     assert_eq!(s.document().unwrap().themes.len(), 255);
-    diacraft_calc::work::reset();
+    rdrawcraft_calc::work::reset();
     run(&mut s, "theme.list", json!({}));
     let r = run(&mut s, "theme.apply", json!({"theme": "plumline"}));
     run(&mut s, "theme.variant", json!({"variant": 3, "scope": "all"}));
     // The apply and the variant each work the one page out once, and the list works out nothing: the themes in the drawing cost lookups and no commit.
-    assert_eq!(diacraft_calc::work::commits(), 2);
+    assert_eq!(rdrawcraft_calc::work::commits(), 2);
     assert_eq!(r["theme_added"], true);
     assert_eq!(s.document().unwrap().themes.len(), 256);
     // One more is refused: a drawing holds at most what a reader keeps.
@@ -313,13 +313,13 @@ fn a_hostile_theme_part_in_the_file_costs_the_steps_of_the_page_and_no_more() {
         .page(PageSpec::new(1, "File").sheet(&page_sheet(&FIVE.map(|n| cell(n, "40")).concat())).shapes(&own_box(1, "")))
         .build();
     let mut s = opened(&dir, &bytes);
-    diacraft_calc::work::reset();
+    rdrawcraft_calc::work::reset();
     run(&mut s, "theme.variant", json!({"variant": 2}));
     run(&mut s, "theme.apply", json!({"theme": "none"}));
     // Two commits, and far fewer steps than the budget a commit may take: the part's 16-modifier fills are applied to one colour each time it is read.
-    let (commits, steps) = (diacraft_calc::work::commits(), diacraft_calc::work::steps());
+    let (commits, steps) = (rdrawcraft_calc::work::commits(), rdrawcraft_calc::work::steps());
     eprintln!("a variant and a removal on a page that selects a part of 200 sixteen-modifier fills: {commits} commits of {steps} steps");
     assert_eq!(commits, 2);
-    assert!(steps < diacraft_calc::Budget::DEFAULT_STEPS / 100, "{steps} steps");
+    assert!(steps < rdrawcraft_calc::Budget::DEFAULT_STEPS / 100, "{steps} steps");
     assert_eq!(check_session(&s), Ok(()));
 }

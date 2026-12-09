@@ -1,6 +1,6 @@
 //! The text cells a root style states: what this program assumes when no cell on a shape's way says.
 //!
-//! **Why the root says it.** The renderer reads a paragraph with no `HorzAlign` anywhere on its way as centred, a line with no `SpLine` as 1.2 lines, and so on (`diacraft_text`'s
+//! **Why the root says it.** The renderer reads a paragraph with no `HorzAlign` anywhere on its way as centred, a line with no `SpLine` as 1.2 lines, and so on (`rdrawcraft_text`'s
 //! `ParaFormat`, `BlockFormat` and `CharFormat`). A reader of a file that finds nothing takes the default of the cell's kind, 0, which is left for `HorzAlign`,
 //! no line spacing for `SpLine` and a size of 0 for `Size`: the root style is what stands between the two (the root of every file of the census
 //! holds the whole `Paragraph` row 0 and all 17 cells of the `Character` row 0, and all nine cells of the text block). The reference application, opening a
@@ -9,29 +9,29 @@
 //!
 //! **What is stated.** [`CELLS`]: 12 of the 13 documented cells of the `Paragraph` row 0, the five cells of the text block that the root of a new drawing does not state by itself (the margins
 //! are the drawing's own choice, [`crate::Document::new_blank`]), and 12 of the 17 cells of the `Character` row 0, the ones that name no face and no language (a face is the font database's
-//! default and a language the document's: this program assumes no value for them, and a root states none). Each value is the one the renderer assumes; `diacraft_render`'s tests hold the two
+//! default and a language the document's: this program assumes no value for them, and a root states none). Each value is the one the renderer assumes; `rdrawcraft_render`'s tests hold the two
 //! together. **Two cells are left out, `TextPosAfterBullet` and `ColorTrans`**: a file that lacks them reads 0, which is what is assumed, so stating them changes no reading, and an OpenDocument
 //! style has no attribute for either, while the rows the engine makes for a formatted run or paragraph hold every cell the row resolves to (the root's row 0 among them) and the `.odg` writer
 //! refuses a cell it cannot say.
 //!
 //! **Two scopes.** [`Scope::Whole`] is the root of a new drawing, which states every cell, as the root of every file of the census does. [`Scope::Reading`] is what the writers of a model that
-//! came from no VSDX file, or that hold DiaCraft's own earlier root ([`is_an_earlier_root`]), add to a root that lacks them (a `.diacraft` file made by an earlier build, a drawing read from an
+//! came from no VSDX file, or that hold RDrawCraft's own earlier root ([`is_an_earlier_root`]), add to a root that lacks them (a `.rdrawcraft` file made by an earlier build, a drawing read from an
 //! `.odg`, a drawing an earlier build made from a template): **only the cells whose absence reads as another value
 //! than the assumed one**, which are the cells whose assumed value is not the kind's default 0. A cell the root holds, whatever it holds (a formula, a value of a drawing that was
 //! left-aligned on purpose), is never changed; a section the root marks deleted is not brought back.
 //!
 //! **A text row past the first states the same cells** ([`row_cells`], [`complete_row_cells`]).
 //! A style holds row 0 alone, so a `Character` or `Paragraph` row of `IX` 1 or more takes a cell it lacks from the master's row of that `IX` and from nowhere else: a reader of a file
-//! that finds none there reads the default of the cell's kind, 0, and the renderer here reads the value it assumes (the same table). The reference application, opening drawings DiaCraft wrote
+//! that finds none there reads the default of the cell's kind, 0, and the renderer here reads the value it assumes (the same table). The reference application, opening drawings RDrawCraft wrote
 //! with an org chart title in a `Character` row of `IX` 1 holding `Size` and `Style` alone, drew the title's letters piled on one another, and read the row's `Font` as 0 (the first check of the
 //! features, 2026-11-27): a `FontScale` of 0 is letters of no width. Every row of `IX` 1 or more in the files of the census holds all its cells, and a writer that adds a run "writes the
-//! whole new row". **A row DiaCraft makes past the first, with no row of its `IX` on a master to merge with, holds every cell of this table in its section**: each one it lacks, with the
+//! whole new row". **A row RDrawCraft makes past the first, with no row of its `IX` on a master to merge with, holds every cell of this table in its section**: each one it lacks, with the
 //! value the renderer assumes, so that a reader of the file and the renderer read one value. The cells the table leaves out are those whose absence reads as what the renderer assumes in both
 //! readers (`ColorTrans` 0, `TextPosAfterBullet` 0) or that name a face or a language, for which this program assumes no value (the font database's default face, the document's language: a
 //! `Font` of 0 reads the same).
 //!
-//! **Whose rows they are, and the value a row of an `.odg` is given**. A writer states them only in a drawing whose rows are DiaCraft's to state ([`rows_are_ours_to_state`]): one that
-//! came from no VSDX package, or whose root is DiaCraft's earlier one; the rows of a VSDX file of another program are that program's, and every route writes them as they were read.
+//! **Whose rows they are, and the value a row of an `.odg` is given**. A writer states them only in a drawing whose rows are RDrawCraft's to state ([`rows_are_ours_to_state`]): one that
+//! came from no VSDX package, or whose root is RDrawCraft's earlier one; the rows of a VSDX file of another program are that program's, and every route writes them as they were read.
 //! A cell of a row of an `.odg` is given the value the format reads ([`odf_row_value`]): a paragraph that states no alignment is left-aligned, 0, where the renderer centres.
 
 use std::sync::Arc;
@@ -61,7 +61,7 @@ const fn cell(section: Option<&'static str>, name: &'static str, value: &'static
     RootCell { section, name, value, reading }
 }
 
-/// The cells, in the order a file lists them: the text block's, the `Character` row 0, the `Paragraph` row 0. The values are `diacraft_text`'s defaults (`CharFormat::default`,
+/// The cells, in the order a file lists them: the text block's, the `Character` row 0, the `Paragraph` row 0. The values are `rdrawcraft_text`'s defaults (`CharFormat::default`,
 /// `ParaFormat::default`, `BlockFormat::default`), written as a file writes them (`Size` in inches, a share as a fraction).
 pub const CELLS: &[RootCell] = &[
     // The text block: the middle, the stops every half inch, no background, left to right.
@@ -123,10 +123,10 @@ impl RootCell {
     }
 }
 
-/// Whether `style` is the root **DiaCraft itself made before it stated the text cells**: the style `No Style` with no `Paragraph` section and a `Character` row 0 that holds a size and a colour
+/// Whether `style` is the root **RDrawCraft itself made before it stated the text cells**: the style `No Style` with no `Paragraph` section and a `Character` row 0 that holds a size and a colour
 /// and no other cell. Every root of the census holds the whole `Paragraph` section, so no file of another program's holds this one; it is the root of a
-/// drawing a build before this one made (a `.diacraft` file, a VSDX file, a drawing made from a template), whatever package data the drawing holds beside it: **a drawing with this root is
-/// DiaCraft's own, and what its root lacks is DiaCraft's to state**, which a writer of a model does ([`Scope::Reading`]). A root that is anything else is the file's.
+/// drawing a build before this one made (a `.rdrawcraft` file, a VSDX file, a drawing made from a template), whatever package data the drawing holds beside it: **a drawing with this root is
+/// RDrawCraft's own, and what its root lacks is RDrawCraft's to state**, which a writer of a model does ([`Scope::Reading`]). A root that is anything else is the file's.
 pub fn is_an_earlier_root(style: &Style) -> bool {
     let is_named = |name: &Option<Arc<str>>| name.as_deref() == Some("No Style");
     if !is_named(&style.name_u) || style.sheet.section(&SectionKey::new("Paragraph", None)).is_some() {
@@ -164,7 +164,7 @@ pub fn complete(style: &Style, scope: Scope) -> Option<Style> {
     (added > 0).then(|| Style { sheet: Arc::new(sheet), ..style.clone() })
 }
 
-/// The cells of [`CELLS`] in a row of `section` (`Character` or `Paragraph`; none for any other section): what a row of `IX` 1 or more that DiaCraft makes holds whole (
+/// The cells of [`CELLS`] in a row of `section` (`Character` or `Paragraph`; none for any other section): what a row of `IX` 1 or more that RDrawCraft makes holds whole (
 /// see the module's documentation).
 pub fn row_cells(section: &str) -> impl Iterator<Item = &'static RootCell> + '_ {
     CELLS.iter().filter(move |c| c.section == Some(section))
@@ -223,11 +223,11 @@ pub fn came_from_a_vsdx_package(doc: &Document) -> bool {
     doc.vsdx.as_deref().is_some_and(|held| !held.holds_windows_alone()) || doc.parts.iter().any(|part| part.format == Format::Vsdx)
 }
 
-/// Whether the text rows past the first of `doc` are **DiaCraft's to state**: a drawing that came from no VSDX package (a new one, one read from an `.odg`, one
-/// read from a `.diacraft` file that holds no VSDX package) holds the rows this program and the `.odg` reader made, and a drawing whose root is DiaCraft's own earlier one
+/// Whether the text rows past the first of `doc` are **RDrawCraft's to state**: a drawing that came from no VSDX package (a new one, one read from an `.odg`, one
+/// read from a `.rdrawcraft` file that holds no VSDX package) holds the rows this program and the `.odg` reader made, and a drawing whose root is RDrawCraft's own earlier one
 /// ([`is_an_earlier_root`]) holds the rows an earlier build made. **A drawing that came from a VSDX package with any other root holds the file's own rows**, which a writer says as they were read
 /// on every route, as a save into the file does: whatever a row of the file lacks, the program that wrote it left out, and it is no cell to make up for that program. The same test the model
-/// writer applies to the root (`diacraft_vsdx`'s `write::root`).
+/// writer applies to the root (`rdrawcraft_vsdx`'s `write::root`).
 pub fn rows_are_ours_to_state(doc: &Document) -> bool {
     if !came_from_a_vsdx_package(doc) {
         return true;

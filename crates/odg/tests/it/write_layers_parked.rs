@@ -15,8 +15,8 @@ use crate::write_kept_dropped::{layer_attr, layered_drawing};
 use crate::write_layers_review::{many_runs, save_with, set_row_of, set_text_of};
 use crate::write_new::{push_shape, rectangle};
 use crate::write_runs::chars;
-use diacraft_doc::{Cell, CellName, Document, Section, SectionKey, Value};
-use diacraft_odg::{Limits, SaveNote, WriteError, Written, read};
+use rdrawcraft_doc::{Cell, CellName, Document, Section, SectionKey, Value};
+use rdrawcraft_odg::{Limits, SaveNote, WriteError, Written, read};
 
 /// The text a cell holds.
 fn text_of(cell: Option<&Cell>) -> Option<String> {
@@ -36,7 +36,7 @@ fn layer_names(doc: &Document, page: usize) -> Vec<String> {
 }
 
 /// A rectangle named `name` on the layer `member` (`LayerMember`) of its page.
-fn rectangle_on(id: u32, name: &str, member: &str) -> diacraft_doc::Shape {
+fn rectangle_on(id: u32, name: &str, member: &str) -> rdrawcraft_doc::Shape {
     let mut shape = rectangle(id, name, (2.0, 3.0, 4.0, 2.0));
     Arc::make_mut(&mut shape.sheet).cells.insert(CellName::new("LayerMember"), Cell::constant(Value::from_text(member)));
     shape
@@ -46,7 +46,7 @@ fn rectangle_on(id: u32, name: &str, member: &str) -> diacraft_doc::Shape {
 fn set_layers(doc: &mut Document, page: usize, names: &[&str]) {
     let mut section = Section::new("Layer", None);
     for (ix, name) in names.iter().enumerate() {
-        let mut row = diacraft_doc::Row { ix: Some(u32::try_from(ix).unwrap_or(u32::MAX)), ..diacraft_doc::Row::default() };
+        let mut row = rdrawcraft_doc::Row { ix: Some(u32::try_from(ix).unwrap_or(u32::MAX)), ..rdrawcraft_doc::Row::default() };
         for (cell, value) in [("Name", *name), ("NameUniv", *name)] {
             row.cells.insert(CellName::new(cell), Cell::constant(Value::from_text(value)));
         }
@@ -97,7 +97,7 @@ fn group_drawing() -> Drawing {
 type Saved = (Document, Result<Written, WriteError>);
 
 /// The group's sheet changed by `change`, saved.
-fn group_saved(o: &Open, save: &Saver, change: &dyn Fn(&mut diacraft_doc::Sheet)) -> Saved {
+fn group_saved(o: &Open, save: &Saver, change: &dyn Fn(&mut rdrawcraft_doc::Sheet)) -> Saved {
     let id = o.doc.pages.get(0).and_then(|p| p.shapes.get(0)).map(|g| g.id).unwrap_or_else(|| panic!("no group"));
     let mut doc = o.doc.clone();
     change(Arc::make_mut(&mut crate::write_core::shape_mut(&mut doc, 0, id).sheet));
@@ -115,7 +115,7 @@ fn zero() -> Cell {
 fn a_group_that_gains_an_angle_or_a_flip_at_0_beside_another_cell_is_saved(save: &Saver) {
     let o = open(&group_drawing());
     let group = o.doc.pages.get(0).and_then(|p| p.shapes.get(0)).cloned().unwrap_or_else(|| panic!("no group"));
-    assert_eq!(group.kind, diacraft_doc::ShapeType::Group);
+    assert_eq!(group.kind, rdrawcraft_doc::ShapeType::Group);
     for turn in ["Angle", "FlipX", "FlipY"] {
         assert!(group.sheet.cell(turn).is_none(), "the reader's group has no {turn}");
     }
@@ -230,7 +230,7 @@ pub(crate) fn in_place_page(n: usize, edit: Edit) -> Open {
     let ids: Vec<u32> = o.doc.pages.get(0).map(|p| p.shapes.iter().map(|s| s.id).collect()).unwrap_or_default();
     assert_eq!(ids.len(), n + 1);
     set_row_of(&mut o, ids[0], "Paragraph", 1, &[("HorzAlign", 3.0)]);
-    set_text_of(&mut o, ids[0], vec![chars("zz\n"), diacraft_doc::TextPart::Pp(1), chars("new")]);
+    set_text_of(&mut o, ids[0], vec![chars("zz\n"), rdrawcraft_doc::TextPart::Pp(1), chars("new")]);
     // Every `x` edited, in one pass over the page (its other cells as they were).
     let number = |v: f64| Cell::constant(Value::from_number(v).unwrap_or_else(|| Value::from_text("0")));
     let page = crate::write_page_ops::page_mut(&mut o.doc, 0);
@@ -240,7 +240,7 @@ pub(crate) fn in_place_page(n: usize, edit: Edit) -> Open {
         if edit == Edit::Retyped {
             let text = Arc::make_mut(shape.text.as_mut().unwrap_or_else(|| panic!("no text")));
             for part in &mut text.parts {
-                if matches!(part, diacraft_doc::TextPart::Chars(c) if &**c == "ab") {
+                if matches!(part, rdrawcraft_doc::TextPart::Chars(c) if &**c == "ab") {
                     *part = chars("ac");
                 }
             }
@@ -306,10 +306,10 @@ fn a_page_of_edits_in_place_takes_work_linear_in_the_edits() {
 /// paragraph was put in), by the model's own counter.
 fn finds_of_in_place_edits(n: usize, edit: Edit) -> u64 {
     let o = in_place_page(n, edit);
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let (saved, _) = save_with(&o, &Limits::default());
     assert!(saved.is_ok_and(|w| w.edited), "{n} edits: saved");
-    diacraft_doc::work::finds_visited()
+    rdrawcraft_doc::work::finds_visited()
 }
 
 /// The read back of the paragraphs of a part where one was put in checks each shape whose text was written, and looks each one up **in a pass over the page made once**: the
@@ -328,7 +328,7 @@ fn the_read_back_of_a_page_of_edits_looks_each_shape_up_in_one_pass() {
 /// The time of the same, by hand: 20,000, 40,000 and 80,000 edits in place beside two yardsticks of the same size (the same page, the same number of shapes each moved, or each
 /// with its text retyped, no style touched). What is looked at is the ratio of the edits in place to the retyped: it stays about where it is when the edits cost linear time
 /// and grows with the page when each edit walks the index.
-/// `cargo nextest run -p diacraft-odg --run-ignored only -E 'test(edits_in_place_timed)' --no-capture`.
+/// `cargo nextest run -p rdrawcraft-odg --run-ignored only -E 'test(edits_in_place_timed)' --no-capture`.
 #[test]
 #[ignore = "timing, by hand: 20,000 to 80,000 edits in place beside a yardstick"]
 fn edits_in_place_timed_beside_a_yardstick() {
@@ -437,7 +437,7 @@ fn tag_without_style(tag: &str) -> String {
 // ---------------------------------------------------------------------------------------------------------------------------------------
 // A black-box check against LibreOffice (not part of the suite: both tests are ignored, and run by hand with `ODG_R8FIX_DIR` set to an empty folder).
 //
-// 1. `lo_write_2` writes `in/*.odg`: the save of a group that gained an `Angle` at 0 beside a comment (the markup that changed: the group's own entry of DiaCraft's
+// 1. `lo_write_2` writes `in/*.odg`: the save of a group that gained an `Angle` at 0 beside a comment (the markup that changed: the group's own entry of RDrawCraft's
 //    document file), and the saves of a connector routed anew in a part of ODF 1.0, 1.1 and no version (the markup that changed: the ends, no path, view box or skew), for a
 //    connector that had a path and a skew in the file and one that had none, and in ODF 1.3 for comparison.
 // 2. LibreOffice converts them as a black box: `soffice -env:UserInstallation=file://<folder>/profile --headless --convert-to odg --outdir out in/*.odg`, and `--convert-to pdf`;
@@ -505,7 +505,7 @@ fn lo_read_2() {
             .map(|s| {
                 let n = |c: &str| s.sheet.cell(c).and_then(|c| c.value.as_ref()?.number()).map(|v| (v * 2.54 * 100.0).round() / 100.0);
                 match s.kind {
-                    diacraft_doc::ShapeType::Group => {
+                    rdrawcraft_doc::ShapeType::Group => {
                         format!("group {:?} with {} members, comment {:?}", s.name, s.children.len(), text_of(s.sheet.cell("Comment")))
                     }
                     _ if s.sheet.cell("BeginX").is_some() => {

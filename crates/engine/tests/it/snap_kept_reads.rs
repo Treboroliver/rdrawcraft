@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::Document;
-use diacraft_engine::Session;
-use diacraft_engine::snap::{Kind, SnapPage, SnapSettings, Use, counts, make_ready, pin_of, reset_counts};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::snap::{Kind, SnapPage, SnapSettings, Use, counts, make_ready, pin_of, reset_counts};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 use serde_json::{Value, json};
 
 use super::snap_reads::{commands, made_ready, rects, snap};
@@ -323,7 +323,7 @@ fn every_kind_of_edit_leaves_no_stale_read() {
 /// times, and nothing deadlocks.
 #[test]
 fn the_reader_and_a_command_at_once_agree() {
-    use diacraft_engine::snap::Use;
+    use rdrawcraft_engine::snap::Use;
     use std::sync::atomic::{AtomicBool, Ordering};
     let mut s = session_with(scene(5.0));
     let mut control = session_with(scene(5.0));
@@ -573,7 +573,7 @@ fn failed_batches_around_a_snapped_drop_leave_no_draft_shape_in_the_kept_read_wh
 /// them drop another way, and the shapes with many points or paths have many boxes and places of their own).
 #[test]
 fn every_stock_master_dropped_in_a_failing_batch_leaves_no_draft_shape_in_the_kept_read() {
-    let ids: Vec<&str> = diacraft_engine::stencil::all_masters().map(|m| m.id).collect();
+    let ids: Vec<&str> = rdrawcraft_engine::stencil::all_masters().map(|m| m.id).collect();
     assert!(ids.len() > 40, "the stock masters: {}", ids.len());
     for id in ids {
         for ready in [false, true] {

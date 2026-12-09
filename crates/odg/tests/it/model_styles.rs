@@ -4,9 +4,9 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Links, RawAttrs, Sheet, Style, Value};
-use diacraft_odg::package::Package;
-use diacraft_odg::{Limits, WriteError, WriteOptions, read, write_with};
+use rdrawcraft_doc::{Cell, CellName, Document, Links, RawAttrs, Sheet, Style, Value};
+use rdrawcraft_odg::package::Package;
+use rdrawcraft_odg::{Limits, WriteError, WriteOptions, read, write_with};
 
 use crate::model_write::blank;
 
@@ -88,7 +88,7 @@ fn style_sheets_whose_links_and_names_a_style_cannot_say_are_carried() {
     assert_eq!(shown(&back), shown(&doc));
 }
 
-/// The numbering of the style sheets is no place: a style sheet whose ID is not its place is written (the file numbers its styles by their places and DiaCraft's document
+/// The numbering of the style sheets is no place: a style sheet whose ID is not its place is written (the file numbers its styles by their places and RDrawCraft's document
 /// file carries the ID) and read back with the ID it had; it was refused, in words, and nothing was written. Two style sheets of one ID are what is refused now (`style_ids.rs` has the rest).
 #[test]
 fn a_style_sheet_whose_id_is_not_its_place_is_written_and_two_of_one_id_are_refused_in_words() {
@@ -104,12 +104,12 @@ fn a_style_sheet_whose_id_is_not_its_place_is_written_and_two_of_one_id_are_refu
 
 /// The root style of a new drawing states the text cells the renderer assumes (a `Paragraph` row 0, the rest of the text block, the cells of the first run), which a VSDX file needs
 /// and an OpenDocument drawing says nothing of: **every part LibreOffice reads of the package the model writer makes of a new drawing is the same bytes with them and without them**, so that it
-/// draws the text of a drawing DiaCraft saved as an `.odg` as it did. The one part that differs is DiaCraft's own, which for a drawing whose root lacks the cells records them as gone from the
+/// draws the text of a drawing RDrawCraft saved as an `.odg` as it did. The one part that differs is RDrawCraft's own, which for a drawing whose root lacks the cells records them as gone from the
 /// root the reader makes (`gone`), and which holds no root at all for a new drawing as it is (the reader's root is its own).
 #[test]
 fn the_text_cells_a_new_drawings_root_states_change_no_part_of_the_odg_written_of_it_that_another_program_reads() {
     let doc = blank(2);
-    let plain = diacraft_testkit::fixtures::without_root_text_cells(doc.clone());
+    let plain = rdrawcraft_testkit::fixtures::without_root_text_cells(doc.clone());
     assert!(doc.style(0) != plain.style(0), "the two drawings differ in their roots");
     let write = |d: &Document| write_with(d, None, &WriteOptions::default()).unwrap_or_else(|e| panic!("{e}")).bytes;
     let (with, without) = (write(&doc), write(&plain));
@@ -120,13 +120,13 @@ fn the_text_cells_a_new_drawings_root_states_change_no_part_of_the_odg_written_o
         assert!(pw.part(name) == po.part(name), "{name} is the same bytes with the cells and without them");
     }
     let carrier = |p: &Package| String::from_utf8_lossy(p.part("DiaCraft/document.xml").unwrap()).into_owned();
-    assert!(!carrier(&pw).contains("<diacraft:style"), "a new drawing's root is the reader's own: DiaCraft's part holds none: {}", carrier(&pw));
+    assert!(!carrier(&pw).contains("<diacraft:style"), "a new drawing's root is the reader's own: RDrawCraft's part holds none: {}", carrier(&pw));
     assert!(carrier(&po).contains("<diacraft:style"), "a root that lacks the cells is told apart from the reader's");
     // And what is read back holds the root of a new drawing: the reader makes the root from one's.
     let back = read(&with, &Limits::default()).unwrap().0;
     let root = back.style(0).expect("a root");
     assert!(
-        root.sheet.section(&diacraft_doc::SectionKey::new("Paragraph", None)).is_some(),
+        root.sheet.section(&rdrawcraft_doc::SectionKey::new("Paragraph", None)).is_some(),
         "the root of a drawing read from an .odg holds a Paragraph section"
     );
 }

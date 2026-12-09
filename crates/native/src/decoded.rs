@@ -13,9 +13,9 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_container::xml::{El, Node, XmlText};
-use diacraft_doc::{Master, Page};
-use diacraft_sheetxml::model::{Digest, Stamp};
+use rdrawcraft_container::xml::{El, Node, XmlText};
+use rdrawcraft_doc::{Master, Page};
+use rdrawcraft_sheetxml::model::{Digest, Stamp};
 
 /// One entry of a package as its archive states it, and as a read verified it (the size is what inflated, and the checksum is the bytes').
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -103,7 +103,7 @@ impl Decoded {
 }
 
 /// The most distinct blob numbers one part may be remembered as naming: a package's most entries. A part that names more is never copied as it is.
-const MAX_NAMED: usize = diacraft_container::limits::MAX_PARTS;
+const MAX_NAMED: usize = rdrawcraft_container::limits::MAX_PARTS;
 
 /// The numbers of the blobs a part's elements name: the value of every attribute named `blob`, whatever the element, sorted and without repeats. **It reads more
 /// than it must** (an unknown element of a newer version that has an attribute of that name is counted), which is the safe side: a part that is thought to name a
@@ -208,18 +208,18 @@ pub(crate) fn items_of(tree: &El) -> u64 {
 #[cfg(test)]
 fn print_of(bytes: &[u8]) -> Print {
     Print {
-        stamp: diacraft_sheetxml::model::stamp_of_bytes(bytes),
+        stamp: rdrawcraft_sheetxml::model::stamp_of_bytes(bytes),
         size: u64::try_from(bytes.len()).unwrap_or(u64::MAX),
         crc: crc32fast::hash(bytes),
     }
 }
 
-/// The print `bytes` would have if every spelling of the namespace that builds made before the id moved to `diacraft.app` wrote (`diacraft_doc::DIACRAFT_URN_LEGACY`) in it were the
+/// The print `bytes` would have if every spelling of the namespace that builds made before the id moved to `diacraft.app` wrote (`rdrawcraft_doc::RDRAWCRAFT_URN_LEGACY`) in it were the
 /// current one, which is the part a write of the same drawing makes: `None` when the bytes hold none, and when they are no UTF-8 text (a part in another coding is not searched, which
 /// only keeps a save from finding it unchanged, as it was). **Nothing is copied**: the text is searched twice, in time linear in its length, and its pieces are fed to the stamp and the
 /// checksum where they stand, with the current spelling between them.
 pub(crate) fn print_as_current(bytes: &[u8]) -> Option<Print> {
-    let (old, new) = (diacraft_doc::DIACRAFT_URN_LEGACY, diacraft_doc::DIACRAFT_URN);
+    let (old, new) = (rdrawcraft_doc::RDRAWCRAFT_URN_LEGACY, rdrawcraft_doc::RDRAWCRAFT_URN);
     let text = std::str::from_utf8(bytes).ok()?;
     let count = u64::try_from(text.matches(old).count()).ok()?;
     if count == 0 {
@@ -246,13 +246,13 @@ pub(crate) fn print_as_current(bytes: &[u8]) -> Option<Print> {
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-    use diacraft_container::xml::{XmlLimits, parse_with};
+    use rdrawcraft_container::xml::{XmlLimits, parse_with};
 
     use super::*;
 
     #[test]
     fn the_print_as_current_is_the_print_of_the_part_with_the_spelling_replaced() {
-        let (old, new) = (diacraft_doc::DIACRAFT_URN_LEGACY, diacraft_doc::DIACRAFT_URN);
+        let (old, new) = (rdrawcraft_doc::RDRAWCRAFT_URN_LEGACY, rdrawcraft_doc::RDRAWCRAFT_URN);
         for text in [
             format!("<d:document xmlns:d=\"{old}\"/>"),
             old.to_owned(),

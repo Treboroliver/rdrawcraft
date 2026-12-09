@@ -9,7 +9,7 @@
 //! * **Past the budget** the save is refused in words, and the work stops at the step that passes the cap: it is not done to the end and refused after.
 #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape_with};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape_with};
 
 use super::flatten::{Basis, Flattened, Work, flatten_on};
 
@@ -132,7 +132,7 @@ fn heavy_text(rows: u32, count: u32) -> Vec<u8> {
 
 /// The steps the flattening of the drawing takes (as the model writer's save is given the drawing), at the budget `cap`: the steps and what it ended with.
 fn flattened(bytes: &[u8], cap: u64) -> (u64, Result<u64, String>) {
-    let (doc, _) = diacraft_vsdx::read(bytes, &diacraft_vsdx::Limits::default()).unwrap();
+    let (doc, _) = rdrawcraft_vsdx::read(bytes, &rdrawcraft_vsdx::Limits::default()).unwrap();
     let mut work = Work::new(cap, u64::MAX);
     let result = flatten_on(&doc, Basis::Model, &Flattened::default(), &mut work).map(|flat| flat.flattened);
     (work.steps, result)
@@ -204,7 +204,7 @@ fn an_instance_is_given_the_text_rows_its_text_names_and_a_master_of_many_rows_c
     assert_eq!(done, Ok(300));
     assert_eq!(few, many, "the rows of the master that the text does not name are not walked");
     // The copy holds the one row the text names, and the master the rest.
-    let (doc, _) = diacraft_vsdx::read(&heavy_text(3_000, 3), &diacraft_vsdx::Limits::default()).unwrap();
+    let (doc, _) = rdrawcraft_vsdx::read(&heavy_text(3_000, 3), &rdrawcraft_vsdx::Limits::default()).unwrap();
     let mut work = Work::new(u64::MAX, u64::MAX);
     let flat = flatten_on(&doc, Basis::Model, &Flattened::default(), &mut work).unwrap();
     let copy = flat.doc.unwrap();

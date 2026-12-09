@@ -10,8 +10,8 @@ use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Weak};
 
-use diacraft_doc::Document;
-use diacraft_doc::stamp::Stamp;
+use rdrawcraft_doc::Document;
+use rdrawcraft_doc::stamp::Stamp;
 use serde_json::Value;
 
 use crate::cmd::{self, CommandInfo, CommandSpec, command_specs, find_command};
@@ -26,8 +26,8 @@ use crate::snap::{PageReads, SnapPage, SnapSettings};
 use crate::stencil::OpenedStencils;
 
 mod held;
-use diacraft_sheetxml::model::{EDIT_MODEL_BYTES, held_bytes_of};
 use held::{Edit, Held};
+use rdrawcraft_sheetxml::model::{EDIT_MODEL_BYTES, held_bytes_of};
 
 /// Most levels of commands running commands. The registry's own commands never run each other more
 /// than a level or two deep; the cap turns a runaway recursion into an error instead of a stack overflow.
@@ -217,11 +217,11 @@ impl Session {
         })
     }
 
-    /// The stamp of the drawing's content **as it was when it was read from a foreign file** (a VSDX one), or as the `.diacraft` file it was read from says it: the design's 4.4. It does not
+    /// The stamp of the drawing's content **as it was when it was read from a foreign file** (a VSDX one), or as the `.rdrawcraft` file it was read from says it: the design's 4.4. It does not
     /// move with an edit, a save or an undo. `None` for a drawing that never came from a foreign file (a new one, one made from a template), and for one whose content could not be fingerprinted.
     ///
     /// **A VSDX file's stamp is made when it is first asked for** (the pass was a third of the open's time), **and by no save of a VSDX file** (a drawing that is only saved as
-    /// VSDX would pay for a stamp nothing reads): by `Session::content_unchanged` once the drawing is not the document it was read as, and by a Save As to `.diacraft`. It is made from **the
+    /// VSDX would pay for a stamp nothing reads): by `Session::content_unchanged` once the drawing is not the document it was read as, and by a Save As to `.rdrawcraft`. It is made from **the
     /// document the drawing was read as, which the pending stamp keeps** (a clone of the `Arc` taken at the open, with no pass), so it does not depend on the baseline a save replaces. The
     /// pass fingerprints that document, once, only when it fits beside what the process holds ([`crate::nativefile::stamp_fits`], asked at this moment), and gives `None` when it does not,
     /// which a model writer reads as edited; and the document is let go of when the stamp is made.
@@ -270,15 +270,15 @@ impl Session {
     }
 
     /// Counts a pass that fingerprinted the model and cost `cost`.
-    pub(crate) fn note_stamp(&self, cost: diacraft_sheetxml::model::StampCost) {
+    pub(crate) fn note_stamp(&self, cost: rdrawcraft_sheetxml::model::StampCost) {
         if let Ok(mut work) = self.stamp_work.lock() {
             *work = work.with(cost);
         }
     }
 
-    /// Raises the marks of the identifier ledger to the file's own (the design's 4.6): a `.diacraft` file says, for each page, the highest shape `ID` ever given on it, and an `ID` that has been a
+    /// Raises the marks of the identifier ledger to the file's own (the design's 4.6): a `.rdrawcraft` file says, for each page, the highest shape `ID` ever given on it, and an `ID` that has been a
     /// shape's is not given again, though the shape was deleted before the file was saved. **A ledger raises a mark and never lowers one.**
-    pub(crate) fn seed_ledger(&mut self, ledger: &diacraft_native::Ledger) {
+    pub(crate) fn seed_ledger(&mut self, ledger: &rdrawcraft_native::Ledger) {
         if let Some(state) = self.state.as_mut() {
             for (page, mark) in &ledger.0 {
                 let slot = state.given_ids.entry(*page).or_insert(0);
@@ -368,7 +368,7 @@ impl Session {
     }
 
     /// Runs `f` on a mutable copy of the document, as the undo step `label`. The name must follow the
-    /// rule for names ([`diacraft_doc::check_text`]); a name that does not is refused before `f` runs.
+    /// rule for names ([`rdrawcraft_doc::check_text`]); a name that does not is refused before `f` runs.
     ///
     /// On `Ok` the edited document becomes the document, the revision moves, and the step is recorded:
     /// one step for this edit, or none inside an undo group (a batch), which records one for all its
@@ -516,7 +516,7 @@ impl Session {
     ///   box turned. The Snap & Glue options are not of these: they decide which targets the snap reads, so [`Session::edit_snap_setting`] moves the revision;
     /// - **the drawing is changed**: the document is another allocation than the clean one, so [`Session::is_dirty`] is true (the title's mark, the close question, `file.status`);
     /// - no calculation runs and no group is refitted (no cell is written), and no figure is asked of the model's count: the count weighs no part of a package's rows
-    ///   ([`diacraft_sheetxml::model::held_bytes_of`]), the windows part among them, nor the data of DiaCraft's own and the words of `DocumentSettings`, so what the edit adds to it
+    ///   ([`rdrawcraft_sheetxml::model::held_bytes_of`]), the windows part among them, nor the data of RDrawCraft's own and the words of `DocumentSettings`, so what the edit adds to it
     ///   is nothing.
     ///
     /// Inside an undo group the copy is put in and the group is **not** marked edited: a batch of nothing but settings records no step, and one that fails takes the setting back with the
@@ -867,7 +867,7 @@ impl Session {
 
     /// What is held of the memory that a read of a file must leave room for: **the process's total** ([`crate::memory::held`]: every open drawing
     /// and stencil of every session, and whatever else holds a [`crate::memory::Hold`]), and, beside it, what this session's own drawing (its file's bytes and the model it read as) and open
-    /// stencils (their models) hold. **The memory a read may use is [`diacraft_vsdx::MAX_MEMORY`] for the whole process, and each read is given what is left of it**: the window reads a file in a
+    /// stencils (their models) hold. **The memory a read may use is [`rdrawcraft_vsdx::MAX_MEMORY`] for the whole process, and each read is given what is left of it**: the window reads a file in a
     /// session of its own while its own session holds the drawing, and the command line reads a file three times. The drawing has no figure of what it has grown by since it was read.
     pub fn held_memory(&self) -> HeldMemory {
         HeldMemory { drawing: self.source().map_or(0, OpenFile::held_bytes), stencils: self.stencils.memory_bytes(), process: crate::memory::held() }
@@ -1217,10 +1217,10 @@ fn same_drawing(a: &Document, b: &Document) -> bool {
 const MODEL_MOST: u64 = EDIT_MODEL_BYTES;
 
 /// Every name that enters the history comes through `edit` or `grouped`, and passes this: the rule page
-/// names follow ([`diacraft_doc::check_text`]), so a control character in a name a command was given
+/// names follow ([`rdrawcraft_doc::check_text`]), so a control character in a name a command was given
 /// cannot reach the undo menu, a log or a terminal. The error does not echo the name raw.
 fn check_label(label: &str) -> Result<()> {
-    diacraft_doc::check_text(label).map_err(|problem| failed(&shown(label), format!("the undo step name {problem}")))
+    rdrawcraft_doc::check_text(label).map_err(|problem| failed(&shown(label), format!("the undo step name {problem}")))
 }
 
 /// What is held that a read of a file leaves room for ([`Session::held_memory`]).
@@ -1245,19 +1245,19 @@ impl HeldMemory {
         self.total().saturating_sub(self.drawing.saturating_add(self.stencils))
     }
 
-    /// The limits of a read made now: the reader's own, with the memory it may use what is left of [`diacraft_vsdx::MAX_MEMORY`] beside what is held.
-    pub fn read_limits(&self) -> diacraft_vsdx::Limits {
+    /// The limits of a read made now: the reader's own, with the memory it may use what is left of [`rdrawcraft_vsdx::MAX_MEMORY`] beside what is held.
+    pub fn read_limits(&self) -> rdrawcraft_vsdx::Limits {
         crate::memory::limits_beside(self.total())
     }
 
     /// Words for a person, to add to a refusal for memory when something is held: what is held, and what to do. The budget they name is the VSDX reader's
-    /// ([`diacraft_vsdx::MAX_MEMORY`]); a refusal of a `.diacraft` read names the one it was held to ([`HeldMemory::words_of`]).
+    /// ([`rdrawcraft_vsdx::MAX_MEMORY`]); a refusal of a `.rdrawcraft` read names the one it was held to ([`HeldMemory::words_of`]).
     pub fn words(&self) -> String {
-        self.words_of(diacraft_vsdx::MAX_MEMORY)
+        self.words_of(rdrawcraft_vsdx::MAX_MEMORY)
     }
 
-    /// [`HeldMemory::words`] for a read whose budget is `budget` bytes in all: a `.diacraft` read's is the smaller of the process's budget and `diacraft_native::MAX_MEMORY` (the engine's
-    /// `nativefile::open::READ_BUDGET`), a `.diacraft` save's is `diacraft_native::MAX_MEMORY`, and the number a person is told is the one that was held against.
+    /// [`HeldMemory::words`] for a read whose budget is `budget` bytes in all: a `.rdrawcraft` read's is the smaller of the process's budget and `rdrawcraft_native::MAX_MEMORY` (the engine's
+    /// `nativefile::open::READ_BUDGET`), a `.rdrawcraft` save's is `rdrawcraft_native::MAX_MEMORY`, and the number a person is told is the one that was held against.
     pub fn words_of(&self, budget: u64) -> String {
         format!(
             "the open drawing and its file hold {} bytes, the open stencils {} and the rest of the process {} of the {budget} bytes that reading a file may use at once: close a stencil, or the drawing, and open this file again",

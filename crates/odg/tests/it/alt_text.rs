@@ -6,9 +6,9 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::alt_text::{self, DESCRIPTION_ROW, TITLE_ROW, standard_row};
-use diacraft_doc::{Document, Master, Owner, Section, ShapeList, ShapeRef, SheetRef, Value};
-use diacraft_odg::{Limits, WriteOptions, read, write_with};
+use rdrawcraft_doc::alt_text::{self, DESCRIPTION_ROW, TITLE_ROW, standard_row};
+use rdrawcraft_doc::{Document, Master, Owner, Section, ShapeList, ShapeRef, SheetRef, Value};
+use rdrawcraft_odg::{Limits, WriteOptions, read, write_with};
 
 use crate::drawing::Drawing;
 use crate::model_write::{blank, save};
@@ -54,7 +54,7 @@ fn a_custom_shapes_title_and_description_are_its_rows() {
     assert_eq!(texts(&doc, 0), ("Pump".to_owned(), "Feeds the boiler".to_owned()), "Not the other way round");
     // The rows are the form the files hold: a string constant of unit STR and an empty prompt.
     let shape = doc.pages.get(0).unwrap().shapes.get(0).unwrap();
-    let user = shape.sheet.section(&diacraft_doc::SectionKey::new("User", None)).unwrap();
+    let user = shape.sheet.section(&rdrawcraft_doc::SectionKey::new("User", None)).unwrap();
     let rows: Vec<(&str, Option<&str>)> = user.rows.iter().map(|r| (r.name.as_deref().unwrap(), alt_text::standard_text(r))).collect();
     assert_eq!(rows, [(TITLE_ROW, Some("Pump")), (DESCRIPTION_ROW, Some("Feeds the boiler"))]);
 }
@@ -76,7 +76,7 @@ fn a_title_of_spaces_is_a_row_of_spaces_and_an_empty_element_is_no_row() {
     let alt = alt_text::read_in(&doc, &SheetRef::Shape(ShapeRef::top(Owner::Page(doc.pages.get(0).unwrap().id), 0)));
     assert!(!alt.has_text());
     let shape = doc.pages.get(0).unwrap().shapes.get(0).unwrap();
-    let user = shape.sheet.section(&diacraft_doc::SectionKey::new("User", None)).unwrap();
+    let user = shape.sheet.section(&rdrawcraft_doc::SectionKey::new("User", None)).unwrap();
     assert_eq!(user.rows.len(), 1, "the empty `svg:desc` gives no row");
 }
 
@@ -93,14 +93,14 @@ fn a_frame_a_group_and_a_connector_have_theirs_and_the_user_rows_of_the_shape_ar
     let group = doc.pages.get(0).unwrap().shapes.get(1).unwrap();
     let member = alt_text::read_in(&doc, &SheetRef::Shape(ShapeRef { owner: Owner::Page(doc.pages.get(0).unwrap().id), path: vec![1, 0] }));
     assert_eq!(member.title.text, "Member", "the member of a group");
-    assert!(group.sheet.section(&diacraft_doc::SectionKey::new("User", None)).is_some());
+    assert!(group.sheet.section(&rdrawcraft_doc::SectionKey::new("User", None)).is_some());
     let connector = texts(&doc, 2);
     assert_eq!(connector.0, "A link");
     let c = doc.pages.get(0).unwrap().shapes.get(2).unwrap();
     let names: Vec<String> =
-        c.sheet.section(&diacraft_doc::SectionKey::new("User", None)).unwrap().rows.iter().map(|r| r.name.as_deref().unwrap().to_owned()).collect();
+        c.sheet.section(&rdrawcraft_doc::SectionKey::new("User", None)).unwrap().rows.iter().map(|r| r.name.as_deref().unwrap().to_owned()).collect();
     assert!(
-        names.contains(&"DiaCraftRoute".to_owned()) && names.contains(&TITLE_ROW.to_owned()),
+        names.contains(&"RDrawCraftRoute".to_owned()) && names.contains(&TITLE_ROW.to_owned()),
         "the route marker stays beside the title: {names:?}"
     );
 }
@@ -115,7 +115,7 @@ fn the_elements_that_became_rows_are_not_kept_as_markup_and_the_others_are() {
         .kept
         .iter()
         .filter_map(|p| match &p.node {
-            diacraft_doc::RawNode::Element(e) => Some(e.name.to_string()),
+            rdrawcraft_doc::RawNode::Element(e) => Some(e.name.to_string()),
             _ => None,
         })
         .collect();
@@ -124,7 +124,7 @@ fn the_elements_that_became_rows_are_not_kept_as_markup_and_the_others_are() {
 
 // ----------------------------------------------------------------------------------------------------------------- a save into the file
 
-fn saved(o: &crate::write_core::Open) -> diacraft_odg::Written {
+fn saved(o: &crate::write_core::Open) -> rdrawcraft_odg::Written {
     real(&o.doc, &o.bytes, &o.index).unwrap_or_else(|e| panic!("{e}"))
 }
 
@@ -167,7 +167,7 @@ fn a_text_changed_is_written_in_its_element_and_the_next_save_is_no_edit() {
     assert_eq!(again.bytes, first.bytes, "a second save of the same model is no edit");
 }
 
-/// The `User` section of a shape that holds a standard title row and nothing else carries no data of DiaCraft's, but a change of the attributes it has is a change, and a save writes
+/// The `User` section of a shape that holds a standard title row and nothing else carries no data of RDrawCraft's, but a change of the attributes it has is a change, and a save writes
 /// it (it was dropped: the save was no edit and the file came back as it was).
 #[test]
 fn an_attribute_of_the_user_section_beside_an_unchanged_title_is_saved() {
@@ -176,17 +176,17 @@ fn an_attribute_of_the_user_section_beside_an_unchanged_title_is_saved() {
     let id = id_of(&o.doc, "a");
     let user_of = |doc: &Document| {
         let shape = doc.pages.get(0).unwrap().shapes.get(0).unwrap();
-        shape.sheet.section(&diacraft_doc::SectionKey::new("User", None)).unwrap().clone()
+        shape.sheet.section(&rdrawcraft_doc::SectionKey::new("User", None)).unwrap().clone()
     };
     assert!(user_of(&o.doc).raw.is_empty(), "the file holds none");
     let sheet = Arc::make_mut(&mut shape_mut(&mut o.doc, 0, id).sheet);
     let at = sheet.sections.iter().position(|s| s.name.as_str() == "User").unwrap();
-    Arc::make_mut(&mut sheet.sections[at]).raw = diacraft_doc::RawAttrs::from_pairs([("Extra", "1")]);
+    Arc::make_mut(&mut sheet.sections[at]).raw = rdrawcraft_doc::RawAttrs::from_pairs([("Extra", "1")]);
     let first = saved(&o);
     assert!(first.edited, "the change of the section's attribute is an edit");
     let next = crate::write_core::open_bytes(first.bytes.clone());
     assert_eq!(texts(&next.doc, 0).0, "Pump", "the title is the element's, as it was");
-    assert_eq!(user_of(&next.doc).raw, diacraft_doc::RawAttrs::from_pairs([("Extra", "1")]), "the attribute is in the file");
+    assert_eq!(user_of(&next.doc).raw, rdrawcraft_doc::RawAttrs::from_pairs([("Extra", "1")]), "the attribute is in the file");
     let again = saved(&next);
     assert!(!again.edited, "a second save of the same model is no edit");
 }
@@ -257,7 +257,7 @@ fn with_rows(rows: &[(&str, &str)]) -> Document {
         user.rows.push(Arc::new(standard_row(name, text)));
     }
     Arc::make_mut(&mut shape.sheet).sections.push(Arc::new(user));
-    shape.text = Some(Arc::new(diacraft_doc::Text { parts: vec![diacraft_doc::TextPart::Chars(Arc::from("Hello"))], ..Default::default() }));
+    shape.text = Some(Arc::new(rdrawcraft_doc::Text { parts: vec![rdrawcraft_doc::TextPart::Chars(Arc::from("Hello"))], ..Default::default() }));
     push_shape(&mut doc, shape);
     doc
 }
@@ -274,7 +274,7 @@ fn a_new_shape_is_written_with_its_title_and_description_before_its_text() {
     let (back, _) = read(&written.bytes, &Limits::default()).unwrap();
     assert_eq!(texts(&back, 0), ("Pump".to_owned(), "Feeds the boiler".to_owned()));
     let shape = back.pages.get(0).unwrap().shapes.get(0).unwrap();
-    let user = shape.sheet.section(&diacraft_doc::SectionKey::new("User", None)).unwrap();
+    let user = shape.sheet.section(&rdrawcraft_doc::SectionKey::new("User", None)).unwrap();
     assert!(user.rows.first().and_then(|row| alt_text::standard_text(row)).is_some(), "the form the files hold");
 }
 
@@ -304,7 +304,7 @@ fn a_texts_of_one_row_alone_write_one_element_and_an_empty_one_none() {
 #[test]
 fn an_instance_is_written_with_the_text_its_master_gives_it() {
     let mut doc = blank(0);
-    let mut master_shape = diacraft_doc::Shape::new(1);
+    let mut master_shape = rdrawcraft_doc::Shape::new(1);
     let mut user = Section::new("User", None);
     user.rows.push(Arc::new(standard_row(TITLE_ROW, "Valve")));
     user.rows.push(Arc::new(standard_row(DESCRIPTION_ROW, "A gate valve")));
@@ -388,19 +388,19 @@ fn a_page_title_edited_in_a_file_that_has_one_reads_back_as_edited() {
     sheet.sections.push(Arc::new(user));
     let s = saved(&o);
     let (back, _) = read(&s.bytes, &Limits::default()).unwrap();
-    assert_eq!(page_texts(&back).0, "New title", "DiaCraft's data says the page's rows; the stale element is not what a reader of ours takes");
+    assert_eq!(page_texts(&back).0, "New title", "RDrawCraft's data says the page's rows; the stale element is not what a reader of ours takes");
 }
 
-// ------------------------------------------------------------------------------------------------------- DiaCraft's data and another program's edit
+// ------------------------------------------------------------------------------------------------------- RDrawCraft's data and another program's edit
 
-/// A shape with a title that is a formula (so a row the markup cannot say, which DiaCraft's data carries) and a description in the form the files hold.
+/// A shape with a title that is a formula (so a row the markup cannot say, which RDrawCraft's data carries) and a description in the form the files hold.
 fn carried() -> Document {
     let mut doc = blank(0);
     let mut shape = rectangle(1, "Rectangle.1", (2.0, 3.0, 2.0, 2.0));
     let mut user = Section::new("User", None);
-    let mut row = diacraft_doc::Row { name: Some(Arc::from(TITLE_ROW)), ..diacraft_doc::Row::default() };
-    row.cells.insert("Value".into(), diacraft_doc::Cell::with_formula("Prop.Name", Some(Value::from_text("Computed"))).with_unit("STR"));
-    row.cells.insert("Prompt".into(), diacraft_doc::Cell::constant(Value::from_text("")));
+    let mut row = rdrawcraft_doc::Row { name: Some(Arc::from(TITLE_ROW)), ..rdrawcraft_doc::Row::default() };
+    row.cells.insert("Value".into(), rdrawcraft_doc::Cell::with_formula("Prop.Name", Some(Value::from_text("Computed"))).with_unit("STR"));
+    row.cells.insert("Prompt".into(), rdrawcraft_doc::Cell::constant(Value::from_text("")));
     user.rows.push(Arc::new(row));
     user.rows.push(Arc::new(standard_row(DESCRIPTION_ROW, "Beside")));
     Arc::make_mut(&mut shape.sheet).sections.push(Arc::new(user));
@@ -416,18 +416,18 @@ fn a_title_that_is_a_formula_is_written_as_its_result_and_carried_as_the_formula
     assert!(content.contains("<svg:title>Computed</svg:title><svg:desc>Beside</svg:desc>"), "{content}");
     let (back, _) = read(&written.bytes, &Limits::default()).unwrap();
     let shape = back.pages.get(0).unwrap().shapes.get(0).unwrap();
-    let user = shape.sheet.section(&diacraft_doc::SectionKey::new("User", None)).unwrap();
+    let user = shape.sheet.section(&rdrawcraft_doc::SectionKey::new("User", None)).unwrap();
     let title = user.rows.iter().find(|r| r.name.as_deref() == Some(TITLE_ROW)).unwrap();
-    assert_eq!(title.cells.get("Value").unwrap().formula.text(), Some("Prop.Name"), "the formula comes back: DiaCraft's data carries the section");
+    assert_eq!(title.cells.get("Value").unwrap().formula.text(), Some("Prop.Name"), "the formula comes back: RDrawCraft's data carries the section");
     assert_eq!(texts(&back, 0), ("Computed".to_owned(), "Beside".to_owned()));
 }
 
 #[test]
-fn another_programs_edit_of_an_element_stands_over_what_diacraft_carried() {
+fn another_programs_edit_of_an_element_stands_over_what_rdrawcraft_carried() {
     let doc = carried();
     let written = save(&doc, &WriteOptions::default()).unwrap();
-    // The title is edited, the description taken out, in the file's own markup, the way LibreOffice would, and DiaCraft's data kept.
-    let package = diacraft_odg::package::Package::read(&written.bytes, &Limits::default()).unwrap();
+    // The title is edited, the description taken out, in the file's own markup, the way LibreOffice would, and RDrawCraft's data kept.
+    let package = rdrawcraft_odg::package::Package::read(&written.bytes, &Limits::default()).unwrap();
     let entries: Vec<(String, Vec<u8>)> = package
         .parts()
         .filter(|name| *name != "mimetype")
@@ -453,8 +453,8 @@ fn another_programs_edit_of_an_element_stands_over_what_diacraft_carried() {
 #[test]
 fn a_new_group_is_written_with_its_title_before_its_members() {
     let mut doc = blank(0);
-    let mut group = diacraft_doc::Shape::new(10);
-    group.kind = diacraft_doc::ShapeType::Group;
+    let mut group = rdrawcraft_doc::Shape::new(10);
+    group.kind = rdrawcraft_doc::ShapeType::Group;
     group.name = Some(Arc::from("Group_10"));
     group.name_u = Some(Arc::from("Group_10"));
     let mut user = Section::new("User", None);

@@ -4,9 +4,9 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, ForeignData, Media, RawAttrs, Shape, ShapeType};
-use diacraft_engine::{EngineError, Session};
-use diacraft_render::{Rendered, Renderer, View};
+use rdrawcraft_doc::{Document, ForeignData, Media, RawAttrs, Shape, ShapeType};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_render::{Rendered, Renderer, View};
 use serde_json::{Value, json};
 
 use crate::odg_build::Dir;
@@ -166,7 +166,7 @@ fn a_page_that_is_not_there_is_refused_and_so_is_a_drawing_that_has_all_the_page
     assert_eq!(snapshot(&s), before, "a refusal changes nothing");
     // A drawing of 1,000 pages cannot have another, and the refusal says so.
     s.edit("test: a thousand pages", |d| {
-        while d.pages.len() < diacraft_doc::MAX_PAGES {
+        while d.pages.len() < rdrawcraft_doc::MAX_PAGES {
             let id = d.add_page(None).map_err(|e| EngineError::Failed { cmd: "test".into(), msg: e.to_string() })?;
             assert!(id > 0);
         }
@@ -512,16 +512,16 @@ fn background_pages_their_assignment_and_a_copied_page_survive_a_vsdx_save_and_r
 }
 
 #[test]
-fn background_pages_their_assignment_and_a_copied_page_survive_a_diacraft_save_and_reopen() {
+fn background_pages_their_assignment_and_a_copied_page_survive_a_rdrawcraft_save_and_reopen() {
     let dir = Dir::new();
-    let path = dir.path("b.diacraft");
+    let path = dir.path("b.rdrawcraft");
     let mut s = with_background(true);
     run(&mut s, "page.duplicate", json!({"id": 1}));
     run(&mut s, "file.save_as", json!({"path": path}));
     let mut again = Session::new();
     run(&mut again, "file.open", json!({"path": path}));
     assert!(s.document() == again.document(), "the model read back is the model saved");
-    assert_backgrounds_survive("diacraft");
+    assert_backgrounds_survive("rdrawcraft");
 }
 
 #[test]
@@ -594,7 +594,7 @@ const OLE: [u8; 4] = [0xD0, 0xCF, 0x11, 0xE0];
 /// A page with a picture (shape 7) and an embedded object (shape 8, whose own part has a row to the EMF it is shown as) beside a box (shape 6), as a file holds them: each names a
 /// relationship of the page's part.
 fn drawing_with_a_picture() -> Vec<u8> {
-    use diacraft_testkit::package::{OD, PageSpec, Pkg, VsdxBuilder, shape};
+    use rdrawcraft_testkit::package::{OD, PageSpec, Pkg, VsdxBuilder, shape};
     let plain = shape(6, r#"<Cell N="PinX" V="2"/><Cell N="PinY" V="2"/><Cell N="Width" V="1"/><Cell N="Height" V="1"/>"#);
     let picture = r#"<Shape ID="7" Type="Foreign"><Cell N="PinX" V="6"/><Cell N="PinY" V="3"/><Cell N="Width" V="2"/><Cell N="Height" V="1"/><ForeignData ForeignType="Bitmap" CompressionType="PNG"><Rel r:id="rId1"/></ForeignData></Shape>"#;
     let object = r#"<Shape ID="8" Type="Foreign"><Cell N="PinX" V="3"/><Cell N="PinY" V="5"/><Cell N="Width" V="1"/><Cell N="Height" V="1"/><ForeignData ForeignType="Object" ObjectType="2"><Rel r:id="rId2"/></ForeignData></Shape>"#;
@@ -621,7 +621,7 @@ fn assert_both_pages_show_them(path: &str, pages: &[u32], what: &str) {
     let opened = run(&mut again, "file.open", json!({"path": path}));
     assert_eq!(opened["file"]["warning_count"], 0, "{what}: {opened}");
     let bytes = std::fs::read(path).unwrap();
-    let pkg = diacraft_opc::Package::read(&bytes, &diacraft_opc::Limits::default()).unwrap();
+    let pkg = rdrawcraft_opc::Package::read(&bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     for page in pages {
         let p = doc(&again).page(*page).unwrap_or_else(|| panic!("{what}: no page {page}"));
         let part = p.part_name.clone().unwrap_or_else(|| panic!("{what}: page {page} has no part"));
@@ -665,7 +665,7 @@ fn a_page_with_a_picture_and_an_object_of_a_vsdx_file_is_copied_and_both_pages_s
 }
 
 #[test]
-fn a_copied_page_with_a_picture_and_an_object_keeps_them_through_a_diacraft_file_and_the_model_writer() {
+fn a_copied_page_with_a_picture_and_an_object_keeps_them_through_a_rdrawcraft_file_and_the_model_writer() {
     let dir = Dir::new();
     let path = dir.path("pictures.vsdx");
     std::fs::write(&path, drawing_with_a_picture()).unwrap();
@@ -673,14 +673,14 @@ fn a_copied_page_with_a_picture_and_an_object_keeps_them_through_a_diacraft_file
     run(&mut s, "file.open", json!({"path": path}));
     let source = doc(&s).pages.get(0).unwrap().id;
     let copy = id_of(&run(&mut s, "page.duplicate", json!({"id": source})));
-    let native = dir.path("pictures.diacraft");
+    let native = dir.path("pictures.rdrawcraft");
     run(&mut s, "file.save_as", json!({"path": native}));
-    // A session of its own opens the `.diacraft` file and saves it as a VSDX file: the model writer, with no file to write into.
+    // A session of its own opens the `.rdrawcraft` file and saves it as a VSDX file: the model writer, with no file to write into.
     let mut v = Session::new();
     run(&mut v, "file.open", json!({"path": native}));
     let out = dir.path("again.vsdx");
     run(&mut v, "file.save_as", json!({"path": out}));
-    assert_both_pages_show_them(&out, &[source, copy], "through a .diacraft file");
+    assert_both_pages_show_them(&out, &[source, copy], "through a .rdrawcraft file");
 }
 
 /// A drawing whose pages the `.odg` cannot say (a background page, which is a master page that holds shapes) is refused when it is saved as an `.odg` from the model, in
@@ -691,7 +691,7 @@ fn a_drawing_made_in_the_window_with_a_background_page_is_not_saved_as_an_odg_an
     let mut s = with_background(true);
     let e = err(&mut s, "file.save_as", json!({"path": dir.path("b.odg")}));
     let words = msg(&e);
-    assert!(words.contains(".odg") && words.contains(".diacraft") && words.contains(".vsdx"), "the refusal names the way out: {words}");
+    assert!(words.contains(".odg") && words.contains(".rdrawcraft") && words.contains(".vsdx"), "the refusal names the way out: {words}");
     check_session(&s).unwrap();
 }
 
@@ -736,13 +736,13 @@ fn a_background_page_added_to_a_drawing_opened_from_an_odg_is_refused_at_the_sav
     run(&mut s, "page.delete", json!({"id": back}));
     let saved = run(&mut s, "file.save", json!({}));
     assert_eq!(saved["edited"], false, "{saved}");
-    // Saved as `.diacraft` the drawing keeps a background page (the way out of a file that cannot take it).
+    // Saved as `.rdrawcraft` the drawing keeps a background page (the way out of a file that cannot take it).
     let back = id_of(&run(&mut s, "page.add", json!({"background": true})));
-    let native = dir.path("kept.diacraft");
+    let native = dir.path("kept.rdrawcraft");
     run(&mut s, "file.save_as", json!({"path": native}));
     let mut again = Session::new();
     run(&mut again, "file.open", json!({"path": native}));
-    assert!(doc(&again).pages.iter().any(|p| p.background && p.id == back), "the background page is in the `.diacraft` file");
+    assert!(doc(&again).pages.iter().any(|p| p.background && p.id == back), "the background page is in the `.rdrawcraft` file");
     check_session(&s).unwrap();
 }
 
@@ -751,7 +751,7 @@ fn a_background_page_added_to_a_drawing_opened_from_an_odg_is_refused_at_the_sav
 /// A page with a box (shape 6) and a shape of `Type` `Shape` that holds a picture's `ForeignData` (shape 7): the reader does not read it and keeps it whole,
 /// and its `Rel` names a row of the page's part.
 fn drawing_with_a_kept_picture() -> Vec<u8> {
-    use diacraft_testkit::package::{OD, PageSpec, Pkg, VsdxBuilder, shape};
+    use rdrawcraft_testkit::package::{OD, PageSpec, Pkg, VsdxBuilder, shape};
     let plain = shape(6, r#"<Cell N="PinX" V="2"/><Cell N="PinY" V="2"/><Cell N="Width" V="1"/><Cell N="Height" V="1"/>"#);
     let kept = r#"<Shape ID="7" Type="Shape"><Cell N="PinX" V="6"/><Cell N="PinY" V="3"/><Cell N="Width" V="2"/><Cell N="Height" V="1"/><ForeignData ForeignType="Bitmap" CompressionType="PNG"><Rel r:id="rId1"/></ForeignData></Shape>"#;
     VsdxBuilder::new()
@@ -764,12 +764,12 @@ fn drawing_with_a_kept_picture() -> Vec<u8> {
 /// The file at `path` opened in a session of its own: it opens with no warning, every `r:id` of the part of each of `pages` names a row of that part, and the kept `ForeignData` of shape 7
 /// names an `image` row to the one part that holds the picture.
 fn assert_kept_rows(path: &str, pages: &[u32], what: &str) {
-    use diacraft_doc::RawNode;
+    use rdrawcraft_doc::RawNode;
     let mut again = Session::new();
     let opened = run(&mut again, "file.open", json!({"path": path}));
     assert_eq!(opened["file"]["warning_count"], 0, "{what}: {opened}");
     let bytes = std::fs::read(path).unwrap();
-    let pkg = diacraft_opc::Package::read(&bytes, &diacraft_opc::Limits::default()).unwrap();
+    let pkg = rdrawcraft_opc::Package::read(&bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     for page in pages {
         let p = doc(&again).page(*page).unwrap_or_else(|| panic!("{what}: no page {page}"));
         let part = p.part_name.clone().unwrap_or_else(|| panic!("{what}: page {page} has no part"));
@@ -819,8 +819,8 @@ fn a_page_whose_shape_of_type_shape_keeps_a_picture_is_copied_and_both_pages_nam
     says_nothing_of_rows(&saved, "saved into the file");
     assert_kept_rows(&path, &[source, copy], "saved into the file");
     let first = std::fs::read(&path).unwrap();
-    // The model writer: the file saved as `.diacraft`, opened in a session of its own and saved as a VSDX file. The content check (the design's 4.3) of the two VSDX files says same.
-    let native = dir.path("kept.diacraft");
+    // The model writer: the file saved as `.rdrawcraft`, opened in a session of its own and saved as a VSDX file. The content check (the design's 4.3) of the two VSDX files says same.
+    let native = dir.path("kept.rdrawcraft");
     let mut n = Session::new();
     run(&mut n, "file.open", json!({"path": path}));
     run(&mut n, "file.save_as", json!({"path": native}));
@@ -829,8 +829,8 @@ fn a_page_whose_shape_of_type_shape_keeps_a_picture_is_copied_and_both_pages_nam
     let out = dir.path("again.vsdx");
     let written = run(&mut m, "file.save_as", json!({"path": out}));
     says_nothing_of_rows(&written, "the model writer");
-    assert_kept_rows(&out, &[source, copy], "through a .diacraft file and the model writer");
-    let same = diacraft_vsdx::compare_content(&first, &std::fs::read(&out).unwrap(), &diacraft_vsdx::Limits::default()).unwrap();
+    assert_kept_rows(&out, &[source, copy], "through a .rdrawcraft file and the model writer");
+    let same = rdrawcraft_vsdx::compare_content(&first, &std::fs::read(&out).unwrap(), &rdrawcraft_vsdx::Limits::default()).unwrap();
     assert!(same.same(), "the content of the file the model writer made is the file's: {:?}", same.shown);
     // Each file is edited in its session (the copy's box moved) and saved into again: the copy's part is patched, and its rows stay.
     for (session, file, what) in [(&mut s, &path, "the first file, edited"), (&mut m, &out, "the model writer's file, edited")] {

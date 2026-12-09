@@ -47,26 +47,22 @@ struct TextGraph {
 impl TextGraph {
     fn node(&mut self, key: &str, label: Option<String>, shape: Option<&str>) -> Result<usize> {
         if let Some(i) = self.nodes.iter().position(|n| n.key == key) {
-            if let Some(l) = label {
-                if let Some(n) = self.nodes.get_mut(i) {
-                    n.label = l;
-                }
+            if let Some(l) = label
+                && let Some(n) = self.nodes.get_mut(i)
+            {
+                n.label = l;
             }
-            if let Some(s) = shape {
-                if let Some(n) = self.nodes.get_mut(i) {
-                    n.shape = s.to_owned();
-                }
+            if let Some(s) = shape
+                && let Some(n) = self.nodes.get_mut(i)
+            {
+                n.shape = s.to_owned();
             }
             return Ok(i);
         }
         if self.nodes.len() >= MAX_NODES {
             return Err(bad("diagram.from_text", format!("too many nodes (max {MAX_NODES})")));
         }
-        self.nodes.push(GNode {
-            key: key.to_owned(),
-            label: label.unwrap_or_else(|| key.to_owned()),
-            shape: shape.unwrap_or("process").to_owned(),
-        });
+        self.nodes.push(GNode { key: key.to_owned(), label: label.unwrap_or_else(|| key.to_owned()), shape: shape.unwrap_or("process").to_owned() });
         Ok(self.nodes.len().saturating_sub(1))
     }
 }
@@ -147,10 +143,10 @@ fn apply_graph(s: &mut Session, page: u32, graph: &TextGraph, positions: &[(f64,
     }))
 }
 
-fn page_size_in(doc: &diacraft_doc::Document, page: u32) -> (f64, f64) {
+fn page_size_in(doc: &rdrawcraft_doc::Document, page: u32) -> (f64, f64) {
     if let Some(p) = doc.pages.iter().find(|p| p.id == page) {
-        let w = p.sheet.cells.get(&diacraft_doc::CellName::from("PageWidth")).and_then(|c| c.value.as_ref()?.number()).unwrap_or(8.5);
-        let h = p.sheet.cells.get(&diacraft_doc::CellName::from("PageHeight")).and_then(|c| c.value.as_ref()?.number()).unwrap_or(11.0);
+        let w = p.sheet.cells.get(&rdrawcraft_doc::CellName::from("PageWidth")).and_then(|c| c.value.as_ref()?.number()).unwrap_or(8.5);
+        let h = p.sheet.cells.get(&rdrawcraft_doc::CellName::from("PageHeight")).and_then(|c| c.value.as_ref()?.number()).unwrap_or(11.0);
         if w > 1.0 && h > 1.0 {
             return (w, h);
         }
@@ -170,11 +166,10 @@ fn layout_graph(g: &TextGraph, pw: f64, ph: f64) -> Vec<(f64, f64)> {
             if let (Some(&lf), Some(&lt)) = (layer.get(e.from), layer.get(e.to))
                 && lt <= lf
                 && lf + 1 < n
+                && let Some(slot) = layer.get_mut(e.to)
             {
-                if let Some(slot) = layer.get_mut(e.to) {
-                    *slot = lf + 1;
-                    changed = true;
-                }
+                *slot = lf + 1;
+                changed = true;
             }
         }
         if !changed {
@@ -210,11 +205,7 @@ fn layout_graph(g: &TextGraph, pw: f64, ph: f64) -> Vec<(f64, f64)> {
 }
 
 fn is_mermaid(text: &str) -> bool {
-    let first = text
-        .lines()
-        .map(str::trim)
-        .find(|l| !l.is_empty() && !l.starts_with("%%"))
-        .unwrap_or("");
+    let first = text.lines().map(str::trim).find(|l| !l.is_empty() && !l.starts_with("%%")).unwrap_or("");
     let lower = first.to_ascii_lowercase();
     lower.starts_with("flowchart") || lower.starts_with("graph") || text.contains("-->")
 }
@@ -264,10 +255,7 @@ fn parse_outline(text: &str) -> Result<TextGraph> {
             let hashes = 1 + rest.chars().take_while(|&c| c == '#').count();
             (hashes.saturating_sub(1), rest.trim_start_matches('#').trim())
         } else {
-            let stripped = trimmed
-                .strip_prefix("- ")
-                .or_else(|| trimmed.strip_prefix("* "))
-                .unwrap_or(trimmed);
+            let stripped = trimmed.strip_prefix("- ").or_else(|| trimmed.strip_prefix("* ")).unwrap_or(trimmed);
             (indent / 2, stripped.trim())
         };
         if label.is_empty() {
@@ -279,10 +267,10 @@ fn parse_outline(text: &str) -> Result<TextGraph> {
         while stack.last().is_some_and(|&(l, _)| l >= level) {
             stack.pop();
         }
-        if let Some(&(_, parent_id)) = stack.last() {
-            if g.edges.len() < MAX_EDGES {
-                g.edges.push(GEdge { from: parent_id, to: id, label: String::new() });
-            }
+        if let Some(&(_, parent_id)) = stack.last()
+            && g.edges.len() < MAX_EDGES
+        {
+            g.edges.push(GEdge { from: parent_id, to: id, label: String::new() });
         }
         stack.push((level, id));
     }
@@ -337,9 +325,7 @@ fn parse_node(cur: &mut Cursor, g: &mut TextGraph) -> Result<usize> {
     cur.ws();
     let start = cur.i;
     while let Some(&ch) = cur.c.get(cur.i) {
-        if ch.is_alphanumeric() || ch == '_' {
-            cur.i += 1;
-        } else if ch == '-' && cur.c.get(cur.i + 1).is_some_and(|c| c.is_alphanumeric()) && cur.i > start {
+        if ch.is_alphanumeric() || ch == '_' || (ch == '-' && cur.c.get(cur.i + 1).is_some_and(|c| c.is_alphanumeric()) && cur.i > start) {
             cur.i += 1;
         } else {
             break;
@@ -349,13 +335,8 @@ fn parse_node(cur: &mut Cursor, g: &mut TextGraph) -> Result<usize> {
         return Err(bad("diagram.from_text", format!("expected a node near \"{}\"", cur.slice(start, cur.c.len()))));
     }
     let key = cur.slice(start, cur.i);
-    const SHAPES: &[(&str, &str, &str)] = &[
-        ("([", "])", "terminator"),
-        ("((", "))", "circle"),
-        ("[", "]", "process"),
-        ("(", ")", "roundRect"),
-        ("{", "}", "decision"),
-    ];
+    const SHAPES: &[(&str, &str, &str)] =
+        &[("([", "])", "terminator"), ("((", "))", "circle"), ("[", "]", "process"), ("(", ")", "roundRect"), ("{", "}", "decision")];
     for &(open, close, shape) in SHAPES {
         if cur.starts(open) {
             let from = cur.i + open.chars().count();
@@ -385,10 +366,7 @@ fn parse_edge(cur: &mut Cursor) -> Option<String> {
     let op = cur.slice(start, cur.i);
     let mut label = String::new();
     if !op.contains('>') && (op == "--" || op == "==" || op == "-.") {
-        let close = ["-->", "==>", ".->", "---", "==="]
-            .iter()
-            .filter_map(|p| cur.find_from(p, cur.i).map(|k| (k, *p)))
-            .min_by_key(|(k, _)| *k);
+        let close = ["-->", "==>", ".->", "---", "==="].iter().filter_map(|p| cur.find_from(p, cur.i).map(|k| (k, *p))).min_by_key(|(k, _)| *k);
         if let Some((k, _)) = close {
             label = clean_label(&cur.slice(cur.i, k));
             cur.i = k;

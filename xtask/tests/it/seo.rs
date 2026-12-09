@@ -170,7 +170,7 @@ fn every_page_but_the_missing_one_has_structured_data_of_the_kind_its_place_give
             for text in found.iter().filter(|t| t.contains("://")) {
                 assert!(
                     text.starts_with("https://diacraft.dev/")
-                        || text.starts_with("https://github.com/intergrado/diacraft")
+                        || text.starts_with("https://github.com/Treboroliver/rdrawcraft")
                         || *text == "https://schema.org"
                         || video && (text.starts_with("https://youtu.be/") || text.starts_with("https://www.youtube.com/embed/")),
                     "{page}: {text}"
@@ -232,17 +232,17 @@ fn a_video_says_what_its_page_says(document: &Value, html: &str, page: &str) {
 /// The home page's data: the application of the workspace's release, the site, and the tour of 0.2.3 on YouTube, published 26 November 2026, 6 minutes 53 seconds long.
 fn the_home_pages_data_is_the_workspaces_and_the_tours(data: &[Value], version: &str) {
     let app = &data[0];
-    assert_eq!(app["name"], "DiaCraft");
+    assert_eq!(app["name"], "RDrawCraft");
     assert_eq!(app["url"], "https://diacraft.dev/");
     assert_eq!(app["applicationCategory"], "DesignApplication");
     assert_eq!(app["operatingSystem"], "Windows, macOS, Linux, Web browser");
     assert_eq!(app["offers"]["price"], "0");
     assert_eq!(app["offers"]["priceCurrency"], "USD");
     assert_eq!(app["softwareVersion"], version, "the version is the workspace's");
-    assert_eq!(app["downloadUrl"], format!("https://github.com/intergrado/diacraft/releases/tag/v{version}").as_str());
+    assert_eq!(app["downloadUrl"], format!("https://github.com/Treboroliver/rdrawcraft/releases/tag/v{version}").as_str());
     assert_eq!(app["image"], "https://diacraft.dev/assets/social.jpg");
-    assert_eq!(app["sameAs"][0], "https://github.com/intergrado/diacraft");
-    assert_eq!(data[1]["name"], "DiaCraft");
+    assert_eq!(app["sameAs"][0], "https://github.com/Treboroliver/rdrawcraft");
+    assert_eq!(data[1]["name"], "RDrawCraft");
     assert_eq!(data[1]["url"], "https://diacraft.dev/");
     let tour = &data[2];
     assert_eq!(tour["url"], "https://youtu.be/eEROjf1YHEA");
@@ -272,7 +272,7 @@ fn the_licences_the_home_page_names_are_the_files_of_the_repository_and_the_lice
             "Apache-2.0" => "LICENSE-APACHE",
             other => panic!("the licence {other} has no file in this test: add it with the file that holds its text"),
         };
-        assert_eq!(*address, format!("https://github.com/intergrado/diacraft/blob/HEAD/{file}"));
+        assert_eq!(*address, format!("https://github.com/Treboroliver/rdrawcraft/blob/HEAD/{file}"));
         assert!(xtask::root().join(file).is_file(), "{file} is a file of the repository");
         assert!(read(file).len() > 500, "{file} holds the licence text");
     }
@@ -304,9 +304,9 @@ fn the_sitemaps_dates_are_dates_that_exist_not_in_the_future_or_the_pages_are_li
 /// The web app's page (the source of what `cargo xtask site --web` makes the app's start page from) has its own title and a description a search engine shows whole.
 #[test]
 fn the_web_apps_page_has_its_own_title_and_a_description_of_a_length_a_result_shows() {
-    let page = read("apps/diacraft-web/index.html");
+    let page = read("apps/rdrawcraft-web/index.html");
     let title = page.split("<title>").nth(1).and_then(|s| s.split("</title>").next()).unwrap();
-    assert_eq!(title, "DiaCraft: free online diagram editor");
+    assert_eq!(title, "RDrawCraft: free online diagram editor");
     assert!(title.len() <= 60, "a title over 60 characters is cut in a result: {title}");
     let description = meta(&page, "name", "description").expect("the app's page has a description");
     assert!((50..=160).contains(&description.chars().count()), "{} characters: {description}", description.chars().count());
@@ -328,15 +328,15 @@ fn the_web_apps_page_has_its_own_title_and_a_description_of_a_length_a_result_sh
 /// is looked up by its id and sized by the page's CSS, and neither moves.
 #[test]
 fn the_web_apps_page_has_one_main_landmark_that_holds_the_canvas_and_is_the_size_of_the_page() {
-    let page = read("apps/diacraft-web/index.html");
+    let page = read("apps/rdrawcraft-web/index.html");
     assert_eq!(page.matches("<main>").count(), 1);
     assert_eq!(page.matches("</main>").count(), 1);
     let main = page.split("<main>").nth(1).and_then(|s| s.split("</main>").next()).unwrap();
     assert!(
-        main.contains("<canvas id=\"diacraft_canvas\"></canvas>") && main.contains("id=\"diacraft_loading\""),
+        main.contains("<canvas id=\"rdrawcraft_canvas\"></canvas>") && main.contains("id=\"rdrawcraft_loading\""),
         "the canvas and the loading text are in it"
     );
-    let css = read("apps/diacraft-web/page.css");
+    let css = read("apps/rdrawcraft-web/page.css");
     let rule = css.lines().find(|l| l.starts_with("main {")).expect("a rule for main");
     assert!(rule.contains("width: 100%") && rule.contains("height: 100%") && rule.contains("display: block"), "{rule}");
 }

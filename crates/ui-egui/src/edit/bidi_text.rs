@@ -8,11 +8,11 @@
 //! directions, so the editor takes those two keys itself ([`logical_home_and_end`]). **Text with no right-to-left paragraph and no right-to-left letter has no look at all**
 //! ([`editor_look`] gives `None`): its rows read left to right and Home and End are egui's.
 
-use diacraft_engine::formatting::{Direction, EditorParagraph};
 use egui::epaint::text::TextDirection;
 use egui::text::{CCursor, CCursorRange, CharIndex, Galley};
 use egui::text_edit::TextEditState;
 use egui::{Context, Event, Id, Key};
+use rdrawcraft_engine::formatting::{Direction, EditorParagraph};
 
 /// How the rows of a text are read in the editor.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -86,7 +86,7 @@ pub(super) fn logical_home_and_end(ctx: &Context, field: Id, galley: &Galley) {
 
 #[cfg(test)]
 mod tests {
-    use diacraft_engine::formatting::Align as HAlign;
+    use rdrawcraft_engine::formatting::Align as HAlign;
 
     use super::*;
 

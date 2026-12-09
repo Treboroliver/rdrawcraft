@@ -13,10 +13,10 @@
 //!
 //! A cell that says a unit already is never changed, and a cell with no value is not a text.
 //!
-//! **Whose cells they are**. A writer that writes from the model gives the unit to such a cell only in a drawing whose units are DiaCraft's to state
-//! ([`units_are_ours_to_state`]): one that came from no VSDX package, or from one whose extended properties name DiaCraft. The text of the `User` and `Field` rows of a file of another program is that
-//! program's, and every route writes it as it was read: a file of the corpus that a program wrote with a text and no unit in a `User` row came out of the trip through `.diacraft` with `STR`, a
-//! difference of the content in a file that was never DiaCraft's.
+//! **Whose cells they are**. A writer that writes from the model gives the unit to such a cell only in a drawing whose units are RDrawCraft's to state
+//! ([`units_are_ours_to_state`]): one that came from no VSDX package, or from one whose extended properties name RDrawCraft. The text of the `User` and `Field` rows of a file of another program is that
+//! program's, and every route writes it as it was read: a file of the corpus that a program wrote with a text and no unit in a `User` row came out of the trip through `.rdrawcraft` with `STR`, a
+//! difference of the content in a file that was never RDrawCraft's.
 //!
 //! **The cells a unit alone tells the application how to read**: a pass for the cells that **pass through** a writer as they are held, which gives the unit to the `Value` of a
 //! `User` or a `Field` row that holds a text and nothing else ([`Cell::lacks_untyped_string_unit`], [`Sheet::fit_untyped_string_units`]). The application warns of such a cell once for each ("an
@@ -67,13 +67,13 @@ fn row_is_typed_not_a_string(row: &Row) -> bool {
     row.cells.get("Type").and_then(|cell| cell.value.as_ref()).and_then(|value| value.number()).is_some_and(|n| n != 0.0)
 }
 
-/// Whether the units of the text a VSDX file holds are **DiaCraft's to state** when `doc` is written from the model: the drawing came from no VSDX package (a new one, one read
-/// from an `.odg`, one read from a `.diacraft` file that holds no VSDX package: [`came_from_a_vsdx_package`]), or came from one whose extended properties name DiaCraft ([`crate::VsdxHeld::names_diacraft`]:
-/// a file an earlier build wrote, or a template of DiaCraft's own). **A drawing that came from the package of another program holds that program's cells**, which a writer says as they were read on
+/// Whether the units of the text a VSDX file holds are **RDrawCraft's to state** when `doc` is written from the model: the drawing came from no VSDX package (a new one, one read
+/// from an `.odg`, one read from a `.rdrawcraft` file that holds no VSDX package: [`came_from_a_vsdx_package`]), or came from one whose extended properties name RDrawCraft ([`crate::VsdxHeld::names_rdrawcraft`]:
+/// a file an earlier build wrote, or a template of RDrawCraft's own). **A drawing that came from the package of another program holds that program's cells**, which a writer says as they were read on
 /// every route, as a save into the file does: the text of its `User` and `Field` rows that says no unit is no cell to be given one. A package that names no program is another program's.
 #[must_use]
 pub fn units_are_ours_to_state(doc: &Document) -> bool {
-    !came_from_a_vsdx_package(doc) || doc.vsdx.as_deref().is_some_and(|held| held.names_diacraft())
+    !came_from_a_vsdx_package(doc) || doc.vsdx.as_deref().is_some_and(|held| held.names_rdrawcraft())
 }
 
 /// Whether `text` is a colour in the form a cell holds one: `#` and six hexadecimal digits.
@@ -415,11 +415,11 @@ mod tests {
     }
 
     #[test]
-    fn the_units_are_diacraft_s_to_state_in_a_drawing_of_no_package_or_of_a_package_that_names_diacraft() {
+    fn the_units_are_rdrawcraft_s_to_state_in_a_drawing_of_no_package_or_of_a_package_that_names_rdrawcraft() {
         assert!(units_are_ours_to_state(&crate::document::Document::empty()), "a drawing that came from no package");
-        assert!(units_are_ours_to_state(&from_a_package(Some("DiaCraft"))));
-        assert!(units_are_ours_to_state(&from_a_package(Some("  DiaCraft\n"))), "white space round the name is none");
-        for other in ["Other Writer 9", "Quill Draw 3", "diacraft", "DiaCraft 2", ""] {
+        assert!(units_are_ours_to_state(&from_a_package(Some("RDrawCraft"))));
+        assert!(units_are_ours_to_state(&from_a_package(Some("  RDrawCraft\n"))), "white space round the name is none");
+        for other in ["Other Writer 9", "Quill Draw 3", "rdrawcraft", "RDrawCraft 2", ""] {
             assert!(!units_are_ours_to_state(&from_a_package(Some(other))), "{other:?}");
         }
         assert!(!units_are_ours_to_state(&from_a_package(None)), "a package whose properties name no program is another program's");

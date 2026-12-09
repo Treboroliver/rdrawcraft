@@ -33,8 +33,8 @@
 
 use std::collections::HashSet;
 
-use diacraft_calc::Changes;
-use diacraft_doc::{CellAddr, CellEdit, CellWrite, Document, Owner, ShapeRef, SheetRef, Value, WriteOrigin, WriteOutcome};
+use rdrawcraft_calc::Changes;
+use rdrawcraft_doc::{CellAddr, CellEdit, CellWrite, Document, Owner, ShapeRef, SheetRef, Value, WriteOrigin, WriteOutcome};
 
 use super::group::glued_ends;
 use super::lift::{Affine, Lift, lift};
@@ -271,18 +271,18 @@ mod tests {
         let mut doc = Document::new_blank();
         if let Some(page) = crate::draw::page_mut(&mut doc, 1) {
             for i in 0..n {
-                page.shapes.push(std::sync::Arc::new(diacraft_doc::Shape::new(i + 1)));
+                page.shapes.push(std::sync::Arc::new(rdrawcraft_doc::Shape::new(i + 1)));
             }
         }
         let on = CellEdit::Value(Value::from_text("1"));
         doc.write_cell(&SheetRef::Page(1), &CellAddr::direct("DrawingResizeType"), on, WriteOrigin::Drawing).unwrap();
         crate::draw::scan::NODES_WALKED.with(|c| c.set(0));
         crate::draw::read::FINDS.with(|c| c.set(0));
-        diacraft_doc::work::reset();
+        rdrawcraft_doc::work::reset();
         let grew = fit_page(&mut doc, 1, &[n]).unwrap();
         assert!(!grew, "the new shape is inside the page, so it does not grow");
         assert_eq!(crate::draw::scan::NODES_WALKED.with(std::cell::Cell::get), 0, "no walk of the page for one shape");
-        let read = diacraft_doc::work::list_reads();
+        let read = rdrawcraft_doc::work::list_reads();
         assert!(read <= u64::from(n) + 256, "each shape once and those of its chunk again: {read} list elements read for {n} shapes");
         assert_eq!(crate::draw::read::FINDS.with(std::cell::Cell::get), 0, "no search from the top of the page for the shape");
         let grew = fit_page(&mut doc, 1, &[1, n]).unwrap();

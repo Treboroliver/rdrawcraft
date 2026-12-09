@@ -5,9 +5,9 @@
 //! the keys). The window edits only through the engine's `sheet.set_cell`, one undo step each; what a test asks of the engine's own rules is what
 //! `crates/engine/tests/it/sheet_write.rs` holds, and these tests hold what the window sends, shows and keeps.
 
-use diacraft_doc::RowKey;
-use diacraft_testkit::build::ShapeBuilder;
 use egui::{Event, Key, Modifiers, Rect};
+use rdrawcraft_doc::RowKey;
+use rdrawcraft_testkit::build::ShapeBuilder;
 use serde_json::{Value, json};
 
 use crate::sheet_window::{
@@ -103,9 +103,9 @@ fn system_copies(w: &Window) -> Vec<String> {
 
 /// A window whose frames are 1/60 s apart (two presses in a row are a double click), on `shape` as shape 10.
 fn fast_sheet_of(shape: ShapeBuilder) -> Window {
-    use diacraft_engine::Session;
-    use diacraft_ui_egui::DiacraftApp;
-    use diacraft_ui_egui::render_worker::bundled_drawer;
+    use rdrawcraft_engine::Session;
+    use rdrawcraft_ui_egui::RdrawcraftApp;
+    use rdrawcraft_ui_egui::render_worker::bundled_drawer;
     let mut session = Session::new();
     session.execute("file.new", &json!({})).unwrap();
     let doc = one_page(shape);
@@ -115,7 +115,7 @@ fn fast_sheet_of(shape: ShapeBuilder) -> Window {
             Ok(())
         })
         .unwrap();
-    let mut w = fast_window(DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [1400.0, 900.0]);
+    let mut w = fast_window(RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [1400.0, 900.0]);
     w.rest();
     open_shape(&mut w, 10);
     w
@@ -533,12 +533,12 @@ fn the_drawings_keys_stand_aside_while_the_sheet_has_the_focus() {
     assert_eq!(edit(&w), Value::Null, "Escape closed the edit that Delete began");
     assert_eq!(sheet(&w)["focus"], json!(true));
     tap(&mut w, Key::Escape);
-    assert!(w.state().session().document().unwrap().find_shape(diacraft_doc::Owner::Page(1), process).is_some(), "the shape is still there");
+    assert!(w.state().session().document().unwrap().find_shape(rdrawcraft_doc::Owner::Page(1), process).is_some(), "the shape is still there");
     assert_eq!(painted(&sheet(&w), "PinX")["text"], pin, "and it did not move");
     // The sheet gave the focus back: Delete is the drawing's again.
     assert_eq!(sheet(&w)["focus"], json!(false));
     tap(&mut w, Key::Delete);
-    assert!(w.state().session().document().unwrap().find_shape(diacraft_doc::Owner::Page(1), process).is_none(), "now Delete deleted the shape");
+    assert!(w.state().session().document().unwrap().find_shape(rdrawcraft_doc::Owner::Page(1), process).is_none(), "now Delete deleted the shape");
 }
 
 // ---- the keys inside an edit (design 5.9) ----------------------------------------------------------------------------------------------
@@ -783,7 +783,7 @@ fn a_display_group_is_name_and_value_pairs_in_columns_at_wide_and_narrow_sizes()
 /// A row's name shows in red when the row's formula has an error.
 #[test]
 fn a_row_name_is_red_when_the_rows_formula_has_an_error() {
-    use diacraft_doc::{Cell, CellAddr, Value as Held};
+    use rdrawcraft_doc::{Cell, CellAddr, Value as Held};
     let mut broken = Cell::with_formula("1/0", Some(Held::from_text("0")));
     broken.error = Some("#DIV/0!".into());
     let key = RowKey::name("Bad");
@@ -807,9 +807,9 @@ fn a_row_name_is_red_when_the_rows_formula_has_an_error() {
 #[test]
 fn window_sheet_edit_drives_the_editor_and_the_answer_says_what_the_command_answered() {
     use crate::support::{call, window as support_window};
-    use diacraft_engine::Session;
-    use diacraft_ui_egui::DiacraftApp;
-    use diacraft_ui_egui::render_worker::bundled_drawer;
+    use rdrawcraft_engine::Session;
+    use rdrawcraft_ui_egui::RdrawcraftApp;
+    use rdrawcraft_ui_egui::render_worker::bundled_drawer;
     let (tx, rx) = std::sync::mpsc::channel();
     let mut session = Session::new();
     session.execute("file.new", &json!({})).unwrap();
@@ -820,7 +820,7 @@ fn window_sheet_edit_drives_the_editor_and_the_answer_says_what_the_command_answ
             Ok(())
         })
         .unwrap();
-    let mut w = support_window(DiacraftApp::new(session, Some(rx)).with_inline_pictures(bundled_drawer()), [1400.0, 900.0]);
+    let mut w = support_window(RdrawcraftApp::new(session, Some(rx)).with_inline_pictures(bundled_drawer()), [1400.0, 900.0]);
     w.rest();
     let ask = |w: &mut Window, command: &str, params: Value| call(w, &tx, "engine.execute", json!({"command": command, "params": params}));
     ask(&mut w, "window.shapesheet", json!({"of": "shape", "id": 10, "page": 1})).unwrap();
@@ -849,8 +849,8 @@ fn window_sheet_edit_drives_the_editor_and_the_answer_says_what_the_command_answ
     let e = ask(&mut w, "window.sheetEdit", json!({"commit": true, "cancel": true})).unwrap_err();
     assert!(e.contains("commit or cancel, not both"), "{e}");
     // The command is listed with one entry a key.
-    let spec = diacraft_ui_egui::commands::find_ui_command("window.sheetEdit").unwrap();
-    assert_eq!(diacraft_engine::param_keys(spec.params).unwrap(), ["text", "commit", "cancel"]);
+    let spec = rdrawcraft_ui_egui::commands::find_ui_command("window.sheetEdit").unwrap();
+    assert_eq!(rdrawcraft_engine::param_keys(spec.params).unwrap(), ["text", "commit", "cancel"]);
 }
 
 // ---- the window comes to rest with an edit open, at narrow and wide sizes ---------------------------------------------------------------
@@ -947,9 +947,9 @@ fn the_drawing_and_the_sheet_update_together() {
     typed(&mut w, "6");
     tap(&mut w, Key::Enter);
     let doc = w.state().session().document().unwrap();
-    let sheet = diacraft_doc::SheetRef::Shape(doc.find_shape(diacraft_doc::Owner::Page(1), process).unwrap());
-    let pin = diacraft_doc::Resolver::new(doc)
-        .resolve(&sheet, &diacraft_doc::CellAddr::direct("PinX"))
+    let sheet = rdrawcraft_doc::SheetRef::Shape(doc.find_shape(rdrawcraft_doc::Owner::Page(1), process).unwrap());
+    let pin = rdrawcraft_doc::Resolver::new(doc)
+        .resolve(&sheet, &rdrawcraft_doc::CellAddr::direct("PinX"))
         .unwrap()
         .value
         .cell
@@ -977,7 +977,7 @@ fn a_key_after_a_fold_begins_at_the_header_of_the_selections_section() {
 /// A column is wide enough for a formula and its error value, and the error shows whole: `1/0` and `#DIV/0!` both fit the Value column of a row.
 #[test]
 fn a_column_is_wide_enough_for_a_formula_and_its_error_value_and_the_error_shows_whole() {
-    use diacraft_doc::{Cell, CellAddr, Value as Held};
+    use rdrawcraft_doc::{Cell, CellAddr, Value as Held};
     let mut broken = Cell::with_formula("1/0", Some(Held::from_text("0")));
     broken.error = Some("#DIV/0!".into());
     let shape = ShapeBuilder::new(10)

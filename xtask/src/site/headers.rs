@@ -1,4 +1,4 @@
-//! The two `_headers` files of the site: the pages' (`site/_headers`, for `https://diacraft.dev`) and the app's (`apps/diacraft-web/_headers`, which `cargo xtask site --web` puts in
+//! The two `_headers` files of the site: the pages' (`site/_headers`, for `https://diacraft.dev`) and the app's (`apps/rdrawcraft-web/_headers`, which `cargo xtask site --web` puts in
 //! the app's folder, for `https://diacraft.app`). Each is a file of its own, for a Cloudflare Pages project of its own, and neither names a path of the other: no rule is matched twice by a path, so nothing
 //! has to be detached and a header is never sent twice. `cache.rs` reads each as Pages applies it, against the files it is deployed with; this holds what the file says: which policy, which headers, which
 //! cache rules.
@@ -20,7 +20,7 @@ const CSP: &[(&str, &[&str])] = &[
 /// The policy of the app, and no looser than it has to be. WebAssembly needs `'wasm-unsafe-eval'` to compile, and nothing else of
 /// `eval`. The page fetches its own wasm file, so connections are to the site itself and not to GitHub's API (the app makes no request of its own: the
 /// browser run of counted them). Scripts and styles are files of the site: the build moves Trunk's inline start script out of the page
-/// (`site/app.rs`), and the page's styles are a file (`apps/diacraft-web/page.css`).
+/// (`site/app.rs`), and the page's styles are a file (`apps/rdrawcraft-web/page.css`).
 const APP_CSP: &[(&str, &[&str])] = &[
     ("default-src", &["'self'"]),
     ("script-src", &["'self'", "'wasm-unsafe-eval'"]),
@@ -42,7 +42,7 @@ const ALL: &str = "/*";
 /// renames by the hash of their bytes: the glue script, the page's style and its icon. Their names carry their hash, so a file never changes under its name and is
 /// cached for good; each rule sets a cache header and nothing else. `cache.rs` holds the other half: that no file whose name is not a hash of its own bytes is matched by a rule that caches it.
 /// They are paths of the app's own site (the app is at its root), where they were under `/app/` while the app was a folder of the pages.
-pub(super) const APP_CACHE_ROUTES: [&str; 5] = ["/parts/*", "/assets/*", "/diacraft-web-*.js", "/page-*.css", "/diacraft-icon-256-*.png"];
+pub(super) const APP_CACHE_ROUTES: [&str; 5] = ["/parts/*", "/assets/*", "/rdrawcraft-web-*.js", "/page-*.css", "/rdrawcraft-icon-256-*.png"];
 
 /// The route of the registry's proof of the domain (`app.rs`), a file with no extension that Pages would send as a type of its own picking, and what it is sent as: text, since the registry asks
 /// for `text/plain` and reads the record as the body.
@@ -172,7 +172,7 @@ pub(super) fn check_pages(text: &str, hashed: bool) -> Result<Found, String> {
     for (route, name, value) in lines(text)? {
         if route == "/app" || route.starts_with("/app/") {
             return Err(format!(
-                "a rule for {route}: the web app is a site of its own (apps/diacraft-web/_headers), and the pages' file has no rule for it"
+                "a rule for {route}: the web app is a site of its own (apps/rdrawcraft-web/_headers), and the pages' file has no rule for it"
             ));
         }
         if name == "content-security-policy" && route != ALL {
@@ -203,7 +203,7 @@ pub(super) fn check_pages(text: &str, hashed: bool) -> Result<Found, String> {
     Ok(Found { font_src })
 }
 
-/// The app's file (`apps/diacraft-web/_headers`, put in the app's folder by `cargo xtask site --web`): under `/*` the app's own policy and the three headers every page has, each once and no other
+/// The app's file (`apps/rdrawcraft-web/_headers`, put in the app's folder by `cargo xtask site --web`): under `/*` the app's own policy and the three headers every page has, each once and no other
 /// (the app needs no cross-origin isolation: it uses no threads), one rule for each of [`APP_CACHE_ROUTES`], setting a cache header and nothing else, that keeps the file for good, and one rule for
 /// [`PROOF_ROUTE`], setting the type of the registry's proof as text and nothing else. No other route:
 /// the policy and the caching of the app are frozen by this, and a rule for another path is a change of this check.

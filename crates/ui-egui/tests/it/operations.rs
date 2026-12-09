@@ -9,14 +9,14 @@ use std::path::Path;
 use std::sync::mpsc::Sender;
 use std::time::{Duration, Instant};
 
-use diacraft_engine::Session;
-use diacraft_engine::formatting::{Rgb, look_of};
-use diacraft_testkit::package::{cell, shape};
-use diacraft_ui_egui::render_worker::bundled_drawer;
-use diacraft_ui_egui::ribbon::spec::{self, Kind};
-use diacraft_ui_egui::work;
-use diacraft_ui_egui::{ControlRequest, DiacraftApp};
 use egui::{Key, Modifiers};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::formatting::{Rgb, look_of};
+use rdrawcraft_testkit::package::{cell, shape};
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
+use rdrawcraft_ui_egui::ribbon::spec::{self, Kind};
+use rdrawcraft_ui_egui::work;
+use rdrawcraft_ui_egui::{ControlRequest, RdrawcraftApp};
 use serde_json::json;
 
 use crate::editing::{click_at, click_with, drag_with, frame_of, key, shape_ids, type_text};
@@ -69,7 +69,7 @@ fn open_in(dir: &TempDir, name: &str, shapes: &str) -> Session {
 
 /// A window of `size` at 100% on a drawing that holds `shapes`, with the Developer tab on and open.
 pub(crate) fn developer_window(dir: &TempDir, shapes: &str, size: [f32; 2]) -> Window {
-    let mut w = fast_window(DiacraftApp::new(open_in(dir, "ops.vsdx", shapes), None).with_inline_pictures(bundled_drawer()), size);
+    let mut w = fast_window(RdrawcraftApp::new(open_in(dir, "ops.vsdx", shapes), None).with_inline_pictures(bundled_drawer()), size);
     w.rest();
     run_command(&mut w, "view.zoom", json!({"percent": 100}));
     run_command(&mut w, "window.developer", json!({"on": true}));
@@ -384,7 +384,7 @@ fn a_locked_shape_greys_what_would_delete_it_and_subtract_by_which_is_first() {
 /// With no drawing open there is nothing to select and no command can run, and the window says so.
 #[test]
 fn with_no_drawing_open_no_operation_can_run() {
-    let mut w = crate::support::window(DiacraftApp::new(Session::new(), None).with_inline_pictures(bundled_drawer()), WIDE);
+    let mut w = crate::support::window(RdrawcraftApp::new(Session::new(), None).with_inline_pictures(bundled_drawer()), WIDE);
     w.rest();
     for op in ["union", "combine", "fragment", "intersect", "subtract"] {
         assert_eq!(w.state().command_enabled(&format!("operations.{op}")), Err("no document open".to_owned()), "{op}");
@@ -734,7 +734,7 @@ fn the_cache_does_not_carry_an_answer_across_a_file_open() {
 #[test]
 fn the_developer_tab_is_turned_on_in_file_options_customize_ribbon() {
     let dir = TempDir::new("ops-options");
-    let mut w = fast_window(DiacraftApp::new(open_in(&dir, "ops.vsdx", &two_squares()), None).with_inline_pictures(bundled_drawer()), WIDE);
+    let mut w = fast_window(RdrawcraftApp::new(open_in(&dir, "ops.vsdx", &two_squares()), None).with_inline_pictures(bundled_drawer()), WIDE);
     w.rest();
     assert!(w.state().element("tab.Developer").is_none(), "off until it is turned on");
     assert!(w.state().options_dialog_tab().is_none());
@@ -823,7 +823,7 @@ fn keys_typed_with_the_options_dialog_open_leave_the_drawing_alone() {
 #[test]
 fn enter_applies_the_developer_box() {
     let dir = TempDir::new("ops-options-enter");
-    let mut w = fast_window(DiacraftApp::new(open_in(&dir, "ops.vsdx", &two_squares()), None).with_inline_pictures(bundled_drawer()), WIDE);
+    let mut w = fast_window(RdrawcraftApp::new(open_in(&dir, "ops.vsdx", &two_squares()), None).with_inline_pictures(bundled_drawer()), WIDE);
     w.rest();
     run_command(&mut w, "window.options", json!({"tab": "Customize Ribbon"}));
     hit(&mut w, "options.tab.Developer");
@@ -846,7 +846,7 @@ fn enter_applies_the_developer_box() {
 fn the_options_dialog_says_the_developer_choice_is_for_this_window_only() {
     use egui_kittest::kittest::{NodeT, Queryable};
     let dir = TempDir::new("ops-options-note");
-    let mut w = fast_window(DiacraftApp::new(open_in(&dir, "ops.vsdx", &two_squares()), None).with_inline_pictures(bundled_drawer()), WIDE);
+    let mut w = fast_window(RdrawcraftApp::new(open_in(&dir, "ops.vsdx", &two_squares()), None).with_inline_pictures(bundled_drawer()), WIDE);
     w.rest();
     run_command(&mut w, "window.options", json!({"tab": "Customize Ribbon"}));
     let words: Vec<String> = w
@@ -944,7 +944,7 @@ fn top_control(tab: &str, id: &str) -> (&'static spec::Group, &'static spec::Ctl
 
 /// A window of `size` on the Draw tab, at 100%, with the Developer tab left off (a person who has not turned it on).
 fn draw_window(dir: &TempDir, shapes: &str, size: [f32; 2]) -> Window {
-    let mut w = fast_window(DiacraftApp::new(open_in(dir, "ops.vsdx", shapes), None).with_inline_pictures(bundled_drawer()), size);
+    let mut w = fast_window(RdrawcraftApp::new(open_in(dir, "ops.vsdx", shapes), None).with_inline_pictures(bundled_drawer()), size);
     w.rest();
     run_command(&mut w, "view.zoom", json!({"percent": 100}));
     run_command(&mut w, "window.tab", json!({"tab": "Draw"}));
@@ -1215,8 +1215,8 @@ fn offset_opens_its_dialog_with_a_quarter_of_an_inch_and_ok_makes_the_two_copies
 }
 
 /// The number of the cell `name` of shape `id` of the first page.
-fn num_of(d: &diacraft_doc::Document, id: u32, name: &str) -> f64 {
-    let at = d.find_shape(diacraft_doc::Owner::Page(1), id).expect("the shape");
+fn num_of(d: &rdrawcraft_doc::Document, id: u32, name: &str) -> f64 {
+    let at = d.find_shape(rdrawcraft_doc::Owner::Page(1), id).expect("the shape");
     d.shape(&at).and_then(|s| s.sheet.cell(name)).and_then(|c| c.value.as_ref()).and_then(|v| v.number()).unwrap_or(f64::NAN)
 }
 
@@ -1285,7 +1285,7 @@ fn fit_curve_opens_its_dialog_from_the_draw_tabs_menu_and_ok_fits_the_shape_sele
     assert_eq!(w.state().selection(), [1]);
     let rows_of_shape = |w: &Window| -> Vec<String> {
         let d = w.state().session().document().unwrap();
-        let at = d.find_shape(diacraft_doc::Owner::Page(1), 1).unwrap();
+        let at = d.find_shape(rdrawcraft_doc::Owner::Page(1), 1).unwrap();
         d.shape(&at)
             .unwrap()
             .sheet

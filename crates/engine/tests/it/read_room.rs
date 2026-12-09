@@ -7,7 +7,7 @@
 //! a byte of it is read**, and the file is loaded held to that room. The children read files of 900 MB (junk: they are refused after they are read, which is the point), and the peak of the
 //! process says whether a file was loaded: `VmHWM` stays small when it was not, and is one file's when two opens ran one after the other.
 //!
-//! The cases: a read that holds the budget, and a second open of a 900 MB file by each of the four ways a file is read (`file.open` of a VSDX-looking file and of a `.diacraft`-looking one,
+//! The cases: a read that holds the budget, and a second open of a 900 MB file by each of the four ways a file is read (`file.open` of a VSDX-looking file and of a `.rdrawcraft`-looking one,
 //! `file.new` of a template path, `stencil.open`): refused in words (`out_of_memory`) and never loaded; and two sessions opening a 900 MB file each at the same moment, on two threads: each ends
 //! as a refusal in words, the child never aborts, and its address space peaks at one file's, not two.
 
@@ -17,7 +17,7 @@ use std::io::Write;
 use std::process::Command;
 use std::time::Duration;
 
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::json;
 
 use crate::native_common::Dir;
@@ -33,8 +33,8 @@ fn status_kib(key: &str) -> u64 {
         .unwrap_or_else(|| panic!("no {key} line in /proc/self/status"))
 }
 
-/// The first bytes of a `.diacraft` file: a stored `mimetype` entry that names the drawing type, as a file manager's magic rule reads it. What follows is junk.
-fn diacraft_head() -> Vec<u8> {
+/// The first bytes of a `.rdrawcraft` file: a stored `mimetype` entry that names the drawing type, as a file manager's magic rule reads it. What follows is junk.
+fn rdrawcraft_head() -> Vec<u8> {
     let media = b"application/vnd.diacraft.drawing";
     let mut head = Vec::new();
     head.extend_from_slice(&[0x50, 0x4B, 0x03, 0x04, 10, 0, 0, 0, 0, 0, 0, 0, 0x21, 0]);
@@ -92,10 +92,10 @@ fn child() {
         // read, and is never loaded: the peak of the process stays far under one file's.
         "refused_unread" => {
             let vsdx = write_junk(&dir, "big.vsdx", b"PK\x03\x04junk", MB900);
-            let native = write_junk(&dir, "big.diacraft", &diacraft_head(), MB900);
-            let running = diacraft_engine::memory::reserve_read();
+            let native = write_junk(&dir, "big.rdrawcraft", &rdrawcraft_head(), MB900);
+            let running = rdrawcraft_engine::memory::reserve_read();
             assert_eq!(running.beside_reads(), 0);
-            diacraft_engine::memory::set_read_wait(Duration::ZERO);
+            rdrawcraft_engine::memory::set_read_wait(Duration::ZERO);
             let mut words = Vec::new();
             for path in [&vsdx, &native] {
                 let mut s = Session::new();
@@ -138,7 +138,7 @@ fn child() {
         // a refusal in words (the files are junk), the child never aborts, and its peak is one file's.
         "two_at_once" => {
             let a = write_junk(&dir, "a.vsdx", b"PK\x03\x04junk", MB900);
-            let b = write_junk(&dir, "b.diacraft", &diacraft_head(), MB900);
+            let b = write_junk(&dir, "b.rdrawcraft", &rdrawcraft_head(), MB900);
             let barrier = std::sync::Arc::new(std::sync::Barrier::new(2));
             let spawn = |path: String| {
                 let barrier = std::sync::Arc::clone(&barrier);

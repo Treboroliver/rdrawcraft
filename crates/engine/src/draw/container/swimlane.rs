@@ -3,7 +3,7 @@
 //!
 //! **The model is the ShapeSheet, and nothing else** (B1): the frame holds the two lists under code 1 and each list
 //! names it under 4; a list holds its lanes (or phases) under 2, in order, and each names the list under 5; a lane holds the shapes dropped in it under 1 and each names it under 4. A shape is
-//! a part of a structure by the `User.DiaCraftSwimlane` row it has (ours); the formula engine's `LISTMEMBERCOUNT`, `LISTORDER` and `LISTSHEETREF` read the same cells.
+//! a part of a structure by the `User.RDrawCraftSwimlane` row it has (ours); the formula engine's `LISTMEMBERCOUNT`, `LISTORDER` and `LISTSHEETREF` read the same cells.
 //!
 //! * Our rule. A structure is made with its first lane's top left corner where it is asked, lanes of one thickness (1.25 inches when none is said), all as long as asked, a
 //!   phase band above the lanes (to their left when the lanes are vertical), and a placeholder label, `Function` for a lane and `Phase` for a phase, a person types over. It holds no shape
@@ -21,7 +21,7 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, MAX_SHAPES_PER_PAGE, Shape, Value};
+use rdrawcraft_doc::{Cell, CellName, Document, MAX_SHAPES_PER_PAGE, Shape, Value};
 
 use super::lists::{
     Anchor, Dir, MAX_LIST_MEMBERS, MIN_INCHES, Outline, PHASE_BAND_INCHES, Role, Screen, Structure, Trigger, direction, is_pool, outline_of,
@@ -331,7 +331,7 @@ pub struct Inserted {
     pub made: Option<Created>,
 }
 
-/// The structure of the first list of lanes the page holds that DiaCraft lays out, for a command that names no shape.
+/// The structure of the first list of lanes the page holds that RDrawCraft lays out, for a command that names no shape.
 fn first_structure(page: &Page<'_>) -> Result<Option<Structure>, Problem> {
     for id in &page.containers {
         if role(page, *id)? == Role::Lanes
@@ -561,7 +561,7 @@ fn heading_of(p: &Page<'_>, id: u32) -> Result<Side, Problem> {
     Ok(Settings::read(p, id)?.heading)
 }
 
-/// The side the label of a new lane or phase put beside `id` is on: the side of `id`'s own label when DiaCraft drew it, and `fresh` beside a lane or a phase of a file, whose label is drawn
+/// The side the label of a new lane or phase put beside `id` is on: the side of `id`'s own label when RDrawCraft drew it, and `fresh` beside a lane or a phase of a file, whose label is drawn
 /// by its own cells.
 fn side_beside(p: &Page<'_>, id: u32, fresh: Side) -> Result<Side, Problem> {
     let settings = Settings::read(p, id)?;
@@ -677,7 +677,7 @@ pub fn set_orientation(doc: &mut Document, page: u32, id: u32, want: Dir) -> Res
             if own_role(&p, *part)?.is_none() {
                 return Err(Problem::bad(format!(
                     "shape {part} of this cross-functional flowchart was drawn by another program, and its label and sides are drawn by its own cells, which a turn would leave across it: \
-                     Orientation turns the swimlanes DiaCraft made"
+                     Orientation turns the swimlanes RDrawCraft made"
                 )));
             }
         }
@@ -970,7 +970,7 @@ pub(super) fn label_of(p: &Page<'_>, id: u32) -> Result<String, Problem> {
             break;
         }
         p.work.charge(1)?;
-        if let diacraft_doc::TextPart::Chars(chars) = part {
+        if let rdrawcraft_doc::TextPart::Chars(chars) = part {
             let before = out.len();
             out.extend(chars.chars().take(left));
             left = left.saturating_sub(out[before..].chars().count());

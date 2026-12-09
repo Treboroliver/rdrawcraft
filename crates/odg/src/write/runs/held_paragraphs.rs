@@ -6,7 +6,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, OdfParagraph, OdfText, OdfTextStyle, Row, Section, Sheet, Text, TextPart, Value};
+use rdrawcraft_doc::{Cell, CellName, OdfParagraph, OdfText, OdfTextStyle, Row, Section, Sheet, Text, TextPart, Value};
 
 use super::{Rows, Step, View, no_palette, plan, views};
 

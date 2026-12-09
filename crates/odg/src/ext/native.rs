@@ -5,7 +5,7 @@
 //! its plain text natively, and the reader gives them back by the rules. [`rebuilt`] builds the sheet those rules give, **by
 //! taking each cell and section the rebuild reproduces from the model itself** (a cell the model holds as the rebuild would give it is the model's own
 //! cell) **and putting the reader's form in place of each it does not** (a different formula, a value that is not the one written, a section that is not
-//! the one rebuilt). The delta of the model against that sheet ([`diacraft_sheetxml::sheet_delta`]) is then exactly the cells and sections the rebuild
+//! the one rebuilt). The delta of the model against that sheet ([`rdrawcraft_sheetxml::sheet_delta`]) is then exactly the cells and sections the rebuild
 //! would not give, and the cells the rebuild would give that the model lacks.
 //!
 //! **What counts as reproduced.** A formula is reproduced by the same formula text, and a constant by a number within the writer's tolerance of the one
@@ -17,11 +17,11 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellAddr, CellName, Cells, Document, FormulaSlot, Links, Resolver, Section, SectionKey, Shape, ShapeRef, ShapeType, Sheet, SheetRef, Text,
     TextPart, Value,
 };
-use diacraft_sheetxml::sheet_delta;
+use rdrawcraft_sheetxml::sheet_delta;
 
 use super::fingerprint::{Key, cell_fp};
 use super::names::Gone;
@@ -37,7 +37,7 @@ pub(crate) enum Frame {
     /// A line or a connector: the ends are the cells' own.
     OneD,
     /// **A segment written as the outline it draws**: a `draw:polyline` or `draw:path` on the page, which the reader gives back as a 2-D shape of the box of its outline. The
-    /// segment's frame is none of that shape's: its ends, the pose they work out and the geometry in its own frame ride in DiaCraft's data over it (every frame cell the model holds, whatever
+    /// segment's frame is none of that shape's: its ends, the pose they work out and the geometry in its own frame ride in RDrawCraft's data over it (every frame cell the model holds, whatever
     /// the box says, and the geometry's sections), so that a read gives the same segment back. The box is never predicted: no frame cell is the reader's.
     Segment,
 }
@@ -47,7 +47,7 @@ pub(crate) enum Frame {
 const SEGMENT_MADE: [&str; 6] = ["PinX", "PinY", "LocPinX", "LocPinY", "Width", "Height"];
 
 /// **What the display forms of a style do beside the cells written natively**: a visible shadow, a gradient or a hatch is written for the programs that draw it, and the cells that go
-/// with it ride in DiaCraft's data, so the reader (which makes a stand-in for each from the markup) gives back more than the model's cells say, and gives some of the model's fingerprinted
+/// with it ride in RDrawCraft's data, so the reader (which makes a stand-in for each from the markup) gives back more than the model's cells say, and gives some of the model's fingerprinted
 /// cells another value than the model has. The writer says both, so that the rebuild it predicts is the reader's.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct Display {
@@ -81,7 +81,7 @@ pub(crate) struct Native<'a> {
     pub picture: bool,
     /// The `Connection` section is the four side middles the reader rebuilds (or none, where the reader adds none).
     pub connection: bool,
-    /// The shape is a connector: the reader adds the `User` row `DiaCraftRoute` and the route kind, and rebuilds the glue formulas of its ends.
+    /// The shape is a connector: the reader adds the `User` row `RDrawCraftRoute` and the route kind, and rebuilds the glue formulas of its ends.
     pub connector: bool,
     /// For a connector, **the route kind the reader makes of the `draw:type` written** (`ShapeRouteStyle` and `ConLineRouteExt`): a cell of the model that is not that number is
     /// not reproduced, and is carried (the page's own route style a VSDX connector says as 0, a kind of the VSDX application's own). `None`: the cells are taken as the model holds them (the
@@ -124,7 +124,7 @@ fn constant_near(cell: Option<&Cell>, want: f64) -> bool {
     matches!(cell.formula, FormulaSlot::Absent)
         && cell.extra.is_none()
         && cell.raw.is_empty()
-        && cell.value.as_ref().and_then(diacraft_doc::Value::number).is_some_and(|n| crate::write::lengths::same(n, want))
+        && cell.value.as_ref().and_then(rdrawcraft_doc::Value::number).is_some_and(|n| crate::write::lengths::same(n, want))
 }
 
 /// Whether a cell holds a number and no formula and nothing else of its own: what an end of a segment is (the reader reads each from its attribute).
@@ -133,7 +133,7 @@ fn plain_number(cell: Option<&Cell>) -> bool {
         matches!(c.formula, FormulaSlot::Absent)
             && c.extra.is_none()
             && c.raw.is_empty()
-            && c.value.as_ref().and_then(diacraft_doc::Value::number).is_some()
+            && c.value.as_ref().and_then(rdrawcraft_doc::Value::number).is_some()
     })
 }
 
@@ -172,14 +172,14 @@ fn formula_is(cell: Option<&Cell>, text: &str) -> bool {
 /// A cell that is only here to be unequal to any the model holds: what stands for a cell the reader rebuilds in a form the model does not have.
 fn unlike(name: &str) -> Cell {
     let mut cell = Cell::new();
-    cell.raw.push("DiaCraftRebuild", name);
+    cell.raw.push("RDrawCraftRebuild", name);
     cell
 }
 
 /// A section that is only here to be unequal to any the model holds.
 fn unlike_section(key: &SectionKey) -> Section {
     let mut s = Section::new(key.name.as_str(), key.ix);
-    s.raw.push("DiaCraftRebuild", "1");
+    s.raw.push("RDrawCraftRebuild", "1");
     s
 }
 
@@ -190,7 +190,7 @@ fn turn_agrees(m: &Sheet, angle: f64, flip: (bool, bool)) -> bool {
         let Some(c) = m.cells.get(name) else { return true };
         // The cell is carried unless the rebuild gives it as it is (the number written, or the constant 0 where nothing is written).
         let rebuilt_as_is = constant_near(Some(c), written);
-        rebuilt_as_is || super::tier3::turn_close(c.value.as_ref().and_then(diacraft_doc::Value::number), written)
+        rebuilt_as_is || super::tier3::turn_close(c.value.as_ref().and_then(rdrawcraft_doc::Value::number), written)
     })
 }
 
@@ -222,7 +222,7 @@ fn frame_sheet(frame: Frame) -> Option<Sheet> {
     let Frame::TwoD { cx, cy, w, h, angle, flip } = frame else { return None };
     let mut sheet = Sheet::default();
     let mut put = |name: &str, v: f64| {
-        if let Some(v) = diacraft_doc::Value::from_number(v) {
+        if let Some(v) = rdrawcraft_doc::Value::from_number(v) {
             sheet.cells.insert(CellName::new(name), Cell::constant(v));
         }
     };
@@ -291,7 +291,7 @@ fn put_outline(p: &mut Sheet, m: &Sheet, n: &Native<'_>) {
             // (`NoFill` 1, as `connector.add` writes) is not what the reader gives, and is carried.
             if matches!(n.frame, Frame::OneD) && !s.cells.is_empty() {
                 let mut rows = Section::clone(s);
-                rows.cells = diacraft_doc::Cells::new();
+                rows.cells = rdrawcraft_doc::Cells::new();
                 p.sections.push(Arc::new(rows));
             } else {
                 p.sections.push(Arc::clone(s));
@@ -407,7 +407,7 @@ pub(crate) fn rebuilt(shape: &Shape, n: &Native<'_>) -> Sheet {
     }
     // The layer: what the reader makes of the `draw:layer` written (a row of the page's layers, as text), which the model's `LayerMember` is when it says the same.
     if let Some(row) = n.layer {
-        let reads = Cell::constant(diacraft_doc::Value::from_text(&row.to_string()));
+        let reads = Cell::constant(rdrawcraft_doc::Value::from_text(&row.to_string()));
         p.cells.insert(CellName::new("LayerMember"), reads);
     }
     put_outline(&mut p, m, n);
@@ -429,24 +429,24 @@ pub(crate) fn rebuilt(shape: &Shape, n: &Native<'_>) -> Sheet {
         Some(s) if n.connection && markup_says_all(s) => p.sections.push(Arc::clone(s)),
         _ => p.sections.push(Arc::new(unlike_section(&connection_key))),
     }
-    // The `User` section the reader rebuilds: a connector's `DiaCraftRoute` row (the model's own, which marks a route the router may route again), then the title and the description
+    // The `User` section the reader rebuilds: a connector's `RDrawCraftRoute` row (the model's own, which marks a route the router may route again), then the title and the description
     // written natively, each as the row the files hold. A connector that lacks the marker is tier 2; so is a section that holds any other row, a row of another form, and a
     // section with cells of its own: the delta against the section rebuilt carries it whole, and a model that holds none of the rows the reader makes has them taken away (`Gone`).
     let user_key = SectionKey::new("User", None);
     let model_user = m.sections.iter().find(|s| s.name.as_str() == "User");
-    let marker: Option<Vec<Arc<diacraft_doc::Row>>> = if n.connector {
+    let marker: Option<Vec<Arc<rdrawcraft_doc::Row>>> = if n.connector {
         model_user
-            .map(|s| s.rows.iter().filter(|r| r.name.as_deref() == Some("DiaCraftRoute")).cloned().collect())
+            .map(|s| s.rows.iter().filter(|r| r.name.as_deref() == Some("RDrawCraftRoute")).cloned().collect())
             .filter(|rows: &Vec<_>| !rows.is_empty())
     } else {
         Some(Vec::new())
     };
-    let alt_rows: Vec<Arc<diacraft_doc::Row>> = n
+    let alt_rows: Vec<Arc<rdrawcraft_doc::Row>> = n
         .alt
         .into_iter()
-        .flat_map(|(title, description)| [(diacraft_doc::alt_text::TITLE_ROW, title), (diacraft_doc::alt_text::DESCRIPTION_ROW, description)])
+        .flat_map(|(title, description)| [(rdrawcraft_doc::alt_text::TITLE_ROW, title), (rdrawcraft_doc::alt_text::DESCRIPTION_ROW, description)])
         .filter(|(_, text)| !text.is_empty())
-        .map(|(name, text)| Arc::new(diacraft_doc::alt_text::standard_row(name, text)))
+        .map(|(name, text)| Arc::new(rdrawcraft_doc::alt_text::standard_row(name, text)))
         .collect();
     match marker {
         Some(rows) if rows.is_empty() && alt_rows.is_empty() => {}
@@ -473,7 +473,7 @@ fn put_route(p: &mut Sheet, m: &Sheet, route: Option<(f64, f64)>) {
                 p.cells.insert(CellName::new(name), if reproduced { c.clone() } else { unlike(name) });
             }
             (None, Some(w)) if one_of_two => {
-                if let Some(value) = diacraft_doc::Value::from_number(w) {
+                if let Some(value) = rdrawcraft_doc::Value::from_number(w) {
                     p.cells.insert(CellName::new(name), Cell::constant(value));
                 }
             }
@@ -556,7 +556,7 @@ pub(crate) fn tier2(shape: &Shape, n: &Native<'_>, referenced: bool) -> Tier2 {
     t
 }
 
-/// **What DiaCraft's data says of the style cells the engine holds as inherited**. The engine's copy of a new connector holds each cell of the line's look that its master
+/// **What RDrawCraft's data says of the style cells the engine holds as inherited**. The engine's copy of a new connector holds each cell of the line's look that its master
 /// or the root style gives it as an inherited cell (`F="Inh"`) with the value it shows, so that the writer writes the attribute that draws the line ([`tier2`] takes it as reproduced). The model's
 /// shape holds none of them: one that shows what the shape reads with no cell of its own is said to be **gone**, so that the file read again inherits it, and one that shows another value (the
 /// cached value of a master's formula that reads the shape's data) is carried whole. Each is stamped with the fingerprint of what the markup gives, so that a value another program changes stands.
@@ -645,11 +645,11 @@ fn shows_the_inherited(res: &Resolver<'_>, doc: &Document, (master, links): (&Sh
 pub(crate) fn with_ends_on_page(t: &Tier2, page: &[(f64, f64); 2]) -> Option<Tier2> {
     let mut out: Option<Tier2> = None;
     for (name, on_page) in [("BeginX", page[0].0), ("BeginY", page[0].1), ("EndX", page[1].0), ("EndY", page[1].1)] {
-        let Some(held) = t.cells.get(name).and_then(|c| c.value.as_ref()).and_then(diacraft_doc::Value::number) else { continue };
+        let Some(held) = t.cells.get(name).and_then(|c| c.value.as_ref()).and_then(rdrawcraft_doc::Value::number) else { continue };
         if held == on_page {
             continue;
         }
-        let Some(value) = diacraft_doc::Value::from_number(on_page) else { continue };
+        let Some(value) = rdrawcraft_doc::Value::from_number(on_page) else { continue };
         if let Some(cell) = out.get_or_insert_with(|| t.clone()).cells.get_mut(name) {
             cell.value = Some(value);
         }
@@ -818,7 +818,7 @@ pub(crate) fn reads_back(t: &Tier2, read: &Shape, steps: &mut u64) -> Result<(),
         }
         for (x, y) in section.rows.iter().zip(back.rows.iter()) {
             *steps = steps.saturating_add(1);
-            let kind = |r: &diacraft_doc::Row| r.row_type.as_deref().filter(|t| !t.is_empty()).map(str::to_owned);
+            let kind = |r: &rdrawcraft_doc::Row| r.row_type.as_deref().filter(|t| !t.is_empty()).map(str::to_owned);
             if x.name != y.name
                 || x.ix != y.ix
                 || kind(x) != kind(y)
@@ -849,7 +849,7 @@ pub(crate) fn reads_back(t: &Tier2, read: &Shape, steps: &mut u64) -> Result<(),
 #[cfg(test)]
 mod tests {
     use super::*;
-    use diacraft_doc::{CellExtra, Links, Row};
+    use rdrawcraft_doc::{CellExtra, Links, Row};
 
     fn cell(formula: Option<&str>, value: &str) -> Cell {
         Cell::read(formula, Some(value), Some("IN"), None, &mut 1_000)
@@ -939,7 +939,7 @@ mod tests {
         push_section(&mut s, Section::new("Connection", None));
         if connector {
             let mut user = Section::new("User", None);
-            user.rows.push(Arc::new(Row { name: Some(Arc::from("DiaCraftRoute")), ..Row::default() }));
+            user.rows.push(Arc::new(Row { name: Some(Arc::from("RDrawCraftRoute")), ..Row::default() }));
             push_section(&mut s, user);
         }
         (s, Native { frame: Frame::OneD, connector, ..NATIVE })
@@ -1016,10 +1016,10 @@ mod tests {
     fn the_stand_ins_are_not_equal_to_what_a_model_holds() {
         let u = unlike("PinX");
         assert_ne!(u, Cell::new());
-        assert_eq!(u.raw.get("DiaCraftRebuild"), Some("PinX"));
+        assert_eq!(u.raw.get("RDrawCraftRebuild"), Some("PinX"));
         let s = unlike_section(&key("Geometry", Some(0)));
         assert_ne!(s, Section::new("Geometry", Some(0)));
-        assert_eq!(s.raw.get("DiaCraftRebuild"), Some("1"));
+        assert_eq!(s.raw.get("RDrawCraftRebuild"), Some("1"));
     }
 
     /// A shape the writer writes natively has no tier 2: a rectangle, a line and a connector.
@@ -1072,7 +1072,7 @@ mod tests {
         let names: Vec<&str> = t.cells.keys().map(CellName::as_str).collect();
         assert_eq!(names, ["BeginX", "BeginY", "EndX", "EndY", "GlueType"], "the ends that hold formulas are carried");
         let on_page = with_ends_on_page(&t, &[(2.75, 1.0), (9.0, 5.0)]).expect("the begin and the end are not where the page has them");
-        let value = |t: &Tier2, name: &str| t.cells.get(name).and_then(|c| c.value.as_ref()).and_then(diacraft_doc::Value::number);
+        let value = |t: &Tier2, name: &str| t.cells.get(name).and_then(|c| c.value.as_ref()).and_then(rdrawcraft_doc::Value::number);
         assert_eq!(value(&on_page, "BeginX"), Some(2.75), "the page's x of the begin");
         assert_eq!(value(&on_page, "BeginY"), Some(1.0), "a value that is the page's already is left");
         assert_eq!(value(&on_page, "EndX"), None, "a text is no place");
@@ -1145,7 +1145,7 @@ mod tests {
         let carried = |s: &Shape, n: &Native<'_>| has_section(&tier2(s, n, false).sections, "User");
         let user_with = |extra_row: bool, own_cell: bool| {
             let mut user = Section::new("User", None);
-            user.rows.push(Arc::new(Row { name: Some(Arc::from("DiaCraftRoute")), ..Row::default() }));
+            user.rows.push(Arc::new(Row { name: Some(Arc::from("RDrawCraftRoute")), ..Row::default() }));
             if extra_row {
                 user.rows.push(Arc::new(Row { name: Some(Arc::from("Other")), ..Row::default() }));
             }
@@ -1582,7 +1582,7 @@ mod tests {
         let (mut text, _) = two_d();
         put(&mut text, "LocPinX", None, "left");
         assert!(
-            text.sheet.cells.get("LocPinX").is_some_and(|c| c.value.as_ref().and_then(diacraft_doc::Value::number).is_none()),
+            text.sheet.cells.get("LocPinX").is_some_and(|c| c.value.as_ref().and_then(rdrawcraft_doc::Value::number).is_none()),
             "the place is a text"
         );
         assert!(reads_back(&text), "the pin at the centre with a place that is no number");
@@ -1689,7 +1689,7 @@ mod tests {
         let carried = |cells: &[(&str, f64)]| {
             let mut t = Tier2::default();
             for (name, v) in cells {
-                t.cells.insert(CellName::new(name), Cell::constant(diacraft_doc::Value::from_number(*v).unwrap()));
+                t.cells.insert(CellName::new(name), Cell::constant(rdrawcraft_doc::Value::from_number(*v).unwrap()));
             }
             t
         };

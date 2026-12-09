@@ -5,8 +5,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Row, Section, Shape, TextPart, Value};
-use diacraft_odg::{Limits, WriteError, Written, read};
+use rdrawcraft_doc::{Cell, CellName, Row, Section, Shape, TextPart, Value};
+use rdrawcraft_odg::{Limits, WriteError, Written, read};
 
 use crate::build::{DRAWING, package};
 use crate::drawing::Drawing;
@@ -113,7 +113,7 @@ fn a_list_in_the_second_shape_takes_a_new_item_in_its_own_list() {
     let mut o = open(&Drawing::a4().auto(STYLES).page(&body));
     for name in ["x", "y"] {
         let id = o.doc.pages.get(0).unwrap().shapes.iter().find(|s| s.name.as_deref() == Some(name)).unwrap().id;
-        shape_mut(&mut o.doc, 0, id).text = Some(Arc::new(diacraft_doc::Text { parts: vec![chars("one\ntwo\nthree")], ..Default::default() }));
+        shape_mut(&mut o.doc, 0, id).text = Some(Arc::new(rdrawcraft_doc::Text { parts: vec![chars("one\ntwo\nthree")], ..Default::default() }));
     }
     let saved = saved_thrice(&o);
     let after = part(&saved.bytes, "content.xml");
@@ -256,7 +256,7 @@ fn run_with_font(family: &str) -> Open {
     }
     set_parts(&mut o, vec![TextPart::Cp(1), chars("face")]);
     // The engine adds the name to the document's table of faces when it gives a run a font.
-    Arc::make_mut(&mut o.doc.fonts).push(diacraft_doc::FaceName { name_u: Arc::from(family), raw: Default::default(), ext: Default::default() });
+    Arc::make_mut(&mut o.doc.fonts).push(rdrawcraft_doc::FaceName { name_u: Arc::from(family), raw: Default::default(), ext: Default::default() });
     o
 }
 

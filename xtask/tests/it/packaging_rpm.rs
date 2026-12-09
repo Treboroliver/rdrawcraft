@@ -1,4 +1,4 @@
-//! The .rpm (`packaging/linux/make-rpm.sh`, with `packaging/linux/diacraft.spec`): the CPU and the version it says, where it puts the files, what it asks of the machine and what it
+//! The .rpm (`packaging/linux/make-rpm.sh`, with `packaging/linux/rdrawcraft.spec`): the CPU and the version it says, where it puts the files, what it asks of the machine and what it
 //! refuses. It needs `rpmbuild` and the package `desktop-file-utils` (the spec checks the launcher entry), which a Fedora has; a machine without them skips the tests that build a package, as
 //! the tests of the .deb skip without `dpkg-deb`. The script's last step, `rpmbuild`, is a stand-in in the tests that only look at what the script does before it.
 
@@ -64,7 +64,7 @@ fn built(name: &str) -> (TempDir, std::path::PathBuf) {
     programs(&dir, &program(machine), &program(machine), "");
     let out = make_rpm(name, &dir.path().join("out"), &dir.path().join("bin"));
     assert!(out.status.success(), "{name}: {}", say(&out));
-    let rpm = dir.path().join("out").join(format!("diacraft-{}-linux-{cpu}.rpm", name.trim_start_matches('v')));
+    let rpm = dir.path().join("out").join(format!("rdrawcraft-{}-linux-{cpu}.rpm", name.trim_start_matches('v')));
     assert!(rpm.is_file(), "{name}: {}", say(&out));
     (dir, rpm)
 }
@@ -78,8 +78,8 @@ fn an_rpm_says_the_cpu_and_the_version_of_its_programs() {
     // A name is the version, with no `v`, and a tag given all the same is named as its version. rpm sorts a `~` before the release, as a Debian version does; the release is 1.
     for (name, version) in [("0.2.0", "0.2.0"), ("0.2.0-rc1", "0.2.0~rc1"), ("0.2.0-rc.2-x", "0.2.0~rc.2.x"), ("v0.2.0-rc1", "0.2.0~rc1")] {
         let (dir, rpm) = built(name);
-        assert_eq!(names(&dir.path().join("out")), [format!("diacraft-{}-linux-{cpu}.rpm", name.trim_start_matches('v'))], "{name}");
-        assert_eq!(query(&rpm, &["--qf", "%{NAME} %{VERSION} %{RELEASE} %{ARCH}"]), format!("diacraft {version} 1 {cpu}"), "{name}");
+        assert_eq!(names(&dir.path().join("out")), [format!("rdrawcraft-{}-linux-{cpu}.rpm", name.trim_start_matches('v'))], "{name}");
+        assert_eq!(query(&rpm, &["--qf", "%{NAME} %{VERSION} %{RELEASE} %{ARCH}"]), format!("rdrawcraft {version} 1 {cpu}"), "{name}");
     }
 }
 
@@ -96,7 +96,7 @@ fn an_rpm_is_named_for_the_version_and_the_cpu_with_no_rpm_on_the_machine() {
         programs(&dir, &elf(other), &elf(other), "");
         let out = make_rpm_listing(&dir, name, &[]);
         assert!(out.status.success(), "{name}: {}", say(&out));
-        let file = format!("diacraft-{said}-linux-{in_names}.rpm");
+        let file = format!("rdrawcraft-{said}-linux-{in_names}.rpm");
         assert_eq!(names(&dir.path().join("out")), [file.as_str()], "{name}");
         assert!(String::from_utf8_lossy(&out.stdout).trim_end().ends_with(&file), "the last line is the file: {}", say(&out));
     }
@@ -146,27 +146,27 @@ fn an_rpm_puts_the_programs_the_entry_the_icon_and_the_licences_where_fedora_loo
     let paths: Vec<&str> = listing.lines().collect();
     crate::packaging::assert_document_files(&paths, "/usr/share");
     for path in [
-        "/usr/bin/diacraft",
-        "/usr/bin/diacraft-cli",
-        "/usr/share/applications/app.diacraft.desktop",
-        "/usr/share/icons/hicolor/256x256/apps/app.diacraft.png",
-        "/usr/share/licenses/diacraft/LICENSE-MIT",
-        "/usr/share/licenses/diacraft/LICENSE-APACHE",
-        "/usr/share/licenses/diacraft/NOTICE",
-        "/usr/share/licenses/diacraft/ATTRIBUTION.md",
-        "/usr/share/licenses/diacraft/THIRD-PARTY-LICENSES.txt",
+        "/usr/bin/rdrawcraft",
+        "/usr/bin/rdrawcraft-cli",
+        "/usr/share/applications/app.rdrawcraft.desktop",
+        "/usr/share/icons/hicolor/256x256/apps/app.rdrawcraft.png",
+        "/usr/share/licenses/rdrawcraft/LICENSE-MIT",
+        "/usr/share/licenses/rdrawcraft/LICENSE-APACHE",
+        "/usr/share/licenses/rdrawcraft/NOTICE",
+        "/usr/share/licenses/rdrawcraft/ATTRIBUTION.md",
+        "/usr/share/licenses/rdrawcraft/THIRD-PARTY-LICENSES.txt",
     ] {
         assert!(paths.contains(&path), "{path} is not in the package: {paths:?}");
     }
     // The five licence files are the ones rpm calls licence files, and nothing else is.
     let licences = query(&rpm, &["-L"]);
     assert_eq!(licences.lines().count(), 5, "{licences}");
-    assert!(licences.lines().all(|l| l.starts_with("/usr/share/licenses/diacraft/")), "{licences}");
+    assert!(licences.lines().all(|l| l.starts_with("/usr/share/licenses/rdrawcraft/")), "{licences}");
     // Every file belongs to root, whoever made the package, and nothing is left under another place.
     let owners = query(&rpm, &["--qf", "[%{FILEUSERNAME}:%{FILEGROUPNAME}\\n]"]);
     assert!(owners.lines().all(|l| l == "root:root"), "{owners}");
     assert!(paths.iter().all(|p| p.starts_with("/usr/")), "{paths:?}");
-    // No shell completions and no manual pages: the programs here are no diacraft-cli that writes them (the next test makes the package that has them).
+    // No shell completions and no manual pages: the programs here are no rdrawcraft-cli that writes them (the next test makes the package that has them).
     assert!(!paths.iter().any(|p| p.contains("completion") || p.contains("/man/") || p.contains("site-functions")), "{paths:?}");
     // The licence is the project's own, and the package has no script: Fedora's file triggers refresh the desktop database and the icon cache.
     assert_eq!(query(&rpm, &["--qf", "%{LICENSE}"]), "MIT OR Apache-2.0");
@@ -221,45 +221,45 @@ fn an_rpm_made_with_a_command_line_that_writes_completions_installs_them_where_f
     let (machine, cpu) = own().unwrap();
     let dir = TempDir::new("make-rpm-extras");
     programs(&dir, &program(machine), &program(machine), "");
-    let cli = stand_in_cli(&dir, "diacraft-cli\\ndiacraft-cli-convert\\ndiacraft\\n");
+    let cli = stand_in_cli(&dir, "rdrawcraft-cli\\nrdrawcraft-cli-convert\\nrdrawcraft\\n");
     let out = make_rpm_with("0.2.0", &dir.path().join("out"), &dir.path().join("bin"), &[("EXTRAS_CLI", cli.as_str())]);
     assert!(out.status.success(), "{}", say(&out));
-    let rpm = dir.path().join("out").join(format!("diacraft-0.2.0-linux-{cpu}.rpm"));
+    let rpm = dir.path().join("out").join(format!("rdrawcraft-0.2.0-linux-{cpu}.rpm"));
     let listing = query(&rpm, &["-l"]);
     let paths: Vec<&str> = listing.lines().collect();
     for path in [
-        "/usr/share/bash-completion/completions/diacraft",
-        "/usr/share/bash-completion/completions/diacraft-cli",
-        "/usr/share/zsh/site-functions/_diacraft",
-        "/usr/share/zsh/site-functions/_diacraft-cli",
-        "/usr/share/fish/vendor_completions.d/diacraft.fish",
-        "/usr/share/fish/vendor_completions.d/diacraft-cli.fish",
-        "/usr/share/man/man1/diacraft.1.gz",
-        "/usr/share/man/man1/diacraft-cli.1.gz",
-        "/usr/share/man/man1/diacraft-cli-convert.1.gz",
+        "/usr/share/bash-completion/completions/rdrawcraft",
+        "/usr/share/bash-completion/completions/rdrawcraft-cli",
+        "/usr/share/zsh/site-functions/_rdrawcraft",
+        "/usr/share/zsh/site-functions/_rdrawcraft-cli",
+        "/usr/share/fish/vendor_completions.d/rdrawcraft.fish",
+        "/usr/share/fish/vendor_completions.d/rdrawcraft-cli.fish",
+        "/usr/share/man/man1/rdrawcraft.1.gz",
+        "/usr/share/man/man1/rdrawcraft-cli.1.gz",
+        "/usr/share/man/man1/rdrawcraft-cli-convert.1.gz",
     ] {
         assert!(paths.contains(&path), "{path} is not in the package: {paths:?}");
     }
     assert!(!paths.iter().any(|p| p.contains("vendor-completions")), "{paths:?}");
     // What the program wrote is what the package holds: the digest of the file in the package is that of what the stand-in printed for it.
     let digests = query(&rpm, &["--qf", "[%{FILENAMES} %{FILEDIGESTS}\\n]"]);
-    let wrote = Command::new("sh").arg("-c").arg("echo '# zsh completions of diacraft-cli' | sha256sum").output().unwrap();
+    let wrote = Command::new("sh").arg("-c").arg("echo '# zsh completions of rdrawcraft-cli' | sha256sum").output().unwrap();
     let wrote = String::from_utf8(wrote.stdout).unwrap();
     let wrote = wrote.split_whitespace().next().unwrap();
-    assert!(digests.lines().any(|l| l == format!("/usr/share/zsh/site-functions/_diacraft-cli {wrote}")), "{digests}");
-    // A page that the spec's file list does not name (`diacraft*`) is refused, and so is a package for a command line that lists none.
+    assert!(digests.lines().any(|l| l == format!("/usr/share/zsh/site-functions/_rdrawcraft-cli {wrote}")), "{digests}");
+    // A page that the spec's file list does not name (`rdrawcraft*`) is refused, and so is a package for a command line that lists none.
     let dir = TempDir::new("make-rpm-extras-refused");
     programs(&dir, &program(machine), &program(machine), "");
     let cli = stand_in_cli(&dir, "other\\n");
     let out = make_rpm_with("0.2.0", &dir.path().join("out"), &dir.path().join("bin"), &[("EXTRAS_CLI", cli.as_str())]);
     assert!(!out.status.success(), "{}", say(&out));
-    assert!(say(&out).contains("the manual page 'other' is not named diacraft*"), "{}", say(&out));
+    assert!(say(&out).contains("the manual page 'other' is not named rdrawcraft*"), "{}", say(&out));
     let dir = TempDir::new("make-rpm-extras-none");
     programs(&dir, &program(machine), &program(machine), "");
     let cli = stand_in_cli(&dir, "");
     let out = make_rpm_with("0.2.0", &dir.path().join("out"), &dir.path().join("bin"), &[("EXTRAS_CLI", cli.as_str())]);
     assert!(!out.status.success(), "{}", say(&out));
-    assert!(say(&out).contains("diacraft-cli lists no manual page"), "{}", say(&out));
+    assert!(say(&out).contains("rdrawcraft-cli lists no manual page"), "{}", say(&out));
 }
 
 /// The ways the script goes for the completions and the manual pages, on every machine (the stand-in `rpmbuild` lists the files it is given): a command line that runs writes them where each
@@ -272,23 +272,23 @@ fn a_command_line_that_runs_has_its_completions_in_the_package_and_the_other_cpu
     };
     let (other, other_names) = if own == 0x3e { (0xb7, "aarch64") } else { (0x3e, "x86_64") };
     let extras = [
-        "./usr/share/bash-completion/completions/diacraft",
-        "./usr/share/bash-completion/completions/diacraft-cli",
-        "./usr/share/zsh/site-functions/_diacraft",
-        "./usr/share/zsh/site-functions/_diacraft-cli",
-        "./usr/share/fish/vendor_completions.d/diacraft.fish",
-        "./usr/share/fish/vendor_completions.d/diacraft-cli.fish",
-        "./usr/share/man/man1/diacraft.1.gz",
-        "./usr/share/man/man1/diacraft-cli.1.gz",
-        "./usr/share/man/man1/diacraft-cli-convert.1.gz",
+        "./usr/share/bash-completion/completions/rdrawcraft",
+        "./usr/share/bash-completion/completions/rdrawcraft-cli",
+        "./usr/share/zsh/site-functions/_rdrawcraft",
+        "./usr/share/zsh/site-functions/_rdrawcraft-cli",
+        "./usr/share/fish/vendor_completions.d/rdrawcraft.fish",
+        "./usr/share/fish/vendor_completions.d/rdrawcraft-cli.fish",
+        "./usr/share/man/man1/rdrawcraft.1.gz",
+        "./usr/share/man/man1/rdrawcraft-cli.1.gz",
+        "./usr/share/man/man1/rdrawcraft-cli-convert.1.gz",
     ];
     // A command line that runs: the nine files.
     let dir = TempDir::new("make-rpm-listing-extras");
     programs(&dir, &program(own), &program(own), "");
-    let cli = stand_in_cli(&dir, "diacraft-cli\\ndiacraft-cli-convert\\ndiacraft\\n");
+    let cli = stand_in_cli(&dir, "rdrawcraft-cli\\nrdrawcraft-cli-convert\\nrdrawcraft\\n");
     let out = make_rpm_listing(&dir, "0.2.0", &[("EXTRAS_CLI", &cli)]);
     assert!(out.status.success(), "{}", say(&out));
-    let files = std::fs::read_to_string(dir.path().join("out").join(format!("diacraft-0.2.0-linux-{cpu}.rpm"))).unwrap();
+    let files = std::fs::read_to_string(dir.path().join("out").join(format!("rdrawcraft-0.2.0-linux-{cpu}.rpm"))).unwrap();
     for path in extras {
         assert!(files.lines().any(|f| f == path), "{path} is not in the package: {files}");
     }
@@ -303,8 +303,8 @@ fn a_command_line_that_runs_has_its_completions_in_the_package_and_the_other_cpu
         "{}",
         say(&out)
     );
-    let files = std::fs::read_to_string(dir.path().join("out").join(format!("diacraft-0.2.0-linux-{other_names}.rpm"))).unwrap();
-    assert!(files.contains("./usr/bin/diacraft-cli") && !files.contains("completion") && !files.contains("/man/"), "{files}");
+    let files = std::fs::read_to_string(dir.path().join("out").join(format!("rdrawcraft-0.2.0-linux-{other_names}.rpm"))).unwrap();
+    assert!(files.contains("./usr/bin/rdrawcraft-cli") && !files.contains("completion") && !files.contains("/man/"), "{files}");
     // The programs of this machine's CPU as the other tests write them: a file with no right to run, and a copy of `true` that may run and prints nothing.
     if program(own) == elf(own) {
         return;
@@ -312,11 +312,11 @@ fn a_command_line_that_runs_has_its_completions_in_the_package_and_the_other_cpu
     for mode in [0o644, 0o755] {
         let dir = TempDir::new("make-rpm-listing-none");
         programs(&dir, &program(own), &program(own), "");
-        std::fs::set_permissions(dir.path().join("bin/diacraft-cli"), std::fs::Permissions::from_mode(mode)).unwrap();
+        std::fs::set_permissions(dir.path().join("bin/rdrawcraft-cli"), std::fs::Permissions::from_mode(mode)).unwrap();
         let out = make_rpm_listing(&dir, "0.2.0", &[]);
         assert!(out.status.success(), "{mode:o}: {}", say(&out));
         assert!(say(&out).contains("has no completions and manual pages to write: the package is made without them"), "{mode:o}: {}", say(&out));
-        let files = std::fs::read_to_string(dir.path().join("out").join(format!("diacraft-0.2.0-linux-{cpu}.rpm"))).unwrap();
+        let files = std::fs::read_to_string(dir.path().join("out").join(format!("rdrawcraft-0.2.0-linux-{cpu}.rpm"))).unwrap();
         assert!(!files.contains("completion") && !files.contains("/man/"), "{mode:o}: {files}");
     }
 }
@@ -357,10 +357,10 @@ fn an_rpm_is_refused_for_programs_that_name_a_library_it_does_not_cover() {
         .output()
         .unwrap();
     assert!(!out.status.success(), "{}", say(&out));
-    assert!(say(&out).contains("diacraft names the library libnotknown.so.9, which no Requires or Recommends line of"), "{}", say(&out));
+    assert!(say(&out).contains("rdrawcraft names the library libnotknown.so.9, which no Requires or Recommends line of"), "{}", say(&out));
     assert!(
-        !dir.path().join("out").join("diacraft-0.2.0-linux-aarch64.rpm").exists()
-            && !dir.path().join("out").join("diacraft-0.2.0-linux-x86_64.rpm").exists()
+        !dir.path().join("out").join("rdrawcraft-0.2.0-linux-aarch64.rpm").exists()
+            && !dir.path().join("out").join("rdrawcraft-0.2.0-linux-x86_64.rpm").exists()
     );
 }
 
@@ -412,7 +412,7 @@ fn every_library_the_programs_load_by_name_is_known_and_a_build_on_fedora_that_r
             .output()
             .unwrap();
         assert!(out.status.success(), "{}: {}", String::from_utf8_lossy(&case), say(&out));
-        assert!(dir.path().join("out").join(format!("diacraft-0.2.0-linux-{arch}.rpm")).is_file());
+        assert!(dir.path().join("out").join(format!("rdrawcraft-0.2.0-linux-{arch}.rpm")).is_file());
     }
 }
 
@@ -424,8 +424,8 @@ fn script_with_spec(dir: &TempDir, spec: &str) -> std::path::PathBuf {
         "packaging/common.sh",
         "packaging/linux/make-rpm.sh",
         "packaging/linux/documents",
-        "packaging/linux/app.diacraft.desktop",
-        "assets/branding/diacraft-icon-256.png",
+        "packaging/linux/app.rdrawcraft.desktop",
+        "assets/branding/rdrawcraft-icon-256.png",
         "LICENSE-MIT",
         "LICENSE-APACHE",
         "NOTICE",
@@ -437,7 +437,7 @@ fn script_with_spec(dir: &TempDir, spec: &str) -> std::path::PathBuf {
         std::fs::create_dir_all(link.parent().unwrap()).unwrap();
         std::os::unix::fs::symlink(root.join(file), &link).unwrap();
     }
-    dir.write("root/packaging/linux/diacraft.spec", spec);
+    dir.write("root/packaging/linux/rdrawcraft.spec", spec);
     dir.path().join("root/packaging/linux/make-rpm.sh")
 }
 
@@ -453,7 +453,7 @@ fn a_library_the_spec_names_is_found_however_long_the_list_of_names_is() {
         _ => 0x3e,
     };
     let arch = if other == 0xb7 { "aarch64" } else { "x86_64" };
-    let mut spec = String::from("Name: diacraft\nRequires: libEGL.so.1()(64bit)\n");
+    let mut spec = String::from("Name: rdrawcraft\nRequires: libEGL.so.1()(64bit)\n");
     for line in 0..600 {
         let names: Vec<String> = (0..50).map(|k| format!("libz{:05}.so.1()(64bit)", line * 50 + k)).collect();
         spec.push_str(&format!("Recommends: {}\n", names.join(" ")));
@@ -475,7 +475,7 @@ fn a_library_the_spec_names_is_found_however_long_the_list_of_names_is() {
         .output()
         .unwrap();
     assert!(out.status.success(), "{}", say(&out));
-    assert!(dir.path().join("out").join(format!("diacraft-0.2.0-linux-{arch}.rpm")).is_file());
+    assert!(dir.path().join("out").join(format!("rdrawcraft-0.2.0-linux-{arch}.rpm")).is_file());
     // And a library the spec does not name is still refused, with the long list or not.
     let mut unknown = elf(other);
     unknown.extend(b"libEGL.so.1\0libnotnamed.so.4\0");
@@ -489,7 +489,7 @@ fn a_library_the_spec_names_is_found_however_long_the_list_of_names_is() {
         .output()
         .unwrap();
     assert!(
-        !out.status.success() && say(&out).contains("diacraft names the library libnotnamed.so.4, which no Requires or Recommends line of"),
+        !out.status.success() && say(&out).contains("rdrawcraft names the library libnotnamed.so.4, which no Requires or Recommends line of"),
         "{}",
         say(&out)
     );
@@ -498,7 +498,7 @@ fn a_library_the_spec_names_is_found_however_long_the_list_of_names_is() {
 /// The spec names every library the .deb's `Depends` and `Recommends` name, so the two packages ask the same of a machine (the libraries as sonames here and as packages there).
 #[test]
 fn the_spec_and_the_deb_script_cover_the_same_libraries() {
-    let spec = std::fs::read_to_string(xtask::root().join("packaging/linux/diacraft.spec")).unwrap();
+    let spec = std::fs::read_to_string(xtask::root().join("packaging/linux/rdrawcraft.spec")).unwrap();
     let deb = std::fs::read_to_string(xtask::root().join("packaging/linux/make-deb.sh")).unwrap();
     let covered: Vec<&str> = spec
         .lines()

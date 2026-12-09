@@ -3,12 +3,12 @@
 //! the swimlane, pool and container stencils write. The `.odg` writer is handed a copy of the drawing in which a shape's frame and style cells are the constants they resolve to, and the copy put
 //! the shape's own formula back only for a drawing from a VSDX file and for the formulas of the theme (`THEMEGUARD`, `THEMEVAL`): any other formula was a value in the file, which holds a colour in the
 //! attribute of its style, and no part of the file held the formula, so the drawing read back lost it (a formula that does not come back is a loss, even when its value does). **Every drawing
-//! keeps the shape's own formulas now**, in DiaCraft's data on the shape's style beside the value in the file's attribute, as a drawing from a VSDX file did. The neighbours the sweeps found are here too: a
+//! keeps the shape's own formulas now**, in RDrawCraft's data on the shape's style beside the value in the file's attribute, as a drawing from a VSDX file did. The neighbours the sweeps found are here too: a
 //! formula a person typed in the ShapeSheet, the pin `Width*0` of `shape.pin`, and the formula of a connector's fill. What stays said is the place of a member of a group, which the reader works out from the group's frame.
 //!
 //! Red on the commit this task starts from: the template saved as `.odg` names 18 formulas, a pool 6, a shape coloured by `shape.format` 2, a typed formula and a pin each as many as were typed.
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 use serde_json::{Value, json};
 
 use crate::edit::id_of;
@@ -52,7 +52,7 @@ fn colours(doc: &Document) -> Vec<Colour> {
 }
 
 /// A session with a new drawing from the cross-functional flowchart template.
-fn from_the_template() -> diacraft_engine::Session {
+fn from_the_template() -> rdrawcraft_engine::Session {
     let mut s = pinned();
     run(&mut s, "file.new", json!({ "template": "cross_functional_flowchart" }));
     s
@@ -75,12 +75,12 @@ fn the_cross_functional_template_saved_as_odg_loses_no_formula() {
     assert_eq!(colours(back.document().unwrap()), drawn, "the formulas and the values come back as they were");
 }
 
-/// **A structure read back from an `.odg` is worked on as one read back from a `.diacraft`**: a lane is inserted and another resized, and the structure, the boxes, the ties and the colours are the same.
+/// **A structure read back from an `.odg` is worked on as one read back from a `.rdrawcraft`**: a lane is inserted and another resized, and the structure, the boxes, the ties and the colours are the same.
 #[test]
-fn a_structure_read_back_from_an_odg_is_edited_as_one_read_back_from_a_diacraft_file() {
+fn a_structure_read_back_from_an_odg_is_edited_as_one_read_back_from_a_rdrawcraft_file() {
     let dir = Dir::new();
     let mut after_edit: Vec<(&str, Value, Vec<Colour>)> = Vec::new();
-    for ext in ["diacraft", "odg"] {
+    for ext in ["rdrawcraft", "odg"] {
         let mut s = from_the_template();
         run(&mut s, "file.save_as", json!({ "path": dir.path(&format!("lanes.{ext}")) }));
         let mut back = opened(&dir.path(&format!("lanes.{ext}")));
@@ -91,9 +91,9 @@ fn a_structure_read_back_from_an_odg_is_edited_as_one_read_back_from_a_diacraft_
         let colours = colours(back.document().unwrap());
         after_edit.push((ext, state(&mut back), colours));
     }
-    let (diacraft, odg) = (&after_edit[0], &after_edit[1]);
-    assert_eq!(odg.1, diacraft.1, "the structure, the boxes, the ties and the roles after the same edits");
-    assert_eq!(odg.2, diacraft.2, "the colours, with their formulas, after the same edits");
+    let (rdrawcraft, odg) = (&after_edit[0], &after_edit[1]);
+    assert_eq!(odg.1, rdrawcraft.1, "the structure, the boxes, the ties and the roles after the same edits");
+    assert_eq!(odg.2, rdrawcraft.2, "the colours, with their formulas, after the same edits");
 }
 
 /// **The BPMN pool is the same** (its frame, lane list and lane are the swimlane stencil's shapes in the pool's colours).
@@ -123,7 +123,7 @@ fn a_colour_a_person_chose_keeps_its_formula_through_a_save_as_and_a_save_in_pla
     run(&mut s, "shape.format", json!({ "ids": [id], "fill": "#ff0000", "line": "#00ff00" }));
     let said = run(&mut s, "file.save_as", json!({ "path": dir.path("coloured.odg") }));
     assert_eq!(lost_formulas(&said), 0, "{}", classes(&said));
-    let formulas = |s: &diacraft_engine::Session| colours(s.document().unwrap()).into_iter().map(|(_, f, _)| f).collect::<Vec<_>>();
+    let formulas = |s: &rdrawcraft_engine::Session| colours(s.document().unwrap()).into_iter().map(|(_, f, _)| f).collect::<Vec<_>>();
     assert_eq!(formulas(&opened(&dir.path("coloured.odg"))), [Some("RGB(255,0,0)".to_owned()), Some("RGB(0,255,0)".to_owned())]);
     // A recolour, saved in place.
     run(&mut s, "shape.format", json!({ "ids": [id], "fill": "#0000ff" }));
@@ -147,13 +147,13 @@ fn a_colour_a_person_chose_keeps_its_formula_through_a_save_as_and_a_save_in_pla
 fn a_formula_the_file_read_back_lacks_is_still_named_lost() {
     let dir = Dir::new();
     let mut s = from_the_template();
-    let said = diacraft_engine::check::with_tamper(
+    let said = rdrawcraft_engine::check::with_tamper(
         |doc| {
             let page = std::sync::Arc::make_mut(doc.pages.get_mut(0).unwrap());
             for at in 0..page.shapes.len() {
                 let shape = std::sync::Arc::make_mut(page.shapes.get_mut(at).unwrap());
-                let cell = diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("#e8eef7"));
-                std::sync::Arc::make_mut(&mut shape.sheet).cells.insert(diacraft_doc::CellName::new("FillForegnd"), cell);
+                let cell = rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("#e8eef7"));
+                std::sync::Arc::make_mut(&mut shape.sheet).cells.insert(rdrawcraft_doc::CellName::new("FillForegnd"), cell);
             }
         },
         || run(&mut s, "file.save_as", json!({ "path": dir.path("lost.odg") })),
@@ -162,14 +162,14 @@ fn a_formula_the_file_read_back_lacks_is_still_named_lost() {
 }
 
 /// The middle of the shape `id` on the first page, in inches.
-fn middle_of(s: &diacraft_engine::Session, id: u32) -> (f64, f64) {
+fn middle_of(s: &rdrawcraft_engine::Session, id: u32) -> (f64, f64) {
     let page = s.document().unwrap().pages.iter().find(|p| !p.background).unwrap().id;
-    let c = diacraft_engine::draw::shape_corners(s.document().unwrap(), page, id).unwrap();
+    let c = rdrawcraft_engine::draw::shape_corners(s.document().unwrap(), page, id).unwrap();
     (c.iter().map(|p| p.0).sum::<f64>() / 4.0, c.iter().map(|p| p.1).sum::<f64>() / 4.0)
 }
 
 /// The `ID` of the shape a `shape.drop` made.
-fn dropped(s: &mut diacraft_engine::Session, master: &str, at: (f64, f64)) -> u32 {
+fn dropped(s: &mut rdrawcraft_engine::Session, master: &str, at: (f64, f64)) -> u32 {
     let page = s.document().unwrap().pages.iter().find(|p| !p.background).unwrap().id;
     id_of(&run(s, "shape.drop", json!({ "master": master, "page": page, "x": at.0, "y": at.1 })))
 }
@@ -180,7 +180,7 @@ fn dropped(s: &mut diacraft_engine::Session, master: &str, at: (f64, f64)) -> u3
 fn the_structures_the_commands_build_save_as_odg_with_no_formula_lost() {
     let dir = Dir::new();
     let mut failures = Vec::new();
-    let mut scenarios: Vec<(&str, diacraft_engine::Session)> = Vec::new();
+    let mut scenarios: Vec<(&str, rdrawcraft_engine::Session)> = Vec::new();
 
     // An org chart: the template's executive, a manager and a position dropped on it and on the manager, laid out again.
     let mut s = pinned();
@@ -239,7 +239,7 @@ fn the_structures_the_commands_build_save_as_odg_with_no_formula_lost() {
 fn no_template_and_no_master_of_any_stencil_saved_as_odg_names_a_formula() {
     let dir = Dir::new();
     let mut failures = Vec::new();
-    for template in diacraft_engine::template::templates() {
+    for template in rdrawcraft_engine::template::templates() {
         let mut s = pinned();
         run(&mut s, "file.new", json!({ "template": template.id }));
         let said = run(&mut s, "file.save_as", json!({ "path": dir.path("template.odg") }));
@@ -305,25 +305,25 @@ fn the_result_of_every_command_saved_as_odg_names_no_formula_lost() {
         if lost_formulas(&said) == 0 {
             continue;
         }
-        let (after, _) = diacraft_engine::odgfile::read_odg(&dir.read(&name), &diacraft_odg::Limits::default()).unwrap();
+        let (after, _) = rdrawcraft_engine::odgfile::read_odg(&dir.read(&name), &rdrawcraft_odg::Limits::default()).unwrap();
         let cells: Vec<String> =
-            diacraft_engine::check::explain(s.document().unwrap(), &after).into_iter().filter(|line| line.contains("formulas:")).take(4).collect();
+            rdrawcraft_engine::check::explain(s.document().unwrap(), &after).into_iter().filter(|line| line.contains("formulas:")).take(4).collect();
         failures.push(format!("after `{id}` {params}: {} {cells:?}", classes(&said)));
     }
     assert!(failures.is_empty(), "{} commands:\n{}", failures.len(), failures.join("\n"));
 }
 
 /// The formula the shape `id` of the first page holds itself in the cell `name`, and the value it holds.
-fn own_cell(s: &diacraft_engine::Session, id: u32, name: &str) -> (Option<String>, Option<String>) {
+fn own_cell(s: &rdrawcraft_engine::Session, id: u32, name: &str) -> (Option<String>, Option<String>) {
     let d = s.document().unwrap();
     let page = d.pages.iter().find(|p| !p.background).unwrap().id;
-    let shape = d.shape(&d.find_shape(diacraft_doc::Owner::Page(page), id).unwrap()).unwrap();
+    let shape = d.shape(&d.find_shape(rdrawcraft_doc::Owner::Page(page), id).unwrap()).unwrap();
     let cell = shape.sheet.cell(name);
     (cell.and_then(|c| c.formula.text()).map(str::to_owned), cell.and_then(|c| c.value.as_ref()).map(|v| v.text().to_owned()))
 }
 
 /// The `ID`s of the shapes of the first page, in order.
-fn shape_ids(s: &diacraft_engine::Session) -> Vec<u32> {
+fn shape_ids(s: &rdrawcraft_engine::Session) -> Vec<u32> {
     s.document().unwrap().pages.iter().find(|p| !p.background).unwrap().shapes.iter().map(|shape| shape.id).collect()
 }
 
@@ -375,10 +375,10 @@ fn a_formula_a_person_types_in_the_frame_or_style_cells_of_a_new_shape_comes_bac
         assert!(x.zip(y).is_some_and(|(x, y)| (x - y).abs() <= 1e-9 * (1.0 + y.abs())), "the values: {got:?} against {want:?}");
     }
     // And the formula is live: the shape it names moves, and the shape that names it moves with it.
-    let pin = |s: &diacraft_engine::Session, id: u32| {
+    let pin = |s: &rdrawcraft_engine::Session, id: u32| {
         let doc = s.document().unwrap();
         let page = doc.pages.iter().find(|p| !p.background).unwrap().id;
-        diacraft_engine::draw::shape_frame(doc, page, id).unwrap().pin_x
+        rdrawcraft_engine::draw::shape_frame(doc, page, id).unwrap().pin_x
     };
     let before = (pin(&back, ids[0]), pin(&back, ids[1]));
     let page = back.document().unwrap().pages.iter().find(|p| !p.background).unwrap().id;

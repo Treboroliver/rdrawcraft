@@ -9,11 +9,11 @@
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_calc::{Budget, EvalOptions, Scope, commit_in};
-use diacraft_doc::{Document, Owner, Sheet};
-use diacraft_engine::Session;
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
+use rdrawcraft_calc::{Budget, EvalOptions, Scope, commit_in};
+use rdrawcraft_doc::{Document, Owner, Sheet};
+use rdrawcraft_engine::Session;
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
 use serde_json::json;
 
 use crate::{check_session, run};
@@ -131,7 +131,7 @@ struct Dir(std::path::PathBuf);
 impl Dir {
     fn new() -> Dir {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let dir = std::env::temp_dir().join(format!("diacraft-engine-scope-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-engine-scope-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&dir).unwrap();
         Dir(dir)
     }
@@ -158,7 +158,7 @@ fn opened(dir: &Dir) -> Session {
 
 /// Every cell of every top-level shape of page 1 as text: shape, section, row and cell, with `F`, `V`, `U` and `E`.
 fn dump(doc: &Document) -> BTreeMap<String, String> {
-    fn cell_text(c: &diacraft_doc::Cell) -> String {
+    fn cell_text(c: &rdrawcraft_doc::Cell) -> String {
         format!("F={:?} V={:?} U={:?} E={:?}", c.formula.text(), c.value.as_ref().map(|v| v.text().to_owned()), c.unit.as_deref(), c.error.as_deref())
     }
     fn sheet_cells(out: &mut BTreeMap<String, String>, at: &str, sheet: &Sheet) {

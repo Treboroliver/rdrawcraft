@@ -1,6 +1,6 @@
 //! Line patterns, caps, line ends and weights.
 
-use diacraft_testkit::build::ShapeBuilder;
+use rdrawcraft_testkit::build::ShapeBuilder;
 
 use crate::support::*;
 
@@ -59,7 +59,7 @@ fn a_dot_is_a_mark_of_no_length_that_the_cap_makes_visible() {
 #[test]
 fn a_fine_pattern_on_a_long_path_is_drawn_solid_and_says_so() {
     let pic = draw(&one_page(vec![line(0.000001, 2, 0)]));
-    assert!(pic.r.skipped.iter().any(|s| s.kind == diacraft_render::SkipKind::DashesTooMany), "{:?}", pic.r.skipped);
+    assert!(pic.r.skipped.iter().any(|s| s.kind == rdrawcraft_render::SkipKind::DashesTooMany), "{:?}", pic.r.skipped);
 }
 
 #[test]
@@ -123,7 +123,7 @@ fn a_weight_is_on_paper_whatever_the_scale() {
         .cell("FillPattern", "0")
         .cell("LineWeight", "0.1")
         .cell("LineColor", "#000000");
-    let p = diacraft_testkit::build::PageBuilder::new()
+    let p = rdrawcraft_testkit::build::PageBuilder::new()
         .cell("PageWidth", "8")
         .cell("PageHeight", "8")
         .cell("PageScale", "1")
@@ -171,7 +171,7 @@ fn the_shaft_meets_the_back_of_a_solid_mark_with_no_gap_and_stops_at_the_back_of
 fn a_pattern_finer_than_a_pixel_is_drawn_solid_and_says_so() {
     // The period is 12 weights of 0.0001 inch: 0.12 pixel. It makes only 1,667 dashes on an inch, so only the floor stops it.
     let pic = draw(&one_page(vec![line(0.0001, 2, 0)]));
-    assert!(pic.r.count(diacraft_render::SkipKind::DashesTooMany) >= 1, "{:?}", pic.r.skipped);
+    assert!(pic.r.count(rdrawcraft_render::SkipKind::DashesTooMany) >= 1, "{:?}", pic.r.skipped);
 }
 
 /// A polyline from these points with a number 4 line end on both ends, a weight of 0.02 inch and no fill.
@@ -220,7 +220,7 @@ fn a_head_after_repeated_vertices_lies_along_the_last_segment_that_has_a_directi
 fn a_path_whose_only_segments_have_no_length_draws_no_line_end_and_says_why() {
     // Every segment is a LineTo onto the point it starts at: there is no direction anywhere, so no mark can turn to face one.
     let pic = draw(&one_page(vec![arrowed(&[(2.0, 2.0), (2.0, 2.0), (2.0, 2.0)])]));
-    assert_eq!(pic.r.count(diacraft_render::SkipKind::LineEndNoDirection), 1, "{:?}", pic.r.skipped);
+    assert_eq!(pic.r.count(rdrawcraft_render::SkipKind::LineEndNoDirection), 1, "{:?}", pic.r.skipped);
     assert_eq!(pic.r.skipped.len(), 1, "it is its own kind, not a stand-in: {:?}", pic.r.skipped);
     assert!(pic.r.skipped[0].first.contains("direction"), "it says why: {:?}", pic.r.skipped);
     // A mark would reach 0.11 inch from the point; the line's own round cap reaches 0.01.
@@ -347,9 +347,9 @@ fn a_dashed_compound_line_dashes_each_band_alike_and_says_it_is_an_approximation
     assert!(upper.len() >= 3, "a dashed line has several marks on each band: {upper:?}");
     assert_eq!(upper, lower, "the bands dash alike");
     assert!(pic.dark_runs_along_x(2.0, 0.5, 3.5).is_empty(), "and the gap between them is empty all along");
-    assert_eq!(pic.r.count(diacraft_render::SkipKind::CompoundApproximate), 1, "{:?}", pic.r.skipped);
+    assert_eq!(pic.r.count(rdrawcraft_render::SkipKind::CompoundApproximate), 1, "{:?}", pic.r.skipped);
     let solid = draw(&one_page(vec![line(0.1, 1, 1).cell("CompoundType", "1")]));
-    assert_eq!(solid.r.count(diacraft_render::SkipKind::CompoundApproximate), 0, "{:?}", solid.r.skipped);
+    assert_eq!(solid.r.count(rdrawcraft_render::SkipKind::CompoundApproximate), 0, "{:?}", solid.r.skipped);
 }
 
 #[test]
@@ -359,7 +359,7 @@ fn a_compound_line_with_an_end_draws_the_end_once_at_the_lines_full_size() {
     assert!(pic.is_dark(3.4, 2.0), "the head is one solid triangle: its middle is ink where the gap between the bands would be");
     assert!(pic.is_white(3.53, 2.0), "nothing past the tip");
     assert!(pic.is_white(2.0, 2.0) && pic.is_dark(2.0, 2.0 + 1.0 / 30.0), "the bands before the head");
-    assert_eq!(pic.r.count(diacraft_render::SkipKind::CompoundApproximate), 1, "an end on a compound line is our rule too: {:?}", pic.r.skipped);
+    assert_eq!(pic.r.count(rdrawcraft_render::SkipKind::CompoundApproximate), 1, "an end on a compound line is our rule too: {:?}", pic.r.skipped);
 }
 
 #[test]
@@ -388,7 +388,7 @@ fn a_compound_line_round_a_curve_and_a_degenerate_path_is_drawn_without_trouble(
 #[test]
 fn a_compound_line_is_charged_before_it_is_drawn_and_cut_by_the_work_budget() {
     // Each band is a stroke of its own, and the path is offset for it: the work is counted before it is done. A budget a unit short of the line's work draws none of it.
-    use diacraft_render::{Limits, Renderer, SkipKind};
+    use rdrawcraft_render::{Limits, Renderer, SkipKind};
     let work_of = |kind: u32, max_work: u64| {
         let mut renderer = Renderer::new();
         renderer.set_limits(Limits { max_work, ..Limits::unlimited_time() });
@@ -408,7 +408,7 @@ fn a_compound_line_is_charged_before_it_is_drawn_and_cut_by_the_work_budget() {
 #[test]
 fn a_curved_compound_line_costs_more_than_a_straight_one_and_a_long_run_of_curves_is_counted() {
     // A curve is offset by a search that can take many pieces, so it is charged more than a line is, and a path of many of them is cut by the budget and not left to run.
-    use diacraft_render::{Limits, Renderer, SkipKind};
+    use rdrawcraft_render::{Limits, Renderer, SkipKind};
     let curves = |n: usize| {
         // A run of `n` cubics across a box of 3 by 1 inches, each an S-bend: the rows are relative to the box (`RelCubBezTo`), and the move is in inches.
         let share = 1.0 / n as f64;
@@ -456,7 +456,7 @@ fn a_line_pattern_outside_the_table_draws_solid_and_says_so() {
         let runs = pic.dark_runs_along_x(2.0, 0.0, 4.0);
         assert_eq!(runs.len(), 1, "{text}: one solid run, got {runs:?}");
         assert!(runs[0].1 >= 295, "{text}: the whole 3 inches is inked, got {runs:?}");
-        assert!(pic.r.skipped.iter().any(|s| s.kind == diacraft_render::SkipKind::PatternOutsideTable), "{text}: said so, got {:?}", pic.r.skipped);
+        assert!(pic.r.skipped.iter().any(|s| s.kind == rdrawcraft_render::SkipKind::PatternOutsideTable), "{text}: said so, got {:?}", pic.r.skipped);
     }
 }
 
@@ -466,9 +466,9 @@ fn the_numbers_of_the_table_and_the_two_that_are_no_row_of_it_say_nothing_of_the
     for (text, runs_at_least) in [("0", 0), ("1", 1), ("2", 3), ("23", 3)] {
         let pic = draw(&one_page(vec![line_with_pattern_text(0.05, text)]));
         assert!(pic.dark_runs_along_x(2.0, 0.0, 4.0).len() >= runs_at_least, "{text}");
-        assert!(pic.r.skipped.iter().all(|s| s.kind != diacraft_render::SkipKind::PatternOutsideTable), "{text}: {:?}", pic.r.skipped);
+        assert!(pic.r.skipped.iter().all(|s| s.kind != rdrawcraft_render::SkipKind::PatternOutsideTable), "{text}: {:?}", pic.r.skipped);
     }
     let custom = draw(&one_page(vec![line_with_pattern_text(0.05, "254")]));
-    assert!(custom.r.skipped.iter().any(|s| s.kind == diacraft_render::SkipKind::CustomPattern), "{:?}", custom.r.skipped);
-    assert!(custom.r.skipped.iter().all(|s| s.kind != diacraft_render::SkipKind::PatternOutsideTable), "{:?}", custom.r.skipped);
+    assert!(custom.r.skipped.iter().any(|s| s.kind == rdrawcraft_render::SkipKind::CustomPattern), "{:?}", custom.r.skipped);
+    assert!(custom.r.skipped.iter().all(|s| s.kind != rdrawcraft_render::SkipKind::PatternOutsideTable), "{:?}", custom.r.skipped);
 }

@@ -7,7 +7,7 @@
 //! (the file hash, category, score, cell and function names, error class and expected and actual values), and the per-file and
 //! per-source scores of a run over many files are sums of reports.
 //!
-//! **This is the one comparer**. The harness that reads a file and prints a report (`diacraft-cli oracle`) joins the reader to
+//! **This is the one comparer**. The harness that reads a file and prints a report (`rdrawcraft-cli oracle`) joins the reader to
 //! this and decides nothing about what agrees or what is left out; `compare.rs` is the comparison, and the reasons below are the whole list.
 //!
 //! **Every cell of the document is in exactly one place of the report.** A formula cell (`cells`) is agreed, differed (listed, or counted in
@@ -47,7 +47,7 @@
 //!
 //! **Who calculates is a parameter** ([`Calculator`], [`recalc_all_using`]): [`Native`] is the evaluator, and a harness or a test may stand
 //! another in. That is how the harness shows its control catches a calculator that hands back the saved values (an echo): see
-//! `diacraft-cli oracle`.
+//! `rdrawcraft-cli oracle`.
 //!
 //! **What it costs.** Each formula is walked once, by the address of its `Formula` ([`crate::facts`]); each clock walk is charged a step a
 //! node and holds memory as accounted; a printed value is cut at [`MAX_PRINTED_VALUE`] and at most [`MAX_DIFFERENCES`] differences are
@@ -57,11 +57,11 @@ use std::collections::{BTreeMap, HashMap, HashSet};
 use std::ops::ControlFlow;
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellAddr, Document, FormulaSlot, MAX_SHAPE_DEPTH, Master, Owner, RowKey, SectionKey, ShapeList, ShapeRef, Sheet, SheetRef, ValueKind,
     cell_info,
 };
-use diacraft_formula::Expr;
+use rdrawcraft_formula::Expr;
 
 use crate::cells::{CellEval, CellKey, CellKind, FAR_YEAR, THEMED_MARKER, is_action_cell};
 use crate::compare::{Comparison, Judged, agrees_strictly, judge};
@@ -151,7 +151,7 @@ pub enum ValueClass {
 /// The class of a value, or `None` for one that is no value (an error, an unsupported function, a sheet).
 pub fn class_of(v: &Value) -> Option<ValueClass> {
     Some(match v {
-        Value::Number(q) if q.unit == diacraft_units::Unit::Date => ValueClass::Date,
+        Value::Number(q) if q.unit == rdrawcraft_units::Unit::Date => ValueClass::Date,
         Value::Number(_) => ValueClass::Number,
         Value::Bool(_) => ValueClass::Bool,
         Value::Color(_) => ValueClass::Colour,
@@ -1461,8 +1461,8 @@ mod tests {
     /// cells, where the honest tolerance catches both.
     #[test]
     fn a_curve_rule_made_too_loose_shows_as_a_salt_miss() {
-        use diacraft_doc::RowKey;
-        use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+        use rdrawcraft_doc::RowKey;
+        use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
         use crate::fn_ellipse::{ecc, theta};
         use crate::salt::SaltPolicy;
@@ -1481,7 +1481,7 @@ mod tests {
             .row_formula("Geometry", Some(0), key.clone(), "C", "_ELLIPSE_THETA(0.5,2,4,2,8,2)", &c.to_string())
             .row_formula("Geometry", Some(0), key, "D", "_ELLIPSE_ECC(0.5,2,4,2,8,2,Geometry1.C2)", &d.to_string());
         let doc = DocBuilder::new().page(1, PageBuilder::new().shape(shape)).build();
-        let sheet = doc.find_shape(diacraft_doc::Owner::Page(1), 1).map(SheetRef::Shape).unwrap();
+        let sheet = doc.find_shape(rdrawcraft_doc::Owner::Page(1), 1).map(SheetRef::Shape).unwrap();
         let options = EvalOptions { operands: OperandMode::Cached, ..EvalOptions::default() };
         let salted_with = |tolerance: Option<f64>| {
             let mut ctx = EvalCtx::new(options.clone(), Budget::default());
@@ -1509,9 +1509,9 @@ mod tests {
     /// it too, and the memory it held: a stale colour of the old document would otherwise answer for the new one.
     #[test]
     fn invalidate_lets_go_of_the_memo_of_the_second_reading_and_its_bytes() {
-        use diacraft_doc::RowKey;
-        use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
-        use diacraft_testkit::theme::ThemeXml;
+        use rdrawcraft_doc::RowKey;
+        use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+        use rdrawcraft_testkit::theme::ThemeXml;
 
         let shape = ["ThemeIndex", "ColorSchemeIndex", "EffectSchemeIndex", "ConnectorSchemeIndex", "FontSchemeIndex"]
             .iter()
@@ -1520,7 +1520,7 @@ mod tests {
             .row_formula("User", None, RowKey::name("B"), "Value", "User.A", "#3a6b9e");
         let mut doc = DocBuilder::new().master(1, MasterBuilder::new().shape(shape)).page(1, PageBuilder::new()).build();
         doc.themes.push(ThemeXml::default().part());
-        let owner = diacraft_doc::Owner::Master(1);
+        let owner = rdrawcraft_doc::Owner::Master(1);
         let sheet = doc.find_shape(owner, 5).map(SheetRef::Shape).unwrap();
         let at = CellAddress { sheet, addr: CellAddr::in_row("User", None, RowKey::name("B"), "Value") };
         let options = EvalOptions { operands: OperandMode::Live, ..EvalOptions::default() };

@@ -7,7 +7,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_doc::{MAX_SHAPE_DEPTH, ShapeList};
+use rdrawcraft_doc::{MAX_SHAPE_DEPTH, ShapeList};
 
 /// No parent: a top-level shape.
 const NO_PARENT: u32 = u32::MAX;

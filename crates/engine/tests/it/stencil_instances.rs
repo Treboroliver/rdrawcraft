@@ -3,12 +3,12 @@
 
 use std::collections::HashSet;
 
-use diacraft_doc::Document;
-use diacraft_engine::Session;
-use diacraft_engine::draw::shape_corners;
-use diacraft_engine::stencil::{MAX_OPEN_ITEMS, MAX_OPEN_MEDIA_BYTES, MAX_OPEN_XML_BYTES, ModelCost, OpenedStencil, OpenedStencils};
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::package::{MasterSpec, NS_2012, NS_R, VsdxBuilder, shape, shape_with};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::shape_corners;
+use rdrawcraft_engine::stencil::{MAX_OPEN_ITEMS, MAX_OPEN_MEDIA_BYTES, MAX_OPEN_XML_BYTES, ModelCost, OpenedStencil, OpenedStencils};
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::package::{MasterSpec, NS_2012, NS_R, VsdxBuilder, shape, shape_with};
 use serde_json::json;
 
 use crate::stencil_open::refusal;
@@ -94,7 +94,7 @@ fn a_stencil_line_dropped_where_the_drawing_has_a_box_gets_a_box_pin_and_a_stenc
     let d = t.document().unwrap();
     let inst = d.page(1).unwrap().shapes.get(0).unwrap();
     let local: Vec<&str> =
-        inst.sheet.cells.iter().filter(|(_, c)| !matches!(c.formula, diacraft_doc::FormulaSlot::Inherit)).map(|(k, _)| k.as_str()).collect();
+        inst.sheet.cells.iter().filter(|(_, c)| !matches!(c.formula, rdrawcraft_doc::FormulaSlot::Inherit)).map(|(k, _)| k.as_str()).collect();
     assert_eq!(
         local,
         ["BeginX", "BeginY", "EndX", "EndY"],
@@ -154,7 +154,7 @@ fn a_copied_master_and_style_are_saved_under_the_ids_the_drawing_gave_them_and_t
         )
         .master(simple_master(5, "Five", &ids(1, 2)))
         .master(simple_master(9, "Nine", &ids(3, 4)))
-        .page(diacraft_testkit::package::PageSpec::new(1, "Page-1"))
+        .page(rdrawcraft_testkit::package::PageSpec::new(1, "Page-1"))
         .build();
     let mut s = blank_session();
     run(&mut s, "file.open", json!({"path": dir.write("plan.vsdx", &target)}));
@@ -232,7 +232,7 @@ fn what_the_open_stencils_hold_is_summed_over_the_readers_limits_for_one_file() 
     };
     let mut list = OpenedStencils::new();
     let (items, media_mib) = (MAX_OPEN_ITEMS, MAX_OPEN_MEDIA_BYTES / (1024 * 1024));
-    assert_eq!((items, media_mib), (12_000_000, 512), "the reader's limits for one file (`diacraft_vsdx::MAX_ITEMS` and `MAX_MEDIA_BYTES`)");
+    assert_eq!((items, media_mib), (12_000_000, 512), "the reader's limits for one file (`rdrawcraft_vsdx::MAX_ITEMS` and `MAX_MEDIA_BYTES`)");
     assert_eq!(list.fits(&cost(512, items, media_mib)), Ok(()), "one file at the reader's limits fits alone");
     let id = list.next_id();
     list.add(OpenedStencil::new(id, "A".to_owned(), None, 1_000, cost(300, 5_000_000, 100), Document::empty()));
@@ -368,7 +368,7 @@ fn a_group_of_a_master_moves_whole_is_resized_with_its_members_and_saves_and_rea
 
 #[test]
 fn a_group_of_several_shapes_is_drawn_with_its_members_in_place() {
-    use diacraft_render::{Renderer, View};
+    use rdrawcraft_render::{Renderer, View};
     let dir = Dir::new();
     let mut s = blank_session();
     open(&mut s, &dir.write("pair.vssx", &pair_stencil()));
@@ -506,7 +506,7 @@ fn a_group_of_a_copy_of_a_batch_master_and_a_rectangle_is_saved_whatever_the_mas
     .unwrap();
     let path = dir.path("copy.odg");
     s.execute("file.save_as", &json!({"path":path})).unwrap();
-    let mut again = diacraft_engine::Session::new();
+    let mut again = rdrawcraft_engine::Session::new();
     run(&mut again, "file.open", json!({"path": path}));
     let page = again.document().unwrap().pages.get(0).unwrap().clone();
     assert_eq!((page.shapes.len(), page.shapes.get(0).unwrap().children.len()), (1, 2), "the group and its two members");
@@ -523,16 +523,17 @@ fn a_labeled_data_flow_is_saved_with_its_direction_and_text_and_an_unused_master
     let saved = run(&mut s, "file.save", json!({}));
     assert_eq!(saved["edited"], true);
     assert_eq!(saved["warning_count"], 0, "{saved}");
-    let mut again = diacraft_engine::Session::new();
+    let mut again = rdrawcraft_engine::Session::new();
     run(&mut again, "file.open", json!({"path": dir.path("a.odg")}));
     let doc = again.document().unwrap();
     let flow = doc.pages.get(0).unwrap().shapes.get(0).unwrap();
-    let at = doc.find_shape(diacraft_doc::Owner::Page(doc.pages.get(0).unwrap().id), flow.id).unwrap();
-    let found = diacraft_doc::Resolver::new(doc).resolve(&diacraft_doc::SheetRef::Shape(at), &diacraft_doc::CellAddr::direct("EndArrow")).unwrap();
-    let arrow = found.value.cell.and_then(|c| c.value.as_ref().and_then(diacraft_doc::Value::number));
+    let at = doc.find_shape(rdrawcraft_doc::Owner::Page(doc.pages.get(0).unwrap().id), flow.id).unwrap();
+    let found =
+        rdrawcraft_doc::Resolver::new(doc).resolve(&rdrawcraft_doc::SheetRef::Shape(at), &rdrawcraft_doc::CellAddr::direct("EndArrow")).unwrap();
+    let arrow = found.value.cell.and_then(|c| c.value.as_ref().and_then(rdrawcraft_doc::Value::number));
     assert_eq!(arrow, Some(4.0), "the direction: an arrowhead at the end");
     assert!(flow.sheet.cell("EndArrow").is_none(), "taken from the master");
-    let words = diacraft_engine::draw::text_view(doc, doc.pages.get(0).unwrap().id, flow.id).map(|v| v.chars);
+    let words = rdrawcraft_engine::draw::text_view(doc, doc.pages.get(0).unwrap().id, flow.id).map(|v| v.chars);
     assert_eq!(words.as_deref(), Some("Order data"), "the label");
     run(&mut s, "shape.delete", json!({"page":0,"ids":[made["id"]]}));
     assert_eq!(s.document().unwrap().masters.len(), 1, "deletion keeps an unused master");

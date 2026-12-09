@@ -1,6 +1,6 @@
 //! Sniffing `.eddx` (ZIP+XML) and plain XML diagram files by their bytes.
 
-use diacraft_container::{Limits, Work, zip::Archive};
+use rdrawcraft_container::{Limits, Work, zip::Archive};
 
 /// How an `.eddx` file is packaged.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

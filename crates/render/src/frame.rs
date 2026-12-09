@@ -14,11 +14,11 @@ use std::collections::HashMap;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::time::Duration;
 
-use diacraft_color::Rgba;
-use diacraft_doc::{Member, Owner, ShapeRef, ShapeType, SheetRef};
-use diacraft_fonts::FontDb;
-use diacraft_geom::{combined_fill, kurbo::Size};
 use kurbo::{Affine, BezPath, ParamCurveArclen, Rect, Shape as _};
+use rdrawcraft_color::Rgba;
+use rdrawcraft_doc::{Member, Owner, ShapeRef, ShapeType, SheetRef};
+use rdrawcraft_fonts::FontDb;
+use rdrawcraft_geom::{combined_fill, kurbo::Size};
 
 use crate::clock::Clock;
 use crate::corners;
@@ -39,8 +39,8 @@ use crate::style::{FillLook, GradientSpec, LineLook, Looks, SHADOW_BLUR_DEVIATIO
 use crate::target::{Paint, Refused, ShapeLabel, Target};
 use crate::text::Caches;
 
-/// The deepest group the walk enters: `diacraft_doc::MAX_SHAPE_DEPTH`, the limit the document itself holds shapes to.
-const MAX_DEPTH: usize = diacraft_doc::MAX_SHAPE_DEPTH;
+/// The deepest group the walk enters: `rdrawcraft_doc::MAX_SHAPE_DEPTH`, the limit the document itself holds shapes to.
+const MAX_DEPTH: usize = rdrawcraft_doc::MAX_SHAPE_DEPTH;
 
 /// What the walk of a page knows about the page it is on.
 struct PageCtx {
@@ -610,7 +610,7 @@ impl<'f, 'a, 'c, T: Target> Frame<'f, 'a, 'c, T> {
         }
         // A shape that is drawn is a group of the target's, for one that says what a shape says of itself: its alt text, and its name (`Target::wants_labels`).
         let label = (verdict.drawn && self.canvas.wants_labels()).then(|| {
-            let alt = diacraft_doc::alt_text::read(&cx.res, &sheet);
+            let alt = rdrawcraft_doc::alt_text::read(&cx.res, &sheet);
             let name = shape.name.as_deref().filter(|n| !n.is_empty()).or_else(|| shape.name_u.as_deref().filter(|n| !n.is_empty())).unwrap_or("");
             ShapeLabel { title: alt.title.text, description: alt.description.text, name }
         });

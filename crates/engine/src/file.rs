@@ -22,8 +22,8 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::SystemTime;
 
-use diacraft_doc::Document;
-use diacraft_doc::stamp::Stamp;
+use rdrawcraft_doc::Document;
+use rdrawcraft_doc::stamp::Stamp;
 
 use crate::nativefile::NativeState;
 use crate::odgfile::OdgState;
@@ -89,7 +89,7 @@ const FILE_SLACK: u64 = 64 * 1024 * 1024;
 
 /// The most bytes a package file (a drawing, a stencil, a template) may be for the reader whose limits are `limits`: what its parts may inflate to
 /// and the container's own overhead. `file.open` and `stencil.open` read with this cap, through the one reader below.
-pub fn package_file_cap(limits: &diacraft_vsdx::Limits) -> u64 {
+pub fn package_file_cap(limits: &rdrawcraft_vsdx::Limits) -> u64 {
     limits.opc.max_package_bytes.saturating_add(FILE_SLACK)
 }
 
@@ -338,12 +338,12 @@ pub fn saves_made() -> u64 {
 
 /// **The content stamp of a file, made when it is needed** (the design's 4.4): the fingerprint of the model as it was when the drawing was read from a foreign file.
 ///
-/// * **None**: the drawing never came from a foreign file (a new one, one made from a template, a `.diacraft` file that says none, a flat `.fodg`, which Save As does not take).
+/// * **None**: the drawing never came from a foreign file (a new one, one made from a template, a `.rdrawcraft` file that says none, a flat `.fodg`, which Save As does not take).
 /// * **Pending**: a named VSDX file or `.odg` package just read (armed the `.odg`: a model writer writes the thumbnail and the generator the file had while the stamp says the
 ///   drawing is the one it held). **The pass that fingerprints the model is not made at the open** (it was a third of the open's time), **and it is not made at a save of the
 ///   file either** (a drawing that is only saved as VSDX would pay for a stamp nothing reads: the blocker of the re-review). The pending stamp **keeps the document the drawing
 ///   was read as** ([`ContentStamp::keep`]: a clone of the `Arc`, which costs no pass and no copy), and the first thing that needs the stamp makes it from that document
-///   ([`ContentStamp::resolve`]): a Save As to `.diacraft`, or the question whether the content is unchanged once it is not the document that was read. Every clone of the file sees the answer
+///   ([`ContentStamp::resolve`]): a Save As to `.rdrawcraft`, or the question whether the content is unchanged once it is not the document that was read. Every clone of the file sees the answer
 ///   (the session clones its state for each command, and the pass is made once), and **the kept document is let go of when the stamp is made**. Until then it is memory the session holds
 ///   beside the drawing, which it counts (`Session::model_held`).
 /// * **Known**: a stamp, or none when the content could not be fingerprinted (the pass did not fit beside what the process holds, or the codec's budget refused the model).
@@ -435,11 +435,11 @@ impl fmt::Debug for ContentStamp {
 }
 
 /// The format of a drawing's working file: what a save of the drawing writes unless the person picks another, and what decides which of the two save paths
-/// (`cmd/file.rs`, `save_path`) a save takes. `.diacraft` is DiaCraft's own, and the other two are the formats it reads and writes beside it.
+/// (`cmd/file.rs`, `save_path`) a save takes. `.rdrawcraft` is RDrawCraft's own, and the other two are the formats it reads and writes beside it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum FileFormat {
-    /// DiaCraft's own format, `.diacraft`, `.diacraft-stencil` and `.diacraft-template`.
-    Diacraft,
+    /// RDrawCraft's own format, `.rdrawcraft`, `.rdrawcraft-stencil` and `.rdrawcraft-template`.
+    Rdrawcraft,
     /// A VSDX package: the six VSDX types.
     Vsdx,
     /// An OpenDocument drawing, `.odg` or `.fodg`.
@@ -447,10 +447,10 @@ pub enum FileFormat {
 }
 
 impl FileFormat {
-    /// The word `file.status` says: `diacraft`, `vsdx` or `odg`.
+    /// The word `file.status` says: `rdrawcraft`, `vsdx` or `odg`.
     pub const fn word(self) -> &'static str {
         match self {
-            FileFormat::Diacraft => "diacraft",
+            FileFormat::Rdrawcraft => "rdrawcraft",
             FileFormat::Vsdx => "vsdx",
             FileFormat::Odg => "odg",
         }
@@ -459,7 +459,7 @@ impl FileFormat {
 
 /// The file a document was opened from: its path as the client gave it, and its bytes as they were read, shared.
 ///
-/// The reader of a file (`diacraft_vsdx::read`) puts into the model what the model has slots for and counts the rest in its report; the
+/// The reader of a file (`rdrawcraft_vsdx::read`) puts into the model what the model has slots for and counts the rest in its report; the
 /// rest is not lost, because it is here. M3's writer patches the original parts and keeps every part it does not edit, and it takes them
 /// from these bytes: the session holds the one copy behind an `Arc`, the undo history and every snapshot share it, and no inflated part is
 /// held beside it. The cost is the size of the file while it is open, which `file.open` caps at the container's own limit and the
@@ -479,11 +479,11 @@ pub struct OpenFile {
     /// What a drawing that came from an `.odg` keeps beside the bytes: the index that maps each shape of the model to its element in them, and the
     /// shapes the saves flattened. `None` for a VSDX file and for a template. Held behind `Arc`s: the session clones its state for every command.
     odg: Option<OdgState>,
-    /// What a drawing that came from (or was last saved as) a `.diacraft` file keeps beside the bytes: its kind, and what the next save copies from the package as it was
+    /// What a drawing that came from (or was last saved as) a `.rdrawcraft` file keeps beside the bytes: its kind, and what the next save copies from the package as it was
     /// read or written (`nativefile`). `None` for any other file.
     native: Option<NativeState>,
-    /// The stamp of the model's content as it was when the drawing was read from a foreign file (a VSDX one or an `.odg` package), or as a `.diacraft` file says it ([`ContentStamp`]): **pending**
-    /// for a VSDX file or an `.odg` until something needs it (the pass that makes it is not made at the open), known for a `.diacraft` file, none for any other.
+    /// The stamp of the model's content as it was when the drawing was read from a foreign file (a VSDX one or an `.odg` package), or as a `.rdrawcraft` file says it ([`ContentStamp`]): **pending**
+    /// for a VSDX file or an `.odg` until something needs it (the pass that makes it is not made at the open), known for a `.rdrawcraft` file, none for any other.
     content_stamp: ContentStamp,
     /// The extension of the type the file was read as (or was last saved as), by what the package is and not by what the file is called: `vsdx`, `vssx`,
     /// `odg` and so on. `None` for a drawing that has no file of a type yet (a new drawing, one made from a template). What Save As offers and gives a name
@@ -499,11 +499,11 @@ pub struct OpenFile {
     /// What the Save As that wrote this VSDX file from the model, or the saves into it since, were asked to leave out (`drop_macros`, `drop_objects`): the file lacks it, the drawing keeps it, and every
     /// save into the file leaves it out again, as the Save As did. Nothing for a file read from the disk, and for a file of another format (an `.odg` has its own, `OdgState`).
     asked: crate::across::Options,
-    /// The files of the objects that the save which wrote this VSDX file from the model wrote as embeddings, by the name the drawing has them (`diacraft_vsdx::Written::natively`): the file
+    /// The files of the objects that the save which wrote this VSDX file from the model wrote as embeddings, by the name the drawing has them (`rdrawcraft_vsdx::Written::natively`): the file
     /// holds each object once, as an embedding, and the drawing keeps the part the embedding was written from. A save into the file is given the drawing without them (`across::natively`).
     natively: Arc<[Arc<str>]>,
     /// Whether this session wrote the file (a save into it, or the Save As that made it), and did not read it from the disk: a Save of the drawing with no edit since is then no edit
-    /// and writes the bytes the last save wrote, the bookkeeping that save wrote included (`diacraft_vsdx::WriteOptions::resave_unedited`).
+    /// and writes the bytes the last save wrote, the bookkeeping that save wrote included (`rdrawcraft_vsdx::WriteOptions::resave_unedited`).
     written_here: bool,
 }
 
@@ -600,7 +600,7 @@ impl OpenFile {
         self
     }
 
-    /// Whether this session wrote the file, rather than read it from the disk: `false` for a file opened, which its first Save may give DiaCraft's name.
+    /// Whether this session wrote the file, rather than read it from the disk: `false` for a file opened, which its first Save may give RDrawCraft's name.
     pub(crate) fn written_here(&self) -> bool {
         self.written_here
     }
@@ -617,19 +617,19 @@ impl OpenFile {
         self.odg.as_ref()
     }
 
-    /// This file, a `.diacraft` package whose kind and copied-from state are `state`.
+    /// This file, a `.rdrawcraft` package whose kind and copied-from state are `state`.
     #[must_use]
     pub fn with_native(mut self, state: NativeState) -> OpenFile {
         self.native = Some(state);
         self
     }
 
-    /// What a drawing keeps of the `.diacraft` file it came from or was last saved as, or `None` when it is not one.
+    /// What a drawing keeps of the `.rdrawcraft` file it came from or was last saved as, or `None` when it is not one.
     pub fn native(&self) -> Option<&NativeState> {
         self.native.as_ref()
     }
 
-    /// This file, with the content stamp of its model as the file says it (a `.diacraft` file's `state.xml`): known, or none when the file has none ([`ContentStamp`]).
+    /// This file, with the content stamp of its model as the file says it (a `.rdrawcraft` file's `state.xml`): known, or none when the file has none ([`ContentStamp`]).
     #[must_use]
     pub fn with_content_stamp(mut self, stamp: Option<Stamp>) -> OpenFile {
         self.content_stamp = ContentStamp::known(stamp);
@@ -657,17 +657,17 @@ impl OpenFile {
     }
 
     /// The stamp of the drawing's content **as it was when it was read from a foreign file** (a VSDX one or an `.odg`), kept through every save (4.4: a model writer writes the file's own
-    /// bookkeeping while the content's stamp is this one), or as a `.diacraft` file says it; **`None` while it is pending**, and for a drawing that never came from a foreign file and a
+    /// bookkeeping while the content's stamp is this one), or as a `.rdrawcraft` file says it; **`None` while it is pending**, and for a drawing that never came from a foreign file and a
     /// file whose model could not be fingerprinted.
     pub fn content_stamp(&self) -> Option<Stamp> {
         self.content_stamp.value()
     }
 
-    /// The format of the file: `.diacraft` when it holds the state of one, `.odg` for an OpenDocument drawing and VSDX for a file of one that has a path
+    /// The format of the file: `.rdrawcraft` when it holds the state of one, `.odg` for an OpenDocument drawing and VSDX for a file of one that has a path
     /// of its own. **`None` for bytes with no path** ([`OpenFile::from_template`]): the drawing has no file yet, whatever the bytes are.
     pub fn format(&self) -> Option<FileFormat> {
         if self.native.is_some() {
-            Some(FileFormat::Diacraft)
+            Some(FileFormat::Rdrawcraft)
         } else if self.odg.is_some() {
             Some(FileFormat::Odg)
         } else if self.named {
@@ -677,10 +677,10 @@ impl OpenFile {
         }
     }
 
-    /// Whether the drawing is a stencil: a `.diacraft-stencil`, or a VSDX stencil type.
+    /// Whether the drawing is a stencil: a `.rdrawcraft-stencil`, or a VSDX stencil type.
     pub fn is_stencil(&self) -> bool {
         match &self.native {
-            Some(native) => native.kind() == diacraft_native::Kind::Stencil,
+            Some(native) => native.kind() == rdrawcraft_native::Kind::Stencil,
             None => self.extension.is_some_and(|e| e == "vssx" || e == "vssm"),
         }
     }
@@ -693,7 +693,7 @@ impl OpenFile {
     }
 
     /// The extension of the type the drawing was read as or last saved as: `odg` for a drawing that came from an `.odg`, else the VSDX type's. `None` when
-    /// the drawing has no file of a type (the window gives a new drawing `.diacraft`, its default).
+    /// the drawing has no file of a type (the window gives a new drawing `.rdrawcraft`, its default).
     pub fn extension(&self) -> Option<&'static str> {
         if let Some(native) = &self.native {
             Some(native.extension())
@@ -709,7 +709,7 @@ impl OpenFile {
     /// it, so that what the file is called decides nothing. A drawing opened from one is read like any other and is saved **by Save alone, back as a flat file** (plan
     ///): not by Save As, and not as an `.odg` or another type (turning a flat document into a package is not written yet).
     pub fn is_flat(&self) -> bool {
-        self.odg.is_some() && diacraft_odg::Form::of(&self.bytes) == diacraft_odg::Form::Flat
+        self.odg.is_some() && rdrawcraft_odg::Form::of(&self.bytes) == rdrawcraft_odg::Form::Flat
     }
 
     /// Whether the file has a path of its own. `false` only for [`OpenFile::from_template`]: the drawing it holds the bytes of has no file yet.
@@ -776,7 +776,7 @@ mod tests {
     use super::*;
 
     fn scratch(name: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("diacraft-engine-file-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-engine-file-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         dir.join(name)
     }
@@ -991,7 +991,7 @@ mod tests {
     /// another kind whose bytes are not a package (no VSDX file is XML), nor a package of an `.odg` called `.fodg`.
     #[test]
     fn a_drawing_is_from_a_flat_file_by_the_bytes_of_its_file_and_not_by_its_name() {
-        let (_, report) = diacraft_odg::read(SMALL_FLAT.as_bytes(), &diacraft_odg::Limits::default()).unwrap();
+        let (_, report) = rdrawcraft_odg::read(SMALL_FLAT.as_bytes(), &rdrawcraft_odg::Limits::default()).unwrap();
         let state = crate::odgfile::OdgState::new(report.index);
         for name in ["/x/a.fodg", "/x/a.odg", "/x/a"] {
             let flat = OpenFile::new(Path::new(name), SMALL_FLAT.as_bytes().to_vec()).with_odg(state.clone());

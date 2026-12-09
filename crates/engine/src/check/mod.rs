@@ -1,13 +1,13 @@
 //! The check after a save (2026-11-22).
 //!
-//! **What it is.** After a save through a **model writer** (the VSDX writer, the `.odg` writer and the `.diacraft` writer, when the drawing came from a file of another format), the engine reads
+//! **What it is.** After a save through a **model writer** (the VSDX writer, the `.odg` writer and the `.rdrawcraft` writer, when the drawing came from a file of another format), the engine reads
 //! the file it wrote back with the reader a person's Open uses, and compares what it read with the drawing that was saved, **class by class** ([`Class`]). The save result's `checked` field
 //! says each class that differs, with the count of what differs in it (a program reads it), and the save card says the same in words ([`words`]) after the note's sentences about the data the file
 //! carries. **A save is never held back by it**: the file is written, and the card says what differs. This is the 0.2 meaning of "ship safe: nothing is lost silently" for the `.odg` and for a
 //! crossing between the formats; the Compatibility Checker **before** a save (Continue or Cancel) stays a 0.3 item.
 //!
 //! **What it does not check.** A save in place into the file the drawing was opened from (a splice) is not checked in 0.2: it keeps every part the edits did not touch, byte for byte, and
-//! refuses a change it cannot write. DiaCraft's own carrier (the `DiaCraft/` entries of an `.odg`, the `visio/solutions` parts of a VSDX file) is not compared as content: what it carries is
+//! refuses a change it cannot write. RDrawCraft's own carrier (the `RDrawCraft/` entries of an `.odg`, the `visio/solutions` parts of a VSDX file) is not compared as content: what it carries is
 //! compared where it comes back, in the model.
 //!
 //! **The same content is no loss.** A number in another unit, a colour in another spelling, `Width*1` for `Width`, a value a style sheet gives where the drawing held it on the shape, a style
@@ -16,7 +16,7 @@
 //!
 //! **What it costs.** One read of the file written and one walk of both drawings, charged in steps before any table is built, against [`compare::budget`] (at least [`compare::MAX_STEPS`], and
 //! more in proportion to what the drawings hold). A check that cannot finish (the reader
-//! refuses the file, the walk is past its budget) says so, in words, with the reason: "the file was written; DiaCraft could not check it".
+//! refuses the file, the walk is past its budget) says so, in words, with the reason: "the file was written; RDrawCraft could not check it".
 //!
 //! * [`class`]: the classes, their stable ids and words.
 //! * [`cells`]: when two cells are the same content, and the class a cell that differs is told in.
@@ -34,7 +34,7 @@ mod tests;
 
 use std::cell::RefCell;
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 use serde_json::{Value, json};
 
 pub use class::{ALL, Class};
@@ -116,7 +116,7 @@ pub fn words(outcome: &Outcome) -> Vec<String> {
             if !checked.classes.is_empty() {
                 let n = checked.classes.len();
                 out.push(format!(
-                    "DiaCraft read the file back and compared it with the drawing, and the file differs in {n} way{}. The drawing in DiaCraft is as it was.",
+                    "RDrawCraft read the file back and compared it with the drawing, and the file differs in {n} way{}. The drawing in RDrawCraft is as it was.",
                     if n == 1 { "" } else { "s" }
                 ));
                 for differs in &checked.classes {
@@ -131,7 +131,7 @@ pub fn words(outcome: &Outcome) -> Vec<String> {
             }
         }
         Outcome::Unchecked(reason) => {
-            out.push(format!("The file was written; DiaCraft could not check it: {reason}"));
+            out.push(format!("The file was written; RDrawCraft could not check it: {reason}"));
         }
     }
     out
@@ -213,14 +213,14 @@ pub fn explain(before: &Document, after: &Document) -> Vec<String> {
 /// The check of an `.odg` the `.odg` writer made from `before`: the file read back as an Open reads it, and compared. **The read is the save's own**, made beside the drawing the save holds: the save
 /// refused before it began what would not fit a second copy of the drawing beside the first, and the writer's own check of the file made one such copy already, which has been let go.
 pub(crate) fn check_odg(before: &Document, bytes: &[u8], macros_left_out: bool) -> Outcome {
-    let limits = diacraft_odg::Limits { threads: 1, ..diacraft_odg::Limits::default() };
+    let limits = rdrawcraft_odg::Limits { threads: 1, ..rdrawcraft_odg::Limits::default() };
     match crate::odgfile::read_odg(bytes, &limits) {
         Ok((after, _)) => compare(before, &after, macros_left_out),
         Err(e) => unread(e.class()),
     }
 }
 
-/// The check of a `.diacraft` file written from `before`, a drawing that came from a file of another format. The memory the read may use is what the process's budget leaves beside what it holds.
+/// The check of a `.rdrawcraft` file written from `before`, a drawing that came from a file of another format. The memory the read may use is what the process's budget leaves beside what it holds.
 pub(crate) fn check_native(before: &Document, bytes: &[u8], macros_left_out: bool) -> Outcome {
     let limits = crate::nativefile::open::limits_with(crate::nativefile::open::READ_BUDGET.saturating_sub(crate::memory::held()));
     match crate::nativefile::read_native(bytes, &limits) {

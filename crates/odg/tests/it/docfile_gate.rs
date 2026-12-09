@@ -7,8 +7,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{ForeignData, Master, Media, Shape, ShapeList, ShapeType, SnapWords};
-use diacraft_odg::{Limits, OriginalPackage, WriteError, WriteOptions, WriteWork, Written, read, write_counted};
+use rdrawcraft_doc::{ForeignData, Master, Media, Shape, ShapeList, ShapeType, SnapWords};
+use rdrawcraft_odg::{Limits, OriginalPackage, WriteError, WriteOptions, WriteWork, Written, read, write_counted};
 
 use crate::docfile::base;
 use crate::docfile_codec::{part_text, through_the_file};
@@ -24,8 +24,8 @@ fn rich_master(id: u32, shapes: u32, cells: u32) -> Master {
             let sheet = Arc::make_mut(&mut s.sheet);
             for c in 0..cells {
                 sheet.cells.insert(
-                    diacraft_doc::CellName::new(&format!("Cell{c}")),
-                    diacraft_doc::Cell::read(Some("Width*2"), Some("2"), Some("IN"), None, &mut 1_000),
+                    rdrawcraft_doc::CellName::new(&format!("Cell{c}")),
+                    rdrawcraft_doc::Cell::read(Some("Width*2"), Some("2"), Some("IN"), None, &mut 1_000),
                 );
             }
             Arc::new(s)
@@ -35,7 +35,7 @@ fn rich_master(id: u32, shapes: u32, cells: u32) -> Master {
 }
 
 /// A save of `doc` over `o`'s file at `limits`, with the work it counted.
-fn save_counted(doc: &diacraft_doc::Document, o: &Open, limits: Limits) -> (Result<Written, WriteError>, WriteWork) {
+fn save_counted(doc: &rdrawcraft_doc::Document, o: &Open, limits: Limits) -> (Result<Written, WriteError>, WriteWork) {
     let mut work = WriteWork::default();
     let options = WriteOptions { limits, ..WriteOptions::default() };
     let saved = write_counted(doc, Some(&OriginalPackage { bytes: &o.bytes, index: &o.index }), &options, &mut work);
@@ -55,7 +55,7 @@ fn the_memory_of_the_trees_is_held_before_any_is_made_and_is_never_below_the_tre
     saved.unwrap_or_else(|e| panic!("not saved: {e}"));
     assert_eq!(work.docfile_trees, 3, "one tree for each master");
     assert!(
-        work.docfile_held >= work.docfile_items * diacraft_sheetxml::model::cost::TREE_ITEM_BYTES,
+        work.docfile_held >= work.docfile_items * rdrawcraft_sheetxml::model::cost::TREE_ITEM_BYTES,
         "{} bytes held for a tree of {} items",
         work.docfile_held,
         work.docfile_items
@@ -125,7 +125,7 @@ fn damaged_masters_are_charged_the_work_that_found_them_damaged_and_the_cost_is_
     // And a damaged master is a word, counted, and no error: the masters after it are read.
     let (doc, report) = read(&package_with(&file(3, true)), &Limits::default()).unwrap();
     assert_eq!(doc.masters.len(), 0);
-    assert_eq!(report.warning_counts.get("diacraft_file_unreadable"), Some(&3));
+    assert_eq!(report.warning_counts.get("rdrawcraft_file_unreadable"), Some(&3));
 }
 
 /// The chain D2 asks for: shapes nested to the model's depth, each showing one picture, are one blob in the file, charged once to the pictures' budget, and one picture in
@@ -139,7 +139,7 @@ fn a_chain_of_nested_shapes_that_all_show_one_picture_holds_it_once_in_the_file_
         s.foreign = Some(Arc::new(ForeignData { picture: Some(Arc::clone(&media)), ..ForeignData::default() }));
         s
     };
-    let most = u32::try_from(diacraft_doc::MAX_SHAPE_DEPTH).unwrap();
+    let most = u32::try_from(rdrawcraft_doc::MAX_SHAPE_DEPTH).unwrap();
     let mut s = picture(most);
     for id in (1..most).rev() {
         let mut parent = picture(id);

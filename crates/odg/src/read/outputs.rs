@@ -6,8 +6,8 @@
 //! tier 2 is put over them. Every byte an outline's fingerprint reads is charged to the document's budget before it is read, and every element looked at is an
 //! item.
 
-use diacraft_container::xml::El;
-use diacraft_doc::{Shape, Sheet};
+use rdrawcraft_container::xml::El;
+use rdrawcraft_doc::{Shape, Sheet};
 
 use super::Reader;
 use super::names::{Names, Ns};
@@ -55,7 +55,7 @@ pub(super) fn natives<'t>(
     }
     for name in &needs.cells {
         r.take_items(1)?;
-        // A line end whose marker is not DiaCraft's own holds the stand-in 4, as DiaCraft's own number 4 does: they are told apart by the marker.
+        // A line end whose marker is not RDrawCraft's own holds the stand-in 4, as RDrawCraft's own number 4 does: they are told apart by the marker.
         let fp = if other_ends.contains(&name.as_str()) { other_marker_fp(name) } else { cell_fp(name, sheet.cells.get(name.as_str())) };
         out.cells.insert(name.clone(), fp);
     }
@@ -126,7 +126,7 @@ fn custom_outline<'t>(r: &mut Reader, names: &mut Names<'t>, eg: &'t El) -> Resu
 
 #[cfg(test)]
 mod tests {
-    use diacraft_container::Work;
+    use rdrawcraft_container::Work;
 
     use super::*;
     use crate::ext::fingerprint::Fp;
@@ -138,7 +138,7 @@ mod tests {
     /// The fingerprint of the outline of the root element of `xml` as `kind` reads it.
     fn fp(xml: &str, kind: OutlineKind) -> Option<Fp> {
         let limits = Limits::default();
-        let tree = diacraft_container::xml::parse_counted(xml.as_bytes(), &limits.container.xml, &mut Work::default()).unwrap();
+        let tree = rdrawcraft_container::xml::parse_counted(xml.as_bytes(), &limits.container.xml, &mut Work::default()).unwrap();
         let mut names = Names::default();
         let mark = names.enter(&tree);
         let mut r = Reader::new(&limits);
@@ -221,7 +221,7 @@ mod tests {
             let xml = format!(
                 r#"<draw:custom-shape {HEAD}>{before}<draw:enhanced-geometry svg:viewBox="0 0 1 1">{inside}</draw:enhanced-geometry></draw:custom-shape>"#
             );
-            let tree = diacraft_container::xml::parse_counted(xml.as_bytes(), &limits.container.xml, &mut Work::default()).unwrap();
+            let tree = rdrawcraft_container::xml::parse_counted(xml.as_bytes(), &limits.container.xml, &mut Work::default()).unwrap();
             let mut names = Names::default();
             let mark = names.enter(&tree);
             let mut r = Reader::new(&limits);
@@ -251,7 +251,7 @@ mod tests {
             let xml = format!(
                 r#"<draw:custom-shape {HEAD}><draw:enhanced-geometry svg:viewBox="0 0 1 1" {attrs}>{children}</draw:enhanced-geometry></draw:custom-shape>"#
             );
-            let tree = diacraft_container::xml::parse_counted(xml.as_bytes(), &limits.container.xml, &mut Work::default()).unwrap();
+            let tree = rdrawcraft_container::xml::parse_counted(xml.as_bytes(), &limits.container.xml, &mut Work::default()).unwrap();
             let mut names = Names::default();
             let mark = names.enter(&tree);
             let mut r = Reader::new(&limits);

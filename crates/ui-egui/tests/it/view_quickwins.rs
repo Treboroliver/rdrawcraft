@@ -1,10 +1,10 @@
 //! The View tab's visible Snap controls, the Zoom dialog, and the status bar's Snap mark. Nothing here is the engine's: every control is a press on what the
 //! window drew, and what is checked is the document's own `snap.settings` (or the window's `zoomPercent`), the journal, and where the controls stand.
 
-use diacraft_ui_egui::DiacraftApp;
 use egui::accesskit::{Role, Toggled};
 use egui::{Key, Modifiers, Rect, vec2};
 use egui_kittest::kittest::{NodeT, Queryable};
+use rdrawcraft_ui_egui::RdrawcraftApp;
 use serde_json::{Value, json};
 
 use crate::editing::{edit_window, key, type_text};
@@ -36,7 +36,7 @@ fn dialog(w: &Window) -> Value {
 
 // ---------------------------------------------------------------------------------------------------------- the ribbon's Snap boxes
 
-/// The Visual Aids group has a Snap box and a Snap to Grid box (DiaCraft's own, beside the dialog): each shows what `snap.settings` has, and a press is one
+/// The Visual Aids group has a Snap box and a Snap to Grid box (RDrawCraft's own, beside the dialog): each shows what `snap.settings` has, and a press is one
 /// `snap.set` with the option the other way round, no undo step (a View setting is "unsaved, not undo").
 #[test]
 fn the_visual_aids_group_has_snap_and_snap_to_grid_boxes_that_follow_the_document() {
@@ -87,7 +87,7 @@ fn the_visual_aids_group_has_snap_and_snap_to_grid_boxes_that_follow_the_documen
 /// With no drawing open the boxes are drawn quiet: the command they send needs a document.
 #[test]
 fn the_snap_boxes_are_quiet_with_no_drawing_open() {
-    let mut w = window(DiacraftApp::new(diacraft_engine::Session::new(), None), [1600.0, 900.0]);
+    let mut w = window(RdrawcraftApp::new(rdrawcraft_engine::Session::new(), None), [1600.0, 900.0]);
     w.rest();
     run_command(&mut w, "window.tab", json!({"tab": "View"}));
     for name in ["ribbon.View.SnapToggle", "ribbon.View.SnapToGrid", "ribbon.View.ZoomDialog"] {
@@ -129,7 +129,7 @@ fn the_status_bar_marks_snap_and_a_click_toggles_it() {
 /// The mark is quiet with no drawing open.
 #[test]
 fn the_status_bar_snap_mark_is_quiet_with_no_drawing() {
-    let mut w = window(DiacraftApp::new(diacraft_engine::Session::new(), None), [1280.0, 720.0]);
+    let mut w = window(RdrawcraftApp::new(rdrawcraft_engine::Session::new(), None), [1280.0, 720.0]);
     w.rest();
     assert!(w.state().element("status.snap").is_none_or(|e| !e.enabled), "nothing to turn off");
 }

@@ -1,9 +1,9 @@
 //! Printing from the window: the Print view of the File view, its settings, and the job that sends a drawing to a printer or to a PDF.
 //!
-//! **What the window does and what it asks.** The window plans what a print puts on paper (`diacraft_engine::print`, from the page's own cells), shows
+//! **What the window does and what it asks.** The window plans what a print puts on paper (`rdrawcraft_engine::print`, from the page's own cells), shows
 //! it in the preview (`print_preview.rs`, `print_view.rs`), and when the person presses Print it **makes the PDF a printer is given** (`print::pdf`:
 //! a page for each sheet, at the paper's size) and hands it to a [`PrintService`]. The service is the desktop app's: it is the one that knows the
-//! system's spooler (`apps/diacraft/src/printing.rs`, over `craft-print`), as the Open dialog is the app's. A window with no service has no
+//! system's spooler (`apps/rdrawcraft/src/printing.rs`, over `craft-print`), as the Open dialog is the app's. A window with no service has no
 //! printer, and its Print view offers the PDF alone, as the web does.
 //!
 //! **Off the window's thread.** Everything slow is done on a thread of its own and never waits on a frame: listing the printers (the spooler may be
@@ -16,7 +16,7 @@
 //!
 //! **Settings** are the window's, not the drawing's (a setting of the print is not saved with it): the printer, copies, whether copies are collated,
 //! two-sided printing, colour or black and white, and which pages. Paper, orientation, margins and scale are the **page's own** (`PaperKind`,
-//! `PrintPageOrientation` and the rest, `diacraft_render::print`), changed by Page Setup and not here.
+//! `PrintPageOrientation` and the rest, `rdrawcraft_render::print`), changed by Page Setup and not here.
 //!
 //! **Black and white** is the preview's, the PDF's and the spooler's alike: the preview draws the sheet in greys as soon as it is chosen,
 //! the PDF given to a printer or saved as a file has every colour as its grey (`PrintColor::Grayscale`, BT.601's weights), and the
@@ -30,15 +30,15 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::{Receiver, TryRecvError, channel};
 use std::sync::{Arc, Mutex};
 
-use diacraft_engine::doc::Document;
-use diacraft_engine::print::{JobPlan, Pages, PrintColor, PrintOptions, TextMode, failure_words};
-use diacraft_engine::{EngineError, Session, guard, shown};
-use diacraft_fonts::FontDb;
-use diacraft_render::Renderer;
 use egui::Context;
+use rdrawcraft_engine::doc::Document;
+use rdrawcraft_engine::print::{JobPlan, Pages, PrintColor, PrintOptions, TextMode, failure_words};
+use rdrawcraft_engine::{EngineError, Session, guard, shown};
+use rdrawcraft_fonts::FontDb;
+use rdrawcraft_render::Renderer;
 use serde_json::{Map, Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::export::ExportPicker;
 use crate::print_preview::Preview;
 
@@ -270,7 +270,7 @@ pub struct PrintState {
     running: Option<Running>,
     /// `print.start` asked for a print: the next frame begins it (the window command has no context to start a thread with). The file a program names is written in that
     /// later frame, so the automation roots in force when it asked go with it (`file_access::ScopeHandle`).
-    want: Option<(Option<String>, diacraft_engine::file_access::ScopeHandle)>,
+    want: Option<(Option<String>, rdrawcraft_engine::file_access::ScopeHandle)>,
     /// The faces the job's text is laid out in.
     pub(crate) fonts: PrintFonts,
     /// How the last job ended, in words.
@@ -301,8 +301,8 @@ impl Default for PrintState {
 /// The faces a print is laid out in.
 #[derive(Clone)]
 pub(crate) enum PrintFonts {
-    /// The faces the application found once and shares with its pictures, its previews and its commits (`DiacraftApp::with_fonts`).
-    Shared(diacraft_engine::measure::SharedFonts),
+    /// The faces the application found once and shares with its pictures, its previews and its commits (`RdrawcraftApp::with_fonts`).
+    Shared(rdrawcraft_engine::measure::SharedFonts),
     /// The machine's faces and the bundled ones, read for the job on its thread: a window that was given no shared database.
     System,
     /// The bundled faces alone, the same on every machine: a test.
@@ -362,15 +362,15 @@ fn bad(cmd: &str, msg: impl Into<String>) -> EngineError {
     EngineError::BadParams { cmd: cmd.to_owned(), msg: msg.into() }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Gives the window the system's printing. Without it the Print view offers the PDF alone.
-    pub fn with_print_service(mut self, service: Arc<dyn PrintService>) -> DiacraftApp {
+    pub fn with_print_service(mut self, service: Arc<dyn PrintService>) -> RdrawcraftApp {
         self.ui.print.service = Some(service);
         self
     }
 
     /// Gives the window a native Save dialog to name the PDF of Save as PDF with. Without one, a PDF is written only to a path a program names.
-    pub fn with_print_pdf_picker(mut self, picker: ExportPicker) -> DiacraftApp {
+    pub fn with_print_pdf_picker(mut self, picker: ExportPicker) -> RdrawcraftApp {
         self.ui.print.pdf_picker = Some(picker);
         self
     }
@@ -466,7 +466,7 @@ impl DiacraftApp {
         }
         let pages = self.print_pages();
         let Some(doc) = self.session().document() else { return Err("There is no drawing to print.".to_owned()) };
-        let plan = diacraft_engine::print::plan(doc, pages).map(Arc::new).map_err(|e| sentence(&e.to_string()));
+        let plan = rdrawcraft_engine::print::plan(doc, pages).map(Arc::new).map_err(|e| sentence(&e.to_string()));
         self.ui.print.planned = Some(Planned { key, plan: plan.clone() });
         plan
     }
@@ -483,7 +483,7 @@ impl DiacraftApp {
         };
         let (tx, rx) = channel();
         let wake = ctx.clone();
-        let spawned = std::thread::Builder::new().name("diacraft-printers".into()).spawn(move || {
+        let spawned = std::thread::Builder::new().name("rdrawcraft-printers".into()).spawn(move || {
             // A service that panics lists no printers.
             let list = guard::catch_panic(|| service.printers()).unwrap_or_default();
             let _ = tx.send(list);
@@ -611,14 +611,14 @@ impl DiacraftApp {
             format!("{}.pdf", Path::new(&self.display_name()).file_stem().map_or_else(|| "Drawing".into(), |s| s.to_string_lossy().into_owned()));
         // With a host (the browser) the page names the file, or the window's own card does (`file_host.rs`).
         if self.has_file_host() {
-            let request = crate::save_kinds::SaveRequest { name: suggestion, kinds: DiacraftApp::pdf_kinds(), directory: None };
+            let request = crate::save_kinds::SaveRequest { name: suggestion, kinds: RdrawcraftApp::pdf_kinds(), directory: None };
             self.ui.print.pdf_pick = self.ask_for_name(ctx, crate::file_host::Purpose::PrintPdf, request);
             return;
         }
         let Some(picker) = self.ui.print.pdf_picker.clone() else { return };
         let (tx, rx) = channel();
         let wake = ctx.clone();
-        let spawned = std::thread::Builder::new().name("diacraft-print-dialog".into()).spawn(move || {
+        let spawned = std::thread::Builder::new().name("rdrawcraft-print-dialog".into()).spawn(move || {
             // A dialog that panics is no file chosen.
             let chosen = guard::catch_panic(|| picker(suggestion)).ok().flatten();
             let _ = tx.send(chosen);
@@ -633,7 +633,7 @@ impl DiacraftApp {
     /// The file a person chose for the PDF: the type is `.pdf`, added when the name has none; any other type is told in words.
     pub(crate) fn print_pdf_to(&mut self, ctx: &Context, path: PathBuf) {
         let Some(text) = path.to_str() else {
-            self.opening.banner = Some("That file name is not text DiaCraft can use, so nothing was printed.".to_owned());
+            self.opening.banner = Some("That file name is not text RDrawCraft can use, so nothing was printed.".to_owned());
             return;
         };
         let name = path.file_name().map_or_else(|| "the PDF".to_owned(), |n| shown(&n.to_string_lossy(), 64));
@@ -656,7 +656,7 @@ impl DiacraftApp {
         }
         if typed && crate::ask::is_there(&text) {
             self.saving.replacing = Some(crate::ask::Replacing::Print(PathBuf::from(text)));
-            self.saving.replacing_scope = diacraft_engine::file_access::ScopeHandle::capture();
+            self.saving.replacing_scope = rdrawcraft_engine::file_access::ScopeHandle::capture();
             ctx.request_repaint();
             return;
         }
@@ -682,12 +682,12 @@ impl DiacraftApp {
         }
         let (tx, rx) = channel();
         let wake = ctx.clone();
-        let spawned = self.run_in_background("diacraft-print-pdf", move || {
+        let spawned = self.run_in_background("rdrawcraft-print-pdf", move || {
             let outcome = guard::catch_panic(|| print_in_new_session(document, &params))
                 .unwrap_or_else(|msg| Err(EngineError::Internal { cmd: "file.print".to_owned(), msg }));
             let outcome = outcome.map_err(|e| match e {
                 EngineError::Failed { msg, .. } | EngineError::BadParams { msg, .. } => msg,
-                EngineError::Internal { .. } => "DiaCraft met an internal problem while printing. Please report this bug.".to_owned(),
+                EngineError::Internal { .. } => "RDrawCraft met an internal problem while printing. Please report this bug.".to_owned(),
                 other => other.to_string(),
             });
             let _ = tx.send(outcome.map(|done| sent_from_command(&done)));
@@ -721,9 +721,9 @@ impl DiacraftApp {
         let cancel = Arc::new(PrintCancel::new());
         let (tx, rx) = channel();
         let (wake, held) = (ctx.clone(), Arc::clone(&cancel));
-        let spawned = std::thread::Builder::new().name("diacraft-print".into()).spawn(move || {
+        let spawned = std::thread::Builder::new().name("rdrawcraft-print".into()).spawn(move || {
             let outcome = guard::catch_panic(|| send_to_printer(service.as_ref(), &document, pages, &job, fonts, &held)).unwrap_or_else(|msg| {
-                Err(format!("DiaCraft met an internal problem while printing ({}). Please report this bug.", shown(&msg, 120)))
+                Err(format!("RDrawCraft met an internal problem while printing ({}). Please report this bug.", shown(&msg, 120)))
             });
             let _ = tx.send(outcome);
             wake.request_repaint();
@@ -868,7 +868,7 @@ impl DiacraftApp {
                 });
             }
         }
-        self.ui.print.want = Some((path, diacraft_engine::file_access::ScopeHandle::capture()));
+        self.ui.print.want = Some((path, rdrawcraft_engine::file_access::ScopeHandle::capture()));
         Ok(())
     }
 
@@ -972,21 +972,21 @@ fn send_to_printer(
     fonts: PrintFonts,
     cancel: &PrintCancel,
 ) -> Result<Sent, String> {
-    let plan = diacraft_engine::print::plan(document, pages).map_err(|e| e.to_string())?;
+    let plan = rdrawcraft_engine::print::plan(document, pages).map_err(|e| e.to_string())?;
     let mut renderer = fonts.renderer();
     let color = if job.grayscale { PrintColor::Grayscale } else { PrintColor::Color };
     let options = PrintOptions { text: TextMode::AsText, title: Some(job.title.clone()), color, ..PrintOptions::default() };
     let runs = plan.runs();
     let mut sent = Sent { sheets: 0, jobs: runs.len(), receipts: Vec::new(), approximated: 0 };
-    let mut kinds: Vec<diacraft_render::SkipKind> = Vec::new();
+    let mut kinds: Vec<rdrawcraft_render::SkipKind> = Vec::new();
     for run in &runs {
         if cancel.is_cancelled() {
             return Err("the print was cancelled before anything was sent to the printer".to_owned());
         }
-        let printed =
-            diacraft_engine::print::pdf(&mut renderer, document, &plan, run.first..run.first + run.count, &options).map_err(|e| failure_words(&e))?;
+        let printed = rdrawcraft_engine::print::pdf(&mut renderer, document, &plan, run.first..run.first + run.count, &options)
+            .map_err(|e| failure_words(&e))?;
         for s in &printed.skipped {
-            if s.kind != diacraft_render::SkipKind::Guide && !kinds.contains(&s.kind) {
+            if s.kind != rdrawcraft_render::SkipKind::Guide && !kinds.contains(&s.kind) {
                 kinds.push(s.kind);
             }
         }

@@ -16,7 +16,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, Document, ForeignData, Master, Page, RowKey, Shape, ShapeList, ShapeType, Sheet, Style, Text, TextPart, Value};
+use rdrawcraft_doc::{Cell, CellAddr, Document, ForeignData, Master, Page, RowKey, Shape, ShapeList, ShapeType, Sheet, Style, Text, TextPart, Value};
 
 /// Methods every builder with a sheet has: the cells and the style links.
 macro_rules! sheet_methods {
@@ -48,7 +48,7 @@ macro_rules! sheet_methods {
         /// `F="No Formula"` and a value.
         pub fn no_formula(mut self, name: &str, value: &str) -> Self {
             let mut cell = Cell::constant(Value::from_text(value));
-            cell.formula = diacraft_doc::FormulaSlot::NoFormula;
+            cell.formula = rdrawcraft_doc::FormulaSlot::NoFormula;
             self.put(CellAddr::direct(name), cell);
             self
         }
@@ -79,28 +79,28 @@ macro_rules! sheet_methods {
 
         /// Marks a row deleted (`Del="1"`), making it if it is not there.
         pub fn del_row(mut self, section: &str, section_ix: Option<u32>, row: RowKey) -> Self {
-            let key = diacraft_doc::SectionKey::new(section, section_ix);
+            let key = rdrawcraft_doc::SectionKey::new(section, section_ix);
             self.sheet.row_mut(&key, &row).expect("a fixture row is within the limits").del = true;
             self
         }
 
         /// Marks a section deleted (`Del="1"`), making it if it is not there.
         pub fn del_section(mut self, section: &str, section_ix: Option<u32>) -> Self {
-            let key = diacraft_doc::SectionKey::new(section, section_ix);
+            let key = rdrawcraft_doc::SectionKey::new(section, section_ix);
             self.sheet.section_mut(&key).expect("a fixture section is within the limits").del = true;
             self
         }
 
         /// The row type `T` of a row, making the row if it is not there.
         pub fn row_type(mut self, section: &str, section_ix: Option<u32>, row: RowKey, row_type: &str) -> Self {
-            let key = diacraft_doc::SectionKey::new(section, section_ix);
+            let key = rdrawcraft_doc::SectionKey::new(section, section_ix);
             self.sheet.row_mut(&key, &row).expect("a fixture row is within the limits").row_type = Some(Arc::from(row_type));
             self
         }
 
         /// The three style links, by style `ID` (`None` for no link).
         pub fn links(mut self, line: Option<u32>, fill: Option<u32>, text: Option<u32>) -> Self {
-            self.sheet.links = diacraft_doc::Links { line, fill, text };
+            self.sheet.links = rdrawcraft_doc::Links { line, fill, text };
             self
         }
 

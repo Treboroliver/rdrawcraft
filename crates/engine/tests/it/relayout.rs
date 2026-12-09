@@ -1,10 +1,10 @@
 //! Re-Layout Page (`page.relayout`), Auto Space (`shape.autospace`), Spacing Options and Avoid Page Breaks. The
-//! placement is `diacraft-layout`'s (its tests hold the algorithms); these hold what the engine makes of it: the shapes move as one edit, the connectors are routed again, the settings
+//! placement is `rdrawcraft-layout`'s (its tests hold the algorithms); these hold what the engine makes of it: the shapes move as one edit, the connectors are routed again, the settings
 //! are written into the page's own cells, a shape on a locked layer stays, and a layout that changes nothing is no edit.
 
-use diacraft_doc::{CellAddr, Document, Resolver, SheetRef};
-use diacraft_engine::Session;
-use diacraft_engine::draw::shape_corners;
+use rdrawcraft_doc::{CellAddr, Document, Resolver, SheetRef};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::shape_corners;
 use serde_json::json;
 
 use crate::edit::{doc, drop_shape, id_of, route};
@@ -275,7 +275,7 @@ fn apply_routing_writes_the_style_to_every_connector_and_a_hand_edited_route_is_
     let d = doc(&s);
     for w in &wires {
         let found = Resolver::new(d)
-            .resolve(&SheetRef::Shape(d.find_shape(diacraft_doc::Owner::Page(1), *w).unwrap()), &CellAddr::direct("ShapeRouteStyle"))
+            .resolve(&SheetRef::Shape(d.find_shape(rdrawcraft_doc::Owner::Page(1), *w).unwrap()), &CellAddr::direct("ShapeRouteStyle"))
             .unwrap();
         assert_eq!(found.value.cell.and_then(|c| c.value.as_ref()).and_then(|v| v.number()), Some(2.0), "connector {w}");
     }
@@ -430,7 +430,7 @@ fn a_page_that_is_one_sheet_has_no_breaks_and_the_box_is_a_setting_that_is_no_un
     run(&mut s, "edit.undo", json!({}));
     assert_eq!(run(&mut s, "page_breaks.settings", json!({}))["on"], true, "undo leaves the box where it was turned");
     run(&mut s, "page_breaks.set", json!({"on": false}));
-    assert!(s.document().unwrap().diacraft.is_none(), "off takes the data out again");
+    assert!(s.document().unwrap().rdrawcraft.is_none(), "off takes the data out again");
     let e = s.execute("page_breaks.set", &json!({})).unwrap_err().to_string();
     assert!(e.contains("`on`"), "{e}");
 }

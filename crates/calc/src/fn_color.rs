@@ -11,9 +11,9 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{CellAddr, FormulaSlot, Owner, RowKey, ShapeRef, SheetRef};
-use diacraft_formula::Expr;
-use diacraft_units::{Quantity, Unit};
+use rdrawcraft_doc::{CellAddr, FormulaSlot, Owner, RowKey, ShapeRef, SheetRef};
+use rdrawcraft_formula::Expr;
+use rdrawcraft_units::{Quantity, Unit};
 
 use crate::convert::{signed_int, unsigned_int};
 use crate::eval::{Env, Evaluator, Site};
@@ -775,7 +775,7 @@ fn themeval_uncovered_host(ev: &mut Evaluator<'_, '_>, addr: &CellAddr) -> Value
 /// and the call gives a colour, as `THEMEVAL` does in every other case; a root cell that is not a colour (a number of a pattern, a weight, a
 /// flag) is given as it is.
 ///
-/// **A root style that holds no such cell** (a drawing whose root is not whole: DiaCraft's new drawings hold no `BeginArrowSize` or `EndArrowSize` there, where the files of the corpus hold
+/// **A root style that holds no such cell** (a drawing whose root is not whole: RDrawCraft's new drawings hold no `BeginArrowSize` or `EndArrowSize` there, where the files of the corpus hold
 /// every cell of the batch) gives **no value**, `#N/A`, the answer a reader takes as a cell it finds nowhere and gives its own default, as the theme's stop
 /// past its list is: so a shape that follows the `Theme` style on a sheet with no theme reads what a shape that follows no style reads. The default for a number
 /// would be 0, the smallest line end, where the readers' own default for a line end that is found nowhere is the medium one. That holds for the cells every root holds: those directly

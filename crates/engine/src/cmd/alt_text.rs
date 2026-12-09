@@ -14,7 +14,7 @@ use crate::Session;
 use crate::draw::accessibility::{self, Cut, Finding, Fix, Report, Rule, Severity};
 use crate::draw::alt_text::{self, Located, Part, Target};
 use crate::error::{Result, bad, failed};
-use diacraft_doc::alt_text::Where;
+use rdrawcraft_doc::alt_text::Where;
 
 pub(super) fn specs() -> Vec<CommandSpec> {
     vec![

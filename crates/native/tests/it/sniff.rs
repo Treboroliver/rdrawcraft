@@ -1,6 +1,6 @@
 //! Recognising a file by the fixed places of its first entry (the public spec's 2.3).
-use diacraft_doc::Document;
-use diacraft_native::{Kind, NativeError, State, WriteOptions, sniff, write};
+use rdrawcraft_doc::Document;
+use rdrawcraft_native::{Kind, NativeError, State, WriteOptions, sniff, write};
 
 use crate::util::*;
 use crate::zipbuild::Item;
@@ -26,7 +26,7 @@ fn the_mimetype_is_read_at_its_fixed_offset() {
     assert_eq!(Kind::Template.media_type(), "application/vnd.diacraft.template");
     assert_eq!(
         (Kind::Drawing.extension(), Kind::Stencil.extension(), Kind::Template.extension()),
-        (".diacraft", ".diacraft-stencil", ".diacraft-template")
+        (".rdrawcraft", ".rdrawcraft-stencil", ".rdrawcraft-template")
     );
     assert_eq!((Kind::Drawing.word(), Kind::Stencil.word(), Kind::Template.word()), ("drawing", "stencil", "template"));
     for kind in Kind::ALL {
@@ -69,7 +69,7 @@ fn a_compressed_or_late_mimetype_is_not_sniffed() {
     items[0] = Item::stored("mimetype", b"application/vnd.diacraft.scribble");
     let unknown = package(&items);
     assert_eq!(sniff(&unknown), None, "no kind to name");
-    assert_eq!(refused(&unknown).class(), "kind_unknown", "but it starts as a diacraft file does, and is refused as one");
+    assert_eq!(refused(&unknown).class(), "kind_unknown", "but it starts as a rdrawcraft file does, and is refused as one");
     for bytes in [&b""[..], b"PK", b"PK\x03\x04", b"not a package at all, but long enough to hold a local header and more", &[0u8; 100]] {
         assert_eq!(sniff(bytes), None);
         assert_eq!(refused(bytes), NativeError::NotNative);
@@ -85,10 +85,10 @@ fn a_compressed_or_late_mimetype_is_not_sniffed() {
 }
 
 #[test]
-fn the_opc_reader_refuses_a_diacraft_file() {
-    // A `.diacraft` file is no Open Packaging Conventions package: it has no `[Content_Types].xml` (2.3), so the VSDX reader's package layer does not claim it.
+fn the_opc_reader_refuses_a_rdrawcraft_file() {
+    // A `.rdrawcraft` file is no Open Packaging Conventions package: it has no `[Content_Types].xml` (2.3), so the VSDX reader's package layer does not claim it.
     for bytes in [package(&vector_5()), written(Kind::Drawing)] {
-        let error = diacraft_opc::Package::read(&bytes, &diacraft_opc::Limits::default()).unwrap_err();
+        let error = rdrawcraft_opc::Package::read(&bytes, &rdrawcraft_opc::Limits::default()).unwrap_err();
         assert_eq!(error.class(), "missing_content_types");
     }
 }
@@ -141,7 +141,7 @@ fn with_descriptor(mut item: Item, signature: bool) -> Item {
 }
 
 #[test]
-fn a_mimetype_with_a_data_descriptor_is_a_diacraft_file() {
+fn a_mimetype_with_a_data_descriptor_is_a_rdrawcraft_file() {
     // 2.3 asks that the first entry be named `mimetype`, be stored, have no extra field and start with the prefix. It says nothing against a data descriptor (2.1's "no data
     // descriptor" is what a writer writes, and a reader refuses only the MUST rules): the sniff took the sizes of the local header, which are 0, and found no media type.
     for signature in [true, false] {
@@ -169,7 +169,7 @@ fn a_mimetype_with_a_data_descriptor_is_a_diacraft_file() {
 
 #[test]
 fn a_mimetype_with_a_data_descriptor_is_held_to_the_rest_of_2_3() {
-    // The descriptor does not make a compressed entry, one with an extra field or a media type of another kind a `.diacraft` file.
+    // The descriptor does not make a compressed entry, one with an extra field or a media type of another kind a `.rdrawcraft` file.
     let mut items = vector_1();
     items[0] = with_descriptor(Item::stored("mimetype", MEDIA_DRAWING.as_bytes()).with_local_extra(&[0xCA, 0xFE, 0, 0]), true);
     assert_eq!(sniff(&package(&items)), None);
@@ -177,7 +177,7 @@ fn a_mimetype_with_a_data_descriptor_is_held_to_the_rest_of_2_3() {
     items[0] = with_descriptor(Item::stored("mimetype", b"application/vnd.oasis.opendocument.graphics"), true);
     assert_eq!(sniff(&package(&items)), None);
     assert_eq!(refused(&package(&items)), NativeError::NotNative);
-    // A kind this build does not know starts as a diacraft file does and is refused as one.
+    // A kind this build does not know starts as a rdrawcraft file does and is refused as one.
     let mut items = vector_1();
     items[0] = with_descriptor(Item::stored("mimetype", b"application/vnd.diacraft.scribble"), true);
     let unknown = package(&items);
@@ -213,7 +213,7 @@ fn a_flipped_byte_or_a_cut_in_a_file_with_a_descriptor_never_panics() {
                 let mut bytes = whole.clone();
                 bytes[at] = value;
                 let _ = sniff(&bytes);
-                if let Err(e) = diacraft_native::read(&bytes, &limits()) {
+                if let Err(e) = rdrawcraft_native::read(&bytes, &limits()) {
                     assert!(!e.to_string().is_empty(), "words at byte {at}");
                 }
             }

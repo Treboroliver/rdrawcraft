@@ -2,7 +2,7 @@
 //! `resizable=0` `LockWidth` and `LockHeight`, `rotatable=0` `LockRotate`, `deletable=0` `LockDelete`, `editable=0` `LockTextEdit`, and `locked=1` gives all of them and `LockSelect`.
 //! The others (`cloneable`, `bendable`, `foldable`, `connectable` and the rest) are lost. A lock is written only when it is on, so a shape that is free has no protection cell.
 
-use diacraft_doc::Sheet;
+use rdrawcraft_doc::Sheet;
 
 use super::kit::{plain, put};
 use crate::style::{Key, Style};

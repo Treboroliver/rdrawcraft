@@ -1,7 +1,7 @@
 //! The copy of the drawing an `.odg` save hands the writer: **each shape the file does not hold yet is flattened to what a new shape of an `.odg`
 //! is**.
 //!
-//! The writer (`diacraft_odg::write`) writes a new shape as a native element and nothing else: a plain shape with cells of its own, its outline and its
+//! The writer (`rdrawcraft_odg::write`) writes a new shape as a native element and nothing else: a plain shape with cells of its own, its outline and its
 //! four side connection points, plain text, and the style cells it has a style attribute for. The engine's new shapes are not that: `shape.drop` makes an
 //! instance of a master that holds only its pin, a stencil shape links to its style sheet, a text box holds the text-block cells, a shape whose text was
 //! formatted holds `Character` and `Paragraph` rows, and `connector.add` writes neither of the two cells the writer reads to tell a connector from a line. So
@@ -17,18 +17,18 @@
 //!   renderer reads them). **A style cell keeps its formula beside the constant** when the shape holds one itself in a drawing of any kind, or has one from its master or a style
 //!   sheet that names nothing the copy lacks (a pattern that follows the shape's data), and the cap of a shape that follows the `Theme` style is held as a constant
 //!   when the shape holds a dash of its own, for the dash's form follows the cap (`cap_of_dash`). **The line look a connector takes from its master or the root style stays inherited**
-//!   (`inherited_look`): the cell holds the value as an inherited cell (`F="Inh"`), and the writer says in DiaCraft's data that the shape holds none, or its cached value.
+//!   (`inherited_look`): the cell holds the value as an inherited cell (`F="Inh"`), and the writer says in RDrawCraft's data that the shape holds none, or its cached value.
 //! * The `Geometry` sections, and for a 2-D shape the `Connection` section, **merged with the master's**, each cell with the
 //!   formula it resolves to and the value this shape holds: the writer recognises a basic shape by the forms `Width*0.5` and `Height`.
 //! * A connector (a 1-D shape that is glued, that holds the route marker `connector.add` writes, or that holds a route cell already) has
 //!   `ShapeRouteStyle` and `ConLineRouteExt` as the route style the engine draws it in (`draw::path_style`), which is what the writer reads to write
 //!   a `draw:connector` and not a `draw:line`; and its marker row of `User`.
 //! * Its plain text, `Data1` to `Data3`, foreign data and the attributes and elements of the file's own are as the shape has them: the writer says what
-//!   it does not write of the last three ([`diacraft_odg::SaveNote::NewShapeUnwritten`]). A group is copied with its frame cells as constants, its own
+//!   it does not write of the last three ([`rdrawcraft_odg::SaveNote::NewShapeUnwritten`]). A group is copied with its frame cells as constants, its own
 //!   other cells and sections as they are (its data, which the document file carries), and each member flattened as a shape of the page is.
 //!
 //! **Nothing on a new shape is dropped without a word, and almost nothing is dropped at all.** The writer carries what a native
-//! element cannot say in DiaCraft's own data on the shape's style (tier 2: every cell and section of the shape's own sheet, and its whole text), so the copy **carries
+//! element cannot say in RDrawCraft's own data on the shape's style (tier 2: every cell and section of the shape's own sheet, and its whole text), so the copy **carries
 //! everything the shape holds itself** as it is: rounded corners, a shadow (a shape that has one from a style gets the cells as constants), the text block that is not the whole
 //! shape, shape data (`Property` and `User` rows), the layer, the text's background and direction, the `Character`, `Paragraph` and `Tabs` rows, the markers and fields of
 //! the text, and any other cell or section. A cell is **carried**, or **inert** (a cell the engine writes by itself and the file does not need: `ResizeMode`, the place of a
@@ -45,7 +45,7 @@
 //! new group that holds a file's data is such a shape too: a `draw:g` with no attribute holds no data of its own and is new to the save, and its members, flattened with it,
 //! lost their links to their style sheets and their styles' parents.
 //!
-//! **Which masters** (then). The writer writes every master the model holds into DiaCraft's document file, and the copy
+//! **Which masters** (then). The writer writes every master the model holds into RDrawCraft's document file, and the copy
 //! holds **every master of the model**, the file's own and the ones a drop brought, so that nothing is left out of a save. The copy of a shape **keeps its links to
 //! its master** (`master` and `master_shape`, which the writer carries on the shape's own style, and for a group in its entry of the document file), and a file read
 //! again has the shape linked to the master the file carries. (Until a later change a drop's masters were left out and the copies linked to none; before a change every
@@ -59,11 +59,11 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellAddr, CellName, ColorEntry, Document, FormulaSlot, Links, MAX_SHAPE_DEPTH, Master, Owner, RawAttrs, Rebind, Resolved, Row, RowKey,
     Section, Shape, ShapeList, ShapeRef, SharedVec, Sheet, SheetRef, Source, Style, Theme, Value, cell_names, cells_changed, owner_places_after,
 };
-use diacraft_odg::{ShapeIndex, TEXT_OBJECT_ROW};
+use rdrawcraft_odg::{ShapeIndex, TEXT_OBJECT_ROW};
 
 use super::hold::Sizer;
 use crate::draw::{PathStyle, Reader as DrawReader, page_mut, path_style, rewrite_refs, sheet_refs};
@@ -75,7 +75,7 @@ use crate::stencil::number_text;
 /// is no refusal: the writer writes the shape and the glue.)
 pub(crate) const PUT_BACK: &str = "put back by an undo";
 
-/// The name of the `User` row the reader gives an object DiaCraft cannot draw and has no picture of (`crates/render/src/placeholder.rs`).
+/// The name of the `User` row the reader gives an object RDrawCraft cannot draw and has no picture of (`crates/render/src/placeholder.rs`).
 const OBJECT_ROW: &str = "ODFObject";
 
 /// The local names of the elements that make a frame an object: the reader keeps them among the children of the shape it gives the frame.
@@ -86,7 +86,7 @@ const OBJECT_ELEMENTS: [&str; 6] = ["object", "object-ole", "applet", "plugin", 
 /// so a save could only write a plain shape that has lost them: a box that draws nothing when the file is opened again, or a picture that is no longer the object (
 /// for the first, B1 for the second). **A text box that holds the frame of an object** is the same case, since the model keeps nothing of the
 /// frame. Said before any copy of the drawing is made; no name from the file is in it.
-pub(crate) const OBJECT_NOT_IN_FILE: &str = "saving does not yet write this change: an object (an embedded object, a table, a 3-D scene or the like, which DiaCraft shows as its picture or as a labelled box), or a text box that holds one, that is not in the file, a copy of one or one an undo brought back: its element and the files that go with it are not copied yet. Delete it to save";
+pub(crate) const OBJECT_NOT_IN_FILE: &str = "saving does not yet write this change: an object (an embedded object, a table, a 3-D scene or the like, which RDrawCraft shows as its picture or as a labelled box), or a text box that holds one, that is not in the file, a copy of one or one an undo brought back: its element and the files that go with it are not copied yet. Delete it to save";
 
 /// Whether the element called `name` (as the file wrote it, prefix and all) is one that makes a frame an object. **The local name decides, and no namespace**: the model
 /// keeps an element's name as written and has lost the declarations of the ancestors that bound its prefix, so a frame that binds `draw` to another prefix is told by what
@@ -104,7 +104,7 @@ fn is_object_element(name: &str) -> bool {
 /// walked one by one without a limit. **A shape that is not a picture frame is charged its sections** and the rows of its `User` section, since any shape's `User` section can
 /// hold the row of a text.
 pub(crate) fn is_object(shape: &Shape, work: &mut Work) -> Result<bool, String> {
-    let foreign = shape.kind == diacraft_doc::ShapeType::Foreign;
+    let foreign = shape.kind == rdrawcraft_doc::ShapeType::Foreign;
     for section in shape.sheet.sections.iter() {
         work.tick(1)?;
         if section.name.as_str() != "User" {
@@ -122,7 +122,7 @@ pub(crate) fn is_object(shape: &Shape, work: &mut Work) -> Result<bool, String> 
     // The children the `.odg` reader keeps are in the `odf` slot of the shape, and what the model made itself may be in `passthrough`: both are looked at.
     let odf = shape.ext.get().map(|d| &d.odf.kept.kept);
     work.tick((shape.passthrough.len() + odf.map_or(0, |k| k.len())) as u64)?;
-    let is_object = |p: &diacraft_doc::Placed| matches!(&p.node, diacraft_doc::RawNode::Element(e) if is_object_element(&e.name));
+    let is_object = |p: &rdrawcraft_doc::Placed| matches!(&p.node, rdrawcraft_doc::RawNode::Element(e) if is_object_element(&e.name));
     Ok(shape.passthrough.iter().any(is_object) || odf.is_some_and(|k| k.iter().any(is_object)))
 }
 
@@ -165,14 +165,14 @@ const STYLE_CELLS: [&str; 10] = [
 /// The cells of a connector that the writer reads or the reader gives back: the route, and the triggers of its two ends.
 const ROUTE_CELLS: [&str; 4] = ["ShapeRouteStyle", "ConLineRouteExt", "BegTrigger", "EndTrigger"];
 
-/// The cells of a line's look that a master instance can take from its master and that the writer fingerprints, so that a value another program changes in the file is told from the one DiaCraft
+/// The cells of a line's look that a master instance can take from its master and that the writer fingerprints, so that a value another program changes in the file is told from the one RDrawCraft
 /// wrote ([`Flattener::inherited_look`]). The two of the fill are held so only for no fill or a solid one (a gradient or a hatch is written as a form of its own, from constants).
 const INHERITED_LOOK: [&str; 9] =
     ["BeginArrow", "EndArrow", "BeginArrowSize", "EndArrowSize", "LinePattern", "LineColor", "LineCap", "FillPattern", "FillForegnd"];
 
 // The kinds of what a new shape holds that the writer does not carry: a bit each, in what a flattened shape remembers of what a save said of it. (Bits 1 and 2 were the line ends,
 // which the writer writes; bits 4, 8, 32, 128, 256 and 512 were rounded corners, a shadow, a text block that is not the whole shape, shape data, the layer and any other cell
-// or section, which the copy carries: the writer carries them in DiaCraft's own data on the shape's style.)
+// or section, which the copy carries: the writer carries them in RDrawCraft's own data on the shape's style.)
 pub(crate) const TEXT_FORMAT: Lost = 16;
 pub(crate) const THEME_LINK: Lost = 1024;
 
@@ -305,7 +305,7 @@ pub(crate) struct Flat {
 }
 
 /// What a shape shows that it may not hold itself: its text and its picture (the master's, when the shape holds none).
-type Shown = (Option<Arc<diacraft_doc::Text>>, Option<Arc<diacraft_doc::ForeignData>>);
+type Shown = (Option<Arc<rdrawcraft_doc::Text>>, Option<Arc<rdrawcraft_doc::ForeignData>>);
 
 /// Shapes by their place on a page, each to take the place of the one there.
 type Placed = Vec<(usize, Arc<Shape>)>;
@@ -370,10 +370,10 @@ impl Work {
 #[derive(Clone, Copy)]
 pub(crate) enum Basis<'a> {
     /// **The file the drawing stands on** (a save into an `.odg`): the index maps the shapes of the file, and every other shape is new. The flag says the file is a flat one (`.fodg`), which has no
-    /// document file of DiaCraft's to carry a page cell no attribute holds.
+    /// document file of RDrawCraft's to carry a page cell no attribute holds.
     File(&'a ShapeIndex, bool),
-    /// **No file** (a save from the model alone, `diacraft_odg::write_with(doc, None, ..)`): every shape is new to the package that is made, so the file's own are told by
-    /// what they hold. **A shape that holds ODF data is in the form a file gives** (it was read from an `.odg`, directly or through a `.diacraft` file: explicit geometry, constants, and
+    /// **No file** (a save from the model alone, `rdrawcraft_odg::write_with(doc, None, ..)`): every shape is new to the package that is made, so the file's own are told by
+    /// what they hold. **A shape that holds ODF data is in the form a file gives** (it was read from an `.odg`, directly or through a `.rdrawcraft` file: explicit geometry, constants, and
     /// the held names, values and units the writer writes back while their stamps hold), and is left as it is but for the colours a person chose; a shape that holds none was made by
     /// the engine, and is flattened as a new shape of a file is.
     Model,
@@ -392,7 +392,7 @@ impl<'a> Basis<'a> {
 /// What the basis says of one page.
 #[derive(Clone, Copy)]
 enum PageBasis<'a> {
-    Index(&'a diacraft_odg::PageShapes),
+    Index(&'a rdrawcraft_odg::PageShapes),
     Model,
 }
 
@@ -401,7 +401,7 @@ impl PageBasis<'_> {
     fn holds(&self, shape: &Shape) -> bool {
         match self {
             PageBasis::Index(page) => page.ordinal(shape.id).is_some(),
-            PageBasis::Model => shape.ext.get().is_some_and(|data| data.odf != diacraft_doc::OdfShape::default()),
+            PageBasis::Model => shape.ext.get().is_some_and(|data| data.odf != rdrawcraft_doc::OdfShape::default()),
         }
     }
 }
@@ -420,7 +420,7 @@ pub(crate) fn flatten_counted(doc: &Document, held: &ShapeIndex, before: &Flatte
 }
 
 /// [`flatten`] for a save from the model alone ([`Basis::Model`]): `before` is what an earlier save flattened (none for a drawing no `.odg` has stood on). **`DrawingSizeType` is kept**: the
-/// model writer carries a page cell no attribute holds in DiaCraft's own document file, and a drawing that comes back from the file has its preset size.
+/// model writer carries a page cell no attribute holds in RDrawCraft's own document file, and a drawing that comes back from the file has its preset size.
 pub(crate) fn flatten_model(doc: &Document, before: &Flattened, room: u64) -> Result<Flat, String> {
     flatten_on(doc, Basis::Model, before, &mut Work::new(MAX_STEPS, room))
 }
@@ -449,7 +449,7 @@ pub(crate) fn flatten_on(doc: &Document, held: Basis<'_>, before: &Flattened, wo
     for (at, page) in doc.pages.iter().enumerate() {
         // `DrawingSizeType` (1 for a preset size, 3 for a custom one) is the engine's own mark of how a page was sized: no attribute of an `.odg` holds it, the reader makes
         // none, and the size it classifies is written as the page's size. **The model writer carries it, and so does a save into a package** (a page cell with no attribute goes
-        // into DiaCraft's own document file, `model_kinds::a_page_cell_no_attribute_of_the_file_holds_survives_a_model_save`); a **flat** drawing has no document file, and its writer
+        // into RDrawCraft's own document file, `model_kinds::a_page_cell_no_attribute_of_the_file_holds_survives_a_model_save`); a **flat** drawing has no document file, and its writer
         // refuses a page cell it has no attribute for (`odg_flat`), so the copy a save into a flat file is given has none. (A save into a package dropped it too, until
         // A drawing the model writer had saved with the cell, saved again with no edit, then wrote the document file again without it, an edit and a loss.)
         if matches!(held, Basis::File(_, true)) && page.sheet.cell("DrawingSizeType").is_some() {
@@ -540,7 +540,7 @@ pub(crate) fn flatten_on(doc: &Document, held: Basis<'_>, before: &Flattened, wo
             swaps.push((at, swapped));
         }
     }
-    // Every master the model holds is the copy's too, the file's own and the ones a drop brought: the writer writes them into DiaCraft's
+    // Every master the model holds is the copy's too, the file's own and the ones a drop brought: the writer writes them into RDrawCraft's
     // document file, and the copies of the shapes made from them keep their links, so that a file read again has the shape linked to its master.
     if picks.is_empty() && gives.is_empty() && swaps.is_empty() && sizes.is_empty() {
         flat.steps = work.steps;
@@ -637,14 +637,14 @@ pub(crate) fn flatten_on(doc: &Document, held: Basis<'_>, before: &Flattened, wo
     Ok(flat)
 }
 
-/// The names the new groups of a page are given (review): a group's data, `ID` and link to a master are found in DiaCraft's
+/// The names the new groups of a page are given (review): a group's data, `ID` and link to a master are found in RDrawCraft's
 /// document file by the group's `draw:name`, which must be unique among the page's groups, so each new group (those under a shape of `positions`, the top-level shapes
-/// the copy makes) that has no name, or has one another group of the page has, **and that DiaCraft's document file carries data for** (a cell or a section of its own that
-/// the file's markup does not give a group, a link to a master, or an `ID` another shape names, `diacraft_odg::groups_needing_a_key`) is named `Group_<ID>` (`Group_<ID>_2` and so on when
+/// the copy makes) that has no name, or has one another group of the page has, **and that RDrawCraft's document file carries data for** (a cell or a section of its own that
+/// the file's markup does not give a group, a link to a master, or an `ID` another shape names, `rdrawcraft_odg::groups_needing_a_key`) is named `Group_<ID>` (`Group_<ID>_2` and so on when
 /// a group of the page has that name already). **A group that holds no data stays as it is**: a `draw:g` the file had with no name, which only its members fill, is written with none, as the
 /// file had it, and a group a person makes with nothing on it needs no key either. A group with a name of its own that is unique keeps it. Nothing is done for a page with no new group; each
 /// shape of the page is a step, and so is each of the walk that finds the groups that need a name.
-fn new_group_names(page: &diacraft_doc::Page, positions: &[usize], work: &mut Work) -> Result<HashMap<u32, Arc<str>>, String> {
+fn new_group_names(page: &rdrawcraft_doc::Page, positions: &[usize], work: &mut Work) -> Result<HashMap<u32, Arc<str>>, String> {
     let starved = || "there is not enough memory to save the new shapes".to_owned();
     let mut names: HashMap<u32, Arc<str>> = HashMap::new();
     if !positions.iter().any(|p| page.shapes.get(*p).is_some_and(|s| !s.children.is_empty())) {
@@ -671,7 +671,7 @@ fn new_group_names(page: &diacraft_doc::Page, positions: &[usize], work: &mut Wo
         stack.extend(shape.children.iter().rev().map(|c| (c, new)));
     }
     // Which groups need a key at all: one that holds no data is left as it is. The walk is charged here, in the steps of this copy, and past the room it is refused as any other is.
-    let keys = diacraft_odg::groups_needing_a_key(page, work.cap.saturating_sub(work.steps));
+    let keys = rdrawcraft_odg::groups_needing_a_key(page, work.cap.saturating_sub(work.steps));
     work.tick(keys.steps)?;
     if keys.over {
         work.tick(u64::MAX)?;
@@ -697,7 +697,7 @@ fn new_group_names(page: &diacraft_doc::Page, positions: &[usize], work: &mut Wo
 /// The copy of a guide.
 ///
 /// **A guide** holds every cell as a constant of its own (its style links are the root's), so there is nothing to resolve, and the cells it holds
-/// (`NonPrinting`, `ShapePermeable...`, the `InfiniteLine` row) are not ones this audit knows and would be said lost: the writer carries them in DiaCraft's
+/// (`NonPrinting`, `ShapePermeable...`, the `InfiniteLine` row) are not ones this audit knows and would be said lost: the writer carries them in RDrawCraft's
 /// extension, with its kind. In the file it is a shape of no size, which another program would draw as a dot with the root's line: **the copy gives it no
 /// fill and no line**, so that the file draws nothing (the guide holds none of the two cells, and so draws with the root style's, in no program that draws guides).
 fn guide_copy(shape: &Arc<Shape>) -> Entry {
@@ -873,8 +873,8 @@ impl Flattener<'_, '_, '_> {
     }
 
     /// A number a cell resolves to, as a constant with its unit; `None` when it holds none. **The value itself, not rounded**: the writer writes a length as the
-    /// shortest decimal that reads back to it (`diacraft_odg` `lengths.rs`, which takes arithmetic noise for the value), and a value rounded to nine places of an inch
-    /// is not the length a metric file gave (2cm came back 2.0000000005cm after a trip through a `.diacraft` drawing).
+    /// shortest decimal that reads back to it (`rdrawcraft_odg` `lengths.rs`, which takes arithmetic noise for the value), and a value rounded to nine places of an inch
+    /// is not the length a metric file gave (2cm came back 2.0000000005cm after a trip through a `.rdrawcraft` drawing).
     fn number(&self, at: &SheetRef, name: &str, work: &mut Work) -> Result<Option<Cell>, String> {
         work.tick(1)?;
         let addr = CellAddr::direct(name);
@@ -889,8 +889,8 @@ impl Flattener<'_, '_, '_> {
         })
     }
 
-    /// The cell of a line end that is a custom one (254) with the `USE("<master>")` it resolves to, and the value 254: the writer draws a marker of a master it knows by its name (DiaCraft's
-    /// filled diamond, `diacraft_odg` `markers.rs`), and a file read again has the formula on the shape as it has it on its master, so that the end is still drawn from the master
+    /// The cell of a line end that is a custom one (254) with the `USE("<master>")` it resolves to, and the value 254: the writer draws a marker of a master it knows by its name (RDrawCraft's
+    /// filled diamond, `rdrawcraft_odg` `markers.rs`), and a file read again has the formula on the shape as it has it on its master, so that the end is still drawn from the master
     /// and not as number 4. Any other cell, a formula that is no `USE` and one longer than a name needs are the constant they were.
     fn with_use(&self, at: &SheetRef, name: &str, cell: Cell) -> Cell {
         const LONGEST_USE: usize = 512;
@@ -905,7 +905,7 @@ impl Flattener<'_, '_, '_> {
     }
 
     /// The pin of a shape that turns about its centre, as the formula the reader gives it (`Width*0.5`, `Height*0.5`): the copy holds it so, and the writer finds the
-    /// pin what the file will give back and carries nothing of it in DiaCraft's extension. A pin anywhere else stays the constant it is.
+    /// pin what the file will give back and carries nothing of it in RDrawCraft's extension. A pin anywhere else stays the constant it is.
     fn centred(&self, at: &SheetRef, cell: Cell, size: &str, work: &mut Work) -> Result<Cell, String> {
         let whole = self.num(at, size, work)?;
         let at_centre = cell.value.as_ref().and_then(Value::number).is_some_and(|pin| (pin - whole / 2.0).abs() <= 1e-9 * (1.0 + whole.abs()));
@@ -951,7 +951,7 @@ impl Flattener<'_, '_, '_> {
         }
     }
 
-    /// Whether the cell `name` of `shape` is the master's and not its own: the copy keeps the link and the master is written into DiaCraft's document file, so a file
+    /// Whether the cell `name` of `shape` is the master's and not its own: the copy keeps the link and the master is written into RDrawCraft's document file, so a file
     /// read again has the cell through the link and it is no loss. A cell the shape holds itself, or one that comes from a style, is not.
     fn through_link(&self, shape: &Shape, name: &str) -> bool {
         !shape.sheet.cells.contains_key(name) && self.master_sheet(shape).is_some_and(|m| m.cells.contains_key(name))
@@ -975,7 +975,7 @@ impl Flattener<'_, '_, '_> {
             }
         };
         // The fill of a 1-D shape is written too: the inside of a hollow line end takes it, so a connector's fill is part of its look and a save must keep it. ODF's
-        // graphic style has the same properties for every shape, which LibreOffice leaves unused on a line or a connector, and DiaCraft's reader gives them back as cells.
+        // graphic style has the same properties for every shape, which LibreOffice leaves unused on a line or a connector, and RDrawCraft's reader gives them back as cells.
         if self.own(at, carried, "FillPattern", work)? {
             put("FillPattern", self.number(at, "FillPattern", work)?);
         }
@@ -1114,7 +1114,7 @@ impl Flattener<'_, '_, '_> {
             lost |= entry.lost;
             members.push(entry.flat);
         }
-        // A new group is named after its `ID` when it has no name unique among the page's groups: the key its entry in DiaCraft's document file is found by.
+        // A new group is named after its `ID` when it has no name unique among the page's groups: the key its entry in RDrawCraft's document file is found by.
         let given = self.group_names.get(&shape.id);
         let copy = Shape {
             id: shape.id,
@@ -1146,14 +1146,14 @@ impl Flattener<'_, '_, '_> {
         if !shape.children.is_empty() {
             return self.group_at(shape, &at, work);
         }
-        if shape.kind == diacraft_doc::ShapeType::Guide {
+        if shape.kind == rdrawcraft_doc::ShapeType::Guide {
             return Ok(guide_copy(shape));
         }
         let shape_ref = at.clone();
         let at = SheetRef::Shape(at);
         let one_d = self.look.res.resolve(&at, &CellAddr::direct("BeginX")).is_some_and(|r| r.value.cell.is_some());
         let marked =
-            shape.sheet.sections.iter().any(|s| s.name.as_str() == "User" && s.rows.iter().any(|r| r.name.as_deref() == Some("DiaCraftRoute")));
+            shape.sheet.sections.iter().any(|s| s.name.as_str() == "User" && s.rows.iter().any(|r| r.name.as_deref() == Some("RDrawCraftRoute")));
         let routed = ["ShapeRouteStyle", "ConLineRouteExt"].iter().any(|n| shape.sheet.cell(n).is_some());
         let connector = one_d && (self.glued.contains(&shape.id) || marked || routed);
         // **The link to the `Theme` style is carried**: a shape whose three links name it is written as a shape whose automatic style has it as its parent
@@ -1187,7 +1187,7 @@ impl Flattener<'_, '_, '_> {
                 put(name, self.number(&at, name, work)?);
             }
             // The frame of a segment is worked out from its ends by the formulas the reader gives it: the copy holds them so, when what the shape resolves to is what
-            // they give, and the writer finds the frame what the file gives back and carries nothing of it in DiaCraft's extension.
+            // they give, and the writer finds the frame what the file gives back and carries nothing of it in RDrawCraft's extension.
             let (bx, by) = (self.num(&at, "BeginX", work)?, self.num(&at, "BeginY", work)?);
             let (ex, ey) = (self.num(&at, "EndX", work)?, self.num(&at, "EndY", work)?);
             let frame = [
@@ -1264,7 +1264,7 @@ impl Flattener<'_, '_, '_> {
         Self::own_rest(shape, one_d, &mut sheet, work)?;
         self.style_look(&at, shape, &mut sheet, work)?;
         sheet.raw = without_ids(&shape.sheet.raw);
-        // The text, whole: its characters, the markers of its runs, paragraphs and tabs, and its fields (the writer carries what a text holds beyond its characters in DiaCraft's
+        // The text, whole: its characters, the markers of its runs, paragraphs and tabs, and its fields (the writer carries what a text holds beyond its characters in RDrawCraft's
         // own data on the shape's style). Only the formatting a style sheet gives it is lost, and said. **What the shape shows through its master is the shape's own in the file**:
         // another program has no master to ask.
         let (text, foreign) = self.through_master(&shape_ref, shape, &mut sheet, work)?;
@@ -1309,8 +1309,8 @@ impl Flattener<'_, '_, '_> {
 
     /// **What the shape shows that its master gives it and it does not hold**: its text (a shape with no `Text` of its own shows its master shape's: the renderer reads it so), the rows that
     /// format the text (a row of `Character`, `Paragraph`, `Tabs` or `Field` that the shape does not hold is its master's, cell by cell), the cells that place the text block, and the picture of a `Foreign` shape
-    /// that holds none. The copy holds them as its own, as it holds the geometry it shows: a file read by another program has no master for it to ask, and a DiaCraft read of it has the same shape
-    /// by value (the link to the master is kept, and the master rides in DiaCraft's document file). The shape's own text and its own picture are never replaced. Each section and row looked at is a step,
+    /// that holds none. The copy holds them as its own, as it holds the geometry it shows: a file read by another program has no master for it to ask, and a RDrawCraft read of it has the same shape
+    /// by value (the link to the master is kept, and the master rides in RDrawCraft's document file). The shape's own text and its own picture are never replaced. Each section and row looked at is a step,
     /// charged before it is merged; a section the master holds more of than a shape may is refused in words, as the geometry's is.
     fn through_master(&self, at: &ShapeRef, shape: &Shape, sheet: &mut Sheet, work: &mut Work) -> Result<Shown, String> {
         let own = (shape.text.clone(), shape.foreign.clone());
@@ -1319,7 +1319,7 @@ impl Flattener<'_, '_, '_> {
         work.tick(1)?;
         let text = shape.text.clone().or_else(|| master.text.clone());
         let foreign =
-            if shape.foreign.is_none() && shape.kind == diacraft_doc::ShapeType::Foreign { master.foreign.clone() } else { shape.foreign.clone() };
+            if shape.foreign.is_none() && shape.kind == rdrawcraft_doc::ShapeType::Foreign { master.foreign.clone() } else { shape.foreign.clone() };
         if text.is_none() {
             return Ok((text, foreign));
         }
@@ -1335,10 +1335,10 @@ impl Flattener<'_, '_, '_> {
         pp.insert(0);
         for part in shown {
             match part {
-                diacraft_doc::TextPart::Cp(ix) => cp.insert(*ix),
-                diacraft_doc::TextPart::Pp(ix) => pp.insert(*ix),
-                diacraft_doc::TextPart::Tp(ix) => tp.insert(*ix),
-                diacraft_doc::TextPart::Fld { ix, .. } => fld.insert(*ix),
+                rdrawcraft_doc::TextPart::Cp(ix) => cp.insert(*ix),
+                rdrawcraft_doc::TextPart::Pp(ix) => pp.insert(*ix),
+                rdrawcraft_doc::TextPart::Tp(ix) => tp.insert(*ix),
+                rdrawcraft_doc::TextPart::Fld { ix, .. } => fld.insert(*ix),
                 _ => false,
             };
         }
@@ -1454,7 +1454,7 @@ impl Flattener<'_, '_, '_> {
     /// **The shape's own formulas stay, in a drawing of any kind** (a formula that does not come back is a loss, even when its value does; made it so for a drawing
     /// that was not from a VSDX file, where only the theme's formulas stayed). Each cell of the frame and the style the copy holds as the constant the shape resolves to (so that another program draws the
     /// shape as the drawing has it), and that the shape holds itself with a formula of its own, is the shape's cell, with the value worked out where the shape's own is another (a colour told only by its
-    /// case is the same): the writer writes the value in the file's attribute and carries the formula in DiaCraft's data on the shape's style, and the shapes a formula names keep their `ID`s. An evidence
+    /// case is the same): the writer writes the value in the file's attribute and carries the formula in RDrawCraft's data on the shape's style, and the shapes a formula names keep their `ID`s. An evidence
     /// run found 1,808 of 13,267 formulas of VSDX drawings lost on a trip through an `.odg` (`RGB()`, `GUARD`, `Sheet.N!` and the shape's own cells), where the copy held constants; a
     /// sweep of the commands found the same in a new drawing: a fixed colour's `RGB(r,g,b)`, a formula a person typed, the pin `Width*0`.
     ///
@@ -1498,8 +1498,8 @@ impl Flattener<'_, '_, '_> {
 
     /// **The formulas a shape's style cells have from its master or its style sheets stay**. The copy holds each style cell as the constant the shape resolves to, so a formula
     /// found on the master or on a style sheet (an ERD relationship's `IF(Prop.Identifying,1,2)` for its pattern, and the formulas of its two line ends over the words of its Shape Data) was lost,
-    /// and the line, opened again, no longer followed its data. The cell keeps the constant as its value (the file's attribute says it, so another program draws what DiaCraft does) and takes the
-    /// formula, which the writer carries in DiaCraft's data on the shape's style as it carries the shape's own ([`Flattener::own_formulas`]).
+    /// and the line, opened again, no longer followed its data. The cell keeps the constant as its value (the file's attribute says it, so another program draws what RDrawCraft does) and takes the
+    /// formula, which the writer carries in RDrawCraft's data on the shape's style as it carries the shape's own ([`Flattener::own_formulas`]).
     ///
     /// **Not every formula goes with the shape.** One that is only a number or the `RGB(r,g,b)` of the colour it shows is no more than the constant ([`keeps_style_formula`]). One that names the theme
     /// ([`names_what_the_copy_lacks`]) stays the constant it was, and so does one too long to look at ([`MOST_INHERITED_FORMULA`]) and one a style sheet holds that names another shape. **One that
@@ -1547,7 +1547,7 @@ impl Flattener<'_, '_, '_> {
     /// holds no frame cell of its own: its place and size are formulas of the master (a BPMN task's marker 0.2 inch square, `GUARD(0.2*IF(Sheet.5!DropOnPageScale>0,...))`, and its name's block 0.1 inch
     /// narrower than the task, `GUARD(Sheet.5!Width-0.1*...)`), and the copy held each as the constant it resolves to. Read again, the member held those numbers as cells of its own, so a resize of the
     /// group stretched the marker as it stretches a plain shape, where the drawing never saved kept it 0.2 inch. Each such cell keeps the constant as its value (the file's attribute says where the
-    /// member is) and takes the master's formula, naming the shapes of the instance ([`Flattener::rebound`]), which the writer carries in DiaCraft's data on the member's style. **A member's own
+    /// member is) and takes the master's formula, naming the shapes of the instance ([`Flattener::rebound`]), which the writer carries in RDrawCraft's data on the member's style. **A member's own
     /// formulas stay values** (the shares of the group `shape.group` writes: [`Flattener::own_formulas`]), as does a formula that is a number, one that asks the theme, one that names a master shape
     /// nothing of the instance stands for and one longer than [`MOST_INHERITED_FORMULA`].
     fn inherited_frame_formulas(&self, at: &SheetRef, sheet: &mut Sheet, work: &mut Work) -> Result<(), String> {
@@ -1631,8 +1631,8 @@ impl Flattener<'_, '_, '_> {
     /// **The line look a connector takes from its master stays the master's**. A connector dropped from a master holds none of its line look: its
     /// master and the root style give it its line ends and their sizes, the pattern, the colour and the cap of the line and the pattern and the colour of the fill. The copy holds each as what the shape
     /// resolves to, so that another program draws the line, and read again the instance held those as cells of its own: it no longer followed its master (a sequence flow's begin end after a change of
-    /// its condition), and a save to VSDX wrote them on it. Each such cell of the copy is held as an inherited one (`F="Inh"`) with that value: the writer writes the attribute and says in DiaCraft's
-    /// data that the shape holds no cell, or holds its cached value (`diacraft_odg`, `ext/native.rs`). What the shape holds as its own stays its own, and so do a custom line end (254, whose `USE`
+    /// its condition), and a save to VSDX wrote them on it. Each such cell of the copy is held as an inherited one (`F="Inh"`) with that value: the writer writes the attribute and says in RDrawCraft's
+    /// data that the shape holds no cell, or holds its cached value (`rdrawcraft_odg`, `ext/native.rs`). What the shape holds as its own stays its own, and so do a custom line end (254, whose `USE`
     /// names the master that draws it), a value a theme gives, one a style sheet other than the root gives and, for the fill, a gradient or a hatch (written from constants).
     fn inherited_look(&self, at: &ShapeRef, shape: &Shape, sheet: &mut Sheet, work: &mut Work) -> Result<(), String> {
         work.tick(1)?;
@@ -1736,7 +1736,7 @@ impl Flattener<'_, '_, '_> {
     /// What the shape holds in its own sheet that no cell above carries, as it is (a cell with its formula, a section whole): the cells the copy was not given by name
     /// (the layer, the text block, the rounded corners, a shadow, the text's background and direction, a user cell) and the sections that are not merged with the master's
     /// (`Property`, `User`, the text's rows, any other). **The cells and sections of the shape's master are not copied**: the copy keeps the link and the writer writes the master
-    /// into DiaCraft's document file. The place of a label on a line or a connector that holds no text is the engine's own and is left out: carried, it is written
+    /// into RDrawCraft's document file. The place of a label on a line or a connector that holds no text is the engine's own and is left out: carried, it is written
     /// into the style of every connector (`diacraft:cells`) and read back as the connector's own, which a save of a connector of the file takes out again (`constants`), so
     /// the second save of the same drawing would be an edit (measured: `odg_newsave_more`). It stays the one silent drop of the copy, **for a line that is no instance** ([`labelless`]):
     /// the label cells of a line that stands for a master (or for a member of a group master) are carried, because a copy that leaves them out is read again with the cells its master holds,
@@ -1787,7 +1787,7 @@ impl Flattener<'_, '_, '_> {
     }
 
     /// The kind of loss that is left: the text style its text reaches. The cells and sections of the shape's master are not among them: the copy keeps the link and the writer
-    /// writes the master into DiaCraft's document file. A style sheet is not: the shape a file gives is linked to a style sheet of its own, which the master's
+    /// writes the master into RDrawCraft's document file. A style sheet is not: the shape a file gives is linked to a style sheet of its own, which the master's
     /// links do not reach, so the text style of the master's shape is a loss ([`Flattener::text_style_loss`]), until the writer writes a style sheet's text rows (a later task: wrote a shape's own).
     fn audit(&self, shape: &Shape, work: &mut Work) -> Result<Lost, String> {
         // The text a shape reaches through the `TextStyle` link of itself and of its master's shape: a style sheet that holds the rows of a run or a paragraph
@@ -2130,7 +2130,7 @@ fn constants(shape: &Arc<Shape>, depth: usize, work: &mut Work) -> Result<Option
             let Some(new) = constants(member, depth + 1, work)? else { continue };
             if members.is_none() {
                 let list = (shape.children.len() as u64).saturating_mul(8);
-                work.charge(0, list.saturating_add(shape.children.len() as u64 / diacraft_doc::CHUNK as u64 * 8))?;
+                work.charge(0, list.saturating_add(shape.children.len() as u64 / rdrawcraft_doc::CHUNK as u64 * 8))?;
                 let mut all: Vec<Arc<Shape>> = Vec::new();
                 all.try_reserve_exact(shape.children.len()).map_err(|_| "there is not enough memory to save the shapes".to_owned())?;
                 all.extend(shape.children.iter().cloned());
@@ -2176,7 +2176,7 @@ fn constants(shape: &Arc<Shape>, depth: usize, work: &mut Work) -> Result<Option
 
 /// A shape's extension slot without the ids of the file's own among the attributes of its `odf` data (an `.odg` shape keeps its `xml:id` and `draw:id` there since
 ///): an id names one element, and a copy is another. The rest of the slot is shared with the shape.
-pub(crate) fn ext_without_ids(ext: &diacraft_doc::Ext<diacraft_doc::OdfShape>) -> diacraft_doc::Ext<diacraft_doc::OdfShape> {
+pub(crate) fn ext_without_ids(ext: &rdrawcraft_doc::Ext<rdrawcraft_doc::OdfShape>) -> rdrawcraft_doc::Ext<rdrawcraft_doc::OdfShape> {
     let mut out = ext.clone();
     if ext.get().is_some_and(|d| d.odf.kept.raw.get("xml:id").is_some() || d.odf.kept.raw.get("draw:id").is_some()) {
         let data = out.make_mut();

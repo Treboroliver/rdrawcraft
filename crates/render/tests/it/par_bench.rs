@@ -1,10 +1,10 @@
 //! Timings of a frame at several thread counts, by hand:
-//! `BENCH_THREADS=1,4,16,31 [BENCH_SHADOWS=1] [BENCH_BIG=1] cargo test -p diacraft-render --release --test it par_bench -- --ignored --nocapture`.
+//! `BENCH_THREADS=1,4,16,31 [BENCH_SHADOWS=1] [BENCH_BIG=1] cargo test -p rdrawcraft-render --release --test it par_bench -- --ignored --nocapture`.
 
 use std::time::{Duration, Instant};
 
-use diacraft_render::{Parallel, Renderer, View};
 use kurbo::Affine;
+use rdrawcraft_render::{Parallel, Renderer, View};
 
 use crate::frame_time::diagram_on;
 

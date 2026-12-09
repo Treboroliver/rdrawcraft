@@ -8,9 +8,9 @@
 //! `draw:fill`; **F5** a turn of a shape flipped both ways; **V7** a page with no shape; **V8** a `content.xml` with no `office:automatic-styles`;
 //! **V9** a manifest with the OpenOffice.org document type declaration.
 
-use diacraft_container::zip::{ArchiveWriter, Method};
-use diacraft_doc::Document;
-use diacraft_engine::Session;
+use rdrawcraft_container::zip::{ArchiveWriter, Method};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::Session;
 use serde_json::json;
 
 use crate::odg_build::{DRAWING, Dir, Drawing, content_of, id_of, open_bytes_in, open_drawing, package, part_bytes, part_of, read_back, rect};
@@ -111,7 +111,7 @@ fn flips(doc: &Document, name: &str) -> (bool, bool) {
 /// Where the corners of the shape called `name` are on page 0, in the order of its own frame.
 fn corners(doc: &Document, name: &str) -> Vec<(f64, f64)> {
     let page = doc.pages.get(0).unwrap().id;
-    diacraft_engine::draw::shape_corners(doc, page, id_of(doc, 0, name)).unwrap().iter().map(|p| (p.0, p.1)).collect()
+    rdrawcraft_engine::draw::shape_corners(doc, page, id_of(doc, 0, name)).unwrap().iter().map(|p| (p.0, p.1)).collect()
 }
 
 /// The session saved, and the file read again as a session: `(the drawing as saved, the drawing as read)`.
@@ -307,7 +307,7 @@ fn a_move_routes_again_only_the_connectors_glued_to_the_shape_it_moved() {
         assert_ne!(after[0], before[0], "{case}: the connector of the shape that moved follows it");
         assert_eq!(after[1], before[1], "{case}: the connector of its neighbour keeps its bytes: {}", after[1]);
         // The engine's model: the neighbour is the one it was (the rebuild of line jumps rewrote its rows though it needed none).
-        let named = |shapes: &diacraft_doc::ShapeList, name: &str| shapes.iter().find(|x| x.name_u.as_deref() == Some(name)).cloned().unwrap();
+        let named = |shapes: &rdrawcraft_doc::ShapeList, name: &str| shapes.iter().find(|x| x.name_u.as_deref() == Some(name)).cloned().unwrap();
         assert!(named(&held, "K1") != named(&after_model, "K1"), "{case}: the connector of the shape that moved follows it");
         assert!(named(&held, "K2") == named(&after_model, "K2"), "{case}: the model's neighbour is as it was");
         // And the whole of `content.xml` differs by the shape and its connector, and nothing else.

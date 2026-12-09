@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{DocError, Document, Page, check_given_page_name, is_page_and_digits, page_name_key};
+use rdrawcraft_doc::{DocError, Document, Page, check_given_page_name, is_page_and_digits, page_name_key};
 
 #[test]
 fn page_and_digits_is_the_form_in_any_case_and_nothing_else() {

@@ -14,8 +14,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Row, Section, Value};
 use kurbo::{BezPath, PathEl, Point, Rect, Shape as _};
+use rdrawcraft_doc::{Cell, CellName, Row, Section, Value};
 
 use super::runs::{Run, Seg};
 use super::{MERGE, MIN_AREA};
@@ -512,7 +512,7 @@ mod tests {
         for k in [0.5, 2.0 / 3.0, -0.25, 1.75] {
             let cell = share_cell("Width", k, 3.0);
             let source = cell.formula.text().unwrap().to_owned();
-            assert!(diacraft_formula::parse(&source).ast.is_ok(), "{source}");
+            assert!(rdrawcraft_formula::parse(&source).ast.is_ok(), "{source}");
         }
     }
 

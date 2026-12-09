@@ -1,7 +1,7 @@
 //! A drawing that came from an `.odg`: what the engine keeps of it, and its save.
 //!
 //! **The design is the `.odg` format's** ("The writer that changes only what an edit touched"), and the
-//! writer is `diacraft_odg::write`: a save compares the model with the file's own bytes and splices into them only what an edit touched. The engine's
+//! writer is `rdrawcraft_odg::write`: a save compares the model with the file's own bytes and splices into them only what an edit touched. The engine's
 //! part is to keep what that needs and to hand it over:
 //!
 //! * [`OdgState`], kept by the [`OpenFile`](crate::file::OpenFile) beside the file's bytes: the [`ShapeIndex`] that maps each shape of the model to
@@ -21,8 +21,8 @@
 //! saved in its own format: an `.odg` is not written as a VSDX file nor a VSDX drawing as an `.odg` (saving across formats waits), and
 //! both are refused in words.
 //!
-//! **A drawing with no `.odg` to splice into** (a `.diacraft` drawing, or a new one) is saved as an `.odg` or an `.otg` **from the model alone**, [`save::save_model`]:
-//! `diacraft_odg::write_with(doc, None, ..)` makes the package, with what the model holds of the file the drawing came from in its place. The shapes are handed over as a save into a file
+//! **A drawing with no `.odg` to splice into** (a `.rdrawcraft` drawing, or a new one) is saved as an `.odg` or an `.otg` **from the model alone**, [`save::save_model`]:
+//! `rdrawcraft_odg::write_with(doc, None, ..)` makes the package, with what the model holds of the file the drawing came from in its place. The shapes are handed over as a save into a file
 //! hands its new ones ([`flatten::flatten_model`]), and the thumbnail and the generator follow the content stamp, never the dirty flag. The file written is then the drawing's own
 //! file, the `.odg` its later saves splice into, with the index the writer gave.
 
@@ -40,8 +40,8 @@ mod tests;
 
 use std::sync::Arc;
 
-use diacraft_doc::Page;
-use diacraft_odg::ShapeIndex;
+use rdrawcraft_doc::Page;
+use rdrawcraft_odg::ShapeIndex;
 
 use flatten::Flattened;
 
@@ -51,19 +51,19 @@ use flatten::Flattened;
 /// read from disk left nothing out: its drawing is what the file reads as.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub(crate) struct LeftOut {
-    /// The package data of DiaCraft's own skeleton ([`skeleton::without_skeleton`]): a drawing made from a built-in template is written without it.
+    /// The package data of RDrawCraft's own skeleton ([`skeleton::without_skeleton`]): a drawing made from a built-in template is written without it.
     pub skeleton: bool,
     /// What the Save As was asked to leave out (`file.save_as`'s `drop_macros` and `drop_objects`): the macro project of the other format, and the embedded objects (each shape that showed one shows
     /// its picture).
     pub asked: crate::across::Options,
-    /// The embeddings of VSDX objects the model writer wrote as object frames (`diacraft_odg::without_carried_objects`): the file holds each object once, as the frame's own `Object N`, and
+    /// The embeddings of VSDX objects the model writer wrote as object frames (`rdrawcraft_odg::without_carried_objects`): the file holds each object once, as the frame's own `Object N`, and
     /// no VSDX embedding rides in it. The drawing keeps the embedding, so a save into the file is given the drawing without it, or the splice finds a part riding that the file does not carry and writes the
-    /// object a second time in DiaCraft's own folder.
+    /// object a second time in RDrawCraft's own folder.
     pub carried_objects: bool,
     /// **The file was written from the model of the drawing** (`save_model`, a Save As), and the saves into it since: the drawing is not the file's reading, and the file holds nothing of
     /// its own that the drawing lacks (what a splice writes of its own is bookkeeping, `meta:generator` and the thumbnail). So **a save from the model is given the drawing, not the file's package data**
-    /// ([`file_package_data`] gives none): the file's parts are what the model writer made of the drawing's (a VSDX object as the `.odg`'s own object file, a VBA project as an entry of DiaCraft's), and
-    /// put back on a drawing of VSDX shapes they named nothing it shows (a VSDX file written from it held the object as an entry of DiaCraft's own, and its shape named an embedding that was not there).
+    /// ([`file_package_data`] gives none): the file's parts are what the model writer made of the drawing's (a VSDX object as the `.odg`'s own object file, a VBA project as an entry of RDrawCraft's), and
+    /// put back on a drawing of VSDX shapes they named nothing it shows (a VSDX file written from it held the object as an entry of RDrawCraft's own, and its shape named an embedding that was not there).
     /// `false` for a file read from the disk, whose package data the drawing follows.
     pub from_model: bool,
 }
@@ -116,10 +116,10 @@ impl OdgState {
 }
 
 /// The package data of the file an `.odg` drawing stands on, as it is now: the file the drawing was opened from, or the one the last save wrote, which the
-/// source holds as its bytes. `None` for a source that is not an `.odg` package (a VSDX file, a `.diacraft`, no file, a flat drawing, which has no package). The file is read again
+/// source holds as its bytes. `None` for a source that is not an `.odg` package (a VSDX file, a `.rdrawcraft`, no file, a flat drawing, which has no package). The file is read again
 /// beside the drawing, so it is refused, in words, when the process has not the room for the model of the read (what the read of the file cost, from its index, against what the
 /// `.odg` writer may hold less what the process holds); nothing is made then.
-pub(crate) fn file_package_data(source: &crate::file::OpenFile) -> Result<Option<diacraft_odg::PackageData>, String> {
+pub(crate) fn file_package_data(source: &crate::file::OpenFile) -> Result<Option<rdrawcraft_odg::PackageData>, String> {
     let Some(state) = source.odg() else { return Ok(None) };
     // A file written from the model of the drawing holds nothing the drawing lacks (`LeftOut::from_model`).
     if source.is_flat() || state.left_out().from_model {
@@ -127,11 +127,11 @@ pub(crate) fn file_package_data(source: &crate::file::OpenFile) -> Result<Option
     }
     let cost = state.index().read_cost();
     let need = cost.model_bytes().saturating_add(cost.transient_bytes());
-    let room = diacraft_odg::limits::MAX_WRITE_MEMORY.saturating_sub(crate::memory::held());
+    let room = rdrawcraft_odg::limits::MAX_WRITE_MEMORY.saturating_sub(crate::memory::held());
     if let Some(words) = no_room_words(need, room) {
         return Err(words);
     }
-    diacraft_odg::read_package_data(source.bytes(), &diacraft_odg::Limits::default())
+    rdrawcraft_odg::read_package_data(source.bytes(), &rdrawcraft_odg::Limits::default())
         .map(Some)
         .map_err(|e| crate::shown(&format!("the drawing could not be saved: the file it was opened from cannot be read again: {e}"), 300))
 }
@@ -161,47 +161,50 @@ pub(crate) struct ThemeNote {
 /// Reads the themes the document file carries. The `odg` crate keeps a theme as its part name and its bytes and reads nothing of DrawingML, so a theme
 /// of a drawing read from an `.odg` has no colours, no fonts and no scheme numbers, and the theme functions, `theme.list` and `theme.apply` (which looks a theme up by
 /// the number its components carry, and adds the part again when it finds none) answer as if the drawing had none. The part is read as the VSDX reader reads one
-/// (`diacraft_vsdx::read_theme_part_reported`, whose XML is held to the limits it has), **bounded as that reader bounds themes**: at most [`diacraft_vsdx::MAX_THEMES`] of
-/// them, and [`diacraft_vsdx::MAX_THEME_BYTES`] of bytes in all, in the order the file lists them; a theme past either is left as the bytes it is. What the writer
+/// (`rdrawcraft_vsdx::read_theme_part_reported`, whose XML is held to the limits it has), **bounded as that reader bounds themes**: at most [`rdrawcraft_vsdx::MAX_THEMES`] of
+/// them, and [`rdrawcraft_vsdx::MAX_THEME_BYTES`] of bytes in all, in the order the file lists them; a theme past either is left as the bytes it is. What the writer
 /// compares of a theme is its part name and its bytes, so reading it changes nothing a save writes. **What could not be read is told** (
 /// a malformed theme opened with no word, where a VSDX file says `theme_unreadable`): a note for each theme that is not read whole.
-pub(crate) fn read_themes(doc: &mut diacraft_doc::Document) -> Vec<ThemeNote> {
+pub(crate) fn read_themes(doc: &mut rdrawcraft_doc::Document) -> Vec<ThemeNote> {
     let mut notes: Vec<ThemeNote> = Vec::new();
     if doc.themes.is_empty() {
         return notes;
     }
-    let mut room = diacraft_vsdx::MAX_THEME_BYTES;
-    let read: Vec<Arc<diacraft_doc::Theme>> = doc
+    let mut room = rdrawcraft_vsdx::MAX_THEME_BYTES;
+    let read: Vec<Arc<rdrawcraft_doc::Theme>> = doc
         .themes
         .iter()
         .enumerate()
         .map(|(at, theme)| {
             let len = theme.bytes.len() as u64;
-            if at >= diacraft_vsdx::MAX_THEMES || len > room {
+            if at >= rdrawcraft_vsdx::MAX_THEMES || len > room {
                 notes.push(ThemeNote { part: theme.part.to_string(), problem: Some("past_the_most_themes_or_bytes"), unread: 0, capped: 0 });
                 return Arc::clone(theme);
             }
             room -= len;
-            let done = diacraft_vsdx::read_theme_part_reported(&theme.part, &theme.bytes);
+            let done = rdrawcraft_vsdx::read_theme_part_reported(&theme.part, &theme.bytes);
             if done.problem.is_some() || done.unread > 0 || done.capped > 0 {
                 notes.push(ThemeNote { part: theme.part.to_string(), problem: done.problem, unread: done.unread, capped: done.capped });
             }
-            // The theme keeps the very allocation of its bytes: the derived data is read from them and they are not changed, and a `.diacraft` save copies a blob as it is only when the model still
-            // holds the allocation it was read as (`diacraft_native::write`: blobs are numbered by first use, and a part is never copied on the word of a hash).
+            // The theme keeps the very allocation of its bytes: the derived data is read from them and they are not changed, and a `.rdrawcraft` save copies a blob as it is only when the model still
+            // holds the allocation it was read as (`rdrawcraft_native::write`: blobs are numbered by first use, and a part is never copied on the word of a hash).
             let mut derived = done.theme;
             derived.bytes = Arc::clone(&theme.bytes);
             Arc::new(derived)
         })
         .collect();
-    doc.themes = diacraft_doc::SharedVec::from_vec(read);
+    doc.themes = rdrawcraft_doc::SharedVec::from_vec(read);
     notes
 }
 
 /// Reads an `.odg` as `file.open` does, **the one way an `.odg` is opened** (the command line's export read one with no theme parsed, so
 /// its colours were not what the window's): the `odg` crate's read, then the themes the document file carries read ([`read_themes`]), with a warning of the report for each
 /// theme that could not be read whole, worded as the VSDX reader words them.
-pub fn read_odg(bytes: &[u8], limits: &diacraft_odg::Limits) -> Result<(diacraft_doc::Document, diacraft_odg::ReadReport), diacraft_odg::OdgError> {
-    let (mut doc, mut report) = diacraft_odg::read(bytes, limits)?;
+pub fn read_odg(
+    bytes: &[u8],
+    limits: &rdrawcraft_odg::Limits,
+) -> Result<(rdrawcraft_doc::Document, rdrawcraft_odg::ReadReport), rdrawcraft_odg::OdgError> {
+    let (mut doc, mut report) = rdrawcraft_odg::read(bytes, limits)?;
     for note in read_themes(&mut doc) {
         for (class, words) in theme_note_words(&note) {
             warn(&mut report, limits, class, words);
@@ -218,7 +221,7 @@ pub fn read_odg(bytes: &[u8], limits: &diacraft_odg::Limits) -> Result<(diacraft
 }
 
 /// What a person is told of a theme that could not be read whole, each with its class word, **worded as the VSDX reader words them** (`theme_unreadable`,
-/// `theme_entry_unreadable`, `theme_list_capped`): the `.odg` open and the `.diacraft` open say the same of a theme.
+/// `theme_entry_unreadable`, `theme_list_capped`): the `.odg` open and the `.rdrawcraft` open say the same of a theme.
 pub(crate) fn theme_note_words(note: &ThemeNote) -> Vec<(&'static str, String)> {
     let part = note.part.escape_debug().to_string();
     let mut said: Vec<(&'static str, String)> = Vec::new();
@@ -241,7 +244,7 @@ pub(crate) fn theme_note_words(note: &ThemeNote) -> Vec<(&'static str, String)> 
 }
 
 /// A warning of `class` in a report, counted and named in words while the report has room (as the reader's own).
-fn warn(report: &mut diacraft_odg::ReadReport, limits: &diacraft_odg::Limits, class: &'static str, words: String) {
+fn warn(report: &mut rdrawcraft_odg::ReadReport, limits: &rdrawcraft_odg::Limits, class: &'static str, words: String) {
     let count = report.warning_counts.entry(class).or_insert(0);
     *count = count.saturating_add(1);
     if report.warnings.len() < limits.max_report_entries {
@@ -250,9 +253,9 @@ fn warn(report: &mut diacraft_odg::ReadReport, limits: &diacraft_odg::Limits, cl
 }
 
 /// What a person is told at the open of a flat OpenDocument file (`.fodg`: one XML document), as the first note of the open:
-/// Save writes it back as a flat file, and Save As writes it as a `.diacraft` file or an `.odg` package, which the person would otherwise
+/// Save writes it back as a flat file, and Save As writes it as a `.rdrawcraft` file or an `.odg` package, which the person would otherwise
 /// learn only at the Save As.
-pub(crate) const FLAT_OPEN_NOTE: &str = "this is a flat OpenDocument file (.fodg): Save writes it back as a flat file, and Save As writes it as a .diacraft file or an .odg package (a .fodg is not written by Save As)";
+pub(crate) const FLAT_OPEN_NOTE: &str = "this is a flat OpenDocument file (.fodg): Save writes it back as a flat file, and Save As writes it as a .rdrawcraft file or an .odg package (a .fodg is not written by Save As)";
 
 /// What a person is told when `file.save_as` is asked for a `.fodg` for a drawing that did not come from a flat file: a flat file is
 /// written by Save alone, for a drawing that came from one, and **no other drawing is saved as one** (the design's section 7: Save As `.fodg` is refused in words that point to the `.odg`
@@ -260,7 +263,7 @@ pub(crate) const FLAT_OPEN_NOTE: &str = "this is a flat OpenDocument file (.fodg
 pub(crate) const FODG_NOT_OFFERED: &str = "a flat OpenDocument drawing (.fodg) is not written by Save As: a drawing opened from one is saved by Save, as a flat file. Save the drawing as an .odg, the OpenDocument package, instead. Nothing was written.";
 
 /// **The types of OpenDocument drawing file the engine opens and saves**, by the extension that names each, in lower case and with no dot: `.odg` a drawing and `.otg` a drawing template
-/// (`.otg` is a format to open and save, and no built-in template). A flat `.fodg` is not among them: it is opened, saved back as the flat file it is by Save, and never a Save As target (a drawing opened from one is saved by Save As as a `.diacraft` file or an `.odg` package). A
+/// (`.otg` is a format to open and save, and no built-in template). A flat `.fodg` is not among them: it is opened, saved back as the flat file it is by Save, and never a Save As target (a drawing opened from one is saved by Save As as a `.rdrawcraft` file or an `.odg` package). A
 /// frontend that lists the types a convert or a Save As takes (the command line's `convert`) takes this list from the engine, and asks `Session::save_as_allows` which of them a drawing is
 /// saved as.
 pub const SAVE_TYPES: [&str; 2] = ["odg", "otg"];

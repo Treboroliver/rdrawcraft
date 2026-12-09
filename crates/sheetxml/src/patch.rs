@@ -47,8 +47,8 @@
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::hash::{DefaultHasher, Hash, Hasher};
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{Cell, Cells, Passthrough, Row, Section, SectionKey, Sheet};
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{Cell, Cells, Passthrough, Row, Section, SectionKey, Sheet};
 
 use crate::build::{
     cell_attrs, cell_children, cell_el, prefix_cell, prefix_row, prefix_section, row_attrs, row_el, section_attrs, section_el, sheet_is_empty,
@@ -266,7 +266,7 @@ pub fn match_items_with<T, K: Hash + Eq>(
 }
 
 /// Whether two lists of unknown nodes hold the same nodes in the same order, **wherever each says it stood**. The place a node says is the count of typed children before it when the
-/// file was read ([`diacraft_doc::Placed::after`]); the patcher keeps every node where the tree has it, attached to the item before it, and never reads the count, so a difference of the
+/// file was read ([`rdrawcraft_doc::Placed::after`]); the patcher keeps every node where the tree has it, attached to the item before it, and never reads the count, so a difference of the
 /// count alone is no change to write (and no change to refuse).
 #[must_use]
 pub fn same_unknown_nodes(a: &Passthrough, b: &Passthrough) -> bool {
@@ -652,7 +652,7 @@ fn section_fingerprint(s: &Section) -> u64 {
 }
 
 /// Hashes what an item holds that the file has no field for: that it holds any, and what each node says.
-fn unknown_fingerprint(raw: &diacraft_doc::RawAttrs, passthrough: &Passthrough, h: &mut DefaultHasher) {
+fn unknown_fingerprint(raw: &rdrawcraft_doc::RawAttrs, passthrough: &Passthrough, h: &mut DefaultHasher) {
     if !raw.is_empty() {
         format!("{raw:?}").hash(h);
     }

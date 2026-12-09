@@ -145,7 +145,7 @@ fn dir_word(dir: Dir) -> &'static str {
 
 /// A new part follows the page's theme and joins the active layers, and the page grows to take it in when its Auto Size is on, all in the command's own undo step. **The page grows for the
 /// whole structure the part is in** ([`grow_for_structure`]), since a lane put in the list makes the lanes after it move.
-fn settle_new(doc: &mut diacraft_doc::Document, page: u32, ids: &[u32]) -> std::result::Result<(), Problem> {
+fn settle_new(doc: &mut rdrawcraft_doc::Document, page: u32, ids: &[u32]) -> std::result::Result<(), Problem> {
     for id in ids {
         crate::theme::follow_page_theme(doc, page, *id)?;
         draw::layers::join_active(doc, page, *id)?;
@@ -157,7 +157,7 @@ fn settle_new(doc: &mut diacraft_doc::Document, page: u32, ids: &[u32]) -> std::
 /// (ours, issue 4 of the demo video). Looks at the shapes a command named or made, and no others; a lane inserted before another, a lane made
 /// thicker and a structure turned over its diagonal put the lanes after it where there was none, and the lane that is pushed past the edge is not the one that was made. A list is the box of its
 /// lanes and the frame the box of its lists, so these two take in the lane that lies furthest. With Auto Size off nothing grows, as for any other shape (the page is the person's to size).
-fn grow_for_structure(doc: &mut diacraft_doc::Document, page: u32, ids: &[u32]) -> std::result::Result<(), Problem> {
+fn grow_for_structure(doc: &mut rdrawcraft_doc::Document, page: u32, ids: &[u32]) -> std::result::Result<(), Problem> {
     let mut look: Vec<u32> = ids.to_vec();
     if !ids.is_empty() {
         // The structures are looked up to take in more than the parts made. A page whose structures cannot all be read (a hostile file's list of more members than are laid out) is grown for the parts

@@ -16,9 +16,9 @@
 //! this crate**, the package: the bytes of its entries as they are written, and the serialized and deflated copies of the part in hand. Each is taken from
 //! `max_memory` before it is made, and the package is never more than [`Limits::max_file_bytes`].
 
-use diacraft_container::zip::Entry;
-use diacraft_sheetxml::model::cost::{BASE_BYTES, TREE_ITEM_BYTES};
-use diacraft_sheetxml::model::{
+use rdrawcraft_container::zip::Entry;
+use rdrawcraft_sheetxml::model::cost::{BASE_BYTES, TREE_ITEM_BYTES};
+use rdrawcraft_sheetxml::model::{
     ADDRESS_SPACE_BYTES, Budget, OPEN_DOCUMENT_FREE_ITEMS, OPEN_ELEMENT_ITEMS, OPEN_FILE_BYTES, OPEN_PART_BYTES, OPEN_TREE_ITEMS, OPEN_WORST_BYTES,
     SAVE_WORST_BYTES, SECTION_STREAM_BYTES, open_limits, save_child_items, save_tree_items,
 };
@@ -46,7 +46,7 @@ pub struct Limits {
     /// package of 512 MiB inflated and 256 MiB in an entry, a ratio of 1,000, and a tree of 2 million items at the depth of 512 that the format's parts are read at (the document
     /// part's, the manifest's and the state's are trees; **a page or a master part is read as a stream of its children**, each of which may be more than a tree, and the part as a
     /// whole is the format's 12 million items).
-    pub container: diacraft_container::Limits,
+    pub container: rdrawcraft_container::Limits,
     /// The most bytes a package file may be: [`OPEN_FILE_BYTES`], the package's cap and 64 MiB (the most the archive's directory and headers add to what its
     /// entries inflate to). A longer file is refused **before it is read**, and a package a write would make longer is refused before it is written.
     pub max_file_bytes: u64,
@@ -54,7 +54,7 @@ pub struct Limits {
     pub max_memory: u64,
     /// **The threads a read may use**, its own counted: 1, the default, makes no thread. More inflates the blobs the document names (its pictures and parts) on threads, each into a buffer
     /// the pool was charged for before the read began and of the size the directory states for it; **the document, the notes and every refusal are the single-threaded read's at any count**.
-    /// A read holds the count to the address space that is left beside what it may hold (`diacraft_container::spare`).
+    /// A read holds the count to the address space that is left beside what it may hold (`rdrawcraft_container::spare`).
     pub threads: usize,
 }
 
@@ -122,20 +122,20 @@ pub(crate) struct Pools {
 
 /// The bytes an XML part may be, inflated, at `container`'s limits: the container's own cap of an entry, and never more than [`OPEN_PART_BYTES`] (a part is held
 /// beside the tree made of it, and an entry that is a picture may be larger).
-pub(crate) fn part_cap(container: &diacraft_container::Limits) -> u64 {
+pub(crate) fn part_cap(container: &rdrawcraft_container::Limits) -> u64 {
     container.max_part_bytes.min(OPEN_PART_BYTES)
 }
 
 /// What the directory of the archive in `bytes` takes in memory at the most: the rows the container counts for it (**the count the read is made by**, which is checked against the
 /// directory it gives; at most twice the entries a package may have and sixteen; **without a count the most the file could hold**, a row being at least 46 bytes of the file), each kept as a range and a flag, and for each kept the container's
 /// [`Entry`], two copies of its name and a few words. The names are in the file, so they come to no more than the file does.
-pub(crate) fn directory_bytes(bytes: &[u8], container: &diacraft_container::Limits) -> u64 {
+pub(crate) fn directory_bytes(bytes: &[u8], container: &rdrawcraft_container::Limits) -> u64 {
     let file_len = u64::try_from(bytes.len()).unwrap_or(u64::MAX);
     let most_rows = u64::try_from(container.max_parts.saturating_mul(2).saturating_add(16)).unwrap_or(u64::MAX);
     let by_size = (file_len / 46 + 1).min(most_rows);
     // The count is the container's own, the one the read makes the directory by (a rule of this crate's for where the end record stands was not, and a comment can hold a
     // second one); a file it refuses has no count, and is charged as the most it could hold.
-    let rows = diacraft_container::zip::directory_rows(bytes).map_or(by_size, |counted| counted.min(most_rows));
+    let rows = rdrawcraft_container::zip::directory_rows(bytes).map_or(by_size, |counted| counted.min(most_rows));
     let kept = rows.min(u64::try_from(container.max_parts).unwrap_or(u64::MAX));
     let name = u64::try_from(container.max_part_name_bytes).unwrap_or(u64::MAX);
     let names = file_len.min(kept.saturating_mul(name)).saturating_mul(2);
@@ -204,7 +204,7 @@ impl Pools {
     /// The budget the decode of a package is charged to: the pools of the read, **with the model allowed the room of the blobs' pool that the blobs have not spent** (as an open's is,
     /// [`Budget::for_open`]: the two pools are sized as a sum that fits, and the model of a drawing with no pictures may have both), and with the items a child of a page or a master
     /// part may have beyond the tree pool's held back from the model's pool while the child is held.
-    pub(crate) fn budget(&self, container: &diacraft_container::Limits) -> Budget {
+    pub(crate) fn budget(&self, container: &rdrawcraft_container::Limits) -> Budget {
         Budget::new(self.items, self.model_bytes, self.blob_bytes).with_lent_blobs().with_tree_pool(self.tree_items, container)
     }
 }
@@ -213,7 +213,7 @@ impl Pools {
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-    use diacraft_container::zip::{ArchiveWriter, Method};
+    use rdrawcraft_container::zip::{ArchiveWriter, Method};
 
     use super::*;
 
@@ -235,7 +235,7 @@ mod tests {
 
     #[test]
     fn the_directory_is_charged_by_the_rows_the_container_counts_and_by_the_file_without_one() {
-        let container = diacraft_container::Limits::default();
+        let container = rdrawcraft_container::Limits::default();
         let small = archive(5, 0);
         assert!(directory_bytes(&small, &container) < 20_000, "five entries: {}", directory_bytes(&small, &container));
         // The same count in a file of 5 MB of stored bytes: the rows are still five.
@@ -265,10 +265,10 @@ mod tests {
     fn the_pools_are_the_opens_own_until_the_memory_is_short_and_then_each_is_shrunk_in_proportion() {
         let bytes = archive(3, 0);
         let len = bytes.len() as u64;
-        let dir = directory_bytes(&bytes, &diacraft_container::Limits::default());
+        let dir = directory_bytes(&bytes, &rdrawcraft_container::Limits::default());
         // What is taken out of the room before the pools are shared: the document part's tree up to what no pool counts, at the pool of a room that holds them all.
         let tree = document_tree_bytes(OPEN_TREE_ITEMS);
-        let open = Budget::for_open(&diacraft_container::Limits::default());
+        let open = Budget::for_open(&rdrawcraft_container::Limits::default());
         let wanted = OPEN_TREE_ITEMS * TREE_ITEM_BYTES + 2 * OPEN_PART_BYTES + open.blob_bytes + open.bytes;
         // Room for all four pools exactly: they are the open's own.
         let whole = pools(&Limits { max_memory: len + dir + tree + wanted, ..Limits::default() }, &bytes).unwrap();
@@ -320,7 +320,7 @@ mod tests {
     #[test]
     fn a_read_holds_no_more_than_the_memory_it_is_given_the_document_parts_tree_beside_the_pools_included() {
         let bytes = archive(3, 0);
-        let taken = bytes.len() as u64 + directory_bytes(&bytes, &diacraft_container::Limits::default());
+        let taken = bytes.len() as u64 + directory_bytes(&bytes, &rdrawcraft_container::Limits::default());
         let mut short = 0;
         for memory in [
             MAX_MEMORY,
@@ -377,7 +377,7 @@ mod tests {
 mod comment_tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-    use diacraft_container::zip::{ArchiveWriter, Method};
+    use rdrawcraft_container::zip::{ArchiveWriter, Method};
 
     use super::*;
 
@@ -394,7 +394,7 @@ mod comment_tests {
     fn a_second_end_record_in_the_comment_does_not_lower_the_charge_of_a_directory_of_fifty_thousand_rows() {
         // The automated scan's finding: a rule for where the end record stands that is not the container's can be given a signature in the comment, ahead of the real directory, that
         // counts three rows. The charge is made from the count the container reads the file by, and covers all 50,000.
-        let container = diacraft_container::Limits::default();
+        let container = rdrawcraft_container::Limits::default();
         let clean = many(50_000);
         let charged = directory_bytes(&clean, &container);
         assert!(charged > 10 << 20, "50,000 rows: {charged}");
@@ -406,7 +406,7 @@ mod comment_tests {
         with_comment[at..].copy_from_slice(&(fake.len() as u16).to_le_bytes());
         with_comment.extend_from_slice(&fake);
         assert_eq!(
-            diacraft_container::zip::Archive::read(&with_comment, &container).unwrap().entries().len(),
+            rdrawcraft_container::zip::Archive::read(&with_comment, &container).unwrap().entries().len(),
             50_000,
             "the container reads all of them"
         );

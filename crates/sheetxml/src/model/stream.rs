@@ -14,8 +14,8 @@
 //! the tail (what the page keeps) to the items of one tree, and refuses the one that passes them in words, **while it is made**. A part made as a tree is held to its own cap as
 //! it always was.
 
-use diacraft_container::xml::{El, Node, RootWriter};
-use diacraft_doc::{Connect, Kept, Master, Page, RawNode};
+use rdrawcraft_container::xml::{El, Node, RootWriter};
+use rdrawcraft_doc::{Connect, Kept, Master, Page, RawNode};
 
 use super::CodecError;
 use super::encode::{Encoder, element_floor, is_default_sheet};
@@ -325,7 +325,7 @@ impl Encoder<'_> {
 mod tests {
     use std::sync::Arc;
 
-    use diacraft_doc::{Page, Shape, ShapeList};
+    use rdrawcraft_doc::{Page, Shape, ShapeList};
 
     use super::*;
     use crate::model::MemBlobs;

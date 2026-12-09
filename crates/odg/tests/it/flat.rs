@@ -3,8 +3,8 @@
 //! A flat drawing is built here from the same pieces a package's parts are (`drawing.rs`), laid out in the order, so that the oracle of most cases is
 //! the model **the package of the same pieces gives**: a flat drawing is read as the package that holds the same elements.
 
-use diacraft_doc::Document;
-use diacraft_odg::{Form, Limits, Variant, read, sniff, sniff_form};
+use rdrawcraft_doc::Document;
+use rdrawcraft_odg::{Form, Limits, Variant, read, sniff, sniff_form};
 
 use crate::drawing::{Drawing, close, cm, only, page, without_package};
 
@@ -81,7 +81,7 @@ impl Flat {
         self.text().into_bytes()
     }
 
-    pub fn read(&self) -> (Document, diacraft_odg::ReadReport) {
+    pub fn read(&self) -> (Document, rdrawcraft_odg::ReadReport) {
         match read(&self.bytes(), &Limits::default()) {
             Ok(done) => done,
             Err(e) => panic!("the flat drawing did not read: {} ({e})", e.class()),
@@ -215,7 +215,7 @@ fn odg_package_a_flat_drawing_reads_as_the_package_that_holds_the_same_elements(
 }
 
 // ----------------------------------------------------------------------------------------------------------------------------------------
-// Pictures, objects, DiaCraft's extension, limits, macros, order.
+// Pictures, objects, RDrawCraft's extension, limits, macros, order.
 
 /// Base64 (RFC 4648, padded) of `bytes`, in lines of `width` characters joined by `sep`.
 pub fn base64_lines(bytes: &[u8], width: usize, sep: &str) -> String {
@@ -334,41 +334,41 @@ fn odg_package_an_inline_object_is_part_of_its_frame_and_never_of_the_drawing() 
     assert_eq!(report.stats.shapes, 1);
 }
 
-/// The reader's side: DiaCraft's extension is the first child in its namespace wherever it stands; a second is one warning; a file without it reads.
+/// The reader's side: RDrawCraft's extension is the first child in its namespace wherever it stands; a second is one warning; a file without it reads.
 #[test]
-fn odg_package_diacraft_extension_is_read_from_wherever_it_stands() {
+fn odg_package_rdrawcraft_extension_is_read_from_wherever_it_stands() {
     let ext = |n: u32| format!(r#"<diacraft:Data diacraft:version="1"><diacraft:snap n="{n}"/></diacraft:Data>"#);
     let base = Flat::of(&Drawing::a4().page(""));
     // None: tier 3 decides; no error.
     let (doc, report) = base.read();
-    assert!(doc.diacraft.is_none());
+    assert!(doc.rdrawcraft.is_none());
     assert_eq!((report.warned("extension_repeated"), report.warned("flat_order_irregular")), (0, 0));
     // Last, after the body (where a save puts it).
     let mut last = base.clone();
     last.tail = ext(1);
     let (doc, report) = last.read();
-    let data = doc.diacraft.as_ref().expect("the extension is read");
+    let data = doc.rdrawcraft.as_ref().expect("the extension is read");
     assert_eq!(&*data.name, "diacraft:Data");
-    assert_eq!(doc.diacraft_child("snap").and_then(|c| c.attrs.get("n")), Some("1"));
+    assert_eq!(doc.rdrawcraft_child("snap").and_then(|c| c.attrs.get("n")), Some("1"));
     assert_eq!((report.warned("extension_repeated"), report.warned("flat_order_irregular")), (0, 0), "a foreign child is no disorder");
     // As the first child, and after `office:styles`: the same.
     let mut first = base.clone();
     first.meta = ext(1) + &first.meta;
-    assert_eq!(first.read().0.diacraft_child("snap").and_then(|c| c.attrs.get("n")), Some("1"));
+    assert_eq!(first.read().0.rdrawcraft_child("snap").and_then(|c| c.attrs.get("n")), Some("1"));
     let mut middle = base.clone();
     middle.styles = format!("{}{}{}", middle.styles, middle.gap, ext(1));
-    assert_eq!(middle.read().0.diacraft_child("snap").and_then(|c| c.attrs.get("n")), Some("1"));
+    assert_eq!(middle.read().0.rdrawcraft_child("snap").and_then(|c| c.attrs.get("n")), Some("1"));
     // Two: the first is used, with one warning.
     let mut two = base.clone();
     two.tail = ext(1) + &two.gap + &ext(2);
     let (doc, report) = two.read();
-    assert_eq!(doc.diacraft_child("snap").and_then(|c| c.attrs.get("n")), Some("1"));
+    assert_eq!(doc.rdrawcraft_child("snap").and_then(|c| c.attrs.get("n")), Some("1"));
     assert_eq!(report.warned("extension_repeated"), 1);
     // Any other foreign child is kept and counted, not read.
     let mut foreign = base.clone();
     foreign.tail = r#"<x:other xmlns:x="urn:x"><x:a/></x:other>"#.to_owned();
     let (doc, report) = foreign.read();
-    assert!(doc.diacraft.is_none());
+    assert!(doc.rdrawcraft.is_none());
     assert_eq!(report.kept("foreign_child"), 1);
 }
 
@@ -377,15 +377,16 @@ fn odg_package_diacraft_extension_is_read_from_wherever_it_stands() {
 #[test]
 fn odg_package_limits_doctype_and_utf16() {
     // The cap is 256 MiB: one byte past it is `part_too_large`, with nothing parsed (the XML events say so).
-    let cap = diacraft_container::Limits::default().max_part_bytes as usize;
+    let cap = rdrawcraft_container::Limits::default().max_part_bytes as usize;
     let mut big = Flat::of(&Drawing::a4().page("")).bytes();
     big.resize(cap + 1, b' ');
-    let (result, report) = diacraft_odg::read_partial(&big, &Limits::default());
+    let (result, report) = rdrawcraft_odg::read_partial(&big, &Limits::default());
     assert_eq!(result.err().map(|e| e.class()), Some("part_too_large"));
     assert_eq!(report.work.package.xml_events, 0, "refused before it is parsed");
     // At the cap exactly it is parsed (with a lowered cap, so that the test does not hold a quarter of a gigabyte).
     let small = Flat::of(&Drawing::a4().page("")).bytes();
-    let limits = |n: usize| Limits { container: diacraft_container::Limits { max_part_bytes: n as u64, ..Default::default() }, ..Limits::default() };
+    let limits =
+        |n: usize| Limits { container: rdrawcraft_container::Limits { max_part_bytes: n as u64, ..Default::default() }, ..Limits::default() };
     assert_eq!(read(&small, &limits(small.len())).err().map(|e| e.class()), None);
     assert_eq!(read(&small, &limits(small.len() - 1)).err().map(|e| e.class()), Some("part_too_large"));
     // The reader's cap on a tree: one item past it is `xml_too_complex`, one within it reads.
@@ -558,7 +559,7 @@ fn odg_package_a_tree_of_4000001_items_is_xml_too_complex() {
     // One item fewer is read: it is the limit's own, refused at 4,000,001, not at 4,000,000.
     let mut one_less = base.clone();
     one_less.tail = "<x:a xmlns:x=\"urn:x\"/>".to_owned() + &"<x:a/>".repeat(4_000_000 - items - 3);
-    let (result, report) = diacraft_odg::read_partial(&one_less.bytes(), &Limits::default());
+    let (result, report) = rdrawcraft_odg::read_partial(&one_less.bytes(), &Limits::default());
     assert!(result.is_ok(), "{:?}", result.err().map(|e| e.class()));
     assert_eq!(report.kept("foreign_child"), 4_000_000 - items as u64 - 2);
 }
@@ -588,18 +589,20 @@ fn odg_package_inline_data_in_the_styles_and_fonts_is_kept() {
     assert_eq!(after.matches(&data).count(), 2);
 }
 
-/// DiaCraft's extension is charged to the document's items by its elements, attributes and texts, and to its bytes by every name and value, before it is
+/// RDrawCraft's extension is charged to the document's items by its elements, attributes and texts, and to its bytes by every name and value, before it is
 /// copied into the model.
 #[test]
 fn odg_package_the_extension_is_charged_by_its_items_and_bytes() {
     let base = Flat::of(&Drawing::a4().page(""));
-    let ext = format!("<dc:Data xmlns:dc=\"{}\" dc:version=\"1\"><dc:snap n=\"1\"/>text</dc:Data>", diacraft_doc::DIACRAFT_URN);
+    let ext = format!("<dc:Data xmlns:dc=\"{}\" dc:version=\"1\"><dc:snap n=\"1\"/>text</dc:Data>", rdrawcraft_doc::RDRAWCRAFT_URN);
     let mut with = base.clone();
     with.tail = ext.clone();
     let (a, b) = (base.read().1.work, with.read().1.work);
     // Two elements, three attributes and one text are six items; the bytes of the names and values, in lines of 64 for an item each.
-    let bytes =
-        ["dc:Data", "xmlns:dc", diacraft_doc::DIACRAFT_URN, "dc:version", "1", "dc:snap", "n", "1", "text"].iter().map(|s| s.len()).sum::<usize>();
+    let bytes = ["dc:Data", "xmlns:dc", rdrawcraft_doc::RDRAWCRAFT_URN, "dc:version", "1", "dc:snap", "n", "1", "text"]
+        .iter()
+        .map(|s| s.len())
+        .sum::<usize>();
     // The element's own start-up cost is in the document either way: what the extension adds is it, the line break before it, and its charge.
     let charged = 6 + bytes.div_ceil(64);
     assert!(b.items >= a.items + charged as u64, "{} over {}", b.items, a.items);
@@ -644,7 +647,7 @@ fn odg_package_the_generator_and_the_scale_are_the_first_ones() {
 }
 
 /// `office:meta` is `meta.xml`'s and `office:settings` is `settings.xml`'s, so **the model of a flat drawing holds them as the model of the package of the
-/// same pieces does**: the title, the properties, the fields kept whole (the generator, the statistics) and the settings tree. A flat drawing kept none of it, so a package or a `.diacraft`
+/// same pieces does**: the title, the properties, the fields kept whole (the generator, the statistics) and the settings tree. A flat drawing kept none of it, so a package or a `.rdrawcraft`
 /// file made from the model lost its title, its properties, the generator of the program that made it and its settings; and an `office:meta` that has attributes of its own (as a `meta.xml`
 /// of that shape is) is not read into fields, and is counted as kept in the file.
 #[test]

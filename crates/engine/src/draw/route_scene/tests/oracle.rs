@@ -3,8 +3,8 @@
 
 use std::collections::{BTreeMap, HashSet};
 
-use diacraft_doc::{Document, Owner, ShapeRef, ShapeType, SheetRef};
-use diacraft_route::{Point, Rect};
+use rdrawcraft_doc::{Document, Owner, ShapeRef, ShapeType, SheetRef};
+use rdrawcraft_route::{Point, Rect};
 
 use super::super::Scene;
 use crate::draw::hand::base_route_within;
@@ -68,7 +68,7 @@ pub(super) fn expected(doc: &Document, page: u32, shapes: usize) -> Expected {
         if !shape.del && shape.kind != ShapeType::Guide && reader.is_one_d(&sheet) {
             budget -= 1;
             if reader.is_routed(&sheet) || ends.contains(&shape.id) {
-                let held = reader.resolver().rows_held(&sheet, &diacraft_doc::SectionKey::new("Geometry", Some(0))).unwrap_or(0);
+                let held = reader.resolver().rows_held(&sheet, &rdrawcraft_doc::SectionKey::new("Geometry", Some(0))).unwrap_or(0);
                 let legs = match base_route_within(&reader, &sheet, &reader.pose(&sheet), held) {
                     Ok(Some(points)) => kept(&points),
                     _ => Vec::new(),

@@ -1,8 +1,8 @@
 //! What a scene reads of a page: the obstacles, the wires, the glue, and that a scene put right equals one read whole after each kind of change.
 
-use diacraft_doc::{Cell, CellName, ShapeType, Value};
-use diacraft_route::{Point, Rect};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Cell, CellName, ShapeType, Value};
+use rdrawcraft_route::{Point, Rect};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, ShapeBuilder};
 
 use super::build::{
     add, add_layers, boxed, glue, glue_both, group, line, on_layers, ours, page, page_in, placeable, reglue, remove, row_of_boxes, set_number, shift,
@@ -181,7 +181,7 @@ fn a_scene_put_right_equals_a_fresh_one_after_each_kind_of_change() {
         ],
         glue_both(7, 1, 2),
     );
-    type Edit = (&'static str, fn(&mut diacraft_doc::Document));
+    type Edit = (&'static str, fn(&mut rdrawcraft_doc::Document));
     let edits: Vec<Edit> = vec![
         ("a move", |d| shift(d, 3, 0.5, 2.0)),
         ("a move of a member's group", |d| shift(d, 4, 1.0, 1.0)),

@@ -2,11 +2,11 @@
 //! counted in the units each loop walks ([`ReadWork`]), because a fuzzer finds crashes and misses hangs (and the security finding: a counter
 //! that re-walked another's numbers). The lessons of that finding are the tests: **a loop that depends on the input is charged to a unit, and the charge is linear in what the input holds**:
 //! waypoints, ends on one shape, labels along one route. Nothing here asserts a time: the `#[ignore]`d twins at the end run the same inputs beside a yardstick, by hand, on a quiet machine
-//! (`cargo test -p diacraft-mxfile edge_hostile::timed_ -- --ignored --nocapture --test-threads=1`).
+//! (`cargo test -p rdrawcraft-mxfile edge_hostile::timed_ -- --ignored --nocapture --test-threads=1`).
 
 use std::time::Instant;
 
-use diacraft_mxfile::{DrawioError, Limits, Read, ReadWork, read, read_counted};
+use rdrawcraft_mxfile::{DrawioError, Limits, Read, ReadWork, read, read_counted};
 
 use crate::mapping_vectors::shapes_model::{model, vtx};
 
@@ -245,7 +245,7 @@ fn edges_the_same_page_with_the_room_reads_whole() {
 }
 
 #[test]
-#[ignore = "prints the model bytes and work for each connector kind: cargo test -p diacraft-mxfile edge_hostile::measured_ -- --ignored --nocapture"]
+#[ignore = "prints the model bytes and work for each connector kind: cargo test -p rdrawcraft-mxfile edge_hostile::measured_ -- --ignored --nocapture"]
 fn measured_the_bytes_and_the_work_of_each_kind_of_connector() {
     let shapes = format!("{}{}", vtx("a", "1", "", 0.0, 0.0, 100.0, 50.0), vtx("b", "1", "", 300.0, 100.0, 100.0, 50.0));
     let kinds: [(&str, String); 7] = [

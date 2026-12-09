@@ -13,7 +13,7 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use diacraft_doc::{Document, MAX_SHAPES_PER_PAGE};
+use rdrawcraft_doc::{Document, MAX_SHAPES_PER_PAGE};
 
 use super::page::Page;
 use crate::draw::Problem;
@@ -34,7 +34,7 @@ fn masters_with_ties(doc: &Document) -> HashSet<u32> {
     let mut out = HashSet::new();
     let mut visits = MAX_SHAPES_PER_PAGE;
     for master in doc.masters.iter() {
-        let mut stack: Vec<&diacraft_doc::Shape> = master.shapes.iter().map(|s| &**s).collect();
+        let mut stack: Vec<&rdrawcraft_doc::Shape> = master.shapes.iter().map(|s| &**s).collect();
         while let Some(shape) = stack.pop() {
             if visits == 0 {
                 // Past the most that is looked at, every master is taken to have one: its instances' pages are read.
@@ -52,7 +52,7 @@ fn masters_with_ties(doc: &Document) -> HashSet<u32> {
 }
 
 /// Whether a page has a shape whose `Relationships` could tie it to another: one of its own, or its master's. A page with none is not read.
-fn may_hold_ties(page: &diacraft_doc::Page, masters: &HashSet<u32>) -> bool {
+fn may_hold_ties(page: &rdrawcraft_doc::Page, masters: &HashSet<u32>) -> bool {
     page.shapes.iter().any(|s| s.sheet.cell("Relationships").is_some() || s.master.is_some_and(|m| masters.contains(&m)))
 }
 
@@ -260,8 +260,8 @@ mod tests {
 
     use std::sync::Arc;
 
-    use diacraft_doc::{Cell, CellName, Shape, ShapeType, Sheet, Value};
-    use diacraft_testkit::fixtures::blank_document;
+    use rdrawcraft_doc::{Cell, CellName, Shape, ShapeType, Sheet, Value};
+    use rdrawcraft_testkit::fixtures::blank_document;
 
     use super::*;
     use crate::draw::container::page::{EditWork, Work};
@@ -290,7 +290,7 @@ mod tests {
     }
 
     fn ties_of(doc: &Document, id: u32) -> String {
-        let at = doc.find_shape(diacraft_doc::Owner::Page(1), id).unwrap();
+        let at = doc.find_shape(rdrawcraft_doc::Owner::Page(1), id).unwrap();
         doc.shape(&at).unwrap().sheet.cell("Relationships").and_then(|c| c.formula.text().map(str::to_owned)).unwrap_or_default()
     }
 
@@ -375,10 +375,10 @@ mod tests {
             Cell::with_formula("SUM(DEPENDSON(1,Sheet.1!SheetRef(),Sheet.2!SheetRef()))", Some(Value::from_text("0"))),
         );
         shape.sheet = Arc::new(sheet);
-        doc.add_master(diacraft_doc::Master {
+        doc.add_master(rdrawcraft_doc::Master {
             id: 7,
-            shapes: diacraft_doc::ShapeList::from_vec(vec![Arc::new(shape)]),
-            ..diacraft_doc::Master::default()
+            shapes: rdrawcraft_doc::ShapeList::from_vec(vec![Arc::new(shape)]),
+            ..rdrawcraft_doc::Master::default()
         })
         .unwrap();
         for at in 0..2 {

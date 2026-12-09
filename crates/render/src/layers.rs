@@ -10,8 +10,8 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_color::Rgba;
-use diacraft_doc::{CellAddr, CellName, RowKey, SectionKey, SheetRef, Source};
+use rdrawcraft_color::Rgba;
+use rdrawcraft_doc::{CellAddr, CellName, RowKey, SectionKey, SheetRef, Source};
 
 use crate::read::{Cx, Val};
 
@@ -137,7 +137,7 @@ pub(crate) fn members_of(cx: &Cx<'_, '_>, at: &SheetRef, page: &LayerTable, mast
     }
     match &found.value.source {
         Source::Master(master_shape) => {
-            let diacraft_doc::Owner::Master(id) = master_shape.owner else {
+            let rdrawcraft_doc::Owner::Master(id) = master_shape.owner else {
                 return listed;
             };
             let table = masters.entry(id).or_insert_with(|| LayerTable::read(cx, &SheetRef::Master(id)));

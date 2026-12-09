@@ -13,12 +13,12 @@
 //!   list styles and the data styles) are put in the container their family says. **The automatic styles of the graphic, paragraph and text families are the shapes' own** (what no cell
 //!   reads of the style a shape names): they are not written here, **but for the ones nothing names** (the families `unused` and `unused-styles`: a style with no name, one no
 //!   shape, paragraph or run found, and the second of a name a container holds twice), which are kept whole and written in the automatic styles of the part they came from. **A style written whole is
-//!   written in the form ODF 1.4 takes** ([`super::forms`]): `text:enable-numbering` on its paragraph properties moves into an attribute of DiaCraft's, and a weight, a slant or a
+//!   written in the form ODF 1.4 takes** ([`super::forms`]): `text:enable-numbering` on its paragraph properties moves into an attribute of RDrawCraft's, and a weight, a slant or a
 //!   variant 1.4 lists no value for is written as the value it lists nearest, with the value it had carried.
 //! * **The pages the `.odg` reader made** (a page that holds its master page's name) are written into `content.xml` as the elements they were, `draw:name`, the attributes the reader
 //!   kept and the children it kept whole, and each master page they name is written into `styles.xml` with the attributes it had. **The master page and the page layout the package was
 //!   made with are taken out** when such a page is there: the model's own are put in their place, and the page layout of a master page that the model holds no layout for is made from the
-//!   page's cells. A page that holds no such data (one made in DiaCraft) is written by the splice as a new page, as it always was.
+//!   page's cells. A page that holds no such data (one made in RDrawCraft) is written by the splice as a new page, as it always was.
 //!
 //! Everything is bounded by the caps of a kept part ([`super::containers`]): **each piece is taken from what is left of the cap, by its size, and its copy charged by that size, before
 //! it is made** (a page's kept children were each checked against the cap, which never went down, and charged a byte each, so that a page of many children each under
@@ -32,9 +32,9 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{DefFamily, Definition, Document, Kept, OdfDoc, Page, RawElement, RawNode};
-use diacraft_sheetxml::passthrough::{node_to_tree, to_tree};
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{DefFamily, Definition, Document, Kept, OdfDoc, Page, RawElement, RawNode};
+use rdrawcraft_sheetxml::passthrough::{node_to_tree, to_tree};
 
 use super::{WORDS_KEPT, WORDS_NAMES, element_total, head_total, node_total};
 use crate::limits::Limits;
@@ -607,7 +607,7 @@ pub(super) fn put(
         if part == "styles.xml" { super::sheets::common_styles(doc, &styles_at, limits, work, &mut left)? } else { (Vec::new(), Default::default()) };
     // An automatic drawing-page style goes in the part of the element that names it: a master page's in `styles.xml`, where the master page finds it, and a page's, or one
     // nothing names, in `content.xml`. The reader holds both parts' automatic styles under one word, so the names tell the part.
-    let named_by = |attrs: &diacraft_doc::RawAttrs| attrs.get("draw:style-name").map(str::to_owned);
+    let named_by = |attrs: &rdrawcraft_doc::RawAttrs| attrs.get("draw:style-name").map(str::to_owned);
     work.charge_steps(slots.len().saturating_add(held.styles.len()))?;
     let page_styles: HashSet<String> = slots.iter().filter_map(|p| p.ext.get().and_then(|d| named_by(&d.odf.kept.raw))).collect();
     let master_styles: HashSet<String> = slots
@@ -640,7 +640,7 @@ pub(super) fn put(
         }
     }
     out.styles = out.styles.saturating_add(sheets_written.left);
-    // The dashes of DiaCraft's own name that the style sheets name get their definitions, where the definitions the model holds, as they were read, have none of that name: a
+    // The dashes of RDrawCraft's own name that the style sheets name get their definitions, where the definitions the model holds, as they were read, have none of that name: a
     // style sheet whose line pattern was edited names a dash the file it was read from did not define, and another program draws what the definition says.
     if !sheets_written.dashes.is_empty()
         && let Some(styles) = child_mut(root, "styles")

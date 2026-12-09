@@ -3,10 +3,10 @@
 
 use std::sync::Arc;
 
-use diacraft_container::zip::{Archive, Method};
-use diacraft_container::{Limits as ContainerLimits, Work};
-use diacraft_doc::{Document, ForeignData, Master, Media, Page, RawAttrs, Shape, ShapeList, ShapeType};
-use diacraft_native::{Limits, Opened, State, WriteOptions, read, write};
+use rdrawcraft_container::zip::{Archive, Method};
+use rdrawcraft_container::{Limits as ContainerLimits, Work};
+use rdrawcraft_doc::{Document, ForeignData, Master, Media, Page, RawAttrs, Shape, ShapeList, ShapeType};
+use rdrawcraft_native::{Limits, Opened, State, WriteOptions, read, write};
 
 use crate::zipbuild::{Item, build};
 
@@ -24,7 +24,7 @@ pub fn part(text: &str) -> Vec<u8> {
 
 /// The manifest of a package of `format` and `kind` listing `rows`, as `(path, role, extra attributes)`.
 pub fn manifest(format: &str, kind: &str, rows: &[(&str, &str, &str)]) -> Vec<u8> {
-    let mut text = format!("<diacraft:manifest xmlns:diacraft=\"{NS}\" format=\"{format}\" kind=\"{kind}\" written-by=\"DiaCraft 0.2.0\">\n");
+    let mut text = format!("<diacraft:manifest xmlns:diacraft=\"{NS}\" format=\"{format}\" kind=\"{kind}\" written-by=\"RDrawCraft 0.2.0\">\n");
     for (path, role, extra) in rows {
         let required = if matches!(*role, "document" | "page" | "master") { " required=\"1\"" } else { "" };
         text.push_str(&format!("<diacraft:part path=\"{path}\" role=\"{role}\"{required}{extra}/>\n"));
@@ -252,7 +252,7 @@ pub fn open_ok(bytes: &[u8]) -> (Document, Opened) {
 }
 
 /// The error of a read, or a failure of the test when it read.
-pub fn refused(bytes: &[u8]) -> diacraft_native::NativeError {
+pub fn refused(bytes: &[u8]) -> rdrawcraft_native::NativeError {
     match read(bytes, &limits()) {
         Ok(_) => panic!("the package was read and should have been refused"),
         Err(e) => e,
@@ -323,7 +323,7 @@ pub fn page_showing(id: u32, pictures: &[&Arc<[u8]>]) -> Page {
 /// A drawing of the pages given.
 pub fn drawing_of(pages: Vec<Page>) -> Document {
     let mut doc = Document::new_blank();
-    doc.pages = diacraft_doc::SharedVec::from_vec(pages.into_iter().map(Arc::new).collect());
+    doc.pages = rdrawcraft_doc::SharedVec::from_vec(pages.into_iter().map(Arc::new).collect());
     doc
 }
 
@@ -374,7 +374,7 @@ pub fn first_difference(a: &Document, b: &Document) -> Option<String> {
         .or_else(|| same("fonts", a.fonts == b.fonts))
         .or_else(|| same("sheet", a.sheet == b.sheet))
         .or_else(|| same("passthrough", a.passthrough == b.passthrough))
-        .or_else(|| same("diacraft", a.diacraft == b.diacraft))
+        .or_else(|| same("rdrawcraft", a.rdrawcraft == b.rdrawcraft))
         .or_else(|| same("ext", a.ext == b.ext))
         .or_else(|| same("parts", a.parts == b.parts))
         .or_else(|| same("vsdx", a.vsdx == b.vsdx))

@@ -1,10 +1,10 @@
 //! A container's settings: how it resizes, its margin, whether it is locked, where its heading sits and its style.
 //!
 //! The specifications name the settings of the Container Format tab (Margins, Fit to Contents, Automatic Resize with None, Expand as Needed and Always Fit to Contents, Heading
-//! Style, Lock Container) and no cell a file holds them in. So they are `User` rows of ours, `User.DiaCraftContainer*`, on the container (`stencil/container.rs`), and a
+//! Style, Lock Container) and no cell a file holds them in. So they are `User` rows of ours, `User.RDrawCraftContainer*`, on the container (`stencil/container.rs`), and a
 //! container that has none of them (one a file holds) has the defaults: it expands as needed, with a margin of a quarter inch, unlocked, with no strip of ours.
 
-use diacraft_doc::{Cell, CellAddr, Document, RowKey, Value};
+use rdrawcraft_doc::{Cell, CellAddr, Document, RowKey, Value};
 
 use super::page::Page;
 use crate::draw::{Problem, shape_mut};

@@ -5,14 +5,14 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     CellAddr, CellEdit, Connect, Document, Master, Origin, Owner, RawAttrs, RowKey, ShapeRef, ShapeType, SheetRef, TextPart, Value, WriteOrigin,
 };
-use diacraft_opc::xml;
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
-use diacraft_testkit::package::{self, OD, PK, PageSpec, Pkg, VIS, VsdxBuilder, cell, shape, shape_with};
-use diacraft_vsdx::{Kind, OriginalBytes, Variant, WriteError, WriteOptions, Written, read, write_with};
+use rdrawcraft_opc::xml;
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_testkit::package::{self, OD, PK, PageSpec, Pkg, VIS, VsdxBuilder, cell, shape, shape_with};
+use rdrawcraft_vsdx::{Kind, OriginalBytes, Variant, WriteError, WriteOptions, Written, read, write_with};
 
 use crate::read_ok;
 
@@ -125,7 +125,7 @@ fn a_new_drawing_holds_exactly_the_parts_the_spec_lists_and_reads_back_with_no_w
     assert_eq!(read_ok(&written.bytes).0.styles.len(), 1);
     // The writer's name. The build number's low 16 bits are above 2714.
     let app = text_of(&p, "/docProps/app.xml");
-    assert!(app.contains("<Application>DiaCraft</Application>") && !app.contains("Microsoft"), "{app}");
+    assert!(app.contains("<Application>RDrawCraft</Application>") && !app.contains("Microsoft"), "{app}");
     assert!(app.contains("<vt:lpstr>Page-1</vt:lpstr>"), "{app}");
     let custom = text_of(&p, "/docProps/custom.xml");
     let build: i64 = custom.split("<vt:i4>").nth(1).unwrap().split('<').next().unwrap().parse().unwrap();
@@ -154,7 +154,7 @@ fn a_new_drawing_with_masters_shapes_text_and_connects_reads_back_as_the_model()
         .shape(ShapeBuilder::new(1).master(1).named("Box.1", "Box.1").cell("PinX", "3.50").formula("PinY", "Sheet.2!PinY", "4").text(nasty).set(
             CellAddr::in_row("User", None, RowKey::name("Mine"), "Value"),
             // (A text that says no unit is given `STR` by the writers, `string_units.rs`: the drawing a test expects back says it.)
-            diacraft_doc::Cell::constant(Value::from_text("\"a\"")).with_unit("STR"),
+            rdrawcraft_doc::Cell::constant(Value::from_text("\"a\"")).with_unit("STR"),
         ))
         .shape(ShapeBuilder::new(2).group().cell("PinX", "1").child(ShapeBuilder::new(3).text_parts(vec![
             TextPart::Cp(0),
@@ -358,7 +358,7 @@ fn a_save_with_no_edit_keeps_every_part_but_the_writers_name_and_keeps_the_thumb
     let changed: Vec<&str> = after.iter().filter(|(k, v)| before.get(*k) != Some(*v)).map(|(k, _)| k.as_str()).collect();
     assert_eq!(changed, ["/docProps/app.xml"], "Nothing else differs");
     let app = text_of(&after, "/docProps/app.xml");
-    assert!(app.contains("<Application>DiaCraft</Application>") && !app.contains("Test Writer"), "{app}");
+    assert!(app.contains("<Application>RDrawCraft</Application>") && !app.contains("Test Writer"), "{app}");
     assert!(app.contains("<AppVersion>16.0000</AppVersion>"), "every other element is kept: {app}");
     // The content types and relationships are the same rows.
     let (a, b) = (Package::read(&original, &Limits::default()).unwrap(), Package::read(&written.bytes, &Limits::default()).unwrap());
@@ -385,7 +385,7 @@ fn the_page_names_of_app_xml_follow_the_pages_and_only_those() {
     let after = text_of(&parts(&written.bytes), "/docProps/app.xml");
     assert!(after.contains("<vt:lpstr>B</vt:lpstr>") && !after.contains("<vt:lpstr>A</vt:lpstr>"), "{after}");
     assert!(after.contains("<vt:lpstr>Seiten</vt:lpstr>") && after.contains("<vt:lpstr>Box</vt:lpstr>"), "the label is left as it is: {after}");
-    assert!(after.contains("<Application>DiaCraft</Application>"));
+    assert!(after.contains("<Application>RDrawCraft</Application>"));
     assert_eq!(read_ok(&written.bytes).0.pages.get(0).unwrap().name.as_ref(), "B");
 }
 
@@ -421,7 +421,7 @@ fn shapes_added_taken_out_retexted_and_connected_in_a_page_that_was_read() {
     {
         let first = doc.pages.get(0).unwrap().shapes.get(0).unwrap().clone();
         let mut s = (*first).clone();
-        s.text = Some(Arc::new(diacraft_doc::Text { parts: vec![TextPart::Chars(Arc::from("typed"))], ..Default::default() }));
+        s.text = Some(Arc::new(rdrawcraft_doc::Text { parts: vec![TextPart::Chars(Arc::from("typed"))], ..Default::default() }));
         let mut page = (**doc.pages.get(0).unwrap()).clone();
         page.shapes.set(0, Arc::new(s)).unwrap();
         doc.pages.set(0, Arc::new(page)).unwrap();
@@ -652,7 +652,7 @@ fn a_saved_drawing_reads_back_through_the_reader_and_its_first_save_is_stable() 
     // The new drawing, written, read, and written again from what was read, gives the same page and document parts.
     let doc = DocBuilder::new().page(1, PageBuilder::new().shape(ShapeBuilder::new(1).cell("PinX", "1.50").text("x"))).build();
     let first = write_new(&doc);
-    let (read_doc, _) = read(&first.bytes, &diacraft_vsdx::Limits::default()).unwrap();
+    let (read_doc, _) = read(&first.bytes, &rdrawcraft_vsdx::Limits::default()).unwrap();
     // The returned model is the file's, but for the unknown elements of the document, the font table and the root style, which are the caller's (the
     // skeleton's `DocumentSettings`, the default face it lists for a drawing that names none, and the root of a drawing that came from no file, to which
     // the writer adds the cells a reader would take as another value: the file holds them and the baseline of the next save does not, so that they are no edit).
@@ -693,7 +693,7 @@ fn a_shape_that_has_the_id_of_a_removed_one_but_another_type_or_master_is_one_re
             .build();
         let (mut doc, _) = read_ok(&original);
         let baseline = doc.clone();
-        let mut new = diacraft_doc::Shape::new(2);
+        let mut new = rdrawcraft_doc::Shape::new(2);
         new.kind = kind.clone();
         new.master = master_id;
         let mut page = (**doc.pages.get(0).unwrap()).clone();

@@ -15,20 +15,20 @@
 //! index's promises, **and a read on threads is the read on one**; anything else is a crash the fuzzer reports.
 #![no_main]
 
-use diacraft_container::zip::{Archive, ArchiveWriter, Method};
-use diacraft_odg::{Limits, Variant, read_partial};
+use rdrawcraft_container::zip::{Archive, ArchiveWriter, Method};
+use rdrawcraft_odg::{Limits, Variant, read_partial};
 use libfuzzer_sys::fuzz_target;
 
-/// The package with the namespace of DiaCraft's own markup spelled as builds made before the id moved to `diacraft.app` spelled it (APPID), in every part that holds it. The readers read
+/// The package with the namespace of RDrawCraft's own markup spelled as builds made before the id moved to `diacraft.app` spelled it (APPID), in every part that holds it. The readers read
 /// both spellings as one, so that every law of this target holds of the one as of the other. `None` for bytes that are no package.
 fn spelled_as_before(bytes: &[u8]) -> Option<Vec<u8>> {
     const CURRENT: &str = "urn:app.diacraft:extension";
     const BEFORE: &str = "urn:io.github.one_bit.diacraft:extension";
-    let mut archive = Archive::read(bytes, &diacraft_container::Limits::default()).ok()?;
+    let mut archive = Archive::read(bytes, &rdrawcraft_container::Limits::default()).ok()?;
     let names: Vec<String> = archive.entries().iter().map(|e| e.name.clone()).collect();
     let mut out = ArchiveWriter::new();
     for (at, name) in names.iter().enumerate() {
-        let part = archive.inflate(at, &mut diacraft_container::Work::default()).ok()?;
+        let part = archive.inflate(at, &mut rdrawcraft_container::Work::default()).ok()?;
         let part = match String::from_utf8(part) {
             Ok(text) => text.replace(CURRENT, BEFORE).into_bytes(),
             Err(bytes) => bytes.into_bytes(),
@@ -56,10 +56,10 @@ const STYLES: &str = concat!(
     r#"<style:style style:name="S0" style:family="graphic"><style:graphic-properties draw:fill="solid" svg:stroke-color="&#35;112233"/><style:text-properties fo:font-size="18pt"/></style:style>"#,
     r#"<style:style style:name="P0" style:family="paragraph" style:parent-style-name="S0"><style:paragraph-properties fo:text-align="center"/></style:style>"#,
     r#"<draw:stroke-dash draw:name="D" draw:dots1="1" draw:dots1-length="300%" draw:distance="300%"/>"#,
-    // The markers a line end can name: DiaCraft's own, with and without a band class, and another producer's.
-    r#"<draw:marker draw:name="DiaCraft_20_end_20_4" svg:viewBox="0 0 2000 2000" svg:d="M 1000 0 L 2000 2000 L 0 2000 Z"/>"#,
-    r#"<draw:marker draw:name="DiaCraft_20_end_20_16_20_t23" svg:viewBox="0 0 2000 2000" svg:d="M 1000 0 L 2000 2000 L 0 2000 Z"/>"#,
-    r#"<draw:marker draw:name="DiaCraft_20_end_20_45_20_t99" svg:viewBox="0 0 2000 2000" svg:d="M 1000 0 L 2000 2000 L 0 2000 Z"/>"#,
+    // The markers a line end can name: RDrawCraft's own, with and without a band class, and another producer's.
+    r#"<draw:marker draw:name="RDrawCraft_20_end_20_4" svg:viewBox="0 0 2000 2000" svg:d="M 1000 0 L 2000 2000 L 0 2000 Z"/>"#,
+    r#"<draw:marker draw:name="RDrawCraft_20_end_20_16_20_t23" svg:viewBox="0 0 2000 2000" svg:d="M 1000 0 L 2000 2000 L 0 2000 Z"/>"#,
+    r#"<draw:marker draw:name="RDrawCraft_20_end_20_45_20_t99" svg:viewBox="0 0 2000 2000" svg:d="M 1000 0 L 2000 2000 L 0 2000 Z"/>"#,
     r#"<draw:marker draw:name="Arrow" svg:viewBox="0 0 20 30" svg:d="m10 0-10 30h20z"/>"#,
     // The definitions of every family and a common style that is held beside its cells.
     r#"<draw:hatch draw:name="H" draw:style="single" draw:color="&#35;000000" draw:distance="0.1cm" draw:rotation="450"/>"#,
@@ -337,21 +337,21 @@ fn package_gradient(rest: &[u8]) -> Option<Vec<u8>> {
 }
 
 /// **A sheet's gradient stands in as the cells the renderer reads**, asked of the packages of kind 9, whose rows of `FillGradient` only the reader's stand-in makes (a drawing
-/// of DiaCraft's may carry any rows in its data): each row of `FillGradient` holds `GradientStopColor` and `GradientStopPosition` and no other cell, a place from
+/// of RDrawCraft's may carry any rows in its data): each row of `FillGradient` holds `GradientStopColor` and `GradientStopPosition` and no other cell, a place from
 /// 0 to 1 and a colour of `#RRGGBB`, at most ten rows are live, and `FillGradientDir` is a layout from 0 to 13.
-fn gradient_rows_are_the_renderers(sheet: &diacraft_doc::Sheet) {
-    if let Some(section) = sheet.section(&diacraft_doc::SectionKey::new("FillGradient", None)) {
+fn gradient_rows_are_the_renderers(sheet: &rdrawcraft_doc::Sheet) {
+    if let Some(section) = sheet.section(&rdrawcraft_doc::SectionKey::new("FillGradient", None)) {
         let live = section.rows.iter().filter(|r| !r.del).count();
         assert!(live <= 10, "{live} live rows");
         for row in section.rows.iter().filter(|r| !r.del) {
             assert!(row.cells.keys().all(|k| matches!(k.as_str(), "GradientStopColor" | "GradientStopPosition")));
-            let at = row.cells.get("GradientStopPosition").and_then(|c| c.value.as_ref()).and_then(diacraft_doc::Value::number).expect("a place");
+            let at = row.cells.get("GradientStopPosition").and_then(|c| c.value.as_ref()).and_then(rdrawcraft_doc::Value::number).expect("a place");
             assert!((0.0..=1.0).contains(&at), "a place of {at}");
             let colour = row.cells.get("GradientStopColor").and_then(|c| c.value.as_ref()).map(|v| v.text().to_owned()).expect("a colour");
             assert!(colour.len() == 7 && colour.starts_with('#'), "{colour}");
         }
     }
-    if let Some(dir) = sheet.cell("FillGradientDir").and_then(|c| c.value.as_ref()).and_then(diacraft_doc::Value::number) {
+    if let Some(dir) = sheet.cell("FillGradientDir").and_then(|c| c.value.as_ref()).and_then(rdrawcraft_doc::Value::number) {
         assert!((0.0..=13.0).contains(&dir) && dir.fract() == 0.0, "a layout of {dir}");
     }
 }
@@ -401,12 +401,12 @@ fuzz_target!(|data: &[u8]| {
     // nothing when nothing is counted. A read that is refused says it too, as far as it went.
     let classes = report.not_kept.values().filter(|n| **n > 0).count();
     if classes == 0 {
-        assert!(!report.warnings.iter().any(|w| w == diacraft_odg::NOT_KEPT_HEAD) && report.warned("not_kept") == 0);
+        assert!(!report.warnings.iter().any(|w| w == rdrawcraft_odg::NOT_KEPT_HEAD) && report.warned("not_kept") == 0);
     } else if result.is_ok() {
         assert_eq!(report.warned("not_kept"), 1 + classes as u64);
-        assert_eq!(report.warnings.first().map(String::as_str), Some(diacraft_odg::NOT_KEPT_HEAD));
+        assert_eq!(report.warnings.first().map(String::as_str), Some(rdrawcraft_odg::NOT_KEPT_HEAD));
         for line in report.warnings.iter().take(1 + classes) {
-            assert!(line.chars().count() <= diacraft_odg::NOT_KEPT_LINE_CHARS, "{line}");
+            assert!(line.chars().count() <= rdrawcraft_odg::NOT_KEPT_LINE_CHARS, "{line}");
         }
     }
     if let Ok(doc) = result {
@@ -420,23 +420,23 @@ fuzz_target!(|data: &[u8]| {
             assert_eq!(report.variant, kind, "a read says what kind the package is");
         }
         // The form is what the first bytes say, and a flat drawing holds no package.
-        assert_eq!(report.form, diacraft_odg::Form::of(&bytes));
-        if report.form == diacraft_odg::Form::Flat {
+        assert_eq!(report.form, rdrawcraft_odg::Form::of(&bytes));
+        if report.form == rdrawcraft_odg::Form::Flat {
             assert_eq!(report.work.package.inflated, 0);
         }
         // `sniff` and `read` agree on what is a drawing, for a flat drawing too: a file that sniffs as a kind reads as that kind, or as a drawing with the
         // warning `mimetype_irregular` (a flat file that says nothing it knows).
-        if let Some(sniffed) = diacraft_odg::sniff(&bytes) {
+        if let Some(sniffed) = rdrawcraft_odg::sniff(&bytes) {
             assert!(report.variant == Some(sniffed) || report.warned("mimetype_irregular") > 0, "{sniffed:?} {:?}", report.variant);
         }
         assert!(doc.check_limits().is_ok());
-        // **The languages**: a `LangID` the reader makes is a language tag in canonical case or `x-none` (a value of a drawing of DiaCraft's may be any text, so only
-        // the packages that carry no DiaCraft data are held to it), and `DocLangID`, when the read makes it, is the tag `dc:language` says.
+        // **The languages**: a `LangID` the reader makes is a language tag in canonical case or `x-none` (a value of a drawing of RDrawCraft's may be any text, so only
+        // the packages that carry no RDrawCraft data are held to it), and `DocLangID`, when the read makes it, is the tag `dc:language` says.
         if data.first() == Some(&12) {
-            let tag_or_none = |text: &str| text == "x-none" || diacraft_doc::lang::parse(text).is_ok_and(|tag| tag.as_str() == text);
-            let mut sheets: Vec<&diacraft_doc::Sheet> = doc.styles.iter().map(|s| &*s.sheet).collect();
+            let tag_or_none = |text: &str| text == "x-none" || rdrawcraft_doc::lang::parse(text).is_ok_and(|tag| tag.as_str() == text);
+            let mut sheets: Vec<&rdrawcraft_doc::Sheet> = doc.styles.iter().map(|s| &*s.sheet).collect();
             for page in doc.pages.iter() {
-                let mut stack: Vec<&diacraft_doc::Shape> = page.shapes.iter().map(|s| s.as_ref()).collect();
+                let mut stack: Vec<&rdrawcraft_doc::Shape> = page.shapes.iter().map(|s| s.as_ref()).collect();
                 while let Some(shape) = stack.pop() {
                     sheets.push(&shape.sheet);
                     stack.extend(shape.children.iter().map(|c| c.as_ref()));
@@ -453,7 +453,7 @@ fuzz_target!(|data: &[u8]| {
             }
             if let Some(id) = doc.sheet.cell("DocLangID").and_then(|c| c.value.as_ref()) {
                 assert!(
-                    diacraft_doc::lang::parse(id.text()).is_ok() && doc.props.language.as_deref() == Some(id.text()),
+                    rdrawcraft_doc::lang::parse(id.text()).is_ok() && doc.props.language.as_deref() == Some(id.text()),
                     "DocLangID {:?}",
                     id.text()
                 );
@@ -464,13 +464,13 @@ fuzz_target!(|data: &[u8]| {
         let mut numbers = std::collections::HashSet::new();
         for c in doc.comments.iter() {
             assert!(numbers.insert(c.id), "a comment's number is its own");
-            assert!(c.text.len() <= diacraft_doc::MAX_COMMENT_TEXT_BYTES);
+            assert!(c.text.len() <= rdrawcraft_doc::MAX_COMMENT_TEXT_BYTES);
             if let Some(parent) = c.parent {
                 let to = doc.comments.get(parent).expect("a reply answers a comment that is there");
                 assert!(to.parent.is_none() && (to.page, to.shape) == (c.page, c.shape), "a thread is one level deep and on one page and shape");
             }
         }
-        assert!(doc.comments.len() <= diacraft_doc::MAX_COMMENTS && doc.comments.authors().count() <= diacraft_doc::MAX_COMMENT_AUTHORS);
+        assert!(doc.comments.len() <= rdrawcraft_doc::MAX_COMMENTS && doc.comments.authors().count() <= rdrawcraft_doc::MAX_COMMENT_AUTHORS);
         let mut taken = 0usize;
         for at in 0..report.index.pages() {
             let (places, total) = report.index.page(at).expect("an index page").comments();
@@ -483,13 +483,13 @@ fuzz_target!(|data: &[u8]| {
         let mut names = std::collections::HashSet::new();
         for part in doc.parts.iter() {
             assert!(names.insert(part.name.clone()), "a part is held once");
-            assert_eq!(part.format, diacraft_doc::Format::Odf);
+            assert_eq!(part.format, rdrawcraft_doc::Format::Odf);
             assert!(!matches!(&*part.name, "mimetype" | "META-INF/manifest.xml" | "content.xml" | "styles.xml"));
             assert!(!part.name.ends_with('/') || part.bytes.is_empty());
         }
         assert!(doc.parts.iter().map(|p| p.bytes.len() as u64).sum::<u64>() <= limits.max_media_bytes);
         assert!(doc.fonts.len() <= 65_536);
-        if report.form == diacraft_odg::Form::Flat {
+        if report.form == rdrawcraft_odg::Form::Flat {
             assert!(doc.parts.is_empty());
         }
         // What the model holds of the constructs its cells do not say: a style sheet's text values are stamped by their row, its other values are of the groups
@@ -504,25 +504,25 @@ fuzz_target!(|data: &[u8]| {
             let row = |section: &str| {
                 style
                     .sheet
-                    .section(&diacraft_doc::SectionKey::new(section, None))
-                    .and_then(|s| s.row(&diacraft_doc::RowKey::Ix(0)))
-                    .map_or_else(diacraft_doc::Row::default, |r| (**r).clone())
+                    .section(&rdrawcraft_doc::SectionKey::new(section, None))
+                    .and_then(|s| s.row(&rdrawcraft_doc::RowKey::Ix(0)))
+                    .map_or_else(rdrawcraft_doc::Row::default, |r| (**r).clone())
             };
             let (paragraph, run) = (row("Paragraph"), row("Character"));
             for value in &data.odf.text_held {
                 let row = if value.group.is_paragraph() { &paragraph } else { &run };
-                assert_eq!(value.stamp, Some(diacraft_doc::stamp_text_group(row, value.group)));
+                assert_eq!(value.stamp, Some(rdrawcraft_doc::stamp_text_group(row, value.group)));
             }
             for held in &data.odf.held {
-                assert!(!matches!(held.group, diacraft_doc::HeldGroup::Frame | diacraft_doc::HeldGroup::Glue | diacraft_doc::HeldGroup::Geometry));
+                assert!(!matches!(held.group, rdrawcraft_doc::HeldGroup::Frame | rdrawcraft_doc::HeldGroup::Glue | rdrawcraft_doc::HeldGroup::Geometry));
             }
         }
         assert_eq!(report.index.pages(), doc.pages.len());
         for (at, page) in doc.pages.iter().enumerate() {
             let index = report.index.page(at).expect("an index page for each page");
             // A group's members are modelled shapes of the page too.
-            let mut all: Vec<&diacraft_doc::Shape> = Vec::new();
-            let mut stack: Vec<&diacraft_doc::Shape> = page.shapes.iter().map(|s| s.as_ref()).collect();
+            let mut all: Vec<&rdrawcraft_doc::Shape> = Vec::new();
+            let mut stack: Vec<&rdrawcraft_doc::Shape> = page.shapes.iter().map(|s| s.as_ref()).collect();
             while let Some(shape) = stack.pop() {
                 all.push(shape);
                 stack.extend(shape.children.iter().map(|c| c.as_ref()));
@@ -541,20 +541,20 @@ fuzz_target!(|data: &[u8]| {
                 // units held are the six a length is written in.
                 if let Some(data) = shape.ext.get() {
                     for held in &data.odf.held {
-                        if held.group == diacraft_doc::HeldGroup::Frame {
+                        if held.group == rdrawcraft_doc::HeldGroup::Frame {
                             assert!(held.stamp.is_none());
                         }
-                        assert!(held.group != diacraft_doc::HeldGroup::Glue, "a glue point is held on its row");
+                        assert!(held.group != rdrawcraft_doc::HeldGroup::Glue, "a glue point is held on its row");
                     }
                     for (_, unit) in data.odf.units.iter() {
                         assert!(["cm", "mm", "in", "pt", "pc", "px"].contains(&unit), "{unit}");
                     }
                 }
                 // A glue point's value is stamped by the row it is on, whole.
-                if let Some(section) = shape.sheet.section(&diacraft_doc::SectionKey::new("Connection", None)) {
+                if let Some(section) = shape.sheet.section(&rdrawcraft_doc::SectionKey::new("Connection", None)) {
                     for row in section.rows.iter() {
                         if let Some(held) = row.ext.get().and_then(|d| d.odf.held.clone()) {
-                            assert_eq!(held.stamp, Some(diacraft_doc::stamp_row(row)));
+                            assert_eq!(held.stamp, Some(rdrawcraft_doc::stamp_row(row)));
                         }
                     }
                 }
@@ -563,7 +563,7 @@ fuzz_target!(|data: &[u8]| {
                     for (first, paragraph) in text.paragraphs.iter().enumerate() {
                         assert!(paragraph.style.stamp.is_some() && paragraph.characters.is_some());
                         assert!(paragraph.runs.iter().all(|run| run.from <= run.to));
-                        assert!(paragraph.levels.len() <= diacraft_doc::MAX_LIST_LEVELS);
+                        assert!(paragraph.levels.len() <= rdrawcraft_doc::MAX_LIST_LEVELS);
                         if first == 0 {
                             assert!(paragraph.levels.iter().all(|l| l.list.is_some() && l.item.is_some()));
                         }
@@ -573,14 +573,14 @@ fuzz_target!(|data: &[u8]| {
                     }
                 }
                 // The rows of a `Connection` section have one `IX` each.
-                if let Some(section) = shape.sheet.section(&diacraft_doc::SectionKey::new("Connection", None)) {
+                if let Some(section) = shape.sheet.section(&rdrawcraft_doc::SectionKey::new("Connection", None)) {
                     let mut seen = std::collections::HashSet::new();
                     assert!(section.rows.iter().all(|r| seen.insert(r.ix)));
                 }
             }
             // A glued end's `ToPart` is 3 or 100 plus a row a section holds, never a saturated number.
             for connect in page.connects.iter() {
-                assert!(connect.to_part.is_none_or(|p| p == 3 || (100..100 + diacraft_doc::MAX_ROWS_PER_SECTION as u32).contains(&p)));
+                assert!(connect.to_part.is_none_or(|p| p == 3 || (100..100 + rdrawcraft_doc::MAX_ROWS_PER_SECTION as u32).contains(&p)));
             }
         }
     }

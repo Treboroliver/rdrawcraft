@@ -3,18 +3,18 @@
 //!
 //! Lengths are paper inches, as the commands and the window use them. A page built here has its cells in drawing units, as a file's does.
 
-use diacraft_doc::{Document, RowKey, ShapeType};
-use diacraft_engine::draw::{DropInfo, connection_points, connection_points_within, drop_shape};
-use diacraft_engine::snap::guides::add_guide;
-use diacraft_engine::snap::{
+use rdrawcraft_doc::{Document, RowKey, ShapeType};
+use rdrawcraft_engine::draw::{DropInfo, connection_points, connection_points_within, drop_shape};
+use rdrawcraft_engine::snap::guides::add_guide;
+use rdrawcraft_engine::snap::{
     Anchor, Axis, Glue, MAX_BUILD_ELEMENTS, MAX_BUILD_POINTS, MAX_BUILD_WORK, MAX_CANDIDATES, MAX_CONNECTION_ROWS_PER_QUERY, MAX_CONSTRUCTOR_BYTES,
     MAX_GATHERS, MAX_GUIDES, MAX_LIBRARY_QUERIES, MAX_TARGET_PIECES, MAX_TARGET_POINTS, Query, Rect, STRENGTH_MAX, SnapPage, SnapSettings, Snapped,
     Strength, Subject, Target, Use,
     index::{MAX_INDEXED, MAX_VISITS},
     snap,
 };
-use diacraft_engine::stencil::find_master;
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_engine::stencil::find_master;
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
 
 const LETTER: (f64, f64) = (11.0, 8.5);
 const A4: (f64, f64) = (11.693_307_086_614_17, 8.267_716_535_433_07);
@@ -457,13 +457,13 @@ fn a_geometry_section_that_says_no_snap_is_not_a_target() {
     let corner = (4.0 + info.width / 2.0, 4.0 + info.height / 2.0);
     let p = (corner.0 + 0.05, corner.1 + 0.05);
     assert!(snap_point(&doc, &only(|s| s.glue_vertices = true), p, Use::Connect, &[]).glue.is_some());
-    let at = doc.find_shape(diacraft_doc::Owner::Page(1), info.id).unwrap();
-    let sheet = diacraft_doc::SheetRef::Shape(at);
+    let at = doc.find_shape(rdrawcraft_doc::Owner::Page(1), info.id).unwrap();
+    let sheet = rdrawcraft_doc::SheetRef::Shape(at);
     doc.write_cell(
         &sheet,
-        &diacraft_doc::CellAddr::in_section("Geometry", Some(0), "NoSnap"),
-        diacraft_doc::CellEdit::Value(diacraft_doc::Value::from_text("1")),
-        diacraft_doc::WriteOrigin::Drawing,
+        &rdrawcraft_doc::CellAddr::in_section("Geometry", Some(0), "NoSnap"),
+        rdrawcraft_doc::CellEdit::Value(rdrawcraft_doc::Value::from_text("1")),
+        rdrawcraft_doc::WriteOrigin::Drawing,
     )
     .unwrap();
     assert!(snap_point(&doc, &only(|s| s.glue_vertices = true), p, Use::Connect, &[]).glue.is_none());
@@ -739,7 +739,7 @@ fn sixty_four_stacked_instances_of_a_master_of_100000_rows_merge_no_row_to_snap_
     // A section's rows are counted over the shape, its master and the styles before any is merged, and a section past the cap is
     // not read. 64 instances of a master of 100,000 rows in each of two sections were 12.8 million rows for one query.
     let doc = instances_of_a_big_master(64, 100_000, ShapeType::Shape);
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let page = SnapPage::read(&doc, 1).unwrap();
     let settings = every_shape_target();
     let corner = (5.5, 4.5);
@@ -758,13 +758,13 @@ fn sixty_four_stacked_instances_of_a_master_of_100000_rows_merge_no_row_to_snap_
             out.examined,
             out.visited,
             out.points,
-            diacraft_doc::work::rows_merged()
+            rdrawcraft_doc::work::rows_merged()
         );
         // Measured 320 over the call's library queries (the engine's budgets are the call's, summed); was 4 * 64 on three windows.
         assert!(out.visited <= MAX_GATHERS * MAX_VISITS && out.examined <= 5 * 64 && out.points <= MAX_TARGET_POINTS, "{what}: {out:?}");
     }
     // Nothing was merged: the counts of the raw rows say the sections are too big, before any is.
-    let merged = diacraft_doc::work::rows_merged();
+    let merged = rdrawcraft_doc::work::rows_merged();
     assert_eq!(merged, 0, "the snaps merged {merged} rows");
     let _ = page;
 }
@@ -773,12 +773,12 @@ fn sixty_four_stacked_instances_of_a_master_of_100000_rows_merge_no_row_to_snap_
 fn guides_past_the_cap_that_are_instances_of_a_big_master_cost_nothing() {
     // H1: the cap comes before the read of a guide, and a guide's section of many rows is skipped before any row is merged.
     let doc = instances_of_a_big_master(MAX_GUIDES as u32 + 500, 100_000, ShapeType::Guide);
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let page = SnapPage::read(&doc, 1).unwrap();
     assert_eq!(page.scanned, MAX_GUIDES + 500);
     assert_eq!(page.guides.len(), MAX_GUIDES, "the line through the pin along its angle, for a guide whose section is no guide's");
     assert_eq!(page.guides_left_out, 500, "the ones past the cap are counted and not read");
-    assert_eq!(diacraft_doc::work::rows_merged(), 0);
+    assert_eq!(rdrawcraft_doc::work::rows_merged(), 0);
 }
 
 #[test]
@@ -786,9 +786,9 @@ fn a_windows_read_of_connection_points_is_capped_before_any_row_is_merged() {
     // The window reads a shape's points (View > Connection Points, the Connector tool) as the snap does: a section of more rows than
     // the cap, counted over the shape and its master, is not read.
     let doc = instances_of_a_big_master(2, 300, ShapeType::Shape);
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     assert_eq!(connection_points_within(&doc, 1, 100, 299), None, "300 rows over a cap of 299: not read");
-    assert_eq!(diacraft_doc::work::rows_merged(), 0, "and nothing merged to find that out");
+    assert_eq!(rdrawcraft_doc::work::rows_merged(), 0, "and nothing merged to find that out");
     let read = connection_points_within(&doc, 1, 100, 300).expect("300 rows within a cap of 300");
     assert_eq!(read.len(), 300);
     assert_eq!(read, connection_points(&doc, 1, 100), "the same points as the read with no cap");
@@ -798,7 +798,7 @@ fn a_windows_read_of_connection_points_is_capped_before_any_row_is_merged() {
 /// Shapes `(id, x, y, w, h)` as `page_of` takes them, then the query: a box over `(5, 4)`. → what the query did.
 fn box_query_over(shapes: &[(u32, f64, f64, f64, f64)], settings: &SnapSettings) -> Snapped {
     let doc = plain_page(shapes);
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let page = SnapPage::read(&doc, 1).unwrap();
     let q =
         Query { subject: Subject::Box(Rect { x0: 4.62, y0: 3.62, x1: 5.62, y1: 4.12 }), using: Use::Place, moving: &[], own_points: &[], zoom: 96.0 };
@@ -923,17 +923,17 @@ fn the_places_of_the_other_shapes_pull_a_box_only_when_the_switches_and_the_page
     assert!(snap_box(&doc, &vertices, r, &[a.id]).hits.is_empty());
     // A resize pulls the edges it moves, and no place.
     let page = SnapPage::read(&doc, 1).unwrap();
-    let edges = diacraft_engine::snap::Edges { left: true, bottom: true, right: false, top: false };
+    let edges = rdrawcraft_engine::snap::Edges { left: true, bottom: true, right: false, top: false };
     let q = Query { subject: Subject::Edges(r, edges), using: Use::Place, moving: &[], own_points: &[], zoom: 96.0 };
     assert!(snap(&doc, &page, &vertices, &q).hits.is_empty());
     // `InhibitSnap` on the page keeps the shapes out of it, as for every other target of a shape.
     let mut inhibited = doc.clone();
     inhibited
         .write_cell(
-            &diacraft_doc::SheetRef::Page(1),
-            &diacraft_doc::CellAddr::direct("InhibitSnap"),
-            diacraft_doc::CellEdit::Value(diacraft_doc::Value::from_text("1")),
-            diacraft_doc::WriteOrigin::Drawing,
+            &rdrawcraft_doc::SheetRef::Page(1),
+            &rdrawcraft_doc::CellAddr::direct("InhibitSnap"),
+            rdrawcraft_doc::CellEdit::Value(rdrawcraft_doc::Value::from_text("1")),
+            rdrawcraft_doc::WriteOrigin::Drawing,
         )
         .unwrap();
     assert!(snap_box(&inhibited, &vertices, r, &[]).hits.is_empty());
@@ -968,7 +968,7 @@ fn sixty_four_stacked_instances_of_a_master_with_huge_constructors_build_none_of
     // the 16 shapes a query looks into. The budget is charged before a section is parsed, from the length of its text.
     let doc = stacked_instances_of(master_of_constructors(40_000, 40_000), 64, 1.0, ShapeType::Shape);
     let settings = every_shape_target();
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let p = (5.54, 4.53);
     for (what, out) in [
         ("connect", snap_point(&doc, &settings, p, Use::Connect, &[])),
@@ -983,7 +983,7 @@ fn sixty_four_stacked_instances_of_a_master_with_huge_constructors_build_none_of
         assert_eq!((out.pieces, out.flattened), (0, 0), "{what}");
     }
     // The rows were few, and so were the rows merged.
-    assert!(diacraft_doc::work::rows_merged() <= 3 * 16 * 3, "{}", diacraft_doc::work::rows_merged());
+    assert!(rdrawcraft_doc::work::rows_merged() <= 3 * 16 * 3, "{}", rdrawcraft_doc::work::rows_merged());
 }
 
 #[test]
@@ -1097,10 +1097,10 @@ fn at_the_caps_a_query_merges_no_more_rows_than_its_budget_whatever_the_shapes_h
         ("box", Subject::Box(Rect { x0: 5.53, y0: 3.03, x1: 6.53, y1: 4.03 }), Use::Place),
     ] {
         let page = SnapPage::read(&doc, 1).unwrap();
-        diacraft_doc::work::reset();
+        rdrawcraft_doc::work::reset();
         let q = Query { subject, using, moving: &[], own_points: &[], zoom: 96.0 };
         let out = snap(&doc, &page, &settings, &q);
-        let merged = diacraft_doc::work::rows_merged();
+        let merged = rdrawcraft_doc::work::rows_merged();
         eprintln!("{what}: rows merged {merged} (budget {budget}), outline {:?}", out.outline);
         assert!(merged <= budget, "{what}: {merged} rows merged, the budget is {budget}");
         assert!(out.outline.rows <= MAX_BUILD_POINTS && out.outline.points <= MAX_BUILD_POINTS, "{what}: {:?}", out.outline);
@@ -1128,24 +1128,24 @@ fn a_master_of_8000_sections_is_not_listed_for_the_guides_or_the_shapes_that_inh
         m
     };
     let guides = stacked_instances_of(many_sections(), MAX_GUIDES as u32, 1.0, ShapeType::Guide);
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let page = SnapPage::read(&guides, 1).unwrap();
     assert_eq!(page.scanned, MAX_GUIDES);
-    assert_eq!(diacraft_doc::work::sections_merged(), 0, "no section was merged");
-    assert_eq!(diacraft_doc::work::rows_merged(), 0);
+    assert_eq!(rdrawcraft_doc::work::sections_merged(), 0, "no section was merged");
+    assert_eq!(rdrawcraft_doc::work::rows_merged(), 0);
     assert_eq!(page.guides.len(), MAX_GUIDES, "a guide whose sections are no guide's is the line through its pin along its angle");
     // The shapes that inherit it: a query lists none of the sections.
     let shapes = stacked_instances_of(many_sections(), 16, 1.0, ShapeType::Shape);
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let out = snap_point(&shapes, &every_shape_target(), (5.54, 4.53), Use::Connect, &[]);
-    assert_eq!(diacraft_doc::work::sections_merged(), 0, "{out:?}");
+    assert_eq!(rdrawcraft_doc::work::sections_merged(), 0, "{out:?}");
     assert_eq!((out.outline.built, out.outline.rows), (0, 0), "{out:?}");
     assert!(out.outline.left_out >= 1 && out.truncated, "{out:?}");
     // A shape with a few sections is listed as before (the cap is of the sections a sheet holds, not a reading of them).
     let few = stacked_instances_of(master_at_the_caps(8, 3, 0), 2, 1.0, ShapeType::Shape);
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let out = snap_point(&few, &every_shape_target(), (5.54, 4.53), Use::Connect, &[]);
-    assert!(diacraft_doc::work::sections_merged() > 0 && out.outline.built == 2 * 8, "{:?}", out.outline);
+    assert!(rdrawcraft_doc::work::sections_merged() > 0 && out.outline.built == 2 * 8, "{:?}", out.outline);
 }
 
 #[test]
@@ -1238,7 +1238,7 @@ fn random_queries_on_a_page_of_real_shapes_give_finite_numbers_and_never_panic()
     let mut rng = Rng(0x9E37_79B9_7F4A_7C15);
     for _ in 0..4_000 {
         let mut settings = SnapSettings::none();
-        for i in 0..diacraft_engine::snap::OPTIONS.len() {
+        for i in 0..rdrawcraft_engine::snap::OPTIONS.len() {
             settings.put(i, rng.flag());
         }
         // The switches are mostly on.
@@ -1250,7 +1250,7 @@ fn random_queries_on_a_page_of_real_shapes_give_finite_numbers_and_never_panic()
             1 => Subject::Box(Rect::of((x, y), (x + rng.between(0.0, 3.0), y + rng.between(0.0, 3.0)))),
             _ => Subject::Edges(
                 Rect::of((x, y), (x + rng.between(0.0, 3.0), y + rng.between(0.0, 3.0))),
-                diacraft_engine::snap::Edges { left: rng.flag(), bottom: rng.flag(), right: rng.flag(), top: rng.flag() },
+                rdrawcraft_engine::snap::Edges { left: rng.flag(), bottom: rng.flag(), right: rng.flag(), top: rng.flag() },
             ),
         };
         let zoom = [0.001, 12.0, 96.0, 768.0, 1.0e6][(rng.next() % 5) as usize];
@@ -1261,6 +1261,6 @@ fn random_queries_on_a_page_of_real_shapes_give_finite_numbers_and_never_panic()
         assert_consistent(subject, &out);
         assert!(out.visited <= MAX_GATHERS * MAX_VISITS && out.points <= MAX_TARGET_POINTS, "{settings:?}: {out:?}");
         assert!(out.hits.len() <= 2);
-        assert!(out.candidates <= diacraft_engine::snap::MAX_CANDIDATES);
+        assert!(out.candidates <= rdrawcraft_engine::snap::MAX_CANDIDATES);
     }
 }

@@ -27,7 +27,7 @@
 //! * [`connectors`]: add a connector glued at its ends, move an end. **Glue** is a `Connect` row and a formula on the end cell that names
 //!   the target's connection point (`PAR(PNT(Sheet.<id>!Connections.X<n>,Sheet.<id>!Connections.Y<n>))`), so a recalculation moves the end.
 //! * [`route`]: the right-angle route, written as `Geometry` rows with values after each recalculation.
-//! * [`routable`]: the cells that make a connector one the VSDX application routes again, `ObjType` 2 and `GlueType` 2, which a connector made here holds and one of DiaCraft's that lacks
+//! * [`routable`]: the cells that make a connector one the VSDX application routes again, `ObjType` 2 and `GlueType` 2, which a connector made here holds and one of RDrawCraft's that lacks
 //!   them is given when it is routed again, saved across to a VSDX type or saved with Save As from a VSDX file.
 //! * [`obstacle`]: which shapes a route goes round (placeable by `ObjType`, a group of members, hidden layers, guides) and the write that gluing a connector makes
 //!   [`behavior`]: the Behavior dialog's Placement tab as cells, `shape.behavior` and `shape.set_behavior`.
@@ -129,7 +129,7 @@ pub mod worked;
 
 use std::sync::Arc;
 
-use diacraft_doc::{CellAddr, CellEdit, CellWrite, DocError, Document, Owner, Shape, ShapeRef, SheetRef, WriteOrigin, WriteOutcome};
+use rdrawcraft_doc::{CellAddr, CellEdit, CellWrite, DocError, Document, Owner, Shape, ShapeRef, SheetRef, WriteOrigin, WriteOutcome};
 
 use crate::error::EngineError;
 
@@ -281,7 +281,7 @@ pub fn require_shape_ref(doc: &Document, page: u32, id: u32) -> Result<ShapeRef,
 }
 
 /// The page, to change.
-pub(crate) fn page_mut(doc: &mut Document, page: u32) -> Option<&mut diacraft_doc::Page> {
+pub(crate) fn page_mut(doc: &mut Document, page: u32) -> Option<&mut rdrawcraft_doc::Page> {
     let at = doc.pages.iter().position(|p| p.id == page)?;
     doc.pages.get_mut(at).map(Arc::make_mut)
 }
@@ -312,12 +312,12 @@ pub(crate) fn write_cells(doc: &mut Document, writes: Vec<(SheetRef, CellAddr, C
 /// Sets a length cell directly under `sheet`, the way a drag does: a cell whose formula is `BOUND(...)` or `SETATREF(...)` keeps it and
 /// passes the number on, any other becomes a value of its own. A guarded cell is an error.
 pub(crate) fn write_length(doc: &mut Document, sheet: &SheetRef, name: &str, value: f64) -> Result<(), Problem> {
-    write_quantity(doc, sheet, name, &diacraft_units::Quantity::new(value, diacraft_units::Unit::Inch))
+    write_quantity(doc, sheet, name, &rdrawcraft_units::Quantity::new(value, rdrawcraft_units::Unit::Inch))
 }
 
 /// [`write_length`] for any quantity (an angle in radians, a flip's 0 or 1).
-pub(crate) fn write_quantity(doc: &mut Document, sheet: &SheetRef, name: &str, quantity: &diacraft_units::Quantity) -> Result<(), Problem> {
-    match diacraft_calc::write_value(doc, sheet, &CellAddr::direct(name), quantity, WriteOrigin::Drawing)? {
+pub(crate) fn write_quantity(doc: &mut Document, sheet: &SheetRef, name: &str, quantity: &rdrawcraft_units::Quantity) -> Result<(), Problem> {
+    match rdrawcraft_calc::write_value(doc, sheet, &CellAddr::direct(name), quantity, WriteOrigin::Drawing)? {
         WriteOutcome::Written => Ok(()),
         WriteOutcome::KeptGuarded | WriteOutcome::Skipped => {
             Err(Problem::failed(format!("`{name}` is protected by GUARD and cannot be changed by a drag")))

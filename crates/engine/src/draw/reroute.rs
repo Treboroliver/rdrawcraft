@@ -1,8 +1,8 @@
 //! Which connectors are routed again after an edit, and which keep the route they have.
 //!
 //! Our rule (it replaces for the connectors a command moves). A connector is *routed again*
-//! (`route.rs`) when a command has moved one of its ends and one of its ends is glued, whether DiaCraft made it or a file did. A connector made
-//! by DiaCraft (it has `User.DiaCraftRoute`) is also routed when the command is about it (`connector.add`, `connector.reconnect`), whatever moved.
+//! (`route.rs`) when a command has moved one of its ends and one of its ends is glued, whether RDrawCraft made it or a file did. A connector made
+//! by RDrawCraft (it has `User.RDrawCraftRoute`) is also routed when the command is about it (`connector.add`, `connector.reconnect`), whatever moved.
 //! The rows a reroute writes replace the connector's `Geometry` section 0 rows and nothing else of the connector but its label (`label.rs`).
 //!
 //! **When a route is fixed** (the connector's ends still follow what they are glued to, by their formulas, and the route follows its ends square, below):
@@ -28,7 +28,7 @@
 //! **What the crossing test costs** (the security scan's findings). The test of a fixed route set to 1 or 3 is a **try**, as a routing is
 //! (`settle::route_after_within`): it counts against the most connectors an edit tries (a refit of a group's [`super::MAX_REROUTED`], a plain edit's
 //! [`super::MAX_ROUTED_PER_EDIT`]), and a connector past them keeps its route and is said, as one not routed again is. A test reads at most [`MAX_CROSSING_ROWS`] rows
-//! of the route; **a route of more is held not to cross, and keeps the route it has, unread** (no route a person or DiaCraft draws has that many, line jumps and all).
+//! of the route; **a route of more is held not to cross, and keeps the route it has, unread** (no route a person or RDrawCraft draws has that many, line jumps and all).
 //!
 //! **What the tests and the routings of a call share** (a move of the shape ten thousand connectors were glued to searched the page three times for each
 //! connector it routed and passed over the page's `Connect` rows twice, 300 million shapes visited in 6.9 s): the glue of the ends of every connector the call tries
@@ -38,7 +38,7 @@
 
 use std::collections::{BTreeSet, HashMap, HashSet};
 
-use diacraft_doc::{CellAddr, CellEdit, Document, ShapeRef, SheetRef, Value};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, ShapeRef, SheetRef, Value};
 
 use super::Problem;
 use super::connectors::{EndFacts, TO_PART_BASE};
@@ -54,7 +54,7 @@ use super::style::{PathStyle, path_style};
 const SAME_PLACE: f64 = 1.0e-9;
 
 /// The most rows of a fixed route the crossing test reads: 16 times the most points a hand edit gives a route ([`MAX_HAND_POINTS`]), room for line jumps
-/// on its legs. A route of more rows is no route a person or DiaCraft drew: it is not read, and is held not to cross.
+/// on its legs. A route of more rows is no route a person or RDrawCraft drew: it is not read, and is held not to cross.
 pub const MAX_CROSSING_ROWS: usize = 16 * MAX_HAND_POINTS;
 
 /// The most rows of `Connection` sections the crossing tests and the routings of one call read, over the shapes the ends are glued to, each shape once (and as many
@@ -511,8 +511,8 @@ mod tests {
     fn the_glue_of_the_connectors_tested_is_one_pass_over_the_connect_rows_and_one_walk_of_the_page() {
         use std::sync::Arc;
 
-        use diacraft_doc::{Connect, Connects};
-        use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+        use rdrawcraft_doc::{Connect, Connects};
+        use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
         let wires = 500_u32;
         let mut page = PageBuilder::new();

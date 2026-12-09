@@ -4,9 +4,9 @@
 //! `connector.line_jumps` that hold only what the person changed, and Cancel and Escape send nothing. What a test checks is the document the dialog
 //! changed through those commands, and what `ui.inspect` and `ui.elements` report of the tab.
 
-use diacraft_engine::draw::routing::page_routing;
 use egui::{Key, Modifiers, Pos2, Rect, vec2};
 use egui_kittest::kittest::Queryable;
+use rdrawcraft_engine::draw::routing::page_routing;
 use serde_json::{Value, json};
 
 use crate::editing::{at, edit_window, key, shape_ids, type_text};
@@ -96,7 +96,7 @@ fn escape(w: &mut Window) {
 }
 
 /// The page's routing cells, in drawing units.
-fn cells(w: &Window) -> diacraft_engine::draw::routing::PageRouting {
+fn cells(w: &Window) -> rdrawcraft_engine::draw::routing::PageRouting {
     page_routing(w.state().session().document().unwrap(), page_id(w))
 }
 
@@ -456,7 +456,7 @@ fn the_two_other_boxes_write_their_cells_and_say_in_their_tip_that_they_are_not_
     let now = routing(&mut w);
     assert_eq!((&now["plow"], &now["split"]), (&flipped["plow"], &flipped["split"]), "written as the page's cells");
     assert_eq!((&now["held"]["plow"], &now["held"]["split"]), (&json!(true), &json!(true)));
-    assert_eq!(frames(&mut w), shapes, "No shape moved: DiaCraft does not move shapes aside on a drop");
+    assert_eq!(frames(&mut w), shapes, "No shape moved: RDrawCraft does not move shapes aside on a drop");
     // The tooltip of the box says the same.
     open_tab(&mut w);
     hover_for_a_tip(&mut w, "pagesetup.routing.plow");

@@ -3,7 +3,7 @@
 //!
 //! **A part is held unless the model rebuilds it from its own fields.** The model rebuilds the document part, the pages index and the masters index, each page
 //! and master part that was read as one, the themes (by their bytes), the property parts that were read (the fields of `DocProps`, `props_rest` and `custom`),
-//! `windows.xml` (held whole as a tree, in `VsdxHeld::windows`), the pictures that were loaded as `Media`, and DiaCraft's own solution part when the solutions
+//! `windows.xml` (held whole as a tree, in `VsdxHeld::windows`), the pictures that were loaded as `Media`, and RDrawCraft's own solution part when the solutions
 //! index holds nothing else. **Every other part of the package is a `Part` of `Document::parts`**, with its name as the package has it, its content type (empty
 //! when no row gives it one), its role, the relationships from it, and its bytes, inflated: unknown parts, custom XML, comments, data connections and
 //! recordsets, validation and extensions parts, other programs' solutions and their index, a VBA project with its signatures, embeddings, the thumbnail,
@@ -36,12 +36,12 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{ContentTypeRow, CustomProp, Document, Format, Kept, Part, PartRole, RawAttrs, Rel, SharedVec, VsdxHeld};
-use diacraft_opc::name::{fold, is_rels_part, lenient_decode, rels_part_name, rels_source};
-use diacraft_opc::xml::{El, Node};
-use diacraft_opc::{Package, Rel as OpcRel, TargetMode};
-use diacraft_sheetxml::model::cost::push_bytes;
-use diacraft_sheetxml::price::{self, POINTER_BYTES, SEEN_ENTRY_BYTES, arc_str, heap, kept_bytes};
+use rdrawcraft_doc::{ContentTypeRow, CustomProp, Document, Format, Kept, Part, PartRole, RawAttrs, Rel, SharedVec, VsdxHeld};
+use rdrawcraft_opc::name::{fold, is_rels_part, lenient_decode, rels_part_name, rels_source};
+use rdrawcraft_opc::xml::{El, Node};
+use rdrawcraft_opc::{Package, Rel as OpcRel, TargetMode};
+use rdrawcraft_sheetxml::model::cost::push_bytes;
+use rdrawcraft_sheetxml::price::{self, POINTER_BYTES, SEEN_ENTRY_BYTES, arc_str, heap, kept_bytes};
 
 use crate::cost;
 use crate::error::VsdxError;
@@ -97,7 +97,7 @@ pub(crate) struct PendingPart {
 #[derive(Default)]
 pub(crate) struct HeldState {
     /// The names (as the package has them) of the parts the model rebuilds that nothing else records: the document, the two indexes, the property parts that were
-    /// read, `windows.xml` and DiaCraft's solution. The page and master parts, the themes and the pictures are found in the tables that hold them.
+    /// read, `windows.xml` and RDrawCraft's solution. The page and master parts, the themes and the pictures are found in the tables that hold them.
     pub rebuilt: Vec<String>,
     /// The folded names of the sources whose relationship rows were taken: a part's rows are taken once.
     pub rels_done: HashSet<String>,
@@ -109,12 +109,12 @@ pub(crate) struct HeldState {
     pub props_rest: Vec<(Arc<str>, Kept)>,
     pub custom: Vec<CustomProp>,
     /// `VsdxHeld::windows`.
-    pub windows: Option<Arc<diacraft_doc::RawElement>>,
-    /// The index and the part of DiaCraft's solution, when the model rebuilds both (`Reader::read_diacraft`).
+    pub windows: Option<Arc<rdrawcraft_doc::RawElement>>,
+    /// The index and the part of RDrawCraft's solution, when the model rebuilds both (`Reader::read_rdrawcraft`).
     pub solution: Option<(String, String)>,
-    /// The part of DiaCraft's solution when the model rebuilds it and the index is held (another program has a solution in it): the index names it, and the model writes it.
+    /// The part of RDrawCraft's solution when the model rebuilds it and the index is held (another program has a solution in it): the index names it, and the model writes it.
     pub solution_part: Option<String>,
-    /// The parts of DiaCraft's own that its solution part names (`carry.rs`), when the model rebuilds the solution part: the model writes them from what it carries, and they are not held.
+    /// The parts of RDrawCraft's own that its solution part names (`carry.rs`), when the model rebuilds the solution part: the model writes them from what it carries, and they are not held.
     pub solution_blobs: Vec<String>,
     /// The folded names of the relationships parts that could not be parsed: held as the bytes they are.
     pub unreadable_rels: HashSet<String>,
@@ -275,7 +275,7 @@ impl<'p> Reader<'p> {
         let limits = self.xml_limits(bytes).map_err(|_| Unparsed::Memory)?;
         let root = crate::work::parse(bytes, &limits).map_err(|error| {
             // A tree past the items the pool can hold is a read past the pool, not a part that is too complex.
-            if matches!(error, diacraft_opc::XmlError::TooManyNodes { .. }) && limits.max_nodes < self.limits.opc.xml.max_nodes {
+            if matches!(error, rdrawcraft_opc::XmlError::TooManyNodes { .. }) && limits.max_nodes < self.limits.opc.xml.max_nodes {
                 Unparsed::Memory
             } else {
                 Unparsed::Xml(error.class())
@@ -291,7 +291,7 @@ impl<'p> Reader<'p> {
 
     /// `windows.xml`, held whole as a tree: found by the document's relationship (never by name). A part that is not XML, or is not a `Windows`, or whose
     /// copy the pool cannot hold, stays a part held as bytes.
-    pub(crate) fn read_windows(&mut self, doc_rels: &diacraft_opc::Rels) -> Result<(), VsdxError> {
+    pub(crate) fn read_windows(&mut self, doc_rels: &rdrawcraft_opc::Rels) -> Result<(), VsdxError> {
         let Some(part) = self.target_of(doc_rels, &format!("{VIS}windows")) else { return Ok(()) };
         let Some(bytes) = self.bytes_of(&part) else { return Ok(()) };
         let Ok((root, tree)) = self.parse_held(&part, bytes) else {
@@ -318,7 +318,7 @@ impl<'p> Reader<'p> {
 
     /// The custom properties, as a list the writer can write back exactly, from the part `custom` of the package's relationships: a part whose root declares
     /// anything but the two standard namespaces, or whose properties hold anything but one text value each, is not one of these, and is held as bytes.
-    pub(crate) fn read_custom(&mut self, root_rels: &diacraft_opc::Rels) -> Result<(), VsdxError> {
+    pub(crate) fn read_custom(&mut self, root_rels: &rdrawcraft_opc::Rels) -> Result<(), VsdxError> {
         let reached: Vec<(&str, &str)> = root_rels
             .items
             .iter()
@@ -372,7 +372,7 @@ impl<'p> Reader<'p> {
     /// **A property part the package's relationships name and the package does not hold** (a row of the type of `ty`, internal, whose target is no part): the
     /// list the document's `VsdxHeld` takes says so, as `-absent/{the type's last word}` (`core-properties`, `extended-properties`, `custom-properties`), so that a save of the
     /// drawing as it was read writes no part where the file had none (`write/held.rs`, `properties`). The row itself is held with the package's others.
-    pub(crate) fn note_absent_property(&mut self, root_rels: &diacraft_opc::Rels, ty: &str) -> Result<(), VsdxError> {
+    pub(crate) fn note_absent_property(&mut self, root_rels: &rdrawcraft_opc::Rels, ty: &str) -> Result<(), VsdxError> {
         let dangling = root_rels.items.iter().any(|r| r.ty == ty && r.target.as_deref().is_some_and(|t| self.pkg.part(t).is_none()));
         if !dangling {
             return Ok(());
@@ -747,18 +747,18 @@ pub(crate) fn move_parts(pkg: &mut Package, pending: Vec<PendingPart>, doc: &mut
             bytes: Arc::from(bytes),
         }));
     }
-    // The parts of the other format that DiaCraft's part carried (`carry.rs`) are in the document already, and come after the package's own: the model may hold no more than its cap of
+    // The parts of the other format that RDrawCraft's part carried (`carry.rs`) are in the document already, and come after the package's own: the model may hold no more than its cap of
     // parts, and a carried part that would pass it is left out and said.
     let carried: Vec<Arc<Part>> = doc.parts.iter().cloned().collect();
-    let room = diacraft_doc::MAX_PARTS.saturating_sub(parts.len());
+    let room = rdrawcraft_doc::MAX_PARTS.saturating_sub(parts.len());
     let over = carried.len().saturating_sub(room);
     parts.extend(carried.into_iter().take(room));
     doc.parts = SharedVec::from_vec(parts);
     if over > 0 {
-        let count = report.warning_counts.entry("diacraft_part_over_the_cap").or_insert(0);
+        let count = report.warning_counts.entry("rdrawcraft_part_over_the_cap").or_insert(0);
         *count = count.saturating_add(1);
         if report.warnings.len() < crate::limits::MAX_REPORT_ENTRIES {
-            report.warnings.push(format!("{over} parts that DiaCraft's part carries are left out: the drawing holds no more parts"));
+            report.warnings.push(format!("{over} parts that RDrawCraft's part carries are left out: the drawing holds no more parts"));
         }
         report.carry.parts_kept = report.carry.parts_kept.saturating_sub(over as u64);
     }
@@ -767,7 +767,7 @@ pub(crate) fn move_parts(pkg: &mut Package, pending: Vec<PendingPart>, doc: &mut
 
 /// The bytes of an `Arc<T>` of the model.
 fn chunk_of<T>() -> u64 {
-    diacraft_sheetxml::model::cost::chunk(16 + std::mem::size_of::<T>()) as u64
+    rdrawcraft_sheetxml::model::cost::chunk(16 + std::mem::size_of::<T>()) as u64
 }
 
 /// A relationship row as the model holds it: the id, the type and the target as written.
@@ -815,7 +815,7 @@ fn custom_prop(el: &El) -> Option<CustomProp> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use diacraft_opc::{Limits as OpcLimits, PackageWriter};
+    use rdrawcraft_opc::{Limits as OpcLimits, PackageWriter};
 
     const TYPES: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\"?><Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"xml\" ContentType=\"application/xml\"/><Default Extension=\"bin\" ContentType=\"application/octet-stream\"/></Types>";
 

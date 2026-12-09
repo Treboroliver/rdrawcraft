@@ -3,8 +3,8 @@
 //! origin, so a box that lies on a bucket's edge is in two buckets in one image and in one in another, and a query reads a different count of entries (measured: 180, 190,
 //! 171 and 168 visits for the four images of the wall, with 10 states and 21 pushes in each).
 
-use diacraft_route::{Clearance, Dir, DirSet, End, Obstacle, Obstacles, Outcome, Point, Rect, Request, Settings, Wire, Wires, Work, route};
 use proptest::prelude::*;
+use rdrawcraft_route::{Clearance, Dir, DirSet, End, Obstacle, Obstacles, Outcome, Point, Rect, Request, Settings, Wire, Wires, Work, route};
 
 use crate::oracle::{Case, cost_of};
 use crate::props::case_strategy;

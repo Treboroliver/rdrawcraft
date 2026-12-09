@@ -1,4 +1,4 @@
-//! The reader keeps the package, `meta.xml`, `settings.xml` and the font faces in the model, so that a drawing opened from an `.odg` can be saved as `.diacraft` without
+//! The reader keeps the package, `meta.xml`, `settings.xml` and the font faces in the model, so that a drawing opened from an `.odg` can be saved as `.rdrawcraft` without
 //! losing what the `.odg` holds beside its drawing (the native-format design's §3.4 and §4.2). Every input is built here, by hand, from the ODF standard (Part 2 for the package and the
 //! manifest, Part 3 for `meta.xml`, `settings.xml` and the font faces).
 //!
@@ -12,9 +12,9 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Format, PartRole, RawNode};
-use diacraft_odg::{Limits, read, read_partial};
-use diacraft_sheetxml::model::{Budget, MemBlobs, decode, encode};
+use rdrawcraft_doc::{Document, Format, PartRole, RawNode};
+use rdrawcraft_odg::{Limits, read, read_partial};
+use rdrawcraft_sheetxml::model::{Budget, MemBlobs, decode, encode};
 
 use crate::build::{DRAWING, write};
 use crate::drawing::{Drawing, NS, without_package};
@@ -45,15 +45,15 @@ pub fn meta_of(fields: &str) -> String {
     )
 }
 
-fn read_ok(bytes: &[u8]) -> (Document, diacraft_odg::ReadReport) {
+fn read_ok(bytes: &[u8]) -> (Document, rdrawcraft_odg::ReadReport) {
     read(bytes, &Limits::default()).unwrap_or_else(|e| panic!("the drawing did not read: {} ({e})", e.class()))
 }
 
-fn attrs_of(attrs: &diacraft_doc::RawAttrs) -> Vec<(&str, &str)> {
+fn attrs_of(attrs: &rdrawcraft_doc::RawAttrs) -> Vec<(&str, &str)> {
     attrs.iter().collect()
 }
 
-fn element_names(kept: &diacraft_doc::Passthrough) -> Vec<(u32, String)> {
+fn element_names(kept: &rdrawcraft_doc::Passthrough) -> Vec<(u32, String)> {
     kept.iter()
         .map(|p| {
             let what = match &p.node {
@@ -101,7 +101,7 @@ fn a_font_face_is_a_declaration_held_exactly_and_is_known_by_its_family() {
     assert_eq!(element_names(&odf.kept), [(0, "svg:font-face-src".to_owned())], "the child, whole");
     let Some(RawNode::Element(src)) = odf.kept.iter().next().map(|p| &p.node) else { panic!("an element") };
     let Some(RawNode::Element(uri)) = src.children.first() else { panic!("the uri") };
-    assert_eq!(attrs_of(&diacraft_doc::RawAttrs::from_pairs(uri.attrs.iter())), [("xlink:href", "Fonts/big.ttf"), ("xlink:type", "simple")]);
+    assert_eq!(attrs_of(&rdrawcraft_doc::RawAttrs::from_pairs(uri.attrs.iter())), [("xlink:href", "Fonts/big.ttf"), ("xlink:type", "simple")]);
 }
 
 /// A declaration equal to one held is the same face, and one that differs, by an attribute or by a child, is another: two faces of one name stay two.
@@ -234,7 +234,7 @@ fn a_meta_that_the_fields_cannot_hold_is_kept_as_an_entry_of_the_package() {
     d.meta = Some(text.clone());
     let (doc, _) = d.read();
     assert_eq!(&*doc.title, "", "no field of it is read");
-    assert_eq!(*doc.props, diacraft_doc::DocProps::default());
+    assert_eq!(*doc.props, rdrawcraft_doc::DocProps::default());
     let part = doc.parts.iter().find(|p| &*p.name == "meta.xml").expect("meta.xml is an entry");
     assert_eq!(part.bytes.as_ref(), text.as_bytes());
     assert!(doc.ext.get().is_none_or(|d| d.odf.meta.is_empty() && !d.odf.roots.iter().any(|(n, _)| &**n == "meta.xml")));
@@ -282,7 +282,7 @@ fn settings_are_held_whole() {
     assert_eq!((item.attrs.get("config:name"), item.children.first()), (Some("IsSnapToGrid"), Some(&RawNode::Text(Arc::from("true")))));
     assert!(doc.parts.iter().all(|p| &*p.name != "settings.xml"), "read into a tree, it is no entry");
     // The scale is still read from it, into the page's cells.
-    let scale = doc.pages.get(0).and_then(|p| p.sheet.cell("DrawingScale")).and_then(|c| c.value.as_ref()).and_then(diacraft_doc::Value::number);
+    let scale = doc.pages.get(0).and_then(|p| p.sheet.cell("DrawingScale")).and_then(|c| c.value.as_ref()).and_then(rdrawcraft_doc::Value::number);
     assert!(scale.is_some());
 }
 
@@ -424,8 +424,8 @@ fn a_damaged_entry_nothing_reads_is_left_out_and_said() {
     let (doc, report) = read_ok(&bytes);
     assert_eq!(doc.parts.iter().map(|p| &*p.name).collect::<Vec<_>>(), ["Pictures/ok.png"]);
     assert_eq!(report.warned("part_not_kept"), 1);
-    let mut work = diacraft_container::Work::default();
-    let package = diacraft_odg::package::Package::read_kept(&bytes, &Limits::default(), &mut work).unwrap();
+    let mut work = rdrawcraft_container::Work::default();
+    let package = rdrawcraft_odg::package::Package::read_kept(&bytes, &Limits::default(), &mut work).unwrap();
     assert_eq!(package.damaged(), ["Pictures/marker.png"]);
 }
 
@@ -437,12 +437,12 @@ fn an_entry_past_the_media_budget_refuses_the_read_before_it_is_inflated() {
     let ok = Limits { max_media_bytes: 1_200, ..Limits::default() };
     assert_eq!(read(&bytes, &ok).expect("fits").0.parts.len(), 2);
     let short = Limits { max_media_bytes: 1_199, ..Limits::default() };
-    let mut work = diacraft_container::Work::default();
-    let refused = diacraft_odg::package::Package::read_kept(&bytes, &short, &mut work);
+    let mut work = rdrawcraft_container::Work::default();
+    let refused = rdrawcraft_odg::package::Package::read_kept(&bytes, &short, &mut work);
     assert_eq!(refused.err().map(|e| e.class()), Some("xml_too_complex"));
     let inflated_before_b = work.inflated;
-    let mut all = diacraft_container::Work::default();
-    diacraft_odg::package::Package::read_kept(&bytes, &ok, &mut all).unwrap();
+    let mut all = rdrawcraft_container::Work::default();
+    rdrawcraft_odg::package::Package::read_kept(&bytes, &ok, &mut all).unwrap();
     assert_eq!(inflated_before_b + 600, all.inflated, "the entry that does not fit is not inflated");
     match read(&bytes, &short) {
         Err(e) => assert_eq!(e.to_string(), "the drawing holds more than 1199 bytes of package entries kept"),
@@ -452,7 +452,7 @@ fn an_entry_past_the_media_budget_refuses_the_read_before_it_is_inflated() {
 
 // ---- what the model gives back -----------------------------------------------------------------------------------------------------------
 
-/// A model read from an `.odg` that holds all of this comes back from the `.diacraft` codec the same: what the reader keeps is data the codec writes and reads.
+/// A model read from an `.odg` that holds all of this comes back from the `.rdrawcraft` codec the same: what the reader keeps is data the codec writes and reads.
 #[test]
 fn the_package_data_comes_back_from_the_codec_the_same() {
     let mut d = Drawing::a4().page("");
@@ -465,8 +465,8 @@ fn the_package_data_comes_back_from_the_codec_the_same() {
     assert!(doc.ext.get().is_some_and(|d| d.odf.settings.is_some() && !d.odf.roots.is_empty() && !d.odf.manifest_rows.is_empty()));
     let mut blobs = MemBlobs::new();
     let encoded = encode(&doc, &mut blobs).unwrap_or_else(|e| panic!("{e:?}"));
-    let pages: Vec<&diacraft_container::xml::El> = encoded.pages.iter().map(|(_, e)| e).collect();
-    let masters: Vec<&diacraft_container::xml::El> = encoded.masters.iter().map(|(_, e)| e).collect();
+    let pages: Vec<&rdrawcraft_container::xml::El> = encoded.pages.iter().map(|(_, e)| e).collect();
+    let masters: Vec<&rdrawcraft_container::xml::El> = encoded.masters.iter().map(|(_, e)| e).collect();
     let mut budget = Budget::new(u64::MAX / 4, u64::MAX / 4, u64::MAX / 4);
     let mut notes = Vec::new();
     let back = decode(&encoded.document, &pages, &masters, &blobs, &mut budget, &mut notes).unwrap_or_else(|e| panic!("{e:?}"));
@@ -519,9 +519,9 @@ fn the_same_file_reads_to_the_same_model() {
 /// its attributes and declarations, and a row with no name is kept apart from the others.
 #[test]
 fn a_manifest_row_keeps_its_attributes_in_order_and_the_place_of_its_media_type() {
-    let manifest = diacraft_odg::Manifest::read(&with_rows(), &Limits::default()).expect("the manifest");
+    let manifest = rdrawcraft_odg::Manifest::read(&with_rows(), &Limits::default()).expect("the manifest");
     let font = manifest.entry("Fonts/f.ttf").expect("a row");
-    let pairs = |row: &diacraft_odg::ManifestEntry| row.attrs.iter().map(|(k, v)| (k.clone(), v.clone())).collect::<Vec<_>>();
+    let pairs = |row: &rdrawcraft_odg::ManifestEntry| row.attrs.iter().map(|(k, v)| (k.clone(), v.clone())).collect::<Vec<_>>();
     assert_eq!(
         pairs(font),
         [
@@ -551,7 +551,7 @@ fn a_manifest_row_keeps_its_attributes_in_order_and_the_place_of_its_media_type(
     let mut entries = Drawing::a4().page("").files();
     entries.push(("META-INF/manifest.xml".to_owned(), text.into_bytes()));
     let bytes = write(Some(DRAWING), &entries);
-    let manifest = diacraft_odg::Manifest::read(&bytes, &Limits::default()).expect("the manifest");
+    let manifest = rdrawcraft_odg::Manifest::read(&bytes, &Limits::default()).expect("the manifest");
     let content = manifest.entry("content.xml").expect("a row");
     assert_eq!((content.media_type.as_deref(), content.media_type_at, content.attrs.len()), (Some("text/xml"), Some(0), 1));
 }

@@ -10,7 +10,7 @@ use super::{assert_same, plenty};
 use crate::Session;
 use crate::draw::route_scene::{InUse, KeptScenes, Reads, Scene, with_scene};
 
-fn put_right(doc: &diacraft_doc::Document, page: u32) -> crate::draw::route_scene::Changed {
+fn put_right(doc: &rdrawcraft_doc::Document, page: u32) -> crate::draw::route_scene::Changed {
     with_scene(page, |scene| scene.put_right(doc, page, &mut plenty()))
 }
 
@@ -92,7 +92,7 @@ fn a_session_keeps_the_scene_between_edits_and_counts_its_bytes() {
     assert_eq!(s.kept_scenes(), 0);
 }
 
-fn reads_of_after(doc: &diacraft_doc::Document) -> Reads {
+fn reads_of_after(doc: &rdrawcraft_doc::Document) -> Reads {
     put_right(doc, 1);
     reads_of(1)
 }

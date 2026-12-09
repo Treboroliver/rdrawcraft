@@ -41,8 +41,8 @@
 use std::fmt;
 use std::sync::Arc;
 
-use diacraft_doc::{Document, SheetRef};
 use kurbo::{Affine, BezPath, Rect, Shape as _};
+use rdrawcraft_doc::{Document, SheetRef};
 
 use crate::export::{ExportError, export_limits};
 use crate::gray::Grayed;
@@ -80,7 +80,7 @@ pub enum PrintColor {
     /// The colours as they are.
     #[default]
     Color,
-    /// Every colour as the grey of its luma, `0.299 R + 0.587 G + 0.114 B` (BT.601's weights, `diacraft_color::luma`), alpha kept: fills,
+    /// Every colour as the grey of its luma, `0.299 R + 0.587 G + 0.114 B` (BT.601's weights, `rdrawcraft_color::luma`), alpha kept: fills,
     /// lines, gradients, shadows, text, pictures and the colours of a theme alike (**ours**: a plain grayscale, not pure black
     /// on white).
     Grayscale,
@@ -291,7 +291,7 @@ impl fmt::Display for PrintError {
             }
             PrintError::TooManySheets { name, needed } => write!(
                 f,
-                "the page {name} would take {needed} sheets of paper, and the most DiaCraft prints for one page is {MAX_SHEETS_PER_PAGE}; \
+                "the page {name} would take {needed} sheets of paper, and the most RDrawCraft prints for one page is {MAX_SHEETS_PER_PAGE}; \
                  print it smaller or on larger paper"
             ),
             PrintError::TooLarge(what) => write!(f, "this print is too large: {what}"),
@@ -640,7 +640,7 @@ impl Renderer {
             self.print = kept_print;
             drawn.map(|(mut pixels, skips)| {
                 if !skips.has(SkipKind::Cancelled) && self.print_color == PrintColor::Grayscale {
-                    diacraft_color::gray_pixels(&mut pixels);
+                    rdrawcraft_color::gray_pixels(&mut pixels);
                 }
                 (pixels, skips)
             })

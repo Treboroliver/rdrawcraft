@@ -8,10 +8,10 @@
 #   EXPECTED_TAG  a release tag such as v0.2.0, as for packaging/smoke.sh.
 #
 # It installs for the person who runs it, with no window and no administrator rights asked (`msiexec /i ... /qn`), and checks:
-#   * the folder %LocalAppData%\Programs\DiaCraft holds both programs and the five licence files, and packaging/smoke.sh passes on them there;
+#   * the folder %LocalAppData%\Programs\RDrawCraft holds both programs and the five licence files, and packaging/smoke.sh passes on them there;
 #   * the Start menu shortcut is there, and that folder is on the person's PATH;
-#   * .diacraft, .vsdx, .vssx, .vstx and .odg list DiaCraft in "Open with" and none of them has DiaCraft as the program a double-click opens;
-# then removes it (`msiexec /x ... /qn`) and checks that the folder, the shortcut, the PATH entry and every registry entry are gone. It stops at once if DiaCraft is installed
+#   * .rdrawcraft, .vsdx, .vssx, .vstx and .odg list RDrawCraft in "Open with" and none of them has RDrawCraft as the program a double-click opens;
+# then removes it (`msiexec /x ... /qn`) and checks that the folder, the shortcut, the PATH entry and every registry entry are gone. It stops at once if RDrawCraft is installed
 # already, so as not to remove a person's own. The installer's logs are printed when a step fails.
 #
 # Runs in Git Bash on Windows. Uses bash 3.2 syntax like the other scripts.
@@ -31,11 +31,11 @@ expected_tag=${2:-}
 export MSYS2_ARG_CONV_EXCL='*'
 win() { cygpath -w "$1"; }
 [ -n "${LOCALAPPDATA:-}" ] && [ -n "${APPDATA:-}" ] || die "LOCALAPPDATA and APPDATA are not set: this runs on Windows"
-install_dir=$(cygpath -u "$LOCALAPPDATA")/Programs/DiaCraft
-shortcut="$(cygpath -u "$APPDATA")/Microsoft/Windows/Start Menu/Programs/DiaCraft.lnk" # brand-ok: the name of the folder Windows keeps the Start menu in
-[ ! -e "$install_dir" ] || die "DiaCraft is installed already, in $install_dir: remove it first"
+install_dir=$(cygpath -u "$LOCALAPPDATA")/Programs/RDrawCraft
+shortcut="$(cygpath -u "$APPDATA")/Microsoft/Windows/Start Menu/Programs/RDrawCraft.lnk" # brand-ok: the name of the folder Windows keeps the Start menu in
+[ ! -e "$install_dir" ] || die "RDrawCraft is installed already, in $install_dir: remove it first"
 
-work=$(mktemp -d "${TMPDIR:-/tmp}/diacraft-msi-check.XXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/rdrawcraft-msi-check.XXXXXX")
 # Windows cannot remove a folder that is the current one, so the trap leaves it first.
 trap 'cd / && rm -rf "$work"' EXIT
 step() { echo "check-msi: $*"; }
@@ -62,7 +62,7 @@ step "install"
 installer install /i "$(win "$msi")"
 
 step "the files"
-for f in diacraft.exe diacraft-cli.exe LICENSE-MIT LICENSE-APACHE NOTICE ATTRIBUTION.md THIRD-PARTY-LICENSES.txt; do
+for f in rdrawcraft.exe rdrawcraft-cli.exe LICENSE-MIT LICENSE-APACHE NOTICE ATTRIBUTION.md THIRD-PARTY-LICENSES.txt; do
     [ -s "$install_dir/$f" ] || die "the installer did not put $f in $install_dir"
 done
 
@@ -81,24 +81,24 @@ case $user_path in
 esac
 
 step "Open with"
-for ext in diacraft vsdx vssx vstx odg; do
-    registry_has "HKCU\\Software\\Classes\\.$ext\\OpenWithProgids" "DiaCraft.$ext" || die ".$ext does not list DiaCraft in Open with"
-    registry_has "HKCU\\Software\\Classes\\DiaCraft.$ext\\shell\\open\\command" || die "the program of DiaCraft.$ext has no command"
-    command=$(reg.exe query "HKCU\\Software\\Classes\\DiaCraft.$ext\\shell\\open\\command" /ve | tr -d '\r')
+for ext in rdrawcraft vsdx vssx vstx odg; do
+    registry_has "HKCU\\Software\\Classes\\.$ext\\OpenWithProgids" "RDrawCraft.$ext" || die ".$ext does not list RDrawCraft in Open with"
+    registry_has "HKCU\\Software\\Classes\\RDrawCraft.$ext\\shell\\open\\command" || die "the program of RDrawCraft.$ext has no command"
+    command=$(reg.exe query "HKCU\\Software\\Classes\\RDrawCraft.$ext\\shell\\open\\command" /ve | tr -d '\r')
     case $command in
-    *"\"$(win "$install_dir/diacraft.exe")\" \"%1\"") ;;
+    *"\"$(win "$install_dir/rdrawcraft.exe")\" \"%1\"") ;;
     *) die ".$ext names the wrong open command: $command" ;;
     esac
     [ -s "$install_dir/$ext.ico" ] || die "the icon of .$ext is missing"
-    icon=$(reg.exe query "HKCU\\Software\\Classes\\DiaCraft.$ext\\DefaultIcon" /ve | tr -d '\r')
+    icon=$(reg.exe query "HKCU\\Software\\Classes\\RDrawCraft.$ext\\DefaultIcon" /ve | tr -d '\r')
     case $icon in
     *"\"$(win "$install_dir/$ext.ico")\",0") ;;
     *) die ".$ext names the wrong icon: $icon" ;;
     esac
-    # The type's own (Default) value is the program a double-click opens: it must not be DiaCraft's.
+    # The type's own (Default) value is the program a double-click opens: it must not be RDrawCraft's.
     default=$(reg.exe query "HKCU\\Software\\Classes\\.$ext" /ve 2>/dev/null | tr -d '\r' || true)
     case $default in
-    *DiaCraft*) die ".$ext opens with DiaCraft by itself: $default" ;;
+    *RDrawCraft*) die ".$ext opens with RDrawCraft by itself: $default" ;;
     esac
 done
 
@@ -112,11 +112,11 @@ user_path=$(reg.exe query 'HKCU\Environment' /v Path 2>/dev/null | tr -d '\r' | 
 case $user_path in
 *"$(cygpath -w "$install_dir" | tr 'A-Z' 'a-z')"*) die "the person's PATH still holds $install_dir" ;;
 esac
-for ext in diacraft vsdx vssx vstx odg; do
-    ! registry_has "HKCU\\Software\\Classes\\.$ext\\OpenWithProgids" "DiaCraft.$ext" || die ".$ext still lists DiaCraft in Open with"
-    ! registry_has "HKCU\\Software\\Classes\\DiaCraft.$ext" || die "the program DiaCraft.$ext is still registered"
+for ext in rdrawcraft vsdx vssx vstx odg; do
+    ! registry_has "HKCU\\Software\\Classes\\.$ext\\OpenWithProgids" "RDrawCraft.$ext" || die ".$ext still lists RDrawCraft in Open with"
+    ! registry_has "HKCU\\Software\\Classes\\RDrawCraft.$ext" || die "the program RDrawCraft.$ext is still registered"
 done
-! registry_has 'HKCU\Software\Classes\Applications\diacraft.exe' || die "the program diacraft.exe is still registered"
-! registry_has 'HKCU\Software\DiaCraft' || die "the installer's own keys are still in the registry"
+! registry_has 'HKCU\Software\Classes\Applications\rdrawcraft.exe' || die "the program rdrawcraft.exe is still registered"
+! registry_has 'HKCU\Software\RDrawCraft' || die "the installer's own keys are still in the registry"
 
 echo "check-msi: ok"

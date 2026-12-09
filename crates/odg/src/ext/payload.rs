@@ -4,7 +4,7 @@
 //!
 //! **The fragments.** A group of cells, one section and a text are each one attribute whose value is XML text: a `Sheet` element holding `Cell`
 //! elements (`cells`), a `Sheet` holding one `Section` (`s-...`), or a `Text` element. They are the elements the codec of the ShapeSheet writes and
-//! reads (`diacraft-sheetxml`), in no namespace, so that everything a sheet keeps of a cell, a row and a section (a formula, a value, a unit, an error,
+//! reads (`rdrawcraft-sheetxml`), in no namespace, so that everything a sheet keeps of a cell, a row and a section (a formula, a value, a unit, an error,
 //! attributes, the content of a cell, the unknown nodes of a section) is carried by the code that carries it in a drawing of the other format. The
 //! text is escaped once more as the value of an attribute, which LibreOffice keeps exactly.
 //!
@@ -14,10 +14,10 @@
 
 use std::sync::Arc;
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{CellName, Cells, RawNode, Section, SectionKey, ShapeType, Sheet, Text, TextPart};
-use diacraft_sheetxml::passthrough::{canonical_u32, raw_element};
-use diacraft_sheetxml::{Caps, Cx, Scope, SheetReader, Vocabulary, Warnings};
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{CellName, Cells, RawNode, Section, SectionKey, ShapeType, Sheet, Text, TextPart};
+use rdrawcraft_sheetxml::passthrough::{canonical_u32, raw_element};
+use rdrawcraft_sheetxml::{Caps, Cx, Scope, SheetReader, Vocabulary, Warnings};
 
 use super::names::{self, Gone};
 use crate::error::OdgError;
@@ -29,7 +29,7 @@ pub(crate) const MOST_ITEM_BYTES: usize = 512 * 1024;
 
 /// The most attributes of the extension one style is read with: a section each, a fingerprint for each section (tier 3 fingerprints the `Geometry` sections, a
 /// subset of them), and the fixed names (the sixteen of and the text's, the names', the master link's and the eleven cells' fingerprints).
-pub(crate) const MOST_ATTRIBUTES: usize = 2 * diacraft_doc::MAX_SECTIONS_PER_SHEET + 32;
+pub(crate) const MOST_ATTRIBUTES: usize = 2 * rdrawcraft_doc::MAX_SECTIONS_PER_SHEET + 32;
 
 /// The most glue a segment has: one for each end.
 const MOST_GLUE: usize = 2;
@@ -44,7 +44,7 @@ impl Vocabulary for Bare {
     }
 }
 
-/// One glued end of a segment the file holds as a polyline or a path: the `Connect` row of the end, which that element cannot say, as DiaCraft's data carries it. The row is
+/// One glued end of a segment the file holds as a polyline or a path: the `Connect` row of the end, which that element cannot say, as RDrawCraft's data carries it. The row is
 /// always the form the engine makes for an end glued to a connection point (`from_cell` `BeginX` or `EndX`, `to_cell` `Connections.X<n>`), with the parts its two cells have. **No build writes it
 /// any more** (a segment glued at an end is a `draw:connector`, whose glue is the element's own); the reader takes it from a file an earlier build wrote.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -62,15 +62,15 @@ pub(crate) struct Glue {
 
 impl Glue {
     /// The `Connect` row of the end of the shape `from` that this says.
-    pub(crate) fn connect(&self, from: u32) -> diacraft_doc::Connect {
-        diacraft_doc::Connect {
+    pub(crate) fn connect(&self, from: u32) -> rdrawcraft_doc::Connect {
+        rdrawcraft_doc::Connect {
             from_sheet: from,
             from_cell: Some(Arc::from(if self.begin { "BeginX" } else { "EndX" })),
             from_part: self.from_part,
             to_sheet: self.to_sheet,
             to_cell: Some(Arc::from(self.to_cell.as_str())),
             to_part: self.to_part,
-            raw: diacraft_doc::RawAttrs::new(),
+            raw: rdrawcraft_doc::RawAttrs::new(),
             ext: Default::default(),
         }
     }
@@ -128,9 +128,9 @@ pub(crate) struct Tier2 {
     /// The shape's whole text, when it is not what the reader rebuilt.
     pub text: Option<Text>,
     /// The shell of the shape's VSDX data (`shell::shape_shell`): its attributes and elements, `Data1` to `Data3`, its deleted flag, its kind, and its slots.
-    pub vsdx: Option<Arc<diacraft_doc::Shape>>,
+    pub vsdx: Option<Arc<rdrawcraft_doc::Shape>>,
     /// The foreign data of the shape beyond its picture (`shell::foreign_shell`).
-    pub foreign: Option<diacraft_doc::ForeignData>,
+    pub foreign: Option<rdrawcraft_doc::ForeignData>,
     /// The glue of the ends of a segment the file holds as a polyline or a path: at most one for each end.
     pub connects: Vec<Glue>,
     /// What the reader rebuilt and the model does not have.
@@ -185,19 +185,19 @@ impl ReadState {
 /// The text of `el`, or `None` when it holds a character XML cannot hold.
 pub(crate) fn text_of(el: &El) -> Option<String> {
     let mut out = Vec::new();
-    diacraft_container::xml::write_element(&mut out, el).ok()?;
+    rdrawcraft_container::xml::write_element(&mut out, el).ok()?;
     String::from_utf8(out).ok()
 }
 
 /// The `Sheet` fragment holding `cells` and `sections`.
 pub(crate) fn sheet_fragment(cells: &Cells, sections: &[Arc<Section>]) -> Option<String> {
     let sheet = Sheet { cells: cells.clone(), sections: sections.to_vec(), ..Sheet::default() };
-    text_of(&diacraft_sheetxml::build::sheet_only_el("Sheet", &sheet))
+    text_of(&rdrawcraft_sheetxml::build::sheet_only_el("Sheet", &sheet))
 }
 
-/// The fragment of a shape's shell: the codec's `shape` element (it declares DiaCraft's namespace itself), as XML text. `None` when it holds a character XML cannot hold.
-pub(crate) fn shell_fragment(shell: &diacraft_doc::Shape) -> Option<String> {
-    let el = diacraft_sheetxml::model::encode_shape(shell, &mut super::body::NoBlobs).ok()?;
+/// The fragment of a shape's shell: the codec's `shape` element (it declares RDrawCraft's namespace itself), as XML text. `None` when it holds a character XML cannot hold.
+pub(crate) fn shell_fragment(shell: &rdrawcraft_doc::Shape) -> Option<String> {
+    let el = rdrawcraft_sheetxml::model::encode_shape(shell, &mut super::body::NoBlobs).ok()?;
     text_of(&el)
 }
 
@@ -208,7 +208,7 @@ pub(crate) fn text_fragment(text: &Text) -> Option<String> {
         children.push(match part {
             TextPart::Chars(c) => Node::Text(c.to_string()),
             TextPart::OdfRaw(_) | TextPart::NativeRaw(_) => continue, // Not written into a tier-2 text yet
-            TextPart::Raw(raw) => diacraft_sheetxml::passthrough::node_to_tree(raw),
+            TextPart::Raw(raw) => rdrawcraft_sheetxml::passthrough::node_to_tree(raw),
             TextPart::Cp(ix) => Node::El(marker("cp", *ix, Vec::new())),
             TextPart::Pp(ix) => Node::El(marker("pp", *ix, Vec::new())),
             TextPart::Tp(ix) => Node::El(marker("tp", *ix, Vec::new())),
@@ -273,7 +273,7 @@ pub(crate) fn encode(t: &Tier2) -> Result<Option<Vec<(String, String)>>, &'stati
         put(names::VSDX.to_owned(), text)?;
     }
     if let Some(foreign) = &t.foreign {
-        let holder = diacraft_doc::Shape { foreign: Some(Arc::new(foreign.clone())), ..diacraft_doc::Shape::default() };
+        let holder = rdrawcraft_doc::Shape { foreign: Some(Arc::new(foreign.clone())), ..rdrawcraft_doc::Shape::default() };
         let Some(text) = shell_fragment(&holder) else { return Ok(None) };
         put(names::FOREIGN.to_owned(), text)?;
     }
@@ -296,8 +296,8 @@ fn parse_fragment(r: &mut Reader<'_>, text: &str) -> Result<Option<El>, OdgError
     r.take_bytes(text.len())?;
     let mut limits = r.limits.container.xml.clone();
     limits.max_nodes = limits.max_nodes.min(r.limits.max_read_xml_nodes);
-    let mut work = diacraft_container::Work::default();
-    let parsed = diacraft_container::xml::parse_counted(text.as_bytes(), &limits, &mut work);
+    let mut work = rdrawcraft_container::Work::default();
+    let parsed = rdrawcraft_container::xml::parse_counted(text.as_bytes(), &limits, &mut work);
     r.report.work.package.xml_events = r.report.work.package.xml_events.saturating_add(work.xml_events);
     Ok(parsed.ok())
 }
@@ -329,24 +329,24 @@ fn read_sheet_fragment(r: &mut Reader<'_>, text: &str) -> Result<Option<Sheet>, 
 
 /// Reads a shape's shell from its fragment through the codec, within the room the reader has left (it spends the reader's items and bytes), and **its depth the codec's own** (a kept element a
 /// shape's data holds is as deep as the codec writes one). `None` for a fragment that does not read, with a note.
-fn read_shell_fragment(r: &mut Reader<'_>, text: &str, what: &str) -> Result<Option<diacraft_doc::Shape>, OdgError> {
+fn read_shell_fragment(r: &mut Reader<'_>, text: &str, what: &str) -> Result<Option<rdrawcraft_doc::Shape>, OdgError> {
     r.take_bytes(text.len())?;
     let mut limits = super::docfile::parse_limits(r.limits);
     limits.max_nodes = limits.max_nodes.min(r.limits.max_read_xml_nodes);
-    let mut work = diacraft_container::Work::default();
-    let parsed = diacraft_container::xml::parse_counted(text.as_bytes(), &limits, &mut work);
+    let mut work = rdrawcraft_container::Work::default();
+    let parsed = rdrawcraft_container::xml::parse_counted(text.as_bytes(), &limits, &mut work);
     r.report.work.package.xml_events = r.report.work.package.xml_events.saturating_add(work.xml_events);
     let Ok(el) = parsed else {
-        r.warn("diacraft_tier2_unreadable", || format!("a shape's DiaCraft {what} does not read, and is left out"));
+        r.warn("rdrawcraft_tier2_unreadable", || format!("a shape's RDrawCraft {what} does not read, and is left out"));
         return Ok(None);
     };
-    let shape = super::body::decode_in_at(r, &format!("a shape's DiaCraft {what}"), |budget, notes| {
-        diacraft_sheetxml::model::decode_shape(&el, &super::body::NoBlobs, budget, notes)
+    let shape = super::body::decode_in_at(r, &format!("a shape's RDrawCraft {what}"), |budget, notes| {
+        rdrawcraft_sheetxml::model::decode_shape(&el, &super::body::NoBlobs, budget, notes)
     })?;
     Ok(shape)
 }
 
-fn sheet_limit(e: diacraft_sheetxml::LimitError) -> OdgError {
+fn sheet_limit(e: rdrawcraft_sheetxml::LimitError) -> OdgError {
     OdgError::TooComplex { what: e.kind.what(), max: e.max }
 }
 
@@ -366,7 +366,7 @@ fn read_text_fragment(r: &mut Reader<'_>, text: &str) -> Result<Option<Text>, Od
             Node::El(child) => match marker_of(child) {
                 Some(part) => part,
                 None => {
-                    r.take_items(diacraft_sheetxml::passthrough::element_cost(child).saturating_sub(1))?;
+                    r.take_items(rdrawcraft_sheetxml::passthrough::element_cost(child).saturating_sub(1))?;
                     TextPart::Raw(RawNode::Element(raw_element(child)))
                 }
             },
@@ -391,7 +391,7 @@ fn marker_of(el: &El) -> Option<TextPart> {
 }
 
 /// What a style's attributes of the extension say, read: the pairs are the local names and values of the owned attributes ([`names::owned`]). A value
-/// that does not read is a warning and is left out, never an error (a file that was edited by hand, or by a newer DiaCraft, is read as far as it
+/// that does not read is a warning and is left out, never an error (a file that was edited by hand, or by a newer RDrawCraft, is read as far as it
 /// can be). An error is only a cap passed.
 pub(crate) fn decode(r: &mut Reader<'_>, pairs: &[(String, String)]) -> Result<Tier2, OdgError> {
     let mut t = Tier2::default();
@@ -406,7 +406,7 @@ pub(crate) fn decode(r: &mut Reader<'_>, pairs: &[(String, String)]) -> Result<T
             // Only a guide is carried: any other kind is a kind the reader gives from the markup, and is left out with a warning.
             names::TYPE => match value.as_str() {
                 "Guide" => t.kind = Some(ShapeType::Guide),
-                _ => r.warn("diacraft_tier2_unreadable", || "a shape's DiaCraft type is not one this build reads, and is left out".to_owned()),
+                _ => r.warn("rdrawcraft_tier2_unreadable", || "a shape's RDrawCraft type is not one this build reads, and is left out".to_owned()),
             },
             super::member_positions::ATTR => {
                 // The recognised encoding is bounded. A malformed or newer record supplies no position evidence.
@@ -421,11 +421,11 @@ pub(crate) fn decode(r: &mut Reader<'_>, pairs: &[(String, String)]) -> Result<T
                         t.cells.entry(name).or_insert(cell);
                     }
                 }
-                None => r.warn("diacraft_tier2_unreadable", || "a shape's DiaCraft cells do not read, and are left out".to_owned()),
+                None => r.warn("rdrawcraft_tier2_unreadable", || "a shape's RDrawCraft cells do not read, and are left out".to_owned()),
             },
             names::TEXT => match read_text_fragment(r, value)? {
                 Some(text) => t.text = Some(text),
-                None => r.warn("diacraft_tier2_unreadable", || "a shape's DiaCraft text does not read, and is left out".to_owned()),
+                None => r.warn("rdrawcraft_tier2_unreadable", || "a shape's RDrawCraft text does not read, and is left out".to_owned()),
             },
             names::VSDX => {
                 if let Some(shell) = read_shell_fragment(r, value, "data")? {
@@ -436,7 +436,7 @@ pub(crate) fn decode(r: &mut Reader<'_>, pairs: &[(String, String)]) -> Result<T
                 if let Some(shell) = read_shell_fragment(r, value, "foreign data")? {
                     match shell.foreign {
                         Some(foreign) => t.foreign = Some(Arc::unwrap_or_clone(foreign)),
-                        None => r.warn("diacraft_tier2_unreadable", || "a shape's DiaCraft foreign data holds none, and is left out".to_owned()),
+                        None => r.warn("rdrawcraft_tier2_unreadable", || "a shape's RDrawCraft foreign data holds none, and is left out".to_owned()),
                     }
                 }
             }
@@ -446,8 +446,8 @@ pub(crate) fn decode(r: &mut Reader<'_>, pairs: &[(String, String)]) -> Result<T
                     r.take_items(1)?;
                     match Glue::parse(token) {
                         Some(glue) if !t.connects.iter().any(|g| g.begin == glue.begin) => t.connects.push(glue),
-                        _ => r.warn("diacraft_tier2_unreadable", || {
-                            "a token of a shape's DiaCraft glue names none, or a second end, and is left out".to_owned()
+                        _ => r.warn("rdrawcraft_tier2_unreadable", || {
+                            "a token of a shape's RDrawCraft glue names none, or a second end, and is left out".to_owned()
                         }),
                     }
                 }
@@ -457,9 +457,9 @@ pub(crate) fn decode(r: &mut Reader<'_>, pairs: &[(String, String)]) -> Result<T
                 for token in value.split_ascii_whitespace().take(MOST_ATTRIBUTES * 4) {
                     match Gone::parse(token) {
                         Some(g) => t.gone.push(g),
-                        None => {
-                            r.warn("diacraft_tier2_unreadable", || "a token of a shape's DiaCraft removals names nothing, and is left out".to_owned())
-                        }
+                        None => r.warn("rdrawcraft_tier2_unreadable", || {
+                            "a token of a shape's RDrawCraft removals names nothing, and is left out".to_owned()
+                        }),
                     }
                 }
             }
@@ -472,13 +472,13 @@ pub(crate) fn decode(r: &mut Reader<'_>, pairs: &[(String, String)]) -> Result<T
                 Some(key) => match read_sheet_fragment(r, value)? {
                     Some(sheet) => match sheet.sections.into_iter().find(|s| s.name == key.name && s.ix == key.ix) {
                         Some(section) => t.sections.push(section),
-                        None => {
-                            r.warn("diacraft_tier2_unreadable", || "a shape's DiaCraft section holds another section than its name says".to_owned())
-                        }
+                        None => r.warn("rdrawcraft_tier2_unreadable", || {
+                            "a shape's RDrawCraft section holds another section than its name says".to_owned()
+                        }),
                     },
-                    None => r.warn("diacraft_tier2_unreadable", || "a shape's DiaCraft section does not read, and is left out".to_owned()),
+                    None => r.warn("rdrawcraft_tier2_unreadable", || "a shape's RDrawCraft section does not read, and is left out".to_owned()),
                 },
-                None => r.keep("diacraft_attribute"),
+                None => r.keep("rdrawcraft_attribute"),
             },
         }
     }
@@ -527,15 +527,15 @@ pub(crate) fn overlay(sheet: &mut Sheet, cells: Cells, sections: Vec<Arc<Section
         sheet.cells.insert(name, cell);
     }
     // The first section of a key is the one a search for the key finds.
-    let mut index: HashMap<diacraft_doc::SectionKey, usize> = HashMap::new();
+    let mut index: HashMap<rdrawcraft_doc::SectionKey, usize> = HashMap::new();
     if !sections.is_empty() {
         index.reserve(sheet.sections.len());
         for (at, s) in sheet.sections.iter().enumerate() {
-            index.entry(diacraft_doc::SectionKey { name: s.name.clone(), ix: s.ix }).or_insert(at);
+            index.entry(rdrawcraft_doc::SectionKey { name: s.name.clone(), ix: s.ix }).or_insert(at);
         }
     }
     for section in sections {
-        let key = diacraft_doc::SectionKey { name: section.name.clone(), ix: section.ix };
+        let key = rdrawcraft_doc::SectionKey { name: section.name.clone(), ix: section.ix };
         match index.get(&key).copied() {
             Some(at) => {
                 if let Some(slot) = sheet.sections.get_mut(at) {
@@ -543,8 +543,8 @@ pub(crate) fn overlay(sheet: &mut Sheet, cells: Cells, sections: Vec<Arc<Section
                 }
             }
             None => {
-                if sheet.sections.len() >= diacraft_doc::MAX_SECTIONS_PER_SHEET {
-                    return Err(OdgError::TooComplex { what: "sections in one sheet", max: diacraft_doc::MAX_SECTIONS_PER_SHEET as u64 });
+                if sheet.sections.len() >= rdrawcraft_doc::MAX_SECTIONS_PER_SHEET {
+                    return Err(OdgError::TooComplex { what: "sections in one sheet", max: rdrawcraft_doc::MAX_SECTIONS_PER_SHEET as u64 });
                 }
                 index.insert(key, sheet.sections.len());
                 sheet.sections.push(section);
@@ -555,7 +555,7 @@ pub(crate) fn overlay(sheet: &mut Sheet, cells: Cells, sections: Vec<Arc<Section
 }
 
 /// Puts a tier 2 over what the reader rebuilt: the removals first, then the cells, the sections, and the names, links to a master and the text.
-pub(crate) fn apply(t: Tier2, shape: &mut diacraft_doc::Shape, sheet: &mut Sheet) -> Result<(), OdgError> {
+pub(crate) fn apply(t: Tier2, shape: &mut rdrawcraft_doc::Shape, sheet: &mut Sheet) -> Result<(), OdgError> {
     for gone in &t.gone {
         match gone {
             Gone::Name => shape.name = None,
@@ -602,7 +602,7 @@ mod tests {
     fn heavy(cells: usize) -> Vec<(String, String)> {
         let mut t = Tier2 { id: Some(1), ..Tier2::default() };
         for k in 0..cells {
-            t.cells.insert(CellName::new(&format!("C{k}")), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("v")));
+            t.cells.insert(CellName::new(&format!("C{k}")), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("v")));
         }
         encode(&t).ok().flatten().unwrap_or_default()
     }
@@ -651,7 +651,7 @@ mod tests {
         (0..n)
             .map(|k| {
                 let mut s = Section::new(&format!("S{k}"), None);
-                s.cells.insert(CellName::new("V"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_number(value).unwrap()));
+                s.cells.insert(CellName::new("V"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_number(value).unwrap()));
                 Arc::new(s)
             })
             .collect()
@@ -664,7 +664,7 @@ mod tests {
         let mut sheet = Sheet { sections: sections(5, 1.0), ..Sheet::default() };
         let put = vec![sections(1, 9.0).remove(0), Arc::new(Section::new("New", None)), Arc::new(Section::new("Geometry", Some(2))), {
             let mut s = Section::new("S3", None);
-            s.cells.insert(CellName::new("V"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_number(7.0).unwrap()));
+            s.cells.insert(CellName::new("V"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_number(7.0).unwrap()));
             Arc::new(s)
         }];
         let gone = vec![
@@ -676,7 +676,7 @@ mod tests {
         let names: Vec<(&str, Option<u32>)> = sheet.sections.iter().map(|s| (s.name.as_str(), s.ix)).collect();
         assert_eq!(names, [("S0", None), ("S2", None), ("S3", None), ("New", None), ("Geometry", Some(2))]);
         let value =
-            |at: usize| sheet.sections.get(at).and_then(|s| s.cells.get("V")).and_then(|c| c.value.as_ref()).and_then(diacraft_doc::Value::number);
+            |at: usize| sheet.sections.get(at).and_then(|s| s.cells.get("V")).and_then(|c| c.value.as_ref()).and_then(rdrawcraft_doc::Value::number);
         assert_eq!((value(0), value(1), value(2)), (Some(9.0), Some(1.0), Some(7.0)), "S0 and S3 are replaced where they stand, S2 is as it was");
         // A key put twice: the second takes the place of the first, which was put last.
         let mut sheet = Sheet::default();
@@ -690,7 +690,7 @@ mod tests {
         assert!(overlay(&mut sheet, Cells::new(), Vec::new(), &[Gone::Section(SectionKey::new("D", None))]).is_ok());
         assert_eq!(sheet.sections.len(), 1);
         // A sheet at the model's cap takes no new section, and still replaces one it has.
-        let mut full = Sheet { sections: sections(diacraft_doc::MAX_SECTIONS_PER_SHEET, 1.0), ..Sheet::default() };
+        let mut full = Sheet { sections: sections(rdrawcraft_doc::MAX_SECTIONS_PER_SHEET, 1.0), ..Sheet::default() };
         assert!(overlay(&mut full, Cells::new(), sections(1, 2.0), &[]).is_ok());
         assert!(matches!(overlay(&mut full, Cells::new(), vec![Arc::new(Section::new("Over", None))], &[]), Err(OdgError::TooComplex { .. })));
     }
@@ -699,7 +699,7 @@ mod tests {
     #[test]
     fn a_style_is_read_with_an_attribute_and_a_fingerprint_for_each_section_and_thirty_two_more() {
         assert_eq!(MOST_ATTRIBUTES, 2 * 8_192 + 32);
-        assert_eq!(diacraft_doc::MAX_SECTIONS_PER_SHEET, 8_192);
+        assert_eq!(rdrawcraft_doc::MAX_SECTIONS_PER_SHEET, 8_192);
     }
 
     /// The fragments are bare: an element in no namespace, or in the empty one, is read, and an element of any other is not.

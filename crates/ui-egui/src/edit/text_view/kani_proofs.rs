@@ -11,7 +11,7 @@ fn clipped_pixel_axis_bounds_every_success() {
     // The default verifier treats an intermediate NaN as a failure even when
     // the crop is rejected. Keep two inexpensive, NaN-free families in that run.
     // The separate IEEE invocation checks the actual unrestricted triple.
-    let unrestricted = option_env!("DIACRAFT_KANI_PIXEL_IEEE").is_some();
+    let unrestricted = option_env!("RDRAWCRAFT_KANI_PIXEL_IEEE").is_some();
     let (result, largest, smallest) = if unrestricted {
         (pixel_axis(min, max, scale), min == f32::MAX / 2.0 && max == f32::MAX && scale == 4.0, min == -f32::MAX && scale.to_bits() == 1)
     } else if kani::any() {

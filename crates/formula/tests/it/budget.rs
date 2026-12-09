@@ -2,7 +2,7 @@
 //! (`Limits` of the reader, Task 5). `Expr::node_count` says what a tree costs by the count `MAX_NODES` limits, and
 //! `parse_with_budget` refuses a formula that would pass a budget.
 
-use diacraft_formula::{Expr, MAX_NODES, ParseErrorKind, parse, parse_with_budget};
+use rdrawcraft_formula::{Expr, MAX_NODES, ParseErrorKind, parse, parse_with_budget};
 
 use crate::{err, ok};
 

@@ -3,9 +3,9 @@
 //! The drawings are built in code from the specifications' XML and opened through `file.open`, so the cells are the ones a reader makes: a shape's text in runs and a
 //! field, a name, shape data and user-defined cells that are constants, quoted strings and formulas, and one that a master gives.
 
-use diacraft_doc::{CellAddr, Document, Lookup, Owner, RowKey, TextPart};
-use diacraft_engine::Session;
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, cell, cell_f, shape, shape_with};
+use rdrawcraft_doc::{CellAddr, Document, Lookup, Owner, RowKey, TextPart};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, cell, cell_f, shape, shape_with};
 use serde_json::{Value, json};
 
 use crate::odg_build::Dir;
@@ -99,7 +99,7 @@ fn doc(s: &Session) -> &Document {
 
 /// The characters of the text of shape `id` of page `page`, as the parts hold them with the fields left out.
 fn chars(s: &Session, page: u32, id: u32) -> String {
-    diacraft_engine::draw::text_view(doc(s), page, id).unwrap().chars
+    rdrawcraft_engine::draw::text_view(doc(s), page, id).unwrap().chars
 }
 
 /// The parts of a shape's text as short words.
@@ -599,7 +599,7 @@ fn own(s: &Session, page: u32, id: u32) -> Option<Vec<String>> {
 
 /// The characters a shape shows, its fields left out.
 fn shown(s: &Session, page: u32, id: u32) -> String {
-    diacraft_engine::draw::shown_text_view(doc(s), page, id).unwrap().chars
+    rdrawcraft_engine::draw::shown_text_view(doc(s), page, id).unwrap().chars
 }
 
 #[test]
@@ -742,7 +742,7 @@ fn an_instance_on_a_locked_layer_is_found_and_keeps_showing_its_masters_text() {
 
 #[test]
 fn a_replacement_on_an_instance_is_saved_and_the_others_still_inherit() {
-    for to in ["shared.vsdx", "out.diacraft"] {
+    for to in ["shared.vsdx", "out.rdrawcraft"] {
         let (mut s, dir) = shared();
         let masters = doc(&s).masters.clone();
         replaced(&mut s, json!({"what": "Shared", "with": "Unique", "at": {"page": 1, "id": 2, "place": "text", "start": 0, "end": 6}}));
@@ -803,14 +803,14 @@ fn a_replacement_in_a_vsdx_is_saved_in_place_and_read_again() {
     assert_replaced(&reopened(&dir.path("find.vsdx")), "vsdx");
 }
 
-/// The same drawing saved as `.diacraft`, the format's own, and read again.
+/// The same drawing saved as `.rdrawcraft`, the format's own, and read again.
 #[test]
-fn a_replacement_in_a_vsdx_is_saved_as_diacraft_and_read_again() {
+fn a_replacement_in_a_vsdx_is_saved_as_rdrawcraft_and_read_again() {
     let (mut s, dir) = drawing();
     replace_everywhere(&mut s);
-    let path = dir.path("out.diacraft");
+    let path = dir.path("out.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": path }));
-    assert_replaced(&reopened(&path), "diacraft");
+    assert_replaced(&reopened(&path), "rdrawcraft");
 }
 
 /// A drawing that came from an `.odg`: its text and its shape names are replaced and written by the splice. (A drawing from a VSDX is not saved as an `.odg` yet: saving

@@ -17,7 +17,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 
 use super::page::{Page, Rect, Unique, Work};
 use super::settings::{Resize, Settings};

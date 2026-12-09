@@ -10,7 +10,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{MAX_NAME_CHARS, MAX_ROWS_PER_SECTION, Section};
+use rdrawcraft_doc::{MAX_NAME_CHARS, MAX_ROWS_PER_SECTION, Section};
 
 use super::Builder;
 use super::cost;
@@ -50,7 +50,7 @@ impl Builder {
         }
         if layers.len() > MAX_ROWS_PER_SECTION {
             return Err(DrawioError::too_complex(format!(
-                "The page \"{}\" has {} layers, more than the {MAX_ROWS_PER_SECTION} that DiaCraft reads.",
+                "The page \"{}\" has {} layers, more than the {MAX_ROWS_PER_SECTION} that RDrawCraft reads.",
                 crate::error::shown(&self.label, crate::report::NAME_CHARS),
                 layers.len()
             )));

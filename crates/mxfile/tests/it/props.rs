@@ -1,10 +1,10 @@
 //! Properties of the model, over random pages: every outline of the table is closed and inside its box, every shape is on the page as the tiles make it, a member is
 //! where its group's transform puts it, a page plain and compressed reads to the same drawing, and a read twice gives one model. Proptest configs set `cases` explicitly.
 
-use diacraft_doc::Shape;
-use diacraft_mxfile::{Limits, read};
-use diacraft_testkit::mxfile as enc;
 use proptest::prelude::*;
+use rdrawcraft_doc::Shape;
+use rdrawcraft_mxfile::{Limits, read};
+use rdrawcraft_testkit::mxfile as enc;
 
 use crate::mapping_vectors::shapes_model::{S, model, only, read_xml, top, vtx};
 

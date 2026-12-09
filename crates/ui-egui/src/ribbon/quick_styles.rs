@@ -3,17 +3,17 @@
 //! *"Menu as pictured: a heading Variant Styles with four tiles; a heading Theme Styles with a grid of tiles in seven columns and six rows (42), each tile showing "Abc" on a
 //! small rounded shape in a different line and fill."* The tiles are **the shape selected, put in each style in a copy of the drawing** (`shape.quick_styles`), drawn here from
 //! the fill, the line, the gradient and the shadow the theme gives it, so that a tile shows what a press makes of the shape (and a program reads the same numbers). The tiles
-//! are made once for each revision, page and shape (`DiacraftApp::refresh_quick_view`). The tile the first shape has is marked.
+//! are made once for each revision, page and shape (`RdrawcraftApp::refresh_quick_view`). The tile the first shape has is marked.
 //!
 //! **No live preview.** Pointing at a tile names it in a tooltip and nothing more: a preview on the page would be an edit and an undo step (as the Themes gallery's,
 //! `design.rs`). **A page with no theme has no styles**: the control is quiet and its tooltip says to apply a theme (`Design`, `Themes`), and the menu says so too.
 
-use diacraft_engine::formatting::{GradientLook, QuickTile, Rgb};
 use egui::{CornerRadius, Mesh, Painter, Rect, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
+use rdrawcraft_engine::formatting::{GradientLook, QuickTile, Rgb};
 use serde_json::json;
 
 use super::controls::{Cx, chosen};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::{self, Tokens, size};
 use crate::widgets;
 
@@ -28,7 +28,7 @@ const GAP: f32 = 4.0;
 pub(super) const WIDTH: f32 = COLUMNS as f32 * TILE.x + (COLUMNS as f32 - 1.0) * GAP + 16.0;
 
 /// The inside of the Quick Styles menu: the Variant Styles and the Theme Styles.
-pub(super) fn gallery_menu(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx) {
+pub(super) fn gallery_menu(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx) {
     app.refresh_quick_view();
     let enabled = app.command_enabled("format.quickStyle").is_ok();
     let Some(look) = app.ui.quick.look.clone() else {
@@ -66,7 +66,7 @@ pub(super) fn gallery_menu(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx) {
 }
 
 /// Sends the Quick Style and closes the menu.
-fn press(app: &mut DiacraftApp, ui: &mut Ui, params: serde_json::Value) {
+fn press(app: &mut RdrawcraftApp, ui: &mut Ui, params: serde_json::Value) {
     app.run_ribbon_params(ui.ctx(), "format.quickStyle", &params);
     chosen(app, ui);
 }
@@ -77,7 +77,7 @@ fn heading(ui: &mut Ui, t: &Tokens, words: &str) {
 
 /// Draws a tile and senses a press on it. → whether it was pressed.
 #[allow(clippy::too_many_arguments)]
-fn draw_tile(app: &mut DiacraftApp, ui: &mut Ui, t: &Tokens, tile: &QuickTile, element: &str, label: &str, marked: bool, enabled: bool) -> bool {
+fn draw_tile(app: &mut RdrawcraftApp, ui: &mut Ui, t: &Tokens, tile: &QuickTile, element: &str, label: &str, marked: bool, enabled: bool) -> bool {
     let (rect, resp) = ui.allocate_exact_size(TILE, if enabled { Sense::click() } else { Sense::hover() });
     widgets::name_toggle(&resp, enabled, marked, label);
     paint_tile(ui.painter(), rect, tile, t, enabled);

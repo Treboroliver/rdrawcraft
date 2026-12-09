@@ -115,8 +115,8 @@ pub const fn text_bytes(len: usize) -> u64 {
 /// formula that is one string of 10 KiB keeps 20 KiB: the decoder charges them as text ([`text_bytes`]) beside the nodes of the tree. Never more than the text, and
 /// nothing for a formula whose text did not parse (its error holds no string). The walk keeps its own stack and does not recurse.
 #[must_use]
-pub fn tree_text_bytes(formula: &diacraft_formula::Formula) -> usize {
-    use diacraft_formula::{Expr, Index, Qualifier, Segment};
+pub fn tree_text_bytes(formula: &rdrawcraft_formula::Formula) -> usize {
+    use rdrawcraft_formula::{Expr, Index, Qualifier, Segment};
     fn segments(path: &[Segment]) -> usize {
         path.iter()
             .map(|s| {
@@ -189,10 +189,11 @@ pub const fn chunk(n: usize) -> usize {
 /// A node of the map that holds the cells of one place: eleven keys and eleven values, and a parent pointer and two counts (the standard library's layout),
 /// as the allocator hands it out. **A map allocates the whole leaf at its first cell**, so that a place with one cell costs what a place with eleven does.
 pub const CELLS_LEAF_BYTES: u64 =
-    chunk(((11 * (std::mem::size_of::<diacraft_doc::CellName>() + std::mem::size_of::<diacraft_doc::Cell>()) + 12).div_ceil(8)) * 8) as u64;
+    chunk(((11 * (std::mem::size_of::<rdrawcraft_doc::CellName>() + std::mem::size_of::<rdrawcraft_doc::Cell>()) + 12).div_ceil(8)) * 8) as u64;
 /// An inner node of that map: a leaf and twelve edges.
 pub const CELLS_INNER_BYTES: u64 =
-    chunk(((11 * (std::mem::size_of::<diacraft_doc::CellName>() + std::mem::size_of::<diacraft_doc::Cell>()) + 12).div_ceil(8)) * 8 + 12 * 8) as u64;
+    chunk(((11 * (std::mem::size_of::<rdrawcraft_doc::CellName>() + std::mem::size_of::<rdrawcraft_doc::Cell>()) + 12).div_ceil(8)) * 8 + 12 * 8)
+        as u64;
 
 /// What the law of the memory tests holds an allocation of `n` bytes to (`tests/it/model_memory.rs`): the bytes, an eighth of them for the
 /// size classes of the allocator the app ships with (mimalloc), and the most glibc adds to one (24), rounded up to 16. It is what [`chunk`] is to glibc alone.
@@ -202,7 +203,7 @@ pub const fn law_bytes(n: usize) -> usize {
 
 /// The bytes a node of the map of cells is asked for: eleven keys and eleven values, and a parent pointer and two counts (the standard library's layout).
 const CELLS_LEAF_REQUEST: usize =
-    ((11 * (std::mem::size_of::<diacraft_doc::CellName>() + std::mem::size_of::<diacraft_doc::Cell>()) + 12).div_ceil(8)) * 8;
+    ((11 * (std::mem::size_of::<rdrawcraft_doc::CellName>() + std::mem::size_of::<rdrawcraft_doc::Cell>()) + 12).div_ceil(8)) * 8;
 
 /// A leaf of the map of cells **as the decoder charges it**: the node at the law ([`law_bytes`]), where [`CELLS_LEAF_BYTES`] is glibc's chunk of it. A place that
 /// holds one cell keeps the leaf of eleven (1,160 bytes asked for), which the law holds to 1,329 and glibc's chunk priced at 1,168: rows, sections and shapes of one
@@ -231,9 +232,9 @@ pub fn cells_bytes(n: usize) -> u64 {
 // ---------------------------------------------------------------------------------------------------------------------------------------- lists
 
 /// A node of kept markup, as a list holds it.
-pub const RAW_NODE_BYTES: usize = std::mem::size_of::<diacraft_doc::RawNode>();
+pub const RAW_NODE_BYTES: usize = std::mem::size_of::<rdrawcraft_doc::RawNode>();
 /// A kept node with its place, as the list of one element's kept nodes holds it.
-pub const PLACED_BYTES: usize = std::mem::size_of::<diacraft_doc::Placed>();
+pub const PLACED_BYTES: usize = std::mem::size_of::<rdrawcraft_doc::Placed>();
 /// An attribute of kept markup, a pair of names, as the list of one element's attributes holds it.
 pub const ATTR_PAIR_BYTES: usize = std::mem::size_of::<(std::sync::Arc<str>, std::sync::Arc<str>)>();
 /// The reference count around the list of kept nodes or attributes of one element, and the list's own header (a pointer, a capacity and a length).
@@ -307,7 +308,7 @@ mod tests {
 
     #[test]
     fn a_formulas_tree_holds_its_strings_and_names_again_and_never_more_than_its_text() {
-        let tree = |text: &str| tree_text_bytes(&diacraft_formula::parse(text));
+        let tree = |text: &str| tree_text_bytes(&rdrawcraft_formula::parse(text));
         // One string: its tree holds the string (the quotes are the source's), and a quote written twice is one.
         assert_eq!(tree("\"abcdef\""), 6);
         assert_eq!(tree("\"a\"\"b\""), 3);

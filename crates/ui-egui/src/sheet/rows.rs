@@ -3,7 +3,7 @@
 //!
 //! **The window adds and deletes rows and sections only through the engine's `sheet.add_row`, `sheet.delete_row`, `sheet.add_section` and `sheet.delete_section`**, one undo step each, and
 //! shows a refusal in words (the footer and `sheet.last`), as it shows a refused formula. What the window can know before it asks it uses to grey a control, with the engine's own words
-//! for the reason (`diacraft_engine::draw::sheet_rows::rows_refusal` and `section_refusal`): the rows the text makes, a section that cannot go, and (a Geometry section that
+//! for the reason (`rdrawcraft_engine::draw::sheet_rows::rows_refusal` and `section_refusal`): the rows the text makes, a section that cannot go, and (a Geometry section that
 //! holds an Ellipse or an Infinite Line row holds that row alone). What it cannot know (an insert in the middle of a master's own rows) the engine refuses and the footer says.
 //!
 //! * **Insert Row** on the ribbon adds the row **after** the selected one, and on the right-click menu **Insert Row** adds it **before** it and, in Geometry, **Insert Row After** after it
@@ -16,16 +16,16 @@
 //! What a control may do is a [`Facts`] of the selection: worked out once for each drawing generation, revision, arrangement and selection in `sheet_prepare`, so that a frame asks no
 //! engine and reads no cell.
 
-use diacraft_engine::Result;
-use diacraft_engine::doc::{Document, RowKey, SheetKind, ix_to_row_number, row_number_to_ix};
-use diacraft_engine::draw::sheet_rows::{rows_refusal, section_refusal};
-use diacraft_engine::sheetview::SectionInfo;
+use rdrawcraft_engine::Result;
+use rdrawcraft_engine::doc::{Document, RowKey, SheetKind, ix_to_row_number, row_number_to_ix};
+use rdrawcraft_engine::draw::sheet_rows::{rows_refusal, section_refusal};
+use rdrawcraft_engine::sheetview::SectionInfo;
 use serde_json::{Map, Value, json};
 
 use super::edit::{Then, refusal_words};
 use super::view::{Sel, View};
 use super::{Last, bad, place_params, word};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 
 /// What a control of the Sections, Rows and Editing groups does.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -271,7 +271,7 @@ pub(crate) fn verdict_json(verdict: &std::result::Result<(), String>) -> Value {
     }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Whether `op` can be done now on the sheet on top, or why not: no sheet, a sheet that is gone, or what the selection says.
     pub(crate) fn sheet_op_verdict(&self, op: Op) -> std::result::Result<(), String> {
         let sheet = &self.ui.sheet;
@@ -478,7 +478,7 @@ impl DiacraftApp {
 
 #[cfg(test)]
 mod tests {
-    use diacraft_engine::doc::RowKey;
+    use rdrawcraft_engine::doc::RowKey;
 
     use super::*;
 

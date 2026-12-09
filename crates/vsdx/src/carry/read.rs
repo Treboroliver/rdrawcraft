@@ -1,7 +1,7 @@
 //! Reading the items of the carrier, and judging them (the design's 5.4, tier 3). See the module documentation of `carry`.
 //!
 //! **Order.** The reader calls this when the document, its pages, masters and styles are read: an item is judged against the objects the file now holds. The parts of the package
-//! that DiaCraft's solution part names are DiaCraft's and are never held as parts of the package (`read.rs` marks them rebuilt); a part is **copied into the model only when the item that
+//! that RDrawCraft's solution part names are RDrawCraft's and are never held as parts of the package (`read.rs` marks them rebuilt); a part is **copied into the model only when the item that
 //! names it is good**, and its bytes are charged to the pool first.
 //!
 //! **What each judgement costs.** One look at each item. A page, master or style is found by a table made once for the document; the shapes of a page that has items are walked twice (the
@@ -16,14 +16,14 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::stamp::Stamp;
-use diacraft_doc::{Comments, Document, Format, MAX_PARTS, Shape};
-use diacraft_opc::Rels;
-use diacraft_opc::xml::{El, Node};
-use diacraft_sheetxml::model::{
+use rdrawcraft_doc::stamp::Stamp;
+use rdrawcraft_doc::{Comments, Document, Format, MAX_PARTS, Shape};
+use rdrawcraft_opc::Rels;
+use rdrawcraft_opc::xml::{El, Node};
+use rdrawcraft_sheetxml::model::{
     BlobId, BlobSource, Budget, CodecError, DecodeNote, decode, decode_master, decode_page, decode_shape, decode_style, part_lists, stamp_of_bytes,
 };
-use diacraft_sheetxml::price::arc_str;
+use rdrawcraft_sheetxml::price::arc_str;
 
 use super::stamp::{self, SheetStamps};
 use super::{Kind, get_text, shell};
@@ -40,11 +40,11 @@ const TEXT_BYTES_PER_STEP: u64 = 64;
 #[derive(Default)]
 struct Copies<'a> {
     /// The sheet the item puts data on, when it does.
-    sheet: Option<&'a Arc<diacraft_doc::Sheet>>,
+    sheet: Option<&'a Arc<rdrawcraft_doc::Sheet>>,
     /// The connects of the page or master, when the item puts data on one.
     connects: usize,
     /// The text of the shape, when the item puts data on it, and whether it puts parts among its parts and data in its slot (a put that does neither copies nothing of the text).
-    text: Option<(&'a Arc<diacraft_doc::Text>, bool, bool)>,
+    text: Option<(&'a Arc<rdrawcraft_doc::Text>, bool, bool)>,
     /// What the slots the item puts data in, and the shape or page, master or style itself, cost to copy (`size::slot`): each slot is sized by the one function, and charged here.
     slots: u64,
 }
@@ -97,8 +97,8 @@ pub(crate) struct Item<'e> {
 pub(crate) fn known_items<'e>(data: &'e El, scope: &crate::ns::Scope) -> Vec<(usize, Item<'e>)> {
     let mut out = Vec::new();
     for (at, node) in data.children.iter().enumerate() {
-        let diacraft_opc::xml::Node::El(child) = node else { continue };
-        if !child.is(super::ITEM) || !scope.enter(child).uri_of_element(child).as_deref().is_some_and(diacraft_doc::is_diacraft_urn) {
+        let rdrawcraft_opc::xml::Node::El(child) = node else { continue };
+        if !child.is(super::ITEM) || !scope.enter(child).uri_of_element(child).as_deref().is_some_and(rdrawcraft_doc::is_rdrawcraft_urn) {
             continue;
         }
         let Some(kind) = child.attr("kind").and_then(Kind::of) else { continue };
@@ -110,7 +110,7 @@ pub(crate) fn known_items<'e>(data: &'e El, scope: &crate::ns::Scope) -> Vec<(us
 
 /// The parts the item list may name: the relationships of the solution part that lead to a part of the package, by `Id`.
 struct Parts<'r> {
-    by_id: HashMap<&'r str, &'r diacraft_opc::Rel>,
+    by_id: HashMap<&'r str, &'r rdrawcraft_opc::Rel>,
     /// The bytes of each part copied into the model so far, by the `Id` that names it: a part two items name is copied once.
     copies: HashMap<String, Option<Arc<[u8]>>>,
 }
@@ -165,8 +165,8 @@ impl<'p> Reader<'p> {
         // The caches of the pages and masters the reader parsed hold the lists of their shapes: they are not needed again, and a list another holder shares is copied when an item
         // puts data on a shape of it.
         for parsed in self.parsed.values_mut().flatten().chain(self.masters_parsed.iter_mut().flatten()) {
-            parsed.shapes = diacraft_doc::ShapeList::new();
-            parsed.connects = diacraft_doc::Connects::new();
+            parsed.shapes = rdrawcraft_doc::ShapeList::new();
+            parsed.connects = rdrawcraft_doc::Connects::new();
         }
         let macros = self.notes.report.variant.is_some_and(|v| v.macro_enabled);
         let mut state =
@@ -189,8 +189,9 @@ impl<'p> Reader<'p> {
                 [one] => self.judge_document(doc, one, &mut parts, &mut state),
                 many => {
                     self.notes.report.carry.left_out = self.notes.report.carry.left_out.saturating_add(many.len() as u64);
-                    self.notes
-                        .warn("diacraft_item_ambiguous", || "DiaCraft's part has more than one item for the document, and none is read".to_owned());
+                    self.notes.warn("rdrawcraft_item_ambiguous", || {
+                        "RDrawCraft's part has more than one item for the document, and none is read".to_owned()
+                    });
                 }
             }
         }
@@ -200,12 +201,12 @@ impl<'p> Reader<'p> {
         self.judge_pages(doc, items, &mut state);
         self.judge_shapes(doc, items, &mut state);
         if state.out_of_steps {
-            self.notes.warn("diacraft_items_not_read", || {
-                "DiaCraft's part names more than the work a read may spend on items: the items that were not judged yet are left out".to_owned()
+            self.notes.warn("rdrawcraft_items_not_read", || {
+                "RDrawCraft's part names more than the work a read may spend on items: the items that were not judged yet are left out".to_owned()
             });
         } else if state.stopped {
-            self.notes.warn("diacraft_items_not_read", || {
-                "the memory a read may hold is spent: the items of DiaCraft's part that were not read yet are left out".to_owned()
+            self.notes.warn("rdrawcraft_items_not_read", || {
+                "the memory a read may hold is spent: the items of RDrawCraft's part that were not read yet are left out".to_owned()
             });
         }
     }
@@ -272,11 +273,11 @@ impl<'p> Reader<'p> {
         let report = &mut self.notes.report.carry;
         report.left_out = report.left_out.saturating_add(damaged).saturating_add(twice);
         if damaged > 0 {
-            self.notes.warn("diacraft_item_damaged", || format!("{damaged} items of DiaCraft's part for {what} have no key, and are left out"));
+            self.notes.warn("rdrawcraft_item_damaged", || format!("{damaged} items of RDrawCraft's part for {what} have no key, and are left out"));
         }
         if twice > 0 {
-            self.notes.warn("diacraft_item_ambiguous", || {
-                format!("{twice} items of DiaCraft's part for {what} name an object that another item names, and are left out")
+            self.notes.warn("rdrawcraft_item_ambiguous", || {
+                format!("{twice} items of RDrawCraft's part for {what} name an object that another item names, and are left out")
             });
         }
         out
@@ -308,7 +309,7 @@ impl<'p> Reader<'p> {
             Decoded::Unaffordable => state.stopped = true,
             _ => {
                 self.notes.report.carry.left_out = self.notes.report.carry.left_out.saturating_add(1);
-                self.notes.warn("diacraft_item_damaged", || format!("an item of DiaCraft's part for {what} is damaged, and is left out"));
+                self.notes.warn("rdrawcraft_item_damaged", || format!("an item of RDrawCraft's part for {what} is damaged, and is left out"));
             }
         }
     }
@@ -325,7 +326,7 @@ impl<'p> Reader<'p> {
         let report = &mut self.notes.report.carry;
         report.kept = report.kept.saturating_add(1);
         if notes.iter().any(|n| matches!(n, DecodeNote::PictureLost { .. })) {
-            self.notes.warn("diacraft_picture_lost", || "a picture that DiaCraft's part carries has no bytes, and is not shown".to_owned());
+            self.notes.warn("rdrawcraft_picture_lost", || "a picture that RDrawCraft's part carries has no bytes, and is not shown".to_owned());
         }
     }
 
@@ -359,8 +360,8 @@ impl<'p> Reader<'p> {
         };
         let lost = shell::document_put(doc, &shell);
         if lost > 0 {
-            self.notes.warn("diacraft_item_damaged", || {
-                "an item of DiaCraft's part for the document names faces the file does not have, which are left out".to_owned()
+            self.notes.warn("rdrawcraft_item_damaged", || {
+                "an item of RDrawCraft's part for the document names faces the file does not have, which are left out".to_owned()
             });
         }
         self.put_parts(doc, &shell, state.macros);
@@ -382,7 +383,7 @@ impl<'p> Reader<'p> {
         let (mut refused, mut twice, mut over, mut macro_refused, mut roles) = (0u64, 0u64, 0u64, 0u64, 0u64);
         for part in shell.parts.iter().filter(|p| p.format != Format::Vsdx) {
             let derived = if part.format == Format::Odf { super::odf_role_of(&part.name) } else { part.role };
-            let judged = diacraft_doc::Part { role: derived, ..(**part).clone() };
+            let judged = rdrawcraft_doc::Part { role: derived, ..(**part).clone() };
             if super::is_macro_part(&judged) && !macros {
                 macro_refused += 1;
                 continue;
@@ -413,28 +414,28 @@ impl<'p> Reader<'p> {
             doc.parts.push(Arc::clone(part));
         }
         if macro_refused > 0 {
-            self.notes.warn("diacraft_macro_refused", || {
-                format!("{macro_refused} parts of a macro project that DiaCraft's part carries are left out: the type of the file allows no macros")
+            self.notes.warn("rdrawcraft_macro_refused", || {
+                format!("{macro_refused} parts of a macro project that RDrawCraft's part carries are left out: the type of the file allows no macros")
             });
         }
         if roles > 0 {
-            self.notes.warn("diacraft_part_role", || {
-                format!("{roles} parts that DiaCraft's part carries state a role that their names do not say: the role of the name is taken")
+            self.notes.warn("rdrawcraft_part_role", || {
+                format!("{roles} parts that RDrawCraft's part carries state a role that their names do not say: the role of the name is taken")
             });
         }
         if refused > 0 {
-            self.notes.warn("diacraft_part_name_refused", || {
-                format!("{refused} parts that DiaCraft's part carries have a name that no package could hold, and are left out")
+            self.notes.warn("rdrawcraft_part_name_refused", || {
+                format!("{refused} parts that RDrawCraft's part carries have a name that no package could hold, and are left out")
             });
         }
         if twice > 0 {
-            self.notes.warn("diacraft_part_name_twice", || {
-                format!("{twice} parts that DiaCraft's part carries have a name that an earlier part has, at most in case, and are left out")
+            self.notes.warn("rdrawcraft_part_name_twice", || {
+                format!("{twice} parts that RDrawCraft's part carries have a name that an earlier part has, at most in case, and are left out")
             });
         }
         if over > 0 {
-            self.notes.warn("diacraft_part_over_the_cap", || {
-                format!("{over} parts that DiaCraft's part carries are left out: the drawing holds no more parts")
+            self.notes.warn("rdrawcraft_part_over_the_cap", || {
+                format!("{over} parts that RDrawCraft's part carries are left out: the drawing holds no more parts")
             });
         }
     }
@@ -517,23 +518,23 @@ impl<'p> Reader<'p> {
             }
         }
         if macro_skipped > 0 {
-            self.notes.warn("diacraft_macro_refused", || {
-                format!("{macro_skipped} parts of a macro project that DiaCraft's part carries are left out: the type of the file allows no macros")
+            self.notes.warn("rdrawcraft_macro_refused", || {
+                format!("{macro_skipped} parts of a macro project that RDrawCraft's part carries are left out: the type of the file allows no macros")
             });
         }
         if missing > 0 {
-            self.notes.warn("diacraft_part_missing", || {
-                format!("{missing} parts that DiaCraft's part names are not in the file, or are not what the item says, and are left out")
+            self.notes.warn("rdrawcraft_part_missing", || {
+                format!("{missing} parts that RDrawCraft's part names are not in the file, or are not what the item says, and are left out")
             });
         }
         if twice > 0 {
-            self.notes.warn("diacraft_part_twice", || {
-                format!("{twice} parts that DiaCraft's part carries are named by more than one record of one item, and are left out")
+            self.notes.warn("rdrawcraft_part_twice", || {
+                format!("{twice} parts that RDrawCraft's part carries are named by more than one record of one item, and are left out")
             });
         }
         if unaffordable > 0 {
-            self.notes.warn("diacraft_items_not_read", || {
-                format!("{unaffordable} parts that DiaCraft's part carries are left out: the memory a read may hold is spent")
+            self.notes.warn("rdrawcraft_items_not_read", || {
+                format!("{unaffordable} parts that RDrawCraft's part carries are left out: the memory a read may hold is spent")
             });
         }
         Some(Blobs(out))
@@ -566,7 +567,8 @@ impl<'p> Reader<'p> {
             [_] => {}
             many => {
                 self.notes.report.carry.left_out = self.notes.report.carry.left_out.saturating_add(many.len() as u64);
-                self.notes.warn("diacraft_item_ambiguous", || "DiaCraft's part has more than one item for the comments, and none is read".to_owned());
+                self.notes
+                    .warn("rdrawcraft_item_ambiguous", || "RDrawCraft's part has more than one item for the comments, and none is read".to_owned());
                 return;
             }
         }
@@ -759,8 +761,8 @@ impl<'p> Reader<'p> {
         let twice = found.iter().flatten().filter(|(uses, at)| *uses == 1 && reached.get(at).copied().unwrap_or(0) > 1).count() as u64;
         if twice > 0 {
             self.notes.report.carry.left_out = self.notes.report.carry.left_out.saturating_add(twice);
-            self.notes.warn("diacraft_item_ambiguous", || {
-                format!("{twice} items of DiaCraft's part for a style name a style that another item names by its other key, and are left out")
+            self.notes.warn("rdrawcraft_item_ambiguous", || {
+                format!("{twice} items of RDrawCraft's part for a style name a style that another item names by its other key, and are left out")
             });
         }
         for (item, found) in wanted.into_iter().zip(found) {
@@ -814,8 +816,8 @@ impl<'p> Reader<'p> {
     /// What follows a put: a place the shell names that the file does not have is a word.
     fn after_put(&mut self, lost: usize) {
         if lost > 0 {
-            self.notes.warn("diacraft_item_damaged", || {
-                format!("an item of DiaCraft's part names {lost} places that the file does not have, which are left out")
+            self.notes.warn("rdrawcraft_item_damaged", || {
+                format!("an item of RDrawCraft's part names {lost} places that the file does not have, which are left out")
             });
         }
     }
@@ -876,7 +878,7 @@ impl<'p> Reader<'p> {
         let mut places: HashMap<u32, (u32, Vec<u32>)> = HashMap::with_capacity(wanted.len());
         let mut visited: u64;
         {
-            let shapes: &diacraft_doc::ShapeList = if in_master {
+            let shapes: &rdrawcraft_doc::ShapeList = if in_master {
                 match doc.masters.get(at) {
                     Some(m) => &m.shapes,
                     None => return,
@@ -887,7 +889,7 @@ impl<'p> Reader<'p> {
                     None => return,
                 }
             };
-            let mut stack: Vec<(&diacraft_doc::ShapeList, usize)> = vec![(shapes, 0)];
+            let mut stack: Vec<(&rdrawcraft_doc::ShapeList, usize)> = vec![(shapes, 0)];
             let mut path: Vec<u32> = Vec::new();
             visited = 0;
             while let Some((top, next)) = stack.last_mut() {
@@ -916,7 +918,7 @@ impl<'p> Reader<'p> {
                         }
                     }
                 }
-                if !shape.children.is_empty() && stack.len() < diacraft_doc::MAX_SHAPE_DEPTH {
+                if !shape.children.is_empty() && stack.len() < rdrawcraft_doc::MAX_SHAPE_DEPTH {
                     path.push(u32::try_from(here).unwrap_or(u32::MAX));
                     stack.push((&shape.children, 0));
                 }
@@ -1000,7 +1002,7 @@ impl BlobSource for NoBlobs {
 }
 
 /// The shape at a place: the index in the list, then in the shape's children, and so on down.
-fn shape_at<'a>(list: &'a diacraft_doc::ShapeList, place: &[u32]) -> Option<&'a Shape> {
+fn shape_at<'a>(list: &'a rdrawcraft_doc::ShapeList, place: &[u32]) -> Option<&'a Shape> {
     let (first, rest) = place.split_first()?;
     let mut shape: &Arc<Shape> = list.get(usize::try_from(*first).ok()?)?;
     for index in rest {
@@ -1010,7 +1012,7 @@ fn shape_at<'a>(list: &'a diacraft_doc::ShapeList, place: &[u32]) -> Option<&'a 
 }
 
 /// The shape at a place, to change: each shape down the path is made the model's own where another holder shares it.
-fn shape_at_mut<'a>(list: &'a mut diacraft_doc::ShapeList, place: &[u32]) -> Option<&'a mut Shape> {
+fn shape_at_mut<'a>(list: &'a mut rdrawcraft_doc::ShapeList, place: &[u32]) -> Option<&'a mut Shape> {
     let (first, rest) = place.split_first()?;
     let mut shape: &mut Arc<Shape> = list.get_mut(usize::try_from(*first).ok()?)?;
     for index in rest {
@@ -1021,7 +1023,7 @@ fn shape_at_mut<'a>(list: &'a mut diacraft_doc::ShapeList, place: &[u32]) -> Opt
 
 #[cfg(test)]
 mod tests {
-    use diacraft_doc::{Ext, ForeignData, HeldStyleValue, Kept, OdfParagraph, OdfText, OdfTextStyle, Text, TextPart};
+    use rdrawcraft_doc::{Ext, ForeignData, HeldStyleValue, Kept, OdfParagraph, OdfText, OdfTextStyle, Text, TextPart};
 
     use super::*;
 
@@ -1029,7 +1031,7 @@ mod tests {
     fn shape_with_a_text_of(paragraphs: usize) -> Shape {
         let mut text = Text::default();
         text.parts.push(TextPart::Chars(Arc::from("a")));
-        let value = HeldStyleValue { group: diacraft_doc::TextGroup::Size, stamp: None, attrs: Default::default(), kept: Default::default() };
+        let value = HeldStyleValue { group: rdrawcraft_doc::TextGroup::Size, stamp: None, attrs: Default::default(), kept: Default::default() };
         let paragraph = OdfParagraph { style: OdfTextStyle { held: vec![value; 2], ..OdfTextStyle::default() }, ..OdfParagraph::default() };
         text.ext.make_mut().odf = OdfText { paragraphs: vec![paragraph; paragraphs], ..OdfText::default() };
         let mut shape = Shape::new(1);
@@ -1039,8 +1041,8 @@ mod tests {
 
     /// The shell of an item that puts a part among the parts of the text and data in the slot of the text.
     fn shell_that_puts_on_the_text() -> Shape {
-        let mut text = Text { parts: vec![TextPart::OdfRaw(Box::new(diacraft_doc::RawNode::Text(Arc::from("x"))))], ext: Ext::default() };
-        text.ext.make_mut().odf.kept = Kept { raw: diacraft_doc::RawAttrs::from_pairs([("a", "1")]), ..Kept::default() };
+        let mut text = Text { parts: vec![TextPart::OdfRaw(Box::new(rdrawcraft_doc::RawNode::Text(Arc::from("x"))))], ext: Ext::default() };
+        text.ext.make_mut().odf.kept = Kept { raw: rdrawcraft_doc::RawAttrs::from_pairs([("a", "1")]), ..Kept::default() };
         let mut shell = Shape::new(1);
         shell.text = Some(Arc::new(text));
         shell
@@ -1073,7 +1075,7 @@ mod tests {
         // A shell with a text whose slot carries data and no part: the slot is copied, and the parts are not.
         let mut shell = Shape::new(1);
         let mut text = Text::default();
-        text.ext.make_mut().odf.kept = Kept { raw: diacraft_doc::RawAttrs::from_pairs([("a", "1")]), ..Kept::default() };
+        text.ext.make_mut().odf.kept = Kept { raw: rdrawcraft_doc::RawAttrs::from_pairs([("a", "1")]), ..Kept::default() };
         shell.text = Some(Arc::new(text));
         let (steps, _) = copy_cost(&mut SheetStamps::default(), &shape_copies(&target, &shell));
         assert!(steps > 4_000, "the slot's paragraphs: {steps}");
@@ -1085,7 +1087,7 @@ mod tests {
         }
         foreign_target.foreign = Some(Arc::new(foreign));
         let mut put = ForeignData::default();
-        put.ext.make_mut().odf.raw = diacraft_doc::RawAttrs::from_pairs([("a", "1")]);
+        put.ext.make_mut().odf.raw = rdrawcraft_doc::RawAttrs::from_pairs([("a", "1")]);
         let mut shell = Shape::new(1);
         shell.foreign = Some(Arc::new(put));
         let (steps, _) = copy_cost(&mut SheetStamps::default(), &shape_copies(&foreign_target, &shell));

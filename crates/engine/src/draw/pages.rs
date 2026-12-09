@@ -33,7 +33,9 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use diacraft_doc::{DocError, Document, Kept, MAX_PAGE_NAME_CHARS, MAX_PAGES, Page, RawAttrs, check_given_page_name, check_page_name, page_name_key};
+use rdrawcraft_doc::{
+    DocError, Document, Kept, MAX_PAGE_NAME_CHARS, MAX_PAGES, Page, RawAttrs, check_given_page_name, check_page_name, page_name_key,
+};
 
 use super::Problem;
 

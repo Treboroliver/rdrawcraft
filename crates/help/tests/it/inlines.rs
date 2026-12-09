@@ -1,7 +1,7 @@
 //! The inlines of Help Markdown and the link targets (design section 2.3): each one parsed, and each refusal with its line.
 
-use diacraft_help::md::{parse_inlines, slug};
-use diacraft_help::{Block, Code, Span, Target};
+use rdrawcraft_help::md::{parse_inlines, slug};
+use rdrawcraft_help::{Block, Code, Span, Target};
 
 use crate::{problems, read};
 
@@ -67,8 +67,8 @@ fn a_link_has_text_and_a_target_of_one_of_the_kinds() {
     assert_eq!(link("[Site](https://diacraft.dev/guides/getting-started)"), Target::Web("https://diacraft.dev/guides/getting-started".to_owned()));
     assert_eq!(link("[App](https://diacraft.app/)"), Target::Web("https://diacraft.app/".to_owned()));
     assert_eq!(
-        link("[Issues](https://github.com/intergrado/diacraft/issues)"),
-        Target::Web("https://github.com/intergrado/diacraft/issues".to_owned())
+        link("[Issues](https://github.com/Treboroliver/rdrawcraft/issues)"),
+        Target::Web("https://github.com/Treboroliver/rdrawcraft/issues".to_owned())
     );
 }
 
@@ -112,7 +112,7 @@ fn a_link_target_the_format_refuses_is_found_with_its_line() {
 #[test]
 fn a_link_that_leaves_its_site_by_dot_segments_is_refused_like_any_other_address() {
     for bad in
-        ["https://diacraft.dev/guides/../../evil", "https://diacraft.dev/guides/%2e%2e/evil", "https://github.com/intergrado/diacraft/../other"]
+        ["https://diacraft.dev/guides/../../evil", "https://diacraft.dev/guides/%2e%2e/evil", "https://github.com/Treboroliver/rdrawcraft/../other"]
     {
         assert_eq!(problems(&format!("[x]({bad})\n")), [(1, Code::TargetWeb)], "{bad}");
     }

@@ -1,10 +1,10 @@
-//! A space that ends a paragraph of a drawing is part of its text. Each route a person can take (`file.open`, the visit through `.diacraft`, Save As
+//! A space that ends a paragraph of a drawing is part of its text. Each route a person can take (`file.open`, the visit through `.rdrawcraft`, Save As
 //! `.odg` from the model and from the file, the conversion to VSDX, a move saved in place) keeps every paragraph and every boundary between paragraphs as the file holds
 //! them, and the white space that lays a file out still reads as nothing. The paragraphs of a written file are read here from its XML by this file's own walk, and not by
-//! the `odg` crate's reader, so that a space only DiaCraft's own data held would not pass.
+//! the `odg` crate's reader, so that a space only RDrawCraft's own data held would not pass.
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{Document, TextPart};
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{Document, TextPart};
 use serde_json::json;
 
 use crate::native_common::{Dir, opened, pinned};
@@ -56,7 +56,7 @@ fn text_of(doc: &Document, name: &str) -> String {
 
 /// Asserts the text of each named shape of the document the session holds.
 #[track_caller]
-fn texts_are(s: &diacraft_engine::Session, expected: &[(&str, &str)], what: &str) {
+fn texts_are(s: &rdrawcraft_engine::Session, expected: &[(&str, &str)], what: &str) {
     let doc = s.document().expect("a document");
     for (name, text) in expected {
         assert_eq!(text_of(doc, name), *text, "{what}: the text of {name}");
@@ -124,17 +124,17 @@ fn the_file_says_the_vector(bytes: &[u8], what: &str) {
 
 /// The XML of the first page of a VSDX file.
 fn page_xml(bytes: &[u8]) -> String {
-    let package = diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).unwrap();
+    let package = rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     let name = package.parts().find(|p| p.ends_with("pages/page1.xml")).expect("the first page's part").to_owned();
     String::from_utf8(package.part(&name).expect("the part").to_vec()).unwrap()
 }
 
-/// `a.odg` of the vector is opened, and Save As `.diacraft`: the paragraphs the open read, and the drawing's own file.
+/// `a.odg` of the vector is opened, and Save As `.rdrawcraft`: the paragraphs the open read, and the drawing's own file.
 fn visited() -> Dir {
     let dir = Dir::new();
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.write("a.odg", &vector()) }));
-    run(&mut s, "file.save_as", json!({ "path": dir.path("b.diacraft") }));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("b.rdrawcraft") }));
     dir
 }
 
@@ -149,20 +149,20 @@ fn an_open_keeps_the_space_that_ends_a_paragraph() {
 #[test]
 fn the_visit_through_the_native_format_keeps_the_spaces() {
     let dir = visited();
-    let s = opened(&dir.path("b.diacraft"));
-    texts_are(&s, &VECTOR_TEXTS, "the .diacraft file opened again");
+    let s = opened(&dir.path("b.rdrawcraft"));
+    texts_are(&s, &VECTOR_TEXTS, "the .rdrawcraft file opened again");
 }
 
 #[test]
 fn a_save_as_odg_from_the_model_writes_the_spaces_and_reads_them_back() {
     let dir = visited();
-    let mut s = opened(&dir.path("b.diacraft"));
+    let mut s = opened(&dir.path("b.rdrawcraft"));
     run(&mut s, "file.save_as", json!({ "path": dir.path("c.odg") }));
     let written = dir.read("c.odg");
     the_file_says_the_vector(&written, "the model route");
     texts_are(&opened(&dir.path("c.odg")), &VECTOR_TEXTS, "the written .odg opened again");
     // The content check of what came back against the file opened, in the parts that say what the drawing is.
-    let diff = diacraft_odg::compare_content(&vector(), &written, &diacraft_odg::Limits::default()).unwrap();
+    let diff = rdrawcraft_odg::compare_content(&vector(), &written, &rdrawcraft_odg::Limits::default()).unwrap();
     let drawing: Vec<_> = diff.shown.iter().filter(|d| d.part == "content.xml" || d.part == "styles.xml").collect();
     assert!(drawing.is_empty(), "the visit differs from the file: {drawing:#?}");
 }
@@ -183,14 +183,14 @@ fn a_save_as_odg_of_the_open_file_keeps_the_spaces() {
 fn a_conversion_to_vsdx_keeps_the_spaces_from_both_routes() {
     let dir = visited();
     // From the native file (the model route) and from the open `.odg`.
-    for (from, to) in [("b.diacraft", "m.vsdx"), ("a.odg", "o.vsdx")] {
+    for (from, to) in [("b.rdrawcraft", "m.vsdx"), ("a.odg", "o.vsdx")] {
         let mut s = opened(&dir.path(from));
         run(&mut s, "file.save_as", json!({ "path": dir.path(to) }));
         texts_are(&opened(&dir.path(to)), &VECTOR_TEXTS, &format!("{to} opened again"));
         // The file's own characters: the space that ends a paragraph stands before its line feed in the page's `Text` elements.
         let page = page_xml(&dir.read(to));
         assert!(page.contains("Alpha \n\nBeta\n</Text>") && page.contains("Gamma \nDelta</Text>"), "{to}: {page}");
-        let (doc, _) = diacraft_vsdx::read(&dir.read(to), &diacraft_vsdx::Limits::default()).unwrap();
+        let (doc, _) = rdrawcraft_vsdx::read(&dir.read(to), &rdrawcraft_vsdx::Limits::default()).unwrap();
         for (name, text) in VECTOR_TEXTS {
             assert_eq!(text_of(&doc, name), text, "{to}: the text of {name} as the VSDX reader reads it");
         }
@@ -250,9 +250,9 @@ fn the_encodings_of_white_space_at_the_ends_of_paragraphs_are_kept_by_every_rout
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.write("a.odg", &drawing.bytes()) }));
     texts_are(&s, &expected, "the open");
-    run(&mut s, "file.save_as", json!({ "path": dir.path("b.diacraft") }));
-    let mut t = opened(&dir.path("b.diacraft"));
-    texts_are(&t, &expected, "the .diacraft file opened again");
+    run(&mut s, "file.save_as", json!({ "path": dir.path("b.rdrawcraft") }));
+    let mut t = opened(&dir.path("b.rdrawcraft"));
+    texts_are(&t, &expected, "the .rdrawcraft file opened again");
     run(&mut t, "file.save_as", json!({ "path": dir.path("c.odg") }));
     texts_are(&opened(&dir.path("c.odg")), &expected, "the .odg the model wrote, opened again");
     run(&mut t, "file.save_as", json!({ "path": dir.path("d.vsdx") }));

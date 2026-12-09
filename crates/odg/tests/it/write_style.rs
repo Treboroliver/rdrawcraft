@@ -5,8 +5,8 @@
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Shape, Value};
-use diacraft_odg::{Limits, OriginalPackage, WriteError, WriteOptions, WriteWork, write_counted};
+use rdrawcraft_doc::{Cell, CellName, Document, Shape, Value};
+use rdrawcraft_odg::{Limits, OriginalPackage, WriteError, WriteOptions, WriteWork, write_counted};
 
 use crate::drawing::Drawing;
 use crate::write_core::{Saver, compare, content_changes, echo, echo_says_edited, open, open_bytes, part, real, shape_mut};
@@ -291,13 +291,13 @@ fn a_restyle_writes_the_cached_padding_of_an_inherited_margin() {
     let a = id_of(&source.doc, "a");
     let sheet = Arc::make_mut(&mut shape_mut(&mut source.doc, 0, a).sheet);
     for name in ["TopMargin", "LeftMargin"] {
-        sheet.cells.get_mut(name).unwrap().formula = diacraft_doc::FormulaSlot::Inherit;
+        sheet.cells.get_mut(name).unwrap().formula = rdrawcraft_doc::FormulaSlot::Inherit;
     }
     let first = real(&source.doc, &source.bytes, &source.index).unwrap();
     let mut inherited = open_bytes(first.bytes);
     let sheet = Arc::make_mut(&mut shape_mut(&mut inherited.doc, 0, a).sheet);
     let top = sheet.cells.get_mut("TopMargin").unwrap();
-    assert_eq!(top.formula, diacraft_doc::FormulaSlot::Inherit);
+    assert_eq!(top.formula, rdrawcraft_doc::FormulaSlot::Inherit);
     top.value = Some(Value::from_text("0.5"));
     sheet.cells.remove("RightMargin");
     let saved = real(&inherited.doc, &inherited.bytes, &inherited.index).unwrap();
@@ -311,7 +311,7 @@ fn a_restyle_writes_the_cached_padding_of_an_inherited_margin() {
     let shape = back.doc.pages.get(0).unwrap().shapes.iter().find(|s| s.id == a).unwrap();
     for (name, value) in [("TopMargin", 0.5), ("LeftMargin", 1.0)] {
         let cell = shape.sheet.cell(name).unwrap();
-        assert_eq!(cell.formula, diacraft_doc::FormulaSlot::Inherit);
+        assert_eq!(cell.formula, rdrawcraft_doc::FormulaSlot::Inherit);
         assert_eq!(cell.value.as_ref().and_then(Value::number), Some(value));
     }
     assert!(shape.sheet.cell("RightMargin").is_none());
@@ -326,7 +326,7 @@ fn an_inherited_margin_without_a_writable_cache_is_carried_beside_the_other_padd
         let shape = shape_mut(&mut source.doc, 0, a);
         set_text(shape, "TopMargin", "0.5");
         let right = Arc::make_mut(&mut shape.sheet).cells.get_mut("RightMargin").unwrap();
-        right.formula = diacraft_doc::FormulaSlot::Inherit;
+        right.formula = rdrawcraft_doc::FormulaSlot::Inherit;
         right.value = value.map(Value::from_text);
         if raw {
             right.raw.push("Custom", "keep");
@@ -424,7 +424,7 @@ fn echo_control_fails_every_style_case() {
 fn a_restyle_that_no_attribute_can_say_is_carried_by_the_extension_and_reads_back() {
     let o = open(&drawing(&gr("gr1", "#ff0000"), &rect("a", "gr1", "1cm")));
     let a = id_of(&o.doc, "a");
-    // A cell the style's attributes cannot say (a hatch, a dash, a palette index, a shadow, a transparency past 1, a formula) is carried by DiaCraft's extension
+    // A cell the style's attributes cannot say (a hatch, a dash, a palette index, a shadow, a transparency past 1, a formula) is carried by RDrawCraft's extension
     // The save is made, the style keeps the attributes it had, and the cell reads back as the model holds it.
     let carried = |doc: &Document, cell: &str, expect: &str| {
         let saved = real(doc, &o.bytes, &o.index).unwrap_or_else(|e| panic!("{cell}: {e}"));
@@ -523,7 +523,7 @@ fn a_shape_that_names_an_automatic_style_of_another_family_is_refused_in_words()
 }
 
 /// What a restyle of the shape `a` saved, counted: the result and the work.
-fn restyled_counted(autos: &str, cells: &[(&str, &str)], limits: Limits) -> (Result<diacraft_odg::Written, WriteError>, WriteWork) {
+fn restyled_counted(autos: &str, cells: &[(&str, &str)], limits: Limits) -> (Result<rdrawcraft_odg::Written, WriteError>, WriteWork) {
     let mut o = open(&drawing(autos, &format!("{}{}", rect("a", "gr1", "1cm"), rect("b", "gr2", "6cm"))));
     let a = id_of(&o.doc, "a");
     for (cell, text) in cells {
@@ -659,11 +659,11 @@ fn a_style_named_only_by_the_parent_of_a_style_taken_out_is_taken_out_too_up_the
     let chain: String = (1..=n).map(|k| style(&format!("gr{k}"), &if k > 1 { format!("gr{}", k - 1) } else { String::new() })).collect();
     let mut o = open(&drawing(&chain, &rect("end", &format!("gr{n}"), "1cm")));
     Arc::make_mut(o.doc.pages.get_mut(0).unwrap()).shapes.remove(0);
-    let mut work = diacraft_odg::WriteWork::default();
-    let saved = diacraft_odg::write_counted(
+    let mut work = rdrawcraft_odg::WriteWork::default();
+    let saved = rdrawcraft_odg::write_counted(
         &o.doc,
-        Some(&diacraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }),
-        &diacraft_odg::WriteOptions::default(),
+        Some(&rdrawcraft_odg::OriginalPackage { bytes: &o.bytes, index: &o.index }),
+        &rdrawcraft_odg::WriteOptions::default(),
         &mut work,
     )
     .unwrap();

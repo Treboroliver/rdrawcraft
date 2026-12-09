@@ -4,14 +4,14 @@
 
 use std::sync::Arc;
 
-use diacraft_engine::Session;
-use diacraft_engine::doc::{Document, Owner, TextPart};
-use diacraft_engine::draw::shape_frame;
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
-use diacraft_ui_egui::DiacraftApp;
-use diacraft_ui_egui::clipboard::labels_of;
-use diacraft_ui_egui::render_worker::bundled_drawer;
 use egui::{Event, Key, Modifiers, PointerButton, Pos2};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::doc::{Document, Owner, TextPart};
+use rdrawcraft_engine::draw::shape_frame;
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_ui_egui::RdrawcraftApp;
+use rdrawcraft_ui_egui::clipboard::labels_of;
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
 use serde_json::json;
 
 use crate::editing::{click_at, click_with, drag_with, edit_window, edit_window_with, frame_of, hold, key, shape_ids, three_shapes, type_text};
@@ -423,7 +423,7 @@ fn the_clipboard_keys_leave_a_text_box_its_own_keys() {
 /// A text field that is not the shape's box keeps its keys as well: with the Font list's box focused, Ctrl+C, Ctrl+D and the copy event leave the drawing alone.
 #[test]
 fn another_text_field_keeps_the_clipboard_keys_too() {
-    let scan: diacraft_ui_egui::font_list::Scan = std::sync::Arc::new(|| vec!["Test Sans".to_owned()]);
+    let scan: rdrawcraft_ui_egui::font_list::Scan = std::sync::Arc::new(|| vec!["Test Sans".to_owned()]);
     let mut w = edit_window_with([1280.0, 900.0], |app| app.with_font_scan(scan));
     let ids = three_shapes(&mut w);
     click_at(&mut w, 3.0, 6.0);
@@ -533,7 +533,7 @@ fn window_showing(built: Document) -> Window {
             Ok(())
         })
         .unwrap();
-    let mut w = fast_window(DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [1280.0, 900.0]);
+    let mut w = fast_window(RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()), [1280.0, 900.0]);
     w.rest();
     w
 }
@@ -664,10 +664,10 @@ fn wide_group(members: u32) -> Document {
 fn the_members_of_a_group_are_resolved_without_a_search_for_each() {
     let cost = |members: u32| {
         let doc = wide_group(members);
-        diacraft_doc::work::reset();
+        rdrawcraft_doc::work::reset();
         let out = labels_of(&doc, 1, &[1]);
         assert_eq!(out.lines().count(), members as usize);
-        (diacraft_doc::work::resolver_builds(), diacraft_doc::work::finds_visited())
+        (rdrawcraft_doc::work::resolver_builds(), rdrawcraft_doc::work::finds_visited())
     };
     let (few, many) = (cost(20), cost(400));
     assert_eq!(few, many, "(maps built, shapes visited by a search) does not grow with the members");

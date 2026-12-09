@@ -15,8 +15,8 @@
 
 use std::collections::HashMap;
 
-use diacraft_doc::{Document, Owner, Page, SectionKey, Shape, ShapeRef, SheetRef};
-use diacraft_route::{Obstacle, Point, Step, Wire, Work};
+use rdrawcraft_doc::{Document, Owner, Page, SectionKey, Shape, ShapeRef, SheetRef};
+use rdrawcraft_route::{Obstacle, Point, Step, Wire, Work};
 
 use super::price::Parts;
 use super::{
@@ -196,8 +196,8 @@ impl Scene {
             pass.removed = std::mem::take(&mut self.cands);
             self.tops.clear();
             self.dirty.clear();
-            self.obstacles = diacraft_route::Obstacles::new(Vec::new());
-            self.wires = diacraft_route::Wires::new(Vec::new());
+            self.obstacles = rdrawcraft_route::Obstacles::new(Vec::new());
+            self.wires = rdrawcraft_route::Wires::new(Vec::new());
             self.cells = read_cells(doc, self.page);
         }
         // The glue, from one pass over the page's `Connect` rows.
@@ -272,8 +272,8 @@ impl Scene {
             }
         }
         if fresh {
-            self.obstacles = diacraft_route::Obstacles::new(std::mem::take(&mut pass.bulk.obstacles));
-            self.wires = diacraft_route::Wires::new(std::mem::take(&mut pass.bulk.wires));
+            self.obstacles = rdrawcraft_route::Obstacles::new(std::mem::take(&mut pass.bulk.obstacles));
+            self.wires = rdrawcraft_route::Wires::new(std::mem::take(&mut pass.bulk.wires));
         }
         pass.reports.sort_by_key(|c| c.id);
         pass.cut.shapes |= page.shapes.len() > limit;
@@ -696,14 +696,14 @@ fn read_cells(doc: &Document, page: u32) -> PageCells {
         clearance: clamp(routing.connector_to_shape),
         spacing: clamp(routing.connector_to_connector),
         separate: match routing.separate {
-            routing::Separate::All => diacraft_route::Separate::All,
-            routing::Separate::NoLines => diacraft_route::Separate::None,
-            routing::Separate::Unrelated | routing::Separate::ByStyle => diacraft_route::Separate::Unrelated,
+            routing::Separate::All => rdrawcraft_route::Separate::All,
+            routing::Separate::NoLines => rdrawcraft_route::Separate::None,
+            routing::Separate::Unrelated | routing::Separate::ByStyle => rdrawcraft_route::Separate::Unrelated,
         },
         overlap: match routing.overlap {
-            routing::Overlap::All => diacraft_route::Overlap::Any,
-            routing::Overlap::NoLines => diacraft_route::Overlap::Never,
-            routing::Overlap::Related | routing::Overlap::ByStyle => diacraft_route::Overlap::Related,
+            routing::Overlap::All => rdrawcraft_route::Overlap::Any,
+            routing::Overlap::NoLines => rdrawcraft_route::Overlap::Never,
+            routing::Overlap::Related | routing::Overlap::ByStyle => rdrawcraft_route::Overlap::Related,
         },
         per_inch,
     }

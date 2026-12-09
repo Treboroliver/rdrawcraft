@@ -5,10 +5,10 @@
 //! [`Plain`] judge holds some of these (traversal, empty, length, duplicates), and this adds the rest. **A folder is ignored** (2.1): its row keeps its place in the
 //! layout check, and is never named, read or listed.
 
-use diacraft_container::ContainerError;
-use diacraft_container::limits::Limits;
-use diacraft_container::work::Work;
-use diacraft_container::zip::{Entry, Judge, Plain, Verdict};
+use rdrawcraft_container::ContainerError;
+use rdrawcraft_container::limits::Limits;
+use rdrawcraft_container::work::Work;
+use rdrawcraft_container::zip::{Entry, Judge, Plain, Verdict};
 
 /// The first entry: the media type of the file.
 pub(crate) const MIMETYPE: &str = "mimetype";
@@ -47,7 +47,7 @@ pub(crate) fn valid_entry_name(name: &str, max_bytes: usize) -> bool {
     if name.is_empty() || name.len() > max_bytes || name.starts_with('/') || name.contains('\\') {
         return false;
     }
-    if diacraft_container::xml::first_bad_char(name).is_some() {
+    if rdrawcraft_container::xml::first_bad_char(name).is_some() {
         return false;
     }
     name.split('/').all(|segment| !segment.is_empty() && segment != "." && segment != "..")

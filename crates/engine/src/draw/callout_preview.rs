@@ -5,9 +5,9 @@
 //! on white paper. So a tile can never show a figure the command does not make, and a tile that fails to draw is a bug in a tile's geometry that a test finds. The drawing is thrown away; the session's
 //! document is not touched.
 
-use diacraft_doc::Document;
-use diacraft_render::export::unpremultiply;
-use diacraft_render::{Renderer, View};
+use rdrawcraft_doc::Document;
+use rdrawcraft_render::export::unpremultiply;
+use rdrawcraft_render::{Renderer, View};
 
 use super::callouts::add_callouts;
 use super::page_setup::{SizeChoice, set_size};
@@ -47,7 +47,7 @@ pub fn preview(style: &CalloutStyle, ppi: f64) -> Result<Preview, String> {
     settle(&mut doc, &before, page, &[1], &[]).map_err(problem)?;
     let view = View::fit_page(&doc, page, ppi).ok_or("the page cannot be drawn at that size")?;
     let mut renderer = Renderer::with_shared_fonts(crate::measure::renderer_fonts());
-    renderer.set_paper(Some(diacraft_color::Rgba::WHITE));
+    renderer.set_paper(Some(rdrawcraft_color::Rgba::WHITE));
     let rendered = renderer.render(&doc, page, &view);
     if rendered.rgba_premul.is_empty() {
         return Err("the tile could not be drawn".to_owned());
@@ -85,7 +85,7 @@ mod tests {
         }
     }
 
-    /// To look at the tiles: `CALLOUT_SHEET=/absolute/sheet.png cargo test -p diacraft-engine --lib -- --ignored a_contact_sheet`. Writes the fourteen tiles in rows of four, two pixels apart.
+    /// To look at the tiles: `CALLOUT_SHEET=/absolute/sheet.png cargo test -p rdrawcraft-engine --lib -- --ignored a_contact_sheet`. Writes the fourteen tiles in rows of four, two pixels apart.
     #[test]
     #[ignore = "writes a picture to the path in CALLOUT_SHEET"]
     fn a_contact_sheet_of_the_fourteen_tiles_is_written_where_the_environment_says() {
@@ -103,7 +103,7 @@ mod tests {
                 rgba[to..to + w * 4].copy_from_slice(&tile.rgba[from..from + w * 4]);
             }
         }
-        let png = diacraft_render::export::encode_png(sheet_w as u32, sheet_h as u32, &rgba, None).unwrap();
+        let png = rdrawcraft_render::export::encode_png(sheet_w as u32, sheet_h as u32, &rgba, None).unwrap();
         std::fs::write(path, png).unwrap();
     }
 

@@ -1,10 +1,10 @@
-//! The splash popup and About DiaCraft (owner 2026-11-22): the octopus cover as the whole of a popup in the middle of the window, with the version, the git
+//! The splash popup and About RDrawCraft (owner 2026-11-22): the octopus cover as the whole of a popup in the middle of the window, with the version, the git
 //! release, the year and the licence painted over its lower left corner.
 //!
-//! **One panel, two ways in.** At the start the desktop app and the web page give the window a splash ([`DiacraftApp::with_start_splash`]): it goes after
+//! **One panel, two ways in.** At the start the desktop app and the web page give the window a splash ([`RdrawcraftApp::with_start_splash`]): it goes after
 //! [`SHOWN_FOR`] seconds of the window's clock (`clock.rs`), **held while the pointer is over the panel** so that the links can be reached, and it runs on from where it
 //! was when the pointer leaves. The window command `app.about` (File view, About) shows the same panel with **no timer**. Either goes on a click anywhere outside the links
-//! (on the backdrop, or on the panel) and on Escape, **and the click or the key is used up**: the panel is a modal (`ask.rs`, [`DiacraftApp::is_modal_open`]), so the
+//! (on the backdrop, or on the panel) and on Escape, **and the click or the key is used up**: the panel is a modal (`ask.rs`, [`RdrawcraftApp::is_modal_open`]), so the
 //! drawing, the ribbon and the shortcuts do not see the press that dismisses it, and nothing under it takes the keys or the pointer while it is up. A link opens its page
 //! through egui's `OpenUrl`, in a new tab on the web, and leaves the panel where it is: it is not dismissed before the page is open.
 //!
@@ -27,7 +27,7 @@
 //! **What is ours.** The words and their order (the version, the git release, the © line, the licence line with its two links) are the owner's brief; no reference is read. The
 //! link under them, Third-party licences, is ours: it runs `app.licenses`, which hands the screen over to the window of `licenses.rs`. **About adds the
 //! notice** ([`TRADEMARK`], owner 2026-11-23: the trademark line, that OpenDocument Format is an OASIS Standard, the marks of LibreOffice and OpenOffice, since 2026-11-25 those of
-//! ArchiMate, UML and BPMN, since 0.2.4 draw.io's, and who DiaCraft is not affiliated with), whole, in a zone of its own ([`LEGAL_ZONE`]): the clear corner over the picture's title, apart from the rows
+//! ArchiMate, UML and BPMN, since 0.2.4 draw.io's, and who RDrawCraft is not affiliated with), whole, in a zone of its own ([`LEGAL_ZONE`]): the clear corner over the picture's title, apart from the rows
 //! above, so it takes no room from them. Its text is laid out at `LEGAL_SIZE` and, if the face is so wide that it would not fit the corner, smaller (`fit_size`); it is never cut and
 //! never leaves the corner. The start splash, which is the same panel on a timer, does not show it.
 
@@ -39,9 +39,9 @@ use egui::{
 };
 use serde_json::json;
 
-use diacraft_engine::build_info::BuildInfo;
+use rdrawcraft_engine::build_info::BuildInfo;
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::branding::{Picture, SPLASH_HEIGHT, SPLASH_WIDTH};
 use crate::theme::{self, Tokens};
 
@@ -56,9 +56,9 @@ pub const APACHE_URL: &str = "https://www.apache.org/licenses/LICENSE-2.0";
 
 /// What the link to the third-party licences says when the pointer rests on it.
 pub const LICENSES_HINT: &str = if cfg!(target_arch = "wasm32") {
-    "THIRD-PARTY-LICENSES-WEB.txt: the libraries the web version of DiaCraft is built from and the licences they are under"
+    "THIRD-PARTY-LICENSES-WEB.txt: the libraries the web version of RDrawCraft is built from and the licences they are under"
 } else {
-    "THIRD-PARTY-LICENSES.txt: the libraries DiaCraft is built from and the licences they are under"
+    "THIRD-PARTY-LICENSES.txt: the libraries RDrawCraft is built from and the licences they are under"
 };
 
 /// The picture's size in its own pixels.
@@ -69,11 +69,11 @@ pub const ART_SIZE: Vec2 = Vec2::new(SPLASH_WIDTH as f32, SPLASH_HEIGHT as f32);
 /// as far above the picture's bottom edge (470) as its left is from the left edge, so that the last row does not sit on the edge. A test holds the picture clear of art here.
 pub const TEXT_ZONE: [f32; 4] = [24.0, 336.0, 232.0, 446.0];
 
-/// The notice About DiaCraft says (owner, 2026-11-23: in NOTICE, the About box and the site's footer, the same words in each): the trademark line, that OpenDocument Format is an
+/// The notice About RDrawCraft says (owner, 2026-11-23: in NOTICE, the About box and the site's footer, the same words in each): the trademark line, that OpenDocument Format is an
 /// OASIS Standard, the marks of LibreOffice and OpenOffice, those of ArchiMate, UML and BPMN (owner, 2026-11-25: the site names them), draw.io's (since 0.2.4: the public text says
-/// the files DiaCraft writes are being tested by opening them in draw.io, and its owner's trademark guidelines ask whose mark it is to be said), and that DiaCraft is not
+/// the files RDrawCraft writes are being tested by opening them in draw.io, and its owner's trademark guidelines ask whose mark it is to be said), and that RDrawCraft is not
 /// affiliated with or endorsed by their owners. Its first sentence is the one the notice began with.
-pub const TRADEMARK: &str = "Visio is a trademark of the Microsoft group of companies. OpenDocument Format (ODF) is an OASIS Standard. LibreOffice is a registered trademark of The Document Foundation. OpenOffice and Apache OpenOffice are registered trademarks of The Apache Software Foundation. ArchiMate is a registered trademark of The Open Group. UML and BPMN are trademarks of the Object Management Group. draw.io is a registered trademark of draw.io Ltd. DiaCraft is not affiliated with or endorsed by Microsoft, OASIS, The Document Foundation, The Apache Software Foundation, The Open Group, the Object Management Group or draw.io Ltd.";
+pub const TRADEMARK: &str = "Visio is a trademark of the Microsoft group of companies. OpenDocument Format (ODF) is an OASIS Standard. LibreOffice is a registered trademark of The Document Foundation. OpenOffice and Apache OpenOffice are registered trademarks of The Apache Software Foundation. ArchiMate is a registered trademark of The Open Group. UML and BPMN are trademarks of the Object Management Group. draw.io is a registered trademark of draw.io Ltd. RDrawCraft is not affiliated with or endorsed by Microsoft, OASIS, The Document Foundation, The Apache Software Foundation, The Open Group, the Object Management Group or draw.io Ltd.";
 
 /// Where the notice goes on the picture, in the picture's pixels (left, top, right, bottom): the clear corner over the title, as far from the picture's top and left
 /// edges as the text zone is from its left edge, and left of the flowchart's line (x 376) and box. A test holds the picture clear of art here.
@@ -222,17 +222,17 @@ pub(crate) fn drawn_from_cover(width: f32, pixels_per_point: f32) -> bool {
     width > 0.0 && pixels_per_point > 0.0 && width * pixels_per_point > ART_SIZE.x
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The window starts with the splash: it shows over the first frame and goes after [`SHOWN_FOR`], on a click outside its links or on Escape. The desktop app and the web
     /// page ask for it; a window made with `new` has none, so a test keeps its clicks.
-    pub fn with_start_splash(mut self) -> DiacraftApp {
+    pub fn with_start_splash(mut self) -> RdrawcraftApp {
         self.ui.splash = Some(Splash::start());
         self
     }
 
-    /// Gives the window the build it says in the splash and About panel in place of the engine's (`diacraft_engine::build_info`): for a test, which then does not depend on the
+    /// Gives the window the build it says in the splash and About panel in place of the engine's (`rdrawcraft_engine::build_info`): for a test, which then does not depend on the
     /// commit it was built at.
-    pub fn with_build_info(mut self, build: BuildInfo) -> DiacraftApp {
+    pub fn with_build_info(mut self, build: BuildInfo) -> RdrawcraftApp {
         self.build = build;
         self
     }
@@ -281,7 +281,7 @@ impl DiacraftApp {
                 Picture::Ready(texture) => Some(texture),
                 Picture::Waiting => None,
                 Picture::Failed(error) => {
-                    let message = format!("DiaCraft artwork could not load: {error}");
+                    let message = format!("RDrawCraft artwork could not load: {error}");
                     log::error!("{message}");
                     self.set_notice(&message);
                     return;
@@ -307,7 +307,7 @@ impl DiacraftApp {
         let modal = Modal::new(Id::unique("splash")).backdrop_color(t.scrim).frame(frame).show(ctx, |ui| {
             ui.spacing_mut().item_spacing = Vec2::ZERO;
             let (panel, response) = ui.allocate_exact_size(size, Sense::click());
-            response.widget_info(|| WidgetInfo::labeled(Role::Image, true, "DiaCraft, Diagramming software"));
+            response.widget_info(|| WidgetInfo::labeled(Role::Image, true, "RDrawCraft, Diagramming software"));
             match &texture {
                 Some(texture) => {
                     ui.painter().image(texture.id(), panel, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), t.image_tint);
@@ -376,7 +376,7 @@ impl DiacraftApp {
         let font = |size: f32| FontId::proportional((size * k).max(1.0));
         let title_font = theme::font_strong((TITLE_SIZE * k).max(1.0));
         let build = &self.build;
-        let (version, copyright) = (format!("DiaCraft {}", env!("CARGO_PKG_VERSION")), format!("© {} the DiaCraft contributors", build.year));
+        let (version, copyright) = (format!("RDrawCraft {}", env!("CARGO_PKG_VERSION")), format!("© {} the DiaCraft contributors", build.year));
         // The rows' heights are their galleys', laid out as the labels lay them out (a row is a whole number of pixels, and as tall as its tallest glyph's line).
         let rows = [
             (version.as_str(), &title_font),
@@ -655,7 +655,7 @@ mod tests {
     #[test]
     fn a_splash_picture_that_cannot_be_decoded_is_no_splash_and_says_so() {
         let ctx = Context::default();
-        let mut app = DiacraftApp::new(diacraft_engine::Session::new(), None).with_start_splash();
+        let mut app = RdrawcraftApp::new(rdrawcraft_engine::Session::new(), None).with_start_splash();
         app.artwork.break_splash_for_test("bundled artwork has unexpected dimensions or bit depth");
         for _ in 0..3 {
             ctx.run_pass(egui::RawInput::default(), |ctx| app.splash(ctx, Tokens::light())).drop_without_applying_deltas();

@@ -1,20 +1,20 @@
 //! Hostile input to the codec's decoder (the plan's). Every input is built by code. Each crafted case has a counted test that runs by default,
 //! with a bound near the measured value, and an `#[ignore]` test that times it back to back with a yardstick of plain content of the same size and fails
-//! when the case is slower (`cargo test -p diacraft-sheetxml --test it model_hostile -- --ignored`). No default test asserts a time.
+//! when the case is slower (`cargo test -p rdrawcraft-sheetxml --test it model_hostile -- --ignored`). No default test asserts a time.
 use std::cell::Cell as StdCell;
 #[cfg(target_os = "linux")]
 use std::process::Command;
 use std::sync::Arc;
 use std::time::Instant;
 
-use diacraft_container::xml::{El, parse_with};
-use diacraft_doc::{Document, RawNode};
-use diacraft_sheetxml::model::cost::{
+use proptest::prelude::*;
+use rdrawcraft_container::xml::{El, parse_with};
+use rdrawcraft_doc::{Document, RawNode};
+use rdrawcraft_sheetxml::model::cost::{
     ATTR_BYTES, ATTR_PAIR_BYTES, LIST_HEADER_BYTES, PLACED_BYTES, RAW_NODE_BYTES, UNKNOWN_ATTR_BYTES, element_bytes, push_bytes, vec_bytes,
 };
-use diacraft_sheetxml::model::{BlobId, BlobSource, Budget, CodecError, DecodeNote, MemBlobs, URN, decode_page, decode_shape};
-use diacraft_testkit::model::{ModelSize, any_document};
-use proptest::prelude::*;
+use rdrawcraft_sheetxml::model::{BlobId, BlobSource, Budget, CodecError, DecodeNote, MemBlobs, URN, decode_page, decode_shape};
+use rdrawcraft_testkit::model::{ModelSize, any_document};
 
 use super::model_cost::{page_of_rectangles, rectangle, tree_items};
 use super::model_util::*;
@@ -36,11 +36,11 @@ fn parse_page(xml: &str) -> El {
 /// What the model costs of the part's root as `page_xml` makes it: the page, with a declaration and an ID for attributes.
 fn page_model_bytes() -> u64 {
     // The page and its two attributes, and the frame of the declaration it makes: one prefix (named twice) and the namespace it binds it to.
-    element_bytes("page") + 2 * ATTR_BYTES + diacraft_sheetxml::ns::frame_bytes(1, 2 * "diacraft".len() as u64 + URN.len() as u64)
+    element_bytes("page") + 2 * ATTR_BYTES + rdrawcraft_sheetxml::ns::frame_bytes(1, 2 * "diacraft".len() as u64 + URN.len() as u64)
 }
 
 /// Decodes a page part from `xml` with a budget of `HUGE`, and gives what was charged (items, bytes, blob bytes) with the result.
-fn decode_charged(xml: &str, blobs: &dyn BlobSource) -> (Result<diacraft_doc::Page, CodecError>, (u64, u64, u64)) {
+fn decode_charged(xml: &str, blobs: &dyn BlobSource) -> (Result<rdrawcraft_doc::Page, CodecError>, (u64, u64, u64)) {
     let el = parse_page(xml);
     let mut budget = big_budget();
     let out = decode_page(&el, blobs, &mut budget, &mut Vec::new());
@@ -53,7 +53,7 @@ fn decode_charged(xml: &str, blobs: &dyn BlobSource) -> (Result<diacraft_doc::Pa
 fn budget_refuses_before_allocating() {
     let page = page_of_rectangles(1_000);
     let mut blobs = MemBlobs::new();
-    let el = diacraft_sheetxml::model::encode_page(&page, &mut blobs).unwrap();
+    let el = rdrawcraft_sheetxml::model::encode_page(&page, &mut blobs).unwrap();
     // Ten items left against a page of a thousand shapes: refused, and what was charged never passes what there was.
     let mut budget = Budget::new(10, HUGE, HUGE);
     let out = decode_page(&el, &blobs, &mut budget, &mut Vec::new());
@@ -66,15 +66,15 @@ fn budget_refuses_before_allocating() {
         Err(CodecError::Limit { what: "bytes of the model in memory", max: 100 })
     ));
     let bytes: Arc<[u8]> = Arc::from(vec![1u8; 1_000]);
-    let mut s = diacraft_doc::Shape::new(1);
-    s.foreign = Some(Arc::new(diacraft_doc::ForeignData {
-        picture: Some(Arc::new(diacraft_doc::Media { part: Arc::from("p"), content_type: Arc::from("image/png"), bytes })),
-        ..diacraft_doc::ForeignData::default()
+    let mut s = rdrawcraft_doc::Shape::new(1);
+    s.foreign = Some(Arc::new(rdrawcraft_doc::ForeignData {
+        picture: Some(Arc::new(rdrawcraft_doc::Media { part: Arc::from("p"), content_type: Arc::from("image/png"), bytes })),
+        ..rdrawcraft_doc::ForeignData::default()
     }));
-    let mut p = diacraft_doc::Page::new(1, "P");
-    p.shapes = diacraft_doc::ShapeList::from_vec(vec![Arc::new(s)]);
+    let mut p = rdrawcraft_doc::Page::new(1, "P");
+    p.shapes = rdrawcraft_doc::ShapeList::from_vec(vec![Arc::new(s)]);
     let mut blobs = MemBlobs::new();
-    let el = diacraft_sheetxml::model::encode_page(&p, &mut blobs).unwrap();
+    let el = rdrawcraft_sheetxml::model::encode_page(&p, &mut blobs).unwrap();
     let mut budget = Budget::new(HUGE, HUGE, 999);
     assert!(matches!(
         decode_page(&el, &blobs, &mut budget, &mut Vec::new()),
@@ -84,13 +84,13 @@ fn budget_refuses_before_allocating() {
 
 #[test]
 fn for_open_is_a_fraction_of_the_package_and_a_budget_is_charged_exactly() {
-    let limits = diacraft_container::Limits::default();
+    let limits = rdrawcraft_container::Limits::default();
     // Sized so that the pools and the trees fit the address space together (`model_pools.rs` holds the figures): at a package of a gibibyte, the
     // default of the container, they are the pools; at a smaller one they follow it.
     let b = Budget::for_open(&limits);
     assert_eq!(limits.max_package_bytes, 1 << 30);
     assert_eq!((b.items, b.bytes, b.blob_bytes), (64_000_000, 960 << 20, 384 << 20));
-    let small = diacraft_container::Limits { max_package_bytes: 8_000, ..diacraft_container::Limits::default() };
+    let small = rdrawcraft_container::Limits { max_package_bytes: 8_000, ..rdrawcraft_container::Limits::default() };
     let b = Budget::for_open(&small);
     assert_eq!((b.items, b.bytes, b.blob_bytes), (1_000, 1_024_000, 8_000), "a package smaller than the memory figures sets them");
     let mut b = Budget::new(5, 6, 7);
@@ -157,7 +157,7 @@ fn one_blob_named_by_a_million_shapes_is_fetched_and_charged_once() {
     // blob, a million times, and the page.
     let per_shape = element_bytes("shape") + element_bytes("foreign") + element_bytes("picture") + ATTR_BYTES;
     // Text is charged at nine eighths of its length, rounded up (`text_bytes`): two bytes for a byte.
-    let byte = diacraft_sheetxml::model::cost::text_bytes(1);
+    let byte = rdrawcraft_sheetxml::model::cost::text_bytes(1);
     assert_eq!(bytes, n as u64 * byte + byte + n as u64 * per_shape + page_model_bytes());
 }
 
@@ -178,7 +178,7 @@ fn a_million_attr_children_on_one_element_cost_three_items_each() {
     // And the list the shape keeps them in: room for four at the first, and twice as much each time it is full, which is the room of the last.
     let list = vec_bytes(n, ATTR_PAIR_BYTES) + LIST_HEADER_BYTES;
     // Text is charged at nine eighths of its length, rounded up (`text_bytes`): two bytes for a byte.
-    let byte = diacraft_sheetxml::model::cost::text_bytes(1);
+    let byte = rdrawcraft_sheetxml::model::cost::text_bytes(1);
     assert_eq!(bytes, 2 * n as u64 * byte + byte + model + list);
 }
 
@@ -218,7 +218,7 @@ fn a_kept_tree_of_200_levels_of_10000_siblings_is_charged_once_for_each_node() {
     // keeps its `kept` in.
     let lists = (levels as u64 - 1) * vec_bytes(siblings + 1, RAW_NODE_BYTES) + vec_bytes(siblings, RAW_NODE_BYTES) + push_bytes(0, PLACED_BYTES);
     // Text is charged at nine eighths of its length, rounded up (`text_bytes`): two bytes for a byte.
-    let byte = diacraft_sheetxml::model::cost::text_bytes(1);
+    let byte = rdrawcraft_sheetxml::model::cost::text_bytes(1);
     assert_eq!(bytes, (levels * (siblings + 1)) as u64 * byte + byte + model + lists);
 }
 
@@ -238,7 +238,7 @@ fn a_million_unknown_attributes_on_one_element_are_one_item_each_and_are_kept() 
     assert_eq!(items, n as u64 + 4, "an item for each attribute, the shape, and the page with its declaration and ID");
     // The names are `a` and the number, and each value is one byte; the page's ID is one.
     // Text is charged at nine eighths of its length, rounded up (`text_bytes`): a name of up to eight bytes is one byte more, and a value of one is two.
-    let text = diacraft_sheetxml::model::cost::text_bytes;
+    let text = rdrawcraft_sheetxml::model::cost::text_bytes;
     let names: u64 = (0..n).map(|i| text(format!("a{i}").len())).sum();
     // Each is kept as a pair of strings in the shape's slot, which the model pays for besides the text; and the shape and the page are the model's.
     let list = vec_bytes(n, ATTR_PAIR_BYTES) + LIST_HEADER_BYTES;
@@ -272,7 +272,7 @@ fn an_unknown_tree_of_200_levels_of_5000_siblings_is_charged_once_for_each_node(
     // Every element of the tree is charged once.
     assert_eq!(items, counted);
     // And what is kept is written back whole: the same items again, and the declaration of the codec's prefix, which the root of the tree uses and is put on it.
-    let written = diacraft_sheetxml::model::encode_page(&page, &mut MemBlobs::new()).unwrap();
+    let written = rdrawcraft_sheetxml::model::encode_page(&page, &mut MemBlobs::new()).unwrap();
     assert_eq!(tree_items(&written), counted + 1, "the declaration of the codec's prefix is put on the tree's root, which uses it");
 }
 
@@ -318,7 +318,7 @@ fn a_text_of_a_million_runs_is_three_items_each_and_is_read() {
 
 /// A text of one paragraph whose style holds `values` values of the 21 groups in turn, each with an attribute and a stamp, as text.
 fn text_of_held_values(values: usize) -> String {
-    let groups = diacraft_doc::TextGroup::ALL;
+    let groups = rdrawcraft_doc::TextGroup::ALL;
     let held: String = (0..values)
         .map(|i| format!("<diacraft:held-style group=\"{}\" stamp=\"0000000000000001\" a=\"{i}\"/>", groups[i % groups.len()].id()))
         .collect();
@@ -362,8 +362,8 @@ fn a_part_at_the_node_cap_decodes_or_refuses_within_budget() {
     let n = 1_333_320;
     let xml = shape_with_attrs(n);
     let el = parse_page(&xml);
-    assert!(tree_items(&el) <= diacraft_sheetxml::model::OPEN_ITEMS);
-    let mut budget = Budget::for_open(&diacraft_sheetxml::model::open_limits());
+    assert!(tree_items(&el) <= rdrawcraft_sheetxml::model::OPEN_ITEMS);
+    let mut budget = Budget::for_open(&rdrawcraft_sheetxml::model::open_limits());
     let before = budget.items;
     assert!(decode_page(&el, &MemBlobs::new(), &mut budget, &mut Vec::new()).is_ok());
     assert_eq!(before - budget.items, tree_items(&el));
@@ -386,8 +386,9 @@ fn time<T>(f: impl FnOnce() -> T) -> (T, f64) {
 fn plain_page_of_items(items: u64) -> String {
     let one = {
         let mut blobs = MemBlobs::new();
-        let page = diacraft_doc::Page { shapes: diacraft_doc::ShapeList::from_vec(vec![Arc::new(rectangle(1))]), ..diacraft_doc::Page::new(1, "P") };
-        let el = diacraft_sheetxml::model::encode_page(&page, &mut blobs).unwrap();
+        let page =
+            rdrawcraft_doc::Page { shapes: rdrawcraft_doc::ShapeList::from_vec(vec![Arc::new(rectangle(1))]), ..rdrawcraft_doc::Page::new(1, "P") };
+        let el = rdrawcraft_sheetxml::model::encode_page(&page, &mut blobs).unwrap();
         String::from_utf8(bytes_of_el(&el)).unwrap()
     };
     let shape_start = one.find("<diacraft:shape").unwrap();
@@ -523,7 +524,7 @@ proptest! {
         let page_refs: Vec<&El> = pages.iter().flatten().collect();
         let master_refs: Vec<&El> = masters.iter().flatten().collect();
         let mut notes: Vec<DecodeNote> = Vec::new();
-        let out = diacraft_sheetxml::model::decode(&document, &page_refs, &master_refs, &p.blobs, &mut Budget::for_open(&diacraft_container::Limits::default()), &mut notes);
+        let out = rdrawcraft_sheetxml::model::decode(&document, &page_refs, &master_refs, &p.blobs, &mut Budget::for_open(&rdrawcraft_container::Limits::default()), &mut notes);
         if let Ok(doc) = out {
             // What decodes passes the model's own checks, and encodes again.
             prop_assert!(doc.check_limits().is_ok());
@@ -586,8 +587,8 @@ fn child() {
             let trees: Vec<El> = (0..pages).map(|_| one.clone()).collect();
             drop(one);
             let refs: Vec<&El> = trees.iter().collect();
-            let mut budget = Budget::for_open(&diacraft_container::Limits::default());
-            let out = diacraft_sheetxml::model::decode(&document, &refs, &[], &MemBlobs::new(), &mut budget, &mut Vec::new());
+            let mut budget = Budget::for_open(&rdrawcraft_container::Limits::default());
+            let out = rdrawcraft_sheetxml::model::decode(&document, &refs, &[], &MemBlobs::new(), &mut budget, &mut Vec::new());
             let refusal = out.expect_err("eight million shapes are more than the open budget pays for");
             assert!(matches!(&refusal, CodecError::Limit { what: "bytes of the model in memory", .. }), "{refusal:?}");
             assert_eq!(refusal.class(), "model_too_complex");
@@ -597,20 +598,20 @@ fn child() {
         "a_blob_that_claims_a_terabyte" => {
             let mut blobs = MemBlobs::new();
             let bytes: Arc<[u8]> = Arc::from(&b"png"[..]);
-            let mut s = diacraft_doc::Shape::new(1);
-            s.foreign = Some(Arc::new(diacraft_doc::ForeignData {
-                picture: Some(Arc::new(diacraft_doc::Media { part: Arc::from("p"), content_type: Arc::from("image/png"), bytes })),
-                ..diacraft_doc::ForeignData::default()
+            let mut s = rdrawcraft_doc::Shape::new(1);
+            s.foreign = Some(Arc::new(rdrawcraft_doc::ForeignData {
+                picture: Some(Arc::new(rdrawcraft_doc::Media { part: Arc::from("p"), content_type: Arc::from("image/png"), bytes })),
+                ..rdrawcraft_doc::ForeignData::default()
             }));
             let mut d = Document::empty();
-            let mut p = diacraft_doc::Page::new(1, "P");
-            p.shapes = diacraft_doc::ShapeList::from_vec(vec![Arc::new(s)]);
+            let mut p = rdrawcraft_doc::Page::new(1, "P");
+            p.shapes = rdrawcraft_doc::ShapeList::from_vec(vec![Arc::new(s)]);
             d.pages.push(Arc::new(p));
-            let e = diacraft_sheetxml::model::encode(&d, &mut blobs).unwrap();
+            let e = rdrawcraft_sheetxml::model::encode(&d, &mut blobs).unwrap();
             let mut packed = pack_encoded(&e, blobs);
             let text = String::from_utf8(packed.document.clone()).unwrap().replace("size=\"3\"", "size=\"1099511627776\"");
             packed.document = text.into_bytes();
-            let out = unpack_with(&packed, &packed.blobs, &mut Budget::for_open(&diacraft_container::Limits::default()));
+            let out = unpack_with(&packed, &packed.blobs, &mut Budget::for_open(&rdrawcraft_container::Limits::default()));
             assert!(matches!(out, Err(CodecError::Limit { what: "bytes of pictures and parts in the drawing", .. })), "{:?}", out.err());
             println!("refused");
         }
@@ -653,7 +654,7 @@ fn a_shape_decode_leaves_no_note_for_what_it_understood() {
     let mut notes = Vec::new();
     let el = {
         let mut blobs = MemBlobs::new();
-        diacraft_sheetxml::model::encode_shape(&rectangle(1), &mut blobs).unwrap()
+        rdrawcraft_sheetxml::model::encode_shape(&rectangle(1), &mut blobs).unwrap()
     };
     let s = decode_shape(&el, &MemBlobs::new(), &mut big_budget(), &mut notes).unwrap();
     assert_eq!(s, rectangle(1));

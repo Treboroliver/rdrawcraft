@@ -7,7 +7,7 @@
 //! lands on a place the check already counts against the source (a value the writer wrote otherwise, an element the source has none of), where one place is one
 //! difference however much it differs.
 
-use diacraft_odg::{Form, Limits, OriginalPackage, WriteOptions, compare_content, write_with};
+use rdrawcraft_odg::{Form, Limits, OriginalPackage, WriteOptions, compare_content, write_with};
 
 use crate::build::DRAWING;
 use crate::drawing::{Drawing, meta_with, settings};
@@ -87,16 +87,16 @@ fn check(a: &[u8], b: &[u8]) -> (u64, Vec<String>) {
 
 /// The parts of a package, as names and bytes, in the archive's order.
 fn parts_of(bytes: &[u8]) -> Vec<(String, Vec<u8>)> {
-    let package = diacraft_odg::Package::read(bytes, &Limits::default()).unwrap();
+    let package = rdrawcraft_odg::Package::read(bytes, &Limits::default()).unwrap();
     package.entries().filter(|e| !e.folder).map(|e| (e.name.clone(), package.part(&e.name).unwrap_or_default().to_vec())).collect()
 }
 
 /// A package of exactly `parts` (the manifest as given).
 fn raw_package(parts: &[(String, Vec<u8>)]) -> Vec<u8> {
-    let mut w = diacraft_container::zip::ArchiveWriter::new();
-    w.add("mimetype", DRAWING.as_bytes(), diacraft_container::zip::Method::Stored).unwrap();
+    let mut w = rdrawcraft_container::zip::ArchiveWriter::new();
+    w.add("mimetype", DRAWING.as_bytes(), rdrawcraft_container::zip::Method::Stored).unwrap();
     for (name, data) in parts.iter().filter(|(n, _)| n != "mimetype") {
-        w.add(name, data, diacraft_container::zip::Method::Deflated).unwrap();
+        w.add(name, data, rdrawcraft_container::zip::Method::Deflated).unwrap();
     }
     w.finish().unwrap()
 }

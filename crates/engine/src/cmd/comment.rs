@@ -2,13 +2,13 @@
 //! and `comment.author`. The rules are named in `docs/editing-commands.md`, "Comments",
 //! and in `draw/comments.rs` (the marker's place and a card's head).
 //!
-//! A comment is a row of the document's comment list (`diacraft_doc::Comments`): it names its page and its shape by `ID`, so it stays with the shape, whatever moves it.
+//! A comment is a row of the document's comment list (`rdrawcraft_doc::Comments`): it names its page and its shape by `ID`, so it stays with the shape, whatever moves it.
 //! An edit of the list is one undo step; **Show Markup** (`comment.markers`) is a setting of the drawing and is none (the View settings' rule).
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{Comment, CommentError, Comments, Document, NewComment, Owner};
+use rdrawcraft_doc::{Comment, CommentError, Comments, Document, NewComment, Owner};
 use serde_json::{Map, Value, json};
 
 use super::params::{optional_whole, page_for};
@@ -21,7 +21,7 @@ use crate::error::{Result, bad, failed};
 pub const DEFAULT_LIST: usize = 1_000;
 pub const MAX_LIST: usize = 10_000;
 
-/// The most characters of an author's name or initials (the rule for names, `diacraft_doc::MAX_NAME_CHARS`).
+/// The most characters of an author's name or initials (the rule for names, `rdrawcraft_doc::MAX_NAME_CHARS`).
 const MAX_AUTHOR_CHARS: usize = 255;
 const MAX_INITIALS_CHARS: usize = 8;
 
@@ -164,7 +164,7 @@ fn unread_part(doc: &Document, cmd: &str) -> Result<()> {
 /// The time `now` (the session's clock) as the text a comment holds, UTC, and no earlier than the second `after` (a rule of the file's dates). The epoch when there is neither (a clock
 /// before 1970); a second past the calendar gives the clock's time.
 fn date_text(now: Option<i64>, after: Option<i64>) -> Arc<str> {
-    let text = now.max(after).and_then(diacraft_calc::utc_iso).or_else(|| now.and_then(diacraft_calc::utc_iso));
+    let text = now.max(after).and_then(rdrawcraft_calc::utc_iso).or_else(|| now.and_then(rdrawcraft_calc::utc_iso));
     Arc::from(text.unwrap_or_else(|| "1970-01-01T00:00:00Z".to_owned()))
 }
 
@@ -176,7 +176,7 @@ fn reply_date(comments: &Comments, to: u32, now: Option<i64>) -> Arc<str> {
         comments
             .iter()
             .filter(|c| (c.page, c.shape) == (first.page, first.shape))
-            .filter_map(|c| diacraft_vsdx::comments::second_after(&c.date))
+            .filter_map(|c| rdrawcraft_vsdx::comments::second_after(&c.date))
             .max()
     });
     date_text(now, after)
@@ -274,7 +274,7 @@ fn edit(s: &mut Session, p: &Value) -> Result<Value> {
             return Ok((one(c, &doc.comments), false));
         }
         // An edited comment's edit date is not its date, even in the second it was written.
-        let edited = date_text(now, diacraft_vsdx::comments::second_after(&written));
+        let edited = date_text(now, rdrawcraft_vsdx::comments::second_after(&written));
         doc.comments.edit(id, &text, edited).map_err(|e| refuse(ID, e))?;
         let c = doc.comments.get(id).ok_or_else(|| refuse(ID, CommentError::NoSuchComment(id)))?;
         Ok((one(c, &doc.comments), true))

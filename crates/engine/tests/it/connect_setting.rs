@@ -1,10 +1,10 @@
 //! The AutoConnect setting of a drawing (View, Visual Aids, AutoConnect).
 //!
 //! It is the file's own box: on for a drawing that holds nothing (the program-wide setting is on by default), turned off by
-//! `autoconnect.set`, no undo step (a View setting is "unsaved, not undo"), and kept by every save in DiaCraft's own data (a namespaced extension: no specification gives the box a place in a VSDX or
-//! OpenDocument file), as `.diacraft`, as VSDX and as `.odg`.
+//! `autoconnect.set`, no undo step (a View setting is "unsaved, not undo"), and kept by every save in RDrawCraft's own data (a namespaced extension: no specification gives the box a place in a VSDX or
+//! OpenDocument file), as `.rdrawcraft`, as VSDX and as `.odg`.
 
-use diacraft_engine::Session;
+use rdrawcraft_engine::Session;
 use serde_json::{Value, json};
 
 use crate::native_common::{Dir, PINNED};
@@ -61,7 +61,7 @@ fn turning_it_off_is_no_undo_step_and_what_the_drawing_shows_already_is_no_edit(
     // On again takes the data out: a drawing whose box is on holds nothing of it, so a file that never had it is the file it would have been.
     run(&mut s, "autoconnect.set", json!({ "on": true }));
     assert!(on(&mut s));
-    assert!(s.document().unwrap().diacraft.is_none(), "nothing of DiaCraft's is held once the box is on again");
+    assert!(s.document().unwrap().rdrawcraft.is_none(), "nothing of RDrawCraft's is held once the box is on again");
 }
 
 #[test]
@@ -93,21 +93,21 @@ fn the_setting_and_the_snap_switches_keep_to_their_own_data() {
 }
 
 #[test]
-fn off_is_off_again_after_a_diacraft_save_and_a_vsdx_save() {
+fn off_is_off_again_after_a_rdrawcraft_save_and_a_vsdx_save() {
     let dir = Dir::new();
     let mut s = new_drawing();
     run(&mut s, "autoconnect.set", json!({ "on": false }));
-    let native = dir.path("off.diacraft");
+    let native = dir.path("off.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": native }));
-    assert!(!on(&mut opened(&native)), ".diacraft");
+    assert!(!on(&mut opened(&native)), ".rdrawcraft");
     let model = dir.path("off.vsdx");
     run(&mut s, "file.save_as", json!({ "path": model }));
     let mut back = opened(&model);
     assert!(!on(&mut back), "VSDX from the model");
-    // Reopened and saved on to `.diacraft`, it stays off; turned on and saved again it is on.
-    let again = dir.path("again.diacraft");
+    // Reopened and saved on to `.rdrawcraft`, it stays off; turned on and saved again it is on.
+    let again = dir.path("again.rdrawcraft");
     run(&mut back, "file.save_as", json!({ "path": again }));
-    assert!(!on(&mut opened(&again)), "VSDX to .diacraft");
+    assert!(!on(&mut opened(&again)), "VSDX to .rdrawcraft");
     run(&mut back, "autoconnect.set", json!({ "on": true }));
     let third = dir.path("third.vsdx");
     run(&mut back, "file.save_as", json!({ "path": third }));
@@ -131,7 +131,7 @@ fn a_vsdx_file_saved_into_itself_keeps_the_box_turned() {
 }
 
 #[test]
-fn an_odg_keeps_it_in_diacrafts_document_file() {
+fn an_odg_keeps_it_in_rdrawcrafts_document_file() {
     let dir = Dir::new();
     let path = dir.write("a.odg", &Drawing::new().page(&rect("R", (1.0, 1.0, 2.0, 1.0), "")).bytes());
     let mut s = opened(&path);
@@ -139,7 +139,7 @@ fn an_odg_keeps_it_in_diacrafts_document_file() {
     run(&mut s, "autoconnect.set", json!({ "on": false }));
     run(&mut s, "file.save", json!({}));
     assert!(!on(&mut opened(&path)), ".odg saved into itself");
-    let native = dir.path("from-odg.diacraft");
+    let native = dir.path("from-odg.rdrawcraft");
     run(&mut opened(&path), "file.save_as", json!({ "path": native }));
-    assert!(!on(&mut opened(&native)), ".odg to .diacraft");
+    assert!(!on(&mut opened(&native)), ".odg to .rdrawcraft");
 }

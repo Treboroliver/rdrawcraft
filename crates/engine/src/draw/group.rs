@@ -19,8 +19,8 @@
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::sync::Arc;
 
-use diacraft_calc::Changes;
-use diacraft_doc::{
+use rdrawcraft_calc::Changes;
+use rdrawcraft_doc::{
     Cell, CellAddr, CellName, Connects, Document, Links, MAX_SHAPE_DEPTH, MAX_SHAPES_PER_PAGE, Owner, Shape, ShapeList, ShapeRef, ShapeType, Sheet,
     SheetRef,
 };
@@ -113,8 +113,8 @@ pub(super) fn parent_points(reader: &Reader<'_>, at: &ShapeRef) -> Vec<P> {
 fn group_shape(id: u32, rect: &Rect, members: Vec<Arc<Shape>>) -> Shape {
     let (width, height) = (rect.x1 - rect.x0, rect.y1 - rect.y0);
     let middle = rect.middle();
-    let length = |v: f64| Cell::constant(diacraft_doc::Value::from_text(&number_text(v))).with_unit("IN");
-    let half = |source: &str, v: f64| Cell::with_formula(source, Some(diacraft_doc::Value::from_text(&number_text(v)))).with_unit("IN");
+    let length = |v: f64| Cell::constant(rdrawcraft_doc::Value::from_text(&number_text(v))).with_unit("IN");
+    let half = |source: &str, v: f64| Cell::with_formula(source, Some(rdrawcraft_doc::Value::from_text(&number_text(v)))).with_unit("IN");
     let mut sheet = Sheet { links: Links { line: Some(0), fill: Some(0), text: Some(0) }, ..Sheet::default() };
     for (name, cell) in [
         ("PinX", length(middle.0)),
@@ -196,7 +196,7 @@ pub fn group_shapes(doc: &mut Document, page: u32, ids: &[u32], above: u32) -> R
     // A guide grouped is in the group's frame, where the formulas of the shapes held to it would read its pin: they are released first, while its pin is
     // the page's, and stay where they are.
     let guides: HashSet<u32> =
-        shapes.iter().filter(|(_, at)| doc.shape(at).is_some_and(|s| s.kind == diacraft_doc::ShapeType::Guide)).map(|(id, _)| *id).collect();
+        shapes.iter().filter(|(_, at)| doc.shape(at).is_some_and(|s| s.kind == rdrawcraft_doc::ShapeType::Guide)).map(|(id, _)| *id).collect();
     crate::snap::hold::release_holders(doc, page, &guides, &HashSet::new())?;
     // The members' cells go into the group's frame, whose origin is the box's lower-left corner.
     let items: Vec<Lift> = shapes.iter().map(|(id, at)| Lift { id: *id, at: at.clone(), by: Affine::translation(-rect.x0, -rect.y0) }).collect();
@@ -488,7 +488,7 @@ mod tests {
     /// A page holding one group, `ID` 1, with `members` boxes in it, and a pin that is not at its local pin: every member is written when it is
     /// taken apart.
     fn document_with_a_group_of(members: u32) -> Document {
-        let number = |text: &str| Cell::constant(diacraft_doc::Value::from_text(text));
+        let number = |text: &str| Cell::constant(rdrawcraft_doc::Value::from_text(text));
         let boxed = |id: u32| {
             let mut shape = Shape::new(id);
             let mut sheet = Sheet::default();

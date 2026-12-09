@@ -7,8 +7,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Comment, Document, NewComment};
-use diacraft_odg::{Limits, WriteError, WriteOptions, Written, read};
+use rdrawcraft_doc::{Comment, Document, NewComment};
+use rdrawcraft_odg::{Limits, WriteError, WriteOptions, Written, read};
 
 use crate::model_write::{blank, save};
 use crate::write_core::{Open, open, part, real};
@@ -172,7 +172,7 @@ fn a_comment_with_a_character_xml_cannot_hold_is_refused_in_words() {
     let mut all: Vec<Comment> = doc.comments.iter().map(|c| (**c).clone()).collect();
     all[0].text = Arc::from("bell \u{7} here");
     let authors: Vec<_> = doc.comments.authors().map(|a| (**a).clone()).collect();
-    doc.comments = diacraft_doc::Comments::from_parts(None, diacraft_doc::RawAttrs::new(), authors, all).unwrap();
+    doc.comments = rdrawcraft_doc::Comments::from_parts(None, rdrawcraft_doc::RawAttrs::new(), authors, all).unwrap();
     match save(&doc, &WriteOptions::default()) {
         Err(WriteError::Unsupported(words)) => assert!(words.contains("a character XML 1.0 does not allow"), "{words}"),
         other => panic!("expected a refusal in words, got {other:?}"),
@@ -328,7 +328,7 @@ fn annotation_bytes(content: &str) -> u64 {
 
 /// A text of 64 KiB made of `unit` and nothing else (a comment is at most that long).
 fn of_unit(unit: &str) -> String {
-    unit.repeat(diacraft_doc::MAX_COMMENT_TEXT_BYTES / unit.len())
+    unit.repeat(rdrawcraft_doc::MAX_COMMENT_TEXT_BYTES / unit.len())
 }
 
 #[test]
@@ -336,10 +336,10 @@ fn a_comment_of_newlines_tabs_or_spaces_is_written_within_what_the_save_charged_
     // Each newline is a paragraph, each tab a `text:tab` and each run of two spaces a `text:s`: far more than the text's length, and what the save held for them is what they come to.
     for (what, text) in [
         ("newlines", of_unit("\n").replacen('\n', "x", 1)),
-        ("tabs", format!("x{}", "\t".repeat(diacraft_doc::MAX_COMMENT_TEXT_BYTES - 1))),
+        ("tabs", format!("x{}", "\t".repeat(rdrawcraft_doc::MAX_COMMENT_TEXT_BYTES - 1))),
         ("alternating spaces", of_unit("a  ")),
         ("single spaces between marks", of_unit("<  ")),
-        ("one long run", format!("x{}x", " ".repeat(diacraft_doc::MAX_COMMENT_TEXT_BYTES - 2))),
+        ("one long run", format!("x{}x", " ".repeat(rdrawcraft_doc::MAX_COMMENT_TEXT_BYTES - 2))),
     ] {
         let mut doc = blank(1);
         let page = doc.pages.get(0).unwrap().id;
@@ -361,12 +361,12 @@ fn a_hundred_thousand_comments_are_written_within_what_the_save_held_and_read_ba
     // 100,000 comments (the most a drawing holds) on a page, each with an author, a date and two lines: charged by the shape of what is written, and counted in steps.
     let mut doc = blank(1);
     let page = doc.pages.get(0).unwrap().id;
-    let authors: Vec<diacraft_doc::CommentAuthor> = (1..=50_u32)
-        .map(|id| diacraft_doc::CommentAuthor {
+    let authors: Vec<rdrawcraft_doc::CommentAuthor> = (1..=50_u32)
+        .map(|id| rdrawcraft_doc::CommentAuthor {
             id,
             name: Arc::from(format!("Author {id}").as_str()),
             initials: Arc::from("A"),
-            raw: diacraft_doc::RawAttrs::new(),
+            raw: rdrawcraft_doc::RawAttrs::new(),
         })
         .collect();
     let list: Vec<Comment> = (1..=100_000_u32)
@@ -380,10 +380,10 @@ fn a_hundred_thousand_comments_are_written_within_what_the_save_held_and_read_ba
             date: Arc::from("2031-03-07T20:05:09Z"),
             edit_date: None,
             done: false,
-            raw: diacraft_doc::RawAttrs::new(),
+            raw: rdrawcraft_doc::RawAttrs::new(),
         })
         .collect();
-    doc.comments = diacraft_doc::Comments::from_parts(None, diacraft_doc::RawAttrs::new(), authors, list).unwrap();
+    doc.comments = rdrawcraft_doc::Comments::from_parts(None, rdrawcraft_doc::RawAttrs::new(), authors, list).unwrap();
     let saved = save(&doc, &WriteOptions::default()).expect("saved");
     let written = annotation_bytes(&part(&saved.bytes, "content.xml"));
     assert!(written <= saved.work.comment_bytes_held, "{written} bytes written, {} held", saved.work.comment_bytes_held);
@@ -414,9 +414,9 @@ fn a_flat_drawing_holds_its_comments_the_same_way_and_a_second_save_is_no_edit()
 }
 
 #[test]
-#[ignore = "writes the files the black-box check with LibreOffice loads: set DIACRAFT_ODG_COMMENTS_OUT to a folder of your own"]
+#[ignore = "writes the files the black-box check with LibreOffice loads: set RDRAWCRAFT_ODG_COMMENTS_OUT to a folder of your own"]
 fn writes_the_files_a_black_box_check_loads() {
-    let Ok(dir) = std::env::var("DIACRAFT_ODG_COMMENTS_OUT") else { return };
+    let Ok(dir) = std::env::var("RDRAWCRAFT_ODG_COMMENTS_OUT") else { return };
     // From the model: a comment on the page, one on each of two shapes, a reply, and a Done mark.
     let mut doc = blank(2);
     let page = doc.pages.get(0).unwrap().id;

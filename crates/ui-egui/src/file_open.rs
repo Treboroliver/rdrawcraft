@@ -6,7 +6,7 @@
 //! file that cannot be opened leaves the open document exactly as it was**, and a panic in reading is caught on that thread and is
 //! a message, not the end of the app. The window shows a plain progress state while the thread works.
 //!
-//! The dialog itself is the desktop app's (`FilePicker`, given to [`DiacraftApp::with_file_picker`]): this crate depends on no
+//! The dialog itself is the desktop app's (`FilePicker`, given to [`RdrawcraftApp::with_file_picker`]): this crate depends on no
 //! windowing back end. In the browser the window is given a host for files instead (`file_host.rs`): the page chooses the file, and the reading is done on the page's thread a frame after
 //! the progress card is drawn, in the same session of its own.
 //!
@@ -19,11 +19,11 @@ use std::sync::mpsc::{Receiver, Sender, TryRecvError, channel};
 use std::sync::{Arc, Weak};
 use std::time::Duration;
 
-use diacraft_engine::{EngineError, OpenProblem, Session, guard, shown};
 use egui::{Align2, Context, CornerRadius, Frame, Margin, Order, Rect, Sense, Stroke, Ui, vec2};
+use rdrawcraft_engine::{EngineError, OpenProblem, Session, guard, shown};
 use serde_json::{Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::control::ControlReply;
 use crate::findings::{self, Finding};
 use crate::theme::{self, Tokens, size};
@@ -71,7 +71,7 @@ pub(crate) enum OpenKind {
 pub(crate) struct OpenJob {
     name: String,
     /// The drawing Open was allowed to replace. Its history and contents can still be released while the file is being read.
-    outgoing: Weak<diacraft_engine::doc::Document>,
+    outgoing: Weak<rdrawcraft_engine::doc::Document>,
     /// The path being read: a host that keeps something for it lets go when the reading ends.
     path: PathBuf,
     /// When the reading began, by the window's clock.
@@ -111,7 +111,7 @@ pub(crate) struct Opening {
     /// The open dialog, running on its own thread.
     pick: Option<Receiver<Option<PathBuf>>>,
     pub(crate) picker: Option<FilePicker>,
-    /// A file to open when the first frame is drawn (`diacraft FILE`).
+    /// A file to open when the first frame is drawn (`rdrawcraft FILE`).
     start: Option<PathBuf>,
     /// The native window's pending document requests, including any received during startup.
     #[cfg(not(target_arch = "wasm32"))]
@@ -177,24 +177,24 @@ pub fn refusal_text(name: &str, problem: OpenProblem) -> String {
         OpenProblem::Unreadable => format!("{name} could not be read from the disk."),
         OpenProblem::NotAPackage => {
             format!(
-                "{name} is not a drawing file DiaCraft can open. It opens .diacraft, .diacraft-stencil and .diacraft-template files, .vsdx, .vsdm, .vssx, .vssm, .vstx and .vstm files, OpenDocument drawings and templates (.odg, .otg and .fodg), .drawio and .dio files, and .eddx and .edx files."
+                "{name} is not a drawing file RDrawCraft can open. It opens .rdrawcraft, .rdrawcraft-stencil and .rdrawcraft-template files, .vsdx, .vsdm, .vssx, .vssm, .vstx and .vstm files, OpenDocument drawings and templates (.odg, .otg and .fodg), .drawio and .dio files, and .eddx and .edx files."
             )
         }
-        OpenProblem::TooBig => format!("{name} is too big to open safely: it holds more than DiaCraft will read."),
-        OpenProblem::Damaged => format!("{name} is damaged, so DiaCraft cannot read it."),
+        OpenProblem::TooBig => format!("{name} is too big to open safely: it holds more than RDrawCraft will read."),
+        OpenProblem::Damaged => format!("{name} is damaged, so RDrawCraft cannot read it."),
         OpenProblem::NotGranted => {
             format!("{name} could not be opened: it is outside the folders this window's control channel may read (--automation-read-root).")
         }
     }
 }
 
-/// What a person is told when `name` could not be opened for this `problem`, as [`refusal_text`] says it, **except for a `.diacraft` file the engine refuses for a reason that is
-/// not that the file is no drawing**: one made by a newer version of the format, or one that needs a part this DiaCraft does not know. The engine reports both as
-/// [`OpenProblem::NotAPackage`] and says which in its own words (they begin `made by a newer DiaCraft (format 2.0)` and `the file needs a part`, the words of the format's
-/// section 2.4), and a person is told so: the file is not damaged and is no wrong kind, and a newer DiaCraft opens it.
+/// What a person is told when `name` could not be opened for this `problem`, as [`refusal_text`] says it, **except for a `.rdrawcraft` file the engine refuses for a reason that is
+/// not that the file is no drawing**: one made by a newer version of the format, or one that needs a part this RDrawCraft does not know. The engine reports both as
+/// [`OpenProblem::NotAPackage`] and says which in its own words (they begin `made by a newer RDrawCraft (format 2.0)` and `the file needs a part`, the words of the format's
+/// section 2.4), and a person is told so: the file is not damaged and is no wrong kind, and a newer RDrawCraft opens it.
 pub fn refusal_words(name: &str, problem: OpenProblem, engine_words: &str) -> String {
     if problem == OpenProblem::NotAPackage {
-        if let Some(rest) = engine_words.strip_prefix("made by a newer DiaCraft") {
+        if let Some(rest) = engine_words.strip_prefix("made by a newer RDrawCraft") {
             // ` (format 2.0): ...`: the version, when it is the plain numbers it is.
             let version = rest
                 .strip_prefix(" (format ")
@@ -203,12 +203,12 @@ pub fn refusal_words(name: &str, problem: OpenProblem, engine_words: &str) -> St
                 .filter(|version| version.len() <= 24 && !version.is_empty() && version.chars().all(|c| c.is_ascii_digit() || c == '.'))
                 .map_or_else(String::new, |version| format!(" (format {version})"));
             return format!(
-                "{name} was made by a newer DiaCraft{version}, which this DiaCraft cannot open. It is not damaged: a newer DiaCraft opens it."
+                "{name} was made by a newer RDrawCraft{version}, which this RDrawCraft cannot open. It is not damaged: a newer RDrawCraft opens it."
             );
         }
         if engine_words.starts_with("the file needs a part") {
             return format!(
-                "{name} needs a part that this DiaCraft does not know, so it cannot be opened. It is not damaged: a newer DiaCraft may open it."
+                "{name} needs a part that this RDrawCraft does not know, so it cannot be opened. It is not damaged: a newer RDrawCraft may open it."
             );
         }
     }
@@ -220,26 +220,26 @@ fn failure_text(name: &str, failure: &Failure, had_document: bool) -> String {
     let what = match failure {
         Failure::Refused(EngineError::CannotOpen { problem, msg, .. }) => refusal_words(name, *problem, msg),
         Failure::Refused(EngineError::Internal { .. }) | Failure::Panicked(_) => {
-            format!("DiaCraft met an internal problem while opening {name}, so it was not opened. Please report this bug.")
+            format!("RDrawCraft met an internal problem while opening {name}, so it was not opened. Please report this bug.")
         }
         Failure::Refused(other) => format!("{name} could not be opened: {other}"),
-        Failure::NotText => format!("{name} could not be opened: its name is not text DiaCraft can use."),
+        Failure::NotText => format!("{name} could not be opened: its name is not text RDrawCraft can use."),
         Failure::DrawingChanged => {
-            return format!("The drawing changed while {name} was opening. DiaCraft kept your current drawing. Choose the file again to open it.");
+            return format!("The drawing changed while {name} was opening. RDrawCraft kept your current drawing. Choose the file again to open it.");
         }
     };
     if had_document { format!("{what} The drawing that was open is still open.") } else { what }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Gives the window a native Open dialog. Without one, the Open controls stay disabled.
-    pub fn with_file_picker(mut self, picker: FilePicker) -> DiacraftApp {
+    pub fn with_file_picker(mut self, picker: FilePicker) -> RdrawcraftApp {
         self.opening.picker = Some(picker);
         self
     }
 
-    /// Opens `path` when the first frame is drawn, as `diacraft FILE` does.
-    pub fn opening_at_start(mut self, path: impl Into<PathBuf>) -> DiacraftApp {
+    /// Opens `path` when the first frame is drawn, as `rdrawcraft FILE` does.
+    pub fn opening_at_start(mut self, path: impl Into<PathBuf>) -> RdrawcraftApp {
         self.opening.start = Some(path.into());
         self
     }
@@ -287,7 +287,7 @@ impl DiacraftApp {
         }
         let (tx, rx) = channel();
         let wake = ctx.clone();
-        let spawned = std::thread::Builder::new().name("diacraft-open-dialog".into()).spawn(move || {
+        let spawned = std::thread::Builder::new().name("rdrawcraft-open-dialog".into()).spawn(move || {
             // A dialog that panics is no file chosen.
             let chosen = guard::catch_panic(|| picker()).ok().flatten();
             let _ = tx.send(chosen);
@@ -322,7 +322,7 @@ impl DiacraftApp {
         let name = name_of(&path);
         if self.opening.readers.load(Ordering::SeqCst) >= MAX_READERS {
             return Err(format!(
-                "{name} was not opened: earlier files that were cancelled are still waiting on the disk. Wait for them to give up, or restart DiaCraft."
+                "{name} was not opened: earlier files that were cancelled are still waiting on the disk. Wait for them to give up, or restart RDrawCraft."
             ));
         }
         // A label being typed is part of the drawing the person is leaving (M1).
@@ -335,7 +335,7 @@ impl DiacraftApp {
         let stencils = self.stencil_paths();
         let reading = Reading::begin(&self.opening.readers);
         let name_for_job = path.clone();
-        let spawned = self.run_in_background("diacraft-open", move || {
+        let spawned = self.run_in_background("rdrawcraft-open", move || {
             // Counted until the thread ends, even if nobody is waiting for its answer any more.
             let _reading = reading;
             let outcome = guard::catch_panic(|| {
@@ -376,7 +376,7 @@ impl DiacraftApp {
         let Some(job) = self.opening.job.take() else { return false };
         log::warn!("opening {} was cancelled after {} s", job.name, self.clock.now().saturating_sub(job.started).as_secs());
         // With a host the reading may not have begun: it is dropped. What the host keeps of the file is let go.
-        self.cancel_background("diacraft-open");
+        self.cancel_background("rdrawcraft-open");
         self.release_file(&job.path);
         // The receiver goes with the job, so the thread's answer has nowhere to go and is dropped when it arrives.
         if let Some(reply) = job.reply {
@@ -537,7 +537,7 @@ impl DiacraftApp {
             let text = if seconds >= 2 { format!("Opening {name}... {seconds} s") } else { format!("Opening {name}...") };
             // A modal: while the file is read the window takes no edits from the person, and Cancel is the one thing to press.
             let modal =
-                egui::Modal::new(egui::Id::unique("card_opening")).backdrop_color(t.scrim).frame(DiacraftApp::card_frame(&t)).show(&ctx, |ui| {
+                egui::Modal::new(egui::Id::unique("card_opening")).backdrop_color(t.scrim).frame(RdrawcraftApp::card_frame(&t)).show(&ctx, |ui| {
                     // The words wrap inside the room the area has, and Cancel sits under them, so that a long name or a narrow
                     // window cuts nothing off.
                     ui.set_max_width((area.width() - 80.0).clamp(160.0, 420.0));
@@ -653,8 +653,8 @@ mod tests {
     #[test]
     fn the_words_for_a_file_that_is_no_drawing_name_the_two_types_of_a_diagram() {
         let said = refusal_text("notes.drawio", OpenProblem::NotAPackage);
-        assert!(said.starts_with("notes.drawio is not a drawing file DiaCraft can open."), "{said}");
-        for kind in [".diacraft", ".vsdx", ".vstm", ".odg", ".otg", ".fodg", ".drawio", ".dio"] {
+        assert!(said.starts_with("notes.drawio is not a drawing file RDrawCraft can open."), "{said}");
+        for kind in [".rdrawcraft", ".vsdx", ".vstm", ".odg", ".otg", ".fodg", ".drawio", ".dio"] {
             assert!(said.contains(kind), "{kind} is not named: {said}");
         }
         assert!(!said.to_lowercase().contains("draw.io"), "{said}");
@@ -665,24 +665,24 @@ mod tests {
     /// tells those by name; every other refusal is told by its kind, whatever the engine's words are, and nothing from the engine's words but a plain version reaches a person.
     #[test]
     fn a_newer_version_of_the_format_is_told_by_its_version_and_every_other_refusal_by_its_kind() {
-        let newer = "made by a newer DiaCraft (format 2.0): this DiaCraft cannot open it, and a newer one can (newer_major)";
-        let said = refusal_words("plan.diacraft", OpenProblem::NotAPackage, newer);
-        assert!(said.starts_with("plan.diacraft was made by a newer DiaCraft (format 2.0), which this DiaCraft cannot open."), "{said}");
+        let newer = "made by a newer RDrawCraft (format 2.0): this RDrawCraft cannot open it, and a newer one can (newer_major)";
+        let said = refusal_words("plan.rdrawcraft", OpenProblem::NotAPackage, newer);
+        assert!(said.starts_with("plan.rdrawcraft was made by a newer RDrawCraft (format 2.0), which this RDrawCraft cannot open."), "{said}");
         assert!(said.contains("not damaged") && !said.contains("newer_major") && !said.contains("not a drawing file"), "{said}");
         // A version that is more than numbers and dots is not repeated (the words are the engine's, and the file chose the numbers), and the words are the same without one.
         for odd in [
-            "made by a newer DiaCraft (format 2.0<b>): x",
-            "made by a newer DiaCraft (format ): x",
-            "made by a newer DiaCraft: x",
-            "made by a newer DiaCraft (format 1234567890123456789012345.0): x",
+            "made by a newer RDrawCraft (format 2.0<b>): x",
+            "made by a newer RDrawCraft (format ): x",
+            "made by a newer RDrawCraft: x",
+            "made by a newer RDrawCraft (format 1234567890123456789012345.0): x",
         ] {
-            let said = refusal_words("a.diacraft", OpenProblem::NotAPackage, odd);
-            assert!(said.starts_with("a.diacraft was made by a newer DiaCraft, which this DiaCraft cannot open."), "{odd}: {said}");
+            let said = refusal_words("a.rdrawcraft", OpenProblem::NotAPackage, odd);
+            assert!(said.starts_with("a.rdrawcraft was made by a newer RDrawCraft, which this RDrawCraft cannot open."), "{odd}: {said}");
         }
-        let needs = "the file needs a part of the role \"x\" and this DiaCraft does not know it: this DiaCraft cannot open it (required_role)";
-        let said = refusal_words("a.diacraft", OpenProblem::NotAPackage, needs);
+        let needs = "the file needs a part of the role \"x\" and this RDrawCraft does not know it: this RDrawCraft cannot open it (required_role)";
+        let said = refusal_words("a.rdrawcraft", OpenProblem::NotAPackage, needs);
         assert!(
-            said.contains("needs a part that this DiaCraft does not know")
+            said.contains("needs a part that this RDrawCraft does not know")
                 && said.contains("not damaged")
                 && !said.contains("required_role")
                 && !said.contains("\"x\""),
@@ -720,7 +720,7 @@ mod tests {
 
     /// As [`wait_for_the_reading`], for a read that takes as long as the machine makes it (two parses of 80,000 shapes, one after the other, on a loaded one): a hang is still an end, after
     /// two minutes of looks (the window reads no time of its own: `tests/it/clock.rs`).
-    fn wait_for_a_long_reading(app: &mut DiacraftApp, ctx: &Context) {
+    fn wait_for_a_long_reading(app: &mut RdrawcraftApp, ctx: &Context) {
         for _ in 0..24_000 {
             app.advance_open(ctx);
             if app.opening_now().is_none() {
@@ -731,7 +731,7 @@ mod tests {
         panic!("the reading did not end in two minutes");
     }
 
-    fn wait_for_the_reading(app: &mut DiacraftApp, ctx: &Context) {
+    fn wait_for_the_reading(app: &mut RdrawcraftApp, ctx: &Context) {
         for _ in 0..2000 {
             app.advance_open(ctx);
             if app.opening_now().is_none() {
@@ -749,7 +749,7 @@ mod tests {
         session.execute("file.new", &json!({})).unwrap();
         session.execute("page.add", &json!({"name": "Second"})).unwrap();
         let revision = session.revision();
-        let mut app = DiacraftApp::new(session, None);
+        let mut app = RdrawcraftApp::new(session, None);
         app.opening.reader = panicking;
         let ctx = Context::default();
         let (reply, answer) = channel();
@@ -777,7 +777,7 @@ mod tests {
             std::thread::sleep(Duration::from_millis(300));
             Err(Failure::NotText)
         }
-        let mut app = DiacraftApp::new(Session::new(), None);
+        let mut app = RdrawcraftApp::new(Session::new(), None);
         app.opening.reader = slow;
         let ctx = Context::default();
         app.start_open(&ctx, PathBuf::from("/x/first.vsdx"), None, OpenKind::Open).unwrap();
@@ -819,7 +819,7 @@ mod tests {
         let mut session = Session::new();
         session.execute("file.new", &json!({})).unwrap();
         let revision = session.revision();
-        let mut app = DiacraftApp::new(session, None);
+        let mut app = RdrawcraftApp::new(session, None);
         let ctx = Context::default();
         HUNG.store(0, Ordering::SeqCst);
         app.opening.reader = hung;
@@ -879,7 +879,7 @@ mod tests {
         let id = session.execute("shape.drop", &json!({"master": "rectangle", "page": page, "x": 3.0, "y": 3.0})).unwrap()["id"].as_u64().unwrap();
         let mut w = egui_kittest::Harness::builder().with_size([1280.0, 900.0]).with_step_dt(1.0 / 60.0).build_eframe(|_| {
             // A clock that stands still, as in every test window (`clock.rs`): the window's timers do not run out in the middle of the `run`s below.
-            DiacraftApp::new(session, None).with_inline_pictures(crate::render_worker::bundled_drawer()).with_clock(crate::clock::Clock::manual())
+            RdrawcraftApp::new(session, None).with_inline_pictures(crate::render_worker::bundled_drawer()).with_clock(crate::clock::Clock::manual())
         });
         w.run();
         w.state_mut().execute("view.zoom", &json!({"percent": 100})).unwrap();
@@ -896,7 +896,7 @@ mod tests {
         w.step();
         assert!(w.state().opening_now().is_some() && w.state().is_modal_open(), "a file is being read");
         let revision = w.state().session().revision();
-        let send = |w: &mut egui_kittest::Harness<'static, DiacraftApp>, event: Event| {
+        let send = |w: &mut egui_kittest::Harness<'static, RdrawcraftApp>, event: Event| {
             w.input_mut().events.push(event);
             w.step();
         };
@@ -948,7 +948,7 @@ mod tests {
             Err(Failure::NotText)
         }
         BLOCKED.store(0, Ordering::SeqCst);
-        let mut app = DiacraftApp::new(Session::new(), None);
+        let mut app = RdrawcraftApp::new(Session::new(), None);
         app.opening.reader = blocked;
         let ctx = Context::default();
         for n in 0..MAX_READERS {
@@ -974,8 +974,8 @@ mod tests {
 
     // ------------------------------------------------------------------------------------- the open thread beside a drawing that is held
 
-    const CHILD_FIRST: &str = "DIACRAFT_UI_OPEN_FIRST";
-    const CHILD_SECOND: &str = "DIACRAFT_UI_OPEN_SECOND";
+    const CHILD_FIRST: &str = "RDRAWCRAFT_UI_OPEN_FIRST";
+    const CHILD_SECOND: &str = "RDRAWCRAFT_UI_OPEN_SECOND";
 
     /// A line of `/proc/self/status`, in kibibytes.
     fn status_kib(key: &str) -> u64 {
@@ -993,7 +993,7 @@ mod tests {
         let (Ok(first), Ok(second)) = (std::env::var(CHILD_FIRST), std::env::var(CHILD_SECOND)) else { return };
         let mut session = Session::new();
         session.execute("file.open", &json!({ "path": first })).unwrap();
-        let mut app = DiacraftApp::new(session, None);
+        let mut app = RdrawcraftApp::new(session, None);
         let ctx = Context::default();
         app.start_open(&ctx, PathBuf::from(&second), None, OpenKind::Open).unwrap();
         wait_for_the_reading(&mut app, &ctx);
@@ -1008,20 +1008,20 @@ mod tests {
     fn cancelled_child() {
         let Ok(path) = std::env::var(CHILD_FIRST) else { return };
         // The wait for the cancelled thread is as long as a loaded machine needs to parse 80,000 shapes (the product's is 30 seconds).
-        diacraft_engine::memory::set_read_wait(Duration::from_secs(120));
-        let mut app = DiacraftApp::new(Session::new(), None);
+        rdrawcraft_engine::memory::set_read_wait(Duration::from_secs(120));
+        let mut app = RdrawcraftApp::new(Session::new(), None);
         let ctx = Context::default();
         app.start_open(&ctx, PathBuf::from(&path), None, OpenKind::Open).unwrap();
         assert!(app.cancel_open(), "a file was being opened");
         // The cancelled thread loads its file and then holds the budget while it parses; the next Open is made when it does, so that it finds the budget held and waits. (Made before, its
         // thread would hold the budget first, and the cancelled one would be the one to wait: the wait is then not what is tested.) A bound of looks, and no time of the machine's.
         for _ in 0..12_000 {
-            if diacraft_engine::memory::reserved() > 0 {
+            if rdrawcraft_engine::memory::reserved() > 0 {
                 break;
             }
             std::thread::sleep(Duration::from_millis(5));
         }
-        assert!(diacraft_engine::memory::reserved() > 0, "the cancelled thread holds the budget while it parses");
+        assert!(rdrawcraft_engine::memory::reserved() > 0, "the cancelled thread holds the budget while it parses");
         // The same file again, or the file the test names (`CHILD_SECOND`): a small one, which waits for the cancelled thread and is read when it ends.
         let next = std::env::var(CHILD_SECOND).unwrap_or_else(|_| path.clone());
         app.start_open(&ctx, PathBuf::from(&next), None, OpenKind::Open).unwrap();
@@ -1032,7 +1032,7 @@ mod tests {
         }
         println!("\nWINDOW message={}", app.open_error().unwrap_or("none"));
         println!("WINDOW pages={} VmPeak={}KiB", app.session().document().map_or(0, |d| d.pages.len()), status_kib("VmPeak"));
-        println!("WINDOW reserved={}", diacraft_engine::memory::reserved());
+        println!("WINDOW reserved={}", rdrawcraft_engine::memory::reserved());
     }
 
     /// Runs `cancelled_child` under the limit on `first`, and then `second` (the same file when there is none): what it printed.
@@ -1059,11 +1059,11 @@ mod tests {
     fn a_small_file_opened_after_a_cancelled_read_of_80000_shapes_waits_for_it_and_is_opened() {
         // The wait is what this holds: the next Open after a Cancel, while the cancelled thread still parses, finds the budget held, and is read when that thread ends (a read that was
         // refused for it, or that took the part of the budget a drawing gave back, is a file that main opens and this does not: the review).
-        let dir = std::env::temp_dir().join(format!("diacraft-ui-cancel-small-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-ui-cancel-small-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let (big, small) = (dir.join("big.vsdx"), dir.join("small.vsdx"));
-        std::fs::write(&big, diacraft_testkit::package::typical_drawing(20, 4_000, None)).unwrap();
-        std::fs::write(&small, diacraft_testkit::package::typical_drawing(1, 10, None)).unwrap();
+        std::fs::write(&big, rdrawcraft_testkit::package::typical_drawing(20, 4_000, None)).unwrap();
+        std::fs::write(&small, rdrawcraft_testkit::package::typical_drawing(1, 10, None)).unwrap();
         let stdout = run_cancelled_child(&big, Some(&small));
         let _ = std::fs::remove_dir_all(&dir);
         let message = stdout.lines().find(|l| l.starts_with("WINDOW message=")).unwrap_or("no message line");
@@ -1080,9 +1080,9 @@ mod tests {
     fn a_file_opened_while_a_cancelled_read_still_parses_is_read_or_refused_in_words_and_does_not_abort() {
         // Cancel, then Open, while the cancelled thread still parses (`MAX_READERS` lets four live): each read held nothing until it ended, so both were given the whole budget, and
         // two reads of 80,000 shapes were a process of 3.3 GB that aborted under `ulimit -v 3000000`. A read holds the budget while it runs now.
-        let dir = std::env::temp_dir().join(format!("diacraft-ui-cancel-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-ui-cancel-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let bytes = diacraft_testkit::package::typical_drawing(20, 4_000, None);
+        let bytes = rdrawcraft_testkit::package::typical_drawing(20, 4_000, None);
         let path = dir.join("a.vsdx");
         std::fs::write(&path, &bytes).unwrap();
         drop(bytes);
@@ -1102,11 +1102,11 @@ mod tests {
         ignore = "macOS cannot limit a process's address space (`ulimit -v` fails there), and this test runs its child under that limit"
     )]
     fn a_file_the_open_thread_reads_beside_the_drawing_of_80000_shapes_the_window_holds_is_refused_in_words_and_the_drawing_stays_open() {
-        // File > Open, `diacraft FILE` and the control channel's `file.open` read in a session of their own on a thread while the window's session holds the drawing: the second
+        // File > Open, `rdrawcraft FILE` and the control channel's `file.open` read in a session of their own on a thread while the window's session holds the drawing: the second
         // read was given the whole budget, and the process, 3.3 GB, aborted under `ulimit -v 3000000` (the review). The ledger of the engine holds the first.
-        let dir = std::env::temp_dir().join(format!("diacraft-ui-open-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-ui-open-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
-        let bytes = diacraft_testkit::package::typical_drawing(20, 4_000, None);
+        let bytes = rdrawcraft_testkit::package::typical_drawing(20, 4_000, None);
         let (first, second) = (dir.join("a.vsdx"), dir.join("b.vsdx"));
         std::fs::write(&first, &bytes).unwrap();
         std::fs::write(&second, &bytes).unwrap();
@@ -1126,7 +1126,7 @@ mod tests {
         assert!(out.status.success(), "the window's open thread aborted under `ulimit -v 3000000`: {:?}\n{stdout}\n{stderr}", out.status);
         let message = stdout.lines().find(|l| l.starts_with("WINDOW message=")).unwrap_or("no message line");
         assert!(message.contains("b.vsdx") && message.contains("not enough memory") && message.contains("still open"), "{message}");
-        assert!(!message.contains("diacraft-ui-open") && !message.contains('_'), "nothing of the folder and no class word: {message}");
+        assert!(!message.contains("rdrawcraft-ui-open") && !message.contains('_'), "nothing of the folder and no class word: {message}");
         let state = stdout.lines().find(|l| l.starts_with("WINDOW pages=")).unwrap_or("no state line");
         assert!(state.contains("pages=20"), "the drawing that was open is open still: {state}");
         let kib: u64 = state.split("VmPeak=").nth(1).and_then(|r| r.split("KiB").next()).and_then(|n| n.parse().ok()).unwrap();

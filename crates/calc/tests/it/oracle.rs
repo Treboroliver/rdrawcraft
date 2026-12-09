@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
-use diacraft_calc::{Budget, DifferenceKind, EvalOptions, OperandMode, RecalcReport, recalc_all, recalc_all_with};
-use diacraft_doc::{Cell, CellAddr, Document, RowKey};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_calc::{Budget, DifferenceKind, EvalOptions, OperandMode, RecalcReport, recalc_all, recalc_all_with};
+use rdrawcraft_doc::{Cell, CellAddr, Document, RowKey};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
 
 use crate::fixed_clock;
 
@@ -55,8 +55,8 @@ fn the_error_is_compared_as_well_as_the_value() {
     let report = score(
         ShapeBuilder::new(1)
             .formula("PinX", "Sheet.9321!Width*3", "6")
-            .set(CellAddr::direct("PinY"), with_error(Cell::with_formula("SQRT(-4)", Some(diacraft_doc::Value::from_text("5"))), "#NUM!"))
-            .set(CellAddr::direct("Width"), with_error(Cell::with_formula("2", Some(diacraft_doc::Value::from_text("2"))), "#N/A")),
+            .set(CellAddr::direct("PinY"), with_error(Cell::with_formula("SQRT(-4)", Some(rdrawcraft_doc::Value::from_text("5"))), "#NUM!"))
+            .set(CellAddr::direct("Width"), with_error(Cell::with_formula("2", Some(rdrawcraft_doc::Value::from_text("2"))), "#N/A")),
     );
     assert_eq!(report.agreed, 1, "the #NUM! cell agrees: {report:?}");
     assert_eq!(report.differed.len(), 2);
@@ -193,7 +193,7 @@ fn the_budget_bounds_the_run() {
 
 #[test]
 fn a_dates_saved_text_is_compared_to_the_second() {
-    let saved = diacraft_doc::Value::from_text("2031-03-07T16:05:09");
+    let saved = rdrawcraft_doc::Value::from_text("2031-03-07T16:05:09");
     let report = score(
         ShapeBuilder::new(1).set(CellAddr::direct("Width"), Cell::with_formula("DATE(2031,3,7)+16 eh+5 em+9 es", Some(saved)).with_unit("DATE")),
     );

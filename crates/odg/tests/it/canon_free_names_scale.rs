@@ -1,7 +1,7 @@
 //! What the content check costs when names are free, on drawings of 100,000 automatic styles. Every bound is a count of the work the check does
 //! (`Work::canon_steps` and `Work::canon_bytes`), set a little above what was measured, and each is held to **a plain yardstick**: the check on the same two documents with the
 //! rule of free names left out (`Rules { free_names: &[], ..CANON_RULES }`, which is the check as it was before the ruling), so that what is measured is what the rule adds. The timed
-//! cases (`#[ignore]`, run with `cargo test -p diacraft-odg --test it canon_free_names_scale -- --ignored --test-threads=1`) hold each to plain content of the same size in time. The crafted
+//! cases (`#[ignore]`, run with `cargo test -p rdrawcraft-odg --test it canon_free_names_scale -- --ignored --test-threads=1`) hold each to plain content of the same size in time. The crafted
 //! inputs:
 //! - every style different and matched (the same 100,000 styles under other names, in another order);
 //! - every style the same content (100,000 names for one style, on each side);
@@ -9,9 +9,9 @@
 
 use std::time::{Duration, Instant};
 
-use diacraft_container::Work;
-use diacraft_container::canon::{Entry, Rules, compare_entries};
-use diacraft_odg::{CANON_RULES, Limits, compare_content, compare_content_counted};
+use rdrawcraft_container::Work;
+use rdrawcraft_container::canon::{Entry, Rules, compare_entries};
+use rdrawcraft_odg::{CANON_RULES, Limits, compare_content, compare_content_counted};
 
 use crate::canon::{at, graphic, shape_with};
 use crate::drawing::Drawing;

@@ -1,9 +1,9 @@
 //! The three tables of a help tree: tips, the help map and the sections (design sections 2.2 and 6.3).
 
-use diacraft_help::tables::{Map, MapTarget, Place, Sections, Tips, split_tsv_row, unescape};
-use diacraft_help::{Code, MAX_DESCRIPTION_CHARS, MAX_KEYWORDS, MAX_MAP_ROWS, MAX_ROW_BYTES, MAX_TIPS_ROWS};
+use rdrawcraft_help::tables::{Map, MapTarget, Place, Sections, Tips, split_tsv_row, unescape};
+use rdrawcraft_help::{Code, MAX_DESCRIPTION_CHARS, MAX_KEYWORDS, MAX_MAP_ROWS, MAX_ROW_BYTES, MAX_TIPS_ROWS};
 
-fn codes(problems: &[diacraft_help::Problem]) -> Vec<(usize, Code)> {
+fn codes(problems: &[rdrawcraft_help::Problem]) -> Vec<(usize, Code)> {
     problems.iter().map(|p| (p.line, p.code)).collect()
 }
 
@@ -86,7 +86,7 @@ fn a_row_over_the_byte_cap_and_a_file_that_is_a_wall_of_noise_are_skipped_not_fo
     assert_eq!(tips.rows().len(), 1);
     let noise = "\t".repeat(100_000);
     let (tips, problems) = Tips::parse(&noise);
-    assert!(tips.rows().is_empty() && problems.len() <= diacraft_help::MAX_PROBLEMS);
+    assert!(tips.rows().is_empty() && problems.len() <= rdrawcraft_help::MAX_PROBLEMS);
 }
 
 #[test]

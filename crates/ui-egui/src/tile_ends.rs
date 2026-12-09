@@ -1,6 +1,6 @@
 //! The line ends and the pattern of a tile.
 //!
-//! The tile of a one-dimensional master of DiaCraft's own (a connector, or a figure drawn along a line) is a short line with the marks the master's
+//! The tile of a one-dimensional master of RDrawCraft's own (a connector, or a figure drawn along a line) is a short line with the marks the master's
 //! cells resolve to: `stencil.list` gives each such master `ends: {begin, end, pattern}`, the numbers of `BeginArrow`, `EndArrow` and `LinePattern`
 //! (the window knows no master by name). Each mark has the kind its number has, **drawn in code, in that
 //! specification's box** (how far back from the vertex it reaches and how wide it spreads, in units of `S`), with the tip on the end

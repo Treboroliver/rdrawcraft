@@ -6,8 +6,8 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_doc::{CellAddr, Document, Owner, Resolver, ShapeRef, SheetRef};
-use diacraft_render::{Rendered, Renderer, View};
+use rdrawcraft_doc::{CellAddr, Document, Owner, Resolver, ShapeRef, SheetRef};
+use rdrawcraft_render::{Rendered, Renderer, View};
 use serde_json::{Value, json};
 
 use super::{MasterSpec, find_master, stencils};
@@ -452,7 +452,7 @@ pub(super) struct Dir(PathBuf);
 impl Dir {
     pub(super) fn new() -> Dir {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let dir = std::env::temp_dir().join(format!("diacraft-flowchart-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-flowchart-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&dir).unwrap();
         Dir(dir)
     }

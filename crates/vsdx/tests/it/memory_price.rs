@@ -15,14 +15,14 @@
 use std::io::{Read, Write};
 use std::process::{Command, Stdio};
 
-use diacraft_testkit::package::{
+use rdrawcraft_testkit::package::{
     CT_MASTER, CT_MASTERS, MasterSpec, NS_2012, NS_R, PageSpec, Pkg, VIS, VsdxBuilder, cell, cell_f, cell_u, nested_shapes, shape, shape_with,
 };
-use diacraft_vsdx::{Limits, read_partial};
+use rdrawcraft_vsdx::{Limits, read_partial};
 
 /// The environment variables of a child run by hand: a file to read in place of the input, and the limits to apply (`field=value,...`).
-const INPUT: &str = "DIACRAFT_VSDX_MEMORY_INPUT";
-const LIMITS: &str = "DIACRAFT_VSDX_MEMORY_LIMITS";
+const INPUT: &str = "RDRAWCRAFT_VSDX_MEMORY_INPUT";
+const LIMITS: &str = "RDRAWCRAFT_VSDX_MEMORY_LIMITS";
 
 /// A field of `/proc/self/status` in KiB.
 fn status_kib(field: &str) -> u64 {
@@ -660,12 +660,12 @@ pub(crate) fn scenario(name: &str) -> Vec<u8> {
 
 // ------------------------------------------------------------------------------------------------------------------------------ the probe
 
-/// Makes the scenarios named in `DIACRAFT_VSDX_MEMORY_PROBE` and runs a child on each, free and under the limit, and prints one line each: the probe the table of
+/// Makes the scenarios named in `RDRAWCRAFT_VSDX_MEMORY_PROBE` and runs a child on each, free and under the limit, and prints one line each: the probe the table of
 /// `limits.rs` is made from. Run by hand, in release.
 #[test]
 #[ignore = "a probe, run by hand in release"]
 fn probe() {
-    let Ok(names) = std::env::var("DIACRAFT_VSDX_MEMORY_PROBE") else { return };
+    let Ok(names) = std::env::var("RDRAWCRAFT_VSDX_MEMORY_PROBE") else { return };
     for name in names.split(',') {
         let bytes = scenario(name);
         for limit in [None, Some(3_000_000u64)] {
@@ -698,12 +698,12 @@ fn probe() {
     }
 }
 
-/// Writes the files of the scenarios named in `DIACRAFT_VSDX_MEMORY_SAVE` to the folder `DIACRAFT_VSDX_MEMORY_DIR`, so that a child can be run on each by hand at
-/// any limit (`DIACRAFT_VSDX_MEMORY_INPUT=file DIACRAFT_VSDX_MEMORY_LIMITS=default ... --exact memory_price::child`).
+/// Writes the files of the scenarios named in `RDRAWCRAFT_VSDX_MEMORY_SAVE` to the folder `RDRAWCRAFT_VSDX_MEMORY_DIR`, so that a child can be run on each by hand at
+/// any limit (`RDRAWCRAFT_VSDX_MEMORY_INPUT=file RDRAWCRAFT_VSDX_MEMORY_LIMITS=default ... --exact memory_price::child`).
 #[test]
 #[ignore = "a probe, run by hand in release"]
 fn save_inputs() {
-    let (Ok(names), Ok(dir)) = (std::env::var("DIACRAFT_VSDX_MEMORY_SAVE"), std::env::var("DIACRAFT_VSDX_MEMORY_DIR")) else { return };
+    let (Ok(names), Ok(dir)) = (std::env::var("RDRAWCRAFT_VSDX_MEMORY_SAVE"), std::env::var("RDRAWCRAFT_VSDX_MEMORY_DIR")) else { return };
     for name in names.split(',') {
         std::fs::write(std::path::Path::new(&dir).join(format!("{name}.vsdx")), scenario(name)).expect("the input written");
     }
@@ -721,7 +721,7 @@ fn the_price_holds(name: &str, least_growth: u64) {
     let growth = out.number("ADDED ") * 1024;
     let charged = out.number("CHARGED_PEAK ") + out.number("PACKAGE ");
     // A list that grows holds the old beside the new for a moment, which the pool keeps back (`GROWTH_BYTES`) and the price does not hold.
-    let growth_room = diacraft_vsdx::cost::GROWTH_BYTES;
+    let growth_room = rdrawcraft_vsdx::cost::GROWTH_BYTES;
     eprintln!(
         "[memory] {name}: the process grew {growth}, {charged} charged and held in the package ({:.2} times), {} items, {} cells, {} shapes, the largest tree {}",
         charged as f64 / growth as f64,

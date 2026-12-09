@@ -17,8 +17,8 @@ use std::collections::HashMap;
 use std::process::Command;
 use std::time::Instant;
 
-use diacraft_render::{Parallel, Renderer, SkipKind, View};
 use kurbo::Affine;
+use rdrawcraft_render::{Parallel, Renderer, SkipKind, View};
 
 use crate::support::*;
 
@@ -30,7 +30,7 @@ const THREADS: &str = "RENDER_MEMORY_THREADS";
 const UNBUDGETED: &str = "RENDER_MEMORY_UNBUDGETED";
 
 /// The address space a child that draws on threads may have: 52 GB, so that the frame is drawn on the 31 threads it asks for (each thread has a stack of its own and a heap of its own address
-/// space, and the threads of a frame are held to the ones whose 192 MiB fits in an eighth of what the limit leaves, `diacraft_container::spare::threads_fit`: under 3 GB that is two). What the
+/// space, and the threads of a frame are held to the ones whose 192 MiB fits in an eighth of what the limit leaves, `rdrawcraft_container::spare::threads_fit`: under 3 GB that is two). What the
 /// frame adds is read from the memory resident, which the limit does not move.
 const PAR_CHILD_LIMIT_KIB: u64 = 52_000_000;
 
@@ -57,7 +57,7 @@ fn status_kib(key: &str) -> u64 {
 
 /// A red square of `size` inches at `(x, y)` with a grey shadow offset by 0.3 of its size right and down, blurred by `blur` (a cell's text:
 /// `1.#INF` is an infinity).
-fn shadowed(id: u32, x: f64, y: f64, size: f64, blur: &str) -> diacraft_testkit::build::ShapeBuilder {
+fn shadowed(id: u32, x: f64, y: f64, size: f64, blur: &str) -> rdrawcraft_testkit::build::ShapeBuilder {
     rect(id, x, y, size, size)
         .cell("FillForegnd", "#FF0000")
         .cell("LinePattern", "0")
@@ -70,7 +70,7 @@ fn shadowed(id: u32, x: f64, y: f64, size: f64, blur: &str) -> diacraft_testkit:
 }
 
 /// The darkest red channel in a rectangle of pixels of the frame (premultiplied, over white paper, so a grey shadow is below 255).
-fn darkest(rendered: &diacraft_render::Rendered, x0: u32, y0: u32, x1: u32, y1: u32) -> u8 {
+fn darkest(rendered: &rdrawcraft_render::Rendered, x0: u32, y0: u32, x1: u32, y1: u32) -> u8 {
     let mut least = 255u8;
     for y in y0..y1.min(rendered.height) {
         for x in x0..x1.min(rendered.width) {
@@ -306,7 +306,7 @@ fn a_process_with_little_address_space_left_draws_on_fewer_threads_and_one_with_
     // Each thread takes address space for good (its stack, its allocator's arena and the heaps the arena keeps), and a thread that cannot have it
     // is an abort: engine's `odg_memory` children, which have a drawing of 2.5 GB and 3 GB of address space, aborted at the thumbnail of a save on
     // 8 threads, and the save of 50,000 new shapes after a thumbnail drawn on 12 or more. The threads are held by the rule of a save and an open
-    // (`diacraft_container::spare::threads_fit`: 192 MiB a thread in an eighth of what the limit leaves beside what is in use and `Parallel::room`).
+    // (`rdrawcraft_container::spare::threads_fit`: 192 MiB a thread in an eighth of what the limit leaves beside what is in use and `Parallel::room`).
     assert_eq!(usable_under(60_000_000), 31, "60 GB of address space: every thread asked for");
     assert_eq!(usable_under(PAR_CHILD_LIMIT_KIB), 31, "the children that draw on threads draw on all 31 they ask for");
     let few = usable_under(700_000);

@@ -5,10 +5,10 @@
 //! The drawing is built in code. Shape 1 has cells of its own and no `Connection` section; shape 2 is an instance of a master that has none; shape 3 is an instance of a master
 //! that has four points; shape 4 holds an empty `Connection` section; shape 5 has no size.
 
-use diacraft_doc::Document;
-use diacraft_engine::Session;
-use diacraft_engine::draw::shape_corners;
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::shape_corners;
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
 use serde_json::{Value, json};
 
 use crate::edit::{doc, num};
@@ -183,9 +183,9 @@ fn the_drawing_is_as_built() {
     let s = opened(&dir);
     let d = doc(&s);
     for id in [1, 2, 4] {
-        assert!(diacraft_engine::draw::connection_points(d, 1, id).is_empty(), "shape {id} has no connection point");
+        assert!(rdrawcraft_engine::draw::connection_points(d, 1, id).is_empty(), "shape {id} has no connection point");
     }
-    assert_eq!(diacraft_engine::draw::connection_points(d, 1, 3).len(), 4);
+    assert_eq!(rdrawcraft_engine::draw::connection_points(d, 1, 3).len(), 4);
     assert_eq!(box_of(d, 1), ((1.0, 1.5), (3.0, 2.5)));
     assert_eq!(box_of(d, 2), ((7.0, 1.5), (9.0, 2.5)));
 }
@@ -389,7 +389,7 @@ fn reconnect_glues_an_end_to_the_whole_of_a_shape_with_no_points_and_back_to_a_p
 fn a_shape_with_an_empty_connection_section_is_glued_to_as_a_whole() {
     let dir = Dir::new();
     let mut s = opened(&dir);
-    assert!(diacraft_engine::draw::connection_points(doc(&s), 1, 4).is_empty());
+    assert!(rdrawcraft_engine::draw::connection_points(doc(&s), 1, 4).is_empty());
     let made = run(&mut s, "connector.add", json!({"page": 1, "from": {"id": 4}, "to": {"id": 3}}));
     assert_eq!(made["begin"], json!({"id": 4, "point": null}), "{made}");
     let d = doc(&s);
@@ -424,7 +424,7 @@ fn a_group_with_no_points_is_glued_to_as_a_whole_and_the_end_follows_the_group()
     let dir = Dir::new();
     let mut s = opened(&dir);
     let group = id_of(&run(&mut s, "shape.group", json!({"ids": [1, 2]})));
-    assert!(diacraft_engine::draw::connection_points(doc(&s), 1, group).is_empty(), "a group made here has no connection point");
+    assert!(rdrawcraft_engine::draw::connection_points(doc(&s), 1, group).is_empty(), "a group made here has no connection point");
     let made = run(&mut s, "connector.add", json!({"page": 1, "from": {"id": group}, "to": {"id": 3}}));
     let c = id_of(&made);
     assert_eq!(made["begin"], json!({"id": group, "point": null}), "{made}");
@@ -488,7 +488,7 @@ fn same_box(a: (P, P), b: (P, P)) -> bool {
 
 /// What a cell of shape `id` on page `page` holds, by inheritance.
 pub(crate) fn num_on(d: &Document, page: u32, id: u32, cell: &str) -> f64 {
-    use diacraft_doc::{CellAddr, Owner, Resolver, SheetRef};
+    use rdrawcraft_doc::{CellAddr, Owner, Resolver, SheetRef};
     let res = Resolver::new(d);
     let at = d.find_shape(Owner::Page(page), id).unwrap();
     let found = res.resolve(&SheetRef::Shape(at), &CellAddr::direct(cell)).unwrap_or_else(|| panic!("shape {id} has no {cell}"));
@@ -497,8 +497,8 @@ pub(crate) fn num_on(d: &Document, page: u32, id: u32, cell: &str) -> f64 {
 
 #[test]
 fn the_glue_comes_back_from_a_save_in_each_format_and_from_a_save_into_the_file_that_was_opened() {
-    // A connector from shape 1 (no points) to shape 3 (four points), saved as a `.diacraft`, a VSDX and an `.odg`, and into the VSDX file the drawing was opened from.
-    for ext in ["diacraft", "vsdx", "odg", "in"] {
+    // A connector from shape 1 (no points) to shape 3 (four points), saved as a `.rdrawcraft`, a VSDX and an `.odg`, and into the VSDX file the drawing was opened from.
+    for ext in ["rdrawcraft", "vsdx", "odg", "in"] {
         let dir = Dir::new();
         let mut s = opened(&dir);
         let made = run(&mut s, "connector.add", json!({"page": 1, "from": {"id": 1}, "to": {"id": 3}}));

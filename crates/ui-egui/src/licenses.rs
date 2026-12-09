@@ -1,7 +1,7 @@
-//! Third-party licences: the window that shows `THIRD-PARTY-LICENSES.txt`, the libraries DiaCraft is built from and the licences they are under.
+//! Third-party licences: the window that shows `THIRD-PARTY-LICENSES.txt`, the libraries RDrawCraft is built from and the licences they are under.
 //!
 //! **Why it is here.** The licences of the libraries ask that their notices travel with the programs. Every download carries the file beside the programs (and the
-//! install puts it under `share/doc/diacraft`), and the program carries it too: [`TEXT`] is the file, built into the window, so that About can show it whatever
+//! install puts it under `share/doc/rdrawcraft`), and the program carries it too: [`TEXT`] is the file, built into the window, so that About can show it whatever
 //! the program is next to, and whether the person moved the program out of the folder it came in. The web build has no folder to carry a file in: it shows the
 //! list of its own crates, `THIRD-PARTY-LICENSES-WEB.txt`, and the website links the same file. **The web build does not carry that file inside its module** (
 //! `asset_host.rs`): the page fetches it, from a hashed file of the site beside the app, when the window first opens, and the window says that it is loading, or why it could
@@ -22,21 +22,21 @@ use std::sync::OnceLock;
 use egui::{Context, FontId, Id, Key, Label, Modifiers, RichText, ScrollArea, TextWrapMode, vec2};
 use serde_json::{Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::asset_host::{Asset, Fetch, Source};
 use crate::theme::{self, Tokens, size};
 
 /// The notices of the desktop programs, as `cargo xtask licenses` made them: the file of the repository, and of every download. **Not in the web build**, which fetches its own list (the
-/// crates of `diacraft-web` alone; the website links the same file beside the app).
+/// crates of `rdrawcraft-web` alone; the website links the same file beside the app).
 #[cfg(not(target_arch = "wasm32"))]
 pub const TEXT: &str = include_str!("../../../THIRD-PARTY-LICENSES.txt");
 
 /// What the window says over the list. The desktop programs' file comes in every download; the web build's is the file of the repository that the website
 /// links beside the app (the web build is no download).
 pub const INTRO: &str = if cfg!(target_arch = "wasm32") {
-    "The libraries the web version of DiaCraft is built from and the licences they are under. The same text is THIRD-PARTY-LICENSES-WEB.txt, which the website links beside the app."
+    "The libraries the web version of RDrawCraft is built from and the licences they are under. The same text is THIRD-PARTY-LICENSES-WEB.txt, which the website links beside the app."
 } else {
-    "The libraries DiaCraft is built from and the licences they are under. The same text is THIRD-PARTY-LICENSES.txt, which comes in the download."
+    "The libraries RDrawCraft is built from and the licences they are under. The same text is THIRD-PARTY-LICENSES.txt, which comes in the download."
 };
 
 /// The columns a row of the list is broken at.
@@ -177,7 +177,7 @@ pub struct LicensesWindow {
     scroll_to: Option<f32>,
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Whether the Third-party licences window is open.
     pub fn licenses_open(&self) -> bool {
         self.ui.licenses.is_some()
@@ -364,7 +364,7 @@ mod tests {
     #[test]
     fn the_rows_of_the_file_say_its_title_and_its_end_and_no_row_is_wider_than_the_columns() {
         let rows = rows();
-        assert_eq!(rows.first().map(String::as_str), Some("DiaCraft: third-party licences"));
+        assert_eq!(rows.first().map(String::as_str), Some("RDrawCraft: third-party licences"));
         assert_eq!(rows.last().map(String::as_str), Some("End of the third-party licences."));
         assert!(rows.len() > TEXT.lines().count() / 2, "{} rows", rows.len());
         assert!(rows.iter().all(|r| r.chars().count() <= COLUMNS), "a row is wider than {COLUMNS}");

@@ -41,7 +41,7 @@ use serde_json::{Value, json};
 
 use self::geom::P;
 use self::scene::{Item, Scene};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::canvas::page_drawing::PageSettings;
 use crate::canvas::view::View;
 
@@ -82,7 +82,7 @@ pub enum Tool {
     /// until the Pointer Tool or Esc, as the Connector tool does.
     TextBlock,
     /// One of the six drawing tools (Home, Tools, Drawing Tools; `draw.rs`): a drag draws a shape. Stays on until the Pointer Tool or Esc, as the Connector tool does.
-    Draw(diacraft_engine::draw::pen::Tool),
+    Draw(rdrawcraft_engine::draw::pen::Tool),
     /// Home, Editing, Select, Area Select (`region.rs`): the next drag draws a net, even from a press on a shape. **Assumed (the page says "the next drag"): one drag uses it up and the
     /// Pointer Tool is back**; a click with no drag leaves it on.
     AreaSelect,
@@ -189,7 +189,7 @@ pub struct EditState {
     /// The places the pointer went through in this frame, as egui gave them (a stroke of the Pencil or the Freeform tool is made of them, `draw.rs`).
     trail: Vec<Pos2>,
     /// The drawing tool last used: the Drawing Tools button shows it (Home, Tools).
-    pub(crate) last_pen: Option<diacraft_engine::draw::pen::Tool>,
+    pub(crate) last_pen: Option<rdrawcraft_engine::draw::pen::Tool>,
     /// The route of the one connector selected, for the handles on its legs (`legs.rs`).
     legs: Option<legs::Legs>,
     /// The end of the leader of the one callout selected, for its yellow handle (`callout.rs`).
@@ -201,7 +201,7 @@ pub struct EditState {
     /// What makes the index of a page's shapes and the targets of a drag ready off the window's thread, and how many answers it has given: a landing worked out
     /// before an answer is worked out again after it.
     reader: crate::snap_reader::SnapReader,
-    /// Whether the reader was given by the caller ([`DiacraftApp::with_snap_reader`]) and not the window's own.
+    /// Whether the reader was given by the caller ([`RdrawcraftApp::with_snap_reader`]) and not the window's own.
     reader_given: bool,
     reads_done: u64,
     /// Where the tile being dragged would land, and what it was worked out for, so that a frame with the pointer still asks nothing.
@@ -214,7 +214,7 @@ pub struct EditState {
     last_snap: Option<Value>,
     /// The document's Snap & Glue settings, with the drawing's generation and the revision they were read at: what the Dynamic Grid box shows
     /// and the window's own glue reads every frame, read once for each revision of a drawing (`snapping.rs`, `snap_settings_now`).
-    settings: std::cell::Cell<Option<((u64, u64), diacraft_engine::snap::SnapSettings)>>,
+    settings: std::cell::Cell<Option<((u64, u64), rdrawcraft_engine::snap::SnapSettings)>>,
 }
 
 impl EditState {
@@ -305,7 +305,7 @@ pub struct DragPreview {
     /// A move: how far the shapes go, in paper inches.
     pub delta: Option<(f64, f64)>,
     /// A resize: where the shape's box goes (lower left, then width and height, paper inches).
-    pub sized: Option<diacraft_engine::snap::BoxAt>,
+    pub sized: Option<rdrawcraft_engine::snap::BoxAt>,
     /// A turn by the rotation handle: the angle the shape comes to, in degrees from just over -180 up to 180.
     pub turned: Option<f64>,
     /// The Text tool's drag: the corner the press landed at and the corner the pointer's lands at, paper inches: the box `text.box` is sent when the edit ends.
@@ -325,7 +325,7 @@ pub struct DragPreview {
     pub snap: bool,
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The selected shapes of the page on view.
     pub fn selection(&self) -> &[u32] {
         self.ui.edit.selection()
@@ -777,7 +777,7 @@ impl DiacraftApp {
     /// grid is the snap's (the drawing's units and scale, and the display's scaling); an axis with no line steps by an eighth of an inch.
     fn grid_pitch(&mut self, cx: &Cx) -> (f64, f64) {
         let [x, y] = self.grid_marks(cx.page, cx.view.scale());
-        let pitch = |m: Option<diacraft_engine::snap::Marks>| m.map_or(0.125, |m| m.pitch);
+        let pitch = |m: Option<rdrawcraft_engine::snap::Marks>| m.map_or(0.125, |m| m.pitch);
         (pitch(x), pitch(y))
     }
 
@@ -790,7 +790,7 @@ impl DiacraftApp {
         let line = self.ui.edit.snap_page.as_ref().filter(|c| c.key() == key)?.page.guides.iter().find(|g| g.id == id).copied()?;
         let s = &cx.settings;
         let (origin, which) =
-            if line.axis == diacraft_engine::snap::Axis::X { (s.ruler_origin.0, "Vertical") } else { (s.ruler_origin.1, "Horizontal") };
+            if line.axis == rdrawcraft_engine::snap::Axis::X { (s.ruler_origin.0, "Vertical") } else { (s.ruler_origin.1, "Horizontal") };
         let value = (line.at / s.drawing_scale - origin) / s.ruler_unit.base_per_unit();
         value.is_finite().then(|| format!("{which} guide at {} {}", crate::canvas::grid::ruler_label(value), s.ruler_unit.code().to_lowercase()))
     }

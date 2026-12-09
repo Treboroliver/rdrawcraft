@@ -2,7 +2,7 @@
 //! Nothing here asserts a time: each case counts the units the loops walk (`ReadWork`, `WriteWork`) and holds them to the size of the document, which crafted shapes
 //! cannot make quadratic.
 
-use diacraft_odg::{Limits, OriginalPackage, WriteOptions, WriteWork, read, read_partial, write_counted};
+use rdrawcraft_odg::{Limits, OriginalPackage, WriteOptions, WriteWork, read, read_partial, write_counted};
 
 use crate::drawing::Drawing;
 use crate::flat::{Flat, base64_lines, frame, picture};
@@ -45,14 +45,14 @@ fn odg_package_reading_many_inline_pictures_is_linear_and_counted() {
     assert_eq!((b.media_bytes, c.media_bytes), (2 * a.media_bytes, 4 * a.media_bytes));
     // What the walk of the tree costs is the same for each frame: the differences over equal steps are equal.
     for (what, f) in [
-        ("elements", (|w: &diacraft_odg::ReadWork| w.elements) as fn(&diacraft_odg::ReadWork) -> u64),
+        ("elements", (|w: &rdrawcraft_odg::ReadWork| w.elements) as fn(&rdrawcraft_odg::ReadWork) -> u64),
         ("attributes", |w| w.attributes),
         ("items", |w| w.items),
     ] {
         let (d1, d2) = (f(&b) - f(&a), f(&c) - f(&b));
         assert_eq!(d2, 2 * d1, "{what}: 200 more frames cost what 200 did, 400 more cost twice that");
     }
-    let events = |w: &diacraft_odg::ReadWork| w.package.xml_events;
+    let events = |w: &rdrawcraft_odg::ReadWork| w.package.xml_events;
     assert_eq!(events(&c) - events(&b), 2 * (events(&b) - events(&a)), "the parser reads each frame the same");
     // No package work: nothing is inflated, no entry read.
     assert_eq!((a.package.inflated, a.package.rows), (0, 0));
@@ -78,7 +78,7 @@ fn odg_package_an_inline_picture_is_measured_before_it_is_decoded() {
     assert_eq!((report.kept("picture_over_budget"), report.work.media_bytes), (1, 0));
 }
 
-fn only_shape_has_picture(doc: &diacraft_doc::Document) -> bool {
+fn only_shape_has_picture(doc: &rdrawcraft_doc::Document) -> bool {
     doc.pages.get(0).and_then(|p| p.shapes.get(0)).and_then(|s| s.foreign.as_ref()).is_some_and(|f| f.picture.is_some())
 }
 
@@ -88,7 +88,7 @@ fn odg_package_a_deep_flat_document_is_linear_and_refused_past_the_depth_cap() {
     let work = |d: usize| read(&deep(d).bytes(), &Limits::default()).unwrap().1.work;
     let (a, b, c) = (work(40), work(80), work(120));
     for (what, f) in [
-        ("elements", (|w: &diacraft_odg::ReadWork| w.elements) as fn(&diacraft_odg::ReadWork) -> u64),
+        ("elements", (|w: &rdrawcraft_odg::ReadWork| w.elements) as fn(&rdrawcraft_odg::ReadWork) -> u64),
         ("items", |w| w.items),
         ("xml events", |w| w.package.xml_events),
     ] {
@@ -116,7 +116,7 @@ fn odg_package_a_deep_flat_document_is_linear_and_refused_past_the_depth_cap() {
     assert_eq!(c.elements_walked - b.elements_walked, b.elements_walked - a.elements_walked, "each level is walked the same number of times");
 }
 
-/// The length of the document the pass of a save made, in which the generator is still the producer's `TestWriter/9$Linux` (the last pass writes DiaCraft's),
+/// The length of the document the pass of a save made, in which the generator is still the producer's `TestWriter/9$Linux` (the last pass writes RDrawCraft's),
 /// from the document the save gave.
 fn made_by_the_pass(saved: &[u8]) -> u64 {
     saved.len() as u64 + "TestWriter/9$Linux".len() as u64 - crate::flat_write::generator(&text_of(saved)).len() as u64

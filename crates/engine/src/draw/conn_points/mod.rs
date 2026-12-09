@@ -1,4 +1,4 @@
-//! Doubling and halving connection points (the connection-point doubling design, a DiaCraft extra beyond the reference app: owner, 2026-11-26).
+//! Doubling and halving connection points (the connection-point doubling design, a RDrawCraft extra beyond the reference app: owner, 2026-11-26).
 //!
 //! **The edges of a shape and the points on them**. [`edges`] reads a shape's outline and splits it into edges (design §1), says which rows of its
 //! `Connection` section belong to which edge (§2) and how much room each edge has for a doubling under the minimum distance between points (§3.8);
@@ -34,9 +34,9 @@ pub use layout::{doubling_adds, fits};
 
 use std::collections::HashMap;
 
-use diacraft_calc::row_refs::RowName;
-use diacraft_doc::{CellAddr, Document, ShapeRef, ShapeType, SheetRef};
-use diacraft_geom::kurbo::{Affine, Point};
+use rdrawcraft_calc::row_refs::RowName;
+use rdrawcraft_doc::{CellAddr, Document, ShapeRef, ShapeType, SheetRef};
+use rdrawcraft_geom::kurbo::{Affine, Point};
 
 use self::edges::{Edge, OnEdge, OnEdges, Outline, PointRow, outline_of, point_rows, points_on, smallest_new_gap};
 use super::conn_marker::{self, Marker, NameIndex};

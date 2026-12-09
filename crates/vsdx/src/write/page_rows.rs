@@ -19,8 +19,8 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{Document, ForeignData, MAX_SHAPE_DEPTH, Media, Page, Passthrough, Placed, RawNode, Shape, ShapeList};
-use diacraft_opc::name::{fold, resolve};
+use rdrawcraft_doc::{Document, ForeignData, MAX_SHAPE_DEPTH, Media, Page, Passthrough, Placed, RawNode, Shape, ShapeList};
+use rdrawcraft_opc::name::{fold, resolve};
 
 mod kept;
 
@@ -65,7 +65,7 @@ impl Lead {
 /// Where an object frame an `.odg` made leads once it is written as an embedding (`objects.rs`): the row to its object part, and the attributes its `ForeignData` is written with.
 pub(super) struct ObjectLead {
     pub lead: Lead,
-    pub attrs: diacraft_doc::RawAttrs,
+    pub attrs: rdrawcraft_doc::RawAttrs,
 }
 
 /// What a writer knows of where the relationships of the shapes of a new part lead.
@@ -301,7 +301,7 @@ fn print(foreign: &ForeignData) -> Option<Print> {
 /// What a kept element is known by when it is not the very allocation: its name and the list of its attributes, as the model holds them (shared, not copied).
 type KeptKey = (Arc<str>, Option<Arc<Vec<(Arc<str>, Arc<str>)>>>);
 
-fn kept_key(el: &diacraft_doc::RawElement) -> KeptKey {
+fn kept_key(el: &rdrawcraft_doc::RawElement) -> KeptKey {
     (Arc::clone(&el.name), el.attrs.shared_list().cloned())
 }
 
@@ -409,7 +409,7 @@ pub(super) struct SpliceRows {
     sources: Option<Sources>,
     /// The rows of each part a shape came from, as the file has them, by the folded part and then by `Id` (the first row of an `Id`, which is the one the reader takes): each part's
     /// relationships read and put in the map once, so that a shape's row is one look and not a walk of the part's rows (the security scan, item 2).
-    rels: HashMap<String, HashMap<String, diacraft_opc::Rel>>,
+    rels: HashMap<String, HashMap<String, rdrawcraft_opc::Rel>>,
     /// The part each picture is written in, by the picture's allocation.
     pictures: HashMap<usize, String>,
     /// The walks up the numbers of the picture parts made, by extension.
@@ -437,10 +437,10 @@ impl Plan<'_> {
 
     /// The row of `Id` `id` of the part `part` in the file. The part's rows are read and mapped by `Id` the first time it is asked about, each row looked at once (`work::rels`), and every
     /// look after is one more.
-    fn file_row(&mut self, part: &str, id: &str) -> Option<diacraft_opc::Rel> {
+    fn file_row(&mut self, part: &str, id: &str) -> Option<rdrawcraft_opc::Rel> {
         let key = fold(part);
         if !self.new_rows.rels.contains_key(&key) {
-            let mut by_id: HashMap<String, diacraft_opc::Rel> = HashMap::new();
+            let mut by_id: HashMap<String, rdrawcraft_opc::Rel> = HashMap::new();
             // Relationships that do not read lead nowhere: the shapes are given their pictures.
             if let Ok(rels) = self.pkg.rels(part) {
                 crate::work::rels(rels.items.len());
@@ -483,7 +483,7 @@ impl Plan<'_> {
     /// Where the row of `Id` `id` of the part `source` in the file leads.
     fn file_lead(&mut self, source: &str, id: &str) -> Option<Lead> {
         let row = self.file_row(source, id)?;
-        if row.mode == diacraft_opc::TargetMode::External {
+        if row.mode == rdrawcraft_opc::TargetMode::External {
             return Some(Lead { ty: row.ty, target: row.target_raw, external: true });
         }
         // A row that leads to a part the file does not have leads nowhere: the shape is given its picture instead.
@@ -690,9 +690,9 @@ pub(super) struct ModelLeads<'b, 'a> {
     sources: Sources,
     written: HashSet<String>,
     /// The held rows of each part a shape came from, by the folded part and then by `Id` (the first of an `Id`), each part's rows mapped once.
-    held_by_id: HashMap<String, HashMap<&'a str, &'a diacraft_doc::Rel>>,
+    held_by_id: HashMap<String, HashMap<&'a str, &'a rdrawcraft_doc::Rel>>,
     /// The rows held from parts that are not written (a page taken out), by `Id`, made when a shape's page is first not found: where a copy whose source is gone finds its row.
-    gone_rows: Option<HashMap<&'a str, Vec<&'a diacraft_doc::Rel>>>,
+    gone_rows: Option<HashMap<&'a str, Vec<&'a rdrawcraft_doc::Rel>>>,
     /// The parts each held part's own rows reach, folded, by the folded name of the held part: made once, with `gone_rows`.
     reaches: Option<HashMap<String, HashSet<String>>>,
     /// The answers of `gone_row`, by `Id` and the folded part of the picture.
@@ -701,14 +701,14 @@ pub(super) struct ModelLeads<'b, 'a> {
 
 impl<'a> ModelLeads<'_, 'a> {
     /// The held row of `Id` `id` of the part `source`.
-    fn held_row(&mut self, source: &str, id: &str) -> Option<&'a diacraft_doc::Rel> {
+    fn held_row(&mut self, source: &str, id: &str) -> Option<&'a rdrawcraft_doc::Rel> {
         let key = fold(source);
         let book = self.book;
         let by_id = self.held_by_id.entry(key.clone()).or_insert_with(|| {
-            let mut map: HashMap<&'a str, &'a diacraft_doc::Rel> = HashMap::new();
+            let mut map: HashMap<&'a str, &'a rdrawcraft_doc::Rel> = HashMap::new();
             for row in book.held.get(&key).into_iter().flatten() {
                 crate::work::model_row();
-                let row: &'a diacraft_doc::Rel = row;
+                let row: &'a rdrawcraft_doc::Rel = row;
                 map.entry(&*row.id).or_insert(row);
             }
             map
@@ -727,12 +727,12 @@ impl<'a> ModelLeads<'_, 'a> {
         }
         let (book, written) = (self.book, &self.written);
         let gone = self.gone_rows.get_or_insert_with(|| {
-            let mut by_id: HashMap<&'a str, Vec<&'a diacraft_doc::Rel>> = HashMap::new();
+            let mut by_id: HashMap<&'a str, Vec<&'a rdrawcraft_doc::Rel>> = HashMap::new();
             for (source, rows) in &book.held {
                 if !written.contains(source) {
                     for row in rows {
                         crate::work::model_row();
-                        let row: &'a diacraft_doc::Rel = row;
+                        let row: &'a rdrawcraft_doc::Rel = row;
                         by_id.entry(&*row.id).or_default().push(row);
                     }
                 }
@@ -741,7 +741,7 @@ impl<'a> ModelLeads<'_, 'a> {
         });
         let reaches = self.reaches.get_or_insert_with(|| {
             let mut map: HashMap<String, HashSet<String>> = HashMap::new();
-            for part in book.doc.parts.iter().filter(|p| p.format == diacraft_doc::Format::Vsdx) {
+            for part in book.doc.parts.iter().filter(|p| p.format == rdrawcraft_doc::Format::Vsdx) {
                 let set = map.entry(fold(&part.name)).or_default();
                 for row in part.rels.iter().filter(|r| !r.external) {
                     crate::work::model_row();

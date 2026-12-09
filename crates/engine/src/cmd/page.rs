@@ -1,6 +1,6 @@
 //! Pages: add, copy and rename. Deleting and reordering pages, a page's type and background, and the page setup commands are in `page_setup.rs`.
 
-use diacraft_doc::check_given_page_name;
+use rdrawcraft_doc::check_given_page_name;
 use serde_json::{Value, json};
 
 use super::params::optional_whole;
@@ -118,7 +118,7 @@ fn rename(s: &mut Session, p: &Value) -> Result<Value> {
         let before = doc.clone();
         // A page that is not there is the first thing to say; then **no other page has the name**, and the page may be given its own name again, in another case too.
         if doc.page(id).is_none() {
-            return Err(from_doc(ID, diacraft_doc::DocError::NoSuchPage(id)));
+            return Err(from_doc(ID, rdrawcraft_doc::DocError::NoSuchPage(id)));
         }
         doc.check_free_page_name(name, Some(id)).map_err(|e| from_doc(ID, e))?;
         doc.rename_page(id, name).map_err(|e| from_doc(ID, e))?;

@@ -2,10 +2,10 @@
 //! drawing is what a full evaluation gives, and **undo and redo put every page back exactly**, and **a save and a reopen give the pages the values the session has** in both formats that hold
 //! formulas. The counted costs (64 pages of 2,000 shapes, a chain through 200 pages, a chain that passes the budget) are `sheet_hostile`'s.
 
-use diacraft_calc::{Budget, recalc_all};
-use diacraft_doc::Document;
-use diacraft_engine::Session;
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_calc::{Budget, recalc_all};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
 use serde_json::{Value, json};
 
 use crate::native_common::Dir;
@@ -101,7 +101,7 @@ fn a_write_in_the_middle_of_a_chain_reaches_the_pages_after_it_and_undo_takes_ea
 #[test]
 fn a_save_and_a_reopen_give_the_pages_the_values_the_session_has_in_each_format() {
     let dir = Dir::new();
-    for ext in ["diacraft", "vsdx"] {
+    for ext in ["rdrawcraft", "vsdx"] {
         let mut s = chain(6);
         run(&mut s, "sheet.set_cell", json!({"page": 1, "id": 10, "cell": "Width", "formula": "5"}));
         let path = dir.path(&format!("cross-pages.{ext}"));
@@ -110,8 +110,8 @@ fn a_save_and_a_reopen_give_the_pages_the_values_the_session_has_in_each_format(
         reopened.execute("file.open", &json!({"path": path})).unwrap_or_else(|e| panic!("the {ext} file does not open: {e}"));
         assert_eq!(read(&mut reopened, 6), the_values(5.0, 6), "{ext}");
         settled(reopened.document().unwrap());
-        if ext == "diacraft" {
-            assert!(s.document() == reopened.document(), "the drawing read back from a .diacraft file is the drawing that was saved");
+        if ext == "rdrawcraft" {
+            assert!(s.document() == reopened.document(), "the drawing read back from a .rdrawcraft file is the drawing that was saved");
         }
         run(&mut reopened, "sheet.set_cell", json!({"page": 1, "id": 10, "cell": "Width", "formula": "40"}));
         assert_eq!(read(&mut reopened, 6), the_values(40.0, 6), "{ext}: a write in the session that read the file reaches the pages");
@@ -170,7 +170,7 @@ fn two_pages_with_a_connector(reads: bool) -> (Session, u32, u32, u32) {
 }
 
 /// The sheet of shape `id` of page `page`, as the document holds it.
-pub(crate) fn sheet_of(s: &Session, page: u32, id: u32) -> std::sync::Arc<diacraft_doc::Sheet> {
+pub(crate) fn sheet_of(s: &Session, page: u32, id: u32) -> std::sync::Arc<rdrawcraft_doc::Sheet> {
     let doc = s.document().unwrap();
     let shapes = &doc.page(page).unwrap().shapes;
     std::sync::Arc::clone(&shapes.iter().find(|shape| shape.id == id).unwrap().sheet)

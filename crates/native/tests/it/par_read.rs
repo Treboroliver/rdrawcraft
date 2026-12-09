@@ -1,9 +1,9 @@
-//! **A `.diacraft` file read on threads is the file read on one** (`Limits::threads`): the blobs the document names (its pictures) are inflated on threads, each into the buffer the pool was
+//! **A `.rdrawcraft` file read on threads is the file read on one** (`Limits::threads`): the blobs the document names (its pictures) are inflated on threads, each into the buffer the pool was
 //! charged for, and the document, the notes, what the read cost and every refusal are the single-threaded read's at 2, 7 and 31 threads.
 
 use std::sync::Arc;
 
-use diacraft_native::{Limits, NativeError, Opened, read};
+use rdrawcraft_native::{Limits, NativeError, Opened, read};
 
 use crate::util::*;
 
@@ -23,7 +23,7 @@ fn deflated_picture(len: usize, mut seed: u64) -> Arc<[u8]> {
 }
 
 /// Pictures of 12 sizes (each its own bytes, the first eight deflated and the rest stored), four pages of three.
-fn drawing() -> diacraft_doc::Document {
+fn drawing() -> rdrawcraft_doc::Document {
     let sizes = [300_000usize, 90_000, 2_000, 400_000, 70_000, 100, 150_000, 80_000, 3_000, 260_000, 66_000, 500];
     let pictures: Vec<Arc<[u8]>> =
         sizes.iter().enumerate().map(|(k, len)| if k < 8 { deflated_picture(*len, k as u64 + 1) } else { png(k as u8 + 1, *len) }).collect();
@@ -31,7 +31,7 @@ fn drawing() -> diacraft_doc::Document {
     drawing_of(pages)
 }
 
-type Outcome = Result<(diacraft_doc::Document, Opened), NativeError>;
+type Outcome = Result<(rdrawcraft_doc::Document, Opened), NativeError>;
 
 fn read_on(bytes: &[u8], limits: &Limits, threads: usize) -> Outcome {
     read(bytes, &Limits { threads, ..limits.clone() })
@@ -77,7 +77,7 @@ fn a_blob_that_is_damaged_is_lost_and_noted_alike_at_any_number_of_threads() {
     // pictures after it are read, whichever thread inflated which.
     let doc = drawing();
     let bytes = write_doc(&doc);
-    let archive = diacraft_container::zip::Archive::read(&bytes, &diacraft_container::Limits::default()).unwrap();
+    let archive = rdrawcraft_container::zip::Archive::read(&bytes, &rdrawcraft_container::Limits::default()).unwrap();
     let blob = |bytes_of: &Arc<[u8]>| -> (usize, usize) {
         let entry = archive.entries().iter().find(|e| e.size == bytes_of.len() as u64 && e.name.starts_with("blobs/")).expect("the blob's entry");
         (entry.data_offset, usize::try_from(entry.compressed).unwrap())

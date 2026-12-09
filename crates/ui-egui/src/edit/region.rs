@@ -15,18 +15,18 @@ use serde_json::{Value, json};
 use super::geom::{self, P};
 use super::gesture::Mode;
 use super::{Cx, Tool, dedup, inch};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 
 /// The least a point of the loop is from the one before it, in screen points.
 const POINT_GAP: f32 = 3.0;
 
 /// The most points a loop keeps: what `select.by_region` takes.
-pub const MOST_POINTS: usize = diacraft_engine::draw::MAX_SELECT_POINTS;
+pub const MOST_POINTS: usize = rdrawcraft_engine::draw::MAX_SELECT_POINTS;
 
 /// How far, in screen points, the simplified loop may stand from the one the pointer made.
 const SIMPLIFY: f32 = 1.5;
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The press of Area Select (`lasso` false) or of Lasso Select: the selection is dropped unless Shift or Ctrl is held, and the net or the loop begins here.
     pub(super) fn press_with_select(&mut self, additive: bool, lasso: bool, at: P) -> Mode {
         self.ui.edit.guide = None;
@@ -86,7 +86,7 @@ impl DiacraftApp {
 
     /// Runs `select.by_region` with `params` (`polygon` or `rect`, and `partial`, which is the window's option when it is left out) for `page` and selects the shapes it answers, after
     /// `base`. The window's commands and the pointer both come here.
-    pub(crate) fn select_in_region(&mut self, page: u32, mut params: Value, base: Vec<u32>) -> diacraft_engine::Result<()> {
+    pub(crate) fn select_in_region(&mut self, page: u32, mut params: Value, base: Vec<u32>) -> rdrawcraft_engine::Result<()> {
         if let Some(map) = params.as_object_mut() {
             map.insert("page".to_owned(), json!(page));
             if map.get("partial").is_none_or(Value::is_null) {

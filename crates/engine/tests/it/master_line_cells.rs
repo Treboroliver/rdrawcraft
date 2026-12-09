@@ -1,22 +1,22 @@
 //! An instance of a built-in connector master is saved so that the VSDX application takes the master's line cells for it: its line ends and its pattern.
 //!
-//! The application's check of the files DiaCraft writes: the instances of the connector masters of the built-in stencils (UML, BPMN, C4, crow's foot, Gane-Sarson) read `BeginArrow` 0,
+//! The application's check of the files RDrawCraft writes: the instances of the connector masters of the built-in stencils (UML, BPMN, C4, crow's foot, Gane-Sarson) read `BeginArrow` 0,
 //! `EndArrow` 0 and `LinePattern` 1 there, the root style's, whatever the master held, plain numbers and formulas alike, while a shape's own `EndArrow` read back as written. Each such
 //! instance named the root style in its own `LineStyle`, `FillStyle` and `TextStyle`, which the connector tool gives a connector of its own; the instances of the files the application
 //! writes carry no link of their own (about 255,000 with none, against a few hundred with one), so style reaches an instance through its master shape. The
-//! application reads an instance's own link before the master's cells of that family, and DiaCraft's resolver does the opposite (step 3, a report the files could not test).
-//! So a connector dropped from a master holds no link of its own: DiaCraft draws it as before (with no link of its own the master shape's is the one followed), and the
+//! application reads an instance's own link before the master's cells of that family, and RDrawCraft's resolver does the opposite (step 3, a report the files could not test).
+//! So a connector dropped from a master holds no link of its own: RDrawCraft draws it as before (with no link of its own the master shape's is the one followed), and the
 //! application finds the master's cells.
 //!
-//! These tests read the bytes of the files each route writes: the model writer (a new drawing, and a Save As of a `.diacraft` drawing and of an `.odg` drawing) and the splice into the
+//! These tests read the bytes of the files each route writes: the model writer (a new drawing, and a Save As of a `.rdrawcraft` drawing and of an `.odg` drawing) and the splice into the
 //! VSDX file a drawing was opened from, for every one-dimensional master of the catalogue.
 
 use std::collections::BTreeMap;
 
-use diacraft_doc::{CellAddr, Document, Owner, Resolver, SheetRef, Value};
-use diacraft_engine::Session;
-use diacraft_engine::stencil::{MasterSpec, all_masters};
-use diacraft_opc::{Limits, Package};
+use rdrawcraft_doc::{CellAddr, Document, Owner, Resolver, SheetRef, Value};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::stencil::{MasterSpec, all_masters};
+use rdrawcraft_opc::{Limits, Package};
 use serde_json::json;
 
 use crate::connect_whole::id_of;
@@ -154,7 +154,7 @@ pub(crate) fn application_reads(
     ("the master's cell".to_owned(), master.get(cell).and_then(|c| attr(c, "V")).map(str::to_owned))
 }
 
-/// The number a cell of shape `id` of page 1 reads in DiaCraft, its own or inherited.
+/// The number a cell of shape `id` of page 1 reads in RDrawCraft, its own or inherited.
 pub(crate) fn reads(d: &Document, id: u32, cell: &str) -> Option<f64> {
     let at = d.find_shape(Owner::Page(1), id)?;
     let found = Resolver::new(d).resolve(&SheetRef::Shape(at), &CellAddr::direct(cell))?;
@@ -245,7 +245,7 @@ fn a_dropped_connector_master_holds_no_style_link_of_its_own_and_reads_the_maste
     for &(name, id) in &dropped {
         let at = d.find_shape(Owner::Page(1), id).unwrap();
         let shape = d.shape(&at).unwrap();
-        assert_eq!(shape.sheet.links, diacraft_doc::Links::default(), "{name}: the instance takes its style from the master shape");
+        assert_eq!(shape.sheet.links, rdrawcraft_doc::Links::default(), "{name}: the instance takes its style from the master shape");
         let master = d.master(shape.master.unwrap()).unwrap();
         let top = master.shapes.get(0).unwrap();
         for (cell, _) in LOOK {
@@ -271,12 +271,12 @@ fn every_connector_master_saved_by_the_model_writer_reaches_its_instance() {
 }
 
 #[test]
-fn every_connector_master_saved_from_a_diacraft_drawing_reaches_its_instance() {
+fn every_connector_master_saved_from_a_rdrawcraft_drawing_reaches_its_instance() {
     let mut s = blank_session();
     let dropped = drop_all(&mut s);
     let instances = masters_of(doc(&s), &dropped);
     let dir = Dir::new();
-    let native = dir.path("drawing.diacraft");
+    let native = dir.path("drawing.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": native }));
     let mut t = Session::new();
     run(&mut t, "file.open", json!({ "path": native }));
@@ -332,7 +332,7 @@ fn a_connector_changed_to_a_connector_master_holds_no_link_that_is_the_masters_o
     assert_eq!(r["changed"], json!([c]), "{r}");
     let d = doc(&s);
     let shape = d.shape(&at(d)).unwrap();
-    assert_eq!(shape.sheet.links, diacraft_doc::Links::default(), "the master's own links are not the shape's");
+    assert_eq!(shape.sheet.links, rdrawcraft_doc::Links::default(), "the master's own links are not the shape's");
     assert_eq!(reads(d, c, "LinePattern"), Some(2.0), "the master's dash");
     let master = shape.master.unwrap();
     let dir = Dir::new();

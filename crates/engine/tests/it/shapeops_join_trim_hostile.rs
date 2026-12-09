@@ -6,8 +6,8 @@
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use diacraft_doc::{Cell, CellName, Row, Shape, Value};
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_doc::{Cell, CellName, Row, Shape, Value};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value as Json, json};
 
 use crate::shapeops::{Build, assert_unchanged, doc, ids, line, rect, section_count, session_with, top};
@@ -409,21 +409,21 @@ fn trim_of_shapes_at_1e300_is_refused_in_words() {
 /// The members `members` of a group that is 85 levels deep, each level a group of the one inside it.
 fn nested(members: Vec<Shape>) -> Shape {
     let mut shape = Shape::new(1000);
-    shape.kind = diacraft_doc::ShapeType::Group;
+    shape.kind = rdrawcraft_doc::ShapeType::Group;
     shape.sheet = Arc::new(Build::new(1000, 4.0, 4.0).pin(2.0, 2.0).build().sheet.as_ref().clone());
-    shape.children = diacraft_doc::ShapeList::from_vec(members.into_iter().map(Arc::new).collect());
+    shape.children = rdrawcraft_doc::ShapeList::from_vec(members.into_iter().map(Arc::new).collect());
     for level in 0..85_u32 {
         let mut group = Shape::new(1001 + level);
-        group.kind = diacraft_doc::ShapeType::Group;
+        group.kind = rdrawcraft_doc::ShapeType::Group;
         group.sheet = Arc::new(Build::new(1001 + level, 4.0, 4.0).pin(2.0, 2.0).build().sheet.as_ref().clone());
-        group.children = diacraft_doc::ShapeList::from_vec(vec![Arc::new(shape)]);
+        group.children = rdrawcraft_doc::ShapeList::from_vec(vec![Arc::new(shape)]);
         shape = group;
     }
     shape
 }
 
 fn on_page(s: &Session, id: u32) -> bool {
-    doc(s).find_shape(diacraft_doc::Owner::Page(1), id).is_some()
+    doc(s).find_shape(rdrawcraft_doc::Owner::Page(1), id).is_some()
 }
 
 /// Operands that are members of groups 85 levels deep: the walks are iterative, and the result is the last member of the innermost group.

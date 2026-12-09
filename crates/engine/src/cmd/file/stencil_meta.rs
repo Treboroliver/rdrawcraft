@@ -7,14 +7,14 @@
 //! * **A master's prompt**. A `Prompt` a master holds stays exactly, the empty one too, whatever it says: no text tells whether a person or a save wrote it. A master with none
 //!   takes the `Prompt` the drawing's file holds for it, else, in a save that writes the file anew or changes it, its own alt-text description (`User.visAltDescription` of its one top-level
 //!   shape), else its own name. A save with no change writes the file as it was. The alt text is only read.
-//! * **No Quick Shapes**. A standard stencil file has no place for them: the file is written without DiaCraft's `quick_shapes` data, and the drawing keeps the choice. Every
-//!   other part of DiaCraft's data is written as it is. A save with no change leaves a file that holds the choice as it is.
+//! * **No Quick Shapes**. A standard stencil file has no place for them: the file is written without RDrawCraft's `quick_shapes` data, and the drawing keeps the choice. Every
+//!   other part of RDrawCraft's data is written as it is. A save with no change leaves a file that holds the choice as it is.
 
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_container::xml::xml_char;
-use diacraft_doc::{Document, Master, Owner, RawAttrs, Resolver, SheetRef, alt_text};
+use rdrawcraft_container::xml::xml_char;
+use rdrawcraft_doc::{Document, Master, Owner, RawAttrs, Resolver, SheetRef, alt_text};
 
 use crate::Session;
 use crate::draw::alt_text::MAX_TEXT_CHARS;
@@ -47,8 +47,8 @@ pub(super) fn for_file(doc: &Document, save: &Save<'_>) -> Option<Document> {
     let prompts = prompts_for(doc, save);
     // Quick Shapes stay out of the file, unless the save changes nothing and the file holds just these.
     let leaves_out = doc
-        .diacraft_child(quick::CHILD)
-        .is_some_and(|choice| save.rewrites || save.held.and_then(|held| held.diacraft_child(quick::CHILD)) != Some(choice));
+        .rdrawcraft_child(quick::CHILD)
+        .is_some_and(|choice| save.rewrites || save.held.and_then(|held| held.rdrawcraft_child(quick::CHILD)) != Some(choice));
     if title.is_none() && prompts.is_empty() && !leaves_out {
         return None;
     }
@@ -64,7 +64,7 @@ pub(super) fn for_file(doc: &Document, save: &Save<'_>) -> Option<Document> {
     }
     if leaves_out {
         // (A child that is found is one of data this build changes.)
-        out.set_diacraft_child(quick::CHILD, None);
+        out.set_rdrawcraft_child(quick::CHILD, None);
     }
     Some(out)
 }
@@ -86,7 +86,7 @@ pub(super) fn for_session(mut doc: Document, drawing: Option<&Document>) -> Docu
     if let Some(attrs) = quick::held_attrs(drawing) {
         let attrs: Vec<(&str, &str)> = attrs.iter().collect();
         // (Refused only for data of a version this build does not change, which the file holds as the drawing does.)
-        doc.set_diacraft_child(quick::CHILD, Some(&attrs));
+        doc.set_rdrawcraft_child(quick::CHILD, Some(&attrs));
     }
     doc
 }
@@ -234,14 +234,14 @@ mod tests {
                 (1..=count)
                     .map(|id| {
                         let mut m = master(id, Some("Pump"), None);
-                        m.shapes.push(Arc::new(diacraft_doc::Shape::new(1)));
+                        m.shapes.push(Arc::new(rdrawcraft_doc::Shape::new(1)));
                         m
                     })
                     .collect(),
             );
-            diacraft_doc::work::reset();
+            rdrawcraft_doc::work::reset();
             let made = prompts_for(&doc, &NEW_FILE);
-            let reads = diacraft_doc::work::list_reads();
+            let reads = rdrawcraft_doc::work::list_reads();
             assert_eq!(made.len(), count as usize);
             assert!(made.iter().all(|(_, prompt)| prompt == "Pump"));
             reads
@@ -254,14 +254,14 @@ mod tests {
 
     #[test]
     fn a_missing_prompt_follows_the_first_shape_of_the_live_shapes_id_even_under_a_deleted_group() {
-        fn described(text: &str) -> diacraft_doc::Shape {
-            let mut shape = diacraft_doc::Shape::new(7);
-            let mut user = diacraft_doc::Section::new("User", None);
+        fn described(text: &str) -> rdrawcraft_doc::Shape {
+            let mut shape = rdrawcraft_doc::Shape::new(7);
+            let mut user = rdrawcraft_doc::Section::new("User", None);
             user.rows.push(Arc::new(alt_text::standard_row(alt_text::DESCRIPTION_ROW, text)));
             Arc::make_mut(&mut shape.sheet).push_section(Arc::new(user));
             shape
         }
-        let mut group = diacraft_doc::Shape::new(1);
+        let mut group = rdrawcraft_doc::Shape::new(1);
         group.del = true;
         group.children.push(Arc::new(described("First occurrence")));
         let mut m = master(1, Some("Named"), None);

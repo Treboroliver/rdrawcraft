@@ -13,12 +13,12 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, Cells, Connects, Document, Ext, Held, Kept, Master, OdfDoc, OdfPage, OdfRow, OdfShape, OdfStyle, OdfText, OdfTextStyle, Passthrough,
     Placed, RawAttrs, RawElement, RawNode, Shape, ShapeList, Sheet, Style, TextPart,
 };
 
-/// The most levels of nested shape lists the walk follows: the model's own cap is 200 ([`diacraft_doc::MAX_SHAPE_DEPTH`]); past this the
+/// The most levels of nested shape lists the walk follows: the model's own cap is 200 ([`rdrawcraft_doc::MAX_SHAPE_DEPTH`]); past this the
 /// document is one the walk will not count, and says so by saturating.
 const MOST_DEPTH: usize = 1_024;
 
@@ -106,7 +106,7 @@ impl Figures {
         self.passthrough(&kept.kept);
     }
 
-    /// An extension slot, whatever it holds: the slot is a node, its `odf` side is counted by `odf`, and the VSDX elements and the unknown `.diacraft` content by their own
+    /// An extension slot, whatever it holds: the slot is a node, its `odf` side is counted by `odf`, and the VSDX elements and the unknown `.rdrawcraft` content by their own
     /// walks. A slot that holds nothing costs nothing (it is a null pointer). **Every slot of the model is counted here**, so that a model that holds a great deal in one is
     /// no smaller to the gate than one that holds it in a field (12 masters of one shape with 100 MB of kept `ext` text passed a gate that
     /// held 125 KB, and the save aborted).
@@ -497,11 +497,11 @@ pub fn of(doc: &Document) -> Figures {
         for row in &held.content_types {
             figures.node();
             match row {
-                diacraft_doc::ContentTypeRow::Default { extension, content_type } => {
+                rdrawcraft_doc::ContentTypeRow::Default { extension, content_type } => {
                     figures.text(extension);
                     figures.text(content_type);
                 }
-                diacraft_doc::ContentTypeRow::Override { part, content_type } => {
+                rdrawcraft_doc::ContentTypeRow::Override { part, content_type } => {
                     figures.text(part);
                     figures.text(content_type);
                 }
@@ -517,7 +517,7 @@ pub fn of(doc: &Document) -> Figures {
         }
     }
     figures.passthrough(&doc.passthrough);
-    if let Some(kept) = &doc.diacraft {
+    if let Some(kept) = &doc.rdrawcraft {
         figures.passthrough(&Passthrough::from_nodes(vec![Placed { after: 0, node: RawNode::Element((**kept).clone()) }]));
     }
     for master in doc.masters.iter() {
@@ -546,7 +546,7 @@ pub fn of(doc: &Document) -> Figures {
 mod tests {
     use std::sync::Arc;
 
-    use diacraft_doc::{CellName, DocProps, Page, Row, Section, Text, Value};
+    use rdrawcraft_doc::{CellName, DocProps, Page, Row, Section, Text, Value};
 
     use super::*;
 
@@ -655,15 +655,15 @@ mod tests {
         // An element kept whole, with the text three levels down.
         let deep = |t: &str| {
             let leaf = RawNode::Text(Arc::from(t));
-            let mid = RawNode::Element(diacraft_doc::RawElement { name: Arc::from("m"), attrs: RawAttrs::new(), children: vec![leaf] });
-            RawNode::Element(diacraft_doc::RawElement { name: Arc::from("o"), attrs: RawAttrs::new(), children: vec![mid] })
+            let mid = RawNode::Element(rdrawcraft_doc::RawElement { name: Arc::from("m"), attrs: RawAttrs::new(), children: vec![leaf] });
+            RawNode::Element(rdrawcraft_doc::RawElement { name: Arc::from("o"), attrs: RawAttrs::new(), children: vec![mid] })
         };
         assert_eq!(with(&|s, t| s.passthrough.push(0, deep(t))).0, big + 2, "the names of the elements and the text");
         // A picture's bytes, once for two shapes that show it.
         let picture =
-            Arc::new(diacraft_doc::Media { part: Arc::from("p.png"), content_type: Arc::from("image/png"), bytes: Arc::from(vec![0u8; 1 << 20]) });
+            Arc::new(rdrawcraft_doc::Media { part: Arc::from("p.png"), content_type: Arc::from("image/png"), bytes: Arc::from(vec![0u8; 1 << 20]) });
         let foreign = |s: &mut Shape| {
-            s.foreign = Some(Arc::new(diacraft_doc::ForeignData { picture: Some(Arc::clone(&picture)), ..diacraft_doc::ForeignData::default() }));
+            s.foreign = Some(Arc::new(rdrawcraft_doc::ForeignData { picture: Some(Arc::clone(&picture)), ..rdrawcraft_doc::ForeignData::default() }));
         };
         let g = with(&|s, _| foreign(s));
         assert_eq!(g.1, big, "a picture's bytes");
@@ -686,7 +686,7 @@ mod tests {
         let big = 1u64 << 20;
         let base = of(&Document::empty());
         let mut doc = Document::empty();
-        doc.styles.push(Arc::new(diacraft_doc::Style { name: Some(Arc::from(mb.as_str())), ..diacraft_doc::Style::default() }));
+        doc.styles.push(Arc::new(rdrawcraft_doc::Style { name: Some(Arc::from(mb.as_str())), ..rdrawcraft_doc::Style::default() }));
         let f = of(&doc);
         assert_eq!((f.text_bytes - base.text_bytes, f.nodes - base.nodes), (big, 1), "a style's name");
         let mut doc = Document::empty();
@@ -696,15 +696,15 @@ mod tests {
             d.pages.push(Arc::new(page.clone()));
             of(&d)
         };
-        page.connects = diacraft_doc::Connects::from_vec(vec![diacraft_doc::Connect {
+        page.connects = rdrawcraft_doc::Connects::from_vec(vec![rdrawcraft_doc::Connect {
             from_cell: Some(Arc::from(mb.as_str())),
-            ..diacraft_doc::Connect::default()
+            ..rdrawcraft_doc::Connect::default()
         }]);
         doc.pages.push(Arc::new(page));
         let f = of(&doc);
         assert_eq!((f.text_bytes - page_only.text_bytes, f.nodes - page_only.nodes), (big, 1), "a connection of a page");
         let mut doc = Document::empty();
-        let mut master = diacraft_doc::Master { name: Some(Arc::from(mb.as_str())), ..diacraft_doc::Master::default() };
+        let mut master = rdrawcraft_doc::Master { name: Some(Arc::from(mb.as_str())), ..rdrawcraft_doc::Master::default() };
         master.shapes.push(Arc::new(shape_with(1, &[("A", "1")], None)));
         doc.masters.push(Arc::new(master));
         let f = of(&doc);
@@ -718,7 +718,7 @@ mod tests {
             outer.children.push(Arc::new(inner));
             inner = outer;
         }
-        let mut master = diacraft_doc::Master::default();
+        let mut master = rdrawcraft_doc::Master::default();
         master.shapes.push(Arc::new(inner));
         let mut doc = Document::empty();
         doc.masters.push(Arc::new(master));
@@ -730,8 +730,8 @@ mod tests {
     /// A megabyte: what each test of the slots adds to a place and expects the figures to grow by, at the least.
     const BIG: u64 = 1 << 20;
 
-    fn kept_with(t: &str) -> diacraft_doc::Kept {
-        diacraft_doc::Kept {
+    fn kept_with(t: &str) -> rdrawcraft_doc::Kept {
+        rdrawcraft_doc::Kept {
             raw: RawAttrs::from_pairs([("k", t)]),
             kept: Passthrough::from_nodes(vec![Placed { after: 0, node: RawNode::Text(Arc::from("")) }]),
         }
@@ -747,7 +747,7 @@ mod tests {
 
     /// A held value with nothing in it.
     fn plain_held() -> Held {
-        Held { group: diacraft_doc::HeldGroup::Fill, stamp: None, attrs: RawAttrs::new(), kept: Passthrough::new() }
+        Held { group: rdrawcraft_doc::HeldGroup::Fill, stamp: None, attrs: RawAttrs::new(), kept: Passthrough::new() }
     }
 
     /// The text a megabyte more makes in the figures of a shape that `f` has changed, beside the plain shape's.
@@ -824,7 +824,7 @@ mod tests {
         assert!(
             on_shape(&|s, t| {
                 let mut cell = Cell::new();
-                let mut extra = diacraft_doc::CellExtra::default();
+                let mut extra = rdrawcraft_doc::CellExtra::default();
                 extra.ext.make_mut().odf = kept_with(t);
                 cell.extra = Some(Arc::new(extra));
                 Arc::make_mut(&mut s.sheet).cells.insert(CellName::new("Z"), cell);
@@ -832,7 +832,7 @@ mod tests {
             "a cell's slot"
         );
         assert!(
-            on_shape(&|s, t| s.foreign = Some(Arc::new(diacraft_doc::ForeignData {
+            on_shape(&|s, t| s.foreign = Some(Arc::new(rdrawcraft_doc::ForeignData {
                 ext: {
                     let mut e = Ext::default();
                     e.make_mut().odf = kept_with(t);
@@ -847,7 +847,7 @@ mod tests {
     /// The kept parts of a shape's text, of each kind, and the text's own slot, with the style each paragraph and each run named.
     #[test]
     fn every_kept_part_of_a_text_and_its_slot_is_counted_byte_for_byte() {
-        use diacraft_doc::{OdfParagraph, OdfRun, OdfText, OdfTextStyle, Text};
+        use rdrawcraft_doc::{OdfParagraph, OdfRun, OdfText, OdfTextStyle, Text};
         // The text: the parts of every kind a kept node is, and its slot.
         let text_of = |parts: Vec<TextPart>, ext: Ext<OdfText>| Some(Arc::new(Text { parts, ext }));
         assert!(on_shape(&|s, t| s.text = text_of(vec![TextPart::Raw(node(t))], Ext::default())) >= BIG, "a kept VSDX node of a text");
@@ -879,7 +879,7 @@ mod tests {
     /// The document's own ODF data, its parts, its custom properties and the VSDX data it holds.
     #[test]
     fn every_slot_and_part_of_the_document_is_counted_byte_for_byte() {
-        use diacraft_doc::{ContentTypeRow, CustomProp, DefFamily, Definition, Format, KeptStyle, Part, PartRole, Rel, VsdxHeld};
+        use rdrawcraft_doc::{ContentTypeRow, CustomProp, DefFamily, Definition, Format, KeptStyle, Part, PartRole, Rel, VsdxHeld};
         let mb = "m".repeat(1 << 20);
         // The document, its pages, masters, styles, connections and faces, and its parts.
         assert!(on_doc(&|d, t| d.ext.make_mut().odf.kept = kept_with(t)) >= BIG, "the document's ODF data");
@@ -993,7 +993,7 @@ mod tests {
             "the rest of a properties part"
         );
         assert!(
-            on_doc(&|d, t| Arc::make_mut(&mut d.fonts).push(diacraft_doc::FaceName {
+            on_doc(&|d, t| Arc::make_mut(&mut d.fonts).push(rdrawcraft_doc::FaceName {
                 name_u: Arc::from("F"),
                 raw: RawAttrs::new(),
                 ext: {
@@ -1017,7 +1017,7 @@ mod tests {
     /// The pages', masters', styles' and connections' slots.
     #[test]
     fn every_slot_of_a_page_a_master_a_style_and_a_connection_is_counted_byte_for_byte() {
-        use diacraft_doc::OdfPage;
+        use rdrawcraft_doc::OdfPage;
         let page = |t: &str| {
             let mut p = Page::new(0, "p");
             p.ext.make_mut().odf = OdfPage { master_page: Some(Arc::from(t)), ..Default::default() };
@@ -1042,7 +1042,7 @@ mod tests {
         );
         assert!(
             on_doc(&|d, t| {
-                let mut m = diacraft_doc::Master::default();
+                let mut m = rdrawcraft_doc::Master::default();
                 m.ext.make_mut().odf = kept_with(t);
                 d.masters.push(Arc::new(m));
             }) >= BIG,
@@ -1050,7 +1050,7 @@ mod tests {
         );
         assert!(
             on_doc(&|d, t| {
-                let mut st = diacraft_doc::Style::default();
+                let mut st = rdrawcraft_doc::Style::default();
                 st.ext.make_mut().odf.unmapped.push("k", t);
                 d.styles.push(Arc::new(st));
             }) >= BIG,
@@ -1059,9 +1059,9 @@ mod tests {
         assert!(
             on_doc(&|d, t| {
                 let mut p = Page::new(0, "p");
-                let mut c = diacraft_doc::Connect::default();
+                let mut c = rdrawcraft_doc::Connect::default();
                 c.ext.make_mut().odf = kept_with(t);
-                p.connects = diacraft_doc::Connects::from_vec(vec![c]);
+                p.connects = rdrawcraft_doc::Connects::from_vec(vec![c]);
                 d.pages.push(Arc::new(p));
             }) >= BIG,
             "a connection's slot"
@@ -1093,7 +1093,7 @@ mod tests {
         assert_eq!(g.nodes - base.nodes, 1 + 3 + 1, "a section, its rows, an attribute");
         let mut chain = RawNode::Text(Arc::from("x"));
         for _ in 0..2_000 {
-            chain = RawNode::Element(diacraft_doc::RawElement { name: Arc::from("e"), attrs: RawAttrs::new(), children: vec![chain] });
+            chain = RawNode::Element(rdrawcraft_doc::RawElement { name: Arc::from("e"), attrs: RawAttrs::new(), children: vec![chain] });
         }
         let deep = grown(|s| s.passthrough.push(0, chain));
         assert_eq!(deep.nodes - base.nodes, 2_001);

@@ -2,7 +2,7 @@
 //!
 //! The look of a button follows the ribbon button of the sibling craft apps (an icon over a label, a tinted fill under
 //! the pointer, the quiet colours of a control that cannot be used); the code is written for this window and the
-//! tokens are DiaCraft's own (`docs/provenance.md`).
+//! tokens are RDrawCraft's own (`docs/provenance.md`).
 
 use egui::{Align2, Color32, CornerRadius, FontId, Rect, Response, Role, Stroke, StrokeKind, Ui, WidgetInfo, pos2, vec2};
 

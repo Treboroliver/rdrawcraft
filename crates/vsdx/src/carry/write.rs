@@ -1,20 +1,22 @@
 //! Making the items of a model: the part of the carrier that writes. See the module documentation of `carry`.
 //!
 //! [`build`] walks the model once and makes an item for the document and for each page, master, style and shape that holds something that rides (`shell.rs`), each with the stamp of
-//! the native outputs it sits beside (`stamp.rs`). It makes no part and no relationship: [`Built`] says what the writers (`write/model.rs` and `write/diacraft.rs`) must make, the
+//! the native outputs it sits beside (`stamp.rs`). It makes no part and no relationship: [`Built`] says what the writers (`write/model.rs` and `write/rdrawcraft.rs`) must make, the
 //! bytes by their number, and [`Built::name_blobs`] puts the `Id` of each relationship in the document item once the writer has made them.
 //!
 //! **Cost.** One walk of the model: each shape once, each distinct sheet once (`Sheets`, `SheetStamps`), each part, custom property and face once; the shapes of a page that has
 //! items are walked a second time to find a key that two shapes share, counting only the keys that have an item. An item's bytes are counted as it is made
-//! (`diacraft_sheetxml::model::written_len`), and the walk ends in words when they pass what a part of the file may hold: **a drawing of a million shapes is never turned into a
+//! (`rdrawcraft_sheetxml::model::written_len`), and the walk ends in words when they pass what a part of the file may hold: **a drawing of a million shapes is never turned into a
 //! tree of a million items before it is refused**.
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Format, MAX_SHAPE_DEPTH, Part, RawElement, RawNode, Shape, ShapeList};
-use diacraft_opc::xml::{El, Node};
-use diacraft_sheetxml::model::{BlobId, BlobSink, CodecError, MemBlobs, encode, encode_master, encode_page, encode_shape, encode_style, written_len};
+use rdrawcraft_doc::{Document, Format, MAX_SHAPE_DEPTH, Part, RawElement, RawNode, Shape, ShapeList};
+use rdrawcraft_opc::xml::{El, Node};
+use rdrawcraft_sheetxml::model::{
+    BlobId, BlobSink, CodecError, MemBlobs, encode, encode_master, encode_page, encode_shape, encode_style, written_len,
+};
 
 use super::shell::{self, Sheets};
 use super::stamp::{self, SheetStamps};
@@ -24,8 +26,8 @@ use crate::write::WriteError;
 
 type R<T> = Result<T, WriteError>;
 
-/// The most bytes one part of DiaCraft's may have: the package's cap for a part.
-const MAX_PART_BYTES: u64 = diacraft_container::limits::MAX_PART_BYTES;
+/// The most bytes one part of RDrawCraft's may have: the package's cap for a part.
+const MAX_PART_BYTES: u64 = rdrawcraft_container::limits::MAX_PART_BYTES;
 
 /// Whether a part of `len` bytes is past the package's cap for one: **one byte over is over**.
 pub(crate) fn too_large(len: usize) -> bool {
@@ -60,7 +62,7 @@ pub(crate) struct Built {
 }
 
 /// The XML items a part may hold with room for the settings beside the items: the container's cap (6 million) less what the settings and the wrapper of a part take.
-const MAX_PART_XML_ITEMS: u64 = (diacraft_container::limits::MAX_XML_NODES as u64) - 100_000;
+const MAX_PART_XML_ITEMS: u64 = (rdrawcraft_container::limits::MAX_XML_NODES as u64) - 100_000;
 
 /// How many XML items an element is: itself, each attribute, and each node in it, all the way down. The walk keeps its own stack.
 fn xml_items(el: &El) -> u64 {
@@ -85,7 +87,7 @@ fn refused(e: CodecError) -> WriteError {
         CodecError::Malformed { .. } => {
             WriteError::Unsupported("the data of the other format that this drawing carries cannot be written into the file")
         }
-        CodecError::Xml(error) => WriteError::Xml { part: "the DiaCraft part".to_owned(), error },
+        CodecError::Xml(error) => WriteError::Xml { part: "the RDrawCraft part".to_owned(), error },
     }
 }
 
@@ -99,7 +101,7 @@ impl BlobSink for NoBlobs {
 }
 
 /// An item: its wrapper, with its kind and stamp, and the fragment in it.
-fn wrap(kind: Kind, keys: &[(&str, String)], fp: Option<diacraft_doc::stamp::Stamp>, fragment: El, places: &[(u32, u32)]) -> El {
+fn wrap(kind: Kind, keys: &[(&str, String)], fp: Option<rdrawcraft_doc::stamp::Stamp>, fragment: El, places: &[(u32, u32)]) -> El {
     let mut attrs = vec![("kind".to_owned(), kind.word().to_owned())];
     attrs.extend(keys.iter().map(|(k, v)| ((*k).to_owned(), v.clone())));
     if let Some(fp) = fp {
@@ -152,7 +154,7 @@ fn parts_that_ride(doc: &Document, macros: bool, drop_macros: bool, natively: &N
         if too_large(part.bytes.len()) {
             return Err(WriteError::Carried {
                 part: part.name.to_string(),
-                why: "it is larger than the 256 MiB a part of a file may be; save the drawing as a .diacraft file to keep it",
+                why: "it is larger than the 256 MiB a part of a file may be; save the drawing as a .rdrawcraft file to keep it",
             });
         }
         if !seen.insert(part.name.to_ascii_lowercase()) {
@@ -180,13 +182,13 @@ impl Built {
         self.nodes = self.nodes.saturating_add(xml_items(&item));
         if self.nodes > MAX_PART_XML_ITEMS {
             return Err(WriteError::Limit(
-                "the data of the other format that this drawing carries has more XML items than a part of a file may hold; save the drawing as a .diacraft file to keep it",
+                "the data of the other format that this drawing carries has more XML items than a part of a file may hold; save the drawing as a .rdrawcraft file to keep it",
             ));
         }
         // The data of the file is held to what a read of it holds, with the room of the settings beside it.
         if self.bytes > MAX_SOLUTION_PART_BYTES.saturating_sub(MAX_SOLUTION_PART_BYTES / 16) {
             return Err(WriteError::Limit(
-                "the data of the other format that this drawing carries is larger than the 64 MiB DiaCraft reads from a VSDX file; save the drawing as a .diacraft file to keep it",
+                "the data of the other format that this drawing carries is larger than the 64 MiB RDrawCraft reads from a VSDX file; save the drawing as a .rdrawcraft file to keep it",
             ));
         }
         self.items.push(item);
@@ -222,7 +224,7 @@ const MAX_KEY_NAME_BYTES: usize = 4096;
 
 /// The key of a style in an item: **its name, when no other style of the drawing has it** (the design's 5.1), else its `id` when no other style has that (two styles of a
 /// file may share a `Name`, and the `ID` is what the file keys a style by). `None` when both are another's too: the item would name no style, and the style's data is left out.
-fn style_keys(style: &diacraft_doc::Style, names: &HashMap<&str, u32>, ids: &HashMap<u32, u32>) -> Option<Vec<(&'static str, String)>> {
+fn style_keys(style: &rdrawcraft_doc::Style, names: &HashMap<&str, u32>, ids: &HashMap<u32, u32>) -> Option<Vec<(&'static str, String)>> {
     let alone = |n: Option<u32>| n.unwrap_or(0) == 1;
     match style.name.as_deref() {
         Some(name) if name.len() <= MAX_KEY_NAME_BYTES && alone(names.get(name).copied()) => {
@@ -330,7 +332,7 @@ pub(crate) fn build(doc: &Document, macros: bool, drop_macros: bool, natively: &
     let parts = parts_that_ride(doc, macros, drop_macros, natively, &mut b)?;
     if parts.len() > super::MAX_CARRIED_PARTS {
         return Err(WriteError::Limit(
-            "the drawing carries more parts of the other format than one file can name (30,000); save it as a .diacraft file to keep them",
+            "the drawing carries more parts of the other format than one file can name (30,000); save it as a .rdrawcraft file to keep them",
         ));
     }
     // The document, and the parts and custom properties of the other formats, which are their own item: they have no stamp. The two share the numbering of the blobs.
@@ -363,7 +365,7 @@ pub(crate) fn build(doc: &Document, macros: bool, drop_macros: bool, natively: &
     }
     if blobs.len() > super::MAX_CARRIED_PARTS {
         return Err(WriteError::Limit(
-            "the drawing carries more byte strings of the other format than one file can name (30,000); save it as a .diacraft file to keep them",
+            "the drawing carries more byte strings of the other format than one file can name (30,000); save it as a .rdrawcraft file to keep them",
         ));
     }
     for n in 0..blobs.len() {
@@ -453,26 +455,26 @@ pub(crate) fn same(a: &Built, b: &Built) -> bool {
         && a.blobs.iter().zip(&b.blobs).all(|(x, y)| x.media_type == y.media_type && (Arc::ptr_eq(&x.bytes, &y.bytes) || x.bytes == y.bytes))
 }
 
-/// The `version` DiaCraft's data states: the attribute called `version` in the prefix of the element's own name.
+/// The `version` RDrawCraft's data states: the attribute called `version` in the prefix of the element's own name.
 pub(crate) fn data_version(data: &RawElement) -> Option<&str> {
     let prefix = data.name.split_once(':').map(|(p, _)| p);
     data.attrs.iter().find(|(name, _)| name.split_once(':').map(|(p, _)| p) == prefix && name.rsplit(':').next() == Some("version")).map(|(_, v)| v)
 }
 
-/// The `Data` element to write: DiaCraft's own settings as the model holds them (`base`) and the items after them, each named in the prefix of the data. `None` when the model has
+/// The `Data` element to write: RDrawCraft's own settings as the model holds them (`base`) and the items after them, each named in the prefix of the data. `None` when the model has
 /// neither. **The items are written only into data of the version this build writes**; data of another version is kept as it is and `false` says the items were not written.
 pub(crate) fn data_element(base: Option<&RawElement>, built: &Built) -> R<(Option<El>, bool)> {
     let items = !built.items.is_empty();
-    let writable = base.is_none_or(|b| data_version(b) == Some(diacraft_doc::DIACRAFT_VERSION));
+    let writable = base.is_none_or(|b| data_version(b) == Some(rdrawcraft_doc::RDRAWCRAFT_VERSION));
     let mut data = match base {
-        Some(base) => match diacraft_sheetxml::passthrough::node_to_tree(&RawNode::Element(base.clone())) {
+        Some(base) => match rdrawcraft_sheetxml::passthrough::node_to_tree(&RawNode::Element(base.clone())) {
             Node::El(el) => el,
-            _ => return Err(WriteError::Mismatch("the DiaCraft data is not an element")),
+            _ => return Err(WriteError::Mismatch("the RDrawCraft data is not an element")),
         },
         None if items => {
             let mut fresh = El { name: "dc:Data".to_owned(), attrs: Vec::new(), children: Vec::new() };
-            fresh.attrs.push(("xmlns:dc".to_owned(), diacraft_doc::DIACRAFT_URN.to_owned()));
-            fresh.attrs.push(("dc:version".to_owned(), diacraft_doc::DIACRAFT_VERSION.to_owned()));
+            fresh.attrs.push(("xmlns:dc".to_owned(), rdrawcraft_doc::RDRAWCRAFT_URN.to_owned()));
+            fresh.attrs.push(("dc:version".to_owned(), rdrawcraft_doc::RDRAWCRAFT_VERSION.to_owned()));
             fresh
         }
         None => return Ok((None, false)),

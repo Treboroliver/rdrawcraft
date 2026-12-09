@@ -2,8 +2,8 @@
 //! write them, and the session keeps the file it wrote with the index the writer gave, so that a drawing saved twice is no edit the second time (Ruling
 //!). The drawings are built by hand from the standard (`odg_build.rs`); what is read back is read by the `odg` crate's reader.
 
-use diacraft_doc::Document;
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value, json};
 
 use crate::odg_build::{
@@ -59,7 +59,7 @@ pub fn look(s: &mut Session, page: usize, at: usize) -> Value {
 pub fn text_at(s: &Session, page: usize, at: usize) -> String {
     let doc = s.document().unwrap();
     let (page_id, id) = (doc.pages.get(page).unwrap().id, doc.pages.get(page).unwrap().shapes.get(at).unwrap().id);
-    diacraft_engine::draw::text_view(doc, page_id, id).map(|v| v.chars).unwrap_or_default()
+    rdrawcraft_engine::draw::text_view(doc, page_id, id).map(|v| v.chars).unwrap_or_default()
 }
 
 /// The text of the shape `name`, as an editor shows it.
@@ -71,7 +71,7 @@ pub fn text(s: &Session, page: usize, name: &str) -> String {
 /// The frame of the shape at `at` on a page, as the engine reads it.
 pub fn frame_at(doc: &Document, page: usize, at: usize) -> [f64; 5] {
     let p = doc.pages.get(page).unwrap();
-    let f = diacraft_engine::draw::shape_frame(doc, p.id, p.shapes.get(at).unwrap().id).unwrap();
+    let f = rdrawcraft_engine::draw::shape_frame(doc, p.id, p.shapes.get(at).unwrap().id).unwrap();
     [f.pin_x, f.pin_y, f.width, f.height, f.angle]
 }
 
@@ -298,7 +298,7 @@ fn number_of_page(doc: &Document, at: usize, cell: &str) -> f64 {
 }
 
 /// `shape.drop` makes an instance of a master that holds only its pin, which the writer refuses for a new shape. The save hands it a flattened
-/// copy: the shape is written as a native element with the cells it resolves to and the link to its master (the master is written into DiaCraft's document file),
+/// copy: the shape is written as a native element with the cells it resolves to and the link to its master (the master is written into RDrawCraft's document file),
 /// and the drawing in the session is not changed.
 /// Then the file is read back, the drawing saved again is no edit, and an edit of the dropped shape afterwards is written as the edit it is.
 #[test]
@@ -330,7 +330,7 @@ fn a_shape_dropped_from_a_stencil_is_saved_read_back_and_saved_again_with_no_edi
         for carried in ["diacraft:cells=", "diacraft:gone=", "diacraft:s-", "diacraft:name=", "diacraft:text="] {
             assert!(
                 !content.contains(carried),
-                "{master}: {carried}: nothing else of DiaCraft's is written for a shape the file says in full: {content}"
+                "{master}: {carried}: nothing else of RDrawCraft's is written for a shape the file says in full: {content}"
             );
         }
         let document = part_bytes(&dir.read("a.odg"), "DiaCraft/document.xml").unwrap_or_else(|| panic!("{master}: no document file"));
@@ -352,7 +352,7 @@ fn a_shape_dropped_from_a_stencil_is_saved_read_back_and_saved_again_with_no_edi
     }
 }
 
-/// A master whose connection points are not the four side middles (the triangle's) is saved: DiaCraft's extension carries its connection points, and
+/// A master whose connection points are not the four side middles (the triangle's) is saved: RDrawCraft's extension carries its connection points, and
 /// the file reads back as the model has it and saves again as no edit.
 #[test]
 fn a_stencil_shape_whose_connection_points_are_not_the_side_middles_is_saved_and_read_back() {
@@ -392,7 +392,7 @@ fn a_connector_of_the_file_follows_a_shape_that_is_moved_and_saves_again_as_no_e
     assert_saves_again_as_no_edit(&dir, &mut s, "a.odg");
 }
 
-/// Every master of every built-in stencil, dropped on its own and saved: all fifty-six are written (the six of the Organization Chart Shapes, among them) (ten of the original thirty natively, twenty by DiaCraft's
+/// Every master of every built-in stencil, dropped on its own and saved: all fifty-six are written (the six of the Organization Chart Shapes, among them) (ten of the original thirty natively, twenty by RDrawCraft's
 /// extension, and the twenty of: a gate that refused them is gone), saved, read back and saved again with no edit; and the drop
 /// warns of nothing. (`odg_stencils.rs` compares each with the session's by what it draws and where it connects.)
 #[test]
@@ -400,7 +400,7 @@ fn each_master_of_the_built_in_stencils_is_saved_and_the_drop_of_none_warns() {
     let mut count = 0;
     let mut written = Vec::new();
     // The seven stencils of the first batches. The second batch's stencils are closed by default and have their own checks (`stencils2_<stencil>.rs`), which report the masters an `.odg` shows other programs as a rectangle.
-    for stencil in diacraft_engine::stencil::stencils().iter().filter(|st| st.default_open) {
+    for stencil in rdrawcraft_engine::stencil::stencils().iter().filter(|st| st.default_open) {
         for master in stencil.masters() {
             count += 1;
             let dir = Dir::new();
@@ -428,13 +428,13 @@ fn each_master_of_the_built_in_stencils_is_saved_and_the_drop_of_none_warns() {
     assert_eq!(written.iter().filter(|key| key.starts_with("gane-sarson/")).count(), 4, "{written:?}");
 }
 
-/// What the engine drops and draws is saved as the file's own markup and the links to the masters of the shapes, and nothing else of DiaCraft's extension:
+/// What the engine drops and draws is saved as the file's own markup and the links to the masters of the shapes, and nothing else of RDrawCraft's extension:
 /// a shape whose cells are what the reader rebuilds from the markup carries no cell, section or removal, and a document file holds the masters it links
 /// to. (A master whose connection points or outline are not the plain ones is the other thing: the extension carries them.) **The connector carries one removal and its
 /// outline**: `connector.add` gives it no connection points, and the reader gives every shape four; and its outline holds `NoFill` 1, which the reader gives a
 /// segment's outline nowhere. **And its two cells that make it one the VSDX application routes** (`ObjType` 2 and `GlueType` 2, which an `.odg` cannot say).
 #[test]
-fn what_the_engine_drops_and_draws_is_saved_with_the_links_to_its_masters_and_nothing_else_in_diacrafts_namespace() {
+fn what_the_engine_drops_and_draws_is_saved_with_the_links_to_its_masters_and_nothing_else_in_rdrawcrafts_namespace() {
     let dir = Dir::new();
     let mut s = open_drawing(&dir, &four());
     let first = run(&mut s, "shape.drop", json!({ "master": "rectangle", "page": 0, "x": 4.0, "y": 2.0 }));

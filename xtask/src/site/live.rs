@@ -17,7 +17,7 @@
 //! what the target loads. Any other 308, any other redirect and a redirect of a path that is not a page are answers that are not 200, as they were.
 //!
 //! **The registry's proof of the domain.** On the app's site (the start page that has the app's canvas) the check also asks for `/.well-known/mcp-registry-auth`, the file the official MCP
-//! Registry fetches to see that the owner of the domain publishes the server `app.diacraft/diacraft`. Nothing links it, and the web app answers every path that has no file with its page, so a file that a
+//! Registry fetches to see that the owner of the domain publishes the server `app.rdrawcraft/rdrawcraft`. Nothing links it, and the web app answers every path that has no file with its page, so a file that a
 //! deploy left out (Cloudflare Pages might leave out a name that starts with a dot) would be an answer of `200` and HTML, which the registry refuses. It **fails** unless the answer is a `200` with no redirect,
 //! a type of `text/plain`, and a body that is a record (`app::registry_record`).
 //!
@@ -594,7 +594,7 @@ pub(super) fn check(fetch: &dyn Fetch) -> Result<Report, String> {
         }
     }
     // The app's site holds the registry's proof of the domain at a path nothing links.
-    if text_of(&home).contains("id=\"diacraft_canvas\"") {
+    if text_of(&home).contains("id=\"rdrawcraft_canvas\"") {
         entries.push(registry_proof(fetch));
     }
     Ok(Report { entries })

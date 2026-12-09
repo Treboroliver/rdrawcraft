@@ -1,8 +1,8 @@
 //! Vertical text (`TextDirection` 1): a letter that is not East Asian lies on its side, turned a quarter
 //! clockwise, and the characters run down the block from its top. Every assertion is about where ink is.
 
-use diacraft_doc::RowKey;
-use diacraft_testkit::build::ShapeBuilder;
+use rdrawcraft_doc::RowKey;
+use rdrawcraft_testkit::build::ShapeBuilder;
 
 use crate::support::*;
 

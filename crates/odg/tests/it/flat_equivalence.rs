@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, ShapeType, Text, TextPart, Value};
-use diacraft_odg::{Limits, ShapeIndex, read};
+use rdrawcraft_doc::{Cell, CellName, Document, ShapeType, Text, TextPart, Value};
+use rdrawcraft_odg::{Limits, ShapeIndex, read};
 
 use crate::drawing::{Drawing, cm};
 use crate::flat::Flat;
@@ -111,7 +111,7 @@ fn a_delete_that_orphans_a_style_reads_back_as_one_model() {
         let at = page.shapes.iter().position(|s| s.name.as_deref() == Some("c")).unwrap();
         let mut shapes: Vec<_> = page.shapes.iter().cloned().collect();
         shapes.remove(at);
-        page.shapes = diacraft_doc::SharedVec::from_vec(shapes);
+        page.shapes = rdrawcraft_doc::SharedVec::from_vec(shapes);
     });
 }
 

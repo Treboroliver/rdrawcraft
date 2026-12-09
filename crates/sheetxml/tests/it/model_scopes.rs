@@ -6,9 +6,9 @@
 #[cfg(target_os = "linux")]
 use std::process::Command;
 
-use diacraft_container::xml::El;
-use diacraft_sheetxml::model::{Budget, CodecError, MemBlobs, URN, decode_page};
-use diacraft_sheetxml::ns::{FRAME_BYTES, MAX_PREFIXES_PER_ELEMENT, PREFIX_BYTES, Scope, Vocabulary, frame_bytes};
+use rdrawcraft_container::xml::El;
+use rdrawcraft_sheetxml::model::{Budget, CodecError, MemBlobs, URN, decode_page};
+use rdrawcraft_sheetxml::ns::{FRAME_BYTES, MAX_PREFIXES_PER_ELEMENT, PREFIX_BYTES, Scope, Vocabulary, frame_bytes};
 
 use super::model_util::native_limits;
 
@@ -120,7 +120,7 @@ fn a_frame_costs_no_more_than_it_is_charged_for_the_prefixes_it_declares_and_the
 
 fn page(inner: &str, root_decls: &str) -> El {
     let xml = format!("<diacraft:page xmlns:diacraft=\"{URN}\"{root_decls}>{inner}</diacraft:page>");
-    diacraft_container::xml::parse_with(xml.as_bytes(), &native_limits()).unwrap()
+    rdrawcraft_container::xml::parse_with(xml.as_bytes(), &native_limits()).unwrap()
 }
 
 fn charged(el: &El) -> Result<u64, CodecError> {
@@ -221,13 +221,13 @@ fn an_element_may_declare_the_most_prefixes_and_not_one_more_in_every_place_that
 #[test]
 fn the_document_part_and_the_lists_of_a_package_are_held_to_the_cap_too() {
     let xml = format!("<diacraft:document xmlns:diacraft=\"{URN}\"{}><diacraft:page-ref/></diacraft:document>", decls(MAX_PREFIXES_PER_ELEMENT + 1));
-    let document = diacraft_container::xml::parse_with(xml.as_bytes(), &native_limits()).unwrap();
-    let out = diacraft_sheetxml::model::part_lists(&document);
+    let document = rdrawcraft_container::xml::parse_with(xml.as_bytes(), &native_limits()).unwrap();
+    let out = rdrawcraft_sheetxml::model::part_lists(&document);
     assert!(matches!(out, Err(CodecError::Limit { what: "namespace prefixes declared by one element", .. })), "{:?}", out.err());
     let page_ref =
         format!("<diacraft:document xmlns:diacraft=\"{URN}\"><diacraft:page-ref{}/></diacraft:document>", decls(MAX_PREFIXES_PER_ELEMENT + 1));
-    let document = diacraft_container::xml::parse_with(page_ref.as_bytes(), &native_limits()).unwrap();
-    let out = diacraft_sheetxml::model::part_lists(&document);
+    let document = rdrawcraft_container::xml::parse_with(page_ref.as_bytes(), &native_limits()).unwrap();
+    let out = rdrawcraft_sheetxml::model::part_lists(&document);
     assert!(matches!(out, Err(CodecError::Limit { what: "namespace prefixes declared by one element", .. })), "{:?}", out.err());
 }
 
@@ -239,7 +239,7 @@ const SCENARIO: &str = "SHEETXML_SCOPES_SCENARIO";
 #[ignore = "run by the test below under `ulimit -v`; alone it needs the scenario in the environment"]
 fn declarations_child() {
     let scenario = std::env::var(SCENARIO).unwrap_or_default();
-    let limit = diacraft_sheetxml::model::OPEN_ITEMS as usize;
+    let limit = rdrawcraft_sheetxml::model::OPEN_ITEMS as usize;
     let (document, trees): (El, Vec<El>) = match scenario.as_str() {
         // The reviewer's case: a root that declares 5.8 million prefixes and a part of 5 million shapes, 10.8 million items that the decoder built tables for
         // before it charged any (337 bytes for each prefix), and aborted the process.
@@ -279,8 +279,8 @@ fn declarations_child() {
         other => panic!("no scenario {other:?}"),
     };
     let refs: Vec<&El> = trees.iter().collect();
-    let mut budget = Budget::for_open(&diacraft_sheetxml::model::open_limits());
-    let out = diacraft_sheetxml::model::decode(&document, &refs, &[], &MemBlobs::new(), &mut budget, &mut Vec::new());
+    let mut budget = Budget::for_open(&rdrawcraft_sheetxml::model::open_limits());
+    let out = rdrawcraft_sheetxml::model::decode(&document, &refs, &[], &MemBlobs::new(), &mut budget, &mut Vec::new());
     println!(
         "DECL {scenario}: VmPeak {} MiB, {}",
         status_kib("VmPeak") >> 10,
@@ -315,7 +315,7 @@ fn a_root_of_millions_of_prefixes_and_a_part_of_shapes_are_refused_in_words_and_
 fn shapes_that_each_declare_the_most_prefixes_are_refused_in_words_by_the_model_pool_and_do_not_abort_under_an_address_limit() {
     let text = run_declarations("shapes_that_each_declare_the_most_prefixes");
     assert!(
-        text.contains(&format!("refused: the drawing holds more than {} bytes of the model in memory", diacraft_sheetxml::model::OPEN_POOL_BYTES)),
+        text.contains(&format!("refused: the drawing holds more than {} bytes of the model in memory", rdrawcraft_sheetxml::model::OPEN_POOL_BYTES)),
         "{text}"
     );
 }
@@ -330,8 +330,8 @@ fn nested_shapes_that_each_declare_the_most_prefixes_are_all_open_at_once_and_do
 fn the_lists_of_a_part_refuse_a_root_that_is_not_a_document() {
     // The page of a package is not the document of it: the lists are read from the document part, and a part with another root is refused where it is read.
     let a_page = page("", "");
-    let out = diacraft_sheetxml::model::part_lists(&a_page);
+    let out = rdrawcraft_sheetxml::model::part_lists(&a_page);
     assert!(matches!(&out, Err(CodecError::Malformed { part, why }) if part == "document" && why.contains("root element")), "{:?}", out.err());
-    let other = diacraft_container::xml::parse_with(b"<d:document xmlns:d=\"urn:other\"/>", &native_limits()).unwrap();
-    assert!(diacraft_sheetxml::model::part_lists(&other).is_err(), "a document of another namespace");
+    let other = rdrawcraft_container::xml::parse_with(b"<d:document xmlns:d=\"urn:other\"/>", &native_limits()).unwrap();
+    assert!(rdrawcraft_sheetxml::model::part_lists(&other).is_err(), "a document of another namespace");
 }

@@ -1,15 +1,15 @@
-//! APPID: a drawing that a build made before the id moved to `diacraft.app` wrote (DiaCraft's own namespace is `urn:io.github.one_bit.diacraft:extension` in it) opens as it did in every format,
+//! APPID: a drawing that a build made before the id moved to `diacraft.app` wrote (RDrawCraft's own namespace is `urn:io.github.one_bit.diacraft:extension` in it) opens as it did in every format,
 //! is written in the current namespace only by every save that writes the file from the model, and costs the check after a save nothing it did not cost before. The five files are the ones `main`
-//! at 3f696318 wrote (`diacraft_testkit::old_namespace`), not files this code built by hand; the "current" file of each is the same parts with the namespace put in its current form.
+//! at 3f696318 wrote (`rdrawcraft_testkit::old_namespace`), not files this code built by hand; the "current" file of each is the same parts with the namespace put in its current form.
 //!
 //! A save into the file a drawing was opened from (a splice) writes what an edit changed and keeps the rest as the file had it, so what it keeps stays in the namespace it was written in: **a
 //! drawing that carries both reads as one**, and the tests that follow an edit hold that (no page, shape or setting twice).
 
-use diacraft_container::zip::Archive;
-use diacraft_container::{Limits, Work};
-use diacraft_doc::DIACRAFT_URN;
-use diacraft_engine::Session;
-use diacraft_testkit::old_namespace::{DRAWING_DIACRAFT, DRAWING_ODG, DRAWING_VSDX, NAMES, ODG_AS_VSDX, OLD_NAMESPACE, VSDX_AS_ODG, file, parts};
+use rdrawcraft_container::zip::Archive;
+use rdrawcraft_container::{Limits, Work};
+use rdrawcraft_doc::RDRAWCRAFT_URN;
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::old_namespace::{DRAWING_ODG, DRAWING_RDRAWCRAFT, DRAWING_VSDX, NAMES, ODG_AS_VSDX, OLD_NAMESPACE, VSDX_AS_ODG, file, parts};
 use serde_json::{Value, json};
 
 use crate::native_common::{Dir, opened};
@@ -17,11 +17,11 @@ use crate::run;
 
 /// The file `name` with the old namespace put in its current form in every part that holds it.
 fn current(name: &str) -> Vec<u8> {
-    let mut archive = diacraft_container::zip::ArchiveWriter::new();
+    let mut archive = rdrawcraft_container::zip::ArchiveWriter::new();
     for (entry, bytes) in parts(name) {
-        let method = if entry == "mimetype" { diacraft_container::zip::Method::Stored } else { diacraft_container::zip::Method::Deflated };
+        let method = if entry == "mimetype" { rdrawcraft_container::zip::Method::Stored } else { rdrawcraft_container::zip::Method::Deflated };
         let bytes = match String::from_utf8(bytes) {
-            Ok(text) => text.replace(OLD_NAMESPACE, DIACRAFT_URN).into_bytes(),
+            Ok(text) => text.replace(OLD_NAMESPACE, RDRAWCRAFT_URN).into_bytes(),
             Err(bytes) => bytes.into_bytes(),
         };
         archive.add(&entry, &bytes, method).unwrap();
@@ -52,8 +52,8 @@ fn open_bytes(dir: &Dir, file: &str, bytes: &[u8]) -> Session {
 
 /// The extension a drawing of this fixture is saved under to be in the same format as it.
 fn own_extension(name: &str) -> &'static str {
-    if name.ends_with(".diacraft") {
-        "diacraft"
+    if name.ends_with(".rdrawcraft") {
+        "rdrawcraft"
     } else if name.ends_with(".vsdx") {
         "vsdx"
     } else {
@@ -61,7 +61,7 @@ fn own_extension(name: &str) -> &'static str {
     }
 }
 
-/// What the open drawing holds, as a value that two sessions can be told apart by: the pages (id, name) with their shapes (id, where each is), and DiaCraft's own Snap and Glue settings.
+/// What the open drawing holds, as a value that two sessions can be told apart by: the pages (id, name) with their shapes (id, where each is), and RDrawCraft's own Snap and Glue settings.
 fn drawing_of(s: &mut Session) -> Value {
     let pages: Vec<Value> = s
         .document()
@@ -88,7 +88,7 @@ fn the_five_files_are_what_a_build_before_the_move_wrote() {
     for name in NAMES {
         let held = parts_with_the_old_namespace(&file(name));
         assert!(!held.is_empty(), "{name} holds the old namespace somewhere");
-        assert!(texts(&file(name)).iter().all(|(_, t)| !t.contains("urn:app.diacraft")), "{name} holds no current namespace");
+        assert!(texts(&file(name)).iter().all(|(_, t)| !t.contains("urn:app.rdrawcraft")), "{name} holds no current namespace");
         assert!(parts_with_the_old_namespace(&current(name)).is_empty(), "{name} in its current form holds no old one");
     }
 }
@@ -107,7 +107,7 @@ fn every_file_opens_as_the_drawing_of_its_current_form() {
         assert_eq!(
             run(&mut before, "snap.settings", json!({}))["strength_grid"],
             json!(40),
-            "{name}: DiaCraft's own Snap and Glue setting comes with the file"
+            "{name}: RDrawCraft's own Snap and Glue setting comes with the file"
         );
     }
 }
@@ -118,7 +118,7 @@ fn a_save_from_the_model_into_another_format_writes_the_current_namespace_only_a
     let mut crossings = 0;
     for name in NAMES {
         let own = own_extension(name);
-        for target in ["diacraft", "vsdx", "odg"] {
+        for target in ["rdrawcraft", "vsdx", "odg"] {
             if target == own {
                 continue;
             }
@@ -135,8 +135,8 @@ fn a_save_from_the_model_into_another_format_writes_the_current_namespace_only_a
                 parts_with_the_old_namespace(&bytes_old)
             );
             assert!(
-                texts(&bytes_old).iter().any(|(_, t)| t.contains(DIACRAFT_URN)) || target == "vsdx",
-                "{name} as {target}: the file holds DiaCraft's own markup"
+                texts(&bytes_old).iter().any(|(_, t)| t.contains(RDRAWCRAFT_URN)) || target == "vsdx",
+                "{name} as {target}: the file holds RDrawCraft's own markup"
             );
             // The check after the save: it finished, it names nothing, and it says what it said of the same drawing in the current namespace.
             assert_eq!(
@@ -144,7 +144,7 @@ fn a_save_from_the_model_into_another_format_writes_the_current_namespace_only_a
                 "{name} as {target}: a file of before costs the check nothing a file of now does not"
             );
             assert_eq!(saved_old["checked"]["done"], json!(true), "{name} as {target}: {}", saved_old["checked"]);
-            // The check names nothing: nothing that is DiaCraft's own data, and no font (the one row of a new drawing's font table, which no cell names and no `.odg` declares, is no
+            // The check names nothing: nothing that is RDrawCraft's own data, and no font (the one row of a new drawing's font table, which no cell names and no `.odg` declares, is no
             // missing font).
             let named: Vec<&str> = saved_old["checked"]["classes"].as_array().unwrap().iter().filter_map(|c| c["class"].as_str()).collect();
             assert!(named.is_empty(), "{name} as {target}: {named:?}");
@@ -168,8 +168,8 @@ fn a_save_in_the_files_own_format_after_an_edit_of_the_data_writes_it_in_the_cur
         let out = dir.path(&format!("edited.{ext}"));
         run(&mut s, "file.save_as", json!({ "path": out }));
         let written = dir.read(&format!("edited.{ext}"));
-        // What the save wrote is in the current namespace: DiaCraft's data of the format (the solution part of a VSDX file, the document file of an `.odg`), or the whole file (`.diacraft`).
-        let current_holders: Vec<String> = texts(&written).into_iter().filter(|(_, t)| t.contains(DIACRAFT_URN)).map(|(n, _)| n).collect();
+        // What the save wrote is in the current namespace: RDrawCraft's data of the format (the solution part of a VSDX file, the document file of an `.odg`), or the whole file (`.rdrawcraft`).
+        let current_holders: Vec<String> = texts(&written).into_iter().filter(|(_, t)| t.contains(RDRAWCRAFT_URN)).map(|(n, _)| n).collect();
         assert!(!current_holders.is_empty(), "{name}: the save wrote something of its own in the current namespace");
         // Reopened, the drawing is the one that was edited: each page and shape once, the setting the edit made, nothing of the old data beside it.
         let mut again = opened(&out);
@@ -177,7 +177,7 @@ fn a_save_in_the_files_own_format_after_an_edit_of_the_data_writes_it_in_the_cur
         expected["snap"] = run(&mut again, "snap.settings", json!({}));
         assert_eq!(expected["snap"]["strength_grid"], json!(41), "{name}: the setting the edit made");
         assert_eq!(drawing_of(&mut again), expected, "{name}: the same pages and shapes, each once");
-        // A VSDX file's solution part holds one `Data` and no old namespace in it or in its relationships; a `.diacraft` file holds none anywhere that it wrote again.
+        // A VSDX file's solution part holds one `Data` and no old namespace in it or in its relationships; a `.rdrawcraft` file holds none anywhere that it wrote again.
         if ext == "vsdx" {
             assert!(parts_with_the_old_namespace(&written).is_empty(), "{name}: {:?}", parts_with_the_old_namespace(&written));
         }
@@ -192,7 +192,7 @@ fn shape_ids(drawing: &Value) -> Vec<Vec<Value>> {
 #[test]
 fn an_odg_file_of_the_old_namespace_that_an_edit_touches_keeps_the_rest_and_still_reads_as_one_drawing() {
     let dir = Dir::new();
-    // Each edit, the shapes it adds (or takes), and whether the save writes DiaCraft's own markup of the file again, so that the file then holds both namespaces.
+    // Each edit, the shapes it adds (or takes), and whether the save writes RDrawCraft's own markup of the file again, so that the file then holds both namespaces.
     let edits: [(&str, Value, i64, bool); 5] = [
         ("shape.move", json!({ "ids": [1], "dx": 0.5, "dy": 0.25 }), 0, false),
         ("shape.format", json!({ "ids": [1], "fill": "#ff0000" }), 0, false),
@@ -211,16 +211,16 @@ fn an_odg_file_of_the_old_namespace_that_an_edit_touches_keeps_the_rest_and_stil
             let (mut old, mut new) = (0, 0);
             for (_, text) in texts(&written) {
                 old += text.matches("one_bit").count();
-                new += text.matches(DIACRAFT_URN).count();
+                new += text.matches(RDRAWCRAFT_URN).count();
             }
             assert!(old > 0 || *both, "{name} {command}: what the edit did not touch is as the file had it");
             if *both {
                 assert!(old > 0 && new > 0, "{name} {command}: the file carries both namespaces now (old {old}, new {new})");
             }
-            // Reopened, it is one drawing: each page once, each shape once, the shapes the edit added or took, and DiaCraft's own settings as they were.
+            // Reopened, it is one drawing: each page once, each shape once, the shapes the edit added or took, and RDrawCraft's own settings as they were.
             let mut again = opened(&out);
             let after = drawing_of(&mut again);
-            assert_eq!(after["snap"], before["snap"], "{name} {command}: DiaCraft's own settings");
+            assert_eq!(after["snap"], before["snap"], "{name} {command}: RDrawCraft's own settings");
             let (ids_before, ids_after) = (shape_ids(&before), shape_ids(&after));
             assert_eq!(ids_after.len(), ids_before.len(), "{name} {command}: no page twice, none gone");
             let shapes = |ids: &[Vec<Value>]| ids.iter().map(Vec::len).sum::<usize>() as i64;
@@ -268,24 +268,25 @@ fn a_save_of_a_vsdx_file_of_the_old_namespace_that_changed_nothing_of_the_data_w
 
 #[test]
 fn the_names_of_the_two_vsdx_fixtures_and_the_other_three_are_those_the_tests_ask_for() {
-    assert_eq!((own_extension(DRAWING_DIACRAFT), own_extension(DRAWING_VSDX), own_extension(DRAWING_ODG)), ("diacraft", "vsdx", "odg"));
+    assert_eq!((own_extension(DRAWING_RDRAWCRAFT), own_extension(DRAWING_VSDX), own_extension(DRAWING_ODG)), ("rdrawcraft", "vsdx", "odg"));
     assert_eq!((own_extension(ODG_AS_VSDX), own_extension(VSDX_AS_ODG)), ("vsdx", "odg"));
 }
 
-/// A `.diacraft` file as a build before the move wrote it, with the picture of its first page: the drawing is made and saved by this engine, and every XML part of the file is then put in
+/// A `.rdrawcraft` file as a build before the move wrote it, with the picture of its first page: the drawing is made and saved by this engine, and every XML part of the file is then put in
 /// the old namespace and nothing else (the picture is stored, the parts deflated, the headers are those of the writer).
 fn an_old_file_with_a_preview(dir: &Dir, name: &str) -> String {
     let mut s = crate::blank_session();
     run(&mut s, "shape.drop", json!({ "master": "rectangle", "page": 1, "x": 2.0, "y": 3.0 }));
-    run(&mut s, "file.save_as", json!({ "path": dir.path("made.diacraft") }));
-    let mut archive = diacraft_container::zip::ArchiveWriter::new();
-    for (entry, bytes) in texts_and_bytes(&dir.read("made.diacraft")) {
+    run(&mut s, "file.save_as", json!({ "path": dir.path("made.rdrawcraft") }));
+    let mut archive = rdrawcraft_container::zip::ArchiveWriter::new();
+    for (entry, bytes) in texts_and_bytes(&dir.read("made.rdrawcraft")) {
         let method = if entry == "mimetype" || entry == "preview.png" {
-            diacraft_container::zip::Method::Stored
+            rdrawcraft_container::zip::Method::Stored
         } else {
-            diacraft_container::zip::Method::Deflated
+            rdrawcraft_container::zip::Method::Deflated
         };
-        let bytes = if entry.ends_with(".xml") { String::from_utf8(bytes).unwrap().replace(DIACRAFT_URN, OLD_NAMESPACE).into_bytes() } else { bytes };
+        let bytes =
+            if entry.ends_with(".xml") { String::from_utf8(bytes).unwrap().replace(RDRAWCRAFT_URN, OLD_NAMESPACE).into_bytes() } else { bytes };
         archive.add(&entry, &bytes, method).unwrap();
     }
     dir.write(name, &archive.finish().unwrap())
@@ -299,20 +300,20 @@ fn texts_and_bytes(bytes: &[u8]) -> Vec<(String, Vec<u8>)> {
 }
 
 #[test]
-fn a_save_as_a_save_and_a_convert_of_an_old_diacraft_file_that_changed_nothing_keep_its_preview() {
+fn a_save_as_a_save_and_a_convert_of_an_old_rdrawcraft_file_that_changed_nothing_keep_its_preview() {
     let dir = Dir::new();
-    let path = an_old_file_with_a_preview(&dir, "old.diacraft");
-    let held = texts_and_bytes(&dir.read("old.diacraft"));
+    let path = an_old_file_with_a_preview(&dir, "old.rdrawcraft");
+    let held = texts_and_bytes(&dir.read("old.rdrawcraft"));
     let picture = held.iter().find(|(n, _)| n == "preview.png").map(|(_, b)| b.clone()).expect("the file holds its picture");
     assert!(
-        held.iter().filter(|(n, _)| n.ends_with(".xml")).all(|(_, b)| !String::from_utf8_lossy(b).contains(DIACRAFT_URN)),
+        held.iter().filter(|(n, _)| n.ends_with(".xml")).all(|(_, b)| !String::from_utf8_lossy(b).contains(RDRAWCRAFT_URN)),
         "every XML part is in the old namespace"
     );
     let before = drawing_of(&mut opened(&path));
-    for (how, command, params) in [("a Save As", "file.save_as", json!({ "path": dir.path("as.diacraft") })), ("a Save", "file.save", json!({}))] {
+    for (how, command, params) in [("a Save As", "file.save_as", json!({ "path": dir.path("as.rdrawcraft") })), ("a Save", "file.save", json!({}))] {
         let mut s = opened(&path);
         run(&mut s, command, params);
-        let out = if command == "file.save" { "old.diacraft" } else { "as.diacraft" };
+        let out = if command == "file.save" { "old.rdrawcraft" } else { "as.rdrawcraft" };
         let written = texts_and_bytes(&dir.read(out));
         let kept = written.iter().find(|(n, _)| n == "preview.png").map(|(_, b)| b);
         assert!(

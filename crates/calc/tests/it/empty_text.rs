@@ -6,9 +6,9 @@
 //! `vDouble` is 0, the typed empty value names (reads an empty slot the same way). The rows below say what
 //! 0 (and not "no value at all") gives under `MIN` and `MAX`, and that the operators, a word and a string of spaces are as they were.
 
-use diacraft_calc::CellError::Value;
-use diacraft_doc::RowKey;
-use diacraft_testkit::build::ShapeBuilder;
+use rdrawcraft_calc::CellError::Value;
+use rdrawcraft_doc::RowKey;
+use rdrawcraft_testkit::build::ShapeBuilder;
 
 use crate::{E, check_table_on};
 

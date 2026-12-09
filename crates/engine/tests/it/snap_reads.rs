@@ -4,10 +4,10 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::Document;
-use diacraft_engine::Session;
-use diacraft_engine::snap::{Counts, Kind, SnapPage, SnapSettings, Use, counts, make_ready, reset_counts};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::snap::{Counts, Kind, SnapPage, SnapSettings, Use, counts, make_ready, reset_counts};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 use serde_json::{Value, json};
 
 use crate::{blank_session, run};
@@ -207,10 +207,10 @@ fn a_command_on_a_ready_page_answers_what_it_answers_on_a_cold_one_to_the_bit() 
         for (command, params, moving, kind) in steps {
             let (mut cold, mut warm) = (session_of(doc.clone()), session_of(doc.clone()));
             // A turned subject is asked with its own frame, an upright one without: the page is made ready for the kind that matches, as the window does it.
-            let turned = diacraft_engine::snap::frame_of_shapes(warm.document().unwrap(), 1, &moving).is_some();
+            let turned = rdrawcraft_engine::snap::frame_of_shapes(warm.document().unwrap(), 1, &moving).is_some();
             let kind = match kind {
                 Kind::Box { .. } => Kind::Box { framed: turned },
-                Kind::Edges { .. } => Kind::Edges { framed: diacraft_engine::snap::snaps_in_its_own_axes(warm.document().unwrap(), 1, 4) },
+                Kind::Edges { .. } => Kind::Edges { framed: rdrawcraft_engine::snap::snaps_in_its_own_axes(warm.document().unwrap(), 1, 4) },
                 other => other,
             };
             made_ready(&warm, &moving, kind);
@@ -295,14 +295,14 @@ fn a_moving_shape_the_index_does_not_hold_makes_no_other_set_of_targets() {
     let page = s.snap_page(1).unwrap();
     let settings = SnapSettings { alignment_box: true, ..SnapSettings::of(doc) };
     let ask = |moving: &[u32]| {
-        let query = diacraft_engine::snap::Query {
-            subject: diacraft_engine::snap::Subject::Box(diacraft_engine::snap::Rect { x0: 0.0, y0: 0.0, x1: 1.0, y1: 1.0 }),
+        let query = rdrawcraft_engine::snap::Query {
+            subject: rdrawcraft_engine::snap::Subject::Box(rdrawcraft_engine::snap::Rect { x0: 0.0, y0: 0.0, x1: 1.0, y1: 1.0 }),
             using: Use::Place,
             moving,
             zoom: 96.0,
             own_points: &[],
         };
-        diacraft_engine::snap::snap(doc, &page, &settings, &query)
+        rdrawcraft_engine::snap::snap(doc, &page, &settings, &query)
     };
     ask(&[]);
     assert_eq!(page.target_builds(), 1);
@@ -325,10 +325,10 @@ fn a_turns_angle_mark_is_at_the_pin_of_the_shape_and_not_the_middle_of_its_box()
     let mut s = session_of(rects(5));
     // Shape 1 is the 1 by 1 box from (0.5, 0.5) to (1.5, 1.5), its pin at its middle.
     let near = |a: (f64, f64), b: (f64, f64)| (a.0 - b.0).abs() < 1e-9 && (a.1 - b.1).abs() < 1e-9;
-    assert!(near(diacraft_engine::snap::pin_of(s.document().unwrap(), 1, 1).unwrap(), (1.0, 1.0)));
-    assert_eq!(diacraft_engine::snap::pin_of(s.document().unwrap(), 1, 999), None, "a shape that is not there has no pin");
+    assert!(near(rdrawcraft_engine::snap::pin_of(s.document().unwrap(), 1, 1).unwrap(), (1.0, 1.0)));
+    assert_eq!(rdrawcraft_engine::snap::pin_of(s.document().unwrap(), 1, 999), None, "a shape that is not there has no pin");
     run(&mut s, "shape.pin", json!({"ids": [1], "at": "top-left", "page": 1}));
-    assert!(near(diacraft_engine::snap::pin_of(s.document().unwrap(), 1, 1).unwrap(), (0.5, 1.5)), "the pin is the top left now");
+    assert!(near(rdrawcraft_engine::snap::pin_of(s.document().unwrap(), 1, 1).unwrap(), (0.5, 1.5)), "the pin is the top left now");
     let pivot = |marks: &Value| {
         let m = marks.as_array().unwrap().iter().find(|m| m["mark"] == "angle").expect("an angle mark").clone();
         (m["pivot"][0].as_f64().unwrap(), m["pivot"][1].as_f64().unwrap())
@@ -338,7 +338,7 @@ fn a_turns_angle_mark_is_at_the_pin_of_the_shape_and_not_the_middle_of_its_box()
     let turned = run(&mut s, "shape.rotate", json!({"ids": [1], "angle": 33.0, "page": 1, "snap": {"zoom": 96.0, "radius": 1.5}}));
     assert!(near(pivot(&turned["snap"]["marks"]), (0.5, 1.5)), "shape.rotate: {turned}");
     // The shape turned about its pin: the pin has not moved.
-    assert!(near(diacraft_engine::snap::pin_of(s.document().unwrap(), 1, 1).unwrap(), (0.5, 1.5)), "the pin stayed");
+    assert!(near(rdrawcraft_engine::snap::pin_of(s.document().unwrap(), 1, 1).unwrap(), (0.5, 1.5)), "the pin stayed");
 }
 
 /// The measurement: the review's yardstick, a snapped release beside the plain move, on the page of 10,000 shapes, with the page ready and cold. Run it with `--ignored`.

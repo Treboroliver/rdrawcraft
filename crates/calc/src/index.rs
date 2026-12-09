@@ -42,7 +42,7 @@ use std::cmp::Ordering;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     CellAddr, CellName, Document, FormulaSlot, MAX_SHAPE_DEPTH, Master, Owner, Page, Shape, ShapeList, ShapeRef, SharedVec, Sheet, SheetRef, Style,
 };
 
@@ -354,9 +354,9 @@ pub(crate) fn same_formulas(ev: &mut Evaluator<'_, '_>, was: &Sheet, now: &Sheet
 /// sheet (`Some(None)`), or of the section in place `n` (`Some(Some(n))`). With **how many cells hold `Inh`** (the formula they take is the chain's: the cell that turns into one, or out of
 /// one, changes what the sheet reads), which costs no step.
 fn local_formulas<'a>(sheet: &'a Sheet, part: Option<Option<usize>>) -> Formulas<'a> {
-    let mut out: Vec<(CellAddr, &'a Arc<diacraft_doc::Formula>)> = Vec::new();
+    let mut out: Vec<(CellAddr, &'a Arc<rdrawcraft_doc::Formula>)> = Vec::new();
     let mut inherit = 0_usize;
-    let mut take = |addr: CellAddr, cell: &'a diacraft_doc::Cell| match &cell.formula {
+    let mut take = |addr: CellAddr, cell: &'a rdrawcraft_doc::Cell| match &cell.formula {
         FormulaSlot::Local(formula) => out.push((addr, formula)),
         FormulaSlot::Inherit => inherit = inherit.saturating_add(1),
         _ => {}
@@ -380,7 +380,7 @@ fn local_formulas<'a>(sheet: &'a Sheet, part: Option<Option<usize>>) -> Formulas
 
 /// What [`local_formulas`] found: the cells that hold a formula, and the number that hold `Inh`.
 struct Formulas<'a> {
-    list: Vec<(CellAddr, &'a Arc<diacraft_doc::Formula>)>,
+    list: Vec<(CellAddr, &'a Arc<rdrawcraft_doc::Formula>)>,
     inherit: usize,
 }
 

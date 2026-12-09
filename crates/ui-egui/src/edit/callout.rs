@@ -4,21 +4,21 @@
 //! where its `tip` is) that is **the one shape selected**, with the Pointer Tool on and no text typed, shows a yellow diamond at the end of its leader. A press on it starts a drag of the end; the
 //! release sends one command:
 //!
-//! * on a shape (the connection point or the shape the pointer is within reach of, as a connector's end is: [`DiacraftApp::target_near`], the callout itself never): `callout.attach`, which ties the
+//! * on a shape (the connection point or the shape the pointer is within reach of, as a connector's end is: [`RdrawcraftApp::target_near`], the callout itself never): `callout.attach`, which ties the
 //!   callout to it, so that it moves with the shape and the end of the leader sits at the shape's edge;
 //! * on bare page: `callout.detach` with the place, which ties the callout to nothing and puts the end where it was let go.
 //!
 //! A drag that ends where it began sends nothing. The drag is drawn as the line from the callout to the pointer, green over a shape it would tie to, with the handle at the pointer; Escape drops it.
 //! The handle's colour is the theme's token `callout_handle`.
 
-use diacraft_engine::draw::callouts;
 use egui::{Painter, Pos2, Shape, Stroke, vec2};
+use rdrawcraft_engine::draw::callouts;
 
 use super::geom::{self, P};
 use super::gesture::{Gesture, Mode, Target};
 use super::scene::Kind;
 use super::{Cx, HANDLE_REACH, Tool, inch};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::Tokens;
 
 /// Half the diagonal of the handle's diamond, in points.
@@ -31,7 +31,7 @@ pub(super) struct Tip {
     pub at: P,
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Once a frame, with the drawing area: reads the end of the leader of the callout selected (when it is the one shape selected, the Pointer Tool is on and no text is being typed), once for each
     /// revision, and tells the frame's elements where the handle is.
     pub(crate) fn tip_update(&mut self, cx: &Cx) {

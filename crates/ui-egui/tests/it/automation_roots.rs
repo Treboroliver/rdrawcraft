@@ -7,10 +7,10 @@ use std::sync::Arc;
 use std::sync::mpsc::Sender;
 use std::time::{Duration, Instant};
 
-use diacraft_engine::Session;
-use diacraft_engine::file_access::AutomationRoots;
-use diacraft_ui_egui::{ControlRequest, DiacraftApp};
 use egui::{Color32, ColorImage, ViewportCommand};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::file_access::AutomationRoots;
+use rdrawcraft_ui_egui::{ControlRequest, RdrawcraftApp};
 use serde_json::{Value, json};
 
 use crate::stencil_files::write_stencil;
@@ -44,8 +44,8 @@ impl World {
         for folder in ["read", "write", "outside"] {
             let mut session = Session::new();
             session.execute("file.new", &json!({})).unwrap();
-            session.execute("file.save_as", &json!({"path": world.p(folder, "drawing.diacraft")})).unwrap();
-            session.execute("file.save_as", &json!({"path": world.p(folder, "template.diacraft-template")})).unwrap();
+            session.execute("file.save_as", &json!({"path": world.p(folder, "drawing.rdrawcraft")})).unwrap();
+            session.execute("file.save_as", &json!({"path": world.p(folder, "template.rdrawcraft-template")})).unwrap();
             let stencil = write_stencil(&world.dir, &format!("{folder}-stencil.vssx"));
             std::fs::rename(&stencil, world.dir.file(folder).join("stencil.vssx")).unwrap();
             png(&world.dir.file(folder).join("pic.png"));
@@ -99,14 +99,14 @@ fn revision(window: &Window) -> u64 {
 fn a_drawing_is_read_through_the_channel_only_inside_a_read_root() {
     let world = World::new();
     let (mut window, tx) = world.window();
-    let opened = execute(&mut window, &tx, "file.open", json!({"path": world.p("read", "drawing.diacraft")})).unwrap();
-    assert_eq!(opened["file"]["variant"], "diacraft", "{opened}");
+    let opened = execute(&mut window, &tx, "file.open", json!({"path": world.p("read", "drawing.rdrawcraft")})).unwrap();
+    assert_eq!(opened["file"]["variant"], "rdrawcraft", "{opened}");
     let before = revision(&window);
     for folder in ["outside", "write"] {
-        let error = execute(&mut window, &tx, "file.open", json!({"path": world.p(folder, "drawing.diacraft")})).unwrap_err();
+        let error = execute(&mut window, &tx, "file.open", json!({"path": world.p(folder, "drawing.rdrawcraft")})).unwrap_err();
         rule(&world, &error, "--automation-read-root");
     }
-    let up = format!("{}/../outside/drawing.diacraft", world.p("read", ""));
+    let up = format!("{}/../outside/drawing.rdrawcraft", world.p("read", ""));
     rule(&world, &execute(&mut window, &tx, "file.open", json!({"path": up})).unwrap_err(), "--automation-read-root");
     assert_eq!(revision(&window), before, "a refused open leaves the drawing as it was");
     assert_eq!(window.state().ui_panics(), 0);
@@ -116,10 +116,10 @@ fn a_drawing_is_read_through_the_channel_only_inside_a_read_root() {
 fn a_template_file_a_stencil_and_a_picture_are_read_only_inside_a_read_root() {
     let world = World::new();
     let (mut window, tx) = world.window();
-    execute(&mut window, &tx, "file.new", json!({"template": world.p("read", "template.diacraft-template")})).unwrap();
+    execute(&mut window, &tx, "file.new", json!({"template": world.p("read", "template.rdrawcraft-template")})).unwrap();
     rule(
         &world,
-        &execute(&mut window, &tx, "file.new", json!({"template": world.p("outside", "template.diacraft-template")})).unwrap_err(),
+        &execute(&mut window, &tx, "file.new", json!({"template": world.p("outside", "template.rdrawcraft-template")})).unwrap_err(),
         "--automation-read-root",
     );
     execute(&mut window, &tx, "file.new", json!({})).unwrap();
@@ -161,13 +161,13 @@ fn a_drawing_is_written_through_the_channel_only_inside_a_write_root() {
         assert!(!world.exists(folder, "b.vsdx"), "nothing was written in {folder}");
     }
     // The file that is there is not replaced.
-    let before = std::fs::read(world.dir.file("outside").join("drawing.diacraft")).unwrap();
+    let before = std::fs::read(world.dir.file("outside").join("drawing.rdrawcraft")).unwrap();
     rule(
         &world,
-        &execute(&mut window, &tx, "file.save_as", json!({"path": world.p("outside", "drawing.diacraft")})).unwrap_err(),
+        &execute(&mut window, &tx, "file.save_as", json!({"path": world.p("outside", "drawing.rdrawcraft")})).unwrap_err(),
         "--automation-write-root",
     );
-    assert_eq!(std::fs::read(world.dir.file("outside").join("drawing.diacraft")).unwrap(), before);
+    assert_eq!(std::fs::read(world.dir.file("outside").join("drawing.rdrawcraft")).unwrap(), before);
     // A picture, a print and a dry run.
     for (command, name) in [("file.export", "p.png"), ("file.export", "p.svg"), ("file.print", "p.pdf")] {
         assert!(execute(&mut window, &tx, command, json!({"path": world.p("write", name)})).is_ok(), "{command} {name}");
@@ -192,12 +192,12 @@ fn file_save_is_refused_when_the_drawings_own_file_is_outside_the_write_roots() 
     // The person opened it (the window's own open, which the roots do not keep), and a program asks for the save.
     window.state_mut().execute("file.new", &json!({})).unwrap();
     let ctx = window.ctx.clone();
-    window.state_mut().open_path(&ctx, world.dir.file("outside").join("drawing.diacraft"));
+    window.state_mut().open_path(&ctx, world.dir.file("outside").join("drawing.rdrawcraft"));
     wait_for_the_open(&mut window);
     execute(&mut window, &tx, "page.add", json!({"name": "Edited"})).unwrap();
-    let before = std::fs::read(world.dir.file("outside").join("drawing.diacraft")).unwrap();
+    let before = std::fs::read(world.dir.file("outside").join("drawing.rdrawcraft")).unwrap();
     rule(&world, &execute(&mut window, &tx, "file.save", json!({})).unwrap_err(), "--automation-write-root");
-    assert_eq!(std::fs::read(world.dir.file("outside").join("drawing.diacraft")).unwrap(), before, "the person's file is as it was");
+    assert_eq!(std::fs::read(world.dir.file("outside").join("drawing.rdrawcraft")).unwrap(), before, "the person's file is as it was");
 }
 
 fn wait_for_the_open(window: &mut Window) {
@@ -284,17 +284,17 @@ fn the_person_at_the_window_is_not_kept_to_the_roots() {
     let (mut window, tx) = world.window();
     // The window's own open (a dialog's answer, a file named on the command line, a drop) reads a file outside every root, on a thread that has no roots.
     let ctx = window.ctx.clone();
-    window.state_mut().open_path(&ctx, world.dir.file("outside").join("drawing.diacraft"));
+    window.state_mut().open_path(&ctx, world.dir.file("outside").join("drawing.rdrawcraft"));
     wait_for_the_open(&mut window);
-    assert_eq!(window.state().session().path().map(|p| p.file_name().unwrap().to_owned()), Some("drawing.diacraft".into()));
+    assert_eq!(window.state().session().path().map(|p| p.file_name().unwrap().to_owned()), Some("drawing.rdrawcraft".into()));
     assert!(window.state().open_error().is_none(), "{:?}", window.state().open_error());
     // The window's own save, in the window's own commands.
-    window.state_mut().execute("file.save_as", &json!({"path": world.p("outside", "mine.diacraft")})).unwrap();
-    assert!(world.exists("outside", "mine.diacraft"));
+    window.state_mut().execute("file.save_as", &json!({"path": world.p("outside", "mine.rdrawcraft")})).unwrap();
+    assert!(world.exists("outside", "mine.rdrawcraft"));
     // And the control channel, on the same window, is kept.
     rule(
         &world,
-        &execute(&mut window, &tx, "file.save_as", json!({"path": world.p("outside", "theirs.diacraft")})).unwrap_err(),
+        &execute(&mut window, &tx, "file.save_as", json!({"path": world.p("outside", "theirs.rdrawcraft")})).unwrap_err(),
         "--automation-write-root",
     );
 }
@@ -308,7 +308,7 @@ fn the_stencils_the_person_opened_are_opened_again_when_a_program_has_a_drawing_
     window.state_mut().execute("shapes.openStencil", &json!({"path": world.p("outside", "stencil.vssx")})).unwrap();
     let opened = |window: &Window| window.state().session().stencils().iter().filter(|s| s.id().starts_with("file-")).count();
     assert_eq!(opened(&window), 1);
-    let read = execute(&mut window, &tx, "file.open", json!({"path": world.p("read", "drawing.diacraft")})).unwrap();
+    let read = execute(&mut window, &tx, "file.open", json!({"path": world.p("read", "drawing.rdrawcraft")})).unwrap();
     assert!(read.get("stencil_notes").is_none(), "the stencil was opened again: {read}");
     assert_eq!(opened(&window), 1, "and is open in the drawing that was read");
 }
@@ -321,7 +321,7 @@ fn the_window_says_which_roots_keep_the_channel() {
     assert_eq!(state["automation"]["read"], json!([world.roots.read_roots()[0]]), "{state}");
     assert_eq!(state["automation"]["write"], json!([world.roots.write_roots()[0]]), "{state}");
     // A window with no roots says none: any path the person can reach.
-    let (mut open, tx) = controlled_with(|app: DiacraftApp| app);
+    let (mut open, tx) = controlled_with(|app: RdrawcraftApp| app);
     let state = call(&mut open, &tx, "ui.inspect", json!({})).unwrap();
     assert_eq!(state["automation"], Value::Null, "{state}");
 }
@@ -330,17 +330,17 @@ fn the_window_says_which_roots_keep_the_channel() {
 #[test]
 fn a_link_in_a_root_that_leads_out_is_not_followed_by_the_channel() {
     let world = World::new();
-    std::os::unix::fs::symlink(world.dir.file("outside").join("drawing.diacraft"), world.dir.file("read").join("leak.diacraft")).unwrap();
+    std::os::unix::fs::symlink(world.dir.file("outside").join("drawing.rdrawcraft"), world.dir.file("read").join("leak.rdrawcraft")).unwrap();
     std::os::unix::fs::symlink(world.dir.file("outside"), world.dir.file("write").join("away")).unwrap();
     let (mut window, tx) = world.window();
-    rule(&world, &execute(&mut window, &tx, "file.open", json!({"path": world.p("read", "leak.diacraft")})).unwrap_err(), "--automation-read-root");
+    rule(&world, &execute(&mut window, &tx, "file.open", json!({"path": world.p("read", "leak.rdrawcraft")})).unwrap_err(), "--automation-read-root");
     execute(&mut window, &tx, "file.new", json!({})).unwrap();
     rule(
         &world,
-        &execute(&mut window, &tx, "file.save_as", json!({"path": world.p("write", "away/x.diacraft")})).unwrap_err(),
+        &execute(&mut window, &tx, "file.save_as", json!({"path": world.p("write", "away/x.rdrawcraft")})).unwrap_err(),
         "--automation-write-root",
     );
-    assert!(!world.exists("outside", "x.diacraft"));
+    assert!(!world.exists("outside", "x.rdrawcraft"));
     rule(&world, &call(&mut window, &tx, "ui.screenshot", json!({"path": world.p("write", "away/s.png")})).unwrap_err(), "--automation-write-root");
 }
 
@@ -384,13 +384,13 @@ fn centre_of(window: &Window, name: &str) -> egui::Pos2 {
 fn a_save_shortcut_sent_through_the_channel_is_kept_to_the_write_roots() {
     let world = World::new();
     let (mut window, tx) = world.window();
-    open_as_the_person(&mut window, world.dir.file("outside").join("drawing.diacraft"));
+    open_as_the_person(&mut window, world.dir.file("outside").join("drawing.rdrawcraft"));
     execute(&mut window, &tx, "page.add", json!({"name": "Edited"})).unwrap();
-    let before = std::fs::read(world.dir.file("outside").join("drawing.diacraft")).unwrap();
+    let before = std::fs::read(world.dir.file("outside").join("drawing.rdrawcraft")).unwrap();
     call(&mut window, &tx, "ui.key", json!({"key": "S", "ctrl": true})).unwrap();
     pump(&mut window);
     assert_eq!(
-        std::fs::read(world.dir.file("outside").join("drawing.diacraft")).unwrap(),
+        std::fs::read(world.dir.file("outside").join("drawing.rdrawcraft")).unwrap(),
         before,
         "Ctrl+S, pressed by a program, wrote the person's file outside the roots"
     );
@@ -401,7 +401,11 @@ fn a_save_shortcut_sent_through_the_channel_is_kept_to_the_write_roots() {
     let pos = centre_of(&window, "qat.Save");
     crate::support::click(&mut window, pos);
     frames(&mut window, 10);
-    assert_ne!(std::fs::read(world.dir.file("outside").join("drawing.diacraft")).unwrap(), before, "the person's own Save is not kept to the roots");
+    assert_ne!(
+        std::fs::read(world.dir.file("outside").join("drawing.rdrawcraft")).unwrap(),
+        before,
+        "the person's own Save is not kept to the roots"
+    );
 }
 
 /// A question the person raised and a program answers: the answer is the program's, and is kept.
@@ -409,9 +413,9 @@ fn a_save_shortcut_sent_through_the_channel_is_kept_to_the_write_roots() {
 fn the_replace_prompt_answered_through_the_channel_is_kept_to_the_write_roots() {
     let world = World::new();
     let plain = world.dir.file("outside").join("plain");
-    std::fs::write(world.dir.file("outside").join("plain.diacraft"), b"the person's own file").unwrap();
+    std::fs::write(world.dir.file("outside").join("plain.rdrawcraft"), b"the person's own file").unwrap();
     let chosen = plain.clone();
-    let picker: diacraft_ui_egui::SavePicker = Arc::new(move |_| Some(chosen.clone()));
+    let picker: rdrawcraft_ui_egui::SavePicker = Arc::new(move |_| Some(chosen.clone()));
     let roots = world.roots.clone();
     let (mut window, tx) = controlled_with(move |app| app.with_automation_roots(Some(roots)).with_save_picker(picker));
     execute(&mut window, &tx, "file.new", json!({})).unwrap();
@@ -428,7 +432,7 @@ fn the_replace_prompt_answered_through_the_channel_is_kept_to_the_write_roots() 
     call(&mut window, &tx, "ui.click", json!({"element": "replace.replace"})).unwrap();
     pump(&mut window);
     assert_eq!(
-        std::fs::read(world.dir.file("outside").join("plain.diacraft")).unwrap(),
+        std::fs::read(world.dir.file("outside").join("plain.rdrawcraft")).unwrap(),
         b"the person's own file".to_vec(),
         "a program replaced a file outside the roots"
     );
@@ -442,24 +446,24 @@ fn the_replace_prompt_answered_through_the_channel_is_kept_to_the_write_roots() 
 fn a_card_the_channel_raised_keeps_its_roots_when_the_person_answers_it() {
     let world = World::new();
     let (mut window, tx) = world.window();
-    open_as_the_person(&mut window, world.dir.file("write").join("drawing.diacraft"));
+    open_as_the_person(&mut window, world.dir.file("write").join("drawing.rdrawcraft"));
     execute(&mut window, &tx, "page.add", json!({"name": "Edited"})).unwrap();
     // Something else changed the file on the disk, so a save asks first.
-    let mut changed = std::fs::read(world.dir.file("write").join("drawing.diacraft")).unwrap();
+    let mut changed = std::fs::read(world.dir.file("write").join("drawing.rdrawcraft")).unwrap();
     changed.push(0);
-    std::fs::write(world.dir.file("write").join("drawing.diacraft"), changed).unwrap();
+    std::fs::write(world.dir.file("write").join("drawing.rdrawcraft"), changed).unwrap();
     call(&mut window, &tx, "ui.key", json!({"key": "S", "ctrl": true})).unwrap();
     pump(&mut window);
     assert!(window.state().changed_prompt_open(), "the save asked about the file that changed: {:?}", window.state().open_error());
     // The folder is turned into a link to one outside the roots, and the person answers: Overwrite.
     std::fs::rename(world.dir.file("write"), world.dir.file("write-moved")).unwrap();
     std::os::unix::fs::symlink(world.dir.file("outside"), world.dir.file("write")).unwrap();
-    let before = std::fs::read(world.dir.file("outside").join("drawing.diacraft")).unwrap();
+    let before = std::fs::read(world.dir.file("outside").join("drawing.rdrawcraft")).unwrap();
     let pos = centre_of(&window, "changed.overwrite");
     crate::support::click(&mut window, pos);
     frames(&mut window, 10);
     assert_eq!(
-        std::fs::read(world.dir.file("outside").join("drawing.diacraft")).unwrap(),
+        std::fs::read(world.dir.file("outside").join("drawing.rdrawcraft")).unwrap(),
         before,
         "the answer wrote outside the roots the question was raised under"
     );
@@ -474,17 +478,17 @@ fn a_card_the_person_raises_later_does_not_loosen_the_roots_of_one_the_channel_r
     let world = World::new();
     // The name the person will save under has no type, and a file of that name with the type is there: a Save As raises the replace card, with no roots.
     let plain = world.dir.file("outside").join("plain");
-    std::fs::write(world.dir.file("outside").join("plain.diacraft"), b"the person's own file").unwrap();
+    std::fs::write(world.dir.file("outside").join("plain.rdrawcraft"), b"the person's own file").unwrap();
     let chosen = plain.clone();
-    let picker: diacraft_ui_egui::SavePicker = Arc::new(move |_| Some(chosen.clone()));
+    let picker: rdrawcraft_ui_egui::SavePicker = Arc::new(move |_| Some(chosen.clone()));
     let roots = world.roots.clone();
     let (mut window, tx) = controlled_with(move |app| app.with_automation_roots(Some(roots)).with_save_picker(picker));
-    open_as_the_person(&mut window, world.dir.file("write").join("drawing.diacraft"));
+    open_as_the_person(&mut window, world.dir.file("write").join("drawing.rdrawcraft"));
     execute(&mut window, &tx, "page.add", json!({"name": "Edited"})).unwrap();
     // The file changes on the disk, and a program presses Ctrl+S: the card about a changed file is raised under the roots.
-    let mut changed = std::fs::read(world.dir.file("write").join("drawing.diacraft")).unwrap();
+    let mut changed = std::fs::read(world.dir.file("write").join("drawing.rdrawcraft")).unwrap();
     changed.push(0);
-    std::fs::write(world.dir.file("write").join("drawing.diacraft"), changed).unwrap();
+    std::fs::write(world.dir.file("write").join("drawing.rdrawcraft"), changed).unwrap();
     call(&mut window, &tx, "ui.key", json!({"key": "S", "ctrl": true})).unwrap();
     pump(&mut window);
     assert!(window.state().changed_prompt_open(), "{:?}", window.state().open_error());
@@ -499,13 +503,13 @@ fn a_card_the_person_raises_later_does_not_loosen_the_roots_of_one_the_channel_r
     // The folder is turned into a link to one outside the roots, and the person answers the first card: Overwrite.
     std::fs::rename(world.dir.file("write"), world.dir.file("write-moved")).unwrap();
     std::os::unix::fs::symlink(world.dir.file("outside"), world.dir.file("write")).unwrap();
-    let before = std::fs::read(world.dir.file("outside").join("drawing.diacraft")).unwrap();
+    let before = std::fs::read(world.dir.file("outside").join("drawing.rdrawcraft")).unwrap();
     window.rest();
     let pos = centre_of(&window, "changed.overwrite");
     crate::support::click(&mut window, pos);
     frames(&mut window, 10);
     assert_eq!(
-        std::fs::read(world.dir.file("outside").join("drawing.diacraft")).unwrap(),
+        std::fs::read(world.dir.file("outside").join("drawing.rdrawcraft")).unwrap(),
         before,
         "the answer ran under the roots of the card the person raised afterwards, and wrote outside the roots"
     );
@@ -571,13 +575,13 @@ fn a_stencil_a_request_opened_is_opened_again_under_its_roots() {
     let opened = |window: &Window| window.state().session().stencils().iter().filter(|s| s.id().starts_with("file-")).count();
     assert_eq!(opened(&window), 1);
     // As it was: it is opened again.
-    let read = execute(&mut window, &tx, "file.open", json!({"path": world.p("read", "drawing.diacraft")})).unwrap();
+    let read = execute(&mut window, &tx, "file.open", json!({"path": world.p("read", "drawing.rdrawcraft")})).unwrap();
     assert!(read.get("stencil_notes").is_none(), "{read}");
     assert_eq!(opened(&window), 1);
     // A link to a file outside stands where it was.
     std::fs::remove_file(world.dir.file("read").join("stencil.vssx")).unwrap();
     std::os::unix::fs::symlink(world.dir.file("outside").join("stencil.vssx"), world.dir.file("read").join("stencil.vssx")).unwrap();
-    let read = execute(&mut window, &tx, "file.open", json!({"path": world.p("read", "drawing.diacraft")})).unwrap();
+    let read = execute(&mut window, &tx, "file.open", json!({"path": world.p("read", "drawing.rdrawcraft")})).unwrap();
     let notes = read["stencil_notes"].to_string();
     assert!(notes.contains("outside the folders") && notes.contains("not opened again"), "the stencil was opened again through the link: {read}");
     assert_eq!(opened(&window), 0, "and it is not open in the drawing that was read");
@@ -587,17 +591,17 @@ fn a_stencil_a_request_opened_is_opened_again_under_its_roots() {
 #[cfg(unix)]
 #[test]
 fn the_tiles_of_a_stencil_are_read_again_under_the_roots_it_was_opened_under() {
-    use diacraft_engine::file_access::{ScopeHandle, confine};
+    use rdrawcraft_engine::file_access::{ScopeHandle, confine};
     let world = World::new();
     let stencil = world.dir.file("read").join("stencil.vssx");
     let request = confine(Some(&world.roots), ScopeHandle::capture);
     let person = ScopeHandle::capture();
-    assert!(diacraft_ui_egui::stencils::Scratch::open(&stencil, &request).is_some());
+    assert!(rdrawcraft_ui_egui::stencils::Scratch::open(&stencil, &request).is_some());
     std::fs::remove_file(&stencil).unwrap();
     std::os::unix::fs::symlink(world.dir.file("outside").join("stencil.vssx"), &stencil).unwrap();
     assert!(
-        diacraft_ui_egui::stencils::Scratch::open(&stencil, &request).is_none(),
+        rdrawcraft_ui_egui::stencils::Scratch::open(&stencil, &request).is_none(),
         "a link to a file outside is not read again for a request's stencil"
     );
-    assert!(diacraft_ui_egui::stencils::Scratch::open(&stencil, &person).is_some(), "and is for the person's");
+    assert!(rdrawcraft_ui_egui::stencils::Scratch::open(&stencil, &person).is_some(), "and is for the person's");
 }

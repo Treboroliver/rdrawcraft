@@ -3,16 +3,16 @@
 //! A drawing that an earlier build wrote holds a `Connect` row with `ToPart` 3 and plain values in the end cells it names, on a connector with the route marker. The VSDX application
 //! drops such glue. A save across to a VSDX type gives those ends their formulas already. These tests hold a save into the VSDX
 //! file itself to the same cells, after an edit that touches neither a connector nor a shape it is glued to, and hold a save with no edit to the bytes it read. A file's own
-//! connector, with no marker, keeps what the other program wrote (only DiaCraft's ends).
+//! connector, with no marker, keeps what the other program wrote (only RDrawCraft's ends).
 //!
 //! Every case reads the bytes of the file written, as another program does.
 
 use std::collections::BTreeMap;
 
-use diacraft_doc::{Document, Owner};
-use diacraft_engine::Session;
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::package::{PageSpec, Pkg, VsdxBuilder, shape, shape_with};
+use rdrawcraft_doc::{Document, Owner};
+use rdrawcraft_engine::Session;
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::package::{PageSpec, Pkg, VsdxBuilder, shape, shape_with};
 use serde_json::json;
 
 use crate::connect_walkglue::{cell_tag, connect_row, page_part, written};
@@ -25,8 +25,8 @@ use crate::{check_session, run};
 const BEGIN: &str = "_WALKGLUE(BegTrigger,EndTrigger,WalkPreference)";
 const END: &str = "_WALKGLUE(EndTrigger,BegTrigger,WalkPreference)";
 
-/// The marker row of a connector of DiaCraft's, which a connector made by an earlier build holds.
-const MARKER: &str = r#"<Section N="User"><Row N="DiaCraftRoute"><Cell N="Value" V="1"/></Row></Section>"#;
+/// The marker row of a connector of RDrawCraft's, which a connector made by an earlier build holds.
+const MARKER: &str = r#"<Section N="User"><Row N="RDrawCraftRoute"><Cell N="Value" V="1"/></Row></Section>"#;
 
 /// The cells of a box of 2 by 1 with its pin at (`x`, `y`), no connection point.
 fn box_cells(x: f64, y: f64) -> String {
@@ -71,8 +71,8 @@ fn whole(from: u32, cell: &str, to: u32) -> String {
 
 /// Page 1: boxes 1 and 2 (no points), 6 (one point) and 9 (glued to nothing), and the connectors:
 ///
-/// * 3, both ends glued to the whole of 1 and 2 with plain places, an attribute, an element and a cell attribute that DiaCraft does not know, and a text;
-/// * 4, its begin glued to the whole of 2 with plain places, its end free, and a trigger cell with no formula and an attribute DiaCraft does not know;
+/// * 3, both ends glued to the whole of 1 and 2 with plain places, an attribute, an element and a cell attribute that RDrawCraft does not know, and a text;
+/// * 4, its begin glued to the whole of 2 with plain places, its end free, and a trigger cell with no formula and an attribute RDrawCraft does not know;
 /// * 5, its begin glued to the point of 6 and its end to the whole of 1 with plain places;
 /// * 7, its begin glued to the whole of 1 with formulas of its author's, and its end to the whole of 2 with plain places and a trigger formula of its author's;
 /// * 8, another program's own: no route marker, both ends glued to the whole of 1 and 2 with plain places.
@@ -199,7 +199,7 @@ fn assert_trigger(xml: &str, id: u32, name: &str, shape: u32) {
 /// Page 1 holds every connector as a save of the old drawing writes it.
 #[track_caller]
 fn assert_first_page_dressed(xml: &str, before: &str) {
-    // 3: both ends, with what DiaCraft does not know kept.
+    // 3: both ends, with what RDrawCraft does not know kept.
     assert_end(xml, 3, "Begin", BEGIN, 3.0, 2.0);
     assert_end(xml, 3, "End", END, 7.0, 2.0);
     assert_trigger(xml, 3, "BegTrigger", 1);
@@ -212,7 +212,7 @@ fn assert_first_page_dressed(xml: &str, before: &str) {
     assert_end(xml, 4, "Begin", BEGIN, 7.0, 2.0);
     assert_trigger(xml, 4, "BegTrigger", 2);
     let held = cell_tag(xml, 4, "BegTrigger").unwrap();
-    assert!(held.contains(r#"ExampleNote="kept trigger""#), "what DiaCraft does not know in a trigger cell is kept: {held}");
+    assert!(held.contains(r#"ExampleNote="kept trigger""#), "what RDrawCraft does not know in a trigger cell is kept: {held}");
     for name in ["EndX", "EndY"] {
         assert_eq!(cell_tag(xml, 4, name), cell_tag(before, 4, name), "the free end {name} is as it was");
     }
@@ -264,7 +264,7 @@ fn a_save_with_no_edit_writes_the_old_file_as_it_was_read() {
     let before = std::fs::read(&path).unwrap();
     run(&mut s, "file.save", json!({}));
     let after = std::fs::read(&path).unwrap();
-    // Every page, part and solution is as it was. A first save into another program's file names DiaCraft in its properties, as before.
+    // Every page, part and solution is as it was. A first save into another program's file names RDrawCraft in its properties, as before.
     assert_eq!(changed_parts(&before, &after), ["/docProps/app.xml"]);
 }
 
@@ -388,7 +388,7 @@ fn undo_after_the_save_and_a_save_again_still_writes_the_formulas() {
 
 #[test]
 fn a_save_as_to_another_vsdx_file_writes_the_formulas_though_nothing_was_edited() {
-    // A save that writes the file again is the one that gives old files what the application needs, as for DiaCraft's own part (`write/diacraft.rs`).
+    // A save that writes the file again is the one that gives old files what the application needs, as for RDrawCraft's own part (`write/rdrawcraft.rs`).
     let dir = Dir::new();
     let (mut s, path) = opened_old(&dir);
     let before = std::fs::read(&path).unwrap();

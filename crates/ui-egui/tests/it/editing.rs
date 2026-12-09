@@ -1,11 +1,11 @@
 //! Drawing in the window: tiles dropped on the page, selecting, moving, resizing, joining, text in place, Delete and undo. The pointer and
 //! the keyboard are given to egui as a person's would be, and what is checked is the document they changed through commands.
 
-use diacraft_engine::Session;
-use diacraft_engine::draw::shape_frame;
-use diacraft_ui_egui::DiacraftApp;
-use diacraft_ui_egui::render_worker::bundled_drawer;
 use egui::{Event, Key, Modifiers, Pos2, vec2};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::shape_frame;
+use rdrawcraft_ui_egui::RdrawcraftApp;
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
 use serde_json::json;
 
 use crate::support::{Rest, Window, button, click, drag, fast_window, move_to, run_command};
@@ -15,10 +15,10 @@ pub fn edit_window(size: [f32; 2]) -> Window {
     edit_window_with(size, |app| app)
 }
 
-pub fn edit_window_with(size: [f32; 2], build: impl FnOnce(DiacraftApp) -> DiacraftApp) -> Window {
+pub fn edit_window_with(size: [f32; 2], build: impl FnOnce(RdrawcraftApp) -> RdrawcraftApp) -> Window {
     let mut session = Session::new();
     session.execute("file.new", &json!({})).unwrap();
-    let mut w = fast_window(build(DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer())), size);
+    let mut w = fast_window(build(RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer())), size);
     w.rest();
     run_command(&mut w, "view.zoom", json!({"percent": 100}));
     w
@@ -420,7 +420,7 @@ fn double_click_edits_text_in_place_and_escape_keeps_it() {
     key(&mut w, Key::Escape, Modifiers::NONE);
     assert!(!w.state().window_state()["editingText"].as_bool().unwrap());
     let doc = w.state().session().document().unwrap();
-    assert_eq!(diacraft_ui_egui::edit::plain_text(doc, doc.pages.get(0).unwrap().id, ids[0]), "Start");
+    assert_eq!(rdrawcraft_ui_egui::edit::plain_text(doc, doc.pages.get(0).unwrap().id, ids[0]), "Start");
     assert_eq!(w.state().session().revision(), before + 1, "one command");
     // A second edit that changes nothing sends nothing.
     key(&mut w, Key::F2, Modifiers::NONE);
@@ -429,7 +429,7 @@ fn double_click_edits_text_in_place_and_escape_keeps_it() {
     assert_eq!(w.state().session().revision(), before + 1);
     undo(&mut w);
     let doc = w.state().session().document().unwrap();
-    assert_eq!(diacraft_ui_egui::edit::plain_text(doc, doc.pages.get(0).unwrap().id, ids[0]), "", "undo takes the text away");
+    assert_eq!(rdrawcraft_ui_egui::edit::plain_text(doc, doc.pages.get(0).unwrap().id, ids[0]), "", "undo takes the text away");
 }
 
 /// Typing on a selected shape starts the text, and a click away ends it.
@@ -444,7 +444,7 @@ fn typing_on_a_selected_shape_starts_its_text_and_a_click_away_ends_it() {
     click_at(&mut w, 5.0, 3.0);
     let doc = w.state().session().document().unwrap();
     let page = doc.pages.get(0).unwrap().id;
-    assert_eq!(diacraft_ui_egui::edit::plain_text(doc, page, ids[1]), "Ok?!");
+    assert_eq!(rdrawcraft_ui_egui::edit::plain_text(doc, page, ids[1]), "Ok?!");
     assert_eq!(w.state().selection(), &ids[2..], "the click that ended the edit also selected what it was on");
 }
 
@@ -520,7 +520,7 @@ fn on_a_mac_the_delete_key_deletes_the_selection_and_backspace_does_not_elsewher
     assert_eq!(w.state().edited_text(), Some("a"), "Backspace in the text deletes a character");
     key(&mut w, Key::Escape, Modifiers::NONE);
     assert_eq!(shape_ids(&w), ids[2..].to_vec(), "and the shape stays");
-    assert_eq!(diacraft_ui_egui::edit::plain_text(w.state().session().document().unwrap(), page_id(&w), ids[2]), "a");
+    assert_eq!(rdrawcraft_ui_egui::edit::plain_text(w.state().session().document().unwrap(), page_id(&w), ids[2]), "a");
     // Back on Windows, Delete is the key. (Selected by its command: a click on the ellipse again so soon could be a double click.)
     w.ctx.set_os(egui::os::OperatingSystem::Windows);
     run_command(&mut w, "edit.select", json!({"ids": [ids[2]]}));

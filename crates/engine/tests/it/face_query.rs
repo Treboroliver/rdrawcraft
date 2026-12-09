@@ -2,18 +2,18 @@
 //! document or the theme gives its name, and the same function reads it for both. Each test asks the query and then draws the page with a renderer
 //! given the same faces, and checks that the face the query names is the face the renderer drew with.
 //!
-//! The faces are built in code (`diacraft_fonts::synth`), under names invented here, so that no face of the machine is relied on. The drawing
+//! The faces are built in code (`rdrawcraft_fonts::synth`), under names invented here, so that no face of the machine is relied on. The drawing
 //! target records the family of each run of text it is handed, which is the renderer's own choice of face.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, FaceName, RowKey, SectionKey, TextPart};
-use diacraft_engine::formatting::{look_of_in, look_of_range_in};
-use diacraft_fonts::synth::SynthFont;
-use diacraft_fonts::{FontDb, FontStyle};
-use diacraft_render::{Paint, Pixmap, Renderer, SkipKind, Target, TextRun};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 use kurbo::{Affine, BezPath, Stroke};
+use rdrawcraft_doc::{Document, FaceName, RowKey, SectionKey, TextPart};
+use rdrawcraft_engine::formatting::{look_of_in, look_of_range_in};
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_fonts::{FontDb, FontStyle};
+use rdrawcraft_render::{Paint, Pixmap, Renderer, SkipKind, Target, TextRun};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 use serde_json::json;
 
 use crate::{blank_session, run};
@@ -23,7 +23,7 @@ const REGULAR: FontStyle = FontStyle { bold: false, italic: false };
 /// The default face the commands name: the database the application shares with the engine if one is in hand, else the bundled faces
 /// (`formatting/face.rs`). Nothing is shared in the tests of the engine but those of `measure_fonts.rs`.
 pub(crate) fn shown_default() -> Option<String> {
-    diacraft_engine::measure::measure_fonts_now().unwrap_or_else(|| Arc::new(FontDb::bundled())).default_family()
+    rdrawcraft_engine::measure::measure_fonts_now().unwrap_or_else(|| Arc::new(FontDb::bundled())).default_family()
 }
 
 // ---- the renderer's choice -------------------------------------------------------------------------------------------------------------
@@ -167,9 +167,9 @@ fn a_shape_with_no_face_of_its_own_under_a_theme_is_shown_in_the_themes_font() {
     let id = crate::edit::drop_shape(&mut s, "rectangle", 3.0, 4.0);
     run(&mut s, "shape.set_text", json!({"id": id, "text": "Hello"}));
     run(&mut s, "theme.apply", json!({"theme": "tidepool"}));
-    let theme_font = diacraft_engine::theme::catalogue().iter().find(|t| t.id == "tidepool").unwrap().def.minor_font.clone();
+    let theme_font = rdrawcraft_engine::theme::catalogue().iter().find(|t| t.id == "tidepool").unwrap().def.minor_font.clone();
     let doc = s.document().unwrap().clone();
-    let shape = doc.shape(&doc.find_shape(diacraft_doc::Owner::Page(1), id).unwrap()).unwrap();
+    let shape = doc.shape(&doc.find_shape(rdrawcraft_doc::Owner::Page(1), id).unwrap()).unwrap();
     assert!(shape.sheet.section(&SectionKey::new("Character", None)).is_none(), "the shape holds no face of its own");
     // The renderer's theme answer, and the query's, are the theme part's minor font; nobody wrote it into the shape.
     // Carlito is among the faces so that the default (the face with no name) is another face than the theme's.

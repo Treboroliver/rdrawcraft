@@ -1,17 +1,17 @@
 //! Templates through `Session::execute`, as the control channel and the window call them: `template.list`, `file.new {template}`, a template
 //! file started from by its path and by `file.open`, the stencils a template opens, and what a save of the new drawing carries.
 //!
-//! Every package is made by the engine's own writer or built in code from the specs' XML (`diacraft_testkit::package`); no template from another
+//! Every package is made by the engine's own writer or built in code from the specs' XML (`rdrawcraft_testkit::package`); no template from another
 //! application is used (AGENTS.md).
 
 use std::sync::Arc;
 
-use diacraft_doc::{DIACRAFT_URN, Document, Owner, RawAttrs, RawElement, RawNode};
-use diacraft_engine::template::{self, STENCILS_CHILD};
-use diacraft_engine::{EngineError, OpenProblem, Session};
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::package::{PageSpec, Pkg, VsdxBuilder};
-use diacraft_vsdx::{Kind, Variant, WriteOptions, write_with};
+use rdrawcraft_doc::{Document, Owner, RDRAWCRAFT_URN, RawAttrs, RawElement, RawNode};
+use rdrawcraft_engine::template::{self, STENCILS_CHILD};
+use rdrawcraft_engine::{EngineError, OpenProblem, Session};
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::package::{PageSpec, Pkg, VsdxBuilder};
+use rdrawcraft_vsdx::{Kind, Variant, WriteOptions, write_with};
 use serde_json::{Value as Json, json};
 
 use crate::edit::{doc, drop_shape};
@@ -37,7 +37,7 @@ fn open_stencils(s: &mut Session) -> Vec<String> {
 
 /// The ids of the built-in stencils of the first batches that are not open (the second batch's stencils are closed in every template but their own, and have their own tests).
 fn available_stencils(s: &mut Session) -> Vec<String> {
-    let first: Vec<&str> = diacraft_engine::stencil::stencils().iter().filter(|st| st.default_open).map(|st| st.id).collect();
+    let first: Vec<&str> = rdrawcraft_engine::stencil::stencils().iter().filter(|st| st.default_open).map(|st| st.id).collect();
     ids_of(&run(s, "stencil.list", json!({})), "available").into_iter().filter(|id| first.contains(&id.as_str())).collect()
 }
 
@@ -51,22 +51,22 @@ fn template_bytes(doc: &Document) -> Vec<u8> {
     write_with(doc, None, &options).unwrap().bytes
 }
 
-/// A template that holds `list` as the `open` attribute of the `stencils` child of DiaCraft's part (no such child for `None`), as a file somebody sent
+/// A template that holds `list` as the `open` attribute of the `stencils` child of RDrawCraft's part (no such child for `None`), as a file somebody sent
 /// could: the text is put there as it is, which `template::set_stencil_names` would not do (it writes built-in ids and nothing else).
 pub(crate) fn template_with_list(list: Option<&str>) -> Vec<u8> {
     let mut doc = Document::new_blank();
     if let Some(text) = list {
-        assert!(doc.set_diacraft_child(STENCILS_CHILD, Some(&[("open", text)])));
+        assert!(doc.set_rdrawcraft_child(STENCILS_CHILD, Some(&[("open", text)])));
     }
     template_bytes(&doc)
 }
 
-/// DiaCraft data of a version this build does not read, with a `stencils` child that names `basic` only.
+/// RDrawCraft data of a version this build does not read, with a `stencils` child that names `basic` only.
 fn later_data() -> RawElement {
     let child = RawElement { name: "dc:stencils".into(), attrs: RawAttrs::from_pairs([("open", "basic")]), children: Vec::new() };
     RawElement {
         name: "dc:Data".into(),
-        attrs: RawAttrs::from_pairs([("xmlns:dc", DIACRAFT_URN), ("dc:version", "99")]),
+        attrs: RawAttrs::from_pairs([("xmlns:dc", RDRAWCRAFT_URN), ("dc:version", "99")]),
         children: vec![RawNode::Element(child)],
     }
 }
@@ -90,7 +90,7 @@ fn template_list_tells_the_templates_with_their_page_theme_and_stencils_and_need
     let list = r["templates"].as_array().unwrap();
     // The listed templates (a template of the second stencil batch is listed when its stencils ship): the four of the first batches come first.
     let ids: Vec<&str> = list.iter().map(|t| t["id"].as_str().unwrap()).collect();
-    assert_eq!(ids, diacraft_engine::template::templates().iter().map(|t| t.id).collect::<Vec<_>>());
+    assert_eq!(ids, rdrawcraft_engine::template::templates().iter().map(|t| t.id).collect::<Vec<_>>());
     assert_eq!(&ids[..4], ["basic_diagram", "basic_flowchart", "cross_functional_flowchart", "organization_chart"]);
     assert!(ids.contains(&"gane_sarson"), "the Gane-Sarson template is listed: its stencil ships");
     let categories = r["categories"].as_array().unwrap();
@@ -164,7 +164,7 @@ fn a_new_drawing_from_basic_flowchart_has_its_page_theme_and_stencils_and_no_fil
     let theme = run(&mut s, "theme.list", json!({}));
     assert_eq!(theme["page"]["theme"], "fernwood");
     assert_eq!(theme["themes"].as_array().unwrap().iter().find(|t| t["id"] == "fernwood").unwrap()["in_drawing"], true);
-    assert!(diacraft_engine::theme::theme_style_id(doc(&s)).is_some());
+    assert!(rdrawcraft_engine::theme::theme_style_id(doc(&s)).is_some());
     // The Shapes window: the flowchart stencil first, then the basic one, and nothing left to fetch.
     assert_eq!(open_stencils(&mut s), ["flowchart", "basic"]);
     assert_eq!(available_stencils(&mut s), ["decorative", "arrows", "gane-sarson", "cross-functional", "orgchart"]);
@@ -254,7 +254,7 @@ fn a_stencil_file_stays_open_when_a_template_narrows_the_built_in_ones() {
 fn a_new_shape_on_a_template_page_follows_the_page_theme_and_on_a_plain_page_follows_none() {
     let mut s = Session::new();
     new_from(&mut s, "basic_flowchart");
-    let style = diacraft_engine::theme::theme_style_id(doc(&s)).unwrap();
+    let style = rdrawcraft_engine::theme::theme_style_id(doc(&s)).unwrap();
     let id = drop_shape(&mut s, "process", 4.0, 5.0);
     // Through the master's shape.
     assert_eq!(crate::theme_master_links::follows(doc(&s), 1, id), (Some(style), Some(style), Some(style)));
@@ -393,7 +393,7 @@ fn a_foreign_template_saved_in_place_is_not_given_a_stencils_list() {
 
 #[test]
 fn a_template_opened_and_saved_as_another_with_its_stencils_as_they_opened_is_written_as_it_was() {
-    // The round trip of a template (`diacraft-cli roundtrip`): the cell is written only when the open stencils are not the ones the document implies,
+    // The round trip of a template (`rdrawcraft-cli roundtrip`): the cell is written only when the open stencils are not the ones the document implies,
     // so a file that has none is not given one for nothing, and one that has it keeps it as it is.
     let dir = Dir::new();
     let foreign = VsdxBuilder::new().document_type(CT_TEMPLATE).page(PageSpec::new(1, "First")).build();
@@ -451,7 +451,7 @@ fn a_template_saved_with_save_as_keeps_the_built_in_stencils_open_at_that_moment
     assert_eq!(doc(&t).page(1).unwrap().shapes.len(), 1, "with the drawing's shape");
     // This explicit subset differs from the five default stencils, so the saved template retains it.
     assert_eq!(template::stencil_names(doc(&t)).map(|n| n.ids), Some(vec!["basic", "arrows", "flowchart"]));
-    assert!(doc(&t).diacraft.is_some());
+    assert!(doc(&t).rdrawcraft.is_some());
     assert!(parts_of(&std::fs::read(&vstx).unwrap()).iter().any(|p| p.contains("solution")));
     // Saved again with the stencils as they are, nothing is written for them.
     run(&mut s, "file.save", json!({}));
@@ -492,32 +492,32 @@ fn a_drawing_made_from_a_template_saved_as_a_drawing_carries_the_list_and_reads_
 }
 
 #[test]
-fn a_built_in_template_names_its_stencils_in_diacraft_s_part_and_the_document_sheet_holds_nothing_of_it() {
+fn a_built_in_template_names_its_stencils_in_rdrawcraft_s_part_and_the_document_sheet_holds_nothing_of_it() {
     for spec in template::templates() {
         let built = template::build("test", spec).unwrap();
         let doc = &built.document;
-        let data = doc.diacraft.as_deref().unwrap_or_else(|| panic!("{}: DiaCraft's part", spec.id));
+        let data = doc.rdrawcraft.as_deref().unwrap_or_else(|| panic!("{}: RDrawCraft's part", spec.id));
         assert!(data.name.ends_with("Data"), "{}", data.name);
-        let child = doc.diacraft_child(STENCILS_CHILD).unwrap_or_else(|| panic!("{}: the child", spec.id));
+        let child = doc.rdrawcraft_child(STENCILS_CHILD).unwrap_or_else(|| panic!("{}: the child", spec.id));
         assert_eq!(child.attrs.get("open"), Some(spec.stencils.join(";").as_str()), "{}", spec.id);
         assert!(doc.sheet.sections.iter().all(|s| s.name.as_str() != "User"), "{}: the document sheet has no user cells", spec.id);
         let files = parts(&built.bytes);
         let sheet_and_part: Vec<&String> = files.keys().filter(|p| p.contains("solution")).collect();
-        assert!(!sheet_and_part.is_empty(), "{}: DiaCraft's part is in the package: {:?}", spec.id, files.keys().collect::<Vec<_>>());
+        assert!(!sheet_and_part.is_empty(), "{}: RDrawCraft's part is in the package: {:?}", spec.id, files.keys().collect::<Vec<_>>());
         let document = String::from_utf8_lossy(files.get("/visio/document.xml").unwrap()).into_owned();
-        assert!(!document.contains("DiaCraftStencils"), "{}: the first layout is gone", spec.id);
+        assert!(!document.contains("RDrawCraftStencils"), "{}: the first layout is gone", spec.id);
     }
 }
 
 #[test]
-fn a_template_that_holds_diacraft_data_of_a_later_version_is_saved_without_the_stencils_and_says_so() {
+fn a_template_that_holds_rdrawcraft_data_of_a_later_version_is_saved_without_the_stencils_and_says_so() {
     let dir = Dir::new();
     let mut s = Session::new();
     new_from(&mut s, "basic_flowchart");
     assert_eq!(open_stencils(&mut s), ["flowchart", "basic"]);
-    // The drawing holds DiaCraft data this build does not read (a later build's): it is kept as it is and not interpreted, so the stencils cannot be put in it.
+    // The drawing holds RDrawCraft data this build does not read (a later build's): it is kept as it is and not interpreted, so the stencils cannot be put in it.
     s.edit("a later build", |d| {
-        d.diacraft = Some(Arc::new(later_data()));
+        d.rdrawcraft = Some(Arc::new(later_data()));
         Ok(())
     })
     .unwrap();
@@ -530,9 +530,9 @@ fn a_template_that_holds_diacraft_data_of_a_later_version_is_saved_without_the_s
     // The file keeps the later build's data as it was, and the stencils it opens are the default ones.
     let mut t = Session::new();
     let opened = run(&mut t, "file.open", json!({"path": vstx, "edit_template": true}));
-    assert_eq!(opened["file"]["diacraft"]["version"], "99", "{opened}");
+    assert_eq!(opened["file"]["rdrawcraft"]["version"], "99", "{opened}");
     assert_eq!(open_stencils(&mut t), ["basic", "flowchart", "decorative", "arrows", "gane-sarson", "cross-functional", "orgchart"]);
-    assert_eq!(doc(&t).diacraft.as_deref(), Some(&later_data()));
+    assert_eq!(doc(&t).rdrawcraft.as_deref(), Some(&later_data()));
     // Said once: the next save, with nothing changed, has the same word.
     assert_eq!(check_session(&s), Ok(()));
 }
@@ -543,7 +543,7 @@ fn a_batch_that_holds_file_open_is_refused_before_the_file_is_read() {
     // lookup was made, and the session, its stencils included, is as it was. (The reader has no counter: the words are the proof of the order.)
     let dir = Dir::new();
     let flowchart = dir.write("flow.vstx", &template::build("test", template::find("basic_flowchart").unwrap()).unwrap().bytes);
-    let cap = diacraft_engine::file::package_file_cap(&diacraft_vsdx::Limits::default());
+    let cap = rdrawcraft_engine::file::package_file_cap(&rdrawcraft_vsdx::Limits::default());
     let huge = dir.path("huge.vsdx");
     std::fs::File::create(&huge).unwrap().set_len(cap + 1).unwrap();
     let garbage = dir.write("garbage.vsdx", b"this is not a package");
@@ -556,8 +556,8 @@ fn a_batch_that_holds_file_open_is_refused_before_the_file_is_read() {
     for (path, would_say) in
         [(&flowchart, "opens as a template"), (&huge, "larger than"), (&garbage, "not a drawing file"), (&missing, "no such file")]
     {
-        diacraft_calc::work::reset();
-        diacraft_doc::work::reset();
+        rdrawcraft_calc::work::reset();
+        rdrawcraft_doc::work::reset();
         let batch = json!({"commands": [{"command": "file.open", "params": {"path": path}}]});
         let e = s.execute("command.batch", &batch).unwrap_err();
         assert!(matches!(e, EngineError::Failed { .. }), "{path}: {e:?}");
@@ -567,7 +567,7 @@ fn a_batch_that_holds_file_open_is_refused_before_the_file_is_read() {
             assert!(!words.contains(other), "{path}: the file was looked at ({other}): {words}");
         }
         assert_eq!(
-            (diacraft_calc::work::commits(), diacraft_calc::work::steps(), diacraft_doc::work::resolver_builds()),
+            (rdrawcraft_calc::work::commits(), rdrawcraft_calc::work::steps(), rdrawcraft_doc::work::resolver_builds()),
             (0, 0, 0),
             "{path}: nothing was worked out"
         );
@@ -720,8 +720,8 @@ fn a_batch_that_holds_file_new_is_refused_before_the_template_is_made_or_a_file_
     let stencils_before = run(&mut s, "stencil.list", json!({}));
     let before = snapshot(&s);
     for template in ["basic_flowchart", "/there/is/no/such/folder/never-read.vstx", "nope"] {
-        diacraft_calc::work::reset();
-        diacraft_doc::work::reset();
+        rdrawcraft_calc::work::reset();
+        rdrawcraft_doc::work::reset();
         let batch = json!({"commands": [{"command": "file.new", "params": {"template": template}}]});
         let e = s.execute("command.batch", &batch).unwrap_err();
         assert!(matches!(e, EngineError::Failed { .. }), "{template}: {e:?}");
@@ -729,7 +729,7 @@ fn a_batch_that_holds_file_new_is_refused_before_the_template_is_made_or_a_file_
         assert!(words.contains("cannot run inside a batch"), "{template}: {words}");
         assert!(!words.contains("no such file") && !words.contains("no template"), "{template}: the template was looked at: {words}");
         assert_eq!(
-            (diacraft_calc::work::commits(), diacraft_calc::work::steps(), diacraft_doc::work::resolver_builds()),
+            (rdrawcraft_calc::work::commits(), rdrawcraft_calc::work::steps(), rdrawcraft_doc::work::resolver_builds()),
             (0, 0, 0),
             "{template}: nothing was worked out"
         );
@@ -737,9 +737,9 @@ fn a_batch_that_holds_file_new_is_refused_before_the_template_is_made_or_a_file_
         assert_eq!(run(&mut s, "stencil.list", json!({})), stencils_before);
     }
     // Run alone, the same call does the work, so the zeros above are the check's.
-    diacraft_calc::work::reset();
+    rdrawcraft_calc::work::reset();
     run(&mut s, "file.new", json!({"template": "basic_flowchart"}));
-    assert!(diacraft_calc::work::commits() > 0);
+    assert!(rdrawcraft_calc::work::commits() > 0);
 }
 
 #[test]
@@ -789,9 +789,9 @@ fn a_macro_enabled_template_starts_a_drawing_that_keeps_its_project_and_will_not
 #[test]
 fn a_file_over_the_most_a_package_file_may_be_is_refused_from_its_size_and_leaves_the_session_as_it_was() {
     // A sparse file one byte over the cap (`file::package_file_cap`): it is refused from its size and none of it is read, which a program that names
-    // a huge file cannot make DiaCraft do.
+    // a huge file cannot make RDrawCraft do.
     let dir = Dir::new();
-    let cap = diacraft_engine::file::package_file_cap(&diacraft_vsdx::Limits::default());
+    let cap = rdrawcraft_engine::file::package_file_cap(&rdrawcraft_vsdx::Limits::default());
     let path = dir.path("huge.vstx");
     std::fs::File::create(&path).unwrap().set_len(cap + 1).unwrap();
     let (mut s, _stencils) = with_stencil();
@@ -902,14 +902,14 @@ fn a_drawing_from_a_template_saved_as_a_stencil_offers_the_masters_it_dropped() 
 fn starting_from_a_template_costs_the_same_whatever_the_old_drawing_held() {
     // Counted, not timed: the recalculation the template's theme asks for, on its empty page, and nothing of the drawing it replaces.
     let counted = |s: &mut Session| {
-        diacraft_calc::work::reset();
-        diacraft_doc::work::reset();
+        rdrawcraft_calc::work::reset();
+        rdrawcraft_doc::work::reset();
         run(s, "file.new", json!({"template": "basic_flowchart"}));
-        (diacraft_calc::work::commits(), diacraft_calc::work::steps(), diacraft_doc::work::resolver_builds())
+        (rdrawcraft_calc::work::commits(), rdrawcraft_calc::work::steps(), rdrawcraft_doc::work::resolver_builds())
     };
-    diacraft_calc::work::reset();
+    rdrawcraft_calc::work::reset();
     template::build("test", template::find("basic_flowchart").unwrap()).unwrap();
-    let building = (diacraft_calc::work::commits(), diacraft_calc::work::steps());
+    let building = (rdrawcraft_calc::work::commits(), rdrawcraft_calc::work::steps());
     eprintln!("building the template alone: {} commits, {} steps", building.0, building.1);
     let mut fresh = Session::new();
     let on_nothing = counted(&mut fresh);
@@ -921,9 +921,9 @@ fn starting_from_a_template_costs_the_same_whatever_the_old_drawing_held() {
     assert_eq!((on_nothing.0, on_nothing.1), building, "starting a drawing costs what making the template does and no more");
     assert!(building.0 <= 4 && building.1 <= 100, "a few commits and a few dozen steps, whatever the machine: {building:?}");
     // The plain template has no theme, so it costs less: its page size and turn only.
-    diacraft_calc::work::reset();
+    rdrawcraft_calc::work::reset();
     run(&mut busy, "file.new", json!({"template": "basic_diagram"}));
-    let plain = (diacraft_calc::work::commits(), diacraft_calc::work::steps());
+    let plain = (rdrawcraft_calc::work::commits(), rdrawcraft_calc::work::steps());
     assert!(plain.0 <= building.0 && plain.1 < building.1, "{plain:?} against {building:?}");
     // And a hundred of them leave the session as small as one: nothing accumulates in the journal's memory or the history.
     let journaled = busy.journal().len();
@@ -938,9 +938,9 @@ fn starting_from_a_template_costs_the_same_whatever_the_old_drawing_held() {
     // The journal records each success with its params and keeps no more than its bound: a hundred more entries, the newest the last call, and its
     // memory under the budget (`check_session` holds the entry count; this holds that the starts were recorded, and what).
     let journal = busy.journal();
-    assert_eq!(journal.len(), (journaled + 100).min(diacraft_engine::JOURNAL_LIMIT), "every start is one entry");
+    assert_eq!(journal.len(), (journaled + 100).min(rdrawcraft_engine::JOURNAL_LIMIT), "every start is one entry");
     assert_eq!(journal.last(), Some(&("file.new".to_owned(), json!({"template": "basic_flowchart"}))));
-    assert!(busy.journal_log().held_bytes() <= diacraft_engine::JOURNAL_MAX_BYTES, "{} bytes held", busy.journal_log().held_bytes());
+    assert!(busy.journal_log().held_bytes() <= rdrawcraft_engine::JOURNAL_MAX_BYTES, "{} bytes held", busy.journal_log().held_bytes());
 }
 
 /// A template file that makes the reader warn more than the answer lists, under a name that is not a template's: the answer lists 20 warnings, **the extension's note first**

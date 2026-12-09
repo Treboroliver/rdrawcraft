@@ -10,11 +10,11 @@
 //!
 //! Every size here is **portrait** (width at most height), in paper inches; a page or a sheet in landscape is the same size turned.
 
-use diacraft_units::Unit;
+use rdrawcraft_units::Unit;
 
 // The paper table, the code of the paper a page prints on when its sheet names none, and the way a sheet is held are the print's own
-// (`diacraft_render::print`): Page Setup and Print read the same table, so a page set to a paper prints on that paper.
-pub use diacraft_render::print::{DEFAULT_PAPER, Orientation, PAPERS, Paper, paper};
+// (`rdrawcraft_render::print`): Page Setup and Print read the same table, so a page set to a paper prints on that paper.
+pub use rdrawcraft_render::print::{DEFAULT_PAPER, Orientation, PAPERS, Paper, paper};
 
 const fn mm(n: f64) -> f64 {
     n / 25.4

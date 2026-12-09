@@ -1,13 +1,13 @@
 //! A field row that holds a `Format` and a `Type` is still the ODF field of its kind in an `.odg` the model writer makes.
 //!
-//! A VSDX file DiaCraft writes gives each field row a `Type` and a `Format`, and a unit on a date. The model writer of the `.odg` wrote a field as its
+//! A VSDX file RDrawCraft writes gives each field row a `Type` and a `Format`, and a unit on a date. The model writer of the `.odg` wrote a field as its
 //! element only when the row held its `Value` and nothing else, so **an `.odg` saved from that VSDX file had its fields as plain text**, and so had an `.odg` saved from a drawing whose fields
-//! were made in DiaCraft (whose rows always held a `Format`). The element is written whatever the row holds: the file cannot say a `Type` or a `Format`, so DiaCraft's extension carries them,
-//! as it carries a cell no attribute holds. The tests read **the bytes of the files written**: an `.odg` saved as a VSDX file and that file saved as an `.odg`, the same through a `.diacraft`
+//! were made in RDrawCraft (whose rows always held a `Format`). The element is written whatever the row holds: the file cannot say a `Type` or a `Format`, so RDrawCraft's extension carries them,
+//! as it carries a cell no attribute holds. The tests read **the bytes of the files written**: an `.odg` saved as a VSDX file and that file saved as an `.odg`, the same through a `.rdrawcraft`
 //! file, and the fields a person makes.
 
-use diacraft_doc::{Document, TextPart};
-use diacraft_engine::Session;
+use rdrawcraft_doc::{Document, TextPart};
+use rdrawcraft_engine::Session;
 use serde_json::json;
 
 use crate::edit::{doc, drop_shape};
@@ -163,8 +163,8 @@ fn a_clock_field_with_a_calendar_date_keeps_its_time_element_and_value_on_two_od
     let made = run(&mut s, "text.insert_field", json!({"id": id, "category": "date_time", "field": "current", "format": "HH:mm:ss"}));
     assert_eq!(made["shown"], "00:00:00");
     let rows = rows_of(doc(&s));
-    save_as(&mut s, &dir, "clock.diacraft");
-    let mut source = open_file(&dir, "clock.diacraft");
+    save_as(&mut s, &dir, "clock.rdrawcraft");
+    let mut source = open_file(&dir, "clock.rdrawcraft");
     for name in ["clock.odg", "again.odg"] {
         let xml = part_of(&save_as(&mut source, &dir, name), "content.xml");
         assert!(xml.contains(r#"<text:time text:time-value="2026-01-01T00:00:00">00:00:00</text:time>"#), "{name}: {xml}");
@@ -174,24 +174,24 @@ fn a_clock_field_with_a_calendar_date_keeps_its_time_element_and_value_on_two_od
 }
 
 #[test]
-fn through_a_diacraft_file_the_odg_keeps_the_fields_too() {
+fn through_a_rdrawcraft_file_the_odg_keeps_the_fields_too() {
     let dir = Dir::new();
     let mut s = open_bytes_in(&dir, "fields.odg", &odg_bytes(&two_pages()));
     // The drawing of the .odg, kept in the file of its own and saved as an .odg again.
-    save_as(&mut s, &dir, "plain.diacraft");
-    let mut native = open_file(&dir, "plain.diacraft");
-    assert_ten_fields("an .odg through a .diacraft file", &save_as(&mut native, &dir, "from-native.odg"));
-    // And the drawing of the VSDX file, kept in a .diacraft file: its rows hold a `Type` and a `Format`.
+    save_as(&mut s, &dir, "plain.rdrawcraft");
+    let mut native = open_file(&dir, "plain.rdrawcraft");
+    assert_ten_fields("an .odg through a .rdrawcraft file", &save_as(&mut native, &dir, "from-native.odg"));
+    // And the drawing of the VSDX file, kept in a .rdrawcraft file: its rows hold a `Type` and a `Format`.
     save_as(&mut s, &dir, "across.vsdx");
     let mut vsdx = open_file(&dir, "across.vsdx");
-    save_as(&mut vsdx, &dir, "from-vsdx.diacraft");
-    let mut native = open_file(&dir, "from-vsdx.diacraft");
+    save_as(&mut vsdx, &dir, "from-vsdx.rdrawcraft");
+    let mut native = open_file(&dir, "from-vsdx.rdrawcraft");
     let back = save_as(&mut native, &dir, "from-vsdx.odg");
-    assert_ten_fields("an .odg through a VSDX file and a .diacraft file", &back);
-    assert_rows_read_back("an .odg through a VSDX file and a .diacraft file", &back);
+    assert_ten_fields("an .odg through a VSDX file and a .rdrawcraft file", &back);
+    assert_rows_read_back("an .odg through a VSDX file and a .rdrawcraft file", &back);
 }
 
-/// The model of the drawing is what it was: the `.odg` the fields went through reads as the rows, the texts and the formats the VSDX file read as (DiaCraft's extension carries what the
+/// The model of the drawing is what it was: the `.odg` the fields went through reads as the rows, the texts and the formats the VSDX file read as (RDrawCraft's extension carries what the
 /// element cannot say, so the `Type`, the `Format` and the date's unit come back).
 #[test]
 fn the_rows_the_element_cannot_say_ride_in_the_file_and_come_back() {
@@ -206,11 +206,11 @@ fn the_rows_the_element_cannot_say_ride_in_the_file_and_come_back() {
     assert_eq!((rows_of(doc(&back)), shown_of(doc(&back))), before);
 }
 
-/// A drawing a person makes: a shape for each field, saved to a `.diacraft` file (whose name `FILENAME()` shows) and then as an `.odg`.
+/// A drawing a person makes: a shape for each field, saved to a `.rdrawcraft` file (whose name `FILENAME()` shows) and then as an `.odg`.
 fn made_drawing(dir: &Dir, fields: &[(&str, &str)]) -> Session {
     let mut s = Session::new();
     run(&mut s, "file.new", json!({}));
-    run(&mut s, "file.save_as", json!({ "path": dir.path("made.diacraft") }));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("made.rdrawcraft") }));
     for (i, (category, field)) in fields.iter().enumerate() {
         let id = drop_shape(&mut s, "rectangle", 1.0 + i as f64, 3.0);
         run(&mut s, "shape.set_text", json!({"id": id, "text": "x "}));
@@ -227,7 +227,7 @@ fn the_fields_a_person_makes_are_the_fields_of_the_odg() {
     assert_checked_clean(&saved);
     let xml = part_of(&dir.read("made.odg"), "content.xml");
     assert_eq!(fields_in(&xml), [1, 1, 1, 0, 1], "{xml}");
-    assert!(xml.contains(">made.diacraft</text:file-name>"), "{xml}");
+    assert!(xml.contains(">made.rdrawcraft</text:file-name>"), "{xml}");
     // The drawing says nothing of a field written as text.
     let said = saved["warnings"].to_string();
     assert!(!said.contains("field"), "{said}");
@@ -245,7 +245,7 @@ fn the_fields_a_person_makes_are_the_fields_of_the_odg() {
     );
 }
 
-/// The fields DiaCraft knows that the `.odg` has no element for in its mapping (`PAGENAME()`, the other dates, the document's properties, the shape's own cells, a shape data row and a custom
+/// The fields RDrawCraft knows that the `.odg` has no element for in its mapping (`PAGENAME()`, the other dates, the document's properties, the shape's own cells, a shape data row and a custom
 /// formula) are the text they show, and the save says so, as it did.
 #[test]
 fn the_fields_the_odg_mapping_has_no_element_for_are_their_text_and_the_save_says_so() {
@@ -273,11 +273,11 @@ fn the_fields_the_odg_mapping_has_no_element_for_are_their_text_and_the_save_say
     assert_eq!(rows_of(doc(&back)).len(), others.len(), "{:?}", rows_of(doc(&back)));
 }
 
-/// Writes the files the black-box check of another program's reader opens into the folder `DIACRAFT_LO_DIR` names: an `#[ignore]`d helper of the report's LibreOffice run, and no test.
+/// Writes the files the black-box check of another program's reader opens into the folder `RDRAWCRAFT_LO_DIR` names: an `#[ignore]`d helper of the report's LibreOffice run, and no test.
 #[test]
-#[ignore = "writes files for a black-box check by hand: DIACRAFT_LO_DIR names the folder"]
+#[ignore = "writes files for a black-box check by hand: RDRAWCRAFT_LO_DIR names the folder"]
 fn write_the_files_for_the_black_box_check() {
-    let Ok(folder) = std::env::var("DIACRAFT_LO_DIR") else { return };
+    let Ok(folder) = std::env::var("RDRAWCRAFT_LO_DIR") else { return };
     let at = |name: &str| format!("{folder}/{name}");
     let dir = Dir::new();
     std::fs::write(at("a_original.odg"), odg_bytes(&two_pages())).unwrap();
@@ -286,10 +286,10 @@ fn write_the_files_for_the_black_box_check() {
     let mut vsdx = Session::new();
     run(&mut vsdx, "file.open", json!({ "path": at("b_across.vsdx") }));
     run(&mut vsdx, "file.save_as", json!({ "path": at("c_back.odg") }));
-    run(&mut vsdx, "file.save_as", json!({ "path": at("d_from_vsdx.diacraft") }));
+    run(&mut vsdx, "file.save_as", json!({ "path": at("d_from_vsdx.rdrawcraft") }));
     let mut native = Session::new();
-    run(&mut native, "file.open", json!({ "path": at("d_from_vsdx.diacraft") }));
-    run(&mut native, "file.save_as", json!({ "path": at("e_through_diacraft.odg") }));
+    run(&mut native, "file.open", json!({ "path": at("d_from_vsdx.rdrawcraft") }));
+    run(&mut native, "file.save_as", json!({ "path": at("e_through_rdrawcraft.odg") }));
     let mut made = made_drawing(&dir, &[("page", "page_number"), ("page", "page_count"), ("document", "filename"), ("date_time", "current")]);
     run(&mut made, "file.save_as", json!({ "path": at("f_made.odg") }));
     let mut others = made_drawing(&dir, &[("page", "name"), ("date_time", "creation"), ("document", "title"), ("object", "id")]);

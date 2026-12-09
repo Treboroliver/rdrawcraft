@@ -21,7 +21,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Ext, OdfText, Owner, Resolver, ShapeRef, Text, TextPart};
+use rdrawcraft_doc::{Document, Ext, OdfText, Owner, Resolver, ShapeRef, Text, TextPart};
 
 use super::settle::{route_recalculated, settle_text};
 use super::{MAX_TEXT_CHARS, Problem, require_shape, shape_mut};

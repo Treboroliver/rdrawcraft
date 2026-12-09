@@ -4,9 +4,9 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_doc::{CellAddr, Document, Owner, Resolver, SheetRef};
-use diacraft_engine::{EngineError, Session};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape_with};
+use rdrawcraft_doc::{CellAddr, Document, Owner, Resolver, SheetRef};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape_with};
 use serde_json::json;
 
 use crate::edit::{drop_shape, id_of};
@@ -18,8 +18,11 @@ struct Scratch(PathBuf);
 impl Scratch {
     fn new(extension: &str, bytes: &[u8]) -> Scratch {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let path =
-            std::env::temp_dir().join(format!("diacraft-engine-review-{}-{}.{extension}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let path = std::env::temp_dir().join(format!(
+            "rdrawcraft-engine-review-{}-{}.{extension}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
         std::fs::write(&path, bytes).unwrap();
         Scratch(path)
     }
@@ -110,7 +113,7 @@ fn a_member_of_a_group_is_resized_to_a_box_of_the_page_and_a_turned_group_refuse
 
 #[test]
 fn moving_a_connector_whose_two_ends_are_glued_moves_nothing_and_is_no_undo_step() {
-    let dir = std::env::temp_dir().join(format!("diacraft-engine-review-dir-{}", std::process::id()));
+    let dir = std::env::temp_dir().join(format!("rdrawcraft-engine-review-dir-{}", std::process::id()));
     std::fs::create_dir_all(&dir).unwrap();
     let path = dir.join("a.vsdx");
     let mut s = blank_session();

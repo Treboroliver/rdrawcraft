@@ -2,10 +2,10 @@
 
 use std::sync::Arc;
 
-use diacraft_calc::CellError::{DivZero, Na, Num, Value};
-use diacraft_calc::{EvalCtx, EvalOptions, Evaluator, iso_to_serial};
-use diacraft_doc::DocProps;
-use diacraft_units::Unit::{DurationDefault, ElapsedDay};
+use rdrawcraft_calc::CellError::{DivZero, Na, Num, Value};
+use rdrawcraft_calc::{EvalCtx, EvalOptions, Evaluator, iso_to_serial};
+use rdrawcraft_doc::DocProps;
+use rdrawcraft_units::Unit::{DurationDefault, ElapsedDay};
 
 use crate::{E, check_table, eval, eval_with, fixed_clock, mismatch, probe};
 
@@ -14,7 +14,7 @@ fn d(iso: &str) -> E {
     E::Date(iso_to_serial(iso).unwrap())
 }
 
-fn clocked(formula: &str, now: &str) -> diacraft_calc::Value {
+fn clocked(formula: &str, now: &str) -> rdrawcraft_calc::Value {
     eval_with(|s| s, formula, EvalOptions { clock: fixed_clock(now, 0), ..EvalOptions::default() })
 }
 
@@ -41,18 +41,18 @@ fn cy() {
         ("CY", "CY(1E15,\"USD\")", E::Err(Value)),
         ("CY", "CY(922337203685477,\"USD\")", E::Cy(922337203685477.0, "USD")),
         ("CY", "12.5EUR", E::Cy(12.5, "EUR")),
-        ("CY", "12.5DEG", E::U(12.5f64.to_radians(), diacraft_units::Unit::Degree)),
+        ("CY", "12.5DEG", E::U(12.5f64.to_radians(), rdrawcraft_units::Unit::Degree)),
         ("CY", "CY(1,126)", E::Cy(1.0, "ERN")),
         ("CY", "ABS(CY(-3,\"EUR\"))", E::N(3.0)),
         ("CY", "CY(5,\"eur\")", E::Cy(5.0, "EUR")),
         ("CY", "CY()", E::Err(Value)),
     ]);
     let v = eval("CY(12.5,\"EUR\")");
-    let e = diacraft_calc::encode(&v).unwrap();
+    let e = rdrawcraft_calc::encode(&v).unwrap();
     assert_eq!((e.v.as_str(), e.u.as_deref()), ("12.5000EUR", Some("CY")), "Four decimals and the code with no space");
-    let e = diacraft_calc::encode(&eval("CY(1,126)")).unwrap();
+    let e = rdrawcraft_calc::encode(&eval("CY(1,126)")).unwrap();
     assert_eq!(e.v, "1.0000ERN", "CY");
-    assert_eq!(diacraft_calc::decode("12.5000EUR", Some("CY"), None), eval("CY(12.5,\"EUR\")"));
+    assert_eq!(rdrawcraft_calc::decode("12.5000EUR", Some("CY"), None), eval("CY(12.5,\"EUR\")"));
 }
 
 #[test]
@@ -210,7 +210,7 @@ fn time_and_timevalue() {
 fn now_and_the_document_dates_take_the_clock_and_zone_as_inputs() {
     let v = clocked("NOW()", "2031-03-07T16:05:09");
     assert_eq!(mismatch(&v, &d("2031-03-07T16:05:09")), None, "{v:?}");
-    let diacraft_calc::Value::Number(q) = v else { panic!() };
+    let rdrawcraft_calc::Value::Number(q) = v else { panic!() };
     assert!((q.stored - 47914.6702).abs() < 1e-4);
     let v = eval("NOW()");
     assert_eq!(mismatch(&v, &E::Unsupported), None, "with no clock, NOW has no value: {v:?}");
@@ -247,11 +247,11 @@ fn now_and_the_document_dates_take_the_clock_and_zone_as_inputs() {
 
 #[test]
 fn a_date_is_written_as_iso_text_with_whole_seconds() {
-    let e = diacraft_calc::encode(&eval("DATE(2031,3,7)")).unwrap();
+    let e = rdrawcraft_calc::encode(&eval("DATE(2031,3,7)")).unwrap();
     assert_eq!((e.v.as_str(), e.u.as_deref()), ("2031-03-07T00:00:00", Some("DATE")));
-    let e = diacraft_calc::encode(&eval("DATETIME(35580.6337)")).unwrap();
+    let e = rdrawcraft_calc::encode(&eval("DATETIME(35580.6337)")).unwrap();
     assert_eq!(e.v, "1997-05-30T15:12:32", "rounded to the nearest second, not cut");
-    assert_eq!(diacraft_calc::decode("2031-03-07T16:05:09", Some("DATE"), None), eval("DATETIME(\"2031-03-07T16:05:09\")"));
+    assert_eq!(rdrawcraft_calc::decode("2031-03-07T16:05:09", Some("DATE"), None), eval("DATETIME(\"2031-03-07T16:05:09\")"));
 }
 
 /// Chrono to jiff: the text of a serial at the ends of the calendar, pinned before the change (what chrono wrote) and passing after it. A negative year is a minus
@@ -269,7 +269,7 @@ fn the_text_of_a_serial_at_the_ends_of_the_calendar_is_what_it_was() {
         (2_958_465.0, "9999-12-31T00:00:00"),
         (2_958_465.999_99, "9999-12-31T23:59:59"),
     ] {
-        assert_eq!(diacraft_calc::serial_to_iso(serial).as_deref(), Some(want), "serial {serial}");
+        assert_eq!(rdrawcraft_calc::serial_to_iso(serial).as_deref(), Some(want), "serial {serial}");
     }
     check_table(&[
         ("", "YEAR(2958465)", E::N(9999.0)),
@@ -293,8 +293,8 @@ fn a_serial_past_the_end_of_9999_gives_no_part_and_no_text() {
         ("SER", "HOUR(2999999.5)", E::Err(Value)),
         ("SER", "WEEKDAY(2958466)", E::Err(Value)),
     ]);
-    assert_eq!(diacraft_calc::serial_to_iso(2_958_466.0), None);
-    assert_eq!(diacraft_calc::serial_to_iso(3_000_000.0), None);
+    assert_eq!(rdrawcraft_calc::serial_to_iso(2_958_466.0), None);
+    assert_eq!(rdrawcraft_calc::serial_to_iso(3_000_000.0), None);
 }
 
 /// A year past 9999 is no year. chrono added the offsets of `DATE` to a first of the month in a year it held, so `DATE(10088,-827,-11476)` was a day of 9987;

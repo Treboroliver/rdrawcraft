@@ -3,7 +3,7 @@
 //! The words are whole words, in any case, of a master's name and its search words (`ShapeKeywords`); every word must be found (AND, the default) or any one of them
 //! (OR, `mode: "any"`). The stencils searched are the built-in ones, open or not, and the stencil files that are open. Every stencil package is built in code.
 
-use diacraft_testkit::package::{MasterSpec, VsdxBuilder, shape};
+use rdrawcraft_testkit::package::{MasterSpec, VsdxBuilder, shape};
 use serde_json::{Value, json};
 
 use crate::stencil_open::{CT_STENCIL, Dir, box_cells, ids, open};
@@ -20,7 +20,7 @@ fn master(id: u32, name: &str, keywords: Option<&str>, as_text: bool) -> MasterS
 }
 
 /// A stencil file holding the masters; opened in `s`, its id is returned.
-fn stencil_with(s: &mut diacraft_engine::Session, dir: &Dir, file: &str, masters: Vec<MasterSpec>) -> String {
+fn stencil_with(s: &mut rdrawcraft_engine::Session, dir: &Dir, file: &str, masters: Vec<MasterSpec>) -> String {
     let mut builder = VsdxBuilder::new().document_type(CT_STENCIL);
     for m in masters {
         builder = builder.master(m);
@@ -44,7 +44,7 @@ fn names(answer: &Value) -> Vec<String> {
     found(answer).into_iter().map(|(_, m)| m).collect()
 }
 
-fn refusal(s: &mut diacraft_engine::Session, params: Value) -> String {
+fn refusal(s: &mut rdrawcraft_engine::Session, params: Value) -> String {
     let before = snapshot(s);
     let e = s.execute("stencil.search", &params).unwrap_err().to_string();
     assert_eq!(snapshot(s), before, "a refusal changes nothing");
@@ -163,7 +163,7 @@ fn a_stencil_that_is_closed_is_not_searched() {
 
 #[test]
 fn a_search_is_no_edit_and_runs_without_a_document() {
-    let mut s = diacraft_engine::Session::new();
+    let mut s = rdrawcraft_engine::Session::new();
     let v = run(&mut s, "stencil.search", json!({"text": "arrow"}));
     assert!(v["matches"].as_u64().unwrap() >= 4, "{v}");
     let mut s = blank_session();

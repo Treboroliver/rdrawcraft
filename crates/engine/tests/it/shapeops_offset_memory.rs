@@ -14,7 +14,7 @@ use crate::shapeops::{Build, ids, line, rect, session_with};
 /// The address space the child may take, in KiB: the engine's own tests of memory take 3,000,000.
 const LIMIT_KIB: u64 = 3_000_000;
 
-const SCENARIO: &str = "DIACRAFT_SHAPEOPS_SCENARIO";
+const SCENARIO: &str = "RDRAWCRAFT_SHAPEOPS_SCENARIO";
 
 /// The peak of the address space of this process, in KiB.
 fn vm_peak_kib() -> u64 {
@@ -23,7 +23,7 @@ fn vm_peak_kib() -> u64 {
 }
 
 /// A closed star of `n` vertices, each joined to the one `step` places on, as one shape.
-fn star(n: u32, step: u32) -> diacraft_doc::Shape {
+fn star(n: u32, step: u32) -> rdrawcraft_doc::Shape {
     let points: Vec<(f64, f64)> = (0..n)
         .map(|i| {
             let a = std::f64::consts::TAU * f64::from((step * i) % n) / f64::from(n);
@@ -156,7 +156,7 @@ fn run_child(scenario: &str) -> (bool, String) {
     let exe = std::env::current_exe().expect("the path of this test binary");
     let script = format!("ulimit -v {LIMIT_KIB} && exec \"$0\" --exact shapeops_offset_memory::child --ignored --nocapture --test-threads=1");
     let out =
-        Command::new("/bin/sh").arg("-c").arg(script).arg(exe).env(SCENARIO, scenario).env("DIACRAFT_NO_PREFS", "1").output().expect("run /bin/sh");
+        Command::new("/bin/sh").arg("-c").arg(script).arg(exe).env(SCENARIO, scenario).env("RDRAWCRAFT_NO_PREFS", "1").output().expect("run /bin/sh");
     let (stdout, stderr) = (String::from_utf8_lossy(&out.stdout).into_owned(), String::from_utf8_lossy(&out.stderr).into_owned());
     if !out.status.success() {
         eprintln!("child `{scenario}` ended with {:?}\nstdout:\n{stdout}\nstderr:\n{stderr}", out.status);

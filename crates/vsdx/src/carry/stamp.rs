@@ -5,7 +5,7 @@
 //! holds. **It is made of nothing the item carries** (the `odf` and `native` sides of the slots, the text parts that ride): the writer stamps the model it is writing and the
 //! reader stamps the model it has just read from the file, which holds none of them yet, and the two are equal when the file is as it was written.
 //!
-//! The hash is the project's own (`diacraft_doc::stamp::Digest`: FNV-1a, 64 bits, whole fields prefixed by their length). A shape's stamp is of the shape and not of its children,
+//! The hash is the project's own (`rdrawcraft_doc::stamp::Digest`: FNV-1a, 64 bits, whole fields prefixed by their length). A shape's stamp is of the shape and not of its children,
 //! each of which has an item and a stamp of its own. **A sheet shared by many shapes is stamped once** (by the address of its `Arc`, which a model being walked holds), so a
 //! drawing of a million shapes that hold one sheet is one walk of it.
 //!
@@ -16,8 +16,8 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_doc::stamp::{Digest, Stamp};
-use diacraft_doc::{
+use rdrawcraft_doc::stamp::{Digest, Stamp};
+use rdrawcraft_doc::{
     Cell, Comment, Comments, Connect, Connects, Document, Ext, FormulaSlot, Kept, Master, Page, Passthrough, RawAttrs, RawNode, Row, Section, Shape,
     Sheet, Style, Text, TextPart,
 };
@@ -156,7 +156,7 @@ fn cell(d: &mut Digest, name: &str, c: &Cell) {
     }
 }
 
-fn cells(d: &mut Digest, list: &diacraft_doc::Cells) {
+fn cells(d: &mut Digest, list: &rdrawcraft_doc::Cells) {
     count(d, list.len());
     for (name, c) in list {
         cell(d, name.as_str(), c);

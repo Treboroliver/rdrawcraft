@@ -2,8 +2,8 @@
 //! equal twin. The check is oriented by it, as it is by `ignored_when_extra`; each case that lets a spelling pass is paired with a planted difference it still catches. The names are
 //! this file's own: `x:id` is the attribute that says again what `y:id` says.
 
-use diacraft_container::canon::{ContentDiff, Entry, Found, Name, Rules, Twin, compare_entries};
-use diacraft_container::{Work, XmlLimits};
+use rdrawcraft_container::canon::{ContentDiff, Entry, Found, Name, Rules, Twin, compare_entries};
+use rdrawcraft_container::{Work, XmlLimits};
 
 const X: &str = "urn:x";
 const Y: &str = "urn:y";

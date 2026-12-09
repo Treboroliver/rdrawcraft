@@ -1,7 +1,7 @@
 //! Rows and sections of a ShapeSheet: what `sheet.add_row`, `sheet.delete_row`, `sheet.add_section` and `sheet.delete_section` do to a document, on the rules of the
 //! design of the ShapeSheet window (section 7.6) as the window's spec amends them.
 //!
-//! * **Which sections allow it** (`diacraft_doc::DISPLAY_ORDER`, the rules of each entry): rows of Geometry, Connection Points, Controls, Scratch, Shape Data, User-defined Cells,
+//! * **Which sections allow it** (`rdrawcraft_doc::DISPLAY_ORDER`, the rules of each entry): rows of Geometry, Connection Points, Controls, Scratch, Shape Data, User-defined Cells,
 //!   Hyperlinks, Actions and Action Tag, and the stops of the two gradients; sections of those, on a shape or on any sheet as the entry says, and the groups Text Transform and
 //!   Layer Membership on a shape. The text makes the rows of Character, Paragraph, Tabs and Text Fields, the layer commands those of Layers and the comments those of Reviewer and
 //!   Annotation: a refusal names the command that does.
@@ -30,8 +30,8 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_calc::spell_row;
-use diacraft_doc::{
+use rdrawcraft_calc::spell_row;
+use rdrawcraft_doc::{
     Cell, CellAddr, CellName, DISPLAY_ORDER, DisplaySection, Document, Keying, MAX_ROWS_PER_SECTION, Owner, Resolver, Row, RowKey, RowShape, Section,
     SectionKey, SectionKind, Sheet, SheetKind, SheetRef, Source, Value as Held, ValueKind, cell_info, display_section, ix_to_row_number, keying,
     next_row_number, row_number_to_ix, section_class, section_spelling,
@@ -239,7 +239,7 @@ fn open(doc: &Document, target: &Target) -> Result<Opened, Problem> {
     Ok(Opened { place, sheet, kind })
 }
 
-fn document_error(error: diacraft_doc::DocError) -> Problem {
+fn document_error(error: rdrawcraft_doc::DocError) -> Problem {
     Problem::failed(error.to_string())
 }
 
@@ -429,7 +429,7 @@ fn max_ix(geometry: bool) -> u32 {
 
 /// The row `given` names among the rows of a section, which are `effective` and which `layers` hold: by its number in a numbered section (a whole number, or text of digits), by its
 /// name in a named one, **read as a formula reads a name**: the row that spells the name exactly first, and only when none does the row that spells it in
-/// another letter case that the evaluator would read, so that a delete or an insert never takes the twin of the row it was told (`diacraft_calc::spell_row`). A row that spells the
+/// another letter case that the evaluator would read, so that a delete or an insert never takes the twin of the row it was told (`rdrawcraft_calc::spell_row`). A row that spells the
 /// name exactly and is deleted here is that row, and is not there: the name is not read as its twin. `what` is the key of the call that gave it, for the words.
 fn resolve_row(
     effective: &[RowShape],
@@ -912,7 +912,7 @@ fn rows_remap(sheet: &SheetRef, key: &SectionKey, moves: &[(u32, u32)], gone: Op
 /// document's sheet and a style's.
 fn settle_after(doc: &mut Document, before: &Document, place: &Place, also: &BTreeSet<u32>) -> Result<(), Problem> {
     // The pages the call works out share one budget of the evaluator's steps.
-    let _shared = crate::calc_index::SharedSteps::enter(diacraft_calc::Budget::DEFAULT_STEPS);
+    let _shared = crate::calc_index::SharedSteps::enter(rdrawcraft_calc::Budget::DEFAULT_STEPS);
     // The sheets no page works out (the document's, a style's, a master's) first, with the formulas that read the rows that went or moved on them.
     super::unpaged::work_out(doc, before)?;
     let mut pages: BTreeMap<u32, Vec<u32>> = BTreeMap::new();

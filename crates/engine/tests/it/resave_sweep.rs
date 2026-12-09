@@ -8,9 +8,9 @@
 //! * each object, picture and macro project is held once in the file;
 //! * what a Save As option left out stays out of that file, and the drawing keeps it.
 //!
-//! **The drawings a chain starts from**, each built in code: a new drawing, one made from an `.otg` and from a `.vstx` template, and `.vsdx`, `.vsdm`, `.odg`, `.fodg` and `.diacraft` files.
+//! **The drawings a chain starts from**, each built in code: a new drawing, one made from an `.otg` and from a `.vstx` template, and `.vsdx`, `.vsdm`, `.odg`, `.fodg` and `.rdrawcraft` files.
 //! The files a person brings are written by hand here (a VSDX package by the testkit's builder, an OpenDocument drawing by `odg_build`): plain shapes, a group, a glued connector, text with a
-//! link, a picture, an embedded object and a macro project (VBA in a `.vsdm`, Basic in an `.odg`). The files DiaCraft made are what a session saved from those, or from a new drawing. Before
+//! link, a picture, an embedded object and a macro project (VBA in a `.vsdm`, Basic in an `.odg`). The files RDrawCraft made are what a session saved from those, or from a new drawing. Before
 //! the first step, the session may add a picture from a file, a group, a connector and text with a link and a field.
 //!
 //! **The steps**: a Save As to each type, with or without `drop_objects` and `drop_macros`; a Save; an edit (a move, a text, a picture inserted, a delete) and then a Save. After each step the file
@@ -21,12 +21,12 @@
 
 use std::collections::BTreeMap;
 
-use diacraft_doc::{Document, Shape, TextPart};
-use diacraft_engine::{EngineError, Session};
-use diacraft_testkit::package::{OD, PageSpec, Pkg, VsdxBuilder, shape};
 use proptest::prelude::*;
 use proptest::strategy::ValueTree;
 use proptest::test_runner::{Config, RngAlgorithm, TestCaseError, TestRng, TestRunner};
+use rdrawcraft_doc::{Document, Shape, TextPart};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_testkit::package::{OD, PageSpec, Pkg, VsdxBuilder, shape};
 use serde_json::{Value, json};
 
 use crate::native_common::{Dir, pinned};
@@ -79,14 +79,14 @@ fn payloads() -> Vec<(String, Vec<u8>, Kind)> {
 
 /// How many entries of a package hold each payload, by name (a payload held by none is not listed). `None` for a file that is no package (a flat `.fodg`, one XML document).
 fn counts(bytes: &[u8], payloads: &[(String, Vec<u8>, Kind)]) -> Option<BTreeMap<String, usize>> {
-    use diacraft_container::zip::Archive;
-    let mut archive = Archive::read(bytes, &diacraft_container::Limits::default()).ok()?;
+    use rdrawcraft_container::zip::Archive;
+    let mut archive = Archive::read(bytes, &rdrawcraft_container::Limits::default()).ok()?;
     let mut found: BTreeMap<String, usize> = BTreeMap::new();
     for at in 0..archive.entries().len() {
         if archive.entries().get(at).is_some_and(|e| e.folder) {
             continue;
         }
-        let Ok(data) = archive.inflate(at, &mut diacraft_container::Work::default()) else { continue };
+        let Ok(data) = archive.inflate(at, &mut rdrawcraft_container::Work::default()) else { continue };
         for (name, payload, _) in payloads {
             if data == *payload {
                 *found.entry(name.clone()).or_insert(0) += 1;
@@ -150,7 +150,7 @@ fn vsdx_page() -> PageSpec {
 
 /// A person's VSDX file of the type `extension`: the page of [`vsdx_page`], and a VBA project when the type holds one.
 fn vsdx_person(extension: &str) -> Vec<u8> {
-    let variant = diacraft_vsdx::Variant::from_extension(extension).unwrap();
+    let variant = rdrawcraft_vsdx::Variant::from_extension(extension).unwrap();
     let mut parts = Pkg::new()
         .default_type("png", "image/png")
         .part_without_override("/visio/media/image1.png", crate::across::png(PICTURE_SHADE))
@@ -302,28 +302,28 @@ pub(crate) enum Start {
     Otg,
     /// A drawing made from a person's `.vstx` template.
     Vstx,
-    /// A drawing made from a `.vstx` DiaCraft wrote from a person's `.odg`.
+    /// A drawing made from a `.vstx` RDrawCraft wrote from a person's `.odg`.
     VstxMade,
     /// A person's `.vsdx`.
     Vsdx,
     /// A person's `.vsdm`, with a VBA project.
     Vsdm,
-    /// A `.vsdm` DiaCraft wrote from a person's `.odg` (its object an embedding, its Basic project riding).
+    /// A `.vsdm` RDrawCraft wrote from a person's `.odg` (its object an embedding, its Basic project riding).
     VsdmMade,
-    /// A `.vsdx` DiaCraft wrote from a new drawing that a picture, a group, a connector and a link were added to.
+    /// A `.vsdx` RDrawCraft wrote from a new drawing that a picture, a group, a connector and a link were added to.
     VsdxNew,
     /// A person's `.odg`, with an object and a Basic project.
     Odg,
-    /// An `.odg` DiaCraft wrote from a person's `.vsdm` (its VBA project riding).
+    /// An `.odg` RDrawCraft wrote from a person's `.vsdm` (its VBA project riding).
     OdgMade,
     /// A person's flat `.fodg`.
     Fodg,
-    /// A `.diacraft` DiaCraft wrote from a person's `.odg`.
-    DiacraftOdg,
-    /// A `.diacraft` DiaCraft wrote from a person's `.vsdm`.
-    DiacraftVsdm,
-    /// A `.diacraft` DiaCraft wrote from a new drawing with what [`Live`] adds.
-    DiacraftNew,
+    /// A `.rdrawcraft` RDrawCraft wrote from a person's `.odg`.
+    RdrawcraftOdg,
+    /// A `.rdrawcraft` RDrawCraft wrote from a person's `.vsdm`.
+    RdrawcraftVsdm,
+    /// A `.rdrawcraft` RDrawCraft wrote from a new drawing with what [`Live`] adds.
+    RdrawcraftNew,
     /// A drawing made from an `.otg` of one rectangle and two user-defined fields (the vector).
     OtgFields,
 }
@@ -340,9 +340,9 @@ const STARTS: [Start; 15] = [
     Start::Odg,
     Start::OdgMade,
     Start::Fodg,
-    Start::DiacraftOdg,
-    Start::DiacraftVsdm,
-    Start::DiacraftNew,
+    Start::RdrawcraftOdg,
+    Start::RdrawcraftVsdm,
+    Start::RdrawcraftNew,
     Start::OtgFields,
 ];
 
@@ -381,15 +381,15 @@ impl Files {
         made.insert("vstx", saved_as(&mut open_in(&dir, "src-a.odg", &odg).unwrap(), &dir, "made.vstx", drop_macros.clone()));
         made.insert("vsdm", saved_as(&mut open_in(&dir, "src-b.odg", &odg).unwrap(), &dir, "made.vsdm", json!({})));
         made.insert("odg", saved_as(&mut open_in(&dir, "src-c.vsdm", &vsdm).unwrap(), &dir, "made.odg", json!({})));
-        made.insert("diacraft-odg", saved_as(&mut open_in(&dir, "src-d.odg", &odg).unwrap(), &dir, "made-odg.diacraft", json!({})));
-        made.insert("diacraft-vsdm", saved_as(&mut open_in(&dir, "src-e.vsdm", &vsdm).unwrap(), &dir, "made-vsdm.diacraft", json!({})));
+        made.insert("rdrawcraft-odg", saved_as(&mut open_in(&dir, "src-d.odg", &odg).unwrap(), &dir, "made-odg.rdrawcraft", json!({})));
+        made.insert("rdrawcraft-vsdm", saved_as(&mut open_in(&dir, "src-e.vsdm", &vsdm).unwrap(), &dir, "made-vsdm.rdrawcraft", json!({})));
         let all = Live { picture: true, group: true, connector: true, link: true };
         let mut fresh = pinned();
         add_live(&mut fresh, all, &picture).unwrap();
         made.insert("vsdx-new", saved_as(&mut fresh, &dir, "made-new.vsdx", json!({})));
         let mut fresh = pinned();
         add_live(&mut fresh, all, &picture).unwrap();
-        made.insert("diacraft-new", saved_as(&mut fresh, &dir, "made-new.diacraft", json!({})));
+        made.insert("rdrawcraft-new", saved_as(&mut fresh, &dir, "made-new.rdrawcraft", json!({})));
         Files { dir, picture, made }
     }
 
@@ -408,9 +408,9 @@ impl Files {
             Start::Odg => ("odg", odg_person(crate::odg_build::DRAWING)),
             Start::OdgMade => ("odg", made("odg")),
             Start::Fodg => ("fodg", fodg_person()),
-            Start::DiacraftOdg => ("diacraft", made("diacraft-odg")),
-            Start::DiacraftVsdm => ("diacraft", made("diacraft-vsdm")),
-            Start::DiacraftNew => ("diacraft", made("diacraft-new")),
+            Start::RdrawcraftOdg => ("rdrawcraft", made("rdrawcraft-odg")),
+            Start::RdrawcraftVsdm => ("rdrawcraft", made("rdrawcraft-vsdm")),
+            Start::RdrawcraftNew => ("rdrawcraft", made("rdrawcraft-new")),
             Start::OtgFields => ("otg", otg_fields()),
         };
         open_in(&self.dir, &format!("{name}.{extension}"), &bytes)
@@ -421,7 +421,7 @@ impl Files {
 
 /// The types a Save As writes, as the extension of the name.
 pub(crate) const TARGETS: [&str; 11] =
-    ["vsdx", "vsdm", "vstx", "vstm", "vssx", "vssm", "odg", "otg", "diacraft", "diacraft-template", "diacraft-stencil"];
+    ["vsdx", "vsdm", "vstx", "vstm", "vssx", "vssm", "odg", "otg", "rdrawcraft", "rdrawcraft-template", "rdrawcraft-stencil"];
 
 /// The edits a person makes between saves.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -538,7 +538,7 @@ fn all_shapes(doc: &Document) -> Vec<&Shape> {
 /// The pin of a shape of the first page.
 pub(crate) fn pin_of(doc: &Document, id: u32) -> Option<(f64, f64)> {
     let page = doc.pages.get(0)?.id;
-    diacraft_engine::draw::shape_frame(doc, page, id).map(|f| (f.pin_x, f.pin_y))
+    rdrawcraft_engine::draw::shape_frame(doc, page, id).map(|f| (f.pin_x, f.pin_y))
 }
 
 /// The file at `name` read in a session of its own.
@@ -911,7 +911,7 @@ fn chains_keep_the_rule() {
 
 /// **The run nextest made before its count was cut**: the 400 chains of the seed (the 100 of `chains_keep_the_rule` are the first of them), which write 1,354 files and take about 17 seconds of
 /// CPU, a minute and more where the machine is busy (`#[ignore]`: nextest ends a test at 120 seconds).
-/// `cargo test -p diacraft-engine --test it resave_sweep::the_old_four_hundred_chains_keep_the_rule -- --ignored`.
+/// `cargo test -p rdrawcraft-engine --test it resave_sweep::the_old_four_hundred_chains_keep_the_rule -- --ignored`.
 #[test]
 #[ignore = "the 400 chains the test ran before its count was cut: a minute where the machine is busy"]
 fn the_old_four_hundred_chains_keep_the_rule() {
@@ -922,13 +922,13 @@ fn the_old_four_hundred_chains_keep_the_rule() {
     assert!(broken.is_empty(), "{} of {} chains failed ({tally:?}):\n{}", broken.len(), tally.chains, grouped(&broken));
 }
 
-/// **The local sweep**: many more chains, from the seed `DIACRAFT_RESAVE_SEED` (default 1) and `DIACRAFT_RESAVE_CASES` of them (default 2,000), with the failures grouped by their words.
-/// `cargo test -p diacraft-engine --test it resave_sweep::a_long_sweep_of_chains -- --ignored --nocapture`.
+/// **The local sweep**: many more chains, from the seed `RDRAWCRAFT_RESAVE_SEED` (default 1) and `RDRAWCRAFT_RESAVE_CASES` of them (default 2,000), with the failures grouped by their words.
+/// `cargo test -p rdrawcraft-engine --test it resave_sweep::a_long_sweep_of_chains -- --ignored --nocapture`.
 #[test]
 #[ignore = "a local sweep of many chains: minutes"]
 fn a_long_sweep_of_chains() {
-    let cases = std::env::var("DIACRAFT_RESAVE_CASES").ok().and_then(|v| v.parse().ok()).unwrap_or(2_000);
-    let seed = std::env::var("DIACRAFT_RESAVE_SEED").ok().and_then(|v| v.parse().ok()).unwrap_or(1);
+    let cases = std::env::var("RDRAWCRAFT_RESAVE_CASES").ok().and_then(|v| v.parse().ok()).unwrap_or(2_000);
+    let seed = std::env::var("RDRAWCRAFT_RESAVE_SEED").ok().and_then(|v| v.parse().ok()).unwrap_or(1);
     let (tally, failures) = sweep(cases, seed);
     let broken = failures.iter().filter(|(_, failure)| !failure.outside).count();
     println!("{tally:?}\n{} of {} chains failed, {broken} of them after a Save As\n{}", failures.len(), tally.chains, grouped(&failures));
@@ -1049,7 +1049,7 @@ fn class_c_a_picture_held_by_its_bytes_is_the_picture_its_vsdx_file_names() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
-/// **Class C, an embedded object: a VSDX object carried by an `.odg`, whose fallback picture the `.odg` holds as the object's replacement, saved as a VSDX type from a `.diacraft`**: the file's picture
+/// **Class C, an embedded object: a VSDX object carried by an `.odg`, whose fallback picture the `.odg` holds as the object's replacement, saved as a VSDX type from a `.rdrawcraft`**: the file's picture
 /// is a part of the package's, the drawing's the replacement, and the splice refused "a change to the picture of a shape" at the next Save. The object is the same by its relationship, its attributes
 /// and its picture's bytes.
 #[test]
@@ -1057,9 +1057,9 @@ fn class_c_an_object_is_the_same_by_its_relationship_and_its_pictures_bytes() {
     let files = Files::new();
     let dir = &files.dir;
     let mut s = files.open(Start::OdgMade, "co").unwrap();
-    written_as(&mut s, dir, "co.diacraft", json!({ "drop_macros": true }), "co");
+    written_as(&mut s, dir, "co.rdrawcraft", json!({ "drop_macros": true }), "co");
     let first = written_as(&mut s, dir, "co.vssm", json!({}), "co");
-    saved_again(&mut s, dir, "co.vssm", &first).unwrap_or_else(|why| panic!("an .odg of a .vsdm saved as .diacraft and as .vssm: {why}"));
+    saved_again(&mut s, dir, "co.vssm", &first).unwrap_or_else(|why| panic!("an .odg of a .vsdm saved as .rdrawcraft and as .vssm: {why}"));
 }
 
 /// **Class A: a picture inserted into a drawing whose file is a VSDX type was refused by the Save** ("a picture new to a page the file already has"), and **class H: one inserted on a blank page was
@@ -1109,8 +1109,8 @@ fn class_a_and_h_a_picture_inserted_after_a_save_as_to_a_vsdx_type_is_written_by
 }
 
 /// **Class I: an unedited Save after a Save As of a drawing as it was read wrote other bytes.** The model writer keeps the bookkeeping of a drawing whose content is as read (the program's name in
-/// `Application`: the unedited visit), and the splice of the next Save named DiaCraft there. Now a Save with no edit into a file this session wrote leaves it: an `.odg`
-/// DiaCraft wrote from a person's `.vsdm`, opened and saved as each macro-enabled VSDX type, is saved again as it was.
+/// `Application`: the unedited visit), and the splice of the next Save named RDrawCraft there. Now a Save with no edit into a file this session wrote leaves it: an `.odg`
+/// RDrawCraft wrote from a person's `.vsdm`, opened and saved as each macro-enabled VSDX type, is saved again as it was.
 #[test]
 fn class_i_an_unedited_save_after_a_save_as_of_a_drawing_as_read_writes_the_same_bytes() {
     let files = Files::new();
@@ -1127,14 +1127,14 @@ fn class_i_an_unedited_save_after_a_save_as_of_a_drawing_as_read_writes_the_same
 }
 
 /// **Class N: a Save As from a drawing that stands on the `.odg` it was read from wrote that file's package data as it is now, which the drawing did not hold** (a splice into the `.odg` writes its
-/// generator, its thumbnail and rows of its own), and the Save after it, standing on the new file, wrote the drawing's own: other bytes with no edit. To `.diacraft`, and to another `.odg` asked to
+/// generator, its thumbnail and rows of its own), and the Save after it, standing on the new file, wrote the drawing's own: other bytes with no edit. To `.rdrawcraft`, and to another `.odg` asked to
 /// leave something out (both written from the model). Now the drawing becomes the model written.
 #[test]
 fn class_n_a_save_as_from_a_drawing_saved_into_its_odg_is_saved_again_as_it_was() {
     let files = Files::new();
     let mut failures = Vec::new();
     for (k, (target, params)) in
-        [("diacraft", json!({})), ("odg", json!({ "drop_objects": true })), ("odg", json!({ "drop_macros": true, "drop_objects": true }))]
+        [("rdrawcraft", json!({})), ("odg", json!({ "drop_objects": true })), ("odg", json!({ "drop_macros": true, "drop_objects": true }))]
             .into_iter()
             .enumerate()
     {
@@ -1153,7 +1153,7 @@ fn class_n_a_save_as_from_a_drawing_saved_into_its_odg_is_saved_again_as_it_was(
 
 /// **Class E: a drawing that stands on an `.odg` this session wrote from its model was given that `.odg`'s package data by the next save from the model**: the file's parts are what the model writer
 /// made of the drawing's (a VSDX object as the `.odg`'s own object file), and on the drawing's VSDX shapes they named nothing it shows. A person's `.vsdm` with an object, saved as `.odg` and then as
-/// `.vsdm`, held the object only as an entry of DiaCraft's own, its shape naming an embedding that was not there (the file read again showed no picture for it); a second `.odg` written with
+/// `.vsdm`, held the object only as an entry of RDrawCraft's own, its shape naming an embedding that was not there (the file read again showed no picture for it); a second `.odg` written with
 /// `drop_objects` was an edit at its next Save. Now each is saved again as it was, and the object shows its picture.
 #[test]
 fn class_e_a_drawing_takes_no_package_data_from_an_odg_written_from_its_own_model() {
@@ -1172,23 +1172,23 @@ fn class_e_a_drawing_takes_no_package_data_from_an_odg_written_from_its_own_mode
     if let Err(why) = saved_again(&mut s, dir, "e.vsdm", &first) {
         failures.push(format!("a .vsdm saved as .odg and then as .vsdm: {why}"));
     }
-    let mut s = files.open(Start::DiacraftVsdm, "e-native").unwrap();
+    let mut s = files.open(Start::RdrawcraftVsdm, "e-native").unwrap();
     written_as(&mut s, dir, "e-a.odg", json!({ "drop_macros": true }), "e");
     let first = written_as(&mut s, dir, "e-b.odg", json!({ "drop_objects": true }), "e");
     if let Err(why) = saved_again(&mut s, dir, "e-b.odg", &first) {
-        failures.push(format!("a .diacraft saved as .odg and as another .odg with drop_objects: {why}"));
+        failures.push(format!("a .rdrawcraft saved as .odg and as another .odg with drop_objects: {why}"));
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
-/// **Class D: the entries of DiaCraft's folder in an `.odg` are named by their place among the parts that ride, and a save took an entry of the name for the one named** (it added only a name the
-/// file lacked). A `.diacraft` of a person's `.vsdm` saved as `.otg`, and its object deleted and saved: the object's embedding rides from then on, `blob0` named the object in the document file and
+/// **Class D: the entries of RDrawCraft's folder in an `.odg` are named by their place among the parts that ride, and a save took an entry of the name for the one named** (it added only a name the
+/// file lacked). A `.rdrawcraft` of a person's `.vsdm` saved as `.otg`, and its object deleted and saved: the object's embedding rides from then on, `blob0` named the object in the document file and
 /// still held the VBA project, which went into `blob1` too. Now the entries are what the document file names: the VBA project once, and read again it is the project's bytes.
 #[test]
-fn class_d_the_entries_of_diacrafts_folder_hold_what_the_document_file_names() {
+fn class_d_the_entries_of_rdrawcrafts_folder_hold_what_the_document_file_names() {
     let files = Files::new();
     let dir = &files.dir;
-    let mut s = files.open(Start::DiacraftVsdm, "d").unwrap();
+    let mut s = files.open(Start::RdrawcraftVsdm, "d").unwrap();
     written_as(&mut s, dir, "d.otg", json!({}), "d");
     let page = first_page(&s);
     let object = all_shapes(s.document().unwrap())
@@ -1201,7 +1201,7 @@ fn class_d_the_entries_of_diacrafts_folder_hold_what_the_document_file_names() {
     let written = dir.read("d.otg");
     let found = counts(&written, &payloads()).unwrap();
     assert_eq!(found.get("the VBA project"), Some(&1), "the VBA project is held once: {found:?}");
-    let (back, _) = diacraft_odg::read(&written, &diacraft_odg::Limits::default()).unwrap();
+    let (back, _) = rdrawcraft_odg::read(&written, &rdrawcraft_odg::Limits::default()).unwrap();
     let vba = back.parts.iter().find(|p| &*p.name == "/visio/vbaProject.bin").expect("the drawing read again holds the VBA project");
     assert_eq!(&*vba.bytes, VBA, "and its bytes are the project's, not another part's");
     let embedding = back.parts.iter().find(|p| p.name.contains("oleObject")).expect("and the object's embedding, which rides now");
@@ -1225,22 +1225,22 @@ fn class_b_the_baseline_of_a_vsdx_save_is_the_parts_the_file_holds() {
         failures.push("a .vssx with the project left out, saved as .vssm: the .vssm does not hold the project the drawing holds".to_owned());
     }
     // (2) The object across an `.odg` and back: it shows its picture, and the next Save is no edit.
-    let mut s = files.open(Start::DiacraftOdg, "b-object").unwrap();
+    let mut s = files.open(Start::RdrawcraftOdg, "b-object").unwrap();
     written_as(&mut s, dir, "b-1.vstm", json!({}), "b");
     written_as(&mut s, dir, "b-2.otg", json!({ "drop_macros": true }), "b");
     let last = written_as(&mut s, dir, "b-3.vstm", json!({}), "b");
     if !object_shows_a_picture(reread(dir, "b-3.vstm").unwrap().document().unwrap()) {
-        failures.push("a .diacraft of an .odg saved as .vstm, .otg and .vstm: the object shows no picture in the last file".to_owned());
+        failures.push("a .rdrawcraft of an .odg saved as .vstm, .otg and .vstm: the object shows no picture in the last file".to_owned());
     }
     if let Err(why) = saved_again(&mut s, dir, "b-3.vstm", &last) {
-        failures.push(format!("a .diacraft of an .odg saved as .vstm, .otg and .vstm: {why}"));
+        failures.push(format!("a .rdrawcraft of an .odg saved as .vstm, .otg and .vstm: {why}"));
     }
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
 /// **Class U (the vector, sample case `0747c38e644f0ebf`): a drawing made from an `.otg` with user-defined fields, saved as `.vsdx` or `.vsdm`, then saved with no edit, rewrote
 /// `docProps/custom.xml` with none of its two properties.** The splice compared the whole list of custom properties, and the part holds the VSDX ones (the build number and the unit system the model
-/// writer gives a new drawing's file); the `.odg`'s fields ride in DiaCraft's part. Now only the VSDX ones are compared: the Save is no edit and the same bytes, and the fields are in the file read again.
+/// writer gives a new drawing's file); the `.odg`'s fields ride in RDrawCraft's part. Now only the VSDX ones are compared: the Save is no edit and the same bytes, and the fields are in the file read again.
 #[test]
 fn class_u_user_defined_fields_of_an_odg_template_are_no_edit_in_a_vsdx_file() {
     let files = Files::new();
@@ -1267,7 +1267,7 @@ fn class_u_user_defined_fields_of_an_odg_template_are_no_edit_in_a_vsdx_file() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
-/// **The known open case 2 (the concern 2)**: in one session, an `.odg` saved as `.vsdm`, `.odg`, `.diacraft`, `.vsdx` with `drop_macros`, and then as `.vsdm`: each Save As is written and
+/// **The known open case 2 (the concern 2)**: in one session, an `.odg` saved as `.vsdm`, `.odg`, `.rdrawcraft`, `.vsdx` with `drop_macros`, and then as `.vsdm`: each Save As is written and
 /// the Save after each is no edit.
 #[test]
 fn the_known_case_of_an_odg_saved_through_five_types_is_written_and_saved_again_as_it_was() {
@@ -1277,7 +1277,7 @@ fn the_known_case_of_an_odg_saved_through_five_types_is_written_and_saved_again_
     for (name, params) in [
         ("k-1.vsdm", json!({})),
         ("k-2.odg", json!({})),
-        ("k-3.diacraft", json!({})),
+        ("k-3.rdrawcraft", json!({})),
         ("k-4.vsdx", json!({ "drop_macros": true })),
         ("k-5.vsdm", json!({})),
     ] {
@@ -1326,16 +1326,16 @@ fn class_r_what_a_save_as_did_not_write_is_not_put_into_its_file_by_an_edit() {
     saved_again(&mut s, dir, "r.vssx", &written).unwrap_or_else(|why| panic!("after the move: {why}"));
 }
 
-/// **Class S: a patch that left a page part's bytes as they were counted as an edit**, and the save stamped a time and DiaCraft's name: other bytes with no edit. A page whose shapes differ from the
+/// **Class S: a patch that left a page part's bytes as they were counted as an edit**, and the save stamped a time and RDrawCraft's name: other bytes with no edit. A page whose shapes differ from the
 /// file's model only where the two say one thing (a picture the drawing holds by an earlier file's names, which the file a model writer made numbers anew) was patched, to the bytes it had. An
-/// `.odg` DiaCraft wrote from a person's `.vsdm`, saved, saved as `.diacraft-template` and then as `.vstm`: the Save after it is no edit and the same bytes, with the clock moved on between.
+/// `.odg` RDrawCraft wrote from a person's `.vsdm`, saved, saved as `.rdrawcraft-template` and then as `.vstm`: the Save after it is no edit and the same bytes, with the clock moved on between.
 #[test]
 fn class_s_a_patch_that_changes_no_bytes_is_no_edit() {
     let files = Files::new();
     let dir = &files.dir;
     let mut s = files.open(Start::OdgMade, "s").unwrap();
     s.execute("file.save", &json!({})).unwrap();
-    written_as(&mut s, dir, "s.diacraft-template", json!({ "drop_objects": true, "drop_macros": true }), "s");
+    written_as(&mut s, dir, "s.rdrawcraft-template", json!({ "drop_objects": true, "drop_macros": true }), "s");
     let first = written_as(&mut s, dir, "s.vstm", json!({}), "s");
     // (The time a save would stamp is not the time of the Save As: an edit would show.)
     s.pin_clock(Some(crate::native_common::PINNED + 86_400));

@@ -2,7 +2,7 @@
 //! page that holds no shape whole. Every input is built here by hand from the OASIS ODF 1.4 standard (Part 3: §16.9 `style:master-page`, §16.23 `style:font-face`, §10.3 the shapes, §2.2
 //! the flat document); only the classes and counts of the gate's sample-file check crossed.
 
-use diacraft_odg::{Limits, NOT_KEPT_HEAD, NOT_KEPT_LINE_CHARS, read};
+use rdrawcraft_odg::{Limits, NOT_KEPT_HEAD, NOT_KEPT_LINE_CHARS, read};
 
 const NS: &str = concat!(
     r#"xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" "#,
@@ -34,12 +34,12 @@ fn rect() -> &'static str {
     r#"<draw:rect draw:name="r" svg:x="1cm" svg:y="1cm" svg:width="2cm" svg:height="1cm"/>"#
 }
 
-fn read_ok(bytes: &[u8]) -> (diacraft_doc::Document, diacraft_odg::ReadReport) {
+fn read_ok(bytes: &[u8]) -> (rdrawcraft_doc::Document, rdrawcraft_odg::ReadReport) {
     read(bytes, &Limits::default()).unwrap_or_else(|e| panic!("{e}"))
 }
 
 /// The note's lines a read put first among its warnings: the head and the lines after it, up to the first warning that is no line of the note.
-fn note(report: &diacraft_odg::ReadReport) -> Vec<String> {
+fn note(report: &rdrawcraft_odg::ReadReport) -> Vec<String> {
     report.warnings.iter().take(usize::try_from(report.warned("not_kept")).unwrap()).cloned().collect()
 }
 
@@ -60,7 +60,7 @@ fn a_shape_kept_only_as_a_placeholder_is_counted_and_a_frame_s_object_is_not() {
         note(&report),
         [
             NOT_KEPT_HEAD.to_owned(),
-            "4 shapes of kinds DiaCraft keeps only as placeholders (dimension lines, callouts, form controls or 3-D scenes), which a copy writes as plain shapes".to_owned()
+            "4 shapes of kinds RDrawCraft keeps only as placeholders (dimension lines, callouts, form controls or 3-D scenes), which a copy writes as plain shapes".to_owned()
         ]
     );
     // A drawing of plain shapes is told nothing.
@@ -131,12 +131,12 @@ fn a_master_page_with_no_shape_is_kept_whole() {
     );
     let (doc, report) = read_ok(&package("", "", "", masters, rect()));
     let odf = &doc.ext.get().unwrap().odf;
-    let kept: Vec<&diacraft_doc::KeptStyle> = odf.styles.iter().filter(|s| &*s.family == "master:master-page").collect();
+    let kept: Vec<&rdrawcraft_doc::KeptStyle> = odf.styles.iter().filter(|s| &*s.family == "master:master-page").collect();
     let names: Vec<&str> = kept.iter().map(|s| &*s.name).collect();
     assert_eq!(names, ["Default", "Unused"], "the master pages with no shape, in order");
     let unused = &kept[1].element;
     assert_eq!(unused.attrs.get("style:display-name"), Some("Not used"));
-    assert!(matches!(unused.children.as_slice(), [diacraft_doc::RawNode::Element(e)] if &*e.name == "presentation:notes"));
+    assert!(matches!(unused.children.as_slice(), [rdrawcraft_doc::RawNode::Element(e)] if &*e.name == "presentation:notes"));
     // The children are kept once: not as the document's other kept markup too.
     assert!(odf.kept.kept.iter().all(|p| !format!("{:?}", p.node).contains("master-page")), "{:?}", odf.kept.kept);
     // The master page of shapes is a background page, as before, and nothing is counted.
@@ -210,7 +210,7 @@ fn a_hundred_thousand_repeats_are_one_line_and_cost_what_a_plain_read_costs() {
     assert_eq!(doc.fonts.len(), 1);
     assert_eq!(
         note(&repeats),
-        [NOT_KEPT_HEAD.to_owned(), "99999 font declarations that repeat a name, which DiaCraft's one table of fonts holds once".to_owned()]
+        [NOT_KEPT_HEAD.to_owned(), "99999 font declarations that repeat a name, which RDrawCraft's one table of fonts holds once".to_owned()]
     );
     const N: usize = 60_000;
     let (_, repeats) = read_ok(&many_faces(N, true));
@@ -276,9 +276,10 @@ fn many_masters(n: usize) -> Vec<u8> {
 fn kept_master_pages_are_written_in_linear_steps() {
     let cost = |n: usize| {
         let (doc, _) = read_ok(&many_masters(n));
-        let written = diacraft_odg::write_with(&doc, None, &diacraft_odg::WriteOptions::default()).unwrap_or_else(|e| panic!("{e}"));
+        let written = rdrawcraft_odg::write_with(&doc, None, &rdrawcraft_odg::WriteOptions::default()).unwrap_or_else(|e| panic!("{e}"));
         let styles =
-            String::from_utf8(diacraft_odg::Package::read(&written.bytes, &Limits::default()).unwrap().part("styles.xml").unwrap().to_vec()).unwrap();
+            String::from_utf8(rdrawcraft_odg::Package::read(&written.bytes, &Limits::default()).unwrap().part("styles.xml").unwrap().to_vec())
+                .unwrap();
         assert_eq!(styles.matches("<style:master-page ").count(), 2 * n, "every master page is written");
         assert_eq!(styles.matches("<presentation:notes/>").count(), n, "with its child");
         written.work.steps_used()

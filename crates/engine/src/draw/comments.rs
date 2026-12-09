@@ -10,7 +10,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use diacraft_doc::{Document, SheetRef, TextPart};
+use rdrawcraft_doc::{Document, SheetRef, TextPart};
 
 use super::read::Reader;
 use super::scan::scan;
@@ -87,7 +87,7 @@ pub fn shape_facts(doc: &Document, page: u32, wanted: &HashSet<u32>) -> Result<H
 
 /// What a save as an `.odg` says of the comments: **an `.odg` holds a page's comments as `office:annotation` elements** (their authors, dates, text, threads, Done marks
 /// and the shapes they are on), so most of what a drawing has of them is written. What it has no place for is told: the data a VSDX file kept beside a comment or its author (the
-/// author's resolution number, e-mail and SIP addresses, a comment's kind but the plain one, `AutoCommentType` 0, which every comment DiaCraft makes has) and the setting that hides
+/// author's resolution number, e-mail and SIP addresses, a comment's kind but the plain one, `AutoCommentType` 0, which every comment RDrawCraft makes has) and the setting that hides
 /// the markers. `None` when nothing of that is held.
 #[must_use]
 pub fn odg_words(doc: &Document) -> Option<String> {
@@ -112,7 +112,7 @@ pub fn odg_words(doc: &Document) -> Option<String> {
         left_out.push("the setting that hides the markers of the comments".to_owned());
     }
     Some(format!(
-        "an .odg file holds a comment's author, date, text, replies, Done mark and shape, but not {}: the drawing keeps {}, and a save as .diacraft or .vsdx writes {}",
+        "an .odg file holds a comment's author, date, text, replies, Done mark and shape, but not {}: the drawing keeps {}, and a save as .rdrawcraft or .vsdx writes {}",
         left_out.join(", "),
         if left_out.len() == 1 { "it" } else { "them" },
         if left_out.len() == 1 { "it" } else { "them" }

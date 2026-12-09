@@ -6,8 +6,8 @@
 //! * percentages compare as numbers;
 //! * the refusal of a side's budget says what it is, and the budget charges what a copy makes and not the white space inside a flat file's own data.
 
-use diacraft_container::canon::Found;
-use diacraft_odg::{Limits, compare_content};
+use rdrawcraft_container::canon::Found;
+use rdrawcraft_odg::{Limits, compare_content};
 
 use crate::build::{DRAWING, manifest, write};
 use crate::canon::{diff, differs, graphic, only, same};
@@ -164,7 +164,7 @@ fn flats_of(d: &Drawing, styles_piece: &str, content_piece: &str, container: &st
     out
 }
 
-fn marked(d: &diacraft_container::canon::ContentDiff) -> bool {
+fn marked(d: &rdrawcraft_container::canon::ContentDiff) -> bool {
     d.shown.iter().any(|x| x.found == Found::Attribute && x.path.ends_with("@part-name-clash-0"))
 }
 

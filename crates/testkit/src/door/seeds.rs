@@ -3,7 +3,7 @@
 //! * `.vsdx`: packages made with [`VsdxBuilder`] (a small drawing, one with a little of everything the reader reads, and one with masters and styles that inherit);
 //! * `.odg` and `.fodg`: drawings written by hand from the OASIS standard (a plain page and one with groups, a frame, a connector glued to shapes and styles that name their parents),
 //!   as a package and as one flat document;
-//! * `.diacraft`: what the engine writes from the drawings above (the whole-model codec's output), so that the seeds hold what a real save holds, held data of the other formats
+//! * `.rdrawcraft`: what the engine writes from the drawings above (the whole-model codec's output), so that the seeds hold what a real save holds, held data of the other formats
 //!   included;
 //! * draw.io (`mxfile`): pages of cells, plain, compressed and several to a file.
 //!
@@ -102,7 +102,7 @@ fn native_chain(k: usize, n: usize) -> String {
     )
 }
 
-/// The whole-model codec's XML: the cells of the ShapeSheet under the prefix of DiaCraft's namespace, shapes in shapes, styles and masters named by `id`.
+/// The whole-model codec's XML: the cells of the ShapeSheet under the prefix of RDrawCraft's namespace, shapes in shapes, styles and masters named by `id`.
 pub const NATIVE_PROFILE: Profile = Profile {
     cell: Some(CellNames { element: "diacraft:Cell", name: "N", value: "V", formula: "F" }),
     refs: &[
@@ -179,7 +179,7 @@ fn vsdx_rich() -> Vec<u8> {
         .more_styles(r#"<StyleSheet ID="1" LineStyle="0"><Cell N="LineWeight" V="1" F="THEMEVAL()"/></StyleSheet>"#)
         .document_sheet(r#"<Cell N="DocLangID" V="1033"/>"#)
         .theme(theme.as_bytes())
-        .solution("DiaCraft", "<SolutionXML Name=\"DiaCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\" dc:version=\"1\"/></SolutionXML>")
+        .solution("RDrawCraft", "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\" dc:version=\"1\"/></SolutionXML>")
         .master(MasterSpec::new(1, "M").shapes(r#"<Shape ID="4"><Cell N="PinX" V="1" F="Width/2"/></Shape>"#).icon("AAAB"))
         .page(
             sized_page(1, "P")
@@ -360,7 +360,7 @@ fn odg_flat(pages: &str) -> String {
     )
 }
 
-/// The packaged `.odg` seeds: a plain page, two pages with groups, a frame and more kinds of shape, and one the engine writes from the model (with DiaCraft's own data in it).
+/// The packaged `.odg` seeds: a plain page, two pages with groups, a frame and more kinds of shape, and one the engine writes from the model (with RDrawCraft's own data in it).
 pub fn odg() -> Vec<Seed> {
     let mut seeds = vec![
         Seed::package("odg-plain", "odg", odg_package(&plain_pages()), ODG_PROFILE),
@@ -378,19 +378,19 @@ pub fn fodg() -> Vec<Seed> {
     ]
 }
 
-// ---------------------------------------------------------------------------------------------------------------- DiaCraft
+// ---------------------------------------------------------------------------------------------------------------- RDrawCraft
 
-/// The `.diacraft` seeds: what the engine writes from a small VSDX drawing, from one with a little of everything, from one with styles that inherit, and from an `.odg` drawing
+/// The `.rdrawcraft` seeds: what the engine writes from a small VSDX drawing, from one with a little of everything, from one with styles that inherit, and from an `.odg` drawing
 /// (which carries the held data of the other format).
-pub fn diacraft() -> Vec<Seed> {
+pub fn rdrawcraft() -> Vec<Seed> {
     let mut seeds = Vec::new();
     for (name, from, bytes) in [
-        ("diacraft-small", "vsdx", vsdx_small()),
-        ("diacraft-rich", "vsdx", vsdx_rich()),
-        ("diacraft-styles", "vsdx", vsdx_styles()),
-        ("diacraft-from-odg", "odg", odg_package(&rich_pages())),
+        ("rdrawcraft-small", "vsdx", vsdx_small()),
+        ("rdrawcraft-rich", "vsdx", vsdx_rich()),
+        ("rdrawcraft-styles", "vsdx", vsdx_styles()),
+        ("rdrawcraft-from-odg", "odg", odg_package(&rich_pages())),
     ] {
-        seeds.push(Seed::package(name, "diacraft", converted(&bytes, from, "diacraft"), NATIVE_PROFILE));
+        seeds.push(Seed::package(name, "rdrawcraft", converted(&bytes, from, "rdrawcraft"), NATIVE_PROFILE));
     }
     seeds
 }
@@ -433,8 +433,8 @@ mod tests {
         assert_eq!(odg().len(), 3, "two by hand and one from the engine");
         assert!(odg().iter().all(|s| s.archive.is_some()));
         assert!(fodg().iter().all(|s| s.archive.is_none() && String::from_utf8_lossy(&s.bytes).contains("<office:document ")));
-        assert_eq!(diacraft().len(), 4);
-        assert!(diacraft().iter().all(|s| s.archive.is_some()));
+        assert_eq!(rdrawcraft().len(), 4);
+        assert!(rdrawcraft().iter().all(|s| s.archive.is_some()));
         assert!(drawio().iter().all(|s| s.archive.is_none() && String::from_utf8_lossy(&s.bytes).contains("<mxfile")));
     }
 
@@ -445,6 +445,6 @@ mod tests {
         assert_eq!(names(drawio()), names(drawio()));
         // The seeds the engine writes too (a time that a save writes is pinned): a case is replayed from its number alone, in another run.
         assert_eq!(names(odg()), names(odg()));
-        assert_eq!(names(diacraft()), names(diacraft()));
+        assert_eq!(names(rdrawcraft()), names(rdrawcraft()));
     }
 }

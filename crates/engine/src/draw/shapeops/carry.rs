@@ -18,9 +18,9 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, Row, Section, Value};
-use diacraft_geom::{GeomRow, Nurbs, Polyline};
 use kurbo::{Affine, Point};
+use rdrawcraft_doc::{Cell, Row, Section, Value};
+use rdrawcraft_geom::{GeomRow, Nurbs, Polyline};
 
 use super::operand::Sect;
 use super::rows::{Frame, flagged, length, plain, share_text};
@@ -123,7 +123,7 @@ pub(crate) fn carry(rows: &[GeomRow], size: (f64, f64), map: Affine) -> Vec<CRow
 fn row(ix: u32, row_type: &str, cells: Vec<(&str, Cell)>) -> Arc<Row> {
     let mut row = Row { ix: Some(ix), row_type: Some(Arc::from(row_type)), ..Row::default() };
     for (name, cell) in cells {
-        row.cells.insert(diacraft_doc::CellName::new(name), cell);
+        row.cells.insert(rdrawcraft_doc::CellName::new(name), cell);
     }
     Arc::new(row)
 }
@@ -225,7 +225,7 @@ pub(crate) fn row_of(carried: &CRow, ix: u32, frame: &Frame) -> Arc<Row> {
 pub(super) fn section_of(rows: &[CRow], from: &Sect, frame: &Frame, ix: u32) -> Section {
     let mut section = flagged(ix, from.flags.no_fill);
     for (name, on) in [("NoLine", from.flags.no_line), ("NoSnap", from.no_snap), ("NoQuickDrag", from.no_quick_drag)] {
-        section.cells.insert(diacraft_doc::CellName::new(name), plain(if on { 1.0 } else { 0.0 }));
+        section.cells.insert(rdrawcraft_doc::CellName::new(name), plain(if on { 1.0 } else { 0.0 }));
     }
     for (i, carried) in rows.iter().enumerate() {
         section.rows.push(row_of(carried, u32::try_from(i + 1).unwrap_or(u32::MAX), frame));

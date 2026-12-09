@@ -7,14 +7,14 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use diacraft_engine::Session;
-use diacraft_engine::draw::text_view;
-use diacraft_render::Rendered;
-use diacraft_ui_egui::render_worker::{Drawer, Job, MakeDrawer, bundled_drawer};
-use diacraft_ui_egui::theme::Tokens;
-use diacraft_ui_egui::{DiacraftApp, FilePicker, SavePicker};
 use egui::{Event, Key, Modifiers, PointerButton, Pos2, Rect, Shape, ViewportCommand, ViewportEvent, ViewportId};
 use egui_kittest::kittest::Queryable;
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::text_view;
+use rdrawcraft_render::Rendered;
+use rdrawcraft_ui_egui::render_worker::{Drawer, Job, MakeDrawer, bundled_drawer};
+use rdrawcraft_ui_egui::theme::Tokens;
+use rdrawcraft_ui_egui::{FilePicker, RdrawcraftApp, SavePicker};
 use serde_json::json;
 
 use crate::editing::{click_at, frame_of, key, key_without_waiting, shape_ids, type_text};
@@ -28,25 +28,25 @@ const LABEL: u32 = 1;
 const AT: (f64, f64) = (3.0, 6.0);
 
 /// Writes the labelled drawing to `dir` and opens it in a window at 100% zoom, with `build` giving the app its options.
-pub fn labelled_window(dir: &TempDir, build: impl FnOnce(DiacraftApp) -> DiacraftApp) -> (Window, PathBuf) {
+pub fn labelled_window(dir: &TempDir, build: impl FnOnce(RdrawcraftApp) -> RdrawcraftApp) -> (Window, PathBuf) {
     let path = fixture::write(dir.path(), "labelled.vsdx", &fixture::labelled_vsdx());
     let mut session = Session::new();
     session.execute("file.open", &json!({"path": path.to_str().unwrap()})).unwrap();
-    let mut w = fast_window(build(DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer())), [1280.0, 900.0]);
+    let mut w = fast_window(build(RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer())), [1280.0, 900.0]);
     w.rest();
     run_command(&mut w, "view.zoom", json!({"percent": 100}));
     (w, path)
 }
 
 /// The text of shape `LABEL` on page `page`, as an editor sees it.
-fn view(w: &Window, page: u32) -> diacraft_engine::draw::TextView {
+fn view(w: &Window, page: u32) -> rdrawcraft_engine::draw::TextView {
     text_view(w.state().session().document().unwrap(), page, LABEL).unwrap()
 }
 
 /// The first page's XML as it was saved to `path`.
 pub fn page_xml(path: &Path) -> String {
     let bytes = std::fs::read(path).unwrap();
-    let package = diacraft_opc::Package::read(&bytes, &diacraft_opc::Limits::default()).unwrap();
+    let package = rdrawcraft_opc::Package::read(&bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     String::from_utf8(package.part("/visio/pages/page1.xml").unwrap().to_vec()).unwrap()
 }
 
@@ -423,12 +423,12 @@ const CENTRED: u32 = 2;
 const EMPTY: (f64, f64) = (5.5, 3.0);
 
 /// A window of 1600 by 1100 points on the drawing of text blocks at `percent` zoom, its textures kept for the software painter.
-fn blocks_window(dir: &TempDir, percent: u32, build: impl FnOnce(DiacraftApp) -> DiacraftApp) -> (Window, Textures) {
+fn blocks_window(dir: &TempDir, percent: u32, build: impl FnOnce(RdrawcraftApp) -> RdrawcraftApp) -> (Window, Textures) {
     let path = fixture::write(dir.path(), "blocks.vsdx", &fixture::text_blocks_vsdx());
     let mut session = Session::new();
     session.execute("file.open", &json!({"path": path.to_str().unwrap()})).unwrap();
     let textures = Textures::default();
-    let app = build(DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()));
+    let app = build(RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()));
     let mut w = fast_window_with(app, [1600.0, 1100.0], textures.clone());
     w.rest();
     run_command(&mut w, "view.zoom", json!({"percent": percent}));
@@ -451,7 +451,7 @@ fn settle(w: &mut Window) {
 /// The rectangle of a shape's text block on the screen, from where the engine says the block is.
 fn block_rect(w: &Window, id: u32) -> Rect {
     let doc = w.state().session().document().unwrap();
-    let place = diacraft_engine::draw::text_block_place(doc, 1, id).unwrap();
+    let place = rdrawcraft_engine::draw::text_block_place(doc, 1, id).unwrap();
     let points: Vec<Pos2> = place.corners.iter().map(|(x, y)| crate::editing::at(w, *x, *y)).collect();
     points.iter().skip(1).fold(Rect::from_min_max(points[0], points[0]), |r, p| r.union(Rect::from_min_max(*p, *p)))
 }
@@ -588,7 +588,7 @@ fn typing_on_a_selected_shape_shows_a_blinking_caret_after_the_first_letter() {
         assert!(blinks_at(&mut w, 2));
         click_at(&mut w, EMPTY.0, EMPTY.1);
         assert!(!editing(&w));
-        let label = |w: &Window| diacraft_ui_egui::edit::plain_text(w.state().session().document().unwrap(), 1, CENTRED);
+        let label = |w: &Window| rdrawcraft_ui_egui::edit::plain_text(w.state().session().document().unwrap(), 1, CENTRED);
         assert_eq!(label(&w), "xy");
         run_command(&mut w, "edit.undo", json!({}));
         assert_eq!(label(&w), "Gate", "one undo restores the original label");
@@ -622,7 +622,7 @@ fn dragging_a_new_text_box_starts_with_a_blinking_caret_on_the_empty_line() {
         key(&mut w, Key::Escape, Modifiers::NONE);
         assert!(!editing(&w));
         let [id] = w.state().selection() else { panic!("the new box is selected") };
-        assert_eq!(diacraft_ui_egui::edit::plain_text(w.state().session().document().unwrap(), 1, *id), "x");
+        assert_eq!(rdrawcraft_ui_egui::edit::plain_text(w.state().session().document().unwrap(), 1, *id), "x");
     }
 }
 
@@ -653,7 +653,7 @@ fn clipped_caret_and_selection_are_excluded_from_visibility_checks() {
             painter.rect_filled(rect(20.0, 20.0, 60.0, 40.0), 0.0, t.text_selection);
             painter.rect_filled(rect(22.0, 45.0, 24.0, 85.0), 0.0, t.text_caret);
         },
-        DiacraftApp::new(Session::new(), None),
+        RdrawcraftApp::new(Session::new(), None),
     );
     assert!(carets(&w, rect(42.0, 15.0, 58.0, 45.0)).is_empty(), "the stroke is wholly clipped");
     assert_eq!(carets(&w, rect(20.0, 40.0, 28.0, 75.0)).len(), 1, "part of the filled caret is visible");
@@ -693,7 +693,7 @@ fn f2_opens_with_all_the_text_selected_pale_blue_and_no_caret_until_the_next_key
     w.step();
     let seen = carets(&w, block);
     assert!(!seen.is_empty(), "the next editing key shows the caret");
-    assert!(seen.iter().all(|(_, colour)| *colour == Tokens::light().accent), "in DiaCraft's teal: {seen:?}");
+    assert!(seen.iter().all(|(_, colour)| *colour == Tokens::light().accent), "in RDrawCraft's teal: {seen:?}");
 }
 
 #[test]
@@ -714,7 +714,7 @@ fn a_double_click_opens_with_all_the_text_selected_and_no_caret_until_the_next_c
     assert!(editing(&w), "a click in the text keeps the editor open");
     let seen = carets(&w, block);
     assert!(!seen.is_empty(), "and shows the caret");
-    assert!(seen.iter().all(|(_, colour)| *colour == Tokens::light().accent), "in DiaCraft's teal: {seen:?}");
+    assert!(seen.iter().all(|(_, colour)| *colour == Tokens::light().accent), "in RDrawCraft's teal: {seen:?}");
 }
 
 #[test]
@@ -974,7 +974,7 @@ fn a_settled_window_with_the_old_page_has_no_committed_reference() {
     struct RefuseEdit(Box<dyn Drawer>);
     impl Drawer for RefuseEdit {
         fn draw(&mut self, job: &Job) -> Rendered {
-            if diacraft_ui_egui::edit::plain_text(&job.doc, job.page, CENTRED) == "Changed" {
+            if rdrawcraft_ui_egui::edit::plain_text(&job.doc, job.page, CENTRED) == "Changed" {
                 return Rendered { rgba_premul: Vec::new(), width: 0, height: 0, skipped: Vec::new() };
             }
             self.0.draw(job)
@@ -986,7 +986,7 @@ fn a_settled_window_with_the_old_page_has_no_committed_reference() {
     press_f2(&mut w, CENTRED);
     type_text(&mut w, "Changed");
     key(&mut w, Key::Escape, Modifiers::NONE);
-    assert_eq!(diacraft_ui_egui::edit::plain_text(w.state().session().document().unwrap(), 1, CENTRED), "Changed");
+    assert_eq!(rdrawcraft_ui_egui::edit::plain_text(w.state().session().document().unwrap(), 1, CENTRED), "Changed");
     assert!(committed_reference(&mut w, &textures, previous).is_none(), "the settled frame still uses the old page");
 }
 
@@ -1029,7 +1029,7 @@ fn leaving_shows_the_new_text_at_once(how: &str, leave: fn(&mut Window)) {
     }
     run_command(&mut w, "edit.undo", json!({}));
     let doc = w.state().session().document().unwrap();
-    assert_eq!(diacraft_ui_egui::edit::plain_text(doc, 1, CENTRED), "Process", "{how}: one undo gives the text back");
+    assert_eq!(rdrawcraft_ui_egui::edit::plain_text(doc, 1, CENTRED), "Process", "{how}: one undo gives the text back");
     assert!(!w.state().is_dirty(), "{how}: and the drawing is as it was opened");
 }
 
@@ -1051,7 +1051,7 @@ fn a_click_on_the_page_shows_the_new_text_in_the_first_frame_and_one_undo_takes_
     });
 }
 
-/// Pictures of the editor as DiaCraft draws it, written to the folder `INLINE_TEXT_DUMP` names, for a person to look at: the first frame after F2, the caret, text typed,
+/// Pictures of the editor as RDrawCraft draws it, written to the folder `INLINE_TEXT_DUMP` names, for a person to look at: the first frame after F2, the caret, text typed,
 /// the first frame after leaving, light letters on a dark fill selected, a turned shape and a label with a field. Not a test of anything.
 #[test]
 #[ignore = "writes pictures of the text editor to INLINE_TEXT_DUMP, for a person to look at"]
@@ -1097,7 +1097,7 @@ fn a_look_at_the_editor() {
     let mut session = Session::new();
     session.execute("file.open", &json!({"path": path.to_str().unwrap()})).unwrap();
     let textures = Textures::default();
-    let app = DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer());
+    let app = RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer());
     let mut w = fast_window_with(app, [1280.0, 900.0], textures.clone());
     w.rest();
     w.rest();

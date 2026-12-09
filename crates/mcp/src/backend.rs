@@ -1,4 +1,4 @@
-//! Where a tool call ends up: this process's own session, or a running DiaCraft app.
+//! Where a tool call ends up: this process's own session, or a running RDrawCraft app.
 //!
 //! Both answer the control channel's method names (`docs/control-protocol.md`), so a tool is written once:
 //!
@@ -7,15 +7,15 @@
 //! - [`Backend::Remote`] holds a [`ControlClient`], one connection to the app's loopback port.
 //!
 //! The one rule that matters about the app is who it is: another craft app may be listening on the port the
-//! documentation names, and a command meant for DiaCraft must never run in it. [`ControlClient`] asks `ui.inspect`
+//! documentation names, and a command meant for RDrawCraft must never run in it. [`ControlClient`] asks `ui.inspect`
 //! before it sends anything else, on every connection it opens, and speaks only to a program that answers
-//! `{"app": "diacraft"}`.
+//! `{"app": "rdrawcraft"}`.
 
 use std::io::{self, BufRead, BufReader, Read, Write};
 use std::net::{TcpStream, ToSocketAddrs};
 use std::time::{Duration, Instant};
 
-use diacraft_engine::{Session, shown};
+use rdrawcraft_engine::{Session, shown};
 use serde_json::{Map, Value, json};
 
 /// Where the app's control channel is, by the documentation: the loopback, port 7997.
@@ -38,7 +38,7 @@ const MOST_ADDRESSES: usize = 8;
 pub enum Backend {
     /// This process's own session, with no window.
     Headless(Box<Session>),
-    /// A running DiaCraft app.
+    /// A running RDrawCraft app.
     Remote(ControlClient),
 }
 
@@ -57,12 +57,12 @@ impl Backend {
     /// or where the app is, whose own roots `ui_inspect` tells (`automation`).
     pub fn describe(&self) -> String {
         match self {
-            Backend::Headless(_) => match diacraft_engine::file_access::current() {
+            Backend::Headless(_) => match rdrawcraft_engine::file_access::current() {
                 Some(roots) => format!("headless (no window); files are kept to the folders granted: {}", roots.describe()),
                 None => "headless (no window); files are not limited to any folder".to_owned(),
             },
             Backend::Remote(client) => {
-                format!("the DiaCraft app at {} (the folders it may read and write are in ui_inspect, automation)", shown(client.addr(), MOST_NAME))
+                format!("the RDrawCraft app at {} (the folders it may read and write are in ui_inspect, automation)", shown(client.addr(), MOST_NAME))
             }
         }
     }
@@ -120,8 +120,8 @@ fn headless_call(session: &mut Session, method: &str, params: &Value) -> Result<
     }
 }
 
-/// The app's address if it is DiaCraft and answers; a headless session, with the reason, if not. This is the
-/// default of `diacraft-cli mcp`: it asks once, and never drives anything else.
+/// The app's address if it is RDrawCraft and answers; a headless session, with the reason, if not. This is the
+/// default of `rdrawcraft-cli mcp`: it asks once, and never drives anything else.
 pub fn connect_or_headless(addr: &str) -> (Backend, Option<ConnectError>) {
     match ControlClient::connect(addr) {
         Ok(client) => (Backend::Remote(client), None),
@@ -129,17 +129,17 @@ pub fn connect_or_headless(addr: &str) -> (Backend, Option<ConnectError>) {
     }
 }
 
-/// Why there is no connection to DiaCraft.
+/// Why there is no connection to RDrawCraft.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum ConnectError {
     /// Nothing answered the way a control channel does: nothing listens there, or it did not answer in time or in
     /// JSON lines.
-    #[error("cannot reach a DiaCraft control channel: {0}")]
+    #[error("cannot reach a RDrawCraft control channel: {0}")]
     Refused(String),
-    /// Something answered, and it is not DiaCraft. `app` is what it says it is (`unknown` when it says nothing
+    /// Something answered, and it is not RDrawCraft. `app` is what it says it is (`unknown` when it says nothing
     /// usable), escaped. It was sent the question who it is and nothing else.
-    #[error("not DiaCraft: the program that answers there says it is `{app}`; nothing was sent to it but the question who it is")]
-    NotDiacraft { app: String },
+    #[error("not RDrawCraft: the program that answers there says it is `{app}`; nothing was sent to it but the question who it is")]
+    NotRdrawcraft { app: String },
 }
 
 /// The limits of a connection to the app.
@@ -286,7 +286,7 @@ fn error_text(reply: &Value) -> String {
     shown(reply.get("error").and_then(Value::as_str).unwrap_or("unknown error"), MOST_ERROR)
 }
 
-/// Opens a connection to `addr` and checks that DiaCraft is on the other end.
+/// Opens a connection to `addr` and checks that RDrawCraft is on the other end.
 fn open(addr: &str, config: &ClientConfig) -> Result<Conn, ConnectError> {
     let refused = |why: String| ConnectError::Refused(format!("{why} (at {})", shown(addr, MOST_NAME)));
     let candidates = addr.to_socket_addrs().map_err(|e| refused(format!("the address does not resolve: {e}")))?;
@@ -319,13 +319,13 @@ fn open(addr: &str, config: &ClientConfig) -> Result<Conn, ConnectError> {
     }
     let named = reply.get("result").and_then(|r| r.get("app")).and_then(Value::as_str);
     match (reply.get("ok"), named) {
-        (Some(Value::Bool(true)), Some("diacraft")) => Ok(conn),
-        (Some(Value::Bool(true)), Some(other)) => Err(ConnectError::NotDiacraft { app: shown(other, MOST_NAME) }),
-        _ => Err(ConnectError::NotDiacraft { app: "unknown".to_owned() }),
+        (Some(Value::Bool(true)), Some("rdrawcraft")) => Ok(conn),
+        (Some(Value::Bool(true)), Some(other)) => Err(ConnectError::NotRdrawcraft { app: shown(other, MOST_NAME) }),
+        _ => Err(ConnectError::NotRdrawcraft { app: "unknown".to_owned() }),
     }
 }
 
-/// A connection to a running DiaCraft app's control channel (`docs/control-protocol.md`).
+/// A connection to a running RDrawCraft app's control channel (`docs/control-protocol.md`).
 ///
 /// The app closes a connection that has been idle for five minutes, so a call first looks whether its connection is
 /// still open and, if not, opens another and checks again who answers. Calls are one at a time: a request is sent,
@@ -343,7 +343,7 @@ impl ControlClient {
         ControlClient::connect_with(addr, ClientConfig::default())
     }
 
-    /// Connects to `addr` with these limits. Fails with [`ConnectError::NotDiacraft`] when another program answers.
+    /// Connects to `addr` with these limits. Fails with [`ConnectError::NotRdrawcraft`] when another program answers.
     pub fn connect_with(addr: &str, config: ClientConfig) -> Result<ControlClient, ConnectError> {
         let conn = open(addr, &config)?;
         // Request 1 was the question who answers.
@@ -367,24 +367,24 @@ impl ControlClient {
         }
         request.push(b'\n');
         self.ensure_open().map_err(|why| match why {
-            ConnectError::NotDiacraft { app } => {
-                format!("the program at {addr} is no longer DiaCraft (it says it is `{app}`); `{name}`: nothing was sent")
+            ConnectError::NotRdrawcraft { app } => {
+                format!("the program at {addr} is no longer RDrawCraft (it says it is `{app}`); `{name}`: nothing was sent")
             }
             // The reason already says where (`... (at 127.0.0.1:7997)`).
-            ConnectError::Refused(why) => format!("DiaCraft is not reachable: {why}; `{name}`: nothing was sent"),
+            ConnectError::Refused(why) => format!("RDrawCraft is not reachable: {why}; `{name}`: nothing was sent"),
         })?;
         let id = self.next_id;
         self.next_id = self.next_id.saturating_add(1);
         let (reply_within, max_reply) = (self.config.reply, self.config.max_reply);
         let Some(conn) = self.conn.as_mut() else {
-            return Err(format!("DiaCraft at {addr}: there is no connection (please report this bug); `{name}`: nothing was sent"));
+            return Err(format!("RDrawCraft at {addr}: there is no connection (please report this bug); `{name}`: nothing was sent"));
         };
         let reply = match conn.roundtrip(&request, reply_within, max_reply) {
             Ok(reply) => reply,
             Err(e) => {
                 self.conn = None;
                 return Err(format!(
-                    "DiaCraft at {addr}: `{name}` failed: {e}; the operation may have completed, so look at the document before trying again"
+                    "RDrawCraft at {addr}: `{name}` failed: {e}; the operation may have completed, so look at the document before trying again"
                 ));
             }
         };
@@ -398,12 +398,12 @@ impl ControlClient {
         // full or the line is over its limit. Nothing ran. The app hangs up after it, so the next call opens a new connection.
         if turned_away(&reply) {
             self.conn = None;
-            return Err(format!("DiaCraft at {addr} refused `{name}`: {}; nothing was run", error_text(&reply)));
+            return Err(format!("RDrawCraft at {addr} refused `{name}`: {}; nothing was run", error_text(&reply)));
         }
         if reply.get("id") != Some(&json!(id)) {
             self.conn = None;
             return Err(format!(
-                "DiaCraft at {addr}: the reply to `{name}` is for another request (expected id {id}); the connection was dropped; the operation may have completed, so look at the document before trying again"
+                "RDrawCraft at {addr}: the reply to `{name}` is for another request (expected id {id}); the connection was dropped; the operation may have completed, so look at the document before trying again"
             ));
         }
         match reply.get("ok").and_then(Value::as_bool) {
@@ -412,7 +412,7 @@ impl ControlClient {
             None => {
                 self.conn = None;
                 Err(format!(
-                    "DiaCraft at {addr}: the reply to `{name}` says neither ok nor not ok; the connection was dropped; the operation may have completed"
+                    "RDrawCraft at {addr}: the reply to `{name}` says neither ok nor not ok; the connection was dropped; the operation may have completed"
                 ))
             }
         }
@@ -428,7 +428,7 @@ impl ControlClient {
         // Said out loud, because a quiet reconnect would hide a restart: the app that answers may be a new one with another
         // document, where the page a command names by its id is not the page the earlier commands meant.
         log::warn!(
-            "the connection to the DiaCraft app at {} was gone and has been opened again; if the app was restarted its document is a different one, so look at it (doc_inspect) before using ids from before",
+            "the connection to the RDrawCraft app at {} was gone and has been opened again; if the app was restarted its document is a different one, so look at it (doc_inspect) before using ids from before",
             shown(&self.addr, MOST_NAME)
         );
         Ok(())

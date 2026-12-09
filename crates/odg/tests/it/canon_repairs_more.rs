@@ -7,9 +7,9 @@
 //! * a flat file can never carry the marker a package's joined root puts on what a flat file has no place for;
 //! * a single picture of three quarters of the side budget is refused: the copy is charged as the base64 it makes.
 
-use diacraft_container::canon::{ContentDiff, Found};
-use diacraft_container::xml::{self, Node, write_element};
-use diacraft_odg::{Limits, compare_content};
+use rdrawcraft_container::canon::{ContentDiff, Found};
+use rdrawcraft_container::xml::{self, Node, write_element};
+use rdrawcraft_odg::{Limits, compare_content};
 
 use crate::build::{DRAWING, package, replace};
 use crate::canon::{differs, graphic, only, same};

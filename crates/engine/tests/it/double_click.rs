@@ -3,9 +3,9 @@
 //! No group window exists, so a group whose cell calls `OPENGROUPWIN()` is told so and a shape that is no group is left alone; every other cell is the default. The window's
 //! own tests (`crates/ui-egui/tests/it/group_text.rs`) hold what the person sees; these hold the reading of the cell.
 
-use diacraft_engine::doc::Document;
-use diacraft_engine::draw::double_click::{DoubleClick, NO_GROUP_WINDOWS, on_double_click};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_engine::doc::Document;
+use rdrawcraft_engine::draw::double_click::{DoubleClick, NO_GROUP_WINDOWS, on_double_click};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder};
 
 fn page_with(shape: ShapeBuilder) -> Document {
     DocBuilder::new().page(1, PageBuilder::new().shape(shape)).build()
@@ -48,7 +48,7 @@ fn the_cell_is_read_through_the_master() {
     assert_eq!(on_double_click(&doc, 1, 10), DoubleClick::GroupWindow);
 }
 
-/// The formula is walked with a stack of its own: a chain as deep as the parser lets a tree be (`diacraft_formula::MAX_DEPTH`, 512) that ends in the call is found, a chain that
+/// The formula is walked with a stack of its own: a chain as deep as the parser lets a tree be (`rdrawcraft_formula::MAX_DEPTH`, 512) that ends in the call is found, a chain that
 /// has no call is not, and a chain past the depth does not parse and is the default.
 #[test]
 fn a_chain_as_deep_as_a_formula_goes_is_walked_and_a_deeper_one_is_the_default() {

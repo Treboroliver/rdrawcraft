@@ -4,8 +4,8 @@
 //! The engine counts the calls and says them in the edit's answer (`crates/engine/tests/it/setf_edit.rs`); what these tests hold is the window's part: every command it runs, the
 //! ShapeSheet window's commit included, puts the words in the status bar, and the next thing done takes them away.
 
-use diacraft_doc::RowKey;
-use diacraft_testkit::build::ShapeBuilder;
+use rdrawcraft_doc::RowKey;
+use rdrawcraft_testkit::build::ShapeBuilder;
 use serde_json::json;
 
 use crate::sheet_window::{one_page, window_on};

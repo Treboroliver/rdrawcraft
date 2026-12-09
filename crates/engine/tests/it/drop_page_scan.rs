@@ -1,12 +1,12 @@
 //! A drop on a large page reads a bounded part of the page's list, however many shapes the page holds.
 //!
-//! The cost is counted, never timed: `diacraft_doc::work::list_reads` counts every element read out of a shared list (the shapes of a page, of a master and of a group among them), and a
+//! The cost is counted, never timed: `rdrawcraft_doc::work::list_reads` counts every element read out of a shared list (the shapes of a page, of a master and of a group among them), and a
 //! count does not move with the load of the machine, as a time does. The timed twin is ignored and asserts nothing about time.
 
 use std::sync::Arc;
 
-use diacraft_doc::{CHUNK, Cell, CellAddr, Owner, RowKey, Shape, ShapeList, ShapeRef, SheetRef, Value};
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_doc::{CHUNK, Cell, CellAddr, Owner, RowKey, Shape, ShapeList, ShapeRef, SheetRef, Value};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value as Json, json};
 
 use crate::container::members;
@@ -67,9 +67,9 @@ fn most_read(s: &mut Session, params: &Json) -> u64 {
     run(s, "shape.drop", params.clone());
     (0..REPEATS)
         .map(|_| {
-            diacraft_doc::work::reset();
+            rdrawcraft_doc::work::reset();
             run(s, "shape.drop", params.clone());
-            diacraft_doc::work::list_reads()
+            rdrawcraft_doc::work::list_reads()
         })
         .max()
         .unwrap()
@@ -134,9 +134,9 @@ fn a_repeated_drop_on_a_drawing_that_was_saved_and_opened_reads_the_same_of_2000
         .into_iter()
         .map(|n| {
             let mut s = page_of(n, |_| {});
-            let dir = std::env::temp_dir().join(format!("diacraft-drop-page-scan-{}-{n}", std::process::id()));
+            let dir = std::env::temp_dir().join(format!("rdrawcraft-drop-page-scan-{}-{n}", std::process::id()));
             std::fs::create_dir_all(&dir).unwrap();
-            let path = dir.join("big.diacraft");
+            let path = dir.join("big.rdrawcraft");
             run(&mut s, "file.save_as", json!({"path": path}));
             run(&mut s, "file.open", json!({"path": path}));
             let read = most_read(&mut s, &plain());
@@ -283,7 +283,7 @@ fn a_drop_into_a_package_container_dropped_from_its_master_joins_it() {
 }
 
 /// The timed twin: the milliseconds of a repeated drop on pages of [`SMALL`] and [`BIG`] shapes, with no container and with one, printed and held to nothing (a page that holds a container is
-/// still read whole by a drop). Run it alone: `cargo nextest run -p diacraft-engine --run-ignored only --no-capture time_a_repeated_drop`.
+/// still read whole by a drop). Run it alone: `cargo nextest run -p rdrawcraft-engine --run-ignored only --no-capture time_a_repeated_drop`.
 #[test]
 #[ignore = "a timing, for a person to read: run it alone"]
 fn time_a_repeated_drop_on_pages_of_2000_and_20000_shapes() {

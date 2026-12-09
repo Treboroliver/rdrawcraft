@@ -1,7 +1,7 @@
 //! Folding text for matching, and cutting a query (design section 5.2).
 
-use diacraft_help::fold::{Casing, cut_query, fold, query_words};
-use diacraft_help::{MAX_QUERY_CHARS, MAX_QUERY_WORDS};
+use rdrawcraft_help::fold::{Casing, cut_query, fold, query_words};
+use rdrawcraft_help::{MAX_QUERY_CHARS, MAX_QUERY_WORDS};
 
 #[test]
 fn text_is_lowercased_decomposed_and_stripped_of_its_marks() {

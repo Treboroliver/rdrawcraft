@@ -16,7 +16,7 @@
 //!
 //! The model's side is worked out from its cells: a local point (y up) goes to the page by the flips about the local pin, the turn and the pin.
 
-use diacraft_doc::{Document, Shape};
+use rdrawcraft_doc::{Document, Shape};
 
 use crate::drawing::{Drawing, cm, page};
 
@@ -109,7 +109,7 @@ fn row_number(shape: &Shape, ix: u32, cell: &str) -> f64 {
 }
 
 /// The `Connect` row of the end of the connector `name`.
-fn end_connect<'a>(doc: &'a Document, name: &str) -> &'a diacraft_doc::Connect {
+fn end_connect<'a>(doc: &'a Document, name: &str) -> &'a rdrawcraft_doc::Connect {
     let c = shape_named(doc, name);
     page(doc, 0)
         .connects

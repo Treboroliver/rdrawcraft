@@ -11,7 +11,7 @@
 
 use egui::{Context, Event, EventFilter, Id, Key, Modifiers, Pos2, Rect, Response, Ui};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::stencils::selection::Move;
 
 /// A part of the pane that takes the keyboard.
@@ -111,7 +111,7 @@ fn tab(ctx: &Context) -> Option<bool> {
     if take(ctx, Modifiers::SHIFT, Key::Tab) { Some(true) } else { take(ctx, Modifiers::NONE, Key::Tab).then_some(false) }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The right-click menu of `response`, a part of the pane, which Shift+F10 opens under it.
     pub(super) fn shapes_context_menu<'a>(&mut self, response: &Response) -> egui::Popup<'a> {
         let popup = egui::Popup::context_menu(response).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside);

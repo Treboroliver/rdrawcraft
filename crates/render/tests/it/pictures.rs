@@ -2,9 +2,9 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{ForeignData, Media, RawAttrs};
-use diacraft_render::SkipKind;
-use diacraft_testkit::build::ShapeBuilder;
+use rdrawcraft_doc::{ForeignData, Media, RawAttrs};
+use rdrawcraft_render::SkipKind;
+use rdrawcraft_testkit::build::ShapeBuilder;
 
 use crate::support::*;
 
@@ -305,7 +305,7 @@ fn a_clipping_path_cuts_the_picture_instead_of_the_frame() {
     // `Geometry2.Path` is the section with IX 1, which holds NoShow and so draws nothing itself. Here a triangle.
     let mut sb = picture(1.0, 1.0, 2.0, 2.0, foreign("Bitmap", "image/png", quadrants()));
     for (i, (kind, x, y)) in [("MoveTo", 0.0, 0.0), ("LineTo", 2.0, 0.0), ("LineTo", 0.0, 2.0), ("LineTo", 0.0, 0.0)].iter().enumerate() {
-        let key = diacraft_doc::RowKey::Ix(i as u32);
+        let key = rdrawcraft_doc::RowKey::Ix(i as u32);
         sb = sb.row_type("Geometry", Some(1), key.clone(), kind).row_cell("Geometry", Some(1), key.clone(), "X", &x.to_string()).row_cell(
             "Geometry",
             Some(1),
@@ -315,7 +315,10 @@ fn a_clipping_path_cuts_the_picture_instead_of_the_frame() {
         );
     }
     let sb = sb
-        .set(diacraft_doc::CellAddr::in_section("Geometry", Some(1), "NoShow"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("1")))
+        .set(
+            rdrawcraft_doc::CellAddr::in_section("Geometry", Some(1), "NoShow"),
+            rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("1")),
+        )
         .cell("ClippingPath", "Geometry2.Path");
     let pic = draw(&one_page(vec![sb]));
     assert!(pic.is(1.3, 1.3, (0, 0, 255), 12), "inside the triangle: the lower left half of the frame shows the picture");
@@ -337,7 +340,7 @@ fn the_caches_keep_the_parts_of_pictures_alive_and_clearing_them_lets_go() {
         let media = Arc::clone(data.picture.as_ref().expect("a picture"));
         let doc = one_page(vec![picture(1.0, 1.0, 2.0, 2.0, data)]);
         let held_by_the_document = Arc::strong_count(&media);
-        let mut renderer = diacraft_render::Renderer::new();
+        let mut renderer = rdrawcraft_render::Renderer::new();
         draw_with(&mut renderer, &doc);
         assert_eq!(Arc::strong_count(&media), held_by_the_document + 1, "{what}: the cache holds the part after a frame");
         draw_with(&mut renderer, &doc);

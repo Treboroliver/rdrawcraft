@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Owner, Section, SectionKey};
+use rdrawcraft_doc::{Document, Owner, Section, SectionKey};
 use serde_json::{Value, json};
 
 use crate::Session;
@@ -92,7 +92,7 @@ fn a_name_driven_field_refreshes_its_display_even_on_a_single_page() {
         rename(&mut s, "Gauge");
         let doc = s.document().unwrap();
         let shape = doc.shape(&doc.find_shape(Owner::Page(1), a).unwrap()).unwrap();
-        let field = shape.sheet.section(&SectionKey::new("Field", None)).unwrap().row(&diacraft_doc::RowKey::Ix(0)).unwrap();
+        let field = shape.sheet.section(&SectionKey::new("Field", None)).unwrap().row(&rdrawcraft_doc::RowKey::Ix(0)).unwrap();
         assert_eq!(field.cells.get("Value").unwrap().value.as_ref().unwrap().text(), "Gauge");
         let view = crate::draw::text_view(doc, 1, a).unwrap();
         assert_eq!(view.fields[0].text, "Gauge", "the displayed field follows its row (second page: {second_page})");

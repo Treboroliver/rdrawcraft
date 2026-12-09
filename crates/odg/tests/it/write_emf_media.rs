@@ -3,7 +3,7 @@
 //! package to a flat document when its manifest does not say; **a row or an attribute of a file that says `image/x-emf` is kept as the file has it**, and the reader takes
 //! both, since it judges a picture by its bytes.
 
-use diacraft_odg::{Form, Limits, OriginalPackage, WriteOptions, read, write_with};
+use rdrawcraft_odg::{Form, Limits, OriginalPackage, WriteOptions, read, write_with};
 
 use crate::build::{DRAWING, files, manifest, page, shapes, write};
 use crate::flat::{Flat, base64_lines};

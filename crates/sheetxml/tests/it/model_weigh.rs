@@ -3,9 +3,9 @@
 //! count of the others is less than the count of all.
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Connect, Document, Page, RawElement, RawNode, Row, Section, Shape, ShapeList, Sheet, Text, TextPart, Value};
-use diacraft_sheetxml::model::{Added, Released, allocations_walked, grown, held_bytes_of, whole_walks};
 use proptest::prelude::*;
+use rdrawcraft_doc::{Cell, CellName, Connect, Document, Page, RawElement, RawNode, Row, Section, Shape, ShapeList, Sheet, Text, TextPart, Value};
+use rdrawcraft_sheetxml::model::{Added, Released, allocations_walked, grown, held_bytes_of, whole_walks};
 
 fn v(text: &str) -> Cell {
     Cell::constant(Value::from_text(text))
@@ -320,7 +320,7 @@ fn what_an_object_keeps_without_a_field_is_in_the_count_with_its_characters_and_
             1,
             RawNode::Element(RawElement {
                 name: Arc::from("x:element"),
-                attrs: diacraft_doc::RawAttrs::from_pairs([("x:a", "1")]),
+                attrs: rdrawcraft_doc::RawAttrs::from_pairs([("x:a", "1")]),
                 children: vec![RawNode::Comment(Arc::from("c".repeat(5_000).as_str()))],
             }),
         );
@@ -330,7 +330,7 @@ fn what_an_object_keeps_without_a_field_is_in_the_count_with_its_characters_and_
     });
     let (a, b) = (held(&[&base]), held(&[&with]));
     // The characters of an attribute's value, a kept text and a kept comment: 25,000 at the least, and the connects (an element's price each) besides.
-    assert!(b >= a + 25_000 + 20 * diacraft_sheetxml::model::cost::element_bytes("connect"), "{b} against {a}");
+    assert!(b >= a + 25_000 + 20 * rdrawcraft_sheetxml::model::cost::element_bytes("connect"), "{b} against {a}");
     // A copy of the page that an edit made holds the same lists: they are counted once between the two documents.
     let copy = edited(&with, |page| page.id = 7);
     let both = held(&[&with, &copy]);
@@ -486,13 +486,13 @@ proptest! {
     /// **The count of what a model holds is a floor of what an open charges for it**: a drawing that the count refuses is one the open refuses. Over every generated drawing (which keeps
     /// attributes and nodes, and has connects), what the decode of its file is charged in bytes is at least the count of the model it makes.
     #[test]
-    fn what_a_model_holds_counted_is_never_more_than_what_the_open_of_its_file_is_charged(m in diacraft_testkit::model::any_document(diacraft_testkit::model::ModelSize::Small)) {
+    fn what_a_model_holds_counted_is_never_more_than_what_the_open_of_its_file_is_charged(m in rdrawcraft_testkit::model::any_document(rdrawcraft_testkit::model::ModelSize::Small)) {
         let packed = super::model_util::pack(&m);
-        let budget = diacraft_sheetxml::model::Budget::new(1 << 40, 1 << 40, 1 << 40);
+        let budget = rdrawcraft_sheetxml::model::Budget::new(1 << 40, 1 << 40, 1 << 40);
         let mut left = budget.clone();
         let (back, _) = super::model_util::unpack_with(&packed, &packed.blobs, &mut left).unwrap();
         let charged = (1u64 << 40) - left.bytes;
-        let counted = diacraft_sheetxml::model::held_bytes(&back);
+        let counted = rdrawcraft_sheetxml::model::held_bytes(&back);
         prop_assert!(counted <= charged, "counted {counted} of a model the open charged {charged} for");
     }
 }

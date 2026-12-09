@@ -17,7 +17,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Connect, RawAttrs, Row, Section};
+use rdrawcraft_doc::{Cell, CellName, Connect, RawAttrs, Row, Section};
 
 use super::Reader;
 use super::cells::{self, Forms};
@@ -28,9 +28,9 @@ use super::units::{self};
 use crate::error::OdgError;
 
 /// The ids of glue points that name a row: below the rows a section holds. A larger id names no row.
-const MOST_ID: usize = diacraft_doc::MAX_ROWS_PER_SECTION;
+const MOST_ID: usize = rdrawcraft_doc::MAX_ROWS_PER_SECTION;
 
-/// The row of the `Connection` section a glue id is: the four standard points in the order of DiaCraft's basic
+/// The row of the `Connection` section a glue id is: the four standard points in the order of RDrawCraft's basic
 /// shapes (top, left, bottom, right), which ODF numbers top, right, bottom, left; any other id is its own row.
 pub(crate) fn glue_row(id: u32) -> u32 {
     match id {
@@ -117,7 +117,7 @@ pub(crate) fn end_of(r: &mut Reader, attrs: &mut Attrs<'_>, which: Which, ids: &
             Some(row) => Some(row),
             None => {
                 r.warn("glue_point_id", || {
-                    "a connector names a standard glue point of a shape whose connection points DiaCraft wrote as its own; that end is glued to the whole shape".to_owned()
+                    "a connector names a standard glue point of a shape whose connection points RDrawCraft wrote as its own; that end is glued to the whole shape".to_owned()
                 });
                 None
             }
@@ -168,10 +168,10 @@ pub(crate) fn connect(from: u32, which: Which, glue: Glue) -> Connect {
     }
 }
 
-/// The marker section `User.DiaCraftRoute`: a route DiaCraft may route again.
+/// The marker section `User.RDrawCraftRoute`: a route RDrawCraft may route again.
 pub(crate) fn route_marker() -> Section {
     let mut user = Section::new("User", None);
-    let mut marker = Row { name: Some(Arc::from("DiaCraftRoute")), ..Row::default() };
+    let mut marker = Row { name: Some(Arc::from("RDrawCraftRoute")), ..Row::default() };
     marker.cells.insert(CellName::new("Value"), cells::plain(1.0));
     user.rows.push(Arc::new(marker));
     user
@@ -206,7 +206,7 @@ const HUNDREDTHS_PER_INCH: f64 = 2540.0;
 /// The `Geometry` section through the points of a connector's `svg:d`: `MoveTo` at the
 /// start, `LineTo` for each straight segment, a `NURBSTo` of degree 3 for each cubic one (a quadratic is raised to a cubic, an arc is its
 /// chord), as lengths in the connector's own frame, with the view box ignored. `None` when the connector has no readable path: the caller
-/// gives the route DiaCraft's router makes, which this reader does not have, as the straight segment of a line.
+/// gives the route RDrawCraft's router makes, which this reader does not have, as the straight segment of a line.
 pub(crate) fn route(r: &mut Reader, attrs: &mut Attrs<'_>, line: &Line, page_height: f64, budget: &mut Budget) -> Result<Option<Section>, OdgError> {
     let Some(text) = attrs.peek(Ns::Svg, "d") else { return Ok(None) };
     // The path is read by the shapes' parser in a unit box, so a share is the coordinate itself and `1 - y` the other.
@@ -228,8 +228,8 @@ pub(crate) fn route(r: &mut Reader, attrs: &mut Attrs<'_>, line: &Line, page_hei
     for sub in parsed {
         for g in sub.rows {
             count += 1;
-            if count > diacraft_doc::MAX_ROWS_PER_SECTION {
-                return Err(OdgError::TooComplex { what: "rows in one subpath", max: diacraft_doc::MAX_ROWS_PER_SECTION as u64 });
+            if count > rdrawcraft_doc::MAX_ROWS_PER_SECTION {
+                return Err(OdgError::TooComplex { what: "rows in one subpath", max: rdrawcraft_doc::MAX_ROWS_PER_SECTION as u64 });
             }
             let ix = u32::try_from(count).unwrap_or(u32::MAX);
             let frame = |sx: f64, sy: f64| line.to_frame(to_page(sx, sy));
@@ -295,7 +295,7 @@ fn nurbs(r: &mut Reader, ix: u32, unit: Option<&'static str>, end: (f64, f64), c
 pub(crate) fn glue_points<'t>(
     r: &mut Reader,
     names: &mut Names<'t>,
-    el: &'t diacraft_container::xml::El,
+    el: &'t rdrawcraft_container::xml::El,
     size: (f64, f64),
     u: Units,
     listed: usize,
@@ -308,9 +308,9 @@ pub(crate) fn glue_points<'t>(
         if names.is(child, Ns::Draw, "glue-point") {
             let attrs = names.attrs(child);
             r.saw_attrs(attrs.len());
-            if found.len() >= diacraft_doc::MAX_ROWS_PER_SECTION.saturating_sub(4) {
+            if found.len() >= rdrawcraft_doc::MAX_ROWS_PER_SECTION.saturating_sub(4) {
                 names.leave(mark);
-                return Err(OdgError::TooComplex { what: "glue points in one shape", max: diacraft_doc::MAX_ROWS_PER_SECTION as u64 });
+                return Err(OdgError::TooComplex { what: "glue points in one shape", max: rdrawcraft_doc::MAX_ROWS_PER_SECTION as u64 });
             }
             match attrs.peek(Ns::Draw, "id").and_then(units::integer).and_then(|n| u32::try_from(n).ok()) {
                 Some(id) if id >= 4 && (id as usize) < MOST_ID => {
@@ -801,11 +801,11 @@ fn glue_point_row(r: &mut Reader, attrs: &Attrs<'_>, id: u32, size: (f64, f64), 
     r.take_items(super::cost::EXT_ROW.saturating_add(items))?;
     r.take_bytes(bytes)?;
     if let Some(row) = Arc::get_mut(&mut made) {
-        let held = diacraft_doc::Held {
-            group: diacraft_doc::HeldGroup::Glue,
-            stamp: Some(diacraft_doc::stamp_row(row)),
+        let held = rdrawcraft_doc::Held {
+            group: rdrawcraft_doc::HeldGroup::Glue,
+            stamp: Some(rdrawcraft_doc::stamp_row(row)),
             attrs: RawAttrs::from_pairs(attrs.iter().map(|a| (a.name, a.value))),
-            kept: diacraft_doc::Passthrough::new(),
+            kept: rdrawcraft_doc::Passthrough::new(),
         };
         row.ext.make_mut().odf.held = Some(held);
     }
@@ -813,9 +813,9 @@ fn glue_point_row(r: &mut Reader, attrs: &Attrs<'_>, id: u32, size: (f64, f64), 
 }
 
 /// The rows of a sheet's `Connection` section that a `draw:glue-point` of the markup made, each with the element held beside it (Glue), as the markup gave them: what
-/// [`restore_held_glue`] gives back to the rows DiaCraft's data carried in their place.
-pub(crate) fn markup_glue_rows(sheet: &diacraft_doc::Sheet) -> Vec<Arc<Row>> {
-    let glue = |row: &Arc<Row>| row.ext.get().and_then(|e| e.odf.held.as_ref()).is_some_and(|h| h.group == diacraft_doc::HeldGroup::Glue);
+/// [`restore_held_glue`] gives back to the rows RDrawCraft's data carried in their place.
+pub(crate) fn markup_glue_rows(sheet: &rdrawcraft_doc::Sheet) -> Vec<Arc<Row>> {
+    let glue = |row: &Arc<Row>| row.ext.get().and_then(|e| e.odf.held.as_ref()).is_some_and(|h| h.group == rdrawcraft_doc::HeldGroup::Glue);
     sheet
         .sections
         .iter()
@@ -826,26 +826,26 @@ pub(crate) fn markup_glue_rows(sheet: &diacraft_doc::Sheet) -> Vec<Arc<Row>> {
         .collect()
 }
 
-/// **A `Connection` row DiaCraft's data carried keeps the element of the glue point it is**. A shape whose rows the writer could not say by the markup alone carries its
+/// **A `Connection` row RDrawCraft's data carried keeps the element of the glue point it is**. A shape whose rows the writer could not say by the markup alone carries its
 /// whole `Connection` section in the shape's style (a custom shape whose geometry lists glue points of its own, beside a `draw:glue-point` child of its own, carries both: the model's rows 4 on
 /// are the geometry's, and the writer cannot tell by the markup that they are unchanged), and the section replaces the one the markup gave, so the rows read from it lost the element each
 /// `draw:glue-point` was held by. The element is still in the file, and the row is what the element gives: **a carried row with the `IX` of one of the `markup` rows and the cells whose stamp the
-/// markup row's element holds is that glue point**, and is given its element again, as it was held. A row whose cells changed since the markup gave it (a point moved in DiaCraft's session)
+/// markup row's element holds is that glue point**, and is given its element again, as it was held. A row whose cells changed since the markup gave it (a point moved in RDrawCraft's session)
 /// has another stamp, and is left as it is. Each is charged before it is given, as the held element of a row the reader makes is.
-pub(crate) fn restore_held_glue(r: &mut Reader, sheet: &mut diacraft_doc::Sheet, markup: &[Arc<Row>]) -> Result<(), OdgError> {
+pub(crate) fn restore_held_glue(r: &mut Reader, sheet: &mut rdrawcraft_doc::Sheet, markup: &[Arc<Row>]) -> Result<(), OdgError> {
     if markup.is_empty() {
         return Ok(());
     }
-    let by_ix: HashMap<u32, &diacraft_doc::Held> = markup.iter().filter_map(|row| Some((row.ix?, row.ext.get()?.odf.held.as_ref()?))).collect();
+    let by_ix: HashMap<u32, &rdrawcraft_doc::Held> = markup.iter().filter_map(|row| Some((row.ix?, row.ext.get()?.odf.held.as_ref()?))).collect();
     let Some(section) = sheet.sections.iter_mut().find(|s| s.name.as_str() == "Connection" && s.ix.is_none()) else { return Ok(()) };
-    let wanted: Vec<(usize, diacraft_doc::Held)> = section
+    let wanted: Vec<(usize, rdrawcraft_doc::Held)> = section
         .rows
         .iter()
         .enumerate()
         .filter_map(|(at, row)| {
             let held = by_ix.get(&row.ix?)?;
             let free = row.ext.get().is_none_or(|e| e.odf.held.is_none());
-            (free && held.stamp == Some(diacraft_doc::stamp_row(row))).then(|| (at, (*held).clone()))
+            (free && held.stamp == Some(rdrawcraft_doc::stamp_row(row))).then(|| (at, (*held).clone()))
         })
         .collect();
     if wanted.is_empty() {

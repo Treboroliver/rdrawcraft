@@ -8,10 +8,10 @@
 
 use std::time::{Duration, Instant};
 
-use diacraft_opc::Package;
-use diacraft_testkit::package::{DIR, MasterSpec, OD, PageSpec, Pkg, VsdxBuilder};
-use diacraft_vsdx::{Limits, ReadReport, read, read_partial};
 use proptest::prelude::*;
+use rdrawcraft_opc::Package;
+use rdrawcraft_testkit::package::{DIR, MasterSpec, OD, PageSpec, Pkg, VsdxBuilder};
+use rdrawcraft_vsdx::{Limits, ReadReport, read, read_partial};
 
 /// A package that has a little of everything the reader reads.
 pub(crate) fn seed_package() -> Pkg {
@@ -34,7 +34,7 @@ pub(crate) fn seed_builder() -> VsdxBuilder {
         .document_sheet(r#"<Cell N="DocLangID" V="1033"/>"#)
         .document_extra("<DocumentSettings TopPage=\"0\"/><x:y xmlns:x=\"urn:q\"/>")
         .theme(theme.as_bytes())
-        .solution("DiaCraft", "<SolutionXML Name=\"DiaCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\" dc:version=\"1\"/></SolutionXML>")
+        .solution("RDrawCraft", "<SolutionXML Name=\"RDrawCraft\"><dc:Data xmlns:dc=\"urn:app.diacraft:extension\" dc:version=\"1\"/></SolutionXML>")
         .master(MasterSpec::new(1, "M").shapes(r#"<Shape ID="4"><Cell N="PinX" V="1" F="Width/2"/></Shape>"#).icon("AAAB"))
         .page(
             PageSpec::new(1, "P")
@@ -148,24 +148,24 @@ pub(crate) fn mutate(g: &mut Gen, bytes: &mut Vec<u8>) {
 /// What a document that read holds of its package (the plan's D5): **the bytes of each held part are the package's, exactly**, no two held parts are one
 /// part (ASCII case folded), the report says how many and how many bytes, a held part is never the document part or a part the model names as a page's or a master's, the
 /// rows held come from parts of the package that are not held, and nothing is skipped.
-fn held_is_the_packages(bytes: &[u8], doc: &diacraft_doc::Document, report: &ReadReport) {
+fn held_is_the_packages(bytes: &[u8], doc: &rdrawcraft_doc::Document, report: &ReadReport) {
     let package = Package::read(bytes, &Limits::default().opc).expect("a package that read opens again");
     let mut names = std::collections::HashSet::new();
     let mut sum = 0u64;
-    // The parts of the other format that DiaCraft's part carries are the model's, and are no part of this package: they came from the items, and the parts that held their
+    // The parts of the other format that RDrawCraft's part carries are the model's, and are no part of this package: they came from the items, and the parts that held their
     // bytes are not held.
-    for part in doc.parts.iter().filter(|p| p.format == diacraft_doc::Format::Vsdx) {
+    for part in doc.parts.iter().filter(|p| p.format == rdrawcraft_doc::Format::Vsdx) {
         let original = package.part(&part.name).unwrap_or_else(|| panic!("a held part, {:?}, that the package does not have", part.name));
         assert_eq!(&*part.bytes, original, "the held bytes are the package's");
         assert!(names.insert(part.name.to_ascii_lowercase()), "two held parts are one part: {:?}", part.name);
         assert!(!part.name.eq_ignore_ascii_case(&report.document_part), "the document part is held");
         assert!(
-            !diacraft_opc::name::is_rels_part(&part.name) || part.rels.is_empty(),
+            !rdrawcraft_opc::name::is_rels_part(&part.name) || part.rels.is_empty(),
             "a relationships part held as bytes has no relationships of its own"
         );
         sum += part.bytes.len() as u64;
     }
-    assert_eq!((report.held_parts, report.held_bytes), (doc.parts.iter().filter(|p| p.format == diacraft_doc::Format::Vsdx).count(), sum));
+    assert_eq!((report.held_parts, report.held_bytes), (doc.parts.iter().filter(|p| p.format == rdrawcraft_doc::Format::Vsdx).count(), sum));
     assert!(report.skipped_counts.is_empty(), "{:?}", report.skipped_counts);
     for named in doc.pages.iter().filter_map(|p| p.part_name.as_ref()).chain(doc.masters.iter().filter_map(|m| m.part_name.as_ref())) {
         assert!(package.part(named).is_some(), "a page or master names a part the package has: {named:?}");
@@ -181,23 +181,23 @@ fn held_is_the_packages(bytes: &[u8], doc: &diacraft_doc::Document, report: &Rea
 
 /// What must hold of the model writer's answer for any model (the plan's D5): **it writes a package that reads, or refuses in words**, never panics, and **writes the same bytes
 /// twice**. (What it writes is compared with what was read by `model_writer.rs`; a mutated package holds what no honest one does, and its model is written as it is or refused.)
-fn model_writer_holds(doc: &diacraft_doc::Document, variant: Option<diacraft_vsdx::Variant>) {
+fn model_writer_holds(doc: &rdrawcraft_doc::Document, variant: Option<rdrawcraft_vsdx::Variant>) {
     let options =
-        diacraft_vsdx::WriteOptions { variant, now: Some(1_700_000_000), content_unchanged: true, ..diacraft_vsdx::WriteOptions::default() };
+        rdrawcraft_vsdx::WriteOptions { variant, now: Some(1_700_000_000), content_unchanged: true, ..rdrawcraft_vsdx::WriteOptions::default() };
     let started = Instant::now();
-    let first = diacraft_vsdx::write_with(doc, None, &options);
+    let first = rdrawcraft_vsdx::write_with(doc, None, &options);
     assert!(started.elapsed() < Duration::from_secs(60), "a write took {:?}", started.elapsed());
     match first {
         Ok(written) => {
             read(&written.bytes, &Limits::default()).expect("a package the model writer made reads");
-            let again = diacraft_vsdx::write_with(doc, None, &options).expect("a model that was written is written again");
+            let again = rdrawcraft_vsdx::write_with(doc, None, &options).expect("a model that was written is written again");
             assert!(written.bytes == again.bytes, "one model, two writes, two packages");
         }
         Err(e) => assert!(!e.to_string().chars().any(char::is_control), "{e:?}"),
     }
 }
 
-/// Reads twice, within a bound, and checks what must hold of any outcome. (The harness over what reads is fuzzed in `diacraft-cli`.)
+/// Reads twice, within a bound, and checks what must hold of any outcome. (The harness over what reads is fuzzed in `rdrawcraft-cli`.)
 fn check(bytes: &[u8]) {
     let limits = Limits::default();
     let started = Instant::now();
@@ -227,7 +227,7 @@ fn check(bytes: &[u8]) {
 /// small enough that the parse of a part, a relationships part, a theme or the solutions index is refused on the way in some of the cases.
 fn check_pool(bytes: &[u8], pool: u64) {
     let (_, first) = read_partial(bytes, &Limits::default());
-    let room = first.stats.file_bytes + first.stats.uncompressed_bytes + diacraft_vsdx::cost::GROWTH_BYTES;
+    let room = first.stats.file_bytes + first.stats.uncompressed_bytes + rdrawcraft_vsdx::cost::GROWTH_BYTES;
     let (result, report) = read_partial(bytes, &Limits { max_memory: room + pool, ..Limits::default() });
     assert!(
         report.stats.max_tree_bytes <= report.stats.memory_peak,
@@ -309,7 +309,7 @@ proptest! {
         check_pool(&bytes, pool);
     }
 
-    /// A package that carries the data of the other format, one of its parts mutated (the solution part, its relationships, a part of DiaCraft's own, the types) and packed
+    /// A package that carries the data of the other format, one of its parts mutated (the solution part, its relationships, a part of RDrawCraft's own, the types) and packed
     /// again with right checksums: it reads, or is refused, never panics or hangs, reads the same twice, and what reads is written again.
     #[test]
     fn mutated_carried_data_in_a_package_with_right_checksums_never_panics_or_hangs(seed in any::<u64>()) {
@@ -340,9 +340,9 @@ proptest! {
     /// Any model, written by the model writer: a package that reads, or a refusal in words, and the same bytes twice. The characters a part cannot hold, the names no part may have and the
     /// ids that repeat are in the models the strategy makes.
     #[test]
-    fn any_model_is_written_by_the_model_writer_or_refused_in_words(doc in diacraft_testkit::model::any_document(diacraft_testkit::model::ModelSize::Small)) {
+    fn any_model_is_written_by_the_model_writer_or_refused_in_words(doc in rdrawcraft_testkit::model::any_document(rdrawcraft_testkit::model::ModelSize::Small)) {
         let mut doc = doc;
-        doc.vsdx = Some(std::sync::Arc::new(diacraft_doc::VsdxHeld::default()));
+        doc.vsdx = Some(std::sync::Arc::new(rdrawcraft_doc::VsdxHeld::default()));
         model_writer_holds(&doc, None);
     }
 

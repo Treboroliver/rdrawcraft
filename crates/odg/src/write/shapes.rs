@@ -25,7 +25,7 @@ pub(crate) use asread::entry_name_ok;
 
 use std::collections::{HashMap, HashSet};
 
-use diacraft_doc::{Connect, Sheet};
+use rdrawcraft_doc::{Connect, Sheet};
 
 /// For the Kani harnesses of the crate (`crate::kani_proofs`).
 #[cfg(kani)]
@@ -86,7 +86,7 @@ pub(crate) struct KeptMarkup {
     /// A custom shape's own `draw:enhanced-geometry`, as text, while its stamp matches and its namespaces are known.
     geometry: Option<String>,
     /// The title and the description the shape has (its own, or its master's: `.odg` has no masters), already in `before` or `after` as `svg:title` and `svg:desc`; what the reader gives back as
-    /// rows of the `User` section, for the prediction of what DiaCraft's data has to carry (`native::Native::alt`).
+    /// rows of the `User` section, for the prediction of what RDrawCraft's data has to carry (`native::Native::alt`).
     alt: (String, String),
     /// A `draw:image` of the frame's kept children, written, is **the frame's own picture**: it names an entry of the model's that holds the picture's bytes (a carried object's replacement
     /// picture, which the model makes with the entry), so the frame needs no picture of its own ([`Editor::is_the_frames_picture`]). A kept image that is any other picture is another image of the frame.
@@ -119,7 +119,7 @@ struct Prepared {
 /// it reads them (an extrusion or a fontwork, a view box with no width or height: [`crate::read::reads_no_glue_points`]). The shape then has the four standard rows and the points it lists
 /// make no row, so the rows a file's `draw:glue-point` elements did not make are not "the listed points from row 0" (the rows were counted as if they were, the marker was
 /// written and a connector's end went 4 on).
-fn listed_glue_points(el: &diacraft_doc::RawElement) -> Listed {
+fn listed_glue_points(el: &rdrawcraft_doc::RawElement) -> Listed {
     let value = |local: &str| el.attrs.iter().find(|(name, _)| local_of(name) == local).map(|(_, value)| value);
     if crate::read::reads_no_glue_points(value("extrusion"), value("text-path"), value("viewBox")) {
         return Listed { count: 0, shares: None };
@@ -148,13 +148,13 @@ struct Listed {
 /// and `draw:handle-polar` that ODF 1.2 and the programs that write it give (ODF 1.4 Part 3 §19.191 to §19.196). The package is written as ODF 1.4, and its schema
 /// has a handle state those (the handles of 164 visits were refused); the deprecated attributes stay as they were, so a program that reads them reads the same handle.
 /// `None` when no handle lacks them (the element is written as it is), and for a handle whose values are not two.
-pub(crate) fn handles_of_1_4(el: &diacraft_doc::RawElement) -> Option<diacraft_doc::RawElement> {
+pub(crate) fn handles_of_1_4(el: &rdrawcraft_doc::RawElement) -> Option<rdrawcraft_doc::RawElement> {
     fn two(value: &str) -> Option<(&str, &str)> {
         let mut parts = value.split_ascii_whitespace();
         let (a, b) = (parts.next()?, parts.next()?);
         parts.next().is_none().then_some((a, b))
     }
-    fn stated(handle: &diacraft_doc::RawElement) -> Option<diacraft_doc::RawAttrs> {
+    fn stated(handle: &rdrawcraft_doc::RawElement) -> Option<rdrawcraft_doc::RawAttrs> {
         let prefix = handle.name.split_once(':').map(|(p, _)| p)?;
         let get = |local: &str| handle.attrs.get(&format!("{prefix}:{local}"));
         let position = get("handle-position").and_then(two);
@@ -194,7 +194,7 @@ pub(crate) fn handles_of_1_4(el: &diacraft_doc::RawElement) -> Option<diacraft_d
     let mut changed = false;
     let mut children = el.children.clone();
     for child in &mut children {
-        let diacraft_doc::RawNode::Element(handle) = child else { continue };
+        let rdrawcraft_doc::RawNode::Element(handle) = child else { continue };
         if local_of(&handle.name) != "handle" {
             continue;
         }
@@ -203,7 +203,7 @@ pub(crate) fn handles_of_1_4(el: &diacraft_doc::RawElement) -> Option<diacraft_d
             changed = true;
         }
     }
-    changed.then(|| diacraft_doc::RawElement { name: el.name.clone(), attrs: el.attrs.clone(), children })
+    changed.then(|| rdrawcraft_doc::RawElement { name: el.name.clone(), attrs: el.attrs.clone(), children })
 }
 
 /// Whether a shape's child of the namespace `uri` and the local name `local` is one the ODF 1.4 schema puts before the shape's text (`common-draw-shape-accessibility`, then
@@ -258,7 +258,7 @@ pub(crate) fn id_number(id: &str) -> Option<u64> {
 /// takes `draw:id` only there (a file of ODF 1.0 or 1.1 has no `xml:id` to say it with, so a visit of one raised it to 1.4 with the `draw:id` alone). Both are an NCName in every version, and
 /// **a value that is none is no id**: it is written in neither attribute, the shape has no name, and a connector glued to it is given one of the writer's own. A part that declares ODF 1.0 or
 /// 1.1 (`legacy`) says `draw:id` as the shape held it.
-fn held_name(shape: &diacraft_doc::Shape, legacy: bool) -> Option<&str> {
+fn held_name(shape: &rdrawcraft_doc::Shape, legacy: bool) -> Option<&str> {
     let raw = &shape.ext.get()?.odf.kept.raw;
     match (raw.get("xml:id"), raw.get("draw:id")) {
         (Some(xml), _) => Some(xml),
@@ -273,7 +273,7 @@ type Attrs<'a> = Vec<(&'a str, &'a str)>;
 /// The attributes a shape kept, **with the `xml:id` a `draw:id` that stands alone needs beside it** (see [`held_name`]): put before the `draw:id`, equal to it, as the splice
 /// writes the pair, in a part of ODF 1.2 or later (`legacy` is false) and for a shape that holds no `xml:id` of its own. A `draw:id` that is no NCName is left out, and counted (the second
 /// of the pair that is given back): it is written in neither attribute. The list is made by `try_reserve`.
-fn with_paired_ids(raw: &diacraft_doc::RawAttrs, legacy: bool) -> Result<(Attrs<'_>, usize), WriteError> {
+fn with_paired_ids(raw: &rdrawcraft_doc::RawAttrs, legacy: bool) -> Result<(Attrs<'_>, usize), WriteError> {
     let pair = !legacy && raw.get("xml:id").is_none();
     let mut held: Vec<(&str, &str)> = Vec::new();
     held.try_reserve(raw.len().saturating_add(1))
@@ -327,24 +327,24 @@ struct TierCtx<'a> {
 const GLUE_CELLS: [&str; 6] = ["BeginX", "BeginY", "EndX", "EndY", "BegTrigger", "EndTrigger"];
 
 /// The outline written for a shape whose rows are not ones the writer writes as a path: a rectangle on the frame, which the shape's `Geometry`, carried
-/// as tier 2, replaces when the file is read by DiaCraft.
+/// as tier 2, replaces when the file is read by RDrawCraft.
 const PLACEHOLDER_PATH: &str = "M 0 0 L 21600 0 21600 21600 0 21600 Z N";
 
 /// Whether the `Geometry` of a line is what the reader gives a `draw:line`: one section with a move to the origin and a line along the frame.
 fn is_line_outline(sheet: &Sheet) -> bool {
-    let sections: Vec<&std::sync::Arc<diacraft_doc::Section>> = sheet.sections.iter().filter(|s| s.name.as_str() == "Geometry").collect();
+    let sections: Vec<&std::sync::Arc<rdrawcraft_doc::Section>> = sheet.sections.iter().filter(|s| s.name.as_str() == "Geometry").collect();
     let [section] = sections.as_slice() else { return false };
     if section.ix != Some(0) || !section.cells.is_empty() || section.rows.len() != 2 {
         return false;
     }
-    let number = |row: &diacraft_doc::Row, cell: &str| {
+    let number = |row: &rdrawcraft_doc::Row, cell: &str| {
         row.cells.get(cell).and_then(|c| match c.formula {
-            diacraft_doc::FormulaSlot::Absent => c.value.as_ref()?.number(),
+            rdrawcraft_doc::FormulaSlot::Absent => c.value.as_ref()?.number(),
             _ => None,
         })
     };
     let (Some(a), Some(b)) = (section.rows.first(), section.rows.get(1)) else { return false };
-    let formula = |row: &diacraft_doc::Row, cell: &str| row.cells.get(cell).and_then(|c| c.formula.text()).map(str::to_owned);
+    let formula = |row: &rdrawcraft_doc::Row, cell: &str| row.cells.get(cell).and_then(|c| c.formula.text()).map(str::to_owned);
     a.row_type.as_deref() == Some("MoveTo")
         && b.row_type.as_deref() == Some("LineTo")
         && number(a, "X") == Some(0.0)
@@ -386,7 +386,7 @@ struct Names<'n> {
     next_id: u64,
 }
 
-/// The glue id ODF gives the row `row` of a shape: the four side middles map as DiaCraft's basic shapes order them, and beside exactly one flip of a shape
+/// The glue id ODF gives the row `row` of a shape: the four side middles map as RDrawCraft's basic shapes order them, and beside exactly one flip of a shape
 /// whose standard points LibreOffice numbers on the frame it draws (`flipped`: `read::connectors::glue_row_beside`), rows 1 and 3 are its points 1 and 3.
 pub(crate) fn glue_id(row: u32, flipped: bool) -> u32 {
     crate::read::glue_row_beside(row, flipped)
@@ -441,7 +441,7 @@ fn listing_leads_the_rows(sheet: &Sheet, listed: &Listed) -> bool {
 /// `draw:enhanced-geometry` its file had, which lists *k* glue points, and the rows no `draw:glue-point` element made are *k* in number. Such a shape has no standard rows 0 to 3, so
 /// the four standard points LibreOffice puts a connector glued to the whole of the shape on are not its rows (the engine's takes the middles of the frame's sides). The
 /// answer is the writer's own rule for the shape ([`rows_are_own`]): the count of the rows no element made, and, once a doubling has put the count out, the places the geometry lists ( a halving that leaves fewer rows than the geometry lists still puts it out until the file is read again).
-pub fn rows_are_listed_glue(shape: &diacraft_doc::Shape) -> bool {
+pub fn rows_are_listed_glue(shape: &rdrawcraft_doc::Shape) -> bool {
     let Some(el) = super::held::enhanced_geometry(shape, |e| local_of(&e.name) == "enhanced-geometry") else { return false };
     rows_are_own(&shape.sheet, Some(&listed_glue_points(el)))
 }
@@ -455,7 +455,7 @@ fn rows_beside_held_glue(sheet: &Sheet) -> usize {
                 .ext
                 .get()
                 .and_then(|e| e.odf.held.as_ref())
-                .is_some_and(|h| h.group == diacraft_doc::HeldGroup::Glue && h.stamp == Some(diacraft_doc::stamp_row(row)));
+                .is_some_and(|h| h.group == rdrawcraft_doc::HeldGroup::Glue && h.stamp == Some(rdrawcraft_doc::stamp_row(row)));
             if !made_by_element {
                 count = count.saturating_add(1);
             }
@@ -470,12 +470,12 @@ fn glue_on_frame(kind: super::scan::Kind) -> bool {
     matches!(kind, K::Custom | K::Rect | K::Ellipse | K::Circle | K::Frame)
 }
 
-/// Whether the sheet's `Connection` rows are DiaCraft's four side middles: then they come back as they are.
+/// Whether the sheet's `Connection` rows are RDrawCraft's four side middles: then they come back as they are.
 fn standard_connection(sheet: &Sheet) -> bool {
     sheet.sections.iter().find(|s| s.name.as_str() == "Connection").is_some_and(|section| standard_rows(&section.rows))
 }
 
-/// Whether the sheet's `Connection` rows come back as they are: DiaCraft's four side middles ([`standard_connection`]), or, **on the model path**, the four followed by rows that a
+/// Whether the sheet's `Connection` rows come back as they are: RDrawCraft's four side middles ([`standard_connection`]), or, **on the model path**, the four followed by rows that a
 /// `draw:glue-point` of the file made and that are unchanged since (the element held beside each row has the row's stamp), which the model path writes back with the shape's kept markup
 /// ([`Editor::kept_markup`]) and the reader reads again as the same rows with the same elements held (such a section was carried whole in tier 2, and the rows read back
 /// from it had lost their elements, which the check after the save named as a connection that differs).
@@ -488,13 +488,13 @@ fn rebuilt_connection(sheet: &Sheet, model_path: bool) -> bool {
     standard_rows(standard) && crate::ext::docfile::held_glue_rows(held)
 }
 
-/// Whether `rows` are DiaCraft's four side middles, in order.
-fn standard_rows(rows: &[std::sync::Arc<diacraft_doc::Row>]) -> bool {
+/// Whether `rows` are RDrawCraft's four side middles, in order.
+fn standard_rows(rows: &[std::sync::Arc<rdrawcraft_doc::Row>]) -> bool {
     let shares = [(0.5, 1.0), (0.0, 0.5), (0.5, 0.0), (1.0, 0.5)];
     if rows.len() != 4 {
         return false;
     }
-    let share = |row: &diacraft_doc::Row, cell: &str, axis: &str| -> Option<f64> {
+    let share = |row: &rdrawcraft_doc::Row, cell: &str, axis: &str| -> Option<f64> {
         let c = row.cells.get(cell)?;
         match c.formula.text() {
             None => c.value.as_ref()?.number().filter(|n| *n == 0.0).map(|_| 0.0),
@@ -506,11 +506,11 @@ fn standard_rows(rows: &[std::sync::Arc<diacraft_doc::Row>]) -> bool {
     // cells, or other directions, are not what the reader rebuilds. A row that says none of the three is the shares alone (the engine's new shapes, as before
     // this task): the reader gives it the standard ones, which is what the model's silence means.
     let directions = [(0.0, 1.0), (-1.0, 0.0), (0.0, -1.0), (1.0, 0.0)];
-    let constant = |row: &diacraft_doc::Row, cell: &str, want: f64| {
+    let constant = |row: &rdrawcraft_doc::Row, cell: &str, want: f64| {
         row.cells.get(cell).is_some_and(|c| {
-            matches!(c.formula, diacraft_doc::FormulaSlot::Absent)
+            matches!(c.formula, rdrawcraft_doc::FormulaSlot::Absent)
                 && c.extra.is_none()
-                && c.value.as_ref().and_then(diacraft_doc::Value::number) == Some(want)
+                && c.value.as_ref().and_then(rdrawcraft_doc::Value::number) == Some(want)
         })
     };
     rows.iter().zip(shares).zip(directions).all(|((row, (x, y)), (dx, dy))| {
@@ -558,7 +558,7 @@ fn native_style(sheet: &Sheet, allowed: &[&str]) -> (StyleEdit, Vec<Op>, Vec<&'s
 }
 
 /// [`native_style`], for a shape an `.odg` reader made when `read` (its colours are in capitals: [`native::style_reproduced_read`]). **With `fx`, a gradient or a hatch the cells say is
-/// written as a display form of DiaCraft's own** ([`super::fx`]): its attributes come last, and the cells that stand for it are written or carried as it says.
+/// written as a display form of RDrawCraft's own** ([`super::fx`]): its attributes come last, and the cells that stand for it are written or carried as it says.
 pub(crate) fn native_style_as(sheet: &Sheet, allowed: &[&str], read: bool, fx: bool) -> (StyleEdit, Vec<Op>, Vec<&'static str>) {
     let mut edit = StyleEdit { fx: if fx { super::fx::fill_of(sheet) } else { None }, ..StyleEdit::default() };
     // Cells whose visible value is drawn by an attribute but whose original cell must be carried whole.
@@ -582,7 +582,7 @@ pub(crate) fn native_style_as(sheet: &Sheet, allowed: &[&str], read: bool, fx: b
     }
     for (name, _) in super::stylemap::MARGINS {
         let Some(cell) = sheet.cells.get(name) else { continue };
-        let value = if cell.formula == diacraft_doc::FormulaSlot::Inherit {
+        let value = if cell.formula == rdrawcraft_doc::FormulaSlot::Inherit {
             // A padding draws the cached length. An ODF reader rebuilds a constant from it, so the inherited cell belongs in the extension.
             carried.push(name);
             CellVal::cached(cell).filter(|v| v.number.is_some())
@@ -669,7 +669,7 @@ impl Editor<'_, '_> {
     }
 
     /// The shapes a new connector is glued to at a point whose rows are their own glue points, so that row *r* is glue id *r* + 4 (`diacraft:glue="own"`): a new custom
-    /// shape written so, and a shape of the file whose style says so (a drawing DiaCraft wrote); one look at the style of each shape of the file a new connector names. And the new custom
+    /// shape written so, and a shape of the file whose style says so (a drawing RDrawCraft wrote); one look at the style of each shape of the file a new connector names. And the new custom
     /// shapes a connector is glued to, made ahead of their turn ([`Self::prepare_custom`]), by their place among the new shapes: whether one writes the geometry element its file
     /// held decides how its glue points are numbered, and the connector may stand before it in the page.
     fn glue_numbering(
@@ -722,7 +722,7 @@ impl Editor<'_, '_> {
     }
 
     /// Whether the shape element `ord` of the file is a custom shape whose automatic style says its rows start at 0 with its first listed glue point (`diacraft:glue="own"`):
-    /// a shape DiaCraft wrote so, read back. One look at its start tag and at its style's graphic properties.
+    /// a shape RDrawCraft wrote so, read back. One look at its start tag and at its style's graphic properties.
     pub(super) fn file_glue_own(&mut self, scan: &ScanPage, ord: u32) -> Result<bool, WriteError> {
         let Some(shape) = scan.shape(ord) else { return Ok(false) };
         if shape.kind != super::scan::Kind::Custom {
@@ -734,7 +734,7 @@ impl Editor<'_, '_> {
         let props = self.book.as_ref().and_then(|b| b.find_def(&name, Fam::Graphic).and_then(|i| b.defs.get(i))).and_then(|d| d.props[0]);
         let Some(props) = props else { return Ok(false) };
         let graphic = TagEdit::new(self.bytes, props.open, props.scope, self.work)?;
-        Ok(graphic.find(&mut self.scopes, Ns::Diacraft, "glue", self.work).is_some_and(|a| graphic.text(a) == "own"))
+        Ok(graphic.find(&mut self.scopes, Ns::Rdrawcraft, "glue", self.work).is_some_and(|a| graphic.text(a) == "own"))
     }
 
     /// The largest number among the ids of the form `id` and digits (`xml:id` and `draw:id`) that the shapes of the model hold, groups' members included: a walk of every page with a stack of its
@@ -743,7 +743,7 @@ impl Editor<'_, '_> {
         let doc = self.doc;
         let mut best = 0u64;
         for page in doc.pages.iter() {
-            let mut stack: Vec<&diacraft_doc::Shape> = Vec::new();
+            let mut stack: Vec<&rdrawcraft_doc::Shape> = Vec::new();
             stack
                 .try_reserve(page.shapes.len())
                 .map_err(|_| WriteError::Limit { what: "memory for the ids of a page's shapes", max: page.shapes.len() as u64 })?;
@@ -1211,8 +1211,8 @@ impl Editor<'_, '_> {
                 for row in &section.rows {
                     let held = row.ext.get().and_then(|e| e.odf.held.as_ref());
                     if let (Some(ix), Some(h)) = (row.ix, held)
-                        && h.group == diacraft_doc::HeldGroup::Glue
-                        && h.stamp == Some(diacraft_doc::stamp_row(row))
+                        && h.group == rdrawcraft_doc::HeldGroup::Glue
+                        && h.stamp == Some(rdrawcraft_doc::stamp_row(row))
                     {
                         out.insert((id, ix));
                     }
@@ -1262,7 +1262,7 @@ impl Editor<'_, '_> {
     /// The elements `svg:title` and `svg:desc` of a new shape's effective texts, and the texts: the markup and the title and the description it says (empty for none).
     fn alt_elements(&mut self, n: &NewShape, pfx: &super::emit::Pfx) -> Result<(String, (String, String)), WriteError> {
         let (title, description) = {
-            let found = diacraft_doc::alt_text::read(&self.resolver, &diacraft_doc::SheetRef::Shape(n.at.clone()));
+            let found = rdrawcraft_doc::alt_text::read(&self.resolver, &rdrawcraft_doc::SheetRef::Shape(n.at.clone()));
             (found.title.text.to_owned(), found.description.text.to_owned())
         };
         let mut text = String::new();
@@ -1298,13 +1298,13 @@ impl Editor<'_, '_> {
             && let Some(held) = n.shape.foreign.as_deref().and_then(|f| f.ext.get())
             && !held.odf.kept.is_empty()
         {
-            let nodes: Vec<&diacraft_doc::RawNode> = held.odf.kept.iter().map(|placed| &placed.node).collect();
+            let nodes: Vec<&rdrawcraft_doc::RawNode> = held.odf.kept.iter().map(|placed| &placed.node).collect();
             self.work.charge_steps(nodes.len())?;
             if !super::model::bounded(nodes.iter().copied(), MOST_KEPT_PER_SHAPE) {
                 return Err(WriteError::Unsupported(WORDS_KEPT_BIG));
             }
             for node in nodes {
-                let diacraft_doc::RawNode::Element(el) = node else {
+                let rdrawcraft_doc::RawNode::Element(el) = node else {
                     out.left_elements = out.left_elements.saturating_add(1);
                     continue;
                 };
@@ -1375,15 +1375,15 @@ impl Editor<'_, '_> {
         // standard's content of `draw:g`: a connector glued to one names it, and the reader makes its row of it again. What else a group keeps
         // has no place in it here, and is said.
         if kind == Kind::Group {
-            let mut points: Vec<&diacraft_doc::RawNode> = Vec::new();
+            let mut points: Vec<&rdrawcraft_doc::RawNode> = Vec::new();
             for placed in kept.kept.iter() {
                 match &placed.node {
-                    diacraft_doc::RawNode::Element(e)
+                    rdrawcraft_doc::RawNode::Element(e)
                         if local_of(&e.name) == "glue-point" && self.name_uri(e, page, pfx).as_deref() == Some(super::scan::DRAW_URI) =>
                     {
                         points.push(&placed.node);
                     }
-                    diacraft_doc::RawNode::Text(t) if t.trim().is_empty() => {}
+                    rdrawcraft_doc::RawNode::Text(t) if t.trim().is_empty() => {}
                     _ => out.left_elements = out.left_elements.saturating_add(1),
                 }
             }
@@ -1391,7 +1391,7 @@ impl Editor<'_, '_> {
                 return Err(WriteError::Unsupported(WORDS_KEPT_BIG));
             }
             for node in points {
-                let diacraft_doc::RawNode::Element(el) = node else { continue };
+                let rdrawcraft_doc::RawNode::Element(el) = node else { continue };
                 match self.kept_element(el, page, pfx)? {
                     Some((text, _)) => out.body.push_str(&text),
                     None => out.left_elements = out.left_elements.saturating_add(1),
@@ -1400,7 +1400,7 @@ impl Editor<'_, '_> {
             return Ok(out);
         }
         // A custom shape's geometry element is the one in ODF's drawing namespace, by the namespace its prefix stands for where it is written.
-        let is_geometry = |ed: &Self, e: &diacraft_doc::RawElement| {
+        let is_geometry = |ed: &Self, e: &rdrawcraft_doc::RawElement| {
             kind == Kind::Custom && local_of(&e.name) == "enhanced-geometry" && ed.name_uri(e, page, pfx).as_deref() == Some(super::scan::DRAW_URI)
         };
         let held_geometry = if kind == Kind::Custom { super::held::enhanced_geometry(&n.shape, |e| is_geometry(self, e)) } else { None };
@@ -1421,12 +1421,12 @@ impl Editor<'_, '_> {
         let written_from_rows = kind == Kind::Custom && out.geometry.is_none();
         let mut lists_rows: Option<bool> = None;
         // The children: elements, but the geometry element (written in another form: the one held, or one made from the rows), each with the namespaces it needs.
-        let mut nodes: Vec<(&diacraft_doc::RawNode, u32)> = Vec::new();
+        let mut nodes: Vec<(&rdrawcraft_doc::RawNode, u32)> = Vec::new();
         for placed in kept.kept.iter() {
             match &placed.node {
-                diacraft_doc::RawNode::Element(e) if is_geometry(self, e) => {}
-                diacraft_doc::RawNode::Element(_) => nodes.push((&placed.node, placed.after)),
-                diacraft_doc::RawNode::Text(t) if t.trim().is_empty() => {}
+                rdrawcraft_doc::RawNode::Element(e) if is_geometry(self, e) => {}
+                rdrawcraft_doc::RawNode::Element(_) => nodes.push((&placed.node, placed.after)),
+                rdrawcraft_doc::RawNode::Text(t) if t.trim().is_empty() => {}
                 // A text, a comment or an instruction a shape kept beside its elements has no place in the element written: said.
                 _ => out.left_elements = out.left_elements.saturating_add(1),
             }
@@ -1438,7 +1438,7 @@ impl Editor<'_, '_> {
         let read_mirrors = held_geometry.filter(|el| !super::mirrors::is_object(el)).map_or((false, false), super::mirrors::mirrors_of);
         let points = self.model_points(n, kind, read, held_first, read_mirrors, pfx)?;
         for (node, stood_after) in nodes {
-            let diacraft_doc::RawNode::Element(el) = node else { continue };
+            let rdrawcraft_doc::RawNode::Element(el) = node else { continue };
             let own = frame && self.is_the_frames_picture(n, el, page, pfx)?;
             let linked = self.link_out_of_the_package(el, page, pfx)?;
             let el = linked.as_ref().unwrap_or(el);
@@ -1485,7 +1485,7 @@ impl Editor<'_, '_> {
     /// ones and the points the geometry lists), `None` for a shape whose rows are its own, which has none, and for a geometry that is not written.
     fn held_geometry_markup(
         &mut self,
-        el: &diacraft_doc::RawElement,
+        el: &rdrawcraft_doc::RawElement,
         n: &NewShape,
         page: &ScanPage,
         pfx: &super::emit::Pfx,
@@ -1514,7 +1514,11 @@ impl Editor<'_, '_> {
     /// The held geometry element `el` with the mirrors and the turn of its text that `shape` has now ([`super::mirrors::mirrored`]), `None` when it says them already. The
     /// copy is charged by the nodes it holds. A shape whose flips are not numbers is refused as every new shape of the model path is, and **so is what the file cannot give back of an object
     /// geometry the reader does not draw** (a 3-D extrusion, a fontwork): a flip, since it keeps no mirror for it, and a text, since it reads none from the shape.
-    fn mirrors_made(&mut self, el: &diacraft_doc::RawElement, shape: &diacraft_doc::Shape) -> Result<Option<diacraft_doc::RawElement>, WriteError> {
+    fn mirrors_made(
+        &mut self,
+        el: &rdrawcraft_doc::RawElement,
+        shape: &rdrawcraft_doc::Shape,
+    ) -> Result<Option<rdrawcraft_doc::RawElement>, WriteError> {
         let sheet = &*shape.sheet;
         let flips = own::flips_of(sheet).ok_or(WriteError::Unsupported("a new shape whose frame is not numbers"))?;
         // A turn that is no number (or no finite one) cannot be said as an attribute.
@@ -1575,7 +1579,7 @@ impl Editor<'_, '_> {
     }
 
     /// The `xlink:href` of the kept element `el`, when it is a `draw:image` and the attribute is XLink's, by the prefixes where the shape is written on `page`.
-    fn image_href<'e>(&self, el: &'e diacraft_doc::RawElement, page: &ScanPage, pfx: &super::emit::Pfx) -> Option<(&'e str, &'e str)> {
+    fn image_href<'e>(&self, el: &'e rdrawcraft_doc::RawElement, page: &ScanPage, pfx: &super::emit::Pfx) -> Option<(&'e str, &'e str)> {
         if local_of(&el.name) != "image" {
             return None;
         }
@@ -1599,7 +1603,7 @@ impl Editor<'_, '_> {
     fn is_the_frames_picture(
         &mut self,
         n: &NewShape,
-        el: &diacraft_doc::RawElement,
+        el: &rdrawcraft_doc::RawElement,
         page: &ScanPage,
         pfx: &super::emit::Pfx,
     ) -> Result<bool, WriteError> {
@@ -1634,7 +1638,7 @@ impl Editor<'_, '_> {
         if self.picture_names.is_none() {
             let doc = self.doc;
             let mut names: std::collections::HashSet<std::sync::Arc<str>> = std::collections::HashSet::new();
-            let mut stack: Vec<(&diacraft_doc::ShapeList, usize)> =
+            let mut stack: Vec<(&rdrawcraft_doc::ShapeList, usize)> =
                 doc.pages.iter().map(|p| (&p.shapes, 0)).chain(doc.masters.iter().map(|m| (&m.shapes, 0))).collect();
             while let Some((list, depth)) = stack.pop() {
                 for shape in list.iter() {
@@ -1643,7 +1647,7 @@ impl Editor<'_, '_> {
                         self.work.hold(media.part.len() as u64 + 96, "memory for the names of the entries the model's pictures were read from")?;
                         names.insert(std::sync::Arc::clone(&media.part));
                     }
-                    if depth < diacraft_doc::MAX_SHAPE_DEPTH && !shape.children.is_empty() {
+                    if depth < rdrawcraft_doc::MAX_SHAPE_DEPTH && !shape.children.is_empty() {
                         stack.push((&shape.children, depth + 1));
                     }
                 }
@@ -1663,10 +1667,10 @@ impl Editor<'_, '_> {
     /// written as they were; so is every link of a flat drawing (its pictures are inline, and a relative link is a file beside the document there too). `None` when `el` is none of that.
     fn link_out_of_the_package(
         &mut self,
-        el: &diacraft_doc::RawElement,
+        el: &rdrawcraft_doc::RawElement,
         page: &ScanPage,
         pfx: &super::emit::Pfx,
-    ) -> Result<Option<diacraft_doc::RawElement>, WriteError> {
+    ) -> Result<Option<rdrawcraft_doc::RawElement>, WriteError> {
         if self.flat {
             return Ok(None);
         }
@@ -1684,8 +1688,8 @@ impl Editor<'_, '_> {
         self.work.charge_steps(el.attrs.len().saturating_add(1))?;
         self.work.charge_copy(super::model::element_total(el, MOST_KEPT_PER_SHAPE).unwrap_or(MOST_KEPT_PER_SHAPE), self.limits)?;
         let attrs =
-            diacraft_doc::RawAttrs::from_pairs(el.attrs.iter().map(|(n, v)| (n.to_owned(), if n == name { out.clone() } else { v.to_owned() })));
-        Ok(Some(diacraft_doc::RawElement { name: el.name.clone(), attrs, children: el.children.clone() }))
+            rdrawcraft_doc::RawAttrs::from_pairs(el.attrs.iter().map(|(n, v)| (n.to_owned(), if n == name { out.clone() } else { v.to_owned() })));
+        Ok(Some(rdrawcraft_doc::RawElement { name: el.name.clone(), attrs, children: el.children.clone() }))
     }
 
     /// What `prefix` of the markup a new shape kept needs where the shape is written on `page` ([`super::kept::need_of`]): the namespace it was read in is the one the element that holds
@@ -1713,7 +1717,7 @@ impl Editor<'_, '_> {
     }
 
     /// The namespace the name of the kept element `el` is in where the shape is written on `page`: the one it declares itself, or the one [`Editor::need`] finds for its prefix.
-    fn name_uri(&self, el: &diacraft_doc::RawElement, page: &ScanPage, pfx: &super::emit::Pfx) -> Option<String> {
+    fn name_uri(&self, el: &rdrawcraft_doc::RawElement, page: &ScanPage, pfx: &super::emit::Pfx) -> Option<String> {
         let prefix = el.name.split_once(':').map_or("", |(p, _)| p);
         if let Some(uri) = super::kept::own_binding(&el.attrs, prefix) {
             return Some(uri.to_owned());
@@ -1729,7 +1733,7 @@ impl Editor<'_, '_> {
     /// Namespaces does not allow, or what XML cannot hold, is refused in words. The walk and the copy are charged before the text is made.
     pub(crate) fn kept_element(
         &mut self,
-        el: &diacraft_doc::RawElement,
+        el: &rdrawcraft_doc::RawElement,
         page: &ScanPage,
         pfx: &super::emit::Pfx,
     ) -> Result<Option<(String, Option<String>)>, WriteError> {
@@ -1775,7 +1779,7 @@ impl Editor<'_, '_> {
         let probe = format!("{tag}>");
         self.work.charge_attribute_bytes(probe.len())?;
         let mut spans = Vec::new();
-        diacraft_container::xml_scan::tag_attributes(probe.as_bytes(), 0, probe.len(), &mut spans)
+        rdrawcraft_container::xml_scan::tag_attributes(probe.as_bytes(), 0, probe.len(), &mut spans)
             .ok_or(WriteError::Mismatch("a new shape's start tag that the writer cannot read back"))?;
         let mut names: HashSet<(String, String)> = HashSet::new();
         for span in &spans {
@@ -1814,7 +1818,7 @@ impl Editor<'_, '_> {
             return refuse(super::splice::WORDS_XML_CHAR);
         }
         // **A group the file read with an automatic style of its own** (`draw:style-name`) is written with it, as a shape of the file is: the style it named, its cells written
-        // natively and what the file's style kept beside them, on the style sheet its links name. The cells it says are the markup's, and DiaCraft's document file carries no entry for them
+        // natively and what the file's style kept beside them, on the style sheet its links name. The cells it says are the markup's, and RDrawCraft's document file carries no entry for them
         // (`groups::style_cells`). A group that names no style is a new group: it has none, and a link to a style sheet is refused.
         // The record of the style it named is made and checked as a shape's is (`AsRead::of_group`): a name XML cannot carry is refused in words, here, and not by the splice that would meet it later.
         let named = if self.work.model_path {
@@ -1847,7 +1851,7 @@ impl Editor<'_, '_> {
         Ok((format!("{tag}>{points}"), NewWrote { attrs: wrote, ..NewWrote::default() }))
     }
 
-    /// A new automatic graphic style that sets `ops` (the style cells written natively) and carries the attributes of DiaCraft's extension `dia` (tier 2:
+    /// A new automatic graphic style that sets `ops` (the style cells written natively) and carries the attributes of RDrawCraft's extension `dia` (tier 2:
     /// none for a shape that has none), and a new paragraph style: their names. The shape's own style is made for each new shape, so a tier-2 shape has
     /// one that no other element names. The automatic graphic style names `parent` as its parent (`parent_of`): the style sheet a new shape's three links name.
     fn new_styles_on(
@@ -1900,10 +1904,10 @@ impl Editor<'_, '_> {
         }
         let empty = || (format!("<{}:p/>", pfx.text), false, vec![(0, String::new())], String::new(), false);
         let Some(t) = &n.shape.text else { return Ok(empty()) };
-        let piece = |p: &diacraft_doc::TextPart| -> usize {
+        let piece = |p: &rdrawcraft_doc::TextPart| -> usize {
             match p {
-                diacraft_doc::TextPart::Chars(c) => c.len(),
-                diacraft_doc::TextPart::Fld { text, .. } => text.len(),
+                rdrawcraft_doc::TextPart::Chars(c) => c.len(),
+                rdrawcraft_doc::TextPart::Fld { text, .. } => text.len(),
                 _ => 0,
             }
         };
@@ -1915,8 +1919,8 @@ impl Editor<'_, '_> {
         let mut whole = String::new();
         for part in &t.parts {
             let chars: &str = match part {
-                diacraft_doc::TextPart::Chars(c) => c,
-                diacraft_doc::TextPart::Fld { text, .. } => text,
+                rdrawcraft_doc::TextPart::Chars(c) => c,
+                rdrawcraft_doc::TextPart::Fld { text, .. } => text,
                 _ => continue,
             };
             if super::splice::has_bad_char(chars) {
@@ -1973,7 +1977,7 @@ impl Editor<'_, '_> {
 
     /// The tier 2 of a new shape, and the attributes of the extension that carry it (none when it has none): what of the shape the rebuild from what is
     /// written natively does not give (`ext::native`). A formula of it that names a shape of the file is refused: the shape of the file has no `ID` the
-    /// save can promise to keep (the reader numbers shapes without a DiaCraft id by their place, which a new shape before it moves).
+    /// save can promise to keep (the reader numbers shapes without a RDrawCraft id by their place, which a new shape before it moves).
     fn extension_of(
         &mut self,
         n: &NewShape,
@@ -2097,7 +2101,7 @@ impl Editor<'_, '_> {
             text_native,
             format: self.format_written(diff, n, &plain, text_native),
             picture_bytes: None,
-            expected: diacraft_doc::ShapeType::Shape,
+            expected: rdrawcraft_doc::ShapeType::Shape,
             name: n.shape.name_u.as_deref(),
             layer: layer_row,
             outline: if held_geometry.is_some() { None } else { Some(crate::ext::fingerprint::new_custom_outline_fp(&path)) },
@@ -2182,7 +2186,7 @@ impl Editor<'_, '_> {
                 paras: read,
                 kid,
                 // A guide is written with the placeholder outline on a frame of no size: it draws nothing in another program, so there is nothing to say of it.
-                outline_approximated: !outline_native && n.shape.kind != diacraft_doc::ShapeType::Guide,
+                outline_approximated: !outline_native && n.shape.kind != rdrawcraft_doc::ShapeType::Guide,
                 tier2: tier2_written,
             },
         ))
@@ -2229,7 +2233,7 @@ impl Editor<'_, '_> {
         let pose = own::pose_2d(sheet, &n.outer).ok_or(WriteError::Unsupported("a new picture whose frame is not numbers"))?;
         let here = own::pose_2d(sheet, &Affine::IDENTITY).ok_or(WriteError::Unsupported("a new picture whose frame is not numbers"))?;
         // A turn is written as a custom shape's is (`draw:transform`), and the reader gives it back as `Angle`. A flip is not: a frame has no mirror in the rules of the
-        // reader (the mirrors are on a custom shape's geometry), so a flipped picture would be drawn the right way up by every program but DiaCraft.
+        // reader (the mirrors are on a custom shape's geometry), so a flipped picture would be drawn the right way up by every program but RDrawCraft.
         let (angle, flip) = turn_and_flips(sheet, &pose)?;
         if flip != (false, false) {
             return refuse(WORDS_PICTURE_FLIP);
@@ -2267,7 +2271,7 @@ impl Editor<'_, '_> {
             text_native: false,
             format: None,
             picture_bytes: Some(&media.bytes[..]),
-            expected: diacraft_doc::ShapeType::Foreign,
+            expected: rdrawcraft_doc::ShapeType::Foreign,
             name: n.shape.name_u.as_deref(),
             layer: layer_row,
             outline: None,
@@ -2416,7 +2420,7 @@ impl Editor<'_, '_> {
             text_native,
             format: self.format_written(diff, n, &plain, text_native),
             picture_bytes: None,
-            expected: diacraft_doc::ShapeType::Shape,
+            expected: rdrawcraft_doc::ShapeType::Shape,
             name: n.shape.name_u.as_deref(),
             layer: layer_row,
             outline: None,
@@ -2470,7 +2474,7 @@ impl Editor<'_, '_> {
         let kind = |name: &str| sheet.cell(name).and_then(|c| c.value.as_ref()?.number());
         // **A route kind the standard's three types cannot say** (the page's own route style a VSDX connector says as 0, a kind of the VSDX application's own, any pair of the two cells that is no
         // `standard`, `line` or `curve`) is written as the default type (it was refused, and `file.check_compatibility` gave the same refusal): the reader makes the
-        // standard kind of that, and the cells that say the kind the connector has ride in DiaCraft's data ([`native::Native::route`]), so that it reads back with them.
+        // standard kind of that, and the cells that say the kind the connector has ride in RDrawCraft's data ([`native::Native::route`]), so that it reads back with them.
         let draw_type: Option<String> = match (kind("ShapeRouteStyle"), kind("ConLineRouteExt")) {
             (Some(2.0), Some(1.0)) => Some("line".to_owned()),
             (Some(1.0), Some(2.0)) => Some("curve".to_owned()),
@@ -2488,7 +2492,7 @@ impl Editor<'_, '_> {
         // **A segment of a geometry of its own that is glued is a connector of the type `line`** (the Comm-link between two shapes): another program routes a connector by its
         // type and keeps no path of the file's (`svg:d`), so `line` is the one that draws what the figure runs along, the straight line between the glue points (`standard` and `lines`
         // would bend it, `curve` too), and it keeps the end glued when a shape moves. The points of the figure are the path all the same (the standard asks it of a producer), and its geometry,
-        // the cells and the master ride in DiaCraft's data: a read of the file gives the zigzag back as it was, to the last digit, and not the path's, in hundredths of a millimetre.
+        // the cells and the master ride in RDrawCraft's data: a read of the file gives the zigzag back as it was, to the last digit, and not the path's, in hundredths of a millimetre.
         let own = self.own_route(n)?;
         let draw_type = if own.is_some() { Some("line".to_owned()) } else { draw_type };
         // The cells the reader makes of the type that is written, which the model's are carried against.
@@ -2496,7 +2500,7 @@ impl Editor<'_, '_> {
         let ends = own::ends(sheet, &n.outer).ok_or(WriteError::Unsupported("a new connector whose ends are not numbers"))?;
         // **A route with line jumps is written without them** (a new connector that crossed another, as connectors glued to a flipped shape often do,
         // was refused): the file's path has no place for a hop and LibreOffice draws none, so the path is the route's corners, and the rows the session has (the
-        // hops) are tier 2, which DiaCraft reads back. A route of any other row (a rounded corner, a deleted row) is refused as before.
+        // hops) are tier 2, which RDrawCraft reads back. A route of any other row (a rounded corner, a deleted row) is refused as before.
         // **A curved route** (the engine's: quadratic `NURBSTo` rows) is written as the cubics it is (the second refusal), and its rows are tier 2 as a hop's are.
         // **The route the file held is written as it was** while the rows are as they were read and the ends are where the file had them; a connector the file wrote
         // no path for, whose rows are still the straight line the reader makes of it, is written with none.
@@ -2555,7 +2559,7 @@ impl Editor<'_, '_> {
             text_native,
             format: self.format_written(diff, n, &plain, text_native),
             picture_bytes: None,
-            expected: diacraft_doc::ShapeType::Shape,
+            expected: rdrawcraft_doc::ShapeType::Shape,
             name: n.shape.name_u.as_deref(),
             layer: layer_row,
             outline: None,
@@ -2633,8 +2637,8 @@ pub(crate) fn past_frame_point(to_part: Option<u32>) -> Option<u32> {
 }
 
 /// Whether a new shape is a picture: a foreign shape that holds one (a package or a flat drawing writes it as a frame holding the picture).
-pub(crate) fn is_new_picture(shape: &diacraft_doc::Shape) -> bool {
-    shape.kind == diacraft_doc::ShapeType::Foreign && shape.foreign.as_ref().is_some_and(|f| f.picture.is_some())
+pub(crate) fn is_new_picture(shape: &rdrawcraft_doc::Shape) -> bool {
+    shape.kind == rdrawcraft_doc::ShapeType::Foreign && shape.foreign.as_ref().is_some_and(|f| f.picture.is_some())
 }
 
 /// Which element a new shape is written as.
@@ -2708,22 +2712,22 @@ fn written_attributes(kind: Kind) -> &'static [&'static str] {
 
 /// Whether a node of a shape's kept children is something this writer writes in another form: the geometry element of a custom shape, which it
 /// writes again from the shape's `Geometry` section.
-fn written_element(kind: Kind, node: &diacraft_doc::RawNode) -> bool {
-    matches!((kind, node), (Kind::Custom, diacraft_doc::RawNode::Element(e)) if &*e.name == "draw:enhanced-geometry")
+fn written_element(kind: Kind, node: &rdrawcraft_doc::RawNode) -> bool {
+    matches!((kind, node), (Kind::Custom, rdrawcraft_doc::RawNode::Element(e)) if &*e.name == "draw:enhanced-geometry")
 }
 
 /// What a new shape holds that this save does not write, as a note, or `None` when it holds nothing of the kind.
 /// `model_left` is, on the model path, what [`Editor::kept_markup`] left out of the markup the shape kept of its file (attributes, and elements and other nodes), which is all of it that
 /// is not written there.
-fn unwritten(page: usize, shape: &diacraft_doc::Shape, kind: Kind, model_left: Option<(usize, usize)>) -> Option<crate::SaveNote> {
+fn unwritten(page: usize, shape: &rdrawcraft_doc::Shape, kind: Kind, model_left: Option<(usize, usize)>) -> Option<crate::SaveNote> {
     let written = written_attributes(kind);
     // (A declaration the shape kept beside an attribute is no attribute of its own.)
     let missing =
-        |raw: &diacraft_doc::RawAttrs| raw.iter().filter(|(name, _)| !written.contains(name) && super::kept::declared_by(name).is_none()).count();
-    let nodes = |kept: &diacraft_doc::Passthrough| {
+        |raw: &rdrawcraft_doc::RawAttrs| raw.iter().filter(|(name, _)| !written.contains(name) && super::kept::declared_by(name).is_none()).count();
+    let nodes = |kept: &rdrawcraft_doc::Passthrough| {
         kept.iter()
             .filter(|p| match &p.node {
-                diacraft_doc::RawNode::Text(t) => !t.trim().is_empty(),
+                rdrawcraft_doc::RawNode::Text(t) => !t.trim().is_empty(),
                 node => !written_element(kind, node),
             })
             .count()
@@ -2788,19 +2792,19 @@ mod tests {
     }
 
     /// A row of the cells `cells`, each a constant, or with the formula it is given, and the type `kind`.
-    fn row(kind: &str, cells: &[(&str, Option<&str>, &str)]) -> diacraft_doc::Row {
-        let mut r = diacraft_doc::Row { row_type: Some(std::sync::Arc::from(kind)), ..diacraft_doc::Row::default() };
+    fn row(kind: &str, cells: &[(&str, Option<&str>, &str)]) -> rdrawcraft_doc::Row {
+        let mut r = rdrawcraft_doc::Row { row_type: Some(std::sync::Arc::from(kind)), ..rdrawcraft_doc::Row::default() };
         for (name, formula, value) in cells {
-            r.cells.insert(diacraft_doc::CellName::new(name), diacraft_doc::Cell::read(*formula, Some(value), None, None, &mut 1_000));
+            r.cells.insert(rdrawcraft_doc::CellName::new(name), rdrawcraft_doc::Cell::read(*formula, Some(value), None, None, &mut 1_000));
         }
         r
     }
 
     /// A sheet that holds the geometry sections `sections`, each of the rows it is given.
-    fn sheet_of(sections: Vec<(Option<u32>, Vec<diacraft_doc::Row>)>) -> Sheet {
+    fn sheet_of(sections: Vec<(Option<u32>, Vec<rdrawcraft_doc::Row>)>) -> Sheet {
         let mut sheet = Sheet::default();
         for (ix, rows) in sections {
-            let mut section = diacraft_doc::Section::new("Geometry", ix);
+            let mut section = rdrawcraft_doc::Section::new("Geometry", ix);
             for r in rows {
                 section.rows.push(std::sync::Arc::new(r));
             }
@@ -2816,7 +2820,7 @@ mod tests {
         let sheet = |cells: &[(&str, &str, Option<&str>)]| {
             let mut s = Sheet::default();
             for (name, value, unit) in cells {
-                s.cells.insert(diacraft_doc::CellName::new(name), diacraft_doc::Cell::read(None, Some(value), *unit, None, &mut 1_000));
+                s.cells.insert(rdrawcraft_doc::CellName::new(name), rdrawcraft_doc::Cell::read(None, Some(value), *unit, None, &mut 1_000));
             }
             s
         };
@@ -2837,7 +2841,7 @@ mod tests {
         assert_eq!(names(&with_custom), ["BottomMargin", "LeftMargin", "LineColor", "RightMargin", "TopMargin"]);
         let (edit, ..) = native_style(&sheet(&with_custom), &[]);
         assert_eq!(edit.margins.len(), 4, "the margins are written whole");
-        // A pattern of the table is a dash of DiaCraft's own, written with them.
+        // A pattern of the table is a dash of RDrawCraft's own, written with them.
         let mut with_dash = vec![("LinePattern", "2", None), ("LineColor", "#aabbcc", None)];
         with_dash.extend(margins);
         assert_eq!(names(&with_dash), ["BottomMargin", "LeftMargin", "LineColor", "LinePattern", "RightMargin", "TopMargin"]);
@@ -2851,7 +2855,7 @@ mod tests {
     /// anything else is not those: each part of a direction's cell by itself.
     #[test]
     fn the_four_side_middles_are_the_rows_with_their_shares_and_directions_and_nothing_else() {
-        let cell = |formula: Option<&str>, value: &str| diacraft_doc::Cell::read(formula, Some(value), None, None, &mut 1_000);
+        let cell = |formula: Option<&str>, value: &str| rdrawcraft_doc::Cell::read(formula, Some(value), None, None, &mut 1_000);
         type Share<'a> = (Option<&'a str>, &'a str);
         let shares: [(Share<'_>, Share<'_>); 4] = [
             ((Some("Width*0.5"), "1"), (Some("Height"), "2")),
@@ -2861,15 +2865,15 @@ mod tests {
         ];
         let directions = [(0.0, 1.0), (-1.0, 0.0), (0.0, -1.0), (1.0, 0.0)];
         // The sheet of four rows, each given by `edit` (the row's number and the row to change).
-        let sheet = |edit: &dyn Fn(usize, &mut diacraft_doc::Row)| {
-            let mut section = diacraft_doc::Section::new("Connection", None);
+        let sheet = |edit: &dyn Fn(usize, &mut rdrawcraft_doc::Row)| {
+            let mut section = rdrawcraft_doc::Section::new("Connection", None);
             for (at, ((x, y), (dx, dy))) in shares.iter().zip(directions).enumerate() {
-                let mut row = diacraft_doc::Row::default();
-                row.cells.insert(diacraft_doc::CellName::new("X"), cell(x.0, x.1));
-                row.cells.insert(diacraft_doc::CellName::new("Y"), cell(y.0, y.1));
-                row.cells.insert(diacraft_doc::CellName::new("DirX"), cell(None, &dx.to_string()));
-                row.cells.insert(diacraft_doc::CellName::new("DirY"), cell(None, &dy.to_string()));
-                row.cells.insert(diacraft_doc::CellName::new("Type"), cell(None, "0"));
+                let mut row = rdrawcraft_doc::Row::default();
+                row.cells.insert(rdrawcraft_doc::CellName::new("X"), cell(x.0, x.1));
+                row.cells.insert(rdrawcraft_doc::CellName::new("Y"), cell(y.0, y.1));
+                row.cells.insert(rdrawcraft_doc::CellName::new("DirX"), cell(None, &dx.to_string()));
+                row.cells.insert(rdrawcraft_doc::CellName::new("DirY"), cell(None, &dy.to_string()));
+                row.cells.insert(rdrawcraft_doc::CellName::new("Type"), cell(None, "0"));
                 edit(at, &mut row);
                 section.rows.push(std::sync::Arc::new(row));
             }
@@ -2877,7 +2881,7 @@ mod tests {
             sheet.sections.push(std::sync::Arc::new(section));
             sheet
         };
-        let put = |row: &mut diacraft_doc::Row, name: &str, c: diacraft_doc::Cell| drop(row.cells.insert(diacraft_doc::CellName::new(name), c));
+        let put = |row: &mut rdrawcraft_doc::Row, name: &str, c: rdrawcraft_doc::Cell| drop(row.cells.insert(rdrawcraft_doc::CellName::new(name), c));
         assert!(standard_connection(&sheet(&|_, _| {})), "with the directions and the type");
         assert!(
             standard_connection(&sheet(&|_, r| {
@@ -2889,7 +2893,7 @@ mod tests {
         );
         let mut extra = cell(None, "0");
         extra.extra =
-            Some(std::sync::Arc::new(diacraft_doc::CellExtra { text: Some(std::sync::Arc::from("t")), ..diacraft_doc::CellExtra::default() }));
+            Some(std::sync::Arc::new(rdrawcraft_doc::CellExtra { text: Some(std::sync::Arc::from("t")), ..rdrawcraft_doc::CellExtra::default() }));
         let broken: Vec<(&str, Sheet)> = vec![
             (
                 "a direction with a formula",
@@ -2905,7 +2909,7 @@ mod tests {
                     if at == 1 {
                         put(r, "DirY", {
                             let mut c = extra.clone();
-                            c.value = Some(diacraft_doc::Value::from_text("0"));
+                            c.value = Some(rdrawcraft_doc::Value::from_text("0"));
                             c
                         })
                     }
@@ -2980,7 +2984,7 @@ mod tests {
         assert!(is_line_outline(&sheet_of(vec![(Some(0), vec![start(), end()])])));
         // A section of another name beside it is not a geometry section and does not count.
         let mut beside = sheet_of(vec![(Some(0), vec![start(), end()])]);
-        beside.sections.push(std::sync::Arc::new(diacraft_doc::Section::new("User", None)));
+        beside.sections.push(std::sync::Arc::new(rdrawcraft_doc::Section::new("User", None)));
         assert!(is_line_outline(&beside));
         let not_a_line: Vec<(&str, Sheet)> = vec![
             ("no section", sheet_of(vec![])),
@@ -3016,7 +3020,7 @@ mod tests {
         if let Some(section) = flagged.sections.first_mut() {
             std::sync::Arc::make_mut(section)
                 .cells
-                .insert(diacraft_doc::CellName::new("NoFill"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("1")));
+                .insert(rdrawcraft_doc::CellName::new("NoFill"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("1")));
         }
         assert!(!is_line_outline(&flagged), "a flag of the section");
     }
@@ -3026,24 +3030,24 @@ mod tests {
     #[test]
     fn a_new_picture_is_a_foreign_shape_that_holds_a_picture_and_nothing_else_is() {
         let media = || {
-            std::sync::Arc::new(diacraft_doc::Media {
+            std::sync::Arc::new(rdrawcraft_doc::Media {
                 part: "p".into(),
                 content_type: "image/png".into(),
                 bytes: std::sync::Arc::from(&b"\x89PNG"[..]),
             })
         };
-        let with = |kind: diacraft_doc::ShapeType, picture: Option<std::sync::Arc<diacraft_doc::Media>>| {
-            let mut shape = diacraft_doc::Shape::new(1);
+        let with = |kind: rdrawcraft_doc::ShapeType, picture: Option<std::sync::Arc<rdrawcraft_doc::Media>>| {
+            let mut shape = rdrawcraft_doc::Shape::new(1);
             shape.kind = kind;
             shape.foreign =
-                picture.map(|p| std::sync::Arc::new(diacraft_doc::ForeignData { picture: Some(p), ..diacraft_doc::ForeignData::default() }));
+                picture.map(|p| std::sync::Arc::new(rdrawcraft_doc::ForeignData { picture: Some(p), ..rdrawcraft_doc::ForeignData::default() }));
             shape
         };
-        assert!(is_new_picture(&with(diacraft_doc::ShapeType::Foreign, Some(media()))));
-        assert!(!is_new_picture(&with(diacraft_doc::ShapeType::Shape, Some(media()))), "a shape of another kind that holds one");
-        assert!(!is_new_picture(&with(diacraft_doc::ShapeType::Foreign, None)), "foreign, with no foreign data");
-        let mut no_picture = with(diacraft_doc::ShapeType::Foreign, Some(media()));
-        no_picture.foreign = Some(std::sync::Arc::new(diacraft_doc::ForeignData::default()));
+        assert!(is_new_picture(&with(rdrawcraft_doc::ShapeType::Foreign, Some(media()))));
+        assert!(!is_new_picture(&with(rdrawcraft_doc::ShapeType::Shape, Some(media()))), "a shape of another kind that holds one");
+        assert!(!is_new_picture(&with(rdrawcraft_doc::ShapeType::Foreign, None)), "foreign, with no foreign data");
+        let mut no_picture = with(rdrawcraft_doc::ShapeType::Foreign, Some(media()));
+        no_picture.foreign = Some(std::sync::Arc::new(rdrawcraft_doc::ForeignData::default()));
         assert!(!is_new_picture(&no_picture), "foreign data that holds no picture");
     }
 
@@ -3056,12 +3060,12 @@ mod tests {
 
     /// A sheet whose `Connection` section holds one row for each of `shares` (the `X` share of the width and the `Y` share of the height), numbered from 0.
     fn connection_sheet(shares: &[(f64, f64)]) -> Sheet {
-        let cell = |formula: &str, value: &str| diacraft_doc::Cell::read(Some(formula), Some(value), None, None, &mut 1_000);
-        let mut section = diacraft_doc::Section::new("Connection", None);
+        let cell = |formula: &str, value: &str| rdrawcraft_doc::Cell::read(Some(formula), Some(value), None, None, &mut 1_000);
+        let mut section = rdrawcraft_doc::Section::new("Connection", None);
         for (at, (x, y)) in shares.iter().enumerate() {
-            let mut row = diacraft_doc::Row { ix: u32::try_from(at).ok(), ..diacraft_doc::Row::default() };
-            row.cells.insert(diacraft_doc::CellName::new("X"), cell(&format!("Width*{x}"), &x.to_string()));
-            row.cells.insert(diacraft_doc::CellName::new("Y"), cell(&format!("Height*{y}"), &y.to_string()));
+            let mut row = rdrawcraft_doc::Row { ix: u32::try_from(at).ok(), ..rdrawcraft_doc::Row::default() };
+            row.cells.insert(rdrawcraft_doc::CellName::new("X"), cell(&format!("Width*{x}"), &x.to_string()));
+            row.cells.insert(rdrawcraft_doc::CellName::new("Y"), cell(&format!("Height*{y}"), &y.to_string()));
             section.rows.push(std::sync::Arc::new(row));
         }
         let mut sheet = Sheet::default();
@@ -3078,7 +3082,7 @@ mod tests {
     }
 
     /// How many points a geometry lists ([`super::listed_glue_points`]'s count).
-    fn listed_glue_points(el: &diacraft_doc::RawElement) -> usize {
+    fn listed_glue_points(el: &rdrawcraft_doc::RawElement) -> usize {
         super::listed_glue_points(el).count
     }
 
@@ -3106,9 +3110,9 @@ mod tests {
     #[test]
     fn a_shape_whose_first_rows_are_the_listed_points_is_its_own_whatever_rows_the_session_added() {
         // The geometry lists the four side middles and two points on the top, in the view box 21600 square: the places as shares, y from the bottom.
-        let geometry = diacraft_doc::RawElement {
+        let geometry = rdrawcraft_doc::RawElement {
             name: std::sync::Arc::from("draw:enhanced-geometry"),
-            attrs: diacraft_doc::RawAttrs::from_pairs([
+            attrs: rdrawcraft_doc::RawAttrs::from_pairs([
                 ("svg:viewBox", "0 0 21600 21600"),
                 ("draw:glue-points", "10800 0 0 10800 10800 21600 21600 10800 5400 0 16200 0"),
             ]),
@@ -3128,23 +3132,23 @@ mod tests {
         beside.push((0.5, 0.25));
         assert!(!rows_are_own(&connection_sheet(&beside), Some(&listed)), "and a row more is still the reader's numbering");
         // A geometry that says its points as anything but plain numbers is judged by the count alone.
-        let parametric = diacraft_doc::RawElement {
-            attrs: diacraft_doc::RawAttrs::from_pairs([("svg:viewBox", "0 0 21600 21600"), ("draw:glue-points", "$0 0 0 10800 10800 21600")]),
+        let parametric = rdrawcraft_doc::RawElement {
+            attrs: rdrawcraft_doc::RawAttrs::from_pairs([("svg:viewBox", "0 0 21600 21600"), ("draw:glue-points", "$0 0 0 10800 10800 21600")]),
             ..geometry.clone()
         };
         assert!(!rows_are_own(&connection_sheet(&more), Some(&listed_glue_points_of(&parametric))));
     }
 
     /// The same as [`listed_glue_points`], keeping where the points are.
-    fn listed_glue_points_of(el: &diacraft_doc::RawElement) -> Listed {
+    fn listed_glue_points_of(el: &rdrawcraft_doc::RawElement) -> Listed {
         super::listed_glue_points(el)
     }
 
     #[test]
     fn the_glue_points_a_geometry_lists_are_its_pairs_of_numbers() {
-        let geometry = |attrs: &[(&str, &str)]| diacraft_doc::RawElement {
+        let geometry = |attrs: &[(&str, &str)]| rdrawcraft_doc::RawElement {
             name: std::sync::Arc::from("draw:enhanced-geometry"),
-            attrs: diacraft_doc::RawAttrs::from_pairs(attrs.iter().copied()),
+            attrs: rdrawcraft_doc::RawAttrs::from_pairs(attrs.iter().copied()),
             children: Vec::new(),
         };
         assert_eq!(listed_glue_points(&geometry(&[("draw:glue-points", "10800 0 0 10800 10800 21600 21600 10800")])), 4);
@@ -3161,9 +3165,9 @@ mod tests {
     /// width or height (the shape has the four standard rows, and the points it lists make none, so the rows are not "the listed points from row 0"); the pairs of numbers for any other.
     #[test]
     fn the_points_of_a_geometry_the_reader_stops_at_before_its_glue_points_are_none() {
-        let geometry = |attrs: &[(&str, &str)]| diacraft_doc::RawElement {
+        let geometry = |attrs: &[(&str, &str)]| rdrawcraft_doc::RawElement {
             name: std::sync::Arc::from("draw:enhanced-geometry"),
-            attrs: diacraft_doc::RawAttrs::from_pairs(attrs.iter().copied()),
+            attrs: rdrawcraft_doc::RawAttrs::from_pairs(attrs.iter().copied()),
             children: Vec::new(),
         };
         let points = ("draw:glue-points", "10800 0 0 10800 10800 21600 21600 10800");

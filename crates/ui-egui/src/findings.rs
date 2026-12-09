@@ -1,15 +1,15 @@
 //! What the window could not draw or read as the file says, in plain words.
 //!
-//! The renderer counts what it left out or drew by a stand-in, by kind ([`diacraft_render::Skipped`]), and `file.open` reports what
+//! The renderer counts what it left out or drew by a stand-in, by kind ([`rdrawcraft_render::Skipped`]), and `file.open` reports what
 //! was odd in the file. The window says so in one place: a small mark in the status bar that opens a list (`status_bar.rs`). Nothing
 //! here is a dialog and nothing says a class name: each kind has a sentence, with the count in it.
 //!
 //! Two lists make the whole: what is **not shown** (a picture the renderer cannot yet draw, a shape cut for time) and what is
-//! **drawn approximately** (an arrowhead at a size DiaCraft had to estimate, a gradient the rasteriser steps). A guide is an editing aid that a
+//! **drawn approximately** (an arrowhead at a size RDrawCraft had to estimate, a gradient the rasteriser steps). A guide is an editing aid that a
 //! drawing does not show, so it is no gap and is not listed.
 
-use diacraft_engine::shown;
-use diacraft_render::{SkipKind, Skipped};
+use rdrawcraft_engine::shown;
+use rdrawcraft_render::{SkipKind, Skipped};
 
 /// The most characters of a note a line holds.
 const LINE_CHARS: usize = 200;
@@ -70,7 +70,7 @@ fn describe(kind: SkipKind, n: usize) -> Option<(Group, String)> {
         }
         SkipKind::MetafileFontMissing => (
             Approximate,
-            format!("{} whose text is in a symbol font DiaCraft cannot find, not drawn", count(n, "EMF or WMF picture", "EMF or WMF pictures")),
+            format!("{} whose text is in a symbol font RDrawCraft cannot find, not drawn", count(n, "EMF or WMF picture", "EMF or WMF pictures")),
         ),
         SkipKind::MetafileBitmapUndecodable => {
             (Approximate, format!("{} with a bitmap that could not be read", count(n, "EMF or WMF picture", "EMF or WMF pictures")))
@@ -79,15 +79,15 @@ fn describe(kind: SkipKind, n: usize) -> Option<(Group, String)> {
             (Approximate, format!("{} cut short by a record of the wrong size", count(n, "EMF or WMF picture", "EMF or WMF pictures")))
         }
         SkipKind::MetafileCapReached => {
-            (Approximate, format!("{} cut short because it is bigger than DiaCraft draws", count(n, "EMF or WMF picture", "EMF or WMF pictures")))
+            (Approximate, format!("{} cut short because it is bigger than RDrawCraft draws", count(n, "EMF or WMF picture", "EMF or WMF pictures")))
         }
         SkipKind::PictureUndecoded => (NotShown, format!("{} that could not be read, shown as a box", count(n, "picture", "pictures"))),
         SkipKind::InkNoPicture => (NotShown, format!("{} not shown", count(n, "handwritten drawing", "handwritten drawings"))),
         SkipKind::NoPicture => (NotShown, format!("{} with no picture in them", count(n, "picture shape", "picture shapes"))),
-        // An object the file holds that DiaCraft cannot draw (a table, an embedded object, a 3-D scene, ...), with no picture of its own: its frame is a box with its name.
+        // An object the file holds that RDrawCraft cannot draw (a table, an embedded object, a 3-D scene, ...), with no picture of its own: its frame is a box with its name.
         SkipKind::ObjectPlaceholder => {
             let (noun, boxes) = if n == 1 { ("object", "a labelled box") } else { ("objects", "labelled boxes") };
-            (NotShown, format!("{n} {noun} DiaCraft cannot draw, shown as {boxes}"))
+            (NotShown, format!("{n} {noun} RDrawCraft cannot draw, shown as {boxes}"))
         }
         SkipKind::FrameBudget => (NotShown, format!("{} left out because the page took too long to draw", count(n, "shape", "shapes"))),
         // A picture that was stopped is never shown, so this line is never seen; it has words because every kind does.
@@ -96,16 +96,16 @@ fn describe(kind: SkipKind, n: usize) -> Option<(Group, String)> {
             let (noun, pronoun) = if n == 1 { ("line", "its line end is") } else { ("lines", "their line ends are") };
             (NotShown, format!("{n} {noun} with no length to point along, so {pronoun} left off"))
         }
-        SkipKind::ShapeLimit => (NotShown, format!("{} left out: the page has more than DiaCraft draws at once", count(n, "shape", "shapes"))),
-        SkipKind::RowLimit => (NotShown, format!("{} left out: their outlines are more than DiaCraft builds at once", count(n, "shape", "shapes"))),
+        SkipKind::ShapeLimit => (NotShown, format!("{} left out: the page has more than RDrawCraft draws at once", count(n, "shape", "shapes"))),
+        SkipKind::RowLimit => (NotShown, format!("{} left out: their outlines are more than RDrawCraft builds at once", count(n, "shape", "shapes"))),
         // A window's frame has no work budget (a saved file's preview has), so this line is not seen there; it has words because every kind does.
-        SkipKind::WorkLimit => (NotShown, format!("{} left out: the page holds more than DiaCraft draws at once", count(n, "shape", "shapes"))),
+        SkipKind::WorkLimit => (NotShown, format!("{} left out: the page holds more than RDrawCraft draws at once", count(n, "shape", "shapes"))),
         SkipKind::OutOfRange => (NotShown, format!("{} too far from the page to be drawn", count(n, "shape", "shapes"))),
         SkipKind::GeometryFailed => (NotShown, format!("{} whose outline could not be built", count(n, "shape", "shapes"))),
-        SkipKind::SectionsCut => (NotShown, format!("{} with more outlines than DiaCraft draws", count(n, "shape", "shapes"))),
+        SkipKind::SectionsCut => (NotShown, format!("{} with more outlines than RDrawCraft draws", count(n, "shape", "shapes"))),
         SkipKind::InfiniteLine => (NotShown, format!("{} that go on without end, not drawn", count(n, "line", "lines"))),
         SkipKind::TextBudget | SkipKind::TextCharBudget => {
-            (NotShown, format!("{} left out: the page has more text than DiaCraft lays out at once", count(n, "text block", "text blocks")))
+            (NotShown, format!("{} left out: the page has more text than RDrawCraft lays out at once", count(n, "text block", "text blocks")))
         }
         SkipKind::GlyphsCut => (NotShown, format!("{} cut short", count(n, "long text block", "long text blocks"))),
         SkipKind::MissingGlyphs => (NotShown, format!("{} with letters no installed font can draw", count(n, "text block", "text blocks"))),
@@ -122,7 +122,9 @@ fn describe(kind: SkipKind, n: usize) -> Option<(Group, String)> {
         SkipKind::ViewRefused => (NotShown, "The picture was too large to draw at this zoom".to_owned()),
         SkipKind::NoSuchPage => (NotShown, "The page is not in the drawing".to_owned()),
         SkipKind::Recovered => (NotShown, "The page met an internal problem while drawing and may be incomplete".to_owned()),
-        SkipKind::ShapeFailed => (NotShown, format!("{} left out because DiaCraft met an internal problem drawing it", count(n, "shape", "shapes"))),
+        SkipKind::ShapeFailed => {
+            (NotShown, format!("{} left out because RDrawCraft met an internal problem drawing it", count(n, "shape", "shapes")))
+        }
         SkipKind::GeometryRow => {
             (Approximate, format!("{} skipped or drawn by a fallback rule", count(n, "piece of an outline", "pieces of outlines")))
         }
@@ -140,9 +142,9 @@ fn describe(kind: SkipKind, n: usize) -> Option<(Group, String)> {
         SkipKind::PatternOutsideTable => {
             (Approximate, format!("{} drawn solid because the pattern's number is not in the list", count(n, "fill or line", "fills and lines")))
         }
-        SkipKind::StrokeClamped => (Approximate, format!("{} wider than DiaCraft draws, drawn at the widest it can", count(n, "line", "lines"))),
+        SkipKind::StrokeClamped => (Approximate, format!("{} wider than RDrawCraft draws, drawn at the widest it can", count(n, "line", "lines"))),
         // The kind of end is always drawn as its own art; what is estimated is its size (a box no source measures, or a size class that is none).
-        SkipKind::LineEndApproximate => (Approximate, format!("{} drawn at a size DiaCraft had to estimate", count(n, "line end", "line ends"))),
+        SkipKind::LineEndApproximate => (Approximate, format!("{} drawn at a size RDrawCraft had to estimate", count(n, "line end", "line ends"))),
         SkipKind::CompoundApproximate => {
             (Approximate, format!("{} drawn as bands of one line", count(n, "double or triple line", "double or triple lines")))
         }
@@ -151,7 +153,7 @@ fn describe(kind: SkipKind, n: usize) -> Option<(Group, String)> {
         SkipKind::ThemeUnanswered => (Approximate, format!("{} drawn with plain colours where the file uses a theme", count(n, "shape", "shapes"))),
         SkipKind::UnsavedUnanswered => (
             Approximate,
-            format!("{} left at their defaults: the page holds more formulas than DiaCraft works out at once", count(n, "cell", "cells")),
+            format!("{} left at their defaults: the page holds more formulas than RDrawCraft works out at once", count(n, "cell", "cells")),
         ),
         SkipKind::DanglingLink => (Approximate, format!("{} drawn without the master or style the file does not have", count(n, "shape", "shapes"))),
         // Only an export meets this (the window draws letters as outlines always): the sentence is for a list an export's report is shown in.
@@ -255,24 +257,24 @@ mod tests {
     }
 
     /// Every line end from 0 to 45 is drawn as its own art now, so a line end the renderer notes (a size no source measures, or a size
-    /// class outside 0 to 6 drawn as class 2) is a size DiaCraft estimated, and the sentence must not say another kind of end was drawn in its place.
+    /// class outside 0 to 6 drawn as class 2) is a size RDrawCraft estimated, and the sentence must not say another kind of end was drawn in its place.
     #[test]
     fn a_line_end_drawn_at_an_estimated_size_says_that_and_not_that_another_kind_was_drawn() {
         let one = from_render(&[skip(SkipKind::LineEndApproximate, 1)]);
-        assert_eq!(one[0].text, "1 line end drawn at a size DiaCraft had to estimate");
-        assert_eq!(from_render(&[skip(SkipKind::LineEndApproximate, 4)])[0].text, "4 line ends drawn at a size DiaCraft had to estimate");
+        assert_eq!(one[0].text, "1 line end drawn at a size RDrawCraft had to estimate");
+        assert_eq!(from_render(&[skip(SkipKind::LineEndApproximate, 4)])[0].text, "4 line ends drawn at a size RDrawCraft had to estimate");
         assert_eq!(one[0].group, Group::Approximate);
         assert!(!one[0].text.contains("nearest kind"), "{}", one[0].text);
     }
 
-    /// An object DiaCraft cannot draw and has no picture of is a labelled box, and the list says so, in the not-shown group, with the count and
+    /// An object RDrawCraft cannot draw and has no picture of is a labelled box, and the list says so, in the not-shown group, with the count and
     /// in the number the nouns agree with.
     #[test]
     fn an_object_shown_as_a_labelled_box_says_so_in_the_not_shown_group() {
         let one = from_render(&[skip(SkipKind::ObjectPlaceholder, 1)]);
-        assert_eq!(one[0].text, "1 object DiaCraft cannot draw, shown as a labelled box");
+        assert_eq!(one[0].text, "1 object RDrawCraft cannot draw, shown as a labelled box");
         assert_eq!(one[0].group, Group::NotShown);
-        assert_eq!(from_render(&[skip(SkipKind::ObjectPlaceholder, 6)])[0].text, "6 objects DiaCraft cannot draw, shown as labelled boxes");
+        assert_eq!(from_render(&[skip(SkipKind::ObjectPlaceholder, 6)])[0].text, "6 objects RDrawCraft cannot draw, shown as labelled boxes");
         assert!(one[0].detail.as_deref().is_some_and(|d| d.starts_with("For example: ")));
     }
 

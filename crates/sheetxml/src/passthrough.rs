@@ -24,8 +24,8 @@
 
 use std::sync::Arc;
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::{Passthrough, RawAttrs, RawElement, RawNode};
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::{Passthrough, RawAttrs, RawElement, RawNode};
 
 /// `after` for a count of typed children, as the model stores it.
 pub fn after(count: usize) -> u32 {

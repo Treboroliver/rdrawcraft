@@ -3,10 +3,10 @@
 //! `PROPTEST_RNG_SEED` each round, under plain `cargo test` (an explicit `cases:` beats `PROPTEST_CASES`).
 use super::model_diff::first_difference;
 use super::model_util::*;
-use diacraft_doc::{Document, Passthrough, Placed};
-use diacraft_sheetxml::model::vocab;
-use diacraft_testkit::model::{ModelSize, any_document};
 use proptest::prelude::*;
+use rdrawcraft_doc::{Document, Passthrough, Placed};
+use rdrawcraft_sheetxml::model::vocab;
+use rdrawcraft_testkit::model::{ModelSize, any_document};
 
 fn cases_from_env(name: &str, default: u32) -> u32 {
     std::env::var(name).ok().and_then(|v| v.parse().ok()).unwrap_or(default)
@@ -63,7 +63,7 @@ proptest! {
     fn every_element_and_attribute_written_is_in_the_vocabulary_and_none_holds_its_default(m in any_document(ModelSize::Small)) {
         let packed = pack(&m);
         for bytes in packed.all_bytes() {
-            let root = diacraft_container::xml::parse_with(bytes, &native_limits()).unwrap();
+            let root = rdrawcraft_container::xml::parse_with(bytes, &native_limits()).unwrap();
             check_vocabulary(&root)?;
         }
     }
@@ -73,10 +73,10 @@ proptest! {
 /// but the root carries a declaration, and every name is under the prefix. What a newer build wrote (an element of another prefix with all that is in it, an
 /// attribute that is `future-` something or has a prefix, and the declaration of its prefix) is the one thing the table does not name: it is written back as it
 /// was read.
-fn check_vocabulary(root: &diacraft_container::xml::El) -> Result<(), TestCaseError> {
+fn check_vocabulary(root: &rdrawcraft_container::xml::El) -> Result<(), TestCaseError> {
     let mut stack = vec![(root, "part root".to_owned())];
     while let Some((e, parent)) = stack.pop() {
-        if e.prefix() != diacraft_sheetxml::model::PREFIX {
+        if e.prefix() != rdrawcraft_sheetxml::model::PREFIX {
             // Unknown content in its own namespace: written as it was, and its descendants with it.
             prop_assert!(e.attrs.iter().any(|(k, _)| k.starts_with("xmlns:")) || e.prefix().is_empty(), "{} has no declaration", e.name);
             continue;
@@ -150,7 +150,7 @@ fn fixed_model_digest() -> String {
     use proptest::test_runner::{Config, RngAlgorithm, TestRng, TestRunner};
     let mut runner = TestRunner::new_with_rng(Config::default(), TestRng::from_seed(RngAlgorithm::ChaCha, &[11u8; 32]));
     let strategy = any_document(ModelSize::Medium);
-    let mut digest = diacraft_sheetxml::model::Digest::new("processes");
+    let mut digest = rdrawcraft_sheetxml::model::Digest::new("processes");
     for _ in 0..8 {
         let doc = strategy.new_tree(&mut runner).unwrap().current();
         let p = pack(&doc);
@@ -158,7 +158,7 @@ fn fixed_model_digest() -> String {
             digest.bytes(part);
         }
         for id in 0..u32::try_from(p.blobs.len()).unwrap() {
-            digest.bytes(p.blobs.entry(diacraft_sheetxml::model::BlobId(id)).unwrap().0);
+            digest.bytes(p.blobs.entry(rdrawcraft_sheetxml::model::BlobId(id)).unwrap().0);
         }
     }
     digest.finish().text()
@@ -191,7 +191,7 @@ fn two_processes_encode_the_same_bytes() {
 /// reader or a command makes and no generator does. They come back as they were, but for the derived data of their themes, which is never stored.
 #[test]
 fn documents_the_repository_makes_come_back() {
-    use diacraft_testkit::model::{fixture_documents, without_derived_theme_data};
+    use rdrawcraft_testkit::model::{fixture_documents, without_derived_theme_data};
     let documents = fixture_documents();
     assert!(documents.len() >= 6, "{} fixtures", documents.len());
     for (name, doc) in &documents {

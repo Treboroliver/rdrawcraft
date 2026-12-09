@@ -5,9 +5,9 @@
 
 use std::cell::Cell;
 
-use diacraft_container::xml::{El, Node, write_element};
-use diacraft_sheetxml::patch::{Items, after_last, at_end, has_name, is_ours, match_items, patch_list, set_attr, sync_attrs};
-use diacraft_sheetxml::{PatchError, Scope};
+use rdrawcraft_container::xml::{El, Node, write_element};
+use rdrawcraft_sheetxml::patch::{Items, after_last, at_end, has_name, is_ours, match_items, patch_list, set_attr, sync_attrs};
+use rdrawcraft_sheetxml::{PatchError, Scope};
 
 use super::{Main, parse};
 

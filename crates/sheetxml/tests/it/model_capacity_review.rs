@@ -4,12 +4,12 @@
 use std::process::Command;
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, FormulaSlot, Page, Section, Shape, ShapeList, Sheet, Text, TextPart, Value};
-use diacraft_sheetxml::model::{
+use proptest::prelude::*;
+use rdrawcraft_doc::{Cell, CellName, Document, FormulaSlot, Page, Section, Shape, ShapeList, Sheet, Text, TextPart, Value};
+use rdrawcraft_sheetxml::model::{
     CodecError, MemBlobs, OPEN_MODEL_BYTES, OPEN_PART_BYTES, OPEN_POOL_BYTES, PartRole, decode, encode, encode_for_save, grown_bytes_until,
     held_bytes, held_bytes_until, open_limits, save_parts,
 };
-use proptest::prelude::*;
 
 const SCENARIO: &str = "SHEETXML_CAPACITY2_SCENARIO";
 
@@ -68,7 +68,7 @@ fn many_sections_doc(shapes: usize) -> Document {
     let list: Vec<Arc<Shape>> = (0..shapes)
         .map(|i| {
             let mut sheet = Sheet::default();
-            for k in 0..diacraft_doc::MAX_SECTIONS_PER_SHEET {
+            for k in 0..rdrawcraft_doc::MAX_SECTIONS_PER_SHEET {
                 let mut section = Section::new(&format!("s{k}"), None);
                 section.cells.insert(CellName::new("c"), Cell::constant(Value::from_text(&format!("{i}-{k}"))));
                 sheet.sections.push(Arc::new(section));
@@ -126,7 +126,7 @@ fn capacity2_child() {
             let again = encode(&doc, &mut MemBlobs::new()).expect("encode");
             assert_eq!((held.pages.len(), again.pages.len()), (1, 1));
             let pages: Vec<&_> = held.pages.iter().map(|(_, e)| e).collect();
-            let mut budget = diacraft_sheetxml::model::Budget::for_open(&open_limits());
+            let mut budget = rdrawcraft_sheetxml::model::Budget::for_open(&open_limits());
             let opened = decode(&held.document, &pages, &[], &MemBlobs::new(), &mut budget, &mut Vec::new()).expect("opens");
             assert!(opened == doc, "the document that was saved is the one that was opened");
             println!("CAP2 shared: peak {} MiB", status_kib("VmHWM") >> 10);
@@ -139,7 +139,7 @@ fn capacity2_child() {
             let held = encode_for_save(&doc, &mut MemBlobs::new(), &open_limits()).expect("encode_for_save");
             assert_eq!(held.pages.len(), 1);
             let pages: Vec<&_> = held.pages.iter().map(|(_, e)| e).collect();
-            let mut budget = diacraft_sheetxml::model::Budget::for_open(&open_limits());
+            let mut budget = rdrawcraft_sheetxml::model::Budget::for_open(&open_limits());
             let opened = decode(&held.document, &pages, &[], &MemBlobs::new(), &mut budget, &mut Vec::new()).expect("opens");
             assert!(opened == doc, "the document that was saved is the one that was opened");
         }
@@ -167,7 +167,7 @@ fn capacity2_child() {
         "long_value_6400" => {
             let doc = distinct_value_doc(6_400, 256 << 10);
             let before = status_kib("VmHWM") >> 10;
-            let want = format!("bytes of the model in memory:{}", diacraft_sheetxml::model::EDIT_MODEL_BYTES);
+            let want = format!("bytes of the model in memory:{}", rdrawcraft_sheetxml::model::EDIT_MODEL_BYTES);
             assert_eq!(limit_words(saved_parts(&doc)), want, "save_parts");
             assert_eq!(limit_words(encode_for_save(&doc, &mut MemBlobs::new(), &open_limits())), want, "encode_for_save");
             let peak = status_kib("VmHWM") >> 10;
@@ -183,7 +183,7 @@ fn capacity2_child() {
             let floor = held_bytes(&doc);
             println!("CAP2 model pool: held {} MiB of {} MiB", floor >> 20, OPEN_POOL_BYTES >> 20);
             let mut roles = Vec::new();
-            let out = diacraft_sheetxml::model::save_parts_bytes(&doc, &mut MemBlobs::new(), &open_limits(), &mut |part| {
+            let out = rdrawcraft_sheetxml::model::save_parts_bytes(&doc, &mut MemBlobs::new(), &open_limits(), &mut |part| {
                 roles.push(part.role);
                 Ok(())
             });
@@ -209,7 +209,7 @@ fn run(scenario: &str) -> String {
 
 #[test]
 fn the_floor_counts_the_characters_of_each_cell_and_of_the_text_and_the_element_of_a_text() {
-    use diacraft_sheetxml::model::cost::element_bytes;
+    use rdrawcraft_sheetxml::model::cost::element_bytes;
     let floor = |sheet: Sheet, text: Option<Text>| held_bytes(&shape_doc(sheet, text));
     let sheet_of = |cell: Cell| {
         let mut sheet = Sheet::default();
@@ -296,7 +296,7 @@ fn fresh_shape(id: u32, seed: u32, text: bool, depth: usize) -> Shape {
         let mut section = Section::new(&format!("s{seed}-{k}"), None);
         section.cells.insert(CellName::new("x"), Cell::constant(Value::from_text(&format!("{seed}{k}"))));
         for r in 0..(seed % 3) {
-            let mut row = diacraft_doc::Row::default();
+            let mut row = rdrawcraft_doc::Row::default();
             row.cells.insert(CellName::new("y"), Cell::constant(Value::from_text(&format!("{k}{r}"))));
             section.rows.push(Arc::new(row));
         }
@@ -330,7 +330,7 @@ proptest! {
     /// sheets that two of the new shapes share.
     #[test]
     fn what_an_edit_adds_is_what_the_drawing_holds_more(
-        before in diacraft_testkit::model::any_document(diacraft_testkit::model::ModelSize::Small),
+        before in rdrawcraft_testkit::model::any_document(rdrawcraft_testkit::model::ModelSize::Small),
         seeds in prop::collection::vec((0u32..9, any::<bool>(), 0usize..6), 0..6),
         shared in any::<bool>(),
     ) {
@@ -348,7 +348,7 @@ proptest! {
 
 #[test]
 fn a_new_shape_that_has_a_text_is_counted_with_the_element_of_its_text_and_a_group_nested_deep_is_counted_without_the_stack_of_its_depth() {
-    use diacraft_sheetxml::model::cost::element_bytes;
+    use rdrawcraft_sheetxml::model::cost::element_bytes;
     let before = Document::empty();
     let plain = with_a_page_more(&before, vec![fresh_shape(1, 0, false, 0)]);
     let with_text = with_a_page_more(&before, vec![fresh_shape(1, 0, true, 0)]);
@@ -462,11 +462,11 @@ fn the_count_of_what_a_drawing_holds_stops_where_it_passes_the_figure_and_not_at
     assert_eq!(held(10, h10), h10, "a figure that is the whole of it is not past");
 }
 
-/// The spec's 6.1 and 6.4: the format's limits are those of 1.0 (a part of 6,000,000 items), and DiaCraft's own are lower (2,000,000): **a part within 1.0's
-/// limits and past DiaCraft's is refused in words that name DiaCraft's limit**, and not as damaged.
+/// The spec's 6.1 and 6.4: the format's limits are those of 1.0 (a part of 6,000,000 items), and RDrawCraft's own are lower (2,000,000): **a part within 1.0's
+/// limits and past RDrawCraft's is refused in words that name RDrawCraft's limit**, and not as damaged.
 #[test]
 fn a_part_within_the_limits_of_1_0_and_past_the_opens_own_is_refused_in_words_that_name_the_opens_limit() {
-    let items = usize::try_from(diacraft_sheetxml::model::OPEN_TREE_ITEMS).unwrap() + 1;
+    let items = usize::try_from(rdrawcraft_sheetxml::model::OPEN_TREE_ITEMS).unwrap() + 1;
     assert!(items < 6_000_000, "a part of 1.0's limits");
     let mut text = String::with_capacity(items * 4 + 64);
     text.push_str("<a>");
@@ -475,7 +475,7 @@ fn a_part_within_the_limits_of_1_0_and_past_the_opens_own_is_refused_in_words_th
     }
     text.push_str("</a>");
     let refused =
-        diacraft_container::xml::parse_with(text.as_bytes(), &diacraft_sheetxml::model::open_limits().xml).expect_err("past the open's items");
+        rdrawcraft_container::xml::parse_with(text.as_bytes(), &rdrawcraft_sheetxml::model::open_limits().xml).expect_err("past the open's items");
     let words = refused.to_string();
     assert!(words.contains("2000000") && words.contains("items"), "the limit is named: {words}");
     assert_eq!(refused.class(), "xml_too_complex", "a limit of the reader's own, and not damage");

@@ -3,7 +3,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::Document;
+use rdrawcraft_doc::Document;
 
 use super::attrs::TagEdit;
 use super::scan::{Ask, Fam, PartKind, Scan, Scopes, StyleDef, scan_part_asking};
@@ -113,10 +113,10 @@ fn put_record(
     work: &mut WriteWork,
 ) -> Result<(), WriteError> {
     let mut tag = TagEdit::new(bytes, props, scope, work)?;
-    if let Some(at) = tag.find(scopes, Ns::Diacraft, ATTR, work) {
+    if let Some(at) = tag.find(scopes, Ns::Rdrawcraft, ATTR, work) {
         tag.set(splice, at, text)
     } else {
-        tag.add(splice, scopes, work, Ns::Diacraft, ATTR, text)
+        tag.add(splice, scopes, work, Ns::Rdrawcraft, ATTR, text)
     }
 }
 

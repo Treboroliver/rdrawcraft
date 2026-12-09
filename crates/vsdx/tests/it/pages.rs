@@ -2,12 +2,12 @@
 
 use std::sync::Arc;
 
-use diacraft_testkit::package::{OD, PageSpec, Pkg, VsdxBuilder, shape, shape_with};
-use diacraft_vsdx::{Limits, ReadReport};
+use rdrawcraft_testkit::package::{OD, PageSpec, Pkg, VsdxBuilder, shape, shape_with};
+use rdrawcraft_vsdx::{Limits, ReadReport};
 
 use crate::{doc_of, first_shape, read_ok, read_with};
 
-fn pages_of(builder: VsdxBuilder) -> (diacraft_doc::Document, ReadReport) {
+fn pages_of(builder: VsdxBuilder) -> (rdrawcraft_doc::Document, ReadReport) {
     read_ok(&builder.build())
 }
 

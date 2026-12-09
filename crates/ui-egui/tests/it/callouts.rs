@@ -107,7 +107,7 @@ fn with_nothing_selected_a_tile_adds_one_callout_tied_to_nothing_at_the_middle_o
     // Its pin is the page point under the middle of the drawing area.
     let area = w.state().element("canvas").expect("the drawing area has been drawn").rect;
     let (x, y) = w.state().page_point_at(area.center()).expect("the page has been drawn");
-    let pin = diacraft_engine::draw::shape_frame(w.state().session().document().unwrap(), 1, c).unwrap();
+    let pin = rdrawcraft_engine::draw::shape_frame(w.state().session().document().unwrap(), 1, c).unwrap();
     assert!((pin.pin_x - x).abs() < 0.05 && (pin.pin_y - y).abs() < 0.05, "({}, {}) at ({x}, {y})", pin.pin_x, pin.pin_y);
     assert_eq!(w.state().selection(), [c]);
 }

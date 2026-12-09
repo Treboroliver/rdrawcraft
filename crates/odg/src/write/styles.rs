@@ -22,8 +22,8 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_container::Work;
-use diacraft_container::xml_scan::{AttrSpan, TagKind, scan_tags, tag_attributes};
+use rdrawcraft_container::Work;
+use rdrawcraft_container::xml_scan::{AttrSpan, TagKind, scan_tags, tag_attributes};
 
 use super::attrs::TagEdit;
 use super::emit::Pfx;
@@ -231,8 +231,8 @@ pub(crate) fn count_refs(
     work.package.scan_events = work.package.scan_events.saturating_add(container.xml_events);
     match result {
         Ok(()) => {}
-        Err(diacraft_container::xml_scan::ScanError::Visit(e)) => return Err(e),
-        Err(diacraft_container::xml_scan::ScanError::Xml(e)) => {
+        Err(rdrawcraft_container::xml_scan::ScanError::Visit(e)) => return Err(e),
+        Err(rdrawcraft_container::xml_scan::ScanError::Xml(e)) => {
             return Err(WriteError::Original(crate::OdgError::Xml { part: "content.xml".to_owned(), error: e }));
         }
     }
@@ -307,7 +307,7 @@ pub(crate) struct KeptProperties {
 #[derive(Debug)]
 pub(crate) struct SaidElement {
     /// The element as kept.
-    pub element: diacraft_doc::RawElement,
+    pub element: rdrawcraft_doc::RawElement,
     /// Its attributes that the cells read, in their order.
     pub read: Vec<ReadAttribute>,
 }
@@ -363,7 +363,7 @@ impl KeptRest {
 /// properties as written for the shape.
 pub(crate) type KeptParts<'a> = (&'a [(Ns, &'a str, &'a str)], Option<&'a KeptRest>, &'a str);
 
-/// What an automatic graphic style written under a held name was made from: the parent, the attributes the cells write, the attributes of DiaCraft's extension and its paragraph and text
+/// What an automatic graphic style written under a held name was made from: the parent, the attributes the cells write, the attributes of RDrawCraft's extension and its paragraph and text
 /// properties elements as written (shared, so that two alike are told by their addresses).
 pub(crate) type StyleInputs = (Option<String>, Vec<Op>, Vec<(String, String)>, Vec<Arc<str>>);
 
@@ -402,7 +402,7 @@ pub(crate) struct StyleBook {
     /// The kept styles of the model's automatic paragraph and text families by family (`true` for text) and name (their place in `OdfDoc::styles`), and the namespaces the root of
     /// `content.xml` bound as read: made when the first such style written under its own name asks for what it kept that no cell reads, charged once.
     pub text_remainders: Option<TextRemainders>,
-    /// The inputs the automatic graphic style written under each name the file's shapes held was made from (its parent, the attributes its cells write and DiaCraft's own): a shape that names
+    /// The inputs the automatic graphic style written under each name the file's shapes held was made from (its parent, the attributes its cells write and RDrawCraft's own): a shape that names
     /// it with the same inputs names the style made, and no byte is copied for it.
     pub held_inputs: HashMap<String, StyleInputs>,
     /// What the extension attributes of an automatic style carry, decoded when a shape that names it was first edited, by the style's index: the next shape that
@@ -662,12 +662,12 @@ impl Ctx<'_> {
         Ok(format!("<{}:graphic-properties{}{loext}{}{attrs}{}/>", pfx.style, pfx.declare, ext.0, ext.1))
     }
 
-    /// Makes the attributes of DiaCraft's extension that the writer owns on a properties tag exactly `attrs`, as local names and values: those the tag has that
+    /// Makes the attributes of RDrawCraft's extension that the writer owns on a properties tag exactly `attrs`, as local names and values: those the tag has that
     /// `attrs` lacks are taken out, those that differ are set, those it lacks are added, and `version` is `1` while any attribute of the extension is on the
     /// tag, and goes with the last. The names the writer does not own (`links`, `filled`, and a newer version's) are left as they are.
     pub(crate) fn write_dia(&mut self, tag: &mut TagEdit<'_>, splicer: &mut Splicer<'_>, attrs: &[(String, String)]) -> Result<(), WriteError> {
         use std::collections::{HashMap, HashSet};
-        let held = tag.in_namespace(self.scopes, Ns::Diacraft, self.work);
+        let held = tag.in_namespace(self.scopes, Ns::Rdrawcraft, self.work);
         // The wanted attributes by name and the names the tag holds, each made once (the first of a name is the one a search finds), so that neither list is
         // searched for each of the other's: the work is the two lists, charged before it is done (the security review).
         self.work.charge_steps(held.len().saturating_add(attrs.len()))?;
@@ -702,7 +702,7 @@ impl Ctx<'_> {
         match (anything, version_at) {
             (true, None) => {
                 self.charge_one()?;
-                tag.add(splicer, self.scopes, self.work, Ns::Diacraft, crate::ext::names::VERSION_ATTR, crate::ext::names::VERSION)?;
+                tag.add(splicer, self.scopes, self.work, Ns::Rdrawcraft, crate::ext::names::VERSION_ATTR, crate::ext::names::VERSION)?;
             }
             (false, Some(at)) => {
                 self.charge_one()?;
@@ -713,7 +713,7 @@ impl Ctx<'_> {
         for (local, value) in attrs {
             if !present.contains(local.as_str()) {
                 self.charge_one()?;
-                tag.add(splicer, self.scopes, self.work, Ns::Diacraft, local, value)?;
+                tag.add(splicer, self.scopes, self.work, Ns::Rdrawcraft, local, value)?;
             }
         }
         Ok(())
@@ -772,7 +772,7 @@ impl Editor<'_, '_> {
             }
             (held, held.and_then(|i| book.live.get(i).copied()).unwrap_or(0))
         };
-        // What DiaCraft's extension carries of the shape after this edit, when it is not what the style carries now.
+        // What RDrawCraft's extension carries of the shape after this edit, when it is not what the style carries now.
         let merged = match tier2 {
             Some(t) => self.merged_dia(held, t)?,
             None => None,
@@ -781,12 +781,12 @@ impl Editor<'_, '_> {
             Some((attrs, carried)) => (Some(attrs), Some(std::sync::Arc::new(carried))),
             None => (None, None),
         };
-        // A change of the line's weight changes the width of a marker of DiaCraft's own that the style names (the row: the width is the spread times `S`, which has the
+        // A change of the line's weight changes the width of a marker of RDrawCraft's own that the style names (the row: the width is the spread times `S`, which has the
         // weight in it); a marker of another make, or one the style does not name itself, keeps the width the file gives it.
         if let Some(i) = held {
             let widths = self.marker_widths_after_weight(i, edit)?;
             ops.extend(widths);
-            // The same for the form of a dash of DiaCraft's own, which follows the cap.
+            // The same for the form of a dash of RDrawCraft's own, which follows the cap.
             let dash = self.dash_after_cap(i, edit)?;
             ops.extend(dash);
         }
@@ -855,13 +855,13 @@ impl Editor<'_, '_> {
         Ok(carried)
     }
 
-    /// The attributes of DiaCraft's extension the writer owns on the properties of the automatic style at `held`, as local names and values.
+    /// The attributes of RDrawCraft's extension the writer owns on the properties of the automatic style at `held`, as local names and values.
     fn owned_dia(&mut self, held: Option<usize>) -> Result<Vec<(String, String)>, WriteError> {
         let Some(i) = held else { return Ok(Vec::new()) };
         let def = self.def_of(i)?;
         let Some(props) = def.props.first().copied().flatten() else { return Ok(Vec::new()) };
         let tag = TagEdit::untracked(self.bytes, props.open, props.scope, self.work)?;
-        let held = tag.in_namespace(&mut self.scopes, Ns::Diacraft, self.work);
+        let held = tag.in_namespace(&mut self.scopes, Ns::Rdrawcraft, self.work);
         Ok(held
             .into_iter()
             .filter(|(_, local)| crate::ext::names::owned(local) && local != crate::ext::names::VERSION_ATTR)
@@ -897,7 +897,7 @@ impl Editor<'_, '_> {
         Ok(made)
     }
 
-    /// What DiaCraft's extension carries of a shape after an edit, when it is not what the shape's style carries now: the tier 2 the style holds, refreshed from
+    /// What RDrawCraft's extension carries of a shape after an edit, when it is not what the shape's style carries now: the tier 2 the style holds, refreshed from
     /// the model (a carried pose, text, name or link follows the model: a move of a shape whose pin is not its centre, or a retext of a carried text, would
     /// otherwise be read back as it was), with the cells, sections and removals the edit adds. `None` when nothing is to be written.
     ///
@@ -952,7 +952,7 @@ impl Editor<'_, '_> {
         self.work.charge_steps(d.inherited_written.len())?;
         for name in &d.inherited_written {
             if let Some(shown) = t1.cells.get(name).and_then(|c| c.value.clone()) {
-                let written = crate::ext::fingerprint::cell_fp(name.as_str(), Some(&diacraft_doc::Cell::constant(shown)));
+                let written = crate::ext::fingerprint::cell_fp(name.as_str(), Some(&rdrawcraft_doc::Cell::constant(shown)));
                 t1.fps.insert(crate::ext::fingerprint::Key::Cell(name.as_str().to_owned()).attr(), written.text());
             }
         }
@@ -974,7 +974,7 @@ impl Editor<'_, '_> {
 
     /// What the save does to the native outline the fingerprints of the outline stand for: nothing, the path of a custom shape (the text the writer makes from the
     /// model's sheet, whose fingerprint is made here), or something whose output is not known here.
-    fn outline_now(&mut self, model: &diacraft_doc::Shape, t: &super::own::Tier2Edit) -> Result<crate::ext::tier3::OutlineNow, WriteError> {
+    fn outline_now(&mut self, model: &rdrawcraft_doc::Shape, t: &super::own::Tier2Edit) -> Result<crate::ext::tier3::OutlineNow, WriteError> {
         use crate::ext::tier3::OutlineNow;
         match t.outline {
             super::own::OutlineWrite::No => Ok(OutlineNow::File),
@@ -997,7 +997,7 @@ impl Editor<'_, '_> {
         }
     }
 
-    /// The names and widths of the markers of DiaCraft's own that the automatic style at `i` names (`draw:marker-start`, `-end`), written again for the line weight
+    /// The names and widths of the markers of RDrawCraft's own that the automatic style at `i` names (`draw:marker-start`, `-end`), written again for the line weight
     /// `edit` sets, for each end whose own cells the edit does not change (those are written by their own ops): the band class, and so the marker, follows the weight.
     fn marker_widths_after_weight(&mut self, i: usize, edit: &StyleEdit) -> Result<Vec<Op>, WriteError> {
         let mut out: Vec<Op> = Vec::new();
@@ -1016,7 +1016,7 @@ impl Editor<'_, '_> {
             }
             let Some(at) = tag.find(&mut self.scopes, Ns::Draw, marker, self.work) else { continue };
             let Some(own) = super::markers::key_of(&tag.text(at)) else { continue };
-            // The weight and the size class are asked for only here, where a marker of DiaCraft's own is named: a weight no end can be written on is no fault of a
+            // The weight and the size class are asked for only here, where a marker of RDrawCraft's own is named: a weight no end can be written on is no fault of a
             // line that has none. A refusal is returned: a marker left with the name and the width of the old weight would read back as another band.
             let weight_pt = super::markers::weight_pt(line("LineWeight")).map_err(WriteError::Unsupported)?;
             let class = super::markers::class_of_cell(line(size)).map_err(WriteError::Unsupported)?;
@@ -1029,9 +1029,9 @@ impl Editor<'_, '_> {
         Ok(out)
     }
 
-    /// The dash of DiaCraft's own that the automatic style at `i` names (`draw:stroke-dash`), named again for the cap `edit` sets: the form of a dash follows the cap, a flat
+    /// The dash of RDrawCraft's own that the automatic style at `i` names (`draw:stroke-dash`), named again for the cap `edit` sets: the form of a dash follows the cap, a flat
     /// cap drawing each mark a weight longer and each gap a weight shorter, so a cap that changes beside a dash the edit does not write again renames it. Nothing for an edit that sets the
-    /// pattern too (its own ops name the dash), a style that names no dash of DiaCraft's own (another make's lengths are the file's, and the pattern is worked out from them as they are),
+    /// pattern too (its own ops name the dash), a style that names no dash of RDrawCraft's own (another make's lengths are the file's, and the pattern is worked out from them as they are),
     /// and a cap that leaves the form as it was.
     fn dash_after_cap(&mut self, i: usize, edit: &StyleEdit) -> Result<Vec<Op>, WriteError> {
         let mut out: Vec<Op> = Vec::new();
@@ -1052,10 +1052,10 @@ impl Editor<'_, '_> {
         Ok(out)
     }
 
-    /// Notes the line ends the `ops` name a marker of DiaCraft's own for: their elements are added to `office:styles` (`markers.rs`).
+    /// Notes the line ends the `ops` name a marker of RDrawCraft's own for: their elements are added to `office:styles` (`markers.rs`).
     pub(crate) fn note_markers(&mut self, ops: &[Op]) {
         for o in ops {
-            // The line ends, the gradient and the hatch a fill names and the dash a line names: each of DiaCraft's own name is added to `office:styles` when the file lacks it.
+            // The line ends, the gradient and the hatch a fill names and the dash a line names: each of RDrawCraft's own name is added to `office:styles` when the file lacks it.
             if let (Ns::Draw, "marker-start" | "marker-end" | "fill-gradient-name" | "fill-hatch-name" | "stroke-dash", Val::Text(t)) =
                 (o.ns, o.local, &o.val)
                 && let Some(def) = super::markers::Def::of_name(t)
@@ -1288,7 +1288,7 @@ impl Editor<'_, '_> {
 
     /// [`Editor::new_style`] with what the file's style kept that no cell reads, which the model writer takes from the style its shape named (it is the caller that knows the name: a name
     /// is no key to look it up by here, since a clone made for an edited shape may be given the name of a style another shape's remainder was kept under): `extra` is the attributes of
-    /// the style's graphic properties in ODF's namespaces (namespace, local name and value, put after what `ops` write and before DiaCraft's own), and `rest` the rest of it
+    /// the style's graphic properties in ODF's namespaces (namespace, local name and value, put after what `ops` write and before RDrawCraft's own), and `rest` the rest of it
     /// The style's own attributes, the foreign attributes and the children of its graphic properties, and its other children.
     pub(crate) fn new_style_with(
         &mut self,
@@ -1388,18 +1388,18 @@ impl Editor<'_, '_> {
         Ok((declare, attrs))
     }
 
-    /// The attributes of DiaCraft's extension that `dia` (local names and values, the owned ones) makes on a new graphic properties element put where
+    /// The attributes of RDrawCraft's extension that `dia` (local names and values, the owned ones) makes on a new graphic properties element put where
     /// `scope`'s namespaces are in force: `diacraft:version="1"` and each of them under the prefix the place binds to the extension, or one declared
     /// on the element for it. Nothing for no attributes (a style with no tier 2 holds none of the extension's, not even the version).
     pub(crate) fn extension_attributes(&mut self, scope: u32, dia: &[(String, String)]) -> Result<(String, String), WriteError> {
         if dia.is_empty() {
             return Ok((String::new(), String::new()));
         }
-        let (prefix, declare) = match self.scopes.prefix_for(scope, crate::write::scan::DIACRAFT_URI, self.work) {
+        let (prefix, declare) = match self.scopes.prefix_for(scope, crate::write::scan::RDRAWCRAFT_URI, self.work) {
             Some(p) => (p, String::new()),
             None => {
                 let fresh = self.scopes.fresh_prefix(crate::ext::names::PREFIX, self.work);
-                let declare = format!(" xmlns:{fresh}=\"{}\"", crate::write::scan::DIACRAFT_URI);
+                let declare = format!(" xmlns:{fresh}=\"{}\"", crate::write::scan::RDRAWCRAFT_URI);
                 (fresh, declare)
             }
         };
@@ -1502,8 +1502,8 @@ pub(crate) fn items_in_style(part: &[u8], def: &StyleDef, limits: &Limits, work:
     });
     match scanned {
         Ok(()) => {}
-        Err(diacraft_container::xml_scan::ScanError::Visit(e)) => return Err(e),
-        Err(diacraft_container::xml_scan::ScanError::Xml(_)) => return Err(WriteError::Mismatch("a style the writer cannot scan")),
+        Err(rdrawcraft_container::xml_scan::ScanError::Visit(e)) => return Err(e),
+        Err(rdrawcraft_container::xml_scan::ScanError::Xml(_)) => return Err(WriteError::Mismatch("a style the writer cannot scan")),
     }
     work.package.xml_events = work.package.xml_events.saturating_add(container.xml_events);
     Ok(container.xml_events.saturating_add(attributes))
@@ -1522,11 +1522,11 @@ pub(crate) fn rename_copy(copy: &str, source: &[u8], def: &StyleDef, name: &str)
 
 /// Makes what a style carries follow the model: a cell, a section or a text the model holds is the model's, and one it lacks is said to be gone. The sections of
 /// the model are indexed by their keys once (the first of a key winning, as a search for it would), so that none is searched for among the others.
-fn follow_model(t1: &mut crate::ext::payload::Tier2, m: &diacraft_doc::Shape) {
+fn follow_model(t1: &mut crate::ext::payload::Tier2, m: &rdrawcraft_doc::Shape) {
     use crate::ext::names::Gone;
     use std::collections::BTreeMap;
     use std::sync::Arc;
-    let names: Vec<diacraft_doc::CellName> = t1.cells.keys().cloned().collect();
+    let names: Vec<rdrawcraft_doc::CellName> = t1.cells.keys().cloned().collect();
     for name in names {
         match m.sheet.cells.get(&name) {
             Some(c) => {
@@ -1541,18 +1541,18 @@ fn follow_model(t1: &mut crate::ext::payload::Tier2, m: &diacraft_doc::Shape) {
     // A style cell the model holds as its own is not gone: a cell the file said the shape inherits, which a person has set since, is the shape's.
     t1.gone.retain(|g| {
         let Gone::Cell(name) = g else { return true };
-        let own = m.sheet.cells.get(name.as_str()).is_some_and(|c| c.formula != diacraft_doc::FormulaSlot::Inherit);
+        let own = m.sheet.cells.get(name.as_str()).is_some_and(|c| c.formula != rdrawcraft_doc::FormulaSlot::Inherit);
         !own || super::stylemap::static_cell(name).is_none()
     });
-    let mut in_model: BTreeMap<(&str, Option<u32>), &Arc<diacraft_doc::Section>> = BTreeMap::new();
+    let mut in_model: BTreeMap<(&str, Option<u32>), &Arc<rdrawcraft_doc::Section>> = BTreeMap::new();
     for s in &m.sheet.sections {
         in_model.entry((s.name.as_str(), s.ix)).or_insert(s);
     }
-    let mut sections: Vec<Arc<diacraft_doc::Section>> = Vec::new();
+    let mut sections: Vec<Arc<rdrawcraft_doc::Section>> = Vec::new();
     for held in std::mem::take(&mut t1.sections) {
         match in_model.get(&(held.name.as_str(), held.ix)) {
             Some(now) => sections.push(Arc::clone(now)),
-            None => t1.gone.push(Gone::Section(diacraft_doc::SectionKey { name: held.name.clone(), ix: held.ix })),
+            None => t1.gone.push(Gone::Section(rdrawcraft_doc::SectionKey { name: held.name.clone(), ix: held.ix })),
         }
     }
     t1.sections = sections;
@@ -1573,10 +1573,10 @@ fn follow_model(t1: &mut crate::ext::payload::Tier2, m: &diacraft_doc::Shape) {
 }
 
 /// Whether a text has nothing in it to show: no character, no field and no markup kept whole (its markers say how the next characters are formatted, and show nothing).
-fn shows_nothing(text: &diacraft_doc::Text) -> bool {
+fn shows_nothing(text: &rdrawcraft_doc::Text) -> bool {
     text.parts.iter().all(|part| match part {
-        diacraft_doc::TextPart::Chars(s) => s.is_empty(),
-        diacraft_doc::TextPart::Cp(_) | diacraft_doc::TextPart::Pp(_) | diacraft_doc::TextPart::Tp(_) => true,
+        rdrawcraft_doc::TextPart::Chars(s) => s.is_empty(),
+        rdrawcraft_doc::TextPart::Cp(_) | rdrawcraft_doc::TextPart::Pp(_) | rdrawcraft_doc::TextPart::Tp(_) => true,
         _ => false,
     })
 }
@@ -1587,7 +1587,7 @@ fn add_edit(t1: &mut crate::ext::payload::Tier2, d: &super::own::Tier2Delta) {
     use crate::ext::names::Gone;
     use std::collections::{BTreeMap, BTreeSet};
     use std::sync::Arc;
-    let added: BTreeSet<&str> = d.cells.keys().map(diacraft_doc::CellName::as_str).collect();
+    let added: BTreeSet<&str> = d.cells.keys().map(rdrawcraft_doc::CellName::as_str).collect();
     for (name, cell) in &d.cells {
         t1.cells.insert(name.clone(), cell.clone());
     }
@@ -1631,7 +1631,7 @@ fn give_id(t1: &mut crate::ext::payload::Tier2, id: u32) {
 }
 
 /// The names and links to a master a style carries follow the model when the edit changed them or the style carries them.
-fn follow_fields(t1: &mut crate::ext::payload::Tier2, m: &diacraft_doc::Shape, fields: bool) {
+fn follow_fields(t1: &mut crate::ext::payload::Tier2, m: &rdrawcraft_doc::Shape, fields: bool) {
     use crate::ext::names::Gone;
     let text = |v: &Option<std::sync::Arc<str>>| v.as_ref().map(|v| v.to_string());
     if fields || t1.name.is_some() {
@@ -1705,10 +1705,10 @@ mod tests {
         assert!(matches!(rename_copy("<style:style", source.as_bytes(), &def, "T2"), Err(WriteError::Mismatch(_))));
     }
 
-    /// `write_dia` on the start tag `tag` (which declares nothing: the prefix `diacraft` is bound in the scope of the test) to make the attributes of the extension
+    /// `write_dia` on the start tag `tag` (which declares nothing: the prefix `rdrawcraft` is bound in the scope of the test) to make the attributes of the extension
     /// that the writer owns exactly `attrs`: the tag as it is written.
     fn written_dia(tag: &str, attrs: &[(&str, &str)]) -> String {
-        let (mut scopes, scope) = Scopes::with_scope(&[("diacraft", Ns::Diacraft)], None, None);
+        let (mut scopes, scope) = Scopes::with_scope(&[("diacraft", Ns::Rdrawcraft)], None, None);
         let (mut work, limits) = (WriteWork::default(), Limits::default());
         let bytes = tag.as_bytes();
         let mut edit = TagEdit::new(bytes, (0, bytes.len()), scope, &mut work).unwrap_or_else(|e| panic!("the tag did not read: {e}"));
@@ -1767,7 +1767,7 @@ mod tests {
     #[test]
     fn what_an_edit_puts_is_no_longer_said_to_be_gone_and_what_it_does_not_put_still_is() {
         use crate::ext::names::Gone;
-        use diacraft_doc::{Cell, CellName, Section, SectionKey, Value};
+        use rdrawcraft_doc::{Cell, CellName, Section, SectionKey, Value};
         let mut t1 = crate::ext::payload::Tier2 {
             gone: vec![
                 Gone::Cell("A".to_owned()),
@@ -1810,12 +1810,12 @@ mod tests {
     /// A name or a link to a master that a style carries follows the model, and one it does not carry is taken from the model only when the edit changed the fields.
     #[test]
     fn the_names_and_links_a_style_carries_follow_the_model_and_the_others_only_when_the_fields_changed() {
-        let model = diacraft_doc::Shape {
+        let model = rdrawcraft_doc::Shape {
             name: Some(std::sync::Arc::from("N")),
             name_u: Some(std::sync::Arc::from("U")),
             master: Some(3),
             master_shape: Some(4),
-            ..diacraft_doc::Shape::new(1)
+            ..rdrawcraft_doc::Shape::new(1)
         };
         // The fields changed: all four are the model's, carried or not.
         let mut t1 = crate::ext::payload::Tier2::default();
@@ -1940,7 +1940,7 @@ mod tests {
     #[test]
     fn an_empty_text_of_a_shape_with_a_master_is_carried_and_no_longer_said_to_be_gone() {
         use crate::ext::names::Gone;
-        use diacraft_doc::{Shape, Text, TextPart};
+        use rdrawcraft_doc::{Shape, Text, TextPart};
         use std::sync::Arc;
         let text = |parts: Vec<TextPart>| Some(Arc::new(Text { parts, ..Default::default() }));
         let carried = |model: &Shape, gone: Vec<Gone>| {

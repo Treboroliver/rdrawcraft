@@ -7,7 +7,7 @@
 //! **What is not recorded** (and the content check is to compare effective types and key the children of the property parts instead): whether a part's content type was a `Default` or an
 //! `Override` when the type is the same, and the order of the elements of `core.xml` and `app.xml` among themselves.
 
-use diacraft_testkit::package::{MasterSpec, NS_2011, Namespace, OD, PageSpec, Pkg, VsdxBuilder, cell, shape};
+use rdrawcraft_testkit::package::{MasterSpec, NS_2011, Namespace, OD, PageSpec, Pkg, VsdxBuilder, cell, shape};
 
 use crate::model_writer::{DOC, text_of, visit};
 

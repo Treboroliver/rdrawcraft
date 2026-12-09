@@ -8,14 +8,14 @@
 //! * A mark stays whole on a dashed line, and so does what is inside it.
 //! * A gradient is measured over the mark's own box, in the shape's own frame (the rule `draw_gradient` has for a shape: the gradient turns with the shape unless it says it does not).
 
-use diacraft_render::limits::{PREVIEW_MAX_WORK, WORK_PER_END_FILL};
-use diacraft_render::{Limits, Renderer, SkipKind, View};
+use rdrawcraft_render::limits::{PREVIEW_MAX_WORK, WORK_PER_END_FILL};
+use rdrawcraft_render::{Limits, Renderer, SkipKind, View};
 
 use crate::support::*;
 
 /// A horizontal line 3 inches long from (0.5, `y`) to (3.5, `y`) with the end `number` at class `size`, as a connector is: its geometry says `NoFill`, its fill cells say a solid red
 /// fill, its line is black and `weight` inches heavy. `fill` is the shape's `FillForegnd` and pattern 1.
-fn connector(id: u32, y: f64, weight: f64, number: i64, size: i64) -> diacraft_testkit::build::ShapeBuilder {
+fn connector(id: u32, y: f64, weight: f64, number: i64, size: i64) -> rdrawcraft_testkit::build::ShapeBuilder {
     let line = geometry_of(shape_at(id, 0.5, y, 3.0, 0.0), vec![("MoveTo", vec![("X", 0.0), ("Y", 0.0)]), ("LineTo", vec![("X", 3.0), ("Y", 0.0)])]);
     geom_flag(line, "NoFill", "1")
         .cell("FillPattern", "1")
@@ -167,7 +167,7 @@ fn a_gradient_runs_across_the_marks_own_box_in_the_shapes_frame() {
     let stops = [(0, 0.0, "#FF0000"), (1, 1.0, "#0000FF")];
     let mut line = connector(1, 2.0, 0.02, 21, 6).cell("FillGradientEnabled", "1").cell("FillGradientDir", "0").cell("FillGradientAngle", "0");
     for (ix, pos, colour) in stops {
-        let key = diacraft_doc::RowKey::Ix(ix);
+        let key = rdrawcraft_doc::RowKey::Ix(ix);
         line = line.row_cell("FillGradient", None, key.clone(), "GradientStopColor", colour).row_cell(
             "FillGradient",
             None,
@@ -307,7 +307,7 @@ fn a_gradient_whose_stops_are_no_numbers_or_out_of_range_fills_the_mark_without_
     for (pos, trans) in [("1.#QNAN", "0"), ("-5", "0"), ("7", "0"), ("0", "1.#QNAN"), ("1", "-5"), ("1", "9"), ("1.#INF", "1.#INF")] {
         let mut line = connector(1, 2.0, 0.02, 21, 6).cell("FillGradientEnabled", "1").cell("FillGradientDir", "0").cell("FillGradientAngle", "0");
         for (ix, p, colour) in [(0u32, "0", "#FF0000"), (1, pos, "#0000FF")] {
-            let key = diacraft_doc::RowKey::Ix(ix);
+            let key = rdrawcraft_doc::RowKey::Ix(ix);
             line = line
                 .row_cell("FillGradient", None, key.clone(), "GradientStopColor", colour)
                 .row_cell("FillGradient", None, key.clone(), "GradientStopColorTrans", if ix == 1 { trans } else { "0" })
@@ -348,7 +348,7 @@ fn a_mark_at_the_smallest_and_the_largest_size_is_filled_without_a_fault() {
 }
 
 /// `count` connectors in a grid, each with a hollow square at both ends and a left to right gradient from red to blue, on a page `side` inches square.
-fn many(count: u32, side: f64, filled: bool) -> diacraft_doc::Document {
+fn many(count: u32, side: f64, filled: bool) -> rdrawcraft_doc::Document {
     let columns = (f64::from(count)).sqrt().ceil() as u32;
     let pitch = side / f64::from(columns);
     let mut page = page(side, side);
@@ -376,7 +376,7 @@ fn many(count: u32, side: f64, filled: bool) -> diacraft_doc::Document {
         .cell("BeginArrowSize", "3")
         .cell("EndArrowSize", "3");
         for (ix, pos, colour) in [(0u32, "0", "#FF0000"), (1, "1", "#0000FF")] {
-            let key = diacraft_doc::RowKey::Ix(ix);
+            let key = rdrawcraft_doc::RowKey::Ix(ix);
             line = line.row_cell("FillGradient", None, key.clone(), "GradientStopColor", colour).row_cell(
                 "FillGradient",
                 None,
@@ -425,8 +425,8 @@ fn ten_thousand_connectors_with_hollow_ends_and_gradients_stay_within_the_frame_
     assert_eq!(uncoloured, 0, "a hollow end with no fill leaves nothing red or blue");
 }
 
-/// What a connector costs the walk before its marks: entered ([`diacraft_render::limits::WORK_PER_SHAPE`]) and drawn ([`diacraft_render::limits::WORK_PER_DRAWN_SHAPE`]).
-const WORK_PER_SHAPE_AND_DRAWN: u64 = diacraft_render::limits::WORK_PER_SHAPE + diacraft_render::limits::WORK_PER_DRAWN_SHAPE;
+/// What a connector costs the walk before its marks: entered ([`rdrawcraft_render::limits::WORK_PER_SHAPE`]) and drawn ([`rdrawcraft_render::limits::WORK_PER_DRAWN_SHAPE`]).
+const WORK_PER_SHAPE_AND_DRAWN: u64 = rdrawcraft_render::limits::WORK_PER_SHAPE + rdrawcraft_render::limits::WORK_PER_DRAWN_SHAPE;
 
 #[test]
 fn a_hollow_end_with_no_fill_costs_no_more_work_than_the_line_with_no_end() {

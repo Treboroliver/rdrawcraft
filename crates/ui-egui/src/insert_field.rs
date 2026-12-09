@@ -10,11 +10,11 @@
 //! is kept, the field goes where the caret was, and the box opens again after it; with one shape selected and no box, at the end of its text. Field is greyed out with neither. The dialog is the
 //! window command `window.field {close?}`.
 
-use diacraft_engine::{EngineError, Result};
 use egui::{Context, Id, Key, Modifiers, RichText, TextEdit, vec2};
+use rdrawcraft_engine::{EngineError, Result};
 use serde_json::{Map, Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::insert_links::{ROW_H, heading, list_row};
 use crate::theme::{self, Tokens, size};
 
@@ -129,7 +129,7 @@ fn formats_of(list: Option<&Value>) -> Vec<Format> {
         .unwrap_or_default()
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The dialog's state for the window state and the tests: `null` when it is closed.
     pub(crate) fn field_state(&self) -> Value {
         let Some(d) = &self.ui.insert.field else { return Value::Null };

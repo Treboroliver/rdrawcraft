@@ -1,4 +1,4 @@
-//! The first save of a new drawing: a package DiaCraft made for a drawing that
+//! The first save of a new drawing: a package RDrawCraft made for a drawing that
 //! has no file yet (a built-in template, a blank page) holds no thumbnail, and a save that is no edit copies it as it is. R25 lists
 //! `Thumbnails/thumbnail.png` among the parts of a new drawing, so a save that [`WriteOptions::first_save`](super::WriteOptions::first_save) says is the
 //! first, and that is passed a thumbnail, adds it, and changes **nothing else of the package**:
@@ -14,7 +14,7 @@
 
 use std::collections::HashSet;
 
-use diacraft_container::zip::Method;
+use rdrawcraft_container::zip::Method;
 
 use super::archive::{self, Changes};
 use super::manifest::Manifest;
@@ -74,7 +74,7 @@ fn check_made(bytes: &[u8], thumbnail: &[u8], limits: &Limits, work: &mut WriteW
 
 #[cfg(test)]
 mod tests {
-    use diacraft_container::zip::{ArchiveWriter, Method};
+    use rdrawcraft_container::zip::{ArchiveWriter, Method};
 
     use super::*;
     use crate::package::DRAWING_MEDIA_TYPE;

@@ -4,10 +4,10 @@
 //! the window (section 6 for the budgets and 7.1 to 7.3 for the commands). A cost is held to a count,
 //! never to a time.
 
-use diacraft_doc::{Cell, CellAddr, Document, FormulaSlot, Owner, Resolver, RowKey, ShapeRef, ShapeType, SheetRef, Value as Held};
-use diacraft_engine::Session;
-use diacraft_engine::sheetview::{self, MAX_LINES_PER_READ};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_doc::{Cell, CellAddr, Document, FormulaSlot, Owner, Resolver, RowKey, ShapeRef, ShapeType, SheetRef, Value as Held};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::sheetview::{self, MAX_LINES_PER_READ};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 use serde_json::{Value, json};
 
 use crate::{blank_session, check_session, run, snapshot};
@@ -367,12 +367,12 @@ fn a_geometry_of_31273_rows_is_outlined_by_a_visit_of_each_row_with_no_cell_reso
     let mut s = one_shape(geometry_shape(10, ROWS));
     let doc = s.document().unwrap().clone();
     let at = SheetRef::Shape(ShapeRef::top(Owner::Page(1), 0));
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let res = Resolver::new(&doc);
     let outline = sheetview::Outline::build(&res, &at, &sheetview::Options::default()).unwrap();
     assert_eq!(outline.counts.cells, 0, "no cell is resolved to list the lines");
     assert_eq!(outline.counts.rows, u64::from(ROWS), "each row is visited once");
-    assert_eq!(diacraft_doc::work::rows_merged(), u64::from(ROWS), "and the model merged them once");
+    assert_eq!(rdrawcraft_doc::work::rows_merged(), u64::from(ROWS), "and the model merged them once");
     assert!(
         outline.counts.probes <= 40,
         "the checks that decide which sections show are few and do not grow with the rows: {}",
@@ -495,7 +495,7 @@ fn an_outline_past_its_budget_lists_the_rows_that_fit_with_a_note_and_leaves_lat
     let doc = s.document().unwrap().clone();
     let at = SheetRef::Shape(ShapeRef::top(Owner::Page(1), 0));
     let res = Resolver::new(&doc);
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     let both = Some(vec!["Geometry1".to_owned(), "Geometry2".to_owned()]);
     let options = sheetview::Options { only: both, max_lines: 400, ..sheetview::Options::default() };
     let outline = sheetview::Outline::build(&res, &at, &options).unwrap();
@@ -506,7 +506,7 @@ fn an_outline_past_its_budget_lists_the_rows_that_fit_with_a_note_and_leaves_lat
     assert_eq!((second.rows.len(), second.unlisted, second.rows_total, second.lines), (0, 300, 300, 8));
     // Only the first was merged: 500 rows were visited, not 800.
     assert_eq!(outline.counts.rows, 500);
-    assert_eq!(diacraft_doc::work::rows_merged(), 500);
+    assert_eq!(rdrawcraft_doc::work::rows_merged(), 500);
     // The note and the rows after it are lines: the 400th line of the sheet is the note, and a read of the second section by itself lists its rows.
     let (lines, _) = sheetview::read_lines(&res, &at, &outline, first.first_line + 399, 2);
     assert_eq!(lines.lines[0].kind, sheetview::LineKind::Note);
@@ -583,13 +583,13 @@ fn error_cell(formula: &str, value: &str, error: &str) -> Cell {
 /// What a cell reads as: the origin, the formula as the file has it, the value in its unit, the text the Values view shows and the formula's literal form.
 #[test]
 fn a_cell_is_read_with_its_formula_its_value_in_its_unit_and_the_texts_of_the_two_views() {
-    let mm = diacraft_units::Unit::Millimetre;
+    let mm = rdrawcraft_units::Unit::Millimetre;
     let shape = ShapeBuilder::new(10)
         .cell_u("Width", &mm.to_internal(50.0).to_string(), "MM")
         .cell_u("Height", &mm.to_internal(0.666666).to_string(), "MM")
         .cell_u("LocPinX", &mm.to_internal(2.5).to_string(), "MM")
         .cell("FillPattern", "1")
-        .cell_u("Angle", &diacraft_units::Unit::Degree.to_internal(45.0).to_string(), "DEG")
+        .cell_u("Angle", &rdrawcraft_units::Unit::Degree.to_internal(45.0).to_string(), "DEG")
         .cell("PinX", "1.5")
         .formula("PinY", "Width*0.5", "0.984252")
         .no_formula("LocPinY", "3")

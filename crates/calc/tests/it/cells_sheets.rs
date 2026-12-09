@@ -1,9 +1,9 @@
 //! Every vector of the batch, as data and small fixtures.
 
-use diacraft_calc::CellError::{Ref, Value as ValueError};
-use diacraft_doc::{Cell, CellAddr, FormulaSlot, RowKey};
-use diacraft_testkit::build::ShapeBuilder;
-use diacraft_units::Unit::{Centimetre, Inch};
+use rdrawcraft_calc::CellError::{Ref, Value as ValueError};
+use rdrawcraft_doc::{Cell, CellAddr, FormulaSlot, RowKey};
+use rdrawcraft_testkit::build::ShapeBuilder;
+use rdrawcraft_units::Unit::{Centimetre, Inch};
 
 use crate::{E, check_table, check_table_on, eval_on, eval_page, mismatch, relationships};
 
@@ -24,7 +24,7 @@ fn guard_and_the_wrappers_give_their_argument() {
     check_table(&[
         ("GUARD", "GUARD(3.3 cm)", E::U(3.3 / 2.54, Centimetre)),
         ("GUARD", "GUARD(REF())+1", E::Err(Ref)),
-        ("ALL", "GUARD(7/0)", E::Err(diacraft_calc::CellError::DivZero)),
+        ("ALL", "GUARD(7/0)", E::Err(rdrawcraft_calc::CellError::DivZero)),
         ("SETATREFEVAL", "SETATREFEVAL(3+4)", E::N(7.0)),
         ("SETATREFEXPR", "SETATREFEXPR()", E::N(0.0)),
         ("SETATREFEXPR", "SETATREFEXPR(2.5 in)", E::U(2.5, Inch)),
@@ -98,7 +98,7 @@ fn getref_getval_and_setf() {
         &[("GETVAL", "GETVAL(PinX) + GETVAL(PinY) + Width", E::Any(6.0)), ("GETVAL", "GetVal(PinX)", E::Any(1.0))],
     );
     let setup = |s: ShapeBuilder| {
-        let text = Cell::constant(diacraft_doc::Value::from_text("abc")).with_unit("STR");
+        let text = Cell::constant(rdrawcraft_doc::Value::from_text("abc")).with_unit("STR");
         s.set(CellAddr::in_row("Property", None, RowKey::name("Q"), "Value"), text).row_cell("User", None, RowKey::name("Q"), "Value", "0.5")
     };
     check_table_on(
@@ -115,7 +115,7 @@ fn getref_getval_and_setf() {
 #[test]
 fn setatref_reads_its_target_and_ignores_its_second_argument() {
     let setup = |s: ShapeBuilder| {
-        let mut cell = Cell::constant(diacraft_doc::Value::from_text(&(4.0f64 / 2.54).to_string())).with_unit("CM");
+        let mut cell = Cell::constant(rdrawcraft_doc::Value::from_text(&(4.0f64 / 2.54).to_string())).with_unit("CM");
         cell.formula = FormulaSlot::Absent;
         s.set(CellAddr::in_row("Property", None, RowKey::name("Width"), "Value"), cell)
     };
@@ -142,25 +142,25 @@ fn all_setatref_in_a_formula_writes_nothing() {
     let formula = "SETATREF(User.Q7,SETATREFEVAL(SETATREFEXPR()-Width))+Width";
     let setup = |s: ShapeBuilder| s.cell("Width", "2").row_cell("User", None, RowKey::name("Q7"), "Value", "3").formula("PinX", formula, "5");
     let (doc, _) = crate::probe(setup, "PinX");
-    let at = diacraft_calc::CellAddress::new(
-        diacraft_doc::SheetRef::Shape(diacraft_doc::ShapeRef::top(diacraft_doc::Owner::Page(1), 0)),
+    let at = rdrawcraft_calc::CellAddress::new(
+        rdrawcraft_doc::SheetRef::Shape(rdrawcraft_doc::ShapeRef::top(rdrawcraft_doc::Owner::Page(1), 0)),
         CellAddr::direct("PinX"),
     );
-    let mut ctx = diacraft_calc::EvalCtx::default();
-    let mut ev = diacraft_calc::Evaluator::new(&doc, &mut ctx);
+    let mut ctx = rdrawcraft_calc::EvalCtx::default();
+    let mut ev = rdrawcraft_calc::Evaluator::new(&doc, &mut ctx);
     for _ in 0..2 {
         let v = ev.evaluate(&at);
         assert_eq!(mismatch(&v, &E::Any(5.0)), None, "{v:?}");
         ev.invalidate_memo();
     }
-    let shape = doc.shape(&diacraft_doc::ShapeRef::top(diacraft_doc::Owner::Page(1), 0)).unwrap();
+    let shape = doc.shape(&rdrawcraft_doc::ShapeRef::top(rdrawcraft_doc::Owner::Page(1), 0)).unwrap();
     assert_eq!(shape.sheet.cell("PinX").unwrap().formula.text(), Some(formula));
 }
 
 #[test]
 fn formula_exists_and_local_formula_exists() {
     let setup = |s: ShapeBuilder| {
-        let mut gone = Cell::constant(diacraft_doc::Value::from_text("1"));
+        let mut gone = Cell::constant(rdrawcraft_doc::Value::from_text("1"));
         gone.formula = FormulaSlot::NoFormula;
         s.row_formula("User", None, RowKey::name("Q"), "Value", "2*3", "6")
             .set(CellAddr::in_row("User", None, RowKey::name("N"), "Value"), gone)
@@ -186,7 +186,7 @@ fn userui_works_out_only_the_expression_it_picks() {
     check_table(&[
         ("USERUI", "USERUI(0,2,7/0)", E::N(2.0)),
         ("USERUI", "USERUI(1,7/0,3)", E::N(3.0)),
-        ("USERUI", "USERUI(NA(),2,3)", E::Err(diacraft_calc::CellError::Na)),
+        ("USERUI", "USERUI(NA(),2,3)", E::Err(rdrawcraft_calc::CellError::Na)),
         ("USERUI", "USERUI(5,2,3)", E::N(3.0)),
         ("ALL", "USERUI(1,2)", E::Err(ValueError)),
     ]);
@@ -341,7 +341,7 @@ fn relationships_cells_evaluate_to_zero_and_a_lost_target_fails() {
 #[test]
 fn shape_text_is_a_formula_for_evaltext() {
     let v = eval_page(vec![shape(1).text("4 ft + 0.5 ft")], 0, "EVALTEXT(TheText)");
-    assert_eq!(mismatch(&v, &E::U(54.0, diacraft_units::Unit::Foot)), None, "{v:?}");
+    assert_eq!(mismatch(&v, &E::U(54.0, rdrawcraft_units::Unit::Foot)), None, "{v:?}");
     let v = eval_page(vec![shape(1)], 0, "EVALTEXT(TheText)");
     assert_eq!(mismatch(&v, &E::N(0.0)), None, "{v:?}");
     let v = eval_page(vec![shape(1).text("four and a half")], 0, "EVALTEXT(TheText)");

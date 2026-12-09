@@ -1,15 +1,15 @@
 //! A connector glued to a shape as a whole is saved to a VSDX file the way the application writes it, so that the application keeps the glue when it loads the file.
 //!
-//! The application rebuilds glue from the formulas of the end cells when it loads a file, and drops a `Connect` row whose end cell holds no glue formula. A connector that DiaCraft glued
+//! The application rebuilds glue from the formulas of the end cells when it loads a file, and drops a `Connect` row whose end cell holds no glue formula. A connector that RDrawCraft glued
 //! to the whole of a shape (a shape with no connection point, public issue 16) had plain values in its end cells and nothing in its trigger cells, and the application dropped the glue
 //! without a word; a copy whose end cells held the `_WALKGLUE` formulas and whose trigger cell held an `_XFTRIGGER` naming the target stayed glued
 //! (`_WALKGLUE`-R1 and `_XFTRIGGER`-R1).
 //!
 //! These tests read the bytes of the file written. The drawing is the one of `connect_whole.rs`: shapes 1 and 2 have no connection point, shape 3 has four.
 
-use diacraft_doc::Document;
-use diacraft_engine::Session;
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape};
 use serde_json::json;
 
 use crate::connect_whole::{box_of, end_at, id_of, num_on, on_outline, opened, reopened};
@@ -32,7 +32,7 @@ const PAGE_PART: &str = "/visio/pages/page1.xml"; // brand-ok: a part name the f
 
 /// The text of the first page of the VSDX package `bytes`.
 pub(crate) fn page_part(bytes: &[u8]) -> String {
-    let pkg = diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).unwrap();
+    let pkg = rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     String::from_utf8(pkg.part(PAGE_PART).expect("page 1").to_vec()).unwrap()
 }
 
@@ -122,9 +122,9 @@ fn the_connector_of_issue_16_is_saved_with_walkglue_in_its_end_cells_and_xftrigg
 }
 
 #[test]
-fn the_session_holds_the_formulas_so_a_save_into_the_opened_file_and_a_save_as_diacraft_keep_them() {
+fn the_session_holds_the_formulas_so_a_save_into_the_opened_file_and_a_save_as_rdrawcraft_keep_them() {
     // The cells of the session are the cells of the file: the model holds the formulas, so that a save into the file the drawing was opened from (a splice) and a save from the model
-    // write the same, and a drawing saved as DiaCraft's own format keeps them.
+    // write the same, and a drawing saved as RDrawCraft's own format keeps them.
     let dir = Dir::new();
     let mut s = opened(&dir);
     let c = id_of(&run(&mut s, "connector.add", json!({"page": 1, "from": {"id": 1}, "to": {"id": 2}})));
@@ -133,14 +133,14 @@ fn the_session_holds_the_formulas_so_a_save_into_the_opened_file_and_a_save_as_d
         page_xml(&dir.path("in.vsdx"))
     };
     assert_whole_glue(&spliced, doc(&s), c, Some(1), Some(2));
-    let native = dir.path("out.diacraft");
+    let native = dir.path("out.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": native }));
     let back = reopened(&native);
     let d = doc(&back);
     let formula = |cell: &str| {
-        let at = d.find_shape(diacraft_doc::Owner::Page(1), c).unwrap();
-        match d.shape(&at).unwrap().sheet.lookup(&diacraft_doc::CellAddr::direct(cell)) {
-            diacraft_doc::Lookup::Found(cell) => cell.formula.text().map(str::to_owned),
+        let at = d.find_shape(rdrawcraft_doc::Owner::Page(1), c).unwrap();
+        match d.shape(&at).unwrap().sheet.lookup(&rdrawcraft_doc::CellAddr::direct(cell)) {
+            rdrawcraft_doc::Lookup::Found(cell) => cell.formula.text().map(str::to_owned),
             _ => None,
         }
     };
@@ -310,7 +310,7 @@ fn a_drawing_read_from_an_odg_file_is_saved_to_vsdx_with_the_glue_formulas_and_t
     assert_eq!(page.connects.iter().filter(|r| r.from_sheet == c && r.to_part == Some(3)).count(), 2);
     run(&mut back, "shape.move", json!({"page": page_id, "ids": [a], "dx": 0.0, "dy": -1.0}));
     let d = doc(&back);
-    let corners = diacraft_engine::draw::shape_corners(d, page_id, a).unwrap();
+    let corners = rdrawcraft_engine::draw::shape_corners(d, page_id, a).unwrap();
     let begin = (num_on(d, page_id, c, "BeginX"), num_on(d, page_id, c, "BeginY"));
     assert!(crate::connect_whole::on_box(corners, begin), "the begin {begin:?} is on the moved box {corners:?}");
     assert_eq!(check_session(&back), Ok(()));
@@ -359,7 +359,7 @@ fn a_file_written_before_this_change_with_plain_end_values_is_not_changed_by_a_s
     let mut s = reopened(&path);
     run(&mut s, "file.save", json!({}));
     assert_eq!(page_xml(&path), page_part(&bytes), "a save with no edit writes the page as it was read");
-    // A move by nothing is no change, so the save writes what was read too. A save after a change gives the ends of a connector of DiaCraft's their formulas (`connect_wholesave.rs`).
+    // A move by nothing is no change, so the save writes what was read too. A save after a change gives the ends of a connector of RDrawCraft's their formulas (`connect_wholesave.rs`).
     run(&mut s, "shape.move", json!({"page": 1, "ids": [2], "dx": 0.0, "dy": 0.0}));
     run(&mut s, "file.save", json!({}));
     assert_eq!(page_xml(&path), page_part(&bytes));
@@ -477,8 +477,8 @@ fn a_connector_and_its_shapes_copied_and_pasted_keep_the_glue_formulas_and_name_
 }
 
 #[test]
-fn a_drawing_an_earlier_build_saved_as_diacraft_is_given_the_formulas_when_it_is_saved_as_vsdx_and_keeps_them_in_the_next_save() {
-    // The plain places of a file an earlier build wrote (and so of its `.diacraft` copy) are given the formulas by a save as VSDX; the drawing then is the file's, and a Save into that file keeps them.
+fn a_drawing_an_earlier_build_saved_as_rdrawcraft_is_given_the_formulas_when_it_is_saved_as_vsdx_and_keeps_them_in_the_next_save() {
+    // The plain places of a file an earlier build wrote (and so of its `.rdrawcraft` copy) are given the formulas by a save as VSDX; the drawing then is the file's, and a Save into that file keeps them.
     let corners = |x: f64| {
         format!(
             r#"<Cell N="PinX" V="{x}"/><Cell N="PinY" V="2"/><Cell N="Width" V="2"/><Cell N="Height" V="1"/><Cell N="LocPinX" V="1" F="Width*0.5"/><Cell N="LocPinY" V="0.5" F="Height*0.5"/>"#
@@ -493,7 +493,7 @@ fn a_drawing_an_earlier_build_saved_as_diacraft_is_given_the_formulas_when_it_is
     let path = dir.path("in.vsdx");
     std::fs::write(&path, VsdxBuilder::new().page(PageSpec::new(1, "Page-1").shapes(&shapes).connects(connects)).build()).unwrap();
     let mut s = reopened(&path);
-    let native = dir.path("old.diacraft");
+    let native = dir.path("old.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": native }));
     let mut s = reopened(&native);
     let out = dir.path("out.vsdx");
@@ -506,17 +506,17 @@ fn a_drawing_an_earlier_build_saved_as_diacraft_is_given_the_formulas_when_it_is
     assert_eq!(check_session(&s), Ok(()));
 }
 
-// ---- a file's own whole-shape ends are what the other program wrote ("Only DiaCraft's ends") --------------------------------------
+// ---- a file's own whole-shape ends are what the other program wrote ("Only RDrawCraft's ends") --------------------------------------
 
-/// The marker row a connector of DiaCraft's holds: one an earlier build made, and one the `.odg` reader read.
-const ROUTE_MARKER: &str = r#"<Section N="User"><Row N="DiaCraftRoute"><Cell N="Value" V="1"/></Row></Section>"#;
+/// The marker row a connector of RDrawCraft's holds: one an earlier build made, and one the `.odg` reader read.
+const ROUTE_MARKER: &str = r#"<Section N="User"><Row N="RDrawCraftRoute"><Cell N="Value" V="1"/></Row></Section>"#;
 
 /// The six end cells of a connector that is glued to the whole of two shapes and holds plain places: the begin and the end, and the trigger of the end alone, which names shape 2 (the begin's
 /// has none).
 const PLAIN_ENDS: [&str; 6] = ["BeginX", "BeginY", "EndX", "EndY", "BegTrigger", "EndTrigger"];
 
 /// A VSDX file of another program: boxes 1 and 2, and connector 3 glued to the whole of both (`Connect` rows with `ToPart` 3), its end cells plain places and its end holding a trigger that
-/// names shape 2. `marked` gives the connector the route marker of DiaCraft's.
+/// names shape 2. `marked` gives the connector the route marker of RDrawCraft's.
 fn plain_glue_file(marked: bool) -> Vec<u8> {
     let corners = |x: f64| {
         format!(
@@ -561,15 +561,15 @@ fn a_files_own_whole_shape_ends_are_what_the_other_program_wrote_on_every_save_r
     let spliced = dir.path("spliced.vsdx");
     run(&mut s, "file.save_as", json!({ "path": spliced }));
     assert_eq!(end_cells(&page_xml(&spliced)), before, "Save As VSDX: the ends are the file's");
-    // Save As `.diacraft`, which is then saved as VSDX: the model writer, which gave every plain whole-shape end the formulas.
+    // Save As `.rdrawcraft`, which is then saved as VSDX: the model writer, which gave every plain whole-shape end the formulas.
     let mut s = reopened(&path);
-    let native = dir.path("own.diacraft");
+    let native = dir.path("own.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": native }));
     let mut s = reopened(&native);
     let across = dir.path("across.vsdx");
     run(&mut s, "file.save_as", json!({ "path": across }));
     let xml = page_xml(&across);
-    assert_eq!(end_cells(&xml), before, "Save As .diacraft and then as VSDX: the ends are the file's too");
+    assert_eq!(end_cells(&xml), before, "Save As .rdrawcraft and then as VSDX: the ends are the file's too");
     assert!(!xml.contains("_WALKGLUE"), "no glue formula was put in a file's own end: {xml}");
     assert!(cell_tag(&xml, 3, "BegTrigger").is_none(), "and no trigger on the end that had none");
     // The glue is the file's too: the `Connect` rows are there as they were.
@@ -580,12 +580,12 @@ fn a_files_own_whole_shape_ends_are_what_the_other_program_wrote_on_every_save_r
 
 #[test]
 fn a_connector_of_ours_with_plain_ends_is_given_the_formulas_and_the_triggers_when_it_is_saved_across() {
-    // The same drawing with the route marker: an earlier build's connector (and an `.odg`'s) is DiaCraft's, and a VSDX type needs the formulas of it.
+    // The same drawing with the route marker: an earlier build's connector (and an `.odg`'s) is RDrawCraft's, and a VSDX type needs the formulas of it.
     let dir = Dir::new();
     let path = dir.path("in.vsdx");
     std::fs::write(&path, plain_glue_file(true)).unwrap();
     let mut s = reopened(&path);
-    let native = dir.path("ours.diacraft");
+    let native = dir.path("ours.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": native }));
     let mut s = reopened(&native);
     let across = dir.path("across.vsdx");
@@ -601,7 +601,7 @@ fn an_end_the_person_glues_again_holds_the_formulas_and_the_end_they_left_stays_
     std::fs::write(&path, plain_glue_file(false)).unwrap();
     let mut s = reopened(&path);
     run(&mut s, "connector.reconnect", json!({"id": 3, "end": "end", "target": {"id": 1}}));
-    let native = dir.path("edited.diacraft");
+    let native = dir.path("edited.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": native }));
     let mut s = reopened(&native);
     let across = dir.path("across.vsdx");

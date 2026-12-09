@@ -5,13 +5,13 @@
 //!
 //! **Nothing here is a document colour that came from a theme token**: the colours of a bar are the person's data, painted as they are. Every other colour is a token.
 
-use diacraft_engine::formatting::Rgb;
 use egui::{Align2, CornerRadius, Painter, Rect, Sense, Stroke, StrokeKind, TextEdit, Ui, pos2, vec2};
+use rdrawcraft_engine::formatting::Rgb;
 use serde_json::json;
 
 use super::controls::{Cx, chosen};
 use super::spec::{Ctl, Sample};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::format::{FONT_SIZES, Mix, thousandths};
 use crate::theme::{self, Tokens, size};
 use crate::widgets::{self, label_colour, paint_button_bg};
@@ -60,14 +60,14 @@ pub fn palette_colours() -> Vec<Rgb> {
 }
 
 /// The colour a colour control shows for the selection.
-pub(crate) fn colour_of(app: &DiacraftApp, key: &str) -> Mix<Option<Rgb>> {
+pub(crate) fn colour_of(app: &RdrawcraftApp, key: &str) -> Mix<Option<Rgb>> {
     match key {
         "fill" => app.fill_mix(),
         "line" => app.line_mix(),
         // The colour between the marks of a pattern, the stop of a gradient the pane edits, the colour of a shadow.
         "fill_background" => app.background_mix(),
-        "stop_color" => stop_colour_of(app, diacraft_engine::formatting::GradientTarget::Fill),
-        "line_stop_color" => stop_colour_of(app, diacraft_engine::formatting::GradientTarget::Line),
+        "stop_color" => stop_colour_of(app, rdrawcraft_engine::formatting::GradientTarget::Fill),
+        "line_stop_color" => stop_colour_of(app, rdrawcraft_engine::formatting::GradientTarget::Line),
         "shadow_color" => match app.shadow_mix() {
             Mix::One(Some(shadow)) => Mix::One(Some(shadow.colour)),
             Mix::One(None) | Mix::Mixed => Mix::Mixed,
@@ -82,7 +82,7 @@ pub(crate) fn colour_of(app: &DiacraftApp, key: &str) -> Mix<Option<Rgb>> {
 }
 
 /// The colour of the stop of the gradient the Format Shape pane has selected, for the shapes selected.
-fn stop_colour_of(app: &DiacraftApp, target: diacraft_engine::formatting::GradientTarget) -> Mix<Option<Rgb>> {
+fn stop_colour_of(app: &RdrawcraftApp, target: rdrawcraft_engine::formatting::GradientTarget) -> Mix<Option<Rgb>> {
     match app.gradient_mix(target) {
         Mix::One(Some(g)) => g.stops.get(app.selected_stop(g.stops.len())).map_or(Mix::Nothing, |s| Mix::One(Some(s.colour))),
         Mix::Mixed => Mix::Mixed,
@@ -91,7 +91,7 @@ fn stop_colour_of(app: &DiacraftApp, target: diacraft_engine::formatting::Gradie
 }
 
 /// The colour of the selection for the colour control `ctl`, if it has a palette.
-pub fn bar_colour(app: &DiacraftApp, ctl: &Ctl) -> Option<Mix<Option<Rgb>>> {
+pub fn bar_colour(app: &RdrawcraftApp, ctl: &Ctl) -> Option<Mix<Option<Rgb>>> {
     ctl.palette.map(|palette| colour_of(app, palette.key))
 }
 
@@ -118,7 +118,7 @@ pub fn paint_bar(painter: &Painter, rect: Rect, colour: &Mix<Option<Rgb>>, t: &T
 }
 
 /// One row of a list: a name, marked when it is the current one. → whether it was pressed.
-fn list_row(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, label: &str, name: String, current: bool) -> bool {
+fn list_row(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx, label: &str, name: String, current: bool) -> bool {
     let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width().max(120.0), ROW), Sense::click());
     widgets::name_button(&resp, true, label);
     paint_button_bg(ui, rect, &resp, true, current, &cx.t, 3);
@@ -134,14 +134,14 @@ fn list_row(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, label: &str, name: Strin
 }
 
 /// Whether the menu was not drawn in the frame before: it has just opened, so its box takes the keyboard and starts empty.
-fn just_opened(app: &mut DiacraftApp, ctx: &egui::Context, which: usize) -> bool {
+fn just_opened(app: &mut RdrawcraftApp, ctx: &egui::Context, which: usize) -> bool {
     let now = ctx.cumulative_pass_nr();
     let last = std::mem::replace(&mut app.ui.format.menu_seen[which], now);
     now.saturating_sub(last) > 2
 }
 
 /// The inside of the Font box's list: a box to find a font by typing, and the machine's families (found on a thread of their own).
-pub fn font_menu(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl) {
+pub fn font_menu(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl) {
     let Some(command) = ctl.command else { return };
     let ctx = ui.ctx().clone();
     app.ui.format.fonts.start(&ctx);
@@ -218,7 +218,7 @@ pub fn font_menu(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl) {
 }
 
 /// The inside of the Size box's list: a box to type a size in, and the sizes the steps go through.
-pub fn size_menu(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl) {
+pub fn size_menu(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl) {
     let Some(command) = ctl.command else { return };
     let ctx = ui.ctx().clone();
     let opened = just_opened(app, &ctx, 1);
@@ -248,7 +248,7 @@ pub fn size_menu(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl) {
     }
     if enter {
         match typed.trim().parse::<f64>() {
-            Ok(points) if points.is_finite() && points > 0.0 && points <= diacraft_engine::formatting::MAX_SIZE_POINTS => picked = Some(points),
+            Ok(points) if points.is_finite() && points > 0.0 && points <= rdrawcraft_engine::formatting::MAX_SIZE_POINTS => picked = Some(points),
             _ => app.set_notice("A size is a number of points from more than 0 to 1000."),
         }
     }
@@ -266,7 +266,7 @@ pub fn size_text(points: f64) -> String {
 }
 
 /// What the Size box shows for the selection.
-pub fn size_label(app: &DiacraftApp) -> Option<String> {
+pub fn size_label(app: &RdrawcraftApp) -> Option<String> {
     match app.size_mix() {
         Mix::One(thousandths_of_a_point) => Some(size_text(thousandths_of_a_point as f64 / 1000.0)),
         _ => None,
@@ -274,7 +274,7 @@ pub fn size_label(app: &DiacraftApp) -> Option<String> {
 }
 
 /// What the Font box shows for the selection.
-pub fn font_label(app: &DiacraftApp) -> Option<String> {
+pub fn font_label(app: &RdrawcraftApp) -> Option<String> {
     match app.font_mix() {
         Mix::One(Some(name)) => Some(name),
         _ => None,
@@ -282,7 +282,7 @@ pub fn font_label(app: &DiacraftApp) -> Option<String> {
 }
 
 /// Whether the menu row `item` stands for what the whole selection has (a weight, a dash pattern or a line end), so that it is marked.
-pub fn is_current(app: &DiacraftApp, item: &Ctl) -> bool {
+pub fn is_current(app: &RdrawcraftApp, item: &Ctl) -> bool {
     match item.sample {
         Sample::Icon => app.mark_is_current(item.mark),
         Sample::Weight(points) => app.weight_mix() == Mix::One(thousandths(f64::from(points))),
@@ -377,14 +377,14 @@ const SIZES_HEIGHT: f32 = 300.0;
 /// The inside of the Size menu above its fixed rows: the named sizes of `page.presets`, in their groups, with the one the page has marked. A press
 /// sends `page.size` with the size's id. **The sizes and their groups are the engine's** (`draw::paper::SIZES`), and the dimensions shown are
 /// the portrait ones on paper (inches, or millimetres for the ISO sizes).
-pub fn size_gallery(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx) {
+pub fn size_gallery(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx) {
     let enabled = app.command_enabled("page.size").is_ok();
     let current = app.page_view().and_then(|s| s.size).map(|s| s.id);
     let height = (ui.ctx().content_rect().height() - 260.0).clamp(120.0, SIZES_HEIGHT);
     let mut picked: Option<&'static str> = None;
     egui::ScrollArea::vertical().id_salt("size_gallery").max_height(height).auto_shrink([false, true]).show(ui, |ui| {
         let mut group = "";
-        for preset in diacraft_engine::draw::paper::SIZES {
+        for preset in rdrawcraft_engine::draw::paper::SIZES {
             if preset.group != group {
                 group = preset.group;
                 ui.label(egui::RichText::new(group).font(theme::font(size::GROUP)).color(cx.t.text_dim));

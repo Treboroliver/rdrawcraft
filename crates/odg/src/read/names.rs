@@ -16,7 +16,7 @@
 
 use std::collections::HashMap;
 
-use diacraft_container::xml::El;
+use rdrawcraft_container::xml::El;
 
 /// The vocabularies the reader reads, by namespace URI.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -36,9 +36,9 @@ pub(crate) enum Ns {
     Dr3d,
     /// The prefix `xml`, bound without a declaration (XML Namespaces 1.0, section 3).
     Xml,
-    /// DiaCraft's own extension, `urn:app.diacraft:extension`, **and the namespace that builds made before the id moved to `diacraft.app` wrote**
-    /// (`urn:io.github.one_bit.diacraft:extension`, APPID): both are DiaCraft's own, read alike. A writer writes the first only.
-    Diacraft,
+    /// RDrawCraft's own extension, `urn:app.diacraft:extension`, **and the namespace that builds made before the id moved to `diacraft.app` wrote**
+    /// (`urn:io.github.one_bit.diacraft:extension`, APPID): both are RDrawCraft's own, read alike. A writer writes the first only.
+    Rdrawcraft,
     /// LibreOffice's pre-standard office namespace, `http://openoffice.org/2009/office`: a drawing it saves holds a page's comments as `officeooo:annotation`.
     Officeooo,
     /// A namespace the reader does not read: a producer's extension, or anything else.
@@ -51,7 +51,7 @@ pub(crate) enum Ns {
 pub(crate) const OFFICEOOO_URI: &str = "http://openoffice.org/2009/office";
 
 /// The vocabulary a namespace URI names, for the vocabularies the reader matches: ODF 1.4 Part 3's (§1.5, Tables 1 to 4), XLink's and
-/// DiaCraft's. Any other URI, the empty one that unbinds a prefix included, is one the reader reads nothing in.
+/// RDrawCraft's. Any other URI, the empty one that unbinds a prefix included, is one the reader reads nothing in.
 pub(crate) fn ns_of_uri(uri: &str) -> Ns {
     const ODF: &str = "urn:oasis:names:tc:opendocument:xmlns:";
     if let Some(rest) = uri.strip_prefix(ODF) {
@@ -76,7 +76,7 @@ pub(crate) fn ns_of_uri(uri: &str) -> Ns {
         // The pre-standard URIs (module documentation).
         "http://www.w3.org/1999/XSL/Format" => Ns::Fo,
         "http://www.w3.org/2000/svg" => Ns::Svg,
-        _ if diacraft_doc::is_diacraft_urn(uri) => Ns::Diacraft,
+        _ if rdrawcraft_doc::is_rdrawcraft_urn(uri) => Ns::Rdrawcraft,
         _ => Ns::Other,
     }
 }
@@ -302,7 +302,7 @@ mod tests {
     use super::*;
 
     fn tree(text: &str) -> El {
-        diacraft_container::xml::parse(text.as_bytes()).unwrap()
+        rdrawcraft_container::xml::parse(text.as_bytes()).unwrap()
     }
 
     /// **A binding made after the model's own are held is local**: one the model holds, or one that binds what the model's do, is none, and a prefix nothing binds has none.

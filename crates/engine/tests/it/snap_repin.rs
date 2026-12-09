@@ -1,15 +1,15 @@
 //! An arrow key through `shape.move` with `nudge`, on the library as it is after a change. The settings are the spec's "Settings for vectors": the Snap
 //! and Glue switches, guides and the dynamic grid on, the grid and the ruler off, a 20 by 20 inch page, 96 screen points to an inch; every shape a plain rectangle.
 
-use diacraft_engine::snap::Axis;
-use diacraft_engine::snap::guides::add_guide;
+use rdrawcraft_engine::snap::Axis;
+use rdrawcraft_engine::snap::guides::add_guide;
 use serde_json::{Value, json};
 
 use super::snap_library_settings::{box_in, close, page_of_shapes, rect, session_of};
 use crate::run;
 
 /// One press of the arrow key to the right (`dx` 1) on shape 1, `tick` inches when nothing is ahead.
-fn press_right(s: &mut diacraft_engine::Session) -> serde_json::Value {
+fn press_right(s: &mut rdrawcraft_engine::Session) -> serde_json::Value {
     run(s, "shape.move", json!({"ids": [1], "dx": 1.0, "dy": 0.0, "snap": {"zoom": 96.0, "nudge": {"tick": 0.125}}}))
 }
 
@@ -31,7 +31,7 @@ fn a_key_press_whose_nearest_edge_is_behind_the_shape_goes_to_the_next_edge_ahea
 
 /// Shape 1, 2 by 1 inch from (1, 1) to (3, 2), with an upright guide at each of `guides`; its right side handle dragged to x = 1.03, the left side fixed (no key, no `keep`).
 /// -> the box it lands in, and the result.
-fn drag_the_right_side_to_1_03(guides: &[f64]) -> (diacraft_engine::snap::Rect, Value) {
+fn drag_the_right_side_to_1_03(guides: &[f64]) -> (rdrawcraft_engine::snap::Rect, Value) {
     let mut doc = page_of_shapes(vec![rect(1, 1.0, 1.0, 3.0, 2.0)]);
     for g in guides {
         add_guide(&mut doc, 1, Axis::X, *g, 0).unwrap();
@@ -68,7 +68,7 @@ fn a_guide_that_would_leave_the_box_no_width_is_passed_over_for_the_next_guide_i
 /// the library's limit on the fallback is for a kind that does; they pull from their strengths now, 5 and 4 pixels, which at this zoom are 1.67 and 1.33 inches, so the grid line at 8
 /// (3.21 inches off) is out of reach and nothing is asked of the fallback: the tests hold as they were, for the reason that no line of the grid is both in reach and past a collapsing one (a
 /// second line is a full pitch, 16 points at least, past the first). The control below has strengths that reach.
-fn drag_the_right_side_to_11_21(ruler: bool) -> (diacraft_engine::snap::Rect, Value) {
+fn drag_the_right_side_to_11_21(ruler: bool) -> (rdrawcraft_engine::snap::Rect, Value) {
     let mut s = session_of(page_of_shapes(vec![rect(1, 10.0, 1.0, 11.2, 2.0)]));
     run(&mut s, "snap.set", json!({"grid": true, "ruler": ruler}));
     let r = run(&mut s, "shape.resize", json!({"id": 1, "x": 10.0, "y": 1.0, "width": 1.21, "height": 1.0, "snap": {"zoom": 3.0}}));

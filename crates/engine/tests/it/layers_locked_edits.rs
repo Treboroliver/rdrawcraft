@@ -1,7 +1,7 @@
 //! What left. **A command that changes the drawing refuses a shape it names on a locked layer**,
 //! found by the registry and not by hand.
 
-use diacraft_engine::{EngineError, Session, command_specs, param_keys};
+use rdrawcraft_engine::{EngineError, Session, command_specs, param_keys};
 use serde_json::{Value as Json, json};
 
 use crate::edit::drop_shape;
@@ -256,7 +256,11 @@ fn a_snapped_end_on_a_connection_point_of_a_shape_whose_layers_allow_no_glue_is_
 fn autoconnect_offers_no_shape_whose_layers_allow_no_glue() {
     let (mut s, [a, bare, none]) = glue_row();
     let d = s.document().unwrap();
-    assert_eq!(diacraft_engine::draw::neighbour(d, 1, a, diacraft_engine::draw::route::Dir::Right), Some(none), "the no-glue shape is passed over");
+    assert_eq!(
+        rdrawcraft_engine::draw::neighbour(d, 1, a, rdrawcraft_engine::draw::route::Dir::Right),
+        Some(none),
+        "the no-glue shape is passed over"
+    );
     assert_eq!(run(&mut s, "connector.neighbour", json!({"from": a, "direction": "right"}))["neighbour"], json!(none));
     let before = snapshot(&s);
     for params in [
@@ -297,7 +301,7 @@ fn glue_that_is_there_is_kept_when_the_glue_box_is_turned_off() {
     run(&mut s, "shape.move", json!({"ids": [bare], "dx": 0.0, "dy": 1.0}));
     assert_eq!(glued(&s, c), (Some(a), Some(bare)), "and holds when the shape moves");
     let dir = crate::odg_build::Dir::new();
-    for ext in ["vsdx", "diacraft"] {
+    for ext in ["vsdx", "rdrawcraft"] {
         let path = dir.path(&format!("glue.{ext}"));
         run(&mut s, "file.save_as", json!({"path": path}));
         let mut back = Session::new();
@@ -306,7 +310,7 @@ fn glue_that_is_there_is_kept_when_the_glue_box_is_turned_off() {
     }
 }
 
-// ---------- An `.odg` saved in place declares a layer added in DiaCraft in its own layer set ----------
+// ---------- An `.odg` saved in place declares a layer added in RDrawCraft in its own layer set ----------
 
 /// The `draw:layer` elements of the layer set of `office:master-styles`, each as its markup is written.
 fn layer_set(bytes: &[u8]) -> Vec<String> {
@@ -325,37 +329,37 @@ fn shape_tag(bytes: &[u8], name: &str) -> String {
     content[start..end].to_owned()
 }
 
-/// The package without DiaCraft's document file and its folder: what a program that drops DiaCraft's data (LibreOffice, without the folder's manifest row) reads.
-fn without_diacraft(bytes: &[u8]) -> Vec<u8> {
+/// The package without RDrawCraft's document file and its folder: what a program that drops RDrawCraft's data (LibreOffice, without the folder's manifest row) reads.
+fn without_rdrawcraft(bytes: &[u8]) -> Vec<u8> {
     let parts = ["content.xml", "styles.xml", "meta.xml"].map(|name| (name.to_owned(), crate::odg_build::part_of(bytes, name).into_bytes()));
     crate::odg_build::package(crate::odg_build::DRAWING, parts.to_vec())
 }
 
 /// The `LayerMember` text of the shape called `name` on the first page of `doc`.
-fn member_of(doc: &diacraft_doc::Document, name: &str) -> Option<String> {
+fn member_of(doc: &rdrawcraft_doc::Document, name: &str) -> Option<String> {
     let page = doc.pages.get(0).unwrap();
     let shape = page.shapes.iter().find(|s| s.name_u.as_deref() == Some(name)).unwrap_or_else(|| panic!("no shape {name}"));
     shape.sheet.cell("LayerMember").and_then(|c| c.value.as_ref()).map(|v| v.text().to_owned())
 }
 
 /// The `LayerMember` text of the shape `id` of page `page` of `doc` (the first with that `ID`): `None` for a shape with no such cell.
-fn member_on(doc: &diacraft_doc::Document, page: u32, id: u32) -> Option<String> {
-    let at = doc.find_shape(diacraft_doc::Owner::Page(page), id)?;
+fn member_on(doc: &rdrawcraft_doc::Document, page: u32, id: u32) -> Option<String> {
+    let at = doc.find_shape(rdrawcraft_doc::Owner::Page(page), id)?;
     doc.shape(&at)?.sheet.cell("LayerMember").and_then(|c| c.value.as_ref()).map(|v| v.text().to_owned())
 }
 
 /// The `Name`, `Visible`, `Print` and `Lock` of each `Layer` row of the first page of `doc`.
-fn rows_of(doc: &diacraft_doc::Document) -> Vec<(String, String, String, String)> {
+fn rows_of(doc: &rdrawcraft_doc::Document) -> Vec<(String, String, String, String)> {
     let page = doc.pages.get(0).unwrap();
-    let Some(section) = page.sheet.section(&diacraft_doc::SectionKey::new("Layer", None)) else { return Vec::new() };
+    let Some(section) = page.sheet.section(&rdrawcraft_doc::SectionKey::new("Layer", None)) else { return Vec::new() };
     let text =
-        |row: &diacraft_doc::Row, cell: &str| row.cells.get(cell).and_then(|c| c.value.as_ref()).map(|v| v.text().to_owned()).unwrap_or_default();
+        |row: &rdrawcraft_doc::Row, cell: &str| row.cells.get(cell).and_then(|c| c.value.as_ref()).map(|v| v.text().to_owned()).unwrap_or_default();
     section.rows.iter().map(|r| (text(r, "Name"), text(r, "Visible"), text(r, "Print"), text(r, "Lock"))).collect()
 }
 
 /// A layer added to a drawing read from an `.odg` and saved in place is a `draw:layer` of the document's layer set, after the file's, with `draw:display` from `Visible` and
 /// `Print` and `draw:protected` from `Lock`; a shape added on it is written on it, and so is a shape of the file put on it (
-/// keep a shape's `draw:layer` for every other layer), its list riding in DiaCraft's data too. Read without DiaCraft's data, as another program reads it, the page has the layer
+/// keep a shape's `draw:layer` for every other layer), its list riding in RDrawCraft's data too. Read without RDrawCraft's data, as another program reads it, the page has the layer
 /// and the new shape is on it; read with it, the drawing is the model.
 #[test]
 fn an_odg_saved_in_place_declares_a_layer_added_in_its_layer_set_and_writes_a_new_shape_on_it() {
@@ -382,16 +386,16 @@ fn an_odg_saved_in_place_declares_a_layer_added_in_its_layer_set_and_writes_a_ne
     assert!(shape_tag(&bytes, &new_shape).contains("draw:layer=\"Wiring\""), "{}", shape_tag(&bytes, &new_shape));
     assert!(shape_tag(&bytes, "A").contains("draw:layer=\"Wiring\""), "{}", shape_tag(&bytes, "A"));
     // Another program's reading: the markup alone.
-    let (bare, _) = crate::odg_build::read_back(&without_diacraft(&bytes));
+    let (bare, _) = crate::odg_build::read_back(&without_rdrawcraft(&bytes));
     assert_eq!(
         rows_of(&bare),
         [("Wiring".into(), "1".into(), "0".into(), "0".into()), ("Frozen".into(), "1".into(), "1".into(), "1".into())],
         "the markup gives the page both layers"
     );
     assert_eq!(member_of(&bare, &new_shape).as_deref(), Some("0"), "the new shape is on Wiring");
-    // (The shape of the file is on `Wiring` in the markup, and its list rides on its own style's DiaCraft attributes too, which the reader puts over it.)
+    // (The shape of the file is on `Wiring` in the markup, and its list rides on its own style's RDrawCraft attributes too, which the reader puts over it.)
     assert_eq!(member_of(&bare, "A").as_deref(), Some("0"), "the list the shape's style carries");
-    // DiaCraft's reading: the model.
+    // RDrawCraft's reading: the model.
     let mut back = Session::new();
     run(&mut back, "file.open", json!({"path": dir.path("a.odg")}));
     let page = back.document().unwrap().pages.get(0).unwrap().id;
@@ -401,7 +405,7 @@ fn an_odg_saved_in_place_declares_a_layer_added_in_its_layer_set_and_writes_a_ne
 }
 
 /// A file whose styles hold no layer set is given one holding the layer added, and a file with a page that has a layer set of its own declares nothing of that page's own in
-/// the document's set: an edit that adds no layer leaves the set as it was, and the page's new shape, whose own set lacks the layer, is read back on it from DiaCraft's data.
+/// the document's set: an edit that adds no layer leaves the set as it was, and the page's new shape, whose own set lacks the layer, is read back on it from RDrawCraft's data.
 #[test]
 fn an_odg_with_no_layer_set_is_given_one_and_a_pages_own_set_is_not_copied_into_the_documents() {
     let dir = crate::odg_build::Dir::new();
@@ -428,7 +432,7 @@ fn an_odg_with_no_layer_set_is_given_one_and_a_pages_own_set_is_not_copied_into_
         "{}",
         crate::odg_build::part_of(&after, "styles.xml")
     );
-    let (bare, _) = crate::odg_build::read_back(&without_diacraft(&after));
+    let (bare, _) = crate::odg_build::read_back(&without_rdrawcraft(&after));
     assert_eq!(rows_of(&bare), [("Notes".into(), "0".into(), "1".into(), "0".into())]);
 
     // A page with a layer set of its own: its layer is the page's, and an edit that adds none leaves the document's set as it was.
@@ -456,7 +460,7 @@ fn an_odg_with_no_layer_set_is_given_one_and_a_pages_own_set_is_not_copied_into_
     assert_eq!(member_on(back.document().unwrap(), page, new), want);
 }
 
-/// A layer added to one page of an `.odg` is declared in the document's layer set, which every page that has no set of its own reads: the other page's rows ride in DiaCraft's
+/// A layer added to one page of an `.odg` is declared in the document's layer set, which every page that has no set of its own reads: the other page's rows ride in RDrawCraft's
 /// document file, so that opened again it has no layer it did not have (a page whose rows differ from the set is carried).
 #[test]
 fn a_layer_added_to_one_page_of_an_odg_is_not_read_on_the_others() {

@@ -21,7 +21,7 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellAddr, CellName, Document, FormulaSlot, Resolved, Resolver, Row, RowKey, RowShape, Section, SectionKey, SheetRef, cell_names,
     cells_changed, ix_to_row_number,
 };
@@ -248,7 +248,7 @@ pub(super) fn mask_leaks(doc: &mut Document, sheet: &SheetRef, key: &SectionKey,
 mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
-    use diacraft_doc::Value as Held;
+    use rdrawcraft_doc::Value as Held;
 
     use super::*;
 

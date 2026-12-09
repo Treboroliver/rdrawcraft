@@ -1,12 +1,12 @@
-//! Fuzzing what the reader and the writer of DiaCraft's own data take from a file (AGENTS.md: importers are fuzzed): the value of any attribute of the
+//! Fuzzing what the reader and the writer of RDrawCraft's own data take from a file (AGENTS.md: importers are fuzzed): the value of any attribute of the
 //! extension on a shape's own automatic style, any text put in the document file's root, and the document file itself of any bytes. A read gives a document or an
 //! error of a known class, and what it gives holds the model's caps; **an unedited save of what was read is the file, byte for byte, where a copy keeps the archive
 //! whole, and the copy of it where it does not** (a local header that is not its row's, bytes no header announces); and a model with one shape
 //! moved is saved, or refused in words, and what was saved reads again. These run under `proptest` with a fixed budget of cases; the long run is the cargo-fuzz
 //! target `odg_tier2` (`crates/odg/fuzz`).
 
-use diacraft_odg::{Limits, OriginalPackage, WriteOptions, read_partial, write_with};
 use proptest::prelude::*;
+use rdrawcraft_odg::{Limits, OriginalPackage, WriteOptions, read_partial, write_with};
 
 use crate::drawing::Drawing;
 
@@ -31,7 +31,7 @@ fn drawing(attrs: &str) -> Vec<u8> {
 /// A saved drawing that has a document file, with the file's text replaced by `text`.
 fn with_file(text: &str) -> Vec<u8> {
     let mut o = crate::write_core::open(&Drawing::a4().page(&crate::write_core::custom("s1", "1cm")));
-    o.doc.masters.push(std::sync::Arc::new(diacraft_doc::Master { id: 1, ..diacraft_doc::Master::default() }));
+    o.doc.masters.push(std::sync::Arc::new(rdrawcraft_doc::Master { id: 1, ..rdrawcraft_doc::Master::default() }));
     let saved = crate::write_core::real(&o.doc, &o.bytes, &o.index).unwrap_or_else(|e| panic!("not saved: {e}"));
     crate::docfile::rebuild(
         &saved.bytes,
@@ -88,11 +88,11 @@ fn check(bytes: &[u8]) {
             let sheet = std::sync::Arc::make_mut(&mut shape.sheet);
             for name in ["PinX", "PinY"] {
                 if let Some(cell) = sheet.cells.get_mut(name)
-                    && let Some(n) = cell.value.as_ref().and_then(diacraft_doc::Value::number)
-                    && let Some(v) = diacraft_doc::Value::from_number(n + 0.25)
+                    && let Some(n) = cell.value.as_ref().and_then(rdrawcraft_doc::Value::number)
+                    && let Some(v) = rdrawcraft_doc::Value::from_number(n + 0.25)
                 {
                     cell.value = Some(v);
-                    cell.formula = diacraft_doc::FormulaSlot::Absent;
+                    cell.formula = rdrawcraft_doc::FormulaSlot::Absent;
                 }
             }
         }
@@ -193,7 +193,7 @@ proptest! {
         v in attr_value(),
         id in prop_oneof![Just(String::new()), Just(r#" diacraft:id="7""#.to_owned()), Just(r#" diacraft:id="x""#.to_owned())],
     ) {
-        let attrs = format!(r#"diacraft:version="1"{id} diacraft:{local}="{}""#, value(&v));
+        let attrs = format!(r#"diacraft:version="1"{id} rdrawcraft:{local}="{}""#, value(&v));
         check(&drawing(&attrs));
     }
 
@@ -210,11 +210,11 @@ proptest! {
             r#"diacraft:cells="&lt;Sheet&gt;&lt;Cell N=&quot;EndArrow&quot; V=&quot;254&quot;/&gt;&lt;Cell N=&quot;FillForegnd&quot; V=&quot;#FF0000&quot;/&gt;&lt;Cell N=&quot;Width&quot; V=&quot;3&quot; F=&quot;Height*3&quot;/&gt;&lt;/Sheet&gt;" "#,
             r#"diacraft:s-Geometry-0="&lt;Sheet&gt;&lt;Section N=&quot;Geometry&quot; IX=&quot;0&quot;&gt;&lt;Cell N=&quot;NoFill&quot; V=&quot;1&quot;/&gt;&lt;/Section&gt;&lt;/Sheet&gt;""#
         );
-        let mut attrs = format!(r#"{items} diacraft:{key}="{}""#, value(&v));
+        let mut attrs = format!(r#"{items} rdrawcraft:{key}="{}""#, value(&v));
         let mut seen = std::collections::HashSet::from([key]);
         for k in more {
             if seen.insert(k) {
-                attrs.push_str(&format!(r#" diacraft:{k}="{}""#, value(&v)));
+                attrs.push_str(&format!(r#" rdrawcraft:{k}="{}""#, value(&v)));
             }
         }
         check(&drawing(&attrs));
@@ -231,7 +231,7 @@ proptest! {
         let mut seen = std::collections::HashSet::new();
         for (l, v) in [a, b, c] {
             if seen.insert(l.clone()) && l != "version" && l != "id" {
-                attrs.push_str(&format!(r#" diacraft:{l}="{}""#, value(&v)));
+                attrs.push_str(&format!(r#" rdrawcraft:{l}="{}""#, value(&v)));
             }
         }
         check(&drawing(&attrs));

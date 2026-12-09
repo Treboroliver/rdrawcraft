@@ -7,12 +7,12 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use diacraft_doc::{CellAddr, CellEdit, Document, FaceName, Owner, RawAttrs, RowKey, ShapeRef, SheetRef, Value, WriteOrigin};
-use diacraft_opc::xml::{self, El};
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
-use diacraft_testkit::package::{PageSpec, Pkg, VsdxBuilder, shape};
-use diacraft_vsdx::{OriginalBytes, WriteOptions, Written, read, write_with};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, FaceName, Owner, RawAttrs, RowKey, ShapeRef, SheetRef, Value, WriteOrigin};
+use rdrawcraft_opc::xml::{self, El};
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_testkit::package::{PageSpec, Pkg, VsdxBuilder, shape};
+use rdrawcraft_vsdx::{OriginalBytes, WriteOptions, Written, read, write_with};
 
 use crate::read_ok;
 
@@ -115,7 +115,7 @@ fn the_window_is_for_the_first_page_and_stands_in_the_middle_of_its_sheet() {
     assert_eq!(flags(&write_new(&doc).bytes), (Some(true), Some(true)));
 }
 
-/// A new drawing keeps its Page Breaks box in DiaCraft's own data, and its VSDX file says it where the format has a place for it, the drawing
+/// A new drawing keeps its Page Breaks box in RDrawCraft's own data, and its VSDX file says it where the format has a place for it, the drawing
 /// window's `ShowPageBreaks`, after `ShowGrid`. A box that is off writes nothing, and the file reads back with the box as the drawing had it.
 #[test]
 fn a_new_drawing_whose_page_breaks_box_is_on_writes_show_page_breaks_in_its_window() {
@@ -123,7 +123,7 @@ fn a_new_drawing_whose_page_breaks_box_is_on_writes_show_page_breaks_in_its_wind
     let names =
         |bytes: &[u8]| -> Vec<String> { windows_root(bytes).children_named("Window").next().unwrap().elements().map(|e| e.name.clone()).collect() };
     assert_eq!(names(&write_new(&doc).bytes), ["ShowRulers", "ShowGrid"], "off: nothing is written");
-    assert!(doc.set_diacraft_child(diacraft_doc::PAGE_BREAKS_CHILD, Some(&[("on", "1")])));
+    assert!(doc.set_rdrawcraft_child(rdrawcraft_doc::PAGE_BREAKS_CHILD, Some(&[("on", "1")])));
     let written = write_new(&doc);
     assert_eq!(names(&written.bytes), ["ShowRulers", "ShowGrid", "ShowPageBreaks"]);
     let (back, _) = read_ok(&written.bytes);
@@ -336,5 +336,5 @@ fn the_names_a_drawing_adds_to_the_table_are_capped() {
     assert_eq!(names.len(), 1_024);
     assert_eq!(names.first().map(String::as_str), Some("Face 0000"));
     // And the drawing reads back whole.
-    assert_eq!(read(&written.bytes, &diacraft_vsdx::Limits::default()).unwrap().0.pages.len(), 1);
+    assert_eq!(read(&written.bytes, &rdrawcraft_vsdx::Limits::default()).unwrap().0.pages.len(), 1);
 }

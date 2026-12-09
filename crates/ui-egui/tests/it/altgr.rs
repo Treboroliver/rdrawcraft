@@ -7,11 +7,11 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_engine::formatting::{Case, ShapeLook, look_of};
-use diacraft_testkit::build::ShapeBuilder;
-use diacraft_ui_egui::shortcuts::{KeyTaker, bound_keys, parse, press_matches, types_text};
 use egui::os::OperatingSystem;
 use egui::{Event, Key, KeyboardShortcut, Modifiers};
+use rdrawcraft_engine::formatting::{Case, ShapeLook, look_of};
+use rdrawcraft_testkit::build::ShapeBuilder;
+use rdrawcraft_ui_egui::shortcuts::{KeyTaker, bound_keys, parse, press_matches, types_text};
 use serde_json::{Value, json};
 
 use crate::editing::{edit_window, edit_window_with, hold, key, shape_ids, three_shapes, type_text};
@@ -264,7 +264,7 @@ fn ctrl_alt_enter_does_not_end_the_text_box_and_ctrl_enter_does() {
 fn altgr_in_a_shape_data_field_types_the_character_and_saves_nothing() {
     let asked = Arc::new(AtomicUsize::new(0));
     let counted = Arc::clone(&asked);
-    let picker: diacraft_ui_egui::SavePicker = Arc::new(move |_| {
+    let picker: rdrawcraft_ui_egui::SavePicker = Arc::new(move |_| {
         counted.fetch_add(1, Ordering::SeqCst);
         None
     });

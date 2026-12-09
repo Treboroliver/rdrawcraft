@@ -9,9 +9,9 @@ use std::sync::mpsc::channel;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use diacraft_ui_egui::font_list::Scan;
-use diacraft_ui_egui::{SavePicker, Stage};
 use egui::Key;
+use rdrawcraft_ui_egui::font_list::Scan;
+use rdrawcraft_ui_egui::{SavePicker, Stage};
 use serde_json::json;
 
 use crate::editing::{drag_tile_to, edit_window_with, key};
@@ -91,7 +91,7 @@ fn a_dialog_that_answers_in_any_frame_does_not_fail_the_wait_for_the_window_to_r
         assert!(target.exists(), "the drawing was saved (the dialog answered in frame {answers_in_frame})");
         assert!(!w.state().is_dirty(), "frame {answers_in_frame}");
         assert!(w.state().notice().is_some_and(|n| n.starts_with("Saved plan.vsdx")), "frame {answers_in_frame}: {:?}", w.state().notice());
-        assert_eq!(w.state().window_title(), "plan.vsdx - DiaCraft", "frame {answers_in_frame}");
+        assert_eq!(w.state().window_title(), "plan.vsdx - RDrawCraft", "frame {answers_in_frame}");
     }
 }
 

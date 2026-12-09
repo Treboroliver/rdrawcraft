@@ -13,10 +13,10 @@ fn def(number: u32, band: u32) -> Def {
 
 #[test]
 fn a_name_is_the_prefix_the_number_and_the_band_suffix_and_is_read_back_as_the_number_and_the_band() {
-    assert_eq!(key(13, 0).name(), "DiaCraft_20_end_20_13");
-    assert_eq!(key(16, 23).name(), "DiaCraft_20_end_20_16_20_t23");
-    assert_eq!(key(13, 0).display_name(), "DiaCraft end 13");
-    assert_eq!(key(16, 23).display_name(), "DiaCraft end 16 t23");
+    assert_eq!(key(13, 0).name(), "RDrawCraft_20_end_20_13");
+    assert_eq!(key(16, 23).name(), "RDrawCraft_20_end_20_16_20_t23");
+    assert_eq!(key(13, 0).display_name(), "RDrawCraft end 13");
+    assert_eq!(key(16, 23).display_name(), "RDrawCraft end 16 t23");
     for n in 1..=45 {
         assert_eq!(key_of(&key(n, 0).name()), Some(key(n, 0)));
         for k in 1..=99 {
@@ -24,21 +24,21 @@ fn a_name_is_the_prefix_the_number_and_the_band_suffix_and_is_read_back_as_the_n
         }
     }
     for bad in [
-        "DiaCraft_20_end_20_013",
-        "DiaCraft_20_end_20_+4",
-        "DiaCraft_20_end_20_0",
-        "DiaCraft_20_end_20_46",
+        "RDrawCraft_20_end_20_013",
+        "RDrawCraft_20_end_20_+4",
+        "RDrawCraft_20_end_20_0",
+        "RDrawCraft_20_end_20_46",
         "Arrow",
-        "DiaCraft_20_end_20_",
-        "DiaCraft_20_end_20_16_20_t023",
-        "DiaCraft_20_end_20_16_20_t0",
-        "DiaCraft_20_end_20_16_20_t100",
-        "DiaCraft_20_end_20_16_20_T23",
-        "DiaCraft_20_end_20_16_20_t",
-        "DiaCraft_20_end_20_16_20_t+5",
-        "DiaCraft_20_end_20_16_20_t-5",
-        "DiaCraft_20_end_20_16_t23",
-        "DiaCraft_20_end_20_16_20_t23_20_t23",
+        "RDrawCraft_20_end_20_",
+        "RDrawCraft_20_end_20_16_20_t023",
+        "RDrawCraft_20_end_20_16_20_t0",
+        "RDrawCraft_20_end_20_16_20_t100",
+        "RDrawCraft_20_end_20_16_20_T23",
+        "RDrawCraft_20_end_20_16_20_t",
+        "RDrawCraft_20_end_20_16_20_t+5",
+        "RDrawCraft_20_end_20_16_20_t-5",
+        "RDrawCraft_20_end_20_16_t23",
+        "RDrawCraft_20_end_20_16_20_t23_20_t23",
     ] {
         assert_eq!(key_of(bad), None, "{bad}");
     }
@@ -82,7 +82,7 @@ fn the_width_is_the_spread_times_the_class_base_plus_the_weight() {
     assert_eq!(plan(4, 100, 0.75), Err(WORDS_SIZE));
     assert_eq!(plan(46, 2, 0.75), Err(WORDS_NUMBER));
     assert_eq!(plan(0, 2, 0.75), Err(WORDS_NUMBER));
-    // 254 is DiaCraft's filled diamond, a marker of its own and no number: it has a plan (the next test), and a number past it has none.
+    // 254 is RDrawCraft's filled diamond, a marker of its own and no number: it has a plan (the next test), and a number past it has none.
     assert!(plan(254, 2, 0.75).is_ok());
     assert_eq!(plan(255, 2, 0.75), Err(WORDS_NUMBER));
     assert_eq!(plan(253, 2, 0.75), Err(WORDS_NUMBER));
@@ -118,12 +118,12 @@ fn the_element_names_the_marker_gives_its_display_name_and_holds_its_form() {
     let a = art(key(4, 0), &mut steps).unwrap();
     assert_eq!(
         element(key(4, 0), &a, "draw", "svg", ""),
-        "<draw:marker draw:name=\"DiaCraft_20_end_20_4\" draw:display-name=\"DiaCraft end 4\" svg:viewBox=\"0 0 2000 2000\" svg:d=\"M 1000 0 L 2000 2000 L 0 2000 Z\"/>"
+        "<draw:marker draw:name=\"RDrawCraft_20_end_20_4\" draw:display-name=\"RDrawCraft end 4\" svg:viewBox=\"0 0 2000 2000\" svg:d=\"M 1000 0 L 2000 2000 L 0 2000 Z\"/>"
     );
     // A new marker for 14, size 2, 0.75 pt, has its display name written.
     let k = plan(14, 2, 0.75).unwrap().key;
     let e = element(k, &art(k, &mut steps).unwrap(), "draw", "svg", "");
-    assert!(e.contains("draw:name=\"DiaCraft_20_end_20_14_20_t23\" draw:display-name=\"DiaCraft end 14 t23\""), "{e}");
+    assert!(e.contains("draw:name=\"RDrawCraft_20_end_20_14_20_t23\" draw:display-name=\"RDrawCraft end 14 t23\""), "{e}");
 }
 
 /// A `styles.xml` whose `office:styles` holds `inner`.
@@ -154,11 +154,11 @@ fn the_read_back_of_the_markers_written_refuses_what_is_not_as_written() {
     assert!(why(run(&ok.replace("L 2000 2000", "L 1000 1000"), &four, &four, &none)).contains("does not draw the form"), "another path");
     assert!(why(run(&ok.replace("0 0 2000 2000", "0 0 20 20"), &four, &four, &none)).contains("does not draw the form"), "another box");
     assert!(why(run(&format!("{ok}{ok}"), &four, &four, &none)).contains("twice"));
-    // A marker the file already held is DiaCraft's by its name, and used as it is: another path, another box, a twin.
+    // A marker the file already held is RDrawCraft's by its name, and used as it is: another path, another box, a twin.
     assert!(run(&ok.replace("L 2000 2000", "L 1000 1000"), &four, &none, &none).is_ok(), "another path, held");
     assert!(run(&ok.replace("0 0 2000 2000", "0 0 20 20"), &four, &none, &none).is_ok(), "another box, held");
     assert!(run(&format!("{ok}{ok}"), &four, &none, &none).is_ok(), "a twin, held");
-    // A marker of another name is not DiaCraft's, and one of another number or band is not the one asked for.
+    // A marker of another name is not RDrawCraft's, and one of another number or band is not the one asked for.
     let other = element(key(13, 0), &art(key(13, 0), &mut 0).unwrap(), "draw", "svg", "");
     assert!(why(run(&other, &four, &four, &none)).contains("not in office:styles"));
     assert!(run(&format!("{ok}{other}"), &four, &four, &none).is_ok(), "a marker beside it that was not asked for is none of the check's");
@@ -241,24 +241,28 @@ fn a_weight_past_a_million_points_is_refused_and_the_cap_itself_is_written() {
     assert_eq!(plan(254, 2, 1e300), Err(WORDS_WEIGHT));
 }
 
-/// DiaCraft's filled diamond (the custom end of UML composition) is a `draw:marker` of its own, `DiaCraft_20_end_20_254`: one path in a box of
+/// RDrawCraft's filled diamond (the custom end of UML composition) is a `draw:marker` of its own, `RDrawCraft_20_end_20_254`: one path in a box of
 /// 1000 by 2000 with its tip at the middle of the top side (where a program that draws a marker puts the line's end) and its back at the bottom, so that it is twice as long as it is wide;
 /// as wide as the box of the master is tall times 10, which is the weight times the unit at the class over the unit at Medium, times 10 (7.5 pt at 0.75 pt and class 2,
 /// says: 15 points long and 7.5 across). Its name is read back as the same marker, it has no band and is not centred, and the check of the bytes made knows it.
 #[test]
 fn the_filled_diamond_is_written_as_a_draw_marker_and_reads_back() {
     let diamond = key(254, 0);
-    assert_eq!((diamond.name().as_str(), diamond.display_name().as_str()), ("DiaCraft_20_end_20_254", "DiaCraft end 254"));
+    assert_eq!((diamond.name().as_str(), diamond.display_name().as_str()), ("RDrawCraft_20_end_20_254", "RDrawCraft end 254"));
     assert_eq!(key_of(&diamond.name()), Some(diamond), "the name reads back as the diamond");
     assert_eq!(
         Def::of_name(&diamond.name()),
         Some(def(254, 0)),
-        "and is a definition of DiaCraft's own, which upkeep takes out when no style names it"
+        "and is a definition of RDrawCraft's own, which upkeep takes out when no style names it"
     );
-    // No band, no centre, and no other spelling is the diamond: a band class on it is no marker of DiaCraft's.
-    for bad in
-        ["DiaCraft_20_end_20_254_20_t23", "DiaCraft_20_end_20_0254", "DiaCraft_20_end_20_253", "DiaCraft_20_end_20_255", "DiaCraft_20_end_20_+254"]
-    {
+    // No band, no centre, and no other spelling is the diamond: a band class on it is no marker of RDrawCraft's.
+    for bad in [
+        "RDrawCraft_20_end_20_254_20_t23",
+        "RDrawCraft_20_end_20_0254",
+        "RDrawCraft_20_end_20_253",
+        "RDrawCraft_20_end_20_255",
+        "RDrawCraft_20_end_20_+254",
+    ] {
         assert_eq!(key_of(bad), None, "{bad}");
     }
     let close = |a: f64, b: f64| assert!((a - b).abs() < 1e-9, "{a} against {b}");
@@ -282,7 +286,7 @@ fn the_filled_diamond_is_written_as_a_draw_marker_and_reads_back() {
     assert_eq!((made.view_box.as_str(), made.d.as_str(), made.centred), ("0 0 1000 2000", "M 500 0 L 1000 1000 L 500 2000 L 0 1000 Z", false));
     assert_eq!(
         element(diamond, &made, "draw", "svg", ""),
-        "<draw:marker draw:name=\"DiaCraft_20_end_20_254\" draw:display-name=\"DiaCraft end 254\" svg:viewBox=\"0 0 1000 2000\" svg:d=\"M 500 0 L 1000 1000 L 500 2000 L 0 1000 Z\"/>"
+        "<draw:marker draw:name=\"RDrawCraft_20_end_20_254\" draw:display-name=\"RDrawCraft end 254\" svg:viewBox=\"0 0 1000 2000\" svg:d=\"M 500 0 L 1000 1000 L 500 2000 L 0 1000 Z\"/>"
     );
     // The read-back of a part that holds it: as written, and the check refuses any other path.
     let wanted: BTreeSet<Def> = [def(254, 0)].into_iter().collect();

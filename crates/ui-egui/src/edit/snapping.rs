@@ -2,7 +2,7 @@
 //!
 //! **The window does not snap by itself.** A move, a resize, a turn, a drop and a connector's free end are sent with `snap: {zoom, scaling, view, ...}` and the engine
 //! snaps them by the document's Snap and Glue settings, guides and other shapes included, and holds a box pulled to a guide to it. The preview
-//! asks the engine the same question first, through the same functions the commands call (`diacraft_engine::snap`: `snap_ext`, `bounds_of`, `frame_of_shapes`,
+//! asks the engine the same question first, through the same functions the commands call (`rdrawcraft_engine::snap`: `snap_ext`, `bounds_of`, `frame_of_shapes`,
 //! `own_points`, `dropped_points`, `snap_resize_ext`, `snap_turn`) with the same words, so that it shows where the release lands
 //! (`docs/editing-commands.md`, "Snap, grid and guides"):
 //!
@@ -35,16 +35,16 @@
 
 use std::sync::Arc;
 
-use diacraft_engine::snap::{
+use rdrawcraft_engine::snap::{
     Axis, BoxAt, Edges, Extras, Glue, GridLook, Marks, OwnFrame, Query, Rect, SnapMark, SnapPage, SnapSettings, Snapped, Subject, Turn, Use,
     bounds_of, frame_of_shapes, own_points, pin_of, resized_by, snap_ext, snap_resize_ext, snap_resize_set, snap_turn, snaps_in_its_own_axes,
 };
 
-use diacraft_engine::draw::LegSubject;
+use rdrawcraft_engine::draw::LegSubject;
 
 use super::Cx;
 use super::geom::P;
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::snap_reader::{Job, Kind, PageKey, Warm};
 
 /// A length as the window sends it: rounded to a millionth of an inch, as [`super::inch`] writes it.
@@ -147,7 +147,7 @@ pub struct MoveSubject {
     /// The shapes that move (for a copy, the shapes copied).
     pub ids: Vec<u32>,
     /// The box they align by, on the page: what `shape.move` makes of them (`bounds_of`, the box round the paths of a turned shape and the box round the
-    /// corners of the others); `None` past [`diacraft_engine::snap::MAX_SNAPPED_SHAPES`] (no `snap` is sent) or when one is not there.
+    /// corners of the others); `None` past [`rdrawcraft_engine::snap::MAX_SNAPPED_SHAPES`] (no `snap` is sent) or when one is not there.
     pub now: Option<Rect>,
     /// Their connection points where they are (`own_points` with no shift), which a move carries by its distance. None for a copy.
     pub own: Vec<P>,
@@ -156,7 +156,7 @@ pub struct MoveSubject {
     pub frame: Option<OwnFrame>,
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The document's Snap & Glue settings now, as the commands read them (`SnapSettings::of`), read once for each revision of a drawing and kept (an opened
     /// file's session counts its revisions from 1 again, so the drawing's generation is part of the key). `None` with no document.
     pub(crate) fn snap_settings_now(&self) -> Option<SnapSettings> {
@@ -173,7 +173,7 @@ impl DiacraftApp {
     }
 
     /// Makes the snap's reading of `page` if the one held is of another drawing, revision or page. → whether there is one. **This reads the guides and the grid
-    /// only** (a pass over the page's shapes for the guides): the index of the shapes and the targets are the reader's ([`DiacraftApp::snap_ready`]).
+    /// only** (a pass over the page's shapes for the guides): the index of the shapes and the targets are the reader's ([`RdrawcraftApp::snap_ready`]).
     pub(crate) fn ensure_snap_page(&mut self, page: u32) -> bool {
         let key = (self.ui.generation, self.session.revision(), page);
         if self.ui.edit.snap_page.as_ref().is_some_and(|c| c.key == key) {
@@ -289,7 +289,7 @@ impl DiacraftApp {
         }
     }
 
-    /// The lines of the grid of `page` at `zoom` on each axis: the finest of [`DiacraftApp::grid_looks`], the lines drawn and snapped to.
+    /// The lines of the grid of `page` at `zoom` on each axis: the finest of [`RdrawcraftApp::grid_looks`], the lines drawn and snapped to.
     pub(crate) fn grid_marks(&mut self, page: u32, zoom: f64) -> [Option<Marks>; 2] {
         self.grid_looks(page, zoom).map(|look| look.map(|l| l.lines))
     }
@@ -300,7 +300,7 @@ impl DiacraftApp {
         crate::work::count(|w| w.move_subjects += 1);
         let key = (self.ui.generation, self.session.revision());
         let doc = self.session.document();
-        let within = moving.len() <= diacraft_engine::snap::MAX_SNAPPED_SHAPES;
+        let within = moving.len() <= rdrawcraft_engine::snap::MAX_SNAPPED_SHAPES;
         // The box `shape.move` snaps (`bounds_of`), so that the preview lands where the release does: a turned shape lines up by the box round its paths.
         let now = doc.filter(|_| within && !moving.is_empty()).and_then(|doc| bounds_of(doc, page, &moving)).map(|b| b.rect);
         // A copy is snapped as a box alone, its originals targets (no shapes move, so none of their points are pulled and none lines up by its own sides).
@@ -437,9 +437,9 @@ impl DiacraftApp {
 /// Runs a query of the snap, and counts the index of a page's shapes and the sets of targets it made on this thread (the engine's own counts, `snap::counts`): there should be
 /// none, since the reader made them before the query was asked (a test of the window holds both counts to 0).
 fn counting_builds<T>(query: impl FnOnce() -> T) -> T {
-    let before = diacraft_engine::snap::counts();
+    let before = rdrawcraft_engine::snap::counts();
     let answer = query();
-    let after = diacraft_engine::snap::counts();
+    let after = rdrawcraft_engine::snap::counts();
     crate::work::count(|w| {
         w.index_built_here += after.index_builds.saturating_sub(before.index_builds);
         w.targets_built_here += after.target_builds.saturating_sub(before.target_builds);
@@ -473,7 +473,7 @@ mod tests {
 
     #[test]
     fn a_mark_is_told_with_its_segment_and_its_label() {
-        use diacraft_engine::snap::Target;
+        use rdrawcraft_engine::snap::Target;
         let gap = Mark::Gap {
             axis: Axis::X,
             normal: None,
@@ -529,8 +529,8 @@ mod tests {
     /// that was made ready (the count the tests of the window hold to 0 is not one that counts nothing).
     #[test]
     fn counting_builds_counts_the_index_and_the_targets_a_query_made() {
-        use diacraft_engine::snap::{Extras, Kind, Query, Rect, SnapPage, SnapSettings, Subject, Use, make_ready, snap_ext};
-        use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+        use rdrawcraft_engine::snap::{Extras, Kind, Query, Rect, SnapPage, SnapSettings, Subject, Use, make_ready, snap_ext};
+        use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
         let shape = |id: u32, x: f64| {
             ShapeBuilder::new(id)
                 .cell("PinX", &x.to_string())
@@ -576,7 +576,7 @@ mod tests {
     /// entry, and the answer for other shapes takes the others away (the engine holds the one set it built last).
     #[test]
     fn a_page_is_ready_for_the_kinds_of_the_shapes_of_the_last_answer_each_once() {
-        use diacraft_engine::snap::{Kind, Use};
+        use rdrawcraft_engine::snap::{Kind, Use};
         let of = |moving: &[u32], kind: Kind| Warm::new(moving, kind);
         let (boxed, place) = (Kind::Box { framed: false }, Kind::Point(Use::Place));
         let mut warm = Vec::new();

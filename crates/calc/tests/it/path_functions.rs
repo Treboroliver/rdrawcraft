@@ -8,13 +8,15 @@
 use std::f64::consts::{FRAC_PI_2, PI};
 use std::sync::Arc;
 
-use diacraft_calc::CellError::{Ref, Value as Bad};
-use diacraft_calc::{Budget, Calculator, CellAddress, CellKind, EvalCtx, EvalOptions, Evaluator, OperandMode, SaltPolicy, Value, recalc_all_salted};
-use diacraft_doc::{Cell, CellAddr, Document, Owner, RowKey, ShapeRef, SheetRef, Value as DocValue};
-use diacraft_geom::kurbo::{ParamCurve, PathSeg};
-use diacraft_geom::{GeomRow, build_paths};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
-use diacraft_units::Unit::{AngleDefault, DrawingDefault};
+use rdrawcraft_calc::CellError::{Ref, Value as Bad};
+use rdrawcraft_calc::{
+    Budget, Calculator, CellAddress, CellKind, EvalCtx, EvalOptions, Evaluator, OperandMode, SaltPolicy, Value, recalc_all_salted,
+};
+use rdrawcraft_doc::{Cell, CellAddr, Document, Owner, RowKey, ShapeRef, SheetRef, Value as DocValue};
+use rdrawcraft_geom::kurbo::{ParamCurve, PathSeg};
+use rdrawcraft_geom::{GeomRow, build_paths};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_units::Unit::{AngleDefault, DrawingDefault};
 
 use crate::{E, check_table_on, eval_on, probe, probe_addr};
 
@@ -491,7 +493,7 @@ fn arguments_are_checked() {
             ("ALL", "PATHLENGTH(Geometry1.Path,1,2)", E::Err(Bad)),
             ("ALL", "POINTALONGPATH(Geometry1.Path)", E::Err(Bad)),
             ("ALL", "NEARESTPOINTONPATH(Geometry1.Path,1)", E::Err(Bad)),
-            ("ALL", "ANGLEALONGPATH(Geometry1.Path,1/0)", E::Err(diacraft_calc::CellError::DivZero)),
+            ("ALL", "ANGLEALONGPATH(Geometry1.Path,1/0)", E::Err(rdrawcraft_calc::CellError::DivZero)),
             ("ALL", "NEARESTPOINTONPATH(Geometry1.Path,REF(),1)", E::Err(Ref)),
         ],
     );
@@ -553,9 +555,9 @@ fn a_curved_row_is_walked_along_its_curve() {
             last_weight: 1.0,
             first_knot: 0.0,
             first_weight: 1.0,
-            nurbs: Some(diacraft_geom::Nurbs::from_text("NURBS(1,3,1,1,1,2,0,1,3,2,0,1)").unwrap()),
+            nurbs: Some(rdrawcraft_geom::Nurbs::from_text("NURBS(1,3,1,1,1,2,0,1,3,2,0,1)").unwrap()),
         };
-        let built = build_paths(&[GeomRow::MoveTo { x: 0.0, y: 0.0 }, nurbs_row], diacraft_geom::kurbo::Size::new(1.0, 1.0)).unwrap();
+        let built = build_paths(&[GeomRow::MoveTo { x: 0.0, y: 0.0 }, nurbs_row], rdrawcraft_geom::kurbo::Size::new(1.0, 1.0)).unwrap();
         let mut total = 0.0;
         for seg in built.stroke.segments() {
             let PathSeg::Cubic(c) = seg else { panic!("not a cubic") };
@@ -653,7 +655,7 @@ fn relative_rows_follow_the_size_of_the_shape() {
 /// included, and gives it to nothing else: the geometry functions keep 1E-6 and the rest 1E-9.
 #[test]
 fn the_oracle_compares_a_path_function_within_two_hundred_thousandths() {
-    use diacraft_calc::recalc_all_with;
+    use rdrawcraft_calc::recalc_all_with;
 
     // A cell that holds `formula` and saved the value the evaluator gives it, `over` higher in units of the larger of 1 and the value (the
     // comparer's own scale): does the comparer let it agree?
@@ -697,7 +699,7 @@ fn an_instance_walks_its_masters_rows() {
     };
     for (own, want) in [(false, 7.0), (true, 4.0 + 13.0)] {
         let doc = DocBuilder::new()
-            .master(1, diacraft_testkit::build::MasterBuilder::new().shape(master()))
+            .master(1, rdrawcraft_testkit::build::MasterBuilder::new().shape(master()))
             .page(1, PageBuilder::new().shape(instance(own)))
             .build();
         let at = CellAddress::new(SheetRef::Shape(ShapeRef::top(Owner::Page(1), 0)), probe_addr());
@@ -782,7 +784,7 @@ fn rows_that_read_one_big_constructor_are_charged_for_it() {
     // A budget smaller than the copies ends the run first, inside the budget.
     let (taken, _, exhausted, v) = steps_of(200, 2000, Budget::with_steps(20_000));
     assert!(exhausted && taken <= 20_000, "{taken} steps of 20,000");
-    assert_eq!(v, Value::Error(diacraft_calc::rules::LOOP_ERROR));
+    assert_eq!(v, Value::Error(rdrawcraft_calc::rules::LOOP_ERROR));
 }
 
 /// M3: a section whose splines need more work than the budget leaves is the loop error and never a path short of its curves. Six curves of degree
@@ -820,7 +822,7 @@ fn a_section_whose_splines_pass_their_work_is_an_error_and_not_a_short_path() {
     assert!(steps > 41_000, "the splines' work is charged: {steps} steps");
     // The same rows with 30,000 steps: the loop error, with steps to spare. Not a shorter length.
     let (taken, exhausted, v) = run(Budget::with_steps(30_000));
-    assert_eq!(v, Value::Error(diacraft_calc::rules::LOOP_ERROR), "{v:?} after {taken} steps");
+    assert_eq!(v, Value::Error(rdrawcraft_calc::rules::LOOP_ERROR), "{v:?} after {taken} steps");
     assert!(!exhausted && taken < 30_000, "the work and not the steps stopped it: {taken} steps, exhausted {exhausted}");
     // A budget that holds the work gives the length it gave before.
     let (_, _, v) = run(Budget::with_steps(steps + 100));
@@ -865,7 +867,7 @@ fn a_curve_on_a_shape_of_no_size_has_no_length_and_is_no_error() {
 /// whole formula, whichever the file saved. It says so for nothing else: not a direction added to something, not a number that is not pi.
 #[test]
 fn the_oracle_takes_minus_pi_and_plus_pi_as_one_direction() {
-    use diacraft_calc::recalc_all_with;
+    use rdrawcraft_calc::recalc_all_with;
 
     let along_negative_x = |s: ShapeBuilder| section(s, 0, vec![mv(0.0, 0.0), ln(-3.0, 0.0)]);
     let differs = |formula: &str, saved: f64| {
@@ -951,7 +953,7 @@ fn a_path_that_reads_itself_or_another_that_reads_it_is_a_cycle_and_ends() {
         let mut ctx = EvalCtx::new(EvalOptions { operands, ..EvalOptions::default() }, Budget::default());
         let v = Evaluator::new(&doc, &mut ctx).evaluate(&at_row());
         match operands {
-            OperandMode::Live => assert_eq!(v, Value::Error(diacraft_calc::rules::LOOP_ERROR), "{v:?}"),
+            OperandMode::Live => assert_eq!(v, Value::Error(rdrawcraft_calc::rules::LOOP_ERROR), "{v:?}"),
             OperandMode::Cached => assert!(matches!(&v, Value::Number(q) if (q.stored - 3.0).abs() < 1e-9), "{v:?}"),
         }
         assert!(ctx.stats.steps < 1000, "{:?}", ctx.stats);
@@ -1002,7 +1004,7 @@ fn the_deepest_group_a_box_accepts_runs_on_a_small_stack() {
         match nested(depth) {
             Value::Number(_) => deepest_ok = depth,
             other => {
-                assert_eq!(other, Value::Error(diacraft_calc::rules::LOOP_ERROR), "depth {depth}");
+                assert_eq!(other, Value::Error(rdrawcraft_calc::rules::LOOP_ERROR), "depth {depth}");
                 break;
             }
         }
@@ -1042,7 +1044,7 @@ fn saved_document() -> Document {
 struct Echo;
 
 impl Calculator for Echo {
-    fn calculate(&mut self, ev: &mut Evaluator<'_, '_>, at: &CellAddress) -> Arc<diacraft_calc::CellEval> {
+    fn calculate(&mut self, ev: &mut Evaluator<'_, '_>, at: &CellAddress) -> Arc<rdrawcraft_calc::CellEval> {
         let mut e = (*ev.evaluate_cell(at)).clone();
         if e.kind == CellKind::Formula {
             if let Some(saved) = e.saved.clone() {
@@ -1062,7 +1064,7 @@ impl Calculator for Echo {
 fn the_real_salt_passes_the_path_functions_and_fails_an_echo() {
     let doc = saved_document();
     let options = || EvalOptions { operands: OperandMode::Cached, ..EvalOptions::default() };
-    let r = recalc_all_salted(&doc, &Budget::default(), options(), &mut diacraft_calc::Native, Some(SaltPolicy { seed: 7, one_in: 1 }));
+    let r = recalc_all_salted(&doc, &Budget::default(), options(), &mut rdrawcraft_calc::Native, Some(SaltPolicy { seed: 7, one_in: 1 }));
     assert_eq!(r.agreed, 6, "every path cell agrees with what a file would save: {r:?}");
     assert!(r.differed.is_empty() && r.unsupported.is_empty(), "{r:?}");
     let s = &r.real_salt;
@@ -1122,15 +1124,15 @@ fn a_budget_smaller_than_the_section_ends_the_run_before_the_work() {
         let (steps, exhausted, v) = cost(20_000, formula, budget);
         assert!(exhausted, "{formula}: the budget was not spent");
         assert!(steps <= 3_000, "{formula}: {steps} steps taken of 3000");
-        assert_eq!(v, Value::Error(diacraft_calc::rules::LOOP_ERROR), "{formula}");
+        assert_eq!(v, Value::Error(rdrawcraft_calc::rules::LOOP_ERROR), "{formula}");
     }
 }
 
 /// A section past the geometry crate's limit of rows is the loop error, not a walk.
 #[test]
 fn a_section_of_too_many_rows_is_refused() {
-    let (steps, _, v) = cost(diacraft_geom::MAX_ROWS + 1, "PATHLENGTH(Geometry1.Path)", Budget::default());
-    assert_eq!(v, Value::Error(diacraft_calc::rules::LOOP_ERROR));
+    let (steps, _, v) = cost(rdrawcraft_geom::MAX_ROWS + 1, "PATHLENGTH(Geometry1.Path)", Budget::default());
+    assert_eq!(v, Value::Error(rdrawcraft_calc::rules::LOOP_ERROR));
     assert!(steps < 1_000_000, "refused before the rows were read: {steps}");
 }
 
@@ -1175,7 +1177,7 @@ fn splines_are_charged_for_the_multiplications_they_spend() {
     // With a small budget the run stops at it.
     let (steps, exhausted, v) = run(300, Budget::with_steps(50_000));
     assert!(exhausted && steps <= 50_000, "{steps} steps, exhausted {exhausted}");
-    assert_eq!(v, Value::Error(diacraft_calc::rules::LOOP_ERROR));
+    assert_eq!(v, Value::Error(rdrawcraft_calc::rules::LOOP_ERROR));
 }
 
 /// A chain of groups deeper than a box looks into is the loop error, and a wide group of members is walked once for each member: the box of a
@@ -1190,7 +1192,7 @@ fn a_deep_tree_of_groups_ends_the_box_and_a_wide_one_is_charged() {
     let doc = DocBuilder::new().page(1, PageBuilder::new().shape(deepest)).build();
     let at = CellAddress::new(SheetRef::Shape(ShapeRef::top(Owner::Page(1), 0)), probe_addr());
     let v = Evaluator::new(&doc, &mut EvalCtx::default()).evaluate(&at);
-    assert_eq!(v, Value::Error(diacraft_calc::rules::LOOP_ERROR), "{v:?}");
+    assert_eq!(v, Value::Error(rdrawcraft_calc::rules::LOOP_ERROR), "{v:?}");
     // A wide group: every member counts a step, and a small budget ends the walk before the members are visited.
     let mut wide = ShapeBuilder::new(1).group().cell("Width", "1").cell("Height", "1");
     for id in 2..2000 {
@@ -1200,7 +1202,7 @@ fn a_deep_tree_of_groups_ends_the_box_and_a_wide_one_is_charged() {
     let doc = DocBuilder::new().page(1, PageBuilder::new().shape(wide)).build();
     let mut ctx = EvalCtx::new(EvalOptions::default(), Budget::with_steps(500));
     let v = Evaluator::new(&doc, &mut ctx).evaluate(&at);
-    assert_eq!(v, Value::Error(diacraft_calc::rules::LOOP_ERROR), "{v:?}");
+    assert_eq!(v, Value::Error(rdrawcraft_calc::rules::LOOP_ERROR), "{v:?}");
     assert!(ctx.stats.steps <= 500 && ctx.stats.budget_exhausted, "{:?}", ctx.stats);
 }
 
@@ -1255,7 +1257,7 @@ fn the_steps_a_function_draws_are_held_while_it_works() {
         ctx.stats.bytes_peak
     };
     let (few, many) = (peak(10_000), peak(20_000));
-    let step = std::mem::size_of::<diacraft_geom::DrawStep>() as u64;
+    let step = std::mem::size_of::<rdrawcraft_geom::DrawStep>() as u64;
     assert!(many - few >= 10_000 * step, "{few} bytes at the most for 10,000 points and {many} for 20,000: a step is {step} bytes");
 }
 
@@ -1327,7 +1329,7 @@ fn the_nearest_place_behind_the_start_of_a_curve_is_the_start() {
 /// had left the length the file saved. A row that changed nothing is no change.
 #[test]
 fn a_row_retyped_or_added_or_taken_away_with_no_cells_is_a_change_a_path_reader_hears_of() {
-    use diacraft_calc::{changes_between, commit_changed};
+    use rdrawcraft_calc::{changes_between, commit_changed};
 
     // A move, a row of this type to (3, 4), and a row of no cells when `extra`.
     let rows = |kind: &'static str, extra: bool| {
@@ -1346,7 +1348,7 @@ fn a_row_retyped_or_added_or_taken_away_with_no_cells_is_a_change_a_path_reader_
     let saved_len = |doc: &Document| -> f64 {
         let at = doc.find_shape(Owner::Page(1), 1).unwrap();
         match doc.shape(&at).unwrap().sheet.lookup(&user("Len")) {
-            diacraft_doc::Lookup::Found(c) => c.value.as_ref().unwrap().text().parse().unwrap(),
+            rdrawcraft_doc::Lookup::Found(c) => c.value.as_ref().unwrap().text().parse().unwrap(),
             other => panic!("{other:?}"),
         }
     };

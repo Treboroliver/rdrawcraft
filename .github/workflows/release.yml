@@ -1,23 +1,23 @@
-# DiaCraft's own release workflow (AGENTS.md, "CI workflows": the shared release workflow needs org secrets and runners).
+# RDrawCraft's own release workflow (AGENTS.md, "CI workflows": the shared release workflow needs org secrets and runners).
 #
-# A pushed tag `vMAJOR.MINOR.PATCH` (or with a `-suffix`, a pre-release) builds DiaCraft in release for Linux and Windows (x86_64 and ARM64) and macOS and
+# A pushed tag `vMAJOR.MINOR.PATCH` (or with a `-suffix`, a pre-release) builds RDrawCraft in release for Linux and Windows (x86_64 and ARM64) and macOS and
 # uploads these files to a DRAFT GitHub release of that tag, with a SHA256SUMS.txt file that covers them all:
 #
-#   diacraft-<version>-linux-x86_64.tar.gz     diacraft-<version>-linux-aarch64.tar.gz
-#   diacraft-<version>-linux-x86_64.deb        diacraft-<version>-linux-aarch64.deb
-#   diacraft-<version>-linux-x86_64.rpm        diacraft-<version>-linux-aarch64.rpm
-#   diacraft-<version>-linux-x86_64.AppImage   diacraft-<version>-linux-aarch64.AppImage
-#   diacraft-<version>-windows-x64-portable.zip   diacraft-<version>-windows-arm64-portable.zip
-#   diacraft-<version>-windows-x64.msi         diacraft-<version>-windows-arm64.msi
-#   diacraft-<version>-macos-arm64.dmg         diacraft-<version>-macos-arm64.zip
-#   diacraft-<version>-macos-x86_64.dmg        diacraft-<version>-macos-x86_64.zip
+#   rdrawcraft-<version>-linux-x86_64.tar.gz     rdrawcraft-<version>-linux-aarch64.tar.gz
+#   rdrawcraft-<version>-linux-x86_64.deb        rdrawcraft-<version>-linux-aarch64.deb
+#   rdrawcraft-<version>-linux-x86_64.rpm        rdrawcraft-<version>-linux-aarch64.rpm
+#   rdrawcraft-<version>-linux-x86_64.AppImage   rdrawcraft-<version>-linux-aarch64.AppImage
+#   rdrawcraft-<version>-windows-x64-portable.zip   rdrawcraft-<version>-windows-arm64-portable.zip
+#   rdrawcraft-<version>-windows-x64.msi         rdrawcraft-<version>-windows-arm64.msi
+#   rdrawcraft-<version>-macos-arm64.dmg         rdrawcraft-<version>-macos-arm64.zip
+#   rdrawcraft-<version>-macos-x86_64.dmg        rdrawcraft-<version>-macos-x86_64.zip
 #
-# and six MCP bundles, `diacraft-mcp-<version>-<system>-<cpu>.mcpb`, one for each of the six builds above: the command line with a manifest, which an MCP directory or an app
+# and six MCP bundles, `rdrawcraft-mcp-<version>-<system>-<cpu>.mcpb`, one for each of the six builds above: the command line with a manifest, which an MCP directory or an app
 # that installs MCP servers takes, and which the entry of the official MCP Registry points at (docs/releasing.md, "Publish the MCP server to the registry"):
 #
-#   diacraft-mcp-<version>-linux-x86_64.mcpb     diacraft-mcp-<version>-linux-aarch64.mcpb
-#   diacraft-mcp-<version>-windows-x64.mcpb      diacraft-mcp-<version>-windows-arm64.mcpb
-#   diacraft-mcp-<version>-macos-arm64.mcpb      diacraft-mcp-<version>-macos-x86_64.mcpb
+#   rdrawcraft-mcp-<version>-linux-x86_64.mcpb     rdrawcraft-mcp-<version>-linux-aarch64.mcpb
+#   rdrawcraft-mcp-<version>-windows-x64.mcpb      rdrawcraft-mcp-<version>-windows-arm64.mcpb
+#   rdrawcraft-mcp-<version>-macos-arm64.mcpb      rdrawcraft-mcp-<version>-macos-x86_64.mcpb
 #
 # The names are those an app launcher reads: <version> is the tag without its `v` (0.2.1 for v0.2.1), so that it starts with a digit, and the CPU is
 # written as the launchers write it (aarch64 for Linux on ARM, x64 for Windows on Intel or AMD). The tag itself, and the release's address, keep the `v`. The jobs
@@ -31,8 +31,8 @@
 # No third-party actions: only GitHub's own `checkout`, `upload-artifact` and `download-artifact`. The GitHub CLI (`gh`) on every runner uploads the files.
 #
 # The `site` job builds the website, which is two sites: `cargo xtask site --web` copies the pages (for diacraft.dev) into one folder, and runs trunk on
-# apps/diacraft-web and makes the web app (for diacraft.app, at the root of its own site) into another. The job keeps each as a workflow artifact (diacraft-site-<name> and
-# diacraft-app-<name>). Cloudflare's own build image has neither Rust nor the time for that build, so the sites are built here. The `deploy` job, the last, takes the
+# apps/rdrawcraft-web and makes the web app (for diacraft.app, at the root of its own site) into another. The job keeps each as a workflow artifact (rdrawcraft-site-<name> and
+# rdrawcraft-app-<name>). Cloudflare's own build image has neither Rust nor the time for that build, so the sites are built here. The `deploy` job, the last, takes the
 # two artifacts and sends them to Cloudflare Pages once the site, all the builds and the checksums have succeeded: a pushed tag that is not a pre-release deploys both together with
 # the downloads (docs/website.md, "Deploy to Cloudflare Pages"). Besides GitHub's own `checkout` and `upload-artifact`, it uses GitHub's own `download-artifact`, for those artifacts.
 
@@ -85,7 +85,7 @@ jobs:
           SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          # The year of the commit, not of today: a build of one commit is the same build every time (apps/diacraft/build_info.rs).
+          # The year of the commit, not of today: a build of one commit is the same build every time (apps/rdrawcraft/build_info.rs).
           year=$(git log -1 --format=%cs | cut -c1-4)
           case $year in [0-9][0-9][0-9][0-9]) ;; *) echo "::error::cannot read the year of the commit"; exit 1 ;; esac
           if [ "$REF_TYPE" = tag ]; then
@@ -109,7 +109,7 @@ jobs:
             publish=false
             prerelease=false
           fi
-          # The version of the file names: a launcher reads `diacraft-<version>-...` and wants it to start with a digit, so the tag's `v` is left out (a rehearsal's dev-<commit>
+          # The version of the file names: a launcher reads `rdrawcraft-<version>-...` and wants it to start with a digit, so the tag's `v` is left out (a rehearsal's dev-<commit>
           # is no tag and has none to leave out).
           version=${tag#v}
           {
@@ -147,25 +147,25 @@ jobs:
             exit 0
           fi
           cat >notes.md <<NOTES
-          DiaCraft $TAG for Linux, Windows and macOS.
+          RDrawCraft $TAG for Linux, Windows and macOS.
 
-          - Linux, Intel or AMD (x86_64): diacraft-$VERSION-linux-x86_64.AppImage, diacraft-$VERSION-linux-x86_64.deb (Debian and Ubuntu), diacraft-$VERSION-linux-x86_64.rpm (Fedora) and diacraft-$VERSION-linux-x86_64.tar.gz
-          - Linux, ARM (aarch64): diacraft-$VERSION-linux-aarch64.AppImage, diacraft-$VERSION-linux-aarch64.deb (Debian and Ubuntu), diacraft-$VERSION-linux-aarch64.rpm (Fedora) and diacraft-$VERSION-linux-aarch64.tar.gz
-          - Windows, Intel or AMD (x64): diacraft-$VERSION-windows-x64.msi and diacraft-$VERSION-windows-x64-portable.zip
-          - Windows, ARM (ARM64): diacraft-$VERSION-windows-arm64.msi and diacraft-$VERSION-windows-arm64-portable.zip
-          - macOS, Apple silicon (arm64): diacraft-$VERSION-macos-arm64.dmg and diacraft-$VERSION-macos-arm64.zip
-          - macOS, Intel (x86_64): diacraft-$VERSION-macos-x86_64.dmg and diacraft-$VERSION-macos-x86_64.zip
+          - Linux, Intel or AMD (x86_64): rdrawcraft-$VERSION-linux-x86_64.AppImage, rdrawcraft-$VERSION-linux-x86_64.deb (Debian and Ubuntu), rdrawcraft-$VERSION-linux-x86_64.rpm (Fedora) and rdrawcraft-$VERSION-linux-x86_64.tar.gz
+          - Linux, ARM (aarch64): rdrawcraft-$VERSION-linux-aarch64.AppImage, rdrawcraft-$VERSION-linux-aarch64.deb (Debian and Ubuntu), rdrawcraft-$VERSION-linux-aarch64.rpm (Fedora) and rdrawcraft-$VERSION-linux-aarch64.tar.gz
+          - Windows, Intel or AMD (x64): rdrawcraft-$VERSION-windows-x64.msi and rdrawcraft-$VERSION-windows-x64-portable.zip
+          - Windows, ARM (ARM64): rdrawcraft-$VERSION-windows-arm64.msi and rdrawcraft-$VERSION-windows-arm64-portable.zip
+          - macOS, Apple silicon (arm64): rdrawcraft-$VERSION-macos-arm64.dmg and rdrawcraft-$VERSION-macos-arm64.zip
+          - macOS, Intel (x86_64): rdrawcraft-$VERSION-macos-x86_64.dmg and rdrawcraft-$VERSION-macos-x86_64.zip
 
-          MCP bundles (.mcpb files), DiaCraft's MCP server for an agent, one for each system and CPU: diacraft-mcp-$VERSION-linux-x86_64.mcpb, diacraft-mcp-$VERSION-linux-aarch64.mcpb,
-          diacraft-mcp-$VERSION-windows-x64.mcpb, diacraft-mcp-$VERSION-windows-arm64.mcpb, diacraft-mcp-$VERSION-macos-arm64.mcpb and diacraft-mcp-$VERSION-macos-x86_64.mcpb.
+          MCP bundles (.mcpb files), RDrawCraft's MCP server for an agent, one for each system and CPU: rdrawcraft-mcp-$VERSION-linux-x86_64.mcpb, rdrawcraft-mcp-$VERSION-linux-aarch64.mcpb,
+          rdrawcraft-mcp-$VERSION-windows-x64.mcpb, rdrawcraft-mcp-$VERSION-windows-arm64.mcpb, rdrawcraft-mcp-$VERSION-macos-arm64.mcpb and rdrawcraft-mcp-$VERSION-macos-x86_64.mcpb.
 
           Check a download against SHA256SUMS.txt. These downloads are not signed yet: the README in each one says how to open them.
 
-          Each download holds the licences of DiaCraft (LICENSE-MIT, LICENSE-APACHE), NOTICE, ATTRIBUTION.md and THIRD-PARTY-LICENSES.txt, the licences of the libraries it is built from.
+          Each download holds the licences of RDrawCraft (LICENSE-MIT, LICENSE-APACHE), NOTICE, ATTRIBUTION.md and THIRD-PARTY-LICENSES.txt, the licences of the libraries it is built from.
           NOTES
           flags=()
           if [ "$PRERELEASE" = true ]; then flags+=(--prerelease); fi
-          gh release create "$TAG" --repo "$REPO" --draft --verify-tag --title "DiaCraft $TAG" --notes-file notes.md ${flags[@]+"${flags[@]}"}
+          gh release create "$TAG" --repo "$REPO" --draft --verify-tag --title "RDrawCraft $TAG" --notes-file notes.md ${flags[@]+"${flags[@]}"}
 
   # Linux, for each CPU. Each build runs on a runner of its own CPU (nothing is cross compiled), so the smoke test runs the programs that were built.
   linux:
@@ -201,9 +201,9 @@ jobs:
       TARGET: ${{ matrix.target }}
       NAME: ${{ needs.plan.outputs.name }}
       VERSION: ${{ needs.plan.outputs.version }}
-      DIACRAFT_BUILD_GIT: ${{ needs.plan.outputs.name }}
-      DIACRAFT_BUILD_YEAR: ${{ needs.plan.outputs.year }}
-      DIACRAFT_REPOSITORY: ${{ github.repository }}
+      RDRAWCRAFT_BUILD_GIT: ${{ needs.plan.outputs.name }}
+      RDRAWCRAFT_BUILD_YEAR: ${{ needs.plan.outputs.year }}
+      RDRAWCRAFT_REPOSITORY: ${{ github.repository }}
       PUBLISH: ${{ needs.plan.outputs.publish }}
       # The .rpm is made and tried in a container of the latest Fedora: Docker Hub's official `fedora` image, which the Fedora project publishes for both CPUs, pinned by the digest of
       # its index (the one digest that covers amd64 and arm64), so that a release is made in the image it was tried in. It is the image of the tag `latest` on 2026-11-26, Fedora 45.
@@ -251,7 +251,7 @@ jobs:
         run: cargo xtask licenses --check
 
       - name: Build the app and the command line
-        run: cargo build --release --locked --target "$TARGET" -p diacraft -p diacraft-cli
+        run: cargo build --release --locked --target "$TARGET" -p rdrawcraft -p rdrawcraft-cli
 
       # The tag a run by hand on a branch makes up is not the version in Cargo.toml: only a release is held to it.
       - name: Smoke test the programs
@@ -267,14 +267,14 @@ jobs:
         run: |
           set -euo pipefail
           mkdir unpacked
-          tar -xzf "dist/diacraft-$VERSION-linux-$FILE_ARCH.tar.gz" -C unpacked
+          tar -xzf "dist/rdrawcraft-$VERSION-linux-$FILE_ARCH.tar.gz" -C unpacked
           if [ "$PUBLISH" = true ]; then expected=$NAME; else expected=""; fi
           # The licence files are in the download, each there and not empty.
-          SMOKE_PACKAGE_DIR="unpacked/diacraft-$VERSION-linux-$FILE_ARCH" bash packaging/smoke.sh "unpacked/diacraft-$VERSION-linux-$FILE_ARCH" $expected
+          SMOKE_PACKAGE_DIR="unpacked/rdrawcraft-$VERSION-linux-$FILE_ARCH" bash packaging/smoke.sh "unpacked/rdrawcraft-$VERSION-linux-$FILE_ARCH" $expected
           # What the install script does, into a folder of its own.
-          PREFIX="$PWD/prefix" "unpacked/diacraft-$VERSION-linux-$FILE_ARCH/install.sh"
-          "$PWD/prefix/bin/diacraft-cli" --version
-          grep -q "^Exec=\"$PWD/prefix/bin/diacraft\" " "$PWD/prefix/share/applications/app.diacraft.desktop"
+          PREFIX="$PWD/prefix" "unpacked/rdrawcraft-$VERSION-linux-$FILE_ARCH/install.sh"
+          "$PWD/prefix/bin/rdrawcraft-cli" --version
+          grep -q "^Exec=\"$PWD/prefix/bin/rdrawcraft\" " "$PWD/prefix/share/applications/app.rdrawcraft.desktop"
 
       # The .deb for Debian, Ubuntu and what is built on them (packaging/linux/make-deb.sh). dpkg-deb is on the runner.
       - name: Make the .deb
@@ -286,22 +286,22 @@ jobs:
       - name: Smoke test the .deb
         run: |
           set -euo pipefail
-          deb="$PWD/dist/diacraft-$VERSION-linux-$FILE_ARCH.deb"
+          deb="$PWD/dist/rdrawcraft-$VERSION-linux-$FILE_ARCH.deb"
           dpkg-deb --info "$deb"
           # The package's architecture is the runner's: an amd64 package on the x86_64 runner, an arm64 one on the ARM runner.
           [ "$(dpkg-deb --field "$deb" Architecture)" = "$(dpkg --print-architecture)" ]
           sudo apt-get install -y --no-install-recommends -o Acquire::Retries=3 "$deb"
-          dpkg -L diacraft
-          test -x /usr/bin/diacraft && test -x /usr/bin/diacraft-cli
-          test -f /usr/share/applications/app.diacraft.desktop && test -f /usr/share/icons/hicolor/256x256/apps/app.diacraft.png
+          dpkg -L rdrawcraft
+          test -x /usr/bin/rdrawcraft && test -x /usr/bin/rdrawcraft-cli
+          test -f /usr/share/applications/app.rdrawcraft.desktop && test -f /usr/share/icons/hicolor/256x256/apps/app.rdrawcraft.png
           # Every library the programs link is there, which the package's dependencies bring.
-          for program in /usr/bin/diacraft /usr/bin/diacraft-cli; do
+          for program in /usr/bin/rdrawcraft /usr/bin/rdrawcraft-cli; do
             if ldd "$program" | grep 'not found'; then echo "::error::$program links a library the package's dependencies do not bring"; exit 1; fi
           done
           if [ "$PUBLISH" = true ]; then expected=$NAME; else expected=""; fi
-          SMOKE_PACKAGE_DIR=/usr/share/doc/diacraft bash packaging/smoke.sh /usr/bin $expected
-          sudo apt-get remove -y diacraft
-          if dpkg -s diacraft >/dev/null 2>&1 || [ -e /usr/bin/diacraft ] || [ -e /usr/share/applications/app.diacraft.desktop ] || [ -e /usr/share/doc/diacraft ]; then
+          SMOKE_PACKAGE_DIR=/usr/share/doc/rdrawcraft bash packaging/smoke.sh /usr/bin $expected
+          sudo apt-get remove -y rdrawcraft
+          if dpkg -s rdrawcraft >/dev/null 2>&1 || [ -e /usr/bin/rdrawcraft ] || [ -e /usr/share/applications/app.rdrawcraft.desktop ] || [ -e /usr/share/doc/rdrawcraft ]; then
             echo "::error::the package left files behind when it was removed"
             exit 1
           fi
@@ -320,7 +320,7 @@ jobs:
           set -euo pipefail
           if [ "$PUBLISH" = true ]; then expected=$NAME; else expected=""; fi
           # shellcheck disable=SC2086 # empty on a run by hand, so that the script is given no tag
-          bash packaging/linux/rpm-in-fedora.sh check "dist/diacraft-$VERSION-linux-$FILE_ARCH.rpm" $expected
+          bash packaging/linux/rpm-in-fedora.sh check "dist/rdrawcraft-$VERSION-linux-$FILE_ARCH.rpm" $expected
 
       # The two files, each checked against its SHA-256 (the AppImage tool is itself an AppImage, so it is run with --appimage-extract-and-run: the runner has no FUSE).
       - name: Install appimagetool
@@ -349,19 +349,19 @@ jobs:
       - name: Smoke test the AppImage
         run: |
           set -euo pipefail
-          appimage="$PWD/dist/diacraft-$VERSION-linux-$FILE_ARCH.AppImage"
+          appimage="$PWD/dist/rdrawcraft-$VERSION-linux-$FILE_ARCH.AppImage"
           [ -x "$appimage" ]
           if [ "$PUBLISH" = true ]; then expected=$NAME; else expected=""; fi
           "$appimage" --appimage-extract-and-run --version
           cli=$("$appimage" --appimage-extract-and-run --cli --version)
           echo "$cli"
-          case $cli in "diacraft-cli "[0-9]*) ;; *) echo "::error::the AppImage's --cli says '$cli'"; exit 1 ;; esac
-          if [ -n "$expected" ] && [ "$cli" != "diacraft-cli ${expected#v}" ]; then echo "::error::the AppImage's --cli says '$cli', the tag is $expected"; exit 1; fi
+          case $cli in "rdrawcraft-cli "[0-9]*) ;; *) echo "::error::the AppImage's --cli says '$cli'"; exit 1 ;; esac
+          if [ -n "$expected" ] && [ "$cli" != "rdrawcraft-cli ${expected#v}" ]; then echo "::error::the AppImage's --cli says '$cli', the tag is $expected"; exit 1; fi
           mkdir unpacked-appimage
           (cd unpacked-appimage && "$appimage" --appimage-extract >/dev/null)
           root="$PWD/unpacked-appimage/squashfs-root"
-          test -x "$root/AppRun" && test -f "$root/app.diacraft.desktop" && test -f "$root/app.diacraft.png"
-          SMOKE_PACKAGE_DIR="$root/usr/share/doc/diacraft" bash packaging/smoke.sh "$root/usr/bin" $expected
+          test -x "$root/AppRun" && test -f "$root/app.rdrawcraft.desktop" && test -f "$root/app.rdrawcraft.png"
+          SMOKE_PACKAGE_DIR="$root/usr/share/doc/rdrawcraft" bash packaging/smoke.sh "$root/usr/bin" $expected
 
       # The MCP bundle: the command line with a manifest, as an `.mcpb` file that an MCP directory takes. It is unpacked and its server started as the manifest says,
       # and asked for its tools (packaging/mcp-bundle-check.sh), before anything is uploaded.
@@ -372,13 +372,13 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$PUBLISH" = true ]; then expected=$NAME; else expected=""; fi
-          bash packaging/mcp-bundle-check.sh "dist/diacraft-mcp-$VERSION-linux-$FILE_ARCH.mcpb" $expected
+          bash packaging/mcp-bundle-check.sh "dist/rdrawcraft-mcp-$VERSION-linux-$FILE_ARCH.mcpb" $expected
 
       # Every package of the run is kept for a week, so that a run by hand can be downloaded and tried before a tag is pushed. Nothing goes to a release without a tag.
       - name: Keep the packages as an artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: diacraft-${{ needs.plan.outputs.name }}-linux-${{ matrix.arch }}
+          name: rdrawcraft-${{ needs.plan.outputs.name }}-linux-${{ matrix.arch }}
           path: dist
           retention-days: 7
           if-no-files-found: error
@@ -389,8 +389,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          gh release upload "$NAME" "dist/diacraft-$VERSION-linux-$FILE_ARCH.tar.gz" "dist/diacraft-$VERSION-linux-$FILE_ARCH.deb" "dist/diacraft-$VERSION-linux-$FILE_ARCH.rpm" \
-            "dist/diacraft-$VERSION-linux-$FILE_ARCH.AppImage" "dist/diacraft-mcp-$VERSION-linux-$FILE_ARCH.mcpb" --repo "$REPO" --clobber
+          gh release upload "$NAME" "dist/rdrawcraft-$VERSION-linux-$FILE_ARCH.tar.gz" "dist/rdrawcraft-$VERSION-linux-$FILE_ARCH.deb" "dist/rdrawcraft-$VERSION-linux-$FILE_ARCH.rpm" \
+            "dist/rdrawcraft-$VERSION-linux-$FILE_ARCH.AppImage" "dist/rdrawcraft-mcp-$VERSION-linux-$FILE_ARCH.mcpb" --repo "$REPO" --clobber
 
   # Windows, for each CPU, each built on a runner of its own CPU.
   windows:
@@ -420,9 +420,9 @@ jobs:
       TARGET: ${{ matrix.target }}
       NAME: ${{ needs.plan.outputs.name }}
       VERSION: ${{ needs.plan.outputs.version }}
-      DIACRAFT_BUILD_GIT: ${{ needs.plan.outputs.name }}
-      DIACRAFT_BUILD_YEAR: ${{ needs.plan.outputs.year }}
-      DIACRAFT_REPOSITORY: ${{ github.repository }}
+      RDRAWCRAFT_BUILD_GIT: ${{ needs.plan.outputs.name }}
+      RDRAWCRAFT_BUILD_YEAR: ${{ needs.plan.outputs.year }}
+      RDRAWCRAFT_REPOSITORY: ${{ github.repository }}
       PUBLISH: ${{ needs.plan.outputs.publish }}
       # The print library's build script (winprint) builds a TLS stack for the host, and that includes aws-lc-sys, whose assembly on Windows needs NASM. The runner
       # image has NASM; if it ever does not, this makes the crate use the objects it ships already assembled. (On the ARM runner the crate compiles its assembly with
@@ -445,7 +445,7 @@ jobs:
       # --target keeps the flags of .cargo/config.toml (static C runtime, 8 MiB main stack) off the build scripts, which Cargo builds for the host. On the ARM
       # runner the host is the target too, and the flags are still only the programs'. mimalloc's C code is built there by the ARM64 C++ compiler of Visual Studio.
       - name: Build the app and the command line
-        run: cargo build --release --locked --target "$TARGET" -p diacraft -p diacraft-cli
+        run: cargo build --release --locked --target "$TARGET" -p rdrawcraft -p rdrawcraft-cli
 
       # ---- Signing hook (the owner fills this in: docs/releasing.md, "Signing"). Secrets to add to the repository:
       #   WINDOWS_CERTIFICATE            the code-signing certificate as a .pfx file, in base64
@@ -461,7 +461,7 @@ jobs:
       #     $pfx = Join-Path $env:RUNNER_TEMP "signing.pfx"
       #     []::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
       #     $signtool = (Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1).FullName
-      #     foreach ($exe in "target\$env:TARGET\release\diacraft.exe", "target\$env:TARGET\release\diacraft-cli.exe") {
+      #     foreach ($exe in "target\$env:TARGET\release\rdrawcraft.exe", "target\$env:TARGET\release\rdrawcraft-cli.exe") {
       #       & $signtool sign /f $pfx /p $env:WINDOWS_CERTIFICATE_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 $exe
       #       if ($LASTEXITCODE -ne 0) { throw "signtool failed on $exe" }
       #     }
@@ -480,13 +480,13 @@ jobs:
       # Unpacked by PowerShell, which the runner has; and tested by the bash step after it (a `bash` typed in a PowerShell step can be the one of WSL).
       - name: Unpack the download
         shell: pwsh
-        run: Expand-Archive -Path "dist/diacraft-$env:VERSION-windows-$env:FILE_ARCH-portable.zip" -DestinationPath unpacked
+        run: Expand-Archive -Path "dist/rdrawcraft-$env:VERSION-windows-$env:FILE_ARCH-portable.zip" -DestinationPath unpacked
 
       - name: Smoke test what is in the download
         run: |
           set -euo pipefail
           if [ "$PUBLISH" = true ]; then expected=$NAME; else expected=""; fi
-          SMOKE_PACKAGE_DIR="unpacked/diacraft-$VERSION-windows-$FILE_ARCH" bash packaging/smoke.sh "unpacked/diacraft-$VERSION-windows-$FILE_ARCH" $expected
+          SMOKE_PACKAGE_DIR="unpacked/rdrawcraft-$VERSION-windows-$FILE_ARCH" bash packaging/smoke.sh "unpacked/rdrawcraft-$VERSION-windows-$FILE_ARCH" $expected
 
       # WiX 5 (MS-RL; WiX 6 and later come under another licence) as a .NET tool, which the runner image's .NET SDK installs. The package is downloaded from nuget.org
       # and checked against the SHA-256 written here (its own SHA-512 is what nuget.org lists), and installed from a folder that holds that one file and a nuget.config
@@ -529,7 +529,7 @@ jobs:
       #     $pfx = Join-Path $env:RUNNER_TEMP "signing.pfx"
       #     []::WriteAllBytes($pfx, [Convert]::FromBase64String($env:WINDOWS_CERTIFICATE))
       #     $signtool = (Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1).FullName
-      #     & $signtool sign /f $pfx /p $env:WINDOWS_CERTIFICATE_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /d "DiaCraft" "dist\diacraft-$env:VERSION-windows-$env:FILE_ARCH.msi"
+      #     & $signtool sign /f $pfx /p $env:WINDOWS_CERTIFICATE_PASSWORD /fd SHA256 /tr http://timestamp.digicert.com /td SHA256 /d "RDrawCraft" "dist\rdrawcraft-$env:VERSION-windows-$env:FILE_ARCH.msi"
       #     if ($LASTEXITCODE -ne 0) { throw "signtool failed on the installer" }
       #     Remove-Item $pfx
       # ---- end of the signing hook for the installer
@@ -540,7 +540,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$PUBLISH" = true ]; then expected=$NAME; else expected=""; fi
-          bash packaging/windows/check-msi.sh "dist/diacraft-$VERSION-windows-$FILE_ARCH.msi" $expected
+          bash packaging/windows/check-msi.sh "dist/rdrawcraft-$VERSION-windows-$FILE_ARCH.msi" $expected
 
       # The MCP bundle, made of the program the signing hook above signs, when it is on: unpacked, and its server started as the manifest says. The runner's Git Bash has no
       # zip or unzip, so the scripts use PowerShell for the archive.
@@ -551,13 +551,13 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$PUBLISH" = true ]; then expected=$NAME; else expected=""; fi
-          bash packaging/mcp-bundle-check.sh "dist/diacraft-mcp-$VERSION-windows-$FILE_ARCH.mcpb" $expected
+          bash packaging/mcp-bundle-check.sh "dist/rdrawcraft-mcp-$VERSION-windows-$FILE_ARCH.mcpb" $expected
 
       # Every package of the run is kept for a week, so that a run by hand can be downloaded and tried before a tag is pushed. Nothing goes to a release without a tag.
       - name: Keep the packages as an artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: diacraft-${{ needs.plan.outputs.name }}-windows-${{ matrix.arch }}
+          name: rdrawcraft-${{ needs.plan.outputs.name }}-windows-${{ matrix.arch }}
           path: dist
           retention-days: 7
           if-no-files-found: error
@@ -567,7 +567,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-        run: gh release upload "$NAME" "dist/diacraft-$VERSION-windows-$FILE_ARCH.msi" "dist/diacraft-$VERSION-windows-$FILE_ARCH-portable.zip" "dist/diacraft-mcp-$VERSION-windows-$FILE_ARCH.mcpb" --repo "$REPO" --clobber
+        run: gh release upload "$NAME" "dist/rdrawcraft-$VERSION-windows-$FILE_ARCH.msi" "dist/rdrawcraft-$VERSION-windows-$FILE_ARCH-portable.zip" "dist/rdrawcraft-mcp-$VERSION-windows-$FILE_ARCH.mcpb" --repo "$REPO" --clobber
 
   macos:
     name: macOS
@@ -584,9 +584,9 @@ jobs:
     env:
       NAME: ${{ needs.plan.outputs.name }}
       VERSION: ${{ needs.plan.outputs.version }}
-      DIACRAFT_BUILD_GIT: ${{ needs.plan.outputs.name }}
-      DIACRAFT_BUILD_YEAR: ${{ needs.plan.outputs.year }}
-      DIACRAFT_REPOSITORY: ${{ github.repository }}
+      RDRAWCRAFT_BUILD_GIT: ${{ needs.plan.outputs.name }}
+      RDRAWCRAFT_BUILD_YEAR: ${{ needs.plan.outputs.year }}
+      RDRAWCRAFT_REPOSITORY: ${{ github.repository }}
       PUBLISH: ${{ needs.plan.outputs.publish }}
       # The oldest macOS the download runs on: the Rust code and the C allocator are both built for it (the Info.plist says the same).
       MACOSX_DEPLOYMENT_TARGET: "11.0"
@@ -602,7 +602,7 @@ jobs:
           rustc --version
 
       - name: Build the app and the command line for both architectures
-        run: cargo build --release --locked --target aarch64-apple-darwin --target x86_64-apple-darwin -p diacraft -p diacraft-cli
+        run: cargo build --release --locked --target aarch64-apple-darwin --target x86_64-apple-darwin -p rdrawcraft -p rdrawcraft-cli
 
       - name: Smoke test the programs
         run: |
@@ -610,7 +610,7 @@ jobs:
           if [ "$PUBLISH" = true ]; then expected=$NAME; else expected=""; fi
           # The Apple silicon half runs here. The Intel half runs only where Rosetta is installed; its absence is not a failure.
           bash packaging/smoke.sh target/aarch64-apple-darwin/release $expected
-          arch -x86_64 target/x86_64-apple-darwin/release/diacraft-cli --version ||
+          arch -x86_64 target/x86_64-apple-darwin/release/rdrawcraft-cli --version ||
             echo "::warning::the Intel half did not run here (is Rosetta installed?)"
 
       # ---- Signing and notarisation hook (the owner fills this in: docs/releasing.md, "Signing"). Secrets to add to the repository:
@@ -653,13 +653,13 @@ jobs:
       #   run: |
       #     set -euo pipefail
       #     for cpu in arm64 x86_64; do
-      #       xcrun notarytool submit "dist/diacraft-$VERSION-macos-$cpu.dmg" \
+      #       xcrun notarytool submit "dist/rdrawcraft-$VERSION-macos-$cpu.dmg" \
       #         --apple-id "$APPLE_ID" --team-id "$APPLE_TEAM_ID" --password "$APPLE_APP_PASSWORD" --wait
-      #       xcrun stapler staple "dist/diacraft-$VERSION-macos-$cpu.dmg"
+      #       xcrun stapler staple "dist/rdrawcraft-$VERSION-macos-$cpu.dmg"
       #     done
       # ---- end of the signing hook
 
-      # One download for each architecture: package.sh reads the architecture of the programs, so the two are diacraft-<version>-macos-arm64 and -x86_64, each a zip and a disk image.
+      # One download for each architecture: package.sh reads the architecture of the programs, so the two are rdrawcraft-<version>-macos-arm64 and -x86_64, each a zip and a disk image.
       - name: Make the downloads
         run: |
           set -euo pipefail
@@ -679,44 +679,44 @@ jobs:
           check_folder() { # check_folder DIR ARCH (the one architecture of each program, in the words of lipo -archs)
             dir=$1
             want=$2
-            app="$dir/DiaCraft.app"
+            app="$dir/RDrawCraft.app"
             # Exactly the architecture of this download, in both programs.
-            for program in "$app/Contents/MacOS/DiaCraft" "$dir/diacraft-cli"; do
+            for program in "$app/Contents/MacOS/RDrawCraft" "$dir/rdrawcraft-cli"; do
               archs=$(lipo -archs "$program")
               echo "$program: $archs"
               if [ "$archs" != "$want" ]; then echo "::error::$program holds '$archs', not '$want'"; exit 1; fi
             done
             plutil -lint "$app/Contents/Info.plist"
-            test -f "$app/Contents/Resources/DiaCraft.icns"
+            test -f "$app/Contents/Resources/RDrawCraft.icns"
             # The licence files are beside the app and inside it, each there and not empty.
             bash packaging/smoke.sh --licences "$dir"
             bash packaging/smoke.sh --licences "$app/Contents/Resources"
             # The signature (ad hoc, or the identity) is whole.
             codesign --verify --strict --verbose=2 "$app"
-            codesign --verify --strict --verbose=2 "$dir/diacraft-cli"
+            codesign --verify --strict --verbose=2 "$dir/rdrawcraft-cli"
             # The programs of the download start. An Intel program is one this machine runs only under Rosetta.
             if [ "$want" = x86_64 ]; then
               if [ "$rosetta" = yes ]; then
-                arch -x86_64 "$dir/diacraft-cli" --version
-                arch -x86_64 "$app/Contents/MacOS/DiaCraft" --version
+                arch -x86_64 "$dir/rdrawcraft-cli" --version
+                arch -x86_64 "$app/Contents/MacOS/RDrawCraft" --version
                 echo "::notice::the Intel programs in $dir were run under Rosetta"
               else
                 echo "::notice::Rosetta is not installed here: the Intel programs in $dir were not run, and their headers (lipo) were checked"
               fi
             else
-              "$dir/diacraft-cli" --version
-              "$app/Contents/MacOS/DiaCraft" --version
+              "$dir/rdrawcraft-cli" --version
+              "$app/Contents/MacOS/RDrawCraft" --version
             fi
           }
           check_download() { # check_download CPU ARCH: the zip unpacked, and the disk image attached
             cpu=$1
             want=$2
-            ditto -x -k "dist/diacraft-$VERSION-macos-$cpu.zip" "unpacked-$cpu"
-            check_folder "unpacked-$cpu/diacraft-$VERSION-macos-$cpu" "$want"
+            ditto -x -k "dist/rdrawcraft-$VERSION-macos-$cpu.zip" "unpacked-$cpu"
+            check_folder "unpacked-$cpu/rdrawcraft-$VERSION-macos-$cpu" "$want"
 
-            mount="$RUNNER_TEMP/diacraft-image-$cpu"
+            mount="$RUNNER_TEMP/rdrawcraft-image-$cpu"
             mkdir -p "$mount"
-            hdiutil attach -nobrowse -readonly -noverify -mountpoint "$mount" "dist/diacraft-$VERSION-macos-$cpu.dmg"
+            hdiutil attach -nobrowse -readonly -noverify -mountpoint "$mount" "dist/rdrawcraft-$VERSION-macos-$cpu.dmg"
             check_folder "$mount" "$want"
             # The link that the app is dragged onto, and the README.
             [ "$(readlink "$mount/Applications")" = /Applications ]
@@ -725,9 +725,9 @@ jobs:
               hdiutil detach "$mount" && break
               sleep 3
             done
-            if [ -e "$mount/DiaCraft.app" ]; then echo "::error::the disk image of $cpu is still attached"; exit 1; fi
+            if [ -e "$mount/RDrawCraft.app" ]; then echo "::error::the disk image of $cpu is still attached"; exit 1; fi
           }
-          trap 'for image in "$RUNNER_TEMP"/diacraft-image-*; do hdiutil detach "$image" -force >/dev/null 2>&1 || true; done' EXIT
+          trap 'for image in "$RUNNER_TEMP"/rdrawcraft-image-*; do hdiutil detach "$image" -force >/dev/null 2>&1 || true; done' EXIT
           check_download arm64 arm64
           check_download x86_64 x86_64
 
@@ -740,12 +740,12 @@ jobs:
           bash packaging/mcp-bundle.sh macos "$VERSION" dist target/aarch64-apple-darwin/release
           bash packaging/mcp-bundle.sh macos "$VERSION" dist target/x86_64-apple-darwin/release
           if [ "$PUBLISH" = true ]; then expected=$NAME; else expected=""; fi
-          bash packaging/mcp-bundle-check.sh "dist/diacraft-mcp-$VERSION-macos-arm64.mcpb" $expected
+          bash packaging/mcp-bundle-check.sh "dist/rdrawcraft-mcp-$VERSION-macos-arm64.mcpb" $expected
           if arch -x86_64 /usr/bin/true >/dev/null 2>&1; then
-            RUN_WITH="arch -x86_64" bash packaging/mcp-bundle-check.sh "dist/diacraft-mcp-$VERSION-macos-x86_64.mcpb" $expected
+            RUN_WITH="arch -x86_64" bash packaging/mcp-bundle-check.sh "dist/rdrawcraft-mcp-$VERSION-macos-x86_64.mcpb" $expected
             echo "::notice::the Intel MCP bundle's server was run under Rosetta"
           else
-            bash packaging/mcp-bundle-check.sh --no-run "dist/diacraft-mcp-$VERSION-macos-x86_64.mcpb" $expected
+            bash packaging/mcp-bundle-check.sh --no-run "dist/rdrawcraft-mcp-$VERSION-macos-x86_64.mcpb" $expected
             echo "::notice::Rosetta is not installed here: the Intel MCP bundle's server was not run, and its files were checked"
           fi
 
@@ -753,7 +753,7 @@ jobs:
       - name: Keep the packages as an artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: diacraft-${{ needs.plan.outputs.name }}-macos
+          name: rdrawcraft-${{ needs.plan.outputs.name }}-macos
           path: dist
           retention-days: 7
           if-no-files-found: error
@@ -765,9 +765,9 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           gh release upload "$NAME" \
-            "dist/diacraft-$VERSION-macos-arm64.dmg" "dist/diacraft-$VERSION-macos-arm64.zip" \
-            "dist/diacraft-$VERSION-macos-x86_64.dmg" "dist/diacraft-$VERSION-macos-x86_64.zip" \
-            "dist/diacraft-mcp-$VERSION-macos-arm64.mcpb" "dist/diacraft-mcp-$VERSION-macos-x86_64.mcpb" \
+            "dist/rdrawcraft-$VERSION-macos-arm64.dmg" "dist/rdrawcraft-$VERSION-macos-arm64.zip" \
+            "dist/rdrawcraft-$VERSION-macos-x86_64.dmg" "dist/rdrawcraft-$VERSION-macos-x86_64.zip" \
+            "dist/rdrawcraft-mcp-$VERSION-macos-arm64.mcpb" "dist/rdrawcraft-mcp-$VERSION-macos-x86_64.mcpb" \
             --repo "$REPO" --clobber
 
   # The website and the web app, two sites. Built with trunk, `wasm-bindgen` and binaryen's `wasm-opt`: the release archives of each, checked against the
@@ -784,8 +784,8 @@ jobs:
       contents: read
     env:
       NAME: ${{ needs.plan.outputs.name }}
-      DIACRAFT_BUILD_GIT: ${{ needs.plan.outputs.name }}
-      DIACRAFT_BUILD_YEAR: ${{ needs.plan.outputs.year }}
+      RDRAWCRAFT_BUILD_GIT: ${{ needs.plan.outputs.name }}
+      RDRAWCRAFT_BUILD_YEAR: ${{ needs.plan.outputs.year }}
       TRUNK_VERSION: 0.22.2
       TRUNK_SHA256: 26fca8a9952e46cd7d8b8b9a2e2c1786c090fc14b8e10b6678ab4d0f9f1a385f
       WASM_BINDGEN_VERSION: 0.2.130
@@ -810,7 +810,7 @@ jobs:
       - name: Check the pages
         run: cargo xtask site
 
-      # The pages copied into site-dist (their links to the app are the address in site/site.json), trunk build --release --locked in apps/diacraft-web, the app made into app-dist (the app
+      # The pages copied into site-dist (their links to the app are the address in site/site.json), trunk build --release --locked in apps/rdrawcraft-web, the app made into app-dist (the app
       # at its root, with its own _headers), and the checks of what is there.
       - name: Build the web app and make the two sites
         run: cargo xtask site --web --out site-dist --app-out app-dist
@@ -818,7 +818,7 @@ jobs:
       - name: Keep the pages as an artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: diacraft-site-${{ needs.plan.outputs.name }}
+          name: rdrawcraft-site-${{ needs.plan.outputs.name }}
           path: site-dist
           if-no-files-found: error
           # The deploy job takes this folder as it is: a file whose name starts with a dot (a `.well-known` folder) is kept, not left out as the action does by default.
@@ -827,7 +827,7 @@ jobs:
       - name: Keep the web app as an artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: diacraft-app-${{ needs.plan.outputs.name }}
+          name: rdrawcraft-app-${{ needs.plan.outputs.name }}
           path: app-dist
           if-no-files-found: error
           include-hidden-files: true
@@ -853,34 +853,34 @@ jobs:
         run: |
           set -euo pipefail
           mkdir downloads
-          gh release download "$NAME" --repo "$REPO" --pattern 'diacraft-*' --dir downloads
+          gh release download "$NAME" --repo "$REPO" --pattern 'rdrawcraft-*' --dir downloads
           # Exactly these files, which the jobs above each upload, and the site's buttons name (site/site.json): a missing or an extra file is a mistake to see before
           # anyone downloads. Both lists are sorted the same way here, so the order is no concern.
           expected=$(printf '%s\n' \
-            "diacraft-$VERSION-linux-x86_64.tar.gz" "diacraft-$VERSION-linux-aarch64.tar.gz" \
-            "diacraft-$VERSION-linux-x86_64.deb" "diacraft-$VERSION-linux-aarch64.deb" \
-            "diacraft-$VERSION-linux-x86_64.rpm" "diacraft-$VERSION-linux-aarch64.rpm" \
-            "diacraft-$VERSION-linux-x86_64.AppImage" "diacraft-$VERSION-linux-aarch64.AppImage" \
-            "diacraft-$VERSION-windows-x64-portable.zip" "diacraft-$VERSION-windows-arm64-portable.zip" \
-            "diacraft-$VERSION-windows-x64.msi" "diacraft-$VERSION-windows-arm64.msi" \
-            "diacraft-$VERSION-macos-arm64.dmg" "diacraft-$VERSION-macos-arm64.zip" \
-            "diacraft-$VERSION-macos-x86_64.dmg" "diacraft-$VERSION-macos-x86_64.zip" \
-            "diacraft-mcp-$VERSION-linux-x86_64.mcpb" "diacraft-mcp-$VERSION-linux-aarch64.mcpb" \
-            "diacraft-mcp-$VERSION-windows-x64.mcpb" "diacraft-mcp-$VERSION-windows-arm64.mcpb" \
-            "diacraft-mcp-$VERSION-macos-arm64.mcpb" "diacraft-mcp-$VERSION-macos-x86_64.mcpb" | sort | tr '\n' ' ' | sed 's/ $//')
+            "rdrawcraft-$VERSION-linux-x86_64.tar.gz" "rdrawcraft-$VERSION-linux-aarch64.tar.gz" \
+            "rdrawcraft-$VERSION-linux-x86_64.deb" "rdrawcraft-$VERSION-linux-aarch64.deb" \
+            "rdrawcraft-$VERSION-linux-x86_64.rpm" "rdrawcraft-$VERSION-linux-aarch64.rpm" \
+            "rdrawcraft-$VERSION-linux-x86_64.AppImage" "rdrawcraft-$VERSION-linux-aarch64.AppImage" \
+            "rdrawcraft-$VERSION-windows-x64-portable.zip" "rdrawcraft-$VERSION-windows-arm64-portable.zip" \
+            "rdrawcraft-$VERSION-windows-x64.msi" "rdrawcraft-$VERSION-windows-arm64.msi" \
+            "rdrawcraft-$VERSION-macos-arm64.dmg" "rdrawcraft-$VERSION-macos-arm64.zip" \
+            "rdrawcraft-$VERSION-macos-x86_64.dmg" "rdrawcraft-$VERSION-macos-x86_64.zip" \
+            "rdrawcraft-mcp-$VERSION-linux-x86_64.mcpb" "rdrawcraft-mcp-$VERSION-linux-aarch64.mcpb" \
+            "rdrawcraft-mcp-$VERSION-windows-x64.mcpb" "rdrawcraft-mcp-$VERSION-windows-arm64.mcpb" \
+            "rdrawcraft-mcp-$VERSION-macos-arm64.mcpb" "rdrawcraft-mcp-$VERSION-macos-x86_64.mcpb" | sort | tr '\n' ' ' | sed 's/ $//')
           found=$(cd downloads && ls | sort | tr '\n' ' ' | sed 's/ $//')
           if [ "$found" != "$expected" ]; then
             echo "::error::the release holds '$found', expected '$expected'"
             exit 1
           fi
           # One line of `sha256sum` for each of the twenty-two files (sixteen downloads and six MCP bundles), and the file checks out against them in that same format.
-          (cd downloads && sha256sum diacraft-* >SHA256SUMS.txt)
+          (cd downloads && sha256sum rdrawcraft-* >SHA256SUMS.txt)
           cat downloads/SHA256SUMS.txt
           [ "$(wc -l <downloads/SHA256SUMS.txt | tr -d ' ')" = 22 ] || { echo "::error::SHA256SUMS.txt must have a line for each of the twenty-two files: the 16 downloads and the 6 MCP bundles"; exit 1; }
           (cd downloads && sha256sum --check --strict SHA256SUMS.txt)
           gh release upload "$NAME" downloads/SHA256SUMS.txt --repo "$REPO" --clobber
           {
-            echo "### DiaCraft $NAME is ready as a draft"
+            echo "### RDrawCraft $NAME is ready as a draft"
             echo
             echo "Read the notes and the files, then press Publish on the release page. The files:"
             echo
@@ -891,8 +891,8 @@ jobs:
 
   # The websites go live last (the owner, 2026-11-24): once the site is built and every download is built, packaged and uploaded with its checksums, and only for a pushed tag
   # that is not a pre-release. The condition has no status function, so GitHub's own `success()` applies to every job in `needs`: one that failed, was cancelled or was skipped (a run by
-  # hand on a branch skips `checksums`) leaves the sites as they are. The job sends the pages (site-dist) to the Pages project `diacraft-site`, which serves diacraft.dev, and the web app
-  # (app-dist) to `diacraft-app`, which serves diacraft.app, each as a production deployment (branch main). What it needs: the two projects, made once as Direct Upload projects with
+  # hand on a branch skips `checksums`) leaves the sites as they are. The job sends the pages (site-dist) to the Pages project `rdrawcraft-site`, which serves diacraft.dev, and the web app
+  # (app-dist) to `rdrawcraft-app`, which serves diacraft.app, each as a production deployment (branch main). What it needs: the two projects, made once as Direct Upload projects with
   # production branch `main`, and the repository's secrets CLOUDFLARE_API_TOKEN (an account token that may edit Cloudflare Pages and nothing else) and CLOUDFLARE_ACCOUNT_ID. Only the two
   # deploy steps see the secrets. The tool is installed from the lock in packaging/cloudflare (`npm ci`: every package by its SHA-512, no install script), on the runner's own Node, which
   # `--engine-strict` holds to what wrangler needs; its version is also in that folder's package.json and docs/releasing.md (a test in xtask holds the four together). `cargo xtask
@@ -923,13 +923,13 @@ jobs:
       - name: Download the pages the site job made
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: diacraft-site-${{ needs.plan.outputs.name }}
+          name: rdrawcraft-site-${{ needs.plan.outputs.name }}
           path: site-dist
 
       - name: Download the web app the site job made
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: diacraft-app-${{ needs.plan.outputs.name }}
+          name: rdrawcraft-app-${{ needs.plan.outputs.name }}
           path: app-dist
 
       - name: Install wrangler, the Cloudflare Pages tool
@@ -948,11 +948,11 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: wrangler pages deploy site-dist --project-name diacraft-site --branch main --commit-hash "$GITHUB_SHA" --commit-message "DiaCraft $NAME" --commit-dirty=false
+        run: wrangler pages deploy site-dist --project-name rdrawcraft-site --branch main --commit-hash "$GITHUB_SHA" --commit-message "RDrawCraft $NAME" --commit-dirty=false
 
       - name: Deploy the web app to Cloudflare Pages
         timeout-minutes: 15
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: wrangler pages deploy app-dist --project-name diacraft-app --branch main --commit-hash "$GITHUB_SHA" --commit-message "DiaCraft $NAME" --commit-dirty=false
+        run: wrangler pages deploy app-dist --project-name rdrawcraft-app --branch main --commit-hash "$GITHUB_SHA" --commit-message "RDrawCraft $NAME" --commit-dirty=false

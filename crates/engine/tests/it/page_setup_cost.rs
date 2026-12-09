@@ -1,13 +1,13 @@
 //! What Auto Size costs: the hook is a read of two cells with Auto Size off, one walk of the page with it on, and a carry of the top-level
-//! shapes only when the page grows on the left or the bottom. The cost is counted, not timed (`diacraft_calc::work`: the commits a command makes
+//! shapes only when the page grows on the left or the bottom. The cost is counted, not timed (`rdrawcraft_calc::work`: the commits a command makes
 //! and the steps they take, which do not move with the load on the machine; a ceiling in seconds failed tests of this kind under load): the
 //! assertions stop a quadratic cost or a recalculation of the whole page. The times in `docs/editing-commands.md`, "What it costs", were measured
 //! once and are not asserted.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Shape, Sheet, Value};
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_doc::{Cell, CellName, Shape, Sheet, Value};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::json;
 
 use crate::edit_cost::{CONNECTORS, big_page, recalculation_of, steps_of_the_whole_page};
@@ -94,7 +94,7 @@ fn page_of(n: u32) -> Session {
 #[test]
 fn a_page_of_20000_shapes_is_carried_in_one_commit_and_a_page_of_100000_is_left_where_it_is() {
     // The most a carry takes: MAX_SHIFT_SHAPES top-level shapes, the shape that made the page grow among them.
-    let n = u32::try_from(diacraft_engine::draw::MAX_SHIFT_SHAPES).unwrap();
+    let n = u32::try_from(rdrawcraft_engine::draw::MAX_SHIFT_SHAPES).unwrap();
     let mut s = page_of(n - 1);
     run(&mut s, "page.auto_size", json!({"on": true}));
     let (commits, steps) = recalculation_of(&mut s, "shape.drop", &json!({"master": "rectangle", "page": 1, "x": -0.5, "y": 4.0}));

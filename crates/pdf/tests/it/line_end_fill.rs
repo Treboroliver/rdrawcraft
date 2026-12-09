@@ -1,7 +1,7 @@
 //! The inside of a hollow line end in a PDF file (the owner's ruling of 2026-11-26): the marks are paths, and the inside of a hollow mark is one more path filled with the
 //! shape's fill, under the outline. The pages are 4 by 4 inches at 72 points to the inch, so paper inch `(x, y)` (y up) is at point `(72 x, 288 - 72 y)`.
 
-use diacraft_testkit::build::ShapeBuilder;
+use rdrawcraft_testkit::build::ShapeBuilder;
 
 use crate::support::*;
 
@@ -9,15 +9,18 @@ use crate::support::*;
 /// size class 6 (the unit `S` is 0.27 inch).
 fn connector(number: i64) -> ShapeBuilder {
     let line = geometry_of(shape_at(1, 0.5, 2.0, 3.0, 0.0), vec![("MoveTo", vec![("X", 0.0), ("Y", 0.0)]), ("LineTo", vec![("X", 3.0), ("Y", 0.0)])]);
-    line.set(diacraft_doc::CellAddr::in_section("Geometry", Some(0), "NoFill"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("1")))
-        .cell("FillPattern", "1")
-        .cell("FillForegnd", "#FF0000")
-        .cell("LineWeight", "0.02")
-        .cell("LinePattern", "1")
-        .cell("LineCap", "1")
-        .cell("LineColor", "#000000")
-        .cell("EndArrow", &number.to_string())
-        .cell("EndArrowSize", "6")
+    line.set(
+        rdrawcraft_doc::CellAddr::in_section("Geometry", Some(0), "NoFill"),
+        rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("1")),
+    )
+    .cell("FillPattern", "1")
+    .cell("FillForegnd", "#FF0000")
+    .cell("LineWeight", "0.02")
+    .cell("LinePattern", "1")
+    .cell("LineCap", "1")
+    .cell("LineColor", "#000000")
+    .cell("EndArrow", &number.to_string())
+    .cell("EndArrowSize", "6")
 }
 
 #[test]

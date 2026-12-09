@@ -5,7 +5,7 @@
 //! **files of the site beside the app**, hashed, and the page fetches them **after the first frame, or when they are first needed** (the splash picture at the start, an illustration when its surface is visible, the licence list
 //! when its window opens, the cover when the File view shows it).
 //!
-//! The window sees all this as an [`AssetHost`] (`DiacraftApp::with_asset_host`), the page's side of it, and **the rest of the window is the same code**: it asks for an [`Asset`],
+//! The window sees all this as an [`AssetHost`] (`RdrawcraftApp::with_asset_host`), the page's side of it, and **the rest of the window is the same code**: it asks for an [`Asset`],
 //! and the answer is [`Fetch::Waiting`] (the window shows a placeholder or a short wait and is woken when the answer has come), [`Fetch::Ready`] or [`Fetch::Failed`] (the window says it in words
 //! and works without it). A window with **no host** (the desktop) takes the asset from the program itself where the program carries it, and an asset it does not carry is a
 //! failure in words, never a panic. The window knows nothing of the browser: the host is a trait, and the tests of this flow run on the desktop with a host of their own.
@@ -14,7 +14,7 @@ use std::sync::Arc;
 
 use egui::Context;
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 
 /// One piece of data the web build fetches instead of carrying.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -170,10 +170,10 @@ impl Source {
     }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Gives the window the page's side of its assets ([`AssetHost`]). With one, the window gets its artwork and the licence list from the host and not from the program: the web build
     /// carries none of them.
-    pub fn with_asset_host(mut self, host: Arc<dyn AssetHost>) -> DiacraftApp {
+    pub fn with_asset_host(mut self, host: Arc<dyn AssetHost>) -> RdrawcraftApp {
         self.assets = Source(Some(host));
         self
     }
@@ -230,8 +230,8 @@ mod tests {
         // The files of the repository, as a build puts them in the site.
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         for (asset, file) in [
-            (Asset::Splash, "assets/branding/diacraft-splash.png"),
-            (Asset::Cover, "assets/branding/diacraft-cover.png"),
+            (Asset::Splash, "assets/branding/rdrawcraft-splash.png"),
+            (Asset::Cover, "assets/branding/rdrawcraft-cover.png"),
             (Asset::Licenses, "THIRD-PARTY-LICENSES-WEB.txt"),
         ] {
             let size = std::fs::metadata(root.join(file)).expect("the file is in the repository").len();
@@ -250,7 +250,7 @@ mod tests {
     #[cfg(not(target_arch = "wasm32"))]
     #[test]
     fn a_window_with_no_host_has_every_asset_from_the_program() {
-        let app = DiacraftApp::new(diacraft_engine::Session::new(), None);
+        let app = RdrawcraftApp::new(rdrawcraft_engine::Session::new(), None);
         let ctx = Context::default();
         for asset in Asset::ALL {
             match app.asset_source().get(&ctx, asset) {

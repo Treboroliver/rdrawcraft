@@ -1,6 +1,6 @@
 //! `Quantity`'s dimension: the power of its unit.
 
-use diacraft_units::{Quantity, Unit};
+use rdrawcraft_units::{Quantity, Unit};
 
 use crate::close;
 

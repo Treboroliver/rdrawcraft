@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Links, Value};
-use diacraft_odg::{Limits, WriteError, Written, read};
+use rdrawcraft_doc::{Cell, CellName, Document, Links, Value};
+use rdrawcraft_odg::{Limits, WriteError, Written, read};
 
 use crate::drawing::Drawing;
 use crate::write_core::{Open, custom, open, open_bytes, part, real};
@@ -176,7 +176,7 @@ fn a_style_sheet_the_model_no_longer_has_is_taken_out_of_the_file_with_its_entry
     let before = reopened(&saved);
     // The undo: the style sheet and the link are as they were before the add.
     let mut undone = reopened(&saved);
-    undone.doc.styles = diacraft_doc::SharedVec::from_vec(undone.doc.styles.iter().take(n as usize).cloned().collect());
+    undone.doc.styles = rdrawcraft_doc::SharedVec::from_vec(undone.doc.styles.iter().take(n as usize).cloned().collect());
     link(&mut undone, 0, all(0));
     let second = real(&undone.doc, &undone.bytes, &undone.index).unwrap_or_else(|e| panic!("not saved: {e}"));
     assert!(second.edited);
@@ -220,7 +220,7 @@ fn a_style_sheet_that_cannot_be_taken_out_of_the_file_is_refused_in_words_that_n
     assert_eq!(ids.len(), 3, "{ids:?}");
     let without = |kept: &[u32]| {
         let mut m = Open { doc: o.doc.clone(), bytes: o.bytes.clone(), index: o.index.clone() };
-        m.doc.styles = diacraft_doc::SharedVec::from_vec(m.doc.styles.iter().filter(|s| kept.contains(&s.id)).cloned().collect());
+        m.doc.styles = rdrawcraft_doc::SharedVec::from_vec(m.doc.styles.iter().filter(|s| kept.contains(&s.id)).cloned().collect());
         m
     };
     // The last, empty: taken out.
@@ -240,7 +240,7 @@ fn a_style_sheet_that_cannot_be_taken_out_of_the_file_is_refused_in_words_that_n
     assert!(words.contains("a change of a style sheet the file holds"), "{words}");
     // The root is never taken.
     let mut none = Open { doc: o.doc.clone(), bytes: o.bytes.clone(), index: o.index.clone() };
-    none.doc.styles = diacraft_doc::SharedVec::from_vec(Vec::new());
+    none.doc.styles = rdrawcraft_doc::SharedVec::from_vec(Vec::new());
     assert!(refusal(&none).contains("taken back by an undo"));
 }
 
@@ -261,8 +261,8 @@ fn the_cells_of_an_empty_common_style_the_file_holds_are_carried_by_the_document
     assert_eq!(o.doc.styles.get(theme).unwrap().name_u.as_deref(), Some("Theme"));
     assert!(o.doc.styles.get(theme).unwrap().sheet.cells.is_empty());
     let filled = style_sheet(1, "Theme", 0);
-    let set = |o: &mut Open, at: usize, style: diacraft_doc::Style| {
-        o.doc.styles = diacraft_doc::SharedVec::from_vec(
+    let set = |o: &mut Open, at: usize, style: rdrawcraft_doc::Style| {
+        o.doc.styles = rdrawcraft_doc::SharedVec::from_vec(
             o.doc.styles.iter().enumerate().map(|(i, s)| if i == at { Arc::new(style.clone()) } else { Arc::clone(s) }).collect(),
         );
     };
@@ -276,7 +276,7 @@ fn the_cells_of_an_empty_common_style_the_file_holds_are_carried_by_the_document
     let (back, report) = read(&saved.bytes, &Limits::default()).unwrap();
     assert_eq!(report.warnings, Vec::<String>::new());
     // The style sheet as read holds the `.odg` data of its slot, which the model's does not: the rest is the same.
-    let bare = |s: &diacraft_doc::Style| diacraft_doc::Style { ext: Default::default(), ..s.clone() };
+    let bare = |s: &rdrawcraft_doc::Style| rdrawcraft_doc::Style { ext: Default::default(), ..s.clone() };
     assert_eq!(bare(back.styles.get(theme).unwrap()), bare(&filled));
     assert_eq!(saved.work.read_back_bytes, saved.bytes.len() as u64, "a sheet carried is read back");
     saves_again_as_no_edit(&o, &saved);
@@ -313,12 +313,12 @@ fn the_cells_of_an_empty_common_style_the_file_holds_are_carried_by_the_document
 fn a_style_sheet_with_no_cell_whose_nameu_is_not_its_file_name_has_an_entry_for_the_nameu_alone() {
     let mut o = two_shapes();
     let n = u32::try_from(o.doc.styles.len()).unwrap();
-    let bare = diacraft_doc::Style {
+    let bare = rdrawcraft_doc::Style {
         id: n,
         name: Some(Arc::from("A B")),
         name_u: Some(Arc::from("A B")),
-        sheet: Arc::new(diacraft_doc::Sheet { links: all(0), ..diacraft_doc::Sheet::default() }),
-        ..diacraft_doc::Style::default()
+        sheet: Arc::new(rdrawcraft_doc::Sheet { links: all(0), ..rdrawcraft_doc::Sheet::default() }),
+        ..rdrawcraft_doc::Style::default()
     };
     o.doc.styles.push(Arc::new(bare));
     let saved = real(&o.doc, &o.bytes, &o.index).unwrap_or_else(|e| panic!("not saved: {e}"));
@@ -329,14 +329,14 @@ fn a_style_sheet_with_no_cell_whose_nameu_is_not_its_file_name_has_an_entry_for_
     saves_again_as_no_edit(&o, &saved);
 }
 
-/// M17 (`plan`'s `!style.passthrough.is_empty()`), closed: a new style sheet that keeps a node of the model's has a place to say it, DiaCraft's document file, and is saved
+/// M17 (`plan`'s `!style.passthrough.is_empty()`), closed: a new style sheet that keeps a node of the model's has a place to say it, RDrawCraft's document file, and is saved
 /// with the node, which a read gives back.
 #[test]
 fn a_new_style_sheet_that_keeps_a_node_is_saved_and_the_node_is_read_back() {
     let mut o = two_shapes();
     let n = u32::try_from(o.doc.styles.len()).unwrap();
     let mut style = style_sheet(n, "Theme", 0);
-    style.passthrough.push(0, diacraft_doc::RawNode::Comment(Arc::from("kept")));
+    style.passthrough.push(0, rdrawcraft_doc::RawNode::Comment(Arc::from("kept")));
     style.raw.push("IsCustomName", "1");
     o.doc.styles.push(Arc::new(style));
     let saved = real(&o.doc, &o.bytes, &o.index).unwrap_or_else(|e| panic!("not saved: {e}"));

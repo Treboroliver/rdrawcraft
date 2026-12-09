@@ -1,9 +1,9 @@
 //! `commit_changed` on the sheets no page holds: a cell written on the document's sheet, on a style's or on a master's page sheet is read by the cells of its own sheet that name
 //! it, and those are worked out after it, as the cells of a page's sheet are; a cell of the same sheet that reads nothing that changed keeps the value the file saved.
 
-use diacraft_calc::{Budget, Changes, EvalOptions, commit_changed};
-use diacraft_doc::{CellAddr, CellEdit, Document, Lookup, RowKey, SheetRef, Value as DocValue, WriteOrigin};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_calc::{Budget, Changes, EvalOptions, commit_changed};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, Lookup, RowKey, SheetRef, Value as DocValue, WriteOrigin};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 
 fn user(name: &str) -> CellAddr {
     CellAddr::in_row("User", None, RowKey::name(name), "Value")
@@ -26,8 +26,8 @@ fn drawing() -> Document {
     let mut doc = DocBuilder::new().master(1, master).style(1, style).page(1, PageBuilder::new().shape(ShapeBuilder::new(10))).build();
     for (name, text, formula) in [("A", "5", None), ("B", "6", Some("User.A+1")), ("C", "12", Some("User.B*2")), ("Stale", "9", Some("2+2"))] {
         let cell = match formula {
-            Some(f) => diacraft_doc::Cell::with_formula(f, Some(DocValue::from_text(text))),
-            None => diacraft_doc::Cell::constant(DocValue::from_text(text)),
+            Some(f) => rdrawcraft_doc::Cell::with_formula(f, Some(DocValue::from_text(text))),
+            None => rdrawcraft_doc::Cell::constant(DocValue::from_text(text)),
         };
         std::sync::Arc::make_mut(&mut doc.sheet).set_cell(&user(name), cell).expect("a cell");
     }
@@ -71,7 +71,7 @@ fn the_cells_of_the_document_a_style_and_a_masters_page_that_read_a_written_cell
 fn a_formula_written_to_such_a_sheet_is_worked_out_with_the_cells_that_read_it() {
     for sheet in [SheetRef::Document, SheetRef::Style(1), SheetRef::Master(1)] {
         let mut doc = drawing();
-        let cell = diacraft_doc::Cell::with_formula("2+2", Some(DocValue::from_text("0")));
+        let cell = rdrawcraft_doc::Cell::with_formula("2+2", Some(DocValue::from_text("0")));
         doc.write_cell(&sheet, &user("A"), CellEdit::Cell(cell), WriteOrigin::Automation).expect("a write");
         let changes = Changes { cells: vec![(sheet.clone(), user("A"))], ..Changes::default() };
         commit_changed(&mut doc, &Budget::default(), EvalOptions::default(), 1, &changes);

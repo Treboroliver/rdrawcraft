@@ -17,7 +17,7 @@
 //! that never close, brackets that never end, a name of 8 KiB, 65,536 references), and a renumbering charges the bytes it writes too. A budget that runs out is
 //! an error in words, and no text comes out of a refused renumbering. A row number past 4,294,967,295 is an error in words and is never wrapped.
 
-use diacraft_doc::MAX_NAME_BYTES;
+use rdrawcraft_doc::MAX_NAME_BYTES;
 
 /// The spelling of the one section this scanner reads: `Connection` rows are named by `Connections` in a reference (the table).
 pub const CONNECTIONS: &str = "Connections";

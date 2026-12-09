@@ -2,19 +2,19 @@
 //! channel calls them. Each test is named for the vector or the rule of it holds to.
 //! Numbers are inches on a page of the default scale, where they are the cells' own.
 //!
-//! **How a result is read.** Not through the engine's own reader of rows: the test builds each shape's paths as the renderer does (`diacraft_render::geom_rows`,
-//! `diacraft_geom::build_paths`), carries them through the shape's pose, and asks the path library for the area and the geometry crate whether a point is filled.
+//! **How a result is read.** Not through the engine's own reader of rows: the test builds each shape's paths as the renderer does (`rdrawcraft_render::geom_rows`,
+//! `rdrawcraft_geom::build_paths`), carries them through the shape's pose, and asks the path library for the area and the geometry crate whether a point is filled.
 //! So what is checked is what is drawn, which is what the vectors give.
 
 use std::sync::Arc;
 
 use craft_pathops::FillRule;
-use diacraft_doc::{
+use kurbo::{Affine, BezPath, PathEl, Point, Size, Vec2};
+use rdrawcraft_doc::{
     Cell, CellAddr, CellName, Document, Links, Owner, Resolver, Row, Section, SectionKey, Shape, ShapeRef, ShapeType, Sheet, SheetRef, Value,
 };
-use diacraft_engine::{EngineError, Session};
-use diacraft_geom::{SectionFlags, build_paths, combined_fill, even_odd_contains};
-use kurbo::{Affine, BezPath, PathEl, Point, Size, Vec2};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_geom::{SectionFlags, build_paths, combined_fill, even_odd_contains};
 use serde_json::{Value as Json, json};
 
 use crate::{Snapshot, blank_session, run, snapshot};
@@ -82,7 +82,8 @@ impl Build {
     }
 
     pub(crate) fn text(mut self, text: &str) -> Build {
-        self.shape.text = Some(Arc::new(diacraft_doc::Text { parts: vec![diacraft_doc::TextPart::Chars(Arc::from(text))], ..Default::default() }));
+        self.shape.text =
+            Some(Arc::new(rdrawcraft_doc::Text { parts: vec![rdrawcraft_doc::TextPart::Chars(Arc::from(text))], ..Default::default() }));
         self
     }
 
@@ -225,7 +226,7 @@ pub(crate) fn built(d: &Document, id: u32) -> Vec<(SectionFlags, BezPath, BezPat
     let mut out = Vec::new();
     for key in res.effective_sections(&sheet, "Geometry").unwrap_or_default() {
         let rows = res.effective_rows(&sheet, &key).unwrap_or_default();
-        let (geom, _) = diacraft_render::geom_rows(&rows);
+        let (geom, _) = rdrawcraft_render::geom_rows(&rows);
         let paths = build_paths(&geom, size).unwrap();
         let flags = SectionFlags { no_fill: flag(key.ix, "NoFill"), no_line: flag(key.ix, "NoLine"), no_show: flag(key.ix, "NoShow") };
         out.push((flags, paths.stroke, paths.fill));
@@ -461,7 +462,7 @@ fn combine_keeps_a_section_for_each_original_and_the_overlap_is_a_hole() {
     assert_near("filled area, with the overlap cut out", area(d, id), 6.0);
     assert!(!filled(d, id, (2.5, 2.5)) && filled(d, id, (1.5, 1.5)) && filled(d, id, (3.5, 3.5)));
     let text = d.shape(&at(d, id)).unwrap().text.clone().expect("the first shape's text");
-    assert!(matches!(&text.parts[..], [diacraft_doc::TextPart::Chars(c)] if &**c == "A"));
+    assert!(matches!(&text.parts[..], [rdrawcraft_doc::TextPart::Chars(c)] if &**c == "A"));
 }
 
 #[test]

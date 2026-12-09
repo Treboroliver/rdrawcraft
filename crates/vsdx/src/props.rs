@@ -13,8 +13,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::DocProps;
-use diacraft_opc::xml::{El, Node};
+use rdrawcraft_doc::DocProps;
+use rdrawcraft_opc::xml::{El, Node};
 
 /// The content types of the three property parts.
 pub(crate) const CT_APP: &str = "application/vnd.openxmlformats-officedocument.extended-properties+xml";
@@ -110,7 +110,7 @@ fn dc_prefixes(attrs: &[(String, String)]) -> impl Iterator<Item = &str> {
 /// The one temporary allocation for finding the title, held beside the property tree while it is read.
 pub(crate) fn title_scratch(root: &El) -> u64 {
     let count = dc_prefixes(&root.attrs).count();
-    if count == 0 { 0 } else { diacraft_sheetxml::price::heap(count.saturating_mul(size_of::<&str>())) }
+    if count == 0 { 0 } else { rdrawcraft_sheetxml::price::heap(count.saturating_mul(size_of::<&str>())) }
 }
 
 impl<'a> TitleNamespaces<'a> {

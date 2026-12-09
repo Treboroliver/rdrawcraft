@@ -1,9 +1,9 @@
 //! Hostile input: rows of any numbers, in any order, give a path or an error, never a panic, a hang or a NaN (AGENTS.md, Never crash).
 
-use diacraft_geom::kurbo::{Line, PathEl, Point, Rect};
-use diacraft_geom::{GeomError, GeomRow, InfiniteLine, MAX_ROWS, Nurbs, NurbsPoint, Polyline, WarningKind, build_paths};
 use proptest::prelude::*;
 use proptest::test_runner::TestCaseError;
+use rdrawcraft_geom::kurbo::{Line, PathEl, Point, Rect};
+use rdrawcraft_geom::{GeomError, GeomRow, InfiniteLine, MAX_ROWS, Nurbs, NurbsPoint, Polyline, WarningKind, build_paths};
 
 use crate::{ln, mv, size};
 
@@ -464,7 +464,7 @@ fn a_path_that_would_be_too_large_is_an_error() {
     let ellipse = GeomRow::Ellipse { x: 0.0, y: 0.0, first_x: 1e6, first_y: 0.0, second_x: 0.0, second_y: 1e6 };
     // 100,000 ellipses of a huge radius, each over a hundred pieces: well past the cap of path elements.
     let rows = vec![ellipse; 100_000];
-    assert_eq!(build_paths(&rows, size(1.0, 1.0)).unwrap_err(), GeomError::PathTooLarge { max: diacraft_geom::MAX_PATH_ELEMENTS });
+    assert_eq!(build_paths(&rows, size(1.0, 1.0)).unwrap_err(), GeomError::PathTooLarge { max: rdrawcraft_geom::MAX_PATH_ELEMENTS });
 }
 
 /// A spline row of `tuples` control points, degree 25: the most work a point can cost.
@@ -503,8 +503,8 @@ fn a_section_of_huge_splines_runs_out_of_work_and_says_so() {
 /// the path may have, and the spline work, which the answer reports.
 #[test]
 fn a_caller_may_bound_a_section_to_less_than_the_renderer_does() {
-    use diacraft_geom::rules::FILL_RUN_JOIN;
-    use diacraft_geom::{Bound, MAX_PATH_ELEMENTS, build_paths_bounded};
+    use rdrawcraft_geom::rules::FILL_RUN_JOIN;
+    use rdrawcraft_geom::{Bound, MAX_PATH_ELEMENTS, build_paths_bounded};
     // The elements: 1,000 segments against a bound of 100.
     let mut rows = vec![mv(0.0, 0.0)];
     rows.extend(std::iter::repeat_n(ln(1.0, 1.0), 1_000));
@@ -532,8 +532,8 @@ fn a_caller_may_bound_a_section_to_less_than_the_renderer_does() {
 /// re-review: the bound was taken as given, so any caller of the public function could lift the caps).
 #[test]
 fn a_bound_cannot_lift_the_renderers_caps() {
-    use diacraft_geom::rules::FILL_RUN_JOIN;
-    use diacraft_geom::{Bound, MAX_PATH_ELEMENTS, build_paths_bounded};
+    use rdrawcraft_geom::rules::FILL_RUN_JOIN;
+    use rdrawcraft_geom::{Bound, MAX_PATH_ELEMENTS, build_paths_bounded};
     let lifted = Bound { curve_work: u64::MAX, path_elements: usize::MAX };
     assert_eq!(lifted.clamped(), Bound::default());
     let between = Bound { curve_work: 5, path_elements: 7 };

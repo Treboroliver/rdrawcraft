@@ -3,7 +3,7 @@
 //! **Where it comes from.** Ported from the object snaps of CADCraft, `storytold/cadcraft` at commit
 //! `ba3196e3f737f2fed0d4d8ae9c065b20773dec16` (`crates/engine/src/snap.rs` and `crates/engine/src/snap/curves.rs`; MIT OR Apache-2.0, the owner's own organization; the
 //! row is in `docs/provenance.md`). CADCraft's snaps are on its own `Vec2`, `Segment` (lines and arcs), `Ellipse` and `Spline`; here every curve is a
-//! kurbo [`BezPath`], which `diacraft_geom` builds a shape's rows into, so the same functions serve a line, an arc, an ellipse and a NURBS.
+//! kurbo [`BezPath`], which `rdrawcraft_geom` builds a shape's rows into, so the same functions serve a line, an arc, an ellipse and a NURBS.
 //!
 //! * **Endpoint** (`END`): the start and the end of every segment ([`endpoints`]).
 //! * **Midpoint** (`MID`): the point halfway along a segment's length ([`midpoints`]; CADCraft's `Param::mid`, by arc length).
@@ -13,11 +13,11 @@
 //! * **Nearest** (`NEA`): the closest point of an outline to the cursor ([`nearest`]).
 //! * **Tangent** (`TAN`) and **perpendicular** (`PER`) from a base point ([`tangents`], [`perpendiculars`]; CADCraft's `Param::solve`: the samples of the
 //!   condition, each sign change narrowed by bisection, kept when the normalised condition is nearly zero there). They need a base point, which a drag of a shape
-//!   has not, so nothing in DiaCraft asks for them yet.
+//!   has not, so nothing in RDrawCraft asks for them yet.
 //! * [`best`]: the nearest candidate within the aperture, where an endpoint or an intersection wins a near tie by 15% of the aperture (CADCraft's `snap_score`).
 //!
 //! Not ported: quadrant, centre, node, insertion, extension and parallel (they need a circle, an ellipse or an object kind a kurbo path has lost; the reference app's equivalents
-//! are extension lines, P2), hatches, blocks and the deferred snaps. **This module knows nothing of DiaCraft's document**: its only types are kurbo's, and it
+//! are extension lines, P2), hatches, blocks and the deferred snaps. **This module knows nothing of RDrawCraft's document**: its only types are kurbo's, and it
 //! reads no cell, so it can move into a shared crate. The reference app's rules (which options, which shapes, `NoSnap`, `InhibitSnap`) are in `snap/geometry.rs` and
 //! `snap/mod.rs`.
 //!
@@ -40,7 +40,7 @@ pub const MAX_FLAT: usize = 256;
 /// The most points a function returns.
 pub const MAX_POINTS: usize = 64;
 
-/// The farthest from the origin, in the path's own units, that a control point may lie for its segment to be read (paper inches in DiaCraft: a million is
+/// The farthest from the origin, in the path's own units, that a control point may lie for its segment to be read (paper inches in RDrawCraft: a million is
 /// fifteen miles). A segment with a control point past it, or that is not a number, is left out, and the answer says so (`Pieces::cut`).
 pub const COORD_LIMIT: f64 = 1.0e6;
 
@@ -51,7 +51,7 @@ pub const MAX_SEGMENT_PIECES: usize = 4_096;
 /// The most straight pieces, estimated, that one call to [`pieces_near`] may flatten curves into; the segments after that are left out.
 pub const MAX_FLATTEN_PIECES: usize = 16_384;
 
-/// How far a flattened curve may leave the curve, in the path's own units (paper inches in DiaCraft: a thousandth).
+/// How far a flattened curve may leave the curve, in the path's own units (paper inches in RDrawCraft: a thousandth).
 pub const FLATNESS: f64 = 1.0e-3;
 
 /// The accuracy of arc lengths and nearest points, in the path's own units.

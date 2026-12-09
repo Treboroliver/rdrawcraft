@@ -5,10 +5,12 @@
 //! and to the pool before it makes the put (`read.rs`, `copy_charge`), and **every charge site takes the size of a slot from here**.
 //!
 //! **A type is sized by destructuring all of its fields** (no `..`): a field that a type gains is a compile error here until the size says what it costs, so a list added to a slot cannot be left
-//! out of the charge. The model's own figures of what it holds (`diacraft_odg::figures`) are made the same way.
+//! out of the charge. The model's own figures of what it holds (`rdrawcraft_odg::figures`) are made the same way.
 
-use diacraft_doc::package::{ExtData, VsdxRest};
-use diacraft_doc::{Ext, Held, HeldStyleValue, Kept, OdfListLevel, OdfPage, OdfParagraph, OdfRow, OdfRun, OdfShape, OdfStyle, OdfText, OdfTextStyle};
+use rdrawcraft_doc::package::{ExtData, VsdxRest};
+use rdrawcraft_doc::{
+    Ext, Held, HeldStyleValue, Kept, OdfListLevel, OdfPage, OdfParagraph, OdfRow, OdfRun, OdfShape, OdfStyle, OdfText, OdfTextStyle,
+};
 
 /// The elements a copy of a value makes: the value and each element of each list it holds, counted down through the lists those hold.
 pub(crate) trait Weigh {
@@ -143,7 +145,7 @@ mod tests {
         assert_eq!(slot(&shape), 3, "the shape's own data, the VSDX side and the unknown side");
         for _ in 0..4 {
             shape.make_mut().odf.held.push(Held {
-                group: diacraft_doc::HeldGroup::Fill,
+                group: rdrawcraft_doc::HeldGroup::Fill,
                 stamp: None,
                 attrs: Default::default(),
                 kept: Default::default(),
@@ -161,7 +163,7 @@ mod tests {
                 name: None,
                 stamp: None,
                 held: vec![
-                    HeldStyleValue { group: diacraft_doc::TextGroup::Size, stamp: None, attrs: Default::default(), kept: Default::default() };
+                    HeldStyleValue { group: rdrawcraft_doc::TextGroup::Size, stamp: None, attrs: Default::default(), kept: Default::default() };
                     2
                 ],
             },

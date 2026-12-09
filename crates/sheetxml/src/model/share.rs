@@ -27,7 +27,7 @@
 //! open takes. [`Sharing::Off`] shares nothing (the memory tests of the prices measure the units one by one).
 //!
 //! **Where the table's entries are**. The table is let go when the decode ends, and **what it leaves in the memory the model was built in is paid for by every edit
-//! after the open**: an edit works over the whole page, and the edits after a `.diacraft` open cost 1.3 to 1.5 times those after a `.vsdx` open of the same drawing, with the same
+//! after the open**: an edit works over the whole page, and the edits after a `.rdrawcraft` open cost 1.3 to 1.5 times those after a `.vsdx` open of the same drawing, with the same
 //! instructions and twice the misses of the translation of addresses (the profile is in `crates/engine/tests/it/native_speed.rs`); a decode that entered nothing in its table, or
 //! shared nothing, did not have that cost. A key that held a `Vec` of its units and a unit that held a `Box` of its stream were two small allocations for each unit between the
 //! model's own, all let go together at the end. **No unit is an allocation of its own now.** A [`Table`] is a map from a key to the head of its list, the units in one array that
@@ -40,9 +40,9 @@ use std::collections::{BTreeSet, HashMap};
 use std::hash::{BuildHasher, DefaultHasher, Hasher, RandomState};
 use std::sync::Arc;
 
-use diacraft_container::xml::{El, Node};
-use diacraft_doc::stamp::Stamp;
-use diacraft_doc::{Section, Sheet};
+use rdrawcraft_container::xml::{El, Node};
+use rdrawcraft_doc::stamp::Stamp;
+use rdrawcraft_doc::{Section, Sheet};
 
 use super::decode::Ours;
 use crate::ns::Scope;

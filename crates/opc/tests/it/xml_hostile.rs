@@ -3,8 +3,8 @@
 
 use std::time::{Duration, Instant};
 
-use diacraft_opc::XmlLimits;
-use diacraft_opc::xml::{parse, parse_with};
+use rdrawcraft_opc::XmlLimits;
+use rdrawcraft_opc::xml::{parse, parse_with};
 
 fn class(bytes: &[u8]) -> String {
     match parse(bytes) {
@@ -136,7 +136,7 @@ fn no_limit_a_caller_gives_goes_past_the_depth_ceiling() {
     let deep = format!("{}{}", "<a>".repeat(5_000), "</a>".repeat(5_000));
     let absurd = XmlLimits { max_depth: usize::MAX, ..XmlLimits::default() };
     assert_eq!(parse_with(deep.as_bytes(), &absurd).unwrap_err().class(), "xml_too_complex");
-    let at_ceiling = diacraft_opc::XML_DEPTH_CEILING;
+    let at_ceiling = rdrawcraft_opc::XML_DEPTH_CEILING;
     let ok = format!("{}{}", "<a>".repeat(at_ceiling), "</a>".repeat(at_ceiling));
     let tree = parse_with(ok.as_bytes(), &absurd).unwrap();
     // The tree of that depth can be cloned, compared and dropped on a thread of ordinary stack.

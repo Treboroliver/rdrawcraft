@@ -5,8 +5,8 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_container::xml::El;
-use diacraft_doc::{CellName, Section, Sheet};
+use rdrawcraft_container::xml::El;
+use rdrawcraft_doc::{CellName, Section, Sheet};
 
 use super::Reader;
 use super::cells;
@@ -80,8 +80,8 @@ pub(crate) fn rows_say_all<'t>(names: &mut Names<'t>, set: &'t El) -> bool {
 
 /// The `Layer` row `ix` that a `draw:layer` named `name` gives a page: `Name` and `NameUniv` the name, and `Visible`, `Print` and `Lock` from its display and protection.
 /// The writer makes the rows a layer it declares will read as with this too, so that what it predicts of the markup is what the reader makes.
-pub(crate) fn layer_row(ix: u32, name: &str, visible: bool, print: bool, protected: bool) -> diacraft_doc::Row {
-    let mut row = diacraft_doc::Row { ix: Some(ix), ..Default::default() };
+pub(crate) fn layer_row(ix: u32, name: &str, visible: bool, print: bool, protected: bool) -> rdrawcraft_doc::Row {
+    let mut row = rdrawcraft_doc::Row { ix: Some(ix), ..Default::default() };
     let flag = |on: bool| cells::plain(if on { 1.0 } else { 0.0 });
     for (cell, value) in
         [("Name", cells::text(name)), ("NameUniv", cells::text(name)), ("Visible", flag(visible)), ("Print", flag(print)), ("Lock", flag(protected))]
@@ -105,8 +105,8 @@ pub(crate) fn layer_rows(r: &mut Reader, sheet: &mut Sheet, layers: Option<&[Lay
     let mut names = HashMap::new();
     let Some(layers) = layers else { return Ok(names) };
     let rows = layers.iter().filter(|l| !PRODUCER_LAYERS.contains(&l.name.as_str())).count();
-    if rows > diacraft_doc::MAX_ROWS_PER_SECTION {
-        return Err(OdgError::TooComplex { what: "layers in one page", max: diacraft_doc::MAX_ROWS_PER_SECTION as u64 });
+    if rows > rdrawcraft_doc::MAX_ROWS_PER_SECTION {
+        return Err(OdgError::TooComplex { what: "layers in one page", max: rdrawcraft_doc::MAX_ROWS_PER_SECTION as u64 });
     }
     let mut section = Section::new("Layer", None);
     for layer in layers {

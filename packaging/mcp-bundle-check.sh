@@ -4,7 +4,7 @@
 #
 #   packaging/mcp-bundle-check.sh [--no-run] BUNDLE [EXPECTED_TAG]
 #
-#   BUNDLE        a `diacraft-mcp-<version>-<system>-<cpu>.mcpb` file.
+#   BUNDLE        a `rdrawcraft-mcp-<version>-<system>-<cpu>.mcpb` file.
 #   EXPECTED_TAG  a release tag such as v0.2.2: the manifest must say its version (0.2.2).
 #   --no-run      look at the files and start nothing: a bundle for another CPU than the machine's (the Intel program on an Apple silicon runner that has no Rosetta).
 #
@@ -12,8 +12,8 @@
 # words, so it holds a command and its options and no quoting.
 #
 # What it holds the bundle to: the file is named as a bundle is; it holds the manifest, the icon (a PNG), the program named by the manifest's `entry_point` (runnable) and the five
-# licence files, and nothing else at its top; the manifest says the format's version, the name `diacraft`, a binary server whose command is its entry point, the one system the file
-# name says, and the version of the tag (or the bundle's own); the program says that version; and the server answers `initialize` as DiaCraft's and lists exactly the tools the
+# licence files, and nothing else at its top; the manifest says the format's version, the name `rdrawcraft`, a binary server whose command is its entry point, the one system the file
+# name says, and the version of the tag (or the bundle's own); the program says that version; and the server answers `initialize` as RDrawCraft's and lists exactly the tools the
 # manifest declares (the manifest's list says `tools_generated: false`: it is the whole list).
 #
 # Reads the manifest by the layout of packaging/mcp/manifest.json (one key to a line, the tools one to a line, the name first): a test holds the template to it. Needs unzip (or
@@ -46,17 +46,17 @@ bundle=$(cd "$(dirname "$bundle")" && pwd)/$(basename "$bundle")
 # The system the name says, and the word the manifest says it with.
 base=$(basename "$bundle" .mcpb)
 case $base in
-diacraft-mcp-*-linux-*) want_platform=linux ;;
-diacraft-mcp-*-windows-*) want_platform=win32 ;;
-diacraft-mcp-*-macos-*) want_platform=darwin ;;
-*) die "the name of the bundle is not diacraft-mcp-<version>-<system>-<cpu>.mcpb: $base" ;;
+rdrawcraft-mcp-*-linux-*) want_platform=linux ;;
+rdrawcraft-mcp-*-windows-*) want_platform=win32 ;;
+rdrawcraft-mcp-*-macos-*) want_platform=darwin ;;
+*) die "the name of the bundle is not rdrawcraft-mcp-<version>-<system>-<cpu>.mcpb: $base" ;;
 esac
-name_version=${base#diacraft-mcp-}
+name_version=${base#rdrawcraft-mcp-}
 name_version=${name_version%-linux-*}
 name_version=${name_version%-windows-*}
 name_version=${name_version%-macos-*}
 
-work=$(mktemp -d "${TMPDIR:-/tmp}/diacraft-mcp-check.XXXXXX")
+work=$(mktemp -d "${TMPDIR:-/tmp}/rdrawcraft-mcp-check.XXXXXX")
 # Windows cannot remove a folder that is the current one, so the trap leaves it first.
 trap 'cd / && rm -rf "$work"' EXIT
 unpacked=$work/unpacked
@@ -95,7 +95,7 @@ manifest=$unpacked/manifest.json
 text_of() { sed -n "s/^ *\"$1\": \"\(.*\)\",\{0,1\}\$/\1/p" "$manifest" | head -n 1; }
 list_of() { sed -n "s/^ *\"$1\": \[\(.*\)\],\{0,1\}\$/\1/p" "$manifest" | head -n 1 | tr -d '" '; }
 [ "$(text_of manifest_version)" = "0.3" ] || die "manifest_version is '$(text_of manifest_version)', not 0.3"
-[ "$(text_of name)" = "diacraft" ] || die "name is '$(text_of name)', not diacraft"
+[ "$(text_of name)" = "rdrawcraft" ] || die "name is '$(text_of name)', not rdrawcraft"
 grep -q '^    "type": "binary",\{0,1\}$' "$manifest" || die "the server's type is not binary"
 version=$(text_of version)
 [ -n "$version" ] || die "the manifest has no version"
@@ -109,7 +109,7 @@ platforms=$(list_of platforms)
 [ "$platforms" = "$want_platform" ] || die "the manifest is for '$platforms' and the file name says $want_platform"
 entry_point=$(text_of entry_point)
 case $entry_point in
-server/diacraft-cli | server/diacraft-cli.exe) ;;
+server/rdrawcraft-cli | server/rdrawcraft-cli.exe) ;;
 *) die "entry_point is '$entry_point', not the program in server/" ;;
 esac
 [ "$(text_of command)" = "\${__dirname}/$entry_point" ] || die "the command is '$(text_of command)', not \${__dirname}/$entry_point"
@@ -126,7 +126,7 @@ fi
 
 # The program says the version of the manifest.
 said=$(${RUN_WITH:-} "$program" --version) || die "$entry_point --version failed"
-[ "$said" = "diacraft-cli $version" ] || die "the program says '$said', the manifest says $version"
+[ "$said" = "rdrawcraft-cli $version" ] || die "the program says '$said', the manifest says $version"
 
 # The server, started as the manifest says, answers two requests on its standard input and ends when it is closed.
 replies=$(printf '%s\n%s\n' \
@@ -135,8 +135,8 @@ replies=$(printf '%s\n%s\n' \
 first=$(printf '%s\n' "$replies" | sed -n 1p)
 second=$(printf '%s\n' "$replies" | sed -n 2p)
 case $first in
-*'"result"'*'"serverInfo"'*'"name":"diacraft"'*) ;;
-*) die "the server did not answer initialize as DiaCraft's: '$(printf '%s' "$first" | head -c 300)'" ;;
+*'"result"'*'"serverInfo"'*'"name":"rdrawcraft"'*) ;;
+*) die "the server did not answer initialize as RDrawCraft's: '$(printf '%s' "$first" | head -c 300)'" ;;
 esac
 declared=$(sed -n 's/^ *{ *"name": "\([a-z_]*\)".*$/\1/p' "$manifest" | sort | tr '\n' ' ')
 served=$(printf '%s' "$second" | grep -o '"name":"[a-z_]*"' | sed 's/"name":"\(.*\)"/\1/' | sort | tr '\n' ' ' || true)

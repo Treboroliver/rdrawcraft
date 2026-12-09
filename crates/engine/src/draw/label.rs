@@ -10,11 +10,11 @@
 //! * has a **text background that hides the line under it**: `TextBkgnd` white (`#FFFFFF`) where the connector has none, painted as a rectangle
 //!   hugging the text. White is the page colour of a new drawing; a background of another colour that the file chose is left.
 //!
-//! It is written for a connector DiaCraft made, whenever it is routed, and for a connector of a file only when it is routed again and has text
+//! It is written for a connector RDrawCraft made, whenever it is routed, and for a connector of a file only when it is routed again and has text
 //! The text cells of a connector of a file that is not routed are not touched. A cell that already holds the value is not
 //! written, and a cell a `GUARD` protects is left as it is.
 
-use diacraft_doc::{CellAddr, CellEdit, CellWrite, Document, ShapeRef, SheetRef, Value, WriteOrigin};
+use rdrawcraft_doc::{CellAddr, CellEdit, CellWrite, Document, ShapeRef, SheetRef, Value, WriteOrigin};
 
 use super::Problem;
 use super::connectors::Routed;

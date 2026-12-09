@@ -2,10 +2,10 @@
 //! ODF part read and written back with its prefixes, declarations and white space, and the refusals with their classes. The `opc` crate's
 //! `xml_tree.rs` and `xml_hostile.rs` test the same code in depth, through `opc`.
 
-use diacraft_container::xml::{
+use rdrawcraft_container::xml::{
     Node, ParseOptions, ParseSize, Tree, XmlError, parse, parse_size, parse_with, parse_with_options, split_document, to_bytes,
 };
-use diacraft_container::{ContainerError, Work, XmlLimits};
+use rdrawcraft_container::{ContainerError, Work, XmlLimits};
 
 const STYLES: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<office:document-styles xmlns:office=\"urn:oasis:names:tc:opendocument:xmlns:office:1.0\" xmlns:draw=\"urn:oasis:names:tc:opendocument:xmlns:drawing:1.0\" office:version=\"1.4\">\n <office:styles>\n  <draw:marker draw:name=\"Arrow\"/>\n  <!-- kept -->\n </office:styles>\n</office:document-styles>\n";
 

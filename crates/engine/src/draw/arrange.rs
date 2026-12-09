@@ -15,7 +15,7 @@
 //!   the mirrored shape is the shape of the picture. The box stays where it is, a pin that is not at the middle moves with the mirror, and text is
 //!   never mirrored: the cells that turn it are not touched.
 //! * **ROTATE-1D-1** (ours, after **MOVE-1D**): a one-dimensional shape (a connector) turns or flips its **ends that are not glued**, and writes no
-//!   pose cell: its `Angle`, `Width` and pin follow the ends by their formulas, and a route DiaCraft wrote is made again. With no end glued a turn is
+//!   pose cell: its `Angle`, `Width` and pin follow the ends by their formulas, and a route RDrawCraft wrote is made again. With no end glued a turn is
 //!   about its pin (one shape) or the joint box (a set turned `by`). **With one end glued the free end turns about the glued end**, so that the line
 //!   turns by the angle and `angle` sets the way it points from its begin to its end exactly ("a line takes the angle from its
 //!   begin point"); a set turned `by` turns its free ends about the joint box like everything else. A glued end stays with its target. A connector
@@ -37,8 +37,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::f64::consts::{FRAC_PI_2, PI, TAU};
 use std::sync::Arc;
 
-use diacraft_doc::{CellAddr, CellEdit, Document, Owner, Shape, ShapeList, ShapeRef, SheetRef, Value, WriteOrigin, WriteOutcome};
-use diacraft_units::{Quantity, Unit};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, Owner, Shape, ShapeList, ShapeRef, SheetRef, Value, WriteOrigin, WriteOutcome};
+use rdrawcraft_units::{Quantity, Unit};
 
 use super::read::Reader;
 use super::route::P;

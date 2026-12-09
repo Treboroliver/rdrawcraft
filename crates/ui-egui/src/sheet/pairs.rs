@@ -6,7 +6,7 @@
 //! the width of the list ([`pair_columns`]), so the visual lines are made again when the width changes, from the outline and nothing else: **no cell is resolved to lay them out**.
 //! Scrolling, the selection and the keys all work in visual lines; the cells of the lines on view are the only ones read.
 
-use diacraft_engine::sheetview::{Outline, line_at};
+use rdrawcraft_engine::sheetview::{Outline, line_at};
 
 /// The least width of a pair, in points: a name right-aligned beside the box of its value.
 pub const PAIR_MIN_W: f32 = 300.0;

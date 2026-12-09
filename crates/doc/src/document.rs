@@ -3,7 +3,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, OnceLock};
 
-use diacraft_color::{Rgba, fixed_color};
+use rdrawcraft_color::{Rgba, fixed_color};
 
 use crate::comments::Comments;
 use crate::odf::{DefFamily, MAX_DEFINITIONS, OdfDoc};
@@ -36,7 +36,7 @@ pub struct FaceName {
     /// `UnicodeRanges`, `CharSets`, `Panos`, `Panose`, `Flags` and any other attribute, verbatim.
     pub raw: RawAttrs,
     /// What this declaration holds beyond its name: an `.odg` face's attributes exactly (family, generic family, pitch, sources), and what a newer
-    /// `.diacraft` added. Filled by the `.odg` reader; the VSDX writer writes the face from `name_u` and `raw`.
+    /// `.rdrawcraft` added. Filled by the `.odg` reader; the VSDX writer writes the face from `name_u` and `raw`.
     pub ext: Ext<Kept>,
 }
 
@@ -95,21 +95,21 @@ pub struct Document {
     /// Elements of `VisioDocument` the model has no field for: `DocumentSettings`, `EventList`, `HeaderFooter`,
     /// `DataTransferInfo`, `PublishSettings`, and anything in another namespace.
     pub passthrough: Passthrough,
-    /// The `Data` element of the DiaCraft solution part (`SolutionXML Name="DiaCraft"`), as read: the application's own data,
+    /// The `Data` element of the RDrawCraft solution part (`SolutionXML Name="RDrawCraft"`), as read: the application's own data,
     /// which has no cell in the ShapeSheet (the Snap & Glue options no specification gives a bit for). `None` for a file
-    /// with no such part, which gets none until something is set. See [`Document::diacraft_child`].
-    pub diacraft: Option<Arc<RawElement>>,
-    /// The document's ODF data, and the VSDX elements and unknown `.diacraft` content the document element had no slot for. Empty for a drawing that
+    /// with no such part, which gets none until something is set. See [`Document::rdrawcraft_child`].
+    pub rdrawcraft: Option<Arc<RawElement>>,
+    /// The document's ODF data, and the VSDX elements and unknown `.rdrawcraft` content the document element had no slot for. Empty for a drawing that
     /// came from neither. Filled by the `.odg` reader, the VSDX reader; see [`crate::package`].
     pub ext: Ext<OdfDoc>,
     /// The parts of the package that no model field reads, each tagged by its format: macro projects and embeddings as bytes, custom XML, the thumbnail,
-    /// and the unknown-role parts of a newer `.diacraft` (tagged [`crate::package::Format::Native`]). At most [`MAX_PARTS`] at a door.
+    /// and the unknown-role parts of a newer `.rdrawcraft` (tagged [`crate::package::Format::Native`]). At most [`MAX_PARTS`] at a door.
     pub parts: SharedVec<Arc<Part>>,
     /// What a VSDX package holds at the document level that nothing else here does (relationships, content-type rows, the rest of the properties
     /// parts, `windows.xml`). `None` for a document that came from no VSDX file, until its window settings are set: it then holds the windows part alone
     /// ([`VsdxHeld::holds_windows_alone`]).
     pub vsdx: Option<Arc<VsdxHeld>>,
-    /// The comments of the drawing and their authors: VSDX's comments part, `.odg`'s `office:annotation`, and `.diacraft`'s own element. Each
+    /// The comments of the drawing and their authors: VSDX's comments part, `.odg`'s `office:annotation`, and `.rdrawcraft`'s own element. Each
     /// names its page and its shape by id, so no move of a shape parts them; the commands that take a shape or a page out take its comments. Empty for a
     /// drawing that holds none, and a document that holds none writes no comments part.
     pub comments: Comments,
@@ -133,7 +133,7 @@ impl Document {
             fonts: Arc::new(Vec::new()),
             sheet: Arc::new(Sheet::default()),
             passthrough: Passthrough::new(),
-            diacraft: None,
+            rdrawcraft: None,
             ext: Ext::default(),
             parts: SharedVec::new(),
             vsdx: None,

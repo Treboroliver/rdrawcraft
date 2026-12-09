@@ -1,32 +1,32 @@
-//! `cargo fuzz run odg_tier2`: DiaCraft's own data in a drawing, read and saved. A first byte of 0 makes the rest the text of `DiaCraft/document.xml` of an
-//! otherwise honest package; 1 makes the rest, split at its first line feed, the value of an attribute of DiaCraft's extension on a rectangle's own automatic
+//! `cargo fuzz run odg_tier2`: RDrawCraft's own data in a drawing, read and saved. A first byte of 0 makes the rest the text of `DiaCraft/document.xml` of an
+//! otherwise honest package; 1 makes the rest, split at its first line feed, the value of an attribute of RDrawCraft's extension on a rectangle's own automatic
 //! style (the line before it names which: 0 `cells`, 1 a section `s-User`, 2 `text`, 3 `gone`, 4 `name`, 5 `master`, 6 `id`, 7 `version`, 8 to 12 the fingerprints
 //! `fp-text`, `fp-name`, `fp-master`, `fp-s-Geometry-0` and `fp-c-EndArrow`, any other byte a name of its own); 2 puts the rest in the document file's root as one more
 //! child, among masters the fuzzer cannot break; 3 gives the style one valid item of each kind tier 3 judges (a text, a name, a link to a master, a `Geometry` section,
 //! a cell `EndArrow`) and puts the rest, as above, in the fingerprint the line before it names (tier 3: a fingerprint of any length and any bytes, and the
 //! item it judges stale or fresh, read and saved); 4 puts the rest, split as 1 is, in the attribute the line names of the carrier of VSDX data on a shape (0 `vsdx`,
 //! 1 `foreign`, 2 `fp-vsdx`, 3 `fp-foreign`, 4 `fp-format`, with a valid text item beside it); 5 makes the rest the inside of the document file's `parts` item (records of parts,
-//! custom properties, blob rows), beside three honest `DiaCraft/` entries the manifest lists with the folder's row; any other first byte reads the bytes as they are. A read
+//! custom properties, blob rows), beside three honest `RDrawCraft/` entries the manifest lists with the folder's row; any other first byte reads the bytes as they are. A read
 //! gives a document or an error of a known class, and what it gives holds the model's caps; **an unedited save of what was read is the file, byte for byte, where a
 //! copy keeps the archive whole, and the copy of it where it does not** (a local header that is not its row's, bytes no header announces,
 //! the copy's account says which), the baseline read the save makes reads the same model, whatever the extension held, and a model with one
 //! shape moved saves, or is refused in words, and reads again. Anything else is a crash the fuzzer reports.
 #![no_main]
 
-use diacraft_container::zip::{Archive, ArchiveWriter, Entry, Method};
-use diacraft_odg::{Form, Limits, OriginalPackage, WriteOptions, copy_account, copy_unchanged, read_partial, write_with};
+use rdrawcraft_container::zip::{Archive, ArchiveWriter, Entry, Method};
+use rdrawcraft_odg::{Form, Limits, OriginalPackage, WriteOptions, copy_account, copy_unchanged, read_partial, write_with};
 use libfuzzer_sys::fuzz_target;
 
-/// The package with the namespace of DiaCraft's own markup spelled as builds made before the id moved to `diacraft.app` spelled it (APPID), in every part that holds it. The readers read
+/// The package with the namespace of RDrawCraft's own markup spelled as builds made before the id moved to `diacraft.app` spelled it (APPID), in every part that holds it. The readers read
 /// both spellings as one, so that every law of this target holds of the one as of the other. `None` for bytes that are no package.
 fn spelled_as_before(bytes: &[u8]) -> Option<Vec<u8>> {
     const CURRENT: &str = "urn:app.diacraft:extension";
     const BEFORE: &str = "urn:io.github.one_bit.diacraft:extension";
-    let mut archive = Archive::read(bytes, &diacraft_container::Limits::default()).ok()?;
+    let mut archive = Archive::read(bytes, &rdrawcraft_container::Limits::default()).ok()?;
     let names: Vec<String> = archive.entries().iter().map(|e| e.name.clone()).collect();
     let mut out = ArchiveWriter::new();
     for (at, name) in names.iter().enumerate() {
-        let part = archive.inflate(at, &mut diacraft_container::Work::default()).ok()?;
+        let part = archive.inflate(at, &mut rdrawcraft_container::Work::default()).ok()?;
         let part = match String::from_utf8(part) {
             Ok(text) => text.replace(CURRENT, BEFORE).into_bytes(),
             Err(bytes) => bytes.into_bytes(),
@@ -86,7 +86,7 @@ fn package_numbered(file: &[u8]) -> Option<Vec<u8>> {
     package_full("", Some(file), &[], STYLES_NUMBERED, " style:parent-style-name=\"S3\"")
 }
 
-/// [`package`] with `blobs` as entries of DiaCraft's folder, each listed in the manifest, and the folder's own row (the shape of a file that carries parts).
+/// [`package`] with `blobs` as entries of RDrawCraft's folder, each listed in the manifest, and the folder's own row (the shape of a file that carries parts).
 fn package_with(style_attrs: &str, file: Option<&[u8]>, blobs: &[(&str, &[u8])]) -> Option<Vec<u8>> {
     package_full(style_attrs, file, blobs, STYLES, "")
 }
@@ -210,7 +210,7 @@ fuzz_target!(|data: &[u8]| {
             if local.is_empty() || !local.starts_with(|c: char| c.is_ascii_alphabetic()) {
                 return;
             }
-            let attrs = format!("diacraft:version=\"1\" diacraft:id=\"7\" diacraft:{local}=\"{}\"", escape(&String::from_utf8_lossy(value)));
+            let attrs = format!("diacraft:version=\"1\" diacraft:id=\"7\" rdrawcraft:{local}=\"{}\"", escape(&String::from_utf8_lossy(value)));
             match package(&attrs, None) {
                 Some(b) => b,
                 None => return,
@@ -237,7 +237,7 @@ fuzz_target!(|data: &[u8]| {
                 "diacraft:s-Geometry-0=\"&lt;Sheet&gt;&lt;Section N=&quot;Geometry&quot; IX=&quot;0&quot;&gt;&lt;Cell N=&quot;NoFill&quot; V=&quot;1&quot;/&gt;&lt;/Section&gt;&lt;/Sheet&gt;\" ",
                 "diacraft:s-Geometry-1=\"&lt;Sheet&gt;&lt;Section N=&quot;Geometry&quot; IX=&quot;1&quot;/&gt;&lt;/Sheet&gt;\""
             );
-            let attrs = format!("{items} diacraft:{key}=\"{}\"", escape(&String::from_utf8_lossy(value)));
+            let attrs = format!("{items} rdrawcraft:{key}=\"{}\"", escape(&String::from_utf8_lossy(value)));
             match package(&attrs, None) {
                 Some(b) => b,
                 None => return,
@@ -262,9 +262,9 @@ fuzz_target!(|data: &[u8]| {
                 "diacraft:foreign=\"&lt;diacraft:shape xmlns:diacraft=&quot;urn:app.diacraft:extension&quot;&gt;&lt;diacraft:foreign rel-id=&quot;rId2&quot;&gt;&lt;diacraft:attr name=&quot;ForeignType&quot; value=&quot;Object&quot;/&gt;&lt;/diacraft:foreign&gt;&lt;/diacraft:shape&gt;\""
             );
             let attrs = if key == "vsdx" || key == "foreign" {
-                format!("diacraft:version=\"1\" diacraft:id=\"7\" diacraft:{key}=\"{}\"", escape(&String::from_utf8_lossy(value)))
+                format!("diacraft:version=\"1\" diacraft:id=\"7\" rdrawcraft:{key}=\"{}\"", escape(&String::from_utf8_lossy(value)))
             } else {
-                format!("{honest} diacraft:{key}=\"{}\"", escape(&String::from_utf8_lossy(value)))
+                format!("{honest} rdrawcraft:{key}=\"{}\"", escape(&String::from_utf8_lossy(value)))
             };
             match package(&attrs, None) {
                 Some(b) => b,
@@ -325,7 +325,7 @@ fuzz_target!(|data: &[u8]| {
     }
     // What the carrier took in is bounded by what the file holds and what the caps say: a part that came back is a part of the other format with a name its package can hold.
     assert!(report.carry.parts_kept <= doc.parts.len() as u64, "{:?}", report.carry);
-    for part in doc.parts.iter().filter(|p| p.format == diacraft_doc::Format::Vsdx) {
+    for part in doc.parts.iter().filter(|p| p.format == rdrawcraft_doc::Format::Vsdx) {
         assert!(
             part.name.starts_with('/') && part.name.split('/').all(|segment| segment != ".." && segment != ".") && part.bytes.len() <= 256 << 20,
             "{}",
@@ -351,11 +351,11 @@ fuzz_target!(|data: &[u8]| {
             let sheet = std::sync::Arc::make_mut(&mut shape.sheet);
             for name in ["PinX", "PinY"] {
                 if let Some(cell) = sheet.cells.get_mut(name)
-                    && let Some(n) = cell.value.as_ref().and_then(diacraft_doc::Value::number)
-                    && let Some(v) = diacraft_doc::Value::from_number(n + 0.25)
+                    && let Some(n) = cell.value.as_ref().and_then(rdrawcraft_doc::Value::number)
+                    && let Some(v) = rdrawcraft_doc::Value::from_number(n + 0.25)
                 {
                     cell.value = Some(v);
-                    cell.formula = diacraft_doc::FormulaSlot::Absent;
+                    cell.formula = rdrawcraft_doc::FormulaSlot::Absent;
                 }
             }
         }

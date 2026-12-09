@@ -21,7 +21,7 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellAddr, CellName, Cells, Connect, Document, Formula, FormulaSlot, MAX_SHAPE_DEPTH, Owner, Page, RowKey, Section, SectionKey, Shape,
     ShapeList, ShapeRef, SharedVec, Sheet, SheetRef,
 };
@@ -392,7 +392,7 @@ fn diff_sheets(out: &mut Changes, sheet_ref: &SheetRef, a: &Sheet, b: &Sheet) ->
 
 /// Whether the rows of no key of two copies of one section are the same rows, place by place among them.
 fn same_keyless_rows(before: &Section, after: &Section) -> bool {
-    let keyless = |s: &Section| s.rows.iter().filter(|r| r.key(s.name.as_str()).is_none()).cloned().collect::<Vec<Arc<diacraft_doc::Row>>>();
+    let keyless = |s: &Section| s.rows.iter().filter(|r| r.key(s.name.as_str()).is_none()).cloned().collect::<Vec<Arc<rdrawcraft_doc::Row>>>();
     let (a, b) = (keyless(before), keyless(after));
     a.len() == b.len() && a.iter().zip(&b).all(|(x, y)| Arc::ptr_eq(x, y) || x == y)
 }

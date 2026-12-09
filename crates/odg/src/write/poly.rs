@@ -2,7 +2,7 @@
 //!
 //! A segment is a `draw:line` of its two ends when its `Geometry` is the line between them ([`super::shapes`]'s `is_line_outline`). A segment whose geometry is its own (the Comm-link's
 //! zigzag, the Self Message's loop: masters of the `Fixed1D` kind, whose geometry is not a route and which a reroute leaves alone) was written as that line too, with the geometry carried in
-//! DiaCraft's data alone, so that another program drew a straight line where DiaCraft draws a zigzag. **It is written as the outline it draws**: a `draw:polyline` of the points of the
+//! RDrawCraft's data alone, so that another program drew a straight line where RDrawCraft draws a zigzag. **It is written as the outline it draws**: a `draw:polyline` of the points of the
 //! geometry on the page, or a `draw:path` when a row is a curve, with the style of the segment (its stroke, its dash, its line ends) as a line has them.
 //!
 //! * **The place.** The rows of the section are in the segment's own frame (its x along the line from its pin, its y across it): [`segs_of`] takes them to the page by the map of the shape's
@@ -10,15 +10,15 @@
 //!   shape's own. The page is measured from its top left in hundredths of a millimetre, as LibreOffice writes a polyline, and [`placed`] gives the box of the outline in those units, the
 //!   `svg:viewBox` of that box (`0 0 w h`), and the data (`draw:points` or `svg:d`) in it, each point a whole number as the format asks.
 //! * **Only a segment glued at no end**. A polyline has no glue another program keeps: LibreOffice left the end of a Comm-link where it was when a rectangle it was glued to in
-//!   DiaCraft moved. A segment of this kind that is glued at an end is a `draw:connector` of the type `line` glued to its shapes, with these points as its path and the geometry in DiaCraft's data
+//!   RDrawCraft moved. A segment of this kind that is glued at an end is a `draw:connector` of the type `line` glued to its shapes, with these points as its path and the geometry in RDrawCraft's data
 //!   (`Editor::connector_text`); LibreOffice routes it its own way and keeps it glued.
-//! * **What is not written so** is written as before, a `draw:line` and the geometry in DiaCraft's data: a geometry of more than one section, of a row that is no line or cubic curve, of a
+//! * **What is not written so** is written as before, a `draw:line` and the geometry in RDrawCraft's data: a geometry of more than one section, of a row that is no line or cubic curve, of a
 //!   section that has a fill, no line or no show, of one row or fewer, and one whose box has no width or no height (every point on a line level with an axis: a view box of no size is no view
 //!   box).
-//! * **What the reader gives back** is the polyline as a 2-D shape of its box; DiaCraft's data carries the segment's frame over it (the ends, the pose they work out, the geometry), as
+//! * **What the reader gives back** is the polyline as a 2-D shape of its box; RDrawCraft's data carries the segment's frame over it (the ends, the pose they work out, the geometry), as
 //!   `native::Frame::Segment` says, so that a read gives the same shape back and a polyline another program changed is told by its box (`ext::tier3`).
 
-use diacraft_doc::{Section, Sheet};
+use rdrawcraft_doc::{Section, Sheet};
 
 use super::own;
 use super::route::{Seg, control_points, hundredths};
@@ -202,7 +202,7 @@ pub(crate) fn inches(hundredths: i64) -> f64 {
 mod tests {
     use std::sync::Arc;
 
-    use diacraft_doc::{Cell, CellName, Row, Section, Sheet, Value};
+    use rdrawcraft_doc::{Cell, CellName, Row, Section, Sheet, Value};
 
     use super::*;
 

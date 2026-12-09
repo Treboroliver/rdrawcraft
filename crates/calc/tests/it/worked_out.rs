@@ -4,9 +4,9 @@
 //! A renderer draws what a file saved; for a cell with a formula and no `V` the formula is all there is, and the cells it reads may have no `V` either. Read
 //! as saved (`OperandMode::Cached`) such a cell reads as 0, and worked out (`Live`) it reads as its formula says.
 
-use diacraft_calc::{CellAddress, EvalCtx, EvalOptions, Evaluator, OperandMode, Value};
-use diacraft_doc::{Cell, CellAddr, Document, Owner, RowKey, ShapeRef, SheetRef};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_calc::{CellAddress, EvalCtx, EvalOptions, Evaluator, OperandMode, Value};
+use rdrawcraft_doc::{Cell, CellAddr, Document, Owner, RowKey, ShapeRef, SheetRef};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
 fn user(name: &str) -> CellAddr {
     CellAddr::in_row("User", None, RowKey::name(name), "Value")
@@ -39,7 +39,7 @@ fn chain() -> Document {
 #[test]
 fn a_cell_that_reads_a_cell_with_no_value_is_worked_out_with_it() {
     let doc = chain();
-    let mut ctx = EvalCtx::new(EvalOptions { operands: OperandMode::Cached, ..EvalOptions::default() }, diacraft_calc::Budget::with_steps(100_000));
+    let mut ctx = EvalCtx::new(EvalOptions { operands: OperandMode::Cached, ..EvalOptions::default() }, rdrawcraft_calc::Budget::with_steps(100_000));
     let mut ev = Evaluator::new(&doc, &mut ctx);
     // Read as saved, the operand is nothing, and the cell is 0 + 1.
     assert_eq!(number(&ev.evaluate(&at(user("B")))), Some(1.0));
@@ -50,7 +50,7 @@ fn a_cell_that_reads_a_cell_with_no_value_is_worked_out_with_it() {
 #[test]
 fn the_options_are_as_they_were_after_the_call() {
     let doc = chain();
-    let mut ctx = EvalCtx::new(EvalOptions { operands: OperandMode::Cached, ..EvalOptions::default() }, diacraft_calc::Budget::with_steps(100_000));
+    let mut ctx = EvalCtx::new(EvalOptions { operands: OperandMode::Cached, ..EvalOptions::default() }, rdrawcraft_calc::Budget::with_steps(100_000));
     {
         let mut ev = Evaluator::new(&doc, &mut ctx);
         let _ = ev.evaluate_worked_out(&at(user("B")));
@@ -81,7 +81,7 @@ fn a_cell_with_no_formula_is_no_answer() {
 #[test]
 fn a_cycle_of_cells_with_no_value_ends_as_an_error_value_and_not_a_hang() {
     let doc = doc_of(ShapeBuilder::new(1).set(user("A"), unsaved("User.B+1")).set(user("B"), unsaved("User.A+1")));
-    let mut ctx = EvalCtx::new(EvalOptions::default(), diacraft_calc::Budget::with_steps(100_000));
+    let mut ctx = EvalCtx::new(EvalOptions::default(), rdrawcraft_calc::Budget::with_steps(100_000));
     let mut ev = Evaluator::new(&doc, &mut ctx);
     let worked = ev.evaluate_worked_out(&at(user("A")));
     assert!(matches!(worked, Some(Value::Error(_))), "{worked:?}");
@@ -98,9 +98,9 @@ fn a_long_chain_is_walked_on_a_stack_and_the_steps_bound_it() {
     }
     let doc = doc_of(shape);
     let last = at(user("R2999"));
-    let mut roomy = EvalCtx::new(EvalOptions::default(), diacraft_calc::Budget::with_steps(10_000_000));
+    let mut roomy = EvalCtx::new(EvalOptions::default(), rdrawcraft_calc::Budget::with_steps(10_000_000));
     assert_eq!(Evaluator::new(&doc, &mut roomy).evaluate_worked_out(&last).as_ref().and_then(number), Some(3_000.0));
-    let mut tight = EvalCtx::new(EvalOptions::default(), diacraft_calc::Budget::with_steps(500));
+    let mut tight = EvalCtx::new(EvalOptions::default(), rdrawcraft_calc::Budget::with_steps(500));
     let worked = Evaluator::new(&doc, &mut tight).evaluate_worked_out(&last);
     assert!(!matches!(worked.as_ref().and_then(number), Some(n) if n == 3_000.0), "500 steps do not reach the end of the chain: {worked:?}");
     assert!(tight.stats.budget_exhausted, "{:?}", tight.stats);
@@ -118,7 +118,7 @@ fn themed_page(n: u32) -> Document {
         page = page.shape(shape.set(CellAddr::direct("FillForegnd"), unsaved("THEMEVAL()")));
     }
     let mut doc = DocBuilder::new().page(1, page).build();
-    doc.themes.push(diacraft_testkit::theme::ThemeXml::default().part());
+    doc.themes.push(rdrawcraft_testkit::theme::ThemeXml::default().part());
     doc
 }
 
@@ -128,7 +128,7 @@ fn an_unsaved_theme_call_costs_a_few_steps_a_cell_and_the_cost_does_not_grow_wit
     // and the reads it makes, and not a walk of the page for each cell. A shape of the first page answers as a shape of the second does.
     let steps_a_cell = |n: u32| {
         let doc = themed_page(n);
-        let mut ctx = EvalCtx::new(EvalOptions::default(), diacraft_calc::Budget::with_steps(50_000_000));
+        let mut ctx = EvalCtx::new(EvalOptions::default(), rdrawcraft_calc::Budget::with_steps(50_000_000));
         let mut ev = Evaluator::new(&doc, &mut ctx);
         for at_shape in 0..n {
             let cell = CellAddress::new(SheetRef::Shape(ShapeRef::top(Owner::Page(1), at_shape)), CellAddr::direct("FillForegnd"));
@@ -153,8 +153,8 @@ fn a_cell_worked_out_in_a_context_of_its_own_spends_that_contexts_steps_and_leav
     // A frame that works cells out for a drawing keeps the steps of its themed cells apart from the steps of the cells it was given no value for: neither can spend the
     // other's, and the budget of one running out is not the other's end.
     let doc = chain();
-    let mut ctx = EvalCtx::new(EvalOptions { operands: OperandMode::Cached, ..EvalOptions::default() }, diacraft_calc::Budget::with_steps(1_000));
-    let mut own = EvalCtx::new(EvalOptions::default(), diacraft_calc::Budget::with_steps(100_000));
+    let mut ctx = EvalCtx::new(EvalOptions { operands: OperandMode::Cached, ..EvalOptions::default() }, rdrawcraft_calc::Budget::with_steps(1_000));
+    let mut own = EvalCtx::new(EvalOptions::default(), rdrawcraft_calc::Budget::with_steps(100_000));
     {
         let mut ev = Evaluator::new(&doc, &mut ctx);
         let worked = ev.evaluate_worked_out_in(&mut own, &at(user("B")));
@@ -169,8 +169,8 @@ fn a_cell_worked_out_in_a_context_of_its_own_spends_that_contexts_steps_and_leav
 #[test]
 fn the_budget_of_a_context_of_its_own_running_out_does_not_end_the_evaluators() {
     let doc = chain();
-    let mut ctx = EvalCtx::new(EvalOptions::default(), diacraft_calc::Budget::with_steps(1_000));
-    let mut own = EvalCtx::new(EvalOptions::default(), diacraft_calc::Budget::with_steps(2));
+    let mut ctx = EvalCtx::new(EvalOptions::default(), rdrawcraft_calc::Budget::with_steps(1_000));
+    let mut own = EvalCtx::new(EvalOptions::default(), rdrawcraft_calc::Budget::with_steps(2));
     {
         let mut ev = Evaluator::new(&doc, &mut ctx);
         let worked = ev.evaluate_worked_out_in(&mut own, &at(user("B")));
@@ -188,7 +188,7 @@ fn the_budget_of_a_context_of_its_own_running_out_does_not_end_the_evaluators() 
 fn an_evaluator_that_holds_its_context_works_cells_out_and_keeps_its_memo_from_one_cell_to_the_next() {
     // A reader that works the cells of a page out one after another keeps one evaluator for them all: what it built for the first is there for the next.
     let doc = chain();
-    let mut ev = Evaluator::owning(&doc, EvalCtx::new(EvalOptions::default(), diacraft_calc::Budget::with_steps(100_000)));
+    let mut ev = Evaluator::owning(&doc, EvalCtx::new(EvalOptions::default(), rdrawcraft_calc::Budget::with_steps(100_000)));
     assert_eq!(ev.evaluate_worked_out(&at(user("B"))).as_ref().and_then(number), Some(6.0));
     let after_b = ev.stats().steps;
     assert!(after_b > 0);
@@ -200,14 +200,14 @@ fn an_evaluator_that_holds_its_context_works_cells_out_and_keeps_its_memo_from_o
 #[test]
 fn steps_granted_to_an_evaluator_are_the_steps_it_may_spend_and_a_budget_that_ran_out_stays_out() {
     let doc = chain();
-    let mut ev = Evaluator::owning(&doc, EvalCtx::new(EvalOptions::default(), diacraft_calc::Budget::with_steps(1_000)));
+    let mut ev = Evaluator::owning(&doc, EvalCtx::new(EvalOptions::default(), rdrawcraft_calc::Budget::with_steps(1_000)));
     assert_eq!(ev.steps_left(), 1_000);
     ev.grant_steps(500);
     assert_eq!(ev.steps_left(), 1_500);
     ev.grant_steps(u64::MAX);
     assert_eq!(ev.steps_left(), u64::MAX, "the count stops at the most there is");
     // A budget with too little for the formula ends the run for good: more steps given after do not bring it back.
-    let mut tight = Evaluator::owning(&doc, EvalCtx::new(EvalOptions::default(), diacraft_calc::Budget::with_steps(2)));
+    let mut tight = Evaluator::owning(&doc, EvalCtx::new(EvalOptions::default(), rdrawcraft_calc::Budget::with_steps(2)));
     let worked = tight.evaluate_worked_out(&at(user("B")));
     assert!(!matches!(worked.as_ref().and_then(number), Some(n) if n == 6.0), "two steps do not reach the end: {worked:?}");
     assert!(tight.stats().budget_exhausted);

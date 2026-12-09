@@ -1,6 +1,6 @@
 //! The window's side of the control channel: the requests the transport hands over, and what each method does.
 //!
-//! The desktop app runs a loopback TCP server (`apps/diacraft`, `docs/control-protocol.md`). It turns each
+//! The desktop app runs a loopback TCP server (`apps/rdrawcraft`, `docs/control-protocol.md`). It turns each
 //! line a client sends into a [`ControlRequest`] on a channel, the [`ControlInbox`], and waits for the
 //! answer. The window drains the inbox once per frame, at most [`MAX_REQUESTS_PER_FRAME`] requests, and
 //! answers each one under the panic guard, so a bug in one request is an error reply and not a crash.
@@ -33,12 +33,12 @@ use std::sync::mpsc::{Receiver, Sender, TryRecvError, channel};
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::Duration;
 
-use diacraft_engine::file_access::{self, Access, ScopeHandle};
-use diacraft_engine::{guard, shown};
 use egui::ColorImage;
+use rdrawcraft_engine::file_access::{self, Access, ScopeHandle};
+use rdrawcraft_engine::{guard, shown};
 use serde_json::{Map, Value, json};
 
-use crate::app::{DiacraftApp, Stage};
+use crate::app::{RdrawcraftApp, Stage};
 
 mod input;
 #[cfg(test)]
@@ -154,7 +154,7 @@ pub(crate) struct Shot {
     scope: ScopeHandle,
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Answers the requests waiting in the inbox: at most [`MAX_REQUESTS_PER_FRAME`].
     pub(crate) fn drain_control(&mut self, ctx: &egui::Context) {
         let Some(inbox) = self.control.take() else { return };
@@ -254,8 +254,8 @@ impl DiacraftApp {
         // neither an id nor written as a path (a typo) is answered at once, by the engine, as the refusal it is (`template::is_path` is the engine's own rule).
         if command == "file.new"
             && let Some(key) = command_params.get("template").and_then(Value::as_str)
-            && diacraft_engine::template::find(key).is_none()
-            && diacraft_engine::template::is_path(key)
+            && rdrawcraft_engine::template::find(key).is_none()
+            && rdrawcraft_engine::template::is_path(key)
         {
             return match self.control_new_from_file(ctx, &command_params, request.reply.clone()) {
                 Ok(()) => Outcome::Deferred,
@@ -322,7 +322,7 @@ impl DiacraftApp {
         let size = ctx.content_rect().size();
         let document = self.session().document().map(|d| json!({"title": d.title, "pages": d.pages.len()}));
         json!({
-            "app": "diacraft",
+            "app": "rdrawcraft",
             "version": env!("CARGO_PKG_VERSION"),
             "frames": self.frames,
             "window": [size.x, size.y],

@@ -2,7 +2,7 @@
 //! give (the generator; the scale).
 //!
 //! * **A page** takes its size, margins and orientation from its master page's layout, `draw:name` as its names (`Page-<n>` for a page
-//!   with none, `n` its ordinal from 1, our choice: the form a new page of DiaCraft's takes), and `ID`s 0, 1, 2, ... in document order.
+//!   with none, `n` its ordinal from 1, our choice: the form a new page of RDrawCraft's takes), and `ID`s 0, 1, 2, ... in document order.
 //!   `PageScale` and `DrawingScale` are `ScaleNumerator` and `ScaleDenominator` in the unit of `fo:page-width`, 1 and 1 when absent.
 //! * **A master page holding shapes** is a background page (`Background` 1) named after its display name, holding them, and every page on it
 //!   has `BackPage` naming it. Background pages take the `ID`s after the drawing's pages, in master page order.
@@ -12,8 +12,8 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_container::xml::El;
-use diacraft_doc::{Cell, CellName, Document, OdfPage, Page, RawAttrs, RawElement, SharedVec, Sheet};
+use rdrawcraft_container::xml::El;
+use rdrawcraft_doc::{Cell, CellName, Document, OdfPage, Page, RawAttrs, RawElement, SharedVec, Sheet};
 
 use super::Reader;
 use super::alt;
@@ -177,7 +177,7 @@ pub(crate) fn read_styles_part<'t>(
 ) -> Result<Masters<'t>, OdgError> {
     let mut masters = Masters { list: Vec::new(), holder: None };
     let auto = if flat.is_some() { File::Content } else { File::Styles };
-    // What no field reads is kept for the `.diacraft` copy of a packaged drawing; a flat drawing is never saved as one.
+    // What no field reads is kept for the `.rdrawcraft` copy of a packaged drawing; a flat drawing is never saved as one.
     let hold = flat.is_none();
     // How many children of the root the reader has read, for the place of one it keeps.
     let mut read_before = 0usize;
@@ -385,7 +385,7 @@ fn is_shape<'t>(names: &Names<'t>, el: &'t El) -> bool {
 }
 
 /// The page sheet a layout gives, and the page's height in inches. A page with no layout, or
-/// one that gives no size, takes DiaCraft's new page's size, with a warning.
+/// one that gives no size, takes RDrawCraft's new page's size, with a warning.
 fn page_sheet(r: &mut Reader, layout: Option<&PageLayout>, scale: Option<&(f64, f64)>) -> Result<(Sheet, f64), OdgError> {
     let mut sheet = Sheet::default();
     let put = |r: &mut Reader, sheet: &mut Sheet, name: &str, cell: Cell| -> Result<(), OdgError> {
@@ -396,7 +396,7 @@ fn page_sheet(r: &mut Reader, layout: Option<&PageLayout>, scale: Option<&(f64, 
     let (width, height) = match layout.and_then(|l| l.width.zip(l.height)) {
         Some(size) => size,
         None => {
-            r.warn("page_size_missing", || "a page's master page names no page layout with a size; DiaCraft's new page's size is used".to_owned());
+            r.warn("page_size_missing", || "a page's master page names no page layout with a size; RDrawCraft's new page's size is used".to_owned());
             let blank = Document::new_blank();
             let number = |name: &str| blank.pages.get(0).and_then(|p| p.sheet.cell(name)).and_then(|c| c.value.as_ref()?.number()).unwrap_or(0.0);
             (Length { inches: number("PageWidth"), unit: LenUnit::In }, Length { inches: number("PageHeight"), unit: LenUnit::In })
@@ -461,8 +461,8 @@ pub(crate) fn read_master_pages<'t>(
             page.sheet = Arc::new(sheet);
             page.shapes = SharedVec::from_vec(read.shapes);
             let odf = PageOdf { master: Some(&master.odf), layout, drawing_page_style: None, written_master: None };
-            keep_page_markup(r, &mut page, read.passthrough, diacraft_doc::RawAttrs::new(), odf)?;
-            page.connects = diacraft_doc::Connects::from_vec(read.connects);
+            keep_page_markup(r, &mut page, read.passthrough, rdrawcraft_doc::RawAttrs::new(), odf)?;
+            page.connects = rdrawcraft_doc::Connects::from_vec(read.connects);
             Some((page, read.index))
         } else {
             None
@@ -529,7 +529,7 @@ pub(crate) fn read_content_pages<'t>(
 ) -> Result<Vec<PageOut>, OdgError> {
     let mut pages = Vec::new();
     let mut drawing = false;
-    let most = r.limits.max_pages.min(diacraft_doc::MAX_PAGES);
+    let most = r.limits.max_pages.min(rdrawcraft_doc::MAX_PAGES);
     // Each master page by name, the first of a name where two share one: a page's master page is one lookup.
     let mut by_name: HashMap<&str, usize> = HashMap::with_capacity(masters.len());
     for (at, master) in masters.iter().enumerate() {
@@ -546,7 +546,7 @@ pub(crate) fn read_content_pages<'t>(
         })
         .collect();
     let masters = MasterIndex { list: masters, by_name, layouts };
-    // What no field reads is kept for the `.diacraft` copy of a packaged drawing; a flat drawing is never saved as one.
+    // What no field reads is kept for the `.rdrawcraft` copy of a packaged drawing; a flat drawing is never saved as one.
     let hold = flat.is_none();
     let mut read_before = 0usize;
     for child in tree.elements() {
@@ -654,13 +654,13 @@ fn read_page<'t>(
     let layers = layers::layer_rows(r, &mut sheet, own_layers.as_deref().or(cx.set.layers.as_deref()))?;
     if own_layers.is_none() && r.document_layers.is_none() {
         // The rows of the document's layer set, as a page with none of its own has them: what a page the writer adds reads.
-        r.document_layers = Some(sheet.section(&diacraft_doc::SectionKey::new("Layer", None)).cloned());
+        r.document_layers = Some(sheet.section(&rdrawcraft_doc::SectionKey::new("Layer", None)).cloned());
     }
     // The page's own `svg:title` and `svg:desc` are the rows `visAltText` and `visAltDescription` of its sheet. **Only read, never taken out of the markup**: the
-    // page keeps its elements as it always did, and DiaCraft's own data says the rest (no `.odg` of the corpus has one on a page, so a page is written no element of its own).
+    // page keeps its elements as it always did, and RDrawCraft's own data says the rest (no `.odg` of the corpus has one on a page, so a page is written no element of its own).
     alt::find(names, el).put(r, &mut sheet)?;
     let name = attrs.peek(Ns::Draw, "name").map_or_else(|| format!("Page-{}", ordinal + 1), str::to_owned);
-    // What DiaCraft's document file says of the groups of this page, found by the page's name and its number among the pages of that name.
+    // What RDrawCraft's document file says of the groups of this page, found by the page's name and its number among the pages of that name.
     let groups = r.groups.take_page(&name);
     let mut pcx = PageCx {
         height,
@@ -683,12 +683,12 @@ fn read_page<'t>(
     let mut page = Page::new(0, &name);
     page.sheet = Arc::new(sheet);
     page.shapes = SharedVec::from_vec(read.shapes);
-    page.connects = diacraft_doc::Connects::from_vec(read.connects);
+    page.connects = rdrawcraft_doc::Connects::from_vec(read.connects);
     // Charged before they are kept: a pair of strings for each attribute but the name, and every attribute's bytes (the name is the page's).
     let kept = attrs.iter().filter(|a| !(a.ns == Ns::Draw && a.local == "name")).count();
     r.take_items(kept.saturating_mul(2) + 1)?;
     r.take_bytes(attrs.iter().map(|a| a.name.len() + a.value.len()).sum())?;
-    let mut raw = diacraft_doc::RawAttrs::new();
+    let mut raw = rdrawcraft_doc::RawAttrs::new();
     for a in attrs.iter() {
         if !(a.ns == Ns::Draw && a.local == "name") {
             raw.push(a.name, a.value);
@@ -723,8 +723,8 @@ const PAGE_CELLS: [&str; 7] =
 fn keep_page_markup(
     r: &mut Reader,
     page: &mut Page,
-    passthrough: diacraft_doc::Passthrough,
-    raw: diacraft_doc::RawAttrs,
+    passthrough: rdrawcraft_doc::Passthrough,
+    raw: rdrawcraft_doc::RawAttrs,
     odf: PageOdf<'_>,
 ) -> Result<(), OdgError> {
     let master_page: Option<Arc<str>> = odf.written_master.map(Arc::from).or_else(|| odf.master.and_then(|m| m.name.clone()));
@@ -735,10 +735,10 @@ fn keep_page_markup(
     r.take_items(super::cost::EXT_PAGE)?;
     // The name the page wrote is a string of its own.
     r.take_bytes(odf.written_master.map_or(0, str::len))?;
-    let stamp = has_odf.then(|| diacraft_doc::stamp_cells(&page.sheet, &PAGE_CELLS));
+    let stamp = has_odf.then(|| rdrawcraft_doc::stamp_cells(&page.sheet, &PAGE_CELLS));
     let data = page.ext.make_mut();
     data.odf = OdfPage {
-        kept: diacraft_doc::Kept { raw, kept: passthrough },
+        kept: rdrawcraft_doc::Kept { raw, kept: passthrough },
         master_page,
         layout: odf.master.and_then(|m| m.layout.clone()),
         master_page_attrs: odf.master.map(|m| m.attrs.clone()).unwrap_or_default(),
@@ -759,7 +759,7 @@ pub(crate) fn assemble(
     pages: Vec<PageOut>,
     masters: Vec<MasterOut>,
 ) -> Result<(), OdgError> {
-    let most = r.limits.max_pages.min(diacraft_doc::MAX_PAGES);
+    let most = r.limits.max_pages.min(rdrawcraft_doc::MAX_PAGES);
     let backgrounds = masters.iter().filter(|m| m.background.is_some()).count();
     if pages.len().saturating_add(backgrounds) > most {
         return Err(OdgError::Limit { kind: LimitKind::Pages, max: most as u64 });

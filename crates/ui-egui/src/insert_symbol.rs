@@ -10,11 +10,11 @@
 //! no box, at the end of its text. The engine's `text.insert` makes the edit (one undo step, "Insert text"), and `shape.set_text` with a range when characters are selected. The window
 //! commands are `window.symbols {close?}` (the dialog) and `window.symbol {text}` (a symbol at once, as a menu row does).
 
-use diacraft_engine::{EngineError, Result};
 use egui::{Context, CornerRadius, Id, Key, Modifiers, RichText, Sense, Stroke, StrokeKind, vec2};
+use rdrawcraft_engine::{EngineError, Result};
 use serde_json::{Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::insert_links::{heading, list_row};
 use crate::theme::{self, Tokens, size};
 
@@ -48,7 +48,7 @@ fn bad(cmd: &str, msg: impl Into<String>) -> EngineError {
     EngineError::BadParams { cmd: cmd.to_owned(), msg: msg.into() }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The dialog's state for the window state and the tests: `null` when it is closed.
     pub(crate) fn symbol_state(&self) -> Value {
         let Some(d) = &self.ui.insert.symbol else { return Value::Null };

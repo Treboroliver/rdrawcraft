@@ -1,7 +1,7 @@
 //! The items the reader charges for shapes of the kinds a LibreOffice drawing holds, measured so that the capacity change of the task can be named (`--ignored`,
 //! `--nocapture`). The same file is run on the commit before the task for the figure "before".
 
-use diacraft_odg::{Limits, read};
+use rdrawcraft_odg::{Limits, read};
 
 use crate::drawing::Drawing;
 

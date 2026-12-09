@@ -8,7 +8,7 @@ use std::sync::{Arc, Mutex, PoisonError};
 
 use egui::Context;
 
-use crate::DiacraftApp;
+use crate::RdrawcraftApp;
 use crate::save::Then;
 
 const MAX_PENDING: usize = 64;
@@ -50,14 +50,14 @@ impl DocumentOpens {
             if bytes.len() <= MAX_PATH_BYTES && path.is_absolute() && !bytes.contains(&0) {
                 Request::Open(path.to_owned())
             } else {
-                Request::Refused("The desktop sent a file path DiaCraft cannot open.".to_owned())
+                Request::Refused("The desktop sent a file path RDrawCraft cannot open.".to_owned())
             }
         });
     }
 
     /// Preserve the native decoder's refusal in the same order as the files it could deliver.
     pub fn reject(&self, reason: &str) {
-        self.enqueue(|| Request::Refused(format!("The desktop could not deliver a file. {}", diacraft_engine::shown(reason, 240))));
+        self.enqueue(|| Request::Refused(format!("The desktop could not deliver a file. {}", rdrawcraft_engine::shown(reason, 240))));
     }
 
     fn enqueue(&self, request: impl FnOnce() -> Request) {
@@ -84,7 +84,7 @@ impl DocumentOpens {
     }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Attach the window to this launch's queue. A file received before this call is still pending.
     pub fn with_document_opens(mut self, opens: DocumentOpens, ctx: &Context) -> Self {
         opens.0.lock().unwrap_or_else(PoisonError::into_inner).wake = Some(ctx.clone());
@@ -146,11 +146,12 @@ mod tests {
     fn a_bad_path_is_reported_in_order_and_never_reinterpreted_as_a_local_name() {
         let opens = DocumentOpens::default();
         let root = std::env::current_dir().unwrap();
-        for path in [PathBuf::new(), PathBuf::from("https://example.org/a.diacraft"), root.join("bad\0name"), root.join("x".repeat(MAX_PATH_BYTES))] {
+        for path in [PathBuf::new(), PathBuf::from("https://example.org/a.rdrawcraft"), root.join("bad\0name"), root.join("x".repeat(MAX_PATH_BYTES))]
+        {
             opens.push(&path);
             assert!(matches!(opens.next(), Some(Request::Refused(_))));
         }
-        let path = root.join("Café + 100%20 #.diacraft");
+        let path = root.join("Café + 100%20 #.rdrawcraft");
         opens.push(&path);
         assert_eq!(opens.next(), Some(Request::Open(path)));
     }
@@ -161,7 +162,7 @@ mod tests {
 
         let opens = DocumentOpens::default();
         let ctx = Context::default();
-        let _app = DiacraftApp::new(diacraft_engine::Session::new(), None).with_document_opens(opens.clone(), &ctx);
+        let _app = RdrawcraftApp::new(rdrawcraft_engine::Session::new(), None).with_document_opens(opens.clone(), &ctx);
         for _ in 0..4 {
             let mut frame = ctx.run_ui(egui::RawInput::default(), |_| {});
             frame.textures_delta.clear();
@@ -169,7 +170,7 @@ mod tests {
         let woke = Arc::new(AtomicBool::new(false));
         let called = Arc::clone(&woke);
         ctx.set_request_repaint_callback(move |_| called.store(true, Ordering::SeqCst));
-        let path = std::env::current_dir().unwrap().join("warm.diacraft");
+        let path = std::env::current_dir().unwrap().join("warm.rdrawcraft");
         opens.push(&path);
         opens.reject("not a local file URL");
         assert!(woke.load(Ordering::SeqCst), "a parked event loop must receive a repaint request");
@@ -182,7 +183,7 @@ mod tests {
     fn non_utf8_file_names_reach_the_reader_byte_for_byte() {
         use std::os::unix::ffi::OsStrExt;
         let opens = DocumentOpens::default();
-        let path = Path::new(std::ffi::OsStr::from_bytes(b"/test/A\xff.diacraft"));
+        let path = Path::new(std::ffi::OsStr::from_bytes(b"/test/A\xff.rdrawcraft"));
         opens.push(path);
         assert_eq!(opens.next(), Some(Request::Open(path.to_owned())));
     }

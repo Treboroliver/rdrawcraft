@@ -3,8 +3,8 @@
 //! each read back with this crate's reader and checked byte by byte against the APPNOTE's layout of the headers (section 4.3.7 for the
 //! local header, 4.3.12 for a central row, 4.3.16 for the end record).
 
-use diacraft_container::zip::{Archive, ArchiveWriter, Method};
-use diacraft_container::{Limits, Work};
+use rdrawcraft_container::zip::{Archive, ArchiveWriter, Method};
+use rdrawcraft_container::{Limits, Work};
 
 use crate::read_all;
 use crate::zipbuild::{Item, build};
@@ -287,7 +287,7 @@ fn an_entry_up_to_4_mib_is_deflated_at_the_default_level_and_a_larger_one_at_the
 /// the reader keeps as the bytes it is) made the save refused. `add_smallest` stores such an entry, and so does `pack`; the entry is read back, whole.
 #[test]
 fn an_entry_that_deflate_would_make_past_the_ratio_the_reader_holds_is_stored_by_add_smallest_and_packs_the_same() {
-    use diacraft_container::zip::{Pack, pack};
+    use rdrawcraft_container::zip::{Pack, pack};
     let past = b"<a/>".repeat(262_144);
     let packed = deflated(&past, flate2::Compression::default()).len() as u64;
     assert!(past.len() as u64 > 1_000 * packed, "the vector is past the ratio ({} bytes from {packed})", past.len());
@@ -418,7 +418,7 @@ fn an_archive_holds_at_most_what_a_plain_end_record_counts() {
 fn what_is_written_is_what_the_reader_counts() {
     let zip = drawing();
     let mut work = Work::default();
-    let archive = Archive::read_with(&zip, &Limits::default(), &mut diacraft_container::zip::Plain::new(&Limits::default()), &mut work).unwrap();
+    let archive = Archive::read_with(&zip, &Limits::default(), &mut rdrawcraft_container::zip::Plain::new(&Limits::default()), &mut work).unwrap();
     assert_eq!(work.rows, 5);
     assert_eq!(work.extra_records, 0, "no extra field anywhere");
     // One local header for each row to lay them out, and one more for each entry kept.
@@ -436,11 +436,11 @@ fn at_level(data: &[u8], level: u32) -> Vec<u8> {
 }
 
 /// `add_at_level` and `pack` of a level deflate whatever the size and whatever the gain (the same model gives the same bytes), but **an entry that the level would
-/// make a thousand times smaller and more is stored**: this crate's reader refuses such an entry, and a `.diacraft` file with a part of one repeated pattern (a properties part a VSDX
+/// make a thousand times smaller and more is stored**: this crate's reader refuses such an entry, and a `.rdrawcraft` file with a part of one repeated pattern (a properties part a VSDX
 /// file held as bytes) was refused by its own writer's check. The same data gives the same bytes each time, and the entry reads back.
 #[test]
 fn add_at_level_stores_an_entry_that_the_level_would_make_past_the_ratio_the_reader_holds() {
-    use diacraft_container::zip::{Pack, pack};
+    use rdrawcraft_container::zip::{Pack, pack};
     let past = b"<a/>".repeat(262_144);
     for level in [1u32, 6, 9] {
         let packed = deflated(&past, flate2::Compression::new(level)).len() as u64;
@@ -454,7 +454,7 @@ fn add_at_level_stores_an_entry_that_the_level_would_make_past_the_ratio_the_rea
         let apart = pack("part.xml", &past, Pack::Level(level)).unwrap();
         assert_eq!(apart.method(), Method::Stored, "level {level}: packed apart the same");
     }
-    // At level 6, the one the files of DiaCraft are written at, the vector is past the ratio (or this test looked at nothing).
+    // At level 6, the one the files of RDrawCraft are written at, the vector is past the ratio (or this test looked at nothing).
     assert!(past.len() as u64 > 1_000 * deflated(&past, flate2::Compression::new(6)).len() as u64);
     // What is within the ratio stays deflated at the level, even where it gains little: 64 KiB of the same pattern.
     let under = b"<a/>".repeat(16_384);

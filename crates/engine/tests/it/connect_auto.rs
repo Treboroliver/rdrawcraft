@@ -1,9 +1,9 @@
 //! AutoConnect ("Drop a master on an AutoConnect arrow"): `connector.autoconnect`.
 
-use diacraft_doc::{CellAddr, CellEdit, Document, Owner, Value, WriteOrigin};
-use diacraft_engine::EngineError;
-use diacraft_engine::draw::route::Dir;
-use diacraft_engine::draw::{autoconnect_centre, connection_points, shape_corners};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, Owner, Value, WriteOrigin};
+use rdrawcraft_engine::EngineError;
+use rdrawcraft_engine::draw::route::Dir;
+use rdrawcraft_engine::draw::{autoconnect_centre, connection_points, shape_corners};
 use serde_json::json;
 
 use crate::connect_style::cell;
@@ -103,9 +103,14 @@ fn a_chosen_master_is_dropped_beside_the_shape_as_shape_drop_would_and_the_page_
     let a = drop_shape(&mut s, "rectangle", 3.0, 4.0);
     // The page's AvenueSizeX is 2: the gap there.
     s.edit("avenue", |d| {
-        d.write_cell(&diacraft_doc::SheetRef::Page(1), &CellAddr::direct("AvenueSizeX"), CellEdit::Value(Value::from_text("2")), WriteOrigin::Drawing)
-            .map(|_| ())
-            .map_err(|e| EngineError::Internal { cmd: "test".into(), msg: e.to_string() })
+        d.write_cell(
+            &rdrawcraft_doc::SheetRef::Page(1),
+            &CellAddr::direct("AvenueSizeX"),
+            CellEdit::Value(Value::from_text("2")),
+            WriteOrigin::Drawing,
+        )
+        .map(|_| ())
+        .map_err(|e| EngineError::Internal { cmd: "test".into(), msg: e.to_string() })
     })
     .unwrap();
     let r = run(&mut s, "connector.autoconnect", json!({"from": a, "direction": "right", "master": "ellipse"}));

@@ -1,11 +1,11 @@
 //! Turned shapes: `shape.place` and `snap.at` use the box `shape.move` uses, and a turned shape far from the
 //! origin is still turned (review L7).
 
-use diacraft_doc::{Document, RowKey};
-use diacraft_engine::draw::{Turn, connection_points, drop_shape, rotate_shapes};
-use diacraft_engine::snap::{Axis, Rect, SnapPage, Target, bounds_of, box_of};
-use diacraft_engine::stencil::find_master;
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Document, RowKey};
+use rdrawcraft_engine::draw::{Turn, connection_points, drop_shape, rotate_shapes};
+use rdrawcraft_engine::snap::{Axis, Rect, SnapPage, Target, bounds_of, box_of};
+use rdrawcraft_engine::stencil::find_master;
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 use serde_json::json;
 
 use super::snap_review_fixes::{ask, near, page_of, session_of, vector_settings};
@@ -237,7 +237,7 @@ fn group_of(members: u32) -> ShapeBuilder {
 
 #[test]
 fn a_turned_group_of_more_shapes_than_the_cap_is_a_cut_of_the_page_and_the_result_says_so() {
-    let cap = u32::try_from(diacraft_engine::snap::MAX_BOX_MEMBERS).unwrap();
+    let cap = u32::try_from(rdrawcraft_engine::snap::MAX_BOX_MEMBERS).unwrap();
     // The group and 255 members are 256 shapes: the cap, and paid for. One member more is a cut, counted by the page and told by the result.
     for (members, cut) in [(cap - 1, false), (cap, true)] {
         let doc = page_of_shapes(vec![group_of(members)]);
@@ -256,7 +256,7 @@ fn a_turned_group_of_more_shapes_than_the_cap_is_a_cut_of_the_page_and_the_resul
 #[test]
 fn a_target_the_budget_could_not_pay_for_is_told_by_every_query_of_a_drag_not_only_the_first() {
     // The targets are kept on the page for a drag: the second query is told from the kept set, with its count.
-    use diacraft_engine::snap::{Query, Subject, Use, snap};
+    use rdrawcraft_engine::snap::{Query, Subject, Use, snap};
     let (doc, _) = super::snap_review_fixes::budget_spent_by(512);
     let page = SnapPage::read(&doc, 1).unwrap();
     let query = Query {

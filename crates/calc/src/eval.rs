@@ -10,7 +10,7 @@
 //!
 //! **Hostile input.** A formula and a document are as hostile as the file they came from. Every node and every cell read costs a step
 //! of the [`Budget`], and a spent budget, a cycle and a chain deeper than [`MAX_NATIVE_DEPTH`] give [`LOOP_ERROR`] and are counted in
-//! [`EvalStats`]. Native recursion follows the nesting of one formula (at most `diacraft_formula::MAX_NESTING`) and a left-leaning
+//! [`EvalStats`]. Native recursion follows the nesting of one formula (at most `rdrawcraft_formula::MAX_NESTING`) and a left-leaning
 //! chain `a+b+c+...` is walked in a loop; a chain of cells in Live mode is walked with an explicit stack (`cells::prewarm`).
 
 use std::cell::RefCell;
@@ -18,9 +18,9 @@ use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use diacraft_doc::{CellAddr, Document, Owner, Rebind, Resolver, SectionKey, SheetRef};
-use diacraft_formula::{BinaryOp, Call, Expr, Number, UnaryOp, currency_by_code};
-use diacraft_units::{Quantity, Unit};
+use rdrawcraft_doc::{CellAddr, Document, Owner, Rebind, Resolver, SectionKey, SheetRef};
+use rdrawcraft_formula::{BinaryOp, Call, Expr, Number, UnaryOp, currency_by_code};
+use rdrawcraft_units::{Quantity, Unit};
 
 use crate::cells::{CellEval, CellKey};
 use crate::ops;
@@ -551,9 +551,9 @@ pub struct Evaluator<'d, 'c> {
     pub(crate) row_names: HashMap<(SheetRef, SectionKey), Rc<RowNames>>,
     /// The group whose scheme cells a shape reads in place of the page's, for a shape in a group (`fn_color.rs`).
     pub(crate) scheme_groups: HashMap<SheetRef, Option<SheetRef>>,
-    /// The drawing's language (`diacraft_doc::lang::document_language`), which a run with no `LangID` anywhere is in: read the first time a measure needs it
+    /// The drawing's language (`rdrawcraft_doc::lang::document_language`), which a run with no `LangID` anywhere is in: read the first time a measure needs it
     /// (`fn_measure.rs`), as the renderer reads it once a frame.
-    pub(crate) document_language: std::cell::OnceCell<diacraft_doc::lang::Tag>,
+    pub(crate) document_language: std::cell::OnceCell<rdrawcraft_doc::lang::Tag>,
     /// The styles that can give a sheet a formula the listing of the sheets that name a page or the graph of a page looks at, found when first asked (`pages.rs`).
     pub(crate) style_reach: Option<Rc<crate::pages::StyleReach>>,
     depth: usize,
@@ -918,11 +918,11 @@ pub(crate) fn literal_number(n: &Number) -> Value {
             Number::Implicit { value, unit, measure } => {
                 let q = Quantity::from_value(value, unit);
                 let shown_in = match measure {
-                    diacraft_formula::ImplicitMeasure::Angle => Unit::AngleDefault,
-                    diacraft_formula::ImplicitMeasure::Drawing => Unit::DrawingDefault,
-                    diacraft_formula::ImplicitMeasure::Duration => Unit::DurationDefault,
-                    diacraft_formula::ImplicitMeasure::Page => Unit::PageDefault,
-                    diacraft_formula::ImplicitMeasure::Type => Unit::TypeDefault,
+                    rdrawcraft_formula::ImplicitMeasure::Angle => Unit::AngleDefault,
+                    rdrawcraft_formula::ImplicitMeasure::Drawing => Unit::DrawingDefault,
+                    rdrawcraft_formula::ImplicitMeasure::Duration => Unit::DurationDefault,
+                    rdrawcraft_formula::ImplicitMeasure::Page => Unit::PageDefault,
+                    rdrawcraft_formula::ImplicitMeasure::Type => Unit::TypeDefault,
                 };
                 Value::Number(Quantity::with_dim(q.stored, shown_in, q.dim()))
             }

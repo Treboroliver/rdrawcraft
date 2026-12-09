@@ -2,10 +2,10 @@
 //! drawing area; the window's drags sent with the engine's `snap`, glued to guides, previewed where they land. The pointer and the keys are given
 //! to egui as a person's would be, every window has the manual clock, and what is checked is the document the commands changed.
 
-use diacraft_engine::snap::Axis;
-use diacraft_engine::snap::box_of;
-use diacraft_engine::snap::guides::{GuideInfo, list_guides};
 use egui::{Key, Modifiers, Pos2, vec2};
+use rdrawcraft_engine::snap::Axis;
+use rdrawcraft_engine::snap::box_of;
+use rdrawcraft_engine::snap::guides::{GuideInfo, list_guides};
 use serde_json::json;
 
 use crate::editing::{at, click_at, drag_tile_to, drag_with, edit_window, key, shape_ids};
@@ -169,7 +169,7 @@ fn a_shape_dragged_near_a_guide_snaps_and_is_glued_where_the_preview_showed() {
     assert!(preview.snap, "the release sends snap");
     assert!(
         preview.marks.iter().any(
-            |m| matches!(m, diacraft_ui_egui::edit::snapping::Mark::Line { shape: Some(g), targets, .. } if *g == guide && targets.contains(&diacraft_engine::snap::Target::Guide))
+            |m| matches!(m, rdrawcraft_ui_egui::edit::snapping::Mark::Line { shape: Some(g), targets, .. } if *g == guide && targets.contains(&rdrawcraft_engine::snap::Target::Guide))
         ),
         "the guide is drawn as what it snapped to: {:?}",
         preview.marks
@@ -310,8 +310,8 @@ fn a_metric_drawing_at_one_to_a_hundred_places_guides_and_grid_at_its_scale() {
     run_command(&mut w, "page.scale", json!({"preset": "metric_1_100"}));
     run_command(&mut w, "view.zoom", json!({"percent": 100}));
     let page = page_id(&w);
-    let settings = diacraft_ui_egui::canvas::page_drawing::page_settings(w.state().session().document().unwrap(), page).unwrap();
-    assert_eq!(settings.ruler_unit, diacraft_units::Unit::Millimetre);
+    let settings = rdrawcraft_ui_egui::canvas::page_drawing::page_settings(w.state().session().document().unwrap(), page).unwrap();
+    assert_eq!(settings.ruler_unit, rdrawcraft_units::Unit::Millimetre);
     assert!(near(settings.drawing_scale, 0.01, 1e-9), "{settings:?}");
     // The grid in the drawing's millimetres at its scale: at 96 points to a paper inch a drawing millimetre is 0.038 points, so the major is
     // 1,000 mm and the finest 500 mm, 0.197 inch of paper (the window's own grid drew 0.25 paper inch, which knew nothing of the scale).
@@ -326,7 +326,7 @@ fn a_metric_drawing_at_one_to_a_hundred_places_guides_and_grid_at_its_scale() {
     assert_eq!(made.len(), 1);
     assert!(near(made[0].at, 2.0, 1e-4), "{made:?}");
     let doc = w.state().session().document().unwrap();
-    let pin = diacraft_engine::draw::shape_frame(doc, page, made[0].id).unwrap().pin_x;
+    let pin = rdrawcraft_engine::draw::shape_frame(doc, page, made[0].id).unwrap().pin_x;
     assert!(near(pin, 200.0, 1e-2), "the guide's PinX is in drawing inches: {pin}");
     let summary = w.state().selection_summary().unwrap();
     assert!(summary.starts_with("Vertical guide at 50") && summary.ends_with(" mm"), "the ruler's reading: {summary}");
@@ -415,7 +415,7 @@ fn a_guide_undone_is_no_longer_selected_and_the_window_survives_hostile_moves() 
 
 #[test]
 fn shapes_divider_drag_resizes_without_creating_a_guide_and_ruler_middle_still_places_one() {
-    use diacraft_ui_egui::canvas::grid::RULER_THICKNESS;
+    use rdrawcraft_ui_egui::canvas::grid::RULER_THICKNESS;
     for offset in [-2.0, 0.0, 2.0] {
         let mut w = edit_window([1280.0, 900.0]);
         let revision = w.state().session().revision();
@@ -442,7 +442,7 @@ fn shapes_divider_drag_resizes_without_creating_a_guide_and_ruler_middle_still_p
 
 #[test]
 fn collapsed_shapes_preserves_the_full_left_ruler_interaction() {
-    use diacraft_ui_egui::canvas::grid::RULER_THICKNESS;
+    use rdrawcraft_ui_egui::canvas::grid::RULER_THICKNESS;
     let mut w = edit_window([1280.0, 900.0]);
     run_command(&mut w, "window.shapes", json!({"shown": false}));
     let ruler = w.state().element("canvas.ruler.left").unwrap().rect;

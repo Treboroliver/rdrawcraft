@@ -8,7 +8,7 @@
 //! **The text edit is egui's** (the caret, selection and keys, Left and Right by the screen for right-to-left text, an input method's composition), given a galley whose rows and
 //! characters stand where the renderer put them (`galley`), with letters that are never seen. A caret in it is where the drawn text has the character.
 //!
-//! **Look** (owner, 2026-11-27: DiaCraft's colours): the selection is pale blue behind the text, the caret teal, and the text block has a dotted teal outline. The window draws no
+//! **Look** (owner, 2026-11-27: RDrawCraft's colours): the selection is pale blue behind the text, the caret teal, and the text block has a dotted teal outline. The window draws no
 //! box over the shape. A shape or block turned on the page is edited upright over its middle.
 //!
 //! **After the edit ends** the page's new picture comes from a thread of its own, so the committed text is drawn over the block until that picture is on the screen (`Linger`): the
@@ -19,14 +19,14 @@ use std::ops::RangeInclusive;
 use std::sync::Arc;
 use std::time::Duration;
 
-use diacraft_engine::Session;
-use diacraft_engine::doc::Document;
-use diacraft_engine::draw::{set_text_range, shown_text_view};
-use diacraft_engine::measure::SharedFonts;
-use diacraft_render::{Laid, Limits, Renderer, ShapeText, View};
 use egui::text::{LayoutJob, TextFormat};
 use egui::{Color32, ColorImage, Context, Galley, Painter, Pos2, Rect, Shape, Stroke, TextureHandle, TextureOptions, Ui, pos2, vec2};
 use kurbo::{Affine, Point, Rect as PaperRect};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::doc::Document;
+use rdrawcraft_engine::draw::{set_text_range, shown_text_view};
+use rdrawcraft_engine::measure::SharedFonts;
+use rdrawcraft_render::{Laid, Limits, Renderer, ShapeText, View};
 
 use super::Cx;
 use super::bidi_text::{self, EditorLook};
@@ -353,7 +353,7 @@ struct Drawing {
 }
 
 /// What draws each laid character of a line, by its place among the line's characters: one walk of the line's glyphs.
-fn drawings(line: &diacraft_render::Line) -> Vec<Option<Drawing>> {
+fn drawings(line: &rdrawcraft_render::Line) -> Vec<Option<Drawing>> {
     let from = line.chars.start;
     let mut out: Vec<Option<Drawing>> = vec![None; line.chars.len()];
     for run in &line.runs {
@@ -375,7 +375,7 @@ fn drawings(line: &diacraft_render::Line) -> Vec<Option<Drawing>> {
 
 /// Where each character of a row stands along the block, `(left, right)` in paper inches, and whether it is drawn light: its share of the cluster of glyphs that draws it; a
 /// character with no glyph (a tab, a space at a wrap) takes the room to the next that has one.
-fn boxes(line: &diacraft_render::Line, row: &[char], laid: &dyn Fn(usize) -> usize, first: usize) -> Vec<(f64, f64, bool)> {
+fn boxes(line: &rdrawcraft_render::Line, row: &[char], laid: &dyn Fn(usize) -> usize, first: usize) -> Vec<(f64, f64, bool)> {
     let drawn = drawings(line);
     let rtl = |c: char| bidi_text::is_right_to_left(c) || (line.rtl && !c.is_alphanumeric());
     let found: Vec<Option<(f64, f64, bool)>> = row
@@ -567,7 +567,7 @@ fn pixel_axis(min: f32, max: f32, ppp: f32) -> Option<(RangeInclusive<f32>, u32,
 }
 
 /// Keeps `slot` as the texture `name` holding `rendered`.
-fn upload(ctx: &Context, slot: &mut Option<Drawn>, name: &str, of: Of, rect: Rect, rendered: diacraft_render::Rendered) {
+fn upload(ctx: &Context, slot: &mut Option<Drawn>, name: &str, of: Of, rect: Rect, rendered: rdrawcraft_render::Rendered) {
     let size = [rendered.width as usize, rendered.height as usize];
     if rendered.rgba_premul.len() != size[0].saturating_mul(size[1]).saturating_mul(4) || rendered.rgba_premul.is_empty() {
         *slot = None;

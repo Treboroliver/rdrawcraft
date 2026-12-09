@@ -6,10 +6,10 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
-use diacraft_doc::Document;
-use diacraft_render::{Cancel, Limits, Renderer, SkipKind, View};
-use diacraft_testkit::build::ShapeBuilder;
 use kurbo::Affine;
+use rdrawcraft_doc::Document;
+use rdrawcraft_render::{Cancel, Limits, Renderer, SkipKind, View};
+use rdrawcraft_testkit::build::ShapeBuilder;
 
 use crate::support::*;
 
@@ -111,7 +111,7 @@ fn a_view_that_would_overflow_a_pixel_buffer_is_refused_with_a_reason() {
 #[test]
 fn a_page_of_a_size_no_buffer_could_hold_still_renders_the_part_in_view() {
     // A page of 1e9 inches, seen through a 100 pixel window at the origin.
-    let p = diacraft_testkit::build::PageBuilder::new()
+    let p = rdrawcraft_testkit::build::PageBuilder::new()
         .cell("PageWidth", "1e9")
         .cell("PageHeight", "1e9")
         .cell("PageScale", "1")
@@ -137,7 +137,7 @@ fn many_text_blocks_of_letters_no_face_draws_cost_a_bounded_time_and_are_counted
                 rect(i + 1, f64::from(i % 10) * 0.39, f64::from(i / 10) * 0.39, 0.38, 0.38).text(&format!("{i:04}{text}")).row_cell(
                     "Character",
                     None,
-                    diacraft_doc::RowKey::Ix(0),
+                    rdrawcraft_doc::RowKey::Ix(0),
                     "Size",
                     "0.05",
                 )
@@ -167,8 +167,8 @@ fn a_cycle_of_background_pages_a_dangling_master_and_a_style_loop_end() {
     let dangling = ShapeBuilder::new(9).master(77).cell("PinX", "2").cell("PinY", "2").cell("Width", "1").cell("Height", "1");
     let looped = rect(10, 2.0, 2.0, 1.0, 1.0).links(Some(5), Some(5), Some(5));
     let doc = base()
-        .style(5, diacraft_testkit::build::StyleBuilder::new().links(Some(6), Some(6), Some(6)))
-        .style(6, diacraft_testkit::build::StyleBuilder::new().links(Some(5), Some(5), Some(5)))
+        .style(5, rdrawcraft_testkit::build::StyleBuilder::new().links(Some(6), Some(6), Some(6)))
+        .style(6, rdrawcraft_testkit::build::StyleBuilder::new().links(Some(5), Some(5), Some(5)))
         .page(1, a.shape(dangling).shape(looped))
         .page(2, b)
         .build();
@@ -202,7 +202,7 @@ fn text_with_a_hostile_width_and_size_still_ends() {
         let sb = rect(1, 1.0, 1.0, 2.0, 2.0).cell("TxtWidth", w).cell("TxtHeight", w).text("Hello world, a label that wraps").row_cell(
             "Character",
             None,
-            diacraft_doc::RowKey::Ix(0),
+            rdrawcraft_doc::RowKey::Ix(0),
             "Size",
             size,
         );

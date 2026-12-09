@@ -1,6 +1,6 @@
 //! Paragraph settings: and the vectors of the `Paragraph` cells.
 
-use diacraft_text::{BlockFormat, CharFormat, ParaFormat, lay_out};
+use rdrawcraft_text::{BlockFormat, CharFormat, ParaFormat, lay_out};
 
 use crate::{baselines, cf, close, em_db, glyph_count, lay_text, left, line_text, pt, run};
 
@@ -12,7 +12,7 @@ fn top_block(width: f64) -> (BlockFormat, Option<f64>) {
     (BlockFormat { vertical_align: 0, height: Some(2.0), ..BlockFormat::default() }, Some(width))
 }
 
-fn step(laid: &diacraft_text::Laid) -> f64 {
+fn step(laid: &rdrawcraft_text::Laid) -> f64 {
     let b = baselines(laid);
     b[0] - b[1]
 }
@@ -200,7 +200,7 @@ fn the_paragraph_takes_its_format_from_the_run_holding_its_last_character() {
 #[test]
 fn flags_a_right_to_left_paragraph_orders_its_letters_right_to_left() {
     // Only 1 is right to left, so Hebrew letters, which are right to left anyway, make the order visible in `gid`s.
-    let he = diacraft_fonts::synth::SynthFont::new("He").chars("אבג", 1000).ascii(1000);
+    let he = rdrawcraft_fonts::synth::SynthFont::new("He").chars("אבג", 1000).ascii(1000);
     let db = crate::db(std::slice::from_ref(&he));
     let c = CharFormat { size: 0.1, ..cf("He", 0.0) };
     let block = BlockFormat { vertical_align: 0, height: Some(1.0), ..BlockFormat::default() };

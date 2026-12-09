@@ -3,8 +3,8 @@
 //! background page's own number. A field the refresh does change keeps its element in the file: the splice writes it again around the new characters
 //! (`crates/odg/src/write/zero.rs`). The drawings are written by hand (`odg_build`), a package and a flat file.
 
-use diacraft_doc::{Owner, TextPart};
-use diacraft_engine::Session;
+use rdrawcraft_doc::{Owner, TextPart};
+use rdrawcraft_engine::Session;
 use serde_json::{Value as Json, json};
 
 use crate::odg_build::{DRAWING, Dir, Drawing, open_bytes_in, package, part_of, rect};
@@ -63,7 +63,7 @@ fn date_value(value: &str) -> ValueCell {
 /// The `.vsdx` the session saves to: the bytes of its first page.
 fn first_page_as_vsdx(s: &mut Session, dir: &Dir) -> String {
     run(s, "file.save_as", json!({ "path": dir.path("across.vsdx") }));
-    let package = diacraft_opc::Package::read(&dir.read("across.vsdx"), &diacraft_opc::Limits::default()).expect("a package");
+    let package = rdrawcraft_opc::Package::read(&dir.read("across.vsdx"), &rdrawcraft_opc::Limits::default()).expect("a package");
     let name = package.parts().find(|p| p.ends_with("/pages/page1.xml")).expect("a page part").to_owned();
     String::from_utf8(package.part(&name).expect("the part").to_vec()).expect("text")
 }
@@ -142,14 +142,14 @@ fn each_form_of_a_date_value_and_of_a_time_value_is_read_and_any_other_is_not() 
     }
 }
 
-/// A save as an `.odg` from the drawing of a `.diacraft` file keeps the field's element with its value, and the file reads as the same field.
+/// A save as an `.odg` from the drawing of a `.rdrawcraft` file keeps the field's element with its value, and the file reads as the same field.
 #[test]
-fn a_date_fields_element_and_value_survive_a_save_as_odg_through_a_diacraft_file() {
+fn a_date_fields_element_and_value_survive_a_save_as_odg_through_a_rdrawcraft_file() {
     let dir = Dir::new();
     let mut s = open_bytes_in(&dir, "dated.odg", &dated_bytes(DATE, None));
-    run(&mut s, "file.save_as", json!({ "path": dir.path("between.diacraft") }));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("between.rdrawcraft") }));
     let mut native = Session::new();
-    run(&mut native, "file.open", json!({ "path": dir.path("between.diacraft") }));
+    run(&mut native, "file.open", json!({ "path": dir.path("between.rdrawcraft") }));
     let saved = run(&mut native, "file.save_as", json!({ "path": dir.path("back.odg") }));
     assert_eq!(checked_classes(&saved), json!([]), "{saved}");
     let content = part_of(&dir.read("back.odg"), "content.xml");
@@ -162,7 +162,7 @@ fn a_date_fields_element_and_value_survive_a_save_as_odg_through_a_diacraft_file
 /// A date value may use a different prefix from its field. Both the local binding and the one inherited from the root survive each native visit.
 #[test]
 fn aliased_field_values_survive_two_native_visits() {
-    let text_uri = diacraft_container::canon::ODF_TEXT_NAMESPACE;
+    let text_uri = rdrawcraft_container::canon::ODF_TEXT_NAMESPACE;
     for (kind, authored, normalized, local) in
         [("date", "2026-03-04+01:00", "2026-03-04T00:00:00", true), ("time", "15:28:00.250Z", "1899-12-30T15:28:00", false)]
     {
@@ -174,7 +174,7 @@ fn aliased_field_values_survive_two_native_visits() {
         let dir = Dir::new();
         let mut session = open_bytes_in(&dir, "source.fodg", flat.as_bytes());
         for turn in 1..=2 {
-            let native = dir.path(&format!("visit-{turn}.diacraft"));
+            let native = dir.path(&format!("visit-{turn}.rdrawcraft"));
             run(&mut session, "file.save_as", json!({ "path": native }));
             session = Session::new();
             run(&mut session, "file.open", json!({ "path": native }));
@@ -204,12 +204,12 @@ fn checked_classes(saved: &Json) -> Json {
     saved["checked"]["classes"].clone()
 }
 
-/// Opens [`dated_bytes`] of `text`, keeps it as a `.diacraft` drawing, puts `Due ` at the start of its text and saves it as `edited.odg`: what the save said.
+/// Opens [`dated_bytes`] of `text`, keeps it as a `.rdrawcraft` drawing, puts `Due ` at the start of its text and saves it as `edited.odg`: what the save said.
 fn edit_before_the_field(dir: &Dir, text: &str) -> Json {
     let mut s = open_bytes_in(dir, "dated.odg", &dated_bytes(text, None));
-    run(&mut s, "file.save_as", json!({ "path": dir.path("between.diacraft") }));
+    run(&mut s, "file.save_as", json!({ "path": dir.path("between.rdrawcraft") }));
     let mut native = Session::new();
-    run(&mut native, "file.open", json!({ "path": dir.path("between.diacraft") }));
+    run(&mut native, "file.open", json!({ "path": dir.path("between.rdrawcraft") }));
     let (page, id) = {
         let doc = native.document().unwrap();
         let page = doc.pages.iter().find(|p| !p.background).unwrap();

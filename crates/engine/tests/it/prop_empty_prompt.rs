@@ -5,10 +5,10 @@
 //! the case has, with names and values of its own: one shape whose `User` section has the row `Zed` (a `Value` of 0 and an empty `Prompt`) and
 //! whose `Property` section has four rows of `Type` 2, three of them as the case has them and the fourth reading the pin so that a move works it out.
 
-use diacraft_calc::{Budget, EvalOptions, OperandMode, Scope, commit_in, recalc_all_with};
-use diacraft_doc::{CellAddr, Document, Lookup, Owner, RowKey};
-use diacraft_engine::Session;
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape};
+use rdrawcraft_calc::{Budget, EvalOptions, OperandMode, Scope, commit_in, recalc_all_with};
+use rdrawcraft_doc::{CellAddr, Document, Lookup, Owner, RowKey};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape};
 use serde_json::json;
 
 use crate::odg_build::Dir;

@@ -10,8 +10,8 @@ pub(crate) mod shapes_model {
     use std::collections::BTreeMap;
     use std::sync::Arc;
 
-    use diacraft_doc::{Links, Row, Section, Shape, ShapeType};
-    use diacraft_mxfile::{Limits, Read, read};
+    use rdrawcraft_doc::{Links, Row, Section, Shape, ShapeType};
+    use rdrawcraft_mxfile::{Limits, Read, read};
 
     /// A tolerance for numbers that went through a division by 100.
     const EPS: f64 = 1e-9;
@@ -77,7 +77,7 @@ pub(crate) mod shapes_model {
         }
 
         pub(crate) fn o(&self, name: &str) -> Option<f64> {
-            self.0.sheet.cells.get(name).and_then(|c| c.value.as_ref()).and_then(diacraft_doc::Value::number)
+            self.0.sheet.cells.get(name).and_then(|c| c.value.as_ref()).and_then(rdrawcraft_doc::Value::number)
         }
 
         pub(crate) fn n(&self, name: &str) -> f64 {
@@ -139,7 +139,7 @@ pub(crate) mod shapes_model {
     impl G {
         /// `NoFill`, `NoLine` and `NoShow`: 1 only when the section holds the cell with value 1.
         pub(crate) fn flag(&self, name: &str) -> bool {
-            self.section.cells.get(name).and_then(|c| c.value.as_ref()).and_then(diacraft_doc::Value::number) == Some(1.0)
+            self.section.cells.get(name).and_then(|c| c.value.as_ref()).and_then(rdrawcraft_doc::Value::number) == Some(1.0)
         }
 
         pub(crate) fn rows(&self) -> Vec<R> {
@@ -151,7 +151,7 @@ pub(crate) mod shapes_model {
                     cells: row
                         .cells
                         .iter()
-                        .filter_map(|(k, c)| c.value.as_ref().and_then(diacraft_doc::Value::number).map(|n| (k.as_str().to_owned(), n)))
+                        .filter_map(|(k, c)| c.value.as_ref().and_then(rdrawcraft_doc::Value::number).map(|n| (k.as_str().to_owned(), n)))
                         .collect(),
                     formulas: row.cells.iter().filter_map(|(k, c)| c.formula.text().map(|f| (k.as_str().to_owned(), f.to_owned()))).collect(),
                 })

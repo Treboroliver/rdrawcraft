@@ -1,7 +1,7 @@
 //! The shapes a command names are found in **one walk of the page**, and not one walk each (after the cost class measured): every
 //! command below is run on the most ids it takes (4,096, or the cap of its own) spread from the first shape of a page of 30,000 to its last, the selection
 //! that costs most to find one by one (each is found after about half the page). Two counts that do not move with the load of the machine hold each to it:
-//! the shapes `Document::find_shape` visited (`diacraft_doc::work`: a search of the page from its top for one `ID`), which must be none, and the shapes the
+//! the shapes `Document::find_shape` visited (`rdrawcraft_doc::work`: a search of the page from its top for one `ID`), which must be none, and the shapes the
 //! walks of `draw/scan.rs` visited (`NODES_WALKED`), which must be a few walks of the page and not one for each shape named. Before the fix each of these
 //! commands visited about 58 million shapes in `find_shape` (4,096 searches of half the page), and some twice that.
 
@@ -9,7 +9,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Shape, ShapeList};
+use rdrawcraft_doc::{Document, Shape, ShapeList};
 use serde_json::{Value, json};
 
 use super::NODES_WALKED;
@@ -75,13 +75,13 @@ fn spread(ids: &[u32], count: usize) -> Vec<u32> {
 
 /// Starts both counts over.
 fn reset() {
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     NODES_WALKED.with(|c| c.set(0));
 }
 
 /// The shapes `find_shape` visited and the shapes the walks of the page visited, since [`reset`].
 fn counts() -> (u64, usize) {
-    (diacraft_doc::work::finds_visited(), NODES_WALKED.with(std::cell::Cell::get))
+    (rdrawcraft_doc::work::finds_visited(), NODES_WALKED.with(std::cell::Cell::get))
 }
 
 /// Runs a command on the session, counted, and takes its edit back (when it made one), so that the next command finds the page as it was.
@@ -193,8 +193,8 @@ fn a_reset_of_connectors_tells_what_changed_with_one_walk_of_the_page() {
                     return Arc::clone(shape);
                 }
                 let mut shape = (**shape).clone();
-                let held = diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("3"));
-                Arc::make_mut(&mut shape.sheet).cells.insert(diacraft_doc::CellName::new("ConFixedCode"), held);
+                let held = rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("3"));
+                Arc::make_mut(&mut shape.sheet).cells.insert(rdrawcraft_doc::CellName::new("ConFixedCode"), held);
                 Arc::new(shape)
             })
             .collect();
@@ -253,7 +253,7 @@ fn callouts_for_many_shapes_follow_the_theme_and_join_the_active_layers_in_one_p
     // `cmd/callout.rs::insert`: each new callout followed the theme (a walk of the page to find it) and joined the active layers (another), one by one.
     let (mut s, all) = page_of(Seed::Rectangle, true);
     let chosen = spread(&all, MAX_IDS);
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     NODES_WALKED.with(|c| c.set(0));
     crate::theme::reset_follow_work();
     let answer = run(&mut s, "callout.insert", json!({"ids": chosen}));

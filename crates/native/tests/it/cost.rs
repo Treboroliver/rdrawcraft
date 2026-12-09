@@ -4,9 +4,9 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use diacraft_doc::Page;
-use diacraft_native::{Limits, NativeError, ReadNote, State, WriteOptions, read, write};
-use diacraft_sheetxml::model::stamp_of_bytes;
+use rdrawcraft_doc::Page;
+use rdrawcraft_native::{Limits, NativeError, ReadNote, State, WriteOptions, read, write};
+use rdrawcraft_sheetxml::model::stamp_of_bytes;
 
 use crate::util::*;
 use crate::zipbuild::Item;
@@ -164,7 +164,7 @@ fn a_save_over_the_cap_is_refused_in_words_naming_what_is_large() {
     };
     // The file: a package longer than the cap of a file.
     let error = with(&|l| l.max_file_bytes = 1_000).unwrap_err();
-    assert_eq!(error, NativeError::TooLarge("the package would be larger than a DiaCraft file may be"));
+    assert_eq!(error, NativeError::TooLarge("the package would be larger than a RDrawCraft file may be"));
     // The parts: one past the cap of an XML part as written, which the codec names.
     let error = with(&|l| l.container.max_part_bytes = 400).unwrap_err();
     assert_eq!(error.class(), "model_too_complex");
@@ -188,8 +188,8 @@ fn a_save_over_the_cap_is_refused_in_words_naming_what_is_large() {
     l.container.max_part_bytes = 10;
     let error = write(&model, &opened.state, None, &WriteOptions { limits: l, ..WriteOptions::default() }).unwrap_err();
     assert_eq!(error.class(), "too_large");
-    let many: Vec<_> = (0..12).map(|i| Arc::new(diacraft_doc::Part { name: Arc::from(format!("n/{i}").as_str()), ..(*part).clone() })).collect();
-    model.parts = diacraft_doc::SharedVec::from_vec(many);
+    let many: Vec<_> = (0..12).map(|i| Arc::new(rdrawcraft_doc::Part { name: Arc::from(format!("n/{i}").as_str()), ..(*part).clone() })).collect();
+    model.parts = rdrawcraft_doc::SharedVec::from_vec(many);
     let mut l = Limits::default();
     l.container.max_parts = 10;
     let error = write(&model, &opened.state, None, &WriteOptions { limits: l, ..WriteOptions::default() }).unwrap_err();

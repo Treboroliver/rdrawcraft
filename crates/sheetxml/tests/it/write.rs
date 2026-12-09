@@ -1,11 +1,11 @@
 //! The writer and the patcher: a sheet as a tree, and a tree edited between two models. A read and a re-emit give the same text; an edit
 //! changes the nodes it edits and nothing else; an edit the patcher cannot make is said, not done wrong.
 
-use diacraft_container::xml::{El, Node, write_element};
-use diacraft_doc::{Cell, RawNode, Sheet, Value};
-use diacraft_sheetxml::PatchError;
-use diacraft_sheetxml::build::{cell_attrs, cell_el, row_attrs, section_attrs, sheet_is_empty, sheet_only_el, with_prefix};
-use diacraft_sheetxml::patch::{patch_sheet_children, patch_sheet_only};
+use rdrawcraft_container::xml::{El, Node, write_element};
+use rdrawcraft_doc::{Cell, RawNode, Sheet, Value};
+use rdrawcraft_sheetxml::PatchError;
+use rdrawcraft_sheetxml::build::{cell_attrs, cell_el, row_attrs, section_attrs, sheet_is_empty, sheet_only_el, with_prefix};
+use rdrawcraft_sheetxml::patch::{patch_sheet_children, patch_sheet_only};
 
 use super::{BIG, Main, parse, read_with};
 
@@ -96,7 +96,7 @@ fn patched(xml: &str, edit: impl FnOnce(&mut Sheet)) -> Result<String, PatchErro
     let mut now = base.clone();
     edit(&mut now);
     let mut el = parse(xml);
-    let sc = diacraft_sheetxml::Scope::<Main>::empty().enter(&el);
+    let sc = rdrawcraft_sheetxml::Scope::<Main>::empty().enter(&el);
     patch_sheet_children::<Main, PatchError>(&mut el, &sc, &base, &now)?;
     Ok(text_of(&el))
 }
@@ -141,7 +141,7 @@ fn a_row_and_a_section_that_were_added_are_made_whole_and_one_taken_out_is_gone(
         row.name = Some("s".into());
         user.rows.push(std::sync::Arc::new(row));
         user.rows.remove(0);
-        sheet.sections.push(std::sync::Arc::new(diacraft_doc::Section::new("Misc", None)));
+        sheet.sections.push(std::sync::Arc::new(rdrawcraft_doc::Section::new("Misc", None)));
     })
     .unwrap();
     assert!(out.contains(r#"<Row N="s"><Cell N="Value" V="x"/></Row>"#), "{out}");
@@ -160,14 +160,14 @@ fn an_edit_to_what_the_patcher_does_not_write_is_unsupported_and_a_tree_that_is_
     let mut now = base.clone();
     now.cells.remove("B");
     let mut el = parse(r#"<PageSheet><Cell N="A"/></PageSheet>"#);
-    let sc = diacraft_sheetxml::Scope::<Main>::empty().enter(&el);
+    let sc = rdrawcraft_sheetxml::Scope::<Main>::empty().enter(&el);
     let e = patch_sheet_children::<Main, PatchError>(&mut el, &sc, &base, &now).unwrap_err();
     assert!(matches!(e, PatchError::Mismatch(_)), "{e:?}");
     assert!(e.to_string().contains("is not the one this drawing was opened from"));
     // A section the tree has not.
     let base = read_sheet(r#"<PageSheet><Section N="User"/></PageSheet>"#);
     let mut el = parse(r#"<PageSheet/>"#);
-    let sc = diacraft_sheetxml::Scope::<Main>::empty().enter(&el);
+    let sc = rdrawcraft_sheetxml::Scope::<Main>::empty().enter(&el);
     let mut now = base.clone();
     now.sections.clear();
     let e = patch_sheet_children::<Main, PatchError>(&mut el, &sc, &base, &now).unwrap_err();
@@ -179,7 +179,7 @@ fn an_element_that_is_only_a_sheet_is_found_by_name_made_when_it_was_empty_and_l
     let root_xml = r#"<Page><Icon/><Rel r:id="rId1"/></Page>"#;
     let empty = Sheet::default();
     let one = read_sheet(r#"<PageSheet LineStyle="2"><Cell N="A" V="1"/></PageSheet>"#);
-    let sc_of = |el: &El| diacraft_sheetxml::Scope::<Main>::empty().enter(el);
+    let sc_of = |el: &El| rdrawcraft_sheetxml::Scope::<Main>::empty().enter(el);
 
     // Neither holds anything: nothing is made.
     let mut el = parse(root_xml);
@@ -267,7 +267,7 @@ fn every_row_taken_out_of_a_section_goes_and_rows_put_in_a_section_that_had_none
     let xml = r#"<PageSheet><Section N="User"/></PageSheet>"#;
     let out = patched(xml, |sheet| {
         let user = std::sync::Arc::make_mut(&mut sheet.sections[0]);
-        user.rows.push(std::sync::Arc::new(diacraft_doc::Row { name: Some("n".into()), ..diacraft_doc::Row::default() }));
+        user.rows.push(std::sync::Arc::new(rdrawcraft_doc::Row { name: Some("n".into()), ..rdrawcraft_doc::Row::default() }));
     })
     .unwrap();
     assert_eq!(out, r#"<PageSheet><Section N="User"><Row N="n"/></Section></PageSheet>"#);
@@ -279,7 +279,7 @@ fn a_tree_with_the_same_number_of_cells_but_other_names_is_a_mismatch_in_words()
     let mut now = base.clone();
     now.cells.get_mut("A").unwrap().value = Some(Value::from_text("1"));
     let mut el = parse(r#"<PageSheet><Cell N="A"/><Cell N="C"/></PageSheet>"#);
-    let sc = diacraft_sheetxml::Scope::<Main>::empty().enter(&el);
+    let sc = rdrawcraft_sheetxml::Scope::<Main>::empty().enter(&el);
     let e = patch_sheet_children::<Main, PatchError>(&mut el, &sc, &base, &now).unwrap_err();
     assert_eq!(e, PatchError::Mismatch("a sheet does not hold the cells the model was read from"));
 }
@@ -288,7 +288,7 @@ fn a_tree_with_the_same_number_of_cells_but_other_names_is_a_mismatch_in_words()
 fn a_model_that_lost_everything_of_a_sheet_the_tree_never_had_is_no_change_and_no_error() {
     let one = read_sheet(r#"<PageSheet LineStyle="2"><Cell N="A" V="1"/></PageSheet>"#);
     let mut el = parse(r#"<Page><Icon/></Page>"#);
-    let sc = diacraft_sheetxml::Scope::<Main>::empty().enter(&el);
+    let sc = rdrawcraft_sheetxml::Scope::<Main>::empty().enter(&el);
     patch_sheet_only::<Main, PatchError>(&mut el, &sc, "PageSheet", &[], &one, &Sheet::default()).unwrap();
     assert_eq!(text_of(&el), "<Page><Icon/></Page>");
 }
@@ -299,7 +299,7 @@ fn patch_and_show(xml: &str, edit: impl FnOnce(&mut Sheet)) -> (Result<(), Patch
     let mut now = base.clone();
     edit(&mut now);
     let mut el = parse(xml);
-    let sc = diacraft_sheetxml::Scope::<Main>::empty().enter(&el);
+    let sc = rdrawcraft_sheetxml::Scope::<Main>::empty().enter(&el);
     let result = patch_sheet_children::<Main, PatchError>(&mut el, &sc, &base, &now);
     (result, text_of(&el))
 }
@@ -317,14 +317,14 @@ fn an_error_found_before_the_first_edit_leaves_the_tree_as_it_was_and_never_empt
     let mut now = model.clone();
     now.sections.pop();
     let mut el = parse(tree);
-    let sc = diacraft_sheetxml::Scope::<Main>::empty().enter(&el);
+    let sc = rdrawcraft_sheetxml::Scope::<Main>::empty().enter(&el);
     let e = patch_sheet_children::<Main, PatchError>(&mut el, &sc, &model, &now).unwrap_err();
     assert_eq!(e, PatchError::Mismatch("a part does not hold the items the model was read from"));
     assert_eq!(text_of(&el), text_of(&parse(tree)));
     // The same for the sheet an element holds by itself.
     let mut page = parse(&format!("<Page>{}</Page>", r#"<PageSheet><Cell N="A" V="1"/></PageSheet>"#));
     let before = text_of(&page);
-    let sc = diacraft_sheetxml::Scope::<Main>::empty().enter(&page);
+    let sc = rdrawcraft_sheetxml::Scope::<Main>::empty().enter(&page);
     let one = read_sheet(r#"<PageSheet><Cell N="A" V="1"/><Cell N="B"/></PageSheet>"#);
     let mut two = one.clone();
     two.cells.get_mut("A").unwrap().value = Some(Value::from_text("2"));

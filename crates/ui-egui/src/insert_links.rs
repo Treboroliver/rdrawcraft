@@ -13,11 +13,11 @@
 //! the window does on its next frame. Only those are followed: `hyperlink.follow` refuses a file or another program in words and the refusal is the notice. The window command
 //! is `window.followLink {id}`.
 
-use diacraft_engine::{EngineError, Result};
 use egui::{Context, CornerRadius, Id, Key, Modifiers, RichText, Sense, Stroke, StrokeKind, TextEdit, Ui, vec2};
+use rdrawcraft_engine::{EngineError, Result};
 use serde_json::{Map, Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::{self, Tokens, size};
 
 /// The height of a row of a list, in points.
@@ -106,7 +106,7 @@ fn bad(cmd: &str, msg: impl Into<String>) -> EngineError {
     EngineError::BadParams { cmd: cmd.to_owned(), msg: msg.into() }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The dialog's state for the window state and the tests: `null` when it is closed, else the shape, the rows and the one chosen.
     pub(crate) fn links_state(&self) -> Value {
         let Some(d) = &self.ui.insert.links else { return Value::Null };
@@ -348,7 +348,7 @@ impl DiacraftApp {
                     self.ui.insert.open_url = Some(url.to_owned());
                 }
             }
-            _ => self.set_notice("The link goes nowhere DiaCraft follows."),
+            _ => self.set_notice("The link goes nowhere RDrawCraft follows."),
         }
     }
 

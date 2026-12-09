@@ -2,8 +2,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Connect, Connects, Document, Owner, RowKey, Shape, SheetRef, Value};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Cell, CellName, Connect, Connects, Document, Owner, RowKey, Shape, SheetRef, Value};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
 use crate::draw::read::{Reader, route_marker};
 use crate::draw::{page_mut, shape_mut};
@@ -67,7 +67,7 @@ pub(super) fn line(id: u32, points: &[(f64, f64)]) -> ShapeBuilder {
     s
 }
 
-/// A connector DiaCraft made: its route is its own (`User.DiaCraftRoute`).
+/// A connector RDrawCraft made: its route is its own (`User.RDrawCraftRoute`).
 pub(super) fn ours(s: ShapeBuilder) -> ShapeBuilder {
     s.set(route_marker(), Cell::constant(Value::from_text("1")))
 }
@@ -108,7 +108,7 @@ pub(super) fn index_of(doc: &Document, id: u32) -> usize {
 
 /// The number a cell of top-level shape `id` reads.
 pub(super) fn number(doc: &Document, id: u32, name: &str) -> f64 {
-    let at = diacraft_doc::ShapeRef { owner: Owner::Page(1), path: vec![u32::try_from(index_of(doc, id)).unwrap()] };
+    let at = rdrawcraft_doc::ShapeRef { owner: Owner::Page(1), path: vec![u32::try_from(index_of(doc, id)).unwrap()] };
     Reader::new(doc).number(&SheetRef::Shape(at), name)
 }
 
@@ -169,7 +169,7 @@ pub(super) fn row_of_boxes(first: u32, count: u32) -> Vec<ShapeBuilder> {
 /// Moves the top-level shape at position `at` of page 1 by `dx` along x: the shape is copied, and so is its sheet. By position, so that an edit of every shape of a big page is not a search for each.
 pub(super) fn nudge_at(doc: &mut Document, at: u32, dx: f64) {
     let x = {
-        let me = diacraft_doc::ShapeRef { owner: Owner::Page(1), path: vec![at] };
+        let me = rdrawcraft_doc::ShapeRef { owner: Owner::Page(1), path: vec![at] };
         Reader::new(doc).number(&SheetRef::Shape(me), "PinX")
     };
     let shape = shape_mut(doc, 1, &[at]).unwrap();

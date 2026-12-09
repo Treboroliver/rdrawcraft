@@ -7,7 +7,7 @@
 //!
 //! [`mirrored`] makes the element say what the shape has now, and leaves it as it was when it says that already.
 
-use diacraft_doc::{RawAttrs, RawElement};
+use rdrawcraft_doc::{RawAttrs, RawElement};
 
 use crate::read::text_turn_beside_flips;
 use crate::read::units::{angle_degrees, boolean};

@@ -1,6 +1,6 @@
 //! `cargo xtask help check`: every file of the help tree held to the rules of the format.
 //!
-//! The topics are read by `diacraft_help::parse`, the very code the program reads them with, so a topic that passes is a topic the Help pane can draw. On top of
+//! The topics are read by `rdrawcraft_help::parse`, the very code the program reads them with, so a topic that passes is a topic the Help pane can draw. On top of
 //! what one topic says about itself, the check holds the tree together: ids are unique and named by their file, none that was published is lost, every link goes
 //! somewhere that exists, every topic is in a section or unlisted, the three tables name only topics, controls, commands and places that exist, the allowed web
 //! prefixes of the program are the site's, and the words follow the project's rules about names (`cargo xtask brands`).
@@ -13,8 +13,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::io::Read;
 use std::path::Path;
 
-use diacraft_help::tables::{Map, MapTarget, Place, Sections, Tips};
-use diacraft_help::{Problem, Topic, host, parse};
+use rdrawcraft_help::tables::{Map, MapTarget, Place, Sections, Tips};
+use rdrawcraft_help::{Problem, Topic, host, parse};
 
 use crate::brands;
 
@@ -355,7 +355,7 @@ fn generated(id: &str) -> bool {
 
 /// Every link of every topic goes to something that exists.
 fn check_links(topics: &[(String, Topic)], by_id: &BTreeMap<String, usize>, known: &Known, out: &mut Vec<String>) {
-    use diacraft_help::Target;
+    use rdrawcraft_help::Target;
     for (path, topic) in topics {
         let own = topic.anchors();
         for (line, target) in topic.links() {

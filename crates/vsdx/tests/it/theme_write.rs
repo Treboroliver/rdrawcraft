@@ -5,14 +5,14 @@
 
 use std::sync::Arc;
 
-use diacraft_color::{ColorTransform, Rgba, SchemeSlot};
-use diacraft_doc::{
+use rdrawcraft_color::{ColorTransform, Rgba, SchemeSlot};
+use rdrawcraft_doc::{
     ColourVariant, Document, EffectEntry, FillEntry, FillProps, FontProps, GradientEntry, GradientKind, LineEntry, LineEx, MAX_THEME_ENTRIES,
     SchemeId, ShadowEntry, StyleLists, StyleVariant, Theme, ThemeBase, ThemeColour, ThemeEntries, ThemeStop, VarStyle,
 };
-use diacraft_opc::{Limits as OpcLimits, Package};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder};
-use diacraft_vsdx::{
+use rdrawcraft_opc::{Limits as OpcLimits, Package};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder};
+use rdrawcraft_vsdx::{
     OriginalBytes, ThemeDef, ThemeWriteError, WriteError, WriteOptions, Written, read, read_theme_part, theme_part_bytes, write, write_with,
 };
 
@@ -274,12 +274,13 @@ fn a_hostile_definition_costs_a_pass_over_its_lists_and_no_more() {
     // The longest lists the reader keeps, every colour with the most modifiers: the part is a pass over the lists, so its size is bounded by them (the
     // 256 fills of 16 modifiers and five copies of the name), and it is read back whole.
     let mut def = composed("Big", 9);
-    let many = ThemeColour { base: ThemeBase::Slot(SchemeSlot::PhClr), modifiers: vec![ColorTransform::Tint(1); diacraft_doc::MAX_THEME_MODIFIERS] };
+    let many =
+        ThemeColour { base: ThemeBase::Slot(SchemeSlot::PhClr), modifiers: vec![ColorTransform::Tint(1); rdrawcraft_doc::MAX_THEME_MODIFIERS] };
     def.entries.effect.fills = vec![Some(FillEntry::Solid(many)); MAX_THEME_ENTRIES];
     def.name = "x".repeat(100_000);
     let bytes = theme_part_bytes(&def).unwrap();
     let t = read_theme_part("/visio/theme/theme1.xml", &bytes);
-    let bound = MAX_THEME_ENTRIES * (diacraft_doc::MAX_THEME_MODIFIERS * 40 + 100) + 5 * 100_000 + 64 * 1024;
+    let bound = MAX_THEME_ENTRIES * (rdrawcraft_doc::MAX_THEME_MODIFIERS * 40 + 100) + 5 * 100_000 + 64 * 1024;
     assert!(bytes.len() <= bound, "{} bytes against {bound}", bytes.len());
     assert_eq!(t.entries.effect.fills.len(), MAX_THEME_ENTRIES);
 }
@@ -332,7 +333,7 @@ fn a_theme_the_model_gained_is_added_with_its_relationship_and_its_type() {
     );
     assert_eq!(content_type(&written.bytes, "/visio/theme/theme3.xml").as_deref(), Some(CT_THEME));
     // It reads back as three themes, selected by their numbers and not by their places.
-    let (back, report) = read(&written.bytes, &diacraft_vsdx::Limits::default()).unwrap();
+    let (back, report) = read(&written.bytes, &rdrawcraft_vsdx::Limits::default()).unwrap();
     assert!(report.warnings.is_empty(), "{:?}", report.warnings);
     assert_eq!(back.themes.len(), 3);
     assert_eq!(back.theme_by_index(43).unwrap().part.as_ref(), "/visio/theme/theme3.xml");
@@ -388,7 +389,7 @@ fn a_theme_the_model_lost_goes_with_its_relationship_and_its_type() {
     let baseline = doc.clone();
     // The model drops the middle theme: a list without it.
     let kept: Vec<Arc<Theme>> = doc.themes.iter().enumerate().filter(|(i, _)| *i != 1).map(|(_, t)| t.clone()).collect();
-    doc.themes = diacraft_doc::SharedVec::from_vec(kept);
+    doc.themes = rdrawcraft_doc::SharedVec::from_vec(kept);
     let written = save(&doc, &original, &baseline);
     assert_eq!(written.removed, ["/visio/theme/theme2.xml"], "{written:?}");
     assert!(!names(&written.bytes).contains(&"/visio/theme/theme2.xml".to_owned()));
@@ -396,7 +397,7 @@ fn a_theme_the_model_lost_goes_with_its_relationship_and_its_type() {
     assert!(!rels.contains("theme2.xml") && rels.contains("theme1.xml") && rels.contains("theme3.xml"), "{rels}");
     assert_ne!(content_type(&written.bytes, "/visio/theme/theme2.xml").as_deref(), Some(CT_THEME), "its Override went with it");
     assert_eq!(content_type(&written.bytes, "/visio/theme/theme3.xml").as_deref(), Some(CT_THEME));
-    let (back, report) = read(&written.bytes, &diacraft_vsdx::Limits::default()).unwrap();
+    let (back, report) = read(&written.bytes, &rdrawcraft_vsdx::Limits::default()).unwrap();
     assert!(report.warnings.is_empty(), "{:?}", report.warnings);
     assert_eq!(back.themes.iter().map(|t| t.theme_scheme_id.as_ref().unwrap().scheme_enum).collect::<Vec<_>>(), [41, 43]);
     for kept in ["/visio/theme/theme1.xml", "/visio/theme/theme3.xml"] {
@@ -410,7 +411,7 @@ fn a_theme_part_something_else_reaches_stays_when_the_document_lets_go_of_it() {
     let original = VsdxBuilder::new()
         .page(PageSpec::new(1, "P"))
         .theme(&theme_part_bytes(&composed("One", 41)).unwrap())
-        .with(diacraft_testkit::package::Pkg::new().rel(
+        .with(rdrawcraft_testkit::package::Pkg::new().rel(
             "/visio/pages/pages.xml",
             "rId77",
             "http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme",
@@ -419,7 +420,7 @@ fn a_theme_part_something_else_reaches_stays_when_the_document_lets_go_of_it() {
         .build();
     let (mut doc, _) = read_ok(&original);
     let baseline = doc.clone();
-    doc.themes = diacraft_doc::SharedVec::new();
+    doc.themes = rdrawcraft_doc::SharedVec::new();
     let written = save(&doc, &original, &baseline);
     assert!(written.removed.is_empty(), "{written:?}");
     assert!(names(&written.bytes).contains(&"/visio/theme/theme1.xml".to_owned()));
@@ -432,7 +433,7 @@ fn a_drawing_that_was_never_saved_gets_its_themes() {
     doc.themes.push(theme(&composed("One", 41), "/visio/theme/theme1.xml"));
     doc.themes.push(theme(&composed("Two", 42), "/visio/theme/theme2.xml"));
     let bytes = write(&doc, None).unwrap();
-    let (back, report) = read(&bytes, &diacraft_vsdx::Limits::default()).unwrap();
+    let (back, report) = read(&bytes, &rdrawcraft_vsdx::Limits::default()).unwrap();
     assert!(report.warnings.is_empty(), "{:?}", report.warnings);
     assert_eq!(back.themes.len(), 2);
     assert_eq!(back.theme_by_index(42).unwrap().entries, doc.themes.get(1).unwrap().entries);
@@ -447,7 +448,7 @@ fn a_part_with_the_name_a_new_theme_would_take_is_not_overwritten() {
     let stray = b"stray bytes that are not a theme".to_vec();
     let original = VsdxBuilder::new()
         .page(PageSpec::new(1, "P"))
-        .with(diacraft_testkit::package::Pkg::new().part("/visio/theme/theme1.xml", CT_THEME, &stray))
+        .with(rdrawcraft_testkit::package::Pkg::new().part("/visio/theme/theme1.xml", CT_THEME, &stray))
         .build();
     let (mut doc, _) = read_ok(&original);
     let baseline = doc.clone();
@@ -481,14 +482,14 @@ fn more_themes_than_the_reader_keeps_are_refused() {
     let baseline = doc.clone();
     let tiny = Arc::new(Theme { part: Arc::from("/visio/theme/t.xml"), bytes: Arc::from(&b"<a:theme xmlns:a=\"x\"/>"[..]), ..Theme::default() });
     let mut many = doc.clone();
-    for _ in 0..diacraft_vsdx::MAX_THEMES {
+    for _ in 0..rdrawcraft_vsdx::MAX_THEMES {
         many.themes.push(tiny.clone());
     }
     let err = write_with(&many, Some(&OriginalBytes { bytes: &original, baseline: Some(&baseline) }), &WriteOptions::default()).unwrap_err();
     assert!(matches!(err, WriteError::Limit(what) if what.contains("theme parts")), "{err:?}");
     // And bytes: one part over the budget.
     let mut heavy = doc.clone();
-    let big = vec![b' '; usize::try_from(diacraft_vsdx::MAX_THEME_BYTES).unwrap() + 1];
+    let big = vec![b' '; usize::try_from(rdrawcraft_vsdx::MAX_THEME_BYTES).unwrap() + 1];
     let mut bytes = b"<a:theme xmlns:a=\"x\"/>".to_vec();
     bytes.extend_from_slice(&big);
     heavy.themes.push(Arc::new(Theme { part: Arc::from("/visio/theme/h.xml"), bytes: Arc::from(bytes), ..Theme::default() }));
@@ -508,13 +509,13 @@ fn pairing_themes_is_linear_in_what_the_model_holds() {
     let mut reversed: Vec<Arc<Theme>> = doc.themes.iter().cloned().collect();
     reversed.reverse();
     reversed[10] = theme(&composed("Changed", 190), "/visio/theme/other.xml");
-    doc.themes = diacraft_doc::SharedVec::from_vec(reversed);
+    doc.themes = rdrawcraft_doc::SharedVec::from_vec(reversed);
     let total: u64 = doc.themes.iter().map(|t| t.bytes.len() as u64).sum();
-    diacraft_vsdx::work::reset();
+    rdrawcraft_vsdx::work::reset();
     let written = save(&doc, &original, &baseline);
     // Only the changed theme and the one it replaced are paired by their bytes, and each is hashed once to be found and once to look for it: the work
-    // is what those two hold and not a comparison of every pair (counted, `diacraft_vsdx::work`).
-    let hashed = diacraft_vsdx::work::theme_bytes_hashed();
+    // is what those two hold and not a comparison of every pair (counted, `rdrawcraft_vsdx::work`).
+    let hashed = rdrawcraft_vsdx::work::theme_bytes_hashed();
     assert!(hashed <= 2 * total / 50, "{hashed} bytes hashed for {total} bytes of themes");
     // The reversed ones are the same parts under the same names, the changed one is a new part (its name matched none), and the one it replaced
     // is gone.
@@ -720,7 +721,7 @@ mod generated {
             let mut doc = Document::new_blank();
             doc.themes.push(Arc::new(t));
             let file = write(&doc, None).unwrap();
-            let (back, report) = read(&file, &diacraft_vsdx::Limits::default()).unwrap();
+            let (back, report) = read(&file, &rdrawcraft_vsdx::Limits::default()).unwrap();
             prop_assert_eq!(back.themes.len(), 1);
             prop_assert!(report.warnings.is_empty(), "{:?}", report.warnings);
         }
@@ -753,13 +754,13 @@ fn pairing_by_bytes_is_hashed_whatever_the_themes_share() {
         .enumerate()
         .map(|(i, t)| Arc::new(Theme { part: Arc::from(format!("/visio/theme/other{i}.xml")), ..(**t).clone() }))
         .collect();
-    renamed.themes = diacraft_doc::SharedVec::from_vec(all);
+    renamed.themes = rdrawcraft_doc::SharedVec::from_vec(all);
     let total: u64 = doc.themes.iter().map(|t| t.bytes.len() as u64).sum();
-    diacraft_vsdx::work::reset();
+    rdrawcraft_vsdx::work::reset();
     let written = save(&renamed, &original, &baseline);
     // Every theme is hashed once to be found and once to look for it, whatever the parts share: twice the bytes of the themes at the most, where
-    // comparing each with each would read them 200 times over (counted, `diacraft_vsdx::work`).
-    let hashed = diacraft_vsdx::work::theme_bytes_hashed();
+    // comparing each with each would read them 200 times over (counted, `rdrawcraft_vsdx::work`).
+    let hashed = rdrawcraft_vsdx::work::theme_bytes_hashed();
     assert!(hashed <= 2 * total, "{hashed} bytes hashed for {total} bytes of themes");
     assert!(hashed >= total, "{hashed} bytes hashed: every theme was paired by its bytes");
     assert!(written.added.is_empty() && written.removed.is_empty(), "{:?} {:?}", written.added.len(), written.removed.len());
@@ -772,7 +773,7 @@ fn pairing_by_bytes_is_hashed_whatever_the_themes_share() {
     let mut renamed = doc.clone();
     let both: Vec<Arc<Theme>> =
         doc.themes.iter().enumerate().map(|(i, t)| Arc::new(Theme { part: Arc::from(format!("/visio/theme/x{i}.xml")), ..(**t).clone() })).collect();
-    renamed.themes = diacraft_doc::SharedVec::from_vec(both);
+    renamed.themes = rdrawcraft_doc::SharedVec::from_vec(both);
     let written = save(&renamed, &original, &baseline);
     assert!(written.added.is_empty() && written.removed.is_empty(), "{written:?}");
 }

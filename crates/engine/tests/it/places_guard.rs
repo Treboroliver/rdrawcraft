@@ -96,7 +96,7 @@ fn counts() -> BTreeMap<String, usize> {
         let text = std::fs::read_to_string(&path).unwrap();
         let n: usize = production(&text).into_iter().map(writes_in).sum();
         if n > 0 {
-            found.insert(path.strip_prefix(&src).unwrap().to_str().unwrap().to_owned(), n);
+            found.insert(path.strip_prefix(&src).unwrap().to_str().unwrap().replace('\\', "/"), n);
         }
     }
     found
@@ -108,7 +108,7 @@ const HELD: &[(&str, usize)] = &[
     // itself or as the shape it was, in the same place, so no shape comes or goes and the counts of the nodes among them stay right (`across::dropped`'s test holds it).
     ("across/dropped.rs", 2),
     ("across/hold.rs", 4),
-    // (`onto.rs` gives the shapes whose ends hold plain places the glue formulas, one shape for one too, and the connectors of DiaCraft's that lack them the cells the
+    // (`onto.rs` gives the shapes whose ends hold plain places the glue formulas, one shape for one too, and the connectors of RDrawCraft's that lack them the cells the
     // VSDX application routes them by, and the shapes of an `.odg` no style link that is their master's: a page whose list of shapes is put whole for each, a
     // shape for a shape.)
     ("across/onto.rs", 3),
@@ -248,7 +248,7 @@ fn cell_counts() -> BTreeMap<String, usize> {
             let text = std::fs::read_to_string(&path).unwrap();
             let n: usize = logical_lines(&production(&text)).iter().map(|line| cell_writes_in(line)).sum();
             if n > 0 {
-                found.insert(path.strip_prefix(&crates).unwrap().to_str().unwrap().to_owned(), n);
+                found.insert(path.strip_prefix(&crates).unwrap().to_str().unwrap().replace('\\', "/"), n);
             }
         }
     }
@@ -265,6 +265,7 @@ const HELD_CELLS: &[(&str, usize)] = &[
     // style, a guide, the geometry a shape operation makes for its result, a route's rows, a row of `alt_text`. Nobody holds a node in it.
     ("doc/src/alt_text.rs", 2),
     ("doc/src/document.rs", 2),
+    ("eddx/src/model.rs", 1),
     ("engine/src/draw/connectors.rs", 1),
     ("engine/src/draw/container/swimlane.rs", 1),
     ("engine/src/draw/drop_scale.rs", 2),

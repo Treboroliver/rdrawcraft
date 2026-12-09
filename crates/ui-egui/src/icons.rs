@@ -1,6 +1,6 @@
 //! Icons, drawn in code.
 //!
-//! Every icon is DiaCraft's own: a handful of strokes and fills on a unit square, in the theme's icon colours. There is
+//! Every icon is RDrawCraft's own: a handful of strokes and fills on a unit square, in the theme's icon colours. There is
 //! no icon file, no icon font and no copy of another product's artwork (`AGENTS.md`, Assets). A control that has no
 //! drawing of its own yet shows a base drawing with a small round badge (a plus, a check, an arrow...) that tells it from
 //! the others: plain and consistent, and a place to put a specific drawing later without touching the callers.

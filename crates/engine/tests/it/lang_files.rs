@@ -1,11 +1,11 @@
-//! The languages of a drawing's text and of the drawing itself cross a save as `.vsdx`, `.odg` and `.diacraft`:
+//! The languages of a drawing's text and of the drawing itself cross a save as `.vsdx`, `.odg` and `.rdrawcraft`:
 //! each run is read back in the language it was in, the drawing's language is the same in all three, and no setting of the person is in any of the files.
 //!
 //! **Every file is made by code**: the VSDX package by the testkit's builder (the shapes' XML written by hand from the specifications), the readers and writers are the real ones.
 
-use diacraft_doc::{Document, Shape, TextPart};
-use diacraft_odg::package::Package;
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape_with};
+use rdrawcraft_doc::{Document, Shape, TextPart};
+use rdrawcraft_odg::package::Package;
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape_with};
 use serde_json::json;
 
 use crate::native_common::{Dir, pinned};
@@ -76,10 +76,10 @@ fn expected() -> Vec<(String, Option<String>)> {
     RUNS.iter().map(|(run, lang)| ((*run).to_owned(), Some((*lang).to_owned()))).collect()
 }
 
-/// The drawing's language as the three places say it: `DocLangID`, the core properties' language, and what [`diacraft_doc::lang::document_language`] makes of them.
+/// The drawing's language as the three places say it: `DocLangID`, the core properties' language, and what [`rdrawcraft_doc::lang::document_language`] makes of them.
 fn document_language(doc: &Document) -> (Option<String>, Option<String>, String) {
     let doc_lang_id = doc.sheet.cell("DocLangID").and_then(|c| c.value.as_ref()).map(|v| v.text().to_owned());
-    (doc_lang_id, doc.props.language.as_deref().map(str::to_owned), diacraft_doc::lang::document_language(doc, None).to_string())
+    (doc_lang_id, doc.props.language.as_deref().map(str::to_owned), rdrawcraft_doc::lang::document_language(doc, None).to_string())
 }
 
 fn opened(dir: &Dir, name: &str) -> Document {
@@ -88,11 +88,11 @@ fn opened(dir: &Dir, name: &str) -> Document {
     s.document().unwrap().clone()
 }
 
-fn save_as(s: &mut diacraft_engine::Session, dir: &Dir, name: &str) {
+fn save_as(s: &mut rdrawcraft_engine::Session, dir: &Dir, name: &str) {
     s.execute("file.save_as", &json!({ "path": dir.path(name) })).unwrap_or_else(|e| panic!("save as {name}: {e}"));
 }
 
-/// Across the formats: the drawing saved as `.vsdx`, as `.odg` and as `.diacraft`, each read back, holds the same languages for the same runs and the same language
+/// Across the formats: the drawing saved as `.vsdx`, as `.odg` and as `.rdrawcraft`, each read back, holds the same languages for the same runs and the same language
 /// for the drawing.
 #[test]
 fn the_languages_of_the_runs_and_of_the_drawing_cross_every_format() {
@@ -102,18 +102,18 @@ fn the_languages_of_the_runs_and_of_the_drawing_cross_every_format() {
     assert_eq!(langs(s.document().unwrap()), expected(), "as the VSDX file has them");
     let want_document = (Some("de-DE".to_owned()), Some("de-DE".to_owned()), "de-DE".to_owned());
     assert_eq!(document_language(s.document().unwrap()), want_document);
-    for name in ["b.vsdx", "b.odg", "b.diacraft"] {
+    for name in ["b.vsdx", "b.odg", "b.rdrawcraft"] {
         save_as(&mut s, &dir, name);
         let back = opened(&dir, name);
         assert_eq!(langs(&back), expected(), "{name}");
         assert_eq!(document_language(&back), want_document, "{name}");
     }
-    // And on through the other formats: the `.odg` to `.diacraft` to `.vsdx`.
+    // And on through the other formats: the `.odg` to `.rdrawcraft` to `.vsdx`.
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.path("b.odg") }));
-    save_as(&mut s, &dir, "c.diacraft");
+    save_as(&mut s, &dir, "c.rdrawcraft");
     let mut s = pinned();
-    run(&mut s, "file.open", json!({ "path": dir.path("c.diacraft") }));
+    run(&mut s, "file.open", json!({ "path": dir.path("c.rdrawcraft") }));
     save_as(&mut s, &dir, "c.vsdx");
     let back = opened(&dir, "c.vsdx");
     assert_eq!(langs(&back), expected(), "the .odg's languages in a VSDX file");
@@ -128,7 +128,7 @@ fn the_odg_says_the_languages_in_odf_s_own_attributes() {
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.write("a.vsdx", &drawing()) }));
     save_as(&mut s, &dir, "b.odg");
-    let package = Package::read(&dir.read("b.odg"), &diacraft_odg::Limits::default()).unwrap();
+    let package = Package::read(&dir.read("b.odg"), &rdrawcraft_odg::Limits::default()).unwrap();
     let part = |name: &str| String::from_utf8(package.part(name).unwrap().to_vec()).unwrap();
     let content = part("content.xml");
     for attr in [
@@ -153,10 +153,10 @@ fn no_setting_of_the_person_is_in_any_file() {
     let dir = Dir::new();
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.write("a.vsdx", &drawing()) }));
-    for name in ["b.vsdx", "b.odg", "b.diacraft"] {
+    for name in ["b.vsdx", "b.odg", "b.rdrawcraft"] {
         save_as(&mut s, &dir, name);
     }
-    let package = Package::read(&dir.read("b.odg"), &diacraft_odg::Limits::default()).unwrap();
+    let package = Package::read(&dir.read("b.odg"), &rdrawcraft_odg::Limits::default()).unwrap();
     for entry in package.entries() {
         if entry.name.ends_with('/') {
             continue;

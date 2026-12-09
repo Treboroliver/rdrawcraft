@@ -5,9 +5,9 @@
 
 use std::sync::Arc;
 
-use diacraft_calc::{Budget, Changes, CommitReport, EvalOptions, PageNames, ReaderIndex, changes_between_with, commit_changed_across, recalc_all};
-use diacraft_doc::{Cell, CellAddr, CellEdit, Document, Lookup, Owner, RowKey, ShapeRef, SheetRef, Value as DocValue, WriteOrigin};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
+use rdrawcraft_calc::{Budget, Changes, CommitReport, EvalOptions, PageNames, ReaderIndex, changes_between_with, commit_changed_across, recalc_all};
+use rdrawcraft_doc::{Cell, CellAddr, CellEdit, Document, Lookup, Owner, RowKey, ShapeRef, SheetRef, Value as DocValue, WriteOrigin};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 
 /// The value and the error a cell of a top shape of a page holds.
 fn held(doc: &Document, page: u32, place: u32, addr: &CellAddr) -> (Option<String>, Option<String>) {
@@ -63,7 +63,7 @@ fn two_lists_of_the_same_pages_gave_no_name_another_reading() {
     // Pages that are other allocations and hold the same names, in the same places.
     let mut copy = doc.clone();
     for at in 0..copy.pages.len() {
-        let page = diacraft_doc::Page::clone(copy.pages.get(at).expect("a page"));
+        let page = rdrawcraft_doc::Page::clone(copy.pages.get(at).expect("a page"));
         copy.pages.set(at, Arc::new(page)).expect("a page");
     }
     assert!(PageNames::between(&doc, &copy).is_empty(), "the same names in the same places");

@@ -1,10 +1,10 @@
 //! The drawing tools: `shape.draw` makes a shape with real geometry rows from the points of a drag, or goes on from the end vertex of a path, and `shape.close` closes an open
 //! path, through `Session::execute` as the control channel, the CLI and MCP call it. Lengths are paper inches on pages of the default scale, where they are the cells' own.
 
-use diacraft_doc::{CellAddr, Document, Links, Lookup, Owner, Resolver, SectionKey, SheetRef};
-use diacraft_engine::draw::connection_points;
-use diacraft_engine::{EngineError, Session};
-use diacraft_geom::{build_path, kurbo};
+use rdrawcraft_doc::{CellAddr, Document, Links, Lookup, Owner, Resolver, SectionKey, SheetRef};
+use rdrawcraft_engine::draw::connection_points;
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_geom::{build_path, kurbo};
 use serde_json::{Value as Json, json};
 
 use crate::edit::{doc, id_of, num};
@@ -33,7 +33,7 @@ fn near_p(a: (f64, f64), b: (f64, f64)) -> bool {
     near(a.0, b.0) && near(a.1, b.1)
 }
 
-fn shape_of(d: &Document, id: u32) -> &diacraft_doc::Shape {
+fn shape_of(d: &Document, id: u32) -> &rdrawcraft_doc::Shape {
     d.shape(&d.find_shape(Owner::Page(first_page(d)), id).unwrap()).unwrap()
 }
 
@@ -86,9 +86,9 @@ fn on_page(d: &Document, id: u32) -> Vec<(f64, f64)> {
     let at = d.find_shape(Owner::Page(first_page(d)), id).unwrap();
     let res = Resolver::new(d);
     let effective = res.effective_rows(&SheetRef::Shape(at), &SectionKey::new("Geometry", Some(0))).expect("a Geometry section");
-    let (geom, _) = diacraft_render::geom_rows(&effective);
+    let (geom, _) = rdrawcraft_render::geom_rows(&effective);
     let path = build_path(&geom, kurbo::Size::new(num_of(d, id, "Width"), num_of(d, id, "Height"))).unwrap();
-    let pose = diacraft_engine::draw::Pose {
+    let pose = rdrawcraft_engine::draw::Pose {
         pin: (num_of(d, id, "PinX"), num_of(d, id, "PinY")),
         loc: (num_of(d, id, "LocPinX"), num_of(d, id, "LocPinY")),
         angle: num0(d, id, "Angle"),
@@ -138,7 +138,7 @@ fn a_rectangle_is_a_shape_with_no_master_whose_rows_are_shares_of_its_box_and_wh
     assert_eq!([xy(0), xy(1), xy(2), xy(3), xy(4)], [(0.0, 0.0), (3.0, 0.0), (3.0, 1.5), (0.0, 1.5), (0.0, 0.0)]);
     let section = shape_of(d, 1).sheet.sections.iter().find(|sec| sec.name.as_str() == "Geometry").unwrap();
     let formula_of = |row: usize, cell: &str| {
-        section.rows.get(row).unwrap().cells.get(&diacraft_doc::CellName::new(cell)).unwrap().formula.text().map(str::to_owned)
+        section.rows.get(row).unwrap().cells.get(&rdrawcraft_doc::CellName::new(cell)).unwrap().formula.text().map(str::to_owned)
     };
     assert_eq!((formula_of(1, "X"), formula_of(2, "Y"), formula_of(1, "Y")), (Some("Width".to_owned()), Some("Height".to_owned()), None));
     assert_eq!(flag(d, 1, "NoFill"), 0.0, "a closed path takes the fill");
@@ -217,7 +217,7 @@ fn the_pencil_turns_a_stroke_into_lines_and_an_arc_and_the_freeform_tool_into_on
     let d = doc(&s);
     assert_eq!(kinds(d, 2), ["MoveTo", "NURBSTo"]);
     let section = shape_of(d, 2).sheet.sections.iter().find(|sec| sec.name.as_str() == "Geometry").unwrap();
-    let e = section.rows.get(1).unwrap().cells.get(&diacraft_doc::CellName::new("E")).unwrap().value.as_ref().unwrap().text().to_owned();
+    let e = section.rows.get(1).unwrap().cells.get(&rdrawcraft_doc::CellName::new("E")).unwrap().value.as_ref().unwrap().text().to_owned();
     assert!(e.starts_with("NURBS(") && e.contains(",3,0,0,"), "the constructor of a composite cubic in shares of the box: {e}");
     // What is drawn stays within the tolerance of the stroke.
     let path = on_page(d, 2);
@@ -283,7 +283,7 @@ fn a_drawing_is_one_undo_step_labelled_for_its_tool_and_an_id_is_never_given_twi
 
 #[test]
 fn lengths_are_paper_inches_whatever_the_pages_scale() {
-    use diacraft_doc::{CellEdit, Value, WriteOrigin};
+    use rdrawcraft_doc::{CellEdit, Value, WriteOrigin};
     let mut s = blank_session();
     // Two drawing units to a paper inch.
     s.edit("scale", |d| {
@@ -343,7 +343,7 @@ fn a_drawing_that_cannot_be_made_is_refused_in_words_and_changes_nothing() {
 fn a_drawn_shape_follows_the_pages_theme_and_a_page_with_auto_size_grows_to_take_it_in() {
     let mut s = blank_session();
     run(&mut s, "theme.apply", json!({"theme": "tidepool"}));
-    let style = diacraft_engine::theme::theme_style_id(doc(&s)).unwrap();
+    let style = rdrawcraft_engine::theme::theme_style_id(doc(&s)).unwrap();
     let steps = s.history().unwrap().undo_len();
     draw(&mut s, "rectangle", json!([[1, 1], [3, 2]]));
     draw(&mut s, "line", json!([[4, 1], [6, 2]]));
@@ -535,11 +535,11 @@ fn fingerprint(d: &Document, id: u32) -> (Vec<String>, Vec<(f64, f64)>, Vec<f64>
 }
 
 #[test]
-fn every_tools_shape_saves_and_reopens_in_diacraft_vsdx_and_odg_with_its_rows_and_what_it_draws() {
+fn every_tools_shape_saves_and_reopens_in_rdrawcraft_vsdx_and_odg_with_its_rows_and_what_it_draws() {
     let s = made_with_every_tool();
     let want: Vec<_> = (1..=6).map(|id| fingerprint(doc(&s), id)).collect();
     let dir = Dir::new();
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let mut saving = made_with_every_tool();
         let path = dir.path(&format!("drawn.{ext}"));
         run(&mut saving, "file.save_as", json!({"path": path}));
@@ -566,7 +566,7 @@ fn every_tools_shape_saves_and_reopens_in_diacraft_vsdx_and_odg_with_its_rows_an
 
 #[test]
 fn a_drawn_shape_renders_its_fill_and_its_line() {
-    use diacraft_render::{Renderer, View};
+    use rdrawcraft_render::{Renderer, View};
     let mut s = blank_session();
     draw(&mut s, "rectangle", json!([[2, 2], [4, 3]]));
     draw(&mut s, "line", json!([[6, 2], [8, 2]]));
@@ -609,7 +609,7 @@ fn a_stroke_of_the_most_points_is_drawn_with_each_tool_and_a_scribble_is_refused
 
 #[test]
 fn the_window_can_ask_which_shapes_a_path_goes_on_from_and_where_their_ends_are() {
-    use diacraft_engine::draw::pen::continuable;
+    use rdrawcraft_engine::draw::pen::continuable;
     let mut s = blank_session();
     let line = id_of(&draw(&mut s, "line", json!([[1, 1], [4, 2]])));
     let rectangle = id_of(&draw(&mut s, "rectangle", json!([[1, 4], [3, 6]])));
@@ -665,8 +665,8 @@ fn a_random_run_of_drawing_commands_leaves_the_session_valid_and_each_failure_ch
     assert!(made > 20, "{made} shapes were made");
     // Every shape that is there is drawn: a render of the page does not lose one.
     let d = doc(&s);
-    let view = diacraft_render::View::fit_page(d, 1, 50.0).unwrap();
-    let rendered = diacraft_render::Renderer::new().render(d, 1, &view);
+    let view = rdrawcraft_render::View::fit_page(d, 1, 50.0).unwrap();
+    let rendered = rdrawcraft_render::Renderer::new().render(d, 1, &view);
     assert!(rendered.skipped.is_empty(), "{:?}", rendered.skipped);
 }
 

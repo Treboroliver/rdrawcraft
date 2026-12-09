@@ -5,13 +5,13 @@
 //! came. Everything on the input is hostile: a line is read at most [`MAX_LINE_BYTES`] long, JSON nests at most
 //! as deep as `serde_json` allows (128 levels), and a batch holds at most [`MAX_BATCH_MESSAGES`] messages. A line
 //! that is wrong gets one error reply and the server goes on with the next line. Text the client sent is
-//! escaped before an error repeats it ([`diacraft_engine::shown`]).
+//! escaped before an error repeats it ([`rdrawcraft_engine::shown`]).
 //!
 //! The server is one thread: a message is handled, and its reply written, before the next line is read.
 
 use std::io::{self, BufRead, Write};
 
-use diacraft_engine::{guard, shown};
+use rdrawcraft_engine::{guard, shown};
 use serde_json::{Map, Value, json};
 
 use crate::backend::Backend;
@@ -296,9 +296,9 @@ fn initialize(backend: &Backend, params: &Map<String, Value>) -> Outcome {
     Ok(json!({
         "protocolVersion": version,
         "capabilities": {"tools": {"listChanged": false}},
-        "serverInfo": {"name": "diacraft", "title": "DiaCraft", "version": env!("CARGO_PKG_VERSION")},
+        "serverInfo": {"name": "rdrawcraft", "title": "RDrawCraft", "version": env!("CARGO_PKG_VERSION")},
         "instructions": format!(
-            "DiaCraft is a diagramming app. Every action is a command: list them with command_list, run one with command_run, \
+            "RDrawCraft is a diagramming app. Every action is a command: list them with command_list, run one with command_run, \
              several as one undo step with command_batch, and look at the document with doc_inspect. \
              ui_inspect and ui_screenshot work only with the app attached. Backend: {}.",
             backend.describe()

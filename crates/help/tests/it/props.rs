@@ -1,18 +1,18 @@
 //! Properties over arbitrary input: nothing panics, every cap holds, and what the parser calls a segment reads back as itself.
 
-use diacraft_help::catalog::{Catalog, pack, translate, unpack};
-use diacraft_help::chord::Chord;
-use diacraft_help::fold::{Casing, cut_query, fold, query_words};
-use diacraft_help::index::{IndexTopic, TopicIndex};
-use diacraft_help::md::{parse_inlines, slug};
-use diacraft_help::nav::{History, next_row};
-use diacraft_help::rank::{Candidate, rank};
-use diacraft_help::tables::{Map, Place, Sections, Tips};
-use diacraft_help::url::{allowed, encode_body};
-use diacraft_help::{
+use proptest::prelude::*;
+use rdrawcraft_help::catalog::{Catalog, pack, translate, unpack};
+use rdrawcraft_help::chord::Chord;
+use rdrawcraft_help::fold::{Casing, cut_query, fold, query_words};
+use rdrawcraft_help::index::{IndexTopic, TopicIndex};
+use rdrawcraft_help::md::{parse_inlines, slug};
+use rdrawcraft_help::nav::{History, next_row};
+use rdrawcraft_help::rank::{Candidate, rank};
+use rdrawcraft_help::tables::{Map, Place, Sections, Tips};
+use rdrawcraft_help::url::{allowed, encode_body};
+use rdrawcraft_help::{
     Block, MAX_BLOCKS, MAX_HISTORY, MAX_PROBLEMS, MAX_QUERY_CHARS, MAX_SPANS, MAX_TABLE_COLUMNS, MAX_TABLE_ROWS, Span, Topic, host, parse,
 };
-use proptest::prelude::*;
 
 use crate::HEAD;
 
@@ -81,7 +81,7 @@ fn count_spans(spans: &[Span]) -> usize {
         .sum()
 }
 
-fn depth(list: &diacraft_help::List) -> usize {
+fn depth(list: &rdrawcraft_help::List) -> usize {
     1 + list.items.iter().filter_map(|i| i.sub.as_ref()).map(depth).max().unwrap_or(0)
 }
 
@@ -123,7 +123,7 @@ proptest! {
         }
         // and translating with a catalog that gives each segment itself changes nothing
         let mut rows = String::new();
-        for segment in diacraft_help::catalog::segments(&parsed.topic) {
+        for segment in rdrawcraft_help::catalog::segments(&parsed.topic) {
             if !segment.source.contains(['\n', '\t', '\\']) {
                 rows.push_str(&format!("{}\t{}\t{}\n", segment.context, segment.source, segment.source));
             }
@@ -166,7 +166,7 @@ proptest! {
             let folded = fold(&text, casing);
             prop_assert!(!folded.starts_with(' ') && !folded.ends_with(' ') && !folded.contains("  "));
             let words = query_words(&text, casing);
-            prop_assert!(words.len() <= diacraft_help::MAX_QUERY_WORDS);
+            prop_assert!(words.len() <= rdrawcraft_help::MAX_QUERY_WORDS);
             prop_assert!(words.iter().all(|w| !w.is_empty()));
         }
     }
@@ -192,7 +192,7 @@ proptest! {
     fn a_topic_index_answers_any_query_within_the_cap(query in any::<String>()) {
         let parsed = parse(&format!("{HEAD}Some text about groups and glue.\n")).unwrap();
         let index = TopicIndex::build(&[IndexTopic { topic: &parsed.topic, english: None, order: 0 }], Casing::Standard);
-        prop_assert!(index.search(&query).len() <= diacraft_help::MAX_TOPIC_RESULTS);
+        prop_assert!(index.search(&query).len() <= rdrawcraft_help::MAX_TOPIC_RESULTS);
     }
 
     #[test]
@@ -201,7 +201,7 @@ proptest! {
         let (map, p2) = Map::parse(&text);
         let (sections, p3) = Sections::parse(&text);
         let (catalog, p4) = Catalog::parse(&text, false);
-        prop_assert!(tips.rows().len() <= diacraft_help::MAX_TIPS_ROWS && map.rows().len() <= diacraft_help::MAX_MAP_ROWS && catalog.len() <= diacraft_help::MAX_CATALOG_ROWS);
+        prop_assert!(tips.rows().len() <= rdrawcraft_help::MAX_TIPS_ROWS && map.rows().len() <= rdrawcraft_help::MAX_MAP_ROWS && catalog.len() <= rdrawcraft_help::MAX_CATALOG_ROWS);
         let _ = sections.sections();
         for p in [&p1, &p2, &p3, &p4] {
             prop_assert!(p.len() <= MAX_PROBLEMS);
@@ -334,7 +334,7 @@ proptest! {
     #[test]
     fn a_range_is_given_exactly_when_it_fits(start in any::<usize>(), len in any::<usize>(), total in any::<usize>()) {
         let expected = start.checked_add(len).is_some_and(|end| end <= total);
-        let got = diacraft_help::catalog::bundle_range(start, len, total);
+        let got = rdrawcraft_help::catalog::bundle_range(start, len, total);
         prop_assert_eq!(got.is_some(), expected);
         if let Some(r) = got {
             prop_assert!(r.start == start && r.end - r.start == len && r.end <= total);

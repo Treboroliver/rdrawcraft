@@ -2,8 +2,8 @@
 //! is read as the count of the children of its name before it (`Rules::placed`). Each spelling the rule lets pass has a planted difference it still catches. The lists
 //! are this file's own: the VSDX lists are tested in `crates/vsdx/tests/it/canon_implied_rows.rs`.
 
-use diacraft_container::canon::{ContentDiff, Entry, Found, Name, Placed, Rules, compare_entries};
-use diacraft_container::{Work, XmlLimits};
+use rdrawcraft_container::canon::{ContentDiff, Entry, Found, Name, Placed, Rules, compare_entries};
+use rdrawcraft_container::{Work, XmlLimits};
 
 const fn n(local: &'static str) -> Name {
     Name { ns: "", local }

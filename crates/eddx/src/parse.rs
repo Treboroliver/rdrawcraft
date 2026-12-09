@@ -1,8 +1,8 @@
 //! Bounded ZIP + XML parser for `.eddx` diagram files.
 
-use diacraft_container::Work;
-use diacraft_container::xml::{self, El, Node};
-use diacraft_container::zip::Archive;
+use rdrawcraft_container::Work;
+use rdrawcraft_container::xml::{self, El, Node};
+use rdrawcraft_container::zip::Archive;
 
 use crate::error::{EddxError, Limits};
 
@@ -27,13 +27,7 @@ pub struct ParsedPage {
 
 impl Default for ParsedPage {
     fn default() -> Self {
-        Self {
-            name: "Page-1".to_owned(),
-            width_in: 8.5,
-            height_in: 11.0,
-            shapes: Vec::new(),
-            connects: Vec::new(),
-        }
+        Self { name: "Page-1".to_owned(), width_in: 8.5, height_in: 11.0, shapes: Vec::new(), connects: Vec::new() }
     }
 }
 
@@ -113,17 +107,13 @@ pub struct ParsedConnect {
 
 /// Parses an `.eddx` file (ZIP package or plain XML) within `limits`.
 pub fn parse_eddx(bytes: &[u8], limits: &Limits) -> Result<ParsedDoc, EddxError> {
-    if bytes.starts_with(b"PK\x03\x04") || bytes.starts_with(b"PK\x05\x06") {
-        parse_zip(bytes, limits)
-    } else {
-        parse_plain_xml(bytes, limits)
-    }
+    if bytes.starts_with(b"PK\x03\x04") || bytes.starts_with(b"PK\x05\x06") { parse_zip(bytes, limits) } else { parse_plain_xml(bytes, limits) }
 }
 
 fn parse_zip(bytes: &[u8], limits: &Limits) -> Result<ParsedDoc, EddxError> {
     let mut work = Work::default();
-    let mut archive = Archive::read(bytes, &limits.container)
-        .map_err(|e| EddxError::damaged("eddx_bad_zip", format!("could not read .eddx archive: {e}")))?;
+    let mut archive =
+        Archive::read(bytes, &limits.container).map_err(|e| EddxError::damaged("eddx_bad_zip", format!("could not read .eddx archive: {e}")))?;
 
     let mut doc_idx: Option<usize> = None;
     let mut page_entries: Vec<(String, usize)> = Vec::new();
@@ -131,10 +121,7 @@ fn parse_zip(bytes: &[u8], limits: &Limits) -> Result<ParsedDoc, EddxError> {
         let lower = entry.name.to_ascii_lowercase();
         if lower == "document.xml" {
             doc_idx = Some(idx);
-        } else if (lower.starts_with("pages/") || lower.starts_with("page"))
-            && lower.ends_with(".xml")
-            && !lower.contains("_rels")
-        {
+        } else if (lower.starts_with("pages/") || lower.starts_with("page")) && lower.ends_with(".xml") && !lower.contains("_rels") {
             page_entries.push((entry.name.clone(), idx));
         }
     }
@@ -153,13 +140,14 @@ fn parse_zip(bytes: &[u8], limits: &Limits) -> Result<ParsedDoc, EddxError> {
     let mut page_names_from_doc: Vec<(Option<String>, Option<f64>, Option<f64>)> = Vec::new();
 
     if let Some(idx) = doc_idx {
-        let xml_bytes = archive
-            .inflate(idx, &mut work)
-            .map_err(|e| EddxError::damaged("eddx_bad_zip", format!("could not inflate document.xml: {e}")))?;
+        let xml_bytes =
+            archive.inflate(idx, &mut work).map_err(|e| EddxError::damaged("eddx_bad_zip", format!("could not inflate document.xml: {e}")))?;
         let root = xml::parse_counted(&xml_bytes, &limits.container.xml, &mut work)
             .map_err(|e| EddxError::damaged("eddx_bad_xml", format!("document.xml is not valid XML: {e}")))?;
 
-        if let Some(title) = attr_any(&root, &["Title", "title", "Name", "name"]).map(ToOwned::to_owned).or_else(|| child_text_any(&root, &["Title", "Subject"])) {
+        if let Some(title) =
+            attr_any(&root, &["Title", "title", "Name", "name"]).map(ToOwned::to_owned).or_else(|| child_text_any(&root, &["Title", "Subject"]))
+        {
             let trimmed = title.trim();
             if !trimmed.is_empty() {
                 out.title = Some(trimmed.to_owned());
@@ -180,9 +168,8 @@ fn parse_zip(bytes: &[u8], limits: &Limits) -> Result<ParsedDoc, EddxError> {
     }
 
     for (pos, (_entry_name, idx)) in page_entries.into_iter().enumerate() {
-        let xml_bytes = archive
-            .inflate(idx, &mut work)
-            .map_err(|e| EddxError::damaged("eddx_bad_zip", format!("could not inflate page XML: {e}")))?;
+        let xml_bytes =
+            archive.inflate(idx, &mut work).map_err(|e| EddxError::damaged("eddx_bad_zip", format!("could not inflate page XML: {e}")))?;
         let root = xml::parse_counted(&xml_bytes, &limits.container.xml, &mut work)
             .map_err(|e| EddxError::damaged("eddx_bad_xml", format!("page XML is not valid XML: {e}")))?;
         let meta = page_names_from_doc.get(pos);
@@ -259,15 +246,10 @@ fn parse_page_el(
         } else if lname.eq_ignore_ascii_case("Connects") {
             for c in child_elements(node) {
                 if local_name(&c.name).eq_ignore_ascii_case("Connect")
-                    && let (Some(from_s), Some(to_s)) =
-                        (attr_any(c, &["FromSheet", "FromID", "From"]), attr_any(c, &["ToSheet", "ToID", "To"]))
+                    && let (Some(from_s), Some(to_s)) = (attr_any(c, &["FromSheet", "FromID", "From"]), attr_any(c, &["ToSheet", "ToID", "To"]))
                 {
                     let from_cell = attr_any(c, &["FromCell", "Cell"]).unwrap_or("BeginX").to_owned();
-                    page.connects.push(ParsedConnect {
-                        from_sheet: from_s.to_owned(),
-                        from_cell,
-                        to_sheet: to_s.to_owned(),
-                    });
+                    page.connects.push(ParsedConnect { from_sheet: from_s.to_owned(), from_cell, to_sheet: to_s.to_owned() });
                 }
             }
         } else {
@@ -281,13 +263,16 @@ fn parse_page_el(
     Ok(page)
 }
 
+#[allow(clippy::cognitive_complexity)]
 fn parse_shape_el(el: &El, unit_scale: f64, page_height_in: f64, depth: usize) -> Result<ParsedShape, EddxError> {
     if depth > 32 {
         return Err(EddxError::too_big("eddx_deep_groups", "groups are nested too deeply"));
     }
-    let mut s = ParsedShape::default();
-    s.id = attr_any(el, &["ID", "id"]).unwrap_or_default().to_owned();
-    s.name = attr_any(el, &["NameU", "Name", "name"]).unwrap_or_default().to_owned();
+    let mut s = ParsedShape {
+        id: attr_any(el, &["ID", "id"]).unwrap_or_default().to_owned(),
+        name: attr_any(el, &["NameU", "Name", "name"]).unwrap_or_default().to_owned(),
+        ..Default::default()
+    };
 
     let type_attr = attr_any(el, &["Type", "type", "ObjType"]).unwrap_or_default();
     if type_attr.eq_ignore_ascii_case("Group") {
@@ -408,10 +393,8 @@ fn parse_shape_el(el: &El, unit_scale: f64, page_height_in: f64, depth: usize) -
         } else if cname.eq_ignore_ascii_case("Para") {
             s.horz_align = s.horz_align.or_else(|| cell_num(child, &["HorzAlign"]).map(|v| v as i32));
         } else if cname.eq_ignore_ascii_case("Text") || cname.eq_ignore_ascii_case("TextBlock") {
-            let txt = attr_any(child, &["V", "Value", "Text"])
-                .map(ToOwned::to_owned)
-                .filter(|t| !t.is_empty())
-                .unwrap_or_else(|| collect_text(child));
+            let txt =
+                attr_any(child, &["V", "Value", "Text"]).map(ToOwned::to_owned).filter(|t| !t.is_empty()).unwrap_or_else(|| collect_text(child));
             if !txt.is_empty() {
                 s.text = txt;
             }
@@ -491,14 +474,10 @@ fn parse_geom_el(el: &El, unit_scale: f64, out: &mut Vec<GeomSeg>) {
 
 fn read_page_dims(el: &El) -> (Option<f64>, Option<f64>) {
     let w = attr_num(el, &["PageWidth", "Width", "W", "width"]).or_else(|| {
-        find_first_child(el, "PageProps")
-            .or_else(|| find_first_child(el, "PageSize"))
-            .and_then(|pp| cell_num(pp, &["PageWidth", "Width", "W"]))
+        find_first_child(el, "PageProps").or_else(|| find_first_child(el, "PageSize")).and_then(|pp| cell_num(pp, &["PageWidth", "Width", "W"]))
     });
     let h = attr_num(el, &["PageHeight", "Height", "H", "height"]).or_else(|| {
-        find_first_child(el, "PageProps")
-            .or_else(|| find_first_child(el, "PageSize"))
-            .and_then(|pp| cell_num(pp, &["PageHeight", "Height", "H"]))
+        find_first_child(el, "PageProps").or_else(|| find_first_child(el, "PageSize")).and_then(|pp| cell_num(pp, &["PageHeight", "Height", "H"]))
     });
     (w, h)
 }
@@ -571,7 +550,7 @@ fn attr_len(el: &El, keys: &[&str], bare_scale: f64) -> Option<f64> {
     attr_any(el, keys).and_then(|s| parse_length_in(s, bare_scale))
 }
 
-fn child_text_any<'a>(el: &'a El, keys: &[&str]) -> Option<String> {
+fn child_text_any(el: &El, keys: &[&str]) -> Option<String> {
     for k in keys {
         if let Some(c) = find_first_child(el, k) {
             let t = collect_text(c);
@@ -647,17 +626,13 @@ fn cell_bool(container: &El, keys: &[&str]) -> Option<bool> {
 
 fn parse_number_only(s: &str) -> Option<f64> {
     let trimmed = s.trim();
-    let end = trimmed
-        .find(|c: char| !(c.is_ascii_digit() || matches!(c, '.' | '-' | '+' | 'e' | 'E')))
-        .unwrap_or(trimmed.len());
+    let end = trimmed.find(|c: char| !(c.is_ascii_digit() || matches!(c, '.' | '-' | '+' | 'e' | 'E'))).unwrap_or(trimmed.len());
     trimmed.get(..end)?.parse::<f64>().ok().filter(|n| n.is_finite())
 }
 
 fn parse_length_in(s: &str, bare_scale: f64) -> Option<f64> {
     let trimmed = s.trim();
-    let end = trimmed
-        .find(|c: char| !(c.is_ascii_digit() || matches!(c, '.' | '-' | '+' | 'e' | 'E')))
-        .unwrap_or(trimmed.len());
+    let end = trimmed.find(|c: char| !(c.is_ascii_digit() || matches!(c, '.' | '-' | '+' | 'e' | 'E'))).unwrap_or(trimmed.len());
     let num = trimmed.get(..end)?.parse::<f64>().ok().filter(|n| n.is_finite())?;
     let unit = trimmed.get(end..)?.trim().to_ascii_lowercase();
     let factor = match unit.as_str() {
@@ -678,10 +653,11 @@ fn collect_text(el: &El) -> String {
         match node {
             Node::Text(t) | Node::CData(t) => out.push_str(t),
             Node::El(c) => {
-                if local_name(&c.name).eq_ignore_ascii_case("br") || local_name(&c.name).eq_ignore_ascii_case("p") {
-                    if !out.is_empty() && !out.ends_with('\n') {
-                        out.push('\n');
-                    }
+                if (local_name(&c.name).eq_ignore_ascii_case("br") || local_name(&c.name).eq_ignore_ascii_case("p"))
+                    && !out.is_empty()
+                    && !out.ends_with('\n')
+                {
+                    out.push('\n');
                 }
                 out.push_str(&collect_text(c));
             }

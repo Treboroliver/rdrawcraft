@@ -4,8 +4,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Row, SectionKey, Value};
-use diacraft_odg::WriteError;
+use rdrawcraft_doc::{Cell, CellName, Document, Row, SectionKey, Value};
+use rdrawcraft_odg::WriteError;
 
 use crate::drawing::Drawing;
 use crate::write_core::{Saver, compare, content_changes, open, open_bytes, part, real, shape_mut};
@@ -259,10 +259,10 @@ fn an_outline_the_writer_does_not_write_is_refused_in_words_and_nothing_is_writt
         }
         assert_eq!(touched, 1, "the reader's handle section is `Control`");
     }
-    // It is carried by DiaCraft's extension: the handle's section is written whole, and reads back as the model has it.
+    // It is carried by RDrawCraft's extension: the handle's section is written whole, and reads back as the model has it.
     let saved = real(&doc, &o.bytes, &o.index).unwrap_or_else(|e| panic!("a handle moved with no modifier was refused: {e}"));
     let back = crate::write_core::open_bytes(saved.bytes);
     let shape = back.doc.pages.get(0).unwrap().shapes.get(0).unwrap();
-    let controls = shape.sheet.section(&diacraft_doc::SectionKey::new("Control", None)).unwrap();
+    let controls = shape.sheet.section(&rdrawcraft_doc::SectionKey::new("Control", None)).unwrap();
     assert!(controls.rows.iter().all(|r| r.cells.get("X").and_then(|c| c.value.as_ref()?.number()) == Some(0.123)));
 }

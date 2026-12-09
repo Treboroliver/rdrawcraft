@@ -3,9 +3,9 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, ForeignData, Media, RawAttrs, Section, Shape, ShapeType, Value};
-use diacraft_odg::package::Package;
-use diacraft_odg::{Limits, OriginalPackage, SaveNote, WriteError, WriteOptions, Written, read, write_with};
+use rdrawcraft_doc::{Cell, CellName, Document, ForeignData, Media, RawAttrs, Section, Shape, ShapeType, Value};
+use rdrawcraft_odg::package::Package;
+use rdrawcraft_odg::{Limits, OriginalPackage, SaveNote, WriteError, WriteOptions, Written, read, write_with};
 
 use crate::drawing::cm;
 use crate::flat_write::small_png;
@@ -13,11 +13,11 @@ use crate::write_core::{Open, compare, drawing_of, full_meta, has_part, open_byt
 use crate::write_new::{push_shape, rectangle};
 
 /// The writer, as the engine calls it: no thumbnail, the default limits.
-pub fn save(doc: &Document, bytes: &[u8], index: &diacraft_odg::ShapeIndex) -> Result<Written, WriteError> {
+pub fn save(doc: &Document, bytes: &[u8], index: &rdrawcraft_odg::ShapeIndex) -> Result<Written, WriteError> {
     save_with(doc, bytes, index, Limits::default())
 }
 
-pub fn save_with(doc: &Document, bytes: &[u8], index: &diacraft_odg::ShapeIndex, limits: Limits) -> Result<Written, WriteError> {
+pub fn save_with(doc: &Document, bytes: &[u8], index: &rdrawcraft_odg::ShapeIndex, limits: Limits) -> Result<Written, WriteError> {
     write_with(doc, Some(&OriginalPackage { bytes, index }), &WriteOptions { limits, ..WriteOptions::default() })
 }
 
@@ -36,7 +36,7 @@ pub fn noise(head: &[u8], n: usize, seed: u64) -> Vec<u8> {
 
 pub const PNG_HEAD: [u8; 8] = [0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A];
 
-/// A new picture shape as the engine hands one to the writer: DiaCraft's rectangle, as a foreign shape holding `bytes`.
+/// A new picture shape as the engine hands one to the writer: RDrawCraft's rectangle, as a foreign shape holding `bytes`.
 pub fn picture(id: u32, name: &str, frame: (f64, f64, f64, f64), bytes: &[u8]) -> Shape {
     let mut shape = rectangle(id, name, frame);
     shape.kind = ShapeType::Foreign;
@@ -254,7 +254,7 @@ fn a_picture_is_put_beside_a_folder_entry_of_pictures_the_package_has() {
 /// A section the tests add: a user cell.
 pub fn user_cell(shape: &mut Shape, name: &str, v: f64) {
     let mut s = Section::new("User", None);
-    let mut row = diacraft_doc::Row { name: Some(Arc::from(name)), ..diacraft_doc::Row::default() };
+    let mut row = rdrawcraft_doc::Row { name: Some(Arc::from(name)), ..rdrawcraft_doc::Row::default() };
     row.cells.insert(CellName::new("Value"), Cell::constant(Value::from_number(v).unwrap()));
     s.rows.push(Arc::new(row));
     Arc::make_mut(&mut shape.sheet).sections.push(Arc::new(s));

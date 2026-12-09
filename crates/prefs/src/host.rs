@@ -1,6 +1,6 @@
 //! The host of a profile that has no file system of its own to reach: the text of `config.toml` and the files beside it, behind one trait.
 //!
-//! The browser's `localStorage` is one (`apps/diacraft-web/src/web_prefs.rs`), and [`MemoryHost`] is the one tests use and a run with no profile keeps its words in. The desktop
+//! The browser's `localStorage` is one (`apps/rdrawcraft-web/src/web_prefs.rs`), and [`MemoryHost`] is the one tests use and a run with no profile keeps its words in. The desktop
 //! does not use a host for `config.toml`: craft-settings owns that file, with its recovery and its backup (`disk.rs`), and a host serves the files beside it ([`FileHost`]).
 
 use std::collections::BTreeMap;
@@ -20,7 +20,7 @@ pub trait PrefsHost: FileHost {
     /// Replaces the text of `config.toml`: all of it or none of it.
     fn write_config(&self, text: &str) -> Result<(), PrefsError>;
 
-    /// Keeps `text`, which would not parse, where a person can find it. Where it is kept, in words (`diacraft.config.broken`).
+    /// Keeps `text`, which would not parse, where a person can find it. Where it is kept, in words (`rdrawcraft.config.broken`).
     fn keep_broken(&self, text: &str) -> Result<String, PrefsError>;
 }
 

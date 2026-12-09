@@ -11,8 +11,8 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, Document, Row, Section, Sheet};
-use diacraft_vsdx::{Limits, OriginalBytes, WriteError, WriteOptions, read, write_with};
+use rdrawcraft_doc::{Cell, Document, Row, Section, Sheet};
+use rdrawcraft_vsdx::{Limits, OriginalBytes, WriteError, WriteOptions, read, write_with};
 
 const NOW: i64 = 1_700_000_000;
 

@@ -6,15 +6,15 @@
 //!
 //! 1. [`drop_edit_undo`]: dropped, labelled, resized to twice the width and half the height (the height alone is kept for a shape whose `LockHeight` is 1), turned, copied, undone and redone.
 //! 2. [`render_inside_its_box`]: the page draws with nothing skipped, and the ink lies inside the shape's box and its label's box.
-//! 3. [`round_trips`]: saved and read back as `.vsdx`, `.odg` and `.diacraft`: the same drawing, the same connection points, the master link kept, and saved again as no edit.
+//! 3. [`round_trips`]: saved and read back as `.vsdx`, `.odg` and `.rdrawcraft`: the same drawing, the same connection points, the master link kept, and saved again as no edit.
 //! 4. [`glue`]: a connector master of the stencil is glued from a node to another, and the end follows when the second is moved, before and after a save and a reopen.
 //! 5. [`theme`]: the masters that hold a fill formula follow three themes of the catalogue: the value is what the formula gives, with no theme and under each.
 
-use diacraft_doc::{CellAddr, Document, Owner, Resolver, SheetRef};
-use diacraft_engine::draw::{connection_points, shape_frame, text_view};
-use diacraft_engine::stencil::{MasterSpec, builtin_stencil};
-use diacraft_engine::{EngineError, Session};
-use diacraft_render::{Rendered, Renderer, View};
+use rdrawcraft_doc::{CellAddr, Document, Owner, Resolver, SheetRef};
+use rdrawcraft_engine::draw::{connection_points, shape_frame, text_view};
+use rdrawcraft_engine::stencil::{MasterSpec, builtin_stencil};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_render::{Rendered, Renderer, View};
 use serde_json::{Value, json};
 
 use crate::odg_build::{Dir, open_drawing};
@@ -29,7 +29,7 @@ pub(crate) fn drawn(doc: &Document) -> (u32, u32, Vec<u8>) {
     let page = doc.pages.get(0).unwrap().id;
     let view = View::fit_page(doc, page, 50.0).unwrap();
     let mut renderer = Renderer::new();
-    renderer.set_paper(Some(diacraft_color::Rgba::WHITE));
+    renderer.set_paper(Some(rdrawcraft_color::Rgba::WHITE));
     let frame = renderer.render(doc, page, &view);
     assert!(frame.skipped.is_empty(), "everything was drawn: {:?}", frame.skipped);
     (frame.width, frame.height, frame.rgba_premul)
@@ -265,14 +265,14 @@ pub(crate) fn render_inside_its_box(stencil: &str) {
 /// What a master's save said for other programs: the masters whose outline an `.odg` writes as a rectangle (the families' reports list them).
 pub(crate) const RECTANGLE_NOTE: &str = "outline that is written as a rectangle";
 
-/// Each master is saved and read back as `.vsdx`, `.odg` and `.diacraft`: each draws the same within [`PIXEL_SLACK`], has the same connection points (as many, the same places, the same ways
+/// Each master is saved and read back as `.vsdx`, `.odg` and `.rdrawcraft`: each draws the same within [`PIXEL_SLACK`], has the same connection points (as many, the same places, the same ways
 /// out), keeps its master link, and saves again as no edit. → the masters an `.odg` save writes as a rectangle for other programs (not a failure: the report names them).
 #[track_caller]
 pub(crate) fn round_trips(stencil: &str) -> Vec<String> {
     let mut approximated = Vec::new();
     for master in shape_masters(stencil) {
         let key = format!("{stencil}/{}", master.id);
-        for ext in ["vsdx", "diacraft"] {
+        for ext in ["vsdx", "rdrawcraft"] {
             let dir = Dir::new();
             let (mut s, id) = dropped(stencil, master, (4.0, 2.0), true);
             let path = dir.path(&format!("x.{ext}"));
@@ -339,7 +339,7 @@ pub(crate) fn glue(stencil: &str) {
     let nodes: Vec<&MasterSpec> = masters_of(stencil).iter().filter(|m| !m.is_connector() && m.point_count() > 0).take(2).collect();
     for connector in masters_of(stencil).iter().filter(|m| m.is_connector()) {
         let key = format!("{stencil}/{}", connector.id);
-        let rectangle = diacraft_engine::stencil::find_master("rectangle").unwrap();
+        let rectangle = rdrawcraft_engine::stencil::find_master("rectangle").unwrap();
         let (from, to) = match nodes.as_slice() {
             [a, b] => (*a, *b),
             [a] => (*a, *a),
@@ -391,10 +391,10 @@ pub(crate) fn glue(stencil: &str) {
 /// Whether the master holds a fill formula of its own (the accent masters do).
 fn fill_formula(master: &MasterSpec) -> Option<String> {
     let mut doc = Document::new_blank();
-    let id = diacraft_engine::stencil::ensure_master(&mut doc, master).ok()?;
+    let id = rdrawcraft_engine::stencil::ensure_master(&mut doc, master).ok()?;
     let shape = doc.master(id)?.shapes.get(0)?.clone();
     match &shape.sheet.cell("FillForegnd")?.formula {
-        diacraft_doc::FormulaSlot::Local(f) => Some(f.source.to_string()),
+        rdrawcraft_doc::FormulaSlot::Local(f) => Some(f.source.to_string()),
         _ => None,
     }
 }
@@ -425,7 +425,7 @@ pub(crate) fn theme(stencil: &str) {
             let under = text(&s);
             assert!(is_colour(&under), "{key}: under {theme} it reads a colour: `{under}`");
             let mut doc = s.document().unwrap().clone();
-            let report = diacraft_calc::commit(&mut doc, &diacraft_calc::Budget::default(), diacraft_calc::EvalOptions::default());
+            let report = rdrawcraft_calc::commit(&mut doc, &rdrawcraft_calc::Budget::default(), rdrawcraft_calc::EvalOptions::default());
             assert_eq!((report.written, report.refused), (0, 0), "{key}: under {theme} the cached values are what the formulas give");
         }
         run(&mut s, "theme.apply", json!({ "theme": "none" }));
@@ -521,7 +521,7 @@ fn the_label_of_a_group_that_does_not_edit_its_own_text_goes_to_its_last_member(
     let mut s = Session::new();
     run(&mut s, "file.new", json!({}));
     let page = first_page(&s);
-    let rectangle = diacraft_engine::stencil::find_master("rectangle").unwrap();
+    let rectangle = rdrawcraft_engine::stencil::find_master("rectangle").unwrap();
     let ids: Vec<u32> = [2.0, 5.0].iter().map(|x| drop_into(&mut s, "basic", rectangle, (*x, 5.0), false)).collect();
     let group = run(&mut s, "shape.group", json!({ "ids": ids }));
     let group = u32::try_from(group["id"].as_u64().unwrap()).unwrap();

@@ -10,7 +10,7 @@
 //! namespace by its URI, whatever its prefix (the namespace may be declared on that very tag). A DOCTYPE before it, a file in UTF-16, or no such
 //! tag gives nothing. The scan looks at no byte past 64 KiB, so what it costs does not depend on the file.
 
-use diacraft_container::xml_scan::{AttrSpan, tag_attributes};
+use rdrawcraft_container::xml_scan::{AttrSpan, tag_attributes};
 
 use crate::Variant;
 use crate::ns::OFFICE;
@@ -37,7 +37,7 @@ impl Form {
         if bytes.starts_with(b"PK") {
             return Form::Package;
         }
-        if diacraft_container::xml_scan::is_utf16(bytes) {
+        if rdrawcraft_container::xml_scan::is_utf16(bytes) {
             return Form::Flat;
         }
         let bom = if bytes.starts_with(&[0xEF, 0xBB, 0xBF]) { 3 } else { 0 };
@@ -147,7 +147,7 @@ fn after(bytes: &[u8], from: usize, needle: &[u8]) -> Option<usize> {
 
 /// The root of the flat drawing in `bytes` by the rule, or `None`: see the module documentation.
 pub(crate) fn head(bytes: &[u8]) -> Option<Head> {
-    if diacraft_container::xml_scan::is_utf16(bytes) {
+    if rdrawcraft_container::xml_scan::is_utf16(bytes) {
         return None;
     }
     let mut at = if bytes.starts_with(&[0xEF, 0xBB, 0xBF]) { 3 } else { 0 };

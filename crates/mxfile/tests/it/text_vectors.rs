@@ -1,12 +1,12 @@
 //! The vectors of the mapping specification for text and data (mapping), each test named after
 //! the vector or the rule it holds the reader to. Every input is a page a test writes by hand from the specifications, on a page of US Letter whose first tile is the page; every drawing a
-//! read gives is held to `Document::check_limits`, and the tests that name an evaluator read the drawing through `diacraft_calc` and hold every cached value of the text and the data to it.
+//! read gives is held to `Document::check_limits`, and the tests that name an evaluator read the drawing through `rdrawcraft_calc` and hold every cached value of the text and the data to it.
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use diacraft_doc::{CellAddr, Owner, Resolver, Row, RowKey, Shape, Sheet, SheetRef, TextPart, Value};
-use diacraft_mxfile::Read;
+use rdrawcraft_doc::{CellAddr, Owner, Resolver, Row, RowKey, Shape, Sheet, SheetRef, TextPart, Value};
+use rdrawcraft_mxfile::Read;
 
 use crate::mapping_vectors::shapes_model::{S, close, only, read_cells, read_with, read_xml, top, vtx, warning};
 
@@ -108,7 +108,7 @@ pub(crate) struct C {
     pub(crate) formula: Option<String>,
 }
 
-fn cell_of(c: &diacraft_doc::Cell) -> C {
+fn cell_of(c: &rdrawcraft_doc::Cell) -> C {
     C {
         text: c.value.as_ref().map(|v| v.text().to_owned()).unwrap_or_default(),
         num: c.value.as_ref().and_then(Value::number),
@@ -167,12 +167,12 @@ fn data_of(sheet: &Sheet) -> Vec<(String, String, String)> {
 
 /// A full evaluation of the drawing against the values it holds: the formula cells whose value is not what the evaluator gives, and the functions it does not have. `TxtWidth`
 /// and `TxtLocPinX` follow `TEXTWIDTH(TheText)`, which the reader does not measure and the engine's finish works out (design §1.9), and are left out of the comparison.
-pub(crate) fn oracle(doc: &diacraft_doc::Document) -> (Vec<String>, Vec<String>) {
-    oracle_with_budget(doc, &diacraft_calc::Budget::default())
+pub(crate) fn oracle(doc: &rdrawcraft_doc::Document) -> (Vec<String>, Vec<String>) {
+    oracle_with_budget(doc, &rdrawcraft_calc::Budget::default())
 }
 
-fn oracle_with_budget(doc: &diacraft_doc::Document, budget: &diacraft_calc::Budget) -> (Vec<String>, Vec<String>) {
-    use diacraft_calc::{EvalOptions, OperandMode, recalc_all_with};
+fn oracle_with_budget(doc: &rdrawcraft_doc::Document, budget: &rdrawcraft_calc::Budget) -> (Vec<String>, Vec<String>) {
+    use rdrawcraft_calc::{EvalOptions, OperandMode, recalc_all_with};
     let report = recalc_all_with(doc, budget, EvalOptions { operands: OperandMode::Live, ..EvalOptions::default() });
     assert!(
         !report.budget_exhausted && report.unreached == 0,
@@ -195,14 +195,14 @@ fn oracle_with_budget(doc: &diacraft_doc::Document, budget: &diacraft_calc::Budg
 #[should_panic(expected = "incomplete text oracle")]
 fn the_text_oracle_rejects_an_exhausted_step_budget() {
     let read = read_cells(&labelled("a", "", "A", 0.0, 0.0, 10.0, 10.0));
-    oracle_with_budget(&read.doc, &diacraft_calc::Budget::with_steps(0));
+    oracle_with_budget(&read.doc, &rdrawcraft_calc::Budget::with_steps(0));
 }
 
 #[test]
 #[should_panic(expected = "incomplete text oracle")]
 fn the_text_oracle_rejects_an_exhausted_memory_budget() {
     let read = read_cells(&labelled("a", "", "A", 0.0, 0.0, 10.0, 10.0));
-    oracle_with_budget(&read.doc, &diacraft_calc::Budget { bytes: 1, ..Default::default() });
+    oracle_with_budget(&read.doc, &rdrawcraft_calc::Budget { bytes: 1, ..Default::default() });
 }
 
 const LINE_BREAK: char = '\u{2028}';
@@ -357,7 +357,7 @@ fn a_text_row_past_the_first_holds_every_cell_the_root_states_for_its_section() 
         let held = &shape.sheet.sections.iter().find(|s| s.name.as_str() == section).expect(section).rows;
         assert!(held.len() >= 2, "{section}: {} rows", held.len());
         for row in held.iter().skip(1) {
-            let missing: Vec<&str> = diacraft_doc::root_text::CELLS
+            let missing: Vec<&str> = rdrawcraft_doc::root_text::CELLS
                 .iter()
                 .filter(|c| c.section == Some(section) && !row.cells.contains_key(c.name))
                 .map(|c| c.name)
@@ -538,7 +538,7 @@ fn m_text_r4_the_evaluator_measures_a_text_wider_than_its_box_and_a_narrow_one_i
     let (differed, unsupported) = oracle(&narrow.doc);
     assert!(differed.is_empty() && unsupported.is_empty(), "{differed:?} {unsupported:?}");
     let wide = read_cells(&labelled("2", "fontSize=12", &"W".repeat(200), 0.0, 0.0, 50.0, 40.0));
-    use diacraft_calc::{Budget, EvalOptions, OperandMode, recalc_all_with};
+    use rdrawcraft_calc::{Budget, EvalOptions, OperandMode, recalc_all_with};
     let report = recalc_all_with(&wide.doc, &Budget::default(), EvalOptions { operands: OperandMode::Live, ..EvalOptions::default() });
     assert!(report.unsupported.is_empty(), "TEXTWIDTH and MAX are functions the evaluator has: {:?}", report.unsupported);
     // A text measured in a stand-in face is given and left out of the score (`skipped.text_stand_in`), and one in the name's own metric twin is scored and differs from the box's width.
@@ -802,7 +802,7 @@ fn m_data_r2_the_pages_own_data_is_prop_rows_of_the_page_sheet_and_vars_are_the_
         "the file's vars, name, string and value, in the order written"
     );
     assert!(
-        read.doc.props.custom.iter().all(|c| c.format == diacraft_doc::Format::Odf),
+        read.doc.props.custom.iter().all(|c| c.format == rdrawcraft_doc::Format::Odf),
         "the form the `.odg` reader's are in, which every writer carries"
     );
     assert!(!read.report.warnings.contains_key("drawio_not_read_yet"), "{:?}", read.report.warnings.get("drawio_not_read_yet"));
@@ -877,8 +877,8 @@ fn the_final_page_count_obeys_the_label_byte_cap() {
         [(10, 16, "abcdefghijklmno1", 1), (10, 17, "abcdefghijklmno10", 0), (9, 16, "abcdefghijklmno9", 0), (10, 15, "abcdefghijklmno", 1)]
     {
         let xml = numbered_pages(count, &cell);
-        let limits = diacraft_mxfile::Limits { max_label_bytes: cap, ..Default::default() };
-        let read = diacraft_mxfile::read(xml.as_bytes(), &limits).unwrap();
+        let limits = rdrawcraft_mxfile::Limits { max_label_bytes: cap, ..Default::default() };
+        let read = rdrawcraft_mxfile::read(xml.as_bytes(), &limits).unwrap();
         let shape = only(&read);
         assert_eq!(text(&shape), display, "{count} pages, {cap} bytes");
         assert_eq!(warning(&read, "drawio_label_too_long").0, cuts);
@@ -892,8 +892,8 @@ fn the_final_page_count_obeys_the_label_byte_cap() {
 fn the_final_page_count_obeys_the_byte_cap_across_formatting_and_multibyte_text() {
     let cell =
         object("c", r#"label="%p%&lt;b&gt;%pagecount%&lt;/b&gt;é" placeholders="1" p="abcdefghijklmnopqrstuv""#, "html=1", "1", 0.0, 0.0, 10.0, 10.0);
-    let limits = diacraft_mxfile::Limits { max_label_bytes: 25, ..Default::default() };
-    let read = diacraft_mxfile::read(numbered_pages(10, &cell).as_bytes(), &limits).unwrap();
+    let limits = rdrawcraft_mxfile::Limits { max_label_bytes: 25, ..Default::default() };
+    let read = rdrawcraft_mxfile::read(numbered_pages(10, &cell).as_bytes(), &limits).unwrap();
     let shape = only(&read);
     assert_eq!(text(&shape), "abcdefghijklmnopqrstuv10");
     assert!(stretches(&shape).contains(&("10".to_owned(), 1, 0)), "the count is still bold");
@@ -934,8 +934,8 @@ fn m_data_r3_the_predefined_names_that_need_a_clock_are_left_as_written_and_coun
 fn m_data_r3_a_label_that_names_more_placeholders_than_the_cap_leaves_the_rest_as_written_and_counts_it() {
     let label: String = (0..8).map(|_| "%owner% ").collect();
     let xml = nested(&format!("label=\"{label}\" placeholders=\"1\" owner=\"Ann\""), "");
-    let limits = diacraft_mxfile::Limits { max_placeholders: 5, ..diacraft_mxfile::Limits::default() };
-    let read = diacraft_mxfile::read(xml.as_bytes(), &limits).unwrap();
+    let limits = rdrawcraft_mxfile::Limits { max_placeholders: 5, ..rdrawcraft_mxfile::Limits::default() };
+    let read = rdrawcraft_mxfile::read(xml.as_bytes(), &limits).unwrap();
     let c = member_c(&read);
     assert_eq!(text(&c), "Ann Ann Ann Ann Ann %owner% %owner% %owner% ", "five replaced, the rest left as written");
     assert_eq!(rows(&c, "Field").len(), 5);
@@ -947,8 +947,8 @@ fn a_rejected_placeholder_keeps_later_formatted_runs_literal() {
     for (first, prefix, last, frozen) in [("%p% %q%", "A %q%", "%%", 1), ("%p%", "A", "%", 0), ("%id%", "c", "%", 1)] {
         let attrs = format!(r#"label="{first}&lt;b&gt;%%&lt;/b&gt;" placeholders="1" p="A" q="B""#);
         let xml = pages("", &[("P", "p", &object("c", &attrs, "html=1", "1", 0.0, 0.0, 10.0, 10.0))]);
-        let limits = diacraft_mxfile::Limits { max_placeholders: 1, ..Default::default() };
-        let read = diacraft_mxfile::read(xml.as_bytes(), &limits).unwrap();
+        let limits = rdrawcraft_mxfile::Limits { max_placeholders: 1, ..Default::default() };
+        let read = rdrawcraft_mxfile::read(xml.as_bytes(), &limits).unwrap();
         let shape = only(&read);
         assert_eq!(text(&shape), format!("{prefix}{last}"), "{first}");
         let runs = stretches(&shape);

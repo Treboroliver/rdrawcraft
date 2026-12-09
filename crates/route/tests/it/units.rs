@@ -1,7 +1,7 @@
 //! The small functions the router stands on, each held to the property the proof task will prove: the work budget, the state numbers, the turn cost, the buckets of a
 //! coordinate and the least bends two ways force.
 
-use diacraft_route::{DIRS, Dir, MAX_COORD, Work, bucket_of, forced_bends, state_index, turn_cost};
+use rdrawcraft_route::{DIRS, Dir, MAX_COORD, Work, bucket_of, forced_bends, state_index, turn_cost};
 
 #[test]
 fn work_never_passes_its_budget_and_stays_spent() {

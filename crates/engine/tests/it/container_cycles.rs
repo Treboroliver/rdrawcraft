@@ -5,8 +5,8 @@
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellAddr, Document, Owner, RowKey, Shape, Value};
-use diacraft_engine::Session;
+use rdrawcraft_doc::{Cell, CellAddr, Document, Owner, RowKey, Shape, Value};
+use rdrawcraft_engine::Session;
 use serde_json::{Value as Json, json};
 
 use crate::container::{add_container, boxed, info, members, ties};
@@ -267,7 +267,7 @@ fn without_ties(d: &Document) -> Vec<Shape> {
 
 #[test]
 fn a_file_whose_two_containers_hold_each_other_opens_with_the_loop_broken_in_words_and_nothing_else_changed() {
-    for ext in ["vsdx", "diacraft", "odg"] {
+    for ext in ["vsdx", "rdrawcraft", "odg"] {
         let mut s = two_that_hold_each_other();
         let dir = Dir::new();
         let path = dir.path(&format!("loop.{ext}"));
@@ -297,7 +297,7 @@ fn a_file_whose_two_containers_hold_each_other_opens_with_the_loop_broken_in_wor
         // Nothing else changed: the drawing as the reader alone makes it, but for the two cells of the loop.
         if ext == "vsdx" {
             let bytes = std::fs::read(&path).unwrap();
-            let (raw, _) = diacraft_vsdx::read(&bytes, &diacraft_vsdx::Limits::default()).unwrap();
+            let (raw, _) = rdrawcraft_vsdx::read(&bytes, &rdrawcraft_vsdx::Limits::default()).unwrap();
             assert_eq!(without_ties(d), without_ties(&raw), "the open changed nothing but the ties of the loop");
             assert_eq!(ties(&raw, 3), ties(d, 3));
             assert_eq!(ties(&raw, 4), ties(d, 4));
@@ -326,11 +326,11 @@ fn a_vsdx_file_whose_containers_hold_each_other_saved_in_place_with_no_edit_keep
     run(&mut s, "file.save", json!({}));
     assert!(!s.is_dirty());
     let saved = std::fs::read(&path).unwrap();
-    let (raw, _) = diacraft_vsdx::read(&saved, &diacraft_vsdx::Limits::default()).unwrap();
+    let (raw, _) = rdrawcraft_vsdx::read(&saved, &rdrawcraft_vsdx::Limits::default()).unwrap();
     assert_eq!(ties(&raw, 1), ties(doc(&s), 1), "the file holds the repaired ties");
     assert_eq!(ties(&raw, 2), "SUM(DEPENDSON(1),DEPENDSON(4,Sheet.1!SheetRef()))");
     let parts = |bytes: &[u8]| {
-        let pkg = diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).unwrap();
+        let pkg = rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).unwrap();
         pkg.parts().map(|p| (p.to_owned(), pkg.part(p).unwrap().to_vec())).collect::<std::collections::BTreeMap<String, Vec<u8>>>()
     };
     let (before, after) = (parts(&looped), parts(&saved));
@@ -378,7 +378,7 @@ fn a_file_with_a_loop_of_ten_thousand_containers_opens_as_a_chain_with_one_tie_t
     const N: u32 = 10_000;
     let mut s = session_with(chain_of(N, true));
     let dir = Dir::new();
-    let path = dir.path("ring.diacraft");
+    let path = dir.path("ring.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": path }));
     let mut back = Session::new();
     let opened = run(&mut back, "file.open", json!({ "path": path }));
@@ -411,10 +411,10 @@ fn a_file_with_a_loop_of_ten_thousand_containers_opens_within_a_small_multiple_o
         run(&mut s, "file.save_as", json!({ "path": path }));
         path
     };
-    let ring = write("ring.diacraft", chain_of(N, true));
-    let chain = write("chain.diacraft", chain_of(N, false));
+    let ring = write("ring.rdrawcraft", chain_of(N, true));
+    let chain = write("chain.rdrawcraft", chain_of(N, false));
     let plain = write(
-        "plain.diacraft",
+        "plain.rdrawcraft",
         chain_of(N, false)
             .into_iter()
             .map(|mut sh| {

@@ -19,12 +19,12 @@ use std::collections::VecDeque;
 use std::sync::Arc;
 use std::sync::mpsc::{Receiver, Sender, channel};
 
-use diacraft_engine::doc::Document;
-use diacraft_engine::guard;
-use diacraft_engine::snap::{SnapPage, SnapSettings, make_ready};
+use rdrawcraft_engine::doc::Document;
+use rdrawcraft_engine::guard;
+use rdrawcraft_engine::snap::{SnapPage, SnapSettings, make_ready};
 
-/// What a drag will ask of its page: which kind of query it makes (the engine's: `diacraft_engine::snap::Kind`).
-pub use diacraft_engine::snap::Kind;
+/// What a drag will ask of its page: which kind of query it makes (the engine's: `rdrawcraft_engine::snap::Kind`).
+pub use rdrawcraft_engine::snap::Kind;
 
 /// What a page was made ready for: the kind of query, and the shapes that move (sorted, each once; they are never targets).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -65,7 +65,7 @@ pub struct Done {
 /// What is done on the thread: a hook a test gives, to hold the work back and to count it, and the work itself.
 pub type Hook = Arc<dyn Fn() + Send + Sync>;
 
-/// Makes `job.page` ready for the queries of `job.warm` (`diacraft_engine::snap::make_ready`: one query whose answer is thrown away).
+/// Makes `job.page` ready for the queries of `job.warm` (`rdrawcraft_engine::snap::make_ready`: one query whose answer is thrown away).
 pub fn warm(job: &Job) {
     make_ready(&job.doc, &job.page, &job.settings, &job.warm.moving, job.warm.kind);
 }
@@ -166,7 +166,7 @@ impl SnapReader {
                     let (job_tx, job_rx) = channel::<Msg>();
                     let (done_tx, done_rx) = channel::<Done>();
                     let wake = self.ctx.clone();
-                    let spawned = std::thread::Builder::new().name("diacraft-snap".into()).spawn(move || {
+                    let spawned = std::thread::Builder::new().name("rdrawcraft-snap".into()).spawn(move || {
                         'work: while let Ok(first) = job_rx.recv() {
                             let mut batch = vec![first];
                             while let Ok(newer) = job_rx.try_recv() {
@@ -245,8 +245,8 @@ mod tests {
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::time::Duration;
 
-    use diacraft_engine::snap::{Edges, Extras, OwnFrame, Query, Rect, Subject, Turn, Use, snap_ext, snap_turn};
-    use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+    use rdrawcraft_engine::snap::{Edges, Extras, OwnFrame, Query, Rect, Subject, Turn, Use, snap_ext, snap_turn};
+    use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
     use super::*;
 

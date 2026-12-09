@@ -1,9 +1,9 @@
 //! `state.xml`: the identifier ledger and the content stamp (the public spec's 2.7).
 use std::sync::Arc;
 
-use diacraft_doc::{Page, Shape, ShapeList};
-use diacraft_native::{Ledger, State, WriteOptions, write};
-use diacraft_sheetxml::model::Stamp;
+use rdrawcraft_doc::{Page, Shape, ShapeList};
+use rdrawcraft_native::{Ledger, State, WriteOptions, write};
+use rdrawcraft_sheetxml::model::Stamp;
 
 use crate::util::*;
 
@@ -78,7 +78,7 @@ fn a_writer_writes_one_row_for_each_page_with_a_mark_and_none_for_a_page_the_dra
         )
     );
     // And what a drawing with nothing to say writes is the empty element of Vector 1.
-    let blank = write_doc(&diacraft_doc::Document::new_blank());
+    let blank = write_doc(&rdrawcraft_doc::Document::new_blank());
     assert_eq!(entry(&blank, "state.xml"), state_empty());
 }
 

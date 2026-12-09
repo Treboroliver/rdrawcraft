@@ -1,7 +1,7 @@
 //! The import card in the window (the draw.io import design's section 6): what the open of a draw.io file did beside the drawing, told in a card over it.
 //!
 //! **The words are the engine's.** An open of a draw.io file answers with an `imported` field (`{name, notes: [{class, count, cases}], routed, left_unrouted}`), and
-//! [`diacraft_engine::import::words`] says it: the first sentence says the file was opened as a new drawing and what saving does, then one sentence for each thing that was left out, drawn
+//! [`rdrawcraft_engine::import::words`] says it: the first sentence says the file was opened as a new drawing and what saving does, then one sentence for each thing that was left out, drawn
 //! plainly or routed again, with its count. The window keeps no copy of the sentences and never reads a class of warning: it reads the field with `Imported::from_json` and shows what `words`
 //! gives, as it shows the save note with `across::words` (`save_note.rs`). A result with no `imported` field, which is every other file's, has no card.
 //!
@@ -14,12 +14,12 @@
 
 use std::path::{Path, PathBuf};
 
-use diacraft_engine::import::{Imported, MAX_NOTES, what_changed, words};
-use diacraft_engine::shown;
 use egui::{Align2, Color32, Context, CornerRadius, FontId, Frame, Id, Margin, Order, Rect, ScrollArea, Sense, Stroke, Ui, vec2};
+use rdrawcraft_engine::import::{Imported, MAX_NOTES, what_changed, words};
+use rdrawcraft_engine::shown;
 use serde_json::{Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::{self, Tokens, size};
 use crate::widgets;
 
@@ -95,7 +95,7 @@ fn paragraphs_height(ui: &Ui, parts: &[String], colour: Color32, width: f32) -> 
     lines + GAP * parts.len().saturating_sub(1) as f32
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The sentences of the import card on the screen, in the engine's words, or `None` when there is none.
     pub fn import_note(&self) -> Option<&[String]> {
         self.opening.imports.note.as_ref().map(|note| note.parts.as_slice())
@@ -226,9 +226,9 @@ mod tests {
         let imported = Imported::from_json(&result("flow.drawio", notes, 40)["imported"]).unwrap();
         assert_eq!(said, words(&imported));
         assert_eq!(said.len(), 4, "the first, two classes and the routing: {said:?}");
-        assert_eq!(said[0], "flow.drawio was opened as a new drawing. Saving it writes a DiaCraft file; flow.drawio is not changed.");
-        assert!(said[1].starts_with("12 shapes from shape libraries DiaCraft does not have are shown as rectangles"), "{}", said[1]);
-        assert!(said[3].starts_with("40 right-angle connectors were routed by DiaCraft"), "{}", said[3]);
+        assert_eq!(said[0], "flow.drawio was opened as a new drawing. Saving it writes a RDrawCraft file; flow.drawio is not changed.");
+        assert!(said[1].starts_with("12 shapes from shape libraries RDrawCraft does not have are shown as rectangles"), "{}", said[1]);
+        assert!(said[3].starts_with("40 right-angle connectors were routed by RDrawCraft"), "{}", said[3]);
         // The status bar's list is the sentences after the first, and its count is theirs.
         assert_eq!(sentences_of(&result("flow.drawio", json!([]), 0)), Some(0));
         assert_eq!(sentences_of(&result("flow.drawio", json!([{ "class": "drawio_unknown_element", "count": 900, "cases": [] }]), 2)), Some(2));
@@ -261,7 +261,7 @@ mod tests {
         assert!(said.iter().all(|part| part.chars().count() <= PART_CHARS + 8), "no sentence past the limit");
     }
 
-    /// A class this DiaCraft has no sentence for is still said, in a sentence of its own, never dropped: the engine's words, whatever the class is.
+    /// A class this RDrawCraft has no sentence for is still said, in a sentence of its own, never dropped: the engine's words, whatever the class is.
     #[test]
     fn a_class_with_no_sentence_is_still_said() {
         let said = parts_of(&result("a.drawio", json!([{ "class": "drawio_from_the_future", "count": 2, "cases": [] }]), 0));

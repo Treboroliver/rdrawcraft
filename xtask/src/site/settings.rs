@@ -126,7 +126,7 @@ fn https_origin(key: &str, raw: &str) -> Result<String, String> {
     Ok(origin.to_owned())
 }
 
-/// The address of the app for a preview on this machine (`--app-url`, or `DIACRAFT_APP_URL`): an HTTPS origin like the setting, or `http://` with `localhost` or `127.0.0.1` and a port, and
+/// The address of the app for a preview on this machine (`--app-url`, or `RDRAWCRAFT_APP_URL`): an HTTPS origin like the setting, or `http://` with `localhost` or `127.0.0.1` and a port, and
 /// nothing else, so that a preview never names a site that is not the person's own. A trailing slash is dropped.
 pub(super) fn app_override(raw: &str) -> Result<String, String> {
     let origin = raw.strip_suffix('/').unwrap_or(raw);
@@ -454,7 +454,7 @@ mod tests {
 <meta property="og:image" content="old" />
 </head><body>
 <a data-repo="" href="old" class="link">Source</a><a data-repo="/issues" href="old">Issues</a>
-<a data-app="" href="old" class="btn">Open DiaCraft in your browser</a><div class="frame-address" data-app-host="">old</div>
+<a data-app="" href="old" class="btn">Open RDrawCraft in your browser</a><div class="frame-address" data-app-host="">old</div>
 <a data-repo="/releases/download" href="old" data-download="linux-x86_64-appimage" data-asset="" class="button">Linux</a>
 <a data-repo="/releases/download" href="old" data-download="windows-arm64-msi" data-asset="stale" class="button">Windows</a>
 <a data-repo="/releases/download" href="old" data-download="macos-arm64-dmg" data-asset="" class="button">macOS</a>
@@ -467,7 +467,7 @@ mod tests {
 
     impl Site {
         fn new(name: &str) -> Self {
-            let path = std::env::temp_dir().join(format!("diacraft-site-{name}-{}", std::process::id()));
+            let path = std::env::temp_dir().join(format!("rdrawcraft-site-{name}-{}", std::process::id()));
             fs::create_dir(&path).unwrap();
             Self(path)
         }
@@ -547,7 +547,7 @@ mod tests {
             fs::write(site.0.join("site.json"), input).unwrap();
             load(&site.0, VERSION)
         };
-        let draft = config("https://diacraft.invalid", "PUBLIC-OWNER/PUBLIC-REPO", "").unwrap();
+        let draft = config("https://rdrawcraft.invalid", "PUBLIC-OWNER/PUBLIC-REPO", "").unwrap();
         assert!(release(&draft).is_err());
         assert!(config("https://host.example/path", "owner/drawing", "").is_err());
         assert!(config("https://host.example", "../drawing", "").is_err());
@@ -596,7 +596,7 @@ mod tests {
     #[test]
     fn release_requires_each_setting() {
         for draft in [
-            Settings { domain: "https://diacraft.invalid".into(), ..configured() },
+            Settings { domain: "https://rdrawcraft.invalid".into(), ..configured() },
             Settings { app_url: "https://app.invalid".into(), ..configured() },
             Settings { repository: "PUBLIC-OWNER/drawing".into(), ..configured() },
             Settings { repository: "owner/PUBLIC-REPO".into(), ..configured() },
@@ -732,7 +732,7 @@ mod tests {
         fs::write(site.0.join("index.html"), PAGE).unwrap();
         apply(&site.0, &configured(), true).unwrap();
         let home = fs::read_to_string(site.0.join("index.html")).unwrap();
-        assert!(home.contains(r#"<a data-app="" href="https://app.example/" class="btn">Open DiaCraft in your browser</a>"#), "{home}");
+        assert!(home.contains(r#"<a data-app="" href="https://app.example/" class="btn">Open RDrawCraft in your browser</a>"#), "{home}");
         assert!(home.contains(r#"<div class="frame-address" data-app-host="">app.example</div>"#), "{home}");
         apply(&site.0, &configured(), false).unwrap();
         // The setting moves, and so does everything that follows it: the check says the page is stale, and `--write` makes it current. A preview on this machine has a port in its host.
@@ -762,8 +762,8 @@ mod tests {
     fn a_download_link_is_the_file_of_the_release_of_the_workspace_version_and_not_a_page() {
         let settings = configured();
         assert_eq!(
-            direct_address(&settings, "diacraft-{version}-linux-x86_64.AppImage"),
-            "https://github.com/owner/drawing/releases/download/v0.2.0/diacraft-0.2.0-linux-x86_64.AppImage"
+            direct_address(&settings, "rdrawcraft-{version}-linux-x86_64.AppImage"),
+            "https://github.com/owner/drawing/releases/download/v0.2.0/rdrawcraft-0.2.0-linux-x86_64.AppImage"
         );
         // `{version}` is the tag without its `v`, and a name with no pattern is the name.
         assert_eq!(direct_address(&settings, "drawing-{version}.zip"), "https://github.com/owner/drawing/releases/download/v0.2.0/drawing-0.2.0.zip");
@@ -771,8 +771,8 @@ mod tests {
         // A pre-release has its suffix in the tag, which is a file name's character too.
         let pre = Settings { version: "0.3.0-rc.1".into(), ..settings.clone() };
         assert_eq!(
-            direct_address(&pre, "diacraft-{version}-macos-arm64.dmg"),
-            "https://github.com/owner/drawing/releases/download/v0.3.0-rc.1/diacraft-0.3.0-rc.1-macos-arm64.dmg"
+            direct_address(&pre, "rdrawcraft-{version}-macos-arm64.dmg"),
+            "https://github.com/owner/drawing/releases/download/v0.3.0-rc.1/rdrawcraft-0.3.0-rc.1-macos-arm64.dmg"
         );
         // Every byte that is not a letter, a digit or one of `-._~` is a percent escape, so that the address is one segment and nothing in it is markup.
         assert_eq!(

@@ -1,12 +1,12 @@
-//! DiaCraft's data in `.odg` files (the native format's design, 5.1, 5.3, 5.4 and 5.6; `docs/diacraft-format.md` 7.3). A drawing that holds VSDX data and is written as an `.odg`
-//! carries that data inside the file, so that it comes back when the file is read again: on a shape's own automatic style (tier 2), in DiaCraft's document file, and in the `DiaCraft/`
+//! RDrawCraft's data in `.odg` files (the native format's design, 5.1, 5.3, 5.4 and 5.6; `docs/rdrawcraft-format.md` 7.3). A drawing that holds VSDX data and is written as an `.odg`
+//! carries that data inside the file, so that it comes back when the file is read again: on a shape's own automatic style (tier 2), in RDrawCraft's document file, and in the `RDrawCraft/`
 //! entries. **Every read-back goes through the real reader (`read`) and every file through the real writer (`write_with`)**; a file another program edited is the written one changed by hand at
 //! the text of one part and packed again, so that the reader meets what such an edit leaves.
 
-use diacraft_container::zip::{ArchiveWriter, Method};
-use diacraft_doc::{Document, Shape, TextPart};
-use diacraft_odg::package::Package;
-use diacraft_odg::{Limits, WriteOptions, read, write_with};
+use rdrawcraft_container::zip::{ArchiveWriter, Method};
+use rdrawcraft_doc::{Document, Shape, TextPart};
+use rdrawcraft_odg::package::Package;
+use rdrawcraft_odg::{Limits, WriteOptions, read, write_with};
 
 use crate::carry_model::{assert_same_data, vsdx_data_of, vsdx_model};
 use crate::model_text::{chars, content_of, doc_with, first_shape, row, section};
@@ -62,11 +62,11 @@ fn run_style(doc: &Document, starts: &str) -> Option<f64> {
 }
 
 /// 2026-11-22: a carried item stands only while its stamp holds (the design's 5.4), and the stamp of a carried text covers its formatting as the markup says it,
-/// not only its characters. A text DiaCraft made is carried with its rows, and written natively as spans of automatic text styles; a formatting edit made in another program changes the markup
+/// not only its characters. A text RDrawCraft made is carried with its rows, and written natively as spans of automatic text styles; a formatting edit made in another program changes the markup
 /// and not the characters, and the file wins.
 #[test]
 fn a_formatting_only_edit_of_a_carried_text_in_another_program_wins() {
-    // A run in italics, as DiaCraft made it: the model's row says italic, the span says so too.
+    // A run in italics, as RDrawCraft made it: the model's row says italic, the span says so too.
     let parts = vec![chars("plain "), TextPart::Cp(1), chars("it"), TextPart::Cp(0), chars(" end")];
     let doc = doc_with(parts, vec![section("Character", vec![row(1, &[("Style", 2.0)])])]);
     let written = write_with(&doc, None, &WriteOptions::default()).unwrap_or_else(|e| panic!("the save is refused: {e}"));
@@ -90,7 +90,7 @@ fn a_formatting_only_edit_of_a_carried_text_in_another_program_wins() {
     });
     let (back, report) = read(&edited, &Limits::default()).unwrap();
     assert_eq!(run_style(&back, "it"), Some(3.0), "the file's bold wins over the carried text's italic alone");
-    assert_eq!(report.warned("diacraft_stale"), 1, "the carried text is told stale: {:?}", report.warning_counts);
+    assert_eq!(report.warned("rdrawcraft_stale"), 1, "the carried text is told stale: {:?}", report.warning_counts);
 }
 
 // ------------------------------------------------------------------------------------------------------------------------------ the plan's tests
@@ -102,7 +102,7 @@ fn vsdx_data_rides_and_comes_back() {
     assert!(before.len() > 45, "the fixture holds data in many places: {before:#?}");
     let bytes = written(&model);
     let (back, report) = read(&bytes, &Limits::default()).unwrap();
-    assert_eq!(report.warned("diacraft_stale"), 0, "{:?}", report.warnings);
+    assert_eq!(report.warned("rdrawcraft_stale"), 0, "{:?}", report.warnings);
     assert_eq!(report.carry.stale + report.carry.gone + report.carry.left_out, 0, "{:?} {:?}", report.carry, report.warnings);
     assert_same_data(&vsdx_data_of(&back), &before, "the trip");
 }

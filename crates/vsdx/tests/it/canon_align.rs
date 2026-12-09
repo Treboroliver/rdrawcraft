@@ -5,9 +5,9 @@
 //!
 //! Each test has a **masking control**: a difference planted deep inside a child that stands in another place, or after a shape put in or taken out, is counted and found.
 
-use diacraft_container::canon::{ContentDiff, Found};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, cell, shape};
-use diacraft_vsdx::{Limits, compare_content};
+use rdrawcraft_container::canon::{ContentDiff, Found};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, cell, shape};
+use rdrawcraft_vsdx::{Limits, compare_content};
 
 /// The folder of the format's parts, written in pieces.
 const PAGE1: &str = concat!("/vi", "sio", "/pages/page1.xml");

@@ -1,7 +1,7 @@
 //! The comments of a drawing through the files a person saves them in: an `.odg` (written from the model and spliced into a file), a `.vsdx` (replies ride in
-//! DiaCraft's own part) and a `.diacraft`. One leg a session (`file.save_as`, then `file.open`); every file is built by the engine itself.
+//! RDrawCraft's own part) and a `.rdrawcraft`. One leg a session (`file.save_as`, then `file.open`); every file is built by the engine itself.
 
-use diacraft_engine::Session;
+use rdrawcraft_engine::Session;
 use serde_json::{Value as Json, json};
 
 use crate::edit::drop_shape;
@@ -83,9 +83,9 @@ fn comments_added_to_a_file_are_written_in_place_and_come_back_with_the_file() {
 }
 
 #[test]
-fn replies_survive_a_vsdx_trip_and_a_diacraft_one() {
+fn replies_survive_a_vsdx_trip_and_a_rdrawcraft_one() {
     let dir = Dir::new();
-    for name in ["trip.vsdx", "trip.diacraft"] {
+    for name in ["trip.vsdx", "trip.rdrawcraft"] {
         let mut s = reviewed();
         let before = said(&mut s);
         run(&mut s, "file.save_as", json!({ "path": dir.path(name) }));
@@ -103,14 +103,14 @@ fn the_trip_across_the_three_formats_keeps_every_comment() {
     let mut a = reopened(&dir, "a.vsdx");
     run(&mut a, "file.save_as", json!({ "path": dir.path("b.odg") }));
     let mut b = reopened(&dir, "b.odg");
-    run(&mut b, "file.save_as", json!({ "path": dir.path("c.diacraft") }));
-    let mut c = reopened(&dir, "c.diacraft");
+    run(&mut b, "file.save_as", json!({ "path": dir.path("c.rdrawcraft") }));
+    let mut c = reopened(&dir, "c.rdrawcraft");
     assert_eq!(said(&mut c), before);
 }
 
 /// A VSDX file whose comments part is as a program that writes few attributes writes it: authors with no `Initials` (and one with an empty one), and a root with no `xml:space`.
 fn bare_comments_vsdx() -> Vec<u8> {
-    use diacraft_testkit::package::{NS_2012, NS_R, PageSpec, Pkg, VIS, VsdxBuilder};
+    use rdrawcraft_testkit::package::{NS_2012, NS_R, PageSpec, Pkg, VIS, VsdxBuilder};
     let xml = format!(
         r#"<Comments xmlns="{NS_2012}" xmlns:r="{NS_R}"><AuthorList><AuthorEntry ID="1" Name="Ada"/><AuthorEntry ID="2" Name="Bob" Initials=""/><AuthorEntry ID="3" Name="Cy" Initials="C"/></AuthorList><CommentList><CommentEntry AuthorID="1" PageID="1" Date="2031-03-07T20:05:09Z" CommentID="1">plain</CommentEntry><CommentEntry AuthorID="2" PageID="1" Date="2031-03-08T10:00:00Z" CommentID="2">also plain</CommentEntry></CommentList></Comments>"#
     );
@@ -124,18 +124,18 @@ fn bare_comments_vsdx() -> Vec<u8> {
 }
 
 #[test]
-fn a_vsdx_comments_part_goes_through_diacraft_and_back_as_the_content_it_was() {
-    // VSDX to `.diacraft` to VSDX: the content check of the files says the same (GATE.ea42 found two attributes added to a part that had none: `Initials` on each author without
+fn a_vsdx_comments_part_goes_through_rdrawcraft_and_back_as_the_content_it_was() {
+    // VSDX to `.rdrawcraft` to VSDX: the content check of the files says the same (GATE.ea42 found two attributes added to a part that had none: `Initials` on each author without
     // one and `xml:space` on the root).
     let dir = Dir::new();
     let original = bare_comments_vsdx();
     let mut v = Session::new();
     run(&mut v, "file.open", json!({ "path": dir.write("a.vsdx", &original) }));
-    run(&mut v, "file.save_as", json!({ "path": dir.path("a.diacraft") }));
+    run(&mut v, "file.save_as", json!({ "path": dir.path("a.rdrawcraft") }));
     let mut t = Session::new();
-    run(&mut t, "file.open", json!({ "path": dir.path("a.diacraft") }));
+    run(&mut t, "file.open", json!({ "path": dir.path("a.rdrawcraft") }));
     run(&mut t, "file.save_as", json!({ "path": dir.path("b.vsdx") }));
-    let same = diacraft_vsdx::compare_content(&original, &dir.read("b.vsdx"), &diacraft_vsdx::Limits::default()).unwrap();
+    let same = rdrawcraft_vsdx::compare_content(&original, &dir.read("b.vsdx"), &rdrawcraft_vsdx::Limits::default()).unwrap();
     assert!(same.same(), "the comments part is as it was: {:?}", same.shown);
 }
 

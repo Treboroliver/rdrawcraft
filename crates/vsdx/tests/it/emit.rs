@@ -12,9 +12,9 @@
 //! compares the sequence exactly: a comment, an instruction or an unknown element that came back one place off is a different signature.
 //! (Until the first review this put every unknown node after the typed ones, and sorted the cells, so five of six mutants of `after` survived.)
 
-use diacraft_doc::{Cell, Document, ForeignData, Master, Page, Passthrough, Row, Section, Shape, ShapeList, Sheet, Style, Text, TextPart};
-use diacraft_opc::xml::{El, Node};
-use diacraft_vsdx::passthrough::node_to_tree;
+use rdrawcraft_doc::{Cell, Document, ForeignData, Master, Page, Passthrough, Row, Section, Shape, ShapeList, Sheet, Style, Text, TextPart};
+use rdrawcraft_opc::xml::{El, Node};
+use rdrawcraft_vsdx::passthrough::node_to_tree;
 
 pub fn el(name: &str, attrs: Vec<(String, String)>, children: Vec<Node>) -> El {
     El { name: name.to_owned(), attrs, children }
@@ -45,7 +45,7 @@ fn assemble(typed: Vec<Node>, passes: &[&Passthrough]) -> Vec<Node> {
 }
 
 /// `typed` unless `raw` holds the attribute, which wins.
-fn typed_attr(attrs: &mut Vec<(String, String)>, raw: &diacraft_doc::RawAttrs, name: &str, value: Option<String>) {
+fn typed_attr(attrs: &mut Vec<(String, String)>, raw: &rdrawcraft_doc::RawAttrs, name: &str, value: Option<String>) {
     if raw.get(name).is_none()
         && let Some(v) = value
     {
@@ -53,7 +53,7 @@ fn typed_attr(attrs: &mut Vec<(String, String)>, raw: &diacraft_doc::RawAttrs, n
     }
 }
 
-fn raw_attrs(attrs: &mut Vec<(String, String)>, raw: &diacraft_doc::RawAttrs) {
+fn raw_attrs(attrs: &mut Vec<(String, String)>, raw: &rdrawcraft_doc::RawAttrs) {
     attrs.extend(raw.iter().map(|(k, v)| (k.to_owned(), v.to_owned())));
 }
 
@@ -235,7 +235,7 @@ pub fn style(st: &Style) -> El {
 }
 
 /// The `Connect` rows of a part.
-pub fn connects(list: &diacraft_doc::Connects) -> El {
+pub fn connects(list: &rdrawcraft_doc::Connects) -> El {
     let rows = list
         .iter()
         .map(|c| {
@@ -339,7 +339,7 @@ pub fn document_part(doc: &Document) -> El {
 }
 
 /// A page or master part: `Shapes` and `Connects`.
-pub fn contents(root: &str, shapes_of: &ShapeList, connects_of: &diacraft_doc::Connects) -> El {
+pub fn contents(root: &str, shapes_of: &ShapeList, connects_of: &rdrawcraft_doc::Connects) -> El {
     let mut children = Vec::new();
     if !shapes_of.is_empty() {
         children.push(Node::El(shapes(shapes_of)));
@@ -351,7 +351,7 @@ pub fn contents(root: &str, shapes_of: &ShapeList, connects_of: &diacraft_doc::C
 }
 
 /// What the VSDX side of an extension slot holds, as text: each key and what is held under it.
-fn rest_text(out: &mut String, rest: &diacraft_doc::VsdxRest) {
+fn rest_text(out: &mut String, rest: &rdrawcraft_doc::VsdxRest) {
     for (key, kept) in &rest.0 {
         out.push_str(&format!("[{key}{}]", crate::held::dump(kept)));
     }

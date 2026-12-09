@@ -1,12 +1,12 @@
 //! Line ends on new connectors and on edits of existing ones (add a
 //! connector, restyle): `draw:marker-start` and `-end` with their widths and centres, the `draw:marker`
-//! elements added to `office:styles` of `styles.xml` under DiaCraft's names, a marker the file holds reused by its name whatever it draws, and a kind the
+//! elements added to `office:styles` of `styles.xml` under RDrawCraft's names, a marker the file holds reused by its name whatever it draws, and a kind the
 //! specification gives no outline for refused in words.
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Shape, Value};
-use diacraft_odg::WriteError;
+use rdrawcraft_doc::{Cell, CellName, Shape, Value};
+use rdrawcraft_odg::WriteError;
 
 use crate::build::{DRAWING, package};
 use crate::drawing::{Drawing, cm};
@@ -63,7 +63,7 @@ pub(crate) fn markers(bytes: &[u8]) -> Vec<String> {
     styles.split("<draw:marker ").skip(1).map(|m| m.split("/>").next().unwrap().to_owned()).collect()
 }
 
-/// A new connector whose end is number 13 at size class 2 and weight 0.75 pt: its style names `DiaCraft_20_end_20_13` with the width the spread
+/// A new connector whose end is number 13 at size class 2 and weight 0.75 pt: its style names `RDrawCraft_20_end_20_13` with the width the spread
 /// times the `S` gives (6.54 pt), and `styles.xml` holds the marker; read back, the connector has the end and the class.
 fn end_arrow_case(save: &Saver) {
     let mut o = open(&base());
@@ -71,14 +71,14 @@ fn end_arrow_case(save: &Saver) {
     push_shape(&mut o.doc, arrowed(id, None, Some((13.0, 2.0)), 0.75));
     let saved = save(&o.doc, &o.bytes, &o.index).unwrap();
     let after = part(&saved.bytes, "content.xml");
-    assert_eq!(attr(&after, "draw:marker-end").as_deref(), Some("DiaCraft_20_end_20_13"), "{after}");
+    assert_eq!(attr(&after, "draw:marker-end").as_deref(), Some("RDrawCraft_20_end_20_13"), "{after}");
     let width = attr(&after, "draw:marker-end-width").unwrap_or_else(|| panic!("no width: {after}"));
     assert_eq!(width, "6.54pt", "Written in points, as the vectors give it");
     assert!(!after.contains("marker-end-center") && !after.contains("marker-start"), "a triangle is not centred, and there is no begin: {after}");
     // The marker, in `office:styles`, one for the number.
     let held = markers(&saved.bytes);
     assert_eq!(held.len(), 1, "{held:?}");
-    assert!(held[0].contains("draw:name=\"DiaCraft_20_end_20_13\"") && held[0].contains("svg:viewBox=\"0 0 2000 3000\""), "{held:?}");
+    assert!(held[0].contains("draw:name=\"RDrawCraft_20_end_20_13\"") && held[0].contains("svg:viewBox=\"0 0 2000 3000\""), "{held:?}");
     assert!(held[0].contains("svg:d=\"M 1000 0 L 2000 3000 L 0 3000 Z\""), "{held:?}");
     // Only the parts the edit owns changed.
     let diff = compare(&o.bytes, &saved.bytes);
@@ -149,8 +149,8 @@ fn reuse_case(save: &Saver) {
     assert_eq!(markers(&second.bytes).len(), 1);
 }
 
-const WITH_MARKER: &str = r#"<draw:marker draw:name="DiaCraft_20_end_20_4" draw:display-name="DiaCraft end 4" svg:viewBox="0 0 200 200" svg:d="M 100 0 L 200 200 L 0 200 Z"/>"#;
-const OTHER_MARKER: &str = r#"<draw:marker draw:name="DiaCraft_20_end_20_4" svg:viewBox="0 0 20 30" svg:d="m10 0-10 30h20z"/>"#;
+const WITH_MARKER: &str = r#"<draw:marker draw:name="RDrawCraft_20_end_20_4" draw:display-name="RDrawCraft end 4" svg:viewBox="0 0 200 200" svg:d="M 100 0 L 200 200 L 0 200 Z"/>"#;
+const OTHER_MARKER: &str = r#"<draw:marker draw:name="RDrawCraft_20_end_20_4" svg:viewBox="0 0 20 30" svg:d="m10 0-10 30h20z"/>"#;
 
 fn reuse_from_the_file_case(save: &Saver) {
     // The file holds the marker with the form the save writes: reused, and `styles.xml` is as it was.
@@ -159,8 +159,8 @@ fn reuse_from_the_file_case(save: &Saver) {
     push_shape(&mut o.doc, arrowed(id, None, Some((4.0, 2.0)), 0.75));
     let saved = save(&o.doc, &o.bytes, &o.index).unwrap();
     assert_eq!(part(&saved.bytes, "styles.xml"), part(&o.bytes, "styles.xml"), "nothing was added to `office:styles`");
-    assert!(part(&saved.bytes, "content.xml").contains("draw:marker-end=\"DiaCraft_20_end_20_4\""));
-    // The file holds a marker of that name that draws another form (a path and a box of another program's, a twin): it is DiaCraft's by its name alone (Ruling
+    assert!(part(&saved.bytes, "content.xml").contains("draw:marker-end=\"RDrawCraft_20_end_20_4\""));
+    // The file holds a marker of that name that draws another form (a path and a box of another program's, a twin): it is RDrawCraft's by its name alone (Ruling
     //), and is used as it is. Nothing is added to `office:styles`, and the end names it with the width the save works out.
     for held in [
         OTHER_MARKER.to_owned(),
@@ -174,15 +174,17 @@ fn reuse_from_the_file_case(save: &Saver) {
         let saved = save(&o.doc, &o.bytes, &o.index).unwrap_or_else(|e| panic!("{held}: {e}"));
         assert_eq!(part(&saved.bytes, "styles.xml"), part(&o.bytes, "styles.xml"), "{held}: nothing was added to `office:styles`");
         let after = part(&saved.bytes, "content.xml");
-        assert!(after.contains("draw:marker-end=\"DiaCraft_20_end_20_4\"") && after.contains("draw:marker-end-width=\"6.54pt\""), "{held}: {after}");
+        assert!(
+            after.contains("draw:marker-end=\"RDrawCraft_20_end_20_4\"") && after.contains("draw:marker-end-width=\"6.54pt\""),
+            "{held}: {after}"
+        );
     }
 }
 
 /// The two markers as LibreOffice writes them back after it saves our file: our names and display names, the path rewritten (`M100 0l100 200h-200z`) and the
 /// disc's curves rounded to whole numbers.
-const LO_4: &str =
-    r#"<draw:marker draw:name="DiaCraft_20_end_20_4" draw:display-name="DiaCraft end 4" svg:viewBox="0 0 200 200" svg:d="M100 0l100 200h-200z"/>"#;
-const LO_10: &str = r#"<draw:marker draw:name="DiaCraft_20_end_20_10" draw:display-name="DiaCraft end 10" svg:viewBox="0 0 150 150" svg:d="M75 0c41 0 75 34 75 75s-34 75-75 75-75-34-75-75 34-75 75-75z"/>"#;
+const LO_4: &str = r#"<draw:marker draw:name="RDrawCraft_20_end_20_4" draw:display-name="RDrawCraft end 4" svg:viewBox="0 0 200 200" svg:d="M100 0l100 200h-200z"/>"#;
+const LO_10: &str = r#"<draw:marker draw:name="RDrawCraft_20_end_20_10" draw:display-name="RDrawCraft end 10" svg:viewBox="0 0 150 150" svg:d="M75 0c41 0 75 34 75 75s-34 75-75 75-75-34-75-75 34-75 75-75z"/>"#;
 
 /// A file that LibreOffice saved holds our markers in its own form; a line end of number 4 or 10 added to it, or changed on a connector of it, is written, and
 /// its `styles.xml` is as it was (the review: the save refused it as "a marker that draws another form").
@@ -216,7 +218,7 @@ fn line_ends_in_a_file_another_program_saved_are_written_and_the_markers_it_hold
     let saved = real(&o.doc, &saved.bytes, &saved.index).unwrap_or_else(|e| panic!("{e}"));
     assert_eq!(part(&saved.bytes, "styles.xml"), part(&o.bytes, "styles.xml"));
     let after = part(&saved.bytes, "content.xml");
-    assert!(after.contains("draw:marker-end=\"DiaCraft_20_end_20_10\""), "{after}");
+    assert!(after.contains("draw:marker-end=\"RDrawCraft_20_end_20_10\""), "{after}");
 }
 
 const CASES: [Case; 4] = [
@@ -269,7 +271,7 @@ fn a_line_end_the_writer_has_no_art_for_is_carried_as_tier_2_and_no_marker_is_wr
             let back = open_bytes(saved.bytes);
             let read = back.doc.pages.get(0).unwrap().shapes.get(1).unwrap().clone();
             let cell = if end { "EndArrow" } else { "BeginArrow" };
-            let value = read.sheet.cell(cell).and_then(|c| c.value.as_ref()).and_then(diacraft_doc::Value::number);
+            let value = read.sheet.cell(cell).and_then(|c| c.value.as_ref()).and_then(rdrawcraft_doc::Value::number);
             assert_eq!(value, Some(n), "{n} {size} {cell}: the cell reads back");
         }
     }
@@ -330,7 +332,7 @@ fn the_marker_goes_into_an_empty_office_styles_and_under_the_prefixes_the_part_b
     push_shape(&mut o.doc, arrowed(id, None, Some((4.0, 2.0)), 0.75));
     let saved = real(&o.doc, &o.bytes, &o.index).unwrap();
     let styles = part(&saved.bytes, "styles.xml");
-    assert!(styles.contains("<office:styles><draw:marker draw:name=\"DiaCraft_20_end_20_4\""), "{styles}");
+    assert!(styles.contains("<office:styles><draw:marker draw:name=\"RDrawCraft_20_end_20_4\""), "{styles}");
     assert!(styles.contains("</draw:marker>") || styles.contains("Z\"/></office:styles>"), "{styles}");
     assert_eq!(markers(&saved.bytes).len(), 1);
     // A part that binds `draw` and `svg` to other prefixes is written under those.
@@ -351,7 +353,7 @@ fn the_marker_goes_into_an_empty_office_styles_and_under_the_prefixes_the_part_b
     push_shape(&mut o.doc, arrowed(id, None, Some((4.0, 2.0)), 0.75));
     let saved = real(&o.doc, &o.bytes, &o.index).unwrap();
     let styles = part(&saved.bytes, "styles.xml");
-    assert!(styles.contains("<dw:marker dw:name=\"DiaCraft_20_end_20_4\"") && styles.contains(" sv:viewBox="), "{styles}");
+    assert!(styles.contains("<dw:marker dw:name=\"RDrawCraft_20_end_20_4\"") && styles.contains(" sv:viewBox="), "{styles}");
     let back = open_bytes(saved.bytes);
     assert_eq!(num_of(back.doc.pages.get(0).unwrap().shapes.get(1).unwrap(), "EndArrow"), 4.0);
 }
@@ -382,7 +384,7 @@ fn end_of(o: &mut Open, which: usize, n: f64, size: f64) {
 }
 
 /// An edit of an arrow cell of an existing shape goes through the restyle rules: a style two connectors name is cloned for the one edited, the other keeps
-/// its marker and the style, the foreign marker of the file stays, and DiaCraft's is added.
+/// its marker and the style, the foreign marker of the file stays, and RDrawCraft's is added.
 #[test]
 fn an_arrow_edit_of_an_existing_connector_clones_the_shared_style_and_leaves_the_other_alone() {
     let mut o = existing(2);
@@ -395,13 +397,13 @@ fn an_arrow_edit_of_an_existing_connector_clones_the_shared_style_and_leaves_the
     assert!(after.contains("draw:name=\"c2\" draw:style-name=\"gr1\""), "{after}");
     assert!(after.contains("draw:name=\"c1\" draw:style-name=\"gr2\""), "the first has the clone: {after}");
     let clone = after.split("style:name=\"gr2\"").nth(1).unwrap().split("</style:style>").next().unwrap();
-    assert!(clone.contains("draw:marker-end=\"DiaCraft_20_end_20_13\""), "{clone}");
+    assert!(clone.contains("draw:marker-end=\"RDrawCraft_20_end_20_13\""), "{clone}");
     // Class 3 at 0.05 cm (1.417 pt): 2 x (3.24 + 1.417).
     let width = attr(clone, "draw:marker-end-width").unwrap();
     assert!((points(&width) - 2.0 * (3.24 + 0.05 / 2.54 * 72.0)).abs() < 0.01, "{width}");
     assert_ne!(before, after);
     let styles = part(&saved.bytes, "styles.xml");
-    assert!(styles.contains(FOREIGN) && styles.contains("DiaCraft_20_end_20_13"), "{styles}");
+    assert!(styles.contains(FOREIGN) && styles.contains("RDrawCraft_20_end_20_13"), "{styles}");
     let back = open_bytes(saved.bytes.clone());
     let read = back.doc.pages.get(0).unwrap().shapes.get(0).unwrap();
     assert_eq!((num_of(read, "EndArrow"), num_of(read, "EndArrowSize")), (13.0, 3.0));
@@ -461,7 +463,7 @@ fn many_new_connectors_share_the_markers_of_their_numbers() {
     let held = markers(&saved.bytes);
     assert_eq!(held.len(), 9, "nine numbers, nine markers: {held:?}");
     let names: Vec<&str> = held.iter().map(|m| attr(m, "draw:name").unwrap().leak() as &str).collect();
-    let numbers: Vec<u32> = names.iter().map(|n| n.trim_start_matches("DiaCraft_20_end_20_").parse().unwrap()).collect();
+    let numbers: Vec<u32> = names.iter().map(|n| n.trim_start_matches("RDrawCraft_20_end_20_").parse().unwrap()).collect();
     assert!(numbers.windows(2).all(|w| w[0] < w[1]), "in the order of the numbers: {numbers:?}");
     let back = open_bytes(saved.bytes);
     assert_eq!(back.doc.pages.get(0).unwrap().shapes.len(), 91);
@@ -472,15 +474,15 @@ fn many_new_connectors_share_the_markers_of_their_numbers() {
     assert_eq!(markers(&real(&o.doc, &o.bytes, &o.index).unwrap().bytes).len(), 0);
 }
 
-const OWN_STYLES: &str = r#"<style:style style:name="gr1" style:family="graphic"><style:graphic-properties draw:marker-start="DiaCraft_20_end_20_10" draw:marker-start-width="3.825pt" draw:marker-start-center="true" draw:marker-end="DiaCraft_20_end_20_4" draw:marker-end-width="6.54pt" svg:stroke-width="0.75pt" draw:stroke="solid"/></style:style>"#;
+const OWN_STYLES: &str = r#"<style:style style:name="gr1" style:family="graphic"><style:graphic-properties draw:marker-start="RDrawCraft_20_end_20_10" draw:marker-start-width="3.825pt" draw:marker-start-center="true" draw:marker-end="RDrawCraft_20_end_20_4" draw:marker-end-width="6.54pt" svg:stroke-width="0.75pt" draw:stroke="solid"/></style:style>"#;
 
-/// The line's weight changed on a connector whose style names markers of DiaCraft's own: each width is written again for the new weight (the weight feeds the
+/// The line's weight changed on a connector whose style names markers of RDrawCraft's own: each width is written again for the new weight (the weight feeds the
 /// width), so that the size class read back is the class the model has; a style two connectors name is cloned for the one edited and the other keeps its widths.
 #[test]
 fn a_weight_edit_writes_the_widths_of_the_markers_of_the_style_again_and_the_class_reads_back() {
     let markers = format!(
         "{WITH_MARKER}{}",
-        r#"<draw:marker draw:name="DiaCraft_20_end_20_10" draw:display-name="DiaCraft end 10" svg:viewBox="0 0 150 150" svg:d="M 75 0 C 116.42 0 150 33.58 150 75 C 150 116.42 116.42 150 75 150 C 33.58 150 0 116.42 0 75 C 0 33.58 33.58 0 75 0 Z"/>"#
+        r#"<draw:marker draw:name="RDrawCraft_20_end_20_10" draw:display-name="RDrawCraft end 10" svg:viewBox="0 0 150 150" svg:d="M 75 0 C 116.42 0 150 33.58 150 75 C 150 116.42 116.42 150 75 150 C 33.58 150 0 116.42 0 75 C 0 33.58 33.58 0 75 0 Z"/>"#
     );
     let mut o = open(&Drawing::a4().common(&markers).auto(OWN_STYLES).page(&connectors(2)));
     let first = o.doc.pages.get(0).unwrap().shapes.get(0).unwrap();
@@ -494,7 +496,7 @@ fn a_weight_edit_writes_the_widths_of_the_markers_of_the_style_again_and_the_cla
     let clone = after.split("style:name=\"gr2\"").nth(1).unwrap().split("</style:style>").next().unwrap();
     // Class 1 begin: 1.5 x (1.8 + 3) = 7.2 pt; class 2 end: 2 x (2.52 + 3) = 11.04 pt; the marker names and the centre are as they were.
     assert!(clone.contains("draw:marker-end-width=\"11.04pt\"") && clone.contains("draw:marker-start-width=\"7.2pt\""), "{clone}");
-    assert!(clone.contains("draw:marker-end=\"DiaCraft_20_end_20_4\"") && clone.contains("draw:marker-start-center=\"true\""), "{clone}");
+    assert!(clone.contains("draw:marker-end=\"RDrawCraft_20_end_20_4\"") && clone.contains("draw:marker-start-center=\"true\""), "{clone}");
     assert!(after.contains(OWN_STYLES), "the style the other connector names is as it was: {after}");
     let back = open_bytes(saved.bytes.clone());
     let read = back.doc.pages.get(0).unwrap().shapes.get(0).unwrap();
@@ -518,7 +520,7 @@ fn close_to(a: f64, b: f64) {
 fn a_weight_and_a_line_end_changed_together_write_the_width_of_the_new_end() {
     let markers = format!(
         "{WITH_MARKER}{}",
-        r#"<draw:marker draw:name="DiaCraft_20_end_20_10" draw:display-name="DiaCraft end 10" svg:viewBox="0 0 150 150" svg:d="M 75 0 C 116.42 0 150 33.58 150 75 C 150 116.42 116.42 150 75 150 C 33.58 150 0 116.42 0 75 C 0 33.58 33.58 0 75 0 Z"/>"#
+        r#"<draw:marker draw:name="RDrawCraft_20_end_20_10" draw:display-name="RDrawCraft end 10" svg:viewBox="0 0 150 150" svg:d="M 75 0 C 116.42 0 150 33.58 150 75 C 150 116.42 116.42 150 75 150 C 33.58 150 0 116.42 0 75 C 0 33.58 33.58 0 75 0 Z"/>"#
     );
     let mut o = open(&Drawing::a4().common(&markers).auto(OWN_STYLES).page(&connectors(1)));
     let id = o.doc.pages.get(0).unwrap().shapes.get(0).unwrap().id;
@@ -531,7 +533,7 @@ fn a_weight_and_a_line_end_changed_together_write_the_width_of_the_new_end() {
     let saved = real(&o.doc, &o.bytes, &o.index).unwrap_or_else(|e| panic!("{e}"));
     let after = part(&saved.bytes, "content.xml");
     // Number 4: 2 x (3.24 + 3) = 12.48 pt, a triangle that is not centred; and not number 10's 1.5 x (3.24 + 3) = 9.36 pt that the file named before.
-    assert!(after.contains("draw:marker-start=\"DiaCraft_20_end_20_4\"") && after.contains("draw:marker-start-width=\"12.48pt\""), "{after}");
+    assert!(after.contains("draw:marker-start=\"RDrawCraft_20_end_20_4\"") && after.contains("draw:marker-start-width=\"12.48pt\""), "{after}");
     assert!(!after.contains("9.36pt") && !after.contains("draw:marker-start-center"), "{after}");
     // The end the edit did not name is written for the new weight: number 4, class 2: 2 x (2.52 + 3) = 11.04 pt.
     assert!(after.contains("draw:marker-end-width=\"11.04pt\""), "{after}");

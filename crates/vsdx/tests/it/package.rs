@@ -1,10 +1,10 @@
 //! The package: how the document part is found, the six variants, the two namespaces, and what refuses a file and what only warns.
 
-use diacraft_opc::ErrorKind;
-use diacraft_testkit::package::{
+use rdrawcraft_opc::ErrorKind;
+use rdrawcraft_testkit::package::{
     CT_DRAWING, CT_PAGE, CT_PAGES, MasterSpec, NS_2011, NS_2012, NS_R, Namespace, PageSpec, Pkg, VIS, VsdxBuilder, ZipItem, shape, zip,
 };
-use diacraft_vsdx::{Kind, Limits, Variant, VsdxError};
+use rdrawcraft_vsdx::{Kind, Limits, Variant, VsdxError};
 
 use crate::{doc_of, first_shape, read_err, read_ok};
 
@@ -121,7 +121,7 @@ fn a_master_part_that_is_not_xml_we_accept_refuses_the_file() {
 fn an_xml_limit_passed_in_a_page_part_is_too_big_and_names_the_xml_class() {
     let mut limits = Limits::default();
     limits.opc.xml.max_depth = 8;
-    let bytes = VsdxBuilder::new().page(PageSpec::new(1, "P").shapes(&diacraft_testkit::package::nested_shapes(6, ""))).build();
+    let bytes = VsdxBuilder::new().page(PageSpec::new(1, "P").shapes(&rdrawcraft_testkit::package::nested_shapes(6, ""))).build();
     let e = read_err(&bytes, &limits);
     assert_eq!(e.class(), "xml_too_complex");
     assert_eq!(e.kind(), ErrorKind::TooBig);

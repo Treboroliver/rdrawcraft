@@ -4,12 +4,12 @@
 //! use) on the master page `Default`, with LibreOffice's five layer names (names only), and each test adds what its
 //! vector gives.
 
-use diacraft_doc::{Cell, CellAddr, Document, Lookup, Page, RowKey, Shape, Value};
-use diacraft_odg::{Limits, ReadReport, read};
+use rdrawcraft_doc::{Cell, CellAddr, Document, Lookup, Page, RowKey, Shape, Value};
+use rdrawcraft_odg::{Limits, ReadReport, read};
 
 use crate::build::{DRAWING, package};
 
-/// The namespace declarations of a part's root: ODF's (Part 3 §1.5) and DiaCraft's.
+/// The namespace declarations of a part's root: ODF's (Part 3 §1.5) and RDrawCraft's.
 pub const NS: &str = concat!(
     r#"xmlns:office="urn:oasis:names:tc:opendocument:xmlns:office:1.0" "#,
     r#"xmlns:style="urn:oasis:names:tc:opendocument:xmlns:style:1.0" "#,
@@ -142,13 +142,13 @@ impl Drawing {
 /// change these without changing the drawing, so a test that asks whether two models are one drawing asks it of these.
 pub fn without_package(doc: &Document) -> Document {
     let mut doc = doc.clone();
-    doc.parts = diacraft_doc::SharedVec::new();
+    doc.parts = rdrawcraft_doc::SharedVec::new();
     if !doc.ext.is_empty() {
         let odf = &mut doc.ext.make_mut().odf;
         odf.mimetype = None;
         odf.roots.clear();
         odf.manifest_rows.clear();
-        odf.meta = diacraft_doc::Passthrough::new();
+        odf.meta = rdrawcraft_doc::Passthrough::new();
         odf.settings = None;
     }
     doc
@@ -188,12 +188,12 @@ pub fn shape(doc: &Document, page_at: usize, at: usize) -> &Shape {
 
 /// What the reader kept of a shape's own markup that no field reads (the attributes and the children it left in the shape's `odf` slot): the `.odg`'s, never the VSDX `raw` and
 /// `passthrough` of the same shape.
-pub fn odf(shape: &Shape) -> diacraft_doc::Kept {
+pub fn odf(shape: &Shape) -> rdrawcraft_doc::Kept {
     shape.ext.get().map(|d| d.odf.kept.clone()).unwrap_or_default()
 }
 
 /// [`odf`] for a page.
-pub fn odf_page(page: &Page) -> diacraft_doc::Kept {
+pub fn odf_page(page: &Page) -> rdrawcraft_doc::Kept {
     page.ext.get().map(|d| d.odf.kept.clone()).unwrap_or_default()
 }
 
@@ -203,7 +203,7 @@ pub fn only(doc: &Document) -> &Shape {
 }
 
 /// A cell of a sheet, by address.
-pub fn cell_at<'a>(sheet: &'a diacraft_doc::Sheet, addr: &CellAddr) -> Option<&'a Cell> {
+pub fn cell_at<'a>(sheet: &'a rdrawcraft_doc::Sheet, addr: &CellAddr) -> Option<&'a Cell> {
     match sheet.lookup(addr) {
         Lookup::Found(cell) => Some(cell),
         _ => None,
@@ -242,13 +242,13 @@ pub fn row_cell<'a>(shape: &'a Shape, section: &str, geo: Option<u32>, ix: u32, 
 
 /// The type of row `ix` of `Geometry` section `geo`.
 pub fn row_type(shape: &Shape, geo: u32, ix: u32) -> Option<String> {
-    let section = shape.sheet.section(&diacraft_doc::SectionKey::new("Geometry", Some(geo)))?;
+    let section = shape.sheet.section(&rdrawcraft_doc::SectionKey::new("Geometry", Some(geo)))?;
     section.row(&RowKey::Ix(ix)).and_then(|r| r.row_type.as_deref().map(str::to_owned))
 }
 
 /// How many rows `Geometry` section `geo` holds.
 pub fn rows(shape: &Shape, geo: u32) -> usize {
-    shape.sheet.section(&diacraft_doc::SectionKey::new("Geometry", Some(geo))).map_or(0, |s| s.rows.len())
+    shape.sheet.section(&rdrawcraft_doc::SectionKey::new("Geometry", Some(geo))).map_or(0, |s| s.rows.len())
 }
 
 /// A length in centimetres, as inches.

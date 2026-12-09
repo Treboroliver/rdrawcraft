@@ -9,11 +9,11 @@
 
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use diacraft_engine::Session;
-use diacraft_engine::draw::{connection_points, connector_path};
-use diacraft_engine::measure::set_measure_fonts;
-use diacraft_fonts::FontDb;
-use diacraft_fonts::synth::SynthFont;
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::{connection_points, connector_path};
+use rdrawcraft_engine::measure::set_measure_fonts;
+use rdrawcraft_fonts::FontDb;
+use rdrawcraft_fonts::synth::SynthFont;
 use serde_json::json;
 
 use crate::edit::{doc, drop_shape, id_of, num, route};
@@ -347,7 +347,7 @@ fn a_theme_that_changes_no_size_leaves_the_routes_as_they_are() {
 fn opening_a_drawing_whose_cached_sizes_are_stale_changes_no_route_and_the_next_recalculation_routes_to_the_new_sizes() {
     let mut d = diagram();
     let dir = crate::edit_foreign::Dir::new();
-    let path = dir.path("stale.diacraft");
+    let path = dir.path("stale.rdrawcraft");
     run(&mut d.s, "file.save_as", json!({"path": path}));
     let saved: Vec<Vec<(f64, f64)>> = d.wires.iter().map(|w| route(doc(&d.s), *w)).collect();
     let tall = height(&d.s, d.interface);

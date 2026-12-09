@@ -5,37 +5,37 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::{Receiver, Sender, channel};
 use std::time::{Duration, Instant};
 
-use diacraft_engine::Session;
-use diacraft_ui_egui::clock::Clock;
-use diacraft_ui_egui::render_worker::bundled_drawer;
-use diacraft_ui_egui::snap_reader::SnapReader;
-use diacraft_ui_egui::{ControlRequest, DiacraftApp};
 use egui::{Vec2, ViewportCommand, ViewportId};
 use egui_kittest::Harness;
+use rdrawcraft_engine::Session;
+use rdrawcraft_ui_egui::clock::Clock;
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
+use rdrawcraft_ui_egui::snap_reader::SnapReader;
+use rdrawcraft_ui_egui::{ControlRequest, RdrawcraftApp};
 use serde_json::Value;
 
-pub type Window = Harness<'static, DiacraftApp>;
+pub type Window = Harness<'static, RdrawcraftApp>;
 pub type Answer = Receiver<Result<Value, String>>;
 
 /// The app with a clock that stands still until the test advances it ([`Rest::advance`]), unless the test gave it a clock of its own. **Every window of the
 /// tests has one**: the window's timed work (a picture drawn again at rest, a failed drawing asked for again, an edit's outline kept while the picture
 /// catches up) then happens when the test lets time pass and not when the machine is slow (`clock.rs`).
-fn with_test_clock(app: DiacraftApp) -> DiacraftApp {
+fn with_test_clock(app: RdrawcraftApp) -> RdrawcraftApp {
     if app.clock().is_manual() { app } else { app.with_clock(test_clock()) }
 }
 
 /// The app with the index of a page's shapes made ready for a drag on the test's thread, inside the frame that asks (`snap_reader.rs`): a thread would answer in whatever
-/// frame the machine got to it, and a drag's first frames would snap or not by the load. A test of the reader's thread gives its own ([`DiacraftApp::with_snap_reader`]).
-fn with_inline_reads(app: DiacraftApp) -> DiacraftApp {
+/// frame the machine got to it, and a drag's first frames would snap or not by the load. A test of the reader's thread gives its own ([`RdrawcraftApp::with_snap_reader`]).
+fn with_inline_reads(app: RdrawcraftApp) -> RdrawcraftApp {
     if app.snap_reader_is_set() { app } else { app.with_snap_reader(SnapReader::inline()) }
 }
 
-/// The clock a test window gets: a manual one, unless `DIACRAFT_TEST_CLOCK` asks for another to see what a slow machine does (never set in CI): `real` is the
+/// The clock a test window gets: a manual one, unless `RDRAWCRAFT_TEST_CLOCK` asks for another to see what a slow machine does (never set in CI): `real` is the
 /// machine's own clock, `tick:N` is a clock that goes N ms further each time the window reads it (once a frame), so that every frame takes N ms of the
 /// window's time and its timers run out in the middle of a test, on any machine. **The tests must pass with `manual` (the default) on any machine at any
 /// load**; with the others a test that depends on the window's timers not running out fails, which is how the tests were found that did.
 fn test_clock() -> Clock {
-    match std::env::var("DIACRAFT_TEST_CLOCK").ok().as_deref() {
+    match std::env::var("RDRAWCRAFT_TEST_CLOCK").ok().as_deref() {
         Some("real") => Clock::real(),
         Some(other) => match other.strip_prefix("tick:").and_then(|n| n.parse::<u64>().ok()) {
             Some(ms) => Clock::ticking(Duration::from_millis(ms)),
@@ -55,12 +55,12 @@ pub fn as_shipped(window: &Window) {
 
 /// A window of `size` points laid out as shipped from its **first** frame: the harness draws frames while it builds the window, before a test can call [`as_shipped`], so an app
 /// that starts with a person's text in it (a notice, a file's page name) is built here.
-pub fn shipped_window(app: DiacraftApp, size: impl Into<Vec2>) -> Window {
+pub fn shipped_window(app: RdrawcraftApp, size: impl Into<Vec2>) -> Window {
     Harness::builder().with_size(size).allow_missing_glyphs().build_eframe(|_| with_inline_reads(with_test_clock(app)))
 }
 
 /// A window of `size` points with no control channel.
-pub fn window(app: DiacraftApp, size: impl Into<Vec2>) -> Window {
+pub fn window(app: RdrawcraftApp, size: impl Into<Vec2>) -> Window {
     Harness::builder().with_size(size).build_eframe(|_| with_inline_reads(with_test_clock(app)))
 }
 
@@ -72,9 +72,9 @@ pub fn controlled() -> (Window, Sender<ControlRequest>) {
 /// Like [`controlled`], with `build` giving the app its options. **Pictures are drawn inline** (on the test's thread, in the frame that
 /// asked, over the bundled fonts) unless `build` chooses otherwise: a render thread would answer in whatever frame the machine got to it,
 /// and would scan the machine's fonts first.
-pub fn controlled_with(build: impl FnOnce(DiacraftApp) -> DiacraftApp) -> (Window, Sender<ControlRequest>) {
+pub fn controlled_with(build: impl FnOnce(RdrawcraftApp) -> RdrawcraftApp) -> (Window, Sender<ControlRequest>) {
     let (tx, rx) = channel();
-    (window(build(DiacraftApp::new(Session::new(), Some(rx)).with_inline_pictures(bundled_drawer())), [900.0, 600.0]), tx)
+    (window(build(RdrawcraftApp::new(Session::new(), Some(rx)).with_inline_pictures(bundled_drawer())), [900.0, 600.0]), tx)
 }
 
 /// Queues a request and returns where its answer will arrive.
@@ -108,7 +108,7 @@ impl TempDir {
     pub fn new(what: &str) -> TempDir {
         static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
         let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
-        let dir = std::env::temp_dir().join(format!("diacraft-ui-{what}-{}-{n}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-ui-{what}-{}-{n}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         TempDir(dir)
     }
@@ -155,17 +155,17 @@ impl Drop for Watchdog {
 }
 
 /// A window whose frames are 1/60 s apart, so two clicks in a row are a double click.
-pub fn fast_window(app: DiacraftApp, size: impl Into<Vec2>) -> Window {
+pub fn fast_window(app: RdrawcraftApp, size: impl Into<Vec2>) -> Window {
     Harness::builder().with_size(size).with_step_dt(1.0 / 60.0).build_eframe(|_| with_inline_reads(with_test_clock(app)))
 }
 
 /// As [`fast_window`] on a display of `ppp` pixels to a point (1.25 is Windows' 125% scaling); `size` is in points.
-pub fn fast_window_at(app: DiacraftApp, size: impl Into<Vec2>, ppp: f32) -> Window {
+pub fn fast_window_at(app: RdrawcraftApp, size: impl Into<Vec2>, ppp: f32) -> Window {
     Harness::builder().with_size(size).with_pixels_per_point(ppp).with_step_dt(1.0 / 60.0).build_eframe(|_| with_inline_reads(with_test_clock(app)))
 }
 
 /// As [`fast_window`], with `renderer` given the textures the window uploads (a test that reads the pixels of a picture the window shows).
-pub fn fast_window_with(app: DiacraftApp, size: impl Into<Vec2>, renderer: impl egui_kittest::TestRenderer + 'static) -> Window {
+pub fn fast_window_with(app: RdrawcraftApp, size: impl Into<Vec2>, renderer: impl egui_kittest::TestRenderer + 'static) -> Window {
     Harness::builder().with_size(size).with_step_dt(1.0 / 60.0).renderer(renderer).build_eframe(|_| with_inline_reads(with_test_clock(app)))
 }
 
@@ -214,7 +214,7 @@ pub fn click(window: &mut Window, pos: egui::Pos2) -> Vec<ViewportCommand> {
 pub fn drawing_window(size: impl Into<Vec2>) -> Window {
     let mut session = Session::new();
     session.execute("file.new", &serde_json::json!({})).unwrap();
-    let mut window = window(DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()), size);
+    let mut window = window(RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()), size);
     window.rest();
     window
 }
@@ -226,10 +226,10 @@ pub fn drawing_window_with_page_name(size: impl Into<Vec2>, name: &str) -> Windo
     session.execute("file.new", &serde_json::json!({})).unwrap();
     session
         .edit("a name a file held", |doc| {
-            doc.rename_page(1, name).map_err(|e| diacraft_engine::EngineError::Internal { cmd: "test".to_owned(), msg: e.to_string() })
+            doc.rename_page(1, name).map_err(|e| rdrawcraft_engine::EngineError::Internal { cmd: "test".to_owned(), msg: e.to_string() })
         })
         .unwrap();
-    let mut window = window(DiacraftApp::new(session, None).with_inline_pictures(bundled_drawer()), size);
+    let mut window = window(RdrawcraftApp::new(session, None).with_inline_pictures(bundled_drawer()), size);
     window.rest();
     window
 }

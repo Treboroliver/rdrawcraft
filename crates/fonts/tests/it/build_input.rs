@@ -6,14 +6,14 @@ mod under_test;
 
 use std::path::{Path, PathBuf};
 
-use diacraft_fonts::synth::SynthFont;
+use rdrawcraft_fonts::synth::SynthFont;
 use under_test::{Row, build, checked_dir, is_excluded_family, parse_manifest, read_manifest, rerun_directives, resolve_file};
 
 struct Checkout(PathBuf);
 
 impl Checkout {
     fn new(name: &str) -> Checkout {
-        let dir = std::env::temp_dir().join(format!("diacraft-fonts-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-fonts-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(dir.join("fonts")).expect("create checkout");
         Checkout(dir)

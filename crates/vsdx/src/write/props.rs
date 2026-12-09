@@ -1,17 +1,17 @@
 //! The property parts: `docProps/app.xml`, `docProps/core.xml` and `docProps/custom.xml`.
 //!
 //! **New parts** are written whole, as small as the specs ask (V10 of the document spec: `BuildNumberEdited` has low 16 bits above 2714).
-//! **Parts of a file that was read** are edited at the tree level: `Application` is set to `DiaCraft` and every other element
+//! **Parts of a file that was read** are edited at the tree level: `Application` is set to `RDrawCraft` and every other element
 //! stays; the page names are replaced in the page group only, found by matching the old names and never by the localised label;
 //! `title`, `created` (for a copy of a template) and `modified` are set; and `RecalcDocument` is added to the custom properties when asked, once, with a `pid` above the
 //! largest there.
 
 use std::sync::Arc;
 
-use diacraft_doc::{CustomProp, DocProps, Format, Kept, RawAttrs, RawElement, RawNode};
-use diacraft_opc::xml::{self, El, Node, XmlLimits};
-use diacraft_opc::{Package, TargetMode};
-use diacraft_sheetxml::build::weave;
+use rdrawcraft_doc::{CustomProp, DocProps, Format, Kept, RawAttrs, RawElement, RawNode};
+use rdrawcraft_opc::xml::{self, El, Node, XmlLimits};
+use rdrawcraft_opc::{Package, TargetMode};
+use rdrawcraft_sheetxml::build::weave;
 
 use super::WriteError;
 use super::build::{charge_kept, element, take_kept_for, with_kept_attrs};
@@ -27,13 +27,13 @@ const NS_XSI: &str = "http://www.w3.org/2001/XMLSchema-instance";
 const CORE_BINDINGS: [(&str, &str, &str); 4] =
     [("cp", "xmlns:cp", NS_CORE), ("dc", "xmlns:dc", NS_DC), ("dcterms", "xmlns:dcterms", NS_TERMS), ("xsi", "xmlns:xsi", NS_XSI)];
 
-/// The name DiaCraft states as the application that wrote a file: never `the reference app`.
-pub(super) const APPLICATION: &str = diacraft_doc::DIACRAFT_APPLICATION;
+/// The name RDrawCraft states as the application that wrote a file: never `the reference app`.
+pub(super) const APPLICATION: &str = rdrawcraft_doc::RDRAWCRAFT_APPLICATION;
 
-/// Whether the package says a DiaCraft build wrote it: its extended properties name the program `DiaCraft` (`Application`), as the properties of every file the writers make do
+/// Whether the package says a RDrawCraft build wrote it: its extended properties name the program `RDrawCraft` (`Application`), as the properties of every file the writers make do
 /// A package with no such part, or one that is no usable XML, is not a file of ours (a save into a file gives its text cells the unit only
 /// in a file of ours).
-pub(super) fn names_diacraft(pkg: &Package) -> bool {
+pub(super) fn names_rdrawcraft(pkg: &Package) -> bool {
     let Ok(rels) = pkg.rels("/") else { return false };
     let reached: Vec<(&str, &str)> =
         rels.items.iter().filter(|r| r.mode != TargetMode::External).filter_map(|r| Some((r.ty.as_str(), r.target.as_deref()?))).collect();
@@ -659,7 +659,7 @@ pub(super) fn patch_app_fields(tree: &mut Tree, old: &DocProps, new: &DocProps) 
     changed
 }
 
-/// Edits `docProps/app.xml`: `Application` is `DiaCraft`, and when the pages changed their names replace the old ones in the group that holds
+/// Edits `docProps/app.xml`: `Application` is `RDrawCraft`, and when the pages changed their names replace the old ones in the group that holds
 /// them. `None` when nothing changes. A warning for a list that could not be found.
 pub(super) fn patch_app(tree: &mut Tree, old_pages: &[String], new_pages: &[String], warnings: &mut Vec<String>) -> bool {
     let mut changed = false;

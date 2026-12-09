@@ -12,8 +12,8 @@
 //!
 //! Colours blend as the straight RGB bytes and alpha, not premultiplied.
 
-use diacraft_color::Rgba;
 use kurbo::{Affine, Point, Rect};
+use rdrawcraft_color::Rgba;
 
 use crate::limits::RECT_GRADIENT_BANDS;
 use crate::style::{GRADIENT_ANGLE_SIGN, GradientSpec, Stop};

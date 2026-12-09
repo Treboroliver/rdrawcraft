@@ -1,6 +1,6 @@
-//! DiaCraft PDF export: a page of a document written as a vector PDF.
+//! RDrawCraft PDF export: a page of a document written as a vector PDF.
 //!
-//! [`export_page`] draws a page through the same walk the window uses (`diacraft_render`), onto a writer that implements the renderer's
+//! [`export_page`] draws a page through the same walk the window uses (`rdrawcraft_render`), onto a writer that implements the renderer's
 //! `Target` over `craft-pdf`'s Krilla, so the file shows what the window shows and the list of what was left out or drawn by a stand-in is
 //! the window's too ([`Exported::skipped`]). The page is the page's own size, at 72 points to the inch.
 //!
@@ -16,7 +16,7 @@
 //! said:** a blurred shadow is drawn hard-edged (PDF has no blur; `ShadowApproximate`).
 //!
 //! **Hostile input.** A drawing is as hostile as the file it came from. The walk bounds the shapes, rows, glyphs and time (the export's
-//! limits, `diacraft_render::export::export_limits`); a path is checked against the coordinates a PDF may hold before it is written, a path
+//! limits, `rdrawcraft_render::export::export_limits`); a path is checked against the coordinates a PDF may hold before it is written, a path
 //! that reaches far past the page is cut to it (straight sides) or left out and counted; the whole export runs under `craft-pdf`'s guard, so a
 //! panic in the writer is an error and not a crash; and a picture or a font the writer could not take fails the export instead of vanishing.
 #![deny(clippy::unwrap_used, clippy::expect_used, clippy::panic, clippy::unimplemented, clippy::todo, clippy::unreachable)]
@@ -27,17 +27,17 @@ mod target;
 mod text;
 
 use craft_pdf::write::{self, Metadata, Writer, backend as krilla};
-use diacraft_color::Rgba;
-use diacraft_doc::Document;
-use diacraft_render::Renderer;
-use diacraft_render::export::{PageLayout, draw_page};
 use krilla::geom::Size;
 use krilla::page::PageSettings;
+use rdrawcraft_color::Rgba;
+use rdrawcraft_doc::Document;
+use rdrawcraft_render::Renderer;
+use rdrawcraft_render::export::{PageLayout, draw_page};
 
 use crate::target::PdfTarget;
 
 pub use crate::print::{PrintOptions, Printed, export_sheets};
-pub use diacraft_render::export::{ExportError, Exported, TextMode};
+pub use rdrawcraft_render::export::{ExportError, Exported, TextMode};
 
 /// Points to a paper inch: a PDF's own unit.
 pub const POINTS_PER_INCH: f64 = 72.0;
@@ -88,8 +88,8 @@ pub fn export_page(renderer: &mut Renderer, doc: &Document, page: u32, options: 
     let (bytes, skipped) = write::guard(|| -> Result<_, Failure> {
         let settings = krilla::SerializeSettings { compress_content_streams: options.compress, ..Default::default() };
         let metadata = Metadata {
-            creator: "DiaCraft".to_owned(),
-            producer: "DiaCraft".to_owned(),
+            creator: "RDrawCraft".to_owned(),
+            producer: "RDrawCraft".to_owned(),
             title: options.title.clone().filter(|t| !t.trim().is_empty()),
             ..Metadata::default()
         };

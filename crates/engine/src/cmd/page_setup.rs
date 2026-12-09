@@ -5,7 +5,7 @@
 //! Every length is in **paper inches**, as in the other editing commands. A page is named by `page`; left out, it is the first page that is
 //! not a background (a file lists its backgrounds first).
 
-use diacraft_units::Unit;
+use rdrawcraft_units::Unit;
 use serde_json::{Value, json};
 
 use super::params::{optional_number, optional_whole};
@@ -169,7 +169,7 @@ fn round(v: f64) -> f64 {
 
 /// A length cell's number as the unit it shows in has it: `V` is in inches. A unit that is empty or not one is the inch.
 fn shown_in(inches: f64, unit: &str) -> (f64, String) {
-    let unit = diacraft_units::parse_unit(unit).filter(|u| u.measure() == diacraft_units::Measure::Length).unwrap_or(Unit::Inch);
+    let unit = rdrawcraft_units::parse_unit(unit).filter(|u| u.measure() == rdrawcraft_units::Measure::Length).unwrap_or(Unit::Inch);
     (round(unit.from_internal(inches)), unit.code().to_owned())
 }
 
@@ -225,7 +225,7 @@ fn setup_json(s: &PageSetup) -> Value {
 }
 
 /// What `page` says now, as the answer of a command.
-fn answer(doc: &diacraft_doc::Document, page: u32, cmd: &str) -> Result<Value> {
+fn answer(doc: &rdrawcraft_doc::Document, page: u32, cmd: &str) -> Result<Value> {
     draw::read_setup(doc, page).map(|s| setup_json(&s)).map_err(|p| p.into_engine(cmd))
 }
 

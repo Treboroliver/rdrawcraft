@@ -1,9 +1,9 @@
-# diacraft-help
+# rdrawcraft-help
 
 Offline help for an app, all of it bounded and none of it networked. The crate holds what an app needs to show its own help and what its tests and its checker need to
 hold that help to the rules: a small Markdown format with one parser, translation of the help into other languages, ranking of commands and topics against a query,
 the tables that connect an app's controls to its topics, and the web addresses a help link may open. It names no app: what belongs to the app that uses it is one file,
-[`src/host.rs`](src/host.rs). It is built inside DiaCraft and shaped to move to the shared craft libraries as `craft-help` with no change to its logic.
+[`src/host.rs`](src/host.rs). It is built inside RDrawCraft and shaped to move to the shared craft libraries as `craft-help` with no change to its logic.
 
 It depends on `unicode-normalization` and nothing else, has no TOML, serde, logging or network code, `forbid`s `unsafe`, and builds for the browser (`wasm32`).
 
@@ -54,15 +54,15 @@ with it is the app's. A web link is built only for an address on one of the host
 ## Using it
 
 ```text
-let parsed = diacraft_help::parse(text)?;          // a topic: header, blocks, and what broke a rule
-let bundle = diacraft_help::embedded();            // the help tree this crate was built with
+let parsed = rdrawcraft_help::parse(text)?;          // a topic: header, blocks, and what broke a rule
+let bundle = rdrawcraft_help::embedded();            // the help tree this crate was built with
 let topic = bundle.translated("page-setup", "de"); // English, with a language's rows where they are right
 ```
 
-An app changes `src/host.rs` (its sites, its repository, where its help tree is) and writes its help as the README of its help tree says. A checker (in DiaCraft, `cargo xtask
+An app changes `src/host.rs` (its sites, its repository, where its help tree is) and writes its help as the README of its help tree says. A checker (in RDrawCraft, `cargo xtask
 help check`) reads the same files with the same parser and fails on any problem.
 
 ## Proofs and tests
 
-Every cap has a counted test with an ignored timed twin (`cargo test -p diacraft-help -- --ignored`), and four fuzz targets live in `fuzz/` (`help_markdown`, `help_catalog`,
+Every cap has a counted test with an ignored timed twin (`cargo test -p rdrawcraft-help -- --ignored`), and four fuzz targets live in `fuzz/` (`help_markdown`, `help_catalog`,
 `help_query`, `help_tables`): `cargo fuzz run <target>` from that folder, on a nightly toolchain.

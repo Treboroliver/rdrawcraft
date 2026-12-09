@@ -5,7 +5,7 @@
 //! alone, and the locks of R13, and builds nothing. **Reading** ([`read`]) turns each operand's shown `Geometry` sections into paths:
 //!
 //! * The rows are the shape's effective ones (its master's put together with its own), read by the renderer's own reader of a row's cells
-//!   and built by `diacraft_geom::build_paths_bounded`, so what is worked on is the curve that is drawn: an ellipse is an ellipse and an arc is an arc.
+//!   and built by `rdrawcraft_geom::build_paths_bounded`, so what is worked on is the curve that is drawn: an ellipse is an ellipse and an arc is an arc.
 //! * The paths are carried **through the shape's own pose** into its container's coordinates: the page's, for a shape on the page, and the group's own frame, for a
 //!   member. The groups round a member are not part of it: a result inside a turned group is as turned as the members beside it.
 //! * A section with `NoShow` 1 is not read. A section with `NoFill` 0 gives its fill ring, which closes an open path by a straight edge, and has a
@@ -19,9 +19,9 @@
 
 use std::collections::HashSet;
 
-use diacraft_doc::{CellAddr, Document, RowKey, Shape, ShapeRef, ShapeType, SheetRef};
-use diacraft_geom::{Bound, GeomRow, SectionFlags, rules};
 use kurbo::{Affine, BezPath, PathEl, Point, Size, Vec2};
+use rdrawcraft_doc::{CellAddr, Document, RowKey, Shape, ShapeRef, ShapeType, SheetRef};
+use rdrawcraft_geom::{Bound, GeomRow, SectionFlags, rules};
 
 use super::{Budget, MAX_SECTIONS_PER_SHAPE, MERGE, Op, ops};
 use crate::draw::layers::{MemberBudget, shape_layers_worked};
@@ -139,7 +139,7 @@ fn glued_connectors(doc: &Document, page: u32) -> HashSet<u32> {
 /// The layers of the page that are locked: the `IX` of each row of its `Layer` section with a `Lock` that is not 0.
 fn locked_layers(reader: &Reader<'_>, page: u32) -> Result<HashSet<u32>, Problem> {
     let sheet = SheetRef::Page(page);
-    let key = diacraft_doc::SectionKey::new("Layer", None);
+    let key = rdrawcraft_doc::SectionKey::new("Layer", None);
     let rows = match reader.resolver().effective_rows_within(&sheet, &key, MAX_LAYERS) {
         None => return Ok(HashSet::new()),
         Some(Ok(rows)) => rows,
@@ -253,7 +253,7 @@ fn validate_with_budget(doc: &Document, page: u32, op: Op, ids: &[u32], mut budg
 }
 
 /// What it costs to read the constructors of a section's rows (`PolylineTo`'s `A`, `NURBSTo`'s `E`): their bytes, known from their lengths alone.
-fn constructor_bytes(rows: &[diacraft_doc::EffectiveRow<'_>]) -> usize {
+fn constructor_bytes(rows: &[rdrawcraft_doc::EffectiveRow<'_>]) -> usize {
     rows.iter()
         .filter_map(|row| {
             let name = match row.row_type.as_deref()? {
@@ -331,7 +331,7 @@ fn sections(
         budget.bytes = budget.bytes.checked_sub(constructor_bytes(&rows)).ok_or_else(|| too_much("too much constructor text in all the shapes"))?;
         let (geom, _) = reader.worked().geom_rows(&sheet, &key, &rows);
         let bound = Bound { curve_work: budget.work, path_elements: budget.elements };
-        let built = diacraft_geom::build_paths_bounded(&geom, Size::new(size.0, size.1), rules::FILL_RUN_JOIN, bound)
+        let built = rdrawcraft_geom::build_paths_bounded(&geom, Size::new(size.0, size.1), rules::FILL_RUN_JOIN, bound)
             .map_err(|e| too_much(&format!("a section cannot be built ({e})")))?;
         budget.work = budget.work.saturating_sub(built.curve_work);
         let (mut stroke, mut fill) = (built.stroke, built.fill);
@@ -471,7 +471,7 @@ mod tests {
     #[test]
     fn requested_layer_lists_share_the_byte_budget_in_shape_operations() {
         use crate::draw::layers::MAX_PAGE_MEMBER_BYTES;
-        use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+        use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 
         let drawing = |layer, lock| {
             let page = PageBuilder::new()

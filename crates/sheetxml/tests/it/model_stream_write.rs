@@ -3,15 +3,15 @@
 use std::borrow::Cow;
 use std::sync::Arc;
 
-use diacraft_container::Limits;
-use diacraft_container::xml::{El, parse_with, to_bytes};
-use diacraft_doc::{Cell, CellAddr, Document, Master, Page, RawNode, Row, Section, Shape, ShapeList, Value};
-use diacraft_sheetxml::model::{
+use proptest::prelude::*;
+use rdrawcraft_container::Limits;
+use rdrawcraft_container::xml::{El, parse_with, to_bytes};
+use rdrawcraft_doc::{Cell, CellAddr, Document, Master, Page, RawNode, Row, Section, Shape, ShapeList, Value};
+use rdrawcraft_sheetxml::model::{
     Budget, CodecError, MemBlobs, PartRole, PartSource, SavedBytes, content_stamp, decode_from, encode_for_save, open_limits, save_parts,
     save_parts_bytes,
 };
-use diacraft_testkit::model::{ModelSize, any_document};
-use proptest::prelude::*;
+use rdrawcraft_testkit::model::{ModelSize, any_document};
 
 use super::model_diff::first_difference;
 use super::model_util::native_limits;
@@ -276,7 +276,7 @@ fn a_stamp_of_a_page_the_tree_of_a_part_could_not_hold_is_taken_and_charges_what
     // A reader whose trees are small cannot hold the page as a tree; the stamp walks it a child at a time. The items it charges are the items of the part in full.
     let doc = with_paths(1, 200);
     let mut budget = Budget::new(HUGE, HUGE, HUGE);
-    let (_, cost) = diacraft_sheetxml::model::content_stamp_counted(&doc, &mut budget).unwrap();
+    let (_, cost) = rdrawcraft_sheetxml::model::content_stamp_counted(&doc, &mut budget).unwrap();
     assert_eq!(HUGE - budget.items, cost.items, "the budget paid for every item walked");
     assert!(cost.largest_part_items > 200 * 10, "{} items", cost.largest_part_items);
 }
@@ -329,7 +329,7 @@ fn largest_child_items(parts: &[(PartRole, String, Vec<u8>)]) -> u64 {
     let (_, _, bytes) = parts.iter().find(|(r, _, _)| matches!(r, PartRole::Page { .. })).expect("a page part");
     let tree = parse_with(
         bytes,
-        &diacraft_container::xml::XmlLimits { max_depth: 512, max_nodes: usize::MAX, ..diacraft_container::xml::XmlLimits::default() },
+        &rdrawcraft_container::xml::XmlLimits { max_depth: 512, max_nodes: usize::MAX, ..rdrawcraft_container::xml::XmlLimits::default() },
     )
     .unwrap();
     fn items(e: &El) -> u64 {
@@ -337,12 +337,12 @@ fn largest_child_items(parts: &[(PartRole, String, Vec<u8>)]) -> u64 {
             + e.children
                 .iter()
                 .map(|c| match c {
-                    diacraft_container::xml::Node::El(c) => items(c),
+                    rdrawcraft_container::xml::Node::El(c) => items(c),
                     _ => 1,
                 })
                 .sum::<u64>()
     }
-    tree.children.iter().map(|c| if let diacraft_container::xml::Node::El(c) = c { items(c) } else { 0 }).max().unwrap_or(0)
+    tree.children.iter().map(|c| if let rdrawcraft_container::xml::Node::El(c) = c { items(c) } else { 0 }).max().unwrap_or(0)
 }
 
 #[test]
@@ -353,7 +353,7 @@ fn a_page_whose_one_shape_is_a_group_of_seventy_thousand_is_saved_as_a_stream_re
     let (out, parts, blobs) = saved_bytes(&doc, &open_limits());
     assert!(out.is_ok(), "the save: {out:?}");
     assert!(
-        largest_child_items(&parts) > diacraft_sheetxml::model::OPEN_TREE_ITEMS,
+        largest_child_items(&parts) > rdrawcraft_sheetxml::model::OPEN_TREE_ITEMS,
         "a child of more items than a tree of an open: {}",
         largest_child_items(&parts)
     );
@@ -369,7 +369,7 @@ fn a_page_whose_one_shape_has_a_path_of_two_hundred_and_fifty_thousand_rows_is_s
     let (out, parts, blobs) = saved_bytes(&doc, &open_limits());
     assert!(out.is_ok(), "the save: {out:?}");
     assert!(
-        largest_child_items(&parts) > diacraft_sheetxml::model::OPEN_TREE_ITEMS,
+        largest_child_items(&parts) > rdrawcraft_sheetxml::model::OPEN_TREE_ITEMS,
         "a child of more items than a tree of an open: {}",
         largest_child_items(&parts)
     );
@@ -388,9 +388,9 @@ fn a_page_of_many_shapes_that_keeps_unknown_content_of_a_newer_build_is_saved_as
     for at in [0, 1, 70_000] {
         let mut page = Page::clone(group.pages.iter().next().unwrap());
         page.shapes = kids.clone();
-        let kept = diacraft_doc::RawElement {
+        let kept = rdrawcraft_doc::RawElement {
             name: Arc::from("x:newer"),
-            attrs: diacraft_doc::RawAttrs::new(),
+            attrs: rdrawcraft_doc::RawAttrs::new(),
             children: vec![RawNode::Text(Arc::from("a newer build wrote this"))],
         };
         page.ext.make_mut().native.kept.push(at, RawNode::Element(kept));

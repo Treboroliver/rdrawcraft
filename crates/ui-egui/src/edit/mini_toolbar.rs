@@ -5,45 +5,37 @@ use serde_json::json;
 
 use super::Cx;
 use super::scene::Item;
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::{self, Tokens, size};
 
-const TOOLBAR_GAP: f32 = 22.0;
 const EDGE_PAD: f32 = 6.0;
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Draws the floating mini-toolbar above the current selection when idle (not dragging or editing text).
     pub(crate) fn paint_mini_toolbar(&mut self, ui: &mut Ui, t: &Tokens, cx: &Cx) {
         if self.ui.edit.selection().is_empty()
             || self.ui.edit.gesture.is_some()
             || self.ui.edit.text.is_some()
             || self.autoconnect_flyout().is_some()
+            || egui::Popup::is_any_open(ui.ctx())
         {
             return;
         }
-        let Some(sel_rect) = self.selection_screen_rect(cx) else { return };
+        let Some(_sel_rect) = self.selection_screen_rect(cx) else { return };
         let area = cx.area.shrink(EDGE_PAD);
-        if area.width() < 120.0 || area.height() < 60.0 {
+        if area.width() < 360.0 || area.height() < 340.0 {
             return;
         }
 
-        // Estimate toolbar size and place centered above the selection, or below if too close to top.
+        // Dock at the top-center of the canvas so it never obscures handles, labels, or right-click targets.
         let est_w = 340.0_f32.min(area.width());
-        let est_h = 30.0_f32;
-        let x = (sel_rect.center().x - est_w * 0.5).clamp(area.left(), (area.right() - est_w).max(area.left()));
-        let above_y = sel_rect.top() - TOOLBAR_GAP - est_h;
-        let y = if above_y >= area.top() {
-            above_y
-        } else {
-            (sel_rect.bottom() + TOOLBAR_GAP).min((area.bottom() - est_h).max(area.top()))
-        };
+        let x = (area.center().x - est_w * 0.5).clamp(area.left(), (area.right() - est_w).max(area.left()));
+        let y = area.top() + 4.0;
 
         let anchor = pos2(x, y);
-        egui::Area::new(ui.scope_id().with("selection_mini_toolbar"))
-            .order(egui::Order::Foreground)
-            .fixed_pos(anchor)
-            .constrain_to(area)
-            .show(ui.ctx(), |ui| {
+        egui::Area::new(ui.scope_id().with("selection_mini_toolbar")).order(egui::Order::Middle).fixed_pos(anchor).constrain_to(area).show(
+            ui.ctx(),
+            |ui| {
                 Frame::new()
                     .fill(t.panel_fill)
                     .stroke(Stroke::new(1.0, t.panel_header_fill))
@@ -90,7 +82,8 @@ impl DiacraftApp {
                             }
                         });
                     });
-            });
+            },
+        );
     }
 
     fn selection_screen_rect(&self, cx: &Cx) -> Option<Rect> {

@@ -157,8 +157,8 @@ fn odg_reader_defaults_one_empty_paragraph_is_no_text_and_no_rows() {
     let (doc, _) = Drawing::a4().page(r#"<draw:rect svg:x="2cm" svg:y="3cm" svg:width="4cm" svg:height="2.5cm"><text:p/></draw:rect>"#).read();
     let s = only(&doc);
     assert!(s.text.is_none());
-    assert!(s.sheet.section(&diacraft_doc::SectionKey::new("Paragraph", None)).is_none());
-    assert!(s.sheet.section(&diacraft_doc::SectionKey::new("Character", None)).is_none());
+    assert!(s.sheet.section(&rdrawcraft_doc::SectionKey::new("Paragraph", None)).is_none());
+    assert!(s.sheet.section(&rdrawcraft_doc::SectionKey::new("Character", None)).is_none());
 }
 
 #[test]
@@ -168,7 +168,7 @@ fn odg_reader_defaults_writes_only_the_cells_it_lists() {
     let names: Vec<&str> = s.sheet.cells.keys().map(|n| n.as_str()).collect();
     assert_eq!(names, ["Height", "LocPinX", "LocPinY", "PinX", "PinY", "Width"]);
     // The geometry section's flags are written only when 1.
-    let section = s.sheet.section(&diacraft_doc::SectionKey::new("Geometry", Some(0))).unwrap();
+    let section = s.sheet.section(&rdrawcraft_doc::SectionKey::new("Geometry", Some(0))).unwrap();
     assert!(section.cells.is_empty());
     // A shape with no style links the root on all three.
     assert_eq!((s.sheet.links.line, s.sheet.links.fill, s.sheet.links.text), (Some(0), Some(0), Some(0)));

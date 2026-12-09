@@ -7,7 +7,7 @@
 //! Each case saves through `file.save`, reads the file back through the engine's own reader, and compares what the model draws with what the file draws, as the window
 //! does: they **match, or a warning of that save names the difference**.
 
-use diacraft_engine::Session;
+use rdrawcraft_engine::Session;
 use serde_json::{Value, json};
 
 use crate::odg_build::{Dir, id_of, open_drawing};
@@ -15,11 +15,11 @@ use crate::odg_file::{assert_saves_again_as_no_edit, four, look, save};
 use crate::run;
 
 /// The page drawn at 40 pixels to the inch on white paper: its size and its pixels.
-fn render(doc: &diacraft_doc::Document) -> (u32, u32, Vec<u8>) {
+fn render(doc: &rdrawcraft_doc::Document) -> (u32, u32, Vec<u8>) {
     let page = doc.pages.get(0).unwrap().id;
-    let view = diacraft_render::View::fit_page(doc, page, 40.0).unwrap();
-    let mut renderer = diacraft_render::Renderer::with_shared_fonts(diacraft_engine::measure::renderer_fonts());
-    renderer.set_paper(Some(diacraft_color::Rgba::WHITE));
+    let view = rdrawcraft_render::View::fit_page(doc, page, 40.0).unwrap();
+    let mut renderer = rdrawcraft_render::Renderer::with_shared_fonts(rdrawcraft_engine::measure::renderer_fonts());
+    renderer.set_paper(Some(rdrawcraft_color::Rgba::WHITE));
     let out = renderer.render(doc, page, &view);
     (out.width, out.height, out.rgba_premul)
 }
@@ -56,7 +56,7 @@ fn rectangle_with(s: &mut Session, text: &str) -> u64 {
 }
 
 /// The reviewer's input: a rectangle dropped, given a text and formatted whole (bold, 40 points, red, left), saved. **Nothing of it is lost**: the writer
-/// carries the `Character` and `Paragraph` rows and the text's markers in DiaCraft's own data on the shape's style, so the save says nothing, the file read again holds the
+/// carries the `Character` and `Paragraph` rows and the text's markers in RDrawCraft's own data on the shape's style, so the save says nothing, the file read again holds the
 /// formatting the model holds, and the two drawings are the same picture.
 #[test]
 fn text_formatting_of_a_new_shape_is_carried_and_the_file_draws_what_the_model_draws() {
@@ -82,7 +82,7 @@ fn text_formatting_of_a_new_shape_is_carried_and_the_file_draws_what_the_model_d
     assert!(shape.sheet.sections.iter().any(|x| x.name.as_str() == "Character"), "the model keeps its Character rows");
 }
 
-/// A range of characters formatted leaves runs in the text of the new shape (the markers `Cp`), which the writer carries whole in DiaCraft's own data: the save
+/// A range of characters formatted leaves runs in the text of the new shape (the markers `Cp`), which the writer carries whole in RDrawCraft's own data: the save
 /// says nothing, and the file is the same picture.
 #[test]
 fn a_range_of_formatted_text_of_a_new_shape_is_carried_and_the_file_draws_what_the_model_draws() {
@@ -99,7 +99,7 @@ fn a_range_of_formatted_text_of_a_new_shape_is_carried_and_the_file_draws_what_t
     assert_saves_again_as_no_edit(&dir, &mut s, "a.odg");
 }
 
-/// The text block of a new text box and of a new rectangle, moved: the block is a cell of the shape (`TxtPinX` and the rest), which the writer carries in DiaCraft's own data
+/// The text block of a new text box and of a new rectangle, moved: the block is a cell of the shape (`TxtPinX` and the rest), which the writer carries in RDrawCraft's own data
 /// So the save says nothing and the file draws the text where the model has it.
 #[test]
 fn a_moved_text_block_of_a_new_text_box_and_of_a_new_rectangle_is_carried() {
@@ -172,11 +172,11 @@ fn the_text_of_a_new_connector_is_saved_and_reads_back() {
     assert_eq!(warnings_of(&saved), Vec::<String>::new(), "{saved}");
     assert!(crate::odg_build::content_of(&dir.read("a.odg")).contains("<text:p>label</text:p>"), "the connector holds its text");
     let again = reopened(&dir);
-    let last = |d: &diacraft_doc::Document| d.pages.get(0).unwrap().shapes.len() - 1;
+    let last = |d: &rdrawcraft_doc::Document| d.pages.get(0).unwrap().shapes.len() - 1;
     let at = last(again.document().unwrap());
     let doc = again.document().unwrap();
     let words =
-        diacraft_engine::draw::text_view(doc, doc.pages.get(0).unwrap().id, doc.pages.get(0).unwrap().shapes.get(at).unwrap().id).map(|v| v.chars);
+        rdrawcraft_engine::draw::text_view(doc, doc.pages.get(0).unwrap().id, doc.pages.get(0).unwrap().shapes.get(at).unwrap().id).map(|v| v.chars);
     assert_eq!(words.as_deref(), Some("label"));
     assert_saves_again_as_no_edit(&dir, &mut s, "a.odg");
 }
@@ -205,13 +205,13 @@ fn each_other_kind_a_new_shape_holds_is_carried_and_not_said() {
             let sheet = std::sync::Arc::make_mut(&mut shape.sheet);
             match name {
                 "Property" | "User" | "Actions" => {
-                    let mut section = diacraft_doc::Section::new(name, None);
-                    let row = diacraft_doc::Row { name: Some(std::sync::Arc::from("Row_1")), ..diacraft_doc::Row::default() };
+                    let mut section = rdrawcraft_doc::Section::new(name, None);
+                    let row = rdrawcraft_doc::Row { name: Some(std::sync::Arc::from("Row_1")), ..rdrawcraft_doc::Row::default() };
                     section.rows.push(std::sync::Arc::new(row));
                     sheet.sections.push(std::sync::Arc::new(section));
                 }
                 cell => {
-                    sheet.cells.insert(diacraft_doc::CellName::new(cell), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("1")));
+                    sheet.cells.insert(rdrawcraft_doc::CellName::new(cell), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("1")));
                 }
             }
             Ok(())
@@ -257,9 +257,9 @@ fn the_fill_the_line_the_margins_and_the_alignment_of_a_new_shape_reach_the_file
         let shape = std::sync::Arc::make_mut(page.shapes.get_mut(at).unwrap());
         let sheet = std::sync::Arc::make_mut(&mut shape.sheet);
         for (name, value, unit) in cells {
-            let mut cell = diacraft_doc::Cell::constant(diacraft_doc::Value::from_text(value));
+            let mut cell = rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text(value));
             cell.unit = unit.map(std::sync::Arc::from);
-            sheet.cells.insert(diacraft_doc::CellName::new(name), cell);
+            sheet.cells.insert(rdrawcraft_doc::CellName::new(name), cell);
         }
         Ok(())
     })
@@ -308,7 +308,7 @@ fn a_flipped_or_turned_new_shape_is_saved_the_way_round_the_drawing_has_it() {
         let corners = |s: &Session| {
             let doc = s.document().unwrap();
             let page = doc.pages.get(0).unwrap();
-            diacraft_engine::draw::shape_corners(doc, page.id, page.shapes.get(at).unwrap().id).unwrap()
+            rdrawcraft_engine::draw::shape_corners(doc, page.id, page.shapes.get(at).unwrap().id).unwrap()
         };
         let (mine, theirs) = (corners(&s), corners(&file));
         for (a, b) in mine.iter().zip(theirs.iter()) {

@@ -4,10 +4,10 @@
 //! What every test of a group holds to is that **a shape draws where it did**: the corners of each member on the page, and the pixels of the page,
 //! are the same after a group and an ungroup.
 
-use diacraft_doc::{CellAddr, Document, Lookup, Owner, Resolver, ShapeRef, SheetRef};
-use diacraft_engine::draw::{Pose, shape_corners};
-use diacraft_engine::{EngineError, Session};
-use diacraft_render::{Rendered, Renderer, View};
+use rdrawcraft_doc::{CellAddr, Document, Lookup, Owner, Resolver, ShapeRef, SheetRef};
+use rdrawcraft_engine::draw::{Pose, shape_corners};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_render::{Rendered, Renderer, View};
 use serde_json::{Value as Json, json};
 
 use crate::edit::{doc, drop_shape, id_of, num};
@@ -31,7 +31,7 @@ fn at(d: &Document, id: u32) -> ShapeRef {
     d.find_shape(Owner::Page(1), id).unwrap_or_else(|| panic!("no shape {id} on page 1"))
 }
 
-fn shape_of(d: &Document, id: u32) -> &diacraft_doc::Shape {
+fn shape_of(d: &Document, id: u32) -> &rdrawcraft_doc::Shape {
     d.shape(&at(d, id)).unwrap()
 }
 
@@ -149,7 +149,7 @@ fn a_group_is_a_shape_whose_frame_is_the_box_of_its_members_and_they_draw_where_
     let d = doc(&s);
     let (x0, y0, x1, y1) = bounds(&[c1, c2]);
     // The group: a Group shape holding 1 and 2, in the place of the topmost of them, with the box for its frame and its pin in the middle.
-    assert_eq!(shape_of(d, 4).kind, diacraft_doc::ShapeType::Group);
+    assert_eq!(shape_of(d, 4).kind, rdrawcraft_doc::ShapeType::Group);
     assert_eq!(top(d), [4, 3], "the group stands where the topmost member stood");
     assert_eq!(members(d, 4), [1, 2]);
     let g = at(d, 4);
@@ -357,7 +357,7 @@ fn a_group_is_refused_for_fewer_than_two_shapes_for_shapes_in_different_lists_an
 fn route_in_parent(d: &Document, id: u32) -> Vec<P> {
     let place = at(d, id);
     let sheet = SheetRef::Shape(place.clone());
-    let rows = Resolver::new(d).effective_rows(&sheet, &diacraft_doc::SectionKey::new("Geometry", Some(0))).unwrap_or_default();
+    let rows = Resolver::new(d).effective_rows(&sheet, &rdrawcraft_doc::SectionKey::new("Geometry", Some(0))).unwrap_or_default();
     let own = pose(d, &place);
     rows.iter()
         .map(|row| {
@@ -373,7 +373,7 @@ fn route_in_parent(d: &Document, id: u32) -> Vec<P> {
 fn route_on_page(d: &Document, id: u32) -> Vec<P> {
     let place = at(d, id);
     let sheet = SheetRef::Shape(place.clone());
-    let rows = Resolver::new(d).effective_rows(&sheet, &diacraft_doc::SectionKey::new("Geometry", Some(0))).unwrap_or_default();
+    let rows = Resolver::new(d).effective_rows(&sheet, &rdrawcraft_doc::SectionKey::new("Geometry", Some(0))).unwrap_or_default();
     let own = pose(d, &place);
     rows.iter()
         .map(|row| {
@@ -399,7 +399,7 @@ fn a_connector_inside_a_group_that_is_turned_or_flipped_stays_on_the_shapes_outs
             run(&mut s, "shape.flip", json!({"ids": [g], "axis": axis}));
         }
         let d = doc(&s);
-        let on_a_point = |shape: u32, p: P| diacraft_engine::draw::connection_points(d, 1, shape).iter().any(|c| near_p((c.x, c.y), p));
+        let on_a_point = |shape: u32, p: P| rdrawcraft_engine::draw::connection_points(d, 1, shape).iter().any(|c| near_p((c.x, c.y), p));
         let (begin, finish) = (end_on_page(d, c, "Begin"), end_on_page(d, c, "End"));
         assert!(on_a_point(1, begin), "{by} {axis:?}: the begin {begin:?} is on a point of shape 1");
         assert!(on_a_point(3, finish), "{by} {axis:?}: the end {finish:?} is on a point of shape 3");
@@ -596,7 +596,7 @@ fn ungrouping_a_shape_that_is_not_a_group_changes_nothing_and_is_no_undo_step() 
 
 /// A group (10, with members 11 and 12), a connector (20) glued at its end to the whole of the group, and a free shape (13), as a file holds them.
 fn drawing_with_a_group() -> Vec<u8> {
-    use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape, shape_with};
+    use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape, shape_with};
     let member = |id: u32, x: f64| {
         shape(
             id,
@@ -761,7 +761,7 @@ fn cell_of(d: &Document, id: u32, name: &str) -> Option<(Option<String>, Option<
 /// A group (10) holding a box (11) whose `Width` is a quarter of the group's, a group (12) with a box (13) whose `Height` is half the group 10's and a box
 /// (14) that names group 12, and a box (15) on the page that names group 10.
 fn drawing_whose_members_name_their_group() -> Vec<u8> {
-    use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape, shape_with};
+    use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape, shape_with};
     let boxed = |id: u32, x: f64, extra: &str| {
         shape(id, &format!(r#"<Cell N="PinX" V="{x}"/><Cell N="PinY" V="1"/><Cell N="Width" V="1"/><Cell N="Height" V="1"/>{extra}"#))
     };
@@ -819,7 +819,7 @@ fn a_member_whose_formula_names_the_group_that_is_taken_apart_keeps_the_value_an
 
 /// A master (7) of a group (4) holding a group (5) holding a box (6), and an instance (10) of it: 11 stands for 5 and 12 for 6.
 fn drawing_with_a_master_group_of_groups() -> Vec<u8> {
-    use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
+    use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
     let leaf = shape(
         6,
         r#"<Cell N="PinX" V="0.5"/><Cell N="PinY" V="0.5"/><Cell N="Width" V="1"/><Cell N="Height" V="1"/><Cell N="LocPinX" V="0.5"/><Cell N="LocPinY" V="0.5"/>"#,
@@ -869,7 +869,7 @@ fn a_group_inside_an_instance_of_a_master_is_not_taken_apart_either() {
 fn a_page_that_holds_an_id_twice_has_the_members_found_by_where_they_went_and_not_by_the_id() {
     // Shape 3 at the top of the page and a member of group 2 with the same `ID`. The shape on the page holds a cell with
     // a stale cached value that this evaluator would change if it were worked out; taking the group apart works out the member's cells and no other's.
-    use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape, shape_with};
+    use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape, shape_with};
     let member = |id: u32| shape(id, r#"<Cell N="PinX" V="1"/><Cell N="PinY" V="1"/><Cell N="Width" V="1"/><Cell N="Height" V="1"/>"#);
     let other = shape(3, r#"<Cell N="PinX" V="7" F="1+1"/><Cell N="PinY" V="1"/><Cell N="Width" V="1" F="Sheet.9!Width"/><Cell N="Height" V="1"/>"#);
     let group = shape_with(
@@ -893,7 +893,7 @@ fn a_page_that_holds_an_id_twice_has_the_members_found_by_where_they_went_and_no
     assert_eq!(ids, [3, 3, 4]);
     // The shape that was on the page is as it was, its stale cached value included: it was not worked out.
     let first = &page.shapes.iter().next().unwrap().sheet;
-    let pin_x = |sheet: &diacraft_doc::Sheet| match sheet.lookup(&CellAddr::direct("PinX")) {
+    let pin_x = |sheet: &rdrawcraft_doc::Sheet| match sheet.lookup(&CellAddr::direct("PinX")) {
         Lookup::Found(c) => c.value.as_ref().map(|v| v.text().to_owned()),
         _ => None,
     };
@@ -907,7 +907,7 @@ fn a_page_that_holds_an_id_twice_has_the_members_found_by_where_they_went_and_no
 /// A group (10) holding a box (11) with three cells that name the group and are not plain (`Width` with a cached error, `Height` with no cached value,
 /// `LocPinX` guarded) and a connector (12) whose begin cells name the group and hold an error.
 fn drawing_whose_members_freeze_badly() -> Vec<u8> {
-    use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape, shape_with};
+    use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape, shape_with};
     let boxed = shape(
         11,
         r##"<Cell N="PinX" V="1"/><Cell N="PinY" V="1"/><Cell N="Width" V="1" F="Sheet.10!Width*0.25" E="#REF!"/><Cell N="Height" F="Sheet.10!Height"/>

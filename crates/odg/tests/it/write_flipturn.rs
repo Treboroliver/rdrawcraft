@@ -4,7 +4,7 @@
 //! standard (ODF 1.3 Part 3 §19.192, §19.193, §19.228) fixes neither the order nor the direction: it says the geometry is mirrored and the shape is turned. LibreOffice 26.8.2.2,
 //! a black box (own profile, a right triangle in a 3 cm by 1.5 cm frame, the five angles 0, 30, 90, 135 and 210 degrees, each with no mirror, a horizontal one, a vertical
 //! one and both), draws `rotate (a)` after a single mirror as the shape turned by `a` **and then** mirrored across the vertical (or horizontal) line through the frame's
-//! centre: the picture DiaCraft's model has for a turn of `-a` after the mirror in the frame. With both mirrors the order does not matter (a half turn commutes with every
+//! centre: the picture RDrawCraft's model has for a turn of `-a` after the mirror in the frame. With both mirrors the order does not matter (a half turn commutes with every
 //! turn), and with none there is no mirror. The shapes LibreOffice itself wrote for a user's mirror and turn (through its API: `MirroredX`, then a `RotateAngle` of `a` degrees
 //! counterclockwise) hold `rotate (-a)` beside `draw:mirror-horizontal`, so the pair means what LibreOffice reads it as, in the files it writes as in the files it reads.
 //!
@@ -13,7 +13,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Row, Section, Shape};
+use rdrawcraft_doc::{Cell, CellName, Row, Section, Shape};
 
 use crate::drawing::{Drawing, cm};
 use crate::write_core::{Open, custom, num_of, open, part, real, set_num};
@@ -49,7 +49,7 @@ fn triangle(id: u32, (x, y, w, h): (f64, f64, f64, f64)) -> Shape {
 }
 
 fn put_num(shape: &mut Shape, name: &str, value: f64, unit: Option<&str>) {
-    let mut c = Cell::constant(diacraft_doc::Value::from_text(&value.to_string()));
+    let mut c = Cell::constant(rdrawcraft_doc::Value::from_text(&value.to_string()));
     c.unit = unit.map(Arc::from);
     Arc::make_mut(&mut shape.sheet).cells.insert(CellName::new(name), c);
 }
@@ -148,7 +148,7 @@ fn flipped_and_turned(flip: (f64, f64), degrees: f64) -> Shape {
     shape
 }
 
-fn saved(shape: Shape) -> (Open, diacraft_odg::Written, Shape) {
+fn saved(shape: Shape) -> (Open, rdrawcraft_odg::Written, Shape) {
     let mut o = page();
     push_shape(&mut o.doc, shape.clone());
     let written = real(&o.doc, &o.bytes, &o.index).unwrap_or_else(|e| panic!("saved: {e}"));
@@ -169,7 +169,7 @@ fn a_new_shape_mirrored_on_one_axis_and_turned_is_written_so_that_libreoffice_dr
     }
 }
 
-/// **DiaCraft reads its own file as the session has it**, each case of the matrix: the pin, the turn and the flips come back, or a pose that draws the same, with no tier 2 and
+/// **RDrawCraft reads its own file as the session has it**, each case of the matrix: the pin, the turn and the flips come back, or a pose that draws the same, with no tier 2 and
 /// no warning, and a second save is no edit.
 #[test]
 fn a_new_shape_mirrored_and_turned_reads_back_as_the_session_has_it_and_saves_again_as_no_edit() {
@@ -180,11 +180,11 @@ fn a_new_shape_mirrored_and_turned_reads_back_as_the_session_has_it_and_saves_ag
             let content = part(&written.bytes, "content.xml");
             // A turn past a half turn is written as the turn it is the other way round, and the cell that says it is carried (`write_turned.rs`): no tier 2 inside the half turns.
             assert_eq!(
-                content.contains(" diacraft:"),
+                content.contains(" rdrawcraft:"),
                 degrees.abs() > 180.0,
                 "{what}: tier 2 is carried for a turn past a half turn and for no other: {content}"
             );
-            let (doc, report) = diacraft_odg::read(&written.bytes, &diacraft_odg::Limits::default()).unwrap();
+            let (doc, report) = rdrawcraft_odg::read(&written.bytes, &rdrawcraft_odg::Limits::default()).unwrap();
             assert_eq!(report.warnings, Vec::<String>::new(), "{what}");
             let read = doc.pages.get(0).unwrap().shapes.get(1).expect("the new shape reads back").as_ref().clone();
             for name in ["PinX", "PinY", "Width", "Height"] {
@@ -223,7 +223,7 @@ fn first(o: &Open) -> Shape {
     o.doc.pages.get(0).unwrap().shapes.get(0).expect("a shape").as_ref().clone()
 }
 
-/// **DiaCraft reads what LibreOffice wrote.** The shape a user mirrored horizontally and turned 30 degrees counterclockwise is `draw:mirror-horizontal` with `rotate (-0.523598775598299)`
+/// **RDrawCraft reads what LibreOffice wrote.** The shape a user mirrored horizontally and turned 30 degrees counterclockwise is `draw:mirror-horizontal` with `rotate (-0.523598775598299)`
 /// in LibreOffice's file; the model has `FlipX` and an `Angle` of +30 degrees: the picture the user saw, which is the model's flip in the frame and then its turn.
 #[test]
 fn a_shape_libreoffice_wrote_with_one_mirror_and_a_turn_reads_as_the_turn_the_user_made() {
@@ -282,7 +282,7 @@ fn turning_a_shape_libreoffice_wrote_with_one_mirror_writes_the_turn_beside_the_
             let edited = doc.pages.get(0).unwrap().shapes.get(0).unwrap().as_ref().clone();
             assert_same_drawing(model_draws(&edited), file_draws(&element(&content)), &format!("{mirror} turned to {degrees}"));
             // The shape still has its mirror, and reads back with the turn it was given.
-            let (back, report) = diacraft_odg::read(&written.bytes, &diacraft_odg::Limits::default()).unwrap();
+            let (back, report) = rdrawcraft_odg::read(&written.bytes, &rdrawcraft_odg::Limits::default()).unwrap();
             assert_eq!(report.warnings, Vec::<String>::new());
             let back = back.pages.get(0).unwrap().shapes.get(0).unwrap().as_ref().clone();
             assert_eq!((num_of(&back, "FlipX"), num_of(&back, "FlipY")), (num_of(&edited, "FlipX"), num_of(&edited, "FlipY")));

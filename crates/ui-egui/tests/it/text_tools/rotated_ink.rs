@@ -2,10 +2,10 @@
 
 use std::time::Duration;
 
-use diacraft_engine::Session;
-use diacraft_ui_egui::DiacraftApp;
-use diacraft_ui_egui::render_worker::bundled_drawer;
 use egui::{Key, Modifiers, Rect};
+use rdrawcraft_engine::Session;
+use rdrawcraft_ui_egui::RdrawcraftApp;
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
 use serde_json::json;
 
 use crate::editing::{at, key, type_text};
@@ -34,7 +34,7 @@ fn window(ppp: f32, label: &str) -> (Window, Textures) {
         s.execute(cmd, &params).unwrap_or_else(|e| panic!("{cmd}: {e}"));
     }
     let textures = Textures::default();
-    let app = DiacraftApp::new(s, None).with_inline_pictures(bundled_drawer());
+    let app = RdrawcraftApp::new(s, None).with_inline_pictures(bundled_drawer());
     let mut w = fast_window_with(app, [1440.0, 1000.0], textures.clone());
     w.set_pixels_per_point(ppp);
     run_command(&mut w, "view.zoom", json!({"percent":100}));

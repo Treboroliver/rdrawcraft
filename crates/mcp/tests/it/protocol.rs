@@ -3,8 +3,8 @@
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
-use diacraft_engine::{MAX_BATCH_STEPS, Session, command_specs};
-use diacraft_mcp::{Backend, MAX_BATCH_MESSAGES, MAX_LINE_BYTES, PROTOCOL_VERSION, tool_definitions};
+use rdrawcraft_engine::{MAX_BATCH_STEPS, Session, command_specs};
+use rdrawcraft_mcp::{Backend, MAX_BATCH_MESSAGES, MAX_LINE_BYTES, PROTOCOL_VERSION, tool_definitions};
 use serde_json::{Value, json};
 
 use crate::{call, lines, notification, request, talk, talk_on, tool_json, tool_text};
@@ -52,7 +52,7 @@ fn initialize_then_tools_list() {
     assert_eq!(init["jsonrpc"], "2.0");
     assert_eq!(init["id"], 1);
     assert_eq!(init["result"]["protocolVersion"], "2025-06-18");
-    assert_eq!(init["result"]["serverInfo"]["name"], "diacraft");
+    assert_eq!(init["result"]["serverInfo"]["name"], "rdrawcraft");
     assert!(init["result"]["capabilities"]["tools"].is_object(), "{init}");
     // Only what is implemented is advertised.
     assert_eq!(init["result"]["capabilities"].as_object().map(|c| c.len()), Some(1), "{init}");
@@ -414,7 +414,7 @@ fn failed_command_is_iserror_not_rpc_error() {
 
 #[test]
 fn ui_tool_without_app_is_iserror() {
-    let shot = std::env::temp_dir().join(format!("diacraft-mcp-shot-{}.png", std::process::id()));
+    let shot = std::env::temp_dir().join(format!("rdrawcraft-mcp-shot-{}.png", std::process::id()));
     let replies = talk(&[
         call(1, "ui_inspect", json!({})),
         call(2, "ui_screenshot", json!({"path": shot.to_str().unwrap()})),
@@ -700,7 +700,7 @@ fn an_oversized_line_is_answered_after_the_limit_is_read_and_the_rest_is_dropped
     let input = Endless { left: total, taken: taken.clone() };
     let output = Notes { taken: taken.clone(), first_reply_at: first_reply_at.clone(), written: Vec::new() };
     let mut backend = Backend::Headless(Box::new(Session::new()));
-    diacraft_mcp::serve_with(input, output, &mut backend).unwrap();
+    rdrawcraft_mcp::serve_with(input, output, &mut backend).unwrap();
     // The error was written when the limit (and a line ending's worth) had been read, not when the line ended:
     // a client that sends a line without end is told before it, and the server holds no more than the limit.
     let at = first_reply_at.lock().unwrap().expect("a reply was written");

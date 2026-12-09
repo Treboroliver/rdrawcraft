@@ -10,7 +10,7 @@
 
 use std::collections::HashMap;
 
-use diacraft_doc::{Comment, Document, Page, Shape};
+use rdrawcraft_doc::{Comment, Document, Page, Shape};
 
 use super::meter::Stop;
 

@@ -10,11 +10,11 @@
 //! * **Written**: a `LangID` that is not what it was read as is written into the triplet of the same script type ([`said`], [`attributes`]) and the other two stay as the file has them.
 //! * **The drawing's language** ([`declared`]) is `DocLangID`, else the core properties' language, and a new drawing writes it as `dc:language` and on the default graphic style.
 //!
-//! Nothing here recurses, indexes or allocates more than a tag's bytes ([`diacraft_doc::lang::MAX_TAG_BYTES`]).
+//! Nothing here recurses, indexes or allocates more than a tag's bytes ([`rdrawcraft_doc::lang::MAX_TAG_BYTES`]).
 
-use diacraft_doc::lang::{self, Tag};
-use diacraft_doc::{Document, Value};
-use diacraft_fonts::script::{FontSlot, script_of, slot_of_script};
+use rdrawcraft_doc::lang::{self, Tag};
+use rdrawcraft_doc::{Document, Value};
+use rdrawcraft_fonts::script::{FontSlot, script_of, slot_of_script};
 
 use crate::read::names::Ns;
 
@@ -193,7 +193,7 @@ mod tests {
 
     #[test]
     fn the_drawing_s_declared_language_is_doc_lang_id_and_then_the_core_language() {
-        use diacraft_doc::{Cell, CellName};
+        use rdrawcraft_doc::{Cell, CellName};
         let mut doc = Document::new_blank();
         assert!(declared(&doc).is_none(), "a drawing that says none declares none");
         std::sync::Arc::make_mut(&mut doc.props).language = Some("fr-FR".into());

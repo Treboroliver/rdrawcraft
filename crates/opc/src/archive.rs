@@ -2,7 +2,7 @@
 //! types stream, and whether their names are part names.
 //!
 //! The archive itself (the end record, the ZIP64 records, the rows, the count, encryption, the method, the ratio and the caps, the layout,
-//! and inflating within the limits) is `diacraft-container`'s, which asks this module's [`Opc`] judge about each row as it reads it and
+//! and inflating within the limits) is `rdrawcraft-container`'s, which asks this module's [`Opc`] judge about each row as it reads it and
 //! about the whole list after the last row, before the layout is read. So the order of the checks, and the error a file with several
 //! faults gives, is the order the reader always had:
 //!
@@ -23,8 +23,8 @@ use std::collections::HashMap;
 use std::collections::hash_map::Entry as MapEntry;
 use std::sync::Arc;
 
-use diacraft_container::Work;
-use diacraft_container::zip::{Archive, Entry, Judge, Verdict};
+use rdrawcraft_container::Work;
+use rdrawcraft_container::zip::{Archive, Entry, Judge, Verdict};
 
 use crate::content_types::CONTENT_TYPES_ITEM;
 use crate::error::{OpcError, Warning};

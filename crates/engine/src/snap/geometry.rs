@@ -1,7 +1,7 @@
 //! The outline of a shape on the page, for the snaps that reach it: the paths its `Geometry` sections draw, in paper inches on the page.
 //!
-//! The rows are the shape's effective ones (inherited from its master and the styles), turned into paths by `diacraft_geom::build_paths`
-//! exactly as the renderer draws them (`diacraft_render::geom_rows` reads a row's cells), so a snap lands on the curve that is drawn: an ellipse is an ellipse
+//! The rows are the shape's effective ones (inherited from its master and the styles), turned into paths by `rdrawcraft_geom::build_paths`
+//! exactly as the renderer draws them (`rdrawcraft_render::geom_rows` reads a row's cells), so a snap lands on the curve that is drawn: an ellipse is an ellipse
 //! and not a polygon. The paths are carried to the page through the shape's pose and its groups' and divided into paper inches by one affine map, and the
 //! points they give (`osnap`: endpoints, nearest, intersections) are kurbo's.
 //!
@@ -11,15 +11,15 @@
 //! instances there are.
 //!
 //! **What the rows hold is bounded as well as how many there are.** A `PolylineTo` or a `NURBSTo` row carries a constructor in a cell, which may hold tens of
-//! thousands of points (`diacraft_geom::MAX_CONSTRUCTOR_POINTS` is 50,000), and a section of 400 rows of them is read, parsed and built into a curve for each
+//! thousands of points (`rdrawcraft_geom::MAX_CONSTRUCTOR_POINTS` is 50,000), and a section of 400 rows of them is read, parsed and built into a curve for each
 //! of the 16 shapes a query looks at. So a query holds **one [`Budget`] across all its shapes**, charged before each section is built: the bytes of the
 //! constructor cells (their length, which costs nothing to read), the points they hold (counted in the text, which the byte budget bounds), the elements the
-//! built path may have and the spline work (`diacraft_geom::Bound`). A section the budget cannot pay for is left out, as one of too many rows is, and the query
+//! built path may have and the spline work (`rdrawcraft_geom::Bound`). A section the budget cannot pay for is left out, as one of too many rows is, and the query
 //! says so (`too_big`, which makes the answer `truncated`).
 
-use diacraft_doc::{CellAddr, EffectiveRow, ShapeRef, SheetRef};
-use diacraft_geom::{Bound, build_paths_bounded, rules};
 use kurbo::{Affine, BezPath, Size};
+use rdrawcraft_doc::{CellAddr, EffectiveRow, ShapeRef, SheetRef};
+use rdrawcraft_geom::{Bound, build_paths_bounded, rules};
 
 use crate::draw::Reader;
 
@@ -34,7 +34,7 @@ pub(crate) const MAX_ROWS: usize = 400;
 pub(crate) const MAX_RAW_SECTIONS: usize = 64;
 
 /// The most bytes of constructor text (the cells `A` of `PolylineTo` rows and `E` of `NURBSTo` rows) that a query reads, over all its shapes. The sample files'
-/// largest constructors are 490 pairs and 773 tuples (`diacraft_geom::MAX_CONSTRUCTOR_POINTS`), some 30 kilobytes.
+/// largest constructors are 490 pairs and 773 tuples (`rdrawcraft_geom::MAX_CONSTRUCTOR_POINTS`), some 30 kilobytes.
 pub const MAX_CONSTRUCTOR_BYTES: usize = 128 * 1024;
 
 /// The most points (the rows of a section, and the points and tuples of its constructors) that a query builds into paths, over all its shapes.
@@ -43,7 +43,7 @@ pub const MAX_BUILD_POINTS: usize = 4_096;
 /// The most path elements that a query's builds may make, over all its shapes.
 pub const MAX_BUILD_ELEMENTS: usize = 16_384;
 
-/// The most spline work, in multiplications (`diacraft_geom::Bound::curve_work`), that a query's builds may spend, over all its shapes: some milliseconds.
+/// The most spline work, in multiplications (`rdrawcraft_geom::Bound::curve_work`), that a query's builds may spend, over all its shapes: some milliseconds.
 pub const MAX_BUILD_WORK: u64 = 5_000_000;
 
 /// What a page may spend building the boxes round the paths of its turned shapes, over all of them: **32 times a query's budget** (the design's own
@@ -137,7 +137,7 @@ fn to_paper(reader: &Reader<'_>, at: &ShapeRef, k: f64) -> Affine {
     Affine::scale(1.0 / k) * Affine::new([ex.0 - o.0, ex.1 - o.1, ey.0 - o.0, ey.1 - o.1, o.0, o.1])
 }
 
-/// The text of a row's constructor cell, if the row has one: `A` of a `PolylineTo`, `E` of a `NURBSTo` (the cells `diacraft_render::geom_rows` reads).
+/// The text of a row's constructor cell, if the row has one: `A` of a `PolylineTo`, `E` of a `NURBSTo` (the cells `rdrawcraft_render::geom_rows` reads).
 fn constructor_text<'r>(row: &'r EffectiveRow<'_>) -> Option<&'r str> {
     let name = match row.row_type.as_deref()? {
         "PolylineTo" => "A",
@@ -280,9 +280,9 @@ pub(crate) enum PathBox {
 /// The level and upright box round every path the shape `at` draws, in paper inches on the page, line weight ignored; a group's is round its members' paths. **The
 /// budget is charged before each section is built**; [`PathBox::Cut`] when it could not pay for one (the shape keeps the box round its corners, and the page counts it) or
 /// when the tree holds more than [`MAX_BOX_MEMBERS`] shapes, and [`PathBox::Nothing`] when nothing is drawn. A picture or other embedded object keeps the box round its corners.
-pub(crate) fn path_box(reader: &Reader<'_>, doc: &diacraft_doc::Document, at: &ShapeRef, k: f64, budget: &mut Budget) -> PathBox {
-    use diacraft_doc::ShapeType;
+pub(crate) fn path_box(reader: &Reader<'_>, doc: &rdrawcraft_doc::Document, at: &ShapeRef, k: f64, budget: &mut Budget) -> PathBox {
     use kurbo::Shape as _;
+    use rdrawcraft_doc::ShapeType;
     let mut stack = vec![at.clone()];
     let mut seen = 0usize;
     let mut rect: Option<kurbo::Rect> = None;
@@ -296,7 +296,7 @@ pub(crate) fn path_box(reader: &Reader<'_>, doc: &diacraft_doc::Document, at: &S
         if shape.del || shape.kind == ShapeType::Guide {
             continue;
         }
-        if cur.path.len() < diacraft_doc::MAX_SHAPE_DEPTH {
+        if cur.path.len() < rdrawcraft_doc::MAX_SHAPE_DEPTH {
             for i in 0..shape.children.len() {
                 let Ok(i) = u32::try_from(i) else { break };
                 let mut path = cur.path.clone();

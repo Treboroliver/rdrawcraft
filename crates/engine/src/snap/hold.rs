@@ -54,11 +54,11 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellAddr, CellEdit, Connect, Connects, Document, FormulaSlot, MAX_SHAPE_DEPTH, Owner, Shape, ShapeList, ShapeRef, ShapeType, SheetRef,
     Value,
 };
-use diacraft_formula::{Expr, Qualifier};
+use rdrawcraft_formula::{Expr, Qualifier};
 
 use super::page::SnapPage;
 use super::{Anchor, Axis};
@@ -184,7 +184,7 @@ fn row(from: u32, cell: &'static str, guide: u32) -> Connect {
         to_sheet: guide,
         to_cell: Some(Arc::from(TO_CELL)),
         to_part: Some(TO_PART),
-        raw: diacraft_doc::RawAttrs::new(),
+        raw: rdrawcraft_doc::RawAttrs::new(),
         ext: Default::default(),
     }
 }
@@ -298,7 +298,7 @@ fn plan_writes(plan: Plan, writes: &mut Vec<(SheetRef, CellAddr, CellEdit)>) -> 
         writes.push((plan.sheet.clone(), CellAddr::direct(name), CellEdit::Cell(cell)));
     }
     for (name, formula, value) in plan.pins {
-        let edit = CellEdit::Formula { formula: Arc::new(diacraft_formula::parse(formula)), value: Some(Value::from_text(&number_text(value))) };
+        let edit = CellEdit::Formula { formula: Arc::new(rdrawcraft_formula::parse(formula)), value: Some(Value::from_text(&number_text(value))) };
         writes.push((plan.sheet.clone(), CellAddr::direct(name), edit));
     }
     plan.rows
@@ -940,7 +940,7 @@ mod tests {
 
     use std::thread::LocalKey;
 
-    use diacraft_doc::{CellName, RawAttrs, Sheet};
+    use rdrawcraft_doc::{CellName, RawAttrs, Sheet};
 
     use super::*;
     use crate::draw::{delete_shapes, move_shapes};
@@ -1044,13 +1044,13 @@ mod tests {
             let ids: Vec<u32> = (2..n + 2).collect();
             assert_eq!(hold_shapes(&mut doc, 1, &ids, &[upright(3.0)]).unwrap().held.len(), n as usize);
             reset();
-            diacraft_calc::work::reset();
-            diacraft_doc::work::reset();
+            rdrawcraft_calc::work::reset();
+            rdrawcraft_doc::work::reset();
             crate::draw::NODES_WALKED.with(|c| c.set(0));
             assert!(move_guide(&mut doc, 1, 1, 5.0).unwrap());
             // The shapes visited to find shapes by their `ID`: the searches of `find_shape` and the walks that note many shapes at once (the shapes the guide
             // carries are in the edit's `touched`, and are looked for by every step of the settling).
-            lookups.push(diacraft_doc::work::finds_visited() + crate::draw::NODES_WALKED.with(std::cell::Cell::get) as u64);
+            lookups.push(rdrawcraft_doc::work::finds_visited() + crate::draw::NODES_WALKED.with(std::cell::Cell::get) as u64);
             for id in [2, n / 2, n + 1] {
                 assert!((pin(&doc, id).0 - 6.0).abs() < 1e-9, "{id}: {:?}", pin(&doc, id));
             }
@@ -1059,8 +1059,8 @@ mod tests {
             assert_eq!(read(&ROWS_READ), n as usize);
             assert_eq!(read(&SHAPES_READ), n as usize + 1);
             assert_eq!(read(&CELLS_WRITTEN), 0);
-            assert_eq!(diacraft_calc::work::commits(), 1, "one recalculation");
-            steps.push(diacraft_calc::work::steps());
+            assert_eq!(rdrawcraft_calc::work::commits(), 1, "one recalculation");
+            steps.push(rdrawcraft_calc::work::steps());
         }
         // Twice the shapes, twice the steps (to 10%), and at most 250 steps for each shape (205 measured: two calls of six arguments, two pins).
         assert!(steps[1] * 10 <= steps[0] * 22, "{steps:?}");
@@ -1085,10 +1085,10 @@ mod tests {
             let level = Hold { guide: 2, axis: Axis::Y, anchor: Anchor::Low, line: 1.0 };
             assert_eq!(hold_shapes(&mut doc, 1, &ids, &[upright(3.0), level]).unwrap().held.len(), n as usize);
             assert_eq!(doc.page(1).unwrap().connects.len(), 2 * n as usize, "a row from each of the two cells");
-            diacraft_calc::work::reset();
+            rdrawcraft_calc::work::reset();
             assert!(move_guide(&mut doc, 1, 2, 2.0).unwrap());
             assert!((pin(&doc, n + 2).1 - 2.5).abs() < 1e-9 && (pin(&doc, n + 2).0 - 4.0).abs() < 1e-9, "{:?}", pin(&doc, n + 2));
-            steps.push(diacraft_calc::work::steps());
+            steps.push(rdrawcraft_calc::work::steps());
         }
         assert!(steps[1] * 10 <= steps[0] * 22, "{steps:?}");
     }

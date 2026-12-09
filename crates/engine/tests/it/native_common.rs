@@ -1,10 +1,10 @@
-//! What the `.diacraft` tests of the engine share: a scratch folder, a drawing built in code, and the way a session is made to hold one.
+//! What the `.rdrawcraft` tests of the engine share: a scratch folder, a drawing built in code, and the way a session is made to hold one.
 
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_engine::Session;
-use diacraft_testkit::package::{PageSpec, Pkg, VsdxBuilder, shape};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::{PageSpec, Pkg, VsdxBuilder, shape};
 use serde_json::{Value, json};
 
 use crate::{blank_session, run};
@@ -18,7 +18,7 @@ pub struct Dir(PathBuf);
 impl Dir {
     pub fn new() -> Dir {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let dir = std::env::temp_dir().join(format!("diacraft-engine-native-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-engine-native-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&dir).unwrap();
         Dir(dir)
     }

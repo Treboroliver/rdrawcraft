@@ -5,11 +5,11 @@
 
 use std::time::{Duration, Instant};
 
-use diacraft_engine::Session;
-use diacraft_ui_egui::DiacraftApp;
-use diacraft_ui_egui::edit::scene::{Kind, MAX_GROUP_DEPTH, MAX_MEMBERS, Scene};
-use diacraft_ui_egui::render_worker::bundled_drawer;
 use egui::Modifiers;
+use rdrawcraft_engine::Session;
+use rdrawcraft_ui_egui::RdrawcraftApp;
+use rdrawcraft_ui_egui::edit::scene::{Kind, MAX_GROUP_DEPTH, MAX_MEMBERS, Scene};
+use rdrawcraft_ui_egui::render_worker::bundled_drawer;
 use serde_json::json;
 
 use crate::editing::{click_at, drag_with, frame_of};
@@ -31,7 +31,7 @@ fn scene_of(session: &Session) -> Scene {
 
 /// A window at 100% on the drawing `bytes`.
 fn window_of(dir: &TempDir, bytes: &[u8]) -> Window {
-    let mut w = fast_window(DiacraftApp::new(session_of(dir, bytes), None).with_inline_pictures(bundled_drawer()), [1280.0, 900.0]);
+    let mut w = fast_window(RdrawcraftApp::new(session_of(dir, bytes), None).with_inline_pictures(bundled_drawer()), [1280.0, 900.0]);
     w.rest();
     run_command(&mut w, "view.zoom", json!({"percent": 100}));
     w

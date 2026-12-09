@@ -28,9 +28,9 @@
 
 use std::sync::Arc;
 
-use diacraft_calc::Changes;
-use diacraft_doc::{Cell, CellAddr, CellEdit, Document, SheetRef, Value};
-use diacraft_units::Unit;
+use rdrawcraft_calc::Changes;
+use rdrawcraft_doc::{Cell, CellAddr, CellEdit, Document, SheetRef, Value};
+use rdrawcraft_units::Unit;
 
 use super::paper::{self, DEFAULT_PAPER, Orientation, Paper, SCALES, ScalePreset, SizePreset};
 use super::read::{Reader, units_per_inch};
@@ -411,7 +411,7 @@ pub enum ScaleChoice {
 
 /// The units a custom drawing scale may be given in.
 pub fn length_unit(text: &str) -> Option<Unit> {
-    let unit = diacraft_units::parse_unit(text)?;
+    let unit = rdrawcraft_units::parse_unit(text)?;
     matches!(unit.code(), "IN" | "FT" | "YD" | "MI" | "MM" | "CM" | "M" | "KM").then_some(unit)
 }
 
@@ -482,7 +482,7 @@ mod tests {
                 &SheetRef::Page(1),
                 &CellAddr::direct(name),
                 CellEdit::Value(Value::from_text(value)),
-                diacraft_doc::WriteOrigin::Automation,
+                rdrawcraft_doc::WriteOrigin::Automation,
             )
             .unwrap();
         }

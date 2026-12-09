@@ -2,8 +2,8 @@
 //! them. The rules are the specifications': a callout is added tied to the shape selected, and moves, is copied and is deleted with it, and the ties are the
 //! `Relationships` cell's, both sides. What the specifications leave open is in `docs/editing-commands.md`, "Callouts".
 
-use diacraft_doc::{CellAddr, Document, FormulaSlot, Owner, Resolver, RowKey, SheetRef};
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_doc::{CellAddr, Document, FormulaSlot, Owner, Resolver, RowKey, SheetRef};
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value as Json, json};
 
 use crate::edit::{doc, drop_shape, id_of, num};
@@ -74,7 +74,7 @@ fn callout_for(s: &mut Session, target: u32) -> u32 {
 
 /// The page box of shape `id`: (x0, y0, x1, y1).
 fn page_box(s: &Session, id: u32) -> (f64, f64, f64, f64) {
-    let c = diacraft_engine::draw::shape_corners(doc(s), 1, id).unwrap();
+    let c = rdrawcraft_engine::draw::shape_corners(doc(s), 1, id).unwrap();
     let xs = c.map(|p| p.0);
     let ys = c.map(|p| p.1);
     (
@@ -133,7 +133,7 @@ fn a_callout_for_a_shape_is_tied_to_it_on_both_sides_and_says_text() {
     assert_eq!(info["is_callout"], true);
     assert_eq!(info["style"], "speech_box");
     assert_eq!(list(&mut s, t)["is_callout"], false);
-    assert_eq!(diacraft_engine::draw::text_view(doc(&s), 1, c).unwrap().chars, "Text");
+    assert_eq!(rdrawcraft_engine::draw::text_view(doc(&s), 1, c).unwrap().chars, "Text");
     check_session(&s).unwrap();
 }
 
@@ -283,7 +283,7 @@ fn a_callout_of_a_callout_follows_too_and_a_circle_in_the_file_does_not_loop() {
             let sheet = std::sync::Arc::make_mut(&mut shape.sheet);
             sheet.cells.insert(
                 "Relationships".into(),
-                diacraft_doc::Cell::with_formula(&format!("SUM(DEPENDSON(3,Sheet.{other}!SheetRef(),Sheet.{id}!SheetRef()))"), None),
+                rdrawcraft_doc::Cell::with_formula(&format!("SUM(DEPENDSON(3,Sheet.{other}!SheetRef(),Sheet.{id}!SheetRef()))"), None),
             );
         }
         Ok(())
@@ -537,7 +537,7 @@ fn every_tile_makes_a_callout_whose_leader_follows_the_target() {
         let shape = doc(&s).shape(&doc(&s).find_shape(Owner::Page(1), c).unwrap()).unwrap().clone();
         let rows: Vec<_> =
             shape.sheet.sections.iter().filter(|sec| sec.name.as_str() == "Geometry").flat_map(|sec| sec.rows.iter().cloned()).collect();
-        let at = |row: &diacraft_doc::Row, n: &str| row.cells.get(n).and_then(|c| c.value.as_ref()).and_then(|v| v.number()).unwrap_or(f64::NAN);
+        let at = |row: &rdrawcraft_doc::Row, n: &str| row.cells.get(n).and_then(|c| c.value.as_ref()).and_then(|v| v.number()).unwrap_or(f64::NAN);
         let reaches = rows
             .iter()
             .filter(|row| matches!(row.row_type.as_deref(), Some("LineTo" | "MoveTo")))

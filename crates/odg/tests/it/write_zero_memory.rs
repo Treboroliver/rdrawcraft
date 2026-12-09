@@ -8,8 +8,8 @@
 
 use std::process::Command;
 
-use diacraft_doc::TextPart;
-use diacraft_odg::{Limits, OriginalPackage, SaveNote, WriteOptions, WriteWork, write_counted};
+use rdrawcraft_doc::TextPart;
+use rdrawcraft_odg::{Limits, OriginalPackage, SaveNote, WriteOptions, WriteWork, write_counted};
 
 use crate::drawing::Drawing;
 use crate::write_core::{Open, open};

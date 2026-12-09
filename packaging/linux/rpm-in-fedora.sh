@@ -16,7 +16,7 @@
 #                     On a machine of your own, docker.io/library/fedora:latest is the newest Fedora, unpinned (the script says so). The package does not depend on the Fedora it is made
 #                     on (the programs are built against glibc 2.35 and load their window libraries by name), so another release does not change what the script does.
 #   CONTAINER_ENGINE  (optional) docker or podman; the first one the machine has when it is not set.
-# Other variables the script reads (DIACRAFT_REPOSITORY, RPM_PACKAGER) are handed to the container. Uses bash 3.2 syntax like the other scripts.
+# Other variables the script reads (RDRAWCRAFT_REPOSITORY, RPM_PACKAGER) are handed to the container. Uses bash 3.2 syntax like the other scripts.
 set -euo pipefail
 
 script=rpm-in-fedora.sh
@@ -49,7 +49,7 @@ shift
 # read only, and so are the programs and the package: the container writes only the package it makes.
 common_options=(--rm --security-opt label=disable --volume "$root:/work:ro")
 env_options=()
-for variable in DIACRAFT_REPOSITORY RPM_PACKAGER; do
+for variable in RDRAWCRAFT_REPOSITORY RPM_PACKAGER; do
     if [ -n "${!variable:-}" ]; then
         env_options+=(--env "$variable")
     fi

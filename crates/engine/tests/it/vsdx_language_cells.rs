@@ -1,14 +1,14 @@
 //! **Every route to a `.vsdx` file writes a run's language the way the files of the program that opens it hold one**: the tag alone (`V="fr-CA"`, no `F`, no `U`). A language
 //! typed in the formula bar as a string (`"fr-CA"`) is a string formula, which that program reads as an error and replaces by a language of its own, so the run's language was lost (`Char.LangID`
-//! read `#VALUE!` and 8192). The `.odg` and `.diacraft` routes keep the language as they did: the `.odg` says it in `fo:language` and `fo:country`, and `.diacraft` holds the cell whole.
+//! read `#VALUE!` and 8192). The `.odg` and `.rdrawcraft` routes keep the language as they did: the `.odg` says it in `fo:language` and `fo:country`, and `.rdrawcraft` holds the cell whole.
 //!
 //! **Every file is made by code**: the package by the testkit's builder, from the specifications; the readers and writers are the real ones.
 
-use diacraft_doc::{Cell, CellAddr, Document, FormulaSlot, RowKey, Value};
-use diacraft_odg::package::Package as OdgPackage;
-use diacraft_opc::{Limits, Package};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
-use diacraft_testkit::package::{PageSpec, VsdxBuilder, shape_with};
+use rdrawcraft_doc::{Cell, CellAddr, Document, FormulaSlot, RowKey, Value};
+use rdrawcraft_odg::package::Package as OdgPackage;
+use rdrawcraft_opc::{Limits, Package};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_testkit::package::{PageSpec, VsdxBuilder, shape_with};
 use serde_json::{Value as Json, json};
 
 use crate::native_common::{Dir, pinned};
@@ -57,13 +57,13 @@ fn tags_with_second(tag: &str) -> Vec<String> {
 }
 
 /// Types `"<tag>"` in the formula bar of the second run's `LangID` (`Char.LangID[2]`).
-fn type_language(s: &mut diacraft_engine::Session, tag: &str) {
+fn type_language(s: &mut rdrawcraft_engine::Session, tag: &str) {
     let answer = run(s, "sheet.set_cell", json!({"id": 5, "cell": "Char.LangID[2]", "formula": format!("\"{tag}\"")}));
     assert_eq!(answer["changed"], true, "{answer}");
     assert_eq!(answer["value"], tag, "{answer}");
 }
 
-fn opened(dir: &Dir, name: &str) -> diacraft_engine::Session {
+fn opened(dir: &Dir, name: &str) -> rdrawcraft_engine::Session {
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.path(name) }));
     s
@@ -145,14 +145,14 @@ fn a_drawing_never_saved_is_written_with_the_tag_alone() {
 // ---- the other formats ---------------------------------------------------------------------------------------------------------------------
 
 #[test]
-fn a_diacraft_file_holds_the_cell_whole_and_its_save_as_vsdx_writes_the_tag_alone() {
+fn a_rdrawcraft_file_holds_the_cell_whole_and_its_save_as_vsdx_writes_the_tag_alone() {
     let dir = Dir::new();
     let mut s = pinned();
     run(&mut s, "file.open", json!({ "path": dir.write("a.vsdx", &drawing()) }));
     type_language(&mut s, "fr-CA");
-    run(&mut s, "file.save_as", json!({ "path": dir.path("b.diacraft") }));
-    // `.diacraft` is lossless: the cell comes back as it was typed.
-    let mut from_native = opened(&dir, "b.diacraft");
+    run(&mut s, "file.save_as", json!({ "path": dir.path("b.rdrawcraft") }));
+    // `.rdrawcraft` is lossless: the cell comes back as it was typed.
+    let mut from_native = opened(&dir, "b.rdrawcraft");
     let cell = second(from_native.document().unwrap());
     assert!(matches!(cell.formula, FormulaSlot::Local(_)), "{cell:?}");
     assert_eq!(cell.value.as_ref().map(Value::text), Some("fr-CA"));
@@ -172,7 +172,7 @@ fn an_odg_says_the_language_in_its_own_attributes_and_its_save_as_vsdx_writes_th
     type_language(&mut s, "fr-CA");
     run(&mut s, "file.save_as", json!({ "path": dir.path("b.odg") }));
     // The `.odg` keeps the language and the country of the run, where another program reads them.
-    let package = OdgPackage::read(&dir.read("b.odg"), &diacraft_odg::Limits::default()).unwrap();
+    let package = OdgPackage::read(&dir.read("b.odg"), &rdrawcraft_odg::Limits::default()).unwrap();
     let content = String::from_utf8(package.part("content.xml").unwrap().to_vec()).unwrap();
     assert!(content.contains(r#"fo:language="fr""#) && content.contains(r#"fo:country="CA""#), "{content}");
     assert!(content.contains(r#"fo:country="TR""#), "the other runs keep theirs: {content}");

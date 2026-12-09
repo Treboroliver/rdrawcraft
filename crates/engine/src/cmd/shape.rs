@@ -1,6 +1,6 @@
 //! Shapes: the stencils, and dropping, moving, resizing, deleting and labelling shapes.
 //!
-//! Every length these commands take or give is in **paper inches** on the page (the units of `diacraft_render::View`), whatever the page's
+//! Every length these commands take or give is in **paper inches** on the page (the units of `rdrawcraft_render::View`), whatever the page's
 //! scale: the command converts to the page's drawing units at its edge. On the pages new documents make the two are the same.
 
 use serde_json::{Value, json};
@@ -124,7 +124,7 @@ fn edit_page<T>(
     cmd: &str,
     label: &str,
     page: u32,
-    f: impl FnOnce(&mut diacraft_doc::Document, f64) -> std::result::Result<T, Problem>,
+    f: impl FnOnce(&mut rdrawcraft_doc::Document, f64) -> std::result::Result<T, Problem>,
 ) -> Result<T> {
     let k = s.document().map_or(1.0, |doc| units_per_inch(doc, page));
     s.edit(label, |doc| f(doc, k).map_err(|p| p.into_engine(cmd)))
@@ -225,7 +225,7 @@ fn drop_command(s: &mut Session, p: &Value) -> Result<Value> {
 /// The snap of a shape just dropped: its box (`width` by `height` drawing units, centred at (`x`, `y`) paper inches) against the page's targets. When it
 /// moves the shape, the move is part of the drop. `None` when the caller did not ask.
 fn snap_dropped(
-    doc: &mut diacraft_doc::Document,
+    doc: &mut rdrawcraft_doc::Document,
     read: Option<&snap_params::Settled>,
     page: u32,
     k: f64,
@@ -261,7 +261,7 @@ impl Held {
 }
 
 /// Holds the shapes `ids`, placed where the snap put them, to the guides it was pulled to (`snap::hold`), in the caller's edit.
-pub(super) fn hold(doc: &mut diacraft_doc::Document, page: u32, ids: &[u32], snapped: crate::snap::Snapped) -> std::result::Result<Held, Problem> {
+pub(super) fn hold(doc: &mut rdrawcraft_doc::Document, page: u32, ids: &[u32], snapped: crate::snap::Snapped) -> std::result::Result<Held, Problem> {
     let holding = crate::snap::hold::hold_shapes(doc, page, ids, &snapped.holds)?;
     Ok(Held { snapped, holding, changed: true })
 }
@@ -560,7 +560,7 @@ fn resize_one(s: &mut Session, p: &Value) -> Result<Value> {
 /// The snap of a resize: the box `(x, y, width, height)` paper inches, against the page's targets, by the edges that differ from the shape's box now
 /// (`snap::snap_resize`, which a window's preview calls too). → the snap, and the box it comes to; `None` when no edge moves.
 fn snap_resize(
-    doc: &diacraft_doc::Document,
+    doc: &rdrawcraft_doc::Document,
     read: Option<&crate::snap::SnapPage>,
     page: u32,
     id: u32,

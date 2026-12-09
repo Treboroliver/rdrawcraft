@@ -10,19 +10,19 @@
 //! **Inside an edit**: Enter commits and goes down, Tab commits and goes right, Escape cancels, and in typing mode the arrows commit and move where in F2 mode they move the caret.
 //!
 //! While the sheet has the focus its keys are its own, so Delete does not delete the shape selected in the drawing, the arrows do not nudge it and Ctrl+C does not copy it
-//! (`DiacraftApp::sheet_keys_held`); Ctrl+Z and Ctrl+Y are the drawing's undo and redo, whatever made the step. Moving is by **visual lines** (`pairs.rs`) and by what names a cell, so a
+//! (`RdrawcraftApp::sheet_keys_held`); Ctrl+Z and Ctrl+Y are the drawing's undo and redo, whatever made the step. Moving is by **visual lines** (`pairs.rs`) and by what names a cell, so a
 //! fold or a change of the list's width keeps the selection where it was.
 
-use diacraft_engine::doc::Document;
 use egui::os::OperatingSystem;
 use egui::{Context, Event, InputState, Key, Modifiers};
+use rdrawcraft_engine::doc::Document;
 use serde_json::{Value, json};
 
 use super::edit::{Begin, MAX_EDIT_BYTES, Then, edit_text_of};
 use super::place_params;
 use super::scroll::Scroll;
 use super::view::{Sel, Stop, View};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::shortcuts::{consume_exact, types_text};
 
 /// The most lines a move looks through to find a place to stop at: a table's line of titles and a note have none, and a block of pairs is a few lines.
@@ -311,7 +311,7 @@ fn take_edit(i: &mut InputState, typing: bool) -> EditKeys {
     keys
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Whether the sheet's keys are the ones in force: a sheet has the focus (the drawing's keys then stand aside). A text field of another part of the window that has the keyboard, a
     /// card or a menu over the window take it from the sheet; that is checked where the keys are run.
     pub(crate) fn sheet_keys_held(&self) -> bool {
@@ -589,8 +589,8 @@ mod tests {
 
     #[test]
     fn a_cell_of_a_row_selected_as_a_row_is_its_row_and_nothing_else_changes() {
-        let cell = Sel::Cell { section: "Prop".to_owned(), row: Some(diacraft_engine::doc::RowKey::name("Cost")), cell: "Value".to_owned() };
-        assert_eq!(as_row(cell), Sel::Row { section: "Prop".to_owned(), row: diacraft_engine::doc::RowKey::name("Cost") });
+        let cell = Sel::Cell { section: "Prop".to_owned(), row: Some(rdrawcraft_engine::doc::RowKey::name("Cost")), cell: "Value".to_owned() };
+        assert_eq!(as_row(cell), Sel::Row { section: "Prop".to_owned(), row: rdrawcraft_engine::doc::RowKey::name("Cost") });
         let group = Sel::Cell { section: "Shape Transform".to_owned(), row: None, cell: "Width".to_owned() };
         assert_eq!(as_row(group.clone()), group);
         let header = Sel::Header { section: "A".to_owned() };

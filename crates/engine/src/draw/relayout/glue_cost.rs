@@ -4,15 +4,15 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Cells, Connect, Connects, Document, Owner, Row, Section, Shape, ShapeList, ShapeRef, Value};
-use diacraft_layout::{Direction, Style};
+use rdrawcraft_doc::{Cell, CellName, Cells, Connect, Connects, Document, Owner, Row, Section, Shape, ShapeList, ShapeRef, Value};
+use rdrawcraft_layout::{Direction, Style};
 
 use super::{Request, relayout};
 use crate::draw::connectors::{Reglue, reglue_all};
 use crate::draw::page_mut;
 
 fn cells(shape: &mut Shape, list: &[(&str, &str)]) {
-    let mut sheet = diacraft_doc::Sheet::default();
+    let mut sheet = rdrawcraft_doc::Sheet::default();
     for (name, value) in list {
         sheet.cells.insert(CellName::new(name), Cell::constant(Value::from_text(value)).with_unit("IN"));
     }
@@ -102,9 +102,9 @@ fn hub_page(n: u32, points: u32) -> (Document, Vec<Reglue>) {
 }
 
 fn rows_merged_by(work: impl FnOnce()) -> u64 {
-    diacraft_doc::work::reset();
+    rdrawcraft_doc::work::reset();
     work();
-    diacraft_doc::work::rows_merged()
+    rdrawcraft_doc::work::rows_merged()
 }
 
 #[test]

@@ -4,12 +4,12 @@
 
 use std::sync::{Arc, Mutex};
 
-use diacraft_engine::Session;
-use diacraft_engine::formatting::{Rgb, ShapeLook, look_of};
-use diacraft_render::{Rendered, Renderer};
-use diacraft_ui_egui::DiacraftApp;
-use diacraft_ui_egui::render_worker::{Drawer, Job, MakeDrawer, bundled_drawer};
 use egui::{Key, Modifiers};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::formatting::{Rgb, ShapeLook, look_of};
+use rdrawcraft_render::{Rendered, Renderer};
+use rdrawcraft_ui_egui::RdrawcraftApp;
+use rdrawcraft_ui_egui::render_worker::{Drawer, Job, MakeDrawer, bundled_drawer};
 use serde_json::{Value, json};
 
 use crate::editing::{click_at, edit_window, key, three_shapes, type_text};
@@ -154,9 +154,9 @@ fn a_swatch_of_the_third_or_fourth_column_writes_what_the_first_or_second_does()
     hit(&mut w, "palette.fill.theme:light:-25@3");
     let formula = |w: &Window, cell: &str| {
         let d = w.state().session().document().unwrap();
-        let shape = d.shape(&d.find_shape(diacraft_doc::Owner::Page(page_id(w)), ids[2]).unwrap()).unwrap();
+        let shape = d.shape(&d.find_shape(rdrawcraft_doc::Owner::Page(page_id(w)), ids[2]).unwrap()).unwrap();
         match &shape.sheet.cell(cell).unwrap().formula {
-            diacraft_doc::FormulaSlot::Local(f) => Some(f.source.to_string()),
+            rdrawcraft_doc::FormulaSlot::Local(f) => Some(f.source.to_string()),
             _ => None,
         }
     };
@@ -188,7 +188,7 @@ fn a_theme_swatch_fills_the_shape_in_one_step_and_the_fill_follows_the_theme_whe
     assert_ne!(want_now, want);
     assert_eq!(look(&w, ids[2]).fill, Some(want_now), "the pick follows the theme");
     // The control shows the colour the shape has.
-    assert_eq!(w.state().fill_mix(), diacraft_ui_egui::format::Mix::One(Some(want_now)));
+    assert_eq!(w.state().fill_mix(), rdrawcraft_ui_egui::format::Mix::One(Some(want_now)));
 }
 
 #[test]
@@ -447,7 +447,7 @@ fn design_window() -> (Window, Shown, Shown, u32) {
     let (preview_make, preview_last, _) = recording();
     let mut session = Session::new();
     session.execute("file.new", &json!({})).unwrap();
-    let app = DiacraftApp::new(session, None).with_inline_pictures(page_make).with_inline_theme_preview(preview_make);
+    let app = RdrawcraftApp::new(session, None).with_inline_pictures(page_make).with_inline_theme_preview(preview_make);
     let mut w = fast_window(app, [1600.0, 900.0]);
     w.rest();
     run_command(&mut w, "view.zoom", json!({"percent": 100}));
@@ -586,18 +586,18 @@ fn a_page_past_the_budget_has_no_preview_and_says_why_once() {
     s.execute("shape.drop", &json!({"master": "rectangle", "page": 1, "x": 3.0, "y": 4.0})).unwrap();
     s.edit("Test setup", |doc| {
         let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
-        let mut shapes: Vec<Arc<diacraft_engine::doc::Shape>> = page.shapes.iter().cloned().collect();
+        let mut shapes: Vec<Arc<rdrawcraft_engine::doc::Shape>> = page.shapes.iter().cloned().collect();
         let model = Arc::clone(&shapes[0]);
-        for n in 0..diacraft_engine::theme::MAX_PREVIEW_SHAPES as u32 {
+        for n in 0..rdrawcraft_engine::theme::MAX_PREVIEW_SHAPES as u32 {
             let mut shape = (*model).clone();
             shape.id = 1000 + n;
             shapes.push(Arc::new(shape));
         }
-        page.shapes = diacraft_engine::doc::ShapeList::from_vec(shapes);
+        page.shapes = rdrawcraft_engine::doc::ShapeList::from_vec(shapes);
         Ok(())
     })
     .unwrap();
-    let app = DiacraftApp::new(s, None).with_inline_pictures(bundled_drawer());
+    let app = RdrawcraftApp::new(s, None).with_inline_pictures(bundled_drawer());
     let mut w = fast_window(app, [1600.0, 900.0]);
     w.rest();
     run_command(&mut w, "window.tab", json!({"tab": "Design"}));

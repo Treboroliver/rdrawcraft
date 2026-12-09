@@ -2,15 +2,15 @@
 //!
 //! **When.** The note appears **only when the drawing holds behaviour a LibreOffice save would drop**, which is cross-shape formulas and shape data (the design also
 //! lists master links; the owner ruled them out of the trigger, 2026-11-17: a shape dropped from a stencil is linked to a master in every session, and the note
-//! would be said after every first drop): DiaCraft keeps those in its own markup, LibreOffice does not run them, drops what is kept outside the shapes' styles
+//! would be said after every first drop): RDrawCraft keeps those in its own markup, LibreOffice does not run them, drops what is kept outside the shapes' styles
 //! And does not update what stays. A drawing of plain shapes, text, styles, pages and connectors, which a LibreOffice
 //! save keeps whole, gets none. The note is about **the drawing as the file holds it**: the copy the writer is given, in which each new shape is what a new shape of an
 //! `.odg` is (its links to its master kept, no data rows: `flatten.rs`), and the shapes the file already had.
 //!
 //! * **cross-shape formulas**: a shape one of whose cells (its own, or a cell of a row of one of its sections) holds a formula that names another shape (`Sheet.<ID>`
 //!   with another shape's `ID`), but the ends and triggers of a connector, which are its glue (ODF holds glue, and a LibreOffice save keeps it);
-//! * **shape data**: a shape with a `Property` row (the section the model keeps shape data in, as the VSDX reader builds it), or a `User` row but the `DiaCraftRoute` that marks a connector's route (the engine's own, and the reader gives every
-//!   connector one) and the `DiaCraftAddedPoints` that records which connection points a doubling made (the engine's own too: a save that drops it leaves every point
+//! * **shape data**: a shape with a `Property` row (the section the model keeps shape data in, as the VSDX reader builds it), or a `User` row but the `RDrawCraftRoute` that marks a connector's route (the engine's own, and the reader gives every
+//!   connector one) and the `RDrawCraftAddedPoints` that records which connection points a doubling made (the engine's own too: a save that drops it leaves every point
 //!   an original, which is safe and no data of a person's).
 //!
 //! A shape that is an instance of a master is **not** counted.
@@ -22,8 +22,8 @@
 //! **Cost.** A shape, a cell, a section, a row and each 64 bytes of a formula is a step, held to [`MAX_STEPS`] like the flattening's: past it the count stops and what
 //! was found stands (the note is for information, and a drawing that large has long since shown it).
 
-use diacraft_doc::{Cell, Document, FormulaSlot, MAX_SHAPE_DEPTH, Shape, ShapeList};
-use diacraft_formula::{Expr, Qualifier};
+use rdrawcraft_doc::{Cell, Document, FormulaSlot, MAX_SHAPE_DEPTH, Shape, ShapeList};
+use rdrawcraft_formula::{Expr, Qualifier};
 use serde_json::{Value, json};
 
 use super::flatten::MAX_STEPS;
@@ -31,15 +31,15 @@ use super::flatten::MAX_STEPS;
 /// The `class` of the note in the save's `notes`.
 pub(crate) const CLASS: &str = "libreoffice_would_drop";
 
-/// What a LibreOffice save does with DiaCraft's data: the probe's sentence, and the two things that follow from its other rules.
-const WHAT_A_SAVE_DOES: &str = "A LibreOffice save keeps the shapes, text, styles, pages and connectors, but drops DiaCraft data kept outside the shapes' styles, renumbers shape ids, glue points and style names, and recomputes connector routes. What is changed in LibreOffice does not update DiaCraft's data, and a shape pasted there copies it.";
+/// What a LibreOffice save does with RDrawCraft's data: the probe's sentence, and the two things that follow from its other rules.
+const WHAT_A_SAVE_DOES: &str = "A LibreOffice save keeps the shapes, text, styles, pages and connectors, but drops RDrawCraft data kept outside the shapes' styles, renumbers shape ids, glue points and style names, and recomputes connector routes. What is changed in LibreOffice does not update RDrawCraft's data, and a shape pasted there copies it.";
 
 /// The cells of a connector the reader rebuilds from the file's glue: the four ends and the two triggers.
 const GLUE_CELLS: [&str; 6] = ["BeginX", "BeginY", "EndX", "EndY", "BegTrigger", "EndTrigger"];
 
 /// The name of the `User` row that marks a connector's route: the engine writes it and the reader gives every connector one, so it
 /// is no data of a person's.
-const ROUTE_ROW: &str = "DiaCraftRoute";
+const ROUTE_ROW: &str = "RDrawCraftRoute";
 
 /// The name of the `User` row that records the connection points a doubling made (`crate::draw::conn_marker`): the engine's own bookkeeping, no data of a person's.
 const POINTS_ROW: &str = crate::draw::conn_marker::MARKER_ROW;
@@ -113,7 +113,7 @@ fn qualifiers_read_another<'e>(qualifiers: &'e [Qualifier], own: Own<'_>, stack:
             }
             Qualifier::Path(segments) => segments,
         };
-        let word = |s: &diacraft_formula::Segment, w: &str| s.index.is_none() && s.name.eq_ignore_ascii_case(w);
+        let word = |s: &rdrawcraft_formula::Segment, w: &str| s.index.is_none() && s.name.eq_ignore_ascii_case(w);
         match segments.as_slice() {
             [one] if word(one, "ThePage") || word(one, "TheDoc") => {}
             [one] if word(one, "Styles") => styles = true,
@@ -294,7 +294,7 @@ mod tests {
     #![allow(clippy::unwrap_used, clippy::expect_used, clippy::panic)]
 
     use super::*;
-    use diacraft_doc::{Shape, ShapeList};
+    use rdrawcraft_doc::{Shape, ShapeList};
 
     #[test]
     fn a_formula_names_another_shape_by_sheet_dot_and_an_id_that_is_not_its_own() {
@@ -354,10 +354,10 @@ mod tests {
             let page = std::sync::Arc::make_mut(doc.pages.get_mut(0).unwrap());
             let shape = std::sync::Arc::make_mut(page.shapes.get_mut(at).unwrap());
             let sheet = std::sync::Arc::make_mut(&mut shape.sheet);
-            let cell = Cell::with_formula(formula, Some(diacraft_doc::Value::from_text("1")));
-            let mut made = diacraft_doc::Section::new(section, None);
-            let mut r = diacraft_doc::Row { name: Some(std::sync::Arc::from(row)), ..diacraft_doc::Row::default() };
-            r.cells.insert(diacraft_doc::CellName::new("Value"), cell);
+            let cell = Cell::with_formula(formula, Some(rdrawcraft_doc::Value::from_text("1")));
+            let mut made = rdrawcraft_doc::Section::new(section, None);
+            let mut r = rdrawcraft_doc::Row { name: Some(std::sync::Arc::from(row)), ..rdrawcraft_doc::Row::default() };
+            r.cells.insert(rdrawcraft_doc::CellName::new("Value"), cell);
             made.rows.push(std::sync::Arc::new(r));
             sheet.sections.push(std::sync::Arc::new(made));
             Ok(())
@@ -428,8 +428,8 @@ mod tests {
             let page = std::sync::Arc::make_mut(doc.pages.get_mut(0).unwrap());
             let top = std::sync::Arc::make_mut(page.shapes.get_mut(0).unwrap());
             let mut inner = Shape::new(50);
-            let cost = Cell::with_formula("Sheet.99!Width", Some(diacraft_doc::Value::from_text("1")));
-            std::sync::Arc::make_mut(&mut inner.sheet).cells.insert(diacraft_doc::CellName::new("Cost"), cost);
+            let cost = Cell::with_formula("Sheet.99!Width", Some(rdrawcraft_doc::Value::from_text("1")));
+            std::sync::Arc::make_mut(&mut inner.sheet).cells.insert(rdrawcraft_doc::CellName::new("Cost"), cost);
             for level in 1..levels {
                 let mut outer = Shape::new(u32::try_from(50 + level).unwrap());
                 outer.children = ShapeList::from_vec(vec![std::sync::Arc::new(inner)]);
@@ -497,7 +497,7 @@ mod tests {
     fn a_formula_costs_a_step_for_each_sixty_four_bytes_and_one_more() {
         let cost = |formula: &str| {
             let mut count = Count { found: Found::default(), most: u64::MAX };
-            let cell = Cell::with_formula(formula, Some(diacraft_doc::Value::from_text("1")));
+            let cell = Cell::with_formula(formula, Some(rdrawcraft_doc::Value::from_text("1")));
             let mut cross = false;
             assert!(count.cells(std::iter::once(&cell), Own { id: 1, name: None }, &mut cross));
             (count.found.steps, cross)
@@ -509,7 +509,7 @@ mod tests {
         assert_eq!(cost(&of(126)), (2, false), "126 bytes");
         assert_eq!(cost(&of(128)), (3, false), "128 bytes");
         assert_eq!(cost(&of(640)), (11, false), "640 bytes");
-        let constant = Cell::constant(diacraft_doc::Value::from_text("1"));
+        let constant = Cell::constant(rdrawcraft_doc::Value::from_text("1"));
         let mut count = Count { found: Found::default(), most: u64::MAX };
         assert!(count.cells(std::iter::once(&constant), Own { id: 1, name: None }, &mut false));
         assert_eq!(count.found.steps, 1, "a cell with no formula");
@@ -524,8 +524,10 @@ mod tests {
             let shape = std::sync::Arc::make_mut(page.shapes.get_mut(0).unwrap());
             // A cell of its own that reads another shape, and one section with no row: the header of the section is the last step.
             let sheet = std::sync::Arc::make_mut(&mut shape.sheet);
-            sheet.cells.insert(diacraft_doc::CellName::new("Cost"), Cell::with_formula("Sheet.99!Width", Some(diacraft_doc::Value::from_text("1"))));
-            let mut empty = diacraft_doc::Section::new("Other", None);
+            sheet
+                .cells
+                .insert(rdrawcraft_doc::CellName::new("Cost"), Cell::with_formula("Sheet.99!Width", Some(rdrawcraft_doc::Value::from_text("1"))));
+            let mut empty = rdrawcraft_doc::Section::new("Other", None);
             empty.rows.clear();
             sheet.sections.clear();
             sheet.sections.push(std::sync::Arc::new(empty));
@@ -544,7 +546,7 @@ mod tests {
     #[test]
     fn a_parsed_formula_reads_another_shape_by_id_by_name_and_through_any_operand_or_call() {
         let reads = |formula: &str, own: u32, name: Option<&str>| {
-            let parsed = diacraft_formula::parse(formula);
+            let parsed = rdrawcraft_formula::parse(formula);
             let expr = parsed.ast.as_ref().unwrap_or_else(|e| panic!("{formula} does not parse: {e:?}"));
             reads_another_shape(expr, Own { id: own, name })
         };
@@ -584,14 +586,14 @@ mod tests {
             assert_eq!(reads(formula, own, name), another, "{formula} in shape {own} {name:?}");
         }
         // A formula that does not parse is scanned as text for `Sheet.<ID>`, as before.
-        let broken = Cell::with_formula("Sheet.9!(", Some(diacraft_doc::Value::from_text("1")));
+        let broken = Cell::with_formula("Sheet.9!(", Some(rdrawcraft_doc::Value::from_text("1")));
         let mut cross = false;
         let mut count = Count { found: Found::default(), most: u64::MAX };
         assert!(count.cells(std::iter::once(&broken), Own { id: 1, name: None }, &mut cross));
         assert!(cross, "an unparsed formula is scanned as text");
         // The deepest tree the parser builds is walked without recursion.
         let deep = format!("{}B!Width{}", "(".repeat(150), ")".repeat(150));
-        let parsed = diacraft_formula::parse(&deep);
+        let parsed = rdrawcraft_formula::parse(&deep);
         if let Ok(expr) = &parsed.ast {
             assert!(reads_another_shape(expr, Own { id: 1, name: Some("A") }));
         }

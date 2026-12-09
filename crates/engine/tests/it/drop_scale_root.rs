@@ -3,14 +3,14 @@
 //! cell is the master's own size. Where the root comes from a file it is the file's: a root that lacks the cell is kept lacking it, one that
 //! holds 1 is kept as it is, and one that holds another number is kept with that.
 //!
-//! * A drawing DiaCraft made (a new one, one from a template, one saved as `.diacraft` and read again) reads the factor as 1 where a master's formula names it: a connection point
+//! * A drawing RDrawCraft made (a new one, one from a template, one saved as `.rdrawcraft` and read again) reads the factor as 1 where a master's formula names it: a connection point
 //!   that is a length of the shape plus a length times the factor, worked out again when the shape is resized, is not short of the factor.
 //! * A plain save of a drawing read from a file does not add the cell to the file's root: no edit, no change of the file's bytes. An edit saved into the file leaves the root alone.
-//! * A drawing read from a file that lacks the cell and saved as `.diacraft` is a `.diacraft` drawing that lacks it, and a plain save of that is no edit.
+//! * A drawing read from a file that lacks the cell and saved as `.rdrawcraft` is a `.rdrawcraft` drawing that lacks it, and a plain save of that is no edit.
 
-use diacraft_doc::{Document, Owner, Resolver, SectionKey, SheetRef};
-use diacraft_engine::Session;
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape};
+use rdrawcraft_doc::{Document, Owner, Resolver, SectionKey, SheetRef};
+use rdrawcraft_engine::Session;
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape};
 use serde_json::{Value, json};
 
 use crate::edit::{doc, id_of};
@@ -32,9 +32,9 @@ fn root_factor(d: &Document) -> RootFactor {
     Some((cell.formula.text().map(str::to_owned), cell.value.as_ref().map(|v| v.text().to_owned())))
 }
 
-/// The bytes of one part of a package (an OPC package: a VSDX file, or a `.diacraft` file).
+/// The bytes of one part of a package (an OPC package: a VSDX file, or a `.rdrawcraft` file).
 fn part(bytes: &[u8], name: &str) -> Vec<u8> {
-    let package = diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).unwrap();
+    let package = rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     package.part(name).unwrap_or_else(|| panic!("no part {name}")).to_vec()
 }
 
@@ -84,10 +84,10 @@ fn a_new_drawings_master_formula_that_names_the_factor_works_out_to_1_and_not_0(
     assert_eq!(root_factor(doc(&s)), Some((None, Some("1".to_owned()))), "the root of a new drawing holds the factor 1, as a plain value");
 }
 
-/// A drawing from each built-in template has the root a new drawing has (`file.new` makes them all from the same blank), and a `.diacraft` file keeps it: saved and read again
+/// A drawing from each built-in template has the root a new drawing has (`file.new` makes them all from the same blank), and a `.rdrawcraft` file keeps it: saved and read again
 /// the root holds the factor and a formula reads it.
 #[test]
-fn a_drawing_from_a_template_and_a_diacraft_file_read_the_factor_as_1() {
+fn a_drawing_from_a_template_and_a_rdrawcraft_file_read_the_factor_as_1() {
     let dir = Dir::new();
     for template in [None, Some("basic_diagram"), Some("basic_flowchart")] {
         let mut s = Session::new();
@@ -96,7 +96,7 @@ fn a_drawing_from_a_template_and_a_diacraft_file_read_the_factor_as_1() {
             Some(t) => run(&mut s, "file.new", json!({ "template": t })),
         };
         assert_eq!(root_factor(doc(&s)), Some((None, Some("1".to_owned()))), "{template:?}");
-        let name = format!("{}.diacraft", template.unwrap_or("blank"));
+        let name = format!("{}.rdrawcraft", template.unwrap_or("blank"));
         run(&mut s, "file.save_as", json!({ "path": dir.path(&name) }));
         let mut t = Session::new();
         run(&mut t, "file.open", json!({ "path": dir.path(&name) }));
@@ -160,24 +160,24 @@ fn a_plain_save_and_an_edit_of_a_vsdx_file_leave_its_root_as_it_is() {
     }
 }
 
-/// A VSDX drawing saved as `.diacraft` is a `.diacraft` drawing with the root it had: no factor where it had none, and what it held where it held a number; read again it is the
+/// A VSDX drawing saved as `.rdrawcraft` is a `.rdrawcraft` drawing with the root it had: no factor where it had none, and what it held where it held a number; read again it is the
 /// same, and a plain save of it leaves the file's bytes.
 #[test]
-fn a_vsdx_drawing_saved_as_diacraft_keeps_its_root_and_a_plain_save_of_that_leaves_it() {
+fn a_vsdx_drawing_saved_as_rdrawcraft_keeps_its_root_and_a_plain_save_of_that_leaves_it() {
     let dir = Dir::new();
     for (what, root, want) in roots() {
-        // The clock is pinned: a `.diacraft` file holds the time it was saved.
+        // The clock is pinned: a `.rdrawcraft` file holds the time it was saved.
         let mut s = pinned();
         run(&mut s, "file.open", json!({ "path": dir.write("drawing.vsdx", &drawing(&root)) }));
-        let out = dir.path("out.diacraft");
+        let out = dir.path("out.rdrawcraft");
         run(&mut s, "file.save_as", json!({ "path": out }));
         let mut t = pinned();
         run(&mut t, "file.open", json!({ "path": out }));
-        assert_eq!(root_factor(doc(&t)), want, "{what}: the .diacraft file's root");
-        let before = dir.read("out.diacraft");
+        assert_eq!(root_factor(doc(&t)), want, "{what}: the .rdrawcraft file's root");
+        let before = dir.read("out.rdrawcraft");
         let saved = run(&mut t, "file.save", json!({}));
         assert_eq!(saved["dirty"], Value::Bool(false), "{what}: {saved}");
-        assert_eq!(dir.read("out.diacraft"), before, "{what}: the file's bytes are as they were");
+        assert_eq!(dir.read("out.rdrawcraft"), before, "{what}: the file's bytes are as they were");
         assert_eq!(root_factor(doc(&t)), want, "{what}: after the save");
     }
 }
@@ -210,8 +210,8 @@ fn path_of(dir: &Dir, name: &str) -> String {
     dir.path(name)
 }
 
-/// Whether any part of the `.odg` package says the name of the factor, in any of the parts the format and DiaCraft's own data have.
+/// Whether any part of the `.odg` package says the name of the factor, in any of the parts the format and RDrawCraft's own data have.
 fn odg_names_the_factor(bytes: &[u8]) -> bool {
-    let package = diacraft_odg::package::Package::read(bytes, &diacraft_odg::Limits::default()).unwrap();
+    let package = rdrawcraft_odg::package::Package::read(bytes, &rdrawcraft_odg::Limits::default()).unwrap();
     package.parts().any(|name| package.part(name).is_some_and(|part| part.windows(14).any(|w| w == b"DropOnPageScale")))
 }

@@ -13,7 +13,7 @@
 //! The recipe of a run by hand is in `docs/development.md` ("How a target is run by hand"); nothing here needs a corpus, and none is committed.
 #![no_main]
 
-use diacraft_calc::row_refs::{CONNECTIONS, RowName, RowRef, RowRefError, RowTarget, find, renumber};
+use rdrawcraft_calc::row_refs::{CONNECTIONS, RowName, RowRef, RowRefError, RowTarget, find, renumber};
 use libfuzzer_sys::fuzz_target;
 
 /// The row of a bare reference is row 1, which is what a map is given for it.

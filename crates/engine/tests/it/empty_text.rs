@@ -6,13 +6,13 @@
 //! * A compartment cleared of its text draws no text, keeps its least height and goes back to it after more lines were typed.
 //! * Every master of every shipped stencil: each shape of its drop that shows text shows none after `shape.set_text ""`.
 //! * A range that takes away every character of a text typed over a placeholder leaves the shape empty (the window's text box sends a range).
-//! * `.diacraft`, `.vsdx` and `.odg` keep the empty text, and so does an undo and redo of it.
+//! * `.rdrawcraft`, `.vsdx` and `.odg` keep the empty text, and so does an undo and redo of it.
 //! * A shape that inherits nothing keeps no `Text` for an empty text, as it always did.
 
-use diacraft_doc::{CellAddr, Document, Owner, Resolver, SheetRef, TextPart};
-use diacraft_engine::Session;
-use diacraft_engine::stencil::all_masters;
-use diacraft_render::{Rendered, Renderer, View};
+use rdrawcraft_doc::{CellAddr, Document, Owner, Resolver, SheetRef, TextPart};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::stencil::all_masters;
+use rdrawcraft_render::{Rendered, Renderer, View};
 use serde_json::json;
 
 use crate::edit::{doc, id_of};
@@ -322,9 +322,9 @@ fn assert_cleared(d: &Document, what: &str) {
 }
 
 #[test]
-fn a_cleared_compartment_stays_cleared_through_a_diacraft_file() {
-    let (t, _, _dir) = saved_and_reopened("a.diacraft");
-    assert_cleared(doc(&t), ".diacraft");
+fn a_cleared_compartment_stays_cleared_through_a_rdrawcraft_file() {
+    let (t, _, _dir) = saved_and_reopened("a.rdrawcraft");
+    assert_cleared(doc(&t), ".rdrawcraft");
 }
 
 #[test]
@@ -342,7 +342,7 @@ fn a_cleared_compartment_stays_cleared_through_an_odg_file() {
 /// A cleared compartment in a file that already exists: the save in place splices the empty text in, and a reopen shows it empty (the second save of a drawing is not the first).
 #[test]
 fn a_cleared_compartment_saved_in_place_stays_cleared() {
-    for name in ["b.vsdx", "b.diacraft", "b.odg"] {
+    for name in ["b.vsdx", "b.rdrawcraft", "b.odg"] {
         let dir = Dir::new();
         let path = dir.path(name);
         let mut s = blank_session();
@@ -361,7 +361,7 @@ fn a_cleared_compartment_saved_in_place_stays_cleared() {
 /// same type and in place, keeps the compartment empty.
 #[test]
 fn a_cleared_compartment_survives_a_second_round_in_each_format() {
-    for name in ["c.vsdx", "c.diacraft", "c.odg"] {
+    for name in ["c.vsdx", "c.rdrawcraft", "c.odg"] {
         let (mut t, _, dir) = saved_and_reopened(name);
         assert_cleared(doc(&t), &format!("{name}: first reopen"));
         let again = dir.path(&format!("again-{name}"));

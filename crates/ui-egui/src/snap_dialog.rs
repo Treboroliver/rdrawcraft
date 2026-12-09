@@ -5,7 +5,7 @@
 //! Two tabs, as the brief of the task lays them out from the feature rows ("Snap strength", "Shape extension lines" and "Isometric angle lines" cite the
 //! dialog's Advanced tab):
 //!
-//! * **General**: the **Snap and Glue switches** (`snap`, `glue`, DiaCraft's own part), each at the head of the column of what it governs: what
+//! * **General**: the **Snap and Glue switches** (`snap`, `glue`, RDrawCraft's own part), each at the head of the column of what it governs: what
 //!   a shape snaps to (the flags of `SnapSettings`: "`SnapSettings` to the boxes under Snap to") and what a connector's end glues
 //!   to (the flags of `GlueSettings`: "those under Glue to");
 //! * **Advanced**: the **snap strength**: six rows, Rulers, Grid, Guides, Points, Geometry and Extensions, each a
@@ -27,11 +27,11 @@
 //! **The captions are ours**, from the words of the specification's tables (no source read gives the dialog's own); the boxes' accessible names say which list a box is
 //! in ("Snap to guides", "Glue to guides").
 
-use diacraft_engine::snap::{OPTIONS, STRENGTH_MAX, STRENGTHS, SnapSettings, StrengthDef, strength_pixels};
 use egui::{Context, CornerRadius, Id, Key, Modifiers, RichText, Sense, Stroke, StrokeKind, Ui, vec2};
+use rdrawcraft_engine::snap::{OPTIONS, STRENGTH_MAX, STRENGTHS, SnapSettings, StrengthDef, strength_pixels};
 use serde_json::{Map, Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::{self, Tokens, size};
 
 /// The tabs of the dialog.
@@ -213,7 +213,7 @@ impl SnapDialog {
     }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Whether the Snap & Glue dialog is open, and on which tab.
     pub fn snap_dialog_tab(&self) -> Option<&'static str> {
         self.ui.snap_dialog.as_ref().map(|d| d.tab.name())
@@ -238,7 +238,7 @@ impl DiacraftApp {
     }
 
     /// Opens the dialog on `tab`, with the document's settings; one that is open changes tab (and keeps what was chosen).
-    pub(crate) fn open_snap_dialog(&mut self, tab: SnapTab) -> diacraft_engine::Result<()> {
+    pub(crate) fn open_snap_dialog(&mut self, tab: SnapTab) -> rdrawcraft_engine::Result<()> {
         if let Some(dialog) = self.ui.snap_dialog.as_mut() {
             dialog.tab = tab;
             return Ok(());
@@ -492,7 +492,7 @@ fn advanced_tab(ui: &mut Ui, t: &Tokens, d: &mut SnapDialog, seen: &mut Vec<(Str
         }
     });
     ui.add_space(6.0);
-    note(ui, t, "Saved with the drawing. DiaCraft draws no extension lines yet, and the angles of the isometric lines have no setting.");
+    note(ui, t, "Saved with the drawing. RDrawCraft draws no extension lines yet, and the angles of the isometric lines have no setting.");
     ui.add_space(10.0);
     heading(ui, t, "Snap strength");
     strength_header(ui, t);

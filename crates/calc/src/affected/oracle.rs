@@ -52,7 +52,7 @@ use std::collections::{HashMap, HashSet, VecDeque};
 use std::rc::Rc;
 use std::sync::Arc;
 
-use diacraft_doc::{CellAddr, CellName, Document, Formula, FormulaSlot, Keying, Owner, Rebind, RowKey, SectionKey, ShapeRef, SheetRef, keying};
+use rdrawcraft_doc::{CellAddr, CellName, Document, Formula, FormulaSlot, Keying, Owner, Rebind, RowKey, SectionKey, ShapeRef, SheetRef, keying};
 
 use crate::changes::{Changes, each_cell, end_cells};
 use crate::eval::{Env, Evaluator};

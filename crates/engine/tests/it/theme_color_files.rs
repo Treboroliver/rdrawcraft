@@ -1,9 +1,9 @@
-//! What a theme colour pick writes is **saved and opened again in the three formats** (`.diacraft`, VSDX and `.odg`): from a new drawing (the model writers) and from a
+//! What a theme colour pick writes is **saved and opened again in the three formats** (`.rdrawcraft`, VSDX and `.odg`): from a new drawing (the model writers) and from a
 //! drawing read from a file and edited, saved in its own format (the splice). What must come back is the colour (what the picture draws) and the formula (so that the colour still
 //! follows the theme: a theme applied after the reopen recolours it). An `.odg` holds the colour as a value, with the formula carried.
 
-use diacraft_doc::{FormulaSlot, Owner};
-use diacraft_engine::Session;
+use rdrawcraft_doc::{FormulaSlot, Owner};
+use rdrawcraft_engine::Session;
 use serde_json::{Value, json};
 
 use crate::odg_build::Dir;
@@ -66,7 +66,7 @@ const FILL: &str = r#"THEMEGUARD(MSOTINT(THEMEVAL("AccentColor2"),40))"#;
 
 #[test]
 fn a_theme_pick_comes_back_from_a_new_drawing_saved_in_each_format_and_still_follows_the_theme() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let (mut s, [a, _]) = made();
         let (fill, line, color) = {
             let l = look(&mut s, a);
@@ -96,7 +96,7 @@ fn a_theme_pick_comes_back_from_a_new_drawing_saved_in_each_format_and_still_fol
 
 #[test]
 fn a_theme_pick_made_on_a_drawing_read_from_a_file_is_kept_by_a_save_in_its_own_format() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let mut plain = blank_session();
         for x in [3.0, 6.0] {
             let id = run(&mut plain, "shape.drop", json!({"master": "rectangle", "page": 1, "x": x, "y": 3.0}))["id"].as_u64().unwrap();
@@ -134,7 +134,7 @@ fn a_theme_pick_made_on_a_drawing_read_from_a_file_is_kept_by_a_save_in_its_own_
 
 #[test]
 fn use_default_comes_back_from_each_format_as_the_themes_own_colour() {
-    for ext in ["diacraft", "vsdx", "odg"] {
+    for ext in ["rdrawcraft", "vsdx", "odg"] {
         let (mut s, [a, _]) = made();
         run(&mut s, "shape.format", json!({"ids": [a], "fill": "#00ff00"}));
         run(&mut s, "shape.format", json!({"ids": [a], "fill": "default"}));
@@ -177,7 +177,7 @@ fn an_odg_made_from_a_new_drawing_loses_no_formula_of_a_theme_pick_or_of_a_fixed
 
 /// The formula of the first run's `Color` of shape `id`'s text rows, if it holds one.
 fn formula_in_text(s: &Session, id: u32) -> Option<String> {
-    use diacraft_doc::{CellAddr, Resolver, RowKey, SheetRef};
+    use rdrawcraft_doc::{CellAddr, Resolver, RowKey, SheetRef};
     let d = s.document().unwrap();
     let page = page_id(s);
     let at = d.find_shape(Owner::Page(page), id)?;
@@ -202,8 +202,8 @@ fn a_theme_text_colour_in_a_drawing_opened_from_an_odg_is_refused_by_save_in_wor
     run(&mut s, "text.format", json!({"ids": [ids[0]], "page": page, "color": "theme:accent3"}));
     let e = s.execute("file.save", &json!({})).unwrap_err().to_string();
     assert!(e.contains("a run's or a paragraph's cell that holds a formula") && e.contains("Save As"), "{e}");
-    // A save as a `.diacraft` file holds it, and the colour still follows a theme there.
-    let path = dir.path("kept.diacraft");
+    // A save as a `.rdrawcraft` file holds it, and the colour still follows a theme there.
+    let path = dir.path("kept.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": path }));
     let mut back = reopened(&path);
     let ids = shape_ids(&back);

@@ -10,9 +10,9 @@
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Owner, ShapeRef, SheetRef};
-use diacraft_text::Laid;
 use kurbo::Affine;
+use rdrawcraft_doc::{Document, Owner, ShapeRef, SheetRef};
+use rdrawcraft_text::Laid;
 
 use crate::canvas::Canvas;
 use crate::frame::{Flips, Frame, local_transform};
@@ -32,7 +32,7 @@ pub struct ShapeText {
     /// Takes the block's frame to the page's paper inches (the block's pin, turn and flips, the shape's and its groups').
     pub to_paper: Affine,
     /// For each character of the shape's editable text (its characters, fields and markers left out), the laid character it starts at, and one entry more for the end of the
-    /// text. The laid characters are the ones [`diacraft_text::Line::chars`] counts.
+    /// text. The laid characters are the ones [`rdrawcraft_text::Line::chars`] counts.
     pub chars: Vec<usize>,
 }
 

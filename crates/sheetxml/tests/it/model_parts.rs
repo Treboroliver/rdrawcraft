@@ -5,14 +5,14 @@ use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use diacraft_container::Limits;
-use diacraft_container::xml::{El, XmlLimits, parse_with, to_bytes};
-use diacraft_doc::{Document, Master, Page, Shape, ShapeList};
-use diacraft_sheetxml::model::{
+use proptest::prelude::*;
+use rdrawcraft_container::Limits;
+use rdrawcraft_container::xml::{El, XmlLimits, parse_with, to_bytes};
+use rdrawcraft_doc::{Document, Master, Page, Shape, ShapeList};
+use rdrawcraft_sheetxml::model::{
     Budget, CodecError, MemBlobs, PartRole, PartSource, URN, check_decodes_from, decode, decode_from, encode_for_save, open_limits, save_parts,
 };
-use diacraft_testkit::model::{ModelSize, any_document};
-use proptest::prelude::*;
+use rdrawcraft_testkit::model::{ModelSize, any_document};
 
 const HUGE: u64 = 1 << 40;
 
@@ -295,7 +295,7 @@ fn a_drawing_past_a_cap_of_a_part_is_refused_before_the_first_part_is_handed_ove
     let doc = drawing(3, 0);
     let (out, parts, _) = saved(&doc, &open_limits());
     out.unwrap();
-    let sizes: Vec<u64> = parts.iter().map(|(_, _, t)| diacraft_sheetxml::model::written_len(t)).collect();
+    let sizes: Vec<u64> = parts.iter().map(|(_, _, t)| rdrawcraft_sheetxml::model::written_len(t)).collect();
     let total: u64 = sizes.iter().sum();
     let largest = sizes.iter().copied().max().unwrap();
     let (out, parts, _) = saved(&doc, &Limits { max_package_bytes: total - 1, ..open_limits() });
@@ -379,8 +379,8 @@ impl PartSource for Pictures {
     }
 }
 
-impl diacraft_sheetxml::model::BlobSource for Pictures {
-    fn get(&self, _id: diacraft_sheetxml::model::BlobId) -> Option<Arc<[u8]>> {
+impl rdrawcraft_sheetxml::model::BlobSource for Pictures {
+    fn get(&self, _id: rdrawcraft_sheetxml::model::BlobId) -> Option<Arc<[u8]>> {
         Some(Arc::clone(&self.blob))
     }
 }
@@ -388,7 +388,7 @@ impl diacraft_sheetxml::model::BlobSource for Pictures {
 /// `n` pages that each show the blob under a part name of their own, and the document part that lists them and the blob.
 fn picture_pages(n: usize) -> (El, Pictures) {
     let blob: Arc<[u8]> = Arc::from(vec![7u8; 100]);
-    let stamp = diacraft_sheetxml::model::stamp_of_bytes(&blob).text();
+    let stamp = rdrawcraft_sheetxml::model::stamp_of_bytes(&blob).text();
     let d = "diacraft";
     let refs: String = (0..n).map(|k| format!("<{d}:page-ref id=\"{k}\" part=\"pages/page{k}.xml\"/>")).collect();
     let document = format!(
@@ -426,7 +426,7 @@ fn a_check_that_keeps_nothing_lets_each_page_go_and_a_decode_keeps_them() {
 
 #[test]
 fn the_tree_of_a_document_part_is_held_back_from_the_model_before_anything_is_read_and_a_small_one_costs_nothing() {
-    use diacraft_sheetxml::model::OPEN_DOCUMENT_FREE_ITEMS;
+    use rdrawcraft_sheetxml::model::OPEN_DOCUMENT_FREE_ITEMS;
     let doc = drawing(2, 0);
     let (document, mut source, blobs) = lazy_of(&doc);
     // A document part of ordinary size: what a decode spends is what it spent before, whatever is held back for it.

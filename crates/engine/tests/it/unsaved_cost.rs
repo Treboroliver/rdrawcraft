@@ -2,14 +2,14 @@
 //! read for the snap is paid for once for a revision and not again by the queries a drag makes, and a hostile page runs the steps out and is read as saved from there on: it
 //! never hangs.
 //!
-//! The counts are those of `diacraft_engine::draw::worked` (cells worked out, answers found again, cells left to their saved reading, evaluators made, steps spent), kept for the
+//! The counts are those of `rdrawcraft_engine::draw::worked` (cells worked out, answers found again, cells left to their saved reading, evaluators made, steps spent), kept for the
 //! thread that runs the command; a count does not move with the load on the machine, as a time does. The timed twin of the page of 30,000 shapes is ignored.
 
-use diacraft_doc::{Cell, CellAddr, Document, RowKey};
-use diacraft_engine::Session;
-use diacraft_engine::draw::worked::{CHUNK, Counts, WORKED_STEPS, WorkedBudget, counts, reset_counts};
-use diacraft_engine::snap::{Kind, SnapSettings, make_ready};
-use diacraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
+use rdrawcraft_doc::{Cell, CellAddr, Document, RowKey};
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::worked::{CHUNK, Counts, WORKED_STEPS, WorkedBudget, counts, reset_counts};
+use rdrawcraft_engine::snap::{Kind, SnapSettings, make_ready};
+use rdrawcraft_testkit::build::{DocBuilder, PageBuilder, ShapeBuilder};
 use serde_json::json;
 
 use crate::{blank_session, run};
@@ -190,7 +190,7 @@ fn a_command_that_finds_its_budget_spent_reads_every_cell_as_saved_and_works_not
     reset_counts();
     // (The session enters a budget of its own for a command it runs; a reader made outside one takes this.)
     let doc = s.document().unwrap();
-    let placed = diacraft_engine::draw::placements(doc, 1, &[1, 2, 3]).unwrap();
+    let placed = rdrawcraft_engine::draw::placements(doc, 1, &[1, 2, 3]).unwrap();
     assert!(placed.iter().all(|p| p.pin.0 == 0.0), "{placed:?}");
     let c = counts();
     assert_eq!((c.worked_out, c.evaluators), (0, 1), "{c:?}");
@@ -199,7 +199,7 @@ fn a_command_that_finds_its_budget_spent_reads_every_cell_as_saved_and_works_not
     drop(_scope);
     let full = WorkedBudget::new(WORKED_STEPS);
     let _scope = full.enter();
-    let placed = diacraft_engine::draw::placements(s.document().unwrap(), 1, &[1, 2, 3]).unwrap();
+    let placed = rdrawcraft_engine::draw::placements(s.document().unwrap(), 1, &[1, 2, 3]).unwrap();
     assert_eq!(placed.iter().map(|p| p.pin.0).collect::<Vec<_>>(), [1.0, 2.0, 3.0]);
     let _ = run(&mut s, "shape.placement", json!({"ids": [1], "page": 1}));
 }

@@ -8,7 +8,7 @@
 
 use egui::{Frame, Id, Order, Rect, Sense, Shadow, Stroke, StrokeKind, Ui, UiBuilder, Vec2, pos2, vec2};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::stencils::metrics::{self, MIN_WIDTH, Metrics};
 use crate::theme::Tokens;
 use crate::widgets::{self, paint_button_bg};
@@ -34,7 +34,7 @@ fn within(pos: egui::Pos2, size: Vec2, screen: Rect) -> egui::Pos2 {
     pos2(x, y)
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// The pane docked at the left, `left` points from the window's edge, as wide as the person made it.
     pub(super) fn shapes_docked(&mut self, ui: &mut Ui, t: &Tokens) {
         let m = metrics::at(ui.ctx().pixels_per_point());

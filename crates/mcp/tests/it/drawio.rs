@@ -1,12 +1,12 @@
 //! Through MCP: a client opens a draw.io file with `command_run` of `file.open` and reads the answer the engine gives, and a file that is no drawing is refused in words that hold
-//! no path and leave the open drawing as it was. Every file is built in code by `diacraft_testkit::mxfile`.
+//! no path and leave the open drawing as it was. Every file is built in code by `rdrawcraft_testkit::mxfile`.
 
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_engine::Session;
-use diacraft_mcp::Backend;
-use diacraft_testkit::mxfile::{mxfile, plain_page};
+use rdrawcraft_engine::Session;
+use rdrawcraft_mcp::Backend;
+use rdrawcraft_testkit::mxfile::{mxfile, plain_page};
 use serde_json::{Value, json};
 
 use crate::{call, lines, talk_on, tool_json, tool_text};
@@ -17,7 +17,7 @@ struct Folder(PathBuf);
 impl Folder {
     fn new() -> Folder {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        Folder::new_under(&std::env::temp_dir(), "diacraft-mcp-drawio", &NEXT)
+        Folder::new_under(&std::env::temp_dir(), "rdrawcraft-mcp-drawio", &NEXT)
     }
 
     /// Makes a folder where one was not before: a name another run left behind is skipped, never used or removed.
@@ -121,7 +121,7 @@ fn a_library_a_wrong_encoding_and_a_bomb_are_refused_in_words_and_the_open_drawi
     server.run("file.open", json!({"path": folder.write("flow.drawio", &flow())})).unwrap();
     let ratio = format!(
         "<mxfile><diagram id=\"d\">{}</diagram></mxfile>",
-        diacraft_testkit::mxfile::base64(&diacraft_testkit::mxfile::bomb(b'a', 100 << 20))
+        rdrawcraft_testkit::mxfile::base64(&rdrawcraft_testkit::mxfile::bomb(b'a', 100 << 20))
     );
     let cases: [(&str, Vec<u8>, &str); 3] = [
         ("shapes.xml", b"<mxlibrary>[]</mxlibrary>".to_vec(), "drawio_library_not_drawing"),
@@ -141,11 +141,11 @@ fn a_library_a_wrong_encoding_and_a_bomb_are_refused_in_words_and_the_open_drawi
 #[test]
 fn a_scratch_folder_never_takes_or_removes_a_folder_it_did_not_make() {
     let base = Folder::new();
-    let stale = base.path().join(format!("diacraft-mcp-drawio-test-{}-1", std::process::id()));
+    let stale = base.path().join(format!("rdrawcraft-mcp-drawio-test-{}-1", std::process::id()));
     make_private_folder(&stale).unwrap();
     std::fs::write(stale.join("keep"), b"x").unwrap();
     // The first attempt is the name that is already there: the folder made is the next one, and the stale folder stays.
-    let made = Folder::new_under(base.path(), "diacraft-mcp-drawio-test", &AtomicUsize::new(1));
+    let made = Folder::new_under(base.path(), "rdrawcraft-mcp-drawio-test", &AtomicUsize::new(1));
     assert_ne!(made.path(), stale, "a folder that was there is never used");
     let made_path = made.path().to_owned();
     drop(made);

@@ -1,11 +1,11 @@
-//! The shapes of an `.odg` come back as they were from a visit through `.diacraft`.
+//! The shapes of an `.odg` come back as they were from a visit through `.rdrawcraft`.
 //!
 //! A visit is the crate-level one of PL5, as `visit_styles.rs` makes it: the drawing is read, the model goes through the whole-model codec, the model is written from the model alone
 //! with the content stamp, and `compare_content` judges the file written against the file read, in `content.xml` and `styles.xml`. A second visit of what came back is the same bytes.
 //! Every read-back goes through the real reader and every input is built in code from the ODF 1.4 Part 3 vocabulary. Each class has a test named for what comes back.
 
-use diacraft_doc::{Document, HeldGroup};
-use diacraft_odg::{Limits, WriteOptions, read, write_with};
+use rdrawcraft_doc::{Document, HeldGroup};
+use rdrawcraft_odg::{Limits, WriteOptions, read, write_with};
 
 use crate::drawing::Drawing;
 use crate::visit_styles::{GR1, assert_same, part, rect, source_of, through_codec, visit};
@@ -185,7 +185,7 @@ fn a_group_nested_in_a_group_that_had_no_name_gets_none() {
 }
 
 #[test]
-fn a_named_group_keeps_its_name_and_a_group_made_in_diacraft_is_still_named_by_its_id() {
+fn a_named_group_keeps_its_name_and_a_group_made_in_rdrawcraft_is_still_named_by_its_id() {
     let written = assert_same("a named group", &on_gr1(&format!(r#"<draw:g draw:name="Mine">{}</draw:g>"#, members())));
     assert!(part(&written, "content.xml").contains(r#"draw:name="Mine""#));
 }
@@ -292,7 +292,7 @@ fn an_edited_shape_keeps_what_its_style_kept_beside_the_cells() {
     let page = std::sync::Arc::make_mut(doc.pages.get_mut(0).unwrap());
     let shape = std::sync::Arc::make_mut(page.shapes.get_mut(0).unwrap());
     std::sync::Arc::make_mut(&mut shape.sheet)
-        .set_cell(&diacraft_doc::CellAddr::direct("FillForegnd"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_text("#FF00FF")))
+        .set_cell(&rdrawcraft_doc::CellAddr::direct("FillForegnd"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_text("#FF00FF")))
         .unwrap();
     let written = write_with(&doc, None, &WriteOptions::default()).unwrap();
     let content = part(&written.bytes, "content.xml");
@@ -342,7 +342,7 @@ fn joined() -> Drawing {
 
 /// The save of a connector whose route kind is no `draw:type` of the standard's three (the page's own, which a VSDX connector says as 0, a kind of the VSDX application's own, a straight and
 /// curved at once) was refused ("a new connector of a route kind the writer does not write"); it is written as a `draw:connector` of the default type, and the cells that say the kind ride in
-/// DiaCraft's data, so that the connector comes back with them, and so does a save of what came back.
+/// RDrawCraft's data, so that the connector comes back with them, and so does a save of what came back.
 #[test]
 fn a_connector_whose_route_kind_the_markup_cannot_say_is_written_and_comes_back_with_its_cells() {
     for (what, style, ext) in [
@@ -359,7 +359,7 @@ fn a_connector_whose_route_kind_the_markup_cannot_say_is_written_and_comes_back_
         let shape = std::sync::Arc::make_mut(page.shapes.get_mut(2).unwrap());
         for (name, value) in [("ShapeRouteStyle", style), ("ConLineRouteExt", ext)] {
             std::sync::Arc::make_mut(&mut shape.sheet)
-                .set_cell(&diacraft_doc::CellAddr::direct(name), diacraft_doc::Cell::constant(diacraft_doc::Value::from_number(value).unwrap()))
+                .set_cell(&rdrawcraft_doc::CellAddr::direct(name), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_number(value).unwrap()))
                 .unwrap();
         }
         let written = write_with(&doc, None, &WriteOptions::default()).unwrap_or_else(|e| panic!("{what}: {e}"));
@@ -373,7 +373,7 @@ fn a_connector_whose_route_kind_the_markup_cannot_say_is_written_and_comes_back_
     }
 }
 
-/// The control: the three kinds the standard has are still written as `draw:type` and read back from it, with no data of DiaCraft's.
+/// The control: the three kinds the standard has are still written as `draw:type` and read back from it, with no data of RDrawCraft's.
 #[test]
 fn the_three_route_kinds_of_the_standard_are_still_written_as_the_type_they_are() {
     for (style, ext, draw_type) in [(1.0, 1.0, None), (2.0, 1.0, Some("line")), (1.0, 2.0, Some("curve"))] {
@@ -384,7 +384,7 @@ fn the_three_route_kinds_of_the_standard_are_still_written_as_the_type_they_are(
         let shape = std::sync::Arc::make_mut(page.shapes.get_mut(2).unwrap());
         for (name, value) in [("ShapeRouteStyle", style), ("ConLineRouteExt", ext)] {
             std::sync::Arc::make_mut(&mut shape.sheet)
-                .set_cell(&diacraft_doc::CellAddr::direct(name), diacraft_doc::Cell::constant(diacraft_doc::Value::from_number(value).unwrap()))
+                .set_cell(&rdrawcraft_doc::CellAddr::direct(name), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_number(value).unwrap()))
                 .unwrap();
         }
         let written = write_with(&doc, None, &WriteOptions::default()).unwrap();
@@ -429,7 +429,8 @@ fn an_edited_glue_point_row_of_a_plain_shape_is_written_from_the_row() {
         let at = sheet.sections.iter().position(|s| s.name.as_str() == "Connection").unwrap();
         let section = std::sync::Arc::make_mut(sheet.sections.get_mut(at).unwrap());
         let row = std::sync::Arc::make_mut(section.rows.iter_mut().find(|r| r.ix == Some(5)).unwrap());
-        row.cells.insert(diacraft_doc::CellName::new("X"), diacraft_doc::Cell::constant(diacraft_doc::Value::from_number(before + 0.5).unwrap()));
+        row.cells
+            .insert(rdrawcraft_doc::CellName::new("X"), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_number(before + 0.5).unwrap()));
         let written = write_with(&doc, None, &WriteOptions::default()).unwrap_or_else(|e| panic!("{what}: {e}"));
         let (back, _) = read(&written.bytes, &Limits::default()).unwrap();
         let moved = row_x(&back, 5).unwrap_or_else(|| panic!("{what}: the row comes back"));

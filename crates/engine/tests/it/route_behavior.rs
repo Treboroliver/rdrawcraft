@@ -1,18 +1,18 @@
 //! What a route goes round, and the Behavior commands (`shape.behavior`, `shape.set_behavior`). The rules are the design's section 1.2,
 //! and the owner's rulings of
-//! 2026-11-25: **Q2** (gluing a connector writes `ObjType` 1 on a shape that reads none of 1, 2 and 4) and **Q3** (DiaCraft's own masters of the basic, flowchart, organization
+//! 2026-11-25: **Q2** (gluing a connector writes `ObjType` 1 on a shape that reads none of 1, 2 and 4) and **Q3** (RDrawCraft's own masters of the basic, flowchart, organization
 //! chart and Gane-Sarson shapes hold `ObjType` 1, and containers, callouts, decorative shapes, arrows and text hold none), with item 2 as amended it and
 //! built it: the Swimlane and Separator masters, the lanes, the phases and both lists of a cross-functional flowchart hold 4, and its frame holds 1.
 //!
-//! Every new cell is **saved and opened again in the three formats** (`.diacraft`, VSDX and `.odg`), from a new drawing (the model writers) and from a file edited and saved in its
+//! Every new cell is **saved and opened again in the three formats** (`.rdrawcraft`, VSDX and `.odg`), from a new drawing (the model writers) and from a file edited and saved in its
 //! own format (the splice), and a connector no edit reached keeps its rows, byte for byte.
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use diacraft_doc::{CellAddr, CellEdit, Document, Owner, SheetRef, Value, WriteOrigin};
-use diacraft_engine::stencil;
-use diacraft_engine::{EngineError, Session};
+use rdrawcraft_doc::{CellAddr, CellEdit, Document, Owner, SheetRef, Value, WriteOrigin};
+use rdrawcraft_engine::stencil;
+use rdrawcraft_engine::{EngineError, Session};
 use serde_json::{Value as Json, json};
 
 use crate::connect_style::{cell, z_pair};
@@ -21,7 +21,7 @@ use crate::native_common::Dir;
 use crate::odg_build::part_of;
 use crate::{bad_params_msg, blank_session, check_session, run, snapshot};
 
-const FORMATS: [&str; 3] = ["diacraft", "vsdx", "odg"];
+const FORMATS: [&str; 3] = ["rdrawcraft", "vsdx", "odg"];
 
 /// What `ObjType` a shape of page 1 reads, through its master and styles: `None` where nothing sets it.
 fn objtype(d: &Document, id: u32) -> Option<f64> {
@@ -253,7 +253,7 @@ fn strip_objtype(s: &mut Session, ids: &[u32]) {
         for at in 0..page.shapes.len() {
             let shape = page.shapes.get_mut(at).expect("a shape");
             if ids.contains(&shape.id) {
-                Arc::make_mut(&mut Arc::make_mut(shape).sheet).cells.remove(&diacraft_doc::CellName::new("ObjType"));
+                Arc::make_mut(&mut Arc::make_mut(shape).sheet).cells.remove(&rdrawcraft_doc::CellName::new("ObjType"));
             }
         }
         Ok(())
@@ -263,7 +263,7 @@ fn strip_objtype(s: &mut Session, ids: &[u32]) {
 
 #[test]
 fn a_structure_an_earlier_build_made_keeps_what_it_holds_in_each_format_and_a_lane_made_after_it_holds_4() {
-    // An older file holds lanes, phases and lists with no `ObjType`. A save changes none of them, in any format; only the shapes DiaCraft makes now hold 4.
+    // An older file holds lanes, phases and lists with no `ObjType`. A save changes none of them, in any format; only the shapes RDrawCraft makes now hold 4.
     for ext in FORMATS {
         let (mut s, made) = crate::swimlane::made("horizontal");
         let (frame, lane_list, phase_list, lanes, phases) = parts_of(&made);
@@ -294,7 +294,7 @@ fn a_structure_an_earlier_build_made_keeps_what_it_holds_in_each_format_and_a_la
 #[test]
 fn a_swimlane_master_an_older_drawing_holds_is_found_again_and_keeps_what_it_holds() {
     // The masters are found again by their identity (a drop copies one in only when the document has none), so a drawing saved before this holds its own master with no `ObjType`, and a drop
-    // of it reads none: only a master DiaCraft puts into a document now holds 4.
+    // of it reads none: only a master RDrawCraft puts into a document now holds 4.
     let mut s = blank_session();
     let drop = |s: &mut Session| {
         id_of(&run(s, "shape.drop", json!({"master": "xfunc.swimlane", "stencil": "cross-functional", "page": 1, "x": 4.0, "y": 4.0})))
@@ -305,7 +305,7 @@ fn a_swimlane_master_an_older_drawing_holds_is_found_again_and_keeps_what_it_hol
         for at in 0..d.masters.len() {
             let master = Arc::make_mut(d.masters.get_mut(at).expect("a master"));
             let shape = Arc::make_mut(master.shapes.get_mut(0).expect("the master's shape"));
-            Arc::make_mut(&mut shape.sheet).cells.remove(&diacraft_doc::CellName::new("ObjType"));
+            Arc::make_mut(&mut shape.sheet).cells.remove(&rdrawcraft_doc::CellName::new("ObjType"));
         }
         Ok(())
     })
@@ -313,7 +313,7 @@ fn a_swimlane_master_an_older_drawing_holds_is_found_again_and_keeps_what_it_hol
     let second = drop(&mut s);
     assert_eq!(doc(&s).masters.len(), 1, "the master the document holds was found again, not made anew");
     assert_eq!((objtype(doc(&s), first), objtype(doc(&s), second)), (None, None), "the drop reads what the master holds");
-    for ext in ["diacraft", "vsdx"] {
+    for ext in ["rdrawcraft", "vsdx"] {
         let dir = Dir::new();
         let path = dir.path(&format!("master.{ext}"));
         run(&mut s, "file.save_as", json!({ "path": path }));
@@ -542,7 +542,7 @@ fn set_behavior_takes_a_member_of_a_group_as_it_takes_any_shape() {
     assert_eq!(r["changed"], 1);
     assert_eq!(own(doc(&s), a, "ShapePermeableY"), Some(1.0), "the member's own cell");
     assert_eq!(own(doc(&s), b, "ShapePermeableY"), None);
-    // A group made by DiaCraft holds no `ObjType` of its own, so no route goes round it until one is glued to it or it is told to be placed.
+    // A group made by RDrawCraft holds no `ObjType` of its own, so no route goes round it until one is glued to it or it is told to be placed.
     assert_eq!(behavior(&mut s, group)["obstacle"], false);
     run(&mut s, "shape.set_behavior", json!({"ids": [group], "placement": "route_around"}));
     assert_eq!(behavior(&mut s, group)["obstacle"], true);
@@ -712,7 +712,7 @@ fn the_cross_functional_parts_and_a_dropped_master_come_back_with_their_object_t
 
 /// The element of each shape in the saved page of a VSDX file, by `ID`.
 fn vsdx_shapes(bytes: &[u8]) -> BTreeMap<u32, String> {
-    let pkg = diacraft_opc::Package::read(bytes, &diacraft_opc::Limits::default()).unwrap();
+    let pkg = rdrawcraft_opc::Package::read(bytes, &rdrawcraft_opc::Limits::default()).unwrap();
     let name = pkg.parts().find(|p| p.ends_with("/pages/page1.xml")).expect("the page part").to_owned();
     let xml = String::from_utf8(pkg.part(&name).unwrap().to_vec()).unwrap();
     let mut out = BTreeMap::new();
@@ -778,7 +778,7 @@ fn a_drawing_read_from_a_file_and_edited_by_a_glue_keeps_the_cell_and_the_connec
             }
             _ => {
                 let at = |d: &Document, id: u32| d.shape(&d.find_shape(Owner::Page(1), id).unwrap()).unwrap().clone();
-                assert_eq!(at(&before, k1), at(after, k1), "diacraft: connector {k1} is the shape it was");
+                assert_eq!(at(&before, k1), at(after, k1), "rdrawcraft: connector {k1} is the shape it was");
             }
         }
         assert_eq!(check_session(&s), Ok(()));
@@ -809,7 +809,7 @@ fn odg_shape(content: &str, name: &str) -> String {
     content[start..end].to_owned()
 }
 
-/// A drawing another program made: four shapes on two automatic styles that several of them share, and no data of DiaCraft's. A connector glued to some of them writes
+/// A drawing another program made: four shapes on two automatic styles that several of them share, and no data of RDrawCraft's. A connector glued to some of them writes
 /// `ObjType` 1 on each into a shape that shares its style, which is written in the file's own bytes by the splice, and **the shapes no connector reached keep their
 /// markup byte for byte**; the save then saves again as no edit.
 #[test]
@@ -822,7 +822,7 @@ fn a_glue_to_the_shapes_of_an_odg_another_program_made_is_saved_in_the_file_and_
     };
     let read = |d: &Document, id: u32| {
         let sheet = SheetRef::Shape(d.find_shape(Owner::Page(0), id).unwrap());
-        diacraft_doc::Resolver::new(d).resolve(&sheet, &CellAddr::direct("ObjType")).and_then(|found| found.value.cell?.value.as_ref()?.number())
+        rdrawcraft_doc::Resolver::new(d).resolve(&sheet, &CellAddr::direct("ObjType")).and_then(|found| found.value.cell?.value.as_ref()?.number())
     };
     assert_eq!((read(doc(&s), a), read(doc(&s), b), read(doc(&s), c)), (None, None, None), "another program's shapes hold no ObjType");
     let before = crate::odg_build::content_of(&dir.read("a.odg"));

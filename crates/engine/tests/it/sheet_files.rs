@@ -1,8 +1,8 @@
-//! **Every ShapeSheet edit survives a save and a reopen** in each of the six types of a VSDX file and in `.diacraft`, with the exact cells, formulas, units, `IX` and `Del`
+//! **Every ShapeSheet edit survives a save and a reopen** in each of the six types of a VSDX file and in `.rdrawcraft`, with the exact cells, formulas, units, `IX` and `Del`
 //! markers, and with nothing that was not edited changed (design 11, "Round trips"; design 9, "File effects").
 //!
 //! A trip starts from the hand-written drawing of [`world`] (a master, an instance, a shape of its own, a connector, a group, a second page, a style and the two sheets), opens it as
-//! a person's file, makes one edit through the sheet commands, and saves it in its own format, which splices into the file (VSDX) or copies what it did not change (`.diacraft`). A
+//! a person's file, makes one edit through the sheet commands, and saves it in its own format, which splices into the file (VSDX) or copies what it did not change (`.rdrawcraft`). A
 //! trip then asks six things of the file:
 //!
 //! 1. **The parts that hold no edited sheet are the same bytes**, and the parts that hold one differ only inside the elements the edit reaches, which the edit names
@@ -10,24 +10,24 @@
 //!    a save into a `.vssx` or `.vssm` that changes it gives each master row that has no `Prompt` one, and the comparison accepts exactly that
 //!    ([`without_given_prompts`]) and nothing beside it.
 //! 2. **The file reads back the model that was saved**: every sheet of the document is equal, cell by cell, row by row (`IX`, `N`, `T`, `Del`), unknown attributes and elements included,
-//!    and, in a file that a writer made from the model (`.diacraft`, and a VSDX file made by Save As from a `.diacraft` file), **the place of each unknown node among the rows and sections**
+//!    and, in a file that a writer made from the model (`.rdrawcraft`, and a VSDX file made by Save As from a `.rdrawcraft` file), **the place of each unknown node among the rows and sections**
 //!    for every command (the row and section commands; the cell commands). **A count is its own witness in this comparison** (a writer that left it stale
 //!    wrote the node after as many children as it said, and the file read back says the same), so the files that show the node after the row, the cell or the shape it followed are
 //!    `sheet_places.rs`, `sheet_places_writers.rs` and `shape_places.rs`, which read the order of the elements.
 //! 3. **`sheet.read` of the edited sheets** gives the same lines as the session that saved.
 //! 4. **The edit changed something**: the model after it is not the model before.
 //! 5. **A plain save is no edit**: the file that was read back, saved again, is the same bytes.
-//! 6. For the `.diacraft` entries, as 1, by entry.
+//! 6. For the `.rdrawcraft` entries, as 1, by entry.
 //!
 //! Each test goes through a family of edits and every type, and **reports every trip that failed** (not the first), so that one run shows the whole of what is wrong. The trips of
-//! Save As across the formats (`.vsdx` to `.diacraft` and `.diacraft` to `.vsdx`) ask 2 and 3.
+//! Save As across the formats (`.vsdx` to `.rdrawcraft` and `.rdrawcraft` to `.vsdx`) ask 2 and 3.
 
 use std::collections::BTreeMap;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
-use diacraft_container::zip::Archive;
-use diacraft_doc::{Owner, SheetRef};
-use diacraft_engine::Session;
+use rdrawcraft_container::zip::Archive;
+use rdrawcraft_doc::{Owner, SheetRef};
+use rdrawcraft_engine::Session;
 use serde_json::{Value, json};
 
 use crate::odg_build::Dir;
@@ -61,7 +61,7 @@ const MS1: &str = "Masters/Master[ID=1]/PageSheet/";
 const DS: &str = "VisioDocument/DocumentSheet/"; // brand-ok: an element name the format defines
 const ST3: &str = "VisioDocument/StyleSheets/StyleSheet[ID=3]/"; // brand-ok: an element name the format defines
 
-/// Where a `.diacraft` package keeps what an edit reaches: the page by its place, the master by its place and the document part.
+/// Where a `.rdrawcraft` package keeps what an edit reaches: the page by its place, the master by its place and the document part.
 #[derive(Clone, Copy, Debug)]
 enum Native {
     Page(usize),
@@ -76,9 +76,9 @@ struct Edit {
     reads: Vec<&'static str>,
     /// The VSDX parts the save may change, each with the elements of it that may differ.
     vsdx: Vec<(&'static str, Vec<&'static str>)>,
-    /// The `.diacraft` entries the save may change.
+    /// The `.rdrawcraft` entries the save may change.
     native: Vec<Native>,
-    /// Whether the place each unknown node says it stands (the count of typed children before it) is compared when a model writer made the file (Save As from `.diacraft` to a VSDX
+    /// Whether the place each unknown node says it stands (the count of typed children before it) is compared when a model writer made the file (Save As from `.rdrawcraft` to a VSDX
     /// file). **True for every command, which keep the counts in step** (for the row and section commands, for the cell commands; the splice into a VSDX
     /// file keeps the nodes attached to elements and is compared without the places: `sheets_differ`, `unplaced`).
     places: bool,
@@ -643,7 +643,7 @@ fn all_edits() -> Vec<Edit> {
 fn open(path: &str, ext: &str) -> Result<Session, String> {
     let mut s = Session::new();
     let mut params = json!({ "path": path });
-    if matches!(ext, "vstx" | "vstm" | "diacraft-template") {
+    if matches!(ext, "vstx" | "vstm" | "rdrawcraft-template") {
         params["edit_template"] = json!(true);
     }
     s.execute("file.open", &params).map_err(|e| format!("the file does not open: {e}"))?;
@@ -663,7 +663,7 @@ fn reads_of(s: &mut Session, edit: &Edit) -> Vec<Value> {
 }
 
 /// What a session read back from a file must agree with in the session that saved it: every sheet, and the lines of the sheets the edit names. With `exact` the place each unknown node
-/// says it stands is compared too (a writer that makes the file from the model writes the model as it is: `.diacraft`, and the model writer of a VSDX file, for the commands that keep the
+/// says it stands is compared too (a writer that makes the file from the model writes the model as it is: `.rdrawcraft`, and the model writer of a VSDX file, for the commands that keep the
 /// counts in step); without it the nodes and their order are (a splice keeps each node attached to the element that held the item it followed, which it finds by what the
 /// item holds, and a row that holds nothing is paired with any element that holds nothing, so the node may stand on either side of a row the edit put in; and the file read back counts
 /// the typed children before it again).
@@ -692,12 +692,12 @@ fn agrees(ext: &str, saved: &mut Session, back: &mut Session, edit: &Edit, reads
 /// The masters index `after` a save of a file of the type `ext`, **without each `Prompt` a stencil save gave**, and how many were taken: a row that had none in
 /// `before`, and exactly the master's authored description (the alt text of its shape), else its name, as `saved`, the drawing that was saved, holds them. Everything else, a prompt of
 /// another value, one that changed or went, one in a file that is no stencil, stays for the comparison to find.
-fn without_given_prompts(ext: &str, before: &[u8], after: &[u8], saved: &diacraft_doc::Document) -> (Vec<u8>, usize) {
+fn without_given_prompts(ext: &str, before: &[u8], after: &[u8], saved: &rdrawcraft_doc::Document) -> (Vec<u8>, usize) {
     if !matches!(ext, "vssx" | "vssm") {
         return (after.to_vec(), 0);
     }
     let rows = |bytes: &[u8]| -> Vec<(String, Option<String>)> {
-        let index = diacraft_opc::xml::parse(bytes).unwrap();
+        let index = rdrawcraft_opc::xml::parse(bytes).unwrap();
         index.elements().filter(|e| e.is("Master")).map(|m| (m.attr("ID").unwrap().to_owned(), m.attr("Prompt").map(str::to_owned))).collect()
     };
     let had: BTreeMap<String, Option<String>> = rows(before).into_iter().collect();
@@ -721,7 +721,7 @@ fn without_given_prompts(ext: &str, before: &[u8], after: &[u8], saved: &diacraf
 }
 
 /// The model a stencil file of the type `ext` reads as (`read`), without each `Prompt` its save gave: the model half of [`without_given_prompts`], by the same rule.
-fn without_given_in(ext: &str, read: &diacraft_doc::Document, saved: &diacraft_doc::Document) -> diacraft_doc::Document {
+fn without_given_in(ext: &str, read: &rdrawcraft_doc::Document, saved: &rdrawcraft_doc::Document) -> rdrawcraft_doc::Document {
     let mut out = read.clone();
     if !matches!(ext, "vssx" | "vssm") {
         return out;
@@ -730,7 +730,7 @@ fn without_given_in(ext: &str, read: &diacraft_doc::Document, saved: &diacraft_d
         let Some(master) = out.masters.get_mut(at) else { continue };
         let none_before = saved.master(master.id).is_some_and(|was| was.raw.get("Prompt").is_none());
         if none_before && master.raw.get("Prompt") == Some(expected_prompt(saved, master.id).as_str()) {
-            let kept = diacraft_doc::RawAttrs::from_pairs(master.raw.iter().filter(|(name, _)| *name != "Prompt"));
+            let kept = rdrawcraft_doc::RawAttrs::from_pairs(master.raw.iter().filter(|(name, _)| *name != "Prompt"));
             std::sync::Arc::make_mut(master).raw = kept;
         }
     }
@@ -738,11 +738,11 @@ fn without_given_in(ext: &str, read: &diacraft_doc::Document, saved: &diacraft_d
 }
 
 /// What a stencil save gives the master `id` of `doc` when its row has no `Prompt`: its shape's alt-text description, else its name.
-fn expected_prompt(doc: &diacraft_doc::Document, id: u32) -> String {
+fn expected_prompt(doc: &rdrawcraft_doc::Document, id: u32) -> String {
     let master = doc.master(id).unwrap();
     let shape = master.shapes.iter().find(|shape| !shape.del).unwrap().id;
     let at = doc.find_shape(Owner::Master(id), shape).unwrap();
-    let description = diacraft_doc::alt_text::read_in(doc, &SheetRef::Shape(at)).description;
+    let description = rdrawcraft_doc::alt_text::read_in(doc, &SheetRef::Shape(at)).description;
     if description.has_text() { description.text.to_owned() } else { master.name.as_deref().unwrap().to_owned() }
 }
 
@@ -854,34 +854,34 @@ fn trip_twice(original: &[u8], ext: &str, edit: &Edit) -> Result<(), String> {
     s.execute("file.save", &json!({})).map_err(|e| format!("the second save: {e}"))?;
     let mut back = open(&path, ext)?;
     let second = Edit { name: edit.name, run: edit.run, reads: Vec::new(), vsdx: Vec::new(), native: Vec::new(), places: edit.places };
-    agrees(ext, &mut s, &mut back, &second, &reads, ext.starts_with("diacraft"))
+    agrees(ext, &mut s, &mut back, &second, &reads, ext.starts_with("rdrawcraft"))
 }
 
-/// The names of the entries of a `.diacraft` package that hold the pages and the masters, in order, with every entry's bytes.
+/// The names of the entries of a `.rdrawcraft` package that hold the pages and the masters, in order, with every entry's bytes.
 fn entries(bytes: &[u8]) -> (BTreeMap<String, Vec<u8>>, Vec<String>, Vec<String>) {
-    let mut archive = Archive::read(bytes, &diacraft_container::Limits::default()).unwrap();
+    let mut archive = Archive::read(bytes, &rdrawcraft_container::Limits::default()).unwrap();
     let names: Vec<String> = archive.entries().iter().map(|e| e.name.clone()).collect();
     let mut all = BTreeMap::new();
     for (k, name) in names.iter().enumerate() {
-        all.insert(name.clone(), archive.inflate(k, &mut diacraft_container::Work::default()).unwrap());
+        all.insert(name.clone(), archive.inflate(k, &mut rdrawcraft_container::Work::default()).unwrap());
     }
-    let manifest = diacraft_opc::xml::parse(&all["manifest.xml"]).unwrap();
+    let manifest = rdrawcraft_opc::xml::parse(&all["manifest.xml"]).unwrap();
     let by_role = |role: &str| -> Vec<String> {
         manifest.elements().filter(|e| e.is("part") && e.attr("role") == Some(role)).filter_map(|e| e.attr("path").map(str::to_owned)).collect()
     };
     (all, by_role("page"), by_role("master"))
 }
 
-/// One edit saved into a `.diacraft` file and read back.
+/// One edit saved into a `.rdrawcraft` file and read back.
 fn trip_native(edit: &Edit) -> Result<(), String> {
-    trip_native_as("diacraft", edit)
+    trip_native_as("rdrawcraft", edit)
 }
 
-/// One edit saved into a file of the kind `ext` (`diacraft`, `diacraft-template` or `diacraft-stencil`) and read back. The file is the drawing saved as that kind from a `.vsdx` file (the
+/// One edit saved into a file of the kind `ext` (`rdrawcraft`, `rdrawcraft-template` or `rdrawcraft-stencil`) and read back. The file is the drawing saved as that kind from a `.vsdx` file (the
 /// stencil from a `.vssx` file that holds masters and no page).
 fn trip_native_as(ext: &str, edit: &Edit) -> Result<(), String> {
     let dir = Dir::new();
-    let (source_ext, source) = if ext == "diacraft-stencil" { ("vssx", world::stencil_package("vssx")) } else { ("vsdx", world::package("vsdx")) };
+    let (source_ext, source) = if ext == "rdrawcraft-stencil" { ("vssx", world::stencil_package("vssx")) } else { ("vsdx", world::package("vsdx")) };
     let vsdx = dir.write(&format!("world.{source_ext}"), &source);
     let mut maker = open(&vsdx, source_ext)?;
     let native = dir.path(&format!("world.{ext}"));
@@ -934,10 +934,10 @@ fn trip_native_as(ext: &str, edit: &Edit) -> Result<(), String> {
 fn trip_across(from: &str, to: &str, edit: &Edit) -> Result<(), String> {
     let dir = Dir::new();
     let vsdx = dir.write("world.vsdx", &world::package("vsdx"));
-    let source = if from == "diacraft" {
+    let source = if from == "rdrawcraft" {
         let mut maker = open(&vsdx, "vsdx")?;
-        let native = dir.path("world.diacraft");
-        maker.execute("file.save_as", &json!({ "path": native })).map_err(|e| format!("the drawing does not save as .diacraft: {e}"))?;
+        let native = dir.path("world.rdrawcraft");
+        maker.execute("file.save_as", &json!({ "path": native })).map_err(|e| format!("the drawing does not save as .rdrawcraft: {e}"))?;
         native
     } else {
         vsdx
@@ -948,7 +948,7 @@ fn trip_across(from: &str, to: &str, edit: &Edit) -> Result<(), String> {
     let out = dir.path(&format!("out.{to}"));
     s.execute("file.save_as", &json!({ "path": out })).map_err(|e| format!("the save as {to}: {e}"))?;
     let mut back = open(&out, to)?;
-    agrees(to, &mut s, &mut back, edit, &reads, to == "diacraft" || edit.places)
+    agrees(to, &mut s, &mut back, edit, &reads, to == "rdrawcraft" || edit.places)
 }
 
 /// Runs `trip` for each edit and each name, and fails with every trip that failed.
@@ -1015,18 +1015,18 @@ fn a_chain_of_edits_and_an_edit_undone_survive_a_save_in_every_type_of_a_vsdx_fi
 }
 
 #[test]
-fn every_edit_survives_a_save_and_a_reopen_in_a_diacraft_file() {
-    all_trips(&all_edits(), &["diacraft"], |_, edit| trip_native(edit));
+fn every_edit_survives_a_save_and_a_reopen_in_a_rdrawcraft_file() {
+    all_trips(&all_edits(), &["rdrawcraft"], |_, edit| trip_native(edit));
 }
 
 #[test]
-fn every_edit_of_a_vsdx_drawing_survives_a_save_as_diacraft() {
-    all_trips(&all_edits(), &["diacraft"], |to, edit| trip_across("vsdx", to, edit));
+fn every_edit_of_a_vsdx_drawing_survives_a_save_as_rdrawcraft() {
+    all_trips(&all_edits(), &["rdrawcraft"], |to, edit| trip_across("vsdx", to, edit));
 }
 
 #[test]
-fn every_edit_of_a_diacraft_drawing_survives_a_save_as_vsdx() {
-    all_trips(&all_edits(), &["vsdx"], |to, edit| trip_across("diacraft", to, edit));
+fn every_edit_of_a_rdrawcraft_drawing_survives_a_save_as_vsdx() {
+    all_trips(&all_edits(), &["vsdx"], |to, edit| trip_across("rdrawcraft", to, edit));
 }
 
 /// A file whose elements are written with a prefix and no default namespace: the patcher makes the cells, rows and sections it adds with that prefix, or the reader would not find them.
@@ -1049,18 +1049,18 @@ fn a_second_save_after_any_edit_is_no_refusal_and_keeps_both() {
     all_trips(&all_edits(), &["vsdx", "vssx"], |ext, edit| trip_twice(&world::package(ext), ext, edit));
 }
 
-/// A `.diacraft` template and a `.diacraft` stencil hold the sheets as a drawing does (the stencil has masters and no page: the edits of a master's shape).
+/// A `.rdrawcraft` template and a `.rdrawcraft` stencil hold the sheets as a drawing does (the stencil has masters and no page: the edits of a master's shape).
 #[test]
-fn every_edit_survives_in_a_diacraft_template_and_a_master_edit_in_a_diacraft_stencil() {
-    all_trips(&all_edits(), &["diacraft-template"], trip_native_as);
+fn every_edit_survives_in_a_rdrawcraft_template_and_a_master_edit_in_a_rdrawcraft_stencil() {
+    all_trips(&all_edits(), &["rdrawcraft-template"], trip_native_as);
     let masters: Vec<Edit> = all_edits().into_iter().filter(|e| e.reads.iter().all(|r| r.contains("\"master\""))).collect();
-    all_trips(&masters, &["diacraft-stencil"], trip_native_as);
+    all_trips(&masters, &["rdrawcraft-stencil"], trip_native_as);
 }
 
 /// A file whose parts are in the namespace the standard states, and one whose parts are in none.
 #[test]
 fn every_edit_survives_in_a_file_of_another_namespace() {
-    use diacraft_testkit::package::Namespace;
+    use rdrawcraft_testkit::package::Namespace;
     for ns in [Namespace::Core2011, Namespace::None] {
         all_trips(&all_edits(), &["vsdx"], |ext, edit| trip_vsdx_in(&world::package_in(ext, ns), ext, edit));
     }
@@ -1117,7 +1117,8 @@ fn a_section_of_31273_rows_numbered_again_is_saved_and_read_back() {
     let shape = format!(
         r#"<Shape ID="11" Type="Shape"><Cell N="Width" V="3"/><Section N="Geometry" IX="0"><Cell N="NoFill" V="0"/>{rows}</Section><Section N="Scratch"><Row IX="0"><Cell N="A" V="1"/></Row></Section></Shape>"#
     );
-    let original = diacraft_testkit::package::VsdxBuilder::new().page(diacraft_testkit::package::PageSpec::new(1, "Page-1").shapes(&shape)).build();
+    let original =
+        rdrawcraft_testkit::package::VsdxBuilder::new().page(rdrawcraft_testkit::package::PageSpec::new(1, "Page-1").shapes(&shape)).build();
     let dir = Dir::new();
     let path = dir.write("big.vsdx", &original);
     let mut s = open(&path, "vsdx").unwrap();
@@ -1138,19 +1139,19 @@ fn a_section_of_31273_rows_numbered_again_is_saved_and_read_back() {
     assert!(sheets_differ(s.document().unwrap(), back.document().unwrap(), false).is_empty());
 }
 
-/// The drawing as a `.diacraft` file's bytes.
+/// The drawing as a `.rdrawcraft` file's bytes.
 fn native_world() -> Vec<u8> {
     let dir = Dir::new();
     let vsdx = dir.write("world.vsdx", &world::package("vsdx"));
     let mut maker = open(&vsdx, "vsdx").unwrap();
-    let native = dir.path("world.diacraft");
+    let native = dir.path("world.rdrawcraft");
     maker.execute("file.save_as", &json!({ "path": native })).unwrap();
-    dir.read("world.diacraft")
+    dir.read("world.rdrawcraft")
 }
 
-/// The same in a `.diacraft` file: the entries a save copied are the baseline of the next, and a second save keeps both edits.
+/// The same in a `.rdrawcraft` file: the entries a save copied are the baseline of the next, and a second save keeps both edits.
 #[test]
-fn a_second_save_after_any_edit_keeps_both_in_a_diacraft_file() {
+fn a_second_save_after_any_edit_keeps_both_in_a_rdrawcraft_file() {
     let bytes = native_world();
-    all_trips(&all_edits(), &["diacraft"], |ext, edit| trip_twice(&bytes, ext, edit));
+    all_trips(&all_edits(), &["rdrawcraft"], |ext, edit| trip_twice(&bytes, ext, edit));
 }

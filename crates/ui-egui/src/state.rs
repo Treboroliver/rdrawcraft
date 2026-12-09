@@ -57,7 +57,7 @@ pub struct UiState {
     /// drawing, which a save keeps.
     pub show_grid: bool,
     /// The display's scaling of the last frame: device pixels to a point (egui's `pixels_per_point`), which the grid drawn and the lines a drag snaps to depend on
-    /// (`DiacraftApp::scaling`).
+    /// (`RdrawcraftApp::scaling`).
     pub scaling: f64,
     /// The rulers show. As the grid: on with no windows part, the drawing window's `ShowRulers` with one, off where that holds none.
     pub show_rulers: bool,
@@ -87,7 +87,7 @@ pub struct UiState {
     pub freeform_smoothing: f64,
     /// The windows part of the drawing when the window last showed its settings (`window_settings.rs`): a command that leaves another one (an undo of a box turned, a
     /// program's `window.settings.set`) has the window show the drawing's settings again. Compared by pointer.
-    pub windows_seen: Option<Arc<diacraft_engine::doc::RawElement>>,
+    pub windows_seen: Option<Arc<rdrawcraft_engine::doc::RawElement>>,
     /// The Developer tab is on (it is off until turned on).
     pub developer_tab: bool,
     /// The page the drawing area shows, by id.
@@ -175,10 +175,10 @@ pub struct UiState {
     pub shape_ops: crate::operations::OpsState,
     /// What the engine said of the edges of the shapes selected, for the keys and rows that double and halve connection points (`edit/conn_edges.rs`).
     pub points: crate::edit::PointsView,
-    /// What the last doubling or halving says, put in the status bar once the window command that made it has ended (`DiacraftApp::execute`).
+    /// What the last doubling or halving says, put in the status bar once the window command that made it has ended (`RdrawcraftApp::execute`).
     pub points_note: Option<String>,
     /// The least distance between the points a doubling makes, in paper inches (File, Options, Advanced; `window.connectionMinGap`), **for a window with no settings**: a window with
-    /// a profile keeps it in `InterfacePrefs::connection_min_gap` and never reads this. Read and written only through `DiacraftApp::connection_min_gap` and `set_connection_min_gap`,
+    /// a profile keeps it in `InterfacePrefs::connection_min_gap` and never reads this. Read and written only through `RdrawcraftApp::connection_min_gap` and `set_connection_min_gap`,
     /// and not in a drawing.
     pub connection_min_gap: f64,
     /// The Options dialog, while it is open (`options_dialog.rs`).
@@ -190,7 +190,7 @@ pub struct UiState {
     /// The page's colour palette, read for a drawing, a revision and a page (`ribbon/palette.rs`).
     pub palette: Option<((u64, u64, u32), Arc<crate::ribbon::palette::PaletteView>)>,
     /// The Recent Colors of the palettes, newest first and ten at most: kept while the window is open.
-    pub recent_colours: Vec<diacraft_engine::formatting::Rgb>,
+    pub recent_colours: Vec<rdrawcraft_engine::formatting::Rgb>,
     /// The Colors dialog (More Colors...), while it is open (`colors_dialog.rs`).
     pub colors_dialog: Option<crate::colors_dialog::ColorsDialog>,
     /// The theme or variant shown on the page while a tile is under the pointer (`theme_preview.rs`).
@@ -227,8 +227,8 @@ pub struct StencilState {
     pub icons: HashMap<String, Option<egui::TextureHandle>>,
     /// The files the window opened stencils from, by the stencil's id: what a figure is drawn from again, and what is opened again in a drawing
     /// that is read from a file (the session is a new one then).
-    /// With the scope each was opened in (`diacraft_engine::file_access`): a stencil a request opened is read again under that request's roots, and one the person opened under none.
-    pub files: Vec<(String, PathBuf, diacraft_engine::file_access::ScopeHandle)>,
+    /// With the scope each was opened in (`rdrawcraft_engine::file_access`): a stencil a request opened is read again under that request's roots, and one the person opened under none.
+    pub files: Vec<(String, PathBuf, rdrawcraft_engine::file_access::ScopeHandle)>,
     /// The sessions the figures of stencil files are drawn in, by the stencil's id (`None`: the file could not be opened again).
     pub scratch: HashMap<String, Option<Scratch>>,
     /// The stencils (by id) whose file was read again for their tiles while a read held the budget and was refused room: **not asked for again until no read holds the budget** (a
@@ -301,7 +301,7 @@ pub struct CanvasReport {
     pub grid_lines: (usize, usize),
     /// The grid drawn on each axis (`[x, y]`): its finest lines, how many make a major and which gray each takes; `None` on an axis
     /// with no line, or with the grid off.
-    pub grid: [Option<diacraft_engine::snap::GridLook>; 2],
+    pub grid: [Option<rdrawcraft_engine::snap::GridLook>; 2],
     /// Whether the rulers were drawn.
     pub rulers: bool,
     /// How many page break lines were drawn, across the page and down it.
@@ -325,7 +325,7 @@ pub struct PictureReport {
 
 /// The View tab's toggles a new drawing starts with (what a drawing with no windows part shows): the grid and the rulers on
 /// (on for a new drawing), the guides on, the connection points off. The engine's
-/// ([`diacraft_engine::view::NEW_DRAWING`]); a drawing that holds a windows part shows its own (`window_settings.rs`).
+/// ([`rdrawcraft_engine::view::NEW_DRAWING`]); a drawing that holds a windows part shows its own (`window_settings.rs`).
 pub const NEW_DRAWING_VIEW: crate::window_settings::ViewSettings = crate::window_settings::NEW_DRAWING;
 
 impl Default for UiState {
@@ -345,7 +345,7 @@ impl Default for UiState {
             insert: crate::insert_picture::InsertState::default(),
             comments: crate::comments_ui::CommentsUi::default(),
             change_note: None,
-            freeform_smoothing: diacraft_engine::draw::pen::DEFAULT_SMOOTHING,
+            freeform_smoothing: rdrawcraft_engine::draw::pen::DEFAULT_SMOOTHING,
             windows_seen: None,
             developer_tab: false,
             page: None,
@@ -390,7 +390,7 @@ impl Default for UiState {
             shape_ops: Default::default(),
             points: Default::default(),
             points_note: None,
-            connection_min_gap: diacraft_engine::draw::conn_points::DEFAULT_MIN_GAP,
+            connection_min_gap: rdrawcraft_engine::draw::conn_points::DEFAULT_MIN_GAP,
             options_dialog: None,
             new_page: Default::default(),
             splash: None,

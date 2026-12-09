@@ -1,25 +1,25 @@
 //! The cells that make a connector one the VSDX application routes.
 //!
-//! **Why DiaCraft writes them.** The application's check of the files DiaCraft writes (on the project's test PC): a person dragged a shape that a DiaCraft connector was glued to; the glue held
+//! **Why RDrawCraft writes them.** The application's check of the files RDrawCraft writes (on the project's test PC): a person dragged a shape that a RDrawCraft connector was glued to; the glue held
 //! and the end followed, but the legs tilted and the arrowhead stopped short of the shape, for the application did not route the connector again. The specification says just that of a
 //! one-dimensional shape that is no connector: "a shape that isn't one never reroutes; its glued ends follow their targets by their formulas". **A
-//! connector is a one-dimensional shape whose effective `ObjType` holds the routable flag 2 and not 4** (`visLOFlagsRoutable`), and a connector DiaCraft made, with no master and
+//! connector is a one-dimensional shape whose effective `ObjType` holds the routable flag 2 and not 4** (`visLOFlagsRoutable`), and a connector RDrawCraft made, with no master and
 //! no `ObjType` of its own, read the root style's 0, "the application chooses". **Glue to the whole of a shape is dynamic glue,** which `GlueType` 0 lets only the application's own dynamic connector
 //! make and 2 allows, and the routable one-dimensional shapes of the corpus hold `GlueType` 2 on 17,268 of 17,359.
 //!
-//! **What a connector of DiaCraft's holds.** `ObjType` 2 and `GlueType` 2, plain values of its own: a connector is made with them (`connectors.rs`), so `connector.add`, the Connector tool,
-//! AutoConnect, a dropped connector master and the connectors a layout makes have them, and every writer writes what the model holds (an `.odg` carries them in DiaCraft's data, as it
-//! carries every cell it cannot say). **A connector of DiaCraft's that lacks them** (one an earlier build made, one an `.odg` reader read: both carry the route marker `User.DiaCraftRoute`)
-//! **is given them when DiaCraft routes it again** (`connectors.rs` `write_planned`, `hand.rs` `edit_leg`, in the edit's undo step) **unless an `.odg` file holds it** (the cells say nothing
+//! **What a connector of RDrawCraft's holds.** `ObjType` 2 and `GlueType` 2, plain values of its own: a connector is made with them (`connectors.rs`), so `connector.add`, the Connector tool,
+//! AutoConnect, a dropped connector master and the connectors a layout makes have them, and every writer writes what the model holds (an `.odg` carries them in RDrawCraft's data, as it
+//! carries every cell it cannot say). **A connector of RDrawCraft's that lacks them** (one an earlier build made, one an `.odg` reader read: both carry the route marker `User.RDrawCraftRoute`)
+//! **is given them when RDrawCraft routes it again** (`connectors.rs` `write_planned`, `hand.rs` `edit_leg`, in the edit's undo step) **unless an `.odg` file holds it** (the cells say nothing
 //! to LibreOffice, so the `.odg`'s connector is left as the file has it), **and in a save across to a VSDX type** (`across/onto.rs`), in the copy the writer is given, the `.odg`'s connectors
 //! among them, **and by a Save As of a drawing from a VSDX file** (`across/onto.rs` `for_splice`), in the drawing itself, which is spliced into the file it was read from. **Left as they are:** a shape with no route marker (a file's own connector, routable already by its master, and a file's plain line, which the application does not route), a
 //! fixed one-dimensional figure (no marker: `shapes.rs`), and a connector whose `ObjType` says something already (flag 1, 2 or 4: a person's choice of placement is kept) or holds a formula
 //! of its own. `GlueType` is written only where it reads 0 and holds no formula of its own.
 //!
-//! **What DiaCraft does with them:** nothing. Its own routing takes a connector by its route marker and its glue, and reads neither cell, so a file read back routes as the
+//! **What RDrawCraft does with them:** nothing. Its own routing takes a connector by its route marker and its glue, and reads neither cell, so a file read back routes as the
 //! drawing did. The cells a connector holds are no reason to route it.
 
-use diacraft_doc::{Cell, CellAddr, CellEdit, CellWrite, FormulaSlot, OdfShape, Shape, SheetRef, Value, WriteOrigin};
+use rdrawcraft_doc::{Cell, CellAddr, CellEdit, CellWrite, FormulaSlot, OdfShape, Shape, SheetRef, Value, WriteOrigin};
 
 use super::obstacle::{ROUTABLE, flags_of, obj_kind};
 use super::read::Reader;
@@ -33,7 +33,7 @@ pub(crate) const GLUE_TYPE: &str = "GlueType";
 /// `GlueType` 2: dynamic glue, shape to shape, is allowed.
 const DYNAMIC_GLUE: u8 = 2;
 
-/// The two cells of a connector DiaCraft makes: `ObjType` 2, routable, and `GlueType` 2, dynamic glue allowed.
+/// The two cells of a connector RDrawCraft makes: `ObjType` 2, routable, and `GlueType` 2, dynamic glue allowed.
 pub(crate) fn new_cells() -> [(&'static str, Cell); 2] {
     [(OBJ_TYPE, plain(ROUTABLE)), (GLUE_TYPE, plain(DYNAMIC_GLUE))]
 }
@@ -43,7 +43,7 @@ fn plain(n: u8) -> Cell {
     Cell::constant(Value::from_text(&n.to_string()))
 }
 
-/// What a connector of DiaCraft's lacks of the two cells: the `ObjType` it is to hold (the flags it reads and 2), and whether it is to hold `GlueType` 2.
+/// What a connector of RDrawCraft's lacks of the two cells: the `ObjType` it is to hold (the flags it reads and 2), and whether it is to hold `GlueType` 2.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Lack {
     pub obj_type: u8,
@@ -61,7 +61,7 @@ pub(crate) fn lack(obj_type: f64, obj_formula: bool, glue_type: f64, glue_formul
     Some(Lack { obj_type: flags | ROUTABLE, glue_type: !glue_formula && flags_of(glue_type) == 0 })
 }
 
-/// What the shape at `sheet` lacks: `None` for a shape that is not a connector of DiaCraft's (one-dimensional with the route marker), and for one that lacks nothing ([`lack`]).
+/// What the shape at `sheet` lacks: `None` for a shape that is not a connector of RDrawCraft's (one-dimensional with the route marker), and for one that lacks nothing ([`lack`]).
 pub(crate) fn lack_of(reader: &Reader<'_>, sheet: &SheetRef) -> Option<Lack> {
     if !reader.is_one_d(sheet) || !reader.is_routed(sheet) {
         return None;
@@ -74,7 +74,7 @@ pub(crate) fn lack_of(reader: &Reader<'_>, sheet: &SheetRef) -> Option<Lack> {
     lack(reader.number(sheet, OBJ_TYPE), has_formula(OBJ_TYPE), reader.number(sheet, GLUE_TYPE), has_formula(GLUE_TYPE))
 }
 
-/// What a connector at `sheet` that DiaCraft routes again lacks ([`lack_of`]), **save for one an `.odg` file holds** (it holds the `.odg`'s data of its element): the cells say nothing to
+/// What a connector at `sheet` that RDrawCraft routes again lacks ([`lack_of`]), **save for one an `.odg` file holds** (it holds the `.odg`'s data of its element): the cells say nothing to
 /// LibreOffice and nothing in an `.odg` says them, so a connector of an `.odg` file is left as the file has it, and a save across to a VSDX type gives them (`across/onto.rs`).
 pub(crate) fn lack_when_routed(reader: &Reader<'_>, sheet: &SheetRef) -> Option<Lack> {
     let held_by_odg = match sheet {

@@ -14,8 +14,8 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use diacraft_container::limits::MAX_PARTS;
-use diacraft_sheetxml::model::{BlobId, BlobSink, BlobSource, CodecError, Stamp, stamp_of_bytes};
+use rdrawcraft_container::limits::MAX_PARTS;
+use rdrawcraft_sheetxml::model::{BlobId, BlobSink, BlobSource, CodecError, Stamp, stamp_of_bytes};
 
 /// Whether a blob is stored and not deflated: its first bytes are a PNG signature, a JPEG signature, a GIF signature, or `PK\x03\x04`.
 pub fn stored(bytes: &[u8]) -> bool {

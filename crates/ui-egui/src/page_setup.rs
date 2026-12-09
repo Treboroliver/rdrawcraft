@@ -2,7 +2,7 @@
 //!
 //! The group's controls (Orientation, Size, Auto Size) send the engine's page commands (`page.orientation`, `page.size`, `page.auto_size`;
 //! `docs/editing-commands.md` "Page setup") and are marked from `page.setup`'s state, read once for each revision of the drawing
-//! ([`DiacraftApp::refresh_page_view`]). **The dialog** has the tabs of (Print Setup, Page Size, Drawing Scale, Page
+//! ([`RdrawcraftApp::refresh_page_view`]). **The dialog** has the tabs of (Print Setup, Page Size, Drawing Scale, Page
 //! Properties, Layout and Routing, Alt Text). It works on a **draft**: nothing reaches the drawing until OK, which sends what the person changed as
 //! the page commands (one command, or one `command.batch` that is one undo step), and Cancel or Escape sends nothing. **The Layout and Routing tab**
 //! (`page_setup/routing.rs`, its Spacing dialog `routing_spacing.rs` and its preview `routing_preview.rs`) reads `page.routing` and adds a
@@ -17,15 +17,15 @@
 //! the Page Size tab swaps the two typed sizes; Insert in the page tab's menu makes the page first and opens the dialog on it (the reference app opens the dialog
 //! first, which needs a page that does not exist yet).
 
-use diacraft_engine::draw::paper::{Orientation, PAPERS, SCALES, SIZES};
-use diacraft_engine::draw::{PageSetup, length_unit, read_setup};
-use diacraft_engine::{EngineError, Result, shown};
-use diacraft_render::print::PrintSetup;
-use diacraft_units::Unit;
 use egui::{Context, Id, Key, Modifiers, RichText, Ui};
+use rdrawcraft_engine::draw::paper::{Orientation, PAPERS, SCALES, SIZES};
+use rdrawcraft_engine::draw::{PageSetup, length_unit, read_setup};
+use rdrawcraft_engine::{EngineError, Result, shown};
+use rdrawcraft_render::print::PrintSetup;
+use rdrawcraft_units::Unit;
 use serde_json::{Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::{self, Tokens, size};
 
 mod alt_text;
@@ -79,7 +79,7 @@ const UNITS: [&str; 8] = ["in", "ft", "yd", "mi", "mm", "cm", "m", "km"];
 const FIELD_CHARS: usize = 64;
 
 /// The most characters a page's name takes in the dialog: a page name has at most 31 characters (the engine refuses a longer one).
-const NAME_CHARS: usize = diacraft_engine::doc::MAX_PAGE_NAME_CHARS;
+const NAME_CHARS: usize = rdrawcraft_engine::doc::MAX_PAGE_NAME_CHARS;
 
 /// The most background pages the Background box lists.
 const MAX_BACKGROUNDS_LISTED: usize = 500;
@@ -289,7 +289,7 @@ impl Dialog {
     }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Reads `page.setup` of the page on view if the drawing or the page has changed since it was read. Called before the ribbon is drawn.
     pub(crate) fn refresh_page_view(&mut self) {
         let Some(page) = self.current_page() else {
@@ -834,7 +834,7 @@ fn scale_tab(ui: &mut Ui, t: &Tokens, dialog: &mut Dialog, list_h: f32, seen: &m
                             family = preset.kind;
                             // The scales of no family (1:1) have no heading; the others have their family's name with a capital.
                             if preset.kind != 0 {
-                                let name = diacraft_engine::draw::paper::scale_family(preset.kind);
+                                let name = rdrawcraft_engine::draw::paper::scale_family(preset.kind);
                                 let mut chars = name.chars();
                                 let capital: String = chars.next().map(|c| c.to_uppercase().collect::<String>() + chars.as_str()).unwrap_or_default();
                                 heading(ui, t, &capital);
@@ -960,7 +960,7 @@ fn properties_tab(ui: &mut Ui, t: &Tokens, dialog: &mut Dialog, seen: &mut Vec<(
 
 // ------------------------------------------------------------------------------------------------------------------ Reorder Pages
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Opens the Reorder Pages dialog (`page.move`).
     pub(crate) fn open_reorder_pages(&mut self) {
         if self.ui.page_setup.reorder.is_none() {
@@ -1074,7 +1074,7 @@ pub(crate) struct Watch {
     references: Vec<(u32, (f64, f64))>,
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Before a command that may make the page grow. **Only a page that grows by itself (Auto Size) and is looked at by a view of its own**
     /// (not one that follows Fit, which shows the whole page whatever it grows to) needs it: `None` for any other command or page.
     pub(crate) fn watch_growth(&mut self, id: &str, params: &Value) -> Option<Watch> {

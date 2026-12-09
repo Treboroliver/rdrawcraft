@@ -14,8 +14,8 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use diacraft_mcp::{Backend, ClientConfig, ControlClient};
 use proptest::prelude::*;
+use rdrawcraft_mcp::{Backend, ClientConfig, ControlClient};
 use serde_json::{Value, json};
 
 /// The longest reply the client reads in these tests: a line of `HUGE` bytes is over it.
@@ -28,7 +28,7 @@ const MOST_ERROR_CHARS: usize = 5000;
 /// What the fake app does with one request.
 #[derive(Clone, Debug)]
 enum Act {
-    /// A good reply: `{"id", "ok": true, "result": {"for": id, "marker": …}}` (`{"app": "diacraft"}` to the question who it is).
+    /// A good reply: `{"id", "ok": true, "result": {"for": id, "marker": …}}` (`{"app": "rdrawcraft"}` to the question who it is).
     Valid,
     /// `{"id", "ok": false, "error": text}`.
     Failure(String),
@@ -164,7 +164,7 @@ fn serve(stream: TcpStream, acts: &Mutex<VecDeque<Act>>) {
         let (id, marker) = (request["id"].clone(), request["params"]["marker"].clone());
         let asking_who = std::mem::take(&mut probe);
         let act = acts.lock().unwrap().pop_front().unwrap_or(Act::Valid);
-        let result = if asking_who { json!({"app": "diacraft", "version": "0"}) } else { json!({"for": id, "marker": marker}) };
+        let result = if asking_who { json!({"app": "rdrawcraft", "version": "0"}) } else { json!({"for": id, "marker": marker}) };
         let line = |value: Value| format!("{value}\n").into_bytes();
         let (bytes, close) = match act {
             Act::Valid => (line(json!({"id": id, "ok": true, "result": result})), false),
@@ -244,6 +244,6 @@ proptest! {
                 Err(error) => check_error_text(&error)?,
             }
         }
-        prop_assert!(backend.describe().starts_with("the DiaCraft app at "));
+        prop_assert!(backend.describe().starts_with("the RDrawCraft app at "));
     }
 }

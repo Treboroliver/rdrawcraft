@@ -1,6 +1,6 @@
 //! The folders automation may read and write (gaps A2 and A5).
 //!
-//! `diacraft-cli mcp --automation-read-root <dir> --automation-write-root <dir>`, and `diacraft --control <port>` with the same flags, keep
+//! `rdrawcraft-cli mcp --automation-read-root <dir> --automation-write-root <dir>`, and `rdrawcraft --control <port>` with the same flags, keep
 //! the files an agent's commands reach to the folders the person granted; each flag may be given more than once. [`AutomationRoots`] holds the
 //! folders of each kind. **Every file a command names goes through this module** (`crate::file` is the one place the engine meets the file
 //! system, and each of its functions asks [`allow`] before it looks at the path): a read of `file.open`, `file.new` with a template file,

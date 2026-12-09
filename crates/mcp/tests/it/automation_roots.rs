@@ -1,4 +1,4 @@
-//! The MCP server kept to granted folders (gaps A2 and A5): `diacraft-cli mcp --headless --automation-read-root DIR --automation-write-root DIR` runs the server loop with the roots
+//! The MCP server kept to granted folders (gaps A2 and A5): `rdrawcraft-cli mcp --headless --automation-read-root DIR --automation-write-root DIR` runs the server loop with the roots
 //! in force, and every tool that reaches a file (`command_run` and `command_batch` of a command that reads or writes one) is kept to them. The tests run the loop the way the
 //! command line does, with the roots in force on its thread, and look at what a client reads: the tool result, in words, with `isError`.
 
@@ -6,9 +6,9 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_engine::Session;
-use diacraft_engine::file_access::{self, AutomationRoots};
-use diacraft_mcp::Backend;
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::file_access::{self, AutomationRoots};
+use rdrawcraft_mcp::Backend;
 use serde_json::{Value, json};
 
 use crate::{call, lines, request, talk_on, tool_text};
@@ -33,7 +33,7 @@ fn png() -> Vec<u8> {
 impl World {
     fn new() -> World {
         static NEXT: AtomicUsize = AtomicUsize::new(0);
-        let base = std::env::temp_dir().join(format!("diacraft-mcp-roots-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let base = std::env::temp_dir().join(format!("rdrawcraft-mcp-roots-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         let _ = std::fs::remove_dir_all(&base);
         for folder in ["read", "write", "outside"] {
             std::fs::create_dir_all(base.join(folder)).unwrap();
@@ -43,12 +43,12 @@ impl World {
         for folder in ["read", "write", "outside"] {
             let mut s = Session::new();
             s.execute("file.new", &json!({})).unwrap();
-            s.execute("file.save_as", &json!({"path": world.p(&format!("{folder}/drawing.diacraft"))})).unwrap();
-            s.execute("file.save_as", &json!({"path": world.p(&format!("{folder}/template.diacraft-template"))})).unwrap();
-            // A stencil with no masters is a file that opens: DiaCraft's own type, saved from a blank drawing.
+            s.execute("file.save_as", &json!({"path": world.p(&format!("{folder}/drawing.rdrawcraft"))})).unwrap();
+            s.execute("file.save_as", &json!({"path": world.p(&format!("{folder}/template.rdrawcraft-template"))})).unwrap();
+            // A stencil with no masters is a file that opens: RDrawCraft's own type, saved from a blank drawing.
             let mut stencil = Session::new();
             stencil.execute("file.new", &json!({})).unwrap();
-            stencil.execute("file.save_as", &json!({"path": world.p(&format!("{folder}/stencil.diacraft-stencil"))})).unwrap();
+            stencil.execute("file.save_as", &json!({"path": world.p(&format!("{folder}/stencil.rdrawcraft-stencil"))})).unwrap();
             std::fs::write(world.base.join(folder).join("pic.png"), png()).unwrap();
         }
         world
@@ -107,16 +107,20 @@ fn rule(world: &World, words: &str, flag: &str) {
 fn a_file_is_read_through_the_tools_only_inside_a_read_root() {
     let world = World::new();
     let mut server = Server::new(&world);
-    assert!(server.run("file.open", json!({"path": world.p("read/drawing.diacraft")})).is_ok());
-    for outside in ["outside/drawing.diacraft", "write/drawing.diacraft", "read/../outside/drawing.diacraft"] {
+    assert!(server.run("file.open", json!({"path": world.p("read/drawing.rdrawcraft")})).is_ok());
+    for outside in ["outside/drawing.rdrawcraft", "write/drawing.rdrawcraft", "read/../outside/drawing.rdrawcraft"] {
         let words = server.run("file.open", json!({"path": world.p(outside)})).unwrap_err();
         rule(&world, &words, "--automation-read-root");
     }
-    assert!(server.run("file.new", json!({"template": world.p("read/template.diacraft-template")})).is_ok());
-    rule(&world, &server.run("file.new", json!({"template": world.p("outside/template.diacraft-template")})).unwrap_err(), "--automation-read-root");
+    assert!(server.run("file.new", json!({"template": world.p("read/template.rdrawcraft-template")})).is_ok());
+    rule(
+        &world,
+        &server.run("file.new", json!({"template": world.p("outside/template.rdrawcraft-template")})).unwrap_err(),
+        "--automation-read-root",
+    );
     server.run("file.new", json!({})).unwrap();
-    assert!(server.run("stencil.open", json!({"path": world.p("read/stencil.diacraft-stencil")})).is_ok());
-    rule(&world, &server.run("stencil.open", json!({"path": world.p("outside/stencil.diacraft-stencil")})).unwrap_err(), "--automation-read-root");
+    assert!(server.run("stencil.open", json!({"path": world.p("read/stencil.rdrawcraft-stencil")})).is_ok());
+    rule(&world, &server.run("stencil.open", json!({"path": world.p("outside/stencil.rdrawcraft-stencil")})).unwrap_err(), "--automation-read-root");
     assert!(server.run("insert.picture", json!({"path": world.p("read/pic.png")})).is_ok());
     rule(&world, &server.run("insert.picture", json!({"path": world.p("outside/pic.png")})).unwrap_err(), "--automation-read-root");
     let boss =
@@ -155,11 +159,11 @@ fn a_file_is_written_through_the_tools_only_inside_a_write_root() {
 fn file_save_is_refused_for_a_drawing_opened_from_a_read_root() {
     let world = World::new();
     let mut server = Server::new(&world);
-    server.run("file.open", json!({"path": world.p("read/drawing.diacraft")})).unwrap();
+    server.run("file.open", json!({"path": world.p("read/drawing.rdrawcraft")})).unwrap();
     server.run("page.add", json!({"name": "Edited"})).unwrap();
-    let before = std::fs::read(world.base.join("read/drawing.diacraft")).unwrap();
+    let before = std::fs::read(world.base.join("read/drawing.rdrawcraft")).unwrap();
     rule(&world, &server.run("file.save", json!({})).unwrap_err(), "--automation-write-root");
-    assert_eq!(std::fs::read(world.base.join("read/drawing.diacraft")).unwrap(), before, "the file is as it was");
+    assert_eq!(std::fs::read(world.base.join("read/drawing.rdrawcraft")).unwrap(), before, "the file is as it was");
 }
 
 #[test]
@@ -171,10 +175,10 @@ fn a_batch_with_a_refused_step_changes_nothing() {
     let reply = server.send(&call(
         7,
         "command_batch",
-        json!({"steps": [{"id": "page.add", "params": {"name": "One"}}, {"id": "file.save_as", "params": {"path": world.p("outside/batch.diacraft")}}]}),
+        json!({"steps": [{"id": "page.add", "params": {"name": "One"}}, {"id": "file.save_as", "params": {"path": world.p("outside/batch.rdrawcraft")}}]}),
     ));
     assert_eq!(reply["result"]["isError"], true, "{reply}");
-    assert!(!world.exists("outside/batch.diacraft"));
+    assert!(!world.exists("outside/batch.rdrawcraft"));
     let pages = server.send(&call(8, "doc_inspect", json!({})));
     assert!(!tool_text(&pages).contains("One"), "the first step was undone with the rest: {pages}");
 }
@@ -188,19 +192,19 @@ fn a_hostile_path_is_refused_in_words_and_the_server_goes_on() {
     assert!(words.contains("automation") && words.len() < 1000, "{} bytes of reply", words.len());
     // A long chain of `..`, under the system's own limit on a path, is taken by the system and lands where it lands: here, inside; one that leaves the root is outside.
     std::fs::create_dir_all(world.base.join("read/sub")).unwrap();
-    let chain = format!("{}/{}drawing.diacraft", world.p("read"), "sub/../".repeat(500));
+    let chain = format!("{}/{}drawing.rdrawcraft", world.p("read"), "sub/../".repeat(500));
     match server.run("file.open", json!({"path": chain})) {
         Ok(_) => {}
         // A system whose own limit on a path is shorter refuses it, in the roots' words.
         Err(words) => assert!(words.contains("automation"), "{words}"),
     }
-    let leaving = format!("{}/{}../outside/drawing.diacraft", world.p("read"), "sub/../".repeat(500));
+    let leaving = format!("{}/{}../outside/drawing.rdrawcraft", world.p("read"), "sub/../".repeat(500));
     rule(&world, &server.run("file.open", json!({"path": leaving})).unwrap_err(), "--automation-read-root");
-    let nul = format!("{}/a\0.diacraft", world.p("read"));
+    let nul = format!("{}/a\0.rdrawcraft", world.p("read"));
     assert!(server.run("file.open", json!({"path": nul})).unwrap_err().contains("automation"));
     assert!(server.run("file.open", json!({"path": ""})).is_err());
     // It still answers.
-    assert!(server.run("file.open", json!({"path": world.p("read/drawing.diacraft")})).is_ok());
+    assert!(server.run("file.open", json!({"path": world.p("read/drawing.rdrawcraft")})).is_ok());
 }
 
 #[test]
@@ -233,8 +237,10 @@ fn the_server_tells_the_client_where_it_may_read_and_write() {
 fn with_no_roots_in_force_nothing_changes() {
     let world = World::new();
     let mut backend = Backend::Headless(Box::new(Session::new()));
-    let replies =
-        talk_on(&mut backend, &lines(&[call(2, "command_run", json!({"id": "file.open", "params": {"path": world.p("outside/drawing.diacraft")}}))]));
+    let replies = talk_on(
+        &mut backend,
+        &lines(&[call(2, "command_run", json!({"id": "file.open", "params": {"path": world.p("outside/drawing.rdrawcraft")}}))]),
+    );
     assert_eq!(replies[0]["result"]["isError"], false, "{}", replies[0]);
 }
 
@@ -242,11 +248,11 @@ fn with_no_roots_in_force_nothing_changes() {
 #[test]
 fn a_link_that_leads_out_of_a_root_is_not_followed_through_the_tools() {
     let world = World::new();
-    std::os::unix::fs::symlink(world.base.join("outside/drawing.diacraft"), world.base.join("read/leak.diacraft")).unwrap();
+    std::os::unix::fs::symlink(world.base.join("outside/drawing.rdrawcraft"), world.base.join("read/leak.rdrawcraft")).unwrap();
     std::os::unix::fs::symlink(world.base.join("outside"), world.base.join("write/away")).unwrap();
     let mut server = Server::new(&world);
-    rule(&world, &server.run("file.open", json!({"path": world.p("read/leak.diacraft")})).unwrap_err(), "--automation-read-root");
+    rule(&world, &server.run("file.open", json!({"path": world.p("read/leak.rdrawcraft")})).unwrap_err(), "--automation-read-root");
     server.run("file.new", json!({})).unwrap();
-    rule(&world, &server.run("file.save_as", json!({"path": world.p("write/away/x.diacraft")})).unwrap_err(), "--automation-write-root");
-    assert!(!world.exists("outside/x.diacraft"));
+    rule(&world, &server.run("file.save_as", json!({"path": world.p("write/away/x.rdrawcraft")})).unwrap_err(), "--automation-write-root");
+    assert!(!world.exists("outside/x.rdrawcraft"));
 }

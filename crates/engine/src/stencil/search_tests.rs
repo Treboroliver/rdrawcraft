@@ -4,7 +4,7 @@
 
 use std::sync::Arc;
 
-use diacraft_doc::{Cell, CellName, Document, Sheet, Value};
+use rdrawcraft_doc::{Cell, CellName, Document, Sheet, Value};
 
 use super::*;
 use crate::stencil::opened::ModelCost;
@@ -120,15 +120,15 @@ fn a_master_matches_exactly_when_a_plain_reading_of_its_words_says_so() {
     assert!(found > 200, "the cases hold matches: {found}");
 }
 
-fn named(id: u32, name: &str, keywords: Option<&str>) -> Arc<diacraft_doc::Master> {
+fn named(id: u32, name: &str, keywords: Option<&str>) -> Arc<rdrawcraft_doc::Master> {
     let mut sheet = Sheet::default();
     if let Some(k) = keywords {
         sheet.cells.insert(CellName::new("ShapeKeywords"), Cell::constant(Value::from_text(k)));
     }
-    Arc::new(diacraft_doc::Master { id, name: Some(Arc::from(name)), sheet: Arc::new(sheet), ..diacraft_doc::Master::default() })
+    Arc::new(rdrawcraft_doc::Master { id, name: Some(Arc::from(name)), sheet: Arc::new(sheet), ..rdrawcraft_doc::Master::default() })
 }
 
-fn stencil_of(masters: Vec<Arc<diacraft_doc::Master>>) -> OpenedStencils {
+fn stencil_of(masters: Vec<Arc<rdrawcraft_doc::Master>>) -> OpenedStencils {
     let mut doc = Document::new_blank();
     for m in masters {
         doc.masters.push(m);
@@ -216,11 +216,11 @@ fn only_the_first_shapes_of_a_master_have_their_search_words_read() {
         sheet.cells.insert(CellName::new("ShapeKeywords"), Cell::constant(Value::from_text(word)));
         Arc::new(sheet)
     };
-    let mut master = diacraft_doc::Master { id: 1, name: Some(Arc::from("Many")), ..diacraft_doc::Master::default() };
+    let mut master = rdrawcraft_doc::Master { id: 1, name: Some(Arc::from("Many")), ..rdrawcraft_doc::Master::default() };
     master.sheet = sheet_with("page");
     master.shapes = (0..20_u32)
         .map(|k| {
-            let mut shape = diacraft_doc::Shape::new(k + 1);
+            let mut shape = rdrawcraft_doc::Shape::new(k + 1);
             shape.sheet = sheet_with(&format!("shape{k}"));
             Arc::new(shape)
         })
@@ -247,10 +247,10 @@ fn a_master_of_deleted_shapes_is_scanned_for_search_words_in_its_first_shapes_on
         sheet.cells.insert(CellName::new("ShapeKeywords"), Cell::constant(Value::from_text(word)));
         Arc::new(sheet)
     };
-    let mut master = diacraft_doc::Master { id: 1, name: Some(Arc::from("Deleted")), ..diacraft_doc::Master::default() };
+    let mut master = rdrawcraft_doc::Master { id: 1, name: Some(Arc::from("Deleted")), ..rdrawcraft_doc::Master::default() };
     master.shapes = (0..10_000_u32)
         .map(|k| {
-            let mut shape = diacraft_doc::Shape::new(k + 1);
+            let mut shape = rdrawcraft_doc::Shape::new(k + 1);
             shape.del = k < 9_990;
             shape.sheet = sheet_with(&format!("shape{k}"));
             Arc::new(shape)

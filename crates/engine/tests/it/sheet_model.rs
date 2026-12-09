@@ -14,22 +14,22 @@
 //! 4. **The drawing is settled**: a full recalculation (`recalc_all`, on the cached operands) finds no cell whose saved value differs from what its formula gives. An edit worked out every cell it
 //!    reached, whichever sheet it was made on.
 //! 5. **Undo and redo are exact**: each step back is the drawing (and the model) of the step before, each step forward the one after, at the end of the sequence and at any point in it.
-//! 6. **Every writer saves it**: a `.vsdx` and a `.diacraft` file are written, read again, and each modelled sheet reads the same (`sheet.read`), the `.diacraft` drawing equal whole; the session
+//! 6. **Every writer saves it**: a `.vsdx` and a `.rdrawcraft` file are written, read again, and each modelled sheet reads the same (`sheet.read`), the `.rdrawcraft` drawing equal whole; the session
 //!    may go on from the file it read.
 //! 7. **Every `ref` that `sheet.read` gives maps back** to its cell: `sheet.cell` of it is that cell.
 //!
 //! The generator is proptest's, on a fixed seed so that a failure repeats; `cases` is explicit, since an environment variable never beats a `ProptestConfig` that names it. `chains_keep_the_model`
-//! runs in nextest; `a_long_sweep_of_sequences` is the local sweep (`#[ignore]`), which runs many more (`DIACRAFT_SHEET_CASES`, `DIACRAFT_SHEET_SEED`).
+//! runs in nextest; `a_long_sweep_of_sequences` is the local sweep (`#[ignore]`), which runs many more (`RDRAWCRAFT_SHEET_CASES`, `RDRAWCRAFT_SHEET_SEED`).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use diacraft_calc::{Budget, recalc_all};
-use diacraft_doc::Document;
-use diacraft_engine::{EngineError, Session};
-use diacraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 use proptest::prelude::*;
 use proptest::test_runner::{Config, RngAlgorithm, TestCaseError, TestRng, TestRunner};
+use rdrawcraft_calc::{Budget, recalc_all};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_testkit::build::{DocBuilder, MasterBuilder, PageBuilder, ShapeBuilder, StyleBuilder};
 use serde_json::{Value, json};
 
 use crate::blank_session;
@@ -126,10 +126,10 @@ impl Base {
             doc = doc.page(page, built);
         }
         let mut doc = doc.build();
-        // A drawing DiaCraft makes states the text cells its renderer assumes in its root style (`root_text`), and a Save As to a VSDX type writes a root that lacks them with the ones a reader
+        // A drawing RDrawCraft makes states the text cells its renderer assumes in its root style (`root_text`), and a Save As to a VSDX type writes a root that lacks them with the ones a reader
         // would read otherwise: the file, and so the sheet of a page after it is opened, would then hold rows the drawing did not.
         if let Some(at) = doc.styles.iter().position(|style| style.id == 0)
-            && let Some(done) = doc.styles.get(at).and_then(|root| diacraft_doc::root_text::complete(root, diacraft_doc::root_text::Scope::Whole))
+            && let Some(done) = doc.styles.get(at).and_then(|root| rdrawcraft_doc::root_text::complete(root, rdrawcraft_doc::root_text::Scope::Whole))
         {
             doc.styles.set(at, std::sync::Arc::new(done)).expect("the place is in the list");
         }
@@ -367,7 +367,7 @@ enum Event {
     Undo,
     Redo,
     SavedVsdx,
-    SavedDiacraft,
+    SavedRdrawcraft,
     Adopted,
     InstanceStep,
     JunkRefused,
@@ -388,7 +388,7 @@ const EVENTS: [&str; 18] = [
     "undos",
     "redos",
     ".vsdx files saved and read",
-    ".diacraft files saved and read",
+    ".rdrawcraft files saved and read",
     "sessions that went on from the file they read",
     "steps on the instance that made an undo step",
     "junk inputs refused",
@@ -1054,10 +1054,10 @@ impl Run {
         sheets.iter().map(|w| s.execute("sheet.read", &w.with(json!({"count": 2000}))).map_err(|e| format!("sheet.read of {w:?}: {e}"))).collect()
     }
 
-    /// Saves the drawing as a `.vsdx` or a `.diacraft` file, reads it in a session of its own and compares each sheet; the session may go on from what the file gave.
+    /// Saves the drawing as a `.vsdx` or a `.rdrawcraft` file, reads it in a session of its own and compares each sheet; the session may go on from what the file gave.
     fn save(&mut self, vsdx: bool, adopt: bool) -> Result<(), String> {
         self.saved += 1;
-        let ext = if vsdx { "vsdx" } else { "diacraft" };
+        let ext = if vsdx { "vsdx" } else { "rdrawcraft" };
         let path = self.dir.path(&format!("sheets-{}.{ext}", self.saved));
         self.query("file.save_as", json!({"path": path}))?;
         let mut reopened = Session::new();
@@ -1070,9 +1070,9 @@ impl Run {
             }
         }
         if !vsdx && self.s.document() != reopened.document() {
-            return Err("the drawing read back from a .diacraft file is not the drawing that was saved".to_owned());
+            return Err("the drawing read back from a .rdrawcraft file is not the drawing that was saved".to_owned());
         }
-        note(if vsdx { Event::SavedVsdx } else { Event::SavedDiacraft });
+        note(if vsdx { Event::SavedVsdx } else { Event::SavedRdrawcraft });
         if adopt {
             note(Event::Adopted);
             self.undo_base = reopened.history().map_or(0, |h| h.undo_len());
@@ -1161,7 +1161,7 @@ fn run_case(base: Base, ops: &[Op]) -> Result<(), String> {
 /// be added to it as it could before the save. The model of the sequences holds it so, and a sequence that saved and went on from the file read finds out when it is not.
 #[test]
 fn a_section_with_no_rows_is_still_there_after_a_save_and_an_open_in_each_format() {
-    for ext in ["vsdx", "diacraft"] {
+    for ext in ["vsdx", "rdrawcraft"] {
         let mut run = Run::new(Base { pages: 1, shapes: 1, instance: false });
         let w = Which::Shape { page: 1, id: 10 };
         run.add_section(w, false).unwrap();
@@ -1204,7 +1204,7 @@ fn chains_keep_the_model() {
         Event::Undo,
         Event::Redo,
         Event::SavedVsdx,
-        Event::SavedDiacraft,
+        Event::SavedRdrawcraft,
         Event::JunkRefused,
         Event::InstanceStep,
     ];
@@ -1213,12 +1213,12 @@ fn chains_keep_the_model() {
     }
 }
 
-/// The local sweep: many more sequences, on seeds to choose (`DIACRAFT_SHEET_CASES`, `DIACRAFT_SHEET_SEED`). Run alone, with `--ignored --nocapture --test-threads=1`.
+/// The local sweep: many more sequences, on seeds to choose (`RDRAWCRAFT_SHEET_CASES`, `RDRAWCRAFT_SHEET_SEED`). Run alone, with `--ignored --nocapture --test-threads=1`.
 #[test]
-#[ignore = "a sweep of thousands of sequences, run by hand: DIACRAFT_SHEET_CASES and DIACRAFT_SHEET_SEED choose its size and seed"]
+#[ignore = "a sweep of thousands of sequences, run by hand: RDRAWCRAFT_SHEET_CASES and RDRAWCRAFT_SHEET_SEED choose its size and seed"]
 fn a_long_sweep_of_sequences() {
-    let cases = std::env::var("DIACRAFT_SHEET_CASES").ok().and_then(|v| v.parse().ok()).unwrap_or(2_000);
-    let seed = std::env::var("DIACRAFT_SHEET_SEED").ok().and_then(|v| v.parse().ok()).unwrap_or(1);
+    let cases = std::env::var("RDRAWCRAFT_SHEET_CASES").ok().and_then(|v| v.parse().ok()).unwrap_or(2_000);
+    let seed = std::env::var("RDRAWCRAFT_SHEET_SEED").ok().and_then(|v| v.parse().ok()).unwrap_or(1);
     let outcome = sweep(cases, seed);
     eprintln!("what {cases} sequences from seed {seed} reached:\n{}", tally());
     if let Err(why) = outcome {

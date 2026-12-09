@@ -8,4 +8,4 @@
 
 use libfuzzer_sys::fuzz_target;
 
-fuzz_target!(|data: &[u8]| diacraft_mxfile_fuzz::read::check(data));
+fuzz_target!(|data: &[u8]| rdrawcraft_mxfile_fuzz::read::check(data));

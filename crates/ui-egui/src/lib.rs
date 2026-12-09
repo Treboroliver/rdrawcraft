@@ -1,7 +1,7 @@
-//! The DiaCraft egui interface: the window and the control channel's side of it.
+//! The RDrawCraft egui interface: the window and the control channel's side of it.
 //!
-//! [`DiacraftApp`] is an `eframe::App`. It owns a [`diacraft_engine::Session`] and reads from it; the
-//! window changes the document only by running commands (`DiacraftApp::execute`). Colours come from
+//! [`RdrawcraftApp`] is an `eframe::App`. It owns a [`rdrawcraft_engine::Session`] and reads from it; the
+//! window changes the document only by running commands (`RdrawcraftApp::execute`). Colours come from
 //! [`theme::Tokens`] and nowhere else.
 //!
 //! The window is the layout: a title bar (`title_bar`), a tab row and ribbon
@@ -107,7 +107,7 @@ pub mod window_settings;
 pub mod work;
 mod zoom_dialog;
 
-pub use app::{DiacraftApp, Element, Probe, Stage, WindowButton, WindowButtons};
+pub use app::{Element, Probe, RdrawcraftApp, Stage, WindowButton, WindowButtons};
 pub use asset_host::{Asset, AssetHost, Bytes, Fetch};
 pub use control::{ControlInbox, ControlReply, ControlRequest, Ticket};
 #[cfg(not(target_arch = "wasm32"))]

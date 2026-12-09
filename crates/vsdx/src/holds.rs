@@ -3,12 +3,12 @@
 //! decodes nothing, and it reads the package as the reader does, within the same limits.
 //!
 //! **What it is for now.** An earlier change asked the package, because the model then held none of these parts. The model holds them now (`Document::parts`, each with its role), and the engine's save across
-//! asks the model (`diacraft_engine::across::hold`), so a part a person deleted is no longer asked for. This reads the **bytes of a package** still, as an independent measure of what a file holds:
+//! asks the model (`rdrawcraft_engine::across::hold`), so a part a person deleted is no longer asked for. This reads the **bytes of a package** still, as an independent measure of what a file holds:
 //! the tests hold what the model reads to what this counts ([`holds_of`] is the model's side of it).
 
 use std::collections::HashSet;
 
-use diacraft_opc::{Package, TargetMode};
+use rdrawcraft_opc::{Package, TargetMode};
 
 use crate::error::VsdxError;
 use crate::limits::Limits;
@@ -61,7 +61,7 @@ pub struct HoldsWork {
 }
 
 /// The relationships of `part`, parsed within what is left of the total budget `left`, which the items of the tree (and the rows it kept or skipped) are taken from.
-fn rels_of(pkg: &Package, part: &str, left: &mut usize, work: &mut HoldsWork) -> Result<diacraft_opc::Rels, VsdxError> {
+fn rels_of(pkg: &Package, part: &str, left: &mut usize, work: &mut HoldsWork) -> Result<rdrawcraft_opc::Rels, VsdxError> {
     let rels = pkg.rels_within(part, *left).map_err(VsdxError::Package)?;
     let items = rels.items.len().saturating_add(rels.warnings.len()).saturating_add(1);
     *left = left.saturating_sub(items);
@@ -133,9 +133,9 @@ pub fn holds_counted(bytes: &[u8], limits: &Limits) -> Result<(Holds, HoldsWork)
 
 /// What the model holds of a VSDX package's: the parts the reader keeps (`Document::parts`, VSDX-tagged), by their roles, **counted as [`holds`] counts the same package**: the parts of the macro project
 /// (named with their slash), the parts of embedded objects and controls, and the other parts the model does not rebuild. The thumbnail is none of them (the model rebuilds it or leaves it out).
-/// The parts of other formats and of a newer DiaCraft that the model holds are not a VSDX package's and are not counted.
-pub fn holds_of(doc: &diacraft_doc::Document) -> Holds {
-    use diacraft_doc::{Format, PartRole};
+/// The parts of other formats and of a newer RDrawCraft that the model holds are not a VSDX package's and are not counted.
+pub fn holds_of(doc: &rdrawcraft_doc::Document) -> Holds {
+    use rdrawcraft_doc::{Format, PartRole};
     let mut found = Holds::default();
     for part in doc.parts.iter().filter(|p| p.format == Format::Vsdx) {
         let lower = part.name.to_ascii_lowercase();

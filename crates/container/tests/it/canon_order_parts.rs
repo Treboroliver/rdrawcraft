@@ -3,16 +3,16 @@
 //! name is a part whatever its root holds). Each rule that lets two spellings pass is paired with a planted difference it still catches.
 //! The lists are this file's own: the VSDX lists are tested in `crates/vsdx/tests/it/canon_empty_parts.rs`.
 
-use diacraft_container::canon::{
+use rdrawcraft_container::canon::{
     ContentDiff, EmptyPart, Entry, Found, KeyFold, Keyed, MAX_EMPTY_PART_BYTES, Name, Rules, Unordered, compare_entries,
 };
-use diacraft_container::{Work, XmlLimits};
+use rdrawcraft_container::{Work, XmlLimits};
 
 const T: Name = Name { ns: "", local: "t" };
 const X: Name = Name { ns: "urn:x", local: "x" };
 const ROOT: Name = Name { ns: "urn:r", local: "Rels" };
 
-/// A relationships part's name as OPC gives it: `.rels` in a folder `_rels`, ASCII case folded (the rule `diacraft_opc::name::is_rels_part` holds, written
+/// A relationships part's name as OPC gives it: `.rels` in a folder `_rels`, ASCII case folded (the rule `rdrawcraft_opc::name::is_rels_part` holds, written
 /// again here since the container does not depend on OPC).
 fn rels_named(name: &str) -> bool {
     let mut segments = name.rsplit('/');

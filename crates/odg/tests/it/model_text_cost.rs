@@ -11,11 +11,11 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     Cell, CellName, Digest, Document, FaceName, OdfParagraph, OdfRun, OdfText, OdfTextStyle, RawAttrs, RawElement, Row, Section, Stamp, TextPart,
     Value,
 };
-use diacraft_odg::{WriteOptions, WriteWork, write_counted};
+use rdrawcraft_odg::{WriteOptions, WriteWork, write_counted};
 
 use crate::model_text::{STYLES, chars, doc_with, drawing_with, model_of, number, row, section};
 
@@ -185,7 +185,7 @@ fn faces_doc(named: bool) -> Document {
 #[test]
 fn a_hundred_thousand_runs_naming_faces_in_a_table_of_ten_thousand_cost_what_the_same_runs_do_without_them() {
     let (case, yard) = (cost(&faces_doc(true)), cost(&faces_doc(false)));
-    // Either is a save or is refused in words (the text and its rows are DiaCraft's data, which has a size it may not pass).
+    // Either is a save or is refused in words (the text and its rows are RDrawCraft's data, which has a size it may not pass).
     println!(
         "FACES steps {} / {} bytes {} / {} attributes {} / {} refused {:?} / {:?}",
         case.steps, yard.steps, case.bytes, yard.bytes, case.attributes, yard.attributes, case.refused, yard.refused
@@ -258,7 +258,7 @@ fn a_hundred_thousand_one_letter_runs_of_a_drawing_cost_a_few_steps_each_and_the
 
 #[test]
 fn a_hundred_thousand_one_letter_runs_a_person_formatted_cost_a_few_steps_each_and_are_a_save_or_refused_in_words() {
-    // The rows of a text DiaCraft made are its own, which the extension carries, and a text with so many runs is more than one attribute holds: refused in words, after the work of a few steps a run.
+    // The rows of a text RDrawCraft made are its own, which the extension carries, and a text with so many runs is more than one attribute holds: refused in words, after the work of a few steps a run.
     let (case, yard) = (cost(&letters_doc(true)), cost(&letters_doc(false)));
     println!("LETTERS (made) steps {} / {} bytes {} / {} refused {:?}", case.steps, yard.steps, case.bytes, yard.bytes, case.refused);
     assert!(case.steps <= 12 * LETTERS as u64, "{} steps for {LETTERS} runs", case.steps);
@@ -355,7 +355,7 @@ fn held_doc(lengths: &[usize], held: Option<Held<'_>>) -> Document {
 /// The deepest nesting of held elements a paragraph of a shape of a page may have under the reader's default depth: the root, the body, the drawing, the page, the shape and the paragraph, and
 /// two more for what stands inside the deepest.
 fn depth_limit() -> usize {
-    diacraft_odg::Limits::default().container.xml.max_depth - 9
+    rdrawcraft_odg::Limits::default().container.xml.max_depth - 9
 }
 
 /// `n` held elements nested one inside the next, `[i, 2n - i)`, on a paragraph of `2n` characters.
@@ -385,9 +385,9 @@ fn held_elements_nested_to_the_depth_the_part_may_have_are_written_and_one_more_
 
 /// The bytes of `content.xml` of the save of `doc`, and the file read again by the real reader.
 fn write_counted_bytes(doc: &Document) -> Vec<u8> {
-    let written = diacraft_odg::write_with(doc, None, &WriteOptions::default()).unwrap_or_else(|e| panic!("refused: {e}"));
-    diacraft_odg::read(&written.bytes, &diacraft_odg::Limits::default()).unwrap_or_else(|e| panic!("the file does not read: {e}"));
-    diacraft_odg::package::Package::read(&written.bytes, &diacraft_odg::Limits::default()).unwrap().part("content.xml").unwrap().to_vec()
+    let written = rdrawcraft_odg::write_with(doc, None, &WriteOptions::default()).unwrap_or_else(|e| panic!("refused: {e}"));
+    rdrawcraft_odg::read(&written.bytes, &rdrawcraft_odg::Limits::default()).unwrap_or_else(|e| panic!("the file does not read: {e}"));
+    rdrawcraft_odg::package::Package::read(&written.bytes, &rdrawcraft_odg::Limits::default()).unwrap().part("content.xml").unwrap().to_vec()
 }
 
 const NESTED: usize = 10_000;

@@ -2,20 +2,20 @@
 //! shape to the container beneath it, and the light a container gives when one of its members is selected.
 //!
 //! **The window holds no container state of its own.** What the tab shows (the style, the heading's side, the resizing, the margin, the lock) is read from the engine with
-//! `container.info` for the shapes selected, once for each revision of the drawing, page and selection ([`DiacraftApp::refresh_container_view`]); and every press is a command of
+//! `container.info` for the shapes selected, once for each revision of the drawing, page and selection ([`RdrawcraftApp::refresh_container_view`]); and every press is a command of
 //! the engine (`container.add`, `container.style`, `container.heading`, `container.margin`, `container.fit`, `container.auto_resize`, `container.lock`, `container.disband`,
 //! `container.select_contents`, `container.add_member`) sent by the window command `window.containerAdd` or `window.containerDo`, which add what only the window knows: the shapes
 //! selected, the page on view and the middle of the view (an empty container is dropped there). The tiles of the galleries are drawn here, in the theme's colours, from the
-//! engine's table of styles (`diacraft_engine::draw::container::GALLERY`): a frame, a strip and a mark for the heading, no picture of another application.
+//! engine's table of styles (`rdrawcraft_engine::draw::container::GALLERY`): a frame, a strip and a mark for the heading, no picture of another application.
 
 use std::collections::HashSet;
 
-use diacraft_engine::EngineError;
-use diacraft_engine::draw::container::{Frame, GALLERY, MARGIN_PRESETS, StyleSpec};
 use egui::{CornerRadius, Painter, Pos2, Rect, Sense, Shape, Stroke, StrokeKind, Ui, pos2, vec2};
+use rdrawcraft_engine::EngineError;
+use rdrawcraft_engine::draw::container::{Frame, GALLERY, MARGIN_PRESETS, StyleSpec};
 use serde_json::{Map, Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::edit::Cx as Canvas;
 use crate::ribbon::controls::Cx;
 use crate::ribbon::spec::{Ctl, Mark};
@@ -62,7 +62,7 @@ fn refused(cmd: &str, msg: &str) -> EngineError {
     EngineError::BadParams { cmd: cmd.to_owned(), msg: msg.to_owned() }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// Reads what the Container Format tab shows, if the drawing, the page or the selection has changed since it was read. Called before the ribbon is drawn.
     pub(crate) fn refresh_container_view(&mut self) {
         let Some(page) = self.current_page() else {
@@ -112,7 +112,7 @@ impl DiacraftApp {
 
     /// `window.containerAdd`: a container of the gallery's `style` (the default style when `None`) round the shapes selected, or an empty one in the middle of the view; the
     /// container is selected, so that its tab shows.
-    pub(crate) fn container_add(&mut self, style: Option<&str>) -> diacraft_engine::Result<()> {
+    pub(crate) fn container_add(&mut self, style: Option<&str>) -> rdrawcraft_engine::Result<()> {
         const ID: &str = "window.containerAdd";
         let page = self.current_page().ok_or_else(|| refused(ID, "no document open"))?;
         let ids: Vec<u32> = self.selection().to_vec();
@@ -138,7 +138,7 @@ impl DiacraftApp {
     }
 
     /// `window.containerDo`: what the Container Format tab and the right-click row do, to the containers selected (or the shapes, for `add_member`).
-    pub(crate) fn container_do(&mut self, op: &str, value: Option<&str>) -> diacraft_engine::Result<()> {
+    pub(crate) fn container_do(&mut self, op: &str, value: Option<&str>) -> rdrawcraft_engine::Result<()> {
         const ID: &str = "window.containerDo";
         let page = self.current_page().ok_or_else(|| refused(ID, "no document open"))?;
         let shapes: Vec<u32> = self.selection().to_vec();
@@ -194,7 +194,7 @@ impl DiacraftApp {
     }
 
     /// `window.containerDo` and `window.containerAdd` from a map of parameters.
-    pub(crate) fn container_window_command(&mut self, id: &str, p: &Map<String, Value>) -> diacraft_engine::Result<()> {
+    pub(crate) fn container_window_command(&mut self, id: &str, p: &Map<String, Value>) -> rdrawcraft_engine::Result<()> {
         let text = |key: &str| p.get(key).and_then(Value::as_str);
         if id == "window.containerAdd" {
             return self.container_add(text("style"));
@@ -298,7 +298,7 @@ fn paint_style(painter: &Painter, t: &Tokens, r: Rect, style: &StyleSpec, curren
 
 /// The gallery's tiles in a menu, under a control: a press on one sends the control's command with its style. The Insert tab's control adds a container (`window.containerAdd`); the
 /// Container Format tab's changes the style of the containers selected (`window.containerDo`), and marks the one they have.
-pub(crate) fn style_menu(app: &mut DiacraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl) {
+pub(crate) fn style_menu(app: &mut RdrawcraftApp, ui: &mut Ui, cx: Cx, ctl: &Ctl) {
     let adds = ctl.command == Some("window.containerAdd");
     let enabled = ctl.command.is_some_and(|c| app.command_enabled(c).is_ok());
     let current: Option<String> = if adds {

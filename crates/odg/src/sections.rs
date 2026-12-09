@@ -1,6 +1,6 @@
 //! The model's names of the sections this crate builds or matches (SECNAME).
 //!
-//! A section's name is the model's own: the `N` of a `Section` of a file, one of [`diacraft_doc::SECTION_NAMES`] (`Property`, `Control`, `User`). **A formula spells
+//! A section's name is the model's own: the `N` of a `Section` of a file, one of [`rdrawcraft_doc::SECTION_NAMES`] (`Property`, `Control`, `User`). **A formula spells
 //! some of them another way** (`Prop.Cost`, `Controls.Row_1.X`: the calculator's table of spellings maps the formula's word to the section's name), and a reference
 //! is no section's name. A section built or matched here by the formula's word is a section that no reference finds and that no other reader or writer of the
 //! model matches: the shape data a stale link left the shape was never copied, and the handles the reader read were a section the formulas it wrote did not
@@ -19,7 +19,7 @@ pub(crate) const USER: &str = "User";
 
 #[cfg(test)]
 mod tests {
-    use diacraft_doc::SECTION_NAMES;
+    use rdrawcraft_doc::SECTION_NAMES;
 
     use super::*;
 

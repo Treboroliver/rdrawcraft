@@ -2,9 +2,9 @@
 //! writes is what adding the entries one after another writes: byte for byte, at 1, 2, 7 and 31 threads, over entries of every [`Pack`], of every size from none to past the
 //! fast level, in runs that are the same each time, and under a window that lets one entry in flight or many. A refusal is the first of the sequence, in its place.
 
-use diacraft_container::par::{self, Lane};
-use diacraft_container::zip::{Add, Archive, ArchiveWriter, Method, Pack, Workers, pack};
-use diacraft_container::{ContainerError, Limits, Work};
+use rdrawcraft_container::par::{self, Lane};
+use rdrawcraft_container::zip::{Add, Archive, ArchiveWriter, Method, Pack, Workers, pack};
+use rdrawcraft_container::{ContainerError, Limits, Work};
 
 /// Bytes that deflate hardly at all.
 fn noise(len: usize, mut state: u64) -> Vec<u8> {

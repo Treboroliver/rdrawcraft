@@ -1,7 +1,7 @@
 //! Help catalogs, `translate`, and the packed file (design sections 3.1 to 3.3).
 
-use diacraft_help::catalog::{Catalog, bundle_range, pack, segments, translate, unpack};
-use diacraft_help::{Block, Code, MAX_CATALOG_BYTES, MAX_CATALOG_ROWS, MAX_ROW_BYTES, Span, Target, Topic, parse};
+use rdrawcraft_help::catalog::{Catalog, bundle_range, pack, segments, translate, unpack};
+use rdrawcraft_help::{Block, Code, MAX_CATALOG_BYTES, MAX_CATALOG_ROWS, MAX_ROW_BYTES, Span, Target, Topic, parse};
 
 const HEADER: &str = "---\nid: sample\ntitle: Snap and glue\nsummary: Make shapes stick.\nkeywords: snap, glue, magnet\nsite: no\n---\n";
 
@@ -19,7 +19,7 @@ fn catalog(rows: &[(&str, &str, &str)]) -> Catalog {
     catalog
 }
 
-fn codes(problems: &[diacraft_help::Problem]) -> Vec<(usize, Code)> {
+fn codes(problems: &[rdrawcraft_help::Problem]) -> Vec<(usize, Code)> {
     problems.iter().map(|p| (p.line, p.code)).collect()
 }
 
@@ -193,15 +193,15 @@ fn a_translation_may_move_its_links_but_not_change_where_they_go() {
 
 #[test]
 fn a_translation_keeps_its_code_spans_verbatim_and_is_valid_help_markdown() {
-    let t = topic("Run `diacraft-cli run` now, in **bold**.\n");
-    let src = "Run `diacraft-cli run` now, in **bold**.";
-    let code = catalog(&[("para", src, "Starte `diacraft-cli starten` jetzt, in **fett**.")]);
+    let t = topic("Run `rdrawcraft-cli run` now, in **bold**.\n");
+    let src = "Run `rdrawcraft-cli run` now, in **bold**.";
+    let code = catalog(&[("para", src, "Starte `rdrawcraft-cli starten` jetzt, in **fett**.")]);
     assert_eq!(translate(&t, &code).skipped[0].1.code, Code::TranslationCode);
-    let unbalanced = catalog(&[("para", src, "Starte `diacraft-cli run` jetzt, in **fett.")]);
+    let unbalanced = catalog(&[("para", src, "Starte `rdrawcraft-cli run` jetzt, in **fett.")]);
     assert_eq!(translate(&t, &unbalanced).skipped[0].1.code, Code::TranslationMarkup);
-    let html = catalog(&[("para", src, "Starte `diacraft-cli run` <b>jetzt</b>, in **fett**.")]);
+    let html = catalog(&[("para", src, "Starte `rdrawcraft-cli run` <b>jetzt</b>, in **fett**.")]);
     assert_eq!(translate(&t, &html).skipped[0].1.code, Code::TranslationMarkup);
-    let fine = catalog(&[("para", src, "Starte `diacraft-cli run` jetzt, in **fett**.")]);
+    let fine = catalog(&[("para", src, "Starte `rdrawcraft-cli run` jetzt, in **fett**.")]);
     assert!(translate(&t, &fine).skipped.is_empty());
 }
 

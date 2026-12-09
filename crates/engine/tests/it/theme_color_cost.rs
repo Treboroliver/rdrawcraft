@@ -1,19 +1,19 @@
-//! What the palette, a theme pick and the theme preview cost, counted and never timed (`diacraft_calc::work`: the commits a command makes and the steps they take) on
+//! What the palette, a theme pick and the theme preview cost, counted and never timed (`rdrawcraft_calc::work`: the commits a command makes and the steps they take) on
 //! the page of `edit_cost.rs`, 500 rectangles and 300 glued connectors, and on a page past the preview's budget. A hostile parameter is held to a short answer.
 
 use std::sync::Arc;
 
-use diacraft_engine::Session;
-use diacraft_engine::theme::MAX_PREVIEW_SHAPES;
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::theme::MAX_PREVIEW_SHAPES;
 use serde_json::{Value, json};
 
 use crate::edit_cost::{CONNECTORS, big_page, steps_of_the_whole_page};
 use crate::{check_session, run, snapshot};
 
 fn counted(s: &mut Session, id: &str, params: Value) -> (Value, u64, u64) {
-    diacraft_calc::work::reset();
+    rdrawcraft_calc::work::reset();
     let answer = run(s, id, params);
-    (answer, diacraft_calc::work::commits(), diacraft_calc::work::steps())
+    (answer, rdrawcraft_calc::work::commits(), rdrawcraft_calc::work::steps())
 }
 
 fn all_ids(s: &Session) -> Vec<u32> {
@@ -76,14 +76,14 @@ fn page_of(n: usize) -> Session {
     run(&mut s, "shape.drop", json!({"master": "rectangle", "page": 1, "x": 3.0, "y": 4.0}));
     s.edit("build", |doc| {
         let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
-        let mut shapes: Vec<Arc<diacraft_doc::Shape>> = page.shapes.iter().cloned().collect();
+        let mut shapes: Vec<Arc<rdrawcraft_doc::Shape>> = page.shapes.iter().cloned().collect();
         let model = Arc::clone(&shapes[0]);
         for k in 1..n as u32 {
             let mut shape = (*model).clone();
             shape.id = 100 + k;
             shapes.push(Arc::new(shape));
         }
-        page.shapes = diacraft_doc::ShapeList::from_vec(shapes);
+        page.shapes = rdrawcraft_doc::ShapeList::from_vec(shapes);
         Ok(())
     })
     .unwrap();
@@ -97,10 +97,10 @@ fn a_page_of_more_shapes_than_a_preview_is_made_for_is_refused_in_words_before_a
     assert_eq!(commits, 1, "a page of exactly the cap is previewed");
     let mut s = page_of(MAX_PREVIEW_SHAPES + 1);
     let before = snapshot(&s);
-    diacraft_calc::work::reset();
+    rdrawcraft_calc::work::reset();
     let e = s.execute("theme.preview", &json!({"theme": "tidepool"})).unwrap_err().to_string();
     assert!(e.contains(&format!("more than {MAX_PREVIEW_SHAPES} shapes")) && e.contains("apply the theme to see it"), "{e}");
-    assert_eq!((diacraft_calc::work::commits(), diacraft_calc::work::steps()), (0, 0), "nothing was worked out: the count came before the copy");
+    assert_eq!((rdrawcraft_calc::work::commits(), rdrawcraft_calc::work::steps()), (0, 0), "nothing was worked out: the count came before the copy");
     assert_eq!(snapshot(&s), before);
     // The theme itself still applies to the page (the preview's budget is the preview's).
     run(&mut s, "theme.apply", json!({"theme": "tidepool"}));
@@ -137,14 +137,16 @@ fn a_page_whose_recalculation_passes_the_previews_steps_is_refused_in_the_words_
     let mut s = page_of(1_000);
     s.edit("heavy", |doc| {
         let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
-        let mut shapes: Vec<Arc<diacraft_doc::Shape>> = page.shapes.iter().cloned().collect();
+        let mut shapes: Vec<Arc<rdrawcraft_doc::Shape>> = page.shapes.iter().cloned().collect();
         for shape in shapes.iter_mut() {
             let sheet = Arc::make_mut(&mut Arc::make_mut(shape).sheet);
             for k in 0..400 {
-                sheet.cells.insert(diacraft_doc::CellName::new(&format!("Prop.Heavy{k}")), diacraft_doc::Cell::with_formula("Width*Height+1", None));
+                sheet
+                    .cells
+                    .insert(rdrawcraft_doc::CellName::new(&format!("Prop.Heavy{k}")), rdrawcraft_doc::Cell::with_formula("Width*Height+1", None));
             }
         }
-        page.shapes = diacraft_doc::ShapeList::from_vec(shapes);
+        page.shapes = rdrawcraft_doc::ShapeList::from_vec(shapes);
         Ok(())
     })
     .unwrap();
@@ -162,9 +164,9 @@ fn themed_page_of(n: usize, grouped: bool) -> (Session, Vec<u32>) {
     run(&mut s, "theme.apply", json!({"theme": "tidepool"}));
     s.edit("build", |doc| {
         let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
-        let mut shapes: Vec<Arc<diacraft_doc::Shape>> = page.shapes.iter().cloned().collect();
+        let mut shapes: Vec<Arc<rdrawcraft_doc::Shape>> = page.shapes.iter().cloned().collect();
         let model = Arc::clone(&shapes[0]);
-        let copies: Vec<Arc<diacraft_doc::Shape>> = (1..n as u32)
+        let copies: Vec<Arc<rdrawcraft_doc::Shape>> = (1..n as u32)
             .map(|k| {
                 let mut shape = (*model).clone();
                 shape.id = 100 + k;
@@ -172,14 +174,14 @@ fn themed_page_of(n: usize, grouped: bool) -> (Session, Vec<u32>) {
             })
             .collect();
         if grouped {
-            let mut group = diacraft_doc::Shape::new(50);
-            group.kind = diacraft_doc::ShapeType::Group;
-            group.children = diacraft_doc::ShapeList::from_vec(copies);
+            let mut group = rdrawcraft_doc::Shape::new(50);
+            group.kind = rdrawcraft_doc::ShapeType::Group;
+            group.children = rdrawcraft_doc::ShapeList::from_vec(copies);
             shapes.push(Arc::new(group));
         } else {
             shapes.extend(copies);
         }
-        page.shapes = diacraft_doc::ShapeList::from_vec(shapes);
+        page.shapes = rdrawcraft_doc::ShapeList::from_vec(shapes);
         Ok(())
     })
     .unwrap();
@@ -188,11 +190,11 @@ fn themed_page_of(n: usize, grouped: bool) -> (Session, Vec<u32>) {
 }
 
 /// The steps of the recalculation a command made, and the walks of the page and the shapes planned that the passes making shapes follow the theme did.
-fn followed(s: &mut Session, id: &str, params: Value) -> (u64, u64, diacraft_engine::theme::FollowWork) {
-    diacraft_engine::theme::reset_follow_work();
-    diacraft_calc::work::reset();
+fn followed(s: &mut Session, id: &str, params: Value) -> (u64, u64, rdrawcraft_engine::theme::FollowWork) {
+    rdrawcraft_engine::theme::reset_follow_work();
+    rdrawcraft_calc::work::reset();
     run(s, id, params);
-    (diacraft_calc::work::commits(), diacraft_calc::work::steps(), diacraft_engine::theme::follow_work())
+    (rdrawcraft_calc::work::commits(), rdrawcraft_calc::work::steps(), rdrawcraft_engine::theme::follow_work())
 }
 
 /// The most shape ids a command takes (`cmd/params.rs`).
@@ -239,10 +241,10 @@ fn a_theme_colour_on_a_group_of_more_shapes_than_the_cap_is_refused_in_words_bef
         ("a fill", "shape.format", json!({"ids": [50], "fill": "theme:accent2"})),
         ("a text colour", "text.format", json!({"ids": [50], "color": "theme:accent2"})),
     ] {
-        diacraft_engine::theme::reset_follow_work();
+        rdrawcraft_engine::theme::reset_follow_work();
         let e = s.execute(id, &params).unwrap_err().to_string();
         assert!(e.contains("at most 10000 shapes at a time") && e.contains("apply the theme"), "{what}: {e}");
-        assert_eq!(diacraft_engine::theme::follow_work(), diacraft_engine::theme::FollowWork::default(), "{what}: no pass was made");
+        assert_eq!(rdrawcraft_engine::theme::follow_work(), rdrawcraft_engine::theme::FollowWork::default(), "{what}: no pass was made");
     }
     // A plain colour on the same group is not held to the cap of a colour of the theme.
     run(&mut s, "shape.format", json!({"ids": [50], "fill": "#336699"}));
@@ -254,13 +256,13 @@ fn a_theme_colour_on_a_group_of_more_shapes_than_the_cap_is_refused_in_words_bef
 
 // ---- one walk of the page for the shapes a command names -------------------------------------------------------------------------
 
-/// What a command did on this thread, counted: the shapes `Document::find_shape` visited (a walk of the page from the top for one `ID`: `diacraft_doc::work`) and what the passes
+/// What a command did on this thread, counted: the shapes `Document::find_shape` visited (a walk of the page from the top for one `ID`: `rdrawcraft_doc::work`) and what the passes
 /// that make shapes follow the theme did.
-fn looked_up(s: &mut Session, id: &str, params: Value) -> (Value, u64, diacraft_engine::theme::FollowWork) {
-    diacraft_doc::work::reset();
-    diacraft_engine::theme::reset_follow_work();
+fn looked_up(s: &mut Session, id: &str, params: Value) -> (Value, u64, rdrawcraft_engine::theme::FollowWork) {
+    rdrawcraft_doc::work::reset();
+    rdrawcraft_engine::theme::reset_follow_work();
     let answer = run(s, id, params);
-    (answer, diacraft_doc::work::finds_visited(), diacraft_engine::theme::follow_work())
+    (answer, rdrawcraft_doc::work::finds_visited(), rdrawcraft_engine::theme::follow_work())
 }
 
 /// The ids `count` shapes of a page spread from its first shape to its last: the selection that costs most to find one by one (each is found after about half the page).
@@ -296,12 +298,12 @@ fn a_quick_style_makes_the_shapes_follow_the_theme_in_one_pass_over_the_places_i
     let (mut s, ids) = themed_page_of(2_000, false);
     s.edit("unlink", |doc| {
         let page = Arc::make_mut(doc.pages.get_mut(0).unwrap());
-        let mut shapes: Vec<Arc<diacraft_doc::Shape>> = page.shapes.iter().cloned().collect();
+        let mut shapes: Vec<Arc<rdrawcraft_doc::Shape>> = page.shapes.iter().cloned().collect();
         for shape in shapes.iter_mut() {
             let sheet = Arc::make_mut(&mut Arc::make_mut(shape).sheet);
-            sheet.links = diacraft_doc::Links::default();
+            sheet.links = rdrawcraft_doc::Links::default();
         }
-        page.shapes = diacraft_doc::ShapeList::from_vec(shapes);
+        page.shapes = rdrawcraft_doc::ShapeList::from_vec(shapes);
         Ok(())
     })
     .unwrap();

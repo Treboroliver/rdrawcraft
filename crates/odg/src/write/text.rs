@@ -52,8 +52,8 @@ use std::collections::HashMap;
 use std::rc::Rc;
 use std::sync::Arc;
 
-use diacraft_container::xml_scan::{AttrSpan, tag_attributes};
-use diacraft_doc::{Shape, TextPart};
+use rdrawcraft_container::xml_scan::{AttrSpan, tag_attributes};
+use rdrawcraft_doc::{Shape, TextPart};
 
 use super::attrs::TagEdit;
 use super::emit::Pfx;
@@ -2669,7 +2669,7 @@ impl Editor<'_, '_> {
             return Ok(None);
         }
         let bytes = self.bytes;
-        let blank = |from: usize, to: usize| bytes.get(from..to).is_some_and(diacraft_container::xml_scan::is_blank);
+        let blank = |from: usize, to: usize| bytes.get(from..to).is_some_and(rdrawcraft_container::xml_scan::is_blank);
         if !blank(def.open.1, props.open.0) || !blank(props.end, def.close_start) {
             return Ok(None);
         }
@@ -3102,7 +3102,7 @@ fn check_zero(part: &[u8], kids: &[&Kid], expect: &zero::Expect, work: &mut Writ
 #[cfg(test)]
 mod tests {
     use super::*;
-    use diacraft_doc::{Text, TextPart};
+    use rdrawcraft_doc::{Text, TextPart};
 
     fn text(parts: Vec<TextPart>) -> Arc<Text> {
         Arc::new(Text { parts, ..Default::default() })
@@ -3589,7 +3589,7 @@ mod tests {
         assert_eq!(read_chars(&tokens, 1_000_000).unwrap(), "a & b");
     }
 
-    use diacraft_doc::{Cell, CellName, Row, Section, Value};
+    use rdrawcraft_doc::{Cell, CellName, Row, Section, Value};
 
     /// A shape whose text is `parts` and whose `Character` rows (`IX` and cells) and `Paragraph` rows are as given.
     fn shape(parts: Vec<TextPart>, characters: &[(u32, &[(&str, f64)])], paragraphs: &[(u32, &[(&str, f64)])]) -> Shape {

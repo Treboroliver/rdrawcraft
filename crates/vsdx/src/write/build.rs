@@ -5,7 +5,7 @@
 //! of `007` is kept in `raw` as it was, and the typed field holds the number; `passthrough.rs`). The patcher uses the same lists to see which
 //! attribute of an element the model changed, so a reader and a writer cannot disagree about what an attribute is.
 //!
-//! **The sheet's half is `diacraft-sheetxml`'s** (`build.rs` there): the cell, row, section and sheet elements and their attributes,
+//! **The sheet's half is `rdrawcraft-sheetxml`'s** (`build.rs` there): the cell, row, section and sheet elements and their attributes,
 //! the unknown nodes put back among them, and the builder of an attribute list. What is this crate's is the elements around a sheet.
 //!
 //! **Order.** New elements are written in the order of R18: `Cell`, `Section`, `Text`, `Data`, `ForeignData`, `Shapes`; cells in the
@@ -16,13 +16,13 @@
 //! **Cells are written as the strings held**: `V` is the text of the value, `F` the text of the formula or its marker, `U` and `E`
 //! verbatim. Nothing is parsed and printed again.
 
-use diacraft_doc::{
+use rdrawcraft_doc::{
     ColorEntry, Connect, Connects, Ext, FaceName, ForeignData, Kept, MAX_SHAPE_DEPTH, Master, OdfDoc, Page, Passthrough, RawNode, Shape, ShapeList,
     Style, Text, TextPart,
 };
-use diacraft_opc::xml::{El, Node};
-use diacraft_sheetxml::build::{AttrBuilder, flag, sheet_is_empty, sheet_nodes, sheet_only_el, text, weave};
-pub(super) use diacraft_sheetxml::build::{Attrs, element, with_prefix};
+use rdrawcraft_opc::xml::{El, Node};
+use rdrawcraft_sheetxml::build::{AttrBuilder, flag, sheet_is_empty, sheet_nodes, sheet_only_el, text, weave};
+pub(super) use rdrawcraft_sheetxml::build::{Attrs, element, with_prefix};
 
 use super::WriteError;
 use crate::limits::Limits;
@@ -31,7 +31,7 @@ use crate::passthrough::node_to_tree;
 // ------------------------------------------------------------------------------------------------------------------------ the room of a part
 
 /// What is left of what the reader takes of **one part**, as the part is made: the items of its tree and the bytes it is written as, at the caps the
-/// read-back of the save holds it to (`Limits::default()`: [`diacraft_opc::xml::XmlLimits::max_nodes`] and [`Limits::max_xml_bytes`]). A model whose shapes hold equal sheets is a
+/// read-back of the save holds it to (`Limits::default()`: [`rdrawcraft_opc::xml::XmlLimits::max_nodes`] and [`Limits::max_xml_bytes`]). A model whose shapes hold equal sheets is a
 /// few megabytes held and, written out shape by shape, a tree of gigabytes (ten thousand shapes of a thousand rows are 100 million items): the writer counts what each shape
 /// makes and stops at the shape that passes a cap, in words, and does not wait for the read-back to find a part it has no room for.
 struct Room {
@@ -170,15 +170,15 @@ pub(super) fn take_kept(kept: &[&Passthrough]) -> Result<(), WriteError> {
     take_room(items, bytes)
 }
 
-/// Takes from the room of the part what the element `el`, kept whole (`windows.xml`, the DiaCraft data), will make as a tree, **before it is made**.
-pub(super) fn take_raw(el: &diacraft_doc::RawElement) -> Result<(), WriteError> {
+/// Takes from the room of the part what the element `el`, kept whole (`windows.xml`, the RDrawCraft data), will make as a tree, **before it is made**.
+pub(super) fn take_raw(el: &rdrawcraft_doc::RawElement) -> Result<(), WriteError> {
     let (items, bytes) = raw_tally(el.children.iter().collect());
     let own = el.attrs.iter().fold(2 * el.name.len() as u64 + 5, |sum, (k, v)| sum.saturating_add((k.len() + v.len() + 4) as u64));
     take_room(items.saturating_add(1).saturating_add(el.attrs.len()), bytes.saturating_add(own))
 }
 
 /// Takes from the room of the part what the properties of a custom properties part will make (each an element of its attributes and of the element that holds its value), **before any is made**.
-pub(super) fn take_properties(list: &[&diacraft_doc::CustomProp]) -> Result<(), WriteError> {
+pub(super) fn take_properties(list: &[&rdrawcraft_doc::CustomProp]) -> Result<(), WriteError> {
     let (mut items, mut bytes) = (0usize, 0u64);
     for prop in list {
         // The `property`, the element of its value and the text in it, and the attributes (the name among them).
@@ -268,9 +268,9 @@ pub(super) fn take_kept_for(kept: Option<&Kept>) -> Result<(), WriteError> {
 }
 
 /// The kept nodes of an element and of its sheet put back among the typed children: in the order the file had them when that is held (`KeptOrder`), else the element's first.
-fn weave_kept(typed: Vec<Node>, own: &Passthrough, sheet: &diacraft_doc::Sheet, order: Option<&Kept>) -> Vec<Node> {
+fn weave_kept(typed: Vec<Node>, own: &Passthrough, sheet: &rdrawcraft_doc::Sheet, order: Option<&Kept>) -> Vec<Node> {
     match order.and_then(|k| k.raw.get("order")) {
-        Some(order) => diacraft_sheetxml::build::weave_ordered(typed, own, &sheet.passthrough, order),
+        Some(order) => rdrawcraft_sheetxml::build::weave_ordered(typed, own, &sheet.passthrough, order),
         None => weave(typed, &[own, &sheet.passthrough]),
     }
 }
@@ -538,7 +538,7 @@ pub(super) fn colors_el_ext(colors: &[ColorEntry], ext: &Ext<OdfDoc>) -> Result<
         if let Some(rest) = rest {
             charge_kept(rest)?;
         }
-        let empty = diacraft_doc::RawAttrs::new();
+        let empty = rdrawcraft_doc::RawAttrs::new();
         let raws = [rest.map_or(&empty, |k| &k.raw)];
         let mut b = AttrBuilder::new(&raws);
         b.typed("IX", Some(c.ix.to_string()));
@@ -589,7 +589,7 @@ pub(super) fn styles_el_ext(styles: &[&Style], ext: &Ext<OdfDoc>) -> Result<El, 
 mod tests {
     use std::sync::Arc;
 
-    use diacraft_doc::{Cell, CellName, Passthrough, Placed, RawAttrs, RawElement, RawNode, Row, Section, Shape, ShapeList, Sheet, Value};
+    use rdrawcraft_doc::{Cell, CellName, Passthrough, Placed, RawAttrs, RawElement, RawNode, Row, Section, Shape, ShapeList, Sheet, Value};
 
     use super::*;
 
@@ -677,15 +677,15 @@ mod tests {
     fn the_kept_content_of_a_page_row_a_master_row_a_style_and_a_picture_is_charged_too() {
         let limits = Limits::default();
         let _room = PartRoom::enter(limits.opc.xml.max_nodes - 100, 0);
-        let mut page = diacraft_doc::Page::new(1, "P");
+        let mut page = rdrawcraft_doc::Page::new(1, "P");
         page.passthrough = kept(1_000);
         assert!(matches!(page_row_el(&page, None), Err(WriteError::Limit(_))), "a page row");
-        let master = diacraft_doc::Master { passthrough: kept(1_000), ..diacraft_doc::Master::default() };
+        let master = rdrawcraft_doc::Master { passthrough: kept(1_000), ..rdrawcraft_doc::Master::default() };
         assert!(matches!(master_row_el(&master, None), Err(WriteError::Limit(_))), "a master row");
-        let style = diacraft_doc::Style { passthrough: kept(1_000), ..diacraft_doc::Style::default() };
+        let style = rdrawcraft_doc::Style { passthrough: kept(1_000), ..rdrawcraft_doc::Style::default() };
         assert!(matches!(style_el(&style), Err(WriteError::Limit(_))), "a style");
         let mut picture = Shape::new(3);
-        picture.foreign = Some(Arc::new(diacraft_doc::ForeignData { passthrough: kept(1_000), ..diacraft_doc::ForeignData::default() }));
+        picture.foreign = Some(Arc::new(rdrawcraft_doc::ForeignData { passthrough: kept(1_000), ..rdrawcraft_doc::ForeignData::default() }));
         assert!(matches!(shape_el(&picture, 0), Err(WriteError::Limit(_))), "the picture of a shape");
     }
 

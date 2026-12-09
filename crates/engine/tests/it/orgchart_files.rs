@@ -1,9 +1,9 @@
 //! What a save keeps of an org chart. The positions (the marker, the Shape Data, the text that shows two of the fields), the links (the glue), the layout cells (the page's
-//! `PlaceStyle`, a manager's `ShapePlaceStyle`) and the picture of a position are the model and ride in every format; each is checked in `.diacraft`, VSDX (the model writer and a save into
+//! `PlaceStyle`, a manager's `ShapePlaceStyle`) and the picture of a position are the model and ride in every format; each is checked in `.rdrawcraft`, VSDX (the model writer and a save into
 //! the file) and `.odg` (the model writer and a save into the file), by reading it back, and a save into another format is checked by the check after a save and loses no class.
 
-use diacraft_engine::Session;
-use diacraft_engine::draw::text_view;
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::text_view;
 use serde_json::{Value, json};
 
 use crate::edit::id_of;
@@ -40,7 +40,7 @@ fn put(s: &mut Session, master: &str, at: (f64, f64)) -> u32 {
 /// → the ids in the order made.
 fn made(s: &mut Session, dir: &Dir, picture: bool) -> Vec<u32> {
     let centre = |s: &Session, id: u32| {
-        let c = diacraft_engine::draw::shape_corners(s.document().unwrap(), 1, id).unwrap();
+        let c = rdrawcraft_engine::draw::shape_corners(s.document().unwrap(), 1, id).unwrap();
         (c.iter().map(|p| p.0).sum::<f64>() / 4.0, c.iter().map(|p| p.1).sum::<f64>() / 4.0)
     };
     let boss = put(s, "executive", (4.25, 9.5));
@@ -77,7 +77,7 @@ fn facts(s: &mut Session) -> Value {
         }
         let id = sel["id"].as_u64().unwrap() as u32;
         let view = text_view(doc, page, id).unwrap();
-        let corners = diacraft_engine::draw::shape_corners(doc, page, id).unwrap();
+        let corners = rdrawcraft_engine::draw::shape_corners(doc, page, id).unwrap();
         let at: Vec<f64> = [corners.iter().map(|p| p.0).sum::<f64>() / 4.0, corners.iter().map(|p| p.1).sum::<f64>() / 4.0]
             .iter()
             .map(|v| (v * 100.0).round() / 100.0)
@@ -99,7 +99,7 @@ fn assert_nothing_differs(saved: &Value) {
 }
 
 #[test]
-fn a_chart_is_kept_by_a_diacraft_save() {
+fn a_chart_is_kept_by_a_rdrawcraft_save() {
     let dir = Dir::new();
     let mut s = blank_session();
     s.pin_clock(Some(PINNED));
@@ -107,10 +107,10 @@ fn a_chart_is_kept_by_a_diacraft_save() {
     let want = facts(&mut s);
     assert_eq!(want["positions"], 6, "{want}");
     assert_eq!(want["links"], 5);
-    let path = dir.path("chart.diacraft");
+    let path = dir.path("chart.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": path }));
     let mut back = opened(&path);
-    assert_eq!(facts(&mut back), want, ".diacraft");
+    assert_eq!(facts(&mut back), want, ".rdrawcraft");
     // The chart is still one: Re-Layout keeps it as it was.
     run(&mut back, "orgchart.relayout", json!({}));
     assert_eq!(facts(&mut back)["shapes"], want["shapes"], "Re-Layout of the reopened chart changes nothing");
@@ -147,24 +147,24 @@ fn and_by_an_odg_written_from_the_model_and_a_save_into_an_odg_file() {
     assert_nothing_differs(&saved);
     let mut back = opened(&path);
     assert_eq!(facts(&mut back), want, ".odg from the model");
-    // A layout glues the connectors anew, which a save into an `.odg` writes: the file holds the chart as it is, and so does Save As `.diacraft`.
+    // A layout glues the connectors anew, which a save into an `.odg` writes: the file holds the chart as it is, and so does Save As `.rdrawcraft`.
     run(&mut back, "orgchart.layout", json!({"layout": "hanging_left"}));
     let into = facts(&mut back);
     run(&mut back, "file.save", json!({}));
     assert_eq!(facts(&mut opened(&path)), into, "the chart saved into the .odg it came from");
-    let native = dir.path("hung.diacraft");
+    let native = dir.path("hung.rdrawcraft");
     run(&mut back, "file.save_as", json!({ "path": native }));
-    assert_eq!(facts(&mut opened(&native)), into, "Save As .diacraft");
+    assert_eq!(facts(&mut opened(&native)), into, "Save As .rdrawcraft");
 }
 
 #[test]
 fn a_chart_saved_across_formats_is_checked_and_loses_no_class() {
-    // The trip .diacraft -> VSDX -> .odg keeps every class the check compares (user cells, shape data, pictures, text).
+    // The trip .rdrawcraft -> VSDX -> .odg keeps every class the check compares (user cells, shape data, pictures, text).
     let dir = Dir::new();
     let mut s = blank_session();
     s.pin_clock(Some(PINNED));
     made(&mut s, &dir, false);
-    let native = dir.path("chart.diacraft");
+    let native = dir.path("chart.rdrawcraft");
     run(&mut s, "file.save_as", json!({ "path": native }));
     let mut from_native = opened(&native);
     for ext in ["vsdx", "odg"] {
@@ -182,13 +182,13 @@ fn a_chart_saved_across_formats_is_checked_and_loses_no_class() {
 #[test]
 fn an_odg_is_not_written_while_a_position_holds_a_picture_and_the_words_say_what_to_do() {
     // A position's picture and its text are one shape, and an `.odg` has no place for the text of a picture frame (the save refuses it, as for any picture with a text on it).
-    // `.diacraft` and VSDX hold it; delete the picture and the chart saves as an `.odg`.
+    // `.rdrawcraft` and VSDX hold it; delete the picture and the chart saves as an `.odg`.
     let dir = Dir::new();
     let mut s = blank_session();
     s.pin_clock(Some(PINNED));
     let ids = made(&mut s, &dir, true);
     let e = s.execute("file.save_as", &json!({ "path": dir.path("pic.odg") })).unwrap_err().to_string();
-    assert!(e.contains("a text on a picture") && e.contains("Nothing was written") && e.contains(".diacraft"), "{e}");
+    assert!(e.contains("a text on a picture") && e.contains("Nothing was written") && e.contains(".rdrawcraft"), "{e}");
     assert!(!dir.files().contains(&"pic.odg".to_owned()), "nothing was written");
     run(&mut s, "orgchart.picture_delete", json!({"id": ids[2]}));
     let saved = run(&mut s, "file.save_as", json!({ "path": dir.path("pic.odg") }));

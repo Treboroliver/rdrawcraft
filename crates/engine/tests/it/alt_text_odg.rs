@@ -44,11 +44,11 @@ fn a_title_edited_in_another_program_is_the_title_here_and_a_save_keeps_the_mark
     checked_clean(&run(&mut s, "file.save_as", json!({ "path": path })));
     let before = content_of(&path);
     assert!(before.contains("<svg:title>Pump P-101</svg:title>"));
-    // Another program changes the title and leaves the rest, DiaCraft's own data included.
+    // Another program changes the title and leaves the rest, RDrawCraft's own data included.
     let edited = before.replace("<svg:title>Pump P-101</svg:title>", "<svg:title>Pump P-102</svg:title>");
     let parts: Vec<(String, Vec<u8>)> = {
         let bytes = std::fs::read(&path).unwrap();
-        let package = diacraft_odg::package::Package::read(&bytes, &diacraft_odg::Limits::default()).unwrap();
+        let package = rdrawcraft_odg::package::Package::read(&bytes, &rdrawcraft_odg::Limits::default()).unwrap();
         package
             .parts()
             .filter(|name| *name != "mimetype" && *name != "META-INF/manifest.xml")
@@ -103,9 +103,9 @@ fn an_instances_text_from_its_master_is_the_text_of_its_shape_in_the_file() {
     let page = first_page(&back);
     let shape_id = ids(&back)[0];
     let d = back.document().unwrap();
-    let at = d.find_shape(diacraft_doc::Owner::Page(page), shape_id).unwrap();
+    let at = d.find_shape(rdrawcraft_doc::Owner::Page(page), shape_id).unwrap();
     let shape = d.shape(&at).unwrap();
-    assert!(shape.sheet.section(&diacraft_doc::SectionKey::new("User", None)).is_none(), "no copy of the master's rows");
+    assert!(shape.sheet.section(&rdrawcraft_doc::SectionKey::new("User", None)).is_none(), "no copy of the master's rows");
     assert_eq!(shape.master, Some(5));
 }
 
@@ -141,13 +141,13 @@ fn many_titled_shapes_save_and_read_back_in_an_odg_file() {
         let at = d.pages.iter().position(|p| p.id == 1).unwrap();
         let page = std::sync::Arc::make_mut(d.pages.get_mut(at).unwrap());
         for i in 0..2_000u32 {
-            let mut shape = diacraft_doc::Shape::new(100 + i);
+            let mut shape = rdrawcraft_doc::Shape::new(100 + i);
             let sheet = std::sync::Arc::make_mut(&mut shape.sheet);
             for (name, value) in [("PinX", 1.0 + f64::from(i % 40) * 0.2), ("PinY", 1.0 + f64::from(i / 40) * 0.1), ("Width", 0.1), ("Height", 0.1)] {
-                sheet.cells.insert(name.into(), diacraft_doc::Cell::constant(diacraft_doc::Value::from_number(value).unwrap()));
+                sheet.cells.insert(name.into(), rdrawcraft_doc::Cell::constant(rdrawcraft_doc::Value::from_number(value).unwrap()));
             }
-            let mut user = diacraft_doc::Section::new("User", None);
-            user.rows.push(std::sync::Arc::new(diacraft_doc::alt_text::standard_row("visAltText", &format!("Shape {i}"))));
+            let mut user = rdrawcraft_doc::Section::new("User", None);
+            user.rows.push(std::sync::Arc::new(rdrawcraft_doc::alt_text::standard_row("visAltText", &format!("Shape {i}"))));
             sheet.sections.push(std::sync::Arc::new(user));
             page.shapes.push(std::sync::Arc::new(shape));
         }

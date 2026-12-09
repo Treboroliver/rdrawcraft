@@ -22,7 +22,7 @@ use egui::{RichText, Sense, Ui, vec2};
 use serde_json::{Value, json};
 
 use super::fields::{Field, Target, label_column};
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 use crate::theme::{self, Tokens, size};
 use crate::work;
 
@@ -101,7 +101,7 @@ fn listing_of(answer: &Value) -> Listing {
     Listing { name: text(answer, "name"), fields, error: None }
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     fn data_pick(&mut self) -> Pick {
         match self.selection_here() {
             None => Pick::Nothing,
@@ -134,7 +134,7 @@ impl DiacraftApp {
                 let listing = self.data_listing(page, id);
                 match listing.name.as_str() {
                     "" => "Shape Data".to_owned(),
-                    name => format!("Shape Data - {}", diacraft_engine::shown(name, 40)),
+                    name => format!("Shape Data - {}", rdrawcraft_engine::shown(name, 40)),
                 }
             }
             Pick::Nothing => "Shape Data - ThePage".to_owned(),

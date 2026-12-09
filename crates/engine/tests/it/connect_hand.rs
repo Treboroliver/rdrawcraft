@@ -1,9 +1,9 @@
 //! A connector's path edited by hand, and Reset Connector.
 
-use diacraft_doc::Document;
-use diacraft_engine::Session;
-use diacraft_engine::draw::{ConnectorPath, PathStyle, connector_path};
-use diacraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
+use rdrawcraft_doc::Document;
+use rdrawcraft_engine::Session;
+use rdrawcraft_engine::draw::{ConnectorPath, PathStyle, connector_path};
+use rdrawcraft_testkit::package::{MasterSpec, PageSpec, VsdxBuilder, shape, shape_with};
 use serde_json::json;
 
 use crate::connect_style::{cell, z_pair};
@@ -221,7 +221,7 @@ fn a_file_connector_of_one_straight_leg_gets_a_jog_at_both_ends_and_keeps_its_la
     // The middle leg of the five is the one at height 3, and the label is centred on it and upright.
     let n = |name: &str| num(d, 20, name);
     let (tx, ty) = (n("TxtPinX"), n("TxtPinY"));
-    let pose = diacraft_engine::draw::Pose {
+    let pose = rdrawcraft_engine::draw::Pose {
         pin: (n("PinX"), n("PinY")),
         loc: (n("LocPinX"), n("LocPinY")),
         angle: n("Angle"),

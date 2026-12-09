@@ -16,12 +16,12 @@
 //! **Cut sends the shapes selected and no more** (ours): a connector glued to a shape that is cut stays, its end a plain point
 //! Where the Delete key takes such connectors with the shapes.
 
-use diacraft_engine::doc::{Document, Owner, Resolver, TextPart};
-use diacraft_engine::draw::shown_parts_with;
-use diacraft_engine::{EngineError, Result};
+use rdrawcraft_engine::doc::{Document, Owner, Resolver, TextPart};
+use rdrawcraft_engine::draw::shown_parts_with;
+use rdrawcraft_engine::{EngineError, Result};
 use serde_json::{Value, json};
 
-use crate::app::DiacraftApp;
+use crate::app::RdrawcraftApp;
 
 /// The most shapes whose labels go to the system clipboard, and the most characters: a selection of thousands is not a text.
 const MAX_LABEL_SHAPES: usize = 2_000;
@@ -145,7 +145,7 @@ fn ids_of(answer: &Value, key: &str) -> Vec<u32> {
         .unwrap_or_default()
 }
 
-impl DiacraftApp {
+impl RdrawcraftApp {
     /// `clipboard.copy`: `edit.copy` of the selection, and the text of its labels for the system clipboard.
     pub(crate) fn clipboard_copy(&mut self) -> Result<()> {
         let (page, ids) = self.selection_target("clipboard.copy")?;

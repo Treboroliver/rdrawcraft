@@ -242,9 +242,9 @@ fn the_filters_skip_every_test_and_fuzz_source_and_no_shipped_file() {
     // The shipped code the scan is for is there to be scanned.
     for scanned in [
         "crates/engine/src/lib.rs",
-        "apps/diacraft/src/main.rs",
+        "apps/rdrawcraft/src/main.rs",
         "xtask/src/main.rs",
-        "apps/diacraft-web/loader.js",
+        "apps/rdrawcraft-web/loader.js",
         "site/download.js",
         ".github/workflows/ci.yml",
     ] {

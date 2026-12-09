@@ -8,7 +8,7 @@
 use egui::{Event, Modifiers, PointerButton, Pos2, Rect};
 use serde_json::json;
 
-use diacraft_ui_egui::ribbon::spec::{CANVAS_MENU, CONNECTOR_MENU, Ctl, LANE_MENU, TabContext, visible_tabs};
+use rdrawcraft_ui_egui::ribbon::spec::{CANVAS_MENU, CONNECTOR_MENU, Ctl, LANE_MENU, TabContext, visible_tabs};
 
 use crate::editing::edit_window;
 use crate::support::{Rest, Window, click, elements_named, move_to, run_command};

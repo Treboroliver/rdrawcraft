@@ -9,9 +9,9 @@
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::Arc;
 
-use diacraft_doc::{Document, Shape, Value};
-use diacraft_odg::package::Package;
-use diacraft_odg::{Limits, OriginalPackage, PackageDiff, ShapeIndex, WriteError, WriteOptions, Written, diff_packages, read, write_with};
+use rdrawcraft_doc::{Document, Shape, Value};
+use rdrawcraft_odg::package::Package;
+use rdrawcraft_odg::{Limits, OriginalPackage, PackageDiff, ShapeIndex, WriteError, WriteOptions, Written, diff_packages, read, write_with};
 
 use crate::build::{DRAWING, package};
 use crate::drawing::{Drawing, NS, close, cm};
@@ -29,12 +29,12 @@ pub fn real(doc: &Document, bytes: &[u8], index: &ShapeIndex) -> Result<Written,
 
 /// A writer that gives the original back: bytes in, bytes out.
 pub fn echo(_doc: &Document, bytes: &[u8], index: &ShapeIndex) -> Result<Written, WriteError> {
-    Ok(Written { bytes: bytes.to_vec(), index: index.clone(), notes: Vec::new(), edited: false, work: diacraft_odg::WriteWork::default() })
+    Ok(Written { bytes: bytes.to_vec(), index: index.clone(), notes: Vec::new(), edited: false, work: rdrawcraft_odg::WriteWork::default() })
 }
 
 /// An echo that also says it edited (review): bytes in, bytes out, and `edited: true`. A case that checks only the flag passes it.
 pub fn echo_says_edited(_doc: &Document, bytes: &[u8], index: &ShapeIndex) -> Result<Written, WriteError> {
-    Ok(Written { bytes: bytes.to_vec(), index: index.clone(), notes: Vec::new(), edited: true, work: diacraft_odg::WriteWork::default() })
+    Ok(Written { bytes: bytes.to_vec(), index: index.clone(), notes: Vec::new(), edited: true, work: rdrawcraft_odg::WriteWork::default() })
 }
 
 /// A drawing read: its bytes, the model and the index.
@@ -58,7 +58,7 @@ pub fn open(d: &Drawing) -> Open {
 /// of address space), and print on a `READBACK` line what the file read as: its items and its pictures.
 #[cfg(target_os = "linux")]
 pub fn assert_reads_back(what: &str, bytes: &[u8]) {
-    let (read, report) = diacraft_odg::read_partial(bytes, &Limits::default());
+    let (read, report) = rdrawcraft_odg::read_partial(bytes, &Limits::default());
     println!(
         "\nREADBACK {what} class={} items={} media={} file={}",
         read.as_ref().err().map_or("read", |e| e.class()),
@@ -175,11 +175,11 @@ fn move_changes_only_that_shapes_svg_x_and_svg_y(save: &Saver) {
     assert_eq!(changed.len(), 1, "{changed:?}");
     assert!(changed[0].0.ends_with("draw:custom-shape[2]"), "{changed:?}");
     assert_eq!(changed[0].1, ["svg:x", "svg:y"]);
-    // `meta.xml` has the generator of DiaCraft and keeps the creation date and the title; the thumbnail is the picture passed.
+    // `meta.xml` has the generator of RDrawCraft and keeps the creation date and the title; the thumbnail is the picture passed.
     only_bookkeeping_changed_beside_content(&diff);
     let (meta_before, meta_after) = (part(&o.bytes, "meta.xml"), part(&saved.bytes, "meta.xml"));
     let (from, to) = (meta_after.find("<meta:generator>").unwrap() + "<meta:generator>".len(), meta_after.find("</meta:generator>").unwrap());
-    assert!(meta_after[from..to].starts_with("DiaCraft/"), "{meta_after}");
+    assert!(meta_after[from..to].starts_with("RDrawCraft/"), "{meta_after}");
     assert_eq!(format!("{}TestWriter/9$Linux{}", &meta_after[..from], &meta_after[to..]), meta_before, "only the generator's text changed");
     assert_eq!(&saved.bytes[..38], &o.bytes[..38], "mimetype is still first and stored");
     assert!(Package::read(&saved.bytes, &Limits::default()).unwrap().mimetype_regular());
@@ -222,7 +222,7 @@ fn resize_and_rotate_change_only_owned_attributes(save: &Saver) {
         // A shape read with no turn has no `Angle` cell: the cell is made.
         Arc::make_mut(&mut s.sheet)
             .cells
-            .insert(diacraft_doc::CellName::new("Angle"), diacraft_doc::Cell::constant(Value::from_number(angle).unwrap()));
+            .insert(rdrawcraft_doc::CellName::new("Angle"), rdrawcraft_doc::Cell::constant(Value::from_number(angle).unwrap()));
         (num_of(s, "PinX"), num_of(s, "PinY"))
     };
     let turned = save(&o.doc, &o.bytes, &o.index).unwrap();
@@ -606,5 +606,5 @@ pub fn echo_control(cases: &[Case]) {
 /// Sets the number a cell of a new shape holds, adding the cell when it has none.
 pub fn set_num_new(shape: &mut Shape, cell: &str, value: f64) {
     let sheet = Arc::make_mut(&mut shape.sheet);
-    sheet.cells.insert(diacraft_doc::CellName::new(cell), diacraft_doc::Cell::constant(Value::from_number(value).expect("a number")));
+    sheet.cells.insert(rdrawcraft_doc::CellName::new(cell), rdrawcraft_doc::Cell::constant(Value::from_number(value).expect("a number")));
 }

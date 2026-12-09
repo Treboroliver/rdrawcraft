@@ -4,8 +4,8 @@
 
 use std::path::{Path, PathBuf};
 
-use diacraft_fonts::synth::SynthFont;
-use diacraft_fonts::{FontDb, ShapeParams, xdg_font_dirs};
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_fonts::{FontDb, ShapeParams, xdg_font_dirs};
 
 use crate::{BOLD, REGULAR};
 
@@ -17,7 +17,7 @@ pub struct Dir(pub PathBuf);
 
 impl Dir {
     pub fn new(name: &str) -> Dir {
-        let dir = std::env::temp_dir().join(format!("diacraft-fonts-bound-{name}-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("rdrawcraft-fonts-bound-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         Dir(dir)
@@ -242,7 +242,7 @@ fn a_name_in_a_font_is_cut_before_anything_lower_cases_it_and_is_found_by_the_na
     assert_eq!(db.add_font_data(font(&long).build()).added, 1);
     assert_eq!(db.families().first().map(|f| f.chars().count()), Some(256));
     assert!(db.has_family(&long));
-    assert_eq!(db.families().first().map(|f| diacraft_fonts::standin::key(f).chars().count()), Some(256));
+    assert_eq!(db.families().first().map(|f| rdrawcraft_fonts::standin::key(f).chars().count()), Some(256));
 }
 
 #[test]

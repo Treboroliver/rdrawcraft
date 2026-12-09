@@ -22,8 +22,8 @@
 
 use std::collections::{HashMap, HashSet};
 
-use diacraft_doc::{CellAddr, Document, Owner, RowKey, ShapeRef, ShapeType, SheetRef};
 use kurbo::{BezPath, PathEl, Shape as _};
+use rdrawcraft_doc::{CellAddr, Document, Owner, RowKey, ShapeRef, ShapeType, SheetRef};
 
 use super::layers::{Layer, MemberBudget, read_layers, shape_layers_worked, standing_of};
 use super::{Problem, Reader, require_page, units_per_inch};
@@ -191,7 +191,7 @@ pub struct Choices {
 // ---------------------------------------------------------------------------------------------------------------------- what a shape is
 
 /// The type of a shape: `None` for one the file gives none (a `Type` it does not name, or a picture with no `ForeignData`).
-fn kind_of(shape: &diacraft_doc::Shape) -> Option<Kind> {
+fn kind_of(shape: &rdrawcraft_doc::Shape) -> Option<Kind> {
     match &shape.kind {
         ShapeType::Guide => Some(Kind::Guide),
         ShapeType::Group => Some(Kind::Group),
@@ -203,7 +203,7 @@ fn kind_of(shape: &diacraft_doc::Shape) -> Option<Kind> {
 
 /// The type of a picture or an object: its `ForeignType`, else what its picture is (`Bitmap`, `Metafile` and `EnhMetaFile`,
 /// `Object`, `Ink`).
-fn foreign_kind(shape: &diacraft_doc::Shape) -> Option<Kind> {
+fn foreign_kind(shape: &rdrawcraft_doc::Shape) -> Option<Kind> {
     let data = shape.foreign.as_ref()?;
     match data.attr("ForeignType") {
         Some("Bitmap") => Some(Kind::Bitmap),

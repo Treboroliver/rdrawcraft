@@ -1,8 +1,8 @@
 //! What the threads of a save cost and buy. **Timed, so `#[ignore]`d**: run by hand, alone, in a release build, one process for each thread count (the count is the engine's, from
-//! `DIACRAFT_THREADS`, read once for a process),
-//! `PAR_FORMAT=diacraft PAR_SHAPES=12000 DIACRAFT_THREADS=4 cargo test --release -p diacraft-engine --test it -- --ignored par_save_times --nocapture --test-threads=1`.
-//! `PAR_FORMAT` is `vsdx` (a save into the file it was read from, after an edit of the first shape of each page, or of every shape with `PAR_EDIT=all`), `diacraft` (the same drawing saved as `.diacraft`), `odg` (a drawing read from an `.odg`
-//! and saved into it) or `pictures` (a drawing that holds large pictures, saved as `.diacraft`); `PAR_SHAPES` the shapes, in three pages, and `PAR_RUNS` the runs (five). It prints the
+//! `RDRAWCRAFT_THREADS`, read once for a process),
+//! `PAR_FORMAT=rdrawcraft PAR_SHAPES=12000 RDRAWCRAFT_THREADS=4 cargo test --release -p rdrawcraft-engine --test it -- --ignored par_save_times --nocapture --test-threads=1`.
+//! `PAR_FORMAT` is `vsdx` (a save into the file it was read from, after an edit of the first shape of each page, or of every shape with `PAR_EDIT=all`), `rdrawcraft` (the same drawing saved as `.rdrawcraft`), `odg` (a drawing read from an `.odg`
+//! and saved into it) or `pictures` (a drawing that holds large pictures, saved as `.rdrawcraft`); `PAR_SHAPES` the shapes, in three pages, and `PAR_RUNS` the runs (five). It prints the
 //! least of the runs, the machine's load before and after, and the size of the file written (`PAR_FRESH=1` opens the drawing in a session of its own before each run: every run is a first save).
 //!
 //! **The file is the same bytes at any thread count** ([`the_saves_of_each_format_are_the_same_bytes_at_any_thread_count`]): each count is a child process of its own (the count is read from the
@@ -12,9 +12,9 @@ use std::process::Command;
 use std::sync::Arc;
 use std::time::Instant;
 
-use diacraft_doc::{Cell, CellName, Value};
-use diacraft_engine::{EngineError, Session};
-use diacraft_testkit::package::{PageSpec, Pkg, VsdxBuilder};
+use rdrawcraft_doc::{Cell, CellName, Value};
+use rdrawcraft_engine::{EngineError, Session};
+use rdrawcraft_testkit::package::{PageSpec, Pkg, VsdxBuilder};
 use serde_json::json;
 
 use crate::native_common::{Dir, PINNED};
@@ -121,10 +121,10 @@ fn how<T>(result: &Result<T, EngineError>) -> String {
 fn scenario(format: &str, shapes: u32, pages: u32) -> (Vec<u8>, &'static str, &'static str) {
     match format {
         "vsdx" => (vsdx_with(shapes, pages, 0, 0), "a.vsdx", "a.vsdx"),
-        "diacraft" => (vsdx_with(shapes, pages, 0, 0), "a.vsdx", "out.diacraft"),
+        "rdrawcraft" => (vsdx_with(shapes, pages, 0, 0), "a.vsdx", "out.rdrawcraft"),
         "pictures" => {
             let env = |key: &str, default: usize| std::env::var(key).ok().and_then(|v| v.parse().ok()).unwrap_or(default);
-            (vsdx_with(shapes / 10, pages, env("PAR_PICTURES", 8), env("PAR_PICTURE_BYTES", 16 << 20)), "a.vsdx", "out.diacraft")
+            (vsdx_with(shapes / 10, pages, env("PAR_PICTURES", 8), env("PAR_PICTURE_BYTES", 16 << 20)), "a.vsdx", "out.rdrawcraft")
         }
         "odg" => (odg_with(shapes as usize, pages as usize), "a.odg", "a.odg"),
         other => panic!("no scenario {other}"),
@@ -135,7 +135,7 @@ fn scenario(format: &str, shapes: u32, pages: u32) -> (Vec<u8>, &'static str, &'
 #[ignore = "timed: run by hand, alone, in a release build, with the scenario in the environment"]
 fn par_save_times() {
     let env = |key: &str, default: &str| std::env::var(key).unwrap_or_else(|_| default.to_owned());
-    let format = env("PAR_FORMAT", "diacraft");
+    let format = env("PAR_FORMAT", "rdrawcraft");
     let shapes: u32 = env("PAR_SHAPES", "12000").parse().unwrap();
     let pages: u32 = env("PAR_PAGES", "3").parse().unwrap();
     let runs: usize = env("PAR_RUNS", "5").parse().unwrap();
@@ -170,7 +170,7 @@ fn par_save_times() {
     let least = times.iter().copied().fold(f64::INFINITY, f64::min);
     println!(
         "PAR_TIME format={format} shapes={shapes} pages={pages} threads={} best_ms={least:.0} all={:?} load_before={before:.1} load_after={:.1} bytes={size}",
-        std::env::var("DIACRAFT_THREADS").unwrap_or_else(|_| "default".to_owned()),
+        std::env::var("RDRAWCRAFT_THREADS").unwrap_or_else(|_| "default".to_owned()),
         times.iter().map(|t| t.round() as u64).collect::<Vec<_>>(),
         load()
     );
@@ -182,7 +182,7 @@ fn par_save_times() {
 fn par_save_digest() {
     use std::hash::{Hash, Hasher};
     let env = |key: &str, default: &str| std::env::var(key).unwrap_or_else(|_| default.to_owned());
-    let format = env("PAR_FORMAT", "diacraft");
+    let format = env("PAR_FORMAT", "rdrawcraft");
     let (shapes, pages): (u32, u32) = (env("PAR_SHAPES", "1200").parse().unwrap(), env("PAR_PAGES", "4").parse().unwrap());
     let (source, name, target) = scenario(&format, shapes, pages);
     let dir = Dir::new();
@@ -205,14 +205,14 @@ fn par_save_digest() {
 #[test]
 fn the_saves_of_each_format_are_the_same_bytes_at_any_thread_count() {
     let exe = std::env::current_exe().expect("the path of this test binary");
-    for (format, extra) in [("vsdx", None), ("diacraft", None), ("pictures", Some(("PAR_PICTURE_BYTES", "1500000")))] {
+    for (format, extra) in [("vsdx", None), ("rdrawcraft", None), ("pictures", Some(("PAR_PICTURE_BYTES", "1500000")))] {
         let mut seen: Vec<(String, String)> = Vec::new();
         for threads in ["1", "2", "7", "31"] {
             let mut child = Command::new(&exe);
             child
                 .args(["--exact", "par_save::par_save_digest", "--ignored", "--nocapture", "--test-threads=1"])
                 .env("PAR_FORMAT", format)
-                .env("DIACRAFT_THREADS", threads);
+                .env("RDRAWCRAFT_THREADS", threads);
             if let Some((key, value)) = extra {
                 child.env(key, value).env("PAR_PICTURES", "5");
             }
@@ -229,25 +229,25 @@ fn the_saves_of_each_format_are_the_same_bytes_at_any_thread_count() {
     }
 }
 
-/// The counts of threads of the process it runs in, printed for [`the_frame_the_save_and_the_open_read_diacraft_threads_alike`]: the renderer's (`diacraft_render::default_threads`, and what
-/// a frame takes of it), the save's (`diacraft_engine::threads::save_threads`, and what a save that holds nothing more takes of it), and the open's (`diacraft_container::par::default_threads`,
+/// The counts of threads of the process it runs in, printed for [`the_frame_the_save_and_the_open_read_rdrawcraft_threads_alike`]: the renderer's (`rdrawcraft_render::default_threads`, and what
+/// a frame takes of it), the save's (`rdrawcraft_engine::threads::save_threads`, and what a save that holds nothing more takes of it), and the open's (`rdrawcraft_container::par::default_threads`,
 /// which the engine's `open_threads` is).
 #[test]
-#[ignore = "run by `the_frame_the_save_and_the_open_read_diacraft_threads_alike`: alone it prints the counts of its own process"]
+#[ignore = "run by `the_frame_the_save_and_the_open_read_rdrawcraft_threads_alike`: alone it prints the counts of its own process"]
 fn par_thread_counts() {
-    let frame = diacraft_render::default_threads();
-    let frame_takes = diacraft_render::Parallel::with_threads(frame).usable_threads();
-    let save = diacraft_engine::threads::save_threads();
-    let save_takes = diacraft_engine::threads::save_threads_within(0);
-    let open = diacraft_container::par::default_threads();
+    let frame = rdrawcraft_render::default_threads();
+    let frame_takes = rdrawcraft_render::Parallel::with_threads(frame).usable_threads();
+    let save = rdrawcraft_engine::threads::save_threads();
+    let save_takes = rdrawcraft_engine::threads::save_threads_within(0);
+    let open = rdrawcraft_container::par::default_threads();
     println!("COUNTS {frame} {frame_takes} {save} {save_takes} {open}");
 }
 
-/// A frame, a save and an open read `DIACRAFT_THREADS` by one function (`diacraft_container::par::default_threads`). **They come to the
+/// A frame, a save and an open read `RDRAWCRAFT_THREADS` by one function (`rdrawcraft_container::par::default_threads`). **They come to the
 /// same count for every setting**: the cores less one when it is unset or no whole number, held to 1 to 64, and 1 (the single-threaded way) for 0 and 1. Each setting is a child process: a
 /// test does not set the environment of its own process.
 #[test]
-fn the_frame_the_save_and_the_open_read_diacraft_threads_alike() {
+fn the_frame_the_save_and_the_open_read_rdrawcraft_threads_alike() {
     let exe = std::env::current_exe().expect("the path of this test binary");
     let cores = std::thread::available_parallelism().map_or(1, std::num::NonZeroUsize::get);
     let unset = cores.saturating_sub(1).clamp(1, 64);
@@ -269,8 +269,8 @@ fn the_frame_the_save_and_the_open_read_diacraft_threads_alike() {
         let mut child = Command::new(&exe);
         child.args(["--exact", "par_save::par_thread_counts", "--ignored", "--nocapture", "--test-threads=1"]);
         match setting {
-            Some(value) => child.env("DIACRAFT_THREADS", value),
-            None => child.env_remove("DIACRAFT_THREADS"),
+            Some(value) => child.env("RDRAWCRAFT_THREADS", value),
+            None => child.env_remove("RDRAWCRAFT_THREADS"),
         };
         let out = child.output().expect("run the child");
         let stdout = String::from_utf8_lossy(&out.stdout).into_owned();
@@ -291,15 +291,15 @@ fn the_frame_the_save_and_the_open_read_diacraft_threads_alike() {
 #[test]
 #[ignore = "run by `under_an_address_limit_a_frame_and_a_save_are_held_by_the_rule_of_an_open` under `ulimit -v`"]
 fn par_thread_room() {
-    let frame = diacraft_render::Parallel::with_threads(31);
+    let frame = rdrawcraft_render::Parallel::with_threads(31);
     let room = frame.room();
     let frame_takes = frame.usable_threads();
-    let save_takes = diacraft_engine::threads::save_threads_within(room);
-    let rule = diacraft_container::spare::threads_fit(31, room);
+    let save_takes = rdrawcraft_engine::threads::save_threads_within(room);
+    let rule = rdrawcraft_container::spare::threads_fit(31, room);
     println!("ROOM {frame_takes} {save_takes} {rule}");
 }
 
-/// **Under an address-space limit a frame and a save take the threads the rule of an open gives** (`diacraft_container::spare::threads_fit`: 192 MiB a thread in an eighth of what
+/// **Under an address-space limit a frame and a save take the threads the rule of an open gives** (`rdrawcraft_container::spare::threads_fit`: 192 MiB a thread in an eighth of what
 /// the limit leaves beside the address space in use and the work's own room). A frame that took half of what was left at 80 MiB a thread drew the thumbnail of an `.odg` on threads whose
 /// arenas the save after it needed, and the save aborted (`odg_memory`, 50,000 new shapes on 31 threads). Each limit is a child process of its own.
 #[test]
@@ -311,7 +311,7 @@ fn under_an_address_limit_a_frame_and_a_save_are_held_by_the_rule_of_an_open() {
     let exe = std::env::current_exe().expect("the path of this test binary");
     for (limit_kib, fewest, most) in [(3_000_000u64, 1usize, 2usize), (16_000_000, 2, 30)] {
         let script = format!("ulimit -v {limit_kib} && exec \"$0\" --exact par_save::par_thread_room --ignored --nocapture --test-threads=1");
-        let out = Command::new("/bin/sh").arg("-c").arg(script).arg(&exe).env("DIACRAFT_THREADS", "31").output().expect("run /bin/sh");
+        let out = Command::new("/bin/sh").arg("-c").arg(script).arg(&exe).env("RDRAWCRAFT_THREADS", "31").output().expect("run /bin/sh");
         let stdout = String::from_utf8_lossy(&out.stdout).into_owned();
         assert!(out.status.success(), "{limit_kib} KiB: the child failed:\n{stdout}\n{}", String::from_utf8_lossy(&out.stderr));
         let line = stdout.lines().find_map(|l| l.split_once("ROOM ").map(|(_, rest)| rest)).expect("a ROOM line");

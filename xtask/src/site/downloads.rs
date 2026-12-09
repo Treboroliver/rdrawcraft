@@ -13,8 +13,8 @@ pub(super) const WORKFLOW: &str = ".github/workflows/release.yml";
 /// The most the workflow's text may be.
 const MAX_WORKFLOW: u64 = 512 * 1024;
 
-/// The files the release workflow's checksums job expects in the release, as patterns with `{version}` for the version (the tag without its `v`): each `"diacraft-$VERSION-..."` word of its
-/// `expected=$(printf ... | sort` command. **The MCP bundles are not in it**: their words start `"diacraft-mcp-$VERSION-..."`, they are files of the release and no download of the
+/// The files the release workflow's checksums job expects in the release, as patterns with `{version}` for the version (the tag without its `v`): each `"rdrawcraft-$VERSION-..."` word of its
+/// `expected=$(printf ... | sort` command. **The MCP bundles are not in it**: their words start `"rdrawcraft-mcp-$VERSION-..."`, they are files of the release and no download of the
 /// site (the site shows no button for one), and `xtask::mcp::BUNDLES` and a test of the workflow hold them to the same list.
 pub(super) fn listed(workflow: &str) -> Result<Vec<String>, String> {
     let start =
@@ -25,11 +25,11 @@ pub(super) fn listed(workflow: &str) -> Result<Vec<String>, String> {
         .get(..end)
         .unwrap_or("")
         .split('"')
-        .filter(|word| word.starts_with("diacraft-$VERSION-"))
+        .filter(|word| word.starts_with("rdrawcraft-$VERSION-"))
         .map(|word| word.replace("$VERSION", "{version}"))
         .collect();
     if names.is_empty() {
-        return Err("the checksums job of the release workflow lists no file (`\"diacraft-$VERSION-...\"`)".into());
+        return Err("the checksums job of the release workflow lists no file (`\"rdrawcraft-$VERSION-...\"`)".into());
     }
     Ok(names)
 }
@@ -106,9 +106,9 @@ mod tests {
     steps:
       - run: |
           expected=$(printf '%s\n' \
-            "diacraft-$VERSION-linux-x86_64.tar.gz" "diacraft-$VERSION-linux-aarch64.tar.gz" \
-            "diacraft-$VERSION-macos-arm64.dmg" "diacraft-$VERSION-macos-x86_64.dmg" \
-            "diacraft-mcp-$VERSION-linux-x86_64.mcpb" | sort | tr '\n' ' ' | sed 's/ $//')
+            "rdrawcraft-$VERSION-linux-x86_64.tar.gz" "rdrawcraft-$VERSION-linux-aarch64.tar.gz" \
+            "rdrawcraft-$VERSION-macos-arm64.dmg" "rdrawcraft-$VERSION-macos-x86_64.dmg" \
+            "rdrawcraft-mcp-$VERSION-linux-x86_64.mcpb" | sort | tr '\n' ' ' | sed 's/ $//')
           found=$(cd downloads && ls | sort)
 "#;
 
@@ -118,7 +118,8 @@ mod tests {
         fn new(workflow: &str) -> Self {
             use std::sync::atomic::{AtomicUsize, Ordering};
             static NEXT: AtomicUsize = AtomicUsize::new(0);
-            let path = std::env::temp_dir().join(format!("diacraft-site-downloads-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+            let path =
+                std::env::temp_dir().join(format!("rdrawcraft-site-downloads-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
             fs::create_dir_all(path.join(".github/workflows")).unwrap();
             fs::create_dir_all(path.join("site")).unwrap();
             fs::write(path.join(".github/workflows/release.yml"), workflow).unwrap();
@@ -136,10 +137,10 @@ mod tests {
     fn settings() -> Settings {
         let mut assets: std::collections::BTreeMap<String, String> = DOWNLOADS.iter().map(|id| ((*id).to_owned(), String::new())).collect();
         for (id, name) in [
-            ("linux-x86_64-targz", "diacraft-{version}-linux-x86_64.tar.gz"),
-            ("linux-arm64-targz", "diacraft-{version}-linux-aarch64.tar.gz"),
-            ("macos-arm64-dmg", "diacraft-{version}-macos-arm64.dmg"),
-            ("macos-x86_64-dmg", "diacraft-{version}-macos-x86_64.dmg"),
+            ("linux-x86_64-targz", "rdrawcraft-{version}-linux-x86_64.tar.gz"),
+            ("linux-arm64-targz", "rdrawcraft-{version}-linux-aarch64.tar.gz"),
+            ("macos-arm64-dmg", "rdrawcraft-{version}-macos-arm64.dmg"),
+            ("macos-x86_64-dmg", "rdrawcraft-{version}-macos-x86_64.dmg"),
         ] {
             assets.insert(id.to_owned(), name.to_owned());
         }
@@ -169,10 +170,10 @@ mod tests {
         assert_eq!(
             listed(WORKFLOW).unwrap(),
             [
-                "diacraft-{version}-linux-x86_64.tar.gz",
-                "diacraft-{version}-linux-aarch64.tar.gz",
-                "diacraft-{version}-macos-arm64.dmg",
-                "diacraft-{version}-macos-x86_64.dmg"
+                "rdrawcraft-{version}-linux-x86_64.tar.gz",
+                "rdrawcraft-{version}-linux-aarch64.tar.gz",
+                "rdrawcraft-{version}-macos-arm64.dmg",
+                "rdrawcraft-{version}-macos-x86_64.dmg"
             ]
         );
         // An MCP bundle of the list is a file of the release and no download of the site: the four are all the list gives.
@@ -180,10 +181,10 @@ mod tests {
         // A word named by the tag (`$NAME`, which the file names were made of before a change) is no file of the list.
         for bad in [
             "",
-            "expected=$(printf '%s\\n' \"diacraft-$VERSION-a\"",
+            "expected=$(printf '%s\\n' \"rdrawcraft-$VERSION-a\"",
             "expected=$(printf '%s\\n' \"a\" \"b\" | sort",
             "expected=$(printf | sort",
-            "expected=$(printf '%s\\n' \"diacraft-$NAME-a\" | sort",
+            "expected=$(printf '%s\\n' \"rdrawcraft-$NAME-a\" | sort",
         ] {
             assert!(listed(bad).is_err(), "{bad:?}");
         }
@@ -203,15 +204,15 @@ mod tests {
     fn an_asset_the_workflow_does_not_list_is_refused_where_site_json_names_it() {
         let root = Root::new(WORKFLOW);
         let mut settings = settings();
-        settings.assets.insert("linux-arm64-deb".into(), "diacraft-{version}-linux-aarch64.deb".into());
+        settings.assets.insert("linux-arm64-deb".into(), "rdrawcraft-{version}-linux-aarch64.deb".into());
         let error = check(&root.0, &root.0.join("site"), &settings, &pages(&root, "")).unwrap_err();
         assert!(error.contains("assets.linux-arm64-deb") && error.contains("does not list"), "{error}");
         // A name made with the tag, which has the `v`, is another file than the one made with the version; so is the CPU in the words the names had before.
         settings.assets.insert("linux-arm64-deb".into(), String::new());
-        settings.assets.insert("linux-arm64-targz".into(), "diacraft-{tag}-linux-aarch64.tar.gz".into());
+        settings.assets.insert("linux-arm64-targz".into(), "rdrawcraft-{tag}-linux-aarch64.tar.gz".into());
         let error = check(&root.0, &root.0.join("site"), &settings, &pages(&root, "")).unwrap_err();
         assert!(error.contains("assets.linux-arm64-targz"), "{error}");
-        settings.assets.insert("linux-arm64-targz".into(), "diacraft-{version}-linux-arm64.tar.gz".into());
+        settings.assets.insert("linux-arm64-targz".into(), "rdrawcraft-{version}-linux-arm64.tar.gz".into());
         let error = check(&root.0, &root.0.join("site"), &settings, &pages(&root, "")).unwrap_err();
         assert!(error.contains("assets.linux-arm64-targz"), "{error}");
     }
@@ -225,7 +226,7 @@ mod tests {
             // The page of the latest release, which was the link before a change.
             (
                 good.replace(
-                    &direct_address(&settings, "diacraft-{version}-linux-aarch64.tar.gz"),
+                    &direct_address(&settings, "rdrawcraft-{version}-linux-aarch64.tar.gz"),
                     "https://github.com/owner/drawing/releases/latest",
                 ),
                 "not a file of the release v0.2.0",
@@ -237,13 +238,13 @@ mod tests {
             // A file the workflow does not list.
             (good.replace("linux-aarch64.tar.gz", "linux-aarch64.tar.xz"), "does not list"),
             // The name the file had before a change, with the tag's `v` and the CPU as the site says it: the release has no such file.
-            (good.replace("diacraft-0.2.0-linux-aarch64.tar.gz", "diacraft-v0.2.0-linux-arm64.tar.gz"), "does not list"),
+            (good.replace("rdrawcraft-0.2.0-linux-aarch64.tar.gz", "rdrawcraft-v0.2.0-linux-arm64.tar.gz"), "does not list"),
             // A file in a folder under the release's, a query and a fragment.
-            (good.replace("/diacraft-0.2.0-linux", "/x/diacraft-0.2.0-linux"), "not a file of the release v0.2.0"),
+            (good.replace("/rdrawcraft-0.2.0-linux", "/x/rdrawcraft-0.2.0-linux"), "not a file of the release v0.2.0"),
             (good.replace(".tar.gz\"", ".tar.gz?raw=1\""), "not a file of the release v0.2.0"),
             (good.replace(".tar.gz\"", ".tar.gz#x\""), "not a file of the release v0.2.0"),
             // No file name at all.
-            (good.replace("diacraft-0.2.0-linux-aarch64.tar.gz", ""), "not a file of the release v0.2.0"),
+            (good.replace("rdrawcraft-0.2.0-linux-aarch64.tar.gz", ""), "not a file of the release v0.2.0"),
         ] {
             let error = check(&root.0, &root.0.join("site"), &settings, &pages(&root, &bad)).unwrap_err();
             assert!(error.contains(said), "{bad}: {error}");
@@ -262,11 +263,11 @@ mod tests {
     #[test]
     fn a_file_that_came_with_a_later_release_is_not_linked_by_the_pages_made_for_an_earlier_one() {
         let root = Root::new(
-            "name: Release\n  checksums:\n    steps:\n      - run: |\n          expected=$(printf '%s\\n' \"diacraft-$VERSION-linux-x86_64.rpm\" | sort | tr '\\n' ' ')\n",
+            "name: Release\n  checksums:\n    steps:\n      - run: |\n          expected=$(printf '%s\\n' \"rdrawcraft-$VERSION-linux-x86_64.rpm\" | sort | tr '\\n' ' ')\n",
         );
         let mut settings = settings();
         settings.assets.values_mut().for_each(String::clear);
-        let rpm = "diacraft-{version}-linux-x86_64.rpm";
+        let rpm = "rdrawcraft-{version}-linux-x86_64.rpm";
         settings.assets.insert("linux-x86_64-rpm".into(), rpm.into());
         let anchor =
             |href: &str| format!(r#"<a data-repo="/releases/download" href="{href}" data-download="linux-x86_64-rpm" data-asset="{rpm}">x</a>"#);

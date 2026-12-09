@@ -1,18 +1,18 @@
-//! APPID: a `.diacraft` file that a build made before the id moved to `diacraft.app` wrote (its namespace is `urn:io.github.one_bit.diacraft:extension`) opens as it did, is written again
-//! in the current namespace only, and a package that holds both reads as one drawing. The file is the one `main` at 3f696318 wrote (`diacraft_testkit::old_namespace`), not one
+//! APPID: a `.rdrawcraft` file that a build made before the id moved to `diacraft.app` wrote (its namespace is `urn:io.github.one_bit.diacraft:extension`) opens as it did, is written again
+//! in the current namespace only, and a package that holds both reads as one drawing. The file is the one `main` at 3f696318 wrote (`rdrawcraft_testkit::old_namespace`), not one
 //! this code built by hand; the files of the other kind that the tests make are the same file's parts, put in the current namespace or half of them.
 
-use diacraft_container::zip::{Archive, ArchiveWriter, Method};
-use diacraft_container::{Limits as ContainerLimits, Work};
-use diacraft_native::{Limits, Previous, WriteOptions, read, write};
-use diacraft_testkit::old_namespace::{DRAWING_DIACRAFT, OLD_NAMESPACE, file, parts};
+use rdrawcraft_container::zip::{Archive, ArchiveWriter, Method};
+use rdrawcraft_container::{Limits as ContainerLimits, Work};
+use rdrawcraft_native::{Limits, Previous, WriteOptions, read, write};
+use rdrawcraft_testkit::old_namespace::{DRAWING_RDRAWCRAFT, OLD_NAMESPACE, file, parts};
 
 use crate::util::NS;
 
 /// The archive of the old file's parts, each put through `change` (its name and text), written by the container's writer: its headers are the ones a save copies an entry from.
 fn archive(change: impl Fn(&str, String) -> String) -> Vec<u8> {
     let mut out = ArchiveWriter::new();
-    for (name, bytes) in parts(DRAWING_DIACRAFT) {
+    for (name, bytes) in parts(DRAWING_RDRAWCRAFT) {
         match String::from_utf8(bytes) {
             Ok(text) if name == "mimetype" => out.add(&name, text.as_bytes(), Method::Stored).unwrap(),
             Ok(text) => out.add(&name, change(&name, text).as_bytes(), Method::Deflated).unwrap(),
@@ -36,7 +36,7 @@ fn texts(bytes: &[u8]) -> Vec<(String, String)> {
 #[test]
 fn the_file_a_build_before_the_move_wrote_holds_the_old_namespace_in_every_part_of_the_model() {
     let held: Vec<String> =
-        texts(&file(DRAWING_DIACRAFT)).into_iter().filter(|(_, text)| text.contains(OLD_NAMESPACE)).map(|(name, _)| name).collect();
+        texts(&file(DRAWING_RDRAWCRAFT)).into_iter().filter(|(_, text)| text.contains(OLD_NAMESPACE)).map(|(name, _)| name).collect();
     for expected in ["manifest.xml", "document.xml", "state.xml", "pages/page1.xml", "masters/master1.xml"] {
         assert!(held.iter().any(|n| n == expected), "{expected} is in the old namespace: {held:?}");
     }
@@ -44,7 +44,7 @@ fn the_file_a_build_before_the_move_wrote_holds_the_old_namespace_in_every_part_
 
 #[test]
 fn a_drawing_of_the_old_namespace_opens_as_the_drawing_of_the_current_one() {
-    let (old, opened_old) = read(&file(DRAWING_DIACRAFT), &Limits::default()).unwrap();
+    let (old, opened_old) = read(&file(DRAWING_RDRAWCRAFT), &Limits::default()).unwrap();
     let current = archive(|_, text| text.replace(OLD_NAMESPACE, NS));
     let (new, opened_new) = read(&current, &Limits::default()).unwrap();
     assert!(old == new, "the same drawing, whichever namespace its parts are in");
@@ -57,7 +57,7 @@ fn a_drawing_of_the_old_namespace_opens_as_the_drawing_of_the_current_one() {
 
 #[test]
 fn a_drawing_of_the_old_namespace_is_written_in_the_current_one_and_nowhere_in_the_old() {
-    let (doc, opened) = read(&file(DRAWING_DIACRAFT), &Limits::default()).unwrap();
+    let (doc, opened) = read(&file(DRAWING_RDRAWCRAFT), &Limits::default()).unwrap();
     let written = write(&doc, &opened.state, None, &WriteOptions::default()).unwrap().bytes;
     let parts = texts(&written);
     assert!(parts.iter().any(|(_, text)| text.contains(NS)));
@@ -93,7 +93,7 @@ fn a_save_that_changed_nothing_writes_the_file_it_read_and_a_package_that_holds_
 
 #[test]
 fn a_package_whose_manifest_and_parts_are_in_different_namespaces_opens_whichever_is_which() {
-    let (expected, _) = read(&file(DRAWING_DIACRAFT), &Limits::default()).unwrap();
+    let (expected, _) = read(&file(DRAWING_RDRAWCRAFT), &Limits::default()).unwrap();
     // The manifest and the state in the current namespace and the model in the old one, and the other way about.
     let manifest_new = archive(|name, text| if name == "manifest.xml" || name == "state.xml" { text.replace(OLD_NAMESPACE, NS) } else { text });
     let model_new = archive(|name, text| if name == "manifest.xml" || name == "state.xml" { text } else { text.replace(OLD_NAMESPACE, NS) });
@@ -110,7 +110,7 @@ fn a_package_whose_manifest_and_parts_are_in_different_namespaces_opens_whicheve
 #[test]
 fn a_root_in_a_namespace_that_is_neither_is_still_refused() {
     let other = archive(|name, text| if name == "manifest.xml" { text.replace(OLD_NAMESPACE, "urn:example:other") } else { text });
-    assert!(read(&other, &Limits::default()).is_err(), "a manifest in another namespace is no manifest of DiaCraft's");
+    assert!(read(&other, &Limits::default()).is_err(), "a manifest in another namespace is no manifest of RDrawCraft's");
 }
 
 /// A picture of PNG bytes for a preview: the signature and a word.
@@ -121,12 +121,12 @@ fn preview_of(word: &[u8]) -> Vec<u8> {
 /// A package as a build before the move wrote it that holds a preview: the package the current writer makes of the old drawing with the picture, each XML part of it in the old namespace
 /// and nothing else changed (the picture stays stored, the pages deflated: the headers of this writer, as `29a46bbf` made them).
 fn old_package_with_a_preview(preview: &[u8]) -> Vec<u8> {
-    let (doc, opened) = read(&file(DRAWING_DIACRAFT), &Limits::default()).unwrap();
+    let (doc, opened) = read(&file(DRAWING_RDRAWCRAFT), &Limits::default()).unwrap();
     let written = write(
         &doc,
         &opened.state,
         None,
-        &WriteOptions { preview: Some(preview.to_vec()), written_by: "DiaCraft test".to_owned(), ..WriteOptions::default() },
+        &WriteOptions { preview: Some(preview.to_vec()), written_by: "RDrawCraft test".to_owned(), ..WriteOptions::default() },
     )
     .unwrap();
     let items: Vec<crate::zipbuild::Item> = crate::util::entries(&written.bytes)

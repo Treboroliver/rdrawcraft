@@ -7,7 +7,7 @@
 //!
 //! The file is built by hand, as a hostile file is: the package of a saved drawing with the document file put by another of `crafted`.
 
-use diacraft_odg::{Limits, ReadReport, read};
+use rdrawcraft_odg::{Limits, ReadReport, read};
 
 use crate::drawing::Drawing;
 use crate::write_core::custom;
@@ -47,7 +47,7 @@ fn shaped(element: &str, tiny: usize) -> String {
     file_of(&body)
 }
 
-pub fn read_items(file: &str, max_items: usize) -> Result<ReadReport, diacraft_odg::OdgError> {
+pub fn read_items(file: &str, max_items: usize) -> Result<ReadReport, rdrawcraft_odg::OdgError> {
     read(&package_with(file), &Limits { max_items, ..Limits::default() }).map(|(_, report)| report)
 }
 

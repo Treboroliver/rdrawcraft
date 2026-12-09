@@ -1,8 +1,8 @@
 //! Vectors of that the first version of this suite covered under other names or not at all, run here with
 //! the specs' own numbers and named by their ids. `crates/text/VECTORS.md` lists every vector, and the ones no test of this crate runs.
 
-use diacraft_fonts::synth::SynthFont;
-use diacraft_text::{BlockFormat, CharFormat, ParaFormat, lay_out};
+use rdrawcraft_fonts::synth::SynthFont;
+use rdrawcraft_text::{BlockFormat, CharFormat, ParaFormat, lay_out};
 
 use crate::{baselines, cf, close, db, em_db, lay_text, left, pt, run};
 
