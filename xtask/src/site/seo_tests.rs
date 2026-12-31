@@ -549,7 +549,7 @@ fn the_apps_page_has_a_title_a_description_a_canonical_address_and_the_social_ta
         "<meta property=\"og:description\" content=\"Draw diagrams in your browser, free &amp; with nothing to install.\">",
         "<meta property=\"og:url\" content=\"https://app.example.invalid/\">",
         "<meta property=\"og:image\" content=\"https://app.example.invalid/social.jpg\">",
-        "<meta property=\"og:image:alt\" content=\"RDrawCraft diagramming software, illustrated with an octopus connecting shapes.\">",
+        "<meta property=\"og:image:alt\" content=\"RDrawCraft diagramming software, illustrated with a raccoon mascot and diagramming tools.\">",
         "<meta property=\"og:image:width\" content=\"1200\">",
         "<meta property=\"og:image:height\" content=\"630\">",
         "<meta name=\"twitter:card\" content=\"summary_large_image\">",

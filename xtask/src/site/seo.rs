@@ -35,7 +35,7 @@ use super::settings::{self, Settings};
 pub(super) const SOCIAL_PATH: &str = "/assets/social.jpg";
 
 /// What that picture shows, as each page says it in `og:image:alt`, and its size in `og:image:width` and `og:image:height`: the web app's page says the same of its own copy.
-pub(super) const SOCIAL_ALT: &str = "RDrawCraft diagramming software, illustrated with an octopus connecting shapes.";
+pub(super) const SOCIAL_ALT: &str = "RDrawCraft diagramming software, illustrated with a raccoon mascot and diagramming tools.";
 pub(super) const SOCIAL_SIZE: (u32, u32) = (1200, 630);
 
 /// The name of the product, and of the site.

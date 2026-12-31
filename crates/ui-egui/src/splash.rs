@@ -1,4 +1,4 @@
-//! The splash popup and About RDrawCraft (owner 2026-11-22): the octopus cover as the whole of a popup in the middle of the window, with the version, the git
+//! The splash popup and About RDrawCraft (owner 2026-11-22): the raccoon cover as the whole of a popup in the middle of the window, with the version, the git
 //! release, the year and the licence painted over its lower left corner.
 //!
 //! **One panel, two ways in.** At the start the desktop app and the web page give the window a splash ([`RdrawcraftApp::with_start_splash`]): it goes after
@@ -18,7 +18,7 @@
 //! view first shows its Home page and not for the splash: until then its splash on a dense screen is the copy scaled up, and from then on the cover. Either is drawn whole
 //! over the panel (the copy is the whole cover resized), so a point of the picture is at the same place in both, and the zones below hold in both (a test reads each picture).
 //! There is no strip or margin of the theme round or under the text: it is painted over the picture, in [`TEXT_ZONE`], the corner
-//! under the small flowchart and left of the lone diamond and the tentacles (a test reads the picture and holds the zone clear of art). **The rows are laid out from the
+//! under the small flowchart and left of the lone diamond (a test reads the picture and holds the zone clear of art). **The rows are laid out from the
 //! zone's bottom up**, and the zone ends as far above the picture's bottom edge as it starts from its left edge (the owner, 2026-11-23: the last row is not at the edge):
 //! the block's height is the rows' own, read from the fonts in use, so the space under the last row is that margin whatever the fonts. Text sizes scale with the picture.
 //! Its colours are the art's own (`Tokens::splash_ink` and `splash_link`: the cream is the picture's, not the theme's); only the scrim, the edge and the shadow follow the
@@ -77,7 +77,7 @@ pub const TRADEMARK: &str = "Visio is a trademark of the Microsoft group of comp
 
 /// Where the notice goes on the picture, in the picture's pixels (left, top, right, bottom): the clear corner over the title, as far from the picture's top and left
 /// edges as the text zone is from its left edge, and left of the flowchart's line (x 376) and box. A test holds the picture clear of art here.
-pub const LEGAL_ZONE: [f32; 4] = [24.0, 24.0, 352.0, 136.0];
+pub const LEGAL_ZONE: [f32; 4] = [24.0, 24.0, 310.0, 176.0];
 
 /// The room kept round the panel when the window is too small for it, in points.
 const MARGIN: f32 = 16.0;

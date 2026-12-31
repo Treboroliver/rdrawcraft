@@ -1441,7 +1441,7 @@ impl RdrawcraftApp {
                     Err("no document open".to_owned())
                 } else if self.ui.edit.selection().is_empty() {
                     Err("nothing is selected".to_owned())
-                } else if !self.selection_has_group() {
+                } else if !self.selection_has_group() && !self.selection_has_splittable_text() {
                     Err("no shape selected is a group".to_owned())
                 } else {
                     Ok(())

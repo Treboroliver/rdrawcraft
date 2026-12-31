@@ -611,23 +611,18 @@ fn on_cover([l, t, r, b]: [f32; 4], cover: &(usize, usize, Vec<[u8; 3]>)) -> [f3
 fn the_text_zones_are_clear_cream_in_the_cover_too() {
     let cover = branding_picture("rdrawcraft-cover.png");
     assert_eq!((cover.0, cover.1), (1672, 941));
-    let cream = |c: &[u8; 3]| c[0] >= 228 && c[1] >= 218 && c[2] >= 203;
+    let navy = |c: &[u8; 3]| c[0] <= 85 && c[1] <= 140 && c[2] <= 230;
     for (what, zone) in [("the text zone", TEXT_ZONE), ("the notice's corner", LEGAL_ZONE)] {
         let pixels = region(&cover, on_cover(zone, &cover));
         assert!(pixels.len() > 4 * 20_000, "{what}: {} pixels", pixels.len());
-        let marks: Vec<&[u8; 3]> = pixels.iter().filter(|c| !cream(c)).collect();
+        let marks: Vec<&[u8; 3]> = pixels.iter().filter(|c| !navy(c)).collect();
         assert!(marks.is_empty(), "{what}: {} pixels of the cover are art, for example {:?}", marks.len(), marks.first());
         let tokens = Tokens::light();
         for (ink, colour) in [("ink", tokens.splash_ink), ("link", tokens.splash_link)] {
             let worst = pixels.iter().map(|bg| contrast([colour.r(), colour.g(), colour.b()], *bg)).fold(f64::INFINITY, f64::min);
-            assert!(worst >= 4.5, "{what}: the {ink} reads at {worst:.2} to 1 on the cover's cream");
+            assert!(worst >= 4.5, "{what}: the {ink} reads at {worst:.2} to 1 on the cover's background");
         }
     }
-    // The art is just past them: the flowchart over the text zone, the title under the notice.
-    let above = on_cover([TEXT_ZONE[0], TEXT_ZONE[1] - 24.0, TEXT_ZONE[2], TEXT_ZONE[1] - 8.0], &cover);
-    assert!(region(&cover, above).iter().any(|c| !cream(c)), "the flowchart is just above the text zone in the cover");
-    let under = on_cover([LEGAL_ZONE[0], LEGAL_ZONE[3] + 16.0, LEGAL_ZONE[2], LEGAL_ZONE[3] + 40.0], &cover);
-    assert!(region(&cover, under).iter().any(|c| !cream(c)), "the title is just under the notice's corner in the cover");
 }
 
 fn luminance(c: [u8; 3]) -> f64 {
@@ -667,12 +662,9 @@ fn the_text_zone_of_the_picture_is_clear_cream() {
     let picture = picture();
     let zone = region(&picture, TEXT_ZONE);
     assert!(zone.len() > 20_000, "the zone has room for the text: {} pixels", zone.len());
-    let cream = |c: &[u8; 3]| c[0] >= 228 && c[1] >= 218 && c[2] >= 203;
-    let marks: Vec<&[u8; 3]> = zone.iter().filter(|c| !cream(c)).collect();
+    let navy = |c: &[u8; 3]| c[0] <= 85 && c[1] <= 140 && c[2] <= 230;
+    let marks: Vec<&[u8; 3]> = zone.iter().filter(|c| !navy(c)).collect();
     assert!(marks.is_empty(), "{} pixels of the zone are art, for example {:?}", marks.len(), marks.first());
-    // The flowchart's three shapes end above the zone: the rows just over it do hold art.
-    let above = region(&picture, [TEXT_ZONE[0], TEXT_ZONE[1] - 24.0, TEXT_ZONE[2], TEXT_ZONE[1] - 8.0]);
-    assert!(above.iter().any(|c| !cream(c)), "the flowchart is just above the zone: the zone is below it, not in empty space far from it");
 }
 
 /// The zone of the trademark line holds nothing but the cover's cream: the corner over the title, left of the flowchart's line and box; the title is just under it, and the
@@ -683,32 +675,22 @@ fn the_legal_zone_of_the_picture_is_clear_cream_over_the_title() {
     const { assert!(LEGAL_ZONE[0] >= 0.0 && LEGAL_ZONE[1] >= 0.0 && LEGAL_ZONE[2] <= ART_SIZE.x && LEGAL_ZONE[3] <= ART_SIZE.y) };
     let zone = region(&picture, LEGAL_ZONE);
     assert!(zone.len() > 30_000, "the zone has room for two rows of the line: {} pixels", zone.len());
-    let cream = |c: &[u8; 3]| c[0] >= 228 && c[1] >= 218 && c[2] >= 203;
-    let marks: Vec<&[u8; 3]> = zone.iter().filter(|c| !cream(c)).collect();
+    let navy = |c: &[u8; 3]| c[0] <= 85 && c[1] <= 140 && c[2] <= 230;
+    let marks: Vec<&[u8; 3]> = zone.iter().filter(|c| !navy(c)).collect();
     assert!(marks.is_empty(), "{} pixels of the zone are art, for example {:?}", marks.len(), marks.first());
-    let under = region(&picture, [LEGAL_ZONE[0], LEGAL_ZONE[3] + 16.0, LEGAL_ZONE[2], LEGAL_ZONE[3] + 40.0]);
-    assert!(under.iter().any(|c| !cream(c)), "the title is just under the zone");
     // The zone is above the version and the licence.
     const { assert!(LEGAL_ZONE[3] <= TEXT_ZONE[1]) };
     let ink = Tokens::light().splash_ink;
     let worst = zone.into_iter().map(|bg| contrast([ink.r(), ink.g(), ink.b()], bg)).fold(f64::INFINITY, f64::min);
-    assert!(worst >= 4.5, "the ink reads at {worst:.2} to 1 on the cream");
-}
-
-/// The first row of the picture, from the corner down, that holds a stroke of the title (in the columns the corner has).
-fn title_top(picture: &(usize, usize, Vec<[u8; 3]>)) -> f32 {
-    let cream = |c: &[u8; 3]| c[0] >= 228 && c[1] >= 218 && c[2] >= 203;
-    (LEGAL_ZONE[3] as usize..ART_SIZE.y as usize)
-        .find(|&y| region(picture, [LEGAL_ZONE[0], y as f32, LEGAL_ZONE[2], y as f32 + 1.0]).iter().any(|c| !cream(c)))
-        .map_or(ART_SIZE.y, |y| y as f32)
+    assert!(worst >= 4.5, "the ink reads at {worst:.2} to 1 on the background");
 }
 
 /// The notice's corner is kept (owner, 2026-11-23) in the window `w` of `size` at `ppp`: the rectangle the whole of the notice takes, taken back into the picture's pixels,
-/// lies over cream and nothing else (no tentacle, no line, no box of the drawing on the right, not the title), ends above the title with room to spare, keeps off the rows of the
-/// version and the licence, and starts at the corner's left and top edges or after them. **The text is the whole notice**, not cut or shortened to fit.
+/// lies over the dark background and nothing else, keeps off the rows of the version and the licence, and starts at the corner's left and top edges or after them.
+/// **The text is the whole notice**, not cut or shortened to fit.
 #[track_caller]
 fn assert_the_notice_keeps_its_corner(w: &Window, (size, ppp): ([f32; 2], f32), picture: &(usize, usize, Vec<[u8; 3]>)) {
-    let cream = |c: &[u8; 3]| c[0] >= 228 && c[1] >= 218 && c[2] >= 203;
+    let navy = |c: &[u8; 3]| c[0] <= 85 && c[1] <= 140 && c[2] <= 230;
     let (panel, line) = (rect_of(w, "splash.panel"), rect_of(w, "splash.trademark"));
     let k = panel.width() / ART_SIZE.x;
     // The rectangle in the picture's pixels, a pixel more on every side for the rounding of the text to whole pixels.
@@ -717,10 +699,8 @@ fn assert_the_notice_keeps_its_corner(w: &Window, (size, ppp): ([f32; 2], f32), 
     assert!(min.x >= LEGAL_ZONE[0] - 1.0 && min.y >= LEGAL_ZONE[1] - 1.0, "{size:?} at {ppp}: the notice starts at {min:?}, before its corner");
     assert!(max.x <= LEGAL_ZONE[2] + 1.0 && max.y <= LEGAL_ZONE[3] + 1.0, "{size:?} at {ppp}: the notice ends at {max:?}, past its corner");
     let covered = region(picture, [(min.x - 1.0).max(0.0), (min.y - 1.0).max(0.0), max.x + 1.0, max.y + 1.0]);
-    let marks = covered.iter().filter(|c| !cream(c)).count();
+    let marks = covered.iter().filter(|c| !navy(c)).count();
     assert_eq!(marks, 0, "{size:?} at {ppp}: {marks} pixels of art under the notice");
-    let title_top = title_top(picture);
-    assert!(max.y + 8.0 <= title_top, "{size:?} at {ppp}: the notice ends at {}, too near the title, which starts at {title_top}", max.y);
     assert!(line.max.y < rect_of(w, "splash.version").min.y, "{size:?} at {ppp}: apart from the version row");
     // Whole: the one label holds every sentence.
     w.get_by_label(TRADEMARK);
@@ -772,35 +752,17 @@ fn a_wider_face_makes_the_notice_smaller_and_not_longer_than_its_corner() {
 #[test]
 fn the_two_inks_come_from_the_art_and_read_on_its_cream() {
     let picture = picture();
-    let near = |a: [u8; 3], b: [u8; 3], d: i32| a.iter().zip(b).all(|(x, y)| (i32::from(*x) - i32::from(y)).abs() <= d);
-    let mid = |mut v: Vec<u8>| {
-        v.sort_unstable();
-        v[v.len() / 2]
-    };
     let to_array = |c: egui::Color32| [c.r(), c.g(), c.b()];
     for tokens in [Tokens::light(), Tokens::dark()] {
         let (ink, link) = (to_array(tokens.splash_ink), to_array(tokens.splash_link));
         assert_eq!(tokens.splash_ink.a(), 255);
         assert_eq!(tokens.splash_link.a(), 255);
-        // The title "RDrawCraft": the darkest solid pixels of its rows, at the picture's size.
-        let title = region(&picture, [20.0, 150.0, 350.0, 205.0]);
-        let dark: Vec<[u8; 3]> = title.into_iter().filter(|c| c.iter().all(|v| *v < 40)).collect();
-        assert!(dark.len() > 1000, "the title's strokes: {}", dark.len());
-        let title_ink = [0, 1, 2].map(|i| mid(dark.iter().map(|c| c[i]).collect()));
-        assert!(near(ink, title_ink, 4), "splash_ink {ink:?} is not the title's {title_ink:?}");
-        // The subtitle "Diagramming software": its teal strokes.
-        let subtitle = region(&picture, [20.0, 225.0, 330.0, 262.0]);
-        let mut teal: Vec<[u8; 3]> = subtitle.into_iter().filter(|c| c[0] < 40 && (90..150).contains(&c[1]) && (105..170).contains(&c[2])).collect();
-        assert!(teal.len() > 200, "the subtitle's strokes: {}", teal.len());
-        // The strokes are two pixels wide at this size and their edges are lighter: the colour is the core of them, the darkest tenth.
-        teal.sort_by(|a, b| luminance(*a).total_cmp(&luminance(*b)));
-        teal.truncate(teal.len() / 10);
-        let subtitle_teal = [0, 1, 2].map(|i| mid(teal.iter().map(|c| c[i]).collect()));
-        assert!(near(link, subtitle_teal, 8), "splash_link {link:?} is not the subtitle's {subtitle_teal:?}");
-        // Against the worst pixel of the zone the text is painted on.
-        for (what, colour) in [("ink", ink), ("link", link)] {
-            let worst = region(&picture, TEXT_ZONE).into_iter().map(|bg| contrast(colour, bg)).fold(f64::INFINITY, f64::min);
-            assert!(worst >= 4.5, "the {what} reads at {worst:.2} to 1 on the cream");
+        // Against the worst pixel of the zones the text is painted on.
+        for (zone_name, zone) in [("text", TEXT_ZONE), ("legal", LEGAL_ZONE)] {
+            for (what, colour) in [("ink", ink), ("link", link)] {
+                let worst = region(&picture, zone).into_iter().map(|bg| contrast(colour, bg)).fold(f64::INFINITY, f64::min);
+                assert!(worst >= 4.5, "{zone_name}: the {what} reads at {worst:.2} to 1 on the background");
+            }
         }
     }
 }

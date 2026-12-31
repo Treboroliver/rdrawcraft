@@ -9,10 +9,11 @@ Visio is a trademark of the Microsoft group of companies. OpenDocument Format (O
 
 Original branding artwork
 
-assets/branding/rdrawcraft-icon-master.png and assets/branding/rdrawcraft-cover.png are original
-AI-assisted artwork generated for RDrawCraft on 2026-11-11 using the built-in image tool.
+assets/branding/rdrawcraft-icon-master.png, assets/branding/rdrawcraft-cover.png,
+assets/branding/RDrawCraftLogo.jpg and assets/branding/RDrawCraftLogoSemTexto.jpg are
+owner-supplied raccoon branding artwork for RDrawCraft.
 They are offered under the project's MIT OR Apache-2.0
-terms, to the extent rights apply. The prompts, design references and output limits are in
+terms, to the extent rights apply. The layout and export notes are in
 docs/branding.md. No sibling drawing, third-party logo or font file is included in these assets.
 
 assets/branding/rdrawcraft-icon-256.png is a mechanical size export of the same original icon,

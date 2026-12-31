@@ -9,7 +9,7 @@ use rdrawcraft_doc::Document;
 use serde_json::{Value, json};
 
 use super::arrange::degrees;
-use super::params::{optional_number, optional_whole, page_for, required_number, units_per_inch};
+use super::params::{optional_number, optional_whole, page_for, required_ids, required_number, units_per_inch};
 use super::{CommandSpec, has_document, optional_text, required_u32};
 use crate::Session;
 use crate::draw::{self, Turn};
@@ -31,6 +31,16 @@ pub(super) fn specs() -> Vec<CommandSpec> {
              text: text, optional, what the box says (default nothing)",
             has_document,
             add_box
+        ),
+        cmd!(
+            "text.ungroup_words",
+            "Ungroup Text by Word",
+            ["Home", "Arrange"],
+            None,
+            "ids: array of whole numbers, the shapes whose text is split into one independent text box per word (shapes with fewer than two words are left alone); \
+             page: whole number, optional, the id of the page (default: the first page holding all the shapes)",
+            has_document,
+            ungroup_words
         ),
         cmd!(
             query "text.block",
@@ -116,6 +126,33 @@ fn add_box(s: &mut Session, p: &Value) -> Result<Value> {
     })?;
     s.note_id(page, info.id);
     Ok(json!({ "page": page, "id": info.id, "width": info.width / k, "height": info.height / k }))
+}
+
+/// Splits shapes with two or more words of text into independent word text boxes → `{page, ids}`.
+fn ungroup_words(s: &mut Session, p: &Value) -> Result<Value> {
+    const ID: &str = "text.ungroup_words";
+    let ids = required_ids(p, "ids", ID)?;
+    let named = optional_whole(p, "page", ID)?;
+    let doc = s.document().ok_or_else(|| failed(ID, "no document open"))?;
+    let page = page_for(doc, named, &ids, ID)?;
+    let above = s.id_floor(page);
+    let k = scale(s, page);
+    let answer = s.edit_if("Ungroup text by word", |doc| {
+        let created = draw::ungroup_text_words(doc, page, &ids, above, k).map_err(|problem| problem.into_engine(ID))?;
+        for &id in &created {
+            crate::theme::follow_page_theme(doc, page, id).map_err(|problem| problem.into_engine(ID))?;
+            crate::draw::layers::join_active(doc, page, id).map_err(|problem| problem.into_engine(ID))?;
+        }
+        if !created.is_empty() {
+            draw::fit_page(doc, page, &created).map_err(|problem| problem.into_engine(ID))?;
+        }
+        let changed = !created.is_empty();
+        Ok((created, changed))
+    })?;
+    for &id in &answer {
+        s.note_id(page, id);
+    }
+    Ok(json!({ "page": page, "ids": answer }))
 }
 
 impl Session {

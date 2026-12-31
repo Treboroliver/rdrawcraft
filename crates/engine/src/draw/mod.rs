@@ -203,7 +203,7 @@ pub use style::{
 };
 pub(crate) use style::{path_style, style_of};
 pub use text_block::{BlockPlace, move_text_block, resize_text_block, rotate_text_block, text_block_in_frame, text_block_place};
-pub use text_box::{TextBoxInfo, add_text_box_above};
+pub use text_box::{TextBoxInfo, add_text_box_above, shape_shown_text, ungroup_text_words};
 pub use text_edit::{TextField, TextView, set_text, set_text_range, shown_parts_with, shown_text_view, text_view};
 pub(crate) use text_edit::{replaced, shown_parts};
 /// For the Kani harnesses of the crate (`crate::kani_proofs`).

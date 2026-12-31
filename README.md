@@ -1,6 +1,6 @@
 # RDrawCraft
 
-![RDrawCraft — diagramming software, with an engraved octopus connecting diagram shapes](assets/branding/rdrawcraft-cover.png)
+![RDrawCraft — diagramming software, illustrated with the RDrawCraft raccoon mascot](assets/branding/RDrawCraftLogo.jpg)
 
 **[Watch the 7-minute tour](https://youtu.be/eEROjf1YHEA)** on YouTube, or the [55-second Short](https://www.youtube.com/shorts/lcnmzfaxEDA). [Subscribe on YouTube](https://www.youtube.com/@RDrawCraft-app) for the next ones.
 

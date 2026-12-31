@@ -311,8 +311,8 @@ impl Tokens {
             backstage_fill: Color32::from_gray(33),
             backstage_tile: Color32::from_gray(45),
 
-            splash_ink: Color32::from_rgb(10, 10, 12),
-            splash_link: Color32::from_rgb(0, 115, 131),
+            splash_ink: Color32::from_rgb(241, 245, 249),
+            splash_link: Color32::from_rgb(125, 211, 252),
             splash_paper: Color32::from_rgb(244, 235, 220),
         }
     }
@@ -414,8 +414,8 @@ impl Tokens {
             backstage_fill: Color32::from_gray(248),
             backstage_tile: Color32::from_gray(255),
 
-            splash_ink: Color32::from_rgb(10, 10, 12),
-            splash_link: Color32::from_rgb(0, 115, 131),
+            splash_ink: Color32::from_rgb(241, 245, 249),
+            splash_link: Color32::from_rgb(125, 211, 252),
             splash_paper: Color32::from_rgb(244, 235, 220),
         }
     }

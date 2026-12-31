@@ -726,3 +726,35 @@ fn paste_goes_onto_the_page_on_view() {
     assert!(near(f.x + f.width / 2.0, 3.0) && near(f.y + f.height / 2.0, 6.0), "where the original was: {f:?}");
     let _ = ids;
 }
+
+/// Pasting text from another program when the session clipboard is empty creates a text box, and Ungroup splits each word into an
+/// independent text box that can be moved and connected to another shape or word box.
+#[test]
+fn pasting_external_text_and_ungrouping_creates_connectable_word_boxes() {
+    let (mut w, ids) = three();
+    assert!(w.state().session().clipboard().is_none(), "session clipboard starts empty");
+    w.input_mut().events.push(Event::Paste("Alpha Beta\nGamma".to_owned()));
+    w.step();
+    w.rest();
+    assert_eq!(shape_ids(&w).len(), ids.len() + 1, "external paste created a text box");
+    let pasted_id = *w.state().selection().first().unwrap();
+    let page = w.state().session().document().unwrap().pages.iter().next().unwrap().id;
+    assert_eq!(
+        rdrawcraft_engine::draw::shape_shown_text(w.state().session().document().unwrap(), page, pasted_id).as_deref(),
+        Some("Alpha Beta\nGamma")
+    );
+    assert_eq!(w.state().command_enabled("arrange.ungroup"), Ok(()));
+
+    run_command(&mut w, "arrange.ungroup", json!({}));
+    let word_ids = w.state().selection().to_vec();
+    assert_eq!(word_ids.len(), 3, "three words become three text boxes");
+    let doc = w.state().session().document().unwrap();
+    let words: Vec<String> = word_ids.iter().filter_map(|&id| rdrawcraft_engine::draw::shape_shown_text(doc, page, id)).collect();
+    assert_eq!(words, vec!["Alpha", "Beta", "Gamma"]);
+
+    // Each word box can be moved independently and connected to another word box.
+    run_command(&mut w, "shape.move", json!({"ids": [word_ids[1]], "dx": 1.0, "dy": -0.5, "page": page}));
+    run_command(&mut w, "connector.add", json!({"from": {"id": word_ids[0], "point": 1}, "to": {"id": word_ids[1], "point": 3}, "page": page}));
+    let after = shape_ids(&w);
+    assert_eq!(after.len(), ids.len() + 4, "three word boxes plus one connector");
+}

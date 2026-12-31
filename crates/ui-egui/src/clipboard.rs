@@ -213,11 +213,62 @@ impl RdrawcraftApp {
         Ok(())
     }
 
-    /// `arrange.ungroup`: `shape.ungroup` of the selection; the members are selected.
+    /// `arrange.ungroup`: `shape.ungroup` of selected groups, and `text.ungroup_words` of selected shapes with two or more words; the new shapes are selected.
     pub(crate) fn arrange_ungroup(&mut self) -> Result<()> {
         let (page, ids) = self.selection_target("arrange.ungroup")?;
-        let answer = self.execute("shape.ungroup", &json!({"ids": ids, "page": page}))?;
-        self.select(&ids_of(&answer, "ids"));
+        let mut selected = Vec::new();
+        if self.selection_has_group() {
+            let answer = self.execute("shape.ungroup", &json!({"ids": ids, "page": page}))?;
+            selected.extend(ids_of(&answer, "ids"));
+        }
+        if self.selection_has_splittable_text() {
+            let answer = self.execute("text.ungroup_words", &json!({"ids": ids, "page": page}))?;
+            let made = ids_of(&answer, "ids");
+            self.keep_preview(page, &made);
+            selected.extend(made);
+        }
+        self.select(&selected);
+        Ok(())
+    }
+
+    /// Pastes plain text from the system clipboard as a new text box centred on the current page and selects it.
+    pub(crate) fn paste_external_text(&mut self, raw: &str) -> Result<()> {
+        let mut clean = String::with_capacity(raw.len());
+        let mut prev_cr = false;
+        for c in raw.chars() {
+            if c == '\r' {
+                clean.push('\n');
+                prev_cr = true;
+                continue;
+            }
+            if c == '\n' && prev_cr {
+                prev_cr = false;
+                continue;
+            }
+            prev_cr = false;
+            if c == '\t' {
+                clean.push(' ');
+            } else if !c.is_control() || c == '\n' {
+                clean.push(c);
+            }
+        }
+        let text = clean.trim();
+        if text.is_empty() {
+            return Ok(());
+        }
+        let page =
+            self.current_page().ok_or_else(|| EngineError::BadParams { cmd: "clipboard.paste".to_owned(), msg: "no document open".to_owned() })?;
+        let (pw, ph) = self.current_page_size();
+        let (cx, cy) = (pw * 0.5, ph * 0.5);
+        let lines: Vec<&str> = text.lines().collect();
+        let max_chars = lines.iter().map(|line| line.chars().count()).max().unwrap_or(1);
+        let width = (max_chars as f64 * 0.11 + 0.3).clamp(1.0, 6.0);
+        let height = (lines.len().max(1) as f64 * 0.28 + 0.1).clamp(0.3, 4.0);
+        let answer = self.execute("text.box", &json!({"page": page, "x": cx, "y": cy, "width": width, "height": height, "text": text}))?;
+        if let Some(id) = answer.get("id").and_then(Value::as_u64).and_then(|n| u32::try_from(n).ok()) {
+            self.select(&[id]);
+            self.keep_preview(page, &[id]);
+        }
         Ok(())
     }
 

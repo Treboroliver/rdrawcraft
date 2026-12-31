@@ -522,21 +522,32 @@ impl RdrawcraftApp {
     /// table of keys never sees them: this takes the events (when no text field has the keyboard, which would want them for its text) and runs the
     /// commands. The text a paste event carries is the system clipboard's, and is not used: a paste is the session's clipboard (`clipboard.rs`).
     fn run_clipboard_events(&mut self, ctx: &egui::Context) {
-        let (mut copy, mut cut, mut paste) = (false, false, false);
+        let (mut copy, mut cut, mut paste_text) = (false, false, None::<String>);
         ctx.input_mut(|i| {
             i.events.retain(|e| {
                 match e {
                     Event::Copy => copy = true,
                     Event::Cut => cut = true,
-                    Event::Paste(_) => paste = true,
+                    Event::Paste(text) => paste_text = Some(text.clone()),
                     _ => return true,
                 }
                 false
             });
         });
-        for (asked, id) in [(copy, "clipboard.copy"), (cut, "clipboard.cut"), (paste, "clipboard.paste")] {
+        for (asked, id) in [(copy, "clipboard.copy"), (cut, "clipboard.cut")] {
             if asked && self.command_enabled(id).is_ok() {
                 self.run_shortcut_command(ctx, id, "");
+                ctx.request_repaint();
+            }
+        }
+        if let Some(text) = paste_text {
+            if self.command_enabled("clipboard.paste").is_ok() {
+                self.run_shortcut_command(ctx, "clipboard.paste", "");
+                ctx.request_repaint();
+            } else if !text.trim().is_empty() && self.current_page().is_some() {
+                if let Err(e) = self.paste_external_text(&text) {
+                    self.set_notice(&e.to_string());
+                }
                 ctx.request_repaint();
             }
         }

@@ -378,6 +378,20 @@ impl RdrawcraftApp {
         self.ui.edit.selection.iter().filter_map(|id| scene.get(*id)).any(|item| item.kind == scene::Kind::Group)
     }
 
+    /// Whether any selected shape shows two or more whitespace-separated words that `text.ungroup_words` can split into separate text boxes.
+    pub(crate) fn selection_has_splittable_text(&self) -> bool {
+        let Some(doc) = self.session().document() else { return false };
+        let Some(page) = self.ui.page.filter(|p| doc.page(*p).is_some()).or_else(|| crate::page_tabs::tab_order(doc).first().map(|(id, _)| *id))
+        else {
+            return false;
+        };
+        self.ui
+            .edit
+            .selection
+            .iter()
+            .any(|&id| rdrawcraft_engine::draw::shape_shown_text(doc, page, id).is_some_and(|text| text.split_whitespace().nth(1).is_some()))
+    }
+
     /// The corners, in inches on the page, of the shape `id` on the page the scene holds: for what shows a shape (Find Next brings the match into view).
     pub(crate) fn scene_corners(&self, id: u32) -> Option<[geom::P; 4]> {
         self.ui.edit.scene.as_ref()?.get(id).map(|item| item.corners)

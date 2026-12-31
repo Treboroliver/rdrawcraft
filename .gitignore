@@ -9,3 +9,18 @@
 /craft-fonts
 # wrangler, installed by `npm ci --prefix packaging/cloudflare` (the release workflow's deploy)
 /packaging/cloudflare/node_modules
+# Local reference/scratch files
+/.aicb/
+/EdrawMax-Modelos/
+/edrawmax/
+/EDDX_FORMATO_E_PLANO.md
+/PROMPT_AGENT_BRANDING.md
+/eddx_reference.py
+/make_synthetic_eddx.py
+/oraculos_resumo.json
+/sintetico.eddx
+/sintetico.oraculo.json
+/montagem_1.png
+/montagem_2.png
+/rename_to_rdrawcraft.py
+/rdrawcraft-icones.zip
