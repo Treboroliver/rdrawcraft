@@ -753,6 +753,14 @@ impl RdrawcraftApp {
         // A notice whose time is up is not drawn; one the frame shows starts its time, and the frame asks for the next at the moment it ends.
         self.expire_notice();
         self.draw(ui, tokens);
+        if self.ui.edit.phrasing_tab_clear_focus {
+            self.ui.edit.phrasing_tab_clear_focus = false;
+            ctx.memory_mut(|m| {
+                if let Some(id) = m.focused() {
+                    m.surrender_focus(id);
+                }
+            });
+        }
         self.time_notice(ctx);
         // What this frame did to the drawing (an edit, a save, a new drawing) is known to the browser now, which asks before the page is left while there are changes.
         self.sync_leave_guard();

@@ -71,6 +71,7 @@ mod page;
 mod page_setup;
 mod params;
 mod path;
+mod phrasing;
 mod placement;
 mod print;
 mod relayout;
@@ -215,6 +216,7 @@ pub fn command_specs() -> &'static [CommandSpec] {
         specs.extend(autoconnect::specs());
         specs.extend(textgen::specs());
         specs.extend(path::specs());
+        specs.extend(phrasing::specs());
         specs.extend(arrange::specs());
         specs.extend(placement::specs());
         specs.extend(behavior::specs());

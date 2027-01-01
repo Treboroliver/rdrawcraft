@@ -1051,6 +1051,96 @@ impl RdrawcraftApp {
             for item in &all {
                 menu_row(self, ui, cx, item);
             }
+            if self.selection_is_phrasing_words()
+                && let Some(page) = self.current_page()
+            {
+                let ids = self.ui.edit.selection().to_vec();
+                ui.separator();
+                if let Some(&first_id) = ids.first() {
+                    if ui.button("Quebrar linha aqui (Enter)").clicked() {
+                        if let Err(e) = self.execute("phrasing.break_line", &json!({"id": first_id, "page": page})) {
+                            self.set_notice(&e.to_string());
+                        }
+                        ui.close();
+                    }
+                    if ui.button("Juntar com linha acima (Backspace)").clicked() {
+                        if let Err(e) = self.execute("phrasing.join_line", &json!({"id": first_id, "page": page})) {
+                            self.set_notice(&e.to_string());
+                        }
+                        ui.close();
+                    }
+                    if ui.button("Indentar + (Tab)").clicked() {
+                        if let Err(e) = self.execute("phrasing.indent", &json!({"id": first_id, "dx": 0.25, "page": page})) {
+                            self.set_notice(&e.to_string());
+                        }
+                        ui.close();
+                    }
+                    if ui.button("Indentar - (Shift+Tab)").clicked() {
+                        if let Err(e) = self.execute("phrasing.indent", &json!({"id": first_id, "dx": -0.25, "page": page})) {
+                            self.set_notice(&e.to_string());
+                        }
+                        ui.close();
+                    }
+                }
+                if ui.button("Destacar trecho (Amarelo)").clicked() {
+                    if let Err(e) = self.execute("phrasing.set_span", &json!({"ids": ids, "fill": "#FEF08A", "stroke": "#CA8A04", "page": page})) {
+                        self.set_notice(&e.to_string());
+                    }
+                    ui.close();
+                }
+                if ui.button("Destacar trecho (Azul)").clicked() {
+                    if let Err(e) = self.execute("phrasing.set_span", &json!({"ids": ids, "fill": "#BAE6FD", "stroke": "#0284C7", "page": page})) {
+                        self.set_notice(&e.to_string());
+                    }
+                    ui.close();
+                }
+                if ui.button("Contorno sem preenchimento (Vermelho)").clicked() {
+                    if let Err(e) = self.execute("phrasing.set_span", &json!({"ids": ids, "stroke": "#DC2626", "page": page})) {
+                        self.set_notice(&e.to_string());
+                    }
+                    ui.close();
+                }
+                if ui.button("Remover destaque").clicked() {
+                    if let Err(e) = self.execute("phrasing.clear_span", &json!({"ids": ids, "page": page})) {
+                        self.set_notice(&e.to_string());
+                    }
+                    ui.close();
+                }
+                if ids.len() == 2
+                    && let (Some(&from), Some(&to)) = (ids.first(), ids.get(1))
+                    && ui.button("Conectar (seta ortogonal arredondada)").clicked()
+                {
+                    if let Err(e) = self.execute("phrasing.connect", &json!({"from": from, "to": to, "page": page})) {
+                        self.set_notice(&e.to_string());
+                    }
+                    ui.close();
+                }
+                if ui.button("Excluir palavra(s) (Delete)").clicked() {
+                    if let Ok(ans) = self.execute("phrasing.delete_words", &json!({"ids": ids, "page": page})) {
+                        let next = ans.get("next").and_then(serde_json::Value::as_u64).and_then(|n| u32::try_from(n).ok());
+                        let next_ids: Vec<u32> = next.into_iter().collect();
+                        self.select(&next_ids);
+                    }
+                    ui.close();
+                }
+            } else if self.selection_has_text_for_phrasing()
+                && let Some(page) = self.current_page()
+            {
+                let ids = self.ui.edit.selection().to_vec();
+                ui.separator();
+                if ui.button("Converter em Bloco de Fraseamento").clicked() {
+                    if let Ok(ans) = self.execute("phrasing.convert", &json!({"ids": ids, "page": page})) {
+                        let made: Vec<u32> = ans
+                            .get("ids")
+                            .and_then(serde_json::Value::as_array)
+                            .map(|l| l.iter().filter_map(|v| v.as_u64().and_then(|n| u32::try_from(n).ok())).collect())
+                            .unwrap_or_default();
+                        self.select(&made);
+                        self.keep_preview(page, &made);
+                    }
+                    ui.close();
+                }
+            }
         });
     }
 

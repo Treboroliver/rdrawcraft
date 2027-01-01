@@ -522,7 +522,7 @@ impl RdrawcraftApp {
             // An AutoConnect arrow that is showing takes the press before the shape and its handles do (its hit area is clear of the handles).
             Tool::Pointer => match self.press_on_arrow(cx, at) {
                 Some(mode) => Some((mode, OnClick::Nothing)),
-                None => self.press_with_pointer(cx, p, additive, copying),
+                None => self.press_with_pointer(cx, p, additive, copying, mods.shift && !copying),
             },
         };
         if let Some((mode, on_click)) = pressed {
@@ -563,7 +563,7 @@ impl RdrawcraftApp {
 
     /// The Pointer Tool's press, and the member it would select if it is only a click. `None`: the press changed the selection and starts no drag
     /// (Shift or Ctrl on a selected shape).
-    fn press_with_pointer(&mut self, cx: &Cx, p: P, additive: bool, copying: bool) -> Option<(Mode, OnClick)> {
+    fn press_with_pointer(&mut self, cx: &Cx, p: P, additive: bool, copying: bool, shift_range: bool) -> Option<(Mode, OnClick)> {
         let reach = cx.reach(HANDLE_REACH);
         if let Some(item) = self.single() {
             // The yellow handle at the end of a callout's leader (`callout.rs`).
@@ -624,6 +624,14 @@ impl RdrawcraftApp {
                     // Ctrl on a shape: a drag copies what is selected (or this shape, when it is not), a click toggles it in the selection.
                     let ids = if selected { self.ui.edit.selection.clone() } else { vec![id] };
                     return Some((Mode::Move { ids, copy: true }, OnClick::Toggle(id)));
+                }
+                if shift_range
+                    && let Some(&anchor) = self.ui.edit.selection.first()
+                    && let Some(range) = self.phrasing_same_line_range(cx.page, anchor, id)
+                {
+                    self.ui.edit.selection = range;
+                    self.ui.edit.selection_page = Some(cx.page);
+                    return Some((Mode::Move { ids: self.ui.edit.selection.clone(), copy: false }, on_click));
                 }
                 if additive && selected {
                     self.ui.edit.selection.retain(|s| *s != id);
@@ -1149,6 +1157,49 @@ impl RdrawcraftApp {
         let moving = self.moving_of(ids);
         if moving.is_empty() || (dx.abs() < NO_CHANGE && dy.abs() < NO_CHANGE) {
             return;
+        }
+        // Cascade break / line re-indent when dragging a single word of a PhrasingBlock.
+        if moving.len() == 1
+            && let Some(&word_id) = moving.first()
+            && let Some(doc) = self.session.document()
+        {
+            let state = rdrawcraft_engine::draw::phrasing::read_page_blocks(doc, cx.page);
+            if let Some((b_ix, _l_ix, pos, _)) = rdrawcraft_engine::draw::phrasing::find_word_location(&state, word_id)
+                && let Some(block) = state.blocks.get(b_ix)
+                && let Some(item) = self.ui.edit.scene.as_ref().and_then(|s| s.get(word_id))
+            {
+                let (orig_cx, orig_cy) = item.pin;
+                let word_w = (item.corners[1].0 - item.corners[0].0).abs().max(0.2);
+                let tx = orig_cx + dx;
+                let ty = orig_cy + dy;
+                let raw_indent = (tx - word_w * 0.5 - block.origin_x).max(0.0);
+                let snap_step = 0.25_f64;
+                let indent_x = if landing.snap { (raw_indent / snap_step).round() * snap_step } else { raw_indent };
+                let snapped_y = if landing.snap { (ty / snap_step).round() * snap_step } else { ty };
+                if pos > 0 && (dy < -0.10 || dx > 0.15) {
+                    let params = json!({"id": word_id, "indent_x": inch(indent_x), "y": inch(snapped_y), "page": cx.page});
+                    if let Some(answer) = self.run_edit("phrasing.break_line", &params) {
+                        let all: Vec<u32> = answer
+                            .get("ids")
+                            .and_then(serde_json::Value::as_array)
+                            .map(|l| l.iter().filter_map(|v| v.as_u64().and_then(|n| u32::try_from(n).ok())).collect())
+                            .unwrap_or_default();
+                        self.keep_preview(cx.page, &all);
+                    }
+                    return;
+                } else if pos == 0 {
+                    let params = json!({"id": word_id, "indent_x": inch(indent_x), "y": inch(snapped_y), "page": cx.page});
+                    if let Some(answer) = self.run_edit("phrasing.move_line", &params) {
+                        let all: Vec<u32> = answer
+                            .get("ids")
+                            .and_then(serde_json::Value::as_array)
+                            .map(|l| l.iter().filter_map(|v| v.as_u64().and_then(|n| u32::try_from(n).ok())).collect())
+                            .unwrap_or_default();
+                        self.keep_preview(cx.page, &all);
+                    }
+                    return;
+                }
+            }
         }
         // With `snap` the distance the pointer gave is sent, with the axis Shift keeps it to (`lock`), and the engine holds and snaps it as the preview did, and holds the
         // shapes to a guide it pulled them to; without, the distance the preview showed (held to its axis by the window).

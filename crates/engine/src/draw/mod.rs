@@ -90,6 +90,7 @@ mod page_setup;
 mod pages;
 pub mod paper;
 pub mod pen;
+pub mod phrasing;
 pub mod pictures;
 mod place;
 mod placement;

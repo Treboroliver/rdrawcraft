@@ -139,6 +139,10 @@ impl RdrawcraftApp {
         }
         match self.ui.panes.format.tab {
             FormatTab::FillLine => {
+                if self.selection_is_phrasing_words() {
+                    self.phrasing_section(ui, t);
+                    ui.add_space(10.0);
+                }
                 self.fill_section(ui, t, enabled);
                 ui.add_space(10.0);
                 self.line_section(ui, t, enabled);
@@ -151,6 +155,54 @@ impl RdrawcraftApp {
     fn section_heading(ui: &mut Ui, t: &Tokens, words: &str) {
         ui.label(egui::RichText::new(words).font(theme::font(size::TAB)).color(t.text));
         ui.add_space(2.0);
+    }
+
+    fn phrasing_section(&mut self, ui: &mut Ui, t: &Tokens) {
+        Self::section_heading(ui, t, "Bloco de Fraseamento");
+        let Some(page) = self.current_page() else { return };
+        let ids = self.ui.edit.selection().to_vec();
+        if let Some(&first_id) = ids.first() {
+            ui.horizontal_wrapped(|ui| {
+                if ui.button("Quebrar (Enter)").clicked() {
+                    let _ = self.execute("phrasing.break_line", &json!({"id": first_id, "page": page}));
+                }
+                if ui.button("Juntar (Backspace)").clicked() {
+                    let _ = self.execute("phrasing.join_line", &json!({"id": first_id, "page": page}));
+                }
+                if ui.button("Indentar +").clicked() {
+                    let _ = self.execute("phrasing.indent", &json!({"id": first_id, "dx": 0.25, "page": page}));
+                }
+                if ui.button("Indentar -").clicked() {
+                    let _ = self.execute("phrasing.indent", &json!({"id": first_id, "dx": -0.25, "page": page}));
+                }
+            });
+        }
+        ui.add_space(4.0);
+        ui.horizontal_wrapped(|ui| {
+            if ui.button("Amarelo").clicked() {
+                let _ = self.execute("phrasing.set_span", &json!({"ids": ids, "fill": "#FEF08A", "stroke": "#CA8A04", "page": page}));
+            }
+            if ui.button("Azul").clicked() {
+                let _ = self.execute("phrasing.set_span", &json!({"ids": ids, "fill": "#BAE6FD", "stroke": "#0284C7", "page": page}));
+            }
+            if ui.button("Verde").clicked() {
+                let _ = self.execute("phrasing.set_span", &json!({"ids": ids, "fill": "#BBF7D0", "stroke": "#16A34A", "page": page}));
+            }
+            if ui.button("Contorno").clicked() {
+                let _ = self.execute("phrasing.set_span", &json!({"ids": ids, "stroke": "#DC2626", "page": page}));
+            }
+            if ui.button("Limpar").clicked() {
+                let _ = self.execute("phrasing.clear_span", &json!({"ids": ids, "page": page}));
+            }
+        });
+        if ids.len() == 2
+            && let (Some(&from), Some(&to)) = (ids.first(), ids.get(1))
+        {
+            ui.add_space(4.0);
+            if ui.button("Conectar (seta arredondada)").clicked() {
+                let _ = self.execute("phrasing.connect", &json!({"from": from, "to": to, "page": page}));
+            }
+        }
     }
 
     /// A row of a pane that has no command behind it: drawn quiet, with the words.

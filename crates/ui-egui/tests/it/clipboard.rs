@@ -758,3 +758,46 @@ fn pasting_external_text_and_ungrouping_creates_connectable_word_boxes() {
     let after = shape_ids(&w);
     assert_eq!(after.len(), ids.len() + 4, "three word boxes plus one connector");
 }
+
+/// PhrasingBlock in the UI: Shift+click selects a same-line range, Enter breaks in cascade, Backspace joins, Tab indents, Delete removes only the selected word.
+#[test]
+fn phrasing_block_shift_click_and_keyboard_shortcuts_work() {
+    let (mut w, _) = three();
+    let page = w.state().session().document().unwrap().pages.iter().next().unwrap().id;
+    run_command(&mut w, "phrasing.create", json!({"page": page, "x": 1.0, "y": 4.0, "text": "One Two Three Four"}));
+    w.step();
+    w.rest();
+    let block = &rdrawcraft_engine::draw::phrasing::read_page_blocks(w.state().session().document().unwrap(), page).blocks[0];
+    let word_ids = block.word_shape_ids();
+    assert_eq!(word_ids.len(), 4);
+
+    // Click "One" then Shift+click "Three" -> selects ["One", "Two", "Three"].
+    let p0 = crate::editing::at(&w, centre_of(&w, word_ids[0]).0, centre_of(&w, word_ids[0]).1);
+    click(&mut w, p0);
+    let c2 = centre_of(&w, word_ids[2]);
+    click_with(&mut w, c2, Modifiers::SHIFT);
+    assert_eq!(w.state().selection(), [word_ids[0], word_ids[1], word_ids[2]]);
+
+    // Clear selection with Escape, click "Two", press Enter -> breaks line at "Two".
+    key(&mut w, Key::Escape, Modifiers::NONE);
+    let c1 = centre_of(&w, word_ids[1]);
+    click_with(&mut w, c1, Modifiers::NONE);
+    assert_eq!(w.state().selection(), [word_ids[1]]);
+    key(&mut w, Key::Enter, Modifiers::NONE);
+    let after_enter = &rdrawcraft_engine::draw::phrasing::read_page_blocks(w.state().session().document().unwrap(), page).blocks[0];
+    assert_eq!(after_enter.lines.len(), 2);
+
+    // Tab indents line 2, Backspace on "Two" joins it back.
+    key(&mut w, Key::Tab, Modifiers::NONE);
+    let after_tab = &rdrawcraft_engine::draw::phrasing::read_page_blocks(w.state().session().document().unwrap(), page).blocks[0];
+    assert!(after_tab.lines[1].indent_x > 0.25);
+
+    key(&mut w, Key::Backspace, Modifiers::NONE);
+    let after_bs = &rdrawcraft_engine::draw::phrasing::read_page_blocks(w.state().session().document().unwrap(), page).blocks[0];
+    assert_eq!(after_bs.lines.len(), 1);
+
+    // Delete removes only "Two" and reflows to 3 words.
+    key(&mut w, Key::Delete, Modifiers::NONE);
+    let after_del = &rdrawcraft_engine::draw::phrasing::read_page_blocks(w.state().session().document().unwrap(), page).blocks[0];
+    assert_eq!(after_del.tokens.len(), 3);
+}

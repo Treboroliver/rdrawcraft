@@ -186,6 +186,8 @@ pub struct EditState {
     ruler_pointer: Option<P>,
     /// AutoConnect: the shape the pointer rests on and the flyout open (`autoconnect.rs`).
     pub(crate) auto: autoconnect::AutoState,
+    /// Clear egui widget focus at the end of a frame where `Tab`/`Shift+Tab` indented a phrasing line.
+    pub(crate) phrasing_tab_clear_focus: bool,
     /// The places the pointer went through in this frame, as egui gave them (a stroke of the Pencil or the Freeform tool is made of them, `draw.rs`).
     trail: Vec<Pos2>,
     /// The drawing tool last used: the Drawing Tools button shows it (Home, Tools).
@@ -390,6 +392,46 @@ impl RdrawcraftApp {
             .selection
             .iter()
             .any(|&id| rdrawcraft_engine::draw::shape_shown_text(doc, page, id).is_some_and(|text| text.split_whitespace().nth(1).is_some()))
+    }
+
+    fn active_page_id(&self) -> Option<u32> {
+        let doc = self.session().document()?;
+        self.ui.page.filter(|p| doc.page(*p).is_some()).or_else(|| crate::page_tabs::tab_order(doc).first().map(|(id, _)| *id))
+    }
+
+    /// Whether any selected shape is a word belonging to a `PhrasingBlock` on the active page.
+    pub(crate) fn selection_is_phrasing_words(&self) -> bool {
+        let Some(page) = self.active_page_id() else { return false };
+        let Some(doc) = self.session().document() else { return false };
+        let state = rdrawcraft_engine::draw::phrasing::read_page_blocks(doc, page);
+        self.ui.edit.selection.iter().any(|&id| rdrawcraft_engine::draw::phrasing::find_word_location(&state, id).is_some())
+    }
+
+    /// Whether any selected non-phrasing shape holds text that can be converted into a `PhrasingBlock`.
+    pub(crate) fn selection_has_text_for_phrasing(&self) -> bool {
+        if self.selection_is_phrasing_words() {
+            return false;
+        }
+        let Some(page) = self.active_page_id() else { return false };
+        let Some(doc) = self.session().document() else { return false };
+        self.ui.edit.selection.iter().any(|&id| rdrawcraft_engine::draw::shape_shown_text(doc, page, id).is_some_and(|t| !t.trim().is_empty()))
+    }
+
+    /// If `anchor_id` and `target_id` are words on the same line of the same `PhrasingBlock`, returns all word shape IDs between them.
+    pub(crate) fn phrasing_same_line_range(&self, page: u32, anchor_id: u32, target_id: u32) -> Option<Vec<u32>> {
+        let doc = self.session().document()?;
+        let state = rdrawcraft_engine::draw::phrasing::read_page_blocks(doc, page);
+        let (b1, l1, p1, _) = rdrawcraft_engine::draw::phrasing::find_word_location(&state, anchor_id)?;
+        let (b2, l2, p2, _) = rdrawcraft_engine::draw::phrasing::find_word_location(&state, target_id)?;
+        if b1 != b2 || l1 != l2 {
+            return None;
+        }
+        let block = state.blocks.get(b1)?;
+        let line = block.lines.get(l1)?;
+        let (lo, hi) = if p1 <= p2 { (p1, p2) } else { (p2, p1) };
+        let slice = line.tokens.get(lo..=hi)?;
+        let ids: Vec<u32> = slice.iter().filter_map(|tid| block.tokens.iter().find(|t| t.id == *tid).map(|t| t.shape_id)).collect();
+        (!ids.is_empty()).then_some(ids)
     }
 
     /// The corners, in inches on the page, of the shape `id` on the page the scene holds: for what shows a shape (Find Next brings the match into view).

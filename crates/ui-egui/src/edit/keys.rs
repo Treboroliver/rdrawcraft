@@ -84,6 +84,45 @@ impl RdrawcraftApp {
         if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::F2)) {
             self.edit_selected_text(None);
         }
+        if self.selection_is_phrasing_words()
+            && let Some(&first_id) = self.ui.edit.selection.first()
+        {
+            if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Enter)) {
+                let params = json!({"id": first_id, "page": page});
+                if let Some(answer) = self.run_edit("phrasing.break_line", &params) {
+                    let all: Vec<u32> = answer
+                        .get("ids")
+                        .and_then(serde_json::Value::as_array)
+                        .map(|l| l.iter().filter_map(|v| v.as_u64().and_then(|n| u32::try_from(n).ok())).collect())
+                        .unwrap_or_default();
+                    self.keep_preview(page, &all);
+                }
+                return;
+            }
+            if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Backspace)) {
+                let params = json!({"id": first_id, "page": page});
+                if self.run_edit("phrasing.join_line", &params).is_some() {
+                    self.keep_preview(page, &[first_id]);
+                }
+                return;
+            }
+            if ctx.input_mut(|i| i.consume_key(Modifiers::SHIFT, Key::Tab)) {
+                self.ui.edit.phrasing_tab_clear_focus = true;
+                let params = json!({"id": first_id, "dx": -0.25, "page": page});
+                if self.run_edit("phrasing.indent", &params).is_some() {
+                    self.keep_preview(page, &[first_id]);
+                }
+                return;
+            }
+            if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Tab)) {
+                self.ui.edit.phrasing_tab_clear_focus = true;
+                let params = json!({"id": first_id, "dx": 0.25, "page": page});
+                if self.run_edit("phrasing.indent", &params).is_some() {
+                    self.keep_preview(page, &[first_id]);
+                }
+                return;
+            }
+        }
         for (key, x, y) in ARROWS {
             // Shift first: a key pressed with Shift also matches the plain key.
             if ctx.input_mut(|i| i.consume_key(Modifiers::SHIFT, key)) {
@@ -194,6 +233,16 @@ impl RdrawcraftApp {
         }
         let ids = self.ui.edit.selection.clone();
         if ids.is_empty() {
+            return;
+        }
+        if self.selection_is_phrasing_words() {
+            let params = json!({"ids": ids, "page": page});
+            if let Some(answer) = self.run_edit("phrasing.delete_words", &params) {
+                let next = answer.get("next").and_then(serde_json::Value::as_u64).and_then(|n| u32::try_from(n).ok());
+                self.ui.edit.selection = next.into_iter().collect();
+                self.ui.edit.gesture = None;
+                self.ui.edit.after = None;
+            }
             return;
         }
         let params = json!({"ids": ids, "page": page});
